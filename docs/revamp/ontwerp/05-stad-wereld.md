@@ -11,7 +11,7 @@ engine-ontwerp; dit stuk gaat over de inhoud en het spel. Waar ik "klikspel" zeg
 2. Altijd één doel in beeld. Wie niets kiest, krijgt een voorstel (verhaal, beste klus voor je energie, iets in de buurt).
 3. Gebouwen zijn plekken: elke deur leidt naar binnen. Het klikspelscherm valt nooit meer over de wereld.
 4. Elke klus speelt zich af op een plek die bij de naam past en in een vorm die bij de klus past. Goed spelen loont.
-5. VIP heeft een volledig spel (44 plekken, 24 verhaalmissies, alle 72 klussen). High roller ziet zichtbaar meer:
+5. VIP heeft een volledig spel (50 plekken met een deur, 24 verhaalmissies, alle 72 klussen). High roller ziet zichtbaar meer:
    10 eigen plekken, een eigen verhaallijn, 12 eigen klussen, extra voertuigen en gemak.
 
 ## 1. De kaart
@@ -92,7 +92,7 @@ De schets op schaal staat in `05-stad-kaart.svg` (wijken, water, Ring, spoor, br
 
 Elke deur leidt naar binnen. Drie soorten:
 - **B** = echt interieur om rond te lopen, met mensen, een balie of toonbank, en missies die binnen spelen.
-- **H** = halinterieur: één ruimte met een balie of toonbank waar een paneel opent (zie 10.4). Je staat binnen, de wereld
+- **H** = halinterieur: één ruimte met een balie of toonbank waar een paneel opent (zie 10.5). Je staat binnen, de wereld
   blijft zichtbaar door het raam, je bent veilig voor de politie.
 - **–** = buitenplek zonder deur.
 
@@ -100,7 +100,7 @@ Interieurs worden gemaakt uit zeven bouwdozen (zie 12): loket/hal, winkel, café
 Openingstijden in speltijd (één speldag = 4 echte uren, bestaand). Een dichte deur zegt waarom ("Open vanaf 20:00",
 "Vanaf rang Dief", "Alleen High roller").
 
-### 2.1 Voor VIP en High roller (44)
+### 2.1 Voor VIP en High roller (44 + 6)
 
 | # | Locatie | Wijk | Wat je er doet | Binnen | Koppeling met de spelstand |
 |---|---|---|---|---|---|
@@ -126,7 +126,7 @@ Openingstijden in speltijd (één speldag = 4 echte uren, bestaand). Een dichte 
 | 20 | Villapark Rijnoever | Rijnstad | villa's kopen of inbreken | B (villa) | `S.houses`, klus `inbraak` |
 | 21 | Bouwplaats De Kraan | Rijnstad | koperkabel, bouwkeet, stroomkast | – | klussen `koper`, `bouwfraude`, `stroom` |
 | 22 | Rijnstad woonwijk | Rijnstad | rijtjeshuizen kopen, pakketjes van de stoep, katalysatoren | B (woning) | `S.houses`, klussen `pakket`, `katalysator` |
-| 23 | Garage Van der Plaat | Waalhaven | auto's wegzetten, repareren, overspuiten, valse papieren | B | `S.cars`, werkplaats (`stad-autos.js`) |
+| 23 | Garage Van der Plaat | Waalhaven | auto's wegzetten, repareren, overspuiten, valse papieren; oefenterrein voor Rijvaardigheid | B | `S.cars`, werkplaats (`stad-autos.js`), training `cars` |
 | 24 | Autokerkhof De Sloop | Waalhaven | slopen, onderdelen, auto's laten verdwijnen | – | heler-bestellingen auto's |
 | 25 | Containerterminal | Waalhaven | containers omleiden, kraan bedienen | – | klussen `container`, `rotterdam` |
 | 26 | Douanepost | Waalhaven | inspecteurs omkopen, papieren | H | klussen `havenbaas`, `smokkel` |
@@ -150,13 +150,13 @@ Openingstijden in speltijd (één speldag = 4 echte uren, bestaand). Een dichte 
 | 44 | Centraal Station + Lichtkwartier | Lichtkwartier | trein, pont, bedelen; Club Neon (dealen, Charisma), Gokhal De Gouden Draak, Het Contact (heler, slotenwerkplaats), snackstraat | B (station, club), H (gokhal, Contact) | klussen `bedelen`, `snackbar`, `heling`, dealen, training `charisma`, `sloten` |
 
 Plus in **Overkant** (horen bij #44 als stadsdeelplek maar staan apart op de kaart): De Kooi (vechtclub, B), Wapenhandel
-Kogel & Zn met schietbaan (B, training Schieten), Drukkerij De Pers (B, klus `drukkerij`), kraakpand De Wolf (B, klus `datalek`).
+Kogel & Zn met schietbaan (B, training Schieten), Drukkerij De Pers (B, klus `drukkerij`), kraakpand De Wolf (B, klus `datalek`, training Hacken).
 En in **De Zuidkant**: kantoortoren Atrium (B, klussen `pand`, `cryptobeurs`, `kaaiman`), Centrale Bank (B, `centralebank`,
 `goudreserve`). Met deze zes erbij heeft VIP **50 plekken met een deur**.
 
 Op straat, zonder gebouw: 3 ziekenhuisposten (één per stadsdeel, H), 18 geldautomaten, 24 bankjes, 9 uitkijkpunten,
 14 visstekken, 30 tagmuren, 3 parkeergarages, 6 tramhaltes (decor tot update 1), koffiekar Luigi (Domplein), snackkar Ali
-(Maasboulevard), straatmuzikanten, prullenbakken (één per straatblok in plaats van 231 overal, zie 13).
+(Maasboulevard), straatmuzikanten, prullenbakken (één per straatblok in plaats van 231 overal, zie 12.1).
 
 ### 2.2 Alleen High roller (10)
 
@@ -181,7 +181,7 @@ Polderveld, niet in de terminal).
 
 ### 3.1 Regels die voor alle klussen gelden
 
-- **Zelfde klus, zelfde regels**: energie (`crEn`), rang-eis, wachttijd (`crimeCd`, gedeeld met het klikspel) en straf soort
+- **Zelfde klus, zelfde regels**: energie (`crEn`), rang-eis, wachttijd (`crimeCd`, gedeeld met het klikspel) en soort straf
   (01 §3) blijven. Er is één bron voor de klusdata (ontwerp klikspel).
 - **Moeilijkheid uit de kans**: `D = 1 - kans/100` stuurt het aantal bewakers (`1 + round(D×2)`), de kegel (8 + 6·D m), de
   tijdslimiet en de vensters van de minigame (via het minigame-raamwerk).
@@ -247,7 +247,7 @@ Naam tussen haakjes = voorstel voor een nieuwe naam die bij de plek past (ontwer
 | pakket | Rookie | Graaien | Rijnstad woonwijk | volg het bezorgbusje, pak het pakket voor de deur opengaat |
 | spuiten | Straatschoffie | Sabotage | tagmuren in Overkant | rivaliserende crew spuit je tag over als je te traag bent |
 | deurbel | Straatschoffie | Scherm (licht) | Kanaalmarkt + geldautomaat Lombok | pas afgeven, wachten, ophalen terwijl de camera kijkt |
-| envelop | Straatschoffie | Koerier (te voet) | Lichtkwartier → Overkant per pont ("Envelop naar de Overkant") | de pont vaart om de 90 s; missen = omlopen via de tunnel kan niet te voet |
+| envelop | Straatschoffie | Koerier (te voet) | Lichtkwartier → Overkant per pont ("Envelop naar de Overkant") | de pont vaart om de 90 s; mis je hem, dan wacht je of neem je een auto door de IJtunnel |
 | telefoon | Straatschoffie | Scherm (bellen) | studentenflat, Maliekwartier | drie gesprekken achter elkaar, kamergenoot komt binnen |
 | autokraak | Straatschoffie | Slot en weg | parkeergarage Hoog Kwartier | kies de auto met spullen in zicht; alarmauto's knipperen |
 | heling | Loopjongen | Handel | Het Contact + 3 afspraken in Lichtkwartier | één koper is een agent in burger |
@@ -255,7 +255,7 @@ Naam tussen haakjes = voorstel voor een nieuwe naam die bij de plek past (ontwer
 | tickets | Loopjongen | Scherm (hacken) + Handel | studentenflat, verkopen bij het Maasstadion | twee delen in twee stadsdelen |
 | katalysator | Loopjongen | Zagen | Rijnstad, 's nachts | bewoner laat de hond uit om de 3 minuten |
 | koper | Loopjongen | Zagen | Bouwplaats De Kraan | kabelrol dragen naar je busje, bewaker met hond |
-| scooter | Loopjongen | Slot en weg | e-bikewinkel Lombok, achterdeur | wegrijden naar heler in Delfshaven door de Maastunnel kan niet: via de Zwaanbrug |
+| scooter | Loopjongen | Slot en weg | e-bikewinkel Lombok, achterdeur | naar Ome Henk in Delfshaven; de gps-tracker in de e-bike moet onderweg uit |
 | inbraak | Sjacheraar | Inbraak | Villapark Rijnoever ("Villa aan de Rijn") | tuin, waakhond, alarmpaneel, kluisje in de slaapkamer |
 | webshop | Sjacheraar | Scherm (chat) | garagebox Zuilen als "kantoor" | daarna pakketjes ophalen bij een afhaalpunt |
 | parkeer | Sjacheraar | Slot en weg (3 auto's) | parkeerdek Maasboulevard | 3 auto's in 2 minuten, beveiliger op een scooter |
@@ -441,7 +441,7 @@ De eerste vier bestaan al (`stad-events.js`), de rest is nieuw.
   Eenmalige beloning en één regel in je stadsalbum.
 - **Verloren koffers** (36, 12 per stadsdeel): vervangen de 30 pakketjes. Alle 12 van één stadsdeel geeft een kledingstuk dat
   bij dat stadsdeel hoort (havenjas, studentensjaal, grachtenhoed), met een kleine bonus volgens het ontwerp karakter.
-- **Uitkijkpunten** (9, drie per stadsdeel): Maastoren, Domtoren, Westertoren-achtige kerktoren, Atrium-dak, kraan in Waalhaven,
+- **Uitkijkpunten** (9, drie per stadsdeel): Maastoren, Domtoren, Noorderkerktoren, Atrium-dak, kraan in Waalhaven,
   enzovoort. Filmisch beeld, alle 9 = fotolijst in je woning en snelreizen naar elk uitkijkpunt.
 - **Vissen** (18 soorten, 14 bestaand + snoekbaars, paling, wolhandkrab, een fiets): elk stadsdeel heeft eigen soorten. Visboek
   bij Ouwe Jaap. Kost geen energie meer, wel speltijd.
@@ -534,10 +534,9 @@ Waalhaven (ophalen €).
 
 ### 6.3 De Bajes
 
-Celstraf duurt zoals in het klikspel (1-11 minuten). Je zit echt in De Bajes: cel, gang, binnenplaats, werkplaats. Je kunt
-bajeswerk doen (de vier minigames uit `jailjobs.js`), praten met medegevangenen (tips, een crewlid), of ontsnappen: de vier
-fases van `jailBreakGame` gespeeld in het interieur, met je eigen personage. Borg betalen kan via Fatima in je telefoon.
-Vrij = je staat voor de poort, het doel staat weer in beeld.
+Celstraf zoals in het klikspel (1-11 minuten), maar echt in De Bajes: cel, gang, binnenplaats, werkplaats. Bajeswerk (de vier
+minigames uit `jailjobs.js`), praten met medegevangenen (tips, een crewlid), of ontsnappen (de vier fases van `jailBreakGame`
+in het interieur, met je eigen personage). Borg via Fatima in je telefoon. Vrij = voor de poort, met je doel weer in beeld.
 
 ### 6.4 Ziekenhuis
 
@@ -672,7 +671,7 @@ tonen je personage aan tafel). Pauzeren gebeurt via één vlag (`wereld.pauze(re
 scherm af te tasten (07 §3).
 
 Waar wat zit: bank, deposito en beleggen in de Onderbank en filialen (automaten alleen storten en opnemen); kleding in de
-Kledingzaak en de kast thuis of in een schuilplaats; training op 12 plekken (tabel 2.1); ontspannen in Markthal, koffiekar,
+Kledingzaak en de kast thuis of in een schuilplaats; training op 11 plekken (tabel 2.1, alle 12 trainingen); ontspannen in Markthal, koffiekar,
 spa, restaurant; vastgoed en zaken bij de notaris; wapens bij Kogel & Zn; witwassen in de wasserette (HR ook Kelderbank);
 casino in Casino Royaal en Gouden Draak; familie in het Familiehuis. Op afstand via de telefoon kun je alles zien; HR kan
 daarnaast bankieren, vastgoed kopen en 3 opgeslagen outfits wisselen.
@@ -788,13 +787,13 @@ Seizoen 2 van het verhaal (een nieuwe lijn per stadsdeel), meer Kroonklussen, sp
 
 | Ontwerp | Ik heb nodig | Ik lever |
 |---|---|---|
-| Engine Pixelstad | kaartformaat met plekken en ankerpunten; interieurs als aparte plek in de scène; `wereld.pauze(reden)`; snelreis-overgang; boten op water; schaal mens 1,80 m | kaartindeling (1, svg), lijst interieurs en bouwdozen (2, 12), voertuiglijst (8) |
-| Klikspel kern | één bron voor klusdata en regels (`crimeResolve`, `crimeFail`, `crEn`, `crimeCd`) zonder DOM; `S.gezocht` als gedeeld veld; nieuwe klusnamen uit 3.3; paneel-onderdelen van de nieuwe UI; de wissel klikspel ↔ stad | stadsfactor 1,4 en prestatie (3.1); hoe sterren hitte worden (6.1) |
-| Geld en bezit | prijzen woningen (incl. penthouse), kluisplafond, schuilplaatshuur, kliniekprijs, borgformule, akkoord op stadsfactor 1,4 | waar elk zaaktype en elke woning in de stad staat (7) |
+| Engine Pixelstad (eigen ontwerp, nog niet in de map) | kaartformaat met plekken en ankerpunten; interieurs als aparte plek in de scène; `wereld.pauze(reden)`; snelreis-overgang; boten op water; schaal mens 1,80 m | kaartindeling (1, svg), lijst interieurs en bouwdozen (2, 12), voertuiglijst (8) |
+| Klikspel en economie (`01-spel-economie.md`) | één bron voor klusdata en regels (`crimeResolve`, `crimeFail`, `crEn`, `crimeCd`) zonder DOM; `S.gezocht` als gedeeld veld; nieuwe klusnamen uit 3.3; paneel-onderdelen van de nieuwe UI; de wissel klikspel ↔ stad | stadsfactor 1,4 en prestatie (3.1); hoe sterren hitte worden (6.1) |
+| Idem, deel geld en bezit | prijzen woningen (incl. penthouse), kluisplafond, schuilplaatshuur, kliniekprijs, borgformule, akkoord op stadsfactor 1,4 | waar elk zaaktype en elke woning in de stad staat (7) |
 | Minigames | `MG.play` met wereldpauze, de spellen uit 3.2, nieuwe kleine spellen (heftruck, tackelen, losrukken), latentiecorrectie | welke minigame bij welke vorm (3.2, 3.3) |
-| Karakter en kleding | `persoon*` voor 3D en minigames; kleding-effecten die in de stad werken (gezien-meter, getuigen, deurman De Kroon); 3 stukken voor de koffer-verzamelingen | lijst plekken waar je jezelf ziet (3.1, 6.2, 10.5) |
+| Personage en kleding (`06-karakter-kleding.md`) | `persoon*` voor 3D en minigames; kleding-effecten die in de stad werken (gezien-meter, getuigen, deurman De Kroon); 3 stukken voor de koffer-verzamelingen | lijst plekken waar je jezelf ziet (3.1, 6.2, 10.5) |
 | Casino | casinospellen als scherm in het casino-interieur, met personage aan tafel | interieur Casino Royaal en Gouden Draak |
-| Website en lidmaatschap | tier alleen van de server; menukaart-teksten | tabel 11 |
+| Techniek (`02-techniek.md`) en website (`08-website-teksten.md`) | tier alleen van de server; `S.stad` en `S.gezocht` in het nieuwe schema; menukaart-teksten | tabel 11 |
 
 ## Bouwvolgorde
 
