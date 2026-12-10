@@ -1,5 +1,5 @@
 // Rekent elke RTP van het casino na en controleert de economieregels uit 07-casino.md §5.
-// Gebruik: node alles.js [--snel]     (volledig ±4 minuten op 2 kernen; --snel ±25 seconden, grotere foutmarge)
+// Gebruik: node alles.js [--snel] [--groot]   (volledig ±4 minuten op 2 kernen; --snel ±25 s, grotere foutmarge; --groot ±40 min)
 // Schrijft uit-alles.json en stopt met code 1 als een regel niet klopt.
 const P=require('./params');
 const snel=process.argv.includes('--snel');

@@ -1,14 +1,14 @@
 // Slots narekenen met de echte motoren uit public/js (zoet.js, vis.js, draak.js), voor iedereen dezelfde instelling (geen
 // lidmaatschapsverschil meer). RTP wordt opgebouwd uit delen: basisspel + kans op bonus × gemiddelde bonus. Dat geeft een
 // veel kleinere foutmarge dan hele rondes tellen. Elke bonus wordt echt uitgespeeld met de motor.
-// Gebruik: node slots.js [--snel] [--ijk]
+// Gebruik: node slots.js [--snel] [--groot] [--ijk]   (--groot = 10× zoveel spins en bonussen)
 //   --ijk  rekent de factoren uit die de RTP op het doel zetten (P.slots.doel) en drukt ze af; zonder --ijk wordt
 //          gecontroleerd met de getallen uit params.js.
 const {maak}=require('./rng');
 const P=require('./params');
 const JS=__dirname+'/../../../../public/js/';
-const snel=process.argv.includes('--snel'),ijk=process.argv.includes('--ijk');
-const F=snel?.1:1;
+const snel=process.argv.includes('--snel'),ijk=process.argv.includes('--ijk'),groot=process.argv.includes('--groot');
+const F=snel?.1:groot?10:1;
 function stat(){return {n:0,s:0,s2:0,add(x){this.n++;this.s+=x;this.s2+=x*x},get m(){return this.s/this.n},get se(){const m=this.m;return Math.sqrt(Math.max(0,this.s2/this.n-m*m)/this.n)}}}
 const doel=P.slots.doel;
 

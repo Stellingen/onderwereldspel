@@ -446,7 +446,8 @@ High roller met Zwarte kaart slots tot €15.000, maximaal €75 mln.
 - Daarmee verdwijnen verdenking, casinoban en politiecontrole in het casino (`czSus`, `witwas.js:196-213`, `actions.js:96`).
 - Voorstel aan het ontwerp economie voor wie het thema wil houden: een witwasroute **"Fiches wisselen"** bij de kassa met
   vaste kosten van 12%, een wachttijd van 30 minuten, en een plafond van 25% van wat je die dag in het casino hebt ingezet.
-  Omdat inzetten zelf huisvoordeel kost, ligt de echte prijs tussen ±13% (blackjack) en ±28% (krasloten). Geen gratis wasstraat.
+  Om €1 te wassen moet je €4 inzetten; met het huisvoordeel erbij ligt de echte prijs tussen ±14% (blackjack) en ±32%
+  (krasloten). Geen gratis wasstraat.
 
 ### 5.6 Wat dit kost en oplevert
 
