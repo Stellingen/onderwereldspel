@@ -11,7 +11,7 @@
     { id: 'straat', naam: 'Straat', ico: 'straat', href: 'misdaden.html', sub: [['klussen', 'Klussen', 'misdaden.html'], ['werk', 'Werk en dealen'], ['hits', 'Huurmoorden'], ['autos', "Auto's"], ['uitrusting', 'Uitrusting']] },
     { id: 'geld', naam: 'Geld', ico: 'geld', href: 'bank.html', sub: [['bank', 'Bank en beleggen', 'bank.html'], ['bezit', 'Bezit'], ['witwassen', 'Witwassen'], ['stromen', 'Geldstromen']] },
     { id: 'casino', naam: 'Casino', ico: 'casino', href: 'casino.html', sub: [['lobby', 'Alle spellen', 'casino.html'], ['kaart', 'Casinokaart'], ['grenzen', 'Je grenzen']] },
-    { id: 'jij', naam: 'Jij', ico: 'jij', href: 'karakter.html', sub: [['karakter', 'Karakter en kleding', 'karakter.html'], ['conditie', 'Trainen en bijkomen'], ['familie', 'Familie'], ['ranglijst', 'Ranglijst'], ['lid', 'Lidmaatschap', 'lidmaatschap.html'], ['instellingen', 'Instellingen']] },
+    { id: 'jij', naam: 'Jij', ico: 'jij', href: 'karakter.html', sub: [['karakter', 'Personage en kleding', 'karakter.html'], ['conditie', 'Trainen en bijkomen'], ['familie', 'Familie'], ['ranglijst', 'Ranglijst'], ['lid', 'Lidmaatschap', 'lidmaatschap.html'], ['instellingen', 'Instellingen']] },
   ];
 
   const zij = `<nav class="zijbalk" aria-label="Hoofdmenu">

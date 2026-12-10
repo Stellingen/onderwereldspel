@@ -46,18 +46,14 @@ hervatcode in `pages/kluiskraker.js`. Gemeten met twee kleine scripts in de scra
 **Concept `02-techniek.md` §6.4 en het schema**: de richting is goed (HMAC per account, `ronde_id` als sleutel, stappen,
 `open_rondes`, 24 uur, motoren in `gedeeld/`). Zwak of ontbrekend:
 
-1. `casino_zaad` heeft één rij met `vorig_zaad`. Na twee keer wisselen is een oudere ronde niet meer na te rekenen. Bovendien
-   weet de ronde niet bij welk zaad ze hoort.
-2. Het zaad wisselen terwijl er een ronde openstaat, onthult de bommen of de dichte kaarten van die ronde. Dat moet geblokkeerd.
-3. `antwoord JSON NOT NULL` voor elke ronde. Gemeten: een gekochte Kluiskraker-bonus is 72 KB JSON (p50; p99 120 KB, max
-   193 KB), een basisspin 2,5 KB. Wie alles bewaart, zit al snel op gigabytes per maand.
-4. Er is geen controle dat dezelfde `ronde_id` niet met een andere inzet of ander spel wordt verstuurd, en geen motorversie
-   per ronde (GLI §2.8.2q: paytable-ID).
-5. Er is maar één `localStorage`-sleutel `ow_ronde`, terwijl er per spel een ronde open kan staan.
-6. Crash (Hoogvlieger) ontbreekt: hoe weet de browser dat het vliegtuig neerstort, en wanneer telt "uitstappen"?
-7. Alles moet in `grootboek`: twee regels per ronde, honderdduizenden per dag, in dezelfde tabel waar `bewaar` op leunt.
-8. De rem van 5 per seconde geldt ook voor `actie`. Snel Mines klikken of "Willekeurig vakje" loopt daar al tegenaan.
-9. Er is geen regel "één open ronde per spel" en geen vaste volgorde van sloten tussen `tegoed` en `casino_zaad`.
+1. `casino_zaad` heeft één rij met `vorig_zaad`: na twee keer wisselen is een oudere ronde niet meer na te rekenen, en een
+   ronde weet niet bij welk zaad ze hoort. 2. Zaad wisselen met een open ronde onthult de bommen of dichte kaarten: blokkeren.
+3. `antwoord JSON NOT NULL` voor elke ronde: een gekochte Kluiskraker-bonus is 72 KB JSON (p50; p99 120 KB, max 193 KB), een
+   basisspin 2,5 KB. Alles bewaren kost gigabytes per maand. 4. Geen controle op dezelfde `ronde_id` met een ander verzoek,
+   geen motorversie per ronde (GLI §2.8.2q). 5. Eén `localStorage`-sleutel `ow_ronde`, terwijl er per spel een ronde open kan
+   staan. 6. Crash ontbreekt: hoe hoort de browser van de knal, en wanneer telt "uitstappen"? 7. Twee `grootboek`-regels per
+   ronde, honderdduizenden per dag, in de tabel waar `bewaar` op leunt. 8. De rem van 5 per s geldt ook voor `actie`; snel
+   Mines klikken loopt daar al tegenaan. 9. Geen regel "één open ronde per spel" en geen vaste volgorde van sloten.
 
 ## 3. Aanbevelingen
 
@@ -95,10 +91,8 @@ function stroom(hmac, serverZaad, klantZaad, nonce) {
   een uniek `(account_id, actief)` waarbij `actief` 1 of NULL is.
 - `server_zaad` = 32 bytes uit `crypto.randomBytes`, versleuteld bewaard (AES-256-GCM met de sleutel `OW_CASINO_SLEUTEL`).
   Zo voorspelt een databasedump of een back-up in de bucket geen toekomstige rondes. Beheer ziet nooit een actief zaad.
-- Het eerste zaad maakt de server bij de eerste casinoronde aan. `klant_zaad` is standaard 16 hex-tekens willekeurig, en de
-  speler mag het wijzigen (4 tot 32 tekens, `[A-Za-z0-9_-]`).
-- **Wisselen** kan alleen als er geen open ronde is (anders 409 `open_ronde`). Het oude zaad wordt onthuld, de nonce begint
-  weer bij 0. Rem: 10 per uur.
+- Eerste zaad bij de eerste ronde; `klant_zaad` standaard 16 willekeurige hex-tekens, wijzigbaar (4-32 tekens `[A-Za-z0-9_-]`).
+- **Wisselen** alleen zonder open ronde (anders 409 `zaad_open`); het oude zaad wordt onthuld, nonce weer 0; rem 10 per uur.
 
 ### 3.3 API
 
@@ -149,14 +143,12 @@ verwijzen (30 dagen; een test controleert dat).
 
 ### 3.5 Verbinding weg
 
-- De browser maakt de `ronde_id` (ULID) en zet `{ronde_id, spel, verzoek}` in `localStorage` onder `ow_casino_open`
-  (een lijst, maximaal 5) **voordat** hij het verzoek verstuurt.
+- De browser maakt de `ronde_id` (ULID) en zet `{ronde_id, spel, verzoek}` **vóór** het versturen in `ow_casino_open` (lijst, max 5).
 - Opnieuw proberen gebeurt met hetzelfde verzoek na 0,5, 1, 2, 4 en 8 s, plus 0 tot 30% willekeurig, tot 30 s. Daarna toont
   de browser: "We halen je uitslag op zodra je weer verbinding hebt." Het spel blijft dan op slot.
 - Na herstel of bij het opstarten: `open_rondes` of `GET /ronde/:id`. Slots spelen vanaf `getoond_stap` verder (de bonus is al
   uitbetaald, en de fout van Draak bestaat zo niet meer). Mines en tafels tonen de toestand van `zicht` en wachten op de speler.
-- `gezien` gaat mee in het volgende `ronde`-verzoek (en anders via `navigator.sendBeacon` bij `pagehide`). Dat scheelt een
-  verzoek per ronde.
+- `gezien` gaat mee in het volgende `ronde`-verzoek (anders `navigator.sendBeacon` bij `pagehide`): één verzoek minder.
 - Afsluittaak (elke minuut, `GET_LOCK('ow_casino_af',0)`): rondes die 24 uur open staan krijgen `motor.afronden`
   (blackjack: alles staat; Mines: uitbetalen wat er staat; hold'em en TCP: passen). Crashrondes worden afgesloten zodra
   `t_start + tijd(knal) + 5 s` voorbij is. Die regels staan in de spelregels (UKGC RTS 10C).
@@ -218,8 +210,7 @@ CREATE TABLE casino_dag (dag DATE, spel VARCHAR(16), motor SMALLINT, n INT, inze
 | Piek (schatting) | 150 spelers in het casino × ±0,7 rondes per s = ±100 verzoeken per s. Elk verzoek is één transactie met ±6 opdrachten, 2 tot 5 ms in de database. Dat past ruim binnen één Node-proces en één MySQL |
 | Long-poll crash | een `setTimeout` per open vlucht; maximaal 58 s (×1.000). Na een herstart van de server stelt de browser de vraag opnieuw en rekent de server het antwoord uit uit `t_start` en `knal` |
 
-Budget in `tests/prestatie`: `ronde` p95 ≤ 80 ms lokaal (staat al in §9), motor p99 ≤ 10 ms. Een motor die daarboven komt,
-gaat naar een `worker_thread`.
+Budget in `tests/prestatie`: `ronde` p95 ≤ 80 ms lokaal (§9), motor p99 ≤ 10 ms; daarboven naar een `worker_thread`.
 
 ### 3.9 Tests (aanvulling op `tests/server`)
 
