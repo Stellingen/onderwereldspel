@@ -1,0 +1,34 @@
+/* Opbouw: een paar compositieklassen voor de indeling, zodat pagina's geen style="..." nodig hebben (ontwerp 03 §10,
+   specialist 03-ui/02 §3.2). Ze regelen alleen ruimte en volgorde, nooit kleur of letter. De ruimte kies je met --ruimte
+   (een --s-* token), standaard --s-3. Mobiel eerst; breekpunten alleen 640, 1024 en 1440. */
+@layer opbouw{
+/* onder elkaar met vaste tussenruimte */
+.stapel{display:flex;flex-direction:column;gap:var(--ruimte,var(--s-3))}
+.stapel--klein{--ruimte:var(--s-2)}
+.stapel--ruim{--ruimte:var(--s-6)}
+
+/* naast elkaar, loopt door naar de volgende regel als het niet past */
+.cluster{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ruimte,var(--s-2))}
+.cluster--tussen{justify-content:space-between}
+.cluster--eind{justify-content:flex-end}
+.cluster--boven{align-items:flex-start}
+
+/* raster van kaarten: zoveel kolommen als er passen, nooit breder dan het scherm */
+.raster{display:grid;gap:var(--ruimte,var(--s-3));grid-template-columns:repeat(auto-fill,minmax(min(var(--raster-min,260px),100%),1fr))}
+.raster--breed{--raster-min:320px}
+@media (width >= 1024px){.raster{gap:var(--ruimte,var(--s-4))}}
+
+/* twee kolommen vanaf de computer (hoofd en zijkant); op de telefoon onder elkaar */
+.kolommen{display:grid;gap:var(--ruimte,var(--s-4));grid-template-columns:minmax(0,1fr)}
+@media (width >= 1024px){
+  .kolommen{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .kolommen--gelijk{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* hulpjes binnen een stapel of cluster */
+.duw{margin-inline-start:auto}   /* duwt dit en wat volgt naar het eind */
+.vol{inline-size:100%}
+.krimp{min-inline-size:0}        /* laat een flex- of gridkind kleiner worden dan zijn inhoud */
+.lees{max-inline-size:var(--leesbreedte)}
+.midden{max-inline-size:var(--inhoud-max);margin-inline:auto}
+}

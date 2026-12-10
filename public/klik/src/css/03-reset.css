@@ -1,0 +1,15 @@
+/* Reset: alleen wat de browser anders doet dan wij willen. Geen kleur, geen maat; die komen uit basis en de tokens. */
+@layer reset{
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0}
+h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
+ul[role="list"],ol[role="list"]{margin:0;padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+img,svg,video,canvas,picture{display:block;max-width:100%}
+img,video{height:auto}
+table{border-collapse:collapse}
+textarea{resize:vertical}
+[hidden]{display:none}
+}

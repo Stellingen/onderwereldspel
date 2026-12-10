@@ -1,0 +1,24 @@
+/* Hulp: kleine klassen die altijd moeten winnen. De enige laag waar !important mag (ontwerp 03 §10). */
+@layer hulp{
+[hidden]{display:none!important}
+
+/* alleen voor de schermlezer */
+.vh{position:absolute!important;inline-size:1px!important;block-size:1px!important;margin:-1px!important;padding:0!important;
+  overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.vh-focus:not(:focus,:focus-within){position:absolute!important;inline-size:1px!important;block-size:1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+
+/* kleur van een getal of woord; altijd met teken, icoon of woord erbij */
+.kleur-geld{color:var(--geld)!important}
+.kleur-zwart{color:var(--zwart)!important}
+.kleur-energie{color:var(--energie)!important}
+.kleur-gezocht{color:var(--gezocht)!important}
+.kleur-messing{color:var(--messing-tekst)!important}
+.kleur-2{color:var(--tekst-2)!important}
+.kleur-3{color:var(--tekst-3)!important}
+
+/* alleen op de telefoon of alleen vanaf de computer */
+@media (width < 1024px){.alleen-breed{display:none!important}}
+@media (width >= 1024px){.alleen-smal{display:none!important}}
+
+}

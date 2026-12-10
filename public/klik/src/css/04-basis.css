@@ -1,0 +1,40 @@
+/* Basis: de pagina, koppen, links, focus en getallen (ontwerp 03 §2.3 en §8). Alleen elementen en een paar algemene klassen;
+   alles wat een eigen naam heeft hoort in schil, componenten of schermen. */
+@layer basis{
+html{scroll-padding-top:calc(var(--hud-h) + var(--s-12));scroll-padding-bottom:calc(var(--tabbalk-h) + var(--s-2))}
+body{
+  min-height:100vh;min-height:100dvh;
+  background:var(--bg);color:var(--tekst);
+  font-family:var(--f-tekst);font-weight:var(--g-normaal);font-size:var(--t-m);line-height:var(--l-m);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-wrap:break-word;
+}
+
+/* koppen: Bitter 700, hiërarchie uit de maat; niet afbreken maar uitbalanceren */
+h1,h2,h3,h4{font-family:var(--f-kop);font-weight:var(--g-kop);letter-spacing:-.005em;text-wrap:balance}
+h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+h2{font-size:var(--t-xl);line-height:var(--l-xl)}
+h3{font-size:var(--t-l);line-height:var(--l-l)}
+h4{font-size:var(--t-m);line-height:var(--l-m)}
+@media (width >= 1024px){h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}}
+
+/* lopende tekst: afbreken mag (lange samenstellingen), alinea's netjes laten eindigen */
+p{text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4}
+small{font-size:var(--t-s);line-height:var(--l-s)}
+b,strong{font-weight:var(--g-half)}
+
+a{color:inherit;text-underline-offset:.15em}
+button,a,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:var(--t-m)}   /* 16 px: iOS zoomt anders in bij elk invoerveld */
+:disabled{cursor:not-allowed}
+
+/* focus: tweekleurige ring; de doorzichtige outline blijft zichtbaar in de contrastmodus van Windows */
+:focus-visible{outline:2px solid transparent;outline-offset:2px;box-shadow:var(--focus);border-radius:var(--r-s)}
+@media (forced-colors:active){:focus-visible{outline-color:Highlight}}
+
+::selection{background:color-mix(in oklab,var(--messing) 35%,transparent);color:var(--tekst)}
+
+/* getallen: een bedrag breekt nooit; tabelcijfers alleen waar het getal verandert terwijl je kijkt */
+.getal{white-space:nowrap}
+.is-telt,.tabelcijfers{font-variant-numeric:tabular-nums}
+}

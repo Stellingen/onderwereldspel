@@ -1,0 +1,4 @@
+/* Lagen van het klikspel (ontwerp 03 §10). Eerste regel van elke bundel, ook van mg.css, casino.css, stad.css en site.css,
+   zodat een later geladen bundel op zijn plek valt. Een latere laag wint altijd, ongeacht specificiteit.
+   !important alleen in hulp. oud is alleen voor de overgang en is leeg bij de lancering. */
+@layer reset, tokens, basis, opbouw, schil, componenten, schermen, spellen, hulp, oud;
