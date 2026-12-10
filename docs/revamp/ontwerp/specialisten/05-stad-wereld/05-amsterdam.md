@@ -34,42 +34,34 @@ hofjes, markten en gedempte grachten. Het paleis is van gele, donker verweerde z
 ## 2. Toets
 
 ### 2.1 De proefbeelden (`proef-stad/shots`)
-**Wat al klopt**
-- Baksteen in drie tinten roodbruin, witte kozijnen met roeden, dagkanten: de gevels lezen meteen als Hollands (beeld 1, 2).
-- Trap-, hals- en klokgevels met witte randen zijn van boven goed herkenbaar (beeld 1).
-- Rijbaan in klinkers in keperverband, grijze tegelstoep, roodbruine paaltjes tussen stoep en rijbaan: precies het grachtprofiel.
-- Bomen en geparkeerde auto's aan de waterkant, huizen aan de andere kant, kade zonder hek: goed.
-- Gouden uur en nacht (beeld 4, 5) geven warmte; ramen die verspreid aangaan zijn heel Amsterdams.
-- Maten kloppen: mens, auto en deur ten opzichte van elkaar.
+**Wat al klopt**: baksteen in drie tinten roodbruin, witte kozijnen met roeden en dagkanten (beeld 1, 2); trap-, hals- en
+klokgevels met witte randen (beeld 1); klinkers in keperverband, grijze tegelstoep, roodbruine paaltjes; bomen en auto's aan het
+water, kade zonder hek; gouden uur en nacht met ramen die verspreid aangaan (beeld 4, 5); maten van mens, auto en deur.
 
 **Wat mist of fout is** (in volgorde van hoeveel het Amsterdam-gevoel kost)
-1. **Glazen torens aan het eind van de gracht** (beeld 2, 3, 5, 6). Dit breekt het meest. In Amsterdam eindigt een grachtzicht
-   in een kerktoren of een bocht. Torens horen aan de rand en zijn vanaf de gracht hooguit klein en wazig te zien.
-2. **De gracht is recht.** Het zicht loopt tot de horizon. Een gebogen gracht (de ring) sluit het beeld na 150-200 m af met gevels;
-   dat is hét grachtenbeeld. Ook in de proef een lichte bocht (straal ±300 m) leggen.
-3. **Panden te breed en te gelijk.** In beeld 1 hebben panden 4 tot 5 ramen naast elkaar. Gewoon is 2 of 3. Ramen zijn op elke
-   verdieping even groot; echt worden ze naar boven toe lager. Er hangt nergens iets scheef of voorover.
-4. **Stoepje van twee treden is te laag.** Het herkenbare is de hoge stoep: trap van 5-7 treden naar de bel-etage met een zwart
-   hekje, en daaronder een souterraindeur half onder de straat.
-5. **Iepen te laag en te blokkig.** Ze moeten hoger zijn dan de lantaarns en over het water hangen, met een open kruin.
-6. **Te weinig fietsen.** Een paar fietsen tegen een paal; in Amsterdam staat bij elke boom en brugleuning een rij.
-7. **Geen woonboten, geen bruglampjes in beeld, geen leven aan de gevel**: geen geveltuintjes, plantenbakken, bankjes, luiken,
-   uithangborden, terras, en ramen zonder gordijnen waar je binnen een lamp ziet.
-8. **Brug is een lage plaat** zonder bolling en leuning; echt loopt de weg zichtbaar omhoog over een boog met een smeedijzeren of
-   bakstenen leuning.
-9. **Water te blauw en te licht** in beeld 2 en 6. Grachtwater is donker olijfgroen; 's nachts zie je er lichtstrepen van ramen in.
+1. **Glazen torens aan het eind van de gracht** (beeld 2, 3, 5, 6). Dit breekt het meest. Een grachtzicht eindigt in een
+   kerktoren of een bocht; torens horen aan de rand en zijn vanaf de gracht hooguit klein en wazig.
+2. **De gracht is recht** en het zicht loopt tot de horizon. Een gebogen ring sluit het beeld na 150-200 m af met gevels; dat is
+   hét grachtenbeeld. Ook in de proef een bocht leggen (straal ±300 m).
+3. **Panden te breed en te gelijk**: in beeld 1 vier of vijf ramen naast elkaar, gewoon is twee of drie. Ramen zijn op elke laag
+   even groot; echt worden ze naar boven lager. Niets hangt scheef of voorover.
+4. **Stoepje van twee treden is te laag.** Herkenbaar is de hoge stoep: 5-7 treden naar de bel-etage, zwart hekje, souterraindeur.
+5. **Iepen te laag en te blokkig**: hoger dan de lantaarns, open kruin die over het water hangt.
+6. **Te weinig fietsen**: bij elke boom en brugleuning hoort een rij.
+7. **Geen woonboten, geen bruglampjes, geen leven aan de gevel** (geveltuin, plantenbak, bankje, luiken, uithangbord, terras,
+   ramen zonder gordijnen met een lamp binnen).
+8. **Brug is een lage plaat**: de weg moet zichtbaar omhoog over de boog, met een smeedijzeren of bakstenen leuning.
+9. **Water te blauw en te licht** (beeld 2, 6): grachtwater is donker olijfgroen, 's nachts met lichtstrepen van ramen.
 10. Deuren zijn rood; in de gordel zijn ze vooral zwart, donkergroen of donkerblauw, met koper.
 
 ### 2.2 Het concept (`05-stad-wereld.md`, `04-stad-engine.md`, kaart)
 1. **Kaart en engine spreken elkaar tegen**: 2400 × 1600 met de gordel in het noordwesten (05 §1.1) tegen 2048 × 1408 met
-   Amsterdam over de hele noordkant (04 §0 punt 3, §3.2). Ook de namen: 04 §5.9 zegt "IJ-Noord" en "Wallenkwartier",
-   05 zegt Overkant en Lichtkwartier. Kies de kaart van 05 en pas 04 aan.
-2. **Ringen zijn kwartbogen met rechte staarten** (svg, regels 40-42). Daardoor geen hoefijzer, en de oostkant (Lichtkwartier,
-   Zuidkant) heeft geen gracht. De halve cirkel rond het station is hét kaartbeeld van Amsterdam; zie 3.1.
-3. **Damplein ligt tussen ring 1 en 2** (svg 560,430). Het plein hoort binnen de binnenste ring, aan een brede straat recht
-   vanaf het station.
-4. **Ontbreekt**: een Jordaan-achtige buurt, een groot park, een marktstraat, een rivier die de ringen kruist (met de
-   ophaalbrug), een kerktoren als baken, tramlijnen op de kaart en een Amsterdamse School-buurt.
+   Amsterdam over de hele noordkant (04 §0.3, §3.2); 04 §5.9 zegt "IJ-Noord" en "Wallenkwartier". Kies 05 en pas 04 aan.
+2. **Ringen zijn kwartbogen met rechte staarten** (svg regels 40-42): geen hoefijzer, en de oostkant heeft geen gracht. De halve
+   cirkel rond het station is hét kaartbeeld van Amsterdam; zie 3.1.
+3. **Damplein ligt tussen ring 1 en 2** (svg 560,430); het hoort binnen de binnenste ring, aan een brede straat vanaf het station.
+4. **Ontbreekt**: Jordaan, groot park, marktstraat, rivier door de ringen (met de ophaalbrug), kerktoren als baken, tramlijnen,
+   Amsterdamse School-buurt.
 5. **Stadsmuseum staat twee keer** (05 §1.2 bij De Zuidkant, §2.1 nr. 42 bij De Gordel). Zie 3.2.
 6. **Grachtprofiel staat twee keer anders** (05 §1.2: kade 4 + rijbaan 3,5 + stoep 2; 04 §3.3: 2,2 + 4,0 + 2,4 + 0,3). Zie 3.3.
 7. **Steegjes van 3-5 m in het Lichtkwartier** zijn te breed: dan rijdt er een auto door. Echte steegjes zijn 1,5-3 m.
