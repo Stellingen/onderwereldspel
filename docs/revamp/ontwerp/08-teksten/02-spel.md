@@ -38,12 +38,12 @@ in woorden ("auto stelen", "aandelen"). Geen XP-getallen op de site; die verande
 > Om {dagwissel} uur begint een nieuwe dag. Dan krijg je {aantal_dagdoelen} nieuwe dagdoelen, en je familie heeft een nieuwe grote klus. Je hoeft er niet de hele dag bij te zijn. Je zaken verdienen door terwijl je weg bent, tot hun kas vol is, en een baantje loopt ook gewoon door.
 
 > **Energie**
-> Elke klus kost energie. Er komt elke minuut een punt bij, en een lege tank is na {tank_vol} weer vol. Op je eerste dag gaat dat drie keer zo snel. Ben je langer weg, dan gaat wat er over is in een reserve, en die geeft je bij de volgende klussen extra ervaring. Na een klus staat die klus even op wacht. Intussen kies je een andere klus, of je gaat trainen of werken.
+> Elke klus kost energie. Er komt elke minuut een punt bij, en een lege tank is na {tank_vol} weer vol. Op je eerste dag gaat dat drie keer zo snel. Is je tank vol terwijl je weg bent, dan loopt er een reserve op. Die geeft je bij je volgende klussen extra ervaring. Na een klus staat die klus even op wacht. Intussen kies je een andere klus, of je gaat trainen of werken.
 
 ## 3. Rangen
 
 > **{aantal_rangen} rangen**
-> Iedereen begint als {rang_eerste}. Het is de enige rang die je krijgt zonder er iets voor te doen. Elke rang heeft vijf stappen, en bij elke nieuwe rang gaan er klussen en plekken open. Vanaf {rang_auto} steel je auto’s, vanaf {rang_huurmoord} neem je huurmoorden aan. Wie {rang_laatste} is, verdient daarna nog sterren.
+> Iedereen begint als {rang_eerste}. Het is de enige rang die je krijgt zonder er iets voor te doen. Elke rang heeft vijf stappen, en bij elke nieuwe rang gaan er klussen en plekken open. Vanaf rang {rang_auto} steel je auto’s, vanaf rang {rang_huurmoord} neem je huurmoorden aan. Wie {rang_laatste} is, verdient daarna nog sterren.
 
 Onder de rail, voor wie verder wil lezen:
 

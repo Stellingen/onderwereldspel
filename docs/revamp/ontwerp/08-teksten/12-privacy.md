@@ -24,9 +24,9 @@ tot de jurist heeft gekeken.
 > Onderwereld is een spel van [[EIGENAAR: naam zoals bij de KvK]], [[EIGENAAR: vestigingsadres zoals bij de KvK]], KvK [[EIGENAAR: KvK-nummer]]. We bepalen zelf welke gegevens we van je verwerken en waarom. Vragen over je gegevens mail je naar [[EIGENAAR: e-mailadres voor privacy]].
 
 > **Wat we van je willen weten**
-> Om te spelen heb je een gebruikersnaam, een wachtwoord, je geboortemaand en je geboortejaar nodig. Je geboortedatum vragen we om te bepalen of je mag spelen, en of je in het casino mag en mag betalen. Een e-mailadres vragen we pas als je lid wordt, want daar sturen we je bevestiging en je betaalbewijs naartoe. Een vergeten wachtwoord herstel je met je herstelcode. We vragen nooit je echte naam, je adres of je volledige geboortedatum.
+> Om te spelen heb je een gebruikersnaam, een wachtwoord, je geboortemaand en je geboortejaar nodig. Daaraan zien we of je oud genoeg bent om te spelen, en vanaf wanneer je het casino in mag en kunt betalen. Een e-mailadres vragen we pas als je lid wordt, want daar sturen we je bevestiging en je betaalbewijs naartoe. Een vergeten wachtwoord herstel je met je herstelcode. We vragen nooit je echte naam, je adres of je volledige geboortedatum.
 
-> **Welke gegevens, waarvoor en hoe lang**
+> **Wat we bewaren en hoe lang**
 >
 > | Gegevens | Waarvoor | Grond | Hoe lang |
 > |---|---|---|---|
@@ -52,7 +52,7 @@ tot de jurist heeft gekeken.
 > De server houdt bij of iemand verdacht snel of precies speelt. Valt iemand op, dan verdwijnt die van de ranglijst tot we ernaar hebben gekeken. Een account sluiten of iemand uitsluiten beslist altijd een mens, nooit de computer alleen. Je hoort altijd waarom, en je kunt bezwaar maken via de [contactpagina](/contact).
 
 > **Met wie we gegevens delen**
-> - [[EIGENAAR: naam van de hoster en het land, bijvoorbeeld Railway Corp., Verenigde Staten]] host de website en de database. De servers staan in [[EIGENAAR: plaats van de servers]]. Omdat de hoster een bedrijf buiten de Europese Unie is, kan het bij je gegevens. Dat gebeurt op grond van [[JURIST: het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie]].
+> - [[EIGENAAR: naam van de hoster en het land, bijvoorbeeld Railway Corp., Verenigde Staten]] host de website en de database. De servers staan in [[EIGENAAR: plaats van de servers]]. De hoster is een bedrijf van buiten de Europese Unie en kan daardoor bij je gegevens. Dat gebeurt op grond van [[JURIST: het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie]].
 > - [[EIGENAAR: naam van de mailprovider en het land]] verstuurt onze mails.
 > - [[EIGENAAR: naam van de betaalprovider en de plaats]] verwerkt je betaling. De betaalprovider is daar zelf verantwoordelijk voor; lees ook de privacyverklaring van de betaalprovider. Wij horen alleen of je hebt betaald, hoe en hoeveel.
 > - Onze boekhouder krijgt een overzicht van betalingen zonder je naam.
@@ -69,7 +69,7 @@ tot de jurist heeft gekeken.
 > Voor alles wat je niet zelf kunt doen, mail je [[EIGENAAR: e-mailadres voor privacy]], vanaf het adres dat bij je account hoort als je dat hebt. We antwoorden binnen een maand. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.
 
 > **Jonger dan 16**
-> Dan mag je Onderwereld niet spelen. Merken we dat iemand jonger is, dan verwijderen we het account. Ben je tussen 12 en 16 en heb je toch een account, dan mag je zelf vragen om je gegevens te zien of te laten verwijderen. Een ouder of voogd kan dat ook voor je vragen.
+> Dan mag je Onderwereld niet spelen. Merken we dat iemand jonger is, dan verwijderen we het account. Ben je tussen 12 en 16 en heb je toch een account? Dan mag je zelf vragen om je gegevens te zien of te laten verwijderen. Een ouder of voogd kan dat ook voor je vragen.
 
 > **Beveiliging**
 > Wachtwoorden en herstelcodes slaan we alleen versleuteld op, zodat ook wij ze niet kunnen lezen. Alle verbindingen lopen via https. Alleen de beheerder kan bij de database, met een wachtwoord en een tweede code. Gaat er toch iets mis met je gegevens, dan melden we dat bij de Autoriteit Persoonsgegevens, en ook bij jou als het jou kan raken.

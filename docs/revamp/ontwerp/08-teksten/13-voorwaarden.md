@@ -33,8 +33,8 @@ opzegknop, herroepen binnen 14 dagen met geld terug naar rato. De voorwaarden zi
 > 3.3 We werken het spel bij om het beter, eerlijker of veiliger te maken, om fouten te herstellen of omdat de wet het vraagt. Daarvoor betaal je nooit extra. Gaat er voor leden iets belangrijks op achteruit, dan staat in artikel 15 wat je kunt doen.
 
 > **4. Je account**
-> 4.1 Je moet 16 jaar of ouder zijn om te spelen, en 18 jaar of ouder voor het casino in het spel en om te betalen. Je vult daarvoor je geboortemaand en geboortejaar in. Die moeten kloppen.
-> 4.2 Je hebt één account. Het is van jou alleen: je mag het niet verkopen, ruilen of aan iemand anders geven.
+> 4.1 Je moet 16 jaar of ouder zijn om te spelen. Voor het casino in het spel en om te betalen moet je 18 jaar of ouder zijn. Je vult daarvoor je geboortemaand en geboortejaar in. Die moeten kloppen.
+> 4.2 Je mag één account hebben. Het is van jou alleen: je mag het niet verkopen, ruilen of aan iemand anders geven.
 > 4.3 Je zorgt zelf dat niemand anders je wachtwoord of je herstelcode kent.
 
 > **5. Spelgeld**
@@ -42,7 +42,7 @@ opzegknop, herroepen binnen 14 dagen met geld terug naar rato. De voorwaarden zi
 > 5.2 Je kunt spelgeld en spullen niet bij ons kopen. Je mag ze ook niet verkopen, kopen of ruilen voor echt geld, ook niet buiten het spel. Doe je dat of bied je het aan, dan mogen we je account sluiten (artikel 17).
 
 > **6. Wat je koopt**
-> 6.1 Je kunt VIP of High roller nemen op drie manieren: per maand tot je opzegt, voor één maand die vanzelf stopt, of voor een jaar.
+> 6.1 Je kunt VIP of High roller op drie manieren nemen. Je kiest per maand tot je opzegt, één maand die vanzelf stopt, of een jaar.
 > 6.2 Wat je krijgt, staat op de pagina [Lidmaatschap](/lidmaatschap). De versie die gold toen je betaalde, sturen we mee in je bevestiging.
 > 6.3 Een lidmaatschap geeft tempo, gemak en extra inhoud. Het geeft nooit meer kans bij een klus, meer buit of meer terug in het casino.
 > 6.4 Om te betalen moet je 18 jaar of ouder zijn en een bevestigd e-mailadres hebben.
@@ -51,7 +51,7 @@ opzegknop, herroepen binnen 14 dagen met geld terug naar rato. De voorwaarden zi
 > **7. Prijs en betalen**
 > 7.1 Alle prijzen zijn in euro’s en inclusief btw. Er komen geen andere kosten bij.
 > 7.2 Je betaalt vooraf, met [[EIGENAAR: betaalmethoden]] via [[EIGENAAR: betaalprovider]].
-> 7.3 Neem je een lidmaatschap per maand, dan schrijven we daarna elke maand hetzelfde bedrag af van de rekening of kaart waarmee je de eerste keer betaalde. Je krijgt uiterlijk [[JURIST: aantal]] dagen van tevoren bericht van elke afschrijving.
+> 7.3 Neem je een lidmaatschap per maand, dan schrijven we daarna elke maand hetzelfde bedrag af. Dat gaat van de rekening of kaart waarmee je de eerste keer betaalde. Je krijgt uiterlijk [[JURIST: aantal]] dagen van tevoren bericht van elke afschrijving.
 > 7.4 Lukt een afschrijving niet, dan proberen we het nog één keer en krijg je een mail met een link om zelf te betalen. Je houdt je lidmaatschap nog {coulance_dagen} dagen. Daarna speel je gratis verder. We schakelen geen incassobureau in en rekenen geen kosten.
 > 7.5 Na elke betaling krijg je een betaalbewijs per mail.
 
@@ -86,7 +86,7 @@ opzegknop, herroepen binnen 14 dagen met geld terug naar rato. De voorwaarden zi
 
 > **14. Als het spel niet werkt**
 > 14.1 We doen ons best om het spel altijd te laten werken. Onderhoud zeggen we vooraf aan.
-> 14.2 Kun je door een storing bij ons het spel of de Pixelstad meer dan 12 uur aan één stuk, of meer dan 24 uur in een maand, niet gebruiken, dan krijgen alle leden die tijd in hele dagen erbij. Wil je liever geld, stuur ons dan een bericht. Dan betalen we dat deel van de prijs terug.
+> 14.2 Soms kun je door een storing bij ons het spel of de Pixelstad niet gebruiken. Duurt dat meer dan 12 uur aan één stuk of meer dan 24 uur in een maand, dan krijgen alle leden die tijd erbij. We ronden af op hele dagen. Wil je liever geld, stuur ons dan een bericht. Dan betalen we dat deel van de prijs terug.
 > 14.3 Verlies je door een fout van ons voortgang of spullen, dan zetten we die terug als dat kan.
 
 > **15. Grote veranderingen en opnieuw beginnen**
@@ -95,12 +95,12 @@ opzegknop, herroepen binnen 14 dagen met geld terug naar rato. De voorwaarden zi
 > 15.3 Begint het spel opnieuw, dan blijven je account en je lidmaatschap bestaan. Je voortgang in het spel niet.
 
 > **16. Stoppen met Onderwereld**
-> Stoppen we met het spel, dan melden we dat minstens 30 dagen van tevoren en betalen we het deel van je lidmaatschap terug dat je niet meer kunt gebruiken.
+> Stoppen we met het spel, dan melden we dat minstens 30 dagen van tevoren. Het deel van je lidmaatschap dat je niet meer kunt gebruiken, betalen we terug.
 
 > **17. Maatregelen**
-> 17.1 Houd je je niet aan deze voorwaarden of de spelregels, dan mogen we je waarschuwen, je stand terugzetten, je tijdelijk uitsluiten of je account sluiten. We kiezen een maatregel die past bij wat er gebeurde, en we zeggen je welke regel het was en wat we zagen.
-> 17.2 Sluiten we je account omdat je vals speelde, spelgeld of een account verhandelde of met andermans betaalgegevens betaalde, dan stoppen de afschrijvingen meteen en betalen we de lopende periode niet terug.
-> 17.3 Sluiten we je account om een andere reden, of blijkt een maatregel na je bezwaar onterecht, dan krijg je het deel terug dat je nog niet gebruikte, of de dagen erbij.
+> 17.1 Houd je je niet aan deze voorwaarden of de spelregels, dan mogen we een maatregel nemen. We kunnen je waarschuwen, je stand terugzetten, je tijdelijk uitsluiten of je account sluiten. We kiezen een maatregel die past bij wat er gebeurde, en we zeggen je welke regel het was en wat we zagen.
+> 17.2 Soms sluiten we een account omdat iemand vals speelde, spelgeld of een account verhandelde of met andermans betaalgegevens betaalde. Dan stoppen de afschrijvingen meteen, en betalen we de lopende periode niet terug.
+> 17.3 Sluiten we je account om een andere reden, dan krijg je het deel terug dat je nog niet gebruikte, of de dagen erbij. Dat geldt ook als een maatregel na je bezwaar onterecht blijkt.
 > 17.4 Bezwaar maak je binnen 30 dagen via het contactformulier, met als onderwerp Ban of bezwaar. Je krijgt binnen 14 dagen antwoord.
 
 > **18. Je account verwijderen**

@@ -18,14 +18,14 @@ Link onder elk bericht in de lijst:
 ## Eerste bericht, bij de lancering
 
 > titel: Onderwereld is terug · Onderwereld
-> beschrijving: Het spel is grotendeels opnieuw gebouwd en gaat weer open. Wat er nieuw is, wat er verdween en waarom iedereen opnieuw begint.
+> beschrijving: Het spel is grotendeels opnieuw gebouwd en gaat vandaag weer open. Lees wat er nieuw is, en waarom iedereen weer onderaan begint.
 
 > **Onderwereld is terug**
 > *{lanceerdatum}*
 > Op 5 december ging het spel offline. We hebben het daarna voor een groot deel opnieuw gebouwd, en vandaag gaat het weer open.
 
 > **Wat er nieuw is**
-> De Pixelstad is groter en bestaat nu uit drie delen: een stuk Amsterdam, een stuk Utrecht en een stuk Rotterdam. Je personage kun je veel preciezer maken, en elk kledingstuk heeft een voordeel en een nadeel. De minigames reageren meteen, ook op je telefoon. De uitslag in het casino bepaalt nu de server.
+> De Pixelstad is groter en lijkt nu op drie steden tegelijk: Amsterdam, Utrecht en Rotterdam. Je personage kun je veel preciezer maken, en elk kledingstuk heeft een voordeel en een nadeel. De minigames reageren meteen, ook op je telefoon. De uitslag in het casino bepaalt nu de server.
 
 > **Wat er verdween**
 > Een paar klussen en casinospellen zijn eruit, omdat ze dubbel waren of niet goed werkten. Ook de kisten zijn weg. Lidmaatschap geeft geen betere kansen meer: je kans en je buit zijn voor iedereen gelijk, ook in het casino.

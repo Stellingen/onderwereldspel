@@ -100,6 +100,23 @@ const UITZONDERINGEN = [
   ['Je wachtwoord, je IP-adres of je hele spelstand', 'drieslag', 'wat we nooit meesturen'],
   ['je wachtwoord, je IP-adres of je hele spelstand', 'drieslag', 'wat we nooit meesturen'],
   ['Kasten · Snel · Tafels', 'drieslag', 'groepsnamen'],
+  ['De stad, de personen en de families', 'drieslag', 'vaste zin over wat verzonnen is (00, vast.verzonnen)'],
+  ['Gratis, VIP of High roller', 'drieslag', 'de drie maten van het lidmaatschap'],
+  ['Gratis, VIP en High roller', 'drieslag', 'de drie maten van het lidmaatschap'],
+  ['klussen, X rangen en X families', 'drieslag', 'wat Gratis krijgt, met aantallen'],
+  ['Klussen, rangen en families', 'drieslag', 'tabelrij: wat iedereen krijgt'],
+  ['Jacht, helikopter en een eigen kledinglijn', 'drieslag', 'drie dingen die alleen High roller heeft, met getal op de kaart erboven'],
+  ['Penthouse, jacht en privéjet', 'drieslag', 'tabelrij: plekken die alleen High roller heeft'],
+  ['Jij, Profiel en instellingen', 'drieslag', 'menupad in het spel, geen opsomming'],
+  ['een gebruikersnaam, een wachtwoord, je geboortemaand', 'drieslag', 'de vier velden van het formulier'],
+  ['Gebruikersnaam, wachtwoord en herstelcode', 'drieslag', 'privacytabel: wat bij je account hoort'],
+  ['zonder naam, cookie of IP-adres', 'drieslag', 'privacytabel: wat we niet bewaren'],
+  ['betalen, opzeggen, herroepen en spelgeld', 'drieslag', 'onderwerpen van de voorwaarden'],
+  ['waarschuwen, je stand terugzetten', 'drieslag', 'de maatregelen uit de spelregels'],
+  ['Alleen letters, cijfers en _', 'drieslag', 'welke tekens mogen in een naam'],
+  ['Streepjes, spaties en kleine letters', 'drieslag', 'wat niet uitmaakt bij de herstelcode'],
+  ['met een schermlezer, alleen het toetsenbord of grote letters', 'drieslag', 'drie manieren om te spelen: informatie'],
+  ['ook wij', 'wij', 'nadruk: zelfs wij niet'],
   ['geen meer buit', 'zinsdeel', 'ontkenning'],
   ['nooit meer kans', 'zinsdeel', 'ontkenning (voorwaarden 6.3)'],
   ['meer buit of meer terug', 'zinsdeel', 'ontkenning (voorwaarden 6.3)'],
@@ -119,7 +136,7 @@ Straatschoffie Domstad Maashaven Grachtengordel Kroonklus Kroonklussen Ome Joop 
 WCAG HTTPS KvK btw btw-id openovergokken openovergokken.nl Mines blackjack roulette Chrome Safari Firefox Edge Domtoren Maas
 High roller rollers Jij Uitrusting Toegang Profiel Geldstromen klikspel minigame minigames Lounge herstelcode herstelcodes
 e-mailadres e-mailadressen wachtwoordbeheerder H-nr ow_in ow_lft ow_apparaat ow_lpname ow_klad ow_instellingen mg_corr
-ow_pwa_hide __Host-ow onderwereld-herstelcode.txt https AA S M L Café Kroonjuwelen kroonjuwelen ’s`.split(/\s+/);
+ow_pwa_hide __Host-ow onderwereld-herstelcode.txt https AA S M L Café Kroonjuwelen kroonjuwelen ’s Eén`.split(/\s+/);
 
 // Voorbeeldwaarden om titels en beschrijvingen te meten (zo lang als ze echt worden).
 const VOORBEELD = {
@@ -158,11 +175,13 @@ function drieslag(zin) {
   const delen = zin.split(/(,\s)/);           // tekst en komma's om en om
   for (let i = 0; i < delen.length; i += 2) {
     const m = delen[i].match(/^(.*?)\s(en|of)\s(.+)$/);
-    if (!m || i < 4) continue;
+    if (!m || i < 2) continue;
     const a = delen[i - 2], b = m[1], c = m[3];
+    if (/^(dan|maar|want|en|of)\b/i.test(b.trim())) continue;   // bijzin met inversie: "Ben je lid, dan ..."
+
     const n = s => s.trim().split(/\s+/).filter(Boolean).length;
-    if (i >= 6 && delen[i - 3] === ', ' && n(delen[i - 4]) <= 3) continue;   // vier of meer leden: een lijst, geen ritme
-    if (n(a) <= 4 && n(b) <= 4 && n(c) <= 5 && n(a) > 0) return true;
+    if (i >= 4 && n(delen[i - 4]) <= 4) continue;   // vier of meer korte leden: een lijst, geen ritme
+    if (n(a) <= 3 && n(b) <= 4 && n(c) <= 5 && n(a) > 0) return true;
   }
   return false;
 }

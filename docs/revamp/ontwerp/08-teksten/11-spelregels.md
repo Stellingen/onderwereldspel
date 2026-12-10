@@ -36,10 +36,10 @@ bij de voorwaarden (artikel 2.1). Ook dit is een concept: de jurist kijkt mee me
 > Zien drie verschillende spelers op één dag dezelfde grove naam, dan verbergen we die naam tot we ernaar hebben gekeken. Een account sluiten of iemand uitsluiten beslist altijd een mens.
 
 > **Als je lid bent**
-> Sluiten we je account omdat je vals speelde of met andermans betaalgegevens betaalde, dan stoppen de afschrijvingen meteen en krijg je de lopende periode niet terug. Om een andere reden, of als een maatregel na je bezwaar onterecht blijkt, krijg je het deel terug dat je nog niet gebruikte, of de dagen erbij.
+> Sluiten we je account omdat je vals speelde of met andermans betaalgegevens betaalde, dan stoppen de afschrijvingen meteen. De lopende periode krijg je dan niet terug. Sluiten we je account om een andere reden, dan krijg je het deel terug dat je nog niet gebruikte, of de dagen erbij. Dat geldt ook als een maatregel na je bezwaar onterecht blijkt.
 
 > **Bezwaar maken**
-> Ben je het er niet mee eens, kies dan Bezwaar maken in de melding, of stuur ons binnen 30 dagen een bericht via [contact](/contact) met als onderwerp Ban of bezwaar. Dat kan ook als je niet meer kunt inloggen. We kijken alles opnieuw na, met wat jij ons stuurt, en binnen 14 dagen hoor je wat we besluiten. Was de maatregel onterecht, dan zetten we alles terug.
+> Ben je het er niet mee eens, kies dan Bezwaar maken in de melding. Je kunt ons ook binnen 30 dagen een bericht sturen via [contact](/contact), met als onderwerp Ban of bezwaar. Dat kan ook als je niet meer kunt inloggen. We kijken alles opnieuw na, met wat jij ons stuurt, en binnen 14 dagen hoor je wat we besluiten. Was de maatregel onterecht, dan zetten we alles terug.
 
 > **Een speler melden**
 > Zie je iets wat tegen deze regels ingaat, tik dan in het spel op de naam van de speler en kies Melden. Je hoort van ons of we iets hebben gedaan.

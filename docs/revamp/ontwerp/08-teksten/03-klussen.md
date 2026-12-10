@@ -48,7 +48,7 @@ icoon `koevoet`.
 > - **Geweld.** Overvallen. Het levert meer op, maar je raakt gewond en je zit langer.
 > - **Fraude.** Nepwebshops en valse tickets. Geen cel, wel een aangifte met een boete.
 > - **Smokkel.** Je legt vooraf geld in. Mislukt het, dan ben je dat kwijt.
-> - **Invloed.** Omkopen en chanteren, vanaf {rang_invloed}. Je betaalt vooraf, en de FIOD houdt een dossier bij.
+> - **Invloed.** Omkopen en chanteren, vanaf rang {rang_invloed}. Je betaalt vooraf, en de FIOD houdt een dossier bij.
 
 ## 5. Alle klussen
 
@@ -79,7 +79,7 @@ Tekst boven een klus die je pas in het buitenland kunt doen:
 ## 7. Auto’s en huurmoorden
 
 > **Auto’s en huurmoorden**
-> Vanaf {rang_auto} steel je auto’s. Je verkoopt ze aan een heler, verkoopt ze met papieren of zet ze in je garage. Vanaf {rang_huurmoord} neem je huurmoorden aan. Die betalen goed, maar soms komen de mensen van je doelwit verhaal halen.
+> Vanaf rang {rang_auto} steel je auto’s. Je verkoopt ze aan een heler, verkoopt ze met papieren of zet ze in je garage. Vanaf rang {rang_huurmoord} neem je huurmoorden aan. Die betalen goed, maar soms komen de mensen van je doelwit verhaal halen.
 
 ## 8. Slotblok
 

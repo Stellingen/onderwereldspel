@@ -56,7 +56,7 @@ Verborgen naam van de navigatie:
 
 Komt uit `server_kv.storing`. Drie vormen:
 
-> Het spel werkt nu niet goed: {wat}. We weten het en zijn ermee bezig. Je voortgang is veilig. Volgende update om {tijd} uur.
+> Het spel werkt nu niet goed: {wat}. We weten het en zijn ermee bezig. Je voortgang is veilig. Om {tijd} uur laten we weten hoe het ervoor staat.
 
 > Het werkt weer sinds {tijd} uur. {wat_er_was} Sorry voor het ongemak.
 

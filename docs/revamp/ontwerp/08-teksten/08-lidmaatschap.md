@@ -113,7 +113,7 @@ Labels voor wie al lid is:
 
 ## 6. Drie geruststellingen
 
-> **Opzeggen kan altijd.** Twee klikken, op de site of in het spel.
+> **Opzeggen kan altijd.** Op de site of in het spel, met twee klikken.
 > **Kansen zijn niet te koop.** Je kans en je buit zijn voor iedereen gelijk, ook in het casino.
 > **Spelgeld blijft spelgeld.** Je kunt het niet kopen en niet laten uitbetalen.
 
@@ -177,7 +177,7 @@ op de kaarten staat hetzelfde getal als "korter" (20%, 35%). Beide komen uit é�
 ## 9. Gelijk voor iedereen
 
 > **Gelijk voor iedereen**
-> Je kans bij een klus, de buit en de ervaring per klus, wat het casino uitbetaalt, de rente op de bank, en hoeveel zaken en panden je mag hebben. Dat kun je niet kopen. Betalen maakt je sneller, niet beter.
+> Een paar dingen zijn voor iedereen gelijk, en die kun je niet kopen. Je kans bij een klus, de buit en de ervaring per klus zijn gelijk, en wat het casino uitbetaalt ook. Hetzelfde geldt voor de rente op de bank en voor hoeveel zaken en panden je mag hebben. Betalen maakt je sneller, niet beter.
 
 ## 10. Vijf blokken
 
@@ -338,13 +338,13 @@ De knop staat de hele bedenktijd naast de knop Opzeggen, op `/account` en in het
 Daarna één scherm:
 
 > **Aankoop herroepen?**
-> Je herroept je aankoop van {lidnaam} van {datum_aankoop}. Je lidmaatschap stopt meteen. Je betaalt alleen de {dagen_lid} dagen dat je lid was, en je krijgt {terug_bedrag} terug op de rekening of kaart waarmee je betaalde, binnen 14 dagen.
+> Je herroept je aankoop van {lidnaam} van {datum_aankoop}. Je lidmaatschap stopt meteen. Je betaalt alleen de {dagen_lid} dagen dat je lid was. Binnen 14 dagen krijg je {terug_bedrag} terug op de rekening of kaart waarmee je betaalde.
 > [Herroeping bevestigen] [Terug]
 
 Na bevestigen:
 
 > **Herroepen**
-> Je krijgt {terug_bedrag} terug. De bevestiging, met datum en tijd, staat in je mailbox.
+> Je krijgt {terug_bedrag} terug. In je mailbox staat een bevestiging met de datum en de tijd.
 
 ### Herroepen zonder in te loggen `/herroepen`
 

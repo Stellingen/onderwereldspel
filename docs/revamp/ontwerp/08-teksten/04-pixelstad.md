@@ -31,7 +31,7 @@ render van iets wat nog niet bestaat.
 
 ## 0. Lidbalk
 
-> De Pixelstad is voor VIP en High roller. Nog geen lid? Vanaf {rang_proef} probeer je hem een week gratis.
+> De Pixelstad is voor VIP en High roller. Nog geen lid? Vanaf rang {rang_proef} kun je een week High roller proberen, zonder te betalen.
 
 ## 1. Banner
 
@@ -74,13 +74,13 @@ Knoppen naast de clip op de computer (springen naar dat deel van de clip):
 
 > **VIP of High roller in de stad**
 > Met VIP kom je in alle {stad_wijken} wijken en in {stad_plekken_vip} gebouwen met een deur. Je speelt er {stad_klussen_vip} klussen en {stad_missies_vip} missies.
-> High roller krijgt er {stad_plekken_extra} plekken bij: een penthouse met uitzicht over de Maas, een jacht in de privéhaven, een privéjet op het vliegveld en een besloten club waar rechters aan tafel zitten. Met die plekken komen er {stad_missies_extra} missies en {aantal_kroonklussen} Kroonklussen bij die je als VIP niet kunt doen.
+> High roller krijgt er {stad_plekken_extra} plekken bij. Je hebt dan een penthouse met uitzicht over de Maas en een jacht in de privéhaven. Op het vliegveld staat je privéjet, en er is een besloten club waar rechters aan tafel zitten. Met die plekken komen er {stad_missies_extra} missies en {aantal_kroonklussen} Kroonklussen bij die je als VIP niet kunt doen.
 > [Bekijk het lidmaatschap](/lidmaatschap)
 
 ## 6. Een week proberen
 
 > **Probeer High roller een week**
-> Heb je nog geen lidmaatschap, dan kun je vanaf {rang_proef} een week High roller proberen. Het kost niets en je geeft geen betaalgegevens op. Na die week speel je gratis verder, tenzij je zelf lid wordt.
+> Heb je nog geen lidmaatschap, dan kun je vanaf rang {rang_proef} een week High roller proberen. Het kost niets en je geeft geen betaalgegevens op. Na die week speel je gratis verder, tenzij je zelf lid wordt.
 
 ## 7. Wat je nodig hebt
 

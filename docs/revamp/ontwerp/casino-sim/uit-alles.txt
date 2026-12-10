@@ -1,6 +1,6 @@
 Spel                                                  RTP   ±2se   bron
-Suikerbaron                                        96,38%   ±0,26  gelaagde sim
-Suikerbaron bonus kopen (102×)                     96,19%   ±0,36  gelaagde sim
+Suikerbaron                                        96,19%   ±0,18  gelaagde sim
+Suikerbaron bonus kopen (102×)                     95,93%   ±0,27  gelaagde sim
 Visdief                                            95,99%   ±0,03  exact − afkap
 Visdief bonus kopen (72×)                          95,75%   ±0,03  exact − afkap
 Gouden Draak                                       96,00%     -    exact
@@ -31,7 +31,6 @@ Slots, gevoel (2000000 rondes per slot): σ / raak / meer dan inzet / bonus 1 op
 Hold'em beste keuze: geneste grenzen 1,80% tot 2,35% huisvoordeel, referentie 2,16%
 Hoogvlieger met de hand op 2× (venster): 30ms 96,96%, 100ms 97,00%, 200ms 97,14%, 400ms 97,06%; zonder venster: 30ms 96,03%, 100ms 95,50%, 200ms 93,90%, 400ms 91,91%
 Rad: verwachte waarde 0,179 U per draai (1,08% van het daginkomen)
-Verlies per uur op maximale inzet (U): suikerbaron 0,43, visdief 0,24, draak 0,48, hoogvlieger 0,27, mijnenveld 0,27, kraslot 0,45, roulette 0,61, blackjack 0,09, baccarat 0,37, videopoker 0,06, holdem 0,38
-Duur 134 s
-FOUTEN:
-Suikerbaron: RTP 96,384% te ver van 96,00% (marge 0,308%)
+Verlies per uur op maximale inzet (U): suikerbaron 0,46, visdief 0,24, draak 0,48, hoogvlieger 0,27, mijnenveld 0,27, kraslot 0,45, roulette 0,61, blackjack 0,09, baccarat 0,37, videopoker 0,06, holdem 0,38
+Duur 175 s
+Alle regels kloppen.

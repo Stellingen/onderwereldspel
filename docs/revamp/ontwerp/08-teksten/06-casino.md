@@ -77,7 +77,7 @@ ontwerp 07 (§5.5, "kleur volgt het geld") één regel hebben. Zie de bespreking
 > **Speel met je hoofd erbij**
 > Het is spelgeld, maar het blijft gokken. Je kunt zelf grenzen zetten aan je verlies, je inzet en je speeltijd per dag. Ook kun je een herinnering laten komen die zegt hoe lang je speelt en wat je netto hebt gewonnen of verloren.
 > Wil je even niet, dan zet je het casino op pauze, voor een uur, een dag, een week of een maand. Eerder openen kan dan niet.
-> Merk je dat spelen je meer kost dan het oplevert, ook zonder echt geld? Op [openovergokken.nl](https://www.openovergokken.nl) kun je erover praten, dag en nacht.
+> Merk je dat je meer speelt dan je wilt, ook zonder echt geld? Op [openovergokken.nl](https://www.openovergokken.nl) kun je erover praten, dag en nacht.
 
 ## 6. Lidmaatschap en het casino
 

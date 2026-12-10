@@ -20,7 +20,7 @@ Bij uitloggen gaan `ow_klad` en `ow_lpname` weg (gedeelde computer).
 > | `ow_apparaat` | Een willekeurig nummer voor dit apparaat, zodat je op één apparaat tegelijk speelt | Tot je je browser leegmaakt |
 > | `ow_lpname` | Onthoudt je naam voor het inlogvenster | Tot je uitlogt |
 > | `ow_klad` | Een kopie van je laatste spelstand, voor als de verbinding even wegvalt | Tot je uitlogt |
-> | `ow_instellingen` | Je instellingen, zoals geluid en beeldkwaliteit | Tot je je browser leegmaakt |
+> | `ow_instellingen` | Je instellingen in het spel, zoals het geluid | Tot je je browser leegmaakt |
 > | `mg_corr` | De afstelling van de minigames op jouw apparaat | Tot je je browser leegmaakt |
 > | `ow_pwa_hide` | Onthoudt dat je de melding over het beginscherm hebt weggeklikt | Tot je je browser leegmaakt |
 >

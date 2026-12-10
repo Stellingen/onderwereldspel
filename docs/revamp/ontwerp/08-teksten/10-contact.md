@@ -7,7 +7,7 @@ streven één werkdag. Met `server_kv.hulp.trager_tot` (vakantie, ziek) verschij
 ## Voor zoekmachines
 
 > titel: Contact · Onderwereld
-> beschrijving: Een vraag, een fout of een speler melden: stuur ons een bericht. We antwoorden binnen {reactietijd}, meestal eerder.
+> beschrijving: Stel je vraag, meld een fout of meld een speler via het formulier. We antwoorden binnen {reactietijd}, meestal eerder. Mailen of bellen kan ook.
 
 ## Opbouw
 
@@ -30,7 +30,14 @@ Zonder script staan alle onderwerpen als keuzerondjes boven één formulier, met
 ## 2. Waar gaat het over?
 
 > **Waar gaat het over?**
-> [Inloggen lukt niet] [Iets werkt niet] [Geld of voortgang kwijt] [Lidmaatschap of betaling] [Een speler melden] [Ban of bezwaar] [Privacy en mijn gegevens] [Vraag of idee]
+> [Inloggen lukt niet]
+> [Iets werkt niet]
+> [Geld of voortgang kwijt]
+> [Lidmaatschap of betaling]
+> [Een speler melden]
+> [Ban of bezwaar]
+> [Privacy en mijn gegevens]
+> [Vraag of idee]
 
 Bij Lidmaatschap of betaling staat bovenaan, nog voor het formulier:
 
@@ -113,7 +120,7 @@ Hier mag "Ja" en "Nee" wel, want het is een antwoord op een vraag in een formuli
 
 Uitklapper "Wat sturen we mee?" laat de echte waarden van dit apparaat zien:
 
-> Je gebruikersnaam en je lidmaatschap, de versie van het spel, je browser, je systeem, je schermgrootte, de pagina waar je vandaan kwam en de laatste foutcodes. Nooit je wachtwoord, je IP-adres of je hele spelstand.
+> We sturen je gebruikersnaam en je lidmaatschap mee, en de versie van het spel. Verder je browser, je systeem, je schermgrootte, de pagina waar je vandaan kwam en de laatste foutcodes. Nooit je wachtwoord, je IP-adres of je hele spelstand.
 
 ### Na versturen
 

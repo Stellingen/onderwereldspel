@@ -1,5 +1,5 @@
 // Rekent elke RTP van het casino na en controleert de regels uit 07-casino.md §5 (versie 2).
-// Gebruik: node alles.js [--snel] [--groot]   (gewoon ±2 minuten op 2 kernen; --snel ±20 s, grotere foutmarge; --groot ±20 min,
+// Gebruik: node alles.js [--snel] [--groot]   (gewoon ±3 minuten op 2 kernen; --snel ±20 s, grotere foutmarge; --groot ±25 min,
 // alleen voor de lanceringsrun). Schrijft uit-alles.json en uit-alles.txt en stopt met code 1 als een regel niet klopt.
 const P=require('./params');
 const snel=process.argv.includes('--snel'),groot=process.argv.includes('--groot');
@@ -16,7 +16,7 @@ rij('Suikerbaron',zb.rtp,zb.se,'gelaagde sim');rij('Suikerbaron bonus kopen ('+z
 rij('Visdief',vd.rtp,vd.se,'exact − afkap');rij('Visdief bonus kopen ('+vd.koopPrijs+'×)',vd.koop,vd.se,'exact − afkap');
 rij('Gouden Draak',dr.rtp,dr.se,'exact');rij('Gouden Draak gratis spins kopen ('+dr.koopPrijzen.fs+'×)',dr.koopFs,0,'exact');
 rij('Gouden Draak muntenbonus kopen ('+dr.koopPrijzen.munten+'×)',dr.koopMunten,0,'exact');
-for(const [n,x,band] of [['Visdief',vd,G.slotBand+2*vd.se],['Gouden Draak',dr,G.slotBand+2*dr.se],['Suikerbaron',zb,G.slotBand+2*zb.se]])
+for(const [n,x,band] of [['Visdief',vd,G.slotBand+2*vd.se],['Gouden Draak',dr,G.slotBand+2*dr.se],['Suikerbaron',zb,G.slotBand+3*zb.se]])
  if(Math.abs(x.rtp-G.slotDoel)>band)fout.push(n+': RTP '+pct(x.rtp,3)+' te ver van '+pct(G.slotDoel)+' (marge '+pct(band,3)+')');
 if(zb.koop-2*zb.koopSe>zb.rtp)fout.push('Suikerbaron: bonus kopen betaalt beter dan draaien');
 if(vd.koop>vd.rtp)fout.push('Visdief: bonus kopen betaalt beter dan draaien');

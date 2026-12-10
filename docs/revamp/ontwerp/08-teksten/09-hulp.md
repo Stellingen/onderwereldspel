@@ -78,7 +78,7 @@ Onder elk antwoord, zonder account geteld per vraag:
 > Een verhaal dat je speelt, los van het klikspel. Je bent Luca, een pizzabezorger van zestien, en je maakt keuzes die later terugkomen. Luca heeft zijn eigen geld en spullen, dus je spelstand in het klikspel merkt er niets van. Seizoen 1 is gratis voor iedereen. [Meer over het verhaal](/verhaalmodus)
 
 > **Bestaan de plekken en families echt?** (`verzonnen`)
-> Nee. De stad lijkt op Amsterdam, Utrecht en Rotterdam, maar is verzonnen. Ook de families, de bedrijven en de personen bestaan niet.
+> Nee. De stad lijkt op Amsterdam, Utrecht en Rotterdam, maar is verzonnen. Ook de families en de personen bestaan niet.
 
 ### Spelen (`#spelen`)
 
@@ -112,7 +112,7 @@ Onder elk antwoord, zonder account geteld per vraag:
 > Nee. Alle bedragen in het spel zijn spelgeld. Je kunt geen echt geld inzetten, winnen of opnemen, ook niet in het casino.
 
 > **Kan ik spelgeld kopen of verkopen?** (`spelgeld-kopen`)
-> Nee. Wij verkopen geen spelgeld, en spelgeld, spullen of accounts verkopen aan elkaar mag ook niet. Wie dat doet of koopt, kan zijn account kwijtraken. Ziet iemand het aanbieden, [meld het dan](#verkoop).
+> Nee. Wij verkopen geen spelgeld. Spelgeld, spullen of een account aan elkaar verkopen mag ook niet, en wie dat doet of koopt, kan zijn account kwijtraken. Zie je iemand die het aanbiedt, [meld het dan](#verkoop).
 
 > **Waarom is het casino voor 18+ als het spelgeld is?** (`casino-18`)
 > Omdat het nog steeds gokken is, ook zonder echt geld. De Europese leeftijdskeuring voor spellen zet gesimuleerd gokken daarom ook op 18 jaar.
@@ -170,7 +170,7 @@ Onder elk antwoord, zonder account geteld per vraag:
 > Nee. Wat een spel uitbetaalt, is voor iedereen gelijk. Leden mogen hoger inzetten en krijgen een eigen kaartkleur, maar hun kansen zijn dezelfde.
 
 > **Hoe zeg ik op?** (`opzeggen`)
-> In het spel onder Jij, Lidmaatschap, of op de site onder [Mijn account](/account). Dat zijn twee klikken. Je houdt alles tot het eind van de periode die je al hebt betaald, en je krijgt meteen een mail met de dag waarop het stopt. Kun je niet inloggen, dan is een [bericht](/contact?onderwerp=betaling) genoeg.
+> In het spel onder Jij, Lidmaatschap, of op de site onder [Mijn account](/account). Dat zijn twee klikken. Je houdt alles tot het eind van de periode die je al hebt betaald. Je krijgt meteen een mail met de dag waarop het stopt. Kun je niet inloggen, dan is een [bericht](/contact?onderwerp=betaling) genoeg.
 
 > **Ik heb spijt van mijn aankoop. Krijg ik mijn geld terug?** (`herroepen`)
 > Ja, binnen {bedenktijd_dagen} dagen na je betaling. Kies Aankoop herroepen bij Mijn account of in het spel, naast de knop Opzeggen. Je lidmaatschap stopt dan meteen, en je krijgt je geld terug min de dagen dat je lid was. Na die {bedenktijd_dagen} dagen betalen we een lopende periode niet terug als je zelf opzegt. Ben je dubbel afgeschreven of ging er iets mis door ons, dan krijg je het altijd terug.

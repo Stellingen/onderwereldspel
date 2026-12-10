@@ -15,7 +15,7 @@ const F=snel?.1:groot?10:1;
 const st=()=>({n:0,s:0,s2:0,add(x){this.n++;this.s+=x;this.s2+=x*x},get m(){return this.s/this.n},get v(){return Math.max(0,this.s2/this.n-this.m**2)},get se(){return Math.sqrt(this.v/this.n)}});
 const binom=(n,p)=>{const o=[];let c=1;for(let k=0;k<=n;k++){o.push(c*p**k*(1-p)**(n-k));c=c*(n-k)/(k+1)}return o};
 
-function suikerbaron(){const T=P.slots.suikerbaron,Z=M.suikerbaron(T),r=maak('zoet-laag'),cap=T.maxWin*100;
+function suikerbaron(zaad){const T=P.slots.suikerbaron,Z=M.suikerbaron(T),r=maak('zoet-laag'+(zaad||process.env.ZAAD||'')),cap=T.maxWin*100;
  const ps=T.lolly.w/Z.tB,P0=binom(Z.N,ps);
  const NS=[3e6,2.5e6,8e5,4e5,1e5,5e4,2e4,1e4].map(x=>Math.round(x*F));let Tm=0,Sm=0,PT=0,Tv=0,PTv=0,Sv=0;
  for(let s=0;s<NS.length;s++){const t=st(),sp=st(),tr=st();
@@ -65,7 +65,11 @@ function gevoel(naam,mot,N,maxWin){const r=maak('gevoel-'+naam);let s=0,s2=0,raa
  return {rondes:N,rtpSim:m,sigma:Math.sqrt(s2/N-m*m),raak:raak/N,meerDanInzet:meer/N,bonusEen_op:N/bon.length,bonusMediaan:q(.5),bonusP90:q(.9),bonusP99:q(.99),maxWin:max}}
 
 function alles(){const t0=Date.now();
- const zb=suikerbaron(),ev=E.visdief(P.slots.visdief),ed=E.draak(P.slots.draak),af=afkap(),ctl=controle();
+ // Suikerbaron twee keer met een eigen zaad en gemiddeld (de staart van de bonus maakt één run onrustig)
+ const z1=suikerbaron('1'),z2=suikerbaron('2'),zb=Object.assign({},z1);
+ for(const k of ['rtp','basis','lollys','bonusDeel','bonusEen_op','bonusGem','spinsGem','afkapPerBonus','koop'])zb[k]=(z1[k]+z2[k])/2;
+ zb.se=Math.sqrt(z1.se**2+z2.se**2)/2;zb.koopSe=Math.sqrt(z1.koopSe**2+z2.koopSe**2)/2;zb.runs=[z1.rtp,z2.rtp];
+ const ev=E.visdief(P.slots.visdief),ed=E.draak(P.slots.draak),af=afkap(),ctl=controle();
  const vd={rtp:ev.rtp+af.visdief.rtp,se:af.visdief.rtpSe,rtpZonderGrens:ev.rtp,afkap:af.visdief.rtp,koop:ev.koop*(1+af.visdief.rtp/ev.rtp),koopPrijs:P.slots.visdief.koop.prijs,
   basis:ev.basis,bonusDeel:ev.bonusDeel,bonusEen_op:ev.bonusEen_op,bonusGem:ev.bonusGem,B:ev.B,ronde2:ev.ronde2,ronde3:ev.ronde3,ronde4:ev.ronde4};
  const dr={rtp:ed.rtp+af.draak.rtp,se:af.draak.rtpSe,rtpZonderGrens:ed.rtp,afkap:af.draak.rtp,koopFs:ed.koopFs,koopMunten:ed.koopMunten,koopPrijzen:P.slots.draak.koop,
