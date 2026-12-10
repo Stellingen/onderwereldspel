@@ -9,10 +9,7 @@ Onderbouwing: inventaris 06 (engine, met metingen) en 07 (gameplay), de 3D-delen
 ontwerp zijn uitgangswaarden; de bouwer mag ze bijstellen na meten op echte telefoons, maar niet zonder het in dit bestand te
 veranderen.
 
----
-
 ## 0. De besluiten in het kort
-
 1. **Eigen map `public/stad2/`**, ES-modules, één bundel voor productie. Geen `/game`-scraping, geen globals behalve
    `window.STAD2` voor de debugconsole. Het verhaal blijft op zijn bevroren kopie (koers 2.1) en raakt niets hiervan.
 2. **Kaart als vectorkaart in JSON** (wegen als lijnen met een profiel, bouwblokken als veelhoeken, water, bruggen, plekken),
@@ -36,10 +33,7 @@ veranderen.
 10. **Budget telefoon middenklasse**: ≤ 110 draw calls, ≤ 220 k driehoeken (met schaduw), ≤ 8 ms CPU per beeld, ≤ 160 MB
     GPU-geheugen. Kwaliteit stelt zichzelf in (benchmark bij de start plus sturing tijdens het spelen).
 
----
-
 ## 1. Mappen en bestanden
-
 ```
 public/stad2/
   stad.html                  huls: laadscherm, canvas, HUD-laag (HTML/CSS van het UI-ontwerp)
@@ -81,10 +75,7 @@ Waarom zo: `bouw/` draait in de browser én in Node (dezelfde code maakt de proe
 gevelcode. `bron/` staat buiten `public/` zodat ruwe kaarten niet worden uitgeleverd. Server: `/stad` serveert `stad2/stad.html`
 zodra de nieuwe stad af is; tot dan `/stad2` alleen voor beheerders.
 
----
-
 ## 2. Modules, API's en laadvolgorde
-
 ### 2.1 Kern: lus en systemen
 
 ```js
@@ -105,14 +96,12 @@ S2.meten.tijd(naam)            // per systeem p50/p95 in ms, zichtbaar in het de
 - Geen `setInterval` in de engine. Alles wat periodiek is, is een systeem met een `hz`.
 
 ### 2.2 Gebeurtenissen (`kern/bus.js`)
-
 `S2.bus.op(naam, f)`, `S2.bus.af(naam, f)`, `S2.bus.stuur(naam, data)`. Vaste namen:
 `speler:plek {x,z,deel,wijk}`, `speler:actie {soort,doel}`, `voertuig:in/uit`, `binnen:in/uit {gebouw}`, `camera:stand`,
 `tijd:uur`, `weer:wissel`, `chunk:geladen/weg`, `politie:zicht`, `schade {doel,hoeveel}`. Gameplay en HUD luisteren hiernaar;
 de engine weet niets van geld of missies.
 
 ### 2.3 Overige API's (de belangrijkste)
-
 | module | API (kort) |
 |---|---|
 | `wereld/kaart.js` | `kaart.laad()` (kaart.json), `kaart.plek(id)`, `kaart.zoneOp(x,z)`, `kaart.deelOp(x,z)`, `kaart.hoogte(x,z)` |
@@ -137,7 +126,6 @@ de engine weet niets van geld of missies.
 | `kern/opslag.js` | `opslag.stad()` → `S.stad` lezen/schrijven, `opslag.bewaar(reden)` (vertraagd, zie 2.5) |
 
 ### 2.4 Laadvolgorde
-
 1. `stad.html` (≤ 15 kB): laadscherm direct zichtbaar, token, `/api/me`, lidmaatschap (VIP of High roller, anders poort).
 2. Parallel: `stad2.js` (bundel, ±300 kB), `vendor/three` (±750 kB, gecachet), `/api/state`, `kaart.json` (±250 kB gzip),
    `tex/algemeen.png` + atlas van het stadsdeel waar je staat.
@@ -151,24 +139,19 @@ Laadscherm: balk met stappen ("Kaart", "Straten", "Mensen", "Licht"), een tip pe
 Doel eerste beeld: ≤ 3 s desktop, ≤ 5 s telefoon op 4G (koude cache), ≤ 2 s met warme cache.
 
 ### 2.5 Opslaan
-
 - Alles van de stad in **één sleutel `S.stad`** (database mag leeg beginnen, koers 2.6): `{pos:{x,z,ry,deel,binnen}, voertuig:{id,x,z,ry,schade},
   cam, gezien:{bakens,uitkijk}, ...}`; gameplay-velden komen uit het gameplay-ontwerp.
 - **Bewaren alleen bij een gebeurtenis**: binnen of buiten gaan, uitstappen, missiestap, en hooguit elke 30 s als je meer dan 20 m
   bent verplaatst. Vertraging 2 s, via de gedeelde opslag van het klikspel (koers 2.2). Nooit elke 4 s `localStorage` (nu `stad-game.js:92`).
 - Camerastand, kwaliteit en geluid: `localStorage` (per apparaat), in `try`.
 
----
-
 ## 3. Kaartformaat
-
 ### 3.1 Coördinaten en eenheden
 
 Meters, `x` naar het oosten, `z` naar het zuiden, `y` omhoog, oorsprong linksboven (noordwest) van de kaart. Hoogte 0 =
 straatpeil Amsterdamse kade. Hoeken in radialen, 0 = noord (−z).
 
 ### 3.2 De bron: vectorkaart per stadsdeel (`bron/stad2/kaart/ams.json`)
-
 ```json
 {
   "deel": "ams", "grens": [[0,0],[2048,0],[2048,420],[0,460]],
@@ -199,7 +182,6 @@ straatpeil Amsterdamse kade. Hoeken in radialen, 0 = noord (−z).
 - **Props** langs een weg (om de zoveel meter, aan één kant) of los (`x,z`).
 
 ### 3.3 Wegprofielen (`bron/stad2/stijlen.json`), van gevel tot gevel
-
 | profiel | opbouw (m) | totaal |
 |---|---|---|
 | `gracht-ams` | stoep 2,2 · rijbaan klinkers 4,0 · boomstrook/parkeren 2,4 · kade 0,3 · water 22-25 · spiegelbeeld | 40-43 |
@@ -214,7 +196,6 @@ straatpeil Amsterdamse kade. Hoeken in radialen, 0 = noord (−z).
 Rijstrook 3,0-3,25 m, fietspad rood asfalt 2,0-2,5 m, stoeprand 0,12 m, tramspoor 1,435 m (twee sporen hart op hart 3,0 m).
 
 ### 3.4 Wat het bouwscript maakt (`scripts/stad2/bouw.js`)
-
 Draait in Node (`node scripts/stad2/bouw.js`, ±2-4 min voor de hele stad op 2 kernen; `--deel ams --chunk 4,2` voor één stuk):
 
 1. Inlezen en **controleren** (3.6). Fouten met bestand, id en coördinaat; bij een fout geen uitvoer.
@@ -232,7 +213,6 @@ Draait in Node (`node scripts/stad2/bouw.js`, ±2-4 min voor de hele stad op 2 k
 vast; een vooraf gebouwde chunk is in de browser alleen nog een `fetch` en een paar `TypedArray`-weergaven. Plan B staat in 13.
 
 ### 3.5 Chunkformaat `.sch` en geheugen
-
 Eigen binair formaat, geen glTF (er is geen loader in onze vendor en we hebben geen materialen of animaties in chunks nodig):
 
 ```
@@ -261,13 +241,11 @@ Met ring 0-1 (9 chunks) op LOD0, ring 2 (16) op LOD1 en de rest op LOD2: **±40-
 klein (pixelatlassen van 1024² en 512², samen ±40 MB in GPU met mipmaps), dus geen KTX2 nodig.
 
 ### 3.6 Kaartregels (controleer.js)
-
 Geen weg door een gebouw; elk blok grenst aan een weg; deuren liggen op een loopbaar vak; bruggen hebben ≥ 2,4 m doorvaart
 (sloepen) en grachtbruggen ≥ 1,9 m (rondvaartboot onder Amsterdamse bruggen hoeft niet: die varen rond); elke loopbare plek is
 bereikbaar vanaf de start; maximaal 45 panden en 2.500 props per chunk; plekken hebben een bestaande binnenruimte of `binnen: null`.
 
 ### 3.7 Een wijk toevoegen (voor ontwerpers)
-
 1. Kopieer een bestaand blok in `bron/stad2/kaart/<deel>.json` of teken nieuwe lijnen en veelhoeken. Coördinaten kun je
    aflezen in `scripts/stad2/voorbeeld.html` (klik = coördinaat naar het klembord, raster per 10 m, bestaande kaart eronder).
 2. Kies per blok een stijl uit `stijlen.json` (bijvoorbeeld `ams-gracht`, `utr-werf`, `rdam-wederopbouw`, `rdam-toren`).
@@ -277,10 +255,7 @@ bereikbaar vanaf de start; maximaal 45 panden en 2.500 props per chunk; plekken 
 
 Later (na de lancering) kan er een echte editor komen; het JSON-formaat is daarop voorbereid.
 
----
-
 ## 4. Schaal
-
 | ding | maat (m) | opmerking |
 |---|---|---|
 | mens volwassen | 1,80 (1,65-1,95 per spec) | hoofd 0,26 + haar; 6,3 koppen, schouders 0,46 |
@@ -305,10 +280,7 @@ Later (na de lancering) kan er een echte editor komen; het JSON-formaat is daaro
 Personages zijn daarmee in elke richting kleiner dan een auto, behalve 30 cm boven het dak van een lage auto, zoals in het echt.
 In de proef is dat te zien (`shots/2-derde-dag.png`, `3-eerste-dag.png`).
 
----
-
 ## 5. Beeldstijl in techniek
-
 ### 5.1 Pixelresolutie en schaling
 
 - De scène wordt getekend op een resolutie waarvan de **korte kant ±450 spelpixels** is, met een **geheel** schalingsgetal
@@ -322,7 +294,6 @@ In de proef is dat te zien (`shots/2-derde-dag.png`, `3-eerste-dag.png`).
   komen uit textuur en tekenresolutie, niet uit blokkerige vormen. Blokjes blijven wel de vormtaal van mensen en bomen.
 
 ### 5.2 Materialen (zeven, gedeeld door de hele stad)
-
 | materiaal | three.js | waarvoor |
 |---|---|---|
 | `steen` | Lambert, atlas × vertexkleur | baksteen, pleister, beton, natuursteen (atlasvak per soort) |
@@ -341,7 +312,6 @@ tussen materialen halen we uit textuur, vertexkleur, glans alleen op glas en lak
 al "realistischer dan cartoon" uit zonder PBR.
 
 ### 5.3 Palet (sRGB)
-
 | groep | kleuren |
 |---|---|
 | baksteen Amsterdam | `#a5503a` `#8a3d2c` `#7a4532` `#5e3a30` (bijna zwart geschilderd) |
@@ -359,7 +329,6 @@ al "realistischer dan cartoon" uit zonder PBR.
 Gevels krijgen per pand één kleur uit hun groep (`zaad`), met ±6% helderheid per pand zodat een rij nooit gelijk is.
 
 ### 5.4 Licht
-
 - **Zon**: één `DirectionalLight`, richting uit de speltijd (logica uit `stad-game.js:32-46`: speldag van 4 uur, zon op ±05:00,
   onder ±21:00), hoogte en kleur uit de tabel in 5.6. Schaduwcamera volgt het camerafocus en springt per texel (geen zwemmende randen).
 - **Hemel**: `HemisphereLight` (lucht- en grondkleur per tijd) als ambient.
@@ -374,7 +343,6 @@ Gevels krijgen per pand één kleur uit hun groep (`zaad`), met ±6% helderheid 
 - **Bruglichtjes** (Amsterdam): kleine gloeiende blokjes langs de boog, onderdeel van de brug-geometrie.
 
 ### 5.5 Schaduw
-
 | stand | techniek | bereik | kaart | bijwerken |
 |---|---|---|---|---|
 | laag | geen zonschaduw; contactschaduw (donker vlak) onder mensen, auto's, props; gebakken AO | - | - | - |
@@ -389,7 +357,6 @@ Gevels krijgen per pand één kleur uit hun groep (`zaad`), met ±6% helderheid 
   geeft op 450 spelpixels precies één overgangspixel.
 
 ### 5.6 Kleurcorrectie per tijd en weer
-
 De nabewerking (één pas, `beeld/post.js`) doet in deze volgorde: belichting → gloed (8 monsters, alleen wat > 1,0 is) →
 contourlijn (5 dieptemonsters: pixel ligt > `d·0,06 + 0,18` m vóór een buur, sterkte 0,5, uitlopend tussen 45 en 110 m) →
 ACES (Narkowicz) → gamma 2,2 → gain/lift → verzadiging → **gesplitste tint** (schaduw- en lichttint, overgang tussen
@@ -418,7 +385,6 @@ zicht 60-90 m; sneeuw verzadiging − 0,2, lift + 0,03, witte daken (5.7).
 over 150 m tussen de delen.
 
 ### 5.7 Water, natte straten, mist, sneeuw
-
 - **Water**: één vlak per waterlichaam per chunk met de shader uit de proef: normaal uit vier sinussen **op het pixelraster
   (8 per meter)**, fresnel `0,06 + 0,94·(1−n·v)^4` × 0,65 naar een lucht van × 0,42 (geen spiegel, dat werd te licht),
   zonglinstering `pow(.,180) × 1,4`, mist in de shader. Grachten `#14261f`, Maas `#2a3a44` met grotere golven (×2,5 amplitude),
@@ -433,13 +399,11 @@ over 150 m tussen de delen.
   's ochtends). De verste chunkring valt binnen de mist; daar stopt het tekenen (`far` = afstand waar mist > 97%).
 
 ### 5.8 Dag en nacht
-
 Speltijd blijft zoals nu: een speldag = 4 echte uren, een speluur = 10 minuten (`stad-game.js:32-43`, wordt `licht.js`). Licht
 interpoleert tussen de sleutelmomenten van 5.6; lantaarns gaan aan bij zonhoogte < 4°, ramen per pand met een eigen
 vertraging (0-20 spelminuten), zodat de stad straat voor straat aangaat. De tijd komt van de server (koers 2.5).
 
 ### 5.9 Drie herkenbare stadsdelen met één bouwdoos
-
 Elke stijl is een set **modules** (code in `bouw/gevels-*.js`, parameters in `stijlen.json`): gevelvlak met gaten, raam (met
 dagkant, kozijn, roeden, glas, lekdorpel, strek), deur (paneeldeur, bovenlicht, stoepje), winkelpui, luifel, plint, waterlijst,
 kroonlijst, gevelbekroning, dak, dakkapel, hijsbalk, balkon, vliesgevel, betonrand. Een stijl kiest modules en verhoudingen.
@@ -483,10 +447,7 @@ geest van", met andere verhoudingen dan het origineel.
 **Overgangen**: tussen de delen ligt water (IJ-achtig in het noorden van Domstad, de Maas in het zuiden), verbonden door de
 tuibrug, een tunnel (lus van 400 m, laadt als gewone chunks) en de tram.
 
----
-
 ## 6. Personages in 3D
-
 ### 6.1 Opbouw (aansluitend op `persoonSpec` uit ontwerp 06)
 
 `persoon3d.maak(spec)` leest de spec van ontwerp 06 (lichaam, gezicht, haar, kleding per laag) en bouwt één geometrie met
@@ -525,7 +486,6 @@ oogwit, iris, wenkbrauw per stemming, mond in 6 standen (praten), op 32 texels p
 Maximaal 12 personen op LOD0 tegelijk (speler, gesprekspartner, missiefiguren, dichtstbije voorbijgangers).
 
 ### 6.2 Animaties
-
 Clips als JSON-sleutelbeelden per bot (rotaties, bekkenhoogte), in code geschreven (`wezens/clips.js`), afgespeeld met mengen
 (0,15 s) en twee lagen (benen / bovenlijf), zodat je kunt lopen en tegelijk dragen of telefoneren.
 
@@ -548,26 +508,18 @@ Snelheden: lopen 2,0 m/s (stevig, sneller dan echt voor speelbaarheid), rennen 5
 stad: met echte maten voelt 9,5 m/s als vliegen. Lange afstanden doe je met fiets, scooter, auto, tram of pont.
 
 ### 6.3 Voetgangers
-
 `wezens/voetganger.js`: lopen over stoeppaden uit het nav-raster (afgeleid van wegprofielen: middellijn van de stoep als
 looplijn), oversteken bij zebra's en kruisingen, uitwijken (cirkels, krachten op 10 Hz), stilstaan bij etalages, bankjes,
 kraampjes. Aantal per zone uit de kaart (dichtheid per 100 m stoep), × dag/nacht/weer. Budget telefoon: 60 actief, desktop 120.
 Gameplaylogica (soorten, getuigen, politie, bewoners) komt uit de bestaande `stad-npc.js`/`stad-volk.js` via het gameplay-ontwerp.
 
----
-
 ## 7. Voertuigen
-
 ### 7.1 Soorten
 
-| soort | gebruik | lid |
-|---|---|---|
-| stadsauto, hatchback, sedan, stationwagen, SUV, bestelbus, sportauto, taxi, politie | rijden, verkeer, parkeren | VIP; sportauto uit de showroom HR |
-| scooter, fiets, bakfiets | rijden, verkeer, parkeren | VIP |
-| sloep, rondvaartboot (decor), speedboot | varen op grachten, Maas en IJ | sloep huren VIP, eigen speedboot HR |
-| tram | decor en snelreis (instappen bij een halte) | VIP |
-| pont | snelreis over het IJ | VIP |
-| bus, vrachtwagen, containerschip | decor | - |
+- **Rijden, verkeer, parkeren**: stadsauto, hatchback, sedan, stationwagen, SUV, bestelbus, sportauto (showroom, HR), taxi,
+  politie; scooter, fiets, bakfiets.
+- **Varen** op grachten, Maas en IJ: sloep (huren, VIP), speedboot (eigen, HR), rondvaartboot als decor.
+- **Snelreis**: tram (instappen bij een halte), pont over het IJ. **Decor**: bus, vrachtwagen, containerschip.
 
 Modellen in `voertuig/modellen.js` met de profieltechniek uit de proef (zijprofiel geëxtrudeerd, kas apart, wielen als
 cilinders, gele kentekenplaten zonder tekst), per soort één geometrie. Lakkleur via een **lakmasker** in de vertexkleur
@@ -575,7 +527,6 @@ cilinders, gele kentekenplaten zonder tekst), per soort één geometrie. Lakkleu
 lichten blijven goed. 8 lakkleuren per soort plus metallic (hogere glans).
 
 ### 7.2 Rijgedrag (arcade met gewicht)
-
 Fietsmodel (wielbasis per soort), 60 Hz:
 - **Auto**: 0-50 km/h in 4,5 s (hatchback), top 120 km/h (sport 160), remmen 9 m/s², stuurhoek max 32° die afneemt met snelheid
   (bij 100 km/h 8°), grip per ondergrond: asfalt 1,0, klinkers 0,9, nat × 0,75, sneeuw × 0,5. Handrem: achtergrip × 0,35
@@ -587,7 +538,6 @@ Fietsmodel (wielbasis per soort), 60 Hz:
   is goed en gaat bijna 1-op-1 over.
 
 ### 7.3 Verkeer
-
 - Rijstrookgraaf uit het bouwscript. **Volgen** met een vereenvoudigd IDM (gewenste snelheid per weg, 1,5 s volgtijd, 2 m
   minimum), **kruisingen** met voorrang van rechts in Amsterdam en Utrecht, **verkeerslichten** (60 s cyclus) op Rotterdamse
   boulevards en bij bruggen, wachten voor zebra's met voetgangers.
@@ -597,14 +547,12 @@ Fietsmodel (wielbasis per soort), 60 Hz:
   weggeduwd en valt). Politie en gameplay-voertuigen gebruiken dezelfde rijlogica met andere doelen.
 
 ### 7.4 Parkeren
-
 Parkeervakken in de wegprofielen (langs kades en woonstraten): het bouwscript zet er geparkeerde auto's als **instances** in
 (60-70% bezet, vaste zaad). Kom je binnen 8 m en doe je iets (inbreken, instappen, botsen), dan wordt die instance een
 **echt voertuig** (dynamisch object) en blijft dat tot je 150 m weg bent. Je eigen auto staat waar je hem liet (`S.stad.voertuig`),
 of wordt gebracht (telefoon). Rijdend verkeer dat parkeert: op 2 Hz een kans per vrij vak langs de route.
 
 ### 7.5 Schade
-
 Schade 0-100 per voertuig, verdeeld over vier zones (voor, achter, links, rechts). Zichtbaar zonder vervormen van vertices:
 - per zone 3 standen: heel, deuk (donkere textuurvlekken via het lakmasker + 3 cm inbuiging van de bumper als vaste
   vertexverschuiving per stand), kapot (bumper hangt: losse delen kantelen);
@@ -613,10 +561,7 @@ Schade 0-100 per voertuig, verdeeld over vier zones (voor, achter, links, rechts
   − 35% bij 100 (zoals nu `stad-cars.js:268`).
 Geen vervorming per vertex en geen losse onderdelen die rondvliegen: duur en weinig winst in pixelstijl.
 
----
-
 ## 8. Camera's en besturing
-
 ### 8.1 Profielen
 
 Elk profiel rekent een doel uit: positie, kijkpunt, fov, near/far.
@@ -638,32 +583,18 @@ Vooraf gecompileerd, dus geen hapering (fout 8 uit inventaris 06).
 ervoor; laag spul (bankjes, auto's) telt niet. Met de muur pal achter je: camera omhoog en over de schouder (zoals nu, `stad-cam.js:74-77`).
 
 ### 8.2 Doorkijk in de bovenstand
-
 Wat tussen camera en speler staat (bladeren, gevels, daken) wordt binnen een cirkel rond de speler (straal 11% van de
 beeldhoogte) **weggedithered** (2 × 2-patroon, zacht naar de rand), alleen als het dichterbij de camera is dan de speler. Geen
 doorzichtigheid (geen sorteerproblemen). In de proef zichtbaar als het rasterrandje in de boom (`shots/1-boven-dag.png`).
 Daken van panden waar de speler naast staat gaan in hun geheel weg als hij in een steeg tussen hoge gevels staat.
 
 ### 8.3 Besturing
-
 **Toetsenbord en muis** (op toetspositie, `e.code`):
 
-| actie | toets |
-|---|---|
-| lopen | WASD / pijlen |
-| rennen (vasthouden) / sprinten (dubbel tikken) | Shift |
-| actie (deur, praten, pakken) | E of linkermuisknop (in derde/eerste persoon) |
-| keuzerad als er meer acties zijn | E vasthouden |
-| instappen / uitstappen | F |
-| camera wisselen | V (boven → derde → eerste) |
-| draaien (bovenstand) | Q / E-alternatief: rechtermuisknop slepen |
-| zoomen | muiswiel |
-| sluipen | C |
-| vechten | linker- en rechtermuisknop, spatie blokkeren (alleen in een gevecht) |
-| auto | W gas, S rem/achteruit, A/D sturen, spatie handrem, H toeter |
-| telefoon / kaart | Tab of J / M |
-| pauze | Esc |
-
+Lopen WASD/pijlen · rennen Shift vasthouden, sprinten Shift dubbel tikken · actie (deur, praten, pakken) E of linkermuisknop
+in derde/eerste persoon · keuzerad als er meer acties zijn: E vasthouden · instappen/uitstappen F · camera wisselen V · draaien
+in de bovenstand rechtermuisknop slepen · zoomen muiswiel · sluipen C · vechten linker- en rechtermuisknop, spatie blokkeren ·
+auto W gas, S rem/achteruit, A/D sturen, spatie handrem, H toeter · telefoon J of Tab · kaart M · pauze Esc.
 Muis vastzetten (pointer lock) alleen in derde en eerste persoon, na een klik; Esc laat los.
 
 **Telefoon**:
@@ -678,10 +609,7 @@ Muis vastzetten (pointer lock) alleen in derde en eerste persoon, na een klik; E
 
 Invoer wordt in `invoer.js` samengevoegd tot assen en knoppen met tijdstempel, en één keer per simulatiestap gelezen.
 
----
-
 ## 9. Binnenruimtes
-
 ### 9.1 Welke
 
 Bij de lancering 14 echte interieurs (de rest is een loket met paneel, gameplay-ontwerp 6.3): Café Het Gat, Onderbank,
@@ -690,14 +618,12 @@ Casino Royaal, Politiebureau, De Bajes (cel en binnenplaats), Kledingzaak en kap
 bepaalt de definitieve lijst; de techniek hieronder geldt voor elk.
 
 ### 9.2 Hoe gemaakt
-
 `bron/stad2/binnen/<id>.json`: kamers als rechthoeken met hoogte, deuren tussen kamers, ramen naar buiten, meubels uit een
 interieur-bouwdoos (balie, bar, tafel, stoel, kast, rek, kluis, speeltafel, cel, bank, spiegel, lamp), lichtbronnen, plekken
 (waar NPC's staan, waar handelingen zijn). Het bouwscript maakt er een `.sch` van met gebakken licht in de vertexkleur.
 Budget: ≤ 40 k driehoeken, ≤ 30 draw calls, ≤ 6 echte lampen, ≤ 3 MB.
 
 ### 9.3 Laden en overgang
-
 - **Voorladen** zodra je binnen 25 m van de deur bent (`binnen.voorladen`), in de worker, plus shadercompilatie op de
   achtergrond. Meestal klaar voor je bij de deur bent.
 - **Overgang**: de figuur loopt de deur in (0,5 s, camera volgt), **ditherwipe** naar zwart in 0,35 s (pixelstijl), wissel van
@@ -710,10 +636,7 @@ Budget: ≤ 40 k driehoeken, ≤ 30 draw calls, ≤ 6 echte lampen, ≤ 3 MB.
   "poppenhuis"-camera zonder plafond (handig op telefoon).
 - Naar buiten: zelfde wipe, je staat op het stoepje, camera in de stand van voor binnenkomst.
 
----
-
 ## 10. Geluid en HUD-koppeling
-
 - **Geluid** (`geluid/geluid.js`): Web Audio, maximaal 16 stemmen, 3D-paneel (`PannerNode`, HRTF alleen op desktop) voor
   bronnen binnen 40 m. Sfeerlagen per stadsdeel en tijd (gracht: water, fietsbellen, meeuwen; Domstad: klokken elk speluur,
   terrassen; Maashaven: havengeluid, scheepshoorns, verkeer), gemengd op afstand tot de zonegrens. Muziek als vooraf gemaakte
@@ -723,10 +646,7 @@ Budget: ≤ 40 k driehoeken, ≤ 30 draw calls, ≤ 6 echte lampen, ≤ 3 MB.
   de HUD werkt alleen bij als iets verandert. **Minikaart**: `kaart-256.png` als ondergrond, markers en de pijl in een canvas
   van 160 px, bijgewerkt op 10 Hz zonder layout te lezen (maten één keer bij resize). Grote kaart: dezelfde png met zoom en lagen.
 
----
-
 ## 11. Prestaties
-
 ### 11.1 Budgetten per apparaatklasse
 
 | klasse (voorbeeld) | spelpixels | fps | CPU/beeld | draw calls | driehoeken (incl. schaduw) | GPU-geheugen | JS-heap |
@@ -740,7 +660,6 @@ CPU-verdeling telefoon midden (8 ms): simulatie speler/voertuigen 1, verkeer 1, 
 chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kosten.
 
 ### 11.2 Instancing en samenvoegen
-
 - **Gebouwen**: per chunk per materiaal één samengevoegde mesh per LOD (bouwscript). Een chunk is dus ±7 draw calls op LOD0.
 - **Props**: `InstancedMesh` per soort per chunk (bomen stam + kruin, lantaarns paal + kap, paaltjes, fietsen, banken,
   prullenbakken, containers, geparkeerde auto's per soort). Lijst per chunk, alleen zichtbare chunks in beeld.
@@ -750,7 +669,6 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
   calls** inclusief schaduwpas.
 
 ### 11.3 LOD en culling
-
 | | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
 | gebouwen | < 70 m: modules met diepte (dagkanten, kozijnen, roeden), 300-1.500 drieh. per pand | 70-260 m: doos per pand met gevel in de atlas (ramen als textuur), dak, ±40 drieh. | > 260 m: silhouet per chunk ≤ 2 k drieh. |
@@ -767,7 +685,6 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 - De proef toont waarom LOD nodig is: één straat op LOD0 is al 228 k driehoeken in beeld; met LOD1 vanaf 70 m blijft daar ±90 k van over.
 
 ### 11.4 Kwaliteitsstanden die zichzelf instellen
-
 | | laag | midden | hoog | ultra |
 |---|---|---|---|---|
 | spelpixels (korte kant) | 360 | 420 | 450 | 540 |
@@ -789,7 +706,6 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 - Telefoon: fps-plafond 30 op laag en midden (stabiel is beter dan schommelen tussen 40 en 60); 60 als de speler dat kiest.
 
 ### 11.5 Laden zonder haperen
-
 - Chunks in een **Web Worker** ophalen en ontleden; naar de GPU **maximaal 1 chunk per beeld en ≤ 2 ms** (attributen in
   stukken als het meer is).
 - Ring rond het **camerafocus plus 2 s vooruit** in de bewegingsrichting (in een auto op 30 m/s: 60 m vooruit).
@@ -798,7 +714,6 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 - Objectpools voor voetgangers, auto's, deeltjes; geen `delete` op hete objecten; geen nieuwe arrays per beeld.
 
 ### 11.6 Meten
-
 - **Debugpaneel** (F3 of `?debug=1`): fps, beeldtijd p50/p95, tijd per systeem, draw calls, driehoeken, geometrieën, texturen,
   geheugen, geladen chunks per ring, kwaliteitsstand en resolutiefactor.
 - **`scripts/stad2/meet.js`** (Playwright, aangepast uit `inventaris/06-beelden/meet-pixelstad.js`): vaste routes (gracht lopen,
@@ -807,10 +722,7 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 - **Echte telefoons**: een Android middenklasse en een iPhone van 4-5 jaar oud via een lokale tunnel naar de devserver, bij elke
   bouwstap (13). SwiftShader zegt niets over GPU-tijd (inventaris 06, voorbehoud).
 
----
-
 ## 12. Wat we overnemen en wat nieuw komt
-
 ### 12.1 Per bestand uit de oude code
 
 | bestand | wat we overnemen | waar het heen gaat |
@@ -828,39 +740,16 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 | `stad-avatar.js`, `stad-emote.js` | lijst emotes en bezigheden, ademen/knipperen | `clips.js` |
 
 ### 12.2 Omvang van de onderdelen
-
-| onderdeel | nieuw of over | omvang |
-|---|---|---|
-| kern: lus, systemen, bus, meten, opslag, laden | nieuw | middel |
-| kwaliteit (benchmark en sturing) | nieuw | klein |
-| bouwscript, chunkformaat, controleer | nieuw | **groot** |
-| chunkloader + worker | nieuw | middel |
-| nav-raster, botsing, wegennet | deels over | middel |
-| bouwdoos Amsterdam (uit de proef) | nieuw | middel |
-| bouwdoos Utrecht incl. werven en Dom-achtige toren | nieuw | middel |
-| bouwdoos Rotterdam incl. torens, tuibrug, kubussen, haven | nieuw | **groot** |
-| wegprofielen, water, bruggen, props | nieuw | middel |
-| kaartinhoud: drie stadsdelen tekenen in JSON | nieuw | **groot** (de grootste klus) |
-| renderer, licht, lucht, post, omgevingskaart (uit de proef) | nieuw | middel |
-| weer en natte straat | logica over | klein |
-| persoon3d, skelet, starre skinning, LOD | deels over | **groot** |
-| animatieclips (±40) | nieuw | middel |
-| menigte en voetgangers | deels over | middel |
-| voertuigmodellen (12 soorten) en lakmasker | nieuw | middel |
-| rijden, schade, verkeer, parkeren | grotendeels over | middel |
-| boten, tram, pont | nieuw | middel |
-| camera met profielen en overgangen | nieuw | middel |
-| invoer (toetsen, muis, stick, gamepad) | nieuw | klein |
-| binnenruimtes: techniek | deels over | middel |
-| binnenruimtes: 14-16 interieurs | nieuw | **groot** |
-| geluid | deels over | klein |
-| HUD-koppeling, minikaart | nieuw | klein |
-| meetscript en debugpaneel | deels over | klein |
-
----
+- **Groot**: bouwscript met chunkformaat en controle; bouwdoos Rotterdam (torens, tuibrug, kubussen, haven); de kaartinhoud
+  van drie stadsdelen in JSON (de grootste klus); persoon3d met skelet, starre skinning en LOD; de 14-16 interieurs.
+- **Middel**: kern (lus, systemen, bus, meten, opslag, laden); chunkloader en worker; nav-raster, botsing en wegennet (deels over);
+  bouwdoos Amsterdam (uit de proef) en Utrecht (werven, Dom-achtige toren); wegprofielen, water, bruggen, props; renderer, licht,
+  lucht, post en omgevingskaart (uit de proef); ±40 animatieclips; menigte en voetgangers (deels over); 12 voertuigmodellen met
+  lakmasker; rijden, schade, verkeer, parkeren (grotendeels over); boten, tram, pont; camera met overgangen; techniek binnenruimtes.
+- **Klein**: kwaliteitssturing; weer en natte straat (logica over); invoer; geluid (deels over); HUD-koppeling en minikaart;
+  meetscript en debugpaneel (deels over).
 
 ## 13. Risico's en plan B
-
 | risico | kans | gevolg | plan B |
 |---|---|---|---|
 | Telefoon-GPU haalt 30 fps niet met schaduw en post | middel | hapert | stand laag (geen zonschaduw, contactschaduw), spelpixels 360, gloed uit; meten bij stap 2 op echte telefoons voordat er meer stad komt |
@@ -877,10 +766,7 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 | Verhaalmodus raakt beschadigd | laag | eis eigenaar | stad2 deelt geen bestand met het verhaal (eigen vendor-kopie); rooktest van het verhaal draait bij elke bouwstap |
 | SwiftShader-metingen misleiden | zeker | verkeerde conclusies | alleen calls, driehoeken, CPU en geheugen uit SwiftShader; GPU-tijd alleen van echte telefoons |
 
----
-
 ## 14. De technische proef
-
 `docs/revamp/ontwerp/proef-stad/index.html` gebruikt three.js r185 uit `public/stad/vendor` en laat zien:
 
 - een Amsterdamse grachtstraat (±50 panden uit de modulaire bouwdoos: trap-, hals-, klok- en lijstgevels, dagkanten, roeden,
@@ -893,14 +779,9 @@ Openen: `python3 -m http.server 3111 --bind 127.0.0.1` in de repo-root, dan
 `http://127.0.0.1:3111/docs/revamp/ontwerp/proef-stad/?cam=boven|derde|eerste&t=dag|avond|nacht`.
 Schermafbeeldingen opnieuw maken: `node docs/revamp/ontwerp/proef-stad/shots.js` (Playwright).
 
-| schermafbeelding | spelpixels | draw calls | driehoeken |
-|---|---|---|---|
-| `shots/1-boven-dag.png` | 800 × 450 (×2) | 48 | 228 k |
-| `shots/2-derde-dag.png` | 800 × 450 (×2) | 56 | 228 k |
-| `shots/3-eerste-dag.png` | 800 × 450 (×2) | 54 | 227 k |
-| `shots/4-derde-avond.png` | 800 × 450 (×2) | 57 | 229 k |
-| `shots/5-derde-nacht.png` | 800 × 450 (×2) | 55 | 228 k |
-| `shots/6-telefoon-derde-dag.png` | 390 × 844 (×3) | 56 | 228 k |
+Schermafbeeldingen in `shots/`: `1-boven-dag`, `2-derde-dag`, `3-eerste-dag`, `4-derde-avond`, `5-derde-nacht` (desktop
+1600 × 900, getekend op 800 × 450 spelpixels, ×2) en `6-telefoon-derde-dag` (390 × 844 @3, getekend op 390 × 844). Gemeten:
+48-57 draw calls inclusief schaduwpas, 227-229 k driehoeken in beeld, 12-14 texturen.
 
 Wat de proef bewijst: de stijl werkt (pixelig, strak, realistischer door dagkanten, schaduw en kleurcorrectie, maar duidelijk
 geen GTA); de verhoudingen kloppen (mens naast auto en deur); een volle straat kost minder dan 60 draw calls; de nacht leeft van
@@ -909,10 +790,7 @@ ramen en vier echte lampen. Wat hij niet bewijst: GPU-tijd op telefoons (SwiftSh
 glas- en lakreflectie omlaag (auto werd wit), mist dunner (torens verdwenen), kleinere kruinblokjes, een hogere camera op
 staande telefoons.
 
----
-
 ## Raakvlakken
-
 | ontwerp | wat ik nodig heb | wat ik lever |
 |---|---|---|
 | 06 personage en kleding | `persoonSpec` met lichaam, gezicht, haar, kleding per laag en per stuk soort/kleur/materiaal; 3D-details per soort | `persoon3d.maak(spec)` op 1,80 m met 15 botten, 3 LOD's, animatieclips; de 3D-voorvertoning in de karaktermaker kan dezelfde module gebruiken |
@@ -924,7 +802,6 @@ staande telefoons.
 | geluid/muziek (indien er een ontwerp komt) | lussen per stadsdeel | sfeermenger en 3D-bronnen |
 
 ## Bouwvolgorde
-
 1. **Kaal raamwerk** (week 1): `kern/*`, `invoer/*`, `beeld/renderer.js`, `post.js`, `licht.js`, `lucht.js`, `camera/*` met
    overgangen; de proefstraat als eerste "chunk" in de browser gebouwd. Debugpaneel. Bestanden: `public/stad2/stad.html`,
    `src/kern/`, `src/beeld/`, `src/camera/`, `src/invoer/`, `src/bouw/gb.js`, `gevels-ams.js`.
@@ -941,7 +818,6 @@ staande telefoons.
 10. **Afwerken**: kwaliteitssturing fijnstellen, `meet.js` in de vaste testset, bundel, `/stad` omzetten.
 
 ## Hoe we testen dat het af is
-
 1. `node scripts/stad2/meet.js` slaagt op alle vier routes: telefoonprofiel (390 × 844, 4× CPU) ≤ 110 draw calls, ≤ 220 k
    driehoeken, JS per beeld p95 ≤ 8 ms, geen lange taak > 50 ms na het eerste beeld; desktop ≤ 180 calls.
 2. Op twee echte telefoons (Android middenklasse, iPhone 12 of ouder): 30 fps vast op stand midden langs de gracht, op de
@@ -959,14 +835,12 @@ staande telefoons.
 11. Drie mensen die de stad niet kennen, noemen bij schermafbeeldingen per deel de juiste stad (Amsterdam, Utrecht, Rotterdam).
 
 ## Vragen voor de eigenaar
-
 1. **Herkenbaarheid van bakens**: mogen de tuibrug, de Dom-achtige toren en de kubuswoningen duidelijk op de echte lijken
    (met andere naam en verhoudingen), of wil je ze losser, zodat er geen discussie over na-bouwen kan ontstaan?
 2. **Oudste telefoon die moet werken**: is "iPhone 8 / Android van 2019 op stand laag" de ondergrens, of mag het een jaar of
    twee nieuwer? Dat bepaalt of stand laag zonder zonschaduw genoeg is.
 
 ## Bezwaar tegen de koers
-
 Geen bezwaar. Eén aanvulling op koers 2.2: het klikspel krijgt een bundel die de server aan elkaar plakt; de stad gebruikt ES-modules
 met een esbuild-bundel (niet geminificeerd), omdat de engine uit veel kleine modules bestaat die ook in Node (bouwscript) draaien.
 Dat past binnen "bundelen mag, geen minificatie".
