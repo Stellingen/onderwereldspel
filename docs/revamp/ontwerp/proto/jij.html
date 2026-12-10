@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jij · Onderwereld (prototype)</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="componenten.css"><link rel="stylesheet" href="schermen.css">
+</head>
+<body data-plek="jij">
+<main>
+<div class="app__binnen" style="max-width:720px">
+  <div class="paginakop"><div><h1>Jij</h1><p>Je personage, je conditie en alles wat bij je account hoort.</p></div></div>
+
+  <div class="zoekveld"><label class="vh" for="zoek">Zoek in het spel</label><svg class="ico" aria-hidden="true"><use href="#i-zoek"/></svg>
+    <input class="invoer" id="zoek" type="search" placeholder="Zoek: kliniek, roulette, codes"></div>
+
+  <ul class="lijst">
+    <li><a class="rij" href="karakter.html"><span class="rij__icoon rij__icoon--messing"><svg class="ico" aria-hidden="true"><use href="#i-hanger"/></svg></span><span class="rij__tekst"><span class="rij__titel">Uitrusting</span><span class="rij__sub">Kleding en wapens: 9% meer inkomen, vlucht 12% slechter</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+    <li><a class="rij" href="#"><span class="rij__icoon rij__icoon--geld"><svg class="ico" aria-hidden="true"><use href="#i-halter"/></svg></span><span class="rij__tekst"><span class="rij__titel">Trainen en bijkomen</span><span class="rij__sub">1 training klaar om op te halen</span></span><span class="chip chip--geld">Klaar</span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+    <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-familie"/></svg></span><span class="rij__tekst"><span class="rij__titel">Familie</span><span class="rij__sub">Je staat er nog alleen voor. De Nieuwe Garde wil je spreken</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+    <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-trofee"/></svg></span><span class="rij__tekst"><span class="rij__titel">Ranglijst</span><span class="rij__sub">Je staat op plek 13 van 412 deze week</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+    <li><a class="rij" href="lidmaatschap.html"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-kroon"/></svg></span><span class="rij__tekst"><span class="rij__titel">Lidmaatschap</span><span class="rij__sub">Je speelt gratis</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+    <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-tandwiel"/></svg></span><span class="rij__tekst"><span class="rij__titel">Profiel en instellingen</span><span class="rij__sub">Codes, thema, tekstgrootte, geluid en beweging</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+  </ul>
+
+  <ul class="lijst sectie">
+    <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-stad"/></svg></span><span class="rij__tekst"><span class="rij__titel">Naar de Pixelstad</span><span class="rij__sub">Voor VIP en High roller. Kijk eerst rond</span></span><span class="chip chip--hr">High roller</span></a></li>
+    <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-boek"/></svg></span><span class="rij__tekst"><span class="rij__titel">Verhaal</span><span class="rij__sub">De Bezorger, seizoen 1</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+    <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></span><span class="rij__tekst"><span class="rij__titel">Hulp en contact</span><span class="rij__sub">Spelregels, vragen, iets melden</span></span><svg class="ico rij__pijl" aria-hidden="true"><use href="#i-pijl-r"/></svg></a></li>
+  </ul>
+</div>
+</main>
+<script src="persoon.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>
