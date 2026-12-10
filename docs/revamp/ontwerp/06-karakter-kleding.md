@@ -1,28 +1,46 @@
-# Ontwerp 06: personage en kleding
+# Ontwerp 06: personage en kleding (versie 2)
 
-Ontwerper: character-artist en systeemontwerper. Gebaseerd op `BRIEF.md`, `00-koers.md`, inventaris 05 (helemaal), 04
-(waar het personage verschijnt) en de samenvattingen van 01, 02, 03, 06, 07 en 08. Gelezen code: `public/js/karakter.js`,
-`public/js/pages/look.js`, `public/js/stad/stad-leeftijd.js`.
+Ontwerper: character-artist en systeemontwerper. Versie 2 verwerkt de bespreekronde (`bespreking/06-karakter.md`, tien
+adviezen in `specialisten/06-karakter/`) en de vaste besluiten van de groepseigenaar. Getallen voor effecten en plafonds komen
+uit `01-spel-economie.md` versie 2.
 
 Bijlagen in `docs/revamp/ontwerp/proef-persoon/`:
-- `persoon-proef.html`: eerste versie van de nieuwe 2D-tekenaar (SVG, gewone JavaScript, geen bibliotheken), 8 personages.
-- `shots/01-overzicht.png`, `02-groot.png`, `03-kaart-*.png`, `04-vergelijking-nu-nieuw.png`: schermafbeeldingen (Playwright).
-- `catalogus.js`: de kledingcatalogus als gegevens plus de balansberekening. `node catalogus.js` maakt `catalogus.json`
-  (bron voor de bouwer) en `catalogus.md` (de tabellen in hoofdstuk 7 en 8 komen daaruit).
+- `persoon-proef.html`: tekenproef versie 2 (SVG, gewone JavaScript), negen personen, portretten op 48 en 96 px.
+- `shots/`: 01 overzicht, 02 groot, 03-kaart-2/5/6/8/9, 05 portretten, 06 proef 1 naast proef 2 (04 is nog de vergelijking
+  met de huidige pop).
+- `catalogus.js`: alle stukken als gegevens, de effectregels en de balanscontrole. `node catalogus.js` schrijft
+  `catalogus.json` (bron voor de bouwer) en `catalogus.md` (de volledige tabel) en eindigt met code 1 als een controle faalt.
+
+## Wat is er veranderd ten opzichte van versie 1
+
+| # | Onderdeel | v1 | v2 | Bespreking § |
+|---|---|---|---|---|
+| 1 | Begin | zes verplichte stappen vóór de eerste klus | "Wie ben jij?" met 8 personen, maker met vijf tabs achter "Alles aanpassen" | 3 |
+| 2 | Maten | drie plekken met eigen getallen | één `PERSOON.SKELET` voor 2D en 3D, bouw per zone, lengte schaalt het hoofd niet | 1 |
+| 3 | Gezicht | 47 keuzes, ogen op een vaste plek | 12 kant-en-klare gezichten plus 66 keuzes als parameters, minimumverschil 3 eenheden | 2 |
+| 4 | Huid | 12 tinten zonder ondertoon | 12 tinten met vier ondertonen en een eigen schaduwtabel per tint | 2 |
+| 5 | Haar | 24 kapsels | `textuur` plus 30 kapsels (20 bij de lancering), 12 baarden, 6 hoofdbedekkingen, hoedprofielen | 2 |
+| 6 | Plekken | 10 | 12 (tas, oor) | 4 |
+| 7 | Catalogus | 126 stukken, 415 varianten, 9 stijlen | 184 bij de lancering (658 varianten), 212 na de eerste update; 10 stijlen (Oud geld) | 4 |
+| 8 | Effecten | plafond met halve opbrengst ook voor nadelen; netto 2 tot 8 | plafonds van 01; nadelen vol; per stuk hooguit half plafond; uitstraling per klussoort; netto 2 tot 5; bedekt telt niet | 5 |
+| 9 | Wisselen | 5 minuten wachten na een wissel | telt na 60 s, vastgelegd bij de klusstart; inkomen per uur met de outfit die het langst aan was | 5 |
+| 10 | Prijzen | `basis × 1,38^rang` | `f × I(rang van het stuk)`; alleen kleurvarianten wisselen; uiterlijk los van effect | 6 |
+| 11 | Achtergronden | 8 met plaatsnamen, onder het kledingplafond, in de maker | 8 beroepen met een speelstijl, na de eerste klus, buiten het kledingplafond, startkleren zonder effect | 7 |
+| 12 | Tekenen | SVG plus rasteren | tekenlijst met SVG- en canvasuitgang, z-tabel, snitfamilies, bitmaps in lijsten, sprites uit losse ledematen | 8 |
+| 13 | Aanzichten | voor, driekwart, zij, achter | voor, zij, achter; rusthouding met gewicht op één been; driekwart later | 8 |
+| 14 | 3D | voxels, 3 draw calls | low-poly met 15 botten, textuur 256², 1 call plus schaduw (E) | 1 |
+| 15 | Merken | Noorderzon, Asfalt Air, rode zool, Borsalino, presidentshorloge | Polderpijl, Asfalt Hoogbouw, lakpumps met gouden hak, vilten hoed, Tijdgenoot Regent | 4 |
 
 ## 0. Kort
 
-- Eén model `persoon` en één map `public/js/persoon/` met vier tekenaars die alleen dat model lezen: SVG (heel en buste),
-  portret (gerasterde buste), canvas-sprites voor minigames en 3D voor de stad. De vijf huidige tekenaars en zes
-  "wat draag je"-vertalers verdwijnen.
-- Tekenstijl: 6,9 koppen hoog, mens 1,80 m. Elk vlak: basiskleur, warme of koele schaduwband, diepe schaduw waar stof knelt,
-  koel randlicht rechts, zacht verloop, omtrek in een donkere tint van de eigen kleur. Stof via patronen (denim, krijtstreep,
-  rib, gebreid, ruit, camouflage, slangenleer, quilt) en afwerking (mat, glans, fluweel, metaal).
-- Karaktermaker in zes stappen met 3 figuren, 4 bouwvormen, 5 lengtes, 12 huidtinten, 24 kapsels, 9 baarden, kenmerken,
-  bijnaam en 8 achtergronden met elk een voordeel en een nadeel.
-- Kleding: 10 plekken, 5 zeldzaamheden, 9 stijlen met merk, 126 stukken met elk een bonus én een nadeel, 415 kleurvarianten.
-  Acht effecten (die van ontwerp 01). Plafond per effect met halve opbrengst boven de helft. Geen slijtage.
-- Elke minigame waarin je iemand ziet, toont jouw persoon via `Persoon.sprites` (tabel in hoofdstuk 9).
+- Eén model `persoon`, één skelet, één `spec`. Eén tekenlijst met twee uitgangen (SVG en canvas) en een 3D-bouwer die dezelfde
+  paden, paletten en tonen gebruikt. Elke plek waar je jezelf ziet, gebruikt dit; lijsten tonen vooraf gemaakte plaatjes.
+- Tekenstijl: de tien stijlregels (§3.1) zijn de stijlgids voor alle tekenaars en bouwers.
+- Begin: "Wie ben jij?" met acht personen; maker met de tabs Lijf, Haar, Gezicht, Kenmerken, Naam. Achtergrond na de eerste klus.
+- Kleding: 12 plekken, 10 stijlen, 5 zeldzaamheden. Lancering 184 stukken op 85 snitten, eerste update 212 op 113. Elk stuk één of
+  twee voordelen en precies één nadeel; de uitstraling van je outfit past bij de ene klussoort en niet bij de andere.
+- Leden krijgen nooit meer effect uit kleding: alleen bewaarplekken en gemak. Elk stuk met effect is in het klikspel te krijgen.
+- Elke minigame waarin je iemand ziet, toont jouw persoon via `Persoon.sprites` (§9), met een test die dat bewijst.
 
 ---
 
@@ -32,681 +50,706 @@ Bijlagen in `docs/revamp/ontwerp/proef-persoon/`:
 
 ```js
 S.persoon = {
-  v: 1,                                   // versie van het model
-  bijnaam: 'Spook',                        // 2-16 tekens, letters, cijfers, spatie, ' en -; filter op scheldwoorden
-  lijf:    { figuur:'v', bouw:'smal', lengte:1, leeftijd:0, houding:'los' },
+  v: 2,
+  naam: 'Kees de Mol',                     // straatnaam, 3-16 tekens, uniek op de sleutel van §5.6
+  lijf:    { figuur:'m', bouw:'gemiddeld', lengte:2, leeftijd:1, houding:'los' },
   huid:    'h06',
-  gezicht: { vorm:'hart', kaak:'spits', neus:'smal', oren:'gewoon', ogenVorm:'amandel', oogKleur:'groen',
-             wenkbrauw:'boog', mond:'vol', lip:'l2', uitstraling:'koel' },
-  haar:    { kapsel:'paardenstaart', kleur:'zwart', tint:'geen', baard:'geen', baardKleur:'haar' },
+  gezicht: { preset:'g04',                  // een van de 12 kant-en-klare gezichten, of 'eigen'
+             vorm:'ovaal', kaak:'gewoon', kin:'rond', jukbeen:'gewoon', ogenVorm:'amandel', ooglid:'dubbel',
+             oogAfstand:'gewoon', oogKleur:'groen', wenkbrauw:'boog', brauwDikte:'gewoon', neus:'recht', mond:'gewoon',
+             lippen:'gewoon', oren:'gewoon', uitstraling:'rustig', lip:'l0',
+             makeup:{ oogschaduw:null, liner:null, wimpers:'natuurlijk', blos:'uit' } },
+  haar:    { kapsel:'twists', textuur:'kroes', kleur:'zwart', verf:null, tint:'geen', baard:'geen', baardKleur:'haar',
+             bakkebaarden:false, hoofdbedekking:null },          // hoofdbedekking: {soort, kleur} of null
   kenmerken: [ { soort:'piercing', plek:'oor' }, { soort:'tattoo', plek:'onderarm-l', motief:'zwaluw' } ],
-  achtergrond: 'zakkenroller'
+  achtergrond: null                                              // pas na de eerste klus (§7)
 };
 S.kast = {
-  bezit: { skimask:{ v:[0,1] }, zcargo:{ v:[0] } },          // id → kleurvarianten die je hebt
-  aan:   { hoofd:{ id:'zbeanie', v:0 }, bovenlijf:{ id:'col', v:3 }, broek:{ id:'zcargo', v:0 } },
-  outfits: [ { naam:'Klus', aan:{ /* zelfde vorm */ } } ],   // snel wisselen: 1 gratis, 3 VIP, 6 High roller
-  wissel: 0                                                  // tijdstip laatste wissel (zie 6.8)
+  bezit:  { skimask:{ v:[0,1] } },                               // id → kleurvarianten die je hebt
+  aan:    { hoofd:{ id:'muts', v:0 }, bovenlijf:{ id:'tee', v:3 } },
+  toon:   { hoofd:{ id:'lupohoed', v:0 }, gezicht:null },        // uiterlijk los van effect (§6.7); null = plek verbergen
+  outfits:[ { naam:'Kraak', icoon:'slot', aan:{ }, toon:{ } } ], // 2 / 4 / 6 plaatsen (§6.8)
+  wissel: 1765400000000                                          // tijdstip laatste wijziging van aan
 };
-S.achtergrondInfo = { sinds: 1765400000000, gewisseld: 0 };
+S.achtergrondInfo = { sinds, gewisseld, actiefVanaf, vrijTot };
 ```
 
-`S.char`, `S.charDone`, `S.charStart`, `S.charAsk`, `S.fit` en de `localStorage`-sleutel `stad_skin` gaan weg (database
-wordt gereset, koers 2.6). Klaar-vlag: `S.persoon.v` bestaat.
+`S.char`, `S.charDone`, `S.fit` en `stad_skin` verdwijnen (database begint leeg). Klaar-vlag: `S.persoon.v` bestaat.
 
-### 1.2 Geldige waarden en standaard (vet)
+### 1.2 Geldige waarden (vet = standaard)
 
 | Veld | Waarden |
 |---|---|
-| lijf.figuur | **m**, v, n (neutraal: gemiddelde van m en v). Bepaalt alleen basismaten en welke kapsels vooraan staan. |
-| lijf.bouw | smal, **gemiddeld**, stevig, breed |
-| lijf.lengte | 0..4 = 1,71 / 1,76 / **1,80** / 1,85 / 1,89 m (v: 0,93 × die waarde) |
-| lijf.leeftijd | 0 twintiger, **1** dertiger, 2 veertiger, 3 vijftiger (rimpels in drie stappen, zoals het verhaalpoppetje) |
-| lijf.houding | **recht**, los (hangende schouders, gewicht op één been), breed (borst vooruit, armen iets uit) |
-| huid | h01..h12 (zie 3.4), **h05** |
-| gezicht.vorm | **ovaal**, rond, hoekig, smal, hart |
-| gezicht.kaak | smal, **gewoon**, breed |
-| gezicht.neus | **recht**, breed, smal, haak, stomp |
-| gezicht.oren | klein, **gewoon**, groot |
-| gezicht.ogenVorm | **amandel**, rond, smal, hangend |
+| lijf.figuur | **m**, v, n. Zet alleen basismaten en standaarden (kaak, wenkbrauw, make-up, volgorde van kapsels). |
+| lijf.bouw | smal, **gemiddeld**, stevig, breed (per zone, §1.4) |
+| lijf.lengte | 0..4 = 1,71 / 1,76 / **1,80** / 1,85 / 1,89 m; figuur v × 0,93, n × 0,965 |
+| lijf.leeftijd | 0 twintiger, **1** dertiger, 2 veertiger, 3 vijftiger (via vorm, §3.5) |
+| lijf.houding | recht, **los** (gewicht op één been), breed |
+| huid | h01..h12 met ondertoon (§3.4), **h05** |
+| gezicht.preset | g01..g12, eigen |
+| gezicht.vorm | **ovaal**, rond, hoekig, lang, hart, peer |
+| gezicht.kaak / kin / jukbeen | smal, **gewoon**, breed / **rond**, spits, gespleten / vlak, **gewoon**, hoog |
+| gezicht.ogenVorm / ooglid / oogAfstand | **amandel**, rond, smal, hangend, opgetrokken / **dubbel**, enkel, overhangend / dicht, **gewoon**, wijd |
 | gezicht.oogKleur | **bruin**, donker, hazel, groen, blauw, lichtblauw, grijs, amber |
-| gezicht.wenkbrauw | **recht**, boog, dik, dun, gebroken (litteken erdoor) |
-| gezicht.mond | **gewoon**, breed, smal, vol, dun |
-| gezicht.lip | **l0** (huideigen), l1..l5 (zacht roze, rozenhout, rood, bordeaux, bruin) |
-| gezicht.uitstraling | **rustig**, vrolijk, koel, boos. Is de rustande; minigames zetten tijdelijk een stemming (bang, blij, boos, pijn). |
-| haar.kapsel | 24: **kort**, zijscheiding, kuif, fade, buzz, kaal, kalend, krullen, afro, cornrows, dreads, twists, lang, bob, pony, paardenstaart, knot, manbun, vlechten, hanenkam, opgeschoren, golvend, krullen-lang, stekels |
-| haar.kleur | zwart, **donkerbruin**, bruin, kastanje, lichtbruin, donkerblond, blond, platina, rood, koper, grijs, wit |
-| haar.tint | **geen**, uitgroei (donkere wortels), punten (lichter), grijze slapen |
-| haar.baard | **geen**, stoppels, snor, sik, ringbaard, kortebaard, baard, bakkebaarden, hoefijzer |
-| haar.baardKleur | **haar** (zelfde als haar) of een van de 12 haarkleuren |
-| kenmerken | max 6, elk `{soort, plek, motief?}`; één per soort+plek. Soorten: litteken (wenkbrauw, wang, lip, kin, hand), tattoo (nek, hand-l, hand-r, onderarm-l, onderarm-r, traan, borst), motief (zwaluw, roos, anker, klok, dobbelsteen, letters, kruis, ster, slang, geen-motief = tribal), sproeten, moedervlek (wang, kin, boven-lip), piercing (oor, oor-beide, neus, wenkbrauw), goudentand, bril (rond, rechthoek, dik), alleen zichtbaar als de plek gezicht leeg is. |
-| achtergrond | straat, monteur, student, bokser, barman, zakkenroller, boekhouder, teler (zie 5.3) |
+| gezicht.wenkbrauw / brauwDikte | **recht**, boog, hoekig, rond, borstelig, getekend / dun, **gewoon**, dik |
+| gezicht.neus | **recht**, breed, smal, haak, stomp, lang |
+| gezicht.mond / lippen | **gewoon**, breed, smal, scheef, klein / dun, **gewoon**, vol |
+| gezicht.oren | klein, **gewoon**, groot, afstaand |
+| gezicht.uitstraling | **rustig**, vrolijk, koel, nors (rusttoestand; minigames zetten tijdelijk een stemming, §3.6) |
+| gezicht.lip | **l0** (uit de huidtint), l1..l7 (nude, roze, rozenhout, rood, bordeaux, bruin, pruim) |
+| gezicht.makeup | oogschaduw (geen + 6), liner (geen, dun, vleugel), wimpers (natuurlijk, vol, lang), blos (uit, zacht, sterk) |
+| haar.kapsel | 30, zie §2.3 (20 bij de lancering) |
+| haar.textuur | **steil**, golvend, krullend, kroes |
+| haar.kleur / verf | 12 natuurkleuren / null of pastelroze, blauw, paars, zilver (eerste update) |
+| haar.tint | **geen**, uitgroei, punten, grijze slapen |
+| haar.baard | **geen**, stoppels licht, stoppels zwaar, potloodsnor, snor, hoefijzer, sik, kinbaardje, kaakbaard, kortebaard, volle baard, lange baard |
+| haar.hoofdbedekking | null, hoofddoek, hoofddoek los, wikkel, tulband, durag; kleur uit de 32 stofkleuren |
+| kenmerken | hooguit 6: litteken (wenkbrauw, wang, neusbrug, lip, kin, hand), tattoo (nek, hand-l/r, onderarm-l/r, traan, borst; 10 motieven), piercing (oorlel, helix, beide oren, neus stud, neus ring, septum, wenkbrauw, lip; goud of zilver), sproeten (licht, veel), moedervlek (3 plekken), pigmentvlekken (2), gouden tand, bril (rond, rechthoek, dik) |
+| achtergrond | null, zakkenroller, bokser, croupier, koerier, markthandelaar, boekhouder, barkeeper, student |
 
-Waarom geen vrije kleuren: alles wat in SVG, canvas en 3D gaat, komt uit een vast palet. Dat is veilig (geen code in een
-kleurveld), houdt de stijl samen en maakt de cachesleutel kort.
+Geen vrije kleuren: alles komt uit vaste paletten (veilig, één stijl, korte cachesleutel). Maatwerk bij Atelier Lupo kiest
+ook uit de 32 stofkleuren.
 
 ### 1.3 Controle, sleutel en publiek deel
 
-- `Persoon.schoon(x)` → altijd een geldig `persoon`: onbekende of ontbrekende waarden worden standaard, `kenmerken` gefilterd.
-  Wordt gebruikt bij laden, bij opslaan en op de server (zelfde bestand via `vm`, zoals nu met `data.js`).
-- `Persoon.spec(persoon, aan, {situatie})` → het **tekenbestand**: alle kleuren opgelost (palet → hex, varianten → kleuren),
-  elk kledingstuk als `{plek, snit, c, c2, c3, pat, mat, slijt}` (snit en varianten uit de catalogus), plus `sleutel`
-  (korte hash, cache). `situatie`: `bajes` (oranje overall over alles behalve hoofdhaar), `klus` (capuchon op als je een hoodie
-  draagt), `zwem`, `slaap`. Alle tekenaars lezen alleen een spec; niemand leest nog `S.kast` of de catalogus zelf.
-- Server: `/api/profiel/:naam` geeft `{persoon, aan}` (ids en variantnummers, geen bezit). Ranglijst en familie krijgen
-  alleen `sleutel` plus `persoon`; de browser tekent zelf.
+- `Persoon.schoon(x)` → altijd een geldig persoon; ook op de server (zelfde bestand via `vm`).
+- `Persoon.spec(persoon, aan, {situatie, toon})` → het tekenbestand: kleuren opgelost, elk zichtbaar stuk als
+  `{plek, snit, vorm, c, c2, c3, pat, mat, slijt, z, bedekt}`, plus `sleutel` (hash + `TEKENAAR_VERSIE`). Situaties: `bajes`
+  (oranje overall, hoofdbedekking blijft en wordt effen grijs), `klus` (capuchon op), `zwem`, `slaap`. `toon[plek] ?? aan[plek]`.
+- Alle tekenaars lezen alleen een spec. `/api/profiel/:naam` geeft `{persoon, aan, toon}`; ranglijst en familie krijgen een
+  sleutel en een publiek deel, en tonen het plaatje uit de cache (§2.5).
+
+### 1.4 Eén skelet (`PERSOON.SKELET`)
+
+Bron is de 2D-proef (1 eenheid = 5 mm, vloer y = 386). Beide tekenaars lezen deze tabel.
+
+| Punt (m, figuur m, gemiddeld, 1,80) | kruin | kin | nekbasis | schouder | elleboog | pols | heup | kruis | knie | enkel |
+|---|---|---|---|---|---|---|---|---|---|---|
+| hoogte | 1,80 | 1,54 | 1,47 | 1,42 | 1,10 | 0,81 | 0,93 | 0,79 | 0,44 | 0,09 |
+
+Hoofd 0,26 m (6,9 koppen in 2D, 6,7 in 3D). Lengte: `s = LENGTE × FIG / 1,80`, alles onder de nek, het hoofd niet.
+Bouw per zone (breedtefactor, gemiddeld m = 1; diepte in 3D `1 + (b − 1) × 0,8`):
+
+| Zone | m smal / gem / stevig / breed | v smal / gem / stevig / breed |
+|---|---|---|
+| schouder | 0,95 / 1 / 1,07 / 1,15 | 0,84 / 0,89 / 0,96 / 1,05 |
+| borst | 0,94 / 1 / 1,10 / 1,22 | 0,87 / 0,93 / 1,03 / 1,15 |
+| taille | 0,93 / 1 / 1,15 / 1,35 | 0,78 / 0,85 / 1,02 / 1,22 |
+| heup | 0,93 / 1 / 1,10 / 1,25 | 1,05 / 1,12 / 1,24 / 1,37 |
+| ledematen | 0,90 / 1 / 1,12 / 1,26 | 0,80 / 0,88 / 0,98 / 1,10 |
+
+Figuur n is het gemiddelde van m en v. Hoofdbreedte v × 0,94. De 23 verschillen tussen de documenten (advies 07 §6) zijn
+opgelost zoals in de bespreking §1; ontwerp 04 neemt deze maten over (lengte 1,59 tot 1,89 m, sedan 1,45 m).
 
 ---
 
 ## 2. Tekenaars en hun API
 
-Map `public/js/persoon/`, voor klikspel en stad gebundeld (koers 2.2). Verhaal krijgt zijn eigen bevroren kopie (koers 2.1).
+Map `public/js/persoon/`, voor klikspel en stad gebundeld. Verhaal houdt zijn bevroren kopie.
 
 | Bestand | Inhoud |
 |---|---|
-| `persoon-model.js` | paletten, `schoon`, `std()`, `spec`, `sleutel`, `willekeurig(persoon, slotjes)` |
-| `persoon-catalogus.js` | uit `catalogus.json`: stukken, stijlen, sets, achtergronden, `fx(aan, achtergrond)` met plafonds |
-| `persoon-svg.js` | skelet, houdingen, lichaam, gezicht, haar, alle snitten (de proef is de basis) |
-| `persoon-sprite.js` | rasteren van SVG naar spritebladen, cache |
-| `persoon-3d.js` | stadspoppetje (alleen in `/stad`, laadt na three.js) |
-| `persoon-maker.js` | de karaktermaker, kapper, kliniek, tatoeëerder |
+| `persoon-model.js` | paletten, `SKELET`, `schoon`, `spec`, `sleutel`, `willekeurig(zaad, {rol, slotjes})` |
+| `persoon-catalogus.js` | uit `catalogus.json`: stukken, stijlen, sets, uitstraling, `fx(aan, soort)` |
+| `persoon-lijst.js` | `Persoon.lijst(spec, opties)`: lichaam, gezicht (`geo()`), haar, snitfamilies, z-tabel |
+| `persoon-svg.js` / `persoon-canvas.js` | de twee uitgangen van dezelfde lijst |
+| `persoon-sprite.js` | delen rasteren, beelden samenstellen, bladen, schijfcache |
+| `persoon-textuur.js` | worker: textuur 256² (512² voor speler en gesprek) en maskertextuur voor 3D |
+| `persoon-3d.js` | stadspersoon (alleen `/stad`) |
+| `persoon-maker.js` | "Wie ben jij?", maker, kapper, kliniek, tatoeëerder |
 
-### 2.1 SVG: heel lichaam en buste
-
-```js
-Persoon.svg(spec, {
-  beeld: 'heel' | 'buste' | 'hoofd' | 'plek:<plek>',   // plek: uitsnede rond één stuk (winkelminiatuur)
-  kant:  'voor' | 'driekwart' | 'zij' | 'achter',       // zij is links; rechts = gespiegeld
-  pose:  'staan' | 'lopen:0..5' | 'rennen:0..5' | 'springen:0..1' | 'bukken' | 'sluipen:0..3' | 'zitten'
-       | 'handen-omhoog' | 'klimmen:0..3' | 'slaan:0..2' | 'blok' | 'geraakt' | 'richten',
-  stemming: 'rustig' | 'vrolijk' | 'koel' | 'boos' | 'bang' | 'pijn',
-  lod: 'hoog' | 'midden' | 'laag',                      // laag: geen patronen, geen plooien, lijn 1,6 (voor ≤ 96 px)
-  id: 'unieke-prefix'                                   // ids van clip-paden en patronen
-}) → string
-```
-
-- `viewBox` heel `0 0 220 400` (1 eenheid = 5 mm, vloer y=386), buste `52 8 116 128`, hoofd `76 6 68 80`. Lengte schaalt de
-  hele groep rond de voeten, zodat iemand van 1,71 m naast iemand van 1,89 m echt kleiner is.
-- Houdingen zijn hoektabellen per gewricht (schouder, elleboog, heup, knie, nek) per frame; ledematen zijn buizen langs botten
-  (`buis()` in de proef, uit te breiden met normalen voor schuine botten). Snitten volgen hetzelfde skelet, dus elke houding
-  werkt voor alle kleding zonder extra tekenwerk.
-- Cache: `Map(sleutel+opties → string)`, maximaal 60 items (menu en dossier hertekenen niet meer elke seconde, koers 2.2).
-
-### 2.2 Portret
-
-`Persoon.portret(spec, {maat: 24|48|96, stemming, pixel:false})` → `ImageBitmap` (of `<canvas>`). Het portret is de
-gerasterde `hoofd`-uitsnede. `pixel:true` maakt de stadversie: eerst naar 48 px, dan met `imageSmoothingEnabled=false`
-vergroot. Daarmee vervalt `KAR.face` en `K.portrait`: één bron, en het portret lijkt altijd op de pop.
-
-### 2.3 Canvas-sprites voor minigames
+### 2.1 Tekenlijst met twee uitgangen
 
 ```js
-const blad = await Persoon.sprites(spec, { set: 'renner' | 'zij' | 'hand' | 'buste' | 'vecht' | 'bajes', hoogte: 96 });
-// blad = { bitmap: ImageBitmap, frames: { 'rennen:0': {x,y,w,h,ax,ay}, ... }, sleutel }
-// tekenen: ctx.drawImage(blad.bitmap, f.x, f.y, f.w, f.h, sx - f.ax*k, sy - f.ay*k, f.w*k, f.h*k)
+Persoon.lijst(spec, {kant:'voor'|'zij'|'achter', pose, stemming, lod:'hoog'|'midden'|'laag', beeld:'heel'|'buste'|'hoofd'|'plek:<plek>'})
+  → [{z, d, bbox, stijl:{c:'c1'|'huid'|'haar'|..., warm, pat, mat, sx, sy, r, lw}, details:[...], lodMin}]
+Persoon.svg(spec, o)       = naarSvg(Persoon.lijst(spec, o), {ids: sleutel})
+Persoon.teken(ctx, spec, o) = naarCanvas(ctx, Persoon.lijst(spec, o))     // ook in een worker (OffscreenCanvas, Path2D)
 ```
+- `beeld:'buste'|'hoofd'` laat items buiten de uitsnede weg. Ids deterministisch uit de sleutel. Heel lichaam:
+  `viewBox 0 -30 220 430` (kruinruimte voor afro, knot en hoed); buste en hoofd volgen het hoofd na de houding.
+- Volgorde en bedekken als z-tabel per aanzicht (advies 02 §4.2) met `bedekt`, `knipt`, `vervangt` per snit; geen `if`-volgorde.
+- Snitten zijn families met parameters (advies 02 §4.4): `top()`, `jas()`, `broek()`, `rok()`, `schoen()`, `hoofddeksel()`,
+  `tas()` en kleine generatoren. Regels voor een nieuwe snit: eerst als parameterset; alle maten uit het skelet; minimaal voor,
+  zij en achter; ≤ 8 items bij `hoog`, ≤ 3 bij `laag`; geen `filter`, `mask` of `opacity` op groepen; kleuren alleen als token.
+- Houdingen zijn hoektabellen per gewricht; `buis()` rekent de breedte haaks op het bot.
 
-| Set | Frames | Gebruikt door |
-|---|---|---|
-| renner | achter: rennen 0-5, springen 0-1, bukken, struikelen, staan | Rennen!, taakstraf, route (op de scooter: `zitten` achter) |
-| zij | zij: staan, lopen 0-5, sluipen 0-3, bukken, wrikken 0-1, instappen, richten, handen-omhoog | carjacken, sluipen, huurmoord, bajes-wasserij |
-| hand | voor-in-beeld: grijphand open/dicht, draaihand, tikvinger, met mouw van bovenlijf of jas, handschoen, horloge, ring | grijpen, kluis, slot, meekijken, alarm, contact maken, ritme |
-| buste | voor: 6 stemmingen | overval, gesprek, bellen, verhoor, keuken |
-| vecht | zij: staan, slaan 0-2, blok, geraakt, neer | knokken in de stad, bendegevecht |
-| bajes | als zij, met situatie `bajes` | ontsnappen, bajeswerk |
+### 2.2 Portret en lijsten
 
-- Bouwen: per frame `Persoon.svg(...)` → `Blob` → `createImageBitmap` op de hoofddraad, in een atlas van maximaal
-  2048×2048 bij `hoogte × min(dpr,1,5)`. Gebeurt tijdens de uitleg van het minigame-raamwerk (fase "uitleg", vóór het
-  aftellen), nooit tijdens het spel. Eis: ≤ 150 ms voor een set op een telefoon met 4× vertraging; haalt een set dat niet,
-  dan alleen de frames die het spel als eerste nodig heeft en de rest in volgende frames van de uitleg.
-- Cache in het geheugen per `sleutel+set+hoogte`, maximaal 3 bladen. Verandert je outfit, dan vervalt de sleutel vanzelf.
-- Dit is de `MG.avatar` uit inventaris 04 §6b.5: het raamwerk roept `Persoon.sprites` aan, spellen tekenen alleen frames.
+`Persoon.portret(spec, {maat:24|48|96, stemming, pixel})` → `ImageBitmap` via de canvasuitgang. Lijsten (ranglijst, familie,
+krant, berichten) tonen nooit levende SVG: eerst een silhouet in de huidskleur, dan het plaatje uit de cache (geheugen 200
+bitmaps, daaronder IndexedDB met PNG, sleutel `TEKENAAR_VERSIE + sleutel + beeld + maat`, hooguit 300). Hooguit 4 portretten
+per beeld maken, of in een worker.
+
+### 2.3 Sprites voor minigames
+
+```js
+const blad = await Persoon.sprites(spec, { kant:'achter'|'zij', rijen:['rennen','actie'], H });  // H in apparaatpixels
+// blad = { bitmap, beelden: {'rennen:0': {x,y,w,h,ax,ay, p:{hoofd,romp,handR,tip,greep,mond}}}, sleutel }
+```
+- **Uit losse ledematen** (advies 06 §3.1): delen per kant rasteren (hoofd, nek, romp, bekken, pand, boven- en onderarm, hand,
+  boven- en onderbeen, voet), met drie hoekvarianten voor armen en twee voor benen; beelden samenstellen met `drawImage` en
+  rotatie; omtrek per dieptegroep zodat er geen naden zijn. Volbeeld alleen voor buste, handen in close-up, `boven` en houdingen
+  buiten ±45°.
+- **Maat**: `H = ceil32(max schermhoogte × zoom × min(dpr; 1,5))`, tussen 96 en 384. Lijn in pixels: `max(1,15; 1,25 px × 360/H)`.
+- **Wanneer**: in de uitlegfase van het minigame-raamwerk (`MG.plan`), eerst de rij die het spel eerst toont. Jij ≤ 150 ms CPU,
+  met NPC's ≤ 300 ms, geen taak boven 16 ms, klaar ≤ 600 ms na de tik. Tijdens het spelen niets: ontbreekt een beeld, dan `staan`.
+- **Cache**: geheugen in bytes (eigen bladen ≤ 8 MB telefoon, 16 MB computer), Cache Storage ≤ 6 MB per account, `close()` en
+  canvas naar 1×1 bij vrijgeven. Opnieuw alleen na `persoon:veranderd`.
+- **Anderen** (agent, bewaker, lijfwacht, doelwit, bestuurder, winkelier, gesprekspartner, omstander) uit hetzelfde model met
+  `Persoon.willekeurig(zaad, {rol})`; drie snitten die niet te koop zijn (uniform politie, uniform bewaker, schort). Een omstander
+  krijgt nooit jouw sleutel.
 
 ### 2.4 3D in de stad
 
-`Persoon.bouw3d(spec, {lod: 0|1|2})` → `THREE.Group` met hetzelfde botten-net als nu (`root, legL/R, torso, armL/R, head,
-hand`) zodat animatie en `stad-cut.js` blijven werken.
+Volgens advies 07 en E: low-poly met 15 botten (bekken, romp, hoofd, boven- en onderarm, hand, boven- en onderbeen, voet),
+twee gewichten op gewrichtsringen, LOD0 ≤ 2.000 driehoeken, 1 draw call plus schaduw. Textuur 256² per persoon (uv-plan van
+advies 07 §3.7, met een eigen vak voor de pand van een lange jas) en een aparte maskertextuur (mat, glans, fluweel, metaal, huid,
+randlicht). Gezicht uit dezelfde paden als 2D, in een flipboek (4 ogen, 6 wenkbrauwen, 8 monden). Kleding: kleur en patroon in
+de textuur, een vorm alleen als het silhouet verandert; `SNIT3D[snit] = {vorm?, vak, verbergt?, signaal, terug}`, `terug` is
+verplicht. Herkenningsregels R1-R8 van advies 07 §3.2 zijn testbaar (zelfde kleur, zelfde silhouet, rug met signaal, signaalstukken
+≥ 2 cm, haar van boven +8%, nachtvloer 35%, geen dubbelganger binnen 45 m, LOD2 vier kleuren).
 
-- **Maten (meter, na schaal, geen extra factor 1,18 meer)**: voet tot heup 0,90; romp 0,50 (schouders op 1,46); nek 0,07;
-  hoofd 0,27 hoog en 0,21 breed (kruin 1,80, met kort haar ±1,83). Schouderbreedte 0,46 (gemiddeld m), armen tegen het
-  lichaam, buitenkant ±0,27 m. Lengte schaalt het geheel met 0,95 tot 1,05; bouw schaalt romp en ledematen in x en z
-  (smal 0,9, gemiddeld 1, stevig 1,1, breed 1,22). Eén constante `PERSOON.SCHAAL_3D` op één plek. Een sedan (1,54 m) komt
-  daarmee tot de borst, een bestelbus (2,22 m) is ruim hoger: punt 14 van de eigenaar.
-- **Opbouw**: de voxelbouwer van het verhaal (`Vox` in `stad-leeftijd.js:224-233`) wordt de basis: alle blokjes per lichaamsdeel
-  in één buffer met vertexkleuren, ingeschilderde schaduw (dezelfde twee tinten en randlicht als 2D, als kleur per vlak).
-  Elke snit uit de catalogus heeft een 3D-vertaling in `SNIT3D` (tabel: `snit → functie(V, stuk)`), zoals `romp()` en `been()`
-  in het verhaal al doen. Varianten en patronen worden in 3D een tweede kleur op vaste vlakken (krijtstreep als dunne lijnen,
-  camouflage als drie vlekblokken), niet als textuur.
-- **LOD** (sluit aan op het tekenbudget van ontwerp 04): lod 0 tot 12 m, volledig (±1.200 blokjes, 3 draw calls: lijf, glans,
-  ogen); lod 1 tot 40 m, ±150 blokjes, 1 draw call; lod 2 verder, gedeelde instanced voetganger met jouw drie hoofdkleuren.
-  Bouwen gebeurt alleen bij een nieuwe `sleutel` (niet elke 2 seconden zoals `ensure()` nu).
-- Gezicht in 3D: ogen met wit, iris en glans, wenkbrauw, mond in zes standen, baard, kenmerken als kleurblokjes (litteken,
-  tattoo op onderarm als blokje van 2×3 in de tattookleur).
+### 2.5 Zonder haperen in de maker
+
+Tik → tegel gemarkeerd ≤ 50 ms (CSS bij `pointerdown`), pop ververst ≤ 120 ms, INP ≤ 200 ms op een telefoon met 4×
+vertraging. De pop is een `<img>` met dubbele buffer: de oude blijft staan tot de nieuwe gedecodeerd is. Draaien wisselt tussen
+drie vooraf gemaakte kanten; zoomen is een CSS-transform. Miniaturen via een wachtrij (3 per beeld, zichtbare eerst). Toets:
+30 snelle tikken binnen 3 s geven geen lange taak boven 100 ms en het laatste kapsel staat op de pop.
 
 ---
 
 ## 3. Tekenstijl
 
-### 3.1 Verhoudingen
+### 3.1 De stijlgids (tien regels, voor alle tekenaars en bouwers)
 
-Volwassene 1,80 m = 360 eenheden. Hoofd 52 hoog (6,9 koppen), 33,6 breed. Ogen op halve hoofdhoogte. Nek 7 (half) bij
-gemiddeld m. Schouders (half) m 38,5 / 40,5 / 43,5 / 46,5, v 34 / 36 / 39 / 42,5. Taille m 25,5..37, v 21,5..33,5. Heup m
-27,5..37, v 31..40,5. Kruis op y=229 (47% van de lengte), knie 298, enkel 368. Armen tot halverwege de dij, elleboog ter hoogte
-van de taille. Figuur v: smallere schouders, bredere heupen, borstlijn in de stof, wimpers, kleiner hoofd (31,6 breed).
-Dit staat als getallen in `skelet()` van de proef. Pop en stadspoppetje hebben dezelfde verhoudingen (2D 6,9, 3D 6,7 koppen).
+1. **Maat in meters.** Mens 1,80 m = 6,9 koppen (2D), 6,7 (3D). Auto 1,45-1,55 m hoog, 4,3 m lang; deur 2,10 m; verdieping
+   3,05-3,2 m. Elke scène rekent met `PX_PER_M`. Een mens komt tot de dakrand van een auto.
+2. **Eén licht.** Warm van linksboven, koel randlicht rechts. In 3D: vormschaduw op mensen en auto's `0,5 · zon + 0,5 · vast
+   licht linksboven van de camera`.
+3. **Schaduw is een vorm.** Per vlak basis, één harde schaduwband, diepe schaduw alleen waar iets knelt, randlicht. Hooguit één
+   zacht verloop (8% licht tot 12% donker). Schaduw koeler en iets verzadigder, nooit grijs of zwart.
+4. **Omtrek in eigen kleur, dun.** Buiten 1,5 schermpixel, binnenlijnen 0,75 px op 60%, kleur = diepste tint van het vlak.
+   Niet dikker bij inzoomen. In 3D een dieptecontour van 1 spelpixel in de eigen kleur.
+5. **Kleurladder van vier**: licht, basis, schaduw, diep. Grote vlakken OKLCH-chroma ≤ 0,08, kleding ≤ 0,14, fel alleen voor
+   accenten die samen ≤ 15% beslaan.
+6. **Detail volgt maat** (§3.3). Een detail kleiner dan 2 pixels bestaat niet.
+7. **Materiaal in de lichtvorm**, niet in ruis (§3.4).
+8. **Mensen in rust zijn nooit symmetrisch.** Gewicht op één been (heup 3 eenheden opzij, schouders ±2° tegen), armen licht
+   gebogen en los van het lijf, hoofd iets gedraaid. Recht van voren alleen in de paspop van de winkel (`houding:'recht'`).
+9. **Gezicht met karakter, geen karikatuur.** Per persoon hooguit twee kenmerken aangezet. Volwassen ogen (iris 45% van de
+   oogbreedte, dikker bovenlid). Leeftijd via vorm, niet via lijnen over de wang.
+10. **Figuur boven omgeving.** De persoon heeft het hoogste lokale contrast op borst- en gezichtshoogte. Test: 4 px vervagen,
+    de persoon staat nog los.
 
-### 3.2 Licht, lijn en schaduw
+### 3.2 Licht, lijn en schaduw in de tekenaar
 
-- Hoofdlicht van linksboven, warm. Randlicht van rechts, koel (avondstad). Grondschaduw: ellips op 35%.
-- `vorm(pad, kleur, opties)` (proef, `Ctx.vorm`): één pad wordt vijf lagen binnen zijn eigen knippad: randlichtkleur
-  (onderste laag) → schaduwtint 1,3 naar links → basiskleur 4,5 naar links en 2,5 omhoog. Wat overblijft is een schaduwband
-  rechtsonder met een smalle lichtrand erlangs. Daarna patroon, materiaal, een verloop over het hele vlak (licht linksboven
-  10%, donker rechtsonder 18%) en details. Omtrek: 1,15 breed, in `mix(kleur × 0,34, bijna zwart, 0,5)`, nooit puur zwart.
-- Tweede tint (diep): handmatig per snit waar stof knelt: oksels, onder de kraag, onder de kin, kruis, binnenkant mouw.
-- Tinten (functie `tonen`): huid warm (schaduw naar `#7d2f27`, diep naar `#4a1418`, randlicht naar `#ffe2c8`), stof koel
-  (schaduw naar `#1c2440`, randlicht naar `#bcd4ff`). Zo krijgt een zwart pak nog vorm en een donkere huid een warme glans.
-- Lijndikte schaalt niet mee in `lod:laag`: daar 1,6 en geen plooien, zodat een figuur van 64 px leesbaar blijft.
+`vorm(pad, kleur, opties)` uit de proef: één pad wordt lagen binnen zijn eigen knippad (randlicht, schaduwtint, basis
+verschoven), dan patroon, materiaal en het verloop. Geen filters of maskers. Diepe schaduw handmatig per snit. `lod:'laag'`
+(onder 120 px): twee vullingen, geen patroon, omtrek 1,6.
 
-### 3.3 Stof en materiaal
+### 3.3 Detail per maat
 
-| Afwerking | Hoe | Voorbeelden |
+| Hoogte op scherm | Waar | Wel | Niet |
+|---|---|---|---|
+| ≥ 300 px | maker, buste, groot profiel | alles: patroon, plooien, naden, knopen, iris met glans, rimpels vanaf leeftijd 2, wimpers | |
+| 120-300 | kast, winkel, banner | patroon op 1,5× schaal, hoofdplooien, iris zonder glans | naden, losse rimpels |
+| 48-120 | sprites, portret 48-96 | effen vlakken met schaduwband, oog in 2 tonen, één plooi per ledemaat; wenkbrauw ×1,4, mond ×1,3 | patronen, rimpels, sieraden onder 3 px |
+| ≤ 40 | ranglijst, 3D LOD1 | silhouet van haar of hoed, huid, drie hoofdkleuren | gezichtsdetail |
+
+### 3.4 Huid, haar, stof en materiaal
+
+**Huid** (12 tinten, L* 89 tot 17, vier ondertonen):
+
+| id | ondertoon | basis | schaduw | diep | licht | glans | blos | lip l0 | omtrek |
+|---|---|---|---|---|---|---|---|---|---|
+| h01 | koel | `#f6dccd` | `#d2b4a7` | `#b3968c` | `#fff1e3` | `#ffffff` | `#fdc2bb` | `#eabaaf` | `#604b43` |
+| h02 | neutraal | `#f0cfae` | `#d0a788` | `#b38c71` | `#ffe6c8` | `#fffffb` | `#ffada4` | `#f1a898` | `#604633` |
+| h03 | warm | `#e7bb92` | `#ca946e` | `#af7b5b` | `#f7d4ae` | `#fff8e6` | `#ff948b` | `#ec937f` | `#5b402e` |
+| h04 | olijf | `#d8b384` | `#ba8f5f` | `#a2774e` | `#eacda2` | `#fff0de` | `#f98980` | `#e48975` | `#553e29` |
+| h05 | warm | `#c99670` | `#af7251` | `#975d43` | `#dcb18d` | `#edd8c6` | `#df6f68` | `#cc715e` | `#503325` |
+| h06 | olijf | `#b38b58` | `#986b36` | `#84572a` | `#c8a778` | `#e2cbb7` | `#d45d57` | `#c1614e` | `#47301d` |
+| h07 | warm | `#a67150` | `#8f5136` | `#7a402b` | `#bd8e68` | `#a0c0cc` | `#b74b46` | `#a7503f` | `#44271b` |
+| h08 | neutraal | `#8d5e40` | `#774028` | `#65311f` | `#a57c58` | `#8facb7` | `#9c3936` | `#8d3f30` | `#3c2015` |
+| h09 | olijf | `#7b5732` | `#643d17` | `#562f10` | `#93754d` | `#86a3ae` | `#8f2f2d` | `#823628` | `#351e0d` |
+| h10 | koel | `#64402f` | `#50271b` | `#421c14` | `#7f5e48` | `#788c94` | `#6a2321` | `#60281e` | `#31140a` |
+| h11 | neutraal | `#4c3124` | `#391b11` | `#2e1106` | `#684f3e` | `#6b7a80` | `#4f1816` | `#481d14` | `#280f02` |
+| h12 | koel | `#3a261e` | `#29120a` | `#250f08` | `#574439` | `#626d71` | `#3a110e` | `#35150d` | `#220e06` |
+
+Blos alleen op h01-h06, als radiaal verloop op ±22%; op h07-h12 een warme band langs de jukbeenschaduw. Randlicht op h09-h12
+breder en koel, zodat het silhouet niet wegvalt. Portrettegels krijgen een middentoon als achtergrond (`#3a4252` → `#262c38`).
+Litteken, tattoo-inkt, sproeten en moedervlek komen uit de eigen tint (advies 03 §3.2). Oogwit `mix('#efe9e2', basis, 0,12)`.
+
+**Haar**: 12 natuurkleuren met eigen tonen (zwart: schaduw `#0e0c10`, koele glans `#4a5266`); steil en golvend met een glansband,
+krullend en kroes mat met een lichte kruin. **Stof**: 32 kleuren in vier families met naam. **Metaal**: goud, rosé, zilver,
+staal, zwart.
+
+| Materiaal | Licht | Rand en glans |
 |---|---|---|
-| mat | alleen de standaardlagen | katoen, wol, fleece |
-| glans | smalle witte band op 20% van links (verloop `gg`), harder randlicht | leer, lak, satijn, zijde |
-| fluweel | verloop licht → donker → lichte rand (`gf`) | fluwelen colbert, velours |
-| metaal | diagonaal verloop met twee lichtpunten (`gm`) | goud, zilver, horloge, gesp |
+| katoen, wol | zacht, brede schaduwband | geen glans, randlicht 25% |
+| denim | diagonaal patroon, naden een tint lichter | slijtplekken op knie en dij |
+| leer | hoog contrast | korte harde glansstreep op de bolste plek (30% van de lengte) |
+| fluweel | donker in het midden | licht op de rand |
+| metaal | twee harde lichtpunten | boven luchtkleur, onder grondbruin |
 
-Patronen (userSpace, één keer per tekening en kleur): denim (fijne diagonaal), krijtstreep, rib, gebreid (visgraat),
-ruit, camouflage, slangenleer, quilt. Plooien: vaste paden per snit bij elleboog, taille, knie en dij.
+Patronen: denim, krijtstreep, rib, gebreid, ruit, camouflage, slangen- en krokodillenleer, quilt, plus bont, kant, reflectie en
+opdruk (voor 3D, advies 07 §3.6).
 
-### 3.4 Paletten
+### 3.5 Lichaam en gezicht
 
-- **Huid** (12): h01 `#f7dcc6`, h02 `#efc8a6`, h03 `#e6b68c`, h04 `#d8a87c`, h05 `#c89366`, h06 `#b48157`, h07 `#9c6a45`,
-  h08 `#87583a`, h09 `#704631`, h10 `#5b3727`, h11 `#46291d`, h12 `#331e16`. Gelijkmatig in helderheid, ondertoon wisselt
-  warm en olijf.
-- **Haar** (12): zwart `#1a161b`, donkerbruin `#30221a`, bruin `#563924`, kastanje `#6e3a22`, lichtbruin `#8b613b`, donkerblond
-  `#a9824f`, blond `#d3b06c`, platina `#e8dab4`, rood `#a4461f`, koper `#c4652b`, grijs `#8f8c88`, wit `#e3dfd7`.
-- **Ogen** (8) zoals in de proef (`OOG`).
-- **Stof**: 32 vaste kleuren in vier families (neutraal 10, aarde 8, koel 7, fel 7), elk met naam ("antraciet", "kameel",
-  "flessengroen", "signaaloranje"). Varianten kiezen alleen hieruit. Metalen: goud `#e2b53c`, rosé `#d9927a`, zilver `#d9dde3`,
-  staal `#9aa1ab`, zwart `#1b1c20`.
+Handen 0,75 kop lang met losse duim; voeten 1 kop. Ledematen taps: deltaspier loopt over in de mouw, pols 60% van de bovenarm,
+kuit breder dan de enkel. Borst bij v alleen als schaduwband. Leeftijd op 48 px: dertiger neus-mondplooi; veertiger wallen en
+dunnere lippen; vijftiger zachtere, lagere kaak en kleinere oogopening. Gezichtsgeometrie volgt uit de keuzes (`geo()` in de
+proef): oogafstand 5,8 / 7,4 / 9 (half), ooghoogte, neuslengte en -breedte, mondhoogte en -breedte, lipdikte; elke keuze
+verschilt minstens 3 eenheden van de buurkeuze op de plek waar hij het meest verschilt.
 
-### 3.5 Kleding in lagen
+### 3.6 Stemmingen
 
-Tekenvolgorde (voorkant): achter (capuchon, haar achter, hoedrand) → benen (huid) → romp (huid) → schoenen → broek → schoenen
-die over de broek vallen (kisten met ingestopte broek) → armen (huid, tattoos) → bovenlijf → das → ketting (als er geen jas is)
-→ mouwen bovenlijf → ketting (als er een jas is: in de V) → jas → mouwen jas → sjaal → handen of handschoenen → pols → ring →
-hoofd (nek, oren, gezicht, kenmerken, baard) → hoge kraag (col) → gezicht-plek (bril, masker) → haar voor → hoofddeksel.
-
-Regels per snit: `ingestopt` (bovenlijf onder de broekband), `inKist` (broek in de laars), `bedekt` (welke plekken een stuk
-verbergt: een overall bedekt bovenlijf en broek, een skimasker het haar voor en het gezicht), `jasOpen` (V toont bovenlijf).
-De jas kent alleen het skelet en `dicht/open`; daardoor past elke jas over elk bovenlijf.
-
-### 3.6 Varianten zonder handwerk
-
-Een stuk = één **snit** (vorm, ±35 stuks in totaal: tee, hemd, polo, overhemd, blouse, col, hoodie, tracktop, tacshirt, vest;
-jack, bomber, leer, colbert, trench, bodywarmer, tacvest, bontjas, overall; jeans, skinny, pantalon, cargo, jogging, kort;
-sneaker, net, kist, hak, slipper; pet, beanie, bucket, gleufhoed, baret, helm, skimasker, bontmuts; bril, zonnebril,
-sportbril, mondkap, nekwarmer, grill; ketting, das, vlinderdas, sjaal; horloge, band; handschoen, wraps; ring) plus per
-variant `{c, c2, c3, pat, mat}`. Slijtage (`slijt:1`) is alleen een uiterlijk: lichtere vlekken op knie, dij en elleboog.
-126 stukken met samen 415 kleurvarianten kosten dus 35 tekeningen, niet 415.
-
----
-
-## 4. Proef (bijlage B)
-
-`proef-persoon/persoon-proef.html` tekent 8 personages als heel lichaam en buste: m/v, smal tot breed, lengte 0 tot 4,
-leeftijd 0 tot 3, huid h01 tot h12, 11 kapsels (kort, zijscheiding, fade, buzz, kaal, krullen, afro, bob, lang,
-paardenstaart, knot, cornrows), 6 baarden, kenmerken (sproeten, litteken, tattoo nek en onderarm, piercings) en 9 stijlen
-(maatpak met krijtstreep, dievenpak, atleet, patser met leren jack en ketting, trenchcoat, werkkleding met reflectie,
-fluwelen colbert, bomber met col). Vergelijking met de huidige pop: `shots/04-vergelijking-nu-nieuw.png`. Wat nog
-ontbreekt om er de echte tekenaar van te maken: kant zij/achter/driekwart, houdingen met schuine botten, de overige 13
-kapsels en ±18 snitten, `lod:laag`.
-
----
-
-## 5. De karaktermaker
-
-### 5.1 Opbouw
-
-Eén venster. Links een groot voorbeeld (heel of buste, wissel boven het voorbeeld; knoppen voor / zij / achter; in de stad
-en op verzoek ook 3D, three.js wordt dan pas geladen). Rechts de stappen met een balk "1 Lichaam · 2 Gezicht · 3 Haar ·
-4 Kenmerken · 5 Wie ben je · 6 Klaar". Elke stap heeft "Willekeurig" (dobbelsteen) met een slotje per groep, en er is
-"Ongedaan maken" (20 stappen terug). Op de telefoon staat het voorbeeld bovenaan (40% hoogte) en scrollen de keuzes eronder.
-Miniaturen bij gezicht, haar en baard zijn jouw eigen gezicht met die keuze (`Persoon.svg(..., {beeld:'hoofd', lod:'midden'})`).
-
-| Stap | Groepen (aantal) |
-|---|---|
-| 1 Lichaam | figuur (3), bouw (4), lengte (5), leeftijd (4), huid (12), houding (3) |
-| 2 Gezicht | vorm (5), kaak (3), neus (5), oren (3), ogen vorm (4) en kleur (8), wenkbrauwen (5), mond (5), lipkleur (6), uitstraling (4) |
-| 3 Haar | kapsel (24, die van je figuur eerst), kleur (12), tint (4), baard (9), baardkleur (13) |
-| 4 Kenmerken | littekens, tattoos (plek + motief), sproeten, moedervlek, piercings, gouden tand, bril. Zonder bonus. |
-| 5 Wie ben je | bijnaam, achtergrond (8 kaarten, 5.3), startoutfit (2 kleurvarianten van de set bij je achtergrond) |
-| 6 Klaar | portret, buste, heel lichaam, 3D-knop, je voordeel en nadeel, "Terug naar stap" per groep, Opslaan |
-
-Stem: niet opgenomen. Het spel heeft geen ingesproken tekst en een "stem" zou alleen een kreun bij een emote zijn; dat weegt
-niet op tegen een extra keuze. Houding wel: die zie je in elke stilstaande pop en in de stad.
-
-Wanneer: nieuw account meteen, vóór de rondleiding, zonder sluitknop. Er zijn geen bestaande spelers meer (reset), dus de
-"Later"-logica met zijn fout (inventaris 05 §5.1.1) vervalt.
-
-### 5.2 Willekeurig
-
-Kiest per groep met gewichten die er echt uitzien: baard 45% geen; grijs en wit haar alleen bij leeftijd 2-3 (of 5%);
-kapsels passend bij figuur 70%; kenmerken 0 tot 2. Lipkleur l0 bij figuur m in 85%. Vastgezette groepen blijven staan.
-
-### 5.3 Achtergronden
-
-Elke achtergrond geeft een klein voordeel en een klein nadeel (netto 1,8 tot 3 punten, een kwart van een Episch stuk), telt
-mee onder hetzelfde plafond als kleding en bepaalt de startoutfit (vier stukken tot rang 4, gratis, eenmalig).
-
-| Achtergrond | Spelerstekst | Voordeel | Nadeel | Startoutfit |
+| Stemming | Wenkbrauw binnen / buiten | Bovenlid | Mondhoeken | Mond open |
 |---|---|---|---|---|
-| straat | Straatkind uit de Bijlmer. Je kent elke steeg. | +6% vluchten, +4% energie | −3% inkomen | Kade 13 cap, hemd, joggingbroek, Zwaluw Tag |
-| monteur | Monteur uit Rotterdam-Zuid. Je hoort aan een motor wat hij waard is. | +4% buit, −2% wachttijd | −4% XP | werkshirt, werkbroek, werkschoenen, werkhandschoenen |
-| student | Rechtenstudent uit Utrecht. Je leest elk contract twee keer. | +6% XP | −3% buit | polo, chino, canvas sneakers, leesbril |
-| bokser | Ex-bokser uit de Pijp. Je staat altijd weer op. | +6% energie, +2% buit | +4% wachttijd | hemd, korte sportbroek, bokswraps, Zwaluw Tag |
-| barman | Barman in een nachtclub. Iedereen kent je, je kent iedereen. | −5% wachttijd, +2% inkomen | −5% energie | effen T-shirt, spijkerbroek, canvas sneakers, siliconen ring |
-| zakkenroller | Zakkenroller van de Dam. Niemand ziet je komen. | +1 kans, −3% hitte | −2% buit | gebreide muts, effen T-shirt, spijkerbroek, canvas sneakers |
-| boekhouder | Boekhouder bij een havenbedrijf. Je weet waar het geld zit. | +5% inkomen | −6% vluchten | overhemd (Gewoon-variant), chino, instappers (Gewoon-variant) |
-| teler | Teler uit het Westland. Lange dagen, niemand let op je. | +5% energie, −3% hitte | +3% wachttijd | bucket, werkshirt, werkbroek, werkschoenen |
+| rustig | 0 / 0 | 100% | 0 | 0 |
+| blij | +1 / +1 | 85% | +2 | 1,5 met tanden |
+| boos | −3 / +0,8 | 75% | −1 | 0 of 2 |
+| gespannen | +2 / 0 | 115% | 0, ×1,12 breed | 0,8 |
+| bang | +3 / +1,5 | 130% | −0,5 | 3, iris 85% |
+| pijn | +2 / −1 | 25% | scheef | 2 |
 
-Achtergrond wisselen: één keer gratis in de eerste 7 dagen, daarna € 2.500 × (1 + rang) en minstens 14 dagen tussen twee
-wissels. Achtergrond is een keuze voor het spel, niet voor het uiterlijk; daarom duur en traag.
+Plus knipperen en twee praatstanden. Meldingen gebruiken het portret met stemming. `uitstraling` koel trekt de mondhoek niet
+omlaag (oogleden 15% lager).
+
+### 3.7 Kleding in lagen
+
+Z-tabel per aanzicht (advies 02 §4.2): capuchon en hoedrand achter, haar achter, benen, romp, schoenen, broek, schoen over de
+broek, armen, bovenlijf, das, ketting, mouwen, jas, mouwen jas, sjaal, tas (rug, schuin, heup of hand), handen, pols, ring,
+hoofd, hoge kraag, gezicht-plek, oor, haar voor, capuchon op, hoofddeksel. Regels: `ingestopt`, `inKist`, `bedekt`, `jasOpen`.
+Hoedprofielen (advies 03 §3.7): de hoed past zich aan het haar aan, het haar verdwijnt nooit stil; een stuk dat niet samengaat
+met een hoofdbedekking staat in de kast met "Gaat niet samen met je hoofddoek".
+
+---
+
+## 4. Proef versie 2
+
+`proef-persoon/persoon-proef.html` tekent negen personen (m, v, n; smal tot breed; lengte 0 tot 4; leeftijd 0 tot 3; h01 tot h12
+met hun ondertoon; 13 kapsels waaronder afro en halflang krullend; baarden met stippelstoppels; kenmerken) als heel lichaam,
+buste en portret op 48 en 96 px, plus de vier rusttoestanden van één persoon. Nieuw ten opzichte van proef 1: huidtabel,
+gezichtsgeometrie uit parameters, rusthouding met gewicht op één been, iris 45%, taps toelopende ledematen, geen blos op donkere
+huid, afro binnen beeld, figuur n (Noor), staart onder een muts als lage knot, borst zonder contour, verloop 8/12%, vaste ids.
+Wat de echte tekenaar nog moet doen: zij en achter, handen met duim, langere voeten, meer buiging in de armen, de stemmingen van
+§3.6, de 30 kapsels en de snitfamilies.
+
+---
+
+## 5. Het begin en de maker
+
+### 5.1 "Wie ben jij?"
+
+Eén scherm, de hoofdknop werkt vanaf seconde één (persoon 1 is gekozen). Pop groot (heel lichaam, draaien voor, zij, achter);
+acht voorbeelden en "Nog 8 andere"; snelle keuzes huid, kapsel (12 bij je figuur plus Meer), haarkleur; straatnaam vooraf
+ingevuld met een vrije naam; knop **Alles aanpassen** naar de maker; hoofdknop **Zo ga ik de straat op**; eronder *Tot morgen
+14:05 kun je alles gratis veranderen bij Jij › Uiterlijk.* Startkleding: T-shirt in een eigen kleur, spijkerbroek, sneakers.
+
+| # | Figuur, leeftijd | Huid | Haar | Baard of bedekking | Gezicht |
+|---|---|---|---|---|---|
+| 1 | m, twintiger | h05 | fade, zwart | stoppels licht | g01, rustig |
+| 2 | v, dertiger | h08 | box braids, zwart | | g02, vrolijk |
+| 3 | m, veertiger | h02 | zijscheiding, donkerblond, sproeten | kortebaard | g03, koel |
+| 4 | v, twintiger | h06 | | hoofddoek, marine | g04, rustig |
+| 5 | m, dertiger | h11 | kaal | kaakbaard | g05, nors |
+| 6 | n, twintiger | h07 | halflang krullend, kastanje | | g06, rustig |
+| 7 | v, vijftiger | h04 | bob, grijs | | g07, rustig |
+| 8 | m, twintiger | h09 | locs, zwart | snor | g08, vrolijk |
+
+"Nog 8 andere": minstens twee van elk figuur, huid over drie banden, geen kenmerken en geen grijs haar onder leeftijd 2.
+
+### 5.2 De maker: vijf tabs
+
+Tabs zijn vrij te kiezen; het voorbeeld zoomt mee (Lijf heel, Haar buste, Gezicht hoofd, Kenmerken de plek, Naam heel en één
+keer rond). Per groep hooguit 12 tegels in beeld, grotere sets achter "Alle N"; per tab hooguit vier groepen open, de rest onder
+Details. Miniaturen zijn je eigen hoofd met die keuze.
+
+| Tab | In beeld | Onder Details |
+|---|---|---|
+| Lijf | figuur (3), huid (12, in neutraal warm licht), bouw (4), leeftijd (4) | lengte (5, met deurpost als maat), houding (3) |
+| Haar | kapsel (30, die van je figuur eerst), textuur (4), haarkleur (12 + tint), baard (12, met baardkleur als schakelaar "zelfde als haar") | hoofdbedekking (6 × stofkleur), bakkebaarden, verfkleur |
+| Gezicht | 12 kant-en-klare gezichten, oogkleur (8), uitstraling (4), make-up | vorm, kaak, kin, jukbeen, ogenvorm, ooglid, oogafstand, wenkbrauw, dikte, neus, mond, lippen, oren, lipkleur (66 keuzes) |
+| Kenmerken | littekens, tattoo (plek, dan motief), huid (sproeten, moedervlek, pigment), piercing, gouden tand, bril; teller "3 van 6" | |
+| Naam | straatnaam met controle tijdens typen, drie voorstellen als hij bezet is; per tab een potlood terug | *Je achtergrond kies je zo meteen, als je weet wat vluchten en buit betekenen.* |
+
+Ongedaan en opnieuw (50 stappen), dobbelsteen per tab met slotjes, lang indrukken = alles willekeurig. Willekeurig begint bij
+een voorbeeld en verandert de open groepen met gewichten die er echt uitzien. Toetsen op de computer: pijltjes, Enter,
+Ctrl+Z, R, ◀ ▶. Aanwijzen met de muis toont de keuze op de pop na 120 ms.
+
+### 5.3 Wanneer
+
+Nieuw account: "Wie ben jij?" vóór de eerste klus, zonder sluitknop omdat de hoofdknop altijd werkt (escape = hoofdknop). Na de
+eerste klus geeft Mo de opdracht om een achtergrond te kiezen (§7; 01 §3.1 legt dit rond minuut 7). Na de eerste promotie:
+*Je ziet er nog uit zoals op dag één. Bij de kapper en in Uiterlijk maak je je af.*
 
 ### 5.4 Later aanpassen
 
-| Waar | Wat | Prijs rang 0-4 / 5-9 / 10-14 / 15-19 |
-|---|---|---|
-| Kapper (klikspel: Uiterlijk; stad: kapsalon in elk stadsdeel) | kapsel, haarkleur, tint, baard, baardkleur | € 60 / € 400 / € 2.500 / € 12.000 per bezoek (alles in één keer) |
-| Tatoeëerder (stad: Rotterdam; klikspel via Uiterlijk) | tattoo zetten of laten weghalen, piercing | € 150 / € 900 / € 5.000 / € 25.000 per stuk |
-| Kliniek (stad: Amsterdam-Zuid; klikspel via Uiterlijk) | gezicht (alle groepen uit stap 2), litteken weg of erbij, gouden tand, figuur, bouw | € 500 / € 4.000 / € 25.000 / € 120.000 |
-| Gratis | uitstraling, bril-kenmerk, houding, bijnaam (1× per 30 dagen) | |
-| Nooit | lengte en leeftijd (leeftijd gaat in de stad wel vanzelf mee als ontwerp 04 dat wil, zoals in het verhaal) | |
+Eén onderdeel `PersoonMaker.open({stand, prijs})`:
 
-In de eerste 24 uur na het maken is alles gratis aan te passen. Prijzen zijn een geldafvoer die meegroeit (koers 3.3) en zijn
-bewust klein naast kleding; de eigenaar kan ze in één tabel (`PERSOON_PRIJS`) bijstellen.
+| Stand | Tabs | Prijs (wit) |
+|---|---|---|
+| uiterlijk | alles; gratis tot 24 u na het maken, daarna alleen uitstraling, make-up, hoofdbedekking, houding en bril | gratis |
+| kapper (klikspel via Uiterlijk; stad in elk stadsdeel) | Haar | 0,02 × I(r) per bezoek |
+| kliniek (stad Amsterdam-Zuid; klikspel via Uiterlijk) | Gezicht, figuur, bouw, littekens | 0,25 × I(r) |
+| tatoeëerder (stad Rotterdam; klikspel via Uiterlijk) | tattoo, piercing | 0,05 × I(r) per stuk, weghalen hetzelfde |
+
+Lengte en leeftijd nooit. Straatnaam gratis eens per 30 dagen; de oude blijft 30 dagen voor jou gereserveerd. Afrekenen staat
+in de knop met het bedrag; ingedrukt houden op de pop toont de oude look. Prijzen staan in `PERSOON_PRIJS` als veelvoud van
+`I(r)` (01 §0).
+
+### 5.5 Straatnaam
+
+3-16 tekens, letters (ook met accent), cijfers, spatie, `'` en `-`, begint met een letter. Uniek op de sleutel
+`kleine letters → accenten weg → 0o 1i 3e 4a 5s 7t 8b @a $s → alleen a-z0-9`. Controle na 350 ms stilte (`GET /api/straatnaam`),
+hooguit 20 per minuut, en opnieuw bij opslaan. Zwarte lijst NL en EN plus eigen NL-lijst; gereserveerd: merknamen, beheer,
+politie, namen uit het verhaal en van vaste figuren, rangnamen. Teksten: "Vrij"; "Die naam is al van iemand anders. Deze zijn
+nog vrij:"; "Die naam kunnen we niet toelaten. Kies een andere."; "Die naam is van het spel zelf."
 
 ---
 
 ## 6. Het kledingsysteem
 
-### 6.1 Plekken (10)
+### 6.1 Plekken (12)
 
-hoofd · gezicht · nek · bovenlijf · jas · handen · pols · ring · broek · schoenen. Gelukspullen (dobbelsteen, geldklem) blijven
-een aparte "gebruik"-plek buiten de kast en buiten dit ontwerp (casino en economie, ontwerp 02/03). Nieuw ten opzichte van nu:
-gezicht (bril en pet samen), jas (laag over het bovenlijf), handen (handschoenen niet meer op pols).
+hoofd · gezicht · oor · nek · bovenlijf · jas · handen · pols · ring · tas · broek · schoenen. Tas wordt getekend op de rug,
+schuin over de borst, aan de heup of in de hand (`tasPlek`); oor is verborgen onder lang haar aan die kant, helm en skimasker.
+Jurken zitten op bovenlijf; regenpak, beschermpak en overall op jas en bedekken bovenlijf en broek. Alles is door iedereen te
+dragen; `voor: v|m|n` bepaalt alleen wat vooraan staat. Elke snit heeft een v- en een m-pasvorm, n is het gemiddelde.
 
-### 6.2 Effecten (8, die van ontwerp 01)
+### 6.2 Effecten en plafonds
 
-| Sleutel | Betekenis | Gewicht (punten per eenheid) | Plafond outfit+achtergrond |
-|---|---|---|---|
-| kans | procentpunt slaagkans van klussen | 2,0 | +4 |
-| buit | % meer buit | 1,0 | +12% |
-| ink | % meer inkomen uit zaken | 1,0 | +12% |
-| xp | % meer XP | 0,8 | +10% |
-| en | % snellere energie | 0,6 | +15% |
-| cd | % kortere wachttijd | 0,8 | −10% |
-| vl | % makkelijker vluchten (rennen, plankgas) | 0,5 | +20% |
-| heat | % minder hitte erbij | 0,6 | −15% |
-
-Weg: borg, ontsnappen, autowaarde en herkend. Herkend is opgegaan in hitte (het was al "iets minder hitte"), de andere drie
-waren te smal om een outfit om te kiezen en maakten de chips onleesbaar. Minder effecten maakt elke keuze duidelijker.
-
-**Plafond met halve opbrengst**: `effectief = teken × min(plafond, a ≤ p/2 ? a : p/2 + (a − p/2)/2)` met `a` = ruwe som
-(stukken + set + achtergrond) en `p` = plafond. Tot de helft telt alles, daarboven de helft, nooit meer dan het plafond.
-Nadelen gaan door dezelfde functie, dus ook een nadeel is nooit erger dan één plafond. Functie: `Persoon.fx(aan, achtergrond)`
-→ `{ruw, eff, zone}` (zone per effect: `vol` / `half` / `max`, voor de interface).
-
-### 6.3 Zeldzaamheid
-
-| | Netto waarde | Bruto (≈ netto/0,62) | Waar | Kleur (zelfde als wapenskins) |
+| Sleutel | Betekenis | Plafond totaal (01 v2) | Waarvan stukken en sets | Uitstraling |
 |---|---|---|---|---|
-| Gewoon | 2 | 3,2 | markt | grijs |
-| Ongewoon | 3,5 | 5,6 | markt, Kalverstraat | groen |
-| Zeldzaam | 5 | 8 | Kalverstraat, P.C. Hooftstraat, stadwinkels | blauw |
-| Episch | 6,5 | 10,5 | P.C. Hooftstraat, stadwinkels | paars |
-| Legendarisch | 8 | 12,9 | alleen beloning: prestaties, familie-eindklus, seizoen, stadmissies van High roller | goud |
+| kans | procentpunt slaagkans | ±4 | 2 | ±2 |
+| buit | % meer buit | 12 | 12 | |
+| ink | % meer inkomen uit zaken | 12 | 12 | |
+| xp | % meer XP | 10 | 10 | |
+| en | % snellere aanvulling | 10 | 10 | |
+| cd | % kortere wachttijd | 10 | 10 | |
+| vl | % makkelijker vluchten | 20 | 20 | |
+| heat | % minder hitte | 15 | 10 | ±5 |
 
-Elk stuk: bonus ≈ 62% van de bruto waarde en een nadeel ≈ 38%. Netto ligt binnen ±0,9 van de band (zie de kolom Netto).
-Geen loten of kisten voor kleding met bonus. Prijs = basis × 1,38^rang (basis 120 / 300 / 800 / 2.000), afgerond.
-Kopen boven je rang kan niet (anders dan nu): de rang is de rem, de prijs het tempo.
+**Telling** (`Persoon.fx(aan, soort)` → `{plus, min, eff, zone, uit, past}`), ook op de server:
+```js
+const zacht = (a, p) => Math.min(p, a <= p/2 ? a : p/2 + (a - p/2) / 2);          // voordelen: half boven de helft
+eff[k] = clamp(zacht(plus[k], P_ST[k]) - Math.min(P_ST[k], min[k]), -P_ST[k], P_ST[k]);   // nadelen tellen vol
+if (uit) eff.kans += past * 2, eff.heat += past * 5;                                // past = +1, 0 of −1
+eff[k] = clamp(eff[k], -P[k], P[k]);                                                // plafond van 01
+zone[k] = plus[k] >= 1,5 × P_ST[k] ? 'max' : plus[k] > P_ST[k]/2 ? 'half' : 'vol';
+```
+Alleen zichtbare stukken tellen (wat onder een overall, regenpak, beschermpak of skimasker zit niet), ook voor set en uitstraling.
 
-### 6.4 Stijlen, merken en sets
+### 6.3 Uitstraling per klussoort
 
-| Stijl | Merk(en) | Hoofdeffecten | Themanadeel | 3 stukken | 5 stukken |
-|---|---|---|---|---|---|
-| Grijze muis | Stille Willem | hitte, kans | buit | −4% hitte, −2% buit | −8% hitte, +1 kans, −4% buit |
-| Atleet | Kwiek, Zwaluw | vluchten, energie | inkomen | +6% vluchten, −2% inkomen | +10% vluchten, +4% energie, −4% inkomen |
-| Patser | Casa Bruno, Asfalt, Dukaat | buit, inkomen | hitte | +2% buit, +4% hitte | +4% buit, +3% inkomen, +8% hitte |
-| Zakenman | Maison Lupo, Tijdgenoot | inkomen, XP | vluchten | +2% inkomen, −6% vluchten | +4% inkomen, +3% XP, −10% vluchten |
-| Tactisch | IJzerkop | kans, vluchten | energie | +1 kans, −4% energie | +1 kans, +6% vluchten, −8% energie |
-| Nachtvlinder | Fluweel & Zn | wachttijd, XP | energie | −2% wachttijd, −4% energie | −4% wachttijd, +3% XP, −8% energie |
-| Dievenpak | Nachtwacht | kans, hitte | XP | −3% hitte, −3% XP | +1 kans, −5% hitte, −5% XP |
-| Straatvechter | Kade 13 | energie, buit | hitte | +4% energie, +3% hitte | +6% energie, +2% buit, +6% hitte |
-| Werkvolk | Grachtwerk | wachttijd, buit | vluchten | −2% wachttijd, −4% vluchten | −3% wachttijd, +2% buit, −8% vluchten |
-
-Alle merknamen zijn verzonnen (de negen van nu blijven, Stille Willem, Dukaat, Tijdgenoot, IJzerkop en Fluweel & Zn zijn
-nieuw). Een set telt over alle 10 plekken; bij 5 vervangt de 5-bonus de 3-bonus. Een set geeft altijd ook het themanadeel:
-wie helemaal Patser gaat, wordt opgemerkt.
-
-### 6.5 Winkels
-
-| Winkel | Waar | Rang | Aanbod |
+| Uitstraling | Stijlen | Past bij | Past niet bij |
 |---|---|---|---|
-| Albert Cuypmarkt | klikspel en stad (Amsterdam) | 0-7 | Gewoon, Ongewoon; Grijze muis, Atleet, Straatvechter, Werkvolk |
-| Kalverstraat | klikspel en stad (Amsterdam) | 4-13 | Ongewoon, Zeldzaam; alle stijlen behalve Tactisch |
-| P.C. Hooftstraat | klikspel en stad (Amsterdam-Zuid) | 9-19 | Zeldzaam, Episch; Zakenman, Patser, Nachtvlinder |
-| Zwarte markt | alleen stad (Rotterdam, haven, 's nachts) | 3-19 | Dievenpak en Tactisch, Ongewoon tot Episch |
-| Grachtwerk werkwinkel | alleen stad (Utrecht, bedrijventerrein) | 0-12 | Werkvolk |
-| Atelier Lupo | alleen stad (Utrecht, binnenstad), High roller | 12-19 | Zakenman en Nachtvlinder Episch, plus 40 kleurvarianten die alleen hier te koop zijn |
+| onopvallend | Grijze muis, Dievenpak, Werkvolk | kraak | geweld |
+| snel | Atleet | straat, smokkel | fraude, invloed |
+| intimiderend | Straatvechter, Patser, Tactisch | geweld | kraak, smokkel |
+| chic | Zakenman, Nachtvlinder, Oud geld | fraude, invloed | straat |
 
-Stadwinkels verkopen geen sterkere stukken, wel meer kleurvarianten en de stijlen Dievenpak/Tactisch/Werkvolk eerder of
-op één plek (punt 16 van de eigenaar, zonder dat gratis spelers zwakker zijn). Kleurvarianten van een stuk dat je hebt kosten
-10% van de prijs; de bonus verandert niet. Verkopen kan: 25% terug (geldafvoer, geen winst).
+Een outfit heeft een uitstraling als minstens 4 zichtbare stukken die hebben en geen andere evenveel. Past hij: +2 kans en 5%
+minder hitte; past hij niet: −2 kans en 5% meer hitte. Achtergrond en gelukspullen veranderen de uitstraling niet. De stad kan
+dezelfde regel per gebouw gebruiken (ontwerp 04/05).
 
-### 6.6 Slijtage: nee
+### 6.4 Stukken, zeldzaamheid en stijlen
 
-Kleding slijt niet en hoeft niet gerepareerd. Reden: slijtage is onderhoud zonder keuze (je repareert altijd) en straft
-juist wie veel speelt. De geldafvoer zit al in de prijs die met de rang meegroeit, in de kleurvarianten en bij kapper en
-kliniek. "Gedragen" bestaat alleen als uiterlijk (`slijt`-variant, gratis te kiezen bij spijkerstof, leer en werkkleding).
+Elk stuk heeft één of twee voordelen en precies één nadeel, per effect hooguit de helft van het stukkenplafond (kans 1, buit 6,
+inkomen 6, XP 5, energie 5, wachttijd 5, vluchten 10, hitte 5). Episch, Legendarisch, bedekkers en stukken waarvan de twee
+stijleffecten de waarde niet halen, krijgen een klein derde voordeel uit de stijl. De catalogus maakt de effecten met een
+generator (`maakFx` in `catalogus.js`) uit de stijl, de zeldzaamheid en de plek; uitzonderingen staan in `UITZ`.
 
-### 6.7 Interface
+| | Gewoon | Ongewoon | Zeldzaam | Episch | Legendarisch |
+|---|---|---|---|---|---|
+| Netto (punten) | 2 | 2,75 | 3,5 | 4,25 | 5 |
+| Nadeel als deel van de bruto waarde | 30% | 36% | 42% | 48% | 52% |
+| Rang | 0-2 | 2-6 | 7-11 | 12-16 | 16-19 |
+| Uiterlijk | effen, 1 kleurzone | 2 zones, logo of patroon | eigen vorm of materiaal | materiaal plus detail dat op 64 px zichtbaar is | eigen snitdetail, naam in je profiel |
+| Kleurvarianten | 2-8 | 2-6 | 2-6 | 2-4 | 1-2 |
+| Rand en label | grijs | groen | blauw | paars | goud |
+| Krijgen | markt | markt, Kalverstraat | Kalverstraat, P.C. Hooftstraat, reeks dag 30 (kiezen) | P.C. Hooftstraat | alleen verdienen |
 
-- **Chips** per stuk: plus groen met ▲, min rood met ▼, altijd plus eerst, icoon per effect (de huidige `FIT_IC` blijft),
-  tekst in de vorm "+4% buit", "−3% wachttijd", "+1 kans". Een nadeel van wachttijd of hitte heet "+3% wachttijd" in rood.
-- **Paspop**: in de winkel en de kast trekt een tik het stuk aan op jouw pop (`Persoon.svg` met dat stuk), met eronder een
-  verschilregel: "buit +2 → +6%, hitte +4 → +12%". Gaat iets over de helft van het plafond, dan staat er "half"; op het
-  plafond "max" (zoals nu bij herkend).
-- **Totaalpaneel** in de kast: per effect een balk van −plafond tot +plafond met een streep op de helft en het plafond, plus
-  de bronnen bij aantikken (stukken, set, achtergrond).
-- **Setteller**: "Patser 3/5: +2% buit, +4% hitte. Nog 2 voor +4% buit, +3% inkomen, +8% hitte."
-- **Zeldzaamheid** als gekleurde rand en naam, nooit alleen met kleur (ook tekst, voor kleurenblinden).
-- Miniaturen in de winkel: `beeld:'plek:<plek>'` van jouw persoon met dat stuk, niet een kale etalagepop.
+**Speelwaarde** per eenheid (alleen voor de balans, nooit in beeld): kans 2,5 · buit 1 · inkomen 0,6 · XP 1,2 · energie 1,5 ·
+wachttijd 0,5 · vluchten 0,3 · hitte 0,4. De simulatie van 01 rekent dit na.
 
-### 6.8 Outfits wisselen
+| Stijl | Merken | Voordelen | Nadeel (reden in de kast) | Set 3 | Set 5 |
+|---|---|---|---|---|---|
+| Grijze muis | Stille Willem | hitte, kans | buit (Niemand let op je, maar je neemt ook weinig mee.) | −3% hitte, −2% buit | −5% hitte, +1 kans, −4% buit |
+| Atleet | Kwiek, Zwaluw, Polderpijl, Toerental | vluchten, energie | buit (Je reist licht: minder buit.) | +5% vl, −2% buit | +8% vl, +2% en, −4% buit |
+| Patser | Casa Bruno, Asfalt, Dukaat | buit, inkomen | hitte (Je valt op.) | +2% buit, +3% hitte | +3% buit, +3% ink, +6% hitte |
+| Zakenman | Maison Lupo, Tijdgenoot | inkomen, XP | vluchten (Op nette schoenen ren je niet hard.) | +2% ink, −5% vl | +3% ink, +2% XP, −8% vl |
+| Tactisch | IJzerkop | kans, vluchten | hitte (Legerkleren vallen op.) | +4% vl, +3% hitte | +1 kans, +6% vl, +6% hitte |
+| Nachtvlinder | Fluweel & Zn | wachttijd, XP | energie (Lange nachten.) | −2% wacht, −2% en | −3% wacht, +2% XP, −4% en |
+| Dievenpak | Nachtwacht | kans, hitte | XP (Wie niet gezien wordt, leert weinig.) | −3% hitte, −2% XP | +1 kans, −4% hitte, −4% XP |
+| Straatvechter | Kade 13 | energie, buit | hitte (Je zoekt het op.) | +2% en, +3% hitte | +3% en, +2% buit, +6% hitte |
+| Werkvolk | Grachtwerk, Snelbord, Uitkijk, Schoonschip | wachttijd, buit | vluchten (Werkschoenen.) | −2% wacht, −4% vl | −3% wacht, +2% buit, −8% vl |
+| Oud geld | Ter Hoeve | inkomen, hitte | buit (Je maakt je handen niet vuil.) | +2% ink, −2% buit | +3% ink, −3% hitte, −4% buit |
 
-Een outfit is een opgeslagen `aan`. Gratis 1, VIP 3, High roller 6 plaatsen (gemak, geen kracht, koers 3.5). Wisselen kost
-niets, maar na een wissel duurt het 5 minuten voor je weer kunt wisselen (`S.kast.wissel`), zodat je niet vlak voor elke klus
-een andere outfit aantrekt en erna de inkomen-outfit. Tijdens een klus of minigame kun je niet wisselen.
+Een set telt over alle 12 plekken; bij 5 vervangt de 5-bonus de 3-bonus; het setnadeel telt altijd vol. De Dievenoverall telt
+als drie Dievenpak-stukken.
 
----
+**Merken** zijn verzonnen; elk heeft een beeldmerk, een vaste plek op het stuk en een huiskleur (advies 04 §2.4). Nooit tekenen:
+drie strepen op mouw of pijp, een vinkje of golf op de zijkant van een schoen, krokodil, paard met speler of lauwerkrans op de
+borst, kroon op een horloge, rode zool, ruit in beige/zwart/rood/wit, monogram met bloemetjes, groen-rood-groene band,
+KNVB-leeuw. Bezorgkleuren niet oranje, turquoise of groen met zwart.
 
-## 7. Catalogus (126 stukken)
+### 6.5 Prijzen
 
-Bron: `proef-persoon/catalogus.json`. Rang = index 0-19 in de nieuwe rangen (0 Rookie, 19 Peetvader). Bonus en nadeel na
-afronding; Netto in punten (gewichten 6.2). De snit en het aantal kleurvarianten per stuk staan in de json.
+```
+prijs(stuk) = rond(f[zeldzaamheid] × I(stuk.rang))     f = 0,02 / 0,06 / 0,16 / 0,45; Legendarisch: alleen verdienen
+I(r)        = 1.000 × W(r) = 10.000 × 1,3^r             (01 v2)
+variant     = max(€ 50, 10% van de prijs)               kleurvariant van een stuk dat je hebt
+maatwerk    = 0,05 × I(speler.rang)                     Atelier Lupo, vrije kleur uit de 32
+terug       = 25% van wat je betaalde, wit; binnen 15 minuten en zonder klus ermee 100%
+rond(p)     = p < 1.000 ? op € 10 : twee significante cijfers
+```
+Voorbeelden: Gewoon rang 0 € 200; Ongewoon rang 4 € 1.700; Zeldzaam rang 9 € 17.000; Episch rang 12 € 100.000. Kopen boven je
+rang kan niet (passen wel); kopen trekt niet meteen aan.
 
-| # | Plek | Stuk | Stijl | Zeldz. | Rang | Prijs | Bonus | Nadeel | Netto |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | hoofd | Zwarte pet, klep laag | Grijze muis | Gewoon | 0 | € 100 | −3% hitte, +1 kans | −1% buit | 2.8 |
-| 2 | hoofd | Gebreide muts | Grijze muis | Gewoon | 1 | € 150 | +1 kans, −2% hitte | −1% buit | 2.2 |
-| 3 | hoofd | Kade 13 cap | Straatvechter | Gewoon | 0 | € 100 | +3% energie, +2% buit | +2% hitte | 2.6 |
-| 4 | hoofd | Zwaluw zweetband | Atleet | Gewoon | 1 | € 150 | +3% energie, +3% vluchten | −1% inkomen | 2.3 |
-| 5 | hoofd | Nachtwacht beanie | Dievenpak | Ongewoon | 3 | € 800 | +1 kans, −5% hitte | −3% XP | 2.6 |
-| 6 | hoofd | Vissershoedje | Werkvolk | Ongewoon | 4 | € 1.000 | +3% buit, −3% wachttijd | −4% vluchten | 3.4 |
-| 7 | hoofd | Motorhelm met donker vizier | Atleet | Zeldzaam | 7 | € 7.500 | +10% vluchten, +5% energie | −3% inkomen | 5 |
-| 8 | hoofd | Skimasker | Dievenpak | Zeldzaam | 8 | € 10.000 | −7% hitte, +2 kans | −4% XP | 5 |
-| 9 | hoofd | IJzerkop pet met nachtkijker | Tactisch | Zeldzaam | 10 | € 20.000 | +2 kans, +6% vluchten | −5% energie | 4 |
-| 10 | hoofd | Snapback met gouden logo | Patser | Ongewoon | 3 | € 800 | +3% inkomen, +3% buit | +4% hitte | 3.6 |
-| 11 | hoofd | Fluwelen baret | Nachtvlinder | Zeldzaam | 9 | € 15.000 | −6% wachttijd, +4% XP | −5% energie | 5 |
-| 12 | hoofd | Borsalino | Zakenman | Episch | 12 | € 95.000 | +8% XP, +4% inkomen | −8% vluchten | 6.4 |
-| 13 | hoofd | Bontmuts | Patser | Episch | 14 | € 200.000 | +6% buit, +5% inkomen | +7% hitte | 6.8 |
-| 14 | hoofd | Gleufhoed van Maison Lupo | Zakenman | Legendarisch | 17 | beloning | +10% XP, +5% inkomen | −10% vluchten | 8 |
-| 15 | gezicht | Leesbril met dun montuur | Zakenman | Gewoon | 1 | € 150 | +2% inkomen, +2% XP | −2% vluchten | 2.6 |
-| 16 | gezicht | Zwart mondkapje | Grijze muis | Gewoon | 0 | € 100 | +1 kans, −2% hitte | −1% buit | 2.2 |
-| 17 | gezicht | Kwiek sportbril | Atleet | Ongewoon | 4 | € 1.000 | +7% vluchten, +4% energie | −2% inkomen | 3.9 |
-| 18 | gezicht | Pilotenzonnebril | Patser | Ongewoon | 5 | € 1.500 | +3% inkomen, +3% buit | +4% hitte | 3.6 |
-| 19 | gezicht | Nachtwacht nekwarmer | Dievenpak | Ongewoon | 5 | € 1.500 | +1 kans, −5% hitte | −3% XP | 2.6 |
-| 20 | gezicht | Gouden grill | Patser | Zeldzaam | 9 | € 15.000 | +4% inkomen, +4% buit | +5% hitte | 5 |
-| 21 | gezicht | Ronde clubbril | Nachtvlinder | Zeldzaam | 8 | € 10.000 | −6% wachttijd, +4% XP | −5% energie | 5 |
-| 22 | gezicht | Grachtwerk veiligheidsbril | Werkvolk | Gewoon | 2 | € 250 | +2% buit, −2% wachttijd | −2% vluchten | 2.6 |
-| 23 | gezicht | IJzerkop schietbril | Tactisch | Episch | 13 | € 150.000 | +3 kans, +8% vluchten | −7% energie | 5.8 |
-| 24 | gezicht | Diamanten grill | Patser | Legendarisch | 18 | beloning | +7% inkomen, +6% buit | +8% hitte | 8.2 |
-| 25 | nek | Klein kruisje van je oma | Grijze muis | Gewoon | 0 | € 100 | −3% hitte, +1 kans | −1% buit | 2.8 |
-| 26 | nek | Bandana | Straatvechter | Gewoon | 1 | € 150 | +2% buit, +3% energie | +2% hitte | 2.6 |
-| 27 | nek | Zilveren schakelketting | Patser | Gewoon | 2 | € 250 | +2% buit, +1% inkomen | +2% hitte | 1.8 |
-| 28 | nek | Zijden das | Zakenman | Ongewoon | 4 | € 1.000 | +4% XP, +2% inkomen | −4% vluchten | 3.2 |
-| 29 | nek | Paracord-koord | Tactisch | Ongewoon | 5 | € 1.500 | +2 kans, +5% vluchten | −4% energie | 4.1 |
-| 30 | nek | Hondenpenning | Straatvechter | Ongewoon | 4 | € 1.000 | +3% buit, +5% energie | +4% hitte | 3.6 |
-| 31 | nek | Kasjmier sjaal | Zakenman | Zeldzaam | 9 | € 15.000 | +5% inkomen, +4% XP | −6% vluchten | 5.2 |
-| 32 | nek | Vlinderdas van zijde | Nachtvlinder | Zeldzaam | 10 | € 20.000 | +6% XP, −4% wachttijd | −5% energie | 5 |
-| 33 | nek | Gouden schakelketting | Patser | Zeldzaam | 8 | € 10.000 | +4% buit, +4% inkomen | +5% hitte | 5 |
-| 34 | nek | Cubaanse schakel van Dukaat | Patser | Episch | 13 | € 150.000 | +6% inkomen, +5% buit | +7% hitte | 6.8 |
-| 35 | nek | Medaillon met foto | Grijze muis | Episch | 12 | € 95.000 | −10% hitte, +2 kans | −4% buit | 6 |
-| 36 | nek | Iced-out hanger | Patser | Legendarisch | 17 | beloning | +7% inkomen, +6% buit | +8% hitte | 8.2 |
-| 37 | bovenlijf | Wit hemd | Straatvechter | Gewoon | 0 | € 100 | +3% energie, +2% buit | +2% hitte | 2.6 |
-| 38 | bovenlijf | Effen T-shirt | Grijze muis | Gewoon | 0 | € 100 | +1 kans, −2% hitte | −1% buit | 2.2 |
-| 39 | bovenlijf | Voetbalshirt nummer 10 | Atleet | Gewoon | 1 | € 150 | +4% vluchten, +2% energie | −1% inkomen | 2.2 |
-| 40 | bovenlijf | Grachtwerk werkshirt | Werkvolk | Gewoon | 1 | € 150 | +2% buit, −2% wachttijd | −2% vluchten | 2.6 |
-| 41 | bovenlijf | Kade 13 hoodie | Straatvechter | Ongewoon | 2 | € 550 | +5% energie, +3% buit | +4% hitte | 3.6 |
-| 42 | bovenlijf | Zwarte hoodie zonder logo | Dievenpak | Ongewoon | 3 | € 800 | −6% hitte, +1 kans | −3% XP | 3.2 |
-| 43 | bovenlijf | Piqué polo | Zakenman | Ongewoon | 3 | € 800 | +3% inkomen, +3% XP | −4% vluchten | 3.4 |
-| 44 | bovenlijf | Noorderzon trainingsjack | Atleet | Ongewoon | 4 | € 1.000 | +6% energie, +5% vluchten | −2% inkomen | 4.1 |
-| 45 | bovenlijf | Coltrui van merinowol | Grijze muis | Zeldzaam | 7 | € 7.500 | −8% hitte, +2 kans | −3% buit | 5.8 |
-| 46 | bovenlijf | Zijden overhemd | Nachtvlinder | Zeldzaam | 8 | € 10.000 | +6% XP, −4% wachttijd | −5% energie | 5 |
-| 47 | bovenlijf | IJzerkop gevechtsshirt | Tactisch | Zeldzaam | 9 | € 15.000 | +2 kans, +6% vluchten | −5% energie | 4 |
-| 48 | bovenlijf | Maatoverhemd met manchetknopen | Zakenman | Zeldzaam | 10 | € 20.000 | +6% XP, +3% inkomen | −6% vluchten | 4.8 |
-| 49 | bovenlijf | Velours trainingsjack | Patser | Zeldzaam | 8 | € 10.000 | +4% buit, +4% inkomen | +5% hitte | 5 |
-| 50 | bovenlijf | Kogelwerend vest onder je shirt | Tactisch | Episch | 13 | € 150.000 | +13% vluchten, +2 kans | −7% energie | 6.3 |
-| 51 | bovenlijf | Satijnen blouse | Nachtvlinder | Episch | 12 | € 95.000 | −8% wachttijd, +5% XP | −7% energie | 6.2 |
-| 52 | bovenlijf | Designershirt van Casa Bruno | Patser | Episch | 14 | € 200.000 | +6% inkomen, +5% buit | +7% hitte | 6.8 |
-| 53 | jas | Spijkerjack | Grijze muis | Gewoon | 1 | € 150 | −3% hitte, +1 kans | −1% buit | 2.8 |
-| 54 | jas | Kade 13 windjack | Straatvechter | Gewoon | 0 | € 100 | +2% buit, +3% energie | +2% hitte | 2.6 |
-| 55 | jas | Werkjas met reflectiestrepen | Werkvolk | Ongewoon | 3 | € 800 | −4% wachttijd, +3% buit | −4% vluchten | 4.2 |
-| 56 | jas | Grachtwerk bodywarmer | Werkvolk | Ongewoon | 4 | € 1.000 | +3% buit, −3% wachttijd | −4% vluchten | 3.4 |
-| 57 | jas | Bomberjack | Atleet | Ongewoon | 4 | € 1.000 | +7% vluchten, +4% energie | −2% inkomen | 3.9 |
-| 58 | jas | Leren jack | Straatvechter | Zeldzaam | 7 | € 7.500 | +4% buit, +7% energie | +5% hitte | 5.2 |
-| 59 | jas | IJzerkop vest met vakken | Tactisch | Zeldzaam | 9 | € 15.000 | +2 kans, +6% vluchten | −5% energie | 4 |
-| 60 | jas | Lange zwarte jas | Grijze muis | Zeldzaam | 10 | € 20.000 | +2 kans, −5% hitte | −3% buit | 4 |
-| 61 | jas | Trenchcoat | Zakenman | Zeldzaam | 9 | € 15.000 | +5% inkomen, +4% XP | −6% vluchten | 5.2 |
-| 62 | jas | Colbert met krijtstreep | Zakenman | Zeldzaam | 8 | € 10.000 | +6% XP, +3% inkomen | −6% vluchten | 4.8 |
-| 63 | jas | Fluwelen clubjas | Nachtvlinder | Episch | 12 | € 95.000 | −8% wachttijd, +5% XP | −7% energie | 6.2 |
-| 64 | jas | Nachtwacht regenjas | Dievenpak | Episch | 12 | € 95.000 | −9% hitte, +3 kans | −5% XP | 7.4 |
-| 65 | jas | Bontjas | Patser | Episch | 14 | € 200.000 | +6% buit, +5% inkomen | +7% hitte | 6.8 |
-| 66 | jas | Krokodillenleren jas | Patser | Legendarisch | 17 | beloning | +7% inkomen, +6% buit | +8% hitte | 8.2 |
-| 67 | jas | Kasjmier overjas van Maison Lupo | Zakenman | Legendarisch | 18 | beloning | +8% inkomen, +6% XP | −10% vluchten | 7.8 |
-| 68 | jas | Dievenoverall van Nachtwacht | Dievenpak | Legendarisch | 16 | beloning | −11% hitte, +3 kans | −6% XP | 7.8 |
-| 69 | handen | Bokswraps | Straatvechter | Gewoon | 1 | € 150 | +5% energie | +2% hitte | 1.8 |
-| 70 | handen | Werkhandschoenen | Werkvolk | Gewoon | 2 | € 250 | +3% buit | −2% vluchten | 2 |
-| 71 | handen | Kwiek fietshandschoenen | Atleet | Ongewoon | 4 | € 1.000 | +11% vluchten | −2% inkomen | 3.5 |
-| 72 | handen | Dunne leren handschoenen | Dievenpak | Ongewoon | 5 | € 1.500 | −9% hitte | −3% XP | 3 |
-| 73 | handen | IJzerkop handschoenen | Tactisch | Zeldzaam | 9 | € 15.000 | +4 kans | −5% energie | 5 |
-| 74 | handen | Kanten handschoenen | Nachtvlinder | Zeldzaam | 10 | € 20.000 | +10% XP | −5% energie | 5 |
-| 75 | handen | Autohandschoenen van hertenleer | Zakenman | Episch | 13 | € 150.000 | +10% inkomen | −8% vluchten | 6 |
-| 76 | handen | Handschoenen met gouden knokkels | Patser | Episch | 15 | € 250.000 | +10% inkomen | +7% hitte | 5.8 |
-| 77 | pols | Digitaal horloge met stopwatch | Atleet | Gewoon | 0 | € 100 | +4% vluchten, +2% energie | −1% inkomen | 2.2 |
-| 78 | pols | Stappenteller | Atleet | Gewoon | 1 | € 150 | +3% energie, +3% vluchten | −1% inkomen | 2.3 |
-| 79 | pols | Leren armband | Straatvechter | Gewoon | 1 | € 150 | +3% energie, +2% buit | +2% hitte | 2.6 |
-| 80 | pols | Stalen duikhorloge | Grijze muis | Ongewoon | 4 | € 1.000 | +2 kans, −4% hitte | −2% buit | 4.4 |
-| 81 | pols | Slim horloge | Nachtvlinder | Ongewoon | 5 | € 1.500 | −4% wachttijd, +3% XP | −4% energie | 3.2 |
-| 82 | pols | IJzerkop veldhorloge | Tactisch | Zeldzaam | 8 | € 10.000 | +9% vluchten, +2 kans | −5% energie | 5.5 |
-| 83 | pols | Chronograaf van Tijdgenoot | Zakenman | Zeldzaam | 9 | € 15.000 | +5% inkomen, +4% XP | −6% vluchten | 5.2 |
-| 84 | pols | Zilveren armband | Grijze muis | Zeldzaam | 8 | € 10.000 | +2 kans, −5% hitte | −3% buit | 4 |
-| 85 | pols | Tennisarmband met steentjes | Nachtvlinder | Episch | 12 | € 95.000 | −8% wachttijd, +5% XP | −7% energie | 6.2 |
-| 86 | pols | Gouden presidentshorloge | Zakenman | Episch | 14 | € 200.000 | +8% XP, +4% inkomen | −8% vluchten | 6.4 |
-| 87 | pols | Gouden bangle | Patser | Episch | 13 | € 150.000 | +6% buit, +5% inkomen | +7% hitte | 6.8 |
-| 88 | pols | Iced-out horloge | Patser | Legendarisch | 18 | beloning | +7% inkomen, +6% buit | +8% hitte | 8.2 |
-| 89 | ring | Gladde trouwring | Grijze muis | Gewoon | 0 | € 100 | −5% hitte | −1% buit | 2 |
-| 90 | ring | Siliconen ring | Atleet | Gewoon | 1 | € 150 | +5% energie | −1% inkomen | 2 |
-| 91 | ring | Stalen duimring | Straatvechter | Ongewoon | 3 | € 800 | +9% energie | +4% hitte | 3 |
-| 92 | ring | Zilveren zegelring | Zakenman | Ongewoon | 5 | € 1.500 | +7% XP | −4% vluchten | 3.6 |
-| 93 | ring | Matzwarte ring | Dievenpak | Zeldzaam | 8 | € 10.000 | +4 kans | −4% XP | 4.8 |
-| 94 | ring | Titanium ring | Tactisch | Zeldzaam | 9 | € 15.000 | +16% vluchten | −5% energie | 5 |
-| 95 | ring | Onyx clubring | Nachtvlinder | Zeldzaam | 10 | € 20.000 | −10% wachttijd | −5% energie | 5 |
-| 96 | ring | Familiering | Zakenman | Episch | 14 | € 200.000 | +13% XP | −8% vluchten | 6.4 |
-| 97 | ring | Ring met zwarte diamant | Patser | Legendarisch | 18 | beloning | +13% buit | +8% hitte | 8.2 |
-| 98 | broek | Spijkerbroek | Grijze muis | Gewoon | 0 | € 100 | +1 kans, −2% hitte | −1% buit | 2.2 |
-| 99 | broek | Grijze joggingbroek | Atleet | Gewoon | 0 | € 100 | +4% vluchten, +2% energie | −1% inkomen | 2.2 |
-| 100 | broek | Grachtwerk werkbroek | Werkvolk | Gewoon | 1 | € 150 | +2% buit, −2% wachttijd | −2% vluchten | 2.6 |
-| 101 | broek | Korte sportbroek | Straatvechter | Gewoon | 0 | € 100 | +3% energie, +2% buit | +2% hitte | 2.6 |
-| 102 | broek | Cargobroek | Tactisch | Ongewoon | 4 | € 1.000 | +7% vluchten, +1 kans | −4% energie | 3.1 |
-| 103 | broek | Zwarte cargobroek | Dievenpak | Ongewoon | 4 | € 1.000 | +1 kans, −5% hitte | −3% XP | 2.6 |
-| 104 | broek | Noorderzon trainingsbroek | Atleet | Ongewoon | 3 | € 800 | +6% energie, +5% vluchten | −2% inkomen | 4.1 |
-| 105 | broek | Chino | Grijze muis | Ongewoon | 3 | € 800 | −6% hitte, +1 kans | −2% buit | 3.6 |
-| 106 | broek | Velours broek | Patser | Ongewoon | 4 | € 1.000 | +3% inkomen, +3% buit | +4% hitte | 3.6 |
-| 107 | broek | Wollen pantalon | Zakenman | Zeldzaam | 8 | € 10.000 | +5% inkomen, +4% XP | −6% vluchten | 5.2 |
-| 108 | broek | Leren broek | Nachtvlinder | Zeldzaam | 9 | € 15.000 | +6% XP, −4% wachttijd | −5% energie | 5 |
-| 109 | broek | IJzerkop broek met kniestukken | Tactisch | Zeldzaam | 10 | € 20.000 | +2 kans, +6% vluchten | −5% energie | 4 |
-| 110 | broek | Witte linnen broek van Casa Bruno | Patser | Episch | 13 | € 150.000 | +6% inkomen, +5% buit | +7% hitte | 6.8 |
-| 111 | broek | Zijden pantalon van Maison Lupo | Zakenman | Episch | 15 | € 250.000 | +6% inkomen, +5% XP | −8% vluchten | 6 |
-| 112 | schoenen | Badslippers met witte sokken | Straatvechter | Gewoon | 0 | € 100 | +2% buit, +3% energie | +2% hitte | 2.6 |
-| 113 | schoenen | Zachte zwarte gympen | Dievenpak | Gewoon | 1 | € 150 | +1 kans, −3% hitte | −2% XP | 2.2 |
-| 114 | schoenen | Canvas sneakers | Grijze muis | Gewoon | 0 | € 100 | +1 kans, −2% hitte | −1% buit | 2.2 |
-| 115 | schoenen | Werkschoenen met stalen neus | Werkvolk | Gewoon | 2 | € 250 | −2% wachttijd, +1% buit | −2% vluchten | 1.6 |
-| 116 | schoenen | Zwaluw Tag | Atleet | Ongewoon | 2 | € 550 | +6% energie, +5% vluchten | −2% inkomen | 4.1 |
-| 117 | schoenen | Legerkisten | Straatvechter | Ongewoon | 3 | € 800 | +5% energie, +3% buit | +4% hitte | 3.6 |
-| 118 | schoenen | Suède instappers | Zakenman | Ongewoon | 5 | € 1.500 | +4% XP, +2% inkomen | −4% vluchten | 3.2 |
-| 119 | schoenen | Kwiek Runner 9 | Atleet | Zeldzaam | 8 | € 10.000 | +10% vluchten, +5% energie | −3% inkomen | 5 |
-| 120 | schoenen | IJzerkop kisten | Tactisch | Zeldzaam | 9 | € 15.000 | +9% vluchten, +2 kans | −5% energie | 5.5 |
-| 121 | schoenen | Chelsea boots | Nachtvlinder | Zeldzaam | 8 | € 10.000 | −6% wachttijd, +4% XP | −5% energie | 5 |
-| 122 | schoenen | Zwaluw Tag Stealth | Dievenpak | Zeldzaam | 9 | € 15.000 | −7% hitte, +2 kans | −4% XP | 5 |
-| 123 | schoenen | Hakken met rode zool | Nachtvlinder | Episch | 12 | € 95.000 | −8% wachttijd, +5% XP | −7% energie | 6.2 |
-| 124 | schoenen | Asfalt Air Hi | Patser | Episch | 13 | € 150.000 | +6% inkomen, +5% buit | +7% hitte | 6.8 |
-| 125 | schoenen | Laarzen van slangenleer | Patser | Episch | 15 | € 250.000 | +6% buit, +5% inkomen | +7% hitte | 6.8 |
-| 126 | schoenen | Loafers van Maison Lupo | Zakenman | Legendarisch | 18 | beloning | +10% XP, +5% inkomen | −10% vluchten | 8 |
+### 6.6 Winkels en wisselrooster
+
+| Winkel (klikspel / stad) | Voor | Rekken | Betalen | Extra |
+|---|---|---|---|---|
+| Albert Cuypmarkt / Kanaalmarkt | iedereen | alle Gewoon en Ongewoon tot rang 5 | zwart of wit | dagkraam |
+| Kalverstraat / Maatwerk | iedereen | Ongewoon rang 3-6 en alle Zeldzaam, alle stijlen | wit | etalage van de week |
+| P.C. Hooftstraat / Boetiek Van Lennep | iedereen | alle Episch | wit | etalage van de week |
+| Nachtmarkt (stad, 22-04 u) | VIP, HR | Dievenpak en Tactisch (dezelfde stukken als in het klikspel) | zwart × 1,25 | namaak: uiterlijk zonder effect |
+| Grachtwerk werkwinkel (stad) | VIP, HR | Werkvolk | wit | bedrukking van je naam |
+| Atelier Lupo (stad) | HR | Zakenman, Nachtvlinder, Oud geld | wit | maatwerk, 40 eigen kleurvarianten |
+
+De klikspelwinkels verkopen samen elk stuk met effect. Stadwinkels voegen uiterlijk en stadfuncties toe, nooit een stuk met
+effect dat in het klikspel niet te koop is. Wat **nooit** wisselt: elk stuk in zijn basiskleur. Wat **wel** wisselt:
+kleurvarianten, volgens een vast rooster per winkel (`etalage(winkel, dagNr)`, elke variant één keer per 28 dagen, voor iedereen
+gelijk) en seizoensvarianten op vaste data. In beeld: "Vandaag in de kraam, tot morgen 05:00" en "Weer te koop op 7 januari",
+een kalender van 28 dagen. Niet: tikkende klokken, "nog 2 op voorraad", nepkorting. Een melding alleen voor wat de speler zelf
+op zijn verlanglijst zette.
+
+**Alleen te verdienen** (Legendarisch, elk met een route in het klikspel; de stad geeft hooguit een tweede route):
+Dievenoverall (5 sterren op alle kraakklussen) · Gleufhoed van Maison Lupo (hoogste reputatie bij Madame Lin) · Hanger vol
+diamanten (8 wijkenstrijden met je familie) · Krokodillenleren jas (topklus van de week 10 keer) · Kasjmier overjas (reeks van
+90 dagen) · Loafers van Maison Lupo (hoogste reputatie bij alle drie de opdrachtgevers) · Diamanten grill (30 van de 40
+prestaties) · Horloge vol diamanten (Peetvader level 5) · Ring met zwarte diamant (autoverzameling compleet) · Zegelring van de
+Peetvader, Tijdgenoot met open uurwerk, Weekendtas van Dukaat (seizoensbeloning, elk seizoen opnieuw te halen) · Lange avondjurk
+(eerste update, contractreeks). Dagkist en reeks laten kiezen uit wat je ziet, nooit toeval.
+
+### 6.7 Kast en interface
+
+- **Chip per stuk**: `▲ +4% buit · +4% inkomen   ▼ +7% hitte`, daaronder klein de reden van de stijl. Groen met ▲, rood met ▼,
+  nooit alleen kleur. Een nadeel op wachttijd of hitte heet "+3% wachttijd".
+- **Paspop**: tik = aan op je eigen pop, met verschilregel "buit +5 → +9%, hitte −2 → +5%"; "half" en "max" bij de zones.
+- **Totaalpaneel**: per effect een balk van −plafond tot +plafond, streepjes op de helft en het plafond, bronnen bij aantikken
+  (stukken, set, uitstraling); achtergrond als aparte regel eronder.
+- **Uitstraling**: badge op de pop ("Chic, 5 van 12"); in het klusvenster naast de kans: *Je outfit past: +2 kans, minder hitte*
+  of *Je outfit past hier niet: −2 kans, meer hitte*, met de knop Andere outfit.
+- **Bedekt**: grijs met *Telt niet, zit onder je overall.*
+- **Uiterlijk los van effect** (`toon`): per plek een tweede keuze uit wat je bezit, of verbergen (hoofd, gezicht, oor, nek,
+  handen, pols, ring, tas). Gratis, direct. Het profiel van een ander toont het uiterlijk, met *Wat draagt hij echt*.
+- **Verzameling**: alle stukken en varianten, wat je niet hebt als silhouet met "Te koop: Kalverstraat" of "Verdienen: ...";
+  teller per stijl; een stijl compleet geeft een titel, geen effect.
+- **Miniaturen** zijn jouw persoon met dat stuk (`beeld:'plek:<plek>'`), als plaatje uit de cache.
+
+### 6.8 Outfits en wisselen
+
+Een outfit is een bewaarde `aan` plus `toon`, met naam en icoon. Plaatsen 2 / 4 / 6 (gratis / VIP / High roller; bespreking
+vraag 1, 01 §13 noemt nog 1 / 3 / 6). High roller kiest een outfit in het klusvenster met één tik. Wisselen is gratis en meteen
+te zien. Voor een klus geldt de outfit die bij de start minstens 60 seconden aan was; die wordt op de server vastgelegd
+(`S.kast.actief = {aan, eff, uit, sinds}`) en geldt ook voor vlucht en verhoor die uit de klus volgen. Inkomen uit zaken telt per
+uur met de outfit die dat uur het langst aan was. Tijdens een klus, minigame, achtervolging of celstraf kun je niet wisselen.
 
 ---
 
-## 8. Balans: waarom geen combinatie het spel breekt
+## 7. Achtergronden
 
-Gerekend met `catalogus.js` (alle 126 stukken, alle sets, alle achtergronden). In de regels hieronder is positief altijd
-goed voor de speler: `heat: -15` betekent 15% méér hitte, `cd: 6.5` betekent 6,5% kortere wachttijd.
+Gekozen na de eerste klus, als opdracht van Mo; tot dan geen achtergrond. Elk heeft een speelstijl, een voordeel, een regel die
+anders laat spelen en een nadeel. Ze tellen **buiten** het kledingplafond (01 §6.2 krijgt een term `achtergrond 0..4`, alleen
+op die klussoort). Doorgerekend (advies 09): in de eigen stijl alle acht 1,96 tot 2,04% van het inkomen over 90 dagen.
 
-Per effect (ruw = stukken + set + achtergrond → effectief na plafond):
+| Achtergrond | Voordeel | Regel | Nadeel |
+|---|---|---|---|
+| Zakkenroller | +4 kans op straat en kraak | na een mislukte klus 25% minder kans dat je wordt opgepakt | −2% buit |
+| Bokser | +3 kans op geweld | mislukte geweldklus −10 gezondheid in plaats van −15; in de stad één slag extra | +12% wachttijd, +15% hitte |
+| Croupier | +4 kans op fraude en invloed | casino: kaartpunten × 1,5 en een vierde uitdaging per dag (kansen gelijk) | −14% vluchten |
+| Koerier | +3 kans op smokkel, +15% vluchten | reizen tussen stadsdelen 30% korter, fiets en scooter 10% harder | +15% hitte |
+| Markthandelaar | +3% dealprijs | jouw verkoop drukt de buurtprijs half zo hard | −4% buit, +15% hitte |
+| Boekhouder | +2% inkomen uit zaken | witwassen 3 punten goedkoper (niet onder de vloer van 01) | −5% vluchten |
+| Barkeeper | −15% wachttijd, +1,5% buit | familie-eer +25%; bij het toelatingsgesprek mag één antwoord fout | +10% hitte |
+| Student | +2,5% XP | vanaf Peetvader wordt het XP-voordeel +4% buit; training 15% korter | −1% energie |
 
-| Effect | Stukken | Set | Achtergrond | Ruw | Plafond | Effectief |
-|---|---|---|---|---|---|---|
-| kans | 26 | 1 | 1 | 28 | 4 | 4 |
-| buit | 62 | 4 | 4 | 70 | 12 | 12 |
-| inkomen | 62 | 4 | 5 | 71 | 12 | 12 |
-| XP | 79 | 3 | 6 | 88 | 10 | 10 |
-| energie | 56 | 6 | 6 | 68 | 15 | 15 |
-| wachttijd | 62 | 4 | 5 | 71 | 10 | 10 |
-| vluchten | 96 | 10 | 6 | 112 | 20 | 20 |
-| hitte | 73 | 8 | 3 | 84 | 15 | 15 |
+Kaarttekst (twee zinnen, geen plaats of herkomst), bijvoorbeeld Koerier: *Je kent elke straat van de stad vanaf je scooter, met
+een pakketje achterop. Je bent snel weg, alleen kent de halve stad je gezicht.* De volledige teksten staan in advies 09 §3.1.
+Op de kaart eerst woorden (*Goed in: smokkelklussen lukken vaker.*), getallen bij aantikken. Bovenaan: *Weet je het nog niet?
+Student is overal een beetje goed in. Je kunt drie dagen gratis wisselen.*
 
-Beste outfit (zoeken over alle combinaties, score 50.5): Motorhelm met donker vizier · Kwiek sportbril · Medaillon met foto · Satijnen blouse · Dievenoverall van Nachtwacht · Autohandschoenen van hertenleer · Iced-out horloge · Ring met zwarte diamant · Noorderzon trainingsbroek · Loafers van Maison Lupo
-Ruw: {"vl":10,"en":8,"ink":13,"heat":5,"kans":5,"buit":15,"cd":8,"xp":9}
-Effectief: {"kans":3.5,"buit":10.5,"ink":9.5,"xp":7,"en":7.8,"cd":6.5,"vl":10,"heat":5}
+**Startkleren**: vier stukken in de stijl van de achtergrond als gedragen variant zonder effect (advies 09 §3.4).
+**Wisselen**: 72 uur na de eerste keuze gratis en onbeperkt; daarna 1 × I(r) wit, hooguit eens per 30 dagen, de nieuwe werkt na
+24 uur. In de stad: één bekende per achtergrond en soms een extra gespreksantwoord met label, dat een andere route opent maar
+nooit meer geld.
 
-Alles op buit: ruw {"buit":66,"ink":49,"heat":-74,"vl":-2} → eff {"kans":0,"buit":12,"ink":12,"xp":0,"en":0,"cd":0,"vl":-2,"heat":-15}
+---
 
-Alles op inkomen: ruw {"buit":42,"ink":65,"heat":-55,"xp":6,"vl":-18} → eff {"kans":0,"buit":12,"ink":12,"xp":5.5,"en":0,"cd":0,"vl":-14,"heat":-15}
+## 8. Catalogus en balans
 
-Alles op kans: ruw {"heat":31,"kans":27,"xp":-16,"vl":34,"en":-34,"buit":-5} → eff {"kans":4,"buit":-5,"ink":0,"xp":-10,"en":-15,"cd":0,"vl":20,"heat":15}
+De volledige tabel (212 stukken met plek, stijl, zeldzaamheid, rang, prijs, bonus, nadeel, snit, varianten en pakket) staat in
+`proef-persoon/catalogus.md` en als gegevens in `catalogus.json`; beide komen uit `node catalogus.js`.
 
-Aantal: 126 stukken, 415 kleurvarianten. Per plek {"hoofd":14,"gezicht":10,"nek":12,"bovenlijf":16,"jas":16,"handen":8,"pols":12,"ring":9,"broek":14,"schoenen":15}. Per zeldzaamheid {"G":31,"O":30,"Z":34,"E":22,"L":9}.
+| | Lancering | Na de eerste update |
+|---|---|---|
+| Stukken | 184 | 212 |
+| Kleurvarianten | 658 | 756 |
+| Snitten | 85 | 113 |
+| Per zeldzaamheid (alles) | | Gewoon 60, Ongewoon 57, Zeldzaam 55, Episch 27, Legendarisch 13 |
+| Per rangband (alles) | | 0-2: 62 · 3-5: 49 · 6-9: 48 · 10-14: 34 · 15-19: 19 |
+| Per plek (alles) | | hoofd 24, gezicht 14, oor 6, nek 17, bovenlijf 27, jas 29, handen 12, pols 15, ring 10, tas 12, broek 21, schoenen 25 |
 
-Wat dit betekent:
+Voorbeelden van stukken zoals de speler ze leest:
 
-1. **Plafonds werken**: per effect is de ruwe som 3 tot 7 keer het plafond, maar wat je krijgt is nooit meer dan het plafond.
-   Nu haal je +64% inkomen uit kleding; straks +12%. Naast de rang (Peetvader +66% buit, inventaris 01) is kleding een
-   kruid, geen hoofdgerecht.
-2. **Eén kant op gaan kost iets**: alles op buit of inkomen geeft +12/+12, maar ook de volle +15% extra hitte (−15 in de
-   tabel). Alles op kans geeft +4 kans en +20% vluchten, maar −15% energie, −10% XP en −5% buit.
-3. **De beste gemengde outfit** (300 zoekstarts, plaatselijk beste per plek) komt op 50,5 punten: ongeveer +3,5 kans,
-   +10% buit, +9,5% inkomen, +7% XP, +8% energie, −6,5% wachttijd, +10% vluchten, −5% hitte. Dat is het hoogste wat een
-   speler met alle legendarische stukken kan halen, en het vraagt tien stukken van vijf stijlen zonder setbonus.
-4. **Halve opbrengst boven de helft** maakt spreiden beter dan stapelen; het zoekresultaat bevestigt dat (geen set in de beste
-   outfit).
-5. **Achtergrond** valt onder hetzelfde plafond; netto 1,8 tot 3 punten, dus nooit een verplichte keuze.
-6. **Lidmaatschap** geeft geen sterkere stukken en geen hogere plafonds.
+| Stuk | Zeldz. | Rang | Prijs | Bonus | Nadeel |
+|---|---|---|---|---|---|
+| Effen T-shirt (Grijze muis) | Gewoon | 0 | € 200 | −4% hitte, +1 kans | −2% buit |
+| Kade 13 cap (Straatvechter) | Gewoon | 0 | € 200 | +1% energie, +1% buit | +1% hitte |
+| Oortje met krulsnoer van Uitkijk | Ongewoon | 6 | € 2.900 | −5% wachttijd, +2% buit | −6% vluchten |
+| Skimasker (Dievenpak) | Zeldzaam | 8 | € 13.000 | +1 kans, −5% hitte, +6% vluchten | −2% XP |
+| Bontjas (Patser) | Episch | 14 | € 180.000 | +6% buit, +3% inkomen | +9% hitte |
+| Ring met zwarte diamant (Patser) | Legendarisch | 18 | verdienen | +6% buit, +5% inkomen | +10% hitte |
 
-Afstemming met ontwerp 01: de kansformule moet de +4 als bovengrens zien naast uitrusting en training (stel voor: kleding plus
-achtergrond is één van maximaal vier bronnen met elk een eigen plafond). Buit en inkomen worden vermenigvuldigers
-`(1 + eff/100)` in `lootMult` en de inkomensberekening.
+**Balans** (zoeken met 40 starts per doel, alle stukken, 12 plekken):
+
+| Toets | Uitkomst | Grens in de test |
+|---|---|---|
+| Alleskunner over de zes klussoorten | straat 100, kraak 82, geweld 101, fraude 99, smokkel 89, invloed 99% | niet overal boven 85% |
+| Beste per klussoort | kraak onopvallend, smokkel snel, fraude en invloed chic, geweld intimiderend | |
+| Alleen Gewoon / t/m Ongewoon / Zeldzaam / Episch / Legendarisch | 59 / 80 / 93 / 98 / 97% | Gewoon ≥ 55%, Ongewoon ≥ 75% |
+| Stukken die in hun rangband bij geen doel binnen 5% komen | Skimasker, Dievenoverall, Lange avondjurk | hooguit 4 |
+| Losse stukken boven half plafond, stukken zonder precies één nadeel, netto buiten de band, dubbele ids | 0 | 0 |
+
+Wat dit betekent: wie van klussoort wisselt, wisselt van outfit (bewaarde outfits hebben nut); geen stuk vult een plafond in
+zijn eentje; nadelen kosten echt iets; duur is scherper, niet veel sterker; de twee bedekkers worden gekozen om hun uitstraling
+en set. Een paar stukken zitten in veel beste outfits (IJzerkop schietbril, Oortje van Uitkijk, Stalen duimring); de bouwer
+stelt die bij als de simulatie van 01 het bevestigt.
 
 ---
 
 ## 9. Welke weergave waar
 
-Regel voor elke bouwer: nooit zelf een speler tekenen. Altijd `Persoon.*` met `Persoon.spec(S.persoon, S.kast.aan, {situatie})`.
-Elk minigame toont daarnaast linksboven je portret (48 px) met je stemming.
+Regel: nooit zelf een speler tekenen. Altijd `Persoon.*` met `Persoon.spec(S.persoon, S.kast.aan, {situatie, toon})`. Elke
+minigame toont daarnaast je portret (48 px) met stemming. De tabel staat als gegevens in de code (`PERSOON_IN_SPEL`).
 
-| Plek | Weergave | Situatie / stemming |
-|---|---|---|
-| Grijpen | sprite `hand` (grijphand met jouw mouw, handschoen, horloge) | stemming in portret: bang bij omkijken |
-| Sluipen | sprite `zij` (sluipen 0-3, bukken) onder de lichtkegel | `klus` |
-| Kluis, Dealen, Ritme | sprite `hand` (draaihand, tikvinger) | |
-| Overval | sprite `buste` achter de toonbank, stemming volgt goed/fout | `klus` |
-| Gesprek, Bellen | `buste` links, de ander rechts | stemming per antwoord |
-| Onthouden, Nakijken, Hacken, Keuren, Volgen | alleen portret (je ziet een scherm of tafel, geen lichaam) | |
-| Meekijken, Alarm, Uitkijken | sprite `hand` (vinger op keypad, tang, wijzen) | |
-| Route | sprite `renner` in pose `zitten` op scooter of fiets, van achteren | |
-| Slot en adem | sprite `hand` met spanner en pin; adem: portret groot | |
-| Rennen! | sprite `renner` (achter), 96 px hoog | stemming in portret |
-| Plankgas! | filmpje: SVG `heel` naast de auto; rit: arm met mouw uit het raam | |
-| Ontsnappen (bajes) | SVG `heel` in filmpje, sprites `bajes` in gang en muur (klimmen) | `bajes` |
-| Bajeswerk | wasserij `zij`, keuken `buste`, werkplaats `hand`, bibliotheek `hand` | `bajes` |
-| Carjacken (6 aanpakken) | sprite `zij` (lopen, sluipen, wrikken, instappen) | `klus` |
-| Contact maken | sprite `hand` aan het contactslot | |
-| Huurmoord | sprite `zij`, pose `richten`; doelwit blijft anoniem | `klus` |
-| Taakstraf | sprite `renner` (achter) met doek | |
-| Verhoor na arrestatie | `buste` tegenover de agent, stemming volgt de meters | |
-| Verhoor politie, bon | SVG `heel`, pose `zitten` | |
-| Knokken (stad) | 3D in de wereld; vechtscherm met sprite `vecht` | |
-| Oefenen | als het spel | |
-| Menu, zijbalk, dossier | `buste` 64 px (gecacht) | |
-| Profiel (eigen en van een ander) | SVG `heel` + portret | publiek deel |
-| Kast, winkels | SVG `heel` met passen; miniaturen `plek:<plek>` | |
-| Ranglijst, familie, krant, berichten | portret 24 of 48 | |
-| Karaktermaker, kapper, kliniek | SVG `heel`/`buste`/`hoofd`, 3D op verzoek | |
-| Pixelstad: jij en je fiets | `bouw3d` lod 0/1 | |
-| Pixelstad: HUD, telefoon, gesprekken | portret `pixel:true` | |
-| Verhaal | ongewijzigd (eigen bevroren kopie) | |
+| Spel | Jij | Anderen (zelfde model) | H telefoon / computer |
+|---|---|---|---|
+| Rennen! | achter: rennen 0-7, springen, bukken, struikelen, staan, gepakt | agent achter | 192 / 352 |
+| Plankgas! | rit: achter zitten, stuur l/r; filmpje heel | | 128 / 192 |
+| Grijpen | hand r: open, grijp (met jouw mouw, handschoen, horloge) | doelwit zij | 192 / 320 |
+| Sluipen | zij: sluipen 0-3, bukken, staan | | 160 / 256 |
+| Kluis, Contact maken, Dealen, Meekijken, Alarm, Ritme, Taakstraf | hand r met greep of gereedschap | meekijken: NPC-hand | 192 / 320 |
+| Slot en adem | hand l spanner, hand r pin; adem: portret 96 | | 192 / 320 |
+| Overval | buste, 6 stemmingen | winkelier buste | 192 / 320 |
+| Gesprek, Bellen, Verhoor na arrestatie | buste, stemming volgt het spel | partner of agent buste | 192 / 320 |
+| Uitkijken | hand r wijs | 4 opduikers buste | 160 / 256 |
+| Onthouden, Nakijken, Hacken, Keuren, Volgen | portret 48 met stemming | | 72 / 96 |
+| Route | boven (fiets): recht, links, rechts | | 160 / 256 |
+| Carjacken (6) | zij: lopen 0-7, sluipen, kijk-om, handen omhoog, wrikken, instappen | bestuurder zij | 160 / 288 |
+| Huurmoord | zij: lopen, staan, richten, kijk-om | doelwit (rode jas en hoed, op kijkermaat), lijfwacht, ≤ 6 omstanders | 160 / 256, doelwit 288 / 384 |
+| Ontsnappen | cel en einde heel (bajes); vijlen hand; gang zij; muur achter klimmen | bewaker zij | 160 / 256 |
+| Bajeswerk | wasserij zij, keuken buste, werkplaats en bibliotheek hand | | 160 / 256 |
+| Verhoor politie, bon | heel zitten als stilstaand plaatje | agent | |
+| Knokken (stad) | 3D in de wereld; vechtscherm zij: vechtstand, slaan 0-2, blok, geraakt, neer, juich | tegenstander zij | 192 / 288 |
+| Menu, zijbalk, dossier | buste 64 px als plaatje | | |
+| Ranglijst, familie, krant, berichten | portret 24 of 48 als plaatje | | |
+| Kast, winkel, profiel | heel (`<img>`), miniaturen `plek:` als plaatje | | |
+| Pixelstad | `bouw3d` LOD0/1/2; HUD en gesprekken portret `pixel:true` | voorbijgangers: 40 unieke (telefoon 24) | |
+| Verhaal | ongewijzigd (eigen kopie) | | |
+
+Bladmaten per spel staan in advies 06 §3.6; alles samen per spel ≤ 16 MB (telefoon) en ≤ 32 MB (computer).
+
+---
+
+## 10. Tekenwerk en pakketten
+
+Een tekening is één vorm in één aanzicht. Families met parameters maken dat lang niet elke tekening nieuw padwerk is.
+
+| Onderdeel | Lancering | waarvan nieuw | Eerste update | Later |
+|---|---|---|---|---|
+| Lichaam (romp, hoofd, voeten, handen × voor, zij, achter) | 12 | 12 | | driekwart 4 |
+| Gezicht (38 vooraan, 12 profiel, 6 stemmingen, 4 make-up, 12 kenmerken) | 72 | 50 | | |
+| Kapsels × 3 plus textuurranden | 64 | 40 | 30 | driekwart 30 |
+| Baarden × 2, hoofdbedekking × 3 | 42 | 42 | | |
+| Kleding grote plekken × 3 | 186 | ±95 | 69 | driekwart 85 |
+| Kleding kleine plekken × 2 | 46 | ±25 | 10 | |
+| Uniformen (niet te koop) × 3 | 9 | 6 | | |
+| Handen in close-up | 28 | 20 | | |
+| Houdingen (3 generatoren, 22 sleutelhoudingen) | 25 | 25 | | ±15 |
+| 3D-vormen (kleding, haar, hoofdbedekking) | 56 | 56 | ±15 | ±10 |
+| **Samen** | **±540** | **±370** | **±125** | **±200** |
+
+**Lancering**, helemaal af: alles uit hoofdstuk 1 tot 9, 20 kapsels, 184 stukken op 85 snitten, voor, zij en achter, alle
+minigames met het eigen personage, 3D in de stad. **Eerste update**: 10 kapsels, 28 stukken op 28 snitten (veld `pakket: 2`),
+haarverf, en wat er van de stemmingen nog ontbreekt. **Later**: driekwart-aanzicht, extra emotes en klushoudingen,
+seizoensvarianten. Een snit die de referentietest niet haalt, schuift naar de update; de lancering wacht er niet op.
 
 ---
 
 ## Raakvlakken
 
-- **Ontwerp 01 (kern klikspel)**: levert de acht effectsleutels en hun plek in de formules; ik lever `Persoon.fx()` met
-  plafonds en de achtergrondbonus. Nodig: bevestiging dat kleding+achtergrond één bron met eigen plafond is naast uitrusting,
-  training, familie en rang; de nieuwe rangindex 0-19 voor `rang` in de catalogus.
-- **Ontwerp 02 (geld)**: prijsformule `basis × 1,38^rang` en de afvoer (kapper, kliniek, varianten, verkoop 25%) moeten passen in
-  zijn inkomenscurve. Hij mag de vier basisprijzen bijstellen; de verhoudingen tussen zeldzaamheden blijven.
-- **Ontwerp 04 (pixelstad)**: `bouw3d` met maten van 2.4, schaalconstante, lod-grenzen en draw-call-budget; winkels, kapper,
-  kliniek, tatoeëerder als gebouwen in de drie stadsdelen; camera-hoogte eerste persoon 1,68 m; botsstraal 0,25 m.
-- **Minigame-raamwerk (inventaris 04 §6b)**: roept `Persoon.sprites` aan in de fase "uitleg", geeft stemmingen door, tekent
-  frames. Ik lever de sets en ankerpunten; het raamwerk de tekenlus.
-- **Ontwerp website/server (08)**: `/api/profiel/:naam` met publiek deel; `Persoon.schoon` draait ook op de server; filter
-  voor bijnamen.
-- **Lidmaatschap**: outfitplaatsen 1/3/6, Atelier Lupo voor High roller, geen kracht.
+- **Ontwerp 01**: levert de plafonds en `I(r)`; ik lever `Persoon.fx()` (ook op de server) met de splitsing van kans en hitte
+  tussen stukken en uitstraling, binnen de getallen van 01. Nodig van 01: een term `achtergrond 0..4` per klussoort in §6.2,
+  outfitplaatsen 2 / 4 / 6 in §13, de wisselregel van §6.8 hierboven in §5, en de achtergrondwissel van §7.
+- **Ontwerp 02**: `Persoon.schoon` en `fx` op de server, momentopname bij klusstart, `/api/profiel`, `/api/straatnaam` met
+  unieke index op de sleutel, etalagerooster op de server.
+- **Ontwerp 03 (interface)**: "Wie ben jij?", chips, totaalpaneel, uitstralingsbadge in het klusvenster, lege kast, sloten.
+- **Ontwerp 04 en E**: `PERSOON.SKELET`, botlijst, LOD-grenzen en budgetten, textuur- en maskerplan, `SNIT3D`, regel 2 van de
+  stijlgids (half vast licht op mensen en auto's), botsstraal 0,25 m, eerste persoon op 1,68 m.
+- **Ontwerp 05 (stad)**: winkels, kapper, kliniek, tatoeëerder als plekken; stadkoffers geven alleen uiterlijk met een bestaand
+  effectprofiel; uitstraling per gebouw.
+- **Minigame-raamwerk**: `MG.plan` met `persoon.jij/npc/omstanders`, sprites in de uitlegfase, `MG.stats.persoon` voor de test.
+- **Ontwerp 08**: teksten van de maker, de achtergrondkaarten en de kast; scheldwoordenlijst voor straatnamen.
+- **Lidmaatschap**: alleen outfitplaatsen, outfit kiezen in het klusvenster (HR), Atelier Lupo (uiterlijk); nooit effect.
 
 ## Bouwvolgorde
 
-1. **Model en catalogus**: `persoon-model.js`, `persoon-catalogus.js` (uit `catalogus.json`), `Persoon.fx` met plafond; eenheidstest
-   in `scripts/test-persoon.js` (schoon, fx, plafond, sets).
-2. **SVG-tekenaar voorkant**: `persoon-svg.js` vanuit de proef, alle 35 snitten, 24 kapsels, 9 baarden, `lod`; vervangt
-   `dollSvg`, `KAR.dollHead`, `karBust` (`pages/look.js`, `karakter.js` vervallen).
-3. **Zij, achter, houdingen**: botten met normalen, de poses uit 2.1; daarna `persoon-sprite.js` en `Persoon.portret`.
-4. **Maker, kast, winkels**: `persoon-maker.js`, `pages/kast.js`, `pages/winkel.js`, css `persoon.css`.
-5. **Minigames omzetten** volgens hoofdstuk 9, samen met het raamwerk (`mg-core.js`).
-6. **3D**: `persoon-3d.js` met `SNIT3D`, samen met de stadbouwers; `stad-avatar.js` en de NPC-vertaler vervallen.
+1. **Model en catalogus**: `persoon-model.js` (skelet, paletten, schoon, spec, sleutel), `persoon-catalogus.js` uit
+   `catalogus.json`, `fx`; `scripts/test-persoon.js` en `node catalogus.js` in `npm test`.
+2. **Tekenlijst vooraan**: `persoon-lijst.js`, `persoon-svg.js`, `persoon-canvas.js`; lichaam, gezicht (`geo`), 20 kapsels,
+   baarden, hoofdbedekking, snitfamilies voor de 85 snitten; z-tabel; `lod`.
+3. **Zij en achter, houdingen**: hoektabellen, `buis()` met normalen, generatoren lopen, rennen, sluipen, sleutelhoudingen.
+4. **Portret en lijsten**: `Persoon.portret`, cache (geheugen en IndexedDB), silhouet als plaatshouder.
+5. **Maker**: `persoon-maker.js`, "Wie ben jij?", tabs, straatnaam, kapper, kliniek, tatoeëerder; `css/persoon.css`.
+6. **Kast en winkels**: `pages/kast.js`, `pages/winkel.js`, `toon`, rooster, verzameling, outfits.
+7. **Sprites en minigames**: `persoon-sprite.js` en het raamwerk (`mg-core.js`); elke minigame uit §9 omzetten; oude tekencode weg.
+8. **3D**: `persoon-textuur.js` (worker), `persoon-3d.js` met `SNIT3D`, samen met de stadbouwers.
+9. **Eerste update**: pakket 2 uit de catalogus, 10 kapsels.
 
 ## Hoe we testen dat het af is
 
-- `node scripts/test-persoon.js`: elke combinatie van 10 willekeurige maar geldige personen × alle 126 stukken tekent zonder
-  fout; `schoon` maakt van rommel (lege, verkeerde, te lange waarden, hex-kleuren) een geldig persoon.
-- `node docs/revamp/ontwerp/proef-persoon/catalogus.js` (later de echte data): geen effect boven het plafond, beste outfit
-  ≤ 55 punten, elk stuk heeft een nadeel, netto per zeldzaamheid binnen ±1.
-- Playwright: schermafbeeldingen van 24 vaste personen in heel, buste, zij en achter worden vergeleken met een referentie
-  (verschil ≤ 1% pixels); de eigenaar keurt de referentie één keer.
-- Elke minigame uit hoofdstuk 9 toont dezelfde huid, haar en kleding als de kast (test zet een felgroene variant aan en zoekt
-  die kleur in het canvas).
-- `Persoon.sprites` voor set `renner` ≤ 150 ms bij 4× CPU-vertraging en telefoonviewport; de spellus maakt geen SVG meer aan.
-- In de stad: jij naast een sedan is 1,80 m tegen 1,54 m (meten met de boundingbox), en met lod 0 maximaal 3 draw calls.
-- Een nieuw account ziet de maker vóór de rondleiding en kan niet sluiten zonder op te slaan.
+- `node catalogus.js` slaagt (alle controles van §8) en `scripts/test-persoon.js`: 24 vaste personen × elk stuk tekenen zonder
+  fout in voor, zij en achter; `schoon` maakt van rommel een geldig persoon; elke snit heeft een `SNIT3D`-regel met `terug`.
+- Referentiebeelden: 24 vaste personen in heel, buste, zij, achter en portret 48 px; verschil ≤ 1% pixels; de eigenaar keurt de
+  referentie één keer. Per snit: 2 figuren × 4 bouw × 3 kanten, knopen onder het budget, geen dubbele ids.
+- Gezichten: 24 portretten op 48 px in grijswaarden; drie mensen die het spel niet kennen zeggen bij 10 paren "zelfde of andere
+  persoon" met ≥ 90% goed. Per huidtint een beeld op de kaartachtergrond en op de portrettegel: randlicht zichtbaar, geen
+  bruinrode vlekken.
+- Maker: tik ≤ 50 ms, pop ≤ 120 ms, INP ≤ 200 ms op een telefoon met 4× vertraging; 30 snelle tikken zonder lange taak boven
+  100 ms. Nieuw account: hoofdknop werkt meteen; mediaan tijd tot de eerste klus ≤ 60 s.
+- Minigames (advies 06 §3.10): elk spel met een persoon staat in `PERSOON_IN_SPEL`; testpersoon h12, platina, bovenlijf
+  `#00ff7f`: ≥ 1% pixels in die kleur en ≥ 0,5% huid, 0 pixels in de oude vaste huidkleuren; na wisselen naar magenta een andere
+  sleutel; tijdens spelen 0 aanroepen van `Persoon.svg` en `decode`, geen lange taak boven 50 ms; eigen bladen ≤ 150 ms CPU.
+  In spelcode staan `flDrawRunner`, `jgMan`, `hitPerson`, `HIT_SKIN`, `dollSvg` en de oude huidkleuren niet meer.
+- Lijsten: 20 portretten in de ranglijst zonder SVG in de DOM; ≤ 1.500 SVG-knopen per scherm.
+- Stad: jij naast een sedan 1,80 tegen 1,45 m; LOD0 ≤ 2.000 driehoeken en 1 call plus schaduw; R1-R8 van advies 07; geen beeld
+  boven 20 ms door een persoonswissel; herkenningstest 2D tegen 3D (5 testers, ≥ 90% goed).
+- Effecten: een outfit gewisseld minder dan 60 s voor de klusstart telt niet; wisselen vlak voor het ophalen van de kas verandert
+  het inkomen van dat uur niet; leden en gratis spelers met dezelfde kast krijgen dezelfde `fx`.
 
 ## Vragen voor de eigenaar
 
-1. Mag een speler zijn figuur (m/v/n) later bij de kliniek wisselen, of ligt die na het maken vast? Ik stel voor: wisselen kan,
-   tegen de kliniekprijs.
-2. Legendarische kleding alleen als beloning, ook niet te koop voor High roller? Mijn voorstel is ja, alleen beloning.
-3. Moet de kliniek gezichtsvorm, figuur en bouw mogen veranderen, of alleen littekens en details?
+1. Mag een speler zijn figuur (m, v, n) later bij de kliniek wisselen? Voorstel: ja, tegen de kliniekprijs.
+2. Wilt u de hoofddoek, de tulband en de kroeshaarmodellen één keer laten nalezen door mensen die ze zelf dragen, vóór de
+   lancering?
+3. Mogen we de merknamen vóór de lancering laten opzoeken in het register van BOIP en EUIPO (klasse 14, 18 en 25)?
 
 ## Bezwaar tegen de koers
 
-Geen bezwaar. Wel één aanvulling op koers 3.4: ik heb het aantal kledingeffecten teruggebracht naar de acht van ontwerp 01
-(borg, ontsnappen, autowaarde en herkend weg). Als ontwerp 01 die vier toch nodig heeft voor eigen systemen, horen ze bij
-uitrusting of training, niet bij kleding.
+Geen bezwaar. Eén kanttekening bij koers 2.4: de vier tekenaars worden er drie die één tekenlijst delen (SVG en canvas als twee
+uitgangen, plus 3D), omdat SVG naar bitmap op een telefoon te traag is voor sprites (gemeten 191 ms per beeld).

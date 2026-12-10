@@ -1,5 +1,6 @@
 // Tafelspellen narekenen: blackjack (simulatie met basisstrategie), Perfect Pairs en 21+3 (exact), baccarat (exact),
-// videopoker Jacks or Better 9/6 (exact, optimale strategie over alle 2.598.960 delingen), roulette (exact).
+// videopoker Jacks or Better 9/6 (exact, optimale strategie over alle 2.598.960 delingen), roulette met la partage (exact),
+// Hold'em tegen het huis (simulatie: altijd meespelen, de vuistregel, en de beste keuze met een geneste steekproef).
 // Gebruik: node tafels.js [--snel]   (--snel = minder blackjackhanden)
 const {maak}=require('./rng');
 const P=require('./params');
@@ -112,14 +113,74 @@ function videopoker(){const t0=Date.now();const C=[];for(let n=0;n<=52;n++){C.pu
   som+=best;n++;houdTel[pc[bm]]++}
  return {rtp:som/n,delingen:n,sec:(Date.now()-t0)/1000,houdt:houdTel.map(x=>x/n)}}
 
-function roulette(){return {rtp:36/37}}
+// ---------- Roulette: Europees wiel, la partage op de zes kansvakken (bij 0 de helft terug)
+function roulette(){const n=[1,2,3,4,6,12];const per={};for(const k of n)per[k]=k*(36/k)/37;
+ const kans=(18*2+1*(P.roulette.laPartage?.5:0))/37;return {binnenEnDozijn:36/37,kansen:kans,per}}
+
+// ---------- Hold'em tegen het huis (Casino Hold'em): ante, flop, meespelen (2× ante) of passen. Dealer speelt vanaf een
+// paar vieren. Kaart = rang × 4 + kleur, rang 0..12 = 2..aas. Score = soort << 20 | kickers.
+const rc=new Int8Array(13),sc=new Int8Array(4),sm=new Int32Array(4);
+function hoogStraat(m){for(let r=12;r>=4;r--)if(((m>>(r-4))&31)===31)return r;if((m&0b1000000001111)===0b1000000001111)return 3;return -1}
+function top(m,n){let s=0,k=0;for(let r=12;r>=0&&k<n;r--)if(m>>r&1){s=s<<4|r;k++}while(k<n){s<<=4;k++}return s}
+function eval7(cs,n){rc.fill(0);sc.fill(0);sm.fill(0);let mask=0;
+ for(let i=0;i<n;i++){const c=cs[i],r=c>>2,s=c&3;rc[r]++;sc[s]++;sm[s]|=1<<r;mask|=1<<r}
+ let fs=-1;for(let s=0;s<4;s++)if(sc[s]>=5)fs=s;
+ if(fs>=0){const h=hoogStraat(sm[fs]);if(h>=0)return 8<<20|h<<16}
+ let q=-1,t1=-1,t2=-1,p1=-1,p2=-1;
+ for(let r=12;r>=0;r--){const k=rc[r];if(k===4)q=r;else if(k===3){if(t1<0)t1=r;else if(t2<0)t2=r}else if(k===2){if(p1<0)p1=r;else if(p2<0)p2=r}}
+ if(q>=0)return 7<<20|q<<16|top(mask&~(1<<q),1)<<12;
+ if(t1>=0&&(t2>=0||p1>=0))return 6<<20|t1<<16|Math.max(t2,p1)<<12;
+ if(fs>=0)return 5<<20|top(sm[fs],5);
+ const h=hoogStraat(mask);if(h>=0)return 4<<20|h<<16;
+ if(t1>=0)return 3<<20|t1<<16|top(mask&~(1<<t1),2)<<8;
+ if(p2>=0)return 2<<20|p1<<16|p2<<12|top(mask&~(1<<p1)&~(1<<p2),1)<<8;
+ if(p1>=0)return 1<<20|p1<<16|top(mask&~(1<<p1),3)<<4;
+ return top(mask,5)}
+function holdem(NA,NS,M){const A=P.holdem.ante,rng=maak('holdem');
+ const ante=s=>{const c=s>>20;return c===8?(((s>>16)&15)===12?A.royal:A.straatKleur):c===7?A.carre:c===6?A.fullHouse:c===5?A.kleur:A.rest};
+ const KWAL=1<<20|2<<16;   // paar vieren
+ const uitkomst=(ps,ds)=>{const a=ante(ps);if(ds<KWAL)return a;if(ps>ds)return a+2;if(ps===ds)return 0;return -3};   // in ante, bij meespelen
+ const deck=new Int8Array(52);for(let i=0;i<52;i++)deck[i]=i;
+ const schud=(van,tot)=>{for(let i=van;i<tot;i++){const j=i+Math.floor(rng()*(52-i));const t=deck[i];deck[i]=deck[j];deck[j]=t}};
+ const Pk=new Int8Array(7),Dk=new Int8Array(7);
+ // controle handwaardering: alle 2.598.960 handen van 5 kaarten
+ const tel=new Array(10).fill(0),h=[0,0,0,0,0];
+ for(h[0]=0;h[0]<52;h[0]++)for(h[1]=h[0]+1;h[1]<52;h[1]++)for(h[2]=h[1]+1;h[2]<52;h[2]++)for(h[3]=h[2]+1;h[3]<52;h[3]++)for(h[4]=h[3]+1;h[4]<52;h[4]++){
+  const s=eval7(h,5);let k=s>>20;if(k===8&&((s>>16)&15)===12)k=9;tel[k]++}
+ const telOk=[1302540,1098240,123552,54912,10200,5108,3744,624,36,4].every((x,i)=>tel[i]===x);
+ // 1. altijd meespelen
+ let s=0,s2=0,nq=0;for(let n=0;n<NA;n++){schud(0,9);Pk[0]=deck[0];Pk[1]=deck[1];Dk[0]=deck[2];Dk[1]=deck[3];for(let i=0;i<5;i++)Pk[2+i]=Dk[2+i]=deck[4+i];
+  const ps=eval7(Pk,7),ds=eval7(Dk,7),x=uitkomst(ps,ds);s+=x;s2+=x*x;if(ds<KWAL)nq++}
+ const mA=s/NA,seA=Math.sqrt((s2/NA-mA*mA)/NA);
+ // vuistregel uit "Zo werkt het"
+ const vuist=cs=>{const r0=cs[0]>>2,r1=cs[1]>>2,bord=[cs[2]>>2,cs[3]>>2,cs[4]>>2],bh=Math.max(...bord);
+  if(r0===r1)return true;if(bord.includes(r0)||bord.includes(r1))return true;
+  const k5=eval7(cs,5)>>20,kb=eval7([cs[2],cs[3],cs[4]],3)>>20;if(k5>=2&&k5>kb)return true;
+  const ks=[0,0,0,0];for(let i=0;i<5;i++)ks[cs[i]&3]++;if([cs[0]&3,cs[1]&3].some(x=>ks[x]>=4))return true;
+  let m=0;for(let i=0;i<5;i++)m|=1<<(cs[i]>>2);if(m>>12&1)m|=1<<13;
+  for(let lo=0;lo<=9;lo++){const w=(m>>lo)&15;if(w===15&&[r0,r1].some(r=>r>=lo&&r<=lo+3))return true}
+  const hoog=Math.max(r0,r1),laag=Math.min(r0,r1);
+  if(kb===1)return hoog>=10;                  // paar alleen op tafel: vrouw of hoger
+  return hoog>=9||hoog>bh||laag>=5};           // boer of hoger, hoger dan de tafel, of twee kaarten van 7 of hoger
+ // 2. geneste steekproef per situatie (2 + flop): waarde van meespelen; beslissen en meten op aparte helften
+ let winOpt=0,winOpt2=0,pasOpt=0,winV=0,pasV=0,somEv=0;const half=M/2;
+ for(let n=0;n<NS;n++){schud(0,5);const vast=[deck[0],deck[1],deck[2],deck[3],deck[4]];
+  Pk[0]=vast[0];Pk[1]=vast[1];for(let i=0;i<3;i++)Pk[2+i]=Dk[2+i]=vast[2+i];let a=0,b=0;
+  for(let j=0;j<M;j++){schud(5,9);Dk[0]=deck[5];Dk[1]=deck[6];Pk[5]=Dk[5]=deck[7];Pk[6]=Dk[6]=deck[8];const x=uitkomst(eval7(Pk,7),eval7(Dk,7));if(j<half)a+=x;else b+=x}
+  const evA=a/half,evB=b/half,ev=(a+b)/M;somEv+=ev;
+  if(evA<-1){winOpt+=-1-evB;pasOpt++}if(ev<-1)winOpt2+=-1-ev;
+  if(!vuist(vast)){winV+=-1-ev;pasV++}}
+ const heA=-mA,heN=-somEv/NS;   // geneste steekproef: zelfde situaties voor altijd meespelen en de keuze
+ return {telOk,altijdMeespelen:{handen:NA,huisvoordeel:heA,se:seA,dealerSpeeltNiet:nq/NA},
+  besteKeuze:{situaties:NS,inner:M,altijdInDezeSteekproef:heN,huisvoordeelBoven:heA-winOpt/NS,huisvoordeelOnder:heA-winOpt2/NS,passen:pasOpt/NS,referentie:P.holdem.referentieHuisvoordeel},
+  vuistregel:{huisvoordeel:heA-winV/NS,verschilMetAltijd:winV/NS,passen:pasV/NS},rtpBeste:1-P.holdem.referentieHuisvoordeel}}
 
 if(require.main===module){
  const nBJ=snel?400000:4000000;
  let t=Date.now();uit.blackjack=blackjack(nBJ);uit.blackjack.sec=(Date.now()-t)/1000;
  uit.sideBets=sideBets();uit.baccarat=baccarat();uit.roulette=roulette();
- uit.videopoker=videopoker();
+ uit.videopoker=videopoker();uit.holdem=holdem(snel?4e5:4e6,snel?4000:20000,snel?400:600);
  console.log(JSON.stringify(uit,null,1));
  require('fs').writeFileSync(__dirname+'/uit-tafels.json',JSON.stringify(uit,null,1));
 }
-module.exports={blackjack,sideBets,baccarat,videopoker,roulette};
+module.exports={blackjack,sideBets,baccarat,videopoker,roulette,holdem};
