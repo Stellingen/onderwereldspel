@@ -82,11 +82,11 @@ De hele tegel is een link. Lidmaatschap en Hulp hebben eigen blokken op deze pag
 
 ## 6. De menukaart in het kort
 
-Drie kaarten zonder de lijst met voordelen. De prijzen zijn plaatshouders tot de eigenaar ze bevestigt (voorstel € 5,99 en
-€ 7,99).
+Drie kaarten zonder de lijst met voordelen. De prijzen zijn plaatshouders tot de eigenaar ze bevestigt (voorstel € 5,99 en
+€ 7,99).
 
 > **Gratis** · S
-> € 0
+> € 0
 > Het hele klikspel en seizoen 1 van het verhaal.
 
 > **VIP** · M

@@ -1,8 +1,8 @@
 # 08-teksten / 08: tab Lidmaatschap `/lidmaatschap`, afrekenen, opzeggen en herroepen
 
 Alle bedragen en aantallen komen uit `LID` in `public/js/kern/regels.js` (ontwerp 01 §13). De prijzen zijn plaatshouders tot
-de eigenaar ze bevestigt (besluit 3). Voorstel: VIP € 5,99 en High roller € 7,99 per maand, een jaar voor tien maanden
-(€ 59,90 en € 79,90), een losse maand zonder verlenging tegen dezelfde prijs, en een proefweek High roller zonder
+de eigenaar ze bevestigt (besluit 3). Voorstel: VIP € 5,99 en High roller € 7,99 per maand, een jaar voor tien maanden
+(€ 59,90 en € 79,90), een losse maand zonder verlenging tegen dezelfde prijs, en een proefweek High roller zonder
 betaalgegevens. Tabkleur `--hr` op `--hr-vlak`, icoon `bekers`.
 
 Wat er nooit op deze pagina staat (besluiten 2 en 8): meer kans, meer buit of meer terug in het casino; een eigen casinozaal
@@ -42,7 +42,7 @@ telefoon staat High roller bovenaan; de menustrook laat alle drie tegelijk zien,
 
 ## 2. Menustrook (telefoon)
 
-> S · Gratis · € 0
+> S · Gratis · € 0
 > M · VIP · {prijs_vip}
 > L · High roller · {prijs_hr}
 
@@ -56,7 +56,7 @@ leest als een maandprijs en is misleidend.
 ## 4. Drie kaarten
 
 > **Gratis** · S
-> **€ 0**
+> **€ 0**
 > Het hele klikspel en seizoen 1 van het verhaal.
 > - Alle {aantal_klussen} klussen, {aantal_rangen} rangen en {aantal_families} families
 > - Het casino met spelgeld, vanaf 18
@@ -142,7 +142,7 @@ De test van ontwerp 08 §12 faalt als een rij uit `LID` hier ontbreekt of anders
 
 > | | Gratis | VIP | High roller |
 > |---|---|---|---|
-> | Prijs per maand | € 0 | {prijs_vip} | {prijs_hr} |
+> | Prijs per maand | € 0 | {prijs_vip} | {prijs_hr} |
 > | **Klikspel** | | | |
 > | Klussen, rangen en families | ja | ja | ja |
 > | Verhaal De Bezorger, seizoen 1 | ja | ja | ja |
