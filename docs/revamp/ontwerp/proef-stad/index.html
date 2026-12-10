@@ -184,6 +184,7 @@ function doorkijk(mat) {
 }
 /* ---------------- materialen ---------------- */
 // roeden uit de alfa van texRuit, ná de vertexkleur gemengd (anders worden ze glaskleurig); lichte ramen gloeien niet op de roeden
+let nachtK = T.nacht;
 const ROEDE = { uRoede: { value: col('#e4ded0') } };
 function metRoeden(mat) {
   mat.map = texRuit;
@@ -202,7 +203,7 @@ const M = {
   kleur: new THREE.MeshLambertMaterial({ vertexColors: true }),
   glas: metRoeden(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: kubusRT.texture, reflectivity: 0.16, combine: THREE.MixOperation })),
   glasAan: metRoeden(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: kubusRT.texture, reflectivity: 0.12, combine: THREE.MixOperation,
-    emissive: col('#ffb45e'), emissiveIntensity: 0 })),
+    emissive: col('#ffb45e'), emissiveIntensity: 2.6 * nachtK })),
   lak: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x8a8a8a, envMap: kubusRT.texture, reflectivity: 0.05, combine: THREE.MixOperation }),
   klinker: new THREE.MeshLambertMaterial({ map: texKlinker }),
   tegel: new THREE.MeshLambertMaterial({ map: texTegel, vertexColors: true }),
@@ -364,7 +365,7 @@ for (const [kant, s] of [[0, 1], [1, -1]]) {
 vlak(grond.tegel, 200, 520, -140, 120, .02, col('#8d8a84'));
 
 // brug met boog (Amsterdams), 8 m breed
-{ const b = new GB(), x0 = 46, x1 = 54, za = Z.kade, zb = Z.water, N = 24, bk = col('#8a4a36'), wt = col('#e2dccd');
+{ const b = new GB(), lichtjes = new GB(), x0 = 46, x1 = 54, za = Z.kade, zb = Z.water, N = 24, bk = col('#8a4a36'), wt = col('#e2dccd');
   const dek = t => .2 + .85 * Math.sin(Math.PI * t), boog = t => { const s = (t - .14) / .72; return s < 0 || s > 1 ? -1.6 : -1.6 + 2.9 * Math.sin(Math.PI * s); };
   for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N, z0 = za + (zb - za) * t0, z1 = za + (zb - za) * t1;
     grond.klinker.quad([x0, dek(t0), z0], [x1, dek(t0), z0], [x1, dek(t1), z1], [x0, dek(t1), z1], [0, 1, 0], G1);
@@ -373,8 +374,8 @@ vlak(grond.tegel, 200, 520, -140, 120, .02, col('#8d8a84'));
       b.quad([x - s * .3, dek(t0), z0], [x - s * .3, dek(t0) + .95, z0], [x - s * .3, dek(t1) + .95, z1], [x - s * .3, dek(t1), z1], [-s, 0, 0], bk);
       B.kleur.quad([x, dek(t0) + .95, z0], [x - s * .3, dek(t0) + .95, z0], [x - s * .3, dek(t1) + 1.05, z1], [x, dek(t1) + 1.05, z1], [0, 1, 0], wt); }
     b.quad([x0, boog(t0), z0], [x1, boog(t0), z0], [x1, boog(t1), z1], [x0, boog(t1), z1], [0, -1, 0], bk.clone().multiplyScalar(.5));
-    if (nachtK > 0 && i % 2 === 0 && boog(t0) > -1.5) for (const x of [x0 - .05, x1 + .05]) B.glasAan.kist(x - .05, boog(t0) - .05, z0 - .05, x + .05, boog(t0) + .05, z0 + .05, col('#ffffff')); }
-  scene.add(maak(b, M.baksteen)); }
+    if (i % 2 === 0 && boog(t0) > -1.5) for (const x of [x0 - .05, x1 + .05]) lichtjes.kist(x - .05, boog(t0) - .05, z0 - .05, x + .05, boog(t0) + .05, z0 + .05, col('#ffffff')); }
+  scene.add(maak(b, M.baksteen)); const lm = maak(lichtjes, M.lamp); lm.castShadow = false; scene.add(lm); }
 
 // Rotterdamse torens aan het eind van de gracht, met een witte gevelrand en een kraan
 function toren(x, z, bw, bd, h, ringen) {
@@ -505,9 +506,28 @@ auto('#2c4a74', 4.6, -4.25, 0);
 auto('#9b2f28', -15, -7.4, 0, 'sedan'); auto('#d8d5cc', 20, -7.45, 0); auto('#5a5e64', 31, -7.4, 0, 'sedan');
 auto('#3a5a3a', -30, Z.water + Z.kade + 7.4, Math.PI);
 
-// nacht: de vier dichtstbijzijnde lantaarns geven echt licht (de rest gloeit alleen)
-if (nachtK > .3) lampen.map(l => ({ ...l, d: Math.hypot(l.x - SPEL.x, l.z - SPEL.z) })).sort((a, b) => a.d - b.d).slice(0, 4)
-  .forEach(l => { const p = new THREE.PointLight(col('#ffb86a'), 22 * nachtK, 16, 1.6); p.position.set(l.x, 4.8, l.z); scene.add(p); });
+// Lampen bestaan vanaf het laden: een vaste pool van 4 echte lichten (overdag sterkte 0), zodat het aantal lichten en dus
+// het shaderprogramma nooit verandert. In het spel horen ze bij wat beweegt (koplampen, zaklamp); hier staan ze nog bij de
+// dichtstbijzijnde lantaarns. Het licht van álle lantaarns op straat is gebakken: één instanced vlak per lantaarn met een
+// pixelige lichtcirkel (6 trappen, Bayer-dither op het wereldraster van 8 per meter), additief, 1 draw call voor allemaal.
+const LAMPPOOL = lampen.map(l => ({ ...l, d: Math.hypot(l.x - SPEL.x, l.z - SPEL.z) })).sort((a, b) => a.d - b.d).slice(0, 4)
+  .map(l => { const p = new THREE.PointLight(col('#ffb86a'), 22 * nachtK, 16, 1.6); p.position.set(l.x, 4.8, l.z); scene.add(p); return p; });
+const POEL = { uSterkte: { value: nachtK }, uKleur: { value: col('#ffb86a') }, uMistD: { value: T.mist } };
+const poelen = new THREE.InstancedMesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  uniforms: POEL, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  vertexShader: `varying vec3 vW; varying vec2 vL; void main(){ vL = position.xz; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.);
+    vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform float uSterkte, uMistD; uniform vec3 uKleur; varying vec3 vW; varying vec2 vL;
+    float bayer(vec2 p){ p = mod(p, 4.); float b = 0.; b += mod(p.x,2.)*2.+mod(p.y,2.)*3.-2.*mod(p.x,2.)*mod(p.y,2.); // 2×2
+      vec2 q = floor(p/2.); b = b*4. + (mod(q.x,2.)*2.+mod(q.y,2.)*3.-2.*mod(q.x,2.)*mod(q.y,2.)); return (b+.5)/16.; }
+    void main(){ vec2 c = floor(vW.xz * 8.); vec2 l = (floor(vL * 8.) + .5) / 8.; float r = length(l);
+      float i = 1. / (1. + (r / 2.6) * (r / 2.6)) * (1. - smoothstep(5., 7., r));
+      float t = floor(i * 6. + bayer(c)) / 6.;                       // 6 trappen, wereldvast geditherd
+      float d = length(cameraPosition - vW); float m = exp(-pow(d * uMistD, 2.));
+      gl_FragColor = vec4(uKleur * t * .55 * uSterkte * m, 1.); }`
+}), lampen.length);
+{ const m = new THREE.Matrix4(); lampen.forEach((l, i) => { m.makeTranslation(l.x, .135, l.z); poelen.setMatrixAt(i, m); }); }
+poelen.computeBoundingSphere(); poelen.renderOrder = 1; scene.add(poelen);
 
 /* ---------------- camera's ---------------- */
 const doel = new THREE.Vector3(SPEL.x, 1.0, SPEL.z);
