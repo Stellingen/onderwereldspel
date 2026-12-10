@@ -27,9 +27,9 @@ maand). Voordeel: energiebalk 150 in plaats van 100 en iets snellere aanvulling,
 Geen hogere slaagkans. Old School RuneScape: $14,99 per maand; na de laatste verhoging van de jaarprijs (korting van 40,7%
 naar 26,7%) vonden spelers "both options bad value": jaarkorting is een belofte, niet aan morrelen.
 - Torn, Donator: https://wiki.torn.com/wiki/Donator
-- PC Gamer over de RuneScape-prijsverhoging: https://www.pcgamer.com/games/mmo/runescapes-monthly-membership-now-costs-as-much-as-a-world-of-warcraft-subscription-as-jagex-announces-its-second-price-hike-in-less-than-2-years
-- Naavik, "VIP subscriptions" (wat werkt: gemak, status, beloning die met spelen meegroeit; valkuil: beloofde waarde die
-  niet voelbaar is): https://naavik.co/f2p-mobile/vip-subscriptions-recurring-revenue-revolution/
+- PC Gamer, RuneScape-prijsverhoging: https://www.pcgamer.com/games/mmo/runescapes-monthly-membership-now-costs-as-much-as-a-world-of-warcraft-subscription-as-jagex-announces-its-second-price-hike-in-less-than-2-years
+- Naavik, "VIP subscriptions" (gemak en status werken; valkuil is beloofde waarde die je niet voelt):
+  https://naavik.co/f2p-mobile/vip-subscriptions-recurring-revenue-revolution/
 
 **Jaarprijs**: 15 tot 20% korting is gebruikelijk ("twee maanden gratis" = 16,7%), houdt spelers langer vast en scheelt
 transactiekosten. Paddle, "Annual vs monthly billing": https://www.paddle.com/blog/annual-vs-monthly-billing
@@ -49,10 +49,9 @@ voor iedereen gelijk, leden halen hem met minder gedoe** (zelfde energieaanvulli
 
 ## 2. Toets: huidige code en voorstellen
 
-**Goed**
-- Eén bron voor tabel en spel (`lid-data.js`), met `lidCheck` die de getallen tegen de code controleert (`pages/lid.js:78-120`).
-- Er is niets te koop behalve het lidmaatschap. Prijzen staan inclusief btw. Casinoregel "alleen spelgeld, 18+" staat bij de tabel.
-- Het idee in inventaris 07 §6.7 (VIP 32 gebouwen, HR 36 plus lijn D, jet, jacht, penthouse) is precies de goede richting.
+**Goed**: één bron voor tabel en spel (`lid-data.js`) met `lidCheck` tegen de code (`pages/lid.js:78-120`); niets te koop
+behalve het lidmaatschap; prijzen inclusief btw; "alleen spelgeld, 18+" bij de tabel; het idee in inventaris 07 §6.7 (VIP 32
+gebouwen, HR 36 plus lijn D, jet, jacht, penthouse) is precies de goede richting.
 
 **Fout of zwak**
 
@@ -90,8 +89,7 @@ Onderbouwing
 - **Lokeffect**: HR kost 1,33× VIP en geeft op elke regel meer (tabel 3.2). De zin onder de kaart doet het werk:
   "Voor €2 per maand meer krijg je ook het vliegveld, het jacht, het penthouse en een vierde verhaallijn." Bij €4,99 / €9,99
   (nu) is het verschil 100% en kiest de twijfelaar VIP. Bij €5,99 / €7,99 kiest hij HR.
-- **Illustratie (aanname, geen meting)**: verdeling 70/30 VIP/HR bij €4,99 / €9,99 geeft gemiddeld €6,49 per betaler;
-  35/65 bij €5,99 / €7,99 geeft €7,29. Meten na de lancering (zie beslispunt 5).
+- **Illustratie (aanname)**: 70/30 VIP/HR bij €4,99 / €9,99 geeft gemiddeld €6,49 per betaler, 35/65 bij €5,99 / €7,99 €7,29.
 - **Jaar = 10× maand**: eenvoudig uit te leggen ("twee maanden gratis"), binnen de gangbare 15-20%, en VIP-jaar komt precies
   op de oude €4,99 uit. Jaarkorting nooit later verkleinen voor lopende leden (les van RuneScape).
 - **Geen** weekpas, dagpas, levenslang, kwartaal of losse boosts: elke extra keuze verzwakt de menukaart, levenslang wordt
@@ -142,18 +140,13 @@ Leidraad per regel: G = gratis, V = VIP, H = High roller. "Gelijk" betekent bewu
 | Melding als energie vol is, cel voorbij, training klaar | ja | ja | ja |
 | Naam wijzigen | | | 1× per jaar |
 
-**Boosts** (iedereen kan ze verdienen, leden krijgen er meer)
+**Boosts** (iedereen kan ze verdienen, leden krijgen er meer), **uiterlijk en status**
 
 | Voordeel | G | V | H |
 |---|---|---|---|
 | Boostkaart: 60 minuten +15% buit, één tegelijk, niet stapelbaar | 1 per week (5 dagen spelen) | plus 2 per week | plus 4 per week |
 | Buit en heling in de Pixelstad | | +5% | +10% |
 | Straat-XP in de Pixelstad (straatnaam, alleen stad) | | +5% | +10% |
-
-**Uiterlijk en status**
-
-| Voordeel | G | V | H |
-|---|---|---|---|
 | Kleuren en varianten van kleding (geen hogere bonussen, inv. 05 §6.5) | basis | meer | alle |
 | Eigen kledinglijn in de stad (zelfde plafonds per effect) | | | ja |
 | Woninginrichting: extra plekken, alleen decoratie | | +2 | +5 |
@@ -183,18 +176,9 @@ Eén tabel voor spel, server en site, vervangt de losse `TIER_*`-constanten en d
 
 ```js
 // lid-regels.js (browser én server)
-const LID = {
-  prijs:   { vip: { m: 5.99, j: 59.90 }, hr: { m: 7.99, j: 79.90 } },
-  wacht:   [1, .80, .65],
-  tank:    [1, 1.5, 2],
-  offline: [8, 16, 24],            // uren
-  boost:   [1, 3, 5],              // boostkaarten per week, inclusief de verdiende
-  stadBuit:[0, .05, .10],
-  stadXp:  [0, .05, .10],
-  outfits: [1, 3, 6],
-  wachtrij:[0, 1, 2],
-  stadGebouwen: { vip: 'basis', hr: 'alles' }
-};
+const LID = { prijs: { vip: { m: 5.99, j: 59.90 }, hr: { m: 7.99, j: 79.90 } },
+  wacht: [1, .80, .65], tank: [1, 1.5, 2], offline: [8, 16, 24] /* uur */, boost: [1, 3, 5] /* per week, incl. verdiende */,
+  stadBuit: [0, .05, .10], stadXp: [0, .05, .10], outfits: [1, 3, 6], wachtrij: [0, 1, 2], stadGebouwen: { vip: 'basis', hr: 'alles' } };
 const lid = () => SERVER.tier;     // alleen van /api/me, nooit uit S.redeemed of window
 ```
 
@@ -204,9 +188,8 @@ HR-gebouwen worden op de server gecontroleerd. Code `vip` wordt een gewone code 
 
 ### 3.5 Regels rond kopen, wisselen en stoppen
 
-- **Opwaarderen VIP naar HR**: direct, je betaalt naar rato het verschil voor de rest van de periode.
-- **Afwaarderen**: gaat in na de lopende periode.
-- **Opzeggen**: in het spel (Profiel, Lidmaatschap) en op de site met twee klikken; je houdt alles tot de einddatum.
+- **Wisselen en opzeggen**: VIP naar HR direct (naar rato het verschil bijbetalen); terug naar VIP na de lopende periode.
+  Opzeggen in het spel en op de site met twee klikken; je houdt alles tot de einddatum.
 - **Afgelopen**: je verliest niets wat je bezit. Penthouse, jacht en eigen kleding blijven van jou, je kunt er alleen niet
   in tot je terug bent. De inhoud van de penthousekluis gaat bij afloop vanzelf naar je bank. Energie boven de nieuwe tank
   houd je, die vult alleen niet verder aan.
@@ -216,11 +199,9 @@ HR-gebouwen worden op de server gecontroleerd. Code `vip` wordt een gewone code 
   (dat is aantoonbaar waar); "Meest gekozen" alleen als de cijfers dat zeggen. Korte lijst van zes regels per kaart, de volle
   tabel inklapbaar. Geen aftelklokken, geen "nog maar 3 plekken", geen verborgen kosten.
 
-Kaartteksten (voorstel, gewoon Nederlands):
-- **Gratis**: "Het hele klikspel en het verhaal. Voor altijd gratis."
-- **VIP**: "De Pixelstad erbij, en minder wachten."
-- **High roller**: "Alles van VIP. Plus het vliegveld, het jacht, het penthouse en een vierde verhaallijn."
-- Onder de kaarten: "Je koopt tijd, gemak en extra stad. Geen betere kansen. Iemand die gratis speelt, kan net zo ver komen."
+Kaartteksten: Gratis "Het hele klikspel en het verhaal. Voor altijd gratis." · VIP "De Pixelstad erbij, en minder wachten." ·
+High roller "Alles van VIP. Plus het vliegveld, het jacht, het penthouse en een vierde verhaallijn." Onder de kaarten:
+"Je koopt tijd, gemak en extra stad. Geen betere kansen. Wie gratis speelt, kan net zo ver komen."
 
 ## 4. Wat eruit kan en wat moet blijven
 

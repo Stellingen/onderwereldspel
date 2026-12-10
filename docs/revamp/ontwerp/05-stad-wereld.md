@@ -14,8 +14,6 @@ engine-ontwerp; dit stuk gaat over de inhoud en het spel. Waar ik "klikspel" zeg
 5. VIP heeft een volledig spel (44 plekken, 24 verhaalmissies, alle 72 klussen). High roller ziet zichtbaar meer:
    10 eigen plekken, een eigen verhaallijn, 12 eigen klussen, extra voertuigen en gemak.
 
----
-
 ## 1. De kaart
 
 ### 1.1 Opbouw
@@ -89,8 +87,6 @@ De schets op schaal staat in `05-stad-kaart.svg` (wijken, water, Ring, spoor, br
 - **Terugkerende speler**: waar hij het laatst veilig was (woning, schuilplaats, of zijn plek buiten als hij niet in een missie
   of achtervolging zat). Eén kaartje "Terwijl je weg was" (zaken uitbetaald, nieuwe dagklussen, berichten), één knop "Verder".
 - **Na vrijlating**: voor De Bajes (Maliekwartier). **Na het ziekenhuis**: voor het dichtstbijzijnde ziekenhuis (zie 6.4).
-
----
 
 ## 2. Gebouwen en locaties
 
@@ -180,8 +176,6 @@ Op straat, zonder gebouw: 3 ziekenhuisposten (één per stadsdeel, H), 18 geldau
 Voor VIP zijn deze deuren dicht met één regel uitleg ("Alleen voor High roller") en een blik door het raam. Geen pop-up,
 geen verkooppraat. Een paar VIP-klussen gebruiken een HR-terrein even als decor (de jet-klus speelt op het platform van
 Polderveld, niet in de terminal).
-
----
 
 ## 3. Elke klus uit het klikspel in de stad
 
@@ -324,8 +318,6 @@ stadsdeel (bijvoorbeeld een wethouder die 's ochtends op het Domplein koffie haa
 **Dealen**: de 6 buurten worden Lombok, Lichtkwartier, De Kaap, Delfshaven, Overkant en Stationskwartier; afspraken zijn
 ontmoetingen op straat (vorm Handel, kort).
 
----
-
 ## 4. Verhaal, missies en dingen om te ontdekken
 
 ### 4.1 Verhaallijnen (32 missies)
@@ -390,7 +382,7 @@ Buit en XP = de duurste klikspelklus van die rang × 1,2.
 | Kamer 412 (Loopjongen) | Inbraak in Hotel Amstelhof met een geleend pasje | De tafel (Soldaat) | Handel: valsspelen aan de pokertafel in De Kroon |
 | Jachtfeest (Dief) | Inbraak op het jacht van een gast tijdens een feest | Gouden Lepel (Luitenant) | Invloed: afluisterapparaat plaatsen tijdens een diner |
 | Kunstkoerier (Boef) | Onderscheppen: vervalsing omwisselen in een rijdend busje | Kelderrun (Kapitein) | Koerier: geld in 4 minuten door drie stadsdelen naar De Kelderbank |
-| Wolkenkrabber (Rechterhand) | Inbraak: penthouse van een rival via de gevel | Nachtvlucht (Schaduwbaas) | Grote kraak: kunst in een jet en opstijgen voor het platform dicht gaat |
+| Wolkenkrabber (Rechterhand) | Inbraak: penthouse van een rivaal via de gevel | Nachtvlucht (Schaduwbaas) | Grote kraak: kunst in een jet en opstijgen voor het platform dicht gaat |
 
 ### 4.3 Dagelijks en wekelijks
 
@@ -399,47 +391,19 @@ met dubbele beloning. Getrokken uit de pool hieronder, **gefilterd** op rang, sp
 een klus die je nu niet kunt doen komt niet in je lijst. Beloning 2,4 × straatbuit + XP (bestaand), bonus voor alle drie met
 reeks tot 7 dagen (bestaand, `stad-leven.js:44-48`). **Weekklussen**: 2 (VIP) of 3 (HR) per week, grotere opdrachten.
 
-| Dagklus (pool van 26) | Eis |
-|---|---|
-| Haal beschermgeld op bij 3 zaken | een wijk van jou |
-| Verkoop 3 spullen bij een heler | – |
-| Lever een gestolen auto af bij De Sloop | rang Straatschoffie |
-| Vang 3 vissen in een ander stadsdeel dan gisteren | – |
-| Schud 2 sterren af zonder schuilplaats | rang Loopjongen |
-| Doe 2 klussen van het bord in Maashaven | – |
-| Breng Luigi een pakje uit Delfshaven | – |
-| Help 2 toeristen de weg (gebeurtenis) | – |
-| Win een gevecht in De Kooi | – |
-| Was €X wit in de wasserette | zwart geld ≥ X |
-| Zet 3 tags in een wijk die niet van jou is | – |
-| Rijd een straatrace en eindig in de top 3 | een auto |
-| Beroof een zakenman op de Zuidkant | een wapen |
-| Kraak 2 auto's in een parkeergarage | rang Straatschoffie |
-| Bezoek je zaak en los het voorval op | een zaak |
-| Train één keer op een plek in de stad | – |
-| Neem de pont, de waterbus en de trein in één speldag | – |
-| Koop iets in de Markthal en eet het op een bankje aan de Maas | – |
-| Vind 2 verloren koffers | – |
-| Drink koffie met je wijkagent (band +5) | – |
-| Speel een avond in Casino Royaal (inzet ≥ €X) | – |
-| Smokkel een pakket over het water | rang Ritselaar |
-| Doe een klus zonder gezien te worden | – |
-| Rijd van Overkant naar Polderveld onder 3 minuten | HR |
-| Geef een feest op je jacht | HR, jacht |
-| Speel een hand aan de tafel in De Kroon | HR |
+Pool dagklussen (26, eis tussen haakjes; de 29 van `stad-leven.js` gaan erin op): beschermgeld bij 3 zaken (een wijk van jou),
+3 spullen verkopen bij een heler, gestolen auto naar De Sloop (Straatschoffie), 3 vissen in een ander stadsdeel dan gisteren,
+2 sterren afschudden zonder schuilplaats (Loopjongen), 2 klussen van het bord in Maashaven, pakje van Delfshaven naar Luigi,
+2 toeristen de weg wijzen, gevecht winnen in De Kooi, €X witwassen (zwart ≥ X), 3 tags in een wijk die niet van jou is,
+straatrace in de top 3 (een auto), zakenman beroven op de Zuidkant (een wapen), 2 auto's kraken in een parkeergarage
+(Straatschoffie), voorval in je zaak oplossen (een zaak), één keer trainen in de stad, pont, waterbus en trein in één speldag,
+iets uit de Markthal opeten op een bankje aan de Maas, 2 verloren koffers, koffie met je wijkagent, een avond Casino Royaal,
+pakket over het water smokkelen (Ritselaar), een klus zonder gezien te worden; voor HR ook: Overkant → Polderveld onder
+3 minuten, feest op je jacht, een hand aan de tafel in De Kroon.
 
-| Weekklus (pool van 10) | Eis |
-|---|---|
-| Neem een nieuwe wijk over | 40 respect ergens |
-| Haal in elk stadsdeel 3 klussen | – |
-| Voltooi een grote kraak | rang Luitenant |
-| Verdien €X schoon (wit) in de stad | – |
-| Vind alle koffers van één stadsdeel | – |
-| Win de Grote Prijs (race) | een auto |
-| Ontsnap uit De Bajes | in de cel |
-| Rond 2 liquidaties af | rang Huurmoordenaar |
-| Haal 7 dagen op rij alle dagklussen | – |
-| Doe 5 Kroonklussen | HR |
+Pool weekklussen (10): een nieuwe wijk overnemen, in elk stadsdeel 3 klussen, een grote kraak (Luitenant), €X wit verdienen in
+de stad, alle koffers van één stadsdeel, de Grote Prijs winnen (een auto), ontsnappen uit De Bajes, 2 liquidaties
+(Huurmoordenaar), 7 dagen op rij alle dagklussen, 5 Kroonklussen (HR).
 
 ### 4.4 Wijken en wijkbazen
 
@@ -456,22 +420,17 @@ een nieuwe wijk, plus zeven nieuwe: Bolle Bas (Lombok), Tante Truus (Delfshaven)
 
 Hooguit één tegelijk, niet tijdens een missie, gemiddeld één per 4 minuten vrij spelen. Elk duurt kort en is te negeren.
 
-| Gebeurtenis | Waar | Wat je kunt doen | Levert op |
+| Gebeurtenis (waar) | Keuze → opbrengst | Gebeurtenis (waar) | Keuze → opbrengst |
 |---|---|---|---|
-| Houd de dief! (bestaand) | drukke plekken | dief tackelen of laten lopen | geld of respect |
-| Portemonnee op straat (bestaand) | overal | terugbrengen of houden | band of geld |
-| Gevallen lading (bestaand) | Waalhaven, Ring | dozen pakken voor de politie er is | spul voor de heler |
-| Verdwaalde toerist (bestaand) | Gordel, Domplein | brengen of beroven | fooi of buit |
-| Brug open | Gordel, De Hef | wachten of omrijden; tijdens een achtervolging je redding | – |
-| Ruzie op straat | Lichtkwartier, De Kaap | sussen, meedoen of filmen voor het nieuws | respect |
-| Aanrijding | kruispunten | getuige zijn, of de auto meenemen | band met een agent of een auto |
-| Overval op jouw zaak | je zaken | erheen en het oplossen (kort gevecht of gesprek) | zaak houdt zijn dagopbrengst |
-| Rivaal in je wijk | je wijken | wegjagen | respect |
-| Straatverkoper met gestolen spullen | markten | kopen onder de prijs (kans dat het een val is) | spul |
-| Geldtransport rijdt voorbij | Domkwartier, Ring | niets, of klus `transport` meteen starten | – |
-| Controle | overal bij hitte > 50 | doorlopen, praten of vluchten | hitte omhoog of omlaag |
-| Feest op een dak | Blaakhaven, Kop | binnenkomen met de juiste outfit | contact, tip |
-| Lekke band | overal | iemand helpen of zijn tas meenemen | band of buit |
+| Houd de dief! (druk) | tackelen of laten → geld, respect | Overval op jouw zaak (je zaken) | erheen, gevecht of gesprek → dagopbrengst blijft |
+| Portemonnee (overal) | terugbrengen of houden → band of geld | Rivaal in je wijk | wegjagen → respect |
+| Gevallen lading (haven, Ring) | dozen pakken voor de politie er is → heelwaar | Straatverkoper (markten) | goedkoop kopen, soms een val → spul |
+| Verdwaalde toerist (Gordel, Dom) | brengen of beroven → fooi of buit | Geldtransport rijdt voorbij | klus `transport` meteen starten |
+| Brug open (Gordel, De Hef) | wachten of omrijden; in een achtervolging je redding | Controle (hitte > 50) | doorlopen, praten, vluchten → hitte ±|
+| Ruzie op straat (nachtbuurten) | sussen, meedoen, filmen → respect | Feest op een dak (Blaakhaven, Kop) | binnen met de juiste outfit → contact, tip |
+| Aanrijding (kruispunten) | getuige zijn of de auto meenemen | Lekke band (overal) | helpen of de tas meenemen → band of buit |
+
+De eerste vier bestaan al (`stad-events.js`), de rest is nieuw.
 
 ### 4.6 Geheimen en verzamelingen
 
@@ -488,8 +447,6 @@ Hooguit één tegelijk, niet tijdens een missie, gemiddeld één per 4 minuten v
   bij Ouwe Jaap. Kost geen energie meer, wel speltijd.
 - **Tags** (30 muren, 10 per stadsdeel): respect, en alle 30 geven je tag op de Zwaanbrug.
 - **Stadsalbum** in de telefoon: alles wat je vond, per stadsdeel, met wat er nog ontbreekt (aantallen, geen plekken).
-
----
 
 ## 5. Bewoners
 
@@ -508,17 +465,11 @@ zodra je ze kent. 36 in totaal; de 72 bewoners van `stad-volk.js` gaan terug naa
 | Ome Henk | Molen De Hoop | heler voor dure spullen en auto-onderdelen |
 | Ouwe Jaap | Delfshaven | visboer, verhalen over de haven (geruchten naar geheimen) |
 | Snelle Eddy | Café De Vuurtoren | dobbelen (bestaand, dagplafond) |
-| Luigi en Ali | koffiekar Domplein, snackkar Maasboulevard | ontspannen, tips |
-| Dirk | bar Het Gat | uitleg, geruchten, slaat na A8 de achterkamer open |
+| Luigi, Ali, Dirk | koffiekar Domplein, snackkar Maasboulevard, bar Het Gat | ontspannen, tips, geruchten; Dirk opent na A8 de achterkamer |
 | Fatima Bakkali | Paleis van Justitie | advocaat: borg via de telefoon, korting op zittingen |
 | Dokter Verbeek | achterdeur Delfshaven | zwarte dokter: herstel zonder vragen en zonder hitte, duurder |
-| Sanne | Lombok | crew: chauffeur |
-| Pixel | kraakpand De Wolf (HR: Datacentrum) | crew: hacker |
-| Bram | De Kooi | crew: spierballen |
-| Noor | Lichtkwartier | crew: uitkijk |
-| Oude Wim | Het Contact | crew: kraker; slotentraining |
-| Mevrouw Bakx | Kledingzaak Maatwerk | kleermaker, zegt eerlijk wat een outfit doet |
-| Van Gelder | juwelier | koopt sieraden, wordt zenuwachtig bij hitte |
+| Crew: Sanne, Pixel, Bram, Noor, Oude Wim | Lombok, kraakpand De Wolf (HR: Datacentrum), De Kooi, Lichtkwartier, Het Contact | chauffeur, hacker, spierballen, uitkijk, kraker (en slotentraining) |
+| Mevrouw Bakx, Van Gelder | Kledingzaak, juwelier | kleermaker die eerlijk zegt wat een outfit doet; juwelier die zenuwachtig wordt bij hitte |
 | 14 wijkagenten | één per wijk | omkoopbaar (bestaand `stad-smeer.js`), koffie drinken = band |
 | 14 wijkbazen | hun wijk | zie 4.4 |
 | Benny, Wout | verhaal | verklikker en rat; na hun missie elders in de stad te vinden |
@@ -535,19 +486,13 @@ echte Amsterdamse plekken vragen (07 §4.3 punt 17).
 Eén actietoets (`E`, tik op de actieknop). Wat het doet staat in het label boven het doel. Staan er meer dingen in de buurt,
 dan kies je met een klein rad (`E` vasthouden). Volgorde bij gelijke afstand: persoon met missie > deur > persoon > ding.
 
-| Keuze | Bij wie | Wat er gebeurt |
-|---|---|---|
-| Praten | iedereen | kort gesprek; vaste personages hebben een echt gesprek met keuzes en pixelportret |
-| Vragen | voorbijgangers | gerucht, tip over een klus, de weg (met je respect stijgt de kans op iets bruikbaars) |
-| Zakkenrollen | voorbijgangers | minigame grijpen; buit naar soort (bestaand portemonnee-model) |
-| Beroven | voorbijgangers | met wapen; getuigen bellen |
-| Ronselen | crew-personages | na hun kleine opdracht kunnen ze in je crew |
-| Omkopen | agenten | prijs naar hitte (bestaand) |
-| Emote | iedereen | 9 emotes (bestaand); sommige personages reageren ("Lach eens" bij Mooie Mo) |
+Keuzes: **Praten** (iedereen; vaste personages met echt gesprek, keuzes en pixelportret), **Vragen** (gerucht, tip over een
+klus of de weg; meer respect = vaker iets bruikbaars), **Zakkenrollen** (minigame grijpen, buit naar soort zoals nu),
+**Beroven** (met wapen, getuigen bellen), **Ronselen** (crew-personages, na hun kleine opdracht), **Omkopen** (agenten, prijs
+naar hitte), **Emote** (9, sommige personages reageren erop). Je outfit telt mee: in pak praat je makkelijker met zakenlui,
+in een trainingspak met de jongens op de markt (effecten uit het ontwerp karakter).
 
 Band (`S.stad.band`, −100 tot 100) blijft zoals in `stad-volk.js`: gunsten bij hoge band, verraad bij lage.
-
----
 
 ## 6. Politie, arrestatie, bajes en ziekenhuis
 
@@ -601,8 +546,6 @@ ziekenhuis (Sint-Anna in Domstad, Gasthuis in de Gordel, Maasziekenhuis in Blaak
 geld. Gezondheid 60. Een lopende klus is mislukt zonder arrestatie; een verhaalmissie gaat terug naar het laatste punt.
 Sterren 0, hitte +10. Dokter Verbeek is het dure alternatief zonder hitte (op tijd erheen gaan bij lage gezondheid).
 
----
-
 ## 7. Bezit in de stad
 
 Bezit is van het klikspel (één spelstand); de stad laat het zien en geeft het een doel. Bedragen komen uit het ontwerp geld.
@@ -617,27 +560,15 @@ Bezit is van het klikspel (één spelstand); de stad laat het zien en geeft het 
 
 VIP kan 2 schuilplaatsen huren, High roller 4 plus de drie eigen.
 
----
-
 ## 8. Voertuigen
 
-| Voertuig | Hoe je eraan komt | Wie |
-|---|---|---|
-| Lopen, rennen | – | allen |
-| Fiets | stelen of kopen; snel in de Gordel en Domstad, fietspaden | VIP, HR |
-| Scooter | A2 of stelen | VIP, HR |
-| Auto | `S.cars` uit het klikspel, stelen, carjacken | VIP, HR |
-| Sloep | huren aan de grachten (€), B4 geeft een eigen | VIP, HR |
-| Trein, pont, waterbus, taxi | snelreizen, zie 1.4 | VIP (trein €25), HR (trein gratis) |
-| Speedboot | Privéhaven | HR |
-| Jacht De Zwaluw | D2 | HR |
-| Sportauto's en motor | Autosalon Prestige | HR |
-| Helikoptertaxi | D3; vijf landingsplekken, korte vlucht als filmpje | HR |
-| Tram | rijdt als decor; instappen in update 1 | – |
+- **VIP en HR**: fiets (stelen of kopen, snel in Gordel en Domstad), scooter (A2 of stelen), auto (`S.cars`, stelen,
+  carjacken), sloep (huren aan de grachten, eigen na B4), trein, pont, waterbus en taxi (1.4).
+- **Alleen HR**: speedboot (Privéhaven), jacht De Zwaluw (D2), sportauto's en motor (Autosalon Prestige), helikoptertaxi
+  (D3, vijf landingsplekken, de vlucht is een kort filmpje).
+- **Tram** rijdt als decor; instappen in update 1.
 
 Straatraces: de 4 bestaande routes worden 6 (een per stadsdeel en drie die stadsdelen verbinden, waaronder De Ring).
-
----
 
 ## 9. De eerste tien minuten
 
@@ -663,8 +594,6 @@ geen keuze "Stad of Verhaal" (de verhaalmodus staat in het hoofdmenu), geen welk
 
 Hints verschijnen hooguit één per minuut, alleen als de speler het nog niet gedaan heeft, en zijn in de instellingen uit te zetten.
 
----
-
 ## 10. HUD en menu's
 
 ### 10.1 Vaste plekken
@@ -678,7 +607,6 @@ DESKTOP (1366×768 en groter)
 │                                                     │ Zaak betaald  │ │
 │                     [E · Praten met Ome Joop]       └───────────────┘ │
 │                              (jij)                                    │
-│                                                                       │
 │        ┌──────────── A2 Wielen · Steel de scooter · 140 m ↗ ────┐      │
 │        └──────── (in missie: stap · tijd · gezien-meter) ───────┘      │
 │                                          [Telefoon J] [Kaart M] [Esc] │
@@ -689,7 +617,6 @@ TELEFOON STAAND (390×844)
 │[p] €1.250 ▮▮▮ ▮▮▮  ★★  (96)│  bovenbalk 56 px, minikaart 96 px
 │ A2 Wielen · 140 m ↗         │  opdrachtregel 40 px
 │ (één melding schuift hier)  │
-│                             │
 │          (jij)              │
 │                             │
 │                     [☎ 48]  │  telefoon
@@ -744,19 +671,11 @@ personage draait mee in 3D), aan de toonbank bij de heler. Schermvullend zijn al
 tonen je personage aan tafel). Pauzeren gebeurt via één vlag (`wereld.pauze(reden)`) die het paneel zelf zet, niet door het
 scherm af te tasten (07 §3).
 
-| Functie | Waar in de stad | Op afstand (telefoon) |
-|---|---|---|
-| Bank, deposito, beleggen | Onderbank, filialen, automaten (alleen storten en opnemen) | zien; HR ook handelen |
-| Kleding | Kledingzaak, kast thuis of in een schuilplaats | HR: 3 opgeslagen sets wisselen |
-| Training | 12 plekken (tabel 2.1) | – |
-| Ontspannen | Markthal, koffiekar, spa, restaurant | – |
-| Vastgoed en zaken | Notaris | zien; HR ook kopen |
-| Wapens | Kogel & Zn | – |
-| Witwassen | Wasserette (HR ook Kelderbank) | – |
-| Casino | Casino Royaal, Gouden Draak | – |
-| Familie | Familiehuis | berichten en oorlogsstand |
-
----
+Waar wat zit: bank, deposito en beleggen in de Onderbank en filialen (automaten alleen storten en opnemen); kleding in de
+Kledingzaak en de kast thuis of in een schuilplaats; training op 12 plekken (tabel 2.1); ontspannen in Markthal, koffiekar,
+spa, restaurant; vastgoed en zaken bij de notaris; wapens bij Kogel & Zn; witwassen in de wasserette (HR ook Kelderbank);
+casino in Casino Royaal en Gouden Draak; familie in het Familiehuis. Op afstand via de telefoon kun je alles zien; HR kan
+daarnaast bankieren, vastgoed kopen en 3 opgeslagen outfits wisselen.
 
 ## 11. VIP tegenover High roller in de stad
 
@@ -781,8 +700,6 @@ scherm af te tasten (07 §3).
 | Lidbonus buit in de stad | +5% (bestaand) | +10% (bestaand) |
 | Casino | gelijk | gelijk (nooit betere kansen) |
 
----
-
 ## 12. Wat we hergebruiken en wat nieuw komt
 
 Alles komt in de eigen map van de nieuwe stad (`public/stad2/`, engine-ontwerp). De verhaalmodus houdt zijn bevroren kopie.
@@ -793,25 +710,17 @@ Alles komt in de eigen map van de nieuwe stad (`public/stad2/`, engine-ontwerp).
 |---|---|---|
 | `stad-verhaal.js` | **logica overzetten** | stappenmotor wordt de basis van `spel/missie.js`; j1-j4, k1-k3, l1-l2 worden A1-A3, A5, B1-B3, C1, C6 |
 | `stad-missions.js` | gedeeltelijk | formules voor D, kegels, tijdslimiet en bewakers naar `spel/vormen.js`; de 7 soorten en de koeriersterugval vervallen |
-| `stad-police.js` | logica overzetten | sterren (naar 5), zicht, wegversperring, verstoppen, vluchten naar `spel/politie.js` |
-| `stad-smeer.js` | overzetten | omkoopbaarheid en loonlijst van wijkagenten naar `spel/politie.js` |
-| `stad-npc.js` | inhoud overzetten | soorten, portemonnee, getuigen, straatroof, gesprekskeuzes naar `spel/mensen.js` |
-| `stad-volk.js` | inhoud inkrimpen | 72 bewoners naar 36 met rol (`data/bewoners.js`), band-logica blijft |
+| `stad-police.js`, `stad-smeer.js` | logica overzetten | sterren (naar 5), zicht, wegversperring, verstoppen, vluchten, omkoopbare wijkagenten naar `spel/politie.js` |
+| `stad-npc.js`, `stad-volk.js` | inhoud overzetten | soorten, portemonnee, getuigen, straatroof, gesprekken naar `spel/mensen.js`; 72 bewoners naar 36 met rol (`data/bewoners.js`), band blijft |
 | `stad-wijk.js` | overzetten | respect, bazen, taggen, De Kooi; uitbreiden naar 14 wijken (`spel/wijk.js`) |
 | `stad-doen.js` | overzetten | schaal (`zScale`, `witPE`), bankjes, automaten, vissen, uitkijken, dobbelen, optreden, foto (`spel/doen.js`); bakken naar één per blok met eigen tabel per stadsdeel |
 | `stad-leven.js` | overzetten | dagklussen met filter (`spel/dag.js`), prestaties (53), taxi |
-| `stad-geheim.js` | inhoud | 12 geheimen herplaatst, +12 nieuw (`data/geheimen.js`) |
-| `stad-events.js` | inhoud | 4 gebeurtenissen + 10 nieuw (`spel/gebeurtenis.js`) |
-| `stad-race.js` | overzetten | 4 routes naar 6 (`spel/race.js`) |
+| `stad-geheim.js`, `stad-events.js` | inhoud | 12 geheimen herplaatst + 12 nieuw (`data/geheimen.js`); 4 gebeurtenissen + 10 nieuw (`spel/gebeurtenis.js`) |
+| `stad-race.js`, `stad-hond.js` | overzetten | 4 routes naar 6 (`spel/race.js`); hond in update 1, nu in het Maliepark |
 | `stad-vastgoed.js`, `stad-lots.js` | overzetten | kopen via notaris, kavels die groeien (`spel/bezit.js`); Oostland weg |
-| `stad-nieuws.js` | overzetten | De Grachtenbode heet De Stadsbode, berichten als melding |
-| `stad-naam.js` | overzetten | straatnaam, 30 levels, 12 talenten |
-| `stad-hond.js` | overzetten in update 1 | hond, nu in het Maliepark |
+| `stad-nieuws.js`, `stad-naam.js`, `stad-emote.js`, `stad-vak.js` | overzetten | De Grachtenbode wordt De Stadsbode (als melding); straatnaam met 30 levels en 12 talenten; 9 emotes; vakmanschap |
 | `stad-autos.js` | logica overzetten | eigen auto, inbreken, carjacken, werkplaats; tekenwerk nieuw (engine) |
-| `stad-mini.js`, `stad-kraak.js` | vervangen | door het minigame-raamwerk (`MG.play`), met wereldpauze |
-| `stad-vak.js` | overzetten | vakmanschap per klus |
-| `stad-emote.js` | overzetten | 9 emotes |
-| `stad-kit.js` | idee | dialoogkit wordt `ui/gesprek.js` |
+| `stad-mini.js`, `stad-kraak.js`, `stad-kit.js` | vervangen | minigames door `MG.play` met wereldpauze; dialoogkit wordt `ui/gesprek.js` |
 | `stad-ui.js`, `stad-phone.js`, `stad-kaart.js` | **nieuw** | HUD, telefoon en kaart opnieuw (`ui/hud.js`, `ui/telefoon.js`, `ui/kaart.js`); kaartlagen als idee |
 | `stad-keuze.js`, `stad-entry.js` (keuzedeel) | **weg** | keuze Stad/Verhaal en teaser met "Betalen kan nog niet" vervallen; de wissel komt in het klikspel |
 | `stad-binnen.js`, `stad-interieur.js` | concept | blijven van het verhaal; de nieuwe interieurs gebruiken hetzelfde idee (aparte plek in de scène, eigen licht en botsing) in `spel/binnen.js` |
@@ -820,60 +729,31 @@ Alles komt in de eigen map van de nieuwe stad (`public/stad2/`, engine-ontwerp).
 
 ### 12.2 Nieuw
 
-| Bestand | Wat |
-|---|---|
-| `stad2/data/plekken.js` | alle plekken met id, ankerpunten (`p`, `buit`, `bewaker`, `vlucht`), interieur, open-tijden, lidmaatschap |
-| `stad2/data/klussen-stad.js` | per klus-id: vorm, plek, eigen regels (tabel 3.3) |
-| `stad2/data/verhaal.js`, `kroon.js` | 32 verhaalmissies en 12 Kroonklussen als data |
-| `stad2/data/bewoners.js`, `geheimen.js`, `verzamel.js`, `dag.js` | inhoud |
-| `stad2/data/binnen/*.json` | interieurs, gebouwd uit 7 bouwdozen |
-| `stad2/spel/missie.js` | motor: stappen, tussenstand, gezien-meter, uitslag |
-| `stad2/spel/vormen.js` | 19 vormen: `VORM[naam](klus, plek, D) → stappen[]` |
-| `stad2/spel/actie.js` | één actietoets met zichtbare voorrang en keuzerad |
-| `stad2/spel/politie.js`, `bajes.js`, `ziekenhuis.js` | hoofdstuk 6 |
-| `stad2/spel/crew.js`, `voertuig.js`, `snelreis.js`, `bezit.js`, `binnen.js` | hoofdstukken 7 en 8 |
-| `stad2/ui/hud.js`, `paneel.js`, `melding.js`, `telefoon.js`, `kaart.js`, `gesprek.js`, `uitslag.js` | hoofdstuk 10 |
-| `stad2/spel/start.js` | de eerste tien minuten |
+- `stad2/data/`: `plekken.js` (id, ankerpunten `p`, `buit`, `bewaker`, `vlucht`, interieur, openingstijden, lidmaatschap),
+  `klussen-stad.js` (per klus-id vorm, plek en eigen regels uit 3.3), `verhaal.js`, `kroon.js`, `bewoners.js`, `geheimen.js`,
+  `verzamel.js`, `dag.js`, `binnen/*.json` (interieurs uit 7 bouwdozen).
+- `stad2/spel/`: `missie.js` (stappen, tussenstand, gezien-meter, uitslag), `vormen.js` (`VORM[naam](klus, plek, D) → stappen[]`),
+  `actie.js` (één actietoets, zichtbare voorrang, keuzerad), `politie.js`, `bajes.js`, `ziekenhuis.js`, `crew.js`,
+  `voertuig.js`, `snelreis.js`, `bezit.js`, `binnen.js`, `wijk.js`, `mensen.js`, `doen.js`, `dag.js`, `gebeurtenis.js`, `start.js`.
+- `stad2/ui/`: `hud.js`, `paneel.js`, `melding.js`, `telefoon.js`, `kaart.js`, `gesprek.js`, `uitslag.js`.
 
 **Gegevensvorm** (één sleutel in de spelstand, vervangt de 17 losse `S.stad*`; database begint leeg):
 
 ```js
-S.stad = {
-  v: 1,
-  plek:    { x: 1325, z: 410, binnen: null, deel: 'dom' },
-  doel:    'A2',                                   // actieve opdracht, null = vrij
-  missie:  { id: 'A2', stap: 3, cp: 2, data: {}, t0: 0 },   // lopend, met tussenstand
-  verhaal: { A: 1, B: 0, C: 0, F: 0, D: 0 },        // afgerond per lijn
-  dag:     { d: '2026-12-10', lijst: ['vis3', 'heler3', 'bord2'], klaar: [], reeks: 0 },
-  week:    { w: '2026-W50', lijst: [], klaar: [] },
-  wijk:    { lombok: { resp: 12, van: null } },
-  band:    { joop: 10 },
-  crew:    [ { id: 'sanne', rol: 'chauffeur', lv: 1 } ],
-  zak:     [ { soort: 'krat', waarde: 46 } ],      // heelwaar, weg bij arrestatie
-  schuil:  [ 'werfkelders' ],
-  sleutels:[ 'station.kluis12' ],
-  verz:    { koffer: [], kijk: [], vis: {}, tag: [], geheim: [] },
-  naam:    { lv: 1, xp: 0, tal: [] },
-  inst:    { cam: 'schouder', hints: true }
-}
+S.stad = { v: 1,
+  plek: { x: 1325, z: 410, binnen: null, deel: 'dom' }, doel: 'A2',          // doel null = vrij
+  missie: { id: 'A2', stap: 3, cp: 2, data: {}, t0: 0 },                      // lopend, met tussenstand
+  verhaal: { A: 1, B: 0, C: 0, F: 0, D: 0 },                                  // afgerond per lijn
+  dag: { d: '2026-12-10', lijst: ['vis3', 'heler3', 'bord2'], klaar: [], reeks: 0 }, week: { w: '2026-W50', lijst: [], klaar: [] },
+  wijk: { lombok: { resp: 12, van: null } }, band: { joop: 10 }, crew: [{ id: 'sanne', rol: 'chauffeur', lv: 1 }],
+  zak: [{ soort: 'krat', waarde: 46 }], schuil: ['werfkelders'], sleutels: ['station.kluis12'],   // zak = heelwaar
+  verz: { koffer: [], kijk: [], vis: {}, tag: [], geheim: [] }, naam: { lv: 1, xp: 0, tal: [] },
+  inst: { cam: 'schouder', hints: true } }
 S.gezocht = { n: 0, tot: 0, bron: '' }             // gedeeld met het klikspel
 ```
 
-Plek en vorm, voorbeeld:
-
-```js
-PLEK['lombok.yilmaz.achter'] = { deel: 'dom', wijk: 'lombok', p: [1512, 712], binnen: null,
-  buit: [[1515, 716], [1509, 720]], bewaker: [[1530, 705]], vlucht: [[1480, 700]], open: null, lid: 'V' }
-KLUS_STAD.flessen = { vorm: 'graai', plek: 'lombok.yilmaz.achter', bewaker: 'bezorger' }
-VORM.graai = (c, plek, D) => [
-  { s: 'go', p: plek.p },
-  { s: 'wait', tot: 'onbekeken' },
-  { s: 'mini', spel: 'lookout', D },
-  { s: 'carry', n: 1 },
-  { s: 'weg', r: 60 } ]
-```
-
----
+Voorbeeld: `KLUS_STAD.flessen = { vorm: 'graai', plek: 'lombok.yilmaz.achter' }` en `VORM.graai` geeft
+`[go → wait(onbekeken) → mini(lookout, D) → carry(1) → weg(60 m)]`.
 
 ## 13. Fasering
 
@@ -881,43 +761,28 @@ Omvang in bouwersdagen (bd) voor gameplay, inhoud en UI. Engine, modellen en tex
 
 ### 13.1 Lancering: dit moet er zijn om af te voelen
 
-| Onderdeel | Omvang |
-|---|---|
-| Kaartindeling: 14 wijken + 2 HR-gebieden, plekken, routes, verkeer, voetgangersverdeling | 20 bd |
-| Interieurs: 7 bouwdozen, ±30 B-interieurs en ±30 H-interieurs inrichten, 2 reis-sets | 34 bd |
-| Missiemotor, 19 vormen, alle 72 klussen geplaatst, liquidaties, familiemissies | 40 bd |
-| Verhaal: 32 missies (A, B, C, finale, D) met teksten | 48 bd |
-| Kroonklussen (12) | 12 bd |
-| Dag- en weekklussen met filter | 6 bd |
-| Gebeurtenissen (14) | 6 bd |
-| Geheimen: de 12 bestaande herplaatst; verzamelingen (koffers, uitkijk, vissen, tags, album) | 7 bd |
-| Politie 0-5, arrestatie, Politiebureau, Bajes, ziekenhuis | 12 bd |
-| Bezit, schuilplaatsen, garages, kavels | 10 bd |
-| Bewoners (36), voorbijgangers, interactie en keuzerad | 12 bd |
-| Wijken en 14 wijkbazen | 8 bd |
-| Voertuigen: fiets, scooter, auto, sloep, speedboot, jacht, snelreizen (trein, pont, waterbus, taxi, heli als filmpje) | 14 bd |
-| HUD, meldingen, telefoon, kaart, panelen | 18 bd |
-| Eerste tien minuten | 5 bd |
-| Teksten nalopen (eindredactie) | 8 bd |
-| Testen en balans (alle 72 klussen gespeeld op telefoon en desktop) | 15 bd |
-| **Totaal lancering** | **±275 bd** (met 4 bouwers ±14 weken naast de engine) |
+| Onderdeel | bd | Onderdeel | bd |
+|---|---|---|---|
+| Kaartindeling: 14 wijken + 2 HR-gebieden, plekken, routes, verkeer, voetgangersverdeling | 20  | Interieurs: 7 bouwdozen, ±30 B-interieurs en ±30 H-interieurs inrichten, 2 reis-sets | 34  |
+| Missiemotor, 19 vormen, alle 72 klussen geplaatst, liquidaties, familiemissies | 40  | Verhaal: 32 missies (A, B, C, finale, D) met teksten | 48  |
+| Kroonklussen (12) | 12  | Dag- en weekklussen met filter | 6  |
+| Gebeurtenissen (14) | 6  | Geheimen: de 12 bestaande herplaatst; verzamelingen (koffers, uitkijk, vissen, tags, album) | 7  |
+| Politie 0-5, arrestatie, Politiebureau, Bajes, ziekenhuis | 12  | Bezit, schuilplaatsen, garages, kavels | 10  |
+| Bewoners (36), voorbijgangers, interactie en keuzerad | 12  | Wijken en 14 wijkbazen | 8  |
+| Voertuigen: fiets, scooter, auto, sloep, speedboot, jacht, snelreizen (trein, pont, waterbus, taxi, heli als filmpje) | 14  | HUD, meldingen, telefoon, kaart, panelen | 18  |
+| Eerste tien minuten | 5  | Teksten nalopen (eindredactie) | 8  |
+| Testen en balans (alle 72 klussen gespeeld op telefoon en desktop) | 15  | |  |
+| **Totaal lancering** | **±275** | met 4 bouwers ±14 weken naast de engine | |
 
 ### 13.2 Update 1 (±6 weken na de lancering)
 
-| Onderdeel | Omvang |
-|---|---|
-| 12 nieuwe geheimen | 5 bd |
-| Straatraces van 4 naar 6 | 4 bd |
-| Hond (Maliepark) | 3 bd |
-| Tram rijdbaar, motor voor VIP | 6 bd |
-| 2 extra reis-sets (Genève en Londen eigen indeling) | 6 bd |
-| Stadsevenementen die op hetzelfde moment voor iedereen gelden (transport, veiling, razzia) via de server | 12 bd |
+12 nieuwe geheimen (5 bd), straatraces van 4 naar 6 (4 bd), hond (3 bd), tram rijdbaar en motor voor VIP (6 bd), 2 extra
+reis-sets zodat Genève en Londen een eigen indeling krijgen (6 bd), stadsevenementen die voor iedereen op hetzelfde moment
+gelden (transport, veiling, razzia) via de server (12 bd). Samen ±36 bd.
 
 ### 13.3 Later
 
 Seizoen 2 van het verhaal (een nieuwe lijn per stadsdeel), meer Kroonklussen, spelers die elkaar zien in de stad (zie vragen).
-
----
 
 ## Raakvlakken
 

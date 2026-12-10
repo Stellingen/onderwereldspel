@@ -115,6 +115,12 @@
   color-scheme:light;
 }
 
+/* lucht van de illustraties volgt het dagdeel van de speldag, niet het thema */
+:root{--lucht-1:#0F1A2C;--lucht-2:#28304E;--lucht-3:#5B4459;--maan:#F3E7C8}            /* avond, standaard */
+:root[data-dagdeel="nacht"]{--lucht-1:#070C16;--lucht-2:#111A2E;--lucht-3:#22263C}
+:root[data-dagdeel="ochtend"]{--lucht-1:#4D6E95;--lucht-2:#B59AA6;--lucht-3:#F0C79A;--maan:#FFF3D6}
+:root[data-dagdeel="middag"]{--lucht-1:#5E93C2;--lucht-2:#9CC1DA;--lucht-3:#DCE6E4;--maan:#FFFBEA}
+
 /* tekstgrootte als instelling (Jij > Instellingen): alles schaalt mee omdat de schaal in px-tokens staat */
 :root[data-tekst="groot"]{--t-xs:13px;--l-xs:18px;--t-s:15px;--l-s:22px;--t-m:17px;--l-m:24px;--t-l:20px;--l-l:28px}
 

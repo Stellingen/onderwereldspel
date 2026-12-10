@@ -5,9 +5,9 @@ module.exports={
  slots:{
   doel:.96,
   // ingevuld na kalibratie (node slots.js --ijk); zie uit-slots.json
-  suikerbaron:{basisK:1.0209,koopK:0.9858,koopPrijs:100},
-  visdief:{basisK:1.0713,koopPrijs:67},
-  draak:{basisK:1.0704,koopFs:53,koopMunten:42},
+  suikerbaron:{basisK:1.0199,koopK:0.9813,koopPrijs:100},
+  visdief:{basisK:1.0598,koopPrijs:67},
+  draak:{basisK:1.0726,koopFs:53,koopMunten:42},
  },
  mines:{rtp:.97,bommen:[1,3,5,10,15,20,24],maxMult:5000},
  hoogvlieger:{rtp:.97,max:1000,groei:.12,minUit:1.01},   // m(t)=e^(0,12·t), t in seconden

@@ -4,9 +4,7 @@ html:not(.klaar) body>main{visibility:hidden}
 
 /* ---------- Start ---------- */
 .straatbeeld{position:relative;border-radius:var(--r-xl);overflow:hidden;min-height:196px;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);
-  --lucht-1:#0F1A2C;--lucht-2:#28304E;--lucht-3:#5B4459;isolation:isolate}
-:root[data-thema="dag"] .straatbeeld{--lucht-1:#6FA3C9;--lucht-2:#A9C8DC;--lucht-3:#E9D7BF;--maan:#FFF6D8}
-:root[data-thema="dag"] .straatbeeld .ster{display:none}
+  isolation:isolate}
 .straatbeeld__beeld{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .straatbeeld::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,14,20,.86) 0%,rgba(8,14,20,.55) 46%,rgba(8,14,20,0) 75%)}
 .straatbeeld__tekst{padding:var(--s-5);max-width:30ch;color:#F3F1EA}
@@ -32,7 +30,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .vermogen .vermogen__totaal .stat__getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
 .vermogen__totaal{grid-column:1/-1;padding-bottom:var(--s-3);border-bottom:1px solid var(--lijn)}
 .stad-kaart{overflow:hidden;padding:0}
-.stad-kaart__beeld{height:96px;position:relative;--lucht-1:#1A1630;--lucht-2:#3A2E4E;--lucht-3:#7A5260}
+.stad-kaart__beeld{height:96px;position:relative}
 .stad-kaart__beeld svg{width:100%;height:100%}
 .stad-kaart__tekst{padding:var(--s-4)}
 @media (min-width:1024px){
@@ -57,7 +55,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .kans--hoog{color:var(--geld)} .kans--mid{color:var(--messing-tekst)} .kans--laag{color:var(--gezocht)}
 .groep-kop{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-6) 0 var(--s-2);color:var(--tekst-2);font-weight:600;font-size:var(--t-s)}
 .groep-kop .lijn{flex:1;height:1px;background:var(--lijn)}
-.klus-detail__plek{position:relative;height:132px;border-radius:var(--r-l);overflow:hidden;margin-bottom:var(--s-4);--lucht-1:#0F1A2C;--lucht-2:#28304E;--lucht-3:#5B4459}
+.klus-detail__plek{position:relative;height:132px;border-radius:var(--r-l);overflow:hidden;margin-bottom:var(--s-4)}
 .klus-detail__plek svg{width:100%;height:100%}
 .klus-detail__plek .chip{position:absolute;left:var(--s-3);bottom:var(--s-3);background:rgba(10,16,22,.7);color:#E6EAEA}
 .uitkomst{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin:var(--s-4) 0}
@@ -155,7 +153,13 @@ html:not(.klaar) body>main{visibility:hidden}
 .spel{display:flex;flex-direction:column;border-radius:var(--r-l);overflow:hidden;background:var(--vlak);border:1px solid var(--lijn);box-shadow:var(--rand-licht),var(--schaduw-1);text-decoration:none;color:inherit;min-width:0}
 .spel:hover{border-color:var(--lijn-sterk);box-shadow:var(--rand-licht),var(--schaduw-2)}
 .spel__beeld{aspect-ratio:16/10;position:relative;display:grid;place-items:center;overflow:hidden}
-.spel__beeld svg.ico{width:44%;height:auto;max-height:64%;color:rgba(255,255,255,.92);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.spel__beeld svg.ico{width:40%;height:auto;max-height:58%;color:#FFF6E2;position:relative;z-index:1;filter:drop-shadow(0 0 10px rgba(255,236,200,.45)) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+/* lampjesrand en vloerlicht: het casino als plek, niet als knop */
+.spel__beeld::before{content:"";position:absolute;inset:8px;border-radius:10px;
+  background:radial-gradient(circle,rgba(255,226,160,.55) 1.2px,transparent 1.8px) 0 0/12px 12px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:3px;opacity:.7}
+.spel__beeld::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.35))}
+.spel[aria-disabled="true"] .spel__beeld::before{display:none}
 .spel__tekst{padding:var(--s-3)}
 .spel__tekst b{display:block;font-family:var(--f-kop);font-weight:700;font-size:16px;line-height:20px}
 .spel__tekst span{display:block;font-size:12px;color:var(--tekst-2);line-height:16px;margin-top:2px}
@@ -180,12 +184,12 @@ html:not(.klaar) body>main{visibility:hidden}
 @media (min-width:1024px){
   .casino-kop{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
   .spel-raster{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
-  .spel--groot{grid-column:span 2}
-  .spel--groot .spel__beeld{aspect-ratio:auto;flex:1;min-height:160px}
 }
 
 /* ---------- Lidmaatschap ---------- */
-.menukaart{display:grid;gap:var(--s-4);align-items:stretch}
+.menukaart{display:grid;gap:var(--s-5);align-items:stretch}
+/* telefoon: de grote maat eerst, want die wil je zien voor je gaat scrollen */
+@media (max-width:899.98px){.maat--hr{order:-1;margin-top:var(--s-2)}}
 .maat{display:flex;flex-direction:column;padding:var(--s-5);position:relative}
 .maat__kop{display:flex;align-items:center;gap:var(--s-3)}
 .maat__letter{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-kop);font-weight:800;font-size:20px;flex:none;
