@@ -1056,9 +1056,9 @@
     }
     if (kap === 'fade') {
       // zijkant verloopt naar huid (twee banden), bovenop het eigenlijke haar; kroes met een scherpe lijn (line-up)
-      const fadeD = (y0, y1, t) => glad(HP([[-B - 0.5, y1], [-B - 0.6, y0], [-B + 3, y0 - 2], [B - 3, y0 - 2], [B + 0.6, y0], [B + 0.5, y1], [B - 1, y1 + 1.5], [-B + 1, y1 + 1.5]]), true);
-      V.vlak('haar-voor', fadeD(-15, -6, 0), mix(sk.b, ht.b, 0.6), 0.85);
-      V.vlak('haar-voor', fadeD(-7, 0.5, 0), mix(sk.b, ht.b, 0.35), 0.7);
+      // geschoren kap van haarlijn tot kruin in een mengtint, boven de oren donkerder (het verloop naar de huid)
+      V.vlak('haar-voor', glad(HP(schedel(0.3).concat(haarlijnStd(inham, 0.6))), true, 0.85), mix(sk.b, ht.b, 0.42), 0.92);
+      V.vlak('haar-voor', glad(HP(schedel(0.4).filter((p) => p[1] < -8).concat([[B + 0.6, -8], [B - 2.2, -8], [0, -17.5], [-B + 2.2, -8], [-B - 0.6, -8]])), true, 0.85), mix(sk.b, ht.b, 0.72), 0.9);
       const tk = tex === 'kroes' ? 3.4 : tex === 'krullend' ? 3 : 2.4;
       const buiten = [[-B + 0.4, -10], [-B - 0.2, -17], [-B * 0.8 - 0.4, -24.2 - tk * 0.4], [-B * 0.35, -26.6 - tk], [0, -26.9 - tk], [B * 0.35, -26.6 - tk], [B * 0.8 + 0.4, -24.2 - tk * 0.4], [B + 0.2, -17], [B - 0.4, -10]];
       const lijn = tex === 'kroes' ? [[B - 1.8, -10.5, 1], [B - 3.4, -15.4, 1], [0, -16.6], [-B + 3.4, -15.4, 1], [-B + 1.8, -10.5, 1]] : [[B - 1.4, -11], [B - 3.4, -14.6], [0, -16.4], [-B + 3.4, -14.6], [-B + 1.4, -11]];
@@ -1185,23 +1185,25 @@
     const sch = [W2(cx + k.SW - 7, k.yS + 7), W2(cx + k.SW * 0.55, k.yS + 22), W2(cx + 6, k.yS + 30), W2(cx - 6, k.yS + 30), W2(cx - k.SW * 0.55, k.yS + 22), W2(cx - k.SW + 7, k.yS + 7)];
     const d = glad(top.concat(sch), true);
     const inn = [
-      F(ellips(...H(G.dx, 31), 12, 8), sd.d, 0.55),
+      F(ellips(...H(G.dx + 1, 32), 9, 4), sd.d, 0.45),
+
       S(glad([H(-6, 28), W2(cx - 10, k.yS + 12), W2(cx - 4, k.yS + 26)]), sd.s, 1.2, 0.6),
       S(glad([H(8, 28), W2(cx + 14, k.yS + 10), W2(cx + 9, k.yS + 25)]), sd.s, 1.2, 0.65),
       S(glad([W2(cx - k.SW + 10, k.yS + 9), W2(cx - k.SW * 0.5, k.yS + 18), W2(cx - 14, k.yS + 24)]), sd.s, 1, 0.5),
       F(ellips(...H(-B * 0.5, -22), 6, 3), sd.h, 0.45),
     ];
     V.vorm('hoofddoek-om', d, sd, { sx: 5, sy: 2, hx: 1.6, hy: 1, rw: 1.5, in: inn });
-    // rand om het gezicht (hoefijzer): over voorhoofd en wangen, met een zachte schaduw op de huid eronder
-    const buiten = [[-B - 1.8, 15], [-B - 2.6, 0], [-B - 2.2, -12], [-B * 0.72 - 1.6, -22.6], [0, -28.8], [B * 0.72 + 1.6, -22.6], [B + 2.2, -12], [B + 2.6, 0], [B + 1.8, 15]];
-    const binnen = [[B - 1.2, 14, 1], [B - 0.6, 3], [B - 1.6, -8], [B * 0.55, -14.6], [0, -16], [-B * 0.55, -14.6], [-B + 1.6, -8], [-B + 0.6, 3], [-B + 1.2, 14, 1]];
+    // ring om het gezicht en onder de kin door (buiten tegen de klok in, binnen met de klok mee: een gat met nonzero)
+    const om = gezichtOmtrek(G, spec.gezicht);
+    const buiten = [[0, -29], [-B * 0.74 - 1.8, -23], [-B - 2.4, -12], [-B - 2.8, 0], [-om.jx - 2.6, om.jy + 2], [-om.kinW - 2, G.kinY + 3.4], [G.dx, G.kinY + 5.2], [om.kinW + 2, G.kinY + 3.4], [om.jx + 2.6, om.jy + 2], [B + 2.8, 0], [B + 2.4, -12], [B * 0.74 + 1.8, -23]];
+    const binnen = om.P.map(([x, y]) => [x * 0.95, y < -12 ? -15.4 + Math.pow(Math.abs(x) / B, 2) * 4.5 : y + (y > G.kinY - 1 ? 0.8 : 0)]).filter((p, i, r) => i === 0 || Math.abs(p[0] - r[i - 1][0]) + Math.abs(p[1] - r[i - 1][1]) > 0.5);
     const HP = (pts) => pts.map(([x, y, s]) => { const q = H(x, y); if (s) q.push(1); return q; });
-    V.lijn('hoofddoek-rand', glad(HP(binnen), false), sk(T).s, 3, 0.3);
-    const rd = glad(HP(buiten).concat(HP(binnen)), true);
-    V.vorm('hoofddoek', rd, sd, { sx: 3.2, sy: 1.2, hx: 1.4, hy: 0.8, rw: 1.3, lod: lg, lijnD: glad(HP(buiten), false), in: [
+    V.lijn('hoofddoek-rand', glad(HP(binnen), true), sk(T).s, 3.2, 0.32);
+    const rd = glad(HP(buiten), true) + glad(HP(binnen), true);
+    V.vorm('hoofddoek', rd, sd, { sx: 3.2, sy: 1.2, hx: 1.4, hy: 0.8, rw: 1.3, lod: lg, in: [
       S(glad(HP([[-B * 0.5, -21], [0, -24.4], [B * 0.6, -21.4]]), false), sd.s, 1, mid ? 0.55 : 0),
       S(glad(HP([[-B + 0.4, -9], [-B - 0.4, 2], [-B + 0.6, 12]]), false), sd.h, 1, mid ? 0.4 : 0),
-      S(glad(HP(binnen), false), sd.d, 1.6, 0.45),
+      S(glad(HP([[-om.kinW, G.kinY + 1.6], [G.dx, G.kinY + 3], [om.kinW + 1, G.kinY + 1.4]]), false), sd.s, 1.1, mid ? 0.5 : 0),
     ] });
   }
   const sk = (T) => T.huid;

@@ -57,8 +57,9 @@ test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (g
   const verslag = {};
   t.after(async () => { await browser.close(); await server.close(); console.log('# stad2 E1 metingen ' + JSON.stringify(verslag)); });
 
-  await t.test('telefoonprofiel: budget, programma\'s, invoer, contextherstel, kruipen', async () => {
-    const { page, fouten, cdp } = await open(browser, basis, TELEFOON, 4);
+  await t.test('telefoonprofiel: budget, programma\'s, invoer, contextherstel, kruipen', async st => {
+    const { ctx, page, fouten, cdp } = await open(browser, basis, TELEFOON, 4);
+    st.after(() => ctx.close());
     const start = await page.evaluate(() => ({ stand: S2.standNaam, maat: S2.info().maat, basis: S2.programmasBasis, camera: S2.cam.huidige, fps: S2.lus.fps }));
     assert.strictEqual(start.stand, 'midden', 'telefoon begint op stand midden');
     assert.strictEqual(start.maat.w, 390, '390 spelpixels op de korte kant (gebroken schaal)');
@@ -160,14 +161,16 @@ test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (g
     assert.deepStrictEqual(fouten.filter(f => !/GPU stall|GL Driver/.test(f)), [], 'geen fouten in de console');
   });
 
-  await t.test('desktop: stand hoog, muis-kijken in het eerstvolgende beeld, programma\'s gelijk, schermafbeelding', async () => {
-    const { page, fouten } = await open(browser, basis, DESKTOP, 0);
+  await t.test('desktop: stand hoog, muis-kijken in het eerstvolgende beeld, programma\'s gelijk, schermafbeelding', async st => {
+    const { ctx, page, fouten } = await open(browser, basis, DESKTOP, 0);
+    st.after(() => ctx.close());
     const start = await page.evaluate(() => ({ stand: S2.standNaam, maat: S2.info().maat, basis: S2.programmasBasis, camera: S2.cam.huidige }));
     assert.strictEqual(start.stand, 'hoog');
     assert.strictEqual(start.maat.k, 2, 'heel getal k op desktop (720 / 450 → 2)');
     assert.strictEqual(start.camera, 'derde', 'desktop begint in derde persoon');
     // muis slepen (zonder pointer lock in headless): kijken wordt per beeld toegepast
-    await page.evaluate(() => { S2.meten.latentie.length = 0; });
+    // headless levert onder pointer lock geen movementX; de test kijkt daarom met slepen (de terugval zonder lock)
+    await page.evaluate(() => { S2.invoer.wilLock = () => false; S2.meten.latentie.length = 0; });
     await page.mouse.move(640, 360); await page.mouse.down();
     for (let i = 0; i < 6; i++) { await page.mouse.move(640 + (i + 1) * 15, 360 + (i % 2 ? 4 : -4)); await beelden(page, 2); }
     await page.mouse.up();
@@ -185,8 +188,9 @@ test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (g
     assert.deepStrictEqual(fouten.filter(f => !/GPU stall|GL Driver/.test(f)), [], 'geen fouten in de console');
   });
 
-  await t.test('schermafbeelding: telefoon, achter de speler, blauwe uur', async () => {
-    const { page } = await open(browser, basis, TELEFOON, 0);
+  await t.test('schermafbeelding: telefoon, achter de speler, blauwe uur', async st => {
+    const { ctx, page } = await open(browser, basis, TELEFOON, 0);
+    st.after(() => ctx.close());
     await page.evaluate(() => { S2.cam.stand('derde', { direct: true }); S2.cam.st.kijkYaw = Math.PI / 2 + 0.35; S2.zetTijd(21.6); });
     await beelden(page, 4);
     await page.screenshot({ path: BEELD });

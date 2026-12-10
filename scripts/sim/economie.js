@@ -39,7 +39,7 @@ const BUITEN_REGELS = Object.freeze({
     perRang: 1, perRangMax: 19, perConditie: 2,
     bron: '01 §4.1, FEITEN §3.1', wordt: 'gedeeld/bronnen.js (M1-06)'
   }),
-  pot: Object.freeze({ tanks: 2, leeg: 0.6, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
+  pot: Object.freeze({ tanks: 3, leeg: 0.45, verval: 0.5, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
   opkikkers: Object.freeze({
     soorten: Object.freeze([                     // grootste eerst; de wachttijd tot de volgende staat in TIMERS
       Object.freeze({ id: 'sauna', en: 60, perDag: 1 }),
@@ -257,7 +257,9 @@ function stapTijd(sp, t) {
   if (dt <= 0) return;
   const erbij = aanvulling(sp, sp.t, t);
   const max = tank(sp);
-  sp.tel.energieGevangen += Math.max(0, Math.min(erbij, max - sp.e));
+  const gevangen = Math.max(0, Math.min(erbij, max - sp.e));
+  sp.tel.energieGevangen += gevangen;
+  if (sp.B && sp.pot > 0) sp.pot = Math.max(0, sp.pot - sp.B.pot.verval * gevangen);
   if (sp.e + erbij > max) {
     const over = sp.e < max ? sp.e + erbij - max : erbij;
     if (sp.e < max) sp.e = max;
