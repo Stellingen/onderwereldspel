@@ -68,8 +68,13 @@ async function account(c, id) {
 }
 
 // stoel vrijgeven die deze speler heeft (weggaan, wisselen)
+// (eerst zoeken, dan op de sleutel bijwerken: zo vergrendelt dit alleen die ene stoel en geen gat in de index)
 async function stoelVrij(c, id) {
-  await rijen(c, 'UPDATE fam_stoel SET account_id = NULL, sinds = NULL, beschermd_tot = NULL, profiel_rondes = NULL WHERE account_id = ?', [id]);
+  const r = await rijen(c, 'SELECT familie_id, stoel FROM fam_stoel WHERE account_id = ?', [id]);
+  for (const s of r) {
+    await rijen(c, `UPDATE fam_stoel SET account_id = NULL, sinds = NULL, beschermd_tot = NULL, profiel_rondes = NULL
+      WHERE familie_id = ? AND stoel = ? AND account_id = ?`, [s.familie_id, s.stoel, id]);
+  }
 }
 
 async function kies(o, b) {

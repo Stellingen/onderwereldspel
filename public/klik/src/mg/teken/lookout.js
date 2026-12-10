@@ -92,10 +92,14 @@
       staat.minder = minder();
       const P = w.OW.Persoon;
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
-      staat.bustes = figuren(tk.persoon.spec).map(spec => {
+      let lijst = [];
+      try { lijst = figuren(tk.persoon.spec); } catch (e) { lijst = [null, null, null, null]; }
+      staat.bustes = lijst.map(spec => {
+        if (!spec) return { rustig: null, bang: null };
         const b = { rustig: null, bang: null };
         for (const stm of ['rustig', 'bang']) {
-          P.beeld(spec, { beeld: 'buste', maat: Math.round(BUSTE * css), dpr, stemming: stm }).then(bm => { b[stm] = bm; }, () => {});
+          // lukt een buste niet, dan staat er een silhouet (het spel blijft speelbaar)
+          try { P.beeld(spec, { beeld: 'buste', maat: Math.round(BUSTE * css), dpr, stemming: stm }).then(bm => { b[stm] = bm; }, () => {}); } catch (e) { /* silhouet */ }
         }
         return b;
       });

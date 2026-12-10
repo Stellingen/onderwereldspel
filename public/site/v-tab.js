@@ -101,4 +101,12 @@ function uitleg(h, opt) {
     `<div class="uitleg__lijf"><h2>${k}</h2>${tekst}${opt.na || ''}</div></div>`);
 }
 
-module.exports = { tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };
+// Een kaart in een blok van twee (.twee-uitleg): icoon, h2 met eigen anker, alinea’s. b = blok uit een tekstbestand.
+function kaart(h, icoon, b, id) {
+  const tekst = alineas(h, b.tekst, 'blok__tekst');
+  if (!tekst) return '';
+  return `<div class="uitleg uitleg--kaart" id="${id}"><span class="uitleg__icoon">${ico(icoon)}</span>` +
+    `<div class="uitleg__lijf"><h2>${kop(h, b.kop)}</h2>${tekst}</div></div>`;
+}
+
+module.exports = { kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };

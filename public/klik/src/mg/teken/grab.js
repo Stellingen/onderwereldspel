@@ -11,6 +11,7 @@
  * één licht van linksboven, harde schaduw in twee tinten, geen verloop, filter of vervaging, tekst alleen in de lagen.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
+// tekst-check: uitzondering-bestand streepje namen van css-variabelen (--lijn-sterk), geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG;
@@ -43,6 +44,7 @@
 
   let K = null;
   let hij = null;                                   // sprites van het doelwit
+  let vorigeSleutel = '';                           // wat er in het vorige beeld stond (alleen tekenen wat verandert)
 
   function tokens() {
     const root = w.document.documentElement, cs = w.getComputedStyle(root);
@@ -213,6 +215,7 @@
   const teken = {
     voorbereid(tk) {
       K = tokens();
+      vorigeSleutel = '';
       tk.laag('straat', tekenStraat);
       tk.laag('kop', tekenKop);
       tk.laag('gezien', tekenGezien);
@@ -229,10 +232,19 @@
       const bron = tk.telefoon ? 'tik' : 'toets';
       const R = spel.reactie(bron);
       const ls = tk.laag('straat').width / B;
-      g.drawImage(tk.laag('straat'), 0, 0, B, H);
       const k = spel.kijk(t, bron);
       const vorige = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;   // uitslag van de vorige ronde
       const leeftijd = vorige ? t - vorige.t : 0;
+      // alleen tekenen wat beweegt: bij een wissel (of tijdens de vlucht van de tas) het hele doek, tijdens het wegkijken
+      // alleen de balk met het oog (ze liggen op een eigen plaat), en verder niets
+      const sleutel = `${st.fase}|${st.ronde}|${k.fase}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      const beweegt = vorige && leeftijd < 460;
+      if (sleutel === vorigeSleutel && !beweegt) {
+        if (k.fase === 'weg' && !vorige) { balk(g, k.deel, R.precies / R.tot, null, null, false); oog(g, false, K.geld); }
+        return;
+      }
+      vorigeSleutel = sleutel;
+      g.drawImage(tk.laag('straat'), 0, 0, B, H);
       // tas: ligt op de stoel; na een raak vliegt hij in 240 ms naar jou toe
       const kleurTas = TASSEN[(st.ronde + (vorige && st.fase !== 'klaar' ? -1 : 0) + TASSEN.length) % TASSEN.length];
       let tx = TAS.x, ty = TAS.y, tasZien = true;

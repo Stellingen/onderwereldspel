@@ -4,6 +4,7 @@
 // Speler (sessie spel):
 //   GET  /api/lid                       { tier, naam, tot, periodes, proef: {kan, gebruikt, vanafRang, dagen}, betalen, mailLid }
 //   POST /api/lid/proef {opdracht}      de proefweek High roller: 7 dagen, één keer per account, vanaf Sjacheraar
+//                                       → het overzicht van GET plus gestart: {van, tot}
 //   POST /api/lid/mail {aan, opdracht}  "Mail me als het kan" (accounts.mail_lid)
 // Beheer (beheersessie met TOTP, zoals routes/beheer.js; toekennen, intrekken en compensatie ook opnieuw bevestigd):
 //   GET  /api/beheer/lid/:account                        alle periodes van een speler en de stand nu
@@ -76,7 +77,7 @@ function lidRoutes(app, ctx) {
       accountId: req.account.id, sleutel: b.opdracht, herkomst: 'speler', route: 'lid/proef', verzoek: {}, nu: klok()
     }, async o => {
       const p = await lid.startProef(o);
-      return Object.assign({ proef: { van: p.van, tot: p.tot } }, await overzicht(o.c, req.account, o.nu));
+      return Object.assign(await overzicht(o.c, req.account, o.nu), { gestart: { van: p.van, tot: p.tot } });
     });
     res.json(uit.antwoord);
   }));

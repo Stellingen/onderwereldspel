@@ -312,8 +312,8 @@
     const t = TX(), d = doel(k, i), b = pagina.blad;
     const keuze = d.spel ? b.keuze : 'snel';
     const tekst = keuze === 'spel' ? t.blad.knopSpel : t.blad.knopSnel;
-    const extra = d.reden && d.reden.code === 'energie' ? h`<a class="knop" href="/game/jij/trainen" data-nav data-blad-weg>${t.reden.oplossenEnergie}</a>`
-      : d.reden && d.reden.code === 'cel' ? h`<a class="knop" href="/game/bajes" data-nav data-blad-weg>${t.reden.oplossenBajes}</a>` : '';
+    const extra = d.reden && d.reden.code === 'energie' ? h`<a class="knop" href="/game/jij/trainen" data-actie="klus-naar" data-arg="/game/jij/trainen">${t.reden.oplossenEnergie}</a>`
+      : d.reden && d.reden.code === 'cel' ? h`<a class="knop" href="/game/bajes" data-actie="klus-naar" data-arg="/game/bajes">${t.reden.oplossenBajes}</a>` : '';
     return h`${extra}<button type="button" class="knop knop--hoofd knop--groot" data-actie="klus-doe" data-arg="${k.id}"${d.reden ? OW.ruw(' aria-disabled="true" aria-describedby="klus-reden"') : ''}>${tekst}</button>`;
   }
 
@@ -355,7 +355,7 @@
   function bladVoetUitslag(k, i) {
     const t = TX().uitslag, u = pagina.blad.a.uitslag;
     if (u.opgepakt || i.cel) {
-      return h`<a class="knop knop--hoofd knop--groot" href="/game/bajes" data-nav data-blad-weg>${t.bajes}</a>`;
+      return h`<a class="knop knop--hoofd knop--groot" href="/game/bajes" data-actie="klus-naar" data-arg="/game/bajes">${t.bajes}</a>`;
     }
     const volgende = beste(i, k.id);
     const d = doel(k, i);
@@ -609,6 +609,8 @@
       p.actie('klus-doe', id => doeKlus(id));
       p.actie('klus-nog', id => { const i = info(), d = doel(R().misdaden.klus(id), i); if (d.reden && d.reden.code === 'wacht') return; openBlad(id); });
       p.actie('klus-volgende', id => openBlad(id));
+      // een link in het blad (bajes, trainen): eerst het blad dicht, anders blijft het open boven de nieuwe pagina
+      p.actie('klus-naar', pad => { if (!/^\/game\//.test(pad)) return; pagina.mgBezig = false; sluitVenster(); OW.ga(pad); });
 
       // eerst gekozen op Start: meteen het blad (op de telefoon als blad van onderen)
       // na de paginawissel: OW.ga zet de focus eerst op de pagina, daarna pas het blad
@@ -620,11 +622,6 @@
     }
   });
 
-  // een link in het blad (bajes, trainen) sluit eerst het blad: anders blijft het open boven de nieuwe pagina
-  document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('[data-blad-weg]');
-    if (a && pagina.venster) { pagina.mgBezig = false; sluitVenster(); }
-  }, true);
   // van smal naar breed: het blad van onderen dicht, het vaste paneel neemt het over
   if (w.matchMedia) {
     const mq = w.matchMedia('(min-width: 1024px)');

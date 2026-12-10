@@ -133,7 +133,7 @@
     doel('relax', 'training', 'Neem een keer rust', null, 1, { rang: 1 }),
     doel('wit_klusje', 'wit', 'Doe {n} klusjes', 'klusje', 3),
     doel('wit_was', 'wit', 'Was {bedrag} zwart geld wit', 'witwas', 0.3, { rang: 2 }, { geld: true }),
-    doel('zaak_innen', 'wit', 'Haal de opbrengst op bij {n} van je zaken', 'zaak_kas', 2, { rang: 2, zaak: 2 }),
+    doel('zaak_innen', 'wit', 'Haal de opbrengst op bij {n} van je zaken', 'zaak_uniek', 2, { rang: 2, zaak: 2 }),
     doel('bank_rente', 'wit', 'Zet {bedrag} op je spaarrekening', 'bank_stort', 1, { rang: 2 }, { geld: true }),
     doel('hit_1', 'afwisseling', 'Voer een huurmoord uit', 'huurmoord', 1, { rang: 10 }),
     doel('stad_missie', 'afwisseling', 'Doe een missie in de Pixelstad', null, 1, { tier: 1 }),

@@ -127,10 +127,15 @@
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
       const maat = Math.round(ANDER.m * css);
       const eigen = tk.persoon.spec;
-      const ander = andere(eigen);
       staat.ander = {}; staat.jij = {};
-      for (const stm of ['rustig', 'blij', 'boos']) P.beeld(ander, { beeld: 'buste', maat, dpr, stemming: stm }).then(b => { staat.ander[stm] = b; }, () => {});
-      for (const stm of ['rustig', 'blij', 'gespannen']) P.beeld(eigen, { beeld: 'buste', maat, dpr, stemming: stm }).then(b => { staat.jij[stm] = b; }, () => {});
+      // lukt een buste niet, dan tekent beeld() een silhouet (ander) of je sprite van opzij (jij): het spel blijft speelbaar
+      const bouw = (spec, stm, doel) => {
+        try { P.beeld(spec, { beeld: 'buste', maat, dpr, stemming: stm }).then(b => { doel[stm] = b; }, () => {}); } catch (e) { /* terugval */ }
+      };
+      let ander = null;
+      try { ander = andere(eigen); } catch (e) { ander = null; }
+      if (ander) for (const stm of ['rustig', 'blij', 'boos']) bouw(ander, stm, staat.ander);
+      for (const stm of ['rustig', 'blij', 'gespannen']) bouw(eigen, stm, staat.jij);
 
       tk.laag('achter', g => {
         g.fillStyle = K.bg; g.fillRect(0, 0, B, H);
@@ -181,6 +186,10 @@
       const stmA = uitslag ? (goed ? 'blij' : 'boos') : s.stemming < 0 ? 'boos' : 'rustig';
       const bA = staat.ander[stmA] || staat.ander.rustig;
       if (bA) g.drawImage(bA, ANDER.x + 4, ANDER.y + 4, ANDER.m - 8, ANDER.m - 8);
+      else {
+        g.fillStyle = K.lijnSterk; g.beginPath(); g.arc(ANDER.x + 66, ANDER.y + 56, 24, 0, Math.PI * 2); g.fill();
+        g.fillRect(ANDER.x + 30, ANDER.y + 88, 72, 40);
+      }
       let ballon = null;
       if (uitslag) {
         const i = (uitslag.ronde || 0) % 2;
@@ -199,10 +208,13 @@
       const rest = s.fase === 'ronde' && !s.zonderKlok ? Math.max(0, Math.min(1, (s.einde - t) / s.antwoordMs)) : 1;
       const stmJ = uitslag ? (goed ? 'blij' : 'gespannen') : rest < 0.35 ? 'gespannen' : 'rustig';
       const bJ = staat.jij[stmJ] || staat.jij.rustig;
-      if (bJ) {
-        g.drawImage(bJ, JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8);
-        teken.jij = [JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8];
+      if (bJ) g.drawImage(bJ, JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8);
+      else if (tk.persoon) {
+        g.save(); g.beginPath(); g.rect(JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8); g.clip();
+        tk.persoon.teken(g, 'zij:0', JIJ.x + JIJ.m / 2, JIJ.y + 300, 300);
+        g.restore();
       }
+      teken.jij = [JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8];
       if (uitslag && uitslag.gekozen != null) g.drawImage(bt.mijn[uitslag.gekozen], MIJN.x + 12, MIJN.y + 10, MIJN.b - 24, MIJN.h - 20);
       else if (s.fase === 'ronde') {                          // jij denkt na: drie puntjes
         for (let i = 0; i < 3; i++) { g.fillStyle = K.tekst2; g.fillRect(MIJN.x + 80 + i * 14, MIJN.y + MIJN.h / 2 - 3, 6, 6); }
@@ -252,7 +264,8 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    // het raamwerk zet je personage klaar (spec en sprite); in beeld staat de buste uit Persoon.beeld
-    persoon: { rijen: ['staan'], hoogte: 96 }
+    // het raamwerk zet je personage klaar (spec en sprite van opzij); in beeld staat de buste uit Persoon.beeld, de sprite
+    // alleen als die buste er niet is
+    persoon: { rijen: ['zij'], hoogte: 300 }
   });
 })(globalThis);

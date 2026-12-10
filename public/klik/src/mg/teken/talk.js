@@ -12,6 +12,7 @@
  * linksboven, harde schaduw in twee tinten, geen verloop, filter of vervaging.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk en css-waarden (translate(-50%)), geen spelerstekst
+// tekst-check: uitzondering-bestand streepje namen van css-variabelen (--lijn-sterk), geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG;
@@ -188,10 +189,11 @@
     const v = fase === 'ronde' ? st.vraag : terug ? terug.vraag : null;
     const zet = (el, t) => { if (el.textContent !== t) el.textContent = t; };
     if (!v) {
-      zet(dom.chip, '…'); zet(dom.wie, 'Je gesprekspartner'); zet(dom.zin, 'Hij kijkt je aan.');
+      dom.chip.style.display = 'none'; zet(dom.wie, 'Je gesprekspartner'); zet(dom.zin, 'Hij kijkt je aan.');
       for (const k of dom.knoppen) k.k.style.visibility = 'hidden';
       return;
     }
+    dom.chip.style.display = '';
     zet(dom.chip, v.woord);
     if (terug) {
       const goed = terug.soort === 'raak';

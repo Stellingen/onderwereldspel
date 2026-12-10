@@ -12,6 +12,7 @@
  * diepste tint. Geen verloop, filter of vervaging; tekst alleen in de lagen.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
+// tekst-check: uitzondering-bestand streepje namen van css-variabelen (--lijn-sterk), geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG;
@@ -201,7 +202,7 @@
     }
   }
 
-  const SCHUIF_MS = 120;              // zo lang blijven de lampen stilstaan na een raak, dan loop je door
+  const SCHUIF_MS = 200;              // zo lang blijven de lampen stilstaan na een raak, dan loop je door
 
   const teken = {
     voorbereid(tk) {
