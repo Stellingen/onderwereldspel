@@ -48,7 +48,8 @@ img,svg{display:block;max-width:100%}
   padding-top:env(safe-area-inset-top,0px)}
 .hud__rij{height:var(--hud-h);display:flex;align-items:center;gap:6px;padding:0 var(--s-3) 0 var(--s-3);max-width:calc(var(--inhoud-max) + 64px);margin:0 auto}
 .hud__portret{position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center}
-.hud__portret svg.pop{width:36px;height:36px;border-radius:50%;background:var(--vlak-3);overflow:hidden}
+.hud__portret .pop{width:36px;height:36px;border-radius:50%;background:var(--vlak-3);overflow:hidden;display:block}
+.hud__portret .pop svg{width:100%;height:100%}
 .hud__ring{position:absolute;inset:0;transform:rotate(-90deg)}
 .hud__ring circle{fill:none;stroke-width:3}
 .hud__ring .ring-bg{stroke:var(--vlak-3)} .hud__ring .ring-v{stroke:var(--messing);stroke-linecap:round}
@@ -64,6 +65,7 @@ img,svg{display:block;max-width:100%}
 .hud__gezocht .sterren{gap:1px}
 .hud__vak--bel{margin-left:auto;width:var(--raak);justify-content:center;padding:0;position:relative}
 .hud__alleen-breed{display:none}
+.hud__alleen-smal{display:block}
 
 .doelstrook{display:flex;align-items:center;gap:var(--s-3);min-height:var(--raak);padding:6px var(--s-4);text-decoration:none;color:inherit;
   border-top:1px solid var(--lijn);max-width:calc(var(--inhoud-max) + 64px);margin:0 auto}
@@ -101,11 +103,13 @@ img,svg{display:block;max-width:100%}
 
   .hud__rij{height:68px;gap:var(--s-2);padding:0 var(--s-8)}
   .hud__portret{width:48px;height:48px}
-  .hud__portret svg.pop{width:40px;height:40px}
+  .hud__portret .pop{width:40px;height:40px}
   .hud__rang{display:flex;flex-direction:column;line-height:1.15;margin-right:var(--s-4)}
   .hud__rang b{font-family:var(--f-kop);font-size:16px}
   .hud__rang small{font-size:12px;color:var(--tekst-3)}
   .hud__alleen-breed{display:flex}
+  small.hud__alleen-breed{display:block}
+  .hud__alleen-smal{display:none}
   .hud__geld{flex:0 0 auto}
   .hud__vak{padding:0 var(--s-3);border-left:1px solid var(--lijn);border-radius:0;min-height:40px}
   .hud__vak:hover{border-radius:var(--r-m)}

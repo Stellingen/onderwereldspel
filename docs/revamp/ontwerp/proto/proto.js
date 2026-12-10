@@ -30,16 +30,16 @@
   const H = window.HUD || {};
   const hud = `<header class="hud">
     <div class="hud__rij">
-      <a class="hud__portret" href="karakter.html" aria-label="Jouw personage, ${H.rang || 'Loopjongen'}, ${Math.round((H.xp || .68) * 100)} procent naar de volgende rang">${ring(H.xp || .68)}<svg class="pop" viewBox="0 0 36 36"><use href="#pop-borst"/></svg></a>
-      <div class="hud__rang"><b>${H.rang || 'Loopjongen'}</b><small>${H.naam || 'Kees de Mol'}</small></div>
-      <a class="hud__vak hud__geld" href="bank.html" aria-label="Contant geld">${ic('geld', 'ico kleur-geld')}<span class="hud__waarde"><b class="getal">${H.geld || '€ 12.450'}</b><small>zwart ${H.zwart || '€ 3.100'}</small></span></a>
+      <a class="hud__portret" href="karakter.html" aria-label="Jouw personage, ${H.rang || 'Sjacheraar'}, ${Math.round((H.xp || .58) * 100)} procent naar de volgende rang">${ring(H.xp || .58)}<span class="pop" data-persoon="buste"></span></a>
+      <div class="hud__rang"><b>${H.rang || 'Sjacheraar'}</b><small>${H.naam || 'Kees de Mol'}</small></div>
+      <a class="hud__vak hud__geld" href="bank.html" aria-label="Contant, zwart geld">${ic('geld', 'ico kleur-zwart')}<span class="hud__waarde"><b class="getal">${H.zwart || '€ 3.100'}</b><small class="hud__alleen-smal">bank ${H.bank || '€ 80.000'}</small><small class="hud__alleen-breed">contant</small></span></a>
       <a class="hud__vak hud__alleen-breed" href="bank.html">${ic('bank', 'ico kleur-bank')}<span class="hud__waarde"><b class="getal">${H.bank || '€ 80.000'}</b><small>op de bank</small></span></a>
-      <button class="hud__vak hud__energie" aria-label="Energie ${H.en || 84} van 100, vol over 16 minuten">${ic('energie', 'ico kleur-energie')}<span class="hud__waarde"><b class="getal">${H.en || 84}<small style="display:inline;font-size:12px">/100</small></b><span class="meter meter--dun meter--energie"><i style="--w:${H.en || 84}%"></i></span></span></button>
+      <button class="hud__vak hud__energie" aria-label="Energie ${H.en || 112} van 156, vol over 44 minuten">${ic('energie', 'ico kleur-energie')}<span class="hud__waarde"><b class="getal">${H.en || 112}<small style="display:inline;font-size:12px">/156</small></b><span class="meter meter--dun meter--energie"><i style="--w:72%"></i></span></span></button>
       <button class="hud__vak hud__gezocht" aria-label="Gezocht: ${H.gz || 1} van 5">${ic('gezocht', 'ico ' + ((H.gz || 1) ? 'kleur-gezocht' : 'kleur-3'))}<span class="hud__waarde"><span class="sterren">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= (H.gz ?? 1) ? 'aan' : ''}"></i>`).join('')}</span><small class="hud__alleen-breed" style="display:${innerWidth >= 1024 ? 'block' : 'none'}">${(H.gz ?? 1) ? 'licht gezocht' : 'niemand zoekt je'}</small></span></button>
-      <a class="hud__doel" href="#">${ic('doel', 'ico doelstrook__ico')}<span class="doelstrook__tekst"><b>${H.doel || 'Word Straatschoffie'}</b> <span>${H.doelSub || 'nog 160 XP'}</span><span class="meter meter--dun meter--messing"><i style="--w:${(H.doelP || .68) * 100}%"></i></span></span>${ic('pijl-r', 'ico kleur-3')}</a>
+      <a class="hud__doel" href="#">${ic('doel', 'ico doelstrook__ico')}<span class="doelstrook__tekst"><b>${H.doel || 'Word Dief'}</b> <span>${H.doelSub || 'nog 380 XP'}</span><span class="meter meter--dun meter--messing"><i style="--w:${(H.doelP || .58) * 100}%"></i></span></span>${ic('pijl-r', 'ico kleur-3')}</a>
       <button class="hud__vak hud__vak--bel" aria-label="Meldingen, 3 nieuw" data-open="postvak">${ic('bel')}<span class="badge">3</span></button>
     </div>
-    <a class="doelstrook" href="#">${ic('doel', 'ico doelstrook__ico')}<span class="doelstrook__tekst"><b>${H.doel || 'Word Straatschoffie'}</b> <span>nog 160 XP</span><span class="meter meter--dun meter--messing"><i style="--w:${(H.doelP || .68) * 100}%"></i></span></span>${ic('pijl-r', 'ico kleur-3')}</a>
+    <a class="doelstrook" href="#">${ic('doel', 'ico doelstrook__ico')}<span class="doelstrook__tekst"><b>${H.doel || 'Word Dief'}</b> <span>nog 380 XP</span><span class="meter meter--dun meter--messing"><i style="--w:${(H.doelP || .58) * 100}%"></i></span></span>${ic('pijl-r', 'ico kleur-3')}</a>
   </header>`;
 
   const tab = `<nav class="tabbalk" aria-label="Hoofdmenu">${NAV.map(g => `<a class="tabbalk__knop" href="${g.href}"${g.id === plek ? ' aria-current="page"' : ''}>${ic(g.ico)}${g.naam}${g.id === 'straat' ? '<span class="tabbalk__stip" aria-label="klaar"></span>' : ''}</a>`).join('')}</nav>`;
@@ -49,14 +49,14 @@
     <div class="blad__inhoud" style="padding:0"><div class="postvak">
       <div class="postvak__dag">Vandaag</div>
       <ul class="lijst" style="border-radius:0;border-left:0;border-right:0;box-shadow:none">
-        <li><a class="rij is-nieuw" href="#"><span class="rij__icoon rij__icoon--geld">${ic('zaak')}</span><span class="rij__tekst"><span class="rij__titel">Je zaken betaalden uit</span><span class="rij__sub">Wasserette De Witte Was en de snackbar</span></span><span class="rij__meta"><b class="kleur-geld">+ € 1.840</b><span class="kleur-3">10:00</span></span></a></li>
+        <li><a class="rij is-nieuw" href="#"><span class="rij__icoon rij__icoon--geld">${ic('zaak')}</span><span class="rij__tekst"><span class="rij__titel">De kas van de snackbar is vol</span><span class="rij__sub">Haal hem op voor er niets meer bij kan</span></span><span class="rij__meta"><b class="kleur-geld">€ 1.840</b><span class="kleur-3">10:00</span></span></a></li>
         <li><a class="rij is-nieuw" href="#"><span class="rij__icoon rij__icoon--messing">${ic('halter')}</span><span class="rij__tekst"><span class="rij__titel">Training klaar</span><span class="rij__sub">Vingervlugheid is nu level 4</span></span><span class="rij__meta"><span class="kleur-3">09:42</span></span></a></li>
-        <li><a class="rij is-nieuw" href="#"><span class="rij__icoon rij__icoon--gezocht">${ic('boeien')}</span><span class="rij__tekst"><span class="rij__titel">Bijna gepakt bij de Albert Cuyp</span><span class="rij__sub">Je ontsnapte, maar ze kennen je gezicht</span></span><span class="rij__meta"><span class="kleur-3">09:15</span></span></a></li>
+        <li><a class="rij is-nieuw" href="#"><span class="rij__icoon rij__icoon--gezocht">${ic('boeien')}</span><span class="rij__tekst"><span class="rij__titel">Controle op de Albert Cuyp</span><span class="rij__sub">Je werkte mee: € 160 boete, hitte omlaag</span></span><span class="rij__meta"><span class="kleur-3">09:15</span></span></a></li>
       </ul>
       <div class="postvak__dag">Gisteren</div>
       <ul class="lijst" style="border-radius:0;border-left:0;border-right:0;box-shadow:none">
-        <li><a class="rij" href="#"><span class="rij__icoon rij__icoon--messing">${ic('ster')}</span><span class="rij__tekst"><span class="rij__titel">Nieuwe rang: Loopjongen</span><span class="rij__sub">Drie nieuwe klussen in de Pijp</span></span><span class="rij__meta"><span class="kleur-3">22:10</span></span></a></li>
-        <li><a class="rij" href="#"><span class="rij__icoon">${ic('familie')}</span><span class="rij__tekst"><span class="rij__titel">De Nieuwe Garde zoekt mensen</span><span class="rij__sub">Vanaf Straatschoffie kun je solliciteren</span></span><span class="rij__meta"><span class="kleur-3">18:33</span></span></a></li>
+        <li><a class="rij" href="#"><span class="rij__icoon rij__icoon--messing">${ic('ster')}</span><span class="rij__tekst"><span class="rij__titel">Nieuwe rang: Sjacheraar</span><span class="rij__sub">Auto stelen, crypto en deposito's zijn open</span></span><span class="rij__meta"><span class="kleur-3">22:10</span></span></a></li>
+        <li><a class="rij" href="#"><span class="rij__icoon">${ic('familie')}</span><span class="rij__tekst"><span class="rij__titel">De Nieuwe Garde wil je spreken</span><span class="rij__sub">Solliciteer bij Familie</span></span><span class="rij__meta"><span class="kleur-3">18:33</span></span></a></li>
       </ul>
     </div></div></section></template>`;
 
@@ -83,6 +83,8 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('.laag:last-of-type')?.remove(); });
     if (!q.has('melding')) document.querySelectorAll('.meldingen').forEach(m => m.hidden = true);
     if (q.get('open')) document.querySelector(`[data-open="${q.get('open')}"]`)?.click();
+    let n = 0;
+    document.querySelectorAll('[data-persoon]').forEach(el => { el.innerHTML = Persoon.svg(KEES, { beeld: el.dataset.persoon, id: 'p' + (n++) + '_' }); el.querySelector('svg').setAttribute('aria-hidden', 'true'); });
     document.documentElement.classList.add('klaar');
   }
   laad();

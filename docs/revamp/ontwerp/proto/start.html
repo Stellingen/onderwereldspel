@@ -11,11 +11,11 @@
 
   <section class="straatbeeld" aria-label="Jouw straat">
     <svg class="straatbeeld__beeld" aria-hidden="true"><use href="#gevels"/></svg>
-    <svg class="straatbeeld__pop" viewBox="20 0 120 424" aria-hidden="true"><use href="#pop-g"/></svg>
+    <div class="straatbeeld__pop" data-persoon="heel"></div>
     <div class="straatbeeld__tekst">
       <h1>Goedemiddag, Kees.</h1>
-      <p>Je bent vrij en de wijk is rustig. Over 16 minuten zit je energie weer vol.</p>
-      <div class="straatbeeld__chips"><span class="chip"><svg class="ico"><use href="#i-klok"/></svg>Speldag 3, middag</span><span class="chip"><svg class="ico"><use href="#i-start"/></svg>Kamer in de Pijp</span></div>
+      <p>Je bent vrij en de wijk is rustig. Je hebt energie voor een stuk of tien klussen.</p>
+      <div class="straatbeeld__chips"><span class="chip"><svg class="ico"><use href="#i-klok"/></svg>Dag 3, avond</span><span class="chip"><svg class="ico"><use href="#i-start"/></svg>Kamer in de Pijp</span></div>
     </div>
   </section>
 
@@ -24,12 +24,12 @@
       <section class="kaart kaart--ruim nu-doen" aria-labelledby="nd-t">
         <div class="nu-doen__kop">
           <span class="rij__icoon rij__icoon--messing"><svg class="ico ico--l"><use href="#i-masker"/></svg></span>
-          <div><h2 id="nd-t" class="kaart__titel">Doe een klus</h2><p class="kaart__sub">Je hebt 84 energie. Deze past nu het best bij jou.</p></div>
+          <div><h2 id="nd-t" class="kaart__titel">Doe een klus</h2><p class="kaart__sub">Deze levert nu het meest op per energiepunt.</p></div>
         </div>
         <div class="klus-mini">
           <span class="rij__icoon"><svg class="ico"><use href="#i-auto"/></svg></span>
-          <div class="klus-mini__tekst"><b>Fietsen jatten bij Centraal</b>
-            <div class="feiten"><span class="kans--hoog"><svg class="ico"><use href="#i-kans"/></svg>62% kans</span><span><svg class="ico"><use href="#i-zak"/></svg>€ 80 tot € 140</span><span><svg class="ico"><use href="#i-energie"/></svg>8</span></div>
+          <div class="klus-mini__tekst"><b>Autokraak in de parkeergarage</b>
+            <div class="feiten"><span class="kans--hoog"><svg class="ico"><use href="#i-kans"/></svg>70% kans</span><span><svg class="ico"><use href="#i-zak"/></svg>€ 120 tot € 250</span><span><svg class="ico"><use href="#i-energie"/></svg>8</span></div>
           </div>
         </div>
         <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="misdaden.html?open=klus">Doe deze klus</a><a class="knop knop--groot" href="misdaden.html">Alle klussen</a></div>
@@ -39,16 +39,16 @@
         <div class="sectie__kop"><h2 id="kl-t">Klaar voor je</h2></div>
         <ul class="lijst">
           <li><div class="rij"><span class="rij__icoon rij__icoon--messing"><svg class="ico"><use href="#i-halter"/></svg></span><span class="rij__tekst"><span class="rij__titel">Training afgerond</span><span class="rij__sub">Vingervlugheid gaat naar level 4</span></span><button class="knop knop--klein knop--geld">Ophalen</button></div></li>
-          <li><div class="rij"><span class="rij__icoon rij__icoon--geld"><svg class="ico"><use href="#i-zaak"/></svg></span><span class="rij__tekst"><span class="rij__titel">Kas van de snackbar</span><span class="rij__sub">€ 1.840 zwart ligt klaar</span></span><button class="knop knop--klein knop--geld">Ophalen</button></div></li>
-          <li><a class="rij" href="#"><span class="rij__icoon"><svg class="ico"><use href="#i-auto"/></svg></span><span class="rij__tekst"><span class="rij__titel">Auto zoeken</span><span class="rij__sub">Je kunt weer de straat op</span></span><span class="teller teller--klaar">Nu</span><svg class="ico rij__pijl"><use href="#i-pijl-r"/></svg></a></li>
+          <li><div class="rij"><span class="rij__icoon rij__icoon--geld"><svg class="ico"><use href="#i-zaak"/></svg></span><span class="rij__tekst"><span class="rij__titel">Kas van de snackbar</span><span class="rij__sub">€ 1.840 voor je bankrekening</span></span><button class="knop knop--klein knop--geld">Ophalen</button></div></li>
+          <li><a class="rij" href="#"><span class="rij__icoon rij__icoon--messing"><svg class="ico"><use href="#i-doel"/></svg></span><span class="rij__tekst"><span class="rij__titel">Dagdoel bijna af</span><span class="rij__sub">Doe nog 1 klus met Goed of beter</span></span><span class="teller">5 van 6</span><svg class="ico rij__pijl"><use href="#i-pijl-r"/></svg></a></li>
         </ul>
       </section>
 
       <section aria-labelledby="lp-t">
         <div class="sectie__kop"><h2 id="lp-t">Loopt nog</h2></div>
         <ul class="lijst">
-          <li><div class="rij"><span class="rij__icoon rij__icoon--energie"><svg class="ico"><use href="#i-deposito"/></svg></span><span class="rij__tekst"><span class="rij__titel">Deposito van € 20.000</span><span class="rij__sub">Levert € 1.600 op</span></span><span class="rij__meta"><span class="teller"><svg class="ico"><use href="#i-klok"/></svg>3 u 12 min</span></span></div></li>
-          <li><div class="rij"><span class="rij__icoon rij__icoon--zwart"><svg class="ico"><use href="#i-witwassen"/></svg></span><span class="rij__tekst"><span class="rij__titel">Wasserette wast € 2.500</span><span class="rij__sub">Je krijgt € 2.125 wit terug</span></span><span class="rij__meta"><span class="teller"><svg class="ico"><use href="#i-klok"/></svg>41 min</span></span></div></li>
+          <li><div class="rij"><span class="rij__icoon rij__icoon--energie"><svg class="ico"><use href="#i-deposito"/></svg></span><span class="rij__tekst"><span class="rij__titel">Deposito van € 20.000</span><span class="rij__sub">Levert € 240 op, na bronheffing</span></span><span class="rij__meta"><span class="teller"><svg class="ico"><use href="#i-klok"/></svg>2 d 4 u</span></span></div></li>
+          <li><div class="rij"><span class="rij__icoon rij__icoon--zwart"><svg class="ico"><use href="#i-witwassen"/></svg></span><span class="rij__tekst"><span class="rij__titel">Wasserette wast € 2.500</span><span class="rij__sub">€ 2.125 komt op je bankrekening</span></span><span class="rij__meta"><span class="teller"><svg class="ico"><use href="#i-klok"/></svg>41 min</span></span></div></li>
         </ul>
       </section>
     </div>
@@ -57,18 +57,18 @@
       <section class="kaart kaart--ruim" aria-labelledby="vm-t">
         <div class="sectie__kop" style="margin-bottom:var(--s-4)"><h2 id="vm-t" class="kaart__titel">Je geld</h2><a href="bank.html">Naar de bank</a></div>
         <div class="vermogen">
-          <div class="stat vermogen__totaal"><span class="stat__label">Alles bij elkaar</span><span class="stat__getal stat__getal--groot getal">€ 95.550</span><span class="stat__extra"><span class="kleur-geld">+ € 412</span> per uur uit rente en zaken</span></div>
-          <div class="stat"><span class="stat__label">Contant, wit</span><span class="stat__getal getal kleur-geld">€ 12.450</span></div>
+          <div class="stat vermogen__totaal"><span class="stat__label">Alles bij elkaar</span><span class="stat__getal stat__getal--groot getal">€ 95.549</span><span class="stat__extra"><span class="kleur-geld">+ € 2.310</span> per dag uit rente en zaken</span></div>
           <div class="stat"><span class="stat__label">Contant, zwart</span><span class="stat__getal getal kleur-zwart">€ 3.100</span></div>
+          <div class="stat"><span class="stat__label">In je kluis</span><span class="stat__getal getal kleur-zwart">€ 0</span></div>
           <div class="stat"><span class="stat__label">Op de bank</span><span class="stat__getal getal kleur-bank">€ 80.000</span></div>
-          <div class="stat"><span class="stat__label">Belegd</span><span class="stat__getal getal">€ 0</span></div>
+          <div class="stat"><span class="stat__label">Belegd</span><span class="stat__getal getal">€ 12.449</span></div>
         </div>
       </section>
 
       <section class="kaart kaart--ruim" aria-labelledby="rg-t">
-        <div class="kaart__kop"><span class="rij__icoon rij__icoon--messing"><svg class="ico"><use href="#i-ster"/></svg></span><div style="flex:1"><h2 id="rg-t" class="kaart__titel">Loopjongen, level 4 van 5</h2><p class="kaart__sub">Straatschoffie opent drie klussen en de wapenwinkel.</p></div></div>
-        <div class="meter__rij"><span>340 van 500 XP</span><b>68%</b></div>
-        <div class="meter meter--messing"><i style="--w:68%"></i></div>
+        <div class="kaart__kop"><span class="rij__icoon rij__icoon--messing"><svg class="ico"><use href="#i-ster"/></svg></span><div style="flex:1"><h2 id="rg-t" class="kaart__titel">Sjacheraar, level 3 van 5</h2><p class="kaart__sub">Als Dief kun je naar de woekeraar en stelen met papieren.</p></div></div>
+        <div class="meter__rij"><span>1.420 van 1.800 XP</span><b>58%</b></div>
+        <div class="meter meter--messing"><i style="--w:58%"></i></div>
       </section>
 
       <a class="kaart kaart--klik stad-kaart" href="#">
@@ -79,9 +79,10 @@
     </div>
   </div>
 
-  <div class="meldingen" aria-live="polite"><div class="melding melding--winst"><span class="melding__ico"><svg class="ico"><use href="#i-zak"/></svg></span><span class="melding__tekst"><b>Gelukt: € 112 buit</b><span>Fietsen jatten bij Centraal. +14 XP</span></span><button class="knop knop--stil knop--icoon" aria-label="Sluiten" style="min-height:32px;width:32px"><svg class="ico ico--s"><use href="#i-kruis"/></svg></button></div></div>
+  <div class="meldingen" aria-live="polite"><div class="melding melding--winst"><span class="melding__ico"><svg class="ico"><use href="#i-zak"/></svg></span><span class="melding__tekst"><b>Goed gespeeld: € 214 buit</b><span>Autokraak in de parkeergarage, + 11 XP</span></span><button class="knop knop--stil knop--icoon" aria-label="Sluiten" style="min-height:32px;width:32px"><svg class="ico ico--s"><use href="#i-kruis"/></svg></button></div></div>
 </div>
 </main>
+<script src="persoon.js"></script>
 <script src="proto.js"></script>
 </body>
 </html>

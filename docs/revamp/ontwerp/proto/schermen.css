@@ -10,7 +10,8 @@ html:not(.klaar) body>main{visibility:hidden}
 .straatbeeld__tekst{padding:var(--s-5);max-width:30ch;color:#F3F1EA}
 .straatbeeld__tekst h1{font-size:26px;line-height:30px;font-weight:800}
 .straatbeeld__tekst p{margin-top:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
-.straatbeeld__pop{position:absolute;right:4%;bottom:-4px;height:96%;width:auto;filter:drop-shadow(0 0 1px rgba(255,226,160,.9)) drop-shadow(0 0 14px rgba(255,210,130,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.straatbeeld__pop svg,.paspop__figuur svg{height:100%;width:auto;display:block}
+.straatbeeld__pop{position:absolute;right:4%;bottom:-6px;height:100%;filter:drop-shadow(0 0 1px rgba(255,226,160,.9)) drop-shadow(0 0 14px rgba(255,210,130,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .straatbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--s-3)}
 .straatbeeld .chip{background:rgba(10,16,22,.65);color:#E6EAEA;backdrop-filter:none}
 

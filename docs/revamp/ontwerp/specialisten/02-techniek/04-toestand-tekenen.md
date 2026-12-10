@@ -8,39 +8,31 @@ handlers** en **een overzetpad in niveaus** waarmee elke pagina op dag één al 
 
 ## 1. Beste praktijk
 
-1. **Eén stand, acties, selectors die na elke actie opnieuw lopen.** Redux doet precies dit: `useSelector` draait na elke
-   actie opnieuw en tekent alleen als de uitkomst anders is (vergelijking op waarde of verwijzing). Dat is het "sleutel"-model
-   van het concept, en het werkt met code die `S.x` gewoon leest. [React Redux, Hooks](https://react-redux.js.org/api/hooks);
-   [Redux, Computing derived data](https://redux.js.org/recipes/computingderiveddata) (afgeleide waarden één keer rekenen).
-2. **Signals** (fijnmazig, automatisch afhankelijkheden volgen) zijn sneller, maar werken alleen als álle lezingen via
-   signals gaan. Met 2 MB code die `S.cash` direct leest is dat een herschrijving. Afgewezen voor nu.
-   [Preact, Introducing Signals](https://preactjs.com/blog/introducing-signals/)
-3. **Strangler fig**: oud en nieuw draaien naast elkaar achter één ingang; je vervangt stuk voor stuk en elk tussenstadium
-   is leverbaar. [Fowler, Strangler Fig](https://www.martinfowler.com/bliki/StranglerFigApplication.html);
-   [Microsoft, Strangler Fig pattern](https://learn.microsoft.com/azure/architecture/patterns/strangler-fig)
-4. **HTML-string morphen in plaats van vervangen**: de nieuwe string wordt geparset en tegen de bestaande DOM gelegd;
-   knopen die passen blijven staan, dus focus, selectie, scroll en een half ingedrukte knop overleven. Zo werkt htmx sinds
-   versie 2 met idiomorph. [idiomorph README](https://unpkg.com/idiomorph@0.7.4/README.md);
-   [htmx, Morphing](https://four.htmx.org/docs/morphing-swaps-guide)
-5. **Templates met vaste delen**: lit-html parset een template één keer en werkt daarna alleen de ingevulde waarden bij.
-   Wij nemen het idee over (escapen in de tag, ruwe HTML alleen expliciet), niet de bibliotheek.
-   [Lit, Templates overview](https://lit.dev/docs/templates/overview/)
-6. **Gebeurtenis-delegatie**: één luisteraar hoog in de boom, `closest('[data-…]')`, gedrag beschreven in attributen.
-   Stimulus (Hotwire) bouwt er een heel raamwerk op met `data-action`. [javascript.info, Event delegation](https://javascript.info/event-delegation);
-   [Stimulus, Actions](https://stimulus.hotwired.dev/reference/actions)
-7. **`click` is op telefoons niet traag meer** bij `width=device-width`; `touch-action: manipulation` doet de rest.
-   `pointerdown` vuurt ook als iemand begint te scrollen. [Chrome, 300ms tap delay, gone away](https://developer.chrome.com/blog/300ms-tap-delay-gone-away)
-8. **Geen lezen-schrijven-lezen in één frame** (layout thrashing): eerst alles meten, dan alles schrijven.
-   `fitText` doet nu het omgekeerde, elke seconde. [web.dev, Avoid layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing)
-9. **Kleine DOM, weinig DOM-wijzigingen per interactie** voor een goede INP; Lighthouse waarschuwt vanaf 800 knopen.
+1. **Eén stand, acties, en selectors die na elke actie opnieuw lopen**; alleen tekenen als de uitkomst anders is. Zo werkt
+   `useSelector` in Redux, en het werkt met code die `S.x` direct leest. [React Redux, Hooks](https://react-redux.js.org/api/hooks),
+   [Redux, Computing derived data](https://redux.js.org/recipes/computingderiveddata). **Signals** zijn fijnmaziger maar
+   vragen dat élke lezing via een signal gaat: met 2 MB code een herschrijving. [Preact, Signals](https://preactjs.com/blog/introducing-signals/)
+2. **Strangler fig**: oud en nieuw naast elkaar achter één ingang, stuk voor stuk vervangen, elk tussenstadium leverbaar.
+   [Fowler](https://www.martinfowler.com/bliki/StranglerFigApplication.html), [Microsoft](https://learn.microsoft.com/azure/architecture/patterns/strangler-fig)
+3. **HTML-string morphen in plaats van vervangen**: parsen en tegen de bestaande DOM leggen; passende knopen blijven staan,
+   dus focus, selectie, scroll en een half ingedrukte knop overleven. htmx biedt dit als `morph`-swap.
+   [idiomorph](https://unpkg.com/idiomorph@0.7.4/README.md), [htmx, Morphing](https://four.htmx.org/docs/morphing-swaps-guide)
+4. **Templates met escapen in de tag**, ruwe HTML alleen expliciet (idee van lit-html, niet de bibliotheek).
+   [Lit, Templates](https://lit.dev/docs/templates/overview/)
+5. **Delegatie**: één luisteraar hoog in de boom, `closest('[data-…]')`, gedrag in attributen (zo werkt Stimulus).
+   [javascript.info](https://javascript.info/event-delegation), [Stimulus, Actions](https://stimulus.hotwired.dev/reference/actions)
+6. **`click` is op telefoons niet traag** bij `width=device-width`; `pointerdown` vuurt ook bij het begin van een veeg.
+   [Chrome, 300ms tap delay, gone away](https://developer.chrome.com/blog/300ms-tap-delay-gone-away)
+7. **Eerst meten, dan schrijven** (geen layout thrashing; `fitText` doet nu het omgekeerde, elke seconde), en weinig
+   DOM-wijzigingen per interactie voor een goede INP. [web.dev, Layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing),
    [web.dev, DOM size and interactivity](https://web.dev/articles/dom-size-and-interactivity)
-10. **Klok op hele seconden uitlijnen** tegen een vast beginpunt (geen opgestapelde drift), tik via `setTimeout` en dan
-    `requestAnimationFrame`. [Jake Archibald, animationInterval](https://gist.github.com/jakearchibald/cb03f15670817001b1157e62a076fe95)
-11. **Voortgangsbalken in CSS**: een animatie met negatieve `animation-delay` start halverwege, zonder JavaScript per seconde.
-    [MDN, animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-delay). Passende tekst met
-    container-eenheden (`cqi`) in plaats van meten. [MDN, Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries)
-12. **Opslaan bij `visibilitychange` naar verborgen**, dat is het laatste betrouwbare moment; `unload` nooit,
-    `beforeunload` alleen als er echt iets openstaat. [Chrome, Page Lifecycle API](https://developer.chrome.com/docs/web-platform/page-lifecycle-api)
+8. **Klok uitlijnen op hele seconden** tegen een vast beginpunt, `setTimeout` en dan `requestAnimationFrame`.
+   [Jake Archibald, animationInterval](https://gist.github.com/jakearchibald/cb03f15670817001b1157e62a076fe95)
+9. **Balken in CSS** met negatieve `animation-delay` (start halverwege, nul JavaScript per seconde); passende tekst met
+   `cqi`-eenheden. [MDN, animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-delay),
+   [MDN, Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries)
+10. **Opslaan bij `visibilitychange` naar verborgen** (laatste betrouwbare moment), nooit `unload`.
+    [Chrome, Page Lifecycle API](https://developer.chrome.com/docs/web-platform/page-lifecycle-api)
 
 ## 2. Toets
 

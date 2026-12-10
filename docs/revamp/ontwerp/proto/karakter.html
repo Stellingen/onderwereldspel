@@ -20,7 +20,7 @@
     <section class="kaart paspop" aria-label="Je personage">
       <div class="paspop__boven"><div class="paspop__naam"><b>Kees de Mol</b><span>Rechtenstudent uit Utrecht</span></div>
       <div class="schakel" role="group" aria-label="Weergave"><button aria-pressed="true">2D</button><button aria-pressed="false">3D</button></div></div>
-      <svg class="paspop__figuur" viewBox="20 0 120 424" role="img" aria-label="Kees in een lange blauwe jas, wit overhemd, donkere broek en bruine schoenen"><use href="#pop-g"/></svg>
+      <div class="paspop__figuur" data-persoon="heel" role="img" aria-label="Kees in een lange blauwe jas, wit overhemd, donkere broek en bruine schoenen"></div>
       <div class="paspop__vloer"></div>
       <div class="vakken" role="group" aria-label="Wat je draagt">
         <button class="vak is-leeg" aria-label="Hoofd, leeg"><svg class="ico"><use href="#i-plus"/></svg></button>
@@ -67,6 +67,7 @@
   </div>
 </div>
 </main>
+<script src="persoon.js"></script>
 <script src="proto.js"></script>
 </body>
 </html>

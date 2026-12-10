@@ -1,87 +1,10 @@
-// Maakt proto/beeld.svg: personage (heel + borstbeeld), kledingstukken, grachtengevels.
+// Maakt proto/beeld.svg: kledingstukken en grachtengevels. Gebruik: node maakbeeld.js beeld.svg
 const fs = require('fs');
 const OUT = process.argv[2];
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-// ---------- personage ----------
-const pop = `
-<linearGradient id="g-huid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2AE86"/><stop offset=".6" stop-color="#C98E66"/><stop offset="1" stop-color="#A9704C"/></linearGradient>
-<linearGradient id="g-jas" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#40576D"/><stop offset=".55" stop-color="#2C3D4F"/><stop offset="1" stop-color="#1E2B39"/></linearGradient>
-<linearGradient id="g-mouw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3B5166"/><stop offset="1" stop-color="#22303F"/></linearGradient>
-<linearGradient id="g-broek" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34383F"/><stop offset=".5" stop-color="#272A30"/><stop offset="1" stop-color="#1B1D22"/></linearGradient>
-<linearGradient id="g-schoen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5033"/><stop offset="1" stop-color="#4A2E1C"/></linearGradient>
-<linearGradient id="g-haar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A362B"/><stop offset="1" stop-color="#211714"/></linearGradient>
-<linearGradient id="g-hemd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F3EFE6"/><stop offset="1" stop-color="#CFC9BD"/></linearGradient>
-<g id="pop-g">
-  <ellipse cx="80" cy="417" rx="48" ry="6" fill="#000" opacity=".28"/>
-  <!-- benen -->
-  <path d="M50 262 L47 402 L77 402 L79.5 284 L80.5 284 L83 402 L113 402 L110 262 Z" fill="url(#g-broek)"/>
-  <path d="M63 300 L62 398 M97 300 L98 398" stroke="#15171B" stroke-width="1.2" opacity=".6"/>
-  <path d="M79.5 284 L80 300" stroke="#101215" stroke-width="2"/>
-  <!-- schoenen -->
-  <path d="M46 398 L77 398 L78.5 414 L38 414 C38 406 41 401 46 398 Z" fill="url(#g-schoen)"/>
-  <path d="M83 398 L114 398 C119 401 122 406 122 414 L81.5 414 Z" fill="url(#g-schoen)"/>
-  <path d="M42 405 C48 401 58 401 66 402" stroke="#C08A5E" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>
-  <path d="M92 402 C102 401 110 402 116 405" stroke="#C08A5E" stroke-width="1.6" fill="none" opacity=".35" stroke-linecap="round"/>
-  <!-- jas -->
-  <path d="M36 100 C42 92 58 88 68 87 L80 152 L92 87 C102 88 118 92 124 100 L128 272 C110 280 50 280 32 272 Z" fill="url(#g-jas)"/>
-  <!-- hemd en kraag -->
-  <path d="M68 87 L92 87 L80 152 Z" fill="url(#g-hemd)"/>
-  <path d="M69 87 L80 104 L74 108 L66 92 Z M91 87 L80 104 L86 108 L94 92 Z" fill="#FBF8F1"/>
-  <path d="M72 95 Q80 106 88 95" stroke="#E9B949" stroke-width="1.5" fill="none"/>
-  <!-- revers -->
-  <path d="M68 87 L80 152 L71 150 L57 112 L64 103 L59 94 Z" fill="#253546"/>
-  <path d="M92 87 L80 152 L89 150 L103 112 L96 103 L101 94 Z" fill="#1A2633"/>
-  <path d="M68 87 L59 94 L64 103 L57 112" stroke="#56708A" stroke-width="1.2" fill="none" opacity=".8"/>
-  <!-- sluiting, zakken, knopen -->
-  <path d="M80 152 L80 276" stroke="#141D27" stroke-width="1.6"/>
-  <circle cx="86" cy="176" r="2.6" fill="#0F161E"/><circle cx="86" cy="206" r="2.6" fill="#0F161E"/><circle cx="86" cy="236" r="2.6" fill="#0F161E"/>
-  <path d="M42 222 L64 220 M96 220 L118 222" stroke="#141D27" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M40 120 C42 170 44 220 44 268" stroke="#6E8AA5" stroke-width="1.4" fill="none" opacity=".35"/>
-  <!-- schaduw onder kraag -->
-  <path d="M58 94 C66 100 94 100 102 94 L102 99 C94 105 66 105 58 99 Z" fill="#000" opacity=".18"/>
-  <!-- mouwen voor de jas -->
-  <path d="M36 100 C27 112 25 150 25 182 L23 236 L39 238 L43 182 L47 130 Z" fill="url(#g-mouw)" stroke="#16212C" stroke-width="1"/>
-  <path d="M124 100 C133 112 135 150 135 182 L137 236 L121 238 L117 182 L113 130 Z" fill="url(#g-mouw)" stroke="#16212C" stroke-width="1"/>
-  <!-- handen -->
-  <path d="M23 236 C22 246 25 254 31 255 C37 255 40 247 39 238 Z" fill="url(#g-huid)"/>
-  <path d="M121 238 C120 247 123 255 129 255 C135 254 138 246 137 236 Z" fill="#B67C57"/>
-  <path d="M30 120 C29 150 28 190 27 230 M130 120 C131 150 132 190 133 230" stroke="#6E8AA5" stroke-width="1.1" fill="none" opacity=".4"/>
-  <path d="M23 228 L39 230 M121 230 L137 228" stroke="#16212C" stroke-width="2"/>
-  <!-- hals -->
-  <path d="M71 70 L71 90 C75 93 85 93 89 90 L89 70 Z" fill="#B57A55"/>
-  <path d="M71 74 C76 80 84 80 89 74 L89 82 C84 86 76 86 71 82 Z" fill="#7E4E33" opacity=".45"/>
-  <!-- oren -->
-  <ellipse cx="55.5" cy="49" rx="5" ry="8" fill="#C98E66"/><ellipse cx="104.5" cy="49" rx="5" ry="8" fill="#A9704C"/>
-  <path d="M55 45 Q53 49 56 53" stroke="#8A5536" stroke-width="1.2" fill="none"/>
-  <!-- gezicht -->
-  <path d="M57 36 C57 18 68 12 80 12 C92 12 103 18 103 36 L103 52 C103 65 94 76 80 78 C66 76 57 65 57 52 Z" fill="url(#g-huid)"/>
-  <path d="M94 22 C101 30 103 42 102 54 C100 66 93 74 82 77.5 C92 70 97 60 97 48 C97 36 96 28 94 22 Z" fill="#8F5A3A" opacity=".32"/>
-  <!-- stoppels -->
-  <path d="M60 55 C62 68 70 76 80 77.5 C90 76 98 68 100 55 C96 63 90 67 80 67.5 C70 67 64 63 60 55 Z" fill="#3A2A22" opacity=".16"/>
-  <!-- haar -->
-  <path d="M55 41 C52 20 64 7 81 7 C98 7 108 18 105.5 41 C104 33 101 27 97 24 C88 28 71 29 62 23 C59 28 57 34 55 41 Z" fill="url(#g-haar)"/>
-  <path d="M64 15 C72 10 86 9 95 14" stroke="#7A5C48" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
-  <!-- wenkbrauwen -->
-  <path d="M63.5 37.5 Q69.5 34 75.5 36.8" stroke="#2A1D17" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <path d="M84.5 36.8 Q90.5 34 96.5 37.5" stroke="#2A1D17" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-  <!-- ogen -->
-  <ellipse cx="70" cy="44" rx="4.3" ry="2.7" fill="#F4EFE6"/><ellipse cx="90" cy="44" rx="4.3" ry="2.7" fill="#EDE6DA"/>
-  <circle cx="70.6" cy="44.2" r="2.2" fill="#5A3A22"/><circle cx="90.6" cy="44.2" r="2.2" fill="#5A3A22"/>
-  <circle cx="70.6" cy="44.2" r="1" fill="#120C08"/><circle cx="90.6" cy="44.2" r="1" fill="#120C08"/>
-  <circle cx="71.3" cy="43.4" r=".6" fill="#fff"/><circle cx="91.3" cy="43.4" r=".6" fill="#fff"/>
-  <path d="M65.5 42.6 Q70 40.2 74.6 42.6 M85.4 42.6 Q90 40.2 94.5 42.6" stroke="#5B3624" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-  <path d="M66 47 Q70 48.4 74 47 M86 47 Q90 48.4 94 47" stroke="#9A6444" stroke-width=".9" fill="none" opacity=".6"/>
-  <!-- neus -->
-  <path d="M81 44 Q84.5 52 83.6 56.6 Q81.5 58 79.4 57.4 Z" fill="#8A5536" opacity=".35"/>
-  <path d="M80.5 44 Q78.6 51 77.2 55.4 Q79.6 57.8 83.4 56.4" stroke="#8A5536" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-  <path d="M78.2 48 Q78.8 52 78 54" stroke="#F0C29E" stroke-width="1.2" fill="none" opacity=".7" stroke-linecap="round"/>
-  <!-- mond -->
-  <path d="M72.5 63.8 Q80 66.2 87.5 63.4" stroke="#6E3A2C" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-  <path d="M74.5 65.4 Q80 69.4 85.5 65.2 Q80 67 74.5 65.4 Z" fill="#A86455"/>
-  <!-- randlicht linkerkant -->
-  <path d="M58.2 38 C58 46 58.4 54 61 61" stroke="#F6CFAE" stroke-width="1.1" fill="none" opacity=".3" stroke-linecap="round"/>
-</g>`;
+// Het personage komt uit persoon.js (ontwerp 06); hier alleen kleding en gevels.
+const pop = '';
 
 // ---------- kledingstukken (48x48) ----------
 const kl = {
@@ -175,8 +98,6 @@ const syms = Object.entries(kl).map(([k, v]) => `<symbol id="${k}" viewBox="0 0 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <!-- Gemaakt door maakbeeld.js. In het echte spel komt het personage uit persoon.js (persoonSvg). -->
 <defs>${pop}${defsG}</defs>
-<symbol id="pop-heel" viewBox="20 0 120 424"><use href="#pop-g"/></symbol>
-<symbol id="pop-borst" viewBox="32 2 96 96"><use href="#pop-g"/></symbol>
 ${syms}
 ${gevelsSym}
 </svg>`;
