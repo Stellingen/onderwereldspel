@@ -157,7 +157,7 @@ en Ademhaling verdwijnen), en kalmte.
 
 ## 5. Alle timers
 
-Factor lidmaatschap ×1 / ×0,8 / ×0,65 waar "×L" staat; vaste looptijden zijn contracten en schalen niet.
+Factor lidmaatschap ×1 / ×0,8 / ×0,65 waar "×L" staat; vaste looptijden schalen niet. Opslaan: 2 s na een wijziging.
 
 | Timer | Gratis | VIP | HR | Regel |
 |---|---|---|---|---|
@@ -165,10 +165,7 @@ Factor lidmaatschap ×1 / ×0,8 / ×0,65 waar "×L" staat; vaste looptijden zijn
 | Gezondheid +1 | 60 s | 48 s | 39 s | §4.2 |
 | Hitte −1 | 120 s | 96 s | 78 s | ×L |
 | Klus-wachttijd | 1:15 - 32:15 | 1:00 - 25:45 | 0:49 - 21:00 | misdaadtabel ×L |
-| Weggestuurd (straat, rang 0-1) | 2 × klus | | | ×L |
-| Cel | 2 - 46 min | 1:36 - 37 min | 1:18 - 30 min | §7.4 ×L |
-| Bajeswerk (straf −10% per klusje) | 2 min per klusje | | | vast |
-| Ontsnappen | 1 poging per straf | | | vast |
+| Cel (bajeswerk 2 min per klusje, 1 ontsnappoging) | 2 - 46 min | 1:36 - 37 min | 1:18 - 30 min | §7.3 ×L |
 | Ziekenhuis | 20 min | 16 min | 13 min | ×L |
 | Onderduiken | 15 / 30 / 60 / 120 min naar keuze | | | hitte −2 per min ×(1 / 1,25 / 1,5) |
 | Training per level | 10 - 70 min | 8 - 56 min | 6,5 - 45 min | ×L, plekken 1/2/3 |
@@ -178,9 +175,7 @@ Factor lidmaatschap ×1 / ×0,8 / ×0,65 waar "×L" staat; vaste looptijden zijn
 | Witwassen: zaak / Kees / auto | 60 / 30 / 120 min | 48 / 24 / 96 | 39 / 20 / 78 | ×L |
 | Witwassen: crypto (controle beurs) | 6 u | 4 u 48 | 3 u 54 | ×L |
 | Vastgoed: overdracht / minimaal houden | 30 min / 72 u | 24 min / 72 u | 20 min / 72 u | ×L / vast |
-| Deposito's | 1, 3, 7, 14 dagen | | | vast |
-| Lening bank / woekeraar | 14 / 7 dagen | | | vast |
-| Memecoin | nieuw elke 6 u, leeft max 48 u | | | vast |
+| Deposito's / lening bank / woekeraar / memecoin | 1-14 dagen / 14 d / 7 d / nieuw per 6 u, max 48 u | | | vast |
 | Zaak-upgrade bouwen | 2 u (lvl 2), 8 u (lvl 3) | 1:36 / 6:24 | 1:18 / 5:12 | ×L |
 | Kas van zaken loopt vol na | 12 u | 18 u | 24 u | daarna stopt de kas |
 | Auto stelen | 5 min | 4 min | 3:15 | ×L |
@@ -188,16 +183,11 @@ Factor lidmaatschap ×1 / ×0,8 / ×0,65 waar "×L" staat; vaste looptijden zijn
 | Dealen: verkoopronde | 2 min | 1:36 | 1:18 | ×L |
 | Huurmoord: voorbereiding / nieuw contract | 20 - 60 min / 2 u | | | ×L |
 | Wraak (bendegevecht) reageren | 12 u | | | vast |
-| Familiegesprek na afwijzing | 60 min | 48 | 39 | ×L |
-| Familie wisselen | 7 dagen | | | vast |
+| Familiegesprek na afwijzing / familie wisselen | 60 min / 7 dagen | 48 min | 39 min | ×L / vast |
 | Ontspannen | koffie 1 u, broodje 3 u, sauna 12 u, weekend 7 d | | | vast |
-| Aangifte (fraude) | boete na 24 u | | | vast |
-| FIOD-dossier | −10 per dag | | | vast |
-| XP-boost | 30 min | | | vast |
-| Dagdoelen, familiemissies, belasting | 05:00 | | | vast |
-| Contracten, wijkenstrijd | maandag 05:00 | | | vast |
+| Aangifte / FIOD-dossier | boete na 24 u / −10 per dag | | | vast |
+| Dagdoelen, familie, belasting / contracten, wijken | 05:00 / maandag 05:00 | | | vast |
 | Gebeurtenis | elke 3 u, duurt 30-60 min | | | vast |
-| Opslaan van de spelstand | 2 s na een wijziging | | | – |
 
 ## 6. Misdaden
 
@@ -236,8 +226,8 @@ xp       = xpKlus × (0,9 + 0,2×s);  mislukt × 0,25;  overslaan × 0,9
 ```
 
 Uitslagwoord voor de speler: Perfect (s ≥ 0,9), Goed (≥ 0,65), Matig (≥ 0,35), Slordig (< 0,35).
-Voorbeeld zakkenrollen (kansVoor 74): perfect gespeeld 86% en ×1,23 buit; gemiddeld (s 0,6) 77% en ×1,09; overslaan 68% en
-×0,80. Verwachte opbrengst gemiddeld spelen is **×1,54** die van overslaan, perfect spelen **×1,95**. Goed spelen loont dus
+Voorbeeld zakkenrollen (kansVoor 74): perfect gespeeld (s 0,9) 86% en ×1,21 buit; gemiddeld (s 0,6) 77% en ×1,09; overslaan 68% en
+×0,80. Verwachte opbrengst gemiddeld spelen is **×1,54** die van overslaan, perfect spelen **×1,91**. Goed spelen loont dus
 duidelijk, overslaan blijft bruikbaar voor wie haast heeft. Een autoklikker haalt het slechtste rendement.
 De kans die de speler ziet: "74% (met een goed gespeeld spel tot 89%)". Geen formules in beeld.
 Lidmaatschap doet niets aan kans of buit.
@@ -252,7 +242,66 @@ laatste kolom = inleg vooraf en/of gevolg als je wordt opgepakt. Spel = minigame
 
 | r | id | Naam | Soort | Spel | en | kans | Buit € | XP | Wacht | Hitte | Inleg / gevolg |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-@@MISDADEN@@
+| 0 | bedelen | Bedelen bij Centraal | straat | talk | 3 | 80 | 20-40 | 3 | 1:15 | 2/6 | weggestuurd of boete 60 |
+| 0 | zakkenrollen | Zakkenrollen op de Dam | straat | grab | 3 | 74 | 20-40 | 3 | 1:15 | 2/6 | weggestuurd of boete 60 |
+| 0 | winkeldief | Winkeldiefstal bij de drogist | straat | sneak | 3 | 72 | 20-45 | 3 | 1:15 | 2/6 | weggestuurd of boete 65 |
+| 1 | fiets | Fietsen jatten bij het station | straat | lock | 5 | 74 | 45-90 | 6 | 2:00 | 2/6 | weggestuurd of boete 130 |
+| 1 | pakketjes | Pakketjes van de stoep | straat | lookout | 5 | 76 | 45-90 | 6 | 2:00 | 2/6 | weggestuurd of boete 130 |
+| 1 | tikkie | Nep-Tikkie in de groepsapp | fraude | call | 6 | 68 | 65-130 | 7 | 3:00 | 1/3 | boete 150 |
+| 2 | autokraak | Autokraak in de parkeergarage | kraak | lock | 8 | 66 | 120-250 | 10 | 3:15 | 3/9 | cel 5 min |
+| 2 | envelop | Envelop afleveren in Noord | smokkel | route | 9 | 66 | 320-660 | 11 | 4:30 | 3/9 | inleg 170; cel 6 min |
+| 2 | hoimam | "Hoi mam, nieuw nummer" | fraude | call | 8 | 68 | 110-230 | 10 | 4:00 | 1/3 | boete 250 |
+| 3 | katalysator | Katalysatoren zagen | straat | saw | 9 | 74 | 130-280 | 13 | 3:45 | 2/6 | cel 4 min |
+| 3 | tickets | Valse festivaltickets | fraude | hack | 10 | 68 | 180-370 | 14 | 5:00 | 1/3 | boete 410 |
+| 3 | snackbar | Beschermgeld bij een snackbar | geweld | talk | 12 | 60 | 290-600 | 17 | 7:00 | 5/15 | cel 10 min, −15 gez. |
+| 4 | villa | Villa leeghalen in Wassenaar | kraak | lock | 12 | 62 | 320-660 | 19 | 5:00 | 3/9 | cel 8 min |
+| 4 | avondwinkel | Avondwinkel overvallen | geweld | heist | 14 | 56 | 470-970 | 22 | 8:15 | 5/15 | cel 13 min, −15 gez. |
+| 4 | koper | Koperkabel van een bouwplaats | straat | saw | 11 | 76 | 210-430 | 17 | 4:30 | 2/6 | cel 5 min |
+| 5 | apotheek | Apotheek na sluitingstijd | kraak | wire | 14 | 62 | 480-1.000 | 25 | 5:45 | 3/9 | cel 10 min |
+| 5 | webshop | Nepwebshop met sneakers | fraude | call | 14 | 68 | 420-880 | 25 | 7:00 | 1/3 | boete 970 |
+| 5 | pokerkelder | Illegale pokerkelder runnen | smokkel | deal | 15 | 64 | 1.200-2.500 | 26 | 7:30 | 3/9 | inleg 660; cel 12 min |
+| 6 | ramkraak | Ramkraak bij een elektronicazaak | geweld | heist | 17 | 56 | 960-2.000 | 34 | 10:00 | 5/15 | cel 17 min, −15 gez. |
+| 6 | plofkraak | Plofkraak op een pinautomaat | kraak | wire | 15 | 58 | 710-1.500 | 30 | 6:15 | 3/9 | cel 12 min |
+| 6 | vijftigjes | Valse briefjes van vijftig | fraude | sort | 15 | 68 | 590-1.200 | 30 | 7:30 | 1/3 | boete 1.400 |
+| 7 | havenroute | Smokkelroute via de haven | smokkel | route | 18 | 60 | 2.800-5.800 | 40 | 9:00 | 4/12 | inleg 1.500; cel 16 min |
+| 7 | zuidas | Kantoor leeghalen op de Zuidas | kraak | peek | 17 | 62 | 990-2.100 | 38 | 7:00 | 4/12 | cel 13 min |
+| 7 | horloge | Horlogeroof op een terras | geweld | grab | 19 | 56 | 1.400-2.900 | 42 | 11:00 | 6/18 | cel 20 min, −15 gez. |
+| 8 | uithalen | Uithalen in de Waalhaven | smokkel | follow | 20 | 60 | 4.000-8.300 | 50 | 10:00 | 4/12 | inleg 2.200; cel 18 min |
+| 8 | juwelier | Juwelier in de P.C. Hooft | geweld | heist | 21 | 56 | 2.000-4.200 | 52 | 12:15 | 6/18 | cel 22 min, −15 gez. |
+| 8 | chanteren | Een vastgoedbaron chanteren | invloed | call | 22 | 65 | 2.900-6.100 | 60 | 16:30 | 2/6 | steekpenning 1.100; FIOD +25 |
+| 9 | wapenlading | Wapenlading uit de Balkan | smokkel | route | 22 | 58 | 6.100-13.000 | 61 | 11:00 | 4/12 | inleg 3.300; cel 20 min |
+| 9 | truckparking | Ladingdiefstal op een truckparking | geweld | sort | 23 | 58 | 2.800-5.700 | 64 | 13:30 | 6/18 | cel 25 min, −15 gez. |
+| 9 | kunstveiling | Vervalste kunst veilen | fraude | deal | 21 | 68 | 1.800-3.800 | 58 | 10:30 | 2/6 | boete 4.200 |
+| 10 | matchfixing | Een voetbalwedstrijd kopen | invloed | talk | 26 | 65 | 5.800-12.000 | 89 | 19:30 | 2/6 | steekpenning 2.200; FIOD +25 |
+| 10 | geldtransport | Geldtransport onderscheppen | geweld | heist | 25 | 54 | 4.200-8.600 | 78 | 14:30 | 6/18 | cel 27 min, −15 gez. |
+| 10 | ransomware | Ransomware bij een gemeente | fraude | hack | 23 | 68 | 2.600-5.400 | 71 | 11:30 | 2/6 | boete 5.900 |
+| 11 | bankoverval | Bankoverval | geweld | safe | 27 | 52 | 6.000-13.000 | 94 | 15:45 | 6/18 | cel 29 min, −15 gez. |
+| 11 | drugslab | Lab van een rivaal leeghalen | geweld | sneak | 27 | 56 | 5.700-12.000 | 94 | 15:45 | 6/18 | cel 29 min, −15 gez. |
+| 11 | douanier | Een douanier op de loonlijst | invloed | talk | 28 | 67 | 7.800-16.000 | 107 | 21:00 | 2/6 | steekpenning 3.000; FIOD +25 |
+| 12 | museum | Kunstroof uit het museum | kraak | wire | 27 | 60 | 6.000-12.000 | 105 | 11:15 | 4/12 | cel 21 min |
+| 12 | goudtransport | Goudtransport op Schiphol | geweld | follow | 29 | 54 | 8.100-17.000 | 113 | 17:00 | 6/18 | cel 32 min, −15 gez. |
+| 12 | sigaretten | Sigarettenlading uit Polen | smokkel | route | 28 | 62 | 15.000-31.000 | 109 | 14:00 | 4/12 | inleg 8.200; cel 25 min |
+| 13 | havenbaas | De havenbaas omkopen | invloed | talk | 32 | 65 | 16.000-33.000 | 154 | 24:00 | 2/6 | steekpenning 6.100; FIOD +25 |
+| 13 | antwerpen | Diamantroof in Antwerpen | kraak | safe | 29 | 60 | 8.400-17.000 | 127 | 12:00 | 4/12 | cel 23 min |
+| 13 | verzekeraar | Losgeld van een verzekeraar | fraude | hack | 29 | 68 | 7.100-15.000 | 127 | 14:30 | 2/6 | boete 16.000 |
+| 14 | londen | Veilinghuis in Londen | kraak | sneak | 31 | 62 | 11.000-24.000 | 152 | 13:00 | 5/15 | cel 24 min |
+| 14 | voorkennis | Beurshandel met voorkennis | invloed | deal | 34 | 65 | 22.000-45.000 | 183 | 25:30 | 3/9 | steekpenning 8.400; FIOD +25 |
+| 14 | monaco | Superjacht uit Monaco | smokkel | route | 32 | 58 | 33.000-69.000 | 156 | 16:00 | 5/15 | inleg 18.000; cel 29 min |
+| 15 | casinokraak | De kluis van het casino | kraak | safe | 33 | 58 | 17.000-35.000 | 181 | 13:45 | 5/15 | cel 26 min |
+| 15 | privejet | Privéjet vol cash onderscheppen | geweld | heist | 35 | 56 | 21.000-43.000 | 192 | 20:30 | 7/21 | cel 39 min, −15 gez. |
+| 15 | onlinecasino | Illegaal online casino | fraude | hack | 33 | 70 | 13.000-28.000 | 181 | 16:30 | 3/9 | boete 31.000 |
+| 16 | aanbesteding | Een gemeentelijke aanbesteding | invloed | check | 37 | 65 | 40.000-83.000 | 250 | 27:45 | 3/9 | steekpenning 15.000; FIOD +25 |
+| 16 | geneve | Vrijhavenkluis in Genève | kraak | peek | 34 | 60 | 22.000-45.000 | 208 | 14:15 | 5/15 | cel 28 min |
+| 16 | zuidamerika | Een eigen lijn uit Zuid-Amerika | smokkel | follow | 35 | 60 | 57.000-120.000 | 215 | 17:30 | 5/15 | inleg 31.000; cel 33 min |
+| 17 | centralebank | De kluis van de Centrale Bank | kraak | safe | 36 | 58 | 31.000-64.000 | 247 | 15:00 | 5/15 | cel 29 min |
+| 17 | rechter | Een rechter in je zak | invloed | talk | 39 | 65 | 55.000-110.000 | 295 | 29:15 | 3/9 | steekpenning 21.000; FIOD +25 |
+| 17 | cryptobeurs | Een cryptobeurs laten verdwijnen | fraude | hack | 36 | 68 | 25.000-53.000 | 247 | 18:00 | 3/9 | boete 58.000 |
+| 18 | lobbyist | Een lobbyist op de loonlijst | invloed | talk | 41 | 65 | 75.000-160.000 | 347 | 30:45 | 3/9 | steekpenning 29.000; FIOD +25 |
+| 18 | kaaiman | Stichting op de Kaaimaneilanden | fraude | memory | 38 | 68 | 35.000-72.000 | 292 | 19:00 | 3/9 | boete 80.000 |
+| 18 | tanker | Een olietanker kapen | geweld | route | 40 | 54 | 54.000-110.000 | 308 | 23:15 | 7/21 | cel 46 min, −15 gez. |
+| 19 | kartelvrede | Vrede tussen twee kartels | invloed | talk | 43 | 65 | 100.000-210.000 | 407 | 32:15 | 3/9 | steekpenning 39.000; FIOD +25 |
+| 19 | rotterdam | De haven van Rotterdam | smokkel | follow | 41 | 60 | 150.000-310.000 | 353 | 20:30 | 5/15 | inleg 79.000; cel 39 min |
+| 19 | kroonjuwelen | De kroonjuwelen | kraak | sneak | 40 | 58 | 58.000-120.000 | 345 | 16:45 | 5/15 | cel 32 min |
 
 Wachttijd = `max(60 s, en × 25 s × soortfactor)` met straat 1, kraak 1, fraude 1,2, smokkel 1,2, geweld 1,4, invloed 1,8.
 Celstraf = `(2 + 1,6 × r) × soortfactor` minuten (straat 0,6, kraak 1, smokkel 1,2, geweld 1,5). Buit is zo gekozen dat
@@ -324,8 +373,7 @@ met een standaard per soort aankoop die de speler ziet.
 Alles in dit hoofdstuk draait op de server (`/api/bank/*`, `/api/markt/*`, `/api/bezit/*`) en schrijft in het grootboek (§14).
 
 ### 9.1 Betaalrekening en sparen
-- Betaalrekening: geen rente, geen kosten, altijd opneembaar (naar je zak wordt dan wel "contant wit", dat bij de eerste
-  uitgave telt als wit).
+- Betaalrekening: geen rente, geen kosten. Opnemen naar contant kan niet: op straat betaal je met zwart of je pint met wit.
 - Spaarrekening: **0,10% per dag**, dagelijks om 05:00 over het laagste saldo van die dag, tot `10 × I(r)`; daarboven 0%.
 
 ### 9.2 Deposito's
@@ -480,17 +528,6 @@ vragen het, plus goedkope inkoop voor dealen en smokkel (inleg −20%). Tijdens 
 Wit vermogen = bank + deposito's + aandelen + crypto + panden + zaken (60% van inleg) + auto's. Zwart telt niet, maar zwart
 kan niet renderen en lekt bij elke arrestatie. Vrijstelling bij Gangster €1,8 mln, bij Peetvader €33 mln.
 
-### 9.11 Plafonds op één rij
-
-| Product | Plafond (gratis) | VIP | HR |
-|---|---|---|---|
-| Spaarrekening met rente | 10 × I(r) | idem | idem |
-| Deposito's samen | 15 × I(r), 2 plekken | ×1,25, 4 | ×1,5, 6 |
-| Aandelen | 20 × I(r) | ×1,25 | ×1,5 |
-| Memecoin per stuk | 1 × I(r) | idem | idem |
-| Zaken / panden / garage | 6 / 3 / 4 | 9 / 5 / 8 | 12 / 8 / 12 |
-| Woekeraar / bank | 3 × I(r) / 40% onderpand | idem | idem |
-
 ## 10. Witwassen
 
 Zwart wordt alleen wit via de server (`POST /api/witwas`). Geen route is gratis; de goedkoopste vraagt een zaak.
@@ -504,7 +541,7 @@ Zwart wordt alleen wit via de server (`POST /api/witwas`). Geen route is gratis;
 | 5 | Vastgoed onder de tafel | eerste pand | max 30% van de koopsom zwart; 4% + 1% + koersrisico | 72 u houden | 30% van de koopsom | 5%: notaris valt door de mand, zwarte deel weg |
 | 6 | Auto met papieren | Dief | 25% | 120 min ×L | 2 auto's | 3%: auto in beslag |
 
-Dagplafonds 1-4 ×1 / ×1,25 / ×1,5 voor VIP en HR; de kosten zijn voor iedereen gelijk. Handel verlaagt kosten met max 10
+Dagplafonds 1-4 ×1 / ×1,25 / ×1,5 (gratis/VIP/HR); de kosten zijn voor iedereen gelijk. Handel verlaagt kosten met max 10
 punten (niet onder 10%). Gemiddeld kost witwassen ±22%. Weg: dubbel afboeken (inventaris 02, fout 1-2), wapenkisten als
 wasstraat, munt zonder huisvoordeel, `wwKeesCap` in de rangindex, verversen om een slechte ronde te ontlopen (de server boekt
 bij de start af).
@@ -542,7 +579,7 @@ bij de start af).
 3. **Vermogensbelasting** vreet boven de vrijstelling. Evenwicht voor een gratis Peetvader die niets uitgeeft:
    instroom na witwassen en vaste uitgaven ≈ €1,83 mln per dag. Tussen €33 mln en €164 mln gaat er 0,3% af
    (bij €164 mln: €0,39 mln per dag), daarboven 0,6%: `164 + (1,83 − 0,39) / 0,006 ≈` **€404 mln**. Daar stopt de groei.
-   HR: ±€0,55 mrd. Het model haalt na een jaar €316 mln (gratis) en €418 mln (HR) en vlakt af.
+   HR: ±€0,5 mrd. Het model haalt na een jaar €316 mln (gratis) en €418 mln (HR) en vlakt af.
 4. **Ter vergelijking**: het oude spel gaf ±€5 mrd per dag uit zaken en tot 30% per dag op deposito's zonder einde.
 
 | Dag | 7 | 30 | 60 | 90 | 180 | 365 |
@@ -551,7 +588,7 @@ bij de start af).
 | Vermogen HR | €0,2 mln | €3,6 mln | €20 mln | €59 mln | €238 mln | €418 mln |
 | Passief/actief gratis | 7% | 24% | 35% | 37% | 72% | 72% |
 
-Het model staat als `scripts/sim/economie.js` in de repo en draait in de tests (§17).
+Het model staat als `scripts/sim/economie.js` in de repo en draait mee in de tests (zie "Hoe we testen").
 
 ## 13. Lidmaatschap: de menukaart
 
@@ -604,25 +641,21 @@ kansloos zijn: de ranglijst op buit per week telt per lidmaatschap apart mee (dr
 ### 14.1 Tabellen (nieuw schema, leeg begin)
 
 ```sql
-saldo        (speler_id, rekening ENUM('zwart','kluis','bank','fiches'), bedrag BIGINT, PRIMARY KEY(speler_id, rekening))
-grootboek    (id BIGINT AUTO_INCREMENT, speler_id, tijd DATETIME(3), rekening, bedrag BIGINT, saldo_na BIGINT,
-              soort VARCHAR(24), ref VARCHAR(40), detail JSON, INDEX(speler_id, tijd))
-deposito     (id, speler_id, bedrag, rente_bp, start, eind, verlengen BOOL)
-lening       (id, speler_id, soort ENUM('bank','woeker'), hoofdsom, rente_bp, start, eind, open BIGINT)
-positie      (speler_id, product VARCHAR(16), stuks DECIMAL(20,6), kostprijs BIGINT)
-markt_koers  (product, tijd, koers BIGINT)          -- elke 5 min; ouder dan 30 dagen: 1 per uur
-markt_nieuws (id, tijd_zichtbaar, sector, tekst, effect_bp, uitgevoerd BOOL)
-markt_coin   (id, naam, start, einde, eindsoort, pad_seed)   -- einde/eindsoort/pad_seed nooit naar de client
-zaak         (speler_id, zaak_id, level, gekocht, kas_sinds, bouw_klaar, gebeurtenis JSON)
-pand         (id, speler_id, soort, aankoop, gekocht, zwart_deel)
-auto         (id, speler_id, model, klasse, basis, staat, gestolen)
-witwas       (id, speler_id, route, bedrag, kosten, start, klaar, uitkomst)
-justitie     (speler_id, fiod, aangiftes JSON, cel_tot, cel_straf_s, ziekenhuis_tot)
-bron         (speler_id, energie_w, energie_t, hp_w, hp_t, hitte_w, hitte_t)
-dag          (speler_id, dag_nr, doelen JSON, reeks, pauzes, boosts)
-contract     (id, speler_id, sjabloon, voortgang, verloopt)
-familie, familie_lid, familie_week, familie_kas   -- zie §11
+saldo       (speler_id, rekening ENUM('zwart','kluis','bank','fiches'), bedrag BIGINT, PK(speler_id, rekening))
+grootboek   (id BIGINT AI, speler_id, tijd DATETIME(3), rekening, bedrag BIGINT, saldo_na BIGINT, soort VARCHAR(24),
+             ref VARCHAR(40), detail JSON, INDEX(speler_id, tijd))
+deposito    (id, speler_id, bedrag, rente_bp, start, eind, verlengen)      lening (id, speler_id, soort, hoofdsom, rente_bp, start, eind, open)
+positie     (speler_id, product, stuks DECIMAL(20,6), kostprijs)          markt_koers (product, tijd, koers)  -- 5 min, na 30 d per uur
+markt_nieuws(id, tijd_zichtbaar, sector, tekst, effect_bp, uitgevoerd)  markt_coin (id, naam, start, einde, eindsoort, pad_seed)
+zaak        (speler_id, zaak_id, level, gekocht, kas_sinds, bouw_klaar, gebeurtenis JSON)
+pand        (id, speler_id, soort, aankoop, gekocht, zwart_deel)          auto (id, speler_id, model, klasse, basis, staat, gestolen)
+witwas      (id, speler_id, route, bedrag, kosten, start, klaar, uitkomst)
+justitie    (speler_id, fiod, aangiftes JSON, cel_tot, cel_straf_s, ziekenhuis_tot)
+bron        (speler_id, energie_w, energie_t, hp_w, hp_t, hitte_w, hitte_t)
+dag         (speler_id, dag_nr, doelen JSON, reeks, pauzes, boosts)       contract (id, speler_id, sjabloon, voortgang, verloopt)
+familie, familie_lid, familie_week, familie_kas                           -- zie §11
 ```
+`einde`, `eindsoort` en `pad_seed` van `markt_coin` gaan nooit naar de browser.
 
 `soort` in het grootboek is een vaste lijst: `klus, klus_inleg, steekpenning, deal_in, deal_uit, huurmoord, baantje, zaak_kas,
 zaak_koop, zaak_upgrade, zaak_verkoop, pand_koop, pand_verkoop, huur, rente, dividend, deposito_in, deposito_uit, lening_in,
