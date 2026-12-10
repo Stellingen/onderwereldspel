@@ -266,15 +266,15 @@
       HW: M.SKELET.breedte2D.heup * z.heup, LW: z.ledematen, B: M.SKELET.breedte2D.hoofd * m.hoofdBreedte,
       borst: fig === 'v' ? 1 : fig === 'n' ? 0.45 : 0, zone: z,
     };
-    k.NW = (fig === 'v' ? 5.5 : fig === 'n' ? 6.1 : 6.7) * (0.82 + 0.18 * z.borst);
-    k.hand = k.s * (fig === 'v' ? 0.93 : fig === 'n' ? 0.965 : 1) * (0.92 + 0.08 * z.ledematen);
+    k.NW = (fig === 'v' ? 6.6 : fig === 'n' ? 7.2 : 7.9) * (0.82 + 0.18 * z.borst);
+    k.hand = 1.08 * k.s * (fig === 'v' ? 0.93 : fig === 'n' ? 0.965 : 1) * (0.92 + 0.08 * z.ledematen);
     // Rusthouding (stijlregel 8): gewicht op één been, bekken 3 opzij, heup aan de standkant hoger, schouders ±2° tegen,
     // hoofd iets gekanteld en gedraaid. De standkant volgt uit de sleutel, zodat niet iedereen dezelfde kant op leunt.
     const gew = (hash(spec.persoon) & 1) ? 1 : -1;
     const rad = Math.PI / 180;
     const P = hd === 'recht' ? { hx: 0, aH: 0, aS: 0, shS: 0, rot: 0, draai: 0 }
       : hd === 'breed' ? { hx: 0, aH: 0, aS: 0, shS: 0, rot: 1.2 * rad * gew, draai: 1.2 }
-        : { hx: gew * 3, aH: -gew * 3.2 * rad, aS: gew * 2.2 * rad, shS: -gew * 1.2, rot: -gew * 2.4 * rad, draai: 1.6 };
+        : { hx: gew * 4, aH: -gew * 4.2 * rad, aS: gew * 2.8 * rad, shS: -gew * 1.6, rot: -gew * 3 * rad, draai: 1.7 };
     Object.assign(k, P, { gew });
     k.warp = (x, y) => {
       const t = y <= k.yS ? 0 : y >= k.yH ? 1 : (y - k.yS) / (k.yH - k.yS);
@@ -292,10 +292,10 @@
     for (const sg of [-1, 1]) {
       const heup = k.warp(cx + sg * k.HW * 0.47, k.yH + 7);
       const vrij = hd === 'los' && sg === -gew, stand = hd === 'los' && sg === gew;
-      const enkel = ank ? ank[sg < 0 ? 0 : 1] : stand ? [cx + gew * 6.5 + k.hx * 0.3, k.yEn] : [cx - gew * 16, k.yEn + 1.2];
+      const enkel = ank ? ank[sg < 0 ? 0 : 1] : stand ? [cx + gew * 6 + k.hx * 0.4, k.yEn] : [cx - gew * 18, k.yEn + 1.6];
       const t = (k.yKn - heup[1]) / (enkel[1] - heup[1]);
       const knie = lerpP(heup, enkel, t);
-      if (vrij) { knie[0] += gew * 3.6; knie[1] += 1.6; }
+      if (vrij) { knie[0] += gew * 5; knie[1] += 2.2; }
       if (stand) knie[0] -= gew * 0.6;
       if (hd === 'breed') knie[0] -= sg * 1.5;
       k.been[sg] = { heup, knie, enkel, vrij, stand, sg };
@@ -306,9 +306,9 @@
       const rust = [cx + sg * (k.SW - 9), k.yS + 6.5];
       const sh = k.warp(rust[0], rust[1]), dyS = sh[1] - rust[1];
       const vrij = hd === 'los' && sg === -gew;
-      const uit = hd === 'breed' ? 8 : hd === 'recht' ? 2.5 : vrij ? 6 : 4;
-      const elb = [sh[0] + sg * uit, k.yE + dyS + (vrij ? -1 : 0)];
-      const pols = [elb[0] - sg * (vrij ? 2.2 : 0.6) + (hd === 'breed' ? sg * 2.5 : 0), k.yW + dyS - (vrij ? 5 : 1.2)];
+      const uit = hd === 'breed' ? 11 : hd === 'recht' ? 3.5 : vrij ? 9 : 7;
+      const elb = [sh[0] + sg * uit, k.yE + dyS + (vrij ? -1.5 : 0)];
+      const pols = [elb[0] - sg * (vrij ? 5 : 3) + (hd === 'breed' ? sg * 1.5 : 0), k.yW + dyS - (vrij ? 6 : 1.5)];
       k.arm[sg] = { sh, elb, pols, vrij, sg };
     }
     return k;
@@ -365,7 +365,7 @@
 
   // Armprofiel (buiten, binnen): deltaspier, biceps aan de binnenkant, onderarm bol aan de buitenkant, pols 60% (advies 10 §3.5).
   function armProfiel(k, extra, van, tot) {
-    const L = k.LW * (k.fig === 'v' ? 0.95 : 1);
+    const L = 1.08 * k.LW * (k.fig === 'v' ? 0.95 : 1);
     const basis = [[0, 10.4, 7.2], [0.3, 8.4, 7.9], [0.7, 6.9, 6.8], [1, 6.0, 5.8], [1.22, 6.9, 5.9], [1.55, 5.8, 5.0], [2, 4.7, 4.4]];
     const uit = [];
     for (const [s, a, b] of basis) if (s > van && s < tot) uit.push([s, a * L + extra, b * L + extra]);
@@ -464,7 +464,7 @@
     const R = rompHelft(k, l, hem);
     const links = R.map(([x, y]) => [cx - x, y]), rechts = R.map(([x, y]) => [cx + x, y]).reverse();
     // hals: ronde hals (T-shirt) of iets hoger (lange mouw)
-    const hy = lang ? k.yNek + 2 : k.yNek + 4.5;
+    const hy = lang ? k.yNek + 0.5 : k.yNek + 2.6;
     const omtrek = [[cx - k.NW - 1.4, k.yNek - 4.2, 1]].concat(links.slice(1, -1), [[cx - k.HW - 1.6, hem, 1], [cx, hem + 1.6], [cx + k.HW + 1.6, hem, 1]],
       rechts.slice(1, -1), [[cx + k.NW + 1.4, k.yNek - 4.2, 1], [cx + k.NW * 0.5, hy - 0.6], [cx, hy], [cx - k.NW * 0.5, hy - 0.6]]);
     const d = glad(W(k, omtrek), true);
@@ -504,8 +504,8 @@
     if (soort === 'kort') { const e = prof[prof.length - 1]; e[1] += 1.2; e[2] += 1.2; }
     const z2 = buisZijden(J, prof, sg);
     // kap: de mouw begint binnen de schouderlijn (geen opgevulde schouders)
-    const kapB = [a.sh[0] + sg * (soort === 'jas' ? 10.5 : 8.4), a.sh[1] - 6.5], kapM = [a.sh[0] + sg * 2, a.sh[1] - 9.5];
-    const kapI = [a.sh[0] - sg * 5, a.sh[1] - 6];
+    const kapB = [a.sh[0] + sg * (soort === 'jas' ? 10.8 : 9.6), a.sh[1] - 3], kapM = [a.sh[0] + sg * 3, a.sh[1] - 6.6];
+    const kapI = [a.sh[0] - sg * 5, a.sh[1] - 5];
     const A = z2.A, B = z2.B;
     const eind = langs(J, tot);
     const zoom = [[A[A.length - 1][0], A[A.length - 1][1], 1], [eind.x + (soort === 'kort' ? 0 : 0) , eind.y + 1.2], [B[B.length - 1][0], B[B.length - 1][1], 1]];
@@ -572,11 +572,12 @@
 
   function broek(V, k, aan, T) {
     const cx = k.cx, jeans = aan.onder === 'jeans', hoog = V.lod >= 2, mid = V.lod >= 1;
-    const hem = k.yEn + 6;
+    const hem = k.yEn + 2.5;
     const tw = k.HW * 0.53;      // halve dij bij de heup (buitenkant)
     const L = k.LW * (k.fig === 'v' ? 0.95 : 1);
-    const prof = (sg) => [[0, tw + 1.6, 10], [0.45, 10.6 * L + 1.2, 9.2 * L + 0.8], [1, 8.2 * L + 1, 7.4 * L + 0.8], [1.3, 8.6 * L + 1, 7.2 * L + 0.8],
-      [1.75, 7.6 * L + 1, 6.8 * L + 0.8], [2.0 + (hem - k.yEn) / 70, 7.8 * L + 1, 7.2 * L + 0.8]];
+    const Lz = Math.sqrt(k.zone.heup);
+    const prof = (sg) => [[0, tw + 1.6, 12], [0.45, 15 * Lz + 1, 13 * Lz + 0.8], [1, 10.4 * L + 1, 9.4 * L + 0.8], [1.3, 11 * L + 1, 9.4 * L + 0.8],
+      [1.75, 9 * L + 1, 8.2 * L + 0.8], [2.0 + (hem - k.yEn) / 70, 9.4 * L + 1, 8.6 * L + 0.8]];
     const zij = {};
     for (const sg of [-1, 1]) { const b = k.been[sg]; zij[sg] = buisZijden([b.heup, b.knie, [b.enkel[0], b.enkel[1]], [b.enkel[0], b.enkel[1] + 70]], prof(sg), sg); }
     const kruis = k.warp(cx, k.yKr + 1);
@@ -639,7 +640,7 @@
 
   // Schoen in vooraanzicht: voeten op maat (advies 10 §3.5), wijzen iets naar buiten; de neus komt naar je toe.
   function schoen(V, k, b, aan, sk) {
-    const sg = b.sg, [ax, ay] = b.enkel, sp = b.vrij ? 0.75 : b.stand ? 0.32 : 0.45, s = k.s * (k.fig === 'v' ? 0.92 : k.fig === 'n' ? 0.96 : 1);
+    const sg = b.sg, ax = b.enkel[0], sp = b.vrij ? 0.8 : b.stand ? 0.35 : 0.45, s = 1.22 * k.s * (k.fig === 'v' ? 0.92 : k.fig === 'n' ? 0.96 : 1), ay = k.vloer - 18.6 * s + (b.vrij ? 1.6 : 0);
     const P = (u, v) => [ax + sg * u * s, ay + v * s];
     const net = aan.schoen === 'net', T = tonenStof(stof(aan.schoenKleur));
     const mid = V.lod >= 1;
@@ -686,9 +687,9 @@
   function gezichtOmtrek(G, g) {
     const B = G.B, v = g.vorm;
     const kaak = { smal: -2.5, gewoon: 0, breed: 2.6 }[g.kaak];
-    const jawIn = { ovaal: 3.6, rond: 1.8, hoekig: 1.0, lang: 3.4, hart: 6.4, peer: -0.8 }[v];
+    const jawIn = { ovaal: 3.6, rond: 1.8, hoekig: 1.0, lang: 3.4, hart: 5.0, peer: -0.8 }[v];
     let kinW = { ovaal: 6, rond: 7.6, hoekig: 8.2, lang: 5.6, hart: 3.6, peer: 8.6 }[v];
-    if (g.kin === 'spits') kinW *= 0.55; if (g.kin === 'gespleten') kinW = Math.max(kinW, 7);
+    if (g.kin === 'spits') kinW *= 0.72; if (g.kin === 'gespleten') kinW = Math.max(kinW, 7);
     const jb = { vlak: -0.5, gewoon: 0, hoog: 0.7 }[g.jukbeen], jby = { vlak: 1, gewoon: -3, hoog: -5.5 }[g.jukbeen];
     const wang = { rond: B + 0.6, hart: B - 2, peer: B - 0.4 }[v] || B - 0.6;
     const scherp = v === 'hoekig' || v === 'peer' || g.kaak === 'breed' ? 1 : 0;
@@ -785,18 +786,18 @@
     const lidM = stm.lid * (ld >= 3 ? 0.9 : 1);
     const oogB = 3.5 * (laag ? 1.12 : 1);
     const vormO = g.ogenVorm;
-    const hT0 = { amandel: 2.4, rond: 3.3, smal: 1.45, hangend: 2.2, opgetrokken: 2.0 }[vormO];
-    const hB0 = { amandel: 1.5, rond: 2.3, smal: 1.0, hangend: 1.6, opgetrokken: 1.25 }[vormO];
+    const hT0 = { amandel: 1.75, rond: 2.35, smal: 1.15, hangend: 1.6, opgetrokken: 1.5 }[vormO];
+    const hB0 = { amandel: 1.0, rond: 1.5, smal: 0.7, hangend: 1.1, opgetrokken: 0.85 }[vormO];
     const tilt = { hangend: -1.3, opgetrokken: 1.4 }[vormO] || 0.35;
     const wimp = g.makeup.wimpers, liner = g.makeup.liner, os = g.makeup.oogschaduw;
     for (const sg of [-1, 1]) {
       const kx = sg > 0 ? 1 - G.dx * 0.035 : 1, w = oogB * kx, x = ex + sg * G.oa * (sg > 0 ? 1 - G.dx * 0.02 : 1), y = G.oy;
-      const hT = hT0 * lidM, hB = Math.max(0.35, hB0 - stm.onder * 0.55);
+      const hT = hT0 * lidM, hB = Math.max(0.3, hB0 - stm.onder * 0.4);
       const binnen = [x - sg * w, y + 0.35], buiten = [x + sg * w, y - tilt], top = [x - sg * 0.5, y - hT * 2], bod = [x + sg * 0.3, y + hB * 2];
       const witD = pad(H).M(...binnen).Q(...top, ...buiten).Q(...bod, ...binnen).Z().d;
       // oogschaduw (make-up) onder alles van het oog
       if (os) V.vlak('gezicht', pad(H).M(x - sg * w, y - 0.6).Q(x, y - hT * 2 - 4.4, x + sg * (w + 1.6), y - tilt - 1).Q(x, y - hT * 2 - 1.2, x - sg * w, y - 0.6).Z().d, os.c, 0.65);
-      const ir = w * 0.47 * stm.iris * (laag ? 1.08 : 1), ixL = x + sg * 0.15 + G.dx * 0.3, iyL = y + (stm.lid < 0.5 ? 0.6 : 0.15);
+      const ir = w * 0.47 * stm.iris * (laag ? 1.08 : 1), ixL = x + sg * 0.15 + G.dx * 0.3, iyL = y - 0.35 + (stm.lid < 0.5 ? 0.6 : 0) + (stm.lid > 1.2 ? 0.3 : 0);
       const [ix, iy] = hp(ixL, iyL);
       const ok = tonenVlak(g.oog.c);
       const ogin = [];
@@ -837,8 +838,8 @@
     for (const sg of [-1, 1]) {
       const x = ex + sg * G.oa, y = G.by - (sg > 0 ? 0.5 : 0);
       const ib = stm.bi * vg * 0.9, ob = stm.bo * vg * 0.9;
-      const xi = x - sg * 3.9, xo = x + sg * (5.3 + (wv === 'getekend' ? 0.6 : 0)), yi = y + 0.9 - ib, yo = y + 1 - ob;
-      const tpx = wv === 'hoekig' ? 0.6 : 0.45, piek = [lerp(xi, xo, tpx), lerp(yi, yo, tpx) - boog - (ib + ob) * 0.15];
+      const xi = x - sg * 3.9, xo = x + sg * (5.4 + (wv === 'getekend' ? 0.6 : 0)), yi = y + 0.7 - ib, yo = y + 1.7 - ob;
+      const tpx = wv === 'hoekig' ? 0.66 : 0.6, piek = [lerp(xi, xo, tpx), lerp(yi, yo, tpx) - boog - (ib + ob) * 0.15];
       const dikI = bwS * 1.0, dikO = bwS * 0.38;
       const onderPunt = [piek[0], piek[1] + bwS * 0.78];
       const bd = wv === 'hoekig'
@@ -879,7 +880,7 @@
     const my = G.my, open = stm.open * vg;
     const L = [mx - mw, my - hl], R = [mx + mw, my - hr];
     const diepte = ((hl + hr) / 2) * 0.75;          // + = glimlach (midden lager dan de hoeken)
-    const bovenTint = mix(lipC, sk.d, 0.28), onderTint = lipC;
+    const bovenTint = mix(lipC, sk.s, 0.35), onderTint = lipC;
     // bovenlip: cupidoboog
     const bl = pad(H).M(...L).Q(mx - mw * 0.55, my - 1.6 * lipF - hl * 0.4, mx - 1.4, my - 2.1 * lipF).Q(mx, my - 1.5 * lipF, mx + 1.4, my - 2.1 * lipF)
       .Q(mx + mw * 0.55, my - 1.6 * lipF - hr * 0.4, ...R).Q(mx, my + diepte + 0.3, ...L).Z().d;
@@ -907,11 +908,12 @@
       const ol = pad(H).M(...L).Q(mx, my + diepte * 2 + 0.2, ...R).Q(mx + mw * 0.6, my + 2.4 * lipF - diepte * 0.2, mx + 0.4, my + 2.6 * lipF + diepte * 0.4).Q(mx - mw * 0.6, my + 2.4 * lipF - diepte * 0.2, ...L).Z().d;
       V.zet('mond', { t: 'v', d: ol, k: tonenVlak(onderTint), sx: 1.1, sy: 0.8, hx: 0.4, hy: 0.4, rw: 0, lw: 0, gl: false, in: [F(ellips(...H(mx - 1.4, my + 1.3 * lipF + diepte * 0.5), 1.8, 0.5), '#ffffff', hoog ? 0.28 : 0.2)] });
       V.zet('mond', { t: 'v', d: bl, k: tonenVlak(bovenTint), sx: 0.8, sy: 0.4, hx: 0, hy: 0, rw: 0, lw: 0, gl: false });
-      V.lijn('mond', lijnM, sk.lijn, lg === 0 ? 1.2 : 0.95, 0.95);
+      V.lijn('mond', lijnM, mix(sk.lijn, lipC, 0.25), lg === 0 ? 1.1 : 0.75, 0.9);
     }
     // mondhoeken en schaduw onder de onderlip
     V.lijn('mond', pad(H).M(L[0] - 0.9, L[1] - 0.6 - hl * 0.2).Q(L[0] - 1.2, L[1] + 0.2, L[0] - 0.5, L[1] + 0.9).M(R[0] + 0.9, R[1] - 0.6 - hr * 0.2).Q(R[0] + 1.2, R[1] + 0.2, R[0] + 0.5, R[1] + 0.9).d, sk.s, 0.8, mid ? 0.7 : 0.5);
-    V.vlak('mond', ellips(...H(mx + 0.6, my + 2.6 * lipF + open * 1.2 + 2), 3.4, 1.1), sk.s, 0.4);
+    V.vlak('mond', ellips(...H(mx + 0.6, my + 2.6 * lipF + open * 1.2 + 1.8), 3, 0.9), sk.s, 0.3);
+
   }
 
   /* ---------------------------------------------------------------- baard ---- */

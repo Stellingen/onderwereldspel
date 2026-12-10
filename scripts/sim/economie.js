@@ -39,7 +39,7 @@ const BUITEN_REGELS = Object.freeze({
     perRang: 1, perRangMax: 19, perConditie: 2,
     bron: '01 §4.1, FEITEN §3.1', wordt: 'gedeeld/bronnen.js (M1-06)'
   }),
-  pot: Object.freeze({ tanks: 3, leeg: 0.6, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
+  pot: Object.freeze({ tanks: 2, leeg: 0.6, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
   opkikkers: Object.freeze({
     soorten: Object.freeze([                     // grootste eerst; de wachttijd tot de volgende staat in TIMERS
       Object.freeze({ id: 'sauna', en: 60, perDag: 1 }),
