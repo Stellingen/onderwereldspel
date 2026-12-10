@@ -81,6 +81,9 @@ function vliesTeken(c, w, h, nacht) {
     c.fillStyle = g; c.fillRect(x, y, 6, 11); c.fillStyle = nacht ? '#000' : '#d6dade'; c.fillRect(x, y + 11, 6, 3); c.fillRect(x + 5, y, 1, 11);
   }
 }
+// ruitje: één glasvak van 16 × 16 met in alfa de roede langs de rand (1 px aan elke kant, samen 2 px tussen twee vakken)
+const texRuit = canvasTex(16, 16, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff';
+  c.fillRect(0, 0, w, 1); c.fillRect(0, h - 1, w, 1); c.fillRect(0, 0, 1, h); c.fillRect(w - 1, 0, 1, h); }, false);
 const texVlies = canvasTex(48, 56, (c, w, h) => vliesTeken(c, w, h, false));
 const texVliesNacht = canvasTex(48, 56, (c, w, h) => vliesTeken(c, w, h, true));
 
@@ -89,9 +92,9 @@ const _v = new THREE.Vector3(), _n = new THREE.Vector3();
 class GB {
   constructor(S = 4) { this.p = []; this.n = []; this.u = []; this.c = []; this.M = null; this.N = null; this.S = S; }
   zet(m) { this.M = m; this.N = m ? new THREE.Matrix3().getNormalMatrix(m) : null; return this; }
-  vert(x, y, z, n, c) {
+  vert(x, y, z, n, c, t) {
     const S = this.S, ax = Math.abs(n[0]), ay = Math.abs(n[1]);
-    const u = ax > .5 ? z / S : x / S, v = ay > .5 ? z / S : y / S;
+    const u = t ? t[0] : ax > .5 ? z / S : x / S, v = t ? t[1] : ay > .5 ? z / S : y / S;
     if (this.M) { _v.set(x, y, z).applyMatrix4(this.M); _n.set(n[0], n[1], n[2]).applyMatrix3(this.N).normalize(); }
     else { _v.set(x, y, z); _n.set(n[0], n[1], n[2]); }
     this.p.push(_v.x, _v.y, _v.z); this.n.push(_n.x, _n.y, _n.z); this.u.push(u, v); this.c.push(c.r, c.g, c.b);
@@ -103,6 +106,12 @@ class GB {
     this.vert(...a, n, ca); this.vert(...b, n, cb); this.vert(...c, n, cc);
   }
   quad(a, b, c, d, n, k, k2) { const kb = k2 || k; this.tri(a, b, c, n, k, k2 ? kb : k, k2 ? kb : k); this.tri(a, c, d, n, k, k2 ? kb : k, k); }
+  // vlak in het xy-vlak (normaal -z) met eigen uv: u van 0 tot nu, v van 0 tot nv (ruitjes per vak)
+  ruit(x0, y0, x1, y1, z, k, nu, nv) {
+    const n = [0, 0, -1];
+    this.vert(x0, y0, z, n, k, [0, 0]); this.vert(x1, y1, z, n, k, [nu, nv]); this.vert(x1, y0, z, n, k, [nu, 0]);
+    this.vert(x0, y0, z, n, k, [0, 0]); this.vert(x0, y1, z, n, k, [0, nv]); this.vert(x1, y1, z, n, k, [nu, nv]);
+  }
   // kist; zonder = welke vlakken weg mogen ('px','nx','py','ny','pz','nz'); onder = donkerder onderkant (gebakken AO)
   kist(x0, y0, z0, x1, y1, z1, k, zonder = '', onder) {
     const kb = onder ? k.clone().multiplyScalar(onder) : k;
@@ -174,15 +183,26 @@ function doorkijk(mat) {
   return mat;
 }
 /* ---------------- materialen ---------------- */
-const nachtK = T.nacht;
+// roeden uit de alfa van texRuit, ná de vertexkleur gemengd (anders worden ze glaskleurig); lichte ramen gloeien niet op de roeden
+const ROEDE = { uRoede: { value: col('#e4ded0') } };
+function metRoeden(mat) {
+  mat.map = texRuit;
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, ROEDE);
+    sh.fragmentShader = 'uniform vec3 uRoede;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', 'vec4 rd = texture2D( map, vMapUv );')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, uRoede, rd.a );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= 1.0 - rd.a;'); };
+  mat.customProgramCacheKey = () => 'roeden';
+  return mat;
+}
 const M = {
   baksteen: new THREE.MeshLambertMaterial({ map: texBaksteen, vertexColors: true }),
   pleister: new THREE.MeshLambertMaterial({ map: texPleister, vertexColors: true }),
   dak: new THREE.MeshLambertMaterial({ map: texDak, vertexColors: true }),
   kleur: new THREE.MeshLambertMaterial({ vertexColors: true }),
-  glas: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: kubusRT.texture, reflectivity: 0.16, combine: THREE.MixOperation }),
-  glasAan: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: kubusRT.texture, reflectivity: 0.12, combine: THREE.MixOperation,
-    emissive: col('#ffb45e'), emissiveIntensity: 2.6 * nachtK }),
+  glas: metRoeden(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: kubusRT.texture, reflectivity: 0.16, combine: THREE.MixOperation })),
+  glasAan: metRoeden(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: kubusRT.texture, reflectivity: 0.12, combine: THREE.MixOperation,
+    emissive: col('#ffb45e'), emissiveIntensity: 0 })),
   lak: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x8a8a8a, envMap: kubusRT.texture, reflectivity: 0.05, combine: THREE.MixOperation }),
   klinker: new THREE.MeshLambertMaterial({ map: texKlinker }),
   tegel: new THREE.MeshLambertMaterial({ map: texTegel, vertexColors: true }),
@@ -208,24 +228,26 @@ function muur(b, x0, x1, y0, y1, z, gaten, k) {
     for (const g of dicht) { if (g.x0 > x) b.quad([x, a, z], [g.x0, a, z], [g.x0, c, z], [x, c, z], [0, 0, -1], k); x = Math.max(x, g.x1); }
     if (x < x1) b.quad([x, a, z], [x1, a, z], [x1, c, z], [x, c, z], [0, 0, -1], k); }
 }
-// raam: dagkanten, kozijn, roeden, glas, lekdorpel en (bij baksteen) een witte strek erboven
+// raam in 26 driehoeken (was ±140): dagkanten (3 vlakken), kozijnring en tussendorpel als voorvlakken, twee glasvlakken
+// waarvan de roeden in de textuur zitten (RUITJE, met mipmaps: geen flikkerende latjes op afstand), lekdorpel (2 vlakken)
+// en bij baksteen een witte strek (1 vlak). Wat dunner is dan 2 texels zit in de textuur, niet in de geometrie.
 function raam(b, g, z, kozijn, metStrek, roeden = [2, 3]) {
   const d = 0.16, f = 0.07, aan = rnd() < 0.36;
   const dag = col('#b9b1a3');
   b.quad([g.x0, g.y0, z], [g.x0, g.y1, z], [g.x0, g.y1, z + d], [g.x0, g.y0, z + d], [1, 0, 0], dag);
   b.quad([g.x1, g.y0, z], [g.x1, g.y1, z], [g.x1, g.y1, z + d], [g.x1, g.y0, z + d], [-1, 0, 0], dag);
   b.quad([g.x0, g.y1, z], [g.x1, g.y1, z], [g.x1, g.y1, z + d], [g.x0, g.y1, z + d], [0, -1, 0], dag.clone().multiplyScalar(.7));
-  const K = B.kleur, zk = z + 0.05, zk2 = z + 0.12;
-  K.kist(g.x0, g.y0, zk, g.x0 + f, g.y1, zk2, kozijn); K.kist(g.x1 - f, g.y0, zk, g.x1, g.y1, zk2, kozijn);
-  K.kist(g.x0, g.y1 - f, zk, g.x1, g.y1, zk2, kozijn); K.kist(g.x0, g.y0, zk, g.x1, g.y0 + f, zk2, kozijn);
-  const mid = g.y0 + (g.y1 - g.y0) * 0.56; K.kist(g.x0, mid - .04, zk, g.x1, mid + .04, zk2 + .02, kozijn);
-  const r = 0.025, [nx, ny] = roeden; // roedes in het bovenraam
-  for (let i = 1; i < nx; i++) { const x = g.x0 + (g.x1 - g.x0) * i / nx; K.kist(x - r, mid, zk + .02, x + r, g.y1 - f, zk2 - .02, kozijn); K.kist(x - r, g.y0 + f, zk + .02, x + r, mid, zk2 - .02, kozijn); }
-  for (let j = 1; j < ny; j++) { const y = mid + (g.y1 - f - mid) * j / ny; K.kist(g.x0 + f, y - r, zk + .02, g.x1 - f, y + r, zk2 - .02, kozijn); }
+  const K = B.kleur, zk = z + 0.05, vlak = (x0, y0, x1, y1, zz, k) => K.quad([x0, y0, zz], [x1, y0, zz], [x1, y1, zz], [x0, y1, zz], [0, 0, -1], k);
+  vlak(g.x0, g.y0, g.x0 + f, g.y1, zk, kozijn); vlak(g.x1 - f, g.y0, g.x1, g.y1, zk, kozijn);
+  vlak(g.x0 + f, g.y1 - f, g.x1 - f, g.y1, zk, kozijn); vlak(g.x0 + f, g.y0, g.x1 - f, g.y0 + f, zk, kozijn);
+  const mid = g.y0 + (g.y1 - g.y0) * 0.56; vlak(g.x0 + f, mid - .04, g.x1 - f, mid + .04, zk - .01, kozijn);
+  const [nx, ny] = roeden;
   const gl = aan ? B.glasAan : B.glas, tint = aan ? col(pick(['#6a5a48', '#5e5040', '#74604a'])) : col(pick(['#3a4654', '#323d4a', '#435060']));
-  gl.quad([g.x0, g.y0, z + 0.1], [g.x1, g.y0, z + 0.1], [g.x1, g.y1, z + 0.1], [g.x0, g.y1, z + 0.1], [0, 0, -1], tint);
-  K.kist(g.x0 - .06, g.y0 - .07, z - .07, g.x1 + .06, g.y0, z + .1, STEEN, '', .8);
-  if (metStrek) K.kist(g.x0 - .1, g.y1, z - .02, g.x1 + .1, g.y1 + .2, z + .02, STEEN);
+  gl.ruit(g.x0 + f, g.y0 + f, g.x1 - f, mid - .04, z + 0.1, tint, nx, 1);
+  gl.ruit(g.x0 + f, mid + .04, g.x1 - f, g.y1 - f, z + 0.1, tint, nx, ny);
+  K.quad([g.x0 - .06, g.y0, z - .07], [g.x1 + .06, g.y0, z - .07], [g.x1 + .06, g.y0, z + .1], [g.x0 - .06, g.y0, z + .1], [0, 1, 0], STEEN);
+  vlak(g.x0 - .06, g.y0 - .07, g.x1 + .06, g.y0, z - .07, STEEN.clone().multiplyScalar(.8));
+  if (metStrek) vlak(g.x0 - .1, g.y1, g.x1 + .1, g.y1 + .2, z - .02, STEEN);
 }
 function pand(m, w, verd, stijl, opties = {}) {
   for (const b of Object.values(B)) b.zet(m);

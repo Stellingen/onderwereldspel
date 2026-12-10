@@ -1,8 +1,7 @@
 # 05 · Specialist binnenruimtes en winkels
 
-Advies aan de hoofdontwerper van de Pixelstad-wereld. Gelezen: BRIEF, `00-koers.md`, inventaris 07, ontwerpen 04 (§8-9),
-05 (heel) en 06 (§5.4, §6.5-6.8), en de code `public/js/stad/stad-binnen.js`, `stad-interieur.js`, `stad-ui.js:110-139`.
-Maten in meters, mens 1,80 m, deur 2,10 × 1,00 m, verdieping 3,05 m (engine 04 §1).
+Gelezen: BRIEF, koers, inventaris 07, ontwerpen 04 (§8-9), 05, 06 (§5.4, §6.5-6.8), `stad-binnen.js`, `stad-interieur.js`,
+`stad-ui.js`. Maten in meters; mens 1,80, deur 2,10 × 1,00, verdieping 3,05 (04 §1).
 
 ## 1. Wat de beste praktijk is
 
@@ -45,26 +44,19 @@ Maten in meters, mens 1,80 m, deur 2,10 × 1,00 m, verdieping 3,05 m (engine 04 
 - In de stad opent een deur nog het klikspelscherm over de wereld, met "Hier is nog niets te doen" (`stad-ui.js:120-135`).
 
 **Concept 05 en 04: goede richting, maar de getallen kloppen niet met elkaar.**
-- Goed: de soorten B, H en –; een dichte deur zegt waarom; HR-deuren met een blik door het raam en zonder verkooppraat; het paneel
-  in plaats van het klikspel (05 §10.5); pauzeren met één vlag; voorladen vanaf 25 m, eigen scène, ramen met een vooraf gemaakt
-  beeld en de poppenhuiscamera (04 §9).
-- **Tellingen.** 05 §2.1 noemt "50 plekken met een deur", maar zeven daarvan zijn "–" zonder deur (#3, 14, 18, 21, 24, 25, 28).
-  #44 bundelt vier of vijf deuren. Als ik tel kom ik op 37 B en 9 H voor VIP, plus 10 B voor HR: **47 echte interieurs**.
-  04 §9.1 rekent op 14 tot 16, en de fasering in 05 §13.1 op "±30 B en ±30 H" in 34 bouwersdagen. Die drie getallen moeten één
-  lijst worden (hoofdstuk 5).
-- **Tegenstrijdig.** Volgens 04 zijn Notaris, Wasserette en Gokhal een echt interieur, volgens 05 een H.
-- **Plekken die ontbreken.** In tabel 3.3 spelen klussen op plekken die niet in de plekkenlijst staan: avondwinkel De Kaap (klus
-  `winkel`, een overval: B nodig), internetcafé Lichtkwartier, e-bikewinkel Lombok, snackstraat, loods van een rivaal. Ontwerp 06
-  noemt zes kledingwinkels, een kapper in elk stadsdeel, een tatoeëerder en een kliniek. 05 heeft alleen Maatwerk met kapper, en
-  Atelier Lupo (HR) staat niet in 05 §2.2. Ontwerp 06 gebruikt bovendien echte straatnamen (Kalverstraat, P.C. Hooftstraat,
-  Albert Cuypmarkt), terwijl de stad verzonnen namen heeft.
-- **Paneel en personage.** Een paneel van 440 px rechts en een onderblad van 75% op de telefoon dekken precies het personage af dat
-  je in de spiegel wilt zien. Daar staat in 05 geen cameraregel voor.
-- **"Binnen ben je veilig voor de politie"** (05 §2, H) is een uitweg: met vijf sterren de bakker in, en weg zijn ze. Dat botst met
-  de schuilplaatsregel uit 6.1 (alleen veilig als je ongezien naar binnen gaat).
-- **Missies binnen.** Overval, inbraak, sluipen en de grote kraak hebben een achterkamer, een kluis, een tweede uitgang en een
-  andere toestand 's nachts nodig. Dat staat nergens als eis voor een B-interieur.
-- 05 §7 zegt "de inrichting uit het klikspel staat er echt", maar niet welke stukken een functie hebben.
+- Goed: B, H en –; dichte deur zegt waarom; HR-deur met blik door het raam, zonder verkooppraat; paneel in plaats van klikspel
+  (05 §10.5); pauze met één vlag; voorladen op 25 m, eigen scène, ramen met vooraf gemaakt beeld, poppenhuiscamera (04 §9).
+- **Tellingen kloppen niet.** 05 §2.1 noemt "50 plekken met een deur", maar zeven zijn "–" zonder deur (#3, 14, 18, 21, 24, 25,
+  28) en #44 bundelt vier of vijf deuren. Ik tel 37 B en 9 H voor VIP plus 10 B voor HR: **47 echte interieurs**. 04 §9.1 rekent
+  op 14-16, 05 §13.1 op "±30 B en ±30 H" in 34 bd. Volgens 04 zijn Notaris, Wasserette en Gokhal B, volgens 05 H.
+- **Plekken ontbreken.** Klussen uit 05 §3.3 spelen op plekken buiten de plekkenlijst: avondwinkel De Kaap (overval: B nodig),
+  internetcafé, e-bikewinkel, snackstraat, loods van een rivaal. 06 noemt zes kledingwinkels, een kapper per stadsdeel, tatoeëerder
+  en kliniek; 05 heeft alleen Maatwerk, en Atelier Lupo (HR) mist in 05 §2.2. 06 gebruikt echte straatnamen (Kalverstraat,
+  P.C. Hooftstraat, Albert Cuypmarkt), de stad verzonnen namen.
+- **Paneel dekt het personage af**: 440 px rechts en een onderblad van 75% vallen precies over de spiegel. Geen cameraregel in 05.
+- **"Binnen ben je veilig voor de politie"** (05 §2, H): met vijf sterren de bakker in en ze zijn weg. Botst met 05 §6.1.
+- **Missies binnen** vragen achterkamer, kluis, tweede uitgang en een nachttoestand; dat staat nergens als eis. En 05 §7 zegt
+  "de inrichting uit het klikspel staat er echt" zonder te zeggen welke stukken een functie hebben.
 
 ## 3. Aanbevelingen
 
@@ -81,28 +73,23 @@ sluipen, kraak, verhoor); (2) je ziet jezelf de kernhandeling doen (passen, kapp
 terugkomt en die van jou is (woning, schuilplaats); (4) het is een uithangbord voor High roller. In alle andere gevallen wordt het
 een H. Volgens deze regel worden Universiteit (balie in de bibliotheek) en Ziekenhuis een H. Gokhal De Gouden Draak wordt B, omdat
 klus `renbaan` in de kelder speelt. De stationshallen en de Markthal worden **geen interieur maar een overdekt buitendeel van de
-chunk**: daar komen de trein en de eerste minuut binnen, dus een wissel kan daar niet.
-
-H-hallen in de chunk geven de straat bovendien verlichte winkels met mensen erin. Dat maakt de stad 's avonds levendiger dan losse
-scènes kunnen. Kosten: 1.500-3.000 driehoeken en 2-3 draw calls per hal, die alleen in LOD0 worden getekend.
+chunk**: daar komen de trein en de eerste minuut binnen. H-hallen in de chunk geven 's avonds verlichte winkels met mensen erin;
+kosten 1.500-3.000 driehoeken en 2-3 draw calls per hal, alleen in LOD0.
 
 ### 3.2 Overgang naar een B zonder laadscherm
 
 ```
-afstand ≤ 25 m en je loopt erheen (cos hoek < 0,5)  → binnen.voorladen(id): JSON + .sch in de worker,
-                                                       bouwen in brokken van ≤ 4 ms per beeld, shaders vooraf compileren
-deur (E)  → 0,40 s: figuur duwt de deur open en stapt in de portiek (geluid: deur, straat wordt gedempt via lowpass 0,5 s)
-          → 0,25 s: geditherde iris dicht rond het personage (het iris-idee uit stad-binnen.js:139, met het patroon van 04)
-          → scènewissel (scène staat al klaar; anders zwart met teller, na 2 s de tekst "Even geduld")
-          → 0,30 s: iris open vanaf de sas, figuur zet nog 1,4 m de kamer in, binnengeluid komt op
-totaal ≤ 1,0 s; de muziek en het straatgeluid lopen door (gedempt), daardoor voelt het als één ruimte
+≤ 25 m en je loopt erheen → binnen.voorladen(id) in de worker, bouwen in brokken ≤ 4 ms per beeld, shaders vooraf
+E bij de deur → 0,40 s deur open, stap de portiek in (straatgeluid via lowpass gedempt in 0,5 s)
+              → 0,25 s geditherde iris dicht rond het personage (idee stad-binnen.js:139, patroon van 04)
+              → scènewissel (klaar; anders zwart, na 2 s "Even geduld") → 0,30 s iris open, 1,4 m de kamer in
+totaal ≤ 1,0 s; muziek en gedempte straat lopen door, zodat het voelt als één ruimte
 ```
 - **Sas-regel**: elk B begint met een portiek of sas van 2-3 m diep. Het eerste beeld binnen is dichtbij en rustig, de camera kijkt
   de ruimte in (nooit naar de deur), en zware spullen achterin mogen pas in de eerste 0,5 s verschijnen.
 - **Geheugen**: telefoon hooguit 2 B tegelijk, desktop 4 (LRU, ≤ 3 MB per stuk volgens 04 §9.2). In straten met veel deuren
   (De Gordel) bepaalt een score `afstand × (1,5 − richting)` welke deur voorlaadt.
-- **Uit** met dezelfde sluis omgekeerd. Je staat op het stoepje met de camerastand van daarvoor. Uitrijden kan uit een garage met
-  een rolpoort, de wipe gaat dan over terwijl je rijdt.
+- **Uit**: zelfde sluis omgekeerd, stoepje, camerastand van daarvoor. Uit een garage rijd je door de rolpoort, de wipe loopt mee.
 
 ### 3.3 Camera binnen
 
@@ -115,23 +102,20 @@ totaal ≤ 1,0 s; de muziek en het straatgeluid lopen door (gedempt), daardoor v
 
 **Functieplekken hebben een eigen shot** (overgang 0,45 s, 04 §8.1): spiegel (2,2 m voor je, driekwart, ooghoogte 1,5), kappersstoel
 (buste 0,9 m), loket (over de schouder naar de medewerker), speeltafel (van schuin boven), kluis (handen dichtbij). **Ontwerpregel
-voor de bouwdoos**: achter elke functieplek is in de richting van zijn shot 3 m vrij. Dan staat de camera nooit in een muur.
+voor de bouwdoos**: achter elke functieplek is in de richting van zijn shot 3 m vrij.
 
 ### 3.4 Winkelpaneel dat in de wereld blijft
 
-- **Camera schuift opzij**: als het paneel opent, schuift het shot zodat je personage midden in het vrije deel staat (desktop:
-  paneel 440 px rechts, personage op 30% van de breedte; telefoon: onderblad **45%** voor winkels, kapper en kast, het personage
-  staat in de bovenste 55%. Alleen lange lijsten zoals bank en vastgoed krijgen 75%).
-- **Direct**: tikken = je personage draagt het meteen (vooraf geladen onderdelen, < 100 ms). Effectregel en prijs veranderen in
-  hetzelfde beeld. Kopen zonder vraagvenster onder 10% van je contant geld, daarboven één bevestiging. **Terugbrengen kan 60 s**
-  met alles terug: dat is beter dan een vraagvenster.
-- **Het rek is het filter**: in de zaak hangen 9 rekken, één per stijl, met het merkbord erboven en 4 à 6 stukken die echt hangen
-  (instanced, in de kleur van het stuk). E bij een rek opent het paneel op dat rek. In de paskamer zie je de hele catalogus van de
-  winkel. Elke speldag wisselt wat er hangt (Animal Crossing), zodat terugkomen loont.
-- **Mensen reageren**: de verkoper zegt in één zin wat een outfit doet ("Mooi pak. De politie kijkt ook graag."), andere klanten
-  kijken naar Patser-sets, en een deurman (De Kroon, feest op een dak) beoordeelt je outfit op 4 m afstand.
-- **Stelen kan** bij Gewoon en Ongewoon: met het stuk aan door het poortje lopen = de vorm Graaien uit klus `winkeldief`, met sterren.
-  Daardoor is een winkel ook een plek voor misdaad.
+- **Camera schuift opzij**: bij een open paneel staat je personage midden in het vrije deel (desktop: paneel 440 px rechts,
+  personage op 30% van de breedte; telefoon: onderblad **45%** voor winkel, kapper en kast, personage in de bovenste 55%; alleen
+  lange lijsten zoals bank en vastgoed 75%).
+- **Direct**: tik = je personage draagt het meteen (onderdelen vooraf geladen, < 100 ms), effectregel en prijs in hetzelfde beeld.
+  Geen vraagvenster onder 10% van je contant geld; **60 s terugbrengen** met alles terug in plaats van bevestigen.
+- **Het rek is het filter**: 9 rekken, één per stijl, merkbord erboven, 4-6 stukken die echt hangen (instanced, in hun kleur).
+  E bij een rek opent het paneel op dat rek; in de paskamer de hele catalogus. Wat hangt wisselt per speldag (Animal Crossing).
+- **Mensen reageren**: de verkoper zegt in één zin wat een outfit doet ("Mooi pak. De politie kijkt ook graag."), een deurman
+  (De Kroon, feest op een dak) beoordeelt je outfit op 4 m.
+- **Stelen kan** bij Gewoon en Ongewoon: met het stuk aan door het poortje = vorm Graaien van klus `winkeldief`, met sterren.
 
 ### 3.5 Wat je binnen doet (en waarom dat beter is dan een menu)
 
@@ -156,19 +140,16 @@ Opslag: `S.stad.woning[id] = {anker: {a3: 'bank-leer-1', ...}, vloer: {...}, wan
 
 ### 3.6 Politie en binnen
 
-- Ging je **ongezien** naar binnen, dan loopt de sterrentimer gewoon door. Alleen een schuilplaats wist sterren (05 §6.1).
-- Ging je **gezien** naar binnen: bij een H komt er na 4 s een agent binnen. Bij een B volgt de politie je naar binnen en blijven je
-  sterren staan. Uitweg: de achterdeur (zie 3.7).
-- Met ≥ 1 ster helpt een winkelier je niet ("Niet met dat blauw voor de deur"). Kleding wisselen in een winkel om een ster kwijt te
-  raken (05 §6.1) kan alleen via de paskamer, als je ongezien binnenkwam.
+**Ongezien** binnen: de sterrentimer loopt door, alleen een schuilplaats wist sterren (05 §6.1). **Gezien** binnen: in een H komt
+na 4 s een agent, in een B volgt de politie je; uitweg is de achterdeur (3.7). Met ≥ 1 ster helpt een winkelier je niet ("Niet met
+dat blauw voor de deur"); een ster kwijt door om te kleden (05 §6.1) kan alleen in de paskamer en alleen als je ongezien binnenkwam.
 
 ### 3.7 De bouwdoos
 
 **Raster en maten** (vastzetten vóór er één interieur gebouwd wordt):
-- Raster 1 m voor muren, 0,25 m voor spullen. Muurdikte 0,2 m binnen en 0,3 m buiten. Muurstukken van 1, 2 en 4 m.
-- Plafond: woning 2,6 m, winkel en café 3,2 m, hal en bank 4,5 m, grote zaal 6-8 m. Trap 3,05 m in 17 treden, 1,2 m breed.
-- Deur 1,0 × 2,1 m, dubbele deur 1,8 × 2,4 m, winkelpui 2,3 m. Gang minstens 1,4 m (twee personages plus ruimte voor de camera),
-  hoofdroute minstens 2,0 m.
+- Raster 1 m (muren) en 0,25 m (spullen); muren 0,2 m binnen, 0,3 m buiten; stukken van 1, 2 en 4 m. Plafond: woning 2,6, winkel
+  en café 3,2, hal en bank 4,5, grote zaal 6-8 m. Trap 3,05 m in 17 treden, 1,2 m breed. Deur 1,0 × 2,1, dubbel 1,8 × 2,4,
+  winkelpui 2,3 m. Gang ≥ 1,4 m (twee personages plus camera), hoofdroute ≥ 2,0 m.
 - **Missie-eis**: elke B waarin een overval, inbraak of kraak speelt heeft een voorruimte, een achterruimte met kassa of kluis, en
   een **tweede uitgang** naar een steeg (anker `deur2` in `kaart.json`).
 
@@ -196,16 +177,14 @@ Domtoren-maquette in het stadhuis), pas als de rest af is.
 ```json
 { "id":"juwelier", "doos":"winkel-S", "palet":"gracht", "sas":[0,6,2,3],
   "kamers":[{"r":[0,0,6,8],"h":3.2,"vloer":"marmer","wand":"behang-groen"},{"r":[6,4,3,4],"h":2.6,"naam":"achter"}],
-  "deuren":[{"tussen":["0","1"],"x":6,"z":5}], "uit":[{"x":3,"z":8,"anker":"deur"},{"x":9,"z":6,"anker":"deur2"}],
+  "deuren":[{"x":6,"z":5}], "uit":[{"x":3,"z":8,"anker":"deur"},{"x":9,"z":6,"anker":"deur2"}],
   "spul":[["vitrine-glas",1.5,2,0],["vitrine-glas",4.5,2,0],["kluis-tijdslot",8,5,90]],
-  "functie":[{"id":"toonbank","x":3,"z":3,"shot":"loket","paneel":"juwelier"}],
-  "mensen":[{"rol":"vangelder","x":3,"z":2},{"rol":"klant","pad":"rond"}],
+  "functie":[{"id":"toonbank","x":3,"z":3,"shot":"loket","paneel":"juwelier"}], "mensen":[{"rol":"vangelder","x":3,"z":2}],
   "toestand":{"nacht":{"licht":"nood","mensen":[],"bewaker":"ronde-1"},"overval":{"klanten":2,"alarm":"knop-toonbank"}},
   "cam":"midden", "raam":"gracht-dag" }
 ```
-`toestand` is het Sahara-feestidee als gegevens. Eén interieur speelt zo dagbezoek, inbraak, overval en razzia zonder tweede
-kopie. Een **voorbeeldpagina** (`scripts/stad2/binnen-kijk.html`, top-down en 3D naast elkaar, herladen bij opslaan) maakt het tempo
-uit tabel 3.8 haalbaar. Zonder die pagina is elk interieur weer handwerk.
+`toestand` is het Sahara-feest als gegevens: één interieur speelt dagbezoek, inbraak, overval en razzia. Een **voorbeeldpagina**
+(`scripts/stad2/binnen-kijk.html`, top-down en 3D naast elkaar, herladen bij opslaan) maakt het tempo van 3.8 haalbaar.
 
 ### 3.8 Interieurs voor de lancering, met prioriteit
 
@@ -216,27 +195,24 @@ de lancering als H of buiten. Werk: held 4 bd, standaard 1,5 bd, variant van een
 |---|---|
 | P1 | Café Het Gat (café M + achterkamer na A8, held) · Onderbank hoofdkantoor (kantoor L, held) · Kledingzaak Maatwerk + kapper (winkel M) · woning S, M (grachtenpand), L (villa met garage) · Politiebureau (kantoor M + verhoor + 4 cellen) · Garage Van der Plaat (loods) · Casino Royaal (grote zaal, held) · De Bajes (speciaal, held) · Werfkelders (kelder, schuilplaats + pokerkelder) |
 | P1 HR | Penthouse De Wolk (woning XL, held) · Privéclub De Kroon (café L, held) · Autosalon Prestige (winkel L) · Suite Amstelhof (variant woning M) |
-| P2 | Café De Vuurtoren (café S) · Juwelier Van Gelder (winkel S) · Stadsmuseum (grote zaal) · Club Neon (café L) · Veilinghuis (variant museum) · Paleis (variant museum) · Hotel Holland lobby + zaal (grote zaal) · Kogel & Zn + schietbaan (winkel S + loods) · De Kooi (loods) · varianten: avondwinkel De Kaap, apotheek, drogist Hoog Kwartier, MegaPixel, Onderbank filiaal, Centrale Bank (−2 en −4), Atrium-kantoor, stadhuis, beurs, studentenflat, kraakpand De Wolf, drukkerij, Havenloods 7, sportschool, Familiehuis, Gouden Draak met kelder, loods rivaal, Molen De Hoop |
+| P2 | Café De Vuurtoren (café S) · Juwelier Van Gelder (winkel S) · Stadsmuseum (grote zaal) · Club Neon (café L) · Veilinghuis (variant museum) · Paleis (variant museum) · Hotel Holland lobby + zaal (grote zaal) · Kogel & Zn + schietbaan (winkel S + loods) · De Kooi (loods) · varianten: avondwinkel De Kaap, apotheek, drogist Hoog Kwartier, MegaPixel, Onderbank filiaal, Centrale Bank (−2 en −4), Atrium-kantoor, stadhuis, beurs, studentenflat, kraakpand De Wolf, drukkerij, Havenloods 7, sportschool, Familiehuis, Gouden Draak met kelder, loods rivaal, Molen De Hoop, Boetiek Van Lennep, Nachtmarkt Loods 3 (3.9) |
 | P2 HR | Polderveld terminal + hangar 3 (grote zaal + loods) · jacht De Zwaluw (speciaal) · Gouden Lepel (variant café) · Kelderbank (variant kelder) · Datacentrum (variant loods) · Atelier De Schaduw (variant winkel) · Atelier Lupo (variant winkel S, zie 3.9) |
 | P2 reis | Kluiszaal, Landhuis (05 §3.2), elk een variant van kantoor L en villa |
 | H (chunk) | Yilmaz, Notaris, Justitie, 3 ziekenhuisposten, Universiteit, Douane, Wasserette (trap naar boekhouder als paneel), Het Contact, internetcafé, 3 snackbars, kapper Lombok, barbier en tatoeëerder De Kaap, kliniek Zuidkant, Grachtwerk werkwinkel |
 | P3 | Maasstadion gangen (klus `stadion` bij de lancering in de kassagang buiten), Maaswerf (kantoor als H, het jacht op de helling buiten), Markthal en stations als overdekt buitendeel (geen interieur) |
 
-**Totaal**: 6 helden 24 bd, 14 standaard 21 bd, 30 varianten 15 bd, 20 H 5 bd, bouwdoos met catalogus en voorbeeldpagina 20 bd,
-HR-achterkamers (3.9) 3 bd: **±88 bd**. Dat is ruim het dubbele van de 34 bd in 05 §13.1. Kan dat niet, dan eerst varianten naar H
-(scheelt ±8 bd). De P1-lijst en alle HR-plekken blijven staan.
+**Totaal**: 53 B (6 helden 24 bd, 17 standaard 25,5 bd, 30 varianten 15 bd), 18 H 4,5 bd, bouwdoos met catalogus en
+voorbeeldpagina 20 bd, HR-achterkamers (3.9) 3 bd: **±92 bd**, bijna drie keer de 34 bd van 05 §13.1. Moet het minder: eerst
+varianten zonder missie binnen naar H (±8 bd). P1 en alle HR-plekken blijven.
 
 ### 3.9 High roller: meer gebouwen, goedkoop en zichtbaar
 
-1. De **10 HR-plekken** uit 05 §2.2 blijven, aangevuld met **Atelier Lupo** als H11 (ontwerp 06 §6.5): een winkel in een werfkelder
-   in het Domkwartier met de 40 kleurvarianten.
-2. **Zes HR-achterkamers in VIP-gebouwen**, elk een extra kamer van 0,5 bd met een koord en een portier die VIP ziet:
+1. De **10 HR-plekken** uit 05 §2.2 blijven, plus **Atelier Lupo** als H11 (06 §6.5): winkel in een werfkelder, Domkwartier.
+2. **Zes HR-achterkamers in VIP-gebouwen**, elk 0,5 bd, met koord en portier die VIP ziet:
    Salon privé in Casino Royaal (hogere maximale inzet, eigen croupier, nooit betere kansen) · Privékamer in de Onderbank (adviseur,
    geen wachtrij, kluisloket) · VIP-loge in Club Neon (daar speelt Kroonklus Gastenlijst al, 05 §4.2) · Maatkamer bij Maatwerk
    (alle stukken uit je kast en de winkel tegelijk combineren, sets opslaan) · Bovenzaal in Het Gat (crewtafel voor 2 crewleden) ·
-   Dakterras van Hotel Holland (gebeurtenis "feest op een dak", 05 §4.5).
-   Zo ziet een VIP in zes gebouwen die hij elke dag gebruikt wat High roller extra heeft. Dat werkt beter dan tien plekken waar hij
-   nooit komt.
+   Dakterras van Hotel Holland (gebeurtenis "feest op een dak", 05 §4.5). Zo ziet VIP elke dag wat High roller extra heeft.
 3. **Kledingwinkels in de stad** (06 §6.5, met verzonnen namen): marktkraam op de Kanaalmarkt (kraam) · Kledingzaak Maatwerk,
    De Gordel (P1) · Boetiek Van Lennep, De Zuidkant (variant winkel M, de "P.C. Hooftstraat") · Nachtmarkt in Loods 3, Waalhaven,
    22:00-04:00 (variant loods, alleen stad) · Grachtwerk werkwinkel, Stationskwartier (H, alleen stad) · Atelier Lupo (HR, alleen stad).
@@ -244,25 +220,20 @@ HR-achterkamers (3.9) 3 bd: **±88 bd**. Dat is ruim het dubbele van de 34 bd in
 
 ## 4. Wat eruit kan en wat moet blijven
 
-**Eruit**: het klikspelscherm achter een deur (`stad-ui.js:120-135`) en "Hier is nog niets te doen"; handgeschreven bouwcode per
-interieur; `hoger` en `LMUL`; interieurs op x ≥ 5000 in de stadsscène; deuren opnieuw zoeken met `setInterval`; de stationshallen en
-de Markthal als interieur; "binnen = veilig" voor elke H.
-**Blijven**: iris rond het personage en de stappen de kamer in; muren die wegzakken in de bovenstand; camera die zelf draait in
-krappe ruimtes; actieplekken (`spot`, `plek`, `verstop`); toestanden zoals het feest; meubelfuncties `F.*` als begin van de
-catalogus; de zeven dozen uit 05 §12; voorladen op 25 m, de poppenhuiscamera en de ramen met een vooraf gemaakt beeld uit 04 §9.
+**Eruit**: klikspelscherm achter een deur (`stad-ui.js:120-135`); handgeschreven bouwcode; `hoger`, `LMUL`; interieurs op
+x ≥ 5000 in de stadsscène; deuren zoeken met `setInterval`; stations en Markthal als interieur; "binnen = veilig" in elke H.
+**Blijven**: iris rond het personage met stappen de kamer in; wegzakkende muren; camera die zelf draait in krappe ruimtes;
+actieplekken; toestanden; `F.*` als begin van de catalogus; de zeven dozen (05 §12); voorladen, poppenhuiscamera en ramen (04 §9).
 
 ## 5. Vijf beslispunten voor de hoofdontwerper
 
-1. **H-hallen in de chunk, zonder scènewissel.** Advies: ja; alleen B krijgt een eigen scène met sluis. Risico als we het niet doen:
-   per sessie tientallen wipes voor één balie, de stad voelt als een menu met deuren ervoor, en 's avonds zijn de winkels donker.
-2. **Eén vaste interieurlijst en een eerlijk budget.** Advies: tabel 3.8 (±50 B, ±20 H, ±88 bd inclusief bouwdoos) vervangt de
-   tellingen in 04 §9.1 en 05 §2 en §13.1. Risico: elke bouwer rekent met een ander getal; bij de lancering staan er deuren met
-   "Even geduld" of klussen zonder plek (avondwinkel, internetcafé).
-3. **Eerst de bouwdoos en de voorbeeldpagina, dan pas interieurs.** Advies: maten uit 3.7 vastzetten en dan 20 bd voor dozen,
-   catalogus en voorbeeldpagina, met Het Gat, Onderbank en woning S als proef (bouwvolgorde 04, stap 8). Risico: elk interieur
-   wordt handwerk zoals nu (60-140 regels), en een maat later aanpassen breekt alles wat al gebouwd is.
-4. **Zes HR-achterkamers in VIP-gebouwen.** Advies: ja, samen 3 bd. Risico: zonder deze kamers ziet VIP het verschil alleen op
-   plekken waar hij nooit komt, en dan is High roller voor weinig extra geld (brief punt 9) niet zichtbaar.
-5. **Binnen is niet vanzelf veilig.** Advies: regels uit 3.6 (ongezien blijft de timer lopen, gezien = politie volgt, niet winkelen
-   met sterren). Risico: elke achtervolging eindigt bij de dichtstbijzijnde bakker, en sterren, schuilplaatsen en overspuiten
-   verliezen hun waarde.
+1. **H-hallen in de chunk, zonder scènewissel.** Advies: ja, alleen B krijgt een eigen scène met sluis. Risico: tientallen wipes
+   per sessie voor één balie; de stad voelt als een menu met deuren ervoor.
+2. **Eén interieurlijst en een eerlijk budget.** Advies: tabel 3.8 (53 B, 18 H, ±92 bd) vervangt 04 §9.1 en 05 §2 en §13.1.
+   Risico: iedereen rekent met een ander getal; klussen zonder plek (avondwinkel, internetcafé) bij de lancering.
+3. **Eerst bouwdoos en voorbeeldpagina, dan interieurs.** Advies: maten uit 3.7 vastzetten, 20 bd voor dozen, catalogus en
+   voorbeeldpagina, proef met Het Gat, Onderbank en woning S. Risico: handwerk zoals nu, en een latere maatwijziging breekt alles.
+4. **Zes HR-achterkamers in VIP-gebouwen.** Advies: ja, 3 bd. Risico: VIP ziet het verschil alleen op plekken waar hij nooit
+   komt, en de goedkope stap naar High roller (brief punt 9) verkoopt zichzelf niet.
+5. **Binnen is niet vanzelf veilig.** Advies: regels uit 3.6. Risico: elke achtervolging eindigt bij de bakker, en sterren,
+   schuilplaatsen en overspuiten verliezen hun waarde.
