@@ -186,7 +186,8 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .knop__extra{font-weight:var(--g-normaal);opacity:.75;font-size:var(--t-s)}
 @keyframes knop-draai{to{transform:rotate(1turn)}}
 .knoppen{display:flex;gap:var(--s-2);flex-wrap:wrap}
-.knoppen--vol>.knop{flex:1 1 0}
+.knoppen--vol>.knop{flex:1 1 0;min-width:0}
+@media (width < 640px){.knop--groot{padding:0 var(--s-4)}}
 
 /* ============ Kaarten ============ */
 .kaart{background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1);padding:var(--s-4);min-width:0;position:relative}
@@ -206,13 +207,14 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* stat: één getal met label, voor overzichten */
 .stat{display:flex;flex-direction:column;gap:2px;min-width:0}
 .stat__label{font-size:var(--t-s);color:var(--tekst-2)}
-.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap}
 .stat__getal--groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
 .stat__extra{font-size:var(--t-s);color:var(--tekst-2)}
 
 /* ============ Lijsten ============ */
 .lijst{list-style:none;margin:0;padding:0;background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1);overflow:hidden}
-.lijst>li{content-visibility:auto;contain-intrinsic-size:auto 64px}
+/* lange lijsten (ranglijst, postvak, geldstromen): rijen buiten beeld overslaan */
+.lijst--lang>li{content-visibility:auto;contain-intrinsic-size:auto 64px}
 .rij{display:flex;align-items:center;gap:var(--s-3);min-height:64px;padding:var(--s-3) var(--s-4);text-decoration:none;color:inherit;position:relative;width:100%;text-align:left}
 .lijst>li+li>.rij,.lijst>.rij+.rij{border-top:1px solid var(--lijn)}
 button.rij:hover,a.rij:hover{background:var(--vlak-2)}
@@ -225,8 +227,8 @@ button.rij:hover,a.rij:hover{background:var(--vlak-2)}
 .rij__icoon--zwart{background:var(--tint-zwart);color:var(--zwart)}
 .rij__tekst{flex:1;min-width:0}
 .rij__titel{font-weight:var(--g-half);line-height:var(--l-s);display:block}
-.rij__sub{display:block;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);overflow:hidden;text-overflow:ellipsis;hyphens:auto}
-.rij__meta{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.rij__sub{display:block;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);overflow:hidden;text-overflow:ellipsis;hyphens:auto;hyphenate-limit-chars:10 4 4}
+.rij__meta{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:var(--t-s)}
 .rij__meta b{font-weight:var(--g-half);font-size:var(--t-m)}
 .rij__pijl{color:var(--tekst-2);flex:none}
 /* op slot: volle tekstkleur, het slot is een icoon plus een chip met de eis. Nooit doorzichtig */
