@@ -57,33 +57,29 @@ Bronnen (allemaal gelezen op 10 december 2026):
 - `/Misdaden/` geeft 200 met dezelfde inhoud (`server.js:413` maakt alleen intern kleine letters); moet een 301 zijn.
 - Geen hostcontrole: het Railway-adres (`*.up.railway.app`) serveert dezelfde site; testomgevingen staan op `index`.
 - Eén `og.jpg` voor alles, vaste alt-tekst, geen versie in het adres (`index.html:25-28`): WhatsApp houdt oude beelden vast.
-- `HOME_LD` (`server.js:387-389`) is `VideoGame` alleen (geen rijk resultaat), met `price: 0` dat na de lancering half klopt.
-- Sitemap zonder `lastmod`; terugval op verzonnen getallen als `vm` faalt (`:334`) komt zo in titels terecht.
-- `/game`, `/stad`, `/verhaal` staan in robots.txt én krijgen noindex: Google ziet de noindex dan nooit. Voor pagina's
-  achter een login is dat aanvaardbaar, maar niet voor pagina's die we echt uit de index willen houden (zie 3.4).
+- `HOME_LD` (`server.js:387-389`): alleen `VideoGame` (geen rijk resultaat), `price: 0` klopt na de lancering half.
+- Sitemap zonder `lastmod`; de terugval op verzonnen getallen (`:334`) kan in titels belanden.
 
 **In het concept-ontwerp 08**
-- Goed: acht tabs als echte pagina's (§1.1), alles van de server (§1.2), titels ≤ 60 en beschrijvingen 120-160 met de
-  merknaam achteraan (§7.1), per tab een eigen deelbeeld (§7.2), `site-check.js` in `npm test` (§9).
-- **Fout**: §7.4 sluit `/inloggen`, `/registreren`, `/wachtwoord-*` uit in robots.txt én wil ze noindex. Dat spreekt
-  elkaar tegen: een geblokkeerd adres kan zonder tekst in de index komen als iemand ernaar linkt. Alleen noindex.
-- **Achterhaald**: §7.3 `FAQPage` op `/hulp` en `/lidmaatschap` levert sinds mei 2026 niets meer op. Schrappen spaart werk.
-- **Zwak**: `VideoGame` met `eligibleDuration` voor een maandprijs; goed is `UnitPriceSpecification` met `billingDuration`.
-- **Zwak**: de titel "Onderwereld · Nederlands maffiaspel" is goed, maar de andere titels missen het woord "spel". De
-  merknaam is een gewoon Nederlands woord dat elke dag in het misdaadnieuws staat. Wie "onderwereld" zoekt, krijgt
-  nieuws over echte criminelen. Zonder "spel" of "maffiaspel" in de titels, de sitenaam en de linkteksten vindt niemand ons.
-- **Ontbreekt**: host-doorverwijzing, test- en ontwikkelomgeving op noindex, `lastmod` met een echte bron, meten.
-- **Botst met 02-techniek §8.5**: een nonce per verzoek in elk sjabloon maakt vooraf gerenderde HTML onmogelijk. Voor de
-  sitepagina's geen inline scripts, dan is er ook geen nonce nodig (JSON-LD is een datablok en wordt niet uitgevoerd).
+- Goed: acht tabs als echte pagina's, alles van de server (§1), titels en beschrijvingen met maten (§7.1), eigen
+  deelbeeld per tab (§7.2), `site-check.js` in `npm test` (§9).
+- **Fout**: §7.4 zet `/inloggen`, `/registreren`, `/wachtwoord-*` in robots.txt én op noindex. Google ziet de noindex dan
+  nooit, en een geblokkeerd adres kan zonder tekst in de index komen als iemand ernaar linkt. Alleen noindex.
+- **Achterhaald**: §7.3 `FAQPage` levert sinds mei 2026 niets meer op. Schrappen spaart werk.
+- **Zwak**: `eligibleDuration` voor een maandprijs; goed is `UnitPriceSpecification` met `billingDuration`.
+- **Zwak**: "Onderwereld" is een gewoon woord dat elke dag in het misdaadnieuws staat. Behalve op `/` missen de titels
+  het woord "spel"; zonder "spel" of "maffiaspel" in titels, sitenaam en linkteksten verdwijnen we tussen het nieuws.
+- **Ontbreekt**: host-doorverwijzing, noindex op testomgevingen, een echte bron voor `lastmod`, meten.
+- **Botst met 02-techniek §8.5**: een nonce per verzoek maakt vooraf gerenderde HTML onmogelijk. Sitepagina's zonder
+  inline scripts hebben geen nonce nodig (JSON-LD is een datablok en wordt niet uitgevoerd).
 
 ## 3. Aanbevelingen
 
 ### 3.1 Per tab: adres, titel en beschrijving
 
-Regels voor adressen: kleine letters, Nederlands, woorden met `-`, geen accenten, geen `.html`, geen slash aan het eind,
-geen datum. Titel ≤ 60 tekens met "spel" of het onderwerp vooraan; beschrijving 120-160 tekens, met de belangrijkste
-belofte in de eerste 110 (telefoons kappen eerder af). Getallen tussen `{}` komen uit `feiten.js`. Gemeten met de
-huidige waarden (€250, 20 rangen, 72 klussen, 11 spellen, 12 families): alle titels 31-46 tekens, beschrijvingen 127-149.
+Adressen: kleine letters, Nederlands, `-` tussen woorden, geen accenten, `.html`, slash aan het eind of datum. Titel ≤ 60
+tekens; beschrijving 120-160, de kern in de eerste 110 (telefoons kappen eerder af); `{}` komt uit `feiten.js`. Nageteld
+met de huidige waarden (€250, 20 rangen, 72 klussen, 11 spellen, 12 families): titels 31-46, beschrijvingen 127-149 tekens.
 
 | Adres | Titel | Beschrijving |
 |---|---|---|
@@ -114,16 +110,15 @@ spellen"). De links in tabbalk en tegels zijn het woord van de tab; de voet link
 | verzonnen families, Nederlandse steden en plekken | echte criminelen of zaken (Taghi, Mocro-maffia), echte merken (ook "Marktplaats" in `CRIMES`) |
 | 16+, voor telefoon en computer | kinderen, kids, "voor iedereen"; en "Omerta" of andere concurrenten |
 
-Reden: woorden uit de echte gokwereld trekken zoekers die echt geld willen, botsen met de 18+-boodschap en maken de site
-voor adverteerders en betaalproviders een "kansspel". Uitleg hoe echte fraude werkt ("Hoi mam, nieuw nummer") nooit in
-een titel of beschrijving. Deze lijst gaat als `VERBODEN_SEO` in `site-check.js`, naast de lijst uit ontwerp 08 §6.4.
+Gokwoorden trekken zoekers die echt geld willen en laten de site voor adverteerders en betaalproviders op een kansspel
+lijken. Echte fraude ("Hoi mam, nieuw nummer") nooit in titel of beschrijving. De lijst wordt `VERBODEN_SEO` in `site-check.js`.
 
 ### 3.3 Deelafbeeldingen zonder externe dienst
 
 - **Bij de build, niet per verzoek**, met de Playwright die `scripts/lp-build.js --og` al gebruikt. Route alleen bij
   `OW_DEV=1`: `/_og/<sleutel>` toont 1200 × 630 (banner van de tab, donkere band van 120 px met logo, tabnaam en één regel);
   het script fotografeert elke sleutel als JPEG kwaliteit 80 naar `public/img/og/<sleutel>.jpg` (in de repo).
-- 34 beelden: 8 tabs, `home`, 11 casinospellen, 12 families, `nieuws`, `algemeen`; ±60-120 KB, grens 300 KB.
+- 34 beelden: 8 tabs, `home`, 11 casinospellen, 12 families, `nieuws`, `algemeen`; grens 300 KB (het huidige `og.jpg` is 52 KB).
 - Adres `{SITE}/img/og/<sleutel>.jpg?v=<8 tekens sha256>`: een nieuw beeld krijgt een nieuw adres, dus WhatsApp haalt het op.
 - Kop: `og:image` (+ `:width` 1200, `:height` 630, `:type`, `:alt` met wat er echt op staat), `og:type` (`article` voor
   nieuws), `og:title`, `og:description`, `og:url` = canonical, `twitter:card summary_large_image`; `<head>` ≤ 8 KB.
