@@ -109,11 +109,11 @@ html:not(.klaar) body>main{visibility:hidden}
 /* ---------- Karakter en kleding ---------- */
 .kast{display:grid;gap:var(--s-4)}
 .paspop{position:relative;overflow:hidden;padding:var(--s-4);display:grid;grid-template-columns:1fr;justify-items:center;
-  background:radial-gradient(70% 60% at 50% 40%,var(--vlak-3),var(--vlak) 70%)}
-.paspop__figuur{height:300px;width:auto}
+  background:radial-gradient(46% 38% at 50% 44%,rgba(255,226,170,.16),transparent 100%),radial-gradient(70% 60% at 50% 40%,var(--vlak-3),var(--vlak) 70%)}
+:root[data-thema="dag"] .paspop{background:radial-gradient(46% 38% at 50% 44%,#fff,transparent 100%),radial-gradient(70% 60% at 50% 40%,#E3EAE7,var(--vlak) 70%)}
+.paspop__figuur{height:300px;width:auto;position:relative;z-index:1;filter:drop-shadow(0 0 1px rgba(255,226,160,.5))}
 .paspop__vloer{position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.18))}
-.paspop__wissel{position:absolute;top:var(--s-3);right:var(--s-3)}
-.paspop__naam{position:absolute;left:var(--s-4);top:var(--s-4)}
+.paspop__boven{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s-3);width:100%;margin-bottom:var(--s-2)}
 .paspop__naam b{font-family:var(--f-kop);font-size:var(--t-xl);display:block}
 .paspop__naam span{font-size:var(--t-s);color:var(--tekst-2)}
 .vakken{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s-2);width:100%;margin-top:var(--s-3)}
@@ -141,11 +141,12 @@ html:not(.klaar) body>main{visibility:hidden}
 .stuk__aan{position:absolute;top:var(--s-2);right:var(--s-2)}
 @media (min-width:640px){.stuk-raster{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:1024px){
-  .kast{grid-template-columns:340px minmax(0,1fr) 300px;align-items:start;gap:var(--s-5)}
-  .paspop__figuur{height:380px}
+  .kast{grid-template-columns:330px minmax(0,1fr) 300px;grid-template-areas:"pop kast eff";align-items:start;gap:var(--s-5)}
+  .kast>.paspop{grid-area:pop}.kast>.effecten{grid-area:eff}.kast>.kledingkast{grid-area:kast}
+  .paspop__figuur{height:340px}
   .stuk-raster{grid-template-columns:repeat(3,1fr)}
 }
-@media (min-width:1280px){.stuk-raster{grid-template-columns:repeat(4,1fr)}}
+
 
 /* ---------- Casino ---------- */
 .casino-kop{display:grid;gap:var(--s-3)}

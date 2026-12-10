@@ -1,0 +1,2303 @@
+{
+ "gewicht": {
+  "kans": 2,
+  "buit": 1,
+  "ink": 1,
+  "xp": 0.8,
+  "en": 0.6,
+  "cd": 0.8,
+  "vl": 0.5,
+  "heat": 0.6
+ },
+ "plafond": {
+  "kans": 4,
+  "buit": 12,
+  "ink": 12,
+  "xp": 10,
+  "en": 15,
+  "cd": 10,
+  "vl": 20,
+  "heat": 15
+ },
+ "zeldzaamheid": {
+  "G": {
+   "n": "Gewoon",
+   "net": 2
+  },
+  "O": {
+   "n": "Ongewoon",
+   "net": 3.5
+  },
+  "Z": {
+   "n": "Zeldzaam",
+   "net": 5
+  },
+  "E": {
+   "n": "Episch",
+   "net": 6.5
+  },
+  "L": {
+   "n": "Legendarisch",
+   "net": 8
+  }
+ },
+ "stijlen": {
+  "grijs": {
+   "n": "Grijze muis",
+   "m": "Stille Willem",
+   "pr": [
+    [
+     "heat",
+     0.6
+    ],
+    [
+     "kans",
+     0.4
+    ]
+   ],
+   "nd": "buit",
+   "set3": {
+    "heat": 4,
+    "buit": -2
+   },
+   "set5": {
+    "heat": 8,
+    "kans": 1,
+    "buit": -4
+   }
+  },
+  "atleet": {
+   "n": "Atleet",
+   "m": "Kwiek, Zwaluw",
+   "pr": [
+    [
+     "vl",
+     0.6
+    ],
+    [
+     "en",
+     0.4
+    ]
+   ],
+   "nd": "ink",
+   "set3": {
+    "vl": 6,
+    "ink": -2
+   },
+   "set5": {
+    "vl": 10,
+    "en": 4,
+    "ink": -4
+   }
+  },
+  "patser": {
+   "n": "Patser",
+   "m": "Casa Bruno, Asfalt, Dukaat",
+   "pr": [
+    [
+     "buit",
+     0.55
+    ],
+    [
+     "ink",
+     0.45
+    ]
+   ],
+   "nd": "heat",
+   "set3": {
+    "buit": 2,
+    "heat": -4
+   },
+   "set5": {
+    "buit": 4,
+    "ink": 3,
+    "heat": -8
+   }
+  },
+  "zaken": {
+   "n": "Zakenman",
+   "m": "Maison Lupo, Tijdgenoot",
+   "pr": [
+    [
+     "ink",
+     0.6
+    ],
+    [
+     "xp",
+     0.4
+    ]
+   ],
+   "nd": "vl",
+   "set3": {
+    "ink": 2,
+    "vl": -6
+   },
+   "set5": {
+    "ink": 4,
+    "xp": 3,
+    "vl": -10
+   }
+  },
+  "tac": {
+   "n": "Tactisch",
+   "m": "IJzerkop",
+   "pr": [
+    [
+     "kans",
+     0.6
+    ],
+    [
+     "vl",
+     0.4
+    ]
+   ],
+   "nd": "en",
+   "set3": {
+    "kans": 1,
+    "en": -4
+   },
+   "set5": {
+    "kans": 1,
+    "vl": 6,
+    "en": -8
+   }
+  },
+  "nacht": {
+   "n": "Nachtvlinder",
+   "m": "Fluweel & Zn",
+   "pr": [
+    [
+     "cd",
+     0.6
+    ],
+    [
+     "xp",
+     0.4
+    ]
+   ],
+   "nd": "en",
+   "set3": {
+    "cd": 2,
+    "en": -4
+   },
+   "set5": {
+    "cd": 4,
+    "xp": 3,
+    "en": -8
+   }
+  },
+  "dief": {
+   "n": "Dievenpak",
+   "m": "Nachtwacht",
+   "pr": [
+    [
+     "kans",
+     0.5
+    ],
+    [
+     "heat",
+     0.5
+    ]
+   ],
+   "nd": "xp",
+   "set3": {
+    "heat": 3,
+    "xp": -3
+   },
+   "set5": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -5
+   }
+  },
+  "vechter": {
+   "n": "Straatvechter",
+   "m": "Kade 13",
+   "pr": [
+    [
+     "en",
+     0.5
+    ],
+    [
+     "buit",
+     0.5
+    ]
+   ],
+   "nd": "heat",
+   "set3": {
+    "en": 4,
+    "heat": -3
+   },
+   "set5": {
+    "en": 6,
+    "buit": 2,
+    "heat": -6
+   }
+  },
+  "werk": {
+   "n": "Werkvolk",
+   "m": "Grachtwerk",
+   "pr": [
+    [
+     "cd",
+     0.55
+    ],
+    [
+     "buit",
+     0.45
+    ]
+   ],
+   "nd": "vl",
+   "set3": {
+    "cd": 2,
+    "vl": -4
+   },
+   "set5": {
+    "cd": 3,
+    "buit": 2,
+    "vl": -8
+   }
+  }
+ },
+ "achtergronden": {
+  "straat": {
+   "vl": 6,
+   "en": 4,
+   "ink": -3
+  },
+  "monteur": {
+   "buit": 4,
+   "cd": 2,
+   "xp": -4
+  },
+  "student": {
+   "xp": 6,
+   "buit": -3
+  },
+  "bokser": {
+   "en": 6,
+   "buit": 2,
+   "cd": -4
+  },
+  "barman": {
+   "cd": 5,
+   "ink": 2,
+   "en": -5
+  },
+  "zakkenroller": {
+   "kans": 1,
+   "heat": 3,
+   "buit": -2
+  },
+  "boekhouder": {
+   "ink": 5,
+   "vl": -6
+  },
+  "teler": {
+   "en": 5,
+   "heat": 3,
+   "cd": -3
+  }
+ },
+ "stukken": [
+  {
+   "plek": "hoofd",
+   "id": "pet",
+   "naam": "Zwarte pet, klep laag",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "pet",
+   "varianten": 4,
+   "fx": {
+    "heat": 3,
+    "kans": 1,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "hoofd",
+   "id": "muts",
+   "naam": "Gebreide muts",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 1,
+   "snit": "beanie",
+   "varianten": 6,
+   "fx": {
+    "kans": 1,
+    "heat": 2,
+    "buit": -1
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "hoofd",
+   "id": "kadecap",
+   "naam": "Kade 13 cap",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 0,
+   "snit": "pet",
+   "varianten": 5,
+   "fx": {
+    "en": 3,
+    "buit": 2,
+    "heat": -2
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "hoofd",
+   "id": "zwaluwband",
+   "naam": "Zwaluw zweetband",
+   "st": "atleet",
+   "rar": "G",
+   "rang": 1,
+   "snit": "band",
+   "varianten": 5,
+   "fx": {
+    "en": 3,
+    "vl": 3,
+    "ink": -1
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "hoofd",
+   "id": "zbeanie",
+   "naam": "Nachtwacht beanie",
+   "st": "dief",
+   "rar": "O",
+   "rang": 3,
+   "snit": "beanie",
+   "varianten": 2,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -3
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "hoofd",
+   "id": "bucket",
+   "naam": "Vissershoedje",
+   "st": "werk",
+   "rar": "O",
+   "rang": 4,
+   "snit": "bucket",
+   "varianten": 4,
+   "fx": {
+    "buit": 3,
+    "cd": 3,
+    "vl": -4
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "hoofd",
+   "id": "helm",
+   "naam": "Motorhelm met donker vizier",
+   "st": "atleet",
+   "rar": "Z",
+   "rang": 7,
+   "snit": "helm",
+   "varianten": 3,
+   "fx": {
+    "vl": 10,
+    "en": 5,
+    "ink": -3
+   },
+   "prijs": 7500
+  },
+  {
+   "plek": "hoofd",
+   "id": "skimask",
+   "naam": "Skimasker",
+   "st": "dief",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "skimasker",
+   "varianten": 2,
+   "fx": {
+    "heat": 7,
+    "kans": 2,
+    "xp": -4
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "hoofd",
+   "id": "tacpet",
+   "naam": "IJzerkop pet met nachtkijker",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "pet",
+   "varianten": 2,
+   "fx": {
+    "kans": 2,
+    "vl": 6,
+    "en": -5
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "hoofd",
+   "id": "snapback",
+   "naam": "Snapback met gouden logo",
+   "st": "patser",
+   "rar": "O",
+   "rang": 3,
+   "snit": "pet",
+   "varianten": 4,
+   "fx": {
+    "ink": 3,
+    "buit": 3,
+    "heat": -4
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "hoofd",
+   "id": "baret",
+   "naam": "Fluwelen baret",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "baret",
+   "varianten": 4,
+   "fx": {
+    "cd": 6,
+    "xp": 4,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "hoofd",
+   "id": "borsalino",
+   "naam": "Borsalino",
+   "st": "zaken",
+   "rar": "E",
+   "rang": 12,
+   "snit": "gleufhoed",
+   "varianten": 3,
+   "fx": {
+    "xp": 8,
+    "ink": 4,
+    "vl": -8
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "hoofd",
+   "id": "bontmuts",
+   "naam": "Bontmuts",
+   "st": "patser",
+   "rar": "E",
+   "rang": 14,
+   "snit": "bontmuts",
+   "varianten": 2,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -7
+   },
+   "prijs": 200000
+  },
+  {
+   "plek": "hoofd",
+   "id": "lupohoed",
+   "naam": "Gleufhoed van Maison Lupo",
+   "st": "zaken",
+   "rar": "L",
+   "rang": 17,
+   "snit": "gleufhoed",
+   "varianten": 2,
+   "fx": {
+    "xp": 10,
+    "ink": 5,
+    "vl": -10
+   },
+   "prijs": null
+  },
+  {
+   "plek": "gezicht",
+   "id": "leesbril",
+   "naam": "Leesbril met dun montuur",
+   "st": "zaken",
+   "rar": "G",
+   "rang": 1,
+   "snit": "bril",
+   "varianten": 4,
+   "fx": {
+    "ink": 2,
+    "xp": 2,
+    "vl": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "gezicht",
+   "id": "mondkap",
+   "naam": "Zwart mondkapje",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "mondkap",
+   "varianten": 3,
+   "fx": {
+    "kans": 1,
+    "heat": 2,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "gezicht",
+   "id": "sportbril",
+   "naam": "Kwiek sportbril",
+   "st": "atleet",
+   "rar": "O",
+   "rang": 4,
+   "snit": "sportbril",
+   "varianten": 4,
+   "fx": {
+    "vl": 7,
+    "en": 4,
+    "ink": -2
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "gezicht",
+   "id": "piloot",
+   "naam": "Pilotenzonnebril",
+   "st": "patser",
+   "rar": "O",
+   "rang": 5,
+   "snit": "zonnebril",
+   "varianten": 4,
+   "fx": {
+    "ink": 3,
+    "buit": 3,
+    "heat": -4
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "gezicht",
+   "id": "nekwarmer",
+   "naam": "Nachtwacht nekwarmer",
+   "st": "dief",
+   "rar": "O",
+   "rang": 5,
+   "snit": "nekwarmer",
+   "varianten": 2,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -3
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "gezicht",
+   "id": "grill",
+   "naam": "Gouden grill",
+   "st": "patser",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "grill",
+   "varianten": 2,
+   "fx": {
+    "ink": 4,
+    "buit": 4,
+    "heat": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "gezicht",
+   "id": "clubbril",
+   "naam": "Ronde clubbril",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "zonnebril",
+   "varianten": 4,
+   "fx": {
+    "cd": 6,
+    "xp": 4,
+    "en": -5
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "gezicht",
+   "id": "veiligheid",
+   "naam": "Grachtwerk veiligheidsbril",
+   "st": "werk",
+   "rar": "G",
+   "rang": 2,
+   "snit": "veiligheidsbril",
+   "varianten": 2,
+   "fx": {
+    "buit": 2,
+    "cd": 2,
+    "vl": -2
+   },
+   "prijs": 250
+  },
+  {
+   "plek": "gezicht",
+   "id": "tacbril",
+   "naam": "IJzerkop schietbril",
+   "st": "tac",
+   "rar": "E",
+   "rang": 13,
+   "snit": "sportbril",
+   "varianten": 2,
+   "fx": {
+    "kans": 3,
+    "vl": 8,
+    "en": -7
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "gezicht",
+   "id": "diagrill",
+   "naam": "Diamanten grill",
+   "st": "patser",
+   "rar": "L",
+   "rang": 18,
+   "snit": "grill",
+   "varianten": 1,
+   "fx": {
+    "ink": 7,
+    "buit": 6,
+    "heat": -8
+   },
+   "prijs": null
+  },
+  {
+   "plek": "nek",
+   "id": "kruisje",
+   "naam": "Klein kruisje van je oma",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "ketting",
+   "varianten": 2,
+   "fx": {
+    "heat": 3,
+    "kans": 1,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "nek",
+   "id": "bandana",
+   "naam": "Bandana",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 1,
+   "snit": "sjaal",
+   "varianten": 6,
+   "fx": {
+    "buit": 2,
+    "en": 3,
+    "heat": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "nek",
+   "id": "zilver",
+   "naam": "Zilveren schakelketting",
+   "st": "patser",
+   "rar": "G",
+   "rang": 2,
+   "snit": "ketting",
+   "varianten": 1,
+   "fx": {
+    "buit": 2,
+    "ink": 1,
+    "heat": -2
+   },
+   "prijs": 250
+  },
+  {
+   "plek": "nek",
+   "id": "das",
+   "naam": "Zijden das",
+   "st": "zaken",
+   "rar": "O",
+   "rang": 4,
+   "snit": "das",
+   "varianten": 8,
+   "fx": {
+    "xp": 4,
+    "ink": 2,
+    "vl": -4
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "nek",
+   "id": "tackoord",
+   "naam": "Paracord-koord",
+   "st": "tac",
+   "rar": "O",
+   "rang": 5,
+   "snit": "ketting",
+   "varianten": 3,
+   "fx": {
+    "kans": 2,
+    "vl": 5,
+    "en": -4
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "nek",
+   "id": "dogtag",
+   "naam": "Hondenpenning",
+   "st": "vechter",
+   "rar": "O",
+   "rang": 4,
+   "snit": "ketting",
+   "varianten": 2,
+   "fx": {
+    "buit": 3,
+    "en": 5,
+    "heat": -4
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "nek",
+   "id": "sjaal",
+   "naam": "Kasjmier sjaal",
+   "st": "zaken",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "sjaal",
+   "varianten": 5,
+   "fx": {
+    "ink": 5,
+    "xp": 4,
+    "vl": -6
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "nek",
+   "id": "vlinder",
+   "naam": "Vlinderdas van zijde",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "vlinderdas",
+   "varianten": 5,
+   "fx": {
+    "xp": 6,
+    "cd": 4,
+    "en": -5
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "nek",
+   "id": "goud",
+   "naam": "Gouden schakelketting",
+   "st": "patser",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "ketting",
+   "varianten": 1,
+   "fx": {
+    "buit": 4,
+    "ink": 4,
+    "heat": -5
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "nek",
+   "id": "cuban",
+   "naam": "Cubaanse schakel van Dukaat",
+   "st": "patser",
+   "rar": "E",
+   "rang": 13,
+   "snit": "ketting",
+   "varianten": 2,
+   "fx": {
+    "ink": 6,
+    "buit": 5,
+    "heat": -7
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "nek",
+   "id": "medaillon",
+   "naam": "Medaillon met foto",
+   "st": "grijs",
+   "rar": "E",
+   "rang": 12,
+   "snit": "ketting",
+   "varianten": 2,
+   "fx": {
+    "heat": 10,
+    "kans": 2,
+    "buit": -4
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "nek",
+   "id": "iced",
+   "naam": "Iced-out hanger",
+   "st": "patser",
+   "rar": "L",
+   "rang": 17,
+   "snit": "ketting",
+   "varianten": 1,
+   "fx": {
+    "ink": 7,
+    "buit": 6,
+    "heat": -8
+   },
+   "prijs": null
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "hemd",
+   "naam": "Wit hemd",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 0,
+   "snit": "hemd",
+   "varianten": 3,
+   "fx": {
+    "en": 3,
+    "buit": 2,
+    "heat": -2
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "tee",
+   "naam": "Effen T-shirt",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "tee",
+   "varianten": 8,
+   "fx": {
+    "kans": 1,
+    "heat": 2,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "voetbal",
+   "naam": "Voetbalshirt nummer 10",
+   "st": "atleet",
+   "rar": "G",
+   "rang": 1,
+   "snit": "tee",
+   "varianten": 6,
+   "fx": {
+    "vl": 4,
+    "en": 2,
+    "ink": -1
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "werkshirt",
+   "naam": "Grachtwerk werkshirt",
+   "st": "werk",
+   "rar": "G",
+   "rang": 1,
+   "snit": "overhemd",
+   "varianten": 4,
+   "fx": {
+    "buit": 2,
+    "cd": 2,
+    "vl": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "hoodie",
+   "naam": "Kade 13 hoodie",
+   "st": "vechter",
+   "rar": "O",
+   "rang": 2,
+   "snit": "hoodie",
+   "varianten": 8,
+   "fx": {
+    "en": 5,
+    "buit": 3,
+    "heat": -4
+   },
+   "prijs": 550
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "zhoodie",
+   "naam": "Zwarte hoodie zonder logo",
+   "st": "dief",
+   "rar": "O",
+   "rang": 3,
+   "snit": "hoodie",
+   "varianten": 1,
+   "fx": {
+    "heat": 6,
+    "kans": 1,
+    "xp": -3
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "polo",
+   "naam": "Piqué polo",
+   "st": "zaken",
+   "rar": "O",
+   "rang": 3,
+   "snit": "polo",
+   "varianten": 6,
+   "fx": {
+    "ink": 3,
+    "xp": 3,
+    "vl": -4
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "tracktop",
+   "naam": "Noorderzon trainingsjack",
+   "st": "atleet",
+   "rar": "O",
+   "rang": 4,
+   "snit": "tracktop",
+   "varianten": 6,
+   "fx": {
+    "en": 6,
+    "vl": 5,
+    "ink": -2
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "col",
+   "naam": "Coltrui van merinowol",
+   "st": "grijs",
+   "rar": "Z",
+   "rang": 7,
+   "snit": "col",
+   "varianten": 6,
+   "fx": {
+    "heat": 8,
+    "kans": 2,
+    "buit": -3
+   },
+   "prijs": 7500
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "zijde",
+   "naam": "Zijden overhemd",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "overhemd",
+   "varianten": 6,
+   "fx": {
+    "xp": 6,
+    "cd": 4,
+    "en": -5
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "tacshirt",
+   "naam": "IJzerkop gevechtsshirt",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "tacshirt",
+   "varianten": 3,
+   "fx": {
+    "kans": 2,
+    "vl": 6,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "overhemd",
+   "naam": "Maatoverhemd met manchetknopen",
+   "st": "zaken",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "overhemd",
+   "varianten": 5,
+   "fx": {
+    "xp": 6,
+    "ink": 3,
+    "vl": -6
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "velours",
+   "naam": "Velours trainingsjack",
+   "st": "patser",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "tracktop",
+   "varianten": 4,
+   "fx": {
+    "buit": 4,
+    "ink": 4,
+    "heat": -5
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "kevlar",
+   "naam": "Kogelwerend vest onder je shirt",
+   "st": "tac",
+   "rar": "E",
+   "rang": 13,
+   "snit": "vest",
+   "varianten": 2,
+   "fx": {
+    "vl": 13,
+    "kans": 2,
+    "en": -7
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "satijn",
+   "naam": "Satijnen blouse",
+   "st": "nacht",
+   "rar": "E",
+   "rang": 12,
+   "snit": "blouse",
+   "varianten": 5,
+   "fx": {
+    "cd": 8,
+    "xp": 5,
+    "en": -7
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "bovenlijf",
+   "id": "designer",
+   "naam": "Designershirt van Casa Bruno",
+   "st": "patser",
+   "rar": "E",
+   "rang": 14,
+   "snit": "tee",
+   "varianten": 3,
+   "fx": {
+    "ink": 6,
+    "buit": 5,
+    "heat": -7
+   },
+   "prijs": 200000
+  },
+  {
+   "plek": "jas",
+   "id": "spijkerjack",
+   "naam": "Spijkerjack",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 1,
+   "snit": "jack",
+   "varianten": 3,
+   "fx": {
+    "heat": 3,
+    "kans": 1,
+    "buit": -1
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "jas",
+   "id": "windjack",
+   "naam": "Kade 13 windjack",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 0,
+   "snit": "jack",
+   "varianten": 5,
+   "fx": {
+    "buit": 2,
+    "en": 3,
+    "heat": -2
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "jas",
+   "id": "werkjas",
+   "naam": "Werkjas met reflectiestrepen",
+   "st": "werk",
+   "rar": "O",
+   "rang": 3,
+   "snit": "jack",
+   "varianten": 3,
+   "fx": {
+    "cd": 4,
+    "buit": 3,
+    "vl": -4
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "jas",
+   "id": "bodywarmer",
+   "naam": "Grachtwerk bodywarmer",
+   "st": "werk",
+   "rar": "O",
+   "rang": 4,
+   "snit": "bodywarmer",
+   "varianten": 5,
+   "fx": {
+    "buit": 3,
+    "cd": 3,
+    "vl": -4
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "jas",
+   "id": "bomber",
+   "naam": "Bomberjack",
+   "st": "atleet",
+   "rar": "O",
+   "rang": 4,
+   "snit": "bomber",
+   "varianten": 5,
+   "fx": {
+    "vl": 7,
+    "en": 4,
+    "ink": -2
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "jas",
+   "id": "leer",
+   "naam": "Leren jack",
+   "st": "vechter",
+   "rar": "Z",
+   "rang": 7,
+   "snit": "leer",
+   "varianten": 4,
+   "fx": {
+    "buit": 4,
+    "en": 7,
+    "heat": -5
+   },
+   "prijs": 7500
+  },
+  {
+   "plek": "jas",
+   "id": "tacvest",
+   "naam": "IJzerkop vest met vakken",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "tacvest",
+   "varianten": 3,
+   "fx": {
+    "kans": 2,
+    "vl": 6,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "jas",
+   "id": "lang",
+   "naam": "Lange zwarte jas",
+   "st": "grijs",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "trench",
+   "varianten": 2,
+   "fx": {
+    "kans": 2,
+    "heat": 5,
+    "buit": -3
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "jas",
+   "id": "trench",
+   "naam": "Trenchcoat",
+   "st": "zaken",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "trench",
+   "varianten": 4,
+   "fx": {
+    "ink": 5,
+    "xp": 4,
+    "vl": -6
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "jas",
+   "id": "colbert",
+   "naam": "Colbert met krijtstreep",
+   "st": "zaken",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "colbert",
+   "varianten": 6,
+   "fx": {
+    "xp": 6,
+    "ink": 3,
+    "vl": -6
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "jas",
+   "id": "clubjas",
+   "naam": "Fluwelen clubjas",
+   "st": "nacht",
+   "rar": "E",
+   "rang": 12,
+   "snit": "colbert",
+   "varianten": 5,
+   "fx": {
+    "cd": 8,
+    "xp": 5,
+    "en": -7
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "jas",
+   "id": "regenjas",
+   "naam": "Nachtwacht regenjas",
+   "st": "dief",
+   "rar": "E",
+   "rang": 12,
+   "snit": "trench",
+   "varianten": 2,
+   "fx": {
+    "heat": 9,
+    "kans": 3,
+    "xp": -5
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "jas",
+   "id": "bont",
+   "naam": "Bontjas",
+   "st": "patser",
+   "rar": "E",
+   "rang": 14,
+   "snit": "bontjas",
+   "varianten": 3,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -7
+   },
+   "prijs": 200000
+  },
+  {
+   "plek": "jas",
+   "id": "kroko",
+   "naam": "Krokodillenleren jas",
+   "st": "patser",
+   "rar": "L",
+   "rang": 17,
+   "snit": "leer",
+   "varianten": 2,
+   "fx": {
+    "ink": 7,
+    "buit": 6,
+    "heat": -8
+   },
+   "prijs": null
+  },
+  {
+   "plek": "jas",
+   "id": "kasjmier",
+   "naam": "Kasjmier overjas van Maison Lupo",
+   "st": "zaken",
+   "rar": "L",
+   "rang": 18,
+   "snit": "trench",
+   "varianten": 3,
+   "fx": {
+    "ink": 8,
+    "xp": 6,
+    "vl": -10
+   },
+   "prijs": null
+  },
+  {
+   "plek": "jas",
+   "id": "nachtwacht",
+   "naam": "Dievenoverall van Nachtwacht",
+   "st": "dief",
+   "rar": "L",
+   "rang": 16,
+   "snit": "overall",
+   "varianten": 1,
+   "fx": {
+    "heat": 11,
+    "kans": 3,
+    "xp": -6
+   },
+   "prijs": null
+  },
+  {
+   "plek": "handen",
+   "id": "bokswraps",
+   "naam": "Bokswraps",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 1,
+   "snit": "wraps",
+   "varianten": 4,
+   "fx": {
+    "en": 5,
+    "heat": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "handen",
+   "id": "werkhand",
+   "naam": "Werkhandschoenen",
+   "st": "werk",
+   "rar": "G",
+   "rang": 2,
+   "snit": "handschoen",
+   "varianten": 3,
+   "fx": {
+    "buit": 3,
+    "vl": -2
+   },
+   "prijs": 250
+  },
+  {
+   "plek": "handen",
+   "id": "fietshand",
+   "naam": "Kwiek fietshandschoenen",
+   "st": "atleet",
+   "rar": "O",
+   "rang": 4,
+   "snit": "handschoen",
+   "varianten": 4,
+   "fx": {
+    "vl": 11,
+    "ink": -2
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "handen",
+   "id": "lederhand",
+   "naam": "Dunne leren handschoenen",
+   "st": "dief",
+   "rar": "O",
+   "rang": 5,
+   "snit": "handschoen",
+   "varianten": 2,
+   "fx": {
+    "heat": 9,
+    "xp": -3
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "handen",
+   "id": "tachand",
+   "naam": "IJzerkop handschoenen",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "handschoen",
+   "varianten": 2,
+   "fx": {
+    "kans": 4,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "handen",
+   "id": "kanthand",
+   "naam": "Kanten handschoenen",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "handschoen",
+   "varianten": 3,
+   "fx": {
+    "xp": 10,
+    "en": -5
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "handen",
+   "id": "rijhand",
+   "naam": "Autohandschoenen van hertenleer",
+   "st": "zaken",
+   "rar": "E",
+   "rang": 13,
+   "snit": "handschoen",
+   "varianten": 3,
+   "fx": {
+    "ink": 10,
+    "vl": -8
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "handen",
+   "id": "goudhand",
+   "naam": "Handschoenen met gouden knokkels",
+   "st": "patser",
+   "rar": "E",
+   "rang": 15,
+   "snit": "handschoen",
+   "varianten": 1,
+   "fx": {
+    "ink": 10,
+    "heat": -7
+   },
+   "prijs": 250000
+  },
+  {
+   "plek": "pols",
+   "id": "digitaal",
+   "naam": "Digitaal horloge met stopwatch",
+   "st": "atleet",
+   "rar": "G",
+   "rang": 0,
+   "snit": "horloge",
+   "varianten": 4,
+   "fx": {
+    "vl": 4,
+    "en": 2,
+    "ink": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "pols",
+   "id": "stappen",
+   "naam": "Stappenteller",
+   "st": "atleet",
+   "rar": "G",
+   "rang": 1,
+   "snit": "band",
+   "varianten": 4,
+   "fx": {
+    "en": 3,
+    "vl": 3,
+    "ink": -1
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "pols",
+   "id": "armband",
+   "naam": "Leren armband",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 1,
+   "snit": "band",
+   "varianten": 3,
+   "fx": {
+    "en": 3,
+    "buit": 2,
+    "heat": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "pols",
+   "id": "duik",
+   "naam": "Stalen duikhorloge",
+   "st": "grijs",
+   "rar": "O",
+   "rang": 4,
+   "snit": "horloge",
+   "varianten": 3,
+   "fx": {
+    "kans": 2,
+    "heat": 4,
+    "buit": -2
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "pols",
+   "id": "smart",
+   "naam": "Slim horloge",
+   "st": "nacht",
+   "rar": "O",
+   "rang": 5,
+   "snit": "horloge",
+   "varianten": 4,
+   "fx": {
+    "cd": 4,
+    "xp": 3,
+    "en": -4
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "pols",
+   "id": "tacwatch",
+   "naam": "IJzerkop veldhorloge",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "horloge",
+   "varianten": 2,
+   "fx": {
+    "vl": 9,
+    "kans": 2,
+    "en": -5
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "pols",
+   "id": "chrono",
+   "naam": "Chronograaf van Tijdgenoot",
+   "st": "zaken",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "horloge",
+   "varianten": 3,
+   "fx": {
+    "ink": 5,
+    "xp": 4,
+    "vl": -6
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "pols",
+   "id": "zilverarm",
+   "naam": "Zilveren armband",
+   "st": "grijs",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "band",
+   "varianten": 1,
+   "fx": {
+    "kans": 2,
+    "heat": 5,
+    "buit": -3
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "pols",
+   "id": "tennis",
+   "naam": "Tennisarmband met steentjes",
+   "st": "nacht",
+   "rar": "E",
+   "rang": 12,
+   "snit": "band",
+   "varianten": 2,
+   "fx": {
+    "cd": 8,
+    "xp": 5,
+    "en": -7
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "pols",
+   "id": "president",
+   "naam": "Gouden presidentshorloge",
+   "st": "zaken",
+   "rar": "E",
+   "rang": 14,
+   "snit": "horloge",
+   "varianten": 2,
+   "fx": {
+    "xp": 8,
+    "ink": 4,
+    "vl": -8
+   },
+   "prijs": 200000
+  },
+  {
+   "plek": "pols",
+   "id": "bangle",
+   "naam": "Gouden bangle",
+   "st": "patser",
+   "rar": "E",
+   "rang": 13,
+   "snit": "band",
+   "varianten": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -7
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "pols",
+   "id": "icedw",
+   "naam": "Iced-out horloge",
+   "st": "patser",
+   "rar": "L",
+   "rang": 18,
+   "snit": "horloge",
+   "varianten": 1,
+   "fx": {
+    "ink": 7,
+    "buit": 6,
+    "heat": -8
+   },
+   "prijs": null
+  },
+  {
+   "plek": "ring",
+   "id": "trouw",
+   "naam": "Gladde trouwring",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "ring",
+   "varianten": 2,
+   "fx": {
+    "heat": 5,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "ring",
+   "id": "silicoon",
+   "naam": "Siliconen ring",
+   "st": "atleet",
+   "rar": "G",
+   "rang": 1,
+   "snit": "ring",
+   "varianten": 5,
+   "fx": {
+    "en": 5,
+    "ink": -1
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "ring",
+   "id": "duim",
+   "naam": "Stalen duimring",
+   "st": "vechter",
+   "rar": "O",
+   "rang": 3,
+   "snit": "ring",
+   "varianten": 1,
+   "fx": {
+    "en": 9,
+    "heat": -4
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "ring",
+   "id": "zegel",
+   "naam": "Zilveren zegelring",
+   "st": "zaken",
+   "rar": "O",
+   "rang": 5,
+   "snit": "ring",
+   "varianten": 2,
+   "fx": {
+    "xp": 7,
+    "vl": -4
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "ring",
+   "id": "matring",
+   "naam": "Matzwarte ring",
+   "st": "dief",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "ring",
+   "varianten": 1,
+   "fx": {
+    "kans": 4,
+    "xp": -4
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "ring",
+   "id": "tacring",
+   "naam": "Titanium ring",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "ring",
+   "varianten": 1,
+   "fx": {
+    "vl": 16,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "ring",
+   "id": "onyx",
+   "naam": "Onyx clubring",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "ring",
+   "varianten": 1,
+   "fx": {
+    "cd": 10,
+    "en": -5
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "ring",
+   "id": "famring",
+   "naam": "Familiering",
+   "st": "zaken",
+   "rar": "E",
+   "rang": 14,
+   "snit": "ring",
+   "varianten": 1,
+   "fx": {
+    "xp": 13,
+    "vl": -8
+   },
+   "prijs": 200000
+  },
+  {
+   "plek": "ring",
+   "id": "zwartdiamant",
+   "naam": "Ring met zwarte diamant",
+   "st": "patser",
+   "rar": "L",
+   "rang": 18,
+   "snit": "ring",
+   "varianten": 1,
+   "fx": {
+    "buit": 13,
+    "heat": -8
+   },
+   "prijs": null
+  },
+  {
+   "plek": "broek",
+   "id": "spijker",
+   "naam": "Spijkerbroek",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "jeans",
+   "varianten": 5,
+   "fx": {
+    "kans": 1,
+    "heat": 2,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "broek",
+   "id": "jogging",
+   "naam": "Grijze joggingbroek",
+   "st": "atleet",
+   "rar": "G",
+   "rang": 0,
+   "snit": "jogging",
+   "varianten": 5,
+   "fx": {
+    "vl": 4,
+    "en": 2,
+    "ink": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "broek",
+   "id": "werkbroek",
+   "naam": "Grachtwerk werkbroek",
+   "st": "werk",
+   "rar": "G",
+   "rang": 1,
+   "snit": "cargo",
+   "varianten": 3,
+   "fx": {
+    "buit": 2,
+    "cd": 2,
+    "vl": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "broek",
+   "id": "kort",
+   "naam": "Korte sportbroek",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 0,
+   "snit": "kort",
+   "varianten": 5,
+   "fx": {
+    "en": 3,
+    "buit": 2,
+    "heat": -2
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "broek",
+   "id": "cargo",
+   "naam": "Cargobroek",
+   "st": "tac",
+   "rar": "O",
+   "rang": 4,
+   "snit": "cargo",
+   "varianten": 4,
+   "fx": {
+    "vl": 7,
+    "kans": 1,
+    "en": -4
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "broek",
+   "id": "zcargo",
+   "naam": "Zwarte cargobroek",
+   "st": "dief",
+   "rar": "O",
+   "rang": 4,
+   "snit": "cargo",
+   "varianten": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -3
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "broek",
+   "id": "trackbroek",
+   "naam": "Noorderzon trainingsbroek",
+   "st": "atleet",
+   "rar": "O",
+   "rang": 3,
+   "snit": "jogging",
+   "varianten": 6,
+   "fx": {
+    "en": 6,
+    "vl": 5,
+    "ink": -2
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "broek",
+   "id": "chino",
+   "naam": "Chino",
+   "st": "grijs",
+   "rar": "O",
+   "rang": 3,
+   "snit": "pantalon",
+   "varianten": 6,
+   "fx": {
+    "heat": 6,
+    "kans": 1,
+    "buit": -2
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "broek",
+   "id": "velbroek",
+   "naam": "Velours broek",
+   "st": "patser",
+   "rar": "O",
+   "rang": 4,
+   "snit": "jogging",
+   "varianten": 4,
+   "fx": {
+    "ink": 3,
+    "buit": 3,
+    "heat": -4
+   },
+   "prijs": 1000
+  },
+  {
+   "plek": "broek",
+   "id": "pantalon",
+   "naam": "Wollen pantalon",
+   "st": "zaken",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "pantalon",
+   "varianten": 5,
+   "fx": {
+    "ink": 5,
+    "xp": 4,
+    "vl": -6
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "broek",
+   "id": "leerbroek",
+   "naam": "Leren broek",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "skinny",
+   "varianten": 3,
+   "fx": {
+    "xp": 6,
+    "cd": 4,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "broek",
+   "id": "tacbroek",
+   "naam": "IJzerkop broek met kniestukken",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 10,
+   "snit": "cargo",
+   "varianten": 2,
+   "fx": {
+    "kans": 2,
+    "vl": 6,
+    "en": -5
+   },
+   "prijs": 20000
+  },
+  {
+   "plek": "broek",
+   "id": "witlinnen",
+   "naam": "Witte linnen broek van Casa Bruno",
+   "st": "patser",
+   "rar": "E",
+   "rang": 13,
+   "snit": "pantalon",
+   "varianten": 2,
+   "fx": {
+    "ink": 6,
+    "buit": 5,
+    "heat": -7
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "broek",
+   "id": "lupobroek",
+   "naam": "Zijden pantalon van Maison Lupo",
+   "st": "zaken",
+   "rar": "E",
+   "rang": 15,
+   "snit": "pantalon",
+   "varianten": 3,
+   "fx": {
+    "ink": 6,
+    "xp": 5,
+    "vl": -8
+   },
+   "prijs": 250000
+  },
+  {
+   "plek": "schoenen",
+   "id": "slippers",
+   "naam": "Badslippers met witte sokken",
+   "st": "vechter",
+   "rar": "G",
+   "rang": 0,
+   "snit": "slipper",
+   "varianten": 3,
+   "fx": {
+    "buit": 2,
+    "en": 3,
+    "heat": -2
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "schoenen",
+   "id": "gympen",
+   "naam": "Zachte zwarte gympen",
+   "st": "dief",
+   "rar": "G",
+   "rang": 1,
+   "snit": "sneaker",
+   "varianten": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 3,
+    "xp": -2
+   },
+   "prijs": 150
+  },
+  {
+   "plek": "schoenen",
+   "id": "canvas",
+   "naam": "Canvas sneakers",
+   "st": "grijs",
+   "rar": "G",
+   "rang": 0,
+   "snit": "sneaker",
+   "varianten": 6,
+   "fx": {
+    "kans": 1,
+    "heat": 2,
+    "buit": -1
+   },
+   "prijs": 100
+  },
+  {
+   "plek": "schoenen",
+   "id": "werkschoen",
+   "naam": "Werkschoenen met stalen neus",
+   "st": "werk",
+   "rar": "G",
+   "rang": 2,
+   "snit": "kist",
+   "varianten": 2,
+   "fx": {
+    "cd": 2,
+    "buit": 1,
+    "vl": -2
+   },
+   "prijs": 250
+  },
+  {
+   "plek": "schoenen",
+   "id": "zwaluw",
+   "naam": "Zwaluw Tag",
+   "st": "atleet",
+   "rar": "O",
+   "rang": 2,
+   "snit": "sneaker",
+   "varianten": 6,
+   "fx": {
+    "en": 6,
+    "vl": 5,
+    "ink": -2
+   },
+   "prijs": 550
+  },
+  {
+   "plek": "schoenen",
+   "id": "kisten",
+   "naam": "Legerkisten",
+   "st": "vechter",
+   "rar": "O",
+   "rang": 3,
+   "snit": "kist",
+   "varianten": 3,
+   "fx": {
+    "en": 5,
+    "buit": 3,
+    "heat": -4
+   },
+   "prijs": 800
+  },
+  {
+   "plek": "schoenen",
+   "id": "instappers",
+   "naam": "Suède instappers",
+   "st": "zaken",
+   "rar": "O",
+   "rang": 5,
+   "snit": "net",
+   "varianten": 4,
+   "fx": {
+    "xp": 4,
+    "ink": 2,
+    "vl": -4
+   },
+   "prijs": 1500
+  },
+  {
+   "plek": "schoenen",
+   "id": "kwiek",
+   "naam": "Kwiek Runner 9",
+   "st": "atleet",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "sneaker",
+   "varianten": 5,
+   "fx": {
+    "vl": 10,
+    "en": 5,
+    "ink": -3
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "schoenen",
+   "id": "tackist",
+   "naam": "IJzerkop kisten",
+   "st": "tac",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "kist",
+   "varianten": 2,
+   "fx": {
+    "vl": 9,
+    "kans": 2,
+    "en": -5
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "schoenen",
+   "id": "chelsea",
+   "naam": "Chelsea boots",
+   "st": "nacht",
+   "rar": "Z",
+   "rang": 8,
+   "snit": "kist",
+   "varianten": 4,
+   "fx": {
+    "cd": 6,
+    "xp": 4,
+    "en": -5
+   },
+   "prijs": 10000
+  },
+  {
+   "plek": "schoenen",
+   "id": "zstealth",
+   "naam": "Zwaluw Tag Stealth",
+   "st": "dief",
+   "rar": "Z",
+   "rang": 9,
+   "snit": "sneaker",
+   "varianten": 1,
+   "fx": {
+    "heat": 7,
+    "kans": 2,
+    "xp": -4
+   },
+   "prijs": 15000
+  },
+  {
+   "plek": "schoenen",
+   "id": "hakken",
+   "naam": "Hakken met rode zool",
+   "st": "nacht",
+   "rar": "E",
+   "rang": 12,
+   "snit": "hak",
+   "varianten": 4,
+   "fx": {
+    "cd": 8,
+    "xp": 5,
+    "en": -7
+   },
+   "prijs": 95000
+  },
+  {
+   "plek": "schoenen",
+   "id": "asfalt",
+   "naam": "Asfalt Air Hi",
+   "st": "patser",
+   "rar": "E",
+   "rang": 13,
+   "snit": "sneaker",
+   "varianten": 3,
+   "fx": {
+    "ink": 6,
+    "buit": 5,
+    "heat": -7
+   },
+   "prijs": 150000
+  },
+  {
+   "plek": "schoenen",
+   "id": "slang",
+   "naam": "Laarzen van slangenleer",
+   "st": "patser",
+   "rar": "E",
+   "rang": 15,
+   "snit": "kist",
+   "varianten": 2,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -7
+   },
+   "prijs": 250000
+  },
+  {
+   "plek": "schoenen",
+   "id": "lupoloafer",
+   "naam": "Loafers van Maison Lupo",
+   "st": "zaken",
+   "rar": "L",
+   "rang": 18,
+   "snit": "net",
+   "varianten": 2,
+   "fx": {
+    "xp": 10,
+    "ink": 5,
+    "vl": -10
+   },
+   "prijs": null
+  }
+ ]
+}

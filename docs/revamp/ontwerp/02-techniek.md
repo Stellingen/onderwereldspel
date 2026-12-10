@@ -23,7 +23,7 @@ Omvang: **K** = klein (tot 2 dagen), **M** = middel (3 tot 7 dagen), **G** = gro
 5. **Minigames** in één raamwerk (`MG`) met invoer op `e.code` en tijdstempel, vaste stap van 1/120 s, spelklok die pauzeert.
 6. **Inloggen met een sessiecookie** (`HttpOnly`) in plaats van een JWT in `localStorage`. Sessies staan in de database en
    zijn in te trekken.
-7. **Database leeg** met een nieuw schema (26 tabellen, genummerde migraties). Oude tabellen gaan na een gecontroleerde
+7. **Database leeg** met een nieuw schema (31 tabellen, genummerde migraties). Oude tabellen gaan na een gecontroleerde
    dump weg.
 8. `npm test` draait eenheden, servertests, speltests per pagina en minigame, de verhaal-rooktest en de bundelbudgetten.
 
@@ -293,7 +293,8 @@ bezig, dan vraagt de router eerst of je echt weg wilt.
 OW.geld.boek(bron, ref, regels)   // regels: [{munt:'wit'|'zwart'|'bank'|'xp'|'cred', bedrag}]
 ```
 
-Past `T` meteen aan en zet de regels in het journaal `OW.geld.wachtrij` met een oplopend nummer `n` en `t = OW.nu()`.
+Past `T` meteen aan en zet elke regel in het journaal `OW.geld.wachtrij` met een oplopend nummer `n` (verder vanaf
+`tegoed.klant_n` uit de opstartgegevens; er is maar één actief apparaat) en `t = OW.nu()`.
 Uitgeven kan alleen als het saldo in `T` volstaat. Bij het volgende opslaan gaan de regels mee; het antwoord bevat het
 nieuwe tegoed en de nummers die geweigerd zijn. Een test verbiedt schrijven naar `T.*` buiten `geld.js`.
 
@@ -306,7 +307,8 @@ nieuwe tegoed en de nummers die geweigerd zijn. Een test verbiedt schrijven naar
 - `POST /api/spel/bewaar` met `{apparaat, rev_basis, stand, boek:[{n, bron, ref, munt, bedrag, t}]}`. Antwoord
   `{rev, tegoed, geweigerd:[n], nu}`.
 - Bij `visibilitychange` naar verborgen en bij `pagehide`: meteen versturen met `fetch(…, {keepalive: true})`. Dat kan tot
-  64 KB, daarom de grens op de stand. Tegelijk een kopie in `localStorage` (`ow_klad`): stand, journaal, `rev`.
+  64 KB, daarom de streefgrootte van de stand; is het verzoek groter, dan alleen het journaal (dat is klein) en de stand bij
+  het volgende openen. Altijd ook een kopie in `localStorage` (`ow_klad`): stand, journaal, `rev`.
 - Bij het opstarten: staat er een klad met een `rev_basis` gelijk aan de server-`rev`, dan wordt die eerst verstuurd.
   Anders wint de server en verdwijnt het klad.
 - Mislukt het: opnieuw na 2, 4, 8 … tot 60 s. Na 30 s zonder succes de balk "Opslaan lukt even niet. Je voortgang staat
@@ -477,7 +479,7 @@ Verwerking in `POST /api/spel/bewaar`, in één transactie met `SELECT … FOR U
 
 1. Per regel: bron bestaat, munt hoort bij de bron, `bedrag ≤ maxPerRegel`, emmer `inhoud = min(cap, inhoud + Δt·perUur)`
    heeft genoeg voor de kosten, saldo blijft ≥ 0, `t` niet ouder dan 24 uur en niet in de toekomst.
-2. Goed: in `grootboek` (uniek op `account_id, klant_n`, dus dubbel versturen boekt één keer), tegoed bijwerken.
+2. Goed: in `grootboek` (uniek op `account_id, klant_n, munt`, dus dubbel versturen boekt één keer), tegoed bijwerken.
 3. Fout: niet boeken, nummer terug in `geweigerd`, en een signaal `bron:<naam>` in `signalen`.
 4. Rangbeloning als de xp een drempel passeert (server boekt, bron `rang`).
 
