@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lidmaatschap · Onderwereld (prototype)</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="componenten.css"><link rel="stylesheet" href="schermen.css">
+</head>
+<body data-plek="jij" data-sub="lid">
+<main>
+<div class="app__binnen">
+  <div class="tabs" role="tablist" aria-label="Jij">
+    <a class="tab" role="tab" aria-selected="false" href="karakter.html">Karakter en kleding</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Trainen en bijkomen</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Familie</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Ranglijst</a>
+    <a class="tab" role="tab" aria-selected="true" href="#">Lidmaatschap</a>
+  </div>
+  <div class="paginakop"><div><h1>Kies je maat</h1><p>Het klikspel blijft gratis. Met een lidmaatschap gaat alles sneller en speel je ook in de stad.</p></div>
+    <div class="schakel" role="group" aria-label="Betaalperiode"><button aria-pressed="true">Per maand</button><button aria-pressed="false">Per jaar</button></div></div>
+
+  <div class="menukaart">
+    <section class="kaart maat" aria-labelledby="m-s">
+      <div class="maat__kop"><span class="maat__letter" aria-hidden="true">S</span><div><h2 class="maat__naam" id="m-s">Gratis</h2><p class="maat__wat">Het hele klikspel</p></div></div>
+      <div class="maat__prijs"><b>€ 0</b></div>
+      <ul class="maat__lijst">
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Alle klussen, rangen en families</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Het eerste seizoen van het verhaal</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Gewone wachttijden</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>2 deposito's tegelijk</span></li>
+        <li class="is-uit"><svg class="ico"><use href="#i-min"/></svg><span>Geen pixelstad</span></li>
+      </ul>
+      <button class="knop maat__knop" disabled>Dit heb je nu</button>
+    </section>
+
+    <section class="kaart maat maat--vip" aria-labelledby="m-m">
+      <div class="maat__kop"><span class="maat__letter" aria-hidden="true">M</span><div><h2 class="maat__naam" id="m-m">VIP</h2><p class="maat__wat">Sneller, en de stad in</p></div></div>
+      <div class="maat__prijs"><b>€ 4,99</b><span>per maand</span></div>
+      <ul class="maat__lijst">
+        <li><svg class="ico"><use href="#i-vink"/></svg><span><b>Wachttijden 25% korter</b></span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>De pixelstad: drie stadsdelen en 32 gebouwen</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Alle hoofdstukken van het verhaal</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>5 deposito's tegelijk</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Een extra plek voor een outfit</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>VIP achter je naam</span></li>
+      </ul>
+      <button class="knop knop--groot maat__knop">Word VIP</button>
+    </section>
+
+    <section class="kaart maat maat--hr" aria-labelledby="m-l">
+      <span class="maat__lint">Beste keuze</span>
+      <div class="maat__kop"><span class="maat__letter" aria-hidden="true">L</span><div><h2 class="maat__naam" id="m-l">High roller</h2><p class="maat__wat">Alles van VIP, en de hele stad</p></div></div>
+      <div class="maat__prijs"><b>€ 7,99</b><span>per maand</span></div>
+      <p class="maat__verschil">Voor € 3 per maand meer dan VIP.</p>
+      <ul class="maat__lijst">
+        <li><svg class="ico"><use href="#i-vink"/></svg><span><b>Wachttijden 45% korter</b></span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>De hele stad: 36 gebouwen, met jacht, vliegveld en privéclub</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Een extra verhaallijn van zes missies</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>10 deposito's tegelijk</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Twee mensen uit je crew mee op een klus</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Een eigen kledinglijn in de stad</span></li>
+        <li><svg class="ico"><use href="#i-vink"/></svg><span>Goud achter je naam</span></li>
+      </ul>
+      <button class="knop knop--hr knop--groot maat__knop">Word High roller</button>
+    </section>
+  </div>
+
+  <section class="sectie betaal-uitleg" aria-label="Goed om te weten">
+    <div class="tipvak"><svg class="ico"><use href="#i-klok"/></svg><span><b style="color:var(--tekst)">Maandelijks opzegbaar.</b> Je houdt je voordelen tot het eind van de maand die je betaald hebt.</span></div>
+    <div class="tipvak"><svg class="ico"><use href="#i-casino"/></svg><span><b style="color:var(--tekst)">Geen betere kansen in het casino.</b> Leden krijgen hogere limieten en meer speeltijd, niet meer winst.</span></div>
+    <div class="tipvak"><svg class="ico"><use href="#i-geld"/></svg><span><b style="color:var(--tekst)">Spelgeld blijft spelgeld.</b> Je kunt geen echt geld winnen of opnemen.</span></div>
+  </section>
+
+  <section class="sectie vergelijk-tabel" aria-labelledby="vt-t">
+    <div class="sectie__kop"><h2 id="vt-t">Alles naast elkaar</h2></div>
+    <div class="tabel-wrap"><table class="tabel">
+      <thead><tr><th>Wat</th><th>Gratis</th><th>VIP</th><th>High roller</th></tr></thead>
+      <tbody>
+        <tr><td>Wachttijd van klussen en training</td><td>100%</td><td>75%</td><td>55%</td></tr>
+        <tr><td>Gebouwen in de stad</td><td>0</td><td>32</td><td>36</td></tr>
+        <tr><td>Dagklussen in de stad</td><td>0</td><td>3</td><td>4</td></tr>
+        <tr><td>Deposito's tegelijk</td><td>2</td><td>5</td><td>10</td></tr>
+        <tr><td>Vestigingen per zaak</td><td>10</td><td>12</td><td>15</td></tr>
+        <tr><td>Verhaal</td><td>seizoen 1</td><td>alles</td><td>alles en lijn D</td></tr>
+      </tbody></table></div>
+  </section>
+</div>
+</main>
+<script src="proto.js"></script>
+</body>
+</html>

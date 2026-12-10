@@ -61,15 +61,9 @@ breedte, golfjes), grachten en Singel (25 m, donkergroen), havenbekkens (60 m). 
 | Soort | Naam | Waar | Wat erover gaat |
 |---|---|---|---|
 | Snelweg | De Ring | west-oost op z 770-810, dan in een bocht naar het zuiden op x 1660-1700 | 2×2 rijstroken, 30 m breed met berm, 90 km/u; afritten Gordel (x 300), Zuidkant (x 1000), Lombok (1450, 840), Rijnstad-Noord (z 980), Polderveld (z 1400) |
-| Brug | Zwaanbrug | x 860 over de Maas | auto, fiets, voet; witte schuine pyloon van 80 m |
-| Brug | Rode Brug | x 1380 | auto, fiets, voet |
-| Brug | De Hef | x 1520 | spoor plus voetpad; groene hefbrug, gaat soms omhoog voor schepen (90 s dicht) |
-| Brug | Ringbrug | x 1680 | snelweg |
-| Brug | Rijnstadbrug | x 2150 | auto, fiets, voet |
-| Tunnel | Maastunnel | x 250, Delfshaven ↔ Waalhaven | alleen auto's; 600 m, geen ontsnapping zonder auto |
-| Tunnel | IJtunnel | x 1150, Lichtkwartier ↔ Overkant | alleen auto's |
-| Bruggen over De Vaart | Noordbrug (z 75), Spoorbrug (z 270), Stationsbrug (z 450), Vaartbrug (z 700, alleen fiets en voet), Maasboulevard (z 935) | | |
-| Viaducten over De Ring | Gordelweg (x 300), Zuidkantlaan (x 1000) | | auto, fiets, voet |
+| Bruggen over de Maas | Zwaanbrug (x 860, witte schuine pyloon van 80 m), Rode Brug (x 1380), De Hef (x 1520, groene hefbrug, spoor en voetpad, gaat soms 90 s omhoog voor schepen), Ringbrug (x 1680, snelweg), Rijnstadbrug (x 2150) | | auto, fiets, voet (behalve De Hef en de Ringbrug) |
+| Tunnels | Maastunnel (x 250, Delfshaven ↔ Waalhaven, 600 m), IJtunnel (x 1150, Lichtkwartier ↔ Overkant) | | alleen auto's |
+| Over De Vaart en de Ring | Noordbrug (z 75), Spoorbrug (z 270), Stationsbrug (z 450), Vaartbrug (z 700, fiets en voet), Maasboulevard (z 935); viaducten Gordelweg (x 300) en Zuidkantlaan (x 1000) | | |
 | Spoor | De Sprinter | Centraal → Domstation → Maasstation → (De Hef) → Polderveld | snelreizen, zie 1.4 |
 | Veer | Pont 1 en 2 | Centraal ↔ Overkant (x 650 en x 1050) | gratis, elke 90 s, auto's mogen mee |
 | Veer | Waterbus | Blaakhaven ↔ Kop van de Maas ↔ De Kaap | €3, ook de snelle weg om de politie op het water kwijt te raken |
@@ -86,25 +80,7 @@ Lopen 2,2 m/s, rennen 6 m/s, fiets 7 m/s, auto in de stad 14 m/s, op de Ring 25 
 
 ### 1.5 Schets
 
-Zie `05-stad-kaart.svg` voor de schets op schaal. Grof (één teken ≈ 100 m):
-
-```
-x→  0         400        800       1230|1270      1700       2100      2400
-z 0 ┌────────── OVERKANT ─────────────┐║┌─STATIONS─┐┌─────────── MALIEKW. ─┐
-    │ loodsen · De Kooi · Datacentrum │║│ KWARTIER  │   ┌~~~~ SINGEL ~~~~┐ │
-150 ≈≈≈≈≈≈≈≈≈≈≈≈ HET IJ ≈≈ pont ≈≈≈≈≈≈≈║│ rangeer-  │   ~  DOMKWARTIER   ~ │
-260 │ DE GORDEL   [CENTRAAL]═spoor═════╬╗ terrein  │   ~ ▲Domtoren      ~ │
-    │ ) ) ) grachten    LICHTKWARTIER  ║║ ▣DOMST.★ │   ~ Werfgracht ║   ~ │
-500 │ ) ) Damplein      DE ZUIDKANT    ║║ Hoog Kw.  │   └~~~~~~~~~~~~~~~~┘ │
-    │                   casino, toren  ║║   LOMBOK · Het Gat · markt      │
-770 ═══════════════ DE RING ═══════════╬╬══╗                              │
-810 │DELFSH.│ BLAAKHAVEN  Markthal     ║▣MAASST.╚═╗ RIJNSTAD-NOORD villa's│
-1060≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈ DE MAAS ≈≈≈≈≈≈≈≈≈≈≈≈║≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈
-1220│WAALHAVEN│ KOP VAN DE MAAS │ DE KAAP     ║ RIJNSTAD-ZUID  bouwplaats│
-    │ ║ ║ ║   │ Maastoren ⚓HR  │ Maasstadion ║          ┌ POLDERVELD HR ┐│
-1600└─────────┴─────────────────┴─────────────╨──────────┴────────────────┘
-★ = start (Domstation, perron 2)        ║ ═ = De Vaart / spoor / Ring
-```
+De schets op schaal staat in `05-stad-kaart.svg` (wijken, water, Ring, spoor, bruggen, stations, bakens, startpunt, chunkraster).
 
 ### 1.6 Waar de speler begint
 
@@ -360,7 +336,9 @@ XP, en vaak iets dat blijft (plek, contact, voertuig, korting). Stappen gebruike
 `stad-verhaal.js` (`go`, `talk`, `fight`, `car`, `drive`, `tail`, `foto`, `run`, `choice`, `mini`, `loot`, `wanted`) plus nieuwe
 (`sneak`, `carry`, `boat`, `hack`, `wait`, `phone`, `crew`).
 
-**Lijn A · Domstad · "Het Gat"** · opdrachtgever Ome Joop (Café Het Gat)
+Lijn A "Het Gat" (Domstad, Ome Joop in Café Het Gat). Lijn B "Kees en de haven" (Maashaven, Kees Brouwer in Café De
+Vuurtoren, opent na A2). Lijn C "Madame Lin" (Grachtengordel, theehuis achter Casino Royaal, opent na B2). Finale F na A8,
+B7 en C7. Lijn D "De Kroon" (alleen High roller, Meneer Kroon in Privéclub De Kroon, opent na C1).
 
 | # | Missie | Rang | Wat je doet | Blijvend |
 |---|---|---|---|---|
@@ -372,11 +350,6 @@ XP, en vaak iets dat blijft (plek, contact, voertuig, korting). Stappen gebruike
 | A6 | Wie is de mol | Dief | drie crewleden verhoren, de juiste vinden | keuze met gevolg voor A8 |
 | A7 | De markt is van ons | Inbreker | buurtbaas Bolle Bas verslaan, Lombok overnemen | Lombok van jou |
 | A8 | Razzia | Boef | politie valt Het Gat binnen; met de kas door de kelders weg | Het Gat krijgt een achterkamer (veilige opslag) |
-
-**Lijn B · Maashaven · "Kees en de haven"** · opdrachtgever Kees Brouwer (Café De Vuurtoren), opent na A2
-
-| # | Missie | Rang | Wat je doet | Blijvend |
-|---|---|---|---|---|
 | B1 | Lossen | Straatschoffie | busje met drie adressen tegen de klok | busje in je garage |
 | B2 | Douane | Loopjongen | hek kraken, pakket in de hangar leggen | douane kijkt 10% minder bij smokkel |
 | B3 | Een rat aan boord | Sjacheraar | Wout op de pier ontmaskeren | Waterbus gratis |
@@ -384,11 +357,6 @@ XP, en vaak iets dat blijft (plek, contact, voertuig, korting). Stappen gebruike
 | B5 | Container 7 | Boef | container omleiden met de kraan | Containerterminal-klussen +10% buit |
 | B6 | Het stadion | Ritselaar | wedstrijd op het spel: keeper vinden voor de rivalen dat doen | kaart voor het stadion (klus `stadion` eerder) |
 | B7 | De havenbaas | Gangster | bewijs verzamelen in De Kaap, de havenbaas laten tekenen | Waalhaven van jou |
-
-**Lijn C · Grachtengordel · "Madame Lin"** · opdrachtgever Madame Lin (theehuis achter Casino Royaal), opent na B2
-
-| # | Missie | Rang | Wat je doet | Blijvend |
-|---|---|---|---|---|
 | C1 | Fiches | Dief | pasje rollen, camera's in het casino fotograferen | casinokaart (geen wachtrij) |
 | C2 | Valse meester | Inbreker | vervalst schilderij via De Hamer laten verkopen | veilinghuis neemt buit aan |
 | C3 | Rondvaart | Boef | buit ophalen per boot langs vijf bruggen | huurboot half geld |
@@ -396,18 +364,8 @@ XP, en vaak iets dat blijft (plek, contact, voertuig, korting). Stappen gebruike
 | C5 | Het museum | Handhaver | kunstroof met lasers | Stadsmuseum-klussen sneller |
 | C6 | De Onderbank | Luitenant | de grote kraak op het hoofdkantoor: verkennen, crew, uitvoeren, vluchten | titel "Bankier" in je profiel |
 | C7 | Verraad | Huurmoordenaar | Lin wordt opgepakt; haal haar dossier uit het Politiebureau | contact Fatima (advocaat) |
-
-**Finale** · na A8, B7 en C7
-
-| # | Missie | Rang | Wat je doet | Blijvend |
-|---|---|---|---|---|
 | F1 | De Slang | Kapitein | de man achter de razzia en het verraad vinden: sporen in alle drie stadsdelen | |
 | F2 | Drie steden | Capo | achtervolging door de hele stad: Domstad, Ring, Maas, Gordel, eindigt op de Zwaanbrug | standbeeld van jou op het Damplein, "Welkom bij de familie" |
-
-**Lijn D · High roller · "De Kroon"** · opdrachtgever Meneer Kroon (Privéclub De Kroon), opent na C1
-
-| # | Missie | Rang | Wat je doet | Blijvend |
-|---|---|---|---|---|
 | D1 | Lidmaatschap | Dief | De Kroon binnenkomen: juiste outfit, gastenlijst, deurman | Privéclub open |
 | D2 | De Zwaluw | Boef | je jacht ophalen uit de werf, eerste tocht over de Maas | jacht + Privéhaven |
 | D3 | Glazenwasser | Ritselaar | via de gevel van Atrium een laptop ophalen | helikoptertaxi |
@@ -425,20 +383,14 @@ het verhaal niet ophoudt maar overgaat in wijkwerk (4.4).
 Herhaalbaar, op het klussenbord in een eigen rij, met wachttijd en energie zoals een klikspelklus van dezelfde rang.
 Buit en XP = de duurste klikspelklus van die rang × 1,2.
 
-| Klus | Vanaf | Vorm | Plek |
+| Klus (vanaf rang) | Vorm en plek | Klus (vanaf rang) | Vorm en plek |
 |---|---|---|---|
-| Valet | Rookie | Slot en weg | voor Hotel Amstelhof: gast geeft je zijn sleutel, jij brengt de auto naar Van der Plaat |
-| Gastenlijst | Straatschoffie | Zakkenrollen | VIP-ruimte Club Neon |
-| Kamer 412 | Loopjongen | Inbraak | Hotel Amstelhof met een geleend pasje |
-| Jachtfeest | Dief | Inbraak | jacht van een gast in de Privéhaven, tijdens een feest |
-| Kunstkoerier | Boef | Onderscheppen | vervalsing uit Atelier De Schaduw omwisselen in een rijdend busje |
-| Helitour | Ritselaar | Koerier | pakket per heli afleveren op het dak van Atrium voor de politie er is |
-| Hangar 3 | Gangster | Smokkel | vracht uit een vrachtvliegtuig op Polderveld |
-| De tafel | Soldaat | Handel | valsspelen aan de pokertafel in De Kroon |
-| Gouden Lepel | Luitenant | Invloed | afluisterapparaat plaatsen tijdens een diner |
-| Kelderrun | Kapitein | Koerier | geld van derden in 4 minuten door drie stadsdelen naar De Kelderbank |
-| Wolkenkrabber | Rechterhand | Inbraak | penthouse van een rivaal via de gevel |
-| Nachtvlucht | Schaduwbaas | Grote kraak | kunst in een jet laden en opstijgen voor het platform dicht gaat |
+| Valet (Rookie) | Slot en weg: gast bij Hotel Amstelhof geeft je zijn sleutel, jij brengt de auto naar Van der Plaat | Helitour (Ritselaar) | Koerier: pakket per heli op het dak van Atrium voor de politie er is |
+| Gastenlijst (Straatschoffie) | Zakkenrollen in de VIP-ruimte van Club Neon | Hangar 3 (Gangster) | Smokkel: vracht uit een vrachtvliegtuig op Polderveld |
+| Kamer 412 (Loopjongen) | Inbraak in Hotel Amstelhof met een geleend pasje | De tafel (Soldaat) | Handel: valsspelen aan de pokertafel in De Kroon |
+| Jachtfeest (Dief) | Inbraak op het jacht van een gast tijdens een feest | Gouden Lepel (Luitenant) | Invloed: afluisterapparaat plaatsen tijdens een diner |
+| Kunstkoerier (Boef) | Onderscheppen: vervalsing omwisselen in een rijdend busje | Kelderrun (Kapitein) | Koerier: geld in 4 minuten door drie stadsdelen naar De Kelderbank |
+| Wolkenkrabber (Rechterhand) | Inbraak: penthouse van een rival via de gevel | Nachtvlucht (Schaduwbaas) | Grote kraak: kunst in een jet en opstijgen voor het platform dicht gaat |
 
 ### 4.3 Dagelijks en wekelijks
 

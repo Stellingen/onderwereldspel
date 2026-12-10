@@ -126,20 +126,15 @@ daarvoor. Spelers stichten geen eigen families bij de lancering.
   - Pogingen: 1 per serverdag per uitdager.
   - De zittende Baas krijgt een melding en is na een verloren duel 24 uur beschermd (Omerta: 5 uur vasthouden; wij nemen 24 uur
     omdat spelers niet de hele dag online zijn).
-- **Verval:**
-  - Is de Baas 5 dagen niet actief, dan gaat de stoel naar de Onderbaas met de meeste eer, of anders terug naar de computer.
-  - Is een Onderbaas 3 dagen weg, dan wordt zijn stoel vrij.
-  - Een account moet minstens 7 dagen oud zijn voor een stoel (tegen tweede accounts).
+- **Verval:** Baas 5 dagen niet actief → stoel naar de Onderbaas met de meeste eer, anders terug naar de computer.
+  Onderbaas 3 dagen weg → stoel vrij. Een account moet minstens 7 dagen oud zijn voor een stoel (tegen tweede accounts).
 - **Bonus van 125% voor de leiding** blijft, maar dan voor 1 Baas en 2 Onderbazen per familie, niet voor iedereen die het
   verdient.
 
 ### 3.3 De stad: één stand per periode, door de server berekend
 
-Het ritme sluit aan op de echte dag en op elke tijdzone:
-- een periode duurt **48 uur**, van 20:00 tot 20:00 Amsterdamse tijd;
-- de oorlog loopt in de **laatste 24 uur**;
-- per speler **3 slagen** per oorlog;
-- een **seizoen** is 4 weken (14 perioden).
+Het ritme sluit aan op de echte dag en op elke tijdzone: een periode duurt **48 uur** (20:00 tot 20:00 Amsterdamse tijd),
+de oorlog loopt in de **laatste 24 uur**, elke speler heeft **3 slagen** per oorlog, een **seizoen** is 4 weken (14 perioden).
 
 Formule voor de periodewissel (taak op de server, `fam_period`):
 ```
@@ -150,10 +145,8 @@ bijdrage_f = 30 × S_f / (S_f + 40)              // verzadigt: 10 actieve leden 
 macht_f(P+1) = 0,5 × macht_f(P) + 0,5 × (basis_f + ruis_f(P)) + bijdrage_f
 plek        = sortering op macht (gelijk: kleinere familie hoger)
 ```
-Waarom zo:
-- **Zonder spelers** beweegt de stad als nu.
-- **Met spelers** telt hun inzet duidelijk mee, maar een grote familie kan de rest niet wegdrukken.
-- Dat is het groottevenster van Torn, in eenvoudige vorm.
+Waarom zo: zonder spelers beweegt de stad als nu; met spelers telt hun inzet duidelijk mee, maar een grote familie kan de
+rest niet wegdrukken (het groottevenster van Torn, in eenvoudige vorm).
 
 Tegenstander in de oorlog: de familie direct boven je (zoals nu). Omdat de stand gedeeld is, vechten alle leden nu
 tegen dezelfde familie.
@@ -166,14 +159,7 @@ Een slag die de server telt:
    tikmoment onmogelijk (sneller dan 120 ms of buiten het venster), dan telt die ronde als verloren.
 4. Komt er na 5 minuten geen einde, dan geldt de slag als verloren (zoals `fwAbandon`).
 
-Beloning per periode (Clash of Clans en Torn):
-
-| Uitslag | Factor |
-|---|---|
-| Winst | 1 |
-| Gelijk | 0,6 |
-| Verlies | 0,4 |
-
+Beloning per periode (Clash of Clans en Torn): winst ×1, gelijk ×0,6, verlies ×0,4.
 - Iemand **zonder slag** krijgt geen periodeopbrengst, ook niet als de familie bovenaan staat. Dat vervangt de regel "je moest
   er bij het begin al bij zijn" uit `fwIncome`.
 - De opbrengst in plek 1, 2 en 3 blijft, maar wordt geschaald zoals in 3.5.
@@ -190,29 +176,18 @@ Er komen vier lijsten, alle vier van de server:
 | **Huurmoordenaars** | contracten dit seizoen (`hm_season`) | elke 4 weken |
 
 Hoe de lijsten werken:
-- **Weergave:**
-  - de top 10;
-  - daarna "jouw buurt": 5 plekken boven en 5 onder je, met je echte plek ("#412 van 1.380, bij de beste 30%");
-  - op telefoon alleen de buurt en de top 3.
-- **Server:**
-  - `GET /api/rank?lijst=seizoen&rond=me` met een index op `(xp_season DESC, reached_at)`;
-  - de server cachet de lijst 60 s;
-  - bij gelijke stand staat wie het eerst bereikte hoger.
-- **Wie meetelt:**
-  - geen geblokkeerde accounts;
-  - accounts die door `checkJump` gemarkeerd zijn, worden verborgen tot een beheerder ze bekeken heeft;
-  - accounts jonger dan 24 uur staan wel op de lijst, maar zonder podium.
-- **XP-groei begrenzen:**
-  - de server neemt per opslag hooguit het XP-verschil aan dat in de verstreken tijd kan, met een plafond per uur per rang
-    (het plafond dat koers §2.5 al vraagt);
-  - is het verschil groter, dan telt alleen het plafond mee voor `xp_season` en volgt een melding aan de beheerder.
-- **Labels:** VIP- en HR-labels komen alleen nog uit `users.tier` en nooit meer uit ingewisselde codes.
-- **Vermogen:** pas een lijst als de bank en de zaken van de server komen. Tot die tijd staat het vermogen alleen op het eigen
-  profiel.
-- **Seizoensbeloning:** alleen voor de sier, niet in geld:
-  - een seizoenstitel op je profiel ("Seizoen 3 · top 10");
-  - een kledingstuk (stemt af met specialist kleding);
-  - zo houdt het de economie heel en blijft het voor nieuwe spelers te winnen.
+- **Weergave:** top 10, daarna "jouw buurt" (5 boven, 5 onder) met je echte plek ("#412 van 1.380, bij de beste 30%").
+  Op telefoon alleen de buurt en de top 3.
+- **Server:** `GET /api/rank?lijst=seizoen&rond=me`, index op `(xp_season DESC, reached_at)`, 60 s cache; bij gelijke stand
+  staat wie het eerst bereikte hoger.
+- **Wie meetelt:** geen geblokkeerde accounts; door `checkJump` gemarkeerde accounts verborgen tot een beheerder keek;
+  accounts jonger dan 24 uur wel op de lijst, niet op het podium.
+- **XP-groei begrenzen:** per opslag neemt de server hooguit het XP-verschil aan dat in de verstreken tijd kan (plafond per
+  uur per rang, zoals koers §2.5 vraagt). Meer dan dat telt niet mee voor `xp_season` en gaat als melding naar de beheerder.
+- **Labels:** VIP en HR alleen uit `users.tier`, nooit uit codes.
+- **Vermogen:** pas een lijst als bank en zaken van de server komen; tot dan alleen op het eigen profiel.
+- **Seizoensbeloning** alleen voor de sier: een titel op je profiel ("Seizoen 3 · top 10") en een kledingstuk (afstemmen met
+  specialist kleding). Geen geld, zodat de economie heel blijft en nieuwe spelers kunnen winnen.
 
 ### 3.5 De familie-economie rechttrekken
 
@@ -228,42 +203,30 @@ beste klus op de toegangsrang van die familie, `B_T`, zodat de familie meegroeit
 | Opbrengst plek 1 / 2 / 3 | 3.000 / 1.500 / 800 ×2^T | 40 / 20 / 10 × B_T per speler met een slag |
 | Oorlogswinst | 2.400×2^T | 10 × B_T per gewonnen slag |
 
-Eer per serverdag begrensd:
-- uit klussen hooguit 4× de eis van de volgende familierang / 30;
-- uit missies en slagen geen grens.
-Zo telt "eer" voor de Onderbaas-stoel echt inzet en niet een uur klikken met een autoclicker.
+Eer uit klussen per serverdag hooguit 1/8 van wat je volgende familierang vraagt; eer uit missies en slagen onbegrensd. Zo telt "eer" voor de Onderbaas-stoel echt inzet en niet een uur klikken met een autoclicker.
 
 ### 3.6 Computerrivalen: gedeeld, met label en een plafond
 
 - **Dezelfde 12 namen voor iedereen** (`NPC_NAMES`). De server zaait ze en stuurt ze mee met `/api/me`, dus ze staan niet meer
   in `S.npcs`.
-- **Logistische groei per seizoen** in plaats van eindeloos:
-  `xp_i(t) = PLAF_i × (1 − e^(−t/τ_i))`, met
-  - `PLAF_i` van 6.500 (Ritselaar) tot 280.000 (Consigliere);
-  - `τ_i` van 3 tot 12 dagen;
-  - aan het begin van elk seizoen beginnen ze weer laag.
-  Een computerrivaal haalt nooit Peetvader: de top is voor mensen.
+- **Begrensde groei per seizoen** in plaats van eindeloos: `xp_i(t) = PLAF_i × (1 − e^(−t/τ_i))`, met `PLAF_i` van 6.500
+  (Ritselaar) tot 280.000 (Consigliere) en `τ_i` van 3 tot 12 dagen; elk seizoen beginnen ze weer laag. Een computerrivaal
+  haalt nooit Peetvader: de top is voor mensen.
 - **Een eigen paneel** "Rivalen in de onderwereld" naast de ranglijst, met een duidelijk merkteken (een hoedje en de tekst
   "computer"). Hun profiel zegt "Rivaal uit het verhaal", nooit "privé".
-- **Ze hebben een rol:**
-  - de drie rivalen net boven jou zijn je "volgende doel" op het dashboard;
-  - computerbazen zitten op de lege familiestoelen;
-  - ze leveren de namen voor wraakbendes en nieuwsberichten.
+- **Ze hebben een rol:** de drie rivalen net boven jou zijn je "volgende doel" op het dashboard, computerbazen zitten op
+  lege familiestoelen, en ze leveren de namen voor wraakbendes en nieuwsberichten.
 - **Ze verdwijnen uit** `lbAll`, `ranglijst.js` en het dashboard (`dashboard.js:102`).
 
 ### 3.7 Wraak, premiejagers en huurmoorden
 
-- **Wraak (feud):**
-  - het venster van 30 minuten loopt alleen terwijl je speelt;
-  - ben je offline, dan wacht het tot 10 minuten na je volgende login;
-  - weigeren kost 15% familie-eer en je mag 1 serverdag geen oorlogsslag doen, in plaats van een verbanning van 5 dagen;
-  - verbanning blijft alleen bij 3× weigeren binnen 7 dagen.
-- **Huurmoorden** blijven tegen computerdoelwitten. **Geen premies op echte spelers bij de lancering**:
-  - er is geen gevechtsmodel op de server;
-  - de spelersgroep is klein, dus pesten raakt dezelfde paar mensen steeds;
-  - het vraagt bescherming voor nieuwe spelers, kosten en een vervaltermijn (zoals Torn: 50% kosten, 7 dagen, nieuwe spelers
-    beschermd).
-  Zet het op de lijst voor na de lancering, eventueel alleen in de Pixelstad.
+- **Wraak (feud):** het venster van 30 minuten loopt alleen terwijl je speelt; ben je offline, dan loopt het tot 10 minuten
+  na je volgende login. Weigeren kost 15% familie-eer en 1 serverdag geen oorlogsslag, in plaats van 5 dagen verbanning.
+  Verbanning alleen bij 3× weigeren binnen 7 dagen.
+- **Huurmoorden** blijven tegen computerdoelwitten. **Geen premies op echte spelers bij de lancering**: er is geen
+  gevechtsmodel op de server, bij een kleine spelersgroep raakt pesten steeds dezelfde mensen, en het vraagt bescherming voor
+  nieuwe spelers, kosten en een vervaltermijn (Torn: 50% kosten, 7 dagen). Op de lijst voor na de lancering, eventueel alleen
+  in de Pixelstad.
 - **De seizoenslijst "Huurmoordenaars"** maakt huurmoorden toch sociaal, zonder dat spelers elkaar kunnen pesten.
 
 ### 3.8 Teksten (vast te leggen)
@@ -276,27 +239,14 @@ Zo telt "eer" voor de Onderbaas-stoel echt inzet en niet een uur klikken met een
 
 ## 4. Wat eruit kan en wat moet blijven
 
-**Eruit:**
-- `S.npcs` met de groei in `main.js:23` en `news()`;
-- `fwBoost` / `S.fwh` (de persoonlijke stand);
-- `S.fr.lead` als enige bron van de leiding;
-- de vermogen-lijst bij de lancering;
-- 2^T in alle familieformules;
-- `fwIncome`-regel "er bij het begin al bij zijn";
-- de 5 dagen verbanning na één keer niet reageren;
-- de VIP-afleiding uit codes in de ranglijstquery;
-- de lokale-klokfuncties `fmDay`/`fmLeft` (wordt serverdag).
+**Eruit:** `S.npcs` met de groei in `main.js:23` en `news()`; `fwBoost`/`S.fwh` (de persoonlijke stand); `S.fr.lead` als
+enige bron van de leiding; de vermogen-lijst bij de lancering; 2^T in alle familieformules; de `fwIncome`-regel "er bij het
+begin al bij zijn"; 5 dagen verbanning na één keer niet reageren; VIP uit codes in de ranglijstquery; `fmDay`/`fmLeft` op de
+lokale klok (wordt serverdag).
 
-**Blijven:**
-- de 12 families met lore, toelating, gesprek en perks;
-- FAM_RANKS met eer;
-- dagmissies;
-- de oorlog met wijken op de zeshoekkaart, 6 rondes en timing;
-- het duel om de leiding;
-- de naijlformule van de stand;
-- huurmoorden met methodes, gezocht en premiejagers (alle PvE);
-- wraak als gebeurtenis;
-- het podium en "nog X tot de volgende plek" op de ranglijst.
+**Blijven:** de 12 families met lore, toelating, gesprek en perks; FAM_RANKS met eer; dagmissies; de oorlog met wijken op de
+zeshoekkaart, 6 rondes en timing; het duel om de leiding; de naijlformule van de stand; huurmoorden met methodes, gezocht en
+premiejagers (alle PvE); wraak als gebeurtenis; het podium en "nog X tot de volgende plek".
 
 ---
 

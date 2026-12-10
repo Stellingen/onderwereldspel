@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casino · Onderwereld (prototype)</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="componenten.css"><link rel="stylesheet" href="schermen.css">
+</head>
+<body data-plek="casino" data-sub="lobby">
+<main>
+<div class="app__binnen">
+  <div class="tabs" role="tablist" aria-label="Casino">
+    <a class="tab" role="tab" aria-selected="true" href="#">Alle spellen</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Casinokaart</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Je grenzen</a>
+  </div>
+  <div class="paginakop"><div><h1>Casino Royaal</h1><p>Je speelt met spelgeld. Echt geld inzetten, winnen of opnemen kan niet.</p></div><span class="chip">18+</span></div>
+
+  <div class="casino-kop">
+    <section class="kaart kaart--ruim" aria-labelledby="vd-t">
+      <div class="verder">
+        <span class="rij__icoon sb-slot" style="width:56px;height:56px;border-radius:16px;color:#fff"><svg class="ico ico--l"><use href="#i-rol"/></svg></span>
+        <div style="flex:1;min-width:0"><h2 id="vd-t" class="kaart__titel">Verder met Suikerbaron</h2><p class="kaart__sub">Je bonus loopt nog: 4 gratis spins over.</p></div>
+      </div>
+      <div class="knoppen knoppen--vol" style="margin-top:var(--s-4)"><a class="knop knop--hoofd" href="#">Verder spelen</a></div>
+    </section>
+    <section class="kaart kaart--ruim" aria-labelledby="ck-t">
+      <div class="casinokaart"><span class="pasje" aria-hidden="true"></span><div style="flex:1;min-width:0"><h2 id="ck-t" class="kaart__titel">Zilveren kaart</h2><div class="meter__rij" style="margin:4px 0"><span>Naar goud</span><b>42%</b></div><div class="meter meter--dun meter--messing"><i style="--w:42%"></i></div></div></div>
+      <div class="vermogen" style="grid-template-columns:1fr 1fr;margin-top:var(--s-4)">
+        <div class="stat"><span class="stat__label">Deze sessie</span><span class="stat__getal getal kleur-gezocht" style="font-size:18px">− € 1.250</span></div>
+        <div class="stat"><span class="stat__label">Speeltijd</span><span class="stat__getal getal" style="font-size:18px">18 van 60 min</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="sectie" aria-labelledby="gk-t">
+    <div class="sectie__kop"><h2 id="gk-t">Gokkasten</h2><span class="kaart__sub">inzet tot € 10.000</span></div>
+    <div class="spel-raster">
+      <a class="spel spel--groot" href="#"><span class="spel__beeld sb-slot"><span class="chip chip--messing spel__chip">Bonus loopt</span><svg class="ico"><use href="#i-rol"/></svg></span><span class="spel__tekst"><b>Suikerbaron</b><span>96% terug, max 5.000×</span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-vis"><svg class="ico"><use href="#i-zak"/></svg></span><span class="spel__tekst"><b>Visdief</b><span>95% terug <span class="vol" aria-label="hoge schommeling"><i class="aan"></i><i class="aan"></i><i class="aan"></i></span></span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-draak"><svg class="ico"><use href="#i-diamant"/></svg></span><span class="spel__tekst"><b>Gouden Draak</b><span>95% terug <span class="vol" aria-label="middel"><i class="aan"></i><i class="aan"></i><i></i></span></span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-tafel" style="background:radial-gradient(90% 90% at 30% 20%,#6B5A3A,#241B0E)"><svg class="ico"><use href="#i-deposito"/></svg></span><span class="spel__tekst"><b>Kluiskraker</b><span>94% terug <span class="vol" aria-label="hoog"><i class="aan"></i><i class="aan"></i><i class="aan"></i></span></span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-rad"><span class="chip chip--geld spel__chip">Gratis</span><svg class="ico"><use href="#i-rad"/></svg></span><span class="spel__tekst"><b>Rad van de dag</b><span>1 keer per speldag</span></span></a>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="sn-t">
+    <div class="sectie__kop"><h2 id="sn-t">Snel</h2><span class="kaart__sub">rondes van een paar seconden</span></div>
+    <div class="spel-raster">
+      <a class="spel" href="#"><span class="spel__beeld sb-mines"><svg class="ico"><use href="#i-diamant"/></svg></span><span class="spel__tekst"><b>Mijnenveld</b><span>97% terug, jij kiest wanneer je stopt</span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-crash"><svg class="ico"><use href="#i-raket"/></svg></span><span class="spel__tekst"><b>Hoogvlieger</b><span>96% terug, stap uit voor hij neerstort</span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-kras"><svg class="ico"><use href="#i-munt"/></svg></span><span class="spel__tekst"><b>Krasloten</b><span>€ 50, € 500 of € 5.000</span></span></a>
+    </div>
+  </section>
+
+  <section class="sectie" aria-labelledby="tf-t">
+    <div class="sectie__kop"><h2 id="tf-t">Aan tafel</h2><span class="kaart__sub">inzet tot € 20.000</span></div>
+    <div class="spel-raster">
+      <a class="spel" href="#"><span class="spel__beeld sb-tafel"><svg class="ico"><use href="#i-kaarten"/></svg></span><span class="spel__tekst"><b>Blackjack</b><span>99,4% terug met goed spel</span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-roulette"><svg class="ico"><use href="#i-rad"/></svg></span><span class="spel__tekst"><b>Roulette</b><span>97,3% terug, één nul</span></span></a>
+      <a class="spel" href="#"><span class="spel__beeld sb-tafel" style="background:radial-gradient(90% 90% at 30% 20%,#285C6B,#0C2128)"><svg class="ico"><use href="#i-fiche"/></svg></span><span class="spel__tekst"><b>Hold'em</b><span>tegen de bank</span></span></a>
+      <a class="spel" href="#" aria-disabled="true" style="opacity:.6"><span class="spel__beeld" style="background:var(--vlak-3)"><svg class="ico" style="color:var(--tekst-3)"><use href="#i-slot"/></svg></span><span class="spel__tekst"><b>Baccarat</b><span>Alleen High roller</span></span></a>
+    </div>
+  </section>
+
+  <p class="tipvak sectie"><svg class="ico"><use href="#i-info"/></svg><span>Je stelt zelf een grens in per speldag: tijd, verlies of allebei. <a class="link" href="#" style="min-height:0">Je grenzen</a></span></p>
+</div>
+</main>
+<script src="proto.js"></script>
+</body>
+</html>

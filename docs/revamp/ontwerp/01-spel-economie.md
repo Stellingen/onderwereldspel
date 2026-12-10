@@ -60,7 +60,7 @@ Na de klus staat die klus even op wacht (1 tot 32 min), dus je kiest de volgende
 | Systeem | Regels | Beloning |
 |---|---|---|
 | **Volgende doel** | Eén kaart bovenaan elk scherm. Prioriteit: cel/ziekenhuis > kas vol > dagdoel bijna af > promotie binnen 10% > nieuwe klus vrijgespeeld > goedkoopste nuttige aankoop (zaak, training, kluis). | – |
-| **Dagdoelen** | Uit een pool van 30, passend bij rang en bezit. Voorbeelden: "Doe 6 klussen met minstens Goed", "Was €x wit", "Verkoop 20 eenheden in de Grachtengordel", "Haal 1 vakmanschapster", "Ontsnap niet en betaal geen borg". Eén keer per dag mag je er één ruilen. | elk: 0,1 × I(r) wit + 40 × X(r) XP. Alles af: dagkist (0,2 × I(r) en één van: energiedrankje +30, XP-boost 30 min, kleurvariant kleding). |
+| **Dagdoelen** | Uit een pool van 30, passend bij rang en bezit. Voorbeelden: "Doe 6 klussen met minstens Goed", "Was €x wit", "Verkoop 20 eenheden in de Grachtengordel", "Haal 1 vakmanschapster", "Speel 3 klussen Perfect". Eén keer per dag mag je er één ruilen. | elk: 0,05 × I(r) wit + 40 × X(r) XP. Alles af: dagkist (0,1 × I(r) en één van: energiedrankje +30, XP-boost 30 min, kleurvariant kleding). |
 | **Reeks** | Dagen achter elkaar met minstens één dagdoel. Pauzedagen per week: 1 / 2 / 2 (gratis/VIP/HR) breken de reeks niet. | dag 3: energiedrankje · 7: kleurvariant · 14: 0,5 × I(r) · 30: Zeldzaam kledingstuk · daarna elke 30 dagen. |
 | **Contracten** | Maandag krijg je 3 aanbiedingen van opdrachtgevers (Ome Joop, Kees, Madame Lin). Je neemt er 1 / 2 / 3 aan. Looptijd 7 dagen. Voorbeeld: "25 kraakklussen met Goed of beter", "Was 3 × I(r)", "Haal 5 sterren vakmanschap". | 1 × I(r) wit, 400 × X(r) XP, reputatie bij die opdrachtgever (titels, kleding). |
 | **Gebeurtenissen** | Server plant elke 3 uur er één (§9.7): razzia, transport, stroomstoring, feestavond, beurspaniek, veiling. Voor iedereen tegelijk. | Tijdelijke klus of voordeel. |
@@ -79,7 +79,7 @@ Na de klus staat die klus even op wacht (1 tot 32 min), dus je kiest de volgende
 | # | Rang | XP | Gratis | VIP | HR | W(r) | Nieuw op deze rang |
 |---|---|---|---|---|---|---|---|
 | 0 | Groentje | 0 | start | start | start | 10 | 3 klussen, betaalrekening, baantje, casino (kleine inzet), dagdoelen |
-| 1 | Straatschoffie | 130 | 15 min | 12 min | 10 min | 13 | training, kliniek, kluis thuis |
+| 1 | Straatschoffie | 130 | 20 min | 17 min | 15 min | 13 | training, kliniek, kluis thuis |
 | 2 | Loopjongen | 370 | 45 min | 40 min | 30 min | 17 | eerste zaken, Ome Kees, dealen, familie Nieuwe Garde, sparen |
 | 3 | Sjacheraar | 900 | dag 1 | dag 1 | dag 1 | 22 | auto stelen, crypto, deposito's |
 | 4 | Dief | 1.800 | dag 2 | dag 2 | dag 1 | 29 | woekeraar, auto met papieren |
@@ -100,7 +100,8 @@ Na de klus staat die klus even op wacht (1 tot 32 min), dus je kiest de volgende
 | 19 | Peetvader | 360.000 | dag 90 | dag 75 | dag 62 | 1.462 | levels tot 680.000 XP (±dag 120 gratis), eindspel |
 
 Tijden gelden voor een speler die 4 tot 6 keer per dag zijn tank leegspeelt (gratis ±750, VIP ±900, HR ±1.100 energie per dag).
-Wie één keer per dag speelt, doet er ±2,5 keer zo lang over. Dag 1 is snel (rang 3 in de eerste avond) om de speler te binden.
+Wie één keer per dag speelt, doet er ±2,5 keer zo lang over. Dag 1 is snel (rang 3 in de eerste avond) om de speler te binden:
+de eerste 24 uur na aanmaken loopt energie voor iedereen 3 keer zo snel bij (beginnersdag).
 
 **Eindspel na Peetvader:** levels 1-5 (360k/440k/520k/600k/680k XP), vakmanschap 5 sterren op alle 60 klussen
 (15.000 geslaagde klussen, maandenwerk), familieleiding en wijkenstrijd, weekranglijsten (buit, vermogen, topklus,
@@ -117,7 +118,7 @@ casinowinst), legendarische kleding uit contracten en reeksen, en het vermogense
 | Tank vol na (basis) | 2 u 30 | 2 u 47 | 2 u 47 |
 
 Tank = basis + 2 per rang (max +38) + Conditie 2 per level (max +50) + woning (0 tot +60). Gratis max ±300, HR ±400.
-In de cel loopt energie op halve snelheid. Bijvullen (ontspannen), voor iedereen gelijk:
+In de cel loopt energie op halve snelheid; op de beginnersdag 3 keer zo snel. Bijvullen (ontspannen), voor iedereen gelijk:
 
 | Wat | Energie | Max per dag | Prijs |
 |---|---|---|---|
@@ -128,15 +129,13 @@ In de cel loopt energie op halve snelheid. Bijvullen (ontspannen), voor iedereen
 
 Je koopt energie dus voor de helft van wat hij oplevert: een put die meeschaalt en hooguit +24% per dag geeft.
 
-### 4.2 Gezondheid
-0-100. Herstel +1 per minuut (VIP per 48 s, HR per 39 s), ook offline. Onder 30: −10 kans op klussen.
+### 4.2 Gezondheid en vakmanschap
+**Gezondheid** 0-100. Herstel +1 per minuut (VIP per 48 s, HR per 39 s), ook offline. Onder 30: −10 kans op klussen.
 Kliniek: `(100 − hp) × 0,4 × W(r)`, direct. Bij 0: ziekenhuis (§7.6).
-
-### 4.3 Vakmanschap (per klus)
-Sterren bij 5 / 20 / 50 / 120 / 250 geslaagde pogingen. Per ster +2 kans en +4% buit op die klus. Overslaan telt half.
+**Vakmanschap** per klus: sterren bij 5 / 20 / 50 / 120 / 250 geslaagde pogingen. Per ster +2 kans en +4% buit op die klus. Overslaan telt half.
 Vervangt `S.mast` en `S.crx`.
 
-### 4.4 Training (8 vaardigheden, level 0-25)
+### 4.3 Training (8 vaardigheden, level 0-25)
 
 | Vaardigheid | Per level | Max |
 |---|---|---|
@@ -161,7 +160,7 @@ Factor lidmaatschap ×1 / ×0,8 / ×0,65 waar "×L" staat; vaste looptijden scha
 
 | Timer | Gratis | VIP | HR | Regel |
 |---|---|---|---|---|
-| Energie +1 | 60 s | 50 s | 40 s | §4.1 |
+| Energie +1 (beginnersdag: 3× zo snel) | 60 s | 50 s | 40 s | §4.1 |
 | Gezondheid +1 | 60 s | 48 s | 39 s | §4.2 |
 | Hitte −1 | 120 s | 96 s | 78 s | ×L |
 | Klus-wachttijd | 1:15 - 32:15 | 1:00 - 25:45 | 0:49 - 21:00 | misdaadtabel ×L |
@@ -657,13 +656,9 @@ familie, familie_lid, familie_week, familie_kas                           -- zie
 ```
 `einde`, `eindsoort` en `pad_seed` van `markt_coin` gaan nooit naar de browser.
 
-`soort` in het grootboek is een vaste lijst: `klus, klus_inleg, steekpenning, deal_in, deal_uit, huurmoord, baantje, zaak_kas,
-zaak_koop, zaak_upgrade, zaak_verkoop, pand_koop, pand_verkoop, huur, rente, dividend, deposito_in, deposito_uit, lening_in,
-lening_aflos, aandeel_koop, aandeel_verkoop, crypto_koop, crypto_verkoop, witwas_in, witwas_uit, borg, boete, beslag, kliniek,
-ziekenhuis, training, energie, kleding, uitrusting, woning, belasting_vermogen, belasting_bron, casino_in, casino_uit,
-familie, promotie, dagdoel, contract, code, kluis, overboeking`. Elke boeking gaat via één functie
-`boek(conn, spelerId, rekening, bedrag, soort, ref, detail)` binnen een transactie die het saldo vergrendelt
-(`SELECT … FOR UPDATE`) en weigert onder nul.
+`soort` is een vaste lijst van ±45 waarden in `server/grootboek.js` (`klus, klus_inleg, steekpenning, deal_in, borg,
+witwas_in, witwas_uit, rente, belasting_vermogen, zaak_kas, casino_in, …`). Elke boeking gaat via één functie
+`boek(conn, spelerId, rekening, bedrag, soort, ref, detail)` in een transactie met `SELECT … FOR UPDATE`; onder nul wordt geweigerd.
 
 ### 14.2 Wat de server beslist
 Alles wat geld, XP, energie, hitte of tijd raakt: `POST /api/klus {id, s, duurMs, overslaan}` gooit de dobbelsteen met de
@@ -707,28 +702,22 @@ vandaag verdiend, vandaag uitgegeven, vermogen. Elke regel klikbaar naar de boek
 
 ## Bouwvolgorde
 
-1. **Regels als data**: `public/js/kern/regels.js` (RANGEN, XP, `W`, `X`, `I`, `LID`, TIMERS, PLAFONDS),
-   `public/js/kern/misdaden.js` (60 klussen), `public/js/kern/kans.js` (`kansVoor`, `uitslag`, `buitVerm`),
-   test `scripts/test/regels.test.js`.
-2. **Schema en grootboek**: `server/db/schema.sql`, `server/grootboek.js` (`boek`, `saldi`, `historie`), `server/klok.js`
-   (`dagNr`, `weekNr`, servertijd in elk antwoord).
-3. **Bronnen en klus**: `server/bronnen.js` (energie, hp, hitte als `{w,t}`), `server/klus.js` (`POST /api/klus`),
-   `server/justitie.js` (cel, borg, ontsnappen, aangifte, FIOD, ziekenhuis, controle).
+1. **Regels als data**: `public/js/kern/{regels,misdaden,kans}.js` (RANGEN, `W`, `X`, `I`, `LID`, TIMERS; 60 klussen; `kansVoor`, `uitslag`), test `scripts/test/regels.test.js`.
+2. **Schema en grootboek**: `server/db/schema.sql`, `server/grootboek.js` (`boek`, `saldi`, `historie`), `server/klok.js` (`dagNr`, `weekNr`).
+3. **Bronnen en klus**: `server/bronnen.js` (`{w,t}`), `server/klus.js` (`POST /api/klus`), `server/justitie.js` (cel, borg, ontsnappen, aangifte, FIOD, ziekenhuis, controle).
 4. **Markt**: `server/markt.js` (koersen elke 5 min), `server/nieuws.js`, `GET /api/markt`.
 5. **Bank**: `server/bank.js` (sparen, deposito, lenen), `server/beleggen.js` (aandelen, crypto).
-6. **Bezit**: `server/zaken.js`, `server/vastgoed.js`, `server/autos.js`, `server/woning.js`.
+6. **Bezit**: `server/{zaken,vastgoed,autos,woning}.js`.
 7. **Witwassen en belasting**: `server/witwas.js`, `server/belasting.js` (nachtrun 05:00).
-8. **Doelen**: `server/dag.js` (dagdoelen, reeks, boosts), `server/contracten.js`, `server/gebeurtenissen.js`.
-9. **Families, dealen, huurmoord, training, baantjes**: `server/families.js`, `server/dealen.js`, `server/huurmoord.js`,
-   `server/training.js`, `server/werk.js`.
-10. **Schermen klikspel**: `public/js/pages/{overzicht,klussen,cel,training,werk,bank,beleggen,bezit,witwassen,familie,
-    doelen,geldstromen,lid}.js`, met de "volgende doel"-kaart in `public/js/ui/doel.js`.
-11. **Simulatie**: `scripts/sim/economie.js` (het model van §12) en `scripts/sim/misdaden.js` (kans en buit per rang).
+8. **Doelen**: `server/dag.js` (dagdoelen, reeks, boosts, beginnersdag), `server/contracten.js`, `server/gebeurtenissen.js`.
+9. **Overige systemen**: `server/{families,dealen,huurmoord,training,werk}.js`.
+10. **Schermen klikspel**: `public/js/pages/{overzicht,klussen,cel,training,werk,bank,beleggen,bezit,witwassen,familie,doelen,geldstromen,lid}.js`, kaart "volgende doel" in `public/js/ui/doel.js`.
+11. **Simulatie**: `scripts/sim/economie.js` (model van §12) en `scripts/sim/misdaden.js` (kans en buit per rang).
 
 ## Hoe we testen dat het af is
 
 1. `regels.test.js`: buit-, kans- en wachttijdformules geven exact de tabel in §6.3 (alle 60 rijen).
-2. Voor elke rang r: beste klus levert bij s = 0,6 tussen 0,9 en 1,3 × W(r) per energie; buit na promotie is nooit lager dan ervoor.
+2. Voor elke rang r: beste klus levert bij s = 0,6 tussen 0,8 en 1,5 × W(r) per energie; buit na promotie is nooit lager dan ervoor.
 3. Overslaan levert per energie 25 tot 40% minder op dan s = 0,6 bij elke klus.
 4. Simulatie: vermogen na 365 dagen < €0,5 mrd (gratis) en < €0,7 mrd (HR); passief inkomen na dag 90 < actief inkomen.
 5. Geen product heeft een plafond dat afhangt van vermogen of van `x^rang` met x > 1,3.
