@@ -14,7 +14,8 @@
     "test:visueel": "node scripts/test.js visueel",
     "migreer": "node server/db/migreer.js",
     "migreer:status": "node server/db/migreer.js --status",
-    "verhaal:controlesom": "node scripts/verhaal-controlesom.js"
+    "verhaal:controlesom": "node scripts/verhaal-controlesom.js",
+    "sim": "node scripts/sim/balans.js"
   },
   "engines": {
     "node": ">=18"

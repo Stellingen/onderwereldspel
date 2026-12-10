@@ -110,6 +110,10 @@ test('dezelfde opdracht drie keer insturen geeft één boeking en drie keer hetz
   await assert.rejects(zet(id, 'bank', 701, 'start', s2), fout('id_anders'));
   // zonder geldige sleutel: 400
   await assert.rejects(zet(id, 'bank', 1, 'start', 'kort'), fout('opdracht_ontbreekt'));
+  for (const o of [{}, { sleutel: undefined }, { sleutel: null, herkomst: 'speler' }]) {
+    await assert.rejects(opdracht.voer(db, Object.assign({ accountId: id, route: 'test/boek' }, o), x => x.boek('bank', 1, 'start')),
+      fout('opdracht_ontbreekt'), JSON.stringify(o));
+  }
   assert.equal((await tegoed.lees(db, id)).bank, 5700);
   assert.ok((await tegoed.afstem(db, id)).ok);
 });

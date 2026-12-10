@@ -63,7 +63,7 @@ module.exports = function justitie(app, ctx) {
     const rekening = body.rekening === undefined ? 'bank' : body.rekening;
     if (rekening !== 'bank' && rekening !== 'zwart') throw new SpelFout(400, 'ongeldig', 'Kies de bank of zwart geld.');
     const uit = await opdracht.voer(ctx.db, {
-      accountId: id, sleutel: body.opdracht, route: 'justitie/borg', verzoek: { rekening }, nu: klok()
+      accountId: id, sleutel: body.opdracht, herkomst: 'speler', route: 'justitie/borg', verzoek: { rekening }, nu: klok()
     }, async o => {
       const st = await bron.laad(o.c, id, o.nu);
       if (!st.cel) throw new SpelFout(409, 'niet_in_cel', 'Je zit niet in de cel.');
@@ -84,7 +84,7 @@ module.exports = function justitie(app, ctx) {
     const id = speler(req);
     const body = req.body || {};
     const uit = await opdracht.voer(ctx.db, {
-      accountId: id, sleutel: body.opdracht, route: 'justitie/ziekenhuis', verzoek: {}, nu: klok()
+      accountId: id, sleutel: body.opdracht, herkomst: 'speler', route: 'justitie/ziekenhuis', verzoek: {}, nu: klok()
     }, async o => {
       const st = await bron.laad(o.c, id, o.nu);
       if (!st.ziekenhuis) throw new SpelFout(409, 'niet_in_ziekenhuis', 'Je ligt niet in het ziekenhuis.');

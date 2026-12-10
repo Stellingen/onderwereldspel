@@ -40,7 +40,8 @@ function pool(db) { return db.pool || db; }
 /*
  * Voer een opdracht uit.
  *   db      de db van de server (maakDb) of een mysql2-pool
- *   o       { accountId, sleutel (ULID of null voor een boeking van de server zelf), route, verzoek, herkomst, nu (ms) }
+ *   o       { accountId, sleutel (ULID; uitdrukkelijk null alleen voor een boeking van de server zelf), route, verzoek,
+ *             herkomst ('speler' voor elk verzoek van de browser), nu (ms) }
  *   fn(ctx) ctx = { c, accountId, nu, sleutel, tegoed (vergrendeld), boek(munt, bedrag, soort, opt), boekAlles(regels) }
  * Geeft { antwoord, herhaald }. Gooit SpelFout bij een weigering.
  */
@@ -49,8 +50,11 @@ async function voer(db, o, fn) {
   if (!Number.isInteger(accountId) || accountId <= 0) throw new Error('accountId ontbreekt');
   const route = String(o.route || '');
   if (!route || route.length > 32) throw new Error('route ontbreekt of is langer dan 32 tekens');
-  const sleutel = o.sleutel == null ? null : o.sleutel;
+  // Alleen een uitdrukkelijke null is een boeking zonder sleutel (de server zelf); ontbreekt de sleutel (undefined, zoals
+  // bij een verzoek zonder `opdracht`), dan is dat 400 en niet stilletjes een boeking die dubbel kan.
+  const sleutel = o.sleutel === null ? null : o.sleutel;
   if (sleutel !== null && !opdrachtSleutel(sleutel)) throw new SpelFout(400, 'opdracht_ontbreekt', 'Dit verzoek mist een geldige sleutel.');
+  if (sleutel === null && o.herkomst === 'speler') throw new SpelFout(400, 'opdracht_ontbreekt', 'Dit verzoek mist een geldige sleutel.');
   const herkomst = o.herkomst || (sleutel ? 'speler' : 'server');
   const hash = verzoekHash(route, o.verzoek);
 
