@@ -245,7 +245,7 @@ past) als `ruimte:'krap'`; de tekstgrootte-instelling uit het prototype, maar da
 **Verhaal** (`/verhaal`, bevroren): houdt zijn eigen uiterlijk met een eigen kopie in `public/verhaal/fonts/`: de
 variabele latin-bestanden van Big Shoulders Display (35,5 KB), Big Shoulders Text (36,4 KB), Schibsted Grotesk (46,8 KB)
 en JetBrains Mono (40,4 KB), samen 159 KB (±120 KB na NL-subset). Die dekken de gewichten die de verhaal-css echt vraagt
-(mono 700/800, display 900, head 700/800, body 500/600); nu worden mono 800 en 900 nagemaakt. Geen wijziging in de css
+(mono 700/800, display 900, head 700/800, body 500/600); nu vallen mono 800 en 900 terug op 700. Geen wijziging in de css
 van het verhaal, alleen de `@font-face`-regels in de kopie.
 
 ## 5. Vijf beslispunten
@@ -268,8 +268,7 @@ van het verhaal, alleen de `@font-face`-regels in de kopie.
 
 ## Bronnen
 - web.dev, Best practices for fonts: https://web.dev/articles/font-best-practices
-- Chrome for Developers, Improved font fallbacks: https://developer.chrome.com/blog/font-fallbacks
-- SIL, OFL-FAQ: https://openfontlicense.org/ofl-faq/
+- Chrome for Developers, Improved font fallbacks: https://developer.chrome.com/blog/font-fallbacks · SIL, OFL-FAQ: https://openfontlicense.org/ofl-faq/
 - Taaladvies Vlaanderen, euro / EUR / €: https://www.vlaanderen.be/taaladvies/taaladviezen/euro-eur-eu
 - Taaladvies Vlaanderen, decimale getallen: https://www.vlaanderen.be/taaladvies/decimale-getallen-decimalen-decimaalteken-punt-komma
 - Taaladvies Vlaanderen, 100K: https://www.vlaanderen.be/team-taaladvies/taaladviezen/100k-100-k-100k-100-k
