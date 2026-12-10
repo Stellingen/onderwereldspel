@@ -746,7 +746,7 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
   prullenbakken, containers, geparkeerde auto's per soort). Lijst per chunk, alleen zichtbare chunks in beeld.
 - **Mensen**: zie 6.1. **Verkeer**: één `InstancedMesh` per voertuigsoort voor alle rijdende auto's buiten 30 m; dichtbij een
   eigen mesh (dan kunnen schade en deuren bewegen).
-- Proef: een hele grachtstraat met 60 panden, 32 bomen, 30 lantaarns, 100 paaltjes, 13 fietsen en 5 auto's is **48-57 draw
+- Proef: een grachtstraat van 160 m met ±50 panden aan twee kanten, ±60 bomen, 30 lantaarns, 100 paaltjes, 13 fietsen en 5 auto's is **48-57 draw
   calls** inclusief schaduwpas.
 
 ### 11.3 LOD en culling
@@ -883,7 +883,7 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 
 `docs/revamp/ontwerp/proef-stad/index.html` gebruikt three.js r185 uit `public/stad/vendor` en laat zien:
 
-- een Amsterdamse grachtstraat (60 panden uit de modulaire bouwdoos: trap-, hals-, klok- en lijstgevels, dagkanten, roeden,
+- een Amsterdamse grachtstraat (±50 panden uit de modulaire bouwdoos: trap-, hals-, klok- en lijstgevels, dagkanten, roeden,
   stoepjes, hijsbalken, luifels), kade, boogbrug met lichtjes, iepen, lantaarns, paaltjes en fietsen (instanced);
 - Rotterdamse torens (128, 92 en 70 m) met vliesgevel en witte randen, en een havenkraan aan het eind van de gracht;
 - een hatchback van 4,05 × 1,78 × 1,48 m, geparkeerde auto's, en drie mensen van 1,68, 1,80 en 1,84 m;
