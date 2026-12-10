@@ -33,34 +33,27 @@ Bronnen:
 ## 2. Toets
 
 **Goed in ontwerp 05**
-- §3.1: minigame zet de wereld stil, eerlijke startplekken (geen bewaker binnen 15 m van de buit), alarm is een
-  achtervolging en geen einde, uitslagkaart blijft staan met één zin uitleg, herladen zonder alarm kost niets.
-- §3.3: elke klus krijgt een eigen plek met een eigen regel ("pont om de 90 s", "doelpunt = 20 s afleiding"). Dat is precies
-  het soort variatie dat werkt. De 28 identieke koeriersritten uit inventaris 07 §4.2 punt 8 zijn weg.
+- §3.1: wereld stil tijdens een minigame, eerlijke startplekken, alarm is een achtervolging, uitslagkaart met uitleg.
+- §3.3: elke klus een eigen plek met een eigen regel ("pont om de 90 s"); de 28 gelijke koeriersritten (07 §4.2) zijn weg.
 - §12.2: `VORM[naam](klus, plek, D) → stappen[]` op de stappenmotor van `stad-verhaal.js` is de juiste bouwvorm.
 
 **Fout of zwak**
-1. **De 19 vormen zijn geen 19 werkwoorden.** Aanspreken, Afpersen en Handel zijn alle drie "naar iemand toe, gesprek-
-   minigame". Zagen en Sabotage zijn allebei "op één plek iets vasthouden en opkijken". Graaien is een kleine Sluipen.
-   Koerier, Slot en weg en Smokkel zijn alle drie "van A naar B met een voertuig". Reis en Grote kraak zijn omhulsels om
-   andere vormen. Telling van tabel 3.3: Scherm 13, Invloed 9, en vijf vormen met 1 of 2 klussen (Aanspreken, Koerier,
-   Afpersen 1; Zakkenrollen, Zagen, Sabotage, Sluipen 2). Er zijn er dus ±8 echt verschillend.
+1. **De 19 vormen zijn ±8 werkwoorden.** Aanspreken, Afpersen en Handel: naar iemand toe, gesprek. Zagen en Sabotage: op
+   één plek iets vasthouden en opkijken. Graaien is een kleine Sluipen. Koerier, Slot en weg, Smokkel: A naar B met een
+   voertuig. Reis en Grote kraak zijn omhulsels. Telling tabel 3.3: Scherm 13, Invloed 9, zeven vormen met 1 of 2 klussen.
 2. **Dubbel spel.** Graaien gebruikt de minigame Uitkijken en Sluipen de minigame Sluipen (05 §3.2), terwijl de wereld zelf
    al het uitkijken en sluipen is. De speler doet hetzelfde twee keer, de tweede keer op een stilgezet scherm.
-3. **Geen tijdsbudget per vorm.** "2-6 minuten" (§3.1) zonder aanloop. Bij 2,2 m/s lopen kost een klus 500 m verderop al
-   ±4 minuten heen; rennen 6 m/s nog 80 s. Op een telefoon is de klus dan voorbij de busrit voor hij begint.
-4. **Falen straft met wachten.** "Nog een keer" op de uitslagkaart (§3.1) botst met de wachttijd per klus (`crimeCd`,
-   01 §6.3: 1-32 min). Na een mislukte poging staat de klus op wacht; leren door direct opnieuw te proberen kan niet.
-   Tijd op kost halve energie: dat is straf zonder les.
-5. **Moeilijkheid op één as.** `D = 1 - kans/100` (§3.1) stuurt bewakers, kegel en vensters. Rang verandert niets aan de opbouw:
-   een Peetvader-sluipklus is een Rookie-graai met meer bewakers. Bovendien bestaat "kans" in 01 §6.2 en 03 §3 nu uit een
-   deel zonder minigame (`kansVoor`, Δ) en een deel met; 05 zegt niet welke D voedt.
-6. **Stadsfactor 1,4 en lidbonus +5/+10%** (§3.1, tabel 11) geven betalers meer buit per energie. Dat botst met 01 §0 punt 9
-   ("nooit kans of buit") en koers 3.5. Energie is de rem (01 §2), dus langere speeltijd hoeft niet met geld te worden goedgemaakt.
-7. **72 tegen 60.** 05 plaatst 72 klussen met oude ids; 01 §6.1 houdt er 60 over: 17 vallen af, 8 komen erbij of krijgen een
-   nieuwe id, en `fruitautomaat`, `datalek` en `drukkerij` verdwijnen zonder vermelding. Ook de minigame per klus verschilt
-   (winkeldief: 05 Uitkijken, 01 Sluipen; tanker: 05 Smokkel, 01 Route) en 01 gebruikt echte plaatsnamen (Dam, Wassenaar,
-   P.C. Hooft, Zuidas, Schiphol) die in de verzonnen stad niet bestaan.
+3. **Geen tijdsbudget.** "2-6 minuten" (§3.1) zonder aanloop; 500 m lopen (2,2 m/s) kost al ±4 min, rennen nog 80 s.
+4. **Falen straft met wachten.** "Nog een keer" (§3.1) botst met `crimeCd` (01 §6.3: 1-32 min); tijd op kost halve energie
+   zonder les.
+5. **Moeilijkheid op één as.** `D = 1 - kans/100` stuurt alles; een Peetvader-sluipklus is een Rookie-graai met meer bewakers.
+   En "kans" heeft in 01 §6.2 en 03 §3 een deel zonder en met minigame; 05 zegt niet welke D voedt.
+6. **Stadsfactor 1,4 en lidbonus +5/+10%** (§3.1, tabel 11) geven betalers meer buit per energie, tegen 01 §0 punt 9 en
+   koers 3.5 in. Energie is de rem (01 §2); langere speeltijd hoeft niet met geld te worden goedgemaakt.
+7. **72 tegen 60.** 05 plaatst 72 oude ids; 01 §6.1 schrapt er 17, `fruitautomaat` verdwijnt zonder vermelding, 6 zijn nieuw
+   (tikkie, plofkraak, ransomware, douanier, sigaretten, zuidamerika) en ±25 krijgen een nieuwe id (zakken → zakkenrollen,
+   inbraak → villa, datalek → verzekeraar). De minigame verschilt soms (winkeldief, tanker) en 01 gebruikt echte plaatsnamen
+   (Dam, Wassenaar, P.C. Hooft, Schiphol) die in de verzonnen stad niet bestaan.
 8. **Onderscheppen en Liquidatie zijn duur** (verkeer en voertuig-AI; dagschema's per doelwit) en staan toch in de 40 bd van §13.1.
 9. Code (`stad-missions.js:13-17`, `:77-115`): 7 soorten plus koerier, plekken los van de naam (`LOC`, `ZLOC`), tijdslimiet
    als enige druk. Bruikbaar: `sees`, `los`, `chase`, `far`.
@@ -108,9 +101,8 @@ Indeling van de 60 ids uit 01 §6.3 (gecontroleerd: telt op tot 60). Duur = kern
 | **Rit** | sturen, route kiezen, controle of staart afschudden | lock (start), route, talk (controle) | 90-180 s | fiets, envelop, havenroute, wapenlading, sigaretten, monaco, zuidamerika, tanker, goudtransport (platform) | 9 |
 | **Grote kraak** | drie delen uit de motoren hierboven | safe + per deel | 3 × 2-4 min | bankoverval, casinokraak, centralebank, rotterdam | 4 |
 
-Liquidatie (9 contracten), familiemissies, Kroonklussen en dagklussen gebruiken dezelfde acht motoren. Alle 11
-fraudeklussen in Scherm is te veel scherm: daarom heeft elke Scherm-klus een verplichte wereldstap die varieert
-(pinautomaat met camera, afhaalpunt, envelop in een brievenbus, binnenkomen als glazenwasser).
+Liquidaties, familiemissies, Kroonklussen en dagklussen gebruiken dezelfde motoren. 11 klussen achter een scherm is veel:
+elke Scherm-klus krijgt een wisselende wereldstap (pinautomaat met camera, afhaalpunt, brievenbus, binnen als glazenwasser).
 
 ### 3.3 Opbouw van elke missie
 
@@ -141,18 +133,14 @@ Twee assen. **De rangband van de klus bepaalt de opbouw**, **de voorsprong van d
 Afstelling met `d` uit de kans zonder minigame (`kansVoor` uit 01 §6.2, of Δ uit 03 §3, nooit met de score erin):
 
 ```
-d        = clamp(0, 0.9, 1 − kansVoor/100)
-bewakers = 1 + round(2d) + (band ≥ C ? 1 : 0)        // nooit meer dan 4 in één ruimte (Payday 2)
-kegel    = (8 + 6d) m, 's nachts × 0,75
-vulling  = gezien-meter +60 tot +100 per s in de kegel, × (1 + d)
-minigame = niveau uit 03 §3 (vensters uit 02-techniek/10, nooit krapper dan ±75 ms na correctie)
-tijd     = alleen waar de plek een klok heeft (pont, tijdslot kluis, slagboom), anders geen tijdslimiet
+d = clamp(0, 0.9, 1 − kansVoor/100);  bewakers = 1 + round(2d) + (band ≥ C ? 1 : 0)   // max 4 per ruimte (Payday 2)
+kegel = (8 + 6d) m, 's nachts × 0,75;  gezien-meter +60..100 per s in de kegel × (1 + d)
+minigame = niveau uit 03 §3, vensters 02-techniek/10 (≥ ±75 ms);  tijdslimiet alleen waar de plek een klok heeft
 ```
 
-Gezien-meter in treden (Invisible Inc.): 0-49 niets; 50-99 **argwaan** (bewaker loopt naar de laatst geziene plek, 4 s,
-daarna terug); 100 **alarm** (sterren volgens 05 §6.1). Elke trede is aangekondigd met geluid en een icoon boven het hoofd.
-IJking: een bot die "gemiddeld" speelt (zie 02-techniek/08) moet per klus ±kansVoor halen; zo blijft de economie van 01
-kloppen zonder dobbelsteen na een goed gespeelde missie.
+Gezien-meter in treden: 0-49 niets; 50-99 **argwaan** (bewaker loopt 4 s naar de laatst geziene plek); 100 **alarm** (sterren,
+05 §6.1), elke trede met geluid en icoon. IJking: een "gemiddelde" bot (02-techniek/08) haalt per klus ±kansVoor; zo klopt
+de economie van 01 zonder dobbelsteen na een goed gespeelde missie.
 
 ### 3.5 Herhaalbaarheid: parameters per motor
 
@@ -171,9 +159,8 @@ achter elkaar (L4D). Minimaal per klus: 3 plekken × 2 tijden × 3 bewakingspatr
 | Rit | 3 start-eindparen | spits = file, nacht = controles | 0-2 controles, staart, zoeklicht | lading (gewicht = trager) | brug open, pont net weg, wegversperring, lekke band | 2 routes (water/weg) |
 | Grote kraak | 1 gebouw | 2 avonden | per deel als Sluipen/Overval | kluis op 2 plekken | 1 per deel, aangekondigd in de voorbereiding | gekozen in de voorbereiding |
 
-Complicaties zijn nooit direct verlies (Hitman) en worden aan het begin of bij verkennen getoond ("Vanavond loopt er een
-hond rond"). Gesprekken halen hun zinnen uit een pool die per thema ≥12 regels heeft, zodat ze niet uit het hoofd te leren zijn
-(inventaris 04 §5 punt 12).
+Complicaties zijn nooit direct verlies en worden bij het begin of verkennen getoond ("Vanavond loopt er een hond rond").
+Gesprekszinnen uit een pool van ≥12 per thema, zodat ze niet uit het hoofd te leren zijn (inventaris 04 §5 punt 12).
 
 ### 3.6 Falen dat leert
 
@@ -194,23 +181,19 @@ Uitkomsten uit 03 §3, vertaald naar wat in de stad gebeurt:
 
 ### 3.7 Minigames in missies
 
-- **Eén minigame per kern**, de minigame die 01 §6.3 aan de klus geeft (zodat `s` in klikspel en stad hetzelfde betekent).
-  Waar de wereld al het spel is (Sluipen, Graaien, Schaduwen, Rit) komt er geen schermvullende minigame bij; alleen een
-  kleine in-wereld-actie (knop vasthouden 1-2 s, met de ring om je personage).
-- Uitleg en 3-2-1 alleen de eerste keer per minigame; daarna "Klaar?" en direct spelen. Wereld en klok staan stil.
-- Actieknop en minigame-invoer reageren op `pointerdown` en `e.code`, oordeel op het tijdstempel van de druk
-  (02-techniek/10). Doel: druk → zichtbaar ≤ 50 ms mediaan op een telefoon. Vasthouden loopt op de spelklok.
-- Score van de missie: `s = 0,5 × minigame + 0,3 × (1 − piek gezien-meter/100) + 0,2 × zonder fout weg`; die `s` gaat in de
-  buitformule van 01 §6.2. Overslaan bestaat in de stad niet; wie wil overslaan gebruikt het klikspel.
-- Elke minigame toont je eigen personage (handen, mouw, silhouet) via `persoon*`, ook bij Rit (jij aan het stuur).
+- **Eén minigame per kern**: die van 01 §6.3. Geeft 01 een spel dat de wereld al speelt (sneak, lookout, route, follow),
+  dan telt de wereldscore als dat spel en komt er geen schermvullende minigame bij, alleen een in-wereld-actie (1-2 s vasthouden).
+- Uitleg en 3-2-1 alleen de eerste keer per spel, daarna "Klaar?". Invoer op `pointerdown` en `e.code`, oordeel op het
+  tijdstempel van de druk (02-techniek/10); druk → zichtbaar ≤ 50 ms mediaan op een telefoon; vasthouden op de spelklok.
+- Missiescore `s = 0,5 × minigame + 0,3 × (1 − piek gezien-meter/100) + 0,2 × zonder fout weg`, in de buitformule van 01 §6.2.
+  Overslaan bestaat in de stad niet (daarvoor is het klikspel). Eigen personage via `persoon*` in elk spel, ook aan het stuur.
 
 ### 3.8 Het verschil 72 tegen 60
 
-Advies: **01 is leidend voor wat een klus is** (id, rang, soort, kans, buit, minigame), **05 voor waar en hoe hij speelt.**
-`KLUS_STAD` krijgt precies de 60 ids van 01. De 17 geschrapte klussen met een goede stadsplek worden geen klus maar iets
-anders: `flessen` en `spuiten` dagklus of wijkactie, `heling` de heler, `witwas` de wasserette, `stadion` een
-stadsgebeurtenis op wedstrijddagen, `scheepswerf` en `kasteel` verhaalstappen. Plaatsnamen in 01 volgen de kaart van 05
-("Zakkenrollen op het Damplein", "Villa aan de Rijn", "Goudtransport op Polderveld"); 05 §11 en §13.1 rekenen met 60.
+**01 is leidend voor wat een klus is** (id, rang, soort, kans, buit, minigame), **05 voor waar en hoe hij speelt**: `KLUS_STAD`
+krijgt precies de 60 ids van 01. Geschrapte klussen met een goede plek worden iets anders: `flessen` en `spuiten` dagklus of
+wijkactie, `heling` de heler, `witwas` de wasserette, `stadion` een gebeurtenis op wedstrijddagen, `scheepswerf` en `kasteel`
+verhaalstappen. Namen volgen de kaart ("Zakkenrollen op het Damplein", "Goudtransport op Polderveld"); 05 §11 rekent met 60.
 
 ### 3.9 Set bij de lancering
 
@@ -233,27 +216,21 @@ De 40 bd in 05 §13.1 is te weinig; ±72 bd voor 8 motoren met 60 gespeelde en a
 
 ## 4. Wat eruit kan en wat moet blijven
 
-**Eruit**: 19 vormen als aparte code (worden 8 motoren met varianten); Reis en Grote kraak als eigen vorm; schermvullende
-Uitkijken bij Graaien en Sluipen-minigame bij Sluipen; tijdslimiet als standaarddruk; stadsfactor 1,4 en lidbonus op buit;
-`S.pendingGame`; de koeriersterugval en `KIND`/`LOC`/`ZLOC` uit `stad-missions.js`; Onderscheppen met rijdend doel bij de lancering.
-
-**Blijven**: plek per klus met eigen regel (05 §3.3); eerlijke startplekken; wereld stil tijdens minigame; alarm = achtervolging;
-uitslagkaart met oorzaak; stappenmotor uit `stad-verhaal.js`; zicht- en achtervolgcode (`sees`, `los`, `chase`, `far`);
-eigen personage in elke minigame.
+**Eruit**: 19 vormen als aparte code; Reis en Grote kraak als eigen vorm; schermvullende minigame bovenop sluipen of uitkijken
+in de wereld; tijdslimiet als standaarddruk; stadsfactor 1,4 en lidbonus op buit; `S.pendingGame`; koeriersterugval en
+`KIND`/`LOC`/`ZLOC` uit `stad-missions.js`; Onderscheppen met rijdend doel bij de lancering.
+**Blijven**: plek per klus met eigen regel; eerlijke startplekken; wereld stil tijdens een minigame; alarm = achtervolging;
+uitslagkaart met oorzaak; stappenmotor van `stad-verhaal.js`; `sees`, `los`, `chase`, `far`; eigen personage overal.
 
 ## 5. Vijf beslispunten voor de hoofdontwerper
 
-1. **Acht motoren in plaats van 19 vormen.** Advies: ja, met de 19 namen als variantlabels in de klusdata. Risico als niet:
-   ±70 bd aan code voor vormen die hetzelfde spelen, en een spel dat toch herhalend voelt omdat de handen hetzelfde doen.
-2. **Tijdsbudget: aanloop ≤ 60 s en 80% van de klussen ≤ 4 minuten**, met "Snel erheen" en klussen in de buurt bovenaan.
-   Advies: ja, en in de speeltest meten per klus. Risico als niet: op een telefoon wordt de stad lopen in plaats van spelen;
-   spelers gaan terug naar het klikspel en VIP voelt niet als meer.
+1. **Acht motoren in plaats van 19 vormen**, de 19 namen als variantlabels. Advies: ja. Risico als niet: ±70 bd code voor
+   vormen die hetzelfde spelen, en toch herhaling omdat de handen hetzelfde doen.
+2. **Aanloop ≤ 60 s en 80% van de klussen ≤ 4 minuten**, met "Snel erheen" en klussen in de buurt bovenaan; meten per klus.
+   Advies: ja. Risico als niet: op een telefoon wordt de stad lopen in plaats van spelen en VIP voelt niet als meer.
 3. **Mislukken zonder arrestatie start geen wachttijd; één keer "Nog een keer" met hetzelfde zaad voor halve energie.**
-   Advies: ja. Risico als niet: de uitslagkaart belooft opnieuw proberen terwijl de klus 1-32 min op slot zit; falen wordt
-   wachten en niemand leert van zijn fout.
-4. **Geen stadsfactor 1,4 en geen lidbonus op buit; de stad beloont met score (×0,85 tot ×1,25 uit 01), respect,
-   straatnaam-XP en spullen.** Advies: ja, energie is al de rem. Risico als niet: betalen geeft 40-54% meer geld per energie,
-   in strijd met koers 3.5, en de economie van 01 klopt niet meer voor VIP en High roller.
-5. **01 is de bron voor de 60 klussen, 05 voor plek en vorm; plaatsnamen volgen de kaart.** Advies: ja, met één tabel
-   `KLUS_STAD` die een script naloopt (60 ids, geen plek dubbel, minigame gelijk aan 01). Risico als niet: twee lijsten die
-   uit elkaar lopen, klussen zonder plek, en "Zakkenrollen op de Dam" in een stad zonder Dam.
+   Advies: ja. Risico als niet: de uitslagkaart belooft een herkansing die 1-32 min op slot zit; falen wordt wachten.
+4. **Geen stadsfactor 1,4 en geen lidbonus op buit**; de stad beloont met score (×0,85-1,25 uit 01), respect, straatnaam-XP,
+   spullen. Advies: ja. Risico als niet: betalers krijgen 40-54% meer geld per energie, tegen koers 3.5 en de som van 01.
+5. **01 is de bron voor de 60 klussen, 05 voor plek en vorm; plaatsnamen volgen de kaart**, nagelopen door een script
+   (60 ids, geen plek dubbel, minigame gelijk aan 01). Advies: ja. Risico als niet: twee lijsten die uit elkaar lopen.
