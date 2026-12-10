@@ -165,13 +165,13 @@ html:not(.klaar) body>main{visibility:hidden}
   -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:3px;opacity:.7}
 .spel__beeld::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.35))}
 .spel--slot .spel__beeld{background:var(--vlak-3)}
-.spel--slot .spel__beeld::before{display:none}
+.spel--slot .spel__beeld::before,.spel--slot .spel__beeld::after{display:none}
 .spel--slot .spel__beeld svg.ico{color:var(--tekst-2);filter:none;width:28%}
 .spel__tekst{padding:var(--s-3)}
 .spel__tekst b{display:block;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);line-height:var(--l-s)}
-.spel__tekst span{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs);margin-top:2px}
-.spel__chip{position:absolute;top:8px;left:8px}
-.vol{display:inline-flex;gap:2px;vertical-align:middle}
+.spel__tekst>span{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs);margin-top:2px}
+.spel__chip{/* beeld */position:absolute;top:8px;left:8px;z-index:var(--stapel-boven);background:rgb(10 16 22 / .72)!important;color:#F3E7C8!important;box-shadow:none!important}
+.vol{display:inline-flex;gap:2px;vertical-align:middle;margin-left:4px}
 .vol i{width:4px;height:10px;border-radius:2px;background:var(--lijn-sterk)}
 .vol i.aan{background:var(--messing-lijn)}
 .sb-slot{background:radial-gradient(90% 90% at 30% 20%,#7C3A55,#2E1630)}
