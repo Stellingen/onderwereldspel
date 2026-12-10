@@ -5,19 +5,13 @@ palet, stijlen). Alles hieronder is "in de geest van": eigen ontwerpen met verzo
 
 ## 1. Beste praktijk
 
-**Wat een stad herkenbaar maakt in een spel** werkt op drie afstanden, en elke afstand heeft eigen middelen:
-1. **Ver (300 m en meer, LOD2)**: silhouet. Eén brug met een schuine pyloon, een cluster torens aan het water en kranen aan
-   de horizon zeggen "Rotterdam" voordat je een gevel ziet. Bakens horen bij knooppunten (plein, brug, station), wijken
-   hebben één eigen identiteit, en water is de grens (Lynch: bakens, wijken, randen, paden, knopen; toegepast op open
-   werelden in *Realism and legibility in open world level design*).
-2. **Midden (30-300 m)**: gevelritme en kleur. Rotterdam is horizontaal (lange galerijen, betonnen vloerbanden, luifels) en
-   koel (beton, glas, beige natuursteen). Amsterdam is verticaal en warm. Dat contrast is de helft van het werk.
-3. **Dichtbij (0-30 m)**: bestrating, straatmeubilair, materiaal. Grijze betontegels in plaats van rode klinkers, rood
-   fietspad, hoge grijze lichtmasten, tram in de middenberm, bolders en kaaitrappen.
-
-**Verhoudingen overnemen, details veranderen.** Een baken wordt herkend aan zijn verhouding en zijn ene gebaar (de knik van
-de pyloon, de gekantelde kubus, de boog), niet aan zijn exacte vorm. Houd de verhouding, verander kleurtoon, aantal en
-details, en geef het een eigen naam.
+**Herkenbaarheid werkt op drie afstanden.** *Ver* (300 m+, LOD2): silhouet; pyloon, torencluster aan het water en kranen
+zeggen "Rotterdam" voor je een gevel ziet. Bakens horen bij knopen (brug, plein, station), elke wijk heeft één identiteit,
+water is de rand (Lynch, toegepast op open werelden door Game Developer). *Midden* (30-300 m): gevelritme en kleur; Rotterdam
+is horizontaal (galerijen, vloerbanden, luifels) en koel (beton, glas, beige steen), Amsterdam verticaal en warm. *Dichtbij*
+(0-30 m): grijze betontegels in plaats van rode klinkers, rood fietspad, hoge grijze masten, tram in de berm, bolders.
+**Verhouding overnemen, details veranderen**: een baken wordt herkend aan zijn verhouding en zijn ene gebaar (knik, kanteling,
+boog). Houd die, verander kleurtoon, aantal en details, en geef het een eigen naam.
 
 **Feiten waarop de maten rusten** (bronnen onderaan)
 - Tuibrug: pyloon 139 m, asymmetrisch, lichtblauw, brede horizontale voet; overspanning 285 m (pyloon/overspanning ≈ 0,49);
