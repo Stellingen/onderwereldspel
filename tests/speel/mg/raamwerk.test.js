@@ -535,13 +535,15 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
       await page.touchscreen.tap(plek.x, plek.y);
       await slaap(350);
     }
+    await page.evaluate(() => { window.__hand = MG.huidig.drukken.map(d => d.tsHandler - d.ts); });
     const u = await stopEcht(page);
     const lat = (await page.evaluate(() => window.__lat)).sort((a, b) => a - b);
+    const hand = (await page.evaluate(() => window.__hand)).sort((a, b) => a - b);
     const med = lat[Math.floor(lat.length / 2)], p95 = lat[Math.min(lat.length - 1, Math.floor(lat.length * 0.95))];
     console.log(`# echte tijd, telefoon 390×844 DPR 3, CPU 4×: ${u.stats.fps} fps, frame p95 ${u.stats.frame_p95} ms over ` +
       `${u.stats.frames} beelden; doek ${u.stats.doek.breed}×${u.stats.doek.hoog} (dpr ${u.stats.doek.dpr}, ${u.stats.doekStappen} stap omlaag); ` +
       `druk tot beeld (raamwerk) mediaan ${u.stats.latentie_med} ms, p95 ${u.stats.latentie_p95} ms; ` +
-      `druk tot beeld gemaakt (los gemeten) mediaan ${med.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms over ${lat.length} tikken`);
+      `druk tot de handler mediaan ${hand[Math.floor(hand.length / 2)].toFixed(1)} ms; druk tot beeld gemaakt (los gemeten) mediaan ${med.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms over ${lat.length} tikken`);
     assert.ok(u.stats.fps > 0 && lat.length >= 5);
     assert.ok(u.stats.doek.breed * u.stats.doek.hoog <= 1.0e6, 'begrensde resolutie op een aanraakscherm');
     assert.deepEqual(fouten, []);

@@ -356,7 +356,7 @@
       const corr = correctie[x.bron] ? correctie[x.bron].ms : 0;
       const ev = { id: ++drukId, actie: x.actie, waarde: x.waarde == null ? null : x.waarde, t: tRuw - corr, t_ruw: tRuw,
         geleden: 0, bron: x.bron, los: !!x.los, x: x.x, y: x.y };
-      drukken.push({ id: ev.id, ts: x.ts, t: ev.t, bron: x.bron, los: ev.los, beeldHandler: lus.frames + 1, beeldVerwerkt: null, tsBeeld: null });
+      drukken.push({ id: ev.id, ts: x.ts, t: ev.t, bron: x.bron, los: ev.los, beeldHandler: lus.frames + 1, beeldVerwerkt: null, tsBeeld: null, tsHandler: w.performance.now() });
       if (!x.los && sim.spel.open && !sim.spel.open(ev.t)) schud(TEKST.wacht);
       sim.geef(ev);
     }

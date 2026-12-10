@@ -1,4 +1,5 @@
-// Kleine statische server voor het testen van de stad zonder de spelserver: serveert public/ op 127.0.0.1.
+// Kleine statische server voor het testen van de stad zonder de spelserver: serveert public/ op 127.0.0.1, met gzip voor
+// tekst (zoals compression() op de echte server) en `immutable` voor chunks/<bouwhash>/.
 //   node scripts/stad2/serveer.js [poort]        (standaard 3211; gebruik een vrije poort boven 3200)
 // Dan: http://127.0.0.1:3211/stad2/stad.html?debug=1
 // Ook te gebruiken als module: const { start } = require('./serveer.js'); const s = await start(0); ... s.close()
@@ -6,6 +7,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
+const GZ = new Map();
 
 const WORTEL = path.join(__dirname, '..', '..', 'public');
 const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css',
@@ -19,7 +22,15 @@ function start(poort = 3211, wortel = WORTEL) {
     if (!vol.startsWith(wortel)) { res.writeHead(403); return res.end(); }
     fs.stat(vol, (fout, st) => {
       if (fout || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('niet gevonden'); }
-      res.writeHead(200, { 'Content-Type': SOORT[path.extname(vol)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'Content-Length': st.size });
+      const ext = path.extname(vol), soort = SOORT[ext] || 'application/octet-stream';
+      // tekst gzip zoals de echte server (compression); .bin is al gzip en gaat als gewone bytes (04 §3.5)
+      const kopIn = { 'Content-Type': soort, 'Cache-Control': /\/chunks\/[0-9a-f]{12}\//.test(url.pathname) ? 'public, max-age=31536000, immutable' : 'no-cache' };
+      if (/^(text|application\/json)/.test(soort) && /gzip/.test(req.headers['accept-encoding'] || '')) {
+        const sleutel = vol + ':' + st.mtimeMs; let z = GZ.get(sleutel);
+        if (!z) { z = zlib.gzipSync(fs.readFileSync(vol), { level: 6 }); GZ.set(sleutel, z); }
+        res.writeHead(200, { ...kopIn, 'Content-Encoding': 'gzip', 'Content-Length': z.length, Vary: 'Accept-Encoding' }); return res.end(z);
+      }
+      res.writeHead(200, { ...kopIn, 'Content-Length': st.size });
       fs.createReadStream(vol).pipe(res);
     });
   });

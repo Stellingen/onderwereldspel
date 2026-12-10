@@ -46,7 +46,7 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
   let batch = null;
   if (route === 'snel') {
     // capaciteit per stand (eigen telling in meten): genoeg voor 12 n-chunks en 16 m-chunks
-    const cap = { opaak: [2200000, 3600000], glas: [400000, 700000], schaduw: [260000, 420000] };
+    const cap = { opaak: [1500000, 2400000], glas: [200000, 300000], schaduw: [160000, 240000] };
     batch = {};
     for (const [naam, [v, i]] of Object.entries(cap)) {
       const b = new THREE.BatchedMesh(640, v, i, naam === 'glas' ? mat.glas : mat.opaak);
@@ -83,9 +83,12 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
     const g = geometrie(d), md = d.meta.midden;
     const bnaam = batchNaam || prog;
     if (batch && batch[bnaam]) {
-      const b = batch[bnaam], klasse = Math.max(4096, 1 << Math.ceil(Math.log2(d.meta.nV))), iKlasse = Math.max(6144, 1 << Math.ceil(Math.log2(d.meta.nI)));
-      const k = klasse + ':' + iKlasse; let lijst = b.vrij.get(k);
-      let slot = lijst && lijst.pop();
+      const b = batch[bnaam], klasse = Math.ceil(d.meta.nV * 1.15 / 1024) * 1024, iKlasse = Math.ceil(d.meta.nI * 1.15 / 1536) * 1536;   // slots in stappen van 1 k, 15% ruimte voor hergebruik
+      // hergebruik: het kleinste vrije slot waar dit in past
+      let slot = null, bestK = null;
+      for (const [k, l] of b.vrij) { if (!l.length) continue; const [kv, ki] = k.split(':').map(Number); if (kv >= d.meta.nV && ki >= d.meta.nI && (!bestK || kv < bestK[0])) bestK = [kv, ki, k]; }
+      if (bestK) slot = b.vrij.get(bestK[2]).pop();
+      const k = klasse + ':' + iKlasse;
       try {
         if (slot) b.mesh.setGeometryAt(slot.gid, g);
         else {
