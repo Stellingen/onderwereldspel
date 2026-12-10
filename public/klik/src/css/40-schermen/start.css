@@ -1,0 +1,65 @@
+/* Start (M1-22, ontwerp 03 §4.1; proto start.html). Alleen wat bij dit scherm hoort; kaarten, rijen, knoppen, stat en meter
+   komen uit 30-componenten. Telefoon één kolom; computer straatbeeld over de breedte, daaronder 1,65 : 1.
+   Het straatbeeld is een illustratie: de tekst erop is altijd licht op een donker verloop, in Nacht en Dag. */
+@layer schermen{
+.start{display:flex;flex-direction:column;gap:var(--s-4)}
+
+/* ---------- straatbeeld ---------- */
+.straatbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:216px;border:1px solid var(--lijn);
+  box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint}
+.straatbeeld__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 100%;z-index:var(--stapel-onder)}
+.straatbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
+  background:linear-gradient(90deg,rgb(8 14 20 / .88) 0%,rgb(8 14 20 / .6) 50%,rgb(8 14 20 / 0) 78%)}
+.straatbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(32ch,66%);color:#F3F1EA}
+.straatbeeld__tekst h1{/* beeld */font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F3F1EA;overflow-wrap:anywhere}
+.straatbeeld__tekst h1:focus{outline:none}
+.straatbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
+.straatbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
+.straatbeeld .chip{/* beeld */background:rgb(10 16 22 / .7);color:#E6EAEA}
+.straatbeeld__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:2%;inset-block-end:-4px;block-size:94%;inline-size:auto;
+  filter:drop-shadow(0 0 1px rgb(255 226 160 / .8)) drop-shadow(0 8px 10px rgb(0 0 0 / .5))}
+
+/* ---------- de kaart met wat je nu doet ---------- */
+.nu-doen__kop{display:flex;gap:var(--s-3);align-items:flex-start;margin-block-end:var(--s-4)}
+.nu-doen__kop .rij__icoon{inline-size:44px;block-size:44px}
+.klus-mini{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);
+  margin-block-end:var(--s-3)}
+.klus-mini__tekst{flex:1;min-inline-size:0}
+.klus-mini__tekst b{display:block;font-weight:var(--g-half)}
+.nu-doen .knoppen .knop{white-space:normal;text-align:center}
+
+/* feiten onder een naam (ook in de klussenlijst) */
+.feiten{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-start:2px}
+.feiten>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feiten .ico{inline-size:15px;block-size:15px;flex:none}
+.kans--hoog{color:var(--geld)}
+.kans--mid{color:var(--messing-tekst)}
+.kans--laag{color:var(--gezocht)}
+
+/* ---------- raster ---------- */
+.start-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.start-raster>.kolom{display:contents}
+.start-loopt:empty{display:none}
+.leeg--klein{padding:var(--s-6) var(--s-5)}
+
+.vermogen{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4) var(--s-3);margin-block-start:var(--s-2)}
+.vermogen .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
+.vermogen__totaal{grid-column:1/-1;padding-block-end:var(--s-3);border-block-end:1px solid var(--lijn)}
+.vermogen .vermogen__totaal .stat__getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
+
+.stad-kaart{overflow:hidden;padding:0;display:block}
+.stad-kaart__beeld{/* beeld */display:block;block-size:96px;position:relative;background:#0F1A2C}
+.stad-kaart__beeld canvas{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 100%}
+.stad-kaart__tekst{display:flex;flex-direction:column;gap:4px;padding:var(--s-4)}
+
+@media (width >= 1024px){
+  .start{gap:var(--s-5)}
+  .straatbeeld{min-block-size:280px}
+  .straatbeeld__tekst{padding:var(--s-8);max-inline-size:44ch}
+  .straatbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
+  .straatbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
+  .straatbeeld__pop{inset-inline-end:9%}
+  .start-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
+  .start-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
+}
+}

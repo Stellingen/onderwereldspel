@@ -38,17 +38,16 @@ export function meshUitGB(gb, midden, extra = {}) {
   const pos = new Int16Array(n * 3), nor = new Int8Array(n * 3), uv = gb.U.slice(0, n * 2), kl = new Uint8Array(n * 3);
   const laag = gb.L.slice(0, n), masker = new Uint8Array(n);
   let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
-  const mx = midden[0], my = midden[1], mz = midden[2];
+  const mx = midden[0], my = midden[1], mz = midden[2], C = gb.C, K = gb.K;
+  // afronden met |0 op een verschoven waarde (sneller dan Math.round; posities liggen ruim binnen ±160 m)
   for (let i = 0; i < n; i++) {
     const j = i * 3, x = P[j], y = P[j + 1], z = P[j + 2];
     if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
-    pos[j] = Math.max(-32767, Math.min(32767, Math.round((x - mx) * s)));
-    pos[j + 1] = Math.max(-32767, Math.min(32767, Math.round((y - my) * s)));
-    pos[j + 2] = Math.max(-32767, Math.min(32767, Math.round((z - mz) * s)));
-    nor[j] = Math.round(N[j] * 127); nor[j + 1] = Math.round(N[j + 1] * 127); nor[j + 2] = Math.round(N[j + 2] * 127);
-    const C = gb.C;
-    kl[j] = Math.min(255, Math.max(0, Math.round(C[j] * 255))); kl[j + 1] = Math.min(255, Math.max(0, Math.round(C[j + 1] * 255))); kl[j + 2] = Math.min(255, Math.max(0, Math.round(C[j + 2] * 255)));
-    masker[i] = Math.round(Math.min(1, Math.max(0, gb.K[i])) * 255);
+    pos[j] = ((x - mx) * s + 32768.5 | 0) - 32768; pos[j + 1] = ((y - my) * s + 32768.5 | 0) - 32768; pos[j + 2] = ((z - mz) * s + 32768.5 | 0) - 32768;
+    nor[j] = (N[j] * 127 + 128.5 | 0) - 128; nor[j + 1] = (N[j + 1] * 127 + 128.5 | 0) - 128; nor[j + 2] = (N[j + 2] * 127 + 128.5 | 0) - 128;
+    const r = C[j], g = C[j + 1], b = C[j + 2], k = K[i];
+    kl[j] = r >= 1 ? 255 : r <= 0 ? 0 : r * 255 + .5 | 0; kl[j + 1] = g >= 1 ? 255 : g <= 0 ? 0 : g * 255 + .5 | 0; kl[j + 2] = b >= 1 ? 255 : b <= 0 ? 0 : b * 255 + .5 | 0;
+    masker[i] = k >= 1 ? 255 : k <= 0 ? 0 : k * 255 + .5 | 0;
   }
   const idx = n < 65536 ? Uint16Array.from(gb.I.subarray(0, gb.nI)) : gb.I.slice(0, gb.nI);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, r = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;

@@ -195,7 +195,7 @@ async function bouw(opties = {}) {
       const band = kt.banden[b];
       // met een kap (de rand van de doorgaande weg loopt hier krom) kan de kap hol of bol zijn: dan earcut op de hele band
       // (zulke armen zijn kort); anders de rits
-      const tris = capB.length || capE.length ? G.knip(triangulate([...L, ...capE, ...R.slice().reverse(), ...capB]), 10) : G.knip(rits(kt.orig[b], kt.orig[b + 1], L, R, 0, 0), 10);
+      const tris = capB.length || capE.length ? G.knip(triangulate([...L, ...capE, ...R.slice().reverse(), ...capB]), 10) : G.knip(rits(kt.orig[b], kt.orig[b + 1], L, R, 0, 0), 24);
       for (const tri of tris) alleWegdek.push({ tri, y: band.y, band, keten: kt.id });
       // stoeprand tussen banden met een ander peil
       if (b > 0 && kt.banden[b - 1].y !== band.y) {
@@ -412,7 +412,7 @@ async function bouw(opties = {}) {
   }
   // water
   for (const [wi, w] of bron.water.entries()) {
-    for (const tri of G.knip(triangulate(w.omtrek), 20)) {
+    for (const tri of G.knip(triangulate(w.omtrek), 32)) {
       raakt(tri, 'waterTris');
       const c = chunkOp(midTri(tri)); if (!c) continue;
       const g = c.water, k = kl('#203a40'), [a, b, d] = tri, y = WATER[bron.water[wi].net] ?? WATER.noord;
@@ -421,7 +421,7 @@ async function bouw(opties = {}) {
     }
   }
   // tuinen in de blokken
-  for (const blok of bron.blokken) for (const tri of G.knip(triangulate(blok._poly), 12)) {
+  for (const blok of bron.blokken) for (const tri of G.knip(triangulate(blok._poly), 32)) {
     raakt(tri, 'blokTris');
     const c = chunkOp(midTri(tri)); if (!c) continue;
     const g = c.grond.laag(LAAG.tuin), k = kl(TUIN.kleur), [a, b, d] = tri;

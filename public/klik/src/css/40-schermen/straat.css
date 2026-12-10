@@ -1,0 +1,101 @@
+/* Straat › Klussen (M1-23, ontwerp 03 §4.2; proto misdaden.html). Lijst per soort, het klusblad en de uitslag.
+   Telefoon: blad van onderen (OW.venster, 20-schil/blad.css). Computer: vast paneel van 400 px rechts met een messing streep
+   op de gekozen rij. Alleen transform en opacity bewegen; de uitslag schaalt met het moment (advies 03-ui/06 §3.3). */
+@layer schermen{
+.klussen{display:flex;flex-direction:column;gap:var(--s-3)}
+.filterbalk{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap;margin-block-end:var(--s-2)}
+.filterbalk .chip{font-variant-numeric:tabular-nums}
+
+/* ---------- lijst ---------- */
+.groep-kop{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-5) 0 var(--s-2);color:var(--tekst-2);font-family:var(--f-tekst);
+  font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s)}
+.klus-groep:first-child .groep-kop{margin-block-start:var(--s-2)}
+.groep-kop .lijn,.klus-oud__kop .lijn{flex:1;block-size:1px;background:var(--lijn);min-inline-size:12px}
+.groep-kop__gevolg{text-align:end}
+.klus-lijst>li{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.klus-rij{min-block-size:76px}
+.klus-rij .rij__icoon{inline-size:48px;block-size:48px;border-radius:14px}
+.klus-rij .rij__meta{min-inline-size:4ch}
+.klus-rij .rij__meta b{font-variant-numeric:tabular-nums}
+.klus-rij.is-kan-niet .rij__meta b{color:var(--tekst-2)}
+.klus-rij:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
+
+.klus-oud{margin-block-start:var(--s-5)}
+.klus-oud__kop{display:flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak);padding:0 var(--s-1);border-radius:var(--r-s);cursor:pointer;
+  color:var(--tekst-2);font-weight:var(--g-half);font-size:var(--t-s);list-style:none}
+.klus-oud__kop::-webkit-details-marker{display:none}
+.klus-oud__kop:hover{color:var(--tekst)}
+.klus-oud__kop:focus-visible{box-shadow:var(--focus)}
+.klus-oud__pijl{transition:transform var(--d-snel) var(--e-std)}
+.klus-oud[open]>.klus-oud__kop .klus-oud__pijl{transform:rotate(90deg)}
+.klus-oud .klus-groep:first-of-type .groep-kop{margin-block-start:var(--s-2)}
+.klus-rang>.lijst{margin-block-start:var(--s-2)}
+.klus-rest{display:flex;align-items:center;gap:var(--s-2);margin-block-start:var(--s-4);font-size:var(--t-s)}
+.klussen .leeg .knoppen{justify-content:center}
+
+/* ---------- klusblad (zelfde inhoud in het paneel en in het blad van onderen) ---------- */
+.klusblad__plek{/* beeld */position:relative;block-size:120px;border-radius:var(--r-l);overflow:hidden;margin-block-end:var(--s-4);background:#0F1A2C}
+.klusblad__plek canvas{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 100%}
+.klusblad__plek .chip{/* beeld */position:absolute;inset-inline-start:var(--s-3);inset-block-end:var(--s-3);background:rgb(10 16 22 / .72);color:#E6EAEA}
+.uitkomst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);margin:var(--s-4) 0}
+.uitkomst__vak{padding:var(--s-3) var(--s-2) var(--s-3) var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);min-inline-size:0}
+.uitkomst__vak small{display:flex;align-items:center;gap:5px;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs)}
+.uitkomst__vak b{display:block;font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-s);margin-block-start:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.uitkomst__vak span{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs);margin-block-start:2px}
+.keuze-spel{display:grid;gap:var(--s-2);border:0;margin:0;padding:0;min-inline-size:0}
+.keuze-spel .rij{border:1px solid var(--lijn-invoer);border-radius:var(--r-m);background:var(--vlak-2);cursor:pointer}
+.keuze-spel .rij.is-gekozen{border-color:var(--messing-lijn);background:var(--tint-messing);box-shadow:none}
+.keuze-spel input{position:absolute;opacity:0;inline-size:1px;block-size:1px}
+.keuze-spel .rij:has(input:focus-visible){box-shadow:var(--focus)}
+.klusblad__geenspel{margin:0}
+.risico-regel{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-s);color:var(--tekst-2);line-height:var(--l-s);margin-block-start:var(--s-3)}
+.risico-regel .ico{color:var(--gezocht);flex:none;margin-block-start:2px}
+.risico-regel--zacht .ico{color:var(--messing-tekst)}
+.klusblad .foutvak{margin-block-start:var(--s-3);font-size:var(--t-s);line-height:var(--l-s)}
+.klusblad__voet .knop{white-space:normal;text-align:center}
+.klusblad__voet .knop[aria-disabled="true"]{cursor:not-allowed}
+
+/* op de telefoon: de voet blijft onderaan het blad staan terwijl de inhoud scrolt */
+dialog.blad--klus .blad__inhoud{padding:0}
+dialog.blad--klus .klusblad__inhoud{padding:0 var(--s-5) var(--s-4)}
+dialog.blad--klus .klusblad__voet{position:sticky;inset-block-end:0;background:var(--vlak);z-index:var(--stapel-boven)}
+
+/* ---------- uitslag ---------- */
+.uitslag{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2);padding:var(--s-5);border-radius:var(--r-l);
+  background:var(--vlak-2);border:1px solid var(--lijn);margin-block-end:var(--s-2);isolation:isolate}
+.uitslag::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:var(--stapel-onder);opacity:0;pointer-events:none}
+.uitslag__kop{font-size:var(--t-3xl);line-height:var(--l-3xl)}
+.uitslag__kop:focus{outline:none}
+.uitslag__buit{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);font-variant-numeric:tabular-nums}
+.uitslag__chips{margin-block-start:var(--s-1)}
+.uitslag__regels{list-style:none;margin:var(--s-2) 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.uitslag__vorige{font-size:var(--t-s)}
+/* trede 1: gelukt, de kaart licht kort op */
+.uitslag--goed::before,.uitslag--groot::before{background:radial-gradient(120% 90% at 20% 0%,var(--tint-geld),transparent 70%);animation:uitslag-licht 900ms var(--e-uit)}
+.uitslag--goed .uitslag__kop,.uitslag--groot .uitslag__kop{color:var(--geld)}
+/* trede 2: grote buit, de kop veert één keer */
+.uitslag--groot .uitslag__buit{animation:uitslag-veer var(--d-nadruk) var(--e-veer)}
+/* mislukt: kort schudden, rode rand vervaagt */
+.uitslag--mis{animation:uitslag-schud 280ms linear}
+.uitslag--mis::before{box-shadow:inset 0 0 0 2px var(--gezocht);animation:uitslag-rand 700ms var(--e-uit)}
+/* gepakt: rode rand blijft, schudden */
+.uitslag--gepakt{border-color:color-mix(in oklab,var(--gezocht) 55%,transparent);animation:uitslag-schud 280ms linear}
+.uitslag--gepakt::before{background:radial-gradient(120% 100% at 50% 0%,var(--tint-gezocht),transparent 75%);opacity:1;animation:uitslag-licht 600ms var(--e-uit)}
+.uitslag--gepakt .uitslag__kop{color:var(--gezocht)}
+@keyframes uitslag-licht{0%{opacity:0}25%{opacity:1}}
+@keyframes uitslag-rand{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@keyframes uitslag-veer{from{transform:scale(.8);opacity:.4}}
+@keyframes uitslag-schud{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .uitslag,:root:not([data-beweging="vol"]) .uitslag__buit{animation:none}}
+:root[data-beweging="weinig"] .uitslag,:root[data-beweging="weinig"] .uitslag__buit{animation:none}
+
+/* ---------- computer: lijst links, paneel rechts ---------- */
+@media (width >= 1024px){
+  .klus-indeling{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:var(--s-5);align-items:start}
+  .klusblad--vast{position:sticky;inset-block-start:var(--s-4);display:flex;flex-direction:column;max-block-size:calc(100vh - var(--hud-h) - var(--s-8));
+    background:var(--vlak);border:1px solid var(--lijn-sterk);border-radius:var(--r-xl);box-shadow:var(--rand-licht),var(--schaduw-2);overflow:hidden}
+  .klusblad--vast:empty{display:none}
+  .klusblad--vast .blad__kop{padding:var(--s-5) var(--s-5) var(--s-3)}
+  .klusblad--vast .blad__inhoud{padding:0 var(--s-5) var(--s-4)}
+}
+}

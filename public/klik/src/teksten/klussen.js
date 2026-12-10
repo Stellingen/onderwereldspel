@@ -40,6 +40,8 @@
       fraude: b => `Gaat het mis, dan volgt een aangifte en een boete van ${b}.`,
       smokkel: (b, m) => `Je legt ${b} in. Gaat het mis, dan ben je dat kwijt en zit je ${m} ${meer(m, 'minuut', 'minuten')} vast.`,
       invloed: b => `Je betaalt ${b} steekpenning. Gaat het mis, dan ben je dat kwijt en kijkt de FIOD mee.`,
+      zachtWeg: 'Gaat het mis, dan word je weggestuurd.',
+      zachtNiets: 'Gaat het mis, dan ben je alleen je energie kwijt.',
       zacht: 'Nieuw op straat: je krijgt even wat speling. Tot je tiende klus geen boete en geen cel.'
     },
 
@@ -92,9 +94,8 @@
       metSpel: (a, b) => `met het spel ${a} tot ${b}%`,
       zonderSpel: 'zonder spel',
       zwart: 'zwart geld',
-      zwartSnel: 'zwart geld, snel 80%',
       energie: n => `${n} energie`,
-      daarna: 'daarna wachten:',
+      daarna: d => `daarna ${d} wachten`,
       inleg: b => `plus ${b} inleg`,
       steek: b => `plus ${b} steekpenning`,
       hoe: 'Hoe doe je de klus',

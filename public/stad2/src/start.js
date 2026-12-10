@@ -36,8 +36,11 @@ function melder() {
   return { toon(t) { el.textContent = t; el.hidden = false; }, verberg() { el.hidden = true; } };
 }
 
-const S2_LADEN = { ms: 0 };
+const S2_LADEN = { ms: 0, tijdlijn: {} };
 export async function start() {
+  S2_LADEN.tijdlijn.start = Math.round(performance.now());
+  // de kaart meteen aanvragen (koude start: één rondreis minder op het kritieke pad)
+  const kaartBelofte = Q.get('wereld') === 'straat' ? null : fetch('chunks/kaart.json', { cache: 'no-cache' }).then(r => r.json());
   const telefoon = matchMedia('(pointer: coarse)').matches;
   const aanraak = telefoon || navigator.maxTouchPoints > 0;
   const dpr = window.devicePixelRatio || 1;
@@ -83,13 +86,15 @@ export async function start() {
   } else {
     wereld = maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots, U, bus, basis: 'chunks/', route: Q.get('route') });
     hoogteOp = (x, z) => wereld.hoogteOp(x, z, spRef ? spRef.agent.y : 0.3);
-    const r = await fetch('chunks/kaart.json', { cache: 'no-cache' }); const k = await r.json();
+    const k = await kaartBelofte; S2_LADEN.kaart = k;
     beginPlek = { ...k.start };
     if (Q.has('x') && Q.has('z')) beginPlek = { x: +Q.get('x'), z: +Q.get('z'), ry: +(Q.get('ry') || 0) };
   }
   if (opslagStand?.pos && Number.isFinite(opslagStand.pos.x) && !Q.has('opnieuw') && (opslagStand.pos.deel === (metStraat ? 'proef' : 'ams')))
     beginPlek = { x: opslagStand.pos.x, z: opslagStand.pos.z, ry: opslagStand.pos.ry || 0 };
-  if (wereld) S2_LADEN.ms = await wereld.laad(beginPlek);
+  S2_LADEN.tijdlijn.wereldBegin = Math.round(performance.now());
+  if (wereld) S2_LADEN.ms = await wereld.laad(beginPlek, S2_LADEN.kaart);
+  S2_LADEN.tijdlijn.wereldKlaar = Math.round(performance.now());
   const sp = maakSpeler({ scene, mat, bots, hoogteOp, start: beginPlek, meten });
   spRef = sp;
   if (stand.schaduwElkBeeld) { sp.mesh.castShadow = true; sp.blobAan = false; }
@@ -213,6 +218,7 @@ export async function start() {
   // ---- opwarmen: alle programma's achter het laadscherm (04 §2.4 stap 5) ----
   function opwarmen() {
     const t0 = performance.now(), terugStand = cam.huidige, terugUur = tijdToestand.uur;
+    wereld?.opwarmen(true, sp.nu);
     sp.tekenAlpha(1);
     // eerst één beeld zonder schaduwupdate, zodat de lichtstaat bestaat voordat de schaduwpas programma's maakt
     cam.beeld(1 / 30, sp, { dx: 0, dy: 0 }, innerWidth / innerHeight, R.spelpx, null); naCamera(); lucht.volg(cam.camera);
@@ -229,6 +235,7 @@ export async function start() {
       }
     }
     zetTijd(terugUur); cam.stand(terugStand, { direct: true });
+    wereld?.opwarmen(false, sp.nu);
     meten.resetMax();
     return performance.now() - t0;
   }
@@ -244,13 +251,16 @@ export async function start() {
   cam.st.kijkYaw = sp.ry; cam.st.bovenYaw = cam.st.bovenYawDoel = THREE.MathUtils.degToRad(metStraat ? 200 : 15);   // proefstraat: over de gracht; wijk: naar het noorden (zonkant van de gevels)
   cam.stand(beginCam, { direct: true });
   const opwarmMs = opwarmen();
+  S2_LADEN.tijdlijn.opgewarmd = Math.round(performance.now());
   zetTijd(tijdToestand.uur);
+  S2_LADEN.tijdlijn.tijd = Math.round(performance.now());
   R.teken(scene, cam.camera, { schaduwNodig: true });
+  S2_LADEN.tijdlijn.eersteBeeld = Math.round(performance.now());
   const programmasBasis = R.renderer.info.programs.length;
   meten.nieuwBeeld(); meten.resetMax();
 
   const S2 = {
-    versie: 'E2', wereld, vloer, laadMs: S2_LADEN.ms, stand, standNaam, telefoon, aanraak, viaSoftware, crash: cw,
+    versie: 'E2', wereld, vloer, laadMs: S2_LADEN.ms, tijdlijn: S2_LADEN.tijdlijn, stand, standNaam, telefoon, aanraak, viaSoftware, crash: cw,
     THREE, scene, lus, meten, bus, systemen, inst, renderer: R, cam, speler: sp, licht, invoer, opslag, straat, bots, mat, lut, lucht,
     context: contextWacht, programmasBasis, opwarmMs, PROGRAMMA_PLAFOND,
     systeem: s => systemen.voeg(s),
@@ -266,6 +276,7 @@ export async function start() {
   laden.classList.add('s2-weg');
   lus.start();
   S2.klaar = true;
+  S2_LADEN.tijdlijn.klaar = Math.round(performance.now());
   bus.stuur('kwaliteit:stand', { stand: stand.naam });
   return S2;
 }

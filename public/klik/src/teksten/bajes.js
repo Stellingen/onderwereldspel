@@ -1,0 +1,123 @@
+/* teksten/bajes.js (M1-25): de teksten van de bajes, het gezocht-blad en de controle (ontwerp 03 §4.10, 01 §7, adviezen
+ * 03-ui/09 en 10). De bajes is de plek, cel is de straf ("4 minuten cel"). Een aftelling staat als 4:05, in een zin
+ * voluit ("4 minuten"). Bedragen en tijden vult de pagina in; hier staan alleen de woorden.
+ *
+ * In de browser: OW.teksten.bajes (paginas/bajes.js en ui/gezocht.js lezen dit bij elk tekenen). In Node: require.
+ * Alles gaat door scripts/tekst-check.js.
+ */
+(function (wortel, maak) {
+  'use strict';
+  var mod = maak();
+  if (typeof module === 'object' && module && module.exports) module.exports = mod;
+  else {
+    wortel.OW = wortel.OW || {};
+    wortel.OW.teksten = wortel.OW.teksten || {};
+    wortel.OW.teksten.bajes = mod;
+    if (wortel.OW.gestart && wortel.OW.na) wortel.OW.na(false);
+  }
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  return Object.freeze({
+    // ---------------------------------------------------------------- de pagina Bajes
+    titel: 'Bajes',
+    zin: 'Je zit vast. Hier zie je hoe lang nog, wat borg kost en wat je intussen kunt doen.',
+    nogVast: 'Nog vast',
+    vrijOm: function (klok) { return 'Vrij om ' + klok; },
+    straf: function (duur) { return 'Je straf: ' + duur + ' cel'; },
+    reden: Object.freeze({
+      klus: function (naam) { return 'Gepakt bij ' + naam; },
+      controle: 'Opgepakt bij een controle',
+      inval: 'Opgepakt bij een inval',
+      anders: 'Opgepakt'
+    }),
+    celdeur: 'Je personage achter de deur van je cel',
+
+    borgTitel: 'Borg betalen',
+    borgUitleg: function (perMinuut) {
+      return 'Borg kost ' + perMinuut + ' per minuut die je nog moet zitten. Betaal je, dan ben je meteen vrij en zakt je hitte met 20.';
+    },
+    borgBank: function (bedrag) { return 'Borg betalen: ' + bedrag; },
+    borgBankSub: 'Van je bank',
+    borgZwart: function (bedrag) { return 'Via een advocaat: ' + bedrag; },
+    borgZwartSub: 'Met zwart geld, anderhalf keer zo duur',
+    borgTeWeinigBank: function (heb, kost) { return 'Je hebt ' + heb + ' op de bank en de borg is ' + kost + '.'; },
+    borgTeWeinigZwart: function (heb, kost) { return 'Je hebt ' + heb + ' zwart en de advocaat kost ' + kost + '.'; },
+    borgLaden: 'De prijs van de advocaat wordt opgehaald.',
+    keuzesLaden: 'Wat het kost, wordt opgehaald.',
+    borgBetaald: 'Borg betaald. Je bent vrij.',
+
+    intussenTitel: 'Wat je intussen kunt doen',
+    intussen: Object.freeze([
+      Object.freeze({ naar: '/game/jij/trainen', ico: 'halter', titel: 'Trainen', sub: 'Een training loopt gewoon door. Opkikkers kunnen pas als je vrij bent.' }),
+      Object.freeze({ naar: '/game/geld/bank', ico: 'bank', titel: 'Bank', sub: 'Geld storten en opnemen gaat gewoon door.' }),
+      Object.freeze({ naar: '/game/jij/uitrusting', ico: 'hanger', titel: 'Uitrusting', sub: 'Je kleding bekijken en wisselen.' })
+    ]),
+    energieHalf: 'In je cel vult je energie half zo snel bij.',
+
+    vrijTitel: 'Je bent vrij',
+    vrijTekst: 'Je straf zit erop. Je hitte is met 20 gezakt.',
+    vrijKnop: 'Naar de klussen',
+    nietVastTitel: 'Je zit niet vast',
+    nietVastTekst: 'Word je opgepakt, dan zie je hier hoe lang je cel duurt, wat borg kost en wat je intussen kunt doen.',
+    nietVastKnop: 'Naar de klussen',
+
+    // ---------------------------------------------------------------- lidmaatschap: één rustige regel (advies 03-ui/09 §3.4)
+    lidGratis: function (vip, hr) {
+      return 'Als VIP zit je 20% korter, als High roller 35%. Deze cel had dan ' + vip + ' of ' + hr + ' geduurd.';
+    },
+    lidVip: function (hr) { return 'Als High roller zit je 35% korter dan Gratis in plaats van 20%. Deze cel had dan ' + hr + ' geduurd.'; },
+    lidKnop: 'Bekijk lidmaatschap',
+    lidWeg: 'Niet nu',
+
+    // ---------------------------------------------------------------- het gezocht-blad (ontwerp 03 §4.10)
+    gezochtTitel: 'Gezocht',
+    woorden: Object.freeze(['niemand zoekt je', 'licht gezocht', 'gezocht', 'actief gezocht', 'zwaar gezocht', 'klopjacht']),
+    sterren: function (n, woord) { return n + ' van 5: ' + woord; },
+    hitte: function (h) { return 'Hitte ' + h + ' van 100'; },
+    zakt: function (per) { return 'Zakt vanzelf, 1 punt per ' + per + '.'; },
+    sterMinder: function (t) { return 'Over ' + t + ' heb je een ster minder.'; },
+    nulOver: function (t) { return 'Over ' + t + ' zoekt niemand je meer.'; },
+    kansMin: function (n) { return 'Door je hitte is je kans op klussen ' + n + ' lager.'; },
+    sterUitlegTitel: 'Wat elke ster doet',
+    sterUitleg: Object.freeze([
+      'Bij 1 ster heb je bij elke klus 3% kans op een controle.',
+      'Bij 2 sterren is die kans 6%.',
+      'Bij 3 sterren is die kans 9% en wordt dealen riskanter.',
+      'Bij 4 sterren word je bij een mislukte klus altijd opgepakt en duurt je cel een kwart langer.',
+      'Bij 5 sterren kan de politie elk kwartier bij je thuis binnenvallen, tenzij je ondergedoken bent.'
+    ]),
+
+    onderduikenTitel: 'Onderduiken',
+    onderduikenUitleg: 'Je hitte zakt meteen. Zolang je ondergedoken bent, doe je geen klussen. Je bank en je training lopen gewoon door.',
+    onderduikKnop: function (minuten) { return minuten + ' minuten'; },
+    onderduikSub: function (prijs, hitte) { return prijs + ', hitte ' + hitte + ' lager'; },
+    ondergedoken: function (t) { return 'Je bent ondergedoken. Nog ' + t + '.'; },
+    geenHitte: 'Niemand zoekt je. Onderduiken is nu niet nodig.',
+    onderduikTeWeinig: function (heb, kost) { return 'Je hebt ' + heb + ' zwart, dit kost ' + kost + '.'; },
+    onderduikCel: 'In de bajes kun je niet onderduiken.',
+    ondergedokenMelding: function (minuten) { return 'Ondergedoken voor ' + minuten + ' minuten'; },
+
+    omkopenTitel: 'Omkopen',
+    omkopenUitleg: function (prijs, n) {
+      return 'Bij een controle kun je de agent omkopen. Met ' + n + (n === 1 ? ' ster' : ' sterren') + ' kost dat ' + prijs + '.';
+    },
+    omkopenKans: 'Tot 3 sterren lukt het altijd, daarboven 7 van de 10 keer. Lukt het niet, dan ben je het geld kwijt en ga je mee.',
+
+    beslagTitel: 'Beslag',
+    beslagTekst: 'Word je opgepakt, dan neemt de politie 5% van het zwart in je zak. Wat in je kluis of op de bank staat, blijft van jou.',
+
+    // ---------------------------------------------------------------- de controle (venster met de keuzes die er al zijn)
+    controleTitel: 'Controle',
+    controleUitleg: 'Een agent houdt je staande. Je kiest nu, of de controle verloopt vanzelf.',
+    controleTot: function (t) { return 'Nog ' + t + ' om te kiezen.'; },
+    meewerkenKnop: function (boete) { return 'Meewerken: ' + boete + ' boete'; },
+    meewerkenSub: 'Je betaalt 5% van het zwart in je zak en je hitte zakt met 10.',
+    omkopenKnop: function (prijs) { return 'Omkopen voor ' + prijs; },
+    omkopenZeker: 'Dit lukt altijd bij jouw sterren.',
+    omkopenRisico: 'Dit lukt 7 van de 10 keer. Anders ben je het geld kwijt en ga je mee.',
+    meegewerkt: function (boete) { return 'Je werkte mee: ' + boete + ' boete, hitte 10 lager'; },
+    omgekocht: function (prijs) { return 'Omgekocht voor ' + prijs; },
+    omkopenMislukt: 'Omkopen mislukt. Je bent opgepakt.'
+  });
+});

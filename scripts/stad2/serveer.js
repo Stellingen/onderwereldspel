@@ -15,7 +15,9 @@ const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.png': 'image/png', '.bin': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
 
 function start(poort = 3211, wortel = WORTEL) {
+  const teller = { bytes: 0, verzoeken: 0 };
   const server = http.createServer((req, res) => {
+    teller.verzoeken++;
     const url = new URL(req.url, 'http://x');
     let p = path.normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
     const vol = path.join(wortel, p);
@@ -28,15 +30,17 @@ function start(poort = 3211, wortel = WORTEL) {
       if (/^(text|application\/json)/.test(soort) && /gzip/.test(req.headers['accept-encoding'] || '')) {
         const sleutel = vol + ':' + st.mtimeMs; let z = GZ.get(sleutel);
         if (!z) { z = zlib.gzipSync(fs.readFileSync(vol), { level: 6 }); GZ.set(sleutel, z); }
+        teller.bytes += z.length;
         res.writeHead(200, { ...kopIn, 'Content-Encoding': 'gzip', 'Content-Length': z.length, Vary: 'Accept-Encoding' }); return res.end(z);
       }
+      teller.bytes += st.size;
       res.writeHead(200, { ...kopIn, 'Content-Length': st.size });
       fs.createReadStream(vol).pipe(res);
     });
   });
   return new Promise((ok, mis) => {
     server.once('error', mis);
-    server.listen(poort, '127.0.0.1', () => ok({ server, poort: server.address().port, close: () => new Promise(r => server.close(r)) }));
+    server.listen(poort, '127.0.0.1', () => ok({ server, teller, poort: server.address().port, close: () => new Promise(r => { server.closeAllConnections?.(); server.close(r); }) }));
   });
 }
 

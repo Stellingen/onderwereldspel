@@ -1,0 +1,79 @@
+/* Jij en Trainen en bijkomen (M1-26, ontwerp 03 §4.7 en §4.8, prototype jij.html). Een vaardigheid of opkikker is een
+   rij met icoon, naam, effect en rechts de knop met duur en prijs; op de telefoon staat de knop onder de tekst. Waarom
+   een knop niet kan, staat eronder in gewone tekst. De voortgang van een training loopt met css (scaleX). */
+@layer schermen{
+/* ---------------------------------------------------------------- Jij */
+.jij{max-inline-size:760px}
+.jij__zoek{position:relative}
+.jij__zoek>.ico{position:absolute;inset-inline-start:var(--s-4);inset-block-start:14px;color:var(--tekst-2);pointer-events:none}
+.jij__zoek .invoer{padding-inline-start:48px}
+
+/* ---------------------------------------------------------------- Trainen: plekken */
+.trainen .terug{margin-block-end:var(--s-1)}
+.trainen [data-vak]:empty{display:none}
+.tr-plekkaart{min-block-size:148px}
+.tr-plekken{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tr-plek{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--s-3);padding-block:var(--s-3);border-block-start:1px solid var(--lijn)}
+.tr-plek:first-child{border-block-start:0;padding-block-start:0}
+.tr-plek__nr{font-size:var(--t-s);line-height:var(--l-m);color:var(--tekst-2);font-weight:var(--g-half)}
+.tr-plek__wat{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.tr-plek__tijd{display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap;font-size:var(--t-s)}
+.tr-plek__teller{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
+.tr-plek__rij{display:flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-start:var(--s-1)}
+.tr-plek--vrij .tr-plek__wat{flex-direction:row;flex-wrap:wrap;gap:var(--s-2);align-items:baseline}
+.tr-balk{display:block;block-size:6px;border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden;margin-block:var(--s-1)}
+.tr-balk>i{display:block;block-size:100%;inline-size:100%;background:var(--geld);transform-origin:0 50%;
+  animation-name:tr-balk;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes tr-balk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ---------------------------------------------------------------- vaardigheden en opkikkers */
+.tr-zin{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:calc(var(--s-2) * -1)}
+.tr-vaardig,.tr-kikkers{display:block}
+.tr-v{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"ico tekst" "ico actie";gap:var(--s-2) var(--s-3);
+  padding:var(--s-3) var(--s-4);align-items:start}
+.tr-v+.tr-v{border-block-start:1px solid var(--lijn)}
+.tr-v__ico{grid-area:ico}
+.tr-v__tekst{grid-area:tekst;display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.tr-v__titel{display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap;font-weight:var(--g-half)}
+.tr-v__niveau{font-size:var(--t-s);color:var(--tekst-2);font-weight:var(--g-normaal);font-variant-numeric:tabular-nums}
+.tr-v__meter{margin-block-start:6px;max-inline-size:240px}
+.tr-v__actie{grid-area:actie;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-1);min-inline-size:0}
+.tr-knop{flex-direction:column;gap:0;min-inline-size:9.5rem;padding-block:6px;block-size:auto;line-height:var(--l-s)}
+.tr-knop small{font-weight:var(--g-normaal);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tr-reden{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.tr-kikkers{border:0;border-radius:0;box-shadow:none;background:transparent;margin-inline:calc(var(--s-4) * -1)}
+.tr-dag{margin-block:var(--s-1) var(--s-2)}
+.tr-blad__kop{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
+.blad--energie .tr-kikkers{margin-inline:calc(var(--s-5) * -1)}
+.tr-zh{border-color:color-mix(in oklab,var(--gezocht) 40%,transparent)}
+
+@media (width >= 640px){
+  .tr-v{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ico tekst actie";align-items:center}
+  .tr-v__actie{align-items:flex-end;text-align:end;max-inline-size:15rem}
+}
+@media (width >= 1024px){
+  .trainen{max-inline-size:var(--inhoud-max)}
+  .trainen .kolommen{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+  .tr-bijkomen .tr-v{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"ico tekst" "ico actie";align-items:start}
+  .tr-bijkomen .tr-v__actie{align-items:flex-start;text-align:start;max-inline-size:none}
+}
+
+/* ---------------------------------------------------------------- per lidmaatschap */
+.tr-tabel .is-jij{background:var(--vlak-2)}
+.tr-tabel th[scope="row"]{color:var(--tekst);white-space:nowrap}
+.tr-jij{block-size:22px;padding:0 8px;font-size:var(--t-xs)}
+.tr-vol{align-items:center}
+@media (width < 640px){
+  .tr-tabel tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tr-tabel th[scope="row"]{grid-column:1/-1;padding:0;border:0;background:transparent}
+  .tr-tabel td.r{text-align:start;display:flex;flex-direction:column}
+  .tr-tabel td[data-k]::before{font-size:var(--t-xs)}
+}
+
+/* ---------------------------------------------------------------- laden: onder 2 s niets, daarna een geraamte, na 8 s een zin */
+.tr-laden{display:flex;flex-direction:column;gap:var(--s-2);min-block-size:96px;opacity:0;animation:tr-zichtbaar 1ms linear 2s forwards}
+.tr-laden__balk{block-size:18px}
+.tr-laden__balk+.tr-laden__balk{inline-size:70%}
+.tr-laden__traag{font-size:var(--t-s);opacity:0;animation:tr-zichtbaar 1ms linear 8s forwards}
+@keyframes tr-zichtbaar{to{opacity:1}}
+}

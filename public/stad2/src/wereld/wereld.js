@@ -35,6 +35,10 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
     laden: { n: 0, m: 0, a: 0, v: 0 }, weg: { n: 0, m: 0, a: 0 }, gebeurtenissen: [],   // [{t, soort, wat, cx, cz}]
     werker: { n: [], m: [], a: [], v: [] }, upload: { bytes: 0, ms: [] }, gat: 0, mis: 0, fouten: [],
   };
+  // de worker meteen starten: hij laadt three en de bouwdoos terwijl de hoofdthread nog bezig is (koude start)
+  werker = new Worker(new URL('./chunk-werker.js', import.meta.url), { type: 'module' });
+  werker.onmessage = e => ontvang(e);
+  werker.onerror = e => st.fouten.push('worker: ' + (e.message || e));
   const nieuweStukken = [];          // basisroute: één beeld onzichtbaar uploaden, daarna tonen
   const groep = new THREE.Group(); groep.name = 'wereld'; scene.add(groep);
   const sleutel = (cx, cz) => cx + ',' + cz;
@@ -143,6 +147,10 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
   let propsVuil = false;
   function vulProps() {
     propsVuil = false;
+    // grensbol uit de vakken die LOD0 tonen (computeBoundingSphere over duizenden instances kost op een telefoon ms'en)
+    const doos = new THREE.Box3();
+    for (const c of chunks.values()) if (c.n) for (let v = 0; v < 4; v++) if (c.vak[v].lod0) doos.union(new THREE.Box3(new THREE.Vector3(c.x0 + (v & 1) * VAK, -2, c.z0 + (v >> 1) * VAK), new THREE.Vector3(c.x0 + (v & 1) * VAK + VAK, 14, c.z0 + (v >> 1) * VAK + VAK)));
+    const bol = doos.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 0.01) : doos.getBoundingSphere(new THREE.Sphere());
     for (const [i, p] of Object.entries(props)) {
       let n = 0;
       for (const c of chunks.values()) for (let v = 0; v < 4; v++) {
@@ -150,7 +158,7 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
         const a = c.n.props?.[i + ':' + v]; if (!a) continue; const k = a.length / 16; if (n + k > p.cap) break; p.im.instanceMatrix.array.set(a, n * 16); n += k;
       }
       p.im.count = n; if (p.schaduw) { p.schaduw.count = n; p.schaduw.boundingSphere = null; } p.im.instanceMatrix.clearUpdateRanges(); p.im.instanceMatrix.addUpdateRange(0, n * 16); p.im.instanceMatrix.needsUpdate = true;
-      p.im.computeBoundingSphere(); if (p.schaduw) p.schaduw.boundingSphere = p.im.boundingSphere;
+      p.im.boundingSphere = bol; if (p.schaduw) p.schaduw.boundingSphere = bol;
     }
   }
 
@@ -201,7 +209,7 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
         else if (d > uit && nu - c.nodigT[soort] > 2000) c.wil[soort] = 0;
         if (c.wil[soort] && !c[soort] && !c.bezig[soort]) {
           const onder = d < 1;
-          const klasse = soort === 'm' ? (inBeeld ? 2 : 4) : onder ? 0 : soort === 'a' ? 1 : inBeeld ? 1 : 3;
+          const klasse = onder ? 0 : soort === 'm' ? (inBeeld ? 2 : 4) : soort === 'a' ? 1 : inBeeld ? 1 : 3;
           wens.push({ c, soort, prio: klasse * 1000 + d / (1 + 0.5 * (inBeeld ? 1 : 0)), klasse });
         }
         // niet meer gewenst maar onderweg: stoppen
@@ -236,38 +244,49 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
     st.werker[r.soort].push(+r.ms.werk.toFixed(2)); if (st.werker[r.soort].length > 300) st.werker[r.soort].shift();
     klaar.push(r);
   }
-  function verwerk(r) {
+  // Een resultaat wordt een rij kleine taken (één stuk per taak), zodat een chunk over een paar beelden binnenkomt en
+  // geen enkel beeld boven het budget uitschiet. De laatste taak hangt alles aan de chunk (pas dan telt hij als geladen).
+  const taken = [];
+  function splits(r) {
     if (r.soort === 'v') {
-      for (const d of r.mesh) { const s = maakStuk(d, 'opaak', { batchNaam: 'geen' }); if (!s) continue; vStukken.set(d.meta.stuk.replace('_', ','), s); }
-      if (r.bodem && !bodem) {
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.bodem.p, 3)); g.setIndex(r.bodem.i);
-        bodem = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x3c3a36 })); bodem.matrixAutoUpdate = false; bodem.renderOrder = -0.5; groep.add(bodem);
-      }
-      st.laden.v++;
-      return 0;
+      for (const d of r.mesh) taken.push(() => { const s = maakStuk(d, 'opaak', { batchNaam: 'geen' }); if (s) vStukken.set(d.meta.stuk.replace('_', ','), s); return d.meta.gpu; });
+      taken.push(() => {
+        if (r.bodem && !bodem) {
+          const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.bodem.p, 3)); g.setIndex(r.bodem.i);
+          bodem = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x3c3a36 })); bodem.matrixAutoUpdate = false; bodem.renderOrder = -0.5; groep.add(bodem);
+        }
+        st.laden.v++; return 0;
+      });
+      return;
     }
     const c = chunk(r.kop.cx, r.kop.cz); c.bezig[r.soort] = 0;
-    if (!c.wil[r.soort]) return 0;
-    let bytes = 0;
-    if (r.soort === 'a') { c.a = r.a; vloer.zet(vsleutel(c.cx, c.cz), r.a); bots.zetChunk(vsleutel(c.cx, c.cz), r.a); }
-    else if (r.soort === 'm') {
-      const grond = maakStuk(r.grond, 'opaak'), water = maakStuk(r.water, 'water');
-      const lod1 = r.lod1.map(d => maakStuk(d, 'opaak', { schaduw: !batch }));
-      const schaduw = batch ? r.lod1.map(d => { const s = maakStuk(d, 'opaak', { batchNaam: 'schaduw', schaduw: true }); if (s) zetZichtbaar(s, true); return s; }) : [];
-      c.m = { grond, water, lod1, schaduw };
-      bytes = r.grond.meta.gpu + r.water.meta.gpu + r.lod1.reduce((s, d) => s + d.meta.gpu, 0);
-      zetNacht(c.cx, c.cz, r.nacht);
-      meten.gpu('m:' + c.k, bytes);
+    if (!c.wil[r.soort]) return;
+    if (r.soort === 'a') { taken.push(() => { if (!c.wil.a) return 0; c.a = r.a; vloer.zet(vsleutel(c.cx, c.cz), r.a); bots.zetChunk(vsleutel(c.cx, c.cz), r.a); st.laden.a++; gebeurtenis('a', 'laad', c); return 0; }); return; }
+    const gemaakt = [];
+    const maak = (d, prog, o) => () => { const s = maakStuk(d, prog, o); if (s) gemaakt.push(s); d.s = s; return d.meta.gpu; };
+    if (r.soort === 'm') {
+      taken.push(maak(r.grond, 'opaak'), maak(r.water, 'water'));
+      for (const d of r.lod1) taken.push(maak(d, 'opaak', { schaduw: !batch }));
+      if (batch) r.lod1.forEach(d => taken.push(() => { const s = maakStuk(d, 'opaak', { batchNaam: 'schaduw', schaduw: true }); if (s) { gemaakt.push(s); zetZichtbaar(s, true); } d.sch = s; return 0; }));
+      taken.push(() => {
+        if (!c.wil.m || c.m) { for (const s of gemaakt) stukWeg(s); return 0; }
+        c.m = { grond: r.grond.s, water: r.water.s, lod1: r.lod1.map(d => d.s), schaduw: r.lod1.map(d => d.sch).filter(Boolean) };
+        const bytes = r.grond.meta.gpu + r.water.meta.gpu + r.lod1.reduce((s, d) => s + d.meta.gpu, 0);
+        zetNacht(c.cx, c.cz, r.nacht); meten.gpu('m:' + c.k, bytes);
+        st.laden.m++; gebeurtenis('m', 'laad', c); return 0;
+      });
     } else if (r.soort === 'n') {
-      const stukken = [];
-      c.n = { vak: [[], [], [], []], stukken, props: r.props };
-      for (const d of r.delen) { const s = maakStuk(d, d.meta.prog); if (s) { c.n.vak[d.meta.vak].push(s); stukken.push(s); bytes += d.meta.gpu; } }
-      propsVuil = true;
-      meten.gpu('n:' + c.k, bytes);
+      for (const d of r.delen) taken.push(maak(d, d.meta.prog));
+      taken.push(() => {
+        if (!c.wil.n || c.n) { for (const s of gemaakt) stukWeg(s); return 0; }
+        c.n = { vak: [[], [], [], []], stukken: gemaakt, props: r.props };
+        let bytes = 0; for (const d of r.delen) if (d.s) { c.n.vak[d.meta.vak].push(d.s); bytes += d.meta.gpu; }
+        propsVuil = true; meten.gpu('n:' + c.k, bytes);
+        st.laden.n++; gebeurtenis('n', 'laad', c); return 0;
+      });
     }
-    st.laden[r.soort]++; gebeurtenis(r.soort, 'laad', c);
-    return bytes;
   }
+  function verwerk(r) { splits(r); let b = 0; while (taken.length) b += taken.shift()() || 0; return b; }
 
   // ---------------- per beeld: LOD per vak, nieuwe stukken van het uploadbeeld naar zichtbaar
   function lod(nu) {
@@ -294,14 +313,35 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
     for (const [k, s] of vStukken) if (!chunks.has(k)) zetZichtbaar(s, true);
   }
 
+  // ---------------- opwarmen: van elk soort object één exemplaar in beeld, zodat alle programma's (gebatcht, instanced,
+  // schaduw, doorkijk, water) achter het laadscherm compileren (04 §2.4 stap 5) en niet later tijdens het lopen
+  const dummyD = () => ({ meta: { nV: 3, nI: 3, midden: [0, 0, 0], bol: [0, 0, 0, 0.01], doos: [0, 0, 0, 0.01, 0.01, 0.01], gpu: 0 },
+    attr: [new Int16Array([0, 0, 0, 10, 0, 0, 0, 0, 10]), new Int8Array([0, 127, 0, 0, 127, 0, 0, 127, 0]), new Float32Array(6), new Uint8Array(9).fill(128), new Uint8Array(3), new Uint8Array(3)].concat([new Uint16Array([0, 1, 2])]) });
+  const dummies = [];
+  if (batch) for (const naam of ['opaak', 'glas', 'schaduw']) { const s = maakStuk(dummyD(), naam === 'glas' ? 'glas' : 'opaak', { batchNaam: naam }); if (s) dummies.push(s); }
+  const waterDummy = new THREE.Mesh(geometrie(dummyD()), mat.water); waterDummy.visible = false; waterDummy.frustumCulled = false; groep.add(waterDummy);
+  // basisroute: ook een gewone opaak- en glasmesh (met schaduw) als dummy
+  const basisDummies = batch ? [] : ['opaak', 'glas'].map(prog => { const m = new THREE.Mesh(geometrie(dummyD()), mat[prog]); m.userData.prog = prog; m.visible = false; m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; groep.add(m); return m; });
+  function toonNieuwe() {
+    for (const s of nieuweStukken.splice(0)) { s.nieuw = false; s.mesh.material = s.mesh.userData.prog === 'water' ? mat.water : matVoor(s.mesh.userData.prog); s.mesh.frustumCulled = true; s.mesh.visible = s.zichtbaar; if (s.schaduw) s.mesh.castShadow = true; }
+  }
+  function opwarmen(aan, p) {
+    toonNieuwe();
+    for (const m of basisDummies) { m.visible = aan; m.position.set(p.x, p.y - 50, p.z); m.updateMatrix(); }
+    for (const s of dummies) { _mat.makeTranslation(p.x, p.y + 1, p.z); s.batch.mesh.setMatrixAt(s.slot.iid, _mat); zetZichtbaar(s, aan); }
+    if (batch) for (const b of Object.values(batch)) b.mesh.perObjectFrustumCulled = !aan;
+    waterDummy.visible = aan; waterDummy.position.set(p.x, p.y, p.z); waterDummy.updateMatrix();
+    for (const q of Object.values(props)) {
+      if (aan) { q._n = q.im.count; if (!q.im.count) { _mat.makeTranslation(p.x, p.y - 50, p.z); q.im.setMatrixAt(0, _mat); q.im.instanceMatrix.needsUpdate = true; q.im.count = 1; if (q.schaduw) q.schaduw.count = 1; } q.im.frustumCulled = false; if (q.schaduw) q.schaduw.frustumCulled = false; }
+      else { q.im.count = q._n; if (q.schaduw) { q.schaduw.count = q._n; q.schaduw.frustumCulled = true; } q.im.frustumCulled = true; }
+    }
+  }
+
   const wereld = {
-    route, st, chunks, props, nacht,
+    route, st, chunks, props, nacht, opwarmen,
     get kaart() { return kaart; },
-    async laad(start) {
-      const r = await fetch(basis + 'kaart.json', { cache: 'no-cache' }); kaart = await r.json();
-      werker = new Worker(new URL('./chunk-werker.js', import.meta.url), { type: 'module' });
-      werker.onmessage = ontvang;
-      werker.onerror = e => st.fouten.push('worker: ' + (e.message || e));
+    async laad(start, k) {
+      kaart = k || await (await fetch(basis + 'kaart.json', { cache: 'no-cache' })).json();
       const p = n => String(n).padStart(2, '0');
       for (const f of Object.keys(kaart.bestanden)) if (f.startsWith('v/')) { const m = f.match(/s_(\d+)_(\d+)/); stuur('v', +m[1], +m[2], 0, `${basis}${kaart.hash}/${f}`); }
       void p;
@@ -314,7 +354,8 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
           while (klaar.length) verwerk(klaar.shift());
           const c = chunks.get(sleutel(Math.floor(start.x / CH), Math.floor(start.z / CH)));
           const vKlaar = st.laden.v >= Object.keys(kaart.bestanden).filter(f => f.startsWith('v/')).length;
-          if (c && c.n && c.m && c.a && vKlaar && [...chunks.values()].every(q => !q.wil.n || q.n) ) { lod(performance.now()); return ok(performance.now() - t0); }
+          // eerste beeld: de chunk onder de speler compleet en v (de rest komt binnen het uploadbudget, 04 §2.4 stap 7)
+          if (c && c.n && c.m && c.a && vKlaar) { lod(performance.now()); return ok(performance.now() - t0); }
           if (st.fouten.length) return mis(new Error(st.fouten[0]));
           if (performance.now() - t0 > 60000) return mis(new Error('chunks laden duurt te lang'));
           setTimeout(kijk, 16);
@@ -336,12 +377,14 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
       beeld(alpha, dt) {
         const nu = performance.now();
         // stukken van het vorige beeld zijn geüpload: nu tonen met het echte materiaal
-        for (const s of nieuweStukken.splice(0)) { s.nieuw = false; s.mesh.material = s.mesh.userData.prog === 'water' ? mat.water : matVoor(s.mesh.userData.prog); s.mesh.frustumCulled = true; s.mesh.visible = s.zichtbaar; if (s.schaduw) s.mesh.castShadow = true; }
+        toonNieuwe();
         wachtT -= dt * 1000; if (wachtT <= 0) { wachtT = 200; plan(nu); }
         // uploaden binnen het budget
         const t0 = performance.now(); let bytes = 0;
-        while (klaar.length && bytes < budget.bytes && performance.now() - t0 < budget.ms) {
-          bytes += verwerk(klaar.shift()) || 0;
+        let n = 0;
+        while ((taken.length || klaar.length) && (n === 0 || (bytes < budget.bytes && performance.now() - t0 < budget.ms))) {
+          if (!taken.length) splits(klaar.shift());
+          if (taken.length) { bytes += taken.shift()() || 0; n++; }
         }
         if (bytes) { st.upload.bytes += bytes; st.upload.ms.push(+(performance.now() - t0).toFixed(2)); if (st.upload.ms.length > 300) st.upload.ms.shift(); }
         for (let i = 0; i < 4 && weg.length; i++) weg.shift().dispose();
@@ -354,7 +397,7 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
     },
     info() {
       const n = [...chunks.values()];
-      return { route, n: n.filter(c => c.n).length, m: n.filter(c => c.m).length, a: n.filter(c => c.a).length, v: vStukken.size, inDeLucht: vraag.size, wacht: klaar.length,
+      return { route, n: n.filter(c => c.n).length, m: n.filter(c => c.m).length, a: n.filter(c => c.a).length, v: vStukken.size, inDeLucht: vraag.size, wacht: klaar.length + taken.length,
         laden: { ...st.laden }, weg: { ...st.weg }, gat: st.gat, fouten: st.fouten.slice(0, 5),
         batch: batch ? Object.fromEntries(Object.entries(batch).map(([k, b]) => [k, { v: b.gebruikt.v, i: b.gebruikt.i, instances: b.mesh.instanceCount ?? null }])) : null };
     },

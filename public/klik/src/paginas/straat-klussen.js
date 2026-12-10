@@ -1,0 +1,630 @@
+/* paginas/straat-klussen.js (M1-23, ontwerp 03 §4.2, 01 §6, adviezen 03-ui/06, 08, 09 en 10): Straat › Klussen.
+ *
+ * De lijst met klussen (standaard "Kan nu", keuze onthouden in S.ui.ingeklapt), het klusblad (telefoon: blad van onderen
+ * via OW.venster; computer: vast paneel rechts) en de uitslag in hetzelfde blad.
+ *
+ * Regels voor het tekenen (advies 03-ui/08 §3.4):
+ *   - de lijst wordt alleen opnieuw opgebouwd als de speler een andere keuze maakt (Kan nu of Alles) of een nieuwe rang
+ *     haalt; welke rijen erin staan, ligt dan vast. Een klus die op wacht gaat, blijft op zijn plek en toont zijn afteller;
+ *   - elke rij is een eigen vak met een sleutel (kans, reden, afteller): alleen de rij die verandert, tekent;
+ *   - geld, energie en XP in de schil komen uit het serverantwoord (kern/api.js → OW.tegoed.neem); de pagina zelf
+ *     tekent daarvoor niets opnieuw.
+ *
+ * De server beslist (server/routes/klus.js): POST /api/klus/overslaan (snel doen) of /api/klus/start en daarna het
+ * minigame-raamwerk (MG.klus uit de bundel mg, die deze pagina in de achtergrond laadt). Een 422 (te snel, te laat) heeft
+ * de uitslag in het antwoord: die tonen we gewoon, met de reden erbij. Zolang er voor een klus geen spel is (MG.def),
+ * kan alleen "snel doen", met de eerlijke kans en buit.
+ *
+ *   OW.klussen   gedeeld met paginas/start.js:
+ *     info()               toestand van de speler uit T (rang, energie, wacht, cel, ziekenhuis, contant)
+ *     doel(k, i)           {k, kan, reden, kans, kansVoor, spelVan, spelTot, kansSnel, spel}
+ *     beste(i, behalve)    de klus die nu het meest oplevert per energiepunt (of null)
+ *     waarom(i)            als er geen klus kan: {soort: 'op'|'wacht'|'geld', tot}
+ *     kies(id)             open deze klus bij het volgende bezoek aan de pagina (Start → "Doe deze klus")
+ *     icoon(k), kansKlasse(kans), metSpel(k), isEerste(i), goedkoopsteEnergie(i)
+ */
+(function (w) {
+  'use strict';
+  const OW = w.OW;
+  const { h } = OW;
+  const TX = () => OW.teksten.klussen;
+  const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
+  const geld = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon' });
+  const R = () => OW.regels;
+  const SOORTEN = ['straat', 'kraak', 'geweld', 'fraude', 'smokkel', 'invloed'];
+  const SOORT_ICO = { straat: 'zak', kraak: 'koevoet', geweld: 'masker', fraude: 'kaarten', smokkel: 'handel', invloed: 'kroon' };
+  const KLUS_ICO = { fiets: 'fiets', autokraak: 'auto', tikkie: 'bel', hoimam: 'bel', juwelier: 'diamant', antwerpen: 'diamant',
+    bankoverval: 'kluis', casinokraak: 'kluis', centralebank: 'kluis', geldtransport: 'munt', goudtransport: 'munt', villa: 'start' };
+  const OUD = 5;                       // rangen ver onder je (≥ 5) gaan in "Oudere klussen"
+  const VOORUIT = 2;                   // sloten van de volgende twee rangen zijn zichtbaar
+  const FILTER = 'klussen:alles';
+
+  // ---------------------------------------------------------------- toestand (alleen lezen)
+  const lokaal = { wacht: {}, klusNr: null, keuze: null, mg: 'nee', laatsteOpen: null };
+  const tegoed = () => (w.T && w.T.tegoed) || {};
+  const bron = () => (w.T && w.T.bron) || {};
+
+  function energieNu() {
+    if (OW.schil && OW.schil.energieNu) { const e = OW.schil.energieNu(); if (e) return e; }
+    const b = bron();
+    return { e: Math.floor(+b.energie || 0), tank: +b.tank || 0 };
+  }
+
+  function info() {
+    const nu = OW.nu(), b = bron(), t = tegoed(), j = (w.T && w.T.justitie) || {};
+    const xp = +t.xp || 0;
+    const st = R().rangen.stand(xp);
+    const cel = (b.cel && b.cel.tot) || j.cel_tot || 0;
+    const zh = (b.ziekenhuis && b.ziekenhuis.tot) || j.ziekenhuis_tot || 0;
+    const wacht = Object.assign({}, (w.T && w.T.wacht) || {});
+    for (const [s, tot] of Object.entries(lokaal.wacht)) if (!(wacht[s] >= tot)) wacht[s] = tot;
+    return {
+      nu, xp, rang: st.rang, stap: st.stap, zwart: +t.zwart || 0, energie: energieNu(), b,
+      cel: cel > nu ? cel : 0, zh: zh > nu ? zh : 0, wacht, tier: (w.T && w.T.tier) || 0,
+      hitte: +b.hitte || 0, gezondheid: typeof b.gezondheid === 'number' ? b.gezondheid : 100,
+      klusNr: lokaal.klusNr || (xp === 0 ? 1 : null)
+    };
+  }
+
+  // wanneer heb je weer genoeg energie voor `kost` (ms servertijd); null als dat niet te zeggen is
+  function energieTot(i, kost) {
+    const b = i.b, iv = +b.energiePerPuntS;
+    if (!(iv > 0) || typeof b.energie !== 'number') return null;
+    return (b.nu || i.nu) + Math.max(0, kost - b.energie) * iv * 1000;
+  }
+
+  function metSpel(k) { return !!(w.MG && typeof w.MG.def === 'function' && w.MG.def(k.spel) && typeof w.MG.klus === 'function'); }
+
+  function doel(k, i) {
+    const K = R().kans;
+    const o = { klus: k, rang: i.rang, stap: i.stap, hitte: i.hitte, gezondheid: i.gezondheid, klusNr: i.klusNr == null ? undefined : i.klusNr };
+    const kansVoor = Math.round(K.kansVoor(o));
+    const kansSnel = Math.round(K.kans(Object.assign({}, o, { overslaan: true })));
+    const spelVan = Math.round(K.kans(Object.assign({}, o, { s: 0 })));
+    const spelTot = Math.round(K.kans(Object.assign({}, o, { s: 1 })));
+    const spel = metSpel(k);
+    let reden = null;
+    const wt = i.wacht['klus:' + k.id] || 0;
+    const vooraf = k.inleg + k.steekpenning;
+    if (i.rang < k.rang) reden = { code: 'rang' };
+    else if (i.cel) reden = { code: 'cel', tot: i.cel };
+    else if (i.zh) reden = { code: 'ziekenhuis', tot: i.zh };
+    else if (wt > i.nu) reden = { code: 'wacht', tot: wt };
+    else if (i.energie.e < k.en) reden = { code: 'energie', heb: i.energie.e, kost: k.en, tot: energieTot(i, k.en) };
+    else if (vooraf > i.zwart) reden = { code: 'geld', heb: i.zwart, nodig: vooraf, soort: k.inleg ? 'inleg' : 'steekpenning' };
+    return { k, kan: !reden, reden, kans: spel ? kansVoor : kansSnel, kansVoor, kansSnel, spelVan, spelTot, spel };
+  }
+
+  // wat een klus nu oplevert per energiepunt, bij gemiddeld spel (of snel doen als er geen spel is)
+  function waarde(d, i) {
+    const K = R().kans;
+    const o = { klus: d.k, rang: i.rang, stap: i.stap };
+    const buit = d.spel ? K.verwachteBuit(Object.assign(o, { s: 0.6 })) : K.verwachteBuit(Object.assign(o, { overslaan: true }));
+    return (d.kans / 100) * (buit - d.k.inleg - d.k.steekpenning) / d.k.en;
+  }
+
+  function eigen(i) { return R().misdaden.KLUSSEN.filter(k => k.rang <= i.rang); }
+
+  function beste(i, behalve) {
+    let top = null, topW = -Infinity;
+    for (const k of eigen(i)) {
+      if (k.id === behalve) continue;
+      const d = doel(k, i);
+      if (!d.kan) continue;
+      const v = waarde(d, i);
+      if (v > topW) { topW = v; top = d; }
+    }
+    return top;
+  }
+
+  // er kan niets: waarom, en wanneer het eerst weer kan
+  function waarom(i) {
+    let op = Infinity, wacht = Infinity, geldTekort = false;
+    for (const k of eigen(i)) {
+      const d = doel(k, i);
+      if (!d.reden) continue;
+      if (d.reden.code === 'energie' && d.reden.tot) op = Math.min(op, d.reden.tot);
+      if (d.reden.code === 'wacht') wacht = Math.min(wacht, d.reden.tot);
+      if (d.reden.code === 'geld') geldTekort = true;
+    }
+    if (op < Infinity && op <= wacht) return { soort: 'op', tot: op };
+    if (wacht < Infinity) return { soort: 'wacht', tot: wacht };
+    if (op < Infinity) return { soort: 'op', tot: op };
+    return { soort: geldTekort ? 'geld' : 'op', tot: 0 };
+  }
+
+  function goedkoopsteEnergie(i) { let m = 0; for (const k of eigen(i)) if (!m || k.en < m) m = k.en; return m; }
+  const isEerste = i => (i.klusNr === 1);
+  const icoon = k => KLUS_ICO[k.id] || SOORT_ICO[k.soort] || 'zak';
+  const kansKlasse = k => (k >= 70 ? 'kans--hoog' : k >= 50 ? 'kans--mid' : 'kans--laag');
+
+  OW.klussen = {
+    info, doel, beste, waarom, metSpel, icoon, kansKlasse, isEerste, goedkoopsteEnergie, lokaal,
+    kies(id) { lokaal.keuze = id; }
+  };
+
+  // ---------------------------------------------------------------- de bundel mg (minigames) in de achtergrond laden
+  function laadMg() {
+    if (w.MG && typeof w.MG.klus === 'function') { lokaal.mg = 'ja'; return; }
+    const url = OW.opstart && OW.opstart.bundels && OW.opstart.bundels.mg;
+    if (!url || lokaal.mg !== 'nee') return;
+    lokaal.mg = 'laden';
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = () => { lokaal.mg = 'ja'; OW.na(false); };
+    s.onerror = () => { lokaal.mg = 'nee'; };
+    document.head.append(s);
+  }
+
+  // ---------------------------------------------------------------- teksten met getallen
+  function celMin(k, i) { return Math.max(1, Math.round(R().tijden.duur('cel', i.tier, { klus: k }) / 60)); }
+  function gevolg(k, i) {
+    const g = TX().gevolg;
+    let z;
+    if (zacht(i)) z = k.weggestuurd ? g.zachtWeg : g.zachtNiets;
+    else if (k.weggestuurd) z = g.weggestuurd(geld(k.boete));
+    else if (k.soort === 'fraude') z = g.fraude(geld(k.boete));
+    else if (k.soort === 'invloed') z = g.invloed(geld(k.steekpenning));
+    else if (k.soort === 'smokkel') z = g.smokkel(geld(k.inleg), celMin(k, i));
+    else if (k.soort === 'geweld') z = g.geweld(celMin(k, i));
+    else z = g.cel(celMin(k, i));
+    return z;
+  }
+  function zacht(i) { return i.klusNr != null && R().kans.zacht(i.klusNr).geenStraf; }
+
+  // de reden in de rij: kort, met afteller of tekort
+  function redenKort(r) {
+    const t = TX().reden;
+    if (r.code === 'rang') return '';
+    if (r.code === 'wacht' || r.code === 'cel' || r.code === 'ziekenhuis') return h`<span class="teller">${ico('klok')}${r.code === 'wacht' ? t.wachtKort + ' ' : ''}${OW.tot(r.tot)}</span>`;
+    if (r.code === 'energie') return h`<span class="kleur-energie">${ico('energie')}${t.energieKort(r.heb, r.kost)}</span>`;
+    if (r.code === 'geld') return h`<span class="kleur-zwart">${t.geldKort(geld(r.nodig - r.heb, 'kosten'))}</span>`;
+    return '';
+  }
+  // de reden in het blad: in gewone woorden, met het tekort en wanneer het wel kan
+  function redenLang(r, k) {
+    const t = TX().reden;
+    const RG = R().rangen;
+    if (r.code === 'rang') return h`${t.rang(RG.RANGEN[k.rang].naam, punten(RG.RANGEN[k.rang].xp - (+tegoed().xp || 0)))}`;
+    if (r.code === 'cel') return h`${t.cel} ${OW.tot(r.tot)}.`;
+    if (r.code === 'ziekenhuis') return h`${t.ziekenhuis} ${OW.tot(r.tot)}.`;
+    if (r.code === 'wacht') return h`${t.wacht} ${OW.tot(r.tot)}.`;
+    if (r.code === 'energie') return h`${t.energie(r.heb, r.kost)}${r.tot ? h` ${t.energieWanneer} ${OW.tot(r.tot)}.` : ''}`;
+    if (r.code === 'geld') return h`${t[r.soort](geld(r.nodig, 'kosten'), geld(r.heb, 'bezit'), geld(r.nodig - r.heb, 'kosten'))}`;
+    return '';
+  }
+  const punten = n => String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+  // ---------------------------------------------------------------- de lijst
+  const pagina = { blad: null, lijstVersie: 0, venster: null, root: null };
+  const filterAlles = () => !!(w.S && w.S.ui && w.S.ui.ingeklapt && w.S.ui.ingeklapt[FILTER]);
+  const breed = () => !!(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches);
+
+  function groepHtml(soort, klussen) {
+    const s = TX().soorten[soort];
+    return h`<div class="klus-groep" data-k="g-${soort}">
+      <h3 class="groep-kop">${ico(SOORT_ICO[soort], 'ico ico--s')}<span>${s.naam}</span><span class="lijn" aria-hidden="true"></span><span class="groep-kop__gevolg">${s.mislukt}</span></h3>
+      <ul class="lijst klus-lijst" role="list">${klussen.map(k => h`<li data-vak="klus-${k.id}" data-k="${k.id}"></li>`)}</ul></div>`;
+  }
+  function perSoort(klussen) {
+    return SOORTEN.map(s => [s, klussen.filter(k => k.soort === s).sort((a, b) => b.rang - a.rang || a.nr - b.nr)]).filter(x => x[1].length);
+  }
+
+  // welke rijen er staan, vastgelegd op het moment van tekenen
+  function lijstHtml() {
+    const t = TX(), i = info(), alles = filterAlles();
+    const M = R().misdaden, RG = R().rangen.RANGEN;
+    let mijn = eigen(i);
+    if (!alles) mijn = mijn.filter(k => doel(k, i).kan);
+    const recent = mijn.filter(k => k.rang > i.rang - OUD), oud = mijn.filter(k => k.rang <= i.rang - OUD);
+    const delen = [];
+    if (!mijn.length) delen.push(leegHtml(i));
+    for (const [s, l] of perSoort(recent)) delen.push(groepHtml(s, l));
+    if (oud.length) {
+      delen.push(h`<details class="klus-oud" data-k="oud"><summary class="klus-oud__kop">${ico('pijl-r', 'ico ico--s klus-oud__pijl')}${t.oud(oud.length)}</summary>
+        ${perSoort(oud).map(([s, l]) => groepHtml(s, l))}</details>`);
+    }
+    if (alles) {
+      const xp = +tegoed().xp || 0;
+      for (let r = i.rang + 1; r <= Math.min(RG.length - 1, i.rang + VOORUIT); r++) {
+        const l = M.vanRang(r);
+        delen.push(h`<details class="klus-oud klus-rang" data-k="r${r}"><summary class="klus-oud__kop">${ico('slot', 'ico ico--s')}<span>${t.rangGroep(RG[r].naam, l.length)}</span><span class="lijn" aria-hidden="true"></span><span class="groep-kop__gevolg">${t.slotSub(punten(RG[r].xp - xp), 0)}</span></summary>
+          <ul class="lijst klus-lijst" role="list">${l.map(k => h`<li data-vak="klus-${k.id}" data-k="${k.id}"></li>`)}</ul></details>`);
+      }
+      const verder = RG.length - 1 - (i.rang + VOORUIT);
+      if (verder > 0) delen.push(h`<p class="klus-rest kleur-2">${ico('slot', 'ico ico--s')}${t.rest(verder, M.KLUSSEN.filter(k => k.rang > i.rang + VOORUIT).length)}</p>`);
+    }
+    return h`${delen}`;
+  }
+
+  function leegHtml(i) {
+    const t = TX().leeg;
+    let zin, knop;
+    if (i.cel) { zin = h`${t.cel} ${OW.tot(i.cel)}.`; knop = h`<a class="knop knop--hoofd" href="/game/bajes" data-nav>${t.knopBajes}</a>`; }
+    else if (i.zh) { zin = h`${t.ziekenhuis} ${OW.tot(i.zh)}.`; knop = h`<a class="knop knop--hoofd" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a>`; }
+    else {
+      const wz = waarom(i);
+      if (wz.soort === 'op') { zin = h`${t.energie} ${wz.tot ? OW.tot(wz.tot) : ''}.`; knop = h`<a class="knop knop--hoofd" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a>`; }
+      else if (wz.soort === 'wacht') { zin = h`${t.wacht} ${OW.tot(wz.tot)}.`; knop = ''; }
+      else { zin = t.geld; knop = ''; }
+    }
+    return h`<div class="kaart leeg" data-k="leeg"><span class="leeg__ico">${ico('klok')}</span><h3>${t.titel}</h3><p>${zin}</p>
+      <div class="knoppen">${knop}<button type="button" class="knop" data-actie="klus-filter" data-arg="alles">${t.knopAlles}</button></div></div>`;
+  }
+
+  // één rij; tekent alleen als zijn sleutel verandert
+  function rijSleutel(id) {
+    const k = R().misdaden.klus(id), i = info(), d = doel(k, i), r = d.reden;
+    const gekozen = pagina.blad && pagina.blad.id === id && breed();
+    return [gekozen, d.kans, d.spel, r ? r.code : '', r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.code === 'energie' ? r.heb : 0, r && r.code === 'geld' ? r.heb : 0];
+  }
+  function rijHtml(id) {
+    const t = TX(), k = R().misdaden.klus(id), i = info(), d = doel(k, i), r = d.reden;
+    const gekozen = pagina.blad && pagina.blad.id === id && breed();
+    const slot = r && r.code === 'rang';
+    const RG = R().rangen.RANGEN;
+    return h`<button type="button" class="rij klus-rij${gekozen ? ' is-gekozen' : ''}${slot ? ' is-op-slot' : ''}${r && !slot ? ' is-kan-niet' : ''}" data-actie="klus-kies" data-arg="${k.id}"${gekozen ? OW.ruw(' aria-current="true"') : ''}>
+      <span class="rij__icoon">${ico(slot ? 'slot' : icoon(k), 'ico ico--l')}</span>
+      <span class="rij__tekst"><span class="rij__titel">${k.naam}</span>
+        <span class="feiten"><span>${ico('zak')}<span class="vh">Buit </span>${t.blad.bereik(geld(k.lo), geld(k.hi))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span>${k.inleg ? h`<span class="kleur-zwart">inleg ${geld(k.inleg)}</span>` : k.steekpenning ? h`<span class="kleur-zwart">steekpenning ${geld(k.steekpenning)}</span>` : ''}${r ? redenKort(r) : ''}</span></span>
+      ${slot ? h`<span class="chip chip--slot">${RG[k.rang].naam}</span>` : h`<span class="rij__meta"><b class="${kansKlasse(d.kans)}">${d.kans}%</b><span class="kleur-2">${t.kans}</span></span>`}
+    </button>`;
+  }
+
+  // ---------------------------------------------------------------- het klusblad en de uitslag
+  // de buit die je echt kunt krijgen: snel doen × 0,80; met het spel van s = 0 tot s = 1 (plus de bonus van je stap)
+  function buitBereik(k, i, keuze) {
+    const K = R().kans, o = { klus: k, rang: i.rang, stap: i.stap };
+    const lo = keuze === 'spel' ? K.buitFactor(Object.assign({ s: 0 }, o)) : K.buitFactor(Object.assign({ overslaan: true }, o));
+    const hi = keuze === 'spel' ? K.buitFactor(Object.assign({ s: 1 }, o)) : lo;
+    return TX().blad.bereik(geld(k.lo * lo), geld(k.hi * hi));
+  }
+  function soortZin(k) { return TX().soorten[k.soort].zin; }
+
+  function bladKies(k, i) {
+    const t = TX().blad, d = doel(k, i), b = pagina.blad;
+    const spel = d.spel;
+    const keuze = spel ? b.keuze : 'snel';
+    const wachtS = R().tijden.duur('klusWacht', i.tier, { klus: k });
+    const kansNu = keuze === 'spel' ? d.kansVoor : d.kansSnel;
+    const spelNaam = spel ? (w.MG.def(k.spel).titel || k.spel) : '';
+    const hitteKost = Math.floor(Math.min(100, i.hitte) / 5);
+    return h`<div class="klusblad__plek"><canvas width="1200" height="330" aria-hidden="true" data-eigen data-zaad="${SOORTEN.indexOf(k.soort) * 13 + 3}"></canvas>
+        <span class="chip">${ico(SOORT_ICO[k.soort])}${TX().soorten[k.soort].naam}</span></div>
+      <p class="kleur-2">${soortZin(k)}</p>
+      <div class="uitkomst">
+        <div class="uitkomst__vak"><small>${ico('kans', 'ico ico--s')}${t.kans}</small><b class="${kansKlasse(kansNu)}" data-s="kans">${kansNu}%</b><span>${spel && keuze === 'spel' ? t.metSpel(d.spelVan, d.spelTot) : t.zonderSpel}</span></div>
+        <div class="uitkomst__vak"><small>${ico('zak', 'ico ico--s')}${t.buit}</small><b>${buitBereik(k, i, keuze)}</b><span>${t.zwart}</span></div>
+        <div class="uitkomst__vak"><small>${ico('energie', 'ico ico--s')}${t.kost}</small><b>${t.energie(k.en)}</b><span>${k.inleg ? t.inleg(geld(k.inleg)) : k.steekpenning ? t.steek(geld(k.steekpenning)) : t.daarna(OW.tijd.duur(wachtS * 1000))}</span></div>
+      </div>
+      ${spel ? h`<fieldset class="keuze-spel"><legend class="vh">${t.hoe}</legend>
+          <label class="rij${keuze === 'spel' ? ' is-gekozen' : ''}"><input type="radio" name="klus-keuze" value="spel" data-actie-change="klus-keuze" data-arg="spel"${keuze === 'spel' ? OW.ruw(' checked') : ''}><span class="rij__icoon rij__icoon--messing">${ico('speel')}</span><span class="rij__tekst"><span class="rij__titel">${t.speelTitel(spelNaam)}</span><span class="rij__sub">${t.speelSub}</span></span></label>
+          <label class="rij${keuze === 'snel' ? ' is-gekozen' : ''}"><input type="radio" name="klus-keuze" value="snel" data-actie-change="klus-keuze" data-arg="snel"${keuze === 'snel' ? OW.ruw(' checked') : ''}><span class="rij__icoon">${ico('snel')}</span><span class="rij__tekst"><span class="rij__titel">${t.snelTitel}</span><span class="rij__sub">${t.snelSub(d.kansSnel)}</span></span></label>
+        </fieldset>`
+      : h`<p class="tipvak klusblad__geenspel">${ico('snel')}<span class="tipvak__tekst">${t.geenSpel(d.kansSnel)}</span></p>`}
+      <p class="risico-regel">${ico('gezocht', 'ico ico--s')}<span>${t.risico}${hitteKost ? ' ' + t.hitteNu(hitteKost) : ''}</span></p>
+      ${zacht(i) ? h`<p class="risico-regel risico-regel--zacht">${ico('info', 'ico ico--s')}<span>${TX().gevolg.zacht}</span></p>` : ''}
+      ${b.fout ? h`<p class="foutvak" role="alert">${ico('info')}<span>${b.fout}</span></p>` : ''}
+      ${d.reden ? h`<p class="foutvak klusblad__reden" id="klus-reden">${ico('info')}<span>${redenLang(d.reden, k)}</span></p>` : ''}`;
+  }
+
+  function bladVoetKies(k, i) {
+    const t = TX(), d = doel(k, i), b = pagina.blad;
+    const keuze = d.spel ? b.keuze : 'snel';
+    const tekst = keuze === 'spel' ? t.blad.knopSpel : t.blad.knopSnel;
+    const extra = d.reden && d.reden.code === 'energie' ? h`<a class="knop" href="/game/jij/trainen" data-nav data-blad-weg>${t.reden.oplossenEnergie}</a>`
+      : d.reden && d.reden.code === 'cel' ? h`<a class="knop" href="/game/bajes" data-nav data-blad-weg>${t.reden.oplossenBajes}</a>` : '';
+    return h`${extra}<button type="button" class="knop knop--hoofd knop--groot" data-actie="klus-doe" data-arg="${k.id}"${d.reden ? OW.ruw(' aria-disabled="true" aria-describedby="klus-reden"') : ''}>${tekst}</button>`;
+  }
+
+  function uitslagKop(u) {
+    const kk = TX().uitslag.koppen;
+    if (u.opgepakt) return { kop: kk.gepakt, soort: 'gepakt' };
+    if (u.gelukt) return { kop: !u.overslaan && u.s >= 0.9 ? kk.schoon : kk.gelukt, soort: 'goed' };
+    if (u.weggestuurd) return { kop: kk.weggestuurd, soort: 'mis' };
+    return { kop: kk.mislukt, soort: 'mis' };
+  }
+
+  function bladUitslag(k) {
+    const t = TX().uitslag, a = pagina.blad.a, u = a.uitslag;
+    const kop = uitslagKop(u);
+    const groot = u.gelukt && u.buit >= 5 * k.gem;
+    const regels = [];
+    regels.push(u.overslaan ? t.snel : u.oordeel ? t.gespeeld(u.oordeel) : '');
+    regels.push(t.kans(Math.round(u.kans)));
+    if (u.uitgerust) regels.push(t.uitgerust);
+    if (u.cel) regels.push(t.cel(Math.max(1, Math.round(u.cel.duurS / 60))));
+    if (u.cel && u.cel.beslag) regels.push(t.beslag(geld(u.cel.beslag)));
+    if (u.boete) regels.push(t.boete(geld(u.boete)));
+    if (u.aangifte) regels.push(t.aangifte(geld(u.aangifte.bedrag)));
+    if (u.weggestuurd) regels.push(t.weggestuurd);
+    if (u.gezondheid < 0) regels.push(t.gezondheid(u.gezondheid));
+    if (u.ziekenhuis) regels.push(t.ziekenhuis);
+    if (u.fiod) regels.push(t.fiod(u.fiod));
+    const hitte = Math.round(u.hitte * 10) / 10;
+    return h`<div class="uitslag uitslag--${groot ? 'groot' : kop.soort}" data-k="u-${u.ticket}">
+      <h3 class="uitslag__kop" tabindex="-1">${kop.kop}</h3>
+      <p class="uitslag__buit"><span class="vh">${t.buit}: </span><span class="uitslag__bedrag getal${u.buit ? ' kleur-zwart' : ''}" data-eigen data-buit="${u.buit}">${u.buit ? geld(0) : t.geenBuit}</span></p>
+      <p class="chips uitslag__chips"><span class="chip chip--messing">${ico('ster')}${t.xp(u.xp)}</span>${hitte ? h`<span class="chip chip--gezocht">${ico('gezocht')}${t.hitte(String(hitte).replace('.', ','))}</span>` : ''}</p>
+      ${a.fout ? h`<p class="foutvak">${ico('info')}<span>${a.fout}</span></p>` : ''}
+      <ul class="uitslag__regels" role="list">${regels.filter(Boolean).map(z => h`<li>${z}</li>`)}</ul>
+      ${a.afgerond ? h`<p class="kleur-2 uitslag__vorige">${t.vorige}</p>` : ''}
+    </div>`;
+  }
+
+  function bladVoetUitslag(k, i) {
+    const t = TX().uitslag, u = pagina.blad.a.uitslag;
+    if (u.opgepakt || i.cel) {
+      return h`<a class="knop knop--hoofd knop--groot" href="/game/bajes" data-nav data-blad-weg>${t.bajes}</a>`;
+    }
+    const volgende = beste(i, k.id);
+    const d = doel(k, i);
+    const wacht = d.reden && d.reden.code === 'wacht' ? d.reden.tot : 0;
+    const nog = h`<button type="button" class="knop${volgende ? '' : ' knop--hoofd knop--groot'}" data-actie="klus-nog" data-arg="${k.id}"${wacht ? OW.ruw(' aria-disabled="true"') : ''}>${wacht ? h`${t.nogEensOver} ${OW.tot(wacht)}` : t.nogEens}</button>`;
+    if (!volgende) return nog;
+    return h`${nog}<button type="button" class="knop knop--hoofd knop--groot" data-actie="klus-volgende" data-arg="${volgende.k.id}">${t.volgende}</button>`;
+  }
+
+  function bladSleutel() {
+    const b = pagina.blad;
+    if (!b || !b.id) return 'leeg';
+    const k = R().misdaden.klus(b.id), i = info();
+    if (b.fase === 'uitslag') {
+      const v = beste(i, k.id), d = doel(k, i);
+      return ['u', b.id, b.rev, v ? v.k.id : '', d.reden ? d.reden.code + (d.reden.tot ? Math.round(d.reden.tot / 1000) : '') : '', !!i.cel];
+    }
+    const d = doel(k, i), r = d.reden;
+    return ['k', b.id, b.keuze, b.rev, d.kans, d.kansVoor, d.spel, i.hitte >= 5 ? Math.floor(i.hitte / 5) : 0, zacht(i), r ? r.code : '',
+      r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.heb != null ? r.heb : '', b.fout || ''];
+  }
+
+  // breed: kop en voet zelf; smal: OW.venster heeft de kop, de voet staat onderaan in de inhoud
+  function bladHtml(metKop) {
+    const b = pagina.blad;
+    if (!b || !b.id) return '';
+    const k = R().misdaden.klus(b.id), i = info();
+    const uit = b.fase === 'uitslag';
+    const kop = metKop ? h`<div class="blad__kop"><div class="blad__titels"><h2 id="klusblad-t" tabindex="-1">${k.naam}</h2><p class="blad__uitleg">${TX().soorten[k.soort].naam}. ${gevolg(k, i)}</p></div></div>` : '';
+    return h`${kop}<div class="blad__inhoud klusblad__inhoud">${uit ? bladUitslag(k) : bladKies(k, i)}</div>
+      <div class="blad__voet klusblad__voet">${uit ? bladVoetUitslag(k, i) : bladVoetKies(k, i)}</div>`;
+  }
+
+  // na elk tekenen: het plekbeeld en de buit die optelt
+  function naBlad(doos) {
+    const c = doos.querySelector('.klusblad__plek canvas');
+    if (c && OW.straatbeeld) OW.straatbeeld.teken(c, { zaad: +c.getAttribute('data-zaad') || 3 });
+    const bedrag = doos.querySelector('[data-buit]');
+    if (bedrag && !bedrag.__geteld) {
+      bedrag.__geteld = true;
+      const n = +bedrag.getAttribute('data-buit');
+      if (n > 0 && OW.teller) { OW.teller.zet(bedrag, 0, x => geld(x)); OW.teller(bedrag, n, { opmaak: x => geld(x) }); }
+    }
+  }
+
+  function openBlad(id, opties) {
+    opties = opties || {};
+    const oud = pagina.blad;
+    pagina.blad = { id, keuze: oud && oud.id === id ? oud.keuze : 'spel', fase: 'kies', a: null, fout: null, rev: (oud ? oud.rev : 0) + 1 };
+    lokaal.laatsteOpen = id;
+    if (breed()) {
+      OW.naTekenen(() => {
+        const kop = document.getElementById('klusblad-t');
+        if (kop && opties.focus !== false) kop.focus({ preventScroll: false });
+      });
+      OW.na(false);
+      return;
+    }
+    toonVenster(opties.opener);
+  }
+
+  function toonVenster(opener) {
+    if (pagina.venster) { werkVensterKopBij(); OW.na(false); return; }
+    const k = R().misdaden.klus(pagina.blad.id), i = info();
+    const rijKnop = opener || document.querySelector(`[data-vak="klus-${CSS.escape(k.id)}"] button`);
+    pagina.venster = OW.venster({
+      titel: k.naam, uitleg: `${TX().soorten[k.soort].naam}. ${gevolg(k, i)}`, klasse: 'blad--klus', opener: rijKnop,
+      inhoud: doos => {
+        doos.classList.add('klusblad');
+        OW.morph(doos, String(bladHtml(false)));            // meteen inhoud: een leeg blad verbergt OW.venster
+        doos.__weg = OW.vak(doos, bladSleutel, () => {
+          werkVensterKopBij();
+          OW.naTekenen(() => naBlad(doos));
+          return bladHtml(false);
+        });
+      },
+      bijSluiten: v => {
+        if (v.doos.__weg) v.doos.__weg();
+        if (pagina.venster === v) pagina.venster = null;
+        if (!pagina.mgBezig) { pagina.blad = null; OW.na(false); }
+      }
+    });
+    OW.nuTekenen();
+  }
+  function werkVensterKopBij() {
+    const v = pagina.venster;
+    if (!v || !pagina.blad) return;
+    const k = R().misdaden.klus(pagina.blad.id), i = info();
+    const kop = v.el.querySelector('h2'), uitleg = v.el.querySelector('.blad__uitleg');
+    if (kop && kop.textContent !== k.naam) kop.textContent = k.naam;
+    const u = `${TX().soorten[k.soort].naam}. ${gevolg(k, i)}`;
+    if (uitleg && uitleg.textContent !== u) uitleg.textContent = u;
+  }
+  function sluitVenster() { if (pagina.venster) pagina.venster.sluit(); }
+  w.addEventListener('popstate', () => { if (pagina.venster) { pagina.mgBezig = false; sluitVenster(); } });
+
+  // ---------------------------------------------------------------- een klus doen
+  function meldUitslag(k, u) {
+    const t = TX().uitslag;
+    if (u.opgepakt) OW.meld({ soort: 'verlies', titel: t.meldGepakt, tekst: t.meldTekst(k.naam, u.xp), ico: 'boeien' });
+    else if (u.gelukt) OW.meld({ soort: 'winst', titel: t.meldGelukt(geld(u.buit)), tekst: t.meldTekst(k.naam, u.xp), ico: 'zak' });
+    else OW.meld({ soort: 'verlies', titel: t.meldMislukt, tekst: t.meldTekst(k.naam, u.xp) });
+  }
+
+  function verwerk(k, a) {
+    const u = a.uitslag;
+    if (u.wachtTot) lokaal.wacht['klus:' + k.id] = u.wachtTot;
+    if (u.klusNr) lokaal.klusNr = u.klusNr + 1;
+    pagina.blad = Object.assign({}, pagina.blad, { id: k.id, fase: 'uitslag', a, fout: null, rev: pagina.blad.rev + 1 });
+    meldUitslag(k, u);
+  }
+
+  function foutTekst(e) {
+    if (e && e.code === 'geen_verbinding') return TX().fout.offline;
+    return (e && e.status && e.status < 500 && e.fout) || TX().fout.algemeen;
+  }
+
+  async function doeKlus(id) {
+    const k = R().misdaden.klus(id);
+    if (!k || !pagina.blad) return;
+    const i = info(), d = doel(k, i);
+    if (d.reden) {
+      // een knop die niet kan, zegt waarom (geen stille knop)
+      pagina.blad.fout = null;
+      OW.meld({ soort: 'fout', titel: String(redenLang(d.reden, k)).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ') });
+      return;
+    }
+    const spel = d.spel && pagina.blad.keuze === 'spel';
+    pagina.blad.fout = null;
+    let a = null;
+    try {
+      if (spel) {
+        const start = await OW.api.post('/api/klus/start', { klus: k.id, bron: 'klik' });
+        // het spel komt boven alles: een blad van onderen gaat zolang dicht
+        pagina.mgBezig = true;
+        sluitVenster();
+        let r;
+        try { r = await w.MG.klus(start); } finally { pagina.mgBezig = false; }
+        if (r && r.antwoord && r.antwoord.uitslag) {
+          a = r.antwoord;
+          if (start.afgerond) a = Object.assign({ afgerond: start.afgerond }, a);
+        } else if (r && r.antwoord) {
+          pagina.blad.fout = r.antwoord.fout || TX().fout.algemeen;
+        } else {
+          pagina.blad.fout = TX().uitslag.gestopt;
+        }
+      } else {
+        a = await OW.api.post('/api/klus/overslaan', { klus: k.id, bron: 'klik' });
+      }
+    } catch (e) {
+      const lijf = e && e.lijf;
+      if (lijf && OW.tegoed) OW.tegoed.neem(lijf);           // een 4xx kan toch tegoed en bronnen hebben (oud ticket afgerond)
+      if (lijf && lijf.uitslag) a = lijf;                    // 422: de uitslag telt, met de reden erbij
+      else {
+        if (e && e.code === 'wacht' && lijf && lijf.tot) lokaal.wacht['klus:' + k.id] = lijf.tot;
+        pagina.blad.fout = foutTekst(e);
+        if (e && e.code !== 'ander_apparaat') OW.meld({ soort: 'fout', titel: pagina.blad.fout });
+      }
+    }
+    if (a && a.uitslag) verwerk(k, a);
+    else pagina.blad.rev++;
+    if (!breed() && !pagina.venster && pagina.root && pagina.root.isConnected) toonVenster();
+    OW.naTekenen(() => {
+      const kop = document.querySelector('.klusblad .uitslag__kop');
+      if (kop && pagina.blad && pagina.blad.fase === 'uitslag') kop.focus({ preventScroll: false });
+    });
+  }
+
+  // ---------------------------------------------------------------- de pagina
+  function geraamte() {
+    const t = TX();
+    return h`<div class="klussen">
+      <header class="paginakop"><div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+      <div data-vak="klus-tip"></div>
+      <div class="klus-indeling">
+        <div class="klus-hoofd krimp">
+          <div class="filterbalk">
+            <div class="schakel" role="group" aria-label="${t.toon}" data-vak="klus-schakel"></div>
+            <span class="chip chip--energie duw">${ico('energie')}<span data-vak="klus-energie"></span></span>
+          </div>
+          <div class="klus-lijsten" data-vak="klus-lijst"></div>
+        </div>
+        <aside class="klusblad klusblad--vast alleen-breed" aria-labelledby="klusblad-t" data-vak="klus-blad"></aside>
+      </div>
+    </div>`;
+  }
+
+  OW.pagina('straat-klussen', {
+    pad: ['/game/straat/klussen', '/game/straat'], titel: 'Klussen',
+    bouw(root, p) {
+      const t = TX();
+      pagina.root = root;
+      pagina.venster = null;
+      pagina.lijstVersie++;
+      OW.morph(root, geraamte().html);
+      laadMg();
+      // klusnummer en de wachttijden van de server; tot het antwoord er is, tekent alles met wat T al weet
+      OW.api.get('/api/klus').then(r => {
+        if (!r) return;
+        if (r.klusNr) lokaal.klusNr = r.klusNr;
+        if (r.wacht) for (const [s, tot] of Object.entries(r.wacht)) lokaal.wacht[s] = tot;
+        OW.na(false);
+      }).catch(() => { /* zonder antwoord blijft het een schatting; de server beslist toch */ });
+
+      const i0 = info();
+      const keuze = lokaal.keuze;
+      lokaal.keuze = null;
+      const b0 = beste(i0);
+      const eerst = keuze || (b0 ? b0.k.id : null) || (eigen(i0)[0] || {}).id || null;
+      pagina.blad = eerst ? { id: eerst, keuze: 'spel', fase: 'kies', a: null, fout: null, rev: 1 } : null;
+
+      p.vak('klus-tip', () => [OW.uitleg && OW.uitleg.gezien('klussen')], () => (OW.uitleg ? OW.uitleg.tipvak('klussen', t.tip) : ''));
+      p.vak('klus-schakel', () => [filterAlles()], () => {
+        const a = filterAlles();
+        return h`<button type="button" aria-pressed="${a ? 'false' : 'true'}" data-actie="klus-filter" data-arg="nu">${t.kanNu}<small data-vak="klus-n-nu"></small></button>
+          <button type="button" aria-pressed="${a ? 'true' : 'false'}" data-actie="klus-filter" data-arg="alles">${t.alles}<small data-vak="klus-n-alles"></small></button>`;
+      });
+      p.tekst('klus-n-nu', () => { const i = info(); return String(eigen(i).filter(k => doel(k, i).kan).length); });
+      p.tekst('klus-n-alles', () => String(eigen(info()).length));
+      p.tekst('klus-energie', () => t.energie(energieNu().e));
+
+      // de lijst: alleen opnieuw bij een andere keuze of een nieuwe rang; de rijen melden zich daarna zelf aan
+      const rijen = new Set();
+      p.vak('klus-lijst', () => [filterAlles(), info().rang, pagina.lijstVersie], () => {
+        const html = lijstHtml();
+        const ids = String(html).match(/data-vak="klus-([a-z0-9]+)"/g) || [];
+        for (const m of ids) {
+          const id = m.slice(15, -1);
+          if (rijen.has(id)) continue;
+          rijen.add(id);
+          p.vak('klus-' + id, () => rijSleutel(id), () => rijHtml(id));
+        }
+        return html;
+      });
+
+      // het vaste blad op de computer
+      p.vak('klus-blad', () => (breed() ? bladSleutel() : 'smal'), () => {
+        if (!breed()) return '';
+        OW.naTekenen(() => { const el = root.querySelector('.klusblad--vast'); if (el) naBlad(el); });
+        return bladHtml(true);
+      });
+      p.actie('klus-filter', arg => {
+        if (!w.S || !w.S.ui) return;
+        w.S.ui.ingeklapt = w.S.ui.ingeklapt || {};
+        if (arg === 'alles') w.S.ui.ingeklapt[FILTER] = true; else delete w.S.ui.ingeklapt[FILTER];
+        pagina.lijstVersie++;
+        OW.na();
+      });
+      p.actie('klus-kies', (id, el) => { if (R().misdaden.klus(id)) openBlad(id, { opener: el }); });
+      p.actie('klus-keuze', arg => { if (pagina.blad) { pagina.blad.keuze = arg === 'snel' ? 'snel' : 'spel'; pagina.blad.fout = null; OW.na(false); } });
+      p.actie('klus-doe', id => doeKlus(id));
+      p.actie('klus-nog', id => { const i = info(), d = doel(R().misdaden.klus(id), i); if (d.reden && d.reden.code === 'wacht') return; openBlad(id); });
+      p.actie('klus-volgende', id => openBlad(id));
+
+      // eerst gekozen op Start: meteen het blad (op de telefoon als blad van onderen)
+      if (keuze && !breed()) OW.naTekenen(() => { if (pagina.root === root && root.isConnected) toonVenster(); });
+      else if (keuze) OW.naTekenen(() => { const kop = document.getElementById('klusblad-t'); if (kop) kop.focus(); });
+    }
+  });
+
+  // een link in het blad (bajes, trainen) sluit eerst het blad: anders blijft het open boven de nieuwe pagina
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('[data-blad-weg]');
+    if (a && pagina.venster) { pagina.mgBezig = false; sluitVenster(); }
+  }, true);
+  // van smal naar breed: het blad van onderen dicht, het vaste paneel neemt het over
+  if (w.matchMedia) {
+    const mq = w.matchMedia('(min-width: 1024px)');
+    const wissel = () => { if (mq.matches && pagina.venster) { pagina.mgBezig = true; sluitVenster(); pagina.mgBezig = false; } OW.na(false); };
+    if (mq.addEventListener) mq.addEventListener('change', wissel);
+  }
+})(globalThis);

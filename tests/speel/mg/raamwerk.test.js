@@ -137,15 +137,17 @@ async function open({ nepklok = true, telefoon = false, cpu = 1, persoon = TESTP
       : { viewport: { width: 390, height: 844 }, hasTouch: true }));
   const page = await context.newPage();
   const fouten = [];
-  page.on('console', m => { if (m.type() === 'error') fouten.push(m.text()); });
-  page.on('pageerror', e => fouten.push(e.message));
+  // alleen fouten van het raamwerk en het spel tellen hier (de pagina eronder heeft zijn eigen test)
+  const vanMg = t => /\/b\/mg\.|minigame|\bMG\b/.test(t);
+  page.on('console', m => { if (m.type() === 'error' && vanMg(m.text())) fouten.push(m.text()); });
+  page.on('pageerror', e => { if (vanMg(String(e.stack || e.message))) fouten.push(e.message); });
   await page.addInitScript(() => { window.__OW_TOETS = {}; });
   if (cpu > 1) {
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   }
   if (nepklok) await page.clock.install();
-  await page.goto(URL + '/game', { waitUntil: 'load' });
+  await page.goto(URL + '/game/proef', { waitUntil: 'load' });       // de kale proefpagina van de schil eronder
   await tot(page, () => window.OW && OW.gestart === true);
   const mg = await page.evaluate(() => OW.opstart.bundels && OW.opstart.bundels.mg);
   assert.match(mg, /^\/b\/mg\.[0-9a-f]{10}\.js$/);
@@ -529,9 +531,9 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
       };
       requestAnimationFrame(kijk);
     });
-    // tikken om de 350 ms, 5 s lang: voor de tijd van tik tot beeld maakt het niet uit of ze raak zijn
+    // tikken om de 350 ms, 4 s lang: voor de tijd van tik tot beeld maakt het niet uit of ze raak zijn
     const tot0 = Date.now();
-    while (Date.now() - tot0 < 5000 && await page.evaluate(() => !!MG.huidig && MG.huidig.fase === 'spelen')) {
+    while (Date.now() - tot0 < 4000 && await page.evaluate(() => !!MG.huidig && MG.huidig.fase === 'spelen')) {
       await page.touchscreen.tap(plek.x, plek.y);
       await slaap(350);
     }

@@ -1,0 +1,78 @@
+/* Bajes, het gezocht-blad en de controle (M1-25, ontwerp 03 §4.10). De celdeur is een vlak met tralies in css en je
+   personage erachter; de teller is het grootste op de pagina. De voortgangsbalk loopt met een css-animatie (scaleX) van
+   het begin tot het eind van je straf: niets per seconde in javascript behalve de tekst van de teller.
+   Ook hier: de regel over het lidmaatschap (.lidregel), die Trainen ook gebruikt. */
+@layer schermen{
+/* ---------------------------------------------------------------- de cel */
+.bajes__cel{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--s-4);align-items:center;padding:var(--s-4)}
+.bajes__deur{position:relative;block-size:152px;border-radius:var(--r-m) var(--r-m) var(--r-s) var(--r-s);overflow:hidden;
+  background:linear-gradient(180deg,var(--vlak-3),var(--vlak-2));box-shadow:inset 0 0 0 3px var(--lijn-sterk),inset 0 -14px 0 -8px var(--bg-diep)}
+.bajes__pop{position:absolute;inset-block-end:0;inset-inline-start:50%;block-size:92%;inline-size:auto;transform:translateX(-50%)}
+.bajes__tralies{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 13px,var(--lijn-invoer) 13px 17px),
+    linear-gradient(180deg,transparent 0 30%,var(--lijn-invoer) 30% calc(30% + 4px),transparent calc(30% + 4px));
+  box-shadow:inset 0 0 0 3px var(--lijn-sterk)}
+.bajes__info{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.bajes__label{font-size:var(--t-s);line-height:var(--l-s);color:var(--gezocht);font-weight:var(--g-half)}
+.bajes__teller{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.bajes__vrij{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.bajes__balk{display:block;block-size:6px;border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden;margin-block:var(--s-2) var(--s-1)}
+.bajes__balk>i{display:block;block-size:100%;inline-size:100%;background:var(--gezocht);transform-origin:0 50%;
+  animation-name:bajes-balk;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes bajes-balk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bajes__reden{display:flex;gap:6px;align-items:flex-start;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.bajes__reden .ico{margin-block-start:2px;color:var(--gezocht)}
+
+/* ---------------------------------------------------------------- borg */
+.bajes__knoppen{display:flex;flex-direction:column;gap:var(--s-2);margin-block-start:var(--s-2)}
+.bajes__knop{flex-direction:column;align-items:flex-start;gap:0;white-space:normal;text-align:start;padding-block:10px;inline-size:100%}
+.knop--hoofd.bajes__knop{padding-block:10px 12px}
+.bajes__knop b{font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.bajes__knop small{font-weight:var(--g-normaal);opacity:.86}
+.bajes__reden-knop{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-end:var(--s-1)}
+.bajes__borg{min-block-size:220px}
+.bajes [data-vak="bajes-lid"]:empty{display:none}
+
+/* ---------------------------------------------------------------- intussen */
+.bajes__intussen .sectie__kop{font-size:var(--t-l);line-height:var(--l-l);margin-block-end:0}
+.bajes__energie{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-s);line-height:var(--l-s)}
+.bajes__energie .ico{margin-block-start:2px}
+.bajes__vrij-kaart .leeg__ico{background:var(--tint-geld);color:var(--geld)}
+
+@media (width >= 640px){
+  .bajes__cel{grid-template-columns:150px minmax(0,1fr);padding:var(--s-5)}
+  .bajes__deur{block-size:196px}
+}
+@media (width >= 1024px){
+  .bajes{max-inline-size:var(--inhoud-max)}
+  .bajes__cel{grid-template-columns:168px minmax(0,1fr);gap:var(--s-6)}
+  .bajes__deur{block-size:220px}
+  .bajes__knoppen{max-inline-size:30rem}
+}
+
+/* ---------------------------------------------------------------- één rustige regel over het lidmaatschap */
+.lidregel{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-2);padding:var(--s-2) var(--s-1);
+  font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);border-block-start:1px dashed var(--lijn-sterk)}
+.lidregel>span{flex:1 1 16rem;min-inline-size:0}
+.lidregel>.ico{color:var(--messing-tekst)}
+.lidregel .link{min-block-size:36px}
+
+/* ---------------------------------------------------------------- het gezocht-blad */
+.gezocht__kop{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+.gezocht__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.gezocht__klein{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:var(--s-2)}
+.gezocht__h{font-size:var(--t-m);line-height:var(--l-m)}
+.gezocht__duiken{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
+.gezocht__duik,.gezocht__keuze{flex-direction:column;align-items:flex-start;gap:0;white-space:normal;text-align:start;inline-size:100%;block-size:100%;padding-block:10px}
+.gezocht__duik small,.gezocht__keuze small{font-weight:var(--g-normaal);color:var(--tekst-2)}
+.gezocht__keuzes{display:flex;flex-direction:column;gap:var(--s-2)}
+.gezocht__controle{align-items:center}
+.gezocht__laden{min-block-size:96px}
+.gezocht__meer summary{min-block-size:var(--raak);display:flex;align-items:center;font-weight:var(--g-half);cursor:pointer;color:var(--tekst)}
+.gezocht__meer summary:focus-visible{box-shadow:var(--focus);border-radius:var(--r-s)}
+.gezocht__sterren{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}
+.gezocht__sterren li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--s-2);align-items:baseline;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.gezocht__sterren li.is-nu{color:var(--tekst);font-weight:var(--g-half)}
+@media (width < 640px){.gezocht__duiken{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+}

@@ -1,0 +1,134 @@
+/* "Wie ben jij?" (M1-24; ontwerp 03 §6, adviezen 03-ui/09 §3.1 en 06-karakter/01 §3.2). Eén scherm: een grote pop,
+   acht voorbeelden, snelle keuzes, de straatnaam en de hoofdknop. Telefoon: pop bovenaan, dan voorbeelden en keuzes; de
+   hoofdknop plakt boven de tabbalk. Computer: voorbeelden | pop | keuzes, "Alles aanpassen" eronder over de volle breedte.
+   De pop is een canvas met een vaste maat (--wbj-pop, gelijk aan POP_H in paginas/wie-ben-jij.js): niets verspringt.
+   Alleen transform en opacity bewegen; een gekozen tegel krijgt een messing ring, nooit alleen een kleur. */
+@layer schermen{
+.wbj{--wbj-pop:300px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
+  grid-template-areas:"kop" "pop" "vb" "keuzes" "naam" "allesknop" "alles" "actie"}
+.wbj__kop{grid-area:kop;margin:0;align-items:center}
+.wbj__kop h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.wbj__kop h1:focus{outline:none}
+.wbj__kopknoppen{display:flex;gap:var(--s-2);flex-wrap:wrap}
+/* telefoon: de knoppen naast de titel, alleen het icoon (het woord blijft voor schermlezers) */
+@media (width < 640px){
+  .wbj__kop{flex-wrap:nowrap;align-items:flex-start}
+  .wbj__kop p{font-size:var(--t-s);line-height:var(--l-s)}
+  .wbj__kopknoppen{flex-wrap:nowrap}
+  .wbj__kopknoppen .knop{inline-size:var(--raak);padding:0}
+  .wbj__kopknoppen .knop span{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.wbj__kopknoppen .knop[aria-disabled="true"]{background:var(--vlak);color:var(--tekst-2);border-color:var(--lijn);box-shadow:none;cursor:default}
+
+/* ---------- de pop op een podium ---------- */
+.wbj__podium{grid-area:pop;margin:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--s-2);
+  padding:var(--s-4) var(--s-4) var(--s-3);border-radius:var(--r-xl);border:1px solid var(--lijn);overflow:hidden;isolation:isolate;
+  background:radial-gradient(60% 46% at 50% 92%,var(--vlak-3),transparent 72%),
+    radial-gradient(70% 70% at 50% 32%,color-mix(in oklab,var(--messing) 7%,transparent),transparent 70%),
+    linear-gradient(180deg,var(--vlak),var(--bg-diep));
+  box-shadow:var(--rand-licht),var(--schaduw-1)}
+.wbj__podium::before{content:"";position:absolute;z-index:var(--stapel-onder);inset-inline:24%;inset-block-end:42px;block-size:18px;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in oklab,var(--bg-diep) 80%,transparent),transparent)}
+.wbj__pop{display:block;block-size:var(--wbj-pop);inline-size:var(--pop-b,auto);max-inline-size:100%}
+.wbj__naambord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--tekst);
+  padding:2px var(--s-3);border-radius:var(--r-s);background:var(--bg-diep);border:1px solid var(--lijn-sterk);
+  box-shadow:inset 0 -2px 0 var(--messing-lijn);max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-block-size:var(--l-l)}
+
+/* ---------- groepen en tegels ---------- */
+.wbj__voorbeelden{grid-area:vb;min-inline-size:0}
+.wbj__keuzes{grid-area:keuzes;min-inline-size:0}
+.wbj__groepkop{display:flex;gap:6px;align-items:baseline;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-end:var(--s-2)}
+.wbj__groepkop b{color:var(--tekst);font-weight:var(--g-half)}
+.wbj__groep+.wbj__groep{margin-block-start:var(--s-4)}
+.wbj__tegels{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+/* op de telefoon één rij die zijwaarts schuift, tot aan de rand van het scherm */
+.wbj__tegels--vb,.wbj__tegels--hoofd{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;
+  margin-inline:calc(-1 * var(--s-4));padding:4px var(--s-4) 6px;scroll-padding-inline:var(--s-4)}
+.wbj__tegels--vb::-webkit-scrollbar,.wbj__tegels--hoofd::-webkit-scrollbar{display:none}
+
+.wbj__tegel{flex:none;position:relative;display:grid;place-items:center;padding:3px;border-radius:var(--r-m);background:var(--vlak-2);
+  border:1px solid var(--lijn-sterk);box-shadow:var(--rand-licht);transition:transform var(--d-druk) var(--e-std);touch-action:manipulation}
+.wbj__tegel canvas{display:block;opacity:0;transition:opacity var(--d-vervaag) linear}
+.wbj__tegel canvas.is-klaar{opacity:1}
+.wbj__tegel--vb canvas{inline-size:64px;block-size:80px}
+.wbj__tegel--hoofd canvas{inline-size:56px;block-size:56px;border-radius:var(--r-s)}
+.wbj__tegel:hover{background:var(--vlak-3)}
+.wbj__tegel:active,.wbj__tegel.is-druk{transform:scale(.95)}
+.wbj__tegel[aria-checked="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);box-shadow:inset 0 0 0 2px var(--messing-lijn)}
+.wbj__tegel[aria-checked="true"]::after{content:"";position:absolute;inset-block-start:5px;inset-inline-end:5px;inline-size:10px;block-size:10px;border-radius:50%;
+  background:var(--messing-lijn);box-shadow:0 0 0 2px var(--vlak-2)}
+.wbj__tegel:focus-visible,.wbj__bol:focus-visible,.wbj__chip:focus-visible,.wbj__meer:focus-visible{box-shadow:var(--focus)}
+
+.wbj__bol{position:relative;flex:none;inline-size:40px;block-size:40px;margin:2px;border-radius:50%;background:var(--c,var(--vlak-2));
+  box-shadow:inset 0 0 0 1px var(--lijn-sterk),inset 0 -6px 10px color-mix(in oklab,var(--bg-diep) 22%,transparent);
+  transition:transform var(--d-druk) var(--e-std);touch-action:manipulation}
+.wbj__bol::after{content:"";position:absolute;inset:-4px}          /* raakvlak 48 px */
+.wbj__bol:active,.wbj__bol.is-druk{transform:scale(.92)}
+.wbj__bol[aria-checked="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--messing-lijn),inset 0 0 0 1px var(--lijn-sterk)}
+.wbj__bol[aria-checked="true"]:focus-visible{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--focus-kleur)}
+.wbj__bol--geen{background:linear-gradient(135deg,transparent 46%,var(--tekst-2) 46% 54%,transparent 54%),var(--vlak-2)}
+
+.wbj__chip{position:relative;display:inline-flex;align-items:center;min-block-size:40px;padding:0 var(--s-4);border-radius:var(--r-rond);
+  background:var(--vlak-2);border:1px solid var(--lijn-invoer);color:var(--tekst-2);font-size:var(--t-s);font-weight:var(--g-half);white-space:nowrap;
+  transition:transform var(--d-druk) var(--e-std);touch-action:manipulation}
+.wbj__chip::after{content:"";position:absolute;inset:-2px 0}
+.wbj__chip:hover{color:var(--tekst);background:var(--vlak-3)}
+.wbj__chip:active,.wbj__chip.is-druk{transform:scale(.96)}
+.wbj__chip[aria-checked="true"],.wbj__chip[aria-pressed="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);color:var(--tekst);
+  box-shadow:inset 0 0 0 1px var(--messing-lijn)}
+.wbj__meer{flex:none;min-block-size:var(--raak);min-inline-size:64px;padding:0 var(--s-3);border-radius:var(--r-m);border:1px dashed var(--lijn-invoer);
+  color:var(--messing-tekst);font-weight:var(--g-half);font-size:var(--t-s);align-self:center}
+
+/* ---------- tabs voor de snelle keuzes (telefoon); op de computer staan ze onder elkaar ---------- */
+.wbj__tabs{margin-block-end:var(--s-3)}
+.wbj__tabs .tab{flex:1 1 auto;justify-content:center;padding:0 var(--s-2)}
+.wbj__paneel[data-dicht]{display:none}
+
+/* ---------- straatnaam ---------- */
+.wbj__naam{grid-area:naam;margin:0}
+.wbj__naamrij{display:flex;gap:var(--s-2)}
+.wbj__naamrij .invoer{flex:1;min-inline-size:0;font-weight:var(--g-half)}
+.wbj__naamrij .knop--icoon{flex:none;min-block-size:48px;inline-size:48px}
+.wbj__naamstatus{min-block-size:var(--l-s)}
+.wbj__status{display:flex;gap:6px;align-items:center;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.wbj__status .ico{inline-size:18px;block-size:18px;flex:none}
+.wbj__status--goed{color:var(--geld)}
+.wbj__status--fout{color:var(--gezocht)}
+.wbj__voorstel{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-block-start:var(--s-2)}
+
+/* ---------- alles aanpassen ---------- */
+.wbj__allesknop{grid-area:allesknop}
+.wbj__alles{grid-area:alles;display:grid;gap:var(--s-4);grid-template-columns:minmax(0,1fr);scroll-margin-block-start:var(--s-4)}
+.wbj__deel{padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn);box-shadow:var(--rand-licht)}
+.wbj__deelkop{font-size:var(--t-l);line-height:var(--l-l);margin-block-end:var(--s-3)}
+
+/* ---------- de hoofdknop plakt onderin (boven de tabbalk) ---------- */
+.wbj__actie{grid-area:actie;position:sticky;z-index:var(--stapel-plak);inset-block-end:calc(var(--tabbalk-h) + env(safe-area-inset-bottom,0px) + var(--s-2));
+  display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-3);margin-inline:calc(-1 * var(--s-2));border-radius:var(--r-l);
+  background:color-mix(in oklab,var(--bg) 92%,transparent);border:1px solid var(--lijn);box-shadow:var(--schaduw-2);backdrop-filter:blur(6px)}
+.wbj__actie .knop{white-space:normal;text-align:center}
+.wbj__gratis{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);text-align:center}
+.wbj__gratis:empty{display:none}
+
+@media (width >= 640px){
+  .wbj__tabs .tab{flex:none;padding:0 var(--s-4)}
+  .wbj__alles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (width >= 1024px){
+  .wbj{--wbj-pop:560px;column-gap:var(--s-6);row-gap:var(--s-4);align-items:start;
+    grid-template-columns:minmax(240px,296px) minmax(0,1fr) minmax(300px,380px);
+    grid-template-areas:"kop kop kop" "vb pop keuzes" "vb pop naam" "vb pop allesknop" "vb pop actie" "alles alles alles"}
+  .wbj__kop h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}
+  /* pop en voorbeelden blijven staan terwijl je door de keuzes scrolt */
+  .wbj__podium,.wbj__voorbeelden{align-self:start;position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
+  .wbj__tegels--vb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:0;padding:0}
+  .wbj__tegels--hoofd{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+  .wbj__tegel--vb canvas{inline-size:100%;block-size:auto;aspect-ratio:4 / 5}
+  .wbj__tabs{display:none}
+  .wbj__paneel[data-dicht]{display:block}
+  .wbj__paneel+.wbj__paneel{margin-block-start:var(--s-4)}
+  .wbj__actie{inset-block-end:var(--s-4);margin-inline:0}
+  .wbj__alles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+}
