@@ -309,7 +309,66 @@ laatste kolom = inleg vooraf en/of gevolg. Spel = minigamesoort uit inventaris 0
 
 | r | id | Naam | Soort | Spel | en | kans | Buit € | XP | Wacht | Hitte | Inleg / gevolg |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-@@TABEL@@
+| 0 | bedelen | Bedelen bij Centraal | straat | talk | 5 | 80 | 35-65 | 5 | 1:00 | 2/6 | weggestuurd of boete 50 |
+| 0 | zakkenrollen | Zakkenrollen op de Dam | straat | grab | 5 | 74 | 35-75 | 5 | 1:00 | 2/6 | weggestuurd of boete 55 |
+| 0 | winkeldief | Winkeldiefstal bij de drogist | straat | sneak | 5 | 72 | 40-75 | 5 | 1:00 | 2/6 | weggestuurd of boete 55 |
+| 1 | fiets | Fietsen jatten bij het station | straat | lock | 5 | 74 | 50-95 | 6 | 1:00 | 2/6 | weggestuurd of boete 70 |
+| 1 | pakketjes | Pakketjes van de stoep | straat | lookout | 5 | 76 | 45-90 | 6 | 1:00 | 2/6 | weggestuurd of boete 70 |
+| 1 | tikkie | Nep-Tikkie in de groepsapp | fraude | call | 6 | 68 | 80-160 | 7 | 1:00 | 1/3 | aangifte, boete 60 |
+| 2 | autokraak | Autokraak in de parkeergarage | kraak | lock | 7 | 66 | 100-210 | 9 | 2:55 | 3/9 | cel 5 min |
+| 2 | envelop | Envelop afleveren in Noord | smokkel | route | 7 | 66 | 250-490 | 9 | 3:30 | 3/9 | inleg 130; cel 6 min |
+| 2 | hoimam | "Hoi mam, nieuw nummer" | fraude | call | 7 | 68 | 120-240 | 9 | 3:30 | 1/3 | aangifte, boete 90 |
+| 3 | katalysator | Katalysatoren zagen | straat | saw | 7 | 74 | 100-210 | 10 | 2:55 | 2/6 | cel 4 min |
+| 3 | tickets | Valse festivaltickets | fraude | hack | 7 | 68 | 150-310 | 10 | 3:30 | 1/3 | aangifte, boete 120 |
+| 3 | snackbar | Beschermgeld bij een snackbar | geweld | talk | 8 | 60 | 200-390 | 11 | 4:40 | 5/15 | cel 10 min, −15 gez. |
+| 4 | villa | Villa leeghalen in Wassenaar | kraak | lock | 8 | 62 | 210-430 | 13 | 3:20 | 3/9 | cel 8 min |
+| 4 | avondwinkel | Avondwinkel overvallen | geweld | heist | 9 | 56 | 310-610 | 14 | 5:15 | 5/15 | cel 13 min, −15 gez. |
+| 4 | koper | Koperkabel van een bouwplaats | straat | saw | 7 | 76 | 130-260 | 11 | 2:55 | 2/6 | cel 5 min |
+| 5 | apotheek | Apotheek na sluitingstijd | kraak | wire | 9 | 62 | 310-630 | 16 | 3:45 | 3/9 | cel 10 min |
+| 5 | webshop | Nepwebshop met sneakers | fraude | call | 9 | 68 | 340-670 | 16 | 4:30 | 1/3 | aangifte, boete 250 |
+| 5 | pokerkelder | Illegale pokerkelder runnen | smokkel | deal | 10 | 64 | 810-1.600 | 18 | 5:00 | 3/9 | inleg 430; cel 12 min |
+| 6 | ramkraak | Ramkraak bij een elektronicazaak | geweld | heist | 11 | 56 | 630-1.300 | 22 | 6:25 | 5/15 | cel 17 min, −15 gez. |
+| 6 | plofkraak | Plofkraak op een pinautomaat | kraak | wire | 10 | 58 | 480-970 | 20 | 4:10 | 3/9 | cel 12 min |
+| 6 | vijftigjes | Valse briefjes van vijftig | fraude | sort | 10 | 68 | 490-970 | 20 | 5:00 | 1/3 | aangifte, boete 360 |
+| 7 | havenroute | Smokkelroute via de haven | smokkel | route | 12 | 60 | 1.900-3.700 | 27 | 6:00 | 4/12 | inleg 980; cel 16 min |
+| 7 | zuidas | Kantoor leeghalen op de Zuidas | kraak | peek | 11 | 62 | 650-1.300 | 24 | 4:35 | 4/12 | cel 13 min |
+| 7 | horloge | Horlogeroof op een terras | geweld | grab | 12 | 56 | 900-1.800 | 27 | 7:00 | 6/18 | cel 20 min, −15 gez. |
+| 8 | uithalen | Uithalen in de Waalhaven | smokkel | follow | 13 | 60 | 2.600-5.200 | 32 | 6:30 | 4/12 | inleg 1.400; cel 18 min |
+| 8 | juwelier | Juwelier in de P.C. Hooft | geweld | heist | 13 | 56 | 1.300-2.500 | 32 | 7:35 | 6/18 | cel 22 min, −15 gez. |
+| 8 | chanteren | Een vastgoedbaron chanteren | invloed | call | 14 | 65 | 1.900-3.700 | 35 | 10:30 | 2/6 | steekpenning 700; FIOD +25 |
+| 9 | wapenlading | Wapenlading uit de Balkan | smokkel | route | 13 | 58 | 3.600-7.300 | 36 | 6:30 | 4/12 | inleg 1.900; cel 20 min |
+| 9 | truckparking | Ladingdiefstal op een truckparking | geweld | sort | 13 | 58 | 1.600-3.200 | 36 | 7:35 | 6/18 | cel 25 min, −15 gez. |
+| 9 | kunstveiling | Vervalste kunst veilen | fraude | deal | 12 | 68 | 1.300-2.600 | 33 | 6:00 | 2/6 | aangifte, boete 960 |
+| 10 | matchfixing | Een voetbalwedstrijd kopen | invloed | talk | 16 | 65 | 3.600-7.200 | 50 | 12:00 | 2/6 | steekpenning 1.300; FIOD +25 |
+| 10 | geldtransport | Geldtransport onderscheppen | geweld | heist | 14 | 54 | 2.400-4.800 | 43 | 8:10 | 6/18 | cel 27 min, −15 gez. |
+| 10 | ransomware | Ransomware bij een gemeente | fraude | hack | 13 | 68 | 1.800-3.600 | 40 | 6:30 | 2/6 | aangifte, boete 1.400 |
+| 11 | bankoverval | Bankoverval | geweld | safe | 15 | 52 | 3.400-6.900 | 52 | 8:45 | 6/18 | cel 29 min, −15 gez. |
+| 11 | drugslab | Lab van een rivaal leeghalen | geweld | sneak | 15 | 56 | 3.200-6.400 | 52 | 8:45 | 6/18 | cel 29 min, −15 gez. |
+| 11 | douanier | Een douanier op de loonlijst | invloed | talk | 17 | 67 | 4.800-9.500 | 59 | 12:45 | 2/6 | steekpenning 1.800; FIOD +25 |
+| 12 | museum | Kunstroof uit het museum | kraak | wire | 15 | 60 | 3.400-6.800 | 58 | 6:15 | 4/12 | cel 21 min |
+| 12 | goudtransport | Goudtransport op Schiphol | geweld | follow | 16 | 54 | 4.600-9.200 | 62 | 9:20 | 6/18 | cel 32 min, −15 gez. |
+| 12 | sigaretten | Sigarettenlading uit Polen | smokkel | route | 16 | 62 | 8.700-17.000 | 62 | 8:00 | 4/12 | inleg 4.500; cel 25 min |
+| 13 | havenbaas | De havenbaas omkopen | invloed | talk | 18 | 65 | 8.900-18.000 | 79 | 13:30 | 2/6 | steekpenning 3.300; FIOD +25 |
+| 13 | antwerpen | Diamantroof in Antwerpen | kraak | safe | 15 | 60 | 4.400-8.800 | 65 | 6:15 | 4/12 | cel 23 min |
+| 13 | verzekeraar | Losgeld van een verzekeraar | fraude | hack | 15 | 68 | 4.600-9.200 | 65 | 7:30 | 2/6 | aangifte, boete 3.400 |
+| 14 | londen | Veilinghuis in Londen | kraak | sneak | 16 | 62 | 5.900-12.000 | 78 | 6:40 | 5/15 | cel 24 min |
+| 14 | voorkennis | Beurshandel met voorkennis | invloed | deal | 19 | 65 | 12.000-24.000 | 93 | 14:15 | 3/9 | steekpenning 4.600; FIOD +25 |
+| 14 | monaco | Superjacht uit Monaco | smokkel | route | 18 | 58 | 19.000-38.000 | 88 | 9:00 | 5/15 | inleg 9.800; cel 29 min |
+| 15 | casinokraak | De kluis van het casino | kraak | safe | 17 | 58 | 8.700-17.000 | 93 | 7:05 | 5/15 | cel 26 min |
+| 15 | privejet | Privéjet vol cash onderscheppen | geweld | heist | 19 | 56 | 12.000-23.000 | 104 | 11:05 | 7/21 | cel 39 min, −15 gez. |
+| 15 | onlinecasino | Illegaal online casino | fraude | hack | 17 | 70 | 8.300-17.000 | 93 | 8:30 | 3/9 | aangifte, boete 6.300 |
+| 16 | aanbesteding | Een gemeentelijke aanbesteding | invloed | check | 21 | 65 | 23.000-46.000 | 129 | 15:45 | 3/9 | steekpenning 8.500; FIOD +25 |
+| 16 | geneve | Vrijhavenkluis in Genève | kraak | peek | 18 | 60 | 12.000-23.000 | 110 | 7:30 | 5/15 | cel 28 min |
+| 16 | zuidamerika | Een eigen lijn uit Zuid-Amerika | smokkel | follow | 20 | 60 | 33.000-66.000 | 123 | 10:00 | 5/15 | inleg 17.000; cel 33 min |
+| 17 | centralebank | De kluis van de Centrale Bank | kraak | safe | 19 | 58 | 16.000-33.000 | 130 | 7:55 | 5/15 | cel 29 min |
+| 17 | rechter | Een rechter in je zak | invloed | talk | 22 | 65 | 31.000-62.000 | 151 | 16:30 | 3/9 | steekpenning 12.000; FIOD +25 |
+| 17 | cryptobeurs | Een cryptobeurs laten verdwijnen | fraude | hack | 19 | 68 | 17.000-33.000 | 130 | 9:30 | 3/9 | aangifte, boete 12.000 |
+| 18 | lobbyist | Een lobbyist op de loonlijst | invloed | talk | 23 | 65 | 42.000-84.000 | 177 | 17:15 | 3/9 | steekpenning 16.000; FIOD +25 |
+| 18 | kaaiman | Stichting op de Kaaimaneilanden | fraude | memory | 19 | 68 | 22.000-43.000 | 146 | 9:30 | 3/9 | aangifte, boete 16.000 |
+| 18 | tanker | Een olietanker kapen | geweld | route | 21 | 54 | 29.000-58.000 | 161 | 12:15 | 7/21 | cel 46 min, −15 gez. |
+| 19 | kartelvrede | Vrede tussen twee kartels | invloed | talk | 24 | 65 | 57.000-114.000 | 207 | 18:00 | 3/9 | steekpenning 21.000; FIOD +25 |
+| 19 | rotterdam | De haven van Rotterdam | smokkel | follow | 22 | 60 | 80.000-159.000 | 189 | 11:00 | 5/15 | inleg 42.000; cel 39 min |
+| 19 | kroonjuwelen | De kroonjuwelen | kraak | sneak | 20 | 58 | 29.000-59.000 | 172 | 8:20 | 5/15 | cel 32 min |
 
 Formules (de tabel is daar de uitkomst van, `regels.test.js` rekent alle 60 rijen na):
 - Energie `en = max(3, afronden((5 + 0,8 × r) × soort.en))`.
@@ -679,7 +738,7 @@ ook de zin "Voor €2 per maand meer heb je alles".
 | Witwasplafond per dag (volgt de energie) | ×1 | ×1,25 | ×1,5 |
 | Max inzet casino (kansen gelijk) | ×1 | ×2 | ×4 |
 | **Inhoud: de Pixelstad** | | | |
-| Toegang | rondje van 3 minuten (en proefweekend, vraag 6) | ja: 3 stadsdelen, 14 wijken, 50 plekken met een deur | alles van VIP plus Polderveld en de Privéhaven: 60 plekken |
+| Toegang | rondje van 3 minuten (en proefweekend, vraag 3) | ja: 3 stadsdelen, 14 wijken, 50 plekken met een deur | alles van VIP plus Polderveld en de Privéhaven: 60 plekken |
 | Klussen in de stad | – | 60 + liquidaties + familiemissies | plus 12 Kroonklussen (72) |
 | Verhaallijnen in de stad | – | A, B, C en finale (24 missies) | plus lijn D (32 missies) |
 | Dagklussen / weekklussen | – | 3 / 2 | 4 + 1 HR-dagklus / 3, plus Kroon-contract |
@@ -813,7 +872,7 @@ vandaag verdiend, vandaag uitgegeven, vermogen. Elke regel klikbaar naar de boek
 
 1. `regels.test.js`: buit-, kans-, energie- en wachttijdformules geven exact de tabel in §6.3 (alle 60 rijen).
 2. Voor elke rang r: beste klus levert bij s = 0,6 tussen 0,8 en 1,3 × W(r) per energie; buit na promotie is nooit lager.
-3. Overslaan levert bij straat (rang ≥ 2), kraak en geweld 30 tot 45% minder dan s = 0,6; perfect (s = 0,9) 20 tot 35% meer
+3. Overslaan levert bij straat (rang ≥ 2), kraak en geweld 30 tot 45% minder dan s = 0,6; perfect (s = 0,9) 20 tot 40% meer
    (smokkel tot 60%).
 4. Tempo-sim: Peetvader gratis tussen dag 80 en 90, VIP 1,15-1,3× en HR 1,35-1,55× sneller; om de 2 uur kijken hooguit 5% sneller
    dan 5 keer per dag; rang 1 vóór de eerste lege tank; rang 2 binnen 60 min.
