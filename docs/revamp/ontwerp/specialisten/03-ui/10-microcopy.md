@@ -224,19 +224,12 @@ Daarom wil iedereen hem." In de ledentabel wordt "–" "nee", met `aria-label="n
 regels als `scripts/site-check.js` uit 08 §9. Beide lezen `public/js/teksten/regels.js`. Zo krijgen spel, Pixelstad en
 site hetzelfde oordeel.
 
-**Bronnen.** Het script controleert drie bronnen:
-
-- (a) **Doel**: alle spelerteksten staan als sjablonen in `public/js/teksten/*.js`, met sleutels zoals
-  `bank.fout.zwart`, net als `site/teksten.js`. Dit is de hoofdbron.
-- (b) **Overgang**: string-literals in `public/js/**/*.js`. Een kleine tokenizer pakt `'..'`, `".."` en de vaste stukken
-  van `` `..` ``. Commentaar slaat hij over. Een literal telt als spelertekst als:
-  - er minstens twee woorden met letters in staan;
-  - er geen `=>`, `;`, `{`, `px` of `#` in staat;
-  - hij niet begint met `.` of `<` zonder tekst.
-
-  HTML-tags gaan eraf en `title=`/`aria-label=` lees je mee.
-- (c) **Na het tekenen**: de speltest van 02-techniek/08 roept bij elke pagina `checkText(document.body.innerText)`
-  aan. Hij haakt ook in op `toast()`. Zo vang je ook samengestelde zinnen.
+**Bronnen.** (a) **Doel**: alle spelerteksten als sjablonen in `public/js/teksten/*.js` met sleutels
+(`bank.fout.zwart`), net als `site/teksten.js`. (b) **Overgang**: string-literals in `public/js/**/*.js`; een kleine
+tokenizer pakt `'..'`, `".."` en de vaste stukken van `` `..` ``, slaat commentaar over, haalt HTML-tags weg en leest
+`title=`/`aria-label=` mee. Spelertekst is een literal met minstens twee woorden, zonder `=>`, `;`, `{`, `px` of `#`.
+(c) **Na het tekenen**: de speltest van 02-techniek/08 roept per pagina `checkText(document.body.innerText)` aan en
+haakt in op `toast()`; zo vang je ook samengestelde zinnen.
 
 **Fouten** (de bouw stopt):
 
@@ -255,15 +248,10 @@ site hetzelfde oordeel.
 | hoofdletters | woord van 4 of meer hoofdletters buiten de lijst VIP, XP, FIOD, BMW | CSS `text-transform` |
 | plaatshouder | overgebleven `{x}` of `undefined`/`NaN` in de gerenderde tekst (bron c) | |
 
-**Waarschuwingen** (komen in het rapport, maar de bouw gaat door):
-
-- een zin van meer dan 25 woorden, of een melding van meer dan 90 tekens;
-- een drieslag (`/\b(\w+), (\w+) en (\w+)\b/` in een zin van minder dan 12 woorden);
-- meer dan één `!` per tekst;
-- een kop met een hoofdletter op elk woord;
-- twee zinnen zonder punt aan het eind;
-- spelling: woorden die niet in de OpenTaal-lijst staan en ook niet in `teksten/eigen-woorden.txt` (namen, rangen, merken
-  uit het spel). Dit draait alleen als het woordbestand er is.
+**Waarschuwingen** (in het rapport, de bouw gaat door): zin langer dan 25 woorden of melding langer dan 90 tekens;
+drieslag (`/\b(\w+), (\w+) en (\w+)\b/` in een zin onder 12 woorden); meer dan één `!` per tekst; kop met een
+hoofdletter op elk woord; twee zinnen zonder slotpunt; spelling: woorden die niet in OpenTaal staan en niet in
+`teksten/eigen-woorden.txt` (namen, rangen, spelmerken), alleen als het woordbestand aanwezig is.
 
 **Uitzonderingen** staan in `teksten/uitzonderingen.json` als `{bestand of sleutel, regel, reden}`. Een voorbeeld is
 `crimegames2.js` met de regel u-vorm en de reden "personage speelt bankmedewerker". Een uitzondering zonder reden is
@@ -291,23 +279,12 @@ Laat het script de eerste week alleen rapporteren. Dan is er een nulmeting: elk 
 
 ## 7. Wat eruit kan en wat moet blijven
 
-**Eruit:**
+**Eruit**: de kansberekening in woorden op elke klus (naar "Waarom?"), `fmtTime` met m/s, "nog een keer klikken" als
+bevestiging, "–" als waarde in tabellen, alle Engelse labels uit §3.
 
-- de kansberekening in woorden op elke klus (verplaatsen naar "Waarom?");
-- `fmtTime` met m/s;
-- "nog een keer klikken" als bevestiging;
-- "–" als waarde in tabellen;
-- alle Engelse labels uit §3.
-
-**Blijven:**
-
-- één `fmt` voor bedragen;
-- de korte, droge toon;
-- de Amsterdamse plaatsnamen in meldingen;
-- "Gepakt!" en "Ontsnapt!" als echte gebeurtenissen;
-- de "u" in de dialoog van de oplichtersminigame;
-- "Total loss" (staat zo in de Van Dale);
-- spelnamen als Mines en blackjack (08 §6.4).
+**Blijven**: één `fmt` voor bedragen, de korte droge toon, de Amsterdamse plaatsnamen in meldingen, "Gepakt!" en
+"Ontsnapt!" als echte gebeurtenissen, de "u" in de dialoog van de oplichtersminigame, "Total loss" (staat in de
+Van Dale), spelnamen als Mines en blackjack (08 §6.4).
 
 ## 8. Vijf beslispunten voor de hoofdontwerper
 
@@ -322,7 +299,7 @@ Laat het script de eerste week alleen rapporteren. Dan is er een nulmeting: elk 
    `€1,7 mln` zonder punt, ook in 08 §6.3. Het script dwingt dit af. Risico: een bedrag dat aan het eind van de regel
    breekt ("€" en "250" op twee regels), en twee notaties naast elkaar.
 4. **Level of niveau.** Mijn advies: **niveau**, voor vaardigheden, zaken, heler en sloop. "Rang" blijft rang. Risico
-   als we "level" houden: het verbod op Engels heeft een gat, en het woord staat nu al op 40 plekken in vier betekenissen.
+   als we "level" houden: het verbod op Engels heeft een gat, en het woord staat nu op tientallen plekken (vaardigheid, zaak, rang, casinokaart).
 5. **Waar teksten staan en wanneer de controle blokkeert.** Mijn advies: alle spelerteksten komen in
    `public/js/teksten/*.js`, en dat gebeurt samen met het ombouwen per pagina (02-techniek/04). De controle blokkeert per
    pagina zodra die pagina om is. Risico: losse strings in ±70 bestanden. Dan zakt de toon na de lancering terug en

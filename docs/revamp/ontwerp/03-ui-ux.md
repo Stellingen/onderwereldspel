@@ -18,7 +18,7 @@ waar 01 nog verandert, verandert het prototype mee. Het prototype is de maatstaf
    personages van ontwerp 06. Een licht thema "Dag" bestaat ook (zelfde tokens, ander palet).
 2. **Letters**: Bitter (koppen, eigen server, 31 KB) en Schibsted Grotesk (tekst en bedragen). Big Shoulders alleen nog voor
    het woordmerk. JetBrains Mono en hoofdletterlabels verdwijnen; dat is wat het spel nu "gegenereerd" laat ogen.
-3. **Eén iconenset** van 66 inline SVG-iconen op een raster van 24, lijn 1,75, met één halfdoorzichtig vlak per icoon.
+3. **Eén iconenset** van 63 inline SVG-iconen op een raster van 24, lijn 1,75, met één halfdoorzichtig vlak per icoon.
 4. **Vijf hoofdplekken** in plaats van twintig pagina's: Start, Straat, Geld, Casino, Jij. Telefoon: tabbalk onderin.
    Computer: zijbalk links met de onderdelen van de open plek. Cel en gezocht zijn toestanden, geen pagina's.
 5. **Altijd in beeld (HUD)**: portret met rangring, contant zwart geld (plus bank), energie, sterren, het volgende doel en de
@@ -170,7 +170,7 @@ Eén set, `iconen.svg`, als sprite van `<symbol>`-elementen die de bundel inline
 - Kleur via `currentColor`; maten `.ico--s` 16, `.ico` 20, `.ico--l` 24, `.ico--xl` 32.
 - Een icoon met betekenis krijgt een `aria-label` op de knop eromheen; een icoon naast een woord is `aria-hidden`.
 
-Set (66, uit te breiden in dezelfde stijl): hoofdplekken `start straat geld casino jij`; toestand `energie gezocht hart ster
+Set (63, uit te breiden in dezelfde stijl): hoofdplekken `start straat geld casino jij`; toestand `energie gezocht hart ster
 bel klok doel`; geld `bank beleggen deposito witwassen sleutel zaak munt zak`; straat `masker boeien auto koevoet vizier
 handel kans`; jij `hanger halter familie trofee kroon stad boek tralies`; casino `fiche kaarten rol rad raket diamant kluis
 vis mijn kraslot`; interface `pijl-l pijl-r pijl-o pijl-op pijl-neer kruis vink plus min info slot tandwiel zoek menu draai
@@ -642,7 +642,7 @@ losse kleuren per pagina (`--sec-rgb`), het "Meer"-menu met zoeken (vervangen do
 | `tokens.css` | alle tokens, Nacht en Dag, dagdelen, tekstgrootte, minder beweging, `@font-face` |
 | `componenten.css` | de bibliotheek uit §5 plus de schil |
 | `schermen.css` | indeling per scherm |
-| `iconen.svg` | 66 iconen |
+| `iconen.svg` | 63 iconen |
 | `beeld.svg`, `maakbeeld.js` | gevels en kledingvoorwerpen; `node maakbeeld.js beeld.svg` maakt hem opnieuw |
 | `persoon.js` | de tekenaar van ontwerp 06 (ongewijzigd) en de prototype-speler Kees |
 | `proto.js` | bouwt zijbalk, HUD en tabbalk, regelt bladen, tabs en `?thema=dag` |

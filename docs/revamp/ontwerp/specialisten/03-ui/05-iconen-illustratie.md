@@ -7,39 +7,27 @@ het prototype (`proto/iconen.svg`, `beeld.svg`, `maakbeeld.js`, `tokens.css`, `p
 
 ## 1. Beste praktijk, toegespitst op dit spel
 
-**Eén iconenset, één raster, één lijn.** Alle volwassen sets werken op een vierkant raster van 24 met één lijndikte
-en ronde uiteinden: Lucide (24, lijn 2, minstens 1 px marge, 2 px tussen losse delen, hoekstraal 2 boven 8 px),
-Material (24, levende ruimte 20 met 2 marge, sleutelvormen cirkel 20, vierkant 18, icoon 24 in raakvlak 48), Tabler
-(24, lijn 2, 6.287 iconen, MIT). Wie lijndiktes mengt, krijgt een set die er "geleend" uitziet. Phosphor heeft een
-duotone-gewicht: een achtervlak van ±20% dekking onder de lijn. Dat is precies wat het prototype doet (`.d` op 22%) en
-het past bij "cartoon met een realistischere toets": het vlak geeft volume zonder dat het icoon druk wordt.
-
-**Inline SVG met `<symbol>` en `<use>`.** Cloud Four mat 1.000 iconen: geoptimaliseerde inline SVG 75 ms, inline
-sprite met `use` 99 ms, externe sprite 126 ms (in Chrome de traagste). Icoonfonts vallen af (toegankelijkheid,
-wazig, geen tweede kleur). Dus: sprite inline in de pagina, paden schoon en kort. Kleur via `currentColor`.
-
-**Toegankelijk.** Een icoon naast tekst krijgt `aria-hidden="true" focusable="false"`; een knop met alleen een icoon
-krijgt zijn naam op de knop (`aria-label`), niet op de SVG (Soueidan). Betekenis nooit alleen in icoon of kleur.
-In `forced-colors` werkt `currentColor` vanzelf; het duotone-vlak moet daar weg.
-
-**Belichte voorwerpen.** Material's producticonen geven een bruikbaar recept voor de grotere, gekleurde plaatjes:
-licht van boven en schuin (45°), slagschaduw 20% dekking, bovenrand 1 eenheid wit op 20%, onderrand donkerder,
-een zachte glans van linksboven. Schaduw niet alleen donkerder maar ook in tint verschoven (hue shifting, Construct):
-schaduw schuift naar blauw/paars, licht naar geel. Dat scheidt "cartoon met toets" van platte vectorkunst.
-
-**Illustratie zonder tekenaar.** Firewatch liet zien dat een klein team met een paar sterke, herhaalde bouwstenen en
-vereenvoudiging op afstand een rijke wereld maakt ("if you can get away with 23 trees, don't make 25"). In SVG is
-dat: een bouwdoos van functies (gevel, lantaarn, fiets, boom, auto, personage) die met een vaste seed scènes maakt
-(George Francis, generatieve SVG). Diepte uit drie lagen met afnemend contrast naar de luchtkleur (luchtperspectief).
-Korrel en stof via `feTurbulence` (`fractalNoise`, `baseFrequency` ±0,65, 2 à 3 octaven, CSS-Tricks/MDN), maar die
-filter is duur bij elke herteken: één keer bakken, nooit live in het spel.
+- **Eén raster, één lijn.** Volwassen sets tekenen op 24 met één lijndikte en ronde uiteinden: Lucide (lijn 2, 1 px
+  marge, 2 px tussen losse delen, hoekstraal 2 vanaf 8 px), Material (levende ruimte 20, cirkel 20, vierkant 18, icoon 24
+  in raakvlak 48), Tabler (lijn 2, MIT). Gemengde lijndiktes ogen geleend. Phosphor's duotone (achtervlak ±20%) is wat het
+  prototype doet (`.d` op 22%): volume zonder drukte, past bij "cartoon met een realistischere toets".
+- **Inline `<symbol>` + `<use>`, geen icoonfont.** Cloud Four, 1.000 iconen: inline SVG 75 ms, inline sprite 99 ms,
+  externe sprite 126 ms (in Chrome de traagste). Paden kort houden, kleur via `currentColor`.
+- **Toegankelijk.** Icoon naast tekst: `aria-hidden="true" focusable="false"`; knop met alleen een icoon: naam op de
+  knop, niet op de SVG (Soueidan). Betekenis nooit alleen in icoon of kleur. In `forced-colors` het vlak weg.
+- **Belichte voorwerpen.** Material's producticonen: licht van boven en 45°, slagschaduw 20%, bovenrand wit 20%,
+  donkere onderrand, glans linksboven. Schaduw ook in tint verschuiven (hue shifting, Construct): naar blauw, licht
+  naar geel. Dat scheidt "cartoon met toets" van platte vectorkunst.
+- **Illustratie zonder tekenaar.** Firewatch: een paar sterke, herhaalde bouwstenen en vereenvoudiging op afstand
+  ("if you can get away with 23 trees, don't make 25"). In SVG: een bouwdoos van functies met een vaste seed (George
+  Francis), diepte uit lagen die naar de luchtkleur trekken. Korrel via `feTurbulence` (`fractalNoise`, ±0,65,
+  2 à 3 octaven; CSS-Tricks, MDN) is duur bij elke herteken: één keer bakken, nooit live.
 
 ## 2. Toets
 
 **Goed**
-- `proto/iconen.svg`: één sprite, raster 24, lijn 1,75, ronde uiteinden, duotone-vlak, `currentColor`, Nederlandse
-  namen (`i-energie`, `i-witwassen`). 63 symbolen. De HUD en lijsten in `shots/start-1440.png` en `misdaden-390.png`
-  lezen rustig en eenduidig. Dit is de basis; niet opnieuw beginnen.
+- `proto/iconen.svg`: één sprite, 63 symbolen, raster 24, lijn 1,75, duotone, `currentColor`, Nederlandse namen.
+  HUD en lijsten in `shots/start-1440.png` en `misdaden-390.png` lezen rustig. Dit is de basis.
 - `tokens.css`: "licht valt van linksboven, net als in de illustraties". Eén lichtregel voor UI en beeld: houden.
 - `maakbeeld.js`: seed-RNG, gevels als bouwdoos, lucht via CSS-variabelen per dagdeel. Precies de goede werkwijze.
 - `beeld.svg`, personage: verloop op huid en jas, schaduwkant rechts, randlicht links, contactschaduw. Goede toets.
@@ -59,10 +47,10 @@ filter is duur bij elke herteken: één keer bakken, nooit live in het spel.
    ✓ ✗ in `pages/families.js`, ♠ ♥ ♦ ♣ in `pages/tafels.js` en `actions.js`, ★ ✕ ↗ in `stad/stad-phone.js`, 🔊 🔇 in
    `pages/kluiskraker.js`, ☺ ✈ ♥ als keuzes in `crimegames.js`. ♥ en ♦ worden op iOS kleuremoji: elke telefoon toont
    iets anders. (De emoji in `stad/verhaal-*.js` blijven: verhaal is bevroren.)
-6. **Banners uit schermafdrukken** (08 §3.3, `lp-build.js`): donkere UI op een banner leest slecht, elke versie ziet er
-   anders uit en een afdruk van de stad op een telefoon wordt een bruine vlek (zie `pc-home.png`, de kleine stadsbeelden).
-7. **Gevelbanner** (`beeld.svg#gevels`): alle panden in één vlak, zelfde helderheid, ramen in een strak raster, geen
-   contactschaduw aan de kade. Mist diepte; zie voorbeeld 3 voor de lagen.
+6. **Banners uit schermafdrukken** (08 §3.3): donkere UI leest slecht op een banner, elke versie oogt anders, kleine
+   stadsbeelden worden vlekken (`lp-shots/pc-home.png`).
+7. **Gevelbanner** (`beeld.svg#gevels`): alle panden in één vlak en even helder, strak ramenraster, geen schaduw aan
+   de kade. Mist diepte (zie voorbeeld 3).
 
 ## 3. Aanbevelingen
 
@@ -97,11 +85,9 @@ filter is duur bij elke herteken: één keer bakken, nooit live in het spel.
 .ico--16{--ico:16px;--ico-lijn:2}.ico--20{--ico:20px;--ico-lijn:1.85}.ico--32{--ico:32px;--ico-lijn:1.5}
 ```
 
-- Opname: in `game.html` de hele sprite inline, één keer (±12 KB, gzip ±4 KB). Op de site zet de server alleen de
-  symbolen in de pagina die die pagina gebruikt: `ic('fiets')` noteert de naam, de renderer plakt die `<symbol>`s
-  voor `</body>`. Bron: één bestand `public/img/iconen.svg`; `scripts/iconen-check.js` controleert viewBox, klassen,
-  dat elk icoon precies één `.ic-d` heeft en dat er geen `fill="#..."` in staat.
-- HTML-helper: `ic(naam, maat)` geeft `<svg class="ico ico--20" aria-hidden="true" focusable="false"><use href="#i-naam"/></svg>`.
+- Bron `public/img/iconen.svg`. In `game.html` de hele sprite inline, één keer (±12 KB, gzip ±4 KB); op de site zet
+  de server alleen de gebruikte symbolen voor `</body>` (`ic('fiets')` noteert de naam). `ic(naam, maat)` geeft
+  `<svg class="ico ico--20" aria-hidden="true" focusable="false"><use href="#i-naam"/></svg>`.
 
 ### 3.3 Stijlregels laag B (voorwerpen) en C (illustratie)
 
@@ -143,34 +129,27 @@ async function svgNaarCanvas(svg,w,h){const img=new Image();img.src='data:image/
 
 Een banner is een scène uit de bouwdoos (`scripts/beeld/bouwdoos.js`: `gevel()`, `hoogbouw()`, `lantaarn()`,
 `fiets()`, `auto()`, `boom()`, `water()`, plus `persoonSvg()` uit ontwerp 06) en een scènebestand per banner
-(`scripts/beeld/scenes/<naam>.js`, alleen gegevens en een seed). `node scripts/beeld/bouw.js` schrijft
+(`scripts/beeld/scenes/<naam>.js`, gegevens en een seed). `node scripts/beeld/bouw.js` schrijft
 `public/img/beeld/<naam>.svg` (3 tot 8 KB elk); `lp-build.js` rastert daaruit alleen de `og/<tab>.jpg` (1200×630).
 Eén compositie per banner, viewBox 1600×686 (21:9), `preserveAspectRatio="xMidYMax slice"`; het onderwerp staat
 rechts van het midden (x 800 tot 1300), want op desktop staat de tekst links en op de telefoon (4:5, 390×488) snijdt
 de slice het midden eruit. Klikspel-koppen gebruiken dezelfde SVG op 4:1 (desktop) en 5:2 (telefoon).
 
-| Banner | Scène (onderwerp rechts) | Licht |
-|---|---|---|
-| Site `/` en klikspel Start | gracht bij avond, personage van de speler (bestaat in proto) | lantaarns, maan |
-| `/spel` | kamer met bureau, gleufhoed op de kapstok, raam op de gracht | bureaulamp |
-| `/pixelstad` | Erasmusbrug, Dom en grachtengordel als drie silhouetlagen | schemer |
-| `/verhaalmodus` | bezorgscooter met pizzadoos voor een portiek | koplamp |
-| `/misdaden`, klikspel Straat | fietsenrek bij Centraal (voorbeeld 3) | lantaarn |
-| `/casino`, klikspel Casino | ingang met luifel en fiches op een tafel ervoor | neonrand |
-| `/families` | achterkamer van een café, tafel met zegelring en glazen | hanglamp |
-| `/lidmaatschap` | drie bekers S, M, L op een toog, de grootste op fluweel | spot |
-| `/hulp`, `/contact` | kade met reddingsboei aan een paal / brievenbus | dag |
-| `/nieuws` | krantenkiosk | ochtend |
-| 404 | doodlopende steeg met muur en container | één lamp |
-| Klikspel: Werk en dealen, Huurmoorden, Auto's, Bajes, Politie | marktkraam; regen op een dak; parkeergarage; binnenplaats met tralies; bureau met blauw licht | |
-| Klikspel: Bank, Beleggen, Witwassen, Zaken | Rotterdamse hoogbouw; koersbord; wasserette; snackbar | |
-| Klikspel: Jij, Kleding, Training, Verblijf, Familie | spiegel; kledingrek; sportschool; zolderkamer; caféachterkamer | |
+| Banner | Scène, onderwerp rechts (licht) |
+|---|---|
+| `/`, klikspel Start | gracht bij avond met het personage van de speler (bestaat in proto) |
+| `/spel` · `/pixelstad` · `/verhaalmodus` | kamer met gleufhoed op de kapstok (bureaulamp) · Erasmusbrug, Dom en grachten als drie silhouetlagen (schemer) · bezorgscooter met pizzadoos (koplamp) |
+| `/misdaden`, Straat · `/casino`, Casino | fietsenrek bij Centraal (voorbeeld 3) · ingang met luifel, fiches op tafel (neonrand) |
+| `/families` · `/lidmaatschap` | achterkamer café, zegelring en glazen (hanglamp) · bekers S, M, L op een toog, de grootste op fluweel (spot) |
+| `/hulp` · `/contact` · `/nieuws` · 404 | reddingsboei aan een kadepaal · brievenbus · krantenkiosk (ochtend) · doodlopende steeg (één lamp) |
+| Klikspel Straat-tabs | marktkraam · dak in de regen · parkeergarage · binnenplaats met tralies · bureau met blauw licht |
+| Klikspel Geld- en Jij-tabs | hoogbouw · koersbord · wasserette · snackbar · spiegel · kledingrek · sportschool · zolderkamer |
 
 Huurmoorden en politie tonen nooit geweld of slachtoffers: dak, regen, verrekijker, zwaailicht.
 
 ### 3.5 Lijst van alle iconen (laag A)
 
-P = staat in het prototype, H = hertekenen, N = nieuw. Totaal 124, waarvan 63 P (6 H) en 61 N.
+P = in het prototype, H = hertekenen, N = nieuw. Totaal 138 unieke iconen: 63 P (waarvan 4 H) en 75 N.
 
 | Groep | Iconen |
 |---|---|
@@ -313,7 +292,7 @@ personage van de speler naast het rek.
 **Eruit**: `ICONS` en `TI` in `ui.js` (vervangen door `ic()`); de aparte site-sprite uit 08 §3.1; alle emoji en
 tekensymbolen buiten `stad/verhaal-*.js`; de neonkleuren van `KK_ICON`; banners als schermafdruk (behalve beelden
 in clipblokken en op de tab Pixelstad, waar het echte spel het verkoopargument is); `img/lp/*.webp` als banner.
-**Blijven**: `proto/iconen.svg` als basis (57 ongewijzigd, 6 hertekend); de aanpak van `maakbeeld.js` (seed,
+**Blijven**: `proto/iconen.svg` als basis (59 ongewijzigd, 4 hertekend); de aanpak van `maakbeeld.js` (seed,
 bouwdoos, lucht-variabelen); de tekenrichting van het personage; de spelillustraties in `covers.js`, `gunart.js`,
 `flee-art.js`, `zoet-art.js` en `bzArt` (later bijkleuren volgens §3.3, ze werken); de lichtregel in `tokens.css`.
 
