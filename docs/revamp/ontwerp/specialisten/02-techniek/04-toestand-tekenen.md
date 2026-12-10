@@ -55,23 +55,20 @@ het idee in `setHTML` om alleen bij een andere uitkomst te tekenen.
 
 ### 2.2 Concept 02-techniek §3
 
-- **Goed**: één `S` plus `T`; acties met naam en `OW.actie` dat dubbel tikken tegenhoudt; vakken met een sleutelfunctie;
-  bundelen in `requestAnimationFrame`; `OW.h` dat escapet; `innerHTML` alleen in `vak.js`; één klok die pauzeert; opslaan
-  2 s na de laatste wijziging; geen `fitText` meer.
-- **Zwak 1** (§3.3 `ververs`): een string gaat met `innerHTML` erin. Dat herhaalt het huidige probleem op vakniveau: elke
-  getekende knop is een nieuwe knop. Moet morphen worden (§3.3 hieronder).
-- **Zwak 2** (§3.3 aftellers): een aftelling als `{klok:true}`-vak met de resterende seconden in de sleutel tekent het hele
-  vak elke seconde. Een rij van 12 trainingstegels is dan weer 12 KB per seconde. Aftellers horen los (§3.4).
-- **Zwak 3**: geneste vakken. Tekent een buitenvak opnieuw, dan staan binnenvakken los van de DOM maar nog in de `Set`.
-  Nodig: vakken die niet meer `isConnected` zijn opruimen, en buitenvakken laten binnenvakken met rust (`data-vak`).
-- **Zwak 4**: wie roept `OW.vernieuw()` aan als oude code `S` direct wijzigt? Het concept rekent op acties, maar 2 MB code
-  doet `S.cash-=x; render()`. Nodig: een automatische vernieuwing na elke gebeurtenis (§3.5) en `render()` als brug.
-- **Zwak 5** (§3.2): `pointerdown` voor spelacties buiten minigames. Op een telefoon start een veeg om te scrollen dan een
-  klus. Alleen in minigames `pointerdown`; op pagina's `click`.
-- **Zwak 6**: geen pad voor de overgang. De test "sectie oud is leeg" is het doel, maar er staat niet hoe een pagina er
-  tussentijds uitziet. §3.7 geeft vijf niveaus; niveau 0 kost niets en haalt al de grootste winst.
-- **Zwak 7** (§3.7): "alleen als er iets veranderd is (`OW.rev`)" leunt op tellen. Vergeten tellen betekent niet opslaan.
-  Veiliger: bij het opslaan de JSON vergelijken met de vorige verzonden JSON.
+**Goed**: `S` plus `T`; acties met naam die dubbel tikken tegenhouden; vakken met een sleutel; bundelen in
+`requestAnimationFrame`; `OW.h`; `innerHTML` alleen in `vak.js`; één klok die pauzeert; opslaan na 2 s rust; geen `fitText`.
+**Zwak**:
+1. §3.3 `ververs` zet een string met `innerHTML` neer: elke getekende knop is een nieuwe knop, het huidige probleem op
+   vakniveau. Moet morphen worden (§3.3).
+2. §3.3 aftellers als `{klok:true}`-vak met resterende seconden in de sleutel tekenen het hele vak elke seconde (12
+   trainingstegels = weer 12 KB per seconde). Aftellers horen los (§3.4).
+3. Geneste vakken: tekent een buitenvak opnieuw, dan blijven binnenvakken in de `Set` hangen. Opruimen als ze niet meer
+   `isConnected` zijn, en morph slaat `[data-vak]` over.
+4. Oude code wijzigt `S` direct en roept `render()`; niemand roept dan `OW.vernieuw()`. Nodig: automatisch na elke
+   gebeurtenis (§3.5), `render()` als brug.
+5. §3.2 `pointerdown` voor spelacties: op een telefoon start een veeg om te scrollen dan een klus. Alleen in minigames.
+6. Geen tussenstadium: "sectie oud is leeg" is het doel, maar het pad ernaartoe ontbreekt (§3.7).
+7. §3.7 opslaan "als `OW.rev` veranderde": vergeten tellen is niet opslaan. Veiliger: de JSON vergelijken (§3.6).
 
 ## 3. Aanbevelingen
 
@@ -90,7 +87,7 @@ OW.lijst(el|naam, items, idVan, sleutel, teken) // één knoop per id (Map), vol
 OW.na()                           // rev++, vernieuw in het volgende frame, bewaar.later(); idempotent per frame
 OW.rev                            // telt wijzigingen (niet de kloktik)
 OW.eens(fn)                       // afgeleide waarde, hooguit één keer per rev gerekend (ranglijst, kansen per klus)
-OW.h`…${x}…` / OW.ruw(html)       // escapen; ruwe HTML alleen met ruw()
+OW.h`…${x}…` / OW.ruw(html)       // escapen; ruwe HTML alleen met ruw(); h, tot en cdBalk geven zelf ruw terug
 OW.tot(eind, vorm = 'klok')       // '<span data-tot="eind" data-vorm="klok">4:59</span>' en zet een wekker op eind
 OW.cdBalk(begin, eind)            // 'style="animation-duration:…ms;animation-delay:-…ms"' voor <i class="cd">
 OW.wekker(t)                      // OW.na() zodra OW.nu() >= t
@@ -141,9 +138,8 @@ function werkBij(x, y) {
 - In templates: `OW.tot(S.cd['tr_'+id])` in plaats van `fmtClock(left)`. Na elk tekenen zoekt `vak.js` binnen dat vak
   `[data-tot]` en zet ze in één `Set`. De kloktik loopt die set langs: `textContent` alleen als de tekst anders is,
   losgekoppelde knopen eruit. 100 aftellers kosten ±0,2 ms.
-- Resterende tijd met `Math.ceil`, en de klok tikt op hele seconden van `OW.nu()` (servertijd, niet de toestelklok). Dan
-  staat de teller op 0:00 op het moment dat de wekker afgaat en het vak naar "klaar" wisselt; geen seconde "0:00 maar
-  knop nog grijs".
+- Resterende tijd met `Math.ceil`, tik op hele seconden van `OW.nu()` (servertijd): de teller staat op 0:00 precies als
+  de wekker afgaat en de knop "klaar" wordt; geen seconde "0:00 maar knop nog grijs".
 - Balken: `<i class="cd" ${OW.cdBalk(begin, eind)}>` met `@keyframes cd { from { transform: scaleX(1) } to { transform:
   scaleX(0) } }`, `animation-timing-function: linear`, `transform-origin: left`. De browser animeert op de compositor.
 - `{klok:true}`-vakken blijven alleen voor wat echt elke seconde anders getekend moet worden (verdenking in het casino).
@@ -215,7 +211,7 @@ function tegel(t) {
       <span class="tq-r">${ruw(trRing(s.l, t.col))}<b>${s.l}</b></span><span class="tq-n">${t.n}</span>
       <span class="tq-p">${prijs}</span></button>
     <button class="tq-i" data-actie="uitleg" data-arg="${t.id}" aria-label="Uitleg ${t.n}">${ruw(TQ_I)}</button>
-    ${s.eind ? ruw(`<i class="cd" ${cdBalk(s.eind - duur, s.eind)}></i>`) : ''}</div>`;
+    ${s.eind ? h`<i class="cd" ${cdBalk(s.eind - duur, s.eind)}></i>` : ''}</div>`;
 }
 OW.pagina('training', {
   pad: ['/game/training', '/game/ontspannen'], titel: 'Training en ontspannen',
