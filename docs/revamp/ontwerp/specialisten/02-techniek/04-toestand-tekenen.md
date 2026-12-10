@@ -223,7 +223,7 @@ OW.pagina('training', {
         <div class="tr-h-big"><b data-vak="totaal"></b><span>/ ${TRAININGS.length * TRAIN_MAX} levels</span></div>
         <p data-vak="klaar"></p></div><div class="tr-tiles" data-vak="tegels"></div></section>
       <div class="tr-grid" data-vak="kaarten"></div></div>`);
-    p.vak('modes', () => [p.ui.tab, OW.eens(aantalKlaar)], () => modesHtml(p.ui.tab, OW.eens(aantalKlaar)));
+    p.vak('modes', () => [p.ui.tab, OW.eens(aantalKlaar)], () => modesHtml(p.ui.tab)); // oude `modes`, met data-actie="tab"
     p.tekst('totaal', () => TRAININGS.reduce((a, t) => a + (S.skills[t.id] || 0), 0));
     p.tekst('klaar', () => { const n = OW.eens(aantalKlaar); return n ? `${n} klaar om te trainen` : 'Geen training klaar'; });
     p.lijst('tegels', () => TRAININGS, t => t.id, sleutel, tegel);
@@ -241,11 +241,9 @@ const aantalKlaar = () => TRAININGS.filter(t => staat(t).klaar).length;
 })();
 ```
 
-Wat er nu gebeurt: na een training verandert de sleutel van één tegel en één kaart, en de twee tellers. Die vier morphen,
-de rest blijft staan. Per seconde zet de klok alleen de tekst van de lopende aftellers; de balken lopen in CSS. Loopt een
-wachttijd af, dan gaat de wekker, verandert `s.eind` naar 0 en wordt die ene tegel "klaar". Geld erbij uit een andere bron
-(zaak betaalt uit) raakt alleen tegels waarvan `genoeg` omslaat. Het oplichten is een Web Animation: morph raakt het
-niet en er is geen tweede tekenbeurt voor nodig. Tabwissel is een echte route, geen `location.hash`.
+Effect: na een training morphen één tegel, één kaart en twee tellers; de rest blijft staan. Per seconde alleen de tekst
+van lopende aftellers. Loopt een wachttijd af, dan zet de wekker die ene tegel op "klaar". Geld uit een andere bron raakt
+alleen tegels waar `genoeg` omslaat. De flits is een Web Animation (morph raakt hem niet), de tab een echte route.
 
 ### 3.9 Testen
 
@@ -267,17 +265,14 @@ als de uitkomst anders is".
 
 ## 5. Vijf beslispunten
 
-1. **Morphen als standaard voor stringvakken** (eigen `morph.js`, idiomorph als terugval). Advies: ja.
-   Risico als we het niet doen: `innerHTML` per vak houdt verloren klikken, focusverlies en springende scroll in stand, en
-   de lapmiddelen (`userBusy`) komen terug.
+1. **Morphen als standaard voor stringvakken** (eigen `morph.js`, idiomorph als terugval). Advies: ja. Risico zonder:
+   verloren klikken, focusverlies en springende scroll blijven, en de lapmiddelen (`userBusy`) komen terug.
 2. **Aftellers via `data-tot` plus wekkers, balken in CSS**, `klok:true` alleen als uitzondering. Advies: ja.
    Risico: per-seconde-hertekenen komt via de achterdeur terug; het budget "kloktik ≤ 2 ms" haalt Training dan niet.
-3. **Brug `data-doe` met codemod voor de 310 eenvoudige handlers**, in de eerste week van de schil. Advies: ja.
-   Risico: met `script-src-attr 'none'` werkt geen enkele oude knop meer; dan moet óf de CSP open (XSS-risico) óf alles
-   in één keer met de hand om (weken werk vóór er iets speelbaar is).
+3. **Brug `data-doe` met codemod voor de 310 eenvoudige handlers**, in de eerste week van de schil. Advies: ja. Risico
+   zonder: onder `script-src-attr 'none'` werkt geen oude knop; dan óf de CSP open (XSS-risico) óf alles met de hand om.
 4. **`click` op pagina's, `pointerdown` alleen in minigames**, en `OW.na()` automatisch na elke gebeurtenis. Advies: ja.
-   Risico: klussen die starten bij het begin van een veeg; en schermen die niet bijwerken omdat oude code `S` wijzigde
-   zonder actie.
+   Risico zonder: klussen die starten bij het begin van een veeg, schermen die niet bijwerken na oude code.
 5. **Overzetten in niveaus 0 tot 3**, alle pagina's op niveau 0 op dag één, niveau 3 alleen voor pagina's die het
    UI-ontwerp houdt, nieuwe code alleen op niveau 3. Advies: ja.
    Risico: een herschrijving in één keer die de lancering weken ophoudt, of een overgang die nooit af komt omdat
