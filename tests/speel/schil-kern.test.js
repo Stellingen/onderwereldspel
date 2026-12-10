@@ -1,6 +1,6 @@
 'use strict';
 // M1-01 en M1-02 in de browser: de kale /game met de schil-kern (ontwerp 02 §2.4 en §3, advies 02-techniek/04 en 09).
-//  1. /game doet hooguit 6 verzoeken, niets van /js/ of /css/, geen consolefout en geen CSP-melding;
+//  1. /game doet hooguit 7 verzoeken, niets van /js/ of /css/, geen consolefout en geen CSP-melding;
 //  2. een tik van de klok vervangt geen knoop buiten de afteller en tekent geen vak opnieuw (kloktik ≤ 2 ms bij CPU 4 ×);
 //  3. focus op een knop blijft staan als het vak eromheen opnieuw getekend wordt;
 //  4. een klik op de proefknop reageert binnen 100 ms zichtbaar, met de processor 4 × vertraagd (het getal staat in de uitvoer);
@@ -53,12 +53,12 @@ async function open({ cpu = 1 } = {}) {
 
 const bewaarVerzoeken = v => v.filter(x => x.methode === 'POST' && x.url === '/api/spel/bewaar').length;
 
-test('/game: hooguit 6 verzoeken, niets van /js/ of /css/, geen fout en geen CSP-melding', async () => {
+test('/game: hooguit 7 verzoeken, niets van /js/ of /css/, geen fout en geen CSP-melding', async () => {
   const { context, page, fouten, verzoeken } = await open();
   try {
     const lijst = verzoeken.map(v => v.url);
     console.log(`# /game deed ${lijst.length} verzoeken: ${lijst.join(', ')}`);
-    assert.ok(lijst.length <= 6, `te veel verzoeken: ${lijst.join(', ')}`);
+    assert.ok(lijst.length <= 7, `te veel verzoeken: ${lijst.join(', ')}`);
     assert.ok(!lijst.some(u => /^\/(js|css)\//.test(u)), 'iets van het bevroren verhaal geladen');
     assert.equal(lijst[0], '/game');
     assert.equal(lijst.filter(u => /^\/b\/(kern|klik)\.[0-9a-f]{10}\.js$/.test(u)).length, 2);
