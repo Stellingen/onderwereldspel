@@ -172,12 +172,12 @@ async function start(page, opties) {
   assert.equal(await page.evaluate(() => MG.huidig.fase), 'spelen');
 }
 
-// tijd vooruit in stukken van 240 ms: één beeld per stuk (onder de pauzegrens van 250 ms, dus de speltijd loopt gewoon
+// tijd vooruit in stukken van 230 ms: één beeld per stuk (onder de pauzegrens van 250 ms, dus de speltijd loopt gewoon
 // mee). runFor laat elk beeld van 16 ms lopen en kost in Playwright ±4 ms echte tijd per beeld; zo passen 20 zaden in de
 // tijd van één testbestand. Vlak voor en na elke druk lopen de beelden wel per 16 ms (druk()).
 async function spoel(page, ms) {
   while (ms > 0) {
-    const c = Math.min(240, ms);
+    const c = Math.min(230, ms);
     await page.clock.fastForward(c);
     ms -= c;
   }
@@ -258,6 +258,7 @@ for (const bron of ['toets', 'tik']) {
         const na = await druk(page, ts(p), bron, plek);
         uit.push(`${naam}: ${na.laatste.soort} (${na.laatste.fout.toFixed(1)} ms, venster −${p.v.vroeg}/+${p.v.laat.toFixed(1)})`);
         assert.ok(verwacht.includes(na.laatste.soort), `${bron} ${naam}: ${na.laatste.soort} bij ${na.laatste.fout} ms`);
+        if (naam === 'precies') assert.ok(Math.abs(na.laatste.fout) <= 0.5, `${bron} precies: fout ${na.laatste.fout}`);
         if (naam.startsWith('rand')) assert.ok(Math.abs(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat)) <= 1, `${bron} ${naam}: fout ${na.laatste.fout}, venster ${JSON.stringify(p.v)}`);
         if (naam.startsWith('net')) assert.ok(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat) <= 2, `${bron} ${naam}: fout ${na.laatste.fout}`);
       }
@@ -332,7 +333,6 @@ test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en h
   const { context, page, fouten } = await open();
   try {
     await start(page, { zaad: 5, moeilijk: 0.5 });
-    const tik0 = await page.evaluate(() => OW.klok.tikken);
     await page.clock.runFor(700);
     const voor = await page.evaluate(() => ({ t: MG.huidig.speltijd(), sim: MG.huidig.sim.t }));
     await page.evaluate(() => {
@@ -353,6 +353,8 @@ test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en h
     assert.equal(st.sim, voor.sim, 'de speltijd stond stil');
     assert.equal(st.n, 0, 'invoer tijdens de pauze telt niet');
     assert.equal(st.bezig, true);
+    // kern/klok.js tikt één keer bij het terugkomen op het tabblad (klok.verder), ook tijdens een spel; daarna is hij stil
+    const tik0 = await page.evaluate(() => OW.klok.tikken);
     await page.locator('.mg-verder').focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => MG.huidig.fase), 'verder');
@@ -527,15 +529,11 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
       };
       requestAnimationFrame(kijk);
     });
-    // een redelijke speler: drukt rond het doel (niet precies; het gaat om de tijd tot beeld)
+    // tikken om de 350 ms, 5 s lang: voor de tijd van tik tot beeld maakt het niet uit of ze raak zijn
     const tot0 = Date.now();
-    for (let i = 0; i < 12 && Date.now() - tot0 < 6000; i++) {
-      const p = await page.evaluate(() => MG.huidig && MG.huidig.fase === 'spelen'
-        ? { ts: MG.huidig.naarPerf(MG.huidig.staat().doel) + MG.huidig.correctie('tik'), nu: performance.now() } : null);
-      if (!p) break;
-      await slaap(Math.max(0, Math.min(2500, p.ts - p.nu - 30)));
+    while (Date.now() - tot0 < 5000 && await page.evaluate(() => !!MG.huidig && MG.huidig.fase === 'spelen')) {
       await page.touchscreen.tap(plek.x, plek.y);
-      await slaap(250);
+      await slaap(350);
     }
     const u = await stopEcht(page);
     const lat = (await page.evaluate(() => window.__lat)).sort((a, b) => a - b);
@@ -544,7 +542,7 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
       `${u.stats.frames} beelden; doek ${u.stats.doek.breed}×${u.stats.doek.hoog} (dpr ${u.stats.doek.dpr}, ${u.stats.doekStappen} stap omlaag); ` +
       `druk tot beeld (raamwerk) mediaan ${u.stats.latentie_med} ms, p95 ${u.stats.latentie_p95} ms; ` +
       `druk tot beeld gemaakt (los gemeten) mediaan ${med.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms over ${lat.length} tikken`);
-    assert.ok(u.stats.fps > 0 && lat.length >= 3);
+    assert.ok(u.stats.fps > 0 && lat.length >= 5);
     assert.ok(u.stats.doek.breed * u.stats.doek.hoog <= 1.0e6, 'begrensde resolutie op een aanraakscherm');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
