@@ -121,18 +121,19 @@ export function maakMaterialen(U, tex) {
   // lichtpoelen onder de lantaarns: pixelige cirkel in 6 trappen met Bayer-dither op het wereldraster, additief, één call.
   // De voorloper van de nachtkaart (E2); blijft daarna voor de spiegeling op het water.
   const poel = new THREE.ShaderMaterial({
-    uniforms: { ...U, uKleur: { value: new THREE.Color('#ffb86a') } },
+    uniforms: { ...U, uKleur: { value: new THREE.Color('#ffb86a') }, uWaterZ: { value: new THREE.Vector2(1, 0) } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `varying vec3 vW; varying vec2 vL; void main(){ vL = position.xz; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.);
       vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uLampen; uniform vec3 uKleur; varying vec3 vW; varying vec2 vL; ${MIST_PARS}
+    fragmentShader: `uniform float uLampen; uniform vec3 uKleur; uniform vec2 uWaterZ; varying vec3 vW; varying vec2 vL; ${MIST_PARS}
       float b2(vec2 p){ p = mod(p, 2.); return p.x * 2. + p.y * 3. - 4. * p.x * p.y; }
       float bayer(vec2 p){ return (b2(p) * 4. + b2(floor(p / 2.)) + .5) / 16.; }
       void main(){ vec2 c = floor(vW.xz * 8.); vec2 l = (floor(vL * 8.) + .5) / 8.; float r = length(l);
         float i = 1. / (1. + (r / 3.) * (r / 3.)) * (1. - smoothstep(6., 9., r));
         float t = floor(i * 6. + bayer(c)) / 6.;
         vec3 mk; float f = s2Mist(vW, mk);
-        gl_FragColor = vec4(uKleur * t * .55 * uLampen * (1. - f), 1.); }`,
+        float opWater = step(uWaterZ.x, vW.z) * step(vW.z, uWaterZ.y);
+        gl_FragColor = vec4(uKleur * t * .55 * uLampen * (1. - f) * (1. - opWater), 1.); }`,
   });
 
   // blobschaduw onder mensen (en later auto's) op laag en midden: één InstancedMesh
