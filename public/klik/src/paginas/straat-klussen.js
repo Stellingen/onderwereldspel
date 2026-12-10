@@ -570,8 +570,8 @@
       p.vak('klus-tip', () => [OW.uitleg && OW.uitleg.gezien('klussen')], () => (OW.uitleg ? OW.uitleg.tipvak('klussen', t.tip) : ''));
       p.vak('klus-schakel', () => [filterAlles()], () => {
         const a = filterAlles();
-        return h`<button type="button" aria-pressed="${a ? 'false' : 'true'}" data-actie="klus-filter" data-arg="nu">${t.kanNu}<small data-vak="klus-n-nu"></small></button>
-          <button type="button" aria-pressed="${a ? 'true' : 'false'}" data-actie="klus-filter" data-arg="alles">${t.alles}<small data-vak="klus-n-alles"></small></button>`;
+        return h`<button type="button" aria-pressed="${a ? 'false' : 'true'}" data-actie="klus-filter" data-arg="nu">${t.kanNu} <small data-vak="klus-n-nu"></small></button>
+          <button type="button" aria-pressed="${a ? 'true' : 'false'}" data-actie="klus-filter" data-arg="alles">${t.alles} <small data-vak="klus-n-alles"></small></button>`;
       });
       p.tekst('klus-n-nu', () => { const i = info(); return String(eigen(i).filter(k => doel(k, i).kan).length); });
       p.tekst('klus-n-alles', () => String(eigen(info()).length));
@@ -611,8 +611,12 @@
       p.actie('klus-volgende', id => openBlad(id));
 
       // eerst gekozen op Start: meteen het blad (op de telefoon als blad van onderen)
-      if (keuze && !breed()) OW.naTekenen(() => { if (pagina.root === root && root.isConnected) toonVenster(); });
-      else if (keuze) OW.naTekenen(() => { const kop = document.getElementById('klusblad-t'); if (kop) kop.focus(); });
+      // na de paginawissel: OW.ga zet de focus eerst op de pagina, daarna pas het blad
+      if (keuze) w.requestAnimationFrame(() => {
+        if (pagina.root !== root || !root.isConnected) return;
+        if (!breed()) toonVenster();
+        else { const kop = document.getElementById('klusblad-t'); if (kop) kop.focus(); }
+      });
     }
   });
 

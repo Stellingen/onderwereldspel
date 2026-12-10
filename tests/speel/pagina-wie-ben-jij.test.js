@@ -121,7 +121,7 @@ test('een tik licht binnen 50 ms op en de pop ververst binnen 120 ms, processor 
     // dertig snelle tikken op kapsels: geen tussenbeelden nodig, het laatste kapsel staat op de pop
     const kapsels = await page.evaluate(() => [...document.querySelectorAll('[data-rij="kapsel"] [role="radio"]')].map(b => b.getAttribute('data-w')));
     const voor = await page.evaluate(() => OW.wieBenJij.stats.getekend);
-    for (let i = 0; i < 30; i++) await page.locator(`[data-rij="kapsel"] [data-w="${kapsels[i % kapsels.length]}"]`).dispatchEvent('pointerdown', { button: 0, pointerType: 'mouse', isPrimary: true });
+    for (let i = 0; i < 30; i++) await page.locator(`[data-rij="kapsel"] [data-w="${kapsels[i % kapsels.length]}"]`).dispatchEvent('click');
     await page.waitForTimeout(800);
     const na = await page.evaluate(() => ({ kapsel: OW.wieBenJij.st.persoon.haar.kapsel, sleutel: OW.wieBenJij.st.popSleutel, wil: OW.Persoon.spec(OW.wieBenJij.st.persoon).sleutel, getekend: OW.wieBenJij.stats.getekend }));
     assert.equal(na.kapsel, kapsels[29 % kapsels.length]);

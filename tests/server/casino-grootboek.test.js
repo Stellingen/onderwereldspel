@@ -15,7 +15,7 @@ const C = require('../../server/lib/casino');
 const taak = require('../../server/taken/casino-af');
 const { opzet, ulid, S, MIN, DAG } = require('./casino-hulp');
 
-const RONDES = 20000;
+const RONDES = Number(process.env.OW_CASINO_RONDES || 20000);
 const SPELERS = 24;
 let h;
 
@@ -114,7 +114,7 @@ test('20.000 willekeurige rondes over alle spellen: grootboek, kleur en dagtabel
       per[u.ronde.spel] = (per[u.ronde.spel] || 0) + 1;
     }
   }));
-  for (const s of C.SPELLEN) assert.ok(per[s] > 500, `te weinig rondes ${s}: ${per[s]}`);
+  for (const s of C.SPELLEN) assert.ok(per[s] > RONDES / 40, `te weinig rondes ${s}: ${per[s]}`);
 
   const a = await h.afstem();
   assert.ok(a.ok, JSON.stringify(a.verschillen));
@@ -197,8 +197,10 @@ test('gratis en High roller met hetzelfde zaad: dezelfde uitkomsten, alleen de l
   const lg = h.lib.limieten(ag, 10, h.klok), lh = h.lib.limieten(ahr, 10, h.klok);
   assert.equal(lg.lidK, 1);
   assert.equal(lh.lidK, 1.5);
-  assert.equal(lh.maxUit, Math.floor(lg.maxUit * 1.5));
-  assert.equal(lh.dagWinst, Math.floor(lg.dagWinst * 1.5));
+  assert.deepEqual(lh, D.limieten(10, 'hr'));
+  assert.deepEqual(lg, D.limieten(10, 'gratis'));
+  assert.ok(Math.abs(lh.maxUit - lg.maxUit * 1.5) <= 1);
+  assert.ok(Math.abs(lh.dagWinst - lg.dagWinst * 1.5) <= 1);
   assert.ok(lh.maxInzet.roulette > lg.maxInzet.roulette);
   const inzet = lh.maxInzet.roulette;
   await assert.rejects(h.lib.ronde(ag, { ronde_id: ulid(ng), spel: 'roulette', inzet, keuze: { inzetten: [['rood', inzet]] } }, ng),

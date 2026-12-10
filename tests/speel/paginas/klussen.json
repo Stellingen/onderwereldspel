@@ -1,0 +1,15 @@
+{
+  "id": "straat-klussen",
+  "pakket": "M1-23",
+  "titel": "Klussen",
+  "paden": ["/game/straat/klussen", "/game/straat"],
+  "bestanden": [
+    "public/klik/src/paginas/straat-klussen.js",
+    "public/klik/src/css/40-schermen/straat.css",
+    "public/klik/src/teksten/klussen.js"
+  ],
+  "test": "tests/speel/pagina-klussen.test.js",
+  "verzoeken": ["GET /api/klus", "POST /api/klus/overslaan", "POST /api/klus/start", "POST /api/klus/einde", "bundel mg"],
+  "h1": 1,
+  "hoofdknop": 1
+}

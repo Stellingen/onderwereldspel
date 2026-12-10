@@ -85,7 +85,7 @@ test('Start: één hoofdknop met een klus die nu kan, groet, geld en personage; 
       assert.equal(uit.kan, true, 'de klus op de hoofdknop kan nu echt');
       assert.match(uit.kaart, /Doe een klus .*\d+% kans .*€ \d+ tot € \d+/);
       assert.equal(uit.zwart, uit.tzwart, 'contant geld uit T');
-      assert.equal(uit.zwart, '€ 100', 'startgeld');
+      assert.equal(uit.zwart, '€\u00a0100', 'startgeld');
       assert.equal(uit.svg, 0, 'geen levende SVG op Start, alleen iconen');
       assert.equal(uit.beeld, 1200, 'straatbeeld als canvas');
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
@@ -129,7 +129,7 @@ test('geld erbij: alleen het getal tekent opnieuw, de kaarten blijven staan', as
       return OW.vak.stats.getekend;
     });
     await page.evaluate(() => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { zwart: T.tegoed.zwart + 12345 }) }));
-    await page.waitForFunction(() => document.querySelector('[data-vak="start-zwart"]').textContent === '€ 223');
+    await page.waitForFunction(() => document.querySelector('[data-vak="start-zwart"]').textContent === '€\u00a0223');
     const na = await page.evaluate(() => ({
       getekend: OW.vak.stats.getekend,
       kaart: window.__kaart === document.querySelector('.nu-doen').firstElementChild && window.__kaart.isConnected,
@@ -138,7 +138,7 @@ test('geld erbij: alleen het getal tekent opnieuw, de kaarten blijven staan', as
     }));
     assert.equal(na.kaart, true, 'de klus-kaart is niet opnieuw gebouwd');
     assert.equal(na.rang, true, 'de rangkaart is niet opnieuw gebouwd');
-    assert.equal(na.totaal, '€ 223');
+    assert.equal(na.totaal, '€\u00a0223');
     assert.ok(na.getekend - voor <= 4, `te veel getekend: ${na.getekend - voor}`);
   } finally { await context.close(); }
 });

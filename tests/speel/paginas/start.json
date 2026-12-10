@@ -1,0 +1,15 @@
+{
+  "id": "start",
+  "pakket": "M1-22",
+  "titel": "Start",
+  "paden": ["/game"],
+  "bestanden": [
+    "public/klik/src/paginas/start.js",
+    "public/klik/src/css/40-schermen/start.css",
+    "public/klik/src/teksten/start.js"
+  ],
+  "test": "tests/speel/pagina-start.test.js",
+  "verzoeken": [],
+  "h1": 1,
+  "hoofdknop": 1
+}

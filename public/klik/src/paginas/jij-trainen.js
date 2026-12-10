@@ -321,14 +321,14 @@
   function uit(el) { return el && el.getAttribute('aria-disabled') === 'true'; }
   OW.actie('trainen-start', async (arg, el) => {
     const t = TX();
-    if (uit(el)) { const r = document.getElementById(el.getAttribute('aria-describedby') || ''); if (r) OW.melding(r.textContent, 'fout'); return; }
+    if (uit(el)) return;              // kern/actie.js slaat aria-disabled al over; de reden staat onder de knop
     const a = neem(await OW.api.post('/api/training/start', { vaardigheid: String(arg) }));
     const b = a && a.besteld;
     if (b) OW.meld({ soort: 'info', titel: b.klaar ? t.begonnen(t.namen[b.vaardigheid], b.naar, OW.tijd.klok(b.klaar)) : t.wachtrij(t.namen[b.vaardigheid], b.naar), ico: ICO[b.vaardigheid] || 'halter' });
   });
   OW.actie('trainen-kikker', async (arg, el) => {
     const t = TX();
-    if (uit(el)) { const r = document.getElementById(el.getAttribute('aria-describedby') || ''); if (r) OW.melding(r.textContent, 'fout'); return; }
+    if (uit(el)) return;              // kern/actie.js slaat aria-disabled al over; de reden staat onder de knop
     const a = neem(await OW.api.post('/api/training/opkikker', { soort: String(arg) }));
     const g = a && a.genomen;
     if (g) OW.meld({ soort: 'winst', titel: t.genomen(t.kikkers[g.soort], Math.round(g.energie)), ico: 'energie' });

@@ -1,0 +1,249 @@
+/* mg/teken/lookout.js (M1-14): het beeld van het klus-minigame Uitkijken (logica in gedeeld/mg/lookout.js).
+ *
+ * Een straat bij nacht: twee ramen boven, een deur en een steeg onder, elk met een nummer (1 tot 4). Jij staat onderaan op de
+ * stoep (je eigen personage van opzij, sprites van het raamwerk). Duikt er iemand op, dan gaat daar het licht aan en komt
+ * een buste omhoog (andere personen uit hetzelfde model, elk op een vast zaad; nooit jouw sleutel). Onder de figuur loopt
+ * een balkje leeg: zo lang heb je om te kiezen.
+ *
+ * Waarom een keuze goed of fout was: de gekozen plek krijgt een rand in de kleur van de uitslag (groen raak, rood fout,
+ * te vroeg of te laat), bij een verkeerde plek staat de goede in messing omlijnd, en je reactietijd staat erbij.
+ *
+ * Tekenen volgens ontwerp 02 §4.4: de straat is één vooraf getekende laag; per beeld alleen de figuur, het licht erachter,
+ * het balkje, de uitslag en jij. Bustes en jouw sprites zijn klaar vóór het spelen. Geen verloop, filter of vervaging;
+ * harde schaduw in twee tinten, licht van linksboven.
+ */
+(function (w) {
+  'use strict';
+  const MG = w.MG;
+  if (!MG || !w.OW || !w.OW.mg || !w.OW.mg.lookout) return;
+  const L = w.OW.mg.lookout;
+  const V = L.VELD;
+  const B = V.B, H = V.H;
+
+  // kleuren van de nachtstand uit css/02-tokens.css
+  const K = {
+    bg: '#0E161B', diep: '#0A1115', vlak: '#152129', vlak2: '#1C2B35', vlak3: '#243642', lijn: '#2A3B47', lijnSterk: '#3A4F5C',
+    tekst: '#EEF0EA', tekst2: '#AAB7BC', messing: '#E9B949', messingLicht: '#F6D27A', messingDiep: '#A97A22',
+    geld: '#8EE3A8', gezocht: '#F7716A', gracht: '#2E6B58', grachtLicht: '#4E9C80'
+  };
+  // beeld: baksteen, kozijn en het warme licht achter een raam
+  const STEEN = ['#3B2A26', '#2E201D', '#4A3530'];
+  const KOZIJN = ['#C9C2B0', '#8F8977', '#5F5A4C', '#EDE8DA'];
+  const BINNEN = '#081013', LAMP = '#6B4E1C';
+  const UIT = { precies: K.geld, raak: K.geld, fout: K.gezocht, vroeg: K.gezocht, laat: K.gezocht, tijd: K.gezocht };
+  const FONT = '"Schibsted Grotesk", "SG-fb", system-ui, sans-serif';
+  const BUSTE = 128;                          // maat van een buste in spel-eenheden
+
+  function rr(g, x, y, b, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.lineTo(x + b - r, y); g.quadraticCurveTo(x + b, y, x + b, y + r);
+    g.lineTo(x + b, y + h - r); g.quadraticCurveTo(x + b, y + h, x + b - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+  }
+  function blok(g, x, y, b, h, m) {
+    g.fillStyle = 'rgba(4,8,10,0.55)'; g.fillRect(x + 5, y + 6, b, h);
+    g.fillStyle = m[0]; g.fillRect(x, y, b, h);
+    g.fillStyle = m[1]; g.fillRect(x + Math.round(b * 0.74), y, b - Math.round(b * 0.74), h);
+    g.fillStyle = m[2]; g.fillRect(x, y + h - 4, b, 4);
+    g.fillStyle = m[3]; g.fillRect(x, y, b, 2); g.fillRect(x, y, 2, h - 4);
+  }
+  function tekst(g, t, x, y, maat, kleur, uitlijn) {
+    g.font = `600 ${maat}px ${FONT}`;
+    g.fillStyle = kleur; g.textAlign = uitlijn || 'center'; g.textBaseline = 'middle';
+    g.fillText(t, x, y);
+  }
+  function nieuw(b, h) {
+    if (typeof w.OffscreenCanvas === 'function') return new w.OffscreenCanvas(Math.max(1, b), Math.max(1, h));
+    const c = w.document.createElement('canvas'); c.width = Math.max(1, b); c.height = Math.max(1, h); return c;
+  }
+  const minder = () => {
+    try { return (w.S && w.S.inst && w.S.inst.beweging && w.S.inst.beweging !== 'vol') || w.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  };
+  const komma = ms => (Math.max(0, ms) / 1000).toFixed(2).replace('.', ',') + ' s';
+
+  // het binnenvak van een plek (waar de figuur verschijnt) en het anker van de buste
+  function binnen(i) {
+    const p = V.plekken[i];
+    if (p.soort === 'raam') return { x: p.x + 22, y: p.y + 30, b: p.b - 44, h: p.h - 70 };
+    if (p.soort === 'deur') return { x: p.x + 34, y: p.y + 36, b: p.b - 68, h: p.h - 40 };
+    return { x: p.x + 20, y: p.y + 30, b: p.b - 40, h: p.h - 34 };
+  }
+
+  // andere personen: vast zaad per plek, nooit de sleutel van de speler
+  function figuren(eigen) {
+    const P = w.OW.Persoon;
+    const uit = [];
+    let z = 0;
+    while (uit.length < 4 && z < 40) {
+      const spec = P.spec(P.willekeurig('mg-lookout-' + z, { rol: 'omstander' }));
+      z++;
+      if (spec.persoon === eigen.persoon || spec.sleutel === eigen.sleutel) continue;
+      uit.push(spec);
+    }
+    return uit;
+  }
+
+  const staat = { bustes: [], minder: false, binnen: [0, 1, 2, 3].map(binnen) };
+
+  const teken = {
+    voorbereid(tk) {
+      staat.minder = minder();
+      const P = w.OW.Persoon;
+      const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
+      staat.bustes = figuren(tk.persoon.spec).map(spec => {
+        const b = { rustig: null, bang: null };
+        for (const stm of ['rustig', 'bang']) {
+          P.beeld(spec, { beeld: 'buste', maat: Math.round(BUSTE * css), dpr, stemming: stm }).then(bm => { b[stm] = bm; }, () => {});
+        }
+        return b;
+      });
+
+      tk.laag('achter', g => {
+        g.fillStyle = K.diep; g.fillRect(0, 0, B, H);
+        // daklijn en gevel
+        g.fillStyle = K.vlak; g.fillRect(0, 60, B, 500);
+        g.fillStyle = STEEN[0]; g.fillRect(0, 70, B, 490);
+        for (let r = 0; r < 25; r++) {
+          for (let c = -1; c < 10; c++) {
+            const x = c * 40 + (r % 2 ? 20 : 0), y = 72 + r * 20;
+            g.fillStyle = (r * 7 + c * 3) % 5 === 0 ? STEEN[2] : STEEN[1];
+            g.fillRect(x + 2, y + 2, 36, 16);
+          }
+        }
+        g.fillStyle = K.lijnSterk; g.fillRect(0, 60, B, 12);                           // lijst
+        g.fillStyle = K.tekst2; g.fillRect(0, 60, B, 2);
+        g.fillStyle = 'rgba(4,8,10,0.55)'; g.fillRect(0, 72, B, 6);
+        // de plekken
+        V.plekken.forEach((p, i) => {
+          const q = staat.binnen[i];
+          if (p.soort === 'raam') {
+            blok(g, p.x + 10, p.y + 18, p.b - 20, p.h - 46, KOZIJN);
+            g.fillStyle = BINNEN; g.fillRect(q.x, q.y, q.b, q.h);
+            g.fillStyle = KOZIJN[2]; g.fillRect(q.x + q.b / 2 - 2, q.y, 4, q.h);   // middenstijl
+            g.fillStyle = KOZIJN[0]; g.fillRect(p.x + 4, p.y + p.h - 34, p.b - 8, 10);  // vensterbank
+            g.fillStyle = KOZIJN[2]; g.fillRect(p.x + 4, p.y + p.h - 26, p.b - 8, 4);
+          } else if (p.soort === 'deur') {
+            blok(g, p.x + 22, p.y + 24, p.b - 44, p.h - 24, KOZIJN);
+            g.fillStyle = BINNEN; g.fillRect(q.x, q.y, q.b, q.h);
+            g.fillStyle = K.gracht; g.fillRect(q.x, q.y, 22, q.h);                    // de deur staat open
+            g.fillStyle = K.grachtLicht; g.fillRect(q.x, q.y, 3, q.h);
+            g.fillStyle = K.lijnSterk; g.fillRect(p.x + 14, p.y + p.h - 6, p.b - 28, 6);  // stoepje
+          } else {
+            // steeg: een donkere gang tussen twee gevels, met een container
+            g.fillStyle = BINNEN; g.fillRect(q.x, q.y, q.b, q.h);
+            g.fillStyle = '#0d181d'; g.beginPath(); g.moveTo(q.x, q.y + q.h); g.lineTo(q.x + 30, q.y + q.h - 60); g.lineTo(q.x + q.b - 30, q.y + q.h - 60); g.lineTo(q.x + q.b, q.y + q.h); g.fill();
+            g.fillStyle = STEEN[1]; g.fillRect(q.x - 8, q.y, 8, q.h); g.fillRect(q.x + q.b, q.y, 8, q.h);
+            blok(g, q.x + q.b - 58, q.y + q.h - 46, 50, 40, [K.gracht, '#235344', '#173a2f', K.grachtLicht]);
+          }
+          // nummer
+          g.fillStyle = 'rgba(4,8,10,0.55)'; g.beginPath(); g.arc(p.x + 20, p.y + 20, 15, 0, Math.PI * 2); g.fill();
+          g.fillStyle = K.vlak3; g.beginPath(); g.arc(p.x + 18, p.y + 18, 15, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = K.messing; g.lineWidth = 2; g.stroke();
+          tekst(g, String(i + 1), p.x + 18, p.y + 19, 16, K.tekst);
+        });
+        // stoep en straat
+        g.fillStyle = K.lijnSterk; g.fillRect(0, 560, B, 8);
+        g.fillStyle = K.vlak2; g.fillRect(0, 568, B, 44);
+        for (let x = 0; x < B; x += 48) { g.fillStyle = K.lijn; g.fillRect(x, 568, 2, 44); }
+        g.fillStyle = K.vlak; g.fillRect(0, 612, B, H - 612);
+        g.fillStyle = K.vlak3; for (let x = 10; x < B; x += 70) g.fillRect(x, 670, 36, 5);
+        // lantaarn rechts met een harde lichtkegel
+        g.fillStyle = 'rgba(233,185,73,0.08)';
+        g.beginPath(); g.moveTo(330, 470); g.lineTo(250, 612); g.lineTo(360, 612); g.lineTo(360, 470); g.closePath(); g.fill();
+        g.fillStyle = K.lijnSterk; g.fillRect(338, 470, 8, 142);
+        g.fillStyle = K.diep; g.fillRect(343, 470, 3, 142);
+        g.fillStyle = K.messingLicht; g.fillRect(326, 462, 26, 10);
+        // balk bovenaan: werk van je ploeg (de vulling per beeld)
+        g.fillStyle = K.vlak2; rr(g, 12, 16, 336, 30, 8); g.fill();
+        tekst(g, 'Je ploeg werkt', 24, 31, 14, K.tekst2, 'left');
+        g.fillStyle = K.vlak3; g.fillRect(150, 26, 186, 10);
+      });
+    },
+
+    beeld(g, spel, a, tk) {
+      const t = tk.t;
+      const s = spel.staat();
+      g.drawImage(tk.laag('achter'), 0, 0, B, H);
+      const l = s.laatste;
+      const vers = l && l.soort !== 'wacht' && t - l.t < 900 ? l : null;
+
+      // voortgang van de ploeg: een stuk per goede ronde
+      const deel = Math.min(1, s.treffers / s.rondes);
+      g.fillStyle = K.messing; g.fillRect(150, 26, Math.round(186 * deel), 10);
+
+      // wie is er nu te zien: in de ronde zelf, of de vorige figuur kort na de uitslag
+      let plek = -1, wie = 0, sinds = 0, bang = false;
+      if (s.fase === 'zicht') { plek = s.plek; wie = s.wie; sinds = t - s.teken; }
+      else if (vers && vers.plek != null && (vers.soort === 'raak' || vers.soort === 'precies' || vers.soort === 'fout' || vers.soort === 'laat' || vers.soort === 'tijd')) {
+        plek = vers.plek; wie = vers.wie; sinds = 1e9; bang = vers.soort === 'raak' || vers.soort === 'precies';
+      }
+      if (plek >= 0) {
+        const q = staat.binnen[plek];
+        const omhoog = staat.minder ? 0 : Math.max(0, 1 - sinds / 140);
+        g.fillStyle = LAMP; g.fillRect(q.x, q.y, q.b, q.h);                          // licht gaat aan
+        const bm = staat.bustes[wie % staat.bustes.length];
+        const beeld = bm && (bang && bm.bang ? bm.bang : bm.rustig);
+        const p = V.plekken[plek];
+        const bx = Math.round(q.x + q.b / 2 - BUSTE / 2 + (p.soort === 'steeg' ? -18 : 0));
+        const by = Math.round(q.y + q.h - BUSTE + 8 + omhoog * 70);
+        g.save(); g.beginPath(); g.rect(q.x, q.y, q.b, q.h); g.clip();
+        if (beeld) g.drawImage(beeld, bx, by, BUSTE, BUSTE);
+        else { g.fillStyle = K.vlak3; g.beginPath(); g.arc(q.x + q.b / 2, q.y + q.h - 46, 34, 0, Math.PI * 2); g.fill(); }
+        g.restore();
+        // zo lang heb je nog: een balkje onder de figuur dat leegloopt
+        if (s.fase === 'zicht') {
+          const rest = Math.max(0, 1 - sinds / s.venster.toets);
+          g.fillStyle = K.diep; g.fillRect(p.x + 14, p.y + p.h - 14, p.b - 28, 8);
+          g.fillStyle = rest > 0.3 ? K.messing : K.gezocht; g.fillRect(p.x + 14, p.y + p.h - 14, Math.round((p.b - 28) * rest), 8);
+        }
+      }
+
+      // uitslag: rand om de gekozen plek, bij een fout de goede plek in messing, en de reactietijd
+      if (vers) {
+        const kleur = UIT[vers.soort] || K.tekst2;
+        if (vers.gekozen != null) {
+          const p = V.plekken[vers.gekozen];
+          g.strokeStyle = kleur; g.lineWidth = 6; g.strokeRect(p.x + 3, p.y + 3, p.b - 6, p.h - 6);
+        }
+        if ((vers.soort === 'fout' || vers.soort === 'tijd' || vers.soort === 'laat') && vers.plek != null && vers.plek !== vers.gekozen) {
+          const p = V.plekken[vers.plek];
+          g.strokeStyle = K.messing; g.lineWidth = 4; g.setLineDash([10, 8]); g.strokeRect(p.x + 5, p.y + 5, p.b - 10, p.h - 10); g.setLineDash([]);
+        }
+        if (vers.rt != null && vers.gekozen != null) {
+          const p = V.plekken[vers.gekozen];
+          g.fillStyle = K.diep; rr(g, p.x + p.b - 86, p.y + 6, 80, 26, 6); g.fill();
+          tekst(g, vers.rt < 0 ? 'te vroeg' : komma(vers.rt), p.x + p.b - 46, p.y + 20, 14, kleur);
+        }
+      }
+
+      // jij op de stoep; kort na een keuze een lijn van jou naar de gekozen plek
+      if (vers && vers.gekozen != null && t - vers.t < 300) {
+        const p = V.plekken[vers.gekozen];
+        g.strokeStyle = K.messingLicht; g.lineWidth = 2; g.beginPath(); g.moveTo(96, 560); g.lineTo(p.x + p.b / 2, p.y + p.h / 2); g.stroke();
+      }
+      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 70, 708, 176);
+    },
+
+    hud(spel) {
+      const s = spel.staat();
+      return `Ronde ${Math.min(s.ronde + 1, s.rondes)} van ${s.rondes}`;
+    }
+  };
+
+  const T = w.OW.mg.tabel;
+  MG.registreer('lookout', {
+    titel: T.SPELLEN.lookout.naam,
+    uitleg: {
+      tekst: 'Je ploeg is aan het werk, jij let op. Duikt er iemand op? Kies meteen die plek. Te vroeg of de verkeerde plek telt als fout.',
+      toetsen: [['1 tot 4 of tik op de plek', 'plek kiezen'], ['Escape of P', 'pauze']]
+    },
+    soort: 'reactie',
+    tabel: 'lookout',
+    acties: L.acties(T),
+    doek: { breed: B, hoog: H },
+    logica: L,
+    teken,
+    persoon: { rijen: ['zij'], hoogte: 176 }
+  });
+})(globalThis);

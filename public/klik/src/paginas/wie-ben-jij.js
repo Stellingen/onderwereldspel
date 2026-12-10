@@ -15,7 +15,7 @@
  *     nummer van de opdracht (S.profiel.gids); de server rekent uit wat er echt gebeurde (GET /api/eerste-dag), en dat
  *     vraagt de browser pas als T verandert (na een klus of training), nooit bij het opstarten.
  *
- * Snel reageren (06-karakter/01 §3.4): een tik zet de tegel meteen aan (pointerdown, alleen een attribuut); de pop wordt in
+ * Snel reageren (06-karakter/01 §3.4): een tik zet de tegel meteen aan (click, alleen een attribuut; :active geeft al bij het indrukken een zichtbare druk); de pop wordt in
  * de taak na het volgende beeld getekend, zodat de tegel eerst op het scherm staat. Alleen de laatste tik telt; de oude
  * pop blijft staan tot de nieuwe klaar is (tekenen gebeurt in één taak op hetzelfde doek). Miniaturen komen uit een
  * wachtrij die per keer één tegel tekent, alleen als de browser niets anders te doen heeft en niet vlak na een tik.
@@ -35,7 +35,7 @@
   const P = () => OW.Persoon;
   const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const heeftPersoon = stand => !!(isObj(stand) && isObj(stand.profiel) && isObj(stand.profiel.char) && Object.keys(stand.profiel.char).length);
-  const nu = () => (OW.nu ? OW.nu() : Date.now());
+  const nu = () => OW.nu();
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
 
   // ---------------------------------------------------------------- 1. nieuw account: naar dit scherm
@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------- 2. de pagina
   const stats = { tegel: [], pop: [], getekend: 0, miniaturen: 0, verzoekNaam: 0 };
   const MAX_STAPPEN = 50;
-  const POP_H = { smal: 300, breed: 560 };     // gelijk aan --wbj-pop in css/40-schermen/wie-ben-jij.css
+  const POP_H = { smal: 250, breed: 560 };     // gelijk aan --wbj-pop in css/40-schermen/wie-ben-jij.css
   const VB = { b: 64, h: 80 };                 // tegel van een voorbeeld (css-pixels)
   const KOP = 56;                              // tegel met een hoofd
   const SNEL = ['huid', 'kapsel', 'haarkleur', 'baard'];
@@ -210,6 +210,7 @@
   }
   const popCache = maakCache(12);
   const kleinCache = maakCache(160);
+  const voorspelCache = maakCache(24);      // de pop met elke keuze uit het open paneel, vooraf in middelste detail
   const dpr = () => Math.min(2, Math.max(1, Math.round(w.devicePixelRatio || 1)));
 
   // een persoon als doek, uit de cache of meteen getekend (Persoon.beeldNu, canvasuitgang van de tekenaar)
@@ -245,7 +246,8 @@
       const hoog = popOpties('hoog');
       const klaar = meteenFijn === true ? doekVan(popCache, spec, hoog) : popCache.geef(cacheSleutel(spec, hoog));
       const lod = klaar ? 'hoog' : 'midden';
-      plak(st.pop, klaar || doekVan(popCache, spec, popOpties('midden')));
+      const mid = popOpties('midden');
+      plak(st.pop, klaar || voorspelCache.geef(cacheSleutel(spec, mid)) || doekVan(popCache, spec, mid));
       st.popSleutel = spec.sleutel;
       st.popLod = lod;
       stats.getekend++;
@@ -289,7 +291,33 @@
     if (st.warm < st.voorbeelden.length) {
       doekVan(popCache, P().spec(st.voorbeelden[st.warm++]), popOpties('hoog'));
       planMiniaturen();
+      return;
     }
+    if (voorspel()) planMiniaturen();
+  }
+  // Wat de speler waarschijnlijk hierna kiest: elke keuze in het open paneel (op de computer de vier snelle groepen), als
+  // pop in middelste detail. Een tik daarop hoeft de pop dan alleen nog neer te zetten. Eén per rustmoment, 24 per persoon.
+  function voorspel() {
+    if (st.voorVersie !== st.versie) { st.voorVersie = st.versie; st.voorLijst = null; st.voorN = 0; }
+    if (!st.voorLijst) {
+      const groepen = LIJF_KANT() === 'smal' ? [st.paneel] : SNEL;
+      st.voorLijst = [];
+      for (const g of groepen) if (!KEUZES[g].alleen || KEUZES[g].alleen(st.persoon)) {
+        for (const b of st.el.querySelectorAll(`[data-rij="${g}"] [role="radio"]`)) st.voorLijst.push([g, b.getAttribute('data-w')]);
+      }
+    }
+    const mid = popOpties('midden');
+    while (st.voorN < 24 && st.voorLijst.length) {
+      const [g, v] = st.voorLijst.shift();
+      const q = metKeuze(st.persoon, g, v);
+      if (!q) continue;
+      const spec = P().spec(q), k = cacheSleutel(spec, mid);
+      if (voorspelCache.geef(k) || popCache.geef(cacheSleutel(spec, popOpties('hoog')))) continue;
+      voorspelCache.zet(k, P().beeldNu(spec, mid));
+      st.voorN++;
+      return true;
+    }
+    return false;
   }
   // Sleutel van een miniatuur zonder de persoon telkens schoon te maken: per groep één keer per versie van de persoon
   // de sleutel van "de persoon zonder deze groep", plus de waarde van de tegel.
@@ -469,7 +497,7 @@
       if (vak.__sig !== undefined && vak.__sig !== sig) {
         const rij = vak.querySelector('[data-rij]');
         const focus = rij.contains(document.activeElement);
-        rij.innerHTML = tegelsHtml(groep, p).html;
+        OW.morph(rij, tegelsHtml(groep, p).html);
         if (focus) { const f = rij.querySelector('[tabindex="0"]'); if (f) f.focus({ preventScroll: true }); }
       } else zetGekozen(groep, v);
       vak.__sig = sig;
@@ -513,6 +541,7 @@
 
   function kiesPaneel(g) {
     st.paneel = g;
+    st.voorLijst = null;
     st.rustTot = performance.now() + RUST_NA_TIK;
     for (const t of st.el.querySelectorAll('[data-tab]')) {
       const aan = t.getAttribute('data-tab') === g;
@@ -663,38 +692,16 @@
     }
   }
 
-  // ---------------------------------------------------------------- invoer (pointerdown en keydown met e.code)
+  // ---------------------------------------------------------------- invoer (click en keydown met e.code; pointerdown is
+  // van de minigames). Een veeg door een rij geeft geen click, dus kiest niets.
   function koppel(el) {
-    let druk = null;          // aanraking: tegel aan bij pointerdown, kiezen bij loslaten (een veeg door de rij kiest niets)
-    el.addEventListener('pointerdown', e => {
-      if (e.button) return;
+    el.addEventListener('click', e => {
       const b = e.target.closest('[role="radio"][data-groep]');
-      if (b && el.contains(b)) {
-        if (e.pointerType === 'touch') {
-          druk = { b, x: e.clientX, y: e.clientY, t0: e.timeStamp };
-          b.classList.add('is-druk');
-          const meet = e.timeStamp;
-          naBeeld(() => { stats.tegel.push(Math.round(performance.now() - meet)); });
-        } else tikTegel(b, e.timeStamp);
-        return;
-      }
+      if (b && el.contains(b)) { tikTegel(b, e.timeStamp); return; }
       const tab = e.target.closest('[data-tab]');
       if (tab) { kiesPaneel(tab.getAttribute('data-tab')); return; }
       const km = e.target.closest('[data-kenmerk]');
-      if (km && e.pointerType !== 'touch') { zetKenmerk(km.getAttribute('data-kenmerk')); km.__al = true; }
-    });
-    const los = e => {
-      if (!druk) return;
-      const d = druk; druk = null;
-      d.b.classList.remove('is-druk');
-      if (e.type === 'pointerup' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) tikTegel(d.b, e.timeStamp);
-    };
-    el.addEventListener('pointerup', los);
-    el.addEventListener('pointercancel', los);
-    // klik: alleen voor kenmerken met aanraking of toetsenbord (pointerdown deed de muis al)
-    el.addEventListener('click', e => {
-      const km = e.target.closest('[data-kenmerk]');
-      if (km) { if (km.__al) km.__al = false; else zetKenmerk(km.getAttribute('data-kenmerk')); }
+      if (km) zetKenmerk(km.getAttribute('data-kenmerk'));
     });
     el.addEventListener('keydown', e => {
       const b = e.target.closest && e.target.closest('[role="radio"][data-groep], [role="tab"][data-tab]');
@@ -734,12 +741,12 @@
       st = {
         el: null, pop: null, persoon, nieuw, geschiedenis: [], voorbeelden: P().VOORBEELDEN.slice(), paneel: 'huid', alles: false,
         alleKapsels: false, popSleutel: null, popLod: null, popGepland: false, meetPop: 0, miniGepland: false, rustTot: 0, naamTimer: 0,
-        versie: 0, rest: {}, restVersie: -1, wacht: [], verwerkGepland: false, warm: 0, vbSleutels: P().VOORBEELDEN.map(v => P().sleutel(v)),
+        versie: 0, rest: {}, restVersie: -1, voorVersie: -1, voorLijst: null, voorN: 0, wacht: [], verwerkGepland: false, warm: 0, vbSleutels: P().VOORBEELDEN.map(v => P().sleutel(v)),
         eigenNaam: eigen, gratisTot: nieuw ? nu() + 24 * 3600 * 1000 : null,
         naam: nieuw ? { waarde: bedenkNaam(zaadNu()), auto: true, status: null, voorstel: [] } : { waarde: eigen, auto: false, status: 'eigen', voorstel: [] }
       };
       const doos = document.createElement('div');
-      doos.innerHTML = paginaHtml().html;
+      OW.morph(doos, paginaHtml().html);
       const el = doos.firstElementChild;
       root.append(el);
       st.el = el;
@@ -781,13 +788,13 @@
         st.warm = 0;
         zetPersoon(st.voorbeelden[0]);
         const rij = el.querySelector('[data-rij="voorbeeld"]');
-        rij.innerHTML = vbHtml().html;
+        OW.morph(rij, vbHtml().html);
         werkBij(true);
       });
       p.actie('wbj-alles', (arg, knop) => {
         st.alles = !st.alles;
         const sec = el.querySelector('#wbj-alles');
-        if (st.alles && !sec.childElementCount) { sec.innerHTML = allesHtml().html; for (const v of sec.querySelectorAll('[data-groep-vak]')) v.__sig = undefined; }
+        if (st.alles && !sec.childElementCount) { OW.morph(sec, allesHtml().html); for (const v of sec.querySelectorAll('[data-groep-vak]')) v.__sig = undefined; }
         sec.hidden = !st.alles;
         knop.setAttribute('aria-expanded', st.alles ? 'true' : 'false');
         OW.morph(knop, h`${ico(st.alles ? 'min' : 'plus')}<span>${st.alles ? TK().minder : TK().alles}</span>`.html);

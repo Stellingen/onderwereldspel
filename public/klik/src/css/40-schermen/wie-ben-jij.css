@@ -4,7 +4,7 @@
    De pop is een canvas met een vaste maat (--wbj-pop, gelijk aan POP_H in paginas/wie-ben-jij.js): niets verspringt.
    Alleen transform en opacity bewegen; een gekozen tegel krijgt een messing ring, nooit alleen een kleur. */
 @layer schermen{
-.wbj{--wbj-pop:300px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
+.wbj{--wbj-pop:250px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
   grid-template-areas:"kop" "pop" "vb" "keuzes" "naam" "allesknop" "alles" "actie"}
 .wbj__kop{grid-area:kop;margin:0;align-items:center}
 .wbj__kop h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
@@ -13,7 +13,10 @@
 /* telefoon: de knoppen naast de titel, alleen het icoon (het woord blijft voor schermlezers) */
 @media (width < 640px){
   .wbj__kop{flex-wrap:nowrap;align-items:flex-start}
-  .wbj__kop p{font-size:var(--t-s);line-height:var(--l-s)}
+  .wbj__kop p{display:none}             /* op de telefoon spreekt het scherm voor zich; de ruimte is voor pop en keuzes */
+  .wbj__podium{padding:var(--s-2) var(--s-3) var(--s-2)}
+  .wbj__actie{padding:var(--s-2);gap:var(--s-1)}
+  .wbj__gratis{font-size:var(--t-xs);line-height:var(--l-xs)}
   .wbj__kopknoppen{flex-wrap:nowrap}
   .wbj__kopknoppen .knop{inline-size:var(--raak);padding:0}
   .wbj__kopknoppen .knop span{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

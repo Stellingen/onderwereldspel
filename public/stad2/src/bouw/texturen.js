@@ -23,17 +23,17 @@ function teken(laag, r) {
       rect(0, 0, N, N, 226); for (let i = 0; i < 260; i++) rect(r() * N | 0, r() * N | 0, 1 + (r() < .3), 1, 206 + r() * 36);
       break;
     case LAAG.dak:
-      for (let y = 0; y < N; y += 4) for (let x = 0; x < N; x += 4) { const v = 150 + r() * 50; rect(x, y, 4, 4, v); rect(x, y + 3, 4, 1, v * .62); rect(x + 3, y, 1, 3, v * .62); }
+      for (let y = 0; y < N; y += 4) for (let x = ((y / 4) % 2) * 2; x < N + 4; x += 4) { const v = 196 + r() * 22; rect(x, y, 4, 4, v); rect(x, y + 3, 4, 1, v * .8); rect(x + 3, y, 1, 3, v * .88); }
       break;
     case LAAG.klinker: // keperverband
-      rect(0, 0, N, N, 120);
+      rect(0, 0, N, N, 168);
       for (let y = -4; y < N + 4; y += 2) for (let x = -4; x < N + 4; x += 4) {
-        const k = ((x / 4 + y / 2) | 0) % 2, v = 180 + r() * 50;
+        const k = ((x / 4 + y / 2) | 0) % 2, v = 198 + r() * 26;
         if (k) rect(x + 1, y, 3, 1, v); else rect(x, y, 1, 3, v);
       }
       break;
     case LAAG.tegel: // stoeptegels 30 × 30
-      for (let y = 0; y < N; y += 5) for (let x = 0; x < N; x += 5) { const v = 205 + r() * 25; rect(x, y, 5, 5, v); rect(x, y + 4, 5, 1, v - 50); rect(x + 4, y, 1, 4, v - 50); }
+      for (let y = 0; y < N; y += 5) for (let x = 0; x < N; x += 5) { const v = 214 + r() * 14; rect(x, y, 5, 5, v); rect(x, y + 4, 5, 1, v - 24); rect(x + 4, y, 1, 4, v - 24); }
       break;
     case LAAG.kade:
       rect(0, 0, N, N, 140);

@@ -121,7 +121,7 @@
     return { tier, vip: basis * L.vip, hr: basis * L.hr };
   }
   function lidHtml(t, r) {
-    const duur = ms => OW.tijd.duur(ms);
+    const duur = ms => minutenZin(ms);
     return h`<p class="lidregel">${ico('kroon', 'ico ico--s')}<span>${r.tier === 'vip' ? t.lidVip(duur(r.hr)) : t.lidGratis(duur(r.vip), duur(r.hr))}</span>
       <a class="link" href="/game/jij/lid" data-nav>${t.lidKnop}</a>
       <button type="button" class="knop knop--klein knop--stil" data-actie="aanbod-weg" data-arg="bajes">${t.lidWeg}</button></p>`;

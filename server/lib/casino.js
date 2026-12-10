@@ -419,13 +419,13 @@ function maak({ db, sleutel, log }) {
     return getal(r[0].s);
   }
 
-  async function maakRonde(c, row, saldo, nu, zaad) {
+  async function maakRonde(c, row, saldo, nu, zaad, nts) {
     const z = zaad || await zaadInfo(c, row.zaad_id);
     return {
       ronde_id: row.ronde_id, spel: row.spel, motor: row.spel + '@' + row.motor, soort: row.soort, status: row.status,
       stap: row.stap, zicht: await zichtVan(c, row, nu), stappen: row.eind, getoond: row.getoond_stap,
       inzet: row.inzet, uit: row.status === 'open' ? null : row.uit, x: row.status === 'open' ? null : row.x,
-      tegoed: { wit: saldo.bank, zwart: saldo.zwart }, nog_te_zien: await nogTeZien(c, row.account_id),
+      tegoed: { wit: saldo.bank, zwart: saldo.zwart }, nog_te_zien: nts != null ? nts : await nogTeZien(c, row.account_id),
       zaad: z ? { id: z.id, hash: z.hash, klant_zaad: z.klant_zaad, nonce: row.nonce } : null, t: row.t
     };
   }
@@ -457,7 +457,8 @@ function maak({ db, sleutel, log }) {
   }
 
   // bij een afgeronde ronde: dagtabel, punten en kaart (gratis rondes alleen gratis_uit)
-  async function dagBij(c, row, bp, nu, speeltijdS, sp, rang) {
+  // voor = {verwacht_bp, punten, spPunten}: de dagrij en kaartpunten van vóór deze ronde, als de aanroeper ze al heeft
+  async function dagBij(c, row, bp, nu, speeltijdS, voor, rang) {
     const dag = TIJD.dag(nu);
     if (row.soort === 'gratis') {
       await q(c, `INSERT INTO casino_speler_dag (account_id, dag, gratis_uit) VALUES (?, ?, ?)
@@ -472,14 +473,14 @@ function maak({ db, sleutel, log }) {
     [row.account_id, dag, row.inzet_wit, row.inzet_zwart, row.uit_wit, row.uit_zwart, bp, bp, speeltijdS || 0]);
     // punten: 1 per 0,01 U verwacht verlies, hooguit 30 per dag (07 §3.3)
     if (bp > 0) {
-      const d = await q(c, 'SELECT verwacht_bp, punten FROM casino_speler_dag WHERE account_id = ? AND dag = ?', [row.account_id, dag]);
+      const d = voor ? { verwacht_bp: voor.verwacht_bp + bp, punten: voor.punten }
+        : (await q(c, 'SELECT verwacht_bp, punten FROM casino_speler_dag WHERE account_id = ? AND dag = ?', [row.account_id, dag]))[0];
       const U = Math.floor(E.U(rang));
-      const doel = Math.min(PUNTEN_PER_DAG, Math.floor(getal(d[0].verwacht_bp) / (100 * U)));
-      const erbij = doel - Number(d[0].punten);
+      const doel = Math.min(PUNTEN_PER_DAG, Math.floor(getal(d.verwacht_bp) / (100 * U)));
+      const erbij = doel - Number(d.punten);
       if (erbij > 0) {
         await q(c, 'UPDATE casino_speler_dag SET punten = punten + ? WHERE account_id = ? AND dag = ?', [erbij, row.account_id, dag]);
-        const r = await q(c, 'SELECT punten FROM casino_speler WHERE account_id = ?', [row.account_id]);
-        const p = Number(r[0].punten) + erbij;
+        const p = (voor ? voor.spPunten : Number((await q(c, 'SELECT punten FROM casino_speler WHERE account_id = ?', [row.account_id]))[0].punten)) + erbij;
         let kaart = 0;
         for (let i = 0; i < KAART_GRENZEN.length; i++) if (p >= KAART_GRENZEN[i]) kaart = i;
         await q(c, 'UPDATE casino_speler SET punten = ?, kaart = ? WHERE account_id = ?', [p, kaart, row.account_id]);
@@ -513,7 +514,7 @@ function maak({ db, sleutel, log }) {
     row.toestand = null;
     // verwacht verlies alleen voor wat echt gespeeld is: Mijnenveld zonder open vakje telt niet (10 §5)
     const bp = row.spel === 'mijnenveld' && t.open && t.open.length === 0 && t.uit === t.inzet ? 0 : (extra.bp || 0);
-    await dagBij(c, row, bp, nu, extra.speeltijdS || 0, null, extra.rang);
+    await dagBij(c, row, bp, nu, extra.speeltijdS || 0, extra.voor || null, extra.rang);
   }
 
   async function schrijfRij(c, row) {
@@ -629,7 +630,11 @@ function maak({ db, sleutel, log }) {
       }
 
       // open rondes: één per spel; geen nieuwe ronde terwijl er een vlucht in de lucht is
-      const open = (await q(c, `SELECT ${KOL} FROM casino_ronde WHERE account_id = ? AND status = 'open' FOR UPDATE`, [acc.id])).map(rijNaar);
+      // open rondes en afgeronde die nog niet bekeken zijn, in één keer
+      const lijst = (await q(c, `SELECT ${KOL} FROM casino_ronde WHERE account_id = ? AND open_slot = 1
+        UNION ALL SELECT ${KOL} FROM casino_ronde WHERE account_id = ? AND te_zien = 1`, [acc.id, acc.id])).map(rijNaar);
+      const open = lijst.filter(o => o.status === 'open');
+      const teZien = lijst.filter(o => o.status === 'klaar');
       for (const o of open) await hvBij(c, o, saldo, nu);
       const nogOpen = open.filter(o => o.status === 'open');
       const zelfde = nogOpen.find(o => o.spel === spel);
@@ -719,7 +724,8 @@ function maak({ db, sleutel, log }) {
         [JSON.stringify(tempo), JSON.stringify(kras), JSON.stringify(g.lim), g.wacht ? JSON.stringify(g.wacht) : null, acc.id]);
 
       if (mt.status === 'klaar') {
-        await rekenAf(c, row, mt, saldo, nu, { bp: inz.bp, speeltijdS, rang: t.rang });
+        await rekenAf(c, row, mt, saldo, nu, { bp: inz.bp, speeltijdS, rang: t.rang,
+          voor: { verwacht_bp: dag.verwacht_bp, punten: dag.punten, spPunten: Number(sp.punten) } });
       } else {
         await zetSaldo(c, acc.id, saldo, nu);
         row.toestand = { m: mt };
@@ -730,7 +736,12 @@ function maak({ db, sleutel, log }) {
         }
       }
       // oudere, niet bekeken rondes van dit spel zijn nu bekeken (09 §3.6)
-      await q(c, `UPDATE casino_ronde SET getoond_stap = eind, antwoord = NULL WHERE account_id = ? AND spel = ? AND te_zien = 1`, [acc.id, spel]);
+      if (teZien.some(o => o.spel === spel)) {
+        await q(c, `UPDATE casino_ronde SET getoond_stap = eind, antwoord = NULL WHERE account_id = ? AND spel = ? AND te_zien = 1`, [acc.id, spel]);
+      }
+      // hvBij kan hierboven een vlucht afgesloten hebben: die telt dan ook mee als nog te zien
+      const nts = teZien.filter(o => o.spel !== spel).reduce((x, o) => x + o.uit, 0)
+        + open.filter(o => o.status === 'klaar' && o.spel !== spel).reduce((x, o) => x + o.uit, 0) + (row.status === 'klaar' ? row.uit : 0);
       await q(c, `INSERT INTO casino_ronde (account_id, ronde_id, spel, motor, zaad_id, nonce, verzoek_hash, soort, inzet, inzet_wit, inzet_zwart,
           uit, uit_wit, uit_zwart, x, keuze, acties, stap, getoond_stap, eind, toestand, antwoord, status, saldo_wit_na, saldo_zwart_na, t, klaar_op)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -739,7 +750,7 @@ function maak({ db, sleutel, log }) {
         row.getoond_stap, row.eind, row.toestand == null ? null : JSON.stringify(row.toestand), row.antwoord || null, row.status,
         row.saldo_wit_na, row.saldo_zwart_na, new Date(row.t), row.klaar_op == null ? null : new Date(row.klaar_op)]);
       return {
-        ronde: await maakRonde(c, row, saldo, nu, { id: z.actief.id, hash: z.actief.zaad_hash, klant_zaad: z.actief.klant_zaad }),
+        ronde: await maakRonde(c, row, saldo, nu, { id: z.actief.id, hash: z.actief.zaad_hash, klant_zaad: z.actief.klant_zaad }, nts),
         herhaald: false
       };
     });

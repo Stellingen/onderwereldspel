@@ -253,7 +253,7 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
       taken.push(() => {
         if (r.bodem && !bodem) {
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.bodem.p, 3)); g.setIndex(r.bodem.i);
-          bodem = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x3c3a36 })); bodem.matrixAutoUpdate = false; bodem.renderOrder = -0.5; groep.add(bodem);
+          bodem = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x3c3a36 })); bodem.matrixAutoUpdate = false; bodem.frustumCulled = false;   // altijd getekend: ook bij het opwarmen gecompileerd bodem.renderOrder = -0.5; groep.add(bodem);
         }
         st.laden.v++; return 0;
       });

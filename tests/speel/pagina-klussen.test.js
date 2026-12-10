@@ -75,7 +75,7 @@ test('lijst: Kan nu standaard, Alles met de volgende rangen ingeklapt, keuze ont
     try {
       const uit = await page.evaluate(() => ({
         titel: document.title, h1: document.querySelectorAll('#pagina h1').length,
-        knop: [...document.querySelectorAll('.schakel button')].map(b => [b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('aria-pressed')]),
+        knop: [...document.querySelectorAll('.schakel button')].map(b => [b.innerText.replace(/\s+/g, ' ').trim(), b.getAttribute('aria-pressed')]),
         scroll: [document.documentElement.scrollWidth, innerWidth], fouten: OW.fouten.length,
         kans: [...document.querySelectorAll('.klus-rij .rij__meta b')].map(b => b.textContent)
       }));
@@ -181,7 +181,7 @@ test('een klus die niet kan zegt waarom, met het tekort: te weinig energie', asy
     const { context, page, fouten } = await open(acc, { breed });
     try {
       // Kan nu is leeg: één zin met wanneer het weer kan en een knop
-      const leeg = await page.textContent('.klus-lijsten .leeg');
+      const leeg = await page.innerText('.klus-lijsten .leeg');
       assert.match(leeg.replace(/\s+/g, ' '), /Nu kun je geen klus doen Genoeg energie voor je goedkoopste klus over \d+:\d\d\./);
       await page.click('.schakel button[data-arg="alles"]');
       await page.waitForSelector('[data-vak="klus-bedelen"] .klus-rij');
@@ -233,6 +233,7 @@ test('einde te snel (422): de uitslag staat toch in het blad, met de reden, en d
     assert.ok(na.xp > voor.xp, 'XP erbij');
     assert.equal(na.hud, String(na.energie));
     assert.equal(na.fouten, 0);
-    assert.deepEqual(fouten, []);
+    // de browser meldt het antwoord 422 zelf in de console; dat is hier de bedoeling
+    assert.deepEqual(fouten.filter(f => !/status of 422/.test(f)), []);
   } finally { await context.close(); }
 });
