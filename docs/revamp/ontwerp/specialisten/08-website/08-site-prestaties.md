@@ -3,7 +3,8 @@
 Gelezen: BRIEF, koers, inventaris 08 (§1.3), concept 08 (§1 tot §3, "Hoe we testen"), 02-techniek §2 en §9 tot §10,
 specialisten 02/01 (bundel en cache), 02/09 (webprestaties), 03/03 (typografie), 03/05 (iconen en illustratie),
 `public/index.html`, `server.js:337-422`, `lp-views.js`, `lp-home.js`, `lp.css`, en de bestanden in `public/`.
-Eén meting van `/` op de lokale server (zie §2.1). Niets geregistreerd, geen code veranderd.
+Eén meting van `/` op de lokale server (zie §2.1). Niets geregistreerd, geen code veranderd. Bronnen staan bij elk punt
+in §1 (titel en link). De lengte boven 220 regels komt van de budgettabel en de meetcode.
 
 ## 1. Beste praktijk, toegespitst op deze site
 
@@ -270,20 +271,3 @@ geen externe hosts; HTML `no-cache` met ETag; het inlogscript pas bij de eerste 
 5. **Clips alleen vanzelf afspelen op 4G zonder Save-Data en zonder verminderde beweging; anders een knop. AV1 alleen
    als hij echt kleiner is.** Advies: ja. Risico als niet: bezoekers met een databundel betalen voor clips die ze niet
    vroegen, en moderne browsers halen nu bij twee clips het grootste bestand.
-
-## Bronnen
-
-- Lighthouse, Throttling: https://raw.githubusercontent.com/GoogleChrome/lighthouse/HEAD/docs/throttling.md
-- web.dev, Extract critical CSS: https://web.dev/articles/extract-critical-css
-- web.dev, Optimize resource loading with the Fetch Priority API: https://web.dev/articles/fetch-priority
-- web.dev, Optimize Largest Contentful Paint: https://web.dev/optimize-lcp/
-- web.dev, Image performance: https://web.dev/learn/performance/image-performance
-- web.dev, Lazy loading video: https://web.dev/articles/lazy-loading-video
-- web.dev, Video performance: https://web.dev/learn/performance/video-performance
-- web.dev, Best practices for fonts: https://web.dev/articles/font-best-practices
-- Chrome for Developers, Prerender pages in Chrome: https://developer.chrome.com/docs/web-platform/prerender-pages
-- MDN, Speculation Rules API: https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API
-- Chrome for Developers, Enabling bfcache for Cache-Control: no-store: https://developer.chrome.com/docs/web-platform/bfcache-ccns
-- web.dev, Back/forward cache: https://web.dev/bfcache
-- web.dev, Use Lighthouse for performance budgets: https://web.dev/articles/use-lighthouse-for-performance-budgets
-- Chrome for Developers, Early Hints: https://developer.chrome.com/docs/web-platform/early-hints
