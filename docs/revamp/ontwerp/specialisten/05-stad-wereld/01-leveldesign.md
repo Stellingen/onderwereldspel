@@ -180,14 +180,9 @@ van De Sloop, steiger onder de Zwaanbrug, Kaapse haven bij laag water, bouwkeet 
 **Bij de lancering**: de hele kaartvorm (wegen, water, bruggen, blokken uit het bouwscript), alle 14 wijken met een kern op de
 norm, 60 deuren, alle bakens. Blokken buiten de kernen zijn goedkoop (bouwscript met `zaad`); het dure handwerk staat in de kernen.
 **Gereserveerd binnen de rand**, in de wereld een bouwplaats met hekken en kranen (geen tekst "nog niet"; over het hek klimmen
-mag en levert soms een koffer op):
-
-| Gebied | Opent | Wat erbij komt |
-|---|---|---|
-| Rangeerterrein, Stationskwartier noord (±5 ha) | update 1 | remise en tram, start van een straatrace, 2 plekken |
-| Overkant west, loodsen (±5 ha) | update 2 | Werfterrein: stadsevenementen, nachtmarkt |
-| Rijnstad-Zuid | groeit bij aankoop (bestaand) | panden van spelers |
-| Polderveld voor VIP | nooit binnen; platform alleen in de klus `jet` | |
+mag en levert soms een koffer op): **rangeerterrein** Stationskwartier noord (±5 ha, update 1: remise, rijdbare tram, start van
+een straatrace, 2 plekken) en **Overkant west** (±5 ha, update 2: Werfterrein voor stadsevenementen en een nachtmarkt).
+Rijnstad-Zuid groeit bij aankoop (bestaand). Polderveld blijft voor VIP dicht; het platform alleen in de klus `jet`.
 
 Geen stadsdeel dicht voor VIP: de stapsgewijze opening gebruiken we voor inhoud (lijn B na A2, lijn C na B2), niet voor ruimte.
 

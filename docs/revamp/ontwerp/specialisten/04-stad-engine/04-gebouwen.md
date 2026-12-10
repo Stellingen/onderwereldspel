@@ -233,16 +233,10 @@ Kleinere keuzes zonder discussie: kantoortorens 4,0 m per laag en stramien 2,0 (
 en 05, hoekpanden altijd met zijgevel.
 
 ## Bronnen
-- Müller, Wonka, Haegler, Ulmer, Van Gool, *Procedural Modeling of Buildings* (SIGGRAPH 2006): https://course.ccs.neu.edu/cs5150f13/readings/muller_buildings.pdf
-- Wonka, Wimmer, Sillion, Ribarsky, *Instant Architecture* (SIGGRAPH 2003): https://www.cg.tuwien.ac.at/research/vr/instantarchitecture/instant_architecture.pdf
-- Van Dongen, *Interior Mapping* (2008) en toelichting: https://joostdevblog.blogspot.com/2018/09/interior-mapping-real-rooms-without.html
-- Burgess, *Modular Level Design for Skyrim* (GDC 2013): https://www.slideshare.net/JoelBurgess/gdc2013-kit-buildingfinal
-- London, *Modular Level Kit Design Considerations*: https://ianlondon.github.io/posts/modular-level-kit-geometry
-- *How Townscaper Works* (Stålberg): https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making
-- Frozenbyte, *Tile Textures and Trimsheets*: https://wiki.frozenbyte.com/index.php/3D_Asset_Workflow:_Tile_Textures_and_Trimsheets
-- three.js, *BatchedMesh*: https://threejs.org/docs/pages/BatchedMesh.html en forum *InstancedMesh vs BatchedMesh*: https://discourse.threejs.org/t/how-to-choose-between-instancedmesh-and-batchedmesh/81221
-- *Performance and optimization for Cities: Skylines assets*: https://comradeintense.github.io/assetoptimization
-- Grachtenmuseum, *Architecture in the canal district*: https://grachten.museum/en/?p=5673
-- Gemeente Utrecht, *Werk aan de werf* (2008): https://erfgoed.utrecht.nl/fileadmin/uploads/documenten/zz-erfgoed/publicaties/folders-cultuurhistorie/Publieksbrochure_Werk_aan_de_werf_december_2008_NL_1_.pdf
-- Bouwbesluit, vrije doorgang 0,85 × 2,3 m: https://omgevingsweb.nl/vragen/afdeling-43-vrije-doorgang-nieuwbouw-moeten-alle-toegangen-t/
-- Rotterdam Woont, *Parkflat* (1958): https://rotterdamwoont.nl/app/uploads/2018/01/3.1958.1-projectblad-Parkflat-3.pdf
+- Müller e.a., *Procedural Modeling of Buildings* (2006): https://course.ccs.neu.edu/cs5150f13/readings/muller_buildings.pdf · Wonka e.a., *Instant Architecture* (2003): https://www.cg.tuwien.ac.at/research/vr/instantarchitecture/instant_architecture.pdf
+- Van Dongen, *Interior Mapping*: https://joostdevblog.blogspot.com/2018/09/interior-mapping-real-rooms-without.html · *How Townscaper Works*: https://www.gamedeveloper.com/game-platforms/how-townscaper-works-a-story-four-games-in-the-making
+- Burgess, *Modular Level Design for Skyrim* (GDC 2013): https://www.slideshare.net/JoelBurgess/gdc2013-kit-buildingfinal · London, *Modular Level Kit Design Considerations*: https://ianlondon.github.io/posts/modular-level-kit-geometry
+- Frozenbyte, *Tile Textures and Trimsheets*: https://wiki.frozenbyte.com/index.php/3D_Asset_Workflow:_Tile_Textures_and_Trimsheets · *Cities: Skylines asset optimization*: https://comradeintense.github.io/assetoptimization
+- three.js *BatchedMesh*: https://threejs.org/docs/pages/BatchedMesh.html · forum *InstancedMesh of BatchedMesh*: https://discourse.threejs.org/t/how-to-choose-between-instancedmesh-and-batchedmesh/81221
+- Grachtenmuseum, *Architecture in the canal district*: https://grachten.museum/en/?p=5673 · Rotterdam Woont, *Parkflat* (1958): https://rotterdamwoont.nl/app/uploads/2018/01/3.1958.1-projectblad-Parkflat-3.pdf
+- Gemeente Utrecht, *Werk aan de werf* (2008): https://erfgoed.utrecht.nl/fileadmin/uploads/documenten/zz-erfgoed/publicaties/folders-cultuurhistorie/Publieksbrochure_Werk_aan_de_werf_december_2008_NL_1_.pdf · Bouwbesluit vrije doorgang: https://omgevingsweb.nl/vragen/afdeling-43-vrije-doorgang-nieuwbouw-moeten-alle-toegangen-t/
