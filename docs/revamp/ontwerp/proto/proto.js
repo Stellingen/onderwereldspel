@@ -62,7 +62,7 @@
 
   async function laad() {
     const [a, b] = await Promise.all([fetch('iconen.svg').then(r => r.text()), fetch('beeld.svg').then(r => r.text())]);
-    const box = document.createElement('div'); box.hidden = true; box.innerHTML = a + b; document.body.prepend(box);
+    const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; box.innerHTML = a + b; document.body.prepend(box);
     const main = document.querySelector('main');
     const app = document.createElement('div'); app.className = 'app';
     app.innerHTML = zij + `<div class="app__kolom">${hud}</div>`;
