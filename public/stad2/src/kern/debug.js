@@ -26,7 +26,7 @@ export function maakDebug({ laag, meten, lus, renderer, extra }) {
           `programma's ${i.programs.length} · geometrieën ${i.memory.geometries} · texturen ${i.memory.textures}\n` +
           `GPU (eigen telling) ${mb(meten.gpuSom())} MB · heap ${heap}\n` +
           `systemen p50/p95 ms: speler ${rij('speler-teken')} · camera ${rij('camera')} · tekenen ${rij('tekenen')}\n` +
-          `speler ${x.speler} · tijd ${x.tijd}`;
+          `speler ${x.speler} · tijd ${x.tijd}` + (x.chunks ? `\nchunks ${x.chunks}` : "");
       },
     },
   };

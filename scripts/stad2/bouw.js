@@ -362,7 +362,11 @@ async function bouw(opties = {}) {
   // ------------------------------------------------------------------ per chunk verdelen
   const midTri = t => [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3];
   const chunkOp = p => per.get(ckey(...chunkVan(p[0], p[1])));
-  const grondVert = (gb, p, y, k, t) => gb.vert(p[0], y, p[1], [0, 1, 0], k, t);
+  // grondpunten per bouwer delen (zelfde plek, hoogte, laag en kleur): scheelt ±60% vertices in m
+  const grondVert = (gb, p, y, k) => {
+    const c = gb._cache || (gb._cache = new Map()), key = `${p[0].toFixed(3)},${p[1].toFixed(3)},${y},${gb._laag},${k.r},${k.g},${k.b}`;
+    let i = c.get(key); if (i === undefined) { i = gb.vert(p[0], y, p[1], [0, 1, 0], k); c.set(key, i); } return i;
+  };
   const kleurCache = new Map(); const kl = h => { if (!kleurCache.has(h)) kleurCache.set(h, kleur(h)); return kleurCache.get(h); };
   // wegdek (hoogteverloop: AO 0,8 langs gevels zit al in de stoep-kleur, hier alleen de band)
   // voor het vloer-raster: elke driehoek in elke chunk die hij raakt (randen van 2 m marge)

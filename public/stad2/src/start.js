@@ -19,7 +19,9 @@ import { maakLut } from './beeld/lut.js';
 import { maakTegels, maakRuit } from './bouw/texturen.js';
 import { maakMaterialen } from './bouw/materialen.js';
 import { maakBotsing } from './wereld/botsing.js';
-import { bouwStraat, hoogteOp } from './proef/straat.js';
+import { bouwStraat, hoogteOp as straatHoogte } from './proef/straat.js';
+import { maakVloer } from './wereld/vloer.js';
+import { maakWereld } from './wereld/wereld.js';
 import { maakSpeler } from './proef/speler.js';
 import { maakInvoer } from './invoer/invoer.js';
 import { maakKnoppen } from './invoer/knoppen.js';
@@ -34,6 +36,7 @@ function melder() {
   return { toon(t) { el.textContent = t; el.hidden = false; }, verberg() { el.hidden = true; } };
 }
 
+const S2_LADEN = { ms: 0 };
 export async function start() {
   const telefoon = matchMedia('(pointer: coarse)').matches;
   const aanraak = telefoon || navigator.maxTouchPoints > 0;
@@ -65,21 +68,36 @@ export async function start() {
   const tex = { tegels: maakTegels(), ruit: maakRuit(), omgeving: lucht.omgeving };
   meten.gpu('tegels', tex.tegels.userData.bytes); meten.gpu('ruit', tex.ruit.userData.bytes);
   const mat = maakMaterialen(U, tex);
-  const bots = maakBotsing();
-  const straat = bouwStraat({ scene, mat, bots, meten });
-  straat.proxy.visible = false; R.schaduwAlleen.push(straat.proxy);
-
-  // plek: bewaard in deze sessie of de start van de proefstraat
+  // wereld: de wijk uit de pijplijn (E2, standaard) of de proefstraat van E1 (?wereld=straat)
+  const metStraat = Q.get('wereld') === 'straat';
+  const vloer = metStraat ? null : maakVloer();
+  const bots = maakBotsing({ vloer });
+  let straat = null, wereld = null, spRef = null, hoogteOp;
   const opslagStand = (() => { try { return JSON.parse(sessionStorage.getItem('stad2.plek') || localStorage.getItem('stad2.plek') || 'null'); } catch { return null; } })();
-  const beginPlek = opslagStand?.pos && Number.isFinite(opslagStand.pos.x) && !Q.has('opnieuw')
-    ? { x: opslagStand.pos.x, z: opslagStand.pos.z, ry: opslagStand.pos.ry || 0 } : straat.start;
+  let beginPlek;
+  if (metStraat) {
+    straat = bouwStraat({ scene, mat, bots, meten });
+    straat.proxy.visible = false; R.schaduwAlleen.add(straat.proxy);
+    hoogteOp = straatHoogte;
+    beginPlek = straat.start;
+  } else {
+    wereld = maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots, U, bus, basis: 'chunks/', route: Q.get('route') });
+    hoogteOp = (x, z) => wereld.hoogteOp(x, z, spRef ? spRef.agent.y : 0.3);
+    const r = await fetch('chunks/kaart.json', { cache: 'no-cache' }); const k = await r.json();
+    beginPlek = { ...k.start };
+    if (Q.has('x') && Q.has('z')) beginPlek = { x: +Q.get('x'), z: +Q.get('z'), ry: +(Q.get('ry') || 0) };
+  }
+  if (opslagStand?.pos && Number.isFinite(opslagStand.pos.x) && !Q.has('opnieuw') && (opslagStand.pos.deel === (metStraat ? 'proef' : 'ams')))
+    beginPlek = { x: opslagStand.pos.x, z: opslagStand.pos.z, ry: opslagStand.pos.ry || 0 };
+  if (wereld) S2_LADEN.ms = await wereld.laad(beginPlek);
   const sp = maakSpeler({ scene, mat, bots, hoogteOp, start: beginPlek, meten });
+  spRef = sp;
   if (stand.schaduwElkBeeld) { sp.mesh.castShadow = true; sp.blobAan = false; }
 
   const knoppenUI = maakKnoppen(laag, aanraak);
   const invoer = maakInvoer({ canvas, laag, lus, inst, aanraak, knoppenUI });
   const cam = maakCamera({ bots, hoogteOp, inst, bus, aanraak });
-  const opslag = maakOpslag({ lees: () => ({ pos: { x: +sp.nu.x.toFixed(2), y: +sp.nu.y.toFixed(2), z: +sp.nu.z.toFixed(2), ry: +sp.ry.toFixed(3), deel: 'ams', binnen: null }, cam: cam.huidige }) });
+  const opslag = maakOpslag({ lees: () => ({ pos: { x: +sp.nu.x.toFixed(2), y: +sp.nu.y.toFixed(2), z: +sp.nu.z.toFixed(2), ry: +sp.ry.toFixed(3), deel: metStraat ? 'proef' : 'ams', binnen: null }, cam: cam.huidige }) });
   const richtstip = document.createElement('div'); richtstip.className = 's2-richtstip'; richtstip.hidden = true; laag.appendChild(richtstip);
   const pauzeEl = document.createElement('div'); pauzeEl.className = 's2-pauze'; pauzeEl.hidden = true; pauzeEl.dataset.knop = 'verder';
   pauzeEl.innerHTML = '<p>Pauze</p><p class="s2-klein">Tik of klik om verder te spelen.</p>'; laag.appendChild(pauzeEl);
@@ -112,10 +130,11 @@ export async function start() {
   }
 
   // ---- doorkijk in de bovenstand: voorgecompileerde tweede versie van opaak en glas ----
-  const doorkijkObj = [straat.opaak, straat.glas, ...straat.props.filter(p => p.userData.doorkijk)];
+  const doorkijkObj = straat ? [straat.opaak, straat.glas, ...straat.props.filter(p => p.userData.doorkijk)] : [];
   let doorkijkAan = null;
   function zetDoorkijk(aan) {
     if (aan === doorkijkAan) return; doorkijkAan = aan;
+    wereld?.zetDoorkijk(aan);
     for (const o of doorkijkObj) o.material = o.material === mat.glas || o.material === mat.glasDoorkijk ? (aan ? mat.glasDoorkijk : mat.glas) : (aan ? mat.opaakDoorkijk : mat.opaak);
   }
   const _ndc = new THREE.Vector3();
@@ -163,6 +182,7 @@ export async function start() {
     const aspect = innerWidth / innerHeight;
     cam.beeld(dt, sp, invoer.neemKijk(), aspect, R.spelpx, invoer);
     naCamera();
+    if (wereld) { wereld.zetFocus(sp.teken, { x: sp.vx, z: sp.vz }); wereld.zetCamera(cam.camera); }
     sp.zichtbaar = !cam.st.spelerVerborgen; sp.mesh.visible = sp.zichtbaar;
     richtstip.hidden = !(cam.huidige === 'eerste' && !cam.inOvergang);
     const boven = cam.huidige === 'boven' || (cam.st.overgang && (cam.st.overgang.van === 'boven' || cam.st.overgang.naar === 'boven'));
@@ -185,8 +205,10 @@ export async function start() {
   const debug = maakDebug({ laag, meten, lus, renderer: R, extra: () => ({
     stand: stand.naam + (viaSoftware ? ' (software)' : ''), camera: cam.huidige + (cam.inOvergang ? ' (overgang)' : ''),
     speler: `${sp.nu.x.toFixed(1)}, ${sp.nu.z.toFixed(1)} · ${Math.hypot(sp.vx, sp.vz).toFixed(1)} m/s`, tijd: tijdToestand.uur.toFixed(1) + ' uur',
+    chunks: wereld ? (i => `n ${i.n} · m ${i.m} · a ${i.a} · in de lucht ${i.inDeLucht} · worker p95 ${wereld.werkerP95('n')} ms · ${i.route}`)(wereld.info()) : '',
   }) });
   systemen.voeg(debug.systeem);
+  if (wereld) systemen.voeg(wereld.systeem);
 
   // ---- opwarmen: alle programma's achter het laadscherm (04 §2.4 stap 5) ----
   function opwarmen() {
@@ -219,7 +241,7 @@ export async function start() {
 
   // beginstand van de camera: staande telefoon boven, liggend en desktop derde (onthouden per apparaat)
   const beginCam = ['boven', 'derde', 'eerste'].includes(Q.get('cam')) ? Q.get('cam') : cam.standaard(innerWidth / innerHeight);
-  cam.st.kijkYaw = sp.ry; cam.st.bovenYaw = cam.st.bovenYawDoel = THREE.MathUtils.degToRad(200);   // over de gracht heen naar de zuidkant
+  cam.st.kijkYaw = sp.ry; cam.st.bovenYaw = cam.st.bovenYawDoel = THREE.MathUtils.degToRad(metStraat ? 200 : 15);   // proefstraat: over de gracht; wijk: naar het noorden (zonkant van de gevels)
   cam.stand(beginCam, { direct: true });
   const opwarmMs = opwarmen();
   zetTijd(tijdToestand.uur);
@@ -228,7 +250,7 @@ export async function start() {
   meten.nieuwBeeld(); meten.resetMax();
 
   const S2 = {
-    versie: 'E1', stand, standNaam, telefoon, aanraak, viaSoftware, crash: cw,
+    versie: 'E2', wereld, vloer, laadMs: S2_LADEN.ms, stand, standNaam, telefoon, aanraak, viaSoftware, crash: cw,
     THREE, scene, lus, meten, bus, systemen, inst, renderer: R, cam, speler: sp, licht, invoer, opslag, straat, bots, mat, lut, lucht,
     context: contextWacht, programmasBasis, opwarmMs, PROGRAMMA_PLAFOND,
     systeem: s => systemen.voeg(s),
@@ -237,7 +259,7 @@ export async function start() {
       const i = R.renderer.info;
       return { programs: i.programs.length, geometries: i.memory.geometries, textures: i.memory.textures, beeld: { ...meten.beeld }, max: { ...meten.max },
         maat: { w: R.maat.w, h: R.maat.h, k: R.maat.k, rtW: R.maat.rtW, rtH: R.maat.rtH }, camera: cam.huidige, overgang: cam.inOvergang,
-        gpuMB: +(meten.gpuSom() / 1048576).toFixed(2), uur: tijdToestand.uur, chunk: straat.driehoeken, panden: straat.panden };
+        gpuMB: +(meten.gpuSom() / 1048576).toFixed(2), uur: tijdToestand.uur, chunk: straat?.driehoeken, panden: straat?.panden, wereld: wereld?.info() };
     },
   };
   window.S2 = S2;

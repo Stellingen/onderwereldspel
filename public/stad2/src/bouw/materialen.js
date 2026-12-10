@@ -52,6 +52,19 @@ const MIST_FRAG = `
 const TOON = `float s2nl = dot( geometryNormal, directLight.direction );
 	float dotNL = mix( clamp( ( s2nl + 0.2 ) / 1.2, 0.0, 1.0 ), smoothstep( 0.0, 0.12, s2nl ), uToon );`;
 
+// nachtkaart (04 §5.5): grond direct, gevels op xz + N·0,5 en zwakker met de hoogte (exp(−(y − 0,5)/3)); 6 trappen met
+// 4 × 4-Bayer op het wereldraster (8 per meter), zodat de lichtvlek pixelig blijft zoals de rest
+const NACHT = `
+	if ( uNachtAan > 0.5 && uLampen > 0.0 ) {
+		vec3 s2N = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
+		vec2 s2p = vS2Wereld.xz + s2N.xz * 0.5;
+		vec4 s2nk = texture2D( tNacht, s2p / 512.0 );
+		float s2h = exp( -max( vS2Wereld.y - 0.5, 0.0 ) / 3.0 );
+		vec2 s2c = floor( vS2Wereld.xz * 8.0 + vec2( vS2Wereld.y * 8.0 ) );
+		vec2 s2q = mod( s2c, 4.0 ); float s2b = mod( s2q.x * 2.0 + s2q.y * 3.0 + floor( s2q.x * .5 ) * 5.0 + floor( s2q.y * .5 ) * 7.0, 16.0 ) / 16.0;
+		float s2i = floor( s2nk.a * s2h * 6.0 + s2b ) / 6.0;
+		totalEmissiveRadiance += diffuseColor.rgb * normalize( s2nk.rgb + 1e-4 ) * s2i * uLampen * 3.2;
+	}`;
 function opaakShader(U, tegels, doorkijk, toon) {
   return sh => {
     Object.assign(sh.uniforms, U, { tTegels: { value: tegels }, uToon: toon });
@@ -59,10 +72,10 @@ function opaakShader(U, tegels, doorkijk, toon) {
       .replace('#include <common>', '#include <common>' + VERT_PARS)
       .replace('#include <project_vertex>', '#include <project_vertex>' + VERT_MAIN);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2DArray tTegels; uniform float uToon, uLampen;' + FRAG_PARS)
+      .replace('#include <common>', '#include <common>\nuniform sampler2DArray tTegels; uniform sampler2D tNacht; uniform float uToon, uLampen, uNachtAan;' + FRAG_PARS)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (doorkijk ? DOORKIJK : ''))
       .replace('#include <map_fragment>', 'diffuseColor.rgb *= texture( tTegels, vec3( vS2Uv, vS2Laag + 0.5 ) ).rgb;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vS2Masker * uLampen * 4.0;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vS2Masker * uLampen * 4.0;' + NACHT)
       .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', TOON))
       .replace('#include <fog_fragment>', MIST_FRAG);
   };
@@ -107,7 +120,7 @@ export function maakMaterialen(U, tex) {
   };
 
   const water = new THREE.ShaderMaterial({
-    uniforms: { ...U, uDiep: { value: new THREE.Color('#14261f') } },
+    uniforms: { ...U, uDiep: { value: new THREE.Color('#1f3c3e') } },
     vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader: `uniform vec3 uDiep, uLuchtHor, uLuchtTop, uZonKleur; uniform float uTijd, uLampen; varying vec3 vW; ${MIST_PARS}
       void main(){ vec2 p = floor(vW.xz * 8.) / 8.;   // golfjes op het pixelraster (16 texels/m ÷ 2)
@@ -115,7 +128,7 @@ export function maakMaterialen(U, tex) {
         vec3 n = normalize(vec3(sin(p.x*1.7+t)*.05+sin(p.y*2.3-t*1.3)*.04+sin((p.x+p.y)*4.1)*.02, 1., cos(p.y*1.9+t*.8)*.05+sin(p.x*3.1-p.y*.7)*.03));
         vec3 v = normalize(cameraPosition - vW); float fr = .06 + .94 * pow(1. - max(dot(n, v), 0.), 4.);
         vec3 refl = reflect(-v, n); vec3 sky = mix(uLuchtHor, uLuchtTop, clamp(refl.y * 1.6, 0., 1.));
-        vec3 c = mix(uDiep, sky * .42, fr * .65); c += uZonKleur * pow(max(dot(refl, uZon), 0.), 180.) * 0.45;
+        vec3 c = mix(uDiep, sky * .5, .16 + fr * .6);   // ook recht van boven een zweem lucht: water blijft water c += uZonKleur * pow(max(dot(refl, uZon), 0.), 180.) * 0.45;
         vec3 mk; float f = s2Mist(vW, mk); gl_FragColor = vec4(mix(c, mk, f), 1.); }`,
   });
 

@@ -57,7 +57,7 @@ const beelden = (page, n) => page.evaluate(n => new Promise(ok => { const doel =
 test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (geen afhankelijkheid van het project; zie eindverslag E1)', timeout: 900000 }, async t => {
   const server = await vrijePoort();
   const browser = await pw.chromium.launch({ args: ARGS });
-  const basis = `http://127.0.0.1:${server.poort}/stad2/stad.html?software=1&opnieuw=1`;
+  const basis = `http://127.0.0.1:${server.poort}/stad2/stad.html?software=1&opnieuw=1&wereld=straat`;
   const verslag = {};
   t.after(async () => { await browser.close(); await server.close(); console.log('# stad2 E1 metingen ' + JSON.stringify(verslag)); });
 

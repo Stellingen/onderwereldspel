@@ -79,7 +79,7 @@ export function maakRenderer({ canvas, gl, meten, stand, telefoon, lut }) {
   const vang = { vraag: null, klaar: null };
   const r = {
     renderer, rt, post, maat, pas, gl,
-    schaduwAlleen: [],
+    schaduwAlleen: new Set(),
     naHerstel() { omwikkelSchaduw(); renderer.info.autoReset = false; renderer.shadowMap.needsUpdate = false; },
     zetStand(s) { stand = s; maat.wacht = true; maat.wachtSinds = -1e9; },
     get spelpx() { return maat; },

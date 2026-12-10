@@ -45,11 +45,14 @@ function bouwN(kop, buf) {
   const props = {}, pdv = new DataView(buf[kop.props.off].buffer, buf[kop.props.off].byteOffset, buf[kop.props.off].byteLength);
   const lijst = [];
   for (let i = 0; i < kop.props.n; i++) lijst.push(F.leesInstance(pdv, i * 12, [kop.midden[0], kop.midden[2]]));
-  const per = new Map(); for (const p of lijst) { if (!per.has(p.soort)) per.set(p.soort, []); per.get(p.soort).push(p); }
-  for (const [soort, l] of per) {
+  // per soort en per vak (props staan alleen in vakken die LOD0 tonen)
+  const x0 = kop.kader[0], z0 = kop.kader[1];
+  const per = new Map();
+  for (const p of lijst) { const k = p.soort + ':' + ((p.x - x0 >= 64 ? 1 : 0) + (p.z - z0 >= 64 ? 2 : 0)); if (!per.has(k)) per.set(k, []); per.get(k).push(p); }
+  for (const [k, l] of per) {
     const a = new Float32Array(l.length * 16);
     l.forEach((p, i) => { _q.setFromAxisAngle(_as, p.r); _s.setScalar(p.s || 1); _m.compose(_p.set(p.x, p.y, p.z), _q, _s); _m.toArray(a, i * 16); });
-    props[soort] = a; trans.push(a.buffer);
+    props[k] = a; trans.push(a.buffer);
   }
   return { delen, props, trans };
 }
