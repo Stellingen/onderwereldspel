@@ -166,11 +166,10 @@ verwijzen (30 dagen; een test controleert dat).
 | Kraslot, rad, roulette, videopoker | 1 `ronde`; videopoker 2 (houden) | videopoker: de volgende 5 kaarten |
 
 **Crashregel.** `t_start` = servertijd waarop het antwoord vertrekt; `m(t) = e^(0,12·t)`.
-Uitstappen: `t = nu − t_start`. Als `t ≥ tijd(knal)`, is de inzet verloren, wat de speler ook beweert. Anders
-`x = min(x_gezien, floor(100·m(t))/100)`. Een speler kan dus nooit meer krijgen dan wat hij zag en nooit iets na de knal.
-Zonder die eerste regel kan een valsspeler na het `wacht`-bericht nog uitstappen op "knal − 0,01". Het knalpunt gaat pas mee
-in het antwoord dat de ronde afsluit. De Mines-animatie (vakje draait om, ±250 ms) loopt al tijdens het verzoek, zodat je de
-wachttijd niet ziet. Een vakje laat pas een diamant of bom zien als het antwoord binnen is.
+Uitstappen: `t = nu − t_start`; is `t ≥ tijd(knal)`, dan verloren, wat de speler ook beweert; anders
+`x = min(x_gezien, floor(100·m(t))/100)`. Nooit meer dan wat hij zag, nooit iets na de knal (anders stapt een valsspeler na
+het `wacht`-bericht uit op "knal − 0,01"). **Mines**: het vakje draait al om (±250 ms) tijdens het verzoek en toont pas
+diamant of bom als het antwoord er is.
 
 ### 3.7 Wat de server bewaart
 
@@ -231,21 +230,16 @@ onthullen), de geschiedenis per spel (nu op de server, 50 per spel), en de dubbe
 
 ## 5. Vijf beslispunten voor de hoofdontwerper
 
-1. **Commit en onthul met HMAC per account, of gewoon `crypto.randomInt`?** Advies: HMAC (§3.1-3.2). Dat kost weinig, en
-   vooral: elke ronde is daarmee na te spelen, dus hervatten en terugkijken werken zonder alle stappen op te slaan.
-   *Risico zonder*: alle stappen bewaren (gigabytes), of hervatten dat na een update stukgaat (zoals nu), en een scherm
-   "Seed" dat niets bewijst.
-2. **Stappen opnieuw maken in plaats van ze bewaren, met een motorversie per ronde.** Advies: ja, oude versies 30 dagen in
-   de repo. *Risico zonder*: `casino_ronde` groeit ±10× sneller, of rondes van voor een balanswijziging zijn niet meer te tonen.
-3. **`casino_ronde` als eigen grootboek, niet elke ronde in `grootboek`.** Advies: ja, met `saldo_na` en een nachttelling
-   naar `grootboek_dag`. *Risico zonder*: 2 regels per ronde in de tabel waar `bewaar` en de ranglijst op leunen. Dat geeft
-   meer slotconflicten en trage samenvattingen.
-4. **Crashregel en long-poll** (§3.6). Advies: na de knal altijd verloren, anders `min(x_gezien, m(servertijd))`, en de
-   knal via `wacht`. *Risico zonder*: wie het knalbericht leest, stapt achteraf uit, of spelers krijgen minder dan ze zagen
-   en vinden het spel oneerlijk.
-5. **Regels voor open rondes**: één per spel (`u_open`), het zaad wisselen geblokkeerd zolang er een open is, na 24 uur
-   automatisch afronden volgens vaste regels, en de inzet vast tot het einde. Advies: alle vier, en ze vermelden in de
-   spelregels. *Risico zonder*: verborgen bommen of kaarten lekken via het onthulde zaad, inzetten blijven hangen, of je kunt
-   twee handen tegelijk spelen met één saldo.
+1. **HMAC per account met commit en onthul, of gewoon `crypto.randomInt`?** Advies: HMAC (§3.1-3.2): goedkoop, en elke ronde
+   is na te spelen. *Risico zonder*: alle stappen bewaren of hervatten dat na een update breekt, en een "Seed" die niets bewijst.
+2. **Stappen opnieuw maken met een motorversie per ronde, niet bewaren.** Advies: ja, oude motoren 30 dagen in de repo.
+   *Risico zonder*: `casino_ronde` groeit ±10× sneller, of oude rondes zijn na een balanswijziging niet meer te tonen.
+3. **`casino_ronde` als eigen grootboek** met `saldo_na` en een nachttelling naar `grootboek_dag`. Advies: ja. *Risico
+   zonder*: 2 regels per ronde in de tabel waar `bewaar` en de ranglijst op leunen: meer slotconflicten, trage samenvattingen.
+4. **Crashregel en long-poll** (§3.6): na de knal altijd verloren, anders `min(x_gezien, m(servertijd))`. Advies: ja.
+   *Risico zonder*: achteraf uitstappen na het knalbericht, of uitbetalingen lager dan wat de speler zag.
+5. **Open rondes**: één per spel (`u_open`), zaad wisselen geblokkeerd, na 24 uur afronden volgens vaste regels, inzet vast
+   tot het einde, alles in de spelregels. Advies: alle vier. *Risico zonder*: bommen of kaarten lekken via het onthulde
+   zaad, inzetten blijven hangen, of twee handen tegelijk op één saldo.
 
 **Bezwaar tegen de koers**: geen. Dit is een uitwerking van §2.5 ("het casino krijgt zijn toeval van de server").
