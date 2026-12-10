@@ -151,8 +151,10 @@ async function open({ nepklok = true, telefoon = false, cpu = 1, persoon = TESTP
   assert.match(mg, /^\/b\/mg\.[0-9a-f]{10}\.js$/);
   await page.addScriptTag({ url: mg });
   await tot(page, () => window.MG && MG.def && !!MG.def('proef'));
-  await page.evaluate(p => { S.profiel.char = p; }, persoon);
-  if (nepklok) await page.clock.pauseAt(Date.now() + 2000);
+  // het eigen personage van het testaccount; de schil tekent zijn portret opnieuw en slaat de stand op vóór het spel
+  await page.evaluate(p => { S.profiel.char = p; OW.na(); }, persoon);
+  if (nepklok) { await page.clock.pauseAt(Date.now() + 2000); await spoel(page, 3000); }
+  else await slaap(300);
   return { context, page, fouten };
 }
 
@@ -256,8 +258,8 @@ for (const bron of ['toets', 'tik']) {
         const na = await druk(page, ts(p), bron, plek);
         uit.push(`${naam}: ${na.laatste.soort} (${na.laatste.fout.toFixed(1)} ms, venster −${p.v.vroeg}/+${p.v.laat.toFixed(1)})`);
         assert.ok(verwacht.includes(na.laatste.soort), `${bron} ${naam}: ${na.laatste.soort} bij ${na.laatste.fout} ms`);
-        if (naam.startsWith('rand')) assert.ok(Math.abs(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat)) <= 1);
-        if (naam.startsWith('net')) assert.ok(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat) <= 2);
+        if (naam.startsWith('rand')) assert.ok(Math.abs(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat)) <= 1, `${bron} ${naam}: fout ${na.laatste.fout}, venster ${JSON.stringify(p.v)}`);
+        if (naam.startsWith('net')) assert.ok(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat) <= 2, `${bron} ${naam}: fout ${na.laatste.fout}`);
       }
       console.log(`# ${bron}: ${uit.join('; ')}`);
       // het beeld van de laatste uitslag: de kleur van "te laat" rond de streep op het canvas
@@ -329,8 +331,8 @@ test('nep-klok: niets doen verliest altijd', async () => {
 test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en het veld is uit beeld', async () => {
   const { context, page, fouten } = await open();
   try {
-    const tik0 = await page.evaluate(() => OW.klok.tikken);
     await start(page, { zaad: 5, moeilijk: 0.5 });
+    const tik0 = await page.evaluate(() => OW.klok.tikken);
     await page.clock.runFor(700);
     const voor = await page.evaluate(() => ({ t: MG.huidig.speltijd(), sim: MG.huidig.sim.t }));
     await page.evaluate(() => {
@@ -365,7 +367,7 @@ test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en h
     await page.keyboard.press('Escape');
     await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(3)').click());
     await tot(page, () => window.__u);
-    assert.ok(tikSpel - tik0 <= 1, `de klok tikte ${tikSpel - tik0} keer tijdens het spel`);
+    assert.equal(tikSpel - tik0, 0, `de klok tikte ${tikSpel - tik0} keer tijdens het spel`);
     assert.ok(await page.evaluate(t => OW.klok.tikken > t && MG.bezig === false && !document.getElementById('pagina').inert, tikSpel));
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -407,7 +409,11 @@ test('nep-klok: het eigen personage in de testkleur, en tijdens het spelen wordt
       for (const f of ['sprites', 'spritesNu', 'beeld', 'beeldNu', 'naarCanvas', 'lijst', 'naarSvg', 'svg']) {
         if (typeof P[f] !== 'function') continue;
         const echt = P[f];
-        P[f] = function () { window.__bouw.n++; window.__bouw.wat.push(f); return echt.apply(this, arguments); };
+        // sprites: elke aanroep telt; de rest (tekenlijst, beeld, canvas) als hij uit de bundel mg komt
+        P[f] = function () {
+          if (/^sprites/.test(f) || /\/b\/mg\./.test(new Error().stack)) { window.__bouw.n++; window.__bouw.wat.push(f); }
+          return echt.apply(this, arguments);
+        };
       }
       window.__gebouwd = MG.stats.persoon.gebouwd;
       window.__lagen = MG.huidig.doek.lagenGemaakt;

@@ -433,7 +433,9 @@ async function bouw(opties = {}) {
     c.recepten[vak].push(p.dec); pandenTel++;
     lod1(c.lod1[vak], p.m, { ...p.info, b: p.dec.b, diep: p.dec.diep });
     const B = [p.dec.x + Math.cos(p.dec.ry) * p.dec.b, p.dec.z + Math.sin(p.dec.ry) * p.dec.b];
-    c.lijnen.push({ a: [p.dec.x, p.dec.z], b: B, y0: -1, y1: p.info.hoogte, soort: 1 });
+    // geen eigen botslijn per gevel: de blokrand is de lijn (een koorde langs een boog laat anders splinters van stoep
+    // achter de gevel waar een bot in kan raken; de gevel staat hooguit ±3-8 cm van de blokrand)
+    void B;
     for (const d of p.info.deuren) c.deuren.push({ x: d.x, z: d.z, ry: d.ry });
   }
   // blokranden als lijn (achter de panden en waar geen pand staat), waterkanten, borstweringen, de rand van het gebied
@@ -559,12 +561,15 @@ async function bouw(opties = {}) {
   // ------------------------------------------------------------------ v: buiten het gebied (silhouetten, grond, water) en een bodem
   const vGB = new Map();
   const vgb = (x, z) => { const k = `s_${String(Math.floor(x / 512)).padStart(2, '0')}_${String(Math.floor(z / 512)).padStart(2, '0')}`; if (!vGB.has(k)) vGB.set(k, { k, sx: Math.floor(x / 512), sz: Math.floor(z / 512), gb: new GB(4, 4096) }); return vGB.get(k).gb; };
-  const buitenGebied = p => !inGebied(...chunkVan(p[0], p[1]));
-  for (const w of alleWegdek) { const m = midTri(w.tri); if (!buitenGebied(m)) continue; const g = vgb(...m).laag(w.band.laag); const [a, b, d] = w.tri, k = kl(w.band.kleur); const ia = grondVert(g, a, w.y, k), ib = grondVert(g, b, w.y, k), id = grondVert(g, d, w.y, k); if (GB._voor([a[0], 0, a[1]], [b[0], 0, b[1]], [d[0], 0, d[1]], [0, 1, 0])) g._idx(ia, ib, id); else g._idx(ia, id, ib); }
-  for (const w of bron.water) for (const tri of G.knip(triangulate(w.omtrek), 40)) { const m = midTri(tri); if (!buitenGebied(m)) continue; const g = vgb(...m).laag(LAAG.effen); const [a, b, d] = tri, k = kl('#2a4a54'); const ia = grondVert(g, a, -1.4, k), ib = grondVert(g, b, -1.4, k), id = grondVert(g, d, -1.4, k); if (GB._voor([a[0], 0, a[1]], [b[0], 0, b[1]], [d[0], 0, d[1]], [0, 1, 0])) g._idx(ia, ib, id); else g._idx(ia, id, ib); }
+  // LOD2 per chunk: water op zijn peil en een grondvlak op −1,5 m (straten zie je op deze afstand alleen als donkere naad);
+  // ook binnen het gebied, want daar valt v in waar `m` nog niet of niet meer geladen is (nooit een gat, 04 §3.5)
+  for (const w of bron.water) for (const tri of G.knip(triangulate(w.omtrek), 40)) { const m = midTri(tri); const g = vgb(...m).laag(LAAG.effen); const [a, b, d] = tri, k = kl('#2a4a54'); const ia = grondVert(g, a, -1.4, k), ib = grondVert(g, b, -1.4, k), id = grondVert(g, d, -1.4, k); if (GB._voor([a[0], 0, a[1]], [b[0], 0, b[1]], [d[0], 0, d[1]], [0, 1, 0])) g._idx(ia, ib, id); else g._idx(ia, id, ib); }
+  for (let cz = 0; cz < 6; cz++) for (let cx = 1; cx < 9; cx++) {
+    const x0 = cx * CH, z0 = cz * CH; if (x0 + CH < 140 || x0 > 1060 || z0 + CH < 96 || z0 > 660) continue;
+    vgb(x0 + 64, z0 + 64).laag(LAAG.klinker).quad([x0, -1.5, z0], [x0 + CH, -1.5, z0], [x0 + CH, -1.5, z0 + CH], [x0, -1.5, z0 + CH], [0, 1, 0], kl('#6e665e'));
+  }
   for (const blok of bron.blokken) {
     const p = blok._poly, mid = p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]);
-    if (!buitenGebied(mid)) continue;
     const rr = zaad(blok.zaad), h = 13 + rr() * 5, g = vgb(...mid), wand = kl(rr.kies(AMS.baksteen)).clone().multiplyScalar(.85), dak = kl('#4a4a50');
     g.laag(LAAG.dak).grondvlak(p, h, dak);
     g.laag(LAAG.gevel1);
