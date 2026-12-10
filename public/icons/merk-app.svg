@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- App-icoon Onderwereld (advies 08-website/10 §3, BOUWPLAN M1-19), volle tegel: bron voor maskable-512 en
+     apple-touch-icon 180. Boog in negen stenen met sluitsteen, waterlijn op 49%, zachte lantaarngloed. Alles binnen de
+     veilige cirkel (straal 204). Los bestand, dus vaste kleuren uit 02-tokens.css (Nacht): token bg #0E161B, token vlak #152129,
+     token bg-diep #0A1115, token messing #E9B949, token messing-licht #F6D27A, token messing-diep #A97A22, lantaarn #F6C26B. -->
+<defs>
+<linearGradient id="ap-lucht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#152129"/><stop offset=".488" stop-color="#101A20"/><stop offset=".488" stop-color="#0A1115"/><stop offset="1" stop-color="#0E161B"/></linearGradient>
+<linearGradient id="ap-boog" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D27A"/><stop offset=".55" stop-color="#E9B949"/><stop offset="1" stop-color="#A97A22"/></linearGradient>
+<radialGradient id="ap-gloed" cx=".5" cy=".46" r=".5"><stop offset="0" stop-color="#F6C26B" stop-opacity=".22"/><stop offset="1" stop-color="#F6C26B" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" fill="url(#ap-lucht)"/><rect width="512" height="512" fill="url(#ap-gloed)"/>
+<path fill="url(#ap-boog)" d="M106 250A150 150 0 0 1 114.21 201.05L168.73 220.89A92 92 0 0 0 164 250ZM115.92 196.35A150 150 0 0 1 139.5 155.51L183.94 192.8A92 92 0 0 0 170.44 216.2ZM142.72 151.68A150 150 0 0 1 178.85 121.36L207.85 171.6A92 92 0 0 0 187.16 188.97ZM183.18 118.86A150 150 0 0 1 227.49 102.73L237.57 159.87A92 92 0 0 0 212.18 169.11ZM231.03 93.99A158 158 0 0 1 280.97 93.99L269.51 159A92 92 0 0 0 242.49 159ZM284.51 102.73A150 150 0 0 1 328.82 118.86L299.82 169.11A92 92 0 0 0 274.43 159.87ZM333.15 121.36A150 150 0 0 1 369.28 151.68L324.84 188.97A92 92 0 0 0 304.15 171.6ZM372.5 155.51A150 150 0 0 1 396.08 196.35L341.56 216.2A92 92 0 0 0 328.06 192.8ZM397.79 201.05A150 150 0 0 1 406 250L348 250A92 92 0 0 0 343.27 220.89Z"/>
+<path fill="#E9B949" opacity=".5" d="M111.33 260H169.55A92 92 0 0 0 185.11 302H120.3A150 150 0 0 1 111.33 260ZM410.67 260H352.45A92 92 0 0 1 336.89 302H401.7A150 150 0 0 0 410.67 260ZM113.34 314H182.91A92 92 0 0 0 315.09 314H384.66A150 150 0 0 1 357.09 354H140.91A150 150 0 0 1 113.34 314ZM169.9 366H360.1A150 150 0 0 1 299.41 396H230.59A150 150 0 0 1 169.9 366Z"/>
+</svg>

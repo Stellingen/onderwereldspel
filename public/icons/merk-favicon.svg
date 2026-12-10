@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- Favicon Onderwereld (advies 08-website/10 §3, BOUWPLAN M1-19): brugboog-O, dichte boog en twee banden spiegeling.
+     Los bestand voor de browser, dus vaste kleuren: token bg #0E161B en token messing #E9B949 uit 02-tokens.css (Nacht).
+     Het donkere vlak blijft ook in een licht browserthema staan: messing op wit haalt geen 2:1. -->
+<rect width="32" height="32" rx="7" fill="#0E161B"/>
+<path fill="#E9B949" d="M4 15.5A12 12 0 0 1 28 15.5H22.8A6.8 6.8 0 0 0 9.2 15.5Z"/>
+<path fill="#E9B949" opacity=".6" d="M4.68 16.9H9.95A6.8 6.8 0 0 0 12.22 20.7H5.79A12 12 0 0 1 4.68 16.9ZM28.52 16.9H23.25A6.8 6.8 0 0 1 20.98 20.7H27.41A12 12 0 0 0 28.52 16.9ZM5.18 22.1H13.56A6.8 6.8 0 0 0 16.84 22.1H25.22A12 12 0 0 1 21.83 25.5H8.57A12 12 0 0 1 5.18 22.1Z"/>
+</svg>
