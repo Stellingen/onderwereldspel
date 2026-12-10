@@ -61,7 +61,7 @@ vier ruim een jaar. De Pixelstad is de helft van het werk en het langste pad.
 9. **Geen minificatie of obfuscatie.** Bundelen mag (02 §2, en esbuild zonder minificatie voor de stad, D14). Geen nieuwe
    afhankelijkheden behalve esbuild (vaste versie, alleen voor ontwikkelen en bouwen).
 10. **Code en teksten**: Nederlands commentaar zoals de rest van de repo; spelersteksten gaan door `scripts/tekst-check.js`
-    (spel) en `scripts/site-check.js` (site), zonder gedachtestreepjes, met `€ 250` en de woordenlijst van FEITEN §10.
+    (spel) en `scripts/site-check.js` (site), zonder gedachtestreepjes, met `€ 250` en de woordenlijst van FEITEN §10.
 11. **Geen geheimen afdrukken**: geen wachtwoorden, tokens of de inhoud van `/tmp/claude-0/ow-dev/env` in logs of berichten.
 12. **Een pakket is af** als zijn bestanden er zijn, zijn test in `npm test` staat en slaagt, de verhaal-rooktest groen is, en
     de eis in de tabel gehaald is. Dan pas schuift het volgende pakket dat erop wacht.
@@ -333,7 +333,7 @@ ranglijsten, werk, dealen, auto's, huurmoord, alle minigames, lidmaatschap toeke
 | M2-25 | Balanspoort: `npm run sim -- --streng` in `test:alles`, eerste volledige rapport naar 01 | `tests/sim/poort.test.js` | M2-01 tot M2-11 |
 | M2-26 | Speltests van alle pagina's en stromen (02 §10.4) | `tests/speel/stromen/*.test.js` | alle pagina's |
 
-**Eis en test**: 01 test 5 tot 12 (vermogen na 365 dagen < € 0,4 mrd gratis en < € 0,5 mrd HR, rendementsladder, witwassen
+**Eis en test**: 01 test 5 tot 12 (vermogen na 365 dagen < € 0,4 mrd gratis en < € 0,5 mrd HR, rendementsladder, witwassen
 ≤ 0,88, grootboek-fuzz met 10.000 aanroepen); `GET /api/markt` bevat nooit geheime staat; twee spelers zien dezelfde koers;
 elke minigame op de nep-klok met bots `perfect` en `niets`, `mens` binnen de band van M1-08; console-test van 02 (`T.tier = 2`
 geeft niets); elke pagina op 390 en 1440 in Nacht en Dag zonder zijwaarts scrollen (03 test 3); `tekst-check.js` zonder fouten.

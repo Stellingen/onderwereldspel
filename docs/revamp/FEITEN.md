@@ -150,10 +150,10 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 
 | | VIP | High roller | Bron |
 |---|---|---|---|
-| Per maand | € 5,99 | € 7,99 | D |
-| Jaar (tien maanden) | € 59,90 | € 79,90 | D |
-| Losse maand zonder verlenging | € 5,99 | € 7,99 | D |
-| Verschil per maand | € 2 | | "Voor € 2 per maand meer heb je alles" uit `LID` |
+| Per maand | € 5,99 | € 7,99 | D |
+| Jaar (tien maanden) | € 59,90 | € 79,90 | D |
+| Losse maand zonder verlenging | € 5,99 | € 7,99 | D |
+| Verschil per maand | € 2 | | "Voor € 2 per maand meer heb je alles" uit `LID` |
 | Proefweek | | 7 dagen, één keer per account, vanaf Sjacheraar, zonder betaalgegevens, zonder aftelklok | D, D45 |
 | Plannen fase 1 (los kopen via iDEAL) | `vip_maand_los`, `vip_jaar_los` | `hr_maand_los`, `hr_jaar_los` | H, D28 |
 | Plannen fase 2 (abonnement, incasso) | `vip_maand` | `hr_maand` | 02 §6.6 |
@@ -168,7 +168,7 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 | Wat | Grens | Bron |
 |---|---|---|
 | Spaarrekening | 0,10% per dag over het laagste saldo, tot 10 × I(r) | 01 §9.1 |
-| Deposito's | 1 dag 0,20% · 3 dagen 0,75% · 7 dagen 2,10% · 14 dagen 4,90%; minimaal € 1.000; samen ≤ 15 × I(r) | 01 §9.2 |
+| Deposito's | 1 dag 0,20% · 3 dagen 0,75% · 7 dagen 2,10% · 14 dagen 4,90%; minimaal € 1.000; samen ≤ 15 × I(r) | 01 §9.2 |
 | Lening bank | vanaf Luitenant, 40% van het onderpand, 0,70% per dag, 14 dagen, 1 tegelijk | 01 §9.3 |
 | Woekeraar (Ome Sjors, De Haak) | vanaf Dief, 3 × I(r) zwart, 2% per dag, 7 dagen | 01 §9.3, D92 |
 | Beleggen | samen ≤ 20 × I(r), per product ≤ 5 × I(r); memecoin ≤ 1 × I(r) | 01 §9.5 |
@@ -178,15 +178,15 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 | Zaken | 18 in 6 rijen, **max 9 voor iedereen**; prijs `2 × I(rang van de rij) × (1 / 1,25 / 1,5)`; terugverdienen 8 tot 16 dagen | 01 §9.8 |
 | Panden | **max 5 voor iedereen**; 4% overdracht, 1% notaris, 72 uur houden | 01 §9.9 |
 | Vermogensbelasting | 0,3% per dag tussen 30 × I(r) en 150 × I(r), 0,6% daarboven | 01 §9.10 |
-| Kluis thuis | niveau 1-5: € 10.000 / 100.000 / 1 mln / 10 mln / 50 mln | 01 §8 |
+| Kluis thuis | niveau 1-5: € 10.000 / 100.000 / 1 mln / 10 mln / 50 mln | 01 §8 |
 | Witwassen | nooit onder 12%: ontvangen wit ≤ 0,88 × ingelegd zwart | 01 §10, D37 |
 | Witwasroutes | zaak 15% (Handel tot −3 punten), Ome Kees 35% tot 25%, kassa "Fiches wisselen" 12% met plafond `min(20 × verwacht verlies vandaag, 0,5 × I(r) × lidK)`, crypto ≥ 12%, vastgoed ≥ 12%, auto met papieren 25% | 01 §10, 07 §5.4 |
-| Codes | promocode `geld` ≤ € 1.000, `lid` ≤ 7 dagen, `spul`; cadeaucodes `OW-XXXX-XXXX-XXXX` | 02 §6.7, D39 |
+| Codes | promocode `geld` ≤ € 1.000, `lid` ≤ 7 dagen, `spul`; cadeaucodes `OW-XXXX-XXXX-XXXX` | 02 §6.7, D39 |
 | Klus starten | 1 per 2 s, 1 open ticket; ticket na 15 min dicht met s = 0,2 | 02 §6.2 |
 | Casino tempo | 1,0 s van start tot start per account, Hoogvlieger 4 s, Mijnenveld 2 s; automatisch hooguit 25 rondes | 07 §13 |
 | Casino maxUit | 25 × U(r) × lidK per ronde | 07 §5.3 |
 | Casino maxInzet | `min(g(spel) × U(r) × lidK, maxUit / maxMult)` | 07 §5.3 |
-| Casino minInzet | `max(€ 1, 0,0005 × U(r))` | 07 §5.3 |
+| Casino minInzet | `max(€ 1, 0,0005 × U(r))` | 07 §5.3 |
 | Casino dagwinst / dagverlies | 1 × I(r) × lidK / 2 × I(r) × lidK; eigen grens standaard 0,5 × I(r) | 07 §5.3 |
 | lidK | 1 / 1,25 / 1,5 | C |
 | Kleding | zie §8 | 06 §6.2 |
@@ -371,14 +371,14 @@ Blaakhaven en Blaakse Kom, Hoog Kwartier.
 
 | Pand | Stadsdeel (index) | Vanaf | Basisprijs |
 |---|---|---|---|
-| Garagebox in Delfshoek | Maasoever | Boef | € 40.000 |
-| Studio in de Tunnelbuurt | Werfstad | Boef | € 200.000 |
-| Bovenwoning in De Haak | Maasoever | Ritselaar | € 390.000 |
-| Rijtjeshuis in Rijnstad | Werfstad | Gangster | € 500.000 |
-| Grachtenpand | Grachtenring | Luitenant | € 1.800.000 |
-| Bedrijfshal Wielhaven | Maasoever | Kapitein | € 2.800.000 |
-| Kantoorpand De Zuidkant | Grachtenring | Rechterhand | € 6.700.000 |
-| Woontoren-etage Kop van de Maas | Maasoever | Schaduwbaas | € 13.000.000 |
+| Garagebox in Delfshoek | Maasoever | Boef | € 40.000 |
+| Studio in de Tunnelbuurt | Werfstad | Boef | € 200.000 |
+| Bovenwoning in De Haak | Maasoever | Ritselaar | € 390.000 |
+| Rijtjeshuis in Rijnstad | Werfstad | Gangster | € 500.000 |
+| Grachtenpand | Grachtenring | Luitenant | € 1.800.000 |
+| Bedrijfshal Wielhaven | Maasoever | Kapitein | € 2.800.000 |
+| Kantoorpand De Zuidkant | Grachtenring | Rechterhand | € 6.700.000 |
+| Woontoren-etage Kop van de Maas | Maasoever | Schaduwbaas | € 13.000.000 |
 
 Bron: 01 §9.9 met D92. Woningen: 8 van Onder de brug tot Landgoed (01 §9.9), elk met een adres in de stad (D83); penthouse
 voor High roller zonder extra tank (D122). Gebeurtenis "Transport op de Ring" (was A12).
@@ -473,8 +473,8 @@ tellen niet. Leden krijgen nooit meer effect.
 | Uitstraling | onopvallend (kraak), snel (straat, smokkel), intimiderend (geweld), chic (fraude, invloed); vanaf 4 zichtbare stukken; past +2 kans en −5% hitte, past niet −2 en +5% | 06 §6.3 |
 | Zeldzaamheid | Gewoon 2 · Ongewoon 2,75 · Zeldzaam 3,5 · Episch 4,25 · Legendarisch 5 netto punten | 06 §6.4 |
 | Rangband per zeldzaamheid | 0-2 · 2-6 · 7-11 · 12-16 · 16-19 | 06 §6.4 |
-| Prijs | `f × I(rang van het stuk)`, f = 0,02 / 0,06 / 0,16 / 0,45; Legendarisch alleen verdienen; afronden onder € 1.000 op € 10, daarboven twee cijfers | 06 §6.5 |
-| Kleurvariant | max(€ 50, 10% van de prijs) | 06 §6.5 |
+| Prijs | `f × I(rang van het stuk)`, f = 0,02 / 0,06 / 0,16 / 0,45; Legendarisch alleen verdienen; afronden onder € 1.000 op € 10, daarboven twee cijfers | 06 §6.5 |
+| Kleurvariant | max(€ 50, 10% van de prijs) | 06 §6.5 |
 | Terugverkopen | 25%, binnen 15 minuten en zonder klus 100% | 06 §6.5 |
 | Wisselrooster | elke kleurvariant één keer per 28 dagen, voor iedereen gelijk; geen aftelklok | 06 §6.6 |
 | Outfits bewaren | 2 / 4 / 6 | D43 |
@@ -554,7 +554,7 @@ Eén lijst voor spel, stad, site en mails; `gedeeld/teksten/regels.js` controlee
 | energie | energie, opkikker, Uitgerust, tank | |
 | politie | hitte, sterren, gezocht, onderduiken, omkopen | wanted |
 | knoppen | Beginnen, Nog een keer, Overslaan, Opgeven, Sluiten, Terug, Annuleren, Ophalen; bij betalen "Betalen en lid worden"; bij opzeggen "Opzeggen" en "Lid blijven"; "Aankoop herroepen", "Herroeping bevestigen" | OK, Ja, Nee op een knop die iets doet |
-| bedragen | `€ 250` met vaste spatie (U+00A0), `+€ 45`, `−€ 1.200` (minteken U+2212); ronde euro's zonder `,00`; afkorten pas vanaf `€ 1,24 mln` en nooit bij betalen | `€250`, `-€1200` |
+| bedragen | `€ 250` met vaste spatie (U+00A0), `+€ 45`, `−€ 1.200` (minteken U+2212); ronde euro's zonder `,00`; afkorten pas vanaf `€ 1,24 mln` en nooit bij betalen | `€250`, `-€1200` |
 | leestekens | ’ en “ ”, bereik met "tot" | gedachtestreepje, rechte aanhalingstekens, "3-20" in zinnen |
 
 ## 11. Prestatiebudgetten
