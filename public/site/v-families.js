@@ -2,13 +2,14 @@
 // Tab Families `/families` (BOUWPLAN M5-T, ontwerp 08 §3, teksten 08-teksten/07-families.md, advies 08-website/01 §3.4).
 // Banner · alle families (ankers #<id>) · binnenkomen en opklimmen · de grote klus · wie heeft de macht · slot · verder.
 //
-// "Alle families" heeft per familie {familie}, {familie_zin}, {familie_voordeel} en {familie_rang} nodig uit de
-// familiedata (FEITEN §7.6). Die staat nog niet in gedeeld/data/; zolang dat zo is, valt het blok weg (geen verzonnen
-// families). Zodra gedeeld/data/families.js er is met FAMILIES = [{id, naam, zin, voordeel, rang}], staat het er vanzelf.
+// "Alle families": de twaalf uit gedeeld/data/families.js (M2-08), elk met een eigen anker (/families#garde, de route stuurt
+// /families/<id> hierheen). Per familie de naam, "Voordeel: …" (sterk) en "Binnenkomen vanaf …" (vanafRang). De zin per
+// familie ({familie_zin}) staat nog niet in de data; die regel valt weg tot hij er is (geen verzonnen zinnen).
 
 const fs = require('fs');
 const path = require('path');
 const V = require('./v-tab');
+const RANG = require('../../gedeeld/regels/rangen');
 
 const DATA = path.join(__dirname, '..', '..', 'gedeeld', 'data', 'families.js');
 
@@ -43,8 +44,10 @@ function alleFamilies(h, p) {
   if (!fam.length) return '';
   const [kopBlok, per] = p.alle_families.blokken;
   const items = fam.map(f => {
-    const w = { familie: f.naam, familie_zin: f.zin, familie_voordeel: f.voordeel, familie_rang: f.rang };
-    const regels = V.lijst(per.tekst).map(t => h.html(t, w)).filter(Boolean).map(x => `<p>${x}</p>`).join('');
+    const w = { familie: f.naam, familie_zin: f.zin, familie_voordeel: f.sterk, familie_rang: RANG.RANGEN[f.vanafRang].naam };
+    // een regel waarvan de waarde (nog) niet in de data staat, valt weg
+    const regels = V.lijst(per.tekst).filter(t => h.F.plaatshouders(t).every(k => w[k] || h.f[k]))
+      .map(t => h.html(t, w)).filter(Boolean).map(x => `<p>${x}</p>`).join('');
     return `<li class="familie" id="${h.esc(f.id)}"><h3>${h.html(V.zonderSterren(per.kop), w)}</h3>${regels}</li>`;
   }).join('');
   return h.blok('alle', `<h2>${V.kop(h, kopBlok.kop)}</h2><ul class="families">${items}</ul>`);

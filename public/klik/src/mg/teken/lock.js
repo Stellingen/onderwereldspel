@@ -249,8 +249,9 @@
       // open: alle pinnen op de lijn, de kern draait een stukje en de deur gaat open
       if (s.fase === 'klaar' && s.treffers * 2 >= n) {
         g.fillStyle = K.geld; g.fillRect(SLOT.x + 4, LIJN - 2, SLOT.b - 8, 3);
-        g.drawImage(staat.open, 15, 540, 330, 26);
         g.fillStyle = '#05090b'; g.fillRect(214, 22, 110, 166);
+        g.fillStyle = '#3a2c12'; g.fillRect(222, 30, 70, 158);                       // licht van binnen
+        g.drawImage(staat.open, 92, 92, 330, 26);
         g.fillStyle = K.gracht; g.fillRect(296, 22, 28, 166);
         g.fillStyle = K.grachtLicht; g.fillRect(296, 22, 3, 166);
       }
@@ -269,8 +270,9 @@
         g.fillStyle = 'rgba(10,17,21,0.78)'; g.fillRect(SLOT.x, SLOT.y, SLOT.b, SLOT.h);
         const groot = 1 - Math.abs(h - 0.5) * 2;
         const r = Math.round(30 + 78 * (s.fase === 'ronde' ? groot : 0));
-        g.fillStyle = K.vlak3; g.beginPath(); g.arc(180, 396, r, 0, Math.PI * 2); g.fill();
-        g.fillStyle = K.grachtLicht; g.beginPath(); g.arc(180, 396, Math.max(0, r - 8), Math.PI * 0.9, Math.PI * 1.6); g.lineTo(180, 396); g.fill();
+        g.fillStyle = K.gracht; g.beginPath(); g.arc(180, 396, r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#235344'; g.beginPath(); g.arc(180, 396, r, -Math.PI / 4, Math.PI * 3 / 4); g.fill();     // schaduwkant rechtsonder
+        g.strokeStyle = K.grachtLicht; g.lineWidth = 3; g.beginPath(); g.arc(180, 396, Math.max(1, r - 5), Math.PI * 1.0, Math.PI * 1.45); g.stroke();
         g.strokeStyle = K.messing; g.lineWidth = 4; g.beginPath(); g.arc(180, 396, 108, 0, Math.PI * 2); g.stroke();
         if (vers && vers.wat === 'adem') {
           g.strokeStyle = UIT[vers.soort] || K.tekst2; g.lineWidth = 6; g.beginPath(); g.arc(180, 396, 116, 0, Math.PI * 2); g.stroke();

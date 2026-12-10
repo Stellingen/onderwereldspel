@@ -255,9 +255,9 @@ async function duelStart(o) {
   const dag = TIJD.dag(o.nu);
   const st = await stoelVan(o.c, f.id, 'baas');
   if (st.account === o.accountId) throw new SpelFout(409, 'al_baas', 'Je leidt deze familie al.');
-  if (st.beschermd && st.beschermd > o.nu) throw new SpelFout(409, 'beschermd', 'De Baas is nog beschermd na zijn laatste duel.', { tot: st.beschermd });
   const al = await rijen(o.c, 'SELECT status FROM fam_duel WHERE account_id = ? AND dag = ? FOR UPDATE', [o.accountId, dag]);
   if (al.length) throw new SpelFout(409, 'duel_gedaan', 'Je hebt vandaag al een duel gespeeld.', { tot: TIJD.volgendeWissel(o.nu) });
+  if (st.beschermd && st.beschermd > o.nu) throw new SpelFout(409, 'beschermd', 'De Baas is nog beschermd na zijn laatste duel.', { tot: st.beschermd });
   const z = zaad();
   const m = FAM.marge(o.tegoed.rang, f.vanafRang);
   const g = FAM.ghost(st.account == null ? null : st.rondes, f.nr);

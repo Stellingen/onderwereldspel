@@ -187,8 +187,9 @@
       const bA = staat.ander[stmA] || staat.ander.rustig;
       if (bA) g.drawImage(bA, ANDER.x + 4, ANDER.y + 4, ANDER.m - 8, ANDER.m - 8);
       else {
-        g.fillStyle = K.lijnSterk; g.beginPath(); g.arc(ANDER.x + 66, ANDER.y + 56, 24, 0, Math.PI * 2); g.fill();
-        g.fillRect(ANDER.x + 30, ANDER.y + 88, 72, 40);
+        const cx = ANDER.x + 66, o = ANDER.y + 128;
+        g.fillStyle = K.lijnSterk; rr(g, cx - 48, o - 44, 96, 50, 24); g.fill();
+        g.fillStyle = K.lijnSterk; g.beginPath(); g.arc(cx, o - 72, 27, 0, Math.PI * 2); g.fill();
       }
       let ballon = null;
       if (uitslag) {

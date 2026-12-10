@@ -134,7 +134,8 @@ function kaarten(h, p) {
     return `<li class="kaart kaart--${t}" id="${KAART_ID[t]}"><div class="kaart__boven">${beker(t)}` +
       `<p class="kaart__kop"><span>${h.html(V.zonderSterren(naam))}</span> <span class="kaart__maat">${h.esc(maat.trim())}</span>` +
       `${label ? ` <span class="kaart__label">${h.esc(label.trim())}</span>` : ''}</p></div>` +
-      `${prijs}${onder}${V.alineas(h, zinnen, 'kaart__tekst')}<div class="kaart__knop">${knop}</div><ul class="kaart__lijst">${voordelen}</ul></li>`;
+      `<div class="kaart__geld">${prijs}${onder}</div><div class="kaart__zin">${V.alineas(h, zinnen, 'kaart__tekst')}</div>` +
+      `<div class="kaart__knop">${knop}</div><ul class="kaart__lijst">${voordelen}</ul></li>`;
   }).join('');
 }
 

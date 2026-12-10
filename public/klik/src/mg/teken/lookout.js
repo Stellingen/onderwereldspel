@@ -63,6 +63,15 @@
   };
   const komma = ms => (Math.max(0, ms) / 1000).toFixed(2).replace('.', ',') + ' s';
 
+  // terugval als een buste niet klaar is: hoofd en schouders in twee tinten, licht van linksboven
+  function silhouet(g, cx, onder) {
+    g.fillStyle = '#1b262d'; rr(g, cx - 50, onder - 46, 100, 60, 26); g.fill();
+    g.fillStyle = '#121a1f'; g.fillRect(cx + 18, onder - 40, 30, 40);
+    g.fillStyle = '#1b262d'; g.beginPath(); g.arc(cx, onder - 74, 28, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#121a1f'; g.beginPath(); g.arc(cx, onder - 74, 28, -Math.PI / 3, Math.PI / 2); g.lineTo(cx, onder - 74); g.fill();
+    g.fillStyle = K.lijnSterk; g.fillRect(cx - 20, onder - 100, 18, 3);
+  }
+
   // het binnenvak van een plek (waar de figuur verschijnt) en het anker van de buste
   function binnen(i) {
     const p = V.plekken[i];
@@ -159,6 +168,8 @@
         g.fillStyle = K.lijnSterk; g.fillRect(338, 470, 8, 142);
         g.fillStyle = K.diep; g.fillRect(343, 470, 3, 142);
         g.fillStyle = K.messingLicht; g.fillRect(326, 462, 26, 10);
+        // wat je doet, in één zin op de stoep
+        tekst(g, 'Iemand te zien? Kies die plek', 226, 590, 15, K.tekst);
         // balk bovenaan: werk van je ploeg (de vulling per beeld)
         g.fillStyle = K.vlak2; rr(g, 12, 16, 336, 30, 8); g.fill();
         tekst(g, 'Je ploeg werkt', 24, 31, 14, K.tekst2, 'left');
@@ -194,7 +205,7 @@
         const by = Math.round(q.y + q.h - BUSTE + 8 + omhoog * 70);
         g.save(); g.beginPath(); g.rect(q.x, q.y, q.b, q.h); g.clip();
         if (beeld) g.drawImage(beeld, bx, by, BUSTE, BUSTE);
-        else { g.fillStyle = K.vlak3; g.beginPath(); g.arc(q.x + q.b / 2, q.y + q.h - 46, 34, 0, Math.PI * 2); g.fill(); }
+        else silhouet(g, bx + BUSTE / 2, by + BUSTE);
         g.restore();
         // zo lang heb je nog: een balkje onder de figuur dat leegloopt
         if (s.fase === 'zicht') {

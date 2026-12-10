@@ -28,7 +28,7 @@ CREATE TABLE familie (
   kas BIGINT NOT NULL DEFAULT 0,
   bijgewerkt_op DATETIME(3) NOT NULL,
   UNIQUE KEY u_nr (nr),
-  CONSTRAINT c_fam_kas CHECK (kas >= 0 AND kas <= 1000000000000000)
+  CONSTRAINT m23_c_fam_kas CHECK (kas >= 0 AND kas <= 1000000000000000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO familie (id, nr, macht, plek, bijgewerkt_op) VALUES
@@ -45,8 +45,8 @@ CREATE TABLE familie_lid (
   klus_eer_dag DATE NULL, klus_eer SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   sinds DATETIME(3) NOT NULL, actief_op DATETIME(3) NOT NULL,
   KEY k_fam_eer (familie_id, eer, account_id),
-  CONSTRAINT fk_fl_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT fk_fl_fam FOREIGN KEY (familie_id) REFERENCES familie(id)
+  CONSTRAINT m23_fk_fl_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m23_fk_fl_fam FOREIGN KEY (familie_id) REFERENCES familie(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE fam_periode_af (
@@ -58,7 +58,7 @@ CREATE TABLE fam_periode (
   macht DECIMAL(10,3) NOT NULL, plek TINYINT UNSIGNED NOT NULL, slagpunten INT UNSIGNED NOT NULL DEFAULT 0,
   spelers INT UNSIGNED NOT NULL DEFAULT 0, bijdrage DECIMAL(8,3) NOT NULL DEFAULT 0, tegen VARCHAR(20) NULL,
   PRIMARY KEY (nr, familie_id),
-  CONSTRAINT fk_fp_fam FOREIGN KEY (familie_id) REFERENCES familie(id)
+  CONSTRAINT m23_fk_fp_fam FOREIGN KEY (familie_id) REFERENCES familie(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE fam_slag (
@@ -70,8 +70,8 @@ CREATE TABLE fam_slag (
   PRIMARY KEY (account_id, periode, nr),
   KEY k_periode (periode, familie_id, account_id),
   KEY k_loopt (status, start_op),
-  CONSTRAINT fk_fs_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT c_fs_nr CHECK (nr BETWEEN 1 AND 3)
+  CONSTRAINT m23_fk_fs_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m23_c_fs_nr CHECK (nr BETWEEN 1 AND 3)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE fam_stoel (
@@ -80,8 +80,8 @@ CREATE TABLE fam_stoel (
   profiel_rondes TINYINT UNSIGNED NULL,                -- het vastgelegde profiel voor het duel (rondes gewonnen)
   PRIMARY KEY (familie_id, stoel),
   UNIQUE KEY u_account (account_id),
-  CONSTRAINT fk_st_fam FOREIGN KEY (familie_id) REFERENCES familie(id),
-  CONSTRAINT fk_st_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL
+  CONSTRAINT m23_fk_st_fam FOREIGN KEY (familie_id) REFERENCES familie(id),
+  CONSTRAINT m23_fk_st_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO fam_stoel (familie_id, stoel) SELECT f.id, s.stoel FROM familie f
@@ -93,7 +93,7 @@ CREATE TABLE fam_duel (
   start_op DATETIME(3) NOT NULL, eind_op DATETIME(3) NULL,
   status ENUM('loopt','gewonnen','verloren','te_laat','verlopen') NOT NULL DEFAULT 'loopt', gewonnen TINYINT UNSIGNED NULL,
   PRIMARY KEY (account_id, dag),
-  CONSTRAINT fk_fd_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m23_fk_fd_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE familie_kas (
@@ -102,8 +102,8 @@ CREATE TABLE familie_kas (
   soort ENUM('afdracht','omkoop','uitkering','correctie') NOT NULL,
   account_id INT UNSIGNED NULL, grootboek_id BIGINT UNSIGNED NULL, periode INT UNSIGNED NULL,
   KEY k_fam (familie_id, id), KEY k_grootboek (grootboek_id),
-  CONSTRAINT fk_fk_fam FOREIGN KEY (familie_id) REFERENCES familie(id),
-  CONSTRAINT c_fk CHECK (saldo_na >= 0)
+  CONSTRAINT m23_fk_fk_fam FOREIGN KEY (familie_id) REFERENCES familie(id),
+  CONSTRAINT m23_c_fk CHECK (saldo_na >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE fam_beloning (
@@ -113,20 +113,20 @@ CREATE TABLE fam_beloning (
   PRIMARY KEY (periode, account_id, soort),
   KEY k_open (betaald_op, periode),
   KEY k_account (account_id, periode),
-  CONSTRAINT fk_fb_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT c_fb CHECK (bedrag > 0)
+  CONSTRAINT m23_fk_fb_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m23_c_fb CHECK (bedrag > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE rang_seizoen (
   account_id INT UNSIGNED NOT NULL, seizoen INT UNSIGNED NOT NULL, xp_start BIGINT NOT NULL,
   PRIMARY KEY (seizoen, account_id),
-  CONSTRAINT fk_rs_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m23_fk_rs_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE rang_week (
   account_id INT UNSIGNED NOT NULL, week DATE NOT NULL, buit BIGINT NOT NULL DEFAULT 0,
   PRIMARY KEY (week, account_id),
-  CONSTRAINT fk_rw_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m23_fk_rw_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- de eigen plek bij een live schatting: tellen wie meer heeft binnen één lijst

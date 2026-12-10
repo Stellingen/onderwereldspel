@@ -1,4 +1,4 @@
-// Iconen deel 1 en het woordmerk (BOUWPLAN M1-19; ontwerp 03 §2.4, advies 03-ui/05, advies 08-website/10 §3, besluit D95).
+// Iconen deel 1 en 2 en het woordmerk (BOUWPLAN M1-19 en M2-24; ontwerp 03 §2.4, advies 03-ui/05, advies 08-website/10 §3, besluit D95).
 // Draai met: node --test tests/eenheid/iconen.test.js
 // Controleert public/klik/src/ui/iconen.svg:
 //  - elk symbool heeft een uniek id; iconen heten i-naam en hebben viewBox 0 0 24 24, het merk heet logo-naam;
@@ -17,18 +17,29 @@ const ROOT = path.join(__dirname, '..', '..');
 const SPRITE = path.join(ROOT, 'public', 'klik', 'src', 'ui', 'iconen.svg');
 const MERK = ['merk-favicon.svg', 'merk-app.svg'].map(n => path.join(ROOT, 'public', 'icons', n));
 
-// De 63 iconen uit het prototype (P in ontwerp 03 §2.4, waarvan vier hertekend: straat, stad, koevoet, tandwiel),
-// plus de fiets die al in het prototype getekend stond (FEITEN telt hem bij de 75 nieuwe van deel 2).
+// Alle 138 iconen van advies 03-ui/05 §3.5 en ontwerp 03 §2.4: de 63 uit het prototype (deel 1, M1-19; vier hertekend:
+// straat, stad, koevoet, tandwiel) en de 75 nieuwe (deel 2, M2-24; de fiets stond al in deel 1). Dobbel is i-casino;
+// kluis, stad, koevoet en fiche zijn gedeeld tussen groepen en staan hier één keer. lach en koffer vervangen de tekens in de
+// gesprekskeuzes en tellen onder Straat.
 const VERPLICHT = {
   hoofdplekken: ['start', 'straat', 'geld', 'casino', 'jij', 'stad', 'boek'],
-  toestand: ['energie', 'hart', 'gezocht', 'ster', 'bel', 'klok', 'doel'],
-  geld: ['bank', 'beleggen', 'deposito', 'witwassen', 'sleutel', 'zaak', 'munt', 'zak', 'kluis'],
-  straat: ['masker', 'boeien', 'auto', 'koevoet', 'vizier', 'handel', 'kans', 'tralies', 'fiets'],
-  jij: ['hanger', 'halter', 'familie', 'trofee', 'kroon'],
-  casino: ['fiche', 'kaarten', 'rol', 'rad', 'raket', 'diamant', 'vis', 'mijn', 'kraslot'],
-  interface: ['pijl-l', 'pijl-r', 'pijl-o', 'pijl-op', 'pijl-neer', 'kruis', 'vink', 'plus', 'min', 'info', 'slot',
-    'tandwiel', 'zoek', 'menu', 'draai', 'speel', 'snel', 'geluid'],
+  toestand: ['energie', 'hart', 'gezocht', 'ster', 'bel', 'klok', 'doel', 'zwartgeld', 'aanzien', 'xp', 'rente', 'pand'],
+  geld: ['bank', 'beleggen', 'daling', 'deposito', 'witwassen', 'sleutel', 'zaak', 'munt', 'zak', 'kluis'],
+  straat: ['masker', 'boeien', 'auto', 'koevoet', 'vizier', 'handel', 'kans', 'tralies', 'fiets', 'scooter', 'boot',
+    'politie', 'rennen', 'pakket', 'telefoon', 'laptop', 'mes', 'pistool', 'geweer', 'vest', 'helm', 'verrekijker',
+    'gereedschap', 'tas', 'lach', 'koffer'],
+  jij: ['hanger', 'halter', 'familie', 'trofee', 'kroon', 'bed', 'koffie', 'medaille', 'pet', 'bril', 'shirt', 'jas',
+    'broek', 'schoen', 'handschoen', 'horloge'],
+  casino: ['fiche', 'kaarten', 'rol', 'rad', 'raket', 'diamant', 'vis', 'mijn', 'kraslot', 'snoep', 'gong', 'roulette',
+    'schoppen', 'harten', 'ruiten', 'klaveren', 'muntworp', 'beker'],
+  site: ['gleufhoed', 'pizzadoos', 'zegelring', 'bekers', 'reddingsboei', 'krant', 'envelop', 'hamer', 'schild', 'deur'],
+  interface: ['pijl-l', 'pijl-r', 'pijl-o', 'pijl-b', 'pijl-op', 'pijl-neer', 'kruis', 'vink', 'plus', 'min', 'info', 'slot',
+    'slot-open', 'tandwiel', 'zoek', 'menu', 'draai', 'speel', 'pauze', 'snel', 'geluid', 'geluid-uit', 'oog', 'oog-dicht',
+    'let-op', 'fout', 'extern', 'delen', 'kopieer', 'filter', 'sorteer', 'meer', 'uitloggen', 'pin'],
+  zeldzaamheid: ['stip', 'ruit', 'zeskant', 'ster-vol', 'kroon-klein'],
 };
+// De site-tabs (ontwerp 03 §9.2) en de namen die de site in elk geval gebruikt.
+const SITE_TABS = ['gleufhoed', 'stad', 'pizzadoos', 'koevoet', 'fiche', 'zegelring', 'bekers', 'reddingsboei', 'deur'];
 const ICONEN = Object.values(VERPLICHT).flat().map(n => 'i-' + n);
 // Merk: woordmerk in twee maten (stenen vanaf 32 px, dichte boog daaronder) en het teken (de O) voor favicon en laadscherm.
 const MERKTEKENS = { 'logo-woord': '-2 -80 662 86', 'logo-woord-klein': '-2 -80 662 86', 'logo-teken': '0 0 32 32' };
@@ -127,8 +138,9 @@ test('de sprite voldoet aan alle regels', () => {
   assert.deepEqual(controleer(bron), []);
 });
 
-test('de lijst van verplichte namen is compleet: 64 iconen en 3 merktekens, niets dubbel', () => {
-  assert.equal(ICONEN.length, 64);
+test('de lijst van verplichte namen is compleet: 138 iconen (63 uit het prototype, 75 nieuw) en 3 merktekens, niets dubbel', () => {
+  assert.equal(ICONEN.length, 138);
+  for (const n of SITE_TABS) assert.ok(ICONEN.includes('i-' + n), 'site-tab ' + n);
   assert.equal(new Set(ICONEN).size, ICONEN.length);
   const ids = symbolen(zonderCommentaar(bron)).map(s => s.id);
   assert.deepEqual(ids.filter(id => id.startsWith('i-')).sort(), [...ICONEN].sort());

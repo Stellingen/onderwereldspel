@@ -32,3 +32,9 @@ Eindantwoord (hooguit 10 regels)
 - Welke tests je draaide en de uitslag in getallen.
 - Wat NIET af of niet getest is, zonder het mooier te maken.
 - Wat je van een ander pakket nodig hebt.
+
+## Aanvulling 11 dec: testen op een drukke machine
+- Er werken tot twintig bouwers tegelijk op twee kernen. Draai daarom ALLEEN je eigen testbestanden (bijvoorbeeld `node --test tests/eenheid/<jouw>.test.js`, of je eigen server op een eigen poort boven 3200 met een eigen database). Draai `npm test` als geheel NIET; dat doet de groepseigenaar bij het samenvoegen.
+- Een test die alleen door traagheid faalt meld je als "traag", niet als fout, en je past de grens niet aan.
+- Migraties: geef elke constraint en index een voorvoegsel met je migratienummer (`m24_...`), zodat namen nooit botsen.
+- Uitstraling telt even zwaar als werking: bekijk je eigen eindbeeld (schermafdruk) kritisch voor je meldt, en verbeter wat rommelig, leeg of amateuristisch oogt.
