@@ -126,6 +126,7 @@ na de derde fout op rij verschijnt onder het veld een blok met de link "Wachtwoo
 | Honingpot | veld `reg_url` in een wrapper met `hidden`-klasse buiten beeld, `aria-hidden="true"`, `tabindex=-1`, `autocomplete="off"`; gevuld = 400 + signaal | niets |
 | Rekenklus (schakelaar `REG_POW`) | ALTCHA-achtig: server geeft `{zout, moeilijkheid, handtekening}`, browser zoekt in stukjes van 50 ms een getal (±0,5 s op een middelmatige telefoon), server controleert; uit bij de lancering, automatisch aan als laag 1 overloopt | hooguit 1 s langer op de knop |
 | Achteraf | naam lijkt op een reeks (`abc123`, `abc124`, …) uit één IP-hash: `verdacht=1`, beheer kijkt | niets |
+
 Geen Turnstile of reCAPTCHA (externe scripts, CSP, privacy). CSP heeft `worker-src 'none'`: de rekenklus draait daarom in
 stukjes op de hoofdthread, of de site krijgt `worker-src 'self'` (keuze 02-techniek).
 ### 3.7 Zonder script en CSRF
@@ -176,6 +177,7 @@ per account 3 per uur, herstelcode per naam+IP 5 per 15 minuten.
 | inloggen | `inlog_fout`: Deze combinatie van naam en wachtwoord kennen we niet. Let op hoofdletters. · `verbannen`: Dit account is gesloten. Reden: {reden}. Denk je dat dit niet klopt? [Neem contact op](/contact). |
 | herstel | `code_fout`: Deze combinatie van naam en herstelcode kennen we niet. Controleer de code; streepjes en spaties maken niet uit. · `link_oud`: Deze link is verlopen of al gebruikt. [Vraag een nieuwe aan](/wachtwoord-vergeten). · `email_vorm`: Dit lijkt geen e-mailadres. Controleer of je het goed hebt getypt. |
 | algemeen | `rem`: Je hebt het te vaak geprobeerd. Over {n} minuten kun je het opnieuw proberen. · `bot`: We konden je account niet aanmaken. Laad de pagina opnieuw en probeer het nog eens. · `geen_verbinding`: We krijgen geen verbinding met de server. Kijk of je internet het doet en probeer het opnieuw. · `onderhoud`: Het spel is even niet bereikbaar. Probeer het over een paar minuten opnieuw. |
+
 Fouten krijgen een verborgen voorvoegsel "Fout:" en een icoon; algemene fouten staan boven de knop in `role="alert"`.
 
 ## 4. E-mail: verplicht, keuze in het formulier, of later
