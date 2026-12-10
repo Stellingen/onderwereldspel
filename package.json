@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
+    "dev": "bash scripts/dev-revamp.sh",
     "lp:facts": "node scripts/lp-facts.js",
     "lp:check": "node scripts/lp-facts.js --check",
     "test": "node scripts/test.js",

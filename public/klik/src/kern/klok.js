@@ -5,7 +5,8 @@
  *   OW.klok.zet(server, rondreis, ontvangen)
  *                        meting uit een API-antwoord (kop X-OW-Tijd); van de laatste vijf telt die met de kortste rondreis
  *   OW.klok.op(fn)       abonnee per tik (geeft een afmelder); geen setInterval buiten dit bestand
- *   OW.tot(eind, vorm)   <span data-tot="eind" data-vorm="klok">4:59</span> als Ruw, en een wekker op eind
+ *   OW.tot(eind, vorm)   <span data-tot="eind" data-vorm="klok">4:59</span> als Ruw, en een wekker op eind.
+ *                        Vormen: klok (aftellen), sinds (optellen vanaf eind), tijd (14:32)
  *   OW.wekker(t)         OW.na() zodra OW.nu() ≥ t
  *   OW.cdBalk(begin, eind) style-attribuut voor een balk in CSS (transform: scaleX), zonder werk per seconde
  *   OW.klok.aftellers    de verzameling [data-tot]-knopen; vak.js vult hem na elk tekenen
@@ -34,9 +35,10 @@
     // server: tijd van de server (ms) bij het antwoord; rondreis: ms van verzoek tot antwoord; ontvangen: lokaal moment
     zet(server, rondreis, ontvangen) {
       if (!Number.isFinite(server)) return;
-      const r = Number.isFinite(rondreis) && rondreis >= 0 ? rondreis : 1e9;
+      const bekend = Number.isFinite(rondreis) && rondreis >= 0;
       const op = Number.isFinite(ontvangen) ? ontvangen : lokaal();
-      monsters.push({ verschil: server + Math.min(r, 1e4) / 2 - op, rondreis: r });
+      // zonder rondreis (opstartgegevens in de HTML) telt het monster het minst
+      monsters.push({ verschil: server + (bekend ? rondreis / 2 : 0) - op, rondreis: bekend ? rondreis : 1e9 });
       if (monsters.length > 5) monsters.shift();
       let beste = monsters[0];
       for (const m of monsters) if (m.rondreis < beste.rondreis) beste = m;
@@ -49,8 +51,9 @@
 
   // ---------------------------------------------------------------- weergave van een afteller
   const VORMEN = {
-    klok: ms => OW.tijd.duur(ms),
-    tijd: (ms, eind) => OW.tijd.klok(eind)
+    klok: ms => OW.tijd.duur(ms),             // aftellen tot eind
+    sinds: ms => OW.tijd.duur(-ms),           // optellen vanaf eind (hoe lang al)
+    tijd: (ms, eind) => OW.tijd.klok(eind)    // kloktijd van eind: 14:32
   };
   function tekstVan(eind, vorm) {
     const f = VORMEN[vorm] || VORMEN.klok;

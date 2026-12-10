@@ -18,8 +18,8 @@
 //
 // Alles loopt door lib/opdracht.js: zelfde sleutel = zelfde antwoord, één boeking. Een einde voor een ticket dat al dicht
 // is, geeft de bewaarde uitslag terug zonder iets te boeken. De klok is ctx.klok() als die er is, anders Date.now().
-// Getallen komen uit gedeeld/regels (misdaden, kans, tijden, rangen), gedeeld/bronnen.js en gedeeld/grenzen.js; wat daar
-// nog niet staat, staat onder VAST hieronder (zie de notitie daar).
+// Getallen komen uit gedeeld/regels (misdaden, kans, tijden, rangen, vaardigheid, justitie), gedeeld/bronnen.js en
+// gedeeld/grenzen.js.
 
 const crypto = require('crypto');
 const zlib = require('zlib');
@@ -29,6 +29,8 @@ const M = require('../../gedeeld/regels/misdaden');
 const K = require('../../gedeeld/regels/kans');
 const RANG = require('../../gedeeld/regels/rangen');
 const T = require('../../gedeeld/regels/tijden');
+const V = require('../../gedeeld/regels/vaardigheid');
+const J = require('../../gedeeld/regels/justitie');
 const MG = require('../../gedeeld/mg/tabel');
 const { G: GRENS } = require('../../gedeeld/grenzen');
 const opdracht = require('../lib/opdracht');
@@ -38,21 +40,6 @@ const wacht = require('../lib/wacht');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
-
-/*
- * Getallen uit ontwerp 01 die (nog) niet in gedeeld/ staan. Voor de integrator: verplaatsen naar gedeeld/regels/kans.js
- * (vakmanschap, training) en gedeeld/bronnen.js (sterren, FIOD) zodra de eigenaar dat wil; hier staan ze één keer.
- */
-const VAST = Object.freeze({
-  VAK_STERREN: Object.freeze([5, 20, 50, 120, 250]),     // 01 §4.2: sterren bij zoveel geslaagde pogingen (overslaan telt niet)
-  TRAINING_PER_NIVEAU: 0.4,                               // 01 §4.3: +0,4 kans per level op de soorten hieronder
-  TRAINING: Object.freeze({                               // 01 §4.3: welke vaardigheid telt bij welke soort
-    straat: ['behendigheid'], kraak: ['behendigheid', 'techniek'], geweld: ['kracht', 'schieten'],
-    fraude: ['techniek'], invloed: ['charisma'], smokkel: ['rijden']
-  }),
-  ALTIJD_PAK_STERREN: 4, ALTIJD_PAK_CEL: 1.25,            // 01 §7.1: ★★★★ en hoger: mislukt = altijd opgepakt, cel ×1,25
-  FIOD_GELUKT: 3, FIOD_MAX: 100                           // 01 §7.5: FIOD +3 bij een gelukte invloedklus; 100 = inval
-});
 
 const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
@@ -77,11 +64,7 @@ function leesJson(x) {
   try { return JSON.parse(String(x)); } catch (e) { return null; }
 }
 
-function vakSterren(punten) {
-  let n = 0;
-  VAST.VAK_STERREN.forEach((g, i) => { if (punten >= g) n = i + 1; });
-  return n;
-}
+const vakSterren = V.vakSterren;
 
 /*
  * De uitslag van één klus, zonder database en zonder klok: alleen regels en de worp.
@@ -108,16 +91,15 @@ function reken(k, sp, inv, worp) {
   };
   if (gelukt) {
     uit.buit = K.buit(o, worp());
-    if (k.fiod) uit.fiod = VAST.FIOD_GELUKT;
+    if (k.fiod) uit.fiod = J.J.FIOD_GELUKT;
     return uit;
   }
   // mislukt: het gevolg van de soort (01 §6.1, §7.1, §7.2). De zachte start (tot klus 10) zit in K.pakkans en K.boete.
-  let pak = K.pakkans(o);
   const sterren = R.sterren(o.hitte);
-  if (pak > 0 && sterren >= VAST.ALTIJD_PAK_STERREN) pak = 1;
+  const pak = J.pakkans(K.pakkans(o), sterren);
   if (pak > 0 && worp() < pak) {
     uit.opgepakt = true;
-    uit.straf = k.cel * (sterren >= VAST.ALTIJD_PAK_STERREN ? VAST.ALTIJD_PAK_CEL : 1);
+    uit.straf = J.straf(k.cel, sterren);
   }
   const b = K.boete(o);
   if (b.bedrag > 0) {
@@ -138,7 +120,7 @@ async function spelerVoor(c, accountId, k, t) {
     AND (soort = 'training' OR (soort = 'vak' AND sleutel = ?))`, [accountId, k.id]);
   const niveau = s => { const r = v.find(x => x.soort === 'training' && x.sleutel === s); return r ? Number(r.niveau) : 0; };
   const vak = v.find(x => x.soort === 'vak');
-  const training = (VAST.TRAINING[k.soort] || []).reduce((som, s) => som + VAST.TRAINING_PER_NIVEAU * niveau(s), 0);
+  const training = V.kans(k.soort, niveau);
   const stand = RANG.stand(t.xp);
   return {
     rang: t.rang, stap: stand.stap, peetvaderSterren: stand.sterren,
@@ -222,7 +204,7 @@ async function afronden(o, st, rij, inv, worp) {
     await rijen(o.c, 'UPDATE justitie SET aangiftes = ? WHERE account_id = ?', [JSON.stringify(lijst), id]);
   }
   if (r.fiod) {
-    await rijen(o.c, 'UPDATE justitie SET fiod = LEAST(?, GREATEST(0, fiod + ?)) WHERE account_id = ?', [VAST.FIOD_MAX, r.fiod, id]);
+    await rijen(o.c, 'UPDATE justitie SET fiod = LEAST(?, GREATEST(0, fiod + ?)) WHERE account_id = ?', [J.J.FIOD_MAX, r.fiod, id]);
   }
   let ziekenhuis = null;
   if (r.schade > 0) ziekenhuis = (await bron.schade(o, st, r.schade)).ziekenhuis;
@@ -467,4 +449,3 @@ module.exports.afronden = afronden;
 module.exports.vakSterren = vakSterren;
 module.exports.maakUlid = maakUlid;
 module.exports.veiligeWorp = veiligeWorp;
-module.exports.VAST = VAST;

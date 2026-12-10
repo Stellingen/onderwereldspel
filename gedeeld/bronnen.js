@@ -8,8 +8,9 @@
  * te tellen, maar wat hij uitrekent telt nergens voor.
  *
  * Getallen die al in gedeeld/regels/ staan, komen daarvandaan: de tank per lidmaatschap (LID.basistank), de snelheden
- * (TIMERS energie, gezondheid, hitte, cel, ziekenhuis), de rangwaarde W(r). Hier staan alleen de getallen die nergens
- * anders staan (tankgroei, sterren, borg, ziekenhuiskosten, recidive).
+ * (TIMERS energie, gezondheid, hitte, cel, ziekenhuis, de wachttijd tussen opkikkers), de rangwaarde W(r). Hier staan
+ * alleen de getallen die nergens anders staan (tankgroei, pot Uitgerust, opkikkers, sterren, borg, ziekenhuiskosten,
+ * recidive). De simulatie (scripts/sim/economie.js) leest de pot en de opkikkers ook hier.
  *
  * staat = {
  *   tier: 'gratis'|'vip'|'hr', rang: 0..19, conditie: niveau 0..25, charisma: niveau 0..25, woning: 0..60 (extra tank),
@@ -81,7 +82,9 @@
   var B = Object.freeze({
     // tank = LID.basistank + rang + 2 × Conditie + woning (01 §4.1)
     TANK_PER_RANG: 1, TANK_RANG_MAX: 19, CONDITIE_PER_NIVEAU: 2, CONDITIE_MAX: 50, WONING_MAX: 60,
-    POT_TANKS: 1,                     // Uitgerust: tot één volle tank
+    // Uitgerust (FEITEN §3.1): de pot loopt op tot 3 volle tanks. Tot 1 tank kost elk uitgegeven energiepunt 1 uit de
+    // pot, daarboven 0,4 (zie potAf).
+    POT_TANKS: 3, POT_TRAAG_VANAF: 1, POT_TRAAG: 0.4,
     HP_MAX: 100,
     HITTE_MAX: 100,
     STERREN: Object.freeze([20, 40, 60, 80, 95]),   // ★ tot ★★★★★ (01 §7.1)
@@ -95,6 +98,24 @@
     CHARISMA_PER_NIVEAU: 0.01, CHARISMA_MAX: 0.25, ADVOCAAT: 1.5,
     // ziekenhuis (01 §7.6): eigen risico 30 × W(r) van de bank, direct ontslag 60 × W(r), daarna gezondheid 50
     EIGEN_RISICO_W: 30, ONTSLAG_W: 60, HP_NA_ZIEKENHUIS: 50
+  });
+
+  /*
+   * Opkikkers (01 §4.1, FEITEN §3.1): samen hooguit DAG_MAX energie per speldag (dagwissel 05:00), betaald met zwart
+   * tegen PRIJS_PER_PUNT_W × W(r) per punt. De wachttijd tot de volgende staat in TIMERS onder `wacht`. Thuis uitrusten
+   * is gratis, geeft een deel van de tank (5% zonder woning, tot 20% met de beste woning), plus 20 gezondheid, en telt
+   * mee in het dagmaximum. Rusten vult de tank nooit: thuis uitrusten brengt je hooguit tot de tank, nooit erboven.
+   * Weekendje weg (tank vol, buiten het dagmaximum) hoort bij de woning en de XP-boost en staat hier nog niet.
+   */
+  var OPKIKKERS = Object.freeze({
+    DAG_MAX: 180,
+    PRIJS_PER_PUNT_W: 0.5,
+    soorten: Object.freeze([                         // grootste eerst
+      Object.freeze({ id: 'sauna', en: 60, perDag: 1, wacht: 'sauna' }),
+      Object.freeze({ id: 'broodje', en: 30, perDag: 2, wacht: 'broodje' }),
+      Object.freeze({ id: 'koffie', en: 15, perDag: 4, wacht: 'koffie' }),
+      Object.freeze({ id: 'thuis', deel: Object.freeze([0.05, 0.20]), hp: 20, gratis: true, wacht: 'thuisUitrusten' })
+    ])
   });
 
   var LID = function () { return neem('lid'); };
@@ -124,13 +145,27 @@
 
   // ---------------------------------------------------------------- energie met de pot Uitgerust
 
+  function potMax(tankGrootte) { return tankGrootte * B.POT_TANKS; }
+
+  /*
+   * De pot na `en` uitgegeven energiepunten (FEITEN §3.1). Tot POT_TRAAG_VANAF tanks kost elk punt 1 uit de pot,
+   * daarboven POT_TRAAG. Zonder klok; de server (neemEnergie) en de simulatie gebruiken deze ene functie.
+   */
+  function potAf(pot, tankGrootte, en) {
+    if (!(pot > 0) || !(en > 0)) return Math.max(0, getal(pot, 0));
+    var grens = B.POT_TRAAG_VANAF * tankGrootte;
+    var boven = Math.max(0, pot - grens);
+    var traag = Math.min(en, boven / B.POT_TRAAG);
+    return Math.max(0, pot - traag * B.POT_TRAAG - (en - traag));
+  }
+
   // energie en pot op tijdstip t (ms), zonder iets te wijzigen. De aanvulling loopt in stukken: de grenzen zijn het
   // einde van de beginnersdag en het einde van de cel.
   function energieOp(st, t) {
     var e = getal(st.energie.w, 0), p = getal(st.pot, 0);
     var van = st.energie.t;
     if (!(t > van)) return { w: e, pot: p };
-    var T_ = tank(st), potMax = T_ * B.POT_TANKS;
+    var T_ = tank(st), pm = potMax(T_);
     var grenzen = [t];
     if (st.beginnersdagTot > van && st.beginnersdagTot < t) grenzen.push(st.beginnersdagTot);
     if (st.cel && st.cel.tot > van && st.cel.tot < t) grenzen.push(st.cel.tot);
@@ -142,11 +177,11 @@
       if (b <= a) continue;
       var iv = energieInterval(st, { beginnersdag: a < st.beginnersdagTot, inCel: inCelOp(st, a) });
       var erbij = (b - a) / 1000 / iv;
-      if (e >= T_) p = Math.min(potMax, p + erbij);       // overloop boven de tank blijft staan, aanvulling gaat de pot in
+      if (e >= T_) p = Math.min(pm, p + erbij);       // overloop boven de tank blijft staan, aanvulling gaat de pot in
       else {
         var ruimte = T_ - e;
         if (erbij <= ruimte) e += erbij;
-        else { e = T_; p = Math.min(potMax, p + erbij - ruimte); }
+        else { e = T_; p = Math.min(pm, p + erbij - ruimte); }
       }
       a = b;
     }
@@ -241,18 +276,51 @@
 
   // ---------------------------------------------------------------- wijzigen (op een staat die al op tijdstip t staat)
 
-  // Energie uitgeven. Gooit niet; geeft false als er te weinig is. Elke uitgegeven punt haalt er één uit de pot.
+  // Energie uitgeven. Gooit niet; geeft false als er te weinig is. De pot loopt leeg volgens potAf.
   function neemEnergie(st, n) {
     if (!(n > 0)) return { ok: true, uitgerust: false };
     if (st.energie.w + 1e-9 < n) return { ok: false, uitgerust: false };
     var uit = st.pot > 1e-9;
     st.energie.w = Math.max(0, st.energie.w - n);
-    st.pot = Math.max(0, st.pot - n);
+    st.pot = potAf(st.pot, tank(st), n);
     return { ok: true, uitgerust: uit };
   }
 
   // Energie erbij (opkikker, beloning). Boven de tank blijft staan; de aanvulling stopt dan vanzelf.
   function geefEnergie(st, n) { if (n > 0) st.energie.w += n; }
+
+  // ---------------------------------------------------------------- opkikkers
+
+  function opkikker(id) {
+    for (var i = 0; i < OPKIKKERS.soorten.length; i++) if (OPKIKKERS.soorten[i].id === id) return OPKIKKERS.soorten[i];
+    return null;
+  }
+
+  // Deel van de tank bij thuis uitrusten: woningDeel 0..1 (0 = geen woning, 1 = de beste).
+  function thuisDeel(woningDeel) {
+    var d = opkikker('thuis').deel;
+    return d[0] + (d[1] - d[0]) * binnen(getal(woningDeel, 0), 0, 1);
+  }
+
+  /*
+   * Hoeveel energie een opkikker nu geeft (staat op tijdstip t). Betaalde opkikkers geven hun vaste aantal, ook boven de
+   * tank (dat blijft staan, zoals elke overloop). Thuis uitrusten geeft een deel van de tank, maar nooit boven de tank.
+   * Daarna nooit meer dan er vandaag nog onder het dagmaximum past (`alVandaag` = energie uit opkikkers deze speldag).
+   */
+  function opkikkerEnergie(st, id, alVandaag, woningDeel) {
+    var o = opkikker(id);
+    if (!o) return 0;
+    var en = o.en;
+    if (o.deel) en = Math.min(thuisDeel(woningDeel) * tank(st), Math.max(0, tank(st) - st.energie.w));
+    return Math.max(0, Math.min(en, OPKIKKERS.DAG_MAX - Math.max(0, getal(alVandaag, 0))));
+  }
+
+  // Prijs in hele centen (zwart): energie × PRIJS_PER_PUNT_W × W(r). Thuis uitrusten is gratis.
+  function opkikkerPrijs(id, rang) {
+    var o = opkikker(id);
+    if (!o || o.gratis) return 0;
+    return neem('eenheden').centen(o.en * OPKIKKERS.PRIJS_PER_PUNT_W * neem('eenheden').W(rang));
+  }
 
   function hitteErbij(st, h) { st.hitte.w = binnen(st.hitte.w + getal(h, 0), 0, B.HITTE_MAX); }
 
@@ -315,8 +383,9 @@
 
   return {
     MUNTEN: MUNTEN, HERKOMST: HERKOMST, SOORTEN: SOORTEN, isMunt: isMunt, isSoort: isSoort, isHerkomst: isHerkomst,
-    B: B,
-    tank: tank, energieInterval: energieInterval, energieOp: energieOp, hpOp: hpOp, hitteOp: hitteOp, sterren: sterren,
+    B: B, OPKIKKERS: OPKIKKERS,
+    tank: tank, potMax: potMax, potAf: potAf,
+    opkikker: opkikker, thuisDeel: thuisDeel, opkikkerEnergie: opkikkerEnergie, opkikkerPrijs: opkikkerPrijs, energieInterval: energieInterval, energieOp: energieOp, hpOp: hpOp, hitteOp: hitteOp, sterren: sterren,
     nu: nu, beeld: beeld, begin: begin, bezet: bezet,
     neemEnergie: neemEnergie, geefEnergie: geefEnergie, hitteErbij: hitteErbij, hpErbij: hpErbij,
     recidive: recidive, charismaKorting: charismaKorting, celDuurS: celDuurS, borg: borg,

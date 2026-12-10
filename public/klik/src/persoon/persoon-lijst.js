@@ -70,7 +70,7 @@
     const t = {
       b: vanLch(L, C, h),
       h: vanLch(Math.min(0.975, L + 0.05 + (1 - L) * 0.07), C * 0.95, naar(h, 95, 8)),
-      s: vanLch(L * 0.79, C * 1.12 + 0.008, naar(h, 265, 12)),
+      s: vanLch(L * 0.79, C * 1.04 + 0.006, naar(h, 265, 12)),
       d: vanLch(L * 0.63, C * 0.85 + 0.004, naar(h, 265, 20)),
       r: vanLch(Math.min(0.94, L + (L < 0.45 ? 0.2 : 0.09)), C * 0.5 + 0.02, naar(h, 245, 60)),
       l: vanLch(L * 0.47, C * 0.8 + 0.004, naar(h, 265, 20)),
@@ -85,8 +85,8 @@
       s: k.s || vanLch(L * 0.74, C * 1.05, h - 3),
       d: vanLch(L * 0.55, C * 0.9, h - 5),
       h: vanLch(Math.min(0.96, L * 1.16 + 0.07), C * 0.95, naar(h, 85, 8)),
-      gl: k.gl || vanLch(Math.min(0.97, L * 1.3 + 0.16), C * 0.55, naar(h, 230, 25)),
-      r: vanLch(Math.min(0.9, L + 0.15), C * 0.5 + 0.015, naar(h, 240, 50)),
+      gl: k.gl || vanLch(Math.min(0.97, L * 1.3 + 0.16), C * 0.55, L > 0.5 ? naar(h, 75, 12) : naar(h, 230, 25)),
+      r: L > 0.5 ? vanLch(Math.min(0.95, L + 0.1), C * 0.7, h) : vanLch(Math.min(0.9, L + 0.15), C * 0.5 + 0.015, naar(h, 240, 50)),
       l: vanLch(L * 0.5, C * 0.8, h),
     };
     TONEN.set(sl, t); return t;
@@ -332,8 +332,12 @@
     this.items = [];
     this.lod = o.lod; this.lodG = o.lodG; this.kant = o.kant || 'voor';
   }
+  const HOOFDLAGEN = new Set(['oren', 'hoofd', 'baard', 'gezicht', 'mond', 'haar-voor', 'haar-achter', 'hoofddoek', 'hoofddoek-rand']);
   Verzamel.prototype.zet = function (laag, it, deel) {
     it.laag = laag; if (deel) it.deel = deel;
+    // lod laag: twee vullingen (basis en schaduwband), geen lichtrand en geen randlicht (advies 06-02 §4.6)
+    if (it.t === 'v' && (HOOFDLAGEN.has(laag) ? this.lodG : this.lod) === 0) { it.hx = 0; it.hy = 0; it.rw = 0; it.gl = false; }
+
     it.z = Z[this.kant][laag];
     this.items.push(it);
     return it;
@@ -724,9 +728,9 @@
   function gezichtOmtrek(G, g) {
     const B = G.B, v = g.vorm;
     const kaak = { smal: -2.5, gewoon: 0, breed: 2.6 }[g.kaak];
-    const jawIn = { ovaal: 3.6, rond: 1.8, hoekig: 1.0, lang: 3.4, hart: 5.0, peer: -0.8 }[v];
+    const jawIn = { ovaal: 3.6, rond: 1.8, hoekig: 1.0, lang: 3.4, hart: 4.3, peer: -0.8 }[v];
     let kinW = { ovaal: 6, rond: 7.6, hoekig: 8.2, lang: 5.6, hart: 3.6, peer: 8.6 }[v];
-    if (g.kin === 'spits') kinW *= 0.72; if (g.kin === 'gespleten') kinW = Math.max(kinW, 7);
+    if (g.kin === 'spits') kinW *= 0.85; if (g.kin === 'gespleten') kinW = Math.max(kinW, 7);
     const jb = { vlak: -0.5, gewoon: 0, hoog: 0.7 }[g.jukbeen], jby = { vlak: 1, gewoon: -3, hoog: -5.5 }[g.jukbeen];
     const wang = { rond: B + 0.6, hart: B - 2, peer: B - 0.4 }[v] || B - 0.6;
     const scherp = v === 'hoekig' || v === 'peer' || g.kaak === 'breed' ? 1 : 0;
@@ -892,7 +896,7 @@
     /* neus: licht op de rug, schaduwvlak rechts, vleugels, slagschaduw */
     const ny = G.ny, nb = G.nb * (stm.neus ? 1.12 : 1);
     const haak = g.neus === 'haak';
-    V.vlak('gezicht', pad(H).M(nx + 0.9, G.oy - 2.6).Q(nx + 1.8 + (haak ? 1.1 : 0), ny - 7, nx + nb * 0.7, ny - 2.6).Q(nx + nb + 0.8, ny - 1.4, nx + nb + 0.4, ny - 0.2).L(nx + 0.8, ny - 1.6).Q(nx + 0.2, ny - 7, nx - 0.1, G.oy - 2).Z().d, sk.s, 0.55);
+    V.vlak('gezicht', pad(H).M(nx + 0.9, G.oy - 2.6).Q(nx + 1.8 + (haak ? 1.1 : 0), ny - 7, nx + nb * 0.7, ny - 2.6).Q(nx + nb + 0.8, ny - 1.4, nx + nb + 0.4, ny - 0.2).L(nx + 0.8, ny - 1.6).Q(nx + 0.2, ny - 7, nx - 0.1, G.oy - 2).Z().d, sk.s, 0.4);
     if (mid) V.lijn('gezicht', pad(H).M(nx - 0.8, G.oy - 2.8).Q(nx - 1.2 + (haak ? 0.7 : 0), ny - 7, nx - 0.9, ny - 4.6).d, sk.h, 1.1, 0.5);
     V.vlak('gezicht', ellips(...hp(nx - 0.5, ny - 2.4), 1.2, 1, ), sk.h, 0.45);
     if (haak) V.lijn('gezicht', pad(H).M(nx + 0.6, G.oy + 1.4).Q(nx + 1.8, G.oy + 4, nx + 1, ny - 3.4).d, sk.l, 0.8, 0.55);
@@ -995,18 +999,18 @@
     if (t === 'kaakbaard' || t === 'kortebaard' || t === 'volle-baard') {
       const vol = t === 'volle-baard' ? 4 : t === 'kortebaard' ? 1.8 : 1.2;
       // buitenrand langs de kaak (iets buiten de omtrek), binnenrand langs wang en onder de mond
-      const buiten = [[-B + 0.4, -1.5], [-om.wang - 0.4, 6], [-om.jx - 0.9 - vol * 0.3, om.jy + 1], [-om.kinW - 1, G.kinY + vol * 0.5], [mx, G.kinY + vol], [om.kinW + 1, G.kinY + vol * 0.5], [om.jx + 0.9 + vol * 0.3, om.jy + 1], [om.wang + 0.4, 6], [B - 0.4, -1.5]];
+      const buiten = [[-B + 0.4, 2.5], [-om.wang - 0.4, 7], [-om.jx - 0.9 - vol * 0.3, om.jy + 1], [-om.kinW - 1, G.kinY + vol * 0.5], [mx, G.kinY + vol], [om.kinW + 1, G.kinY + vol * 0.5], [om.jx + 0.9 + vol * 0.3, om.jy + 1], [om.wang + 0.4, 7], [B - 0.4, 2.5]];
       const kaakAlleen = t === 'kaakbaard';
       const binnenR = kaakAlleen
         ? [[B - 3, -1], [om.jx - 3.4, om.jy - 2], [om.kinW - 1.6, G.kinY - 5.6], [mx, G.kinY - 4.2], [-om.kinW + 1.6, G.kinY - 5.6], [-om.jx + 3.4, om.jy - 2], [-B + 3, -1]]
-        : [[B - 2.6, -1], [B - 4.4, G.ny - 2], [mx + G.mw + 2.4, my - 1], [mx + G.mw + 0.6, my + 2.6], [mx, my + 3.4 + G.lip * 2], [mx - G.mw - 0.6, my + 2.6], [mx - G.mw - 2.4, my - 1], [-B + 4.4, G.ny - 2], [-B + 2.6, -1]];
+        : [[B - 2.4, 2.8], [B - 4.6, G.ny + 1.5], [mx + G.mw + 2.6, my - 0.6], [mx + G.mw + 0.6, my + 2.6], [mx, my + 3.4 + G.lip * 2], [mx - G.mw - 0.6, my + 2.6], [mx - G.mw - 2.6, my - 0.6], [-B + 4.6, G.ny + 1.5], [-B + 2.4, 2.8]];
       const ruw = rand(buiten);
       const d = glad(ruw.map(([x, y]) => H(x, y)).concat(binnenR.map(([x, y]) => H(x, y))), true, 0.9);
       const strepen = [];
       if (lg >= 1) {
         let s = '';
         for (let i = 0; i < 9; i++) { const u = (i / 8) * 2 - 1, x = u * (om.jx - 2), y = lerp(om.jy, G.kinY, 1 - Math.abs(u)) - 1; s += pad(H).M(x, y - 3).Q(x + u * 1.2, y, x + u * 0.6, y + 2.4).d; }
-        strepen.push(S(s, tex === 'kroes' || tex === 'krullend' ? bk.d : bk.h, 0.6, 0.45));
+        strepen.push(S(s, tex === 'kroes' || tex === 'krullend' ? bk.d : bk.s, 0.55, 0.3));
       }
       V.vorm('baard', d, bk, Object.assign({ sx: 2.4, sy: 1.4, in: strepen.concat(glans(pad(H).M(-om.jx + 2, om.jy).Q(-om.kinW, G.kinY, mx - 2, G.kinY - 0.6).d)), lijnD: glad(ruw.map(([x, y]) => H(x, y)), false, 0.9) }, bopt));
       if (!kaakAlleen) V.vorm('baard', snorD, bk, Object.assign({ in: [S(pad(H).M(mx - G.mw + 0.6, my - 2.6).Q(mx - 2, my - 3.2, mx - 0.8, my - 2.6).d, bk.h, 0.6, 0.45)] }, bopt));
@@ -1145,7 +1149,7 @@
     }
     if (kap === 'halflang-los' || kap === 'bob' || kap === 'lang-los') {
       const bob = kap === 'bob', lang = kap === 'lang-los';
-      const tot = bob ? 13 : lang ? 52 : 22, br = (bob ? 3.2 : 4.4) * vol + (tex === 'kroes' ? 3 : tex === 'krullend' ? 1.5 : 0);
+      const tot = bob ? 16 : lang ? 52 : 22, br = (bob ? 4.4 : 4.4) * vol + (tex === 'kroes' ? 3 : tex === 'krullend' ? 1.5 : 0);
       // achterlaag: volume om het hoofd tot de kaak (geen gordijnrand: losse punten)
       const pts = [[0, -27.6 - br * 0.55], [B * 0.62 + br * 0.6, -25 - br * 0.4], [B + br, -14], [B + br * 1.05, 0], [B + br * (bob ? 0.8 : 1.05), tot - 6]];
       const eind = [];
@@ -1161,7 +1165,7 @@
       // voorlaag: bovenop met scheiding en lokken langs het gezicht die voor de oren vallen
       const part = bob ? -5 : 0.5;
       const buiten = [[-B - br * 0.75, tot - (bob ? 0.5 : 7)], [-B - br * 0.95, 0], [-B - br * 0.85, -13], [-B * 0.62 - br * 0.6, -24.6 - br * 0.4], [part, -27.6 - br * 0.55], [B * 0.62 + br * 0.6, -24.6 - br * 0.4], [B + br * 0.85, -13], [B + br * 0.95, 0], [B + br * 0.75, tot - (bob ? 0.5 : 7)]];
-      const binnen = [[B + br * 0.15, tot - (bob ? 0 : 4), 1], [B - 0.4, 6], [B - 1.2, -4], [B * 0.55, -12.6 - (bob ? 2 : 0)], [part + 1.4, -16.4], [part - 1, -16.6], [-B * 0.55, -12.4], [-B + 1.2, -4], [-B + 0.4, 6], [-B - br * 0.15, tot - (bob ? 0 : 4), 1]];
+      const binnen = [[B + br * 0.15 - (bob ? 1.6 : 0), tot - (bob ? 0 : 4), 1], [B - (bob ? 1.6 : 0.4), 6], [B - 1.2, -4], [B * 0.55, -12.6 - (bob ? 2 : 0)], [part + 1.4, -16.4], [part - 1, -16.6], [-B * 0.55, -12.4], [-B + 1.2, -4], [-B + (bob ? 1.6 : 0.4), 6], [-B - br * 0.15 + (bob ? 1.6 : 0), tot - (bob ? 0 : 4), 1]];
       const lokken = []; let st = '';
       if (lg >= 1) {
         for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) { const x0 = part + sg * (2 + i * 3); st += pad(H).M(x0, -26 + i).Q(sg * (B * 0.7 + i), -20 + i * 2, sg * (B + br * 0.4 - i * 0.6), -4 + i * 3).Q(sg * (B + br * 0.5), tot - 12, sg * (B + br * 0.2 + i * 0.5), tot - 6).d; }

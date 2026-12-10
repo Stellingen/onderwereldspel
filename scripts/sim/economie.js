@@ -10,6 +10,9 @@
  * tankgroei, de pot Uitgerust, opkikkers, vakmanschap, training, XP buiten klussen en de XP-boost. Die staan hieronder in
  * `BUITEN_REGELS`, elk met de bron en het pakket dat ze in de code moet zetten. Zodra dat pakket er is, leest de simulatie
  * ze daar en verdwijnt de regel hier. Met `alleenRegels: true` rekent het model zonder dit blok.
+ * Inmiddels in de code: de tankgroei, de pot Uitgerust en de opkikkers (gedeeld/bronnen.js), vakmanschap en training
+ * (gedeeld/regels/vaardigheid.js). Die blokken lezen hun getallen daar; ze staan nog in BUITEN_REGELS zodat
+ * `alleenRegels` hetzelfde blijft betekenen als in M1-04 (het model zonder deze uitbreidingen).
  * Bank, beleggen, zaken, panden, markt, witwassen en belasting (mijlpaal M2) zitten er niet in: in M1 is er geen passieve
  * bron, en zwart en wit zijn één pot. Ook niet in het model: kleding (M3), uitrusting uit de winkel, familiebonus,
  * achtergrond, controles bij sterren, ontsnappen, FIOD en de stad.
@@ -26,6 +29,8 @@ const LID = require(path.join(REGELS, 'lid.js'));
 const T = require(path.join(REGELS, 'tijden.js'));
 const M = require(path.join(REGELS, 'misdaden.js'));
 const K = require(path.join(REGELS, 'kans.js'));
+const V = require(path.join(REGELS, 'vaardigheid.js'));
+const BR = require(path.join(__dirname, '..', '..', 'gedeeld', 'bronnen.js'));
 
 const MIN = T.MIN, UUR = T.UUR, DAG = T.DAG;
 const START_KLOK = 8 * UUR;           // registreren om 08:00 (keuze van de bot, niet van het spel)
@@ -36,35 +41,26 @@ const DAGWISSEL = 5 * UUR;            // 05:00 (FEITEN §1); staat nog niet als 
 
 const BUITEN_REGELS = Object.freeze({
   tank: Object.freeze({
-    perRang: 1, perRangMax: 19, perConditie: 2,
-    bron: '01 §4.1, FEITEN §3.1', wordt: 'gedeeld/bronnen.js (M1-06)'
+    perRang: BR.B.TANK_PER_RANG, perRangMax: BR.B.TANK_RANG_MAX, perConditie: BR.B.CONDITIE_PER_NIVEAU,
+    bron: '01 §4.1, FEITEN §3.1', wordt: 'gedeeld/bronnen.js (B), staat er al'
   }),
   // Pot Uitgerust: overloop tot 3 volle tanks. Tot 1 tank kost elk klus-energiepunt 1 uit de pot, daarboven 0,4. Zo
   // houdt wie een paar uur wegblijft zijn bonus langer, en wint wie om de 2 uur kijkt hooguit een paar procent (01 test 4).
-  pot: Object.freeze({ tanks: 3, leeg: 0.4, traagVanaf: 1, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
+  // Getallen en de functie potAf staan in gedeeld/bronnen.js; de server gebruikt dezelfde.
+  pot: Object.freeze({ tanks: BR.B.POT_TANKS, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (B, potAf), staat er al' }),
   opkikkers: Object.freeze({
-    soorten: Object.freeze([                     // grootste eerst; de wachttijd tot de volgende staat in TIMERS
-      Object.freeze({ id: 'sauna', en: 60, perDag: 1 }),
-      Object.freeze({ id: 'broodje', en: 30, perDag: 2 }),
-      Object.freeze({ id: 'koffie', en: 15, perDag: 4 })
-    ]),
-    dagMax: 180, prijsPerPuntW: 0.5,
-    bron: '01 §4.1, FEITEN §3.1', wordt: 'server/routes/training.js of gedeeld/bronnen.js (M1-26, M1-06)'
+    // grootste eerst; de wachttijd tot de volgende staat in TIMERS. Thuis uitrusten speelt de bot niet.
+    soorten: Object.freeze(BR.OPKIKKERS.soorten.filter((o) => !o.gratis)),
+    dagMax: BR.OPKIKKERS.DAG_MAX, prijsPerPuntW: BR.OPKIKKERS.PRIJS_PER_PUNT_W,
+    bron: '01 §4.1, FEITEN §3.1', wordt: 'gedeeld/bronnen.js (OPKIKKERS), staat er al'
   }),
-  vakmanschap: Object.freeze({ drempels: Object.freeze([5, 20, 50, 120, 250]), bron: '01 §4.2', wordt: 'gedeeld/regels (M1-06 of M1-07)' }),
+  vakmanschap: Object.freeze({ drempels: V.VAK.DREMPELS, bron: '01 §4.2', wordt: 'gedeeld/regels/vaardigheid.js (VAK), staat er al' }),
   training: Object.freeze({
-    niveauMax: 25, kansPerNiveau: 0.4, prijsBasisCent: 10000, prijsGroei: 1.35, xpPerNiveauX: 10,
-    // welke vaardigheid kans geeft op welke soort klus
-    soort: Object.freeze({
-      straat: Object.freeze(['behendigheid']),
-      kraak: Object.freeze(['behendigheid', 'techniek']),
-      geweld: Object.freeze(['kracht', 'schieten']),
-      fraude: Object.freeze(['techniek']),
-      smokkel: Object.freeze(['rijden']),
-      invloed: Object.freeze(['charisma'])
-    }),
-    vanafRang: 1,
-    bron: '01 §4.3, rangen.js (training vanaf Straatschoffie)', wordt: 'server/routes/training.js (M1-26)'
+    niveauMax: V.TRAINING.NIVEAU_MAX, kansPerNiveau: V.TRAINING.KANS_PER_NIVEAU, xpPerNiveauX: V.TRAINING.XP_PER_NIVEAU_X,
+    prijs: V.prijs,
+    soort: V.TRAINING.SOORT,              // welke vaardigheid kans geeft op welke soort klus
+    vanafRang: V.TRAINING.VANAF_RANG,
+    bron: '01 §4.3, rangen.js (training vanaf Straatschoffie)', wordt: 'gedeeld/regels/vaardigheid.js (TRAINING), staat er al'
   }),
   xpBuiten: Object.freeze({
     dagdoelX: 40, dagdoelen: 3, familieX: 100, familieVanafRang: 2, contractX: 400, contractenPerWeek: 3,
@@ -215,15 +211,12 @@ function tank(sp) {
   if (sp.B) t += Math.min(sp.B.tank.perRangMax, sp.rang) * sp.B.tank.perRang + sp.B.tank.perConditie * sp.niveau.conditie;
   return t;
 }
-function potMax(sp) { return sp.B ? sp.B.pot.tanks * tank(sp) : 0; }
+function potMax(sp) { return sp.B ? BR.potMax(tank(sp)) : 0; }
 
-// Energie uit de pot halen bij een klus. Boven `traagVanaf` tanks kost elk energiepunt maar `leeg` uit de pot, daaronder 1.
+// Energie uit de pot halen bij een klus: dezelfde regel als de server (gedeeld/bronnen.js potAf).
 function potAf(sp, en) {
   if (sp.pot <= 0) return;
-  const P = sp.B.pot, grens = P.traagVanaf * tank(sp);
-  const boven = Math.max(0, sp.pot - grens);
-  const traag = Math.min(en, boven / P.leeg);
-  sp.pot = Math.max(0, sp.pot - traag * P.leeg - (en - traag));
+  sp.pot = BR.potAf(sp.pot, tank(sp), en);
 }
 
 function regenPerSec(sp) {
@@ -329,7 +322,7 @@ function kiesVaardigheid(sp) {
   return beste ? { v: beste, niveau: bn } : null;
 }
 
-function prijsTraining(sp, niveau) { return E.centen(sp.B.training.prijsBasisCent * Math.pow(sp.B.training.prijsGroei, niveau)); }
+function prijsTraining(sp, niveau) { return sp.B.training.prijs(niveau); }
 
 function trainingBij(sp) {
   if (!sp.B || sp.rang < sp.B.training.vanafRang) return;

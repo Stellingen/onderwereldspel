@@ -29,6 +29,7 @@
     bouw(root, p) {
       p.ui.n = 0;
       p.ui.t = 0;
+      p.ui.binnen = Math.floor(OW.nu());
       p.vak(root, () => 1, () => h`<div class="stapel stapel--ruim">
         <div class="stapel stapel--klein"><h1>Onderwereld</h1>
         <p>Dit is de proefpagina van de nieuwe schil. De echte Start komt later.</p></div>
@@ -49,6 +50,7 @@
           <div class="cluster"><dt>XP</dt><dd class="getal">${g.xp || 0} (${rangNaam(g.xp)})</dd></div>
           <div class="cluster"><dt>Energie</dt><dd class="getal">${b.energie != null ? b.energie + ' van ' + b.tank : 'onbekend'}</dd></div>
           <div class="cluster"><dt>Dag</dt><dd>${OW.tijd.dag(nu)}, nieuwe dag over ${OW.tot(OW.tijd.volgendeWissel(nu))}</dd></div>
+          <div class="cluster"><dt>Op deze pagina</dt><dd>${OW.tot(p.ui.binnen, 'sinds')}</dd></div>
           <div class="cluster"><dt>Opgeslagen versie</dt><dd class="getal">${OW.bewaar.rev}</dd></div>
           <div class="cluster"><dt>Opgehaald</dt><dd>${p.ui.n ? `${p.ui.n} keer, het laatst om ${OW.tijd.klok(p.ui.t)}` : 'nog niet'}</dd></div>
         </dl>

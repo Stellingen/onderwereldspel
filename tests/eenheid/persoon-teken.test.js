@@ -65,7 +65,8 @@ test('buste en hoofd laten weg wat buiten de uitsnede valt', () => {
     assert.ok(heel.items.some((it) => it.laag === 'schoenen'));
     assert.ok(!buste.items.some((it) => it.laag === 'schoenen' || it.laag === 'grond'), 'schoenen in de buste');
     assert.ok(!hoofd.items.some((it) => it.laag === 'broek' || it.laag === 'handen'), 'broek of handen in het hoofd');
-    assert.ok(buste.items.length < heel.items.length);
+    // bij hetzelfde detail tekent de buste minder (het lijf onder de borst valt weg)
+    assert.ok(L.lijst(p, { beeld: 'buste', lod: 'hoog' }).items.length < L.lijst(p, { beeld: 'heel', lod: 'hoog' }).items.length);
   }
 });
 

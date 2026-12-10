@@ -62,11 +62,18 @@ test('energie vult aan volgens de tabel per lidmaatschap: 60, 75 en 90 per uur',
   dicht(R.energieOp(staat({ energie: 7 }), T0 - 3600 * S).w, 7);
 });
 
-test('pot Uitgerust: wat bij een volle tank verloren zou gaan, tot één tank; elk uitgegeven punt haalt er één uit', () => {
+test('pot Uitgerust: wat bij een volle tank verloren zou gaan, tot 3 tanks; tot 1 tank kost elk punt 1, daarboven 0,4', () => {
   const st = staat({ energie: 175 });
   const a = R.energieOp(st, T0 + 600 * S);
   dicht(a.w, 180); dicht(a.pot, 5);
-  dicht(R.energieOp(st, T0 + 24 * 3600 * S).pot, 180, 1e-6);
+  dicht(R.energieOp(st, T0 + 24 * 3600 * S).pot, 3 * 180, 1e-6);
+  // boven 1 tank haalt elk punt 0,4 uit de pot, eronder 1
+  const vol = staat({ energie: 180, pot: 400 });
+  assert.deepEqual(R.neemEnergie(vol, 20), { ok: true, uitgerust: true });
+  dicht(vol.pot, 392);
+  const grens = staat({ energie: 180, pot: 190 });
+  R.neemEnergie(grens, 50);
+  dicht(grens.pot, 155);
 
   const n = R.nu(st, T0 + 600 * S);
   assert.deepEqual(R.neemEnergie(n, 10), { ok: true, uitgerust: true });
