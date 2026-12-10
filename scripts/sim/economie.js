@@ -147,10 +147,11 @@ function verwachteXp(o) {
 }
 
 // De beste klus op een trede (rang, stap) bij score s, zonder training, sterren of hitte. Voor de vaste regels.
-function besteKlus(rang, stap, s, overslaan) {
+// `eigen` = alleen de klussen van rang `rang` zelf (zo is W(r) gedefinieerd, 01 §0).
+function besteKlus(rang, stap, s, overslaan, eigen) {
   let beste = null;
   for (const k of M.KLUSSEN) {
-    if (k.rang > rang) continue;
+    if (k.rang > rang || (eigen && k.rang !== rang)) continue;
     const o = { klus: k, rang, stap, s, overslaan: !!overslaan, klusNr: Infinity };
     const v = verwachtNetto(o) / k.en;
     if (!beste || v > beste.perEnergie) beste = { klus: k, perEnergie: v };

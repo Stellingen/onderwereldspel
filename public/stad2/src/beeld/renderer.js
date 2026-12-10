@@ -23,7 +23,9 @@ export function maakRenderer({ canvas, gl, meten, stand, telefoon, lut }) {
   renderer.setPixelRatio(1);
   renderer.autoClear = true;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;
-  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  // De schaduwpas draait in three vóór setupLights: het allereerste beeld tekent daarom zonder schaduwupdate, anders
+  // ontstaan diepteprogramma's met een lege lichtstaat naast die met de echte (twee keer hetzelfde programma).
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.info.autoReset = false;
   renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('debug');
@@ -41,7 +43,10 @@ export function maakRenderer({ canvas, gl, meten, stand, telefoon, lut }) {
     sm.autoUpdate = false; sm.type = THREE.BasicShadowMap; sm.enabled = true;
     sm.render = function (lights, scene, camera) {
       const c0 = renderer.info.render.calls, t0 = renderer.info.render.triangles, m0 = performance.now();
+      // LOD1-proxy's bestaan alleen in de schaduwpas (three test lagen tegen de hoofdcamera, dus zichtbaarheid wisselen)
+      for (const o of r.schaduwAlleen) o.visible = true;
       schaduwRender(lights, scene, camera);
+      for (const o of r.schaduwAlleen) o.visible = false;
       if (renderer.info.render.calls > c0) { pas.schaduwUpdates++; pas.schaduwMs = performance.now() - m0; }
       pas.schaduwCalls += renderer.info.render.calls - c0; pas.schaduwDriehoeken += renderer.info.render.triangles - t0;
     };
@@ -74,7 +79,8 @@ export function maakRenderer({ canvas, gl, meten, stand, telefoon, lut }) {
   const vang = { vraag: null, klaar: null };
   const r = {
     renderer, rt, post, maat, pas, gl,
-    naHerstel() { omwikkelSchaduw(); renderer.info.autoReset = false; renderer.shadowMap.needsUpdate = true; },
+    schaduwAlleen: [],
+    naHerstel() { omwikkelSchaduw(); renderer.info.autoReset = false; renderer.shadowMap.needsUpdate = false; },
     zetStand(s) { stand = s; maat.wacht = true; maat.wachtSinds = -1e9; },
     get spelpx() { return maat; },
     // per beeld: eventuele resize, schaduw, scène naar het rendertarget, nabewerking naar het scherm

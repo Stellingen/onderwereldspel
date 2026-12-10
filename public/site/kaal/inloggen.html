@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Inloggen · Onderwereld</title>
+<!-- M0-08: kale toegangspagina voor de bouw (inloggen, uitloggen, wachtwoord vergeten met de herstelcode).
+     M5-03 vervangt hem door de echte site (public/site/v-toegang.js). -->
+<style nonce="{{NONCE}}">
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#08090b;color:#e8e4da;font:16px/1.5 system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:24px 16px}
+h1{font-size:26px;margin:0 0 8px}h2{font-size:20px;margin:24px 0 8px}
+label{display:block;font-weight:600;margin:16px 0 4px}
+.hint{color:#b9b2a3;font-size:14px;margin:2px 0 6px}
+input{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid #4a4740;background:#121317;color:inherit}
+.ww{display:flex;gap:8px}.ww input{flex:1}
+button{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid #f2c230;background:#f2c230;color:#08090b;font-weight:700;cursor:pointer}
+button.licht{background:transparent;color:#f2c230}
+button[disabled]{opacity:.6}
+.fout{color:#ff8a7a;font-size:14px;margin:4px 0 0}
+.fout:empty{display:none}
+[aria-invalid=true]{border-color:#ff8a7a}
+.code{font:700 22px/1.4 ui-monospace,monospace;letter-spacing:2px;background:#121317;border:1px dashed #f2c230;padding:12px;text-align:center;margin:12px 0}
+.knoppen{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.klein{font-size:14px;color:#b9b2a3}
+a{color:#f2c230}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+<section id="ingelogd" hidden>
+  <h1>Welkom terug</h1>
+  <p>Je bent ingelogd als <strong id="ik_naam"></strong>.</p>
+  <p><a href="/verhaal/start">De Bezorger spelen</a></p>
+  <p><button type="button" id="uitloggen">Uitloggen</button></p>
+</section>
+
+<section id="inloggen" hidden>
+  <h1>Welkom terug</h1>
+  <form id="logForm" novalidate>
+    <label for="log_naam">Gebruikersnaam</label>
+    <input id="log_naam" name="log_naam" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="log_naam_fout">
+    <p class="fout" id="log_naam_fout" aria-live="polite"></p>
+    <label for="log_ww">Wachtwoord</label>
+    <div class="ww">
+      <input id="log_ww" name="log_ww" type="password" autocomplete="current-password" aria-describedby="log_ww_fout">
+      <button type="button" class="licht" id="log_toon" aria-controls="log_ww">Toon</button>
+    </div>
+    <p class="sr" id="log_ww_status" aria-live="polite"></p>
+    <p class="fout" id="log_ww_fout" aria-live="polite"></p>
+    <p class="klein" id="log_tip" hidden>Lukt het niet? Kijk of Caps Lock aanstaat, of <a href="/wachtwoord-vergeten">kies een nieuw wachtwoord met je herstelcode</a>.</p>
+    <p class="fout" id="log_alg_fout" role="alert"></p>
+    <p><button type="submit" id="log_knop">Inloggen</button></p>
+  </form>
+  <p class="klein"><a href="/wachtwoord-vergeten">Wachtwoord vergeten?</a></p>
+  <p class="klein">Nog geen account? <a href="/registreren" id="naar_registreren">Maak er gratis een</a></p>
+</section>
+
+<section id="vergeten" hidden>
+  <h1>Wachtwoord vergeten</h1>
+  <div id="h1">
+    <h2>Met je herstelcode</h2>
+    <form id="herForm" novalidate>
+      <label for="her_naam">Gebruikersnaam</label>
+      <input id="her_naam" name="her_naam" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="her_naam_fout">
+      <p class="fout" id="her_naam_fout" aria-live="polite"></p>
+      <label for="her_code">Herstelcode</label>
+      <p class="hint" id="her_code_hint">Streepjes, spaties en kleine letters maken niet uit.</p>
+      <input id="her_code" name="her_code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="her_code_hint her_code_fout">
+      <p class="fout" id="her_code_fout" aria-live="polite"></p>
+      <label for="her_ww">Nieuw wachtwoord</label>
+      <div class="ww">
+        <input id="her_ww" name="her_ww" type="password" autocomplete="new-password" minlength="10" maxlength="64" aria-describedby="her_ww_fout">
+        <button type="button" class="licht" id="her_toon" aria-controls="her_ww">Toon</button>
+      </div>
+      <p class="fout" id="her_ww_fout" aria-live="polite"></p>
+      <p class="fout" id="her_alg_fout" role="alert"></p>
+      <p><button type="submit" id="her_knop">Wachtwoord opslaan</button></p>
+    </form>
+    <h2>Geen herstelcode en geen e-mailadres?</h2>
+    <p class="klein">Dan kunnen we niet nagaan of het account van jou is, en kunnen we je wachtwoord niet herstellen. Je kunt wel een nieuw account maken.</p>
+  </div>
+  <div id="h5" hidden>
+    <h2>Je wachtwoord is veranderd</h2>
+    <p>Je bent op al je andere apparaten uitgelogd. Je oude herstelcode werkt niet meer. Hier is je nieuwe:</p>
+    <p class="code" id="h5_code"></p>
+    <div class="knoppen">
+      <button type="button" class="licht" id="h5_kopieer">Kopieer</button>
+      <button type="button" class="licht" id="h5_download">Download als bestand</button>
+    </div>
+    <p><button type="button" id="h5_inloggen">Inloggen</button></p>
+  </div>
+</section>
+</main>
+<script nonce="{{NONCE}}">
+'use strict';
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var TERUG = /^\/(game|stad|account|verhaal)(\/[A-Za-z0-9_\-\/]*)?(\?[A-Za-z0-9_=&%\-]*)?$/;
+  var terug = params.get('terug') || '';
+  if (!TERUG.test(terug)) terug = '';
+  if (terug) $('naar_registreren').href = '/registreren?verder=' + encodeURIComponent(terug);
+  var GEEN_VERBINDING = 'We krijgen geen verbinding met de server. Kijk of je internet het doet en probeer het opnieuw.';
+
+  function post(pad, lijf) {
+    return fetch(pad, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-OW': '1' }, body: JSON.stringify(lijf || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; });
+    });
+  }
+  function toon(id) { ['ingelogd', 'inloggen', 'vergeten'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function toonKnop(knop, veld) {
+    knop.addEventListener('click', function () {
+      var zicht = veld.type === 'password';
+      veld.type = zicht ? 'text' : 'password';
+      knop.textContent = zicht ? 'Verberg' : 'Toon';
+      if ($('log_ww_status') && veld.id === 'log_ww') $('log_ww_status').textContent = zicht ? 'Je wachtwoord is zichtbaar.' : 'Je wachtwoord is verborgen.';
+    });
+  }
+  function bezig(knop, aan) { knop.disabled = aan; if (aan) knop.setAttribute('aria-busy', 'true'); else knop.removeAttribute('aria-busy'); }
+  function fouten(prefix, d, velden) {
+    var veld = velden.indexOf(d.veld) >= 0 ? d.veld : 'alg';
+    $(prefix + '_' + veld + '_fout').textContent = d.tekst || d.fout || 'Er ging iets mis. Probeer het opnieuw.';
+    if (veld !== 'alg') { $(prefix + '_' + veld).setAttribute('aria-invalid', 'true'); $(prefix + '_' + veld).focus(); }
+  }
+  function wis(prefix, velden) {
+    velden.concat('alg').forEach(function (v) { var f = $(prefix + '_' + v + '_fout'); if (f) f.textContent = ''; });
+    velden.forEach(function (v) { $(prefix + '_' + v).removeAttribute('aria-invalid'); });
+  }
+
+  // ------------------------------------------------ ingelogd of niet
+  function laadIk() {
+    return fetch('/api/ik', { credentials: 'same-origin' }).then(function (r) {
+      if (r.status !== 200) return null;
+      return r.json();
+    }).catch(function () { return null; });
+  }
+  if (location.pathname === '/wachtwoord-vergeten') toon('vergeten');
+  else laadIk().then(function (ik) {
+    if (ik) { $('ik_naam').textContent = ik.straatnaam; toon('ingelogd'); }
+    else { toon('inloggen'); $('log_naam').focus(); }
+  });
+
+  $('uitloggen').addEventListener('click', function () {
+    bezig($('uitloggen'), true);
+    post('/api/uitloggen', {}).then(function () { location.href = '/inloggen'; },
+      function () { bezig($('uitloggen'), false); });
+  });
+
+  // ------------------------------------------------ inloggen
+  toonKnop($('log_toon'), $('log_ww'));
+  var mislukt = 0;
+  $('logForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    wis('log', ['naam', 'ww']);
+    $('log_ww').type = 'password'; $('log_toon').textContent = 'Toon';
+    var knop = $('log_knop');
+    bezig(knop, true);
+    post('/api/inloggen', { naam: $('log_naam').value, ww: $('log_ww').value }).then(function (u) {
+      bezig(knop, false);
+      if (u.status === 200) {
+        if (terug) { location.href = terug; return; }
+        $('log_ww').value = '';
+        $('ik_naam').textContent = u.d.straatnaam;
+        toon('ingelogd');
+        return;
+      }
+      if (u.status === 401) { mislukt++; $('log_ww').value = ''; if (mislukt >= 3) $('log_tip').hidden = false; }
+      if (u.d.code === 'rem' && u.d.wacht) {
+        knop.disabled = true;
+        setTimeout(function () { knop.disabled = false; }, Math.min(u.d.wacht, 3600) * 1000);
+      }
+      fouten('log', u.d, ['naam', 'ww']);
+    }, function () { bezig(knop, false); fouten('log', { tekst: GEEN_VERBINDING }, []); });
+  });
+
+  // ------------------------------------------------ herstellen met de herstelcode
+  toonKnop($('her_toon'), $('her_ww'));
+  var herNaam = '', herCode = '';
+  $('herForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    wis('her', ['naam', 'code', 'ww']);
+    $('her_ww').type = 'password'; $('her_toon').textContent = 'Toon';
+    var knop = $('her_knop');
+    bezig(knop, true);
+    post('/api/herstel', { naam: $('her_naam').value, code: $('her_code').value, ww: $('her_ww').value }).then(function (u) {
+      bezig(knop, false);
+      if (u.status === 200) {
+        herNaam = u.d.naam; herCode = u.d.herstelcode;
+        $('h5_code').textContent = herCode;
+        $('her_ww').value = '';
+        $('h1').hidden = true; $('h5').hidden = false;
+        $('h5_inloggen').focus();
+        return;
+      }
+      fouten('her', u.d, ['naam', 'code', 'ww']);
+    }, function () { bezig(knop, false); fouten('her', { tekst: GEEN_VERBINDING }, []); });
+  });
+  $('h5_kopieer').addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(herCode).then(function () { $('h5_kopieer').textContent = 'Gekopieerd'; }, function () {});
+  });
+  $('h5_download').addEventListener('click', function () {
+    var tekst = 'Herstelcode voor Onderwereld\nGebruikersnaam: ' + herNaam + '\nHerstelcode: ' + herCode +
+      '\nGemaakt op ' + new Date().toLocaleDateString('nl-NL') + '\nVergeet je je wachtwoord, ga dan naar ' + location.origin +
+      '/wachtwoord-vergeten en vul deze code in. Maak je een nieuwe code, dan werkt deze niet meer.\n';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([tekst], { type: 'text/plain' }));
+    a.download = 'onderwereld-herstelcode.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('h5_inloggen').addEventListener('click', function () {
+    history.replaceState(null, '', '/inloggen' + location.search);
+    $('log_naam').value = herNaam;
+    toon('inloggen');
+    $('log_ww').focus();
+  });
+})();
+</script>
+</body>
+</html>

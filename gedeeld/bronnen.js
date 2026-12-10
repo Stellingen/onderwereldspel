@@ -188,13 +188,11 @@
     return k;
   }
 
+  // Elke bron vooruit naar tijdstip t; een bron waarvan t al later ligt (gezondheid tijdens het ziekenhuis), blijft staan.
   function zetOp(st, t) {
-    var e = energieOp(st, t);
-    var hp = hpOp(st, t), h = hitteOp(st, t);
-    st.energie = { w: e.w, t: t };
-    st.pot = e.pot;
-    st.hp = { w: hp, t: t };
-    st.hitte = { w: h, t: t };
+    if (t > st.energie.t) { var e = energieOp(st, t); st.energie = { w: e.w, t: t }; st.pot = e.pot; }
+    if (t > st.hp.t) st.hp = { w: hpOp(st, t), t: t };
+    if (t > st.hitte.t) st.hitte = { w: hitteOp(st, t), t: t };
   }
 
   /*
@@ -209,18 +207,18 @@
       if (st.cel && st.cel.tot <= t) volgende = { t: st.cel.tot, wat: 'cel' };
       if (st.ziekenhuis && st.ziekenhuis <= t && (!volgende || st.ziekenhuis < volgende.t)) volgende = { t: st.ziekenhuis, wat: 'ziekenhuis' };
       if (!volgende) break;
-      var te = Math.max(volgende.t, st.energie.t, st.hp.t, st.hitte.t);
+      var te = volgende.t;
       zetOp(st, te);
       if (volgende.wat === 'cel') {
         st.cel = null;
-        st.hitte = { w: Math.max(0, st.hitte.w - B.HITTE_NA_CEL), t: te };
+        st.hitte.w = Math.max(0, st.hitte.w - B.HITTE_NA_CEL);
       } else {
         st.ziekenhuis = null;
-        st.hp = { w: Math.max(st.hp.w, B.HP_NA_ZIEKENHUIS), t: te };
+        st.hp = { w: Math.max(st.hp.t > te ? 0 : st.hp.w, B.HP_NA_ZIEKENHUIS), t: te };
       }
       gebeurd.push({ wat: volgende.wat, t: volgende.t });
     }
-    if (t > st.energie.t || t > st.hp.t || t > st.hitte.t) zetOp(st, Math.max(t, st.energie.t, st.hp.t, st.hitte.t));
+    zetOp(st, t);
     var grens = t - B.RECIDIVE_VENSTER_MS;
     st.arrestaties = st.arrestaties.filter(function (a) { return a > grens; });
     st.gebeurd = gebeurd;

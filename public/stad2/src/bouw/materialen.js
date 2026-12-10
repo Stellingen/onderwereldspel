@@ -133,7 +133,7 @@ export function maakMaterialen(U, tex) {
         float t = floor(i * 6. + bayer(c)) / 6.;
         vec3 mk; float f = s2Mist(vW, mk);
         float opWater = step(uWaterZ.x, vW.z) * step(vW.z, uWaterZ.y);
-        gl_FragColor = vec4(uKleur * t * .55 * uLampen * (1. - f) * (1. - opWater), 1.); }`,
+        gl_FragColor = vec4(uKleur * t * .32 * uLampen * (1. - f) * (1. - opWater), 1.); }`,
   });
 
   // blobschaduw onder mensen (en later auto's) op laag en midden: één InstancedMesh

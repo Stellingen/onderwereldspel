@@ -58,7 +58,6 @@ export function maakLicht(scene, stand) {
   const d = stand.schaduwDoos;
   Object.assign(zon.shadow.camera, { left: -d, right: d, top: d, bottom: -d, near: 1, far: 260 });
   zon.shadow.bias = -0.0004; zon.shadow.normalBias = 0.035; zon.shadow.intensity = 0.85;
-  zon.shadow.camera.layers.enable(1);                       // laag 1 = LOD1-proxy's, alleen voor de schaduw
   scene.add(zon); scene.add(zon.target);
 
   // vaste lichtpool vanaf het laden (b04 §4): 1 spot (eigen koplampen) + 3 punt (zaklamp, sirene, flits)

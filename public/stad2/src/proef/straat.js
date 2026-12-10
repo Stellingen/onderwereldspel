@@ -174,7 +174,7 @@ export function bouwStraat({ scene, mat, bots, meten }) {
   // samengevoegde meshes per programma (de basisroute van b04 §1, voor één chunk)
   const opaak = new THREE.Mesh(gb.opaak.bouw(), mat.opaak); opaak.receiveShadow = true; opaak.castShadow = false; opaak.userData.doorkijk = true;
   const glas = new THREE.Mesh(gb.glas.bouw(), mat.glas); glas.receiveShadow = true; glas.castShadow = false; glas.userData.doorkijk = true;
-  const proxy = new THREE.Mesh(gb.proxy.bouw(), mat.opaak); proxy.castShadow = true; proxy.receiveShadow = false; proxy.layers.set(1);
+  const proxy = new THREE.Mesh(gb.proxy.bouw(), mat.opaak); proxy.castShadow = true; proxy.receiveShadow = false;   // alleen in de schaduwpas zichtbaar (renderer.schaduwAlleen)
   for (const o of [opaak, glas, proxy]) { o.matrixAutoUpdate = false; o.updateMatrix(); }
   meten?.gpu('chunk:opaak', gb.opaak.bytes); meten?.gpu('chunk:glas', gb.glas.bytes); meten?.gpu('chunk:proxy', gb.proxy.bytes);
   scene.add(opaak, glas, proxy, water, poelen, ...props);

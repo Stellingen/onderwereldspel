@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pixelstad</title>
+<!-- Huls van de nieuwe stad (E1). Vanaf M6-02 vult de server dit bestand met het opstartblok (D15). Geen externe bronnen. -->
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden;overscroll-behavior:none}
+#s2{position:fixed;inset:0}
+#s2-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline:none}
+#s2-laag{position:absolute;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2efe6}
+.s2-knop{pointer-events:auto;position:absolute;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:10px;background:rgba(14,18,26,.62);
+  color:#f2efe6;font:inherit;touch-action:none;transition:transform .06s,opacity .06s}
+.s2-knop.s2-in{transform:scale(.92);opacity:.8}
+.s2-knop-boven{top:calc(10px + env(safe-area-inset-top))}
+.s2-knop-camera{right:calc(12px + env(safe-area-inset-right))}
+.s2-knop-tijd{right:calc(108px + env(safe-area-inset-right))}
+.s2-knop-ren{width:56px;height:56px;min-width:0;padding:0;border-radius:50%;right:calc(190px - 28px + env(safe-area-inset-right));bottom:calc(52px - 28px + env(safe-area-inset-bottom))}
+@media (orientation:portrait){.s2-knop-ren{right:calc(150px - 28px);bottom:calc(64px - 28px + env(safe-area-inset-bottom))}}
+.s2-stick{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.35);
+  box-sizing:border-box;opacity:.35;will-change:transform}
+.s2-stick-knop{position:absolute;left:30px;top:30px;width:52px;height:52px;border-radius:50%;background:rgba(242,239,230,.75);will-change:transform}
+.s2-debug{position:absolute;left:8px;top:calc(60px + env(safe-area-inset-top));margin:0;padding:6px 9px;border-radius:6px;background:rgba(10,12,18,.72);
+  font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;max-width:calc(100vw - 32px);overflow:hidden}
+.s2-richtstip{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#fff;box-shadow:0 0 0 1px #000}
+.s2-melding{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);padding:12px 18px;border-radius:10px;background:rgba(10,12,18,.85);font-size:16px}
+.s2-pauze{pointer-events:auto;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,10,14,.55);font-size:22px}
+.s2-pauze[hidden],.s2-melding[hidden],.s2-debug[hidden],.s2-richtstip[hidden]{display:none}
+.s2-pauze p{margin:4px}.s2-klein{font-size:14px;opacity:.85}
+#s2-laden{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b0d12;color:#f2efe6;
+  font:600 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:0 24px;transition:opacity .3s}
+#s2-laden.s2-weg{opacity:0;pointer-events:none}
+.s2-laden-link{color:#e9c46a}
+</style>
+</head>
+<body>
+<div id="s2">
+  <canvas id="s2-canvas" tabindex="0"></canvas>
+  <div id="s2-laag"></div>
+  <div id="s2-laden"><div class="s2-laden-tekst">De stad wordt geladen</div><a class="s2-laden-link" href="/game" hidden>Naar het klikspel</a></div>
+</div>
+<script type="module" src="src/start.js"></script>
+</body>
+</html>

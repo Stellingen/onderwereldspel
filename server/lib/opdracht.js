@@ -54,8 +54,12 @@ async function voer(db, o, fn) {
   const herkomst = o.herkomst || (sleutel ? 'speler' : 'server');
   const hash = verzoekHash(route, o.verzoek);
 
+  const nu = typeof o.nu === 'number' ? o.nu : Date.now();
+  await tegoed.maakAan(pool(db), accountId, nu);
+
   return tx(pool(db), async c => {
-    const nu = typeof o.nu === 'number' ? o.nu : Date.now();
+    // eerste opdracht in de transactie: het slot. Pas daarna lezen, zodat de momentopname alles ziet wat vóór het slot
+    // is vastgelegd (ook een opdracht met dezelfde sleutel die net klaar is).
     const t = await tegoed.slot(c, accountId, nu);
 
     if (sleutel) {

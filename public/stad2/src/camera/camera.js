@@ -16,7 +16,7 @@ export function maakCamera({ bots, hoogteOp, inst, bus, aanraak }) {
   camera.rotation.order = 'YXZ';
   const st = {
     stand: 'derde', overgang: null, snap: true, staand: false,
-    bovenYaw: D(20), bovenYawDoel: D(20), bovenZoom: null, bovenZoomDoel: null,
+    bovenYaw: D(200), bovenYawDoel: D(200), bovenZoom: null, bovenZoomDoel: null,
     kijkYaw: D(90), pitchDerde: D(PROFIEL.derde.pitch), pitchEerste: 0,
     derdeZoom: null, derdeZoomDoel: null, schouderKant: 1,
     botsAfstand: 99, laatsteKijk: 0, tijd: 0, spelerVerborgen: false,

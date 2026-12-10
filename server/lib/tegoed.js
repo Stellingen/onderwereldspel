@@ -27,10 +27,24 @@ async function zorg(c, accountId, nu = Date.now()) {
 }
 
 // Vergrendelt de rij (SELECT … FOR UPDATE) in een open transactie en geeft het tegoed.
+// Let op: maak de rij vooraf aan met maakAan() buiten de transactie (opdracht.voer doet dat). Een INSERT binnen een
+// transactie die ook al vergrendelt, geeft bij gelijktijdige verzoeken deadlocks op het gat; en een gewone lezing vóór
+// het slot zet de momentopname van de transactie te vroeg, zodat een net vastgelegde opdracht onzichtbaar blijft.
 async function slot(c, accountId, nu = Date.now()) {
-  await zorg(c, accountId, nu);
-  const r = await rijen(c, `SELECT ${KOLOMMEN} FROM tegoed WHERE account_id = ? FOR UPDATE`, [accountId]);
+  const sql = `SELECT ${KOLOMMEN} FROM tegoed WHERE account_id = ? FOR UPDATE`;
+  let r = await rijen(c, sql, [accountId]);
+  if (!r.length) {
+    await zorg(c, accountId, nu);
+    r = await rijen(c, sql, [accountId]);
+  }
   return naarObject(r[0]);
+}
+
+// Rij aanmaken als hij er nog niet is, in een eigen korte transactie (met opnieuw proberen bij een deadlock).
+async function maakAan(pool, accountId, nu = Date.now()) {
+  const { tx } = require('../db/tx');
+  const er = await rijen(pool, 'SELECT 1 AS er FROM tegoed WHERE account_id = ?', [accountId]);
+  if (!er.length) await tx(pool, c => zorg(c, accountId, nu));
 }
 
 // Lezen zonder slot (weergave). Geeft null als de speler nog geen tegoed heeft.
@@ -79,4 +93,4 @@ async function afstem(q, accountId = null) {
   return { ok: verschillen.length === 0, accounts: per.size, verschillen };
 }
 
-module.exports = { zorg, slot, lees, voorBrowser, afstem, naarObject };
+module.exports = { zorg, maakAan, slot, lees, voorBrowser, afstem, naarObject };
