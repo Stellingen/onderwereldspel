@@ -7,37 +7,31 @@ en `stad/*.js`.
 
 ## 1. Beste praktijk, toegespitst op dit spel
 
-1. **Een foutmelding zegt wat er mis is en wat je nu kunt doen**, in gewone woorden, zonder de speler de schuld te geven en
-   zonder grap. Zet de melding dicht bij de oorzaak. Een toast is voor kleine dingen, een venster voor ernstige
-   (NN/g, *Error-Message Guidelines*, https://www.nngroup.com/articles/error-message-guidelines/ en
-   *Hostile error messages*, https://www.nngroup.com/articles/hostile-error-messages/).
-2. **Een knop zegt wat hij doet, met een werkwoord.** Gebruik voor hetzelfde altijd hetzelfde woord, en in een venster
-   hetzelfde werkwoord als in de titel. Uitroeptekens alleen bij een felicitatie. Hoofdletter alleen aan het begin
-   (Material Design, *Writing*, https://m1.material.io/style/writing.html; NN/g, *UI copy*, https://www.nngroup.com/articles/ui-copy/).
-3. **In een bevestiging herhaalt de tekst de titel niet.** De tekst zegt wat je kwijtraakt en of het terug kan. De knoppen
-   noemen beide uitkomsten (Splunk Style Guide, *Confirmation dialog box text*,
-   https://help.splunk.com/en/splunk-style-guide/ui-text-guidelines/confirmation-dialog-box-text).
-4. **Nederlandse software zegt je, niet u.** Knoppen staan in de onbepaalde wijs ("Opslaan", "Geld storten").
-   (Microsoft, *Dutch Style Guide*, https://download.microsoft.com/download/e/8/f/e8f04dd4-591e-46e9-a076-e49a8c8c75e4/nld-nld-StyleGuide.pdf).
-5. **Bedragen en getallen**: in het Nederlands is de komma het decimaalteken en de punt het scheidingsteken voor
-   duizendtallen. De Taalunie adviseert een spatie na €
-   (Taaladvies, *euro / EUR / €*, https://www.vlaanderen.be/team-taaladvies/taaladviezen/euro-eur-eu;
-   *Decimale getallen*, https://www.vlaanderen.be/team-taaladvies/taaladviezen/decimale-getallen-notatie-decimaalteken-komma-punt).
-   Het liggend streepje is in het Nederlands een zeldzaam leesteken. Een mens zet het hooguit bij een uitweiding
-   (Taaladvies, *liggend streepje*, https://www.vlaanderen.be/taaladvies/taaladviezen/liggend-streepje-koppelteken).
-6. **Schrijf op B1-niveau**: korte zinnen, gewone woorden, actief, en de speler is het onderwerp (Stichting Lezen &
-   Schrijven, *Lekker Duidelijk*, https://www.lezenenschrijven.nl/sites/default/files/2025-10/202510_LES_checklist_LekkerDuidelijkSchrijven_V6.pdf;
-   Onze Taal, *Duidelijk schrijven*, https://onzetaal.nl/taalloket/thematisch-taaladvies/duidelijk-schrijven).
-7. **Tekst die naar AI klinkt** herken je aan het gedachtestreepje, de drieslag, "niet alleen ... maar ook", opgeblazen
-   woorden en emoji. Dit staat in de redactierichtlijn van Wikipedia ("Signs of AI writing", besproken op
-   https://techcrunch.com/2025/11/20/the-best-guide-to-spotting-ai-writing-comes-from-wikipedia/ en
-   https://flowingdata.com/2025/10/20/signs-of-ai-writing-on-wikipedia/).
-8. **Tekst in een spel moet je kunnen lezen in de tijd die je krijgt.** Een uitslag blijft staan tot je klikt. Geef
-   betekenis nooit alleen met kleur (Xbox Accessibility Guideline 101,
-   https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101).
-9. **Laat een machine de regels controleren.** Een linter met een lijst verboden woorden en vervangingen werkt in de
-   praktijk het best (Vale, *substitution* en *existence*, https://docs.vale.sh/checks/substitution). Spelling controleer
-   je met de vrije woordenlijst van OpenTaal (https://www.opentaal.org).
+1. **Fouttekst**: zeg wat er mis is en wat je nu kunt doen, in gewone woorden, zonder schuld en zonder grap; toast voor
+   kleine dingen, venster voor ernstige [1, 2].
+2. **Knop**: een werkwoord, voor hetzelfde altijd hetzelfde woord, in een venster hetzelfde werkwoord als de titel;
+   uitroepteken alleen bij een felicitatie; hoofdletter alleen vooraan [3, 4].
+3. **Bevestiging**: de tekst herhaalt de titel niet, zegt wat je kwijtraakt en of het terug kan; beide knoppen noemen hun
+   uitkomst [5].
+4. **Nederlandse software** zegt je, niet u; knoppen in de onbepaalde wijs ("Opslaan", "Geld storten") [6].
+5. **Getallen**: komma als decimaalteken, punt voor duizendtallen; de Taalunie wil een spatie na €. Het liggend streepje
+   is in het Nederlands een zeldzaam leesteken [7, 8].
+6. **B1-niveau**: korte zinnen, gewone woorden, actief, de speler als onderwerp [9].
+7. **AI-tekst** herken je aan gedachtestreepjes, drieslagen, "niet alleen ... maar ook", opgeblazen woorden, emoji [10].
+8. **Spel**: een uitslag blijft staan tot je klikt; betekenis nooit alleen met kleur [11].
+9. **Laat een machine controleren**: lijst met verboden woorden en vervangingen [12], spelling met OpenTaal [13].
+
+Bronnen: [1] NN/g, Error-Message Guidelines, https://www.nngroup.com/articles/error-message-guidelines/ ·
+[2] NN/g, Hostile error messages, https://www.nngroup.com/articles/hostile-error-messages/ ·
+[3] Material Design, Writing, https://m1.material.io/style/writing.html · [4] NN/g, UI copy, https://www.nngroup.com/articles/ui-copy/ ·
+[5] Splunk, Confirmation dialog box text, https://help.splunk.com/en/splunk-style-guide/ui-text-guidelines/confirmation-dialog-box-text ·
+[6] Microsoft, Dutch Style Guide, https://download.microsoft.com/download/e/8/f/e8f04dd4-591e-46e9-a076-e49a8c8c75e4/nld-nld-StyleGuide.pdf ·
+[7] Taaladvies, euro / EUR / €, https://www.vlaanderen.be/team-taaladvies/taaladviezen/euro-eur-eu ·
+[8] Taaladvies, liggend streepje, https://www.vlaanderen.be/taaladvies/taaladviezen/liggend-streepje-koppelteken ·
+[9] Lezen & Schrijven, Lekker Duidelijk, https://www.lezenenschrijven.nl/sites/default/files/2025-10/202510_LES_checklist_LekkerDuidelijkSchrijven_V6.pdf ·
+[10] Wikipedia, Signs of AI writing, besproken op https://techcrunch.com/2025/11/20/the-best-guide-to-spotting-ai-writing-comes-from-wikipedia/ ·
+[11] Xbox Accessibility Guideline 101, https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101 ·
+[12] Vale, substitution, https://docs.vale.sh/checks/substitution · [13] OpenTaal, https://www.opentaal.org
 
 ## 2. Toets: wat goed is en wat niet
 
@@ -133,12 +127,7 @@ uitkomsten: "Verkopen voor €80.000" en "Houden". Iets goedkoops dat je terug k
 **Lege toestanden.** Elke lege toestand heeft drie delen: wat hier komt te staan, hoe je het vult, en één knop. Een
 voorbeeld: "Je hebt nog geen zaak. De goedkoopste is een snackbar van €4.000." met de knop "Zaken bekijken".
 
-**Uitslagkaarten.** Een uitslagkaart heeft drie regels:
-
-1. Een kop van één of twee woorden.
-2. De uitkomst met het bedrag en wat meetelde.
-3. Eén knop.
-
+**Uitslagkaarten.** Drie regels: een kop van één of twee woorden, de uitkomst met het bedrag en wat meetelde, één knop.
 Een uitroepteken komt alleen in de kop, en alleen als er echt iets gebeurt: Gepakt!, Ontsnapt!, Schone klus!,
 Promotie!. Gewoon "Gelukt" en "Verloren" krijgen er geen. Een kaart heeft nooit alleen een kleur als betekenis: de kop
 zegt het ook.
@@ -149,7 +138,7 @@ zin schrijf je de tijd voluit: "over 4 minuten", "nog 1 uur en 20 minuten". Afko
 label worden "€1,7 mln", "€3 mld" (zie beslispunt 3). Percentages schrijf je zonder spatie, en in een zin als
 "20% meer buit".
 
-**Leestekens.** Gebruik geen — of –, behalve het minteken bij bedragen. Gebruik geen "!!", "?!" en "...". Het
+**Leestekens.** Gebruik geen — of – (het minteken bij bedragen is het aparte teken −, U+2212). Gebruik geen "!!", "?!" en "...". Het
 weglatingsteken … gebruik je alleen bij laden ("Laden…"). Gebruik geen aanhalingstekens om nadruk te geven. Schrijf de
 apostrof als ’ (auto’s), dat scheelt ook escapen in JavaScript. Een hoofdletter staat alleen aan het begin van een
 zin, bij een rangnaam, bij een naam en bij een paginanaam uit het menu ("bij Witwassen"). Hoofdletters op een label

@@ -19,3 +19,6 @@ daarin moet je alles weten.
    (geen Playwright, geen lange scripts): er werken hier veel mensen tegelijk. Kleine rekenscripts mogen.
 5. Nooit de live site (mob.lunxa.com) gebruiken om in te loggen of te testen.
 6. Eindantwoord: hooguit zes regels met je belangrijkste drie adviezen en het pad van je bestand.
+
+## Webpagina's ophalen (toegevoegd 10 december)
+De eigenaar heeft toestemming gegeven om elke openbare pagina te lezen en te gebruiken als die relevant is. Haal alleen adressen op die letterlijk in een zoekresultaat van WebSearch staan. Verzin of bouw geen adressen uit je hoofd en pas een gevonden adres niet aan: zo'n adres blijft hangen op een toestemmingsvenster en dan sta je stil. Zoek liever opnieuw.
