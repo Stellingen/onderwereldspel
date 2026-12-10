@@ -11,7 +11,7 @@ const pages=(process.argv[2]||'start').split(',');
       const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:w<500?2:1});
       const p=await ctx.newPage(); const errs=[];
       p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-      await p.goto(`http://127.0.0.1:3199/${naam}.html${qs?'?'+qs:''}`); await p.waitForFunction(()=>document.documentElement.classList.contains('klaar'),null,{timeout:6000}).catch(()=>{}); await p.waitForTimeout(400);
+      await p.goto(`http://127.0.0.1:3199/${naam}.html${qs?'?'+qs:''}`); await p.waitForFunction(()=>document.documentElement.classList.contains('klaar'),null,{timeout:6000}).catch(()=>{}); await p.waitForTimeout(900);
       const ov=await p.evaluate(()=>{const W=innerWidth;const bad=[];document.querySelectorAll('body *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>W+1&&getComputedStyle(e).position!=='fixed'&&!e.closest('.tabs')&&!e.closest('.tabel-wrap')&&!e.closest('svg'))bad.push(e.className+':'+Math.round(r.right))});return {sw:document.documentElement.scrollWidth,W,bad:bad.slice(0,6)}});
       const f=`${OUT}${naam}${qs?'-'+qs.replace(/[=&]/g,'-'):''}-${tag}.png`;
       await p.screenshot({path:f,fullPage:w>500}); if(w<500) await p.screenshot({path:f.replace('.png','-heel.png'),fullPage:true});

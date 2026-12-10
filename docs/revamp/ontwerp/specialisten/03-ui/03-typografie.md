@@ -110,7 +110,7 @@ grotesk.txt` en `OFL-bitter.txt` met hun eigen copyrightregel (de huidige `publi
 `/stad`. `00-fonts.css` staat bovenaan de gebundelde stylesheet:
 ```css
 @font-face{font-family:"Schibsted Grotesk";font-weight:400 700;font-display:swap;
-  src:url(/fonts/schibsted-grotesk-nl-400-700.woff2) format("woff2-variations"),url(...) format("woff2");
+  src:url(/fonts/schibsted-grotesk-nl-400-700.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 @font-face{font-family:"Schibsted Grotesk";font-weight:400 700;font-display:swap;
   src:url(/fonts/schibsted-grotesk-ext-400-700.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF,U+2C60-2C7F}
