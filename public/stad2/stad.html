@@ -42,6 +42,42 @@ html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden;overscroll-beh
   <div id="s2-laag"></div>
   <div id="s2-laden"><div class="s2-laden-tekst">De stad wordt geladen</div><a class="s2-laden-link" href="/game" hidden>Naar het klikspel</a></div>
 </div>
+<!-- alle modules tegelijk aanvragen (zonder bundel anders een waterval van 4-5 rondes; 04 §2.4 koude start) -->
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="src/start.js">
+<link rel="modulepreload" href="src/kern/meten.js">
+<link rel="modulepreload" href="src/kern/bus.js">
+<link rel="modulepreload" href="src/kern/systemen.js">
+<link rel="modulepreload" href="src/kern/lus.js">
+<link rel="modulepreload" href="src/kern/instellingen.js">
+<link rel="modulepreload" href="src/kern/opslag.js">
+<link rel="modulepreload" href="src/kern/context.js">
+<link rel="modulepreload" href="src/kern/debug.js">
+<link rel="modulepreload" href="src/kern/standen.js">
+<link rel="modulepreload" href="src/beeld/renderer.js">
+<link rel="modulepreload" href="src/beeld/post.js">
+<link rel="modulepreload" href="src/beeld/licht.js">
+<link rel="modulepreload" href="src/beeld/lucht.js">
+<link rel="modulepreload" href="src/beeld/lut.js">
+<link rel="modulepreload" href="src/bouw/texturen.js">
+<link rel="modulepreload" href="src/bouw/materialen.js">
+<link rel="modulepreload" href="src/bouw/stijlen.js">
+<link rel="modulepreload" href="src/bouw/gb.js">
+<link rel="modulepreload" href="src/bouw/gevel.js">
+<link rel="modulepreload" href="src/bouw/props.js">
+<link rel="modulepreload" href="src/wereld/botsing.js">
+<link rel="modulepreload" href="src/wereld/vloer.js">
+<link rel="modulepreload" href="src/wereld/formaat.js">
+<link rel="modulepreload" href="src/wereld/wereld.js">
+<link rel="modulepreload" href="src/proef/straat.js">
+<link rel="modulepreload" href="src/proef/speler.js">
+<link rel="modulepreload" href="src/invoer/invoer.js">
+<link rel="modulepreload" href="src/invoer/stick.js">
+<link rel="modulepreload" href="src/invoer/controller.js">
+<link rel="modulepreload" href="src/invoer/knoppen.js">
+<link rel="modulepreload" href="src/camera/camera.js">
+<link rel="modulepreload" href="src/camera/profielen.js">
 <script type="module" src="src/start.js"></script>
 </body>
 </html>
