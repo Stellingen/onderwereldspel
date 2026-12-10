@@ -21,8 +21,7 @@ Een concept `03-ui-ux.md` staat er nog niet; ik toets daarom het prototype.
 | 10 | **Onderdelen vrijspelen** in de volgorde waarin je ze nodig hebt, en uitleggen op het moment dat ze opengaan. | Wat zichtbaar is, denkt een speler nu te moeten gebruiken. | [Game Developer: Examining gating in game design](https://www.gamedeveloper.com/design/examining-gating-in-game-design) |
 | 11 | Raakvlak minstens 44 × 44 px (WCAG 2.5.8 vraagt 24 px als ondergrens). | Duimen op een bewegend scherm. | [WCAG 2.2, 2.5.8 Target Size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) |
 
-Spellen als Clash Royale en Brawl Stars doen hetzelfde: een vaste balk van vijf, ingedeeld naar wat de speler wil
-(vechten, winkel, kaarten, sociaal), niet naar de systemen in de code. Dat is de kern van dit advies.
+Clash Royale doet het zo: een vaste balk van vijf, ingedeeld naar wat de speler wil, niet naar systemen in de code.
 
 ## 2. Toets
 
@@ -81,7 +80,7 @@ Regels die dit vasthouden:
 - **Jij is een hub** (NN/g regel 7): een lijst van zes rijen met icoon, naam en één statusregel. Je komt er per bezoek voor één
   taak (kleren wisselen, trainen, familie). Op desktop staan dezelfde zes als sub-items in de zijbalk.
 - **Huurmoord** bestaat als tab pas vanaf de rang waarop het opengaat. Tot dan staat de tab er niet, maar onder de tabs staat
-  "Hierna: Huurmoord, vanaf Huurling" (regel 10). Dit is de enige tab die verschijnt; hij komt erbij en gaat nooit meer weg.
+  "Hierna: Huurmoord, vanaf Huurmoordenaar" (nu `hitR`, rang 12; de rang volgt 01-spel) (regel 10). Dit is de enige tab die verschijnt; hij komt erbij en gaat nooit meer weg.
 
 ### 3.2 Waar elk van de oude pagina's terechtkomt
 
@@ -187,7 +186,7 @@ een minigame loopt (die vangt zelf de toetsen af, techniek 10).
 ### 3.8 Zoeken
 Zoeken blijft, als vangnet en voor snelle spelers: een veld bovenaan de hub **Jij** en bovenaan de zijbalk (desktop, `/`).
 Index = alle bestemmingen + `MS_FIND`-achtige acties ("Kliniek", "Roulette", "Codes inwisselen"). Dichte onderdelen worden
-gevonden met de reden: *"Huurmoord: gaat open bij Huurling"*. "Laatst bezocht" vervalt: met vijf vaste plekken is het overbodig.
+gevonden met de reden: *"Huurmoord: gaat open bij Huurmoordenaar"*. "Laatst bezocht" vervalt: met vijf vaste plekken is het overbodig.
 
 ### 3.9 Schetsen
 

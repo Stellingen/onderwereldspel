@@ -1,9 +1,8 @@
 # Specialist 02-techniek/06: toeval van de server voor het casino
 
-Vakgebied techniek, specialisme: casinotoeval op de server (spelgeld). Gelezen: `BRIEF.md`, `00-koers.md`,
-`inventaris/03-casino.md`, `ontwerp/02-techniek.md` (§6.4, §7, §8.2, §10) en `02-techniek-schema.sql`, `casino-sim/`
-(params en rng; `07-casino.md` staat er nog niet), `public/js/slot.js`, `public/js/pages/mines.js`, en de seed- en
-hervatcode in `pages/kluiskraker.js`. Gemeten met twee kleine scripts in de scratchpad (cijfers hieronder).
+Gelezen: `BRIEF.md`, `00-koers.md`, `inventaris/03-casino.md`, `02-techniek.md` (§6.4, §7-§10) met schema, `casino-sim/`
+(`07-casino.md` staat er nog niet), `slot.js`, `pages/mines.js`, seed- en hervatcode in `pages/kluiskraker.js`. Cijfers:
+twee kleine meetscripts in de scratchpad.
 
 ## 1. Beste praktijk
 
@@ -11,9 +10,7 @@ hervatcode in `pages/kluiskraker.js`. Gemeten met twee kleine scripts in de scra
    `nonce` per ronde; bytes = `HMAC-SHA256(server_zaad, "klant_zaad:nonce:blok")`, 4 bytes per getal, `blok+1` als een ronde
    meer nodig heeft. Wisselen onthult het oude zaad. Mines en kaarten: Fisher-Yates uit dezelfde stroom.
    ([Stake: implementation](https://stake.com/provably-fair/implementation), [Stake: conversions](https://stake.com/provably-fair/conversions))
-2. **Zonder scheefheid schalen.** "Alle schaal-, afbeeld- en schudmethodes moeten zonder scheefheid zijn; getallen weggooien
-   mag om dat te bereiken", en geen uitkomst weggooien of aanpassen op grond van eerdere uitkomsten
-   ([GLI-19 v3.0, §3.2.3 en §4.5.2](https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf)).
+2. **Zonder scheefheid schalen**; getallen weggooien mag daarvoor, uitkomsten aanpassen niet ([GLI-19 v3.0, §3.2.3 en §4.5.2](https://gaminglabs.com/wp-content/uploads/2024/06/GLI-19-Interactive-Gaming-Systems-v3.0.pdf)).
    Een getal onder `n` trek je met afwijzen ([Lemire, *Fast Random Integer Generation in an Interval*](https://arxiv.org/pdf/1805.10941v2)).
 3. **Onderbroken spellen.** Zonder keuzes mag een spel als afgelopen worden getoond; met keuzes gaat het terug naar de
    toestand vlak voor de onderbreking; een onderbroken spel moet af zijn voordat je hetzelfde spel opnieuw begint; de inzet
