@@ -7,19 +7,15 @@ Chromium in `/opt/pw-browsers`, 2 kernen. Er is nu geen enkele test; `npm run lp
 
 ## 1. Beste praktijk, toegespitst op dit spel
 
-1. **Lagen met een vaste rolverdeling.** Factorio draait snelle eenheidstests zonder graphics en integratietests die een kleine
-   wereld bouwen, stappen laten lopen en de uitkomst (een CRC) vergelijken met een bewaarde waarde; zo valt elk verlies van
-   determinisme meteen op. [Factorio, Friday Facts #60: Tests all around](https://factorio.com/blog/post/fff-60)
-2. **Rooktests als poort, daarna functionele sets; wachten op een toestand, nooit vaste pauzes.** Riot draait ±5.500 gevallen per
-   build; nieuwe tests staan eerst een week in "staging" voordat ze de build mogen tegenhouden.
+1. **Lagen**: snelle eenheidstests zonder graphics, en integratietests die een kleine wereld laten lopen en de uitkomst (een
+   CRC) vergelijken met een bewaarde waarde, zodat elk verlies van determinisme opvalt. [Factorio, Friday Facts #60: Tests all around](https://factorio.com/blog/post/fff-60)
+2. **Rooktest als poort, wachten op een toestand en nooit vaste pauzes**; nieuwe tests eerst een week in "staging" (Riot, ±5.500 gevallen per build).
    [Riot, Automated Testing for League of Legends](https://technology.riotgames.com/node/33)
-3. **Niet-determinisme uitroeien in plaats van herhalen**: klok inpakken, elke test zijn eigen begintoestand, onbetrouwbare
-   tests in quarantaine met een eigenaar. [Martin Fowler, Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html)
+3. **Niet-determinisme uitroeien**: klok inpakken, elke test zijn eigen begintoestand, quarantaine met een eigenaar. [Martin Fowler, Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html)
 4. **Flakiness is normaal als je er niets aan doet**: bij Google gaf 1,5% van de runs een wisselende uitslag en zat in 84% van de
    overgangen groen→rood een wisselende test. Automatisch herhalen verbergt echte races.
    [Google Testing Blog, Flaky Tests at Google and How We Mitigate Them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
-5. **Vaste stap maakt een spel herhaalbaar**: dezelfde invoer op dezelfde stap geeft dezelfde uitkomst, ongeacht de framerate.
-   Dat is de voorwaarde voor bots en replays. [Glenn Fiedler, Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/)
+5. **Vaste stap maakt een spel herhaalbaar** ongeacht de framerate: de voorwaarde voor bots en replays. [Glenn Fiedler, Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/)
 6. **Tijd in de browser besturen**: Playwright's `page.clock` vervangt `Date`, timers, `requestAnimationFrame`, `performance` en
    `Event.timeStamp`; `install` moet vóór alles, `runFor(ms)` laat timers en frames lopen.
    [Playwright, Clock](https://playwright.dev/docs/clock)
@@ -105,14 +101,6 @@ Per test standaard time-out 30 s, browsertest 60 s. Geen `.only` (`forbidOnly: t
   verhaalcontrolesom, spelersteksten (`lp-facts.js --check` en de woordenlijst) zoals §10.
 - **Determinisme per minigame** (Factorio): elk spel met zaad 1..20 en een vaste invoerlijst geeft een vaste hash van de uitslag.
 
-```js
-// tests/eenheid/kans.test.js
-const { test } = require('node:test'), assert = require('node:assert/strict');
-const R = require('../../gedeeld/regels'), tabel = require('./tabellen/kans.json');
-for (const r of tabel) test(`kans ${r.klus} rang ${r.rang} training ${r.vaardig}`, () => {
-  assert.ok(Math.abs(R.kans(r.invoer) - r.verwacht) < 1e-9, `kreeg ${R.kans(r.invoer)}`);
-});
-```
 
 ### 3.3 Testhaken: wat het spel in testmodus extra levert
 
@@ -229,18 +217,9 @@ tegen een basisbeeld; stand opslaan, pagina herladen, hoofdstuk en positie zijn 
 ### 3.10 Mappen
 
 ```
-tests/
-  eenheid/    *.test.js, tabellen/*.json
-  server/     *.test.js                     (fetch tegen 127.0.0.1:3199)
-  verhaal/    rook.test.js
-  speel/      paginas.json, paginas.test.js, stromen.test.js, mg/<spel>.test.js, aap.test.js
-  visueel/    visueel.test.js, basis/{telefoon,computer}/*.png, meta.json
-  sim/        mg-bots.test.js, casino-rtp.sim.js, markt.sim.js
-  prestatie/  ijk.js, budget.json, game.test.js, mg.test.js
-  hulp/       server.js browser.js mg.js beeld.js (pixelvergelijking) standen/*.json bots/<spel>.js
-  quarantaine.json
-  uit/        (genegeerd door git) junit.xml, beelden, sporen
-scripts/test.js
+tests/  eenheid/ (+ tabellen/)  server/  verhaal/  speel/ (paginas.json, mg/<spel>.test.js, stromen, aap)
+        visueel/ (basis/{telefoon,computer}/, meta.json)  sim/  prestatie/ (ijk.js, budget.json)
+        hulp/ (server.js browser.js mg.js beeld.js standen/ bots/<spel>.js)  quarantaine.json  uit/ (niet in git)
 ```
 
 ## 4. Wat minimaal groen moet zijn voor de lancering
@@ -264,7 +243,6 @@ scripts/test.js
     invoer tot beeld mediaan ≤ 50 ms, heap ≤ 60 MB na 10 min.
 14. `/api/gezond` 503 zonder database; kopteksten en CSP op elke paginasoort.
 
-Kan na de lancering: aap in elke run, visueel op computer voor alle pagina's, sim met 10 miljoen rondes elke nacht, junit naar een overzicht.
 
 ## 5. Wat eruit kan en wat moet blijven
 
