@@ -70,7 +70,9 @@ button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .hud__vak{display:flex;align-items:center;gap:6px;min-width:0;min-height:var(--raak);padding:0 6px;border-radius:var(--r-m);text-decoration:none;color:inherit}
 .hud__vak:hover{background:var(--vlak-2)}
 .hud__waarde{display:flex;flex-direction:column;gap:2px;line-height:1.15;min-width:0}
-.hud__waarde b{font-weight:var(--g-half);font-size:var(--t-m);font-variant-numeric:tabular-nums}
+.hud__waarde b{font-weight:var(--g-half);font-size:var(--t-m)}
+/* tabelcijfers alleen waar het getal verandert terwijl je kijkt: energie, tellers, en geld zolang de teller loopt */
+.hud__energie b,.is-telt{font-variant-numeric:tabular-nums}
 .hud__waarde b small{font-size:var(--t-xs);color:var(--tekst-2);font-weight:var(--g-normaal)}
 .hud__waarde>small{font-size:var(--t-xs);color:var(--tekst-2);white-space:nowrap}
 .hud__geld{flex:1 1 auto}
