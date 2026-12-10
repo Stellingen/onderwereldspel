@@ -1,47 +1,92 @@
-// Geometriebouwer (GB): alles van één materiaal in één buffer. Draait in de browser en in Node (één grammatica, 04 §1).
-// Per vertex: positie, normaal, uv (wereldmeters / S, of eigen uv), kleur (lineair, met gebakken AO), laag (welke tegel in
-// de textuurarray) en masker (opaak: lampgloed 0..1; glas: raamzaad 0..1 voor aan/uit per raam).
+// Geometriebouwer (GB): alles van één materiaal in één buffer. Draait in de browser, in de worker en in Node (één grammatica,
+// 04 §1). Per vertex: positie, normaal, uv (wereldmeters / S, of eigen uv), kleur (lineair, met gebakken AO), laag (welke
+// tegel in de textuurarray) en masker (opaak: lampgloed 0..1; glas: raamzaad 0..1 voor aan/uit per raam).
 // Gebaseerd op `GB` uit de proef (proef-stad/index.html), uitgebreid met laag, masker en een driehoekenteller.
+// E2: geïndexeerd (een vierhoek = 4 vertices en 6 indexen) in groeiende typed arrays, met de matrix uitgeschreven: de worker
+// bouwt hiermee de panden van een chunk uit hun recepten (doel ≤ 15 ms per chunk op een telefoon, 04 §3.5).
 import * as THREE from '../../vendor/three.module.min.js';
 
-const _v = new THREE.Vector3(), _n = new THREE.Vector3();
+const _n = new THREE.Vector3(), _m3 = new THREE.Matrix3();
+
+function groei(a, nodig) {
+  if (a.length >= nodig) return a;
+  let n = a.length * 2; while (n < nodig) n *= 2;
+  const b = new a.constructor(n); b.set(a); return b;
+}
 
 export class GB {
-  constructor(S = 4) {
-    this.p = []; this.n = []; this.u = []; this.c = []; this.l = []; this.m = [];
-    this.M = null; this.N = null; this.S = S; this._laag = 0; this._masker = 0;
+  constructor(S = 4, start = 1024) {
+    this.S = S; this._laag = 0; this._masker = 0; this.M = null; this.N = null;
+    this.P = new Float32Array(start * 3); this.Nn = new Float32Array(start * 3); this.U = new Float32Array(start * 2);
+    this.C = new Float32Array(start * 3); this.L = new Uint8Array(start); this.K = new Float32Array(start);
+    this.I = new Uint32Array(start * 2);
+    this.nV = 0; this.nI = 0;
+    this._e = null; this._ne = null;
   }
-  zet(m) { this.M = m; this.N = m ? new THREE.Matrix3().getNormalMatrix(m) : null; return this; }
+  // matrix van wat volgt (null = geen); de normaalmatrix één keer per zet
+  zet(m) {
+    this.M = m;
+    if (m) { this._e = m.elements; this.N = _m3.getNormalMatrix(m).clone(); this._ne = this.N.elements; }
+    else { this._e = null; this.N = null; this._ne = null; }
+    return this;
+  }
   laag(n) { this._laag = n; return this; }
   masker(v) { this._masker = v; return this; }
-  get driehoeken() { return this.p.length / 9; }
+  get driehoeken() { return this.nI / 3; }
+  // vlakke kopie van de posities (alleen voor tests en vergelijken)
+  get p() { return Array.from(this.P.subarray(0, this.nV * 3)); }
 
+  _ruimte(nv, ni) {
+    const v = this.nV + nv, i = this.nI + ni;
+    if (v * 3 > this.P.length) {
+      this.P = groei(this.P, v * 3); this.Nn = groei(this.Nn, v * 3); this.U = groei(this.U, v * 2);
+      this.C = groei(this.C, v * 3); this.L = groei(this.L, v); this.K = groei(this.K, v);
+    }
+    if (i > this.I.length) this.I = groei(this.I, i);
+  }
+  // één vertex; geeft zijn nummer. t = eigen uv [u, v], anders wereldmeters / S
   vert(x, y, z, n, c, t) {
-    const S = this.S;
-    if (this.M) { _v.set(x, y, z).applyMatrix4(this.M); _n.set(n[0], n[1], n[2]).applyMatrix3(this.N).normalize(); }
-    else { _v.set(x, y, z); _n.set(n[0], n[1], n[2]); }
+    this._ruimte(1, 0);
+    let px = x, py = y, pz = z, nx = n[0], ny = n[1], nz = n[2];
+    const e = this._e;
+    if (e) {
+      px = e[0] * x + e[4] * y + e[8] * z + e[12]; py = e[1] * x + e[5] * y + e[9] * z + e[13]; pz = e[2] * x + e[6] * y + e[10] * z + e[14];
+      const q = this._ne;
+      const ax = q[0] * nx + q[3] * ny + q[6] * nz, ay = q[1] * nx + q[4] * ny + q[7] * nz, az = q[2] * nx + q[5] * ny + q[8] * nz;
+      nx = ax; ny = ay; nz = az;
+    }
+    const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    const i = this.nV++, i3 = i * 3, i2 = i * 2;
+    this.P[i3] = px; this.P[i3 + 1] = py; this.P[i3 + 2] = pz;
+    this.Nn[i3] = nx; this.Nn[i3 + 1] = ny; this.Nn[i3 + 2] = nz;
     // uv in wereldmaten na de matrix, zodat gespiegelde en verschoven panden naadloos doorlopen
-    const u = t ? t[0] : (Math.abs(_n.x) > .5 ? _v.z : _v.x) / S;
-    const v = t ? t[1] : (Math.abs(_n.y) > .5 ? _v.z : _v.y) / S;
-    this.p.push(_v.x, _v.y, _v.z); this.n.push(_n.x, _n.y, _n.z); this.u.push(u, v); this.c.push(c.r, c.g, c.b);
-    this.l.push(this._laag); this.m.push(this._masker);
+    if (t) { this.U[i2] = t[0]; this.U[i2 + 1] = t[1]; }
+    else { this.U[i2] = (Math.abs(nx) > .5 ? pz : px) / this.S; this.U[i2 + 1] = (Math.abs(ny) > .5 ? pz : py) / this.S; }
+    this.C[i3] = c.r; this.C[i3 + 1] = c.g; this.C[i3 + 2] = c.b;
+    this.L[i] = this._laag; this.K[i] = this._masker;
+    return i;
+  }
+  _idx(a, b, c) { this._ruimte(0, 3); const I = this.I, j = this.nI; I[j] = a; I[j + 1] = b; I[j + 2] = c; this.nI = j + 3; }
+  // draairichting zo dat de voorkant naar n wijst (in lokale maten, vóór de matrix)
+  static _voor(a, b, c, n) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    return (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0;
   }
   tri(a, b, c, n, ca, cb, cc) {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    const d = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    if (d < 0) { const t = b; b = c; c = t; const tc = cb; cb = cc; cc = tc; }
-    this.vert(a[0], a[1], a[2], n, ca); this.vert(b[0], b[1], b[2], n, cb); this.vert(c[0], c[1], c[2], n, cc);
+    const ia = this.vert(a[0], a[1], a[2], n, ca), ib = this.vert(b[0], b[1], b[2], n, cb), ic = this.vert(c[0], c[1], c[2], n, cc);
+    if (GB._voor(a, b, c, n)) this._idx(ia, ib, ic); else this._idx(ia, ic, ib);
   }
-  // vierhoek a-b-c-d; k2 = kleur van c en d (verloop, bijvoorbeeld AO onderaan)
+  // vierhoek a-b-c-d; k2 = kleur van b en c (verloop, bijvoorbeeld AO onderaan)
   quad(a, b, c, d, n, k, k2) {
     const kb = k2 || k;
-    this.tri(a, b, c, n, k, k2 ? kb : k, k2 ? kb : k); this.tri(a, c, d, n, k, k2 ? kb : k, k);
+    const ia = this.vert(a[0], a[1], a[2], n, k), ib = this.vert(b[0], b[1], b[2], n, kb), ic = this.vert(c[0], c[1], c[2], n, kb), id = this.vert(d[0], d[1], d[2], n, k);
+    if (GB._voor(a, b, c, n)) { this._idx(ia, ib, ic); this._idx(ia, ic, id); } else { this._idx(ia, ic, ib); this._idx(ia, id, ic); }
   }
   // vlak in het xy-vlak (normaal -z) met eigen uv van 0 tot nu × nv (ruitjes per vak)
   ruit(x0, y0, x1, y1, z, k, nu, nv) {
     const n = [0, 0, -1];
-    this.vert(x0, y0, z, n, k, [0, 0]); this.vert(x1, y1, z, n, k, [nu, nv]); this.vert(x1, y0, z, n, k, [nu, 0]);
-    this.vert(x0, y0, z, n, k, [0, 0]); this.vert(x0, y1, z, n, k, [0, nv]); this.vert(x1, y1, z, n, k, [nu, nv]);
+    const a = this.vert(x0, y0, z, n, k, [0, 0]), b = this.vert(x1, y0, z, n, k, [nu, 0]), c = this.vert(x1, y1, z, n, k, [nu, nv]), d = this.vert(x0, y1, z, n, k, [0, nv]);
+    this._idx(a, c, b); this._idx(a, d, c);
   }
   // kist; zonder = vlakken die weg mogen ('px','nx','py','ny','pz','nz'); onder = donkerder onderkant (gebakken AO)
   kist(x0, y0, z0, x1, y1, z1, k, zonder = '', onder) {
@@ -56,38 +101,64 @@ export class GB {
   // veelhoek in het xy-vlak op diepte z (met gaten), normaal (0,0,nz)
   veelhoek(pts, gaten, z, k, nz = -1) {
     const v2 = pts.map(p => new THREE.Vector2(p[0], p[1])), g2 = gaten.map(g => g.map(p => new THREE.Vector2(p[0], p[1])));
-    const alle = v2.concat(...g2), f = THREE.ShapeUtils.triangulateShape(v2, g2);
-    for (const [a, b, c] of f) this.tri([alle[a].x, alle[a].y, z], [alle[b].x, alle[b].y, z], [alle[c].x, alle[c].y, z], [0, 0, nz], k, k, k);
+    const alle = v2.concat(...g2), f = THREE.ShapeUtils.triangulateShape(v2, g2), n = [0, 0, nz];
+    const idx = alle.map(p => this.vert(p.x, p.y, z, n, k));
+    for (const [a, b, c] of f) {
+      const A = [alle[a].x, alle[a].y, z], B = [alle[b].x, alle[b].y, z], C = [alle[c].x, alle[c].y, z];
+      if (GB._voor(A, B, C, n)) this._idx(idx[a], idx[b], idx[c]); else this._idx(idx[a], idx[c], idx[b]);
+    }
+  }
+  // vlak met n punten (x, z) op hoogte y (normaal omhoog), driehoeken uit triangulateShape; voor grond, water en daken
+  grondvlak(pts, y, k, gaten = []) {
+    const v2 = pts.map(p => new THREE.Vector2(p[0], p[1])), g2 = gaten.map(g => g.map(p => new THREE.Vector2(p[0], p[1])));
+    const alle = v2.concat(...g2), f = THREE.ShapeUtils.triangulateShape(v2, g2), n = [0, 1, 0];
+    const idx = alle.map(p => this.vert(p.x, y, p.y, n, k));
+    for (const [a, b, c] of f) {
+      const A = [alle[a].x, y, alle[a].y], B = [alle[b].x, y, alle[b].y], C = [alle[c].x, y, alle[c].y];
+      if (GB._voor(A, B, C, n)) this._idx(idx[a], idx[b], idx[c]); else this._idx(idx[a], idx[c], idx[b]);
+    }
   }
   // bestaande three-geometrie erbij (eigen matrix, één kleur)
   geo(g, m, k) {
-    g = g.index ? g.toNonIndexed() : g; const P = g.attributes.position, N = g.attributes.normal;
-    const oud = this.M, mm = oud ? oud.clone().multiply(m) : m; this.zet(mm);
+    const P = g.attributes.position, N = g.attributes.normal, oud = this.M, mm = oud ? oud.clone().multiply(m) : m;
+    this.zet(mm);
+    const basis = this.nV;
     for (let i = 0; i < P.count; i++) this.vert(P.getX(i), P.getY(i), P.getZ(i), [N.getX(i), N.getY(i), N.getZ(i)], k);
+    if (g.index) { const I = g.index; for (let i = 0; i < I.count; i += 3) this._idx(basis + I.getX(i), basis + I.getX(i + 1), basis + I.getX(i + 2)); }
+    else for (let i = 0; i < P.count; i += 3) this._idx(basis + i, basis + i + 1, basis + i + 2);
     this.zet(oud);
   }
   // voegt een andere bouwer toe (zelfde soort materiaal)
   voeg(b) {
-    this.p.push(...b.p); this.n.push(...b.n); this.u.push(...b.u); this.c.push(...b.c); this.l.push(...b.l); this.m.push(...b.m);
+    this._ruimte(b.nV, b.nI);
+    const v = this.nV;
+    this.P.set(b.P.subarray(0, b.nV * 3), v * 3); this.Nn.set(b.Nn.subarray(0, b.nV * 3), v * 3); this.U.set(b.U.subarray(0, b.nV * 2), v * 2);
+    this.C.set(b.C.subarray(0, b.nV * 3), v * 3); this.L.set(b.L.subarray(0, b.nV), v); this.K.set(b.K.subarray(0, b.nV), v);
+    for (let i = 0; i < b.nI; i++) this.I[this.nI + i] = b.I[i] + v;
+    this.nV += b.nV; this.nI += b.nI;
     return this;
   }
+  leeg() { this.nV = 0; this.nI = 0; return this; }
   bouw() {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('aLaag', new THREE.Float32BufferAttribute(this.l, 1));
-    g.setAttribute('aMasker', new THREE.Float32BufferAttribute(this.m, 1));
+    const g = new THREE.BufferGeometry(), v = this.nV;
+    g.setAttribute('position', new THREE.BufferAttribute(this.P.slice(0, v * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.Nn.slice(0, v * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(this.U.slice(0, v * 2), 2));
+    g.setAttribute('color', new THREE.BufferAttribute(this.C.slice(0, v * 3), 3));
+    g.setAttribute('aLaag', new THREE.BufferAttribute(Float32Array.from(this.L.subarray(0, v)), 1));
+    g.setAttribute('aMasker', new THREE.BufferAttribute(this.K.slice(0, v), 1));
+    g.setIndex(new THREE.BufferAttribute(v < 65536 ? Uint16Array.from(this.I.subarray(0, this.nI)) : this.I.slice(0, this.nI), 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }
   // bytes op de GPU (voor de eigen boekhouding in kern/meten.js)
-  get bytes() { return (this.p.length + this.n.length + this.u.length + this.c.length + this.l.length + this.m.length) * 4; }
+  get bytes() { return this.nV * (12 + 12 + 8 + 12 + 4 + 4) + this.nI * (this.nV < 65536 ? 2 : 4); }
 }
 
-// kleur uit een sRGB-hexwaarde, lineair (zoals THREE.Color dat doet)
-export const kleur = h => new THREE.Color(h);
+// kleur uit een sRGB-hexwaarde, lineair (zoals THREE.Color dat doet). Altijd een eigen kopie (de bouwdoos vermenigvuldigt
+// erop), maar de tekst wordt één keer ontleed: dat scheelt in de worker een derde van de tijd.
+const _kleuren = new Map();
+export const kleur = h => { let c = _kleuren.get(h); if (!c) { c = new THREE.Color(h); _kleuren.set(h, c); } return c.clone(); };
 
 // zaadbare toevalsgenerator (mulberry32), zodat een straat elke keer hetzelfde wordt gebouwd
 export function zaad(s) {
