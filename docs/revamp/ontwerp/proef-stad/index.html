@@ -22,6 +22,10 @@ import * as THREE from '../../../../public/stad/vendor/three.module.min.js';
 
 const Q = new URLSearchParams(location.search);
 const CAM = Q.get('cam') || 'derde', TIJD = Q.get('t') || 'dag', PIX = +Q.get('pix') || 450;
+// wissel = dag | avond | nacht: na de eerste beelden van tijd wisselen en meten of er shaderprogramma's bijkomen;
+// oud = zoals de eerste proef: de echte lampen pas aanmaken als het nacht wordt (ter vergelijking)
+const WISSEL = Q.get('wissel'), OUD = Q.has('oud');
+let tijdNu = TIJD;
 let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const pick = a => a[Math.floor(rnd() * a.length)];
 const col = h => new THREE.Color(h);
@@ -171,7 +175,7 @@ lucht.renderOrder = -1; scene.add(lucht);
 // omgevingskaart voor glas en autolak: één keer de lucht in een kubus (64²)
 const kubusRT = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType });
 const kubusCam = new THREE.CubeCamera(1, 2000, kubusRT);
-{ const s = new THREE.Scene(); s.add(lucht.clone()); kubusCam.update(renderer, s); }
+const kubusScene = new THREE.Scene(); kubusScene.add(lucht.clone()); kubusCam.update(renderer, kubusScene);
 
 /* ---------------- doorkijk: in de bovenstand verdwijnt wat vóór de speler staat met een ditherpatroon (geen doorzichtigheid) ---------------- */
 const DOOR = { uSpeler: { value: new THREE.Vector2(-9, -9) }, uStraal: { value: 0 }, uDiepte: { value: 0 } };
@@ -510,20 +514,21 @@ auto('#3a5a3a', -30, Z.water + Z.kade + 7.4, Math.PI);
 // het shaderprogramma nooit verandert. In het spel horen ze bij wat beweegt (koplampen, zaklamp); hier staan ze nog bij de
 // dichtstbijzijnde lantaarns. Het licht van álle lantaarns op straat is gebakken: één instanced vlak per lantaarn met een
 // pixelige lichtcirkel (6 trappen, Bayer-dither op het wereldraster van 8 per meter), additief, 1 draw call voor allemaal.
-const LAMPPOOL = lampen.map(l => ({ ...l, d: Math.hypot(l.x - SPEL.x, l.z - SPEL.z) })).sort((a, b) => a.d - b.d).slice(0, 4)
+const maakLampen = () => lampen.map(l => ({ ...l, d: Math.hypot(l.x - SPEL.x, l.z - SPEL.z) })).sort((a, b) => a.d - b.d).slice(0, 4)
   .map(l => { const p = new THREE.PointLight(col('#ffb86a'), 22 * nachtK, 16, 1.6); p.position.set(l.x, 4.8, l.z); scene.add(p); return p; });
-const POEL = { uSterkte: { value: nachtK }, uKleur: { value: col('#ffb86a') }, uMistD: { value: T.mist } };
+let LAMPPOOL = OUD && nachtK <= .3 ? [] : maakLampen();
+const POEL = { uSterkte: { value: nachtK }, uKleur: { value: col('#ffb86a') }, uMistD: { value: T.mist }, uWater: { value: new THREE.Vector2(Z.water, Z.kade) } };
 const poelen = new THREE.InstancedMesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
   uniforms: POEL, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
   vertexShader: `varying vec3 vW; varying vec2 vL; void main(){ vL = position.xz; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.);
     vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `uniform float uSterkte, uMistD; uniform vec3 uKleur; varying vec3 vW; varying vec2 vL;
-    float bayer(vec2 p){ p = mod(p, 4.); float b = 0.; b += mod(p.x,2.)*2.+mod(p.y,2.)*3.-2.*mod(p.x,2.)*mod(p.y,2.); // 2×2
-      vec2 q = floor(p/2.); b = b*4. + (mod(q.x,2.)*2.+mod(q.y,2.)*3.-2.*mod(q.x,2.)*mod(q.y,2.)); return (b+.5)/16.; }
+  fragmentShader: `uniform float uSterkte, uMistD; uniform vec3 uKleur; uniform vec2 uWater; varying vec3 vW; varying vec2 vL;
+    float b2(vec2 p){ p = mod(p, 2.); return p.x * 2. + p.y * 3. - 4. * p.x * p.y; }          // 2×2: 0 2 / 3 1
+    float bayer(vec2 p){ return (b2(p) * 4. + b2(floor(p / 2.)) + .5) / 16.; }             // 4×4
     void main(){ vec2 c = floor(vW.xz * 8.); vec2 l = (floor(vL * 8.) + .5) / 8.; float r = length(l);
       float i = 1. / (1. + (r / 2.6) * (r / 2.6)) * (1. - smoothstep(5., 7., r));
       float t = floor(i * 6. + bayer(c)) / 6.;                       // 6 trappen, wereldvast geditherd
-      float d = length(cameraPosition - vW); float m = exp(-pow(d * uMistD, 2.));
+      float d = length(cameraPosition - vW); float m = exp(-pow(d * uMistD, 2.)) * (1. - step(uWater.x, vW.z) * step(vW.z, uWater.y));
       gl_FragColor = vec4(uKleur * t * .55 * uSterkte * m, 1.); }`
 }), lampen.length);
 { const m = new THREE.Matrix4(); lampen.forEach((l, i) => { m.makeTranslation(l.x, .135, l.z); poelen.setMatrixAt(i, m); }); }
@@ -541,7 +546,8 @@ function zetCamera(w, h) {
   else { camera.fov = 55; camera.position.set(SPEL.x - 3.6, 2.15, SPEL.z - .75); camera.lookAt(SPEL.x + 8, 1.35, SPEL.z - 1.2); }
   camera.updateProjectionMatrix();
 }
-zon.position.copy(doel).addScaledVector(zonRicht, 120); zon.target.position.copy(doel); if (CAM !== 'boven') zon.target.position.x += 18; zon.position.x += (CAM !== 'boven' ? 18 : 0);
+function zetZon() { zon.position.copy(doel).addScaledVector(zonRicht, 120); zon.target.position.copy(doel); if (CAM !== 'boven') zon.target.position.x += 18; zon.position.x += (CAM !== 'boven' ? 18 : 0); }
+zetZon();
 
 /* ---------------- tekenen op spelresolutie + nabewerking in één pas ---------------- */
 let rt, post, postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), RW = 2, RH = 2;
@@ -589,11 +595,40 @@ function teken() {
   renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(post, postCam);
   const i = renderer.info.render;
   document.getElementById('info').textContent =
-    `proef stad-engine · ${TIJD} · camera ${CAM}\n${RW}×${RH} spelpixels (×${factor}) · ${i.calls} draw calls · ${(i.triangles / 1000).toFixed(0)}k driehoeken\n` +
+    `proef stad-engine · ${tijdNu} · camera ${CAM}\n${RW}×${RH} spelpixels (×${factor}) · ${i.calls} draw calls · ${(i.triangles / 1000).toFixed(0)}k driehoeken\n` +
     `mens 1,80 m · auto 1,48 m · deur 2,10 m · verdieping 3,05 m · toren 128 m`;
   window.__stats = { calls: i.calls, tris: i.triangles, w: RW, h: RH, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures };
 }
-let n = 0; (function lus() { teken(); if (++n < 3) requestAnimationFrame(lus); else window.__klaar = true; })();
+/* ---------------- tijd wisselen zonder nieuwe shaders: alleen uniforms, kleuren en sterktes ---------------- */
+function zetTijd(t) {
+  nachtK = t.nacht;
+  scene.fog.color.set(t.horizon); scene.fog.density = t.mist;
+  hemi.color.set(t.lucht); hemi.groundColor.set(t.grond); hemi.intensity = t.hemiI;
+  zon.color.set(t.zon); zon.intensity = t.zonI;
+  const h = THREE.MathUtils.degToRad(t.hoogte), r = THREE.MathUtils.degToRad(t.richting);
+  zonRicht.set(Math.sin(r) * Math.cos(h), Math.sin(h), Math.cos(r) * Math.cos(h)).normalize(); zetZon();
+  const lu = lucht.material.uniforms; lu.uTop.value.set(t.top); lu.uHor.value.set(t.horizon); lu.uZonK.value.set(t.zon); lu.uNacht.value = t.nacht;
+  kubusCam.update(renderer, kubusScene);
+  M.glasAan.emissiveIntensity = 2.6 * nachtK; M.vlies.emissiveIntensity = 1.6 * nachtK; M.lamp.color.set('#ffd59a').multiplyScalar(0.6 + 3.4 * nachtK);
+  const wu = water.material.uniforms; wu.uLucht.value.set(t.horizon); wu.uTop.value.set(t.top); wu.uZonK.value.set(t.zon).multiplyScalar(t.zonI);
+  wu.uMist.value.set(t.horizon); wu.uMistD.value = t.mist; wu.uNacht.value = nachtK;
+  if (OUD && !LAMPPOOL.length && nachtK > .3) LAMPPOOL = maakLampen();   // de oude manier: lichten erbij = nieuwe programma's
+  for (const p of LAMPPOOL) p.intensity = 22 * nachtK;
+  POEL.uSterkte.value = nachtK; POEL.uMistD.value = t.mist;
+  const pu = post.material.uniforms; pu.uBel.value = t.belichting; pu.uLift.value.set(...t.lift); pu.uGain.value.set(...t.gain); pu.uGamma.value = t.gamma;
+  pu.uSat.value = t.sat; pu.uCon.value = t.contrast; pu.uSch.value.set(...t.schaduwTint); pu.uLicht.value.set(...t.lichtTint); pu.uVig.value = t.vignet; pu.uGloed.value = t.gloed;
+}
+function klaar() {
+  const voor = renderer.info.programs.length; window.__stats.programs = voor;
+  if (WISSEL && TIJDEN[WISSEL]) {
+    tijdNu = WISSEL; zetTijd(TIJDEN[WISSEL]);
+    const t0 = performance.now(); teken(); renderer.getContext().finish();
+    window.__stats.programs = renderer.info.programs.length;
+    window.__stats.wissel = { van: TIJD, naar: WISSEL, oud: OUD, programsVoor: voor, programsNa: renderer.info.programs.length, ms: Math.round(performance.now() - t0) };
+  }
+  window.__klaar = true;
+}
+let n = 0; (function lus() { teken(); if (++n < 3) requestAnimationFrame(lus); else klaar(); })();
 </script>
 </body>
 </html>
