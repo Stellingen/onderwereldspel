@@ -6,25 +6,18 @@ en §6, specialist 01-spel/03, 02-techniek/10, `public/js/stad/stad-missions.js`
 
 ## 1. Wat de beste praktijk is
 
-1. **Een vorm is een werkwoord, geen thema.** Twee missies zijn pas verschillend als de speler iets anders doet met stick en
-   knop (lopen en wachten, volgen op afstand, sturen, kiezen onder tijd). Een andere plek of naam is variatie, geen vorm
-   (Anthropy en Clark, hoofdstuk "Verbs and Objects").
+1. **Een vorm is een werkwoord, geen thema.** Missies verschillen pas als de speler iets anders doet met stick en knop
+   (wachten, volgen op afstand, sturen, kiezen onder tijd). Een andere plek of naam is variatie (Anthropy en Clark).
 2. **Weinig motoren, veel knoppen eraan.** Payday 2 maakt één stealth-kaart herspeelbaar met modulaire prefabs: ±600
-   treinindelingen, 2.000 kluiscombinaties, 40 sleutelplekken, 2 uitgangen, en patrouilles die nooit meer dan 4 bewakers
-   stapelen. Variatie zit in parameters, niet in nieuwe code.
-3. **Gestructureerd toeval.** De AI Director van Left 4 Dead kiest uit plekken die de ontwerper klaarzet, schudt de grote
-   momenten zodat hetzelfde niet twee keer achter elkaar komt, en wisselt opbouw, piek en rust af (rust 30-45 s). Vaste
-   plaatsing maakt van spelen uit het hoofd leren.
-4. **Leer, ontwikkel, draai, sluit af.** Nintendo bouwt een level van ±5 minuten rond één idee in vier stappen
-   (kishotenketsu). Een missie heeft dus één kern en één wending, niet vijf systemen tegelijk.
-5. **Falen kost seconden, niet minuten.** Super Meat Boy: korte stukken, bijna directe herstart, "penalty equals frustration".
-   GTA V laat je na falen bij een tussenpunt verder en na een paar keer de missie overslaan.
-6. **Alarm als trap, geen game over.** Invisible Inc. ging van 20-30 onvoorspelbare alarmniveaus naar 6 leesbare treden met
-   aangekondigde gevolgen; voorspelbaar werkt beter dan willekeur in een spel over plannen.
-7. **Hooguit één complicatie en nooit een direct verlies.** IO haalde bij Hitman 3 complicaties weg die "instant failure"
-   gaven en hield er per contract één over.
-8. **Sessies op een telefoon zijn kort.** GameAnalytics: het beste kwart van de mobiele spellen haalt ±5,2 minuten per
-   sessie, het beste tiende ±8. Een busrit van 10 minuten moet dus twee klussen plus verkopen kunnen bevatten.
+   treinindelingen, 2.000 kluiscombinaties, 40 sleutelplekken, 2 uitgangen, nooit meer dan 4 bewakers op één plek.
+3. **Gestructureerd toeval.** De AI Director van Left 4 Dead kiest uit plekken die de ontwerper klaarzet, herhaalt een groot
+   moment nooit twee keer achter elkaar en wisselt piek en rust (30-45 s) af. Vaste plaatsing wordt uit het hoofd leren.
+4. **Eén idee per stuk.** Nintendo: introduceren, ontwikkelen, draaien, afsluiten, in ±5 minuten (kishotenketsu).
+5. **Falen kost seconden.** Super Meat Boy: korte stukken, directe herstart, "penalty equals frustration". GTA V: tussenpunten
+   en na een paar keer falen overslaan.
+6. **Alarm als trap.** Invisible Inc. ging van 20-30 onvoorspelbare niveaus naar 6 leesbare treden met aangekondigde gevolgen.
+7. **Hooguit één complicatie, nooit direct verlies** (IO bij Hitman 3).
+8. **Sessies zijn kort.** GameAnalytics: het beste kwart van de mobiele spellen haalt ±5,2 min per sessie, het beste tiende ±8.
 
 Bronnen:
 - Anthropy en Clark, *A Game Design Vocabulary*, hfst. 2, https://www.oreilly.com/library/view/a-game-design/9780133155181/ch02.html
@@ -133,16 +126,7 @@ Vier fasen, altijd zichtbaar in de opdrachtregel als "1/4 Erheen · 2/4 Binnen �
 
 Doel: 80% van de klussen ≤ 4 minuten inclusief aanloop; een Grote kraak per deel ≤ 4 minuten met tussenstand na elk deel.
 App wisselen of scherm uit = pauze van wereld en klok (zelfde vlag als `wereld.pauze('mini')`), geen afbreken.
-
-```js
-// spel/missie.js
-const FASE = ['aanloop', 'kern', 'weg', 'uitslag'];
-function bouw(klus, plek, zaad) {               // zaad: zie 3.5
-  const r = rng(zaad), v = kiesVariant(KLUS_STAD[klus.id], r), d = moeite(klus);
-  return VORM[v.motor]({ klus, plek: v.plek, tijd: v.tijd, bewaking: v.bewaking, doel: v.doel,
-                         complicatie: v.compl, uitgang: v.uitgang, d, r });   // → stappen[]
-}
-```
+Bouwvorm: `MOTOR[v.motor]({klus, plek, tijd, bewaking, doel, complicatie, uitgang, d, rng(zaad)}) → stappen[]`.
 
 ### 3.4 Moeilijkheid die meegroeit met de rang
 
