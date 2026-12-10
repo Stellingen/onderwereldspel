@@ -1,0 +1,470 @@
+'use strict';
+// Klus met ticket (M1-07, ontwerp 02 §6.2, 01 §6.2 en §14.2, advies 02-techniek/05 §3.2 en §3.3).
+//
+//   GET  /api/klus                                     open ticket (als er een is), klusnummer, wachttijden
+//   POST /api/klus/start {klus, bron, ruim, opdracht}  → {ticket, zaad, nu, klus, spel, mg, minDuurMs, tegoed, bronnen}
+//   POST /api/klus/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer, stats, opdracht}
+//                                                      → {uitslag, tegoed, bronnen, wacht_tot}
+//   POST /api/klus/overslaan {klus, bron, opdracht}    → start en einde in één, zonder s (D33)
+//
+// Start: klus bestaat, hooguit 1 start per 2 s, rang, niet in cel of ziekenhuis, wachttijd voorbij, genoeg energie
+// (wacht.eisKlus); energie eraf (en de pot Uitgerust), inleg of steekpenning vooraf van het zwart; ticket 'open' met een
+// zaad. Staat er nog een ticket open, dan wordt dat eerst afgerond als weggelopen (s = 0,2).
+// Einde: de server meet de speelduur met zijn eigen klok. Onder 0,9 × minDuur of na 15 minuten: 422, het ticket telt met
+// s = 0,2 (onder 0,5 × minDuur ook een signaal `tempo`). Anders rekent de server s zelf na uit treffers, missers, fouten,
+// precies en de duur (gedeeld/mg/tabel.js controleer en score). Daarna gooit de server de dobbelsteen (crypto) en boekt
+// buit, XP, hitte en het gevolg van de soort: cel, boete, aangifte, weggestuurd, gezondheid, FIOD.
+// Een ticket dat 15 minuten open blijft, rondt taken/tickets-af.js af met dezelfde functie (rondWeg).
+//
+// Alles loopt door lib/opdracht.js: zelfde sleutel = zelfde antwoord, één boeking. Een einde voor een ticket dat al dicht
+// is, geeft de bewaarde uitslag terug zonder iets te boeken. De klok is ctx.klok() als die er is, anders Date.now().
+// Getallen komen uit gedeeld/regels (misdaden, kans, tijden, rangen), gedeeld/bronnen.js en gedeeld/grenzen.js; wat daar
+// nog niet staat, staat onder VAST hieronder (zie de notitie daar).
+
+const crypto = require('crypto');
+const zlib = require('zlib');
+const express = require('express');
+const R = require('../../gedeeld/bronnen');
+const M = require('../../gedeeld/regels/misdaden');
+const K = require('../../gedeeld/regels/kans');
+const RANG = require('../../gedeeld/regels/rangen');
+const T = require('../../gedeeld/regels/tijden');
+const MG = require('../../gedeeld/mg/tabel');
+const { G: GRENS } = require('../../gedeeld/grenzen');
+const opdracht = require('../lib/opdracht');
+const tegoed = require('../lib/tegoed');
+const bron = require('../lib/bron');
+const wacht = require('../lib/wacht');
+const { SpelFout, rijen } = require('../lib/boek');
+const { sessie } = require('../mw/sessie');
+const { vereisApparaat } = require('../mw/apparaat');
+
+/*
+ * Getallen uit ontwerp 01 die (nog) niet in gedeeld/ staan. Voor de integrator: verplaatsen naar gedeeld/regels/kans.js
+ * (vakmanschap, training) en gedeeld/bronnen.js (sterren, FIOD) zodra de eigenaar dat wil; hier staan ze één keer.
+ */
+const VAST = Object.freeze({
+  VAK_STERREN: Object.freeze([5, 20, 50, 120, 250]),     // 01 §4.2: sterren bij zoveel geslaagde pogingen (overslaan telt niet)
+  TRAINING_PER_NIVEAU: 0.4,                               // 01 §4.3: +0,4 kans per level op de soorten hieronder
+  TRAINING: Object.freeze({                               // 01 §4.3: welke vaardigheid telt bij welke soort
+    straat: ['behendigheid'], kraak: ['behendigheid', 'techniek'], geweld: ['kracht', 'schieten'],
+    fraude: ['techniek'], invloed: ['charisma'], smokkel: ['rijden']
+  }),
+  ALTIJD_PAK_STERREN: 4, ALTIJD_PAK_CEL: 1.25,            // 01 §7.1: ★★★★ en hoger: mislukt = altijd opgepakt, cel ×1,25
+  FIOD_GELUKT: 3, FIOD_MAX: 100                           // 01 §7.5: FIOD +3 bij een gelukte invloedklus; 100 = inval
+});
+
+const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
+const rond = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
+
+// ULID op de klok van de server: 10 tekens tijd, 16 tekens toeval
+function maakUlid(nu) {
+  let t = Math.max(0, Math.floor(nu));
+  let s = '';
+  for (let i = 0; i < 10; i++) { s = ULID_TEKENS[t % 32] + s; t = Math.floor(t / 32); }
+  for (const b of crypto.randomBytes(16)) s += ULID_TEKENS[b & 31];
+  return s;
+}
+
+// De dobbelsteen van de server: u in [0, 1), uit crypto.
+function veiligeWorp() { return crypto.randomInt(0, 2 ** 32) / 2 ** 32; }
+
+function leesJson(x) {
+  if (x == null) return null;
+  if (Buffer.isBuffer(x)) x = x.toString('utf8');
+  if (typeof x === 'object') return x;
+  try { return JSON.parse(String(x)); } catch (e) { return null; }
+}
+
+function vakSterren(punten) {
+  let n = 0;
+  VAST.VAK_STERREN.forEach((g, i) => { if (punten >= g) n = i + 1; });
+  return n;
+}
+
+/*
+ * De uitslag van één klus, zonder database en zonder klok: alleen regels en de worp.
+ *   k     de klus (gedeeld/regels/misdaden.js)
+ *   sp    { rang, stap, sterren (vakmanschap), peetvaderSterren, training (kanspunten), hitte, hp, misOpRij, klusNr,
+ *           uitgerust }
+ *   inv   { s (0..1), overslaan }
+ *   worp  functie die u in [0, 1) geeft (de server: crypto; de simulatie: een vast zaad)
+ * Geeft { kansVoor, kans, gelukt, buit, xp, hitte, opgepakt, straf (min), boete, aangifte, weggestuurd, schade, fiod }.
+ */
+function reken(k, sp, inv, worp) {
+  const o = {
+    klus: k, rang: sp.rang, stap: sp.stap, sterren: sp.sterren, peetvaderSterren: sp.peetvaderSterren || 0,
+    training: sp.training || 0, hitte: sp.hitte || 0, gezondheid: sp.hp == null ? 100 : sp.hp,
+    misOpRij: sp.misOpRij || 0, klusNr: sp.klusNr, s: inv.overslaan ? undefined : K.score(inv.s), overslaan: !!inv.overslaan
+  };
+  const kans = K.kans(o);
+  const gelukt = K.gelukt(o, worp());
+  o.gelukt = gelukt;
+  o.uitgerust = !!sp.uitgerust;
+  const uit = {
+    kansVoor: K.kansVoor(o), kans, gelukt, buit: 0, xp: Math.round(K.xp(o)), hitte: K.hitte(o),
+    opgepakt: false, straf: 0, boete: 0, aangifte: 0, weggestuurd: false, schade: 0, fiod: 0
+  };
+  if (gelukt) {
+    uit.buit = K.buit(o, worp());
+    if (k.fiod) uit.fiod = VAST.FIOD_GELUKT;
+    return uit;
+  }
+  // mislukt: het gevolg van de soort (01 §6.1, §7.1, §7.2). De zachte start (tot klus 10) zit in K.pakkans en K.boete.
+  let pak = K.pakkans(o);
+  const sterren = R.sterren(o.hitte);
+  if (pak > 0 && sterren >= VAST.ALTIJD_PAK_STERREN) pak = 1;
+  if (pak > 0 && worp() < pak) {
+    uit.opgepakt = true;
+    uit.straf = k.cel * (sterren >= VAST.ALTIJD_PAK_STERREN ? VAST.ALTIJD_PAK_CEL : 1);
+  }
+  const b = K.boete(o);
+  if (b.bedrag > 0) {
+    if (k.aangifte) uit.aangifte = b.bedrag;                    // fraude: aangifte, de boete volgt na 24 uur
+    else if (worp() < b.kans) uit.boete = b.bedrag;           // straat rang 0-1: 30% kans op een boete
+  }
+  if (k.weggestuurd && !uit.boete) uit.weggestuurd = true;     // straat rang 0-1 zonder boete: weggestuurd (wacht ×2)
+  uit.schade = k.gezondheid || 0;                              // geweld: −15 gezondheid
+  uit.fiod = k.fiod || 0;                                      // invloed: FIOD +25
+  return uit;
+}
+
+// ---------------------------------------------------------------------------------------------------- database
+
+// Wat de regels van deze speler nodig hebben, uit de database (training, vakmanschap) en het vergrendelde tegoed.
+async function spelerVoor(c, accountId, k, t) {
+  const v = await rijen(c, `SELECT soort, sleutel, niveau, punten FROM vaardigheid WHERE account_id = ?
+    AND (soort = 'training' OR (soort = 'vak' AND sleutel = ?))`, [accountId, k.id]);
+  const niveau = s => { const r = v.find(x => x.soort === 'training' && x.sleutel === s); return r ? Number(r.niveau) : 0; };
+  const vak = v.find(x => x.soort === 'vak');
+  const training = (VAST.TRAINING[k.soort] || []).reduce((som, s) => som + VAST.TRAINING_PER_NIVEAU * niveau(s), 0);
+  const stand = RANG.stand(t.xp);
+  return {
+    rang: t.rang, stap: stand.stap, peetvaderSterren: stand.sterren,
+    sterren: vak ? vakSterren(Number(vak.punten)) : 0, training
+  };
+}
+
+// Het hoeveelste klus dit wordt (1 = de eerste): afgeronde kluskaartjes, overslaan inbegrepen.
+async function klusNummer(c, accountId) {
+  const r = await rijen(c, "SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status <> 'open'", [accountId]);
+  return Number(r[0].n) + 1;
+}
+
+// Mislukte klussen op rij (voor de pechbuffer; 2 is genoeg).
+async function misOpRij(c, accountId) {
+  const r = await rijen(c, `SELECT uitslag FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status <> 'open'
+    ORDER BY klaar_op DESC, id DESC LIMIT ?`, [accountId, K.G.PECH_NA]);
+  let n = 0;
+  for (const x of r) { const u = leesJson(x.uitslag); if (u && u.gelukt === false) n++; else break; }
+  return n;
+}
+
+async function signaal(c, accountId, soort, detail, getallen, nu) {
+  await rijen(c, `INSERT INTO signalen (account_id, soort, detail, getallen, aantal, eerst_op, laatst_op, afgehandeld)
+    VALUES (?, ?, ?, ?, 1, ?, ?, 0)
+    ON DUPLICATE KEY UPDATE aantal = aantal + 1, detail = VALUES(detail), getallen = VALUES(getallen),
+      laatst_op = VALUES(laatst_op), afgehandeld = 0`,
+  [accountId, soort, String(detail).slice(0, 300), JSON.stringify(getallen), new Date(nu), new Date(nu)]);
+}
+
+async function openTicket(c, accountId) {
+  const r = await rijen(c, "SELECT * FROM klus_ticket WHERE account_id = ? AND status = 'open' FOR UPDATE", [accountId]);
+  return r[0] || null;
+}
+
+// Wat de browser van een uitslag ziet (zonder de startgegevens).
+function uitslagVan(rij) {
+  const u = leesJson(rij.uitslag) || {};
+  delete u._start;
+  return u;
+}
+
+/*
+ * Een open ticket afronden (binnen opdracht.voer, tegoed vergrendeld; st = bron.laad op o.nu).
+ *   inv = { s, overslaan, telt: 'gespeeld'|'te_snel'|'te_laat'|'weggelopen'|'overgeslagen', duurMs, invoer }
+ * Boekt alles en zet het ticket op 'klaar' (of 'verlopen' bij weglopen). Geeft de uitslag.
+ */
+async function afronden(o, st, rij, inv, worp) {
+  const id = o.accountId;
+  const k = M.klus(rij.ref);
+  if (!k) throw new Error(`ticket ${rij.id} heeft een onbekende klus: ${rij.ref}`);
+  const begin = (leesJson(rij.uitslag) || {})._start || {};
+  const sp = await spelerVoor(o.c, id, k, o.tegoed);
+  Object.assign(sp, {
+    hitte: st.hitte.w, hp: st.hp.w, klusNr: begin.klusNr || await klusNummer(o.c, id),
+    misOpRij: await misOpRij(o.c, id), uitgerust: !!begin.uitgerust
+  });
+  const r = reken(k, sp, inv, worp);
+  const ref = rij.id.slice(-12);
+
+  // buit hoort nooit boven hi × 2,0 te komen; gebeurt het toch, dan is de code fout en boeken we niets
+  if (r.buit > k.hi * K.G.BUIT_MAX) throw new Error(`buit ${r.buit} boven het plafond van ${k.id}`);
+
+  R.hitteErbij(st, r.hitte);
+  if (r.buit > 0) { await o.boek('zwart', r.buit, 'klus', { ref, detail: { klus: k.id } }); o.tegoed.zwart += r.buit; }
+  if (r.xp > 0) { const x = await o.boek('xp', r.xp, 'klus_xp', { ref, detail: { klus: k.id } }); o.tegoed.xp = x.saldo; o.tegoed.rang = RANG.stand(x.saldo).rang; }
+
+  let cel = null;
+  if (r.opgepakt) cel = await bron.zetCel(o, st, { straf: r.straf, reden: 'klus:' + k.id });
+  let boete = 0;
+  if (r.boete > 0) {
+    boete = Math.min(r.boete, o.tegoed.zwart);
+    if (boete > 0) { await o.boek('zwart', -boete, 'boete', { ref, detail: { klus: k.id } }); o.tegoed.zwart -= boete; }
+  }
+  let aangifte = null;
+  if (r.aangifte > 0) {
+    const j = await rijen(o.c, 'SELECT aangiftes FROM justitie WHERE account_id = ?', [id]);
+    const lijst = (j.length && Array.isArray(leesJson(j[0].aangiftes))) ? leesJson(j[0].aangiftes) : [];
+    aangifte = { t: o.nu, tot: o.nu + Math.round(T.duur('aangifte', st.tier) * 1000), bedrag: r.aangifte, klus: k.id };
+    lijst.push(aangifte);
+    await rijen(o.c, 'UPDATE justitie SET aangiftes = ? WHERE account_id = ?', [JSON.stringify(lijst), id]);
+  }
+  if (r.fiod) {
+    await rijen(o.c, 'UPDATE justitie SET fiod = LEAST(?, GREATEST(0, fiod + ?)) WHERE account_id = ?', [VAST.FIOD_MAX, r.fiod, id]);
+  }
+  let ziekenhuis = null;
+  if (r.schade > 0) ziekenhuis = (await bron.schade(o, st, r.schade)).ziekenhuis;
+
+  // vakmanschap: alleen een gespeelde, gelukte klus telt
+  if (r.gelukt && !inv.overslaan) {
+    await rijen(o.c, `INSERT INTO vaardigheid (account_id, soort, sleutel, niveau, punten) VALUES (?, 'vak', ?, 0, 1)
+      ON DUPLICATE KEY UPDATE punten = punten + 1`, [id, k.id]);
+    const p = await rijen(o.c, "SELECT punten FROM vaardigheid WHERE account_id = ? AND soort = 'vak' AND sleutel = ?", [id, k.id]);
+    await rijen(o.c, "UPDATE vaardigheid SET niveau = ? WHERE account_id = ? AND soort = 'vak' AND sleutel = ?",
+      [vakSterren(Number(p[0].punten)), id, k.id]);
+  }
+
+  const wachtTot = await wacht.zetTimer(o.c, id, 'klus:' + k.id, r.weggestuurd ? 'weggestuurd' : 'klusWacht', st.tier, o.nu, { klus: k });
+  await bron.bewaar(o.c, id, st, o.nu);
+
+  const s = inv.overslaan ? null : K.score(inv.s);
+  const uitslag = {
+    ticket: rij.id, klus: k.id, telt: inv.telt, overslaan: !!inv.overslaan, s, oordeel: s == null ? null : K.oordeel(s),
+    kans: rond(r.kans, 1), gelukt: r.gelukt, buit: r.buit, xp: r.xp, hitte: rond(r.hitte, 2),
+    opgepakt: r.opgepakt, cel: cel ? { tot: cel.celTot, duurS: Math.round(cel.duurS), beslag: cel.beslag } : null,
+    boete, aangifte: aangifte ? { bedrag: aangifte.bedrag, tot: aangifte.tot } : null, weggestuurd: r.weggestuurd,
+    gezondheid: -r.schade, ziekenhuis: ziekenhuis ? ziekenhuis.tot : null, fiod: r.fiod,
+    uitgerust: sp.uitgerust, pech: K.pech(sp.misOpRij) > 0, nieuw: K.zacht(sp.klusNr).geenStraf, klusNr: sp.klusNr,
+    wachtTot
+  };
+  const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
+  await rijen(o.c, `UPDATE klus_ticket SET status = ?, s = ?, duur_ms = ?, invoer = ?, uitslag = ?, klaar_op = ?
+    WHERE id = ?`, [inv.telt === 'weggelopen' ? 'verlopen' : 'klaar', s, inv.duurMs == null ? null : Math.max(0, Math.min(4294967295, Math.round(inv.duurMs))),
+    invoer, JSON.stringify(Object.assign({ _start: begin }, uitslag)), new Date(o.nu), rij.id]);
+  return uitslag;
+}
+
+// Een open ticket afronden als weggelopen (tabblad dicht, of een nieuwe start). Voor taken/tickets-af.js.
+async function rondWeg(o, ticketId, worp = veiligeWorp) {
+  const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [ticketId, o.accountId]);
+  if (!r.length || r[0].status !== 'open' || r[0].soort !== 'klus') return null;
+  const st = await bron.laad(o.c, o.accountId, o.nu);
+  const u = await afronden(o, st, r[0], { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(r[0].start_op) }, worp);
+  return u;
+}
+
+// Wat de browser bij elke stap terugkrijgt.
+async function beeldVan(o, st) {
+  return { tegoed: tegoed.voorBrowser(o.tegoed), bronnen: R.beeld(st, o.nu) };
+}
+
+// De minigame-instelling van een ticket (zelfde invoer = zelfde stand bij start en einde).
+function mgStand(k, mg) { return MG.stand(k.spel, mg); }
+
+/*
+ * Start (of overslaan, dat start en einde in één is). Geeft het antwoord; gooit SpelFout bij een weigering.
+ */
+async function start(o, body, worp, overslaan) {
+  const id = o.accountId;
+  const k = M.klus(body.klus);
+  if (!k) throw new SpelFout(404, 'onbekende_klus', 'Deze klus bestaat niet.');
+  const bronSoort = body.bron === undefined ? 'klik' : body.bron;
+  if (bronSoort !== 'klik' && bronSoort !== 'stad') throw new SpelFout(400, 'ongeldig', 'Onbekende plek voor deze klus.');
+
+  // hooguit 1 start per 2 s (ook overslaan)
+  const laatst = await rijen(o.c, "SELECT MAX(start_op) AS t FROM klus_ticket WHERE account_id = ? AND soort = 'klus'", [id]);
+  const t0 = ms(laatst[0].t);
+  if (t0 != null && o.nu - t0 < GRENS.KLUS_START_MS) {
+    throw new SpelFout(429, 'te_snel', 'Rustig aan. Even wachten.', { tot: t0 + GRENS.KLUS_START_MS });
+  }
+
+  const st = await bron.laad(o.c, id, o.nu);
+  // een ticket dat nog open staat: weggelopen
+  let afgerond = null;
+  const oud = await openTicket(o.c, id);
+  if (oud) {
+    afgerond = await afronden(o, st, oud, { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(oud.start_op) }, worp);
+  }
+
+  try {
+    await wacht.eisKlus(o.c, id, st, k.id, o.nu);
+    // inleg (smokkel) of steekpenning (invloed): altijd vooraf, zwart. Eerst kijken, dan pas iets veranderen.
+    const vooraf = k.inleg + k.steekpenning;
+    if (vooraf > o.tegoed.zwart) {
+      throw new SpelFout(409, 'te_weinig', 'Daar heb je niet genoeg geld voor.', { munt: 'zwart', saldo: o.tegoed.zwart, nodig: vooraf });
+    }
+    const n = R.neemEnergie(st, k.en);
+    if (!n.ok) throw new SpelFout(409, 'energie', 'Je hebt te weinig energie.', { nodig: k.en });
+    if (k.inleg > 0) { await o.boek('zwart', -k.inleg, 'klus_inleg', { detail: { klus: k.id } }); o.tegoed.zwart -= k.inleg; }
+    if (k.steekpenning > 0) { await o.boek('zwart', -k.steekpenning, 'steekpenning', { detail: { klus: k.id } }); o.tegoed.zwart -= k.steekpenning; }
+
+    const sp = await spelerVoor(o.c, id, k, o.tegoed);
+    const klusNr = await klusNummer(o.c, id);
+    const mg = { rangKlus: k.rang, rang: sp.rang, sterren: sp.sterren, klusNr, ruim: body.ruim === true };
+    const ticket = maakUlid(o.nu);
+    const zaad = crypto.randomInt(0, 2 ** 32);
+    const begin = { klusNr, uitgerust: n.uitgerust, mg, en: k.en };
+    await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
+      VALUES (?, ?, 'klus', ?, ?, ?, 1, ?, ?, 'open', ?)`,
+    [ticket, id, k.id, bronSoort, overslaan ? null : k.spel, zaad, new Date(o.nu), JSON.stringify({ _start: begin })]);
+
+    if (overslaan) {
+      const rij = (await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? FOR UPDATE', [ticket]))[0];
+      const uitslag = await afronden(o, st, rij, { overslaan: true, telt: 'overgeslagen', duurMs: 0 }, worp);
+      return Object.assign({ uitslag, afgerond, wacht_tot: uitslag.wachtTot }, await beeldVan(o, st));
+    }
+    await bron.bewaar(o.c, id, st, o.nu);
+    const mgSt = mgStand(k, mg);
+    return Object.assign({
+      ticket, zaad, nu: o.nu, klus: k.id, spel: k.spel, mg, minDuurMs: mgSt.minDuurMs, rondes: mgSt.rondes, afgerond
+    }, await beeldVan(o, st));
+  } catch (e) {
+    // het oude ticket is al afgerond; dat moet blijven staan, ook als deze start niet doorgaat
+    if (afgerond && e instanceof SpelFout) {
+      await bron.bewaar(o.c, id, st, o.nu);
+      return Object.assign({ status: e.status, fout: e.tekst, code: e.code, afgerond }, e.extra, await beeldVan(o, st));
+    }
+    throw e;
+  }
+}
+
+const TICKET = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+
+async function einde(o, body, worp) {
+  const id = o.accountId;
+  if (typeof body.ticket !== 'string' || !TICKET.test(body.ticket)) throw new SpelFout(400, 'ongeldig', 'Dit kaartje ken ik niet.');
+  const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [body.ticket, id]);
+  if (!r.length || r[0].soort !== 'klus') throw new SpelFout(404, 'geen_ticket', 'Dit kaartje ken ik niet.');
+  const rij = r[0];
+  const st = await bron.laad(o.c, id, o.nu);
+  if (rij.status !== 'open') {
+    // al afgerond (dubbel verstuurd, weggelopen of door de taak): de bewaarde uitslag, niets nieuws
+    const u = uitslagVan(rij);
+    return Object.assign({ uitslag: u, al: true, wacht_tot: u.wachtTot || null }, await beeldVan(o, st));
+  }
+  const k = M.klus(rij.ref);
+  const begin = (leesJson(rij.uitslag) || {})._start || {};
+  const mgSt = mgStand(k, begin.mg || { rangKlus: k.rang });
+  const duur = o.nu - ms(rij.start_op);
+  const invoer = body.invoer === undefined ? null : body.invoer;
+
+  let inv, fout = null;
+  if (duur > GRENS.KLUS_OPEN_MAX_MS) {
+    inv = { s: GRENS.KLUS_WEGLOPEN_S, telt: 'te_laat' };
+    fout = { status: 422, code: 'te_laat', fout: 'Je was te lang weg. Het telt als slordig gespeeld.' };
+  } else if (duur < GRENS.KLUS_EINDE_MIN_DEEL * mgSt.minDuurMs) {
+    inv = { s: GRENS.KLUS_WEGLOPEN_S, telt: 'te_snel' };
+    fout = { status: 422, code: 'te_snel', fout: 'Dit ging sneller dan kan. Het telt als slordig gespeeld.' };
+    if (duur < GRENS.KLUS_TEMPO_DEEL * mgSt.minDuurMs) {
+      await signaal(o.c, id, 'tempo', `klus ${k.id}: ${duur} ms, minDuur ${mgSt.minDuurMs} ms`,
+        { klus: k.id, spel: k.spel, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, o.nu);
+    }
+  } else {
+    const u = { treffers: body.treffers, missers: body.missers, fouten: body.fouten || 0, precies: body.precies || 0,
+      duur_ms: body.duur_ms, s: body.s };
+    const c = MG.controleer(k.spel, u, mgSt);
+    if (!c.ok) throw new SpelFout(422, 'uitslag_klopt_niet', 'Deze uitslag klopt niet.', { reden: c.reden });
+    // een speeltijd onder minDuur kan niet; voor de snelheid telt de speeltijd daarom minstens minDuur
+    const s = MG.score(k.spel, Object.assign({}, u, { duur_ms: Math.max(u.duur_ms, mgSt.minDuurMs) }), mgSt);
+    inv = { s, telt: 'gespeeld' };
+  }
+  inv.duurMs = duur;
+  inv.invoer = invoer;
+  const uitslag = await afronden(o, st, rij, inv, worp);
+  return Object.assign(fout || {}, { uitslag, wacht_tot: uitslag.wachtTot }, await beeldVan(o, st));
+}
+
+function stuurFout(res, e) {
+  res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
+}
+
+// Een antwoord met een eigen status (422 te_snel, of een start die niet doorging na het afronden van een oud ticket).
+function stuur(res, antwoord) {
+  const a = Object.assign({}, antwoord);
+  const status = a.status || 200;
+  delete a.status;
+  res.status(status).set('Cache-Control', 'no-store').json(a);
+}
+
+function klus(app, ctx) {
+  const klok = () => (typeof ctx.klok === 'function' ? ctx.klok() : Date.now());
+  const worp = () => (typeof ctx.worp === 'function' ? ctx.worp() : veiligeWorp());
+  const json = express.json({ limit: '64kb' });
+  const lezen = [sessie(ctx)];
+  const schrijven = [sessie(ctx), vereisApparaat(ctx), json];
+
+  function speler(req) {
+    const id = req.account && Number(req.account.id);
+    if (!Number.isInteger(id) || id <= 0) throw new SpelFout(401, 'niet_ingelogd', 'Log eerst in.');
+    if (!ctx.db) throw new SpelFout(503, 'druk', 'Even druk. Probeer het zo opnieuw.');
+    return id;
+  }
+  const doe = fn => (req, res, next) => {
+    res.set('X-OW-Tijd', String(klok()));
+    Promise.resolve().then(() => fn(req, res)).catch(e => (e instanceof SpelFout ? stuurFout(res, e) : next(e)));
+  };
+  const voer = (id, body, route, verzoek, fn) => opdracht.voer(ctx.db, {
+    accountId: id, sleutel: body.opdracht, herkomst: 'speler', route, verzoek, nu: klok()
+  }, fn);
+
+  app.get('/api/klus', lezen, doe(async (req, res) => {
+    const id = speler(req);
+    const nu = klok();
+    const r = await rijen(ctx.db, "SELECT id, ref, spel, zaad, start_op, uitslag FROM klus_ticket WHERE account_id = ? AND status = 'open'", [id]);
+    let open = null;
+    if (r.length) {
+      const begin = (leesJson(r[0].uitslag) || {})._start || {};
+      const k = M.klus(r[0].ref);
+      open = { ticket: r[0].id, klus: r[0].ref, spel: r[0].spel, zaad: Number(r[0].zaad), start: ms(r[0].start_op),
+        mg: begin.mg || null, minDuurMs: k && begin.mg ? mgStand(k, begin.mg).minDuurMs : null,
+        verloopt: ms(r[0].start_op) + GRENS.KLUS_OPEN_MAX_MS };
+    }
+    const n = await rijen(ctx.db, "SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status <> 'open'", [id]);
+    res.set('Cache-Control', 'no-store').json({ nu, open, klusNr: Number(n[0].n) + 1, wacht: await wacht.lees(ctx.db, id, nu) });
+  }));
+
+  app.post('/api/klus/start', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const uit = await voer(id, b, 'klus/start', { klus: b.klus, bron: b.bron, ruim: b.ruim === true },
+      o => start(o, b, worp, false));
+    stuur(res, uit.antwoord);
+  }));
+
+  app.post('/api/klus/overslaan', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const uit = await voer(id, b, 'klus/overslaan', { klus: b.klus, bron: b.bron }, o => start(o, b, worp, true));
+    stuur(res, uit.antwoord);
+  }));
+
+  app.post('/api/klus/einde', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const verzoek = { ticket: b.ticket, s: b.s, duur_ms: b.duur_ms, treffers: b.treffers, missers: b.missers,
+      fouten: b.fouten, precies: b.precies, invoer: b.invoer };
+    const uit = await voer(id, b, 'klus/einde', verzoek, o => einde(o, b, worp));
+    stuur(res, uit.antwoord);
+  }));
+}
+
+module.exports = klus;
+module.exports.reken = reken;
+module.exports.rondWeg = rondWeg;
+module.exports.afronden = afronden;
+module.exports.vakSterren = vakSterren;
+module.exports.maakUlid = maakUlid;
+module.exports.veiligeWorp = veiligeWorp;
+module.exports.VAST = VAST;

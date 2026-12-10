@@ -14,7 +14,8 @@
  *   vaker        om de 2 uur kijken hooguit 5% sneller dan 5 keer per dag (01 test 4)
  *   eerste-uur   rang 1 vóór de eerste lege tank en binnen 25 min, rang 2 binnen 60 min, rang 3 op de eerste dag
  *                (01 §3.1, test 4 en 15; rangen.js)
- *   lid-buit     een lid haalt niet meer buit per energiepunt (in W van zijn rang) dan een gratis speler (01 §0.10, C)
+ *   lid-buit     een lid haalt niet meer buit per energiepunt (in W van zijn rang) dan een gratis speler (01 §0.10, C);
+ *                bij perfect spel 3% marge voor het tempo-effect van de kortere wachttijd (besluit groepseigenaar)
  *   passief      passief < netto actief na dag 60 (01 test 5) en passief ≤ 1,5 × actief (advies 10, I5)
  *   promotie     de beste klus levert na een promotie (en na elke stap) nooit minder per energiepunt (01 §3, test 2)
  *   beste-klus   de beste klus levert bij s = 0,6 tussen 0,8 en 1,3 × W(r) per energiepunt (01 test 2)
@@ -52,6 +53,10 @@ const GRENS = Object.freeze({
   rang1Min: 25, rang2Min: 60,
   passiefNaDag: 60, passiefMax: 1, passiefActiefMax: 1.5,
   besteKlus: [0.8, 1.3],
+  // Perfect spel: een lid mag tot 3% meer buit per energiepunt halen. Dat is tempo, geen gekochte buit: met de kortere
+  // wachttijd staat de beste klus vaker klaar. Een directe buit- of kansfactor per lidmaatschap blijft verboden; de
+  // kernspeler en de andere stijlen houden de strenge toets zonder marge (besluit groepseigenaar).
+  lidBuitTempoPerfect: 0.03,
   overslaan: [0.55, 0.70], perfect: [1.20, 1.40], perfectSmokkel: [1.20, 1.60],
   uurGroeiMax: 1.6
 });
@@ -322,11 +327,12 @@ function toets(s) {
       if (!t) continue;
       const d = t.buitPerE.gem - gr.buitPerE.gem;
       const se = Math.sqrt(t.buitPerE.se * t.buitPerE.se + gr.buitPerE.se * gr.buitPerE.se);
-      const ok = !(d > SIGMA * se) && isFinite(d);
+      const marge = stijl === 'perfect' ? GRENS.lidBuitTempoPerfect * gr.buitPerE.gem : 0;
+      const ok = !(d > SIGMA * se + marge) && isFinite(d);
       if (!ok || stijl === 'kern') {
         uit.push({ id: `lid-buit-${stijl}-${tier}`, ok,
           tekst: `${stijl}: ${LID.naam[tier]} ${f3(t.buitPerE.gem)} tegen gratis ${f3(gr.buitPerE.gem)} × W per energiepunt ` +
-            `(verschil ${f3(d)}, ${SIGMA} SE = ${f3(SIGMA * se)})` });
+            `(verschil ${f3(d)}, ${SIGMA} SE = ${f3(SIGMA * se)}` + (marge ? `, plus ${Math.round(100 * GRENS.lidBuitTempoPerfect)}% voor tempo = ${f3(marge)}` : '') + ')' });
       }
     }
   }

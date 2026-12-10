@@ -104,6 +104,10 @@ test('eenheden: W, U, I en X volgen FEITEN §1', () => {
   }
   assert.equal(E.W(0), 1000);
   assert.equal(E.X(0), 1);
+  assert.equal(E.PLAFOND_CENT, f.plafondCent, 'plafond 1e15 cent (FEITEN §1)');
+  assert.ok(E.isCent(f.plafondCent) && !E.isCent(f.plafondCent + 1));
+  assert.throws(() => E.centen(f.plafondCent + 1), RangeError);
+  assert.equal(E.STARTGELD_CENT, f.startgeldCent, 'startgeld € 100 = 10 × W(0) (D102)');
   assert.equal(Math.round(E.X(19) * 10) / 10, 8.6);
   assert.throws(() => E.W(20));
   assert.throws(() => E.W(1.5));

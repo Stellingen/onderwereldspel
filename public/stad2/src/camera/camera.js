@@ -25,8 +25,7 @@ export function maakCamera({ bots, hoogteOp, inst, bus, aanraak }) {
   const uit = { boven: nieuweUitvoer(), derde: nieuweUitvoer(), eerste: nieuweUitvoer() };
   const mix = nieuweUitvoer(), mix2 = nieuweUitvoer();
   const _d = new THREE.Vector3(), _r = new THREE.Vector3(), _p = new THREE.Vector3(), _c = new THREE.Vector3(), _b = new THREE.Vector3();
-  const _u = new THREE.Vector3(), _v = new THREE.Vector3();
-
+  
   function profielen(dt, sp, aspect) {
     const t = sp.teken, staand = aspect < 1;
     st.staand = staand;
@@ -146,6 +145,16 @@ export function maakCamera({ bots, hoogteOp, inst, bus, aanraak }) {
         else st.botsAfstand = demp(st.botsAfstand, vrij, PROFIEL.derde.kEruit, dt);   // eruit gedempt
         afstand = Math.min(afstand, st.botsAfstand);
       } else st.botsAfstand = 99;
+      // spelpixelraster in de bovenstand: het draaipunt afronden in het grondvlak, zó dat het punt onder het draaipunt per
+      // stap precies hele spelpixels verschuift: opzij in stappen van één spelpixel (ps), vooruit in stappen van ps / sin(pitch)
+      // (de grond ligt schuin onder de camera). Wat dichterbij of verder staat verschuift bijna even veel (kleine beeldhoek).
+      if (bovenAandeel && st.snap && spelpx.h > 0) {
+        const ps = 2 * afstand * Math.tan(D(mix.vfov) / 2) / spelpx.h, pv = ps / Math.max(0.2, spp);
+        const a = _p.x * cy + _p.z * sy, b = _p.x * sy - _p.z * cy;       // langs rechts (cy, sy) en vooruit (sy, −cy)
+        const da = Math.round(a / ps) * ps - a, db = Math.round(b / pv) * pv - b;
+        _p.x += cy * da + sy * db; _p.z += sy * da - cy * db;
+        _p.y = Math.round(_p.y / (ps / Math.max(0.2, cp))) * (ps / Math.max(0.2, cp));
+      }
       camera.position.copy(_p).addScaledVector(_d, -afstand);
       const vloer = hoogteOp(camera.position.x, camera.position.z) + 0.25;
       if (camera.position.y < vloer) camera.position.y = vloer;
@@ -154,14 +163,6 @@ export function maakCamera({ bots, hoogteOp, inst, bus, aanraak }) {
         camera.fov = mix.vfov; camera.near = mix.near; camera.aspect = aspect; camera.updateProjectionMatrix();
       }
       camera.updateMatrixWorld();
-      // spelpixelraster in de bovenstand: positie afronden in het beeldvlak op de maat van één spelpixel op het draaipunt
-      if (bovenAandeel && st.snap && spelpx.h > 0) {
-        const ps = 2 * afstand * Math.tan(D(mix.vfov) / 2) / spelpx.h;
-        _u.setFromMatrixColumn(camera.matrixWorld, 0); _v.setFromMatrixColumn(camera.matrixWorld, 1);
-        const cr = camera.position.dot(_u), cu = camera.position.dot(_v);
-        camera.position.addScaledVector(_u, Math.round(cr / ps) * ps - cr).addScaledVector(_v, Math.round(cu / ps) * ps - cu);
-        camera.updateMatrixWorld();
-      }
       // speler weg als de camera te dichtbij komt (eerste persoon, steeg)
       st.spelerVerborgen = (st.stand === 'eerste' && !st.overgang) || (afstand < 0.6 && mix.afstand < 1.5) || (st.overgang && mix.afstand < 0.6);
       return mix;

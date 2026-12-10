@@ -18,7 +18,8 @@ Wie een getal wil veranderen, verandert het hier en in de genoemde code in dezel
 | Daginkomen | `I(r) = 1.000 × W(r)` | 01 §1 | idem |
 | XP per energiepunt | `X(r) = 1,12^r` | 01 §1 | idem |
 | Geen andere `x^rang` | alleen `W` en `X` | 01 §0 | test |
-| Spelgeld | **hele centen**, `BIGINT`, plafond 1e17 cent | B, D22 | `server/lib/boek.js` |
+| Spelgeld | **hele centen**, `BIGINT`, plafond **1e15 cent** per saldo (besluit van de groepseigenaar; migratie 011) | B, D22 | `gedeeld/regels/eenheden.js` (`PLAFOND_CENT`), afgedwongen in `server/lib/boek.js` |
+| Startgeld | **€ 100 contant** (zwart) = 10 × W(0), bij registreren geboekt als soort `start`; gelijk voor iedereen | D102 | `gedeeld/regels/eenheden.js` (`STARTGELD_CENT`), geboekt in `server/lib/beginstand.js` |
 | Casino-inzet | hele euro's (ladder 1, 2, 5, 10, 20, 25, 50, 100, …), uitbetaling in centen | 07 §2 | `gedeeld/casino/casino-data.js` |
 | Echt geld | centen, `INT` | 02 §7.1 | `server/lib/betaal/` |
 | Koersen | `DECIMAL(20,4)` | 02 §7.1 | schema |
@@ -50,20 +51,20 @@ Bron: 01 §3, b01 §18.2.
 | 2 | Loopjongen | 330 | 60 min | 35 min | 35 min | eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+) |
 | 3 | Sjacheraar | 1.000 | 1e avond | 1e avond | 1e avond | auto stelen, crypto, deposito's, proefweek High roller |
 | 4 | Dief | 4.700 | dag 3 | dag 2 | dag 2 | woekeraar, auto met papieren |
-| 5 | Inbreker | 6.600 | dag 4 | dag 3 | dag 2 | zaken rij 2, aandelen |
-| 6 | Boef | 8.800 | dag 5 | dag 4 | dag 3 | vastgoed |
-| 7 | Ritselaar | 14.000 | dag 7 | dag 5 | dag 5 | reizen naar Kluiszaal en Landhuis |
-| 8 | Gangster | 20.000 | dag 9 | dag 7 | dag 6 | zaken rij 3, invloedklussen |
-| 9 | Handhaver | 29.000 | dag 12 | dag 9 | dag 8 | straatdealers |
-| 10 | Soldaat | 40.000 | dag 15 | dag 12 | dag 10 | huurmoorden |
-| 11 | Luitenant | 57.000 | dag 19 | dag 15 | dag 13 | zaken rij 4, lening bij de bank |
-| 12 | Huurmoordenaar | 81.000 | dag 24 | dag 20 | dag 17 | tab Huurmoord verschijnt |
-| 13 | Kapitein | 107.000 | dag 29 | dag 24 | dag 20 | Kluiszaal-klus |
-| 14 | Capo | 143.000 | dag 35 | dag 29 | dag 24 | zaken rij 5, Landhuis-klus |
-| 15 | Rechterhand | 190.000 | dag 42 | dag 34 | dag 29 | Onderbaas-stoel |
-| 16 | Onderbaas | 251.000 | dag 50 | dag 41 | dag 35 | vrijhavenkluis |
-| 17 | Schaduwbaas | 335.000 | dag 60 | dag 49 | dag 42 | zaken rij 6 |
-| 18 | Consigliere | 440.000 | dag 71 | dag 58 | dag 50 | |
+| 5 | Inbreker | 6.500 | dag 4 | dag 3 | dag 2 | zaken rij 2, aandelen |
+| 6 | Boef | 9.000 | dag 5 | dag 4 | dag 3 | vastgoed |
+| 7 | Ritselaar | 12.500 | dag 7 | dag 5 | dag 5 | reizen naar Kluiszaal en Landhuis |
+| 8 | Gangster | 17.000 | dag 9 | dag 7 | dag 6 | zaken rij 3, invloedklussen |
+| 9 | Handhaver | 23.500 | dag 12 | dag 9 | dag 8 | straatdealers |
+| 10 | Soldaat | 32.500 | dag 15 | dag 12 | dag 10 | huurmoorden |
+| 11 | Luitenant | 45.000 | dag 19 | dag 15 | dag 13 | zaken rij 4, lening bij de bank |
+| 12 | Huurmoordenaar | 62.000 | dag 24 | dag 20 | dag 17 | tab Huurmoord verschijnt |
+| 13 | Kapitein | 85.500 | dag 29 | dag 24 | dag 20 | Kluiszaal-klus |
+| 14 | Capo | 118.000 | dag 35 | dag 29 | dag 24 | zaken rij 5, Landhuis-klus |
+| 15 | Rechterhand | 162.000 | dag 42 | dag 34 | dag 29 | Onderbaas-stoel |
+| 16 | Onderbaas | 224.000 | dag 50 | dag 41 | dag 35 | vrijhavenkluis |
+| 17 | Schaduwbaas | 309.000 | dag 60 | dag 49 | dag 42 | zaken rij 6 |
+| 18 | Consigliere | 427.000 | dag 71 | dag 58 | dag 50 | |
 | 19 | Peetvader | 589.000 | dag 85 | dag 70 | dag 59 | stappen tot 790.000 XP, daarna een ster per 60.000 XP |
 
 - Stap k van rang r begint op `xp[r] + (k−1)/5 × (xp[r+1] − xp[r])`; Peetvader stap 1 tot 5: 589k / 629k / 670k / 710k / 750k.
@@ -82,7 +83,7 @@ Factor `L` = ×1 / ×0,8 / ×0,65 waar "×L" staat. Bron: 01 §4.1 en §5, C.
 |---|---|---|---|---|
 | Energie erbij | 1 per 60 s (60 per uur) | 1 per 48 s (75 per uur) | 1 per 40 s (90 per uur) | beginnersdag (eerste 24 uur) 3 × zo snel |
 | Basistank (3 uur aanvulling) | 180 | 225 | 270 | + 1 per rang (max 19) + Conditie 2 per niveau (max 50) + woning (0 tot 60) |
-| Pot Uitgerust | tot 1 volle tank | idem | idem | klus-XP +50% zolang de pot niet leeg is, geen geld |
+| Pot Uitgerust | tot 3 volle tanks | idem | idem | klus-XP +50% zolang de pot niet leeg is, geen geld; tot 1 tank kost elk energiepunt 1 uit de pot, daarboven 0,4 |
 | Opkikkers samen per dag | 180 energie | 180 | 180 | koffie +15 (4×), broodje +30 (2×), sauna +60 (1×), thuis uitrusten 5 tot 20% van de tank (1 per 3 u); prijs 0,5 × W(r) per punt, zwart |
 | Weekendje weg | tank vol, 1 per 7 dagen | idem | idem | 0,3 × I(r) |
 | Klus-wachttijd | 1:00 tot 18:00 | 0:48 tot 14:24 | 0:39 tot 11:42 | ×L |

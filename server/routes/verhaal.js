@@ -17,6 +17,7 @@ const path = require('path');
 const crypto = require('crypto');
 const compat = require('../verhaal/compat');
 const { stuur, pagina } = require('../mw/fouten');
+const { maakCsrf } = require('../mw/csrf');
 
 const ROOT = path.join(__dirname, '..', '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -85,22 +86,12 @@ span{display:block;color:#f2c230;letter-spacing:.2em;font-size:13px;font-weight:
 `;
 }
 
-// kleine CSRF-controle tot server/mw/csrf.js (M0-06) er is: kop X-OW: 1, en geen verzoek van een andere site
-function zelfdeSite(req) {
-  if (req.get('x-ow') !== '1') return false;
-  const site = req.get('sec-fetch-site');
-  if (site && site !== 'same-origin') return false;
-  const origin = req.get('origin');
-  if (origin) {
-    try { if (new URL(origin).host !== req.get('host')) return false; } catch (e) { return false; }
-  }
-  return true;
-}
-
 module.exports = function verhaal(app, ctx) {
   const merk = leesMerk();
   let verhaalHtml = null;
   const asyncR = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+  // CSRF zoals overal (mw/csrf.js; routes/auth.js zet hem ook voor alle routes): Sec-Fetch-Site of Origin en X-OW: 1
+  const csrf = maakCsrf(ctx.config);
 
   // punt 3: de verhaalpagina
   app.get('/verhaal.html', (req, res) => res.redirect(301, '/verhaal'));
@@ -119,13 +110,12 @@ module.exports = function verhaal(app, ctx) {
   compat.koppelOudeApi(app, ctx);
 
   // punt 6: verhaalsleutel
-  app.post('/api/verhaal/sleutel', asyncR(async (req, res) => {
+  app.post('/api/verhaal/sleutel', csrf, asyncR(async (req, res) => {
     if (!ctx.db) return stuur(req, res, 503, 'druk');
-    if (!zelfdeSite(req)) return res.status(403).json({ fout: 'Dat verzoek kan hier niet.', code: 'csrf' });
     const acc = await compat.spelSessie(ctx, req);
     if (!acc || acc.status === 'verwijderd') return res.status(401).json({ fout: 'Log eerst in.', code: 'niet_ingelogd' });
     if (acc.status === 'verbannen') return res.status(403).json({ fout: 'Dit profiel is verbannen.', code: 'verbannen' });
-    const token = await compat.maakVerhaalSessie(ctx.db, acc.id, { apparaat: req.get('user-agent') });
+    const token = await compat.maakVerhaalSessie(ctx.db, acc.id, { req });
     res.set('Cache-Control', 'no-store').json({ token });
   }));
 

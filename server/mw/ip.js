@@ -1,19 +1,15 @@
 'use strict';
 // Het adres van de speler (M0-06, 02 §8.4, advies 02-techniek/03 M5).
 // Nooit req.ip en nooit de eerste X-Forwarded-For: die kan de speler zelf meesturen. Wel een kop die de rand zelf zet en
-// instelbaar is met IP_HEADER (in productie x-real-ip: Railway vervangt die aan de rand). Zonder IP_HEADER, of als die
+// instelbaar is met IP_HEADER, gelezen in server/config.js (in productie x-real-ip: Railway vervangt die aan de rand). Zonder IP_HEADER, of als die
 // kop geen geldig adres bevat: het socketadres. IPv6 telt per /64.
 // Het volle adres komt nooit in een log of in de database; alleen ipHash (HMAC met OW_GEHEIM, 16 bytes).
 
 const net = require('net');
 const crypto = require('crypto');
 
-function kopNaam(env = process.env) {
-  const k = String(env.IP_HEADER || env.OW_IP_KOP || '').trim().toLowerCase();
-  return /^[a-z0-9-]{1,40}$/.test(k) ? k : null;
-}
-
-function clientIp(req, kop = kopNaam()) {
+// de naam van de kop komt uit server/config.js (config.ipKop, uit IP_HEADER); null = het socketadres
+function clientIp(req, kop = null) {
   if (req._owIp) return req._owIp;
   const v = kop ? String(req.headers[kop] || '').split(',')[0].trim() : '';
   let ip = (v && net.isIP(v) ? v : (req.socket && req.socket.remoteAddress) || '?').replace(/^::ffff:/, '');
@@ -36,7 +32,7 @@ function ipHash(ip, geheim) {
 
 // middleware: req.owIp en req.owIpHash
 function maakIp(ctx) {
-  const kop = kopNaam();
+  const kop = ctx.config.ipKop || null;
   const geheim = ctx.config.geheimen.OW_GEHEIM;
   return function (req, res, next) {
     req.owIp = clientIp(req, kop);
@@ -45,4 +41,4 @@ function maakIp(ctx) {
   };
 }
 
-module.exports = { clientIp, ipHash, maakIp, kopNaam };
+module.exports = { clientIp, ipHash, maakIp };

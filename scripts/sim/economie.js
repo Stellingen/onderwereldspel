@@ -39,7 +39,9 @@ const BUITEN_REGELS = Object.freeze({
     perRang: 1, perRangMax: 19, perConditie: 2,
     bron: '01 §4.1, FEITEN §3.1', wordt: 'gedeeld/bronnen.js (M1-06)'
   }),
-  pot: Object.freeze({ tanks: 3, leeg: 0.45, verval: 0.5, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
+  // Pot Uitgerust: overloop tot 3 volle tanks. Tot 1 tank kost elk klus-energiepunt 1 uit de pot, daarboven 0,4. Zo
+  // houdt wie een paar uur wegblijft zijn bonus langer, en wint wie om de 2 uur kijkt hooguit een paar procent (01 test 4).
+  pot: Object.freeze({ tanks: 3, leeg: 0.4, traagVanaf: 1, bron: '01 §4.1, FEITEN §3.1 (pot Uitgerust)', wordt: 'gedeeld/bronnen.js (M1-06)' }),
   opkikkers: Object.freeze({
     soorten: Object.freeze([                     // grootste eerst; de wachttijd tot de volgende staat in TIMERS
       Object.freeze({ id: 'sauna', en: 60, perDag: 1 }),
@@ -215,6 +217,15 @@ function tank(sp) {
 }
 function potMax(sp) { return sp.B ? sp.B.pot.tanks * tank(sp) : 0; }
 
+// Energie uit de pot halen bij een klus. Boven `traagVanaf` tanks kost elk energiepunt maar `leeg` uit de pot, daaronder 1.
+function potAf(sp, en) {
+  if (sp.pot <= 0) return;
+  const P = sp.B.pot, grens = P.traagVanaf * tank(sp);
+  const boven = Math.max(0, sp.pot - grens);
+  const traag = Math.min(en, boven / P.leeg);
+  sp.pot = Math.max(0, sp.pot - traag * P.leeg - (en - traag));
+}
+
 function regenPerSec(sp) {
   return LID.energiePerUur[sp.tier] / UUR;
 }
@@ -257,9 +268,7 @@ function stapTijd(sp, t) {
   if (dt <= 0) return;
   const erbij = aanvulling(sp, sp.t, t);
   const max = tank(sp);
-  const gevangen = Math.max(0, Math.min(erbij, max - sp.e));
-  sp.tel.energieGevangen += gevangen;
-  if (sp.B && sp.pot > 0) sp.pot = Math.max(0, sp.pot - sp.B.pot.verval * gevangen);
+  sp.tel.energieGevangen += Math.max(0, Math.min(erbij, max - sp.e));
   if (sp.e + erbij > max) {
     const over = sp.e < max ? sp.e + erbij - max : erbij;
     if (sp.e < max) sp.e = max;
@@ -413,7 +422,7 @@ function speelKlus(sp, c) {
 
   sp.e -= k.en;
   const uitgerust = sp.pot > 0;
-  sp.pot = Math.max(0, sp.pot - k.en * (sp.B ? sp.B.pot.leeg : 1));
+  potAf(sp, k.en);
   sp.tel.energieKlus += k.en;
   sp.klusNr++; sp.tel.klussen++;
   if (overslaan) sp.tel.overslaan++;

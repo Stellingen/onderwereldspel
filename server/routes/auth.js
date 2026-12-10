@@ -6,7 +6,8 @@
 //   mw/veilig.js (kopteksten en CSP met nonce), mw/ip.js (req.owIp, req.owIpHash) en mw/csrf.js (alles behalve GET/HEAD).
 //
 // API (JSON, elke POST met X-OW: 1; fouten als {fout, code, veld, tekst}):
-//   POST /api/registreer   {naam, ww, maand, jaar}    → 201 {naam, straatnaam, herstelcode, naar} + sessiecookie
+//   POST /api/registreer   {naam, ww, maand, jaar}    → 201 {naam, straatnaam, herstelcode, naar} + sessiecookie;
+//                                                       met de beginstand (lib/beginstand.js) in dezelfde transactie
 //   POST /api/inloggen     {naam, ww}                 → 200 {naam, straatnaam, naar} + sessiecookie
 //   POST /api/uitloggen    {overal?}                  → 200 {ok}; trekt ook de verhaalsleutels in (D21)
 //   GET  /api/ik                                      → 200 {naam, straatnaam, rol, tier, casino, apparaat_hier} of 401
@@ -25,6 +26,7 @@ const { maakVeilig } = require('../mw/veilig');
 const { maakIp } = require('../mw/ip');
 const { maakCsrf } = require('../mw/csrf');
 const { claim, apparaatId } = require('../mw/apparaat');
+const { maakBeginstand } = require('../lib/beginstand');
 
 const NAAM = { min: 3, max: 20 };
 const VOORWAARDEN_VERSIE = 1;
@@ -148,7 +150,7 @@ module.exports = function auth(app, ctx) {
   // middleware voor alles wat hierna komt
   app.use(maakVeilig(ctx));
   app.use(maakIp(ctx));
-  app.use(maakCsrf());
+  app.use(maakCsrf(config));
 
   const json = express.json({ limit: '16kb', type: 'application/json', strict: true });
   const metDb = (req, res, next) => (ctx.db ? next() : res.status(503).json({ fout: TEKST.druk, code: 'druk' }));
@@ -205,6 +207,8 @@ module.exports = function auth(app, ctx) {
             `INSERT INTO accounts (naam, naam_klein, straatnaam, straatnaam_sleutel, ww_hash, herstel_hash, geboren, voorwaarden_versie, gezien_op)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [naam, klein, straatnaam, straatSleutel(straatnaam), wwHash, herstelHash, g.tekst, VOORWAARDEN_VERSIE, new Date()]);
+          // tegoed met startgeld (grootboek), bron, justitie en spelstand: in deze transactie, dus alles of niets
+          await maakBeginstand(c, r.insertId);
           const s = await S.maakSessie(ctx.db, { accountId: r.insertId, soort: 'spel', req, verbinding: c });
           await c.query('UPDATE accounts SET apparaat = ? WHERE id = ?', [apparaatId(s), r.insertId]);
           return { id: r.insertId, straatnaam, sessie: s };

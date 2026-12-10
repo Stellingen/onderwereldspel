@@ -1,0 +1,52 @@
+{
+  "kern": {
+    "js": [
+      "public/klik/src/kern/ow.js",
+      "public/klik/src/kern/klok.js",
+      "public/klik/src/kern/api.js",
+      "gedeeld/data/",
+      "gedeeld/regels/eenheden.js",
+      "gedeeld/regels/",
+      "gedeeld/bronnen.js",
+      "gedeeld/grenzen.js",
+      "gedeeld/tijd.js",
+      "gedeeld/stand-schema.js",
+      "public/klik/src/kern/staat.js",
+      "public/klik/src/kern/tegoed.js",
+      "public/klik/src/kern/bewaar.js",
+      "public/klik/src/kern/morph.js",
+      "public/klik/src/kern/vak.js",
+      "public/klik/src/kern/actie.js",
+      "public/klik/src/kern/router.js",
+      "gedeeld/persoon/persoon.js",
+      "public/klik/src/persoon/persoon-lijst.js",
+      "public/klik/src/persoon/persoon-svg.js"
+    ]
+  },
+  "klik": {
+    "js": [
+      "public/klik/src/ui/",
+      "public/klik/src/paginas/",
+      "public/klik/src/kern/proef.js",
+      "public/klik/src/kern/start.js"
+    ],
+    "css": [
+      "public/klik/src/css/",
+      "public/klik/src/css/20-schil/",
+      "public/klik/src/css/30-componenten/",
+      "public/klik/src/css/40-schermen/"
+    ]
+  },
+  "mg": {
+    "js": [
+      "public/klik/src/mg/",
+      "gedeeld/mg/",
+      "public/klik/src/persoon/persoon-canvas.js",
+      "public/klik/src/mg/teken/"
+    ],
+    "css": [
+      "public/klik/src/css/00-lagen.css",
+      "public/klik/src/css/50-mg/"
+    ]
+  }
+}

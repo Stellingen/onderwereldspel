@@ -208,7 +208,8 @@
     rustig: { bi: 0, bo: 0, lid: 1, onder: 0, hoek: [0, 0], open: 0, tanden: 0, breed: 1, iris: 1 },
     blij: { bi: 1, bo: 1, lid: 0.82, onder: 1.3, hoek: [2.2, 2.2], open: 1.6, tanden: 1, breed: 1.12, iris: 1, wang: 1 },
     boos: { bi: -3, bo: 0.8, lid: 0.72, onder: 0.9, hoek: [-1.2, -1.2], open: 0, tanden: 0, breed: 0.94, iris: 1, dun: 0.6, frons: 1, neus: 0.6 },
-    gespannen: { bi: 2, bo: 0, lid: 1.15, onder: 0.5, hoek: [-0.2, -0.2], open: 0.9, tanden: 2, breed: 1.14, iris: 1, zweet: 1 },
+    gespannen: { bi: 2.6, bo: 0.2, lid: 1.2, onder: 0.5, hoek: [-0.5, -0.5], open: 1.35, tanden: 2, breed: 1.22, iris: 1, zweet: 1 },
+
     bang: { bi: 3, bo: 1.5, lid: 1.32, onder: 0, hoek: [-0.6, -0.6], open: 3.2, tanden: 1, breed: 0.86, iris: 0.85 },
     pijn: { bi: 2, bo: -1, lid: 0.22, onder: 1.5, hoek: [-1.2, 0.5], open: 2, tanden: 3, breed: 1.1, iris: 1, frons: 1 },
   };
@@ -222,7 +223,7 @@
   }
   const LOD = { laag: 0, midden: 1, hoog: 2 };
   // Uitsneden (viewBox). Heel: 30 eenheden kruinruimte (advies 03 §3.3); buste en hoofd volgen het hoofd na de houding.
-  const BEELDEN = { heel: [0, -30, 220, 430], buste: [0, 0, 124, 124], hoofd: [0, 0, 66, 66] };
+  const BEELDEN = { heel: [0, -30, 220, 430], buste: [0, 0, 124, 124], hoofd: [0, 0, 70, 70] };
 
   /* ================================================================ basiskleding ==== */
   // Tot de catalogus (M3) er is: een shirt, een broek, schoenen en soms een jas, in paletkleuren, zodat niemand naakt is.
@@ -374,33 +375,41 @@
   }
   function armKeten(a) { return [a.sh, a.elb, a.pols]; }
 
-  // Hand met losse duim (advies 10 §3.5): 0,75 kop lang, vingers als twee groepen, de duim aan de voorkant.
+  // Hand met losse duim (advies 10 §3.5): 0,75 kop lang, iets gedraaid zodat je de handrug schuin ziet, vingers in twee
+  // groepen (wijs- en middelvinger voor, ring- en pink erachter), de duim als eigen vorm aan de voorkant.
   function hand(V, k, a, kleur, sk) {
     const sg = a.sg, s = k.hand;
     let ux = a.pols[0] - a.elb[0], uy = a.pols[1] - a.elb[1]; const l = Math.hypot(ux, uy); ux /= l; uy /= l;
-    // de hand hangt iets naar binnen
-    const draai = -sg * (a.vrij ? 0.16 : 0.08), cr = Math.cos(draai), sr = Math.sin(draai);
+    // de hand hangt iets naar binnen (pols ontspannen)
+    const draai = -sg * (a.vrij ? 0.2 : 0.1), cr = Math.cos(draai), sr = Math.sin(draai);
     const vx = ux * cr - uy * sr, vy = ux * sr + uy * cr;
-    const nx = -vy * -sg, ny = vx * -sg;        // n wijst naar buiten
-    const P = (u, v) => [a.pols[0] + (vx * u + nx * v) * s, a.pols[1] + (vy * u + ny * v) * s];
-    const T = sk;
-    const hoog = V.lod >= 1;
-    // handpalm en vingers (van de duimkant gezien): pols, rug van de hand, knokkels, gebogen vingers
-    const massa = [P(-1, 4.4), P(6, 5.2), P(13, 5.6), P(19.5, 5.3), P(25, 4.6), P(30.5, 3.2), P(34.5, 1.0), P(36, -1.4), P(34.6, -3.4),
-      P(30.5, -4.6), P(25, -4.9), P(18, -5.0), P(10, -4.6), P(3, -4.2), P(-1, -4.0)];
-    const lijnen = [];
-    // vingers als twee groepen: wijs- en middelvinger, ring- en pink; toppen iets gebogen naar het been
-    lijnen.push(S(glad([P(24, 0.8), P(29.5, 0.4), P(34, -0.6)]), T.s, 0.7, 0.8));
-    if (hoog) lijnen.push(S(glad([P(26.5, 3.2), P(30.8, 2.4), P(33.6, 1.2)]), T.s, 0.55, 0.6));
-    lijnen.push(S(glad([P(19.5, 5.0), P(20.5, 1.4), P(20, -2)]), T.s, 0.6, hoog ? 0.45 : 0));   // knokkellijn
-    lijnen.push(F(ellips(...P(12, 2.6), 3.4 * s, 4.2 * s), T.h, 0.35));                           // licht op de handrug
-    lijnen.push(F(glad([P(22, -4.9), P(30, -4.6), P(34.6, -3.4), P(33, -1.6), P(27, -2.6), P(22, -2.9)], true), T.d, 0.35));   // binnenkant gebogen vingers
-    V.vorm('handen', glad(massa, true), T, { sx: 2.6, sy: 1.2, hx: 1, hy: 0.6, rw: 1, in: lijnen });
-    // duim: bal bij de pols, dan het lid tot naast de wijsvinger
-    const duim = [P(3, -3.6), P(8, -6.4), P(13, -7.4), P(18.5, -6.8), P(22.4, -5.4), P(24, -3.6), P(22.2, -2.2), P(18, -2.6), P(13, -2.2), P(8, -0.8), P(4, -1)];
-    const dl = [S(glad([P(15.5, -7.1), P(16.6, -4.6), P(16.2, -2.4)]), T.s, 0.55, hoog ? 0.55 : 0)];
-    if (V.lod >= 2) dl.push(F(glad([P(20.6, -6.2), P(23.3, -5.2), P(23.6, -3.6), P(21.6, -3.6), P(20.4, -4.7)], true), T.h, 0.5));   // nagel
-    V.vorm('handen', glad(duim, true), T, { sx: 1.6, sy: 0.9, hx: 0.9, hy: 0.6, rw: 0.8, in: dl });
+    const nx = vy * sg, ny = -vx * sg;        // n wijst naar buiten (weg van het lijf)
+    const P = (u, v, h) => { const q = [a.pols[0] + (vx * u + nx * v) * s, a.pols[1] + (vy * u + ny * v) * s]; if (h) q.push(1); return q; };
+    const T = sk, mid = V.lod >= 1, hoog = V.lod >= 2;
+    const rand = sg > 0 ? 0.9 : 0;          // randlicht alleen aan de rechterkant van de figuur
+    // silhouet: pols, pinkkant, vingertoppen (vier kleine bogen), wijsvingerkant
+    // silhouet in driekwart van de rugzijde: pols, pinkkant, vier gebogen vingers met kleine inkepingen, wijsvingerkant
+    const massa = [P(-4, 5.0), P(3, 5.9), P(9.5, 6.9), P(15, 7.0), P(19.2, 6.5), P(23, 5.5), P(25.6, 4.3), P(26.4, 3.1, 1),
+      P(28.6, 2.6), P(30.0, 1.5), P(29.6, 0.7, 1), P(31.8, 0.1), P(33.0, -1.1), P(32.4, -2.1, 1), P(31.8, -3.1), P(30.4, -4.4), P(28.2, -5.2),
+      P(24, -5.7), P(17, -6.5), P(10, -6.2), P(3, -5.2), P(-4, -4.6)];
+    const inn = [];
+    // licht op de handrug en de knokkels, schaduw in de holte van de gebogen vingers
+    inn.push(F(ellips(...P(9.5, 1.6), 3.8 * s, 5.2 * s), T.h, 0.4));
+    if (hoog) for (const v of [4.6, 1.9, -0.9, -3.8]) inn.push(F(ellips(...P(16, v), 0.8 * s, 1.0 * s), T.h, 0.3));
+    inn.push(F(glad([P(24, -5.7), P(28.2, -5.2), P(31.8, -3.1), P(29.6, -2.6), P(25.4, -3.6)], true), T.s, 0.5));
+    // vingerscheidingen (twee groepen: de lijn tussen middel- en ringvinger het duidelijkst)
+    inn.push(S(glad([P(21.4, 1.4), P(25.8, 1.2), P(29.6, 0.7)]), T.d, 0.85, 0.85));
+    inn.push(S(glad([P(21.2, 3.9), P(24.2, 3.6), P(26.4, 3.1)]), T.s, 0.7, mid ? 0.75 : 0));
+    inn.push(S(glad([P(22.4, -1.3), P(27.6, -1.6), P(32.4, -2.1)]), T.s, 0.7, mid ? 0.75 : 0));
+    if (hoog) inn.push(S(glad([P(3.5, -1.6), P(9, -0.8), P(14.5, -0.6)]), T.s, 0.45, 0.4), S(glad([P(4, 2.2), P(9.5, 2.8), P(14.5, 3.4)]), T.s, 0.45, 0.3));   // pezen
+    V.vorm('handen', glad(massa, true, 0.9), T, { sx: 2.4, sy: 1.1, hx: 1, hy: 0.6, rw: rand, in: inn, lijnD: glad(massa, false, 0.9) });
+    // duim: bal bij de pols (vult de silhouet aan de binnenkant), het lid naar voren en omlaag langs de wijsvinger
+    const duim = [P(1, -4.2), P(5.5, -7.4), P(11, -9.0), P(16, -9.2), P(20, -8.3), P(23.2, -6.6), P(24.0, -5.0), P(22.6, -4.2), P(19, -4.7), P(14.5, -4.4), P(9.5, -3.2), P(5, -2.2)];
+    const dl = [F(ellips(...P(8.5, -6.2), 2.6 * s, 3.6 * s), T.h, 0.35), F(glad([P(14.5, -4.4), P(19, -4.7), P(22.6, -4.2), P(20.5, -5.6), P(16, -5.7)], true), T.s, 0.45)];
+    if (mid) dl.push(S(glad([P(15.4, -9.1), P(16.4, -6.6), P(15.4, -4.5)]), T.s, 0.55, 0.6));
+    if (hoog) dl.push(F(glad([P(20.0, -7.9), P(22.9, -6.4), P(23.3, -5.2), P(21.2, -5.5), P(19.8, -6.8)], true), mix(T.h, '#ffffff', 0.2), 0.6));   // nagel
+    V.vorm('handen', glad(duim, true), T, { sx: 1.5, sy: 0.9, hx: 0.9, hy: 0.6, rw: rand * 0.7, in: dl, lijnD: glad(duim.slice(0, 9), false) });
+
     return { P };
   }
 
@@ -436,10 +445,11 @@
     // blote armen onder een T-shirt
     if (!lang && !aan.jas) {
       for (const sg of [-1, 1]) {
-        const a = k.arm[sg], z2 = buisZijden(armKeten(a), armProfiel(k, 0, 0.35, 2), sg);
+        const a = k.arm[sg], z2 = buisZijden(armKeten(a), armProfiel(k, 0, 0.35, 2.06), sg);
         const d = glad(z2.A.concat(z2.B.slice().reverse()), true);
+        const armLijn = glad(z2.A, false) + glad(z2.B.slice().reverse(), false);     // geen lijn dwars over de pols
         const elleboog = langs(armKeten(a), 1.02);
-        V.vorm('armen', d, sk, { sx: 2.8, sy: 0.6, hx: 1, hy: 0.4, rw: 1.1, in: [
+        V.vorm('armen', d, sk, { sx: 2.8, sy: 0.6, hx: 1, hy: 0.4, rw: sg > 0 ? 1.1 : 0, lijnD: armLijn, in: [
           S(glad([[elleboog.x - sg * 3.6, elleboog.y - 1], [elleboog.x - sg * 1, elleboog.y + 1.4], [elleboog.x + sg * 1.8, elleboog.y + 0.4]]), sk.s, 0.8, mid ? 0.6 : 0),
           F(ellips(...(() => { const p = langs(armKeten(a), 1.3); return [p.x + sg * 2.2, p.y]; })(), 2.2, 6), sk.h, 0.28),
         ] });
@@ -452,7 +462,7 @@
     if (aan.jas) {
       const jt = tonenStof(stof(aan.jas));
       jas(V, k, aan, jt, bov);
-      for (const sg of [-1, 1]) mouw(V, k, k.arm[sg], 2.06, jt, 'jas', 'jasmouwen', 3.2, aan.jasMat);
+      for (const sg of [-1, 1]) mouw(V, k, k.arm[sg], 2.06, jt, 'jas', 'jasmouwen', 2.5, aan.jasMat);
     }
     /* handen */
     for (const sg of [-1, 1]) hand(V, k, k.arm[sg], sk.b, sk);
@@ -475,7 +485,8 @@
     // borst: bij v alleen een schaduwband onder de borstlijn en een licht vlak erboven, geen contour (advies 10 §3.5)
     if (k.borst) {
       const by = k.yS + 31 + k.borst * 3;
-      inn.push(F(wp.M(cx - k.CW + 4, by).Q(cx - 9, by + 7 * k.borst, cx, by + 2).Q(cx + 9, by + 7 * k.borst, cx + k.CW - 3, by).L(cx + k.CW - 3, by + 4).Q(cx, by + 8, cx - k.CW + 4, by + 4).Z().d, T.s, 0.55));
+      inn.push(F(wp.M(cx - k.CW + 5, by - 1).Q(cx - 9, by + 6 * k.borst, cx, by + 2.5).Q(cx + 9, by + 6 * k.borst, cx + k.CW - 3, by - 1).Q(cx + 9, by + 8 * k.borst, cx, by + 5).Q(cx - 9, by + 8 * k.borst, cx - k.CW + 5, by - 1).Z().d, T.s, 0.42));
+
       inn.push(F(ellips(...w(cx - 10, by - 7), 7, 4.5), T.h, 0.35));
     } else {
       inn.push(S(pad(w).M(cx - k.CW + 7, k.yS + 33).Q(cx - 8, k.yS + 37, cx - 1, k.yS + 34).d, T.s, 1, 0.4));
@@ -489,6 +500,12 @@
       inn.push(S(pad(w).M(hx + sch * 1, hy2 + 7).Q(hx - sch * 7, hy2 + 1, hx - sch * 16, hy2 - 2).d, T.s, 0.9, 0.45));
       if (mid) inn.push(S(pad(w).M(hx - sch * 2, hy2 - 3).Q(hx - sch * 7, hy2 - 9, hx - sch * 13, hy2 - 12).d, T.h, 0.8, 0.35));
     }
+    // slagschaduw van de armen op de zijkant van de romp (rechts dieper: daar valt geen licht)
+    inn.push(F(glad(W(k, [[cx + k.CW - 5, k.yS + 18], [cx + k.CW + 4, k.yS + 18], [cx + k.WW + 4, k.yH - 10], [cx + k.WW - 2, k.yH - 12], [cx + k.CW - 6.5, k.yS + 40]]), true), T.d, 0.32));
+    inn.push(F(glad(W(k, [[cx - k.CW + 4, k.yS + 22], [cx - k.CW - 4, k.yS + 22], [cx - k.WW - 4, k.yH - 12], [cx - k.WW + 1.5, k.yH - 14]]), true), T.s, 0.35));
+    // schaduw van hals en kin op de borst, en van de jas op het shirt
+    inn.push(F(ellips(...w(cx + 3, hy + 3), k.NW + 3, 3.4), T.s, 0.45));
+    if (aan.jas) for (const sg of [-1, 1]) inn.push(F(glad(W(k, [[cx + sg * 12, k.yS], [cx + sg * 3, k.yS + 8], [cx + sg * 3.5, hem + 2], [cx + sg * 12, hem + 2]]), true), T.d, sg > 0 ? 0.5 : 0.3));
     inn.push(S(pad(w).M(cx - k.HW + 2, hem - 2).Q(cx - k.HW + 6, hem - 6, cx - k.HW + 11, hem - 1).d, T.s, 0.9, 0.5));
     inn.push(S(pad(w).M(cx + 5, hem - 1).Q(cx + 9, hem - 7, cx + 15, hem - 2).d, T.s, 0.9, 0.5));
     // halsboord
@@ -504,7 +521,7 @@
     if (soort === 'kort') { const e = prof[prof.length - 1]; e[1] += 1.2; e[2] += 1.2; }
     const z2 = buisZijden(J, prof, sg);
     // kap: de mouw begint binnen de schouderlijn (geen opgevulde schouders)
-    const kapB = [a.sh[0] + sg * (soort === 'jas' ? 10.8 : 9.6), a.sh[1] - 3], kapM = [a.sh[0] + sg * 3, a.sh[1] - 6.6];
+    const kapB = [a.sh[0] + sg * (soort === 'jas' ? 10 : 9.4), a.sh[1] - 2.4], kapM = [a.sh[0] + sg * 3, a.sh[1] - 6.6];
     const kapI = [a.sh[0] - sg * 5, a.sh[1] - 5];
     const A = z2.A, B = z2.B;
     const eind = langs(J, tot);
@@ -512,7 +529,9 @@
     const omtrek = [kapM, kapB].concat(A.slice(1, -1), zoom, B.slice(1, -1).reverse(), [kapI]);
     const d = glad(omtrek, true);
     // lijn alleen langs buitenkant, zoom en binnenkant onder de oksel; niet dwars over de schouder (advies 02 §3 punt 7)
-    const lijnD = glad([kapM, kapB].concat(A.slice(1, -1), zoom, B.slice(1, -1).reverse().filter((p, i, r) => i < r.length - 1)), false);
+    // binnenkant alleen onder de oksel (s > 0,42): daarboven ligt de mouw binnen de romp
+    const binnenZicht = B.map((p, i) => [p, prof[i][0]]).slice(1, -1).filter(([, s]) => s > 0.42).map(([p]) => p).reverse();
+    const lijnD = glad([kapM, kapB].concat(A.slice(1, -1), zoom, binnenZicht), false);
     const inn = [];
     const el = langs(J, 1);
     if (tot > 1) {
@@ -536,7 +555,7 @@
       const g0 = langs(J, 0.2), g1 = langs(J, 0.62);
       inn.push(S(glad([[g0.x - 2.5, g0.y], [g1.x - 3.4, g1.y]]), mix(T.h, '#ffffff', 0.5), 1.6, 0.55));
     }
-    V.vorm(laag, d, T, { sx: sg < 0 ? 4.4 : 3.6, sy: 1.2, hx: 1.6, hy: 0.8, rw: mat === 'leer' ? 1.6 : 1.3, lijnD, in: inn });
+    V.vorm(laag, d, T, { sx: sg < 0 ? 4.4 : 3.6, sy: 1.2, hx: 0.8, hy: 0.8, rw: sg < 0 ? 0 : mat === 'leer' ? 1.6 : 1.3, lijnD, in: inn });
   }
 
   function jas(V, k, aan, T, bov) {
@@ -560,7 +579,7 @@
         inn.push(S(glad(W(k, [[x(k.CW - 4), k.yS + 14], [x(k.CW - 6), k.yS + 30]])), mix(T.h, '#ffffff', 0.45), 1.5, 0.5));
         inn.push(F(ellips(...w(x(k.CW - 8), k.yS + 18), 2, 4), '#ffffff', 0.14));
       }
-      V.vorm('jas', d, T, { sx: sg > 0 ? 6 : 4.5, sy: 2, hx: 1.8, hy: 1.1, rw: leer ? 1.8 : 1.5, in: inn });
+      V.vorm('jas', d, T, { sx: sg > 0 ? 6 : 4.5, sy: 2, hx: 1.8, hy: 1.1, rw: sg < 0 ? 0 : leer ? 1.8 : 1.5, in: inn });
     }
     // kraag: liggend om de nek, licht van links
     for (const sg of [-1, 1]) {
@@ -589,13 +608,15 @@
     const d = glad(P, true);
     const w = (x, y) => k.warp(x, y), inn = [];
     // kruis, plooien bij dij en knie (iets hoekig: rechte stukken, geen worstjes), knik op de schoen
-    inn.push(F(pad().M(kruis[0] - 4, kruis[1] - 1).Q(kruis[0], kruis[1] + 6, kruis[0] + 4, kruis[1] - 1).L(kruis[0] + 2.4, kruis[1] + 16).L(kruis[0] - 2.4, kruis[1] + 16).Z().d, T.d, 0.45));
+    inn.push(F(pad().M(kruis[0] - 3, kruis[1] - 2).Q(kruis[0], kruis[1] + 3, kruis[0] + 3, kruis[1] - 2).Q(kruis[0] + 1, kruis[1] + 8, kruis[0], kruis[1] + 12).Q(kruis[0] - 1, kruis[1] + 8, kruis[0] - 3, kruis[1] - 2).Z().d, T.d, 0.4));
     for (const sg of [-1, 1]) {
       const b = k.been[sg], kn = b.knie;
-      inn.push(S(glad([[kn[0] - 5, kn[1] - 2], [kn[0] - 1, kn[1] + 1.4], [kn[0] + 3.6, kn[1] - 1.2]]), T.s, 1, 0.6));
-      if (mid) inn.push(S(glad([[kn[0] - 4, kn[1] + 6], [kn[0], kn[1] + 7.4], [kn[0] + 3, kn[1] + 5.6]]), T.s, 0.9, 0.45));
-      inn.push(S(glad([[kruis[0] + sg * 2, kruis[1] + 2], [kruis[0] + sg * 7, kruis[1] + 9], [kruis[0] + sg * 9, kruis[1] + 18]]), T.s, 0.9, 0.55));
-      if (b.vrij) inn.push(S(glad([[b.heup[0] - sg * 2, b.heup[1] + 6], [b.heup[0] - sg * 6, b.heup[1] + 16], [kn[0] - sg * 4, kn[1] - 14]]), T.s, 1, 0.5));
+      // knie: één zachte plooi met licht erboven, schuin met de buiging van het been
+      inn.push(S(glad([[kn[0] - 5, kn[1] - 0.5], [kn[0] - 1, kn[1] + 1.6], [kn[0] + 4, kn[1] - 0.2]]), T.s, 1, 0.55));
+      if (mid) inn.push(S(glad([[kn[0] - 4, kn[1] - 2.2], [kn[0] - 0.5, kn[1] - 0.8], [kn[0] + 3, kn[1] - 2]]), T.h, 0.8, 0.35));
+      inn.push(S(glad([[kruis[0] + sg * 2, kruis[1] + 1], [kruis[0] + sg * 6, kruis[1] + 7], [kruis[0] + sg * 7.5, kruis[1] + 14]]), T.s, 0.9, 0.5));
+      if (b.vrij) inn.push(S(glad([[b.heup[0] - sg * 3, b.heup[1] + 8], [b.heup[0] - sg * 5, b.heup[1] + 18], [kn[0] - sg * 3, kn[1] - 12]]), T.s, 1, 0.45));
+
       const e = zij[sg];
       inn.push(S(glad([[e.A[5][0] + sg * 0.4, hem - 6], [b.enkel[0] + sg * 1, hem - 3.2], [e.B[5][0] - sg * 0.5, hem - 6.4]]), T.d, 0.9, 0.55));
       // knie iets lichter (slijt) op denim, en de zijnaad een tint lichter
@@ -607,7 +628,11 @@
         inn.push(S(glad([[b.heup[0] + sg * 1, b.heup[1] + 4], [kn[0], kn[1]], [b.enkel[0] + sg * 0.5, hem - 3]]), T.h, 0.8, 0.45));   // vouw
       }
     }
+    // slagschaduw van de zoom van het shirt (of de jas) op de broek
+    const zoomY = aan.jas ? k.yH + 17 : k.yH + 13;
+    inn.push(F(glad(W(k, [[cx - k.HW - 6, zoomY - 4], [cx + k.HW + 6, zoomY - 4], [cx + k.HW + 6, zoomY + 3.4], [cx, zoomY + 5], [cx - k.HW - 6, zoomY + 2.4]]), true), T.d, 0.42));
     // tailleband, gulp en zakken
+
     const band = pad(w).M(cx - k.HW - 1.2, k.yH - 6).L(cx + k.HW + 1.2, k.yH - 6).L(cx + k.HW + 1.4, k.yH - 1).L(cx - k.HW - 1.4, k.yH - 1).Z().d;
     inn.push(F(band, T.s, 0.45), S(pad(w).M(cx - k.HW - 1.3, k.yH - 1).L(cx + k.HW + 1.3, k.yH - 1).d, T.d, 0.8, 0.6));
     inn.push(S(pad(w).M(cx + 1.4, k.yH - 1).L(cx + 1.4, k.yKr - 6).Q(cx + 1, k.yKr - 2, cx - 2.6, k.yKr - 3).d, T.d, 0.9, 0.65));
@@ -712,7 +737,8 @@
     const hb = spec.haar.hoofdbedekking;
 
     /* oren (achter de gezichtsomtrek) */
-    const oorS = { klein: 0.82, gewoon: 1, groot: 1.2, afstaand: 1.06 }[g.oren], oorX = g.oren === 'afstaand' ? 2 : 0;
+    const oorS = 0.9 * { klein: 0.82, gewoon: 1, groot: 1.2, afstaand: 1.06 }[g.oren]
+, oorX = g.oren === 'afstaand' ? 2 : 0;
     for (const sg of [-1, 1]) {
       const kx = sg > 0 ? 1 - G.dx * 0.09 : 1, x = sg * (G.B - 0.8), s = oorS * kx, top = G.oy - 3.4, bot = G.ny + 1.2;
       const o = [[x, top + 0.4], [x + sg * (3.4 + oorX) * s, top - 1.2], [x + sg * (4.8 + oorX) * s, top + 3.4], [x + sg * (4.2 + oorX * 0.9) * s, (top + bot) / 2 + 2],
@@ -797,7 +823,7 @@
       const witD = pad(H).M(...binnen).Q(...top, ...buiten).Q(...bod, ...binnen).Z().d;
       // oogschaduw (make-up) onder alles van het oog
       if (os) V.vlak('gezicht', pad(H).M(x - sg * w, y - 0.6).Q(x, y - hT * 2 - 4.4, x + sg * (w + 1.6), y - tilt - 1).Q(x, y - hT * 2 - 1.2, x - sg * w, y - 0.6).Z().d, os.c, 0.65);
-      const ir = w * 0.47 * stm.iris * (laag ? 1.08 : 1), ixL = x + sg * 0.15 + G.dx * 0.3, iyL = y - 0.35 + (stm.lid < 0.5 ? 0.6 : 0) + (stm.lid > 1.2 ? 0.3 : 0);
+      const ir = w * 0.5 * stm.iris * (laag ? 1.08 : 1), ixL = x + sg * 0.15 + G.dx * 0.3, iyL = y + 0.1 + (stm.lid < 0.5 ? 0.4 : 0);
       const [ix, iy] = hp(ixL, iyL);
       const ok = tonenVlak(g.oog.c);
       const ogin = [];
@@ -838,15 +864,17 @@
     for (const sg of [-1, 1]) {
       const x = ex + sg * G.oa, y = G.by - (sg > 0 ? 0.5 : 0);
       const ib = stm.bi * vg * 0.9, ob = stm.bo * vg * 0.9;
-      const xi = x - sg * 3.9, xo = x + sg * (5.4 + (wv === 'getekend' ? 0.6 : 0)), yi = y + 0.7 - ib, yo = y + 1.7 - ob;
-      const tpx = wv === 'hoekig' ? 0.66 : 0.6, piek = [lerp(xi, xo, tpx), lerp(yi, yo, tpx) - boog - (ib + ob) * 0.15];
-      const dikI = bwS * 1.0, dikO = bwS * 0.38;
-      const onderPunt = [piek[0], piek[1] + bwS * 0.78];
-      const bd = wv === 'hoekig'
-        ? pad(H).M(xi, yi).L(xi, yi - dikI).L(piek[0], piek[1] - dikI * 0.3).L(xo, yo - dikO * 0.3).L(xo + sg * 0.2, yo + 0.1).L(...onderPunt).Z().d
-        : pad(H).M(xi, yi).Q(xi - sg * 0.3, yi - dikI, xi + sg * 1.8, yi - dikI * 1.05).Q(piek[0], piek[1] - dikI * 0.45, xo, yo).Q(piek[0] + sg * 0.6, piek[1] + bwS * 0.85, xi, yi).Z().d;
+      // middenlijn: kop (binnen) laag en stomp, boog op ±60%, staart dun en iets lager dan de kop
+      const xi = x - sg * 3.9, xo = x + sg * (5.4 + (wv === 'getekend' ? 0.6 : 0)), yi = y + 0.5 - ib, yo = y + 1.1 - ob;
+      const tpx = wv === 'hoekig' ? 0.66 : 0.6;
+      const mlijn = [[xi, yi], [lerp(xi, xo, 0.3), lerp(yi, yo, 0.3) - boog * 0.62], [lerp(xi, xo, tpx), lerp(yi, yo, tpx) - boog], [xo, yo]];
+      const dk = [bwS * 0.95, bwS, bwS * 0.82, bwS * 0.28];
+      const scherp = wv === 'hoekig' ? 1 : 0;
+      const boven = mlijn.map(([px, py], i) => [px, py - dk[i] * 0.55, i === 2 ? scherp : 0]);
+      const onder = mlijn.map(([px, py], i) => [px + (i === 3 ? sg * 0.3 : 0), py + dk[i] * 0.45]).reverse();
+      const bd = glad(P(boven.concat(onder)), true);
       V.vlak('gezicht', bd, bc, 0.94);
-      if (wv === 'borstelig' && mid) V.lijn('gezicht', pad(H).M(xi + sg * 0.6, yi - dikI * 0.9).Q(piek[0], piek[1] - dikI * 0.75, xo - sg * 0.8, yo - 0.4).d, bc, 0.8, 0.6, null, { dash: [0.6, 0.7] });
+      if (wv === 'borstelig' && mid) V.lijn('gezicht', glad(P(boven.slice(0, 3)), false), bc, 0.8, 0.6, null, { dash: [0.6, 0.7] });
     }
 
     /* neus: licht op de rug, schaduwvlak rechts, vleugels, slagschaduw */
@@ -871,49 +899,53 @@
     if (hb) hoofddoek(V, k, spec, G, T, hb);
   }
 
+  // Mond uit één geometrie: mondlijn (bovenste binnenrand) en onderste binnenrand als kwadratische bogen door de hoeken,
+  // lippen als banden erboven en eronder, de opening (met tanden) ertussen. Werkt voor dicht en open.
   function mond(V, k, spec, G, sk, stm, mx, vg) {
     const g = spec.gezicht, H = k.H, lg = V.lodG, mid = lg >= 1, hoog = lg >= 2;
     const lipC = g.lip.c, lipF = G.lip * (stm.dun || 1);
     const mw = G.mw * stm.breed * (lg === 0 ? 1.12 : 1);
-    const scheef = g.mond === 'scheef' ? 1 : 0;
-    const hl = stm.hoek[0] * vg, hr = stm.hoek[1] * vg + scheef * 0.9;
-    const my = G.my, open = stm.open * vg;
+    const hl = stm.hoek[0] * vg, hr = stm.hoek[1] * vg + (g.mond === 'scheef' ? 0.9 : 0);
+    const my = G.my, open = stm.open * vg, lach = Math.max(0, (hl + hr) / 2);
     const L = [mx - mw, my - hl], R = [mx + mw, my - hr];
-    const diepte = ((hl + hr) / 2) * 0.75;          // + = glimlach (midden lager dan de hoeken)
-    const bovenTint = mix(lipC, sk.s, 0.35), onderTint = lipC;
-    // bovenlip: cupidoboog
-    const bl = pad(H).M(...L).Q(mx - mw * 0.55, my - 1.6 * lipF - hl * 0.4, mx - 1.4, my - 2.1 * lipF).Q(mx, my - 1.5 * lipF, mx + 1.4, my - 2.1 * lipF)
-      .Q(mx + mw * 0.55, my - 1.6 * lipF - hr * 0.4, ...R).Q(mx, my + diepte + 0.3, ...L).Z().d;
-    const lijnM = pad(H).M(L[0] - 0.4, L[1]).Q(mx, my + diepte * 2 - (open ? 0 : 0.1), R[0] + 0.4, R[1]).d;
-    if (open > 0.2) {
-      // open mond: donkere binnenkant, tanden, onderlip zakt
-      const oL = [L[0] + 0.5, L[1]], oR = [R[0] - 0.5, R[1]];
-      const bovenRand = [mx, my + diepte * 1.2 + 0.2], onderRand = [mx, my + diepte * 0.6 + open * 1.25];
-      const binnenD = pad(H).M(...oL).Q(...bovenRand, ...oR).Q(...onderRand, ...oL).Z().d;
-      const tand = mix('#efe9e2', sk.b, 0.12), tin = [];
-      if (stm.tanden === 1 || stm.tanden === 3) tin.push(F(pad(H).M(oL[0], oL[1] - 1).L(oR[0], oR[1] - 1).L(oR[0], my + diepte + open * 0.42).Q(mx, my + diepte * 1.3 + open * 0.52, oL[0], my + diepte + open * 0.42).Z().d, tand));
-      if (stm.tanden === 3) tin.push(F(pad(H).M(oL[0], my + diepte + open * 1.5).Q(mx, my + diepte * 0.6 + open * 0.95, oR[0], my + diepte + open * 1.5).L(oR[0], my + open * 3).L(oL[0], my + open * 3).Z().d, mix(tand, sk.s, 0.15)));
+    const boog = (midY) => { const c = 2 * midY - (L[1] + R[1]) / 2; return (t) => [(1 - t) * (1 - t) * L[0] + 2 * (1 - t) * t * mx + t * t * R[0], (1 - t) * (1 - t) * L[1] + 2 * (1 - t) * t * c + t * t * R[1]]; };
+    const B = boog(my), D = boog(my + open * 1.55);
+    const TS = [0, 0.12, 0.3, 0.42, 0.5, 0.58, 0.7, 0.88, 1];
+    const rondje = (t) => Math.pow(Math.sin(Math.PI * t), 0.75);
+    // bovenlip met cupidoboog; bij een lach dunner (uitgerekt)
+    const dikB = 2.0 * lipF * (1 - Math.min(0.35, lach * 0.1));
+    const boven = TS.map((t) => { const [x, y] = B(t); const dip = Math.abs(t - 0.5) < 0.01 ? 0.55 * lipF : 0; return [x, y - dikB * rondje(t) + dip]; });
+    const onderB = TS.map((t) => { const [x, y] = D(t); return [x + (t - 0.5) * -0.6, y + 2.5 * lipF * Math.pow(Math.sin(Math.PI * t), 0.9)]; });
+    const lijnB = TS.map(B), lijnD = TS.map(D);
+    const HP = (pts) => pts.map(([x, y]) => H(x, y));
+    const bovenD = glad(HP(boven), false) + 'L' + pt(H(...R)) + glad(HP(lijnB.slice().reverse()), false).replace(/^M/, 'L') + 'Z';
+    const onderD = glad(HP(lijnD), false) + glad(HP(onderB.slice().reverse()), false).replace(/^M/, 'L') + 'Z';
+    const ot = tonenVlak(lipC);
+    // onderlip
+    V.zet('mond', { t: 'v', d: onderD, k: ot, sx: 1, sy: 0.8, hx: 0.3, hy: 0.4, rw: 0, lw: 0, gl: false,
+      in: [F(ellips(...H(mx - 1.4, D(0.45)[1] + 1.25 * lipF), Math.min(2, mw * 0.35), 0.5), '#ffffff', hoog ? 0.3 : 0.22)] });
+    if (open > 0.25) {
+      const tand = mix('#f4efe8', sk.b, 0.08), tin = [];
+      const th = Math.min(open * 1.55 * 0.55, 1.9);
+      const bandOnder = (f, h) => glad(HP(TS.map(f)), false) + glad(HP(TS.map((t) => { const [x, y] = f(t); return [x, y + h * rondje(t) + h * 0.3]; }).reverse()), false).replace(/^M/, 'L') + 'Z';
       if (stm.tanden === 2) {
-        tin.push(F(binnenD, tand));
-        tin.push(S(pad(H).M(oL[0] + 0.6, my + diepte * 0.9 + open * 0.55).Q(mx, my + diepte * 1.1 + open * 0.75, oR[0] - 0.6, my + diepte * 0.9 + open * 0.55).d, mix(tand, '#3a2020', 0.45), 0.45, 0.8));
-        if (mid) for (let i = -2; i <= 2; i++) tin.push(S(pad(H).M(mx + i * mw * 0.28, my + diepte + 0.2).L(mx + i * mw * 0.28, my + diepte + open * 1.1).d, mix(tand, '#3a2020', 0.35), 0.3, 0.6));
+        tin.push(F(glad(HP(lijnB), false) + glad(HP(lijnD.slice().reverse()), false).replace(/^M/, 'L') + 'Z', tand));
+        tin.push(S(glad(HP(TS.map((t) => { const a = B(t), b = D(t); return [a[0], (a[1] + b[1]) / 2]; })), false), mix(tand, '#4a2a2a', 0.5), 0.45, 0.85));
+        if (mid) { let s = ''; for (let i = 1; i < 6; i++) { const a = B(i / 6), b = D(i / 6); s += pad(H).M(a[0], a[1]).L(b[0], b[1]).d; } tin.push(S(s, mix(tand, '#4a2a2a', 0.35), 0.3, 0.6)); }
+      } else {
+        if (stm.tanden === 1 || stm.tanden === 3) tin.push(F(bandOnder(B, th), tand));
+        if (stm.tanden === 3) tin.push(F(glad(HP(TS.map(D)), false) + glad(HP(TS.map((t) => { const [x, y] = D(t); return [x, y - th * 0.8 * rondje(t) - 0.3]; }).reverse()), false).replace(/^M/, 'L') + 'Z', mix(tand, sk.s, 0.12)));
+        if (open > 1.5) tin.push(F(ellips(...H(mx + 0.3, D(0.5)[1] - 0.2), mw * 0.42, open * 0.32), '#a2464a', 0.75));   // tong
       }
-      tin.push(F(ellips(...H(mx + 0.4, my + diepte + open * 1.1), mw * 0.4, open * 0.28), mix('#9a3a3e', lipC, 0.3), stm.tanden === 2 ? 0 : 0.7));
-      V.zet('mond', { t: 'v', d: binnenD, k: { b: '#3a1418', h: '#3a1418', s: '#2a0c10', r: '#3a1418', l: mix(sk.lijn, '#1c0c0c', 0.3) }, sx: 0.6, sy: 0.4, hx: 0, hy: 0, rw: 0, lw: 1.1, gl: false, in: tin });
-      // onderlip onder de opening
-      const ol = pad(H).M(...oL).Q(...onderRand, ...oR).Q(R[0] - 0.4, R[1] + 1.4 * lipF + open * 0.6, mx + 0.4, onderRand[1] + 2.4 * lipF + 0.3).Q(L[0] + 0.4, L[1] + 1.4 * lipF + open * 0.6, ...oL).Z().d;
-      V.zet('mond', { t: 'v', d: ol, k: tonenVlak(onderTint), sx: 1, sy: 0.7, hx: 0.4, hy: 0.4, rw: 0, lw: 0, gl: false, in: [F(ellips(...H(mx - 1.2, onderRand[1] + 1.2 * lipF), 1.6, 0.45), '#ffffff', 0.25)] });
-      V.zet('mond', { t: 'v', d: bl, k: tonenVlak(bovenTint), sx: 0.8, sy: 0.4, hx: 0, hy: 0, rw: 0, lw: 0, gl: false });
-    } else {
-      const ol = pad(H).M(...L).Q(mx, my + diepte * 2 + 0.2, ...R).Q(mx + mw * 0.6, my + 2.4 * lipF - diepte * 0.2, mx + 0.4, my + 2.6 * lipF + diepte * 0.4).Q(mx - mw * 0.6, my + 2.4 * lipF - diepte * 0.2, ...L).Z().d;
-      V.zet('mond', { t: 'v', d: ol, k: tonenVlak(onderTint), sx: 1.1, sy: 0.8, hx: 0.4, hy: 0.4, rw: 0, lw: 0, gl: false, in: [F(ellips(...H(mx - 1.4, my + 1.3 * lipF + diepte * 0.5), 1.8, 0.5), '#ffffff', hoog ? 0.28 : 0.2)] });
-      V.zet('mond', { t: 'v', d: bl, k: tonenVlak(bovenTint), sx: 0.8, sy: 0.4, hx: 0, hy: 0, rw: 0, lw: 0, gl: false });
-      V.lijn('mond', lijnM, mix(sk.lijn, lipC, 0.25), lg === 0 ? 1.1 : 0.75, 0.9);
+      const binnenD = glad(HP(lijnB), false) + glad(HP(lijnD.slice().reverse()), false).replace(/^M/, 'L') + 'Z';
+      V.zet('mond', { t: 'v', d: binnenD, k: { b: '#3a1418', h: '#3a1418', s: '#2a0c10', r: '#3a1418', l: mix(sk.lijn, '#1c0c0c', 0.3) }, sx: 0.5, sy: 0.6, hx: 0, hy: 0, rw: 0, lw: 0.9, gl: false, in: tin });
     }
-    // mondhoeken en schaduw onder de onderlip
-    V.lijn('mond', pad(H).M(L[0] - 0.9, L[1] - 0.6 - hl * 0.2).Q(L[0] - 1.2, L[1] + 0.2, L[0] - 0.5, L[1] + 0.9).M(R[0] + 0.9, R[1] - 0.6 - hr * 0.2).Q(R[0] + 1.2, R[1] + 0.2, R[0] + 0.5, R[1] + 0.9).d, sk.s, 0.8, mid ? 0.7 : 0.5);
-    V.vlak('mond', ellips(...H(mx + 0.6, my + 2.6 * lipF + open * 1.2 + 1.8), 3, 0.9), sk.s, 0.3);
-
+    // bovenlip (in de schaduw: licht komt van boven), dan de mondlijn
+    V.zet('mond', { t: 'v', d: bovenD, k: tonenVlak(mix(lipC, sk.s, 0.32)), sx: 0.7, sy: 0.3, hx: 0, hy: 0, rw: 0, lw: 0, gl: false });
+    if (open <= 0.25) V.lijn('mond', glad(HP([[L[0] - 0.4, L[1] + 0.1]].concat(lijnB.slice(1, -1), [[R[0] + 0.4, R[1] + 0.1]])), false), mix(sk.lijn, lipC, 0.2), lg === 0 ? 1.1 : 0.8, 0.9);
+    // mondhoeken (kuiltjes) en schaduw onder de onderlip
+    if (mid) V.lijn('mond', pad(H).M(L[0] - 0.2, L[1] - 1).Q(L[0] - 1.1, L[1] - 0.2, L[0] - 0.5, L[1] + 0.6).M(R[0] + 0.2, R[1] - 1).Q(R[0] + 1.1, R[1] - 0.2, R[0] + 0.5, R[1] + 0.6).d, sk.s, 0.7, 0.4 + lach * 0.1);
+    V.vlak('mond', ellips(...H(mx + 0.6, D(0.5)[1] + 2.5 * lipF + 1.5), 3, 0.9), sk.s, 0.3);
   }
 
   /* ---------------------------------------------------------------- baard ---- */
@@ -1116,8 +1148,8 @@
       V.vorm('haar-achter', glad(HP(achter), true, 0.85), ht, { sx: 4, sy: 2, hx: 1.2, hy: 0.8, rw: 1.2, lod: lg, in: ainn });
       // voorlaag: bovenop met scheiding en lokken langs het gezicht die voor de oren vallen
       const part = bob ? -5 : 0.5;
-      const buiten = [[-B - br * 0.75, tot - 7], [-B - br * 0.95, 0], [-B - br * 0.85, -13], [-B * 0.62 - br * 0.6, -24.6 - br * 0.4], [part, -27.6 - br * 0.55], [B * 0.62 + br * 0.6, -24.6 - br * 0.4], [B + br * 0.85, -13], [B + br * 0.95, 0], [B + br * 0.75, tot - 7]];
-      const binnen = [[B + br * 0.15, tot - 4, 1], [B - 0.4, 6], [B - 1.2, -4], [B * 0.55, -12.6 - (bob ? 2 : 0)], [part + 1.4, -16.4], [part - 1, -16.6], [-B * 0.55, -12.4], [-B + 1.2, -4], [-B + 0.4, 6], [-B - br * 0.15, tot - 4, 1]];
+      const buiten = [[-B - br * 0.75, tot - (bob ? 0.5 : 7)], [-B - br * 0.95, 0], [-B - br * 0.85, -13], [-B * 0.62 - br * 0.6, -24.6 - br * 0.4], [part, -27.6 - br * 0.55], [B * 0.62 + br * 0.6, -24.6 - br * 0.4], [B + br * 0.85, -13], [B + br * 0.95, 0], [B + br * 0.75, tot - (bob ? 0.5 : 7)]];
+      const binnen = [[B + br * 0.15, tot - (bob ? 0 : 4), 1], [B - 0.4, 6], [B - 1.2, -4], [B * 0.55, -12.6 - (bob ? 2 : 0)], [part + 1.4, -16.4], [part - 1, -16.6], [-B * 0.55, -12.4], [-B + 1.2, -4], [-B + 0.4, 6], [-B - br * 0.15, tot - (bob ? 0 : 4), 1]];
       const lokken = []; let st = '';
       if (lg >= 1) {
         for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) { const x0 = part + sg * (2 + i * 3); st += pad(H).M(x0, -26 + i).Q(sg * (B * 0.7 + i), -20 + i * 2, sg * (B + br * 0.4 - i * 0.6), -4 + i * 3).Q(sg * (B + br * 0.5), tot - 12, sg * (B + br * 0.2 + i * 0.5), tot - 6).d; }
@@ -1219,7 +1251,7 @@
     let vb = BEELDEN[beeld].slice();
     if (beeld !== 'heel') {
       const [hx, hy] = k.hoofdMidden;
-      vb = beeld === 'buste' ? [hx - 62, hy - 41, 124, 124] : [hx - 33, hy - 35.5, 66, 66];
+      vb = beeld === 'buste' ? [hx - 62, hy - 41, 124, 124] : [hx - 35, hy - 35.5, 70, 70];
     }
     const maat = o.maat || (beeld === 'heel' ? 430 : beeld === 'buste' ? 248 : 96);
     const schaal = maat / vb[3];
@@ -1257,7 +1289,8 @@
     };
   }
 
-  const uit = { lijst, basisKleding, STEMMINGEN, Z, BEDEKT, BEELDEN, tonenStof, tonenHuid, tonenHaar, verschuif, omhulsel };
+  const uit = { lijst, basisKleding, STEMMINGEN, Z, BEDEKT, BEELDEN, tonenStof, tonenHuid, tonenHaar, tonenVlak, verschuif, omhulsel, glad, ellips, mix };
+
   if (NODE) module.exports = uit;
   else Object.assign(M, uit);
 }(typeof globalThis !== 'undefined' ? globalThis : this));

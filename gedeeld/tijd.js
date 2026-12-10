@@ -1,0 +1,125 @@
+/*
+ * gedeeld/tijd.js (pakket M1-02)
+ * Speldag, dagwissel en week volgens Europe/Amsterdam, en hoe een tijdsduur op het scherm staat (FEITEN §1 en §10,
+ * ontwerp 02 §3.6).
+ *
+ * - De dag wisselt om 05:00 Europe/Amsterdam, voor alles (FEITEN §1). De week begint maandag 05:00.
+ * - Elke functie krijgt de tijd mee als ms (servertijd). Hier wordt nooit de klok gelezen: de server geeft zijn eigen
+ *   klok, de browser OW.nu() (kern/klok.js).
+ * - Zomertijd en wintertijd komen uit Intl; geen eigen tabel.
+ * - duur(): `4:05` onder een uur, "3 uur 15 min", "2 dagen 4 uur" (FEITEN §10). klok(): `14:32`.
+ *
+ * Draait in Node (CommonJS) en in de browser (OW.tijd). Geen DOM.
+ */
+(function (wortel, maak) {
+  'use strict';
+  var mod = maak();
+  if (typeof module === 'object' && module && module.exports) module.exports = mod;
+  else {
+    wortel.OW = wortel.OW || {};
+    wortel.OW.tijd = mod;
+  }
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  var ZONE = 'Europe/Amsterdam';
+  var WISSEL_UUR = 5;                       // dagwissel 05:00 (FEITEN §1)
+  var MIN = 60000, UUR = 60 * MIN, DAG = 24 * UUR;
+
+  var fmt = null;
+  function formaat() {
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short'
+      });
+    }
+    return fmt;
+  }
+  var WEEKDAG = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
+
+  // de wandklok in Amsterdam op tijdstip ms: {j, m (1-12), d, u, min, s, wd (1 = maandag)}
+  function delen(ms) {
+    var uit = {};
+    var p = formaat().formatToParts(new Date(ms));
+    for (var i = 0; i < p.length; i++) uit[p[i].type] = p[i].value;
+    return { j: +uit.year, m: +uit.month, d: +uit.day, u: +uit.hour % 24, min: +uit.minute, s: +uit.second, wd: WEEKDAG[uit.weekday] };
+  }
+
+  // verschil tussen Amsterdam en UTC op tijdstip ms, in ms (winter 1 uur, zomer 2 uur)
+  function verschil(ms) {
+    var d = delen(ms);
+    var alsUtc = Date.UTC(d.j, d.m - 1, d.d, d.u, d.min, d.s);
+    return Math.round((alsUtc - Math.floor(ms / 1000) * 1000) / MIN) * MIN;
+  }
+
+  // het tijdstip (ms) waarop het in Amsterdam j-m-d u:00 is; m 1-12, d mag over de maand heen lopen
+  function opWandklok(j, m, d, u) {
+    var gok = Date.UTC(j, m - 1, d, u);
+    var t = gok - verschil(gok);
+    return gok - verschil(t);                 // tweede ronde vangt de nacht van de klokwissel
+  }
+
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  // datum van de speldag als 'JJJJ-MM-DD': voor 05:00 hoort de tijd nog bij de dag ervoor
+  function dag(ms) {
+    var d = delen(ms);
+    if (d.u < WISSEL_UUR) {
+      var x = new Date(Date.UTC(d.j, d.m - 1, d.d - 1));
+      return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate());
+    }
+    return d.j + '-' + pad(d.m) + '-' + pad(d.d);
+  }
+
+  // begin van de speldag (ms) waarin ms valt
+  function dagBegin(ms) {
+    var d = delen(ms);
+    var t = opWandklok(d.j, d.m, d.d - (d.u < WISSEL_UUR ? 1 : 0), WISSEL_UUR);
+    return t > ms ? opWandklok(d.j, d.m, d.d - 1, WISSEL_UUR) : t;
+  }
+
+  // de volgende dagwissel (ms), altijd later dan ms
+  function volgendeWissel(ms) {
+    var b = dagBegin(ms);
+    var d = delen(b + UUR);                   // een uur na het begin: zeker op de goede kalenderdag
+    var t = opWandklok(d.j, d.m, d.d + 1, WISSEL_UUR);
+    return t > ms ? t : opWandklok(d.j, d.m, d.d + 2, WISSEL_UUR);
+  }
+
+  // begin van de week (maandag 05:00) waarin ms valt
+  function weekBegin(ms) {
+    var b = dagBegin(ms);
+    var d = delen(b + UUR);
+    return opWandklok(d.j, d.m, d.d - (d.wd - 1), WISSEL_UUR);
+  }
+
+  // ---------------------------------------------------------------- weergave
+
+  // tijdsduur voor een afteller; rondt naar boven af zodat 0:00 pas staat als de tijd echt om is
+  function duur(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    if (s < 3600) return Math.floor(s / 60) + ':' + pad(s % 60);
+    var minuten = Math.ceil(s / 60);
+    if (minuten < 24 * 60) {
+      var u = Math.floor(minuten / 60), m = minuten % 60;
+      return u + ' uur' + (m ? ' ' + m + ' min' : '');
+    }
+    var uren = Math.ceil(s / 3600);
+    var dg = Math.floor(uren / 24), ur = uren % 24;
+    return dg + (dg === 1 ? ' dag' : ' dagen') + (ur ? ' ' + ur + ' uur' : '');
+  }
+
+  // kloktijd in Amsterdam: '14:32'
+  function klok(ms) {
+    var d = delen(ms);
+    return pad(d.u) + ':' + pad(d.min);
+  }
+
+  return {
+    ZONE: ZONE, WISSEL_UUR: WISSEL_UUR, MIN: MIN, UUR: UUR, DAG: DAG,
+    delen: delen, verschil: verschil, opWandklok: opWandklok,
+    dag: dag, dagBegin: dagBegin, volgendeWissel: volgendeWissel, weekBegin: weekBegin,
+    duur: duur, klok: klok
+  };
+});

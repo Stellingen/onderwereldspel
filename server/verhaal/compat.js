@@ -15,26 +15,23 @@
 // De stand van het verhaal staat alleen in verhaal_stand. Deze code schrijft nooit in tegoed of grootboek, wat er ook in de
 // stand staat (cash, xp, bank): het verhaal heeft zijn eigen geld (G.story.geld) en dat telt nergens anders mee.
 //
-// Sleutel: een sessie van soort 'verhaal' in de tabel sessies (sha256 van het token, 30 dagen vast). De sessiecookie van het
-// klikspel werkt hier niet en de verhaalsleutel werkt niet in het klikspel.
+// Sleutel: een sessie van soort 'verhaal' in de tabel sessies (sha256 van het token, 30 dagen vast), gemaakt en gelezen met
+// server/mw/sessie.js. De sessiecookie van het klikspel werkt hier niet en de verhaalsleutel werkt niet in het klikspel.
 
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const rangen = require('../../gedeeld/regels/rangen');
+const S = require('../mw/sessie');
 
 const LIJST_PAD = path.join(__dirname, 'game-lijst.html');
 const VERSIE = 'verhaal-1';
-const SLEUTEL_DAGEN = 30;
+const SLEUTEL_DAGEN = S.DUUR.verhaal.vast / 864e5;   // 30 dagen vast (mw/sessie.js)
 const SLEUTELS_PER_ACCOUNT = 5;          // meer verhaalsleutels per account: de oudste vervallen
 const STAND_MAX = 1024 * 1024;           // verhaalstand ≤ 1 MB (FEITEN, 02 §3.1); migratie 002 bewaakt hetzelfde
-const GEZIEN_ELKE_MS = 5 * 60 * 1000;
-const STIL_DAGEN = 7;                    // sessiecookie van het spel: 7 dagen stil (02 §8.1)
 
 const okSid = s => typeof s === 'string' && /^[a-f0-9]{16,40}$/.test(s);
-const hash = token => crypto.createHash('sha256').update(String(token)).digest();
-const nieuwToken = () => crypto.randomBytes(32).toString('base64url');
+const hash = S.sha;                      // sha256 van een token, zoals in sessies.id
 
 // ---------------------------------------------------------------- de lijst voor fetch('/game') (punt 4, D07)
 
@@ -59,45 +56,18 @@ function stuurLijst(req, res) {
   }).send(lijstHtml());
 }
 
-// ---------------------------------------------------------------- sessies (eigen hulpfuncties tot mw/sessie.js er is)
+// ---------------------------------------------------------------- sessies (via server/mw/sessie.js)
 
-// Sessiecookie van het klikspel lezen: __Host-ow in productie, ow lokaal (FEITEN, 02 §8.1).
-// TIJDELIJK: zodra server/mw/sessie.js (M0-06) er is, vervangt die functie deze (zie het eindantwoord van M0-05).
-function cookieNaam(config) { return config && config.productie ? '__Host-ow' : 'ow'; }
-
-function leesCookie(req, naam) {
-  const kop = req.headers.cookie;
-  if (!kop) return null;
-  for (const deel of kop.split(';')) {
-    const i = deel.indexOf('=');
-    if (i < 0) continue;
-    if (deel.slice(0, i).trim() === naam) {
-      const w = deel.slice(i + 1).trim();
-      try { return decodeURIComponent(w); } catch (e) { return w; }
-    }
-  }
-  return null;
-}
-
-// account bij de sessiecookie van het spel, of null. Geeft {id, status, straatnaam}.
+// account bij de sessiecookie van het spel (ow, in productie __Host-ow), of null. Geeft {id, status, straatnaam, ...}.
 async function spelSessie(ctx, req) {
   if (!ctx.db) return null;
-  const token = leesCookie(req, cookieNaam(ctx.config));
-  if (!token || token.length > 200) return null;
-  const rijen = await ctx.db.q(
-    `SELECT a.id, a.status, a.straatnaam FROM sessies s JOIN accounts a ON a.id = s.account_id
-      WHERE s.id = ? AND s.soort = 'spel' AND s.verloopt_op > NOW(3) AND s.gezien_op > NOW(3) - INTERVAL ${STIL_DAGEN} DAY`,
-    [hash(token)], { route: 'verhaal' });
-  return rijen.length ? rijen[0] : null;
+  const gevonden = await S.zoekSessie(ctx.db, S.leesCookieToken(req, 'spel', ctx.config), 'spel');
+  return gevonden ? gevonden.account : null;
 }
 
 // nieuwe verhaalsleutel voor een account (punt 6); geeft het token, alleen de sha256 komt in de database
-async function maakVerhaalSessie(db, accountId, { apparaat = null } = {}) {
-  const token = nieuwToken();
-  await db.q(
-    `INSERT INTO sessies (id, account_id, soort, gemaakt_op, verloopt_op, gezien_op, apparaat)
-     VALUES (?, ?, 'verhaal', NOW(3), NOW(3) + INTERVAL ${SLEUTEL_DAGEN} DAY, NOW(3), ?)`,
-    [hash(token), accountId, apparaat ? String(apparaat).slice(0, 60) : null], { route: 'verhaal' });
+async function maakVerhaalSessie(db, accountId, { req = null } = {}) {
+  const { token } = await S.maakSessie(db, { accountId, soort: 'verhaal', req });
   // opruimen: verlopen sleutels weg, en hooguit SLEUTELS_PER_ACCOUNT per account
   await db.q("DELETE FROM sessies WHERE account_id = ? AND soort = 'verhaal' AND verloopt_op <= NOW(3)", [accountId]);
   const alle = await db.q(
@@ -109,27 +79,15 @@ async function maakVerhaalSessie(db, accountId, { apparaat = null } = {}) {
 
 // alle verhaalsleutels van een account intrekken (uitloggen, ban, wachtwoord wijzigen; punt 8, D21)
 async function trekVerhaalSessiesIn(db, accountId) {
-  await db.q("DELETE FROM sessies WHERE account_id = ? AND soort = 'verhaal'", [accountId]);
+  await S.trekAllesIn(db, accountId, { soorten: ['verhaal'] });
 }
 
-// account bij een verhaalsleutel uit de Authorization-kop, of null
+// account bij een verhaalsleutel uit de Authorization-kop, of null. Een verbannen account komt wel terug (de routes geven
+// dan 403 zoals de oude code); een verwijderd account niet.
 async function verhaalAccount(db, req) {
-  const kop = req.headers.authorization || '';
-  if (!kop.startsWith('Bearer ')) return null;
-  const token = kop.slice(7).trim();
-  if (!token || token.length > 200) return null;
-  const id = hash(token);
-  const rijen = await db.q(
-    `SELECT a.id, a.straatnaam, a.status, a.tier, a.tier_tot, a.profiel_publiek, a.gemaakt_op, s.gezien_op
-       FROM sessies s JOIN accounts a ON a.id = s.account_id
-      WHERE s.id = ? AND s.soort = 'verhaal' AND s.verloopt_op > NOW(3)`, [id], { route: 'verhaal' });
-  if (!rijen.length) return null;
-  const acc = rijen[0];
-  if (acc.status === 'verwijderd') return null;
-  if (!acc.gezien_op || Date.now() - new Date(acc.gezien_op).getTime() > GEZIEN_ELKE_MS) {
-    db.q('UPDATE sessies SET gezien_op = NOW(3) WHERE id = ?', [id]).catch(() => {});
-  }
-  return acc;
+  const gevonden = await S.zoekSessie(db, S.leesBearer(req), 'verhaal');
+  if (!gevonden || gevonden.account.status === 'verwijderd') return null;
+  return gevonden.account;
 }
 
 // tier die nu geldt (tier_tot verlopen = 0)
@@ -276,6 +234,6 @@ function koppelOudeApi(app, ctx) {
 
 module.exports = {
   isLijstVerzoek, lijstHtml, stuurLijst, koppelOudeApi,
-  cookieNaam, leesCookie, spelSessie, maakVerhaalSessie, trekVerhaalSessiesIn, verhaalAccount, tierNu, hash,
+  spelSessie, maakVerhaalSessie, trekVerhaalSessiesIn, verhaalAccount, tierNu, hash,
   VERSIE, STAND_MAX, SLEUTEL_DAGEN, SLEUTELS_PER_ACCOUNT, LIJST_PAD
 };

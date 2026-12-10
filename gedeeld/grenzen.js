@@ -25,9 +25,10 @@
   var MIN = 60 * 1000, UUR = 60 * MIN;
 
   var G = Object.freeze({
-    // Hoogste saldo per rekening in hele centen (besluit van de groepseigenaar: 1e15, ruim binnen 2^53 zodat JavaScript
-    // exact telt). server/lib/boek.js weigert elke boeking die erboven komt.
-    SALDO_MAX: 1e15,
+    // Hoogste saldo per rekening in hele centen: PLAFOND_CENT uit regels/eenheden.js (1e15, FEITEN §1), hier gelezen en
+    // niet gekopieerd. server/lib/boek.js weigert elke boeking die erboven komt. In de browser moet de bundel
+    // regels/eenheden.js dus vóór dit bestand laden.
+    SALDO_MAX: neem('eenheden').PLAFOND_CENT,
     // Elke boekende POST: een ULID als opdrachtsleutel, 72 uur bewaard; zelfde sleutel = zelfde antwoord.
     OPDRACHT_SLEUTEL: /^[0-9A-HJKMNP-TV-Z]{26}$/,
     OPDRACHT_BEWAAR_MS: 72 * UUR,

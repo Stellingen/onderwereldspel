@@ -1,0 +1,473 @@
+'use strict';
+// M1-07: klus met ticket (start, einde, overslaan, weglopen, signaal tempo) en de takenplanner met tickets-af.
+// De route draait in een eigen kleine app op poort 3271 met een eigen tijdelijke database (ow_klus_...). Accounts en
+// sessies maakt de test zelf rechtstreeks in de database, zoals tests/server/justitie.test.js. De klok van de server is
+// een getal dat de test verzet; de dobbelsteen van de server (ctx.worp) volgt in sommige tests een vaste reeks, anders
+// een vast zaad. Onderaan: tienduizend gesimuleerde klussen per klus met de rekenfunctie van de route.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const express = require('express');
+const E = require('../../gedeeld/regels/eenheden');
+const MIS = require('../../gedeeld/regels/misdaden');
+const K = require('../../gedeeld/regels/kans');
+const MG = require('../../gedeeld/mg/tabel');
+const { G: GRENS } = require('../../gedeeld/grenzen');
+const M = require('../../server/db/migreer');
+const { maakDb } = require('../../server/db/pool');
+const { maakLog } = require('../../server/log');
+const fouten = require('../../server/mw/fouten');
+const { tijdelijkeDb, SOCKET, GEBRUIKER } = require('../hulp/omgeving');
+const klus = require('../../server/routes/klus');
+const planner = require('../../server/taken/planner');
+const ticketsAf = require('../../server/taken/tickets-af');
+const opdracht = require('../../server/lib/opdracht');
+const tegoed = require('../../server/lib/tegoed');
+const bron = require('../../server/lib/bron');
+
+const POORT = 3271;
+const URL = `http://127.0.0.1:${POORT}`;
+const S = 1000, MIN = 60 * S;
+const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const ulid = () => Array.from(crypto.randomBytes(26), b => ULID_TEKENS[b & 31]).join('');
+
+let tdb, db, server, nr = 0;
+let klok = Date.UTC(2026, 11, 10, 20, 0, 0);
+// de dobbelsteen: eerst wat in `worpen` staat, daarna een vast zaad
+const worpen = [];
+const zaadRng = MG.rng(7);
+const ctx = {
+  log: maakLog({ stil: true }), klok: () => klok, config: { productie: false, test: true },
+  worp: () => (worpen.length ? worpen.shift() : zaadRng())
+};
+const koekje = new Map();
+
+async function account({ tier = 0, xp = 0, klussen = 0 } = {}) {
+  nr++;
+  const naam = `kl_${nr}_${crypto.randomBytes(2).toString('hex')}`;
+  const r = await db.q('INSERT INTO accounts SET ?', [{ naam, naam_klein: naam, straatnaam: naam.slice(0, 16), straatnaam_sleutel: naam,
+    ww_hash: 'x', geboren: '2000-03-01', voorwaarden_versie: 1, tier, gemaakt_op: new Date(klok - 7 * 24 * 3600 * S) }]);
+  const id = r.insertId;
+  const token = crypto.randomBytes(32).toString('base64url');
+  const sid = crypto.createHash('sha256').update(token).digest();
+  await db.q(`INSERT INTO sessies (id, account_id, soort, gemaakt_op, verloopt_op, gezien_op)
+    VALUES (?, ?, 'spel', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 30 DAY, UTC_TIMESTAMP(3))`, [sid, id]);
+  await db.q('UPDATE accounts SET apparaat = ? WHERE id = ?', [sid.subarray(0, 18).toString('base64url'), id]);
+  koekje.set(id, 'ow=' + token);
+  if (xp) await geef(id, 'xp', xp);
+  // eerdere klussen (voorbij de zachte start), lang geleden en allemaal gelukt
+  for (let i = 0; i < klussen; i++) {
+    await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, zaad, start_op, status, uitslag, klaar_op)
+      VALUES (?, ?, 'klus', 'bedelen', 'klik', 'talk', 1, ?, 'klaar', ?, ?)`,
+    [klus.maakUlid(klok - 86400 * S + i), id, new Date(klok - 86400 * S + i), JSON.stringify({ gelukt: true }), new Date(klok - 86400 * S + i)]);
+  }
+  return id;
+}
+
+const server_ = (id, fn) => opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/klus', nu: klok }, fn);
+const geef = (id, munt, bedrag) => server_(id, o => o.boek(munt, bedrag, 'start'));
+
+async function vraag(pad, { id, body, kop = {} } = {}) {
+  const headers = Object.assign({}, kop);
+  if (id) headers.cookie = koekje.get(id);
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  const r = await fetch(URL + pad, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  return { status: r.status, kop: r.headers, json: await r.json() };
+}
+
+const start = (id, k, extra = {}) => vraag('/api/klus/start', { id, body: Object.assign({ klus: k, opdracht: ulid() }, extra) });
+const overslaan = (id, k) => vraag('/api/klus/overslaan', { id, body: { klus: k, opdracht: ulid() } });
+
+// een eerlijk, foutloos gespeeld spel volgens de stand van het ticket
+function perfect(st) {
+  const u = { treffers: st.rondes, missers: 0, fouten: 0, precies: st.soort === 'keuze' ? 0 : st.rondes, duur_ms: st.minDuurMs + 500 };
+  if (st.soort === 'keuze') u.duur_ms = st.duurSnelMs;
+  u.s = MG.score(st.spel, u, st);
+  return u;
+}
+const eindeBody = (t, u, extra = {}) => Object.assign({ ticket: t.ticket, opdracht: ulid() }, u, extra);
+
+const regels = (id, soort) => db.q('SELECT bedrag FROM grootboek WHERE account_id = ? AND soort = ?', [id, soort]);
+const ticket = async id => (await db.q('SELECT * FROM klus_ticket WHERE id = ?', [id]))[0];
+const openTickets = async id => Number((await db.q("SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND status = 'open'", [id]))[0].n);
+
+test.before(async () => {
+  tdb = await tijdelijkeDb('klus');
+  await M.migreer(tdb.pool);
+  db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: tdb.naam, naam: tdb.naam }, null, { connectionLimit: 6 });
+  ctx.db = db;
+  const app = express();
+  klus(app, ctx);
+  app.use(fouten.nietGevonden);
+  app.use(fouten.maakFoutAfhandeling(ctx.log));
+  await new Promise((ja, nee) => { server = app.listen(POORT, '127.0.0.1', ja).on('error', nee); });
+});
+test.after(async () => {
+  if (server) await new Promise(r => server.close(r));
+  if (db) await db.sluit();
+  if (tdb) await tdb.weg();
+});
+
+test('zonder account 401; onbekende klus 404; zonder sleutel 400', async () => {
+  assert.equal((await vraag('/api/klus')).status, 401);
+  const id = await account();
+  assert.deepEqual([(await start(id, 'bestaatniet')).status, (await start(id, 'bestaatniet')).json.code], [404, 'onbekende_klus']);
+  const z = await vraag('/api/klus/start', { id, body: { klus: 'bedelen' } });
+  assert.deepEqual([z.status, z.json.code], [400, 'opdracht_ontbreekt']);
+  const r = await start(id, 'fiets');
+  assert.deepEqual([r.status, r.json.code], [403, 'rang_te_laag']);
+  assert.equal(await openTickets(id), 0);
+});
+
+test('start: energie eraf, ticket open met zaad op de klok van de server; in de cel geen ticket', async () => {
+  const id = await account();
+  const k = MIS.klus('bedelen');
+  const a = await start(id, 'bedelen');
+  assert.equal(a.status, 200);
+  assert.match(a.json.ticket, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+  assert.equal(a.json.nu, klok);
+  assert.equal(a.json.spel, 'talk');
+  assert.ok(Number.isInteger(a.json.zaad));
+  assert.equal(a.json.mg.klusNr, 1);
+  assert.equal(a.json.minDuurMs, MG.stand('talk', a.json.mg).minDuurMs);
+  assert.equal(a.json.bronnen.energie, 180 - k.en);
+  const t = await ticket(a.json.ticket);
+  assert.equal(t.status, 'open');
+  assert.equal(t.start_op.getTime(), klok);
+  const g = await vraag('/api/klus', { id });
+  assert.equal(g.json.open.ticket, a.json.ticket);
+  assert.equal(g.json.open.verloopt, klok + 15 * MIN);
+
+  // een speler in de cel krijgt geen ticket
+  const b = await account();
+  await server_(b, async o => {
+    const st = await bron.laad(o.c, b, o.nu);
+    await bron.zetCel(o, st, { straf: 10, reden: 'test', beslag: false });
+    await bron.bewaar(o.c, b, st, o.nu);
+  });
+  const c = await start(b, 'bedelen');
+  assert.deepEqual([c.status, c.json.code], [409, 'in_cel']);
+  assert.equal(await openTickets(b), 0);
+  assert.equal((await bron.bekijk(db, b, klok)).energie.w, 180, 'geen energie eraf');
+  const o = await overslaan(b, 'bedelen');
+  assert.deepEqual([o.status, o.json.code], [409, 'in_cel']);
+});
+
+test('één open ticket: binnen 2 s 429; een nieuwe start rondt het oude af als weggelopen (s = 0,2); de index houdt er één', async () => {
+  const id = await account();
+  const a = await start(id, 'bedelen');
+  assert.equal(a.status, 200);
+  // tegelijk twee starts: één open ticket, de rest 429
+  const tegelijk = await Promise.all([start(id, 'zakkenrollen'), start(id, 'winkeldief'), start(id, 'bedelen')]);
+  assert.ok(tegelijk.every(r => r.status === 429 && r.json.code === 'te_snel'));
+  assert.equal(await openTickets(id), 1);
+
+  klok += 3 * S;
+  const b = await start(id, 'zakkenrollen');
+  assert.equal(b.status, 200);
+  assert.equal(b.json.afgerond.ticket, a.json.ticket);
+  assert.equal(b.json.afgerond.telt, 'weggelopen');
+  assert.equal(b.json.afgerond.s, 0.2);
+  assert.equal(b.json.afgerond.oordeel, 'Slordig');
+  assert.equal((await ticket(a.json.ticket)).status, 'verlopen');
+  assert.equal(await openTickets(id), 1);
+  // de database zelf laat geen tweede open ticket toe
+  await assert.rejects(db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, zaad, start_op, status)
+    VALUES (?, ?, 'klus', 'bedelen', 'klik', 'talk', 1, ?, 'open')`, [klus.maakUlid(klok), id, new Date(klok)]), /Duplicate/);
+  // einde van het oude ticket: de bewaarde uitslag, niets nieuws
+  const st = MG.stand('talk', a.json.mg);
+  const e = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, perfect(st)) });
+  assert.equal(e.status, 200);
+  assert.equal(e.json.al, true);
+  assert.deepEqual(e.json.uitslag, b.json.afgerond);
+});
+
+test('hetzelfde einde drie keer: één uitslag en één boeking; een nieuwe sleutel geeft dezelfde uitslag', async () => {
+  const id = await account();
+  const a = await start(id, 'bedelen');
+  const st = MG.stand('talk', a.json.mg);
+  klok += st.minDuurMs + 2 * S;
+  worpen.push(0.01, 0.5);                                   // gelukt, buit in het midden
+  const body = eindeBody(a.json, perfect(st));
+  const uit = [];
+  for (let i = 0; i < 3; i++) uit.push(await vraag('/api/klus/einde', { id, body }));
+  assert.deepEqual(uit.map(u => u.status), [200, 200, 200]);
+  assert.deepEqual(uit[1].json, uit[0].json);
+  assert.deepEqual(uit[2].json, uit[0].json);
+  const u = uit[0].json.uitslag;
+  assert.equal(u.telt, 'gespeeld');
+  assert.equal(u.gelukt, true);
+  assert.equal(u.s, body.s);
+  assert.ok(u.buit > 0);
+  assert.equal(u.kans, K.kans({ klus: 'bedelen', rang: 0, klusNr: 1, s: u.s }));
+  assert.equal(u.wachtTot, klok + 60 * S);
+  assert.equal(uit[0].json.wacht_tot, klok + 60 * S);
+  assert.equal((await regels(id, 'klus')).length, 1);
+  assert.equal((await regels(id, 'klus_xp')).length, 1);
+  assert.equal((await tegoed.lees(db, id)).zwart, u.buit);
+
+  const weer = await vraag('/api/klus/einde', { id, body: Object.assign({}, body, { opdracht: ulid() }) });
+  assert.equal(weer.status, 200);
+  assert.deepEqual(weer.json.uitslag, u);
+  assert.equal((await regels(id, 'klus')).length, 1);
+  // vakmanschap telt de gelukte klus
+  assert.equal(Number((await db.q("SELECT punten FROM vaardigheid WHERE account_id = ? AND soort = 'vak' AND sleutel = 'bedelen'", [id]))[0].punten), 1);
+  // wachttijd: dezelfde klus meteen weer kan niet
+  klok += 3 * S;
+  assert.deepEqual([(await start(id, 'bedelen')).status], [429]);
+  assert.ok((await tegoed.afstem(db, id)).ok);
+});
+
+test('te snel: onder 0,5 × minDuur s = 0,2 en signaal tempo; tussen 0,5 en 0,9 × minDuur s = 0,2 zonder signaal', async () => {
+  const id = await account({ klussen: 10 });
+  const a = await start(id, 'bedelen');
+  const st = MG.stand('talk', a.json.mg);
+  klok += Math.floor(0.3 * st.minDuurMs);
+  const u = perfect(st);
+  const e = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, Object.assign(u, { s: 1 })) });
+  assert.equal(e.status, 422);
+  assert.equal(e.json.code, 'te_snel');
+  assert.equal(e.json.uitslag.s, 0.2);
+  assert.equal(e.json.uitslag.telt, 'te_snel');
+  assert.equal((await ticket(a.json.ticket)).status, 'klaar');
+  assert.equal(Number((await ticket(a.json.ticket)).s), 0.2);
+  const sig = await db.q("SELECT aantal, getallen FROM signalen WHERE account_id = ? AND soort = 'tempo'", [id]);
+  assert.equal(sig.length, 1);
+  assert.equal(Number(sig[0].aantal), 1);
+
+  // dezelfde opdracht nog eens: dezelfde 422, niets nieuws
+  klok += 70 * S;
+  const b = await start(id, 'zakkenrollen');
+  const st2 = MG.stand('grab', b.json.mg);
+  klok += Math.ceil(0.7 * st2.minDuurMs);
+  const e2 = await vraag('/api/klus/einde', { id, body: eindeBody(b.json, perfect(st2)) });
+  assert.deepEqual([e2.status, e2.json.code, e2.json.uitslag.s], [422, 'te_snel', 0.2]);
+  assert.equal(Number((await db.q("SELECT aantal FROM signalen WHERE account_id = ? AND soort = 'tempo'", [id]))[0].aantal), 1,
+    'boven 0,5 × minDuur geen tweede signaal');
+
+  // te laat (na 15 minuten, voordat de taak er was): ook s = 0,2
+  klok += 70 * S;
+  const c = await start(id, 'winkeldief');
+  klok += 15 * MIN + S;
+  const e3 = await vraag('/api/klus/einde', { id, body: eindeBody(c.json, perfect(MG.stand('sneak', c.json.mg))) });
+  assert.deepEqual([e3.status, e3.json.code, e3.json.uitslag.s], [422, 'te_laat', 0.2]);
+});
+
+test('de uitslag moet kloppen: een score die niet past of een onmogelijke telling is 422 en het ticket blijft open', async () => {
+  const id = await account({ klussen: 10 });
+  const a = await start(id, 'zakkenrollen');
+  const st = MG.stand('grab', a.json.mg);
+  klok += st.minDuurMs + S;
+  const u = perfect(st);
+  const vals = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, Object.assign({}, u, { treffers: st.rondes - 2, s: 1 })) });
+  assert.deepEqual([vals.status, vals.json.code], [422, 'uitslag_klopt_niet']);
+  const meer = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, Object.assign({}, u, { treffers: st.rondes + 3 })) });
+  assert.deepEqual([meer.status, meer.json.code], [422, 'uitslag_klopt_niet']);
+  assert.equal((await ticket(a.json.ticket)).status, 'open');
+  assert.equal((await regels(id, 'klus_xp')).length, 0);
+  // een korte duur in het verzoek maakt een keuzespel niet sneller dan minDuur
+  const ok = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, u) });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.json.uitslag.s, u.s);
+});
+
+test('de klok van de browser een dag vooruit verandert niets', async () => {
+  const id = await account({ klussen: 10 });
+  const morgen = klok + 24 * 3600 * S;
+  const vals = { 'X-OW-Tijd': String(morgen), 'X-OW-Klok': String(morgen), Date: new Date(morgen).toUTCString() };
+  const a = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid(), nu: morgen, start_op: morgen } });
+  assert.equal(a.status, 200);
+  assert.equal(a.json.nu, klok);
+  assert.equal(a.kop.get('x-ow-tijd'), String(klok));
+  assert.equal((await ticket(a.json.ticket)).start_op.getTime(), klok);
+  // een einde met een duur van een dag en tijden van morgen: de server meet zelf, dus te snel
+  const st = MG.stand('talk', a.json.mg);
+  const u = Object.assign(perfect(st), { duur_ms: 24 * 3600 * S });
+  u.s = MG.score('talk', u, st);
+  const e = await vraag('/api/klus/einde', { id, kop: vals, body: eindeBody(a.json, u, { nu: morgen, klaar_op: morgen }) });
+  assert.deepEqual([e.status, e.json.code, e.json.uitslag.s], [422, 'te_snel', 0.2]);
+  assert.equal(e.json.uitslag.wachtTot, klok + 60 * S, 'wachttijd vanaf de klok van de server');
+  // de wachttijd loopt niet af door de browserklok
+  klok += 3 * S;
+  const b = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid(), nu: morgen } });
+  assert.deepEqual([b.status, b.json.code], [429, 'wacht']);
+  assert.equal(await openTickets(id), 0);
+});
+
+test('tabblad dicht: tickets-af rondt na 15 minuten af met s = 0,2, via de planner met een slot', async () => {
+  const id = await account({ klussen: 10 });
+  const a = await start(id, 'bedelen');
+  const p = planner.maak(ctx, { taken: [ticketsAf] });
+  klok += 14 * MIN;
+  let r = await p.draai('tickets-af');
+  assert.equal(r.gedraaid, true);
+  assert.equal((await ticket(a.json.ticket)).status, 'open');
+
+  klok += MIN + S;
+  // twee keer tegelijk: één run (slot), één afronding
+  const [x, y] = await Promise.all([p.draai('tickets-af'), planner.maak(ctx, { taken: [ticketsAf] }).draai('tickets-af')]);
+  assert.equal([x, y].filter(z => z.gedraaid).length >= 1, true);
+  const t = await ticket(a.json.ticket);
+  assert.equal(t.status, 'verlopen');
+  assert.equal(Number(t.s), 0.2);
+  const u = JSON.parse(t.uitslag);
+  assert.equal(u.telt, 'weggelopen');
+  assert.equal(u.oordeel, 'Slordig');
+  assert.equal((await regels(id, 'klus_xp')).length, 1);
+  const kv = await db.q("SELECT v FROM server_kv WHERE k = 'taak:tickets-af'");
+  assert.equal(kv.length, 1);
+  assert.equal(JSON.parse(kv[0].v).ok, true);
+  // nog een run: niets meer te doen
+  r = await p.draai('tickets-af');
+  assert.deepEqual(r.uit, { gevonden: 0, afgerond: 0, fouten: 0 }, 'alle oude tickets zijn dicht');
+  // het einde van de speler daarna: de bewaarde uitslag
+  const e = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, perfect(MG.stand('talk', a.json.mg))) });
+  assert.equal(e.json.al, true);
+  assert.equal(e.json.uitslag.telt, 'weggelopen');
+  assert.equal((await regels(id, 'klus_xp')).length, 1);
+  assert.ok((await tegoed.afstem(db, id)).ok);
+  // de planner laadt tickets-af uit de map
+  assert.deepEqual(planner.laadTaken().map(t2 => t2.naam), ['tickets-af']);
+});
+
+test('overslaan: kans −6, buit × 0,80, XP × 0,9; pechbuffer na twee keer mis; weggestuurd geeft dubbele wachttijd', async () => {
+  const id = await account({ klussen: 10 });
+  const k = MIS.klus('bedelen');
+  worpen.push(0.99);                                         // mislukt, straat rang 0: weggestuurd of boete
+  worpen.push(0.99);                                         // geen boete (30%)
+  const a = await overslaan(id, 'bedelen');
+  assert.equal(a.status, 200);
+  assert.equal(a.json.uitslag.overslaan, true);
+  assert.equal(a.json.uitslag.s, null);
+  assert.equal(a.json.uitslag.kans, k.kans - 6);
+  assert.equal(a.json.uitslag.gelukt, false);
+  assert.equal(a.json.uitslag.weggestuurd, true);
+  assert.equal(a.json.uitslag.cel, null);
+  assert.equal(a.json.uitslag.wachtTot, klok + 2 * 60 * S, 'weggestuurd: wachttijd × 2');
+  assert.equal(a.json.bronnen.energie, 180 - k.en);
+  assert.equal((await ticket(a.json.uitslag.ticket)).status, 'klaar');
+  assert.equal((await ticket(a.json.uitslag.ticket)).spel, null);
+
+  klok += 2 * MIN;
+  worpen.push(0.99, 0.0);                                    // mislukt, boete (30% kans)
+  const b = await overslaan(id, 'bedelen');
+  assert.equal(b.json.uitslag.gelukt, false);
+  assert.equal(b.json.uitslag.boete, 0, 'boete zonder zwart in je zak is 0');
+  assert.equal(b.json.uitslag.weggestuurd, false);
+  assert.equal(b.json.uitslag.wachtTot, klok + 60 * S);
+
+  klok += MIN;
+  worpen.push(0.0, 0.0);                                     // gelukt, laagste buit
+  const h = (await bron.bekijk(db, id, klok)).hitte.w;
+  const c = await overslaan(id, 'bedelen');
+  assert.equal(c.json.uitslag.pech, true);
+  const zonderPech = K.kans({ klus: k, rang: 0, hitte: h, misOpRij: 0, klusNr: 13, overslaan: true });
+  assert.equal(c.json.uitslag.kans, Math.round((zonderPech + 6) * 10) / 10, 'pechbuffer +6 na twee keer mis');
+  assert.equal(c.json.uitslag.gelukt, true);
+  assert.equal(c.json.uitslag.buit, E.centen(k.lo * 0.8));
+  assert.equal(c.json.uitslag.xp, Math.round(k.xp * 0.9));
+  assert.equal((await db.q("SELECT * FROM vaardigheid WHERE account_id = ? AND soort = 'vak'", [id])).length, 0, 'overslaan telt niet voor vakmanschap');
+  assert.ok((await tegoed.afstem(db, id)).ok);
+});
+
+test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg vooraf; aangifte; geweld kost gezondheid', async () => {
+  // zachte start: kraak op klus 6, opgepakt kan niet
+  const nieuw = await account({ xp: 330, klussen: 5 });
+  await geef(nieuw, 'zwart', 10000);
+  worpen.push(0.99);
+  const z = await overslaan(nieuw, 'autokraak');
+  assert.equal(z.json.uitslag.gelukt, false);
+  assert.equal(z.json.uitslag.nieuw, true);
+  assert.equal(z.json.uitslag.opgepakt, false);
+  assert.equal(z.json.uitslag.cel, null);
+
+  // na tien klussen: opgepakt, cel volgens de formule, 5% beslag op het zwart in je zak
+  const id = await account({ xp: 330, klussen: 10 });
+  await geef(id, 'zwart', 10000);
+  const k = MIS.klus('autokraak');
+  const a = await start(id, 'autokraak');
+  const st = MG.stand('lock', a.json.mg);
+  klok += st.minDuurMs + S;
+  worpen.push(0.99, 0.0);                                    // mislukt, opgepakt
+  const e = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, perfect(st)) });
+  assert.equal(e.status, 200);
+  const u = e.json.uitslag;
+  assert.equal(u.gelukt, false);
+  assert.equal(u.opgepakt, true);
+  assert.equal(u.cel.beslag, 500);
+  const hitte = K.hitte({ klus: k, s: u.s, gelukt: false });
+  const duurS = k.cel * 60 * (1 + hitte / 200);
+  assert.equal(u.cel.duurS, Math.round(duurS));
+  assert.ok(Math.abs(e.json.bronnen.cel.tot - (klok + duurS * S)) <= 1);
+  assert.equal(e.json.tegoed.zwart, 9500);
+  klok += 2 * MIN;
+  assert.deepEqual([(await start(id, 'envelop')).json.code], ['in_cel']);
+
+  // smokkel: inleg vooraf van het zwart; zonder genoeg zwart geen ticket
+  const sm = await account({ xp: 330, klussen: 10 });
+  const env = MIS.klus('envelop');
+  const geen = await start(sm, 'envelop');
+  assert.deepEqual([geen.status, geen.json.code], [409, 'te_weinig']);
+  assert.equal((await bron.bekijk(db, sm, klok)).energie.w, 180 + 2, 'geen energie eraf');
+  await geef(sm, 'zwart', env.inleg);
+  klok += 3 * S;
+  const ok = await start(sm, 'envelop');
+  assert.equal(ok.status, 200);
+  assert.equal(ok.json.tegoed.zwart, 0);
+  assert.deepEqual((await regels(sm, 'klus_inleg')).map(r => Number(r.bedrag)), [-env.inleg]);
+
+  // fraude: aangifte in plaats van cel
+  const fr = await account({ xp: 190, klussen: 10 });
+  worpen.push(0.99);
+  const t = await overslaan(fr, 'tikkie');
+  assert.equal(t.json.uitslag.cel, null);
+  assert.equal(t.json.uitslag.aangifte.bedrag, MIS.klus('tikkie').boete);
+  assert.equal(t.json.uitslag.aangifte.tot, klok + 24 * 3600 * S);
+  const j = (await db.q('SELECT aangiftes FROM justitie WHERE account_id = ?', [fr]))[0];
+  assert.equal(JSON.parse(j.aangiftes).length, 1);
+
+  // geweld: −15 gezondheid bij mislukken
+  const gw = await account({ xp: 1000, klussen: 10 });
+  worpen.push(0.99, 0.99);                                   // mislukt, niet opgepakt
+  const g = await overslaan(gw, 'snackbar');
+  assert.equal(g.json.uitslag.gezondheid, -15);
+  assert.equal(g.json.bronnen.gezondheid, 85);
+  for (const x of [nieuw, id, sm, fr, gw]) assert.ok((await tegoed.afstem(db, x)).ok);
+});
+
+test('tienduizend gesimuleerde klussen per klus op een vast zaad: slaagkans binnen vier standaardfouten van de formule', () => {
+  const r = MG.rng(20261210);
+  const N = 10000;
+  for (const k of MIS.KLUSSEN) {
+    let gelukt = 0, verwacht = 0, variantie = 0, buitTe = 0;
+    for (let i = 0; i < N; i++) {
+      const sp = {
+        rang: Math.min(19, k.rang + Math.floor(r() * 5)), stap: 1 + Math.floor(r() * 5), sterren: Math.floor(r() * 6),
+        training: r() * 10, hitte: r() * 80, hp: 20 + r() * 80, misOpRij: Math.floor(r() * 3), klusNr: 1 + Math.floor(r() * 20)
+      };
+      const inv = r() < 0.15 ? { overslaan: true } : { s: r() };
+      const kans = K.kans(Object.assign({ klus: k, gezondheid: sp.hp, s: inv.s, overslaan: inv.overslaan }, sp));
+      const p = kans / 100;
+      const u = klus.reken(k, sp, inv, r);
+      if (u.gelukt) gelukt++;
+      if (u.buit > k.hi * K.G.BUIT_MAX) buitTe++;
+      assert.equal(u.kans, kans);
+      verwacht += p;
+      variantie += p * (1 - p);
+    }
+    const se = Math.sqrt(variantie);
+    assert.ok(Math.abs(gelukt - verwacht) <= 4 * se, `${k.id}: ${gelukt} gelukt, verwacht ${verwacht.toFixed(1)} ± ${se.toFixed(1)}`);
+    assert.equal(buitTe, 0);
+  }
+});
+
+test('de dobbelsteen van de server: crypto, gelijkmatig in [0, 1)', () => {
+  let som = 0;
+  for (let i = 0; i < 2000; i++) { const u = klus.veiligeWorp(); assert.ok(u >= 0 && u < 1); som += u; }
+  assert.ok(Math.abs(som / 2000 - 0.5) < 0.03);
+  assert.equal(klus.vakSterren(4), 0);
+  assert.equal(klus.vakSterren(5), 1);
+  assert.equal(klus.vakSterren(250), 5);
+  assert.equal(GRENS.KLUS_WEGLOPEN_S, 0.2);
+});

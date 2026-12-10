@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<title>Onderwereld</title>
+<!-- Sjabloon van /game (M1-01, ontwerp 02 §2.4). server/routes/spel.js vult {{NONCE}} en {{OPSTART}} per verzoek in;
+     de bundels en APP_VER bij het opstarten (server/lib/sjabloon.js). Strikte CSP: geen script zonder bestand, geen
+     inline handler. Zes verzoeken tot een speelbaar scherm: deze HTML, 2 scripts, 1 stylesheet, 2 fonts. De preloads
+     gebruiken precies het adres uit 01-fonts.css, anders haalt de browser een font twee keer. -->
+<link rel="icon" href="data:,">
+<link rel="preload" href="/fonts/bitter-nl-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{CSS:klik}}">
+<style nonce="{{NONCE}}">
+/* Alleen het geraamte en de noodmelding: die moeten er staan voordat een bundel draait. De rest komt uit de bundel. */
+#opstartfout{position:fixed;inset:auto 0 0 0;padding:var(--s-4);background:var(--vlak);color:var(--tekst);border-top:1px solid var(--rand);
+  opacity:0;animation:ow-noodmelding 1ms linear 10s forwards}
+html[data-gestart] #opstartfout:not(.aan){display:none}
+#opstartfout.aan{animation:none;opacity:1}
+@keyframes ow-noodmelding{to{opacity:1}}
+#balk{padding:var(--s-3) var(--s-4);background:var(--vlak-2);border-bottom:1px solid var(--rand)}
+#meldingen{position:fixed;inset:auto var(--s-4) var(--s-4) auto;display:flex;flex-direction:column;gap:var(--s-2);max-inline-size:min(360px,calc(100vw - 32px))}
+#meldingen p{padding:var(--s-3);background:var(--vlak-2);border:1px solid var(--rand);border-radius:var(--r-s)}
+#pagina{padding:var(--s-4);max-inline-size:var(--inhoud-max);margin-inline:auto}
+#pagina:focus{outline:none}
+.knop{display:inline-flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak,44px);padding:0 var(--s-4);border:1px solid var(--rand);border-radius:var(--r-s);background:var(--vlak-2);transition:transform var(--d-snel,90ms) ease-out,opacity var(--d-snel,90ms) ease-out}
+.knop:active{transform:scale(.97)}
+[aria-busy="true"]{opacity:.55;cursor:progress}
+</style>
+<script src="{{JS:kern}}" defer></script>
+<script src="{{JS:klik}}" defer></script>
+</head>
+<body>
+<div id="balk" role="status" hidden></div>
+<main id="pagina" tabindex="-1"><p>Het spel wordt geladen.</p></main>
+<div id="meldingen" aria-live="polite"></div>
+<div id="opstartfout" role="alert">Het spel kon niet starten. <a href="">Opnieuw proberen</a></div>
+<script type="application/json" id="opstart" nonce="{{NONCE}}">{{OPSTART}}</script>
+</body>
+</html>

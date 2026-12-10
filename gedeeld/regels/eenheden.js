@@ -25,7 +25,8 @@
   var X_GROEI = 1.12;
   var UUR_ENERGIE = 60;       // U(r) = 60 × W(r)
   var DAG_ENERGIE = 1000;     // I(r) = 1.000 × W(r)
-  var PLAFOND_CENT = 1e17;    // hoogste saldo (D22)
+  var PLAFOND_CENT = 1e15;    // hoogste saldo per rekening (D22; besluit van de groepseigenaar, ruim binnen 2^53)
+  var STARTGELD_W = 10;       // startgeld: 10 × W(0) = € 100 contant zwart bij registreren (D102)
 
   function rang(r) {
     if (typeof r !== 'number' || !Number.isInteger(r) || r < 0 || r >= RANGEN) {
@@ -53,6 +54,9 @@
 
   function isCent(x) { return Number.isSafeInteger(x) && Math.abs(x) <= PLAFOND_CENT; }
 
+  // Startgeld in hele centen (D102): gelijk voor iedereen, ook voor leden (FEITEN §3).
+  var STARTGELD_CENT = centen(STARTGELD_W * W_BASIS);
+
   return {
     RANGEN: RANGEN,
     W_BASIS: W_BASIS,
@@ -61,6 +65,8 @@
     UUR_ENERGIE: UUR_ENERGIE,
     DAG_ENERGIE: DAG_ENERGIE,
     PLAFOND_CENT: PLAFOND_CENT,
+    STARTGELD_W: STARTGELD_W,
+    STARTGELD_CENT: STARTGELD_CENT,
     rang: rang,
     W: W,
     U: U,

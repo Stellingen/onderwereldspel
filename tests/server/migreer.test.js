@@ -89,7 +89,7 @@ test('schema laadt foutloos in een lege database en tweede keer is niets te doen
     assert.match((await kol('casino_zaad')).get('soort'), /'volgend','actief','onthuld'/);
   });
 
-  await t.test('beperkingen werken: centen tot 1e17, geboren op dag 1, unieke straatnaam, kleur per ronde', async () => {
+  await t.test('beperkingen werken: centen tot 1e15 (migratie 011), geboren op dag 1, unieke straatnaam, kleur per ronde', async () => {
     const q = (sql, p) => db.pool.query(sql, p);
     const account = async (naam, extra = {}) => {
       const v = Object.assign({ naam, naam_klein: naam.toLowerCase(), straatnaam: naam, straatnaam_sleutel: naam.toLowerCase(),
@@ -102,8 +102,8 @@ test('schema laadt foutloos in een lege database en tweede keer is niets te doen
     await assert.rejects(account('jan_1', { straatnaam_sleutel: 'piet_7' }), /Duplicate/, 'straatnaam_sleutel uniek');
     await assert.rejects(account('kees_2', { straatnaam_sleutel: 'kees_2', geboren: '2000-03-15' }), /CONSTRAINT|check/i, 'geboren op dag 1');
 
-    await q('INSERT INTO tegoed SET account_id = ?, zwart = ?, bank = ?, bijgewerkt_op = NOW(3)', [a, '100000000000000000', '0']);
-    await assert.rejects(q('UPDATE tegoed SET zwart = zwart + 1 WHERE account_id = ?', [a]), /CONSTRAINT|check/i, 'plafond 1e17 cent');
+    await q('INSERT INTO tegoed SET account_id = ?, zwart = ?, bank = ?, bijgewerkt_op = NOW(3)', [a, '1000000000000000', '0']);
+    await assert.rejects(q('UPDATE tegoed SET zwart = zwart + 1 WHERE account_id = ?', [a]), /CONSTRAINT|check/i, 'plafond 1e15 cent');
     await assert.rejects(q('UPDATE tegoed SET bank = -1 WHERE account_id = ?', [a]), /CONSTRAINT|check|range/i, 'nooit onder nul');
 
     const sessie = crypto.randomBytes(32);

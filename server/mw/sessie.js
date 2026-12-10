@@ -11,7 +11,8 @@
 //
 // Afspraak met andere pakketten (deze namen blijven):
 //   maakSessie(db, {accountId, soort, req})       → {token, id, verloopt_op}
-//   zoekSessie(db, token, soort)                   → {sessie, account} of null (verlopen of stil te lang: weggegooid)
+//   zoekSessie(db, token, soort)                   → {sessie, account} of null (verlopen of stil te lang: weggegooid);
+//                                                    account heeft ook profiel_publiek en gemaakt_op (voor /api/me van het verhaal)
 //   trekIn(db, token)                              een sessie weg
 //   trekAllesIn(db, accountId, {soorten, behalve}) alle sessies van een account weg (behalve: sessie-id als Buffer)
 //   leesCookieToken(req, soort, config) · leesBearer(req) · zetCookie(res, soort, token, config) · wisCookie(res, soort, config)
@@ -101,8 +102,9 @@ async function maakSessie(db, { accountId, soort, req, verbinding }) {
   return { token, id, verloopt_op: verloopt };
 }
 
+// a.gemaakt_op krijgt een eigen naam: s.gemaakt_op (van de sessie) staat in dezelfde rij
 const ACCOUNT_VELDEN = `a.id, a.naam, a.straatnaam, a.status, a.ban_reden, a.rol, a.tier, a.tier_tot, a.apparaat, a.verdacht,
-  a.geboren, a.totp_geheim IS NOT NULL AS heeft_totp`;
+  a.geboren, a.totp_geheim IS NOT NULL AS heeft_totp, a.profiel_publiek, a.gemaakt_op AS a_gemaakt_op`;
 
 async function zoekSessie(db, token, soort, nu = Date.now()) {
   if (!token || !TOKEN.test(token) || !DUUR[soort]) return null;
@@ -124,7 +126,7 @@ async function zoekSessie(db, token, soort, nu = Date.now()) {
     account: {
       id: r.id, naam: r.naam, straatnaam: r.straatnaam, status: r.status, ban_reden: r.ban_reden, rol: r.rol,
       tier: +r.tier || 0, tier_tot: r.tier_tot, apparaat: r.apparaat, verdacht: !!r.verdacht, geboren: r.geboren,
-      heeft_totp: !!r.heeft_totp
+      heeft_totp: !!r.heeft_totp, profiel_publiek: !!r.profiel_publiek, gemaakt_op: r.a_gemaakt_op
     }
   };
 }

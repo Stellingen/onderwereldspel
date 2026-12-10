@@ -1,8 +1,8 @@
 'use strict';
 // CSRF (M0-06, 02 §8.1, advies 02-techniek/03 M3, 08-website/09 §3.7).
 // Op alles behalve GET, HEAD en OPTIONS:
-//   1. Sec-Fetch-Site moet same-origin zijn; zonder die kop moet Origin gelijk zijn aan de site (OW_SITE_URL of SITE_URL,
-//      lokaal zonder instelling: dezelfde host als het verzoek). Zonder beide: geweigerd.
+//   1. Sec-Fetch-Site moet same-origin zijn; zonder die kop moet Origin gelijk zijn aan de site (config.siteUrls, uit
+//      OW_SITE_URL in server/config.js; lokaal zonder instelling: dezelfde host als het verzoek). Zonder beide: geweigerd.
 //   2. de kop X-OW: 1 (dwingt bij een ander domein een preflight af, en die staan we niet toe) en, als er een lijf is,
 //      Content-Type application/json. Een POST zonder lijf (zoals POST /api/verhaal/sleutel) hoeft geen type te hebben.
 // Uitzonderingen:
@@ -19,22 +19,25 @@ const FORMULIER = new Set();
 
 const GEWEIGERD = { fout: 'Dit verzoek is geweigerd. Laad de pagina opnieuw en probeer het nog eens.', code: 'csrf' };
 
-function siteOrigins(env = process.env) {
-  return String(env.OW_SITE_URL || env.SITE_URL || '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
-}
-
-function zelfdeSite(req, origins) {
-  const site = req.get('sec-fetch-site');
-  if (site) return site === 'same-origin';
-  const origin = req.get('origin');
-  if (!origin || origin === 'null') return false;
+function eigenOrigin(origin, req, origins) {
   if (origins.length) return origins.includes(origin);
   // geen site ingesteld (lokaal): Origin moet bij de host van dit verzoek horen
   try { return new URL(origin).host === req.get('host'); } catch (e) { return false; }
 }
 
-function maakCsrf(env = process.env) {
-  const origins = siteOrigins(env);
+// Sec-Fetch-Site same-origin, of zonder die kop een eigen Origin. Staat er naast Sec-Fetch-Site toch een Origin, dan
+// moet die ook kloppen (een echte browser stuurt nooit een andere; iets wat dat wel doet, weigeren we).
+function zelfdeSite(req, origins) {
+  const site = req.get('sec-fetch-site');
+  const origin = req.get('origin');
+  if (site) return site === 'same-origin' && (!origin || origin === 'null' || eigenOrigin(origin, req, origins));
+  if (!origin || origin === 'null') return false;
+  return eigenOrigin(origin, req, origins);
+}
+
+// config = de bevroren config van server/config.js; zonder config (of zonder siteUrls) geldt de host van het verzoek
+function maakCsrf(config) {
+  const origins = (config && config.siteUrls) || [];
   return function csrf(req, res, next) {
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
     if (VRIJ.has(req.path)) return next();
