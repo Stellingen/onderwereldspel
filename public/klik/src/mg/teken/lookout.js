@@ -31,6 +31,7 @@
   const KOZIJN = ['#C9C2B0', '#8F8977', '#5F5A4C', '#EDE8DA'];
   const BINNEN = '#081013', LAMP = '#6B4E1C';
   const UIT = { precies: K.geld, raak: K.geld, fout: K.gezocht, vroeg: K.gezocht, laat: K.gezocht, tijd: K.gezocht };
+  // tekst-check: uitzondering aanhalingsteken lettertypenamen voor het canvas, geen spelerstekst
   const FONT = '"Schibsted Grotesk", "SG-fb", system-ui, sans-serif';
   const BUSTE = 128;                          // maat van een buste in spel-eenheden
 

@@ -27,6 +27,7 @@
     geld: '#8EE3A8', gezocht: '#F7716A', gracht: '#2E6B58', grachtLicht: '#4E9C80'
   };
   const GOED_VLAK = '#1F4A35', FOUT_VLAK = '#5A2422';
+  // tekst-check: uitzondering aanhalingsteken lettertypenamen voor het canvas, geen spelerstekst
   const FONT = '"Schibsted Grotesk", "SG-fb", system-ui, sans-serif';
 
   // maten (spel-eenheden)

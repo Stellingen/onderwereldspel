@@ -55,18 +55,18 @@
         ['Ik bel over de scooter. Is hij er nog?', 'Ja, hij staat hier. Wil je komen kijken?', ['Welke scooter?', 'Misschien. Hoeveel heb je?']],
         ['Waarom is hij zo goedkoop?', 'Ik ga verhuizen en wil er snel vanaf.', ['Vraag niet zoveel.', 'Goedkoop? Hij is juist duur.']],
         ['Heb je de papieren erbij?', 'Ja, en de reservesleutel ook.', ['Papieren zijn voor watjes.', 'Die komen later wel.']],
-        ['Kan ik er eerst een rondje op rijden?', 'Tuurlijk, als je even je rijbewijs laat zien.', ['Nee, kopen of wegwezen.', 'Rijden? Hij rijdt niet.']],
+        ['Kan ik er eerst een rondje op rijden?', 'Tuurlijk, als je even je rijbewijs laat zien.', ['Eerst betalen, dan rijden.', 'Rijden? Hij rijdt niet.']],
         ['Morgen om acht uur goed?', 'Prima, ik zet hem voor de deur.', ['Nu meteen of nooit.', 'Acht uur is te vroeg, doe drie uur in de nacht.']]
       ]
     },
     klant: {
       wie: 'Klant', goed: ['De toon wordt rustiger', 'Dat helpt'], fout: ['De toon wordt bozer', 'Nu komt er een klacht'],
       beurten: [
-        ['Waar blijft mijn bestelling? Al drie weken!', 'Wat vervelend. Ik zoek het meteen voor je uit.', ['Weet ik veel.', 'Geduld is een schone zaak.']],
+        ['Waar blijft mijn bestelling? Al drie weken.', 'Wat vervelend. Ik zoek het meteen voor je uit.', ['Weet ik veel.', 'Geduld is een schone zaak.']],
         ['De bezorger kent mijn adres niet.', 'Dat klopt, er was een storing. Hij staat nu goed.', ['Welk adres?', 'Dan woon je verkeerd.']],
         ['Ik wil mijn geld terug.', 'Dat mag. Je krijgt het binnen veertien dagen.', ['Geld terug? Nee hoor.', 'Dat kan nooit.']],
         ['Jullie zijn gewoon niet te vertrouwen.', 'Ik snap dat je boos bent. Je krijgt korting op de volgende.', ['En jij bent een zeur.', 'Bewijs het maar.']],
-        ['Ik bel morgen nog een keer.', 'Goed. Vraag dan naar mij, dan weet ik ervan.', ['Liever niet.', 'Wij zijn morgen weg.']]
+        ['Ik bel morgen nog een keer.', 'Goed. Vraag dan naar mij, dan weet ik ervan.', ['Liever niet.', 'Morgen zijn we weg.']]
       ]
     },
     afspraak: {
@@ -83,10 +83,10 @@
       wie: 'Bank', goed: ['Dat klinkt normaal', 'Het wordt rustig genoteerd'], fout: ['Er wordt iets genoteerd', 'Dat wekt argwaan'],
       beurten: [
         ['Spreek ik met de rekeninghouder?', 'Ja, dat ben ik. Waar gaat het over?', ['Nee, nooit van gehoord.', 'Welke rekening?']],
-        ['Er kwam gisteren € 2.400 binnen. Van wie?', 'Van een vriend, voor mijn oude scooter.', ['Geen idee, zomaar.', 'Dat gaat u niks aan.']],
-        ['Het is meteen contant opgenomen. Door u?', 'Ja, ik heb er een nieuwe mee betaald.', ['Nee, door een kennis van me.', 'Dat weet ik niet meer.']],
-        ['Heeft iemand anders uw pas?', 'Nee, die zit gewoon in mijn portemonnee.', ['Even een vriend, heel kort.', 'Mag dat niet dan?']],
-        ['Dan sluit ik het af. Nog vragen?', 'Nee, dank u. Fijn dat u even belde.', ['Ja, waarom bellen jullie mij?', 'Sluit maar niks af.']]
+        ['Er kwam gisteren €\u00a02.400 binnen. Van wie?', 'Van een vriend, voor mijn oude scooter.', ['Geen idee, zomaar.', 'Dat gaat je niks aan.']],
+        ['Het is meteen contant opgenomen. Door jou?', 'Ja, ik heb er een nieuwe mee betaald.', ['Nee, door een kennis van me.', 'Dat weet ik niet meer.']],
+        ['Heeft iemand anders je pas?', 'Nee, die zit gewoon in mijn portemonnee.', ['Even een vriend, heel kort.', 'Mag dat niet dan?']],
+        ['Dan sluit ik het af. Nog vragen?', 'Nee, dank je. Fijn dat je even belde.', ['Ja, waarom bellen jullie mij?', 'Sluit maar niks af.']]
       ]
     }
   });

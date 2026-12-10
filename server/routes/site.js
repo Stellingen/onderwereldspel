@@ -20,6 +20,9 @@
 // Een pagina-pakket (M5-T) vult een pagina met public/site/v-<naam>.js: `module.exports = function (h) { return html }`,
 // met h = { pagina, T, f, vul, tekst, html, esc, knop, icoon, banner, blok, verder, hulp } (zie maakHulpjes). Zonder
 // dat bestand rendert deze route de startpagina uit 00/01 en elke tab als lege, werkende pagina (banner en slot).
+// Een view mag ook `meta(h)` geven ({titel, beschrijving, alt}, als het tekstbestand geen voor_zoekmachines heeft) en
+// `zoek(h, term)` (dezelfde pagina met zoekresultaten, voor GET <pad>?z=… zonder script; /hulp).
+// VOET: de pagina’s uit de voet zonder tab (spelregels, privacy, voorwaarden, cookies, toegankelijkheid, nieuws, contact).
 //
 // Open punten (eigenaar, jurist, ontwerp 01) laten buiten productie het element weg waar ze in staan; in productie start
 // de server niet zolang er één in een gerenderde pagina staat (ontwerp 08 §4).
@@ -56,6 +59,23 @@ const TABS = [
 // De routetabel. index: mag in zoekmachines (sitemap komt met M5-09). kruimel: pad onder Onderwereld.
 const PAGINAS = [{ naam: 'start', pad: '/', tekst: 'start', tab: null, index: true }]
   .concat(TABS.map(t => ({ naam: t.naam, pad: t.pad, tekst: t.tekst, tab: t.naam, index: true, kruimel: [t.naam] })));
+
+// Pagina’s uit de voet, zonder eigen tab (M5-08; /contact als tekst zonder formulier tot M5-07 er v-contact.js van maakt).
+// view: public/site/v-<view>.js rendert de pagina (krijgt deze regel als h.pagina); kleur: de tabkleur (data-tab) van de pagina.
+// Nieuwsberichten: één pagina per bestand in content/nieuws/ (<slug>.md → /nieuws/<slug>).
+const NIEUWS_MAP = path.join(__dirname, '..', '..', 'content', 'nieuws');
+const VOET = [
+  { naam: 'contact', pad: '/contact', tekst: 'contact', view: 'juridisch', kleur: 'hulp' },
+  { naam: 'spelregels', pad: '/spelregels', tekst: 'spelregels', view: 'juridisch' },
+  { naam: 'privacy', pad: '/privacy', tekst: 'privacy', view: 'juridisch' },
+  { naam: 'voorwaarden', pad: '/voorwaarden', tekst: 'voorwaarden', view: 'juridisch' },
+  { naam: 'cookies', pad: '/cookies', tekst: 'cookies', view: 'juridisch' },
+  { naam: 'toegankelijkheid', pad: '/toegankelijkheid', tekst: 'cookies', view: 'juridisch' },
+  { naam: 'nieuws', pad: '/nieuws', tekst: 'nieuws', view: 'nieuws' }
+].concat((fs.existsSync(NIEUWS_MAP) ? fs.readdirSync(NIEUWS_MAP) : []).filter(f => /^[a-z0-9-]+\.md$/.test(f)).sort()
+  .map(f => ({ naam: 'nieuws-' + f.slice(0, -3), pad: '/nieuws/' + f.slice(0, -3), tekst: 'nieuws', view: 'nieuws', slug: f.slice(0, -3) })))
+  .map(p => Object.assign({ tab: null, index: true }, p));
+const ALLE = PAGINAS.concat(VOET);
 
 // Oude en andere adressen: altijd één stap (ontwerp 08 §1, advies 08-website/03 §3.4 punt 4).
 const OUD = {
@@ -347,25 +367,39 @@ module.exports = function site(app, ctx) {
       VOET: voet(h)
     };
     const paginas = new Map();
-    for (const p of PAGINAS) {
+    for (const p of ALLE) {
       const tekstPagina = T.pagina(p.tekst);
-      const zoek = tekstPagina.zoek || eersteBlok(tekstPagina, 'voor_zoekmachines') || {};
+      const viewBestand = path.join(SITE, `v-${p.view || p.naam}.js`);
+      const view = fs.existsSync(viewBestand) ? require(viewBestand) : null;
+      const hp = Object.assign({ pagina: p }, h);
+      // een view mag zelf titel, beschrijving en alt geven (view.meta), voor pagina’s zonder blok voor_zoekmachines
+      const meta = view && view.meta ? view.meta(hp) : null;
+      const zoek = meta || tekstPagina.zoek || eersteBlok(tekstPagina, 'voor_zoekmachines') || {};
       const titel = h.tekst(zoek.titel);
       const beschrijving = h.tekst(zoek.beschrijving);
       if (!titel || !beschrijving) throw new Error(`site: ${p.pad} heeft geen titel of beschrijving`);
-      const altBlok = tekstPagina.zoek ? tekstPagina.zoek : (tekstPagina.voor_zoekmachines.blokken.find(b => b.alt) || {});
-      const viewBestand = path.join(SITE, `v-${p.naam}.js`);
-      const view = fs.existsSync(viewBestand) ? require(viewBestand) : null;
-      const main = view ? view(Object.assign({ pagina: p }, h)) : (p.naam === 'start' ? renderStart(h) : renderTab(h, TABS.find(t => t.naam === p.naam)));
-      const html = sj.vul(Object.assign({}, vast, {
-        TAB: p.tab || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving),
-        OG_ALT: escH(h.tekst(altBlok.alt || '') || titel), CANONICAL: escH((siteUrl || '') + p.pad),
-        ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main
-      }));
-      if (/\{[a-z_][a-z0-9_]*\}|\[\[|\bundefined\b|\bNaN\b/.test(html.replace(/<style>[\s\S]*?<\/style>/, ''))) {
-        throw new Error(`site: ${p.pad} heeft een plaatshouder of undefined in de html`);
+      const altBlok = meta || (tekstPagina.zoek ? tekstPagina.zoek : (((tekstPagina.voor_zoekmachines || {}).blokken || []).find(b => b.alt) || {}));
+      const vulPagina = main => {
+        const html = sj.vul(Object.assign({}, vast, {
+          TAB: p.tab || p.kleur || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving),
+          OG_ALT: escH(h.tekst(altBlok.alt || '') || titel), CANONICAL: escH((siteUrl || '') + p.pad),
+          ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main
+        }));
+        if (/\{[a-z_][a-z0-9_]*\}|\[\[|\bundefined\b|\bNaN\b/.test(html.replace(/<style>[\s\S]*?<\/style>/, ''))) {
+          throw new Error(`site: ${p.pad} heeft een plaatshouder of undefined in de html`);
+        }
+        return html;
+      };
+      const main = view ? view(hp) : (p.naam === 'start' ? renderStart(h) : renderTab(h, TABS.find(t => t.naam === p.naam)));
+      const b = maakBestand(p.naam, 'html', vulPagina(main));
+      // zoeken zonder script (M5-T /hulp, ontwerp 08 §10): GET <pad>?z=… rendert de pagina opnieuw met view.zoek(h, term)
+      if (view && view.zoek) {
+        b.zoek = term => {
+          const ruw = Buffer.from(vulPagina(view.zoek(hp, term)));
+          return { ruw, gz: zlib.gzipSync(ruw, { level: 6 }), br: zlib.brotliCompressSync(ruw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }),
+            hash: crypto.createHash('sha256').update(ruw).digest('hex').slice(0, 10), type: b.type };
+        };
       }
-      const b = maakBestand(p.naam, 'html', html);
       paginas.set(p.pad, Object.assign(b, { pagina: p, titel, beschrijving }));
     }
     if (openGezien.size) log.info('site: open punten weggelaten (buiten productie)', { aantal: openGezien.size });
@@ -382,7 +416,7 @@ module.exports = function site(app, ctx) {
 
   // ---- doorverwijzingen
   const naarSite = (req, pad) => (productie && siteUrl ? siteUrl + pad : pad);
-  const BEKEND = new Set(PAGINAS.map(p => p.pad).concat(Object.keys(OUD)));
+  const BEKEND = new Set(ALLE.map(p => p.pad).concat(Object.keys(OUD)));
 
   // productie: elke andere host dan de eigen site (Railway-adres, www.) gaat naar SITE_URL, voor de sitepagina’s
   function eigenHost(req) {
@@ -408,7 +442,7 @@ module.exports = function site(app, ctx) {
 
   // ---- de pagina’s
   const asyncR = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
-  app.get(PAGINAS.map(p => p.pad), asyncR(async (req, res, next) => {
+  app.get(ALLE.map(p => p.pad), asyncR(async (req, res, next) => {
     if (req.path === '/') {
       // BOUWPLAN §3.2 punt 7 (staat ook in routes/verhaal.js, die eerder laadt)
       if (req.query.login === '1') {
@@ -425,11 +459,19 @@ module.exports = function site(app, ctx) {
       'Content-Security-Policy': klaar.csp, 'Content-Language': 'nl', 'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Robots-Tag': productie ? ROBOTS_INDEX : 'noindex, nofollow'
     });
+    // zoeken zonder script: een eigen antwoord per zoekterm, nooit in een zoekmachine
+    const term = typeof req.query.z === 'string' ? req.query.z.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
+    if (b.zoek && term) {
+      res.set('X-Robots-Tag', 'noindex, nofollow');
+      return stuurBuffer(req, res, b.zoek(term), 'private, no-cache');
+    }
     stuurBuffer(req, res, b, 'no-cache');
   }));
 };
 
 module.exports.PAGINAS = PAGINAS;
+module.exports.VOET = VOET;
+module.exports.ALLE = ALLE;
 module.exports.TABS = TABS;
 module.exports.OUD = OUD;
 module.exports.maakKern = maakKern;

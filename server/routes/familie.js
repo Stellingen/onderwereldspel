@@ -1,0 +1,390 @@
+'use strict';
+// Families op de server (M2-08, gat G2; ontwerp 01 §11 versie 2, advies 01-spel/08 §3.2 tot §3.5, FEITEN §7.6).
+//
+//   GET  /api/familie                          de twaalf families met stand, leiding en kas; je eigen lidmaatschap,
+//                                              je slagen deze periode en wat er nog uitbetaald wordt
+//   POST /api/familie/kies {familie, opdracht} lid worden (vanaf de rang van de familie; wisselen hooguit eens per 7 dagen)
+//   POST /api/familie/verlaat {opdracht}       weggaan; een stoel die je had, gaat terug naar de computerbaas
+//   POST /api/familie/slag/start {opdracht}    alleen in de oorlog (laatste 24 uur van de periode), 3 per periode, 15 energie;
+//                                              geeft het zaad, de rondes volgen daaruit (gedeeld/data/families.js)
+//   POST /api/familie/slag/eind {tikken, opdracht}   de server speelt na met hetzelfde zaad en telt de punten
+//   POST /api/familie/duel/start {opdracht}    duel om de Baas-stoel: 1 per speldag, account 7 dagen, rang Rechterhand
+//   POST /api/familie/duel/eind {tikken, opdracht}   gewonnen: de stoel is van jou als niemand je voor was, 24 uur beschermd
+//
+// Wat hier vastligt:
+//   - Eén stand voor iedereen per periode; de taak server/taken/familie-periode.js sluit hem af (precies één keer).
+//   - Nooit meer dan één Baas: de rij (familie_id, 'baas') bestaat één keer (PK) en wordt binnen de opdracht met FOR UPDATE
+//     vergrendeld; wie wint terwijl een ander net de stoel nam, krijgt 'te_laat' en de stoel blijft bij de ander.
+//   - Een slag is een puntentelling. Verliezen of er niet zijn kost niets: geen geld, geen bezit, geen lidmaatschap. Alleen
+//     wie zelf een slag begint, betaalt de energie daarvoor.
+//   - Familiekas: elke mutatie is een regel in familie_kas met het saldo erna; geld van of naar een speler is in dezelfde
+//     transactie ook een regel in zijn grootboek (familie_uit, familie_in). kasControle() rekent dat na.
+//   - Geen voordeel voor leden (VIP, High roller): niets hier hangt af van het lidmaatschap.
+//   - Sloten: tegoed van de speler (opdracht) → familie_lid → fam_stoel / familie (kas). Nooit andersom.
+//
+// Voor andere pakketten: afdracht(o, buit) binnen opdracht.voer (bijvoorbeeld na de buit van een klus) haalt 2% voor de kas.
+
+const crypto = require('crypto');
+const express = require('express');
+const FAM = require('../../gedeeld/data/families');
+const R = require('../../gedeeld/bronnen');
+const TIJD = require('../../gedeeld/tijd');
+const opdracht = require('../lib/opdracht');
+const bron = require('../lib/bron');
+const { SpelFout, rijen, getal } = require('../lib/boek');
+const { sessie } = require('../mw/sessie');
+const { vereisApparaat } = require('../mw/apparaat');
+
+const F = FAM.F;
+const json = express.json({ limit: '4kb' });
+const DAG = 864e5;
+const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
+
+function stuurFout(res, e) {
+  res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
+}
+
+// ---------------------------------------------------------------- lidmaatschap
+
+async function lidVan(c, id, slot = false) {
+  const r = await rijen(c, `SELECT account_id, familie_id, eer, klus_eer_dag, klus_eer, sinds, actief_op FROM familie_lid
+    WHERE account_id = ?${slot ? ' FOR UPDATE' : ''}`, [id]);
+  if (!r.length) return null;
+  const x = r[0];
+  return { id: Number(x.account_id), familie: x.familie_id, eer: getal(x.eer), sinds: ms(x.sinds), actief: ms(x.actief_op),
+    klusEerDag: x.klus_eer_dag ? String(x.klus_eer_dag instanceof Date ? x.klus_eer_dag.toISOString().slice(0, 10) : x.klus_eer_dag).slice(0, 10) : null,
+    klusEer: Number(x.klus_eer) };
+}
+
+function eisLid(lid) {
+  if (!lid) throw new SpelFout(409, 'geen_familie', 'Je zit nog niet bij een familie.');
+  return lid;
+}
+
+async function account(c, id) {
+  const r = await rijen(c, 'SELECT id, straatnaam, gemaakt_op, gezien_op FROM accounts WHERE id = ?', [id]);
+  if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
+  return { id, naam: r[0].straatnaam, gemaakt: ms(r[0].gemaakt_op), gezien: ms(r[0].gezien_op) };
+}
+
+// stoel vrijgeven die deze speler heeft (weggaan, wisselen)
+async function stoelVrij(c, id) {
+  await rijen(c, 'UPDATE fam_stoel SET account_id = NULL, sinds = NULL, beschermd_tot = NULL, profiel_rondes = NULL WHERE account_id = ?', [id]);
+}
+
+async function kies(o, b) {
+  const f = FAM.familie(b.familie);
+  if (!f) throw new SpelFout(400, 'ongeldig', 'Kies een familie.');
+  if (o.tegoed.rang < f.vanafRang) throw new SpelFout(403, 'rang_te_laag', 'Deze familie neemt je pas op een hogere rang aan.', { rang: f.vanafRang });
+  const lid = await lidVan(o.c, o.accountId, true);
+  if (lid && lid.familie === f.id) return { familie: f.id, al: true };
+  if (lid && lid.sinds + F.WISSELEN_MS > o.nu) {
+    throw new SpelFout(409, 'te_vroeg', 'Je kunt pas een week nadat je erbij kwam van familie wisselen.', { vanaf: lid.sinds + F.WISSELEN_MS });
+  }
+  if (lid) {
+    await stoelVrij(o.c, o.accountId);
+    await rijen(o.c, 'UPDATE familie_lid SET familie_id = ?, eer = 0, klus_eer = 0, klus_eer_dag = NULL, sinds = ?, actief_op = ? WHERE account_id = ?',
+      [f.id, new Date(o.nu), new Date(o.nu), o.accountId]);
+  } else {
+    await rijen(o.c, 'INSERT INTO familie_lid (account_id, familie_id, eer, sinds, actief_op) VALUES (?, ?, 0, ?, ?)',
+      [o.accountId, f.id, new Date(o.nu), new Date(o.nu)]);
+  }
+  return { familie: f.id, al: false };
+}
+
+async function verlaat(o) {
+  const lid = eisLid(await lidVan(o.c, o.accountId, true));
+  await stoelVrij(o.c, o.accountId);
+  await rijen(o.c, 'DELETE FROM familie_lid WHERE account_id = ?', [o.accountId]);
+  return { verlaten: lid.familie };
+}
+
+// ---------------------------------------------------------------- familiekas
+
+/*
+ * Eén regel in de kas (binnen een transactie). Vergrendelt de familie, schrijft de regel met het saldo erna en past
+ * familie.kas aan. Onder nul wordt geweigerd. opt = { accountId, grootboekId, periode, t }.
+ */
+async function kasBoek(c, familieId, bedrag, soort, opt = {}) {
+  if (!Number.isSafeInteger(bedrag) || bedrag === 0) throw new Error('kasbedrag moet een geheel getal zijn en niet 0');
+  const r = await rijen(c, 'SELECT kas FROM familie WHERE id = ? FOR UPDATE', [familieId]);
+  if (!r.length) throw new Error('onbekende familie: ' + familieId);
+  const na = getal(r[0].kas) + bedrag;
+  if (na < 0) throw new SpelFout(409, 'kas_leeg', 'Er staat niet genoeg in de familiekas.');
+  const t = new Date(opt.t || Date.now());
+  await rijen(c, `INSERT INTO familie_kas (familie_id, t, bedrag, saldo_na, soort, account_id, grootboek_id, periode)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [familieId, t, bedrag, na, soort, opt.accountId || null, opt.grootboekId || null, opt.periode == null ? null : opt.periode]);
+  await rijen(c, 'UPDATE familie SET kas = ?, bijgewerkt_op = ? WHERE id = ?', [na, t, familieId]);
+  return na;
+}
+
+/*
+ * Afdracht aan de familiekas over een buit (binnen opdracht.voer; het tegoed is vergrendeld). 2% van de buit gaat van het
+ * zwart van de speler naar de kas, 30% daarvan meteen naar omkoping. Plus eer uit klussen, begrensd per speldag.
+ * Geeft null als de speler geen familie heeft of de afdracht 0 is, anders { familie, afdracht, put, kas, eer }.
+ */
+async function afdracht(o, buit, opt = {}) {
+  const lid = await lidVan(o.c, o.accountId, true);
+  if (!lid) return null;
+  const a = FAM.afdracht(buit);
+  const dag = TIJD.dag(o.nu);
+  const eerAl = lid.klusEerDag === dag ? lid.klusEer : 0;
+  const eer = Math.max(0, Math.min(F.EER_KLUS, F.EER_KLUS_DAG - eerAl));
+  await rijen(o.c, 'UPDATE familie_lid SET eer = eer + ?, klus_eer = ?, klus_eer_dag = ?, actief_op = ? WHERE account_id = ?',
+    [eer, eerAl + eer, dag, new Date(o.nu), o.accountId]);
+  if (a.afdracht <= 0) return { familie: lid.familie, afdracht: 0, put: 0, kas: 0, eer };
+  const g = await o.boek('zwart', -a.afdracht, 'familie_uit', { ref: 'famkas:' + lid.familie, detail: { buit, deel: F.AFDRACHT, ref: opt.ref || null } });
+  if (o.tegoed) o.tegoed.zwart = g.saldo;
+  await kasBoek(o.c, lid.familie, a.afdracht, 'afdracht', { accountId: o.accountId, grootboekId: g.id, t: o.nu });
+  if (a.put > 0) await kasBoek(o.c, lid.familie, -a.put, 'omkoop', { t: o.nu });
+  return { familie: lid.familie, afdracht: a.afdracht, put: a.put, kas: a.kas, eer };
+}
+
+/*
+ * Klopt de kas met het grootboek? Per familie: familie.kas = som van familie_kas = laatste saldo_na; elke regel met een
+ * speler hoort bij precies één regel in diens grootboek met het tegengestelde bedrag en soort familie_uit (afdracht) of
+ * familie_in (uitkering); en elke grootboekregel met ref 'famkas:…' heeft zijn regel in de kas.
+ * Geeft { ok, verschillen: [...] }.
+ */
+async function kasControle(q) {
+  const verschillen = [];
+  const fam = await rijen(q, `SELECT f.id, f.kas, COALESCE(SUM(k.bedrag), 0) AS som, COUNT(k.id) AS n,
+      (SELECT k2.saldo_na FROM familie_kas k2 WHERE k2.familie_id = f.id ORDER BY k2.id DESC LIMIT 1) AS laatste
+    FROM familie f LEFT JOIN familie_kas k ON k.familie_id = f.id GROUP BY f.id, f.kas`);
+  for (const f of fam) {
+    const kas = getal(f.kas), som = getal(f.som), laatste = f.laatste == null ? 0 : getal(f.laatste);
+    if (kas !== som || kas !== laatste) verschillen.push({ familie: f.id, kas, som, laatste });
+  }
+  const los = await rijen(q, `SELECT k.id, k.soort, k.bedrag, k.account_id, g.id AS gid, g.account_id AS gacc, g.bedrag AS gbedrag, g.soort AS gsoort
+    FROM familie_kas k LEFT JOIN grootboek g ON g.id = k.grootboek_id WHERE k.soort IN ('afdracht','uitkering')`);
+  for (const k of los) {
+    const goed = k.gid != null && Number(k.gacc) === Number(k.account_id) && getal(k.gbedrag) === -getal(k.bedrag)
+      && k.gsoort === (k.soort === 'afdracht' ? 'familie_uit' : 'familie_in');
+    if (!goed) verschillen.push({ kasRegel: Number(k.id), soort: k.soort, grootboek: k.gid == null ? null : Number(k.gid) });
+  }
+  const wees = await rijen(q, `SELECT g.id FROM grootboek g LEFT JOIN familie_kas k ON k.grootboek_id = g.id
+    WHERE g.soort IN ('familie_uit','familie_in') AND g.ref LIKE 'famkas:%' AND k.id IS NULL`);
+  for (const g of wees) verschillen.push({ grootboekZonderKas: Number(g.id) });
+  return { ok: verschillen.length === 0, verschillen };
+}
+
+// ---------------------------------------------------------------- slag
+
+function zaad() { return crypto.randomBytes(4).readUInt32BE(0); }
+
+async function standNu(c) {
+  const r = await rijen(c, 'SELECT id, macht, plek, leden FROM familie ORDER BY plek, nr');
+  return r.map(x => ({ id: x.id, macht: Number(x.macht), plek: Number(x.plek), leden: Number(x.leden) }));
+}
+
+// slagen die langer dan 5 minuten lopen, gelden als verloren: 0 punten, verder niets
+async function verloopSlagen(c, id, nu) {
+  await rijen(c, `UPDATE fam_slag SET status = 'verlopen', punten = 0, eind_op = ? WHERE account_id = ? AND status = 'loopt' AND start_op <= ?`,
+    [new Date(nu), id, new Date(nu - F.SLAG_DUUR_MS)]);
+}
+
+async function slagStart(o) {
+  const lid = eisLid(await lidVan(o.c, o.accountId, true));
+  const p = FAM.periode(o.nu);
+  if (o.nu < p.oorlogVan) throw new SpelFout(409, 'geen_oorlog', 'De oorlog begint pas in de tweede helft van de periode.', { vanaf: p.oorlogVan });
+  await verloopSlagen(o.c, o.accountId, o.nu);
+  const al = await rijen(o.c, 'SELECT nr, status FROM fam_slag WHERE account_id = ? AND periode = ? ORDER BY nr FOR UPDATE', [o.accountId, p.nr]);
+  if (al.some(x => x.status === 'loopt')) throw new SpelFout(409, 'slag_loopt', 'Je bent al bezig met een slag.');
+  if (al.length >= F.SLAGEN) throw new SpelFout(409, 'slagen_op', 'Je hebt je drie slagen van deze periode gespeeld.', { tot: p.eind });
+  const st = await bron.laad(o.c, o.accountId, o.nu);
+  bron.eisVrij(st, o.nu);
+  const n = R.neemEnergie(st, F.SLAG_ENERGIE);
+  if (!n.ok) throw new SpelFout(409, 'geen_energie', 'Je hebt niet genoeg energie.', { nodig: F.SLAG_ENERGIE });
+  await bron.bewaar(o.c, o.accountId, st, o.nu);
+  const f = FAM.familie(lid.familie);
+  const tegen = FAM.tegen(await standNu(o.c), f.id);
+  const z = zaad();
+  const m = FAM.marge(o.tegoed.rang, f.vanafRang);
+  const nr = al.length + 1;
+  await rijen(o.c, `INSERT INTO fam_slag (account_id, periode, nr, familie_id, tegen, zaad, marge, start_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [o.accountId, p.nr, nr, f.id, tegen, z, m, new Date(o.nu)]);
+  await rijen(o.c, 'UPDATE familie_lid SET actief_op = ? WHERE account_id = ?', [new Date(o.nu), o.accountId]);
+  return { slag: { periode: p.nr, nr, zaad: z, marge: m, rondes: F.RONDES, tegen, tot: o.nu + F.SLAG_DUUR_MS }, energie: F.SLAG_ENERGIE };
+}
+
+async function slagEind(o, b) {
+  const p = FAM.periode(o.nu);
+  const r = await rijen(o.c, `SELECT periode, nr, familie_id, zaad, marge, start_op FROM fam_slag
+    WHERE account_id = ? AND status = 'loopt' ORDER BY start_op DESC LIMIT 1 FOR UPDATE`, [o.accountId]);
+  if (!r.length) throw new SpelFout(409, 'geen_slag', 'Je bent niet met een slag bezig.');
+  const s = r[0];
+  const telt = ms(s.start_op) + F.SLAG_DUUR_MS >= o.nu && Number(s.periode) === p.nr;
+  const uit = telt ? FAM.speelNa(Number(s.zaad), b.tikken, Number(s.marge)) : { gewonnen: 0, uitslag: 'verlies', punten: 0 };
+  await rijen(o.c, `UPDATE fam_slag SET status = ?, gewonnen = ?, punten = ?, eind_op = ? WHERE account_id = ? AND periode = ? AND nr = ?`,
+    [telt ? 'klaar' : 'verlopen', uit.gewonnen, uit.punten, new Date(o.nu), o.accountId, s.periode, s.nr]);
+  const eer = telt ? F.EER_SLAG[uit.uitslag] : 0;
+  if (eer) {
+    await rijen(o.c, 'UPDATE familie_lid SET eer = eer + ?, actief_op = ? WHERE account_id = ? AND familie_id = ?',
+      [eer, new Date(o.nu), o.accountId, s.familie_id]);
+  }
+  return { uitslag: Object.assign({ periode: Number(s.periode), nr: Number(s.nr), telt, eer }, uit) };
+}
+
+// ---------------------------------------------------------------- stoelen en duel
+
+async function stoelVan(c, familieId, stoel, slot = false) {
+  const r = await rijen(c, `SELECT account_id, sinds, beschermd_tot, profiel_rondes FROM fam_stoel WHERE familie_id = ? AND stoel = ?${slot ? ' FOR UPDATE' : ''}`,
+    [familieId, stoel]);
+  const x = r[0];
+  return { account: x.account_id == null ? null : Number(x.account_id), sinds: ms(x.sinds), beschermd: ms(x.beschermd_tot),
+    rondes: x.profiel_rondes == null ? null : Number(x.profiel_rondes) };
+}
+
+async function eisStoelMag(o, lid) {
+  const a = await account(o.c, o.accountId);
+  if (a.gemaakt + F.STOEL_ACCOUNT_DAGEN * DAG > o.nu) {
+    throw new SpelFout(403, 'account_te_jong', 'Een stoel kan pas als je account een week oud is.', { vanaf: a.gemaakt + F.STOEL_ACCOUNT_DAGEN * DAG });
+  }
+  if (o.tegoed.rang < F.STOEL_RANG) throw new SpelFout(403, 'rang_te_laag', 'Een stoel in de leiding kan pas vanaf Rechterhand.', { rang: F.STOEL_RANG });
+  return lid;
+}
+
+async function duelStart(o) {
+  const lid = await eisStoelMag(o, eisLid(await lidVan(o.c, o.accountId, true)));
+  const f = FAM.familie(lid.familie);
+  const dag = TIJD.dag(o.nu);
+  const st = await stoelVan(o.c, f.id, 'baas');
+  if (st.account === o.accountId) throw new SpelFout(409, 'al_baas', 'Je leidt deze familie al.');
+  if (st.beschermd && st.beschermd > o.nu) throw new SpelFout(409, 'beschermd', 'De Baas is nog beschermd na zijn laatste duel.', { tot: st.beschermd });
+  const al = await rijen(o.c, 'SELECT status FROM fam_duel WHERE account_id = ? AND dag = ? FOR UPDATE', [o.accountId, dag]);
+  if (al.length) throw new SpelFout(409, 'duel_gedaan', 'Je hebt vandaag al een duel gespeeld.', { tot: TIJD.volgendeWissel(o.nu) });
+  const z = zaad();
+  const m = FAM.marge(o.tegoed.rang, f.vanafRang);
+  const g = FAM.ghost(st.account == null ? null : st.rondes, f.nr);
+  await rijen(o.c, `INSERT INTO fam_duel (account_id, dag, familie_id, zaad, marge, tegen_account, ghost, start_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [o.accountId, dag, f.id, z, m, st.account, g, new Date(o.nu)]);
+  return { duel: { zaad: z, marge: m, rondes: F.RONDES, teVerslaan: g, tegen: st.account == null ? { computer: true, naam: f.baas } : { computer: false },
+    tot: o.nu + F.SLAG_DUUR_MS } };
+}
+
+async function duelEind(o, b) {
+  const r = await rijen(o.c, `SELECT dag, familie_id, zaad, marge, tegen_account, ghost, start_op FROM fam_duel
+    WHERE account_id = ? AND status = 'loopt' ORDER BY start_op DESC LIMIT 1 FOR UPDATE`, [o.accountId]);
+  if (!r.length) throw new SpelFout(409, 'geen_duel', 'Je bent niet met een duel bezig.');
+  const d = r[0];
+  const zet = (status, g) => rijen(o.c, 'UPDATE fam_duel SET status = ?, gewonnen = ?, eind_op = ? WHERE account_id = ? AND dag = ?',
+    [status, g, new Date(o.nu), o.accountId, d.dag]);
+  if (ms(d.start_op) + F.SLAG_DUUR_MS < o.nu) { await zet('verlopen', 0); return { duel: { uitslag: 'verlopen' } }; }
+  const uit = FAM.speelNa(Number(d.zaad), b.tikken, Number(d.marge));
+  if (uit.gewonnen <= Number(d.ghost)) { await zet('verloren', uit.gewonnen); return { duel: { uitslag: 'verloren', gewonnen: uit.gewonnen, teVerslaan: Number(d.ghost) } }; }
+  // gewonnen: de stoel alleen als hij nog van dezelfde is als bij het begin, je nog lid bent en hij niet beschermd is
+  const lid = await lidVan(o.c, o.accountId, true);
+  const st = await stoelVan(o.c, d.familie_id, 'baas', true);
+  const tegen = d.tegen_account == null ? null : Number(d.tegen_account);
+  if (!lid || lid.familie !== d.familie_id || st.account !== tegen || (st.beschermd && st.beschermd > o.nu)) {
+    await zet('te_laat', uit.gewonnen);
+    return { duel: { uitslag: 'te_laat', gewonnen: uit.gewonnen } };
+  }
+  await stoelVrij(o.c, o.accountId);                  // een Onderbaas die Baas wordt, laat zijn oude stoel los
+  await rijen(o.c, `UPDATE fam_stoel SET account_id = ?, sinds = ?, beschermd_tot = ?, profiel_rondes = ? WHERE familie_id = ? AND stoel = 'baas'`,
+    [o.accountId, new Date(o.nu), new Date(o.nu + F.BESCHERMD_MS), uit.gewonnen, d.familie_id]);
+  await zet('gewonnen', uit.gewonnen);
+  await rijen(o.c, 'UPDATE familie_lid SET actief_op = ? WHERE account_id = ?', [new Date(o.nu), o.accountId]);
+  return { duel: { uitslag: 'gewonnen', gewonnen: uit.gewonnen, baas: true, beschermdTot: o.nu + F.BESCHERMD_MS } };
+}
+
+// ---------------------------------------------------------------- overzicht
+
+async function overzicht(q, id, nu) {
+  const p = FAM.periode(nu);
+  const fam = await rijen(q, 'SELECT id, macht, plek, periode, kas FROM familie ORDER BY plek, nr');
+  const leden = await rijen(q, 'SELECT familie_id, COUNT(*) AS n FROM familie_lid GROUP BY familie_id');
+  const stoelen = await rijen(q, `SELECT s.familie_id, s.stoel, s.account_id, s.sinds, s.beschermd_tot, a.straatnaam
+    FROM fam_stoel s LEFT JOIN accounts a ON a.id = s.account_id`);
+  const n = Object.fromEntries(leden.map(x => [x.familie_id, Number(x.n)]));
+  const families = fam.map(x => {
+    const f = FAM.familie(x.id);
+    const zit = w => {
+      const s = stoelen.find(y => y.familie_id === x.id && y.stoel === w);
+      if (!s || s.account_id == null) return w === 'baas' ? { computer: true, naam: f.baas } : null;
+      return { computer: false, naam: s.straatnaam, sinds: ms(s.sinds), beschermdTot: ms(s.beschermd_tot) };
+    };
+    return { id: f.id, naam: f.naam, sterk: f.sterk, vanafRang: f.vanafRang, eisen: f.eisen, deel: f.deel,
+      macht: Number(x.macht), plek: Number(x.plek), leden: n[f.id] || 0, kas: getal(x.kas),
+      baas: zit('baas'), onderbazen: [zit('onder1'), zit('onder2')].filter(Boolean) };
+  });
+  let jij = null;
+  if (id) {
+    const lid = await lidVan(q, id);
+    if (lid) {
+      const sl = await rijen(q, 'SELECT nr, status, gewonnen, punten, start_op FROM fam_slag WHERE account_id = ? AND periode = ? ORDER BY nr', [id, p.nr]);
+      const stoel = stoelen.find(s => Number(s.account_id) === id);
+      const duel = await rijen(q, 'SELECT status FROM fam_duel WHERE account_id = ? AND dag = ?', [id, TIJD.dag(nu)]);
+      jij = {
+        familie: lid.familie, eer: lid.eer, sinds: lid.sinds, wisselenVanaf: lid.sinds + F.WISSELEN_MS,
+        stoel: stoel ? stoel.stoel : null,
+        tegen: FAM.tegen(families, lid.familie),
+        slagen: sl.map(x => ({ nr: Number(x.nr), status: x.status, gewonnen: x.gewonnen == null ? null : Number(x.gewonnen), punten: Number(x.punten) })),
+        slagenOver: Math.max(0, F.SLAGEN - sl.length),
+        duelVandaag: duel.length ? duel[0].status : null
+      };
+    }
+    const bel = await rijen(q, `SELECT periode, soort, familie_id, bedrag, plek, betaald_op FROM fam_beloning WHERE account_id = ?
+      ORDER BY periode DESC LIMIT 10`, [id]);
+    const bl = bel.map(x => ({ periode: Number(x.periode), soort: x.soort, familie: x.familie_id, bedrag: getal(x.bedrag),
+      plek: x.plek == null ? null : Number(x.plek), betaald: x.betaald_op != null }));
+    jij = jij ? Object.assign(jij, { beloningen: bl }) : (bl.length ? { familie: null, beloningen: bl } : null);
+  }
+  return {
+    periode: { nr: p.nr, start: p.start, oorlogVan: p.oorlogVan, eind: p.eind, oorlog: nu >= p.oorlogVan },
+    regels: { slagen: F.SLAGEN, energie: F.SLAG_ENERGIE, rondes: F.RONDES, stoelRang: F.STOEL_RANG, afdracht: F.AFDRACHT },
+    families, jij
+  };
+}
+
+// ---------------------------------------------------------------- routes
+
+function familie(app, ctx) {
+  const klok = () => (typeof ctx.klok === 'function' ? ctx.klok() : Date.now());
+  const lezen = [sessie(ctx)];
+  const schrijven = [sessie(ctx), vereisApparaat(ctx), json];
+
+  function speler(req) {
+    const id = req.account && Number(req.account.id);
+    if (!Number.isInteger(id) || id <= 0) throw new SpelFout(401, 'niet_ingelogd', 'Log eerst in.');
+    if (!ctx.db) throw new SpelFout(503, 'druk', 'Even druk. Probeer het zo opnieuw.');
+    return id;
+  }
+  const doe = fn => (req, res, next) => {
+    res.set('X-OW-Tijd', String(klok()));
+    Promise.resolve().then(() => fn(req, res)).catch(e => (e instanceof SpelFout ? stuurFout(res, e) : next(e)));
+  };
+  const stuur = (res, a) => res.status(200).set('Cache-Control', 'no-store').json(a);
+
+  app.get('/api/familie', lezen, doe(async (req, res) => {
+    const id = speler(req);
+    stuur(res, await overzicht(ctx.db, id, klok()));
+  }));
+
+  function actie(pad, route, velden, fn) {
+    app.post(pad, schrijven, doe(async (req, res) => {
+      const id = speler(req);
+      const b = req.body || {};
+      const verzoek = {};
+      for (const v of velden) verzoek[v] = b[v];
+      const nu = klok();
+      const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu }, o => fn(o, b));
+      stuur(res, uit.antwoord);
+    }));
+  }
+
+  actie('/api/familie/kies', 'familie/kies', ['familie'], kies);
+  actie('/api/familie/verlaat', 'familie/verlaat', [], verlaat);
+  actie('/api/familie/slag/start', 'familie/slag-start', [], slagStart);
+  actie('/api/familie/slag/eind', 'familie/slag-eind', ['tikken'], slagEind);
+  actie('/api/familie/duel/start', 'familie/duel-start', [], duelStart);
+  actie('/api/familie/duel/eind', 'familie/duel-eind', ['tikken'], duelEind);
+}
+
+module.exports = familie;
+module.exports.afdracht = afdracht;
+module.exports.kasBoek = kasBoek;
+module.exports.kasControle = kasControle;
+module.exports.lidVan = lidVan;
+module.exports.overzicht = overzicht;
+module.exports.stoelVrij = stoelVrij;

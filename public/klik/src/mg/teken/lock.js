@@ -37,6 +37,7 @@
   const KEY_LEN = 58;                    // lengte van de onderpin (messing) onder de scheiding
   const SCENE = { y: 0, h: 206 };
 
+  // tekst-check: uitzondering aanhalingsteken lettertypenamen voor het canvas, geen spelerstekst
   const FONT = '"Schibsted Grotesk", "SG-fb", system-ui, sans-serif';
 
   function rr(g, x, y, b, h, r) {
@@ -187,7 +188,7 @@
         g.fillStyle = K.messingDiep; g.fillRect(SLOT.x + 4, LIJN - 1, SLOT.b - 8, 5);
         g.fillStyle = K.messing; g.fillRect(SLOT.x + 4, LIJN - 2, SLOT.b - 8, 3);
         // onder het slot: paniekmeter (label; de vakjes per beeld)
-        tekst(g, 'Paniek', 60, 630, 14, K.tekst2, 600, 'left');
+        tekst(g, 'Paniek', 60, 600, 14, K.tekst2, 600, 'left');
       });
     },
 
@@ -286,16 +287,16 @@
       for (let i = 0; i < n; i++) {
         const u = s.pinnen[i];
         g.fillStyle = u ? UIT[u] : i === huidig ? K.messing : K.vlak3;
-        g.fillRect(pinX(n, i) - 8, 590, 16, 16);
+        g.fillRect(pinX(n, i) - 8, 560, 16, 16);
       }
       // paniek
       for (let i = 0; i < s.paniekVol; i++) {
         g.fillStyle = i < s.paniek ? K.gezocht : K.vlak3;
-        g.fillRect(124 + i * 34, 622, 28, 16);
+        g.fillRect(124 + i * 34, 592, 28, 16);
       }
 
       // jij bij de deur
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 176, 190, 168);
+      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 148, 190, 168);
     },
 
     hud(spel) {
@@ -310,7 +311,7 @@
     titel: T.SPELLEN.lock.naam,
     uitleg: {
       tekst: 'Druk als de pin de gouden lijn raakt: dan zet je hem vast. Mis je twee keer, dan haal je eerst rustig adem.',
-      toetsen: [['Spatie, Enter of tik', 'pin vastzetten'], ['Escape of P', 'pauze']]
+      toetsen: [['Spatie of tik', 'pin vastzetten'], ['Escape of P', 'pauze']]
     },
     soort: 'timing',
     tabel: 'lock',
