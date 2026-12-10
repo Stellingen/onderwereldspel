@@ -54,12 +54,9 @@ Bronnen (allemaal gelezen op 10 december 2026):
 **Fout of zwak in de code**
 - Onderpagina's zijn lege hulzen (inv. 08 §1.1); `landing.js:114-117` overschrijft titel, beschrijving en canonical in de
   browser, met foute getallen ("Negen plekken"). Na de herbouw mag geen script nog `document.title` of metatags zetten.
-- Hoofdletters en een slash aan het eind geven 200 met dezelfde inhoud (`server.js:413` maakt er alleen intern kleine
-  letters van). Dat moet een 301 zijn.
-- Geen controle op de host: het Railway-adres (`*.up.railway.app`) serveert dezelfde site zonder doorverwijzing.
-  Lokale en testomgevingen hebben robots `index,follow`.
-- Eén `og.jpg` voor alles, met een vaste alt-tekst (`index.html:25-28`), en zonder versie in het adres: WhatsApp en
-  Facebook houden een oud beeld dagen vast.
+- `/Misdaden/` geeft 200 met dezelfde inhoud (`server.js:413` maakt alleen intern kleine letters); moet een 301 zijn.
+- Geen hostcontrole: het Railway-adres (`*.up.railway.app`) serveert dezelfde site; testomgevingen staan op `index`.
+- Eén `og.jpg` voor alles, vaste alt-tekst, geen versie in het adres (`index.html:25-28`): WhatsApp houdt oude beelden vast.
 - `HOME_LD` (`server.js:387-389`) is `VideoGame` alleen (geen rijk resultaat), met `price: 0` dat na de lancering half klopt.
 - Sitemap zonder `lastmod`; terugval op verzonnen getallen als `vm` faalt (`:334`) komt zo in titels terecht.
 - `/game`, `/stad`, `/verhaal` staan in robots.txt én krijgen noindex: Google ziet de noindex dan nooit. Voor pagina's
@@ -123,40 +120,30 @@ een titel of beschrijving. Deze lijst gaat als `VERBODEN_SEO` in `site-check.js`
 
 ### 3.3 Deelafbeeldingen zonder externe dienst
 
-- Maak ze **bij de build, niet bij een verzoek**, met de Playwright die `scripts/lp-build.js --og` al gebruikt. Nieuwe
-  route alleen bij `OW_DEV=1`: `/_og/<sleutel>` rendert een 1200 × 630-pagina (banner van de tab, donkere band van 120 px
-  onderaan met logo, tabnaam en één regel). Het script fotografeert elke sleutel als JPEG kwaliteit 80.
-- Sleutels: 8 tabs + `home` + 11 casinospellen + 12 families + `nieuws` + `algemeen` (rest) = 34 beelden van ±60-120 KB.
-  Ze komen in de repo onder `public/img/og/<sleutel>.jpg`. Grens 300 KB (WhatsApp: 600 KB).
-- Adres: `{SITE}/img/og/<sleutel>.jpg?v=<8 tekens sha256 van het bestand>`. Bij een nieuw beeld verandert het adres, dus
-  WhatsApp en Facebook halen het opnieuw op.
-- Kop per pagina: `og:image`, `og:image:width` 1200, `og:image:height` 630, `og:image:type image/jpeg`, `og:image:alt`
-  (wat er echt op staat, uit dezelfde lijst als de banners), `og:type` (`website`, `article` voor nieuws), `og:title`,
-  `og:description`, `og:url` = canonical, `twitter:card summary_large_image`. De `<head>` blijft onder 8 KB.
-- Geen SVG als deelbeeld (WhatsApp en Facebook tonen het niet). Satori met resvg kan zonder browser, maar voegt twee
-  pakketten toe en kan onze banners niet tekenen; niet nodig zolang de beelden alleen per versie veranderen.
+- **Bij de build, niet per verzoek**, met de Playwright die `scripts/lp-build.js --og` al gebruikt. Route alleen bij
+  `OW_DEV=1`: `/_og/<sleutel>` toont 1200 × 630 (banner van de tab, donkere band van 120 px met logo, tabnaam en één regel);
+  het script fotografeert elke sleutel als JPEG kwaliteit 80 naar `public/img/og/<sleutel>.jpg` (in de repo).
+- 34 beelden: 8 tabs, `home`, 11 casinospellen, 12 families, `nieuws`, `algemeen`; ±60-120 KB, grens 300 KB.
+- Adres `{SITE}/img/og/<sleutel>.jpg?v=<8 tekens sha256>`: een nieuw beeld krijgt een nieuw adres, dus WhatsApp haalt het op.
+- Kop: `og:image` (+ `:width` 1200, `:height` 630, `:type`, `:alt` met wat er echt op staat), `og:type` (`article` voor
+  nieuws), `og:title`, `og:description`, `og:url` = canonical, `twitter:card summary_large_image`; `<head>` ≤ 8 KB.
+- Geen SVG als deelbeeld (WhatsApp toont het niet). Satori met resvg werkt zonder browser, maar kost twee pakketten en
+  tekent onze banners niet; niet nodig zolang beelden alleen per versie veranderen.
 
 ### 3.4 Technische lijst voor de server (`server/routes/site.js`)
 
-1. **Eén routetabel** als enige bron, ook voor de sitemap en de tests:
-   ```js
-   PAGINAS = [{ pad:'/casino', sleutel:'casino', titel, beschrijving, h1, og:'casino', ogAlt, kruimel:['Casino'],
-                index:true, render: v.casino }, …]   // per casinospel en familie uitgevouwen uit de data
-   ```
-2. **Renderen bij het opstarten**: per pagina HTML, sha256, gzip 9 en brotli 11 in het geheugen (zelfde werk als de bundels,
-   02-techniek §2.2). Antwoord met sterke ETag en `Cache-Control: public, max-age=300, stale-while-revalidate=86400`.
-   Faalt het renderen van één pagina in productie, dan start de server niet (geen terugval op verzonnen getallen).
-3. **Zelfde HTML voor iedereen**. "Verder spelen" in plaats van "Speel gratis" regelt `site.js` met een functioneel
-   cookie `ow_in=1` (geen inhoud, alleen "er is een sessie"). Geen inline scripts op sitepagina's; `window.BRAND` en de
-   `js`-klasse gaan naar `site.js`. Dan is er geen nonce nodig en blijft de CSP strikt (`script-src 'self'`).
-4. **Normaliseren, in deze volgorde, elk één 301 (nooit een keten)**:
-   - Host ≠ host van `SITE_URL` (Railway-adres, `www.`) → `SITE_URL` + pad. Niet voor `/api/gezond`.
-   - Hoofdletters → kleine letters; slash aan het eind → zonder; `/index`, `/index.html` → `/`.
-   - Oude adressen uit één tabel `OUD`: `/rangen` → `/spel#rangen`, `/training` → `/spel#training`,
-     `/start` → `/registreren`, `/casino/zoete-buit` → `/casino/suikerbaron`, `/game.html` → `/game`,
-     `/stad.html` → `/stad`, `/verhaal.html` → `/verhaal`, `/admin` → `/beheer`, `/?login=1` → `/inloggen`,
-     `/?register=1` → `/registreren`. Elke latere hernoeming van een spel of familie (ontwerp 03, 01) komt in dezelfde tabel.
-   - Onbekende querystrings op een sitepagina: gewoon 200, canonical zonder query.
+1. **Eén routetabel** als enige bron voor pagina's, sitemap en tests: `PAGINAS = [{ pad:'/casino', titel, beschrijving,
+   h1, og:'casino', ogAlt, kruimel:['Casino'], index:true, render:v.casino }, …]`, per spel en familie uitgevouwen uit de data.
+2. **Renderen bij het opstarten**: HTML, sha256, gzip en brotli in het geheugen (zoals de bundels, 02-techniek §2.2); sterke
+   ETag, `Cache-Control: public, max-age=300, stale-while-revalidate=86400`. Faalt één pagina in productie: niet starten.
+3. **Zelfde HTML voor iedereen**: "Verder spelen" regelt `site.js` met een functioneel cookie `ow_in=1`. Geen inline
+   scripts (`window.BRAND` en de `js`-klasse naar `site.js`), dus geen nonce en een strikte CSP (`script-src 'self'`).
+4. **Normaliseren, elk één 301, nooit een keten**: host ≠ host van `SITE_URL` (Railway-adres, `www.`) → `SITE_URL` + pad
+   (niet voor `/api/gezond`); hoofdletters en slash aan het eind weg; tabel `OUD`: `/index(.html)` → `/`, `/rangen` →
+   `/spel#rangen`, `/training` → `/spel#training`, `/start` → `/registreren`, `/casino/zoete-buit` → `/casino/suikerbaron`,
+   `/game.html`, `/stad.html`, `/verhaal.html` → zonder `.html`, `/admin` → `/beheer`, `/?login=1` → `/inloggen`,
+   `/?register=1` → `/registreren`. Elke latere hernoeming van een spel of familie gaat in dezelfde tabel. Andere
+   querystrings: 200, canonical zonder query.
 5. **Canonical** = `SITE_URL + pad` uit de tabel, altijd absoluut, ook op noindex-pagina's.
 6. **Robots per soort**:
 
@@ -169,22 +156,18 @@ een titel of beschrijving. Deze lijst gaat als `VERBODEN_SEO` in `site-check.js`
    | 404, 500, onderhoud | `noindex` | n.v.t. |
    | Alles als `OW_OMGEVING` ≠ `productie` | `X-Robots-Tag: noindex, nofollow` op elk antwoord | `Disallow: /` |
 
-   Spelersprofielen worden nooit een indexeerbare pagina (privacy).
-7. **robots.txt**: `User-agent: *`, `Allow: /`, `Disallow: /api/`, `/beheer`, `/game`, `/stad`, `/verhaal`, en
-   `Sitemap: {SITE}/sitemap.xml`. Nooit `/b/`, `/fonts/` of `/img/` blokkeren: Google moet css en beelden kunnen laden.
-8. **sitemap.xml** uit `PAGINAS.filter(p => p.index)`, met `<lastmod>` per adres. Bron: tabel `site_pagina(pad, hash,
-   gewijzigd_op)`; bij het opstarten krijgt een pad een nieuwe datum alleen als de hash van de gerenderde `<main>` veranderd
-   is (een nieuwe deploy met dezelfde tekst verandert niets). Nieuws: de datum van het bericht. Geen `changefreq`, geen
-   `priority`. Rond de 45 adressen; één bestand is genoeg.
-9. **IndexNow** (Bing, Yandex en anderen; Google doet niet mee): sleutelbestand `/{sleutel}.txt` uit een omgevingsvariabele;
-   na een deploy één POST met de adressen waarvan de hash veranderde. Google krijgt de sitemap via Search Console.
-10. **Taal**: `<html lang="nl">`, `og:locale nl_NL`, `Content-Language: nl` als kop. Geen `hreflang`, geen
-    doorverwijzing op taal of IP. Bedragen als "€ 4,99", datums als "10 december 2026".
-11. **Snelheid** (sitepagina's, telefoon, 4× CPU-rem): HTML ≤ 30 KB brotli, ≤ 1 eigen script (`site.js` ≤ 15 KB, `defer`),
-    1 stylesheet, 2 fonts vooraf geladen met `size-adjust`-terugval, bannerbeeld als `<picture>` AVIF/JPEG met `width`,
-    `height` en `fetchpriority="high"` (nooit `loading="lazy"` boven de vouw), clips met `preload="none"`.
-    Doel p75: LCP ≤ 2,0 s, INP ≤ 100 ms, CLS ≤ 0,05 (ruim onder Google's grenzen).
-12. **Verificatie**: Search Console en Bing Webmaster Tools via een DNS-record, niet via een metatag of bestand.
+   Spelersprofielen worden nooit een indexeerbare pagina (privacy). robots.txt verder: `Sitemap: {SITE}/sitemap.xml`;
+   nooit `/b/`, `/fonts/` of `/img/` blokkeren (Google moet css en beelden laden).
+7. **sitemap.xml** uit `PAGINAS.filter(p => p.index)` (±45 adressen), zonder `changefreq` en `priority`. `<lastmod>` uit
+   tabel `site_pagina(pad, hash, gewijzigd_op)`: een nieuwe datum alleen als de hash van de gerenderde `<main>` verandert
+   (een deploy met dezelfde tekst verandert niets); nieuws: de datum van het bericht.
+8. **IndexNow** (Bing en anderen; Google doet niet mee): sleutelbestand `/{sleutel}.txt`, na een deploy één POST met de
+   gewijzigde adressen. Search Console en Bing Webmaster Tools: verifiëren via DNS, sitemap daar indienen.
+9. **Taal**: `<html lang="nl">`, `og:locale nl_NL`, kop `Content-Language: nl`; geen `hreflang`, geen doorverwijzing op
+   taal of IP. Bedragen als "€ 4,99", datums als "10 december 2026".
+10. **Snelheid** (telefoon, 4× CPU-rem): HTML ≤ 30 KB brotli; één `site.js` ≤ 15 KB met `defer`; één stylesheet; 2 fonts
+    vooraf met `size-adjust`-terugval; banner als `<picture>` AVIF/JPEG met `width`, `height`, `fetchpriority="high"` en
+    nooit `loading="lazy"` boven de vouw; clips `preload="none"`. Doel p75: LCP ≤ 2,0 s, INP ≤ 100 ms, CLS ≤ 0,05.
 
 ### 3.5 Gestructureerde gegevens (voorbeeld voor `/`, één blok met `@graph`)
 
@@ -199,19 +182,17 @@ een titel of beschrijving. Deze lijst gaat als `VERBODEN_SEO` in `site-check.js`
     "gamePlatform": ["Webbrowser", "Telefoon", "Computer"], "playMode": "SinglePlayer",
     "image": "{SITE}/img/og/home.jpg", "contentRating": "16+",
     "audience": { "@type": "PeopleAudience", "suggestedMinAge": 16 }, "publisher": { "@id": "{SITE}/#org" },
-    "offers": [
-      { "@type": "Offer", "name": "Gratis", "price": "0", "priceCurrency": "EUR" },
+    "offers": [ { "@type": "Offer", "name": "Gratis", "price": "0", "priceCurrency": "EUR" },
       { "@type": "Offer", "name": "VIP", "price": "{vip}", "priceCurrency": "EUR", "url": "{SITE}/lidmaatschap",
         "priceSpecification": { "@type": "UnitPriceSpecification", "price": "{vip}", "priceCurrency": "EUR",
           "billingDuration": "P1M", "valueAddedTaxIncluded": true } },
       { "@type": "Offer", "name": "High roller", "price": "{hr}", "…": "zelfde vorm" } ] } ] }
 ```
 
-- **Nooit** `aggregateRating` of `review`, ook niet "uit de winkels" of van spelers die we zelf kiezen. Een test faalt erop.
-- `Organization` pas als de eigenaar de bedrijfsgegevens heeft ingevuld (anders weglaten, geen plaatshouder).
-- Tabs en onderpagina's: alleen `BreadcrumbList` (Onderwereld › Casino › Blackjack). Nieuws: `NewsArticle` met
-  `datePublished`, `dateModified` en `author` = de organisatie. Geen `FAQPage`, geen `HowTo`.
-- Niet co-typen als `MobileApplication` om toch sterren te krijgen: het is geen app en sterren hebben we niet.
+- **Nooit** `aggregateRating` of `review`, ook niet van zelf gekozen spelers; een test faalt erop. Niet co-typen als
+  `MobileApplication` om toch sterren te halen. `Organization` pas na de bedrijfsgegevens van de eigenaar.
+- Tabs en onderpagina's: `BreadcrumbList` (Onderwereld › Casino › Blackjack). Nieuws: `NewsArticle` met `datePublished`,
+  `dateModified`, `author` = de organisatie. Geen `FAQPage`, geen `HowTo`.
 
 ### 3.6 Meten zonder volgcookies
 
