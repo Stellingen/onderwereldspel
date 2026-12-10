@@ -194,7 +194,7 @@ test('gezocht-blad: sterren, hitte en onderduiken met prijs; een controle opent 
     await page.click('.blad--controle .gezocht__keuze[data-arg="omkopen"]');
     await page.waitForSelector('.blad--controle', { state: 'detached' });
     assert.equal(await page.evaluate(() => T.justitie.controle), null);
-    assert.match(await page.textContent('#meldingen'), /Omgekocht voor € [\d.]+/);
+    assert.match(await page.textContent('#meldingen'), /Omgekocht voor €\s[\d.]+/);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
