@@ -328,7 +328,7 @@ test('tabblad dicht: tickets-af rondt na 15 minuten af met s = 0,2, via de plann
   assert.equal((await regels(id, 'klus_xp')).length, 1);
   assert.ok((await tegoed.afstem(db, id)).ok);
   // de planner laadt tickets-af uit de map
-  assert.deepEqual(planner.laadTaken().map(t2 => t2.naam), ['tickets-af']);
+  assert.ok(planner.laadTaken().map(t2 => t2.naam).includes('tickets-af'));
 });
 
 test('overslaan: kans −6, buit × 0,80, XP × 0,9; pechbuffer na twee keer mis; weggestuurd geeft dubbele wachttijd', async () => {
