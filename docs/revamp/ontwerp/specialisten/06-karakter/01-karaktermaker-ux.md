@@ -194,23 +194,14 @@ Eruit uit de maker: **oren** (onder het haar onzichtbaar, kost tekenwerk in vier
 Budget (telefoon met 4× CPU-vertraging): tik → tegel gemarkeerd **≤ 50 ms** (alleen een CSS-klasse, bij `pointerdown`);
 pop ververst **≤ 120 ms**; INP p75 **≤ 200 ms** (bron 11). Draaien en zoomen tekenen nooit opnieuw.
 ```js
-let wil = null, bezig = false;                       // alleen de laatste wens telt
-function kies(groep, waarde) {
-  geschiedenis.duw(persoon); persoon = Persoon.schoon({...persoon, [groep]: waarde});
-  tegelActief(groep, waarde);                          // meteen, ≤ 50 ms
-  wil = persoon; if (!bezig) requestAnimationFrame(teken);
-}
-async function teken() {
-  bezig = true; const p = wil; wil = null;
-  const k = Persoon.sleutel(p, kant, beeld);
-  let url = cache.get(k);                              // Map, max 40, op sleutel
-  if (!url) { url = URL.createObjectURL(new Blob([Persoon.svg(Persoon.spec(p, START), {beeld, kant, lod:'hoog'})],
-              {type:'image/svg+xml'})); cache.zet(k, url); }
-  const img = achter; img.src = url; await img.decode(); // achter de schermen decoderen
-  wissel(voor, achter);                                // oude pop blijft staan tot de nieuwe klaar is: geen flits
-  bezig = false; if (wil) requestAnimationFrame(teken);// tussenliggende tikken overslaan
-  setTimeout(() => vooruit(p), 0);                     // daarna: de andere 3 kanten in de cache
-}
+function kies(groep, w) { geschiedenis.duw(persoon); persoon = Persoon.schoon(zet(persoon, groep, w));
+  tegelActief(groep, w); wil = persoon; if (!bezig) requestAnimationFrame(teken); }   // tegel meteen, pop daarna
+async function teken() { bezig = true; const p = wil; wil = null;                      // alleen de laatste wens telt
+  const k = Persoon.sleutel(p, kant, beeld); let url = cache.get(k);                     // Map, max 40
+  if (!url) cache.zet(k, url = URL.createObjectURL(new Blob([Persoon.svg(Persoon.spec(p, START),
+    {beeld, kant, lod:'hoog'})], {type:'image/svg+xml'})));
+  achter.src = url; await achter.decode(); wissel(voor, achter);   // oude pop blijft staan tot de nieuwe klaar is
+  bezig = false; if (wil) requestAnimationFrame(teken); else setTimeout(() => vooruit(p), 0); } // dan 3 andere kanten
 ```
 - Pop als `<img>` met vaste breedte en hoogte (geen verspringen), niet als inline-SVG in de pagina: de DOM blijft klein.
 - **Draaien** = wisselen tussen vier vooraf gemaakte beelden (voor, driekwart, zij, achter), slepen klikt op de dichtstbijzijnde
