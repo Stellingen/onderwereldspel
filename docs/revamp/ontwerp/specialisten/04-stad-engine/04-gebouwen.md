@@ -6,29 +6,22 @@ Gelezen: BRIEF, koers, inventaris 06, ontwerp 04 en 05, `proef-stad/index.html` 
 schermafbeeldingen in `proef-stad/shots/` en `public/js/stad/stad-gfx.js:30-114`.
 
 ## 1. Wat de beste praktijk is
-1. **Een gebouw is een grammatica, geen model.** CGA (Müller e.a. 2006) splitst een bouwmassa in gevels (`Comp`), een gevel in
-   lagen en assen (`Subdiv`, `Repeat`) en zet in elk vak een module. Snaplijnen houden lagen over volumes gelijk;
-   een zichtbaarheidstoets (`visible("street")`) zet de deur alleen waar je erbij kunt. Wonka e.a. (2003) voegen een
-   controlegrammatica toe die per verdieping één keuze maakt, zodat een pand samenhangend blijft. Dat is precies wat we nodig hebben.
-2. **Grote vormen voorspelbaar, kleine vormen vrij.** Stålberg (Townscaper) laat de massa strak volgens regels lopen en
-   variëren in ramen, schoorstenen en planten. Detail wordt pas na de vorm geplaatst, tegen de vlakken aan.
-3. **Bouwdoos op een vast raster.** Skyrim (Burgess, GDC 2013) en Ian London: één grondmaat, draaipunt in de hoek of het midden
-   van de voetafdruk, aparte binnen- en buitenhoekstukken, herhaling van het *frame* en variatie *binnen* het frame. Spelers
-   zien herhaalde details eerder dan herhaalde architectuur.
-4. **Tegeltexturen plus trimsheet.** Herhalende vlakken (baksteen, pannen, golfplaat) als losse herhalende tegels; lijsten en
-   profielen als stroken over de volle breedte van één atlas, zodat ze in U herhalen zonder extra textuur (Frozenbyte-wiki).
-   Eén texeldichtheid overal; 25% afwijking is de grens.
-5. **Interior mapping** (Van Dongen 2008): achter elk raam een kamer uit een paar straal-vlak-snijpunten in de shader, zonder
-   geometrie. Goedkoop, met kamerplaatjes uit een atlas voor variatie. SimCity (2013) gebruikte het; Unreal heeft het ingebouwd.
-6. **Wat de camera niet ziet, bestaat niet.** Achterkanten van kozijnen, onderkanten van lijsten en vlakken tegen de buren
-   kosten driehoeken en overdraw voor niets; lange dunne driehoeken kosten extra (Cities: Skylines-optimalisatiegids).
-7. **Instancing alleen waar het iets oplevert.** `InstancedMesh` voor één vorm met veel kopieën, `BatchedMesh` voor veel
-   verschillende vormen met één materiaal (three.js-documentatie en forum). Voor een statische stad in chunks is samenvoegen
-   per materiaal per chunk meestal beter: één draw call, culling per chunk.
-8. **Nederlandse maten.** Gevelperiodes (Grachtenmuseum): trapgevel ±1600-1655, halsgevel 1640-1770, klokgevel 1660-1790,
-   lijstgevel 18e-19e eeuw. Utrechtse werven: 732 werfkelders met tongewelf, perceelbreed, 96 werftrappen, werf gemiddeld
-   ±3,5 m breed (14.500 m² over 4,1 km). Bouwbesluit: vrije doorgang 0,85 × 2,30 m bij nieuwbouw. Rotterdamse naoorlogse
-   flats: portieken met 4 woningen per laag, bergingen in een onderhuis, gevels met glaspuien (Parkflat 1958).
+1. **Een gebouw is een grammatica.** CGA (Müller e.a. 2006) splitst massa in gevels (`Comp`), gevels in lagen en assen
+   (`Subdiv`, `Repeat`) en zet per vak een module; snaplijnen houden lagen gelijk, `visible("street")` zet de deur waar je erbij
+   kunt. Wonka e.a. (2003) kiezen per verdieping één keer, zodat een pand samenhangt.
+2. **Grote vormen voorspelbaar, kleine vormen vrij** (Stålberg, Townscaper): massa strak volgens regels, detail daarna tegen de vlakken.
+3. **Bouwdoos op een raster** (Burgess, Skyrim; London): vaste grondmaat, draaipunt op de voetafdruk, aparte hoekstukken,
+   het frame herhaalt, de inhoud varieert. Spelers zien herhaalde details eerder dan herhaalde architectuur.
+4. **Tegels plus trimsheet** (Frozenbyte): herhalende vlakken als tegels, lijsten als stroken over de volle atlasbreedte zodat ze
+   in U herhalen. Eén texeldichtheid; 25% afwijking is de grens.
+5. **Interior mapping** (Van Dongen 2008): een kamer achter elk raam uit drie straal-vlak-snijpunten, zonder geometrie, met
+   kamerplaatjes uit een atlas. Gebruikt in SimCity (2013), ingebouwd in Unreal.
+6. **Wat de camera niet ziet, bestaat niet**: achterkanten, onderkanten en vlakken tegen buren weg; geen lange dunne driehoeken.
+7. **Instancing waar het loont**: `InstancedMesh` voor één vorm, `BatchedMesh` voor veel vormen met één materiaal; voor een
+   statische stad in chunks is samenvoegen per materiaal per chunk meestal beter (één call, culling per chunk).
+8. **Nederlandse maten**: trapgevel ±1600-1655, hals 1640-1770, klok 1660-1790, lijst 18e-19e eeuw (Grachtenmuseum). Utrecht:
+   732 perceelbrede werfkelders met tongewelf, 96 werftrappen, werf gemiddeld ±3,5 m breed. Bouwbesluit: doorgang 0,85 × 2,30.
+   Rotterdamse flats: portieken met 4 woningen per laag, bergingen in een onderhuis, glaspuien (Parkflat 1958).
 
 ## 2. Toets
 **Goed**

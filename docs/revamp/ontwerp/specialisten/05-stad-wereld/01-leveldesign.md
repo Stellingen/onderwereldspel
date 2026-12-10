@@ -193,23 +193,18 @@ Geen stadsdeel dicht voor VIP: de stapsgewijze opening gebruiken we voor inhoud 
 
 ### 3.9 Beoordeling per wijk
 
-| Wijk | Eigen gezicht | Baken | Dichtheid nu | Oordeel |
-|---|---|---|---|---|
-| Overkant | sterk | zwak | redelijk, alleen per pont | voldoende |
-| De Gordel | sterk | ontbreekt | dun (veel water) | onvoldoende |
-| Lichtkwartier | sterk | goed (Centraal) | goed | goed |
-| De Zuidkant | redelijk | goed (Atrium) | redelijk | voldoende |
-| Stationskwartier | redelijk | redelijk | redelijk | voldoende |
-| Domkwartier | sterk | sterk | goed | goed |
-| Maliekwartier | zwak, losse gebouwen aan een laan | zwak | dun | onvoldoende |
-| Lombok | sterk | zwak | goed | goed |
-| Rijnstad | zwak, over de rivier gesplitst | redelijk | dun | onvoldoende |
-| Delfshaven | sterk | goed (molen) | dun, slecht bereikbaar | voldoende |
-| Blaakhaven | sterk | goed | zeer dun | onvoldoende |
-| Waalhaven | sterk | sterk | goed | goed |
-| Kop van de Maas | sterk (skyline) | sterk | leeg, 1 deur | onvoldoende |
-| De Kaap | sterk | redelijk | dun | voldoende |
-| Polderveld (HR) | eigen | verkeerstoren | dun, mag | voldoende |
+Per wijk: eigen gezicht · baken · dichtheid nu → oordeel (wijziging in 3.10).
+
+| Wijk | Beoordeling | Wijk | Beoordeling |
+|---|---|---|---|
+| Overkant | sterk · zwak · alleen per pont → voldoende | Lombok | sterk · zwak · goed → goed |
+| De Gordel | sterk · ontbreekt · dun → onvoldoende | Rijnstad | zwak, gesplitst · redelijk · dun → onvoldoende |
+| Lichtkwartier | sterk · Centraal · goed → goed | Delfshaven | sterk · molen · dun, slecht bereikbaar → voldoende |
+| De Zuidkant | redelijk · Atrium · redelijk → voldoende | Blaakhaven | sterk · goed · zeer dun → onvoldoende |
+| Stationskwartier | redelijk · redelijk · redelijk → voldoende | Waalhaven | sterk · kranen · goed → goed |
+| Domkwartier | sterk · Dom · goed → goed | Kop van de Maas | skyline · Maastoren · 1 deur → onvoldoende |
+| Maliekwartier | zwak · zwak · dun → onvoldoende | De Kaap | sterk · redelijk · dun → voldoende |
+| Polderveld (HR) | eigen · verkeerstoren · dun, mag → voldoende | | |
 
 ### 3.10 Concrete wijzigingen op de kaart
 
