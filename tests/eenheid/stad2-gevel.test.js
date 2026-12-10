@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const SRC = path.join(__dirname, '..', 'public', 'stad2', 'src');
+const SRC = path.join(__dirname, '..', '..', 'public', 'stad2', 'src');
 const laad = rel => import(pathToFileURL(path.join(SRC, rel)).href);
 
 test('stad2 E1: grachtenpanden blijven binnen de plafonds per module', async () => {

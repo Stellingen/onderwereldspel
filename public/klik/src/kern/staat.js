@@ -7,6 +7,7 @@
  *   OW.rev                 telt de wijzigingen (niet de kloktik)
  *   OW.na()                rev++, in het volgende frame alle vakken langs (kern/vak.js), OW.bewaar.later().
  *                          Hooguit één keer per frame; meer aanroepen in hetzelfde frame kosten niets.
+ *   OW.na(false)           hetzelfde zonder OW.bewaar.later(): voor wat S niet raakt (serverantwoord, wekker)
  *   OW.eens(fn)            afgeleide waarde, hooguit één keer per rev gerekend
  *   OW.naTekenen(fn)       één keer na het volgende tekenen (flits, focus, scrollIntoView)
  *   OW.log(m, c)           regel in S.log (hooguit 30)
@@ -39,13 +40,14 @@
     }
   }
 
-  OW.na = function () {
+  // opslaan = false: er veranderde niets in S (antwoord van de server, wekker, opgeslagen), alleen opnieuw kijken
+  OW.na = function (opslaan) {
     if (!gepland) {
       gepland = true;
       OW.rev++;
       raf = w.requestAnimationFrame(frame);
     }
-    if (OW.bewaar) OW.bewaar.later();
+    if (opslaan !== false && OW.bewaar) OW.bewaar.later();
   };
 
   // meteen tekenen (opstarten, paginawissel): een gepland frame vervalt
@@ -54,7 +56,7 @@
     frame();
   };
 
-  OW.naTekenen = fn => { naTekenen.push(fn); OW.na(); };
+  OW.naTekenen = fn => { naTekenen.push(fn); OW.na(false); };
 
   OW.eens = function (fn) {
     if (fn.__rev !== OW.rev) { fn.__waarde = fn(); fn.__rev = OW.rev; }

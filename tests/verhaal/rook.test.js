@@ -93,19 +93,20 @@ test('het verhaal laadt op de nieuwe server, de proloog speelt en hoofdstuk 1 st
     // de proloog is een cutscène (met de verslaggever); overslaan met Escape zoals een speler
     await page.waitForFunction(() => S.story.step === 's1_p', null, { timeout: 15000 });
     await page.getByText(/overslaan/i).first().waitFor({ timeout: 15000 });
-    const tot = Date.now() + 30000;
-    const inCutscene = () => page.evaluate(() => S.story.step !== 's1_h1' || !!(STAD.cut && STAD.cut.active && STAD.cut.active()));
-    while (Date.now() < tot && (await inCutscene())) {
-      await page.keyboard.press('Escape');
+    // Escape alleen zolang er een cutscène loopt, tot Luca buiten bij Bella Napoli staat (zichtbare tekst, dus innerText)
+    const stand = () => page.evaluate(() => ({
+      step: S.story.step, cut: !!(STAD.cut && STAD.cut.active && STAD.cut.active()),
+      napoli: /pizzeria bella napoli/i.test(document.body.innerText)
+    }));
+    const tot = Date.now() + 45000;
+    let nu = await stand();
+    while (Date.now() < tot && !(nu.step === 's1_h1' && !nu.cut && nu.napoli)) {
+      if (nu.cut) await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
+      nu = await stand();
     }
-    assert.equal(await page.evaluate(() => S.story.step), 's1_h1', 'hoofdstuk 1 is begonnen');
-    // Luca staat buiten bij Bella Napoli, met de knop om naar binnen te gaan (zichtbare tekst, dus innerText)
-    await page.waitForFunction(() => /pizzeria bella napoli/i.test(document.body.innerText), null, { timeout: 20000 }).catch(async e => {
-      console.log('DEBUG', await page.evaluate(() => JSON.stringify({ st: S.story.step, cut: typeof STAD.cut, ca: STAD.cut && STAD.cut.active && STAD.cut.active(), t: document.body.innerText.slice(0, 400) })));
-      await page.screenshot({ path: '/tmp/claude-0/-home-claude/d46faa7c-a7d0-52d2-adad-6f3dcc84633d/scratchpad/rook.png' });
-      throw e;
-    });
+    assert.equal(nu.step, 's1_h1', 'hoofdstuk 1 is begonnen');
+    assert.ok(!nu.cut && nu.napoli, `Luca staat bij Bella Napoli (${JSON.stringify(nu)})`);
 
     // opslaan op de server (het verhaal doet dat zelf, met een korte vertraging)
     let st = null;

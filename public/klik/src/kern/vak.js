@@ -65,7 +65,7 @@
     const v = Object.assign({ laatste: undefined, weg: false }, opties);
     if (typeof v.doel === 'string') v.naam = v.doel; else v.el = v.doel;
     vakken.push(v);
-    if (OW.na) OW.na();
+    if (OW.na) OW.na(false);
     return function opruimen() { v.weg = true; const i = vakken.indexOf(v); if (i >= 0) vakken.splice(i, 1); };
   }
 
@@ -82,10 +82,14 @@
   function tekenLijst(v, el) {
     const items = typeof v.items === 'function' ? v.items() : v.items;
     const gezien = new Set();
+    for (const item of items) gezien.add(String(v.idVan(item)));
+    // eerst weghalen wat niet meer in de lijst staat: dan hoeven blijvende knopen (met focus) minder vaak te verhuizen
+    for (const [id, r] of v.knopen) {
+      if (!gezien.has(id)) { r.knoop.remove(); v.knopen.delete(id); }
+    }
     let volgende = el.firstElementChild;
     for (const item of items) {
       const id = String(v.idVan(item));
-      gezien.add(id);
       const k = maakSleutel(v.sleutel(item));
       let r = v.knopen.get(id);
       if (!r || !r.knoop.isConnected || r.knoop.parentNode !== el) {
@@ -101,14 +105,12 @@
         const nieuw = frag.firstElementChild;
         if (nieuw) { nieuw.setAttribute('data-k', id); OW.morph.knoop(r.knoop, nieuw); }
         r.k = k;
+        r.nieuw = true;
         stats.getekend++;
       }
       if (r.knoop !== volgende) el.insertBefore(r.knoop, volgende);
       else volgende = volgende.nextElementSibling;
-      verzamelAftellers(r.knoop);
-    }
-    for (const [id, r] of v.knopen) {
-      if (!gezien.has(id)) { r.knoop.remove(); v.knopen.delete(id); }
+      if (r.nieuw !== false) { verzamelAftellers(r.knoop); r.nieuw = false; }
     }
   }
 

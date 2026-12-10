@@ -119,6 +119,11 @@ export async function start() {
     for (const o of doorkijkObj) o.material = o.material === mat.glas || o.material === mat.glasDoorkijk ? (aan ? mat.glasDoorkijk : mat.glas) : (aan ? mat.opaakDoorkijk : mat.opaak);
   }
   const _ndc = new THREE.Vector3();
+  // na elke camerastap: mist vanaf het mistoog, doorkijk langs de kijkrichting (ook orthografisch)
+  function naCamera() {
+    U.uMistOog.value.copy(cam.mistOog);
+    U.uDoorOog.value.copy(cam.camera.position); cam.camera.getWorldDirection(U.uDoorRicht.value);
+  }
 
   // ---- pauze ----
   function pauze(aan) {
@@ -157,6 +162,7 @@ export async function start() {
   systemen.voeg({ naam: 'camera', fase: 'camera', prio: 0, beeld(alpha, dt) {
     const aspect = innerWidth / innerHeight;
     cam.beeld(dt, sp, invoer.neemKijk(), aspect, R.spelpx, invoer);
+    naCamera();
     sp.zichtbaar = !cam.st.spelerVerborgen; sp.mesh.visible = sp.zichtbaar;
     richtstip.hidden = !(cam.huidige === 'eerste' && !cam.inOvergang);
     const boven = cam.huidige === 'boven' || (cam.st.overgang && (cam.st.overgang.van === 'boven' || cam.st.overgang.naar === 'boven'));
@@ -164,7 +170,8 @@ export async function start() {
     if (cam.huidige === 'boven' && !cam.inOvergang) {
       _ndc.set(sp.teken.x, sp.teken.y + 1.0, sp.teken.z).project(cam.camera);
       U.uDoorSpeler.value.set((_ndc.x * .5 + .5) * R.maat.w, (_ndc.y * .5 + .5) * R.maat.h);
-      U.uDoorStraal.value = 0.11 * R.maat.h; U.uDoorDiepte.value = cam.camera.position.distanceTo(sp.teken) - 2;
+      U.uDoorStraal.value = 0.11 * R.maat.h;
+      U.uDoorDiepte.value = _ndc.copy(sp.teken).sub(U.uDoorOog.value).dot(U.uDoorRicht.value) - 2;
     } else U.uDoorStraal.value = 0;
     lucht.volg(cam.camera);
     knoppenUI.label('camera', cam.huidige === 'boven' ? 'Boven' : cam.huidige === 'derde' ? 'Achter' : 'Ogen');
@@ -186,14 +193,14 @@ export async function start() {
     const t0 = performance.now(), terugStand = cam.huidige, terugUur = tijdToestand.uur;
     sp.tekenAlpha(1);
     // eerst één beeld zonder schaduwupdate, zodat de lichtstaat bestaat voordat de schaduwpas programma's maakt
-    cam.beeld(1 / 30, sp, { dx: 0, dy: 0 }, innerWidth / innerHeight, R.spelpx, null); lucht.volg(cam.camera);
+    cam.beeld(1 / 30, sp, { dx: 0, dy: 0 }, innerWidth / innerHeight, R.spelpx, null); naCamera(); lucht.volg(cam.camera);
     R.teken(scene, cam.camera, { schaduwNodig: false });
     for (const uur of [MOMENTEN.middag, MOMENTEN.nacht]) {
       zetTijd(uur);
       for (const s of ['boven', 'derde', 'eerste']) {
         cam.stand(s, { direct: true });
         const kijk = { dx: 0, dy: 0 };
-        cam.beeld(1 / 30, sp, kijk, innerWidth / innerHeight, R.spelpx, null);
+        cam.beeld(1 / 30, sp, kijk, innerWidth / innerHeight, R.spelpx, null); naCamera();
         zetDoorkijk(s === 'boven'); U.uDoorStraal.value = s === 'boven' ? 0.11 * R.maat.h : 0;
         sp.mesh.visible = true; sp.blob.visible = true; lucht.volg(cam.camera); licht.volg(sp.teken);
         R.teken(scene, cam.camera, { schaduwNodig: true });

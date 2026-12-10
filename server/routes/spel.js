@@ -9,6 +9,7 @@
 //                                   Het apparaat dat het spel opent, wordt het actieve (02 §3.8).
 //                                   Een fetch('/game') van het bevroren verhaal (compat.isLijstVerzoek) krijgt de bevroren
 //                                   lijst; routes/verhaal.js vangt die al eerder, dit is de tweede deur voor /game/*.
+//   GET  /game.html                 301 naar /game
 //   GET  /api/spel/opstart          dezelfde opstartgegevens als JSON (na een herstelde verbinding, de proefknop)
 //   POST /api/spel/bewaar           {apparaat, rev_basis, stand} → {rev, nu}; stand volgens gedeeld/stand-schema.js
 //                                   (422 met het pad bij een fout), ≤ 64 KB, in één transactie met de rev-regel:
@@ -169,6 +170,8 @@ module.exports = function spel(app, ctx) {
   const asyncR = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
   // ---------------------------------------------------------------- /game en /game/*
+  // het oude bestand wordt niet meer geserveerd (BOUWPLAN §3.3); wie het adres nog heeft, komt in het nieuwe spel
+  app.get('/game.html', (req, res) => res.redirect(301, '/game'));
   app.get(['/game', '/game/*'], asyncR(async (req, res) => {
     if (compat.isLijstVerzoek(req)) return compat.stuurLijst(req, res);
     const nonce = res.locals.nonce || '';

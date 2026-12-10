@@ -89,7 +89,7 @@ export function maakRenderer({ canvas, gl, meten, stand, telefoon, lut }) {
       if (maat.wacht && nu - maat.wachtSinds > 150 && nu - maat.laatsteCanvas > 5000) { maat.wacht = null; zetMaat(spelMaat()); }
       renderer.info.reset(); pas.schaduwCalls = 0; pas.schaduwDriehoeken = 0;
       if (schaduwNodig) renderer.shadowMap.needsUpdate = true;
-      post.U.uNear.value = camera.near; post.U.uFar.value = camera.far;
+      post.U.uNear.value = camera.near; post.U.uFar.value = camera.far; post.U.uOrtho.value = camera.isOrthographicCamera ? 1 : 0;
       renderer.setRenderTarget(rt); renderer.render(scene, camera);
       const hoofdCalls = renderer.info.render.calls - pas.schaduwCalls, hoofdTris = renderer.info.render.triangles - pas.schaduwDriehoeken;
       renderer.setRenderTarget(null); renderer.render(post.scene, post.cam);

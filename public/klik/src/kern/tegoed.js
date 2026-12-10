@@ -53,7 +53,7 @@
       }
       if (!nieuw) return false;
       huidig = vries(nieuw);
-      OW.na();
+      OW.na(false);                                // T is geen deel van S: niets op te slaan
       return true;
     }
   };

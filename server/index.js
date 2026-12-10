@@ -2,7 +2,9 @@
 // Opstarten van de nieuwe server (M0-02, 02 §8.7). Eerst luisteren, dan op de achtergrond de database verbinden
 // (elke 5 s opnieuw tot het lukt). Zonder database of met een openstaande migratie geeft /api/gezond 503.
 // Alleen bij OW_DEV=1 migreert de server zelf; in productie doet de preDeployCommand dat (node server/db/migreer.js).
-// SIGTERM/SIGINT: geen nieuwe verzoeken, lopende afmaken (hooguit 10 s), pool dicht.
+// Na het verbinden (en met het schema bij) start de takenplanner (server/taken/planner.js); in de testmodus (OW_TEST=1)
+// niet: daar sturen de tests de planner zelf aan met planner.draai(naam).
+// SIGTERM/SIGINT: geen nieuwe verzoeken, planner stoppen, lopende afmaken (hooguit 10 s), pool dicht.
 
 const http = require('http');
 const config = require('./config');
@@ -10,6 +12,7 @@ const { maakLog } = require('./log');
 const { maakApp } = require('./app');
 const { maakDb } = require('./db/pool');
 const migreer = require('./db/migreer');
+const takenplanner = require('./taken/planner');
 
 const OPNIEUW_MS = 5000;
 const AFSLUITEN_MS = 10000;
@@ -34,6 +37,16 @@ function start(env = process.env) {
 
   let stoppen = false;
   let klok = null;
+  let planner = null;
+
+  // de planner één keer starten, alleen buiten de testmodus
+  function startPlanner() {
+    if (planner || stoppen || cfg.test) return;
+    planner = takenplanner.maak(ctx);
+    ctx.planner = planner;
+    planner.start();
+  }
+
   async function verbind() {
     if (!db || stoppen) return;
     try {
@@ -46,7 +59,10 @@ function start(env = process.env) {
       let st;
       try { st = await migreer.status(c); } finally { c.release(); }
       if (!st.ok) log.let('schema niet bij; /api/gezond geeft 503', { open: st.open.map(o => o.naam), gewijzigd: st.gewijzigd.map(o => o.naam) });
-      else log.info('database verbonden', { versie: st.verwacht });
+      else {
+        log.info('database verbonden', { versie: st.verwacht });
+        startPlanner();
+      }
     } catch (e) {
       log.let('database niet bereikbaar; opnieuw over 5 s', { code: e.code || e.name, bericht: e.code ? undefined : e.message });
       klok = setTimeout(verbind, OPNIEUW_MS);
@@ -67,7 +83,9 @@ function start(env = process.env) {
     log.info('stoppen', { signaal });
     const nood = setTimeout(() => { log.let('afsluiten duurde te lang'); process.exit(1); }, AFSLUITEN_MS);
     nood.unref();
+    const plannerKlaar = planner ? planner.stop().catch(e => log.fout('planner stoppen mislukt', { fout: e })) : Promise.resolve();
     server.close(async () => {
+      await plannerKlaar;
       if (db) await db.sluit().catch(() => {});
       clearTimeout(nood);
       process.exit(0);

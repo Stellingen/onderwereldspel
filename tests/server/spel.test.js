@@ -52,6 +52,9 @@ test('zonder sessie: /game en /game/* sturen naar inloggen met de weg terug', as
   }
   const r = await fetch(URL + '/game', { headers: Object.assign({ Cookie: 'ow=' + 'a'.repeat(43) }, NAV), redirect: 'manual' });
   assert.equal(r.status, 302, 'onbekende sessie');
+  const oud = await fetch(URL + '/game.html', { headers: NAV, redirect: 'manual' });
+  assert.equal(oud.status, 301);
+  assert.equal(oud.headers.get('location'), '/game');
 });
 
 test('fetch zoals het verhaal: /game en /game/* geven de bevroren lijst, nooit het klikspel', async () => {

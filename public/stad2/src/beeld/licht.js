@@ -51,6 +51,8 @@ export function maakLicht(scene, stand) {
     uLuchtTop: { value: new THREE.Color() }, uLuchtHor: { value: new THREE.Color() },
     // doorkijk in de bovenstand (04 §8.1): cirkel van 11% van de beeldhoogte rond de speler, 2 × 2 dither
     uDoorSpeler: { value: new THREE.Vector2(-999, -999) }, uDoorStraal: { value: 0 }, uDoorDiepte: { value: 0 },
+    uDoorOog: { value: new THREE.Vector3() }, uDoorRicht: { value: new THREE.Vector3(0, -1, 0) },   // diepte langs de kijkrichting (ook orthografisch)
+    uMistOog: { value: new THREE.Vector3() },             // waar de mist vanaf telt (camera.js)
   };
   const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1); scene.add(hemi);
   const zon = new THREE.DirectionalLight(0xffffff, 3); zon.castShadow = true;

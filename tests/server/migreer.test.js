@@ -54,8 +54,10 @@ test('schema laadt foutloos in een lege database en tweede keer is niets te doen
   const [tabellen] = await db.pool.query(
     'SELECT table_name AS n FROM information_schema.tables WHERE table_schema = DATABASE()');
   const namen = new Set(tabellen.map(r => r.n || r.N || r.TABLE_NAME));
-  // 47 tabellen uit schema v2 plus D71 (3) en D26 (6)
-  assert.strictEqual(namen.size, 56, `aantal tabellen: ${namen.size}`);
+  // 47 tabellen uit schema v2 plus D71 (3) en D26 (6) = 56 na 001 en 002; latere migraties tellen hun eigen CREATE TABLE mee
+  const later = M.bestanden().filter(b => b.versie > 2)
+    .reduce((n, b) => n + M.splits(b.sql).filter(x => /^CREATE\s+TABLE\b/i.test(x)).length, 0);
+  assert.strictEqual(namen.size, 56 + later, `aantal tabellen: ${namen.size}`);
   for (const n of ['schema_versie', 'accounts', 'sessies', 'tegoed', 'grootboek', 'verhaal_stand', 'casino_ronde', 'casino_zaad',
     'casino_speler', 'casino_speler_dag', 'casino_week', 'plannen', 'lid_periode', 'berichten', 'meldingen_speler',
     'hulp_zoek', 'hulp_stem', 'site_teller', 'site_registratie']) assert.ok(namen.has(n), `tabel ${n}`);

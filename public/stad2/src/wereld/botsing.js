@@ -54,6 +54,11 @@ export function maakBotsing() {
       inEmmers(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), s); return s;
     },
     cirkel(x, z, r, y0 = -50, y1 = 50) { const s = { c: true, x, z, r, y0, y1 }; cirkels.push(s); inEmmers(x - r, z - r, x + r, z + r, s); return s; },
+    // een losse lijn of cirkel weer weghalen (tests, deuren)
+    weg(s) {
+      const l = s.c ? cirkels : lijnen, i = l.indexOf(s); if (i >= 0) l.splice(i, 1);
+      for (const e of emmers.values()) { const j = e.indexOf(s); if (j >= 0) e.splice(j, 1); }
+    },
     // bewegen met substeps van ≤ 0,4 × r en glijden; geeft terug of er iets geraakt is
     beweeg(a, dx, dz) {
       const l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l / (a.r * 0.4)));

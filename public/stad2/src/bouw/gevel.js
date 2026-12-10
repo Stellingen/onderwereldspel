@@ -5,7 +5,7 @@
 //   recept = { b, lagen, diep, bekroning: 'lijst'|'hals'|'klok'|'trap', zaad, luifel }
 // Regel: geometrie alleen als iets ≥ 12 cm uitsteekt of ≥ 2 texels breed is; roeden en panelen zitten in de textuur.
 // Plafonds per module (driehoeken LOD0): raam ≤ 30, voordeur ≤ 28, kroonlijst ≤ 34, trapgevel ≤ 165, halsgevel ≤ 96,
-// klokgevel ≤ 98, dakkapel ≤ 40. Grachtenpand gemiddeld ±750, hooguit 1.190. De test `tests/stad2-gevel.test.js` telt dat na.
+// klokgevel ≤ 98, dakkapel ≤ 40. Grachtenpand gemiddeld ±750, hooguit 1.190. De test `tests/eenheid/stad2-gevel.test.js` telt dat na.
 import * as THREE from '../../vendor/three.module.min.js';
 import { kleur, zaad } from './gb.js';
 import { LAAG, AMS } from './stijlen.js';

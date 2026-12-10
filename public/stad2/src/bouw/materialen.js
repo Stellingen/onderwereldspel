@@ -7,14 +7,15 @@
 // staat er geen `discard` in de gebouwshaders.
 import * as THREE from '../../vendor/three.module.min.js';
 
-// gedeelde mist (04 §5.6): f = 1 − exp(−(ρ·d)²) · exp(−od), od = analytische hoogtemist (a, b), zonkleurige mist
+// gedeelde mist (04 §5.6): f = 1 − exp(−(ρ·d)²) · exp(−od), od = analytische hoogtemist (a, b), zonkleurige mist.
+// d telt vanaf uMistOog (= de camera, behalve in de orthografische bovenstand en de overgang daarvandaan: zie camera.js)
 export const MIST_PARS = `
-uniform vec3 uMistKleur, uMistZon, uZon; uniform float uMistRho, uMistA, uMistB;
+uniform vec3 uMistKleur, uMistZon, uZon, uMistOog; uniform float uMistRho, uMistA, uMistB;
 float s2Mist(vec3 w, out vec3 kleur){
-  vec3 d = w - cameraPosition; float l = length(d); vec3 rd = d / max(l, 1e-4);
+  vec3 d = w - uMistOog; float l = length(d); vec3 rd = d / max(l, 1e-4);
   float od;
-  if (abs(rd.y) > 1e-3) od = uMistA / uMistB * exp(-uMistB * cameraPosition.y) * (1.0 - exp(-uMistB * rd.y * l)) / rd.y;
-  else od = uMistA * exp(-uMistB * cameraPosition.y) * l;
+  if (abs(rd.y) > 1e-3) od = uMistA / uMistB * exp(-uMistB * uMistOog.y) * (1.0 - exp(-uMistB * rd.y * l)) / rd.y;
+  else od = uMistA * exp(-uMistB * uMistOog.y) * l;
   kleur = mix(uMistKleur, uMistZon, pow(max(dot(rd, uZon), 0.0), 8.0));
   return 1.0 - exp(-(uMistRho * l) * (uMistRho * l)) * exp(-max(od, 0.0));
 }`;
@@ -38,12 +39,12 @@ const DOORKIJK = `
 	if ( uDoorStraal > 0.0 ) {
 		vec2 q = gl_FragCoord.xy - uDoorSpeler; float r = length( q ) / uDoorStraal;
 		vec2 b = mod( floor( gl_FragCoord.xy ), 2.0 ); float drem = b.x * 0.5 + b.y * 0.25 + 0.125;
-		if ( 1.0 / gl_FragCoord.w < uDoorDiepte && r < 1.15 && drem > smoothstep( 0.7, 1.15, r ) ) discard;
+		if ( dot( vS2Wereld - uDoorOog, uDoorRicht ) < uDoorDiepte && r < 1.15 && drem > smoothstep( 0.7, 1.15, r ) ) discard;
 	}
 	#endif`;
 const FRAG_PARS = `
 varying float vS2Laag; varying float vS2Masker; varying vec2 vS2Uv; varying vec3 vS2Wereld;
-uniform vec2 uDoorSpeler; uniform float uDoorStraal, uDoorDiepte;
+uniform vec2 uDoorSpeler; uniform vec3 uDoorOog, uDoorRicht; uniform float uDoorStraal, uDoorDiepte;
 ${MIST_PARS}`;
 const MIST_FRAG = `
 	{ vec3 s2mk; float s2f = s2Mist( vS2Wereld, s2mk ); gl_FragColor.rgb = mix( gl_FragColor.rgb, s2mk, s2f ); }`;

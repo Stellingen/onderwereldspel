@@ -1,7 +1,7 @@
 'use strict';
 // M1-01 en M1-02 in de browser: de kale /game met de schil-kern (ontwerp 02 §2.4 en §3, advies 02-techniek/04 en 09).
 //  1. /game doet hooguit 6 verzoeken, niets van /js/ of /css/, geen consolefout en geen CSP-melding;
-//  2. een tik van de klok vervangt geen knoop buiten de afteller en tekent geen vak opnieuw (kloktik ≤ 2 ms);
+//  2. een tik van de klok vervangt geen knoop buiten de afteller en tekent geen vak opnieuw (kloktik ≤ 2 ms bij CPU 4 ×);
 //  3. focus op een knop blijft staan als het vak eromheen opnieuw getekend wordt;
 //  4. een klik op de proefknop reageert binnen 100 ms zichtbaar, met de processor 4 × vertraagd (het getal staat in de uitvoer);
 //  5. de stand wordt alleen opgeslagen na een wijziging (niet bij stilstand, niet na een klik zonder wijziging, niet als
@@ -75,8 +75,8 @@ test('/game: hooguit 6 verzoeken, niets van /js/ of /css/, geen fout en geen CSP
   } finally { await context.close(); }
 });
 
-test('een tik van de klok vervangt geen knoop buiten de afteller en tekent geen vak opnieuw', async () => {
-  const { context, page, fouten, verzoeken } = await open();
+test('een tik van de klok vervangt geen knoop buiten de afteller en tekent geen vak opnieuw (CPU 4 ×)', async () => {
+  const { context, page, fouten, verzoeken } = await open({ cpu: 4 });
   try {
     const voor = verzoeken.length;
     const uit = await page.evaluate(() => new Promise(klaar => {
@@ -97,15 +97,19 @@ test('een tik van de klok vervangt geen knoop buiten de afteller en tekent geen 
         mo.disconnect(); af();
         klaar({ buiten, binnen: binnen.length, tikken: OW.klok.tikken - tik0, getekend: OW.vak.stats.getekend - getekend,
           geparst: OW.morph.tel.html - geparst, tijden, aftellers: OW.klok.aftellers.size });
-      }, 3300);
+      }, 5300);
     }));
-    console.log(`# kloktik: ${uit.tikken} tikken, ${uit.binnen} wijzigingen in ${uit.aftellers} aftellers, langste tik ${Math.max(...uit.tijden).toFixed(2)} ms`);
-    assert.ok(uit.tikken >= 3, 'de klok tikt');
-    assert.ok(uit.binnen >= 3, 'de afteller "Op deze pagina" telt per seconde');
+    const tijden = uit.tijden.slice().sort((a, b) => a - b);
+    const mediaan = tijden[Math.floor(tijden.length / 2)];
+    console.log(`# kloktik bij CPU 4×: ${uit.tikken} tikken, ${uit.binnen} wijzigingen in ${uit.aftellers} aftellers, ` +
+      `mediaan ${mediaan.toFixed(2)} ms, langste ${tijden[tijden.length - 1].toFixed(2)} ms`);
+    assert.ok(uit.tikken >= 5, 'de klok tikt');
+    assert.ok(uit.binnen >= 5, 'de afteller "Op deze pagina" telt per seconde');
     assert.deepEqual(uit.buiten, [], 'geen wijziging buiten een afteller');
     assert.equal(uit.getekend, 0, 'geen vak opnieuw getekend');
     assert.equal(uit.geparst, 0, 'geen HTML geparst');
-    assert.ok(Math.max(...uit.tijden) <= 2, `kloktik ≤ 2 ms (was ${Math.max(...uit.tijden)})`);
+    // budget FEITEN §11.1: kloktik ≤ 2 ms; de mediaan, want één tik kan een vuilnisronde van de browser treffen
+    assert.ok(mediaan <= 2, `kloktik ≤ 2 ms (mediaan ${mediaan})`);
     assert.equal(verzoeken.length, voor, 'geen verzoek tijdens stilstand');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -204,7 +208,7 @@ test('de stand wordt alleen opgeslagen na een wijziging', async () => {
     assert.ok(na >= 1800, `opgeslagen na ${na} ms`);
     assert.equal(bewaarVerzoeken(verzoeken), 1);
     assert.equal(await page.evaluate(() => S.inst.zuinig), true);
-    await page.getByText(/Opgeslagen versie\s+\d/).waitFor();
+    await page.waitForFunction(r => /Opgeslagen versie\s+(\d+)/.exec(document.querySelector('[data-vak="proef"]').innerText)[1] === String(r + 1), rev0);
 
     // twee keer wisselen (terug naar wat de server al heeft): niets opslaan
     await page.getByLabel('Lichtere weergave').click();

@@ -8,15 +8,16 @@ export function maakPost(rt, lut) {
     tKleur: { value: rt.texture }, tDiep: { value: rt.depthTexture }, tLut: { value: lut.tex }, uLutN: { value: lut.n },
     uRes: { value: new THREE.Vector2(2, 2) }, uSchaal: { value: new THREE.Vector2(1, 1) },
     uNear: { value: 0.1 }, uFar: { value: 1600 }, uBel: { value: 1 }, uGloed: { value: 0.15 }, uGloedN: { value: 4 },
-    uLijn: { value: 0.5 }, uVig: { value: 0.28 },
+    uLijn: { value: 0.5 }, uVig: { value: 0.28 }, uOrtho: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, uniforms: U,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `#include <packing>
       uniform sampler2D tKleur, tDiep; uniform highp sampler3D tLut; uniform vec2 uRes, uSchaal;
-      uniform float uNear, uFar, uBel, uGloed, uLijn, uVig, uLutN; uniform int uGloedN; varying vec2 vUv;
-      float ld(vec2 uv){ return -perspectiveDepthToViewZ(texture2D(tDiep, uv).x, uNear, uFar); }
+      uniform float uNear, uFar, uBel, uGloed, uLijn, uVig, uLutN, uOrtho; uniform int uGloedN; varying vec2 vUv;
+      float ld(vec2 uv){ float z = texture2D(tDiep, uv).x;
+        return -mix(perspectiveDepthToViewZ(z, uNear, uFar), orthographicDepthToViewZ(z, uNear, uFar), uOrtho); }
       vec3 neutraal(vec3 c){                                   // Khronos PBR Neutral
         const float start = 0.76, desat = 0.15;
         float x = min(c.r, min(c.g, c.b)); float off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
@@ -32,7 +33,7 @@ export function maakPost(rt, lut) {
           g += max(texture2D(tKleur, uv + vec2(cos(a), sin(a)) * px * 2.5).rgb * uBel - 1., 0.); }
         c += g * uGloed * 1.4 / float(max(uGloedN, 1));
         float d = ld(uv), dn = max(max(ld(uv + vec2(px.x, 0.)), ld(uv - vec2(px.x, 0.))), max(ld(uv + vec2(0., px.y)), ld(uv - vec2(0., px.y))));
-        float lijn = step(d * .06 + .18, dn - d) * uLijn * (1. - smoothstep(45., 110., d));
+        float lijn = step(d * .06 + .18, dn - d) * uLijn * mix(1. - smoothstep(45., 110., d), 1., uOrtho);   // orthografisch: overal
         c = naarSrgb(clamp(neutraal(max(c, 0.)), 0., 1.));
         c = texture(tLut, c * ((uLutN - 1.) / uLutN) + .5 / uLutN).rgb;
         c *= 1. - lijn * .55;

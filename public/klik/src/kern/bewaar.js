@@ -65,6 +65,7 @@
       rev = a.rev;
       laatst = j;
       misluktSinds = 0; wacht = 0;
+      OW.na(false);                                   // wie de rev toont, ziet hem meteen
       if (balkAan) { balkAan = false; OW.balk(null); }
     } catch (e) {
       if (e.status === 409 && e.code === 'rev' && e.lijf) {
@@ -72,7 +73,7 @@
         rev = e.lijf.rev;
         w.S = OW.standSchema.migreer(e.lijf.stand);
         laatst = JSON.stringify(w.S);
-        OW.na();
+        OW.na(false);
       } else if (e.status === 409 || e.status === 401) {
         gestopt = e.code === 'ander_apparaat' || e.status === 401;
       } else if (e.status >= 400 && e.status < 500) {

@@ -5,7 +5,11 @@
 //   3. `renderer.info.programs` gelijk na alle camerawissels (vloeiend, met V) en dag → nacht (T), en ≤ 24
 //   4. contextherstel ≤ 2 s, daarna dezelfde programma's
 //   5. de bovenstand kruipt niet zichtbaar: schermafbeelding-diff op spelresolutie bij lopen (2 m/s), met en zonder snap.
-//      NIET gehaald met perspectief 34°/42°; staat als todo tot de groepseigenaar over de bovenstand beslist.
+//      Besluit groepseigenaar: bovenstand orthografisch met snap op het spelpixelraster (was perspectief 34°/42°: 8,6%).
+//   6. de overgang boven → derde mengt van orthografisch naar perspectief zonder sprong: de beeldhoogte op het draaipunt
+//      loopt monotoon af, de camera is alleen in de bovenstand zelf orthografisch.
+//   7. smalle straten (advies 08 §3.3): steeg (half de vrije breedte < 1,2 m) zet de schouder naar de ruime kant en de
+//      pitch 8° hoger; krap (< 0,6 m) zet de camera op de schouder en het poppetje weg; terug bij 1,0 m.
 // Plus één schermafbeelding (STAD2_BEELD, standaard in de tijdelijke map) om zelf te bekijken.
 // WebGL draait hier in software (SwiftShader): calls, driehoeken, programma's en CPU-tijd zeggen iets; GPU-tijd en
 // "30 fps op echte telefoons na 15 min" niet. Die horen bij de toestellentest (04 "Hoe we testen" 3).
@@ -14,7 +18,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const os = require('node:os');
-const { start } = require('../scripts/stad2/serveer.js');
+const { start } = require('../../scripts/stad2/serveer.js');
 
 function laadPlaywright() {
   for (const p of ['playwright', '/opt/npm-tools/node_modules/playwright', '/opt/node-tools/node_modules/playwright']) {
@@ -155,7 +159,6 @@ test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (g
     verslag.kruipen = { metSnap: +gem(met).toFixed(4), zonderSnap: +gem(zonder).toFixed(4), verschuivingen: met.map(x => x.dx + ',' + x.dy) };
     // rest = deel van de vaste pixels dat na de beste verschuiving in hele spelpixels nog verandert
     assert.ok(met.some(x => x.dx !== 0 || x.dy !== 0), 'het beeld schuift mee met de speler');
-    // of wat overblijft "niet zichtbaar" is, toetst de todo-test hieronder; snap aan of uit scheelt in perspectief weinig
 
     // CPU per beeld onder 4 × CPU-rem (eerlijk: software-WebGL, geen GPU-tijd)
     await beelden(page, 20);
@@ -163,12 +166,75 @@ test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (g
     assert.deepStrictEqual(fouten.filter(f => !/GPU stall|GL Driver/.test(f)), [], 'geen fouten in de console');
   });
 
-  // De eis "bovenstand kruipt niet zichtbaar" is met perspectief 34°/42° en snap NIET gehaald (zie eindverslag E1):
-  // ook 25° op 85 m helpt niet; bijna-orthografisch (6° op 350 m) halveert het. Besluit ligt bij de groepseigenaar
-  // (b04 §10, 09-dwars punt 3). Tot dan meet deze test door en staat hij als todo.
-  await t.test('bovenstand kruipt niet zichtbaar: ≤ 2% van de vaste pixels verandert per stap', { todo: 'besluit bovenstand (perspectief, 20° of orthografisch) open' }, () => {
+  // Orthografisch met snap: alles in beeld schuift per stap een heel aantal spelpixels. Wat dan nog verandert zijn lichtjes
+  // en schaduwranden van de speler zelf; de eis is ≤ 2% (was 8,6% in perspectief), en snap moet duidelijk helpen.
+  await t.test('bovenstand kruipt niet zichtbaar: ≤ 2% van de vaste pixels verandert per stap', () => {
     assert.ok(verslag.kruipen, 'kruipen is gemeten');
     assert.ok(verslag.kruipen.metSnap <= 0.02, `met snap ${(verslag.kruipen.metSnap * 100).toFixed(2)}%`);
+    assert.ok(verslag.kruipen.metSnap < verslag.kruipen.zonderSnap / 2, `snap helpt (${verslag.kruipen.metSnap} tegen ${verslag.kruipen.zonderSnap})`);
+  });
+
+  await t.test('overgang orthografisch ↔ perspectief en smalle straten', async st => {
+    const { ctx, page, fouten } = await open(browser, basis, TELEFOON, 0);
+    st.after(() => ctx.close());
+    // 6. overgang boven → derde met de lus met de hand: elke stap de beeldhoogte op het draaipunt
+    const o = await page.evaluate(() => {
+      S2.lus.handmatig(true); S2.cam.stand('boven', { direct: true });
+      for (let i = 0; i < 5; i++) S2.lus.stapBeeld(1000 / 30);
+      const voor = { ortho: S2.cam.camera.isOrthographicCamera };
+      S2.cam.stand('derde'); const rij = [];
+      for (let i = 0; i < 30 && (S2.cam.inOvergang || i === 0); i++) {
+        S2.lus.stapBeeld(1000 / 30); const m = S2.cam.mix;
+        rij.push({ H: 2 * m.afstand * Math.tan(m.vfov * Math.PI / 360), ortho: S2.cam.camera.isOrthographicCamera, fov: m.vfov });
+      }
+      const na = { ortho: S2.cam.camera.isOrthographicCamera, programs: S2.renderer.renderer.info.programs.length };
+      S2.lus.handmatig(false);
+      return { voor, rij, na };
+    });
+    assert.ok(o.voor.ortho, 'bovenstand is orthografisch');
+    assert.ok(!o.na.ortho, 'derde persoon is perspectief');
+    assert.ok(o.rij.length >= 15, `overgang duurt ±0,6 s (${o.rij.length} beelden)`);
+    assert.ok(o.rij.every(r => !r.ortho), 'tijdens de overgang perspectief (vanaf 0,5°)');
+    for (let i = 1; i < o.rij.length; i++) assert.ok(o.rij[i].H <= o.rij[i - 1].H + 1e-6, `beeldhoogte loopt monotoon af (${o.rij[i - 1].H.toFixed(2)} → ${o.rij[i].H.toFixed(2)})`);
+    assert.ok(o.rij[0].fov < 2, `begint bijna orthografisch (${o.rij[0].fov.toFixed(2)}°)`);
+    verslag.overgang = { beelden: o.rij.length, H0: +o.rij[0].H.toFixed(2), H1: +o.rij[o.rij.length - 1].H.toFixed(2), programs: o.na.programs };
+
+    // 7. steeg en krap met twee losse lijnen op de rijbaan, kijkend naar het oosten (rechts = +z)
+    const stg = await page.evaluate(() => {
+      S2.lus.handmatig(true); S2.cam.stand('derde', { direct: true });
+      const sp = S2.speler, x = S2.straat.start.x, z = S2.straat.start.z - 3.0;
+      Object.assign(sp.agent, { x, z }); sp.nu.set(x, sp.agent.y, z); sp.vorige.copy(sp.nu); sp.vx = sp.vz = 0;
+      S2.cam.st.kijkYaw = Math.PI / 2; S2.cam.st.schouderKant = -1; S2.cam.st.botsAfstand = 99;
+      const stap = n => { for (let i = 0; i < n; i++) S2.lus.stapBeeld(1000 / 30); };
+      const lees = () => ({ steeg: S2.cam.st.steeg, krap: S2.cam.st.krap, half: +S2.cam.st.vrij.half.toFixed(2), schouder: +S2.cam.mix.schouder.toFixed(3),
+        pitch: +(S2.cam.mix.pitch * 180 / Math.PI).toFixed(1), verborgen: S2.cam.st.spelerVerborgen,
+        afstand: +S2.cam.camera.position.distanceTo(S2.cam.st.piv.derde).toFixed(2) });
+      stap(20); const open = lees();
+      // steeg: links 0,9 m, rechts 1,3 m tot de lijn
+      let a = S2.bots.lijn(x - 30, z - 0.9, x + 30, z - 0.9, -1, 10), b = S2.bots.lijn(x - 30, z + 1.3, x + 30, z + 1.3, -1, 10);
+      stap(30); const steeg = lees();
+      S2.bots.weg(a); S2.bots.weg(b);
+      // krap: 0,55 m aan elke kant
+      a = S2.bots.lijn(x - 30, z - 0.55, x + 30, z - 0.55, -1, 10); b = S2.bots.lijn(x - 30, z + 0.55, x + 30, z + 0.55, -1, 10);
+      stap(30); const krap = lees();
+      // iets breder (0,8 m): blijft krap door de hysterese
+      S2.bots.weg(a); S2.bots.weg(b);
+      a = S2.bots.lijn(x - 30, z - 1.0, x + 30, z - 1.0, -1, 10); b = S2.bots.lijn(x - 30, z + 1.0, x + 30, z + 1.0, -1, 10);
+      stap(10); const hyst = lees();
+      S2.bots.weg(a); S2.bots.weg(b);
+      stap(40); const terug = lees();
+      S2.cam.st.schouderKant = 1; S2.lus.handmatig(false);
+      return { open, steeg, krap, hyst, terug };
+    });
+    verslag.steeg = stg;
+    assert.ok(!stg.open.steeg && !stg.open.krap && stg.open.schouder < 0, `open straat: schouder links zoals gekozen (${JSON.stringify(stg.open)})`);
+    assert.ok(stg.steeg.steeg && !stg.steeg.krap, `steeg herkend (${JSON.stringify(stg.steeg)})`);
+    assert.ok(stg.steeg.schouder > 0 && stg.steeg.schouder <= 1.3, `schouder naar de ruime kant (${stg.steeg.schouder})`);
+    assert.ok(stg.steeg.pitch > stg.open.pitch + 6, `pitch ±8° hoger in de steeg (${stg.open.pitch} → ${stg.steeg.pitch})`);
+    assert.ok(stg.krap.krap && stg.krap.verborgen && stg.krap.afstand < 0.5, `krap: camera op de schouder, poppetje weg (${JSON.stringify(stg.krap)})`);
+    assert.ok(stg.hyst.krap, `hysterese: bij 0,78 m nog krap (${JSON.stringify(stg.hyst)})`);
+    assert.ok(!stg.terug.krap && !stg.terug.steeg && !stg.terug.verborgen && stg.terug.afstand > 2.5, `terug in de open straat (${JSON.stringify(stg.terug)})`);
+    assert.deepStrictEqual(fouten.filter(f => !/GPU stall|GL Driver/.test(f)), [], 'geen fouten in de console');
   });
 
   await t.test('desktop: stand hoog, muis-kijken in het eerstvolgende beeld, programma\'s gelijk, schermafbeelding', async st => {

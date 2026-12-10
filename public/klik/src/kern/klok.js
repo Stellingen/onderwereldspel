@@ -102,7 +102,7 @@
     }
     let af = false;
     while (wekkers.length && wekkers[0] <= nu + 5) { wekkers.shift(); af = true; }
-    if (af && OW.na) OW.na();
+    if (af && OW.na) OW.na(false);
     for (const fn of klok.abonnees) {
       try { fn(nu); } catch (e) { OW.fout(e, 'klok'); }
     }
@@ -113,7 +113,7 @@
     clearTimeout(timer);
     timer = 0;
     if (document.hidden || bezigMetSpel()) return;
-    const wacht = 1000 - (OW.nu() % 1000) + 2;          // net na de hele seconde, zodat ceil de goede seconde toont
+    const wacht = 1000 - (OW.nu() % 1000) + 15;         // net na de hele seconde; een timer kan iets te vroeg afgaan
     timer = setTimeout(() => { timer = 0; tik(); plan(); }, wacht);
   }
   klok.start = function () { tik(); plan(); };
