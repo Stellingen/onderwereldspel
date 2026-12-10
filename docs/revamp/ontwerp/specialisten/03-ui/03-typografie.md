@@ -1,23 +1,20 @@
 # 03-ui / 03 Typografie
 
-Specialisme: letters voor een Nederlandstalig spel op telefoon en computer. Lettertypen die we zelf mogen hosten, laden,
-schaal, regelhoogte, cijfers en bedragen. Gelezen: BRIEF, 00-koers, inventaris 01 en 08, 02-techniek (§2.3), specialisten
-02-techniek 01 en 09, het prototype (`proto/tokens.css`, `componenten.css`, `proto.js`, `proto/fonts/`), de huidige css en
-de schermafbeeldingen. Een `03-ui-ux.md` stond er nog niet; het prototype geldt als concept. Alle KB-getallen hieronder
-zijn gemeten (fontTools, woff2), niet geschat.
+Specialisme: letters voor een Nederlandstalig spel. Gelezen: BRIEF, 00-koers, inventaris 01 en 08, 02-techniek §2.3,
+specialisten 02-techniek 01 en 09, het prototype (`proto/`) en de huidige css. `03-ui-ux.md` bestond nog niet; het
+prototype geldt als concept. Alle KB-getallen en breedtes hieronder zijn gemeten met fontTools, niet geschat.
 
 ## 1. Beste praktijk, toegespitst op dit spel
 
-1. **Weinig bestanden, woff2, zelf gehost, met dezelfde URL op site en spel.** Alleen woff2, subsets, de één of twee
-   fonts boven de vouw vooraf laden, `@font-face` in de kop van de css. Zelf hosten loont alleen met goede cache; die
-   hebben we (hash in de naam, `immutable`, plan 02-techniek/01). Omdat `/start` en `/game` dezelfde bestanden laden,
-   heeft een speler de fonts al in de cache als hij het spel opent. [web.dev: Best practices for fonts]
+1. **Weinig bestanden, alleen woff2, gesubset, de één of twee fonts boven de vouw vooraf geladen.** Zelf hosten loont
+   met goede cache (hash in de naam, `immutable`, 02-techniek/01). Laden `/start` en `/game` dezelfde URL's, dan heeft
+   een speler de fonts al als hij het spel opent. [web.dev: Best practices for fonts]
 2. **OFL mag zelf gehost en gesubset worden.** Zelf hosten is "explicitly allowed"; subsetten is een wijziging die mag,
-   maar dan mag de subset geen Reserved Font Name dragen. De copyrightregel en licentie moeten met de bestanden mee.
-   [SIL OFL-FAQ 1.8, 1.11, 2.1, 2.6] Bitter reserveert alleen "Bitter Pro"; Schibsted Grotesk heeft geen RFN. Veilig.
+   maar de subset mag geen Reserved Font Name dragen; copyright en licentie gaan mee. [SIL OFL-FAQ 1.8, 1.11, 2.1, 2.6]
+   Bitter reserveert alleen "Bitter Pro", Schibsted Grotesk niets. Veilig.
 3. **Terugvalfont met dezelfde maat**: `size-adjust`, `ascent-override`, `descent-override` op een `local()`-font,
-   berekend uit gemiddelde letterbreedte (gewogen naar letterfrequentie) en de verticale maten. Dan verspringt er niets
-   als het echte font binnenkomt, en kan `font-display: swap` zonder schuivende knoppen. [Chrome: Improved font fallbacks]
+   uit de letterbreedte (gewogen naar letterfrequentie) en de verticale maten. Dan verspringt niets bij de wissel en
+   kan `font-display: swap` zonder schuivende knoppen. [Chrome: Improved font fallbacks]
 4. **Tabelcijfers voor alles wat verandert of onder elkaar staat** (`font-variant-numeric: tabular-nums`), gewone
    cijfers in lopende tekst. Werkt alleen als het font een `tnum`-functie heeft. [MDN: font-variant-numeric]
 5. **Nederlandse notatie**: euroteken vóór het bedrag, gevolgd door een spatie (`€ 15,50`); punt voor duizendtallen,
@@ -27,12 +24,11 @@ zijn gemeten (fontTools, woff2), niet geschat.
 6. **Leesbare maten op een telefoon**: lopende tekst rond 16 tot 17 px (iOS Body 17 pt), niets kleiner dan 11 à 12 px,
    en de tekstgrootte moet mee kunnen schalen met de instelling van de speler. [Apple HIG: Typography; Xbox Accessibility
    Guideline 101: Text display; WCAG 2.2, 1.4.4 en 1.4.12] Safari op iOS zoomt in op elk invoerveld onder 16 px.
-7. **Regelhoogte 120 tot 145%** voor lopende tekst, kleiner voor grote koppen. [Butterick, Practical Typography: Line
-   spacing] Nederlands heeft lange samenstellingen ("Vingervlugheidstraining"), dus lopende tekst eerder aan de ruime
-   kant (1,5) en afbreken toestaan.
+7. **Regelhoogte 120 tot 145%**, kleiner voor grote koppen. [Butterick: Line spacing] Nederlands heeft lange
+   samenstellingen ("Vingervlugheidstraining"): lopende tekst aan de ruime kant (1,5) en afbreken toestaan.
 8. **Afbreken met `hyphens: auto` en `lang="nl"`** werkt voor Nederlands in Safari (ook iOS), Firefox en Chrome op de
-   computer vanaf 112; Chrome op Android pas sinds kort. [caniuse: hyphens, Dutch; Chrome: Manage hyphens with CSS]
-   Dus: `&shy;` in vaste lange speltermen, `hyphens:auto` als extra.
+   computer vanaf 112, Chrome op Android pas sinds kort. [caniuse; Chrome: Manage hyphens] Dus `&shy;` in vaste lange
+   speltermen en `hyphens:auto` als extra.
 
 ## 2. Toets
 
@@ -65,10 +61,8 @@ zijn gemeten (fontTools, woff2), niet geschat.
 - **Zwak**: tokens in px, dus de lettergrootte die iemand in de browser instelt doet niets (WCAG 1.4.4).
 - **Zwak**: `--t-s: 13.5px` (gebroken maat, 38 keer gebruikt) en vaste px buiten de schaal: 11, 12, 15, 16, 17, 20, 24,
   26, 34, 40 px in `componenten.css`/`schermen.css`.
-- **Zwak**: terugvalfonts hebben alleen `size-adjust` en één gewicht; geen `ascent-/descent-override`, en Schibsted 600
-  wijkt op Arial Bold af (100,3% tegen 104,3%). Geen `<link rel="preload">` in de html.
-- **Zwak**: Bitter als variabel 600-800 (31 KB) terwijl alleen 700 en 800 voorkomen; Big Shoulders 900 (14 KB) alleen voor
-  het woordmerk in de zijbalk (`componenten.css:86`).
+- **Zwak**: terugval alleen met `size-adjust`, voor één gewicht (Schibsted 600 vraagt 100,3% op Arial Bold, niet 103,9%).
+  Geen preload. Bitter variabel 600-800 (31 KB) voor twee gewichten; Big Shoulders 900 (14 KB) alleen voor het woordmerk.
 - **Fout**: bedragen met een gewone spatie (`'€ 12.450'` in `proto.js`): kan afbreken tussen € en getal. `.stat__getal`
   (`componenten.css:184-185`) mist `tabular-nums`.
 - **Ontbreekt**: subset voor tekens buiten West-Europa (familienamen of chat met ł, ő, ş vallen terug op het systeemfont).
@@ -79,26 +73,26 @@ zijn gemeten (fontTools, woff2), niet geschat.
 
 | Rol | Font | Gewicht | Bestand (latijn, NL-subset) | Gemeten | Voorladen |
 |---|---|---|---|---|---|
-| Tekst, knoppen, bedragen, HUD | **Schibsted Grotesk** (OFL, Schibsted Media) | variabel 400-700 | `schibsted-grotesk-nl-400-700.woff2` | **35,5 KB** | ja |
-| Koppen, groot getal | **Bitter** (OFL, Huerta Tipográfica) | statisch 700 | `bitter-nl-700.woff2` | **15,7 KB** | ja |
+| Tekst, knoppen, bedragen, HUD | **Schibsted Grotesk** (OFL, Schibsted) | variabel 400-700 | `schibsted-grotesk-nl-400-700.woff2` | **35,5 KB** | ja |
+| Koppen, groot getal | **Bitter** (OFL, Sol Matas, Huerta Tipográfica) | statisch 700 | `bitter-nl-700.woff2` | **15,7 KB** | ja |
 | Woordmerk "Onderwereld" | Big Shoulders Display 900, **omgezet naar SVG-paden** | | in `iconen.svg` | ±2 KB | n.v.t. |
 | Tekens buiten de subset | Schibsted latin-ext / Bitter latin-ext, met `unicode-range` | idem | 2 bestanden | 21 + ±12 KB | nee, laadt alleen als zo'n teken op het scherm staat |
 
-Samen **51 KB** voor een eerste scherm (nu 120 KB lokaal op de voorpagina, ±11 gewichten van Google in het spel; budget
-09-webprestaties: ≤ 4 bestanden, ≤ 100 KB). Schibsted Grotesk variabel kost evenveel als de twee losse gewichten (47 KB
-voor subset) en geeft 500 en 700 erbij. Gebruikte gewichten: 400 tekst, 600 knoppen, titels van rijen en bedragen, 700
+Samen **51 KB** voor een eerste scherm (nu 120 KB op de voorpagina, ±11 gewichten van Google in het spel; budget
+09-webprestaties: ≤ 4 bestanden, ≤ 100 KB). Schibsted variabel kost evenveel als de twee losse gewichten van nu (47 KB)
+en geeft 500 en 700 erbij. Gebruikte gewichten: 400 tekst, 600 knoppen, titels van rijen en bedragen, 700
 alleen voor het geld in de HUD. Bitter alleen 700; hiërarchie in koppen komt uit de maat, niet uit het gewicht.
 **JetBrains Mono, Big Shoulders Text en Big Shoulders Display verdwijnen uit klikspel, site en stad-HUD.**
 Admin gebruikt `system-ui` en laadt geen fonts.
 
-**Reserve-stapels** (de `-fb`-fonts zijn `local()`-fonts met overrides, zie 3.3):
+**Reserve-stapels** (de `-fb`-fonts zijn `local()`-fonts met overrides, zie 3.2):
 ```css
---f-tekst: "Schibsted Grotesk", "SG-fb", "SG-fb-vet", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+--f-tekst: "Schibsted Grotesk", "SG-fb", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 --f-kop:   "Bitter", "Bitter-fb", Georgia, "Noto Serif", "DejaVu Serif", serif;
 ```
 
-**Subset** (pyftsubset, gemeten op fontsource 5.3.1), alles wat Nederlands nodig heeft plus Duits, Frans, Turks-latijn
-basis: `U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2022,
+**Subset** (pyftsubset, gemeten op fontsource 5.3.1), alles voor Nederlands, Duits, Frans en
+Engels: `U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201E, U+2022,
 U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2212`, met `--layout-features=kern,liga,calt,tnum,lnum,pnum,case,ccmp,
 locl`. Let op: geen van beide fonts heeft U+2009 (dunne spatie), U+202F (smalle harde spatie) of U+2007 (cijferspatie).
 Gebruik die tekens dus nooit; de harde spatie is U+00A0. Bitter heeft geen pijlen (↑↓): pijlen zijn iconen.
@@ -121,10 +115,10 @@ grotesk.txt` en `OFL-bitter.txt` met hun eigen copyrightregel (de huidige `publi
 @font-face{font-family:"Schibsted Grotesk";font-weight:400 700;font-display:swap;
   src:url(/fonts/schibsted-grotesk-ext-400-700.woff2) format("woff2");unicode-range:U+0100-024F,U+1E00-1EFF,U+2C60-2C7F}
 @font-face{font-family:"Bitter";font-weight:700;font-display:swap;src:url(/fonts/bitter-nl-700.woff2) format("woff2");unicode-range:(idem)}
-/* terugval, gemeten met een Nederlandse proeftekst tegen Liberation Sans (= Arial) en Liberation Serif (= Times) */
-@font-face{font-family:"SG-fb";src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");
+/* terugval: één familie per font, aparte regel per gewicht (anders maakt de browser zelf vet); gemeten met een Nederlandse proeftekst tegen Liberation Sans (= Arial) en Liberation Serif (= Times) */
+@font-face{font-family:"SG-fb";font-weight:400 500;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");
   size-adjust:104.3%;ascent-override:93.6%;descent-override:24.7%;line-gap-override:0%}
-@font-face{font-family:"SG-fb-vet";font-weight:600 700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
+@font-face{font-family:"SG-fb";font-weight:600 700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");
   size-adjust:100.3%;ascent-override:97.3%;descent-override:25.7%;line-gap-override:0%}
 @font-face{font-family:"Bitter-fb";font-weight:700;src:local("Georgia Bold"),local("Georgia-Bold"),local("Times New Roman Bold"),local("Liberation Serif Bold");
   size-adjust:109%;ascent-override:85.8%;descent-override:24.3%;line-gap-override:0%}
