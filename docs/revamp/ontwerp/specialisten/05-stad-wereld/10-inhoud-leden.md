@@ -20,7 +20,7 @@ terugbrengt en wat er gebeurt als een lidmaatschap afloopt. Gelezen: BRIEF, 00-k
 3. **Een royale proef verkoopt beter dan een korte.** FFXIV liet de 14-dagenproef los voor een proef zonder tijdslimiet met
    een plafond (level, geld, geen handel). [Icy Veins, FFXIV free trial](https://www.icy-veins.com/ffxiv/free-trial-in-ffxiv).
    Een veldproef met 680.588 nieuwe gebruikers: 7 dagen proef tegen 3 dagen gaf 21% meer betalers over twee jaar, vooral
-   later (+42% "vertraagde" conversie), en meer jaarabonnementen. [PMC, Longer or shorter?](https://pmc.ncbi.nlm.nih.gov/articles/PMC12217587/)
+   later (+42% "vertraagde" conversie), en meer jaarabonnementen. [PMC, Longer or shorter?](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12217587/)
    Een "omgekeerde proef" geeft eerst het dure pakket en zakt daarna terug naar gratis in plaats van af te sluiten.
    [Amplitude, Reverse trial](https://amplitude.com/en-us/blog/reverse-trial) (cijfers daar zijn ervaringsgetallen, geen studie).
 4. **Na afloop houd je wat je hebt, je kunt het alleen niet verder gebruiken.** ESO Plus: de craft bag houdt zijn inhoud maar

@@ -85,7 +85,7 @@ boven je rang en meteen aantrekken gaan weg; de kast rond de pop is een goed beg
 Kern: **Legendarisch is niet sterker dan Episch**. Het verschil is uiterlijk, verhaal en wie het heeft. Wie het niet haalt, mist
 niets aan kracht. En: **elke stijl krijgt minstens één stuk in elke zeldzaamheid** tot Zeldzaam, zodat ook een Werkvolk- of
 Straatvechter-speler in het midden een stap heeft. Concreet bij te maken: 3 Werkvolk Zeldzaam (r7-9: werkjas van waxcotton,
-Grachtwerk kisten, ringbaard-veiligheidshelm), 2 Straatvechter Zeldzaam, 1 Atleet Episch. Dat zijn 6 stukken op bestaande snitten.
+Grachtwerk kisten, Grachtwerk veiligheidshelm), 2 Straatvechter Zeldzaam, 1 Atleet Episch. Dat zijn 6 stukken op bestaande snitten.
 
 ### 3.2 Prijsformule en tabel
 
@@ -190,17 +190,11 @@ blijven trekken. Een melding mag alleen als de speler zelf een variant op zijn v
 Elk Legendarisch stuk heeft een route in het klikspel. De stad geeft een tweede route of een eigen variant, nooit de enige.
 Drempels in plaats van top-zoveel, zodat het haalbaar is voor wie volhoudt.
 
-| Stuk (rang) | Hoe |
-|---|---|
-| Dievenoverall van Nachtwacht (16) | 5 sterren vakmanschap op alle kraakklussen |
-| Gleufhoed van Maison Lupo (17) | hoogste reputatie bij Madame Lin (contracten) |
-| Iced-out hanger (17) | 8 wijkenstrijden gewonnen als lid van de winnende familie |
-| Krokodillenleren jas (17) | topklus van de week 10 keer gehaald |
-| Kasjmier overjas van Maison Lupo (18) | reeks van 90 dagen (pauzedagen tellen mee) |
-| Loafers van Maison Lupo (18) | hoogste reputatie bij alle drie de opdrachtgevers |
-| Diamanten grill (18) | 30 van de 40 prestaties |
-| Iced-out horloge (18) | Peetvader level 5 |
-| Ring met zwarte diamant (18) | autoverzameling compleet |
+Dievenoverall van Nachtwacht (16): 5 sterren vakmanschap op alle kraakklussen · Gleufhoed van Maison Lupo (17): hoogste
+reputatie bij Madame Lin · Iced-out hanger (17): 8 wijkenstrijden gewonnen met je familie · Krokodillenleren jas (17): topklus
+van de week 10 keer gehaald · Kasjmier overjas van Maison Lupo (18): reeks van 90 dagen · Loafers van Maison Lupo (18): hoogste
+reputatie bij alle drie de opdrachtgevers · Diamanten grill (18): 30 van de 40 prestaties · Iced-out horloge (18): Peetvader
+level 5 · Ring met zwarte diamant (18): autoverzameling compleet.
 
 Verder te verdienen, allemaal **keuze, geen toeval**: reeks dag 7 en de dagkist kiezen één variant uit drie die je getoond
 worden; reeks dag 30 kiest één Zeldzaam stuk op of onder je rang dat je nog niet hebt; contractreputatie geeft varianten in de
