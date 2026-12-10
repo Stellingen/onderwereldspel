@@ -12,7 +12,7 @@ const F=snel?.1:1;
 function stat(){return {n:0,s:0,s2:0,add(x){this.n++;this.s+=x;this.s2+=x*x},get m(){return this.s/this.n},get se(){const m=this.m;return Math.sqrt(Math.max(0,this.s2/this.n-m*m)/this.n)}}}
 const doel=P.slots.doel;
 
-function suikerbaron(){const Z=require(JS+'zoet.js');const rng=maak('zoet');const p=P.slots.suikerbaron;
+function suikerbaron(){const Z=require(JS+'zoet.js');const rng=maak('zoet'+(ijk?'-ijk':'-controle'));const p=P.slots.suikerbaron;
  Z.tune({vipKT:[1,1,1],scT:[1,1,1],buyKT:[1,1,1]});
  const N=3e6*F,M=4e5*F,NB=3e5*F;
  const T=stat(),S=stat();let trig=0,hit=0;
@@ -26,7 +26,7 @@ function suikerbaron(){const Z=require(JS+'zoet.js');const rng=maak('zoet');cons
  const koop=(k*Tb.m+Sb.m+kk*B.m)/p.koopPrijs,koopSe=kk*B.se/p.koopPrijs;
  return {basisK:k,koopK:kk,rtp,se,koop,koopSe,bonusEen_op:1/pt,bonusGem:B.m,raak:hit/N,maxWinPerBonus:maxHit/M,spins:N,bonussen:M}}
 
-function visdief(){const V=require(JS+'vis.js');const rng=maak('vis');const p=P.slots.visdief;
+function visdief(){const V=require(JS+'vis.js');const rng=maak('vis'+(ijk?'-ijk':'-controle'));const p=P.slots.visdief;
  V.tune({vipKT:[1,1,1],scT:[V.SC.p,V.SC.p,V.SC.p],wildT:[1,1,1],buyT:[V.SC.buy,V.SC.buy,V.SC.buy]});
  const N=4e6*F,M=2e5*F,NB=1e6*F;
  const T=stat();const tr={3:0,4:0,5:0};let hit=0;
@@ -40,7 +40,7 @@ function visdief(){const V=require(JS+'vis.js');const rng=maak('vis');const p=P.
  return {basisK:k,koopPrijs:prijs,rtp:k*T.m+Fb,se:Math.sqrt((k*T.se)**2+Fse2),koop:koopW/prijs,koopSe:B[10].se/prijs,
   bonusEen_op:1/pt,bonusGem10:B[10].m,raak:hit/N,maxWinPerBonus10:mh[10]/M,spins:N,bonussenPerSoort:M}}
 
-function draak(){const D=require(JS+'draak.js');const rng=maak('draak');const p=P.slots.draak;
+function draak(){const D=require(JS+'draak.js');const rng=maak('draak'+(ijk?'-ijk':'-controle'));const p=P.slots.draak;
  D.tune({vipKT:[1,1,1],scT:[D.SC.p,D.SC.p,D.SC.p],q:[D.COIN.q,D.COIN.q,D.COIN.q],jpt:[1,1,1],megt:[1,1,1]});
  const N=4e6*F,M=4e5*F,HERH=20,NB=1e5*F;
  const T=stat(),H=stat();let fs=0,hs=0,hit=0;
