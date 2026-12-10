@@ -8,39 +8,38 @@
 <body data-plek="straat" data-sub="klussen">
 <main>
 <div class="app__binnen">
-  <div class="tabs" role="tablist" aria-label="Straat">
-    <a class="tab" role="tab" aria-selected="true" href="#">Klussen</a>
-    <a class="tab" role="tab" aria-selected="false" href="#">Werk en dealen <span class="teller-stip">1</span></a>
-    <a class="tab" role="tab" aria-selected="false" href="#">Huurmoorden</a>
-    <a class="tab" role="tab" aria-selected="false" href="#">Auto's</a>
-    <a class="tab" role="tab" aria-selected="false" href="#">Uitrusting</a>
-  </div>
+  <nav class="tabs tabs--plek" aria-label="Straat">
+    <a class="tab" aria-current="page" href="misdaden.html">Klussen</a>
+    <a class="tab" href="#">Werk <span class="teller-stip">1<span class="vh"> klaar</span></span></a>
+    <a class="tab" href="#">Auto’s</a>
+  </nav>
+  <p class="hierna"><svg class="ico ico--s" aria-hidden="true"><use href="#i-slot"/></svg>Hierna: Huurmoord, vanaf Huurmoordenaar</p>
 
   <div class="paginakop">
-    <div><h1>Klussen</h1><p>Speel het spelletje voor een betere kans en meer buit, of doe een klus snel.</p></div>
+    <div><h1>Klussen</h1><p>Speel het spel voor een betere kans en meer buit, of doe een klus snel.</p></div>
   </div>
 
   <div class="klus-indeling" id="ki">
     <div>
       <div class="filterbalk">
-        <div class="schakel" role="group" aria-label="Toon"><button aria-pressed="true">Kan nu</button><button aria-pressed="false">Beste kans</button><button aria-pressed="false">Alles</button></div>
+        <div class="schakel" role="group" aria-label="Toon"><button aria-pressed="true">Kan nu<small>7</small></button><button aria-pressed="false">Alles<small>12</small></button></div>
         <span class="chip chip--energie" style="margin-left:auto"><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>112 energie</span>
       </div>
 
       <div class="groep-kop"><svg class="ico ico--s" aria-hidden="true"><use href="#i-sleutel"/></svg>Kraak<span class="lijn"></span><span>mislukt: cel</span></div>
       <ul class="lijst klus-lijst">
         <li><button class="rij is-gekozen" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-auto"/></svg></span><span class="rij__tekst"><span class="rij__titel">Autokraak in de parkeergarage</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;120 tot €&nbsp;250</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>8</span></span></span><span class="rij__meta"><b class="kans--mid">70%</b><span class="kleur-2">kans</span></span></button></li>
-        <li><div class="rij is-op-slot"><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-slot"/></svg></span><span class="rij__tekst"><span class="rij__titel">Villa leeghalen in Wassenaar</span><span class="rij__sub">Vanaf Dief</span></span></div></li>
+        <li><button class="rij is-op-slot"><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-slot"/></svg></span><span class="rij__tekst"><span class="rij__titel">Villa leeghalen in Wassenaar</span><span class="rij__sub">Nog 380 XP, ongeveer 30 klussen</span></span><span class="chip chip--slot">Dief</span></button></li>
       </ul>
       <div class="groep-kop"><svg class="ico ico--s" aria-hidden="true"><use href="#i-straat"/></svg>Straat<span class="lijn"></span><span>mislukt: boete of korte cel</span></div>
       <ul class="lijst klus-lijst">
         <li><button class="rij" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-koevoet"/></svg></span><span class="rij__tekst"><span class="rij__titel">Katalysatoren zagen</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;130 tot €&nbsp;280</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>9</span></span></span><span class="rij__meta"><b class="kans--hoog">74%</b><span class="kleur-2">kans</span></span></button></li>
-        <li><button class="rij" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-auto"/></svg></span><span class="rij__tekst"><span class="rij__titel">Fietsen jatten bij het station</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;45 tot €&nbsp;90</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>5</span><span class="teller"><svg class="ico" aria-hidden="true"><use href="#i-klok"/></svg>nog 1:40</span></span></span><span class="rij__meta"><b class="kans--hoog">82%</b><span class="kleur-2">kans</span></span></button></li>
+        <li><button class="rij" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-fiets"/></svg></span><span class="rij__tekst"><span class="rij__titel">Fietsen jatten bij het station</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;45 tot €&nbsp;90</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>5</span><span class="teller"><svg class="ico" aria-hidden="true"><use href="#i-klok"/></svg>nog 1:40</span></span></span><span class="rij__meta"><b class="kans--hoog">82%</b><span class="kleur-2">kans</span></span></button></li>
       </ul>
       <div class="groep-kop"><svg class="ico ico--s" aria-hidden="true"><use href="#i-kaarten"/></svg>Fraude<span class="lijn"></span><span>mislukt: aangifte en boete</span></div>
       <ul class="lijst klus-lijst">
         <li><button class="rij" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-kaarten"/></svg></span><span class="rij__tekst"><span class="rij__titel">Valse festivaltickets</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;180 tot €&nbsp;370</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>10</span></span></span><span class="rij__meta"><b class="kans--mid">68%</b><span class="kleur-2">kans</span></span></button></li>
-        <li><button class="rij" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-bel"/></svg></span><span class="rij__tekst"><span class="rij__titel">"Hoi mam, nieuw nummer"</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;110 tot €&nbsp;230</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>8</span></span></span><span class="rij__meta"><b class="kans--hoog">72%</b><span class="kleur-2">kans</span></span></button></li>
+        <li><button class="rij" data-klus><span class="rij__icoon"><svg class="ico ico--l" aria-hidden="true"><use href="#i-bel"/></svg></span><span class="rij__tekst"><span class="rij__titel">‘Hoi mam, nieuw nummer’</span><span class="feiten"><span><svg class="ico" aria-hidden="true"><use href="#i-zak"/></svg>€&nbsp;110 tot €&nbsp;230</span><span><svg class="ico" aria-hidden="true"><use href="#i-energie"/></svg>8</span></span></span><span class="rij__meta"><b class="kans--hoog">72%</b><span class="kleur-2">kans</span></span></button></li>
       </ul>
       <div class="groep-kop"><svg class="ico ico--s" aria-hidden="true"><use href="#i-masker"/></svg>Geweld<span class="lijn"></span><span>mislukt: langere cel en gewond</span></div>
       <ul class="lijst klus-lijst">
@@ -60,7 +59,7 @@
         <p class="kleur-2">Derde verdieping, een rij auto's en een camera die al weken stuk is. Pak wat er op de achterbank ligt en loop rustig naar de trap.</p>
         <div class="uitkomst">
           <div class="uitkomst__vak"><small><svg class="ico ico--s" aria-hidden="true"><use href="#i-kans"/></svg>Kans</small><b class="kans--mid">70%</b><span>met het spel 55 tot 85%</span></div>
-          <div class="uitkomst__vak"><small><svg class="ico ico--s" aria-hidden="true"><use href="#i-zak"/></svg>Buit</small><b>€&nbsp;120 tot 250</b><span>zwart geld</span></div>
+          <div class="uitkomst__vak"><small><svg class="ico ico--s" aria-hidden="true"><use href="#i-zak"/></svg>Buit</small><b>€&nbsp;120 tot €&nbsp;250</b><span>zwart geld</span></div>
           <div class="uitkomst__vak"><small><svg class="ico ico--s" aria-hidden="true"><use href="#i-energie"/></svg>Kost</small><b>8 energie</b><span>daarna 3:15 wachten</span></div>
         </div>
         <div class="keuze-spel" role="radiogroup" aria-label="Hoe doe je de klus">
@@ -69,7 +68,7 @@
         </div>
         <p class="risico-regel"><svg class="ico ico--s" aria-hidden="true"><use href="#i-gezocht"/></svg>Gelukt kost je een beetje hitte, mislukt drie keer zoveel. Bij vier sterren word je na een mislukte klus altijd opgepakt.</p>
       </div>
-      <div class="blad__voet"><button class="knop knop--hoofd knop--groot">Start het spel</button></div>
+      <div class="blad__voet"><button class="knop knop--hoofd knop--groot">Beginnen</button></div>
     </section>
   </div>
 </div>
