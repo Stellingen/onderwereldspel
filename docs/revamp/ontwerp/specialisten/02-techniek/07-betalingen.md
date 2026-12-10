@@ -36,18 +36,15 @@ Voor een Nederlandse speler is iDEAL de standaard; zonder iDEAL haakt een groot 
 
 ### 1.3 Wat vastligt (geen juridisch advies; laten nakijken)
 
-- **Btw**: digitale diensten aan particulieren. Zolang de verkoop aan particulieren in andere EU-landen onder **€10.000 per
-  jaar** blijft, reken je Nederlandse btw (21%) en geef je die gewoon aan. Daarboven btw van het land van de speler via het
-  éénloketsysteem (OSS, één aangifte per kwartaal). Particulieren hoeven geen factuur, wel een duidelijk betaalbewijs.
-  Of de kleineondernemersregeling (KOR) past, is een vraag voor de boekhouder van de eigenaar.
-- **Online opzeggen** zoals je afsloot, zonder drempels, met bevestiging per mail en de einddatum erin (ACM).
-- **Herroepingsknop** sinds juni 2026 (richtlijn 2023/2673; Ondernemersplein noemt 25 juni): binnen 14 dagen met één knop
-  ("Overeenkomst ontbinden") herroepen, daarna een bevestiging. Bij digitale inhoud vervalt het recht alleen als de speler
-  vooraf uitdrukkelijk instemt met direct beginnen en erkent dat hij zijn recht verliest; dat vinkje en de bevestiging
-  op een duurzame drager (mail) zijn nodig.
-- **Prijs altijd inclusief btw**, met termijn en "maandelijks opzegbaar" bij de knop. Incasso's vooraf aankondigen; bij een
-  vast bedrag en vaste datum kan dat in de bevestigingsmail (vooraankondiging in de voorwaarden zetten).
-- Betalen alleen voor 18+ (een abonnement van een minderjarige is vernietigbaar). Nooit spelgeld of kisten los verkopen.
+- **Btw**: zolang de verkoop aan particulieren in andere EU-landen onder **€10.000 per jaar** blijft, Nederlandse btw (21%)
+  en gewone aangifte; daarboven btw van het land van de speler via het éénloketsysteem (OSS, per kwartaal). Particulieren
+  hoeven geen factuur, wel een betaalbewijs. Of de KOR past, is een vraag voor de boekhouder.
+- **Online opzeggen** zoals je afsloot, zonder drempels, bevestiging per mail met de einddatum (ACM).
+- **Herroepingsknop** sinds juni 2026 (richtlijn 2023/2673): binnen 14 dagen met één knop ("Overeenkomst ontbinden"),
+  daarna een bevestiging. Bij digitale inhoud vervalt het recht alleen met een vinkje "direct beginnen, ik verlies mijn
+  herroepingsrecht" en een bevestiging per mail.
+- **Prijs inclusief btw**, met termijn en "maandelijks opzegbaar" bij de knop; vooraankondiging van incasso's in de
+  bevestigingsmail. Betalen alleen 18+. Nooit spelgeld of kisten los verkopen.
 
 ### 1.4 Webhooks: wat bewezen werkt
 
@@ -64,21 +61,15 @@ haalt de status op; `webhook_events`; abonnement onthoudt zijn eigen prijs; tier
 krijgt een poort op de server; geen VIP via een openbare code; webhook uitgezonderd van de `Origin`-controle (regel 663).
 
 **Fout of zwak:**
-1. *6.5 "terugkerend abonnement bij de provider"*: twee bronnen van waarheid. Mollie stuurt **geen** meldingen over
-   abonnementen zelf, de betalingen komen met een vooraf onbekend id, en Mollie trekt na 5 mislukte pogingen het abonnement
-   zelf in. Upgrade, prijswijziging en coulance worden dan synchroniseren. Beter: wij plannen de incasso (3.4).
-2. *6.5 "verlenging mislukt: tot periode_eind + 3 dagen"*: een incasso duurt een paar werkdagen. Wie op de einddatum incasseert,
-   zit altijd in de coulance. Incasso 3 dagen vóór het einde starten.
-3. *6.5 upgrade "eenmalige betaling voor het verschil"*: bij €2 verschil gaat het om bedragen als €0,93 met een checkout
-   erbij. Op de machtiging in de achtergrond incasseren, onder €0,50 gratis.
-4. *7.1*: `abonnementen` en `lid_toekenning` los naast elkaar maken `herbereken` lastig en de geschiedenis onleesbaar. Eén
-   tabel met periodes per bron (3.3). `betalingen` mist de periode die betaald is en een sleutel tegen dubbel aanmaken.
-5. *6.6*: `codes` is één code voor velen; een cadeaucode voor VIP lekt dan naar een forum. Cadeaucodes moeten uniek,
-   eenmalig en gehasht opgeslagen zijn.
-6. Ontbreekt: vangnettaak, herroepingsknop, stoppen van de incasso bij een ban of verwijderd account, gedrag bij
-   terugboeking, een modus "uit" voor als er nog geen provider is, en de volgorde van fases.
-7. Code nu: `server.js:95` en `admin.js:29` (code `vip` = VIP), `admin.js:183-188` (beheer zet `tier` direct, zonder
-   einddatum), "Betalen kan nog niet" zes keer (`lp-views.js`). Alles weg bij de reset.
+1. *6.5 "terugkerend abonnement bij de provider"*: twee bronnen van waarheid. Mollie meldt niets over abonnementen zelf,
+   verlengingen komen met een onbekend id en Mollie trekt na 5 mislukte pogingen zelf in. Beter: wij plannen de incasso.
+2. *6.5 "mislukt: tot periode_eind + 3 dagen"*: een incasso duurt werkdagen; wie op de einddatum incasseert, zit altijd
+   in de coulance. Incasso 3 dagen vóór het einde starten.
+3. *6.5 upgrade met eenmalige betaling*: bedragen als €0,93 met een checkout. Op de machtiging incasseren, < €0,50 gratis.
+4. *7.1*: `abonnementen` en `lid_toekenning` naast elkaar maken `herbereken` lastig; `betalingen` mist de betaalde periode.
+5. *6.6*: `codes` is één code voor velen; een VIP-code lekt naar een forum. Cadeaucodes: uniek, eenmalig, gehasht.
+6. Ontbreekt: vangnettaak, herroepingsknop, incasso stoppen bij ban, terugboeking, modus zonder provider, fasering.
+7. Code nu: `server.js:95`, `admin.js:29` (code `vip` = VIP), `admin.js:183-188` (beheer zet `tier` zonder einddatum).
 
 ## 3. Aanbevelingen
 
@@ -90,9 +81,9 @@ krijgt een poort op de server; geen VIP via een openbare code; webhook uitgezond
 | 1 | `mollie` | **los kopen**: 1 of 3 maanden via iDEAL/kaart, geen verlenging | zodra het contract er is |
 | 2 | `mollie` | **abonnement** met automatische verlenging per incasso | na 2 tot 4 weken fase 1 |
 
-Fase 1 is klein: checkout, webhook, vangnet. Geen machtigingen, geen mislukte incasso's, geen terugboekingen (iDEAL), en
-opzeggen is niet nodig. Los kopen blijft daarna bestaan naast het abonnement (en is ook de basis voor cadeaus kopen).
-`nep` werkt in elke fase lokaal en in tests; in productie weigert de server te starten met `nep`.
+Fase 1 is klein: checkout, webhook, vangnet; geen machtigingen, mislukte incasso's of terugboekingen (iDEAL), opzeggen
+hoeft niet. Los kopen blijft daarna naast het abonnement (en is de basis voor cadeaus kopen). `nep` werkt lokaal en in
+tests; in productie weigert de server te starten met `nep`.
 
 ### 3.2 Adapter (`server/lib/betaal/`)
 
@@ -187,8 +178,7 @@ prijs wijzigen  alleen nieuwe abonnementen; bestaande houden prijs_cent tot de e
 // POST /api/betaal/webhook/:provider  (eigen parser: urlencoded voor Mollie, raw voor Stripe; rem 120/min per IP)
 for (const pid of adapter.leesWebhook(req)) {          // ongeldige handtekening → 400 (Stripe)
   if (!/^[A-Za-z0-9_]{6,64}$/.test(pid)) continue;
-  await db.q('INSERT INTO webhook_events (provider, extern_id, ontvangen_op) VALUES (?,?,NOW(3))', [prov, pid]);
-  await verwerk(prov, pid);                             // fout → 500, provider probeert opnieuw
+  await logEvent(prov, pid); await verwerk(prov, pid);  // fout → 500, provider probeert opnieuw
 }
 return res.sendStatus(200);                             // ook bij onbekend id: niets verraden
 
@@ -207,16 +197,14 @@ async function verwerk(prov, pid) {
 }
 // MAG = { nieuw: ['open','betaald','mislukt','verlopen','geannuleerd'], open: ['betaald','mislukt','verlopen','geannuleerd'] }
 ```
-**Vangnet** (`taken/abonnementen.js`, elk kwartier): betalingen `open` ouder dan 10 minuten en jonger dan 30 dagen opnieuw
-`verwerk()`en, en elke nacht de laatste 60 dagen betaalde incasso's (voor terugboekingen die geen melding gaven). Beheer
-ziet op `/api/gezond`: open webhook-events ouder dan 1 uur, mislukte verwerkingen, laatste run van de taak.
-Sleutels (`MOLLIE_SLEUTEL`, `STRIPE_SLEUTEL`, `STRIPE_WEBHOOK_GEHEIM`) alleen als Railway-variabelen; testsleutel in staging.
+**Vangnet** (`taken/abonnementen.js`, elk kwartier): betalingen `open` tussen 10 minuten en 30 dagen oud opnieuw
+`verwerk()`en; elke nacht de incasso's van de laatste 60 dagen (terugboekingen). `/api/gezond` toont open events ouder dan
+1 uur en de laatste run. Sleutels (`MOLLIE_SLEUTEL`, `STRIPE_WEBHOOK_GEHEIM`) alleen als Railway-variabelen.
 
 ### 3.6 Zonder provider: toekennen en cadeaucodes (fase 0, blijft daarna)
 
-- **Beheer kent toe**: speler, tier, aantal dagen of einddatum, reden verplicht (in `beheer_log`) → `lid_periode` bron
-  `beheer`. Intrekken = `tot` op nu zetten, met reden. `accounts.tier` direct zetten kan niet meer.
-- **Compensatie** (storing, fout van ons): beheer geeft alle actieve leden N dagen in één actie, bron `compensatie`.
+- **Beheer kent toe**: speler, tier, dagen of einddatum, verplichte reden (`beheer_log`) → `lid_periode` bron `beheer`.
+  Intrekken = `tot` op nu, met reden. **Compensatie** na een storing: alle actieve leden N dagen in één actie.
 - **Cadeaucodes**: beheer maakt een partij (bijvoorbeeld 50 × HR 30 dagen, geldig tot 1 maart, partij `winactie-jan`).
   Vorm `OW-XXXX-XXXX-XXXX` uit `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (31 tekens, 12 vrij: 7,9·10¹⁷ mogelijkheden). Opgeslagen
   als `HMAC-SHA256(OW_GEHEIM, code zonder streepjes in hoofdletters)`; de leesbare codes ziet beheer één keer (download).
@@ -233,11 +221,9 @@ Sleutels (`MOLLIE_SLEUTEL`, `STRIPE_SLEUTEL`, `STRIPE_WEBHOOK_GEHEIM`) alleen al
 
 ### 3.7 Btw, bewijs en boekhouding
 
-`btw_cent = bedrag_cent - round(bedrag_cent / 1,21)` (prijzen zijn inclusief). Bewijsnummer `OW-2027-000123` uit `teller` in
-dezelfde transactie als "betaald". Bewijsmail: naam en adres van de eigenaar, KvK, btw-nummer, plan, periode, bedrag,
-btw 21%, betaalmethode, opzeg- en herroepingsuitleg. Maandexport voor de boekhouder (`/beheer/export?maand=`): CSV met
-betalingen, terugbetalingen en terugboekingen. Teller per land bijhouden; bij €8.000 aan EU-buitenland een signaal aan
-de eigenaar (OSS aanvragen vóór de €10.000).
+`btw_cent = bedrag_cent - round(bedrag_cent / 1,21)`. Bewijsnummer `OW-2027-000123` uit `teller`, in dezelfde transactie als
+"betaald". Bewijsmail: gegevens eigenaar (adres, KvK, btw-nummer), plan, periode, bedrag, btw, methode, opzeggen en herroepen.
+Maandexport CSV voor de boekhouder. Bij €8.000 omzet uit EU-buitenland een signaal: OSS aanvragen vóór de €10.000.
 
 ### 3.8 Testen (nep-provider, `node:test`)
 
@@ -272,15 +258,13 @@ database; herberekende `tier` en `tier_tot` op `accounts`; serverpoort op `/stad
 
 ## Bronnen
 
-- Mollie, Pricing: https://www.mollie.com/pricing
-- Mollie, Recurring payments: https://docs.mollie.com/payments/recurring
-- Mollie, Next-gen webhooks: https://docs.mollie.com/reference/webhooks-new
-- Stripe, Tarieven (NL): https://stripe.com/de-nl/pricing
-- Stripe, Managed Payments pricing: https://support.stripe.com/questions/managed-payments-pricing
-- Stripe, Receive Stripe events in your webhook endpoint: https://docs.stripe.com/webhooks
-- Paddle, Pricing: https://www.paddle.com/pricing
-- CM.com, iDEAL naar Wero, wat merchants moeten weten: https://www.cm.com/nl-nl/blog/ideal-naar-wero-wat-merchants-moeten-weten-over-de-transitie/
-- Belastingdienst, Ik lever diensten aan particulieren in de EU: https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-diensten-particulieren
-- Ondernemersplein, Webshops moeten een herroepingsknop hebben: https://ondernemersplein.overheid.nl/wetswijzigingen/webshops-moeten-een-herroepingsknop-hebben/
-- ACM, Online afgesloten abonnement moet je online kunnen opzeggen: https://www.acm.nl/nl/publicaties/acm-online-afgesloten-abonnement-moet-je-online-kunnen-opzeggen
-- Betaalvereniging, Consumentenbeschermende maatregelen incasso: https://www.betaalvereniging.nl/wp-content/uploads/2025/09/Consumentenbeschermende-maatregelen-incasso-informatie-voor-consumenten.pdf
+- Mollie, [Pricing](https://www.mollie.com/pricing) · [Recurring payments](https://docs.mollie.com/payments/recurring) ·
+  [Next-gen webhooks](https://docs.mollie.com/reference/webhooks-new)
+- Stripe, [Tarieven NL](https://stripe.com/de-nl/pricing) · [Managed Payments pricing](https://support.stripe.com/questions/managed-payments-pricing) ·
+  [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks)
+- Paddle, [Pricing](https://www.paddle.com/pricing)
+- CM.com, [iDEAL naar Wero: wat merchants moeten weten](https://www.cm.com/nl-nl/blog/ideal-naar-wero-wat-merchants-moeten-weten-over-de-transitie/)
+- Belastingdienst, [Ik lever diensten aan particulieren in de EU](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-diensten-particulieren)
+- Ondernemersplein, [Webshops moeten een herroepingsknop hebben](https://ondernemersplein.overheid.nl/wetswijzigingen/webshops-moeten-een-herroepingsknop-hebben/)
+- ACM, [Online afgesloten abonnement moet je online kunnen opzeggen](https://www.acm.nl/nl/publicaties/acm-online-afgesloten-abonnement-moet-je-online-kunnen-opzeggen)
+- Betaalvereniging, [Consumentenbeschermende maatregelen incasso](https://www.betaalvereniging.nl/wp-content/uploads/2025/09/Consumentenbeschermende-maatregelen-incasso-informatie-voor-consumenten.pdf)

@@ -1,9 +1,8 @@
 # Specialist 02-techniek/08: geautomatiseerd testen van het klikspel, de minigames en de server
 
-Gelezen: `BRIEF.md`, `00-koers.md`, inventaris 01, 04 (vooral §4 Metingen) en 08, concept `ontwerp/02-techniek.md` (§9, §10, §11),
-`package.json`, `scripts/fleesim.js`, `scripts/lp-rec.js`, `scripts/lp-facts.js`, `scripts/dev-local.sh` en het meetscript van
-inventaris 04 (`mg04/bench.js`). Op deze machine: Node 22.23, Playwright 1.63 (alleen de bibliotheek, geen `@playwright/test`),
-Chromium in `/opt/pw-browsers`, 2 kernen. Er is nu geen enkele test; `npm run lp:check` is de enige controle.
+Gelezen: `BRIEF.md`, `00-koers.md`, inventaris 01, 04 (§4 Metingen) en 08, concept `02-techniek.md` (§9 tot §11), `package.json`,
+`scripts/{fleesim,lp-rec,lp-facts}.js`, `dev-local.sh`, `mg04/bench.js`. Hier: Node 22.23, Playwright 1.63 (alleen de bibliotheek,
+geen `@playwright/test`), Chromium in `/opt/pw-browsers`, 2 kernen. Er is nu geen enkele test; alleen `npm run lp:check`.
 
 ## 1. Beste praktijk, toegespitst op dit spel
 
@@ -12,13 +11,11 @@ Chromium in `/opt/pw-browsers`, 2 kernen. Er is nu geen enkele test; `npm run lp
 2. **Rooktest als poort, wachten op een toestand en nooit vaste pauzes**; nieuwe tests eerst een week in "staging" (Riot, ±5.500 gevallen per build).
    [Riot, Automated Testing for League of Legends](https://technology.riotgames.com/node/33)
 3. **Niet-determinisme uitroeien**: klok inpakken, elke test zijn eigen begintoestand, quarantaine met een eigenaar. [Martin Fowler, Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html)
-4. **Flakiness is normaal als je er niets aan doet**: bij Google gaf 1,5% van de runs een wisselende uitslag en zat in 84% van de
-   overgangen groen→rood een wisselende test. Automatisch herhalen verbergt echte races.
+4. **Wisselvallige tests**: bij Google 1,5% van de runs, en in 84% van de overgangen groen→rood zat zo'n test. Herhalen verbergt races.
    [Google Testing Blog, Flaky Tests at Google and How We Mitigate Them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
 5. **Vaste stap maakt een spel herhaalbaar** ongeacht de framerate: de voorwaarde voor bots en replays. [Glenn Fiedler, Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/)
-6. **Tijd in de browser besturen**: Playwright's `page.clock` vervangt `Date`, timers, `requestAnimationFrame`, `performance` en
-   `Event.timeStamp`; `install` moet vóór alles, `runFor(ms)` laat timers en frames lopen.
-   [Playwright, Clock](https://playwright.dev/docs/clock)
+6. **Tijd besturen**: `page.clock` vervangt `Date`, timers, `requestAnimationFrame`, `performance` en `Event.timeStamp`;
+   `install` vóór alles, `runFor(ms)` laat timers en frames lopen. [Playwright, Clock](https://playwright.dev/docs/clock)
 7. **`node:test`** isoleert per bestand in een eigen proces; `run({concurrency})` staat standaard op één bestand tegelijk; er zijn
    reporters `spec`/`junit`, nep-timers (`t.mock.timers`), snapshots en `--test-forbid-only`. [Node.js, Test runner](https://nodejs.org/api/test.html)
 8. **Schermafbeeldingen alleen vergelijken op dezelfde machine en browserversie**; drempel per pixel plus een maximum aantal
@@ -37,28 +34,21 @@ Chromium in `/opt/pw-browsers`, 2 kernen. Er is nu geen enkele test; `npm run lp
 **Goed in het concept (§9, §10)**
 - Geen nieuwe afhankelijkheden: `node:test` + `require('playwright')`. Eigen testserver op 3199 met eigen database `ow_test`; de
   dev-server op 3100 blijft ongemoeid. `/api/test/*` alleen bij `OW_TEST=1` en weigeren te starten met `NODE_ENV=production`.
-- Zaad voor casino en minigames, `MG.stats`, budgetten in `budget.json` met de gemeten waarde in de foutmelding, verboden patronen
-  als eenheidstest, verhaalcontrolesom, "een onderdeel is pas af als zijn tests in `npm test` staan". Allemaal overnemen.
-- `scripts/fleesim.js` bewijst al dat spellogica zonder browser via `vm` kan draaien met een mens-achtige bot (reactie 0,3/0,45/0,6 s,
-  8/12/20% fouten). Dat is het model voor alle bots.
+- Zaden, `MG.stats`, `budget.json`, verboden patronen, verhaalcontrolesom en "af = tests in `npm test`". Overnemen.
+- `scripts/fleesim.js` draait spellogica al zonder browser via `vm` met een mens-achtige bot: het model voor alle bots.
 
 **Fout of zwak**
 1. **Minigametests in echte tijd worden wisselvallig.** §10 noemt "winnen met geschreven perfecte invoer", maar zegt niet hoe de
-   test weet wanneer hij moet drukken. Op 2 gedeelde kernen schuift een frame zo 30 tot 100 ms; een venster van ±70 ms wordt dan
-   loterij. `lp-rec.js:8` zegt het al: "een vaste seed maakt een take niet herhaalbaar: de spellen lopen op performance.now()".
-   Oplossing: functionele minigametests op `page.clock` (3.5), prestatie apart op echte tijd.
-2. **RTP "200.000 rondes binnen ±1%" (§10 eenheid) faalt willekeurig of zegt niets.** Gerekend: roulette op één nummer heeft per
-   ronde σ = 5,84× de inzet, dus bij 200.000 rondes is de standaardfout 1,31% en de 4σ-grens 5,2%. Voor ±1% met 4σ zijn 5,5 miljoen
-   rondes nodig; voor een slot met σ ≈ 10 zelfs 16 miljoen. Zie 3.2.
-3. **Markt "drift binnen marge over 100.000 tikken" kan de drift niet zien.** Bij 60% jaarvolatiliteit is σ per tik van 5 min
-   0,00185; de standaardfout van het gemiddelde over 100.000 tikken is 5,9·10⁻⁶, acht keer groter dan een drift van 8% per jaar
-   per tik (7,6·10⁻⁷). Test de vorm en de trekking los (3.2).
-4. **Geen visuele controle**, terwijl de eigenaar juist de uitstraling en "het eigen personage in elke minigame" (brief 6, 7) wil
-   zien. Er is geen test die vaststelt dat een minigame het eigen personage toont.
-5. **Prestatie zonder ijking en zonder ruimtecheck.** 4× op een gedeelde 2-kernmachine geeft per uur andere getallen. Inventaris 04
-   waarschuwt ook: headless rastert canvas in software. Geen regel voor mediaan of herhalen.
-6. **Geen bots die echt spelen** naast de "perfecte invoer": er is geen controle dat raak-maar-wat-drukken niet wint, dat niets doen
-   verliest, en dat een gemiddelde speler binnen de bedoelde slaagkans valt (inventaris 04 §5: winnen moet meer geven dan overslaan).
+   test weet wanneer hij moet drukken. Op 2 gedeelde kernen schuift een frame zo 30 tot 100 ms; een venster van ±70 ms wordt
+   loterij (`lp-rec.js:8`: "een vaste seed maakt een take niet herhaalbaar"). Oplossing: nep-klok (3.5).
+2. **RTP "200.000 rondes binnen ±1%" (§10) faalt willekeurig.** Roulette op één nummer: σ = 5,84× inzet, standaardfout bij
+   200.000 rondes 1,31%, 4σ-grens 5,2%. Voor ±1% zijn 5,5 miljoen rondes nodig, voor een slot met σ ≈ 10 zelfs 16 miljoen.
+3. **Markt "drift over 100.000 tikken" ziet de drift niet.** Bij 60% jaarvolatiliteit is de standaardfout van het gemiddelde
+   rendement per tik 5,9·10⁻⁶, acht keer een drift van 8% per jaar (7,6·10⁻⁷ per tik). Test formule en trekking los (3.2).
+4. **Geen visuele controle** en geen test dat een minigame het eigen personage toont (brief 7).
+5. **Prestatie zonder ijking, rustcheck of mediaan**: 4× op een gedeelde 2-kernmachine geeft per uur andere getallen.
+6. **Geen bots die echt spelen**: niets controleert dat stampen niet wint, niets doen verliest en een gemiddelde speler binnen
+   de bedoelde slaagkans valt.
 7. **Geen beleid voor wisselvallige tests** en geen grens aan de looptijd. Zonder die twee wordt `npm test` overgeslagen.
 8. **Geen "aap"-test** (willekeurig klikken met zaad). Goedkoop en vindt bij een herbouw van 43 pagina's veel losse fouten.
 
@@ -66,10 +56,9 @@ Chromium in `/opt/pw-browsers`, 2 kernen. Er is nu geen enkele test; `npm run lp
 
 ### 3.1 Eén opdracht, vaste volgorde, vaste tijden
 
-`npm test` = `node scripts/test.js`. Het script zet een slot (`/tmp/claude-0/ow-test.lock`, één run tegelijk op de machine),
-maakt `ow_test` leeg op de bestaande MariaDB-socket, draait de migraties, start de testserver (3199, eigen pid, alleen die wordt
-gestopt) en draait de lagen na elkaar met `run({files, concurrency})`. Eerste rode laag: de rest draait wel, maar de samenvatting
-zegt "ROOD". Uitvoer: `spec` op het scherm, `junit` naar `tests/uit/junit.xml`, schermafbeeldingen en sporen naar `tests/uit/`.
+`npm test` = `node scripts/test.js`: slot `/tmp/claude-0/ow-test.lock` (één run tegelijk op de machine), `ow_test` leeg op de
+bestaande MariaDB-socket, migraties, testserver op 3199 (alleen die eigen pid wordt gestopt), lagen na elkaar met
+`run({files, concurrency})`. Uitvoer: `spec` op het scherm, `junit`, beelden en sporen naar `tests/uit/`.
 
 | Laag | Map | Parallel | Streeftijd | In `npm test` | In `test:alles` |
 |---|---|---|---|---|---|
@@ -101,7 +90,6 @@ Per test standaard time-out 30 s, browsertest 60 s. Geen `.only` (`forbidOnly: t
   verhaalcontrolesom, spelersteksten (`lp-facts.js --check` en de woordenlijst) zoals §10.
 - **Determinisme per minigame** (Factorio): elk spel met zaad 1..20 en een vaste invoerlijst geeft een vaste hash van de uitslag.
 
-
 ### 3.3 Testhaken: wat het spel in testmodus extra levert
 
 Alleen als de server met `OW_TEST=1` draait: een extra bestand `klik/src/toets/toets.js` achteraan de bundels (in productie
@@ -116,14 +104,8 @@ niet aanwezig; een eenheidstest controleert dat de productiebundel geen `__OW_TO
 
 ### 3.4 Speeltests per pagina
 
-`tests/speel/paginas.json` is de lijst die het UI-ontwerp vult; een eenheidstest faalt als een pagina uit `OW.pagina(...)` er
-niet in staat.
-
-```json
-{ "pad": "/game/misdaden", "tier": 0, "stand": "midden",
-  "hoofdactie": { "klik": "[data-actie=klus][data-arg=zakken]", "verwacht": ".mg-overlay" },
-  "masker": [".klok", ".ranglijst-tijd"], "computer": true }
-```
+`tests/speel/paginas.json` vult het UI-ontwerp (een eenheidstest faalt als een `OW.pagina(...)` ontbreekt), per regel:
+`{"pad":"/game/misdaden","tier":0,"stand":"midden","hoofdactie":{"klik":"[data-actie=klus][data-arg=zakken]","verwacht":".mg-overlay"},"masker":[".klok"],"computer":true}`.
 
 Per regel, op telefoon (390×844, `isMobile`, `hasTouch`) en waar `computer` staat ook op 1280×800: pagina opent zonder
 `pageerror`, zonder `console.error` en zonder verzoek met status ≥ 400 (vooraf toegestaan in een lijst); `scrollWidth ≤ innerWidth`;
@@ -141,8 +123,7 @@ Eerste test van het raamwerk: controleren dat `e.timeStamp` en `performance.now(
 ```js
 // tests/hulp/mg.js
 async function speel(page, id, bot, { zaad = 7, moeilijk = 0.5, bron = 'toets', maxMs = 120000 } = {}) {
-  await page.evaluate(([id, z, m]) => { window.__u = null; MG.speel(id, { zaad: z, moeilijk: m }).then(u => (window.__u = u)); },
-                      [id, zaad, moeilijk]);
+  await page.evaluate(([id, z, m]) => { window.__u = null; MG.speel(id, { zaad: z, moeilijk: m }).then(u => (window.__u = u)); }, [id, zaad, moeilijk]);
   await page.locator('.mg-start').click();                 // uitleg weg; aftellen loopt op de nep-klok
   for (let t = 0; t < maxMs; t += 1000 / 60) {
     const st = await page.evaluate(() => window.__OW_TOETS.mg.staat());
@@ -178,8 +159,7 @@ van de pixels verschillen. Zo faalt een spel dat terugvalt op een standaardpoppe
 ### 3.6 Visuele controle
 
 - Schermafbeeldingen met nep-klok op een vaste tijd, vast zaad, `animations: 'disabled'`, `caret: 'hide'`, `mask` uit
-  `paginas.json`, `scale: 'css'`, DPR 1, Chromium-vlaggen `--font-render-hinting=none --force-color-profile=srgb --hide-scrollbars`.
-  Fonts komen al van eigen server, dus geen externe wachttijd.
+  `paginas.json`, `scale: 'css'`, DPR 1, vlaggen `--font-render-hinting=none --force-color-profile=srgb --hide-scrollbars`.
 - Vergelijken zonder pakket: beide PNG's in een lege pagina op een canvas zetten, per pixel het kleurverschil (YIQ, drempel 0,1 zoals
   pixelmatch) en een verschilbeeld terug via `toDataURL`. Falen bij meer dan 0,2% afwijkende pixels of één blok van 8×8 dat helemaal anders is.
 - Basisbeelden in `tests/visueel/basis/<telefoon|computer>/<naam>.png` plus `meta.json` met Chromium-versie. Andere versie: de laag
@@ -198,7 +178,7 @@ van de pixels verschillen. Zo faalt een spel dat terugvalt op een standaardpoppe
 - Echte klok, echte invoer met de `mens`-bot, 10 s per spel, 3 keer, de **mediaan** telt. Meten met `long-animation-frame`
   (`blockingDuration`) naast `longtask`, Event Timing met `durationThreshold: 16`, eigen rAF-teller, `MG.stats`,
   `Performance.getMetrics` (heap, knopen). Budgetten uit §9; bij falen de drie metingen en het schuldige script uit LoAF erbij.
-- Het meetscript `mg04/bench.js` van inventaris 04 is de opzet; de getallen van nu (Rennen 22 fps, 132 ms) staan als "was" in het verslag.
+  Opzet: `mg04/bench.js` uit inventaris 04, met de getallen van nu (Rennen 22 fps, 132 ms) als "was" in het verslag.
 
 ### 3.8 Verhaal-rook
 
@@ -243,18 +223,17 @@ tests/  eenheid/ (+ tabellen/)  server/  verhaal/  speel/ (paginas.json, mg/<spe
     invoer tot beeld mediaan ≤ 50 ms, heap ≤ 60 MB na 10 min.
 14. `/api/gezond` 503 zonder database; kopteksten en CSP op elke paginasoort.
 
-
 ## 5. Wat eruit kan en wat moet blijven
 
-- **Blijft**: `lp:check` (wordt een eenheidstest), het bot-idee en de profielen van `fleesim.js` (verhuist naar `tests/hulp/bots`),
-  de meetopzet van `mg04/bench.js`, de testaccounts via de lokale API, de regel "nooit tegen de live site".
-- **Eruit**: tests die spellen starten via globale functies (`fleeGame(2)`, `__cg.m` ophogen) zoals `lp-rec.js` en `bench.js` nu
-  doen; straks alleen via `MG.speel` en de testhaken. Vaste `waitForTimeout`-pauzes. RTP met een vaste ±1%-grens. Driftmeting op tikken.
+- **Blijft**: `lp:check` (als eenheidstest), bots en profielen van `fleesim.js` (naar `tests/hulp/bots`), opzet van `bench.js`,
+  testaccounts via de lokale API, "nooit tegen de live site".
+- **Eruit**: spellen starten via globals (`fleeGame(2)`, `__cg.m` ophogen) zoals `lp-rec.js` en `bench.js` nu; voortaan alleen
+  `MG.speel` en testhaken. Vaste `waitForTimeout`-pauzes. RTP met een vaste ±1%-grens. Driftmeting op tikken.
 
 ## 6. Vijf beslispunten
 
-1. **Minigametests op de nep-klok, prestatie apart op echte tijd.** Advies: ja. Risico als niet: op 2 gedeelde kernen worden
-   minigametests wisselvallig, iedereen leert ze te negeren en echte timingfouten in de vensters glippen erdoor.
+1. **Minigametests op de nep-klok, prestatie apart op echte tijd.** Advies: ja. Risico als niet: wisselvallige minigametests
+   die iedereen leert te negeren, zodat echte timingfouten in de vensters erdoor glippen.
 2. **Spellogica moet zonder DOM en canvas draaien** (`stap` en `invoer` puur, alleen `teken` tekent). Advies: harde eis in het
    raamwerk, met een eenheidstest die elk spel in Node 1.000 stappen laat lopen. Risico als niet: geen bots op schaal, balans
    (slaagkans per moeilijkheid, stampen loont niet) alleen te meten met trage browserruns.
@@ -263,5 +242,4 @@ tests/  eenheid/ (+ tabellen/)  server/  verhaal/  speel/ (paginas.json, mg/<spe
 4. **Prestatie geijkt, mediaan van 3, geel bij een drukke machine, verplicht vóór deploy maar niet in elke `npm test`.** Advies: ja.
    Risico als niet: wisselende rode uitslagen zonder oorzaak, of een `npm test` van 30 minuten die niemand meer draait.
 5. **Geen herhaal-tot-groen; quarantaine van hooguit 3 tests en 7 dagen.** Advies: ja, plus 20× groen voor een nieuwe browsertest.
-   Risico als niet: zoals bij Google wordt de meeste rode uitslag ruis, en een echte race (opslaan, twee tabbladen, casino-ronde)
-   wordt weggeherhaald tot hij live opduikt.
+   Risico als niet: rood wordt ruis, en een echte race (opslaan, twee tabbladen, casinoronde) duikt pas live op.

@@ -15,7 +15,8 @@ rij('Suikerbaron',zb.rtp,zb.se,'sim');rij('Suikerbaron bonus kopen (100×)',zb.k
 rij('Visdief',vd.rtp,vd.se,'sim');rij('Visdief bonus kopen ('+vd.koopPrijs+'×)',vd.koop,vd.koopSe,'sim');
 rij('Gouden Draak',dr.rtp,dr.se,'sim');rij('Gouden Draak gratis spins kopen ('+dr.koopFs+'×)',dr.koopFsRtp,dr.koopFsSe,'sim');
 rij('Gouden Draak muntenbonus kopen ('+dr.koopMunten+'×)',dr.koopMuntenRtp,dr.koopMuntenSe,'sim');
-for(const [n,x] of [['Suikerbaron',zb],['Visdief',vd],['Gouden Draak',dr]]){const koop=[x.koop,x.koopFsRtp,x.koopMuntenRtp].filter(v=>v!=null);
+for(const [n,x] of [['Suikerbaron',zb],['Visdief',vd],['Gouden Draak',dr]]){
+ if(Math.abs(x.rtp-P.slots.doel)>Math.max(.006,3*x.se))fout.push(n+': RTP '+pct(x.rtp)+' te ver van het doel '+pct(P.slots.doel));const koop=[x.koop,x.koopFsRtp,x.koopMuntenRtp].filter(v=>v!=null);
  for(const k of koop)if(k-2*.005>x.rtp)fout.push(n+': bonus kopen betaalt beter dan draaien')}
 const mi=N.mines();let mMin=1,mMax=0;for(const m of P.mines.bommen){mMin=Math.min(mMin,mi[m].rtpMin);mMax=Math.max(mMax,mi[m].rtpMax)}
 rij('Mines (laagste stap)',mMin,0,'exact');rij('Mines (hoogste stap)',mMax,0,'exact');rij('Mines simulatie',mi.simulatie.rtp,mi.simulatie.se,'sim');

@@ -4,10 +4,10 @@ module.exports={
  grenzen:{rtpMin:.94,rtpMax:.996,cashbackDeelMax:.5},  // elk spel en elke inzetsoort: 94% ≤ RTP ≤ 99,6%; cashback ≤ 50% van het huisvoordeel
  slots:{
   doel:.96,
-  // ingevuld na kalibratie (node slots.js --ijk); zie uit-slots.json
-  suikerbaron:{basisK:1.0199,koopK:0.9813,koopPrijs:100},
-  visdief:{basisK:1.0598,koopPrijs:67},
-  draak:{basisK:1.0726,koopFs:53,koopMunten:42},
+  // ingevuld na kalibratie: gemiddelde van twee onafhankelijke runs (node slots.js --ijk en node alles.js), zie uit-alles.json
+  suikerbaron:{basisK:1.0146,koopK:0.9813,koopPrijs:100},
+  visdief:{basisK:1.0645,koopPrijs:67},
+  draak:{basisK:1.0712,koopFs:53,koopMunten:42},
  },
  mines:{rtp:.97,bommen:[1,3,5,10,15,20,24],maxMult:5000},
  hoogvlieger:{rtp:.97,max:1000,groei:.12,minUit:1.01},   // m(t)=e^(0,12·t), t in seconden
