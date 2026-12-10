@@ -8,6 +8,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
 const express = require('express');
 const config = require('../../server/config');
 const { laadRoutes } = require('../../server/app');
@@ -16,6 +17,12 @@ const { URL, tijdelijkeDb, dbEnv, geheimenEnv } = require('../hulp/omgeving');
 const { startServer, wachtOp } = require('../hulp/server');
 
 const HEX = 'ab'.repeat(32);
+
+function kaleStatus(adres, headers) {
+  return new Promise((ja, nee) => {
+    http.get(adres, { headers }, res => { res.resume(); ja(res.statusCode); }).on('error', nee);
+  });
+}
 
 test('config: geheimen verplicht in productie, OW_TEST nooit in productie', () => {
   const g = { OW_GEHEIM: HEX, OW_SLEUTEL: HEX, OW_CASINO_SLEUTEL: Buffer.alloc(32, 7).toString('base64') };
@@ -72,8 +79,8 @@ test('testserver: statische mappen van het verhaal met no-cache en ETag', async 
     const etag = r.headers.get('etag');
     assert.ok(etag, `ETag op ${pad}`);
     await r.arrayBuffer();
-    const r2 = await fetch(URL + pad, { headers: { 'If-None-Match': etag } });
-    assert.strictEqual(r2.status, 304, `304 op ${pad}`);
+    // node:http, want fetch zet bij If-None-Match zelf Cache-Control: no-cache erbij
+    assert.strictEqual(await kaleStatus(URL + pad, { 'If-None-Match': etag }), 304, `304 op ${pad}`);
   }
   // inhoud gelijk aan het bestand op schijf
   const r = await fetch(URL + '/js/notap.js');

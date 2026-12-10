@@ -6,7 +6,15 @@
   "scripts": {
     "start": "node server.js",
     "lp:facts": "node scripts/lp-facts.js",
-    "lp:check": "node scripts/lp-facts.js --check"
+    "lp:check": "node scripts/lp-facts.js --check",
+    "test": "node scripts/test.js",
+    "test:snel": "node scripts/test.js snel",
+    "test:alles": "node scripts/test.js alles",
+    "test:een": "node scripts/test.js een",
+    "test:visueel": "node scripts/test.js visueel",
+    "migreer": "node server/db/migreer.js",
+    "migreer:status": "node server/db/migreer.js --status",
+    "verhaal:controlesom": "node scripts/verhaal-controlesom.js"
   },
   "engines": {
     "node": ">=18"
