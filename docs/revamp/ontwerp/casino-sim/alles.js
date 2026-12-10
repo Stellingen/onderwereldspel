@@ -11,7 +11,7 @@ function rij(spel,rtp,se,bron){rijen.push({spel,rtp,se:se||0,bron});
  if(rtp+2*(se||0)<P.grenzen.rtpMin||rtp-2*(se||0)>P.grenzen.rtpMax)fout.push(spel+' buiten '+pct(P.grenzen.rtpMin)+'–'+pct(P.grenzen.rtpMax)+': '+pct(rtp))}
 const t0=Date.now();
 const zb=S.suikerbaron(),vd=S.visdief(),dr=S.draak();
-rij('Suikerbaron',zb.rtp,zb.se,'sim');rij('Suikerbaron bonus kopen (100×)',zb.koop,zb.koopSe,'sim');
+rij('Suikerbaron',zb.rtp,zb.se,'sim');rij('Suikerbaron bonus kopen ('+P.slots.suikerbaron.koopPrijs+'×)',zb.koop,zb.koopSe,'sim');
 rij('Visdief',vd.rtp,vd.se,'sim');rij('Visdief bonus kopen ('+vd.koopPrijs+'×)',vd.koop,vd.koopSe,'sim');
 rij('Gouden Draak',dr.rtp,dr.se,'sim');rij('Gouden Draak gratis spins kopen ('+dr.koopFs+'×)',dr.koopFsRtp,dr.koopFsSe,'sim');
 rij('Gouden Draak muntenbonus kopen ('+dr.koopMunten+'×)',dr.koopMuntenRtp,dr.koopMuntenSe,'sim');

@@ -5,7 +5,7 @@ module.exports={
  slots:{
   doel:.96,
   // ingevuld na kalibratie: gemiddelde van twee onafhankelijke runs (node slots.js --ijk en node alles.js), zie uit-alles.json
-  suikerbaron:{basisK:1.0146,koopK:0.9813,koopPrijs:100},
+  suikerbaron:{basisK:1.0146,koopK:1,koopPrijs:102},
   visdief:{basisK:1.0645,koopPrijs:67},
   draak:{basisK:1.0712,koopFs:53,koopMunten:42},
  },
