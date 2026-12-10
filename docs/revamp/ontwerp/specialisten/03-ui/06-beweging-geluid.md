@@ -1,8 +1,7 @@
 # 03-ui, specialist 06: beweging en geluid
 
-Gelezen: BRIEF, 00-koers, inventaris 01, 03 en 04 (UX-delen), proto (`tokens.css`, `componenten.css`, `proto.js`), en in de code
-`sfx.js`, `state.js` (toast, addXp), `pages/kluiskraker.js`, alle css op transition/keyframes, `navigator.vibrate` en
-`AudioContext` in `public/js`. Een concept `03-ui-ux.md` staat er nog niet; ik toets daarom het prototype.
+Gelezen: BRIEF, koers, inventaris 01/03/04, proto, `sfx.js`, `state.js`, `pages/kluiskraker.js`, alle css. Er is nog geen
+`03-ui-ux.md`; ik toets het prototype.
 Doel van de eigenaar: het spel reageert direct en is niet saai. Mijn vertaling: **elke tik geeft binnen 100 ms iets terug,
 elke beloning voelt als een beloning, en geen enkele animatie staat ooit tussen de speler en zijn volgende tik.**
 
@@ -22,19 +21,16 @@ elke beloning voelt als een beloning, en geen enkele animatie staat ooit tussen 
    klein schudje veel levendiger voelt. Les: veel kleine terugkoppeling bij gewone acties, grote alleen bij zeldzame momenten.
    [GDC Vault, Juice It or Lose It](https://gdcvault.com/play/1016487/Juice-It-or-Lose)
 5. **Minder beweging is geen "alles uit".** Vervang verplaatsing, zoom, schudden en parallax door een korte vervaging; houd
-   betekenis (wat veranderde) wel zichtbaar. Geef ook een eigen schakelaar in het spel.
-   [web.dev, prefers-reduced-motion](https://web.dev/articles/prefers-reduced-motion) ·
-   [W3C, Understanding SC 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG21/Understanding/animation-from-interactions)
+   betekenis zichtbaar; geef een eigen schakelaar. [web.dev, prefers-reduced-motion](https://web.dev/articles/prefers-reduced-motion) ·
+   [W3C, SC 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG21/Understanding/animation-from-interactions)
 6. **Web Audio: één context, aanzetten bij de eerste tik.** Een context van vóór een gebaar staat in de wacht; `resume()` hoort
    in een invoerhandler. [Chrome, Web Audio, Autoplay Policy and Games](https://developer.chrome.com/blog/web-audio-autoplay)
 7. **Audio Session `ambient`** laat spelgeluid de muziek van de speler niet onderbreken en respecteert de stilschakelaar op iOS.
    [MDN, Audio Session API](https://developer.mozilla.org/en-US/docs/Web/API/Audio_Session_API)
 8. **Trillen is een extraatje.** `navigator.vibrate` werkt alleen in Chromium op Android; Safari heeft het niet, Firefox niet
-   meer. Alleen na een gebaar en niet als de pagina verborgen is. Geen sterkte of frequentie, alleen duur en pauze.
-   [MDN, Vibration API](https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API) ·
-   [Software Mansion, Haptic feedback on the web](https://swmansion.com/blog/haptic-feedback-on-the-web-why-the-web-deliberately-refuses-to-be-as-tactile-as-native-apps)
-   iOS 18 geeft een tik bij `<input type=checkbox switch>`; bibliotheken misbruiken dat.
-   [WebKit-commit, switch haptic feedback](https://lists.webkit.org/pipermail/webkit-changes/2023-December/294748.html)
+   meer; alleen na een gebaar, niet als de pagina verborgen is, alleen duur en pauze. [MDN, Vibration API](https://developer.mozilla.org/en-US/docs/Web/API/Vibration_API) ·
+   [Software Mansion, Haptic feedback on the web](https://swmansion.com/blog/haptic-feedback-on-the-web-why-the-web-deliberately-refuses-to-be-as-tactile-as-native-apps).
+   iOS 18 tikt bij `<input type=checkbox switch>`, wat bibliotheken misbruiken ([WebKit-commit](https://lists.webkit.org/pipermail/webkit-changes/2023-December/294748.html)).
 9. **Geen feest bij verlies.** Bij gokkasten met meerdere lijnen beleven spelers een "winst" kleiner dan de inzet als winst,
    vooral door het geluid. Dat is precies wat een verantwoord casino niet moet doen.
    [Dixon e.a. 2010, Losses disguised as wins, Addiction](https://uwaterloo.ca/reasoning-decision-making-lab/sites/default/files/uploads/files/DixFugetal_10c.pdf)
@@ -67,8 +63,8 @@ elke beloning voelt als een beloning, en geen enkele animatie staat ooit tussen 
 - `style.css:275` zet bij reduced-motion álle animaties en overgangen uit, ook die alleen vervagen; er is geen schakelaar in het spel.
 
 **Prototype**
-- Goed: tokens `--d-snel 120 / --d-mid 200 / --d-traag 320` en drie curves (`tokens.css:92-95`); bladen, meldingen en dialogen
-  komen binnen met transform+opacity (`componenten.css:267-303`); `data-beweging="weinig"` als eigen schakelaar.
+- Goed: duur-tokens en drie curves (`tokens.css:92-95`); bladen, meldingen, dialogen met transform+opacity
+  (`componenten.css:267-303`); `data-beweging="weinig"` als eigen schakelaar.
 - Zwak: meters animeren `width` (`componenten.css:243`); `.knop` animeert box-shadow (`:135`); skelet animeert
   `background-position` (`:350`); bij minder beweging gaan alle duren naar 0 (`tokens.css:127-130`), ook de vervaging die
   laat zien wat er veranderde; geen uit-animatie (de laag verdwijnt meteen, `proto.js` data-sluit); geen tokens voor
@@ -102,13 +98,11 @@ elke beloning voelt als een beloning, en geen enkele animatie staat ooit tussen 
 | Blad (telefoon) open / dicht | 280 / 180 | e-uit / e-in | `translateY(100%)`→0; achtergrond opacity 0→.62 | vervaag 120 |
 | Dialoog open / dicht | 200 / 140 | e-uit / e-in | `scale(.96)`→1 + opacity | vervaag 120 |
 | Toast in / uit | 200 / 160 | e-uit / e-in | `translateY(12px)` + opacity; blijft 3 s (fout 5 s) | vervaag |
-| Lijst die laadt | 160, 30 ms tussen rijen, max 6 rijen | e-uit | opacity + `translateY(6px)` | direct |
 | Meter, xp-ring | 400 | e-std | `scaleX` of `stroke-dashoffset` op 1 element | direct |
 | Afteller en voortgang | echte tijd | lin | `scaleX` via CSS-animatie met negatieve delay | blijft (geen beweging van plek) |
 | Geld "+€" zweeft op | 700 | e-uit | `translateY(-24px)` + opacity 1→0 | blijft 1,2 s staan, vervaagt |
 | Beloning-pop (badge, ster) | 450 | e-veer | `scale(.6→1)` + opacity | vervaag 150 |
 | Schudden (arrestatie, klap) | 280, max 6 px, 4 slagen | lin | `translateX` op de kaart, nooit het hele scherm | nooit; rode rand vervaagt |
-| Draaier (laden) | 800 per omwenteling | lin | `rotate` | trager, 1600 |
 
 Vaste regels: (1) nooit langer dan 300 ms voor gewone navigatie; (2) weggaan ±30% korter dan binnenkomen; (3) maximaal
 één element tegelijk met een veer; (4) tabwissels tussen hoofdonderdelen **zonder** schuifanimatie: de inhoud staat er
@@ -195,12 +189,10 @@ Nooit geluid bij hover, scrollen, typen of het openen van een pagina. Muziek of 
 ### 3.6 Trillen
 - Eén helper `OW.tril(patroon)`: alleen als instelling aan, `document.visibilityState==='visible'`, `navigator.vibrate`
   bestaat en we binnen een gebaar zitten. Patronen alleen uit de tabel in 3.3; nooit bij gewone knoppen.
-- Op apparaten zonder `vibrate` verdwijnt de schakelaar uit Instellingen (geen loze knop). Stad en klikspel gebruiken dezelfde
-  helper; de losse `buzz`-functies in de stad gaan weg.
+- Zonder `vibrate` verdwijnt de schakelaar uit Instellingen. Stad en klikspel delen de helper; de losse `buzz` in de stad gaat weg.
 
 ### 3.7 Minder beweging
-- Drie bronnen, één uitkomst `html[data-beweging]`: instelling van de speler (Normaal / Minder) wint; anders
-  `prefers-reduced-motion`. Standaard volgt het systeem.
+- Eén uitkomst `html[data-beweging]`: de instelling van de speler (Normaal / Minder) wint, anders `prefers-reduced-motion`.
 - Bij `minder`: geen verplaatsing, schaal, schudden, parallax, deeltjes of veer. Wel vervagen (opacity) van hooguit 120 ms,
   kleurwissels en de rode rand. Tellers springen naar de eindwaarde met een korte oplichting. Slots en Hoogvlieger op de
   snelste stand (blijft). Afteller-balken blijven lopen (geen beweging van plek).
