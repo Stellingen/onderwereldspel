@@ -209,26 +209,23 @@ cookiepagina zegt: "We tellen bezoeken per pagina zonder cookie en zonder je IP-
 
 ### 3.7 Controle in `npm test` (`tests/server/vindbaar.test.js`, `node:test`, server in het proces op poort 0)
 
-1. Elke indexeerbare pagina: status 200, precies één `<title>`, `<h1>`, `meta description`, canonical = `SITE+pad`, robots
-   `index`; titel ≤ 60 en uniek, beschrijving 120-160 en uniek (juridisch uitgezonderd); geen `{`, `[[` of `undefined`.
-2. Inhoud zonder JavaScript: in `<main>` minstens 120 woorden en de tekst van de `<h1>`. (Vangt een lege huls.)
-3. Deelkop: alle `og:`- en `twitter:`-tags aanwezig; het beeld bestaat, is JPEG 1200 × 630 (breedte en hoogte uit de
-   SOF-marker lezen, geen pakket nodig), ≤ 300 KB; `?v=` klopt met de hash; `<head>` ≤ 8 KB.
-4. Sitemap: geldige XML; elk adres = een indexeerbare pagina uit de tabel en omgekeerd; geen doorverwijzing of noindex
-   erin; `lastmod` is een datum ≤ vandaag.
-5. robots.txt: bevat de `Sitemap:`-regel; geen sitemap-adres en geen noindex-pagina valt onder een `Disallow` (behalve
-   `/game`, `/stad`, `/verhaal`, `/beheer`); `/b/`, `/img/`, `/fonts/` niet geblokkeerd.
-6. Doorverwijzingen: elke regel uit `OUD` geeft 301 naar een doel met 200; geen ketens; `/Casino/` → `/casino`; host
-   `x.up.railway.app` → `SITE` (met `OW_OMGEVING=productie`); zonder productie heeft elk antwoord `X-Robots-Tag: noindex`.
-7. JSON-LD: elk blok is geldige JSON met `@context https://schema.org`; nergens `aggregateRating`, `review`, `ratingValue`;
-   prijzen gelijk aan `lid-data`; elk kruimelpad-adres staat in de sitemap.
-8. Woorden: `VERBODEN_SEO` komt niet voor in titel, beschrijving, `og:image:alt` of `<h1>`; elke `/casino*`-pagina bevat
-   "spelgeld" en "18+" in de zichtbare tekst.
-9. Grootte: HTML na brotli ≤ 30 KB; hooguit één `<script src>`; geen `<script>` zonder `src` behalve `application/ld+json`;
-   de sitebundel bevat geen `document.title`, `setAttribute('content'` of `history.pushState`.
+1. Elke indexeerbare pagina: 200, één `<title>`, `<h1>` en description, canonical = `SITE+pad`, robots `index`; titel ≤ 60
+   en uniek, beschrijving 120-160 en uniek (juridisch uitgezonderd); geen `{`, `[[` of `undefined`.
+2. Zonder JavaScript: `<main>` heeft ≥ 120 woorden en de `<h1>`-tekst (vangt een lege huls).
+3. Deelkop compleet; beeld bestaat, JPEG 1200 × 630 (uit de SOF-marker, geen pakket), ≤ 300 KB, `?v=` = hash; `<head>` ≤ 8 KB.
+4. Sitemap: geldige XML, precies de indexeerbare pagina's uit de tabel, geen 301 of noindex, `lastmod` ≤ vandaag.
+5. robots.txt: `Sitemap:`-regel; geen sitemap-adres of noindex-pagina onder `Disallow` (behalve spel, stad, verhaal,
+   beheer); `/b/`, `/img/`, `/fonts/` vrij.
+6. Elke regel uit `OUD` geeft 301 naar een 200, zonder keten; `/Casino/` → `/casino`; host `x.up.railway.app` → `SITE`
+   in productie; buiten productie heeft elk antwoord `X-Robots-Tag: noindex`.
+7. JSON-LD: geldige JSON, `@context https://schema.org`; nergens `aggregateRating`, `review`, `ratingValue`; prijzen =
+   `lid-data`; elk kruimelpad-adres staat in de sitemap.
+8. `VERBODEN_SEO` niet in titel, beschrijving, `og:image:alt` of `<h1>`; elke `/casino*`-pagina toont "spelgeld" en "18+".
+9. HTML na brotli ≤ 30 KB; hooguit één `<script src>`; geen `<script>` zonder `src` behalve `application/ld+json`; de
+   sitebundel bevat geen `document.title`, `setAttribute('content'` of `history.pushState`.
 
-Handmatig, één keer voor de lancering: Rich Results Test op `/`, `/casino/blackjack` en een nieuwsbericht; een link naar
-elke tab plakken in WhatsApp en Discord; Search Console: sitemap indienen.
+Handmatig voor de lancering: Rich Results Test op `/`, `/casino/blackjack` en een nieuwsbericht; elke tab in WhatsApp en
+Discord plakken; sitemap indienen in Search Console.
 
 ## 4. Wat eruit kan en wat moet blijven
 

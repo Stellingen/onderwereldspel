@@ -71,7 +71,7 @@ buit 1, XP 0,8, wachttijd 0,8, hitte 0,6, energie 0,6, vluchten 0,3, inkomen 0,4
 | Max per effect (alles op één effect) | elk effect op zijn plafond | elk effect op zijn plafond; kans +2 en hitte −10% extra alleen bij passende uitstraling |
 | Beste score klus (punten) | 45,4 bij alle zes soorten | straat 34,8 · kraak 38,0 · geweld 40,5 · fraude 33,9 · smokkel 35,9 · invloed 33,7 |
 | Outfits binnen 5% van de beste, per doel | 370 tot 450, steeds dezelfde kern | 66 tot 1.314 (zaken 2.393, vlucht 3.622), met 26 tot 100 verschillende stukken |
-| Alleskunner over de zes klussoorten | 96% bij alle zes | beste generalist 40% tot 95%; geen outfit boven 77% buiten zijn eigen soort |
+| Alleskunner over de zes klussoorten | 96% bij alle zes | geen outfit haalt buiten zijn eigen uitstraling meer dan 77%; de beste generalist zakt bij één soort naar 40% |
 | Sets in de beste outfits | één Atleet-set overal | Werkvolk 5 (kraak), Atleet 5 (straat, smokkel), Zakenman 4-5 (fraude, invloed), Straatvechter 3-4 (geweld, zaken) |
 | Alleen Gewoon / t/m Ongewoon / t/m Zeldzaam / t/m Episch | 61% / 83% / 88% / 94% | 80% / 88% / 96% / 97% |
 | Rang ≤ 4 / ≤ 8 / ≤ 12 | 78% / 86% / 90% | 86% / 93% / 98% |
