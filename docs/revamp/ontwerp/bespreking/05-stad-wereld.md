@@ -76,7 +76,7 @@ Gevolgen voor de stadsadviezen, door mij nagerekend:
   voor park, markt en zakenwijk. **Voorstel:** middelpunt op Centraal (600, 208), stralen 120 / 195 / 270 / 345 m (ringafstand
   75 m, blok tussen twee grachten ±33 m: twee rijen panden van 12-14 m zonder tuin). De buitenste gracht reikt tot z 574 en
   x 255-945. Buiten de ringen blijven over: De Tuinen in het westen (x 0-240), Lindenpark en Museumplein in het zuidwesten,
-  de Lange Markt in het zuiden (z 585-650) en de zuidoosthoek (x 860-1024, z 420-656) voor De Zuidkant.
+  de Lange Markt in het zuiden (z 585-650) en de zuidoosthoek (x 900-1024, z 440-656) voor De Zuidkant.
 - **Utrecht** krijgt 984 m breed. De kaders van L (Stationskwartier x 1064-1344, Domkwartier 1344-1728, Laankwartier
   1728-2048, Soendabuurt 1064-1728 × 544-800, Rijnstad 1728-2048 × 544-928) laten de werf, De Weide, de Singel met bolwerken
   en De Wachter op (1600, 380) toe.
@@ -120,7 +120,7 @@ Tuinen wordt een buurt van De Gordel met eigen gevelverdeling, straatraster 15°
 De Zuidkant heeft in v2 al casino, Atrium, Centrale Bank, kliniek, De Kroon en Autosalon. **Voorstel:** A, Museumplein aan de
 zuidrand van De Gordel; het Paleis blijft op het Damplein (Lichtkwartier).
 
-**Torens.** De Zuidkant krijgt de zuidoosthoek (x 860-1024, z 420-656), zo ver mogelijk van de ringen en tegen de Ring. Torens
+**Torens.** De Zuidkant krijgt de zuidoosthoek (x 900-1024, z 440-656), zo ver mogelijk van de ringen en tegen de Ring. Torens
 daar hooguit 90 m (Atrium) en 105 m (tweelingtorens), met een zichtkegeltoets in `controleer.js` vanaf elk grachtvak: komt een
 toren boven de daklijn in beeld, dan zakt hij of schuift hij op. Dit is de enige manier om A's eerste punt hard te maken.
 
@@ -347,7 +347,7 @@ proefweek van 7 dagen en kijkmodus; afloop zonder verlies. **H**: lidmaatschap s
 stadsdeel minder. *LD*: zonder die twee bestaat het verschil dat de eigenaar letterlijk vraagt niet; HR voelt als €2 voor een
 label. De eigenaar wil uitdrukkelijk dat HR meer gebouwen en meer missies heeft. **Voorstel:** LD. HR bij de lancering: 10 eigen
 plekken, 6 achterkamers, lijn D (8), 12 Kroonklussen, Kroonklus van de dag, Kroon-contract, jacht, speedboot, heli, sportauto's.
-Dat kost ±62 bd van de lancering (§13) en staat niet op de schaar.
+Dat kost ±55 bd van de lancering (§14) en staat niet op de schaar.
 
 **Etalageregel** (LD): elk HR-ding is te zien vanaf een plek waar VIP toch komt. De Kroon aan het casinoplein, Autosalon met
 etalage, jacht 's avonds aan de kade, helikopter boven het Torenplein, penthouse in de Kaaitoren verlicht. Overgenomen.
@@ -448,8 +448,8 @@ reden), en de verdeling over drie pakketten. Engine, gevels, bakens en modellen 
 | Testen en balans | 15 | 18 (HR, proefweek, afloop) | 18 | | |
 | **Totaal** | **275 + 36** | | **421** | **47** | **83** |
 
-Maandlaag daarna: ±7 bd per maand (LD). Alles samen 551 bd tegen 311 in C. Het verschil zit voor 80% in drie posten die C te
-laag had: missies (+32), interieurs (+56) en bewoners (+13).
+Maandlaag daarna: ±7 bd per maand (LD). Alles samen 551 bd tegen 311 in C. Van de 146 bd die de lancering meer kost dan in C,
+zit ±70% in drie posten die C te laag had: missies (+32), interieurs (+56) en bewoners (+13).
 
 ### 14.1 De drie pakketten
 
@@ -513,7 +513,7 @@ Punten die ik niet zelf kan beslissen, omdat ze een ander vakgebied, de eigenaar
    stad; deze klussen spelen in een reis-set of verwijzen naar herkomst. *Voorkeur:* houden zoals 01 ze noemt; klusnamen die in de
    stad spelen volgen de kaart ("De haven overnemen" in plaats van "De haven van Rotterdam").
 6. **HUD in de stad afwijkend van 03** (meldingen bovenin, plaat 90%). *Voorkeur:* zoals H; 03 beslist mee.
-7. **High roller bij de lancering kost ±62 bd** (10 plekken, 6 achterkamers, lijn D, 12 Kroonklussen, HR-voertuigen). Ik zet het
+7. **High roller bij de lancering kost ±55 bd** (10 plekken, 6 achterkamers, lijn D, 12 Kroonklussen, HR-voertuigen). Ik zet het
    bewust buiten de schaar, omdat de eigenaar het uitdrukkelijk vraagt.
 8. **Andere spelers in de stad** (samen een kraak, wijken tegen elkaar). Niet bij de lancering; het bepaalt wel nu of wijkbezit
    per speler of gedeeld wordt opgeslagen. v2 slaat het per speler op. *Vraag voor de eigenaar.*
