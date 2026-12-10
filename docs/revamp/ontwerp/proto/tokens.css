@@ -1,98 +1,119 @@
-/* Onderwereld, ontwerp 03: tokens ("Gracht bij avond").
-   Eén bron voor kleur, letter, maat, hoek, schaduw en beweging. Klikspel, stad-HUD en website lezen dit bestand.
-   Nacht is standaard; Dag via <html data-thema="dag">. Systeemvoorkeur alleen als de speler niets koos. */
+/* Onderwereld, ontwerp 03 versie 2: tokens ("Gracht bij avond").
+   Eén bron voor kleur, letter, maat, hoek, schaduw, stapel en beweging. Klikspel, stad-HUD en website lezen dit bestand.
+   Hex mag alleen hier (en onder een kopje beeld in een illustratieblok). Nacht is standaard; Dag via <html data-thema="dag">. */
 
-@font-face{font-family:"Bitter";font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/bitter-latin-600-800.woff2) format("woff2")}
+@layer reset, tokens, basis, schil, componenten, schermen, hulp;
+
+/* Bitter alleen 700 (koppen), Schibsted Grotesk 400 en 600. In de bouw wordt Schibsted één variabel bestand 400-700
+   (fontsource), hier staan de twee losse gewichten omdat de variabele bron niet op deze machine staat.
+   Het woordmerk is geen letter meer maar een SVG-symbool in iconen.svg (#logo-woord). */
+@font-face{font-family:"Bitter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/bitter-nl-700.woff2) format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
-/* terugval met dezelfde breedte, zodat er niets verspringt als de letter later binnenkomt */
-@font-face{font-family:"Bitter-fb";src:local("Georgia"),local("DejaVu Serif");size-adjust:98%}
-@font-face{font-family:"Schibsted-fb";src:local("Arial"),local("Liberation Sans"),local("Roboto");size-adjust:103.9%}
+/* terugval met dezelfde maat, per gewicht, zodat er niets verspringt als de letter binnenkomt */
+@font-face{font-family:"SG-fb";font-weight:400 500;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Roboto");size-adjust:104.3%;ascent-override:93.6%;descent-override:24.7%;line-gap-override:0%}
+@font-face{font-family:"SG-fb";font-weight:600 700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Roboto Bold");size-adjust:100.3%;ascent-override:97.3%;descent-override:25.7%;line-gap-override:0%}
+@font-face{font-family:"Bitter-fb";font-weight:700;src:local("Georgia Bold"),local("Georgia-Bold"),local("Times New Roman Bold"),local("Liberation Serif Bold");size-adjust:109%;ascent-override:85.8%;descent-override:24.3%;line-gap-override:0%}
 
+@layer tokens{
 :root{
-  /* ---- basis: nacht ---- */
+  /* ---- vlak en lijn: nacht ---- */
   --bg:#0E161B;          /* gracht bij nacht: pagina */
-  --bg-diep:#0A1115;     /* onder vensters, tabbalk */
-  --vlak:#152129;        /* kaarten */
-  --vlak-2:#1C2B35;      /* verhoogd: invoer, hover, rijen */
-  --vlak-3:#243642;      /* actief, geselecteerd */
-  --lijn:#2A3B47;
+  --bg-diep:#0A1115;     /* zijbalk, tabbalk, HUD, invoer */
+  --vlak:#152129;        /* kaarten, lijsten */
+  --vlak-2:#1C2B35;      /* verhoogd: knop, rij bij hover */
+  --vlak-3:#243642;      /* gekozen, meterbak, icoonvakje */
+  --lijn:#2A3B47;        /* alleen sier, nooit de enige rand van iets klikbaars */
   --lijn-sterk:#3A4F5C;
-  --lijn-invoer:#5F7683;  /* rand van invoervelden en schakelaars: minstens 3:1 */
+  --lijn-invoer:#6C8591;  /* rand van invoer, schakelaar, keuzevak: minstens 3:1 op elk vlak */
+  --sluier:rgb(5 9 12 / .66);
+
+  /* ---- tekst ---- */
   --tekst:#EEF0EA;
   --tekst-2:#AAB7BC;
-  --tekst-3:#82929A;     /* alleen vanaf 13px en niet voor iets wat je moet lezen om te kunnen spelen */
+  --tekst-3:#8E9EA6;     /* meta en tijd; als kleine tekst niet op --vlak-3 */
 
   /* ---- merk ---- */
-  --messing:#E9B949;     /* hoofdactie, rang, voortgang */
+  --messing:#E9B949;     /* de enige kleur die zegt: druk hier. Ook rang en voortgang */
   --messing-licht:#F6D27A;
-  --messing-diep:#A97A22;
-  --op-messing:#1D1505;
-  --messing-tekst:#E9B949; /* messing als tekstkleur */
-  --gracht:#2E6B58;      /* deuren en luiken: merkgroen voor vlakken, nooit voor tekst op donker */
+  --messing-diep:#A97A22; /* sier, nooit onder witte tekst */
+  --op-messing:#1D1505;  /* tekst op elke gevulde kleurknop */
+  --messing-tekst:#E9B949;
+  --gracht:#2E6B58;      /* merkgroen voor vlakken (schakelaar aan, deuren in beelden), nooit tekst */
   --gracht-licht:#4E9C80;
+  --focus-kleur:#F6D27A;
 
-  /* ---- betekenis ---- */
-  --geld:#62CC94;        /* wit geld, winst */
-  --zwart:#B3A3F0;       /* zwart geld */
-  --bank:#86BFE8;
-  --energie:#5BB8F0;
-  --gezond:#62CC94;
-  --gezocht:#F2605C;     /* sirene, verlies, gevaar */
-  --let-op:#F39A4B;      /* waarschuwing (zelden) */
-  --vip:#8EC9DD;
-  --hr:#E7C873;          /* High roller: goud op fluweel */
-  --hr-vlak:#2A1A3A;     /* fluweel */
-  --hr-vlak-2:#3A2550;
+  /* ---- betekenis: bedragen alleen in geld, zwart of gezocht ---- */
+  --geld:#8EE3A8;        /* wit geld, winst, erbij, gelukt */
+  --zwart:#A890FF;       /* zwart geld, kluis, witwassen */
+  --energie:#62C8E0;     /* energie (cyaan, los van zwart geld bij elke vorm van kleurenblindheid) */
+  --gezond:var(--geld);  /* alleen bij de gezondheidsmeter, altijd met hart */
+  --gezocht:#F7716A;     /* gevaar: hitte, verlies, fout, bajes */
+  --let-op:#F2A452;      /* waarschuwing (zelden), altijd met icoon; zelfde tint als hitte 2 */
 
-  /* zeldzaamheid (gelijk aan wapenskins) */
-  --z-gewoon:#AAB7BC; --z-ongewoon:#62CC94; --z-zeldzaam:#5BB8F0; --z-episch:#B88CF5; --z-legendarisch:#F0B648;
+  /* hitte: het aantal bolletjes is de informatie, de kleur loopt mee */
+  --hitte-1:#E6CB6E; --hitte-2:#F2A452; --hitte-3:#F58350; --hitte-4:#F7716A; --hitte-5:#FF5577; --sirene:#6E9BFF;
 
-  /* doorschijnende tinten voor achtergronden van chips en meters */
-  --tint-messing:rgba(233,185,73,.14);
-  --tint-geld:rgba(98,204,148,.14);
-  --tint-gezocht:rgba(242,96,92,.15);
-  --tint-energie:rgba(91,184,240,.14);
-  --tint-zwart:rgba(179,163,240,.14);
+  /* lidmaatschap: tin, zilver, goud op fluweel. Goud is nooit een gevulde knop */
+  --gratis:#A3AEB4;
+  --vip:#D3E0E8; --vip-vlak:#1E2C37;
+  --hr:#F2D48A; --hr-vlak:#2C1A3C; --hr-vlak-2:#3B2350;
 
-  /* ---- letters ---- */
-  --f-kop:"Bitter","Bitter-fb",Georgia,serif;
-  --f-tekst:"Schibsted Grotesk","Schibsted-fb",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-logo:"Big Shoulders Display","Arial Narrow",sans-serif;
-  /* schaal (ratio ±1,25), regelhoogte in px-veelvoud van 4 */
-  --t-xs:12px;  --l-xs:16px;   /* meta, nooit belangrijk */
-  --t-s:13.5px; --l-s:20px;    /* tweede regel, labels */
-  --t-m:15px;   --l-m:22px;    /* lopende tekst */
-  --t-l:18px;   --l-l:24px;    /* kaarttitel klein, grote knop */
-  --t-xl:22px;  --l-xl:28px;   /* kaarttitel */
-  --t-2xl:28px; --l-2xl:32px;  /* paginatitel */
-  --t-3xl:40px; --l-3xl:44px;  /* groot getal */
-  --t-4xl:56px; --l-4xl:56px;  /* heldengetal, alleen desktop */
+  /* kleur per plek: alleen icoon en streep van de actieve plek, bannerrand, site-tabs. Nooit bedragen of status */
+  --deel-straat:#EF8E4E; --deel-geld:#4FB3F2; --deel-casino:#D46CAC; --deel-jij:#7D8EEE; --deel-stad:#9FE2D9;
+  --deel-familie:var(--deel-jij);
 
-  /* ---- maat ---- */
+  /* zeldzaamheid, altijd met het woord en een vormteken */
+  --zeld-gewoon:#A3AEB4; --zeld-ongewoon:#7FD69A; --zeld-zeldzaam:#5AA8F2; --zeld-episch:#B78CF7; --zeld-legendarisch:#F0B648;
+
+  /* tinten voor chips en icoonvakjes: één percentage per thema */
+  --tint:14%;
+  --tint-messing:color-mix(in oklab,var(--messing) var(--tint),transparent);
+  --tint-geld:color-mix(in oklab,var(--geld) var(--tint),transparent);
+  --tint-gezocht:color-mix(in oklab,var(--gezocht) var(--tint),transparent);
+  --tint-energie:color-mix(in oklab,var(--energie) var(--tint),transparent);
+  --tint-zwart:color-mix(in oklab,var(--zwart) var(--tint),transparent);
+
+  /* ---- letters: rem, zodat de browserinstelling en "Grote tekst" alles laten meeschalen ---- */
+  --f-kop:"Bitter","Bitter-fb",Georgia,"DejaVu Serif",serif;
+  --f-tekst:"Schibsted Grotesk","SG-fb",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --g-normaal:400; --g-half:600; --g-kop:700;
+  /* acht maten, niets onder 12 px; regelhoogte op een raster van 4 px */
+  --t-xs:.75rem;   --l-xs:1rem;     /* 12/16 meta, eenheid achter een getal */
+  --t-s:.875rem;   --l-s:1.25rem;   /* 14/20 tweede regel, label, tabbalk */
+  --t-m:1rem;      --l-m:1.5rem;    /* 16/24 lopende tekst, knop, elk invoerveld */
+  --t-l:1.125rem;  --l-l:1.5rem;    /* 18/24 kaarttitel klein, grote knop */
+  --t-xl:1.375rem; --l-xl:1.75rem;  /* 22/28 kaarttitel, bladkop */
+  --t-2xl:1.75rem; --l-2xl:2rem;    /* 28/32 paginatitel */
+  --t-3xl:2.25rem; --l-3xl:2.5rem;  /* 36/40 groot getal, paginatitel op de computer */
+  --t-4xl:3rem;    --l-4xl:3.25rem; /* 48/52 heldengetal: uitslag, promotie */
+
+  /* ---- maat (px: de schil moet vast blijven) ---- */
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
-  --raak:44px;           /* minimaal raakdoel */
-  --hud-h:60px;          /* hoofdbalk telefoon */
-  --tabbalk-h:64px;
-  --zijbalk-b:244px;
-  --inhoud-max:1120px;
+  --raak:44px; --raak-min:32px;
+  --ico-s:16px; --ico-m:20px; --ico-l:24px; --ico-xl:32px;
+  --hud-h:60px; --tabbalk-h:64px; --zijbalk-b:244px; --inhoud-max:1120px; --leesbreedte:65ch;
 
   /* ---- hoeken: groter naarmate het object groter is ---- */
   --r-xs:4px; --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:22px; --r-rond:999px;
 
   /* ---- schaduw: licht valt van linksboven, net als in de illustraties ---- */
-  --rand-licht:inset 0 1px 0 rgba(255,255,255,.055);
-  --schaduw-1:0 1px 1px rgba(0,0,0,.30),0 2px 6px -1px rgba(0,0,0,.30);
-  --schaduw-2:0 2px 3px rgba(0,0,0,.28),0 10px 24px -6px rgba(0,0,0,.45);
-  --schaduw-3:0 4px 8px rgba(0,0,0,.30),0 24px 56px -12px rgba(0,0,0,.60);
-  --focus:0 0 0 2px var(--bg),0 0 0 4px var(--messing-licht);
+  --rand-licht:inset 0 1px 0 rgb(255 255 255 / .055);
+  --schaduw-1:0 1px 1px rgb(0 0 0 / .30),0 2px 6px -1px rgb(0 0 0 / .30);
+  --schaduw-2:0 2px 3px rgb(0 0 0 / .28),0 10px 24px -6px rgb(0 0 0 / .45);
+  --schaduw-3:0 4px 8px rgb(0 0 0 / .30),0 24px 56px -12px rgb(0 0 0 / .60);
+  --focus:0 0 0 2px var(--bg),0 0 0 4px var(--focus-kleur);
 
-  /* ---- beweging ---- */
-  --d-snel:120ms; --d-mid:200ms; --d-traag:320ms;
-  --e-uit:cubic-bezier(.2,.8,.2,1);       /* iets verschijnt */
-  --e-in:cubic-bezier(.4,0,1,1);          /* iets verdwijnt */
-  --e-veer:cubic-bezier(.34,1.4,.5,1);    /* beloning, alleen kleine dingen */
+  /* ---- stapel (z-index): alleen deze waarden ---- */
+  --stapel-onder:-1; --stapel-basis:0; --stapel-boven:1; --stapel-plak:10; --stapel-balk:40;
+  --stapel-sluier:60; --stapel-blad:70; --stapel-melding:80; --stapel-spel:90; --stapel-opstart:100;
+
+  /* ---- beweging: alleen transform en opacity ---- */
+  --d-druk:70ms; --d-snel:120ms; --d-mid:200ms; --d-traag:280ms; --d-nadruk:450ms; --d-vervaag:120ms;
+  --e-uit:cubic-bezier(.05,.7,.1,1);   /* iets komt binnen */
+  --e-in:cubic-bezier(.3,0,.8,.15);    /* iets gaat weg */
+  --e-std:cubic-bezier(.2,0,0,1);      /* verschuift binnen het scherm */
+  --e-veer:cubic-bezier(.34,1.4,.5,1); /* alleen kleine beloningen */
 
   color-scheme:dark;
 }
@@ -100,31 +121,38 @@
 /* ---- Dag ---- */
 :root[data-thema="dag"]{
   --bg:#E9EEEC; --bg-diep:#DCE3E0; --vlak:#FFFFFF; --vlak-2:#F3F6F4; --vlak-3:#E4EBE8;
-  --lijn:#D3DCD8; --lijn-sterk:#B7C4BF;
-  --tekst:#13212A; --tekst-2:#43555E; --tekst-3:#56666E; --lijn-invoer:#7F8F96;
+  --lijn:#D3DCD8; --lijn-sterk:#B7C4BF; --lijn-invoer:#7A8A91; --sluier:rgb(19 33 42 / .45);
+  --tekst:#13212A; --tekst-2:#43555E; --tekst-3:#56666E;
   --messing:#E2AA33; --messing-licht:#F0C665; --messing-diep:#8A5F10; --op-messing:#1D1505; --messing-tekst:#835A0C;
-  --geld:#1C7A4B; --zwart:#5B47B8; --bank:#1F66A0; --energie:#17699F; --gezond:#1C7A4B;
-  --gezocht:#BF2D2A; --let-op:#A8520D; --vip:#1F6E89; --hr:#8A6412; --hr-vlak:#F6EEDC; --hr-vlak-2:#EFE2C4;
-  --z-gewoon:#5E6F77; --z-ongewoon:#1C7A4B; --z-zeldzaam:#17699F; --z-episch:#7A45C9; --z-legendarisch:#9A6300;
-  --tint-messing:rgba(226,170,51,.18); --tint-geld:rgba(28,122,75,.10); --tint-gezocht:rgba(191,45,42,.10);
-  --tint-energie:rgba(23,105,159,.10); --tint-zwart:rgba(91,71,184,.10);
-  --rand-licht:inset 0 1px 0 rgba(255,255,255,.9);
-  --schaduw-1:0 1px 1px rgba(19,33,42,.06),0 2px 6px -1px rgba(19,33,42,.10);
-  --schaduw-2:0 2px 3px rgba(19,33,42,.06),0 10px 24px -6px rgba(19,33,42,.18);
-  --schaduw-3:0 4px 8px rgba(19,33,42,.08),0 24px 56px -12px rgba(19,33,42,.30);
+  --focus-kleur:#13212A;
+  --geld:#1F7945; --zwart:#6A4FC0; --energie:#05707F; --gezocht:#BD3C3A; --let-op:#9A4F0A;
+  --hitte-1:#8A6A00; --hitte-2:#9A4F0A; --hitte-3:#A9431C; --hitte-4:#BD3C3A; --hitte-5:#B8234A; --sirene:#2F5BD3;
+  --gratis:#606A70; --vip:#4E6878; --vip-vlak:#EEF3F6; --hr:#7E6214; --hr-vlak:#F6EEDC; --hr-vlak-2:#EFE2C4;
+  --deel-straat:#A85100; --deel-geld:#0D70A4; --deel-casino:#A84484; --deel-jij:#5462BD; --deel-stad:#30736C;
+  --zeld-gewoon:#5E6F77; --zeld-ongewoon:#1F7945; --zeld-zeldzaam:#17699F; --zeld-episch:#7A45C9; --zeld-legendarisch:#8F5C00;
+  --tint:11%;
+  --rand-licht:inset 0 1px 0 rgb(255 255 255 / .9);
+  --schaduw-1:0 1px 1px rgb(19 33 42 / .06),0 2px 6px -1px rgb(19 33 42 / .10);
+  --schaduw-2:0 2px 3px rgb(19 33 42 / .06),0 10px 24px -6px rgb(19 33 42 / .18);
+  --schaduw-3:0 4px 8px rgb(19 33 42 / .08),0 24px 56px -12px rgb(19 33 42 / .30);
   color-scheme:light;
 }
 
-/* lucht van de illustraties volgt het dagdeel van de speldag, niet het thema */
+/* lucht van de illustraties volgt het dagdeel van de echte dag (servertijd), niet het thema */
 :root{--lucht-1:#0F1A2C;--lucht-2:#28304E;--lucht-3:#5B4459;--maan:#F3E7C8}            /* avond, standaard */
 :root[data-dagdeel="nacht"]{--lucht-1:#070C16;--lucht-2:#111A2E;--lucht-3:#22263C}
 :root[data-dagdeel="ochtend"]{--lucht-1:#4D6E95;--lucht-2:#B59AA6;--lucht-3:#F0C79A;--maan:#FFF3D6}
 :root[data-dagdeel="middag"]{--lucht-1:#5E93C2;--lucht-2:#9CC1DA;--lucht-3:#DCE6E4;--maan:#FFFBEA}
 
-/* tekstgrootte als instelling (Jij > Instellingen): alles schaalt mee omdat de schaal in px-tokens staat */
-:root[data-tekst="groot"]{--t-xs:13px;--l-xs:18px;--t-s:15px;--l-s:22px;--t-m:17px;--l-m:24px;--t-l:20px;--l-l:28px}
+/* tekstgrootte als instelling (Jij > Profiel en instellingen); rem doet de rest */
+:root[data-tekst="groot"]{font-size:112.5%}
+:root[data-tekst="groter"]{font-size:125%}
 
+/* minder beweging: niets verplaatst of schaalt; vervagen van 120 ms blijft, want dat laat zien wat er veranderde.
+   1 ms en niet 0, anders vuurt transitionend niet en blijft wachtende code hangen. */
 @media (prefers-reduced-motion:reduce){
-  :root{--d-snel:0ms;--d-mid:0ms;--d-traag:0ms}
+  :root:not([data-beweging="vol"]){--d-druk:1ms;--d-snel:1ms;--d-mid:1ms;--d-traag:1ms;--d-nadruk:1ms}
 }
-:root[data-beweging="weinig"]{--d-snel:0ms;--d-mid:0ms;--d-traag:0ms}
+:root[data-beweging="weinig"]{--d-druk:1ms;--d-snel:1ms;--d-mid:1ms;--d-traag:1ms;--d-nadruk:1ms}
+@media (forced-colors:active){:root{--focus-kleur:Highlight}}
+}

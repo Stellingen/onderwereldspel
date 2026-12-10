@@ -1,0 +1,24 @@
+Spel                                                RTP   ±2se   bron
+Suikerbaron                                      96.33%   ±0.36  sim
+Suikerbaron bonus kopen (102×)                   95.59%   ±0.42  sim
+Visdief                                          95.72%   ±0.44  sim
+Visdief bonus kopen (67×)                        95.44%   ±0.98  sim
+Gouden Draak                                     96.09%   ±0.32  sim
+Gouden Draak gratis spins kopen (53×)            95.96%   ±0.22  sim
+Gouden Draak muntenbonus kopen (42×)             95.35%   ±0.78  sim
+Mines (laagste stap)                             96.25%     -    exact
+Mines (hoogste stap)                             97.00%     -    exact
+Mines simulatie                                  97.86%   ±2.24  sim
+Hoogvlieger (elk doel)                           97.00%     -    exact
+Hoogvlieger sim, uitstappen op 2×                96.98%   ±0.09  sim
+Krasloten                                        95.00%     -    exact
+Blackjack (basisstrategie)                       99.58%   ±0.05  sim
+Perfect Pairs                                    97.11%     -    exact
+21+3                                             95.38%     -    exact
+Roulette (elke inzet)                            97.30%     -    exact
+Baccarat Speler                                  98.76%     -    exact
+Baccarat Bank (5% commissie)                     98.94%     -    exact
+Baccarat Gelijk (9:1)                            95.16%     -    exact
+Videopoker 9/6 (optimaal)                        99.54%     -    exact
+rad: verwachte waarde 0.174 U per draai
+Alle regels kloppen.

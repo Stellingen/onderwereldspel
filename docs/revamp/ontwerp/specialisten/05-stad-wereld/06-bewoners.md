@@ -8,8 +8,7 @@ Advies aan de hoofdontwerper van 05 (stadswereld). Gelezen: BRIEF, `00-koers.md`
 
 | # | Bron | Wat we overnemen |
 |---|---|---|
-| 1 | *Massive Crowd on Assassin's Creed Unity: AI Recycling*, GDC 2015, https://www.gdcvault.com/play/1022141/Massive-Crowd-on-Assassin-s | Harde plafonds per laag (40 volledig gesimuleerd, 120 met hoog model, rest goedkoop) en een pool die een goedkope figuur ongemerkt inruilt voor een dure. |
-| 2 | *Crowds in Hitman*, GDC 2012, https://gdcvault.com/play/1015315/Crowds-in-Hitman | Een menigte waarin je elk individu kunt beïnvloeden, maar met één gedeeld gedragsmodel en een vast budget. |
+| 1 | *Massive Crowd on Assassin's Creed Unity: AI Recycling*, GDC 2015, https://www.gdcvault.com/play/1022141/Massive-Crowd-on-Assassin-s, en *Crowds in Hitman*, GDC 2012, https://gdcvault.com/play/1015315/Crowds-in-Hitman | Harde plafonds per laag (Unity: 40 volledig gesimuleerd, 120 met hoog model, de rest goedkoop), een pool die een goedkope figuur ongemerkt inruilt voor een dure, één gedeeld gedragsmodel. |
 | 3 | D. Graham, *Breathing Life into Your Background Characters*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf | Rooster = blokken per tijd (lichte hiërarchische toestandsmachine), sjablonen met alleen afwijkende velden, overgangstijden met spreiding, dingen per *soort* (bank, kraam) in plaats van per object, reactielaag die het rooster onderbreekt en daarna hervat. "Vier of vijf mensen verkopen geen stad, twintig tot dertig wel." |
 | 4 | R. Zubek, *1000 NPCs at 60 FPS*, Game AI Pro 3, http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf | Kies een kort script, zet het als rij acties klaar en kijk pas weer rond als de rij leeg is. Geen honger- of moeheidsmeters: spelers zien de reden niet en het is niet te debuggen. |
 | 5 | De Sevin e.a., *Smart Zones to Create the Ambience of Life*, Game AI Pro 2, http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter11_Smart_Zones_to_Create_the_Ambience_of_Life.pdf | Plekken met rollen: hoofdrol, bijrol, figurant (kraam: koopman, klant, kijker). Een scène start pas als de hoofdrol bezet is; figuranten mogen vrij weg. |
@@ -17,10 +16,8 @@ Advies aan de hoofdontwerper van 05 (stadswereld). Gelezen: BRIEF, `00-koers.md`
 | 7 | B. Sunshine-Hill, *AI Level-of-Detail with the LOD Trader*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf | Detail naar *kans dat de speler het merkt*, niet alleen naar afstand. Drie soorten fouten: onmogelijke toestand, sprong ten opzichte van wat je zag, en doelloos gedrag op lange termijn. |
 | 8 | G. Pentheny, *Efficient Crowd Simulation for Mobile Games*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter24_Efficient_Crowd_Simulation_for_Mobile_Games.pdf | Op telefoons: weinig stuurkrachten met voorrang en een kracht-plafond, buren via een raster, kwadraten in plaats van wortels. |
 | 9 | *One Draw Call, Massive Crowd*, three.js forum, https://discourse.threejs.org/t/one-draw-call-massive-crowd-performance-engineering-in-three-js/89928 | Eén InstancedMesh, kleur en vlaggen per instance gepakt, beweging in de shader, verre figuren minder vaak bijwerken. |
-| 10 | *Pedestrian*, GTA Wiki, https://gta.wiki/w/Pedestrian | Soorten per wijk en per uur (postbode 7-9 uur, straatrovers 's nachts), schuilen bij regen, filmen en bellen bij misdaad. |
-| 11 | *Breaking down GTA V's pedestrian dialogue system*, https://gamedeveloper.com/design/breaking-down-gta-v-s-pedestrian-dialogue-system-an-analysis-with-speculative-examples | Zinnen per soort en per situatie (groet, botsen, te dichtbij, wapen gezien, geschrokken), zonder plaatsnamen zodat ze overal passen. |
-| 12 | *Passive festival data*, Stardew Valley wiki, https://stardewvalleywiki.com/Modding:Passive_Festival_data | Een marktdag is een roosteroverschrijving met een sleutel (`markt_za`) die voor het gewone rooster gaat. |
-| 13 | *The Passage of Time in Hyrule* (Majora's Mask), https://www.zeldadungeon.net/the-passage-of-time-in-hyrule/ | Personages met een eigen dagloop en een eigen probleem zijn de reden om terug te komen. |
+| 10 | *Pedestrian*, GTA Wiki, https://gta.wiki/w/Pedestrian, en *Breaking down GTA V's pedestrian dialogue system*, https://gamedeveloper.com/design/breaking-down-gta-v-s-pedestrian-dialogue-system-an-analysis-with-speculative-examples | Soorten per wijk en per uur (postbode 7-9 uur, straatrovers 's nachts), schuilen bij regen, filmen en bellen bij misdaad; zinnen per soort en situatie (groet, botsen, te dichtbij, wapen gezien) zonder plaatsnamen. |
+| 11 | *Passive festival data*, Stardew Valley wiki, https://stardewvalleywiki.com/Modding:Passive_Festival_data, en *The Passage of Time in Hyrule*, https://www.zeldadungeon.net/the-passage-of-time-in-hyrule/ | Een marktdag is een roosteroverschrijving met een eigen sleutel (`markt_za`). Personages met een eigen dagloop en een eigen probleem zijn de reden om terug te komen. |
 
 Samengevat: **gelaagd gedrag** (rooster → bezigheid → reactie), **gelaagd tekenen** (weinig duur, veel goedkoop), **plekken die
 het werk doen** in plaats van slimme hoofden, en **doelen** in plaats van dwalen.
@@ -28,37 +25,28 @@ het werk doen** in plaats van slimme hoofden, en **doelen** in plaats van dwalen
 ## 2. Toets
 
 **Goed in de huidige code (houden):**
-- Getuigen (`stad-npc.js:197-207`): belkans = soort × masker × respect × band × eigen wijk, hooguit 2 bellers, de beller kun je
-  nog tegenhouden binnen 2,3 m (`:163`). Leesbaar, eerlijk, spannend. Kern van het straatleven.
-- Herkenning (`stad-volk.js:238-262`): groeten bij band ≥ 10, met een boog om je heen bij angst, foto's vragen bij bekendheid.
-  Precies "reacties op de speler" en goedkoop: één keer per persoon, met afkoeltijd.
-- Soorten met `wallet`, `tough`, `call` (`stad-npc.js:17-54`): één tabel stuurt buit, verzet en belkans.
-- Reacties op emotes (`:270-284`) en de beroofde die later zelf belt (`:233`).
+- Getuigen (`stad-npc.js:197-207`): belkans = soort × masker × respect × band × eigen wijk, hooguit 2 bellers, beller tegen te
+  houden binnen 2,3 m (`:163`). Herkenning (`stad-volk.js:238-262`): groeten, boog, foto vragen, met afkoeltijd. Soorten met
+  `wallet/tough/call` (`stad-npc.js:17-54`). Emote-reacties (`:270-284`) en de beroofde die later zelf belt (`:233`).
 
 **Fout of zwak in de code:**
-1. Dwalen zonder doel: voetgangers kiezen op elk kruispunt een willekeurige richting van vier (`stad-game.js:161-163`). Dat is
-   fout 3 van bron 7: na een minuut zie je dat niemand ergens heen gaat.
-2. Verschijnen in beeld: een vervanger komt op 35-80 m van de speler (`stad-game.js:154`), ook vóór de camera. Op de nieuwe
-   schaal staat iemand op 40 m midden in beeld. Altijd buiten beeld of uit een deur.
-3. Alles elke frame: `npcBrain` is een keten van ±30 `if (st===…)` voor alle 38 NPC's (`stad-npc.js:156-189`), `ambient` zoekt
-   gesprekspartners met `G.NPC.find` (O(n²), `:150`). Bij 60-140 voetgangers te duur.
-4. Elk systeem kijkt zelf: getuigen (`los` per NPC), politie, missiekegels en herkenning hebben elk eigen zichtcode
-   (inventaris 07 §4.3 punt 21).
-5. Praatmenu met tot 9 keuzes (`stad-npc.js:251-266`): op een telefoon twee schermen vol, en compliment of grap levert 1-2 respect.
-6. Teksten en tips verwijzen naar de oude kaart en naar Amsterdam ("waar is de Dam?", Oostland, Noorderpark: `:20,55`).
-7. Wijkalarm zakt op echte tijd (`setInterval` 60 s, `:238`), niet op speltijd; blijft lopen tijdens pauze.
+1. Dwalen: op elk kruispunt een willekeurige richting van vier (`stad-game.js:161-163`); fout 3 van bron 7, niemand gaat ergens heen.
+2. Verschijnen in beeld: vervanger op 35-80 m (`stad-game.js:154`), ook vóór de camera. Op echte schaal staat hij midden in beeld.
+3. Alles elke frame: `npcBrain` is ±30 `if (st===…)` voor alle NPC's (`stad-npc.js:156-189`), `ambient` zoekt met `G.NPC.find` (O(n²)).
+4. Eigen zichtcode per systeem: getuigen, politie, missiekegels, herkenning (inventaris 07 §4.3 punt 21).
+5. Praatmenu tot 9 keuzes (`stad-npc.js:251-266`): op een telefoon niet te overzien; compliment of grap levert 1-2 respect.
+6. Teksten naar de oude kaart en naar Amsterdam ("waar is de Dam?", Oostland, Noorderpark: `:20,55`). Wijkalarm op echte tijd (`:238`).
 
 **Zwak in het concept-ontwerp (`05-stad-wereld.md`):**
 1. §5.1 zegt "36 in totaal", maar de tabel telt **50**: 4 opdrachtgevers, 4 helers/spel, 3 kramen/bar, advocaat, dokter, 5 crew,
    2 winkeliers, 14 wijkagenten, 14 wijkbazen, Benny en Wout. Planning (12 bd voor bewoners) is op 36 gemaakt.
-2. Geen enkel rooster. "Op dezelfde plek (of volgens een vast schema)" zonder schema; geen dagdelen, geen marktdag.
-3. §5.2 noemt 16 soorten, maar koffiekar, snackkar, visboer, dobbelaar, racer en heler zijn personages, geen soorten.
-4. Terrassen, duiven, fietsers als mensen, wachtenden bij de tram: komen nergens voor. De engine (§7.3) heeft trams en fietsers
-   als verkeer; niemand regelt wat mensen ermee doen.
-5. Reacties: alleen getuigen die bellen. Uitwijken, schrikken, filmen, opzij springen voor een auto, schuilen bij regen ontbreken.
-6. Rico (straatracer, `stad-npc.js:51`) start de 6 races maar staat niet in §5.1. De 72 bekenden uit `stad-volk.js` verdwijnen,
+2. Geen rooster: "of volgens een vast schema" zonder schema, geen dagdelen, geen marktdag. §5.2: zes van de 16 "soorten"
+   (koffiekar, snackkar, visboer, dobbelaar, racer, heler) zijn personages.
+3. Terrassen, duiven, wachtenden bij de tram ontbreken; de engine (§7.3) heeft trams en fietsers als verkeer, niemand regelt de mensen.
+4. Reacties: alleen bellen. Uitwijken, schrikken, filmen, opzij springen, schuilen bij regen ontbreken.
+5. Rico (straatracer, `stad-npc.js:51`) start de 6 races maar staat niet in §5.1. De 72 bekenden uit `stad-volk.js` verdwijnen,
    terwijl band en gunsten (§5.3) wel blijven: zonder bekenden heeft de band geen dragers.
-7. Engine (§6.1) en karakter (§2.4) spreken elkaar tegen over LOD0: <15 m met 1 draw call per persoon, of <12 m met 3 draw calls.
+6. Engine (§6.1) en karakter (§2.4) spreken elkaar tegen over LOD0: <15 m met 1 draw call per persoon, of <12 m met 3 draw calls.
    12 personen × 3 = 36 van de 110 draw calls op een telefoon. Dat past niet.
 
 ## 3. Aanbevelingen

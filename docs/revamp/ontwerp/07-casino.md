@@ -530,9 +530,30 @@ Scripts in `docs/revamp/ontwerp/casino-sim/` (Node, geen afhankelijkheden):
 | `snel.js` | Mines (exact per stap + simulatie), Hoogvlieger (exact + 20 mln. vluchten), krasloten (exact + simulatie), rad (verwachte waarde) |
 | `alles.js` | Draait alles, controleert de regels van §5 en schrijft `uit-alles.json`; stopt met code 1 bij een fout |
 
-`node alles.js` duurt ±4 minuten op deze machine (2 kernen). Uitkomst van de laatste run:
+`node alles.js` duurt ±4 minuten op deze machine (2 kernen). Uitkomst van de laatste run (ook in `uit-alles.txt` en
+`uit-alles.json`):
 
-UITKOMSTEN
+| Spel en inzetsoort | RTP | ± 2 se | Bron |
+|---|---|---|---|
+| Suikerbaron | 96,33% | 0,36 | simulatie (10 mln. spins, 400.000 bonussen) |
+| Suikerbaron bonus kopen (102×) | 95,59% | 0,42 | simulatie |
+| Visdief | 95,72% | 0,44 | simulatie (10 mln. spins, 3 × 200.000 bonussen) |
+| Visdief bonus kopen (67×) | 95,44% | 0,98 | simulatie |
+| Gouden Draak | 96,09% | 0,32 | simulatie (10 mln. spins, 400.000 bonussen) |
+| Gouden Draak gratis spins kopen (53×) | 95,96% | 0,22 | simulatie |
+| Gouden Draak muntenbonus kopen (42×) | 95,35% | 0,78 | simulatie |
+| Mines, per stap | 96,25% tot 97,00% | | exact; simulatie 97,86% ± 2,24 |
+| Hoogvlieger, elk doel | 97,00% | | exact; simulatie op 2×: 96,98% ± 0,09 |
+| Krasloten | 95,00% | | exact |
+| Blackjack, basisstrategie | 99,58% | 0,05 | simulatie (20 mln. handen) |
+| Perfect Pairs / 21+3 | 97,11% / 95,38% | | exact |
+| Roulette, elke inzet | 97,30% | | exact |
+| Baccarat Speler / Bank / Gelijk | 98,76% / 98,94% / 95,16% | | exact |
+| Videopoker 9/6, beste keuze | 99,54% | | exact |
+| Rad (geen inzet) | 0,174 U per draai | | exact |
+
+Alle regels van §5 kloppen: alles tussen 94% en 99,6%, met maximaal kaartgeld (50% van het huisvoordeel) nergens 100%
+of hoger, kopen nergens beter dan draaien.
 
 Werkwijze slots: de factoren zijn gezet op het gemiddelde van twee onafhankelijke runs van 10 mln. spins en 200.000 tot
 400.000 bonussen elk (de getallen per run verschillen tot ±0,6% door de zeldzame grote bonussen). Voor de lancering draait
