@@ -61,6 +61,21 @@ Deze zes staan vast en zijn niet besproken, alleen uitgewerkt:
 | I interieurs | B/H/buiten, dichte deur met reden, paneel, pauzevlag | regel B of H, H-hallen in de chunk, sas-regel, camera per ruimte, bouwdoos met maten, eerlijke telling (53 B, 18 H, 92 bd), HR-achterkamers | alle 53 B bij de lancering (7 gaan naar H of update 1, zie §4) |
 | LD leden | dichte HR-deur met één regel, dagklusfilter, geheimen zonder markering | vijf regels voor geld, HR volledig, etalageregel, D1 als gast, proefrit en proefweek, afloopregels, maandlaag, gerucht van de dag | 4 en 5 dagdoelen voor leden (E-b: 3 voor iedereen) |
 
+### 2.1 Wat eruit gaat en wat blijft, per advies
+
+| Advies | Eruit | Blijft |
+|---|---|---|
+| L | banden-indeling van T, 2400 × 1600, Rijnstad aan twee kanten van de Maas, landingsbaan buiten de kaart, "te voet ±7 minuten", lege helften van Blaakhaven en Maliekwartier | water en Ring als randen, L-vorm, start op het station, spoor als snelreis, brug en pont als knelpunt, werfkelders, geheimen zonder markering |
+| M | 19 vormen als aparte code, schermvullende minigame bovenop sluipen, tijdslimiet als standaarddruk, stadsfactor en lidbonus, `S.pendingGame`, `KIND`/`LOC`/`ZLOC` | plek per klus met eigen regel, eerlijke start, wereld stil tijdens een minigame, alarm als achtervolging, uitslagkaart, stappenmotor |
+| R | Kubussen in Katendrecht, echte namen, donkerbruine wederopbouw, generieke glazen dozen, Delfshaven met smalle gevels | alle wijken en plekken, drie bruggen in drie kleuren, `boulevard-rdam`, kranen, koele tint, lijn B in De Kaap |
+| U | rechte Werfgracht, toren met drie vierkante geledingen, viaduct midden door de volksbuurt, rechthoekige Singel, vaste kelderboog, baksteen zonder pleister | werven met kelders, toren als baken, start op het station, bank in een postkantoor, fietsen, studenten, markt, Rijnstad als plek voor je huis |
+| A | rechte gracht zonder eind, glazen torens in het grachtzicht, kwartbogen, stegen van 5 m, tweede plek van het museum, rode voordeuren | palet en bouwdoos van T, klinkers en paaltjes, groene lantaarn van 5 m, ophaalbrug, woonboten, pont, nacht met ramen |
+| B | dwalen, spawnen in beeld, O(n²)-zoekwerk, menu met 9 keuzes, Amsterdam-grappen, wijkalarm op echte tijd, Van Gelder en Wout als personage | getuigenformule, band en herkenning, `wallet/tough/call`, emote-reacties, oma helpen, de beroofde die later belt |
+| P | stadsterren 1-3 en `S.wanted`, kennis van je plek zonder zicht, kansworp bij verstoppen, Dijkstra per auto, klikspelvenster bij gepakt, vaste +3 XP, sterren naar hitte bij uitloggen | kegel met nacht, laatste plek, aanrijtijd per wijk, auto's alleen op de weg, verstoppen, versperring met rammen, wolkjes, sirene met richting, omkopen |
+| H | rij van vier knoppen, HUD-kaart met lidbonus-chip, grote wijknaam, krantenkoppen midden in beeld, labels boven het doel, 23 apps in 4 mapjes, aparte renknop, roze route | draaiende minikaart met N-merk, randpijl, vorm-kleur-icoon, clusters, stippenroute, ver duwen is rennen, onderbalk van de telefoon |
+| I | klikspelscherm achter een deur, handgeschreven bouwcode, `hoger` en `LMUL`, interieurs op x ≥ 5000, deuren zoeken met een timer, stations als interieur, "binnen is veilig" | iris rond het personage, wegzakkende muren, actieplekken, toestanden, `F.*` als begin van de catalogus, voorladen en poppenhuiscamera |
+| LD | lidbonus, Kroonklus ×1,2, HR-dagklus ×2, zes percentagebeloningen, aparte stadslijst, dagelijks respectverlies, "Betalen kan nog niet", elke aftelklok | HR-plekken, lijn D, Kroonklussen, voertuigen, dichte deur met één regel, dagdoelfilter, geheimen zonder markering, album met aantallen |
+
 ## 3. De kaart en de wijken
 
 ### 3.1 Maat en indeling
@@ -415,6 +430,7 @@ reden), en de verdeling over drie pakketten. Engine, gevels, bakens en modellen 
 | Onderscheppen met rijdend doel | in 40 | 10 (M: 8 + verkeer) | | 10 | |
 | Huurmoord met dagschema's | in 40 | 8 (M) | | | 8 |
 | Interieurs: bouwdoos, helden, standaard, varianten, hallen, achterkamers | 34 | 92 (I) | 90 | 2 | |
+| Heftruck-minigame voor Havenloods 7 (wit werk) | | 2 (C §2.1 #27) | | 2 | |
 | Reis-sets Genève en Londen met eigen indeling | (U1) 6 | 6 | | | 6 |
 | Verhaal 32 missies, D1 als gast | 48 | 49 (LD +1) | 49 | | |
 | Seizoen 2 van het verhaal (een lijn per stadsdeel) | later | 36 | | | 36 |
@@ -455,7 +471,7 @@ zit ±70% in drie posten die C te laag had: missies (+32), interieurs (+56) en b
 
 **Lancering (421 bd).** Een compleet spel: alle drie de stadsdelen, 14 wijken met een kern op de norm, 58 plekken met een deur
 voor VIP en 68 voor HR, alle 60 klussen op 8 motoren, 32 verhaalmissies, 12 Kroonklussen, 49 bewoners, politie met jacht, HUD en
-telefoon, proefrit en proefweek, 8 gebeurtenissen, 117 dingen om te vinden, watertaxi. Wat niet af is, staat er niet: geen
+telefoon, proefrit en proefweek, 8 gebeurtenissen, 105 dingen om te vinden (117 na update 1), watertaxi. Wat niet af is, staat er niet: geen
 "binnenkort", geen gesloten deur zonder interieur. Achter de bouwhekken (rangeerterrein, Overkant-west) ligt een koffer.
 Met 4 bouwers ±21 weken naast de engine, met 5 ±17 weken.
 

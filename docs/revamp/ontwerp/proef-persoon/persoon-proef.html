@@ -27,12 +27,21 @@ header p{margin:4px 0 0;color:var(--zacht)}
 .groot .heel{width:330px}
 .groot .heel svg{width:330px}
 .groot .buste{width:330px}
+.portret{padding:0 20px 24px}
+.portret h2{font-size:14px;color:var(--zacht);margin:10px 0 8px;font-weight:600}
+.rij{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tegel{background:linear-gradient(#3a4252,#262c38);border-radius:8px;overflow:hidden;text-align:center}
+.tegel svg{display:block}
+.tegel small{display:block;color:var(--zacht);font-size:11px;padding:2px 0 4px}
+.t48 svg{width:48px;height:auto}
+.t96 svg{width:96px;height:auto}
 </style>
 </head>
 <body>
-<header><h1>Persoon: tekenproef 2D (SVG)</h1><p>Eén model, één tekenaar. Heel lichaam en buste uit dezelfde tekening. Licht van linksboven, koel randlicht van rechts.</p></header>
+<header><h1>Persoon: tekenproef 2D, versie 2</h1><p>Eén model, één tekenaar. Huid met ondertonen, gezichten uit parameters, rusthouding met het gewicht op één been. Licht van linksboven, koel randlicht van rechts.</p></header>
 <div class="raster" id="raster"></div>
 <div class="groot" id="groot"></div>
+<div class="portret" id="portret"></div>
 <script>
 'use strict';
 /* =====================================================================================================
@@ -50,12 +59,31 @@ const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return toHex(A.map((v,i)=>v+(B[i]-v)*t
 const mul=(a,k)=>toHex(hx(a).map(v=>v*k));
 const hel=a=>{const [r,g,b]=hx(a);return (r*.3+g*.59+b*.11)/255};
 // tonen: huid krijgt warme schaduw, stof een koele. Randlicht is koel (avondstad), hoofdlicht warm.
+// Huid: elke tint heeft een eigen ondertoon en eigen schaduw-, licht-, glans-, blos-, lip- en omtrekkleur (advies 03 §3.2).
+// Schaduw wordt voller en roder, nooit grijzer. Donkere huid krijgt een koel randlicht zodat het silhouet blijft staan.
+const HUIDT={
+ h01:['koel','#f6dccd','#d2b4a7','#b3968c','#fff1e3','#ffffff','#fdc2bb','#eabaaf','#604b43',89],
+ h02:['neutraal','#f0cfae','#d0a788','#b38c71','#ffe6c8','#fffffb','#ffada4','#f1a898','#604633',85],
+ h03:['warm','#e7bb92','#ca946e','#af7b5b','#f7d4ae','#fff8e6','#ff948b','#ec937f','#5b402e',79],
+ h04:['olijf','#d8b384','#ba8f5f','#a2774e','#eacda2','#fff0de','#f98980','#e48975','#553e29',75],
+ h05:['warm','#c99670','#af7251','#975d43','#dcb18d','#edd8c6','#df6f68','#cc715e','#503325',66],
+ h06:['olijf','#b38b58','#986b36','#84572a','#c8a778','#e2cbb7','#d45d57','#c1614e','#47301d',61],
+ h07:['warm','#a67150','#8f5136','#7a402b','#bd8e68','#a0c0cc','#b74b46','#a7503f','#44271b',52],
+ h08:['neutraal','#8d5e40','#774028','#65311f','#a57c58','#8facb7','#9c3936','#8d3f30','#3c2015',44],
+ h09:['olijf','#7b5732','#643d17','#562f10','#93754d','#86a3ae','#8f2f2d','#823628','#351e0d',40],
+ h10:['koel','#64402f','#50271b','#421c14','#7f5e48','#788c94','#6a2321','#60281e','#31140a',31],
+ h11:['neutraal','#4c3124','#391b11','#2e1106','#684f3e','#6b7a80','#4f1816','#481d14','#280f02',23],
+ h12:['koel','#3a261e','#29120a','#250f08','#574439','#626d71','#3a110e','#35150d','#220e06',17]};
+const HUID=Object.fromEntries(Object.entries(HUIDT).map(([k,v])=>[k,v[1]]));
+const HUIDHEX=Object.fromEntries(Object.entries(HUIDT).map(([k,v])=>[v[1],v]));
 function tonen(c,warm){const L=hel(c);
+  if(warm&&HUIDHEX[c]){const [ot,b,s,d,h,gl,bl,lip,omt,Ls]=HUIDHEX[c];
+    return {b,s,d,h,gl,blos:bl,lip,L:Ls,ot,l:omt,r:Ls>55?mix(b,'#ffe2c8',.38):mix(b,'#a9c2e6',.42)}}
   if(warm)return {b:c,s:mix(mul(c,.8),'#7d2f27',.17),d:mix(mul(c,.62),'#4a1418',.22),r:mix(c,'#ffe2c8',.38),l:mix(mul(c,.42),'#24100e',.4),h:mix(c,'#fff3e6',.35)};
-  return {b:c,s:mix(mul(c,L<.12?.78:.72),'#1c2440',.2),d:mix(mul(c,.5),'#0c0f1c',.3),r:mix(c,'#bcd4ff',L<.15?.3:.4),l:mix(mul(c,.34),'#0b0a10',.5),h:mix(c,'#ffffff',L>.7?.5:.28)}}
+  return {b:c,s:mix(mul(c,L<.12?.78:.72),'#1c2440',.2),d:mix(mul(c,.5),'#0c0f1c',.3),r:mix(c,'#bcd4ff',L<.15?.2:.4),l:mix(mul(c,.34),'#0b0a10',.28),h:mix(c,'#ffffff',L>.7?.5:.28)}}
 
 /* ---------- paletten ---------- */
-const HUID={h01:'#f7dcc6',h02:'#efc8a6',h03:'#e6b68c',h04:'#d8a87c',h05:'#c89366',h06:'#b48157',h07:'#9c6a45',h08:'#87583a',h09:'#704631',h10:'#5b3727',h11:'#46291d',h12:'#331e16'};
+const LIP={l1:'#c9787a',l2:'#a3585e',l3:'#b0242e',l4:'#6e1a2a',l5:'#7a4434'};
 const HAAR={zwart:'#1a161b',donkerbruin:'#30221a',bruin:'#563924',kastanje:'#6e3a22',lichtbruin:'#8b613b',donkerblond:'#a9824f',blond:'#d3b06c',platina:'#e8dab4',rood:'#a4461f',koper:'#c4652b',grijs:'#8f8c88',wit:'#e3dfd7'};
 const OOG={bruin:'#5b3a22',donker:'#2a1a10',hazel:'#8a6a2a',groen:'#3f7a46',blauw:'#4373b8',grijs:'#7f8d99',amber:'#a8742a',lichtblauw:'#7fa9d6'};
 
@@ -92,7 +120,9 @@ function Ctx(pre){let n=0;const defs=[];const R={pre,defs,id:()=>pre+(n++).toStr
     if(o.mat==='glans')s+=`<use href="#${id}" fill="url(#${pre}gg)"/>`;else if(o.mat==='fluweel')s+=`<use href="#${id}" fill="url(#${pre}gf)"/>`;else if(o.mat==='metaal')s+=`<use href="#${id}" fill="url(#${pre}gm)"/>`;
     s+=`<use href="#${id}" fill="url(#${pre}gl)"/>`;
     if(o.in)s+=typeof o.in==='function'?o.in(T):o.in;
-    s+='</g>';if(o.lw!==0)s+=`<use href="#${id}" fill="none" stroke="${o.lc||T.l}" stroke-width="${o.lw||1.15}" stroke-linejoin="round"/>`;
+    // randlicht op donkere huid breder (advies 03): een koele band rechts houdt het silhouet los van de achtergrond
+    if(o.warm&&T.L!=null&&T.L<=42)s+=`<use href="#${id}" fill="none" stroke="${T.r}" stroke-width="2.2" opacity=".55" transform="translate(.9 0)"/>`;
+    s+='</g>';if(o.lw!==0)s+=`<use href="#${id}" fill="none" stroke="${o.lc||T.l}" stroke-width="${o.lw||1}" stroke-linejoin="round"/>`;
     if(o.op)s+=typeof o.op==='function'?o.op(T):o.op;return s};
   R.lijn=(d,c,w,op,extra)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op!=null?` opacity="${op}"`:''}${extra||''}/>`;
   R.vlak=(d,c,op)=>`<path d="${d}" fill="${c}"${op!=null?` opacity="${op}"`:''}/>`;
@@ -123,11 +153,17 @@ function skelet(p){const fig=p.lijf.figuur,b=['smal','gemiddeld','stevig','breed
     hoofdB:fig==='v'?15.8:fig==='n'?16.3:16.8,borst:fig==='v'?[2.5,3.2,4.2,5][bi]:0,
     s:[.95,.975,1,1.025,1.05][p.lijf.lengte|0]};
   const c=J.cx,SW=J.SW,LW=J.LW;
-  // armen (links in beeld = rechterarm van het personage)
-  J.arm=sg=>({P:[[c+sg*(SW-6.5),103],[c+sg*(SW-4.5),134],[c+sg*(SW-2.5),166],[c+sg*(SW-2),192],[c+sg*(SW-2.2),224]],
-    W:[18,15.2,11.6,12.6,8.6].map(w=>w*LW)});
-  J.been=sg=>{const H=J.HW;return {P:[[c+sg*(H/2+.5),206],[c+sg*(H/2-1.5),252],[c+sg*13,298],[c+sg*13.4,322],[c+sg*12,368]],
-    W:[H+2,H*.84,17.5*LW,19.5*LW,9.8*LW]}};
+  // Rusthouding (stijlregel 8): gewicht op het been links in beeld. Het bekken schuift 3 naar dat been, de schouders kantelen 2°
+  // de andere kant op (romp-groep, zie svg()), het vrije been buigt licht met de knie naar binnen. Paspop = houding 'recht'.
+  const recht=p.lijf.houding==='recht';J.hx=recht?0:-3;J.rot=recht?0:-2.2;
+  const benen=y=>J.hx*Math.max(0,Math.min(1,1-(y-206)/162));
+  // armen (links in beeld = rechterarm van het personage). Taps: bovenarm met deltaspier, pols 62% van de bovenarm.
+  // Licht gebogen en een paar eenheden van het lijf; de arm aan de kant van het vrije been staat iets meer uit.
+  J.arm=sg=>{const u=recht?0:(sg>0?1.6:.6);return {P:[[c+sg*(SW-6.5),103],[c+sg*(SW-4.2+u*.4),134],[c+sg*(SW-1.4+u),166],[c+sg*(SW-.2+u),192],[c+sg*(SW-.8+u*.6),222]],
+    W:[19.5,15.6,11.2,12.8,9].map(w=>w*LW)}};
+  J.been=sg=>{const H=J.HW,vrij=!recht&&sg>0;
+    const P=[[c+sg*(H/2+.5),206],[c+sg*(H/2-1.5),252],[c+sg*(vrij?11.6:13),298],[c+sg*(vrij?13.2:13.2),322],[c+sg*(vrij?14.4:(recht?12:10.6)),368]];
+    return {P:P.map(([x,y])=>[x+benen(y),y]),W:[H+2,H*.82,15.8*LW,18.6*LW,9.4*LW]}};
   return J}
 
 /* ---------- lichaam ---------- */
@@ -140,82 +176,115 @@ function hand(R,J,sg,kleur,warm,ring){const A=J.arm(sg),[x,y]=A.P[4],k=J.LW,s=(p
   return o}
 
 /* ---------- gezicht ---------- */
-function gezichtVorm(J,p){const c=J.cx,B=J.hoofdB,v=p.gezicht.vorm,kaak=p.gezicht.kaak;
-  const kb={rond:B-.3,ovaal:B-2,hoekig:B-.6,smal:B-3,hart:B-4.2}[v]||B-2,
-        cb={rond:B+.5,ovaal:B,hoekig:B,smal:B-1.4,hart:B+.6}[v]||B,
-        kin={rond:7.5,ovaal:6,hoekig:7.5,smal:5,hart:4}[v]||6,ky=kaak==='breed'?1:kaak==='spits'?-1.2:0;
-  const sharp=v==='hoekig'||kaak==='breed'?1:0;
-  return glad(symm([[c,23.5],[c-B*.72,26.5],[c-B+.3,36],[c-cb,50],[c-kb-ky,64.5,sharp],[c-kin-ky*.6,75],[c,78.2,0]],c).slice(0,-1),true)}
-function hoofd(R,J,p,o){const c=J.cx,sk=HUID[p.huid]||HUID.h05,T=tonen(sk,1),g=p.gezicht,B=J.hoofdB,v=J.fig==='v';o=o||{};
+// Gezichtsgeometrie als parameters (advies 03 §3.1): elke keuze verschilt minstens 3 eenheden van de buurkeuze waar hij
+// het meest verschilt, zodat gezichten ook op 48 px van elkaar te onderscheiden zijn. Niets staat meer vast op oy=51.
+function geo(J,p){const g=p.gezicht,v=g.vorm||'ovaal',B=J.hoofdB+({rond:.8,hoekig:.4,lang:-.8,smal:-1.4,hart:0,peer:.2}[v]||0);
+  const lang=v==='lang'?1:0,ld=p.lijf.leeftijd|0;
+  const G={B,v,lang,kinY:78.2+lang*4.5+(v==='rond'?-1:0)+(ld>=3?1:0),oy:51+lang*1.2+(v==='rond'?.6:0)+(ld>=3?.6:0),
+    oa:{dicht:5.8,gewoon:7.4,wijd:9}[g.oogAfstand||'gewoon'],
+    nb:{recht:3.2,breed:4.9,smal:2.2,haak:3.2,stomp:3.9,lang:3}[g.neus||'recht']||3.2,
+    mw:{gewoon:5.2,breed:7,smal:3.5,scheef:5.4,klein:4.2,vol:5.6,dun:5}[g.mond||'gewoon']||5.2,
+    lip:{dun:.6,gewoon:1,vol:1.55}[g.lippen||(g.mond==='vol'?'vol':g.mond==='dun'?'dun':'gewoon')],
+    bw:{dun:1.6,gewoon:2.4,dik:3.4}[g.brauwDikte||(g.wenkbrauw==='dik'?'dik':g.wenkbrauw==='dun'?'dun':'gewoon')],
+    dx:p.lijf.houding==='recht'?0:1.3};
+  G.ny=62.2+lang*2.4+(g.neus==='lang'?3:g.neus==='stomp'?-1.2:0);G.my=G.ny+6.4+lang*.6-(ld>=3?.3:0);
+  return G}
+function gezichtVorm(J,p,G){const c=J.cx,B=G.B,v=G.v,kaak=p.gezicht.kaak;
+  const kb={rond:B-.3,ovaal:B-2,hoekig:B-.4,smal:B-3,hart:B-4.4,lang:B-1.8,peer:B+1.4}[v]||B-2,
+        cb={rond:B+.6,ovaal:B,hoekig:B,smal:B-1.2,hart:B+.7,lang:B-.4,peer:B-1}[v]||B,
+        kin={rond:7.5,ovaal:6,hoekig:8,smal:5,hart:3.6,lang:6,peer:8.4}[v]||6,ky=kaak==='breed'?1.6:kaak==='smal'||kaak==='spits'?-1.6:0;
+  const sharp=v==='hoekig'||v==='peer'||kaak==='breed'?1:0,kinS=p.gezicht.kin==='gespleten';
+  return glad(symm([[c,23.5],[c-B*.72,26.5],[c-B+.3,36],[c-cb,50],[c-kb-ky,G.kinY-13.7+G.lang*1.5,sharp],[c-kin-ky*.6,G.kinY-3.2],[c-(kinS?1.4:0),G.kinY,0]],c).slice(0,-1),true)}
+function hoofd(R,J,p,o){const c=J.cx,sk=HUID[p.huid]||HUID.h05,T=tonen(sk,1),g=p.gezicht,v=J.fig==='v',G=geo(J,p),B=G.B,f=c+G.dx;o=o||{};
+  const mu=g.makeup||{},wimp=mu.wimpers||(v?'vol':'natuurlijk'),blos=mu.blos||(v?'zacht':'uit');
   let s='';
   // nek met schaduw onder de kin
   const nek=`M${c-J.NW} 62 L${c-J.NW-.6} 88 Q${c} 92 ${c+J.NW+.6} 88 L${c+J.NW} 62Z`;
-  s+=R.vorm(nek,sk,{warm:1,sx:3,sy:0,in:R.vlak(ellips(c+1,77.5,J.NW+3,7),T.d,.75)+R.lijn(`M${c-J.NW+1.5} 80 Q${c-J.NW+3} 86 ${c-J.NW+2} 90`,T.s,1.2,.5)});
-  if(p.kenmerken.some(k=>k.soort==='tattoo'&&k.plek==='nek'))s+=R.lijn(`M${c+J.NW-4.5} 79 q2 -3 4 0 q-2 2 0 4 M${c+J.NW-4} 84 l3 -1`,'#1f2f4a',1,.8);
-  // oren
-  const oor=sg=>{const x=c+sg*(B-.6),P=[[x,47.5],[x+sg*3.4,46.5],[x+sg*4.6,51],[x+sg*3.6,57],[x+sg*1.4,61],[x,59.5]];
-    return R.vorm(glad(P,true),sk,{warm:1,sx:1.4,sy:1,r:.8,lw:1,in:R.lijn(`M${x+sg*1} 49.5 Q${x+sg*3.2} 50.5 ${x+sg*2.6} 55 Q${x+sg*2} 57.5 ${x+sg*.8} 57`,T.s,1,.9)})};
+  s+=R.vorm(nek,sk,{warm:1,sx:3,sy:0,in:R.vlak(ellips(c+1,G.kinY-.7,J.NW+3,7),T.d,.75)+R.lijn(`M${c-J.NW+1.5} 80 Q${c-J.NW+3} 86 ${c-J.NW+2} 90`,T.s,1.2,.5)});
+  if(p.kenmerken.some(k=>k.soort==='tattoo'&&k.plek==='nek'))s+=R.lijn(`M${c+J.NW-4.5} 79 q2 -3 4 0 q-2 2 0 4 M${c+J.NW-4} 84 l3 -1`,mix(mul(sk,.45),'#1d2a3c',.55),1,.85);
+  // oren: het hoofd is iets gedraaid, dus het verre oor (rechts) is smaller
+  const oorS={klein:.82,gewoon:1,groot:1.2,afstaand:1.08}[g.oren||'gewoon'],oorX=g.oren==='afstaand'?1.6:0;
+  const oor=sg=>{const k=oorS*(sg>0?1-G.dx*.12:1),x=c+sg*(B-.6),P=[[x,47.5],[x+sg*(3.4+oorX)*k,46.5],[x+sg*(4.6+oorX)*k,51],[x+sg*(3.6+oorX)*k,57],[x+sg*1.4*k,61],[x,59.5]];
+    return R.vorm(glad(P,true),sk,{warm:1,sx:1.4,sy:1,r:.8,lw:1,in:R.lijn(`M${x+sg*1*k} 49.5 Q${x+sg*3.2*k} 50.5 ${x+sg*2.6*k} 55 Q${x+sg*2*k} 57.5 ${x+sg*.8*k} 57`,T.s,1,.9)})};
   if(!o.gedekt)s+=oor(-1)+oor(1);
-  // gezicht: wangschaduw rechts, oogkassen, licht op voorhoofd en jukbeen
-  const ld=p.lijf.leeftijd|0;
-  s+=R.vorm(gezichtVorm(J,p),sk,{warm:1,sx:5,sy:1.2,r:1.4,in:T2=>{let q='';
-    q+=R.vlak(ellips(c-7.6,50.5,6.4,4.2),T2.s,.32)+R.vlak(ellips(c+7.6,50.5,6.4,4.2),T2.s,.4);           // oogkassen
-    q+=R.vlak(ellips(c-9,58.5,4.6,2.6),'#d9624f',v?.16:.08)+R.vlak(ellips(c+9.4,58.5,4.6,2.6),'#d9624f',v?.14:.06); // blos
-    q+=R.vlak(ellips(c-6,32,8,3.4),T2.h,.35)+R.vlak(ellips(c-11,55,2.6,3.6),T2.h,.3);                    // licht
-    q+=R.vlak(`M${c-6} 76 Q${c} 81 ${c+8} 75 L${c+8} 80 L${c-6} 80Z`,T2.s,.6);                            // onder de kin
-    if(ld>=1)q+=R.lijn(`M${c-6.2} 60 Q${c-8} 64.5 ${c-6.5} 68.5M${c+6.2} 60 Q${c+8} 64.5 ${c+6.5} 68.5`,T2.s,.9,.75);
-    if(ld>=2)q+=R.lijn(`M${c-9} 31.5 Q${c} 29.6 ${c+9} 31.5M${c-7} 35 Q${c} 33.6 ${c+7} 35M${c-15} 50 l-2.4 -1M${c-15} 52.4 l-2.4 .6M${c+15} 50 l2.4 -1M${c+15} 52.4 l2.4 .6`,T2.s,.75,.7);
-    if(ld>=3)q+=R.lijn(`M${c-11} 55.5 Q${c-8} 57.6 ${c-4} 56.4M${c+11} 55.5 Q${c+8} 57.6 ${c+4} 56.4M${c-4} 72 Q${c} 73.4 ${c+4} 72`,T2.s,.75,.6);
+  const ld=p.lijf.leeftijd|0,oy=G.oy;
+  s+=R.vorm(gezichtVorm(J,p,G),sk,{warm:1,sx:5,sy:1.2,r:1.4,in:T2=>{let q='';
+    q+=R.vlak(ellips(f-G.oa,oy-.5,5.8,4),T2.s,.3)+R.vlak(ellips(f+G.oa,oy-.5,5.8,4),T2.s,.38);              // oogkassen
+    // blos alleen op lichte huid, als zacht verloop; op donkere huid een warme band langs de jukbeenschaduw
+    if(blos!=='uit'&&T2.L>55){const op=blos==='sterk'?.3:.22,gid=R.id();R.defs.push(`<radialGradient id="${gid}"><stop offset="0" stop-color="${T2.blos}"/><stop offset="1" stop-color="${T2.blos}" stop-opacity="0"/></radialGradient>`);
+      q+=`<path d="${ellips(f-G.oa-1.6,oy+8,5.4,3.2)}" fill="url(#${gid})" opacity="${op*2}"/><path d="${ellips(f+G.oa+1.6,oy+8,5.4,3.2)}" fill="url(#${gid})" opacity="${op*1.7}"/>`}
+    else if(T2.L<=55)q+=R.lijn(`M${f+G.oa+5} ${oy+4} Q${f+G.oa+3} ${oy+9} ${f+G.oa-1} ${oy+10.5}`,T2.blos,2.2,.22);
+    q+=R.vlak(ellips(c-6,32,8,3.4),T2.h,.35)+R.vlak(ellips(f-G.oa-3.6,oy+4.5,2.6,3.4),T2.h,.3);           // licht op voorhoofd en jukbeen
+    if(T2.gl)q+=R.vlak(ellips(f-.4,G.ny-7,.8,2.2),T2.gl,.35)+R.vlak(ellips(c-7,30.5,2.6,1),T2.gl,.3);      // glans
+    q+=R.vlak(`M${c-6} ${G.kinY-2.2} Q${c} ${G.kinY+2.8} ${c+8} ${G.kinY-3.2} L${c+8} ${G.kinY+1.8} L${c-6} ${G.kinY+1.8}Z`,T2.s,.6); // onder de kin
+    // leeftijd via vorm (stijlregel 9): neus-mondplooi, wallen, zachtere kaak; fijne lijnen alleen licht
+    if(ld>=1)q+=R.lijn(`M${f-G.nb-2} ${G.ny-1} Q${f-G.nb-4.4} ${G.ny+3.6} ${f-G.mw-.6} ${G.my+.4}M${f+G.nb+2} ${G.ny-1} Q${f+G.nb+4.4} ${G.ny+3.6} ${f+G.mw+.6} ${G.my+.4}`,T2.s,1.1,ld>=2?.75:.45);
+    if(ld>=2)q+=R.vlak(ellips(f-G.oa,oy+4.2,4,1.5),T2.s,.35)+R.vlak(ellips(f+G.oa,oy+4.2,4,1.5),T2.s,.4)+R.lijn(`M${c-8} 31.5 Q${c} 30 ${c+8} 31.5`,T2.s,.6,.35);
+    if(ld>=3)q+=R.vlak(`M${c-B+2} ${G.kinY-12} Q${c-B+4} ${G.kinY-4} ${c-7} ${G.kinY-3} L${c-8} ${G.kinY-6}Z`,T2.s,.4)+R.vlak(`M${c+B-2} ${G.kinY-12} Q${c+B-4} ${G.kinY-4} ${c+7} ${G.kinY-3} L${c+8} ${G.kinY-6}Z`,T2.s,.45);
+    if(p.gezicht.kin==='gespleten')q+=R.lijn(`M${c-.2} ${G.kinY-3.4} l.2 2.2`,T2.s,.9,.7);
     return q}});
   if(o.gedekt)return s;
-  // kenmerken op de huid
-  p.kenmerken.forEach(k=>{if(k.soort==='sproeten')for(let i=0;i<18;i++){const a=i*2.4,r=3+((i*7)%5);s+=R.vlak(cirkel(c+(i%2?1:-1)*(5+r*.9),55.5+Math.sin(a)*2.2,.45),mul(sk,.72),.7)}
-    if(k.soort==='moedervlek')s+=R.vlak(cirkel(c+8.5,66,.8),mul(sk,.45));
-    if(k.soort==='litteken'&&k.plek==='wang')s+=R.lijn(`M${c+12} 53 L${c+7.5} 63`,mix(sk,'#f3c9be',.55),1.6,.9)+R.lijn(`M${c+11} 55 l1.5 .8M${c+9.6} 58 l1.5 .8M${c+8.4} 61 l1.5 .8`,mul(sk,.75),.6,.8);
-    if(k.soort==='litteken'&&k.plek==='wenkbrauw')s+=R.lijn(`M${c-10} 42 l2.2 5`,mix(sk,'#f3c9be',.6),1.4,.95)});
-  // ogen
-  const ou=p.gezicht.ogenVorm||'amandel',oy=51,ok=OOG[p.gezicht.oogKleur]||OOG.bruin,st=p.gezicht.uitstraling||'rustig';
-  const oog=sg=>{const x=c+sg*7.4,w=ou==='rond'?3.9:ou==='smal'?4.4:4.2,hT=ou==='rond'?2.9:ou==='smal'?1.6:2.3,hB=ou==='rond'?2.3:ou==='smal'?1.3:1.8,tilt=ou==='hangend'?-0.8:0.5;
-    const a=[x-sg*w,oy+(sg>0?0:0)],b=[x+sg*w,oy-tilt],wit=`M${pt(a)} Q${pt([x,oy-hT*2+(st==='koel'?1.2:0)])} ${pt(b)} Q${pt([x,oy+hB*2])} ${pt(a)}Z`,id=R.id();
+  // kenmerken op de huid (kleuren uit de eigen tint, advies 03)
+  p.kenmerken.forEach(k=>{if(k.soort==='sproeten')for(let i=0;i<16;i++){const a=i*2.4,r=3+((i*7)%5);s+=R.vlak(cirkel(f+(i%2?1:-1)*(5+r*.9),oy+4.5+Math.sin(a)*2.2,.55),T.d,.55)}
+    if(k.soort==='moedervlek')s+=R.vlak(cirkel(f+8.5,G.my-2.6,.85),T.d);
+    const lit=T.L>55?mix(sk,'#f0c4b8',.5):T.h;
+    if(k.soort==='litteken'&&k.plek==='wang')s+=R.lijn(`M${f+12} ${oy+2} L${f+7.5} ${oy+12}`,lit,1.6,.9)+R.lijn(`M${f+12.6} ${oy+2.4} L${f+8.1} ${oy+12.4}`,T.d,.6,.6);
+    if(k.soort==='litteken'&&k.plek==='wenkbrauw')s+=R.lijn(`M${f-G.oa-2.6} ${oy-9} l2.2 5`,lit,1.4,.95)});
+  // ogen: iris 45% van de oogbreedte, dikker bovenlid, wit alleen naast de iris (stijlregel 9 en advies 10 §3.5)
+  const ou=g.ogenVorm||'amandel',ok=OOG[g.oogKleur]||OOG.bruin,st=g.uitstraling||'rustig',lid=g.ooglid||'dubbel';
+  const oog=sg=>{const x=f+sg*G.oa*(sg>0?1-G.dx*.04:1),w=(ou==='rond'?4.1:ou==='smal'?4.6:4.3)*(sg>0?1-G.dx*.05:1),
+    hT=(ou==='rond'?3:ou==='smal'?1.45:ou==='opgetrokken'?2:2.2)*(st==='koel'?.82:1)*(ld>=3?.9:1),hB=ou==='rond'?2.2:ou==='smal'?1.1:1.6,
+    tilt=ou==='hangend'?-1.2:ou==='opgetrokken'?1.5:.4;
+    const a=[x-sg*w,oy],b=[x+sg*w,oy-tilt],top=[x-sg*.4,oy-hT*2],wit=`M${pt(a)} Q${pt(top)} ${pt(b)} Q${pt([x,oy+hB*2])} ${pt(a)}Z`,id=R.id();
     R.defs.push(`<clipPath id="${id}"><path d="${wit}"/></clipPath>`);
-    let e=R.vlak(wit,'#efe9e2');
-    e+=`<g clip-path="url(#${id})"><path d="${cirkel(x+sg*.2,oy+.15,2.35)}" fill="${ok}"/><path d="${cirkel(x+sg*.2,oy+.15,2.35)}" fill="none" stroke="${mul(ok,.45)}" stroke-width=".7"/>`
-      +`<path d="${cirkel(x+sg*.2,oy+.15,1.05)}" fill="#0c0b0d"/><path d="${cirkel(x+sg*.2-.8,oy-.7,.55)}" fill="#fff"/><path d="M${pt(a)} Q${pt([x,oy-hT*2])} ${pt(b)}" fill="none" stroke="${T.d}" stroke-width="2.2" opacity=".35"/></g>`;
-    e+=R.lijn(`M${pt(a)} Q${pt([x,oy-hT*2+(st==='koel'?1.2:0)])} ${pt(b)}`,mix(T.l,'#140c0c',.5),v?1.5:1.25);                // bovenooglid
-    if(v)e+=R.lijn(`M${pt(b)} l${sg*1.6} -1.2M${pt([x+sg*w*.55,oy-hT*1.7])} l${sg*.9} -1.3`,mix(T.l,'#140c0c',.5),.8);   // wimpers
-    e+=R.lijn(`M${pt([x-sg*w*.7,oy-hT*2-1.3])} Q${pt([x,oy-hT*2-2.6])} ${pt([x+sg*w*.9,oy-hT*2-1])}`,T.s,.8,.8);          // ooglidplooi
-    e+=R.lijn(`M${pt([x-sg*w*.6,oy+hB*1.5])} Q${pt([x,oy+hB*2+.4])} ${pt([x+sg*w*.7,oy+hB*1.4])}`,T.s,.7,ld>=2?.9:.5);     // onderooglid
+    const ir=w*.45,ix=x+sg*.15+G.dx*.25;
+    let e=R.vlak(wit,mix('#efe9e2',sk,.12));
+    e+=`<g clip-path="url(#${id})"><path d="${cirkel(ix,oy+.1,ir)}" fill="${ok}"/><path d="${cirkel(ix,oy+.1,ir)}" fill="none" stroke="${mul(ok,.45)}" stroke-width=".6"/>`
+      +`<path d="${cirkel(ix+.3,oy+.5,ir*.55)}" fill="${mix(ok,'#ffffff',.18)}" opacity=".5"/><path d="${cirkel(ix,oy+.1,ir*.45)}" fill="#0c0b0d"/><path d="${cirkel(ix-.7,oy-.6,.45)}" fill="#fff"/>`
+      +`<path d="M${pt(a)} Q${pt(top)} ${pt(b)}" fill="none" stroke="${T.d}" stroke-width="2.6" opacity=".4"/></g>`;
+    const lc=mix(T.l,'#140c0c',.45);
+    e+=R.lijn(`M${pt(a)} Q${pt(top)} ${pt(b)}`,lc,wimp==='natuurlijk'?1.5:2);                                 // bovenlid
+    if(wimp!=='natuurlijk')e+=R.lijn(`M${pt(b)} l${sg*1.5} -1.1M${pt([x+sg*w*.5,oy-hT*1.75])} l${sg*.8} -1.2`,lc,.75);
+    if(lid==='dubbel')e+=R.lijn(`M${pt([x-sg*w*.75,oy-hT*2-1.1])} Q${pt([x,oy-hT*2-2.4])} ${pt([x+sg*w*.95,oy-hT*2-.8])}`,T.s,.8,.8);
+    else if(lid==='overhangend')e+=R.vlak(`M${pt([x-sg*w*.6,oy-hT*2-1.2])} Q${pt([x+sg*w*.4,oy-hT*2-1.6])} ${pt([x+sg*w*1.05,oy-tilt-.2])} Q${pt([x+sg*w*.3,oy-hT*2+.4])} ${pt([x-sg*w*.6,oy-hT*2-1.2])}Z`,T.s,.6);
+    e+=R.lijn(`M${pt([x-sg*w*.6,oy+hB*1.5])} Q${pt([x,oy+hB*2+.3])} ${pt([x+sg*w*.7,oy+hB*1.4])}`,T.s,.6,ld>=2?.85:.45);
+    if(mu.liner)e+=R.lijn(`M${pt([x+sg*w*.4,oy-hT*1.9])} Q${pt([x+sg*w,oy-tilt-.2])} ${pt([x+sg*(w+2.4),oy-tilt-1.6])}`,'#120c0e',1,.95);
     return e};
   s+=oog(-1)+oog(1);
-  // wenkbrauwen
-  const wb=p.gezicht.wenkbrauw||'recht',hc=HAAR[p.haar.kleur]||HAAR.donkerbruin,bc=hel(hc)>.55?mul(hc,.62):hc,bw={dik:2.8,dun:1.3,recht:2.1,boog:1.9,gebroken:2.1}[wb]||2;
-  const brauw=sg=>{const x=c+sg*7.4,y=oy-6.2,lift=st==='boos'?(sg>0?2.2:2.2):st==='vrolijk'?-1:0,arc=wb==='boog'?2.6:wb==='recht'?.8:1.6;
-    const P=`M${pt([x-sg*4.8,y+1.4+lift])} Q${pt([x-sg*.5,y-arc+(st==='boos'?1.4:0)])} ${pt([x+sg*5.2,y+.8+(st==='koel'?.6:0)])}`;
-    return R.lijn(P,bc,bw)+(wb==='gebroken'?R.lijn(`M${pt([x+sg*.4,y-2])} l${sg*.6} 3`,sk,1.1):'')};
+  // wenkbrauwen: dikte uit de keuze, kleur eigen (donkerder bij blond), kleine asymmetrie
+  const wb=g.wenkbrauw||'recht',hc=HAAR[p.haar.kleur]||HAAR.donkerbruin,bc=hel(hc)>.45?mul(hc,.6):hel(hc)<.12?mix(hc,sk,.08):hc,bw=G.bw;
+  const brauw=sg=>{const x=f+sg*G.oa,y=oy-6.4-(sg>0?.5:0)+(v?-.4:.6),lift=st==='boos'?2.4:st==='vrolijk'?-1:0,arc={boog:2.8,recht:.6,hoekig:2,rond:2.2,borstelig:1,getekend:2.4,dik:1.2,dun:1.6}[wb]||1.4;
+    const mid=wb==='hoekig'?[x+sg*1.6,y-arc]:[x-sg*.4,y-arc+(st==='boos'?1.2:0)];
+    const P=`M${pt([x-sg*4.8,y+1.4+lift])} Q${pt(mid)} ${pt([x+sg*5.4,y+.9])}`;
+    return R.lijn(P,bc,bw)+(wb==='borstelig'?R.lijn(P,mix(bc,sk,.3),bw+1.4,.35):'')};
   s+=brauw(-1)+brauw(1);
-  // neus: licht op de rug, schaduw rechts, neusvleugels
-  const nv=p.gezicht.neus||'recht',nb={recht:3.4,breed:4.6,smal:2.6,haak:3.4,stomp:3.8}[nv]||3.4,ny=62.2;
-  s+=R.vlak(`M${c+.6} 48 Q${c+2.2} 56 ${c+nb+.4} ${ny-1} Q${c+2} ${ny+.6} ${c+.6} ${ny-0.2}Z`,T.s,.55);
-  s+=R.lijn(`M${c-.6} 47.5 L${c-1} ${ny-4}`,T.h,1.1,.55);
-  s+=R.lijn(`M${c-nb} ${ny-1.8} Q${c-nb-.6} ${ny+.6} ${c-nb+1.6} ${ny+.6} Q${c} ${ny+1.8} ${c+nb-1.6} ${ny+.6} Q${c+nb+.6} ${ny+.6} ${c+nb} ${ny-1.8}`,T.l,1,.9);
-  if(nv==='haak')s+=R.lijn(`M${c+.6} 52 q1.4 3 .3 6`,T.l,.8,.6);
-  // mond
-  const mv=p.gezicht.mond||'gewoon',mw={gewoon:5.2,breed:6.6,smal:3.9,vol:5.4,dun:5}[mv]||5,my=68.6,lip=p.gezicht.lip||mix(mul(sk,.82),'#b2554e',v?.45:.25),lipD=mul(lip,.78);
-  const vol=mv==='vol'?1.5:mv==='dun'?.6:1,lach=st==='vrolijk'?1.4:st==='boos'?-.9:0;
-  s+=R.vlak(`M${c-mw} ${my} Q${c-mw/2} ${my-2.2*vol} ${c} ${my-1.3*vol} Q${c+mw/2} ${my-2.2*vol} ${c+mw} ${my} Q${c} ${my+.4} ${c-mw} ${my}Z`,lipD,.92);
-  s+=R.vlak(`M${c-mw+.8} ${my+.2} Q${c} ${my+3.6*vol} ${c+mw-.8} ${my+.2}Z`,lip,.92);
-  s+=R.vlak(ellips(c-1.2,my+1.6*vol,1.8,.55),'#ffffff',.25);
-  s+=R.lijn(`M${c-mw-.4} ${my-lach*.6} Q${c} ${my+lach+.4} ${c+mw+.4} ${my-lach*.6+(st==='koel'?-.8:0)}`,mix(T.l,'#1c0c0c',.4),1.05);
-  if(st==='vrolijk')s+=R.lijn(`M${c-mw-1.2} ${my-1.4} q-.6 .8 0 1.8M${c+mw+1.2} ${my-1.4} q.6 .8 0 1.8`,T.s,.8,.8);
-  // gezichtshaar
-  s+=baard(R,J,p,hc);
-  p.kenmerken.forEach(k=>{if(k.soort==='piercing'&&k.plek==='oor')s+=R.vorm(cirkel(c-B-2.4,59.6,1.3),'#e2b53c',{sx:.5,sy:.4,r:.3,lw:.4,mat:'metaal'})+R.vorm(cirkel(c+B+2.4,59.6,1.3),'#e2b53c',{sx:.5,sy:.4,r:.3,lw:.4,mat:'metaal'});
-    if(k.soort==='piercing'&&k.plek==='neus')s+=R.vlak(cirkel(c-2.6,60.4,.7),'#d9dde3')});
+  // neus: licht op de rug, schaduw rechts (iets verder door de draai), neusvleugels
+  const nv=g.neus||'recht',nb=G.nb,ny=G.ny,fn=c+G.dx*1.5;
+  s+=R.vlak(`M${fn+.6} ${oy-3} Q${fn+2.4} ${ny-6} ${fn+nb+.4} ${ny-1} Q${fn+2} ${ny+.6} ${fn+.6} ${ny-.2}Z`,T.s,.55);
+  s+=R.lijn(`M${fn-.6} ${oy-3.4} L${fn-1} ${ny-4}`,T.h,1.1,.55);
+  s+=R.lijn(`M${fn-nb} ${ny-1.8} Q${fn-nb-.6} ${ny+.6} ${fn-nb+1.6} ${ny+.6} Q${fn} ${ny+1.8} ${fn+nb-1.6} ${ny+.6} Q${fn+nb+.6} ${ny+.6} ${fn+nb} ${ny-1.8}`,T.l,1,.85);
+  if(nv==='haak')s+=R.lijn(`M${fn+.6} ${oy+1} q1.6 3 .3 6.4`,T.l,.85,.65);
+  if(nv==='breed')s+=R.vlak(ellips(fn-nb+.6,ny-.6,1.2,1),T.d,.4)+R.vlak(ellips(fn+nb-.6,ny-.6,1.2,1),T.d,.4);
+  // mond: lipkleur uit de huidtint (l0) of uit de make-up (l1..l5)
+  const mv=g.mond||'gewoon',mw=G.mw,my=G.my,lc0=g.lip&&LIP[g.lip]?LIP[g.lip]:(T.lip||mix(mul(sk,.82),'#b2554e',.3)),lip=lc0,lipD=mul(lip,.8);
+  const vol=G.lip,sch=mv==='scheef'?.9:.3,lach=st==='vrolijk'?1.5:0,nors=st==='boos'?-1:0;
+  s+=R.vlak(`M${f-mw} ${my} Q${f-mw/2} ${my-2.2*vol} ${f} ${my-1.3*vol} Q${f+mw/2} ${my-2.2*vol} ${f+mw} ${my-sch} Q${f} ${my+.4} ${f-mw} ${my}Z`,lipD,.92);
+  s+=R.vlak(`M${f-mw+.8} ${my+.2} Q${f} ${my+3.6*vol} ${f+mw-.8} ${my+.2-sch}Z`,mix(lip,T.blos||lip,.25),.92);
+  s+=R.vlak(ellips(f-1.2,my+1.6*vol,1.8,.5),'#ffffff',.22);
+  s+=R.lijn(`M${f-mw-.4} ${my-lach*.6-nors*.8} Q${f} ${my+lach+.4} ${f+mw+.4} ${my-lach*.6-nors*.8-sch}`,mix(T.l,'#1c0c0c',.4),1.05);
+  s+=R.lijn(`M${f-2} ${my+2.4*vol+1.6} Q${f} ${my+2.4*vol+2.4} ${f+2.4} ${my+2.4*vol+1.6}`,T.s,.9,.45);            // schaduw onder de onderlip
+  if(st==='vrolijk')s+=R.lijn(`M${f-mw-1.2} ${my-1.4} q-.6 .8 0 1.8M${f+mw+1.2} ${my-1.4} q.6 .8 0 1.8`,T.s,.8,.8);
+  // gezichtshaar volgt mond en draai
+  s+=`<g transform="translate(${G.dx} ${f1(my-68.6)})">${baard(R,J,p,hc)}</g>`;
+  p.kenmerken.forEach(k=>{if(k.soort==='piercing'&&(k.plek==='oor'||k.plek==='oor-beide'))s+=R.vorm(cirkel(c-B-2.4,59.6,1.3),'#e2b53c',{sx:.5,sy:.4,r:.3,lw:.4,mat:'metaal'})+R.vorm(cirkel(c+B+2.2,59.6,1.2),'#e2b53c',{sx:.5,sy:.4,r:.3,lw:.4,mat:'metaal'});
+    if(k.soort==='piercing'&&k.plek==='neus')s+=R.vlak(cirkel(fn-nb+.6,ny-.4,.7),'#d9dde3')});
   return s}
 function baard(R,J,p,hc){const c=J.cx,B=J.hoofdB,t=p.haar.baard,col=HAAR[p.haar.baardKleur]||hc,sk=HUID[p.huid];if(!t||t==='geen')return '';
   const snor=R.vorm(`M${c-6.4} 66.8 Q${c-4} 63.2 ${c} 64.6 Q${c+4} 63.2 ${c+6.4} 66.8 Q${c+6.8} 68.4 ${c+5} 67.4 Q${c+2.4} 66.4 ${c} 66.9 Q${c-2.4} 66.4 ${c-5} 67.4 Q${c-6.8} 68.4 ${c-6.4} 66.8Z`,col,{sx:1.2,sy:.8,r:.6,lw:.7});
   const sik=R.vorm(`M${c-3.6} 72.5 Q${c} 71 ${c+3.6} 72.5 L${c+2.8} 79 Q${c} 81 ${c-2.8} 79Z`,col,{sx:1.2,sy:.8,r:.6,lw:.7});
-  if(t==='stoppels')return R.vlak(`M${c-B+1} 55 Q${c-B+1.5} 70 ${c-6} 76.5 Q${c} 79.6 ${c+6} 76.5 Q${c+B-1.5} 70 ${c+B-1} 55 Q${c+B-3} 63 ${c+9} 66 Q${c+5} 63.4 ${c} 64 Q${c-5} 63.4 ${c-9} 66 Q${c-B+3} 63 ${c-B+1} 55Z`,mix(col,sk,.25),.32);
+  if(t==='stoppels'||t==='stoppels-zwaar'){const zw=t==='stoppels-zwaar',pid=R.id();R.defs.push(`<pattern id="${pid}" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".32" fill="${col}"/><circle cx="1.3" cy="1.2" r=".26" fill="${col}"/></pattern>`);
+    const d=`M${c-B+1} 55 Q${c-B+1.5} 70 ${c-6} 76.5 Q${c} 79.6 ${c+6} 76.5 Q${c+B-1.5} 70 ${c+B-1} 55 Q${c+B-3} 63 ${c+9} 66 Q${c+5} 63.4 ${c} 64 Q${c-5} 63.4 ${c-9} 66 Q${c-B+3} 63 ${c-B+1} 55Z`;
+    return `<path d="${d}" fill="url(#${pid})" opacity="${zw?.85:.6}"/>`+R.vlak(d,mix(col,sk,.5),zw?.22:.1)}
   if(t==='snor')return snor;
   if(t==='sik')return snor+sik;
   if(t==='ringbaard')return R.vorm(`M${c-6.6} 67 Q${c-7.4} 76 ${c} 80.4 Q${c+7.4} 76 ${c+6.6} 67 L${c+5.3} 67.6 Q${c+5.4} 74 ${c} 75.6 Q${c-5.4} 74 ${c-5.3} 67.6Z`,col,{sx:1.4,sy:1,r:.7,lw:.7})+snor;
@@ -228,7 +297,14 @@ function baard(R,J,p,hc){const c=J.cx,B=J.hoofdB,t=p.haar.baard,col=HAAR[p.haar.
 function haarAchter(R,J,p,pet){const c=J.cx,h=HAAR[p.haar.kleur]||HAAR.donkerbruin,k=p.haar.kapsel;
   if(k==='lang')return R.vorm(glad([[c-20,40],[c-22,70],[c-24,104],[c-14,110,1],[c+14,110,1],[c+24,104],[c+22,70],[c+20,40],[c,20]],true),h,{sx:4,sy:2,in:T=>R.lijn(`M${c-18} 80 q-1 14 -3 24M${c+18} 80 q1 14 3 24`,T.s,1.2,.7)});
   if(k==='bob')return R.vorm(glad([[c-20,38],[c-22,60],[c-21,77,1],[c+21,77,1],[c+22,60],[c+20,38],[c,20]],true),h,{sx:4,sy:2});
-  if(k==='afro'&&!pet)return R.vorm(glad([[c-25,48],[c-27,30],[c-17,14],[c,9.5],[c+17,14],[c+27,30],[c+25,48],[c+19.5,57],[c-19.5,57]],true),h,{sx:6,sy:3,r:2,in:T=>{let q='';for(let i=0;i<46;i++){const a=i*2.39,r=4+((i*11)%21);q+=R.lijn(`M${f1(c+Math.cos(a)*r-1.6)} ${f1(34+Math.sin(a)*r*.85)} q1.6 -1.8 3.2 0`,i%3?T.s:T.h,.9,.55)}return q}});
+  // afro: hooguit 1,3 keer de hoofdbreedte, onregelmatige rand van kleine krullen, geen helm en geen band (advies 03)
+  if(k==='afro'&&!pet){const P=[];for(let i=0;i<34;i++){const a=Math.PI*(.86+i/33*1.28),r=1+((i*7)%3)*.035+(i%2?.03:0);P.push([c+Math.cos(a)*23*r,30+Math.sin(a)*22*r])}
+    P.push([c+19.6,56],[c-19.6,56]);
+    return R.vorm(glad(P,true,.8),h,{sx:5,sy:2.5,r:1.1,in:T=>{let q='';for(let i=0;i<60;i++){const a=i*2.39,r=3+((i*11)%19);q+=R.lijn(`M${f1(c+Math.cos(a)*r-1.3)} ${f1(31+Math.sin(a)*r*.9)} q1.3 -1.6 2.6 0`,i%3?T.s:T.h,.85,i%3?.5:.35)}return q}})}
+  if(k==='halflang'){const P=[[c-17,38],[c-21.5,50],[c-22.5,62],[c-21,72],[c-18.5,79],[c-14,80.5],[c-12,74],[c+12,74],[c+14,80.5],[c+18.5,79],[c+21,72],[c+22.5,62],[c+21.5,50],[c+17,38],[c,19]];
+    return R.vorm(glad(P,true),h,{sx:4,sy:2,in:T=>{let q='';for(let i=0;i<14;i++){const sg=i%2?1:-1,y=46+(i>>1)*4.6;q+=R.lijn(`M${c+sg*(17+((i*3)%4))} ${y} q${sg*2} 1.6 0 3.2 q${-sg*2} 1.6 0 3.2`,i%3?T.h:T.d,.85,.5)}return q}})}
+  // onder een muts of pet wordt de staart een lage knot in de nek (hoedprofiel 'staart', advies 03 §3.7)
+  if(k==='paardenstaart'&&pet)return R.vorm(ellips(c+3,62,7,5.4),h,{sx:2,sy:1.4,in:T=>R.lijn(`M${c-2} 61 q5 -3 10 0`,T.h,.8,.5)});
   if(k==='paardenstaart')return R.vorm(glad([[c+12,34],[c+20,44],[c+23,68],[c+21,96],[c+17,104],[c+15,92],[c+15,66],[c+10,44]],true),h,{sx:3,sy:2,in:T=>R.lijn(`M${c+17} 50 q3 20 2 46`,T.h,.8,.5)});
   if(k==='krullen'&&!pet)return R.vorm(glad([[c-21,52],[c-22,30],[c-12,16],[c+12,16],[c+22,30],[c+21,52]],true),h,{sx:4,sy:2});
   return ''}
@@ -247,7 +323,9 @@ function haarVoor(R,J,p,pet){const c=J.cx,h=HAAR[p.haar.kleur]||HAAR.donkerbruin
       {sx:4,sy:1.6,in:T=>strand(z?`M${c-6} 24 Q${c+4} 21 ${c+15} 29M${c-9} 28 Q${c+2} 25 ${c+13} 33M${c-6} 21.6 l-1.6 8`:`M${c-11} 26 Q${c-2} 21 ${c+9} 23M${c-8} 30 Q${c+2} 26 ${c+12} 28`,T)})}
   if(k==='krullen'){let d='';[[c-15,36,5.4],[c-10.5,27,6],[c-3,22.5,6.2],[c+5,22.5,6.2],[c+12,27,6],[c+16,36,5.4],[c-17.6,45,3.8],[c+17.6,45,3.8],[c,30,5.5],[c-7,32.5,4.8],[c+7.5,32.5,4.8]].forEach(([x,y,r])=>{d+=cirkel(x,y,r)});
     return R.vorm(d,h,{sx:3,sy:2,lw:.9,in:T=>{let q='';[[c-15,36],[c-10.5,27],[c-3,22.5],[c+5,22.5],[c+12,27],[c+16,36],[c,30],[c-7,32.5],[c+7.5,32.5]].forEach(([x,y])=>{q+=R.lijn(`M${x-2.4} ${y-.6} q2 -2.6 4 -.6`,T.h,.9,.55)});return q}})}
-  if(k==='afro')return R.vorm(glad([[c-18.4,50,1],[c-21,30],[c-10,17],[c,15],[c+10,17],[c+21,30],[c+18.4,50,1],[c+16,41],[c+9,35.4],[c,34.4],[c-9,35.4],[c-16,41]],true),h,{sx:2,sy:1.5,lw:0,in:T=>{let q='';for(let i=0;i<16;i++){const x=c-15+((i*7)%30),y=21+((i*5)%14);q+=R.lijn(`M${x} ${y} q1.6 -1.8 3.2 0`,i%2?T.s:T.h,.9,.5)}return q+R.lijn(`M${c-16} 41 Q${c-9} 35.4 ${c} 34.4 Q${c+9} 35.4 ${c+16} 41`,T.d,1,.6)}});
+  if(k==='afro'){const P=[[c-18.6,50,1],[c-19.4,40]];for(let i=0;i<9;i++){const x=c-16+i*4,y=33.6+Math.abs(i-4)*.9+(i%2?.9:0);P.push([x,y])}P.push([c+19.4,40],[c+18.6,50,1],[c+21,40],[c+18,22],[c,14.6],[c-18,22],[c-21,40]);
+    return R.vorm(glad(P,true,.7),h,{sx:2,sy:1.5,lw:0})}
+  if(k==='halflang'){let q=R.vorm(glad([[c-18.6,52,1],[c-19.6,36],[c-12,22],[c,18.6],[c+12,22],[c+19.6,36],[c+18.6,52,1],[c+17,44],[c+14.6,38.6],[c+11,36.4],[c+7,38],[c+3,35.8],[c-1,37.8],[c-5,35.6],[c-9,37.6],[c-13,36.2],[c-16.4,40],[c-17.4,46]],true,.85),h,{sx:3.5,sy:1.5,in:T=>{let r='';for(let i=0;i<8;i++){const x=c-14+i*4,y=25+((i*5)%7);r+=R.lijn(`M${x} ${y} q1.4 -1.6 2.8 0 q1.4 1.6 2.8 0`,i%2?T.h:T.s,.8,.5)}return r}});return q}
   if(k==='bob')return R.vorm(glad([[c-17.6,56,1],[c-19,36],[c-12,23],[c+2,19.6],[c+14,23],[c+19,36],[c+17.6,56,1],[c+15.4,44],[c+11,36],[c+2,33,1],[c-6,38],[c-14,40.4],[c-15.8,48]],true),h,{sx:3.5,sy:1.5,in:T=>strand(`M${c-12} 27 Q${c-4} 22 ${c+6} 24M${c+2} 33 Q${c+8} 26 ${c+14} 27`,T)});
   if(k==='lang')return R.vorm(glad([[c-17.4,80,1],[c-19.4,50],[c-18.6,32],[c-10,22],[c+4,20],[c+15,25],[c+19.2,38],[c+19.4,60],[c+17.4,80,1],[c+15.2,78,1],[c+15.2,50],[c+12,38],[c+1,32.6,1],[c-8,36],[c-14,40],[c-15.4,52],[c-15.2,78,1]],true),h,
     {sx:4,sy:1.5,in:T=>strand(`M${c-13} 30 Q${c-4} 22 ${c+8} 24M${c-16.4} 52 q-.6 12 .2 24M${c+16.4} 52 q.6 12 -.2 24`,T)});
@@ -259,7 +337,7 @@ function haarVoor(R,J,p,pet){const c=J.cx,h=HAAR[p.haar.kleur]||HAAR.donkerbruin
 
 /* ---------- kleding: snitten ---------- */
 // elk stuk: {plek, snit, c, c2, c3, pat, mat, slijt}. Varianten = andere kleuren/patroon/afwerking op dezelfde snit.
-function broek(R,J,g){const c=J.cx,l=g.snit==='jogging'?3:g.snit==='cargo'?3.5:g.snit==='pantalon'?2.4:g.snit==='skinny'?.8:2,
+function broek(R,J,g){const c=J.cx+J.hx,l=g.snit==='jogging'?3:g.snit==='cargo'?3.5:g.snit==='pantalon'?2.4:g.snit==='skinny'?.8:2,
   hem=g.snit==='jogging'?362:g.snit==='kort'?262:368,A=J.been(-1),B=J.been(1),W=A.W.map((w,i)=>w+l*(i>1?1.6:1));
   if(g.snit==='jogging'){W[4]+=1}
   const ys=[206,230,252,275,298,322,345,368].filter(y=>y<hem).concat([hem]);
@@ -311,8 +389,8 @@ function bovenlijf(R,J,g,huid,p,jasErover){const c=J.cx,{SW,CW,WW,HW,NW}=J,l=g.s
   const pat=g.pat?R.pat(g.pat,g.c,g.c2):g.snit==='col'?R.pat('rib',g.c):null,mat=g.mat||(g.snit==='blouse'?'glans':null);
   const inn=T=>{let q='';
     q+=R.vlak(ellips(c-CW+3,124,5,9),T.d,.4)+R.vlak(ellips(c+CW-3,124,5,9),T.d,.5);          // oksels
-    if(J.borst)q+=R.lijn(`M${c-CW+5} ${124+J.borst*2} Q${c-12} ${130+J.borst*2.2} ${c-3} ${125+J.borst*1.5}M${c+3} ${125+J.borst*1.5} Q${c+12} ${130+J.borst*2.2} ${c+CW-5} ${124+J.borst*2}`,T.s,1.6,.7)
-      +R.vlak(ellips(c-13,121,5,3),T.h,.12);
+    // borst bij figuur v alleen als schaduwband onder de borstlijn en een licht vlak erboven, geen getekende contour (advies 10)
+    if(J.borst)q+=R.vlak(ellips(c,127+J.borst*2.2,CW-5,2.6+J.borst*.45),T.s,.4)+R.vlak(ellips(c-10,118,7,3.4),T.h,.14);
     else q+=R.lijn(`M${c-CW+8} 132 Q${c-10} 137 ${c-2} 133M${c+2} 133 Q${c+10} 137 ${c+CW-8} 132`,T.s,1,.35);
     q+=R.lijn(`M${c-WW+2} 170 q6 5 12 2M${c+WW-4} 176 q-5 4 -10 1`,T.s,1,.5);                    // plooien taille
     if(g.ingestopt)q+=R.lijn(`M${c-HW+3} 199 q4 -5 9 -2M${c+HW-3} 199 q-4 -5 -9 -2M${c-4} 200 q2 -4 6 -2`,T.s,1,.7);
@@ -406,24 +484,26 @@ function hoofddeksel(R,J,g,p){const c=J.cx;
   return ''}
 
 /* ---------- alles in de goede volgorde ---------- */
-function svg(p,o){o=o||{};const R=Ctx(o.id||'p'+Math.random().toString(36).slice(2,7)),J=skelet(p),c=J.cx,sk=HUID[p.huid]||HUID.h05,K=p.kleding||{},T=tonen(sk,1);
+function svg(p,o){o=o||{};const R=Ctx(o.id||'p'+(p.naam||'x').replace(/[^a-z0-9]/gi,'').slice(0,6)+'_'),J=skelet(p),c=J.cx,sk=HUID[p.huid]||HUID.h05,K=p.kleding||{},T=tonen(sk,1);
   const heeft=pl=>K[pl]&&K[pl].snit,pet=heeft('hoofd')&&['pet','beanie','gleufhoed'].includes(K.hoofd.snit);
-  let s='';
-  // achter: haar, capuchon, hoedrand
-  if(heeft('bovenlijf')&&K.bovenlijf.snit==='hoodie')s+=R.vorm(glad([[c-J.NW-12,90],[c-22,72],[c-14,62],[c,60],[c+14,62],[c+22,72],[c+J.NW+12,90]],true),K.bovenlijf.c,{sx:3,sy:2,in:T=>R.vlak(ellips(c,78,16,10),T.d,.5)});
-  s+=haarAchter(R,J,p,pet);
+  let s='';const G=geo(J,p);
+  const TU=`translate(${J.hx} 0) rotate(${J.rot} ${c} 204)`,U=x=>x?`<g transform="${TU}">${x}</g>`:'';
+  // achter: haar, capuchon, hoedrand (kantelen mee met het hoofd)
+  if(heeft('bovenlijf')&&K.bovenlijf.snit==='hoodie')s+=U(R.vorm(glad([[c-J.NW-12,90],[c-22,72],[c-14,62],[c,60],[c+14,62],[c+22,72],[c+J.NW+12,90]],true),K.bovenlijf.c,{sx:3,sy:2,in:T=>R.vlak(ellips(c,78,16,10),T.d,.5)}));
+  s+=U(haarAchter(R,J,p,pet));
   // benen en voeten (huid), broek, schoenen
   [-1,1].forEach(sg=>{const B=J.been(sg);s+=R.vorm(buis(B.P,B.W,206,372,{rondOnder:true}),sk,{warm:1,sx:3.5,sy:1})});
-  s+=R.vorm(romp(J),sk,{warm:1,sx:5,sy:2});
+  s+=U(R.vorm(romp(J),sk,{warm:1,sx:5,sy:2}));
   const sch=heeft('schoenen')?K.schoenen:{snit:'sneaker',c:'#3a3f48'};
   const schoenOver=sch.snit==='kist'&&K.broek&&K.broek.inKist;
   if(!schoenOver)s+=schoenen(R,J,sch,sk);
   s+=broek(R,J,heeft('broek')?K.broek:{snit:'kort',c:'#2e3440'});
   if(schoenOver)s+=schoenen(R,J,sch,sk);
-  // armen (huid)
+  // armen (huid) en alles daarboven kantelen mee met de schouders
+  let s0=s;s='';
   const tats=p.kenmerken.filter(k=>k.soort==='tattoo');
   [-1,1].forEach(sg=>{const A=J.arm(sg);s+=R.vorm(buis(A.P,A.W,100,226,{rondBoven:true,kapX:-sg*3}),sk,{warm:1,sx:sg<0?3.4:2.8,sy:1,in:T=>{let q=R.lijn(`M${A.P[2][0]-sg*3} 164 q${sg*3} 3 ${sg*6} 1`,T.s,.9,.6);
-    if(tats.some(t=>t.plek==='onderarm'&&(t.kant||1)===sg)){const x=A.P[3][0];q+=R.lijn(`M${x-3} 178 q3 -5 6 0 q-3 5 -6 0M${x} 184 l0 14M${x-3.4} 190 l6.8 0M${x-2} 200 q2 3 4 0`,'#23324e',1,.8)+R.vlak(cirkel(x,198,1.4),'#8a2230',.7)}
+    if(tats.some(t=>t.plek===(sg<0?'onderarm-r':'onderarm-l'))){const x=A.P[3][0];q+=R.lijn(`M${x-3} 178 q3 -5 6 0 q-3 5 -6 0M${x} 184 l0 14M${x-3.4} 190 l6.8 0M${x-2} 200 q2 3 4 0`,mix(mul(sk,.45),'#1d2a3c',.55),1,.85)+R.vlak(cirkel(x,198,1.4),'#8a2230',.7)}
     return q}})});
   // bovenlijf, ketting en das, jas, mouwen
   const bov=heeft('bovenlijf')?K.bovenlijf:{snit:'tee',c:'#454b55',mouw:'kort'};
@@ -442,74 +522,89 @@ function svg(p,o){o=o||{};const R=Ctx(o.id||'p'+Math.random().toString(36).slice
   // hoofd, bril, haar voor, hoofddeksel
   s+=hoofd(R,J,p,{});
   if(bov.snit==='col')s+=colKraag(R,J,bov);
-  if(heeft('gezicht'))s+=bril(R,J,K.gezicht);
+  if(heeft('gezicht'))s+=`<g transform="translate(${G.dx} ${f1(G.oy-51)})">${bril(R,J,K.gezicht)}</g>`;
   s+=haarVoor(R,J,p,pet);
   if(heeft('hoofd'))s+=hoofddeksel(R,J,K.hoofd,p);
+  s=s0+U(s);
   // schaduw op de grond
   const vloer=`<ellipse cx="${c}" cy="386" rx="${J.HW+14}" ry="5.5" fill="#000" opacity=".35"/>`;
-  const defs=`<defs><linearGradient id="${R.pre}gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>`
+  const defs=`<defs><linearGradient id="${R.pre}gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>`
     +`<linearGradient id="${R.pre}gg" x1="0" y1="0" x2="1" y2="0"><stop offset=".08" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>`
     +`<linearGradient id="${R.pre}gf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>`
     +`<linearGradient id="${R.pre}gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity=".25"/><stop offset=".8" stop-color="#fff" stop-opacity=".35"/></linearGradient>`
     +R.defs.join('')+'</defs>';
   const S=J.s,tf=`translate(${c} 386) scale(${S}) translate(${-c} -386)`;
-  const vb=o.beeld==='buste'?'52 8 116 128':'0 0 220 400';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="${(p.naam||'Personage').replace(/"/g,'')}">${defs}${o.beeld==='buste'?'':vloer}<g transform="${o.beeld==='buste'?'':tf}">${s}</g></svg>`}
+  // waar het hoofd na de kanteling staat (voor buste en hoofd); het hele lichaam krijgt 30 eenheden kruinruimte
+  const rr=J.rot*Math.PI/180,hxp=c+J.hx-(50-204)*Math.sin(rr),hyp=204+(50-204)*Math.cos(rr),dxh=f1(hxp-c),dyh=f1(hyp-50);
+  const vb=o.beeld==='buste'?`${52+dxh} ${0+dyh} 116 136`:o.beeld==='hoofd'?`${73+dxh} ${0+dyh} 74 84`:'0 -30 220 430';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="${(p.naam||'Personage').replace(/"/g,'')}">${defs}${o.beeld==='buste'||o.beeld==='hoofd'?'':vloer}<g transform="${o.beeld==='buste'||o.beeld==='hoofd'?'':tf}">${s}</g></svg>`}
 
 return {svg,HUID,HAAR,OOG,tonen,mix}})();
 
-/* ---------- acht proefpersonen ---------- */
+/* ---------- negen proefpersonen ---------- */
 const std=(o)=>Object.assign({lijf:{figuur:'m',bouw:'gemiddeld',lengte:2,leeftijd:0},huid:'h05',gezicht:{vorm:'ovaal',kaak:'gewoon',neus:'recht',ogenVorm:'amandel',oogKleur:'bruin',wenkbrauw:'recht',mond:'gewoon',uitstraling:'rustig'},
   haar:{kapsel:'kort',kleur:'donkerbruin',baard:'geen'},kenmerken:[],kleding:{}},o);
 const MENSEN=[
  std({naam:'Dennis "De Notaris"',stijl:'Zakenman',huid:'h02',lijf:{figuur:'m',bouw:'gemiddeld',lengte:3,leeftijd:1},
-  gezicht:{vorm:'hoekig',kaak:'breed',neus:'recht',ogenVorm:'amandel',oogKleur:'blauw',wenkbrauw:'recht',mond:'smal',uitstraling:'koel'},haar:{kapsel:'zijscheiding',kleur:'donkerbruin',baard:'stoppels'},
+  gezicht:{vorm:'hoekig',kaak:'breed',neus:'recht',ogenVorm:'amandel',oogKleur:'blauw',oogAfstand:'gewoon',wenkbrauw:'recht',brauwDikte:'gewoon',mond:'smal',lippen:'dun',uitstraling:'koel'},haar:{kapsel:'zijscheiding',kleur:'donkerbruin',baard:'stoppels'},
   kleding:{bovenlijf:{snit:'overhemd',c:'#eef0f2',mouw:'lang',ingestopt:1,manchet:1},nek:{snit:'das',c:'#7a1a2a',pat:'krijt',c2:'#d9b45a'},jas:{snit:'colbert',c:'#2b3038',pat:'krijt',c2:'#9aa3b0',pochet:'#d9d2c4'},
    broek:{snit:'pantalon',c:'#2b3038',pat:'krijt',c2:'#9aa3b0',riem:'#2a1a12'},schoenen:{snit:'net',c:'#2a1810'},pols:{snit:'horloge',c:'#d9b14a',c2:'#b8902c'}},
-  fx:[['p','+6% inkomen'],['p','+3% XP'],['m','-6% vluchten']]}),
+  fx:[['p','+5% inkomen'],['p','+4% XP'],['m','−9% vluchten']]}),
  std({naam:'Sanne "Spook"',stijl:'Dievenpak',huid:'h06',lijf:{figuur:'v',bouw:'smal',lengte:1,leeftijd:0},
-  gezicht:{vorm:'hart',kaak:'spits',neus:'smal',ogenVorm:'amandel',oogKleur:'groen',wenkbrauw:'boog',mond:'vol',uitstraling:'koel'},haar:{kapsel:'paardenstaart',kleur:'zwart',baard:'geen'},
+  gezicht:{vorm:'hart',kaak:'smal',neus:'smal',ogenVorm:'opgetrokken',oogKleur:'groen',oogAfstand:'wijd',wenkbrauw:'boog',brauwDikte:'dun',mond:'vol',uitstraling:'koel',makeup:{liner:1}},haar:{kapsel:'paardenstaart',kleur:'zwart',baard:'geen'},
   kenmerken:[{soort:'piercing',plek:'oor'}],
-  kleding:{hoofd:{snit:'beanie',c:'#1d1f24'},bovenlijf:{snit:'col',c:'#1f2228',mouw:'lang'},broek:{snit:'cargo',c:'#22252b',inKist:1},schoenen:{snit:'kist',c:'#18191c',c2:'#2a2c30'},handen:{snit:'handschoen',c:'#141518'}},
-  fx:[['p','+2 kans'],['p','-8% hitte'],['m','-4% inkomen']]}),
+  kleding:{hoofd:{snit:'beanie',c:'#2a2d35'},bovenlijf:{snit:'col',c:'#30343d',mouw:'lang'},broek:{snit:'cargo',c:'#2c3038',inKist:1},schoenen:{snit:'kist',c:'#22242a',c2:'#33363c'},handen:{snit:'handschoen',c:'#1d1f24'}},
+  fx:[['p','+1 kans'],['p','−5% hitte'],['m','−3% XP']]}),
  std({naam:'Mo "Kwiek"',stijl:'Atleet',huid:'h08',lijf:{figuur:'m',bouw:'smal',lengte:2,leeftijd:0},
-  gezicht:{vorm:'ovaal',kaak:'gewoon',neus:'breed',ogenVorm:'rond',oogKleur:'donker',wenkbrauw:'dik',mond:'vol',uitstraling:'vrolijk'},haar:{kapsel:'fade',kleur:'zwart',baard:'geen'},
+  gezicht:{vorm:'rond',kaak:'gewoon',neus:'breed',ogenVorm:'rond',oogKleur:'donker',oogAfstand:'dicht',wenkbrauw:'recht',brauwDikte:'dik',mond:'breed',lippen:'vol',uitstraling:'vrolijk'},haar:{kapsel:'fade',kleur:'zwart',baard:'geen'},
   kleding:{hoofd:{snit:'pet',c:'#e8e4da',c2:'#e2622a',logo:'#e2622a'},bovenlijf:{snit:'hoodie',c:'#2f6a52',c2:'#e8e4da',mouw:'lang'},broek:{snit:'jogging',c:'#4e545e',c2:'#e8e4da'},schoenen:{snit:'sneaker',c:'#f1efe9',c2:'#e2622a',c3:'#e2622a'}},
-  fx:[['p','+10% vluchten'],['p','+6% energie'],['m','-3% inkomen']]}),
+  fx:[['p','+10% vluchten'],['p','+4% energie'],['m','−3% buit']]}),
  std({naam:'Ricardo "Goudvink"',stijl:'Patser',huid:'h11',lijf:{figuur:'m',bouw:'breed',lengte:3,leeftijd:1},
-  gezicht:{vorm:'rond',kaak:'breed',neus:'breed',ogenVorm:'amandel',oogKleur:'donker',wenkbrauw:'dik',mond:'breed',uitstraling:'vrolijk'},haar:{kapsel:'kaal',kleur:'zwart',baard:'baard'},
+  gezicht:{vorm:'peer',kaak:'breed',neus:'breed',ogenVorm:'amandel',ooglid:'overhangend',oogKleur:'donker',oogAfstand:'gewoon',wenkbrauw:'borstelig',brauwDikte:'dik',mond:'breed',uitstraling:'vrolijk'},haar:{kapsel:'kaal',kleur:'zwart',baard:'baard'},
   kenmerken:[{soort:'tattoo',plek:'nek'}],
   kleding:{gezicht:{snit:'zonnebril',c:'#1a1410',c2:'#d9b14a'},bovenlijf:{snit:'tee',c:'#f2f0ea',mouw:'kort'},nek:{snit:'ketting',c:'#e2b53c',dik:3.4,lengte:122},jas:{snit:'leer',c:'#5a3420',mat:'glans'},
    broek:{snit:'jeans',c:'#2d4262',c3:'#d9a04a',slijt:1},schoenen:{snit:'sneaker',c:'#d9b14a',c2:'#f1efe9',c3:'#1a1a1a'},pols:{snit:'horloge',c:'#e8f6ff',c2:'#cfe6f2',wijzer:'#bfe6ff'},ring:{snit:'ring',c:'#e2b53c'}},
-  fx:[['p','+8% buit'],['p','+6% inkomen'],['m','+10% hitte']]}),
- std({naam:'Joke "Moeder"',stijl:'Zakenman',huid:'h01',lijf:{figuur:'v',bouw:'stevig',lengte:1,leeftijd:3},
-  gezicht:{vorm:'rond',kaak:'gewoon',neus:'stomp',ogenVorm:'hangend',oogKleur:'grijs',wenkbrauw:'dun',mond:'dun',uitstraling:'rustig',lip:'#a4464a'},haar:{kapsel:'bob',kleur:'koper',baard:'geen'},
+  fx:[['p','+6% buit'],['p','+5% inkomen'],['m','+10% hitte']]}),
+ std({naam:'Joke "Moeder"',stijl:'Oud geld',huid:'h01',lijf:{figuur:'v',bouw:'stevig',lengte:1,leeftijd:3},
+  gezicht:{vorm:'rond',kaak:'gewoon',neus:'stomp',ogenVorm:'hangend',oogKleur:'grijs',oogAfstand:'gewoon',wenkbrauw:'getekend',brauwDikte:'dun',mond:'klein',lippen:'dun',uitstraling:'rustig',lip:'l2'},haar:{kapsel:'bob',kleur:'koper',baard:'geen'},
   kenmerken:[{soort:'sproeten'}],
   kleding:{gezicht:{snit:'bril',c:'#7a2a2a'},bovenlijf:{snit:'blouse',c:'#eadfcf',mouw:'lang'},jas:{snit:'trench',c:'#b48c58'},nek:{snit:'ketting',c:'#e8e8ea',dik:1.2,lengte:108,hanger:'#e8e8ea'},
    broek:{snit:'pantalon',c:'#3a3530'},schoenen:{snit:'hak',c:'#2a1c16'}},
-  fx:[['p','+5% inkomen'],['p','-5% wachttijd'],['m','-5% vluchten']]}),
- std({naam:'Kees "Sleutel"',stijl:'Grachtwerk',huid:'h04',lijf:{figuur:'m',bouw:'stevig',lengte:1,leeftijd:2},
-  gezicht:{vorm:'hoekig',kaak:'breed',neus:'haak',ogenVorm:'smal',oogKleur:'hazel',wenkbrauw:'gebroken',mond:'gewoon',uitstraling:'boos'},haar:{kapsel:'buzz',kleur:'grijs',baard:'snor'},
-  kenmerken:[{soort:'tattoo',plek:'onderarm',kant:-1},{soort:'litteken',plek:'wang'}],
+  fx:[['p','+4% inkomen'],['p','−4% hitte'],['m','−2% buit']]}),
+ std({naam:'Kees "Sleutel"',stijl:'Werkvolk',huid:'h04',lijf:{figuur:'m',bouw:'stevig',lengte:1,leeftijd:2},
+  gezicht:{vorm:'hoekig',kaak:'breed',neus:'haak',ogenVorm:'smal',oogKleur:'hazel',oogAfstand:'dicht',wenkbrauw:'hoekig',brauwDikte:'dik',mond:'scheef',uitstraling:'boos',oren:'afstaand'},haar:{kapsel:'buzz',kleur:'grijs',baard:'snor'},
+  kenmerken:[{soort:'tattoo',plek:'onderarm-r'},{soort:'litteken',plek:'wang'},{soort:'litteken',plek:'wenkbrauw'}],
   kleding:{bovenlijf:{snit:'tee',c:'#2e3a4c',mouw:'kort'},jas:{snit:'bodywarmer',c:'#e2701c',c2:'#2a2c30',reflectie:1},broek:{snit:'cargo',c:'#2f3e5c',inKist:1},schoenen:{snit:'kist',c:'#6e4b26',c2:'#2a221a',c3:'#d9c8a0'},pols:{snit:'horloge',c:'#3a3e46',c2:'#24272c',wijzer:'#0f1418'}},
-  fx:[['p','+1 kans'],['p','+4% buit'],['m','-3% XP']]}),
+  fx:[['p','−4% wachttijd'],['p','+3% buit'],['m','−5% vluchten']]}),
  std({naam:'Yara "Zijde"',stijl:'Nachtvlinder',huid:'h12',lijf:{figuur:'v',bouw:'gemiddeld',lengte:4,leeftijd:0},
-  gezicht:{vorm:'ovaal',kaak:'gewoon',neus:'breed',ogenVorm:'amandel',oogKleur:'amber',wenkbrauw:'boog',mond:'vol',uitstraling:'vrolijk',lip:'#7a2236'},haar:{kapsel:'afro',kleur:'zwart',baard:'geen'},
+  gezicht:{vorm:'lang',kaak:'gewoon',neus:'breed',ogenVorm:'amandel',oogKleur:'amber',oogAfstand:'wijd',wenkbrauw:'boog',brauwDikte:'gewoon',mond:'vol',lippen:'vol',uitstraling:'vrolijk',lip:'l4'},haar:{kapsel:'afro',kleur:'zwart',baard:'geen'},
   kenmerken:[{soort:'piercing',plek:'oor'},{soort:'piercing',plek:'neus'}],
-  kleding:{bovenlijf:{snit:'top',c:'#121216',mouw:'geen'},jas:{snit:'colbert',c:'#4a1f5e',mat:'fluweel',revers:'#24102e'},broek:{snit:'skinny',c:'#141416',mat:'glans',pat:null},schoenen:{snit:'hak',c:'#b0233a',c2:'#1a1a1a'},nek:{snit:'ketting',c:'#e2b53c',dik:1.4,lengte:104}},
-  fx:[['p','-8% wachttijd'],['p','+4% XP'],['m','-5% energie']]}),
+  kleding:{bovenlijf:{snit:'top',c:'#1c1c22',mouw:'geen'},jas:{snit:'colbert',c:'#57306a',mat:'fluweel',revers:'#2c1638'},broek:{snit:'skinny',c:'#26262c',mat:'glans',pat:null},schoenen:{snit:'hak',c:'#b0233a',c2:'#1a1a1a'},nek:{snit:'ketting',c:'#e2b53c',dik:1.4,lengte:104}},
+  fx:[['p','−5% wachttijd'],['p','+4% XP'],['m','−3% energie']]}),
  std({naam:'Bram "Grijs"',stijl:'Grijze muis',huid:'h03',lijf:{figuur:'m',bouw:'smal',lengte:0,leeftijd:0},
-  gezicht:{vorm:'smal',kaak:'spits',neus:'smal',ogenVorm:'amandel',oogKleur:'lichtblauw',wenkbrauw:'dun',mond:'gewoon',uitstraling:'rustig'},haar:{kapsel:'lang',kleur:'donkerblond',baard:'sik'},
+  gezicht:{vorm:'ovaal',kaak:'smal',neus:'smal',ogenVorm:'amandel',oogKleur:'lichtblauw',oogAfstand:'dicht',wenkbrauw:'recht',brauwDikte:'dun',mond:'klein',uitstraling:'rustig'},haar:{kapsel:'lang',kleur:'donkerblond',baard:'sik'},
   kleding:{gezicht:{snit:'bril',c:'#2a2c30'},bovenlijf:{snit:'col',c:'#7a7f88',mouw:'lang'},jas:{snit:'bomber',c:'#47513c',c2:'#2c3226'},broek:{snit:'jeans',c:'#3c4a66',c3:'#b8a47a'},schoenen:{snit:'sneaker',c:'#2a3046',c2:'#e8e4da',c3:'#e8e4da'}},
-  fx:[['p','-6% hitte'],['p','+1 kans'],['m','-2% buit']]})];
+  fx:[['p','−4% hitte'],['p','+1 kans'],['m','−2% buit']]}),
+ std({naam:'Noor "Stil"',stijl:'Oud geld',huid:'h07',lijf:{figuur:'n',bouw:'gemiddeld',lengte:2,leeftijd:0},
+  gezicht:{vorm:'ovaal',kaak:'gewoon',kin:'gespleten',neus:'lang',ogenVorm:'amandel',ooglid:'enkel',oogKleur:'hazel',oogAfstand:'gewoon',wenkbrauw:'recht',brauwDikte:'gewoon',mond:'gewoon',uitstraling:'rustig',makeup:{wimpers:'natuurlijk',blos:'uit'}},
+  haar:{kapsel:'halflang',textuur:'krullend',kleur:'kastanje',baard:'geen'},kenmerken:[{soort:'moedervlek'}],
+  kleding:{bovenlijf:{snit:'overhemd',c:'#c9d6e6',mouw:'lang'},jas:{snit:'bodywarmer',c:'#2f4a3a',c2:'#1f2b24'},broek:{snit:'pantalon',c:'#b59a72'},schoenen:{snit:'net',c:'#6a4126'},pols:{snit:'horloge',c:'#d9b14a',c2:'#8a5a2a'}},
+  fx:[['p','+4% inkomen'],['p','−3% hitte'],['m','−2% buit']]})];
 
 const raster=document.getElementById('raster');
 MENSEN.forEach((m,i)=>{const d=document.createElement('div');d.className='kaart';
   d.innerHTML=`<div class="heel">${Persoon.svg(m,{id:'h'+i+'_'})}</div><div class="buste">${Persoon.svg(m,{id:'b'+i+'_',beeld:'buste'})}</div>
-   <div class="info"><b>${m.naam}</b><small>${m.stijl}</small><div class="fx">${m.fx.map(([k,t])=>`<span class="${k}">${t}</span>`).join('')}</div></div>`;
+   <div class="info"><b>${m.naam}</b><small>${m.stijl} · figuur ${m.lijf.figuur} · ${m.huid}</small><div class="fx">${m.fx.map(([k,t])=>`<span class="${k}">${t}</span>`).join('')}</div></div>`;
   raster.appendChild(d)});
 const groot=document.getElementById('groot');
 [0,3,6].forEach(i=>{const m=MENSEN[i];groot.insertAdjacentHTML('beforeend',`<div class="heel">${Persoon.svg(m,{id:'g'+i+'_'})}</div><div class="buste">${Persoon.svg(m,{id:'gb'+i+'_',beeld:'buste'})}</div>`)});
+// portretten op 48 en 96 px tegen de middentoonachtergrond, plus de vier rusttoestanden van één persoon
+const port=document.getElementById('portret');
+port.insertAdjacentHTML('beforeend','<h2>Portretten 48 px en 96 px</h2><div class="rij" id="p48"></div><div class="rij" id="p96"></div><h2>Rusttoestand (Mo)</h2><div class="rij" id="pst"></div>');
+MENSEN.forEach((m,i)=>{document.getElementById('p48').insertAdjacentHTML('beforeend',`<div class="tegel t48">${Persoon.svg(m,{id:'q'+i+'_',beeld:'hoofd'})}</div>`);
+  document.getElementById('p96').insertAdjacentHTML('beforeend',`<div class="tegel t96">${Persoon.svg(m,{id:'r'+i+'_',beeld:'hoofd'})}</div>`)});
+['rustig','vrolijk','koel','boos'].forEach((st,i)=>{const m=JSON.parse(JSON.stringify(MENSEN[2]));m.gezicht.uitstraling=st;
+  document.getElementById('pst').insertAdjacentHTML('beforeend',`<div class="tegel t96">${Persoon.svg(m,{id:'s'+i+'_',beeld:'hoofd'})}<small>${st}</small></div>`)});
 window.__klaar=1;
 </script>
 </body>
