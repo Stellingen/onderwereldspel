@@ -1,43 +1,26 @@
 # 04 · Specialist 08: camera en besturing
 
-Advies aan de hoofdontwerper van de stad-engine (ontwerp `04-stad-engine.md`, hoofdstuk 8). Gelezen: BRIEF, koers, inventaris 06
-(1.5, fout 8), het concept-ontwerp, `public/js/stad/stad-cam.js`, `stad-game.js` (invoer en `step`), `stad-ui.js` (stick),
-`stad-cars.js` (rijden), `css/stad.css` en de proef met de zes schermafbeeldingen.
+Advies aan de hoofdontwerper van de stad-engine (hoofdstuk 8 van `04-stad-engine.md`), na code, inventaris 06 en proef.
 
 ## 1. Beste praktijk, toegespitst op deze stad
-
-1. **De camera draait om de speler, hij draait nooit op zijn plek** (Nesky, fout 3). Afstand, hoogte en beeldhoek hangen samen
-   als tandwielen; wie ze los verschuift laat het poppetje groeien en krimpen (Nesky 16). Een overgang tussen twee standen is dus
-   een overgang van *instellingen* rond hetzelfde draaipunt, geen vlucht van punt A naar punt B.
-2. **Botsing: bol, niet straal; erin direct, eruit langzaam.** Cinemachine en Unreal doen hetzelfde: een bol (camera-straal) langs
-   de arm, ingeschoven zodra er iets tussen zit, en met eigen demping terug ("damping into/from collision", `ProbeSize`). Dunne
-   dingen (palen, bomen) blokkeren niet maar worden weggedithered (Nesky 9, 10). Muur pal achter je: aparte regel, camera omhoog
-   en naar voren (Nesky 12). Kan de camera niet dichter dan het near-vlak, dan het poppetje vervagen (Nesky 13).
-3. **Demping onafhankelijk van beeldsnelheid**: `x += (doel - x) * (1 - exp(-k*dt))`. Halveringstijd = 0,693/k, 99% na 4,6/k.
-   De huidige `Math.min(1, dt*14)` is bij 30 en 120 fps een andere camera.
-4. **Kijken met muis en vinger is direct**, zonder demping of naloop. Alleen de stick van een controller krijgt een curve
-   (geschaalde radiale dode zone, daarna kwadraat), en hij stopt meteen bij loslaten (Android-richtlijn: geen vegen-traagheid op een stick).
-5. **Telefoon** (Apple HIG, Game controls): links bewegen met een stick die verschijnt waar de duim landt, rechts kijken door direct
-   te vegen (geen tweede stick), veelgebruikte knoppen bij de duim, minimaal 44 × 44 pt, zichtbare drukstand, knoppen die alleen
-   verschijnen als ze iets doen, menu's bovenaan.
-6. **Geen tikvertraging**: `width=device-width` in de viewport haalt de 300 ms weg (staat er al); spelknoppen reageren op
-   `pointerdown`, nooit op `click`. Chrome levert `pointermove`/`mousemove`/`wheel` één keer per beeld vlak voor
-   `requestAnimationFrame`; toetsen en `pointerdown` komen meteen. Daarom: deltas optellen en één keer per beeld verwerken.
-7. **Muis vastzetten** met `requestPointerLock({unadjustedMovement:true})` (ruwe muis zonder versnelling van het systeem),
-   terugvallen op gewone lock bij `NotSupportedError`. Esc wordt door de browser opgegeten: luister naar `pointerlockchange`.
-8. **Bewegingsziekte** (Xbox-richtlijn 117): instelbare beeldhoek, hoofdbeweging en schudden uit of met een schuif, aparte
-   gevoeligheid horizontaal en verticaal, automatisch meedraaien uit te zetten, keuze tussen eerste en derde persoon.
-   Geen rol (kantelen) van de camera, vaste richtstip in eerste persoon, stabiele beeldsnelheid.
-9. **Beeldhoek horizontaal denken** (Hor+): breed scherm ziet meer opzij, niet minder boven. Een verticale beeldhoek per
-   oriëntatie geeft op een staande telefoon een tunnel (zie toets).
+1. **De camera draait om de speler, nooit op zijn plek**; afstand, hoogte en beeldhoek bewegen samen als tandwielen (Nesky 3, 16).
+   Een overgang is dus een menging van *instellingen* rond hetzelfde draaipunt, geen vlucht van punt A naar punt B.
+2. **Botsing met een bol, erin direct, eruit gedempt** (Cinemachine "damping into/from collision", Unreal `ProbeSize`). Dunne dingen
+   blokkeren niet maar worden weggedithered; muur pal achter je krijgt een eigen regel; te dichtbij = poppetje vervagen (Nesky 9-13).
+3. **Demping los van de beeldsnelheid**: `x += (doel - x) * (1 - exp(-k*dt))`, halvering 0,693/k. `Math.min(1,dt*14)` is dat niet.
+4. **Kijken met muis en vinger direct**, zonder naloop; alleen de controllerstick krijgt dode zone en curve en stopt bij loslaten (Android).
+5. **Telefoon** (Apple HIG): stick waar de duim landt, rechts kijken door te vegen, hoofdknoppen bij de duim, minimaal 44 pt,
+   zichtbare drukstand, knoppen alleen als ze iets doen, menu's bovenaan.
+6. **Geen vertraging**: `width=device-width` haalt de 300 ms weg; spelknoppen op `pointerdown`, nooit `click`. Chrome levert
+   `pointermove`/`wheel` één keer per beeld vlak voor `requestAnimationFrame`, toetsen en `pointerdown` meteen.
+7. **Pointer lock** met `unadjustedMovement` (ruwe muis), terugval zonder; Esc eet de browser op, dus luisteren naar `pointerlockchange`.
+8. **Bewegingsziekte** (Xbox 117): beeldhoek instelbaar, hoofdbeweging en schudden met schuif of uit, gevoeligheid per as,
+   meedraaien uit te zetten, keuze eerste of derde persoon; geen rol, vaste richtstip, stabiele beeldsnelheid.
+9. **Beeldhoek horizontaal denken** (Hor+): een breder scherm ziet meer opzij. Verticaal per oriëntatie geeft staand een tunnel.
 
 ## 2. Toets
 
-**Huidige code, goed en houden:** muis alleen vast in derde/eerste persoon na een klik (`stad-cam.js:36-41`); camera schuift in
-bij een muur en gaat bij een muur pal achter je omhoog over de schouder (`:68-77`); poppetje weg als de camera erin zou kijken
-(`:81`); na handmatig draaien 1,5 s geen automatisch meedraaien (`manualRotT`, `:71`); stip in eerste persoon; keuze onthouden;
-`touch-action:none` op het canvas (`stad.css:9`); toetsen leeg bij `blur` (`stad-game.js:184`); stick met `setPointerCapture`
-(`stad-ui.js:207`); klik-om-te-lopen in de bovenstand (sterk op telefoon); stick in de auto camera-relatief (`stad-cars.js:262`).
+**Huidige code, goed:** zie "Blijven" in hoofdstuk 4 (o.a. `stad-cam.js:36-41`, `:68-81`, `stad-ui.js:207`, `stad-cars.js:262`).
 
 **Huidige code, fout of zwak:**
 | # | wat | waar |
@@ -222,12 +205,9 @@ omlaag = rem en achteruit. Rem en Handrem rechts.
 | Back (8) / Start (9) | kaart / pauze | idem | |
 Triggers met dode zone 0,05. In de bovenstand draait de rechter stick de camera (90°/s), omhoog/omlaag zoomt.
 
-### 3.7 Eerste persoon zonder misselijkheid (samengevat)
-Horizontaal 90° standaard (schuif 70-105), plafond 100° op telefoon; geen hoofdbeweging, geen rol, geen beeldhoek-sprong bij
-rennen; vaste richtstip; draaien met muis en vinger zonder naloop; stick met curve en zonder naloop; lopen 2,2 m/s en rennen 5,5 m/s
-(nu 5,2 en 9,5 m/s in `stad-game.js:268`: dat is joggen en sprinten, in eerste persoon te snel) met optrekken in 0,15 s;
-camerapositie uit de geïnterpoleerde speler (anders trilt de wereld); in de auto de horizon stil (25% kanteling). Op staand
-scherm melding "Eerste persoon werkt het best liggend".
+### 3.7 Eerste persoon zonder misselijkheid
+Bovenop tabel 3.2: lopen 2,2 m/s en rennen 5,5 m/s met optrekken in 0,15 s (nu 5,2 en 9,5 m/s in `stad-game.js:268`, in eerste
+persoon te snel); camerapositie uit de geïnterpoleerde speler (anders trilt de wereld); op staand scherm de melding.
 
 ## 4. Wat eruit kan en wat moet blijven
 **Eruit:** `e.key` overal; Z/Q/C draaien; oog op 2,02 m; hoofdbeweging van 4,5 cm; harde knip; `dt*k`-demping; camera in de
@@ -250,20 +230,14 @@ camerastand onthouden; camera-relatieve stick in de auto van bovenaf; standaard 
    Risico: Belgische spelers met AZERTY lopen en draaien tegelijk, en het concept heeft E dubbel toegewezen.
 
 ## Bronnen
-- John Nesky, "50 Game Camera Mistakes", GDC 2014: https://gdcvault.com/play/1020460/50-Camera ; samenvatting:
-  https://matellion.blogspot.com/2016/08/50-common-game-camera-mistakes-and-how.html
-- Unity Cinemachine, Third Person Follow (schouder, arm, camera-straal, demping in/uit botsing):
-  https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachineThirdPersonFollow.html
-- Unreal Engine, Spring Arm Components (probe, camera lag): https://docs.unrealengine.com/4.27/InteractiveExperiences/UsingCameras/SpringArmComponents
-- Xbox Accessibility Guideline 117, beeldafleiding en beweging: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117
-- Apple Human Interface Guidelines, Game controls: https://developer.apple.com/design/human-interface-guidelines/game-controls
-- Chrome, "300ms tap delay, gone away": https://developer.chrome.com/blog/300ms-tap-delay-gone-away
-- Chrome, "Aligned input events" (getCoalescedEvents): https://developer.chrome.com/blog/aligning-input-events
+- John Nesky, "50 Game Camera Mistakes", GDC 2014: https://gdcvault.com/play/1020460/50-Camera (samenvatting: https://matellion.blogspot.com/2016/08/50-common-game-camera-mistakes-and-how.html)
+- Unity Cinemachine, Third Person Follow: https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachineThirdPersonFollow.html
+- Unreal Engine, Spring Arm Components: https://docs.unrealengine.com/4.27/InteractiveExperiences/UsingCameras/SpringArmComponents
+- Xbox Accessibility Guideline 117: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117
+- Apple HIG, Game controls: https://developer.apple.com/design/human-interface-guidelines/game-controls
+- Chrome, "300ms tap delay, gone away": https://developer.chrome.com/blog/300ms-tap-delay-gone-away ; "Aligned input events": https://developer.chrome.com/blog/aligning-input-events
 - Chrome Lighthouse, passive listeners: https://developer.chrome.com/docs/lighthouse/best-practices/uses-passive-event-listeners
-- web.dev, "Disable mouse acceleration" (unadjustedMovement): https://web.dev/articles/disable-mouse-acceleration
-- MDN, Pointer Lock API: https://developer.mozilla.org/en-US/docs/Web/API/Pointer_Lock_API
-- MDN, Using the Gamepad API (standaardindeling): https://developer.mozilla.org/en-US/docs/web/api/gamepad_api/using_the_gamepad_api
+- web.dev, "Disable mouse acceleration": https://web.dev/articles/disable-mouse-acceleration ; MDN Pointer Lock API: https://developer.mozilla.org/en-US/docs/Web/API/Pointer_Lock_API
+- MDN, Using the Gamepad API: https://developer.mozilla.org/en-US/docs/web/api/gamepad_api/using_the_gamepad_api ; Android, controller pitfalls: https://developer.android.com/games/sdk/game-controller/common-pitfalls
 - Josh Sutphin, "Doing thumbstick dead zones right": https://www.gamedeveloper.com/disciplines/doing-thumbstick-dead-zones-right
-- Android, game controller common pitfalls: https://developer.android.com/games/sdk/game-controller/common-pitfalls
-- lisyarus, "Exponential smoothing" (demping los van beeldsnelheid): https://lisyarus.github.io/blog/posts/exponential-smoothing.html
-- Wikipedia, Field of view in video games (Hor+): https://en.wikipedia.org/wiki/Field_of_view_in_video_games
+- lisyarus, "Exponential smoothing": https://lisyarus.github.io/blog/posts/exponential-smoothing.html ; Wikipedia, Field of view in video games: https://en.wikipedia.org/wiki/Field_of_view_in_video_games

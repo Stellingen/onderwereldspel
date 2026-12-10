@@ -23,7 +23,7 @@ Gelezen: BRIEF, koers, inventaris 05 en 06, ontwerp 04 en 06, `proef-stad` (shot
 | 12 | Grote menigtes: weinig unieke figuren die steeds terugkomen (recycling), veel goedkope op afstand. | GDC 2015 *Massive Crowd on Assassin's Creed Unity: AI Recycling*, https://www.gdcvault.com/play/1022141/Massive-Crowd-on-Assassin-s |
 | 13 | Dichtbij is een echte mesh nodig; verder weg zijn goedkopere vormen even goed, zonder dat mensen het verschil zien. | *From Far and Near: Perceptual Evaluation of Crowd Representations Across LoD*, https://arxiv.org/html/2510.20558 |
 
-**Wat dat voor dit spel betekent.** Hoeveel pixels een personage krijgt, bepaalt alles (eigen berekening, 450 spelpixels
+**Voor dit spel.** Hoeveel pixels een personage krijgt, bepaalt alles (eigen berekening, 450 spelpixels
 hoog, FOV 55°; telefoon staand 844 hoog, FOV 62°):
 
 | afstand | situatie | figuur desktop / telefoon | hoofd desktop / telefoon |
@@ -129,20 +129,10 @@ Het schilderen gebruikt **dezelfde functies** als `persoon-svg.js` voor palet, `
 patronen (06 §3.3), op een pixelraster: denim als diagonaal elke 2 texels, krijtstreep 1 texel elke 5, ruit 6 × 6, camouflage
 drie vlekken van 4-9 texels, quilt als ruit met lichte rand. Zo is de 3D-persoon herkenbaar dezelfde als in het menu.
 
-**Haar: 24 kapsels in 12 vormen** (plus textuur):
-
-| vorm | kapsels |
-|---|---|
-| kap (1 cm schil, textuur bepaalt het kapsel) | kort, zijscheiding, fade, buzz, opgeschoren, kalend (masker), cornrows, twists |
-| kuif | kuif (kap + blok voor) |
-| bol (3 maten) | krullen, afro, krullen-lang |
-| lang (tot schouder, 50/50 hoofd/romp) | lang, golvend |
-| bob, pony-rand | bob, pony |
-| staart, knot, vlecht ×2 | paardenstaart, knot en manbun, vlechten |
-| dreads (8 strengen), kam, stekels | dreads, hanenkam, stekels |
-| geen | kaal |
-
-Onder een hoofddeksel wordt elk kapsel "kap" plus wat eronder uitsteekt (staart, lang, vlecht). Baard: textuur voor stoppels,
+**Haar: 24 kapsels in 12 vormen** plus textuur. *Kap* (schil van 1 cm, de textuur maakt het kapsel): kort, zijscheiding,
+fade, buzz, opgeschoren, kalend, cornrows, twists. *Kuif*: kuif. *Bol* (3 maten): krullen, afro, krullen-lang. *Lang* (tot de
+schouder, 50/50 hoofd/romp): lang, golvend. *Bob* en *pony-rand*: bob, pony. *Staart*, *knot*, *vlecht*: paardenstaart, knot,
+manbun, vlechten. *Dreads* (8 strengen), *kam*, *stekels*. Kaal: geen vorm. Onder een hoofddeksel wordt elk kapsel "kap" plus wat eronder uitsteekt (staart, lang, vlecht). Baard: textuur voor stoppels,
 snor, sik, bakkebaarden, hoefijzer; één volumevorm (3 schalen) voor kortebaard, ringbaard, baard.
 
 ### 3.3 Kleding: 10 plekken, 54 snitten, 415 varianten
@@ -238,11 +228,10 @@ in broek en jas; de AI-ploeg recyclet ze (bron 12). Spelers en missiefiguren kri
 | bouwen (eenmalig, telefoon) | geometrie 1-2 ms + textuur 3-5 ms | vak uit de 256²-textuur, 0,3 ms | 0 |
 | shader | 2 botten × 3 texels per vertex | idem, × 2 bij een overgang | idem |
 
-**Telefoon midden** (60 voetgangers: 4 / 30 / 26): ±34 k driehoeken en 11 calls, ±0,3 ms CPU; dat is 16% van de driehoeken
-en 10% van de calls van 04 §11.1. **Desktop hoog** (120: 12 / 60 / 48): ±80 k driehoeken en 29 calls. Lopen de calls op,
-dan stap 2: alle LOD0-figuren samenvoegen in één geometrie met een persoonnummer per vertex en de textuur in een atlas van
-16 vakken (opnieuw samenvoegen ±1 ms als iemand LOD0 in- of uitgaat): 2 calls in plaats van 24. Vaste kosten: botTextuur
-0,8 MB, 35 vormen ±0,4 MB, LOD1-atlas 1,4 MB (telefoon) of 5,6 MB (desktop).
+**Telefoon midden** (60 voetgangers: 4 / 30 / 26): ±34 k driehoeken, 11 calls, ±0,3 ms CPU = 16% en 10% van 04 §11.1.
+**Desktop hoog** (120: 12 / 60 / 48): ±80 k driehoeken, 29 calls; zo nodig LOD0 samenvoegen in één geometrie met een
+atlas van 16 vakken (±1 ms bij een wissel): 2 calls in plaats van 24. Vast: botTextuur 0,8 MB, 35 vormen ±0,4 MB,
+LOD1-atlas 1,4 MB (telefoon) of 5,6 MB (desktop).
 
 ## 4. Wat eruit kan en wat moet blijven
 

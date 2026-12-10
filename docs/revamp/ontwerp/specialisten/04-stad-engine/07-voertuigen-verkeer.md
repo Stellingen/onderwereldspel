@@ -5,7 +5,6 @@ ontwerp 04 en 05, de proef met schermafbeeldingen, en `public/js/stad/stad-cars.
 `verhaal-scooter.js`, `stad-police.js`. Alle maten in meters, snelheden in m/s tenzij km/u erbij staat.
 
 ## 1. Beste praktijk, toegespitst op deze stad
-
 1. **Arcade-rijden is geen bandenfysica.** Monster rekent met slipshoeken en gewichtsverplaatsing: echt, maar veel knoppen.
    Toyful (Very Very Valet): een paar curves (koppel naar snelheid, grip naar slip) geven een strak arcadegevoel. Kong e.a.: het
    kinematische fietsmodel klopt zolang de dwarsversnelling laag is. Voor ons: fietsmodel + begrensde dwarsversnelling + een
@@ -33,7 +32,6 @@ York University, tilt- en touchbesturing (EC 2017, https://www.yorku.ca/mack/ec2
 Parkers Transit Custom (https://parkers.co.uk/vans-pickups/ford/transit-custom/2024-dimensions), Ultimate Specs Primavera 50 (https://www.ultimatespecs.com/motorcycles-specs/vespa/vespa-primavera-50-2022).
 
 ## 2. Toets
-
 **Goed, houden**
 - `stad-cars.js:178-180` SAT tussen twee draaiende rechthoeken en de impuls met 1,25 (restitutie 0,25) in `:286-291`: werkt, gaat
   over. Ook de klem-ladder (`resolve` → laatste vrije plek → `unstick` naar de weg, `:174-191, :299-304`).
@@ -61,7 +59,6 @@ Parkers Transit Custom (https://parkers.co.uk/vans-pickups/ford/transit-custom/2
   12 soorten × 2 LOD's × 2 (schaduw) = tot 48 draw calls voor verkeer alleen.
 
 ## 3. Aanbevelingen
-
 ### 3.1 Voertuiglijst (geen merken, gele platen zonder tekst; snorscooter blauw)
 | soort | L × B × H | wielbasis | wiel ø | zit (H-punt) / oog | massa kg | driehoeken LOD0 / 1 / 2 |
 |---|---|---|---|---|---|---|
@@ -80,7 +77,6 @@ Parkers Transit Custom (https://parkers.co.uk/vans-pickups/ford/transit-custom/2
 | decor: grote bus, vrachtwagen | 5,9 × 2,02 × 2,6 / 10 × 2,55 × 3,6 | | | | | 900 / 1.000 |
 
 Controle met de mens van 1,80: schouder 1,47 = dak hatchback, hoofd 0,35 boven een sedan, alleen bestelbus en tram zijn hoger. Bovenstand (pitch 52°, 36 m): hatchback ±70 × 30 spelpixels, fiets ±30 × 10: leesbaar.
-
 ### 3.2 Opbouw uit onderdelen
 Per soort één **zijprofiel** van ±16 punten met **wielkasten** (halve cirkel van 6 segmenten, straal = wiel + 0,04) en een
 **afschuining** van 0,04 op alle hoeken; geëxtrudeerd, daarna de bovenrand van de flank 0,03 naar binnen. De **kas** (ruiten
@@ -97,7 +93,6 @@ en geel, bestelbus 60% wit. Metallic = glans 80 → 120. Politie: wit met donker
 3 LOD's, kleur per instance. Ruiten in dezelfde batch met een vertexvlag voor extra fresnel. Wielen die zichtbaar draaien
 (< 25 m) als één `InstancedMesh`; verder weg zitten ze vast in de LOD1-geometrie. Totaal verkeer + geparkeerd: **2-3 draw calls
 plus schaduw**. LOD-afstanden: LOD0 < 25 m, LOD1 25-90 m, LOD2 90-220 m, eigen auto altijd LOD0.
-
 ### 3.3 Rijmodel ("koers volgt neus"), 60 Hz
 ```
 toestand: x, z, ψ (neus), θ (rijrichting), v (snelheid langs θ, mag negatief), ω
@@ -126,7 +121,7 @@ x,z     += (sin θ, cos θ) · v · dt
 | fiets (sprint) | 2,2 | 22 (27) | - | 4,5 | 5 | 18 |
 
 Grip: asfalt 1,0, klinkers 0,92, tramrails 0,8 (fiets: onder < 30° over de rail = vallen), nat × 0,75, sneeuw × 0,5. Uitrollen
-zonder gas: 0,6 m/s² + luchtweerstand (een hatchback rolt van 50 km/u in ±12 s uit, niet in 2 s zoals nu). Weergave: kap
+zonder gas: 0,6 m/s² + luchtweerstand (van 50 km/u ±20 s uitrollen, nu ±2,5 s). Weergave: kap
 duikt 2° bij remmen, carrosserie helt tot 3° in de bocht (ay/ay_max), scooter en fiets kantelen atan(ay/9,8) tot 30°.
 Schade: vmax × (1 − 0,35·motorschade), Kg × (1 − 0,3·voorschade). Een upgrade bij de garage verhoogt a0 en vmax met 8% per stap
 (max 3), zo verdwijnt de koppeling aan de klikspel-tier.
@@ -136,16 +131,11 @@ rechts. Optie "Knoppen": links ◀ ▶ (halve schermhoogte), rechts gas en rem. 
 zone 3°). **Rijhulp** (telefoon aan, desktop uit): zonder stuurinvoer en binnen 20° van de rijstrook draait ψ met maximaal
 0,5 rad/s naar de rijstrookrichting; uit bij handrem en in achtervolgingen met sterren ≥ 3. Camera achter de auto volgt met
 4/s, na zelf draaien 1,5 s niet.
-
 ### 3.4 In- en uitstappen
-- Bestuurdersportier links (wij rijden rechts): instappunt op (−B/2 − 0,45, +0,1·wielbasis) in autoruimte. Actie verschijnt als
-  je binnen **2,2 m van het instappunt** of 1,2 m van de auto bent; de dichtstbijzijnde deur wint, ook de passagierskant
-  (je schuift dan door, +0,3 s).
-- Instappen **0,8 s** (lopen naar het punt max 0,4 s, deur open, zitten, deur dicht); gas en sturen werken al vanaf 0,5 s.
-  Carjacken 1,6 s, ruit inslaan 0,6 s extra. Uitstappen 0,6 s; boven 30 km/u **eruit springen** (rol, 1 s, 5-15 gezondheid),
-  de auto rolt uit. Fiets en scooter: op/af 0,35 s, voet aan de grond bij stilstand.
-- Invoer wordt 0,25 s gebufferd: F tijdens het aanlopen telt. Deurdraaipunt en deur als los onderdeel alleen op LOD0.
-
+Instappunt bestuurder links op (−B/2 − 0,45, +0,1·wielbasis); actie zichtbaar binnen **2,2 m van een instappunt** (passagierskant:
+doorschuiven +0,3 s). Instappen **0,8 s** (aanlopen max 0,4 s, deur, zitten), gas en sturen werken vanaf 0,5 s; carjacken 1,6 s,
+ruit inslaan +0,6 s. Uitstappen 0,6 s; boven 30 km/u **eruit springen** (rol 1 s, 5-15 gezondheid), de auto rolt uit. Fiets en
+scooter op/af 0,35 s, voet aan de grond bij stilstand. F wordt 0,25 s gebufferd; een draaiende deur alleen op LOD0.
 ### 3.5 Botsen en schade
 - OBB-SAT en impuls blijven, maar met **massaverhouding**: Δv_mij = (1 + e)·v_rel·m_ander/(m_mij + m_ander), e = 0,25; tram en
   muur = oneindige massa. Fietser of scooter tegen auto: berijder valt eraf (1 s), fiets blijft liggen tot je hem opraapt.
@@ -155,7 +145,6 @@ zone 3°). **Rijhulp** (telefoon aan, desktop uit): zonder stuurinvoer en binnen
   als één instanced deeltjeslaag (nu een mesh per wolkje, `:209`).
 - Verkeersauto die geraakt wordt: 4 s **fysiek** (zelfde stap als de speler, zonder invoer), daarna terug naar de rijstrook over een
   spline van 1,5 s; lukt dat na 3 pogingen niet, dan blijft hij staan (alarm, bestuurder stapt uit) tot hij buiten beeld is.
-
 ### 3.6 Verkeersregels voor de simulatie
 **Net**: het bouwscript levert rijstroken (lengte, max, soort: auto/fiets/tram/bus) en per kruising **bewegingen**
 (rijstrook in → rijstrook uit, met lengte) plus een tabel `conflict[i][j]` ∈ {geen, kruist, voegt} en `wacht[i][j]` (i moet j voor laten).
@@ -171,7 +160,7 @@ gaat voor). Op `rechts` gaat de tram altijd voor; fietsers volgen dezelfde regel
 | snorscooter / brommer | 6,9 / 12 | 1,0 | 2,0 | 3,0 | 1,5 |
 | tram | 8,3 (stad), 13,9 (boulevard) | 2,0 | 1,0 | 1,3 (nood 2,8) | 4,0 |
 
-Snelheden weg: woonstraat en gracht 30, stad 50, boulevard 50, De Ring 100 km/u. Snorscooters op de rijbaan in Grachtengordel
+Snelheden weg: woonstraat en gracht 30, stad 50, boulevard 50, De Ring 90 km/u (ontwerp 05). Snorscooters op de rijbaan in Grachtengordel
 en Domstad, op het fietspad in Maashaven.
 
 **Voorrang zonder veel rekenwerk (reserveringen)**: elke beweging heeft een lijstje reserveringen `[t_in, t_uit, voertuig]`.
@@ -193,21 +182,18 @@ binnen 30 m geen voertuig nadert), voetgangers bij zebra's krijgen voorrang als 
 **Geen rijstrookwissels** voor AI, behalve: bij het inrijden van een 2×2-segment de rijstrook kiezen die bij de volgende
 afslag past (Cities en Midtown). Politie in achtervolging: zelfde rijmodel als de speler, sturen naar een doelpunt 12 m vooruit
 op een route over het **rijstrookgraaf** (A* op het wegennet, 1× per s), niet over het loopraster.
-
 ### 3.7 Parkeren
 Vakken uit de wegprofielen (langs: 5,5 × 2,0; haaks: 5,0 × 2,5). Bezet 60-75% (dag), 85% (nacht), vaste zaad, als instances in de
 batch. Binnen 8 m en een handeling → echt voertuig, terug naar instance als je 150 m weg bent en hij heel is. AI parkeert in
 met een vaste manoeuvre van 4 s (drie bezierstukken, langs 3 s), op 2 Hz 0,5% kans per vrij vak, hooguit één manoeuvre per
 80 m; wegrijden uit een vak idem, en alleen als de rijstrook 30 m achter vrij is. Jouw auto: positie in `S.stad.voertuig`
 bij uitstappen (niet `localStorage`). Gameplay kan "netjes geparkeerd" lezen: binnen 0,6 m en 10° van een vak.
-
 ### 3.8 Fietsers en scooters als straatbeeld
 Eigen **fietspadgraaf** (fietspaden, fietsstraten, en de rijbaan van woonstraten en grachten als gedeelde strook rechts).
 Fietsers als `menigte` (ontwerp 04 §6.1): LOD1 en LOD2 instanced, de fiets een instance in de batch, trapanimatie alleen < 25 m.
 Mix per fietser: omafiets 55%, e-bike 20%, bakfiets 8% (Gordel en Domstad), racefiets 7%, met kind achterop 10%. Groepjes van 2
 naast elkaar op fietspaden ≥ 2,5 m. Bel bij een voetganger binnen 6 m. Geparkeerde fietsen: 1 per 1,5 m langs rekken en
 bomen (instances, bestaat in de proef). Scooters: bezorgers met een box (avond ×2), Lombok en Maashaven ×1,5.
-
 ### 3.9 Hoeveel tegelijk
 | | telefoon laag | telefoon midden | desktop |
 |---|---|---|---|
@@ -219,6 +205,7 @@ bomen (instances, bestaat in de proef). Scooters: bezorgers met een box (avond �
 | driehoeken voertuigen in beeld incl. schaduw | ≤ 18 k | ≤ 30 k | ≤ 60 k |
 | draw calls voertuigen incl. schaduw | 5 | 6 | 6 |
 | CPU verkeer + fietsers | ≤ 0,8 ms | ≤ 1,0 ms | ≤ 1,0 ms |
+
 Simulatie: < 60 m op 60 Hz, 60-220 m op 10 Hz langs de strook (posities geïnterpoleerd), daarbuiten niets (pool). Verschijnen alleen
 buiten beeld én > 80 m, verdwijnen > 200 m achter de camera. Dichtheid per 100 m rijstrook: woonstraat 0,5, gracht 0,7,
 stad 1,0, boulevard 1,4, De Ring 1,8; × 0,4 's nachts, × 1,3 in de spits (07-09 en 16-18 speltijd).
