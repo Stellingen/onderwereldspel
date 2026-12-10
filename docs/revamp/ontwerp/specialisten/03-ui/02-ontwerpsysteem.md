@@ -8,19 +8,19 @@ Gemeten met een klein script op `public/css/` (36 bestanden, waarvan 26 voor `/g
 
 1. **`@layer` bepaalt de volgorde, niet specificiteit of laadmoment.** Valkuilen: stijl buiten een laag wint van alles in
    een laag, en `!important` keert de volgorde om. Dus alles in een laag, `!important` alleen in de hulplaag, mediaregels in
-   de laag van hun onderdeel. [MDN][1], [Chrome][2], [Smashing 2025: lagen in een bestaand project][3].
-2. **`@scope` werkt sinds december 2025 overal** (Firefox 146 als laatste) [web.dev][4]. Met een donut (`@scope (A) to (B)`)
+   de laag van hun onderdeel. MDN [1], Chrome [2], Smashing 2025: lagen in een bestaand project [3].
+2. **`@scope` werkt sinds december 2025 overal** (Firefox 146 als laatste) web.dev [4]. Met een donut (`@scope (A) to (B)`)
    bestaan oude en nieuwe stijl in één pagina naast elkaar zonder elkaar te raken: wat een stapsgewijze overgang nodig heeft.
 3. **Tokens noemen de rol, niet de waarde** (`--gezocht`, niet `--rood`); daaronder onderdeel-eigen variabelen
-   (`--_bg` in `.knop`) [Curtis][6], [Smashing 2024][12]. DTCG 2025.10 [7] is nodig als tokens naar Figma of apps moeten;
+   (`--_bg` in `.knop`) Curtis [6], Smashing 2024 [12]. DTCG 2025.10 [7] is nodig als tokens naar Figma of apps moeten;
    dat hoeft hier niet, dus de css is de bron. We nemen wel de soorten over (kleur, maat, duur, curve, schaduw, letter).
 4. **Platte klassen.** Stijlberekening kost ongeveer elementen maal selectoren, en het aantal geraakte elementen weegt
-   zwaarder dan de selector [web.dev][9]. BEM geeft platte selectoren; CUBE laat lay-out aan een paar compositieklassen en
-   toestand aan attributen [CUBE][11], [Rupert][13].
+   zwaarder dan de selector web.dev [9]. BEM geeft platte selectoren; CUBE laat lay-out aan een paar compositieklassen en
+   toestand aan attributen CUBE [11], Rupert [13].
 5. **Wurgvijg**: nieuw ernaast, scherm voor scherm over, oud krimpt tot nul. GitHub deed dat met vlaggen en visuele
    vergelijkingstests (55% minder rendertijd) [8]; Primer met een vaste tabel van oude naar nieuwe variabelen [5].
 6. **Prestatie zit in wat beweegt en overdekt**: geen schermvullende mengmodus of blur, alleen `transform`/`opacity`
-   animeren, `content-visibility:auto` voor lange lijsten [web.dev][10].
+   animeren, `content-visibility:auto` voor lange lijsten web.dev [10].
 
 ## 2. Toets
 
@@ -40,13 +40,9 @@ Gemeten met een klein script op `public/css/` (36 bestanden, waarvan 26 voor `/g
 | Dure effecten | `body::after` schermvullende ruis met `mix-blend-mode:overlay`; `background-attachment:fixed`; 118 oneindige animaties; 45 keer `backdrop-filter:blur` |
 | Klassen zonder treffer | 347 van 4.007 unieke klassen komen als woord nergens in js of html voor (ruwe schatting, 9%) |
 
-Fout of zwak, met plek:
-- `style.css` is een logboek, geen systeem: "Kluiskraker v4", "v5", "v6", "Visdief v3" staan als nieuwe lagen bovenop de
-  oude regels. Ruwe verdeling: casino ongeveer 145 KB, schil en algemeen 120 KB, geld 29 KB, straat 20 KB.
-- **`verhaal.html:66` en `stad.html:68` lezen de `<link rel="stylesheet" href="css/...">`-regels uit `/game`** met een
-  reguliere expressie. Elke verandering in de css van `game.html` breekt het verhaal. Bevriezen (koers 2.1) moet eerst.
-- `lp.css` en `lp-lid.css` gebruiken al `@layer lp`; de rest niet. De schuine hoeken (`--cut`, 15× `clip-path`) horen bij
-  de oude stijl "Natriumnacht" en verdwijnen.
+Verder: `style.css` is een logboek ("Kluiskraker v4, v5, v6" bovenop elkaar; ruwweg casino 145 KB, schil 120 KB, geld
+29 KB, straat 20 KB). **`verhaal.html:66` en `stad.html:68` knippen de css-links met een reguliere expressie uit `/game`**:
+elke wijziging daar breekt het verhaal, dus bevriezen (koers 2.1) komt eerst. Alleen `lp.css`/`lp-lid.css` gebruiken `@layer`.
 
 **Prototype (`proto/`)**, goed: één tokenbestand, rolnamen in het Nederlands, Nacht en Dag, `data-tekst="groot"`,
 minder-beweging, terugvalletters met `size-adjust` (geen verspringing), raakdoel 44 px, BEM met Nederlandse namen, toestand
@@ -63,8 +59,8 @@ ontbreken; (8) `--tint-*` staat dubbel per thema; (9) `max-width:1023.98px` kan 
 
 ### 3.1 Tokenset (`klik/src/css/02-tokens.css`, ook gelezen door stad-HUD en site)
 
-Kleurwaarden zijn die van het prototype; de kleurspecialist (03-ui/04) mag ze aanpassen, de **namen** liggen vast.
-Hex mag alleen in dit bestand.
+Opsomming van namen; waarden zoals in het prototype tenzij hier gegeven. De kleurspecialist (03-ui/04) mag kleuren
+aanpassen, de **namen** liggen vast. Hex mag alleen in dit bestand.
 
 ```css
 :root{
@@ -96,13 +92,10 @@ html[data-tekst="groot"]{font-size:112.5%}                      /* alles in rem 
 @media (forced-colors:active){:root{--focus-kleur:Highlight}}
 ```
 
-**Breekpunten** kunnen niet in een variabele. Vast: **640, 1024, 1440** (`@media (width >= 1024px)`), mobiel eerst.
-Binnen onderdelen **containerqueries**: `container-type:inline-size` op `.app__binnen`, `.kolom` en `.blad__inhoud`;
-een kaart reageert dan op zijn eigen breedte (`@container (width >= 480px)`) in plaats van op het scherm.
-
-**Thema-eilanden**: een variant zet rol-tokens opnieuw voor zijn eigen deelboom in plaats van eigen kleuren te kiezen:
-`.kaart--hr{--vlak:var(--hr-vlak);--vlak-2:var(--hr-vlak-2);--messing:var(--hr)}`. Zo werken casinotafels (`--vlak` wordt
-laken) en High roller zonder één extra regel in de onderdelen.
+**Breekpunten** (kan niet als variabele): alleen **640, 1024, 1440**, mobiel eerst (`@media (width >= 1024px)`). Binnen
+onderdelen containerqueries: `container-type:inline-size` op `.app__binnen`, `.kolom`, `.blad__inhoud`.
+**Thema-eilanden**: een variant zet rol-tokens opnieuw voor zijn deelboom (`.kaart--hr{--vlak:var(--hr-vlak);--messing:var(--hr)}`);
+zo werken High roller en casinotafels (`--vlak` wordt laken) zonder extra regels in de onderdelen.
 
 **Van oud naar nieuw** (voor wie een scherm overzet): `--panel`→`--vlak`, `--panel2`→`--vlak-2`, `--line`→`--lijn`,
 `--line2`→`--lijn-sterk`, `--fg`→`--tekst`, `--mute`→`--tekst-2`, `--faint`→`--tekst-3`, `--acc`/`--gold`→`--messing`,
@@ -143,39 +136,33 @@ met dezelfde 00-04 plus de onderdelen die ze gebruiken (knop, blad, melding, tab
 
 ### 3.3 Naamgevingsregels
 
-1. Klassen: Nederlands, kleine letters, hele woorden. `blok`, `blok__deel`, `blok--variant`. Nooit `blok__deel__deel`.
-2. Schermblokken heten naar het scherm: `bank-kop`, `klus-lijst`. Geen afkortingen van 2-3 letters meer (`.bk-`, `.jx-`).
-3. Toestand eerst via ARIA of HTML: `[aria-selected]`, `[aria-pressed]`, `[aria-expanded]`, `[aria-current]`,
-   `[aria-busy]`, `[aria-invalid]`, `[hidden]`, `:disabled`. Alleen als dat niet past: `is-open`, `is-bezig`, `is-klaar`,
-   altijd samen met een blok (`.blad.is-open`), nooit los gestijld.
-4. JS zoekt nooit op stijlklassen, alleen op `data-*` (`data-actie`, `data-open`, `data-vak`).
-5. Variabelen: globaal `--categorie-naam` (3.1). Openbare knop van een onderdeel: `--blok-eigenschap`
-   (`--meter-waarde:.68`). Privé binnen een blok: `--_naam` (`.knop{--_bg:var(--vlak-2)} .knop--hoofd{--_bg:var(--messing)}`).
-6. Keyframes: `@keyframes blok-beweging` (`melding-in`, `skelet-glans`); een test weigert dubbele namen.
-7. Selectoren: geen `#id`, geen elementnamen buiten reset/basis, hoogstens drie delen, specificiteit hoogstens (0,3,0).
-8. Kleur, maat, hoek, schaduw, duur en z-index alleen via tokens. Uitzondering: illustraties (casinobanners, straatbeeld)
-   zetten hun eigen kleuren als `--_beeld-*` bovenin hun blok, met `/* beeld */` erboven.
+1. Klassen in het Nederlands, hele woorden: `blok`, `blok__deel`, `blok--variant`, nooit `blok__deel__deel`. Schermblokken
+   heten naar hun scherm (`bank-kop`, `klus-lijst`); geen afkortingen van 2-3 letters meer (`.bk-`, `.jx-`).
+2. Toestand via ARIA of HTML (`[aria-selected|pressed|expanded|current|busy|invalid]`, `[hidden]`, `:disabled`); alleen
+   als dat niet past `is-open`, `is-bezig`, `is-klaar`, altijd met blok (`.blad.is-open`). JS zoekt alleen op `data-*`.
+3. Variabelen: globaal `--categorie-naam`; openbaar per onderdeel `--blok-eigenschap` (`--meter-waarde:.68`); privé `--_naam`
+   (`.knop{--_bg:var(--vlak-2)} .knop--hoofd{--_bg:var(--messing)}`). Keyframes `blok-beweging` (`melding-in`).
+4. Geen `#id`, geen elementnamen buiten reset/basis, hoogstens drie delen, specificiteit hoogstens (0,3,0).
+5. Kleur, maat, hoek, schaduw, duur, z-index alleen via tokens. Illustraties (casinobanners, straatbeeld) zetten eigen
+   kleuren als `--_beeld-*` bovenin hun blok onder `/* beeld */`.
 
 ### 3.4 Stap voor stap vervangen zonder dat schermen breken
 
-Het spel staat offline, dus de overgang hoeft alleen voor de bouwers te werken, maar wel elke dag.
+Het spel staat offline: de overgang hoeft alleen voor de bouwers te werken, maar wel elke dag.
 
-- **Stap 0 (eerst)**: verhaal bevriezen met alle 31 bestanden die het nu laadt (26 + `stad`, `stad-auto`, `stad-kaart`,
-  `stad-fiets`, `verhaal`), en de oude `/stad` naar dezelfde bevroren kopie of uit. Daarna mag `public/css` veranderen.
-- **Eilanden**: de nieuwe schil (HUD, menu, blad, meldingen) is er vanaf dag één. Een scherm dat nog niet is overgezet
-  tekent zijn oude html in `<div class="oud">` binnen `.app__hoofd`. De bundelaar maakt van de oude bestanden een
-  `oud`-deel: `@layer oud { @scope (.oud) { …bestand… } }`. Daarbij: selectoren die beginnen met `:root`, `html` of `body`
-  zonder meer worden `:scope`; `body.x`/`html.x` (110 regels, o.a. `body.wide-page`, `body.cas-game`, `html.kar-on`)
-  blijven in laag `oud` maar buiten de scope; `@font-face` en de ruis van `body::after` gaan eruit.
-- **Donut voor het nieuwe**: lagen `basis` t/m `hulp` komen tijdens de bouw in `@scope (:root) to (.oud) { … }`. Zonder
-  dit zou de nieuwe `basis` (`button{border:0}`, `h1{font-family}`) en zouden `.chip`, `.tabs`, `.kaart`, `.badge`,
-  `.hud` en `.app` (die bestaan ook in de oude code) de oude schermen raken. Eén vlag in `bundels.json`
-  (`"overgang": true`) zet beide omhulsels aan; bij de lancering staat hij uit en is `oud` leeg.
-- `oud` staat als **laatste** laag: binnen een eiland wint oud, buiten een eiland doet het niets. Geen `transform` of
-  `contain` op `.oud`, want de 32 `position:fixed`-overlays van de oude minigames moeten het scherm blijven vullen.
-- **Per scherm overzetten**: nieuwe html en `40-schermen/<scherm>.css`; het oude bestand of de oude delen van
-  `style.css` uit de `oud`-lijst; schermafdruk op 390 en 1440 px voor en na (Playwright, door de testwerkstroom);
-  `OW.modal` en `OW.toast` van de oude code wijzen al naar `blad` en `melding` van de schil.
+- **Stap 0**: verhaal bevriezen met alle 31 bestanden die het nu laadt (26 + vier `stad*` + `verhaal`); de oude `/stad`
+  naar dezelfde kopie of uit. Pas daarna mag `game.html` andere css laden.
+- **Eilanden**: de nieuwe schil (HUD, menu, blad, meldingen) staat er vanaf dag één. Een nog niet overgezet scherm tekent
+  zijn oude html in `<div class="oud">`. De bundelaar maakt van de oude bestanden `@layer oud { @scope (.oud) { … } }`:
+  losse `:root`/`html`/`body` worden `:scope`; `body.x`/`html.x` (110 regels, o.a. `body.cas-game`, `html.kar-on`) blijven
+  in laag `oud` buiten de scope; `@font-face` en `body::after` gaan eruit. `oud` is de laatste laag: binnen een eiland
+  wint oud, erbuiten doet het niets. Geen `transform`/`contain` op `.oud` (32 oude `position:fixed`-overlays).
+- **Donut voor het nieuwe**: lagen `basis` t/m `hulp` staan tijdens de bouw in `@scope (:root) to (.oud) { … }`. Anders
+  raken `button{border:0}`, `h1{…}` en de klassen die oud en nieuw allebei hebben (`.chip`, `.tabs`, `.kaart`, `.badge`,
+  `.hud`, `.app`, `.vh`) de oude schermen. Vlag `"overgang": true` in `bundels.json` zet beide omhulsels aan; bij de
+  lancering uit, en `oud` is dan leeg (oudere Firefox dan 146 kent `@scope` niet; na de lancering doet dat er niet toe).
+- **Per scherm**: nieuwe html en `40-schermen/<scherm>.css`, oude delen uit de `oud`-lijst, schermafdruk 390 en 1440 px
+  voor en na. `OW.modal`/`OW.toast` van de oude code wijzen vanaf fase A naar `blad` en `melding`.
 
 ### 3.5 Overzetplan per oud bestand
 
@@ -207,8 +194,7 @@ D: casino (stap 8). S: nieuwe stad. W: website. Elk bestand gaat in fase A als g
 | `lp.css` (40), `lp-lid.css` (9), `lp-auth.css` (7), `landing.css` (54) | voorpagina en subpagina's | `site.css`: tokens + onderdelen + `site/*.css`; `lp` heeft al lagen, past snel | W |
 | `admin.css` (23) | beheer | eigen bundel `beheer.css`; eerst alleen `:root` naar tokens, rest later | na W |
 
-Elk bestand is pas weg als: de pagina-js zijn klassen niet meer noemt (grep in de test), het `oud`-deel het niet meer
-noemt, en de schermafdrukken goedgekeurd zijn.
+Een bestand is weg als geen pagina-js zijn klassen nog noemt (test), `oud` het niet laadt en de schermafdrukken kloppen.
 
 ### 3.6 Prestatie (regels voor alle nieuwe css)
 
@@ -230,15 +216,11 @@ keyframes; geen `transition:all`; bundelgroottes binnen budget; bij de lancering
 
 ## 4. Wat eruit kan en wat moet blijven
 
-**Eruit**: het palet "Natriumnacht" en zijn drie kopieën op `:root`; schuine hoeken (`--cut`), kleur per sectie
-(`--sec-rgb`), de ruis en het raster op `body`; Google Fonts; JetBrains Mono (cijfers met `tabular-nums` in de tekstletter);
-alle "v2-v6"-overschrijvingen; losse algemene klassen `.on`, `.btn`, `.label`, `.bad`, `.ok`, `.up`, `.dn`;
-`style="..."` in de nieuwe paginacode (wordt compositie- of hulpklasse); de 347 klassen zonder treffer gaan mee met hun
-bestand; de oude stad-css buiten de bevroren kopie.
-
-**Blijven**: het prototype als basis (tokens, BEM in het Nederlands, ARIA-toestand, `size-adjust`-terugval, 44 px);
-`@layer lp` als voorbeeld; de goede beelden van de casinothema's als `/* beeld */`-blokken; de minder-beweging-regels;
-het principe "eerst mobiel".
+**Eruit**: "Natriumnacht" en zijn drie `:root`-kopieën, schuine hoeken (`--cut`), kleur per sectie (`--sec-rgb`), ruis en
+raster op `body`, Google Fonts, JetBrains Mono (`tabular-nums` volstaat), alle "v2-v6"-lagen, de losse klassen `.on`
+`.btn` `.label` `.bad` `.ok` `.up` `.dn`, `style="..."` in nieuwe paginacode, de 347 klassen zonder treffer.
+**Blijven**: het prototype als basis (tokens, Nederlandse BEM, ARIA-toestand, `size-adjust`, 44 px), de casinobeelden
+als `/* beeld */`-blokken, de minder-beweging-regels, mobiel eerst.
 
 ## 5. Vijf beslispunten voor de hoofdontwerper
 
@@ -256,16 +238,16 @@ het principe "eerst mobiel".
 
 ## Bronnen
 
-[1]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40layer "MDN, @layer"
-[2]: https://developer.chrome.com/blog/cascade-layers "Chrome for Developers, Cascade layers are coming to your browser"
-[3]: https://www.smashingmagazine.com/2025/09/integrating-css-cascade-layers-existing-project/ "Smashing Magazine, Integrating CSS Cascade Layers To An Existing Project (2025)"
-[4]: https://web.dev/blog/web-platform-12-2025 "web.dev, New to the web platform in December 2025 (@scope in Firefox 146, Baseline)"
-[5]: https://primer.style/product/primitives/migrating/ "GitHub Primer, Migrating to CSS variables"
-[6]: https://nathanacurtis.substack.com/p/naming-tokens-in-design-systems-9e86c7444676 "Nathan Curtis, Naming Tokens in Design Systems"
-[7]: https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/ "W3C DTCG, Design Tokens Format Module 2025.10"
-[8]: https://github.blog/engineering/architecture-optimization/improving-site-performance-by-shipping-more-CSS/ "GitHub blog, Improving site performance by shipping more CSS"
-[9]: https://web.dev/articles/reduce-the-scope-and-complexity-of-style-calculations "web.dev, Reduce the scope and complexity of style calculations"
-[10]: https://web.dev/articles/content-visibility "web.dev, content-visibility"
-[11]: https://piccalil.li/blog/build-a-dashboard-with-cube-css/ "Andy Bell, CUBE CSS (Piccalilli)"
-[12]: https://www.smashingmagazine.com/2024/05/naming-best-practices/ "Smashing Magazine, Best Practices For Naming Design Tokens, Components And Variables"
-[13]: https://daverupert.com/2022/08/modern-alternatives-to-bem/ "Dave Rupert, Modern alternatives to BEM"
+1. MDN, @layer: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40layer
+2. Chrome for Developers, Cascade layers are coming to your browser: https://developer.chrome.com/blog/cascade-layers
+3. Smashing Magazine, Integrating CSS Cascade Layers To An Existing Project (2025): https://www.smashingmagazine.com/2025/09/integrating-css-cascade-layers-existing-project/
+4. web.dev, New to the web platform in December 2025 (@scope in Firefox 146, Baseline): https://web.dev/blog/web-platform-12-2025
+5. GitHub Primer, Migrating to CSS variables: https://primer.style/product/primitives/migrating/
+6. Nathan Curtis, Naming Tokens in Design Systems: https://nathanacurtis.substack.com/p/naming-tokens-in-design-systems-9e86c7444676
+7. W3C DTCG, Design Tokens Format Module 2025.10: https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/
+8. GitHub blog, Improving site performance by shipping more CSS: https://github.blog/engineering/architecture-optimization/improving-site-performance-by-shipping-more-CSS/
+9. web.dev, Reduce the scope and complexity of style calculations: https://web.dev/articles/reduce-the-scope-and-complexity-of-style-calculations
+10. web.dev, content-visibility: https://web.dev/articles/content-visibility
+11. Andy Bell, CUBE CSS (Piccalilli): https://piccalil.li/blog/build-a-dashboard-with-cube-css/
+12. Smashing Magazine, Best Practices For Naming Design Tokens, Components And Variables: https://www.smashingmagazine.com/2024/05/naming-best-practices/
+13. Dave Rupert, Modern alternatives to BEM: https://daverupert.com/2022/08/modern-alternatives-to-bem/

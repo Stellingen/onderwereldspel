@@ -17,11 +17,9 @@ Specialist betalingen (vakgebied techniek). Basis: brief punt 9, koers 2.5 en 5,
 | Btw | zelf | zelf of Tax 0,5% | zij (verkoper van record) | zij (verkoper van record) |
 | Vaste kosten | geen | geen | geen | geen; onder $10 "maatwerkprijs" |
 
-- iDEAL zelf kan niet herhalen. De vaste route in Nederland: **eerste betaling met iDEAL** maakt een **SEPA-machtiging**, de
-  verlengingen zijn incasso's op die machtiging (Mollie: `sequenceType: first`, daarna `recurring` met `mandateId`). Kaart en
-  PayPal geven een kaart- of PayPal-machtiging.
-- iDEAL gaat op in Wero: co-branding in 2026, volledige overstap vóór 31-12-2027; Wero-abonnementen pas in 2027. De provider
-  regelt dat; wij moeten alleen niet op "iDEAL" als naam bouwen (`methode` is vrije tekst).
+- iDEAL kan niet herhalen. Vaste route: **eerste betaling met iDEAL** maakt een **SEPA-machtiging**, verlengingen zijn
+  incasso's daarop (Mollie: `sequenceType: first`, daarna `recurring` met `mandateId`); kaart en PayPal geven hun eigen.
+- iDEAL gaat op in Wero (overstap vóór 31-12-2027, Wero-abonnementen in 2027). De provider regelt dat; `methode` is vrije tekst.
 - Incasso's kunnen tot **8 weken zonder reden** worden teruggeboekt (onterecht: 13 maanden). iDEAL zelf kent geen terugboeking.
 
 ### 1.2 Wat er per maand overblijft (21% btw, verlenging per incasso)
@@ -64,7 +62,7 @@ krijgt een poort op de server; geen VIP via een openbare code; webhook uitgezond
 1. *6.5 "terugkerend abonnement bij de provider"*: twee bronnen van waarheid. Mollie meldt niets over abonnementen zelf,
    verlengingen komen met een onbekend id en Mollie trekt na 5 mislukte pogingen zelf in. Beter: wij plannen de incasso.
 2. *6.5 "mislukt: tot periode_eind + 3 dagen"*: een incasso duurt werkdagen; wie op de einddatum incasseert, zit altijd
-   in de coulance. Incasso 3 dagen vóór het einde starten.
+   in de coulance. Incasso 3 dagen vóór het einde starten, coulance 7 dagen zodat een tweede poging past.
 3. *6.5 upgrade met eenmalige betaling*: bedragen als €0,93 met een checkout. Op de machtiging incasseren, < €0,50 gratis.
 4. *7.1*: `abonnementen` en `lid_toekenning` naast elkaar maken `herbereken` lastig; `betalingen` mist de betaalde periode.
 5. *6.6*: `codes` is één code voor velen; een VIP-code lekt naar een forum. Cadeaucodes: uniek, eenmalig, gehasht.
@@ -97,15 +95,13 @@ tests; in productie weigert de server te starten met `nep`.
   leesWebhook(req) → [pid]   // Mollie: req.body.id; Stripe: handtekening controleren, dan object-id
 }
 ```
-`meta = {betaling_id, account_id}` gaat mee naar de provider. `idem` = `betaling_id` als `Idempotency-Key`, zodat een herhaald
-verzoek geen tweede betaling maakt. Geen `maakAbonnement` of `wijzigAbonnement`: die logica is van ons.
+`meta = {betaling_id, account_id}` gaat mee; `idem` = `betaling_id` als `Idempotency-Key`. Geen `maakAbonnement`.
 
 ### 3.3 Tabellen (wijzigingen op `02-techniek-schema.sql`)
 
 ```sql
-CREATE TABLE plannen (id VARCHAR(16) PRIMARY KEY,            -- vip_m, hr_m, vip_3m, hr_3m
-  tier TINYINT NOT NULL, maanden TINYINT NOT NULL, soort ENUM('abonnement','los') NOT NULL,
-  prijs_cent INT NOT NULL, actief TINYINT NOT NULL DEFAULT 1, gewijzigd_op DATETIME(3) NOT NULL);
+CREATE TABLE plannen (id VARCHAR(16) PRIMARY KEY, tier TINYINT NOT NULL, maanden TINYINT NOT NULL,  -- vip_m, hr_3m
+  soort ENUM('abonnement','los') NOT NULL, prijs_cent INT NOT NULL, actief TINYINT NOT NULL DEFAULT 1);
 CREATE TABLE abonnementen (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, account_id INT UNSIGNED NOT NULL,
   plan VARCHAR(16) NOT NULL, plan_volgend VARCHAR(16) NULL, prijs_cent INT NOT NULL,
   status ENUM('wacht','actief','achterstand','opgezegd','gestopt') NOT NULL,
@@ -157,8 +153,8 @@ taak    elk kwartier: abo's met status 'actief' en incasso_op <= nu (FOR UPDATE 
 betaald periode_eind += 1 maand, voorbehoud=0, incasso_op = nieuwe periode_eind - 3 dagen, pogingen = 0
 mislukt reden AC01 AC04 AC06 MD01 MD06 MD07 (rekening dicht, geen machtiging, gestorneerd): trekIn, 'achterstand'
         anders (saldo e.d.) en pogingen < 1: nieuwe incasso over 3 dagen, pogingen + 1
-        'achterstand': lid_periode inkorten tot oude periode_eind + 3 dagen, mail met iDEAL-link (nieuwe 'eerste'
-        betaling voor dezelfde maand, die maakt ook een nieuwe machtiging); na die 3 dagen: gestopt('mislukt')
+        'achterstand': lid_periode inkorten tot oude periode_eind + 7 dagen (ruimte voor de tweede poging), mail met
+        iDEAL-link (nieuwe 'eerste' betaling, die maakt ook een nieuwe machtiging); daarna gestopt('mislukt')
 terugboeking  betaling teruggeboekt_op; lid_periode van die betaling tot = nu; abo gestopt('teruggeboekt'); signaal.
         Geen incassobureau. Opnieuw lid worden mag, alleen met iDEAL of kaart als eerste betaling.
 opzeggen  POST /api/lid/opzeggen: 'opgezegd', incasso_op = NULL, mail met einddatum; loopt tot periode_eind.
@@ -206,19 +202,16 @@ async function verwerk(prov, pid) {
 
 - **Beheer kent toe**: speler, tier, dagen of einddatum, verplichte reden (`beheer_log`) → `lid_periode` bron `beheer`.
   Intrekken = `tot` op nu, met reden. **Compensatie** na een storing: alle actieve leden N dagen in één actie.
-- **Cadeaucodes**: beheer maakt een partij (bijvoorbeeld 50 × HR 30 dagen, geldig tot 1 maart, partij `winactie-jan`).
-  Vorm `OW-XXXX-XXXX-XXXX` uit `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (31 tekens, 12 vrij: 7,9·10¹⁷ mogelijkheden). Opgeslagen
-  als `HMAC-SHA256(OW_GEHEIM, code zonder streepjes in hoofdletters)`; de leesbare codes ziet beheer één keer (download).
-  Inwisselen in één regel, dus nooit twee keer:
-  `UPDATE cadeaucodes SET gebruikt_door=?, gebruikt_op=NOW(3) WHERE hash=? AND gebruikt_door IS NULL AND geblokkeerd=0
-   AND (geldig_tot IS NULL OR geldig_tot > NOW(3))` → 1 rij geraakt: `lid_periode` bron `cadeau`.
-  Regels: rem 10 pogingen per uur per account en 30 per IP; één code per partij per account; zelfde tier als een lopend
-  abonnement schuift `periode_eind` en `incasso_op` op (de speler betaalt die maand niet); hogere tier loopt ernaast;
-  lagere tier tijdens een hoger lidmaatschap wordt geweigerd ("Bewaar de code tot je High roller afloopt.").
-- Promocodes voor iedereen (`codes`, soort `lid`) alleen voor korte proefperiodes (maximaal 7 dagen, één keer per account).
-- In fase 0 toont `/game/lid` de menukaart met prijzen, één zin "Lid worden kan binnenkort.", het veld voor een
-  cadeaucode en een vinkje "Mail me als het kan" (`accounts.mail_lid`). Geen verkoop via Tikkie of overschrijving: dan
-  gelden alle regels van 1.3 zonder de hulp van een provider, en is er geen bewijs van wie betaalde.
+- **Cadeaucodes**: beheer maakt een partij (bijvoorbeeld 50 × HR 30 dagen, geldig tot 1 maart, `winactie-jan`). Vorm
+  `OW-XXXX-XXXX-XXXX` uit `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (12 vrije tekens: 7,9·10¹⁷ codes), opgeslagen als
+  `HMAC-SHA256(OW_GEHEIM, code in hoofdletters zonder streepjes)`; de leesbare codes ziet beheer één keer (download).
+  Inwisselen met één `UPDATE … WHERE hash=? AND gebruikt_door IS NULL AND geblokkeerd=0 AND (geldig_tot IS NULL OR
+  geldig_tot > NOW(3))`; één rij geraakt → `lid_periode` bron `cadeau`. Rem 10 per uur per account, 30 per IP; één code
+  per partij per account. Zelfde tier als een lopend abonnement schuift `periode_eind` en `incasso_op` op; hogere tier
+  loopt ernaast; lagere tier tijdens een hoger lidmaatschap: "Bewaar de code tot je High roller afloopt."
+- Promocodes voor iedereen (`codes`, soort `lid`) alleen als proef: hooguit 7 dagen, één keer per account.
+- Fase 0 op `/game/lid`: menukaart met prijzen, één zin "Lid worden kan binnenkort.", het codeveld en een vinkje "Mail me
+  als het kan" (`accounts.mail_lid`). Geen verkoop via Tikkie of overschrijving: geen bewijs, btw en opzegregeling.
 
 ### 3.7 Btw, bewijs en boekhouding
 
@@ -228,44 +221,34 @@ Maandexport CSV voor de boekhouder. Bij €8.000 omzet uit EU-buitenland een sig
 
 ### 3.8 Testen (nep-provider, `node:test`)
 
-Elke overgang uit 3.4; dezelfde webhook 5× geeft één periode; webhook vóór de terugkeer en andersom; webhook met verkeerd
-bedrag geeft niets; vangnet vindt een betaling zonder webhook; taak twee keer tegelijk maakt één incasso; tijd verschuiven
-over 31 januari en schrikkeldag; ban stopt de incasso; cadeaucode tegelijk vanuit twee sessies: één wint; `tier_tot` in het
-verleden geeft tier 0 zonder herberekening. Daarna één keer de hele stroom in Mollie-testmodus op een staging-omgeving.
+Elke overgang uit 3.4; dezelfde webhook 5× = één periode; webhook vóór de terugkeer en andersom; verkeerd bedrag = niets;
+vangnet vindt een betaling zonder webhook; taak tweemaal tegelijk = één incasso; 31 januari en schrikkeldag; ban stopt de
+incasso; één cadeaucode uit twee sessies: één wint. Daarna één keer de hele stroom in Mollie-testmodus op staging.
 
 ## 4. Wat eruit kan en wat moet blijven
 
-**Eruit:** `users.tier` met `NULL`-fallback en code `vip` (`server.js:95`, `:250`, `:291`, `admin.js:29`); beheer die `tier`
-direct zet (`admin.js:183-188`); `__TIER__` als bron van voordelen; de zes keer "Betalen kan nog niet"; RTP per lidmaatschap
-in `lid-data.js:61-66`; `maakAbonnement`/`wijzigAbonnement` uit de adapter; `lid_toekenning` (opgaan in `lid_periode`).
-**Blijven:** de adapter met `nep`; webhook die zelf ophaalt; `webhook_events`; eigen prijs per abonnement; `plannen` in de
-database; herberekende `tier` en `tier_tot` op `accounts`; serverpoort op `/stad`; de menukaart en prijzen inclusief btw.
+**Eruit:** `users.tier` met code-`vip`-fallback (`server.js:95`, `:250`, `:291`, `admin.js:29`); beheer die `tier` direct
+zet (`admin.js:183-188`); `__TIER__` als bron van voordelen; zes keer "Betalen kan nog niet"; RTP per lidmaatschap
+(`lid-data.js:61-66`); `maakAbonnement`/`wijzigAbonnement`; `lid_toekenning` (wordt `lid_periode`).
+**Blijven:** adapter met `nep`; webhook die zelf ophaalt; `webhook_events`; eigen prijs per abonnement; `plannen`;
+afgeleide `tier`/`tier_tot`; serverpoort op `/stad`; menukaart met prijzen inclusief btw.
 
 ## 5. Vijf beslispunten voor de hoofdontwerper
 
-1. **Provider: Mollie**, zelf btw (21% NL zolang EU-buitenland onder €10.000). Goedkoopst met iDEAL, geen vaste kosten,
-   Nederlandse ondersteuning, Wero-overstap geregeld. *Risico als niet:* Paddle of Lemon Squeezy kosten ±€0,50 per
-   betaling extra en hebben geen iDEAL; Stripe kan ook (adapter is klaar), maar geeft hier geen voordeel.
-2. **Fasering: los kopen eerst, abonnement 2 tot 4 weken later.** *Risico als niet:* de lancering wacht op de lastigste
-   stroom (machtigingen, mislukte incasso's, terugboekingen), en een fout daarin raakt meteen betalende spelers.
-3. **Wij plannen de incasso, niet de provider** (taak met `incasso_op`, 3 dagen vóór het einde). *Risico als niet:* twee
-   bronnen van waarheid, geen meldingen over abonnementen bij Mollie, onbekende betaal-id's, en spelers die na een
-   geslaagde incasso toch even gratis worden.
-4. **Eén tabel `lid_periode` voor alle bronnen**, tier = hoogste lopende periode. *Risico als niet:* `herbereken` moet
-   abonnementen, coulance, toekenningen en codes apart afwegen; fouten daar geven gratis VIP of boze betalers.
-5. **Zonder contract lanceren in fase 0**: menukaart met prijzen, cadeaucodes (uniek, eenmalig, gehasht) en toekennen
-   door beheer; geen handmatige verkoop. *Risico als niet:* óf de lancering wacht op een contract, óf er gaat geld om
-   zonder bewijs, btw-administratie en opzegregeling.
+1. **Provider: Mollie**, zelf btw (21% NL zolang EU-buitenland onder €10.000): goedkoopst met iDEAL, geen vaste kosten,
+   Wero-overstap geregeld. *Risico als niet:* Paddle of Lemon Squeezy kosten ±€0,60 per betaling meer en noemen geen iDEAL.
+2. **Los kopen eerst, abonnement 2 tot 4 weken later.** *Risico als niet:* de lancering wacht op de lastigste stroom
+   (machtigingen, mislukte incasso's, terugboekingen), en een fout daarin raakt meteen betalende spelers.
+3. **Wij plannen de incasso, niet de provider** (`incasso_op`, 3 dagen vóór het einde). *Risico als niet:* twee bronnen
+   van waarheid, onbekende betaal-id's, en spelers die na een geslaagde incasso toch even gratis worden.
+4. **Eén tabel `lid_periode` voor alle bronnen**, tier = hoogste lopende periode. *Risico als niet:* `herbereken` weegt
+   abonnementen, coulance, toekenningen en codes apart af; fouten daar geven gratis VIP of boze betalers.
+5. **Zonder contract lanceren in fase 0** (menukaart, cadeaucodes, toekennen; geen handmatige verkoop). *Risico als niet:*
+   de lancering wacht op een contract, of er gaat geld om zonder bewijs, btw-administratie en opzegregeling.
 
 ## Bronnen
 
-- Mollie, [Pricing](https://www.mollie.com/pricing) · [Recurring payments](https://docs.mollie.com/payments/recurring) ·
-  [Next-gen webhooks](https://docs.mollie.com/reference/webhooks-new)
-- Stripe, [Tarieven NL](https://stripe.com/de-nl/pricing) · [Managed Payments pricing](https://support.stripe.com/questions/managed-payments-pricing) ·
-  [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks)
-- Paddle, [Pricing](https://www.paddle.com/pricing)
-- CM.com, [iDEAL naar Wero: wat merchants moeten weten](https://www.cm.com/nl-nl/blog/ideal-naar-wero-wat-merchants-moeten-weten-over-de-transitie/)
-- Belastingdienst, [Ik lever diensten aan particulieren in de EU](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-diensten-particulieren)
-- Ondernemersplein, [Webshops moeten een herroepingsknop hebben](https://ondernemersplein.overheid.nl/wetswijzigingen/webshops-moeten-een-herroepingsknop-hebben/)
-- ACM, [Online afgesloten abonnement moet je online kunnen opzeggen](https://www.acm.nl/nl/publicaties/acm-online-afgesloten-abonnement-moet-je-online-kunnen-opzeggen)
-- Betaalvereniging, [Consumentenbeschermende maatregelen incasso](https://www.betaalvereniging.nl/wp-content/uploads/2025/09/Consumentenbeschermende-maatregelen-incasso-informatie-voor-consumenten.pdf)
+- Mollie: [Pricing](https://www.mollie.com/pricing) · [Recurring payments](https://docs.mollie.com/payments/recurring) · [Next-gen webhooks](https://docs.mollie.com/reference/webhooks-new)
+- Stripe: [Tarieven NL](https://stripe.com/de-nl/pricing) · [Managed Payments pricing](https://support.stripe.com/questions/managed-payments-pricing) · [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks) · Paddle: [Pricing](https://www.paddle.com/pricing)
+- CM.com: [iDEAL naar Wero: wat merchants moeten weten](https://www.cm.com/nl-nl/blog/ideal-naar-wero-wat-merchants-moeten-weten-over-de-transitie/) · Betaalvereniging: [Consumentenbeschermende maatregelen incasso](https://www.betaalvereniging.nl/wp-content/uploads/2025/09/Consumentenbeschermende-maatregelen-incasso-informatie-voor-consumenten.pdf)
+- Belastingdienst: [Ik lever diensten aan particulieren in de EU](https://www.belastingdienst.nl/wps/wcm/connect/nl/btw/content/btw-diensten-particulieren) · Ondernemersplein: [Webshops moeten een herroepingsknop hebben](https://ondernemersplein.overheid.nl/wetswijzigingen/webshops-moeten-een-herroepingsknop-hebben/) · ACM: [Online afgesloten abonnement moet je online kunnen opzeggen](https://www.acm.nl/nl/publicaties/acm-online-afgesloten-abonnement-moet-je-online-kunnen-opzeggen)

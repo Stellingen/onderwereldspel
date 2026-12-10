@@ -58,9 +58,8 @@ ontsnapfase 1 corrigeert al voor schermvertraging (`jailbreak.js:95-98`). Rennen
 - `KeyQ` in de lijst (§4.2) hoort er niet in: `e.code` is al positie, `KeyA`/`KeyD` zijn op AZERTY vanzelf Q/D (ZQSD).
   Voor hacken (overtypen van A-F) moet juist `e.key` gebruikt worden, anders typt een AZERTY-speler "Q" om A te krijgen.
 - De correctie 40/70 ms is vast; een deel ervan is beeldvertraging en die groeit met de frametijd. Zie 3.2.
-- "Valt hij in een pauze, dan telt het begin van die pauze": beter **invoer tijdens pauze negeren** (de speler mikte op een
-  stilstaand beeld), behalve "verder".
-- "Hooguit 250 ms inhalen" en "de speltijd vertraagt niet" spreken elkaar tegen. Kies: alles boven 250 ms is **pauze**.
+- Invoer tijdens een pauze: niet "het begin van de pauze" laten tellen maar **negeren** (hij mikte op een stilstaand beeld).
+  "Hooguit 250 ms inhalen" en "speltijd vertraagt niet" spreken elkaar tegen: alles boven 250 ms is **pauze**.
 - Ondergrens ±50 ms voor toetsen is te krap (één frame op 30 fps plus spreiding van toetsenborden); ik kom op ±60 / ±75.
   Belangrijker: de ondergrens moet ook gelden **na** de dobbelsteen, anders blijft de ±42 ms gewoon bestaan.
 - Tiktest "acht keer op de maat": op geluid meet je audio- en invoervertraging, niet beeld. Alle spellen zijn beeld: test
@@ -75,25 +74,19 @@ Bundel `mg`: `mg-kern.js` (levenscyclus, overlay, pauze), `mg-invoer.js` (acties
 `mg-lus.js`, `mg-doek.js`, `mg-oordeel.js` (vensters), `mg-stats.js`.
 
 ```js
-MG.registreer('kluis', {
-  titel: 'Kluis kraken', uitleg: {...},
-  soort: 'timing',              // 'timing' | 'reactie' | 'keuze' | 'sim': bepaalt vensters en correctie
-  acties: {
-    druk: { codes: ['Space', 'Enter'], tik: 'veld' },          // tik: 'veld' | 'knop' | 'zones'
-    kies: { codes: MG.cijfers(4) },                             // Digit1..4 en Numpad1..4 → waarde 0..3
-    links: { codes: ['ArrowLeft', 'KeyA'], tik: 'zone:links' },
-    teken: { tekens: /^[0-9a-f]$/i },                           // e.key, alleen voor overtypen
-    rem: { codes: ['ArrowDown', 'KeyS'], vasthouden: true },
-  },
-  doek: { breed: 360, hoog: 640 } | null,
-  maak(ctx, opties) { return { stap(dt) {}, invoer(ev) {}, teken(g, a) {}, hud() {} }; },
-});
+MG.registreer('kluis', { titel: 'Kluis kraken', uitleg: {...}, doek: { breed: 360, hoog: 640 },   // doek null = DOM
+  soort: 'timing',                                  // 'timing' | 'reactie' | 'keuze' | 'sim': vensters en correctie
+  acties: { druk: { codes: ['Space', 'Enter'], tik: 'veld' },     // tik: 'veld' | 'knop' | 'zone:links' …
+            kies: { codes: MG.cijfers(4) },                       // Digit1..4 + Numpad1..4 → waarde 0..3
+            teken: { tekens: /^[0-9a-f]$/i },                     // e.key, alleen voor overtypen
+            rem: { codes: ['ArrowDown', 'KeyS'], vasthouden: true } },
+  maak(ctx, opties) { return { stap(dt) {}, invoer(ev) {}, teken(g, a) {}, hud() {} }; } });
 // ev = { actie, waarde, t, t_ruw, geleden, bron: 'toets'|'tik'|'muis', los, x, y }
 //   t_ruw = speltijd van e.timeStamp; t = t_ruw − correctie[bron]; geleden = ctx.t − t (≥ 0)
 // ctx: t, rng(), einde(u), geluid(naam), laag(naam, fn), persoon, telefoon, venster(), oordeel(tDoel, ev)
 const u = await MG.speel('kluis', { moeilijk, P, zaad, oefen });
-// u = { ok, score, treffers, fouten, precies, duur_ms, reden,
-//       stats: { fps, frame_p95, latentie_med, apparaat, fout_med, fout_sd, n_timing, correctie } }
+// u = { ok, score, treffers, fouten, precies, duur_ms, reden, stats: { fps, frame_p95, latentie_med,
+//       apparaat, fout_med, fout_sd, n_timing, correctie } }
 ```
 
 `ctx.oordeel(tDoel, ev)` → `{ fout, raak, precies, kant: 'vroeg'|'laat' }` met `fout = ev.t − tDoel` in ms. Elk
@@ -102,10 +95,8 @@ timingspel gebruikt deze ene functie, zodat vensters, correctie en meting overal
 ### 3.2 Invoer en correctie
 
 ```js
-function speltijd(ts) {                      // ts op performance.now()-tijdlijn
-  if (!(ts > 0) || ts > performance.now() + 1 || performance.now() - ts > 1000) ts = performance.now();
-  return ts - klok.start - klok.pauzeTotaal;
-}
+const ok = ts => ts > 0 && ts <= performance.now() + 1 && performance.now() - ts < 1000;   // anders: performance.now()
+const speltijd = ts => (ok(ts) ? ts : performance.now()) - klok.start - klok.pauzeTotaal;
 correctie[bron] = kalibratie[bron] ?? (BASIS[bron] + 1.5 * frameMed);   // BASIS: toets 15, muis 15, tik 45 ms
 // frameMed = mediane frametijd van de laatste 60 frames: 60 Hz → toets 40, tik 70 (zoals concept); 30 fps → 65 / 95
 // begrensd op 0..150 ms
@@ -126,21 +117,19 @@ correctie[bron] = kalibratie[bron] ?? (BASIS[bron] + 1.5 * frameMed);   // BASIS
 ```js
 const STAP = 1000 / 120;
 function frame(nu) {
-  let d = nu - vorig; vorig = nu;
-  if (d > 250) { klok.pauzeTotaal += d - 250; d = 250; }        // hapering of slaapstand = pauze, geen sprong
+  const d = nu - vorig; vorig = nu;
+  if (d > 250) klok.pauzeTotaal += d - 250;                     // hapering of slaapstand = pauze, geen sprong
   const doelT = speltijd(nu);
   while (sim.t + STAP <= doelT) {
     while (rij.length && rij[0].t <= sim.t + STAP) geefInvoer(rij.shift());   // ctx.t = max(ev.t, sim.t)
-    spel.stap(STAP); sim.t += STAP;
-  }
-  spel.teken(g, (doelT - sim.t) / STAP); hudAlsVeranderd();
-  raf = requestAnimationFrame(frame);
+    spel.stap(STAP); sim.t += STAP; }
+  spel.teken(g, (doelT - sim.t) / STAP); hudAlsVeranderd(); raf = requestAnimationFrame(frame);
 }
 ```
 
 Een druk die later binnenkomt dan zijn tijd (drukke hoofdthread) krijgt `geleden` mee. Timingspellen oordelen analytisch
 op `ev.t` en hebben daar niets mee te maken; simulaties gebruiken `geleden` om de actie met terugwerkende kracht te laten
-beginnen (sprong begint op `jumpT = geleden`). Rijen wissen eenmalige vlaggen na elke stap (bron 4).
+beginnen (sprong begint op `jumpT = geleden`). Eenmalige vlaggen gaan na elke stap weg (bron 3).
 
 ### 3.4 Pauze
 
@@ -176,14 +165,14 @@ Halve vensterbreedte in ms, ná correctie, rond het doelmoment. "Precies" geeft 
 |---|---|---|---|---|
 | Beginner (0-0,3) | ±75 | ±90 | ±30 | SM5 Great ±90, osu! OD 0 raak-300 ±80 |
 | Gevorderd (0,3-0,55) | ±90 | ±105 | ±35 | osu! OD 5 raak-100 ±100 |
-| Professional (0,55-0,8) | ±105 | ±120 | ±40 | SM5 Decent ±135 |
+| Professional (0,55-0,8) | ±105 | ±120 | ±40 | tussen SM5 Great ±90 en Decent ±135 |
 | Meester (0,8-1) | ±120 | ±135 | ±45 | |
 | **Ondergrens, altijd** | **±60** | **±75** | | ook na dobbelsteen, zwaarte en lidmaatschap |
 | Bovengrens | ±150 | ±165 | | daarboven is het geen timing meer |
 
-Tussen de niveaus glijdend: `raak = 75 + 60 · P` (toets), `+15` voor tik. Reactiespellen (grijpen, route): reactietijd
-nooit onder 450 ms toets / 500 ms tik plus correctie. Keuzespellen: deadline = antwoordtijd + correctie; hun moeilijkheid zit
-in lezen en kiezen, niet in milliseconden. Contact maken: rode pijl (omkeren) nooit onder 600 ms per pijl.
+Glijdend in plaats van in treden: `raak = 75 + 60 · P` ms (toets), +15 voor tik; de tabel is het begin van elk niveau.
+Reactiespellen (grijpen, route): reactietijd nooit onder 450 ms toets / 500 ms tik
+plus correctie. Keuzespellen: deadline = antwoordtijd + correctie; hun moeilijkheid zit in lezen en kiezen, niet in milliseconden. Contact maken: rode pijl (omkeren) nooit onder 600 ms per pijl.
 
 Kans per druk bij deze vensters (model: spreiding 55 ms toets, 65 ms tik, restfout 10 ms): beginner 82-83%, gevorderd 89%,
 professional 93-94%, meester 96-97%, op toets en tik gelijk. Dat is het doel: **apparaat maakt niet uit, kunde wel**.
@@ -217,20 +206,16 @@ Volgorde: (1) kern, invoer, pauze, `MG.bezig`; (2) slot en een timingspel (deale
 klus-spellen; (4) Rennen en Plankgas; (5) de rest. Elk spel krijgt een Playwright-test met vast zaad die op het exacte
 doelmoment toetsen stuurt: omdat het oordeel op `timeStamp` werkt, is die test niet meer afhankelijk van frames.
 
-### 5.1 Meten op de server
-
-Bij de uitslag gaat `{spel, bron, n, fout_med, fout_sd, fps, correctie}` mee met het volgende opslaan; de server telt dat
+**5.1 Meten op de server.** Bij de uitslag gaat `{spel, bron, n, fout_med, fout_sd, fps, correctie}` mee met het volgende opslaan; de server telt dat
 op per spel en bron (geen ruwe drukken, geen persoonsgegevens). Na een week kun je de spreiding in §4 vervangen door de echte.
 
 ## 6. Wat eruit kan en wat moet blijven
 
-**Eruit:** `cgKey` met `e.key`, eigen lussen per spel, wandklok-tijdlimieten, `dt`-afkapping op 50/100 ms, beoordelen op
-`pointerup`, de eigen latentiecorrectie in `jailbreak.js`, autostart van Rennen, `void offsetWidth`, `backdrop-filter` op
-overlays, verlopen per frame, het dubbel aftellen in `practice.js`, ruisbuffers maken tijdens het spel.
-
-**Blijven:** het spelersmodel (`cgNB`, `cgSolve`) als rekenhulp, de analytische `pos(t)`/`x(t)`, de vaste stapjes en
-spelregels van Rennen en Plankgas, de uitleg met Start/Overslaan, de 3-2-1, het bajeswerk als voorbeeld, `G.hint` (voor bots
-en tests), "verversen = betrapt".
+**Eruit:** `cgKey` met `e.key`, eigen lussen per spel, wandklok-tijdlimieten, `dt`-afkapping op 50/100 ms, oordeel bij
+`pointerup`, de losse correctie in `jailbreak.js`, autostart van Rennen, `void offsetWidth`, `backdrop-filter`, verlopen per
+frame, dubbel aftellen in `practice.js`, ruisbuffers maken tijdens het spel. **Blijven:** `cgNB`/`cgSolve` als rekenhulp,
+de analytische `pos(t)`/`x(t)`, spelregels en vaste stapjes van Rennen en Plankgas, uitleg met Start/Overslaan, de 3-2-1,
+het bajeswerk als voorbeeld, `G.hint` (bots en tests), "verversen = betrapt".
 
 ## 7. Vijf beslispunten
 
