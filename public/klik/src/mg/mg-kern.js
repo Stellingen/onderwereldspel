@@ -30,6 +30,8 @@
  *   - het personage is altijd het eigen personage (S.profiel.char), getekend uit sprites die vóór het spelen klaar zijn
  *     (Persoon.sprites); tijdens het spelen wordt niets bijgebouwd.
  */
+// tekst-check: uitzondering-bestand streepje css-waarden (var(--naam), -44px), geen spelerstekst; de spelersteksten in TEKST toetst raamwerk.test.js
+// tekst-check: uitzondering-bestand minteken css-waarden (var(--naam), -44px), geen spelerstekst; de spelersteksten in TEKST toetst raamwerk.test.js
 (function (w) {
   'use strict';
   const MG = w.MG = w.MG || {};
@@ -68,7 +70,7 @@
 
   function euro(c) {
     const n = Math.round(+c || 0), a = Math.abs(n), e = Math.floor(a / 100), ct = a % 100;
-    return (n < 0 ? '−' : '') + '€ ' + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (ct ? ',' + String(ct).padStart(2, '0') : '');
+    return (n < 0 ? '−' : '') + '€\u00a0' + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (ct ? ',' + String(ct).padStart(2, '0') : '');
   }
 
   const register = new Map();

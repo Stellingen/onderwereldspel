@@ -35,7 +35,7 @@
 .hud__energie .meter{inline-size:46px}
 .hud__gezond{color:var(--gezocht)}
 .hud__gezocht .sterren{block-size:var(--s-4)}
-.hud__bel{inline-size:var(--raak);justify-content:center;padding:0;margin-inline-start:auto}
+.hud__bel{flex:none;inline-size:var(--raak);justify-content:center;padding:0;margin-inline-start:auto}
 .hud__bel .badge{inset-block-start:3px;inset-inline-end:3px}
 
 /* +€ zweeft op naast het contante geld (trede 1); raakt niets en vangt geen tik */

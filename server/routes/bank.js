@@ -287,7 +287,7 @@ async function deposito(o, b, rk, tier) {
   const dagen = Number(b.dagen);
   if (!BANK.DEPOSITO.looptijden[dagen]) throw new SpelFout(400, 'ongeldig', 'Kies 1, 3, 7 of 14 dagen.');
   const x = eisBedrag(b.bedrag);
-  if (x < BANK.DEPOSITO.min) throw new SpelFout(409, 'te_klein', 'Een deposito is minimaal € 1.000.', { min: BANK.DEPOSITO.min });
+  if (x < BANK.DEPOSITO.min) throw new SpelFout(409, 'te_klein', 'Een deposito is minimaal €\u00a01.000.', { min: BANK.DEPOSITO.min });
   const lening = await rijen(o.c, "SELECT 1 FROM lening WHERE account_id = ? AND soort = 'bank' AND status IN ('open', 'achterstand') AND open_bedrag > 0 LIMIT 1", [o.accountId]);
   if (lening.length) throw new SpelFout(409, 'lening_open', 'Met een lening bij de bank kun je geen deposito openen.');
   const lopend = await rijen(o.c, "SELECT bedrag FROM deposito WHERE account_id = ? AND status = 'loopt' FOR UPDATE", [o.accountId]);
@@ -302,7 +302,7 @@ async function deposito(o, b, rk, tier) {
     VALUES (?, ?, ?, ?, ?, ?, ?, 'loopt')`, [o.accountId, x, dagen, BANK.DEPOSITO.looptijden[dagen], new Date(o.nu), new Date(o.nu + dagen * DAG), verlengen ? 1 : 0]);
   await o.boek('bank', -x, 'deposito_in', { ref: 'deposito:' + r.insertId, detail: { dagen } });
   o.tegoed.bank -= x;
-  return { deposito: { id: Number(r.insertId), bedrag: x, dagen, eind: o.nu + dagen * DAG, uitkering: depositoRente(x, dagen), verlengen } };
+  return { geopend: { id: Number(r.insertId), bedrag: x, dagen, eind: o.nu + dagen * DAG, uitkering: depositoRente(x, dagen), verlengen } };
 }
 
 async function depositoStop(o, b) {

@@ -1,0 +1,107 @@
+/* Kritieke css van de site (BOUWPLAN M5-02, ontwerp 08 §2 en §7, advies 08-website/08 §3.5). De server zet bij het opstarten
+   in één <style>: 00-lagen, 01-fonts (alleen Bitter 700 en Schibsted 400), 02-tokens (met Dag ook als systeemvoorkeur),
+   03-reset, 04-basis en 90-hulp uit public/klik/src/css/, dan dit bestand. Kop, tabbalk, banner, knop en het eerste blok: alles
+   wat boven de vouw staat. De rest staat in site.css, die niet blokkeert. Geen kleurwaarden: alleen tokens.
+   Breekpunten 640, 1024 en 1440 (FEITEN §12). */
+@layer schil{
+:root{--site-verhaal:#F58350;--gutter:var(--s-4);--kop-h:56px;--tab-h:44px;--site-max:1200px}
+:root[data-tab="spel"]{--tabkleur:var(--messing)}
+:root[data-tab="klussen"]{--tabkleur:var(--deel-straat)}
+:root[data-tab="pixelstad"]{--tabkleur:var(--deel-stad)}
+:root[data-tab="verhaal"]{--tabkleur:var(--site-verhaal)}
+:root[data-tab="casino"]{--tabkleur:var(--deel-casino)}
+:root[data-tab="families"]{--tabkleur:var(--deel-jij)}
+:root[data-tab="lidmaatschap"]{--tabkleur:var(--hr)}
+:root[data-tab="hulp"]{--tabkleur:var(--tekst-2)}
+html{scroll-padding-top:calc(var(--kop-h) + 2 * var(--tab-h) + var(--s-4));scroll-padding-bottom:0}
+body{background:var(--bg);overflow-x:hidden}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.naar-inhoud{position:absolute;left:var(--s-2);top:var(--s-2);z-index:var(--stapel-melding);padding:var(--s-3) var(--s-4);
+  background:var(--messing);color:var(--op-messing);border-radius:var(--r-s);text-decoration:none;font-weight:var(--g-half);
+  transform:translateY(-200%)}
+.naar-inhoud:focus{transform:none}
+main:focus{outline:none}
+.muur{max-width:var(--site-max);margin-inline:auto;padding-inline:var(--gutter)}
+
+/* ---- kop: telefoon 56 px met de tabbalk eronder; vanaf 1440 de tabs in de kop (72 px) ---- */
+.kop{position:sticky;top:0;z-index:var(--stapel-balk);background:var(--bg-diep);border-bottom:var(--rand) solid var(--lijn);
+  transition:transform var(--d-mid) var(--e-std)}
+.kop.is-weg{transform:translateY(-100%)}
+.kop__rij{max-width:var(--site-max);margin-inline:auto;padding-inline:var(--gutter);display:grid;
+  grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-areas:"merk acties" "tabs tabs";align-items:center;column-gap:var(--s-3)}
+.kop__merk{grid-area:merk;display:flex;flex-direction:column;justify-content:center;min-height:var(--kop-h);color:var(--tekst);text-decoration:none}
+.woordmerk{display:block;height:20px;width:154px;overflow:visible}
+.woordmerk--groot{display:none}
+.kop__onder{display:none;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);white-space:nowrap;padding-left:calc(20px * 83 / 86)}
+.kop__acties{grid-area:acties;display:flex;justify-content:flex-end;align-items:center;gap:var(--s-2)}
+.kop__inloggen{flex-shrink:0;display:inline-flex;align-items:center;min-height:var(--raak);padding-inline:var(--s-1);color:var(--tekst);
+  text-decoration:none;font-size:var(--t-s);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.kop__inloggen:hover{text-decoration:underline}
+
+/* knop: messing is de enige kleur die "druk hier" zegt */
+.knop{display:inline-flex;align-items:center;justify-content:center;min-height:var(--raak);padding:var(--s-2) var(--s-4);
+  border-radius:var(--r-m);text-decoration:none;font-size:var(--t-m);line-height:var(--l-m);white-space:nowrap;
+  border:var(--rand) solid var(--lijn-invoer);color:var(--tekst);background:var(--vlak-2);transition:transform var(--d-druk) var(--e-std)}
+.knop:active{transform:scale(.97)}
+.knop--messing{background:var(--messing);border-color:var(--messing);color:var(--op-messing);font-family:var(--f-kop);font-weight:var(--g-kop)}
+.kop__speel{min-height:var(--raak);padding-inline:var(--s-3);font-size:var(--t-s)}
+
+/* tabbalk: telefoon twee rijen van vier, alles in beeld zonder zijwaarts schuiven; 640 tot 1439 één rij onder de kop */
+.tabbalk{grid-area:tabs;margin-inline:calc(-1 * var(--gutter))}
+.tabbalk__lijst{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none;border-top:var(--rand) solid var(--lijn)}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--tab-h);
+  padding:var(--s-1) var(--s-1);color:var(--tekst-2);text-decoration:none;font-size:var(--t-xs);line-height:var(--l-xs);white-space:nowrap}
+.tab svg{flex-shrink:0;width:var(--ico-m);height:var(--ico-m);--ico-lijn:1.85;color:var(--tab-c,var(--tekst-2))}
+.tab:hover{color:var(--tekst)}
+.tab[aria-current="page"]{color:var(--tekst);font-weight:var(--g-half)}
+.tab[aria-current="page"]::after{content:"";position:absolute;left:var(--s-2);right:var(--s-2);bottom:0;height:3px;border-radius:2px 2px 0 0;background:var(--tab-c)}
+.tab:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur);border-radius:var(--r-xs)}
+.tab--spel{--tab-c:var(--messing)}.tab--klussen{--tab-c:var(--deel-straat)}.tab--pixelstad{--tab-c:var(--deel-stad)}
+.tab--verhaal{--tab-c:var(--site-verhaal)}.tab--casino{--tab-c:var(--deel-casino)}.tab--families{--tab-c:var(--deel-jij)}
+.tab--lidmaatschap{--tab-c:var(--hr)}.tab--hulp{--tab-c:var(--tekst-2)}
+
+@media (width >= 360px){.kop__onder{display:block}}
+@media (width >= 640px){
+  :root{--gutter:var(--s-6)}
+  html{scroll-padding-top:calc(var(--kop-h) + 52px + var(--s-4))}
+  .tabbalk__lijst{grid-template-columns:repeat(8,auto);justify-content:space-between}
+  .tab{min-height:52px;padding-inline:var(--s-2);font-size:var(--t-s);line-height:var(--l-s)}
+  .woordmerk{height:24px;width:185px}.kop__onder{padding-left:calc(24px * 83 / 86)}
+  .kop__speel{font-size:var(--t-m);padding-inline:var(--s-4)}
+}
+@media (width >= 1024px){
+  .tab{flex-direction:row;gap:var(--s-2);padding-inline:var(--s-3)}
+  .kop{transform:none}
+}
+@media (width >= 1440px){
+  :root{--kop-h:72px}
+  html{scroll-padding-top:calc(var(--kop-h) + var(--s-4))}
+  .kop__rij{grid-template-columns:auto 1fr auto;grid-template-areas:"merk tabs acties"}
+  .woordmerk--klein{display:none}.woordmerk--groot{display:block;height:32px;width:246px}.kop__onder{padding-left:calc(32px * 83 / 86)}
+  .tabbalk{margin:0;align-self:stretch;display:flex;justify-content:center}
+  .tabbalk__lijst{display:flex;border:0;gap:0}
+  .tab{min-height:var(--kop-h);padding-inline:var(--s-3)}
+}
+
+/* ---- banner: tot de beelden er zijn (M5-04, M5-T) een vlak met een vleug tabkleur; rand van 3 px in de tabkleur ---- */
+.banner{position:relative;background:linear-gradient(170deg,color-mix(in oklab,var(--tabkleur,var(--messing)) 12%,var(--vlak)),var(--bg) 75%);
+  border-bottom:3px solid var(--tabkleur,var(--messing));overflow:hidden}
+.banner__muur{position:relative;padding-block:var(--s-8) var(--s-8)}
+.banner__teken{position:absolute;right:calc(-1 * var(--s-8));bottom:calc(-1 * var(--s-6));width:220px;height:220px;opacity:.12;pointer-events:none}
+.banner__label{color:var(--tekst-2);font-size:var(--t-s);margin-bottom:var(--s-2)}
+.banner h1{max-width:20ch}
+.banner__tekst{margin-top:var(--s-3);max-width:var(--leesbreedte);color:var(--tekst)}
+.banner__knoppen{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-5)}
+.banner__knoppen .knop{min-height:52px;font-size:var(--t-l)}
+.banner__klein{margin-top:var(--s-3);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.banner__klein a{color:var(--tekst)}
+@media (width < 640px){.banner__knoppen .knop--messing{flex:1 1 100%}}
+@media (width >= 1024px){.banner__muur{padding-block:var(--s-12)}.banner__tekst{font-size:var(--t-l);line-height:var(--l-l)}.banner__teken{width:300px;height:300px;right:5%;bottom:var(--s-6)}}
+
+/* eerste blok onder de banner: de feitenrij */
+.feiten{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-3);margin:0;padding:var(--s-6) 0 0;list-style:none}
+.feiten li{background:var(--vlak);border-radius:var(--r-m);padding:var(--s-3) var(--s-4);color:var(--tekst-2)}
+.feiten b{display:block;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--tekst)}
+@media (width >= 1024px){.feiten{grid-template-columns:repeat(4,1fr)}}
+
+}

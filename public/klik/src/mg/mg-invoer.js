@@ -18,6 +18,7 @@
  * Getallen (basis 15/15/45 ms, 1,5 × de mediane frametijd, 0 tot 150 ms, bijstellen met de helft en hooguit 20 ms na 8
  * drukken) komen uit de minigametabel (CORRECTIE).
  */
+// tekst-check: uitzondering-bestand hoofdletters tagnamen (BUTTON), geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG = w.MG || {};

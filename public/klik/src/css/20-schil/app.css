@@ -14,7 +14,7 @@
 
 .naar-inhoud{position:fixed;inset-inline-start:var(--s-3);inset-block-start:var(--s-3);z-index:var(--stapel-opstart);
   padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--vlak-3);color:var(--tekst);font-weight:var(--g-half);
-  text-decoration:none;transform:translateY(-200%);transition:transform var(--d-snel) var(--e-std)}
+  text-decoration:none;transform:translateY(-200%)}
 .naar-inhoud:focus-visible{transform:none}
 
 @media (width >= 1024px){

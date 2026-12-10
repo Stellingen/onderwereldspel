@@ -255,7 +255,7 @@ async function start(o, body, worp) {
   } else {
     bedrag = body.bedrag;
     if (!Number.isSafeInteger(bedrag) || bedrag < BEDRAG_MIN || bedrag > E.PLAFOND_CENT) {
-      throw new SpelFout(400, 'ongeldig', 'Kies een bedrag van minstens € 100.', { min: BEDRAG_MIN });
+      throw new SpelFout(400, 'ongeldig', 'Kies een bedrag van minstens € 100.', { min: BEDRAG_MIN });
     }
     if (route === 'zaak') {
       const z = await zakenVan(o.c, id);

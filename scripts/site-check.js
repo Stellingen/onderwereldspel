@@ -195,16 +195,17 @@ function controleerHtml(html, waar, opt) {
 // ---------- platte tekst om hardop te lezen ----------
 
 function alsPlatteTekst() {
-  const f = F.feiten();
+  // vrije waarden blijven zichtbaar als {naam}; open punten krijgen een merkteken
+  const f = Object.assign(Object.fromEntries([...F.VRIJ].map(k => [k, `{${k}}`])), F.feiten());
   const regels = [];
   for (const item of T.alle()) {
     let s;
     try { s = F.vul(item.tekst, f); } catch (e) { s = item.tekst; }   // vrije waarden blijven staan als {naam}
-    if (s === null) s = item.tekst + '   [open punt]';
+    if (s === null) s = item.tekst + '   (open punt)';
     regels.push(`${item.pad}: ${T.alsTekst(s)}`);
   }
   for (const v of H.VRAGEN) {
-    const vul = x => { try { return F.vul(x, f) || x + '   [open punt]'; } catch (e) { return x; } };
+    const vul = x => { try { return F.vul(x, f) || x + '   (open punt)'; } catch (e) { return x; } };
     regels.push(`hulp.${v.id}: ${vul(v.vraag)} ${T.alsTekst(vul(v.antwoord))}`);
   }
   return regels.join('\n');

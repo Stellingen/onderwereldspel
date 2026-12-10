@@ -80,6 +80,7 @@ async function bouw(opties = {}) {
     const W = banden.reduce((s, b) => s + b.b, 0); const off = [-W / 2]; for (const b of banden) off.push(off[off.length - 1] + b.b);
     const keten = { id: ketens.length, vakken: delen.map(d => d.v.id), naam: delen[0].v.naam, profiel: delen[0].v.profiel, prof, banden, spiegel, W, off, pts,
       lijnen: off.map(o => G.verschuif(pts, o)), begin: start, eind: kk, brug: !!prof.brug, extra: { L: [], R: [] }, knip: { begin: null, eind: null } };
+    keten.orig = keten.lijnen.map(l => l.map(q => q.slice()));
     ketens.push(keten); for (const d of delen) ketenVan.set(d.v.id, keten);
   }
 
@@ -103,11 +104,13 @@ async function bouw(opties = {}) {
     const d = doelVan(kt, eind ? kt.eind : kt.begin, eind); if (!d) continue;
     const rand = randLijn(d), punten = [];
     for (let b = 0; b < kt.lijnen.length; b++) {
-      const l = eind ? kt.lijnen[b].slice().reverse() : kt.lijnen[b];
+      const l = eind ? kt.lijnen[b].slice().reverse() : kt.lijnen[b].slice();
+      // eerst een stuk terug verlengen: een schuin aankomende arm begint met een rand die al voorbij de doelrand ligt
+      { const dd = G.eenheid(G.sub(l[1], l[0])); l.unshift([l[0][0] - dd[0] * kt.W, l[0][1] - dd[1] * kt.W]); }
       let hit = null;
       for (let i = 1; i < l.length && !hit; i++) for (let j = 1; j < rand.length; j++) { const s = G.snij(l[i - 1], l[i], rand[j - 1], rand[j]); if (s && (!hit || s.t < hit.t)) hit = { ...s, i }; }
       if (!hit) { fout(`keten ${kt.naam || kt.id}: band ${b} raakt de rand bij ${eind ? kt.eind : kt.begin} niet`); continue; }
-      const nieuw = [hit.p, ...l.slice(hit.i)];
+      const nieuw = [hit.p, ...l.slice(hit.i).filter(q => G.len(G.sub(q, hit.p)) > 1e-4)];
       kt.lijnen[b] = eind ? nieuw.reverse() : nieuw;
       const ins = { p: hit.p, idx: -1 }; punten.push(ins);
       if (d.soort === 'plein') d.plein.extra.push(ins); else d.keten.extra[d.kant].push(ins);
@@ -152,6 +155,25 @@ async function bouw(opties = {}) {
   const doelBand = d => d.soort === 'plein' ? PLEIN : (d.kant === 'L' ? d.keten.banden[0] : d.keten.banden[d.keten.banden.length - 1]);
 
   // ------------------------------------------------------------------ grond: banden, pleinen, stoepranden, kademuren
+  // rits: een band tussen twee polylijnen (links L, rechts R met de kapranden ervoor en erachter) als driehoeksstrook,
+  // steeds de kant met het kleinste volgende punt langs de as. Dekt precies de band (geen lange splinters zoals earcut).
+  // parameter van een punt op zijn eigen (ongeknipte) randlijn: segmentnummer + t. Links en rechts zijn verschuivingen van
+  // dezelfde as, dus punt i links hoort bij punt i rechts: zo is de volgorde exact.
+  const parOp = (lijn, p) => { let best = 1e9, s = 0; for (let i = 1; i < lijn.length; i++) { const r = G.afstandSeg(p, lijn[i - 1], lijn[i]); if (r.d < best - 1e-9) { best = r.d; s = i - 1 + r.t; } } return s; };
+  function rits(oL, oR, L, R, nVoor, nNa) {
+    const sL = L.map(p => parOp(oL, p)), sR = R.map((p, k) => k < nVoor || k >= R.length - nNa ? 0 : parOp(oR, p));
+    for (let k = 0; k < nVoor; k++) sR[k] = sR[nVoor] - (nVoor - k) * 1e-6;
+    for (let k = 0; k < nNa; k++) sR[R.length - nNa + k] = sR[R.length - nNa - 1] + (k + 1) * 1e-6;
+    for (let i = 1; i < sL.length; i++) if (sL[i] < sL[i - 1]) sL[i] = sL[i - 1];
+    for (let i = 1; i < sR.length; i++) if (sR[i] < sR[i - 1]) sR[i] = sR[i - 1] + 1e-9;
+    const uit = []; let i = 0, j = 0;
+    const tri = (a, b, c) => { if (Math.abs(G.oppervlak([a, b, c])) > 1e-9) uit.push([a, b, c]); };
+    while (i < L.length - 1 || j < R.length - 1) {
+      if (j === R.length - 1 || (i < L.length - 1 && sL[i + 1] <= sR[j + 1])) { tri(L[i], R[j], L[i + 1]); i++; }
+      else { tri(L[i], R[j], R[j + 1]); j++; }
+    }
+    return uit;
+  }
   const triangulate = poly => {
     const v2 = poly.map(p => new THREE.Vector2(p[0], p[1]));
     return THREE.ShapeUtils.triangulateShape(v2, []).map(t => t.map(i => poly[i]));
@@ -170,9 +192,11 @@ async function bouw(opties = {}) {
       const L = b === 0 ? kt.randL : kt.lijnen[b], R = b === nb - 1 ? kt.randR : kt.lijnen[b + 1];
       const capE = kt.knip.eind ? tussen(kt.knip.eind.doel, kt.knip.eind.punten[b], kt.knip.eind.punten[b + 1]) : [];
       const capB = kt.knip.begin ? tussen(kt.knip.begin.doel, kt.knip.begin.punten[b + 1], kt.knip.begin.punten[b]) : [];
-      const poly = [...L, ...capE, ...R.slice().reverse(), ...capB];
       const band = kt.banden[b];
-      for (const tri of G.knip(triangulate(poly), 10)) alleWegdek.push({ tri, y: band.y, band, keten: kt.id });
+      // met een kap (de rand van de doorgaande weg loopt hier krom) kan de kap hol of bol zijn: dan earcut op de hele band
+      // (zulke armen zijn kort); anders de rits
+      const tris = capB.length || capE.length ? G.knip(triangulate([...L, ...capE, ...R.slice().reverse(), ...capB]), 10) : G.knip(rits(kt.orig[b], kt.orig[b + 1], L, R, 0, 0), 10);
+      for (const tri of tris) alleWegdek.push({ tri, y: band.y, band, keten: kt.id });
       // stoeprand tussen banden met een ander peil
       if (b > 0 && kt.banden[b - 1].y !== band.y) {
         const l = kt.lijnen[b], hoog = Math.max(band.y, kt.banden[b - 1].y), laag = Math.min(band.y, kt.banden[b - 1].y);
@@ -195,7 +219,11 @@ async function bouw(opties = {}) {
       }
     }
   }
-  for (const p of pleinen.values()) for (const tri of G.knip(triangulate(p.rand), 10)) alleWegdek.push({ tri, y: PLEIN.y, band: PLEIN, plein: p.id });
+  // pleinen zijn hier rechthoeken met punten op de randen: waaier vanuit het midden (earcut laat bij punten op één lijn gaten)
+  for (const p of pleinen.values()) {
+    const m = p.rand.reduce((s, q) => [s[0] + q[0] / p.rand.length, s[1] + q[1] / p.rand.length], [0, 0]);
+    for (let i = 0; i < p.rand.length; i++) { const a = p.rand[i], b = p.rand[(i + 1) % p.rand.length]; if (G.len(G.sub(a, b)) > 1e-6) alleWegdek.push({ tri: [m, a, b], y: PLEIN.y, band: PLEIN, plein: p.id }); }
+  }
 
   // ------------------------------------------------------------------ bruggen (brugdek als extra span boven het water)
   const brugDelen = [];   // { quads: [[p00,p01,p11,p10,y0,y1]] } voor vloer en botsing
@@ -337,9 +365,11 @@ async function bouw(opties = {}) {
   const grondVert = (gb, p, y, k, t) => gb.vert(p[0], y, p[1], [0, 1, 0], k, t);
   const kleurCache = new Map(); const kl = h => { if (!kleurCache.has(h)) kleurCache.set(h, kleur(h)); return kleurCache.get(h); };
   // wegdek (hoogteverloop: AO 0,8 langs gevels zit al in de stoep-kleur, hier alleen de band)
+  // voor het vloer-raster: elke driehoek in elke chunk die hij raakt (randen van 2 m marge)
+  const raakt = (tri, lijst) => { const xs = tri.map(p => p[0]), zs = tri.map(p => p[1]); for (const c of per.values()) if (Math.max(...xs) >= c.x0 && Math.min(...xs) <= c.x0 + CH && Math.max(...zs) >= c.z0 && Math.min(...zs) <= c.z0 + CH) (c[lijst] || (c[lijst] = [])).push(lijst === 'wegdek' ? tri.w : tri); };
+  for (const w of alleWegdek) raakt(Object.assign(w.tri.slice(), { w }), 'wegdek');
   for (const w of alleWegdek) {
     const c = chunkOp(midTri(w.tri)); if (!c) continue;
-    c.wegdek.push(w);
     const g = c.grond.laag(w.band.laag), k = kl(w.band.kleur);
     const [a, b, d] = w.tri, n = [0, 1, 0];
     const ia = grondVert(g, a, w.y, k), ib = grondVert(g, b, w.y, k), id = grondVert(g, d, w.y, k);
@@ -373,13 +403,14 @@ async function bouw(opties = {}) {
       }
       g._idx(nb, nb + 1, nb + 2);
     }
-    for (const b of bruggen) for (const d of b.delen) { const c = chunkOp(G.lerp(d.p[0], d.p[2], .5)); if (c) c.brugdek.push(d); }
+    for (const b of bruggen) for (const d of b.delen) raakt(Object.assign(d.p.slice(0, 3), { d }), 'brugdekT');
+    for (const c of per.values()) c.brugdek = (c.brugdekT || []).map(t => t.d);
   }
   // water
   for (const [wi, w] of bron.water.entries()) {
     for (const tri of G.knip(triangulate(w.omtrek), 20)) {
+      raakt(tri, 'waterTris');
       const c = chunkOp(midTri(tri)); if (!c) continue;
-      c.waterTris.push(tri);
       const g = c.water, k = kl('#203a40'), [a, b, d] = tri, y = WATER[bron.water[wi].net] ?? WATER.noord;
       const ia = grondVert(g, a, y, k), ib = grondVert(g, b, y, k), id = grondVert(g, d, y, k);
       if (GB._voor([a[0], 0, a[1]], [b[0], 0, b[1]], [d[0], 0, d[1]], [0, 1, 0])) g._idx(ia, ib, id); else g._idx(ia, id, ib);
@@ -387,8 +418,8 @@ async function bouw(opties = {}) {
   }
   // tuinen in de blokken
   for (const blok of bron.blokken) for (const tri of G.knip(triangulate(blok._poly), 12)) {
+    raakt(tri, 'blokTris');
     const c = chunkOp(midTri(tri)); if (!c) continue;
-    c.blokTris.push(tri);
     const g = c.grond.laag(LAAG.tuin), k = kl(TUIN.kleur), [a, b, d] = tri;
     const ia = grondVert(g, a, TUIN.y, k), ib = grondVert(g, b, TUIN.y, k), id = grondVert(g, d, TUIN.y, k);
     if (GB._voor([a[0], 0, a[1]], [b[0], 0, b[1]], [d[0], 0, d[1]], [0, 1, 0])) g._idx(ia, ib, id); else g._idx(ia, id, ib);
@@ -442,7 +473,7 @@ async function bouw(opties = {}) {
     const e = (p, q, x, z) => (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]);
     const s = e(a, b, d[0], d[1]) > 0 ? 1 : -1;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const x = c.x0 + (i + .5) * CEL, z = c.z0 + (j + .5) * CEL;
+      const x = c.x0 + (i + .5) * CEL + 3.1e-6, z = c.z0 + (j + .5) * CEL + 2.7e-6;
       if (s * e(a, b, x, z) >= 0 && s * e(b, d, x, z) >= 0 && s * e(d, a, x, z) >= 0) f(j * NR + i, x, z);
     }
   }

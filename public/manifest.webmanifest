@@ -1,17 +1,19 @@
 {
   "name": "Onderwereld",
   "short_name": "Onderwereld",
-  "description": "Klim op van straatrat tot Peetvader.",
+  "description": "Je begint onder een brug en werkt je met klussen omhoog, in een verzonnen stad die lijkt op Amsterdam, Utrecht en Rotterdam.",
   "lang": "nl",
-  "start_url": "/game.html",
+  "dir": "ltr",
+  "id": "/game",
+  "start_url": "/game",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#08090b",
-  "theme_color": "#08090b",
+  "background_color": "#0E161B",
+  "theme_color": "#0E161B",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/merk-favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/merk-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/merk-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/merk-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

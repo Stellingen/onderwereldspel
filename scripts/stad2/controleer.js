@@ -45,7 +45,8 @@ async function controleer(w, { G, dwaal = true, dwaalBots = 200, dwaalStappen = 
       const j0 = Math.max(0, Math.floor((Math.min(...zs) - z0) / C)), j1 = Math.min(nz - 1, Math.floor((Math.max(...zs) - z0) / C));
       const [a, b, d] = tri, e = (p, q, x, z) => (q[0] - p[0]) * (z - p[1]) - (q[1] - p[1]) * (x - p[0]), s = e(a, b, d[0], d[1]) > 0 ? 1 : -1;
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const x = x0 + (i + .5) * C, z = z0 + (j + .5) * C;
+        // een klein scheef verschoven monsterpunt: nooit precies op een rand (anders telt een cel op de naad voor geen van beide)
+        const x = x0 + (i + .5) * C + 3.1e-6, z = z0 + (j + .5) * C + 2.7e-6;
         if (s * e(a, b, x, z) > 0 && s * e(b, d, x, z) > 0 && s * e(d, a, x, z) > 0) f(j * nx + i);
       }
     };
@@ -56,14 +57,17 @@ async function controleer(w, { G, dwaal = true, dwaalBots = 200, dwaalStappen = 
       const p = kt.pts, hw = kt.W / 2;
       for (let s = 1; s < p.length; s++) {
         const a = p[s - 1], b = p[s];
-        const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - hw - 1 - x0) / C)), i1 = Math.min(nx - 1, Math.floor((Math.max(a[0], b[0]) + hw + 1 - x0) / C));
-        const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - hw - 1 - z0) / C)), j1 = Math.min(nz - 1, Math.floor((Math.max(a[1], b[1]) + hw + 1 - z0) / C));
+        const ex = kt.W + 1, i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - ex - x0) / C)), i1 = Math.min(nx - 1, Math.floor((Math.max(a[0], b[0]) + ex - x0) / C));
+        const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - ex - z0) / C)), j1 = Math.min(nz - 1, Math.floor((Math.max(a[1], b[1]) + ex - z0) / C));
         for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
           const q = [x0 + (i + .5) * C, z0 + (j + .5) * C];
           const d = G.sub(b, a), l2 = d[0] * d[0] + d[1] * d[1], tr = ((q[0] - a[0]) * d[0] + (q[1] - a[1]) * d[1]) / l2;
-          if ((s === 1 && tr < 0) || (s === p.length - 1 && tr > 1)) { if ((s === 1 && tr > -TOL / Math.sqrt(l2)) || (s === p.length - 1 && tr < 1 + TOL / Math.sqrt(l2))) { if (!ideaal[j * nx + i]) ideaal[j * nx + i] = 2; } continue; }
-          const t = Math.max(0, Math.min(1, tr)), dist = Math.hypot(q[0] - a[0] - d[0] * t, q[1] - a[1] - d[1] * t), k = j * nx + i;
-          if (dist < hw - TOL) ideaal[k] = 1; else if (dist <= hw + TOL && ideaal[k] !== 1) ideaal[k] = 2;
+          // een geknipte arm loopt door tot de rand van wat hij raakt: daar geldt de strook ook achter de knoop (schuine aansluiting)
+          const L = Math.sqrt(l2), terugB = kt.knip.begin ? kt.W / L : 0, terugE = kt.knip.eind ? kt.W / L : 0;
+          if ((s === 1 && tr < -terugB) || (s === p.length - 1 && tr > 1 + terugE)) { if ((s === 1 && tr > -TOL / Math.sqrt(l2)) || (s === p.length - 1 && tr < 1 + TOL / Math.sqrt(l2))) { if (!ideaal[j * nx + i]) ideaal[j * nx + i] = 2; } continue; }
+          const t = (s === 1 && tr < 0) || (s === p.length - 1 && tr > 1) ? tr : Math.max(0, Math.min(1, tr)), dist = Math.hypot(q[0] - a[0] - d[0] * t, q[1] - a[1] - d[1] * t), k = j * nx + i;
+          const achter = (s === 1 && tr < 0) || (s === p.length - 1 && tr > 1);   // achter de knoop van een geknipte arm: niet toetsen
+          if (dist < hw - TOL && !achter) ideaal[k] = 1; else if (dist <= hw + TOL && ideaal[k] !== 1) ideaal[k] = 2;
         }
       }
     }
@@ -78,9 +82,9 @@ async function controleer(w, { G, dwaal = true, dwaalBots = 200, dwaalStappen = 
     }
     let gaten = 0, dubbel = 0, buiten = 0, cellen = 0, eerste = [];
     for (let k = 0; k < tel.length; k++) {
-      if (tel[k] > 1) { dubbel++; if (eerste.length < 5) eerste.push(['dubbel', x0 + (k % nx + .5) * C, z0 + (Math.floor(k / nx) + .5) * C]); }
-      if (ideaal[k] === 1) { cellen++; if (tel[k] === 0) { gaten++; if (eerste.length < 5) eerste.push(['gat', x0 + (k % nx + .5) * C, z0 + (Math.floor(k / nx) + .5) * C]); } }
-      else if (ideaal[k] === 0 && tel[k] > 0) { buiten++; if (eerste.length < 5) eerste.push(['buiten', x0 + (k % nx + .5) * C, z0 + (Math.floor(k / nx) + .5) * C]); }
+      if (tel[k] > 1) { dubbel++; if (eerste.length < 25) eerste.push(['dubbel', x0 + (k % nx + .5) * C, z0 + (Math.floor(k / nx) + .5) * C]); }
+      if (ideaal[k] === 1) { cellen++; if (tel[k] === 0) { gaten++; if (eerste.length < 25) eerste.push(['gat', x0 + (k % nx + .5) * C, z0 + (Math.floor(k / nx) + .5) * C]); } }
+      else if (ideaal[k] === 0 && tel[k] > 0) { buiten++; if (eerste.length < 25) eerste.push(['buiten', x0 + (k % nx + .5) * C, z0 + (Math.floor(k / nx) + .5) * C]); }
     }
     samenvatting.gatentest = { cellen, gaten, dubbel, buiten };
     if (gaten || dubbel || buiten) fouten.push(`gatentest wegdek: ${gaten} gaten, ${dubbel} dubbel, ${buiten} buiten de strook (eerste: ${JSON.stringify(eerste.map(e => [e[0], +e[1].toFixed(2), +e[2].toFixed(2)]))})`);
@@ -112,7 +116,7 @@ async function controleer(w, { G, dwaal = true, dwaalBots = 200, dwaalStappen = 
       }
     }
     let los = 0, totaal = 0, eerste = [];
-    for (let q = 0; q < 2; q++) for (let k = 0; k < nx * nz; k++) if (!Number.isNaN(H[q][k])) { totaal++; if (!bezocht[q][k]) { los++; if (eerste.length < 4) eerste.push([+(x0 + (k % nx + .5) * CE).toFixed(1), +(z0 + (Math.floor(k / nx) + .5) * CE).toFixed(1), q]); } }
+    for (let q = 0; q < 2; q++) for (let k = 0; k < nx * nz; k++) if (!Number.isNaN(H[q][k])) { totaal++; if (!bezocht[q][k]) { los++; if (eerste.length < 4 || (k % 977 === 0 && eerste.length < 40)) eerste.push([+(x0 + (k % nx + .5) * CE).toFixed(1), +(z0 + (Math.floor(k / nx) + .5) * CE).toFixed(1), q]); } }
     samenvatting.bereik = { loopbaar: totaal, bereikt: n, los };
     if (los) fouten.push(`${los} loopbare cellen (van ${totaal}) niet bereikbaar vanaf de start, bijvoorbeeld ${JSON.stringify(eerste)}`);
   }
@@ -120,9 +124,11 @@ async function controleer(w, { G, dwaal = true, dwaalBots = 200, dwaalStappen = 
   // ---- deuren, gevelregel, doorvaart
   {
     let slecht = 0, n = 0;
+    const bd = maakBotsing({ vloer }); for (const a of aData.values()) bd.zetChunk(sleutel(a.cx, a.cz), { ...a });
     for (const c of per.values()) for (const d of c.deuren) {
-      n++; const s = vloer.span(d.x, d.z, 0.12, 0.5);
-      if (!s || s.ruimte < 4.5) { slecht++; if (slecht <= 3) waarsch.push(`deur op (${d.x.toFixed(1)}, ${d.z.toFixed(1)}) ${s ? 'ruimte ' + s.ruimte / 10 + ' m' : 'zonder vloer'}`); }
+      if (d.x < gebied.cx[0] * 128 || d.x >= (gebied.cx[1] + 1) * 128 || d.z < gebied.cz[0] * 128 || d.z >= (gebied.cz[1] + 1) * 128) continue;   // deur net buiten het gebied
+      n++; const s = vloer.span(d.x, d.z, 0.12, 0.5), ruimte = bd.afstand(d.x, d.z, 0, 1.8);
+      if (!s || ruimte < 0.45) { slecht++; if (slecht <= 3) waarsch.push(`deur op (${d.x.toFixed(1)}, ${d.z.toFixed(1)}) ${s ? 'ruimte ' + ruimte.toFixed(2) + ' m' : 'zonder vloer'}`); }
     }
     samenvatting.deuren = { n, slecht };
     if (slecht) fouten.push(`${slecht} van ${n} deuren niet op een loopbare plek met ruimte ≥ 0,5 m`);

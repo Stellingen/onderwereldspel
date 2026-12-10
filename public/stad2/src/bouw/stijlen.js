@@ -24,11 +24,11 @@ export const PROFIELEN = {
   'steeg': { banden: [{ soort: 'steeg', b: 3.0, y: 0, laag: LAAG.klinker, kleur: '#7a675c' }],
     props: [{ soort: 'lantaarn-gevel', d: 0.3, om: 16, vrij: 3, licht: true }] },
   'stationsrak': { banden: [
-    { soort: 'stoep', b: 5.0, y: 0.12, laag: LAAG.tegel, kleur: '#d2cabd' },
+    { soort: 'stoep', b: 5.25, y: 0.12, laag: LAAG.tegel, kleur: '#d2cabd' },
     { soort: 'rijbaan', b: 7.5, y: 0, laag: LAAG.asfalt, kleur: '#4a4a4e' },
     { soort: 'rijbaan', b: 1.5, y: 0.15, laag: LAAG.klinker, kleur: '#8a6a5c' },
     { soort: 'rijbaan', b: 7.5, y: 0, laag: LAAG.asfalt, kleur: '#4a4a4e' },
-    { soort: 'stoep', b: 5.0, y: 0.12, laag: LAAG.tegel, kleur: '#d2cabd' }],
+    { soort: 'stoep', b: 5.25, y: 0.12, laag: LAAG.tegel, kleur: '#d2cabd' }],
     props: [{ soort: 'lantaarn-ams', d: 4.4, om: 18, vrij: 3, licht: true }, { soort: 'boom-iep', d: 3.4, om: 12, vrij: 4 }] },
   'stationskade': { banden: [
     { soort: 'stoep', b: 4.0, y: 0.12, laag: LAAG.tegel, kleur: '#d2cabd' },

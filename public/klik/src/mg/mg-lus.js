@@ -20,6 +20,7 @@
  * De logica (`maak(ctx, opties) → {stap(dt), invoer(ev), staat()}`) raakt geen DOM en geen canvas.
  * ev = { id, actie, waarde, t, t_ruw, geleden, bron: 'toets'|'tik'|'muis', los, x, y }.
  */
+// tekst-check: uitzondering-bestand plaatshouder foutmelding voor ontwikkelaars, geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG = w.MG || {};

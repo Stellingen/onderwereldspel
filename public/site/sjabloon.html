@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl" data-tab="{{TAB}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITEL}}</title>
+<meta name="description" content="{{BESCHRIJVING}}">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta name="robots" content="{{ROBOTS}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:site_name" content="Onderwereld">
+<meta property="og:title" content="{{OG_TITEL}}">
+<meta property="og:description" content="{{BESCHRIJVING}}">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta property="og:image:alt" content="{{OG_ALT}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E161B">
+<link rel="preload" href="/fonts/bitter-nl-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>{{KERN}}</style>
+<link rel="stylesheet" href="{{SITE_CSS}}" media="print" data-site-css>
+<noscript><link rel="stylesheet" href="{{SITE_CSS}}"></noscript>
+<script src="{{SITE_JS}}" defer></script>
+<link rel="icon" href="{{ASSET:/icons/merk-favicon.svg}}" type="image/svg+xml">
+<link rel="icon" href="{{ASSET:/icons/merk-favicon.ico}}" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ASSET:/icons/merk-180.png}}">
+<link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<a class="naar-inhoud" href="#inhoud">{{NAAR_INHOUD}}</a>
+{{SPRITE}}
+<header class="kop" data-kop>
+<div class="kop__rij">
+<a class="kop__merk" href="/" aria-label="{{MERK_LINK}}"><svg class="woordmerk woordmerk--klein" aria-hidden="true" focusable="false"><use href="#logo-woord-klein"/></svg><svg class="woordmerk woordmerk--groot" aria-hidden="true" focusable="false"><use href="#logo-woord"/></svg><span class="kop__onder">{{ONDERTITEL}}</span></a>
+{{TABBALK}}
+<div class="kop__acties" data-acties>
+<a class="kop__inloggen" href="/inloggen" data-uit>{{INLOGGEN}}</a><a class="knop knop--messing kop__speel" href="/registreren" data-uit>{{SPEEL}}</a>
+<a class="kop__inloggen" href="/account" data-in hidden data-naam></a><a class="knop knop--messing kop__speel" href="/game" data-in hidden>{{VERDER}}</a>
+</div>
+</div>
+</header>
+<main id="inhoud" tabindex="-1">
+{{MAIN}}
+</main>
+<footer class="voet">
+{{VOET}}
+</footer>
+</body>
+</html>

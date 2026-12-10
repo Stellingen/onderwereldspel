@@ -17,6 +17,7 @@
  *     doek.meet(p90)     doekstap omlaag als het moet; geeft true bij een stap
  *     doek.pixels()      {breed, hoog, dpr} van het canvas in apparaatpixels
  */
+// tekst-check: uitzondering-bestand minteken css-waarde translate(-50%), geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG = w.MG || {};

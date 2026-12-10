@@ -24,12 +24,12 @@
 
   const BEGRIPPEN = {
     energie: { titel: 'Energie', tekst: ['Elke klus kost energie.', 'Je tank vult vanzelf weer bij, ook als je niet speelt.', 'Met een opkikker of wat rust gaat het sneller.'] },
-    wachttijd: { titel: 'Wachttijd', tekst: ['Na een klus staat die klus even op wacht.', 'Kies zolang een andere klus; de tijd loopt door als je weg bent.'] },
+    wachttijd: { titel: 'Wachttijd', tekst: ['Na een klus staat die klus even op wacht.', 'Kies zolang een andere klus. De tijd loopt ook door als je weg bent.'] },
     kans: { titel: 'Kans', tekst: ['De kans zegt hoe vaak een klus lukt.', 'Speel je het spel goed, dan gaat je kans omhoog.', 'Mislukt het, dan krijg je een boete of cel.'] },
     hitte: { titel: 'Hitte en sterren', tekst: ['Hitte zegt hoe hard de politie je zoekt. Vijf bolletjes is een klopjacht.', 'Hitte zakt vanzelf. Met meer sterren word je sneller opgepakt.'] },
     zwart: { titel: 'Zwart geld', tekst: ['Zwart geld verdien je met klussen.', 'Op de bank kan het pas als je het hebt witgewassen.'] },
     wit: { titel: 'Wit geld', tekst: ['Wit geld staat op je bank.', 'Wat op de bank staat, raak je niet kwijt als je wordt opgepakt.'] },
-    bajes: { titel: 'De bajes', tekst: ['Word je opgepakt, dan zit je een tijdje in de bajes.', 'Je kunt borg betalen of proberen te ontsnappen. Geld, Casino en Jij werken gewoon door.'] }
+    bajes: { titel: 'De bajes', tekst: ['Word je opgepakt, dan zit je een tijdje in de bajes.', 'Je kunt borg betalen of proberen te ontsnappen. De rest van het spel werkt gewoon door.'] }
   };
 
   const ui = () => (w.S && w.S.ui ? w.S.ui : null);

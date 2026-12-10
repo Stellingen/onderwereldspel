@@ -54,7 +54,7 @@
 
   MG.registreer('proef', {
     titel: 'Proefspel',
-    uitleg: { tekst: 'Druk als de naald de witte streep raakt.', toetsen: [['Spatie, Enter of tik', 'drukken'], ['Escape of P', 'pauze']] },
+    uitleg: { tekst: 'Druk als de naald de witte streep raakt.', toetsen: [['Spatie of tik', 'drukken'], ['Escape of P', 'pauze']] },
     soort: 'timing',
     tabel: 'sneak',
     doek: { breed: B, hoog: H },

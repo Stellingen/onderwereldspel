@@ -290,7 +290,7 @@ async function tik(db, nu, opt = {}) {
               else if (e.soort === 'gerucht') nieuws.push({ fonds: x.f.id, sector: x.f.sector, kop: 'Gerucht: ' + F.kop(x.f, e.j, Math.floor(Z.u() * 6)), bp: Math.round(e.j * M.GERUCHT_DEEL * 1e4), soort: 'gerucht', t: ts });
               else if (e.soort === 'uitslag') nieuws.push({ fonds: x.f.id, sector: x.f.sector, kop: x.f.naam + (e.waar ? ': het gerucht klopt' : ': het gerucht klopt niet'), bp: e.waar ? Math.round(e.j * 1e4) : 0, soort: 'feit', t: ts });
               else if (e.soort === 'crash') nieuws.push({ fonds: x.f.id, sector: 'meme', kop: F.kop(x.f, -1, Math.floor(Z.u() * 6)), bp: Math.round(e.j * 1e4), soort: 'feit', t: ts });
-              else if (e.soort === 'van_de_beurs') nieuws.push({ fonds: x.f.id, sector: 'meme', kop: x.f.naam + ' gaat van de beurs. Verkopen kan nog.', bp: 0, soort: 'feit', t: ts });
+              else if (e.soort === 'van_de_beurs') nieuws.push({ fonds: x.f.id, sector: 'meme', kop: x.f.naam + ' gaat van de beurs, maar verkopen kan nog', bp: 0, soort: 'feit', t: ts });
             }
             x.P = prijsVan(x.f, x.s);
             // splitsing 10:1 als de prijs 10× de start haalt
@@ -357,8 +357,11 @@ async function tik(db, nu, opt = {}) {
       });
       wissels = res.wissels;
       uit = { gedraaid: true, stappen: res.stappen, nieuws: res.nieuws, dividend: 0 };
-      // oude koersen opruimen (klein stuk per tik)
-      await c.query("DELETE FROM markt_koers WHERE res = '1m' AND t < ? LIMIT 20000", [new Date(nu - M.BEWAAR_1M_MS)]);
+      // oude koersen opruimen (in stukken; na een lange stilstand kan het meer zijn)
+      for (let r = 0; r < 20; r++) {
+        const [weg] = await c.query("DELETE FROM markt_koers WHERE res = '1m' AND t < ? LIMIT 20000", [new Date(nu - M.BEWAAR_1M_MS)]);
+        if (weg.affectedRows < 20000) break;
+      }
       await c.query("DELETE FROM markt_koers WHERE res = '15m' AND t < ? LIMIT 20000", [new Date(nu - M.BEWAAR_15M_MS)]);
     } finally {
       await c.query("SELECT RELEASE_LOCK('ow_markt')");
@@ -440,7 +443,19 @@ async function huidig(q) {
  * vanafRang, gesloten, verlies7}], nieuws: [{id, t, fonds, sector, kop, soort}], volgende_tik }.
  * Alleen koersen en nieuws met een tijd tot en met nu.
  */
+// Eén antwoord per tik voor iedereen: hooguit één berekening per minuut per database, ook met duizend spelers.
+const OVERZICHT = new WeakMap();
 async function overzicht(q, nu) {
+  const kv = await leesKv(q);
+  const vak = (kv ? kv.t : 0) + ':' + Math.floor(nu / tikMs());
+  const oud = OVERZICHT.get(q);
+  if (oud && oud.vak === vak) return Object.assign({}, await oud.p, { nu });
+  const p = maakOverzicht(q, nu);
+  OVERZICHT.set(q, { vak, p });
+  try { return Object.assign({}, await p, { nu }); } catch (e) { OVERZICHT.delete(q); throw e; }
+}
+
+async function maakOverzicht(q, nu) {
   const TIK = tikMs();
   const rijenNu = (await huidig(q)).filter(r => Number(r.actief) === 1 || ms(r.gesloten_op) >= nu - DAG);
   const gisteren = await rijen(q, `SELECT k.fonds_id, k.prijs FROM markt_koers k
