@@ -6,53 +6,43 @@ Maten in meters, mens 1,80 m, deur 2,10 × 1,00 m, verdieping 3,05 m (engine 04 
 
 ## 1. Wat de beste praktijk is
 
-1. **Bouwdozen met harde maatregels.** Bethesda maakte met zeven bouwdozen meer dan 400 binnenruimtes voor Skyrim. De regels die
-   dat mogelijk maakten: elk stuk binnen een vaste voetafdruk, voetafdrukken die veelvouden van elkaar zijn, één deurmaat in alle
-   dozen, de smalste doorgang minstens twee personages breed, eerst "werkend maar lelijk" en pas later mooi, en nee zeggen tegen
-   lapstukken. Herhaling valt bij kleine spullen eerder op dan bij muren, dus de identiteit van een ruimte zit in aankleding en
-   licht, niet in de plattegrond. Bronnen: [Skyrim's Modular Approach to Level Design](https://gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design),
+1. **Bouwdozen met harde maatregels.** Bethesda maakte met zeven bouwdozen meer dan 400 binnenruimtes voor Skyrim: vaste
+   voetafdrukken die veelvouden van elkaar zijn, één deurmaat, smalste doorgang twee personages breed, eerst "werkend maar lelijk",
+   nee tegen lapstukken. Herhaling valt bij kleine spullen eerder op dan bij muren: identiteit zit in aankleding en licht.
+   [Skyrim's Modular Approach to Level Design](https://gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design),
    [Building huge open worlds: modularity, kits, art fatigue](https://80.lv/articles/building-huge-open-worlds-modularity-kits-art-fatigue).
-2. **Laden verstoppen achter een sluis.** Spellen zonder laadscherm laten je eerst een kleine tussenruimte in (portiek, lift, sas):
-   achter je gaat iets dicht, het oude deel gaat uit het geheugen, en de uitgang naar het nieuwe deel opent pas als dat klaar is.
-   Kleine handelingen (deur openduwen, een paar stappen) kopen de tijd. Bron: [Creative airlocking: streaming in action games](https://www.mapcore.org/articles/development/creative-airlocking-streaming-in-action-games-r87),
+2. **Laden verstoppen achter een sluis.** Eerst een kleine tussenruimte (portiek, lift, sas); de uitgang naar het nieuwe deel
+   opent pas als dat klaar is; kleine handelingen kopen tijd.
+   [Creative airlocking: streaming in action games](https://www.mapcore.org/articles/development/creative-airlocking-streaming-in-action-games-r87),
    [Elevators That Mask Loading Times](https://giantbomb.com/wiki/Concepts/Elevators_That_Mask_Loading_Times).
-3. **Camera binnen.** De bekende fouten zijn stuiteren tegen muren, zicht dat geblokkeerd wordt en een schoudercamera die
-   deuropeningen lastig maakt. Wat werkt: geometrie dicht bij de camera wegditheren in plaats van de camera te laten botsen, opnieuw
-   centreren bij een deur, vaste camerastandpunten waar de ruimte te krap is, en een camera die nooit achter een dichte deur blijft
-   hangen. Bronnen: [Third person camera: common problems and solutions](https://www.gamedeveloper.com/design/third-person-camera-view-in-games-a-record-of-the-most-common-problems-in-modern-games-solutions-taken-from-new-and-retro-games),
+3. **Camera binnen.** Bekende fouten: stuiteren tegen muren, geblokkeerd zicht, schoudercamera die deuropeningen lastig maakt.
+   Wat werkt: geometrie bij de camera wegditheren in plaats van botsen, opnieuw centreren bij een deur, vaste standpunten waar het
+   te krap is, nooit achter een dichte deur blijven hangen.
+   [Third person camera: common problems and solutions](https://www.gamedeveloper.com/design/third-person-camera-view-in-games-a-record-of-the-most-common-problems-in-modern-games-solutions-taken-from-new-and-retro-games),
    [Real-time cameras: navigation and occlusion](https://gamedeveloper.com/design/real-time-cameras---navigation-and-occlusion).
-4. **Interface in de wereld, met maat.** Een scherm in de wereld trekt de speler minder uit het spel, maar te veel ervan maakt het
-   onleesbaar. Dead Space laat drie à vier dingen tegelijk zien, en Risk of Rain 2 houdt naast de wereld een gewone lijst aan voor
-   wie die nodig heeft. Advies: laat de handeling zich in de wereld afspelen en zet de cijfers in één rustig paneel. Bronnen:
+4. **Interface in de wereld, met maat.** Minder uit het spel getrokken, maar te veel wordt onleesbaar (Dead Space: drie à vier
+   dingen tegelijk; Risk of Rain 2 houdt een gewone lijst ernaast). Dus: de handeling in de wereld, de cijfers in één rustig paneel.
    [User interface design in video games](https://gamedeveloper.com/design/user-interface-design-in-video-games),
    [The diegetic dilemma](https://indieklem.substack.com/p/19-the-diegetic-dilemma-benefits).
-5. **Passen op je eigen personage.** Animal Crossing New Horizons heeft een paskamer waarin je ook stukken kunt passen en kopen die
-   niet in het rek hangen. Er hangt maar weinig per dag, en de catalogus zit achter de paskamer. GTA IV liet je naar het rek lopen
-   om iets te passen, San Andreas liet je in de paskamer doorbladeren, en in San Andreas leverde een outfit respect op. Bronnen:
+5. **Passen op je eigen personage.** Animal Crossing NH: weinig per dag in het rek, in de paskamer ook de rest passen en kopen.
+   GTA IV: naar het rek lopen om te passen; San Andreas: een outfit levert respect op.
    [Able Sisters (Nookipedia)](https://nookipedia.com/wiki/Able_Sisters), [How GTA created the blueprint for virtual fashion](https://hypebeast.com/2023/12/grand-theft-auto-virtual-fashion-legacy-lookback).
-6. **Woning die meegroeit.** In Stardew Valley krijgt het huis per uitbreiding een vaste nieuwe functie (keuken met koelkast als
-   opslag, kinderkamer, kelder met vaten). Vloer, behang en meubels zijn per kamer vrij te kiezen. Wat telt is dus vaste
-   functieplekken plus vrije aankleding. Bron: [Farmhouse (Stardew Valley Wiki)](https://wiki.stardewvalley.net/Farmhouse).
+6. **Woning die meegroeit.** Stardew Valley: elke uitbreiding een vaste functie (keuken met koelkast als opslag, kelder), vloer en
+   behang per kamer vrij. Vaste functieplekken plus vrije aankleding. [Farmhouse (Stardew Valley Wiki)](https://wiki.stardewvalley.net/Farmhouse).
 
 ## 2. Toets
 
 **Huidige code (`stad-binnen.js`, `stad-interieur.js`): het idee is goed, de vorm schaalt niet.**
-- Goed: de irisovergang rond je eigen poppetje, waarbij je echt de deur in loopt en binnen een paar stappen de kamer in zet
-  (`stad-binnen.js:134-170`). Ook goed: het interieur wordt pas gebouwd terwijl het beeld zwart is (`:158`), muren aan de kant van de
-  camera zakken weg in de bovenstand (`:263-266`), de camera draait in krappe ruimtes zelf naar de vrije kant (`:235`), het poppetje
-  verdwijnt als de camera erin zit (`:242`), elk interieur heeft actieplekken (`spot`, `plek`, `verstop`) en er zijn toestanden zoals
-  het feest in Sahara (`stad-interieur.js:182-197`). Al deze ideeën gaan mee naar `spel/binnen.js`.
-- Fout of zwak:
-  - Elk interieur is 60 tot 140 regels handgeschreven blokjescode (`stad-interieur.js:59-213`). Voor 60 ruimtes kan dat niet.
-  - Het bouwen gebeurt in één keer op de hoofdthread (`build`, `:54`). Op een telefoon blijft het scherm dan zwart.
-  - Interieurs staan in dezelfde scène op x ≥ 5000 en de stad wordt verborgen door alle kinderen van de scène af te lopen
-    (`hideOutside`, `:148`). Dat is breekbaar.
-  - De deuren worden elke 3 s opnieuw gezocht (`:276`).
-  - `hoger` tilt plafonds 0,6-1,0 m op omdat de poppetjes "ruim 2,7 m" zijn (`:57-60`). De ruimtes zelf zijn ook opgeblazen
-    (Sahara 26 × 36, de flat 19 × 16). Bij mens 1,80 m gaat alles maal ±0,67 en vervalt `hoger`.
-  - Lichtsterkte wordt met de hand vermenigvuldigd (`LMUL`, `:17`).
-- In de stad zelf opent een deur nog het scherm van het klikspel over de wereld (`stad-ui.js:120-135`), met "Hier is nog niets te
-  doen". Dat moet helemaal weg.
+- Goed (gaat mee naar `spel/binnen.js`): irisovergang rond je poppetje, je loopt de deur in en zet binnen nog een paar stappen
+  (`stad-binnen.js:134-170`); bouwen terwijl het beeld zwart is (`:158`); muren aan de camerakant zakken weg in de bovenstand
+  (`:263-266`); camera draait in krappe ruimtes zelf naar de vrije kant (`:235`); poppetje verdwijnt als de camera erin zit (`:242`);
+  actieplekken (`spot`, `plek`, `verstop`); toestanden zoals het feest in Sahara (`stad-interieur.js:182-197`).
+- Fout of zwak: elk interieur is 60-140 regels handgeschreven blokjescode (`stad-interieur.js:59-213`), voor 60 ruimtes onhaalbaar;
+  bouwen in één keer op de hoofdthread (`build`, `:54`), op een telefoon lang zwart; interieurs op x ≥ 5000 in de stadsscène,
+  de stad verborgen door alle scènekinderen af te lopen (`hideOutside`, `:148`); deuren elke 3 s opnieuw gezocht (`:276`);
+  `hoger` tilt plafonds 0,6-1,0 m op omdat de poppetjes "ruim 2,7 m" zijn (`:57-60`) en de ruimtes zijn mee opgeblazen (Sahara
+  26 × 36, flat 19 × 16): bij mens 1,80 m alles maal ±0,67 en `hoger` weg; licht met de hand vermenigvuldigd (`LMUL`, `:17`).
+- In de stad opent een deur nog het klikspelscherm over de wereld, met "Hier is nog niets te doen" (`stad-ui.js:120-135`).
 
 **Concept 05 en 04: goede richting, maar de getallen kloppen niet met elkaar.**
 - Goed: de soorten B, H en –; een dichte deur zegt waarom; HR-deuren met een blik door het raam en zonder verkooppraat; het paneel
@@ -269,7 +259,7 @@ catalogus; de zeven dozen uit 05 §12; voorladen op 25 m, de poppenhuiscamera en
    tellingen in 04 §9.1 en 05 §2 en §13.1. Risico: elke bouwer rekent met een ander getal; bij de lancering staan er deuren met
    "Even geduld" of klussen zonder plek (avondwinkel, internetcafé).
 3. **Eerst de bouwdoos en de voorbeeldpagina, dan pas interieurs.** Advies: maten uit 3.7 vastzetten en dan 20 bd voor dozen,
-   catalogus en voorbeeldpagina, met Het Gat, Onderbank en woning S als proef (de volgorde van 04 §bouwvolgorde 8). Risico: elk interieur
+   catalogus en voorbeeldpagina, met Het Gat, Onderbank en woning S als proef (bouwvolgorde 04, stap 8). Risico: elk interieur
    wordt handwerk zoals nu (60-140 regels), en een maat later aanpassen breekt alles wat al gebouwd is.
 4. **Zes HR-achterkamers in VIP-gebouwen.** Advies: ja, samen 3 bd. Risico: zonder deze kamers ziet VIP het verschil alleen op
    plekken waar hij nooit komt, en dan is High roller voor weinig extra geld (brief punt 9) niet zichtbaar.
