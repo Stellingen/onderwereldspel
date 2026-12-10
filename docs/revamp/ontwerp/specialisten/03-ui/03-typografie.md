@@ -215,32 +215,28 @@ kosten en prijzen naar boven, verschillen en buit gewoon afronden. Dezelfde rich
 
 ```js
 // kern/geld.js, de enige plek waar € in de code staat (test: geen '€' of toLocaleString in andere bestanden)
-const NF0 = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 });
+const NB = '\u00A0', MIN = '\u2212', NF = [0, 1, 2].map(d =>
+  new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 0, maximumFractionDigits: d }));
 const NF2 = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const NB = ' ', MIN = '−';
 const rond = { bezit: Math.floor, kosten: Math.ceil, gewoon: Math.round };
-function kortGetal(a, richting, cijfers) {        // a ≥ 1e6; 3 (krap) of 2 (heel krap) significante cijfers
-  const [d, eh] = a >= 1e9 ? [1e9, 'mld'] : [1e6, 'mln'];
-  const v = a / d, dec = Math.max(0, cijfers - String(Math.floor(v)).length);
-  const f = 10 ** dec, w = rond[richting](v * f) / f;
-  return w.toLocaleString('nl-NL', { maximumFractionDigits: dec }) + NB + eh;
+function kort(a, r, cijfers) {          // a >= 1e6; cijfers = 3 (krap) of 2 (heel krap); rekent in hele stappen, geen 1,15*100-fout
+  const d = a >= 1e9 ? 1e9 : 1e6, dec = Math.max(0, cijfers - String(Math.floor(a / d)).length), stap = d / 10 ** dec;
+  return NF[dec].format(rond[r](a / stap) * stap / d) + NB + (d === 1e9 ? 'mld' : 'mln');
 }
-OW.geld = {
-  // opts: {soort:'bezit'|'kosten'|'gewoon', ruimte:'ruim'|'krap'|'heelkrap', teken:false, centen:false}
+OW.geld = {  // o: {soort:'bezit'|'kosten'|'gewoon', ruimte:'ruim'|'krap'|'heelkrap', teken, centen}
   tekst(n, o = {}) {
-    const r = o.soort || 'gewoon', a = Math.abs(n), sg = n < 0 ? MIN : (o.teken && n > 0 ? '+' : '');
-    if (o.centen) return sg + '€' + NB + NF2.format(a);
-    const heel = rond[r](a);
-    let g = NF0.format(heel);
-    if (o.ruimte === 'krap' && heel >= 1e6) g = kortGetal(a, r, 3);
-    if (o.ruimte === 'heelkrap') g = heel >= 1e6 ? kortGetal(a, r, 2) : heel >= 1e4 ? rond[r](a / 1e3) + 'K' : g;
+    const r = o.soort || 'gewoon', a = Math.abs(n), h = rond[r](a), sg = n < 0 ? MIN : o.teken && n > 0 ? '+' : '';
+    const g = o.centen ? NF2.format(a)
+      : h >= 1e6 && o.ruimte === 'krap' ? kort(a, r, 3)
+      : o.ruimte === 'heelkrap' ? (h >= 1e6 ? kort(a, r, 2) : h >= 1e4 ? NF[0].format(rond[r](a / 1e3)) + 'K' : NF[0].format(h))
+      : NF[0].format(h);
     return sg + '€' + NB + g;
   },
-  html(n, o) { /* <data class="getal" value=n title=voluit>tekst</data> + .vh voluit als afgekort */ },
+  html(n, o) { /* <data class="getal" value=n title=voluit>tekst</data>, plus .vh met voluit als afgekort */ },
 };
 ```
 Tests (`node:test`): 0 → `€ 0`; 12450 → `€ 12.450`; −1200 met teken → `−€ 1.200`; 1249999 bezit krap → `€ 1,24 mln`;
-1240001 kosten krap → `€ 1,25 mln`; 404e6 krap → `€ 404 mln`; 4,99 centen → `€ 4,99`; er staat geen U+0020 tussen €
+1240001 kosten krap → `€ 1,25 mln`; 1150000 krap → `€ 1,15 mln`; 404e6 krap → `€ 404 mln`; 4,99 centen → `€ 4,99`; er staat geen U+0020 tussen €
 en getal.
 
 ## 4. Wat eruit kan en wat moet blijven
