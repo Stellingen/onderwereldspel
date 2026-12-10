@@ -249,8 +249,8 @@ function renderStart(h) {
   const kaarten = s.menukaart.kaarten.map(kt => {
     const prijs = h.html(kt.prijs);
     if (!prijs) return '';
-    return `<li class="kaart kaart--${kt.tier}"><p class="kaart__kop">${h.esc(kt.kop)}<span class="kaart__maat">${h.esc(kt.maat)}</span>` +
-      `${kt.label ? `<span class="kaart__label">${h.esc(kt.label)}</span>` : ''}</p><p class="kaart__prijs">${prijs}</p>` +
+    return `<li class="kaart kaart--${kt.tier}"><p class="kaart__kop">${h.esc(kt.kop)} <span class="kaart__maat">${h.esc(kt.maat)}</span>` +
+      `${kt.label ? ` <span class="kaart__label">${h.esc(kt.label)}</span>` : ''}</p><p class="kaart__prijs">${prijs}</p>` +
       `<p class="kaart__tekst">${h.html(kt.tekst)}</p></li>`;
   }).join('');
   delen.push(h.blok('lidmaatschap', `<h2>${h.esc(k.tabbalk.tabs[6])}</h2><ul class="kaarten kaarten--kort">${kaarten}</ul>` +

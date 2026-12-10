@@ -77,7 +77,7 @@ test('kies, drempel en schud', () => {
     const a = r2.schud(52, 52);
     assert.deepEqual(a.slice().sort((x, y) => x - y), [...Array(52).keys()]);
   }
-  assert.throws(() => R.stroom(R.lijstBron([0])).kies([1, 1], 3), e => e.code === 'kies' || e.code === 'bron_op');
+  assert.throws(() => R.stroom(R.lijstBron([2])).kies([1, 1], 3), e => e.code === 'kies');
 });
 
 test('de luie schoen trekt dezelfde kaarten als schud(n, k)', () => {

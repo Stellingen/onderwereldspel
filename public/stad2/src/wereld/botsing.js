@@ -105,7 +105,7 @@ export function maakBotsing({ vloer = null } = {}) {
       for (let i = 0; i < n; i++) {
         const x0 = a.x, z0 = a.z;
         a.x += dx / n; a.z += dz / n;
-        for (let k = 0; k < 3; k++) { if (!duw(a)) break; geraakt = true; }
+        for (let k = 0; k < 5; k++) { if (!duw(a)) break; geraakt = true; }
         if (!magStaan(a)) {
           // glijden langs de rand van de vloer: eerst alleen x, dan alleen z, anders blijven staan
           geraakt = true;

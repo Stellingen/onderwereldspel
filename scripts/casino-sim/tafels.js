@@ -146,6 +146,14 @@ function telHanden() {
   for (h[0] = 0; h[0] < 52; h[0]++) for (h[1] = h[0] + 1; h[1] < 52; h[1]++) for (h[2] = h[1] + 1; h[2] < 52; h[2]++) for (h[3] = h[2] + 1; h[3] < 52; h[3]++) for (h[4] = h[3] + 1; h[4] < 52; h[4]++) tel[POKER.waardeer(h) >> 20]++;
   return tel;
 }
+// alle 133.784.560 handen van 7 kaarten (alleen in de lanceringsrun, ±1 minuut)
+function telHanden7() {
+  const tel = new Array(10).fill(0), h = [0, 0, 0, 0, 0, 0, 0];
+  for (h[0] = 0; h[0] < 52; h[0]++) for (h[1] = h[0] + 1; h[1] < 52; h[1]++) for (h[2] = h[1] + 1; h[2] < 52; h[2]++)
+    for (h[3] = h[2] + 1; h[3] < 52; h[3]++) for (h[4] = h[3] + 1; h[4] < 52; h[4]++) for (h[5] = h[4] + 1; h[5] < 52; h[5]++)
+      for (h[6] = h[5] + 1; h[6] < 52; h[6]++) tel[POKER.waardeer(h) >> 20]++;
+  return tel;
+}
 function holdem(NA, NS, M, NM) {
   const P = D.holdem, r = stroom('holdem');
   const deck = new Int8Array(52); for (let i = 0; i < 52; i++) deck[i] = i;
@@ -192,6 +200,7 @@ function alles(F) {
   for (let i = 0; i < 12; i++) { const h = r.schud(52, 5).slice(0, 5); const s = []; for (let w = 0; w < 52; w++) if (h.includes(w)) s.push(w); steek.push(s); }
   t = Date.now(); uit.videopoker = videopoker(steek); uit.videopoker.sec = (Date.now() - t) / 1000;
   t = Date.now(); uit.handen = telHanden(); uit.handenSec = (Date.now() - t) / 1000;
+  if (F >= 10) { t = Date.now(); uit.handen7 = telHanden7(); uit.handen7Sec = (Date.now() - t) / 1000; }
   t = Date.now(); uit.holdem = holdem(Math.round(1e6 * F), Math.round(8000 * F), 500, Math.round(1e5 * F)); uit.holdem.sec = (Date.now() - t) / 1000;
   uit.sec = (Date.now() - t0) / 1000;
   return uit;
@@ -203,4 +212,4 @@ if (require.main === module) {
   if (process.argv.includes('--json')) process.stdout.write(JSON.stringify(u));
   else console.log(JSON.stringify(u, (k, v) => typeof v === 'number' ? +v.toPrecision(6) : v, 1));
 }
-module.exports = { blackjack, bijzetten, baccarat, baccaratMotor, videopoker, roulette, rouletteMotor, holdem, telHanden, alles };
+module.exports = { blackjack, bijzetten, baccarat, baccaratMotor, videopoker, roulette, rouletteMotor, holdem, telHanden, telHanden7, alles };

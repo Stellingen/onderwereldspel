@@ -110,7 +110,7 @@
       }
       over--; n++;
       var wl = Math.min(B.wild.length - 1, Math.floor(gevangen / B.perRonde)), x = B.rondeX[ronde];
-      var g = new Array(P.N), waarde = log ? new Array(P.N) : null, nw = 0, vs = 0;
+      var g = new Array(P.N), waarde = log ? new Array(P.N).fill(0) : null, nw = 0, vs = 0;
       for (var i = 0; i < P.N; i++) {
         var k = r.kies(P.wF[wl], P.tF[wl]);
         g[i] = k;

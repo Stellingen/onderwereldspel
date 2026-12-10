@@ -129,6 +129,9 @@ async function main() {
   tegen("Hold'em hele rondes met de vuistregel", 1 - he.motorVuistregel.huisvoordeel, Math.sqrt(he.motorVuistregel.se ** 2 + he.altijdMeespelen.se ** 2), 1 - he.vuistregel.huisvoordeel);
   const OK_HANDEN = [1302540, 1098240, 123552, 54912, 10200, 5108, 3744, 624, 36, 4];
   if (!OK_HANDEN.every((x, i) => tf.handen[i] === x)) fout.push('Handwaardering telt verkeerd over de 2.598.960 handen');
+  // lanceringsrun: ook alle 133.784.560 handen van 7 kaarten (A04 §5)
+  const OK_7 = [23294460, 58627800, 31433400, 6461620, 6180020, 4047644, 3473184, 224848, 37260, 4324];
+  if (tf.handen7 && !OK_7.every((x, i) => tf.handen7[i] === x)) fout.push('Handwaardering telt verkeerd over de 133.784.560 handen van 7 kaarten');
 
   // ---------- rad
   const rad = sn.rad;
@@ -167,7 +170,8 @@ async function main() {
   w("Hold'em beste keuze: geneste grenzen " + pct(he.besteKeuze.huisvoordeelOnder) + ' tot ' + pct(he.besteKeuze.huisvoordeelBoven) + ' huisvoordeel, referentie ' + pct(ref));
   w('Hoogvlieger met de hand op 2× (venster): ' + Object.entries(hv.venster).filter(([k]) => k.endsWith('venster')).map(([k, v]) => k.split(' ')[0] + ' ' + pct(v.rtp)).join(', ') +
     '; zonder venster: ' + Object.entries(hv.venster).filter(([k]) => k.endsWith('geen')).map(([k, v]) => k.split(' ')[0] + ' ' + pct(v.rtp)).join(', ') + '; script: 0');
-  w('Handwaardering: alle 2.598.960 handen van 5 kaarten ' + (OK_HANDEN.every((x, i) => tf.handen[i] === x) ? 'kloppen per soort' : 'KLOPPEN NIET'));
+  w('Handwaardering: alle 2.598.960 handen van 5 kaarten ' + (OK_HANDEN.every((x, i) => tf.handen[i] === x) ? 'kloppen per soort' : 'KLOPPEN NIET') +
+    (tf.handen7 ? '; alle 133.784.560 van 7 kaarten ' + (OK_7.every((x, i) => tf.handen7[i] === x) ? 'kloppen per soort' : 'KLOPPEN NIET') : ''));
   w('Rad: verwachte waarde ' + rad.verwachtU.toFixed(3).replace('.', ',') + ' U per draai (' + pct(rad.alsDeelVanDaginkomen) + ' van het daginkomen)');
   w('Verlies per uur op maximale inzet (U): ' + Object.entries(perUur).map(([k, v]) => k + ' ' + v.verliesU.toFixed(2).replace('.', ',')).join(', '));
   w('Duur ' + Math.round(duur) + ' s');

@@ -1,6 +1,6 @@
 {
  "modus": "gewoon",
- "duurSec": 87.666,
+ "duurSec": 110.564,
  "rijen": [
   {
    "spel": "Suikerbaron",
@@ -32,6 +32,7 @@
    "soort": "exact",
    "info": false,
    "decimalen": 1,
+   "bron": "exact − afkap",
    "ok": true
   },
   {
@@ -52,6 +53,7 @@
    "soort": "exact",
    "info": false,
    "decimalen": 2,
+   "bron": "exact − afkap",
    "ok": true
   },
   {
@@ -62,6 +64,7 @@
    "soort": "exact",
    "info": false,
    "decimalen": 2,
+   "bron": "exact − afkap",
    "ok": true
   },
   {
@@ -136,13 +139,13 @@
   },
   {
    "spel": "Blackjack (Spiekbriefje)",
-   "rtp": 0.996345,
-   "se": 0.0020697201697398074,
+   "rtp": 0.9948655,
+   "se": 0.0011332596290831816,
    "ontwerp": 0.9958,
    "soort": "sim",
    "info": false,
    "decimalen": 2,
-   "z": 0.26332062081055707,
+   "z": 0.824612450684474,
    "ok": true
   },
   {
@@ -546,14 +549,14 @@
     },
     "fout": []
    },
-   "sec": 87.595
+   "sec": 110.516
   },
   "tafels": {
    "blackjack": {
-    "rtp": 0.996345,
-    "se": 0.0020697201697398074,
-    "n": 300000,
-    "sec": 12.269
+    "rtp": 0.9948655,
+    "se": 0.0011332596290831816,
+    "n": 1000000,
+    "sec": 32.268
    },
    "bijzetten": {
     "perfectPairs": 0.9710610932475884,
@@ -610,7 +613,7 @@
    "videopoker": {
     "rtp": 0.9954390436926556,
     "delingen": 2598960,
-    "sec": 15.006,
+    "sec": 23.928,
     "houdt": [
      0.032459137501154305,
      0.15543448148490166,
@@ -634,7 +637,7 @@
     36,
     4
    ],
-   "handenSec": 0.535,
+   "handenSec": 1.141,
    "holdem": {
     "altijdMeespelen": {
      "handen": 1000000,
@@ -660,9 +663,9 @@
      "huisvoordeel": 0.03332,
      "se": 0.007856761277778523
     },
-    "sec": 7.526
+    "sec": 13.245
    },
-   "sec": 59.629
+   "sec": 91.168
   },
   "snel": {
    "mijnenveld": {
@@ -889,7 +892,7 @@
      "se": 0.0022251588125773956
     }
    },
-   "sec": 13.086
+   "sec": 16.073
   },
   "perUur": {
    "suikerbaron": {
@@ -922,7 +925,7 @@
    },
    "blackjack": {
     "maxInzetU": 0.05,
-    "verliesU": 0.08223749999999919
+    "verliesU": 0.11552625000000094
    },
    "baccarat": {
     "maxInzetU": 0.05,

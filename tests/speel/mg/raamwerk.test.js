@@ -165,15 +165,29 @@ async function start(page, opties) {
   await tot(page, () => MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg');
   await page.keyboard.press('Enter');                           // focus staat op Start
   assert.equal(await page.evaluate(() => MG.huidig.fase), 'aftellen');
-  await page.clock.runFor(3000 + 32);
+  await spoel(page, 2000);
+  await page.clock.runFor(1000 + 32);                          // de laatste 60 beelden op 16 ms: daar komt de correctie uit
   assert.equal(await page.evaluate(() => MG.huidig.fase), 'spelen');
+}
+
+// tijd vooruit in stukken van 240 ms: één beeld per stuk (onder de pauzegrens van 250 ms, dus de speltijd loopt gewoon
+// mee). runFor laat elk beeld van 16 ms lopen en kost in Playwright ±4 ms echte tijd per beeld; zo passen 20 zaden in de
+// tijd van één testbestand. Vlak voor en na elke druk lopen de beelden wel per 16 ms (druk()).
+async function spoel(page, ms) {
+  while (ms > 0) {
+    const c = Math.min(240, ms);
+    await page.clock.fastForward(c);
+    ms -= c;
+  }
 }
 
 const nu = page => page.evaluate(() => performance.now());
 async function naar(page, ts) {
   const d = ts - await nu(page);
   if (d < 0) throw new Error(`te laat om te drukken: ${d} ms`);
-  if (d > 0) await page.clock.runFor(d);
+  if (d > 32) await spoel(page, d - 32);
+  const rest = ts - await nu(page);
+  if (rest > 0) await page.clock.runFor(rest);
 }
 
 async function veldMidden(page) {
@@ -304,7 +318,7 @@ test('nep-klok: niets doen verliest altijd', async () => {
   try {
     for (const zaad of [1, 2, 3]) {
       await start(page, { zaad, moeilijk: 0.5 });
-      for (let i = 0; i < 40 && await page.evaluate(() => MG.huidig.fase) === 'spelen'; i++) await page.clock.runFor(1000);
+      for (let i = 0; i < 40 && await page.evaluate(() => MG.huidig.fase) === 'spelen'; i++) await spoel(page, 1000);
       const u = await sluitUitslag(page);
       assert.ok(!u.gewonnen && u.reden === 'tijd' && u.s === 0, JSON.stringify(u));
     }
@@ -325,7 +339,7 @@ test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en h
     });
     let st = await page.evaluate(() => ({ fase: MG.huidig.fase, zicht: getComputedStyle(document.querySelector('.mg-veld')).visibility }));
     assert.deepEqual(st, { fase: 'pauze', zicht: 'hidden' });
-    await page.clock.runFor(5000);
+    await spoel(page, 5000);
     await page.evaluate(() => {
       Object.defineProperty(document, 'hidden', { value: false, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
@@ -399,7 +413,8 @@ test('nep-klok: het eigen personage in de testkleur, en tijdens het spelen wordt
       window.__lagen = MG.huidig.doek.lagenGemaakt;
     });
     await page.keyboard.press('Enter');
-    await page.clock.runFor(3000 + 32);
+    await spoel(page, 2000);
+    await page.clock.runFor(1000 + 32);
     for (;;) {
       const p = await plan(page, 'toets');
       await druk(page, Math.round(p.doelPerf), 'toets');
@@ -418,7 +433,7 @@ test('nep-klok: het eigen personage in de testkleur, en tijdens het spelen wordt
     assert.equal(st.lagen, 0);
     assert.equal(st.bij, 0);
     assert.equal(st.mist, 0);
-    assert.ok(st.tekeningen > 100, 'het personage staat in elk beeld');
+    assert.ok(st.tekeningen > 40, 'het personage staat in elk beeld');
     const u = await sluitUitslag(page);
     assert.ok(u.gewonnen);
 
@@ -453,7 +468,8 @@ test('nep-klok: een klus met ticket; een te snel einde geeft 422 met de uitslag,
     assert.equal(st.zaad, startA.zaad >>> 0, 'het zaad komt uit het ticket');
     assert.equal(st.rondes, startA.rondes, 'dezelfde stand als de server');
     await page.keyboard.press('Enter');
-    await page.clock.runFor(3000 + 32);
+    await spoel(page, 2000);
+    await page.clock.runFor(1000 + 32);
     for (;;) {
       const p = await plan(page, 'toets');
       await druk(page, Math.round(p.doelPerf), 'toets');
@@ -506,7 +522,8 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
       requestAnimationFrame(kijk);
     });
     // een redelijke speler: drukt rond het doel (niet precies; het gaat om de tijd tot beeld)
-    for (let i = 0; i < 12; i++) {
+    const tot0 = Date.now();
+    for (let i = 0; i < 12 && Date.now() - tot0 < 6000; i++) {
       const p = await page.evaluate(() => MG.huidig && MG.huidig.fase === 'spelen'
         ? { ts: MG.huidig.naarPerf(MG.huidig.staat().doel) + MG.huidig.correctie('tik'), nu: performance.now() } : null);
       if (!p) break;
@@ -514,7 +531,7 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
       await page.touchscreen.tap(plek.x, plek.y);
       await slaap(250);
     }
-    const u = await sluitUitslagEcht(page);
+    const u = await stopEcht(page);
     const lat = (await page.evaluate(() => window.__lat)).sort((a, b) => a - b);
     const med = lat[Math.floor(lat.length / 2)], p95 = lat[Math.min(lat.length - 1, Math.floor(lat.length * 0.95))];
     console.log(`# echte tijd, telefoon 390×844 DPR 3, CPU 4×: ${u.stats.fps} fps, frame p95 ${u.stats.frame_p95} ms over ` +
@@ -527,8 +544,14 @@ test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en dr
   } finally { await context.close(); }
 });
 
-async function sluitUitslagEcht(page) {
-  await tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 30000);
-  await page.locator('.mg-klaar').tap();
+// na de meting: klaar of Stoppen (de stats gaan in beide gevallen mee)
+async function stopEcht(page) {
+  if (await page.evaluate(() => MG.huidig && MG.huidig.fase === 'spelen')) {
+    await page.keyboard.press('Escape');
+    await page.locator('.mg-paneel button:nth-of-type(3)').tap();
+  } else {
+    await tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 30000);
+    await page.locator('.mg-klaar').tap();
+  }
   return tot(page, () => window.__u);
 }
