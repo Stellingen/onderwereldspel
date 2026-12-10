@@ -2,9 +2,8 @@
 
 Specialist: toestand, acties, hertekenen, delegatie, aftellers en opslaan in gewone JavaScript. Gelezen: BRIEF, koers,
 inventaris 01 §6, concept 02-techniek §3, `state.js`, `ui.js`, `main.js`, `pages/skills.js` en `pages/misdaden.js`.
-Kern van mijn advies: het concept (§3.3 vakken) klopt in de basis, maar mist vier dingen die bij 1,2 MB bestaande
-paginacode het verschil maken: **morphen in plaats van innerHTML**, **aftellers los van vakken**, **een brug voor inline
-handlers** en **een overzetpad in niveaus** waarmee elke pagina op dag één al goed werkt.
+Kern: de vakken uit het concept (§3.3) kloppen, maar bij 1,2 MB bestaande paginacode zijn vier dingen nodig: **morphen in
+plaats van innerHTML**, **aftellers los van vakken**, **een brug voor inline handlers** en **overzetten in niveaus**.
 
 ## 1. Beste praktijk
 
@@ -45,19 +44,15 @@ handlers** en **een overzetpad in niveaus** waarmee elke pagina op dag één al 
 | `ui.js:95-111` `fitText` + MutationObserver | per element `getComputedStyle`, `getBoundingClientRect` en schrijven, door elkaar | geforceerde layout per seconde, per nieuwe knoop nog eens |
 | `ui.js:113-120` `userBusy`, `_mouse` | hertekenen uitstellen tijdens aanraken of scrollen | lapmiddel voor het vorige punt; verdwijnt vanzelf met morphen |
 | `state.js:78-84` `save()` | `JSON.stringify(S)` naar localStorage, elke seconde vanuit `tick()` | ook als er niets veranderde; plus een POST per ±15 s |
-| `skills.js:6-7` | `trs.fx=id; render(); trs.fx=null` voor een oplichteffect | hele pagina opnieuw voor een CSS-animatie |
-| `skills.js:15,53,62` | `onclick="${trGo(id)}"` met code in een string, tabs via `location.hash` | breekt onder de geplande CSP (`script-src-attr 'none'`, concept §8.3) |
-| `skills.js:35,54` | breedte van de aftelbalk per seconde in `style` | balk springt per seconde; kan in CSS |
+| `skills.js:6-7,15,35,54,62` | flits via `trs.fx=id; render()`; `onclick="${trGo(id)}"` met code in een string; tabs via `location.hash`; balkbreedte per seconde in `style` | hele pagina opnieuw voor één animatie; breekt onder de geplande CSP (`script-src-attr 'none'`, concept §8.3); balk springt |
 | overal | 435 `onclick="…"`, waarvan 310 de vorm `f(letterlijke waarden)`; 12 `oninput/onchange/onkeydown/onsubmit`; 57 keer `fmtClock(` in pagina's; 22 `setInterval` in 16 bestanden | zie §3.5 en §3.7 |
-
-Goed en te houden: de templates zelf (leesbaar, volledig, met `esc`), `svg()`-iconen, de `cdLeft`/`fmtClock`-helpers en
-het idee in `setHTML` om alleen bij een andere uitkomst te tekenen.
 
 ### 2.2 Concept 02-techniek §3
 
 **Goed**: `S` plus `T`; acties met naam die dubbel tikken tegenhouden; vakken met een sleutel; bundelen in
 `requestAnimationFrame`; `OW.h`; `innerHTML` alleen in `vak.js`; één klok die pauzeert; opslaan na 2 s rust; geen `fitText`.
 **Zwak**:
+
 1. §3.3 `ververs` zet een string met `innerHTML` neer: elke getekende knop is een nieuwe knop, het huidige probleem op
    vakniveau. Moet morphen worden (§3.3).
 2. §3.3 aftellers als `{klok:true}`-vak met resterende seconden in de sleutel tekenen het hele vak elke seconde (12
@@ -164,9 +159,8 @@ for (const soort of ['click', 'input', 'change', 'submit', 'keydown'])
   `data-doe="$1"`; de parser weigert bij het draaien alles wat geen letterlijke waarde is en meldt het aan `/api/fout`.
   Daarna een test die elke resterende `on[a-z]+="` noemt. De ±125 overige handlers (`location.hash=…`, meerdere
   statements, `this`, `event`) gaan met de hand: links worden `<a href data-nav>`, de rest een `p.actie`.
-- `pointerdown` alleen in `MG`. Een knop die al bezig is, krijgt `aria-busy` en telt niet nog eens.
-- `render()` uit oude code wordt `OW.na()`; `setHTML(el, html)` wordt `morph` als `el._h !== html`. De 22 losse
-  `setInterval`s gaan naar `OW.klok.op(fn)` (stopt bij verborgen tabblad en tijdens een minigame).
+- `pointerdown` alleen in `MG`; een knop die bezig is krijgt `aria-busy`. Oude `render()` wordt `OW.na()`, `setHTML` wordt
+  `morph`, de 22 `setInterval`s gaan naar `OW.klok.op(fn)` (stil bij verborgen tabblad en tijdens een minigame).
 
 ### 3.6 Opslaan na wijziging
 
@@ -273,7 +267,6 @@ als de uitkomst anders is".
    zonder: onder `script-src-attr 'none'` werkt geen oude knop; dan óf de CSP open (XSS-risico) óf alles met de hand om.
 4. **`click` op pagina's, `pointerdown` alleen in minigames**, en `OW.na()` automatisch na elke gebeurtenis. Advies: ja.
    Risico zonder: klussen die starten bij het begin van een veeg, schermen die niet bijwerken na oude code.
-5. **Overzetten in niveaus 0 tot 3**, alle pagina's op niveau 0 op dag één, niveau 3 alleen voor pagina's die het
-   UI-ontwerp houdt, nieuwe code alleen op niveau 3. Advies: ja.
-   Risico: een herschrijving in één keer die de lancering weken ophoudt, of een overgang die nooit af komt omdat
-   er geen meetbaar tussendoel is.
+5. **Overzetten in niveaus 0 tot 3**: alles op niveau 0 op dag één, niveau 3 voor de pagina's die het UI-ontwerp houdt,
+   nieuwe code alleen op niveau 3. Advies: ja. Risico zonder: een herschrijving in één keer die de lancering weken
+   ophoudt, of een overgang zonder meetbaar tussendoel die nooit af komt.
