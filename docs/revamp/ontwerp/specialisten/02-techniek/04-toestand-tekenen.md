@@ -172,8 +172,9 @@ for (const soort of ['click', 'input', 'change', 'submit', 'keydown'])
   `onclick="act.crime('${c.id}')"` wordt `data-doe="act.crime('${c.id}')"`. `voerUit` ontleedt dat met een kleine parser
   (`/^([\w$.]+)\((.*)\)$/`, argumenten alleen letterlijke strings, getallen, `true/false/null`), zoekt de functie op onder
   een vaste lijst namen (`act`, `trs`, `mSheet` …) en roept hem aan. Geen `eval`, dus het past onder `script-src-attr 'none'`.
-  Codemod: `sed -E "s/onclick=\"([A-Za-z_$][\w$.]*\((('[^'\"]*'|-?[0-9.]+|true|false|null|\\$\{[^}]*\})(,\s*)?)*\))\"/data-doe=\"\1\"/g"`,
-  daarna een test die elke resterende `on[a-z]+="` noemt. De ±125 overige handlers (`location.hash=…`, meerdere
+  Codemod (Node-script, één keer): vervang `/onclick="([A-Za-z_$][\w$.]*\((?:[^"();]|\$\{[^}]*\})*\))"/g` door
+  `data-doe="$1"`; de parser weigert bij het draaien alles wat geen letterlijke waarde is en meldt het aan `/api/fout`.
+  Daarna een test die elke resterende `on[a-z]+="` noemt. De ±125 overige handlers (`location.hash=…`, meerdere
   statements, `this`, `event`) gaan met de hand: links worden `<a href data-nav>`, de rest een `p.actie`.
 - `pointerdown` alleen in `MG`. Een knop die al bezig is, krijgt `aria-busy` en telt niet nog eens.
 - `render()` uit oude code wordt `OW.na()`; `setHTML(el, html)` wordt `morph` als `el._h !== html`. De 22 losse
@@ -260,7 +261,7 @@ niet en er is geen tweede tekenbeurt voor nodig. Tabwissel is een echte route, g
 
 ### 3.9 Testen
 
-Eenheid (zonder browser, met `linkedom` niet nodig: een stub van 40 regels volstaat niet, dus in Playwright): morph houdt
+In `tests/speel/` (Playwright, want morph en focus hebben een echte DOM nodig; geen nieuwe afhankelijkheid): morph houdt
 een knop met focus vast; een klik tussen `pointerdown` en `click` komt aan terwijl hetzelfde vak hertekent; sleutelwacht
 meldt een opzettelijk vergeten afhankelijkheid; 60 s stil scherm op Training geeft 0 `innerHTML`-schrijfacties
 (teller in `vak.js`) en ≤ 60 tekstwijzigingen; de JSON-vergelijking slaat niets op als er niets veranderde.
