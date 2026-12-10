@@ -151,7 +151,7 @@
 
   function wachttijd(r, soort, en) {
     if (r <= F.WACHT_VAST_TOT_RANG) return F.WACHT_MIN;
-    return Math.max(F.WACHT_MIN, en * F.WACHT_PER_EN * SOORTEN[soort].wacht);
+    return Math.max(F.WACHT_MIN, Math.round(en * F.WACHT_PER_EN * SOORTEN[soort].wacht)); // hele seconden
   }
 
   function celstraf(r, soort) {

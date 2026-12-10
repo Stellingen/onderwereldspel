@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Alleen zodat Node de bouwdoos (src/bouw) als ES-module laadt; geen afhankelijkheden."
+}

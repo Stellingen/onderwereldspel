@@ -17,13 +17,12 @@ export class GB {
   get driehoeken() { return this.p.length / 9; }
 
   vert(x, y, z, n, c, t) {
-    const S = this.S, ax = Math.abs(n[0]), ay = Math.abs(n[1]);
+    const S = this.S;
     if (this.M) { _v.set(x, y, z).applyMatrix4(this.M); _n.set(n[0], n[1], n[2]).applyMatrix3(this.N).normalize(); }
     else { _v.set(x, y, z); _n.set(n[0], n[1], n[2]); }
     // uv in wereldmaten na de matrix, zodat gespiegelde en verschoven panden naadloos doorlopen
     const u = t ? t[0] : (Math.abs(_n.x) > .5 ? _v.z : _v.x) / S;
     const v = t ? t[1] : (Math.abs(_n.y) > .5 ? _v.z : _v.y) / S;
-    void ax; void ay;
     this.p.push(_v.x, _v.y, _v.z); this.n.push(_n.x, _n.y, _n.z); this.u.push(u, v); this.c.push(c.r, c.g, c.b);
     this.l.push(this._laag); this.m.push(this._masker);
   }
