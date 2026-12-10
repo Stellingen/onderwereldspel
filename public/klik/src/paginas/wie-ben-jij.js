@@ -513,6 +513,7 @@
 
   function kiesPaneel(g) {
     st.paneel = g;
+    st.rustTot = performance.now() + RUST_NA_TIK;
     for (const t of st.el.querySelectorAll('[data-tab]')) {
       const aan = t.getAttribute('data-tab') === g;
       t.setAttribute('aria-selected', aan ? 'true' : 'false');
