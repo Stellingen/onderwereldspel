@@ -50,11 +50,11 @@
   var NIVEAU_P = { PER_STER: 0.12, PER_RANG: 0.1, RANGEN_MAX: 4 };
 
   // Timingvensters: halve breedte in ms rond het doelmoment, ná correctie (advies 02/10 §4).
-  // `precies` geeft de precisiepunten in s. De ondergrens geldt altijd, ook na rang en makkelijke stand.
+  // `precies` geeft de precisiepunten in s; op een telefoon 10 ms ruimer, net als het raakvenster. De ondergrens geldt altijd, ook na rang en makkelijke stand.
   var TIMING = {
     toets: [75, 90, 105, 120],
     tik: [90, 105, 120, 135],
-    precies: [30, 35, 40, 45],
+    precies: { toets: [35, 40, 45, 50], tik: [45, 50, 55, 60] },
     ondergrens: { toets: 60, tik: 75 },
     bovengrens: { toets: 150, tik: 165 }      // daarboven is het geen timing meer; alleen Ruime timing mag erover
   };
@@ -64,7 +64,7 @@
   var REACTIE = {
     toets: [520, 560, 600, 640],
     tik: [560, 600, 640, 680],
-    precies: [330, 345, 360, 375],
+    precies: [320, 335, 350, 365],
     ondergrens: { toets: 450, tik: 500 }
   };
 
@@ -81,7 +81,8 @@
   // Moeilijkheid per rang. w = rang van de klus / 19 (0 bij de eerste klussen, 1 bij rang 19).
   // Hogere klussen: meer rondes (zie per spel), sneller tempo en iets krappere vensters en antwoordtijden.
   // De krimp is klein genoeg dat een gewone speler op zijn eigen rang rond s = 0,6 blijft (de buit is daarop geijkt).
-  var RANG = { MAX: 19, TEMPO: 0.3, KRIMP: 0.15 };
+  // KRIMP per soort: zoveel smaller worden vensters, reactietijd, antwoordtijd en wisselduur op rang 19.
+  var RANG = { MAX: 19, TEMPO: 0.3, KRIMP: { timing: 0.15, reactie: 0.15, keuze: 0.1, volg: 0.1 } };
 
   // Makkelijkste stand: de eerste klussen van een nieuwe speler en het vluchtspel na de eerste mislukking (01 §3.1, §6.2).
   // Vensters van een Meester, rang 0, minder rondes en een rustiger tempo. Telt verder als een gewoon spel.
@@ -91,8 +92,12 @@
   // spellen met `zonderKlokBijRuim` zonder tijdslimiet. s hooguit 0,89: Goed wel, Perfect (s ≥ 0,9, 01 §6.2) niet.
   var RUIM = { TEMPO: 0.75, VENSTERS: 1.5, S_MAX: 0.89, SNEL_ZONDER_KLOK: 0.5 };
 
+  // Keuzespellen: antwoordtijd = factor × mu van het spel. Het deel boven mu is de ruimte voor lezen en twijfel; de
+  // ondergrens (min × mu) is de gemiddelde antwoordtijd plus de correctie, ook na rang (advies 02/10 §4).
+  var ANTWOORD = { factor: [1.5, 1.62, 1.74, 1.86], min: 1.08 };
+
   // Keuzespellen: wie antwoordt binnen dit deel van de antwoordtijd krijgt het volle tempodeel van s.
-  var SNEL_DEEL = 0.4;
+  var SNEL_DEEL = 0.3;
 
   // -------------------------------------------------------------------------------------------------------------------
   // 2. De spellen
@@ -106,16 +111,18 @@
   // doelNa   timing: seconden van het begin van een ronde tot het doelmoment, [min, max] bij tempo 1
   // wacht    reactie: seconden tot het teken, [min, max] bij tempo 1
   // pauze    seconden na elke ronde (uitslag van de druk tonen); schaalt mee met het tempo
-  // antwoord keuze: antwoordtijd in s per niveau; antwoordMin = ondergrens (gemiddelde antwoordtijd plus correctie)
+  // mu       keuze: gemiddelde antwoordtijd van een gewone speler in s (oude model CG_TYPES, crimegames*.js); de
+  //          antwoordtijd per niveau is ANTWOORD.factor × mu, nooit onder ANTWOORD.min × mu
   // opties   keuze en volg: aantal mogelijke antwoorden (bepaalt de gokcorrectie)
+  // vlot     volg: wie binnen zoveel seconden na de vraag de goede kiest, krijgt de precisiepunten
   // toon     seconden kijktijd vooraf (onthouden: [vast, per ronde], mag eerder klaar; meekijken: per cijfer, vast)
   // score    s = treffer × max(0, T − fout × F) / N + precies × Pr / N + snel × snelheid × T / N   (zie score())
   // zonderKlokBijRuim  bij Ruime timing geen antwoordtijd (onthouden, nakijken, slot; advies 03-ui/07 T-33)
   var DRUK = { druk: { codes: ['Space', 'Enter'], tik: 'veld' } };
   function kies(n) { return { kies: { codes: 'cijfers', n: n, tik: 'knop' } }; }
-  var S_TIMING = { treffer: 0.6, precies: 0.4, snel: 0, fout: 0 };
+  var S_TIMING = { treffer: 0.5, precies: 0.5, snel: 0, fout: 0 };
   var S_REACTIE = { treffer: 0.6, precies: 0.4, snel: 0, fout: 0 };
-  function sKeuze(n) { return { treffer: 0.75, precies: 0, snel: 0.25, fout: Math.round(1000 / (n - 1)) / 1000 }; }
+  function sKeuze(n) { return { treffer: 0.5, precies: 0, snel: 0.5, fout: Math.round(1000 / (n - 1)) / 1000 }; }
 
   var SPELLEN = {
     // ---- timing
@@ -135,12 +142,12 @@
       uitleg: 'Stop de wijzer in het groene stuk van de prijs.'
     },
     saw: {
-      naam: 'Ritme', soort: 'timing', invoer: DRUK, rondes: [9, 3],
+      naam: 'Ritme', soort: 'timing', invoer: DRUK, rondes: [10, 3],
       doelNa: [0.9, 0.9], pauze: 0, score: S_TIMING,
       uitleg: 'Druk telkens als het blad aan het eind van zijn slag is.'
     },
     lock: {
-      naam: 'Slot', soort: 'timing', invoer: DRUK, rondes: [5, 2],
+      naam: 'Slot', soort: 'timing', invoer: DRUK, rondes: [6, 2],
       doelNa: [0.6, 1.6], pauze: 0.4, score: S_TIMING, zonderKlokBijRuim: true,
       uitleg: 'Druk als de naald in het groen staat.'
     },
@@ -163,59 +170,59 @@
     },
     // ---- keuze
     talk: {
-      naam: 'Gesprek', soort: 'keuze', invoer: kies(3), opties: 3, rondes: [4, 2],
-      antwoord: [3.7, 4.1, 4.5, 4.9], antwoordMin: 3.0, pauze: 1.1, score: sKeuze(3),
+      mu: 2.9, naam: 'Gesprek', soort: 'keuze', invoer: kies(3), opties: 3, rondes: [4, 1],
+      pauze: 1.1, score: sKeuze(3),
       uitleg: 'Iemand zegt iets: kies het antwoord dat past.'
     },
     call: {
-      naam: 'Bellen', soort: 'keuze', invoer: kies(3), opties: 3, rondes: [4, 1],
-      antwoord: [4.4, 4.9, 5.4, 5.9], antwoordMin: 3.5, pauze: 1.4, score: sKeuze(3),
+      mu: 3.4, naam: 'Bellen', soort: 'keuze', invoer: kies(3), opties: 3, rondes: [3, 1],
+      pauze: 1.4, score: sKeuze(3),
       uitleg: 'Kies het antwoord dat geloofwaardig klinkt.'
     },
     heist: {
-      naam: 'Overval', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [6, 3],
-      antwoord: [2.15, 2.4, 2.65, 2.9], antwoordMin: 1.8, pauze: 0.9, score: sKeuze(4),
+      mu: 1.7, naam: 'Overval', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [6, 3],
+      pauze: 0.9, score: sKeuze(4),
       uitleg: 'Er gebeurt steeds iets: druk op tijd de knop die erbij hoort.'
     },
     wire: {
-      naam: 'Alarm', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [5, 2],
-      antwoord: [2.3, 2.55, 2.8, 3.05], antwoordMin: 1.9, pauze: 1.0, score: sKeuze(4),
+      mu: 1.8, naam: 'Alarm', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [5, 2],
+      pauze: 1.0, score: sKeuze(4),
       uitleg: 'Volg de draad en knip de goede kleur.'
     },
     sort: {
-      naam: 'Keuren', soort: 'keuze', invoer: { kies: { codes: 'cijfers', n: 2, extra: ['ArrowLeft', 'ArrowRight'], tik: 'knop' } },
-      opties: 2, rondes: [8, 4], antwoord: [1.5, 1.65, 1.8, 1.95], antwoordMin: 1.2, pauze: 0.6, score: sKeuze(2),
+      mu: 1.15, naam: 'Keuren', soort: 'keuze', invoer: { kies: { codes: 'cijfers', n: 2, extra: ['ArrowLeft', 'ArrowRight'], tik: 'knop' } },
+      opties: 2, rondes: [8, 4], pauze: 0.6, score: sKeuze(2),
       uitleg: 'Goed of weg: keur wat voorbij komt.'
     },
     check: {
-      naam: 'Nakijken', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [3, 2],
-      antwoord: [4.1, 4.6, 5.1, 5.6], antwoordMin: 3.3, pauze: 1.2, score: sKeuze(4), zonderKlokBijRuim: true,
+      mu: 3.2, naam: 'Nakijken', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [3, 1],
+      pauze: 1.2, score: sKeuze(4), zonderKlokBijRuim: true,
       uitleg: 'Vergelijk de twee papieren en tik het vak dat niet klopt.'
     },
     memory: {
-      naam: 'Onthouden', soort: 'keuze', invoer: Object.assign(kies(3), { klaar: { codes: ['Space', 'Enter'], tik: 'knop' } }),
-      opties: 3, rondes: [3, 2], toon: [2, 1.2], toonMin: 1, antwoord: [3.3, 3.7, 4.1, 4.5], antwoordMin: 2.6, pauze: 0.8,
+      mu: 2.5, naam: 'Onthouden', soort: 'keuze', invoer: Object.assign(kies(3), { klaar: { codes: ['Space', 'Enter'], tik: 'knop' } }),
+      opties: 3, rondes: [3, 1], toon: [2, 1.2], toonMin: 1, pauze: 0.8,
       score: sKeuze(3), zonderKlokBijRuim: true,
       uitleg: 'Onthoud de gegevens en beantwoord daarna de vragen.'
     },
     hack: {
-      naam: 'Hacken', soort: 'keuze', opties: 16, rondes: [8, 4],
+      mu: 1.15, naam: 'Hacken', soort: 'keuze', opties: 16, rondes: [8, 4],
       invoer: { teken: { tekens: '0123456789ABCDEF', op: 'key', tik: 'knop' } },
-      antwoord: [1.5, 1.65, 1.8, 1.95], antwoordMin: 1.2, pauze: 0.1, score: sKeuze(16),
+      pauze: 0.1, score: sKeuze(16),
       uitleg: 'Typ de code over voordat de trace-balk leeg is.'
     },
     peek: {
-      naam: 'Meekijken', soort: 'keuze', opties: 10, rondes: [4, 2],
+      mu: 0.95, naam: 'Meekijken', soort: 'keuze', opties: 10, rondes: [4, 2],
       invoer: { kies: { codes: 'cijfers', n: 10, tik: 'toetsenblok' } },
-      toonPer: 0.7, antwoord: [1.3, 1.45, 1.6, 1.75], antwoordMin: 1.0, pauze: 0.15, score: sKeuze(10),
+      toonPer: 0.7, pauze: 0.15, score: sKeuze(10),
       uitleg: 'Kijk mee hoe de code wordt ingetoetst en toets hem daarna zelf.'
     },
     // ---- volg
     follow: {
       naam: 'Volgen', soort: 'volg', opties: 3, rondes: [3, 1],
       invoer: { kies: { codes: 'cijfers', n: 3, extra: ['ArrowLeft', 'ArrowDown', 'ArrowRight'], tik: 'knop' } },
-      toon: 1.5, verstop: 0.45, wissels: [3, 2], wisselDuur: [0.42, 0.47, 0.52, 0.57], wisselMin: 0.32, antwoordTijd: 4,
-      pauze: 1.0, score: { treffer: 1, precies: 0, snel: 0, fout: 0.5 },
+      toon: 1.5, verstop: 0.45, wissels: [3, 1], wisselDuur: [0.44, 0.48, 0.52, 0.56], wisselMin: 0.34, antwoordTijd: 4,
+      vlot: 1.1, pauze: 1.0, score: { treffer: 0.6, precies: 0.4, snel: 0, fout: 0.25 },
       uitleg: 'Onthoud welke van jou is en volg hem terwijl ze schuiven.'
     }
   };
@@ -260,7 +267,7 @@
     var ruim = !!o.ruim;
     var w = makkelijk ? 0 : klem(getal(o.rangKlus, 0), 0, RANG.MAX) / RANG.MAX;
     var p = makkelijk ? MAKKELIJK.P : niveauP(o);
-    var krimp = 1 - RANG.KRIMP * w;
+    var krimp = 1 - RANG.KRIMP[S.soort] * w;
     var tempo = (1 + RANG.TEMPO * w) * (makkelijk ? MAKKELIJK.TEMPO : 1) * (ruim ? RUIM.TEMPO : 1);
     var breed = ruim ? RUIM.VENSTERS : 1;
     var rondes = S.rondes[0] + Math.round(S.rondes[1] * w);
@@ -281,7 +288,7 @@
         if (!ruim) h = Math.min(TIMING.bovengrens[b], h);
         st.venster[b] = Math.round(h * breed);
       });
-      st.venster.precies = Math.round(opNiveau(TIMING.precies, p));
+      st.precies = { toets: Math.round(opNiveau(TIMING.precies.toets, p)), tik: Math.round(opNiveau(TIMING.precies.tik, p)) };
       st.rondeKlok = zonderKlok ? null : st.doelNa[1] + 1.2 / tempo;   // geen druk: na nog een doorgang telt hij als mis
       vast = rondes * (pauze + st.doelNa[0]);
       st.minDuurMs = Math.floor(vast * 1000);
@@ -296,7 +303,7 @@
       vast = rondes * (pauze + st.wacht[0]);
       st.minDuurMs = Math.floor(vast * 1000);
     } else if (S.soort === 'keuze') {
-      var a = Math.max(S.antwoordMin, opNiveau(S.antwoord, p) * krimp) * breed;
+      var a = Math.max(ANTWOORD.min * S.mu, opNiveau(ANTWOORD.factor, p) * S.mu * krimp) * breed;
       st.antwoord = zonderKlok ? null : Math.round(a * 100) / 100;
       st.opties = S.opties;
       var toon = 0, toonMin = 0;
@@ -313,6 +320,7 @@
       st.wissels = wis;
       st.wisselDuur = Math.round(Math.max(S.wisselMin, opNiveau(S.wisselDuur, p) * krimp) * breed / (makkelijk ? MAKKELIJK.TEMPO : 1) * 1000) / 1000;
       st.antwoord = zonderKlok ? null : S.antwoordTijd * breed;
+      st.vlot = Math.round(S.vlot * breed * 100) / 100;
       st.opties = S.opties;
       vast = rondes * ((S.toon + S.verstop) / tempo + wis * st.wisselDuur + pauze);
       st.minDuurMs = Math.floor(vast * 1000);
@@ -377,7 +385,8 @@
   // reactie: reactietijd na correctie ~ N(mu, sd) in ms, `vals` = kans per ronde op een te vroege gok.
   // keuze  : antwoordtijd = spel.mu × tempo ~ N, spreiding spel.sd × spreiding; tik kost `tikExtra` s meer;
   //          kans op een verkeerd antwoord e0 + fout × e1 (per spel).
-  // volg   : nodige wisselduur om er één te volgen ~ N(mu, sd) in s.
+  // volg   : nodige wisselduur om er één te volgen ~ N(mu, sd) in s; daarna kiezen in `antwoord` s (spreiding per spel),
+  //          wie hem kwijt is twijfelt `twijfel` s langer en gokt.
   // De getallen: aanraking en scherm volgens advies 02/10 §1 (spreiding 55 ms toets, 65 ms tik voor een gewone speler),
   // reactie- en antwoordtijden volgens het oude CG_HUM-model (crimegames.js:48) na aftrek van de correctie.
   var MODEL = {
@@ -386,35 +395,35 @@
         timing: { toets: { bias: 20, sd: 68 }, tik: { bias: 30, sd: 78 }, gekalibreerd: false },
         reactie: { toets: { mu: 410, sd: 100 }, tik: { mu: 440, sd: 110 }, vals: 0.05 },
         keuze: { tempo: 1.2, spreiding: 1.25, fout: 1, tikExtra: 0.08 },
-        volg: { mu: 0.36, sd: 0.10 }
+        volg: { mu: 0.36, sd: 0.10, antwoord: 1.25 }
       },
       gemiddeld: {
         timing: { toets: { bias: 10, sd: 55 }, tik: { bias: 15, sd: 65 }, gekalibreerd: true },
         reactie: { toets: { mu: 360, sd: 80 }, tik: { mu: 385, sd: 90 }, vals: 0.03 },
         keuze: { tempo: 1.0, spreiding: 1.0, fout: 0.5, tikExtra: 0.06 },
-        volg: { mu: 0.30, sd: 0.09 }
+        volg: { mu: 0.30, sd: 0.09, antwoord: 1.0 }
       },
       geoefend: {
         timing: { toets: { bias: 5, sd: 38 }, tik: { bias: 8, sd: 45 }, gekalibreerd: true },
         reactie: { toets: { mu: 305, sd: 55 }, tik: { mu: 325, sd: 62 }, vals: 0.01 },
         keuze: { tempo: 0.8, spreiding: 0.8, fout: 0, tikExtra: 0.04 },
-        volg: { mu: 0.24, sd: 0.07 }
+        volg: { mu: 0.24, sd: 0.07, antwoord: 0.8 }
       }
     },
     // per spel: hoe lastig het timingdoel te zien is (factor op sd), of de antwoordtijd en foutkans van een gewone speler
     spel: {
-      sneak: { sd: 1.1 }, safe: { sd: 1.15 }, deal: { sd: 1.0 }, saw: { sd: 0.85 }, lock: { sd: 1.0 },
+      sneak: { sd: 1.0 }, safe: { sd: 1.0 }, deal: { sd: 1.0 }, saw: { sd: 0.85 }, lock: { sd: 1.0 },
       grab: {}, lookout: { e0: 0.02, e1: 0.04 }, route: { e0: 0.02, e1: 0.04 },
-      talk: { mu: 2.9, sd: 0.6, e0: 0.02, e1: 0.06 },
-      call: { mu: 3.4, sd: 0.8, e0: 0.02, e1: 0.06 },
-      heist: { mu: 1.7, sd: 0.4, e0: 0.015, e1: 0.05 },
-      wire: { mu: 1.8, sd: 0.4, e0: 0.01, e1: 0.04 },
-      sort: { mu: 1.15, sd: 0.3, e0: 0.01, e1: 0.05 },
-      check: { mu: 3.2, sd: 0.8, e0: 0.03, e1: 0.08 },
-      memory: { mu: 2.5, sd: 0.5, e0: 0.05, e1: 0.14, kijk: 0.8 },
-      hack: { mu: 1.15, sd: 0.3, e0: 0.01, e1: 0.04 },
-      peek: { mu: 0.95, sd: 0.25, e0: 0.015, e1: 0.07 },
-      follow: { e0: 0.01, e1: 0.03, mu: 0.9, sd: 0.25 }
+      talk: { sd: 0.6, e0: 0.02, e1: 0.05 },
+      call: { sd: 0.8, e0: 0.02, e1: 0.06 },
+      heist: { sd: 0.4, e0: 0.015, e1: 0.04 },
+      wire: { sd: 0.4, e0: 0.01, e1: 0.03 },
+      sort: { sd: 0.3, e0: 0.01, e1: 0.04 },
+      check: { sd: 0.8, e0: 0.02, e1: 0.05 },
+      memory: { sd: 0.5, e0: 0.02, e1: 0.06, kijk: 0.8 },
+      hack: { sd: 0.3, e0: 0.01, e1: 0.03 },
+      peek: { sd: 0.25, e0: 0.015, e1: 0.05 },
+      follow: { e0: 0.01, e1: 0.03, sd: 0.3, twijfel: 0.8 }
     }
   };
 
@@ -457,7 +466,7 @@
       var tm = M.timing[bron], laat = st.venster[bron] * (M.timing.gekalibreerd ? 1 : CORRECTIE.laatOngekalibreerd);
       for (i = 0; i < N; i++) {
         var e = tm.bias + tm.sd * (X.sd || 1) * normaal(r);
-        if (e >= -st.venster[bron] && e <= laat) { T++; if (Math.abs(e) <= st.venster.precies) Pr++; } else F++;
+        if (e >= -st.venster[bron] && e <= laat) { T++; if (Math.abs(e) <= st.precies[bron]) Pr++; } else F++;
         duur += st.pauze + tussen(r, st.doelNa) + e / 1000;
       }
       F = 0;                                                     // timing: geen gokcorrectie (fout = 0)
@@ -477,7 +486,7 @@
       var km = M.keuze, D = st.antwoord == null ? Infinity : st.antwoord;
       duur = st.toon * (X.kijk || 1);
       for (i = 0; i < N; i++) {
-        var a = Math.max(0.25, X.mu * km.tempo + (bron === 'tik' ? km.tikExtra : 0) + X.sd * km.spreiding * normaal(r));
+        var a = Math.max(0.25, S.mu * km.tempo + (bron === 'tik' ? km.tikExtra : 0) + X.sd * km.spreiding * normaal(r));
         duur += st.pauze;
         if (a > D) { duur += D; continue; }                      // te lang gewacht
         duur += a;
@@ -489,8 +498,9 @@
         var mee = true;
         for (var j = 0; j < st.wissels; j++) if (vm.mu + vm.sd * normaal(r) > st.wisselDuur) { mee = false; break; }
         var goed = mee ? r() >= foutKans : r() < 1 / st.opties;
-        if (goed) T++; else F++;
-        duur += st.vastMs / 1000 / N + Math.max(0.25, X.mu + X.sd * normaal(r));
+        var at = Math.max(0.25, vm.antwoord + (mee ? 0 : X.twijfel) + X.sd * normaal(r));
+        if (goed) { T++; if (at <= st.vlot) Pr++; } else F++;
+        duur += st.vastMs / 1000 / N + at;
       }
     }
     return { treffers: T, missers: N - T, fouten: F, precies: Pr, duur_ms: Math.round(duur * 1000) };
@@ -513,14 +523,12 @@
     return { s: Math.round(gem * 1000) / 1000, sd: Math.round(Math.sqrt(Math.max(0, kw / n - gem * gem)) * 1000) / 1000, duurMs: Math.round(d / n) };
   }
 
-  return vries({
+  [NIVEAUS, NIVEAU_P, TIMING, REACTIE, CORRECTIE, RANG, MAKKELIJK, RUIM, ANTWOORD, SPELLEN, MODEL, BAND].forEach(vries);
+  return Object.freeze({
     NIVEAUS: NIVEAUS, NIVEAU_P: NIVEAU_P, TIMING: TIMING, REACTIE: REACTIE, CORRECTIE: CORRECTIE, RANG: RANG,
-    MAKKELIJK: MAKKELIJK, RUIM: RUIM, SNEL_DEEL: SNEL_DEEL, SPELLEN: SPELLEN, MODEL: MODEL, BAND: BAND
-  }) && {
-    NIVEAUS: NIVEAUS, NIVEAU_P: NIVEAU_P, TIMING: TIMING, REACTIE: REACTIE, CORRECTIE: CORRECTIE, RANG: RANG,
-    MAKKELIJK: MAKKELIJK, RUIM: RUIM, SNEL_DEEL: SNEL_DEEL, SPELLEN: SPELLEN, MODEL: MODEL, BAND: BAND,
-    ids: Object.keys(SPELLEN),
+    MAKKELIJK: MAKKELIJK, RUIM: RUIM, ANTWOORD: ANTWOORD, SNEL_DEEL: SNEL_DEEL, SPELLEN: SPELLEN, MODEL: MODEL, BAND: BAND,
+    ids: Object.freeze(Object.keys(SPELLEN)),
     niveauP: niveauP, niveauNaam: niveauNaam, stand: stand, score: score, controleer: controleer, minDuurMs: minDuurMs,
     speelModel: speelModel, verwacht: verwacht, rng: rng
-  };
+  });
 });
