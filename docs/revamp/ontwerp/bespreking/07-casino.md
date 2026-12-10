@@ -14,7 +14,7 @@ schema. **E** = ontwerp 01 v2. **U** = ontwerp 03 v2. **B1** tot **B8** = de bes
 
 **Rekenwerk.** De scripts in `casino-sim/` zijn herschreven naar de besloten tabellen (§20). Visdief en Gouden Draak rekenen
 nu exact, Suikerbaron met een gelaagde simulatie, Hold'em is erbij, Three Card Poker, Kluiskraker en de munt zijn eruit.
-`node alles.js` duurt ±2 minuten. De uitkomsten staan in §20 en in `casino-sim/uit-alles.txt`.
+`node alles.js` duurt ±2,5 minuten. De uitkomsten staan in §20 en in `casino-sim/uit-alles.txt`.
 
 ---
 
@@ -144,7 +144,7 @@ Visdief 10,3 tot 13, afhankelijk van of er een max win in zit.
 | | Gouden Draak (1, laag) | Suikerbaron (2, middel) | Visdief (3, hoog) |
 |---|---|---|---|
 | Raak per spin | 27,6% | 38,9% | 25,5% |
-| Bonus | 1 op 126 (twee soorten) | 1 op 334 | 1 op 247 |
+| Bonus | 1 op 126 (twee soorten) | 1 op 332 | 1 op 247 |
 | Mediaan van de bonus | 38× | 71× | 36× |
 | 1% beste bonussen | ≥ 153× | ≥ 459× | ≥ 530× |
 | Max win | 2.000× (1 op ±495.000 spins) | 5.000× | 10.000× |
@@ -160,7 +160,8 @@ Wijzigingen in de tabellen (alle doorgerekend):
 | Visdief | boei per rol 8,3% → **7,7%** | bonus zeldzamer: 1 op 199 → 1 op 247 | |
 | Visdief | vissen van 100× en meer twee keer zo vaak, maar in ronde 4 de reuzen van 500× en 1.000× minder vaak | grotere bonussen zonder dat de max win de winst afkapt (met ×2 overal kostte de grens 0,21%-punt RTP) | gemiddelde bonus 61× → 67×, afkap 0,03%-punt |
 | Visdief | kopen 67× → **72×** | met de nieuwe tabel zou 67× 98,5% zijn | 95,75% |
-| Suikerbaron | lijnfactor 1,0146 → **1,0116** (A01) | A01: ±0,2 boven het doel | zie §20 |
+| Suikerbaron | lijnfactor 1,0146 → **1,0116** (A01), daarna Spekje 8-9 van 0,91 naar **0,90** | A01: ±0,2 boven het doel; met 1,0116 nog 96,11% | 95,99% over zes runs, standaardfout 0,05 (§20) |
+| Suikerbaron | kopen 102× → **103×** | op 102× even goed als draaien | 95,00% |
 
 ### 3.4 Volatiliteitslabel
 
@@ -172,7 +173,8 @@ ligt daarom vast per slot (tabel hierboven) en de spelregels tonen de vier robuu
 
 - Eén regel in de motor (A01): zodra het rondetotaal de max win bereikt, stopt de ronde en betaalt precies de max win. Geldt
   voor basis en bonus samen, ook bij kopen. De RTP is gerekend ná die grens.
-- Kopen blijft, nooit beter dan draaien (C, A01): Suikerbaron 102×, Visdief 72×, Draak gratis spins 53× en munten 40×.
+- Kopen blijft, nooit beter dan draaien (C, A01): Suikerbaron 103× (95,0%), Visdief 72× (95,75%), Draak gratis spins 53×
+  (95,70%) en munten 40× (95,85%).
 - Feest bij een gekochte bonus wordt afgemeten tegen de koopprijs, niet tegen de inzet (A08 beslispunt 2).
 
 ---
@@ -274,7 +276,7 @@ kan 50 U opleveren, meer dan de maximale uitbetaling van 25 U. EV 0,179 U per dr
 | Vertraging per kant | Zonder venster | Vast 0,25 s | Venster W |
 |---|---|---|---|
 | 30 ms | 96,0% | 97,0% | 97,0% |
-| 100 ms | 95,0% | 96,9% | 97,0% |
+| 100 ms | 95,5% | 96,9% | 97,0% |
 | 200 ms | 93,9% | 97,0% | 97,1% (ruis) |
 | 400 ms | 91,9% | 95,0% | 97,1% (ruis) |
 
@@ -304,7 +306,7 @@ bindt). Geen uitzondering met automatisch uitbetalen onder de grens (A10): één
 | Overslaan | High roller | A08: tweede tik, voor iedereen | **voor iedereen**; de rem van 1 s blijft |
 | Automatisch | 50 / 100 / 250 | A03: 50 / 100 / 250 bij Hoogvlieger. A06 en A10: 25 voor iedereen. A07: 50 voor iedereen | **25 rondes voor iedereen**, alleen slots en Hoogvlieger, stopgrens op saldo verplicht, stopt bij elke bonus en elke winst vanaf 20×, nooit "inzet verhogen na verlies" |
 
-Waarom 25: twee adviezen van drie die een getal noemen, en het past bij "verantwoord spelen" (B7). De eigenaar kan het later
+Waarom 25: A06 en A10 noemen 25, A07 noemt 50, en het lagere getal past bij verantwoord spelen (B7). De eigenaar kan het later
 hoger zetten in `casino-data.js`.
 
 ## 14. Limieten, economie en kleur
@@ -322,7 +324,7 @@ hoger zetten in `casino-data.js`.
 | Kaartgeld | tot 50% van het huisvoordeel | schrappen (blackjack zou 99,79% worden) | **weg** (B2) |
 
 Controle in `alles.js`: verwacht verlies per uur op de maximale inzet en het snelste tempo is voor elk spel ≤ 0,75 ×
-eigen uurinkomen. Hoogste: roulette 0,61 U, Draak 0,48 U, kraslot 0,45 U; laagste videopoker 0,06 U (§20).
+eigen uurinkomen. Hoogste: roulette 0,61 U, Draak 0,48 U, Suikerbaron 0,47 U; laagste videopoker 0,06 U (§20).
 
 ## 15. Lobby, kaart, uitdagingen, toernooi en statistieken
 
@@ -420,7 +422,43 @@ het af is". De belangrijkste:
 
 Gedraaid op 10 december 2026 met `node alles.js` (2 kernen, niets anders tegelijk). Uitvoer in `casino-sim/uit-alles.txt`.
 
-UITKOMSTEN_PLAATS
+| Spel en inzetsoort | RTP | ± 2 se | Bron |
+|---|---|---|---|
+| Suikerbaron | 96,07% | 0,18 | gelaagde simulatie, twee zaden (zes runs samen: 95,99% ± 0,10) |
+| Suikerbaron bonus kopen (103×) | 95,00% | 0,27 | idem |
+| Visdief | 95,99% | 0,03 | exact 96,02%, min 0,03 voor de max-win-grens |
+| Visdief bonus kopen (72×) | 95,75% | 0,03 | idem |
+| Gouden Draak | 96,00% | | exact (grens 2.000× kapt niets af) |
+| Gouden Draak gratis spins kopen (53×) / muntenbonus (40×) | 95,70% / 95,85% | | exact |
+| Mijnenveld, elke stap vóór afronding | 97,00% | | exact; laagste stap na afronding €1: 96,25%, €10: 96,94% |
+| Hoogvlieger, elk doel | 97,00% | | exact met BigInt (afwijking < 10⁻¹³); simulatie 4 mln. vluchten 96,99 / 96,92 / 96,84% op 1,01 / 2 / 10 |
+| Krasloten | 95,00% | | exact; 1 mln. kaarten: 0 foute kaarten, 0 keer een hoog bedrag dubbel |
+| Blackjack, basisstrategie | 99,58% | 0,05 | simulatie 20 mln. handen |
+| Perfect Pairs / 21+3 | 97,11% / 95,38% | | exact |
+| Roulette / kansvakken met la partage | 97,30% / 98,65% | | exact |
+| Baccarat Speler / Bank / Gelijk | 98,76% / 98,94% / 95,16% | | exact |
+| Videopoker 9/6, beste keuze | 99,54% | | exact |
+| Hold'em per ante, beste keuze | 97,84% | | referentie; geneste steekproef 1,80 tot 2,35% huisvoordeel |
+| Hold'em, vuistregel / altijd meespelen (ter info) | 95,74% / 92,10% | ±0,28 | simulatie 4 mln. handen |
+| Dagelijks rad | 0,179 U per draai | | exact (1,08% van het daginkomen) |
+
+Verder uit dezelfde run:
+
+- **Controle motor tegen rekenmodel**: Visdief basisspel z = 0,35, Visdief bonus (ronde 1) z = 0,83, Draak basisspel z = 1,35,
+  Draak gratis spins z = 0,84, Draak muntenbonus z = 0,56. Het exacte model en de motor zijn hetzelfde spel.
+- **Gevoel per slot** (2 mln. rondes): σ 9,6 / 10,3 / 5,6, raak 38,9 / 25,5 / 27,6%, meer dan de inzet terug 23,2 / 18,5 / 16,0%,
+  bonus 1 op 339 / 247 / 126, mediaan van de bonus 71× / 36× / 38×, beste 1% vanaf 459× / 530× / 153× (Suikerbaron / Visdief /
+  Draak).
+- **Hold'em handwaardering**: alle 2.598.960 handen van 5 kaarten tellen goed.
+- **Hoogvlieger, venster** (1 mln. vluchten per geval, de hand op 2×): met W 96,96 / 97,00 / 97,14 / 97,06% bij 30 / 100 / 200 /
+  400 ms vertraging per kant; zonder venster 96,03 / 95,50 / 93,90 / 91,91%; een script dat het knalbericht afwacht: 0%.
+- **Verlies per uur** op de maximale inzet (U): roulette 0,61, Draak 0,48, Suikerbaron 0,47, kraslot 0,45, Hold'em (vuistregel)
+  0,38, baccarat 0,37, Hoogvlieger en Mijnenveld 0,27, Visdief 0,24, blackjack 0,09, videopoker 0,06. Allemaal onder 0,75.
+- **Suikerbaron ijken**: met de lijnfactor 1,0116 van A01 kwam Suikerbaron over negen runs op 96,11% (standaardfout 0,05). Spekje 8-9 van
+  0,91 naar 0,90 haalt 0,115%-punt weg (berekend uit het verwachte aantal winsten per tabelvakje; de tumbles veranderen er niet
+  door). Zes runs daarna: 95,99% (standaardfout 0,05). Bonus kopen kwam op 102× gelijk met draaien uit (95,93 tegen 95,98); met 103× is het
+  95,00%.
+- Duur van `node alles.js`: 140 s. `--snel` 20 s. De lanceringsrun `--groot` (10× zoveel) is niet gedraaid.
 
 ## 21. Bouwersdagen en lanceringsaanbod
 

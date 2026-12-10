@@ -1,39 +1,58 @@
-# 07 · Casino: definitief ontwerp
+# 07 · Casino: definitief ontwerp (versie 2)
 
-Voor het klikspel en (als dezelfde module) de casinogebouwen in de Pixelstad. Onderbouwing: inventaris 03 (casino) en de
-samenvattingen van 01, 02, 04 en 08. Elke RTP in dit stuk is nagerekend met `docs/revamp/ontwerp/casino-sim/` (§9).
+Voor het klikspel en (als dezelfde module) de casinogebouwen in de Pixelstad. Onderbouwing: inventaris 03, de tien adviezen in
+`specialisten/07-casino/` en de bespreking `bespreking/07-casino.md` (daar staan alle afwegingen; hier alleen de uitkomst).
+Elke RTP in dit stuk is nagerekend met `docs/revamp/ontwerp/casino-sim/` (§9).
 
-Uitgangspunten in één alinea: het casino speelt alleen met spelgeld. De server trekt het toeval, houdt de inzet in, betaalt
-uit en bewaart alles wat geheim moet blijven. Elk spel heeft een vaste RTP tussen 94% en 99,6%, voor iedereen dezelfde.
-Lidmaatschap geeft limieten, gemak, extra tafels en uiterlijk, nooit betere kansen. Het casino wast geen geld.
+Het casino speelt alleen met spelgeld. Er wordt nergens om echt geld gespeeld; niets is te kopen, uit te betalen of over te
+dragen. De server trekt het toeval, boekt inzet en uitbetaling, en houdt alles wat geheim is bij zich. Elk spel heeft een vaste
+RTP tussen 94% en 99,6%, voor iedereen dezelfde. Lidmaatschap geeft alleen hogere inzetlimieten en uiterlijk.
+
+## Wat er veranderd is ten opzichte van versie 1
+
+| # | Onderwerp | v1 | v2 | Bron |
+|---|---|---|---|---|
+| 1 | Aanbod | tien spellen, Hold'em weg, baccarat in de achterzaal | elf spellen: Hold'em erbij, baccarat voor iedereen, geen achterzaal; negen spellen en het rad bij de lancering | B1, B3, A04, §8 bespreking |
+| 2 | Lidmaatschap | limieten ×1 / ×1,5 / ×3, rad 1/2/3, automatisch 50/100/250, 3×, achterzaal, privésalon, geschiedenis | alleen inzetlimieten ×1 / ×1,25 / ×1,5 en uiterlijk; de rest gelijk | B1 |
+| 3 | Kaart | kaartgeld tot 50%, limietfactor tot ×5 | geen kaartgeld, geen limietfactor; gemak en uiterlijk; punten max 30 per dag uit spelen | B2, A06 |
+| 4 | Slots | gesimuleerd, kommagetallen, factor `PAYK × k` | Visdief en Draak exact, Suikerbaron gelaagd; tabellen in hele honderdsten; Draak Mega 2.000×, munten kopen 40×; Visdief zeldzamere bonus, grotere vissen, kopen 72×; Suikerbaron kopen 103× | A01, A09 |
+| 5 | Geld | centen met afronding | inzet in hele euro's, uitbetaling in centen zonder afronding | B4, A01 |
+| 6 | Hoogvlieger | uitstappen tot `m(t + 0,3 s)`, knal meteen gemeld | venster W van 150 tot 500 ms, knalbericht pas daarna; automatisch uitstappen altijd aan; rem 4 s | B5, A03 |
+| 7 | Mijnenveld | 7 aantallen bommen, 2 decimalen naar beneden | 1 tot 24 bommen, exacte breuk, uitbetaling op de cent; rem 2 s | A03 |
+| 8 | Roulette | standaard | la partage, tafel met raakvlakken ≥ 44 px, keuzeblad | A05 |
+| 9 | Krasloten | overige bedragen willekeurig | hoge bedragen hooguit één keer; 1× heet "Inzet terug" | A05, B8 |
+| 10 | Rad | ongelijke vakken, 1/2/3 draaien, reeks | 20 gelijke vakken plus bonusrad, één draai voor iedereen, stempelkaart | A05, B1 |
+| 11 | Blackjack, videopoker | geen hulp; afronden met pas of alles vast | Spiekbriefje exact en standaard uit; afronden met de beste keuze | A02 |
+| 12 | Limieten | max uit 50 U, dagwinst 150 U | max uit 25 U × lidK, dagwinst 1 × I × lidK, dagverlies 2 × I × lidK | B6, A10 |
+| 13 | Protocol | eigen (`/start`, `vraagId`) | dat van techniek: `/ronde`, `ronde_id` + `stap`, `zicht`, volgend zaad | B4, A09 |
+| 14 | Leeftijd | knop "Ik ben 18" | 18+ uit geboortemaand en -jaar op de server; casino voor altijd uit | B7, A07 |
+| 15 | Vieren | regel in §7 | geen feest als de ronde ≤ inzet oplevert (bij kopen: de koopprijs); geen vertraagde laatste rol | B8, A08 |
+| 16 | Tempo | 0,7 s per ronde | 1,0 s per ronde per account, één eenklapsronde tegelijk | A06, A10 |
 
 ---
 
-## 1. Aanbod bij de lancering
+## 1. Aanbod
 
-Tien spellen en een gratis rad. Liever tien die af zijn dan vijftien die half zijn.
-
-| Groep | Spel | Besluit | Waarom |
+| Groep | Spel | Lancering | Kort |
 |---|---|---|---|
-| Slots | **Suikerbaron** (6×5, overal betalen, tumbles) | Houden | Mooiste slot, enige tumbleslot na het schrappen van Kluiskraker |
-| | **Visdief** (5×4, 20 lijnen, vissen vangen) | Houden, verbeteren | Sterk thema; kopen gelijkgetrokken met draaien, blur eruit |
-| | **Gouden Draak** (5×3, gratis spins + muntenbonus) | Houden, afmaken | Enige hold-and-win; hervatten werkt via de kern (§4) |
-| | Kluiskraker (10×10) | **Weg** | Tweede tumbleslot, onleesbaar op de telefoon (vakjes 33 px), zwaarste scherm. De vakjes-vermenigvuldiger bewaren we voor een later 7×7-slot |
-| Snel | **Hoogvlieger** | **Ombouwen tot crashspel** | Nu geen enkele keuze, 33 s per vlucht, RTP 88%. Wordt: jij beslist wanneer je uitstapt |
-| | **Mines** (5×5) | Houden, vaste RTP | Oplopende RTP per vakje was niet uit te leggen en ging met cashback boven 100% |
-| | **Krasloten** | Nieuw | Snel, past bij de telefoon, makkelijk eerlijk te maken (prijs eerst, kaart daarna) |
-| | Dubbel of niks (munt) | **Weg** | 0% huisvoordeel maakte het een gratis witwasmachine. Een munt met huisvoordeel is geen spel meer |
-| Tafels | **Blackjack** (+ Perfect Pairs, 21+3) | Houden, verbeteren | Echte regels; erbij: overgeven. Dichte kaart blijft op de server |
-| | **Roulette** (Europees) | Houden | Sterkste spel; snelheidsknop erbij |
-| | **Videopoker** (Jacks or Better 9/6) | Nieuw | Pokerhanden zonder dealer, eerlijk, weinig code, past op een telefoonscherm |
-| | Three Card Poker, Texas Hold'em | **Weg bij de lancering** | Twee keer poker tegen de bank naast videopoker. Hold'em kan later terug in de achterzaal |
-| Achterzaal (VIP en High roller) | **Baccarat** | Nieuw | Snel, weinig keuzes, past bij een privézaal |
-| Gratis | **Dagelijks rad** | Nieuw | Reden om terug te komen; geen inzet |
-| Later (fase 2) | Wedden op straatraces | Uitgesteld | Hoort bij de races in de stad en heeft een gedeelde klok voor alle spelers nodig. Ontwerp in §8.4, bouw na de lancering |
-| Buiten het casino | Wapenkisten | Verhuizen | Hoort bij kleding en spullen, niet in de casinobalk (zie raakvlakken) |
+| Slots | **Suikerbaron** | ja | 6×5, overal betalen, tumbles, kauwgomballen in de bonus |
+| | **Visdief** | ja | 5×4, 20 lijnen, vissen vangen in rondes tot ×10 |
+| | **Gouden Draak** | ja | 5×3, 20 lijnen, reuzensymbool, muntenbonus met jackpots |
+| Snel | **Hoogvlieger** | ja | crash: uitstappen voor de knal |
+| | **Mijnenveld** | ja | 5×5, vakjes openen, uitbetalen wanneer je wilt |
+| | **Krasloten** | ja | 9 vakjes, drie gelijke bedragen |
+| Tafels | **Blackjack** | ja | 6 spellen, bijzetten Perfect Pairs en 21+3 |
+| | **Roulette** | ja | Europees, la partage |
+| | **Hold'em** | ja | ante, flop, meespelen of passen tegen de dealer |
+| | **Videopoker** | eerste update | Jacks or Better 9/6 |
+| | **Baccarat** | eerste update | Speler, Bank of Gelijk |
+| Gratis | **Dagelijks rad** | ja | één draai per speldag |
+| Later | Weektoernooi | eerste update | §3.4 |
 
-Toegang: het casino opent vanaf rang 2 en alleen na de 18+-bevestiging (§7). Alle spellen staan voor iedereen open, behalve
-de achterzaal.
+Weg: Kluiskraker, Three Card Poker, Dubbel of niks (munt), de achterzaal, de privésalon, wapenkisten (horen niet in het casino;
+ontwerp 01 §11 schrapt ze), wedden op straatraces (komt met de races in de stad, eigen ontwerp).
+
+**Toegang**: vanaf rang 2 (Loopjongen) en vanaf 18 jaar (§7). Alle spellen voor iedereen.
 
 ---
 
@@ -41,264 +60,337 @@ de achterzaal.
 
 Vaste afspraken voor alle spellen:
 
-- **Inzet** kies je uit de inzetladder (1, 2, 2,5, 5 × 10ⁿ) tussen de minimum- en maximuminzet van jouw rang, kaart en
-  lidmaatschap (§5.3). Bedragen in hele centen; uitbetaling wordt afgerond naar beneden op een cent.
-- **RTP** staat in de lobby en in "Zo werkt het", met de maximale winst en een volatiliteit van 1 tot 3 (laag, middel, hoog).
-- **Tempo**: 1× en 2× voor iedereen, 3× voor VIP en High roller. `prefers-reduced-motion` zet animaties op de snelste stand
-  die je mag gebruiken en laat bewegende achtergronden weg.
-- **Telefoon**: speelveld boven, één bedieningsbalk van 72 px onderin binnen duimbereik, nooit scrollen tijdens een ronde,
-  geen tikvlak kleiner dan 44 px.
-- **Verversen of verbinding kwijt**: de uitslag staat op de server vóór de animatie begint. Wat er per spel gebeurt staat
-  per spel hieronder; het algemene mechanisme in §4.4.
+- **Inzet** in hele euro's uit de ladder 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, … (1, 2, 2,5, 5 × 10ⁿ, alleen hele
+  euro's), tussen de minimum- en maximuminzet (§5.3). **Uitbetaling in centen**. Slots betalen in honderdsten van de inzet
+  (`h`), dus een inzet van €e met uitbetaling h is precies e × h cent. Afronden gebeurt alleen bij Mijnenveld (§2.5).
+- **RTP**, maximale winst en volatiliteit (1 laag, 2 middel, 3 hoog) staan in de lobby en in "Zo werkt het", gemaakt uit
+  `casino-data.js`. Bij spellen met keuzes: "bij de beste keuze".
+- **Tempo**: per account minimaal 1,0 s van start tot start, over alle spellen (Hoogvlieger 4 s, Mijnenveld 2 s). Slots en
+  roulette 1×, 2× en 3×, tafels 1× en 2×, Hoogvlieger zonder snelheidsknop. Een tweede tik slaat de animatie over. Voor
+  iedereen gelijk. `prefers-reduced-motion`: snelste stand zonder bewegende achtergrond.
+- **Automatisch spelen**: alleen slots en Hoogvlieger, hooguit 25 rondes, voor iedereen gelijk. Altijd een stopgrens op saldo;
+  stopt bij elke bonus en bij elke winst vanaf 20×. Geen "inzet verhogen na verlies".
+- **Vieren** (B8): geen winstgeluid, -tekst of -beeld als de uitbetaling niet hoger is dan de inzet (bij een gekochte bonus: de
+  koopprijs). Precies de inzet terug heet "Inzet terug". Geen gemaakte bijna-winst: de rij boven en onder het rolvenster bevat
+  nooit een scatter, de laatste rol stopt in hetzelfde ritme als de andere, een kraskaart toont nooit twee keer een hoog bedrag.
+- **Telefoon**: speelveld boven, bedieningsbalk van 72 px onderin binnen duimbereik, nooit scrollen tijdens een ronde, geen
+  tikvlak kleiner dan 44 × 44 px.
+- **Storing**: de uitslag staat op de server vóór de animatie; per spel in §4.5.
 
 ### 2.1 Suikerbaron (slot, volatiliteit 2)
 
-- **Regels**: 6 kolommen × 5 rijen. 8 of meer dezelfde snoepjes waar dan ook betalen. Winnende snoepjes knallen weg, de
-  rest valt naar beneden, nieuwe vallen erin, zolang er winst valt. 4 of meer lolly's = 10 gratis spins; lolly's betalen
-  zelf 3× (4), 5× (5), 100× (6+). In de gratis spins vallen kauwgomballen met ×2 tot ×1.000; heeft een spin winst, dan
-  tellen alle ballen op het scherm bij elkaar op en gaat de winst van die spin daarmee keer. 3 lolly's in de bonus = 5 spins erbij.
-- **Uitbetaling** (× inzet, voor 8-9 / 10-11 / 12-14 / 15+):
+- **Regels**: 6 kolommen × 5 rijen. 8 of meer dezelfde snoepjes waar dan ook betalen. Winnende snoepjes knallen weg, de rest
+  valt, nieuwe vallen erin, zolang er winst valt. 4 of meer lolly's (geteld na de laatste tumble) = 10 gratis spins; lolly's
+  betalen zelf 3× (4), 5× (5), 100× (6+). In de gratis spins vallen kauwgomballen; heeft een spin winst, dan gaat die winst
+  keer de som van alle ballen op het scherm. 3 lolly's in een gratis spin = 5 spins erbij.
+- **Uitbetaling** (× inzet; het getal × 100 is `h` in `casino-data.js`), voor 8-9 / 10-11 / 12-14 / 15+:
 
 | Snoepje | Gewicht | Basisspel | Gratis spins |
 |---|---|---|---|
-| Drop | 23 | 0,46 / 1,10 / 2,74 / 7,31 | 0,66 / 1,57 / 3,93 / 10,48 |
-| Zuurtje | 21 | 0,73 / 1,46 / 3,65 / 9,13 | 1,05 / 2,10 / 5,24 / 13,10 |
-| Spekje | 19 | 0,91 / 1,83 / 5,48 / 14,61 | 1,31 / 2,62 / 7,86 / 20,97 |
-| Gombeer | 16 | 1,46 / 2,74 / 7,31 / 18,26 | 2,10 / 3,93 / 10,48 / 26,21 |
-| Zuurstok | 13,5 | 1,83 / 3,65 / 10,96 / 27,39 | 2,62 / 5,24 / 15,72 / 39,31 |
-| Bonbon | 11 | 2,74 / 5,48 / 14,61 / 36,53 | 3,93 / 7,86 / 20,97 / 52,42 |
-| Donut | 8,5 | 3,65 / 9,13 / 21,92 / 54,79 | 5,24 / 13,10 / 31,45 / 78,62 |
-| Stroopwafel | 6,5 | 5,48 / 14,61 / 36,53 / 91,31 | 7,86 / 20,97 / 52,42 / 131,04 |
-| Snoeppot | 4,5 | 14,61 / 36,53 / 91,31 / 219,15 | 20,97 / 52,42 / 131,04 / 314,50 |
+| Drop | 230 | 0,46 / 1,09 / 2,73 / 7,28 | 0,66 / 1,57 / 3,93 / 10,48 |
+| Zuurtje | 210 | 0,73 / 1,46 / 3,64 / 9,10 | 1,05 / 2,10 / 5,24 / 13,10 |
+| Spekje | 190 | 0,90 / 1,82 / 5,46 / 14,57 | 1,31 / 2,62 / 7,86 / 20,97 |
+| Gombeer | 160 | 1,46 / 2,73 / 7,28 / 18,21 | 2,10 / 3,93 / 10,48 / 26,21 |
+| Zuurstok | 135 | 1,82 / 3,64 / 10,93 / 27,31 | 2,62 / 5,24 / 15,72 / 39,31 |
+| Bonbon | 110 | 2,73 / 5,46 / 14,57 / 36,42 | 3,93 / 7,86 / 20,97 / 52,42 |
+| Donut | 85 | 3,64 / 9,10 / 21,85 / 54,63 | 5,24 / 13,10 / 31,45 / 78,62 |
+| Stroopwafel | 65 | 5,46 / 14,57 / 36,42 / 91,04 | 7,86 / 20,97 / 52,42 / 131,04 |
+| Snoeppot | 45 | 14,57 / 36,42 / 91,04 / 218,51 | 20,97 / 52,42 / 131,04 / 314,50 |
 
-  Lolly: gewicht 2,1 (bonus 2,4). Kauwgombal (alleen bonus, gewicht 10): ×2 (300), ×3 (230), ×4 (170), ×5 (130), ×6 (90),
-  ×8 (70), ×10 (55), ×12 (35), ×15 (25), ×20 (16), ×25 (10), ×50 (4), ×100 (1,6), ×250 (0,6), ×500 (0,25), ×1.000 (0,15).
-  Motor: `zoet.js` met `PAYK 1,8 × basisK 1,0146` in het basisspel en `× FS_K 1,456` in de bonus; de tabel hierboven is
-  wat de server betaalt (afgerond op 0,01×).
-- **Bonus kopen**: 102× de inzet, altijd 4 lolly's. **Maximale winst** 5.000× per ronde.
-- **RTP**: 96,0% (doel), bonus kopen ±95,6% (§9). Bonus 1 op ±337 spins, gemiddeld ±94×. Raak (iets terug) 38,9%.
-- **Tempo**: spin 1,6 s + 0,45 s per tumble op 1×; bonus van 10 spins ±25 s op 1×, ±9 s op 3×.
-- **Telefoon**: bord 6×5 op één canvas, vakjes ±54 px op 360 px breed. Bedieningsbalk: inzet − / +, Draai, snelheid,
-  Automatisch, Bonus kopen (achter "⋯" als het niet past).
-- **Verversen**: ronde is al afgerekend. Je ziet "Je bonus loopt nog" en kijkt verder vanaf de laatste getoonde spin, of
-  tikt "Toon de uitslag" voor de samenvatting.
+  Lolly: gewicht 21 (gratis spins 24). Kauwgombal (alleen gratis spins, gewicht 100), waarde (gewicht): ×2 (30.000),
+  ×3 (23.000), ×4 (17.000), ×5 (13.000), ×6 (9.000), ×8 (7.000), ×10 (5.500), ×12 (3.500), ×15 (2.500), ×20 (1.600), ×25 (1.000),
+  ×50 (400), ×100 (160), ×250 (60), ×500 (25), ×1.000 (15); gemiddeld ×5,64.
+- **Bonus kopen**: 103× de inzet, altijd minstens 4 lolly's. **Maximale winst** 5.000× per ronde (basis en bonus samen).
+- **RTP 96,0%**, kopen 95,0% (gelaagde simulatie, §9). Bonus 1 op 332 spins, gemiddeld 94× in 11,2 spins. Meer dan je inzet
+  terug: 23,2% van de spins. 1% van de bonussen geeft 459× of meer.
+- **Tempo** op 1×: draai ±1,2 s plus ±0,45 s per tumble; bonus van 10 spins ±25 s (1×), ±9 s (3×).
+- **Telefoon**: bord van 6×5 op één canvas, vakjes ±54 px op 360 px. Balk: inzet − / +, Draai, snelheid, Automatisch, "⋯" met
+  Bonus kopen.
 
 ### 2.2 Visdief (slot, volatiliteit 3)
 
-- **Regels**: 5 rollen × 4 rijen, 20 vaste lijnen, winst van links naar rechts (3, 4, 5 op een lijn). Boei = scatter, hooguit
-  één per rol; 3/4/5 boeien = 10/12/15 gratis spins. In de bonus heeft elke vis een waarde; een Visdief (wild) pakt alle
-  vissen op het scherm (twee Visdieven pakken alles twee keer). Elke 4 gevangen Visdieven geeft een nieuwe ronde van 10 spins
-  met ×2, ×3 en ×10.
-- **Uitbetaling** (× totale inzet per lijn, voor 3 / 4 / 5):
-
-| Symbool | Gewicht | Basisspel | Gratis spins (vóór ronde-×) |
-|---|---|---|---|
-| Dobber, Haak | 30 | 0,86 / 3,23 / 12,93 | 0,81 / 3,04 / 12,15 |
-| Wormen | 27 | 1,08 / 4,31 / 17,24 | 1,01 / 4,05 / 16,20 |
-| Molen | 25 | 1,08 / 5,39 / 21,56 | 1,01 / 5,06 / 20,25 |
-| Visnet | 23 | 1,29 / 6,47 / 25,87 | 1,21 / 6,08 / 24,30 |
-| Koffer | 13 | 3,23 / 12,93 / 53,89 | 3,04 / 12,15 / 50,63 |
-| Speedboot | 10 | 4,31 / 19,40 / 86,22 | 4,05 / 18,23 / 81,00 |
-| Hengel | 8 | 6,47 / 32,33 / 150,89 | 6,08 / 30,38 / 141,75 |
-| Vis | 14 (bonus 50) | 2,16 / 8,62 / 32,33 | 2,03 / 8,10 / 30,38 |
-
-  Viswaarden (× inzet, gewicht): 0,5 (300), 1 (260), 2 (200), 3 (140), 5 (110), 10 (70), 15 (40), 25 (22), 50 (10), 100 (3),
-  250 (0,6), 500 (0,15), 1.000 (0,04); grote vissen vaker in hogere rondes (tabel `BIG` in `vis.js`). Boei 8,3% per rol.
-- **Bonus kopen**: 67× (was 66×: dat betaalde 6 procentpunt beter dan draaien). **Maximale winst** 10.000×.
-- **RTP**: 96,0%, kopen ±95,4%. Bonus 1 op ±198, bonus van 10 spins gemiddeld ±61×. Raak 25,4%.
-- **Tempo**: spin 1,8 s op 1×, rollen stoppen na elkaar (0,15 s). **Telefoon**: 5×4 op canvas, vakjes ±64 px.
-- **Verversen**: als Suikerbaron.
-
-### 2.3 Gouden Draak (slot, volatiliteit 2)
-
-- **Regels**: 5 rollen × 3 rijen, 20 lijnen. Parel (wild) op rol 2-4. Gong (scatter) op rol 1, 3, 5: 3 gongs = 10 gratis spins
-  met een reuzensymbool van 3×3 in het midden (gong op rol 1 + reuzengong + gong op rol 5 = 3 spins erbij). Gouden munten
-  (11,5% per vakje) met een waarde of jackpot; 6 of meer = Muntenbonus: munten plakken, 3 spins, elke nieuwe munt zet de
-  teller terug op 3. Alle 15 vakjes vol = Mega.
+- **Regels**: 5 rollen × 4 rijen, 20 vaste lijnen, winst van links naar rechts (3, 4, 5). Boei = scatter, hooguit één per
+  rol, kans 77 op 1.000 per rol; 3 / 4 / 5 boeien = 10 / 12 / 15 gratis spins. In de gratis spins heeft elke vis een waarde;
+  een Visdief (wild) pakt alle vissen op het scherm (twee Visdieven pakken alles twee keer). Wie aan het eind van een ronde
+  4, 8 of 12 Visdieven heeft gevangen, krijgt een nieuwe ronde van 10 spins met ×2, ×3 en ×10. Alleen wilds op een lijn betalen
+  als Hengel.
 - **Uitbetaling** (× inzet, voor 3 / 4 / 5):
 
-| Symbool | Gewicht | Basisspel | Gratis spins |
+| Symbool | Gewicht | Basisspel | Gratis spins (vóór de ronde-×) |
 |---|---|---|---|
-| Gelukskoekje, Eetstokjes | 30 | 0,68 / 2,03 / 6,77 | 0,23 / 0,68 / 2,28 |
-| Theepot | 27 | 0,85 / 2,54 / 8,46 | 0,28 / 0,85 / 2,84 |
-| Jade | 25 | 0,85 / 3,38 / 10,15 | 0,28 / 1,14 / 3,41 |
-| Waaier | 15 | 1,69 / 6,77 / 20,31 | 0,57 / 2,28 / 6,83 |
-| Lantaarn | 12 | 2,54 / 10,15 / 33,85 | 0,85 / 3,41 / 11,38 |
-| Gelukskat | 9 | 3,38 / 13,54 / 50,77 | 1,14 / 4,55 / 17,06 |
-| Draak | 6 | 5,08 / 25,39 / 101,55 | 1,71 / 8,53 / 34,13 |
+| Dobber, Haak | 3.000 | 0,91 / 3,42 / 13,70 | 0,81 / 3,04 / 12,15 |
+| Wormen | 2.700 | 1,14 / 4,57 / 18,26 | 1,01 / 4,05 / 16,20 |
+| Molen | 2.500 | 1,14 / 5,71 / 22,83 | 1,01 / 5,06 / 20,25 |
+| Visnet | 2.300 | 1,37 / 6,85 / 27,39 | 1,21 / 6,08 / 24,30 |
+| Koffer | 1.300 | 3,42 / 13,70 / 57,06 | 3,04 / 12,15 / 50,63 |
+| Speedboot | 1.000 | 4,57 / 20,54 / 91,30 | 4,05 / 18,23 / 81,00 |
+| Hengel | 800 | 6,85 / 34,24 / 159,78 | 6,08 / 30,38 / 141,75 |
+| Vis | 1.400 (gratis spins 5.000) | 2,28 / 9,13 / 34,24 | 2,03 / 8,10 / 30,38 |
 
-  In de gratis spins betaalt een lijn minder, maar het reuzensymbool maakt bijna elke spin raak.
-  Munten (× inzet, gewicht): 1 (300), 2 (240), 3 (170), 4 (120), 5 (90), 8 (55), 10 (40), 15 (22), 20 (14), 25 (9), 50 (2),
-  Mini 10× (7), Minor 25× (2), Major 100× (0,3). Mega = 5.000×.
-- **Bonus kopen**: gratis spins 53×, muntenbonus 42×. **Maximale winst** 5.000×.
-- **RTP**: 96,0%; kopen gratis spins ±95,9%, muntenbonus ±95,3%. Gratis spins 1 op ±242 (gem. ±51×), muntenbonus 1 op ±257
-  (gem. ±40×), bord vol 1 op ±1.900 muntenbonussen. Raak 27,6%.
-- **Weg uit de motor**: alle lidmaatschapsfactoren (`VIP_KT`, `SC.t`, `COIN.t`, `JPT`, `MEGT`), net als bij de andere slots.
-- **Verversen**: hervatten vanaf de laatst getoonde spin (de oude fout "speelt alles opnieuw" verdwijnt met de kern).
+  Visdief (wild, alleen gratis spins): gewicht 188 / 179 / 160 / 135 bij 0-3, 4-7, 8-11 en 12+ gevangen.
+  Viswaarden (× inzet, gewicht): 0,5 (30.000), 1 (26.000), 2 (20.000), 3 (14.000), 5 (11.000), 10 (7.000), 15 (4.000),
+  25 (2.200), 50 (1.000); per ronde 1 / 2 / 3 / 4: 100 (600 / 900 / 1.500 / 3.000), 250 (120 / 216 / 360 / 960),
+  500 (30 / 60 / 120 / 300), 1.000 (8 / 16 / 40 / 200).
+- **Bonus kopen**: 72×, altijd 3 boeien (rollen met Fisher-Yates), de andere rollen elk met kans 77 op 1.000.
+  **Maximale winst** 10.000×.
+- **RTP 96,0%** (exact 96,02%, min 0,03 door de grens), kopen 95,75%. Bonus 1 op 247 spins, gemiddeld 67×; ronde 2 in 9,6%,
+  ronde 3 in 1,5%, ronde 4 in 0,22% van de bonussen. Meer dan je inzet terug: 18,5%. 1% van de bonussen geeft 530× of meer.
+- **Tempo**: spin 1,6 s op 1×, rollen stoppen na elkaar (150 ms). **Telefoon**: 5×4 op canvas, vakjes ±64 px.
 
-### 2.4 Hoogvlieger (crashspel, volatiliteit 3)
+### 2.3 Gouden Draak (slot, volatiliteit 1)
 
-- **Regels**: je zet in en stelt "Automatisch uitstappen bij" in (standaard 2,00×, minimaal 1,01×). Het vliegtuig stijgt op,
-  de vermenigvuldiger loopt op als `m(t) = e^(0,12·t)`. Druk op **Uitstappen** voordat de motor uitvalt: je krijgt inzet × m.
-  Valt de motor eerder uit, dan ben je je inzet kwijt. Elke speler vliegt zijn eigen vlucht.
-- **Trekking**: knalpunt `c = floor(100 × 0,97 / (1 − U)) / 100`, minimaal 1,00, maximaal 1.000 (U = 52 bits van de server).
-  Uitstappen op x wint als c ≥ x. Daardoor is P(c ≥ x) = 0,97 / x en is de **RTP 97,0% voor elk doel**. Direct uitvallen
-  (onder 1,01×): 3,96%.
-- **Uitbetaling**: inzet × de vermenigvuldiger waarop je uitstapt. **Maximale winst** 1.000× (na ±58 s).
-- **Tempo**: 2× na 5,8 s, 10× na 19 s, 100× na 38 s; mediaan knalpunt 1,93×. Wie op 2× uitstapt, vliegt gemiddeld 4 s.
-- **Uitstappen en vertraging**: de knop stuurt de vermenigvuldiger die je zag. De server accepteert die als hij niet hoger is
-  dan `m(servertijd sinds start + 0,3 s)`; je wint als die waarde ≤ c. Vals spelen met de klok levert niets op: wie een
-  hogere waarde claimt, neemt gewoon meer risico.
-- **Telefoon**: grote teller midden in beeld, knop "Uitstappen €…" over de volle breedte onderin. Laatste 20 knalpunten als strook.
-- **Verbinding kwijt**: de server vliegt door en stapt uit op jouw automatische grens. Na verversen zie je de uitslag.
+- **Regels**: 5 rollen × 3 rijen, 20 lijnen. Parel (wild) op rol 2-4. Gong (scatter) op rol 1, 3, 5 met kans 160 op 1.000 per rol:
+  3 gongs = 10 gratis spins met een reuzensymbool van 3×3 op rol 2-4 (reuzengong plus gong op rol 1 en 5 = 3 spins erbij; in de
+  gratis spins een gong op rol 1 en 5 met kans 200 op 1.000). Gouden munten (115 op 1.000 per vakje) met een waarde of jackpot;
+  6 of meer = Muntenbonus: munten plakken, 3 spins, elke nieuwe munt zet de teller terug op 3. Alle 15 vakjes vol = Mega.
+- **Uitbetaling** (× inzet, voor 3 / 4 / 5):
 
-### 2.5 Mines (volatiliteit 1 tot 3, kies je zelf)
+| Symbool | Gewicht (reus) | Basisspel | Gratis spins |
+|---|---|---|---|
+| Gelukskoekje, Eetstokjes | 30 (160) | 0,68 / 2,05 / 6,85 | 0,23 / 0,68 / 2,28 |
+| Theepot | 27 (150) | 0,86 / 2,57 / 8,56 | 0,28 / 0,85 / 2,84 |
+| Jade | 25 (140) | 0,86 / 3,42 / 10,27 | 0,28 / 1,14 / 3,41 |
+| Waaier | 15 (100) | 1,71 / 6,85 / 20,55 | 0,57 / 2,28 / 6,83 |
+| Lantaarn | 12 (80) | 2,57 / 10,27 / 34,25 | 0,85 / 3,41 / 11,38 |
+| Gelukskat | 9 (60) | 3,47 / 13,70 / 51,37 | 1,14 / 4,55 / 17,06 |
+| Draak | 6 (40) | 5,14 / 25,69 / 102,74 | 1,71 / 8,53 / 34,13 |
 
-- **Regels**: 5×5 vakjes, kies 1, 3, 5, 10, 15, 20 of 24 bommen. Elk veilig vakje verhoogt de vermenigvuldiger; uitbetalen
-  wanneer je wilt. Raak je een bom, dan is de inzet weg.
-- **Vermenigvuldiger** na k veilige vakjes: `floor(0,97 / P(k) × 100) / 100`, met P(k) de kans om k keer veilig te zijn.
-  Een stap boven 5.000× wordt niet aangeboden; je wordt dan automatisch uitbetaald.
+  Parel gewicht 5 (reus 22), reuzengong 30. Munten (× inzet, gewicht): 1 (3.000), 2 (2.400), 3 (1.700), 4 (1.200), 5 (900),
+  8 (550), 10 (400), 15 (220), 20 (140), 25 (90), 50 (20), Mini 10× (70), Minor 25× (20), Major 100× (3). **Mega 2.000×**.
+  Kans per leeg vakje per spin in de muntenbonus (op 1.000): 75 tot en met 10 vol, dan 70, 60, 40 en bij 14 vol 5.
+- **Bonus kopen**: gratis spins 53×, muntenbonus 40× (minstens 6 munten). **Maximale winst** 2.000×.
+- **RTP 96,00%** (exact), kopen gratis spins 95,70%, muntenbonus 95,85%. Gratis spins 1 op 244 (gemiddeld 50,7×), muntenbonus
+  1 op 257 (gemiddeld 38,6×), samen een bonus per 126 spins; Mega 1 op ±495.000 spins. Meer dan je inzet terug: 16,0%.
+- **Tempo** en **telefoon** als Visdief, vakjes ±68 px.
 
-| Bommen | 1e | 2e | 3e | 4e | 5e | 6e | Laatste stap |
-|---|---|---|---|---|---|---|---|
-| 1 | 1,01 | 1,05 | 1,10 | 1,15 | 1,21 | 1,27 | 24e: 24,25 |
-| 3 | 1,10 | 1,25 | 1,44 | 1,67 | 1,95 | 2,30 | 22e: 2.231 |
-| 5 | 1,21 | 1,53 | 1,95 | 2,53 | 3,32 | 4,43 | 18e: 2.454,10 |
-| 10 | 1,61 | 2,77 | 4,90 | 8,98 | 17,16 | 34,32 | 11e: 3.167,52 |
-| 15 | 2,42 | 6,46 | 18,59 | 58,43 | 204,50 | 818,03 | 7e: 3.885,65 |
-| 20 | 4,85 | 29,10 | 223,10 | 2.454,10 | | | 4e |
-| 24 | 24,25 | | | | | | 1e |
+### 2.4 Hoogvlieger (crash, volatiliteit 3)
 
-- **RTP**: 97,0% vóór afronding; na afronding per stap tussen 96,25% en 97,00% (exact, §9).
-- **Tempo**: een vakje openen 120 ms animatie, verdekt de serverronde (§4). **Telefoon**: vakjes 56 px, balk onder het veld
-  met "Uitbetalen €…" en de volgende vermenigvuldiger.
-- **Verversen**: het veld staat er nog met dezelfde open vakjes. De bommen staan alleen op de server.
+- **Regels**: je zet in en stelt "Automatisch uitstappen bij" in (altijd aan, standaard 2,00×, van 1,01× tot 1.000×). Na
+  "Opstijgen" loopt de vermenigvuldiger op als `m(t) = e^(0,12·t)`. Tik op **Uitstappen** vóór de knal en je krijgt
+  inzet × x; knalt hij eerder, dan ben je je inzet kwijt. De grens ligt vast bij de start.
+- **Trekking** (BigInt, in gedeelde code): `u52` uit de stroom, `c = min(100.000, max(100, floor(97 · 2⁵² / (2⁵² − u52))))` in
+  honderdsten. Uitstappen op x wint als c ≥ x. Dan is P(c ≥ x) = 0,97 / x en is de **RTP 97,00% voor elk doel**. Direct knallen
+  (1,00×) in 3,96% van de vluchten; mediaan 1,94×.
+
+| Doel | 1,01 | 1,5 | 2 | 3 | 5 | 10 | 100 | 1.000 |
+|---|---|---|---|---|---|---|---|---|
+| Kans op winst | 96,04% | 64,67% | 48,50% | 32,33% | 19,40% | 9,70% | 0,97% | 0,097% |
+| Tijd tot dat punt | 0,08 s | 3,4 s | 5,8 s | 9,2 s | 13,4 s | 19,2 s | 38,4 s | 57,6 s |
+
+- **Uitstappen met de hand** (B5): het verzoek draagt `x_gezien`. De server neemt `t_a` = zijn tijd bij aankomst min `t_start`,
+  en `x = min(x_gezien, floor(100 · m(t_a)) / 100)`. Gewonnen als `t_a ≤ tKnal + W` en `x ≤ c`, anders verloren.
+  `W = klem(rtt_p90 / 2 + 80 ms, 150 ms, 500 ms)`; de browser stuurt zijn gemeten rtt mee bij de start.
+  **Het knalbericht gaat pas weg op `tKnal + W`.** Automatisch uitstappen geldt precies op het doel; dat antwoord mag meteen.
+- **Wat je ziet**: de teller loopt tot het bericht er is en springt dan terug naar het knalpunt: "Geknald bij 2,31×". Na
+  uitstappen: "Uitgestapt op 2,37×, je krijgt €1.185", met het knalpunt als getal in de strook en zonder doorvliegende animatie.
+  Was `x < x_gezien`: "Uitgestapt op 2,31×. Je verbinding liep iets achter."
+- **Maximale winst** 1.000×. **Rem** 4 s van start tot start. Geen snelheidsknop.
+- **Telefoon**: strook met de laatste 20 knalpunten (28 px), canvas 390 × 300 met de curve als pad van 64 punten, teller in de
+  DOM (56 px), balk in rust `[− €500 +] [Auto 2,00× ✎] [Opstijgen €500]`, tijdens de vlucht één knop over de volle breedte
+  "Uitstappen €1.185".
+- **Verbinding kwijt**: de automatische grens geldt. Na verversen loopt de vlucht verder of zie je de uitslag.
+
+### 2.5 Mijnenveld (volatiliteit 1 tot 3, kies je zelf)
+
+- **Regels**: 5×5 vakjes, kies 1 tot 24 bommen (snelkeuze 1, 3, 5, 10, 24; − en + voor de rest). Elk veilig vakje verhoogt de
+  vermenigvuldiger; "Uitbetalen" wanneer je wilt. Een bom: inzet weg. Alle veilige vakjes open of de volgende stap boven 5.000×:
+  je wordt automatisch uitbetaald.
+- **Vermenigvuldiger** na k veilige vakjes: `x(k) = 0,97 / P(k)`, P(k) = C(25−m, k) / C(25, k), bewaard als breuk.
+  Uitbetaling `floor(inzet_cent × 97 × C(25,k) / (100 × C(25−m,k)))`. Getoond op 2 decimalen naar beneden; je krijgt nooit
+  minder dan getoond × inzet.
+
+| Bommen | 1e | 2e | 3e | Stappen | Laatste stap | Kans daarop |
+|---|---|---|---|---|---|---|
+| 1 | 1,01 | 1,05 | 1,10 | 24 | 24,25 | 1 op 25 |
+| 3 | 1,10 | 1,25 | 1,44 | 22 | 2.231,00 | 1 op 2.300 |
+| 5 | 1,21 | 1,53 | 1,95 | 18 | 2.454,10 | 1 op 2.530 |
+| 10 | 1,61 | 2,77 | 4,90 | 11 | 3.167,52 | 1 op 3.265 |
+| 15 | 2,42 | 6,46 | 18,59 | 7 | 3.885,65 | 1 op 4.006 |
+| 20 | 4,85 | 29,10 | 223,10 | 4 | 2.454,10 | 1 op 2.530 |
+| 24 | 24,25 | | | 1 | 24,25 | 1 op 25 |
+
+- **RTP 97,00%** op elke stap vóór afronding; door afronding op de cent is de laagste stap 96,25% bij €1 inzet en 96,94% bij €10.
+- **Rem** 2 s van start tot start; geen automatisch spelen. **Tempo**: een vakje draait al half om (120 ms) tijdens het verzoek.
+- **Telefoon**: regel "×1,95 · volgende ×2,53 · 72% veilig" (40 px), veld 358 × 358 (vakjes 66 px), ladder met de volgende vijf
+  vermenigvuldigers, balk `[Willekeurig] [Uitbetalen €975]`. Past op 667 px hoog als de ladder wegvalt.
 
 ### 2.6 Krasloten (volatiliteit 2)
 
-- **Regels**: kraskaart met 9 vakjes. Drie dezelfde bedragen = je wint dat bedrag. Krassen met je vinger of "Alles open".
-- **Trekking**: de server trekt eerst de prijs uit de tabel, en maakt daarna een kaart die precies die prijs toont (andere
-  bedragen hooguit twee keer). De tekening heeft dus geen invloed op de kans.
+- **Regels**: 9 vakjes. Drie gelijke bedragen = dat bedrag. Krassen met je vinger of "Alles open". Precies je inzet terug heet
+  "Inzet terug", zonder winstgeluid.
+- **Trekking**: eerst de prijs (gewichten op 60.000), daarna de kaart. Bij een prijs komt die drie keer op de kaart; de overige
+  vakjes komen uit een pot met de lage bedragen (1×, 2×, 5×, 10×) elk twee keer en de hoge (20×, 100×, 1.000×) elk één keer,
+  zonder het prijsbedrag. Zonder prijs komen alle 9 vakjes uit die pot. Zo is er nooit een tweede drietal en nooit twee keer een
+  hoog bedrag.
 
 | Prijs (× inzet) | 1 | 2 | 5 | 10 | 20 | 100 | 1.000 |
 |---|---|---|---|---|---|---|---|
+| Gewicht op 60.000 | 12.000 | 10.000 | 2.400 | 600 | 150 | 30 | 1 |
 | Kans | 1 op 5 | 1 op 6 | 1 op 25 | 1 op 100 | 1 op 400 | 1 op 2.000 | 1 op 60.000 |
 
-- **RTP 95,0%** (exact). Raak 42,0%, meer dan je inzet 22,0%. **Maximale winst** 1.000×.
-- **Tempo**: ±4 s per kaart met krassen, 1 s met "Alles open". **Telefoon**: kaart van 300 px, krassen op canvas (wismasker).
-- **Verversen**: al afgerekend; de kaart komt terug met wat je al gekrast had (de server bewaart `gezienTot`).
+- **RTP 95,00%** (exact). Iets terug 42,0%, meer dan je inzet 22,0%. **Maximale winst** 1.000×.
+- **Krassen**: canvas van 300 × 300 css-px (vakjes 96 px), `pointerdown` met `setPointerCapture`, punten uit
+  `getCoalescedEvents()`, één keer per frame tekenen met `destination-out` (lijn 44 px). Dekking per vak in een raster van 8 × 8,
+  geen `getImageData`; bij 55% verdwijnt de folie van dat vak. Open vakken als bitmasker naar de server (`gezien`).
 
 ### 2.7 Blackjack (volatiliteit 1)
 
-- **Regels**: 6 kaartspellen, voor elke hand opnieuw geschud. Dealer staat op soft 17 en kijkt bij aas of 10 of hij
-  blackjack heeft. Blackjack betaalt 3:2. Verdubbelen op elke eerste twee kaarten, ook na splitsen. Eén keer splitsen;
-  gesplitste azen krijgen één kaart. **Nieuw: opgeven** (de helft terug) op je eerste twee kaarten. Geen verzekering
-  (een slechte inzet die op de telefoon alleen ruimte kost).
-- **Knoppen**: Kaart, Pas, Dubbel, Splits, Opgeven. Grijze knop met reden als het niet mag.
-- **Uitbetaling**: winst 1:1, blackjack 3:2, gelijk = inzet terug.
-- **Bijzetten**: Perfect Pairs (perfect paar 27:1, gekleurd paar 12:1, gemengd paar 6:1) en 21+3 (drie gelijk in één kleur
-  100:1, straat in kleur 40:1, drie gelijk 30:1, straat 10:1, kleur 5:1).
-- **RTP**: hoofdspel 99,58% met basisstrategie (simulatie, 20 mln. handen); Perfect Pairs 97,11%, 21+3 95,38% (exact).
-- **Tempo**: ±8 s per hand. **Telefoon**: dealer boven, jouw hand onder, knoppen in de balk; kaarten 64×90 px.
-- **Verversen**: de hand staat er nog. De dichte kaart en de volgende kaarten staan alleen op de server.
+| Regel | Keuze |
+|---|---|
+| Spellen | 6 kaartspellen, elke hand vers geschud; op het laken "6 kaartspellen · elke hand geschud · dealer staat op 17" |
+| Dealer | staat op alle 17, ook soft; kijkt bij aas of 10 meteen of hij blackjack heeft |
+| Blackjack | 3:2; tegen dealerblackjack gelijk; 21 na splitsen is gewoon 21 |
+| Verdubbelen | op elke eerste twee kaarten, ook na splitsen, niet op gesplitste azen |
+| Splitsen | één keer, twee kaarten van dezelfde waarde; azen krijgen elk één kaart |
+| Opgeven | laat: alleen als eerste beslissing, niet na splitsen; de helft terug |
+| Niet | verzekering (92,6%), opnieuw splitsen, meer vakken tegelijk |
+| Bijzetten | Perfect Pairs 27 / 12 / 6 en 21+3 100 / 40 / 30 / 10 / 5, in een uitklapvak "Bijzetten" |
+
+- **RTP 99,58%** met basisstrategie (simulatie 20 mln. handen, ± 0,05); Perfect Pairs 97,11%, 21+3 95,38% (exact).
+- **Spiekbriefje**: schakelaar in "⋯", standaard uit, voor iedereen. De beste knop krijgt een gouden rand en een regel erboven.
+  Hangt alleen af van wat je ziet (tabel voor 6 spellen, S17, dubbelen na splitsen, laat opgeven, `bj-strategie.json`).
+- **Knoppen** (390 px): bovenste rij Dubbel · Splits · Opgeven (52 px, grijs met reden als het niet mag), onderste rij Kaart en
+  Pas (64 px, elk de halve breedte). Na een actie 200 ms dicht. Een nieuwe kaart schuift dicht in hetzelfde frame en draait om
+  als het antwoord er is.
+- **Tempo** op 1×: delen 4 × 180 ms, kijken 300 ms, omdraaien 250 ms, dealerkaart 350 ms; met nadenken ±7 s per hand.
 
 ### 2.8 Roulette (volatiliteit 1 tot 3)
 
-- **Regels**: Europees wiel (0 tot 36). Alle binnen- en buiteninzetten plus de wielgroepen (Buren van nul, Overkant,
-  Weesjes, Nulspel). Ongedaan maken, wissen, verdubbelen, herhalen blijven.
-- **Uitbetaling**: inzet × 36 / aantal getallen (vol 35:1, paard 17:1, enz.). **RTP 97,30%** voor elke inzet (exact).
-- **Tempo**: draai 6,5 s (1×), 3,5 s (2×), 2 s (3×). **Telefoon**: tafel liggend in een schuifvlak met het wiel bovenin; bij
-  draaien schuift het wiel groot in beeld.
-- **Verversen**: al afgerekend; de laatste uitslag staat bovenaan in de geschiedenisstrook.
+- **Regels**: Europees wiel (0 tot 36). Nummer, split, rij, hoek, zes, kolom, dozijn, de zes kansvakken en de wielgroepen
+  (Buren van nul, Overkant, Weesjes, Nulspel). **La partage**: valt de 0, dan krijg je op de kansvakken de helft terug.
+- **Uitbetaling**: inzet × 36 / aantal getallen; kansvak bij 0: de helft. **RTP 97,30%**, kansvakken **98,65%** (exact).
+- **Limieten**: max per draai `0,025 · U · lidK`; max per nummer een tiende daarvan, per vak `min(maxNummer × n, maxRonde)`.
+- **Tafel met een duim**: staand, met de kansvakken als kolom links (tekst horizontaal), getallen 3 × 90 px breed en 40 px hoog.
+  Knop "Vergroot": alleen de getallen, rijen van 96 px, elk raakvlak ≥ 44 × 44 px (midden = nummer, band op een rand = split,
+  cirkel op een kruispunt = hoek). Lang drukken (400 ms) op een getal opent het keuzeblad met alle inzetten op dat getal als
+  knoppen van 48 px; dat is ook de weg voor toetsenbord en schermlezer. Onderin: Ongedaan · Herhalen/Verdubbelen · Draai.
+- **Wiel**: kom één keer op een achtergrondcanvas, draaischijf één keer als bitmap; per frame drie tekenopdrachten. Duur
+  6,5 / 3,5 / 2,0 s. Bal landt in het midden van het vak dat de server trok. Geen kansbalkjes; de strook toont alleen de laatste
+  12 getallen.
 
-### 2.9 Videopoker: Jacks or Better (volatiliteit 1)
+### 2.9 Videopoker: Jacks or Better (volatiliteit 2, eerste update)
 
-- **Regels**: je krijgt 5 kaarten, tikt aan welke je houdt ("Vast"), en ruilt de rest één keer. 52 kaarten, elke hand geschud.
-- **Uitbetaling** (× inzet): Royal flush 800, Straat in kleur 50, Carré 25, Full house 9, Kleur 6, Straat 4, Drie gelijk 3,
-  Twee paar 2, Paar boeren of hoger 1.
-- **RTP 99,54%** met de beste keuze (exact over alle 2.598.960 handen, §9). Een knop "Tip" bestaat niet: de tabel en de uitleg
-  zijn genoeg, en zo blijft het een spel.
-- **Tempo**: ±5 s per hand. **Telefoon**: vijf kaarten van 62 px breed op een rij, uitbetaaltabel compact erboven met de rij
-  van je huidige hand gemarkeerd.
-- **Verversen**: de eerste vijf kaarten staan er nog; welke je vast had gezet onthoudt de browser. De ruilkaarten liggen op de server.
+- **Regels**: 5 kaarten uit 52, tik op een kaart om hem vast te zetten, ruil de rest één keer. Geen dubbel of niks na een winst.
+- **Uitbetaling** (× inzet): royal flush 800, straat in kleur 50, carré 25, full house 9, kleur 6, straat 4, drie gelijk 3,
+  twee paar 2, paar boeren of hoger 1. **RTP 99,54%** met de beste keuze (exact over alle 2.598.960 handen).
+- **Spiekbriefje** als bij blackjack, exact: `vp-beste.bin` (5 bits per hand, 2,6 MB) op de server.
+- **Telefoon**: tabel in twee kolommen (rij van je hand licht op), vijf kaarten van 66 × 92 px, één knop Delen/Ruilen (64 px).
 
-### 2.10 Baccarat (achterzaal, volatiliteit 1)
+### 2.10 Hold'em (volatiliteit 1)
 
-- **Regels**: 8 kaartspellen, vaste trekregels (punto banco). Zet op Speler, Bank of Gelijk.
-- **Uitbetaling**: Speler 1:1, Bank 0,95:1 (5% commissie), Gelijk 9:1 (in plaats van het gangbare 8:1, dat onder onze
-  ondergrens van 94% valt). Bij gelijkspel krijg je je inzet op Speler en Bank terug.
-- **RTP**: Speler 98,76%, Bank 98,94%, Gelijk 95,16% (exact).
-- **Tempo**: ±6 s per hand. High roller: kaarten "knijpen" (langzaam omslaan met de vinger).
+1. Eén spel van 52 kaarten, elke hand geschud. Je zet een ante; de server controleert dat je 3× de ante hebt, boekt de ante af
+   en zet 2× opzij.
+2. Jij krijgt 2 kaarten open, de dealer 2 dicht, de flop (3) open. Kies **Meespelen** (2× ante erbij) of **Passen** (ante weg;
+   de rest wordt toch omgedraaid).
+3. Bij meespelen: turn en river, de dealer draait om, beste 5 uit 7. De dealer speelt vanaf een paar vieren.
+   Dealer speelt niet: ante volgens de tabel, meespelen terug. Dealer speelt en jij wint: ante volgens de tabel, meespelen 1:1.
+   Gelijk: alles terug. Dealer wint: alles weg.
 
-### 2.11 Dagelijks rad (gratis)
+| Jouw hand | Royal flush | Straat in kleur | Carré | Full house | Kleur | Straat of lager |
+|---|---|---|---|---|---|---|
+| Ante betaalt | 100 | 20 | 10 | 3 | 2 | 1 |
 
-- Eén draai per kalenderdag (Europe/Amsterdam), VIP twee, High roller drie. Geen inzet, dus geen RTP.
-- Vakken (waarde in U = referentie-uurinkomen van je rang, §5.1): 0,05 U (40%), 0,1 U (25%), 0,25 U (15%), gratis kraslot
-  van 0,05 U (12%), 0,5 U (6%), 2 U (1,8%), 10 U (0,2%). Verwachte waarde **0,174 U** per draai (ongeveer 10 minuten klussen).
-- Zeven dagen achter elkaar gedraaid: de zevende draai krijgt een extra kraslot. Geld uit het rad is wit.
+- **RTP 97,84% per ante** bij de beste keuze (huisvoordeel 2,16%, exact volgens Wizard of Odds; onze geneste steekproef geeft
+  1,8 tot 2,3%). Met de vuistregel ±95,7%, altijd meespelen ±92,1%. Grootste uitbetaling 105× de ante. Geen bijzet.
+- **Vuistregel** in "Zo werkt het": meespelen met een paar of beter waar een eigen kaart in zit, een paar in je hand, vier van
+  een kleur of vier op een rij met een eigen kaart, een boer of hoger, een kaart hoger dan alles op tafel, of twee kaarten van 7
+  of hoger. Ligt het paar alleen op tafel: meespelen met een vrouw of hoger. Anders passen.
+- **Telefoon**: dealer (78 px), tafel 5 × 62 px, "Jouw hand: heer hoog", jouw kaarten 64 × 90, balk `[Passen] [Meespelen €200]`,
+  meespelen rechts onder de duim. Tempo 1× en 2×, ±8 s per hand.
+
+### 2.11 Baccarat (volatiliteit 1, eerste update)
+
+- **Regels**: 8 kaartspellen, elke hand geschud, vaste trekregels (punto banco). Zet op Speler, Bank of Gelijk; Speler en Bank
+  tegelijk kan niet (`fout:'beide_kanten'`). Geen bijzetten.
+- **Uitbetaling**: Speler 1:1, Bank 0,95:1, Gelijk 9:1; bij gelijkspel Speler en Bank terug.
+  **RTP** 98,76% / 98,94% / 95,16% (exact; kansen 44,62 / 45,86 / 9,52%).
+- **Knijpen** (voor iedereen, uit op 2×): de laatste kaart van jouw kant sleep je om, hooguit 4 s. **Tempo** ±3,5 s per hand.
+
+### 2.12 Dagelijks rad (gratis)
+
+- Eén draai per speldag (wissel 05:00 Amsterdam), voor iedereen gelijk, geen inzet. Geld uit het rad is wit.
+- **20 gelijke vakken** (wat je ziet is de kans), waarde in U van je rang (U = 60 × W, ontwerp 01):
+
+| Vak | 0,05 U | 0,1 U | 0,25 U | Gratis kraslot van 0,02 U | 0,5 U | Gouden vak |
+|---|---|---|---|---|---|---|
+| Aantal vakken | 9 | 5 | 2 | 2 | 1 | 1 |
+
+  Gouden vak: bonusrad met 10 gelijke vakken: 0,5 U (8), 2 U (1), 10 U (1). **Verwachte waarde 0,179 U** per draai (1,1% van het
+  daginkomen); 10 U in 1 op 200 draaien.
+- **Stempelkaart**: elke draai een stempel, nooit verlopen; de zevende geeft een extra kraslot van 0,02 U. Een dag missen kost niets.
+- **Animatie**: 4 tot 5 omwentelingen in 4,5 s, eindpunt in het middelste 60% van het vak, geen extra vertraging bij het Gouden vak.
 
 ---
 
-## 3. Lobby, indeling en schermen
+## 3. Lobby, kaart en uitdagingen
 
 ### 3.1 Lobby
 
-**Telefoon (360 tot 430 px)**, van boven naar beneden:
+**Telefoon (390 × 844)**, onder de HUD van 03 §3.4:
 
-1. Kopbalk: terug, "Casino", saldo wit en zwart, betaalkeuze (Automatisch / Alleen wit / Alleen zwart).
-2. Regel in klein, vast: "Spelgeld · 18+ · Je kunt hier geen echt geld winnen."
-3. Kaart **Verder spelen**: lopende ronde of nog niet bekeken bonus ("Je bonus in Visdief loopt nog").
-4. Rij met het **Rad** (als je mag draaien) en de **uitdagingen van vandaag** (3 balkjes met voortgang).
-5. Tabs: Alles · Slots · Snel · Tafels · Achterzaal. Spellen als tegels in twee kolommen: tekening, naam, RTP,
-   volatiliteit (1 tot 3 stippen), maximale winst. Achterzaal voor gratis spelers: één tegel met slot en "Voor VIP en High roller".
-6. Onderaan: Mijn kaart · Statistieken · Mijn limieten · Pauze nemen.
+1. Regel van 28 px: "Spelgeld · 18+ · Je kunt hier geen echt geld inzetten, winnen of opnemen." en "⋯" (Mijn kaart,
+   Statistieken, Je grenzen, Pauze nemen).
+2. **Jouw spellen** (104 px): eerst een lopende ronde of bonus (oranje stip, "bonus loopt"), dan favorieten, dan laatst gespeeld.
+   Tik opent het spel met je laatste inzet.
+3. Rij van drie pillen (52 px): "Rad: draai gratis" of "Morgen weer om 05:00", "Vandaag 1 van 3", later het toernooi.
+4. Tabs Alles · Slots · Snel · Tafels (44 px, plakt bij scrollen). Tegels in twee kolommen (173 × 168): cover 16:10, naam,
+   "96% terug · ●●○". Knop "i" (44 × 44) opent "Zo werkt het". Lang drukken = favoriet (hooguit 6). Hooguit één chip:
+   "Bonus loopt", "Nieuw" of "Veel gespeeld".
 
-**Desktop**: linkerkolom (280 px) met kaart, uitdagingen en toernooi; rechts een raster van 4 tegels breed. Verder gelijk.
+**Computer**: rechterkolom van 304 px met Mijn kaart, Vandaag (rad en uitdagingen) en "Deze sessie"; het raster vier tegels breed.
 
-Tegels gebruiken de bestaande illustraties uit `covers.js`, als statische afbeelding (geen animatie in de lobby).
+Covers: SVG's van 320 × 200 uit de symbolen van het spel zelf (tabel in A06 §3.4), hooguit 8 KB, ook voor de website. Geen
+live tellers, geen strook met winsten van anderen, geen aftelklokken, geen reclame voor VIP in of na een spel.
+
+**Van lobby naar spel**: modules van "Jouw spellen" laden in rust vooraf; bij aanraken van een tegel begint `import()`.
+`document.startViewTransition()` laat de cover uitgroeien tot het speelveld (200 ms). Tik tot speelbaar ≤ 300 ms met module in de
+cache, ≤ 1 s koud op 4G; geen vol scherm "Laden…".
 
 ### 3.2 In een spel
 
-- Kopbalk 48 px: terug naar de lobby, spelnaam, saldo, geluid, "⋯" (Zo werkt het, Geschiedenis, Limieten, Controleer een ronde).
-- Speelveld: zo groot als past, verhouding vast per spel.
-- Bedieningsbalk 72 px onderin (telefoon) of onder het veld (desktop). Inzet als − / bedrag / + (tik op het bedrag opent de ladder).
-- "Netto deze sessie" staat klein in de balk (tik om te verbergen).
-- Wisselen van spel kan altijd: een lopende ronde blijft op de server staan (§4.4).
+Kopbalk 48 px: terug, spelnaam, saldo, geluid, "⋯" (Zo werkt het, Geschiedenis, Ander spel, Je grenzen, Eerlijk spel,
+Spiekbriefje bij blackjack en videopoker). Speelveld zo groot als past. Bedieningsbalk 72 px. "Netto deze sessie" klein in de balk.
 
-### 3.3 Mijn kaart (loyaliteit)
+**Zo werkt het**: één zin wat je doet, drie stappen met een plaatje, de uitbetaaltabel uit `casino-data.js` (in € bij je huidige
+inzet, de rij van je laatste uitslag gemarkeerd), dan vast: "Terugbetaling 96%: van elke €100 inzet krijg je op lange termijn
+gemiddeld €96 terug. In één sessie kan het veel meer of veel minder zijn." Plus schommeling, maximale winst, je inzet van € … tot
+€ …, bonuskans, hoe een onderbroken ronde wordt afgemaakt (§4.5), en de vaste tekst C uit A07 met openovergokken.nl.
 
-| Kaart | Punten nodig | Limietfactor kaartK | Kaartgeld (deel van het huisvoordeel terug) | Uiterlijk |
-|---|---|---|---|---|
-| Basis | 0 | 1 | 0% | grijs |
-| Brons | 100 | 1,5 | 10% | brons |
-| Zilver | 500 | 2 | 20% | zilver |
-| Goud | 2.000 | 3 | 30% | goud |
-| Platina | 6.000 | 4 | 40% | platina |
-| Zwart | 15.000 | 5 | 50% | zwart met je naam |
+### 3.3 Mijn kaart
 
-- **Punten** = inzet × huisvoordeel van het spel / U × 100. Eén punt is dus 1% van een uur inkomen aan verwacht verlies. Zo
-  kost elke kaart in elk spel even veel, ook in blackjack (laag huisvoordeel) of op lage inzet. Zwart kost ±150 U verwacht verlies.
-- **Kaartgeld** = per dag Σ (inzet × huisvoordeel × kaartdeel), de volgende dag uitbetaald bij je eerste bezoek, in dezelfde
-  verhouding wit/zwart als de inzet. Omdat het nooit meer dan 50% van het huisvoordeel is, blijft elk spel onder 100%.
-- Kaart blijft voor altijd; geen verval bij de lancering. Lidmaatschap verandert niets aan punten of kaartgeld.
+| Kaart | Punten | Wat je krijgt |
+|---|---|---|
+| Basis | 0 | alle spellen, favorieten, statistieken |
+| Brons | 150 | drie eigen snelinzetten per spel in de balk |
+| Zilver | 600 | kleur van het laken en de kaartrug kiezen |
+| Goud | 1.800 | eigen fiches |
+| Platina | 4.000 | gouden rand en lobbythema |
+| Zwart | 8.000 | zwarte kaart met je naam, titel naast je naam |
 
-### 3.4 Uitdagingen en toernooi
+- **Punten**: 1 punt per 0,01 U verwacht verlies (`inzet × huisvoordeel van die inzetsoort`, op de basisinzet; bij Hold'em de
+  ante), hooguit **30 per dag** uit spelen; 20 per uitdaging; 15 voor een uitgespeeld toernooi. Geen punten voor het rad.
+  Punten pas bij afrekenen (Mijnenveld zonder open vakje: 0).
+- Geen kaartgeld, geen hogere limieten, geen verval. Stijgen meld je één keer in de lobby, nooit tijdens of na een verloren ronde.
 
-- **Drie uitdagingen per dag**, getrokken uit een vaste lijst van ±30, voor iedereen dezelfde. Voorbeelden:
-  "Speel 20 handen blackjack", "Win in één spin 20× je inzet bij Suikerbaron", "Stap 5 keer uit boven 3× bij Hoogvlieger",
-  "Haal een full house of hoger bij videopoker". Nooit "verlies €…" of "zet €… in". Beloning per uitdaging: 25 kaartpunten
-  en een gratis kraslot van 0,02 U; alle drie: nog een kraslot van 0,1 U.
-- **Weektoernooi** (maandag 00:00 tot zondag 23:59), elke week een ander slot of Hoogvlieger. Score: de drie hoogste
-  vermenigvuldigers van de week opgeteld, alleen rondes met minstens 10% van jouw maximuminzet tellen. Zo maakt rang of
-  saldo niet uit. Prijzen in U van de winnaar: 1e 20 U, 2e-3e 10 U, 4e-10e 5 U, 11e-100e drie krasloten van 0,05 U.
-  De winnaar krijgt een week een titel bij zijn naam ("Haaienvanger", "Suikerbaron van de week").
+### 3.4 Uitdagingen en weektoernooi
 
-### 3.5 Statistieken voor de speler
+- **Drie uitdagingen per speldag**, voor iedereen dezelfde, uit een lijst van ±30. Elke uitdaging speelt in één spel, elke inzet
+  telt, verwacht ≤ 25 rondes, kans ≥ 90% om binnen 60 rondes klaar te zijn; nooit een eis op winst, verlies of inzet.
+  Voorbeelden: "Stap 3 keer uit op 2× of hoger bij Hoogvlieger", "Open 3 veilige vakjes in één ronde met 3 bommen", "Win 5 handen
+  blackjack", "Kras 5 loten". Beloning per uitdaging: 20 punten en een kraslot van 0,02 U. Geen extra prijs voor alle drie.
+- **Weektoernooi** (eerste update): maandag 05:00 tot zondag 22:00, elke week een ander spel. Iedereen krijgt hetzelfde:
+  100 rondes (Hoogvlieger en Mijnenveld 50) op toernooifiches met een vaste inzet van 1 fiche; niet bij te kopen, niet meer voor
+  leden. Score = wat je terugkreeg in fiches; gelijk = wie het eerst had. Prijzen in U van je eigen rang: 1e 10 U, 2e-3e 5 U,
+  4e-10e 2 U, beste 10% een kraslot van 0,05 U, iedereen die alle rondes speelde 15 punten; alleen voor rang ≥ 4 en accounts van
+  ≥ 7 dagen. Rondes met `soort = 'toernooi'` raken saldo, kaart en dagplafond niet.
 
-"Mijn casino": per spel rondes, ingezet, terug, netto, jouw RTP naast de echte RTP, grootste winst (bedrag en ×);
-grafiek netto per dag over 14 dagen; ontvangen kaartgeld; geschiedenis met filter per spel en bij elke ronde "Controleer".
-Bewaartermijn geschiedenis: 50 rondes per spel (gratis), 500 (VIP), 2.000 plus downloaden als CSV (High roller).
-Totalen per spel blijven altijd.
+### 3.5 Statistieken
+
+Bovenaan één getal: netto casino-uitslag (Vandaag · 7 dagen · 30 dagen · Altijd), rood als negatief, geen feestkleur als
+positief. Daaronder: "Ingezet € … Terug € … Rondes … Speeltijd …", "Bij deze inzetten verlies je gemiddeld € …. Jij verloor € …",
+"Gekregen zonder inzet (rad, uitdagingen, toernooi): € …. Dat telt niet mee in je uitslag." Lijn netto per dag (0-lijn
+zichtbaar). Per spel: rondes, ingezet, terug, netto, jouw RTP naast de echte, "meer dan je inzet terug" in %, grootste winst.
+Geschiedenis met "Controleer" en "Bekijk opnieuw". Downloaden als CSV voor iedereen. Geen "Raak %".
 
 ---
 
@@ -308,152 +400,180 @@ Totalen per spel blijven altijd.
 
 | Waar | Bestand | Taak |
 |---|---|---|
-| Gedeeld | `shared/casino/casino-data.js` | Eén tabel: per spel RTP, huisvoordeel, maximale winst, maxMult, volatiliteit, groep, inzetfactor, kooprijs. Lobby, spel, website en sim lezen dit |
-| Gedeeld | `shared/casino/spellen/{suikerbaron,visdief,draak,hoogvlieger,mines,kraslot,blackjack,roulette,videopoker,baccarat,rad}.js` | Pure regels: `trek(rng, keuze)`, `actie(staat, actie, rng)`, `publiek(staat)`. Geen `tune`, geen lidmaatschap |
-| Server | `server/casino/rng.js` | Seeds, HMAC-stroom, controle |
-| Server | `server/casino/kern.js` | `start`, `actie`, `afrekenen`, limieten, kleur van het geld, kaart, dagtotalen, rate limit |
-| Server | `server/casino/routes.js` | De API van §4.3 |
-| Browser | `public/js/casino/kern.js` | API-aanroepen met `vraagId`, opnieuw proberen, saldo-in-afwachting, hervatten, geschiedenis |
-| Browser | `public/js/casino/bord.js` | Canvas-tekenaar voor de slots, Mines en het kraslot (§10) |
-| Browser | `public/js/casino/geluid.js` | Web Audio uit het huidige `sfx.js`: hoofdvolume, per spel aan/uit, start pas na de eerste tik |
-| Browser | `public/js/casino/{lobby,kaart,limieten,stats,spel-*}.js` | Schermen |
+| Gedeeld | `gedeeld/casino/casino-data.js` | alle tabellen en grenzen (uit `casino-sim/params.js`); lobby, spel, website en sim lezen dit |
+| Gedeeld | `gedeeld/casino/rng.js` | stroom (HMAC-SHA256), `int`, `kies` (gehele gewichten), `schud` (Fisher-Yates), `u52` |
+| Gedeeld | `gedeeld/casino/<spel>/v<n>.js` | pure motoren: `start(r, params, inzet, keuze)`, `actie(toestand, actie, r)`, `zicht(toestand)`, `afronden(toestand, r)`, `ZICHT_OPEN`, `ZICHT_KLAAR`. Oude versies blijven altijd |
+| Gedeeld | `gedeeld/casino/poker.js` | handwaardering 5 en 7 kaarten voor Hold'em en videopoker |
+| Server | `server/lib/casino.js`, `server/routes/casino.js`, `server/taken/casino-af.js` | protocol, transactie, limieten, kleur, dagtabel, afsluiten |
+| Browser | `klik/src/casino/{kern,geluid,bord,lobby,kaart,grenzen,stats,eerlijk,spel-<naam>}.js` | aanroepen, schermen, tekenen |
 
-### 4.2 Wat de server per ronde doet (`kern.start`)
+Motoren: geen `Math.random`, `Date.now`, `Math.exp`, `log`, `pow`, `sort` met toeval of modulestand; alleen hele getallen in alles
+wat de uitkomst bepaalt. `m(t) = e^(0,12·t)` staat alleen in de weergave en de servercode van Hoogvlieger.
 
-1. Controle: ingelogd, 18+ bevestigd, geen pauze, rang ≥ 2, achterzaal alleen voor VIP/HR (tier van de server), inzet op de
-   ladder en ≤ maximuminzet (§5.3), eigen limieten (§7), dagwinstplafond (§5.4), rate limit (1 ronde per 0,7 s per speler,
-   80 per minuut), niet al een open ronde in dit spel.
-2. In één databasetransactie: inzet afboeken via het grootboek (wit/zwart volgens de betaalkeuze), ronde aanmaken met
-   `seed_id` en `nonce`, uitkomst trekken. Is het spel in één keer klaar (slots, kraslot, roulette, baccarat, rad), dan meteen
-   uitbetalen en `status = 'klaar'`.
-3. Antwoord: publieke staat, stappen voor de animatie, uitbetaling, saldo na afloop.
+### 4.2 Toeval en volgorde van trekken
 
-Bij spellen met keuzes (blackjack, videopoker, Mines, Hoogvlieger) blijft de ronde `open` met een geheime staat (schoen,
-bommen, knalpunt) die nooit naar de browser gaat. `kern.actie` past de keuze toe en rekent af als de ronde klaar is.
+- Per account één actief zaad en altijd een volgend zaad dat vastligt (`casino_zaad.soort`: volgend, actief, onthuld). Je ziet
+  twee hashes. Wisselen onthult het actieve zaad, maakt het volgende actief met je klantzaad uit hetzelfde verzoek, en maakt een
+  nieuw volgend zaad. Het eerste klantzaad maakt de browser (`crypto.getRandomValues`, 16 hex). Wisselen kan niet met een open ronde.
+- Stroom: `HMAC-SHA256(serverzaad als 32 bytes, "klant_zaad:nonce:blok")`, 4 bytes per getal, big-endian; eerste ronde nonce 1,
+  blok 0. `r.int(k)` met afwijzen, `r.kies(w)` op een `r.int(som)`, kansen als drempel (`r.int(1000) < 77`).
+- Volgorde per spel (A09 §3.2): slots kolom voor kolom van boven naar onder; Mijnenveld en kraslot per rij; kaarten `id 0..51`; de
+  volgorde van trekken ligt vast, een keuze bepaalt hoeveel getallen er gebruikt worden, nooit welke.
+
+| Spel | Getallen uit de stroom |
+|---|---|
+| Suikerbaron | 30 × `kies`; bij kopen `schud(vakjes zonder lolly, 4 − h)`; per tumble per kolom de nieuwe vakjes; gratis spins idem met de bonusgewichten, een kauwgombal direct gevolgd door `kies(ballen)` |
+| Visdief | 20 × `kies`; per rol de boeidrempel (bij kopen eerst `schud(5,3)`); per boei `int(4)` voor de rij; in de bonus een vis direct gevolgd door `kies(vissen van de ronde)` |
+| Gouden Draak | per vakje munt-drempel en `kies`; rol 1, 3, 5 gongdrempel en `int(3)`; kopen munten `schud`; gratis spins `kies(reus)`, rol 1 en 5; muntenbonus per spin de lege vakjes op volgorde |
+| Kraslot | `kies` op 60.000; daarna `schud(9,3)` en `schud(pot)` (§2.6) |
+| Roulette, rad | één `int(37)`; één `kies(20 vakken)`, bij goud één `kies(10)` |
+| Videopoker | `schud(52,10)`: 0-4 de hand, 5-9 de vervangers van links naar rechts |
+| Blackjack, baccarat, Hold'em | luie schoen (312, 416, 52): kaart k = positie k; delen in vaste volgorde, daarna per actie de volgende |
+| Mijnenveld | `schud(25, m)`: de eerste m zijn bommen |
+| Hoogvlieger | `u52 = a · 2²⁰ + (b >>> 12)`, knalpunt in BigInt (§2.4) |
 
 ### 4.3 Protocol
 
-| Aanroep | Invoer | Uitvoer |
+| Aanroep | In | Uit |
 |---|---|---|
-| `POST /api/casino/start` | `{spel, inzet, keuze, vraagId}` (keuze: bijv. `{koop:'fs'}`, `{bommen:5}`, `{auto:2.0}`, roulette-inzetten) | `{ronde:{id, spel, status, publiek, stappen}, uitbetaling, saldo:{wit,zwart}}` |
-| `POST /api/casino/actie` | `{rondeId, actie, data, volgnr, vraagId}` (Kaart, Pas, Vast+Ruil, Open vakje 7, Uitstappen 2,41) | zelfde vorm |
-| `GET /api/casino/hoogvlieger/:id` | (lang wachten, of SSE) | antwoord op het moment van uitvallen of uitstappen: `{knal, uit, uitbetaling}` |
-| `POST /api/casino/gezien` | `{rondeId, tot}` | `{}` (bewaart hoe ver de animatie kwam) |
-| `GET /api/casino/open` | | open rondes en niet uitgekeken rondes per spel |
-| `GET /api/casino/geschiedenis` | `{spel, voor}` | 50 per pagina |
-| `GET /api/casino/seed` / `POST /api/casino/seed` | `{clientSeed}` | hash van de huidige serverseed; bij wisselen de oude serverseed onthuld |
-| `GET /api/casino/stats`, `/kaart`, `/dag` | | §3 |
-| `POST /api/casino/rad` | `{vraagId}` | vak en prijs |
-| `GET/POST /api/casino/limieten`, `POST /api/casino/pauze`, `POST /api/casino/18plus` | | §7 |
+| `GET /api/casino/zaad` | | `{actief:{zaad_id, hash, klant_zaad, nonce}, volgend:{hash}, open:[spel]}` |
+| `POST /api/casino/zaad` | `{klant_zaad}` | `{onthuld:{zaad_id, server_zaad, nonce_tot}, actief, volgend}` |
+| `POST /api/casino/ronde` | `{ronde_id, spel, motor, inzet, keuze, betaal, gezien:[[ronde_id, tot]]}` | `Ronde` |
+| `POST /api/casino/actie` | `{ronde_id, stap, actie, arg?, x_gezien?}` | `Ronde` |
+| `GET /api/casino/ronde/:id` | | `Ronde` (opnieuw gemaakt) |
+| `GET /api/casino/ronde/:id/wacht?stap=` | | long-poll, alleen Hoogvlieger, ≤ 60 s |
+| `POST /api/casino/gezien` | `{gezien:[[ronde_id, tot]]}` | `{}` (alleen bij `pagehide`, met `keepalive`) |
+| `GET /api/casino/open` | | `Ronde[]` open of niet uitgekeken (zelfde vorm als `opstart.open_rondes`) |
+| `GET /api/casino/geschiedenis?spel=&voor=` | | 50 per pagina |
+| `GET /api/casino/controle/:id` | | na onthulling: zaden, nonce, motor, inzet, keuze, acties; anders 409 `nog_niet_onthuld` |
+| `GET /api/casino/speler`, `POST /api/casino/{grenzen,pauze,uit,rad,favoriet}` | | §3, §7 |
 
-Fouten als `{fout:'inzet_te_hoog', max}` met een vaste lijst codes; de browser zet ze om in zinnen
-("Je maximale inzet hier is €2.500.").
+`Ronde = {ronde_id, spel, motor, status, stap, zicht, stappen, inzet, uit, x, tegoed:{wit, zwart}, nog_te_zien, zaad, t}`.
+`zicht` bevat alleen de velden uit `ZICHT_OPEN` (open) of `ZICHT_KLAAR`; `x` en `uit` zijn `null` zolang open. Fouten (409, met
+`zicht`): `te_weinig`, `limiet`, `open_ronde`, `ronde_actief`, `stap`, `id_anders`, `verlopen`, `motor_oud`, `pauze`, `uit`,
+`leeftijd` (403), `dagwinst_vol`, `dagverlies_vol`, `te_snel` (met `wacht_ms`), `beide_kanten`, `zaad_open`. De browser zet ze
+om in zinnen ("Je maximale inzet hier is €250.").
 
-**`vraagId`** (uuid uit de browser) maakt elke aanroep idempotent: dezelfde `vraagId` binnen 24 uur geeft hetzelfde
-antwoord en boekt niets dubbel. Geen antwoord binnen 4 s: de browser probeert het met dezelfde `vraagId` opnieuw (na 1, 2,
-4 s) en toont "Verbinding kwijt, we proberen het opnieuw". De knoppen zijn dan geblokkeerd.
+### 4.4 Wat de server per verzoek doet (één transactie)
 
-### 4.4 Toeval, eerlijkheid en hervatten
+1. `tegoed FOR UPDATE` → bestaande `ronde_id`? zelfde `verzoek_hash`: bewaard of opnieuw gemaakt antwoord; andere: `id_anders`.
+   ULID-tijd meer dan 120 s van de servertijd en de ronde bestaat niet: `verlopen`.
+2. Controles: ingelogd, 18+, casino niet uit, geen pauze, rang ≥ 2, motor is de huidige, inzet op de ladder en ≤ maximum,
+   eigen grenzen, dagwinst en dagverlies, rem (1,0 s; 4 s; 2 s), geen open ronde in dit spel, geen andere eenklapsronde bezig.
+3. Zaad `FOR UPDATE`, nonce + 1; motor; `casino_ronde` met `inzet_wit` en `inzet_zwart` volgens de betaalkeuze (Automatisch:
+   eerst zwart, dan wit; Alleen wit; Alleen zwart); bij klaar `uit_wit = floor(uit × inzet_wit / inzet)`, `uit_zwart` de rest.
+   Verdubbelen, splitsen en bijzetten in dezelfde verhouding; lukt dat niet met je saldo, dan is de knop grijs.
+4. `casino_speler_dag` bijwerken (ingezet, terug, verwacht verlies, punten) en `tegoed`. COMMIT; deadlock: tot 3 keer opnieuw.
 
-- Per speler één actief seedpaar: `serverSeed` (32 bytes, geheim), `clientSeed` (16 tekens, door de speler te veranderen
-  als er geen open ronde is), `nonce` (+1 per ronde). Vooraf zie je `sha256(serverSeed)`.
-- Toevalsstroom: blok i = `HMAC-SHA256(serverSeed, clientSeed + ':' + nonce + ':' + i)`, 8 getallen van 32 bits per blok,
-  getal / 2³² is een kommagetal in [0, 1). Hoogvlieger neemt twee getallen samen voor 52 bits. Schudden: Fisher-Yates.
-- Na wisselen van seed kun je bij elke oude ronde "Controleer" kiezen: de browser rekent met de gedeelde spelcode de
-  uitkomst na en laat zien dat hij gelijk is. Dat kan, omdat de regels pure functies zijn.
-- **Saldo in afwachting**: de server heeft al uitbetaald, maar de browser toont `saldo − uitbetaling` tot de animatie klaar
-  is, met een klein "+ nog te zien". Per ronde, niet één gedeelde `slotPending` meer.
-- **Hervatten**: `GET /api/casino/open` geeft per spel de open ronde en de afgerekende rondes met `gezien_tot < eind`.
-  De browser vraagt "Verder kijken" of "Toon de uitslag". Elk spel heeft zijn eigen ronde; wisselen naar een ander spel
-  verstoort niets.
-- **Open rondes die blijven liggen**: na 24 uur rondt de server ze af met de veiligste keuze: blackjack Pas op alle handen,
-  videopoker alle kaarten vast, Mines uitbetalen wat er staat (geen vakje open: inzet terug), Hoogvlieger is altijd binnen een
-  minuut klaar.
+### 4.5 Storing, hervatten en afronden
 
-### 4.5 Gegevens
+- **Browser**: `busy` vóór de eerste `await`; `{ronde_id, spel, verzoek}` vóór verzenden in `ow_casino_open`; opnieuw met hetzelfde
+  verzoek na 0,5 / 1 / 2 / 4 / 8 s (+0 tot 30%); na 4 s "Verbinding kwijt. We proberen het opnieuw." en de knoppen op slot; na 30 s
+  "We halen je uitslag op zodra je weer verbinding hebt."; `verlopen`: "Je draai is niet doorgegaan. Er is niets afgeschreven."
+- **Saldo**: de browser toont `tegoed − nog_te_zien` (som van uitbetalingen die nog niet getoond zijn). Zo verraadt een tweede tab
+  of telefoon een bonus niet.
+- **Tweede tab**: `navigator.locks.request('casino-' + spel, {ifAvailable:true})`; lukt dat niet: "Dit spel is open in een ander
+  tabblad." met "Hier verder spelen". Saldo via `BroadcastChannel('ow-casino')`. De server staat één eenklapsronde tegelijk toe.
+- **Hervatten**: slots, kraslot en rad gaan verder vanaf `getoond_stap` ("Verder kijken" of "Toon de uitslag"); tafels en Mijnenveld
+  tonen de stand uit `zicht`; Hoogvlieger loopt verder of toont de uitslag.
+- **Afronden** (taak `casino-af`, elke minuut, ook in "Zo werkt het"):
+
+| Spel | Wanneer | Wat de bank doet | Melding |
+|---|---|---|---|
+| Blackjack | 24 uur open | speelt af met het Spiekbriefje, alleen kaart en pas | "Je hand van gisteren is afgemaakt door de bank: kaart, pas. −€500." |
+| Videopoker | 24 uur | ruilt met de beste keuze uit `vp-beste.bin` | idem |
+| Hold'em | 24 uur | kiest volgens de vuistregel; meespelen kan, het geld staat al opzij | idem |
+| Mijnenveld | 24 uur | betaalt uit wat er staat; zonder open vakje de inzet terug in dezelfde kleuren | "Je ronde is afgesloten: €1.210 bijgeschreven." |
+| Hoogvlieger | `tKnal + W + 5 s` | sluit af met het doel | alleen in de geschiedenis |
+| Slots, kraslot, rad | 24 uur niet bekeken | `getoond_stap = eind` | uit "Jouw spellen", wel "Bekijk opnieuw" |
+
+### 4.6 Gegevens (aanvulling op het schema van ontwerp 02)
 
 ```
-casino_rondes  id BIGINT PK, user_id, spel VARCHAR(16), inzet BIGINT, inzet_wit BIGINT, uitbetaling BIGINT,
-               status ENUM('open','klaar'), seed_id, nonce INT, publiek JSON, geheim JSON, stappen JSON,
-               gezien_tot SMALLINT, vraag_id CHAR(36) UNIQUE(user_id, vraag_id), gemaakt, klaar
-               INDEX(user_id, spel, id), INDEX(status, gemaakt)
-casino_seeds   id, user_id, server_seed, hash, client_seed, nonce, actief, onthuld_op
-casino_dag     user_id, dag DATE, ingezet, uitbetaald, verwacht_verlies, kaartgeld, rad_draaien, uitdagingen JSON  PK(user_id, dag)
-casino_speler  user_id PK, punten, kaart, achttien_op, pauze_tot, limieten JSON, limieten_vanaf JSON, client_seed
-casino_week    week, spel, user_id, score, top3 JSON  PK(week, user_id)
+casino_zaad        + soort ENUM('volgend','actief','onthuld')
+casino_ronde       munt vervalt; + inzet_wit, inzet_zwart, uit_wit, uit_zwart, saldo_wit_na, saldo_zwart_na  (BIGINT, centen)
+                   + soort ENUM('gewoon','gratis','toernooi'); CHECK (inzet_wit + inzet_zwart = inzet AND inzet >= 0
+                   AND uit_wit + uit_zwart = uit); inzet = 0 alleen bij gratis en toernooi; UNIQUE (zaad_id, nonce)
+casino_speler      account_id PK, bevestigd_op, pauze_tot, uit_sinds, limieten JSON, limieten_vanaf JSON, punten, kaart,
+                   favorieten JSON, voorkeur JSON (snelheid, Spiekbriefje, geluid), stempels, rad_dag
+casino_speler_dag  account_id, dag (05:00 Amsterdam), ingezet_wit, ingezet_zwart, uit_wit, uit_zwart, verwacht_verlies,
+                   punten, rondes, speeltijd_s, gratis_uit, uitdagingen JSON   PK(account_id, dag)
+casino_week        week, spel, account_id, score, rondes, t   PK(week, account_id)   (eerste update)
+accounts           + geboren DATE (maand en jaar, dag = 1)
+tegoed, grootboek  rekening `fiches` vervalt (witwassen via de kassa loopt via de witwastabel)
 ```
 
-Bedragen in centen, net als het grootboek (ontwerp 02). `geheim` wordt nooit naar buiten gestuurd en na afloop alleen bewaard
-voor "Controleer".
+`casino_ronde` blijft het grootboek van het casino. Afstemming per account en kleur: `tegoed = Σ grootboek + Σ (uit − inzet)`
+tot op de cent. Rad, uitdagingen en toernooiprijzen zijn bronnen in `grootboek` (wit). Rondes ouder dan 30 dagen gaan weg, behalve
+de laatste 50 per spel per account.
 
 ---
 
-## 5. Economieregels in code
+## 5. Economieregels
 
-Alle regels staan in `shared/casino/casino-data.js` en worden bij het opstarten van de server gecontroleerd
-(`kern.controleerRegels()` gooit een fout als er één niet klopt). Het sim-script controleert dezelfde regels (§9).
+Alle regels staan in `casino-data.js` en worden bij het opstarten gecontroleerd; `casino-sim/alles.js` controleert dezelfde.
 
-### 5.1 Ondergrens en bovengrens van de RTP
+### 5.1 RTP
 
-- Elk spel en elke inzetsoort: **94,0% ≤ RTP ≤ 99,6%**, dus huisvoordeel tussen 0,4% en 6%. Geen spel met 0%.
-- Slots hebben één doel-RTP van 96,0% (± 0,6 in de controle), Mines en Hoogvlieger 97,0%, krasloten 95,0%.
-- Bonus kopen betaalt nooit beter dan draaien (controle: koop-RTP ≤ basis-RTP + de simulatiemarge).
-- Afronding altijd naar beneden op een cent; nooit in het voordeel van de speler.
+- Elk spel en elke inzetsoort **94,0% ≤ RTP ≤ 99,6%** bij de beste keuze. Slots 96,00%, Hoogvlieger en Mijnenveld 97,00%,
+  krasloten 95,00%. Geen spel met 0% huisvoordeel.
+- Bonus kopen betaalt nooit beter dan draaien. Geen opslag op casinowinst uit kleding of iets anders (`luckBonus` weg).
 
-### 5.2 Cashback (kaartgeld) onder het huisvoordeel
+### 5.2 Kaartgeld
 
-`kaartgeld = inzet × huisvoordeel(spel) × kaartdeel`, met `kaartdeel ≤ 0,5`. Geen aparte percentages per spel meer
-(daar zaten de lekken bij Mines en Hold'em). Lidmaatschap verhoogt kaartgeld niet.
+Bestaat niet. De kaart geeft gemak en uiterlijk (§3.3).
 
-### 5.3 Maximale inzet en maximale uitbetaling per ronde
-
-U(r) is het referentie-uurinkomen van rang r uit het ontwerp economie (wat een actieve speler op die rang per uur
-verdient met klussen). Alles schaalt daarmee, zodat het casino op elke rang even zwaar weegt.
+### 5.3 Limieten (U = uurinkomen, I = daginkomen van de rang; lidK 1 / 1,25 / 1,5)
 
 ```
-maxUitbetaling = 50 · U(r) · kaartK · lidK                        lidK: gratis 1 · VIP 1,5 · High roller 3
-maxInzet(spel) = min( g(spel) · U(r) · kaartK · lidK ,  maxUitbetaling / maxMult(spel) )
-minInzet       = 0,001 · U(r), afgerond naar de ladder
+maxUit   = 25 · U(r) · lidK                                          per ronde
+maxInzet = min( g(spel) · U(r) · lidK , maxUit / maxMult(spel) )      naar beneden op de ladder
+minInzet = max( €1 , 0,0005 · U(r) )                                  naar beneden op de ladder
+dagWinst = 1 · I(r) · lidK        netto sinds 05:00 (beide kleuren, zonder gratis); daarboven geen nieuwe ronde
+dagVerlies = 2 · I(r) · lidK      hard; eigen grens standaard 0,5 · I(r), strenger direct, ruimer na 24 uur
 ```
 
-| Spel | g | maxMult | Bindend bij gratis, Basis (U = 1) |
+| Spel | g (U per ronde) | maxMult | Bindend bij lidK 1 |
 |---|---|---|---|
-| Suikerbaron, Gouden Draak | 0,01 | 5.000 | 0,01 U |
-| Visdief | 0,01 | 10.000 | 0,005 U (door maxUitbetaling) |
-| Mines | 0,02 | 5.000 | 0,01 U |
-| Hoogvlieger, Krasloten | 0,02 | 1.000 | 0,02 U |
+| Suikerbaron, Gouden Draak | 0,005 | 5.000 / 2.000 | 0,005 U |
+| Visdief | 0,005 | 10.000 | 0,0025 U (door maxUit) |
+| Hoogvlieger | 0,01 | 1.000 | 0,01 U |
+| Mijnenveld | 0,005 | 5.000 | 0,005 U |
+| Krasloten | 0,005 | 1.000 | 0,005 U |
+| Roulette (per draai) | 0,025 | 36 | 0,025 U |
+| Blackjack (hoofdinzet), Baccarat Speler/Bank | 0,05 | 8 / 2 | 0,05 U |
+| Hold'em (ante) | 0,02 | 105 | 0,02 U |
 | Videopoker | 0,02 | 800 | 0,02 U |
-| Blackjack (hoofdspel), Roulette (totaal per draai), Baccarat | 0,05 | 36 | 0,05 U |
-| Bijzetten blackjack, Gelijk bij baccarat, roulette per nummer | 0,005 | 101 | 0,005 U |
+| Bijzetten, Baccarat Gelijk | 0,005 | 101 / 10 | 0,005 U |
 
-Omdat de inzet al begrensd is door `maxUitbetaling / maxMult`, wordt een uitbetaling nooit afgekapt en blijft de RTP exact.
-Voorbeeld met U = €100.000 (midden van het spel): gratis Basis slots tot €1.000 per spin, maximaal €5 mln. per ronde;
-High roller met Zwarte kaart slots tot €15.000, maximaal €75 mln.
+Omdat de inzet al begrensd is door maxUit / maxMult, wordt een uitbetaling nooit afgekapt; de dagwinst kapt nooit een lopende ronde.
+In euro's (gratis; VIP × 1,25, High roller × 1,5, naar beneden op de ladder):
 
-### 5.4 Daglimieten
+| Rang | U | I | Min | Slots | Visdief | Hoogvl. | Mijnenv./Kras | Roulette | Blackjack | Hold'em/VP | Max uit | Dagwinst |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 1.014 | 16.900 | 1 | 5 | 2 | 10 | 5 | 25 | 50 | 20 | 25.350 | 16.900 |
+| 6 | 2.896 | 48.268 | 1 | 10 | 5 | 25 | 10 | 50 | 100 | 50 | 72.402 | 48.268 |
+| 10 | 8.272 | 137.858 | 2 | 25 | 20 | 50 | 25 | 200 | 250 | 100 | 206.788 | 137.858 |
+| 14 | 23.624 | 393.738 | 10 | 100 | 50 | 200 | 100 | 500 | 1.000 | 250 | 590.606 | 393.738 |
+| 19 | 87.715 | 1.461.920 | 25 | 250 | 200 | 500 | 250 | 2.000 | 2.500 | 1.000 | 2.192.880 | 1.461.920 |
 
-- **Dagwinstplafond**: netto casinowinst per kalenderdag maximaal 150 U × lidK. Wie daarboven zit, maakt zijn ronde af en
-  kan tot middernacht niet meer inzetten: "De kassa zit vol voor vandaag. Morgen ben je weer welkom." Eén ronde wordt
-  nooit afgekapt, dus de RTP verandert niet.
-- **Rad**: 1 / 2 / 3 per dag. **Uitdagingen**: 3 per dag. **Kaartgeld**: maximaal 25 U per dag.
-- Geen verplichte speeltijd of pauze meer (dat was nep-schaarste); wel de eigen limieten uit §7.
+**Verlies per uur** op de maximale inzet en het snelste tempo dat de regels toelaten, als deel van het eigen uurinkomen
+(nagerekend in §9): roulette 0,61, Gouden Draak 0,48, Suikerbaron 0,47, kraslot 0,45, Hold'em met de vuistregel 0,38,
+baccarat 0,37, Hoogvlieger en Mijnenveld 0,27, Visdief 0,24, blackjack 0,09, videopoker 0,06. Regel: nooit boven 0,75.
 
-### 5.5 Witwassen: het casino wast niet
+### 5.4 Kleur van het geld en witwassen
 
-- **De kleur volgt het geld**: een ronde boekt `inzet_wit` en `inzet_zwart` volgens je betaalkeuze, en de uitbetaling gaat
-  in dezelfde verhouding terug (`wit = floor(uitbetaling × inzet_wit / inzet)`, de rest zwart). Wie met zwart speelt, wint zwart.
-  Kaartgeld volgt de verhouding van de dag.
-- Daarmee verdwijnen verdenking, casinoban en politiecontrole in het casino (`czSus`, `witwas.js:196-213`, `actions.js:96`).
-- Voorstel aan het ontwerp economie voor wie het thema wil houden: een witwasroute **"Fiches wisselen"** bij de kassa met
-  vaste kosten van 12%, een wachttijd van 30 minuten, en een plafond van 25% van wat je die dag in het casino hebt ingezet.
-  Om €1 te wassen moet je €4 inzetten; met het huisvoordeel erbij ligt de echte prijs tussen ±14% (blackjack) en ±32%
-  (krasloten). Geen gratis wasstraat.
+- Wie met zwart inzet, wint zwart; wie met wit inzet, wint wit (§4.4). Het casino wast niet.
+- **Fiches wisselen** (witwasroute 3 van ontwerp 01, vervangt de heffing op fiches): bij de kassa zwart naar wit met 12% kosten,
+  30 minuten × L wachten, per dag hooguit `min(20 × verwacht verlies vandaag, 0,5 × I(r) × lidK)`. Geboekt via de witwastabel,
+  niet als casinoronde. Echte prijs ±17% in elk spel en met elk inzetpatroon.
+- Alles wat omzet meet, meet verwacht verlies (punten, kassaplafond), zodat afdekken (rood en zwart, speler en bank) niets oplevert.
 
-### 5.6 Wat dit kost en oplevert
+### 5.5 Wat dit kost en oplevert
 
-Een speler die een uur slots speelt op de maximuminzet (gratis, Basis: 0,01 U per spin, ±1.200 spins) zet 12 U in en verliest
-gemiddeld 0,48 U, een half uur inkomen. Het casino blijft daarmee een geldput die meegroeit met de rang, zonder dat één
-avond pech iemand uit het spel haalt.
+Een uur Suikerbaron op de maximale inzet (gratis, 0,005 U per spin, 2.400 spins) is 12 U ingezet en gemiddeld 0,47 U verlies: een
+half uur inkomen. Het beste 5% van twee uur spelen haalt ongeveer een kwart daginkomen (A10). Rad, uitdagingen en toernooi samen
+leveren hooguit 3% van een daginkomen. Het casino is een kleine, vrijwillige put die met de rang meegroeit.
 
 ---
 
@@ -461,128 +581,128 @@ avond pech iemand uit het spel haalt.
 
 | | Gratis | VIP | High roller |
 |---|---|---|---|
-| RTP, kaartgeld, kaartpunten, bonuskans | gelijk | gelijk | gelijk |
-| Limieten (lidK op inzet, uitbetaling, dagplafond) | ×1 | ×1,5 | ×3 |
-| Achterzaal: baccarat | | ja | ja |
-| Privésalon: blackjack op drie vakken tegelijk, kaarten knijpen bij baccarat, eigen kleur van het laken | | | ja |
-| Snelheid | 1×, 2× | + 3× | + 3×, bonus overslaan (meteen de samenvatting) |
-| Automatisch draaien | tot 50 | tot 100 | tot 250 |
-| Rad per dag | 1 | 2 | 3 |
-| Geschiedenis | 50 per spel | 500 | 2.000 + CSV |
-| Uiterlijk | | gouden rand om je kaart, VIP-fiches | zwarte kaart met je naam, eigen fiches, gouden lobbythema |
+| Inzetlimieten, max uitbetaling, dagwinst en dagverlies | ×1 | ×1,25 | ×1,5 |
+| Uiterlijk | | gouden rand om je kaart, VIP-fiches | zwarte rand, eigen fiches, lakenkleur, gouden lobbythema |
+| RTP, kansen, spellen, rad, uitdagingen, toernooi, snelheid, overslaan, automatisch, geschiedenis, statistieken, punten | gelijk | gelijk | gelijk |
 
-Automatisch draaien vraagt altijd een stopgrens ("Stop als mijn saldo onder € … komt") en stopt bij een bonus.
+Tekst voor de lidmaatschapspagina (A07 tekst F): "En in het casino? Je mag hoger inzetten en krijgt een eigen kaartkleur. De
+kansen zijn voor iedereen precies gelijk. Het casino is alleen spelgeld en voor 18+: je kunt niets winnen of uitbetalen, ook niet
+met een lidmaatschap."
 
 ---
 
 ## 7. Verantwoord spelen
 
-- **18+**: bij het eerste bezoek: "Het casino is voor 18 jaar en ouder. Je speelt met spelgeld: je kunt geen echt geld
-  inzetten, winnen of opnemen." Knoppen "Ik ben 18 of ouder" en "Terug". Bewaard in `casino_speler.achttien_op` (server).
-  Zonder bevestiging geeft elke casino-aanroep 403 en staat het casino niet in het menu. In de instellingen kun je het later alsnog bevestigen.
-- **Spelgeld**: de regel uit §3.1 staat in de lobby, in "Zo werkt het" en onder elk spel klein bij het saldo.
-- **Pauze nemen**: 1 uur, 24 uur, 7 dagen of 30 dagen. Het casino gaat dicht en kan niet eerder open. "Je hebt pauze tot
-  zaterdag 14:00. De rest van het spel kun je gewoon spelen."
-- **Eigen limieten**: verlies per dag, inzet per ronde, speeltijd per dag, en een herinnering elke 15, 30 of 60 minuten
-  ("Je speelt nu 30 minuten. Netto: −€12.400. Doorgaan of stoppen?"). Strenger maken werkt meteen, ruimer maken na 24 uur.
-- Teksten: altijd "je", geen druk ("Nog één keer!"), geen bijna-winst-trucjes in de animatie (een kraskaart toont nooit expres
-  twee van de hoogste prijs als lokkertje; de server vult de andere vakken willekeurig).
+- **Leeftijd**: bij registreren vraagt het spel geboortemaand en -jaar (geen vooringevuld jaar). Het casino gaat open op de
+  eerste dag van de maand na je geboortemaand, 18 jaar later. Daarvoor staat het casino niet in het menu en geeft elke casinoroute
+  403 `leeftijd`. Correctie alleen via hulp.
+- **Eerste bezoek**: "Het casino is voor 18 jaar en ouder. Je speelt met spelgeld. Dat heeft geen waarde: je kunt het niet kopen,
+  niet uitbetalen en niet aan iemand anders geven. Een lidmaatschap verandert niets aan je kansen." Knoppen "Naar het casino" en
+  "Liever niet". Bewaard als `casino_speler.bevestigd_op`.
+- **Spelgeldregel** vast in de lobby en bij elk saldo: "Spelgeld · 18+ · Je kunt hier geen echt geld inzetten, winnen of opnemen."
+- **Pauze**: 1 uur, 24 uur, 7 dagen of 30 dagen; eerder openen kan niet. "Je casino is dicht tot zaterdag 14:00. Eerder openen
+  kan niet. De rest van het spel speel je gewoon."
+- **Casino voor altijd uit**: weer aan alleen via hulp en na minstens 7 dagen.
+- **Eigen grenzen**: verlies per dag (standaard 0,5 × I), inzet per ronde, speeltijd per dag, herinnering elke 15, 30 of 60
+  minuten (standaard **60** voor nieuwe spelers). Strenger direct, ruimer na 24 uur. Na 2 uur onafgebroken casino één keer per
+  sessie een herinnering, ook zonder eigen grens: "Je speelt nu 2 uur. Netto vandaag: −€12.400 spelgeld. Doorgaan of even
+  stoppen?" met "Stoppen" (groot, links) en "Doorgaan".
+- **Eerlijke statistieken** (§3.5), **Eerlijk spel** (zaden en "Controleer", §4.2), **hulp**: openovergokken.nl in "Zo werkt het",
+  bij Pauze en op `/casino`.
+- **Geen opjagen**: geen "Nog één keer", geen "Bijna!", geen aftelklokken, geen meldingen buiten het spel over het casino, geen
+  reclame voor VIP na verlies, bij leeg saldo: "Je saldo is op. De bank vind je onder Geld."
+- **Signaal voor beheer**: 7 dagen achter elkaar meer dan 3 uur casino geeft één rustige melding en een vlag in het beheerpaneel.
 
 ---
 
 ## 8. Spelverloop per soort ronde
 
-### 8.1 Eén-klap-rondes (slots, kraslot, roulette, baccarat, rad)
-
-Klik → `start` → antwoord met stappen → animatie → `gezien` aan het eind (en bij elke bonusspin). Verversen of
-wegvallen: uitslag staat vast, hervatten via `gezien_tot`.
-
-### 8.2 Keuzerondes (blackjack, videopoker, Mines)
-
-Elke keuze is één `actie` met `volgnr`. Een dubbele klik stuurt dezelfde `vraagId`, dus geen dubbele kaart. De browser
-toont de animatie al terwijl het antwoord onderweg is (120 tot 250 ms), zodat een normale verbinding niet te merken is.
-
-### 8.3 Hoogvlieger
-
-`start` → server bewaart starttijd en knalpunt → browser animeert met servertijd (`now()` uit ontwerp 02) en houdt een
-lange aanroep open die antwoordt bij uitvallen of uitstappen → `actie Uitstappen` met de getoonde vermenigvuldiger.
-Wordt de verbinding verbroken, dan geldt de automatische grens.
-
-### 8.4 Straatraces (fase 2, na de lancering)
-
-Elke 3 minuten een race met 6 auto's uit de stad, voor alle spelers dezelfde (server). Elke auto krijgt een sterkte; de kans
-op winst is sterkte / totaal (Plackett-Luce). Uitbetaling `floor(0,95 / kans × 20) / 20` voor Winnaar, en hetzelfde voor
-Podium (bij de eerste drie) met de exacte podiumkans. RTP ≤ 95% per auto. Inzetten sluiten 20 s voor de start; de race
-duurt 25 s op canvas. Pas bouwen als de stad haar race-auto's als sprites levert.
+- **Eenklapsrondes** (slots, kraslot, roulette, baccarat, rad): klik → `ronde` → antwoord met stappen → animatie → `gezien` mee
+  in het volgende verzoek. Rollen draaien meteen en stoppen op zijn vroegst na 650 ms (1×).
+- **Keuzerondes** (blackjack, videopoker, Hold'em, Mijnenveld): elke keuze is één `actie` met `stap`. Dubbel tikken stuurt
+  dezelfde stap: één kaart. De animatie begint al terwijl het antwoord onderweg is.
+- **Hoogvlieger**: `ronde` met `keuze:{auto, rtt}` → server zet `t_start = nu + 120 ms`, timers op het doel en op `tKnal + W` →
+  browser tekent `m(performance.now() − t0)` en houdt `wacht` open → `actie uit` met `x_gezien`.
 
 ---
 
 ## 9. Doorrekening
 
-Scripts in `docs/revamp/ontwerp/casino-sim/` (Node, geen afhankelijkheden):
+Scripts in `docs/revamp/ontwerp/casino-sim/` (Node, geen afhankelijkheden), straks `scripts/casino-sim/`:
 
 | Bestand | Wat |
 |---|---|
-| `params.js` | Alle ontwerpgetallen; wordt bij de bouw `shared/casino/casino-data.js` |
-| `rng.js` | Zaaibare generator (sfc32), zodat elke run herhaalbaar is |
-| `slots.js` | De drie slots met de echte motoren uit `public/js`, alle lidmaatschapsfactoren gelijkgezet. RTP opgebouwd uit basisspel + kans op bonus × gemiddelde bonus (elke bonus echt uitgespeeld). `--ijk` rekent de factoren voor het doel uit |
-| `tafels.js` | Blackjack (simulatie met basisstrategie), Perfect Pairs en 21+3 (exact), baccarat (exact over 8 spellen), videopoker (exacte optimale keuze voor alle 2.598.960 handen via inclusie-exclusie), roulette |
-| `snel.js` | Mines (exact per stap + simulatie), Hoogvlieger (exact + 20 mln. vluchten), krasloten (exact + simulatie), rad (verwachte waarde) |
-| `alles.js` | Draait alles, controleert de regels van §5 en schrijft `uit-alles.json`; stopt met code 1 bij een fout |
+| `params.js` | alle ontwerpgetallen; wordt `gedeeld/casino/casino-data.js` |
+| `rng.js` | zaaibare generator (sfc32) voor de simulaties |
+| `slots-motor.js` | referentiemotoren van de drie slots, rechtstreeks uit de tabellen, alles in hele getallen |
+| `slots-exact.js` | exacte RTP van Visdief en Gouden Draak (lijnen opgeteld, bonus als keten, Wald) |
+| `slots.js` | Suikerbaron gelaagd (twee zaden), afkap door de max win, motor tegen rekenmodel, σ en gevoel per slot |
+| `tafels.js` | blackjack (simulatie), Perfect Pairs en 21+3, baccarat, videopoker (exact), roulette met la partage, Hold'em |
+| `snel.js` | Mijnenveld (exact in centen), Hoogvlieger (exact met BigInt, venster met vertraging), krasloten met kaartmaker, rad |
+| `alles.js` | draait alles, controleert de regels van §5 en schrijft `uit-alles.json` en `uit-alles.txt`; code 1 bij een fout |
 
-`node alles.js` duurt ±4 minuten op deze machine (2 kernen). Uitkomst van de laatste run (ook in `uit-alles.txt` en
-`uit-alles.json`):
+`node alles.js` duurt ±2,5 minuten (2 kernen). Uitkomst van de laatste run:
 
 | Spel en inzetsoort | RTP | ± 2 se | Bron |
 |---|---|---|---|
-| Suikerbaron | 96,33% | 0,36 | simulatie (10 mln. spins, 400.000 bonussen) |
-| Suikerbaron bonus kopen (102×) | 95,59% | 0,42 | simulatie |
-| Visdief | 95,72% | 0,44 | simulatie (10 mln. spins, 3 × 200.000 bonussen) |
-| Visdief bonus kopen (67×) | 95,44% | 0,98 | simulatie |
-| Gouden Draak | 96,09% | 0,32 | simulatie (10 mln. spins, 400.000 bonussen) |
-| Gouden Draak gratis spins kopen (53×) | 95,96% | 0,22 | simulatie |
-| Gouden Draak muntenbonus kopen (42×) | 95,35% | 0,78 | simulatie |
-| Mines, per stap | 96,25% tot 97,00% | | exact; simulatie 97,86% ± 2,24 |
-| Hoogvlieger, elk doel | 97,00% | | exact; simulatie op 2×: 96,98% ± 0,09 |
-| Krasloten | 95,00% | | exact |
-| Blackjack, basisstrategie | 99,58% | 0,05 | simulatie (20 mln. handen) |
+| Suikerbaron | 96,07% (zes runs: 95,99%) | 0,18 | gelaagde simulatie, twee zaden |
+| Suikerbaron bonus kopen (103×) | 95,00% | 0,27 | idem |
+| Visdief | 95,99% | 0,03 | exact min de afkap |
+| Visdief bonus kopen (72×) | 95,75% | 0,03 | idem |
+| Gouden Draak | 96,00% | | exact |
+| Gouden Draak gratis spins kopen (53×) / muntenbonus (40×) | 95,70% / 95,85% | | exact |
+| Mijnenveld, elke stap | 97,00% (laagste bij €1: 96,25%, bij €10: 96,94%) | | exact |
+| Hoogvlieger, elk doel | 97,00% | | exact (afwijking < 10⁻¹³) |
+| Krasloten | 95,00% | | exact; 1 mln. kaarten zonder fout of bijna-prijs |
+| Blackjack, basisstrategie | 99,58% | 0,05 | simulatie 20 mln. handen |
 | Perfect Pairs / 21+3 | 97,11% / 95,38% | | exact |
-| Roulette, elke inzet | 97,30% | | exact |
+| Roulette / kansvakken met la partage | 97,30% / 98,65% | | exact |
 | Baccarat Speler / Bank / Gelijk | 98,76% / 98,94% / 95,16% | | exact |
 | Videopoker 9/6, beste keuze | 99,54% | | exact |
-| Rad (geen inzet) | 0,174 U per draai | | exact |
+| Hold'em per ante, beste keuze | 97,84% | | referentie; geneste grenzen 1,80 tot 2,35% huisvoordeel |
+| Rad (geen inzet) | 0,179 U per draai | | exact |
 
-Alle regels van §5 kloppen: alles tussen 94% en 99,6%, met maximaal kaartgeld (50% van het huisvoordeel) nergens 100%
-of hoger, kopen nergens beter dan draaien.
-
-Werkwijze slots: de factoren zijn gezet op het gemiddelde van twee onafhankelijke runs van 10 mln. spins en 200.000 tot
-400.000 bonussen elk (de getallen per run verschillen tot ±0,6% door de zeldzame grote bonussen). Voor de lancering draait
-de bouwer `alles.js` één keer met 10× zoveel spins (`--groot`, ±40 min) op de definitieve tabellen.
+Werkwijze Suikerbaron: de tumbles zijn niet op te tellen. Elke run legt de eerste val vast op het aantal lolly's (exacte
+binomiale kans) en simuleert per laag; in de bonus worden de kauwgomballen vervangen door hun verwachting en het aantal spins
+volgt uit Wald. Eén run heeft ±0,13% standaardfout; de staart van de bonus maakt runs onrustig, daarom twee zaden. Voor de
+lancering draait de bouwer `alles.js --groot` (±25 min): Suikerbaron moet binnen 96,00 ± 0,1 liggen.
 
 ---
 
-## 10. Prestaties
+## 10. Tekenen en prestaties
 
-- **Slots, Mines en kraslot op één `<canvas>` per speelveld.** Geen DOM-cel per symbool, geen `innerHTML` per tumble.
-  Het hele spelscherm heeft hooguit 150 DOM-knopen (balk, knoppen, teksten).
-- **Spriteatlas**: bij het openen van een slot worden de bestaande SVG-tekeningen (`zoet-art.js` en de symbolen van Visdief
-  en Draak) één keer op celgrootte gerasterd naar een `ImageBitmap`, plus een uitgerekte, vage variant voor tijdens het
-  rollen (vooraf gemaakt; `ctx.filter` alleen bij het maken, met drie verschoven kopieën als terugval). Een frame is dan alleen
-  `drawImage`.
-- **Animaties**: rollen = strook verschuiven; tumbles = per cel een y-verschuiving met easing; winst = vooraf gemaakte
-  gloedsprite met `globalAlpha`; vonken uit een pool van hooguit 60. Geen `filter`, `backdrop-filter`, `box-shadow` of
-  `will-change` op cellen; geen blur over cellen in CSS.
-- **Resolutie**: `min(devicePixelRatio, 1,5)` op telefoons, 2 op desktop; automatisch naar 1 als een frame gemiddeld boven
-  14 ms komt.
-- **Alleen tekenen als er iets beweegt**: de `requestAnimationFrame`-lus stopt na de laatste animatie; bij een tabwissel stopt
-  hij ook (de uitslag hangt er niet van af).
-- **Tafels** in DOM met een vaste set elementen; een kaart erbij is één nieuw element met `el.animate()` op `transform`.
-  Nooit de hele pagina opnieuw tekenen per kaart. Roulette en Hoogvlieger blijven canvas, met de achtergrond vooraf op een
-  aparte laag (zoals ontwerp minigames het voorschrijft).
-- **Globale timers** van het klikspel slaan niet op en tekenen niet tijdens een casinoronde (zelfde vlag als bij minigames).
-- **Toegankelijk**: na elke ronde een zin in een `aria-live`-gebied ("Je wint €1.250, 12,5 keer je inzet").
-- **Budget**: 60 fps bij Suikerbaron op 3× op een middenklasse Android (Chrome, 4× CPU-vertraging in Playwright), geen taak
-  langer dan 50 ms tijdens een spin, en de lobby interactief binnen 1 s na laden.
+- **Eén `<canvas>` per speelveld** (`bord.js`, ook voor Mijnenveld en kraslot), `alpha:false`. Buiten de DOM: atlas met per symbool
+  scherp, veeg (7 kopieën met `globalAlpha`, geen `filter`) en gloed; basisbuffer met het stilstaande bord; labelcache (LRU 64)
+  voor bedragen op het doek. Per frame alleen bewegende kolommen, binnen `clip`.
+- **Lus** met vaste klokstap van 1/120 s; posities uit de klok, niet uit het aantal frames. Een rol kent zijn uitkomst pas bij
+  het remmen; de vulling erboven komt uit een lokale generator met de `ronde_id` als zaad. Topsnelheid 22 / 30 / 36 cel/s,
+  remmen 300 / 200 / 140 ms, stagger 150 / 90 / 50 ms (1× / 2× / 3×). Geen extra wachttijd na twee scatters.
+- **Vieren**: x = uitbetaling / inzet (bij kopen / koopprijs). x ≤ 1: grijs bedrag, geen gloed, geluid `casino.terug` of stil;
+  1-5 lijnen oplichten; 5-20 plus munten; 20-100 "Grote winst"; 100-500 "Megawinst"; vanaf 500 "Enorme winst". De viering
+  blokkeert nooit: tik = klaar, Draai = klaar en meteen de volgende. Stapgeluiden zijn neutraal.
+- **Geluid** (`geluid.js`): één `AudioContext`, één ruisbuffer van 1 s, alle geluiden gepland op de audioklok via
+  `getOutputTimestamp()` met 100 ms vooruit; geen `setTimeout` voor geluid.
+- **Resolutie**: `min(devicePixelRatio, 1,5)` op aanraakschermen, 2 op de computer, doek ≤ 0,5 MP telefoon. Is p90 van de
+  frametijd in de eerste twee draaien boven 20 ms, dan één keer naar DPR 1 en de lichte stand.
+- **Tafels** in DOM met een vaste set elementen; een kaart erbij is één element met `el.animate()` op `transform`.
+  Hoogvlieger en roulette op canvas met de achtergrond op een aparte laag. Globale timers van het klikspel staan stil tijdens een ronde.
+- **Toegankelijk**: na elke ronde een zin in een `aria-live`-gebied ("17 rood. Je krijgt €3.600 terug, netto plus €3.500.").
+
+**Eisen** (telefoon 390 × 844, DPR 3, 4× CPU-vertraging; computer 2560 × 1440):
+
+| Wat | Eis |
+|---|---|
+| Fps tijdens draai, tumbles, viering, vlucht, wiel, krassen | gemiddeld ≥ 58, p95 ≤ 20 ms, ≤ 1% frames boven 33 ms; bij 6× vertraging ≥ 50 fps |
+| Lange frames (LoAF) tijdens een ronde | 0 boven 50 ms |
+| Tik tot drukbeeld / tot beweging | ≤ 50 ms / ≤ 1 frame daarna |
+| Stil scherm 5 s | 0 rAF-aanroepen |
+| Lobby tot speelbaar spel | ≤ 300 ms warm, ≤ 1 s koud op 4G |
+| Atlas bakken | ≤ 300 ms, geen stuk boven 30 ms, ≤ 4 MB telefoon, ≤ 12 MB computer |
+| Heap na 50 draaien | ≤ +2 MB |
+| Geluid tegen beeld bij landen | ≤ 20 ms |
+| DOM-knopen spelscherm | ≤ 150 |
+| Bundel `casino` | ≤ 140 KB brotli; geen `filter`, `ctx.filter`, `shadowBlur`, `backdrop-filter`, `setInterval`, `offsetWidth` |
+| Server | `ronde` p95 ≤ 80 ms lokaal, motor p99 ≤ 10 ms |
 
 ---
 
@@ -590,59 +710,74 @@ de bouwer `alles.js` één keer met 10× zoveel spins (`--groot`, ±40 min) op d
 
 | Ontwerp | Ik heb nodig | Ik lever |
 |---|---|---|
-| 02 Server en techniek | Grootboek met `boek()` in een transactie (centen, wit/zwart), servertijd, lidmaatschap van de server, sessie en CSRF, plek voor lange aanroepen of SSE, migraties | Tabellen en routes van §4, `vraagId`-regel, rate limits, wat geheim blijft |
-| Economie (geld en bezit) | **U(r) per rang** (één getal per rang, in code), de witwasroutes | Casino als geldput die met U schaalt, regel "kleur volgt het geld", voorstel "Fiches wisselen" (§5.5) |
-| Lidmaatschap | Tier en einddatum van de server | De casinoregels voor de menukaart (§6), met nadruk dat RTP gelijk is |
-| Website | | `casino-data.js` voor `/casino` en `/casino/<spel>` (RTP, maximale winst, tabellen), de 18+- en spelgeldregel, oude adressen van geschrapte spellen naar `/casino` (301) |
-| Pixelstad | Casinogebouw en kiosk als plek | Dezelfde casinomodule als overlay; krasloten bij de kiosk; later straatraces met hun auto's |
-| Minigames | Canvas-hulpjes (DPR-grens, vlag die globale timers stil zet) | |
-| Kleding en spullen | | Wapenkisten verhuizen uit de casinobalk naar dat ontwerp; als ze blijven, vallen ze onder dezelfde 18+-regel |
-| Teksten | Eindredactie van alle casinoteksten | Woordenlijst: gratis spins, maximale winst, uitstappen, bijzetten, kaartgeld (geen free spins, cashback, side bets, hit/stand) |
+| 02 Techniek | spelgeld in centen; schemawijzigingen van §4.6 in migratie 001; servertijd; lidmaatschap van de server; long-poll; rem per account; `/api/test/zaad` | protocol, motoren per versie, `casino-sim` als `npm run casino:sim`, foutcodes |
+| 01 Economie | U(r) en I(r) in code (`uTabel.js`); dagwissel 05:00; casinorij van de menukaart wordt ×1 / ×1,25 / ×1,5; witwasroute 3 wordt Fiches wisselen; rekening `fiches` weg | casino als put die met U meegroeit, kleur volgt het geld, bronnen rad, uitdaging en toernooi |
+| 03 UI | spelschil, tokens, `geluid.js`-kanaal Casino, winstregel, woordenlijst | lobby en schermen per spel, covers, teksten |
+| 05 Stad | casinogebouw en kiosk als plek | dezelfde casinomodule als overlay; krasloten bij de kiosk |
+| 06 Kleding | | geen opslag op casinowinst uit kleding (`luckBonus` weg) |
+| 08 Website | registratie met geboortemaand en -jaar; eindredactie | `casino-data.js` voor `/casino` en `/casino/<spel>`; teksten A tot I van A07; oude adressen van geschrapte spellen naar `/casino` (301) |
 
 ## Bouwvolgorde
 
-1. **Gegevens en regels**: `shared/casino/casino-data.js` (uit `params.js`), motoren verplaatst naar `shared/casino/spellen/`
-   zonder `tune` en zonder lidmaatschapsfactoren, nieuwe regels voor Mines, Hoogvlieger, krasloten, videopoker, baccarat,
-   rad. `scripts/casino-sim/` (deze sim, wijzend naar `shared/`), `npm run casino:sim`.
-2. **Server**: `server/casino/rng.js`, `kern.js`, `routes.js`, migratie `db/migraties/0xx-casino.sql`; tests
-   `test/casino-kern.test.js` (idempotentie, limieten, kleur, afronding, hervatten).
-3. **Browser-kern**: `public/js/casino/{kern,geluid,bord}.js`, lobby (`lobby.js`), 18+, limieten, pauze.
-4. **Spellen** in deze volgorde: roulette (bestaat, aansluiten), Suikerbaron (eerste canvasslot), Visdief, Gouden Draak,
-   blackjack, Mines, Hoogvlieger, krasloten, videopoker, baccarat. Per spel `public/js/casino/spel-<naam>.js` + css.
-5. **Kaart, rad, uitdagingen, weektoernooi, statistieken** (`kaart.js`, `stats.js`, server `server/casino/{dag,week}.js`).
-6. **Opruimen**: weg `pages/{casino,caskaart,kluiskraker,visdief,draak,zoetebuit,tafels,holdem,roulette,munt,mines,vlucht}.js`,
-   `slot.js`, casinodelen van `state.js` (`casPay`, `zwCasino*`, `casinoRound`, `czSus`) en van `witwas.js` (casinoban).
-   Website-pagina's op `casino-data.js`.
+1. **Regels en data** (3 dagen): `gedeeld/casino/casino-data.js` uit `params.js`, `rng.js`, motoren uit `slots-motor.js` en de
+   tafels naar `gedeeld/casino/<spel>/v1.js`, `poker.js`; `scripts/casino-sim/` met `npm run casino:sim`.
+2. **Server** (7): `server/lib/casino.js`, `routes/casino.js`, `taken/casino-af.js`, migratie; tests `tests/server/casino-*.test.js`.
+3. **Browser-kern** (6): `klik/src/casino/{kern,geluid,bord}.js`, spelschil.
+4. **Lobby, verantwoord spelen, statistieken, kaart en uitdagingen** (12): `lobby.js`, `grenzen.js`, `stats.js`, `eerlijk.js`,
+   `kaart.js`, covers.
+5. **Spellen** in deze volgorde: Roulette (5), Suikerbaron (6, eerste canvasslot), Gouden Draak (5), Visdief (4 + 2 rekenwerk),
+   Blackjack (5), Hold'em (3), Mijnenveld (2), Hoogvlieger (5), Krasloten (3), Rad (2). Per spel `spel-<naam>.js` en css.
+6. **Prestatiemeting en storingstests** (3), dan de lanceringsrun `alles.js --groot`.
+7. **Eerste update**: Videopoker (2), Baccarat (2), Weektoernooi (4, met `casino_week`).
+8. **Opruimen**: weg `pages/{casino,caskaart,kluiskraker,visdief,draak,zoetebuit,tafels,holdem,roulette,munt,mines,vlucht,skins}.js`,
+   `slot.js`, `zoet.js`, `vis.js`, `draak.js` uit `public/js`, casinodelen van `state.js` en `witwas.js`, `luckBonus` in `look.js`.
+
+Samen 73 bouwersdagen voor de lancering, 81 met de eerste update.
 
 ## Hoe we testen dat het af is
 
-1. `node scripts/casino-sim/alles.js` eindigt met "Alle regels kloppen": elke RTP tussen 94% en 99,6%, slots 96% ± 0,6,
-   kopen niet beter dan draaien, met maximaal kaartgeld onder 100%.
-2. Servertest: 200.000 rondes per spel via de API op de testdatabase; som van het grootboek = som van de rondes tot op de cent,
-   gemeten RTP binnen 3 standaardfouten van de tabel.
-3. Geen geheime informatie in de browser: Playwright speelt blackjack, videopoker, Mines en Hoogvlieger en zoekt in alle
-   antwoorden en in `window` naar de dichte kaart, de ruilkaarten, de bommen en het knalpunt. Niets gevonden.
-4. Dubbel klikken en dezelfde `vraagId` twee keer versturen geeft één ronde en één afboeking.
-5. Per spel: verversen midden in een ronde (en midden in een bonus) laat dezelfde stand zien, zonder dubbele afboeking en
-   zonder de uitslag van de bonus in het saldo te verraden. Gouden Draak hervat vanaf de juiste spin.
-6. Inzet boven het maximum, zonder 18+, tijdens pauze of boven het dagwinstplafond: de server weigert met de juiste foutcode.
-7. Een VIP- en een gratis account met dezelfde seeds krijgen exact dezelfde uitkomsten (geen tier in de regels).
-8. Prestaties: Playwright met 4× CPU-vertraging op telefoonformaat: Suikerbaron op 3× gemiddeld ≥ 55 fps, geen lange taak
-   boven 50 ms tijdens een spin, ≤ 150 DOM-knopen in het spelscherm.
-9. Teksten: geen "—", geen woorden uit de Engelse lijst, overal "je" (grep in `public/js/casino/` en `casino-data.js`).
-10. `/verhaal` werkt nog (rooktest uit de koers).
+1. `npm run casino:sim` eindigt met "Alle regels kloppen": elke RTP 94% tot 99,6%; Visdief en Draak 96,00 ± 0,05 exact;
+   Suikerbaron binnen 3 standaardfouten van 96% (lanceringsrun: ± 0,1); kopen niet beter dan draaien; motor tegen rekenmodel
+   binnen 4 standaardfouten; kaartmaker zonder fouten en bijna-prijzen; Hoogvlieger exact en een script wint 0%; verlies per
+   uur ≤ 0,75 × uurinkomen.
+2. Motoren: vast zaad geeft dezelfde 10.000 rondes in Node, Chromium, Firefox en WebKit; grep in `gedeeld/casino/spellen/`
+   vindt geen `Math.random`, `Date.now`, `Math.exp`, `Math.log`, `Math.pow`, `**` of `sort(`; alle gewichten en `h` zijn hele
+   getallen; voor elke inzet uit de ladder is elke uitbetaling een heel aantal centen (Mijnenveld: `floor`).
+3. Handwaardering: alle 2.598.960 handen van 5 kaarten (4 / 36 / 624 / 3.744 / 5.108 / 10.200 / 54.912 / 123.552 / 1.098.240 /
+   1.302.540); 7 kaarten (133.784.560) in de lanceringsrun; randgevallen uit A04 §5.
+4. Blackjack: tabeltests van A02 §4.2 (3:2 op €5 is €12,50 terug, opgeven geeft de helft, gesplitste azen één kaart, geen
+   opgeven na splitsen); Spiekbriefje gelijk aan `bj-strategie.json` en verandert niet als de dichte kaart verandert.
+5. Geen geheimen: Playwright speelt blackjack, videopoker, Hold'em, Mijnenveld en Hoogvlieger en vindt in geen enkel antwoord
+   (ook 409, 429, 500 en `wacht`), geen kop en niet in `window` een bom, dichte kaart, reservekaart, dealerkaart, turn, river of
+   knalpunt zolang de ronde open is.
+6. Idempotent: zelfde `ronde_id` drie keer is één afschrijving; andere inzet onder dezelfde id `id_anders`; 121 s oud `verlopen`;
+   50 slotverzoeken tegelijk geven nonces 1 tot 50 zonder gat; twee keer Mijnenveld tegelijk: één 200, één 409.
+7. Storing per spel (A09 §3.5): verbinding weg na de tik en terug geeft dezelfde uitslag en één afschrijving; verversen midden in een
+   ronde en midden in een bonus geeft dezelfde stand en verraadt de bonus niet in het saldo; tweede tab krijgt het slot.
+8. Hoogvlieger met nepklok (c = 2,41): uit op `tKnal + W − 1 ms` met x = 2,40 wint; op `tKnal + W + 1 ms` verliest; `x_gezien`
+   boven `m(t_a)` wordt teruggezet; `wacht` antwoordt niet vóór `tKnal + W`; een script dat `wacht` afwacht wint 0 van 10.000.
+9. Kleur: 10⁶ rondes met gemengde inzet, verdubbelen en splitsen: nooit `uit_wit > uit × inzet_wit / inzet`; afstemming per
+   kleur tot op de cent na 200.000 API-rondes per spel.
+10. Grenzen: inzet boven het maximum, onder 18, casino uit, in pauze, boven dagwinst of dagverlies, te snel, beide kanten bij
+    baccarat: de juiste foutcode en een ongewijzigd saldo.
+11. Gelijk: een gratis account en een High roller met hetzelfde zaad krijgen dezelfde uitkomsten en uitbetalingen (bij gelijke inzet).
+12. Vieren: in alle speltests wordt nooit een winstgeluid of -beeld gelogd bij uitbetaling ≤ inzet (bij kopen: koopprijs);
+    de laatste rol stopt nooit later dan het vaste ritme; de rij naast het venster bevat nooit een scatter.
+13. Prestaties: de eisen van §10 in `tests/prestatie/casino-*.spec.js` met CDP-vertraging; één keer per mijlpaal met de hand op
+    een middenklasse Android.
+14. Teksten: geen "—", geen woorden uit de Engelse lijst (free spins, cashback, side bets, hit, stand), overal "je".
+15. `/verhaal` werkt nog (rooktest uit de koers).
 
 ## Vragen voor de eigenaar
 
-1. Is een eigen 18+-bevestiging voor het casino genoeg, of wil je het hele spel 18+ maken?
-2. Mag de achterzaal (baccarat, privésalon) alleen voor VIP en High roller zijn? Het verandert geen kansen, maar het is
-   wel casino-inhoud achter een betaalmuur.
-3. Mogen VIP en High roller vaker aan het gratis rad draaien (2 en 3 keer per dag)?
-4. Akkoord dat wedden op straatraces pas na de lancering komt?
+1. Mag het casino 73 bouwersdagen kosten voor de lancering (twee bouwers ±7,5 weken), met Videopoker, Baccarat en het
+   weektoernooi 2 tot 3 weken later? Anders gaat ook Visdief naar de eerste update.
+2. Snelheid 3× en overslaan voor iedereen (B1) maakt rondes korter dan echte casino's toestaan. Akkoord, met de ondergrens van
+   1 s per ronde?
+3. Automatisch spelen hooguit 25 rondes voor iedereen. Akkoord, of een ander getal?
 
 ## Bezwaar tegen de koers
 
-Geen bezwaar, wel een aanscherping van koers 2.5: "het casino krijgt zijn toeval van de server" is niet genoeg. Als de
-server alleen het toeval levert en de browser daarna zelf het saldo aanpast, kan de console nog steeds geld bijschrijven.
-De server moet ook de inzet afboeken en de uitbetaling bijschrijven in het grootboek, en alles wat geheim is (kaarten,
-bommen, knalpunt) bij zich houden. Dat is wat dit ontwerp doet.
+Geen. Wel een aanscherping die ook in versie 1 stond: "het casino krijgt zijn toeval van de server" (koers 2.5) is niet genoeg;
+de server boekt ook inzet en uitbetaling en houdt alles wat geheim is bij zich. En koers 2.6 noemt hele euro's niet, maar
+ontwerp 01 en 02 doen dat wel: het casino heeft centen nodig (bespreking §22, punt 1).

@@ -38,7 +38,7 @@ module.exports={
    lolly:{w:21,wBonus:24,betaalt:{4:300,5:500,6:10000}},
    bal:{w:100,waarden:[[2,30000],[3,23000],[4,17000],[5,13000],[6,9000],[8,7000],[10,5500],[12,3500],[15,2500],[20,1600],[25,1000],
     [50,400],[100,160],[250,60],[500,25],[1000,15]]},
-   gratis:{start:10,erbij:5,erbijBij:3,trigger:4},koopPrijs:102,maxWin:5000,maxSpins:300},
+   gratis:{start:10,erbij:5,erbijBij:3,trigger:4},koopPrijs:103,maxWin:5000,maxSpins:300},
   visdief:{rollen:5,rijen:4,lijnen:LIJNEN_VIS,
    symbolen:[
     {id:'dobber',n:'Dobber',w:3000,h:[91,342,1370],hb:[81,304,1215]},
