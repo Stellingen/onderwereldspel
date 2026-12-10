@@ -259,6 +259,7 @@ ow_instellingen mg_corr ow_pwa_hide __Host-ow onderwereld-herstelcode.txt https 
     drieslag:        { soort: 'let op', zegt: 'drieslag? schrap er één, of zet hem met een reden bij de uitzonderingen' },
     'dubbel woord':  { soort: 'let op', zegt: 'hetzelfde woord twee keer achter elkaar' },
     mal:             { soort: 'let op', zegt: '“van X tot Y” hooguit één keer per pagina' },
+    spelling:        { soort: 'let op', zegt: 'woord staat niet in OpenTaal en niet in EIGEN_WOORDEN (alleen met --woorden)' },
     uitzondering:    { soort: 'fout',   zegt: 'een uitzondering heeft een regel en een reden nodig' },
   };
 

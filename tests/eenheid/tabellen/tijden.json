@@ -1,0 +1,25 @@
+{
+  "bron": "docs/revamp/FEITEN.md §3.1 en ontwerp 01 §5, in seconden per lidmaatschap (gratis, vip, hr). Training hr 70 min x 0,65 = 45,5 min; FEITEN rondt dat af op 45.",
+  "timers": {
+    "energie": [60, 48, 40],
+    "gezondheid": [60, 60, 60],
+    "hitte": [120, 96, 78],
+    "ziekenhuis": [1200, 960, 780],
+    "reisOV": [300, 240, 195],
+    "reisAuto": [180, 144, 117],
+    "reisVer": [2700, 2160, 900],
+    "witwasZaak": [3600, 2880, 2340],
+    "witwasKees": [1800, 1440, 1170],
+    "witwasAuto": [7200, 5760, 4680],
+    "witwasCrypto": [21600, 17280, 14040],
+    "kasVol": [43200, 64800, 86400],
+    "outfitTelt": [60, 60, 60],
+    "autoStelen": [300, 240, 195],
+    "dealRonde": [120, 96, 78],
+    "vastgoedHouden": [259200, 259200, 259200]
+  },
+  "klusWacht": { "min": [60, 48, 39], "max": [1080, 864, 702] },
+  "training": { "niveau0": [600, 480, 390], "niveau24": [4200, 3360, 2730] },
+  "celMax": [3600, 2880, 2340],
+  "energieBeginnersdag": [20, 16, 13.333333333333334]
+}
