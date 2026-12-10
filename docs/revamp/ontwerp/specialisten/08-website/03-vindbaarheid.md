@@ -6,32 +6,23 @@ ontwerp 02-techniek §2, §8.5 en §9. Gelezen in de code: `server.js:308-428` (
 
 ## 1. Wat de beste praktijk is, toegespitst op Onderwereld
 
-1. **Inhoud in de HTML, niet in de browser.** Google noemt dynamic rendering een noodoplossing en raadt server- of
-   statische rendering aan; web.dev: statisch renderen geeft de snelste eerste weergave en de laagste INP, zolang er weinig
-   script is. Onze tabs veranderen alleen bij een deploy, dus: bij het opstarten renderen, in het geheugen bewaren, uit het
-   geheugen serveren. Deelvoorbeelden (WhatsApp, Discord, Facebook) voeren nooit JavaScript uit: wat niet in de HTML staat,
-   bestaat voor hen niet.
-2. **Eén adres per stuk inhoud, en de server zegt welk.** Een permanente doorverwijzing aan de serverkant (301/308) is het
-   sterkste signaal voor het canonieke adres; JavaScript-doorverwijzingen zijn een laatste redmiddel.
-3. **Titels**: uniek per pagina, kort, geen sjabloontekst, merknaam aan begin of eind; dezelfde taal als de pagina. Google
-   kan de titel herschrijven met de `<h1>` of linkteksten, dus `<title>`, `<h1>` en `og:title` moeten hetzelfde verhaal vertellen.
-4. **Sitemap**: alleen indexeerbare, canonieke adressen met status 200. Google leest `lastmod` alleen als die consequent
-   klopt en negeert `changefreq` en `priority`; de ping-aanroep bestaat sinds 2023 niet meer.
-5. **Gestructureerde gegevens alleen voor wat waar is.** Een `SoftwareApplication`-resultaat met sterren vraagt `review` of
-   `aggregateRating`; `VideoGame` alleen geeft geen rijk resultaat. Verzonnen of zelf samengestelde beoordelingen leveren
-   een handmatige maatregel op. FAQ-resultaten verschijnen sinds 7 mei 2026 helemaal niet meer. Wat wel werkt: `WebSite`
-   voor de sitenaam (ook op een subdomein als `mob.lunxa.com`), `Organization` voor het logo, kruimelpad op desktop.
-6. **Taal en regio**: Google bepaalt de taal uit de zichtbare tekst en negeert `lang` en geo-metatags; een Nederlandstalige
-   site met euro's en Nederlandse plaatsen is vanzelf "Nederland". Geen `hreflang` nodig (er is maar één taal).
-7. **Delen**: WhatsApp toont een groot voorbeeld als `og:image` een absoluut adres is, kleiner dan 600 KB, minstens 300 px
-   breed, en als de `<head>` binnen de eerste 300 KB van de HTML staat. 1200 × 630 is de maat die overal goed gaat.
-8. **Snelheid** telt mee via Core Web Vitals (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 op het 75e percentiel), als één signaal
-   naast vele. Het grootste voordeel is niet de positie maar dat een trage telefoonpagina bezoekers kost.
-9. **Meten zonder volgcookies**: analytische meting met weinig gevolgen voor de privacy mag zonder toestemming, mits je het
-   vermeldt. Tellen op de server, zonder cookie, zonder IP en zonder ID, valt daar ruim binnen.
-10. **Misdaad en casino**: SafeSearch filtert expliciete seks en gruwel, geen fictieve misdaad of spelgeld. Voor
-    advertenties is het anders: Google Ads rekent "social casino games" onder het beleid voor kansspelen en spellen, met
-    certificering per land. Wie ooit adverteert, adverteert dus het misdaadspel, niet het casino.
+1. **Inhoud in de HTML.** Google noemt dynamic rendering een noodoplossing en raadt server- of statische rendering aan;
+   volgens web.dev geeft statisch renderen met weinig script de snelste weergave en de laagste INP. Onze tabs veranderen
+   alleen bij een deploy: renderen bij het opstarten, uit het geheugen serveren. WhatsApp en Discord voeren geen script uit.
+2. **Eén adres per inhoud.** Een 301/308 aan de serverkant is het sterkste canonieke signaal; JS-doorverwijzing is noodwerk.
+3. **Titels** uniek, kort, zonder sjabloontekst, merknaam aan begin of eind. Google herschrijft met `<h1>` en linkteksten,
+   dus `<title>`, `<h1>` en `og:title` vertellen hetzelfde.
+4. **Sitemap**: alleen canonieke 200-adressen; `lastmod` telt alleen als hij consequent klopt; `changefreq` en `priority`
+   worden genegeerd; pingen bestaat sinds 2023 niet meer.
+5. **Gestructureerde gegevens alleen voor wat waar is.** Sterren vragen `review` of `aggregateRating`; `VideoGame` alleen
+   geeft geen rijk resultaat; nep- of zelf gekozen beoordelingen geven een handmatige maatregel. FAQ-resultaten bestaan
+   sinds 7 mei 2026 niet meer. Wel nuttig: `WebSite` (sitenaam, ook op een subdomein), `Organization`, kruimelpad.
+6. **Taal en regio**: Google leest de taal uit de zichtbare tekst en negeert `lang` en geo-tags. Eén taal: geen `hreflang`.
+7. **Delen**: WhatsApp wil een absoluut `og:image`-adres, < 600 KB, ≥ 300 px breed, `<head>` in de eerste 300 KB. 1200 × 630.
+8. **Snelheid** is één signaal (p75: LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1); de echte winst is dat telefoonbezoekers blijven.
+9. **Meten**: analytische meting met weinig gevolgen voor de privacy mag zonder toestemming, als je het vermeldt.
+10. **Misdaad en casino**: SafeSearch richt zich op seks en gruwel, niet op fictieve misdaad of spelgeld. Google Ads rekent
+    "social casino games" wel onder kansspelbeleid met certificering: adverteer ooit het misdaadspel, nooit het casino.
 
 Bronnen (allemaal gelezen op 10 december 2026):
 - Google, *Dynamic rendering as a workaround*: https://developers.google.com/search/docs/crawling-indexing/javascript/dynamic-rendering
@@ -55,11 +46,10 @@ Bronnen (allemaal gelezen op 10 december 2026):
 ## 2. Toets: wat is goed, wat is fout of zwak
 
 **Goed in de huidige code**
-- Titels, beschrijvingen, canonical en robots komen van de server, met getallen uit de code (`server.js:346-376`).
-- Voorpagina en `/lidmaatschap` zijn al volledig server-gerenderd; `lang="nl"`, `og:locale nl_NL` en
-  `twitter:card` staan goed (`index.html:2, 21, 29`).
-- 301 voor `/index.html` en `/casino/zoete-buit` (`server.js:390, 412`); 404 met echte statuscode en noindex (`:425-428`).
-- `/start` is noindex met canonical `/` (`:379`). Geen trackers, fonts van eigen server op de site.
+- Titels, beschrijvingen, canonical en robots van de server met getallen uit de code (`server.js:346-376`); `/` en
+  `/lidmaatschap` volledig gerenderd; `lang="nl"`, `og:locale`, `twitter:card` goed (`index.html:2, 21, 29`).
+- 301 voor `/index.html` en `/casino/zoete-buit` (`server.js:390, 412`); echte 404 met noindex (`:425-428`); `/start`
+  noindex met canonical `/` (`:379`); geen trackers.
 
 **Fout of zwak in de code**
 - Onderpagina's zijn lege hulzen (inv. 08 §1.1); `landing.js:114-117` overschrijft titel, beschrijving en canonical in de
