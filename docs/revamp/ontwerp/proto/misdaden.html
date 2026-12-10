@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Klussen · Onderwereld (prototype)</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="componenten.css"><link rel="stylesheet" href="schermen.css">
+</head>
+<body data-plek="straat" data-sub="klussen">
+<main>
+<div class="app__binnen">
+  <div class="tabs" role="tablist" aria-label="Straat">
+    <a class="tab" role="tab" aria-selected="true" href="#">Klussen</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Werk en dealen <span class="teller-stip">1</span></a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Huurmoorden</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Auto's</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Uitrusting</a>
+  </div>
+
+  <div class="paginakop">
+    <div><h1>Klussen</h1><p>Speel het spelletje voor een betere kans, of doe een klus snel voor minder XP.</p></div>
+  </div>
+
+  <div class="klus-indeling" id="ki">
+    <div>
+      <div class="filterbalk">
+        <div class="schakel" role="group" aria-label="Toon"><button aria-pressed="true">Kan nu</button><button aria-pressed="false">Beste kans</button><button aria-pressed="false">Alles</button></div>
+        <span class="chip chip--energie" style="margin-left:auto"><svg class="ico"><use href="#i-energie"/></svg>84 energie</span>
+      </div>
+
+      <div class="groep-kop"><svg class="ico ico--s"><use href="#i-straat"/></svg>Straatwerk<span class="lijn"></span><span>level 2</span></div>
+      <ul class="lijst klus-lijst">
+        <li><button class="rij is-gekozen" data-klus><span class="rij__icoon"><svg class="ico ico--l"><use href="#i-auto"/></svg></span><span class="rij__tekst"><span class="rij__titel">Fietsen jatten bij Centraal</span><span class="feiten"><span><svg class="ico"><use href="#i-zak"/></svg>€ 80 tot € 140</span><span><svg class="ico"><use href="#i-energie"/></svg>8</span></span></span><span class="rij__meta"><b class="kans--hoog">62%</b><span class="kleur-3">kans</span></span></button></li>
+        <li><button class="rij"><span class="rij__icoon"><svg class="ico ico--l"><use href="#i-zak"/></svg></span><span class="rij__tekst"><span class="rij__titel">Zakkenrollen op de Dam</span><span class="feiten"><span><svg class="ico"><use href="#i-zak"/></svg>€ 40 tot € 90</span><span><svg class="ico"><use href="#i-energie"/></svg>5</span></span></span><span class="rij__meta"><b class="kans--hoog">71%</b><span class="kleur-3">kans</span></span></button></li>
+        <li><button class="rij"><span class="rij__icoon"><svg class="ico ico--l"><use href="#i-handel"/></svg></span><span class="rij__tekst"><span class="rij__titel">Neppe tassen op de Albert Cuyp</span><span class="feiten"><span><svg class="ico"><use href="#i-zak"/></svg>€ 120 tot € 260</span><span><svg class="ico"><use href="#i-energie"/></svg>12</span><span class="teller"><svg class="ico"><use href="#i-klok"/></svg>nog 1:40</span></span></span><span class="rij__meta"><b class="kans--mid">48%</b><span class="kleur-3">kans</span></span></button></li>
+      </ul>
+
+      <div class="groep-kop"><svg class="ico ico--s"><use href="#i-sleutel"/></svg>Inbraak en kraken<span class="lijn"></span><span>level 1</span></div>
+      <ul class="lijst klus-lijst">
+        <li><button class="rij"><span class="rij__icoon"><svg class="ico ico--l"><use href="#i-sleutel"/></svg></span><span class="rij__tekst"><span class="rij__titel">Schuurtje in Watergraafsmeer</span><span class="feiten"><span><svg class="ico"><use href="#i-zak"/></svg>€ 150 tot € 320</span><span><svg class="ico"><use href="#i-energie"/></svg>14</span></span></span><span class="rij__meta"><b class="kans--mid">44%</b><span class="kleur-3">kans</span></span></button></li>
+        <li><button class="rij"><span class="rij__icoon"><svg class="ico ico--l"><use href="#i-koevoet"/></svg></span><span class="rij__tekst"><span class="rij__titel">Sigarenautomaat openbreken</span><span class="feiten"><span><svg class="ico"><use href="#i-zak"/></svg>€ 200 tot € 380</span><span><svg class="ico"><use href="#i-energie"/></svg>16</span></span></span><span class="rij__meta"><b class="kans--laag">29%</b><span class="kleur-3">kans</span></span></button></li>
+        <li><div class="rij is-op-slot"><span class="rij__icoon"><svg class="ico ico--l"><use href="#i-slot"/></svg></span><span class="rij__tekst"><span class="rij__titel">Juwelier in de Kalverstraat</span><span class="rij__sub">Vanaf Straatschoffie</span></span></div></li>
+      </ul>
+    </div>
+
+    <div class="scherm-donker" data-sluit-klus></div>
+    <section class="blad blad--vast" role="dialog" aria-labelledby="kd-t">
+      <div class="blad__kop"><div style="flex:1"><h2 id="kd-t">Fietsen jatten bij Centraal</h2><p class="kaart__sub">Straatwerk. Gevolg als het misgaat: boete of een uur cel.</p></div><button class="knop knop--stil knop--icoon" data-sluit-klus aria-label="Sluiten"><svg class="ico"><use href="#i-kruis"/></svg></button></div>
+      <div class="blad__inhoud">
+        <div class="klus-detail__plek"><svg aria-hidden="true"><use href="#gevels"/></svg><span class="chip"><svg class="ico"><use href="#i-start"/></svg>Stationsplein, Amsterdam</span></div>
+        <p class="kleur-2">Honderden fietsen en niemand die kijkt. Kies er een met een goedkoop slot en wees weg voor de beveiliging omkijkt.</p>
+        <div class="uitkomst">
+          <div class="uitkomst__vak"><small><svg class="ico ico--s"><use href="#i-kans"/></svg>Kans</small><b class="kans--hoog">62%</b><span>spel: tot 74%</span></div>
+          <div class="uitkomst__vak"><small><svg class="ico ico--s"><use href="#i-zak"/></svg>Buit</small><b>€ 80 tot 140</b><span>zwart geld</span></div>
+          <div class="uitkomst__vak"><small><svg class="ico ico--s"><use href="#i-energie"/></svg>Kost</small><b>8 energie</b><span>daarna 2 min</span></div>
+        </div>
+        <div class="keuze-spel" role="radiogroup" aria-label="Hoe doe je de klus">
+          <button class="rij is-gekozen" role="radio" aria-checked="true"><span class="rij__icoon rij__icoon--messing"><svg class="ico"><use href="#i-speel"/></svg></span><span class="rij__tekst"><span class="rij__titel">Speel het: grijpen</span><span class="rij__sub">Tik op het juiste moment. Goed gespeeld tot 74% kans en volle XP.</span></span></button>
+          <button class="rij" role="radio" aria-checked="false"><span class="rij__icoon"><svg class="ico"><use href="#i-snel"/></svg></span><span class="rij__tekst"><span class="rij__titel">Snel doen</span><span class="rij__sub">Geen spel. 62% kans en de helft van de XP.</span></span></button>
+        </div>
+        <p class="risico-regel"><svg class="ico ico--s"><use href="#i-gezocht"/></svg>Gaat het mis, dan stijgt je gezocht-niveau met één ster. Bij drie sterren zoekt de politie je actief.</p>
+      </div>
+      <div class="blad__voet"><button class="knop knop--hoofd knop--groot">Start het spel</button></div>
+    </section>
+  </div>
+</div>
+</main>
+<script src="proto.js"></script>
+<script>
+  const ki = document.getElementById('ki');
+  if (location.search.includes('open=klus')) ki.classList.add('is-open');
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-klus]')) ki.classList.add('is-open');
+    if (e.target.closest('[data-sluit-klus]')) ki.classList.remove('is-open');
+    const r = e.target.closest('[role=radio]');
+    if (r) r.parentElement.querySelectorAll('[role=radio]').forEach(x => { x.setAttribute('aria-checked', x === r); x.classList.toggle('is-gekozen', x === r) });
+  });
+</script>
+</body>
+</html>

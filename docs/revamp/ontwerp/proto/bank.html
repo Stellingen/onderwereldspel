@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bank · Onderwereld (prototype)</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="componenten.css"><link rel="stylesheet" href="schermen.css">
+</head>
+<body data-plek="geld" data-sub="bank">
+<main>
+<div class="app__binnen">
+  <div class="tabs" role="tablist" aria-label="Geld">
+    <a class="tab" role="tab" aria-selected="true" href="#">Bank en beleggen</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Bezit</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Witwassen</a>
+    <a class="tab" role="tab" aria-selected="false" href="#">Geldstromen</a>
+  </div>
+
+  <div class="paginakop"><div><h1>Onderbank</h1><p>Geld op de bank kun je niet kwijtraken als je gepakt wordt. Contant geld wel.</p></div></div>
+
+  <div class="bank-kop">
+    <section class="kaart saldo-kaart" aria-labelledby="sl-t">
+      <div class="stat"><span class="stat__label" id="sl-t">Op de bank en belegd</span><span class="stat__getal stat__getal--groot getal">€ 92.449</span><span class="stat__extra"><span class="kleur-geld">+ € 96</span> per uur aan rente</span></div>
+      <div class="verdeling" aria-hidden="true"><i style="flex:60000;background:var(--bank)"></i><i style="flex:20000;background:var(--messing)"></i><i style="flex:12449;background:var(--geld)"></i></div>
+      <div class="legenda"><span><i style="background:var(--bank)"></i>Spaarrekening € 60.000</span><span><i style="background:var(--messing)"></i>Deposito € 20.000</span><span><i style="background:var(--geld)"></i>Belegd € 12.449</span></div>
+    </section>
+    <div class="bank-acties">
+      <button class="bank-actie" data-open="storten"><svg class="ico kleur-geld"><use href="#i-pijl-neer"/></svg>Storten</button>
+      <button class="bank-actie"><svg class="ico kleur-bank"><use href="#i-pijl-op"/></svg>Opnemen</button>
+      <button class="bank-actie"><svg class="ico kleur-messing"><use href="#i-deposito"/></svg>Vastzetten</button>
+      <button class="bank-actie"><svg class="ico kleur-zwart"><use href="#i-munt"/></svg>Lenen</button>
+    </div>
+  </div>
+
+  <div class="bank-raster sectie">
+    <section class="kaart kaart--ruim" aria-labelledby="bl-t">
+      <div class="sectie__kop" style="margin-bottom:var(--s-2)"><h2 id="bl-t" class="kaart__titel">Beleggen</h2><span class="kaart__sub">koersen voor alle spelers gelijk</span></div>
+      <div class="tabs" role="tablist" aria-label="Fonds" style="margin-bottom:var(--s-3)">
+        <a class="tab" role="tab" aria-selected="true" href="#">Havenfonds</a><a class="tab" role="tab" aria-selected="false" href="#">Grachtenpanden</a><a class="tab" role="tab" aria-selected="false" href="#">Nachtleven</a><a class="tab" role="tab" aria-selected="false" href="#">OnderCoin</a>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:var(--s-3);flex-wrap:wrap">
+        <div class="stat"><span class="stat__label">Havenfonds Rotterdam, per stuk</span><span class="stat__getal getal" style="font-size:28px;line-height:32px">€ 148,20</span></div>
+        <span class="chip chip--geld"><svg class="ico"><use href="#i-pijl-op"/></svg>3,4% deze speldag</span>
+        <div class="schakel periode" role="group" aria-label="Periode"><button aria-pressed="true">Speldag</button><button aria-pressed="false">Week</button><button aria-pressed="false">Maand</button></div>
+      </div>
+      <div class="fonds-grafiek" id="grafiek" role="img" aria-label="Koers van het Havenfonds deze speldag: van € 143,30 naar € 148,20, met een dip rond het middaguur"></div>
+      <div class="tipvak" style="margin-bottom:var(--s-4)"><svg class="ico"><use href="#i-info"/></svg><span><b style="color:var(--tekst)">Nieuws om 12:40:</b> lading onderschept in de Waalhaven. Het fonds zakte even 6% en krabbelde daarna terug.</span></div>
+      <div class="vermogen" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><span class="stat__label">Jij hebt</span><span class="stat__getal getal">84 stuks</span></div>
+        <div class="stat"><span class="stat__label">Waarde</span><span class="stat__getal getal">€ 12.449</span></div>
+        <div class="stat"><span class="stat__label">Winst</span><span class="stat__getal getal kleur-geld">+ € 1.210</span></div>
+      </div>
+      <div class="knoppen knoppen--vol" style="margin-top:var(--s-5)"><button class="knop knop--hoofd">Kopen</button><button class="knop">Verkopen</button></div>
+      <p class="veld__hulp" style="margin-top:var(--s-3)">Kopen en verkopen kost 0,5%. Het fonds keert elke speldag 1% uit op je bankrekening.</p>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:var(--s-5);min-width:0">
+      <section aria-labelledby="dp-t">
+        <div class="sectie__kop"><h2 id="dp-t">Deposito's</h2><span class="kaart__sub">1 van 2 plekken</span></div>
+        <ul class="lijst">
+          <li><div class="rij"><span class="rij__icoon rij__icoon--messing"><svg class="ico"><use href="#i-deposito"/></svg></span><span class="rij__tekst"><span class="rij__titel">€ 20.000 voor 12 uur</span><span class="rij__sub">Je krijgt € 21.680 terug</span></span><span class="rij__meta"><span class="teller"><svg class="ico"><use href="#i-klok"/></svg>3 u 12 min</span></span></div></li>
+          <li><button class="rij"><span class="rij__icoon"><svg class="ico"><use href="#i-plus"/></svg></span><span class="rij__tekst"><span class="rij__titel">Nieuw deposito</span><span class="rij__sub">Vast voor 2, 12 of 48 uur. Kan niet zakken.</span></span><svg class="ico rij__pijl"><use href="#i-pijl-r"/></svg></button></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="vg-t">
+        <div class="sectie__kop"><h2 id="vg-t">Wat levert € 10.000 op?</h2></div>
+        <div class="tabel-wrap vergelijk"><table class="tabel">
+          <thead><tr><th>Waar</th><th class="r">Per uur</th><th>Risico</th></tr></thead>
+          <tbody>
+            <tr><td>Spaarrekening</td><td class="r">€ 10</td><td><span class="chip chip--geld">geen</span></td></tr>
+            <tr><td>Deposito 12 uur</td><td class="r">€ 70</td><td><span class="chip chip--geld">geen</span></td></tr>
+            <tr><td>Havenfonds</td><td class="r">± € 40</td><td><span class="chip chip--messing">middel</span></td></tr>
+            <tr><td>OnderCoin</td><td class="r">± € 0 tot 300</td><td><span class="chip chip--gezocht">hoog</span></td></tr>
+          </tbody></table></div>
+      </section>
+
+      <section aria-labelledby="tr-t">
+        <div class="sectie__kop"><h2 id="tr-t">Laatste bewegingen</h2><a href="#">Alle geldstromen</a></div>
+        <ul class="lijst">
+          <li><div class="rij"><span class="rij__icoon rij__icoon--geld"><svg class="ico"><use href="#i-pijl-neer"/></svg></span><span class="rij__tekst"><span class="rij__titel">Gestort</span><span class="rij__sub">vandaag 11:02</span></span><span class="rij__meta"><b class="kleur-geld">+ € 5.000</b></span></div></li>
+          <li><div class="rij"><span class="rij__icoon"><svg class="ico"><use href="#i-beleggen"/></svg></span><span class="rij__tekst"><span class="rij__titel">Havenfonds gekocht</span><span class="rij__sub">40 stuks, vandaag 09:30</span></span><span class="rij__meta"><b>− € 5.732</b></span></div></li>
+          <li><div class="rij"><span class="rij__icoon rij__icoon--geld"><svg class="ico"><use href="#i-munt"/></svg></span><span class="rij__tekst"><span class="rij__titel">Rente</span><span class="rij__sub">speldag 2</span></span><span class="rij__meta"><b class="kleur-geld">+ € 384</b></span></div></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+</main>
+
+<template id="t-storten"><div class="scherm-donker" data-sluit></div><section class="blad blad--midden" role="dialog" aria-modal="true" aria-labelledby="st-t">
+  <div class="blad__kop"><h2 id="st-t">Storten</h2><button class="knop knop--stil knop--icoon" data-sluit aria-label="Sluiten"><svg class="ico"><use href="#i-kruis"/></svg></button></div>
+  <div class="blad__inhoud">
+    <div class="veld"><label class="veld__label" for="bedrag">Bedrag</label>
+      <div class="invoer-groep"><span class="invoer-groep__voor">€</span><input class="invoer" id="bedrag" inputmode="numeric" value="12.450"></div>
+      <span class="veld__hulp">Je hebt € 12.450 wit op zak. Zwart geld kan pas na witwassen op de bank.</span></div>
+    <div class="snelbedrag"><button>€ 1.000</button><button>€ 5.000</button><button>De helft</button><button>Alles</button></div>
+  </div>
+  <div class="blad__voet"><button class="knop" data-sluit>Annuleren</button><button class="knop knop--hoofd">Stort € 12.450</button></div>
+</section></template>
+
+<script src="proto.js"></script>
+<script>
+  // koerslijn van een speldag (in het spel komen deze punten van de server)
+  const p = []; let v = 143.3; for (let i = 0; i < 48; i++) { v += Math.sin(i * 1.7) * .9 + (i > 20 && i < 26 ? -2.2 : .35) + Math.cos(i * .6) * .4; p.push(v) }
+  p[47] = 148.2;
+  const W = 600, H = 200, mn = Math.min(...p) - 2, mx = Math.max(...p) + 2, X = i => i / 47 * W, Y = y => H - (y - mn) / (mx - mn) * H;
+  const d = p.map((y, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join(' ');
+  document.getElementById('grafiek').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="vl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--geld)" stop-opacity=".28"/><stop offset="1" stop-color="var(--geld)" stop-opacity="0"/></linearGradient></defs>
+    ${[0.25, .5, .75].map(f => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" stroke="var(--lijn)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`).join('')}
+    <path d="${d} L${W} ${H} L0 ${H} Z" fill="url(#vl)"/>
+    <path d="${d}" fill="none" stroke="var(--geld)" stroke-width="2.25" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <line x1="${X(23)}" x2="${X(23)}" y1="0" y2="${H}" stroke="var(--tekst-3)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+</script>
+</body>
+</html>

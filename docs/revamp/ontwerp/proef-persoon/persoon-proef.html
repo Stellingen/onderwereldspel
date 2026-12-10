@@ -75,7 +75,7 @@ function opY(P,W,y){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(y>=a[
   return y<P[0][1]?[P[0][0],W[0]]:[P[P.length-1][0],W[W.length-1]]}
 function buis(P,W,y0,y1,o){o=o||{};const ys=[y0].concat(P.map(p=>p[1]).filter(y=>y>y0+2&&y<y1-2),[y1]);const L=[],R=[];
   ys.forEach((y,i)=>{const [x,w]=opY(P,W,y),k=(i===0||i===ys.length-1)&&!(i===0?o.rondBoven:o.rondOnder)?1:0;L.push([x-w/2,y,k]);R.push([x+w/2,y,k])});
-  const B=[],T=[];if(o.rondOnder){const [x,w]=opY(P,W,y1);B.push([x,y1+w*.42])}if(o.rondBoven){const [x,w]=opY(P,W,y0);T.push([x+(o.kapX||0),y0-w*.5])}
+  const B=[],T=[];if(o.rondOnder){const [x,w]=opY(P,W,y1);B.push([x,y1+w*.42])}if(o.rondBoven){const [x,w]=opY(P,W,y0);T.push([x+(o.kapX||0),y0-w*.36])}
   return glad(L.concat(B,R.reverse(),T),true)}
 const cirkel=(x,y,r)=>`M${f1(x-r)} ${f1(y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 const ellips=(x,y,rx,ry)=>`M${f1(x-rx)} ${f1(y)}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
@@ -135,7 +135,7 @@ function romp(J){const c=J.cx,{SW,CW,WW,HW,NW}=J;
   return glad(symm([[c-NW-1,84],[c-SW+9,90.5],[c-SW+1,97],[c-CW,119],[c-CW+1.5,141],[c-WW,172],[c-HW,199],[c-HW+1,216],[c,229,1]],c).concat([[c+NW+1,84,1],[c,87]]),true)}
 function hand(R,J,sg,kleur,warm,ring){const A=J.arm(sg),[x,y]=A.P[4],k=J.LW,s=(px,py)=>[x+sg*px*k,y+py*k];
   const P=[s(-4.6,-1),s(-5.4,7),s(-5.6,15),s(-4.4,22),s(-1.4,26),s(1.8,25.6),s(4,21),s(4.8,15),s(6.6,11.5),s(8.2,7.6),s(6.2,4.5),s(4.6,1),s(4,-1)];
-  let o=R.vorm(glad(P,true),kleur,{warm,sx:2.2,sy:1.5,r:1,lw:1,in:T=>R.lijn(`M${pt(s(-2.6,17))} Q${pt(s(-1.2,21))} ${pt(s(.4,23.8))}M${pt(s(0,16))} Q${pt(s(1.2,19.6))} ${pt(s(2.4,22))}`,T.s,.9,.9)+R.lijn(`M${pt(s(4.6,4))} Q${pt(s(3,9))} ${pt(s(4.4,13))}`,T.s,.9,.8)});
+  let o=R.vorm(glad(P,true),kleur,{warm,sx:2.2,sy:1.5,r:1,lw:1,in:T=>R.lijn(`M${pt(s(-3.4,15))} Q${pt(s(-2.6,20))} ${pt(s(-1.6,25))}M${pt(s(-.6,15.4))} Q${pt(s(.2,20))} ${pt(s(1,24.6))}M${pt(s(2.2,15))} Q${pt(s(2.8,18.6))} ${pt(s(3.6,21.6))}`,T.l,.7,.7)+R.vlak(ellips(x+sg*-1*k,y+8*k,3.4*k,4*k),T.s,.35)+R.lijn(`M${pt(s(4.6,4))} Q${pt(s(3,9))} ${pt(s(4.4,13))}`,T.s,.9,.8)});
   if(ring)o+=R.vorm(`M${pt(s(-1.9,17.4))} l${sg*3.4*k} -.6 l${sg*.3} 1.7 l${-sg*3.4*k} .6z`,ring,{sx:.6,sy:.4,r:.3,lw:.5,mat:'metaal'});
   return o}
 
@@ -228,7 +228,7 @@ function baard(R,J,p,hc){const c=J.cx,B=J.hoofdB,t=p.haar.baard,col=HAAR[p.haar.
 function haarAchter(R,J,p,pet){const c=J.cx,h=HAAR[p.haar.kleur]||HAAR.donkerbruin,k=p.haar.kapsel;
   if(k==='lang')return R.vorm(glad([[c-20,40],[c-22,70],[c-24,104],[c-14,110,1],[c+14,110,1],[c+24,104],[c+22,70],[c+20,40],[c,20]],true),h,{sx:4,sy:2,in:T=>R.lijn(`M${c-18} 80 q-1 14 -3 24M${c+18} 80 q1 14 3 24`,T.s,1.2,.7)});
   if(k==='bob')return R.vorm(glad([[c-20,38],[c-22,60],[c-21,77,1],[c+21,77,1],[c+22,60],[c+20,38],[c,20]],true),h,{sx:4,sy:2});
-  if(k==='afro'&&!pet)return R.vorm(glad([[c-30,46],[c-29,26],[c-18,12],[c,8],[c+18,12],[c+29,26],[c+30,46],[c+24,64],[c-24,64]],true),h,{sx:6,sy:3,r:2,in:T=>{let q='';for(let i=0;i<34;i++){const a=i*2.39,r=6+((i*11)%22);q+=R.vlak(cirkel(c+Math.cos(a)*r,36+Math.sin(a)*r*.8,1.6),i%3?T.s:T.h,.35)}return q}});
+  if(k==='afro'&&!pet)return R.vorm(glad([[c-25,48],[c-27,30],[c-17,14],[c,9.5],[c+17,14],[c+27,30],[c+25,48],[c+19.5,57],[c-19.5,57]],true),h,{sx:6,sy:3,r:2,in:T=>{let q='';for(let i=0;i<46;i++){const a=i*2.39,r=4+((i*11)%21);q+=R.lijn(`M${f1(c+Math.cos(a)*r-1.6)} ${f1(34+Math.sin(a)*r*.85)} q1.6 -1.8 3.2 0`,i%3?T.s:T.h,.9,.55)}return q}});
   if(k==='paardenstaart')return R.vorm(glad([[c+12,34],[c+20,44],[c+23,68],[c+21,96],[c+17,104],[c+15,92],[c+15,66],[c+10,44]],true),h,{sx:3,sy:2,in:T=>R.lijn(`M${c+17} 50 q3 20 2 46`,T.h,.8,.5)});
   if(k==='krullen'&&!pet)return R.vorm(glad([[c-21,52],[c-22,30],[c-12,16],[c+12,16],[c+22,30],[c+21,52]],true),h,{sx:4,sy:2});
   return ''}
@@ -247,7 +247,7 @@ function haarVoor(R,J,p,pet){const c=J.cx,h=HAAR[p.haar.kleur]||HAAR.donkerbruin
       {sx:4,sy:1.6,in:T=>strand(z?`M${c-6} 24 Q${c+4} 21 ${c+15} 29M${c-9} 28 Q${c+2} 25 ${c+13} 33M${c-6} 21.6 l-1.6 8`:`M${c-11} 26 Q${c-2} 21 ${c+9} 23M${c-8} 30 Q${c+2} 26 ${c+12} 28`,T)})}
   if(k==='krullen'){let d='';[[c-15,36,5.4],[c-10.5,27,6],[c-3,22.5,6.2],[c+5,22.5,6.2],[c+12,27,6],[c+16,36,5.4],[c-17.6,45,3.8],[c+17.6,45,3.8],[c,30,5.5],[c-7,32.5,4.8],[c+7.5,32.5,4.8]].forEach(([x,y,r])=>{d+=cirkel(x,y,r)});
     return R.vorm(d,h,{sx:3,sy:2,lw:.9,in:T=>{let q='';[[c-15,36],[c-10.5,27],[c-3,22.5],[c+5,22.5],[c+12,27],[c+16,36],[c,30],[c-7,32.5],[c+7.5,32.5]].forEach(([x,y])=>{q+=R.lijn(`M${x-2.4} ${y-.6} q2 -2.6 4 -.6`,T.h,.9,.55)});return q}})}
-  if(k==='afro')return R.vorm(glad([[c-18,48,1],[c-19,34],[c-10,27],[c,26],[c+10,27],[c+19,34],[c+18,48,1],[c+15.5,40],[c,36.5],[c-15.5,40]],true),h,{sx:2,sy:1,lw:.8});
+  if(k==='afro')return R.vorm(glad([[c-18.4,50,1],[c-21,30],[c-10,17],[c,15],[c+10,17],[c+21,30],[c+18.4,50,1],[c+16,41],[c+9,35.4],[c,34.4],[c-9,35.4],[c-16,41]],true),h,{sx:2,sy:1.5,lw:0,in:T=>{let q='';for(let i=0;i<16;i++){const x=c-15+((i*7)%30),y=21+((i*5)%14);q+=R.lijn(`M${x} ${y} q1.6 -1.8 3.2 0`,i%2?T.s:T.h,.9,.5)}return q+R.lijn(`M${c-16} 41 Q${c-9} 35.4 ${c} 34.4 Q${c+9} 35.4 ${c+16} 41`,T.d,1,.6)}});
   if(k==='bob')return R.vorm(glad([[c-17.6,56,1],[c-19,36],[c-12,23],[c+2,19.6],[c+14,23],[c+19,36],[c+17.6,56,1],[c+15.4,44],[c+11,36],[c+2,33,1],[c-6,38],[c-14,40.4],[c-15.8,48]],true),h,{sx:3.5,sy:1.5,in:T=>strand(`M${c-12} 27 Q${c-4} 22 ${c+6} 24M${c+2} 33 Q${c+8} 26 ${c+14} 27`,T)});
   if(k==='lang')return R.vorm(glad([[c-17.4,80,1],[c-19.4,50],[c-18.6,32],[c-10,22],[c+4,20],[c+15,25],[c+19.2,38],[c+19.4,60],[c+17.4,80,1],[c+15.2,78,1],[c+15.2,50],[c+12,38],[c+1,32.6,1],[c-8,36],[c-14,40],[c-15.4,52],[c-15.2,78,1]],true),h,
     {sx:4,sy:1.5,in:T=>strand(`M${c-13} 30 Q${c-4} 22 ${c+8} 24M${c-16.4} 52 q-.6 12 .2 24M${c+16.4} 52 q.6 12 -.2 24`,T)});
@@ -312,7 +312,7 @@ function bovenlijf(R,J,g,huid,p,jasErover){const c=J.cx,{SW,CW,WW,HW,NW}=J,l=g.s
   const inn=T=>{let q='';
     q+=R.vlak(ellips(c-CW+3,124,5,9),T.d,.4)+R.vlak(ellips(c+CW-3,124,5,9),T.d,.5);          // oksels
     if(J.borst)q+=R.lijn(`M${c-CW+5} ${124+J.borst*2} Q${c-12} ${130+J.borst*2.2} ${c-3} ${125+J.borst*1.5}M${c+3} ${125+J.borst*1.5} Q${c+12} ${130+J.borst*2.2} ${c+CW-5} ${124+J.borst*2}`,T.s,1.6,.7)
-      +R.vlak(ellips(c-12,118,7,5),T.h,.25);
+      +R.vlak(ellips(c-13,121,5,3),T.h,.12);
     else q+=R.lijn(`M${c-CW+8} 132 Q${c-10} 137 ${c-2} 133M${c+2} 133 Q${c+10} 137 ${c+CW-8} 132`,T.s,1,.35);
     q+=R.lijn(`M${c-WW+2} 170 q6 5 12 2M${c+WW-4} 176 q-5 4 -10 1`,T.s,1,.5);                    // plooien taille
     if(g.ingestopt)q+=R.lijn(`M${c-HW+3} 199 q4 -5 9 -2M${c+HW-3} 199 q-4 -5 -9 -2M${c-4} 200 q2 -4 6 -2`,T.s,1,.7);
@@ -324,17 +324,17 @@ function bovenlijf(R,J,g,huid,p,jasErover){const c=J.cx,{SW,CW,WW,HW,NW}=J,l=g.s
     return q};
   s+=R.vorm(glad(P,true),g.c,{pat,mat,sx:5,sy:2,in:inn});
   // kragen
-  if(g.snit==='col')s+=R.vorm(`M${c-NW-2.4} 70 Q${c} 72 ${c+NW+2.4} 70 L${c+NW+3} 86 Q${c} 89 ${c-NW-3} 86Z`,g.c,{pat:R.pat('rib',g.c),sx:2.4,sy:1,in:T=>R.vlak(`M${c-NW-3} 82 Q${c} 85 ${c+NW+3} 82 L${c+NW+3} 86 Q${c} 89 ${c-NW-3} 86Z`,T.s,.5)});
   if(g.snit==='overhemd'&&!g.open)s+=[-1,1].map(sg=>R.vorm(`M${c+sg*(NW+2.6)} 81.4 L${c+sg*.6} 92 L${c+sg*9.5} 99.5 L${c+sg*(NW+4.8)} 88Z`,g.c,{sx:1.4,sy:1,r:.6,lw:.9})).join('');
   if(g.snit==='blouse')s+=[-1,1].map(sg=>R.vorm(`M${c+sg*(NW+2.6)} 82 L${c+sg*.4} 106 L${c+sg*11} 100 L${c+sg*(NW+6)} 88Z`,g.c,{sx:1.4,sy:1,r:.6,lw:.9,mat:'glans'})).join('');
   if(g.snit==='tee')s+=R.lijn(`M${c-NW-2.6} 84.8 Q${c} 95 ${c+NW+2.6} 84.8`,mul(g.c,.82),1.8,.9);
   if(g.snit==='hoodie'&&!jasErover){s+=R.vorm(`M${c-NW-10} 82 Q${c-NW-6} 101 ${c} 104 Q${c+NW+6} 101 ${c+NW+10} 82 L${c+NW+4.6} 82.6 Q${c+NW+2} 94 ${c} 95.6 Q${c-NW-2} 94 ${c-NW-4.6} 82.6Z`,g.c,{sx:2,sy:1.8,r:1,in:T=>R.vlak(`M${c-NW-4.6} 82.6 Q${c-NW-2} 94 ${c} 95.6 Q${c+NW+2} 94 ${c+NW+4.6} 82.6 L${c+NW+6} 84 Q${c} 99 ${c-NW-6} 84Z`,T.d,.5)})
     +R.lijn(`M${c-3.6} 98 q-.6 12 -1.4 24M${c+3.6} 98 q.6 12 1.4 21`,g.c2||'#e8e4da',1.1,.95)+R.vorm(`M${c-6} 121 h2.6 v4 h-2.6z`,mul(g.c2||'#e8e4da',.8),{sx:.4,sy:.4,lw:.4})+R.vorm(`M${c+3.6} 118 h2.6 v4 h-2.6z`,mul(g.c2||'#e8e4da',.8),{sx:.4,sy:.4,lw:.4})}
   return s}
+function colKraag(R,J,g){const c=J.cx,NW=J.NW;return R.vorm(`M${c-NW-2.6} 74 Q${c} 79 ${c+NW+2.6} 74 L${c+NW+3} 86 Q${c} 89 ${c-NW-3} 86Z`,g.c,{pat:R.pat('rib',g.c),sx:2.4,sy:1,in:T=>R.vlak(`M${c-NW-3} 82 Q${c} 85 ${c+NW+3} 82 L${c+NW+3} 86 Q${c} 89 ${c-NW-3} 86Z`,T.s,.5)});}
 // mouwen: kort, lang, geen. Over de arm; de schouderronding komt uit de kap.
 function mouwen(R,J,g,extra){const lang=g.mouw!=='kort'&&g.mouw!=='geen';if(g.mouw==='geen')return '';const l=extra!=null?extra:(g.snit==='hoodie'?3:1.6);let s='';
   [-1,1].forEach(sg=>{const A=J.arm(sg),W=A.W.map((w,i)=>w+l*2+(i===4?2:0)),y1=lang?(g.lengte||220):140;
-    const d=buis(A.P,W,97,y1,{rondBoven:true,kapX:sg*2});
+    const d=buis(A.P,W,101,y1,{rondBoven:true,kapX:-sg*4.5});
     const pat=g.pat?R.pat(g.pat,g.c,g.c2):g.snit==='col'?R.pat('rib',g.c):null;
     s+=R.vorm(d,g.c,{pat,mat:g.mat||(g.snit==='blouse'?'glans':null),sx:sg<0?3.6:3,sy:1.2,in:T=>{let q=R.lijn(`M${A.P[2][0]-sg*4} 160 q${sg*4} 4 ${sg*8} 2M${A.P[2][0]-sg*3} 168 q${sg*3} 3 ${sg*7} 0`,T.s,1,.65);
       if(lang&&(g.snit==='hoodie'||g.snit==='col'||g.manchet)){const [x,w]=opY(A.P,W,y1-6);q+=R.vlak(`M${x-w/2-2} ${y1-7} h${w+4} v8 h${-w-4}z`,T.s,.55)}
@@ -347,7 +347,7 @@ function jas(R,J,g){const c=J.cx,{SW,CW,WW,HW,NW}=J,lang=g.snit==='trench',hem=l
   const kraag=g.snit==='bodywarmer'||g.snit==='bomber';
   // panelen (rechts eerst, links eroverheen)
   const paneel=sg=>{const x=v=>c+sg*v;const front=dicht?-1.2:(g.snit==='bodywarmer'||g.snit==='bomber'?0.2:3.5);
-    const P=[[x(NW+(kraag?1:3)),kraag?79:83,1],[x(SW-8),89.5],[x(SW+2.2),97],[x(CW+4),121],[x(WW+4.6),172],[x(HW+5),200],[x(HW+5.5+flair),hem,1],[x(front-.5),hem+1.5,1],
+    const P=[[x(NW+(kraag?1:3)),kraag?79:83,1],[x(SW-8),89.5],[x(SW-1),94.6],[x(SW+2.4),101],[x(CW+4),121],[x(WW+4.6),172],[x(HW+5),200],[x(HW+5.5+flair),hem,1],[x(front-.5),hem+1.5,1],
       [x(front),kraag?120:knoopY,kraag?0:1],[x(kraag?front:NW+1),kraag?82:89,1]];
     if(kraag)P.splice(9,1,[x(front),80,1]);
     return glad(P,true)};
@@ -414,15 +414,15 @@ function svg(p,o){o=o||{};const R=Ctx(o.id||'p'+Math.random().toString(36).slice
   s+=haarAchter(R,J,p,pet);
   // benen en voeten (huid), broek, schoenen
   [-1,1].forEach(sg=>{const B=J.been(sg);s+=R.vorm(buis(B.P,B.W,206,372,{rondOnder:true}),sk,{warm:1,sx:3.5,sy:1})});
+  s+=R.vorm(romp(J),sk,{warm:1,sx:5,sy:2});
   const sch=heeft('schoenen')?K.schoenen:{snit:'sneaker',c:'#3a3f48'};
   const schoenOver=sch.snit==='kist'&&K.broek&&K.broek.inKist;
   if(!schoenOver)s+=schoenen(R,J,sch,sk);
   s+=broek(R,J,heeft('broek')?K.broek:{snit:'kort',c:'#2e3440'});
   if(schoenOver)s+=schoenen(R,J,sch,sk);
-  // romp en armen (huid)
-  s+=R.vorm(romp(J),sk,{warm:1,sx:5,sy:2});
+  // armen (huid)
   const tats=p.kenmerken.filter(k=>k.soort==='tattoo');
-  [-1,1].forEach(sg=>{const A=J.arm(sg);s+=R.vorm(buis(A.P,A.W,97,226,{rondBoven:true,kapX:sg*2}),sk,{warm:1,sx:sg<0?3.4:2.8,sy:1,in:T=>{let q=R.lijn(`M${A.P[2][0]-sg*3} 164 q${sg*3} 3 ${sg*6} 1`,T.s,.9,.6);
+  [-1,1].forEach(sg=>{const A=J.arm(sg);s+=R.vorm(buis(A.P,A.W,100,226,{rondBoven:true,kapX:-sg*3}),sk,{warm:1,sx:sg<0?3.4:2.8,sy:1,in:T=>{let q=R.lijn(`M${A.P[2][0]-sg*3} 164 q${sg*3} 3 ${sg*6} 1`,T.s,.9,.6);
     if(tats.some(t=>t.plek==='onderarm'&&(t.kant||1)===sg)){const x=A.P[3][0];q+=R.lijn(`M${x-3} 178 q3 -5 6 0 q-3 5 -6 0M${x} 184 l0 14M${x-3.4} 190 l6.8 0M${x-2} 200 q2 3 4 0`,'#23324e',1,.8)+R.vlak(cirkel(x,198,1.4),'#8a2230',.7)}
     return q}})});
   // bovenlijf, ketting en das, jas, mouwen
@@ -441,6 +441,7 @@ function svg(p,o){o=o||{};const R=Ctx(o.id||'p'+Math.random().toString(36).slice
   if(heeft('pols'))s+=horloge(R,J,K.pols);
   // hoofd, bril, haar voor, hoofddeksel
   s+=hoofd(R,J,p,{});
+  if(bov.snit==='col')s+=colKraag(R,J,bov);
   if(heeft('gezicht'))s+=bril(R,J,K.gezicht);
   s+=haarVoor(R,J,p,pet);
   if(heeft('hoofd'))s+=hoofddeksel(R,J,K.hoofd,p);

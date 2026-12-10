@@ -1,0 +1,323 @@
+{
+ "duurSec": 162.904,
+ "rijen": [
+  {
+   "spel": "Suikerbaron",
+   "rtp": 0.9699766050288307,
+   "se": 0.0010357631208794103,
+   "bron": "sim"
+  },
+  {
+   "spel": "Suikerbaron bonus kopen (100×)",
+   "rtp": 0.9631182133669816,
+   "se": 0.0021125191723748316,
+   "bron": "sim"
+  },
+  {
+   "spel": "Visdief",
+   "rtp": 0.9623950508945702,
+   "se": 0.0018790413997293403,
+   "bron": "sim"
+  },
+  {
+   "spel": "Visdief bonus kopen (67×)",
+   "rtp": 0.9611111183133608,
+   "se": 0.004700947307403906,
+   "bron": "sim"
+  },
+  {
+   "spel": "Gouden Draak",
+   "rtp": 0.9622242086834334,
+   "se": 0.001781514811391397,
+   "bron": "sim"
+  },
+  {
+   "spel": "Gouden Draak gratis spins kopen (53×)",
+   "rtp": 0.9559790450150513,
+   "se": 0.0010807866413947576,
+   "bron": "sim"
+  },
+  {
+   "spel": "Gouden Draak muntenbonus kopen (42×)",
+   "rtp": 0.9505610476190476,
+   "se": 0.003918040826175227,
+   "bron": "sim"
+  },
+  {
+   "spel": "Mines (laagste stap)",
+   "rtp": 0.9625,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Mines (hoogste stap)",
+   "rtp": 0.9700000000000002,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Mines simulatie",
+   "rtp": 0.9786071499982453,
+   "se": 0.011177439053708582,
+   "bron": "sim"
+  },
+  {
+   "spel": "Hoogvlieger (elk doel)",
+   "rtp": 0.97,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Hoogvlieger sim, uitstappen op 2×",
+   "rtp": 0.9698114,
+   "se": 0.00044701230408121875,
+   "bron": "sim"
+  },
+  {
+   "spel": "Krasloten",
+   "rtp": 0.9500000000000002,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Blackjack (basisstrategie)",
+   "rtp": 0.99584125,
+   "se": 0.00025332340789970806,
+   "bron": "sim"
+  },
+  {
+   "spel": "Perfect Pairs",
+   "rtp": 0.9710610932475885,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "21+3",
+   "rtp": 0.9537903026337836,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Roulette (elke inzet)",
+   "rtp": 0.972972972972973,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Baccarat Speler",
+   "rtp": 0.987649186708159,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Baccarat Bank (5% commissie)",
+   "rtp": 0.9894209421545517,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Baccarat Gelijk (9:1)",
+   "rtp": 0.9515596802363214,
+   "se": 0,
+   "bron": "exact"
+  },
+  {
+   "spel": "Videopoker 9/6 (optimaal)",
+   "rtp": 0.9954390436979867,
+   "se": 0,
+   "bron": "exact"
+  }
+ ],
+ "details": {
+  "suikerbaron": {
+   "basisK": 1.0209,
+   "koopK": 0.9858,
+   "rtp": 0.9699766050288307,
+   "se": 0.0010357631208794103,
+   "koop": 0.9631182133669816,
+   "koopSe": 0.0021125191723748316,
+   "bonusEen_op": 329.01952182496166,
+   "bonusGem": 93.974792534001,
+   "raak": 0.3888453333333333,
+   "maxWinPerBonus": 0.00007,
+   "spins": 3000000,
+   "bonussen": 400000
+  },
+  "visdief": {
+   "basisK": 1.0713,
+   "koopPrijs": 67,
+   "rtp": 0.9623950508945702,
+   "se": 0.0018790413997293403,
+   "koop": 0.9611111183133608,
+   "koopSe": 0.004700947307403906,
+   "bonusEen_op": 198.80715705765405,
+   "bonusGem10": 61.25044365000366,
+   "raak": 0.254356,
+   "maxWinPerBonus10": 0.000085,
+   "spins": 4000000,
+   "bonussenPerSoort": 200000
+  },
+  "draak": {
+   "basisK": 1.0704,
+   "koopFs": 53,
+   "koopMunten": 42,
+   "rtp": 0.9622242086834334,
+   "se": 0.001781514811391397,
+   "koopFsRtp": 0.9559790450150513,
+   "koopFsSe": 0.0010807866413947576,
+   "koopMuntenRtp": 0.9505610476190476,
+   "koopMuntenSe": 0.003918040826175227,
+   "freeSpinsEen_op": 241.7941123133652,
+   "muntenbonusEen_op": 256.6405748748877,
+   "fsGem": 50.66688938579772,
+   "muntenGem": 39.923564,
+   "bordVolPerMuntenbonus": 0.000538,
+   "raak": 0.2756215,
+   "spins": 4000000
+  },
+  "mines": {
+   "1": {
+    "stappen": 24,
+    "eersteMult": 1.01,
+    "hoogsteMult": 24.25,
+    "rtpMin": 0.9648000000000002,
+    "rtpMax": 0.9699999999999999
+   },
+   "3": {
+    "stappen": 22,
+    "eersteMult": 1.1,
+    "hoogsteMult": 2231,
+    "rtpMin": 0.9625,
+    "rtpMax": 0.9699999999999999
+   },
+   "5": {
+    "stappen": 18,
+    "eersteMult": 1.21,
+    "hoogsteMult": 2454.1,
+    "rtpMin": 0.9665217391304348,
+    "rtpMax": 0.9700000000000002
+   },
+   "10": {
+    "stappen": 11,
+    "eersteMult": 1.61,
+    "hoogsteMult": 3167.52,
+    "rtpMin": 0.966,
+    "rtpMax": 0.9699970386323865
+   },
+   "15": {
+    "stappen": 7,
+    "eersteMult": 2.42,
+    "hoogsteMult": 3885.65,
+    "rtpMin": 0.968,
+    "rtpMax": 0.9699979197004369
+   },
+   "20": {
+    "stappen": 4,
+    "eersteMult": 4.85,
+    "hoogsteMult": 2454.1,
+    "rtpMin": 0.97,
+    "rtpMax": 0.9700000000000001
+   },
+   "24": {
+    "stappen": 1,
+    "eersteMult": 24.25,
+    "hoogsteMult": 24.25,
+    "rtpMin": 0.97,
+    "rtpMax": 0.97
+   },
+   "simulatie": {
+    "rondes": 3000000,
+    "rtp": 0.9786071499982453,
+    "se": 0.011177439053708582,
+    "verwacht": 0.9692799186150637
+   }
+  },
+  "hoogvlieger": {
+   "rondes": 20000000,
+   "rtpPerDoel": {
+    "2": {
+     "sim": 0.9698114,
+     "exact": 0.97
+    },
+    "3": {
+     "sim": 0.96987,
+     "exact": 0.97
+    },
+    "10": {
+     "sim": 0.970172,
+     "exact": 0.97
+    },
+    "100": {
+     "sim": 0.971045,
+     "exact": 0.97
+    },
+    "1000": {
+     "sim": 0.9629000000000001,
+     "exact": 0.97
+    },
+    "1.01": {
+     "sim": 0.969965014,
+     "exact": 0.97
+    },
+    "1.5": {
+     "sim": 0.9696831750000001,
+     "exact": 0.97
+    }
+   },
+   "directKnal": 0.0396386,
+   "directKnalExact": 0.03960396039603964,
+   "mediaanKnal": 1.93,
+   "secondenTot": {
+    "2x": 5.776226504666211,
+    "10x": 19.188209108283715,
+    "100x": 38.37641821656743,
+    "1000x": 57.564627324851145
+   },
+   "gemDuurBijDoel2x": 4.025649741713147
+  },
+  "kraslot": {
+   "rtp": 0.9500000000000002,
+   "raak": 0.41968333333333335,
+   "winstBovenInzet": 0.21968333333333334,
+   "sim": 0.9508945,
+   "rondes": 10000000
+  },
+  "blackjack": {
+   "rtp": 0.99584125,
+   "se": 0.00025332340789970806,
+   "n": 20000000
+  },
+  "sideBets": {
+   "perfectPairs": 0.9710610932475885,
+   "eenentwintigPlus3": 0.9537903026337836
+  },
+  "baccarat": {
+   "speler": 0.987649186708159,
+   "bank": 0.9894209421545517,
+   "gelijk": 0.9515596802363214,
+   "kansen": {
+    "speler": 0.44624660934226346,
+    "bank": 0.4585974226312408,
+    "gelijk": 0.09515596802363215
+   }
+  },
+  "videopoker": {
+   "rtp": 0.9954390436979867,
+   "delingen": 2598960,
+   "sec": 4.406,
+   "houdt": [
+    0.032459137501154305,
+    0.15543448148490166,
+    0.6354234001292824,
+    0.05676424415920214,
+    0.11266044879490257,
+    0.007258287930556838
+   ]
+  },
+  "rad": {
+   "kansSom": 1,
+   "verwachtU": 0.1742
+  }
+ },
+ "fouten": []
+}

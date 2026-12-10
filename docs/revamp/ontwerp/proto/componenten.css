@@ -5,7 +5,7 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tekst);font:400 var(--t-m)/var(--l-m) var(--f-tekst);-webkit-font-smoothing:antialiased;
-  font-variant-numeric:tabular-nums;min-height:100vh;overflow-x:hidden}
+  min-height:100vh;overflow-x:hidden}
 h1,h2,h3,h4{margin:0;font-family:var(--f-kop);font-weight:700;letter-spacing:-.005em;text-wrap:balance}
 p{margin:0}
 a{color:inherit}
@@ -20,12 +20,14 @@ img,svg{display:block;max-width:100%}
 .ico--s{width:16px;height:16px}
 .ico--l{width:24px;height:24px}
 .ico--xl{width:32px;height:32px}
-.getal{font-variant-numeric:tabular-nums;white-space:nowrap}
+.teller,.hud__energie b,.tabel .r,.meter__rij b{font-variant-numeric:tabular-nums}
+.getal{white-space:nowrap}
 .kleur-geld{color:var(--geld)} .kleur-zwart{color:var(--zwart)} .kleur-bank{color:var(--bank)} .kleur-energie{color:var(--energie)}
 .kleur-gezocht{color:var(--gezocht)} .kleur-messing{color:var(--messing-tekst)} .kleur-2{color:var(--tekst-2)} .kleur-3{color:var(--tekst-3)}
 
 /* ============ Schil: zijbalk, hud, tabbalk ============ */
 .app{min-height:100vh}
+@media (min-width:1024px){.app{background:linear-gradient(90deg,var(--bg-diep) var(--zijbalk-b),transparent 0)}}
 .app__hoofd{min-width:0;padding:var(--s-4) var(--s-4) calc(var(--tabbalk-h) + 32px + env(safe-area-inset-bottom,0px))}
 .app__binnen{max-width:var(--inhoud-max);margin:0 auto}
 
@@ -91,6 +93,8 @@ img,svg{display:block;max-width:100%}
   .zijbalk__groep.is-open .zijbalk__sub{display:block}
   .zijbalk__sub a{display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:0 var(--s-3);border-radius:var(--r-s);
     color:var(--tekst-2);text-decoration:none;font-size:var(--t-s)}
+  .zijbalk__stip{width:8px;height:8px;border-radius:50%;background:var(--geld);flex:none}
+  .zijbalk__sub a{white-space:nowrap}
   .zijbalk__sub a:hover{color:var(--tekst);background:var(--vlak)}
   .zijbalk__sub a[aria-current="page"]{color:var(--tekst);font-weight:600;box-shadow:inset 3px 0 0 var(--messing)}
   .zijbalk__voet{margin-top:auto;padding-top:var(--s-4);border-top:1px solid var(--lijn)}
@@ -228,7 +232,7 @@ button.rij:hover,a.rij:hover{background:var(--vlak-2)}
 .badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gezocht);color:#fff;
   font-size:11px;line-height:18px;font-weight:600;text-align:center;box-shadow:0 0 0 2px var(--bg-diep)}
 .sterren{display:inline-flex;gap:2px}
-.sterren i{width:7px;height:7px;border-radius:50%;background:var(--vlak-3);box-shadow:inset 0 0 0 1px var(--lijn-sterk)}
+.sterren i{width:8px;height:8px;border-radius:50%;background:var(--vlak-3);box-shadow:inset 0 0 0 1px var(--lijn-sterk)}
 .sterren i.aan{background:var(--gezocht);box-shadow:0 0 6px color-mix(in srgb,var(--gezocht) 70%,transparent)}
 .zeld{font-size:12px;font-weight:600;line-height:16px}
 .zeld--gewoon{color:var(--z-gewoon)} .zeld--ongewoon{color:var(--z-ongewoon)} .zeld--zeldzaam{color:var(--z-zeldzaam)} .zeld--episch{color:var(--z-episch)} .zeld--legendarisch{color:var(--z-legendarisch)}

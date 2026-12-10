@@ -12,7 +12,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .straatbeeld__tekst{padding:var(--s-5);max-width:30ch;color:#F3F1EA}
 .straatbeeld__tekst h1{font-size:26px;line-height:30px;font-weight:800}
 .straatbeeld__tekst p{margin-top:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
-.straatbeeld__pop{position:absolute;right:6%;bottom:-6px;height:86%;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.straatbeeld__pop{position:absolute;right:4%;bottom:-4px;height:96%;width:auto;filter:drop-shadow(0 0 1px rgba(255,226,160,.9)) drop-shadow(0 0 14px rgba(255,210,130,.35)) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .straatbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--s-3)}
 .straatbeeld .chip{background:rgba(10,16,22,.65);color:#E6EAEA;backdrop-filter:none}
 
@@ -29,6 +29,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .start-raster{display:grid;gap:var(--s-4);margin-top:var(--s-4)}
 .vermogen{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4) var(--s-3)}
 .vermogen .stat__getal{font-size:18px;line-height:24px}
+.vermogen .vermogen__totaal .stat__getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
 .vermogen__totaal{grid-column:1/-1;padding-bottom:var(--s-3);border-bottom:1px solid var(--lijn)}
 .stad-kaart{overflow:hidden;padding:0}
 .stad-kaart__beeld{height:96px;position:relative;--lucht-1:#1A1630;--lucht-2:#3A2E4E;--lucht-3:#7A5260}
@@ -36,10 +37,10 @@ html:not(.klaar) body>main{visibility:hidden}
 .stad-kaart__tekst{padding:var(--s-4)}
 @media (min-width:1024px){
   .straatbeeld{min-height:280px}
-  .straatbeeld__tekst{padding:var(--s-8);max-width:34ch}
+  .straatbeeld__tekst{padding:var(--s-8);max-width:42ch}
   .straatbeeld__tekst h1{font-size:40px;line-height:44px}
   .straatbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-top:var(--s-2)}
-  .straatbeeld__pop{right:12%}
+  .straatbeeld__pop{right:9%}
   .start-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
   .start-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-width:0}
   .nu-doen{margin-top:0}
@@ -78,6 +79,7 @@ html:not(.klaar) body>main{visibility:hidden}
 
 /* ---------- Bank ---------- */
 .bank-kop{display:grid;gap:var(--s-4)}
+.bank-raster{display:grid;gap:var(--s-5)}
 .saldo-kaart{padding:var(--s-5);background:radial-gradient(140% 120% at 0% 0%,color-mix(in srgb,var(--bank) 14%,var(--vlak)),var(--vlak) 60%)}
 .saldo-kaart .stat__getal--groot{margin:2px 0 4px}
 .verdeling{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:var(--s-4) 0 var(--s-2)}
@@ -219,3 +221,4 @@ html:not(.klaar) body>main{visibility:hidden}
   .maat--hr{min-height:604px}
   .betaal-uitleg{grid-template-columns:repeat(3,1fr)}
 }
+@media (max-width:1023.98px){.klus-indeling:not(.is-open) .blad--vast,.klus-indeling:not(.is-open) .scherm-donker{display:none}}
