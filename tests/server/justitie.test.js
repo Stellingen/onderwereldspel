@@ -1,8 +1,8 @@
 'use strict';
 // M1-06: de route justitie (GET /api/justitie, POST /api/justitie/borg en /ziekenhuis) over HTTP. De route draait in een
-// eigen kleine app op poort 3261 met een eigen tijdelijke database (ow_jus_...). Inloggen bouwt een ander pakket (M0-06):
-// hier zet een testkop req.account, zoals de sessielaag dat later doet. De klok van de server is in deze test een getal
-// dat de test zelf verzet; wat de browser over tijd meestuurt, telt niet.
+// eigen kleine app op poort 3261 met een eigen tijdelijke database (ow_jus_...). Accounts en sessies maakt de test zelf
+// rechtstreeks in de database (sha256 van het cookietoken, zoals mw/sessie.js); de route leest ze met mw/sessie.js. De
+// klok van de server is in deze test een getal dat de test zelf verzet; wat de browser over tijd meestuurt, telt niet.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -27,15 +27,24 @@ const ulid = () => Array.from(crypto.randomBytes(26), b => ULID_TEKENS[b & 31]).
 
 let tdb, db, server, nr = 0;
 let klok = Date.UTC(2026, 11, 10, 20, 0, 0);
-const ctx = { log: maakLog({ stil: true }), klok: () => klok };
+const ctx = { log: maakLog({ stil: true }), klok: () => klok, config: { productie: false } };
 
 async function account(tier = 0) {
   nr++;
   const naam = `ju_${nr}_${crypto.randomBytes(2).toString('hex')}`;
   const r = await db.q('INSERT INTO accounts SET ?', [{ naam, naam_klein: naam, straatnaam: naam.slice(0, 16), straatnaam_sleutel: naam,
     ww_hash: 'x', geboren: '2000-03-01', voorwaarden_versie: 1, tier, gemaakt_op: new Date(klok - 7 * 24 * 3600 * S) }]);
-  return r.insertId;
+  const id = r.insertId;
+  // sessie van soort 'spel' en dit apparaat actief, zoals inloggen dat doet
+  const token = crypto.randomBytes(32).toString('base64url');
+  const sid = crypto.createHash('sha256').update(token).digest();
+  await db.q(`INSERT INTO sessies (id, account_id, soort, gemaakt_op, verloopt_op, gezien_op)
+    VALUES (?, ?, 'spel', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 30 DAY, UTC_TIMESTAMP(3))`, [sid, id]);
+  await db.q('UPDATE accounts SET apparaat = ? WHERE id = ?', [sid.subarray(0, 18).toString('base64url'), id]);
+  koekje.set(id, 'ow=' + token);
+  return id;
 }
+const koekje = new Map();
 
 // iets doen als de server zelf (startgeld, arrestatie), met de klok van de test
 const server_ = (id, fn) => opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/justitie', nu: klok }, fn);
@@ -49,7 +58,7 @@ const opsluiten = (id, straf) => server_(id, async o => {
 
 async function vraag(pad, { id, body, kop = {} } = {}) {
   const headers = Object.assign({}, kop);
-  if (id) headers['x-test-account'] = String(id);
+  if (id) headers.cookie = koekje.get(id);
   if (body !== undefined) headers['content-type'] = 'application/json';
   const r = await fetch(URL + pad, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body) });
   return { status: r.status, kop: r.headers, json: await r.json() };
@@ -63,7 +72,6 @@ test.before(async () => {
   db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: tdb.naam, naam: tdb.naam }, null, { connectionLimit: 6 });
   ctx.db = db;
   const app = express();
-  app.use((req, res, next) => { const id = req.get('x-test-account'); if (id) req.account = { id: Number(id) }; next(); });
   justitie(app, ctx);
   app.use(fouten.nietGevonden);
   app.use(fouten.maakFoutAfhandeling(ctx.log));

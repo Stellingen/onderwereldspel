@@ -46,8 +46,8 @@ test('rem op registreren en het adres uit IP_HEADER', async t => {
   assert.equal((await post('/api/inloggen', { naam, ww: 'paars konijn op de fiets' }, { 'X-Real-IP': '192.0.2.2' })).status, 200,
     'een ander adres volgens de rand');
   // de wachttijd staat in de database en overleeft dus een herstart
-  const [rijen] = await db.pool.query("SELECT COUNT(*) AS n FROM inlog_fouten WHERE dicht_tot > NOW(3) AND sleutel LIKE 'ni:%'");
-  assert.equal(+rijen[0].n, 1);
+  const [rijen] = await db.pool.query("SELECT dicht_tot FROM inlog_fouten WHERE dicht_tot IS NOT NULL AND sleutel LIKE 'ni:%'");
+  assert.equal(rijen.filter(r => r.dicht_tot.getTime() > Date.now()).length, 1);
   // geen wachtwoord en geen volledig adres in het log
   assert.ok(!s.uitvoer().includes('paars konijn') && !s.uitvoer().includes('192.0.2.1') && !s.uitvoer().includes('198.51.100.7'));
 });

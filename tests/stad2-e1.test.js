@@ -194,20 +194,27 @@ test('stad2 E1 in de browser', { skip: pw ? false : 'Playwright niet gevonden (g
   });
 });
 
-// beste verschuiving in hele spelpixels (|d| ≤ 3) tussen twee beelden; rest = deel van de vergeleken pixels dat dan
-// nog verschilt. De speler en de doorkijkcirkel eromheen tellen niet mee (die bewegen echt).
+// Kruipen meten: het beeld in blokken van 16 × 16 spelpixels; per blok de beste verschuiving in hele spelpixels (|d| ≤ 3).
+// Door het perspectief schuift elk deel van het beeld iets anders (parallax), maar binnen een blok is dat één verschuiving.
+// rest = deel van de vergeleken pixels dat ook na die beste verschuiving nog verandert: randen en texels die van vorm
+// veranderen, dus kruipen. De speler en de doorkijkcirkel eromheen tellen niet mee (die bewegen echt).
 function verschuiving(a, b) {
-  const { w, h } = a, A = a.px, B = b.px, cx = b.speler[0], cy = b.speler[1], r2 = (0.16 * h) ** 2, rand = 6;
-  let best = { rest: 1, dx: 0, dy: 0 };
-  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
-    let n = 0, anders = 0;
-    for (let y = rand; y < h - rand; y += 1) for (let x = rand; x < w - rand; x += 1) {
-      if ((x - cx) ** 2 + (y - cy) ** 2 < r2) continue;
-      const i = (y * w + x) * 4, j = ((y - dy) * w + (x - dx)) * 4;
-      n++;
-      if (Math.abs(A[j] - B[i]) + Math.abs(A[j + 1] - B[i + 1]) + Math.abs(A[j + 2] - B[i + 2]) > 30) anders++;
+  const { w, h } = a, A = a.px, B = b.px, cx = b.speler[0], cy = b.speler[1], r2 = (0.16 * h) ** 2, rand = 4, BL = 16;
+  let n = 0, anders = 0; const tel = {};
+  for (let by = rand; by + BL <= h - rand; by += BL) for (let bx = rand; bx + BL <= w - rand; bx += BL) {
+    if ((bx + BL / 2 - cx) ** 2 + (by + BL / 2 - cy) ** 2 < r2) continue;
+    let beste = 1e9, bd = '0,0';
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      let m = 0;
+      for (let y = by; y < by + BL; y++) for (let x = bx; x < bx + BL; x++) {
+        const i = (y * w + x) * 4, j = ((y - dy) * w + (x - dx)) * 4;
+        if (Math.abs(A[j] - B[i]) + Math.abs(A[j + 1] - B[i + 1]) + Math.abs(A[j + 2] - B[i + 2]) > 30) m++;
+        if (m >= beste) break;
+      }
+      if (m < beste) { beste = m; bd = dx + ',' + dy; }
     }
-    const rest = anders / n; if (rest < best.rest) best = { rest, dx, dy };
+    n += BL * BL; anders += beste; tel[bd] = (tel[bd] || 0) + 1;
   }
-  return best;
+  const meest = Object.entries(tel).sort((p, q) => q[1] - p[1])[0][0].split(',').map(Number);
+  return { rest: anders / n, dx: meest[0], dy: meest[1] };
 }

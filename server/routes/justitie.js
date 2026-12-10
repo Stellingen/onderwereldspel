@@ -7,7 +7,8 @@
 //
 // Alles rekent met de klok van de server (ctx.klok() als die er is, anders Date.now()); tijden die de browser meestuurt,
 // tellen niet. Elke POST loopt door lib/opdracht.js: zelfde sleutel = zelfde antwoord, één boeking.
-// Wie de speler is, zet de sessielaag (M0-06) in req.account ({id}); zonder account 401.
+// Wie de speler is, zet de sessielaag (M0-06, mw/sessie.js) in req.account; zonder sessie 401. Schrijven mag alleen
+// vanaf het actieve apparaat (mw/apparaat.js). CSRF zet routes/auth.js voor alle routes.
 // Nog niet hier: ontsnappen (ticket, na M1-07), omkopen bij een controle en onderduiken (M1-25).
 
 const express = require('express');
@@ -17,6 +18,8 @@ const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
 const { SpelFout } = require('../lib/boek');
+const { sessie } = require('../mw/sessie');
+const { vereisApparaat } = require('../mw/apparaat');
 
 const json = express.json({ limit: '4kb' });
 
@@ -34,6 +37,8 @@ function overzicht(st, t, w, nu) {
 
 module.exports = function justitie(app, ctx) {
   const klok = () => (typeof ctx.klok === 'function' ? ctx.klok() : Date.now());
+  const lezen = [sessie(ctx)];
+  const schrijven = [sessie(ctx), vereisApparaat(ctx), json];
 
   function speler(req) {
     const id = req.account && Number(req.account.id);
@@ -48,7 +53,7 @@ module.exports = function justitie(app, ctx) {
     Promise.resolve().then(() => fn(req, res)).catch(e => (e instanceof SpelFout ? stuurFout(res, e) : next(e)));
   };
 
-  app.get('/api/justitie', doe(async (req, res) => {
+  app.get('/api/justitie', lezen, doe(async (req, res) => {
     const id = speler(req);
     const nu = klok();
     const st = await bron.bekijk(ctx.db, id, nu);
@@ -57,7 +62,7 @@ module.exports = function justitie(app, ctx) {
     res.set('Cache-Control', 'no-store').json(overzicht(st, t, w, nu));
   }));
 
-  app.post('/api/justitie/borg', json, doe(async (req, res) => {
+  app.post('/api/justitie/borg', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const body = req.body || {};
     const rekening = body.rekening === undefined ? 'bank' : body.rekening;
@@ -80,7 +85,7 @@ module.exports = function justitie(app, ctx) {
     res.set('Cache-Control', 'no-store').json(uit.antwoord);
   }));
 
-  app.post('/api/justitie/ziekenhuis', json, doe(async (req, res) => {
+  app.post('/api/justitie/ziekenhuis', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const body = req.body || {};
     const uit = await opdracht.voer(ctx.db, {

@@ -29,6 +29,8 @@ export function maakInvoer({ canvas, laag, lus, inst, aanraak, knoppenUI }) {
   let maat = { w: innerWidth, h: innerHeight };
   const ctl = { aan: false, laatste: -1, x: 0, y: 0, kx: 0, ky: 0 };
 
+  // capture kan mislukken (bijvoorbeeld als de muis net is vastgezet); dan gewoon zonder
+  const vang = id => { try { canvas.setPointerCapture(id); } catch { /* geen capture */ } };
   const knop = naam => { let k = knoppen.get(naam); if (!k) { k = { neer: false, teller: 0, losTeller: 0, t: 0, kanalen: new Map() }; knoppen.set(naam, k); } return k; };
   function druk(naam, t, bron) {
     const k = knop(naam); if (k.neer) return;
@@ -59,18 +61,19 @@ export function maakInvoer({ canvas, laag, lus, inst, aanraak, knoppenUI }) {
 
   // ---- muis en vinger op het canvas ----
   const kijkPx = (dx, dy, perPx, perPxY, omkeren, t) => {
+    if (!dx && !dy) return;
     const s = inst.w.schaal;
     kijk.dx += dx * perPx * s * RAD; kijk.dy += dy * perPxY * s * RAD * (omkeren ? -1 : 1);
     lat.open.push({ soort: 'kijk', tEvent: t, beeldBij: lus.beeldNr, bron: 'kijk' });
   };
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') {
-      if (e.button === 2) { vingers.set(e.pointerId, 'draai'); canvas.setPointerCapture(e.pointerId); return; }
+      if (e.button === 2) { vingers.set(e.pointerId, 'draai'); vang(e.pointerId); return; }
       if (invoer.wilLock?.() && document.pointerLockElement !== canvas) {
         const p = canvas.requestPointerLock?.({ unadjustedMovement: true });
         if (p && p.catch) p.catch(() => { try { canvas.requestPointerLock(); } catch { /* geen lock: slepen */ } });
       }
-      vingers.set(e.pointerId, 'sleep'); canvas.setPointerCapture(e.pointerId);
+      vingers.set(e.pointerId, 'sleep'); vang(e.pointerId);
       invoer.opTik?.(e.offsetX, e.offsetY);
       return;
     }
@@ -81,7 +84,7 @@ export function maakInvoer({ canvas, laag, lus, inst, aanraak, knoppenUI }) {
     } else if (kijkVinger.id < 0) {
       vingers.set(e.pointerId, 'kijk'); kijkVinger.id = e.pointerId; kijkVinger.x = e.clientX; kijkVinger.y = e.clientY;
     }
-    canvas.setPointerCapture(e.pointerId);
+    vang(e.pointerId);
   }, { passive: true });
   canvas.addEventListener('pointermove', e => {
     const rol = vingers.get(e.pointerId);

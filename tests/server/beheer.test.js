@@ -8,7 +8,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const M = require('../../server/db/migreer');
 const TOTP = require('../../server/lib/totp');
@@ -17,7 +16,7 @@ const { startServer, schoneEnv } = require('../hulp/server');
 
 const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'maak-beheerder.js');
 const ZELF = { 'Content-Type': 'application/json', 'X-OW': '1', 'Sec-Fetch-Site': 'same-origin' };
-const WW = 'lange zin voor de baas hier';
+const WW = 'lange zin voor de chef hier';
 
 function maakBeheerder(env, args, extra = {}) {
   const r = spawnSync(process.execPath, [SCRIPT, ...args], { env: schoneEnv(Object.assign({}, env, extra)), encoding: 'utf8', timeout: 30000 });
@@ -83,8 +82,12 @@ test('beheer: TOTP verplicht, aparte sessie, spelers zoeken', async t => {
   // CSRF geldt ook hier
   assert.equal((await post('/api/beheer/inloggen', { naam: 'Baas', ww: WW, code: TOTP.code(geheim) }, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
 
-  // --- goed: aparte sessie met SameSite=Strict
-  const code = TOTP.code(geheim);
+  // --- goed: aparte sessie met SameSite=Strict. Codes van de stappen N-1, N en N+1 gelden nu allemaal; elke code werkt
+  // één keer en daarna alleen een latere. Begin dus vroeg in een stap, zodat N-1 de hele test geldig blijft.
+  const inStap = (Date.now() / 1000) % 30;
+  if (inStap > 18) await new Promise(r => setTimeout(r, (30 - inStap) * 1000 + 50));
+  const N = Math.floor(Date.now() / 30000);
+  const code = TOTP.codeVoorStap(geheim, N - 1);
   const ok = await post('/api/beheer/inloggen', { naam: 'Baas', ww: WW, code });
   assert.equal(ok.status, 200, await ok.clone().text());
   const c = ok.headers.getSetCookie().find(x => x.startsWith('owb='));
@@ -111,7 +114,7 @@ test('beheer: TOTP verplicht, aparte sessie, spelers zoeken', async t => {
 
   // --- opnieuw bevestigen (gevoelige acties 15 minuten)
   assert.equal((await post('/api/beheer/bevestig', { code: '123456' }, beheer)).status, 401);
-  const volgende = TOTP.codeVoorStap(geheim, Math.floor(Date.now() / 30000) + 1);
+  const volgende = TOTP.codeVoorStap(geheim, N);
   const bev = await post('/api/beheer/bevestig', { code: volgende }, beheer);
   assert.equal(bev.status, 200);
   const tot = new Date((await bev.json()).bevestigd_tot).getTime();
@@ -120,14 +123,12 @@ test('beheer: TOTP verplicht, aparte sessie, spelers zoeken', async t => {
   assert.deepEqual(log.map(r => r.actie), ['rol', 'inloggen', 'bevestig']);
 
   // --- 1 uur stil of 12 uur oud: weg
-  await db.pool.query("UPDATE sessies SET gezien_op = NOW(3) - INTERVAL 61 MINUTE WHERE soort = 'beheer'");
+  await db.pool.query("UPDATE sessies SET gezien_op = UTC_TIMESTAMP(3) - INTERVAL 61 MINUTE WHERE soort = 'beheer'");
   assert.equal((await get('/api/beheer/ik', beheer)).status, 401, 'een uur stil');
 
   // --- opnieuw inloggen en uitloggen
-  await new Promise(r => setTimeout(r, 10));
-  const stap = Math.floor(Date.now() / 30000) - 1;                    // vorige stap mag ook, maar is al gebruikt? dan +1
-  let opnieuw = await post('/api/beheer/inloggen', { naam: 'Baas', ww: WW, code: TOTP.codeVoorStap(geheim, stap + 2) });
-  if (opnieuw.status !== 200) opnieuw = await post('/api/beheer/inloggen', { naam: 'Baas', ww: WW, code: TOTP.codeVoorStap(geheim, stap + 2) });
+  assert.equal((await post('/api/beheer/inloggen', { naam: 'Baas', ww: WW, code: volgende })).status, 401, 'al gebruikt bij bevestigen');
+  const opnieuw = await post('/api/beheer/inloggen', { naam: 'Baas', ww: WW, code: TOTP.codeVoorStap(geheim, N + 1) });
   assert.equal(opnieuw.status, 200);
   const b2 = { Cookie: opnieuw.headers.getSetCookie().find(x => x.startsWith('owb=')).split(';')[0] };
   assert.equal((await post('/api/beheer/uitloggen', {}, b2)).status, 200);
@@ -139,5 +140,4 @@ test('beheer: TOTP verplicht, aparte sessie, spelers zoeken', async t => {
   const [[sp1]] = await db.pool.query("SELECT rol, totp_geheim IS NOT NULL AS t FROM accounts WHERE naam_klein = 'speler_een'");
   assert.equal(sp1.rol, 'eigenaar'); assert.equal(sp1.t, 1);
   assert.ok(!s.uitvoer().includes(WW));
-  void crypto;
 });

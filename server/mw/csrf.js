@@ -3,15 +3,18 @@
 // Op alles behalve GET, HEAD en OPTIONS:
 //   1. Sec-Fetch-Site moet same-origin zijn; zonder die kop moet Origin gelijk zijn aan de site (OW_SITE_URL of SITE_URL,
 //      lokaal zonder instelling: dezelfde host als het verzoek). Zonder beide: geweigerd.
-//   2. Content-Type application/json en de kop X-OW: 1 (dwingt bij een ander domein een preflight af, en die staan we niet toe).
+//   2. de kop X-OW: 1 (dwingt bij een ander domein een preflight af, en die staan we niet toe) en, als er een lijf is,
+//      Content-Type application/json. Een POST zonder lijf (zoals POST /api/verhaal/sleutel) hoeft geen type te hebben.
 // Uitzonderingen:
 //   - verzoeken met Authorization: Bearer (de oude verhaalcode, BOUWPLAN §3.2 punt 5). Een browser kan die kop vanaf een
 //     ander domein niet meesturen zonder preflight, dus CSRF speelt daar niet; zulke routes lezen geen cookie.
 //   - paden die zich aanmelden met csrf.vrij(pad): webhooks (de provider tekent die).
+//   - de oude API-adressen van het verhaal (BOUWPLAN §3.2 punt 5): die werken alleen met Bearer en lezen nooit de cookie,
+//     dus ook zonder Bearer is er niets te vervalsen; ze geven dan zelf 401.
 //   - paden die zich aanmelden met csrf.formulier(pad) (straks POST /registreren en /inloggen zonder script): punt 1 blijft
 //     verplicht, punt 2 niet.
 
-const VRIJ = new Set();
+const VRIJ = new Set(['/api/state', '/api/flag', '/api/redeem', '/api/me', '/api/session', '/api/version', '/api/leaderboard']);
 const FORMULIER = new Set();
 
 const GEWEIGERD = { fout: 'Dit verzoek is geweigerd. Laad de pagina opnieuw en probeer het nog eens.', code: 'csrf' };
@@ -38,7 +41,9 @@ function maakCsrf(env = process.env) {
     if (/^Bearer\s+\S/.test(req.get('authorization') || '')) return next();
     if (!zelfdeSite(req, origins)) return res.status(403).json(GEWEIGERD);
     if (FORMULIER.has(req.path) && req.is('application/x-www-form-urlencoded')) return next();
-    if (!req.is('application/json') || req.get('x-ow') !== '1') return res.status(403).json(GEWEIGERD);
+    if (req.get('x-ow') !== '1') return res.status(403).json(GEWEIGERD);
+    const lijf = req.headers['transfer-encoding'] || (req.headers['content-length'] && req.headers['content-length'] !== '0');
+    if ((lijf || req.headers['content-type']) && !req.is('application/json')) return res.status(403).json(GEWEIGERD);
     next();
   };
 }

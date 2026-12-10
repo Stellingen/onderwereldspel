@@ -78,6 +78,7 @@ async function hoofd() {
       const g = auth.geborenUit(+m[2], m[1]);
       if (g.code) throw new Error(auth.TEKST[g.code]);
       geboren = g.geboren;
+      if (!S.magVanaf(geboren, 18)) throw new Error('Een beheerder moet 18 jaar of ouder zijn.');
       const ww = process.env.OW_BEHEER_WW || await vraagVerborgen('Wachtwoord voor het nieuwe account: ');
       const wf = WW.controleer(ww, a.naam);
       if (wf) throw new Error(typeof auth.TEKST[wf.code] === 'function' ? auth.TEKST[wf.code](wf.n) : auth.TEKST[wf.code]);

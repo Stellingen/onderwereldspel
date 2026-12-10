@@ -156,7 +156,7 @@ test('uitloggen: sessie weg op de server, cookie gewist, Clear-Site-Data alleen 
   const token = k.pot.get('ow');
   const [[a]] = await db.query('SELECT id FROM accounts WHERE naam_klein = ?', [r.naam.toLowerCase()]);
   // een verhaalsleutel (die maakt server/verhaal; hier direct in de tabel)
-  await db.query("INSERT INTO sessies (id, account_id, soort, gemaakt_op, verloopt_op, gezien_op) VALUES (?, ?, 'verhaal', NOW(3), NOW(3) + INTERVAL 1 DAY, NOW(3))",
+  await db.query("INSERT INTO sessies (id, account_id, soort, gemaakt_op, verloopt_op, gezien_op) VALUES (?, ?, 'verhaal', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 1 DAY, UTC_TIMESTAMP(3))",
     [crypto.randomBytes(32), a.id]);
   const uit = await k.post('/api/uitloggen', {});
   assert.equal(uit.status, 200);
