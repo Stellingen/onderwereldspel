@@ -50,7 +50,6 @@ filter en de telefoon heeft een onderbalk ‹ ▬ ✕ binnen duimbereik [m02].
 ## 3. Aanbevelingen
 
 ### 3.1 HUD-onderdelen en wanneer je ze ziet (standaard "Dynamisch")
-
 | Onderdeel | Inhoud | Zichtbaar | Plek |
 |---|---|---|---|
 | Statusblok | portret 40 met rangring, contant (18 px, 600) | altijd | linksboven |
@@ -66,7 +65,6 @@ filter en de telefoon heeft een onderbalk ‹ ▬ ✕ binnen duimbereik [m02].
 | Voertuigknop | `auto`, In/Uit | bij een voertuig (≤ 3 m) of erin | links van de actieknop |
 | Telefoonknop | `bericht`-badge | altijd | rechtsonder boven actie |
 | Stick | ring 120, knop 48 | alleen tijdens aanraken; eerste 5 min een vage ring als hint | waar je duimt, linkerhelft |
-| Melding | `.melding` | 4 s | één plek, zie 3.5 |
 | Toetsenhint | 3 toetsen | eerste kwartier, alleen computer | linksonder |
 
 Toestanden zetten dit om: **Missie** (opdrachtregel open met gezien-meter en tijd, energie zichtbaar, andere meldingen wachten),
@@ -82,7 +80,6 @@ met `--rand-licht`, `--r-m`, zonder `backdrop-filter`. De instelling "Plaat" gaa
 staand hooguit 14% van de hoogte binnen de veilige rand (bovenstrook 8 + 96 + 8 = 112 px = 13,3%).
 
 ### 3.2 Schetsen
-
 ```
 390 × 844 STAAND · vrij lopen            844 × 390 LIGGEND · in een missie (rand l/r 47, onder 21)
 ┌──────────────────────────────┐        ┌──────────────────────────────────────────────────────────────┐
@@ -112,7 +109,6 @@ Liggend zet de telefoonknop naast de minikaart (secundair, bovenin volgens Apple
 spiegelt alles. Een tik op de minikaart opent de grote kaart. Er is geen aparte kaartknop op de telefoon.
 
 ### 3.3 Minikaart
-
 - **Richting**: standaard draait hij met de camera mee. Wat links op de minikaart ligt, ligt dan links op je scherm. Het N-merk
   loopt over de rand. In de stand Boven draait de camera niet, dus dan staat het noorden vanzelf boven. De instelling is
   "Minikaart: draait mee / noorden boven". De grote kaart heeft altijd het noorden boven.
@@ -125,7 +121,6 @@ spiegelt alles. Een tik op de minikaart opent de grote kaart. Er is geen aparte 
   zodat de iconen ervoor blijven.
 
 ### 3.4 Grote kaart (M, tik op minikaart, app Kaart)
-
 - **Het noorden boven**, drie zoomstanden met betekenis. *Stad* toont de stadsdelen, stations, het doel, opdrachtgevers en
   clusters met een getal. *Wijk* voegt plekken met een icoon en wijknamen toe. *Straat* toont straatnamen, automaten, visstekken
   en bankjes. Namen staan op één punt per gebied.
@@ -161,7 +156,6 @@ spiegelt alles. Een tik op de minikaart opent de grote kaart. Er is geen aparte 
   Afstand afronden: < 100 m per 10 m, < 1 km per 50 m, daarna "1,4 km".
 
 ### 3.5 Meldingen op één plek
-
 Er is één wachtrij `melding.js` met drie niveaus. **Groot** (midden, 2,5 s): missie gelukt of mislukt met de reden, arrestatie,
 wijk van jou. **Gewoon** (`.melding`, 4 s): staand onder de opdrachtregel (1 tegelijk), liggend midden onder de opdrachtregel
 (1), computer onder de minikaart (2). **Stil**: alleen een badge op de telefoonknop en een regel in Berichten → Meldingen.
@@ -171,7 +165,6 @@ de telefoonknop trillen (`navigator.vibrate(40)` waar dat kan) en tikken opent h
 stil. Verzamelingen en prestaties zijn gewoon, nooit groot.
 
 ### 3.6 Actieknop met zichtbare voorrang
-
 ```js
 // elke 100 ms; kandidaten binnen 3 m (voertuig apart via ⇄)
 score = P[soort] - 1.0*afstand + 1.5*cos(hoek(kijkrichting, doel))
@@ -186,7 +179,6 @@ Vragen, Zakkenrollen, Beroven, Emote. Zonder doel geeft vasthouden de emotes. De
 bij het drukken en trilt kort.
 
 ### 3.7 Telefoon als menu in de wereld (J, knop ☎)
-
 - **In de wereld**: je personage pakt zijn telefoon (animatie 0,3 s) en blijft zichtbaar. Staand is het een onderblad tot 64 px
   onder de bovenrand, met de wereld gedimd erboven. Liggend is het een blad van 400 px rechts. Op de computer is het een toestel
   van 380 × 760 rechts, met de wereld links. Zonder sterren en zonder missieklok staat de wereld stil. Anders loopt hij door en
@@ -210,10 +202,8 @@ Elke app gebruikt `.lijst`, `.rij` (≥ 64 px) en de tabs uit 03. Er is geen kli
 plek per app, in `--tekst-3` en zonder knop of pop-up. Het verschijnt nooit als melding, nooit in "Wat nu?" en heeft nooit een
 badge. Een **gratis speler** komt de stad alleen in via een eventuele proefrit (concept, vraag 1). Daar geldt hetzelfde: de deur
 zegt "Alleen voor VIP en High roller", met één stille link naar het lidmaatschap op de plekkaart.
-
-### 3.8 Iconen die erbij moeten (zelfde raster 24, lijn 1,75, één vlak)
-
-`kaart`, `bericht`, `contact` (hoorn), `woning`, `trein`, `boot`, `route`, `noord`, `stick`. Alle andere bestaan al in de set van 63.
+**Nieuwe iconen** (raster 24, lijn 1,75, één vlak): `kaart`, `bericht`, `contact` (hoorn), `woning`, `trein`, `boot`, `route`, `noord`.
+De rest bestaat al in de set van 63.
 
 ## 4. Wat eruit kan en wat moet blijven
 
