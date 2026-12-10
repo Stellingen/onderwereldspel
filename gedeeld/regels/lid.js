@@ -17,7 +17,7 @@
     wortel.OW.regels = wortel.OW.regels || {};
     wortel.OW.regels.lid = mod;
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
   var TIERS = ['gratis', 'vip', 'hr'];

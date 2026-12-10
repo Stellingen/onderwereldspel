@@ -16,7 +16,7 @@
     wortel.OW.regels = wortel.OW.regels || {};
     wortel.OW.regels.eenheden = mod;
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
   var RANGEN = 20;            // rang 0 tot en met 19

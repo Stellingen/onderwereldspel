@@ -1,0 +1,154 @@
+// De programma's van de stad (04 §5.2). Een nieuw materiaal, een nieuwe `define` of een textuurlaag erbij vraagt akkoord
+// van de hoofdontwerper; `renderer.info.programs` blijft ≤ 24 en gelijk tijdens het spelen.
+//   opaak    Lambert + stadLicht (toonstap) + hoogtemist, tegels uit de DataArrayTexture, lampgloed uit `aMasker`
+//   glas     Phong + omgevingskaart 64², roeden uit een masker, ramen aan of uit uit het raamzaad
+//   water, additief (lichtpoelen), blob (schaduw van mensen op laag en midden): ShaderMaterial
+// Doorkijk (alleen bovenstand): een voorgecompileerde tweede versie van opaak en glas met de ditherregel; zonder doorkijk
+// staat er geen `discard` in de gebouwshaders.
+import * as THREE from '../../vendor/three.module.min.js';
+
+// gedeelde mist (04 §5.6): f = 1 − exp(−(ρ·d)²) · exp(−od), od = analytische hoogtemist (a, b), zonkleurige mist
+export const MIST_PARS = `
+uniform vec3 uMistKleur, uMistZon, uZon; uniform float uMistRho, uMistA, uMistB;
+float s2Mist(vec3 w, out vec3 kleur){
+  vec3 d = w - cameraPosition; float l = length(d); vec3 rd = d / max(l, 1e-4);
+  float od;
+  if (abs(rd.y) > 1e-3) od = uMistA / uMistB * exp(-uMistB * cameraPosition.y) * (1.0 - exp(-uMistB * rd.y * l)) / rd.y;
+  else od = uMistA * exp(-uMistB * cameraPosition.y) * l;
+  kleur = mix(uMistKleur, uMistZon, pow(max(dot(rd, uZon), 0.0), 8.0));
+  return 1.0 - exp(-(uMistRho * l) * (uMistRho * l)) * exp(-max(od, 0.0));
+}`;
+
+const VERT_PARS = `
+attribute float aLaag; attribute float aMasker;
+varying float vS2Laag; varying float vS2Masker; varying vec2 vS2Uv; varying vec3 vS2Wereld;`;
+const VERT_MAIN = `
+	vS2Laag = aLaag; vS2Masker = aMasker; vS2Uv = uv;
+	vec4 s2p = vec4( transformed, 1.0 );
+	#ifdef USE_BATCHING
+		s2p = batchingMatrix * s2p;
+	#endif
+	#ifdef USE_INSTANCING
+		s2p = instanceMatrix * s2p;
+	#endif
+	vS2Wereld = ( modelMatrix * s2p ).xyz;`;
+
+const DOORKIJK = `
+	#ifdef S2_DOORKIJK
+	if ( uDoorStraal > 0.0 ) {
+		vec2 q = gl_FragCoord.xy - uDoorSpeler; float r = length( q ) / uDoorStraal;
+		vec2 b = mod( floor( gl_FragCoord.xy ), 2.0 ); float drem = b.x * 0.5 + b.y * 0.25 + 0.125;
+		if ( 1.0 / gl_FragCoord.w < uDoorDiepte && r < 1.15 && drem > smoothstep( 0.7, 1.15, r ) ) discard;
+	}
+	#endif`;
+const FRAG_PARS = `
+varying float vS2Laag; varying float vS2Masker; varying vec2 vS2Uv; varying vec3 vS2Wereld;
+uniform vec2 uDoorSpeler; uniform float uDoorStraal, uDoorDiepte;
+${MIST_PARS}`;
+const MIST_FRAG = `
+	{ vec3 s2mk; float s2f = s2Mist( vS2Wereld, s2mk ); gl_FragColor.rgb = mix( gl_FragColor.rgb, s2mk, s2f ); }`;
+// stadLicht (04 §5.4): zacht = (nl + 0,2) / 1,2, trap = smoothstep(0, 0,12, nl), mengen met uToon
+const TOON = `float s2nl = dot( geometryNormal, directLight.direction );
+	float dotNL = mix( clamp( ( s2nl + 0.2 ) / 1.2, 0.0, 1.0 ), smoothstep( 0.0, 0.12, s2nl ), uToon );`;
+
+function opaakShader(U, tegels, doorkijk, toon) {
+  return sh => {
+    Object.assign(sh.uniforms, U, { tTegels: { value: tegels }, uToon: toon });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>' + VERT_PARS)
+      .replace('#include <project_vertex>', '#include <project_vertex>' + VERT_MAIN);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2DArray tTegels; uniform float uToon, uLampen;' + FRAG_PARS)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (doorkijk ? DOORKIJK : ''))
+      .replace('#include <map_fragment>', 'diffuseColor.rgb *= texture( tTegels, vec3( vS2Uv, vS2Laag + 0.5 ) ).rgb;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vS2Masker * uLampen * 4.0;')
+      .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', TOON))
+      .replace('#include <fog_fragment>', MIST_FRAG);
+  };
+}
+
+function glasShader(U, ruit, doorkijk) {
+  return sh => {
+    Object.assign(sh.uniforms, U, { tRuit: { value: ruit }, uRoede: { value: new THREE.Color('#e4ded0') } });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>' + VERT_PARS)
+      .replace('#include <project_vertex>', '#include <project_vertex>' + VERT_MAIN);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tRuit; uniform vec3 uRoede; uniform float uRaamDrempel;' + FRAG_PARS)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (doorkijk ? DOORKIJK : ''))
+      .replace('#include <map_fragment>', 'float s2rd = texture2D( tRuit, vS2Uv ).r;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, uRoede, s2rd );')
+      // raam aan als zijn zaad onder de drempel van dit uur ligt; 70% warm, 20% lichter, 10% tv-blauw (04 §5.5)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+	float s2aan = step( vS2Masker, uRaamDrempel ) * ( 1.0 - s2rd );
+	float s2k = fract( vS2Masker * 97.13 );
+	vec3 s2raam = s2k < 0.7 ? vec3( 1.0, 0.456, 0.11 ) : s2k < 0.9 ? vec3( 1.0, 0.63, 0.25 ) : vec3( 0.35, 0.5, 1.0 );
+	totalEmissiveRadiance += s2raam * s2aan * 2.4;`)
+      .replace('#include <fog_fragment>', MIST_FRAG);
+  };
+}
+
+export function maakMaterialen(U, tex) {
+  const toonGevel = { value: 0.35 }, toonPersoon = { value: 0.55 };
+  const opaak = (doorkijk, toon = toonGevel) => {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (doorkijk) m.defines = { S2_DOORKIJK: '' };
+    m.onBeforeCompile = opaakShader(U, tex.tegels, doorkijk, toon);
+    m.customProgramCacheKey = () => doorkijk ? 's2-opaak-d' : 's2-opaak';
+    return m;
+  };
+  const glas = doorkijk => {
+    const m = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x555555, envMap: tex.omgeving, reflectivity: 0.16, combine: THREE.MixOperation });
+    if (doorkijk) m.defines = { S2_DOORKIJK: '' };
+    m.onBeforeCompile = glasShader(U, tex.ruit, doorkijk);
+    m.customProgramCacheKey = () => doorkijk ? 's2-glas-d' : 's2-glas';
+    return m;
+  };
+
+  const water = new THREE.ShaderMaterial({
+    uniforms: { ...U, uDiep: { value: new THREE.Color('#14261f') } },
+    vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader: `uniform vec3 uDiep, uLuchtHor, uLuchtTop, uZonKleur; uniform float uTijd, uLampen; varying vec3 vW; ${MIST_PARS}
+      void main(){ vec2 p = floor(vW.xz * 8.) / 8.;   // golfjes op het pixelraster (16 texels/m ÷ 2)
+        float t = uTijd;
+        vec3 n = normalize(vec3(sin(p.x*1.7+t)*.05+sin(p.y*2.3-t*1.3)*.04+sin((p.x+p.y)*4.1)*.02, 1., cos(p.y*1.9+t*.8)*.05+sin(p.x*3.1-p.y*.7)*.03));
+        vec3 v = normalize(cameraPosition - vW); float fr = .06 + .94 * pow(1. - max(dot(n, v), 0.), 4.);
+        vec3 refl = reflect(-v, n); vec3 sky = mix(uLuchtHor, uLuchtTop, clamp(refl.y * 1.6, 0., 1.));
+        vec3 c = mix(uDiep, sky * .42, fr * .65); c += uZonKleur * pow(max(dot(refl, uZon), 0.), 180.) * 0.45;
+        vec3 mk; float f = s2Mist(vW, mk); gl_FragColor = vec4(mix(c, mk, f), 1.); }`,
+  });
+
+  // lichtpoelen onder de lantaarns: pixelige cirkel in 6 trappen met Bayer-dither op het wereldraster, additief, één call.
+  // De voorloper van de nachtkaart (E2); blijft daarna voor de spiegeling op het water.
+  const poel = new THREE.ShaderMaterial({
+    uniforms: { ...U, uKleur: { value: new THREE.Color('#ffb86a') } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec3 vW; varying vec2 vL; void main(){ vL = position.xz; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.);
+      vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uLampen; uniform vec3 uKleur; varying vec3 vW; varying vec2 vL; ${MIST_PARS}
+      float b2(vec2 p){ p = mod(p, 2.); return p.x * 2. + p.y * 3. - 4. * p.x * p.y; }
+      float bayer(vec2 p){ return (b2(p) * 4. + b2(floor(p / 2.)) + .5) / 16.; }
+      void main(){ vec2 c = floor(vW.xz * 8.); vec2 l = (floor(vL * 8.) + .5) / 8.; float r = length(l);
+        float i = 1. / (1. + (r / 3.) * (r / 3.)) * (1. - smoothstep(6., 9., r));
+        float t = floor(i * 6. + bayer(c)) / 6.;
+        vec3 mk; float f = s2Mist(vW, mk);
+        gl_FragColor = vec4(uKleur * t * .55 * uLampen * (1. - f), 1.); }`,
+  });
+
+  // blobschaduw onder mensen (en later auto's) op laag en midden: één InstancedMesh
+  const blob = new THREE.ShaderMaterial({
+    uniforms: { uDekking: { value: 0.45 } }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vL; void main(){ vL = position.xz; gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float uDekking; varying vec2 vL;
+      void main(){ vec2 q = floor(vL * 16.) / 16.; float r = length(q) / 0.5; float a = step(r, 1.) * (r < .7 ? 1. : .6) * uDekking;
+        gl_FragColor = vec4(0., 0., 0., a); }`,
+  });
+
+  return {
+    opaak: opaak(false), opaakDoorkijk: opaak(true),
+    persoon: opaak(false, toonPersoon),   // zelfde programma, andere toonstap (uniform)
+    glas: glas(false), glasDoorkijk: glas(true),
+    water, poel, blob,
+    toon: { gevel: toonGevel, persoon: toonPersoon },
+  };
+}

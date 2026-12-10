@@ -28,7 +28,7 @@
     wortel.OW.regels = wortel.OW.regels || {};
     wortel.OW.regels.kans = mod;
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (wortel) {
+})(typeof globalThis === 'object' ? globalThis : this, function (wortel) {
   'use strict';
 
   function neem(naam) {
