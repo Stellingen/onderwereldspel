@@ -34,7 +34,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .vermogen__totaal{grid-column:1/-1;padding-bottom:var(--s-3);border-bottom:1px solid var(--lijn)}
 .stad-kaart{overflow:hidden;padding:0}
 .stad-kaart__beeld{height:96px;position:relative}
-.stad-kaart__beeld svg{width:100%;height:100%}
+.stad-kaart__beeld>svg{width:100%;height:100%}
 .stad-kaart__tekst{padding:var(--s-4)}
 @media (width >= 1024px){
   .straatbeeld{min-height:280px}
@@ -59,12 +59,12 @@ html:not(.klaar) body>main{visibility:hidden}
 .groep-kop{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-6) 0 var(--s-2);color:var(--tekst-2);font-weight:var(--g-half);font-size:var(--t-s)}
 .groep-kop .lijn{flex:1;height:1px;background:var(--lijn)}
 .klus-detail__plek{position:relative;height:132px;border-radius:var(--r-l);overflow:hidden;margin-bottom:var(--s-4)}
-.klus-detail__plek svg{width:100%;height:100%}
+.klus-detail__plek>svg{width:100%;height:100%}
 .klus-detail__plek .chip{/* beeld */position:absolute;left:var(--s-3);bottom:var(--s-3);background:rgb(10 16 22 / .7);color:#E6EAEA}
 .uitkomst{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin:var(--s-4) 0}
 .uitkomst__vak{padding:var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);min-width:0}
 .uitkomst__vak small{display:flex;align-items:center;gap:5px;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs)}
-.uitkomst__vak b{display:block;font-weight:var(--g-half);font-size:var(--t-m);margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uitkomst__vak b{display:block;font-weight:var(--g-half);font-size:var(--t-m);margin-top:4px;font-variant-numeric:tabular-nums}
 .uitkomst__vak span{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs)}
 .keuze-spel{display:grid;gap:var(--s-2)}
 .keuze-spel .rij{border:1px solid var(--lijn);border-radius:var(--r-m);background:var(--vlak-2)}
@@ -96,7 +96,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .bank-actie small{font-weight:var(--g-normaal);font-size:var(--t-xs);color:var(--tekst-2)}
 .bank-actie .ico{width:24px;height:24px}
 .fonds-grafiek{height:170px;margin:var(--s-3) 0}
-.fonds-grafiek svg{width:100%;height:100%;overflow:visible}
+.fonds-grafiek>svg{width:100%;height:100%;overflow:visible}
 .periode{margin-left:auto}
 .koers{font-weight:600}
 .koers--op{color:var(--geld)} .koers--neer{color:var(--gezocht)}
@@ -121,9 +121,9 @@ html:not(.klaar) body>main{visibility:hidden}
 .paspop__naam span{font-size:var(--t-s);color:var(--tekst-2)}
 .vakken{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s-2);width:100%;margin-top:var(--s-3)}
 .vak{aspect-ratio:1;border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);display:grid;place-items:center;position:relative;min-height:44px}
-.vak svg{width:72%;height:72%}
+.vak>svg:not(.ico){width:72%;height:72%}
 .vak.is-leeg{border-style:dashed;color:var(--tekst-3)}
-.vak.is-leeg svg{width:40%;height:40%}
+.vak.is-leeg>svg{width:40%;height:40%}
 .vak::after{content:"";position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:2px;background:var(--z,transparent)}
 .vak[aria-pressed="true"]{border-color:var(--messing-lijn);box-shadow:0 0 0 1px var(--messing-lijn)}
 .effecten .effect{display:grid;grid-template-columns:24px 1fr auto;gap:var(--s-2) var(--s-3);align-items:center;padding:10px 0;border-top:1px solid var(--lijn)}
@@ -136,7 +136,7 @@ html:not(.klaar) body>main{visibility:hidden}
 .stuk-raster{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-2)}
 .stuk{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-3);border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn);box-shadow:var(--rand-licht),var(--schaduw-1);text-align:left;position:relative;min-width:0}
 .stuk__beeld{height:72px;border-radius:var(--r-m);display:grid;place-items:center;background:radial-gradient(80% 80% at 50% 40%,var(--vlak-3),var(--vlak-2))}
-.stuk__beeld svg{width:56px;height:56px}
+.stuk__beeld>svg{width:56px;height:56px}
 .stuk__naam{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s)}
 .stuk__eff{font-size:var(--t-xs);line-height:var(--l-xs)}
 .stuk__eff .plus{color:var(--geld);display:block} .stuk__eff .min{color:var(--gezocht);display:block}
