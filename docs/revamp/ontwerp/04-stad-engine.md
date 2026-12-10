@@ -10,28 +10,17 @@ ontwerp zijn uitgangswaarden; de bouwer mag ze bijstellen na meten op echte tele
 veranderen.
 
 ## 0. De besluiten in het kort
-1. **Eigen map `public/stad2/`**, ES-modules, één bundel voor productie. Geen `/game`-scraping, geen globals behalve
-   `window.STAD2` voor de debugconsole. Het verhaal blijft op zijn bevroren kopie (koers 2.1) en raakt niets hiervan.
-2. **Kaart als vectorkaart in JSON** (wegen als lijnen met een profiel, bouwblokken als veelhoeken, water, bruggen, plekken),
-   **vooraf** door een script in `scripts/stad2/` omgezet naar **chunks van 128 × 128 m** in een eigen binair formaat. De browser
-   bouwt geen stad meer; hij laadt alleen.
-3. **Stad 2048 × 1408 m** (16 × 11 chunks): Grachtengordel (Amsterdam) in het noorden, Domstad (Utrecht) in het midden,
-   Maashaven (Rotterdam) in het zuiden, met water als grens. Ruim 3,3 keer de huidige 800 × 660 m.
-4. **Echte maten**: mens 1,80 m, deur 2,10 m, auto 1,45-1,50 m hoog, verdieping 3,05 m. Eén constante `SCHAAL = 1` (meters).
-5. **Beeld**: getekend op **±450 spelpixels op de korte kant**, met een heel getal opgeschaald (strakke pixels, nooit wazig),
-   pixeltexturen op 16 texels per meter, Lambert voor massa, Phong met een kleine omgevingskaart voor glas en lak, eigen
-   watershader, één zon met PCF-schaduw, **nabewerking in één pas** (ACES, kleurcorrectie per tijd en weer, gloed, contour,
-   vignet). Geen dither naar 72 kleuren meer.
-6. **Vaste simulatiestap van 60 Hz** met interpolatie; AI in lagere frequentie per afstand. Een systemenlijst met vaste volgorde
-   en een tijdmeter per systeem vervangt de `G.onFrame`-haakketen.
-7. **Camera's** (boven, derde persoon, eerste persoon) als profielen met een **overgang van 0,45 s**; alle shaders worden bij het
-   laden voorgecompileerd.
-8. **Personages**: blokjesfiguur van 1,80 m met een skelet van 15 botten en **starre skinning** (elk blokje hangt aan één bot):
-   één draw call per persoon dichtbij, instanced per lichaamsdeel op afstand.
-9. **Binnenruimtes**: echte 3D-interieurs voor 14 gebouwen bij de lancering, als eigen scène die al wordt voorgeladen als je
-   binnen 25 m van de deur bent; de overgang is een ditherwipe van 0,35 s.
-10. **Budget telefoon middenklasse**: ≤ 110 draw calls, ≤ 220 k driehoeken (met schaduw), ≤ 8 ms CPU per beeld, ≤ 160 MB
-    GPU-geheugen. Kwaliteit stelt zichzelf in (benchmark bij de start plus sturing tijdens het spelen).
+1. **Eigen map `public/stad2/`**, ES-modules met één bundel; geen `/game`-scraping, niets gedeeld met het bevroren verhaal.
+2. **Vectorkaart in JSON**, vooraf door `scripts/stad2/bouw.js` omgezet naar **chunks van 128 × 128 m** (eigen binair formaat).
+3. **Stad 2048 × 1408 m**: Grachtengordel (Amsterdam) noord, Domstad (Utrecht) midden, Maashaven (Rotterdam) zuid.
+4. **Echte maten**: mens 1,80 m, deur 2,10 m, auto 1,45-1,50 m, verdieping 3,05 m.
+5. **Beeld**: ±450 spelpixels op de korte kant met een heel schalingsgetal, pixeltexturen 16/m, Lambert + Phong voor glas en lak,
+   eigen water, PCF-zonschaduw, nabewerking in één pas (ACES, kleurcorrectie per tijd en weer, gloed, contour, vignet).
+6. **Vaste simulatiestap 60 Hz** met interpolatie en een systemenlijst met tijdmeter in plaats van de `G.onFrame`-keten.
+7. **Camera's** boven, derde en eerste persoon met een overgang van 0,45 s; alle shaders vooraf gecompileerd.
+8. **Personages**: blokjesfiguur met 15 botten en starre skinning; 3 LOD's, instanced op afstand.
+9. **Binnenruimtes**: 14 echte interieurs als eigen scène, voorgeladen vanaf 25 m, ditherwipe van 0,35 s.
+10. **Budget telefoon midden**: ≤ 110 draw calls, ≤ 220 k driehoeken, ≤ 8 ms CPU, ≤ 160 MB GPU; kwaliteit stelt zichzelf in.
 
 ## 1. Mappen en bestanden
 ```
@@ -197,7 +186,6 @@ Rijstrook 3,0-3,25 m, fietspad rood asfalt 2,0-2,5 m, stoeprand 0,12 m, tramspoo
 
 ### 3.4 Wat het bouwscript maakt (`scripts/stad2/bouw.js`)
 Draait in Node (`node scripts/stad2/bouw.js`, ±2-4 min voor de hele stad op 2 kernen; `--deel ams --chunk 4,2` voor één stuk):
-
 1. Inlezen en **controleren** (3.6). Fouten met bestand, id en coördinaat; bij een fout geen uitvoer.
 2. Wegen → rijbaanvlakken, stoepen, randen, markeringen, rails; kruisingen afronden; **wegennet** (rijstroken als graaf met
    richting, maximumsnelheid, voorrang of verkeerslicht).
@@ -228,15 +216,8 @@ kop = { cx, cz, lod: { 0: [ {mat:'baksteen', pos:[off,n], nor:[off], uv:[off], k
 - **Nav-raster 0,5 m**: 256 × 256 `Uint8` met bits: lopen, rijden, varen, binnen, trap; plus `Uint8` vloerhoogte (stap 5 cm,
   ten opzichte van −6 m). Zo kunnen werfkelders, kades en bruggen op hoogte.
 
-| per chunk (128 × 128 m) | gemiddeld | dichtste (Amsterdamse binnenstad) |
-|---|---|---|
-| bestand (gzip over de lijn) | 350 kB | 900 kB |
-| LOD0 geometrie in GPU | 2,5 MB | 6 MB |
-| LOD1 | 0,4 MB | 0,8 MB |
-| LOD2 | 0,05 MB | 0,1 MB |
-| nav + botsing (CPU) | 140 kB | 200 kB |
-| instancelijsten | 30 kB | 80 kB |
-
+Per chunk (gemiddeld / dichtste Amsterdamse binnenstad): bestand gzip 350 / 900 kB, LOD0 in GPU 2,5 / 6 MB, LOD1 0,4 / 0,8 MB,
+LOD2 0,05 / 0,1 MB, nav + botsing 140 / 200 kB (CPU), instancelijsten 30 / 80 kB.
 Met ring 0-1 (9 chunks) op LOD0, ring 2 (16) op LOD1 en de rest op LOD2: **±40-60 MB geometrie** op een telefoon. Texturen zijn
 klein (pixelatlassen van 1024² en 512², samen ±40 MB in GPU met mipmaps), dus geen KTX2 nodig.
 
@@ -285,8 +266,9 @@ In de proef is dat te zien (`shots/2-derde-dag.png`, `3-eerste-dag.png`).
 
 - De scène wordt getekend op een resolutie waarvan de **korte kant ±450 spelpixels** is, met een **geheel** schalingsgetal
   `k = max(1, round(kortApparaatPx / doel))`. Het canvas wordt met `image-rendering: pixelated` opgeschaald.
+  Op aanraakschermen wordt naar boven afgerond (`ceil`), zodat een telefoon nooit meer pixels tekent dan de desktop.
   Voorbeelden: desktop 1920 × 1080 → k = 2 → 960 × 540; 1600 × 900 → 800 × 450; iPhone 390 × 844 @3 → k = 3 → 390 × 844;
-  Android 412 × 915 @2,6 → k = 2 → 536 × 1190 (dan doel 450 → k = 2, maar budget-laag kiest k = 3: 357 × 793).
+  Android 412 × 915 @2,6 → k = 3 → 357 × 793.
 - Doel per kwaliteitsstand: laag 360, midden 420, hoog 450, ultra 540. **Een telefoon tekent nooit meer pixels dan de desktop
   van dezelfde stand** (fout 3 uit inventaris 06).
 - Texturen: **16 texels per meter** op gevels, grond en voertuigen, 32 op gezichten; `NearestFilter` vergroten,
@@ -489,20 +471,15 @@ Maximaal 12 personen op LOD0 tegelijk (speler, gesprekspartner, missiefiguren, d
 Clips als JSON-sleutelbeelden per bot (rotaties, bekkenhoogte), in code geschreven (`wezens/clips.js`), afgespeeld met mengen
 (0,15 s) en twee lagen (benen / bovenlijf), zodat je kunt lopen en tegelijk dragen of telefoneren.
 
-| clip | duur / tempo | bijzonder |
-|---|---|---|
-| staan, ademen, rondkijken | 4 s lus | knipperen, gewicht verplaatsen |
-| lopen | 1,0 s per dubbele pas bij 2,0 m/s | tempo schaalt met snelheid, voeten op de grond (geen glijden: paslengte 1,0 m) |
-| rennen | 0,66 s bij 5,5 m/s | romp 8° voorover |
-| sprinten | 0,55 s bij 7,5 m/s | alleen met uithoudingsvermogen |
-| sluipen | 1,4 s bij 1,2 m/s | heup 0,15 lager |
-| instappen auto | 1,2 s | naar de deur (route), deur open, zitten, deur dicht; uitstappen 0,9 s; bij carjacken eerst trekken |
-| zitten | auto, bank, terras, bar | heup op de zitting, handen op stuur/knieën |
-| fietsen, scooter | tempo volgt snelheid | |
-| vechten | stoot L/R 0,35 s, trap 0,5 s, blokken, geraakt 0,3 s, neergaan 0,8 s, opstaan 1,2 s | treffermoment als gebeurtenis voor de vechtlogica |
-| dragen | twee handen (doos), één hand (tas, koffer) | bovenlijflaag |
-| werken | wrikken, slot kraken, telefoon, praten met gebaren, handen omhoog | |
-| emotes | de 9 bestaande (`stad-emote.js`) | |
+- **Staan**: ademen, rondkijken, knipperen, gewicht verplaatsen (4 s lus).
+- **Lopen** 1,0 s per dubbele pas bij 2,0 m/s (paslengte 1,0 m, tempo volgt de snelheid, voeten glijden niet); **rennen** 0,66 s bij
+  5,5 m/s (romp 8° voorover); **sprinten** 0,55 s bij 7,5 m/s (met uithoudingsvermogen); **sluipen** 1,4 s bij 1,2 m/s (heup 0,15 lager).
+- **Instappen** 1,2 s (route naar de deur, deur open, zitten, deur dicht; bij carjacken eerst trekken), **uitstappen** 0,9 s.
+- **Zitten** in auto, op bank, terras, bar; **fietsen** en **scooter** met tempo uit de snelheid.
+- **Vechten**: stoot links/rechts 0,35 s, trap 0,5 s, blokken, geraakt 0,3 s, neergaan 0,8 s, opstaan 1,2 s; het treffermoment
+  is een gebeurtenis voor de vechtlogica.
+- **Dragen** (bovenlijflaag): doos met twee handen, tas of koffer met één hand.
+- **Werken**: wrikken, slot kraken, telefoon, praten met gebaren, handen omhoog; plus de 9 bestaande emotes (`stad-emote.js`).
 
 Snelheden: lopen 2,0 m/s (stevig, sneller dan echt voor speelbaarheid), rennen 5,5, sprinten 7,5. Nu 5,2 / 9,5 bij een kleinere
 stad: met echte maten voelt 9,5 m/s als vliegen. Lange afstanden doe je met fiets, scooter, auto, tram of pont.
@@ -767,13 +744,11 @@ chunks 1, three.js render 2,5. De HUD mag samen niet meer dan 1 ms per beeld kos
 | SwiftShader-metingen misleiden | zeker | verkeerde conclusies | alleen calls, driehoeken, CPU en geheugen uit SwiftShader; GPU-tijd alleen van echte telefoons |
 
 ## 14. De technische proef
-`docs/revamp/ontwerp/proef-stad/index.html` gebruikt three.js r185 uit `public/stad/vendor` en laat zien:
-
-- een Amsterdamse grachtstraat (±50 panden uit de modulaire bouwdoos: trap-, hals-, klok- en lijstgevels, dagkanten, roeden,
-  stoepjes, hijsbalken, luifels), kade, boogbrug met lichtjes, iepen, lantaarns, paaltjes en fietsen (instanced);
-- Rotterdamse torens (128, 92 en 70 m) met vliesgevel en witte randen, en een havenkraan aan het eind van de gracht;
-- een hatchback van 4,05 × 1,78 × 1,48 m, geparkeerde auto's, en drie mensen van 1,68, 1,80 en 1,84 m;
-- het licht, de schaduw, de omgevingskaart, het water en de nabewerking van hoofdstuk 5, voor dag, gouden uur en nacht.
+`docs/revamp/ontwerp/proef-stad/index.html` (three.js r185 uit `public/stad/vendor`): een Amsterdamse grachtstraat van 160 m
+uit de bouwdoos (trap-, hals-, klok- en lijstgevels, dagkanten, roeden, stoepjes, hijsbalken, luifels), kade, boogbrug met
+lichtjes, iepen, lantaarns, paaltjes en fietsen (instanced), drie Rotterdamse torens (128, 92, 70 m) en een kraan aan het eind,
+een hatchback van 4,05 × 1,78 × 1,48 m, geparkeerde auto's, mensen van 1,68, 1,80 en 1,84 m, met licht, schaduw,
+omgevingskaart, water en nabewerking uit hoofdstuk 5 voor dag, gouden uur en nacht.
 
 Openen: `python3 -m http.server 3111 --bind 127.0.0.1` in de repo-root, dan
 `http://127.0.0.1:3111/docs/revamp/ontwerp/proef-stad/?cam=boven|derde|eerste&t=dag|avond|nacht`.

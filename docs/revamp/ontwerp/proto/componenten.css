@@ -60,7 +60,7 @@ img,svg{display:block;max-width:100%}
 .hud__waarde b{font-weight:600;font-size:15px}
 .hud__waarde small{font-size:12px;color:var(--tekst-3);white-space:nowrap}
 .hud__geld{flex:1 1 auto}
-.hud__geld b{color:var(--geld)}
+.hud__geld b{color:var(--zwart)}
 .hud__energie .meter{width:46px;margin-top:4px}
 .hud__gezocht .sterren{gap:1px}
 .hud__vak--bel{margin-left:auto;width:var(--raak);justify-content:center;padding:0;position:relative}
