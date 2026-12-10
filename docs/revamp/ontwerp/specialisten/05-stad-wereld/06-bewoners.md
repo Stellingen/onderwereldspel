@@ -19,8 +19,7 @@ Advies aan de hoofdontwerper van 05 (stadswereld). Gelezen: BRIEF, `00-koers.md`
 | 9 | *Pedestrian*, GTA Wiki, https://gta.wiki/w/Pedestrian, en *Breaking down GTA V's pedestrian dialogue system*, https://gamedeveloper.com/design/breaking-down-gta-v-s-pedestrian-dialogue-system-an-analysis-with-speculative-examples | Soorten per wijk en per uur (postbode 7-9 uur, straatrovers 's nachts), schuilen bij regen, filmen en bellen bij misdaad; zinnen per soort en situatie (groet, botsen, te dichtbij, wapen gezien) zonder plaatsnamen. |
 | 10 | *Passive festival data*, Stardew Valley wiki, https://stardewvalleywiki.com/Modding:Passive_Festival_data, en *The Passage of Time in Hyrule*, https://www.zeldadungeon.net/the-passage-of-time-in-hyrule/ | Een marktdag is een roosteroverschrijving met een eigen sleutel (`markt_za`). Personages met een eigen dagloop en een eigen probleem zijn de reden om terug te komen. |
 
-Samengevat: **gelaagd gedrag** (rooster → bezigheid → reactie), **gelaagd tekenen** (weinig duur, veel goedkoop), **plekken die
-het werk doen** in plaats van slimme hoofden, en **doelen** in plaats van dwalen.
+Kort: gelaagd gedrag (rooster → bezigheid → reactie), gelaagd tekenen, plekken die het werk doen, doelen in plaats van dwalen.
 
 ## 2. Toets
 
@@ -44,10 +43,8 @@ het werk doen** in plaats van slimme hoofden, en **doelen** in plaats van dwalen
    (koffiekar, snackkar, visboer, dobbelaar, racer, heler) zijn personages.
 3. Terrassen, duiven, wachtenden bij de tram ontbreken; de engine (§7.3) heeft trams en fietsers als verkeer, niemand regelt de mensen.
 4. Reacties: alleen bellen. Uitwijken, schrikken, filmen, opzij springen, schuilen bij regen ontbreken.
-5. Rico (straatracer, `stad-npc.js:51`) start de 6 races maar staat niet in §5.1. De 72 bekenden uit `stad-volk.js` verdwijnen,
-   terwijl band en gunsten (§5.3) wel blijven: zonder bekenden heeft de band geen dragers.
-6. Engine (§6.1) en karakter (§2.4) spreken elkaar tegen over LOD0: <15 m met 1 draw call per persoon, of <12 m met 3 draw calls.
-   12 personen × 3 = 36 van de 110 draw calls op een telefoon. Dat past niet.
+5. Rico (start de races) ontbreekt; de 72 bekenden verdwijnen terwijl band en gunsten (§5.3) blijven: de band heeft geen dragers.
+6. LOD0: engine §6.1 zegt <15 m en 1 draw call, karakter §2.4 <12 m en 3. 12 × 3 = 36 van de 110 draw calls op een telefoon.
 
 ## 3. Aanbevelingen
 
@@ -100,9 +97,8 @@ tick (oplossing voor inventaris 07 §4.3 punt 21).
 | Bekende of beroemde speler | 1 | 5,2 m | GROETEN, BOOG, foto (bestaand) | band, faam | afkoel 1,5-2,4 s (bestaand) |
 | Regen begint | n.v.t. | stad | 30% naar overkapping of deur, paraplu's (decor) | dichtheid × 0,6 | |
 
-**Filmen** is nieuw en het enige echte risico naast bellen: een filmer die 8 s ongestoord filmt, zet je 1 speluur op de lijst
-"herkend" (agenten zien je op 16 m i.p.v. 10 m) en komt in De Stadsbode (faam +2). Telefoon afpakken (`E`) stopt het, maar telt als
-straatmisdaad met ernst 2. Bellen blijft de bestaande formule; de 112-beller blijft tegen te houden.
+**Filmen** (nieuw): 8 s ongestoord gefilmd = 1 speluur "herkend" (agenten zien je op 16 m i.p.v. 10 m) en een bericht in De
+Stadsbode (faam +2). Telefoon afpakken (`E`) stopt het, maar is een straatmisdaad met ernst 2. Bellen blijft zoals het is.
 
 ### 3.4 Hoeveel in beeld en hoe de rest goedkoop is
 
@@ -156,10 +152,8 @@ voor het gewone blok, bron 10). **vr/za** avond Lichtkwartier en De Kaap ×1,5 m
 
 ### 3.6 Vaste personages: plek, rooster, reden om terug te komen
 
-Regel 1: **niemand met een functie is langer dan één dagdeel onbereikbaar**, en de telefoon (Contacten) zegt altijd waar iemand
-nu is ("Ron staat tot 14:00 op de markt, daarna achter Het Gat"). Een speluur is 10 minuten: wie moet wachten, haakt af.
-Regel 2: elk vast personage heeft **één ding dat per speldag verandert** (een vraag, een prijs, een gerucht). Dat is de reden om
-terug te komen; een vaste plek alleen is dat niet.
+Regel 1: **geen functie langer dan één dagdeel onbereikbaar**; Contacten zegt waar iemand nu is ("Ron staat tot 14:00 op de markt,
+daarna achter Het Gat"). Regel 2: elk vast personage heeft **één ding dat per speldag verandert** (vraag, prijs, gerucht).
 
 Twee lagen: **21 hoofdpersonages** (eigen gezicht, teksten, rooster) en **28 wijkfiguren** (agent en baas per wijk, 3 sjablonen,
 eigen naam en gezicht). Plus **42 buren** (3 per wijk, uit `stad-volk.js`, vaste zaad): gewone voorbijgangers in hun eigen wijk die
@@ -177,8 +171,8 @@ de band en de gunsten dragen.
 
 ### 3.8 Korte gesprekken die iets opleveren
 
-Vorm: 1-3 regels van de ander, **hooguit 3 keuzes + "Laat maar"** (past op een telefoon zonder scrollen). Elke keuze levert één
-ding: band, respect, tip, geld, korting of toegang. Per persoon per speldag één gesprek met opbrengst; daarna één losse zin.
+1-3 regels van de ander, **hooguit 3 keuzes + "Laat maar"** (telefoon zonder scrollen), elke keuze levert één ding (band, respect,
+tip, geld, korting, toegang). Eén gesprek met opbrengst per persoon per speldag, daarna een losse zin.
 
 | Wie | Keuze → opbrengst |
 |---|---|
@@ -189,8 +183,7 @@ ding: band, respect, tip, geld, korting of toegang. Per persoon per speldag éé
 | Rooie Ron | Verkopen; "Wat zoek je vandaag?" → dagvraag (soort spul +20%); Afdingen (Charisma) → +5% of hij is een uur chagrijnig (−5%) |
 | Wijkagent | Koffie drinken (dagklus) → band +5; Omkopen (bestaand); Doorlopen |
 | Bendelid | Intimideren (bestaand); Wegsturen in je eigen wijk → respect +3 |
-
-Kleding telt zichtbaar mee: naast een keuze staat een klein kledingicoon als je outfit de kans verhoogt of verlaagt.
+Kleding telt zichtbaar mee: een klein kledingicoon naast een keuze als je outfit de kans verhoogt of verlaagt.
 
 ### 3.9 Pseudocode van één tick
 
@@ -215,15 +208,12 @@ for (const n of pool.actief) {                      // 60 op telefoon midden
 | Meneer Kroon (HR) | houden | De Kroon 20-04; overdag "op afspraak" via telefoon | lijn D, Kroonklussen |
 | Rooie Ron | houden | Kanaalmarkt 07-14, busje achter Het Gat 15-01 | dagvraag, za betere prijs |
 | Ome Henk | houden | Molen De Hoop 09-21 | dure spullen en auto-onderdelen |
-| heler Het Contact | toevoegen (Oude Wim doet het) | Lichtkwartier 20-06 | dekt de nacht: samen 24 uur heling |
 | Ouwe Jaap | houden | viskraam Delfshaven 05-13, daarna vissen op de kade | visboek, geruchten naar geheimen |
 | Snelle Eddy | houden | De Vuurtoren 18-04 | dobbelen met dagplafond |
-| Luigi | houden | koffiekar Domplein 06-15 | ochtendspits, gerucht van de dag |
-| Ali | houden | snackkar Maasboulevard 16-03 | eten in de nacht, wedstrijdroddel |
+| Luigi / Ali | houden | koffiekar Domplein 06-15 / snackkar Maasboulevard 16-03 | gerucht van de dag / eten in de nacht, wedstrijdroddel |
 | Dirk | licht houden | bar Het Gat 16-02 | ontspannen; achterkamer na A8. Geen eigen gesprekken |
-| Fatima Bakkali | houden | Paleis van Justitie 09-17; daarbuiten telefoon +50% | borg, zittingen; tijd geeft een keuze |
-| Dokter Verbeek | houden | achterdeur Delfshaven 20-06 alleen | herstel zonder hitte; nachtritme maakt hem bijzonder |
-| Sanne, Pixel, Bram, Noor, Oude Wim | houden | Sanne garage Lombok 08-18; Pixel De Wolf 18-08 (slaapt overdag); Bram De Kooi 17-01; Noor Lichtkwartier 19-05; Wim Het Contact 14-06 | ronselen, kleine opdracht, crew-level |
+| Fatima / Verbeek | houden | Paleis van Justitie 09-17, daarbuiten telefoon +50% / achterdeur Delfshaven alleen 20-06 | borg; herstel zonder hitte |
+| Sanne, Pixel, Bram, Noor, Oude Wim | houden | Sanne garage Lombok 08-18; Pixel De Wolf 18-08 (slaapt overdag); Bram De Kooi 17-01; Noor Lichtkwartier 19-05; Wim Het Contact 14-06, ook heler 20-06 | ronselen, kleine opdracht, crew-level; Ron, Henk en Wim dekken samen 24 uur heling |
 | Mevrouw Bakx | houden | kledingzaak 09-18 | eerlijk outfit-advies, nieuwe collectie per week |
 | Van Gelder | samenvoegen tot functie | juwelier 10-18 (paneel) | alleen de reactie "zenuwachtig bij hitte" blijft |
 | 14 wijkagenten | sjabloon (streng, lui, omkoopbaar) | dienst 07-19 te voet op een ronde van 3-4 punten, koffie om 10:00 vast; nacht in de auto | band, omkopen, dagklus "koffie" |
@@ -231,17 +221,15 @@ for (const n of pool.actief) {                      // 60 op telefoon midden
 | Benny | houden na A3 | Domplein-bankje 12-20 | informant: 1 tip per speldag voor € |
 | Wout | schrappen na B3 | zit in De Bajes | bezoeken als je er zelf zit |
 | Rico | toevoegen | parkeerdek Maasboulevard 20-04 | start van de 6 straatraces |
-| Sjaak (muzikant) | decor, niet tellen | wisselt per speldag tussen 3 pleinen | fooi, verzoeknummer |
 
-Telling: 21 hoofdpersonages (16 bestaande + 5 crew, met Rico erbij en Van Gelder en Wout eraf) en 28 wijkfiguren = **49**.
+Telling: 21 hoofdpersonages (15 uit §5.1 + 5 crew + Rico; Van Gelder en Wout eraf) en 28 wijkfiguren = **49**.
 
 ## 5. Wat eruit kan en wat moet blijven
 
-**Eruit**: dwalen in vier richtingen; spawnen op 35-80 m in beeld; `ambient` met O(n²)-zoekwerk; praatjes boven hoofden elke 5-10 s
-(wordt 1 per 12 s binnen 16 m); het praatmenu met 9 keuzes; grappen over Amsterdammers en tips over de oude kaart; wijkalarm op
-echte tijd; zes van de 16 "soorten" (worden personages).
-**Blijven**: getuigenformule en beller tegenhouden; band, bekendheid, groeten en boog; `wallet/tough/call` per soort; emote-reacties;
-oma helpen; zakkenrollen en beroven op klusschaal (`roofRef`); de beroofde die later belt.
+**Eruit**: dwalen, spawnen in beeld, O(n²)-zoekwerk, praatjes elke 5-10 s (wordt 1 per 12 s binnen 16 m), menu met 9 keuzes,
+Amsterdam-grappen en oude-kaart-tips, wijkalarm op echte tijd, zes "soorten" die personages zijn, Van Gelder en Wout als personage.
+**Blijven**: getuigenformule en beller tegenhouden, band en bekendheid met groeten en boog, `wallet/tough/call`, emote-reacties,
+oma helpen, zakkenrollen en beroven op klusschaal (`roofRef`), de beroofde die later belt.
 
 ## 6. Vijf beslispunten
 

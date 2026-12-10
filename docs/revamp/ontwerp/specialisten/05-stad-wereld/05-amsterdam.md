@@ -12,38 +12,24 @@ overdrijven (scheve smalle panden, bruggetjes met lampjes, fietsen, woonboten) e
 **Leesbaar stadsbeeld volgens Lynch**: paden, randen, wijken, knooppunten, bakens. Wijken moeten van elkaar verschillen, water
 is de rand, en een baken staat bij een knooppunt. Amsterdam heeft dat van zichzelf: de ringen zijn paden, het IJ is de rand,
 het station en het plein zijn knooppunten, kerktorens zijn de bakens die je over de daken ziet.
-**De echte stad als maatlat** (voor verhoudingen, niet om na te tekenen):
-- Kavels aan de woongrachten waren 30 voet breed (±8,5 m); een gewoon pand is 2 tot 3 ramen breed, een dubbel huis 5.
-- De middelste woongracht is met ±28 m water (100 Amsterdamse voet) de breedste; de andere zijn smaller.
-- Volgorde van de gevels in de tijd: trapgevel (1600-1665), tuitgevel voor pakhuizen (1620-1720, luiken, halfronde ramen),
-  halsgevel (1640-1770), klokgevel (1660-1790), verhoogde kroonlijst (18e eeuw), lijstgevel (vooral 19e eeuw). De lijstgevel is
-  dus het meest voorkomend, de tuitgevel hoort bij de werkgrachten en bijna niet bij de rijke gracht.
-- Panden hellen bewust voorover (hijsen langs de gevel) en zakken scheef door rottende palen; hoekpanden het meest.
-- Paaltjes langs de stoeprand: roodbruin, ±1,35 m hoog in de oude versie, met drie kruisjes uit het stadswapen.
-- Bruggen: ±1.280 in de hele stad; ±80 in het centrum hebben 's avonds lampjes die de vorm van de boog volgen.
-- Woonboten: ±750 binnen de oude stadsgracht, in twee soorten: woonschip (oud vrachtschip) en woonark (gebouwd als huis).
-- Hoogbouw staat buiten het centrum in clusters: de zakenwijk heeft torens van 75 tot 105 m, de hoogste toren van de stad
-  is 150 m. Binnen de ringen is er een hoogtegrens; daar steken alleen kerktorens boven de daken uit.
-- Het station staat op kunstmatige eilanden in het IJ, met een overkapping van 40-45 m span en gratis ponten erachter.
-- De Jordaan heeft een eigen draaiing ten opzichte van de ringen (straten volgden oude sloten), gevelstenen, hofjes,
-  markten, en gedempte grachten die nu de drukke straten zijn.
-- Het paleis is van gele zandsteen die donker verweerd is, met een groot beeld bovenop de achtergevel.
+**De echte stad als maatlat** (voor verhoudingen, niet om na te tekenen): kavels aan de woongrachten waren 30 voet (±8,5 m),
+een gewoon pand is 2-3 ramen breed, een dubbel huis 5. De middelste woongracht is met ±28 m water de breedste. Gevels in de tijd:
+trapgevel (1600-1665), tuitgevel voor pakhuizen (1620-1720, luiken), halsgevel (1640-1770), klokgevel (1660-1790), verhoogde
+kroonlijst (18e eeuw), lijstgevel (19e eeuw, het meest voorkomend); de tuitgevel hoort bij de werkgrachten. Panden hellen bewust
+voorover (hijsen) en zakken scheef door rottende palen, hoekpanden het meest. Paaltjes roodbruin met drie kruisjes. ±80 bruggen in
+het centrum hebben lampjes die de boog volgen. ±750 woonboten binnen de oude stadsgracht: woonschip en woonark. Hoogbouw staat in
+clusters buiten het centrum (zakenwijk 75-105 m); binnen de ringen steken alleen kerktorens boven de daken. Het station staat op
+eilanden in het IJ met een kap van 40-45 m span en ponten erachter. De Jordaan draait anders dan de ringen, heeft gevelstenen,
+hofjes, markten en gedempte grachten. Het paleis is van gele, donker verweerde zandsteen met een groot beeld bovenop.
 
-**Bronnen**
-1. Garbut over Los Santos, "I'd never want to rebuild a city": https://www.dualshockers.com/grand-theft-auto-vs-art-director-on-creating-los-santos-id-never-want-to-rebuild-a-city/
-2. Realism and legibility in open world level design (Lynch toegepast): https://gamedeveloper.com/design/realism-and-legibility-in-open-world-level-design
-3. Keizersgracht (breedte, kavels, bruggen): https://en.wikipedia.org/wiki/Keizersgracht
-4. Grachtenmuseum, de grachten en hun functie: https://grachten.museum/en/the-most-important-canals/
-5. Grachtenmuseum, gevels per periode: https://grachten.museum/en/?p=5673
-6. Grachtenmuseum, wonen op het water: https://grachten.museum/en/living-on-water/
-7. Waarom grachtenpanden smal en scheef zijn: https://dutchreview.com/culture/dutchness/amsterdam-canal-houses/
-8. Amsterdammertje: https://en.wikipedia.org/wiki/Amsterdammertje
-9. Bruggen en bruglampjes: https://www.dutchamsterdam.nl/166-amsterdam-bridges
-10. Centraal Station: https://en.wikipedia.org/wiki/Amsterdam_Centraal_station
-11. Jordaan: https://en.wikipedia.org/wiki/Jordaan
-12. Hoogste gebouwen en hoogtegrens: https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Amsterdam
-13. Paleis op de Dam: https://www.wikiwand.com/en/articles/Dam_Palace
-14. Amsterdamse School: https://theculturetrip.com/europe/the-netherlands/articles/a-brief-history-of-amsterdamse-schools-architecture/
+**Bronnen**: [Garbut over Los Santos](https://www.dualshockers.com/grand-theft-auto-vs-art-director-on-creating-los-santos-id-never-want-to-rebuild-a-city/) ·
+[Realism and legibility in open world level design](https://gamedeveloper.com/design/realism-and-legibility-in-open-world-level-design) ·
+[Keizersgracht](https://en.wikipedia.org/wiki/Keizersgracht) · [Grachtenmuseum, de grachten](https://grachten.museum/en/the-most-important-canals/) ·
+[Grachtenmuseum, gevels](https://grachten.museum/en/?p=5673) · [Grachtenmuseum, wonen op het water](https://grachten.museum/en/living-on-water/) ·
+[Waarom grachtenpanden scheef zijn](https://dutchreview.com/culture/dutchness/amsterdam-canal-houses/) · [Amsterdammertje](https://en.wikipedia.org/wiki/Amsterdammertje) ·
+[Bruggen en bruglampjes](https://www.dutchamsterdam.nl/166-amsterdam-bridges) · [Centraal Station](https://en.wikipedia.org/wiki/Amsterdam_Centraal_station) ·
+[Jordaan](https://en.wikipedia.org/wiki/Jordaan) · [Hoogste gebouwen](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Amsterdam) ·
+[Paleis op de Dam](https://www.wikiwand.com/en/articles/Dam_Palace) · [Amsterdamse School](https://theculturetrip.com/europe/the-netherlands/articles/a-brief-history-of-amsterdamse-schools-architecture/)
 
 ## 2. Toets
 
