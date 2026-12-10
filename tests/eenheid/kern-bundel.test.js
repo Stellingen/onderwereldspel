@@ -4,7 +4,7 @@
 //  - plakken zonder iets weg te laten, kop per bestand, hash in de naam, regelkaart terug naar bestand en regel;
 //  - een syntaxfout of @import houdt de bundel tegen, met bestand en regel; 'use strict' geeft een waarschuwing;
 //  - kern en klik draaien in een vm met een kaal document zonder ReferenceError en zetten geen andere globals dan OW, S, T, MG;
-//  - het sjabloon van /game: alleen scripts met src, geen inline script, niets van /js/ of /css/, zes verzoeken.
+//  - het sjabloon van /game: alleen scripts met src, geen inline script, niets van /js/ of /css/, zeven verzoeken.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -130,7 +130,7 @@ test('sjabloon: vaste plekken bij het maken, NONCE en OPSTART per verzoek, JSON 
   assert.notEqual(appVer(b, ['x']), appVer(b, ['y']));
 });
 
-test('public/klik/game.html: strikt, zes verzoeken, niets van het verhaal', () => {
+test('public/klik/game.html: strikt, zeven verzoeken, niets van het verhaal', () => {
   const html = fs.readFileSync(path.join(ROOT, 'public', 'klik', 'game.html'), 'utf8');
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   for (const [, attr, inhoud] of scripts) {
@@ -144,7 +144,7 @@ test('public/klik/game.html: strikt, zes verzoeken, niets van het verhaal', () =
   const verzoeken = [
     ...html.matchAll(/<script\b[^>]*\ssrc="/g), ...html.matchAll(/<link rel="stylesheet"/g), ...html.matchAll(/<link rel="preload"/g)
   ].length;
-  assert.equal(verzoeken + 1, 6, 'HTML, 2 scripts, 1 stylesheet, 2 fonts');
+  assert.equal(verzoeken + 1, 7, 'HTML, 2 scripts, 1 stylesheet, 3 fonts');
   for (const m of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)) {
     const css = fs.readFileSync(path.join(ROOT, 'public', 'klik', 'src', 'css', '01-fonts.css'), 'utf8');
     assert.ok(css.includes(`url(${m[1]})`), `${m[1]} staat precies zo in 01-fonts.css (anders twee keer geladen)`);
