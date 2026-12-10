@@ -31,6 +31,7 @@
   "klik": {
     "js": [
       "public/klik/src/ui/",
+      "public/klik/src/teksten/",
       "public/klik/src/paginas/",
       "public/klik/src/kern/proef.js",
       "public/klik/src/kern/start.js"
