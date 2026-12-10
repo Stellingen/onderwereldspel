@@ -279,7 +279,7 @@ test('controle weigert elke ongeldige waarde en noemt het pad', () => {
   assert.equal({}.vies, undefined);
 });
 
-test('elke combinatie die de controle doorlaat is volledig en geldig (5.000 stuks rommel)', () => {
+test('elke combinatie die de controle doorlaat is volledig en geldig (5.000 rommel, 3.000 bijna-geldig)', () => {
   const r = P.stroom('rommel');
   let doorgelaten = 0;
   for (let i = 0; i < 5000; i++) {
@@ -294,9 +294,19 @@ test('elke combinatie die de controle doorlaat is volledig en geldig (5.000 stuk
       assert.deepEqual(c.persoon, x);
     }
   }
-  // Ook alles wat volledig geldig is gemaakt moet erdoor; rommel met alleen geldige velden komt voor.
-  assert.ok(doorgelaten >= 0);
-  for (let i = 0; i < 500; i++) assert.equal(P.controle(kloon(P.willekeurig('door' + i))).ok, true);
+  // Bijna-geldige invoer: een geldig persoon met 1 tot 3 velden op een andere toegestane waarde. Een deel gaat erdoor
+  // (en moet dan volledig en geldig zijn), een deel niet (kapsel en textuur passen niet, preset klopt niet meer).
+  for (let i = 0; i < 3000; i++) {
+    const x = kloon(P.willekeurig('door' + i));
+    for (let j = 0, n = 1 + Math.floor(r() * 3); j < n; j++) {
+      const v = P.VELDEN[Math.floor(r() * P.VELDEN.length)];
+      setPad(x, v.pad, v.waarden[Math.floor(r() * v.waarden.length)]);
+    }
+    const c = P.controle(x);
+    if (c.ok) { doorgelaten++; assert.deepEqual(isVolledigEnGeldig(x), [], 'bijna-geldig ' + i); }
+    else assert.ok(c.fouten.length > 0);
+  }
+  assert.ok(doorgelaten > 500, 'doorgelaten: ' + doorgelaten);
 });
 
 test('preset volgt uit de onderdelen; een losse keuze maakt het gezicht eigen', () => {
