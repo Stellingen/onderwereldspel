@@ -1,9 +1,8 @@
 # 03-ui · 05 Iconen en illustratie
 
-Specialist iconen en illustratie voor het klikspel en de website. Gelezen: BRIEF, koers, ontwerp 08 §3 en §7.2,
-het prototype (`proto/iconen.svg`, `beeld.svg`, `maakbeeld.js`, `tokens.css`, `proto.js`, de shots), de schermen in
-`/tmp/claude-0/tour/shots` en `/tmp/claude-0/lp-shots`, en de code (`public/js/ui.js`, `icons.js`, `covers.js`,
-`gunart.js`, `pages/bezit.js`). Concept-ontwerp `03-ui-ux.md` staat er nog niet; ik toets daarom het prototype.
+Gelezen: BRIEF, koers, ontwerp 08 §3 en §7.2, het prototype (`proto/`, met shots), de schermen in `/tmp/claude-0/tour/shots`
+en `lp-shots`, en `public/js/ui.js`, `icons.js`, `covers.js`, `gunart.js`, `pages/bezit.js`. `03-ui-ux.md` bestaat nog niet:
+ik toets het prototype. De lengte boven 220 regels komt van de drie gevraagde SVG-voorbeelden.
 
 ## 1. Beste praktijk, toegespitst op dit spel
 
@@ -110,7 +109,7 @@ het prototype (`proto/iconen.svg`, `beeld.svg`, `maakbeeld.js`, `tokens.css`, `p
   `mix-blend-mode` en geen live `feTurbulence` in het spel.
 
 ```js
-// eenmalig bij start; resultaat ook in localStorage zetten (try/catch)
+// eenmalig bij start; de URL in een variabele bewaren
 function korrelTegel(n=128){const c=new OffscreenCanvas(n,n),x=c.getContext('2d'),d=x.createImageData(n,n);
   let s=7;for(let i=0;i<d.data.length;i+=4){s=s*16807%2147483647;const v=s&1?255:0;d.data.set([v,v,v,(s>>8)%40],i)}
   x.putImageData(d,0,0);return c.convertToBlob().then(URL.createObjectURL)}
@@ -319,8 +318,8 @@ bouwdoos, lucht-variabelen); de tekenrichting van het personage; de spelillustra
 - game-icons.net, about (CC BY 3.0, naamsvermelding): https://game-icons.net/about.html
 - Cloud Four, SVG icon stress test: https://cloudfour.com/thinks/svg-icon-stress-test
 - Sara Soueidan, Accessible icon buttons: https://sarasoueidan.com/blog/accessible-icon-buttons/
-- CSS-Tricks, Grainy gradients: https://css-tricks.com/grainy-gradients/
-- MDN, feTurbulence: https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feTurbulence
-- PC Gamer, Why less is more when it comes to Firewatch's trees (GDC 2016): https://www.pcgamer.com/why-less-is-more-when-it-comes-to-firewatchs-beautiful-trees/
-- Construct, Game art: hue shifting: https://www.construct.net/en/tutorials/game-art-hue-shifting-965
+- CSS-Tricks, Grainy gradients: https://css-tricks.com/?p=351302
+- MDN, feTurbulence: https://developer.mozilla.org/en-US/web/svg/element/feturbulence/
+- PC Gamer, Why less is more when it comes to Firewatch's trees (GDC 2016): https://www.pcgamer.com/uk/why-less-is-more-when-it-comes-to-firewatchs-beautiful-trees/
+- Construct, Game art: hue shifting: https://construct.net/fr/tutorials/game-art-hue-shifting-965
 - George Francis, A generative SVG starter kit: https://dev.to/georgedoescode/a-generative-svg-starter-kit-5cm1
