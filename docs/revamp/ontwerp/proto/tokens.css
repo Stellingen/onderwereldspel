@@ -1,0 +1,124 @@
+/* Onderwereld, ontwerp 03: tokens ("Gracht bij avond").
+   Eén bron voor kleur, letter, maat, hoek, schaduw en beweging. Klikspel, stad-HUD en website lezen dit bestand.
+   Nacht is standaard; Dag via <html data-thema="dag">. Systeemvoorkeur alleen als de speler niets koos. */
+
+@font-face{font-family:"Bitter";font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/bitter-latin-600-800.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:900;font-display:swap;src:url(fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
+/* terugval met dezelfde breedte, zodat er niets verspringt als de letter later binnenkomt */
+@font-face{font-family:"Bitter-fb";src:local("Georgia"),local("DejaVu Serif");size-adjust:98%}
+@font-face{font-family:"Schibsted-fb";src:local("Arial"),local("Liberation Sans"),local("Roboto");size-adjust:103.9%}
+
+:root{
+  /* ---- basis: nacht ---- */
+  --bg:#0E161B;          /* gracht bij nacht: pagina */
+  --bg-diep:#0A1115;     /* onder vensters, tabbalk */
+  --vlak:#152129;        /* kaarten */
+  --vlak-2:#1C2B35;      /* verhoogd: invoer, hover, rijen */
+  --vlak-3:#243642;      /* actief, geselecteerd */
+  --lijn:#2A3B47;
+  --lijn-sterk:#3A4F5C;
+  --lijn-invoer:#5F7683;  /* rand van invoervelden en schakelaars: minstens 3:1 */
+  --tekst:#EEF0EA;
+  --tekst-2:#AAB7BC;
+  --tekst-3:#82929A;     /* alleen vanaf 13px en niet voor iets wat je moet lezen om te kunnen spelen */
+
+  /* ---- merk ---- */
+  --messing:#E9B949;     /* hoofdactie, rang, voortgang */
+  --messing-licht:#F6D27A;
+  --messing-diep:#A97A22;
+  --op-messing:#1D1505;
+  --messing-tekst:#E9B949; /* messing als tekstkleur */
+  --gracht:#2E6B58;      /* deuren en luiken: merkgroen voor vlakken, nooit voor tekst op donker */
+  --gracht-licht:#4E9C80;
+
+  /* ---- betekenis ---- */
+  --geld:#62CC94;        /* wit geld, winst */
+  --zwart:#B3A3F0;       /* zwart geld */
+  --bank:#86BFE8;
+  --energie:#5BB8F0;
+  --gezond:#62CC94;
+  --gezocht:#F2605C;     /* sirene, verlies, gevaar */
+  --let-op:#F39A4B;      /* waarschuwing (zelden) */
+  --vip:#8EC9DD;
+  --hr:#E7C873;          /* High roller: goud op fluweel */
+  --hr-vlak:#2A1A3A;     /* fluweel */
+  --hr-vlak-2:#3A2550;
+
+  /* zeldzaamheid (gelijk aan wapenskins) */
+  --z-gewoon:#AAB7BC; --z-ongewoon:#62CC94; --z-zeldzaam:#5BB8F0; --z-episch:#B88CF5; --z-legendarisch:#F0B648;
+
+  /* doorschijnende tinten voor achtergronden van chips en meters */
+  --tint-messing:rgba(233,185,73,.14);
+  --tint-geld:rgba(98,204,148,.14);
+  --tint-gezocht:rgba(242,96,92,.15);
+  --tint-energie:rgba(91,184,240,.14);
+  --tint-zwart:rgba(179,163,240,.14);
+
+  /* ---- letters ---- */
+  --f-kop:"Bitter","Bitter-fb",Georgia,serif;
+  --f-tekst:"Schibsted Grotesk","Schibsted-fb",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-logo:"Big Shoulders Display","Arial Narrow",sans-serif;
+  /* schaal (ratio ±1,25), regelhoogte in px-veelvoud van 4 */
+  --t-xs:12px;  --l-xs:16px;   /* meta, nooit belangrijk */
+  --t-s:13.5px; --l-s:20px;    /* tweede regel, labels */
+  --t-m:15px;   --l-m:22px;    /* lopende tekst */
+  --t-l:18px;   --l-l:24px;    /* kaarttitel klein, grote knop */
+  --t-xl:22px;  --l-xl:28px;   /* kaarttitel */
+  --t-2xl:28px; --l-2xl:32px;  /* paginatitel */
+  --t-3xl:40px; --l-3xl:44px;  /* groot getal */
+  --t-4xl:56px; --l-4xl:56px;  /* heldengetal, alleen desktop */
+
+  /* ---- maat ---- */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
+  --raak:44px;           /* minimaal raakdoel */
+  --hud-h:60px;          /* hoofdbalk telefoon */
+  --tabbalk-h:64px;
+  --zijbalk-b:244px;
+  --inhoud-max:1120px;
+
+  /* ---- hoeken: groter naarmate het object groter is ---- */
+  --r-xs:4px; --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:22px; --r-rond:999px;
+
+  /* ---- schaduw: licht valt van linksboven, net als in de illustraties ---- */
+  --rand-licht:inset 0 1px 0 rgba(255,255,255,.055);
+  --schaduw-1:0 1px 1px rgba(0,0,0,.30),0 2px 6px -1px rgba(0,0,0,.30);
+  --schaduw-2:0 2px 3px rgba(0,0,0,.28),0 10px 24px -6px rgba(0,0,0,.45);
+  --schaduw-3:0 4px 8px rgba(0,0,0,.30),0 24px 56px -12px rgba(0,0,0,.60);
+  --focus:0 0 0 2px var(--bg),0 0 0 4px var(--messing-licht);
+
+  /* ---- beweging ---- */
+  --d-snel:120ms; --d-mid:200ms; --d-traag:320ms;
+  --e-uit:cubic-bezier(.2,.8,.2,1);       /* iets verschijnt */
+  --e-in:cubic-bezier(.4,0,1,1);          /* iets verdwijnt */
+  --e-veer:cubic-bezier(.34,1.4,.5,1);    /* beloning, alleen kleine dingen */
+
+  color-scheme:dark;
+}
+
+/* ---- Dag ---- */
+:root[data-thema="dag"]{
+  --bg:#E9EEEC; --bg-diep:#DCE3E0; --vlak:#FFFFFF; --vlak-2:#F3F6F4; --vlak-3:#E4EBE8;
+  --lijn:#D3DCD8; --lijn-sterk:#B7C4BF;
+  --tekst:#13212A; --tekst-2:#43555E; --tekst-3:#56666E; --lijn-invoer:#7F8F96;
+  --messing:#E2AA33; --messing-licht:#F0C665; --messing-diep:#8A5F10; --op-messing:#1D1505; --messing-tekst:#835A0C;
+  --geld:#1C7A4B; --zwart:#5B47B8; --bank:#1F66A0; --energie:#17699F; --gezond:#1C7A4B;
+  --gezocht:#BF2D2A; --let-op:#A8520D; --vip:#1F6E89; --hr:#8A6412; --hr-vlak:#F6EEDC; --hr-vlak-2:#EFE2C4;
+  --z-gewoon:#5E6F77; --z-ongewoon:#1C7A4B; --z-zeldzaam:#17699F; --z-episch:#7A45C9; --z-legendarisch:#9A6300;
+  --tint-messing:rgba(226,170,51,.18); --tint-geld:rgba(28,122,75,.10); --tint-gezocht:rgba(191,45,42,.10);
+  --tint-energie:rgba(23,105,159,.10); --tint-zwart:rgba(91,71,184,.10);
+  --rand-licht:inset 0 1px 0 rgba(255,255,255,.9);
+  --schaduw-1:0 1px 1px rgba(19,33,42,.06),0 2px 6px -1px rgba(19,33,42,.10);
+  --schaduw-2:0 2px 3px rgba(19,33,42,.06),0 10px 24px -6px rgba(19,33,42,.18);
+  --schaduw-3:0 4px 8px rgba(19,33,42,.08),0 24px 56px -12px rgba(19,33,42,.30);
+  color-scheme:light;
+}
+
+/* tekstgrootte als instelling (Jij > Instellingen): alles schaalt mee omdat de schaal in px-tokens staat */
+:root[data-tekst="groot"]{--t-xs:13px;--l-xs:18px;--t-s:15px;--l-s:22px;--t-m:17px;--l-m:24px;--t-l:20px;--l-l:28px}
+
+@media (prefers-reduced-motion:reduce){
+  :root{--d-snel:0ms;--d-mid:0ms;--d-traag:0ms}
+}
+:root[data-beweging="weinig"]{--d-snel:0ms;--d-mid:0ms;--d-traag:0ms}
