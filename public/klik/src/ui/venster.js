@@ -52,13 +52,13 @@
     d.setAttribute('aria-labelledby', id + '-t');
     if (o.uitleg) d.setAttribute('aria-describedby', id + '-u');
     const knoppen = o.knoppen || [];
-    d.innerHTML = h`<div class="blad__kop">
+    OW.morph(d, h`<div class="blad__kop">
         <div class="blad__titels"><h2 id="${id}-t" tabindex="-1">${o.titel || ''}</h2>${o.uitleg ? h`<p id="${id}-u" class="blad__uitleg">${o.uitleg}</p>` : ''}</div>
         ${o.kop || ''}
         ${vorm === 'moment' ? '' : h`<button type="button" class="knop knop--stil knop--icoon" data-sluit aria-label="Sluiten">${ico('kruis')}</button>`}
       </div>
       <div class="blad__inhoud"></div>
-      ${knoppen.length ? h`<div class="blad__voet">${knoppen.map((k, i) => h`<button type="button" class="knop${k.soort ? ' knop--' + k.soort : ''}${vorm === 'moment' ? ' knop--groot' : ''}" data-knop="${i}"${k.actie ? h` data-actie="${k.actie}" data-arg="${k.arg || ''}"` : ''}>${k.tekst}</button>`)}</div>` : ''}`.html;
+      ${knoppen.length ? h`<div class="blad__voet">${knoppen.map((k, i) => h`<button type="button" class="knop${k.soort ? ' knop--' + k.soort : ''}${vorm === 'moment' ? ' knop--groot' : ''}" data-knop="${i}"${k.actie ? h` data-actie="${k.actie}" data-arg="${k.arg || ''}"` : ''}>${k.tekst}</button>`)}</div>` : ''}`.html);
     const doos = d.querySelector('.blad__inhoud');
     const inh = o.inhoud;
     if (typeof inh === 'function') inh(doos);
@@ -129,12 +129,12 @@
     return venster({
       vorm: 'moment', titel: m.titel, opener: m.opener,
       inhoud: doos => {
-        doos.innerHTML = h`<div class="moment">
+        OW.morph(doos, h`<div class="moment">
           <p class="moment__kop">${m.kop || ''}</p>
           <canvas class="moment__persoon" width="1" height="1" aria-hidden="true"></canvas>
           ${m.tekst ? h`<p class="moment__tekst">${m.tekst}</p>` : ''}
           ${m.beloning ? h`<p class="moment__beloning">${m.beloning}</p>` : ''}
-        </div>`.html;
+        </div>`.html);
         const doek = doos.querySelector('canvas');
         if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(doek, { beeld: 'heel', maat: 260 });
         else doek.hidden = true;

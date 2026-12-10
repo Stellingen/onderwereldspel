@@ -16,15 +16,9 @@
  *
  * Draait in Node (tests) en in de browser (bundel kern, na gedeeld/regels/). Geen DOM, geen klok: nu komt van buiten.
  */
-(function (wortel, maak) {
+(function (wortel) {
   'use strict';
-  const inNode = typeof module === 'object' && module && module.exports;
-  const rangen = inNode ? require('../../../../gedeeld/regels/rangen.js') : (wortel.OW && wortel.OW.regels && wortel.OW.regels.rangen);
-  if (!rangen || !rangen.RANGEN) throw new Error('doel.js: laad eerst gedeeld/regels/rangen.js');
-  const mod = maak(rangen);
-  if (inNode) module.exports = mod;
-  else { wortel.OW = wortel.OW || {}; wortel.OW.doel = mod; }
-})(typeof globalThis === 'object' ? globalThis : this, function (rangen) {
+  function maak(rangen) {
   'use strict';
   const PRIO = Object.freeze({ mo: 5, vast: 10, kas: 20, dagdoel: 30, promotie: 40, klus: 50, aankoop: 60, rang: 90 });
   const R = rangen.RANGEN;
@@ -99,4 +93,12 @@
   }
 
   return { volgend, meld, PRIO, rangDoel };
-});
+  }
+
+  const inNode = typeof module === 'object' && module && module.exports;
+  const rangen = inNode ? require('../../../../gedeeld/regels/rangen.js') : (wortel.OW && wortel.OW.regels && wortel.OW.regels.rangen);
+  if (!rangen || !rangen.RANGEN) throw new Error('doel.js: laad eerst gedeeld/regels/rangen.js');
+  const mod = maak(rangen);
+  if (inNode) module.exports = mod;
+  else { wortel.OW = wortel.OW || {}; wortel.OW.doel = mod; }
+})(globalThis);

@@ -20,16 +20,9 @@
  *
  * Draait in Node (tests) en in de browser (bundel kern, na gedeeld/teksten/regels.js). Geen DOM.
  */
-(function (wortel, maak) {
+(function (wortel) {
   'use strict';
-  const regels = (typeof module === 'object' && module && module.exports)
-    ? require('../../../../gedeeld/teksten/regels.js')
-    : (wortel.OW && wortel.OW.tekstregels);
-  if (!regels || typeof regels.bedrag !== 'function') throw new Error('geld.js: laad eerst gedeeld/teksten/regels.js');
-  const mod = maak(regels);
-  if (typeof module === 'object' && module && module.exports) module.exports = mod;
-  else { wortel.OW = wortel.OW || {}; wortel.OW.geld = mod; }
-})(typeof globalThis === 'object' ? globalThis : this, function (R) {
+  function maak(R) {
   'use strict';
   const NB = R.NBSP, MIN = R.MIN;
 
@@ -109,4 +102,13 @@
   }
 
   return { tekst, html, euro, procent, kort: (e, soort) => kort(Math.abs(Math.round(getal(e))), soort || 'gewoon') };
-});
+  }
+
+  const regels = (typeof module === 'object' && module && module.exports)
+    ? require('../../../../gedeeld/teksten/regels.js')
+    : (wortel.OW && wortel.OW.tekstregels);
+  if (!regels || typeof regels.bedrag !== 'function') throw new Error('geld.js: laad eerst gedeeld/teksten/regels.js');
+  const mod = maak(regels);
+  if (typeof module === 'object' && module && module.exports) module.exports = mod;
+  else { wortel.OW = wortel.OW || {}; wortel.OW.geld = mod; }
+})(globalThis);
