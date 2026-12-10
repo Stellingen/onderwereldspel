@@ -1,0 +1,25 @@
+/* De opbouw van de pagina (ontwerp 03 §3.2 en §3.3): telefoon één kolom met HUD bovenaan en tabbalk onderin;
+   vanaf 1024 px zijbalk van 244 px en de HUD over de volle breedte van de kolom. */
+@layer schil{
+.app{min-block-size:100vh;min-block-size:100dvh}
+.app__kolom{min-inline-size:0;display:flex;flex-direction:column}
+.app__hoofd{flex:1;min-inline-size:0;padding:var(--s-4) var(--s-4) calc(var(--tabbalk-h) + var(--s-8) + env(safe-area-inset-bottom,0px))}
+.app__hoofd>*{max-inline-size:var(--inhoud-max);margin-inline:auto}
+/* de pagina krijgt de focus bij een paginawissel (kern/router.js); de kop eronder toont waar je bent */
+.app__hoofd:focus{outline:none}
+.app__hoofd:focus-visible{box-shadow:none}
+.app__onderdelen{padding:var(--s-2) var(--s-4) 0}
+.app__onderdelen>*{max-inline-size:var(--inhoud-max);margin-inline:auto}
+.app__onderdelen .tabs{margin-block-end:0}
+
+.naar-inhoud{position:fixed;inset-inline-start:var(--s-3);inset-block-start:var(--s-3);z-index:var(--stapel-opstart);
+  padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--vlak-3);color:var(--tekst);font-weight:var(--g-half);
+  text-decoration:none;transform:translateY(-200%);transition:transform var(--d-snel) var(--e-std)}
+.naar-inhoud:focus-visible{transform:none}
+
+@media (width >= 1024px){
+  .app{display:grid;grid-template-columns:var(--zijbalk-b) minmax(0,1fr)}
+  .app__hoofd{padding:var(--s-6) var(--s-8) var(--s-12)}
+  .app__onderdelen{padding:var(--s-4) var(--s-8) 0}
+}
+}

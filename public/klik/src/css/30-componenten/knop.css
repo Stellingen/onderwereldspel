@@ -1,0 +1,44 @@
+/* Knoppen (ontwerp 03 §5). Messing is de enige kleur die zegt: druk hier; één hoofdknop per scherm of blad.
+   Indrukken met transform; de hoofdknop heeft een donkere onderrand van 3 px die bij indrukken 1 px wordt. */
+@layer componenten{
+.knop{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:var(--raak);padding:0 18px;border-radius:var(--r-m);
+  font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-s);text-decoration:none;white-space:nowrap;user-select:none;position:relative;
+  transition:transform var(--d-druk) var(--e-std);
+  background:var(--vlak-2);color:var(--tekst);border:1px solid var(--lijn-sterk);box-shadow:var(--rand-licht),var(--schaduw-1)}
+.knop:hover{background:var(--vlak-3)}
+.knop:active{transform:translateY(1px) scale(.98)}
+.knop:focus-visible{box-shadow:var(--focus)}
+.knop--hoofd{background:linear-gradient(180deg,var(--messing-licht),var(--messing) 55%);color:var(--op-messing);border:0;padding-block-end:3px;
+  box-shadow:inset 0 1px 0 color-mix(in oklab,var(--messing-licht) 60%,transparent),inset 0 -3px 0 var(--messing-diep),var(--schaduw-1)}
+.knop--hoofd:hover{background:linear-gradient(180deg,var(--messing-licht),var(--messing-licht) 60%)}
+.knop--hoofd:active{box-shadow:inset 0 -1px 0 var(--messing-diep);padding-block-end:1px}
+.knop--hoofd:focus-visible{box-shadow:inset 0 -3px 0 var(--messing-diep),var(--focus)}
+.knop--stil{background:transparent;border-color:transparent;box-shadow:none;color:var(--tekst-2)}
+.knop--stil:hover{background:var(--vlak-2);color:var(--tekst)}
+.knop--gevaar{background:var(--tint-gezocht);border-color:color-mix(in oklab,var(--gezocht) 45%,transparent);color:var(--gezocht)}
+.knop--geld{background:var(--tint-geld);border-color:color-mix(in oklab,var(--geld) 40%,transparent);color:var(--geld)}
+.knop--groot{min-block-size:52px;font-size:var(--t-l);padding:0 24px}
+.knop--klein{min-block-size:36px;padding:0 14px;font-size:var(--t-s);border-radius:10px}
+.knop--klein::after{content:"";position:absolute;inset:-4px}   /* raakvlak blijft 44 px */
+.knop--icoon{inline-size:var(--raak);padding:0}
+.knop--breed{inline-size:100%}
+.knop[disabled],.knop[aria-disabled="true"]{background:var(--vlak);color:var(--tekst-2);border-color:var(--lijn);box-shadow:none;cursor:not-allowed;transform:none}
+/* bezig (kern/actie.js zet aria-busy in dezelfde handler): na 400 ms een draaier in de knop */
+:where([aria-busy="true"]){opacity:.72;cursor:progress}
+.knop.is-bezig{cursor:progress}
+.knop[aria-busy="true"]::before,.knop.is-bezig::before{content:"";position:absolute;inline-size:18px;block-size:18px;inset-block-start:calc(50% - 9px);
+  inset-inline-start:calc(50% - 9px);border-radius:50%;border:2px solid var(--tekst-2);border-inline-color:transparent;opacity:0;
+  animation:knop-draai .8s linear infinite,knop-laat 1ms linear 400ms forwards}
+.knop.is-bezig{color:transparent}
+.knop--hoofd[aria-busy="true"]::before,.knop--hoofd.is-bezig::before{border-block-color:var(--op-messing)}
+@keyframes knop-draai{to{transform:rotate(1turn)}}
+@keyframes knop-laat{to{opacity:1}}
+.knoppen{display:flex;gap:var(--s-2);flex-wrap:wrap}
+.knoppen--vol>.knop{flex:1 1 0;min-inline-size:0}
+@media (width < 640px){.knop--groot{padding:0 var(--s-4)}}
+/* het vraagteken achter een begrip (ui/uitleg.js) */
+.vraag{position:relative;display:inline-grid;place-items:center;inline-size:24px;block-size:24px;border-radius:50%;vertical-align:middle;
+  background:var(--vlak-3);color:var(--tekst-2);font-size:var(--t-xs);font-weight:var(--g-half)}
+.vraag::after{content:"";position:absolute;inset:-10px}
+.vraag:hover{color:var(--tekst)}
+}

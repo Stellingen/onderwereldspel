@@ -1,0 +1,7 @@
+/* Tellers: aftellen (kern/klok.js) en oplopend geld (ui/teller.js). Tabelcijfers, nooit afbreken. */
+@layer componenten{
+.teller{display:inline-flex;align-items:center;gap:5px;font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.teller--klaar{color:var(--geld);font-weight:var(--g-half)}
+.teller--lang{color:var(--let-op)}
+[data-tot]{font-variant-numeric:tabular-nums}
+}

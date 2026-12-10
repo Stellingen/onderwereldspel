@@ -1,0 +1,40 @@
+/* Chips, stippen, badges, sterren en zeldzaamheid (ontwerp 03 §5). Kleur staat nooit alleen: altijd met woord, getal of vorm. */
+@layer componenten{
+.chip{display:inline-flex;align-items:center;gap:5px;block-size:28px;padding:0 10px;border-radius:var(--r-rond);font-size:var(--t-s);font-weight:var(--g-half);
+  background:var(--vlak-3);color:var(--tekst-2);white-space:nowrap}
+.chip--geld{background:var(--tint-geld);color:var(--geld)}
+.chip--gezocht{background:var(--tint-gezocht);color:var(--gezocht)}
+.chip--energie{background:var(--tint-energie);color:var(--energie)}
+.chip--messing{background:var(--tint-messing);color:var(--messing-tekst)}
+.chip--zwart{background:var(--tint-zwart);color:var(--zwart)}
+.chip--vip{background:var(--vip-vlak);color:var(--vip);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--vip) 40%,transparent)}
+.chip--hr{background:var(--hr-vlak-2);color:var(--hr);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--hr) 40%,transparent)}
+.chip--slot{background:var(--vlak-2);color:var(--tekst-2);box-shadow:inset 0 0 0 1px var(--lijn-sterk)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* stip: messing = hier staat iets klaar; rood met getal = moet nu. Per plek hooguit één */
+.stip{inline-size:9px;block-size:9px;border-radius:50%;background:var(--messing-lijn);box-shadow:0 0 0 2px var(--bg-diep);flex:none}
+.stip--nu{inline-size:auto;min-inline-size:18px;block-size:18px;padding:0 5px;border-radius:9px;background:var(--gezocht);color:var(--op-messing);
+  font-size:var(--t-xs);line-height:18px;font-weight:var(--g-half);text-align:center}
+.badge{position:absolute;min-inline-size:20px;block-size:20px;padding:0 5px;border-radius:10px;background:var(--gezocht);color:var(--op-messing);
+  font-size:var(--t-xs);line-height:20px;font-weight:var(--g-half);text-align:center;box-shadow:0 0 0 2px var(--bg-diep);font-variant-numeric:tabular-nums}
+:root[data-thema="dag"] :is(.badge,.stip--nu){color:var(--vlak)}
+
+/* sterren: het aantal is de informatie, de kleur loopt mee met de hitte */
+.sterren{display:inline-flex;gap:3px;align-items:center}
+.sterren i{inline-size:8px;block-size:8px;border-radius:50%;background:var(--vlak-3);box-shadow:inset 0 0 0 1px var(--lijn-invoer)}
+.sterren i.aan{background:var(--ster,var(--gezocht));box-shadow:none}
+.sterren--groot i{inline-size:14px;block-size:14px}
+.sterren[data-n="1"]{--ster:var(--hitte-1)}
+.sterren[data-n="2"]{--ster:var(--hitte-2)}
+.sterren[data-n="3"]{--ster:var(--hitte-3)}
+.sterren[data-n="4"]{--ster:var(--hitte-4)}
+.sterren[data-n="5"]{--ster:var(--hitte-5)}
+
+.zeld{font-size:var(--t-xs);font-weight:var(--g-half);line-height:var(--l-xs)}
+.zeld--gewoon{color:var(--zeld-gewoon)}
+.zeld--ongewoon{color:var(--zeld-ongewoon)}
+.zeld--zeldzaam{color:var(--zeld-zeldzaam)}
+.zeld--episch{color:var(--zeld-episch)}
+.zeld--legendarisch{color:var(--zeld-legendarisch)}
+}

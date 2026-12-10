@@ -224,7 +224,8 @@ export function pand(gb, m, recept, S = AMS) {
   const v = new THREE.Vector3(), n = new THREE.Vector3(0, 0, -1).transformDirection(m);
   for (const d of deuren) { v.set(d.x, d.y, d.z).applyMatrix4(m); d.x = v.x; d.y = v.y; d.z = v.z; d.ry = Math.atan2(n.x, -n.z); }
   O.zet(null); G.zet(null);
-  return { b: w, hoogte: top, diep, deuren, proxy, driehoeken: (O.driehoeken - startO) + (G.driehoeken - startG) };
+  return { b: w, hoogte: top, diep, deuren, proxy, driehoeken: (O.driehoeken - startO) + (G.driehoeken - startG),
+    kleuren: { wand: wk, dak: dakK, wandLaag, kozijn: kz }, yT, kol, stijl };
 }
 
 // recept uit een zaad en de stijl (straatwand → pand)

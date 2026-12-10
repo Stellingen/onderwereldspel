@@ -1,0 +1,8 @@
+/* Balk bovenaan (advies 03-ui/09 §3.6): geen verbinding, ander apparaat, opslaan lukt niet. Blijft tot het over is. */
+@layer schil{
+.balk{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;padding:var(--s-2) var(--s-4);min-block-size:var(--raak);
+  background:var(--vlak-3);color:var(--tekst);border-block-end:1px solid var(--lijn-sterk);font-size:var(--t-s);line-height:var(--l-s)}
+.balk .ico{color:var(--tekst-2)}
+.balk__tekst{flex:1 1 16rem;min-inline-size:0}
+.balk--weg{background:var(--vlak-2)}
+}

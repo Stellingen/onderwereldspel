@@ -1,0 +1,13 @@
+/* Paginakop, terug, hierna en secties (ontwerp 03 §4: elk scherm één h1 en één zin). */
+@layer componenten{
+.paginakop{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin:var(--s-2) 0 var(--s-2)}
+.paginakop h1:focus{outline:none}
+.paginakop p{color:var(--tekst-2);margin-block-start:6px;max-inline-size:var(--leesbreedte)}
+.terug{display:inline-flex;align-items:center;gap:4px;min-block-size:var(--raak);color:var(--tekst-2);font-weight:var(--g-half);font-size:var(--t-s);text-decoration:none}
+.terug:hover{color:var(--tekst)}
+.hierna{display:flex;align-items:center;gap:var(--s-2);min-block-size:32px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.sectie__kop{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);margin-block-end:var(--s-3)}
+.sectie__kop h2{font-size:var(--t-l);line-height:var(--l-l)}
+.link{color:var(--messing-tekst);font-weight:var(--g-half);font-size:var(--t-s);text-decoration:none;min-block-size:var(--raak);display:inline-flex;align-items:center}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+}

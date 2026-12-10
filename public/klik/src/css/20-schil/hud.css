@@ -1,0 +1,76 @@
+/* HUD: altijd in beeld (ontwerp 03 §3.4). Telefoon één rij van 60 px plus de doelstrook van 44 px; computer één rij van
+   68 px met het doel erin. Alleen tekstknopen en attributen veranderen (ui/schil.js); cijfers die lopen hebben tabelcijfers. */
+@layer schil{
+.hud{position:sticky;inset-block-start:0;z-index:var(--stapel-balk);background:var(--bg-diep);border-block-end:1px solid var(--lijn);
+  padding-block-start:env(safe-area-inset-top,0px)}
+/* vanaf drie sterren een dunne rode streep boven de HUD */
+.hud::before{content:"";position:absolute;inset:0 0 auto 0;block-size:3px;background:var(--gezocht);opacity:0;transition:opacity var(--d-snel) linear}
+.hud--heet::before{opacity:1}
+.hud__rij{block-size:var(--hud-h);display:flex;align-items:center;gap:var(--s-1);padding:0 var(--s-2) 0 var(--s-3)}
+
+.hud__portret{position:relative;inline-size:44px;block-size:44px;flex:none;border-radius:50%;display:grid;place-items:center;margin-inline-end:var(--s-1)}
+.hud__pop{inline-size:36px;block-size:36px;border-radius:50%;background:var(--vlak-3);object-fit:cover}
+.hud__ring{position:absolute;inset:0;inline-size:100%;block-size:100%;transform:rotate(-90deg)}
+.hud__ring circle{fill:none;stroke-width:3}
+.hud__ring-bak{stroke:var(--vlak-3)}
+.hud__ring-v{stroke:var(--messing-lijn);stroke-linecap:round}
+.hud__portret:focus-visible{border-radius:50%}
+
+.hud__rang{flex-direction:column;line-height:1.15;margin-inline-end:var(--s-3);min-inline-size:0}
+.hud__rang b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);white-space:nowrap}
+.hud__rang small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.hud__vak{position:relative;display:flex;align-items:center;gap:6px;min-inline-size:0;min-block-size:var(--raak);padding:0 6px;
+  border-radius:var(--r-m);text-decoration:none;color:inherit}
+.hud__vak:hover{background:var(--vlak-2)}
+.hud__vak:active{transform:translateY(1px)}
+.hud__vak{transition:transform var(--d-druk) var(--e-std)}
+.hud__waarde{display:flex;flex-direction:column;gap:2px;line-height:1.15;min-inline-size:0;text-align:start}
+.hud__waarde b{font-weight:var(--g-half);font-size:var(--t-m)}
+.hud__waarde b small{font-size:var(--t-xs);color:var(--tekst-2);font-weight:var(--g-normaal)}
+.hud__waarde>small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);white-space:nowrap}
+.hud__geld{flex:1 1 auto}
+.hud__geld b{color:var(--zwart)}
+.hud__energie b,.hud__waarde .is-telt{font-variant-numeric:tabular-nums}
+.hud__energie .meter{inline-size:46px}
+.hud__gezond{color:var(--gezocht)}
+.hud__gezocht .sterren{block-size:var(--s-4)}
+.hud__bel{inline-size:var(--raak);justify-content:center;padding:0;margin-inline-start:auto}
+.hud__bel .badge{inset-block-start:3px;inset-inline-end:3px}
+
+/* +€ zweeft op naast het contante geld (trede 1); raakt niets en vangt geen tik */
+.hud__plus{position:absolute;inset-block-start:-2px;inset-inline-start:34px;pointer-events:none;font-size:var(--t-s);font-weight:var(--g-half);
+  color:var(--geld);white-space:nowrap;opacity:0;transform:translateY(6px)}
+.hud__plus.is-op{animation:hud-plus 900ms var(--e-uit) forwards}
+@keyframes hud-plus{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
+
+/* doelstrook (telefoon) en het doel in de HUD (computer) */
+.doelstrook{display:flex;align-items:center;gap:var(--s-3);min-block-size:var(--raak);padding:6px var(--s-4);text-decoration:none;color:inherit;
+  border-block-start:1px solid var(--lijn)}
+.doelstrook__ico{color:var(--messing-tekst)}
+.doelstrook__tekst{flex:1;min-inline-size:0;font-size:var(--t-s);line-height:var(--l-s)}
+.doelstrook__regel{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doelstrook__tekst b{font-weight:var(--g-half)}
+.doelstrook__regel>span{color:var(--tekst-2)}
+.doelstrook__regel [data-tot]{font-variant-numeric:tabular-nums}
+.doelstrook .meter,.hud__doel .meter{margin-block-start:4px}
+.hud__doel{display:none}
+
+@media (width >= 1024px){
+  .hud__rij{block-size:68px;gap:var(--s-2);padding:0 var(--s-6) 0 var(--s-8)}
+  .hud__portret{inline-size:48px;block-size:48px}
+  .hud__pop{inline-size:40px;block-size:40px}
+  .hud__rang{display:flex}
+  .hud__geld{flex:0 0 auto}
+  .hud__vak{padding:0 var(--s-3);border-inline-start:1px solid var(--lijn);border-radius:0;min-block-size:44px}
+  .hud__vak:hover{border-radius:var(--r-m)}
+  .hud__energie .meter{inline-size:96px}
+  .hud__bel{border-inline-start:0}
+  .hud__plus{inset-inline-start:44px}
+  .hud__doel{display:flex;align-items:center;gap:var(--s-3);flex:1 1 280px;min-inline-size:0;margin-inline-start:var(--s-2);min-block-size:44px;
+    padding:0 var(--s-4);border-radius:var(--r-m);background:var(--vlak);border:1px solid var(--lijn);text-decoration:none;color:inherit}
+  .hud__doel:hover{border-color:var(--lijn-sterk)}
+}
+/* lage schermen (liggende telefoon, 200% zoom): de HUD scrolt mee, alleen de tabbalk blijft staan */
+@media (height < 640px) and (width < 1024px){.hud{position:static}}
+}

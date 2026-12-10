@@ -1,0 +1,8961 @@
+{
+ "versie": 1,
+ "bedragen": "cent",
+ "effecten": [
+  "kans",
+  "buit",
+  "ink",
+  "xp",
+  "en",
+  "cd",
+  "vl",
+  "heat"
+ ],
+ "plafond": {
+  "kans": 4,
+  "buit": 12,
+  "ink": 12,
+  "xp": 10,
+  "en": 10,
+  "cd": 10,
+  "vl": 20,
+  "heat": 15
+ },
+ "plafondStukken": {
+  "kans": 2,
+  "buit": 12,
+  "ink": 12,
+  "xp": 10,
+  "en": 10,
+  "cd": 10,
+  "vl": 20,
+  "heat": 10
+ },
+ "perStuk": {
+  "kans": 1,
+  "buit": 6,
+  "ink": 6,
+  "xp": 5,
+  "en": 5,
+  "cd": 5,
+  "vl": 10,
+  "heat": 5
+ },
+ "uitstralingEffect": {
+  "kans": 2,
+  "heat": 5
+ },
+ "gewicht": {
+  "kans": 2.5,
+  "buit": 1,
+  "ink": 0.6,
+  "xp": 1.2,
+  "en": 1.5,
+  "cd": 0.5,
+  "vl": 0.3,
+  "heat": 0.4
+ },
+ "zeldzaamheid": {
+  "G": {
+   "naam": "Gewoon",
+   "netto": 2,
+   "nadeelDeel": 0.3,
+   "f": 0.02,
+   "rang": [
+    0,
+    2
+   ],
+   "rand": "grijs"
+  },
+  "O": {
+   "naam": "Ongewoon",
+   "netto": 2.75,
+   "nadeelDeel": 0.36,
+   "f": 0.06,
+   "rang": [
+    2,
+    6
+   ],
+   "rand": "groen"
+  },
+  "Z": {
+   "naam": "Zeldzaam",
+   "netto": 3.5,
+   "nadeelDeel": 0.42,
+   "f": 0.16,
+   "rang": [
+    7,
+    11
+   ],
+   "rand": "blauw"
+  },
+  "E": {
+   "naam": "Episch",
+   "netto": 4.25,
+   "nadeelDeel": 0.48,
+   "f": 0.45,
+   "rang": [
+    12,
+    16
+   ],
+   "rand": "paars"
+  },
+  "L": {
+   "naam": "Legendarisch",
+   "netto": 5,
+   "nadeelDeel": 0.52,
+   "f": null,
+   "rang": [
+    16,
+    19
+   ],
+   "rand": "goud"
+  }
+ },
+ "stijlen": {
+  "grijs": {
+   "naam": "Grijze muis",
+   "merken": [
+    "Stille Willem"
+   ],
+   "voordelen": [
+    "heat",
+    "kans"
+   ],
+   "nadeel": "buit",
+   "uit": "onopvallend",
+   "reden": "Niemand let op je, maar je neemt ook weinig mee.",
+   "set3": {
+    "heat": 3,
+    "buit": -2
+   },
+   "set5": {
+    "heat": 5,
+    "kans": 1,
+    "buit": -4
+   }
+  },
+  "atleet": {
+   "naam": "Atleet",
+   "merken": [
+    "Kwiek",
+    "Zwaluw",
+    "Polderpijl",
+    "Toerental"
+   ],
+   "voordelen": [
+    "vl",
+    "en"
+   ],
+   "nadeel": "buit",
+   "uit": "snel",
+   "reden": "Je reist licht: minder buit.",
+   "set3": {
+    "vl": 5,
+    "buit": -2
+   },
+   "set5": {
+    "vl": 8,
+    "en": 2,
+    "buit": -4
+   }
+  },
+  "patser": {
+   "naam": "Patser",
+   "merken": [
+    "Casa Bruno",
+    "Asfalt",
+    "Dukaat"
+   ],
+   "voordelen": [
+    "buit",
+    "ink"
+   ],
+   "nadeel": "heat",
+   "uit": "intimiderend",
+   "reden": "Je valt op.",
+   "set3": {
+    "buit": 2,
+    "heat": -3
+   },
+   "set5": {
+    "buit": 3,
+    "ink": 3,
+    "heat": -6
+   }
+  },
+  "zaken": {
+   "naam": "Zakenman",
+   "merken": [
+    "Maison Lupo",
+    "Tijdgenoot"
+   ],
+   "voordelen": [
+    "ink",
+    "xp"
+   ],
+   "nadeel": "vl",
+   "uit": "chic",
+   "reden": "Op nette schoenen ren je niet hard.",
+   "set3": {
+    "ink": 2,
+    "vl": -5
+   },
+   "set5": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -8
+   }
+  },
+  "tac": {
+   "naam": "Tactisch",
+   "merken": [
+    "IJzerkop"
+   ],
+   "voordelen": [
+    "kans",
+    "vl"
+   ],
+   "nadeel": "heat",
+   "uit": "intimiderend",
+   "reden": "Legerkleren vallen op.",
+   "set3": {
+    "vl": 4,
+    "heat": -3
+   },
+   "set5": {
+    "kans": 1,
+    "vl": 6,
+    "heat": -6
+   }
+  },
+  "nacht": {
+   "naam": "Nachtvlinder",
+   "merken": [
+    "Fluweel & Zn"
+   ],
+   "voordelen": [
+    "cd",
+    "xp"
+   ],
+   "nadeel": "en",
+   "uit": "chic",
+   "reden": "Lange nachten.",
+   "set3": {
+    "cd": 2,
+    "en": -2
+   },
+   "set5": {
+    "cd": 3,
+    "xp": 2,
+    "en": -4
+   }
+  },
+  "dief": {
+   "naam": "Dievenpak",
+   "merken": [
+    "Nachtuil"
+   ],
+   "voordelen": [
+    "kans",
+    "heat"
+   ],
+   "nadeel": "xp",
+   "uit": "onopvallend",
+   "reden": "Wie niet gezien wordt, leert weinig.",
+   "set3": {
+    "heat": 3,
+    "xp": -2
+   },
+   "set5": {
+    "kans": 1,
+    "heat": 4,
+    "xp": -4
+   }
+  },
+  "vechter": {
+   "naam": "Straatvechter",
+   "merken": [
+    "Kade 13"
+   ],
+   "voordelen": [
+    "en",
+    "buit"
+   ],
+   "nadeel": "heat",
+   "uit": "intimiderend",
+   "reden": "Je zoekt het op.",
+   "set3": {
+    "en": 2,
+    "heat": -3
+   },
+   "set5": {
+    "en": 3,
+    "buit": 2,
+    "heat": -6
+   }
+  },
+  "werk": {
+   "naam": "Werkvolk",
+   "merken": [
+    "Grachtwerk",
+    "Snelbord",
+    "Uitkijk",
+    "Schoonschip"
+   ],
+   "voordelen": [
+    "cd",
+    "buit"
+   ],
+   "nadeel": "vl",
+   "uit": "onopvallend",
+   "reden": "Werkschoenen.",
+   "set3": {
+    "cd": 2,
+    "vl": -4
+   },
+   "set5": {
+    "cd": 3,
+    "buit": 2,
+    "vl": -8
+   }
+  },
+  "oud": {
+   "naam": "Oud geld",
+   "merken": [
+    "Ter Hoeve"
+   ],
+   "voordelen": [
+    "ink",
+    "heat"
+   ],
+   "nadeel": "buit",
+   "uit": "chic",
+   "reden": "Je maakt je handen niet vuil.",
+   "set3": {
+    "ink": 2,
+    "buit": -2
+   },
+   "set5": {
+    "ink": 3,
+    "heat": 3,
+    "buit": -4
+   }
+  }
+ },
+ "uitstraling": {
+  "onopvallend": {
+   "naam": "Onopvallend",
+   "past": [
+    "kraak"
+   ],
+   "niet": [
+    "geweld"
+   ]
+  },
+  "snel": {
+   "naam": "Snel",
+   "past": [
+    "straat",
+    "smokkel"
+   ],
+   "niet": [
+    "fraude",
+    "invloed"
+   ]
+  },
+  "intimiderend": {
+   "naam": "Intimiderend",
+   "past": [
+    "geweld"
+   ],
+   "niet": [
+    "kraak",
+    "smokkel"
+   ]
+  },
+  "chic": {
+   "naam": "Chic",
+   "past": [
+    "fraude",
+    "invloed"
+   ],
+   "niet": [
+    "straat"
+   ]
+  }
+ },
+ "plekken": [
+  "hoofd",
+  "gezicht",
+  "oor",
+  "nek",
+  "bovenlijf",
+  "jas",
+  "handen",
+  "pols",
+  "ring",
+  "tas",
+  "broek",
+  "schoenen"
+ ],
+ "verbergbaar": [
+  "hoofd",
+  "gezicht",
+  "oor",
+  "nek",
+  "handen",
+  "pols",
+  "ring",
+  "tas"
+ ],
+ "bedekt": {
+  "overall": [
+   "bovenlijf",
+   "broek"
+  ],
+  "regenpak": [
+   "bovenlijf",
+   "broek"
+  ],
+  "beschermpak": [
+   "bovenlijf",
+   "broek"
+  ],
+  "skimasker": [
+   "gezicht",
+   "oor"
+  ]
+ },
+ "teltAls": {
+  "dievenoverall": 3
+ },
+ "winkels": {
+  "lange-markt": {
+   "naam": "Lange Markt",
+   "stad": "Dijkmarkt"
+  },
+  "schapenstraat": {
+   "naam": "Schapenstraat",
+   "stad": "Maatwerk"
+  },
+  "lindenstraat": {
+   "naam": "Lindenstraat",
+   "stad": "Boetiek Van Lennep"
+  }
+ },
+ "prijs": "rond(f[zeldzaamheid] × I(rang van het stuk)); variant max(€ 50, 10%); Legendarisch alleen verdienen",
+ "stukken": [
+  {
+   "id": "pet",
+   "naam": "Zwarte pet, klep laag",
+   "plek": "hoofd",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "pet",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "muts",
+   "naam": "Gebreide muts",
+   "plek": "hoofd",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "beanie",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "zand",
+     "naam": "zand",
+     "c": "zand"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kadecap",
+   "naam": "Kade 13 cap",
+   "plek": "hoofd",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "pet",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zwaluwband",
+   "naam": "Zwaluw zweetband",
+   "plek": "hoofd",
+   "stijl": "atleet",
+   "merk": "Zwaluw",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "zweetband",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 5,
+    "en": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zbeanie",
+   "naam": "Nachtuil beanie",
+   "plek": "hoofd",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "beanie",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 4,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bucket",
+   "naam": "Vissershoedje",
+   "plek": "hoofd",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "bucket",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 2,
+    "vl": -4
+   },
+   "nadeel": "vl",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "helm",
+   "naam": "Motorhelm met donker vizier",
+   "plek": "hoofd",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "Z",
+   "rang": 7,
+   "snit": "helm",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 10,
+    "en": 3,
+    "buit": -4
+   },
+   "nadeel": "buit",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    }
+   ],
+   "prijs": 1000000,
+   "variantPrijs": 100000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "skimask",
+   "naam": "Skimasker",
+   "plek": "hoofd",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "skimasker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "vl": 6,
+    "xp": -2
+   },
+   "nadeel": "xp",
+   "netto": 3.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null,
+   "bedekt": [
+    "gezicht",
+    "oor"
+   ]
+  },
+  {
+   "id": "tacpet",
+   "naam": "IJzerkop pet met nachtkijker",
+   "plek": "hoofd",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "pet",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "snapback",
+   "naam": "Snapback met gouden logo",
+   "plek": "hoofd",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "pet",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 2,
+    "ink": 4,
+    "heat": -4
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "baret",
+   "naam": "Fluwelen baret",
+   "plek": "hoofd",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "baret",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "paars",
+     "naam": "paars",
+     "c": "paars"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "petrol",
+     "naam": "petrol",
+     "c": "petrol"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "vilthoed",
+   "naam": "Vilten hoed met lint",
+   "plek": "hoofd",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "gleufhoed",
+   "voor": "m",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "vl": -14
+   },
+   "nadeel": "vl",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bontmuts",
+   "naam": "Bontmuts",
+   "plek": "hoofd",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 14,
+   "snit": "bontmuts",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 18000000,
+   "variantPrijs": 1800000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "lupohoed",
+   "naam": "Gleufhoed van Maison Lupo",
+   "plek": "hoofd",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "L",
+   "rang": 17,
+   "snit": "gleufhoed",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "cd": 4,
+    "vl": -18
+   },
+   "nadeel": "vl",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal de hoogste reputatie bij Madame Lin."
+  },
+  {
+   "id": "leesbril",
+   "naam": "Leesbril met dun montuur",
+   "plek": "gezicht",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "bril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "mondkap",
+   "naam": "Zwart mondkapje",
+   "plek": "gezicht",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "mondkap",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "sportbril",
+   "naam": "Kwiek sportbril",
+   "plek": "gezicht",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "sportbril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "piloot",
+   "naam": "Pilotenzonnebril",
+   "plek": "gezicht",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "zonnebril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 2,
+    "ink": 4,
+    "heat": -4
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "nekwarmer",
+   "naam": "Nachtuil nekwarmer",
+   "plek": "gezicht",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "nekwarmer",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 4,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "grill",
+   "naam": "Gouden grill",
+   "plek": "gezicht",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "grill",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 3,
+    "ink": 5,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "clubbril",
+   "naam": "Ronde clubbril",
+   "plek": "gezicht",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "zonnebril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "roze",
+     "naam": "roze",
+     "c": "roze"
+    },
+    {
+     "id": "lila",
+     "naam": "lila",
+     "c": "lila"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "veiligheid",
+   "naam": "Grachtwerk veiligheidsbril",
+   "plek": "gezicht",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "veiligheidsbril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 2,
+    "buit": 2,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "lichtgrijs",
+     "naam": "lichtgrijs",
+     "c": "lichtgrijs"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tacbril",
+   "naam": "IJzerkop schietbril",
+   "plek": "gezicht",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "sportbril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 9,
+    "en": 2,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "diagrill",
+   "naam": "Diamanten grill",
+   "plek": "gezicht",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "L",
+   "rang": 18,
+   "snit": "grill",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal 30 van de 40 prestaties."
+  },
+  {
+   "id": "kruisje",
+   "naam": "Klein kruisje van je oma",
+   "plek": "nek",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bandana",
+   "naam": "Bandana",
+   "plek": "nek",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "sjaal",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zilver",
+   "naam": "Zilveren schakelketting",
+   "plek": "nek",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 1,
+    "ink": 3,
+    "heat": -2
+   },
+   "nadeel": "heat",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "das",
+   "naam": "Zijden das",
+   "plek": "nek",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "das",
+   "voor": "m",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "staalblauw",
+     "naam": "staalblauw",
+     "c": "staalblauw"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "dogtag",
+   "naam": "Hondenpenning",
+   "plek": "nek",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 1,
+    "heat": -3
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    },
+    {
+     "id": "zwart-staal",
+     "naam": "zwart staal",
+     "c": "zwart",
+     "c2": "staal"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "sjaal",
+   "naam": "Kasjmier sjaal",
+   "plek": "nek",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "sjaal",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 4,
+    "xp": 3,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "vlinder",
+   "naam": "Vlinderdas van zijde",
+   "plek": "nek",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "vlinderdas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "paars",
+     "naam": "paars",
+     "c": "paars"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "petrol",
+     "naam": "petrol",
+     "c": "petrol"
+    },
+    {
+     "id": "roze",
+     "naam": "roze",
+     "c": "roze"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "goud",
+   "naam": "Gouden schakelketting",
+   "plek": "nek",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 3,
+    "ink": 5,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "cuban",
+   "naam": "Cubaanse schakel van Dukaat",
+   "plek": "nek",
+   "stijl": "patser",
+   "merk": "Dukaat",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "medaillon",
+   "naam": "Medaillon met foto",
+   "plek": "nek",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 5,
+    "kans": 1,
+    "cd": 5,
+    "buit": -3
+   },
+   "nadeel": "buit",
+   "netto": 4,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "iced",
+   "naam": "Hanger vol diamanten",
+   "plek": "nek",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "L",
+   "rang": 17,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal met je familie 8 keer de wijkenstrijd binnen."
+  },
+  {
+   "id": "hemd",
+   "naam": "Wit hemd",
+   "plek": "bovenlijf",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "hemd",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tee",
+   "naam": "Effen T-shirt",
+   "plek": "bovenlijf",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "tee",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "zand",
+     "naam": "zand",
+     "c": "zand"
+    },
+    {
+     "id": "lichtblauw",
+     "naam": "lichtblauw",
+     "c": "lichtblauw"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "voetbal",
+   "naam": "Voetbalshirt nummer 10",
+   "plek": "bovenlijf",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "tee",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 5,
+    "en": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "werkshirt",
+   "naam": "Grachtwerk werkshirt",
+   "plek": "bovenlijf",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "overhemd",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "hoodie",
+   "naam": "Kade 13 hoodie",
+   "plek": "bovenlijf",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "O",
+   "rang": 2,
+   "snit": "hoodie",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 1,
+    "heat": -3
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    }
+   ],
+   "prijs": 100000,
+   "variantPrijs": 10000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zhoodie",
+   "naam": "Zwarte hoodie zonder logo",
+   "plek": "bovenlijf",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "hoodie",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 4,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "polo",
+   "naam": "Piqué polo",
+   "plek": "bovenlijf",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "polo",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "heat": 5,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tracktop",
+   "naam": "Polderpijl trainingsjack",
+   "plek": "bovenlijf",
+   "stijl": "atleet",
+   "merk": "Polderpijl",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "tracktop",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "col",
+   "naam": "Coltrui van merinowol",
+   "plek": "bovenlijf",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "Z",
+   "rang": 7,
+   "snit": "col",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 5,
+    "kans": 1,
+    "cd": 4,
+    "buit": -3
+   },
+   "nadeel": "buit",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "zand",
+     "naam": "zand",
+     "c": "zand"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 1000000,
+   "variantPrijs": 100000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zijde",
+   "naam": "Zijden overhemd",
+   "plek": "bovenlijf",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "overhemd",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "paars",
+     "naam": "paars",
+     "c": "paars"
+    },
+    {
+     "id": "petrol",
+     "naam": "petrol",
+     "c": "petrol"
+    },
+    {
+     "id": "roze",
+     "naam": "roze",
+     "c": "roze"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tacshirt",
+   "naam": "IJzerkop gevechtsshirt",
+   "plek": "bovenlijf",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "tacshirt",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "overhemd",
+   "naam": "Maatoverhemd met manchetknopen",
+   "plek": "bovenlijf",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "overhemd",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 2,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "velours",
+   "naam": "Velours trainingsjack",
+   "plek": "bovenlijf",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "tracktop",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 3,
+    "ink": 5,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "satijn",
+   "naam": "Satijnen blouse",
+   "plek": "bovenlijf",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "blouse",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "xp": 4,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 4.3,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "roze",
+     "naam": "roze",
+     "c": "roze"
+    },
+    {
+     "id": "lila",
+     "naam": "lila",
+     "c": "lila"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "designer",
+   "naam": "Casa Bruno overhemd met barokprint",
+   "plek": "bovenlijf",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 14,
+   "snit": "overhemd",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "zwart-goud",
+     "naam": "zwart/goud",
+     "c": "zwart",
+     "c2": "goud"
+    },
+    {
+     "id": "wit-goud",
+     "naam": "wit/goud",
+     "c": "wit",
+     "c2": "goud"
+    },
+    {
+     "id": "marine-goud",
+     "naam": "marine/goud",
+     "c": "marine",
+     "c2": "goud"
+    }
+   ],
+   "prijs": 18000000,
+   "variantPrijs": 1800000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "spijkerjack",
+   "naam": "Spijkerjack",
+   "plek": "jas",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "jack",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "lichtblauw",
+     "naam": "lichtblauw",
+     "c": "lichtblauw"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "windjack",
+   "naam": "Kade 13 windjack",
+   "plek": "jas",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "jack",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "werkjas",
+   "naam": "Werkjas met reflectiestrepen",
+   "plek": "jas",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "jack",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "buit": 2,
+    "vl": -6
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bodywarmer",
+   "naam": "Grachtwerk bodywarmer",
+   "plek": "jas",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "bodywarmer",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 2,
+    "vl": -4
+   },
+   "nadeel": "vl",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bomber",
+   "naam": "Bomberjack",
+   "plek": "jas",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "bomber",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "leer",
+   "naam": "Leren jack",
+   "plek": "jas",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "Z",
+   "rang": 7,
+   "snit": "leer",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 3,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "bruin-leer",
+     "naam": "bruin leer",
+     "c": "bruin",
+     "mat": "leer"
+    },
+    {
+     "id": "cognac-leer",
+     "naam": "cognac leer",
+     "c": "cognac",
+     "mat": "leer"
+    },
+    {
+     "id": "bordeaux-leer",
+     "naam": "bordeaux leer",
+     "c": "bordeaux",
+     "mat": "leer"
+    }
+   ],
+   "prijs": 1000000,
+   "variantPrijs": 100000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tacvest",
+   "naam": "IJzerkop vest met vakken",
+   "plek": "jas",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "tacvest",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "trench",
+   "naam": "Trenchcoat",
+   "plek": "jas",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "trench",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 4,
+    "xp": 3,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "colbert",
+   "naam": "Colbert met krijtstreep",
+   "plek": "jas",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "colbert",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 2,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "clubjas",
+   "naam": "Fluwelen clubjas",
+   "plek": "jas",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "colbert",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "xp": 4,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 4.3,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "paars",
+     "naam": "paars",
+     "c": "paars"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "petrol",
+     "naam": "petrol",
+     "c": "petrol"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "regenjas",
+   "naam": "Nachtuil regenjas",
+   "plek": "jas",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "trench",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "vl": 7,
+    "xp": -2
+   },
+   "nadeel": "xp",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bont",
+   "naam": "Bontjas",
+   "plek": "jas",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 14,
+   "snit": "bontjas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 18000000,
+   "variantPrijs": 1800000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kroko",
+   "naam": "Krokodillenleren jas",
+   "plek": "jas",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "L",
+   "rang": 17,
+   "snit": "leer",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "cognac-leer",
+     "naam": "cognac leer",
+     "c": "cognac",
+     "mat": "leer"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal 10 keer de topklus van de week."
+  },
+  {
+   "id": "kasjmier",
+   "naam": "Kasjmier overjas van Maison Lupo",
+   "plek": "jas",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "L",
+   "rang": 18,
+   "snit": "trench",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "cd": 4,
+    "vl": -18
+   },
+   "nadeel": "vl",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Speel een reeks van 90 dagen."
+  },
+  {
+   "id": "dievenoverall",
+   "naam": "Dievenoverall van Nachtuil",
+   "plek": "jas",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "L",
+   "rang": 16,
+   "snit": "overall",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "vl": 10,
+    "xp": -3
+   },
+   "nadeel": "xp",
+   "netto": 3.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal 5 sterren op alle kraakklussen.",
+   "bedekt": [
+    "bovenlijf",
+    "broek"
+   ],
+   "teltAls": 3
+  },
+  {
+   "id": "bokswraps",
+   "naam": "Bokswraps",
+   "plek": "handen",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "wraps",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "heat": -2
+   },
+   "nadeel": "heat",
+   "netto": 2.2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "werkhand",
+   "naam": "Werkhandschoenen",
+   "plek": "handen",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "vl": -2
+   },
+   "nadeel": "vl",
+   "netto": 1.9,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "fietshand",
+   "naam": "Kwiek fietshandschoenen",
+   "plek": "handen",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "lederhand",
+   "naam": "Dunne leren handschoenen",
+   "plek": "handen",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 4,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "bruin-leer",
+     "naam": "bruin leer",
+     "c": "bruin",
+     "mat": "leer"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tachand",
+   "naam": "IJzerkop handschoenen",
+   "plek": "handen",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kanthand",
+   "naam": "Kanten handschoenen",
+   "plek": "handen",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "handschoen",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "rijhand",
+   "naam": "Autohandschoenen van hertenleer",
+   "plek": "handen",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "vl": -14
+   },
+   "nadeel": "vl",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "cognac-leer",
+     "naam": "cognac leer",
+     "c": "cognac",
+     "mat": "leer"
+    },
+    {
+     "id": "bruin-leer",
+     "naam": "bruin leer",
+     "c": "bruin",
+     "mat": "leer"
+    },
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "goudhand",
+   "naam": "Handschoenen met gouden knokkels",
+   "plek": "handen",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 15,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "bruin-leer",
+     "naam": "bruin leer",
+     "c": "bruin",
+     "mat": "leer"
+    }
+   ],
+   "prijs": 23000000,
+   "variantPrijs": 2300000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "digitaal",
+   "naam": "Digitaal horloge met stopwatch",
+   "plek": "pols",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 5,
+    "en": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "armband",
+   "naam": "Leren armband",
+   "plek": "pols",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "band",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "bruin-leer",
+     "naam": "bruin leer",
+     "c": "bruin",
+     "mat": "leer"
+    },
+    {
+     "id": "cognac-leer",
+     "naam": "cognac leer",
+     "c": "cognac",
+     "mat": "leer"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "duik",
+   "naam": "Stalen duikhorloge",
+   "plek": "pols",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 3,
+    "kans": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    },
+    {
+     "id": "zwart-staal",
+     "naam": "zwart staal",
+     "c": "zwart",
+     "c2": "staal"
+    },
+    {
+     "id": "staal-marine",
+     "naam": "staal/marine",
+     "c": "staal",
+     "c2": "marine",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "smart",
+   "naam": "Slim horloge",
+   "plek": "pols",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "xp": 2,
+    "en": -1
+   },
+   "nadeel": "en",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "roze",
+     "naam": "roze",
+     "c": "roze"
+    },
+    {
+     "id": "lila",
+     "naam": "lila",
+     "c": "lila"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tacwatch",
+   "naam": "IJzerkop veldhorloge",
+   "plek": "pols",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "chrono",
+   "naam": "Chronograaf van Tijdgenoot",
+   "plek": "pols",
+   "stijl": "zaken",
+   "merk": "Tijdgenoot",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 2,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "staal-marine",
+     "naam": "staal/marine",
+     "c": "staal",
+     "c2": "marine",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zilverarm",
+   "naam": "Zilveren armband",
+   "plek": "pols",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "band",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 5,
+    "kans": 1,
+    "cd": 4,
+    "buit": -3
+   },
+   "nadeel": "buit",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tennis",
+   "naam": "Tennisarmband met steentjes",
+   "plek": "pols",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "band",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "xp": 4,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 4.3,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "regent",
+   "naam": "Gouden Tijdgenoot Regent",
+   "plek": "pols",
+   "stijl": "zaken",
+   "merk": "Tijdgenoot",
+   "zeldzaamheid": "E",
+   "rang": 14,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "vl": -14
+   },
+   "nadeel": "vl",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 18000000,
+   "variantPrijs": 1800000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bangle",
+   "naam": "Gouden bangle",
+   "plek": "pols",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "band",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "icedw",
+   "naam": "Horloge vol diamanten",
+   "plek": "pols",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "L",
+   "rang": 18,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal Peetvader stap 5."
+  },
+  {
+   "id": "trouw",
+   "naam": "Gladde trouwring",
+   "plek": "ring",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "silicoon",
+   "naam": "Siliconen ring",
+   "plek": "ring",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 10,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "mos",
+     "naam": "mos",
+     "c": "mos"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "duim",
+   "naam": "Stalen duimring",
+   "plek": "ring",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 3,
+    "heat": -4
+   },
+   "nadeel": "heat",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    },
+    {
+     "id": "zwart-staal",
+     "naam": "zwart staal",
+     "c": "zwart",
+     "c2": "staal"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zegel",
+   "naam": "Zilveren zegelring",
+   "plek": "ring",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "ring",
+   "voor": "m",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.6,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "matring",
+   "naam": "Matzwarte ring",
+   "plek": "ring",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 3.3,
+   "varianten": [
+    {
+     "id": "mat-zwart",
+     "naam": "mat zwart",
+     "c": "zwart",
+     "mat": "mat"
+    },
+    {
+     "id": "mat-antraciet",
+     "naam": "mat antraciet",
+     "c": "antraciet",
+     "mat": "mat"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "onyx",
+   "naam": "Onyx clubring",
+   "plek": "ring",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "goud-met-onyx",
+     "naam": "goud met onyx",
+     "c": "goud",
+     "c2": "zwart",
+     "mat": "steen"
+    },
+    {
+     "id": "zilver-met-onyx",
+     "naam": "zilver met onyx",
+     "c": "zilver",
+     "c2": "zwart",
+     "mat": "steen"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "famring",
+   "naam": "Familiering",
+   "plek": "ring",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "E",
+   "rang": 14,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "vl": -14
+   },
+   "nadeel": "vl",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 18000000,
+   "variantPrijs": 1800000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zwartdiamant",
+   "naam": "Ring met zwarte diamant",
+   "plek": "ring",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "L",
+   "rang": 18,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Maak je autoverzameling compleet."
+  },
+  {
+   "id": "spijker",
+   "naam": "Spijkerbroek",
+   "plek": "broek",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "jeans",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "lichtblauw",
+     "naam": "lichtblauw",
+     "c": "lichtblauw"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "jogging",
+   "naam": "Grijze joggingbroek",
+   "plek": "broek",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "jogging",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 5,
+    "en": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "werkbroek",
+   "naam": "Grachtwerk werkbroek",
+   "plek": "broek",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "cargo",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kort",
+   "naam": "Korte sportbroek",
+   "plek": "broek",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "kort",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "cargo",
+   "naam": "Cargobroek",
+   "plek": "broek",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "cargo",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 6,
+    "heat": -4
+   },
+   "nadeel": "heat",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "trackbroek",
+   "naam": "Polderpijl trainingsbroek",
+   "plek": "broek",
+   "stijl": "atleet",
+   "merk": "Polderpijl",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "jogging",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "chino",
+   "naam": "Chino",
+   "plek": "broek",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "pantalon",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "heat": 5,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "velbroek",
+   "naam": "Velours broek",
+   "plek": "broek",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "jogging",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 2,
+    "ink": 4,
+    "heat": -4
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "pantalon",
+   "naam": "Wollen pantalon",
+   "plek": "broek",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "pantalon",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 2,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "leerbroek",
+   "naam": "Leren broek",
+   "plek": "broek",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "skinny",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "bruin-leer",
+     "naam": "bruin leer",
+     "c": "bruin",
+     "mat": "leer"
+    },
+    {
+     "id": "bordeaux-leer",
+     "naam": "bordeaux leer",
+     "c": "bordeaux",
+     "mat": "leer"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tacbroek",
+   "naam": "IJzerkop broek met kniestukken",
+   "plek": "broek",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "cargo",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "witlinnen",
+   "naam": "Witte linnen broek van Casa Bruno",
+   "plek": "broek",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "pantalon",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "lupobroek",
+   "naam": "Zijden pantalon van Maison Lupo",
+   "plek": "broek",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "E",
+   "rang": 15,
+   "snit": "pantalon",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "vl": -14
+   },
+   "nadeel": "vl",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 23000000,
+   "variantPrijs": 2300000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "slippers",
+   "naam": "Badslippers met witte sokken",
+   "plek": "schoenen",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "slipper",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "gympen",
+   "naam": "Zachte zwarte gympen",
+   "plek": "schoenen",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "sneaker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -2
+   },
+   "nadeel": "xp",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "canvas",
+   "naam": "Canvas sneakers",
+   "plek": "schoenen",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "sneaker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "werkschoen",
+   "naam": "Werkschoenen met stalen neus",
+   "plek": "schoenen",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zwaluw",
+   "naam": "Zwaluw Tag",
+   "plek": "schoenen",
+   "stijl": "atleet",
+   "merk": "Zwaluw",
+   "zeldzaamheid": "O",
+   "rang": 2,
+   "snit": "sneaker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    }
+   ],
+   "prijs": 100000,
+   "variantPrijs": 10000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kisten",
+   "naam": "Legerkisten",
+   "plek": "schoenen",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 1,
+    "heat": -3
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "instappers",
+   "naam": "Suède instappers",
+   "plek": "schoenen",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "net",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kwiek",
+   "naam": "Kwiek Runner 9",
+   "plek": "schoenen",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "sneaker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 10,
+    "en": 3,
+    "buit": -4
+   },
+   "nadeel": "buit",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tackist",
+   "naam": "IJzerkop kisten",
+   "plek": "schoenen",
+   "stijl": "tac",
+   "merk": "IJzerkop",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "vl": 10,
+    "heat": -5
+   },
+   "nadeel": "heat",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "chelsea",
+   "naam": "Chelsea boots",
+   "plek": "schoenen",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "cognac",
+     "naam": "cognac",
+     "c": "cognac"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zstealth",
+   "naam": "Zwaluw Tag Stealth",
+   "plek": "schoenen",
+   "stijl": "dief",
+   "merk": "Zwaluw",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "sneaker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 3.3,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "lakpumps",
+   "naam": "Lakpumps van Fluweel & Zn met gouden hak",
+   "plek": "schoenen",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "E",
+   "rang": 12,
+   "snit": "hak",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "xp": 4,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 4.3,
+   "varianten": [
+    {
+     "id": "zwart-lak",
+     "naam": "zwart lak",
+     "c": "zwart",
+     "mat": "lak"
+    },
+    {
+     "id": "bordeaux-lak",
+     "naam": "bordeaux lak",
+     "c": "bordeaux",
+     "mat": "lak"
+    },
+    {
+     "id": "roze-lak",
+     "naam": "roze lak",
+     "c": "roze",
+     "mat": "lak"
+    },
+    {
+     "id": "paars-lak",
+     "naam": "paars lak",
+     "c": "paars",
+     "mat": "lak"
+    }
+   ],
+   "prijs": 10000000,
+   "variantPrijs": 1000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "asfalt",
+   "naam": "Asfalt Hoogbouw",
+   "plek": "schoenen",
+   "stijl": "patser",
+   "merk": "Asfalt",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "sneaker",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "slang",
+   "naam": "Laarzen van slangenleer",
+   "plek": "schoenen",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "E",
+   "rang": 15,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 3,
+    "heat": -9
+   },
+   "nadeel": "heat",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 23000000,
+   "variantPrijs": 2300000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "lupoloafer",
+   "naam": "Loafers van Maison Lupo",
+   "plek": "schoenen",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "L",
+   "rang": 18,
+   "snit": "net",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "cd": 4,
+    "vl": -18
+   },
+   "nadeel": "vl",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "cognac",
+     "naam": "cognac",
+     "c": "cognac"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Haal de hoogste reputatie bij alle drie de opdrachtgevers."
+  },
+  {
+   "id": "hoofddoek",
+   "naam": "Hoofddoek van jersey",
+   "plek": "hoofd",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "hoofddoek",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "zand",
+     "naam": "zand",
+     "c": "zand"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "oudroze",
+     "naam": "oudroze",
+     "c": "oudroze"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "bloemprint",
+     "naam": "bloemprint",
+     "c": "room",
+     "c2": "roze",
+     "c3": "flessengroen",
+     "pat": "bloem"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bouwhelm",
+   "naam": "Grachtwerk bouwhelm met stickers",
+   "plek": "hoofd",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "bouwhelm",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 2,
+    "buit": 2,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "flatcap",
+   "naam": "Platte pet van tweed",
+   "plek": "hoofd",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "flatcap",
+   "voor": "m",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "heat": 3,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "visgraat-grijs",
+     "naam": "visgraat grijs",
+     "c": "grijs",
+     "c2": "lichtgrijs",
+     "pat": "visgraat"
+    },
+    {
+     "id": "tweed-bruin",
+     "naam": "tweed bruin",
+     "c": "bruin",
+     "c2": "kameel",
+     "pat": "tweed"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "ruit-groen",
+     "naam": "ruit groen",
+     "c": "flessengroen",
+     "c2": "grijs",
+     "pat": "ruit"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kepie",
+   "naam": "Uitkijk beveiligingspet",
+   "plek": "hoofd",
+   "stijl": "werk",
+   "merk": "Uitkijk",
+   "zeldzaamheid": "O",
+   "rang": 6,
+   "snit": "kepie",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 2,
+    "vl": -4
+   },
+   "nadeel": "vl",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "donkerblauw",
+     "naam": "donkerblauw",
+     "c": "marine"
+    }
+   ],
+   "prijs": 290000,
+   "variantPrijs": 29000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "hoornbril",
+   "naam": "Hoornen bril",
+   "plek": "gezicht",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "bril",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "heat": 3,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "schildpad",
+     "naam": "schildpad",
+     "c": "bruin",
+     "c2": "cognac",
+     "pat": "schildpad"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "honing",
+     "naam": "honing",
+     "c": "mosterd"
+    },
+    {
+     "id": "doorzichtig",
+     "naam": "doorzichtig",
+     "c": "lichtgrijs",
+     "mat": "doorzichtig"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "katoog",
+   "naam": "Grote zonnebril met kattenoog",
+   "plek": "gezicht",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "zonnebril-groot",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "xp": 2,
+    "en": -1
+   },
+   "nadeel": "en",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "schildpad",
+     "naam": "schildpad",
+     "c": "bruin",
+     "c2": "cognac",
+     "pat": "schildpad"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "oorring",
+   "naam": "Zilveren ringetjes",
+   "plek": "oor",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "oorring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zwart-staal",
+     "naam": "zwart staal",
+     "c": "zwart",
+     "c2": "staal"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "oordop",
+   "naam": "Draadloze oordopjes",
+   "plek": "oor",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "oordop",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 10,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "mint",
+     "naam": "mint",
+     "c": "mint"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "creolen",
+   "naam": "Grote gouden creolen",
+   "plek": "oor",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "oorring",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "buit": 4,
+    "heat": -3
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "parels",
+   "naam": "Parelhangers",
+   "plek": "oor",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "oorhanger",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "heat": 5,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "witte-parel",
+     "naam": "witte parel",
+     "c": "wit",
+     "mat": "parel"
+    },
+    {
+     "id": "grijze-parel",
+     "naam": "grijze parel",
+     "c": "lichtgrijs",
+     "mat": "parel"
+    },
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "knopjes",
+   "naam": "Diamanten knopjes",
+   "plek": "oor",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "oorknop",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "lanyard",
+   "naam": "Koord met toegangspasje",
+   "plek": "nek",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "lanyard",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 2,
+    "buit": 2,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "groen",
+     "naam": "groen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "gebreid",
+   "naam": "Dikke gebreide sjaal",
+   "plek": "nek",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "sjaal",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "ruit-grijs",
+     "naam": "ruit grijs",
+     "c": "grijs",
+     "c2": "antraciet",
+     "pat": "ruit"
+    },
+    {
+     "id": "mosterd",
+     "naam": "mosterd",
+     "c": "mosterd"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "naamketting",
+   "naam": "Naamketting",
+   "plek": "nek",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "ketting",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 1,
+    "ink": 3,
+    "heat": -2
+   },
+   "nadeel": "heat",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "streepdas",
+   "naam": "Gestreepte das",
+   "plek": "nek",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "das",
+   "voor": "m",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "marine-rood",
+     "naam": "marine/rood",
+     "c": "marine",
+     "c2": "rood"
+    },
+    {
+     "id": "groen-goud",
+     "naam": "groen/goud",
+     "c": "flessengroen",
+     "c2": "goud"
+    },
+    {
+     "id": "bordeaux-marine",
+     "naam": "bordeaux/marine",
+     "c": "bordeaux",
+     "c2": "marine"
+    },
+    {
+     "id": "grijs-zwart",
+     "naam": "grijs/zwart",
+     "c": "grijs",
+     "c2": "zwart"
+    },
+    {
+     "id": "blauw-wit",
+     "naam": "blauw/wit",
+     "c": "blauw",
+     "c2": "wit"
+    },
+    {
+     "id": "zwart-effen",
+     "naam": "zwart effen",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "parelketting",
+   "naam": "Parelketting met één streng",
+   "plek": "nek",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "Z",
+   "rang": 7,
+   "snit": "ketting",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "heat": 5,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "roze",
+     "naam": "roze",
+     "c": "roze"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 1000000,
+   "variantPrijs": 100000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "croptop",
+   "naam": "Kort topje",
+   "plek": "bovenlijf",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "croptop",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "grijs-gemeleerd",
+     "naam": "grijs gemêleerd",
+     "c": "grijs",
+     "c2": "lichtgrijs",
+     "pat": "gemêleerd"
+    },
+    {
+     "id": "lila",
+     "naam": "lila",
+     "c": "lila"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "sweater",
+   "naam": "Sweater met ronde hals",
+   "plek": "bovenlijf",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "sweater",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "grijs-gemeleerd",
+     "naam": "grijs gemêleerd",
+     "c": "grijs",
+     "c2": "lichtgrijs",
+     "pat": "gemêleerd"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "zand",
+     "naam": "zand",
+     "c": "zand"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "oudroze",
+     "naam": "oudroze",
+     "c": "oudroze"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kersttrui",
+   "naam": "Foute kersttrui",
+   "plek": "bovenlijf",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "sweater",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "rood-met-rendier",
+     "naam": "rood met rendier",
+     "c": "rood",
+     "c2": "wit",
+     "pat": "rendier"
+    },
+    {
+     "id": "groen-met-boom",
+     "naam": "groen met boom",
+     "c": "flessengroen",
+     "c2": "wit",
+     "pat": "boom"
+    },
+    {
+     "id": "marine-met-sneeuw",
+     "naam": "marine met sneeuw",
+     "c": "marine",
+     "c2": "wit",
+     "pat": "sneeuw"
+    },
+    {
+     "id": "zwart-met-lampjes",
+     "naam": "zwart met lampjes",
+     "c": "zwart",
+     "c2": "geel",
+     "pat": "lampjes"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "zomerjurk",
+   "naam": "Zomerjurk met bloemen",
+   "plek": "bovenlijf",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "jurk-a",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "heat": 3,
+    "kans": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "bloem-blauw",
+     "naam": "bloem blauw",
+     "c": "blauw",
+     "c2": "room",
+     "pat": "bloem"
+    },
+    {
+     "id": "bloem-rood",
+     "naam": "bloem rood",
+     "c": "rood",
+     "c2": "room",
+     "pat": "bloem"
+    },
+    {
+     "id": "effen-geel",
+     "naam": "effen geel",
+     "c": "geel"
+    },
+    {
+     "id": "stip-zwart-wit",
+     "naam": "stip zwart/wit",
+     "c": "zwart",
+     "c2": "wit",
+     "pat": "stip"
+    },
+    {
+     "id": "effen-olijf",
+     "naam": "effen olijf",
+     "c": "olijf"
+    },
+    {
+     "id": "ruit",
+     "naam": "ruit",
+     "c": "grijs",
+     "c2": "antraciet",
+     "pat": "ruit"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "strikblouse",
+   "naam": "Blouse met strik",
+   "plek": "bovenlijf",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "blouse",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "lichtblauw",
+     "naam": "lichtblauw",
+     "c": "lichtblauw"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kokerjurk",
+   "naam": "Kokerjurk tot de knie",
+   "plek": "bovenlijf",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "jurk-koker",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 2,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "krijtstreep",
+     "naam": "krijtstreep",
+     "c": "antraciet",
+     "c2": "lichtgrijs",
+     "pat": "krijtstreep"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "hesje",
+   "naam": "Uitkijk veiligheidshesje",
+   "plek": "jas",
+   "stijl": "werk",
+   "merk": "Uitkijk",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "hesje",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "geel-met-opdruk",
+     "naam": "geel met opdruk",
+     "c": "geel",
+     "c2": "zwart",
+     "pat": "opdruk"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "regenpak",
+   "naam": "Regenpak (jas en broek)",
+   "plek": "jas",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "regenpak",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 3,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "groen",
+     "naam": "groen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "doorzichtig",
+     "naam": "doorzichtig",
+     "c": "lichtgrijs",
+     "mat": "doorzichtig"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null,
+   "bedekt": [
+    "bovenlijf",
+    "broek"
+   ]
+  },
+  {
+   "id": "bezorgjas",
+   "naam": "Snelbord bezorgjas",
+   "plek": "jas",
+   "stijl": "werk",
+   "merk": "Snelbord",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "jack",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 2,
+    "vl": -4
+   },
+   "nadeel": "vl",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "mosterd-donkerblauw",
+     "naam": "mosterd/donkerblauw",
+     "c": "mosterd",
+     "c2": "marine"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "donsjas",
+   "naam": "Zwarte donsjas zonder logo",
+   "plek": "jas",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "donsjas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 3,
+    "kans": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "glans-zwart",
+     "naam": "glans zwart",
+     "c": "zwart",
+     "mat": "glans"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "blazer",
+   "naam": "Getailleerde blazer",
+   "plek": "jas",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "colbert",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "ruit-grijs",
+     "naam": "ruit grijs",
+     "c": "grijs",
+     "c2": "antraciet",
+     "pat": "ruit"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "parka",
+   "naam": "Parka met bontrand",
+   "plek": "jas",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "parka",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 3,
+    "ink": 5,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "tweed",
+   "naam": "Tweed colbert met elleboogstukken",
+   "plek": "jas",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "colbert",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "heat": 5,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "tweed-bruin",
+     "naam": "tweed bruin",
+     "c": "bruin",
+     "c2": "kameel",
+     "pat": "tweed"
+    },
+    {
+     "id": "tweed-groen",
+     "naam": "tweed groen",
+     "c": "flessengroen",
+     "c2": "bruin",
+     "pat": "tweed"
+    },
+    {
+     "id": "visgraat-grijs",
+     "naam": "visgraat grijs",
+     "c": "grijs",
+     "c2": "lichtgrijs",
+     "pat": "visgraat"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "smoking",
+   "naam": "Smoking met satijnen revers van Maison Lupo",
+   "plek": "jas",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "E",
+   "rang": 16,
+   "snit": "colbert",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "vl": -14
+   },
+   "nadeel": "vl",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "nachtblauw",
+     "naam": "nachtblauw",
+     "c": "marine"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    }
+   ],
+   "prijs": 30000000,
+   "variantPrijs": 3000000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "wanten",
+   "naam": "Gebreide wanten",
+   "plek": "handen",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "want",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "mosterd",
+     "naam": "mosterd",
+     "c": "mosterd"
+    },
+    {
+     "id": "noors-patroon",
+     "naam": "noors patroon",
+     "c": "rood",
+     "c2": "wit",
+     "pat": "noors"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "wegwerp",
+   "naam": "Wegwerphandschoenen",
+   "plek": "handen",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 5,
+    "vl": -2
+   },
+   "nadeel": "vl",
+   "netto": 1.9,
+   "varianten": [
+    {
+     "id": "blauw",
+     "naam": "blauw",
+     "c": "blauw"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "motorhand",
+   "naam": "Toerental motorhandschoenen",
+   "plek": "handen",
+   "stijl": "atleet",
+   "merk": "Toerental",
+   "zeldzaamheid": "O",
+   "rang": 6,
+   "snit": "handschoen",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 6,
+    "en": 2,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "zwart-rood",
+     "naam": "zwart/rood",
+     "c": "zwart",
+     "c2": "rood"
+    }
+   ],
+   "prijs": 290000,
+   "variantPrijs": 29000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kralen",
+   "naam": "Kralenarmbandjes",
+   "plek": "pols",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "band",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "houtkleur",
+     "naam": "houtkleur",
+     "c": "cognac"
+    },
+    {
+     "id": "turquoise",
+     "naam": "turquoise",
+     "c": "petrol"
+    },
+    {
+     "id": "wit-goud",
+     "naam": "wit/goud",
+     "c": "wit",
+     "c2": "goud"
+    },
+    {
+     "id": "regenboog",
+     "naam": "regenboog",
+     "c": "rood",
+     "c2": "geel",
+     "c3": "blauw",
+     "pat": "regenboog"
+    },
+    {
+     "id": "tijgeroog",
+     "naam": "tijgeroog",
+     "c": "cognac"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "schakelarm",
+   "naam": "Gouden schakelarmband",
+   "plek": "pols",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "O",
+   "rang": 6,
+   "snit": "band",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 2,
+    "ink": 4,
+    "heat": -4
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "rose",
+     "naam": "rosé",
+     "c": "rose",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 290000,
+   "variantPrijs": 29000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "damesgoud",
+   "naam": "Klein gouden horloge van Tijdgenoot",
+   "plek": "pols",
+   "stijl": "oud",
+   "merk": "Tijdgenoot",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "horloge",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "heat": 5,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "goud",
+     "naam": "goud",
+     "c": "goud",
+     "mat": "metaal"
+    },
+    {
+     "id": "staal",
+     "naam": "staal",
+     "c": "staal",
+     "mat": "metaal"
+    },
+    {
+     "id": "goud-staal",
+     "naam": "goud/staal",
+     "c": "goud",
+     "c2": "staal",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "openwerk",
+   "naam": "Tijdgenoot met open uurwerk",
+   "plek": "pols",
+   "stijl": "zaken",
+   "merk": "Tijdgenoot",
+   "zeldzaamheid": "L",
+   "rang": 19,
+   "snit": "horloge",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 6,
+    "xp": 4,
+    "cd": 4,
+    "vl": -18
+   },
+   "nadeel": "vl",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "platina",
+     "naam": "platina",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Seizoensbeloning, elk seizoen opnieuw te halen."
+  },
+  {
+   "id": "cocktail",
+   "naam": "Cocktailring met grote steen",
+   "plek": "ring",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "O",
+   "rang": 6,
+   "snit": "ring",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "xp": 2,
+    "en": -1
+   },
+   "nadeel": "en",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "robijn",
+     "naam": "robijn",
+     "c": "rood",
+     "mat": "steen"
+    },
+    {
+     "id": "smaragd",
+     "naam": "smaragd",
+     "c": "flessengroen",
+     "mat": "steen"
+    },
+    {
+     "id": "saffier",
+     "naam": "saffier",
+     "c": "blauw",
+     "mat": "steen"
+    },
+    {
+     "id": "onyx",
+     "naam": "onyx",
+     "c": "zwart",
+     "mat": "steen"
+    }
+   ],
+   "prijs": 290000,
+   "variantPrijs": 29000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "peetvader",
+   "naam": "Zegelring van de Peetvader",
+   "plek": "ring",
+   "stijl": "patser",
+   "merk": "Casa Bruno",
+   "zeldzaamheid": "L",
+   "rang": 19,
+   "snit": "ring",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "goud-met-onyx",
+     "naam": "goud met onyx",
+     "c": "goud",
+     "c2": "zwart",
+     "mat": "steen"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Seizoensbeloning, elk seizoen opnieuw te halen."
+  },
+  {
+   "id": "heuptas",
+   "naam": "Kade 13 schoudertasje",
+   "plek": "tas",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "heuptas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 1,
+    "buit": 1,
+    "heat": -1
+   },
+   "nadeel": "heat",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "camouflage",
+     "naam": "camouflage",
+     "c": "olijf",
+     "c2": "kaki",
+     "c3": "bruin",
+     "pat": "camouflage"
+    },
+    {
+     "id": "reflecterend-zilver",
+     "naam": "reflecterend zilver",
+     "c": "zilver",
+     "mat": "reflecterend"
+    },
+    {
+     "id": "kaki",
+     "naam": "kaki",
+     "c": "kaki"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood-nylon",
+     "naam": "rood nylon",
+     "c": "rood",
+     "mat": "nylon"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null,
+   "tasPlek": "borst"
+  },
+  {
+   "id": "rugzak",
+   "naam": "Zwarte rugzak zonder opdruk",
+   "plek": "tas",
+   "stijl": "grijs",
+   "merk": "Stille Willem",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "rugzak",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "heat": 4,
+    "kans": 1,
+    "buit": -2
+   },
+   "nadeel": "buit",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null,
+   "tasPlek": "rug"
+  },
+  {
+   "id": "sporttas",
+   "naam": "Polderpijl sporttas",
+   "plek": "tas",
+   "stijl": "atleet",
+   "merk": "Polderpijl",
+   "zeldzaamheid": "G",
+   "rang": 1,
+   "snit": "sporttas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 5,
+    "en": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "zwart-wit",
+     "naam": "zwart/wit",
+     "c": "zwart",
+     "c2": "wit"
+    },
+    {
+     "id": "marine-rood",
+     "naam": "marine/rood",
+     "c": "marine",
+     "c2": "rood"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "signaaloranje",
+     "naam": "signaaloranje",
+     "c": "oranje"
+    },
+    {
+     "id": "flessengroen",
+     "naam": "flessengroen",
+     "c": "flessengroen"
+    }
+   ],
+   "prijs": 26000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null,
+   "tasPlek": "hand"
+  },
+  {
+   "id": "bezorgbox",
+   "naam": "Snelbord bezorgrugzak",
+   "plek": "tas",
+   "stijl": "werk",
+   "merk": "Snelbord",
+   "zeldzaamheid": "G",
+   "rang": 2,
+   "snit": "bezorgbox",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "mosterd-donkerblauw",
+     "naam": "mosterd/donkerblauw",
+     "c": "mosterd",
+     "c2": "marine"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "zwart-zonder-opdruk",
+     "naam": "zwart zonder opdruk",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 34000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null,
+   "tasPlek": "rug"
+  },
+  {
+   "id": "slingtas",
+   "naam": "Nachtuil slingtas met één band",
+   "plek": "tas",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "Z",
+   "rang": 7,
+   "snit": "heuptas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 5,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 3.3,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 1000000,
+   "variantPrijs": 100000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null,
+   "tasPlek": "borst"
+  },
+  {
+   "id": "weekendtas",
+   "naam": "Weekendtas van Dukaat, rits half open",
+   "plek": "tas",
+   "stijl": "patser",
+   "merk": "Dukaat",
+   "zeldzaamheid": "L",
+   "rang": 19,
+   "snit": "sporttas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "buit": 6,
+    "ink": 5,
+    "heat": -10
+   },
+   "nadeel": "heat",
+   "netto": 5,
+   "varianten": [
+    {
+     "id": "zwart-leer-met-briefjes",
+     "naam": "zwart leer met briefjes",
+     "c": "zwart",
+     "c2": "mint",
+     "pat": "briefjes",
+     "mat": "leer"
+    }
+   ],
+   "prijs": null,
+   "variantPrijs": null,
+   "winkels": [],
+   "verdienen": "Seizoensbeloning, elk seizoen opnieuw te halen.",
+   "tasPlek": "hand"
+  },
+  {
+   "id": "legging",
+   "naam": "Legging",
+   "plek": "broek",
+   "stijl": "atleet",
+   "merk": "Kwiek",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "legging",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "vl": 5,
+    "en": 1,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    },
+    {
+     "id": "camouflage",
+     "naam": "camouflage",
+     "c": "olijf",
+     "c2": "kaki",
+     "c3": "bruin",
+     "pat": "camouflage"
+    },
+    {
+     "id": "olijf",
+     "naam": "olijf",
+     "c": "olijf"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "plooirok",
+   "naam": "Geruite plooirok",
+   "plek": "broek",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "rok-plooi",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "heat": 5,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "ruit-groen-marine",
+     "naam": "ruit groen/marine",
+     "c": "flessengroen",
+     "c2": "marine",
+     "pat": "ruit"
+    },
+    {
+     "id": "ruit-rood-zwart",
+     "naam": "ruit rood/zwart",
+     "c": "rood",
+     "c2": "zwart",
+     "pat": "ruit"
+    },
+    {
+     "id": "effen-marine",
+     "naam": "effen marine",
+     "c": "marine"
+    },
+    {
+     "id": "grijs",
+     "naam": "grijs",
+     "c": "grijs"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "stretch",
+   "naam": "Zwarte stretchbroek",
+   "plek": "broek",
+   "stijl": "dief",
+   "merk": "Nachtuil",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "skinny",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "kans": 1,
+    "heat": 4,
+    "xp": -1
+   },
+   "nadeel": "xp",
+   "netto": 2.9,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kokerrok",
+   "naam": "Kokerrok",
+   "plek": "broek",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "rok-koker",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "antraciet",
+     "naam": "antraciet",
+     "c": "antraciet"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "krijtstreep",
+     "naam": "krijtstreep",
+     "c": "antraciet",
+     "c2": "lichtgrijs",
+     "pat": "krijtstreep"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "wijd",
+   "naam": "Wijde broek met hoge taille",
+   "plek": "broek",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "wijd",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "room",
+     "naam": "room",
+     "c": "room"
+    },
+    {
+     "id": "kameel",
+     "naam": "kameel",
+     "c": "kameel"
+    },
+    {
+     "id": "krijtstreep",
+     "naam": "krijtstreep",
+     "c": "antraciet",
+     "c2": "lichtgrijs",
+     "pat": "krijtstreep"
+    },
+    {
+     "id": "satijn-groen",
+     "naam": "satijn groen",
+     "c": "flessengroen",
+     "mat": "satijn"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "motorbroek",
+   "naam": "Toerental motorbroek met kniestukken",
+   "plek": "broek",
+   "stijl": "atleet",
+   "merk": "Toerental",
+   "zeldzaamheid": "Z",
+   "rang": 10,
+   "snit": "skinny",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 10,
+    "en": 3,
+    "buit": -4
+   },
+   "nadeel": "buit",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "zwart-rood",
+     "naam": "zwart/rood",
+     "c": "zwart",
+     "c2": "rood"
+    }
+   ],
+   "prijs": 2200000,
+   "variantPrijs": 220000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "regenlaars",
+   "naam": "Regenlaarzen",
+   "plek": "schoenen",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "G",
+   "rang": 0,
+   "snit": "regenlaars",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 1,
+    "vl": -3
+   },
+   "nadeel": "vl",
+   "netto": 2.1,
+   "varianten": [
+    {
+     "id": "groen",
+     "naam": "groen",
+     "c": "flessengroen"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "bloemprint",
+     "naam": "bloemprint",
+     "c": "room",
+     "c2": "roze",
+     "c3": "flessengroen",
+     "pat": "bloem"
+    }
+   ],
+   "prijs": 20000,
+   "variantPrijs": 5000,
+   "winkels": [
+    "lange-markt"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "grof",
+   "naam": "Grove sneakers",
+   "plek": "schoenen",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "O",
+   "rang": 3,
+   "snit": "sneaker-grof",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 1,
+    "heat": -3
+   },
+   "nadeel": "heat",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "wit-grijs",
+     "naam": "wit/grijs",
+     "c": "wit",
+     "c2": "grijs"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "room-groen",
+     "naam": "room/groen",
+     "c": "room",
+     "c2": "flessengroen"
+    },
+    {
+     "id": "wit-rood",
+     "naam": "wit/rood",
+     "c": "wit",
+     "c2": "rood"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 130000,
+   "variantPrijs": 13000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "bootschoen",
+   "naam": "Bootschoenen",
+   "plek": "schoenen",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "O",
+   "rang": 4,
+   "snit": "net",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "heat": 5,
+    "buit": -1
+   },
+   "nadeel": "buit",
+   "netto": 2.8,
+   "varianten": [
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "cognac",
+     "naam": "cognac",
+     "c": "cognac"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    }
+   ],
+   "prijs": 170000,
+   "variantPrijs": 17000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "enkellaars",
+   "naam": "Enkellaarsjes met blokhak",
+   "plek": "schoenen",
+   "stijl": "zaken",
+   "merk": "Maison Lupo",
+   "zeldzaamheid": "O",
+   "rang": 5,
+   "snit": "laars-hak",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "ink": 3,
+    "xp": 2,
+    "vl": -5
+   },
+   "nadeel": "vl",
+   "netto": 2.7,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "cognac",
+     "naam": "cognac",
+     "c": "cognac"
+    },
+    {
+     "id": "suede-kameel",
+     "naam": "suède kameel",
+     "c": "kameel",
+     "mat": "suède"
+    },
+    {
+     "id": "bordeaux",
+     "naam": "bordeaux",
+     "c": "bordeaux"
+    }
+   ],
+   "prijs": 220000,
+   "variantPrijs": 22000,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kniehoog",
+   "naam": "Laarzen tot de knie",
+   "plek": "schoenen",
+   "stijl": "nacht",
+   "merk": "Fluweel & Zn",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "laars-hoog",
+   "voor": "v",
+   "pakket": 1,
+   "fx": {
+    "cd": 1,
+    "xp": 5,
+    "en": -2
+   },
+   "nadeel": "en",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart-leer",
+     "naam": "zwart leer",
+     "c": "zwart",
+     "mat": "leer"
+    },
+    {
+     "id": "zwart-lak",
+     "naam": "zwart lak",
+     "c": "zwart",
+     "mat": "lak"
+    },
+    {
+     "id": "bruin-suede",
+     "naam": "bruin suède",
+     "c": "bruin",
+     "mat": "suède"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "motorlaars",
+   "naam": "Toerental motorlaarzen",
+   "plek": "schoenen",
+   "stijl": "atleet",
+   "merk": "Toerental",
+   "zeldzaamheid": "Z",
+   "rang": 11,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 10,
+    "en": 3,
+    "buit": -4
+   },
+   "nadeel": "buit",
+   "netto": 3.5,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    }
+   ],
+   "prijs": 2900000,
+   "variantPrijs": 290000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "ruiter",
+   "naam": "Ruiterlaarzen van Ter Hoeve",
+   "plek": "schoenen",
+   "stijl": "oud",
+   "merk": "Ter Hoeve",
+   "zeldzaamheid": "E",
+   "rang": 15,
+   "snit": "laars-hoog",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "ink": 5,
+    "heat": 4,
+    "xp": 3,
+    "buit": -4
+   },
+   "nadeel": "buit",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "cognac",
+     "naam": "cognac",
+     "c": "cognac"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "donkerbruin",
+     "naam": "donkerbruin",
+     "c": "bruin"
+    }
+   ],
+   "prijs": 23000000,
+   "variantPrijs": 2300000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "winterwerk",
+   "naam": "Grachtwerk winterwerkjas",
+   "plek": "jas",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "Z",
+   "rang": 7,
+   "snit": "jack",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 4,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "oranje-grijs",
+     "naam": "oranje/grijs",
+     "c": "oranje",
+     "c2": "grijs"
+    },
+    {
+     "id": "marine",
+     "naam": "marine",
+     "c": "marine"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    }
+   ],
+   "prijs": 1000000,
+   "variantPrijs": 100000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "gwkisten",
+   "naam": "Grachtwerk kisten",
+   "plek": "schoenen",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "kist",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 4,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "bruin",
+     "naam": "bruin",
+     "c": "bruin"
+    },
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "geel",
+     "naam": "geel",
+     "c": "geel"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "gwhelm",
+   "naam": "Grachtwerk veiligheidshelm met vizier",
+   "plek": "hoofd",
+   "stijl": "werk",
+   "merk": "Grachtwerk",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "bouwhelm",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "cd": 4,
+    "buit": 4,
+    "vl": -8
+   },
+   "nadeel": "vl",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "oranje",
+     "naam": "oranje",
+     "c": "oranje"
+    },
+    {
+     "id": "mat-zwart",
+     "naam": "mat zwart",
+     "c": "zwart",
+     "mat": "mat"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kadedons",
+   "naam": "Kade 13 donsjack",
+   "plek": "jas",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "Z",
+   "rang": 8,
+   "snit": "donsjas",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 3,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "zwart",
+     "naam": "zwart",
+     "c": "zwart"
+    },
+    {
+     "id": "geel-zwart",
+     "naam": "geel/zwart",
+     "c": "geel",
+     "c2": "zwart"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "camouflage",
+     "naam": "camouflage",
+     "c": "olijf",
+     "c2": "kaki",
+     "c3": "bruin",
+     "pat": "camouflage"
+    }
+   ],
+   "prijs": 1300000,
+   "variantPrijs": 130000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kadehoog",
+   "naam": "Kade 13 grove sneakers, hoog",
+   "plek": "schoenen",
+   "stijl": "vechter",
+   "merk": "Kade 13",
+   "zeldzaamheid": "Z",
+   "rang": 9,
+   "snit": "sneaker-grof",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "en": 2,
+    "buit": 3,
+    "heat": -6
+   },
+   "nadeel": "heat",
+   "netto": 3.6,
+   "varianten": [
+    {
+     "id": "zwart-geel",
+     "naam": "zwart/geel",
+     "c": "zwart",
+     "c2": "geel"
+    },
+    {
+     "id": "wit",
+     "naam": "wit",
+     "c": "wit"
+    },
+    {
+     "id": "rood",
+     "naam": "rood",
+     "c": "rood"
+    },
+    {
+     "id": "zilver",
+     "naam": "zilver",
+     "c": "zilver",
+     "mat": "metaal"
+    }
+   ],
+   "prijs": 1700000,
+   "variantPrijs": 170000,
+   "winkels": [
+    "schapenstraat"
+   ],
+   "verdienen": null
+  },
+  {
+   "id": "kampioen",
+   "naam": "Polderpijl kampioensjack",
+   "plek": "bovenlijf",
+   "stijl": "atleet",
+   "merk": "Polderpijl",
+   "zeldzaamheid": "E",
+   "rang": 13,
+   "snit": "tracktop",
+   "voor": "n",
+   "pakket": 1,
+   "fx": {
+    "vl": 9,
+    "en": 3,
+    "buit": -3
+   },
+   "nadeel": "buit",
+   "netto": 4.2,
+   "varianten": [
+    {
+     "id": "marine-oranje",
+     "naam": "marine/oranje",
+     "c": "marine",
+     "c2": "oranje"
+    },
+    {
+     "id": "zwart-goud",
+     "naam": "zwart/goud",
+     "c": "zwart",
+     "c2": "goud"
+    },
+    {
+     "id": "wit-rood",
+     "naam": "wit/rood",
+     "c": "wit",
+     "c2": "rood"
+    }
+   ],
+   "prijs": 14000000,
+   "variantPrijs": 1400000,
+   "winkels": [
+    "lindenstraat"
+   ],
+   "verdienen": null
+  }
+ ]
+}

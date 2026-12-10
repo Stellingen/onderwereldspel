@@ -1,0 +1,28 @@
+/* Invoer (ontwerp 03 §5): label zichtbaar, fout eronder, 16 px tekst zodat iOS niet inzoomt. */
+@layer componenten{
+.veld{display:flex;flex-direction:column;gap:6px;margin-block-end:var(--s-4)}
+.veld__label{font-weight:var(--g-half);font-size:var(--t-s)}
+.veld__hulp{font-size:var(--t-s);color:var(--tekst-2)}
+.veld__fout{font-size:var(--t-s);color:var(--gezocht);display:flex;gap:6px;align-items:center}
+.invoer{min-block-size:48px;inline-size:100%;padding:0 var(--s-4);border-radius:var(--r-m);background:var(--bg-diep);border:1px solid var(--lijn-invoer);font-size:var(--t-m)}
+.invoer:focus-visible{border-color:var(--messing-lijn);box-shadow:var(--focus)}
+.veld.is-fout .invoer{border-color:var(--gezocht)}
+.invoer-groep{display:flex;align-items:stretch;border-radius:var(--r-m);background:var(--bg-diep);border:1px solid var(--lijn-invoer)}
+.invoer-groep:focus-within{border-color:var(--messing-lijn);box-shadow:var(--focus)}
+.invoer-groep .invoer{border:0;background:transparent;box-shadow:none;text-align:end;font-weight:var(--g-half);font-size:var(--t-l);font-variant-numeric:tabular-nums}
+.invoer-groep__voor{display:grid;place-items:center;padding-inline-start:var(--s-4);color:var(--tekst-2);font-weight:var(--g-half)}
+.snelbedrag{display:flex;gap:6px;flex-wrap:wrap}
+.snelbedrag button{min-block-size:36px;padding:0 12px;border-radius:var(--r-rond);background:var(--vlak-2);border:1px solid var(--lijn);font-size:var(--t-s);font-weight:var(--g-half);color:var(--tekst-2);position:relative}
+.snelbedrag button::after{content:"";position:absolute;inset:-4px 0}
+.snelbedrag button:hover{color:var(--tekst);border-color:var(--lijn-sterk)}
+.stapper{display:inline-flex;align-items:center;border-radius:var(--r-m);border:1px solid var(--lijn-invoer);background:var(--bg-diep)}
+.stapper button{inline-size:44px;block-size:44px;display:grid;place-items:center;color:var(--tekst-2)}
+.stapper output{min-inline-size:64px;text-align:center;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.schakelaar{position:relative;inline-size:48px;block-size:28px;border-radius:14px;background:var(--vlak-3);border:1px solid var(--lijn-invoer);flex:none}
+.schakelaar::before{content:"";position:absolute;inset:-8px -2px}
+.schakelaar::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:20px;block-size:20px;border-radius:50%;background:var(--tekst-2);
+  transition:transform var(--d-mid) var(--e-std)}
+.schakelaar[aria-checked="true"]{background:var(--gracht);border-color:var(--gracht-licht)}
+.schakelaar[aria-checked="true"]::after{transform:translateX(20px);background:var(--tekst)}
+:root[data-thema="dag"] .schakelaar[aria-checked="true"]::after{background:var(--vlak)}
+}

@@ -1,0 +1,24 @@
+/* Tabs (ontwerp 03 §5): naar een eigen adres een nav met aria-current; op dezelfde plek role=tab. De onderdelen van
+   een plek (hooguit vier) passen op 390 px zonder schuiven. Schakel: twee of drie keuzes die elkaar uitsluiten. */
+@layer componenten{
+.tabs{display:flex;gap:var(--s-1);overflow-x:auto;scrollbar-width:none;border-block-end:1px solid var(--lijn);margin-block-end:var(--s-4)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-block-size:var(--raak);padding:0 var(--s-3);color:var(--tekst-2);font-weight:var(--g-half);
+  text-decoration:none;position:relative;white-space:nowrap}
+.tab:hover{color:var(--tekst)}
+.tab[aria-selected="true"],.tab[aria-current="page"]{color:var(--tekst)}
+.tab::after{content:"";position:absolute;inset:auto var(--s-3) -1px var(--s-3);block-size:3px;border-radius:3px 3px 0 0;background:var(--messing-lijn);
+  transform:scaleX(0);transition:transform var(--d-snel) var(--e-std)}
+.tab[aria-selected="true"]::after,.tab[aria-current="page"]::after{transform:none}
+.tab:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
+@media (width < 640px){
+  .tabs--plek{gap:0}
+  .tabs--plek .tab{flex:1 1 auto;justify-content:center;padding:0 var(--s-2)}
+  .tabs--plek .tab::after{inset-inline:var(--s-2)}
+}
+.schakel{display:inline-flex;padding:3px;background:var(--bg-diep);border:1px solid var(--lijn);border-radius:var(--r-m);gap:2px}
+.schakel button{min-block-size:38px;padding:0 14px;border-radius:9px;color:var(--tekst-2);font-weight:var(--g-half);font-size:var(--t-s);position:relative}
+.schakel button::after{content:"";position:absolute;inset:-3px 0}
+.schakel button[aria-pressed="true"]{background:var(--vlak-3);color:var(--tekst);box-shadow:var(--rand-licht),var(--schaduw-1)}
+.schakel small{font-size:var(--t-xs);color:var(--tekst-2);margin-inline-start:4px;font-variant-numeric:tabular-nums}
+}

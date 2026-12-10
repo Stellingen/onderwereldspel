@@ -1,0 +1,534 @@
+'use strict';
+// M1-09: het minigame-raamwerk MG, bewezen met het proefspel (gedeeld/mg/proef.js, public/klik/src/mg/teken/proef.js).
+//
+// Zonder browser (Node, vm met alleen OW en MG, geen document):
+//   1. de logica en de kern van het raamwerk spelen 1.000 stappen zonder DOM of canvas;
+//   2. bots over 20 zaden, toets en tik: `perfect` wint altijd, `niets` verliest altijd (reden tijd), `stamper` verliest;
+//   3. het oordeel dwingt de ondergrens af (±60 / ±75 ms) en de late kant is × 1,2 zolang er niet bijgesteld is.
+// In Chromium op de nep-klok van Playwright (elk beeld duurt precies 16 ms, Event.timeStamp volgt de nep-klok):
+//   4. een druk precies op het doel, op de rand van het venster en net buiten het venster, voor toets en voor tik;
+//      elke druk is zichtbaar in hetzelfde beeld (ring in de handler) en zijn uitslag in het eerstvolgende beeld;
+//   5. `perfect` wint 20 van 20 zaden (10 met toets, 10 met tik), `niets` verliest;
+//   6. een tabwissel pauzeert: speltijd stil, veld uit beeld, invoer genegeerd, klok van de schil stil; Verder met 1 s;
+//   7. het personage in beeld is het eigen personage (sleutel en de testkleur van de hoofddoek in de pixels), en tijdens het
+//      spelen wordt geen sprite, geen laag en geen tekenlijst bijgebouwd;
+//   8. een klus met ticket: een te snel einde (nep-klok) geeft 422 met de uitslag erin; MG.klus geeft die netjes terug.
+// Op echte tijd met de processor 4 × vertraagd (telefoonprofiel): beeldsnelheid en druk tot beeld, met de getallen in de uitvoer.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { chromium } = require('playwright');
+const { URL } = require('../../hulp/omgeving');
+
+const ROOT = path.join(__dirname, '..', '..', '..');
+const TABEL = require(path.join(ROOT, 'gedeeld/mg/tabel.js'));
+const PROEF = require(path.join(ROOT, 'gedeeld/mg/proef.js'));
+const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
+
+// het testaccount: een hoofddoek in de testkleur (mint komt in geen enkele basiskleding voor)
+const TESTKLEUR = 'mint';
+const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
+  hoofdbedekking: { soort: 'hoofddoek', kleur: TESTKLEUR } });
+const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
+
+const slaap = ms => new Promise(r => setTimeout(r, ms));
+
+// =====================================================================================================================
+// Node
+function laadKern() {
+  const ctx = { OW: { mg: { tabel: TABEL, proef: PROEF } }, Math, JSON, Object, Array, Number, String, Error, Map, Set, isFinite };
+  vm.createContext(ctx);
+  for (const f of ['mg-oordeel.js', 'mg-lus.js', 'mg-stats.js']) {
+    new vm.Script(fs.readFileSync(path.join(ROOT, 'public/klik/src/mg', f), 'utf8'), { filename: f }).runInContext(ctx);
+  }
+  return ctx;
+}
+const DEF = { id: 'proef', tabel: 'sneak', logica: PROEF };
+
+// bots: staat → geplande drukken (een tijd in speltijd, na correctie)
+const bots = {
+  perfect() { let gedaan = -1; return st => (st.fase === 'ronde' && st.ronde !== gedaan ? (gedaan = st.ronde, [{ actie: 'druk', t: st.doel }]) : null); },
+  niets() { return () => null; },
+  stamper() { let volgende = 0; return (st, t) => (t >= volgende ? (volgende = t + 50, [{ actie: 'druk', t }]) : null); }
+};
+
+test('Node: logica en kern spelen 1.000 stappen zonder DOM of canvas', () => {
+  const k = laadKern();
+  assert.equal(typeof k.document, 'undefined');
+  const st = TABEL.stand('sneak', { p: 0.5 });
+  const sim = k.MG.maakSim({ def: DEF, id: 'proef', tabelId: 'sneak', st, zaad: 3, venster: b => k.MG.venster(st, b, {}) });
+  for (let i = 0; i < 1000; i++) sim.tot(sim.t + k.MG.STAP);
+  assert.ok(sim.stappen >= 1000 || sim.klaar);
+  const u = sim.uitslag();
+  assert.equal(u.treffers + u.missers, st.rondes);
+});
+
+test('Node: perfect wint 20 van 20 zaden, niets verliest altijd, stampen loont niet (toets en tik)', () => {
+  const k = laadKern();
+  for (const bron of ['toets', 'tik']) {
+    for (let zaad = 1; zaad <= 20; zaad++) {
+      const o = { zaad, moeilijk: 0.5, p: 0.5 };
+      const p = k.MG.sim(DEF, o, bots.perfect(), { bron });
+      assert.ok(p.gewonnen, `perfect zaad ${zaad} ${bron}: ${JSON.stringify(p)}`);
+      assert.ok(p.s >= 0.95 && p.treffers === p.st.rondes);
+      const n = k.MG.sim(DEF, o, bots.niets(), { bron });
+      assert.ok(!n.gewonnen && n.reden === 'tijd' && n.s === 0, `niets zaad ${zaad}`);
+      const s = k.MG.sim(DEF, o, bots.stamper(), { bron });
+      assert.ok(!s.gewonnen, `stamper zaad ${zaad} won: ${s.treffers}`);
+    }
+  }
+  // de makkelijkste stand en rang 19 speelt ook
+  for (const o of [{ zaad: 4, klusNr: 1 }, { zaad: 5, rangKlus: 19, rang: 19 }, { zaad: 6, ruim: true }]) {
+    assert.ok(k.MG.sim(DEF, o, bots.perfect()).gewonnen);
+  }
+});
+
+test('Node: het oordeel dwingt de ondergrens af en is laat ruimer tot er bijgesteld is', () => {
+  const k = laadKern();
+  const krap = Object.assign({}, TABEL.stand('sneak', { p: 0 }), { venster: { toets: 20, tik: 30 } });
+  const v = k.MG.venster(krap, 'toets', { gekalibreerd: true });
+  assert.equal(v.vroeg, TABEL.TIMING.ondergrens.toets);
+  assert.equal(k.MG.venster(krap, 'tik', { gekalibreerd: true }).vroeg, TABEL.TIMING.ondergrens.tik);
+  const st = TABEL.stand('sneak', { p: 0.5 });
+  const o = k.MG.venster(st, 'toets', {});
+  assert.equal(o.laat, st.venster.toets * TABEL.CORRECTIE.laatOngekalibreerd);
+  assert.equal(k.MG.venster(st, 'muis', { ruw: true }).vroeg, st.venster.toets + TABEL.CORRECTIE.ruweKlok);
+  assert.ok(k.MG.oordeel(1000, { t: 1000 - o.vroeg }, o).raak);
+  assert.ok(!k.MG.oordeel(1000, { t: 1000 - o.vroeg - 1 }, o).raak);
+  assert.ok(k.MG.oordeel(1000, { t: 1000 + o.laat }, o).raak);
+  assert.ok(!k.MG.oordeel(1000, { t: 1000 + o.laat + 1 }, o).raak);
+});
+
+// =====================================================================================================================
+// Browser
+let browser;
+let staat;
+
+test.before(async () => {
+  browser = await chromium.launch();
+  const ctx = await browser.newContext();
+  const r = await ctx.request.post(URL + '/api/registreer', {
+    headers: { Origin: URL, 'X-OW': '1' },
+    data: { naam: `Mg_${crypto.randomBytes(4).toString('hex')}`, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
+  });
+  assert.equal(r.status(), 201, 'registreren');
+  staat = await ctx.storageState();
+  await ctx.close();
+});
+test.after(async () => { if (browser) await browser.close(); });
+
+// wachten op echte tijd (de nep-klok staat stil; waitForFunction zou op een stilstaand rAF wachten)
+async function tot(page, fn, arg, ms = 15000) {
+  const eind = Date.now() + ms;
+  for (;;) {
+    const v = await page.evaluate(fn, arg);
+    if (v) return v;
+    if (Date.now() > eind) throw new Error('tot: niet gehaald: ' + fn.toString().slice(0, 120));
+    await slaap(15);
+  }
+}
+
+async function open({ nepklok = true, telefoon = false, cpu = 1, persoon = TESTPERSOON } = {}) {
+  const context = await browser.newContext(Object.assign({ storageState: staat },
+    telefoon ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+      : { viewport: { width: 390, height: 844 }, hasTouch: true }));
+  const page = await context.newPage();
+  const fouten = [];
+  page.on('console', m => { if (m.type() === 'error') fouten.push(m.text()); });
+  page.on('pageerror', e => fouten.push(e.message));
+  await page.addInitScript(() => { window.__OW_TOETS = {}; });
+  if (cpu > 1) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+  }
+  if (nepklok) await page.clock.install();
+  await page.goto(URL + '/game', { waitUntil: 'load' });
+  await tot(page, () => window.OW && OW.gestart === true);
+  const mg = await page.evaluate(() => OW.opstart.bundels && OW.opstart.bundels.mg);
+  assert.match(mg, /^\/b\/mg\.[0-9a-f]{10}\.js$/);
+  await page.addScriptTag({ url: mg });
+  await tot(page, () => window.MG && MG.def && !!MG.def('proef'));
+  await page.evaluate(p => { S.profiel.char = p; }, persoon);
+  if (nepklok) await page.clock.pauseAt(Date.now() + 2000);
+  return { context, page, fouten };
+}
+
+// spel openen en starten tot de fase 'spelen' (op de nep-klok)
+async function start(page, opties) {
+  await page.evaluate(o => {
+    window.__u = null;
+    MG.speel('proef', o).then(u => { window.__u = u; }, e => { window.__u = { fout: String(e && e.stack || e) }; });
+  }, opties);
+  await tot(page, () => MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg');
+  await page.keyboard.press('Enter');                           // focus staat op Start
+  assert.equal(await page.evaluate(() => MG.huidig.fase), 'aftellen');
+  await page.clock.runFor(3000 + 32);
+  assert.equal(await page.evaluate(() => MG.huidig.fase), 'spelen');
+}
+
+const nu = page => page.evaluate(() => performance.now());
+async function naar(page, ts) {
+  const d = ts - await nu(page);
+  if (d < 0) throw new Error(`te laat om te drukken: ${d} ms`);
+  if (d > 0) await page.clock.runFor(d);
+}
+
+async function veldMidden(page) {
+  const b = await page.locator('.mg-veld').boundingBox();
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+// één druk op het tijdstip ts (nep-klok, hele ms); controleert de directe reactie en het volgende beeld
+async function druk(page, ts, bron, plek) {
+  await naar(page, ts);
+  if (bron === 'tik') await page.touchscreen.tap(plek.x, plek.y);
+  else await page.keyboard.press('Space');
+  const direct = await page.evaluate(() => {
+    const d = MG.huidig.drukken[MG.huidig.drukken.length - 1];
+    const ring = document.querySelector('.mg-ring');
+    return { d, ring: ring.style.opacity, anim: ring.getAnimations().length, frames: MG.huidig.lus.frames };
+  });
+  assert.equal(direct.d.ts, ts, 'het tijdstempel komt uit de gebeurtenis');
+  assert.equal(direct.ring, '1', 'de ring is in de handler gezet');
+  assert.ok(direct.anim >= 1, 'de ring loopt (transform en opacity)');
+  assert.equal(direct.d.beeldHandler, direct.frames + 1, 'zichtbaar in het eerstvolgende beeld');
+  await page.clock.runFor(16);
+  const na = await page.evaluate(id => {
+    const d = MG.huidig ? MG.huidig.drukken.find(x => x.id === id) : null;
+    const st = MG.huidig ? MG.huidig.staat() : null;
+    return { d, laatste: st && st.laatste, frames: MG.huidig ? MG.huidig.lus.frames : null, fase: MG.huidig && MG.huidig.fase };
+  }, direct.d.id);
+  if (na.d) {
+    assert.ok(na.d.beeldVerwerkt != null && na.d.beeldVerwerkt - na.d.beeldHandler <= 1, `uitslag te laat in beeld: ${JSON.stringify(na.d)}`);
+    assert.ok(na.frames >= na.d.beeldVerwerkt, 'het beeld met de uitslag is getekend');
+  }
+  return na;
+}
+
+// tijdstip (nep-klok) waarop een druk de fout f heeft ten opzichte van het doel van de huidige ronde
+async function plan(page, bron) {
+  return page.evaluate(b => {
+    const h = MG.huidig, st = h.staat();
+    return { doelPerf: h.naarPerf(st.doel) + h.correctie(b), v: h.venster(b), ronde: st.ronde, rondes: st.rondes, begin: h.naarPerf(st.begin) };
+  }, bron);
+}
+
+async function sluitUitslag(page) {
+  await tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag');
+  await page.keyboard.press('Enter');
+  return tot(page, () => window.__u);
+}
+
+for (const bron of ['toets', 'tik']) {
+  test(`nep-klok, ${bron}: precies, op de rand en net buiten het venster; elke druk meteen in beeld`, async () => {
+    const { context, page, fouten } = await open();
+    try {
+      await start(page, { zaad: 11, moeilijk: 0.5 });
+      const plek = await veldMidden(page);
+      const eps = 1e-6;
+      const gevallen = [
+        ['precies', p => Math.round(p.doelPerf), ['precies']],
+        ['rand vroeg', p => Math.ceil(p.doelPerf - p.v.vroeg - eps), ['raak', 'precies']],
+        ['net te vroeg', p => Math.floor(p.doelPerf - p.v.vroeg + eps) - 1, ['vroeg']],
+        ['rand laat', p => Math.floor(p.doelPerf + p.v.laat + eps), ['raak', 'precies']],
+        ['net te laat', p => Math.ceil(p.doelPerf + p.v.laat - eps) + 1, ['laat']]
+      ];
+      const uit = [];
+      for (const [naam, ts, verwacht] of gevallen) {
+        const p = await plan(page, bron);
+        const na = await druk(page, ts(p), bron, plek);
+        uit.push(`${naam}: ${na.laatste.soort} (${na.laatste.fout.toFixed(1)} ms, venster −${p.v.vroeg}/+${p.v.laat.toFixed(1)})`);
+        assert.ok(verwacht.includes(na.laatste.soort), `${bron} ${naam}: ${na.laatste.soort} bij ${na.laatste.fout} ms`);
+        if (naam.startsWith('rand')) assert.ok(Math.abs(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat)) <= 1);
+        if (naam.startsWith('net')) assert.ok(Math.abs(na.laatste.fout) - (naam.endsWith('vroeg') ? p.v.vroeg : p.v.laat) <= 2);
+      }
+      console.log(`# ${bron}: ${uit.join('; ')}`);
+      // het beeld van de laatste uitslag: de kleur van "te laat" rond de streep op het canvas
+      const u = await sluitUitslag(page);
+      assert.equal(u.treffers, 3);
+      assert.equal(u.stats.bron, bron);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  });
+}
+
+test('nep-klok: de uitslag van een druk staat in het eerstvolgende beeld op het canvas', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await start(page, { zaad: 2, moeilijk: 0.5 });
+    const p = await plan(page, 'toets');
+    await druk(page, Math.round(p.doelPerf), 'toets');
+    // pixel naast de streep (spel-eenheden 150, 180) in de kleur van "precies"
+    const kleur = await page.evaluate(() => {
+      const c = MG.huidig.doek.canvas, s = c.width / 360;
+      return [...c.getContext('2d').getImageData(Math.round(150 * s), Math.round(180 * s), 1, 1).data].slice(0, 3);
+    });
+    assert.deepEqual(kleur, [0x6f, 0xcf, 0x7f]);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(3)').click());   // Stoppen
+    const u = await tot(page, () => window.__u);
+    assert.equal(u.reden, 'gestopt');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+for (const [bron, zaden] of [['toets', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]], ['tik', [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]]]) {
+  test(`nep-klok: perfect wint 10 van 10 zaden met ${bron} (samen 20 van 20)`, async () => {
+    const { context, page, fouten } = await open();
+    try {
+      const plek = await page.evaluate(() => null);
+      let gewonnen = 0;
+      for (const zaad of zaden) {
+        await start(page, { zaad, moeilijk: 0.5 });
+        const m = bron === 'tik' ? await veldMidden(page) : plek;
+        for (;;) {
+          const p = await plan(page, bron);
+          await druk(page, Math.round(p.doelPerf), bron, m);
+          if (p.ronde + 1 >= p.rondes) break;
+        }
+        const u = await sluitUitslag(page);
+        assert.ok(u.gewonnen && u.s >= 0.95, `zaad ${zaad}: ${JSON.stringify({ s: u.s, t: u.treffers, r: u.reden })}`);
+        gewonnen++;
+      }
+      assert.equal(gewonnen, zaden.length);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  });
+}
+
+test('nep-klok: niets doen verliest altijd', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    for (const zaad of [1, 2, 3]) {
+      await start(page, { zaad, moeilijk: 0.5 });
+      for (let i = 0; i < 40 && await page.evaluate(() => MG.huidig.fase) === 'spelen'; i++) await page.clock.runFor(1000);
+      const u = await sluitUitslag(page);
+      assert.ok(!u.gewonnen && u.reden === 'tijd' && u.s === 0, JSON.stringify(u));
+    }
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en het veld is uit beeld', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    const tik0 = await page.evaluate(() => OW.klok.tikken);
+    await start(page, { zaad: 5, moeilijk: 0.5 });
+    await page.clock.runFor(700);
+    const voor = await page.evaluate(() => ({ t: MG.huidig.speltijd(), sim: MG.huidig.sim.t }));
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    let st = await page.evaluate(() => ({ fase: MG.huidig.fase, zicht: getComputedStyle(document.querySelector('.mg-veld')).visibility }));
+    assert.deepEqual(st, { fase: 'pauze', zicht: 'hidden' });
+    await page.clock.runFor(5000);
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.locator('.mg-overlay').focus();
+    await page.keyboard.press('Space');                          // telt niet: pauze
+    st = await page.evaluate(() => ({ fase: MG.huidig.fase, sim: MG.huidig.sim.t, n: MG.huidig.drukken.length, tik: OW.klok.tikken, bezig: MG.bezig }));
+    assert.equal(st.fase, 'pauze', 'terug op het tabblad blijft het spel gepauzeerd tot Verder');
+    assert.equal(st.sim, voor.sim, 'de speltijd stond stil');
+    assert.equal(st.n, 0, 'invoer tijdens de pauze telt niet');
+    assert.equal(st.bezig, true);
+    await page.locator('.mg-verder').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => MG.huidig.fase), 'verder');
+    await page.keyboard.press('Space');                          // tijdens het aftellen: "Nog niet"
+    assert.equal(await page.evaluate(() => document.querySelector('.mg-melding').textContent), 'Nog niet');
+    await page.clock.runFor(1000 + 16);
+    const na = await page.evaluate(() => ({ fase: MG.huidig.fase, t: MG.huidig.speltijd() }));
+    assert.equal(na.fase, 'spelen');
+    assert.ok(na.t - voor.t < 100, `de speltijd liep door tijdens de pauze: ${voor.t} → ${na.t}`);
+    // de klok van de schil stond stil tijdens het spel en loopt daarna weer
+    const tikSpel = await page.evaluate(() => OW.klok.tikken);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(3)').click());
+    await tot(page, () => window.__u);
+    assert.ok(tikSpel - tik0 <= 1, `de klok tikte ${tikSpel - tik0} keer tijdens het spel`);
+    assert.ok(await page.evaluate(t => OW.klok.tikken > t && MG.bezig === false && !document.getElementById('pagina').inert, tikSpel));
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+// pixels van de testkleur (en zijn tinten) in de rechthoek van het personage
+async function testkleurPixels(page) {
+  return page.evaluate(id => {
+    const P = OW.Persoon, t = P.tonenStof(P.STOF[id].c);
+    const doelen = [t.b, t.h, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    const c = MG.huidig.doek.canvas, s = c.width / 360;
+    const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * s));
+    const x0 = Math.max(0, x), y0 = Math.max(0, y);
+    const d = c.getContext('2d').getImageData(x0, y0, Math.min(b, c.width - x0), Math.min(h, c.height - y0)).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      for (const k of doelen) if (Math.abs(d[i] - k[0]) + Math.abs(d[i + 1] - k[1]) + Math.abs(d[i + 2] - k[2]) <= 24) { n++; break; }
+    }
+    return { n, totaal: d.length / 4 };
+  }, TESTKLEUR);
+}
+
+test('nep-klok: het eigen personage in de testkleur, en tijdens het spelen wordt niets bijgebouwd', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await page.evaluate(o => {
+      window.__u = null;
+      MG.speel('proef', o).then(u => { window.__u = u; });
+    }, { zaad: 9, moeilijk: 0.5 });
+    await tot(page, () => MG.huidig && MG.huidig.klaar);
+    const sl = await page.evaluate(() => ({ jij: MG.huidig.persoon.sleutel, eigen: OW.Persoon.spec(S.profiel.char).sleutel,
+      stats: MG.stats.persoon.jij.sleutel }));
+    assert.equal(sl.jij, sl.eigen, 'de sprites zijn van het eigen personage');
+    assert.equal(sl.stats, sl.eigen);
+    // spionnen op alles wat een mens of laag bouwt, vóór Start
+    await page.evaluate(() => {
+      const P = OW.Persoon;
+      window.__bouw = { n: 0, wat: [] };
+      for (const f of ['sprites', 'spritesNu', 'beeld', 'beeldNu', 'naarCanvas', 'lijst', 'naarSvg', 'svg']) {
+        if (typeof P[f] !== 'function') continue;
+        const echt = P[f];
+        P[f] = function () { window.__bouw.n++; window.__bouw.wat.push(f); return echt.apply(this, arguments); };
+      }
+      window.__gebouwd = MG.stats.persoon.gebouwd;
+      window.__lagen = MG.huidig.doek.lagenGemaakt;
+    });
+    await page.keyboard.press('Enter');
+    await page.clock.runFor(3000 + 32);
+    for (;;) {
+      const p = await plan(page, 'toets');
+      await druk(page, Math.round(p.doelPerf), 'toets');
+      if (p.ronde === 0) {
+        const px = await testkleurPixels(page);
+        console.log(`# personage: ${px.n} van ${px.totaal} pixels in de testkleur`);
+        assert.ok(px.n >= 40, `te weinig pixels in de testkleur: ${px.n}`);
+      }
+      if (p.ronde + 1 >= p.rondes) break;
+    }
+    const st = await page.evaluate(() => ({ bouw: window.__bouw, gebouwd: MG.stats.persoon.gebouwd - window.__gebouwd,
+      lagen: MG.huidig.doek.lagenGemaakt - window.__lagen, bij: MG.huidig.doek.bijgebouwd, mist: MG.stats.persoon.mist,
+      tekeningen: MG.stats.persoon.tekeningen }));
+    assert.deepEqual(st.bouw, { n: 0, wat: [] }, 'geen sprite, tekenlijst of beeld gebouwd tijdens het spelen');
+    assert.equal(st.gebouwd, 0);
+    assert.equal(st.lagen, 0);
+    assert.equal(st.bij, 0);
+    assert.equal(st.mist, 0);
+    assert.ok(st.tekeningen > 100, 'het personage staat in elk beeld');
+    const u = await sluitUitslag(page);
+    assert.ok(u.gewonnen);
+
+    // tegenproef: een ander personage heeft de testkleur niet
+    await page.evaluate(p => { S.profiel.char = p; window.__u = null; MG.speel('proef', { zaad: 9 }).then(u => { window.__u = u; }); }, ANDERE_PERSOON);
+    await tot(page, () => MG.huidig && MG.huidig.klaar && MG.stats.persoon.jij.rechthoek);
+    await page.keyboard.press('Enter');
+    await page.clock.runFor(200);
+    const ander = await testkleurPixels(page);
+    assert.ok(ander.n < 5, `een ander personage heeft ${ander.n} pixels in de testkleur`);
+    assert.notEqual(await page.evaluate(() => MG.huidig.persoon.sleutel), sl.jij);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(2)').click());   // Overslaan
+    const o = await tot(page, () => window.__u);
+    assert.equal(o.overslaan, true);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('nep-klok: een klus met ticket; een te snel einde geeft 422 met de uitslag, MG.klus geeft die terug', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    const startA = await page.evaluate(() => OW.api.post('/api/klus/start', { klus: 'winkeldief' }));
+    assert.equal(startA.spel, 'sneak');
+    assert.ok(startA.minDuurMs > 0 && startA.ticket);
+    await page.evaluate(s => {
+      window.__k = null;
+      MG.klus(s, { spel: 'proef' }).then(k => { window.__k = k; }, e => { window.__k = { fout: String(e) }; });
+    }, startA);
+    await tot(page, () => MG.huidig && MG.huidig.klaar);
+    const st = await page.evaluate(() => ({ rondes: MG.huidig.st.rondes, makkelijk: MG.huidig.st.makkelijk, zaad: MG.huidig.zaad }));
+    assert.equal(st.zaad, startA.zaad >>> 0, 'het zaad komt uit het ticket');
+    assert.equal(st.rondes, startA.rondes, 'dezelfde stand als de server');
+    await page.keyboard.press('Enter');
+    await page.clock.runFor(3000 + 32);
+    for (;;) {
+      const p = await plan(page, 'toets');
+      await druk(page, Math.round(p.doelPerf), 'toets');
+      if (p.ronde + 1 >= p.rondes) break;
+    }
+    // de server meet op zijn eigen klok: op de nep-klok is dit spel sneller dan kan
+    await tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag' && !document.querySelector('.mg-klaar').disabled);
+    const tekst = await page.evaluate(() => document.querySelector('.mg-paneel p').textContent);
+    await page.keyboard.press('Enter');
+    const k = await tot(page, () => window.__k);
+    assert.equal(k.code, 'te_snel', JSON.stringify(k));
+    assert.ok(k.antwoord.uitslag && k.antwoord.uitslag.telt === 'te_snel', 'de uitslag zit in het 422-antwoord');
+    assert.ok(k.u.ok && k.u.voorServer.treffers === st.rondes);
+    assert.match(tekst, /sneller dan kan/);
+    assert.equal(await page.evaluate(() => MG.bezig), false);
+    // hetzelfde einde nog eens geeft dezelfde uitslag (het ticket is dicht)
+    const nogEens = await page.evaluate(t => OW.api.post('/api/klus/einde', { ticket: t, s: 1, duur_ms: 1, treffers: 1, missers: 0 }), startA.ticket);
+    assert.equal(nogEens.al, true);
+    assert.deepEqual(fouten.filter(f => !/422/.test(f)), []);
+  } finally { await context.close(); }
+});
+
+test('echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid en druk tot beeld (meting)', async () => {
+  const { context, page, fouten } = await open({ nepklok: false, telefoon: true, cpu: 4 });
+  try {
+    await page.evaluate(() => {
+      window.__u = null;
+      // onafhankelijke meting: van de tik tot het beeld waarin hij verwerkt is (rAF erna, dan een taak: het beeld is gemaakt)
+      window.__lat = [];
+      MG.speel('proef', { zaad: 21, moeilijk: 0.5 }).then(u => { window.__u = u; });
+    });
+    await tot(page, () => MG.huidig && MG.huidig.klaar);
+    await page.locator('.mg-start').tap();
+    await tot(page, () => MG.huidig.fase === 'spelen', null, 10000);
+    const plek = await veldMidden(page);
+    await page.evaluate(() => {
+      const h = MG.huidig;
+      let gezien = 0;
+      const kijk = () => {
+        if (!MG.huidig) return;
+        for (const d of h.drukken) {
+          if (d.id > gezien && d.beeldVerwerkt != null && h.lus.frames >= d.beeldVerwerkt) {
+            gezien = d.id;
+            const ts = d.ts;
+            setTimeout(() => window.__lat.push(performance.now() - ts), 0);
+          }
+        }
+        requestAnimationFrame(kijk);
+      };
+      requestAnimationFrame(kijk);
+    });
+    // een redelijke speler: drukt rond het doel (niet precies; het gaat om de tijd tot beeld)
+    for (let i = 0; i < 12; i++) {
+      const p = await page.evaluate(() => MG.huidig && MG.huidig.fase === 'spelen'
+        ? { ts: MG.huidig.naarPerf(MG.huidig.staat().doel) + MG.huidig.correctie('tik'), nu: performance.now() } : null);
+      if (!p) break;
+      await slaap(Math.max(0, Math.min(2500, p.ts - p.nu - 30)));
+      await page.touchscreen.tap(plek.x, plek.y);
+      await slaap(250);
+    }
+    const u = await sluitUitslagEcht(page);
+    const lat = (await page.evaluate(() => window.__lat)).sort((a, b) => a - b);
+    const med = lat[Math.floor(lat.length / 2)], p95 = lat[Math.min(lat.length - 1, Math.floor(lat.length * 0.95))];
+    console.log(`# echte tijd, telefoon 390×844 DPR 3, CPU 4×: ${u.stats.fps} fps, frame p95 ${u.stats.frame_p95} ms over ` +
+      `${u.stats.frames} beelden; doek ${u.stats.doek.breed}×${u.stats.doek.hoog} (dpr ${u.stats.doek.dpr}, ${u.stats.doekStappen} stap omlaag); ` +
+      `druk tot beeld (raamwerk) mediaan ${u.stats.latentie_med} ms, p95 ${u.stats.latentie_p95} ms; ` +
+      `druk tot beeld gemaakt (los gemeten) mediaan ${med.toFixed(1)} ms, p95 ${p95.toFixed(1)} ms over ${lat.length} tikken`);
+    assert.ok(u.stats.fps > 0 && lat.length >= 3);
+    assert.ok(u.stats.doek.breed * u.stats.doek.hoog <= 1.0e6, 'begrensde resolutie op een aanraakscherm');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+async function sluitUitslagEcht(page) {
+  await tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 30000);
+  await page.locator('.mg-klaar').tap();
+  return tot(page, () => window.__u);
+}

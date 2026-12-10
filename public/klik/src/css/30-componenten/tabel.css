@@ -1,0 +1,17 @@
+/* Tabellen (ontwerp 03 §5, advies 03-ui/08): getallen rechts met tabelcijfers; op de telefoon gestapeld of binnen de
+   eigen rand zijwaarts scrollen. */
+@layer componenten{
+.tabel-wrap{overflow-x:auto;border:1px solid var(--lijn);border-radius:var(--r-l);background:var(--vlak)}
+.tabel{inline-size:100%;border-collapse:collapse;font-size:var(--t-s)}
+.tabel th{text-align:start;font-weight:var(--g-half);color:var(--tekst-2);padding:10px var(--s-4);border-block-end:1px solid var(--lijn);background:var(--vlak-2);white-space:nowrap}
+.tabel td{padding:12px var(--s-4);border-block-end:1px solid var(--lijn);vertical-align:middle}
+.tabel tr:last-child td{border-block-end:0}
+.tabel .r{text-align:end;font-variant-numeric:tabular-nums}
+.tabel tbody tr:hover{background:var(--vlak-2)}
+@media (width < 640px){
+  .tabel--stapel thead{display:none}
+  .tabel--stapel tr{display:grid;grid-template-columns:1fr auto;gap:2px var(--s-3);padding:var(--s-3) var(--s-4);border-block-end:1px solid var(--lijn)}
+  .tabel--stapel td{padding:0;border:0}
+  .tabel--stapel td[data-k]::before{content:attr(data-k) " ";color:var(--tekst-2)}
+}
+}

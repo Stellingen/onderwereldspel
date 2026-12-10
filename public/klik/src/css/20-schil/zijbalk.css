@@ -1,0 +1,40 @@
+/* Zijbalk vanaf 1024 px (ontwerp 03 §3.3): logo, de vijf plekken (de open plek klapt uit), "Klaar voor je", onderaan
+   Naar de stad en Verhaal. Op de telefoon bestaat hij niet. */
+@layer schil{
+.zijbalk{display:none}
+@media (width >= 1024px){
+  .zijbalk{display:flex;flex-direction:column;position:sticky;inset-block-start:0;block-size:100vh;block-size:100dvh;overflow-y:auto;
+    padding:var(--s-5) var(--s-3);background:var(--bg-diep);border-inline-end:1px solid var(--lijn)}
+  .logo{display:flex;align-items:center;gap:10px;min-block-size:var(--raak);padding:0 var(--s-3);margin-block-end:var(--s-4);text-decoration:none;color:var(--tekst)}
+  .logo__teken{inline-size:32px;block-size:32px;flex:none}
+  .logo__woord{block-size:21px;inline-size:162px;color:var(--tekst)}
+  .zijbalk__groep{margin-block-end:var(--s-1)}
+  .zijbalk__hoofd{position:relative;display:flex;align-items:center;gap:12px;min-block-size:var(--raak);padding:0 var(--s-3);border-radius:var(--r-m);
+    color:var(--tekst-2);text-decoration:none;font-weight:var(--g-half)}
+  .zijbalk__hoofd .ico{inline-size:22px;block-size:22px}
+  .zijbalk__naam{flex:1;min-inline-size:0}
+  .zijbalk__hoofd:hover{background:var(--vlak);color:var(--tekst)}
+  .zijbalk__hoofd[aria-current="page"],.zijbalk__groep.is-open>.zijbalk__hoofd{color:var(--tekst);background:var(--vlak)}
+  .zijbalk__groep.is-open>.zijbalk__hoofd .ico,.zijbalk__hoofd[aria-current="page"] .ico{color:var(--deel,var(--messing-lijn))}
+  .zijbalk__hoofd.is-vast{color:var(--tekst)}
+  .zijbalk__hoofd.is-vast .ico{color:var(--gezocht)}
+  .zijbalk__hoofd .stip{position:static;box-shadow:none}
+  .zijbalk__sub{list-style:none;margin:2px 0 var(--s-2);padding:0 0 0 46px;display:none}
+  .zijbalk__groep.is-open .zijbalk__sub{display:block}
+  .zijbalk__sub a{display:flex;align-items:center;min-block-size:var(--raak);padding:0 var(--s-3);border-radius:var(--r-s);
+    color:var(--tekst-2);text-decoration:none;font-size:var(--t-s);white-space:nowrap}
+  .zijbalk__sub a:hover{color:var(--tekst);background:var(--vlak)}
+  .zijbalk__sub a[aria-current="page"]{color:var(--tekst);font-weight:var(--g-half);box-shadow:inset 3px 0 0 var(--messing-lijn)}
+  .zijbalk__sub a[aria-current="page"]:focus-visible{box-shadow:inset 3px 0 0 var(--messing-lijn),var(--focus)}
+  /* wat er klaarstaat, in de lege ruimte van de zijbalk; zonder iets klaar is het blok er niet */
+  .zijbalk__klaar{margin-block-start:var(--s-6);padding:var(--s-3);border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn)}
+  .zijbalk__klaar h2{font-family:var(--f-tekst);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);font-weight:var(--g-half);margin:0 0 var(--s-1) var(--s-1)}
+  .zijbalk__klaar a{display:flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak);padding:0 var(--s-1);font-size:var(--t-s);text-decoration:none;border-radius:var(--r-s)}
+  .zijbalk__klaar a:hover{background:var(--vlak-2)}
+  .zijbalk__klaar a>span{flex:1;min-inline-size:0}
+  .zijbalk__klaar a .getal{color:var(--geld);font-weight:var(--g-half)}
+  .zijbalk__voet{margin-block-start:auto;padding-block-start:var(--s-4);border-block-start:1px solid var(--lijn)}
+  .zijbalk__voet .chip{block-size:24px;padding:0 8px;font-size:var(--t-xs)}
+  .zijbalk__voet .zijbalk__naam{white-space:nowrap}
+}
+}

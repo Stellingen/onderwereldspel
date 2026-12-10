@@ -1,0 +1,15 @@
+/* Iconen (ontwerp 03 §2.4): de sprite staat één keer in de pagina (game.html). Lijn per maat via --ico-lijn, die door
+   <use> heen erft. In de schil nooit kleiner dan 20 px: de kleine maat (16) alleen naast tekst in chips en tellers. */
+@layer schil{
+.ico{inline-size:var(--ico-m);block-size:var(--ico-m);flex:none;--ico-lijn:1.85;overflow:visible}
+.ico--s{inline-size:var(--ico-s);block-size:var(--ico-s);--ico-lijn:2}
+.ico--l{inline-size:var(--ico-l);block-size:var(--ico-l);--ico-lijn:1.75}
+.ico--xl{inline-size:var(--ico-xl);block-size:var(--ico-xl);--ico-lijn:1.5}
+
+/* kleur per plek: alleen icoon en streep van de actieve plek (ontwerp 03 §2.2 regel 3) */
+[data-deel="straat"]{--deel:var(--deel-straat)}
+[data-deel="geld"]{--deel:var(--deel-geld)}
+[data-deel="casino"]{--deel:var(--deel-casino)}
+[data-deel="jij"]{--deel:var(--deel-jij)}
+[data-deel="stad"]{--deel:var(--deel-stad)}
+}

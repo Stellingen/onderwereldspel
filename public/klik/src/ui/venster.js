@@ -15,7 +15,8 @@
  *       kop        extra Ruw in de kopregel (bijvoorbeeld "Alles gelezen")
  *   → { el, doos, sluit() }
  *   OW.venster.open        het bovenste open venster of null
- *   OW.moment({ titel, kop, tekst, beloning, knop, persoon })   groot moment (promotie): kaart met je personage
+ *   OW.moment({ titel, kop, tekst, beloning, knop, doe, bijSluiten })   groot moment (promotie): kaart met je personage;
+ *                          kop staat klein boven de titel
  *
  * Gedrag: de rest van de pagina is inert (showModal); Tab blijft in het venster en loopt rond; Escape en de sluitknop
  * sluiten; een tik op de donkere achtergrond ook (niet bij een vraag). Sluiten geeft meteen de focus terug: niets wacht
@@ -127,10 +128,9 @@
   OW.moment = function (m) {
     m = m || {};
     return venster({
-      vorm: 'moment', titel: m.titel, opener: m.opener,
+      vorm: 'moment', titel: m.titel, uitleg: m.kop, opener: m.opener,
       inhoud: doos => {
         OW.morph(doos, h`<div class="moment">
-          <p class="moment__kop">${m.kop || ''}</p>
           <canvas class="moment__persoon" width="1" height="1" aria-hidden="true"></canvas>
           ${m.tekst ? h`<p class="moment__tekst">${m.tekst}</p>` : ''}
           ${m.beloning ? h`<p class="moment__beloning">${m.beloning}</p>` : ''}

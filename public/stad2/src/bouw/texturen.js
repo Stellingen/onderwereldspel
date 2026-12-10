@@ -49,6 +49,17 @@ function teken(laag, r) {
     case LAAG.asfalt:
       rect(0, 0, N, N, 200); for (let i = 0; i < 700; i++) rect(r() * N | 0, r() * N | 0, 1, 1, 170 + r() * 60);
       break;
+    case LAAG.gevel1: // LOD1-gevel: één raamvak per as en verdieping (raam ±50% van de as, kozijn licht, glas donker)
+      rect(0, 0, N, N, 214); for (let i = 0; i < 90; i++) rect(r() * N | 0, r() * N | 0, 2, 1, 196 + r() * 30);
+      rect(17, 10, 30, 44, 236); rect(20, 13, 24, 38, 72); rect(20, 33, 24, 2, 236); rect(31, 13, 2, 38, 236); rect(15, 8, 34, 3, 246);
+      break;
+    case LAAG.tuin: // gras met wat grind en donkere plekken
+      rect(0, 0, N, N, 176); for (let i = 0; i < 700; i++) { const q = r(); rect(r() * N | 0, r() * N | 0, 1 + (q < .2), 1, q < .5 ? 150 : q < .85 ? 196 : 220); }
+      break;
+    case LAAG.kademuur: // natuursteen in lagen van 0,5 m, onderaan algen (komt uit de vertexkleur)
+      rect(0, 0, N, N, 150);
+      for (let y = 0, rij = 0; y < N; y += 8, rij++) for (let x = (rij % 2) * 6 - 6; x < N; x += 12) { const v = 186 + r() * 36; rect(x + 1, y + 1, 11, 7, v); rect(x + 1, y + 1, 11, 1, v + 16); }
+      break;
     default: // effen: heel lichte ruis zodat grote vlakken niet plastic ogen
       rect(0, 0, N, N, 238); for (let i = 0; i < 120; i++) rect(r() * N | 0, r() * N | 0, 1, 1, 226 + r() * 18);
   }

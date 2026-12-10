@@ -74,7 +74,10 @@ for (const [band, hs] of Object.entries(TUSSEN)) for (const h of hs) { zet(+band
 // Lichtkwartier: stegen (z 240) en straatjes (z 285) op de binnenkade van de Binnensingel
 const LK = { steegZ: 240, straatZ: 285, rak: 600, rakB: 27, plein: [560, 262, 640, 300] };
 const lkHoek = z => hoekZ(ringKade[0].binnen.r, z) / D;
-for (const z of [LK.steegZ, LK.straatZ]) { zet(0, 'binnen', lkHoek(z)); zet(0, 'binnen', 180 - lkHoek(z)); }
+// de straatjes lopen vanaf de plein-rand (x 560 / 640, z 285) recht van Centraal af (radiaal), zodat ze haaks op de kade staan
+const straatHoek = s => Math.atan2(LK.straatZ - C[1], (s < 0 ? LK.plein[0] : LK.plein[2]) - C[0]) / D;
+zet(0, 'binnen', lkHoek(LK.steegZ)); zet(0, 'binnen', 180 - lkHoek(LK.steegZ));
+for (const s of [-1, 1]) zet(0, 'binnen', straatHoek(s));
 
 // kadeketens: per kade knopen op de aansluithoeken en de twee einden op de Stationskade
 for (const [i, rk] of ringKade.entries()) for (const kant of ['binnen', 'buiten']) {
@@ -165,7 +168,7 @@ for (const [band, hs] of Object.entries(TUSSEN)) for (const h of hs) {
   for (const s of [-1, 1]) {
     const hk = s < 0 ? 180 - lkHoek(LK.steegZ) : lkHoek(LK.steegZ);
     const k = kn(0, 'binnen', hk); vak(rakM, k, [rakM.p, k.p], 'steeg', { naam: s < 0 ? 'Kalfssteeg' : 'Molensteeg', klasse: 5 });
-    const hk2 = s < 0 ? 180 - lkHoek(LK.straatZ) : lkHoek(LK.straatZ);
+    const hk2 = straatHoek(s);
     const pk = knoop([s < 0 ? px0 : px1, LK.straatZ], 'plein', { plein: 'p-damplein' });
     const k2 = kn(0, 'binnen', hk2); vak(pk, k2, [pk.p, k2.p], 'straat-ams', { naam: s < 0 ? 'Westerdam' : 'Oosterdam', klasse: 4 });
   }
@@ -195,15 +198,19 @@ for (let i = 0; i < RINGEN.length; i++) {
   const hz = z => Math.asin((z - C[1]) / R);
   for (const s of [-1, 1]) {
     const X = dx => rond(C[0] + s * dx), pr = Math.abs((s < 0 ? px0 : px1) - C[0]), hP = Math.acos(st / R);
+    // randen van het straatje: snijpunt met de plein-rand en hoek op de gevellijn; 'noord' = de rand met de kleinste z
+    const ss = straatHoek(s) * D, u = [Math.cos(ss), Math.sin(ss)], nn = [-Math.sin(ss), Math.cos(ss)], Xp = s < 0 ? px0 : px1;
+    const randen = [1, -1].map(k => { const o = [C[0] + nn[0] * st * k, C[1] + nn[1] * st * k], t = (Xp - o[0]) / u[0]; return { p: [Xp, rond(o[1] + t * u[1])], hoek: ss + Math.asin(k * st / R) }; }).sort((a, b) => a.p[1] - b.p[1]);
+    const [nr, zr] = randen;
     // noord: Stationskade tot de steeg
     blok(s < 0 ? [[X(rw), KADE_ZUID], ...boog(R, Math.PI - hz(KADE_ZUID), Math.PI - hz(LK.steegZ - sb)), [X(rw), LK.steegZ - sb]]
       : [[X(rw), KADE_ZUID], [X(rw), LK.steegZ - sb], ...boog(R, hz(LK.steegZ - sb), hz(KADE_ZUID))], 'Lichtkwartier noord');
     // midden: steeg tot het straatje, met de hoek van het plein
-    blok(s < 0 ? [[X(rw), LK.steegZ + sb], [X(rw), pz0], [X(pr), pz0], [X(pr), LK.straatZ - st], ...boog(R, Math.PI - hz(LK.straatZ - st), Math.PI - hz(LK.steegZ + sb))]
-      : [[X(rw), LK.steegZ + sb], ...boog(R, hz(LK.steegZ + sb), hz(LK.straatZ - st)), [X(pr), LK.straatZ - st], [X(pr), pz0], [X(rw), pz0]], 'Lichtkwartier midden');
+    blok(s < 0 ? [[X(rw), LK.steegZ + sb], [X(rw), pz0], [X(pr), pz0], nr.p, ...boog(R, nr.hoek, Math.PI - hz(LK.steegZ + sb))]
+      : [[X(rw), LK.steegZ + sb], ...boog(R, hz(LK.steegZ + sb), nr.hoek), nr.p, [X(pr), pz0], [X(rw), pz0]], 'Lichtkwartier midden');
     // zuid: straatje en plein tot de Binnensingel, langs de Poortstraat
-    blok(s < 0 ? [[X(pr), LK.straatZ + st], [X(pr), pz1], [X(st), pz1], ...boog(R, Math.PI - hP, Math.PI - hz(LK.straatZ + st))]
-      : [[X(pr), LK.straatZ + st], ...boog(R, hz(LK.straatZ + st), hP), [X(st), pz1], [X(pr), pz1]], 'Lichtkwartier zuid');
+    blok(s < 0 ? [zr.p, [X(pr), pz1], [X(st), pz1], ...boog(R, Math.PI - hP, zr.hoek)]
+      : [zr.p, ...boog(R, zr.hoek, hP), [X(st), pz1], [X(pr), pz1]], 'Lichtkwartier zuid');
   }
 }
 

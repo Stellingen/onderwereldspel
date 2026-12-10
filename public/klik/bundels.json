@@ -11,6 +11,9 @@
       "gedeeld/grenzen.js",
       "gedeeld/tijd.js",
       "gedeeld/stand-schema.js",
+      "gedeeld/teksten/regels.js",
+      "public/klik/src/kern/geld.js",
+      "public/klik/src/kern/doel.js",
       "public/klik/src/kern/staat.js",
       "public/klik/src/kern/tegoed.js",
       "public/klik/src/kern/bewaar.js",
@@ -20,7 +23,9 @@
       "public/klik/src/kern/router.js",
       "gedeeld/persoon/persoon.js",
       "public/klik/src/persoon/persoon-lijst.js",
-      "public/klik/src/persoon/persoon-svg.js"
+      "public/klik/src/persoon/persoon-svg.js",
+      "public/klik/src/persoon/persoon-canvas.js",
+      "public/klik/src/persoon/persoon-beeld.js"
     ]
   },
   "klik": {
@@ -41,7 +46,7 @@
     "js": [
       "public/klik/src/mg/",
       "gedeeld/mg/",
-      "public/klik/src/persoon/persoon-canvas.js",
+      "public/klik/src/persoon/persoon-sprites.js",
       "public/klik/src/mg/teken/"
     ],
     "css": [

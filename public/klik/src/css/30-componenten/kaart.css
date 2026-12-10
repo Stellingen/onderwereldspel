@@ -1,0 +1,21 @@
+/* Kaarten en getallen (ontwerp 03 §5). Eén onderwerp per kaart. */
+@layer componenten{
+.kaart{background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1);padding:var(--s-4);
+  min-inline-size:0;position:relative;contain:layout paint}
+.kaart--ruim{padding:var(--s-5)}
+.kaart--klik{text-decoration:none;color:inherit;display:block;transition:transform var(--d-druk) var(--e-std)}
+.kaart--klik:hover{border-color:var(--lijn-sterk)}
+.kaart--klik:active{transform:translateY(1px)}
+.kaart__kop{display:flex;align-items:flex-start;gap:var(--s-3);margin-block-end:var(--s-3)}
+.kaart__titel{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.kaart__sub{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
+.kaart--hr{background:radial-gradient(120% 90% at 0% 0%,var(--hr-vlak-2),var(--hr-vlak) 60%);border-color:color-mix(in oklab,var(--hr) 45%,transparent)}
+.kaart--vip{background:var(--vip-vlak);border-color:color-mix(in oklab,var(--vip) 40%,transparent)}
+
+/* één getal met label; cijfers met vaste breedte zodat een tikkend bedrag niet verspringt (advies 03-ui/08 §3.5) */
+.stat{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.stat__label{font-size:var(--t-s);color:var(--tekst-2)}
+.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat__getal--groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
+.stat__extra{font-size:var(--t-s);color:var(--tekst-2)}
+}

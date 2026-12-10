@@ -6,38 +6,123 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark light">
 <title>Onderwereld</title>
-<!-- Sjabloon van /game (M1-01, ontwerp 02 §2.4). server/routes/spel.js vult {{NONCE}} en {{OPSTART}} per verzoek in;
-     de bundels en APP_VER bij het opstarten (server/lib/sjabloon.js). Strikte CSP: geen script zonder bestand, geen
-     inline handler. Zes verzoeken tot een speelbaar scherm: deze HTML, 2 scripts, 1 stylesheet, 2 fonts. De preloads
-     gebruiken precies het adres uit 01-fonts.css, anders haalt de browser een font twee keer. -->
+<!-- Sjabloon van /game (M1-01, ontwerp 02 §2.4; de schil M1-20, ontwerp 03 §3 en §5). server/routes/spel.js vult {{NONCE}}
+     en {{OPSTART}} per verzoek in; de bundels bij het opstarten (server/lib/sjabloon.js). Strikte CSP: geen script zonder
+     bestand, geen inline handler. Zes verzoeken tot een speelbaar scherm: deze HTML, 2 scripts, 1 stylesheet, 2 fonts.
+     De knopen van de schil staan hier al (geen verschuiving bij het laden); ui/schil.js vult ze één keer.
+     De iconen staan één keer in de pagina: een kopie van public/klik/src/ui/iconen.svg zonder commentaar, met de nonce op
+     de style (tests/speel/schil-ui.test.js controleert dat de symbolen gelijk zijn). Wie iconen.svg verandert, zet de
+     kopie hier opnieuw (of M1-01 vult hem in bij het maken van het sjabloon). -->
 <link rel="icon" href="data:,">
 <link rel="preload" href="/fonts/bitter-nl-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/schibsted-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{CSS:klik}}">
 <style nonce="{{NONCE}}">
-/* Alleen het geraamte en de noodmelding: die moeten er staan voordat een bundel draait. De rest komt uit de bundel. */
-#opstartfout{position:fixed;inset:auto 0 0 0;padding:var(--s-4);background:var(--vlak);color:var(--tekst);border-top:1px solid var(--rand);
+/* Alleen de noodmelding: die moet er staan voordat een bundel draait. De rest komt uit de bundel. */
+#opstartfout{position:fixed;inset:auto 0 0 0;padding:var(--s-4);background:var(--vlak);color:var(--tekst);border-top:1px solid var(--lijn-sterk);
   opacity:0;animation:ow-noodmelding 1ms linear 10s forwards}
 html[data-gestart] #opstartfout:not(.aan){display:none}
 #opstartfout.aan{animation:none;opacity:1}
 @keyframes ow-noodmelding{to{opacity:1}}
-#balk{padding:var(--s-3) var(--s-4);background:var(--vlak-2);border-bottom:1px solid var(--rand)}
-#meldingen{position:fixed;inset:auto var(--s-4) var(--s-4) auto;display:flex;flex-direction:column;gap:var(--s-2);max-inline-size:min(360px,calc(100vw - 32px))}
-#meldingen p{padding:var(--s-3);background:var(--vlak-2);border:1px solid var(--rand);border-radius:var(--r-s)}
-#pagina{padding:var(--s-4);max-inline-size:var(--inhoud-max);margin-inline:auto}
-#pagina:focus{outline:none}
-.knop{display:inline-flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak,44px);padding:0 var(--s-4);border:1px solid var(--rand);border-radius:var(--r-s);background:var(--vlak-2);transition:transform var(--d-snel,90ms) ease-out,opacity var(--d-snel,90ms) ease-out}
-.knop:active{transform:scale(.97)}
-[aria-busy="true"]{opacity:.55;cursor:progress}
 </style>
 <script src="{{JS:kern}}" defer></script>
 <script src="{{JS:klik}}" defer></script>
 </head>
 <body>
-<div id="balk" role="status" hidden></div>
-<main id="pagina" tabindex="-1"><p>Het spel wordt geladen.</p></main>
-<div id="meldingen" aria-live="polite"></div>
-<div id="opstartfout" role="alert">Het spel kon niet starten. <a href="">Opnieuw proberen</a></div>
+<a class="naar-inhoud" href="#pagina">Naar de inhoud</a>
+<svg id="iconen" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs><style nonce="{{NONCE}}">.ic-l{fill:none;stroke:currentColor;stroke-width:var(--ico-lijn,1.75);stroke-linecap:round;stroke-linejoin:round}.ic-d{fill:currentColor;fill-opacity:.22;stroke:none}.ic-v{fill:currentColor;stroke:none}.ic-m{fill:var(--messing-lijn,currentColor);stroke:none}.ic-mz{fill:var(--messing-lijn,currentColor);fill-opacity:.55;stroke:none}@media (forced-colors:active){.ic-d{fill-opacity:0}.ic-m,.ic-mz{fill:currentColor}}</style></defs>
+
+<symbol id="i-start" viewBox="0 0 24 24"><path class="ic-d" d="M5 21V10.5L12 5l7 5.5V21z"/><path class="ic-l" d="M3.5 21h17M5 21V10.5L12 5l7 5.5V21"/><path class="ic-l" d="M8.5 7.8V4h2.5v2"/><path class="ic-l" d="M10 21v-5h4v5"/><path class="ic-l" d="M8 12.5h1.5M14.5 12.5H16"/></symbol>
+<symbol id="i-straat" viewBox="0 0 24 24"><path class="ic-d" d="M9 9h6l-1 5h-4z"/><path class="ic-l" d="M6.5 9h11L12 4.5z"/><path class="ic-l" d="M12 4.5V2.5"/><path class="ic-l" d="M9 9l1 5h4l1-5"/><path class="ic-l" d="M12 14v7M9 21.5h6"/></symbol>
+<symbol id="i-geld" viewBox="0 0 24 24"><rect class="ic-d" x="3" y="6.5" width="18" height="11" rx="2"/><rect class="ic-l" x="3" y="6.5" width="18" height="11" rx="2"/><circle class="ic-l" cx="12" cy="12" r="2.6"/><path class="ic-l" d="M6.5 9.5v5M17.5 9.5v5"/></symbol>
+<symbol id="i-casino" viewBox="0 0 24 24"><rect class="ic-d" x="4" y="4" width="16" height="16" rx="4"/><rect class="ic-l" x="4" y="4" width="16" height="16" rx="4"/><circle class="ic-v" cx="8.6" cy="8.6" r="1.35"/><circle class="ic-v" cx="15.4" cy="15.4" r="1.35"/><circle class="ic-v" cx="12" cy="12" r="1.35"/><circle class="ic-v" cx="15.4" cy="8.6" r="1.35"/><circle class="ic-v" cx="8.6" cy="15.4" r="1.35"/></symbol>
+<symbol id="i-jij" viewBox="0 0 24 24"><path class="ic-d" d="M5 20.5c.6-3.8 3.4-6 7-6s6.4 2.2 7 6z"/><circle class="ic-l" cx="12" cy="8.5" r="3.8"/><path class="ic-l" d="M5 20.5c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"/></symbol>
+<symbol id="i-stad" viewBox="0 0 24 24"><path class="ic-d" d="M2.5 21V11H4V8h3v3h1.5V9c1 0 1.5-.7 1.5-1.7V5h4v2.3c0 1 .5 1.7 1.5 1.7v2l3-3.5 3 3.5v10z"/><path class="ic-l" d="M2.5 21V11H4V8h3v3h1.5M8.5 21V9c1 0 1.5-.7 1.5-1.7V5h4v2.3c0 1 .5 1.7 1.5 1.7v12M15.5 11l3-3.5 3 3.5v10M2 21h20"/><path class="ic-l" d="M5.5 14v2M12 14v2M18.5 14v2"/></symbol>
+<symbol id="i-boek" viewBox="0 0 24 24"><path class="ic-d" d="M4 5.5c2.5-1 5.2-1 8 .5v14c-2.8-1.5-5.5-1.5-8-.5z"/><path class="ic-l" d="M4 5.5c2.5-1 5.2-1 8 .5v14c-2.8-1.5-5.5-1.5-8-.5zM20 5.5c-2.5-1-5.2-1-8 .5v14c2.8-1.5 5.5-1.5 8-.5z"/></symbol>
+
+<symbol id="i-energie" viewBox="0 0 24 24"><path class="ic-d" d="M13.5 2.8 5.5 13.5h5.5l-1 7.7 8-10.7h-5.5z"/><path class="ic-l" d="M13.5 2.8 5.5 13.5h5.5l-1 7.7 8-10.7h-5.5z"/></symbol>
+<symbol id="i-hart" viewBox="0 0 24 24"><path class="ic-d" d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/><path class="ic-l" d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+<symbol id="i-gezocht" viewBox="0 0 24 24"><path class="ic-d" d="M7 13a5 5 0 0 1 10 0v4H7z"/><path class="ic-l" d="M7 17v-4a5 5 0 0 1 10 0v4"/><path class="ic-l" d="M5 17h14v3H5z"/><path class="ic-l" d="M12 3v2M4.5 6l1.4 1.4M19.5 6l-1.4 1.4M2.5 12h1.5M20 12h1.5"/></symbol>
+<symbol id="i-ster" viewBox="0 0 24 24"><path class="ic-d" d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/><path class="ic-l" d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+<symbol id="i-bel" viewBox="0 0 24 24"><path class="ic-d" d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path class="ic-l" d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path class="ic-l" d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-klok" viewBox="0 0 24 24"><circle class="ic-d" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="8.5"/><path class="ic-l" d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-doel" viewBox="0 0 24 24"><path class="ic-d" d="M5 4v7h13.5l-2.5-3.5L18.5 4z"/><path class="ic-l" d="M5 21V4h13.5L16 7.5l2.5 3.5H5"/></symbol>
+
+<symbol id="i-bank" viewBox="0 0 24 24"><path class="ic-d" d="M3.5 9 12 4l8.5 5z"/><path class="ic-l" d="M3.5 9 12 4l8.5 5zM5 19.5h14M3.5 21h17"/><path class="ic-l" d="M6.5 11.5v6M10 11.5v6M14 11.5v6M17.5 11.5v6"/></symbol>
+<symbol id="i-beleggen" viewBox="0 0 24 24"><path class="ic-d" d="M4 18l4.5-5 3.5 3 7-8V19H4z"/><path class="ic-l" d="M4 4v15.5h16.5"/><path class="ic-l" d="M4 18l4.5-5 3.5 3 7-8"/><path class="ic-l" d="M15.5 8H19v3.5"/></symbol>
+<symbol id="i-deposito" viewBox="0 0 24 24"><rect class="ic-d" x="5" y="10.5" width="14" height="10" rx="2"/><rect class="ic-l" x="5" y="10.5" width="14" height="10" rx="2"/><path class="ic-l" d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/></symbol>
+<symbol id="i-witwassen" viewBox="0 0 24 24"><rect class="ic-d" x="4.5" y="3.5" width="15" height="17" rx="2.5"/><rect class="ic-l" x="4.5" y="3.5" width="15" height="17" rx="2.5"/><circle class="ic-l" cx="12" cy="13.5" r="4"/><path class="ic-l" d="M7.5 7h2M15.5 7h1"/><path class="ic-l" d="M9.6 14.2c.8.6 1.6.6 2.4 0s1.6-.6 2.4 0"/></symbol>
+<symbol id="i-sleutel" viewBox="0 0 24 24"><circle class="ic-d" cx="7.5" cy="12" r="4"/><circle class="ic-l" cx="7.5" cy="12" r="4"/><path class="ic-l" d="M11.5 12H21M18.5 12v3M15.5 12v2.5"/></symbol>
+<symbol id="i-zaak" viewBox="0 0 24 24"><path class="ic-d" d="M4 9h16v11H4z"/><path class="ic-l" d="M4 9v11h16V9M3 9l2-5h14l2 5z"/><path class="ic-l" d="M9.5 20v-5h5v5"/></symbol>
+<symbol id="i-munt" viewBox="0 0 24 24"><ellipse class="ic-d" cx="12" cy="7" rx="7" ry="3"/><ellipse class="ic-l" cx="12" cy="7" rx="7" ry="3"/><path class="ic-l" d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+<symbol id="i-zak" viewBox="0 0 24 24"><path class="ic-d" d="M9 7.5h6c3 2.5 4.5 5.5 4.5 8.5 0 3-2.5 4.5-7.5 4.5S4.5 19 4.5 16c0-3 1.5-6 4.5-8.5z"/><path class="ic-l" d="M9 7.5h6c3 2.5 4.5 5.5 4.5 8.5 0 3-2.5 4.5-7.5 4.5S4.5 19 4.5 16c0-3 1.5-6 4.5-8.5z"/><path class="ic-l" d="M9 7.5 7.5 4h9L15 7.5M14.3 12.4a2.6 2.6 0 1 0 0 4.2M9.3 13.8h3.6M9.3 15.4h3.6"/></symbol>
+<symbol id="i-kluis" viewBox="0 0 24 24"><rect class="ic-d" x="3.5" y="3.5" width="17" height="15" rx="2"/><rect class="ic-l" x="3.5" y="3.5" width="17" height="15" rx="2"/><circle class="ic-l" cx="11" cy="11" r="3.8"/><path class="ic-l" d="M11 7.2v1.3M11 13.5v1.3M7.2 11h1.3M13.5 11h1.3M6.5 18.5V21M17.5 18.5V21M17.5 8v6"/></symbol>
+
+<symbol id="i-masker" viewBox="0 0 24 24"><path class="ic-d" d="M3 9.5c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0-.5 4.5-3 6.5-5.5 6.5-1.6 0-2.6-1-3.5-2.4-.9 1.4-1.9 2.4-3.5 2.4C6 16 3.5 14 3 9.5z"/><path class="ic-l" d="M3 9.5c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0-.5 4.5-3 6.5-5.5 6.5-1.6 0-2.6-1-3.5-2.4-.9 1.4-1.9 2.4-3.5 2.4C6 16 3.5 14 3 9.5z"/><path class="ic-l" d="M6.5 11.2c.9-.6 2-.6 2.8 0M14.7 11.2c.9-.6 2-.6 2.8 0"/></symbol>
+<symbol id="i-boeien" viewBox="0 0 24 24"><circle class="ic-d" cx="7" cy="15" r="4"/><circle class="ic-l" cx="7" cy="15" r="4"/><circle class="ic-l" cx="17" cy="15" r="4"/><path class="ic-l" d="M7 11V8.5M17 11V8.5M7 8.5c0-2 2-3 5-3s5 1 5 3"/></symbol>
+<symbol id="i-auto" viewBox="0 0 24 24"><path class="ic-d" d="M3.5 16.5V13l2-4.5h13l2 4.5v3.5z"/><path class="ic-l" d="M3.5 16.5V13l2-4.5h13l2 4.5v3.5h-17z"/><path class="ic-l" d="M3.5 13h17"/><circle class="ic-l" cx="7.5" cy="17.5" r="1.8"/><circle class="ic-l" cx="16.5" cy="17.5" r="1.8"/></symbol>
+<symbol id="i-koevoet" viewBox="0 0 24 24"><path class="ic-d" d="M8.3 16.7L15.3 9.7A2.5 2.5 0 0 0 11.8 6.1L10.5 8L8 5.4L9.7 4A5.5 5.5 0 0 1 17.4 11.8L10.4 18.8L9.2 21.8L8.5 18.6L5.3 17.9Z"/><path class="ic-l" d="M8.3 16.7L15.3 9.7A2.5 2.5 0 0 0 11.8 6.1L10.5 8L8 5.4L9.7 4A5.5 5.5 0 0 1 17.4 11.8L10.4 18.8L9.2 21.8L8.5 18.6L5.3 17.9Z"/></symbol>
+<symbol id="i-vizier" viewBox="0 0 24 24"><circle class="ic-d" cx="12" cy="12" r="7"/><circle class="ic-l" cx="12" cy="12" r="7"/><path class="ic-l" d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle class="ic-v" cx="12" cy="12" r="1.3"/></symbol>
+<symbol id="i-handel" viewBox="0 0 24 24"><path class="ic-d" d="M4 8.5h16v11H4z"/><path class="ic-l" d="M4 8.5h16v11H4zM4 8.5l2-4h12l2 4M12 4.5v4M9 12.5h6"/></symbol>
+<symbol id="i-kans" viewBox="0 0 24 24"><circle class="ic-d" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="4.5"/><circle class="ic-v" cx="12" cy="12" r="1.4"/></symbol>
+<symbol id="i-tralies" viewBox="0 0 24 24"><rect class="ic-d" x="4" y="3.5" width="16" height="17" rx="1.5"/><rect class="ic-l" x="4" y="3.5" width="16" height="17" rx="1.5"/><path class="ic-l" d="M8 3.5v17M12 3.5v17M16 3.5v17M4 11h16"/></symbol>
+<symbol id="i-fiets" viewBox="0 0 24 24"><circle class="ic-d" cx="6" cy="16" r="3.5"/><circle class="ic-d" cx="18" cy="16" r="3.5"/><circle class="ic-l" cx="6" cy="16" r="3.5"/><circle class="ic-l" cx="18" cy="16" r="3.5"/><path class="ic-l" d="M6 16l4-7h6l-4 7H6zM16 9l2 7M10 9 9 7H7.5M16 9V6.5h2"/></symbol>
+
+<symbol id="i-hanger" viewBox="0 0 24 24"><path class="ic-d" d="M12 10.5 3.5 16.5c-.8.6-.4 1.9.6 1.9h15.8c1 0 1.4-1.3.6-1.9z"/><path class="ic-l" d="M12 10.5 3.5 16.5c-.8.6-.4 1.9.6 1.9h15.8c1 0 1.4-1.3.6-1.9L12 10.5zM12 10.5V9a2.2 2.2 0 1 0-2.2-2.2"/></symbol>
+<symbol id="i-halter" viewBox="0 0 24 24"><rect class="ic-d" x="4" y="7" width="3.5" height="10" rx="1"/><rect class="ic-d" x="16.5" y="7" width="3.5" height="10" rx="1"/><path class="ic-l" d="M7.5 12h9M2.2 10v4M21.8 10v4"/><rect class="ic-l" x="4" y="7" width="3.5" height="10" rx="1"/><rect class="ic-l" x="16.5" y="7" width="3.5" height="10" rx="1"/></symbol>
+<symbol id="i-familie" viewBox="0 0 24 24"><path class="ic-d" d="M2.8 19c.4-3 2.4-4.6 5.2-4.6s4.8 1.6 5.2 4.6zM11 19c.4-3 2.4-4.6 5.2-4.6s4.6 1.6 5 4.6z"/><circle class="ic-l" cx="8" cy="9" r="3"/><circle class="ic-l" cx="16.2" cy="9" r="3"/><path class="ic-l" d="M2.8 19c.4-3 2.4-4.6 5.2-4.6s4.8 1.6 5.2 4.6M13.4 15.2c.8-.5 1.7-.8 2.8-.8 2.8 0 4.6 1.6 5 4.6"/></symbol>
+<symbol id="i-trofee" viewBox="0 0 24 24"><path class="ic-d" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path class="ic-l" d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.5 4.5 3.3 4.8M17 6h3c0 3-1.5 4.5-3.3 4.8M12 14v3.5M8 20.5h8l-1-3H9z"/></symbol>
+<symbol id="i-kroon" viewBox="0 0 24 24"><path class="ic-d" d="m3.5 8 4.5 4L12 5l4 7 4.5-4L19 18H5z"/><path class="ic-l" d="m3.5 8 4.5 4L12 5l4 7 4.5-4L19 18H5zM5 21h14"/></symbol>
+
+<symbol id="i-fiche" viewBox="0 0 24 24"><circle class="ic-d" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="4.5"/><path class="ic-l" d="M12 3.5v3.5M12 17v3.5M3.5 12H7M17 12h3.5"/></symbol>
+<symbol id="i-kaarten" viewBox="0 0 24 24"><g transform="rotate(-8 12 12)"><rect class="ic-d" x="4" y="6.5" width="11" height="14" rx="2"/><path class="ic-l" d="M9.5 6.5v-1a2 2 0 0 1 2-2H18a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-3"/><rect class="ic-l" x="4" y="6.5" width="11" height="14" rx="2"/><path class="ic-v" d="M9.5 16.8 7.5 14.5A1.2 1.2 0 1 1 9.5 13a1.2 1.2 0 1 1 2 1.5z"/></g></symbol>
+<symbol id="i-rol" viewBox="0 0 24 24"><rect class="ic-d" x="3" y="5" width="18" height="14" rx="2.5"/><rect class="ic-l" x="3" y="5" width="18" height="14" rx="2.5"/><path class="ic-l" d="M9 5v14M15 5v14"/><path class="ic-l" d="M5.2 12h1.6M11.2 12h1.6M17.2 12h1.6"/></symbol>
+<symbol id="i-rad" viewBox="0 0 24 24"><circle class="ic-d" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="8.5"/><path class="ic-l" d="M12 3.5v17M4.6 7.8l14.8 8.4M4.6 16.2l14.8-8.4"/><circle class="ic-v" cx="12" cy="12" r="1.8"/></symbol>
+<symbol id="i-raket" viewBox="0 0 24 24"><path class="ic-d" d="M12 3c3 2.5 4 6 3.5 10h-7C8 9 9 5.5 12 3z"/><path class="ic-l" d="M12 3c3 2.5 4 6 3.5 10h-7C8 9 9 5.5 12 3zM8.5 13 6 16l3 .5M15.5 13l2.5 3-3 .5M10.5 16.5 12 20l1.5-3.5"/><circle class="ic-l" cx="12" cy="8.5" r="1.4"/></symbol>
+<symbol id="i-diamant" viewBox="0 0 24 24"><path class="ic-d" d="M6.5 4.5h11L21 9.5 12 20 3 9.5z"/><path class="ic-l" d="M6.5 4.5h11L21 9.5 12 20 3 9.5zM3 9.5h18M9.5 4.5 8 9.5l4 10.5 4-10.5-1.5-5"/></symbol>
+<symbol id="i-vis" viewBox="0 0 24 24"><path class="ic-d" d="M3 12c2.5-4 6-6 10-6 3.5 0 6 2.5 7 6-1 3.5-3.5 6-7 6-4 0-7.5-2-10-6z"/><path class="ic-l" d="M3 12c2.5-4 6-6 10-6 3.5 0 6 2.5 7 6-1 3.5-3.5 6-7 6-4 0-7.5-2-10-6zM3 12l-1-3.5M3 12l-1 3.5M9.5 7.5c1 3 1 6 0 9"/><circle class="ic-v" cx="16" cy="10.5" r="1.1"/></symbol>
+<symbol id="i-mijn" viewBox="0 0 24 24"><circle class="ic-d" cx="11" cy="13.5" r="7"/><circle class="ic-l" cx="11" cy="13.5" r="7"/><path class="ic-l" d="M16 8.5l2-2M17.5 5l1.5-1.5M19.5 7.5H21M18 3v1.5"/><path class="ic-l" d="M8 11a3.5 3.5 0 0 1 3-2"/></symbol>
+<symbol id="i-kraslot" viewBox="0 0 24 24"><rect class="ic-d" x="3.5" y="5" width="17" height="14" rx="2"/><rect class="ic-l" x="3.5" y="5" width="17" height="14" rx="2"/><circle class="ic-l" cx="8.5" cy="10" r="1.6"/><circle class="ic-l" cx="15.5" cy="10" r="1.6"/><circle class="ic-l" cx="8.5" cy="15" r="1.6"/><path class="ic-l" d="M13.5 14l4 2.5M14 16.5l3-3"/></symbol>
+
+<symbol id="i-pijl-l" viewBox="0 0 24 24"><path class="ic-l" d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+<symbol id="i-pijl-r" viewBox="0 0 24 24"><path class="ic-l" d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+<symbol id="i-pijl-o" viewBox="0 0 24 24"><path class="ic-l" d="m5.5 9 6.5 6.5L18.5 9"/></symbol>
+<symbol id="i-pijl-op" viewBox="0 0 24 24"><path class="ic-l" d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-pijl-neer" viewBox="0 0 24 24"><path class="ic-l" d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-kruis" viewBox="0 0 24 24"><path class="ic-l" d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-vink" viewBox="0 0 24 24"><path class="ic-l" d="m4.5 12.5 5 5L19.5 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path class="ic-l" d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-min" viewBox="0 0 24 24"><path class="ic-l" d="M5 12h14"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle class="ic-d" cx="12" cy="12" r="8.5"/><circle class="ic-l" cx="12" cy="12" r="8.5"/><path class="ic-l" d="M12 11v5.5"/><circle class="ic-v" cx="12" cy="7.8" r="1.1"/></symbol>
+<symbol id="i-slot" viewBox="0 0 24 24"><rect class="ic-d" x="5" y="10.5" width="14" height="10" rx="2"/><rect class="ic-l" x="5" y="10.5" width="14" height="10" rx="2"/><path class="ic-l" d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+<symbol id="i-tandwiel" viewBox="0 0 24 24"><path class="ic-d" d="M10.3 5.6L10.6 3.1L13.4 3.1L13.7 5.6L15.3 6.3L17.3 4.7L19.3 6.7L17.7 8.7L18.4 10.3L20.9 10.6L20.9 13.4L18.4 13.7L17.7 15.3L19.3 17.3L17.3 19.3L15.3 17.7L13.7 18.4L13.4 20.9L10.6 20.9L10.3 18.4L8.7 17.7L6.7 19.3L4.7 17.3L6.3 15.3L5.6 13.7L3.1 13.4L3.1 10.6L5.6 10.3L6.3 8.7L4.7 6.7L6.7 4.7L8.7 6.3Z"/><path class="ic-l" d="M10.3 5.6L10.6 3.1L13.4 3.1L13.7 5.6L15.3 6.3L17.3 4.7L19.3 6.7L17.7 8.7L18.4 10.3L20.9 10.6L20.9 13.4L18.4 13.7L17.7 15.3L19.3 17.3L17.3 19.3L15.3 17.7L13.7 18.4L13.4 20.9L10.6 20.9L10.3 18.4L8.7 17.7L6.7 19.3L4.7 17.3L6.3 15.3L5.6 13.7L3.1 13.4L3.1 10.6L5.6 10.3L6.3 8.7L4.7 6.7L6.7 4.7L8.7 6.3Z"/><circle class="ic-l" cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-zoek" viewBox="0 0 24 24"><circle class="ic-d" cx="10.5" cy="10.5" r="6"/><circle class="ic-l" cx="10.5" cy="10.5" r="6"/><path class="ic-l" d="m15 15 5 5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path class="ic-l" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-draai" viewBox="0 0 24 24"><path class="ic-l" d="M19 12a7 7 0 1 1-2-4.9M19 4.5V8h-3.5"/></symbol>
+<symbol id="i-speel" viewBox="0 0 24 24"><path class="ic-d" d="M8 5v14l11-7z"/><path class="ic-l" d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-snel" viewBox="0 0 24 24"><path class="ic-d" d="M4 6v12l7-6zM12 6v12l7-6z"/><path class="ic-l" d="M4 6v12l7-6zM12 6v12l7-6z"/></symbol>
+<symbol id="i-geluid" viewBox="0 0 24 24"><path class="ic-d" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="ic-l" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+
+<symbol id="logo-woord" viewBox="-2 -80 662 86"><path class="ic-m" d="M0 -36.5A37.5 37.5 0 0 1 2.03 -48.67L16.13 -43.53A22.5 22.5 0 0 0 15 -36.5ZM2.51 -49.98A37.5 37.5 0 0 1 8.33 -60.06L19.82 -50.42A22.5 22.5 0 0 0 16.61 -44.85ZM9.23 -61.14A37.5 37.5 0 0 1 18.15 -68.62L25.65 -55.63A22.5 22.5 0 0 0 20.72 -51.49ZM19.36 -69.32A37.5 37.5 0 0 1 30.3 -73.3L32.91 -58.53A22.5 22.5 0 0 0 26.86 -56.33ZM31.42 -75.02A39 39 0 0 1 43.58 -75.02L40.72 -58.77A22.5 22.5 0 0 0 34.28 -58.77ZM44.7 -73.3A37.5 37.5 0 0 1 55.64 -69.32L48.14 -56.33A22.5 22.5 0 0 0 42.09 -58.53ZM56.85 -68.62A37.5 37.5 0 0 1 65.77 -61.14L54.28 -51.49A22.5 22.5 0 0 0 49.35 -55.63ZM66.67 -60.06A37.5 37.5 0 0 1 72.49 -49.98L58.39 -44.85A22.5 22.5 0 0 0 55.18 -50.42ZM72.97 -48.67A37.5 37.5 0 0 1 75 -36.5L60 -36.5A22.5 22.5 0 0 0 58.87 -43.53Z"/><path class="ic-mz" d="M1.62 -33.5H16.7A22.5 22.5 0 0 0 20.64 -23.5H3.83A37.5 37.5 0 0 1 1.62 -33.5ZM76.38 -33.5H61.3A22.5 22.5 0 0 1 57.36 -23.5H74.17A37.5 37.5 0 0 0 76.38 -33.5ZM1.83 -20H20.2A22.5 22.5 0 0 0 50.8 -20H69.17A37.5 37.5 0 0 1 63.45 -11.5H7.55A37.5 37.5 0 0 1 1.83 -20ZM15.63 -8H64.37A37.5 37.5 0 0 1 53.46 -1.5H26.54A37.5 37.5 0 0 1 15.63 -8Z"/><use href="#logo-letters"/></symbol>
+<symbol id="logo-woord-klein" viewBox="-2 -80 662 86"><path class="ic-m" d="M0 -36.5A37.5 37.5 0 0 1 75 -36.5H60A22.5 22.5 0 0 0 15 -36.5Z"/><path class="ic-mz" d="M1.62 -33.5H16.7A22.5 22.5 0 0 0 20.64 -23.5H3.83A37.5 37.5 0 0 1 1.62 -33.5ZM76.38 -33.5H61.3A22.5 22.5 0 0 1 57.36 -23.5H74.17A37.5 37.5 0 0 0 76.38 -33.5ZM1.83 -20H20.2A22.5 22.5 0 0 0 50.8 -20H69.17A37.5 37.5 0 0 1 63.45 -11.5H7.55A37.5 37.5 0 0 1 1.83 -20ZM15.63 -8H64.37A37.5 37.5 0 0 1 53.46 -1.5H26.54A37.5 37.5 0 0 1 15.63 -8Z"/><use href="#logo-letters"/></symbol>
+<defs><path id="logo-letters" class="ic-v" d="M83.5 0V-8.6L91.6 -11.3L89.6 -8.9V-44.7L91.6 -42L83.5 -44.8V-53.3L102.8 -54.2L104.9 -44.8L102.8 -45.5Q107.6 -50.3 113 -52.7Q118.4 -55 123.3 -55Q130 -55 134.6 -50.7Q139.2 -46.4 139.1 -37.6V-8.9L137.7 -11.2L145.2 -8.6V0H116.9V-8.6L124 -11.1L122.2 -8.6V-34.1Q122.2 -38.3 120.4 -40.3Q118.6 -42.2 115.7 -42.2Q113.4 -42.2 110.8 -41Q108.1 -39.8 105.5 -37.5L106.6 -39.8V-8.6L105.1 -11L111.8 -8.6V0Z M169.1 1.3Q163.3 1.3 158.8 -1.7Q154.4 -4.8 151.8 -10.8Q149.3 -16.8 149.3 -25.5Q149.3 -40.7 157 -47.9Q164.8 -55 179 -55Q180.8 -55 182.7 -54.9Q184.7 -54.8 186.7 -54.4L183.7 -52.6V-67.3L184.8 -65.8L177.1 -68.7V-77.2L200.6 -78.2V-9.3L198.7 -11.6L206.7 -8.6V-0L187.4 0.9L185.2 -7.8L187 -7.3Q182.6 -3 178.3 -0.8Q174 1.3 169.1 1.3ZM175.8 -11Q178 -11 180.4 -12.3Q182.9 -13.5 185.6 -15.9L183.7 -10.9V-45.9L185.7 -42Q181.6 -43.1 178.4 -43.1Q172.2 -43.1 169.6 -38.8Q167 -34.5 167 -27.1Q167 -22.2 168 -18.6Q169 -15 171 -13Q173 -11 175.8 -11Z M236.2 1.3Q228.7 1.3 223 -1.7Q217.3 -4.8 214.2 -10.9Q211.1 -16.9 211.1 -25.8Q211.1 -35 214.4 -41.5Q217.7 -48 223.8 -51.5Q229.9 -55 238.3 -55Q246.4 -55 251.5 -51.9Q256.6 -48.8 258.9 -43.3Q261.3 -37.9 261.3 -31.1Q261.3 -29.2 261.1 -27.2Q261 -25.2 260.5 -23.1H225V-32.4H246.2L243.8 -30.7Q243.9 -34.6 243.3 -37.3Q242.7 -40.1 241.2 -41.5Q239.6 -43 236.9 -43Q233.6 -43 231.8 -40.9Q230 -38.9 229.2 -35.6Q228.5 -32.3 228.5 -28.4Q228.5 -23.6 229.5 -19.7Q230.5 -15.8 233.1 -13.4Q235.7 -11.1 240.3 -11.1Q243.4 -11.1 247.1 -12.2Q250.9 -13.4 255 -15.6L260.6 -6.8Q254.6 -2.7 248.4 -0.7Q242.2 1.3 236.2 1.3Z M267.3 0V-8.6L274.9 -11.1L273.4 -8.7V-44.7L275.2 -42L267.3 -44.8V-53.3L286.6 -54.2L288.7 -44.9L286.6 -45.4Q291.2 -50.1 295.6 -52.6Q300 -55 304.9 -55Q308.1 -55 311.8 -54L310.9 -33.8H301.1L299.5 -44.6L301 -41.4Q300.5 -41.6 299.9 -41.7Q299.4 -41.8 298.8 -41.8Q296.1 -41.8 293.5 -40.1Q290.8 -38.4 289.1 -36L290.4 -40.4V-8.7L288.5 -11.1L298.1 -8.6V0Z M377.6 -53.2 399.4 -54.2V-45.6L393.5 -43.4L395.6 -45.1L383.5 0.2H365.2L355.4 -40.7L358.6 -40.6L347.3 0.2H329L317.8 -44.4L319.5 -43L313.8 -44.7V-53.2L338.5 -54.2V-45.6L332.1 -43.5L333.8 -44.7L340.9 -9.9H338.2L349.3 -53.3L366.4 -54.2L376.4 -9.3H373.9L381.9 -44.3L383.3 -42.8L377.6 -44.7Z M427.5 1.3Q420 1.3 414.3 -1.7Q408.6 -4.8 405.5 -10.9Q402.4 -16.9 402.4 -25.8Q402.4 -35 405.7 -41.5Q409 -48 415.1 -51.5Q421.2 -55 429.6 -55Q437.7 -55 442.8 -51.9Q447.9 -48.8 450.2 -43.3Q452.6 -37.9 452.6 -31.1Q452.6 -29.2 452.4 -27.2Q452.3 -25.2 451.8 -23.1H416.3V-32.4H437.5L435.1 -30.7Q435.2 -34.6 434.6 -37.3Q434 -40.1 432.5 -41.5Q430.9 -43 428.2 -43Q424.9 -43 423.1 -40.9Q421.3 -38.9 420.5 -35.6Q419.8 -32.3 419.8 -28.4Q419.8 -23.6 420.8 -19.7Q421.8 -15.8 424.4 -13.4Q427 -11.1 431.6 -11.1Q434.7 -11.1 438.4 -12.2Q442.2 -13.4 446.3 -15.6L451.9 -6.8Q445.9 -2.7 439.7 -0.7Q433.5 1.3 427.5 1.3Z M458.6 0V-8.6L466.2 -11.1L464.7 -8.7V-44.7L466.5 -42L458.6 -44.8V-53.3L477.9 -54.2L480 -44.9L477.9 -45.4Q482.5 -50.1 486.9 -52.6Q491.3 -55 496.2 -55Q499.4 -55 503.1 -54L502.2 -33.8H492.4L490.8 -44.6L492.3 -41.4Q491.8 -41.6 491.2 -41.7Q490.7 -41.8 490.1 -41.8Q487.4 -41.8 484.8 -40.1Q482.1 -38.4 480.4 -36L481.7 -40.4V-8.7L479.8 -11.1L489.4 -8.6V0Z M532.9 1.3Q525.4 1.3 519.7 -1.7Q514 -4.8 510.9 -10.9Q507.8 -16.9 507.8 -25.8Q507.8 -35 511.1 -41.5Q514.4 -48 520.5 -51.5Q526.6 -55 535 -55Q543.1 -55 548.2 -51.9Q553.3 -48.8 555.6 -43.3Q558 -37.9 558 -31.1Q558 -29.2 557.8 -27.2Q557.7 -25.2 557.2 -23.1H521.7V-32.4H542.9L540.5 -30.7Q540.6 -34.6 540 -37.3Q539.4 -40.1 537.9 -41.5Q536.3 -43 533.6 -43Q530.3 -43 528.5 -40.9Q526.7 -38.9 525.9 -35.6Q525.2 -32.3 525.2 -28.4Q525.2 -23.6 526.2 -19.7Q527.2 -15.8 529.8 -13.4Q532.4 -11.1 537 -11.1Q540.1 -11.1 543.8 -12.2Q547.6 -13.4 551.7 -15.6L557.3 -6.8Q551.3 -2.7 545.1 -0.7Q538.9 1.3 532.9 1.3Z M586.1 -9.7 585 -11.1 592.2 -8.6V0H563.1V-8.6L570.3 -11.1L569.1 -9.7V-67.4L570.1 -66.4L563.1 -68.7V-77.2L586.1 -78.2Z M616.8 1.3Q611 1.3 606.5 -1.7Q602.1 -4.8 599.5 -10.8Q597 -16.8 597 -25.5Q597 -40.7 604.7 -47.9Q612.5 -55 626.7 -55Q628.5 -55 630.4 -54.9Q632.4 -54.8 634.4 -54.4L631.4 -52.6V-67.3L632.5 -65.8L624.8 -68.7V-77.2L648.3 -78.2V-9.3L646.4 -11.6L654.4 -8.6V-0L635.1 0.9L632.9 -7.8L634.7 -7.3Q630.3 -3 626 -0.8Q621.7 1.3 616.8 1.3ZM623.5 -11Q625.7 -11 628.1 -12.3Q630.6 -13.5 633.3 -15.9L631.4 -10.9V-45.9L633.4 -42Q629.3 -43.1 626.1 -43.1Q619.9 -43.1 617.3 -38.8Q614.7 -34.5 614.7 -27.1Q614.7 -22.2 615.7 -18.6Q616.7 -15 618.7 -13Q620.7 -11 623.5 -11Z"/></defs>
+<symbol id="logo-teken" viewBox="0 0 32 32"><path class="ic-m" d="M4 15.5A12 12 0 0 1 28 15.5H22.8A6.8 6.8 0 0 0 9.2 15.5Z"/><path class="ic-mz" d="M4.68 16.9H9.95A6.8 6.8 0 0 0 12.22 20.7H5.79A12 12 0 0 1 4.68 16.9ZM28.52 16.9H23.25A6.8 6.8 0 0 1 20.98 20.7H27.41A12 12 0 0 0 28.52 16.9ZM5.18 22.1H13.56A6.8 6.8 0 0 0 16.84 22.1H25.22A12 12 0 0 1 21.83 25.5H8.57A12 12 0 0 1 5.18 22.1Z"/></symbol>
+</svg>
+<div class="app" id="app">
+<nav class="zijbalk" id="zijbalk" aria-label="Hoofdmenu"></nav>
+<div class="app__kolom">
+<div class="balk" id="balk" hidden></div>
+<header class="hud" id="hud"></header>
+<div class="app__onderdelen" id="onderdelen"></div>
+<main class="app__hoofd" id="pagina" tabindex="-1"><p>Het spel wordt geladen.</p></main>
+</div>
+</div>
+<nav class="tabbalk" id="tabbalk" aria-label="Hoofdmenu"></nav>
+<div class="meldingen" id="meldingen"></div>
+<div class="vh" id="sr-status" role="status"></div>
+<div class="vh" id="sr-alarm" role="alert"></div>
+<div id="opstartfout">Het spel kon niet starten. <a href="">Opnieuw proberen</a></div>
 <script type="application/json" id="opstart" nonce="{{NONCE}}">{{OPSTART}}</script>
 </body>
 </html>

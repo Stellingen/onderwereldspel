@@ -1,0 +1,29 @@
+/* Lijsten en rijen (ontwerp 03 §5): rij minstens 64 px; lange lijsten slaan rijen buiten beeld over. */
+@layer componenten{
+.lijst{list-style:none;margin:0;padding:0;background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1);overflow:hidden}
+.lijst--lang>li{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.rij{display:flex;align-items:center;gap:var(--s-3);min-block-size:64px;padding:var(--s-3) var(--s-4);text-decoration:none;color:inherit;position:relative;inline-size:100%;text-align:start}
+.lijst>li+li>.rij,.lijst>.rij+.rij{border-block-start:1px solid var(--lijn)}
+button.rij:hover,a.rij:hover{background:var(--vlak-2)}
+.rij.is-gekozen,.rij[aria-current="true"],.rij[aria-current="page"]{background:var(--vlak-3);box-shadow:inset 3px 0 0 var(--messing-lijn)}
+.rij.is-nieuw::before{content:"";position:absolute;inset-inline-start:6px;inset-block-start:calc(50% - 3px);inline-size:6px;block-size:6px;border-radius:50%;background:var(--messing-lijn)}
+.rij__icoon{inline-size:40px;block-size:40px;flex:none;border-radius:var(--r-m);display:grid;place-items:center;background:var(--vlak-3);color:var(--tekst-2)}
+.rij__icoon--messing{background:var(--tint-messing);color:var(--messing-tekst)}
+.rij__icoon--geld{background:var(--tint-geld);color:var(--geld)}
+.rij__icoon--energie{background:var(--tint-energie);color:var(--energie)}
+.rij__icoon--gezocht{background:var(--tint-gezocht);color:var(--gezocht)}
+.rij__icoon--zwart{background:var(--tint-zwart);color:var(--zwart)}
+.rij__tekst{flex:1;min-inline-size:0}
+.rij__titel{font-weight:var(--g-half);line-height:var(--l-s);display:block}
+.rij__sub{display:block;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);hyphens:auto;hyphenate-limit-chars:10 4 4}
+.rij__meta{text-align:end;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:var(--t-s)}
+.rij__meta b{font-weight:var(--g-half);font-size:var(--t-m)}
+.rij__pijl{color:var(--tekst-2);flex:none}
+/* op slot: volle tekstkleur, het slot is een icoon plus een chip met de eis; nooit doorzichtig */
+.rij.is-op-slot .rij__titel{color:var(--tekst-2)}
+
+/* het postvak achter de bel */
+.postvak__dag{padding:var(--s-4) var(--s-5) var(--s-1);font-family:var(--f-tekst);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);font-weight:var(--g-half)}
+.postvak__lijst{border-radius:0;border-inline:0;box-shadow:none}
+.postvak__lijst .rij{min-block-size:56px;padding-inline-start:var(--s-5)}
+}
