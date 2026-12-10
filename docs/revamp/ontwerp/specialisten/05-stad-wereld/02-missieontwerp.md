@@ -61,10 +61,9 @@ Bronnen:
    nieuwe id, en `fruitautomaat`, `datalek` en `drukkerij` verdwijnen zonder vermelding. Ook de minigame per klus verschilt
    (winkeldief: 05 Uitkijken, 01 Sluipen; tanker: 05 Smokkel, 01 Route) en 01 gebruikt echte plaatsnamen (Dam, Wassenaar,
    P.C. Hooft, Zuidas, Schiphol) die in de verzonnen stad niet bestaan.
-8. **Onderscheppen en Liquidatie zijn duur en zitten vol bij de lancering.** Een rijdend doel klemrijden vraagt verkeer,
-   botsingen en voertuig-AI van de engine; Liquidatie vraagt dagschema's per doelwit. Beide staan in de 40 bd van §13.1.
-9. Huidige code (`stad-missions.js:13-17`, `:77-106`): 7 soorten, de rest koerier; plekken los van de klusnaam (`LOC`, `ZLOC`);
-   tijdslimiet `70 + afstand/4,4 × (1,5 − 0,4D)` als enige druk. Overzetten: `sees`, `los`, `chase`, `far`, de stappenlijst.
+8. **Onderscheppen en Liquidatie zijn duur** (verkeer en voertuig-AI; dagschema's per doelwit) en staan toch in de 40 bd van §13.1.
+9. Code (`stad-missions.js:13-17`, `:77-115`): 7 soorten plus koerier, plekken los van de naam (`LOC`, `ZLOC`), tijdslimiet
+   als enige druk. Bruikbaar: `sees`, `los`, `chase`, `far`.
 
 ## 3. Aanbevelingen
 
@@ -188,12 +187,10 @@ Uitkomsten uit 03 §3, vertaald naar wat in de stad gebeurt:
 | Mislukt | afgebroken, tijd op (alleen klokplekken), ziekenhuis | 0 | geen straf | **geen** |
 | Betrapt | agent pakt je (1,5 s contact) | 0 | arrestatie 05 §6.2 | normaal |
 
-- **"Nog een keer"** na Mislukt: binnen 2 minuten, zelfde zaad, energie ×0,5, geen nieuwe wachttijd. Eén keer per klus per
-  speldag, daarna geldt de gewone wachttijd. Zo is opnieuw proberen leren en geen manier om geluk af te dwingen.
-- Halve energie bij afbreken alleen na de kern; afbreken in de aanloop kost niets.
-- De uitslagzin noemt altijd de oorzaak en de plek: "De camera boven de kassa zag je. Hij draait elke 6 seconden weg."
-  Bij een tweede mislukking op dezelfde plek: een pijl op de minikaart naar die camera of bewaker.
-- Cel is wachten, maar in de stad speelbaar (bajeswerk, ontsnappen, 05 §6.3). Geen extra straf erbovenop.
+- **"Nog een keer"** na Mislukt: binnen 2 minuten, zelfde zaad, energie ×0,5, geen wachttijd; één keer per klus per dag.
+  Afbreken in de aanloop kost niets, na de kern halve energie.
+- De uitslagzin noemt oorzaak en plek: "De camera boven de kassa zag je. Hij draait elke 6 seconden weg." Tweede keer op
+  dezelfde plek mislukt: een pijl op de minikaart naar die camera. Cel blijft, maar is speelbaar (05 §6.3).
 
 ### 3.7 Minigames in missies
 
@@ -230,10 +227,9 @@ stadsgebeurtenis op wedstrijddagen, `scheepswerf` en `kasteel` verhaalstappen. P
 | Liquidatie (licht) | 9 contracten | 2 | 1 | klikspelspel |
 | **Totaal** | **60 + 9** | **48** | **24** | ±72 bd tegen 40 bd in 05 §13.1 |
 
-Bouwvolgorde naar kosten en nut: Gesprek, Ter plekke, Scherm (samen 27 klussen, 10 bd motor) eerst; dan Sluipen en Rit;
-dan Overval, Schaduwen; Grote kraak als laatste. Naar update 1: Onderscheppen met rijdend doel (geldtransport, goudtransport),
-Liquidatie met dagschema's, extra reis-sets. 05 §13.1 onderschat de missies: 40 bd is te weinig voor 19 vormen, ±72 bd is
-realistisch voor 8 motoren met 60 klussen gespeeld en afgesteld.
+Goedkoopst eerst: Gesprek, Ter plekke, Scherm (27 klussen voor 10 bd motor); dan Sluipen en Rit; dan Overval en Schaduwen;
+Grote kraak als laatste. Update 1: Onderscheppen met rijdend doel, Liquidatie met dagschema's, extra reis-sets.
+De 40 bd in 05 §13.1 is te weinig; ±72 bd voor 8 motoren met 60 gespeelde en afgestelde klussen is realistisch.
 
 ## 4. Wat eruit kan en wat moet blijven
 
