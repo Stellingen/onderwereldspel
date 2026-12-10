@@ -4,9 +4,8 @@ Gelezen: BRIEF, 00-koers, inventaris 03 (casino) en 02 (geld en bezit), ontwerp 
 bespreking 01, adviezen 01-spel/04 (economie) en 01-spel/10 (balans en misbruik), 07-casino/06 (lobby en kaart), 02-techniek
 §6.5 en het schema. Vaste regels: RTP plus cashback hooguit 99,6% (I3), witwassen kost minstens 12% (I2), alleen spelgeld.
 Eenheden uit bespreking 01 §2: `W(r) = 10 × 1,3^r`, uurinkomen **`U(r) = 60 × W(r)`**, daginkomen **`I(r) = 1.000 × W(r)` ≈ 16,7 U**.
-Rekenwerk: eigen script (`eco.js`, `slotsigma.js`, uitvoer `uit-eco.json`) in de scratchmap
-`/tmp/claude-0/-home-claude/d46faa7c-a7d0-52d2-adad-6f3dcc84633d/scratchpad/casino-eco/`. Het gebruikt de echte slotmotoren en
-de RTP's van `casino-sim`. **A** = ontwerp 07 zoals het er staat, **B** = mijn voorstel hieronder.
+Rekenwerk: `eco.js` en `slotsigma.js` (echte slotmotoren, RTP's uit `casino-sim`) in de scratchmap
+`/tmp/claude-0/-home-claude/d46faa7c-a7d0-52d2-adad-6f3dcc84633d/scratchpad/casino-eco/`. **A** = ontwerp 07 nu, **B** = mijn voorstel.
 
 ## 1. Beste praktijk
 
@@ -20,7 +19,7 @@ de RTP's van `casino-sim`. **A** = ontwerp 07 zoals het er staat, **B** = mijn v
 | [RUSI, witwassen via online spellen](https://rusi.org/explore-our-research/publications/rusi-newsbrief/gaming-system-money-laundering-through-online-games) | Waarde verplaatst tussen accounts via spelmunt; tegenmaatregel: gedrag en overdrachten tussen accounts volgen | Prijzen in U van je eigen rang (een tweede account op rang 2 is weinig waard), toernooiprijs pas vanaf rang 4 en 7 dagen |
 | [Bloxgame, rakeback](https://intercom.help/bloxgame/en/articles/9797670-rakeback) | Branchevorm: terug = inzet × huisvoordeel × deel (daar 15%), nooit een vast deel van de inzet | Als kaartgeld blijft: deel per spel zo dat RTP + terug ≤ 99,6% |
 | [Baccarat-kansen (8 spellen)](https://bodhi-root.github.io/gambling-stats-bookdown/casino-games/baccarat.html) | Bank 45,86%, speler 44,63%, gelijk 9,51%; huisvoordeel 1,06% / 1,24% | Speler + bank tegelijk kost 1,15% bij een σ van 0,0125: bijna risicoloze omzet (§3.3) |
-| [Torn, spelersgids slots](https://www.tornstats.com/guides/show/25) | Het genrevoorbeeld rantsoeneert het casino per dag (75 fiches per dag) | Bevestigt: plafond per dag is gewoon in dit genre |
+| [Torn, spelersgids slots](https://www.tornstats.com/guides/show/25) | Het genrevoorbeeld rantsoeneert het casino per dag (volgens de gids 75 fiches per dag) | Bevestigt: een plafond per dag is gewoon in dit genre |
 
 ## 2. Toets
 
@@ -37,28 +36,22 @@ kaartpunten in verwacht verlies (dus afdekken of lage inzet geeft geen goedkope 
 3. **lidK botst**: 01 §13 zegt ×1 / ×2 / ×4, 07 §5.3 zegt ×1 / ×1,5 / ×3, bespreking 01 §9 zegt dagplafonds ×1 / ×1,25 / ×1,5.
 4. **07 §3.3 + §5.2 kaartgeld breekt I3**: blackjack 99,58% + 0,21 = **99,79%**, videopoker 99,54% + 0,23 = **99,77%** (> 99,6%).
    07 toetst alleen "onder 100%". Ook 06 §2.1: kaartgeld is geld terug op verlies.
-5. **Vier witwasmodellen voor één casino**: 01 §10 route 3 (fiches met zwart kopen, 10% heffing, winst wit: 10%, onder de
-   ondergrens, en zonder speleis gewoon een wisselkantoor), bespreking 01 §9 (12% heffing), 07 §5.5 (kleur volgt geld, plus
-   "Fiches wisselen" tot 25% van de inzet), 01-spel/10 (50% van de winst blijft zwart). Het schema heeft een rekening `fiches`
-   in `tegoed` en `casino_ronde.munt` die bij geen van de vier precies past.
-6. **07 §5.5 "25% van wat je inzette"** meet in inzet: speler + bank bij baccarat geeft omzet voor 1,15% zonder risico, blackjack
-   voor 0,42%. Met kaartgeld zakt de prijs naar 12,8%: nog net boven 12%, maar alleen door toeval in de tabel.
+5. **Vier witwasmodellen**: 01 §10 route 3 (zwarte fiches, 10% heffing, winst wit: onder de 12% en zonder speleis een
+   wisselkantoor), bespreking 01 §9 (12% heffing), 07 §5.5 (kleur volgt geld plus "Fiches wisselen" tot 25% van de inzet),
+   01-spel/10 (50% van de winst blijft zwart). Het schema heeft een rekening `fiches` die bij geen van de vier past.
+6. **07 §5.5 meet in inzet**: speler + bank bij baccarat is omzet voor 1,15% zonder risico. Met kaartgeld kost wassen 12,8%.
 7. **07 §2.4 Hoogvlieger**: "accepteert x als x ≤ m(servertijd + 0,3 s) en x ≤ c" zegt niet dat een claim **na** de knal
    verloren is. Wie de knal op c ziet en direct "c − 0,01" stuurt, wint altijd (RTP > 100%). 02-techniek §6.5 heeft het goed.
 8. **07 §3.4 toernooi** (drie hoogste vermenigvuldigers, rondes ≥ 10% van je maxinzet): wie het meest speelt wint. Bij 20
    deelnemers haalt de zwaarste speler ±1,1 U per dag aan prijzen (7% van een HR-daginkomen). 06 §3.9 lost dit op.
 9. **07 §2.11 rad 1 / 2 / 3 draaien**: drie keer het gratis geld voor HR, terwijl het inkomen 1,5 keer is. Plus een reeks van 7 dagen.
-10. **Grootboek** (02 §6.5, schema): `casino_ronde` is een eigen grootboek "zonder regel in `grootboek`", met één `munt`, één
-    `saldo_na` en `inzet_zwart`, maar zonder `uit_zwart`. Gemengde rondes zijn dan niet tot op de cent af te stemmen, en I1
-    ("som van het grootboek = saldo") is niet te testen. `CHECK (inzet > 0)` laat geen gratis kraslot toe. Er is geen tabel per
-    speler per dag (07 `casino_dag` per speler, 02 `casino_dag` per spel): het dagplafond heeft niets om op te tellen.
-11. **Euro's tegen centen**: 01 §1 en 02 rekenen in hele euro's, 07 in centen. Op rang 2 is de maximale slotinzet €5; met hele
-    euro's en `floor` kost afronding dan procenten RTP.
-12. **Dagwissel**: 07 middernacht ("kalenderdag", "tot middernacht"), 01 overal 05:00.
-13. **Tempo per spel, niet per account**: "één open ronde per spel" en een rem per spel (07: 0,7 s; 02: 4 per s) laten twee spellen
-    tegelijk toe: dubbel volume, dubbele put en 06's RTS 14C geschonden.
-14. **Klein maar echt**: punten bij een Mines-ronde die na 24 uur zonder vakje wordt teruggestort; welke kleur een
-    verdubbeling of splitsing bij blackjack betaalt; het verdienplafond per tijd (koers 2.5) kent casinowinst niet.
+10. **Grootboek** (02 §6.5, schema): `casino_ronde` heeft één `munt`, één `saldo_na` en `inzet_zwart` maar geen `uit_zwart`:
+    gemengde rondes zijn niet af te stemmen en I1 is niet te testen. `CHECK (inzet > 0)` verbiedt het gratis kraslot. Geen tabel
+    per speler per dag (02 `casino_dag` is per spel), dus het dagplafond heeft niets om op te tellen.
+11. **Euro's tegen centen** (01 §1 en 02 hele euro's, 07 centen): op rang 2 is de maximale slotinzet €5, afronden kost dan procenten RTP.
+12. **Dagwissel** middernacht (07) tegen 05:00 (01). **Tempo per spel** (07: 0,7 s, 02: 4 per s, één open ronde per spel): twee
+    spellen tegelijk geeft dubbel volume. **Klein**: punten bij een teruggestorte Mines-ronde, kleur van een verdubbeling, het
+    verdienplafond per tijd (koers 2.5) kent casinowinst niet.
 
 ## 3. Rekenwerk
 
@@ -96,20 +89,15 @@ Schommeling per uur (σ) in B: slots 2,3 U (gratis) tot 7,6 U (HR+Zwart), roulet
 | idem: 5% slechtste / mediaan / 5% beste | −10 / −3,3 / +8,9 | −153 / −51 / +129 | **−5,2 / −1,6 / +4,4** | **−15 / −4,8 / +13** |
 | idem: kans op meer dan één daginkomen winst | 3,1% | 20% | **1,0%** | **3,7%** |
 
-(Dagsimulatie: 6.000 dagen van 4.800 spins, getrokken uit 300.000 echte Suikerbaron-rondes.) In B is de verwachting per dag
-altijd negatief en is de beste 5% van de dagen hooguit een kwart daginkomen: **nooit een snellere weg dan klussen.** Omdat
-energie het klussen begrenst, vergelijk ik per dag en niet per uur: het casino is wat je doet als je tank leeg is.
-Vermogen loopt tot ±€316 mln (01 §12) = 3.600 × U(19): het casino raakt het vermogen van rijke spelers bewust niet. Dat doet
-de vermogensbelasting. Een casino dat met vermogen meeschaalt, wordt de loterij waar 1kx voor waarschuwt.
+(6.000 dagen van 4.800 spins uit 300.000 echte Suikerbaron-rondes.) In B is elke dag gemiddeld verlies en de beste 5% hooguit
+een kwart daginkomen: **nooit sneller dan klussen** (per dag vergeleken, want energie begrenst klussen). Vermogen loopt tot
+±3.600 × U(19) (01 §12): dat raakt het casino bewust niet; dat doet de vermogensbelasting.
 
 ### 3.3 Inzetpatronen en goedkoopste witwasroute
 
-| Patroon | Verlies per € omzet | σ per € | Wat het in A oplevert | In B |
-|---|---|---|---|---|
-| Roulette rood + zwart | 2,70% | 0,162 | goedkope omzet voor "25% van je inzet" | niets: geen regel telt inzet |
-| Baccarat speler + bank | 1,15% | 0,0125 | bijna risicoloze omzet | niets |
-| Hoogvlieger 1,01× / Mijnenveld 1 vakje | 3,0% | 0,20 | idem, met 96% kans raak | niets |
-| Blackjack basisstrategie | 0,42% | 1,15 | goedkoopste omzet | niets |
+Omzet per patroon (verlies en σ per € inzet): roulette rood + zwart 2,70% / 0,162; baccarat speler + bank 1,15% / 0,0125;
+Hoogvlieger 1,01× of Mijnenveld één vakje 3,0% / 0,20; blackjack 0,42% / 1,15. In A koopt dat goedkope omzet voor de kassa
+en het toernooi. In B telt geen enkele regel inzet, dus levert geen patroon iets op.
 
 | Witwasroute via het casino | Kosten per €1 wit |
 |---|---|
@@ -135,9 +123,8 @@ Rad: verwachte waarde 0,174 U per draai (nagerekend). Kraslot 0,02 U is 0,019 U 
 | **B gratis, 20 deelnemers** | 0,17 | 0,06 | 0,24 | **0,48** | **2,8%** |
 | **B HR, 20 / 200 deelnemers** | 0,26 | 0,06 | 0,24 / 0,03 | **0,56 / 0,34** | **2,2% / 1,4%** |
 
-Kosten om de uitdagingen te halen op minimuminzet: ±0,001 U. Kaartgeld in A haalt niets binnen (het is ≤ 50% van een verlies),
-maar tilt blackjack en videopoker boven I3. Conclusie B: alles gratis samen is ±20 minuten klussen per dag, ruim onder de 15%
-die 06-retentie als grens voor beloningen stelt.
+Uitdagingen halen kost ±0,001 U. Kaartgeld maakt nooit winst, maar tilt blackjack en videopoker boven I3. B: alles samen is
+±20 minuten klussen per dag, ruim onder de 15% die 06-retentie als grens stelt.
 
 ## 4. Aanbevelingen (definitief voor B)
 
@@ -161,7 +148,7 @@ stapt daar automatisch uit (RTP blijft exact, want P(c ≥ x) = 0,97 / x voor el
 | Hoogvlieger, Mijnenveld | 0,01 | auto-uitstappen | 0,01 U |
 | Krasloten | 0,005 | 1.000 | 0,005 U |
 | Roulette (totaal per draai) | 0,025 | 36 | 0,025 U |
-| Blackjack (per vak), baccarat speler/bank | 0,05 | 2,5 / 2 | 0,05 U |
+| Blackjack (per vak), baccarat speler/bank | 0,05 | 8 (splitsen + verdubbelen) / 2 | 0,05 U |
 | Videopoker | 0,02 | 800 | 0,02 U |
 | Bijzetten, Gelijk bij baccarat | 0,005 | 101 / 10 | 0,005 U |
 
@@ -184,18 +171,13 @@ stapt daar automatisch uit (RTP blijft exact, want P(c ≥ x) = 0,97 / x voor el
 | Rang | U | I | Min | Slot | Hoogvl./Mijnenv. | Kras | Roulette | BJ/Bacc. | VP | Max uit | Dagwinst | Rad gem. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2 | 1.014 | 16.900 | 1 | 5 | 10 | 5 | 25 | 51 | 20 | 25.350 | 16.900 | 177 |
-| 4 | 1.714 | 28.561 | 1 | 9 | 17 | 9 | 43 | 86 | 34 | 42.842 | 28.561 | 299 |
 | 6 | 2.896 | 48.268 | 1 | 14 | 29 | 14 | 72 | 145 | 58 | 72.402 | 48.268 | 504 |
-| 8 | 4.894 | 81.573 | 2 | 24 | 49 | 24 | 122 | 245 | 98 | 122.360 | 81.573 | 853 |
 | 10 | 8.272 | 137.858 | 4 | 41 | 83 | 41 | 207 | 414 | 165 | 206.788 | 137.858 | 1.441 |
-| 12 | 13.979 | 232.981 | 7 | 70 | 140 | 70 | 349 | 699 | 280 | 349.471 | 232.981 | 2.435 |
 | 14 | 23.624 | 393.738 | 12 | 118 | 236 | 118 | 591 | 1.181 | 472 | 590.606 | 393.738 | 4.115 |
 | 16 | 39.925 | 665.417 | 20 | 200 | 399 | 200 | 998 | 1.996 | 798 | 998.125 | 665.417 | 6.955 |
-| 18 | 67.473 | 1.124.554 | 34 | 337 | 675 | 337 | 1.687 | 3.374 | 1.349 | 1.686.831 | 1.124.554 | 11.754 |
 | 19 | 87.715 | 1.461.920 | 44 | 439 | 877 | 439 | 2.193 | 4.386 | 1.754 | 2.192.880 | 1.461.920 | 15.280 |
 
-Bedragen naar beneden op de ladder (bijv. slot rang 10: €40). Een slot loopt dus van €1 tot €5 op rang 2 en van €44 tot
-€439 op rang 19 (gratis, Basis).
+Bedragen gaan naar beneden op de ladder (slot rang 10: €40).
 
 ### 4.4 Kleur, witwassen en bonussen
 
@@ -206,10 +188,10 @@ Bedragen naar beneden op de ladder (bijv. slot rang 10: €40). Een slot loopt d
 - **Fiches wisselen** (witwasroute 3 in 01 §10, vervangt de 10%-heffing): bij de kassa zwart naar wit met **12% kosten**,
   30 minuten × L wachten, hooguit **min(20 × verwacht verlies vandaag, 0,5 × I(r) × lidK)** per dag. Geboekt via de witwastabel,
   niet als casinoronde. Echte prijs 12% + 1/20 = **17%**, in elk spel en met elk patroon; zaak 12-15% blijft goedkoper.
-  Vol plafond vraagt ±0,42 U verwacht verlies (gratis), bijv. ±2.000 handen blackjack op maximale inzet.
-- **Rekening `fiches` weg** uit `tegoed`, `grootboek.munt` en `casino_ronde.munt`. Toernooifiches staan in `casino_week`.
+  Vol plafond vraagt ±0,42 U verwacht verlies (±2.000 handen blackjack op max). Rekening `fiches` weg uit `tegoed`,
+  `grootboek.munt` en `casino_ronde.munt`; toernooifiches staan in `casino_week`.
 - **Alles wat omzet meet, meet verwacht verlies** (`inzet × huisvoordeel(spel, inzetsoort)`): kaartpunten, kassaplafond,
-  statistiek. Niets meet inzet. Dan is afdekken waardeloos en hoeven we het niet te verbieden.
+  statistiek. Afdekken is dan waardeloos. Punten en verwacht verlies pas bij afrekenen (Mijnenveld zonder vakje: 0).
 - **Kaartgeld schrappen** (eens met 06). Wil de eigenaar het houden: `kaartdeel(spel) = min(0,5; (0,996 − RTP) / huisvoordeel)`,
   dus blackjack 4,8%, videopoker 13%, de rest 50%, en in de controle `RTP + kaartdeel × huisvoordeel ≤ 0,996`.
 - **Rad**: één draai per dag voor iedereen, prijs × lidK, geen reeks. **Uitdagingen**: 3 × kraslot 0,02 U, geen prijs voor alle drie.
@@ -217,7 +199,6 @@ Bedragen naar beneden op de ladder (bijv. slot rang 10: €40). Een slot loopt d
 - **Hoogvlieger**: een claim telt alleen als de server hem ontvangt vóór `t_start + ln(c) / 0,12`; daarna altijd verloren.
 - **Eén actieve ronde per account** voor eenklapsspellen, rem per account over alle spellen (≥ 0,8 s, 600 per 10 min). Een open
   keuzeronde (blackjack, videopoker, Mijnenveld) mag blijven staan terwijl je wisselt, maar telt mee als actief.
-- **Punten en verwacht verlies** pas bij afrekenen, naar wat echt op het spel stond (Mijnenveld zonder vakje: 0).
 
 ### 4.5 Grootboek op de server
 
@@ -229,9 +210,9 @@ casino_speler_dag (account_id, dag, ingezet_wit, ingezet_zwart, uit_wit, uit_zwa
 grootboek     soorten casino_rad, casino_uitdaging, casino_toernooi, witwas_casino (bronnen en witwas), nooit per ronde
 ```
 - Afstemming (nachttaak én test): per account en kleur `tegoed = Σ grootboek + Σ casino_ronde(uit − inzet)`, tot op de cent.
-- `grootboek_dag` krijgt per kleur `casino_in` en `casino_uit`, zodat "Geldstromen" (01 §14.3) het casino als put toont.
+  `grootboek_dag` krijgt per kleur `casino_in` en `casino_uit`, zodat "Geldstromen" (01 §14.3) het casino als put toont.
 - Het verdienplafond per tijd (koers 2.5) rekent casinowinst apart: hooguit `dagWinst + maxUit` per dag.
-- **Centen**: het hele grootboek in centen (BIGINT haalt ±€9 · 10¹⁶). Anders kost afronding bij lage inzet procenten RTP.
+  **Centen**: het hele grootboek in centen (BIGINT haalt ±€9 · 10¹⁶); anders kost afronding bij lage inzet procenten RTP.
 
 ## 5. Wat eruit kan en wat moet blijven
 
@@ -248,14 +229,12 @@ verwacht verlies, U(r) als enige maat, uitslag en geld op de server.
 3. Kleurtest: 10⁶ rondes per spel met willekeurige wit/zwart-mengsels, verdubbelen en splitsen: Σ uit_wit / Σ inzet_wit ≤ RTP +
    3 se; geen enkele ronde met uit_wit > uit × inzet_wit / inzet.
 4. Witwastest (bot "witwasser" van 01-spel/10): met alle patronen van §3.3 is `Δwit ≤ 0,88 × −Δzwart`; via de kassa ≥ 17%.
-5. Dagplafonds: start geweigerd met `dagwinst_vol` / `dagverlies_vol` als het netto sinds 05:00 erover zit; een lopende ronde
-   wordt uitbetaald; om 05:00 weer open.
-6. Hoogvlieger: claim na `t_knal` verliest, ook met x ≤ c; claim vóór de knal met x ≤ m(t + 0,3 s) en x ≤ c wint.
-7. Grootboek: na 200.000 API-rondes per spel klopt de afstemming per kleur tot op de cent; `casino_speler_dag` = som van de rondes.
-8. Bonusbudget: rad + uitdagingen + toernooi per dag ≤ 3% van het daginkomen per lidmaatschap bij 20 deelnemers.
-9. Twee spellen tegelijk: tweede `start` geeft 409 `ronde_actief`; de rem telt over alle spellen.
-10. Mijnenveld na 24 uur zonder vakje: inzet terug in dezelfde kleuren, 0 punten, 0 verwacht verlies.
-11. `balans-sim --streng` met de bots Gokker en Casino-misbruiker (01-spel/10): I2 en I3 houden, casino is netto een put.
+5. Server: `dagwinst_vol` / `dagverlies_vol` als het netto sinds 05:00 erover zit (lopende ronde wordt uitbetaald); tweede
+   `start` in een ander spel geeft 409 `ronde_actief`; Hoogvlieger-claim na `t_knal` verliest, ook met x ≤ c; Mijnenveld na
+   24 uur zonder vakje: inzet terug in dezelfde kleuren, 0 punten.
+6. Grootboek: na 200.000 API-rondes per spel klopt de afstemming per kleur tot op de cent; `casino_speler_dag` = som van de rondes.
+7. Bonusbudget: rad + uitdagingen + toernooi per dag ≤ 3% van het daginkomen per lidmaatschap bij 20 deelnemers.
+8. `balans-sim --streng` met de bots Gokker en Casino-misbruiker (01-spel/10): I2 en I3 houden, casino is netto een put.
 
 ## 7. Vijf beslispunten
 
