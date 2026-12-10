@@ -100,12 +100,10 @@ glans/fluweel/metaal via het materiaalkanaal. De contourlijn uit de nabewerking 
 | 11-12 | onderbeenL/R | bovenbeen | | 0,42 |
 | 13-14 | voetL/R | onderbeen | enkel 0,07 | 0,24 |
 
-- **Aanhechtpunten** (geen botten): `greepR`, `greepL` (hand), `rug` (tas), `kruin` (hoed bij animaties), `oog` (camera).
-- **Gewichten**: elke vertex heeft `aBot` (2 × Uint8) en `aGew` (Uint8). Alleen de gewrichtsringen (schouder, elleboog, pols,
-  heup, knie, enkel, nek) krijgen 50/50 of 70/30; de rest 100%. Shader leest 2 botten.
-- **Maten uit de spec**: `lijf.lengte` schaalt botlengtes (niet het hoofd, 06 §1.2), `lijf.bouw` de ringbreedtes
-  (0,9 / 1 / 1,1 / 1,22), `lijf.figuur` v: schouders −8%, heup +8%, hoofd −5%; `houding` los/breed is een rustpose-correctie
-  (schouderhoek, gewicht op één been) die op elke clip als additieve laag ligt.
+- **Aanhechtpunten** (geen botten): `greepR`, `greepL`, `rug` (tas), `kruin` (hoed), `oog` (camera).
+- **Gewichten**: per vertex `aBot` (2 × Uint8) en `aGew` (Uint8); alleen gewrichtsringen 50/50 of 70/30, de rest 100%.
+- **Spec**: `lengte` schaalt botlengtes (niet het hoofd), `bouw` de ringbreedtes (0,9 / 1 / 1,1 / 1,22), figuur v: schouders
+  −8%, heup +8%, hoofd −5%; `houding` los/breed is een additieve rustlaag op elke clip.
 
 **Driehoeken LOD0 (doel ≤ 2.000, harde grens 2.400)**: romp 260, armen 2 × 120, handen 2 × 60 (wanten met duim),
 benen 2 × 130, voeten/schoenen 2 × 70, hoofd 240 (kaak, wangen, neusblok, oren), gezichtsplaatjes 24 (ogen, wenkbrauwen, mond),

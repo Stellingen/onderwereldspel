@@ -97,7 +97,7 @@ Breder of smaller scherm houdt `vRef` (Hor+), behalve waar de horizontale hoek b
 | camerahoogte die daaruit volgt | 1,2 + 36·sin 52° = 29,6 m | 1,55 + 3,6·sin 10° = 2,18 m | 1,68 m |
 | schouder opzij | 0 | 0,55 m rechts (Q wisselt links/rechts) | 0 |
 | vfov liggend (16:9) | 34° (h 57°) | 55° (h 86°), schuif h 75-95° | 59° (h 90°), schuif h 70-105° |
-| vfov telefoon liggend (2,16) | 34° (h 67°) | 52° (h 92°) | 55° (h 100°, plafond) |
+| vfov telefoon liggend (2,16) | 34° (h 67°) | 52° (h 92°) | 58° (h 100°, plafond) |
 | staand (0,46) | 42°, afstand 50 m | 70°, afstand 5,0 m, pitch 16° (hoogte 2,93 m), schouder 0,2 | 80° (h 42°), melding "draai je telefoon" |
 | near / far | 1 / mistgrens | 0,10 / mistgrens | 0,05 / mistgrens |
 | demping draaipunt (k, halvering) | 10 (70 ms) | horizontaal 18 (39 ms), verticaal 8 (87 ms, stoepjes) | horizontaal geen, verticaal 14 (50 ms, alleen treden) |

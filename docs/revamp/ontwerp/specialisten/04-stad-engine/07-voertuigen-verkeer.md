@@ -39,8 +39,7 @@ Parkers Transit Custom (https://parkers.co.uk/vans-pickups/ford/transit-custom/2
   over. Ook de klem-ladder (`resolve` → laatste vrije plek → `unstick` naar de weg, `:174-191, :299-304`).
 - Versuft na een klap ≥ 7,5 m/s (`:221-235`), alarm bij geparkeerde auto's, hitte van gestolen auto's (`:116-120, :321`), grip uit
   het weer (`:272-276`), verschijnen alleen buiten beeld en > 80 m (`:44-52`).
-- Telefoonsturen "auto draait naar de stickrichting t.o.v. de camera, achteruit als je > 126° terug wijst" (`:262-264`): goed idee.
-- Ontwerp 04 §7.1 lakmasker in de vertexkleur, §7.5 schade per zone zonder vertexvervorming, §7.4 geparkeerde instances die pas
+- Telefoon: auto stuurt naar de stickrichting t.o.v. de camera, achteruit bij > 126° terug (`:262-264`). Ontwerp 04 §7.1 lakmasker in de vertexkleur, §7.5 schade per zone zonder vertexvervorming, §7.4 geparkeerde instances die pas
   dichtbij een echt voertuig worden, §7.3 IDM: allemaal juist.
 
 **Fout of zwak**
@@ -80,23 +79,15 @@ Parkers Transit Custom (https://parkers.co.uk/vans-pickups/ford/transit-custom/2
 | sloep / speedboot / rondvaartboot | 5,5 × 2,1 × 0,9 / 7,0 × 2,5 × 1,4 / 20 × 4,2 × 1,9 | - | - | - | 900 / 1.800 / 20.000 | 600 / 700 / 1.500 |
 | decor: grote bus, vrachtwagen | 5,9 × 2,02 × 2,6 / 10 × 2,55 × 3,6 | | | | | 900 / 1.000 |
 
-Controle met de mens van 1,80: schouder 1,47 = dak hatchback, hoofd steekt 0,3 boven een sedan uit, alleen bus en SUV zijn
-even hoog of hoger. Bovenstand (pitch 52°, 36 m): hatchback ±70 × 30 spelpixels, fiets ±30 × 10: leesbaar.
+Controle met de mens van 1,80: schouder 1,47 = dak hatchback, hoofd 0,35 boven een sedan, alleen bestelbus en tram zijn hoger. Bovenstand (pitch 52°, 36 m): hatchback ±70 × 30 spelpixels, fiets ±30 × 10: leesbaar.
 
 ### 3.2 Opbouw uit onderdelen
 Per soort één **zijprofiel** van ±16 punten met **wielkasten** (halve cirkel van 6 segmenten, straal = wiel + 0,04) en een
 **afschuining** van 0,04 op alle hoeken; geëxtrudeerd, daarna de bovenrand van de flank 0,03 naar binnen. De **kas** (ruiten
 en dak) als tweede profiel, onderaan 0,06 en bovenaan 0,16 smaller dan de flank (intrekkende ruiten, het grootste verschil met
-"blok"). Daarop kleine onderdelen, bij het bouwen samengevoegd tot één geometrie per variant:
-
-| onderdeel | varianten |
-|---|---|
-| voorkant: grille + koplampen | rond, rechthoek, smalle strip (LED-dagrijlicht als emissie) |
-| achterlichten | blok, strip over de hele breedte, verticaal (stationwagen) |
-| velgen | staal met dop, 5-spaaks, 10-spaaks, sport donker, bestelbus wit |
-| bumpers | zwart kunststof, in lakkleur |
-| extra | dakrails, spoiler, taxibord, lichtbalk, imperiaal, bestelbusladder, sportspiegels |
-
+"blok"). Daarop onderdelen, bij het bouwen samengevoegd tot één geometrie per variant: voorkant (koplampen rond, rechthoek of
+smalle strip met dagrijlicht), achterlichten (blok, brede strip, verticaal), velgen (staal met dop, 5-spaaks, 10-spaaks, sport
+donker, wit voor de bus), bumpers (zwart of in lakkleur), extra's (dakrails, spoiler, taxibord, lichtbalk, imperiaal, ladder).
 Details (naden, handgrepen, grille, platen) als texels in `voertuigen.png` (16/m). **Lak**: vertex-alfa 1 = hoofdkleur
 (instance-kleur), 0,5 = tweede kleur (dak of bumper bij tweekleur), 0 = vast. Palet per soort met gewichten zoals op straat:
 grijs 24%, zwart 20%, wit 18%, blauw 12%, zilver 10%, rood 7%, groen 4%, overig (geel, oranje, bruin) 5%; sportwagen meer rood
