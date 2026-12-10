@@ -51,14 +51,11 @@ Voor een Nederlandse speler is iDEAL de standaard; zonder iDEAL haakt een groot 
 
 ### 1.4 Webhooks: wat bewezen werkt
 
-1. **Vertrouw de inhoud niet**: Mollie stuurt bij betalingen alleen `id=tr_…` (formulier, geen handtekening); haal de
-   betaling zelf op met je sleutel. Stripe tekent (`Stripe-Signature`, HMAC-SHA256 over de **ruwe body**, tolerantie 5 min);
-   controleer en haal daarna toch het object op (dunne events).
-2. **Dubbel en in willekeurige volgorde**: dezelfde melding kan vaker komen, volgorde is niet gegarandeerd. Verwerking moet
-   herhaalbaar zijn en alleen vooruit in de toestandsmachine gaan.
-3. **Snel 200**: Mollie wacht 15 s en probeert 10 keer in 26 uur, daarna wordt de webhook geblokkeerd. Stripe probeert 3 dagen.
-4. **Vangnet**: een taak die open betalingen zelf ophaalt, want een gemiste melding mag geen betaald lidmaatschap kosten.
-5. Bedrag, valuta en eigenaar van de opgehaalde betaling vergelijken met onze eigen regel; afwijking = niets toekennen.
+1. **Inhoud niet vertrouwen**: Mollie stuurt bij betalingen alleen `id=tr_…` (formulier, zonder handtekening): zelf ophalen.
+   Stripe tekent (`Stripe-Signature`, HMAC-SHA256 over de **ruwe body**, 5 min tolerantie); controleren en toch ophalen.
+2. **Dubbel en in willekeurige volgorde**: verwerking herhaalbaar en alleen vooruit in de toestandsmachine.
+3. **Snel 200**: Mollie wacht 15 s, probeert 10 keer in 26 uur en blokkeert daarna de webhook; Stripe probeert 3 dagen.
+4. **Vangnet**: een taak haalt open betalingen zelf op; bedrag, valuta en eigenaar vergelijken met onze eigen regel.
 
 ## 2. Toets
 
