@@ -184,16 +184,17 @@ return res.sendStatus(200);                             // ook bij onbekend id: 
 
 async function verwerk(prov, pid) {
   const p = await adapter.haal(pid);
-  await db.tx(async t => {
+  const acc = await db.tx(async t => {
     const b = await t.een('SELECT * FROM betalingen WHERE provider=? AND pid=? FOR UPDATE', [prov, pid]);
     if (!b) return signaal('betaling_onbekend', pid);
     if (p.bedrag_cent !== b.bedrag_cent || p.valuta !== 'EUR' || +p.meta.betaling_id !== b.id)
       return signaal('betaling_klopt_niet', b.account_id);
     if (MAG[b.status]?.includes(p.status)) await overgang(t, b, p);      // alleen vooruit
     if (p.terug_cent > b.terug_cent || (p.teruggeboekt && !b.teruggeboekt_op)) await terugGeboekt(t, b, p);
-    await t.q('UPDATE webhook_events SET verwerkt_op=NOW(3) WHERE provider=? AND extern_id=? AND verwerkt_op IS NULL', [prov, pid]);
+    await t.q('UPDATE webhook_events SET verwerkt_op=NOW(3) WHERE provider=? AND extern_id=?', [prov, pid]);
+    return b.account_id;
   });
-  await lid.herbereken(b.account_id);
+  if (acc) await lid.herbereken(acc);
 }
 // MAG = { nieuw: ['open','betaald','mislukt','verlopen','geannuleerd'], open: ['betaald','mislukt','verlopen','geannuleerd'] }
 ```

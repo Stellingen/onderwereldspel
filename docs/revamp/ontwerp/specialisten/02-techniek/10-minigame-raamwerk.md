@@ -72,12 +72,10 @@ ontsnapfase 1 corrigeert al voor schermvertraging (`jailbreak.js:95-98`). Rennen
 
 ## 3. Het raamwerk
 
-### 3.1 Bestanden (bundel `mg`, ook bruikbaar in de stad)
+### 3.1 Bestanden en API
 
-`mg-kern.js` (levenscyclus, overlay, pauze) · `mg-invoer.js` (acties, tijdstempel, correctie, kalibratie) · `mg-lus.js`
-(klok, vaste stap, wachtrij) · `mg-doek.js` (resolutie, lagen) · `mg-oordeel.js` (vensters, uitslag) · `mg-stats.js`.
-
-### 3.2 API
+Bundel `mg`: `mg-kern.js` (levenscyclus, overlay, pauze), `mg-invoer.js` (acties, tijdstempel, correctie, kalibratie),
+`mg-lus.js`, `mg-doek.js`, `mg-oordeel.js` (vensters), `mg-stats.js`.
 
 ```js
 MG.registreer('kluis', {
@@ -163,7 +161,7 @@ hoeven niet naar canvas: alleen `transform`/`opacity` per frame, geen `innerHTML
 
 ### 3.7 "Als ik op 1 moet klikken, moet het direct werken": de lijst
 
-1. Reageren op `keydown` en `pointerdown`, nooit `click`, `keyup` of `pointerup`. 2. Cijfers op `e.code` (`Digit1`, `Numpad1`,
+1. Reageren op `keydown`/`pointerdown`, nooit `click`, `keyup` of `pointerup`. 2. Cijfers op `e.code` (`Digit1`, `Numpad1`,
 ook zonder NumLock). 3. **Zichtbaar antwoord in de handler zelf**: knop krijgt meteen een klasse, geluid uit een vooraf
 gemaakte buffer (`sfx.js:10` maakt nu ruis bij elke druk); niet wachten op de lus. 4. **Nooit stil negeren**: een druk
 tussen twee vragen geeft "Wacht…" (knop schudt, geen fout); tijdens 3-2-1 knippert "Nog niet". 5. Niets zwaars in de handler:

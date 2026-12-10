@@ -242,21 +242,17 @@ het principe "eerst mobiel".
 
 ## 5. Vijf beslispunten voor de hoofdontwerper
 
-1. **Overgang met eilanden en `@scope`-donut (3.4)**, in plaats van alles in één keer.
-   Advies: ja. Risico zonder: ofwel een week lang geen werkend `/game` voor de bouwers, ofwel nieuwe basisregels die oude
-   knoppen en koppen slopen, wat zich voordoet als honderd losse fouten.
-2. **Lagenvolgorde vastleggen nu**, met `oud` als laatste en `!important` alleen in `hulp`.
-   Advies: ja, `00-lagen.css` als eerste bestand van elke bundel. Risico zonder: `casino.css` die later laadt wint of verliest
-   afhankelijk van het moment van laden; precies de "v2-v6"-stapeling van nu.
-3. **Strenger budget dan techniek** (`klik.css` ≤ 110 KB in plaats van ≤ 200 KB), casino en minigames apart.
-   Advies: ja; het proto doet schil, onderdelen en zes schermen in 47 KB. Risico zonder: de oude groei herhaalt zich,
-   het eerste scherm op een telefoon wacht weer op css voor spellen die je nog niet speelt.
-4. **Lettergroottes in rem en z-index en breekpunten als vaste set.**
-   Advies: ja. Risico zonder: spelers met een grotere browserletter krijgen niets, en binnen een maand staan er weer 30
-   breekpunten en 30 z-indexen.
-5. **Css-controles als test die de build tegenhoudt (3.7).**
-   Advies: ja, vanaf de eerste dag van fase A. Risico zonder: met tien werkstromen tegelijk sluipen losse kleuren en
-   `!important` er binnen weken weer in; achteraf opruimen kost meer dan het nu tegenhouden.
+1. **Overgang met eilanden en `@scope`-donut (3.4)** in plaats van alles in één keer. Advies: ja. Risico zonder: dagen
+   zonder werkend `/game` voor de bouwers, of nieuwe basisregels die oude knoppen en koppen slopen (honderd losse fouten).
+2. **Lagenvolgorde nu vastleggen**, `oud` als laatste, `!important` alleen in `hulp`. Advies: ja, `00-lagen.css` vooraan in
+   elke bundel. Risico zonder: later geladen `casino.css` wint of verliest per laadmoment; de "v2-v6"-stapeling van nu.
+3. **Strenger budget dan techniek** (`klik.css` ≤ 110 KB in plaats van ≤ 200 KB), casino en minigames apart. Advies: ja;
+   het proto doet schil, onderdelen en zes schermen in 51 KB. Risico zonder: de telefoon wacht weer op css van spellen
+   die je nog niet speelt.
+4. **Letters in rem; z-index en breekpunten als vaste set.** Advies: ja. Risico zonder: een grotere browserletter doet
+   niets, en binnen een maand zijn er weer 30 breekpunten en 30 z-indexen.
+5. **Css-controles als test die de build tegenhoudt (3.7)**, vanaf dag één van fase A. Advies: ja. Risico zonder: met tien
+   werkstromen sluipen losse kleuren en `!important` er binnen weken weer in.
 
 ## Bronnen
 
