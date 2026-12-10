@@ -6,31 +6,22 @@ in `/tmp/claude-0/stad-audit` (d10, d12, d19, m01-m03), `/tmp/claude-0/stad-shot
 
 ## 1. Wat de beste praktijk is
 
-1. **De HUD is er als je hem nodig hebt.** Rockstar stuurt de HUD van GTA 6 op "er als je hem nodig hebt, niet afleidend", met een
-   knop voor minder beeld. Horizon Zero Dawn geeft elk onderdeel *Altijd / Dynamisch / Uit*: een balk verschijnt pas als er iets
-   gebeurt. Voor ons betekent dat: tijdens het lopen alleen doel, minikaart en de telefoonknop. De rest komt bij een verandering.
-2. **Duimen beneden, lezen boven.** Bovenhoeken zijn moeilijk te bereiken, de onderhoeken zijn het duimgebied (Hoober, Clark). Wat je
-   aantikt gaat onderin, wat je alleen leest gaat bovenin. Lopen gebeurt op de linkerhelft, waar je duim neerkomt. Camera is vegen
-   op de rechterhelft. Menu's staan bovenin (Apple HIG). Hooguit 5 à 6 knoppen tegelijk, en elk raakdoel minstens 44 × 44 (Epic, Apple).
-3. **Eén knop voor één soort handeling.** Lopen en rennen zitten in één stick (ver duwen is rennen, dat bestaat al). Een knop met
-   context mag nooit per ongeluk iets riskants doen. Het bekende voorbeeld is vechten bij een deur. Geef zulke handelingen een
-   eigen invoer of zet er een bevestiging tussen (Game Developer, context-sensitive commands).
-4. **Draaiende of vaste minikaart.** Een kaart die met je meedraait is beter om een route te volgen, zoals bij gps. Een kaart met het
-   noorden boven is beter om een grote stad te leren kennen die je vaak doorkruist. Geef beide als keuze, met een vaste grote kaart
-   (Game Developer, "Minimap rotation").
-5. **Geen icoonsoep.** Te veel markeringen zorgen dat spelers vastlopen of alleen nog snelreizen. Laat markeringen pas verschijnen na
-   een gerucht of een bezoek, houd de standaardweergave schoon en maak "alles tonen" een keuze (GDC 2025, Cameron Williams).
-   Zoom met betekenis, gebruik drie ontdekstanden en laat kaarticonen lijken op het ding in de wereld (Stamen over de kaart van BotW).
-6. **Het doel altijd terug te vinden.** Toon de opdracht met de afstand in een vaste hoek. Laat de kaart filteren per soort. Meldingen
-   die niets met het doel te maken hebben, moet je kunnen uitstellen (XAG 109). Dicht wordt overal op dezelfde manier getoond:
-   slot, gedimd en een woord (XAG 114).
-7. **Tekst op een plaat.** Spelinformatie haalt 4,5:1 tegen het lichtste stuk van de achtergrond. Daarvoor dient een plaat achter de
-   tekst, met instelbare dekking. Kaarticonen krijgen een omlijning (XAG 102, Forza). Elk HUD-onderdeel moet je kunnen vergroten,
-   verbergen en spiegelen (accessible.games, Personal Interface).
-8. **Snelreizen houdt het reizen in de wereld.** Het kost iets en blijft zichtbaar (trein, taxi). Het werkt niet in gevaar. Zo blijft
-   de stad de moeite van het lopen waard (Game Developer, "Fast travel sucks").
-9. **Veilige rand.** Gebruik `viewport-fit=cover` met `env(safe-area-inset-*)` en een terugval. Niets komt onder de notch of de
-   thuisbalk, ook liggend niet (web.dev).
+1. **HUD als je hem nodig hebt.** Rockstar (GTA 6): "er als je hem nodig hebt, niet afleidend", plus een knop voor minder beeld.
+   Horizon Zero Dawn: per onderdeel *Altijd / Dynamisch / Uit*. Voor ons: tijdens lopen alleen doel, minikaart en telefoonknop.
+2. **Duimen beneden, lezen boven.** Onderhoeken zijn duimgebied, bovenhoeken moeilijk (Hoober, Clark). Lopen op de linkerhelft
+   waar je duim neerkomt, camera vegen rechts, menu's bovenin (Apple HIG). Hooguit 5-6 knoppen, raakdoel ≥ 44 (Epic, Apple).
+3. **Eén knop, één soort handeling.** Lopen en rennen in één stick. Een contextknop doet nooit per ongeluk iets riskants
+   (vechten bij een deur); riskante handelingen krijgen een eigen invoer (Game Developer, context-sensitive commands).
+4. **Minikaart**: meedraaien is beter om een route te volgen (gps), noorden boven om een grote stad te leren. Geef de keuze en
+   houd de grote kaart vast (Game Developer, "Minimap rotation").
+5. **Geen icoonsoep** (GDC 2025): markeringen pas na gerucht of bezoek, schone standaard, "alles tonen" als keuze. Zoomen met
+   betekenis, drie ontdekstanden, iconen die lijken op het ding in de wereld (Stamen over BotW).
+6. **Doel altijd terug te vinden**: opdracht met afstand in een vaste hoek, kaart met filters, meldingen buiten het doel uit te
+   stellen (XAG 109). Dicht overal hetzelfde: slot, gedimd, een woord (XAG 114).
+7. **Tekst op een plaat**: 4,5:1 tegen het lichtste stuk achtergrond, dekking instelbaar, kaarticonen met omlijning (XAG 102,
+   Forza). Elk onderdeel vergroten, verbergen, spiegelen (accessible.games, Personal Interface).
+8. **Snelreizen blijft in de wereld**: het kost iets, je ziet het (trein, taxi), niet in gevaar (Game Developer, "Fast travel sucks").
+9. **Veilige rand**: `viewport-fit=cover` met `env(safe-area-inset-*, 0px)`; niets onder notch of thuisbalk, ook liggend (web.dev).
 
 ## 2. Toets
 
@@ -55,7 +46,6 @@ filter en de telefoon heeft een onderbalk ‹ ▬ ✕ binnen duimbereik [m02].
 | 9 | 03 §9.1 | plaat 88% dekking | 04-kleur rekent dat gevaar-rood bij 0,82 zakt naar 3,78; houd **90%** aan |
 | 10 | 03 §3.5 | meldingen onderin | in de stad is onderin duimgebied; afwijking nodig (beslispunt 3) |
 | 11 | code `stad-kaart.js:28-40` | eigen kleuren (#ff4fd8 roze route, #ff8a1f) buiten de tokens | breekt "zelfde kleuren als het klikspel" |
-| 12 | code `stad-ui.js:39` [d10, d19] | vier knoppen (Camera, Emote, Kaart, Telefoon), kaart 250 × 180 met afgekapte naam, banner over de missiebalk | alles wat 07 §3 noemt |
 
 ## 3. Aanbevelingen
 
@@ -254,18 +244,11 @@ ver duwen is rennen, de onderbalk ‹ ▬ ✕ van de telefoon en tikken op een g
 
 ## Bronnen
 
-- Game Developer, "Minimap rotation": https://gamedeveloper.com/design/minimap-rotation
-- Apple HIG, "Game controls": https://developer.apple.com/design/human-interface-guidelines/game-controls.md
-- Epic Games, "Designing for mobile in Fortnite": https://dev.epicgames.com/documentation/fortnite/designing-for-mobile-in-fortnite
-- Microsoft, XAG 102 Contrast: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102
-- Microsoft, XAG 109 Objective clarity: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109
-- Microsoft, XAG 114 UI context: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114
-- accessible.games, "Personal Interface": https://accessible.games/accessible-player-experiences/access-patterns/personal-interface/
-- Stamen, "Cartographers play video games: BotW": https://stamen.com/cartographers-play-video-games-a-review-of-the-map-in-the-legend-of-zelda-breath-of-the-wild/
-- Final Boss, "Tired of icon soup?" (GDC 2025): https://finalboss.io/players-dont-explore-anymore-ex-rockstar-devs-gdc
-- Smashing Magazine, "The Thumb Zone" (Hoober, Clark): https://smashingmagazine.com/2016/09/the-thumb-zone-designing-for-mobile-users
-- Game Developer, "Implementing context-sensitive commands": https://gamedeveloper.com/design/implementing-context-sensitive-commands-in-ui-design
-- Game Developer, "Fast travel sucks": https://gamedeveloper.com/design/fast-travel-sucks
-- web.dev, "Screen configurations" (safe area): https://web.dev/learn/design/screen-configurations?hl=en
-- TechRadar, Rockstar over de HUD van GTA 6: https://www.techradar.com/gaming/gta-6-dev-says-rockstar-evolved-the-hud-by-pushing-the-design-language-forward-keeping-the-player-immersed-while-keeping-the-heritage-of-gta-the-game-is-what-matters-most-and-the-ui-is-there-to-serve-that-experience
+- Game Developer, "Minimap rotation": https://gamedeveloper.com/design/minimap-rotation · Apple HIG, "Game controls": https://developer.apple.com/design/human-interface-guidelines/game-controls.md
+- Epic Games, "Designing for mobile in Fortnite": https://dev.epicgames.com/documentation/fortnite/designing-for-mobile-in-fortnite · Microsoft, XAG 102 Contrast: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102
+- Microsoft, XAG 109 Objective clarity: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109 · Microsoft, XAG 114 UI context: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114
+- accessible.games, "Personal Interface": https://accessible.games/accessible-player-experiences/access-patterns/personal-interface/ · Stamen, "Cartographers play video games: BotW": https://stamen.com/cartographers-play-video-games-a-review-of-the-map-in-the-legend-of-zelda-breath-of-the-wild/
+- Final Boss, "Tired of icon soup?" (GDC 2025): https://finalboss.io/players-dont-explore-anymore-ex-rockstar-devs-gdc · Smashing Magazine, "The Thumb Zone" (Hoober, Clark): https://smashingmagazine.com/2016/09/the-thumb-zone-designing-for-mobile-users
+- Game Developer, "Implementing context-sensitive commands": https://gamedeveloper.com/design/implementing-context-sensitive-commands-in-ui-design · Game Developer, "Fast travel sucks": https://gamedeveloper.com/design/fast-travel-sucks
+- web.dev, "Screen configurations" (safe area): https://web.dev/learn/design/screen-configurations?hl=en · TechRadar, Rockstar over de HUD van GTA 6: https://www.techradar.com/gaming/gta-6-dev-says-rockstar-evolved-the-hud-by-pushing-the-design-language-forward-keeping-the-player-immersed-while-keeping-the-heritage-of-gta-the-game-is-what-matters-most-and-the-ui-is-there-to-serve-that-experience
 - Toptal, "Game UI" (diegetisch en ruimtelijk): https://www.toptal.com/designers/ui/game-ui
