@@ -39,6 +39,7 @@
   --messing-diep:#A97A22; /* sier, nooit onder witte tekst */
   --op-messing:#1D1505;  /* tekst op elke gevulde kleurknop */
   --messing-tekst:#E9B949;
+  --messing-lijn:#E9B949; /* messing als streep, ring of meter: minstens 3:1 */
   --gracht:#2E6B58;      /* merkgroen voor vlakken (schakelaar aan, deuren in beelden), nooit tekst */
   --gracht-licht:#4E9C80;
   --focus-kleur:#F6D27A;
@@ -121,15 +122,15 @@
 /* ---- Dag ---- */
 :root[data-thema="dag"]{
   --bg:#E9EEEC; --bg-diep:#DCE3E0; --vlak:#FFFFFF; --vlak-2:#F3F6F4; --vlak-3:#E4EBE8;
-  --lijn:#D3DCD8; --lijn-sterk:#B7C4BF; --lijn-invoer:#7A8A91; --sluier:rgb(19 33 42 / .45);
+  --lijn:#D3DCD8; --lijn-sterk:#B7C4BF; --lijn-invoer:#687880; --sluier:rgb(19 33 42 / .45);
   --tekst:#13212A; --tekst-2:#43555E; --tekst-3:#56666E;
-  --messing:#E2AA33; --messing-licht:#F0C665; --messing-diep:#8A5F10; --op-messing:#1D1505; --messing-tekst:#835A0C;
+  --messing:#E2AA33; --messing-licht:#F0C665; --messing-diep:#8A5F10; --op-messing:#1D1505; --messing-tekst:#835A0C; --messing-lijn:#9C6A0C;
   --focus-kleur:#13212A;
-  --geld:#1F7945; --zwart:#6A4FC0; --energie:#05707F; --gezocht:#BD3C3A; --let-op:#9A4F0A;
-  --hitte-1:#8A6A00; --hitte-2:#9A4F0A; --hitte-3:#A9431C; --hitte-4:#BD3C3A; --hitte-5:#B8234A; --sirene:#2F5BD3;
-  --gratis:#606A70; --vip:#4E6878; --vip-vlak:#EEF3F6; --hr:#7E6214; --hr-vlak:#F6EEDC; --hr-vlak-2:#EFE2C4;
-  --deel-straat:#A85100; --deel-geld:#0D70A4; --deel-casino:#A84484; --deel-jij:#5462BD; --deel-stad:#30736C;
-  --zeld-gewoon:#5E6F77; --zeld-ongewoon:#1F7945; --zeld-zeldzaam:#17699F; --zeld-episch:#7A45C9; --zeld-legendarisch:#8F5C00;
+  --geld:#00633F; --zwart:#6A4FC0; --energie:#0A4468; --gezocht:#AC1D03; --let-op:#9A4F0A;
+  --hitte-1:#8A6A00; --hitte-2:#9A4F0A; --hitte-3:#A9431C; --hitte-4:#AC1D03; --hitte-5:#B8234A; --sirene:#2F5BD3;
+  --gratis:#606A70; --vip:#4E6878; --vip-vlak:#EEF3F6; --hr:#765A10; --hr-vlak:#F6EEDC; --hr-vlak-2:#EFE2C4;
+  --deel-straat:#B0540E; --deel-geld:#124A7B; --deel-casino:#7C1A4B; --deel-jij:#6C4AB3; --deel-stad:#447D7C;
+  --zeld-gewoon:#5E6F77; --zeld-ongewoon:#00633F; --zeld-zeldzaam:#17699F; --zeld-episch:#7A45C9; --zeld-legendarisch:#8F5C00;
   --tint:11%;
   --rand-licht:inset 0 1px 0 rgb(255 255 255 / .9);
   --schaduw-1:0 1px 1px rgb(19 33 42 / .06),0 2px 6px -1px rgb(19 33 42 / .10);

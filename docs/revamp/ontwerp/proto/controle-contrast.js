@@ -28,7 +28,7 @@ const T = 4.5, G = 3;
 const paren = [
   ['tekst', 'bg', T], ['tekst', 'vlak', T], ['tekst', 'vlak-3', T], ['tekst-2', 'vlak', T], ['tekst-2', 'vlak-2', T], ['tekst-2', 'vlak-3', T],
   ['tekst-3', 'bg', T], ['tekst-3', 'vlak', T], ['tekst-3', 'vlak-2', T],
-  ['op-messing', 'messing', T], ['messing-tekst', 'vlak', T], ['messing-tekst', 'bg', T], ['messing', 'vlak', G],
+  ['op-messing', 'messing', T], ['messing-tekst', 'vlak', T], ['messing-tekst', 'bg', T], ['messing-lijn', 'vlak', G], ['messing-lijn', 'bg', G], ['messing-lijn', 'vlak-3', G],
   ['geld', 'vlak', T], ['geld', 'vlak-2', T], ['zwart', 'vlak', T], ['zwart', 'vlak-2', T], ['energie', 'vlak', T], ['energie', 'bg-diep', T],
   ['gezocht', 'vlak', T], ['gezocht', 'vlak-2', T], ['let-op', 'vlak', T],
   ['hitte-1', 'bg-diep', G], ['hitte-2', 'bg-diep', G], ['hitte-3', 'bg-diep', G], ['hitte-4', 'bg-diep', G], ['hitte-5', 'bg-diep', G],
