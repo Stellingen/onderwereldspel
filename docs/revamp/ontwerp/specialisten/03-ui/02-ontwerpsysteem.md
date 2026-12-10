@@ -43,7 +43,7 @@ Gemeten met een klein script op `public/css/` (36 bestanden, waarvan 26 voor `/g
 Fout of zwak, met plek:
 - `style.css` is een logboek, geen systeem: "Kluiskraker v4", "v5", "v6", "Visdief v3" staan als nieuwe lagen bovenop de
   oude regels. Ruwe verdeling: casino ongeveer 145 KB, schil en algemeen 120 KB, geld 29 KB, straat 20 KB.
-- **`verhaal.html:65` en `stad.html:68` lezen de `<link rel="stylesheet" href="css/...">`-regels uit `/game`** met een
+- **`verhaal.html:66` en `stad.html:68` lezen de `<link rel="stylesheet" href="css/...">`-regels uit `/game`** met een
   reguliere expressie. Elke verandering in de css van `game.html` breekt het verhaal. Bevriezen (koers 2.1) moet eerst.
 - `lp.css` en `lp-lid.css` gebruiken al `@layer lp`; de rest niet. De schuine hoeken (`--cut`, 15× `clip-path`) horen bij
   de oude stijl "Natriumnacht" en verdwijnen.

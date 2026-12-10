@@ -51,16 +51,13 @@ ontsnapfase 1 corrigeert al voor schermvertraging (`jailbreak.js:95-98`). Rennen
 - "1 doet niks": cijfers op `e.key` (`crimegames.js:301`, `crimegames2.js:206`, `:266`, `:293`) werken niet op AZERTY
   zonder Shift; een druk tussen twee vragen wordt stil genegeerd (`crimegames.js:106`: `if(!G.q…)return`), zonder enig
   teken; sluipen negeert een druk tijdens het pakken (`:87`). Een speler die niets ziet gebeuren denkt dat het hapert.
-- Wandklok in slot en adem (`lockgame.js:43`, `:59`, `:78`), toetsherhaling niet afgevangen (`lockgame.js:50`, `:83`).
-- Rennen en Plankgas beoordelen een tik pas bij `pointerup` (`flee.js:270`, `carchase.js:113`); `getBoundingClientRect` in
-  de invoer (`flee.js:270`, `crimegames.js:329`); rennen start vanzelf na 6 s (`flee.js:318`); rem blijft hangen zonder `blur`
-  (`carchase.js:104`); elke pijl slaat het filmpje over (`carchase.js:100`).
-- Gedwongen layout in de invoerroute (`void offsetWidth`, `crimegames.js:316`, `flee.js:286`, `carchase.js:231`).
+- Verder: wandklok en toetsherhaling in slot en adem (`lockgame.js:50`, `:59`, `:78`); tik pas bij `pointerup` in Rennen en
+  Plankgas (`flee.js:270`, `carchase.js:113`); layout lezen of forceren in de invoer (`crimegames.js:316`, `:329`).
 
 **Concept §4: goed**, met deze punten:
 - `KeyQ` in de lijst (§4.2) hoort er niet in: `e.code` is al positie, `KeyA`/`KeyD` zijn op AZERTY vanzelf Q/D (ZQSD).
   Voor hacken (overtypen van A-F) moet juist `e.key` gebruikt worden, anders typt een AZERTY-speler "Q" om A te krijgen.
-- De correctie 40/70 ms is vast; een deel ervan is beeldvertraging en die groeit met de frametijd. Zie 3.3.
+- De correctie 40/70 ms is vast; een deel ervan is beeldvertraging en die groeit met de frametijd. Zie 3.2.
 - "Valt hij in een pauze, dan telt het begin van die pauze": beter **invoer tijdens pauze negeren** (de speler mikte op een
   stilstaand beeld), behalve "verder".
 - "Hooguit 250 ms inhalen" en "de speltijd vertraagt niet" spreken elkaar tegen. Kies: alles boven 250 ms is **pauze**.
@@ -102,7 +99,7 @@ const u = await MG.speel('kluis', { moeilijk, P, zaad, oefen });
 `ctx.oordeel(tDoel, ev)` → `{ fout, raak, precies, kant: 'vroeg'|'laat' }` met `fout = ev.t − tDoel` in ms. Elk
 timingspel gebruikt deze ene functie, zodat vensters, correctie en meting overal gelijk zijn.
 
-### 3.3 Invoer en correctie
+### 3.2 Invoer en correctie
 
 ```js
 function speltijd(ts) {                      // ts op performance.now()-tijdlijn
@@ -124,7 +121,7 @@ correctie[bron] = kalibratie[bron] ?? (BASIS[bron] + 1.5 * frameMed);   // BASIS
 - Zolang er niet gekalibreerd of bijgesteld is: de **late kant van elk venster × 1,2** (vertraging valt altijd laat uit).
 - Rasterklok bij Firefox (`timeStamp` steeds een veelvoud van 16,7): `stats.ruw = true`, vensters + 8 ms.
 
-### 3.4 Lus
+### 3.3 Lus
 
 ```js
 const STAP = 1000 / 120;
@@ -145,13 +142,13 @@ Een druk die later binnenkomt dan zijn tijd (drukke hoofdthread) krijgt `geleden
 op `ev.t` en hebben daar niets mee te maken; simulaties gebruiken `geleden` om de actie met terugwerkende kracht te laten
 beginnen (sprong begint op `jumpT = geleden`). Rijen wissen eenmalige vlaggen na elke stap (bron 4).
 
-### 3.5 Pauze
+### 3.4 Pauze
 
 Pauze bij `visibilitychange` (hidden), `blur`, `pagehide` en de Esc-toets. Vastgehouden acties krijgen `los`. Tijdens pauze:
 speltijd staat stil, invoer wordt genegeerd, het **speelveld wordt verborgen** (anders kun je bij onthouden, meekijken en
 nakijken stilletjes blijven kijken). Verder: knop "Verder", daarna 1 s aftellen. Verversen blijft "betrapt".
 
-### 3.6 Doek
+### 3.5 Doek
 
 `dpr = min(devicePixelRatio, 1,5)` en hooguit 1,0 miljoen pixels op een aanraakscherm (1,3 M op de computer); trap
 omlaag 1,5 → 1,25 → 1,0 → 0,75 als p90 van de frametijd over 60 frames boven 20 ms ligt, nooit omhoog tijdens een spel.
@@ -159,7 +156,7 @@ omlaag 1,5 → 1,25 → 1,0 → 0,75 als p90 van de frametijd over 60 frames bov
 `ResizeObserver` bewaart de maten (geen `getBoundingClientRect` in invoer of tekenen). DOM-spellen die al 60 fps halen
 hoeven niet naar canvas: alleen `transform`/`opacity` per frame, geen `innerHTML` in de lus.
 
-### 3.7 "Als ik op 1 moet klikken, moet het direct werken": de lijst
+### 3.6 "Als ik op 1 moet klikken, moet het direct werken": de lijst
 
 1. Reageren op `keydown`/`pointerdown`, nooit `click`, `keyup` of `pointerup`. 2. Cijfers op `e.code` (`Digit1`, `Numpad1`,
 ook zonder NumLock). 3. **Zichtbaar antwoord in de handler zelf**: knop krijgt meteen een klasse, geluid uit een vooraf
@@ -192,7 +189,7 @@ Kans per druk bij deze vensters (model: spreiding 55 ms toets, 65 ms tik, restfo
 professional 93-94%, meester 96-97%, op toets en tik gelijk. Dat is het doel: **apparaat maakt niet uit, kunde wel**.
 De moeilijkheid voor de gemiddelde speler komt dan uit k/m, snelheid en afleiding: met deze vensters haalt een beginner
 4/2 in 92%, 8/2 in 74% en 11/2 in 58%. Dus `cgSolve` omdraaien: venster vast uit de tabel, het spel zoekt k (binnen
-`km(w)` + 0..4) en daarna snelheid tot G klopt. De spreiding is een aanname: `stats.fout_sd` meet de echte waarde (5.3).
+`km(w)` + 0..4) en daarna snelheid tot G klopt. De spreiding is een aanname: `stats.fout_sd` meet de echte waarde (5.1).
 
 ## 5. Overzetten per spel
 
@@ -220,7 +217,7 @@ Volgorde: (1) kern, invoer, pauze, `MG.bezig`; (2) slot en een timingspel (deale
 klus-spellen; (4) Rennen en Plankgas; (5) de rest. Elk spel krijgt een Playwright-test met vast zaad die op het exacte
 doelmoment toetsen stuurt: omdat het oordeel op `timeStamp` werkt, is die test niet meer afhankelijk van frames.
 
-### 5.3 Meten op de server
+### 5.1 Meten op de server
 
 Bij de uitslag gaat `{spel, bron, n, fout_med, fout_sd, fps, correctie}` mee met het volgende opslaan; de server telt dat
 op per spel en bron (geen ruwe drukken, geen persoonsgegevens). Na een week kun je de spreiding in §4 vervangen door de echte.
@@ -240,12 +237,12 @@ en tests), "verversen = betrapt".
 1. **Dobbelsteen uit het venster.** Advies: het spel stelt alleen G(P) in; vensters nooit onder ±60/±75 ms; de rest van de
    kans via k/m, snelheid of een aparte worp. Risico als niet: de ±42 ms blijft, telefoonspelers winnen 0-11% en iedereen
    slaat over.
-2. **Correctie standaard aan, zelf bijstellend, met korte kalibratie.** Advies: ja, met de formule in 3.3 en het bijstellen
+2. **Correctie standaard aan, zelf bijstellend, met korte kalibratie.** Advies: ja, met de formule in 3.2 en het bijstellen
    per spel (±20 ms per keer). Risico als niet: tik voelt "te laat" terwijl de speler goed was, precies de klacht.
 3. **Pauze verbergt het speelveld en is altijd toegestaan, ook bij een echte klus.** Advies: ja, met 1 s aftellen. Risico als
    niet: een melding of telefoontje kost een klus; zonder verbergen kun je onthouden en meekijken omzeilen.
 4. **Werkende SVG-spellen niet naar canvas herschrijven.** Advies: alleen Rennen, Plankgas en nieuwe bewegende scènes op
    canvas; de klus-spellen houden SVG/DOM met `transform` per frame. Risico als wel: weken werk zonder winst (ze halen al
-   60 fps); risico als niet: geen, zolang de lijst in 3.7 wordt gevolgd.
+   60 fps); risico als niet: geen, zolang de lijst in 3.6 wordt gevolgd.
 5. **Foutmeting naar de server.** Advies: ja, samengevat per spel en bron. Risico als niet: de vensters en het spelersmodel
    blijven een gok, en een balansfout per apparaat zie je pas aan klachten.

@@ -31,8 +31,8 @@ Specialist betalingen (vakgebied techniek). Basis: brief punt 9, koers 2.5 en 5,
 | VIP €6,99 | €1,21 | €0,35 | €0,40 | €0,85 | **€5,43** / €4,93 |
 | HR €8,99 | €1,56 | €0,35 | €0,41 | €0,95 | **€7,08** / €6,48 |
 
-Een verkoper van record scheelt btw-werk, maar kost bij deze lage prijzen ±7% van de omzet extra en biedt geen iDEAL.
-Voor een Nederlandse speler is iDEAL de standaard; zonder iDEAL haakt een groot deel af bij het afrekenen.
+Een verkoper van record scheelt btw-werk, maar kost bij deze lage prijzen ±7% van de omzet extra en noemt geen iDEAL,
+terwijl iDEAL voor Nederlandse spelers de gewone manier van betalen is.
 
 ### 1.3 Wat vastligt (geen juridisch advies; laten nakijken)
 
