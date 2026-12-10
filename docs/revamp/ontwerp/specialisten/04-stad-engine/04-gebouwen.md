@@ -1,9 +1,8 @@
 # 04-04 · Gebouwen uit een bouwdoos (specialist gebouwen)
 
-Advies aan de hoofdontwerper stad-engine. Onderwerp: hoe we Nederlandse panden opbouwen uit onderdelen, op mensmaat, met
-variatie zonder rommel, een atlas van 16 texels per meter, instancing, detailniveaus en deuren die echt naar binnen gaan.
-Gelezen: BRIEF, koers, inventaris 06, ontwerp 04 en 05, `proef-stad/index.html` (`pand()`, `raam()`, `toren()`), de zes
-schermafbeeldingen in `proef-stad/shots/` en `public/js/stad/stad-gfx.js:30-114`.
+Advies aan de hoofdontwerper stad-engine: Nederlandse panden uit onderdelen, op mensmaat, met variatie zonder rommel, atlas van
+16 texels per meter, instancing, LOD en deuren die naar binnen gaan. Gelezen: BRIEF, koers, inventaris 06, ontwerp 04 en 05,
+`proef-stad/index.html` (`pand()`, `raam()`, `toren()`), `proef-stad/shots/` en `public/js/stad/stad-gfx.js:30-114`.
 
 ## 1. Wat de beste praktijk is
 1. **Een gebouw is een grammatica.** CGA (Müller e.a. 2006) splitst massa in gevels (`Comp`), gevels in lagen en assen
@@ -25,11 +24,9 @@ schermafbeeldingen in `proef-stad/shots/` en `public/js/stad/stad-gfx.js:30-114`
 
 ## 2. Toets
 **Goed**
-- Proef `pand()`: echte dagkanten (0,16 m), kozijn 7 cm, stoepje van twee treden, hijsbalk, de vier bekroningen met de
-  verdeling 15/25/15/45 (klopt met de geschiedenis: lijstgevels zijn de meerderheid), grijze baksteen getint met vertexkleur,
-  vaste zaad. De schermafbeeldingen `2-derde-dag` en `3-eerste-dag` laten zien dat dit al "cartoon met realistischere toets" is.
-- Ontwerp 04 §3.2: blokken worden automatisch gevuld uit stijl en veelhoek, plekken vervangen een stuk blok. §3.5: nav-raster op
-  twee hoogtes voor werven. §4: maten op mensmaat (deur 2,10, verdieping 3,05). §5.9: de modulelijst is bijna volledig.
+- Proef `pand()`: dagkanten 0,16 m, kozijn 7 cm, stoepje, hijsbalk, vier bekroningen in 15/25/15/45 (klopt historisch), grijze
+  baksteen × vertexkleur, vaste zaad. `2-derde-dag` en `3-eerste-dag` zijn al "cartoon met realistischere toets".
+- Ontwerp 04: blokken gevuld uit stijl en veelhoek (§3.2), nav op twee hoogtes voor werven (§3.5), mensmaat (§4), modulelijst (§5.9).
 
 **Fout of zwak**
 1. **Driehoeken per raam.** `raam()` bouwt elk kozijnstuk, de tussendorpel, elke roede, de lekdorpel en de strek als hele kist
@@ -47,9 +44,8 @@ schermafbeeldingen in `proef-stad/shots/` en `public/js/stad/stad-gfx.js:30-114`
 8. **Chunkgrootte** (§3.5): 900 kB gzip voor een dichte chunk, 9 chunks bij het starten is 5-8 MB. Op 4G (±1,1 MB/s) gaat het
    doel "eerste beeld ≤ 5 s" daar al aan op.
 9. **Gevelcode per stadsdeel** (`gevels-ams.js`, `-utr`, `-rdam`) verdubbelt de grammatica. Stijlen horen data te zijn.
-10. Kantoortoren met stijlen van 1,5 m en lagen van 3,5 m past niet op een tegel van 64 px (zie 3.6). Ontwerp 04 noemt een
-    kaart van 2048 × 1408 m, ontwerp 05 van 2400 × 1600 m: dat moet één getal worden.
-11. Huidige code (`stad-gfx.js:57-107`): een dichte doos met 4 traveeën × 2 lagen erop geschilderd, verdieping 3,4 m, deur 2,6 m. Dat gaat er helemaal uit.
+10. Toren met stijlen 1,5 m en lagen 3,5 m past niet op een tegel van 64 px (3.6). Kaartmaat: 04 zegt 2048 × 1408, 05 zegt 2400 × 1600.
+11. Huidige code (`stad-gfx.js:57-107`): dichte doos met 4 traveeën × 2 lagen erop geschilderd, verdieping 3,4, deur 2,6. Gaat eruit.
 
 ## 3. Aanbevelingen
 ### 3.1 Mensmaat en maatraster
@@ -229,8 +225,7 @@ Lambert met alleen glans op glas; ontwerp 04 §4 als maattabel.
    Risico: de belofte "elke deur leidt naar binnen" voelt leeg of de overgang voelt als een laadscherm. Interior mapping
    eerst meten op een echte telefoon; valt hij tegen, dan vlakke kamerplaatjes.
 
-Kleinere keuzes zonder discussie: kantoortorens 4,0 m per laag en stramien 2,0 (op de tegel), één kaartmaat voor ontwerp 04
-en 05, hoekpanden altijd met zijgevel.
+Zonder discussie: torens 4,0 m per laag en stramien 2,0 (op de tegel), één kaartmaat in 04 en 05, hoekpanden met zijgevel.
 
 ## Bronnen
 - Müller e.a., *Procedural Modeling of Buildings* (2006): https://course.ccs.neu.edu/cs5150f13/readings/muller_buildings.pdf · Wonka e.a., *Instant Architecture* (2003): https://www.cg.tuwien.ac.at/research/vr/instantarchitecture/instant_architecture.pdf

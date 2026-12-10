@@ -9,15 +9,15 @@ Advies aan de hoofdontwerper van 05 (stadswereld). Gelezen: BRIEF, `00-koers.md`
 | # | Bron | Wat we overnemen |
 |---|---|---|
 | 1 | *Massive Crowd on Assassin's Creed Unity: AI Recycling*, GDC 2015, https://www.gdcvault.com/play/1022141/Massive-Crowd-on-Assassin-s, en *Crowds in Hitman*, GDC 2012, https://gdcvault.com/play/1015315/Crowds-in-Hitman | Harde plafonds per laag (Unity: 40 volledig gesimuleerd, 120 met hoog model, de rest goedkoop), een pool die een goedkope figuur ongemerkt inruilt voor een dure, één gedeeld gedragsmodel. |
-| 3 | D. Graham, *Breathing Life into Your Background Characters*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf | Rooster = blokken per tijd (lichte hiërarchische toestandsmachine), sjablonen met alleen afwijkende velden, overgangstijden met spreiding, dingen per *soort* (bank, kraam) in plaats van per object, reactielaag die het rooster onderbreekt en daarna hervat. "Vier of vijf mensen verkopen geen stad, twintig tot dertig wel." |
-| 4 | R. Zubek, *1000 NPCs at 60 FPS*, Game AI Pro 3, http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf | Kies een kort script, zet het als rij acties klaar en kijk pas weer rond als de rij leeg is. Geen honger- of moeheidsmeters: spelers zien de reden niet en het is niet te debuggen. |
-| 5 | De Sevin e.a., *Smart Zones to Create the Ambience of Life*, Game AI Pro 2, http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter11_Smart_Zones_to_Create_the_Ambience_of_Life.pdf | Plekken met rollen: hoofdrol, bijrol, figurant (kraam: koopman, klant, kijker). Een scène start pas als de hoofdrol bezet is; figuranten mogen vrij weg. |
-| 6 | H. Skubch, *Ambient Interactions*, Game AI Pro 3, http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter35_Ambient_Interactions_Improving_Believability_by_Leveraging_Rule-Based_AI.pdf | Kleine scènes met 2-4 rollen, gestuurd door de plek; de speler stapt erin via een icoon. |
-| 7 | B. Sunshine-Hill, *AI Level-of-Detail with the LOD Trader*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf | Detail naar *kans dat de speler het merkt*, niet alleen naar afstand. Drie soorten fouten: onmogelijke toestand, sprong ten opzichte van wat je zag, en doelloos gedrag op lange termijn. |
-| 8 | G. Pentheny, *Efficient Crowd Simulation for Mobile Games*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter24_Efficient_Crowd_Simulation_for_Mobile_Games.pdf | Op telefoons: weinig stuurkrachten met voorrang en een kracht-plafond, buren via een raster, kwadraten in plaats van wortels. |
-| 9 | *One Draw Call, Massive Crowd*, three.js forum, https://discourse.threejs.org/t/one-draw-call-massive-crowd-performance-engineering-in-three-js/89928 | Eén InstancedMesh, kleur en vlaggen per instance gepakt, beweging in de shader, verre figuren minder vaak bijwerken. |
-| 10 | *Pedestrian*, GTA Wiki, https://gta.wiki/w/Pedestrian, en *Breaking down GTA V's pedestrian dialogue system*, https://gamedeveloper.com/design/breaking-down-gta-v-s-pedestrian-dialogue-system-an-analysis-with-speculative-examples | Soorten per wijk en per uur (postbode 7-9 uur, straatrovers 's nachts), schuilen bij regen, filmen en bellen bij misdaad; zinnen per soort en situatie (groet, botsen, te dichtbij, wapen gezien) zonder plaatsnamen. |
-| 11 | *Passive festival data*, Stardew Valley wiki, https://stardewvalleywiki.com/Modding:Passive_Festival_data, en *The Passage of Time in Hyrule*, https://www.zeldadungeon.net/the-passage-of-time-in-hyrule/ | Een marktdag is een roosteroverschrijving met een eigen sleutel (`markt_za`). Personages met een eigen dagloop en een eigen probleem zijn de reden om terug te komen. |
+| 2 | D. Graham, *Breathing Life into Your Background Characters*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf | Rooster = blokken per tijd (lichte hiërarchische toestandsmachine), sjablonen met alleen afwijkende velden, overgangstijden met spreiding, dingen per *soort* (bank, kraam) in plaats van per object, reactielaag die het rooster onderbreekt en daarna hervat. "Vier of vijf mensen verkopen geen stad, twintig tot dertig wel." |
+| 3 | R. Zubek, *1000 NPCs at 60 FPS*, Game AI Pro 3, http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf | Kies een kort script, zet het als rij acties klaar en kijk pas weer rond als de rij leeg is. Geen honger- of moeheidsmeters: spelers zien de reden niet en het is niet te debuggen. |
+| 4 | De Sevin e.a., *Smart Zones to Create the Ambience of Life*, Game AI Pro 2, http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter11_Smart_Zones_to_Create_the_Ambience_of_Life.pdf | Plekken met rollen: hoofdrol, bijrol, figurant (kraam: koopman, klant, kijker). Een scène start pas als de hoofdrol bezet is; figuranten mogen vrij weg. |
+| 5 | H. Skubch, *Ambient Interactions*, Game AI Pro 3, http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter35_Ambient_Interactions_Improving_Believability_by_Leveraging_Rule-Based_AI.pdf | Kleine scènes met 2-4 rollen, gestuurd door de plek; de speler stapt erin via een icoon. |
+| 6 | B. Sunshine-Hill, *AI Level-of-Detail with the LOD Trader*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf | Detail naar *kans dat de speler het merkt*, niet alleen naar afstand. Drie soorten fouten: onmogelijke toestand, sprong ten opzichte van wat je zag, en doelloos gedrag op lange termijn. |
+| 7 | G. Pentheny, *Efficient Crowd Simulation for Mobile Games*, Game AI Pro, http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter24_Efficient_Crowd_Simulation_for_Mobile_Games.pdf | Op telefoons: weinig stuurkrachten met voorrang en een kracht-plafond, buren via een raster, kwadraten in plaats van wortels. |
+| 8 | *One Draw Call, Massive Crowd*, three.js forum, https://discourse.threejs.org/t/one-draw-call-massive-crowd-performance-engineering-in-three-js/89928 | Eén InstancedMesh, kleur en vlaggen per instance gepakt, beweging in de shader, verre figuren minder vaak bijwerken. |
+| 9 | *Pedestrian*, GTA Wiki, https://gta.wiki/w/Pedestrian, en *Breaking down GTA V's pedestrian dialogue system*, https://gamedeveloper.com/design/breaking-down-gta-v-s-pedestrian-dialogue-system-an-analysis-with-speculative-examples | Soorten per wijk en per uur (postbode 7-9 uur, straatrovers 's nachts), schuilen bij regen, filmen en bellen bij misdaad; zinnen per soort en situatie (groet, botsen, te dichtbij, wapen gezien) zonder plaatsnamen. |
+| 10 | *Passive festival data*, Stardew Valley wiki, https://stardewvalleywiki.com/Modding:Passive_Festival_data, en *The Passage of Time in Hyrule*, https://www.zeldadungeon.net/the-passage-of-time-in-hyrule/ | Een marktdag is een roosteroverschrijving met een eigen sleutel (`markt_za`). Personages met een eigen dagloop en een eigen probleem zijn de reden om terug te komen. |
 
 Samengevat: **gelaagd gedrag** (rooster → bezigheid → reactie), **gelaagd tekenen** (weinig duur, veel goedkoop), **plekken die
 het werk doen** in plaats van slimme hoofden, en **doelen** in plaats van dwalen.
@@ -30,7 +30,7 @@ het werk doen** in plaats van slimme hoofden, en **doelen** in plaats van dwalen
   `wallet/tough/call` (`stad-npc.js:17-54`). Emote-reacties (`:270-284`) en de beroofde die later zelf belt (`:233`).
 
 **Fout of zwak in de code:**
-1. Dwalen: op elk kruispunt een willekeurige richting van vier (`stad-game.js:161-163`); fout 3 van bron 7, niemand gaat ergens heen.
+1. Dwalen: op elk kruispunt een willekeurige richting van vier (`stad-game.js:161-163`); fout 3 van bron 6, niemand gaat ergens heen.
 2. Verschijnen in beeld: vervanger op 35-80 m (`stad-game.js:154`), ook vóór de camera. Op echte schaal staat hij midden in beeld.
 3. Alles elke frame: `npcBrain` is ±30 `if (st===…)` voor alle NPC's (`stad-npc.js:156-189`), `ambient` zoekt met `G.NPC.find` (O(n²)).
 4. Eigen zichtcode per systeem: getuigen, politie, missiekegels, herkenning (inventaris 07 §4.3 punt 21).
@@ -58,10 +58,9 @@ laag 1  ROOSTER    welk blok nu (dagdeel, weekdag, marktdag)  → doel: plek-soo
 laag 2  BEZIGHEID  actierij naar het doel: lopen, wachten, plek gebruiken                     (bij lege rij)
 laag 3  REACTIE    prikkel boven drempel → reactietoestand; na afloop rij hervatten of nieuw doel (bij prikkel)
 ```
-Een voorbijganger is een **doel-loper**: hij komt uit een *bron* (deur, stationsuitgang, tramhalte, hoek buiten beeld) en gaat
-naar een *doel* van zijn soort (kantoor, kraam, terras, halte, huisdeur). Onderweg hooguit één bezigheid. Bij het doel verdwijnt
-hij naar binnen of gaat hij zitten. Zo loopt iedereen ergens heen, en ochtendspits is gewoon "bronnen = woonstraten, doelen =
-station en kantoren".
+Een voorbijganger is een **doel-loper**: uit een *bron* (deur, stationsuitgang, tramhalte, hoek buiten beeld) naar een *doel* van
+zijn soort (kantoor, kraam, terras, halte, huisdeur), onderweg hooguit één bezigheid, bij het doel naar binnen of gaan zitten.
+Ochtendspits is dan gewoon "bronnen = woonstraten, doelen = station en kantoren".
 
 ### 3.2 Toestandsmachine voorbijganger
 
@@ -72,19 +71,15 @@ station en kantoren".
 | BEZIG | plek gebruiken: bank, terras, kraam, pinautomaat, bellen, duiven voeren | plek-soort vrij binnen 25 m | LOPEN (na 20-90 s) |
 | PRATEN | met andere NPC (plek-scène, 2 rollen) | plek start scène | LOPEN |
 | AANKOMST | deur in, of blijven zitten | doel bereikt | verdwijnt (pool) |
-| KIJKEN | hoofd en schouders naar prikkel, 1,5-3 s | prikkel 1-2 | vorige toestand |
-| GROETEN / BOOG | zwaai of knik / ontwijken met hoofd omlaag | herkenning (`stad-volk.js:242-251`) | vorige |
+| KIJKEN / GROETEN / BOOG | hoofd naar prikkel 1,5-3 s; zwaai of knik; ontwijken met hoofd omlaag | prikkel 1-2; herkenning (`stad-volk.js:242-251`) | vorige toestand |
 | SCHRIKKEN | sprong of terugdeinzen 0,6 s | prikkel ≥ 3 | VLUCHTEN, BUKKEN, BELLEN, FILMEN, VERZET |
 | VLUCHTEN | rennen weg van de bron, 4-8 s | ernst ≥ 3, lage moed | AANKOMST (dichtstbijzijnde deur) of LOPEN |
 | BUKKEN | ineengedoken, handen op hoofd, 5 s | ernst ≥ 4, geen vluchtweg | VLUCHTEN |
 | BELLEN | telefoon aan oor, 2,5-6 s, icoon op minikaart | belkans (formule blijft) | VLUCHTEN; tegengehouden → VLUCHTEN |
 | FILMEN | telefoon omhoog, 6-10 s | ernst 2-4, soort student/toerist | LOPEN; telefoon afpakken → kleine misdaad |
-| VERZET | duwen of slaan (bestaand `fight`) | `tough` > wapenwaarde | VLUCHTEN |
-| HANDEN OMHOOG | bestaand `handsup` | beroven | VLUCHTEN |
-| VOLGEN | bestaand `follow` (oma helpen, crew) | gesprek | LOPEN |
+| VERZET / HANDEN OMHOOG / VOLGEN | bestaand `fight`, `handsup`, `follow` | `tough` > wapen; beroven; gesprek | VLUCHTEN of LOPEN |
 
-Vaste personages gebruiken dezelfde machine, met een rooster in plaats van bron en doel, en reageren nooit met VLUCHTEN naar een
-deur buiten hun eigen blok: ze keren terug naar hun plek zodra de prikkel weg is (`home`, bestaand).
+Vaste personages: dezelfde machine, rooster in plaats van bron en doel; na een reactie terug naar hun plek (`home`, bestaand).
 
 ### 3.3 Prikkels: één bus voor alles
 
@@ -95,15 +90,13 @@ tick (oplossing voor inventaris 07 §4.3 punt 21).
 | Prikkel | Ernst | Straal (dag/nacht) | Reactie (meest gekozen) | Gevolg | Plafond |
 |---|---|---|---|---|---|
 | Speler rent of fietst dicht langs | 1 | 3 m | uitwijken op 2,0 m i.p.v. 1,1 m, soms "Kijk uit!" | geen | 1 zin per 6 s |
-| Speler botst ertegen | 2 | 1 m | struikelen 0,8 s, KIJKEN, scheldzin | band −1 bij bekende | |
-| Speler staat > 4 s stil op < 1,5 m | 1 | 1,5 m | KIJKEN, "Kan ik je helpen?", dan wegstappen | geen | |
+| Speler botst ertegen, of staat > 4 s op < 1,5 m | 2 / 1 | 1,5 m | struikelen 0,8 s en scheldzin / "Kan ik je helpen?" en wegstappen | band −1 bij bekende | |
 | Emote | 0 | 9,5 m | bestaand (zwaaien, dansen, oma) | respect ≤ 8 | bestaand |
 | Wapen in de hand | 3 | 12/8 m | SCHRIKKEN → VLUCHTEN; bendelid kijkt | gezien-meter +, bellen mogelijk | |
 | Klap, val, knock-out | 4 | 14/10 m | SCHRIKKEN, BELLEN, FILMEN | sterren 1 | 2 bellers, 2 filmers |
 | Schot | 5 | 40/30 m | iedereen VLUCHTEN of BUKKEN | sterren 2+ | |
 | Straatmisdaad gezien | 3 | 14/10 m | bestaande getuigenformule | bestaand | 2 bellers |
 | Auto op de stoep of hard langs | 4 | 8 m | opzij springen 0,5 s, schelden | band −2 bij geraakte bekende | |
-| Sirene, politie rent | 2 | 30 m | KIJKEN naar de politie, niet naar jou | geen | |
 | Bekende of beroemde speler | 1 | 5,2 m | GROETEN, BOOG, foto (bestaand) | band, faam | afkoel 1,5-2,4 s (bestaand) |
 | Regen begint | n.v.t. | stad | 30% naar overkapping of deur, paraplu's (decor) | dichtheid × 0,6 | |
 
@@ -122,26 +115,22 @@ Totalen sluiten op de engine-tabel (§11.4: 35 / 60 / 100 / 140). Ik verdeel ze 
 | telefoon hoog | 12 | 36 | 52 | 15/5/2 Hz | 60 | 8 | 6 |
 | desktop | 12 | 50 | 78 | 15/10/2 Hz | 80 | 10 | 8 |
 
-- **LOD0 is altijd één draw call per persoon** (engine §6.1), dus de 3 draw calls uit karakter §2.4 samenvoegen (ogen en glans
-  als vertexkleur). Volgorde voor een LOD0-plek: speler, gesprekspartner, missiefiguur, vast personage, dichtstbije in beeld,
-  dichtstbije achter de camera als laatste (bron 7: wat je ziet telt, niet wat dichtbij is). Overgang met marge: erin op 13 m,
-  eruit op 17 m; hooguit één nieuwe LOD0-bouw per frame (±2 ms, engine §6.1), anders wacht hij een frame op LOD1.
-- **Brein naar laag**: LOD0 beslist op 10 Hz, LOD1 op 5 Hz, LOD2 op 1 Hz; beweging wordt elke frame geïnterpoleerd. Uitwijken
-  (stuurkrachten met voorrang, bron 8) alleen LOD0 en LOD1. LOD2 overlapt, niemand ziet het op 60 m.
-- **Decor-mensen** (geen brein): terrasgasten, wachtenden bij de tramhalte, mensen op bankjes, klanten bij kramen, publiek bij het
-  stadion. Vaste poses als instances (LOD1/LOD2-geometrie, schommelen en knikken in de shader). Ze worden pas een echte NPC als je
-  binnen 6 m komt of een prikkel ≥ 3 ze raakt; dan neemt een poolfiguur de plek over in dezelfde pose (bron 1). Ze tellen niet
-  mee in de 60 maar wel in het driehoekenbudget (±60 per stuk op LOD2).
-- **Fietsers** horen bij het verkeer (engine §7.3, rijstrook, IDM), niet bij de voetgangers. Ze bellen als je op het fietspad loopt
-  (prikkel 1), vallen als je ze raakt (dan worden ze een voetganger met prikkel 4) en zijn in Domstad 3× zo talrijk.
+- **LOD0 = één draw call per persoon** (engine §6.1); de 3 draw calls uit karakter §2.4 samenvoegen (ogen, glans als vertexkleur).
+  Voorrang: speler, gesprekspartner, missiefiguur, vast personage, dichtstbije in beeld, achter de camera als laatste (bron 6).
+  Marge: erin op 13 m, eruit op 17 m; hooguit één LOD0-bouw per frame (±2 ms), anders een frame langer LOD1.
+- **Brein per laag** 10/5/1 Hz, beweging elke frame geïnterpoleerd. Uitwijken (stuurkrachten met voorrang, bron 7) alleen LOD0-1.
+- **Decor-mensen** (geen brein): terrasgasten, wachtenden bij de halte, bankzitters, kraamklanten, stadionpubliek. Vaste poses als
+  instances, knikken en schommelen in de shader. Binnen 6 m of bij prikkel ≥ 3 neemt een poolfiguur de plek over in dezelfde pose
+  (bron 1). Niet in de 60, wel in het driehoekenbudget (±60 per stuk op LOD2).
+- **Fietsers** zijn verkeer (engine §7.3), geen voetgangers: bellen als je op het fietspad loopt, vallen als je ze raakt (worden
+  dan voetganger met prikkel 4), in Domstad 3× zo talrijk.
 - **Duiven**: zwerm van 6-12 als één InstancedMesh, vleugels in de shader. Drie toestanden: pikken, opvliegen (speler < 3 m, rennen
   < 6 m, schot < 30 m), landen na 8-15 s op een punt binnen 20 m. Spelregel: **een opvliegende zwerm is een prikkel 2** voor
   bewakers binnen 15 m. Wie sluipt, loopt eromheen. Kost vrijwel niets en geeft sluipen een extra laag.
 - **Trams**: engine §7.3. Bij een halte stappen 0-4 poolfiguren uit (bron) en lossen wachtende decor-mensen op (doel).
-- **Wat je niet ziet bestaat niet**: geen simulatie van onzichtbare mensen. Per straatdeel een doel-dichtheid; ligt het aantal in
-  de ring 30-120 m eronder, dan spawnt de pool uit een bron buiten beeld. Vaste personages buiten 200 m staan alleen als
-  `{blok, plek}` in hun rooster; bij binnenkomst worden ze op de plek van hun huidige blok gezet (geen sprong die je zag, bron 7).
-- **Geluid** draagt de rest: een geroezemoes-laag met volume = doel-dichtheid van de straat, markt- en terrasgeluid per plek.
+- **Wat je niet ziet bestaat niet**: per straatdeel een doel-dichtheid; te weinig in de ring 30-120 m = spawnen uit een bron buiten
+  beeld. Vaste personages buiten 200 m zijn alleen `{blok, plek}`; bij binnenkomst staan ze op de plek van hun huidige blok.
+  Geroezemoes met volume = dichtheid van de straat draagt de rest.
 
 ### 3.5 Dagritme per dagdeel en stadsdeel
 
@@ -156,17 +145,14 @@ Dagdelen in speltijd: **nacht** 00-06 (60 min echt), **ochtendspits** 06-09 (30 
 | avondspits | 10; forensen terug, eerste uitgaanders | 14; spiegelbeeld ochtend | 10; spiegelbeeld ochtend |
 | avond | 11; terrassen en Lichtkwartier, toeristen ×1,5, zakenmensen bij casino | 7; terrassen op de werven, studenten | 6; Maasboulevard en De Kaap, wedstrijdpubliek bij het stadion |
 
-**Mix per stadsdeel** (gewichten zoals `archFor`, `stad-npc.js:57-71`, maar per stadsdeel en dagdeel in data):
-Gordel = toerist, zakenmens, uitgaanspubliek, rijke oudere; Domstad = student/fietser, forens, oudere, marktbezoeker, scholier;
-Maashaven = havenwerker, forens, zakenmens, toerist bij de Markthal, bendelid in Waalhaven. Kleding volgt (§3.7).
+**Soorten** (12, gewichten zoals `archFor` maar als data per stadsdeel × dagdeel): forens, toerist, student/fietser, zakenmens,
+oudere, havenwerker, scholier, marktbezoeker, uitgaanspubliek, hardloper, zwerver, bendelid; plus agent te voet. Gordel leunt op
+toerist, zakenmens en uitgaanspubliek; Domstad op student, forens en markt; Maashaven op havenwerker, forens en zakenmens.
 
-**Weekritme** (speldag-nummer mod 7, voor iedereen gelijk want de speldag hangt aan de echte klok):
-- **Marktdag**: Kanaalmarkt elke speldag 07-14 met 6 kramen; op **za** 12 kramen, 2× zo druk, zakkenrollen +20% buit, Rooie Ron
-  koopt 10% beter. Roostersleutel `markt_za` gaat voor het gewone blok (bron 12).
-- **vr en za**: Lichtkwartier en De Kaap 's avonds ×1,5, extra agenten te voet.
-- **zo**: geen forensen, toeristen ×1,3, terrassen al vanaf 10:00.
-- **wedstrijd** (Maasstadion, vaste speltijden uit §2.1): 1 speluur ervoor en erna stromen van 30-50 figuren over de Maasboulevard
-  (LOD2 en decor), tram vol.
+**Weekritme** (speldag-nummer mod 7; de speldag hangt aan de echte klok, dus voor iedereen gelijk). **Marktdag**: Kanaalmarkt elke
+speldag 07-14 met 6 kramen, op **za** 12 kramen, 2× zo druk, zakkenrollen +20% buit, Ron koopt 10% beter (sleutel `markt_za` gaat
+voor het gewone blok, bron 10). **vr/za** avond Lichtkwartier en De Kaap ×1,5 met extra agenten. **zo** geen forensen, toeristen
+×1,3. **Wedstrijd** (Maasstadion): een speluur ervoor en erna 30-50 figuren over de Maasboulevard, tram vol.
 
 ### 3.6 Vaste personages: plek, rooster, reden om terug te komen
 
@@ -175,19 +161,17 @@ nu is ("Ron staat tot 14:00 op de markt, daarna achter Het Gat"). Een speluur is
 Regel 2: elk vast personage heeft **één ding dat per speldag verandert** (een vraag, een prijs, een gerucht). Dat is de reden om
 terug te komen; een vaste plek alleen is dat niet.
 
-Ik adviseer twee lagen: **22 hoofdpersonages** (eigen gezicht, eigen teksten, eigen rooster) en **28 wijkfiguren** (agent en baas
-per wijk, uit 3 sjablonen met eigen naam en gezicht). Plus **42 buren** (3 per wijk) uit `stad-volk.js`, gemaakt uit een vaste zaad:
-zij dragen de band en de gunsten en zijn gewone voorbijgangers in hun wijk die je herkent.
+Twee lagen: **21 hoofdpersonages** (eigen gezicht, teksten, rooster) en **28 wijkfiguren** (agent en baas per wijk, 3 sjablonen,
+eigen naam en gezicht). Plus **42 buren** (3 per wijk, uit `stad-volk.js`, vaste zaad): gewone voorbijgangers in hun eigen wijk die
+de band en de gunsten dragen.
 
 ### 3.7 Uiterlijk met hetzelfde personage-model
 
-- `persoon.willekeurig(zaad, {soort, deel, dagdeel})` uit karakter §5.2, met een **kledingfilter per soort**: zakenmens alleen
-  pak, overhemd, nette schoenen; havenwerker werkjas, werkbroek, hesje 's ochtends; student hoodie, rugzak, sneakers. Kleur uit het
-  vaste palet, per stadsdeel een voorkeur (Gordel donker en nette tinten, Domstad rood en oker, Maashaven grijs, blauw en geel).
-- Het zaad is `hash(bron-id, speldag, volgnummer)`: dezelfde forens loopt morgen weer, maar niet elke minuut een nieuwe kloon.
-- LOD1 zijn 6 delen met eigen kleur, LOD2 2 kleuren: kies de **silhouet-stukken** (hoed, capuchon, rugzak, lang haar, jas tot de
-  knie) zo dat ze op LOD1 blijven bestaan. Een menigte leest op silhouet, niet op details.
-- Vaste personages hebben een met de hand gemaakte spec uit de catalogus en altijd voorrang op LOD0 binnen 15 m.
+- `persoon.willekeurig(zaad, {soort, deel, dagdeel})` (karakter §5.2) met een **kledingfilter per soort** (zakenmens: pak en nette
+  schoenen; havenwerker: werkjas, hesje; student: hoodie, rugzak) en een palet per stadsdeel (Gordel donker, Domstad rood en oker,
+  Maashaven grijs, blauw, geel). Zaad = `hash(bron, speldag, volgnummer)`: dezelfde forens loopt morgen weer.
+- LOD1 heeft 6 kleuren, LOD2 2: kies **silhouet-stukken** (hoed, capuchon, rugzak, lang haar, lange jas) die op LOD1 zichtbaar
+  blijven; een menigte lees je op silhouet. Vaste personages: met de hand gemaakte spec, voorrang op LOD0.
 - **Kleding is informatie**: een agent in burger draagt de dienstschoenen en een oortje (karakter-detail op LOD0), zodat goed kijken
   loont bij Handel (§3.2 concept). Spelers met dezelfde jas als een soort (havenjas in Waalhaven) krijgen −10% gezien-meter daar.
 
@@ -200,8 +184,7 @@ ding: band, respect, tip, geld, korting of toegang. Per persoon per speldag éé
 |---|---|
 | Voorbijganger | De weg vragen → route; Praatje → band +2 (bekende) of 30% kans op een gerucht; Zakkenrollen / Beroven (bestaand) |
 | Toerist | Foto maken → €3-15, respect +2; Verkeerde weg wijzen → €0, toerist komt 2 min later boos terug (grap, band −) |
-| Oudere | Boodschappen dragen (VOLGEN 8 s) → €2-12, respect +5 (bestaand) |
-| Zwerver | €10 geven → tip naar een koffer of geheim op de kaart (bestaand `pakketTip`) |
+| Oudere / zwerver | Boodschappen dragen → €2-12, respect +5 / €10 geven → tip naar een koffer of geheim (beide bestaand) |
 | Luigi (ochtend) | Koffie €3 → energie +4 en het gerucht van de dag; "Wat hoor je?" (band ≥ 25) → plek van een geheim |
 | Rooie Ron | Verkopen; "Wat zoek je vandaag?" → dagvraag (soort spul +20%); Afdingen (Charisma) → +5% of hij is een uur chagrijnig (−5%) |
 | Wijkagent | Koffie drinken (dagklus) → band +5; Omkopen (bestaand); Doorlopen |
@@ -250,8 +233,7 @@ for (const n of pool.actief) {                      // 60 op telefoon midden
 | Rico | toevoegen | parkeerdek Maasboulevard 20-04 | start van de 6 straatraces |
 | Sjaak (muzikant) | decor, niet tellen | wisselt per speldag tussen 3 pleinen | fooi, verzoeknummer |
 
-Telling: 22 hoofdpersonages (Joop, Kees, Lin, Kroon, Ron, Henk, Jaap, Eddy, Luigi, Ali, Dirk, Fatima, Verbeek, 5 crew, Bakx, Benny,
-Rico, plus Oude Wim als heler telt al bij de crew) en 28 wijkfiguren. Van Gelder en Wout vallen af.
+Telling: 21 hoofdpersonages (16 bestaande + 5 crew, met Rico erbij en Van Gelder en Wout eraf) en 28 wijkfiguren = **49**.
 
 ## 5. Wat eruit kan en wat moet blijven
 
@@ -263,7 +245,7 @@ oma helpen; zakkenrollen en beroven op klusschaal (`roofRef`); de beroofde die l
 
 ## 6. Vijf beslispunten
 
-1. **50 vaste bewoners in twee lagen, niet 36.** Advies: 22 met de hand, 28 uit sjablonen, 42 buren uit een zaad. Risico als we
+1. **49 vaste bewoners in twee lagen, niet "36".** Advies: 21 met de hand, 28 uit sjablonen, 42 buren uit een zaad. Risico als we
    het niet doen: de planning van 12 bd klopt niet en de wijkfiguren worden halfslachtig.
 2. **Budget per klasse uit tabel 3.4, LOD0 = 1 draw call, hooguit 8 LOD0 op telefoon midden.** Risico: met 12 × 3 draw calls is
    een derde van het telefoonbudget op voor mensen en zakt het beeld in een drukke straat.
