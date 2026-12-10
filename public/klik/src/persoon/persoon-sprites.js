@@ -46,33 +46,33 @@
     const stof = (id) => P.tonenStof(P.STOF[id] ? P.STOF[id].c : id);
     const boven = stof(aan.bovenKleur), onder = stof(aan.onderKleur), schoen = stof(aan.schoenKleur);
     const jas = aan.jas ? stof(aan.jas) : null, mouwT = jas || boven, langeMouw = !!jas || aan.boven === 'lang';
-    const z = spec.maten.zone, L = z.ledematen, D = z.diepte ? 1 : 1;
+    const z = spec.maten.zone, L0 = z.ledematen, L = L0 * 1.45, LA = L0 * 1.25;
     const d = {};
     // bovenbeen en onderbeen (broek), voet (schoen)
-    d.bovenbeen = { vb: [-14, -8, 28, BOT.bovenbeen + 14], items: [V(glad([[-11 * L, -6], [10.5 * L, -6], [9.6 * L, 40], [7.6 * L, BOT.bovenbeen + 3], [-7.4 * L, BOT.bovenbeen + 3], [-10.6 * L, 44]], true), onder,
+    d.bovenbeen = { vb: [-19, -8, 38, BOT.bovenbeen + 14], items: [V(glad([[-11 * L, -6], [10.5 * L, -6], [9.6 * L, 40], [7.6 * L, BOT.bovenbeen + 3], [-7.4 * L, BOT.bovenbeen + 3], [-10.6 * L, 44]], true), onder,
       { in: [S(glad([[3, BOT.bovenbeen - 8], [6, BOT.bovenbeen - 3]]), onder.s, 1, 0.7)] })] };
-    d.onderbeen = { vb: [-13, -6, 26, BOT.onderbeen + 12], items: [V(glad([[-7.6 * L, -3], [7.4 * L, -3], [6.4 * L, 24], [6.6 * L, BOT.onderbeen + 4], [-6.8 * L, BOT.onderbeen + 4], [-9.4 * L, 22]], true), onder)] };
+    d.onderbeen = { vb: [-17, -6, 34, BOT.onderbeen + 12], items: [V(glad([[-7.6 * L, -3], [7.4 * L, -3], [6.4 * L, 24], [6.6 * L, BOT.onderbeen + 4], [-6.8 * L, BOT.onderbeen + 4], [-9.4 * L, 22]], true), onder)] };
     d.voet = { vb: [-11, -6, 40, 26], items: [
       V(glad([[-6.5, -3], [5.5, -3], [8, 3], [18, 8], [24, 12], [24.5, 15], [-7.5, 15], [-8.5, 6]], true), schoen, { in: [S(glad([[1, 1], [4, 0], [9, 4]]), schoen.d, 0.9, 0.7)] }),
       V(glad([[-8, 13.5, 1], [25, 13.5, 1], [24.6, 17.6, 1], [-7.6, 17.6, 1]], true), P.tonenStof(aan.schoenKleur === 'zwart' || aan.schoen === 'net' ? '#2a211c' : '#e6e2da'), { sx: 0.6, sy: 0.6, hx: 0.3, hy: 0.3, rw: 0, lw: 1 })] };
     // bovenarm: mouw (lang of kort) over huid
     const arm = (w0, w1, lg) => glad([[-w0, -4], [w0, -4], [w1 + 0.4, lg * 0.55], [w1, lg + 2], [-w1, lg + 2], [-w0 - 0.4, lg * 0.5]], true);
     d.bovenarm = { vb: [-12, -12, 24, BOT.bovenarm + 18], items: langeMouw
-      ? [V(arm(8.6 * L + 1.5, 6.6 * L + 1.5, BOT.bovenarm), mouwT)]
-      : [V(arm(7.8 * L, 6 * L, BOT.bovenarm), huid, { rw: 0.8 }), V(glad([[-9.6 * L, -6], [9.6 * L, -6], [9.4 * L, BOT.bovenarm * 0.42], [-9.4 * L, BOT.bovenarm * 0.46]], true), mouwT)] };
+      ? [V(arm(8.6 * LA + 1.5, 6.6 * LA + 1.5, BOT.bovenarm), mouwT)]
+      : [V(arm(7.8 * LA, 6 * LA, BOT.bovenarm), huid, { rw: 0.8 }), V(glad([[-9.6 * LA, -6], [9.6 * LA, -6], [9.4 * LA, BOT.bovenarm * 0.42], [-9.4 * LA, BOT.bovenarm * 0.46]], true), mouwT)] };
     // onderarm met hand
     const hand = V(glad([[-3.6, BOT.onderarm - 1], [3.6, BOT.onderarm - 1], [4.8, BOT.onderarm + 10], [3.4, BOT.onderarm + 22], [-0.4, BOT.onderarm + 26], [-3.8, BOT.onderarm + 18]], true), huid,
       { in: [S(glad([[2.6, BOT.onderarm + 12], [1, BOT.onderarm + 20]]), huid.s, 0.8, 0.6)] });
     d.onderarm = { vb: [-11, -8, 22, BOT.onderarm + 38], items: [langeMouw
-      ? V(glad([[-7.4 * L, -4], [7.4 * L, -4], [6.2 * L, BOT.onderarm * 0.6], [5.6 * L, BOT.onderarm + 1], [-5.6 * L, BOT.onderarm + 1], [-7 * L, BOT.onderarm * 0.4]], true), mouwT)
-      : V(glad([[-6 * L, -4], [6.4 * L, -4], [5.4 * L, BOT.onderarm * 0.5], [4 * L, BOT.onderarm + 1], [-4 * L, BOT.onderarm + 1], [-5.6 * L, BOT.onderarm * 0.35]], true), huid, { rw: 0.8 }), hand] };
+      ? V(glad([[-7.4 * LA, -4], [7.4 * LA, -4], [6.2 * LA, BOT.onderarm * 0.6], [5.6 * LA, BOT.onderarm + 1], [-5.6 * LA, BOT.onderarm + 1], [-7 * LA, BOT.onderarm * 0.4]], true), mouwT)
+      : V(glad([[-6 * LA, -4], [6.4 * LA, -4], [5.4 * LA, BOT.onderarm * 0.5], [4 * LA, BOT.onderarm + 1], [-4 * LA, BOT.onderarm + 1], [-5.6 * LA, BOT.onderarm * 0.35]], true), huid, { rw: 0.8 }), hand] };
     // romp (vanaf het heupgewricht omhoog), met de broekband eronder
-    const bw = z.borst, tw = z.taille, rug = (x) => x * (0.9 + 0.1 * bw);
-    const rompPunt = [[rug(-11), 10], [rug(-12), -30], [rug(-13), -72], [rug(-10), -100], [-5, -114], [5, -113], [rug(12) * bw, -92], [rug(13) * bw, -74], [11 * tw, -44], [12 * tw, -14], [12, 10]];
-    const rompItems = [V(glad([[-12, -10], [12.5, -10], [12.5, 12], [-12, 12]], true), onder, { lw: 1.25 })];
-    rompItems.push(V(glad(rompPunt, true), jas || boven, { sx: 3.2, sy: 1.2, in: [F(ellips(4, -70, 5, 12), (jas || boven).h, 0.35), S(glad([[2, -60], [6, -40], [4, -20]]), (jas || boven).s, 1, 0.5)] }));
-    if (jas) rompItems.push(V(glad([[7, -100], [12 * bw, -90], [12.5 * bw, -74], [11 * tw, -44], [11.5 * tw, -14], [8, 0], [9, -60]], true), boven, { sx: 1.2, rw: 0 }));
-    d.romp = { vb: [-18, -122, 36, 138], items: rompItems };
+    const bw = z.borst, tw = z.taille, rug = (x) => 1.8 * x * (0.9 + 0.1 * bw), vo = (x) => 1.8 * x;
+    const rompPunt = [[rug(-11), 10], [rug(-12), -30], [rug(-13), -72], [rug(-10), -100], [-5, -114], [5, -113], [vo(12) * bw, -92], [vo(13) * bw, -74], [vo(11) * tw, -44], [vo(12) * tw, -14], [vo(12), 10]];
+    const rompItems = [V(glad([[-21, -10], [22, -10], [22, 12], [-21, 12]], true), onder, { lw: 1.25 })];
+    rompItems.push(V(glad(rompPunt, true), jas || boven, { sx: 3.2, sy: 1.2, in: [F(ellips(8, -70, 8, 12), (jas || boven).h, 0.35), S(glad([[2, -60], [6, -40], [4, -20]]), (jas || boven).s, 1, 0.5)] }));
+    if (jas) rompItems.push(V(glad([[12, -100], [vo(12) * bw, -90], [vo(12.5) * bw, -74], [vo(11) * tw, -44], [vo(11.5) * tw, -14], [15, 0], [16, -60]], true), boven, { sx: 1.2, rw: 0 }));
+    d.romp = { vb: [-30, -122, 62, 138], items: rompItems };
     // hoofd van opzij, vanaf de nekbasis
     d.hoofd = { vb: [-30, -80, 60, 112], items: hoofdZij(spec, huid, haar, stof) };
     return d;
@@ -104,7 +104,7 @@
     // haar of hoofddoek
     if (hb) {
       const t = P.tonenStof(hb.kleur.c);
-      items.push(V(glad([[15, -60], [4, -70], [-12, -68], [-24, -56], [-26, -36], [-20, -14], [-14, 8], [-4, 8], [6, -6], [12, -12], [16.4, -16], [14.6, -22], [13.6, -40], [14.4, -52]], true), t, { sx: 3.2 }));
+      items.push(V(glad([[12, -61], [4, -70], [-12, -68], [-24, -56], [-26, -36], [-20, -14], [-14, 8], [-4, 8], [6, -6], [11, -12], [13, -15], [9.6, -22], [8.6, -40], [10.4, -54]], true), t, { sx: 3.2 }));
     } else if (kap !== 'kaal') {
       const dik = kap === 'fade' ? 3.4 : kap === 'millimeter' || kap === 'cornrows' ? 1 : 2.4;
       items.push(V(glad([[15, -58], [10, -66 - dik * 0.6], [-4, -69 - dik], [-18, -62 - dik * 0.5], [-22 - dik * 0.4, -46], [-20, -32], [-14, -28], [-8, -38], [-6, -48], [2, -54], [12, -56]], true), haar,

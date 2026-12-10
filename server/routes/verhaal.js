@@ -24,9 +24,10 @@ const PUBLIC = path.join(ROOT, 'public');
 const VERHAAL_HTML = path.join(PUBLIC, 'verhaal.html');
 const MANIFEST = path.join(PUBLIC, 'manifest.webmanifest');
 
-// eigen beveiligingsbeleid van /verhaal: inline script, Google Fonts en new Function (stad-cars.js) moeten blijven werken
+// eigen beveiligingsbeleid van /verhaal: inline script, Google Fonts en new Function (stad-cars.js) moeten blijven werken;
+// media-src data: voor het stille geluidje waarmee verhaal-muziek.js op iOS het geluid ontgrendelt (rooktest M0-09)
 const CSP_VERHAAL = "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-  "font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; " +
+  "font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; " +
   "worker-src 'self' blob:; frame-ancestors 'none'";
 
 const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

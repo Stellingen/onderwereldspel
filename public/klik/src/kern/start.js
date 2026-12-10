@@ -1,0 +1,67 @@
+/* kern/start.js (M1-02, ontwerp 02 §2.4 stap 5, §3.8 en §3.9): het laatste bestand van de bundel `klik`.
+ *
+ * Leest de opstartgegevens uit <script type="application/json" id="opstart"> (geen extra verzoek), zet de klok gelijk,
+ * neemt T over, migreert de stand naar S, opent de pagina van het pad, haalt het geraamte weg en start de klok.
+ * Daarnaast: de balk bij een ander apparaat of tabblad ("Hier verder spelen" = POST /api/spel/claim en herladen) en de balk
+ * zonder verbinding. Een fout tijdens het opstarten toont "Het spel kon niet starten." met "Opnieuw proberen".
+ * Nieuwe code wist localStorage.ow_token nooit (BOUWPLAN §3.2 punt 8).
+ */
+(function (w) {
+  'use strict';
+  const OW = w.OW;
+  const ANDER = 'Je speelt op een ander apparaat verder.';
+  const OFFLINE = 'Geen verbinding. Je kunt rondkijken; spelen kan weer zodra je online bent.';
+
+  OW.anderApparaat = function () {
+    if (OW.bewaar && OW.bewaar.stop) OW.bewaar.stop();
+    OW.balk(ANDER, { tekst: 'Hier verder spelen', actie: 'claim' });
+  };
+  OW.actie('claim', async () => {
+    await OW.api.post('/api/spel/claim', undefined, { opdracht: false });
+    location.reload();
+  });
+
+  let offlineAan = false;
+  OW.offline = function (aan) {
+    if (aan === offlineAan) return;
+    offlineAan = aan;
+    OW.balk(aan ? OFFLINE : null);
+  };
+  w.addEventListener('offline', () => OW.offline(true));
+  w.addEventListener('online', () => OW.offline(false));
+
+  function tabbladen() {
+    if (typeof w.BroadcastChannel !== 'function') return;
+    const id = OW.ulid();
+    const kanaal = new w.BroadcastChannel('ow');
+    kanaal.onmessage = e => { if (e.data && e.data.soort === 'open' && e.data.id !== id) OW.anderApparaat(); };
+    kanaal.postMessage({ soort: 'open', id });
+  }
+
+  function start() {
+    const el = document.getElementById('opstart');
+    const d = JSON.parse(el ? el.textContent : 'null');
+    if (!d || typeof d !== 'object') throw new Error('opstartgegevens ontbreken');
+    OW.opstart = d;
+    OW.klok.zet(d.nu, null);                     // rondreis onbekend; het eerste API-antwoord meet beter
+    OW.tegoed.neem(d);
+    OW.staat.laad(d.stand);
+    // wat de server al heeft: zonder stand telt de lege stand als bekend (niets op te slaan tot er iets verandert)
+    const bekend = d.stand ? JSON.stringify(d.stand) : JSON.stringify(w.S);
+    OW.bewaar.init({ rev: d.rev, apparaat: d.apparaat, bekend });
+    document.documentElement.classList.toggle('zuinig', !!w.S.inst.zuinig);
+
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const vanHash = OW.router.vanHash();
+    const uit = OW.router.open(vanHash || location.pathname, { stil: !!vanHash });
+    if (uit.pad !== location.pathname || location.hash) history.replaceState({ pad: uit.pad }, '', uit.pad);
+
+    OW.gestart = true;
+    document.documentElement.setAttribute('data-gestart', '');
+    OW.klok.start();
+    tabbladen();
+    if (navigator.onLine === false) OW.offline(true);
+  }
+
+  try { start(); } catch (e) { OW.fout(e, 'start'); OW.toonOpstartfout(); }
+})(globalThis);

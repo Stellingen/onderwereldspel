@@ -112,7 +112,7 @@ test('GET /verhaal: verhaal.html ingevuld zoals de oude page(), met het eigen be
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.headers.get('content-security-policy'),
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-    "font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; " +
+    "font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; " +
     "worker-src 'self' blob:; frame-ancestors 'none'");
   assert.strictEqual(r.headers.get('cache-control'), 'no-cache');
   const html = await r.text();

@@ -4,6 +4,7 @@
  *   OW.bewaar.later()   na een wijziging (OW.na() roept dit): 2 s na de laatste, uiterlijk 10 s na de eerste
  *   OW.bewaar.nu()      meteen (belangrijk moment)
  *   OW.bewaar.init({rev, apparaat, bekend})   bij het opstarten; bekend = JSON van de stand zoals de server hem heeft
+ *   OW.bewaar.stop()    niet meer opslaan (ander apparaat of tabblad)
  *   OW.bewaar.stats     {verstuurd, overgeslagen, klad} voor tests
  *
  * Versturen: JSON.stringify(S) en vergelijken met het laatst verstuurde; gelijk = geen verzoek. Nooit tijdens een minigame
@@ -110,6 +111,7 @@
     later,
     nu: verstuur,
     get rev() { return rev; },
+    stop() { gestopt = true; clearTimeout(timer); timer = 0; },
     init(o) {
       rev = o.rev | 0;
       apparaat = o.apparaat || null;

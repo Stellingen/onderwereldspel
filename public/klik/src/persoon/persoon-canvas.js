@@ -50,8 +50,9 @@
     const o = opties || {};
     const vb = lijst.vb, dpr = o.dpr || 1;
     const hoogte = (o.hoogte || lijst.maat), breedte = o.breedte || hoogte * vb[2] / vb[3];
-    const sx = breedte / vb[2] * dpr, sy = hoogte / vb[3] * dpr;
-    const ox = (o.x || 0) * dpr, oy = (o.y || 0) * dpr;
+    // gelijke schaal en gecentreerd, net als de viewBox van de SVG (preserveAspectRatio xMidYMid meet)
+    const sch = Math.min(breedte / vb[2], hoogte / vb[3]), sx = sch * dpr, sy = sx;
+    const ox = ((o.x || 0) + (breedte - vb[2] * sch) / 2) * dpr, oy = ((o.y || 0) + (hoogte - vb[3] * sch) / 2) * dpr;
     const pxNaarE = dpr / sy;                     // één schermpixel in eenheden
     ctx.save();
     ctx.setTransform(sx, 0, 0, sy, ox - vb[0] * sx, oy - vb[1] * sy);

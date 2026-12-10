@@ -150,7 +150,19 @@
   }
   const NUM = /-?\d*\.?\d+(?:e-?\d+)?/g;
   // Alle getallen in onze paden zijn x,y-paren (M, L, Q, C, Z), dus verschuiven is om en om optellen.
-  function verschuif(d, dx, dy) { let i = 0; return d.replace(NUM, (m) => r1(+m + (i++ % 2 ? dy : dx))); }
+  // Onthouden (begrensd): dezelfde persoon opnieuw tekenen leest de paden niet opnieuw.
+  const VERSCHOVEN = new Map();
+  function verschuif(d, dx, dy) {
+    const sl = dx + ',' + dy + d;
+    let v = VERSCHOVEN.get(sl);
+    if (v === undefined) {
+      let i = 0; v = d.replace(NUM, (m) => r1(+m + (i++ % 2 ? dy : dx)));
+      if (VERSCHOVEN.size > 6000) VERSCHOVEN.clear();
+      VERSCHOVEN.set(sl, v);
+    }
+    return v;
+  }
+
   function omhulsel(d) {
     let i = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, x = 0;
     d.replace(NUM, (m) => { const v = +m; if (i++ % 2 === 0) x = v; else { if (x < x0) x0 = x; if (x > x1) x1 = x; if (v < y0) y0 = v; if (v > y1) y1 = v; } return m; });
@@ -1277,7 +1289,10 @@
       const bb = it.t === 'rg' ? [it.cx - it.r, it.cy - it.r, it.cx + it.r, it.cy + it.r] : omhulsel(it.d);
       it.bb = bb.map(r1);
       delete it.i;
+      // het zachte verloop alleen op vlakken vanaf 200 eenheden² (advies 06-02 §4.6)
+      if (it.t === 'v' && it.gl && (bb[2] - bb[0]) * (bb[3] - bb[1]) < 200) it.gl = false;
       return bb[2] >= vb[0] - marge && bb[0] <= vb[0] + vb[2] + marge && bb[3] >= vb[1] - marge && bb[1] <= vb[1] + vb[3] + marge;
+
     });
     return {
       soort: 'lijst', versie: M.TEKENAAR_VERSIE, sleutel: spec.sleutel, beeld, kant, vb: vb.map(r1), maat, schaal,
