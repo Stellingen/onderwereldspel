@@ -143,6 +143,16 @@
         g.fillStyle = K.diep; g.fillRect(0, 0, B, 52);
         g.fillStyle = K.lijn; g.fillRect(0, 52, B, 2);
         g.fillStyle = K.geld; g.beginPath(); g.arc(22, 26, 6, 0, Math.PI * 2); g.fill();
+        // sfeer (afwerkronde, MG.decor): de stad bij nacht vaag achter het gesprek
+        if (MG.decor) {
+          const D = MG.decor;
+          g.save(); g.globalAlpha = 0.35; D.skyline(g, B, { basis: 300, hoog: 160, zaad: 44 }); g.restore();
+          D.gloed(g, 90, 200, 160, '#FFC870', 0.08);
+          D.gloed(g, 300, 400, 160, '#5AD1FF', 0.05);
+          g.fillStyle = K.diep; g.fillRect(0, 0, B, 52);
+          g.fillStyle = K.lijn; g.fillRect(0, 52, B, 2);
+          g.fillStyle = K.geld; g.beginPath(); g.arc(22, 26, 6, 0, Math.PI * 2); g.fill();
+        }
         // kaders van de bustes
         kaart(g, ANDER.x, ANDER.y, ANDER.m, ANDER.m, 14, K.vlak3, K.vlak2, K.lijnSterk);
         kaart(g, JIJ.x, JIJ.y, JIJ.m, JIJ.m, 14, K.vlak3, K.vlak2, K.lijnSterk);
@@ -267,6 +277,6 @@
     teken,
     // het raamwerk zet je personage klaar (spec en sprite van opzij); in beeld staat de buste uit Persoon.beeld, de sprite
     // alleen als die buste er niet is
-    persoon: { rijen: ['zij'], hoogte: 300 }
+    persoon: { rijen: ['zij', 'staan'], hoogte: 300 }
   });
 })(globalThis);

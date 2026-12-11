@@ -115,6 +115,8 @@
 
       tk.laag('achter', g => {
         g.fillStyle = K.diep; g.fillRect(0, 0, B, H);
+        // boven de daklijn: de nachtlucht met hoogbouw in de verte (afwerkronde, MG.decor)
+        if (MG.decor) { MG.decor.lucht(g, B, 62, { zaad: 15, sterren: 18 }); MG.decor.skyline(g, B, { basis: 62, hoog: 40, zaad: 5 }); }
         // daklijn en gevel
         g.fillStyle = K.vlak; g.fillRect(0, 60, B, 500);
         g.fillStyle = STEEN[0]; g.fillRect(0, 70, B, 490);
@@ -180,6 +182,16 @@
         g.fillStyle = K.lijnSterk; g.fillRect(338, 470, 8, 142);
         g.fillStyle = K.diep; g.fillRect(343, 470, 3, 142);
         g.fillStyle = K.messingLicht; g.fillRect(326, 462, 26, 10);
+        // natte straat, gloed van de lantaarn, regen en donkere randen (afwerkronde, MG.decor; alles vooraf in deze laag)
+        if (MG.decor) {
+          const D = MG.decor;
+          D.gloed(g, 339, 467, 70, '#FFD88A', 0.5);
+          D.gloed(g, 339, 467, 16, '#FFF2C8', 0.6);
+          D.spiegel(g, 612, 96, { sterkte: 0.3, golf: 1.4, b: B, zaad: 6 });
+          D.weerschijn(g, 339, 614, 90, { b: 14 });
+          D.regen(g, B, H, { n: 120, zaad: 23 });
+          D.vignet(g, B, H, 0.4);
+        }
         // wat je doet, in één zin op de stoep
         tekst(g, 'Iemand te zien? Kies die plek', 136, 590, 15, K.tekst);
         // balk bovenaan: werk van je ploeg (de vulling per beeld)
@@ -272,6 +284,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij'], hoogte: 176 }
+    persoon: { rijen: ['zij', 'staan'], hoogte: 176 },
+    melding: { top: '46%' }
   });
 })(globalThis);

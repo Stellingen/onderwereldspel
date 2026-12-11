@@ -162,6 +162,12 @@
           const x = c * 44 + (r % 2 ? 22 : 0), y = 8 + r * 20;
           g.fillRect(x + 2, y + 2, 40, 16);
         }
+        // sfeer (afwerkronde, MG.decor): een muurlamp boven de deur die de stenen warm aanlicht
+        if (MG.decor) {
+          const D = MG.decor;
+          D.gloed(g, 269, 14, 150, '#FFC870', 0.22);
+          D.gloed(g, 269, 12, 30, '#FFF2C8', 0.5);
+        }
         g.fillStyle = K.diep; g.fillRect(0, 186, B, 20);                             // stoep
         g.fillStyle = K.lijn; g.fillRect(0, 186, B, 2);
         blok(g, 214, 22, 110, 166, 4, [K.gracht, '#235344', '#173a2f', K.grachtLicht]);   // deur
@@ -171,6 +177,16 @@
         g.fillStyle = MESSING[2]; g.fillRect(233, 126, 4, 10);
         // ring om het slot op de deur: hier zit je
         g.strokeStyle = K.messing; g.lineWidth = 2; g.beginPath(); g.arc(235, 129, 20, 0, Math.PI * 2); g.stroke();
+        if (MG.decor) {                                // lamp, natte stoep en regen; alles vooraf in deze laag
+          const D = MG.decor;
+          g.fillStyle = '#1A2420'; g.fillRect(259, 2, 20, 10); g.fillStyle = '#FFD88A'; g.fillRect(262, 10, 14, 4);
+          D.spiegel(g, 188, 18, { sterkte: 0.35, golf: 1, b: B, glans: true, zaad: 4 });
+          D.weerschijn(g, 269, 190, 16, { b: 18 });
+          g.save(); g.beginPath(); g.rect(0, 0, B, SCENE.h); g.clip();
+          D.regen(g, B, SCENE.h, { n: 50, zaad: 13 });
+          D.vignet(g, B, SCENE.h, 0.45);
+          g.restore();
+        }
         g.fillStyle = K.lijnSterk; g.fillRect(0, SCENE.h, B, 2);
 
         // het slot in doorsnede
@@ -327,6 +343,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij'], hoogte: 168 }
+    persoon: { rijen: ['zij', 'staan'], hoogte: 168 }
   });
 })(globalThis);

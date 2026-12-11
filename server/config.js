@@ -90,7 +90,7 @@ function laad(env = process.env) {
   return Object.freeze({
     productie, test, dev,
     onderhoud: aan(env.OW_ONDERHOUD),
-    betaal: env.OW_BETAAL || (productie ? 'mollie' : 'nep'),
+    betaal: env.OW_BETAAL || 'uit',                    // standaard uit, ook buiten productie; alleen aan via OW_BETAAL (nep of mollie)
     poort,
     host: env.OW_HOST || '0.0.0.0',
     db: dbConfig(env),

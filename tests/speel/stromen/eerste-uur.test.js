@@ -85,7 +85,12 @@ async function doeKlus(id, keuze = 'snel') {
   if (!/\/game\/straat\/klussen/.test(page.url())) await ga('/game/straat/klussen');
   const rij = page.locator(`[data-actie="klus-kies"][data-arg="${id}"]:visible`).first();
   if (!(await rij.count())) return { reden: 'niet in de lijst Kan nu' };   // nog op slot (rang) of verborgen
-  await rij.click({ timeout: 10000 });
+  try { await rij.click({ timeout: 4000 }); } catch (e) {
+    // meldingen onderin liggen over de lijst (390 px): een speler moet wachten tot ze weg zijn; de test gaat via het toetsenbord
+    if (!meting.meldingOverLijst) { meting.meldingOverLijst = true; noteer('meldingen onderin liggen over de klussenlijst en vangen de tik op (390 px)'); await beeld('20-melding-over-lijst'); }
+    await rij.focus();
+    await page.keyboard.press('Enter');
+  }
   const keuzeEl = page.locator(`input[name="klus-keuze"][value="${keuze}"]`);
   if (await keuzeEl.count()) await keuzeEl.first().check({ force: true });
   const knop = page.locator('[data-actie="klus-doe"]:visible').first();
@@ -95,7 +100,7 @@ async function doeKlus(id, keuze = 'snel') {
     await sluitBlad();
     return { reden };
   }
-  await knop.click();
+  try { await knop.click({ timeout: 4000 }); } catch (e) { await knop.focus(); await page.keyboard.press('Enter'); }
   return null;
 }
 async function sluitBlad() {

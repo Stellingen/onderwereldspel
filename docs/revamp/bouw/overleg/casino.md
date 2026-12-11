@@ -20,7 +20,8 @@ Het casino speelt alleen met spelgeld. Kern: `public/klik/src/casino/kern.js` (s
 
 **Aanmelden**: `OW.casino.spel('<id>', { maak(schil) { …; return { toon, toets, uitleg, limieten, stop } } })`.
 `maak` draait meteen bij het openen; bouw je DOM synchroon in `schil.veld` (speelveld) en `schil.balk` (balk van 72 px onderin).
-Geen laadscherm: het spel moet binnen 300 ms na de tik bruikbaar zijn (roulette: 69 ms op 4× vertraagde processor, zie mijn test).
+Geen laadscherm: het spel moet binnen 300 ms na de tik bruikbaar zijn. Zwaar werk (sprites bakken) pas na het eerste beeld en
+bewaren tussen twee keer openen, zoals roulette doet. Meting staat in tests/speel/casino/kern.test.js (op deze drukke machine nog niet haalbaar te meten).
 
 **Wat de schil je geeft**
 - `schil.ronde({inzet, keuze})` → de Ronde van de server of `null`. De schil zet `bezig` vóór de eerste await (een tweede tik doet
@@ -60,3 +61,8 @@ voor het toetsenbord. Raakvlakken minstens 44 px. Lang drukken 400 ms.
 **Nodig van de groep klikspel-server** (server/routes/spel.js): zet ook css-bundels in de opstartgegevens, bijvoorbeeld
 `bundels['casino.css'] = '/b/casino.<hash>.css'`. Tot dat er is laadt de casinostijl in het echte spel niet; mijn tests zetten hem
 er zelf in (casino-hulp.js). Dit geldt ook voor `mg.css`.
+
+**Stand 11 dec (M4-03/M4-04, roulette)**: kern, lobby, covers, roulette af. Tests: kern 5 van 6, lobby en roulette groen op mijn eigen
+server (ow_m403_dev, poort 3291), op momenten met lage belasting; storingen alleen door wachttijden bij belasting 25 tot 48.
+Niet gehaald of niet te meten op deze machine: 300 ms lobby → roulette (gemeten mediaan 642 en 733 ms bij belasting 24 en 37) en
+55 fps tijdens het draaien (gemeten 44 fps bij belasting 24). Wie hier verder bouwt: meet dit op een rustige machine.

@@ -114,6 +114,7 @@ export async function maakMensen({ scene, mat, U, sp, cam, systemen, meten, stan
     if (nu !== eerste) { eerste = nu; hoofd.scale.setScalar(nu ? 1e-3 : 1); groep.updateMatrixWorld(true); }
     const boven = cam.huidige === 'boven' || (cam.st.overgang && (cam.st.overgang.van === 'boven' || cam.st.overgang.naar === 'boven'));
     markering.visible = !!boven;
+    if (boven) { const z = Math.max(1, (cam.st.bovenZoom || 36) / 30); markering.scale.setScalar(z); }
   } });
   return mensen;
 }

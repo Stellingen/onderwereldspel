@@ -11,7 +11,7 @@ const TTC_MAX = 3, CEL = 3, KOERS = [0, 0.3, -0.3, 0.65, -0.65, 1.05, -1.05, 1.6
 function rnd(zaad) { let a = zaad >>> 0; return () => { a = a + 0x6d2b79f5 >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const hoekVerschil = a => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return a - Math.PI; };
 
-export function maakVoetgangers({ n, wereld, zaad = 1, stoppen = true, varianten = 1, rMin = 16, rMax = 60, rWeg = 80, pas = 1.4 }) {
+export function maakVoetgangers({ n, wereld, zaad = 1, stoppen = true, varianten = 1, rMin = 7, rMax = 55, rWeg = 75, pas = 1.4 }) {
   const r = rnd(zaad), lijst = [], rooster = new Map();
   let acc = 0, tijd = 0;
   const maakAgent = i => ({ id: i, x: 0, y: 0, z: 0, ry: 0, koers: 0, v: 0, vDoel: 1.3, vx: 0, vz: 0, fx: 0, fz: 0, fase: r(), clip: 0, t: 0,
@@ -24,12 +24,12 @@ export function maakVoetgangers({ n, wereld, zaad = 1, stoppen = true, varianten
   // een plek op de stoep in een ring rond de speler; buiten beeld tenzij `inBeeldMag`
   function plaats(a, ctx, inBeeldMag) {
     const sp = ctx.speler;
-    for (let poging = 0; poging < 24; poging++) {
+    for (let poging = 0; poging < 12; poging++) {
       const hoek = r() * Math.PI * 2, d = rMin + (rMax - rMin) * Math.sqrt(r());
       const x = sp.x + Math.sin(hoek) * d, z = sp.z - Math.cos(hoek) * d;
       if (!wereld.stoep(x, z)) continue;
       const y = wereld.hoogte(x, z, sp.y ?? 0.2); if (y === null || y === undefined) continue;
-      if (!inBeeldMag && d < 45 && ctx.zicht && ctx.zicht(x, y + 1, z)) continue;
+      if (!inBeeldMag && ctx.zicht && ctx.zicht(x, y + 1, z)) continue;
       if (wereld.ruimte && wereld.ruimte(x, z) < 0.35) continue;
       let vrij = true; for (const b of lijst) if (b !== a && b.actief && (b.x - x) ** 2 + (b.z - z) ** 2 < 1) { vrij = false; break; }
       if (!vrij) continue;
@@ -110,9 +110,10 @@ export function maakVoetgangers({ n, wereld, zaad = 1, stoppen = true, varianten
     if (ctx.begin) { for (const a of lijst) if (a.aan && !a.actief) plaats(a, ctx, true); }
     if (acc >= 0.1) { acc = 0; kies(ctx); }
     const sp = ctx.speler;
+    let nieuw = 0;                                                         // hooguit 3 nieuwe per beeld: geen pieken
     for (const a of lijst) {
       if (!a.aan) { a.actief = false; continue; }
-      if (!a.actief) { plaats(a, ctx, false); continue; }
+      if (!a.actief) { if (nieuw++ < 3) plaats(a, ctx, false); continue; }
       const staat = a.staanTot > tijd;
       let dvx = 0, dvz = 0;
       if (!staat) {
