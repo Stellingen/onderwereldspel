@@ -96,7 +96,7 @@ export function gang(p, fase, v, ren, been) {
     const b = kant < 0 ? BOT.bovenarmL : BOT.bovenarmR;
     zet(p, b, zwaai + voor * 0.4, 0, kant * (0.07 + 0.05 * ren));
     zet(p, b + 2, lerp(0.22, 1.45, ren) + Math.max(0, zwaai) * lerp(0.45, 0.25, ren), 0, 0);
-    zet(p, b + 4, 0.12, 0, -kant * 0.05);
+    zet(p, b + 4, 0.12, kant * 0.5, -kant * 0.05);
   };
   arm(-1, -A * c); arm(1, A * c);
   p.voet[0].f = _L.f; p.voet[0].y = _L.y; p.voet[0].p = _L.p; p.voet[0].steun = _L.steun;
@@ -134,7 +134,7 @@ export function staan(p, t, been, { kant = 1, houding = 'los' } = {}) {
     const b = k < 0 ? BOT.bovenarmL : BOT.bovenarmR;
     zet(p, b, 0.05 + 0.01 * adem, k * 0.04, k * (0.12 + 0.1 * breed + 0.012 * adem) + (k === kant ? 0.03 : 0));
     zet(p, b + 2, 0.22 + 0.05 * (k === kant ? 1 : 0), 0, 0);
-    zet(p, b + 4, 0.15, 0, -k * 0.08);
+    zet(p, b + 4, 0.15, k * 0.55, -k * 0.08);                            // handpalm half naar achteren: hand met vorm, geen stokje
   }
   return p;
 }

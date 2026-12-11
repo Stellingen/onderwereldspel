@@ -50,3 +50,9 @@ testen met een account met personage (proefpagina op `/game/proef`).
 Nieuwe pagina `paginas/maker.js` met css `40-schermen/maker.css` en teksten `teksten/maker.js` (`OW.teksten.maker`). Server
 `server/routes/profiel.js` (laadt vanzelf uit de map). Een link ernaar: `<a href="/game/jij/maker" data-nav>`; de eigenaar van
 Jij en van "Wie ben jij?" mag daar een knop "Alles aanpassen" naar laten wijzen. Ik pas hun bestanden niet aan.
+
+## 11 dec · servergaten (klikspel-server): nieuwe velden voor pagina's
+Details in `klikspel-server.md`. Kort: `GET /api/grootboek` (regels, cursor `volgende` → `?na=`, `samenvatting.vandaag/d7/d30/d90`);
+`/api/bank` `spaar.renteMorgen`; `/api/witwas` toont het saldo na afronden; ranglijstrijen, `jij` en rivalen hebben `persoon`
+(null = teken een vaste persoon uit de naam, zoals nu); `/api/familie` per familie `eisen` met `heb`/`gehaald`, en `account.stoelVanaf`;
+straatnaam eens per 30 dagen (403 `naam_te_vroeg` met `vanaf`). De tijdelijke pagina `jij` in `jij-trainen.js` is weg.

@@ -62,6 +62,9 @@ test('SVG en canvas geven hetzelfde beeld voor gezicht en haar', async () => {
       [{ kapsel: 'paardenstaart', textuur: 'steil', huid: 'h04', hoofdbedekking: { soort: 'bandana', kleur: 'rood' } }, {}],
       [{ kapsel: 'kort-klassiek', huid: 'h06', baard: 'stoppels-zwaar', kenmerken: [{ soort: 'bril', vorm: 'rechthoek' }, { soort: 'sproeten', mate: 'veel' }] }, { hoed: 'pet' }],
       [{ kapsel: 'locs', textuur: 'kroes', huid: 'h12', baard: 'sik' }, { stemming: 'gespannen' }],
+      [{ kapsel: 'afro', textuur: 'kroes', huid: 'h09', baard: 'volle-baard' }, { kant: 'zij' }],
+      [{ kapsel: 'paardenstaart', textuur: 'steil', huid: 'h03', haarkleur: 'koper' }, { kant: 'achter' }],
+      [{ kapsel: 'box-braids', textuur: 'kroes', huid: 'h11', hoofdbedekking: { soort: 'durag', kleur: 'zwart' } }, { kant: 'zij' }],
     ];
     for (const [keuze, extra] of gevallen) for (const maat of [96, 320]) {
       const l = P.lijst(P.maak(keuze), Object.assign({ beeld: 'hoofd', maat }, extra)), w = Math.round(maat * l.vb[2] / l.vb[3]);

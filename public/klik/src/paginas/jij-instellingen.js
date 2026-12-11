@@ -26,7 +26,7 @@
   const inst = () => (w.S && w.S.inst) || {};
   function geluid() {
     const g = inst().geluid;
-    return Array.isArray(g) && g.length === 3 ? g.map(x => Math.max(0, Math.min(1, +x || 0))) : [1, 0.8, 0.6];
+    return Array.isArray(g) && g.length === 3 ? g.map(x => Math.max(0, Math.min(1, +x || 0))) : [0.6, 0.6, 0.6];
   }
   const geluidAan = () => geluid().some(x => x > 0);
   function zet(sleutel, waarde) {

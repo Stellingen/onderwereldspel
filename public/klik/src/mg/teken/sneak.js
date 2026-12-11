@@ -1,15 +1,20 @@
 /* mg/teken/sneak.js (M1-11): het beeld van Sluipen (logica in gedeeld/mg/sneak.js).
  *
- * Zijaanzicht van een winkel bij nacht. Jij staat achter een stapel dozen. Zoeklichten op een rail aan het plafond schuiven
+ * Zijaanzicht van een juwelier bij nacht. Achter: grote etalageruiten met de natte straat buiten (grachtenpanden met
+ * warme ramen, een lantaarn, een lichtbak en regen). Midden: vitrines met glinsterende sieraden en een kluisdeur. Voor: een
+ * glimmende vloer die alles spiegelt en een toonbank. Jij staat achter een stapel dozen. Zoeklichten op een rail aan het plafond schuiven
  * van rechts naar links over de vloer; tussen twee lampen zit één donker gat. Stap als het gat over jouw streep ligt (de
  * messing streep naast de dozen). Het gat is precies zo breed als het venster: wat je ziet is wat telt. Na een druk blijven
  * de lampen even staan waar ze op dat moment waren, zodat je ziet hoeveel je ernaast zat; bij raak loop je door naar de
  * volgende dozen, bij mis sta je in het licht.
  *
- * Tekenen volgens ontwerp 02 §4.4 en de tekenstijl (06-karakter/10): achtergrond, dekking en kop zijn lagen die één keer
- * vooraf getekend worden; per beeld alleen plakken, de lampen, de streep, de uitslag en het eigen personage (sprites van
- * Persoon, vóór het spelen klaar). Eén licht van linksboven: harde schaduwband rechts en onder in twee tinten, omtrek in de
- * diepste tint. Geen verloop, filter of vervaging; tekst alleen in de lagen.
+ * Wat je moet doen staat bovenin ("Wacht op het gat", "Stap nu" zodra het gat in het venster ligt) en op de vloer: een
+ * gouden kader op je streep, precies zo breed als het gat. Schuif het donkere gat in het kader en stap. Mis: je schokt in het
+ * licht en boven je hoofd staat een rood uitroepteken.
+ *
+ * Tekenen volgens ontwerp 02 §4.4: decor (MG.decor), dekking, kop en aanwijzingen zijn lagen die één keer vooraf getekend
+ * worden; per beeld alleen plakken wat verandert: de strook van het gangpad met de lampen, de aanwijzing bovenin, en bij een
+ * wissel het hele doek. Het eigen personage komt uit de sprites van Persoon, vóór het spelen klaar.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
 // tekst-check: uitzondering-bestand streepje namen van css-variabelen (--lijn-sterk), geen spelerstekst
@@ -28,7 +33,9 @@
   const PERIODE = B;                  // de winkel herhaalt zich elke 360 eenheden (doorlopen na een goede stap)
 
   // ---- beeld: het palet van deze scène (kleurladders: licht, basis, schaduw, diep, omtrek) ----
-  const MUUR = { l: '#26394A', b: '#1D2D3A', s: '#16232E', d: '#101A22', o: '#0B1318' };
+  const MUUR = { l: '#2B3A48', b: '#1E2A36', s: '#17212B', d: '#10181F', o: '#0B1117' };
+  const VITRINE = { l: '#5C4A36', b: '#46382A', s: '#33291F', d: '#231C15', o: '#16110D' };
+  const GLAS = 'rgba(170,210,235,0.10)';
   const HOUT = { l: '#7A6247', b: '#5E4B37', s: '#47382A', d: '#33281E', o: '#241B14' };
   const DOOS = { l: '#B48C5C', b: '#957249', s: '#77593A', d: '#5A422B', o: '#3D2C1C' };
   const RAILK = { l: '#5C6B74', b: '#45525A', s: '#343F46', d: '#262E33', o: '#191F23' };
@@ -37,23 +44,11 @@
   const SLAGSCHADUW = '#0A1218';
   const NIS = { b: '#111B22', s: '#0C141A', balk: '#1A262E' };
   const LICHT = '#FFE29A';
-  // het doek is altijd een nachtbeeld: in het thema Dag gelden voor de accenten de nachtwaarden van de tokens
-  const NACHT = { bg: '#0E161B', diep: '#0A1115', vlak: '#152129', vlak3: '#243642', tekst: '#EEF0EA', tekst2: '#AAB7BC',
-    messing: '#E9B949', messingLicht: '#F6D27A', messingDiep: '#A97A22', geld: '#8EE3A8', gezocht: '#F7716A', lijn: '#3A4F5C' };
 
-  let K = null;                       // tokens, één keer gelezen in voorbereid
+  let K = null;                       // tokens in Nacht (MG.kleuren), één keer gelezen in voorbereid
   function tokens() {
-    const root = w.document.documentElement;
-    const cs = w.getComputedStyle(root);
-    if (root.getAttribute('data-thema') === 'dag') return Object.assign({}, NACHT, { font: (cs.getPropertyValue('--f-tekst') || '').trim() || 'system-ui, sans-serif' });
-    const v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
-    return {
-      bg: v('--bg', '#0E161B'), diep: v('--bg-diep', '#0A1115'), vlak: v('--vlak', '#152129'), vlak3: v('--vlak-3', '#243642'),
-      tekst: v('--tekst', '#EEF0EA'), tekst2: v('--tekst-2', '#AAB7BC'), messing: v('--messing', '#E9B949'),
-      messingLicht: v('--messing-licht', '#F6D27A'), messingDiep: v('--messing-diep', '#A97A22'), geld: v('--geld', '#8EE3A8'),
-      gezocht: v('--gezocht', '#F7716A'), lijn: v('--lijn-sterk', '#3A4F5C'),
-      font: v('--f-tekst', 'system-ui, sans-serif')
-    };
+    const k = MG.kleuren();
+    return Object.assign(k, { diep: k.bgDiep, lijn: k.lijnSterk, font: k.fTekst });
   }
 
   // blok in de lichtregel: omtrek, basis, schaduwband rechts, diepe rand onder, licht langs boven en links
@@ -67,53 +62,80 @@
     g.fillStyle = L.l; g.fillRect(x, y, b - band, 2); g.fillRect(x, y, 2, h - 2);
   }
 
-  function tekenWinkel(g) {
-    // muur
-    g.fillStyle = MUUR.b; g.fillRect(0, 0, B, VLOER);
-    g.fillStyle = MUUR.s; g.fillRect(0, RAIL + 8, B, 10);
-    for (let x = 0; x < B; x += 90) { g.fillStyle = MUUR.l; g.fillRect(x, 0, 2, VLOER); g.fillStyle = MUUR.d; g.fillRect(x + 2, 0, 1, VLOER); }
-    // twee stellingen per periode, met waren (binnen de periode, zodat het doorlopen naadloos is)
-    let n = 0;
-    for (const sx of [170, 264]) {
-      const sb = 86, top = 168;
-      g.fillStyle = SLAGSCHADUW; g.fillRect(sx + 6, top + 6, sb, VLOER - top - 6);
-      blok(g, sx, top, sb, VLOER - top, HOUT);
-      for (let r = 0; r < 4; r++) {
-        const py = top + 14 + r * 70;
-        g.fillStyle = HOUT.d; g.fillRect(sx + 6, py, sb - 12, 58);
-        let px = sx + 10;
-        while (px < sx + sb - 18) {
-          const pb = 11 + (n * 7) % 9, ph = 22 + (n * 11) % 26;
-          const c = WAREN[n % WAREN.length];
-          g.fillStyle = '#0D151B'; g.fillRect(px + 2, py + 58 - ph + 2, pb, ph - 2);
-          g.fillStyle = c; g.fillRect(px, py + 58 - ph, pb, ph);
-          g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(px, py + 58 - ph, 2, ph);
-          g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(px + pb - 3, py + 58 - ph, 3, ph);
-          px += pb + 3; n++;
-        }
-        blok(g, sx + 4, py + 58, sb - 8, 6, HOUT);
-      }
+  // de etalage: wat je buiten ziet (in een eigen kader geknipt), met de spiegeling van de natte straat
+  function buiten(g, x, y, b, h) {
+    const D = MG.decor;
+    g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip();
+    D.lucht(g, 360, y + h, { zaad: 4, sterren: 14 });
+    D.skyline(g, 360, { basis: y + 70, hoog: 60, zaad: 22 });
+    D.gevels(g, x - 20, x + b + 20, y + h - 70, { zaad: 9, hoog: 150, licht: 0.55, plint: 10 });
+    D.reclame(g, x + 118, y + 92, 64, 20, { tekst: 'Open', kleur: '#5AD1FF' });
+    D.straat(g, y + h - 70, 360, 70, { zaad: 6 });
+    D.spiegel(g, y + h - 70, 52, { sterkte: 0.5, golf: 1.2, b: 360, zaad: 2 });
+    D.lantaarn(g, x + 60, y + h - 56, { hoog: 120 });
+    D.weerschijn(g, x + 60, y + h - 54, 54, { b: 10 });
+    D.regen(g, 360, y + h, { n: 90, zaad: 12 });
+    g.restore();
+    // ruit: koele glans en het kozijn
+    g.fillStyle = GLAS; g.beginPath(); g.moveTo(x, y + h * 0.7); g.lineTo(x + b * 0.45, y); g.lineTo(x + b * 0.6, y); g.lineTo(x, y + h * 0.95); g.fill();
+    g.fillStyle = '#0B1117'; g.fillRect(x - 6, y - 6, b + 12, 6); g.fillRect(x - 6, y + h, b + 12, 8); g.fillRect(x - 6, y, 6, h); g.fillRect(x + b, y, 6, h);
+    g.fillRect(x + b / 2 - 3, y, 6, h);
+    g.fillStyle = '#2A3540'; g.fillRect(x - 6, y - 6, b + 12, 2); g.fillRect(x - 6, y, 2, h);
+  }
+
+  function vitrine(g, x, y, b) {
+    const D = MG.decor;
+    D.schaduw(g, x + b / 2, y, b * 0.6, 4, 0.55);
+    blok(g, x, y - 52, b, 52, VITRINE, 4);
+    // glazen kap met sieraden op fluweel
+    g.fillStyle = '#2C1830'; g.fillRect(x + 4, y - 74, b - 8, 22);
+    const r = D.rng(x + 3);
+    for (let i = 0; i < 6; i++) {
+      const sx = x + 10 + i * ((b - 20) / 5), sy = y - 62 + r() * 6;
+      g.strokeStyle = i % 2 ? '#F2D48A' : '#E8EEF2'; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(sx, sy, 3, 0, Math.PI * 2); g.stroke();
+      D.gloed(g, sx, sy, 9, i % 2 ? '#F2D48A' : '#CFE8FF', 0.55);
     }
+    g.fillStyle = GLAS; g.fillRect(x + 2, y - 80, b - 4, 28);
+    g.fillStyle = 'rgba(230,245,255,0.35)'; g.fillRect(x + 2, y - 80, b - 4, 1.5); g.fillRect(x + 6, y - 78, 2, 24);
+    D.gloed(g, x + b / 2, y - 66, b * 0.7, '#FFE6A8', 0.18);
+  }
+
+  function tekenWinkel(g) {
+    const D = MG.decor;
+    // muur
+    g.fillStyle = D.lin(g, 0, 0, 0, VLOER, [MUUR.d, MUUR.b, MUUR.s]); g.fillRect(0, 0, B, VLOER);
+    g.fillStyle = MUUR.o; g.fillRect(0, RAIL + 8, B, 10);
+    // de etalage achter het gangpad: buiten is het nat en warm verlicht
+    buiten(g, NIS_B + 14, 150, B - NIS_B - 30, 206);
+    // midden: twee vitrines en een kluisdeur
+    vitrine(g, 168, VLOER - 2, 70);
+    vitrine(g, 262, VLOER - 2, 76);
     // bewakingscamera aan de muur
-    blok(g, 326, 140, 8, 22, RAILK);
-    blok(g, 300, 150, 34, 16, RAILK, 4);
-    g.fillStyle = '#05090C'; g.fillRect(296, 153, 6, 10);
-    g.fillStyle = '#F7716A'; g.fillRect(328, 153, 3, 3);
+    blok(g, 326, 128, 8, 22, RAILK);
+    blok(g, 300, 138, 34, 16, RAILK, 4);
+    g.fillStyle = '#05090C'; g.fillRect(296, 141, 6, 10);
+    g.fillStyle = '#F7716A'; g.fillRect(328, 141, 3, 3);
+    D.gloed(g, 329, 142, 8, '#FF4A4A', 0.6);
     // plafondrail boven het gangpad
     blok(g, NIS_B, RAIL - 8, B - NIS_B, 8, RAILK);
-    // vloer met voegen
-    g.fillStyle = VLOERK.b; g.fillRect(0, VLOER, B, H - VLOER);
-    g.fillStyle = VLOERK.rand; g.fillRect(0, VLOER, B, 2);
+    // vloer: donkere tegels die glimmen en de kamer spiegelen
+    g.fillStyle = D.lin(g, 0, VLOER, 0, H, [VLOERK.rand, VLOERK.b, '#0B1217']); g.fillRect(0, VLOER, B, H - VLOER);
     g.fillStyle = VLOERK.voeg;
     for (let x = 0; x < B; x += 60) g.fillRect(x, VLOER + 2, 1, 60);
     g.fillRect(0, VLOER + 62, B, 1);
     for (let x = 30; x < B; x += 60) g.fillRect(x, VLOER + 63, 1, 80);
-    // de nis waar jij staat: donkerder, met een overstek waar het licht niet onder komt
+    D.spiegel(g, VLOER, 96, { sterkte: 0.32, golf: 0, glans: false });
+    // de nis waar jij staat: donkerder, met een overstek waar het licht niet onder komt; een kluisdeur in het donker
     g.fillStyle = NIS.b; g.fillRect(0, RAIL - 8, NIS_B, VLOER - RAIL + 8);
     g.fillStyle = NIS.s; g.fillRect(NIS_B - 10, RAIL - 8, 10, VLOER - RAIL + 8);
+    g.fillStyle = '#1A242C'; g.beginPath(); g.arc(40, 250, 34, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#2E3B46'; g.lineWidth = 3; g.beginPath(); g.arc(40, 250, 30, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#3E4D58'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { const h = i * Math.PI * 2 / 3; g.beginPath(); g.moveTo(40, 250); g.lineTo(40 + Math.cos(h) * 14, 250 + Math.sin(h) * 14); g.stroke(); }
     g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, VLOER, NIS_B, 40);
     blok(g, -2, RAIL - 20, NIS_B + 8, 26, MUUR, 5);
     blok(g, NIS_B - 6, RAIL - 20, 12, VLOER - RAIL + 20, MUUR, 0);
+    g.fillStyle = D.lin(g, 0, 0, 0, 140, ["rgba(3,6,10,0.55)", "rgba(3,6,10,0)"]); g.fillRect(0, 0, B, 140);   // alleen boven en onder donkerder: de laag schuift rond
   }
 
   // dozen voor jou (dekking): over je benen heen, je hoofd en schouders blijven zichtbaar
@@ -126,30 +148,49 @@
       g.fillStyle = DOOS.d; g.fillRect(bx + Math.round(bb / 2) - 1, by + 2, 3, 16);   // plakband
       g.fillStyle = DOOS.s; g.fillRect(bx + 8, by + 24, 20, 3);
     }
-    // voorgrond: de bovenkant van een lage stelling vlak voor je, met waren als donkere vormen (diepte, en rust onder de melding)
-    const y0 = 574;
-    let n = 3;
-    for (let x = 4; x < B - 10; ) {
-      const pb = 14 + (n * 5) % 12, ph = 14 + (n * 7) % 22;
-      g.fillStyle = '#0B1218'; g.fillRect(x + 3, y0 - ph + 3, pb, ph);
-      g.fillStyle = ['#1C2A35', '#23303A', '#1A2630', '#26343F'][n % 4]; g.fillRect(x, y0 - ph, pb, ph);
-      g.fillStyle = '#2E3F4B'; g.fillRect(x, y0 - ph, pb - 4, 2); g.fillRect(x, y0 - ph, 2, ph);
-      x += pb + 4 + (n % 3) * 3; n++;
-    }
+    // voorgrond: een toonbank van donker hout met een glazen blad en een messing rand (rust onder de melding)
+    const D = MG.decor, y0 = 572;
     g.fillStyle = HOUT.o; g.fillRect(0, y0 - 1, B, H - y0 + 1);
-    g.fillStyle = HOUT.d; g.fillRect(0, y0, B, H - y0);
-    g.fillStyle = HOUT.s; g.fillRect(0, y0, B, 10);
-    g.fillStyle = HOUT.b; g.fillRect(0, y0, B, 3);
-    for (let x = 60; x < B; x += 120) { g.fillStyle = '#E9E2CC'; g.fillRect(x, y0 + 14, 26, 10); g.fillStyle = '#B9B09A'; g.fillRect(x + 20, y0 + 14, 6, 10); }
+    g.fillStyle = D.lin(g, 0, y0, 0, H, [HOUT.s, HOUT.d, HOUT.o]); g.fillRect(0, y0, B, H - y0);
+    g.fillStyle = 'rgba(30,22,40,0.9)'; g.fillRect(6, y0 + 8, B - 12, 26);
+    const r = D.rng(41);
+    for (let x = 20; x < B - 20; x += 34) {
+      g.fillStyle = '#1B1020'; g.fillRect(x, y0 + 20, 16, 12);
+      g.fillStyle = '#3A2244'; g.fillRect(x, y0 + 18, 16, 4);
+      const sx = x + 8, sy = y0 + 17;
+      g.strokeStyle = r() < 0.5 ? '#F2D48A' : '#E8EEF2'; g.lineWidth = 1.4; g.beginPath(); g.arc(sx, sy, 3, 0, Math.PI * 2); g.stroke();
+      D.gloed(g, sx, sy - 1, 8, '#FFE6A8', 0.5);
+    }
+    g.fillStyle = 'rgba(200,230,250,0.12)'; g.fillRect(6, y0 + 8, B - 12, 26);
+    g.fillStyle = 'rgba(230,245,255,0.35)'; g.fillRect(6, y0 + 8, B - 12, 1.5);
+    g.fillStyle = '#A97A22'; g.fillRect(0, y0 - 2, B, 4);
+    g.fillStyle = '#F6D27A'; g.fillRect(0, y0 - 2, B, 1.5);
+    g.fillStyle = HOUT.b; for (let x = 0; x < B; x += 90) g.fillRect(x, y0 + 40, 1.5, H - y0 - 40);
   }
 
   function tekenKop(g) {
-    g.fillStyle = K.diep; g.fillRect(0, 0, B, 70);
-    g.fillStyle = K.lijn; g.fillRect(0, 70, B, 1);
-    g.fillStyle = K.tekst2;
-    g.font = `600 13px ${K.font}`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('Stap als het donkere gat op je streep ligt', B / 2, 54);
+    g.fillStyle = 'rgba(6,10,14,0.72)';
+    pil(g, B / 2 - 70, 10, 140, 28, 14); g.fill();
+  }
+
+  // de grote aanwijzing: "Wacht op het gat" (y 0) en "Stap nu" (y 60), elk 56 hoog en zo breed als het doek
+  function tekenCue(g) {
+    const zet = (y, tekst, kleur, op) => {
+      g.font = `700 24px ${K.fKop}`;
+      const b = g.measureText(tekst).width + 48, x = (B - b) / 2;
+      g.fillStyle = 'rgba(0,0,0,0.45)'; pil(g, x + 3, y + 7, b, 44, 22); g.fill();
+      g.fillStyle = kleur; pil(g, x, y + 4, b, 44, 22); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.22)'; pil(g, x + 6, y + 7, b - 12, 10, 5); g.fill();
+      g.fillStyle = op; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(tekst, B / 2, y + 27);
+    };
+    zet(0, 'Wacht op het gat', K.vlak3, K.tekst);
+    zet(60, 'Stap nu', K.geld, K.bgDiep);
+  }
+
+  function pil(g, x, y, b, h, r) {
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, b, h, r); else g.rect(x, y, b, h);
   }
 
   function tekenGezien(g) {

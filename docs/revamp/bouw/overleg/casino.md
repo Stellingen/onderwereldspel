@@ -47,7 +47,7 @@ Geen laadscherm: het spel moet binnen 300 ms na de tik bruikbaar zijn (roulette:
 speelveld, `alpha:false`, dpr 1,5 op aanraakschermen en 2 op de computer. `b.doek(b,h)` voor sprites buiten de DOM, `b.basis` voor het
 stilstaande deel (`b.tekenBasis()`), `b.label()` voor tekst uit een cache. `b.start()` zet de lus aan tot `update` false geeft;
 daarna 0 rAF. Posities uit de klok, nooit uit framegetallen. `b.rondeKlaar()` na elke ronde (schakelt na twee trage rondes één keer naar dpr 1).
-Geen `filter`, `shadowBlur` of `setInterval`.
+Geen vervaging (ook niet in canvas), geen schaduwvervaging en geen intervalklok.
 
 **Geluid**: `geluid.speel(naam)` nu, `geluid.plan(naam, performance.now()-tijd)` voor iets in de toekomst (op de audioklok, nooit
 setTimeout). Namen: fiche, weg, draai, bal, klak, terug, fout, win, groot (win en groot alleen via `feest`).

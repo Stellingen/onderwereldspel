@@ -109,7 +109,7 @@ test('keuzeblad met lang drukken, ongedaan, herhalen en de grens per draai', asy
     await page.tap(`[data-fiche="${max}"]`);
     for (let i = 0; i < 4; i++) await page.tap('[data-zet="rood"]');
     const melding = await page.textContent('[data-melding]');
-    assert.match(melding, /Je maximale inzet hier is € 25 per draai\.|mag maximaal/);
+    assert.match(melding, /Je maximale inzet hier is €\s25 per draai\.|mag maximaal/);
     const totaal = (await inzetten(page)).reduce((s, x) => s + x[1], 0);
     assert.ok(totaal <= 2500, `totaal ${totaal}`);
     // draaien en daarna herhalen: dezelfde inzet terug op een lege tafel
@@ -148,6 +148,7 @@ test('alles met het toetsenbord', async () => {
     await page.keyboard.press('Escape');                     // overslaan
     await wachtUitslag(page);
     assert.equal(await H.rondes(id), n + 1);
+    await page.waitForFunction(() => document.querySelector('[data-live]').textContent.length > 0);
     const zin = await page.textContent('[data-live]');
     assert.match(zin, /^\d+ (rood|zwart|groen)\. Je krijgt/);
     assert.deepEqual(fouten, []);

@@ -179,7 +179,7 @@
     // schacht (boven de enkel); over de broek in een eigen laag
     let sch = null;
     if (v.hoog > 4) {
-      sch = schacht(A, sg, v.hoog, v.over ? 2.6 : 0.6, 'voor');
+      sch = schacht(A, sg, v.hoog, v.over ? 0.4 : -0.6, 'voor');
       const sin = [F(glad([sch.P[3], sch.P[4], sch.P[5], lerpP(sch.P[5], sch.P[0], 0.45), lerpP(sch.P[3], sch.P[2], 0.45)], true), T.s, 0.45),
         F(ellips(...lerpP(sch.P[1], sch.P[4], 0.3), 2.2, Math.max(3, v.hoog * 0.25)), T.h, 0.35)];
       if (v.mat !== 'suede' && v.mat !== 'mesh' && v.mat !== 'canvas') sin.push(glans([lerpP(sch.P[1], sch.P[4], 0.22), lerpP(lerpP(sch.P[1], sch.P[4], 0.22), sch.top, 0.35)], T, v.mat === 'leer' ? 0.9 : 1.4, v.mat === 'leer' ? 0.55 : 0.85));
@@ -239,17 +239,18 @@
   /* ---------------------------------------------------------------- zij ---- */
   // Profiel: hiel links, neus rechts; v omhoog vanaf de vloer.
   function zij(V, A, vt, v, T, T2, Z, stuk, c) {
-    const P = vt.P, ver = vt.zicht === 'ver', lod = A.lod, mid = lod >= 1, hoog = lod >= 2;
+    const P0 = vt.P, ver = vt.zicht === 'ver', lod = A.lod, mid = lod >= 1, hoog = lod >= 2;
     const laag = ver ? 'schoenen-ver' : 'schoenen';
     const hk = v.hak || 0, zd = v.zool, spits = v.neus === 'spits' ? 1 : 0, breed = v.neus === 'breed' ? 1 : 0, grof = v.grof ? 1 : 0;
     const teen = 19 + spits * 3.4 + breed * 0.6 + grof * 0.8, hiel = -6.6 - grof * 0.6;
     // zoollijn: met hak ligt de hiel hoog en de bal op de vloer
     const zy = (u) => (hk > 0 ? Math.max(0, hk * (10 - u) / 16) * (u < 10 ? 1 : 0) : 0);
+    const P = (u, w) => P0(u, w + zy(u));       // de hak tilt de hiel: alles achter de bal gaat mee omhoog
     const kraag = v.hoog <= 0 ? 7 + v.hoog * 0.6 : 10.5;
-    const boven = [[hiel + 0.4, zy(hiel) + zd, 1], [hiel - 0.4, zy(hiel) + zd + 4], [hiel + 0.6, kraag + 1 + zy(hiel) * 0.6], [-2, kraag + zy(-2) * 0.8], [3, kraag - 0.6 + zy(3) * 0.5],
+    const boven = [[hiel + 0.4, zd, 1], [hiel - 0.4, zd + 4], [hiel + 0.6, kraag + 1], [-2, kraag], [3, kraag - 0.6],
       [6.5 + spits, 8.6 + breed - (v.hoog <= 0 ? 2 : 0)], [12 + spits * 2, 6 + breed * 0.6 + grof * 0.6], [teen - 1, zd + 3.6 + breed * 0.6 + grof - spits * 1.6], [teen, zd + 1.4, 1], [6, zd - 0.2]].map(([u, w, h]) => { const q = P(u, w); if (h) q.push(1); return q; });
-    const inn = [F(glad([P(4, 7.6), P(12, 5.6), P(teen - 2, zd + 3), P(teen - 3, zd + 1.2), P(6, zd + 1.4)], true), T.s, 0.35), F(ellips(...P(-2.6, kraag - 3 + zy(-2) * 0.6), 2.4 * vt.s, 1.6 * vt.s), T.h, 0.4)];
-    if (v.mat === 'leer' || v.mat === 'lak' || v.mat === 'rubber') inn.push(glans([P(8, 7.4), P(13, 5.6)], T, v.mat === 'lak' ? 1.3 : 0.9, v.mat === 'leer' ? 0.6 : 0.9), glans([P(-5.6, zy(-5) + zd + 3), P(-5.8, kraag - 2 + zy(-5) * 0.6)], T, 0.8, 0.45));
+    const inn = [F(glad([P(4, 7.6), P(12, 5.6), P(teen - 2, zd + 3), P(teen - 3, zd + 1.2), P(6, zd + 1.4)], true), T.s, 0.35), F(ellips(...P(-2.6, kraag - 3), 2.4 * vt.s, 1.6 * vt.s), T.h, 0.4)];
+    if (v.mat === 'leer' || v.mat === 'lak' || v.mat === 'rubber') inn.push(glans([P(8, 7.4), P(13, 5.6)], T, v.mat === 'lak' ? 1.3 : 0.9, v.mat === 'leer' ? 0.6 : 0.9), glans([P(-5.6, zd + 3), P(-5.8, kraag - 2)], T, 0.8, 0.45));
     if (mid && (v.sl === 'veters' || v.sl === 'haken')) {
       for (let i = 0; i < (hoog ? 4 : 2); i++) { const u = 3.6 + i * 2.2; inn.push(S(glad([P(u - 0.6, kraag - 1.4 - i * 0.9 + 0.8), P(u + 0.8, kraag - 1.6 - i * 0.9 - 0.2)]), mix(T.d, '#ffffff', 0.12), 0.8, 0.9)); }
       inn.push(S(glad([P(3, kraag - 0.6), P(6.5, 8.2), P(12, 5.6)]), T.d, 0.7, 0.6));
@@ -260,7 +261,7 @@
     if (v.sl === 'bit' && mid) { const mt = tonenMetaal('#c9a54a'); inn.push(S(glad([P(5, 7.2), P(8.6, 6.6)]), mt.b, 1.1, 1), S(glad([P(5.4, 7.4), P(7.6, 7)]), mt.glim, 0.4, 0.9)); }
     if (v.sl === 'elastiek') inn.push(F(glad([P(-2.6, kraag - 0.4), P(1.6, kraag - 0.6), P(2.4, zd + 3), P(-2, zd + 3)], true), mix(T.d, '#000000', 0.3), 0.85));
     if (v.stalen && mid) inn.push(S(glad([P(teen - 6, zd + 1), P(teen - 5.6, zd + 4.6)]), T.d, 0.8, 0.7));
-    if (v.sl === 'pump' && c && c.huid) inn.push(F(glad([P(-4.6, kraag + zy(-4) * 0.8 - 0.4), P(-4, zy(-4) + zd + 6), P(6, 6.4), P(10, 7.4), P(10, 9.6), P(-5, kraag + zy(-4) + 0.6)], true), c.huid.b, 1));
+    if (v.sl === 'pump' && c && c.huid) inn.push(F(glad([P(-4.6, kraag - 0.4), P(-4, zd + 6), P(6, 6.4), P(10, 7.4), P(10, 9.6), P(-5, kraag + 0.6)], true), c.huid.b, 1));
     if (v.sl === 'slipper') {
       inn.push(F(glad([P(hiel, zd + 0.6), P(hiel + 0.4, 9), P(4, 9.6), P(13, 6), P(teen - 1, zd + 2.4), P(teen, zd + 0.6)], true), '#ecebe6', 1));
       inn.push(F(glad([P(1.4, zd + 0.4), P(2.4, 8), P(9.6, 6.6), P(11, zd + 0.4)], true), T.b, 1));
@@ -269,8 +270,8 @@
     // schacht van opzij: recht omhoog langs het onderbeen
     if (v.hoog > 4) {
       const b = A.been[vt.sg], e = vt.enkel, kn = b.knie, l = Math.hypot(kn[0] - e[0], kn[1] - e[1]), t = Math.min(1.05, v.hoog / l);
-      const top = lerpP(e, kn, t), lw = (A.zone && A.zone.ledematen) || 1, ext = v.over ? 2.4 : 0.6;
-      const wA = 6.4 * lw + ext, wV = 6.8 * lw + ext;
+      const top = lerpP(e, kn, t), lw = (A.zone && A.zone.ledematen) || 1, ext = v.over ? 0.4 : -0.4;
+      const wA = 5.2 * lw + ext, wV = 5.6 * lw + ext;
       const kuit = lerpP(e, kn, t * 0.62), wk = t > 0.5 ? 2.6 : 1;
       const sp2 = [P(hiel + 0.2, zd + 5), [kuit[0] - wA - wk * 1.3, kuit[1]], [top[0] - wA - (t > 0.6 ? 1.2 : 0), top[1], 1], [top[0] + wV, top[1] + (v.ruiter ? -3 : 0), 1], [kuit[0] + wV, kuit[1]], P(9, 7.4)];
       const sin = [F(glad([sp2[0], sp2[1], sp2[2], lerpP(sp2[2], sp2[3], 0.35), lerpP(sp2[0], sp2[5], 0.35)], true), T.s, 0.35), F(ellips(...lerpP(top, kuit, 0.5).map((x, i) => x + (i ? 0 : 2)), 1.6, Math.max(3, v.hoog * 0.22)), T.h, 0.4)];
@@ -284,15 +285,15 @@
       vorm(V, ver ? laag : v.over ? 'schoen-over' : laag, glad(sp2, true, 0.9), T, { sx: 1.6, sy: 0.8, hx: 0.8, hy: 0.6, rw: 0.8, in: sin, lijnD: glad(sp2, false, 0.9) });
     }
     // zool en hak
-    const zool = [[hiel - 0.2, zy(hiel) + zd + 0.4], [hiel + 0.6, zy(hiel)], [hk > 0 ? 6 : 2, zy(6)], [teen - 2, 0], [teen + 0.6, 1.2 + spits * 0.4], [teen + 0.2, zd + 1.2], [teen - 2, zd + 0.6], [6, zy(6) + zd], [hiel + 1, zy(hiel) + zd + 0.6]].map(([u, w]) => P(u, w));
+    const zool = [[hiel - 0.2, zd + 0.4], [hiel + 0.6, 0], [hk > 0 ? 6 : 2, 0], [teen - 2, 0], [teen + 0.6, 1.2 + spits * 0.4], [teen + 0.2, zd + 1.2], [teen - 2, zd + 0.6], [6, zd], [hiel + 1, zd + 0.6]].map(([u, w]) => P(u, w));
     const zin = [];
-    if (v.profiel && mid) zin.push(S(glad([P(hiel + 1, zy(hiel) + 0.6), P(teen - 2, 0.6)]), mix(Z.d, '#000000', 0.2), 0.8, 0.8));
-    if (hoog && (v.zk === 'wit' || v.zk === 'gum')) zin.push(stiksel(glad([P(hiel + 1, zy(hiel) + zd - 0.6), P(teen - 1.4, zd - 0.6)]), Z.d, 0.3, 0.6));
+    if (v.profiel && mid) zin.push(S(glad([P(hiel + 1, 0.6), P(teen - 2, 0.6)]), mix(Z.d, '#000000', 0.2), 0.8, 0.8));
+    if (hoog && (v.zk === 'wit' || v.zk === 'gum')) zin.push(stiksel(glad([P(hiel + 1, zd - 0.6), P(teen - 1.4, zd - 0.6)]), Z.d, 0.3, 0.6));
     if (v.loop && mid) zin.push(S(glad([P(-2, zd * 0.5), P(4, zd * 0.6), P(9, zd * 0.4)]), '#9aa0a8', 0.8, 0.8));
     if (hk > 0) {
       const HT = v.goudHak ? tonenMetaal('#c9a54a') : tonenLeer(Z.b), hb = v.blokhak ? 4.2 : 1.6;
-      vorm(V, laag, glad([P(hiel + 0.6, zy(hiel) + 0.4), P(hiel + 0.6 + hb + 0.6, zy(hiel + hb) + 0.2), P(hiel + 0.6 + hb * (v.blokhak ? 0.9 : 0.5), 0), P(hiel + 0.4, 0)], true), HT,
-        { sx: 0.5, sy: 0.3, hx: 0.3, hy: 0.2, rw: 0.4, lw: 1, in: v.goudHak ? [S(glad([P(hiel + 1, hk * 0.8), P(hiel + 1.2, hk * 0.2)]), '#fff4c8', 0.4, 0.9)] : [] });
+      vorm(V, laag, glad([P(hiel + 0.6, 0.4), P(hiel + 0.6 + hb + 0.6, 0.2), P0(hiel + 0.6 + hb * (v.blokhak ? 0.9 : 0.5), 0), P0(hiel + 0.4, 0)], true), HT,
+        { sx: 0.5, sy: 0.3, hx: 0.3, hy: 0.2, rw: 0.4, lw: 1, in: v.goudHak ? [S(glad([P0(hiel + 1, hk * 0.8), P0(hiel + 1.2, hk * 0.2)]), '#fff4c8', 0.4, 0.9)] : [] });
     }
     vorm(V, laag, glad(zool, true, 0.8), Z, { sx: 0.8, sy: 0.6, hx: 0.4, hy: 0.3, rw: 0.4, lw: 1.1, in: zin });
     vorm(V, laag, glad(boven, true, 0.9), v.sl === 'slipper' ? tonenStof('#ecebe6') : T, { sx: 2, sy: 1, hx: 0.9, hy: 0.6, rw: 0.9, in: inn });

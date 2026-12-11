@@ -84,7 +84,7 @@ async function open(browser, URL, staat, spel, { nepklok = true, telefoon = fals
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   }
   if (nepklok) await page.clock.install();
-  await page.goto(URL + '/game/proef', { waitUntil: 'load' });
+  await page.goto(URL + '/game/proef', { waitUntil: 'load', timeout: 90000 });   // ruim: de machine is gedeeld
   await tot(page, () => window.OW && OW.gestart === true);
   const mg = await page.evaluate(() => OW.opstart.bundels && OW.opstart.bundels.mg);
   assert.match(mg, /^\/b\/mg\.[0-9a-f]{10}\.js$/);

@@ -468,7 +468,7 @@
       <span class="meter meter--dun meter--geld" style="--w:${Math.min(1, d.urenVandaag / d.urenPerDag)}"><i></i></span>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.baan.lid}</summary>
         <p class="kleur-2">${t.baan.lidZin}</p>
-        ${lidTabel(t.baan.lid, [[t.baan.lid, tr => String(regels('lid').baantjes[tr])]], t.lidNamen, t.jij)}</details>`;
+        ${lidTabel(t.baan.lid, [[t.baan.lidRijKort, tr => String(regels('lid').baantjes[tr])]], t.lidNamen, t.jij)}</details>`;
   }
 
   // ---------------------------------------------------------------- dealen
@@ -554,7 +554,7 @@
         })}</ul></div>`)}</div>
       <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.deal.risico}</span></p>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.deal.lid}</summary>
-        ${lidTabel(t.deal.lid, [[t.deal.lid, tr => duur(L.duur('dealRonde', tr))]], t.lidNamen, t.jij)}</details>`;
+        ${lidTabel(t.deal.lid, [[t.deal.lidRijKort, tr => duur(L.duur('dealRonde', tr))]], t.lidNamen, t.jij)}</details>`;
   }
 
   // ---------------------------------------------------------------- acties

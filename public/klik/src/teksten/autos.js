@@ -44,8 +44,9 @@
       vol: 'Je garage is vol. Verkoop of sloop er een, dan is er weer plek.',
       naarVerkopen: 'Naar verkopen',
       op: function (tijd) { return 'Je hebt alle pogingen van vandaag gedaan. Over ' + tijd + ' kan het weer.'; },
-      lid: 'Wachttijd na een poging',
-      lidGarage: 'Plekken in je garage'
+      lid: 'Wachttijd en garage per lidmaatschap',
+      lidWacht: 'Na een poging',
+      lidGarage: 'Garage'
     }),
 
     // ---------------------------------------------------------------- uitslag

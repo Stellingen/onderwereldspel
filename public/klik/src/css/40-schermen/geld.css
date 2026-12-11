@@ -76,7 +76,7 @@
 .dep__rente{margin-inline-start:auto;font-weight:var(--g-half)}
 .dep__meter{margin-block:var(--s-2)}
 .dep__voet{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);font-variant-numeric:tabular-nums}
-.dep__voet .ico{vertical-align:-3px}
+.dep__voet>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .dep__plekken{margin-block:var(--s-2) var(--s-3)}
 .looptijden{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
 .looptijd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-3) var(--s-1);border-radius:var(--r-m);background:var(--vlak-2);
@@ -94,25 +94,23 @@
 
 /* ---------- kluis ---------- */
 .meter--zwart>i{background:linear-gradient(90deg,color-mix(in oklab,var(--zwart) 70%,var(--bg-diep)),var(--zwart))}
-.kluis .meter__rij b{font-size:var(--t-m)}
-.kluis__groter{margin-block-start:var(--s-2);white-space:normal;text-align:center;line-height:var(--l-s);padding-block:var(--s-2)}
+.kluis .meter__rij b{font-size:var(--t-m);font-variant-numeric:normal}
+.kluis__groter{margin-block-start:var(--s-2);white-space:normal;text-align:start;justify-content:flex-start;line-height:var(--l-s);padding:var(--s-2) var(--s-3)}
+.kluis__groter .ico{flex:none}
 .kluis-leeg{display:flex;flex-direction:column;gap:var(--s-3);align-items:flex-start}
 
 /* ---------- lenen ---------- */
 .leen-lijst{list-style:none;margin:0;padding:0}
-.leen{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:var(--s-3);align-items:start;padding-block:var(--s-3)}
+.leen{display:grid;grid-template-columns:44px minmax(0,1fr);gap:var(--s-1) var(--s-3);align-items:start;padding-block:var(--s-3)}
 .leen+.leen{border-block-start:1px solid var(--lijn)}
 .leen .rij__icoon{inline-size:44px;block-size:44px}
 .leen__tekst{display:flex;flex-direction:column;gap:4px;min-inline-size:0}
 .leen__tekst>p{margin-block-start:2px}
-.leen__open{display:flex;gap:var(--s-5);margin-block-start:var(--s-2);font-variant-numeric:tabular-nums}
+.leen__open{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-6);margin-block-start:var(--s-2)}
+.leen__open .stat__label{white-space:nowrap}
 .leen__open .stat__getal{font-size:var(--t-l);line-height:var(--l-l);display:inline-flex;gap:4px;align-items:center}
-.leen__knop{align-self:center}
-@media (width < 640px){
-  .leen{grid-template-columns:40px minmax(0,1fr)}
-  .leen__knop{grid-column:2;justify-self:start}
-  .leen__knop:empty{display:none}
-}
+.leen__knop{grid-column:2;justify-self:start;margin-block-start:var(--s-2)}
+.leen__knop:empty{display:none}
 
 /* ---------- wat levert het op ---------- */
 .opbrengst th[scope="row"]{color:var(--tekst);font-weight:var(--g-half);white-space:normal}

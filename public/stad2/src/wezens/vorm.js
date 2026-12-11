@@ -111,12 +111,13 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
     const ringen = [
       ...(lj ? [[P.knie + 0.12, 0.2 * Z.heup, 0.15, 0.01, 2, BOT.bekken, BOT.bekken, 1, false],
         [P.kruis - 0.06, 0.185 * Z.heup, 0.135, 0.01, 2, BOT.bekken, BOT.bekken, 1, false]] : []),
-      [H0 - 0.068 * s, 0.168 * Math.max(Z.taille * 1.02, Z.heup * (0.98 + 0.07 * v)) + 0.012, 0.118 * Dz.taille + 0.01, 0.006, 2, BOT.bekken, BOT.bekken, 1, true],
+      [H0 - 0.068 * s, 0.168 * Math.max(Z.taille * 1.02, Z.heup * (0.98 + 0.07 * v)) + (jas ? 0.012 : 0.004), 0.118 * Dz.taille + (jas ? 0.01 : 0.003), 0.006, 2, BOT.bekken, BOT.bekken, 1, true],
+      ...(jas && jas.snit === 'bomber' ? [[H0 - 0.068 * s + 0.04, 0.166 * Math.max(Z.taille * 1.02, Z.heup * 0.98) + 0.01, 0.117 * Dz.taille + 0.008, 0.005, 2, BOT.bekken, BOT.bekken, 1, true]] : []),
       [T(0.15), 0.152 * Z.taille * (1 - 0.05 * v), 0.105 * Dz.taille, 0.0, 2.2, BOT.bekken, BOT.romp, 0.55, true],
       [T(0.42), 0.163 * Z.borst, 0.112 * Dz.borst + 0.012 * v, -0.008 - 0.012 * v, 2.3, BOT.romp, BOT.romp, 1, fijn],
       [T(0.62), 0.178 * Z.borst, 0.118 * Dz.borst + 0.022 * v, -0.014 - 0.02 * v, 2.4, BOT.romp, BOT.romp, 1, true],
-      [T(0.82), 0.203 * Z.schouder, 0.1 * Dz.borst, -0.004, 2.9, BOT.romp, BOT.romp, 1, true],
-      [T(0.95), 0.152 * Z.schouder, 0.076, 0.008, 2.6, BOT.romp, BOT.romp, 1, true],
+      [T(0.82), 0.186 * Z.schouder, 0.1 * Dz.borst, -0.004, 2.4, BOT.romp, BOT.romp, 1, true],
+      [T(0.95), 0.138 * Z.schouder, 0.074, 0.008, 2.2, BOT.romp, BOT.romp, 1, true],
     ].filter(r => r[8]);
     const rs = ringen.map(([y, rx, rz, cz, p, b1, b2, w], ri) => ring(B, [0, y, cz], X, Zas, rx, rz, nR, {
       p, fase: Math.PI / nR,
@@ -127,15 +128,33 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
         if (Math.abs(cx) > 0.92) toon *= 0.9;                               // zijnaad
         if (v > 0 && ri === ringen.length - 4 && cy < -0.5) toon *= 0.86;  // schaduw onder de borst
         if (leer && hoogte > 0.45 && hoogte < 0.8 && cy < -0.3 && cx < 0) toon *= 1.16;   // glans op leer (lichtkant)
-        if (jas && jas.snit === 'bomber' && ri === 0 + (lj ? 2 : 0)) toon *= 0.72;   // boord
+        if (jas && jas.snit === 'bomber' && ri <= 1 + (lj ? 2 : 0)) toon *= ri === (lj ? 2 : 0) ? 0.7 : 0.78;   // boord: een band van 4 cm
         let d = romD;
         const voor = Math.abs(t - (TAU + VOOR)) < 1e-6 ? 0 : Math.abs(((t - VOOR + Math.PI) % TAU + TAU) % TAU - Math.PI);
-        if (open && voor < open + (jas.snit === 'colbert' ? hoogte * 0.5 : 0) && (jas.snit !== 'colbert' || hoogte > 0.45)) { d = DEEL.boven; toon = 0.95 + 0.08 * hoogte; }
         if (hoodie && hoogte > 0.12 && hoogte < 0.36 && voor < 0.6) toon *= 0.85;   // buidelzak
         return [d, toon];
       },
     }));
     buis(B, rs, { boven: { p: [0, T(1.05), 0.012], deel: romD, toon: 0.8, bot: [BOT.romp, BOT.romp, 1] } });
+    // open jas: het shirt als eigen strook op de voorkant (scherpe randen), met een donkere rits- of revers-rand
+    if (open) {
+      const strook = (breedte, uit, deel, toonF, vast, tot = 0.97) => {
+        let vorige = null;
+        for (const r of ringen) {
+          const [y, rx, rz, cz, p] = r, h = klem((y - H0) / (H1 - H0));
+          if (h > tot) break;
+          const w = typeof breedte === 'function' ? breedte(h) : breedte;
+          const zx = q => cz - rz * Math.pow(1 - Math.pow(Math.min(0.98, Math.abs(q) / rx), p), 1 / p) - uit;
+          const b = r[0] < H0 - 0.02 ? BOT.bekken : BOT.romp;
+          const a0 = B.v(-w, y, zx(-w), deel, toonF * (0.9 + 0.12 * h), b, b, 1, vast), a1 = B.v(w, y, zx(w), deel, toonF * (0.9 + 0.12 * h), b, b, 1, vast);
+          if (vorige) { const ip = [0, y, cz]; B.tri(vorige[0], vorige[1], a1, ...ip); B.tri(vorige[0], a1, a0, ...ip); }
+          vorige = [a0, a1];
+        }
+      };
+      const colbert = jas.snit === 'colbert';
+      strook(colbert ? h => 0.012 + 0.07 * klem((h - 0.35) / 0.6) : 0.046, 0.003, DEEL.boven, 1, null);
+      if (!colbert) strook(0.004, 0.0045, DEEL.vast, 1, leer ? [0.6, 0.58, 0.55] : [0.03, 0.03, 0.035]);     // rits
+    }
     // kraag van de jas
     if (mouwJas) {
       const c0 = ring(B, [0, T(0.95), 0.02], X, Zas, 0.088, 0.078, nS, { bot: [BOT.romp, BOT.romp, 1], kl: fn(DEEL.jas, 0.86) });
@@ -230,8 +249,8 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
       : [lerp(E[0], W[0], a - 1), lerp(E[1], W[1], a - 1), lerp(E[2], W[2], a - 1)];
     // [a (0..1 boven, 1..2 onder), rx, rz, b1, b2, w, fijn]
     let lijst = [
-      [-0.13, 0.056, 0.064, ba, BOT.romp, 0.8, true],
-      [0.12, 0.061, 0.061, ba, ba, 1, true],
+      [-0.1, 0.05, 0.058, ba, BOT.romp, 0.8, true],
+      [0.1, 0.06, 0.06, ba, ba, 1, true],
       [0.45, 0.051, 0.054, ba, ba, 1, fijn],
       [0.85, 0.045, 0.047, ba, ba, 1, true],
       [1.0, 0.042, 0.045, ba, oa, 0.5, fijn],
@@ -268,6 +287,9 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
       }
       const ri = maak(r, isMouw); ri.mouw = isMouw; rs.push(ri);
     }
+    // schouderkop: een koepel naar de nek toe, zodat de schouder rond is en niet open
+    const top = rs[0], sk = mouwTot >= 0 ? mouwD : DEEL.huid;
+    kap(B, top, [S[0] - f * 0.03, S[1] + 0.085, S[2]], sk, 0.98, [BOT.romp, ba, 0.6]);
     buis(B, rs);
     // horloge om de linkerpols
     if (kl.horloge && f < 0 && fijn) {
@@ -282,10 +304,10 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
     {
       const hl = 0.19 * s * (1 - 0.07 * v), hs = (0.96 + 0.06 * (ZL - 1)) * (1 - 0.06 * v);
       const hand = [
-        [0.0, 0.024, 0.033, 0.003, 0, hb, oa, 0.75, true],
-        [0.24, 0.028, 0.045, -0.002, 0, hb, hb, 1, fijn],
-        [0.5, 0.025, 0.046, -0.006, 0, hb, hb, 1, fijn],
-        [0.74, 0.02, 0.04, -0.016, -0.004, hb, hb, 1, true],
+        [0.0, 0.026, 0.036, 0.003, 0, hb, oa, 0.75, true],
+        [0.24, 0.031, 0.05, -0.002, 0, hb, hb, 1, fijn],
+        [0.5, 0.028, 0.051, -0.006, 0, hb, hb, 1, fijn],
+        [0.74, 0.023, 0.044, -0.016, -0.004, hb, hb, 1, true],
       ].filter(r => r[8]).map(([t, rx, rz, cz, inx, b1, b2, w]) =>
         ring(B, [W[0] + f * inx, W[1] - 0.005 - t * hl, W[2] + cz], X, Zas, rx * hs, rz * hs, fijn ? 8 : 6, { bot: [b1, b2, w], kl: (q, cx) => [DEEL.huid, cx * f < -0.5 ? 0.86 : 0.97] }));
       buis(B, hand, { boven: { p: [W[0] - f * 0.006, W[1] - 0.005 - hl * 0.95, W[2] - 0.026], deel: DEEL.huid, toon: 0.9, bot: [hb, hb, 1] } });

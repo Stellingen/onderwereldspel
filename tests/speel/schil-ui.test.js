@@ -87,7 +87,8 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
       assert.equal(uit.thema, thema === 'dag' ? 'dag' : null, 'thema volgt het toestel (S.inst.thema = auto)');
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
       assert.match(uit.zwart, /^€ \d/, 'contant geld uit OW.geld');
-      assert.match(uit.doel, /^Word Straatschoffie nog \d+ XP$/);
+      // een nieuw account met personage krijgt eerst de opdrachten van Mo (M1-24, prioriteit mo); daarna het volgende doel
+      assert.match(uit.doel, /^(Word Straatschoffie nog \d+ XP|.+ Opdracht van Mo)$/);
       assert.match(uit.hudNaam, /^Contant, zwart geld: € \d/, 'de naam begint met wat er staat, met de uitleg ervoor in .vh');
       // de zichtbare plek: tabbalk op de telefoon, zijbalk op de computer
       assert.equal(await page.locator(breed < 1024 ? '.tabbalk' : '.zijbalk').isVisible(), true);
@@ -204,7 +205,7 @@ test('een venster houdt de focus vast en geeft hem terug aan de knop die het ope
   for (const breed of [390, 1440]) {
     const { context, page, fouten } = await open({ breed });
     try {
-      await page.locator('.hud__bel').focus();
+      await page.locator('.hud__bel[data-actie="schil-postvak"]').focus();
       await page.keyboard.press('Enter');
       await page.waitForSelector('dialog[open]');
       let st = await page.evaluate(() => ({ modal: !!document.querySelector('dialog:modal'), binnen: !!document.activeElement.closest('dialog'),
@@ -286,7 +287,7 @@ test('melding onderin, voorgelezen en in het postvak; bajes als toestand van de 
     await knop.click();
     await page.locator('.melding').waitFor({ state: 'detached' });
     // in het postvak; na sluiten gelezen
-    await page.locator('.hud__bel').click();
+    await page.locator('.hud__bel[data-actie="schil-postvak"]').click();
     await page.locator('dialog .rij.is-nieuw', { hasText: 'Opgehaald' }).waitFor();
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('[data-s="badge"]').hidden);

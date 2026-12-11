@@ -7,7 +7,9 @@
 //   POST /api/persoon               {persoon, straatnaam, naam_auto, opdracht} → {rev, stand, straatnaam, gratis_tot,
 //                                   gekozen_naam, eerste_dag}. 422 bij een ongeldig personage (met de fouten) of een
 //                                   straatnaam die niet mag (met voorstellen), 409 als hij bezet is (met voorstellen),
-//                                   403 na de 24 uur gratis veranderen. Alleen vanaf het actieve apparaat.
+//                                   403 te_laat voor een ander uiterlijk na de 24 uur gratis veranderen, 403 naam_te_vroeg
+//                                   (met vanaf) voor een andere straatnaam binnen 30 dagen na de vorige wissel.
+//                                   Alleen vanaf het actieve apparaat.
 // Elk antwoord heeft X-OW-Tijd (servertijd; ctx.klok() als die er is).
 
 const express = require('express');

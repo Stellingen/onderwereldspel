@@ -3,7 +3,7 @@
  * Elke cover is een SVG van 320 × 200, gemaakt uit de dingen van het spel zelf (geen icoon, geen foto, geen emoji, geen
  * extern beeld). Stijl van het spel (ontwerp 03 §2.5): licht van linksboven, elk voorwerp een lichte en een donkere tint,
  * een harde slagschaduw naar rechtsonder in twee tinten (kern en rand), omtrek in de donkerste toon van de eigen kleur.
- * Geen filters, geen vervaging. De naam staat niet in het beeld (die staat eronder, leesbaar en vertaalbaar).
+ * Geen vervaging. De naam staat niet in het beeld (die staat eronder, leesbaar en vertaalbaar).
  *
  *   OW.casino.covers.svg(id)          de SVG-tekst (320 × 200)
  *   OW.casino.covers.url(id, 'mini')  data-url voor <img>; 'mini' is een vierkante uitsnede rond het onderwerp (72 × 72)

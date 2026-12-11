@@ -188,11 +188,12 @@ test('alle houdingen en cycli tekenen zonder fout in voor, zij en achter', () =>
 });
 
 test('ankers: vaste namen, elk een eindig punt, in elk aanzicht en elke houding', () => {
-  assert.deepEqual(L.ANKERS, ['kruin', 'nek', 'schouder', 'elleboog', 'pols', 'heup', 'knie', 'enkel']);
+  // de eerste acht liggen vast sinds M3-04; borst, voorhoofd en hand zijn erbij gekomen voor blikvangers (ketting, zonnebril, tas)
+  assert.deepEqual(L.ANKERS, ['kruin', 'nek', 'schouder', 'elleboog', 'pols', 'heup', 'knie', 'enkel', 'borst', 'voorhoofd', 'hand']);
   for (const kant of L.KANTEN) for (const houding of HOUDINGEN.concat(['lopen', 'rennen'])) {
     const a = L.lijst(P.VOORBEELDEN[2], { kant, houding, fase: 3 }).anker;
     for (const n of L.ANKERS) {
-      for (const q of ['kruin', 'nek'].includes(n) ? [a[n]] : [a[n].l, a[n].r]) assert.ok(q && q.length === 3 && q.every(Number.isFinite), kant + ' ' + houding + ' ' + n);
+      for (const q of ['kruin', 'nek', 'borst', 'voorhoofd'].includes(n) ? [a[n]] : [a[n].l, a[n].r]) assert.ok(q && q.length === 3 && q.every(Number.isFinite), kant + ' ' + houding + ' ' + n);
     }
     assert.ok(a.kruin[1] < a.nek[1] && a.nek[1] < a.heup.l[1] && a.knie.l[1] < a.enkel.l[1], kant + ' ' + houding);
   }
@@ -201,11 +202,11 @@ test('ankers: vaste namen, elk een eindig punt, in elk aanzicht en elke houding'
   assert.ok(v.schouder.l[0] > v.schouder.r[0] && ac.schouder.l[0] < ac.schouder.r[0]);
 });
 
-test('verhoudingen: ongeveer 6,5 hoofden; vier bouwen verschillen in schouders, taille en heup', () => {
+test('verhoudingen: krachtig (hoofd 12% groter, ongeveer 6 hoofden); vier bouwen verschillen in schouders, taille en heup', () => {
   for (const figuur of ['m', 'v']) {
     const k = L.kader(P.maak({ figuur, bouw: 'gemiddeld', lengte: 2 }), { houding: 'recht' });
-    const hoofden = (k.vloer - k.yKruin) / 52;
-    assert.ok(hoofden > 6.2 && hoofden < 6.8, figuur + ': ' + hoofden.toFixed(2) + ' hoofden');
+    const hoofden = (k.vloer - k.anker.kruin[1]) / (52 * k.HS);
+    assert.ok(hoofden > 5.8 && hoofden < 6.5, figuur + ': ' + hoofden.toFixed(2) + ' hoofden');
     const bouw = ['smal', 'gemiddeld', 'stevig', 'breed'].map((b) => L.kader(P.maak({ figuur, bouw: b }), { houding: 'recht' }));
     for (let i = 1; i < 4; i++) assert.ok(bouw[i].SW > bouw[i - 1].SW && bouw[i].WW > bouw[i - 1].WW && bouw[i].HW > bouw[i - 1].HW, figuur + ' bouw ' + i);
   }

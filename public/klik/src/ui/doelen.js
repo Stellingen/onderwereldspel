@@ -204,9 +204,8 @@
         <div class="meter__rij doel__stand"><span>${stand(x, v, x.n)}</span><b class="doel__pct">${Math.round(100 * v / Math.max(1, x.n))}%</b></div>
         ${meter(v, x.n, { label: stand(x, v, x.n) })}
         ${x.alt && !x.af ? h`<p class="doel__ander">${t.ander(getal(x.alt.voortgang || 0), getal(x.alt.n))}</p>` : ''}
-        ${beloningChips(x.beloning)}
+        <div class="doel__onder">${beloningChips(x.beloning)}<div class="doel__actie">${actie}</div></div>
       </div>
-      <div class="doel__actie">${actie}</div>
       ${munten()}
     </li>`;
   }
@@ -324,10 +323,9 @@
         <span class="doel__soort">${x.opdrachtgever}</span>
         <b class="doel__titel">${x.naam}</b>
         <ul class="contract__delen" role="list">${x.delen.map((dl, i) => h`<li data-k="${i}"><div class="meter__rij"><span>${dl.tekst}</span>${o.aanbod ? '' : h`<b>${getal(Math.min(+dl.voortgang || 0, dl.n))}/${getal(dl.n)}</b>`}</div>${o.aanbod ? '' : meter(Math.min(+dl.voortgang || 0, dl.n), dl.n, { klasse: 'meter--dun meter--messing', label: dl.tekst })}</li>`)}</ul>
-        ${beloningChips(x.beloning)}
         ${status ? h`<p class="contract__status">${status}</p>` : ''}
+        <div class="doel__onder">${beloningChips(x.beloning)}<div class="doel__actie">${actie}</div></div>
       </div>
-      <div class="doel__actie">${actie}</div>
       ${munten()}
     </li>`;
   }

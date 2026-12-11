@@ -162,20 +162,22 @@
     voorTimer = setTimeout(function stap() {
       if (!st || !st.d || !st.pop) return;
       if (performance.now() - laatsteTik < 400) { voorTimer = setTimeout(stap, 400); return; }
-      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 16);
+      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 40);
       for (const b of knoppen) {
-        const [bron, id, variant] = b.dataset.arg.split('|');
-        const s2 = stuk(id);
-        if (!s2) continue;
-        const z = zichtbaar(aanNu(), toonNu(), { bron, plek: s2.plek, w: { id, variant } });
-        const aan = tekenAan(z);
-        const sl = specNu().sleutel + '|midden|' + (aan ? JSON.stringify(aan) : '-');
-        if (LIJSTEN.has(sl)) continue;
-        lijstVoor(z, 'midden');
-        voorTimer = (w.requestIdleCallback || setTimeout)(stap, { timeout: 600 });
-        return;
+        if (bereid(b.dataset.arg)) { voorTimer = (w.requestIdleCallback || setTimeout)(stap, { timeout: 600 }); return; }
       }
     }, 300);
+  }
+  // de lijst voor één kaart klaarzetten; true als er iets gemaakt is
+  function bereid(arg) {
+    const [bron, id, variant] = String(arg).split('|');
+    const s2 = stuk(id);
+    if (!s2 || !st || !st.d) return false;
+    const z = zichtbaar(aanNu(), toonNu(), { bron, plek: s2.plek, w: { id, variant } });
+    const aan = tekenAan(z);
+    if (LIJSTEN.has(specNu().sleutel + '|midden|' + (aan ? JSON.stringify(aan) : '-'))) return false;
+    lijstVoor(z, 'midden');
+    return true;
   }
 
   function tekenPop(lod) {
@@ -255,7 +257,7 @@
   const variantNaam = (s, v) => { const x = s.varianten.find(y => y.id === v); return x ? x.naam : v; };
 
   function slotHtml(plek) {
-    const t = TX(), C = CAT();
+    const t = TX();
     const aan = aanNu(), z = zichtbaar(aan, toonNu(), st.pas);
     const w2 = z[plek], s = w2 ? stuk(w2.id) : null;
     const f = fx(metPas(aan, st.pas));
@@ -263,7 +265,6 @@
     const pas = st.pas && st.pas.plek === plek;
     const verborgenT = toonNu()[plek] === false && !pas;
     const label = t.plekken[plek] + ': ' + (s ? s.naam : verborgenT ? t.verbergen : t.leegPlek);
-    void C;
     return h`<button type="button" class="uit-slot${s ? ' uit-slot--vol uit-slot--' + ZELD_KLASSE[s.zeldzaamheid] : ''}${pas ? ' is-pas' : ''}${bedekt ? ' is-bedekt' : ''}"
       data-actie="uit-plek" data-arg="${plek}" aria-pressed="${st.plek === plek ? 'true' : 'false'}" aria-label="${label}" title="${label}">
       ${s ? staal(s.id, w2.variant, plek) : h`<span class="uit-staal uit-staal--leeg" aria-hidden="true">${ico(ICO[plek], 'ico uit-staal__ico')}</span>`}
@@ -334,6 +335,7 @@
         ${b && !draagt ? h`<p class="uit-verkoop"><button type="button" class="link" data-actie="uit-verkoop">${t.verkopen(euro(b.terug, 'bezit'))}</button>
           <span class="kleur-2">${b.volTot && b.volTot > nu() ? t.verkopenVol(OW.tijd.klok(b.volTot)) : t.verkopenKwart}</span></p>` : ''}`;
     }
+    if (pas.net) knoppen = h`<p class="uit-net">${ico('vink', 'ico ico--s')}<span>${t.gekochtZin}</span></p>${knoppen}`;
     const titel = s ? s.naam : t.uittrekken(oud ? oud.naam : t.plekken[pas.plek]);
     const sub = s ? (oud && oud.id !== s.id ? t.inPlaatsVan(oud.naam) : oud ? t.jeDraagt : t.legePlek) : '';
     return h`<section class="kaart uit-pas" aria-labelledby="uit-pas-titel">
@@ -362,13 +364,11 @@
     const f = fx(aan);
     const fp = st.pas ? fx(metPas(aan, st.pas)) : null;
     const rijen = C.EFFECTEN.filter(k => f.plus[k] || f.min[k] || (fp && (fp.plus[k] || fp.min[k])));
-    const n = Object.keys(aan).filter(p => aan[p]).length;
     const uitN = f.uit ? f.telt.reduce((s, id) => s + (C.STIJLEN[C.PER_ID[id].stijl].uit === f.uit ? (C.TELT_ALS[id] || 1) : 0), 0) : 0;
     const past = C.KLUSSOORTEN.filter(s => f.uit && C.UITSTRALING[f.uit].past.includes(s));
     const niet = C.KLUSSOORTEN.filter(s => f.uit && C.UITSTRALING[f.uit].niet.includes(s));
     const sets = Object.keys(f.sets).filter(s => f.sets[s] >= 2).sort((a, b) => f.sets[b] - f.sets[a]);
     const teltVanaf = st.d.kast.teltVanaf;
-    void n;
     return h`<section class="kaart uit-totaal" aria-labelledby="uit-totaal-titel">
       <div class="kaart__kop"><div><h2 class="kaart__titel" id="uit-totaal-titel">${t.totaalTitel}</h2>
         <p class="kaart__sub">${teltVanaf > nu() ? h`${ico('klok', 'ico ico--s')} ${t.teltNog} ${OW.tot(teltVanaf)}` : t.teltWel}</p></div></div>
@@ -582,6 +582,13 @@
         const c = root.querySelector('[data-pop]');
         if (c && c !== st.pop) {
           st.pop = c; zetMaat(); tekenPop('hoog');
+          // op het element van deze pagina, zodat de luisteraars met de pagina verdwijnen
+          const el = c.closest('.uit');
+          if (el) {
+            el.addEventListener('pointerover', klaar, { passive: true });
+            el.addEventListener('pointerdown', klaar, { passive: true });
+            el.addEventListener('focusin', klaar);
+          }
           if (!mq && w.matchMedia) {
             mq = w.matchMedia('(min-width: 1024px)');
             const wissel = () => { if (mijn !== st || !c.isConnected) { mq.removeEventListener('change', wissel); return; } zetMaat(); tekenPop('hoog'); };
@@ -590,6 +597,8 @@
         }
       }
 
+      // aanwijzen of indrukken van een kaart: de tekening alvast klaarzetten, zodat de tik alleen nog hoeft te tekenen
+      const klaar = e => { const b = e.target.closest && e.target.closest('.uit-stuk[data-arg]'); if (b && mijn === st) bereid(b.dataset.arg); };
       // ---------------------------------------------------------------- acties
       p.actie('uit-opnieuw', () => haal());
       p.actie('uit-tab', arg => {
@@ -657,10 +666,12 @@
         const r = st.d.winkels.find(x => x.id === st.pas.winkel);
         const munt = r && r.munten.includes(st.munt) ? st.munt : 'bank';
         const d = await stuur('/api/uitrusting/koop', { stuk: st.pas.w.id, variant: st.pas.w.variant, winkel: st.pas.winkel, munt });
-        const t = TX();
-        if (d && d.gekocht) OW.meld({ soort: 'winst', titel: t.gekocht(stuk(d.gekocht.stuk).naam), tekst: t.gekochtZin, ico: 'hanger' });
-        // wat je kocht, past je nog steeds: nu als stuk uit je kast, klaar om aan te trekken
-        if (st.pas && d && d.gekocht) st.pas = { bron: 'kast', plek: st.pas.plek, w: st.pas.w };
+        // Wat je kocht, pas je nog steeds: nu als stuk uit je kast, klaar om aan te trekken. De bevestiging staat in het
+        // vak zelf (een melding onderin zou op de telefoon precies over de knop Aantrekken vallen); de schermlezer hoort hem.
+        if (st.pas && d && d.gekocht) {
+          st.pas = { bron: 'kast', plek: st.pas.plek, w: st.pas.w, net: true };
+          if (OW.zeg) OW.zeg(TX().gekocht(stuk(d.gekocht.stuk).naam));
+        }
       });
       p.actie('uit-verkoop', async () => {
         if (!st.pas || !st.pas.w) return;

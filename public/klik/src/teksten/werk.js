@@ -80,6 +80,7 @@
       meldOpgehaald: function (bedrag) { return 'Opgehaald: ' + bedrag + ' op je bank'; },
       meldGestopt: function (bedrag) { return 'Gestopt: ' + bedrag + ' op je bank'; },
       lid: 'Plekken per lidmaatschap',
+      lidRijKort: 'Tegelijk',
       lidZin: 'Een dienst duurt voor iedereen even lang en betaalt hetzelfde. Met meer plekken werk je twee baantjes tegelijk, binnen hetzelfde maximum per dag.',
       lidRij: function (naam, n) { return naam + ': ' + n + (n === 1 ? ' baantje' : ' baantjes') + ' tegelijk'; }
     }),
@@ -125,6 +126,7 @@
       ondergedoken: 'Je bent ondergedoken. Dealen kan weer over',
       geenVoorraad: function (naam) { return 'Koop eerst ' + naam.toLowerCase() + ' in bij de groothandel.'; },
       lid: 'Wachttijd na een ronde',
+      lidRijKort: 'Na een ronde',
       meldGekocht: function (n, naam, bedrag) { return n + ' × ' + naam.toLowerCase() + ' gekocht voor ' + bedrag; },
       meldTerug: function (n, bedrag) { return n + ' teruggebracht voor ' + bedrag; },
       meldVerkocht: function (bedrag, buurt) { return 'Verkocht in ' + buurt + ': ' + bedrag; },

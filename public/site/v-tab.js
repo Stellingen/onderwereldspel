@@ -120,4 +120,9 @@ function telefoon(h, bron, onderschrift, cls) {
 }
 
 
-module.exports = { telefoon, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };
+// adres van een beeld in public/site/beeld/ met ?v=<hash>, of null als het (nog) niet bestaat
+function beeldUrl(naam) {
+  return fs.existsSync(path.join(__dirname, 'beeld', naam)) ? asset('/site/beeld/' + naam, path.join(__dirname, '..')) : null;
+}
+
+module.exports = { beeldUrl, telefoon, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };

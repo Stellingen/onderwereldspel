@@ -30,6 +30,7 @@ const vrij = poort => new Promise(r => { const s = net.connect({ port: poort, ho
 const VAN_ONS = /geld|gb-|gbe-|bank|beurs|bedragblad|grafiek/i;
 
 async function speler({ xp = 48000, bank = 0, zwart = 0 } = {}) {
+  assert.ok(!srv.gestopt(), 'server draait nog: ' + srv.uitvoer().slice(-800));
   const ctx = await browser.newContext();
   const naam = `Geld_${crypto.randomBytes(4).toString('hex')}`;
   const r = await ctx.request.post(URL + '/api/registreer', { headers: { Origin: URL, 'X-OW': '1' }, data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1990 } });
@@ -68,7 +69,7 @@ test.before(async () => {
   const nu = Date.now();
   await markt.tik(db, nu - 864e5);
   await markt.tik(db, nu);
-  let poort = 3260 + (process.pid % 60);
+  let poort = 3281 + (process.pid % 15);
   while (!(await vrij(poort))) poort++;
   srv = await startServer({ poort, env: Object.assign({ NODE_ENV: 'test', OW_TEST: '1', OW_DEV: '0', OW_BETAAL: 'nep',
     OW_DB_SOCKET: SOCKET, OW_DB_GEBRUIKER: GEBRUIKER, OW_DB_NAAM: DB }, geheimenEnv()), wachtMs: 30000 });
@@ -218,9 +219,9 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
     await page.waitForSelector('[data-actie="bank-kluis-in"]');
     await page.click('[data-actie="bank-kluis-in"]');
     await page.click('[data-snel="1"]');
-    assert.equal(await tekst(page, '.bedragblad__knop'), 'Leg € 5.000 weg');
+    assert.equal(await tekst(page, '.bedragblad__knop'), 'Leg € 5.100 weg');
     await page.click('.bedragblad__knop');
-    await page.waitForFunction(() => T.tegoed.kluis === 500000 && T.tegoed.zwart === 0);
+    await page.waitForFunction(() => T.tegoed.kluis === 510000 && T.tegoed.zwart === 0);
 
     // Ome Sjors: altijd een tweede stap met wat er gebeurt als je niet betaalt
     await page.click('[data-actie="bank-leen"][data-arg="woeker"]');
@@ -322,11 +323,8 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     await page.waitForSelector('dialog.blad--midden');
     assert.match(await tekst(page, 'dialog.blad--midden .blad__uitleg'), /^De koers is nu € [\d.,]+\. Toch kopen\?$/);
     await page.click('dialog.blad--midden [data-knop="0"]');
-    await page.waitForFunction(() => /gekocht|lukte|niet/i.test(document.getElementById('meldingen').textContent));
-    await page.waitForTimeout(1500);
-    console.log('# pos', await page.evaluate(() => document.querySelector('.beurs-kolom .beurs-positie').outerHTML + JSON.stringify(OW.beurs.posities())));
     await page.waitForFunction(() => document.querySelector('.beurs-kolom .beurs-positie .stat__getal') && !document.querySelector('.beurs-kolom .bezig-chip'));
-    await page.waitForFunction(() => /Staatsobligatie NL gekocht voor € 1\.000/.test(document.getElementById('meldingen').textContent));
+    await page.waitForFunction(() => /Staatsobligatie NL gekocht voor €\s1\.000/.test(document.getElementById('meldingen').textContent));
     assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM markt_positie WHERE account_id = ? AND fonds_id = 'OBL'", [id]))[0].n), 1);
     assert.equal(await page.evaluate(() => T.tegoed.bank), 10000000 - 100000);
     // Mijn telt 1; alles verkopen

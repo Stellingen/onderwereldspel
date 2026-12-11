@@ -4,7 +4,7 @@
 //     lidmaatschap; geen consolefout, geen zijwaarts scrollen op 390 en 1440 px in Nacht en Dag;
 //  2. een training starten: de plek telt af, de knoppen zeggen dat je plekken vol zijn en tot wanneer;
 //  3. een opkikker boven het dagmaximum zegt waarom het niet kan, een opkikker die past werkt;
-//  4. Jij: de zes onderdelen met een statusregel, zoeken filtert; het energieblad toont de opkikkers.
+//  4. het energieblad toont de opkikkers (de pagina Jij zelf: tests/speel/pagina-jij.test.js, M2-20).
 // Teksten: zie tests/speel/pagina-bajes.test.js (zelfde aanvulling als de bundel ze nog niet heeft).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -156,18 +156,12 @@ test('een opkikker boven het dagmaximum zegt waarom het niet kan; een die past w
   } finally { await context.close(); }
 });
 
-test('Jij: zes onderdelen met een statusregel, zoeken filtert; het energieblad toont de opkikkers', async () => {
+// De pagina Jij zelf (zes onderdelen, zoeken) is van M2-20 en staat in tests/speel/pagina-jij.test.js; hier alleen het
+// energieblad, dat bij Trainen hoort.
+test('het energieblad uit de schil toont de opkikkers en gaat naar Trainen', async () => {
   const { staat } = await speler();
   const { context, page, fouten } = await open(staat, { pad: '/game/jij' });
   try {
-    await page.waitForSelector('.jij .rij');
-    const rijen = await page.$$eval('.jij .lijst:first-child .rij__titel', l => l.map(x => x.textContent));
-    assert.deepEqual(rijen, ['Uitrusting', 'Trainen en bijkomen', 'Familie', 'Ranglijst', 'Lidmaatschap', 'Profiel en instellingen']);
-    assert.match(await page.textContent('.jij'), /Je speelt gratis/);
-    await page.fill('#jij-zoek', 'kliniek');
-    await page.waitForFunction(() => [...document.querySelectorAll('.jij .rij__titel')].map(x => x.textContent).join('|') === 'Trainen en bijkomen');
-    await page.fill('#jij-zoek', 'xyzzy');
-    await page.waitForSelector('.jij .leeg');
     await page.click('.hud__energie');
     await page.waitForSelector('.blad--energie .tr-kikker');
     assert.equal(await page.$$eval('.blad--energie .tr-kikker', l => l.length), 4);

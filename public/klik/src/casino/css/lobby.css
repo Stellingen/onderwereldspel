@@ -40,7 +40,7 @@
 /* weinig spellen: brede kaart met een knop, zodat de strook niet leeg oogt */
 .jouw--breed{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);overflow:visible}
 .jouw__kaart{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2);padding-inline-end:var(--s-3);border-radius:var(--r-l);text-decoration:none;color:var(--tekst);
-  background:linear-gradient(100deg,color-mix(in oklab,var(--c-zaal-2) 85%,var(--vlak)),var(--vlak));
+  background:linear-gradient(100deg,var(--c-zaal-2),var(--c-zaal) 70%);
   box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 28%,transparent),4px 5px 0 rgb(0 0 0 / .25);transition:transform var(--d-druk) var(--e-std)}
 .jouw__kaart.is-druk{transform:scale(.98)}
 .jouw__kaart:focus-visible{outline:none;box-shadow:var(--focus)}
@@ -111,7 +111,7 @@ a.pil:active{transform:scale(.97)}
 .lobby__zij{display:none}
 .zijkaart{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak);box-shadow:0 0 0 1px var(--lijn),4px 5px 0 rgb(0 0 0 / .18)}
 .zijkaart__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2)}
-.zijkaart__groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
+.zijkaart .zijkaart__groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
 .zijkaart__sub{font-size:var(--t-s);color:var(--tekst-2)}
 .zijkaart p{font-size:var(--t-s);line-height:var(--l-s)}
 .zijkaart__rij{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:0}

@@ -87,7 +87,7 @@
 .mg-eind__pip{width:22px;height:22px;border-radius:6px;background:var(--vlak-3);display:grid;place-items:center;
   font:var(--g-kop) 13px/1 var(--f-tekst);color:var(--bg-diep)}
 .mg-eind__pip[data-soort="raak"]{background:var(--geld)}
-.mg-eind__pip[data-soort="precies"]{background:var(--geld);box-shadow:0 0 0 2px var(--messing-licht)}
+.mg-eind__pip[data-soort="precies"]{background:radial-gradient(var(--bg-diep) 0 3px,var(--geld) 3.5px)}
 .mg-eind__pip[data-soort="mis"]{background:var(--gezocht)}
 .mg-eind__buit{min-height:var(--l-2xl);font:var(--g-kop) var(--t-2xl)/var(--l-2xl) var(--f-kop);color:var(--geld);font-variant-numeric:tabular-nums}
 .mg-eind__buit:empty{display:none}

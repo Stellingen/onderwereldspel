@@ -34,6 +34,8 @@ export function lod1(b, m, info, metGevel = true) {
     b.laag(LAAG.dak);
     b.quad([w, yT + .3, -.1], [w, nok, d / 2], [0, nok, d / 2], [0, yT + .3, -.1], [0, .75, -.66], dak.clone().multiplyScalar(.84), dak.clone().multiplyScalar(1.06));
     b.quad([w, yT, d], [w, nok, d / 2], [0, nok, d / 2], [0, yT, d], [0, .75, .66], dak.clone().multiplyScalar(.76), dak.clone().multiplyScalar(.98));
+    // dakkapel als blok: van boven en van opzij blijft het dak herkenbaar
+    b.laag(LAAG.effen); b.kist(w / 2 - .7, yT + 1.0, 1.0, w / 2 + .7, yT + 2.45, 2.6, kleur('#d8d2c4'), 'pzny');
     b.laag(info.kleuren.wandLaag);
     b.tri([0, yT, 0], [0, nok, d / 2], [0, yT, d], [-1, 0, 0], zij, zij, zij); b.tri([w, yT, 0], [w, nok, d / 2], [w, yT, d], [1, 0, 0], zij, zij, zij);
   } else {

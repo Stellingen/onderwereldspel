@@ -78,7 +78,7 @@
     rust: {
       bekken: { x: 6, rol: 6, gier: -6 }, romp: { rol: -9, gier: 10, buig: -2.5 }, hoofd: { rol: 3, gier: -7, knik: 4 },
       stand: { voet: [-1, -1, 12, 0] }, vrij: { voet: [33, 10, 30, 0], knie: 1.8 },
-      arm: { stand: { hang: [-6, 13], el: 22, binnen: 20, hand: 'los' }, vrij: { hang: [8, 15], el: 30, binnen: 26, hand: 'los' } },
+      arm: { stand: { hang: [-6, 16], el: 26, binnen: 30, hand: 'los' }, vrij: { hang: [8, 19], el: 34, binnen: 38, hand: 'los' } },
     },
     // Handen in de zakken: ellebogen iets naar achteren en opzij, schouders een tikje op.
     zakken: {

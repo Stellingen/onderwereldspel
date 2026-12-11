@@ -1,6 +1,6 @@
 'use strict';
 // M3-07 in de browser: Jij › Uitrusting (ontwerp 06 §6.7 en §6.8, 03 §4.7).
-// Eigen server op poort 3288 met een eigen tijdelijke database (ow_uitr_...), niet de gedeelde testserver.
+// Eigen server op poort 3373 met een eigen tijdelijke database (ow_uitr_...), niet de gedeelde testserver.
 //  1. de paskamer staat op 390 en 1440 in Nacht en Dag zonder zijwaarts scrollen en zonder consolefout: pop, 12 plekken,
 //     wat je outfit doet, outfits, tabs;
 //  2. een tik op een stuk in de winkel past het meteen: de pop is binnen 50 ms opnieuw getekend en ziet er anders uit,
@@ -26,7 +26,7 @@ const Persoon = require('../../gedeeld/persoon/persoon');
 const C = require('../../gedeeld/persoon/catalogus');
 const rooster = require('../../server/lib/rooster');
 
-const POORT = 3288;
+const POORT = 3373;
 const ROOT = path.join(__dirname, '..', '..');
 // bestanden die (nog) in geen bundel zitten maar die deze pagina nodig heeft: achter `kern` plakken zolang dat zo is
 const BUNDELS = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'klik', 'bundels.json'), 'utf8')));
@@ -88,7 +88,8 @@ test.before(async () => {
   tdb = await tijdelijkeDb('uitr');
   await M.migreer(tdb.pool);
   db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: tdb.naam, naam: tdb.naam }, null, { connectionLimit: 3 });
-  srv = await startServer({ poort: POORT, wachtMs: 60000, env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_TEST: '1', OW_LOG_STIL: '1' }) });
+  srv = await startServer({ poort: POORT, wachtMs: 60000, env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_TEST: '1' }) });
+  if (srv.gestopt() || !/"server luistert"/.test(srv.uitvoer())) throw new Error('server start niet: ' + srv.uitvoer().slice(-1500));
   URL = srv.url;
   browser = await chromium.launch();
 });
@@ -120,7 +121,7 @@ test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 12 plekken, effect, outfi
       }));
       assert.equal(uit.h1, 'Uitrusting');
       assert.equal(uit.slots, 12);
-      assert.ok(uit.pop[0] > 100 && uit.pop[1] >= (breed < 1024 ? 240 : 400), `pop groot in beeld: ${uit.pop}`);
+      assert.ok(uit.pop[0] > 100 && uit.pop[1] >= (breed < 1024 ? 220 : 440), `pop groot in beeld: ${uit.pop}`);
       assert.deepEqual(uit.tabs, ['Jouw kast', 'Winkels', 'Verzameling']);
       assert.equal(uit.totaal, 'Wat je outfit doet');
       assert.equal(uit.outfits, 2, 'gratis: 2 plaatsen');

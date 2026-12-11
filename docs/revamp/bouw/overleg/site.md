@@ -71,3 +71,13 @@ start in de nieuwe stijl; /contact (tekst), /spelregels, /privacy, /voorwaarden,
 /nieuws/<slug> uit de voet. Tests in tests/speel/site/ (start, spel, klussen, families, verhaalmodus, lidmaatschap, hulp,
 pixelstad, voet) groen op een eigen server. Open voor anderen: /account (M5-03), de uitzonderingen voor twee drieslagen in
 gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eindantwoord), het css-budget hierboven.
+
+## 11 december · M5-06 betalen: routes voor de lidmaatschapspagina, afrekenen en /account
+- `GET /api/betaal` → `{aan, fase, plannen:[{id, tier, soort, maanden, prijs_cent}], kan:{ok, code, tekst}, abonnement, herroepbaar:[…]}`.
+  Met `aan: false` (fase 0, de standaard) toon je geen koopknop.
+- `POST /api/betaal/koop {plan, direct: true}` → `{betaling, url}`; stuur de speler naar `url`. Weigeringen als `{fout, code}`:
+  `betalen_uit`, `te_jong`, `geen_email`, `direct`, `plan`, `al_abonnement`.
+- Terug van de provider: `/lidmaatschap/betaald?betaling=<id>` (pagina van de site-groep, graag maken) leest
+  `GET /api/betaal/status/<id>` → `{status: open|betaald|mislukt|verlopen|geannuleerd, tier, tot}` en ververst zolang `open`.
+- `/account` (M5-03): `POST /api/betaal/opzeggen`, `POST /api/betaal/doorgaan` (opzegging terugdraaien),
+  `GET /api/betaal/herroep/<id>` (bedrag vooraf) en `POST /api/betaal/herroepen {betaling}`.

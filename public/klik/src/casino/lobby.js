@@ -168,8 +168,8 @@
   });
 
   // ---------------------------------------------------------------- de lobby
-  let filter = 'alles';
-  try { filter = w.sessionStorage.getItem('ow_casino_filter') || 'alles'; } catch (e) { filter = 'alles'; }
+  let keus = 'alles';
+  try { keus = w.sessionStorage.getItem('ow_casino_filter') || 'alles'; } catch (e) { keus = 'alles'; }
 
   const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'bezit' }, o || {}));
   const procent = bp => (bp / 100).toLocaleString('nl-NL', { maximumFractionDigits: 2 }) + '%';
@@ -186,17 +186,18 @@
   function jouwSpellen() {
     const sp = C.speler || {};
     const loopt = new Set((C.open || []).map(r => r.spel));
+    const open = new Set((C.open || []).filter(r => r.status === 'open').map(r => r.spel));
     const lijst = [];
     const erbij = id => { if (IDS.includes(id) && id !== 'rad' && !lijst.includes(id)) lijst.push(id); };
     for (const id of loopt) erbij(id);
     for (const id of sp.favorieten || []) erbij(id);
     for (const id of C.recent()) erbij(id);
     for (const id of IDS) if (lijst.length < 4 && speelbaar(id)) erbij(id);
-    return { lijst: lijst.slice(0, 6), loopt };
+    return { lijst: lijst.slice(0, 6), loopt, open };
   }
 
   function strookHtml() {
-    const { lijst, loopt } = jouwSpellen();
+    const { lijst, loopt, open } = jouwSpellen();
     const fav = new Set((C.speler && C.speler.favorieten) || []);
     const breedte = lijst.length <= 2;
     const VAST = { roulette: 'Europees wiel, la partage', blackjack: 'Zes spellen, 3 tegen 2', suikerbaron: '8 gelijke overal', visdief: '20 lijnen, vissen vangen',
@@ -208,9 +209,9 @@
         const laatst = id === 'roulette' && C.voorkeur().roulette && Array.isArray(C.voorkeur().roulette.laatste) ? C.voorkeur().roulette.laatste[0] : null;
         return h`<li><a class="jouw__kaart" href="/game/casino/${id}" data-nav data-spel="${id}">
           <span class="jouw__beeld"><img src="${C.covers.url(id, 'mini')}" alt="" width="72" height="72" decoding="async">${loopt.has(id) ? h`<span class="jouw__stip" aria-hidden="true"></span>` : ''}</span>
-          <span class="jouw__tekst"><span class="jouw__titel">${s.naam}</span><span class="jouw__sub">${loopt.has(id) ? 'Je ronde loopt nog' : laatst != null ? `Laatst gevallen: ${laatst}` : VAST[id] || ''}</span>
+          <span class="jouw__tekst"><span class="jouw__titel">${s.naam}</span><span class="jouw__sub">${open.has(id) ? 'Je ronde loopt nog' : loopt.has(id) ? 'Je uitslag staat klaar' : laatst != null ? `Laatst gevallen: ${laatst}` : VAST[id] || ''}</span>
           <span class="jouw__sub">${rtpKort(s.rtp)} terug · grootste winst ${s.max}×</span></span>
-          <span class="jouw__speel">${loopt.has(id) ? 'Verder' : 'Spelen'}${ico('pijl-r', 'ico ico--s')}</span></a></li>`;
+          <span class="jouw__speel">${open.has(id) ? 'Verder' : loopt.has(id) ? 'Bekijken' : 'Spelen'}${ico('pijl-r', 'ico ico--s')}</span></a></li>`;
       })}</ul></section>`;
     return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
       <ul class="jouw" role="list">${lijst.map(id => {
@@ -237,9 +238,10 @@
   function tegelHtml(id) {
     const s = info(id);
     const open = speelbaar(id);
-    const loopt = (C.open || []).some(r => r.spel === id);
+    const lopend = (C.open || []).filter(r => r.spel === id);
+    const loopt = lopend.length > 0, nogOpen = lopend.some(r => r.status === 'open');
     const fav = ((C.speler && C.speler.favorieten) || []).includes(id);
-    const chip = loopt ? h`<span class="chip chip--messing tegel__chip">Ronde loopt</span>`
+    const chip = loopt ? h`<span class="chip chip--messing tegel__chip">${nogOpen ? 'Ronde loopt' : 'Uitslag klaar'}</span>`
       : !open ? h`<span class="chip chip--slot tegel__chip">Binnenkort</span>` : '';
     const regel = id === 'rad' ? h`<span>Gratis, één draai per dag</span>`
       : h`<span>${rtpKort(s.rtp)} terug</span><span aria-hidden="true">·</span>${volHtml(s.vol)}`;
@@ -280,7 +282,7 @@
   }
 
   function lobbyHtml() {
-    const zichtbaar = IDS.filter(id => filter === 'alles' || info(id).groep === filter);
+    const zichtbaar = IDS.filter(id => keus === 'alles' || info(id).groep === keus);
     return h`<div class="lobby">
       <header class="lobby__sfeer"><img class="lobby__sfeerbeeld" src="${C.covers.url('sfeer')}" alt="" width="1600" height="400">
         <div class="lobby__titel"><h1 tabindex="-1">Casino Royaal</h1><p class="spelgeld">${REGEL}</p></div>
@@ -290,8 +292,8 @@
           ${strookHtml()}
           ${pillenHtml()}
           <div class="lobby__tabs" role="tablist" aria-label="Soort spel">${TABS.map(([id, naam]) => h`<button type="button" role="tab" class="lobby__tab" id="lt-${id}"
-            aria-selected="${id === filter ? 'true' : 'false'}" tabindex="${id === filter ? '0' : '-1'}" aria-controls="lobby-raster" data-filter="${id}">${naam}</button>`)}</div>
-          <ul class="lobby__raster" id="lobby-raster" role="list" aria-labelledby="lt-${filter}">${zichtbaar.map(tegelHtml)}</ul>
+            aria-selected="${id === keus ? 'true' : 'false'}" tabindex="${id === keus ? '0' : '-1'}" aria-controls="lobby-raster" data-groepkeus="${id}">${naam}</button>`)}</div>
+          <ul class="lobby__raster" id="lobby-raster" role="list" aria-labelledby="lt-${keus}">${zichtbaar.map(tegelHtml)}</ul>
           <p class="lobby__voet">Elk spel heeft een vaste terugbetaling, voor iedereen gelijk. Merk je dat spelen je meer kost dan plezier oplevert? Neem pauze of zet het casino uit onder <a class="link" href="/game/casino/grenzen" data-nav>Grenzen</a>. Praten over gokken kan op openovergokken.nl.</p>
         </div>
         ${zijHtml()}
@@ -323,7 +325,7 @@
     const sleutel = () => {
       const sp = C.speler;
       if (!sp) return 'wacht';
-      return [filter, JSON.stringify(sp.favorieten || []), sp.kaart, sp.punten, sp.rad && sp.rad.vandaag, sp.bevestigd, sp.open,
+      return [keus, JSON.stringify(sp.favorieten || []), sp.kaart, sp.punten, sp.rad && sp.rad.vandaag, sp.bevestigd, sp.open,
         sp.pauze_tot || 0, sp.uit, sp.vandaag ? sp.vandaag.netto + ':' + sp.vandaag.rondes : '', (C.open || []).map(r => r.spel).join(','),
         C.recent().join(',')].join('|');
     };
@@ -369,8 +371,8 @@
       if (a) { lang = null; return; }
       const u = e.target.closest('[data-uitleg]');
       if (u) { C.schil.uitleg(u.getAttribute('data-uitleg'), u); return; }
-      const t = e.target.closest('[data-filter]');
-      if (t) { zetFilter(t.getAttribute('data-filter'), false); return; }
+      const t = e.target.closest('[data-groepkeus]');
+      if (t) { zetFilter(t.getAttribute('data-groepkeus'), false); return; }
       if (e.target.closest('[data-lobby-meer]')) { meer(e.target.closest('[data-lobby-meer]')); return; }
       const b = e.target.closest('[data-lobby-bevestig]');
       if (b) {
@@ -383,7 +385,7 @@
       const t = e.target.closest('[role="tab"]');
       if (t && (e.code === 'ArrowRight' || e.code === 'ArrowLeft' || e.code === 'Home' || e.code === 'End')) {
         e.preventDefault();
-        const i = TABS.findIndex(x => x[0] === t.getAttribute('data-filter'));
+        const i = TABS.findIndex(x => x[0] === t.getAttribute('data-groepkeus'));
         const n = e.code === 'Home' ? 0 : e.code === 'End' ? TABS.length - 1 : (i + (e.code === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
         zetFilter(TABS[n][0], true);
         return;
@@ -392,11 +394,11 @@
       if (a && e.code === 'KeyF') { e.preventDefault(); favoriet(a.getAttribute('data-spel'), a); }
     };
     function zetFilter(f, focus) {
-      filter = f;
+      keus = f;
       try { w.sessionStorage.setItem('ow_casino_filter', f); } catch (e) { /* uit */ }
       OW.nuTekenen ? OW.nuTekenen() : OW.na(false);
       OW.ververs();
-      if (focus) { const t = doos.querySelector(`[data-filter="${f}"]`); if (t) t.focus(); }
+      if (focus) { const t = doos.querySelector(`[data-groepkeus="${f}"]`); if (t) t.focus(); }
     }
     function favoriet(id, el) {
       if (id === 'rad') return;

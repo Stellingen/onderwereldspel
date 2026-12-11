@@ -168,3 +168,23 @@ test('SVG blijft schoon: geen filter, mask of opacity op groepen, unieke ids', (
     assert.equal(new Set(ids).size, ids.length);
   }
 });
+
+test('opzij en van achteren: eigen profiel en achterhoofd voor elk kapsel, elke baard en elke hoofdbedekking', () => {
+  assert.equal(typeof GZ.hoofdZij, 'function'); assert.equal(typeof GZ.hoofdAchter, 'function');
+  assert.equal(typeof HR.tekenZij, 'function'); assert.equal(typeof HR.tekenAchter, 'function');
+  let n = 0;
+  for (const kapsel of KAPSELS) for (const textuur of P.KAPSELS[kapsel].texturen) for (const kant of ['zij', 'achter']) {
+    P.BAARDEN.forEach((baard, i) => {
+      const hb = [null].concat(P.HOOFDBEDEKKING)[i % 6];
+      const p = P.maak({ kapsel, textuur, baard, huid: Object.keys(P.HUID)[i], hoofdbedekking: hb ? { soort: hb, kleur: 'rood' } : null });
+      const l = L.lijst(p, { kant, beeld: 'hoofd', maat: [48, 96, 220][i % 3] });
+      gaaf(l, `${kant}/${kapsel}/${textuur}/${baard}/${hb}`);
+      // het profiel heeft een neus voorbij het voorhoofd: het hoofd steekt naar rechts uit
+      if (kant === 'zij') assert.ok(l.items.some((it) => it.laag === 'hoofd' && it.t === 'v'));
+      if (kapsel !== 'kaal' && !(hb && L.BEDEKT[hb])) assert.ok(l.items.some((it) => HAARLAGEN.has(it.laag)), `${kant}/${kapsel}/${hb}: geen haar`);
+      if (hb) assert.ok(l.items.some((it) => /^bedekking/.test(it.laag)), `${kant}/${hb} niet getekend`);
+      n++;
+    });
+  }
+  assert.ok(n > 1000);
+});

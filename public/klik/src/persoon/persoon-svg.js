@@ -62,6 +62,7 @@
       // 1 lichttint, 2 basis verschoven naar rechtsonder, 3 schaduwband, 4 randlicht, 5 verloop, 6 details
       if (it.hx || it.hy) s += `<use href="#${id}" fill="${k.h}"/><use href="#${id}" fill="${k.b}" transform="translate(${it.hx} ${it.hy})"/>`;
       else s += `<use href="#${id}" fill="${k.b}"/>`;
+      if (it.wr && k.w) s += `<path d="${it.d}${L.verschuif(it.d, it.wr, it.wr * 0.35)}" fill="${k.w}" fill-rule="evenodd"/>`;
       if (it.sx || it.sy) s += `<path d="${it.d}${L.verschuif(it.d, -it.sx, -it.sy)}" fill="${k.s}" fill-rule="evenodd"/>`;
       if (it.rw) s += `<path d="${it.d}${L.verschuif(it.d, -it.rw, -it.rw * 0.2)}" fill="${k.r}" fill-rule="evenodd"/>`;
       if (it.gl) s += `<use href="#${id}" fill="url(#${gl})"/>`;

@@ -132,6 +132,12 @@ test('toetsenbord: klus doen via de server, uitslag in het blad, schil bijgewerk
     const id = await page.evaluate(() => document.activeElement.getAttribute('data-arg'));
     await page.keyboard.press('Enter');
     await page.waitForSelector('dialog.blad--klus[open]');
+    // met een spel staat "Speel het spel" voorop (de knop heet dan Beginnen); kies met de pijltjes "Snel doen"
+    if (await page.$('dialog.blad--klus input[name="klus-keuze"]')) {
+      assert.ok(await tabNaar(page, 'dialog.blad--klus input[name="klus-keuze"]', 20), 'de keuze is met Tab te bereiken');
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(() => { const r = document.querySelector('dialog.blad--klus input[value="snel"]'); return r && r.checked; });
+    }
     assert.ok(await tabNaar(page, 'dialog.blad--klus [data-actie="klus-doe"]', 20), 'Doe de klus is met Tab te bereiken');
     assert.equal((await page.evaluate(() => document.activeElement.textContent.trim())), 'Doe de klus');
     const t0 = Date.now();

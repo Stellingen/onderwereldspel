@@ -16,6 +16,7 @@
   function toon(in_) {
     d.querySelectorAll('[data-uit]').forEach(function (e) { e.hidden = in_; });
     d.querySelectorAll('[data-in]').forEach(function (e) { e.hidden = !in_; });
+    d.documentElement.classList.toggle('is-in', !!in_);
   }
   function kopBijwerken() {
     if (!ingelogd()) { toon(false); return; }

@@ -45,9 +45,13 @@
 .werk-meer__pijl{transition:transform var(--d-snel) var(--e-std)}
 .werk-meer[open] .werk-meer__pijl{transform:rotate(90deg)}
 .werk-meer>p{font-size:var(--t-s);line-height:var(--l-s);margin-block-end:var(--s-2)}
-.werk-lid{margin-block-start:var(--s-2)}
+.werk-lid{margin-block-start:var(--s-2);border:0;background:transparent}
 .werk-lid .tabel{inline-size:100%;font-size:var(--t-s)}
-.werk-lid__kop{caption-side:top;text-align:start;display:flex;align-items:center;gap:6px;padding-block-end:var(--s-2);color:var(--tekst-2);font-size:var(--t-xs)}
+.werk-lid .tabel th,.werk-lid .tabel td{padding:8px 10px;white-space:normal}
+.werk-lid .tabel th small{display:block}
+.werk-lid__kop{caption-side:top;text-align:start;padding-block-end:var(--s-2);color:var(--tekst-2);font-size:var(--t-xs)}
+.werk-lid__kop .ico{vertical-align:-2px;margin-inline-end:6px}
+.werk-lid .tabel{border:1px solid var(--lijn);border-radius:var(--r-m);border-collapse:separate;border-spacing:0;overflow:hidden}
 .werk-lid th[scope="row"]{font-weight:var(--g-normal);color:var(--tekst-2)}
 .werk-lid .is-jij{color:var(--messing-tekst);font-weight:var(--g-half)}
 .werk-lid th small{font-weight:var(--g-normal);color:var(--tekst-3);font-size:var(--t-xs)}

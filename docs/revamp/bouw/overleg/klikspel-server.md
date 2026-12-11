@@ -67,3 +67,43 @@ De 20.000 casinorondes staan in `tests/lang/` (alleen `npm run test:alles`); `np
 - Klusnaam veranderd in `gedeeld/regels/misdaden.js`: `privejet` heet nu "Privéjet vol contant geld onderscheppen" (was "vol
   cash"; FEITEN §10 en site-check: "cash" wordt "contant"). Id, cijfers en rang blijven gelijk. De gouden tabel
   `tests/eenheid/tabellen/klussen.json` is op dezelfde naam bijgewerkt. Het bevroren verhaal (`public/js/data.js`) is niet aangeraakt.
+
+## 11 december · M5-06 betalen fase 1: plan en afspraken
+- Eigen bestanden: `server/lib/betaal/{index,plannen,nep,mollie,kern,herroep,vangnet}.js`, `server/routes/betaal.js`,
+  `server/db/migraties/060-betaal.sql` (constraints `m60_…`), `tests/server/betaal.test.js`. Eén regel in `server/app.js`:
+  `ctx.betaal = require('./lib/betaal').maak(ctx);` vlak voor het laden van de routes (auth.js en betaal.js delen hem).
+- `OW_BETAAL` = `uit` (standaard, fase 0) | `nep` (lokaal en test, nooit in productie: dan start de server niet) | `mollie`
+  (alleen met `OW_MOLLIE_SLEUTEL`; zonder valt hij terug op `uit` met een waarschuwing). Let op: `config.betaal` in
+  server/config.js heeft buiten productie nog `nep` als standaard; lib/betaal leest de variabele zelf en kiest `uit`.
+- Elke geslaagde betaling geeft precies één `lid_periode` via `lib/lid.js` `toekennen` (bron `los` of `abonnement`,
+  `bron_id` = betalingen.id; een unieke sleutel `m60_lp_betaling` bewaakt dat). Lidmaatschap boekt geen spelgeld.
+- Vangnet: `lib/betaal/vangnet.js` is een taak `{naam: 'betaal', elkeMs: 15 min, doe}`. VRAAG aan de integrator: één
+  bestand `server/taken/betaal.js` met `module.exports = require('../lib/betaal/vangnet');` (de planner laadt alleen die map).
+- Herroepen: `require('../lib/betaal/herroep').herroep(ctx, {betalingId, accountId, bron})` (zoals auth.js al aanroept);
+  gooit niet bij een weigering maar geeft `{ok:false, code, tekst}`.
+
+## 11 dec · servergaten van de paginabouwers (plan, afspraken, stand)
+Plan: acht kleine gaten dicht, elk met een test in `tests/server/gaten.test.js` (eigen app op poort 3386, database `ow_gaten_…`).
+Niet aangeraakt: klus.js, spel.js, verhaal.js, bron.js, boek.js, tijd.js en `lid.tier` (integrator).
+- **`GET /api/grootboek?van=&tot=&soort=&munt=&na=`** (nieuw `server/routes/grootboek.js`; app.js laadt de map vanzelf, dus geen
+  aanhaakregel nodig). Alleen eigen regels, nieuwste eerst, 50 per pagina; `volgende` is een cursor `"<t>_<id>"` voor `na`
+  (bladeren op (t, id) met `k_account_t`, geen OFFSET). Standaard de laatste 90 dagen. `samenvatting.{vandaag,d7,d30,d90}` =
+  `{van, munten: {zwart,kluis,bank,xp: {in, uit}}}` per speldag (wissel 05:00); casinorondes tellen mee in de samenvatting
+  (inzet = uit, uitbetaling = in), niet in de lijst. 400 bij een onbekende soort of munt.
+- **`GET /api/witwas`** geeft na het afronden het saldo van ná de boeking (`afronden()` zet `o.tegoed` uit de boeking).
+- **`/api/bank`**: `spaar.renteMorgen` (netto, na bronheffing) = `spaarRente(laagste van vandaag, rang)`, dezelfde functie die
+  `bijwerken()` bij de dagwissel boekt (er is geen aparte nachttaak voor spaarrente), plus `spaar.bronheffing`.
+- **Ranglijst**: elke rij (pagina, buurt en `jij`) heeft `persoon`: het personage uit `spelstand.profiel.char` als het door
+  `Persoon.controle` komt, zonder naam en achtergrond; anders `null`. Rivalen hebben een vast `persoon`
+  (`Persoon.willekeurig` met een vast zaad per rivaal). Bestaande test met 10.000 spelers blijft binnen 250 ms.
+- **Families**: `FAM.EISEN` in `gedeeld/data/families.js` (`eisenVan(f)`, `eisenStand(f, stand)`); `POST /api/familie/kies` weigert
+  met 403 `eisen` (met de lijst). `GET /api/familie`: per familie `eisen: [{soort, nodig, tekst, heb, gehaald}]`, `account:
+  {gemaakt, dagen, stoelVanaf}` en `jij.accountGemaakt/stoelVanaf`. VOORSTEL (staat niet in FEITEN of 01; graag bevestigen):
+  schaduw 250 klussen afgerond, nachtwacht account 10 dagen, tafel 1 × I(10) wit gewassen (€ 137.858), erven account
+  21 dagen en 1.000 klussen. Alles voor gratis spelers haalbaar rond de dag dat ze de rang halen.
+- **Straatnaam** via `POST /api/persoon`: na de eerste 24 uur een andere naam eens per 30 dagen (wachtsleutel `straatnaam` in
+  `wacht`; 403 `naam_te_vroeg` met `vanaf`), zelfde naamcontrole. Uiterlijk na 24 uur blijft 403 `te_laat`. Let op M3-06:
+  `routes/profiel.js` weigert een andere naam nog na 24 uur; wie dat gelijk wil trekken, gebruikt `ED.NAAM_WACHT`/`ED.NAAM_MS`.
+- **Stand**: `stand-schema` versie 2; geluid begint op `[0.6, 0.6, 0.6]`. `migreer()` zet een v1-stand met precies de oude
+  beginwaarden `[1, 0.8, 0.6]` om; een eigen keuze blijft. Een v1-stand van een oude browser wordt nog aangenomen.
+- `jij-trainen.js` meldt de pagina `jij` niet meer (de echte staat in `jij.js`).

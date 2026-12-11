@@ -186,14 +186,13 @@ test('kopen: idempotent, één boeking in het grootboek, rang, dag van de kleur,
 });
 
 test('aantrekken: alleen wat je hebt; leden en gratis spelers met dezelfde kast krijgen precies hetzelfde effect', async () => {
-  const stukken = ['tee', 'pet', 'mondkap', 'kadecap'].filter(x => C.PER_ID[x]);
+
   const ids = [];
   for (const tier of ['gratis', 'vip', 'hr']) {
     const id = await account({ tier, rang: 2 });
     for (const s of ['tee', 'pet', 'mondkap']) assert.equal((await koop(id, s)).status, 200);
     ids.push(id);
   }
-  void stukken;
   const aan = { bovenlijf: { id: 'tee', variant: basis('tee') }, hoofd: { id: 'pet', variant: basis('pet') }, gezicht: { id: 'mondkap', variant: basis('mondkap') } };
   const fx = [];
   for (const id of ids) {

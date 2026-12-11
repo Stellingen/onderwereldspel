@@ -134,7 +134,7 @@
 
     lid: 'Wachttijden per lidmaatschap',
     lidVoorbereiding: 'Voorbereiding',
-    lidNieuw: 'Tot een nieuw contract',
+    lidNieuw: 'Nieuw contract',
     lidNamen: Object.freeze({ gratis: 'Gratis', vip: 'VIP', hr: 'High roller' }),
     jij: 'jij',
     cel: 'Je zit in de cel. Dat kan weer over',

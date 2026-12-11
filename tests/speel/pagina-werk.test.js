@@ -53,6 +53,17 @@ async function open(acc, pad, { breed = 390, thema = 'nacht', id } = {}) {
   await page.waitForFunction(i => window.OW && OW.gestart === true && OW.router.huidig && OW.router.huidig.id === i, id);
   return { context, page, fouten };
 }
+// een melding (of, als er al twee in beeld staan, de aankondiging voor de schermlezer) met deze tekst
+const gemeld = (page, re) => page.waitForFunction(r => {
+  const x = new RegExp(r);
+  return [...document.querySelectorAll('.melding')].some(m => x.test(m.textContent)) || x.test((document.getElementById('sr-status') || {}).textContent || '');
+}, re.source);
+// de pagina opnieuw opbouwen zonder herladen (de pagina haalt alles opnieuw bij de server; herladen terwijl de stand
+// wordt opgeslagen geeft een 409 van /api/spel/bewaar die niets met deze pagina te maken heeft)
+async function herbouw(page, pad) {
+  await page.evaluate(p => { OW.ga('/game'); OW.ga(p); }, pad);
+  await page.waitForLoadState('networkidle');
+}
 const tekst = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).textContent || '', sel).then(x => x.replace(/\s+/g, ' ').trim());
 
 test('Werk en Auto’s: één h1, sfeerbeeld, geen fout en geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag', async () => {
@@ -110,11 +121,11 @@ test('baantje: starten, stoppen met een vraag, en het loon van een afgelopen die
     // de dienst is voorbij (in de database): ophalen zet het loon op de bank
     const [[b]] = await db.query("SELECT loon FROM baantje WHERE account_id = ? AND status = 'loopt'", [acc.id]);
     await db.query("UPDATE baantje SET start_op = DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 2 HOUR), klaar_op = DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 HOUR) WHERE account_id = ?", [acc.id]);
-    await page.reload({ waitUntil: 'networkidle' });
+    await herbouw(page, '/game/straat/werk');
     await page.waitForSelector('[data-actie="werk-ophalen"]');
     const bank0 = await page.evaluate(() => T.tegoed.bank);
     const loon = Number(b.loon);
-    assert.equal(await tekst(page, '[data-actie="werk-ophalen"]'), `Haal ${await page.evaluate(c => OW.geld.tekst(c), loon)} op`);
+    assert.equal(await tekst(page, '[data-actie="werk-ophalen"]'), `Haal ${(await page.evaluate(c => OW.geld.tekst(c), loon)).replace(/\s/g, ' ')} op`);
     await page.click('[data-actie="werk-ophalen"]');
     await page.waitForFunction(() => !document.querySelector('[data-actie="werk-ophalen"]'));
     assert.equal(await page.evaluate(() => T.tegoed.bank), bank0 + loon, 'loon op de bank');
@@ -153,15 +164,15 @@ test('dealen: inkopen, verkopen in een buurt, wachttijd en prijzen met afteller;
       assert.match(await tekst(page, '.deal-wacht'), /^Volgende ronde over \d+:\d\d$/);
       // nog een ronde kan nu niet: de knop zegt waarom
       await page.click('.deal-buurt [data-actie="deal-verkoop"]');
-      await page.waitForFunction(() => [...document.querySelectorAll('.melding--fout')].some(m => /Koop eerst|Volgende ronde over/.test(m.textContent)));
+      await gemeld(page, /Koop eerst|Volgende ronde over/);
     }
     // te weinig contant: zet het contante geld op € 1 en probeer in te kopen
     await db.query('UPDATE tegoed SET zwart = 100 WHERE account_id = ?', [acc.id]);
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForSelector('[data-actie="deal-inkoop"]');
+    await herbouw(page, '/game/straat/werk');
+    await page.waitForSelector('#deal-koop-r');
     assert.match(await tekst(page, '#deal-koop-r'), /^Je komt € \d+ contant tekort\.$/);
     await page.click('[data-actie="deal-inkoop"]');
-    await page.waitForFunction(() => [...document.querySelectorAll('.melding--fout')].some(m => /contant tekort/.test(m.textContent)));
+    await gemeld(page, /contant tekort/);
     assert.deepEqual(fouten, []);
     assert.deepEqual(await page.evaluate(() => OW.fouten), []);
   } finally { await context.close(); }
@@ -181,7 +192,7 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     // een auto in de garage zetten (zoals stelen dat doet) en verkopen via de tab Verkopen
     await db.query(`INSERT INTO bezit (account_id, soort, ref, inleg, sinds, data) VALUES (?, 'auto', 'stad', 800000, UTC_TIMESTAMP(3), ?)`,
       [acc.id, JSON.stringify({ staat: 0.5, gestolen: true, model: null })]);
-    await page.reload({ waitUntil: 'networkidle' });
+    await herbouw(page, '/game/straat/autos');
     await page.waitForSelector('#auto-t-garage');
     await page.focus('#auto-t-stelen');
     await page.keyboard.press('ArrowRight');
@@ -205,12 +216,11 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     await db.query("DELETE FROM wacht WHERE account_id = ? AND sleutel = 'auto:stelen'", [acc.id]);
     await db.query('UPDATE justitie SET cel_tot = NULL WHERE account_id = ?', [acc.id]);
     await page.click('#auto-t-stelen');
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.click('#auto-t-stelen');
+    await herbouw(page, '/game/straat/autos');
     await page.waitForSelector('#auto-reden');
     assert.match(await tekst(page, '#auto-reden'), /Je garage is vol\. Verkoop of sloop er een/);
     await page.click('[data-actie="auto-stelen"]');
-    await page.waitForFunction(() => [...document.querySelectorAll('.melding--fout')].some(m => /garage is vol/.test(m.textContent)));
+    await gemeld(page, /garage is vol/);
     await page.click('.auto-knoppen [data-arg="verkopen"]');
     await page.waitForSelector('#auto-p-verkopen:not([hidden])');
     assert.deepEqual(fouten, []);

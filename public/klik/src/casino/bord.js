@@ -16,7 +16,7 @@
  *   b.stop(), b.weg()
  * Een verborgen tabblad: de lus stopt; b.naarEind() laat de eigenaar meteen de eindstand zetten.
  * Testmodus: window.__bordMeet (als die bestaat) krijgt per frame {ms, js} en bij elke gebeurtenis een regel.
- * Geen filter, shadowBlur of setInterval: alles vooraf getekend, per frame alleen drawImage.
+ * Geen vervaging en geen intervalklok: alles vooraf getekend, per frame alleen drawImage.
  */
 (function (w) {
   'use strict';

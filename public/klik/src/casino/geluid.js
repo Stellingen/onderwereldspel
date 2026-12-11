@@ -98,7 +98,7 @@
     o = o || {};
     const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     b.buffer = ruis;
-    f.type = o.filter || 'bandpass'; f.frequency.value = o.freq || 2000; f.Q.value = o.q || 1;
+    f.type = o.soort || 'bandpass'; f.frequency.value = o.freq || 2000; f.Q.value = o.q || 1;
     const s = o.sterkte || 0.2;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(s, t + (o.aan || 0.003));
@@ -111,7 +111,7 @@
   const KLANK = {
     fiche(t) { geruis(t, 0.06, { freq: 3800, q: 3, sterkte: 0.35 }); toon(t, 1900, 0.05, { vorm: 'triangle', sterkte: 0.08 }); },
     weg(t) { geruis(t, 0.05, { freq: 1600, q: 2, sterkte: 0.2 }); },
-    draai(t) { geruis(t, 0.9, { filter: 'lowpass', freq: 500, sterkte: 0.12, aan: 0.15 }); },
+    draai(t) { geruis(t, 0.9, { soort: 'lowpass', freq: 500, sterkte: 0.12, aan: 0.15 }); },
     bal(t, o) { geruis(t, 0.035, { freq: 5200, q: 6, sterkte: 0.16 * ((o && o.sterkte) || 1), offset: t * 7 }); },
     klak(t) { geruis(t, 0.08, { freq: 2600, q: 4, sterkte: 0.4 }); toon(t, 820, 0.09, { vorm: 'triangle', sterkte: 0.1 }); },
     terug(t) { toon(t, 520, 0.12, { vorm: 'sine', sterkte: 0.1 }); },

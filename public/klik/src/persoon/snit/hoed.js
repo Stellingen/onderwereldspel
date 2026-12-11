@@ -198,7 +198,7 @@
       if (zij) {
         let vx = tn[0] - hl[0], vy = tn[1] - hl[1]; const vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
         const Q = (u, v) => [hl[0] + (vx * u - vy * v) * s, hl[1] + (vy * u + vx * v) * s];
-        A.voet[sg] = { enkel, s: s * 1.22, sp: 0, sg, zicht: ver ? 'ver' : 'voor', P: (u, v) => Q((u + 6.6) * 1.84, -v * 1.25) };
+        A.voet[sg] = { enkel, s: s * 1.22, sp: 0, sg, zicht: ver ? 'ver' : 'voor', P: (u, v) => Q((u + 6.6) * 1.84, -v * 1.7) };
       } else {
         const sp = Math.max(-0.2, Math.min(1, (tn[0] - enkel[0]) / (k.voet * 0.6) * zijde)) + 0.25;
         const vl = Math.max(hl[1], bl[1]) + 1, ay = vl - 19 * s;
@@ -698,7 +698,7 @@
 
   // Kepie: hoge kroon met platte, voorover hellende bovenkant, harde klep en een kinriempje.
   TEKEN.kepie = function (V, A, stuk, T, T2, m) {
-    const lg = A.lodG, R = m.R - 0.2, yR = -13 - m.op * 0.3, top = -33 - m.op, zij = A.kant === 'zij', ach = A.kant === 'achter';
+    const lg = A.lodG, R = m.R - 0.2, yR = -13 - m.op * 0.3, top = -30.5 - m.op, zij = A.kant === 'zij', ach = A.kant === 'achter';
     const kr = zij ? [[-R - 0.6, yR + 1, 1], [-R - 1.4, top - 0.6, 1], [R * 0.9, top + 2.4, 1], [R + 0.6, yR, 1]] : [[-R, yR + 0.6, 1], [-R - 0.8, top + 1, 1], [0, top - 0.4], [R + 0.8, top + 1, 1], [R, yR + 0.6, 1], [0, yR + 1.2]];
     const inn = [F(hel(A, R * 0.5, (yR + top) / 2 + 2, R * 0.45, 7), T.s, 0.4), F(hel(A, -R * 0.4, top + 4, R * 0.4, 3), T.h, 0.45)];
     if (lg > 0) inn.push(S(hgl(A, zij ? [[-R - 1, top + 1.4], [R * 0.9, top + 3.8]] : [[-R - 0.6, top + 2.2], [0, top + 1], [R + 0.6, top + 2.2]], false), T.d, 0.8, 0.6));

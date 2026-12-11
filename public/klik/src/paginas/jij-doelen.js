@@ -94,7 +94,7 @@
       <div class="dg-raster">
         <div class="kolom">
           <section class="kaart kaart--ruim" aria-labelledby="dg-dag-t">
-            <div class="sectie__kop"><h2 class="kaart__titel" id="dg-dag-t">${t.dag.titel}</h2><span class="kleur-2 dg-klein" data-vak="dg-wissel"></span></div>
+            <div class="sectie__kop"><h2 class="kaart__titel" id="dg-dag-t">${t.dag.titel}</h2><span class="dg-klein" data-vak="dg-wissel"></span></div>
             <p class="kaart__sub dg-sub">${t.dag.sub}</p>
             <div data-vak="dg-dag"></div>
           </section>
@@ -127,10 +127,8 @@
   function chips() {
     const D = OW.doelen, t = TX();
     const d = D.st.d, s = D.st.s;
-    const wissel = d ? d.volgendeWissel : OW.tijd.volgendeWissel(OW.nu());
     const tot = D.extraNu();
-    return h`<span class="chip">${ico('klok', 'ico ico--s')}${t.nieuweDag} ${OW.tot(wissel)}</span>
-      ${d ? h`<span class="chip">${ico('ster-vol', 'ico ico--s')}${t.reeks.chip(d.reeks.lengte)}</span>` : ''}
+    return h`${d ? h`<span class="chip">${ico('ster-vol', 'ico ico--s')}${t.reeks.chip(d.reeks.lengte)}</span>` : ''}
       ${s ? h`<span class="chip">${ico('trofee', 'ico ico--s')}${t.seizoen.trede(s.treden, s.spoor.length)}</span>` : ''}
       ${tot ? h`<span class="chip">${ico('xp', 'ico ico--s')}${t.blok.boost} ${OW.tot(tot)}</span>` : ''}`;
   }

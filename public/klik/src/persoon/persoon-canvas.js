@@ -79,6 +79,7 @@
         ctx.fillStyle = k.h; ctx.fill(p);
         ctx.translate(it.hx, it.hy); ctx.fillStyle = k.b; ctx.fill(p); ctx.translate(-it.hx, -it.hy);
       } else { ctx.fillStyle = k.b; ctx.fill(p); }
+      if (it.wr && k.w) { ctx.fillStyle = k.w; ctx.fill(p2d(it.d + L.verschuif(it.d, it.wr, it.wr * 0.35)), 'evenodd'); }
       if (it.sx || it.sy) { ctx.fillStyle = k.s; ctx.fill(p2d(it.d + L.verschuif(it.d, -it.sx, -it.sy)), 'evenodd'); }
       if (it.rw) { ctx.fillStyle = k.r; ctx.fill(p2d(it.d + L.verschuif(it.d, -it.rw, -it.rw * 0.2)), 'evenodd'); }
       if (it.gl) { ctx.fillStyle = gl; ctx.fill(p); }

@@ -119,7 +119,7 @@
         <button type="button" class="knop knop--hoofd knop--groot" data-actie="auto-stelen"${r ? OW.ruw(' data-uit aria-describedby="auto-reden"') : ''}>${ico('auto')}${t.stelen.knop}</button></div>
       <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.stelen.risico}</span></p>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.stelen.lid}</summary>
-        ${SW().lidTabel(t.stelen.lid, [[t.stelen.lid, tr => SW().duur(L.duur('autoStelen', tr))], [t.stelen.lidGarage, tr => String(LID.garage[tr])]], t.lidNamen, t.jij)}</details>`;
+        ${SW().lidTabel(t.stelen.lid, [[t.stelen.lidWacht, tr => SW().duur(L.duur('autoStelen', tr))], [t.stelen.lidGarage, tr => String(LID.garage[tr])]], t.lidNamen, t.jij)}</details>`;
   }
 
   // ---------------------------------------------------------------- garage

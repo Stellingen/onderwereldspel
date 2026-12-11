@@ -21,7 +21,8 @@
 // S.profiel.gids, zodat de doelstrook zonder extra verzoek kan tekenen.
 //
 // Gratis veranderen: tot 24 uur na het maken van het account (06 §5.4: "gratis tot 24 u na het maken"); daarna weigert
-// bewaarPersoon een ander uiterlijk of een andere straatnaam (dan zijn kapper en Uiterlijk van M3 aan de beurt).
+// bewaarPersoon een ander uiterlijk (dan zijn kapper en Uiterlijk van M3 aan de beurt). Een andere straatnaam mag daarna
+// eens per 30 dagen (wachtsleutel 'straatnaam').
 // De achtergrond kiest de speler pas na de eerste vlucht (06 §5.3): die neemt deze route nooit over uit de browser.
 
 const crypto = require('crypto');
@@ -37,6 +38,8 @@ const { straatSleutel } = require('../routes/auth');
 const OPDRACHTEN = ['persoon', 'klus1', 'klus3', 'rang1', 'train1'];
 const KLUSSEN_VOOR = { klus1: 1, klus3: 3 };
 const GRATIS_MS = 24 * 60 * 60 * 1000;
+const NAAM_MS = 30 * 24 * 60 * 60 * 1000;     // straatnaam gratis eens per 30 dagen (FEITEN §4, 06 §5.5)
+const NAAM_WACHT = 'straatnaam';              // wachtsleutel in `wacht`: vanaf wanneer de naam weer anders mag
 const VOORSTELLEN = 3;
 
 // ---------------------------------------------------------------- straatnaam
@@ -157,7 +160,8 @@ const uiterlijkGelijk = (a, b) => Persoon.sleutel(a) === Persoon.sleutel(b);
  *      zelf (de straatnaam van stap 2, de achtergrond die er al stond)
  *   2. de straatnaam: vorm, ongepast, gereserveerd; bezet = 409 met voorstellen. Bij naam_auto (de vooraf ingevulde naam)
  *      kiest de server zelf een vrije naam, zodat één druk op de hoofdknop altijd verder komt.
- *   3. na 24 uur geen ander uiterlijk en geen andere naam meer (403)
+ *   3. na 24 uur geen ander uiterlijk meer (403 te_laat); een andere straatnaam eens per 30 dagen (403 naam_te_vroeg met
+ *      `vanaf`), met dezelfde controle als bij het maken. De eerste 24 uur telt niet mee (dan kies je je naam nog).
  *   4. spelstand: char erin, profiel.gids minstens 1, rev + 1 (de browser neemt de nieuwe rev over)
  * Geeft { rev, stand, straatnaam, gratis_tot, gekozen_naam }.
  */
@@ -202,9 +206,18 @@ async function bewaarPersoon(db, account, lijf, nu = Date.now()) {
     const ctl = Persoon.controle(x);
     if (!ctl.ok) throw new EersteDagFout(422, 'persoon', TEKST.persoonFout, { fouten: ctl.fouten.slice(0, 8) });
 
-    // 3. na 24 uur alleen nog hetzelfde
+    // 3. na 24 uur hetzelfde uiterlijk; een andere straatnaam eens per 30 dagen (FEITEN §4), met dezelfde naamcontrole
     const naamAnders = sleutel(naam) !== a.straatnaam_sleutel;
-    if (had && nu > tot && (naamAnders || !uiterlijkGelijk(had, ctl.persoon))) throw new EersteDagFout(403, 'te_laat', TEKST.teLaat);
+    if (had && nu > tot && !uiterlijkGelijk(had, ctl.persoon)) throw new EersteDagFout(403, 'te_laat', TEKST.teLaat);
+    if (had && nu > tot && naamAnders) {
+      // na de eerste dag kiest de server nooit zelf een nieuwe naam voor je: dan alleen een voorstel
+      if (gekozen) throw new EersteDagFout(409, 'bezet', TEKST.naam.bezet, { voorstel: [naam] });
+      const [w] = await rijen(c, 'SELECT tot FROM wacht WHERE account_id = ? AND sleutel = ? FOR UPDATE', [id, NAAM_WACHT]);
+      const vanaf = w ? new Date(w.tot).getTime() : 0;
+      if (vanaf > nu) throw new EersteDagFout(403, 'naam_te_vroeg', TEKST.naam.teVroeg, { vanaf });
+      await rijen(c, 'INSERT INTO wacht (account_id, sleutel, tot) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tot = VALUES(tot)',
+        [id, NAAM_WACHT, new Date(nu + NAAM_MS)]);
+    }
 
     if (naamAnders) {
       try {
@@ -273,7 +286,7 @@ async function stand(q, accountId) {
 }
 
 module.exports = {
-  OPDRACHTEN, KLUSSEN_VOOR, GRATIS_MS, EersteDagFout,
+  OPDRACHTEN, KLUSSEN_VOOR, GRATIS_MS, NAAM_MS, NAAM_WACHT, EersteDagFout,
   straatnaamVorm, straatnaamOordeel, sleutel, kandidaten, voorstellen, bekijk,
   heeftPersoon, gratisTot, bewaarPersoon, stand
 };

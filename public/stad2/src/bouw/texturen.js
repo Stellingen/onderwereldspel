@@ -32,9 +32,9 @@ function teken(laag, r) {
       }
       break;
     case LAAG.klinker: // keperverband, rustig: voeg dicht bij de steen
-      rect(0, 0, N, N, 194);
+      rect(0, 0, N, N, 199);
       for (let y = -4; y < N + 4; y += 2) for (let x = -4; x < N + 4; x += 4) {
-        const k = ((x / 4 + y / 2) | 0) % 2, v = 210 + r() * 12;
+        const k = ((x / 4 + y / 2) | 0) % 2, v = 210 + r() * 9;
         if (k) rect(x + 1, y, 3, 1, v); else rect(x, y, 1, 3, v);
       }
       break;

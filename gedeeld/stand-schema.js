@@ -26,7 +26,9 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  var VERSIE = 1;
+  var VERSIE = 2;                          // 2: geluid begint op 60% per kanaal (FEITEN §12); stap 1 → 2 in migreer()
+  var GELUID_OUD = [1, 0.8, 0.6];          // beginwaarden van versie 1
+  var GELUID_START = [0.6, 0.6, 0.6];
   var MAX_BYTES = 65536;
   var STREEF_BYTES = 16384;
   var MAX_DIEPTE = 8;
@@ -46,7 +48,7 @@
   var VRIJ = { t: 'vrij' };                // elke JSON-waarde binnen de algemene grenzen (diepte, sleutels, eindig)
 
   var SCHEMA = obj({
-    v: getal(VERSIE, VERSIE, true),
+    v: getal(1, VERSIE, true),              // een stand van versie 1 (oude browser) mag nog binnen; migreer() zet hem om
     profiel: obj({
       char: kaart(64, VRIJ),               // personage-spec; gedeeld/persoon controleert de inhoud
       outfit: tekst(24, /^[a-z0-9_-]*$/),
@@ -77,7 +79,7 @@
     return {
       v: VERSIE,
       profiel: { char: {}, outfit: 'dagelijks', outfits: {}, achtergrond: null, bijnaam: '', gids: 0, rondleiding: 0 },
-      inst: { thema: 'auto', tekst: 'normaal', beweging: 'vol', geluid: [1, 0.8, 0.6], zuinig: null, meldingen: {} },
+      inst: { thema: 'auto', tekst: 'normaal', beweging: 'vol', geluid: GELUID_START.slice(), zuinig: null, meldingen: {} },
       ui: { laatste: '/game', ingeklapt: {}, uitleg: {} },
       log: [],
       casino: { voorkeur: {} }
@@ -189,7 +191,7 @@
   // ---------------------------------------------------------------- migreren
 
   // Neemt van een oude of onvolledige stand alles over wat past; de rest krijgt de waarde van leeg().
-  // Versie 1 is de eerste: er is nog niets om om te zetten. Een nieuwe versie zet hier haar stap (v1 → v2) vóór aanvullen.
+  // Een nieuwe versie zet hier haar stap (v1 → v2) vóór aanvullen.
   function aanvullen(s, x, standaard) {
     if (s.t === 'obj') {
       var uit = {};
@@ -207,7 +209,15 @@
     if (!isObj(stand)) return leeg();
     var x = stand;
     if (typeof x.v !== 'number' || x.v > VERSIE) x = Object.assign({}, x, { v: VERSIE });
-    // hier komen de stappen voor versie 2 en later
+    // v1 → v2: wie nog precies de oude beginwaarden van het geluid had (100/80/60%), begint nu op 60% per kanaal.
+    // Een eigen keuze (elke andere waarde) blijft staan.
+    if (x.v < 2) {
+      var g = isObj(x.inst) ? x.inst.geluid : null;
+      if (Array.isArray(g) && g.length === 3 && g[0] === GELUID_OUD[0] && g[1] === GELUID_OUD[1] && g[2] === GELUID_OUD[2]) {
+        x = Object.assign({}, x, { inst: Object.assign({}, x.inst, { geluid: GELUID_START.slice() }) });
+      }
+      x = Object.assign({}, x, { v: 2 });
+    }
     var uit = aanvullen(SCHEMA, x, leeg());
     uit.v = VERSIE;
     if (uit.log.length > 30) uit.log = uit.log.slice(-30);
@@ -215,7 +225,7 @@
   }
 
   return {
-    VERSIE: VERSIE, MAX_BYTES: MAX_BYTES, STREEF_BYTES: STREEF_BYTES, MAX_DIEPTE: MAX_DIEPTE, SCHEMA: SCHEMA,
+    VERSIE: VERSIE, GELUID_START: GELUID_START, MAX_BYTES: MAX_BYTES, STREEF_BYTES: STREEF_BYTES, MAX_DIEPTE: MAX_DIEPTE, SCHEMA: SCHEMA,
     leeg: leeg, controleer: controleer, migreer: migreer, utf8Lengte: utf8Lengte
   };
 });

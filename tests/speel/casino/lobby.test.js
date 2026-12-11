@@ -44,15 +44,15 @@ test('filters en Zo werkt het, ook met het toetsenbord', async () => {
   const { page, context, fouten } = await H.open(browser, staat, { breed: 1440 });
   try {
     await H.wachtLobby(page);
-    await page.click('[data-filter="tafels"]');
+    await page.click('[data-groepkeus="tafels"]');
     let groepen = await page.$$eval('.lobby__raster .tegel', l => l.map(x => x.getAttribute('data-groep')));
     assert.ok(groepen.length >= 4 && groepen.every(g => g === 'tafels'), groepen.join());
-    await page.focus('[data-filter="tafels"]');
+    await page.focus('[data-groepkeus="tafels"]');
     await page.keyboard.press('ArrowLeft');
     groepen = await page.$$eval('.lobby__raster .tegel', l => l.map(x => x.getAttribute('data-groep')));
     assert.ok(groepen.every(g => g === 'snel'), 'pijltje naar links: Snel');
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-filter')), 'snel');
-    await page.click('[data-filter="alles"]');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-groepkeus')), 'snel');
+    await page.click('[data-groepkeus="alles"]');
     // Zo werkt het via "i", met het toetsenbord
     await page.focus('.tegel__info[data-uitleg="roulette"]');
     await page.keyboard.press('Enter');

@@ -41,10 +41,10 @@ export function zijMatrix(m, kant, w, diep, uit = _zm) {
 }
 
 // zijgevel van een hoekpand (E2b): geen blinde muur aan de straat, maar ramen in hetzelfde ritme als de voorgevel en een plint
-function zijgevel(gb, m, kant, w, diep, verd, yT, wk, kz, metBaksteen, r, S, PLINT) {
+function zijgevel(gb, m, kant, w, diep, verd, yT, wk, kz, metBaksteen, r, S, PLINT, beide = false) {
   const O = gb.opaak, G = gb.glas, M = zijMatrix(m, kant, w, diep);
   O.zet(M); G.zet(M);
-  const n = Math.max(1, Math.min(diep >= 12 ? 3 : 2, Math.floor(14 / verd))), rw = S.raam.b, gaten = [], ramen = [];
+  const n = Math.max(1, Math.min(diep >= 12 ? 3 : 2, Math.floor((beide ? 9 : 12) / verd))), rw = S.raam.b, gaten = [], ramen = [];
   for (let i = 0; i < n; i++) {
     const cx = 1.6 + (diep - 3.2) * (n === 1 ? .5 : i / (n - 1));
     for (let v = 0; v < verd; v++) {
@@ -175,10 +175,10 @@ export function pand(gb, m, recept, S = AMS) {
   // zijmuren (alleen boven de buren zichtbaar, maar goedkoop) en achtergevel
   O.laag(wandLaag);
   const hoekL = !!recept.hoekL, hoekR = !!recept.hoekR;
-  if (hoekL) zijgevel(gb, m, 0, w, diep, verd, yT, wk.clone().multiplyScalar(.95), kz, metBaksteen, r, S, PLINT);
+  if (hoekL) zijgevel(gb, m, 0, w, diep, verd, yT, wk.clone().multiplyScalar(.95), kz, metBaksteen, r, S, PLINT, hoekR);
   else O.quad([0, 0, 0], [0, yT, 0], [0, yT, diep], [0, 0, diep], [-1, 0, 0], wk.clone().multiplyScalar(.92));
   O.laag(wandLaag);
-  if (hoekR) zijgevel(gb, m, 1, w, diep, verd, yT, wk.clone().multiplyScalar(.95), kz, metBaksteen, r, S, PLINT);
+  if (hoekR) zijgevel(gb, m, 1, w, diep, verd, yT, wk.clone().multiplyScalar(.95), kz, metBaksteen, r, S, PLINT, hoekL);
   else O.quad([w, 0, 0], [w, yT, 0], [w, yT, diep], [w, 0, diep], [1, 0, 0], wk.clone().multiplyScalar(.92));
   O.laag(wandLaag);
   O.quad([0, 0, diep], [w, 0, diep], [w, yT, diep], [0, yT, diep], [0, 0, 1], wk.clone().multiplyScalar(.85));

@@ -369,6 +369,9 @@ module.exports = function site(app, ctx) {
     const kernHash = crypto.createHash('sha256').update(kern).digest('base64');
     const css = maakBestand('site', 'css', zonderCommentaar(lees(path.join(SITE, 'site.css'))));
     const js = maakBestand('site', 'js', lees(path.join(SITE, 'site.js')));
+    // toegang en account (M5-03): eigen css, alleen op die pagina’s
+    const toegangPad = path.join(SITE, 'site-toegang.css');
+    const toegangCss = fs.existsSync(toegangPad) ? maakBestand('toegang', 'css', zonderCommentaar(lees(toegangPad))) : null;
     const sj = maakSjabloon(lees(path.join(SITE, 'sjabloon.html')), { publicMap: PUBLIC });
     const feiten = F.feiten();
     const openGezien = new Set();
@@ -382,7 +385,7 @@ module.exports = function site(app, ctx) {
       KERN: kern, SITE_CSS: css.url, SITE_JS: js.url, SPRITE: sprite.html,
       NAAR_INHOUD: escH(k.kop.naarInhoudKnop), MERK_LINK: escH(k.kop.merkLink), ONDERTITEL: escH(k.kop.ondertitel),
       INLOGGEN: escH(k.kop.inloggenKnop), SPEEL: escH(k.kop.speelKnop), VERDER: escH(k.kop.verderKnop),
-      VOET: voet(h)
+      VOET: voet(h), EXTRA_CSS: ''
     };
     const paginas = new Map();
     for (const p of ALLE) {
@@ -425,15 +428,16 @@ module.exports = function site(app, ctx) {
     // Zelfde sjabloon, kop en voet; geen tab actief; altijd noindex,follow (08-teksten/15).
     const losPagina = ({ pad, titel, beschrijving, main }) => sj.vul(Object.assign({}, vast, {
       TAB: 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving), OG_ALT: escH(titel),
-      CANONICAL: escH((siteUrl || '') + pad), ROBOTS: 'noindex,follow', TABBALK: tabbalk(h, null), MAIN: main
+      CANONICAL: escH((siteUrl || '') + pad), ROBOTS: 'noindex,follow', TABBALK: tabbalk(h, null), MAIN: main,
+      EXTRA_CSS: toegangCss ? `<link rel="stylesheet" href="${toegangCss.url}">` : ''
     }));
-    return { paginas, css, js, csp, kern, kernHash, open: [...openGezien], h, losPagina };
+    return { paginas, css, js, toegangCss, csp, kern, kernHash, open: [...openGezien], h, losPagina };
   }
 
   // ---- /site/: css en js uit het geheugen
-  app.get(/^\/site\/(site)\.([0-9a-f]{10})\.(css|js)$/, (req, res) => {
-    const m = /^\/site\/(site)\.([0-9a-f]{10})\.(css|js)$/.exec(req.path);
-    const b = klaar && (m[3] === 'css' ? klaar.css : klaar.js);
+  app.get(/^\/site\/(site|toegang)\.([0-9a-f]{10})\.(css|js)$/, (req, res) => {
+    const m = /^\/site\/(site|toegang)\.([0-9a-f]{10})\.(css|js)$/.exec(req.path);
+    const b = klaar && (m[1] === 'toegang' ? (m[3] === 'css' ? klaar.toegangCss : null) : m[3] === 'css' ? klaar.css : klaar.js);
     if (!b || b.hash !== m[2]) return res.status(404).set('Cache-Control', 'no-store').type('text/plain').send('Niet gevonden');
     stuurBuffer(req, res, b, JAAR);
   });

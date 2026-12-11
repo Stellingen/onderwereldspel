@@ -104,6 +104,7 @@
       gereserveerd: 'Die naam is van het spel zelf.',
       vorm: 'Een straatnaam heeft 3 tot 16 tekens: letters, cijfers, spaties, ’ en -, en begint met een letter.',
       teVaak: 'Je hebt veel namen geprobeerd. Wacht een minuut en probeer het dan opnieuw.',
+      teVroeg: 'Je straatnaam kun je eens per 30 dagen gratis veranderen. Kijk wanneer het weer kan.',
       voorstel: 'Neem deze naam',
       opnieuwGekozen: naam => `Je naam was net bezet. Je heet nu ${naam}.`
     },

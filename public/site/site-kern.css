@@ -61,6 +61,8 @@ main:focus{outline:none}
 .tab--lidmaatschap{--tab-c:var(--hr)}.tab--hulp{--tab-c:var(--tekst-2)}
 
 @media (width >= 360px){.kop__onder{display:block}}
+/* ingelogd op de telefoon: de naam en "Verder spelen" krijgen de ruimte van de ondertitel */
+@media (width < 640px){.is-in .kop__onder{display:none}.is-in .kop__inloggen{max-width:4.5em}.is-in .kop__speel{padding-inline:6px}.is-in .kop__acties{gap:var(--s-1)}}
 @media (width >= 640px){
   :root{--gutter:var(--s-6)}
   html{scroll-padding-top:calc(var(--kop-h) + 52px + var(--s-4))}
@@ -135,4 +137,12 @@ main:focus{outline:none}
 .feiten b{display:block;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);color:var(--messing-licht)}
 @media (width >= 1024px){.feiten{grid-template-columns:repeat(4,1fr)}}
 
+}
+
+/* de vier cijfers in het openingsbeeld van de start */
+@layer schil{
+.feiten--banner{grid-template-columns:repeat(4,auto);justify-content:start;gap:var(--s-4);padding-top:var(--s-6)}
+.feiten--banner b{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.feiten--banner li{font-size:var(--t-s)}
+@media (width >= 1024px){.feiten--banner{gap:var(--s-8);padding-top:var(--s-8)}.feiten--banner b{font-size:var(--t-4xl);line-height:var(--l-4xl)}}
 }

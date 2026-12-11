@@ -125,6 +125,7 @@ test('verversen midden in een ronde toont dezelfde uitkomst zonder tweede afschr
     const getal = ronde.zicht.getal;
     const n = await H.rondes(id);
     const geld = await H.saldo(id);
+    // het beeld volgt de uitkomst: eerst helemaal uitdraaien laten zien in een tweede ronde hieronder
     await page.reload();                            // midden in het draaien
     await page.waitForFunction(() => window.OW && OW.gestart);
     await H.wachtSpel(page);
@@ -153,7 +154,9 @@ test('nooit feest bij een uitbetaling die niet hoger is dan de inzet', async t =
       await wachtUitslag(page);
       gezien.push(await page.evaluate(() => {
         const r = OW.casino.schil.feestLog[OW.casino.schil.feestLog.length - 1];
-        return Object.assign({}, r, { winstBeeld: !!document.querySelector('.rl__bal--winst, .rl__zin--winst') });
+        const sp = OW.casino.schil.huidig().spel._;
+        return Object.assign({}, r, { winstBeeld: !!document.querySelector('.rl__bal--winst, .rl__zin--winst'), onderBal: sp.vakOnderBal(),
+          getal: +document.querySelector('.rl__l.is-nu').textContent });
       }));
       await page.waitForTimeout(1100);              // tempo van de server: 1 s van start tot start
     }
@@ -161,6 +164,7 @@ test('nooit feest bij een uitbetaling die niet hoger is dan de inzet', async t =
       const meer = r.uit > r.inzet;
       assert.equal(r.feest, meer, `geluid ${r.geluid} bij uit ${r.uit} en inzet ${r.inzet}`);
       assert.equal(r.winstBeeld, meer, `beeld bij uit ${r.uit} en inzet ${r.inzet}`);
+      assert.equal(r.onderBal, r.getal, 'de bal ligt in het vak van het getal van de server');
     }
     const log = await page.evaluate(() => OW.casino.geluid.log.filter(x => !x.geweigerd));
     for (const x of log) assert.ok(x.x > 1, 'feestgeluid alleen bij x > 1');

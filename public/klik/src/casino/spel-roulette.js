@@ -723,7 +723,11 @@
       const fk = t.closest('[data-fiche]');
       if (fk) { kiesFiche(+fk.getAttribute('data-fiche'), true); return; }
       const k = t.closest('[data-rl]');
-      if (k && !k.disabled) { e.preventDefault(); k.classList.add('is-druk'); bedien(k.getAttribute('data-rl'), k); return; }
+      if (k && !k.disabled) {
+        k.classList.add('is-druk');
+        if (k.getAttribute('data-rl') === 'groepen') return;          // een venster opent bij click, anders sluit de tik het weer
+        e.preventDefault(); bedien(k.getAttribute('data-rl'), k); return;
+      }
       if (t.closest('[data-wiel]') || t.closest('[data-sluier]')) { if (fase === 'draait') overslaan(); else if (fase === 'uitslag') sluitWiel(); return; }
       if (fase === 'draait') return;
       let sleutel = null, n = null;
@@ -766,8 +770,10 @@
     }
     // toetsenbord (en schermlezer): click met detail 0
     function opKlik(e) {
-      if (e.detail !== 0) return;
       const t = e.target;
+      const gk = t.closest('[data-rl="groepen"]');
+      if (gk) { bedien('groepen', gk); return; }
+      if (e.detail !== 0) return;
       const fk = t.closest('[data-fiche]');
       if (fk) { kiesFiche(+fk.getAttribute('data-fiche'), true); return; }
       const k = t.closest('[data-rl]');
@@ -889,7 +895,8 @@
         if (mq) mq.removeEventListener('change', opMaat);
       },
       // voor tests en de controle van de raakvlakken
-      _: { raakvlakken, raak, inzetten: () => new Map(inzetten), fase: () => fase, bord: brd, zetGroot, zet, kiesFiche }
+      // het vak onder de bal, teruggerekend uit het beeld (de test vergelijkt het met het getal van de server)
+      _: { vakOnderBal: () => WIEL[((Math.round((hoekBal - hoekSchijf) / (TWEE_PI / 37)) % 37) + 37) % 37], raakvlakken, raak, inzetten: () => new Map(inzetten), fase: () => fase, bord: brd, zetGroot, zet, kiesFiche }
     };
   }
 })(globalThis);

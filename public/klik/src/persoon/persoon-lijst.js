@@ -83,6 +83,8 @@
   const TONEN = new Map();
   // Stof: licht (+L, 8° naar geel), basis, schaduw (−20% L, 12° naar blauw, voller), diep (−37% L, 20° naar blauw, −15% chroma),
   // koel randlicht en de omtrek (diepste tint). Donkere stof krijgt een ondergrens en meer randlicht (advies 10 §3.5).
+  // Warm randlicht (stijlbesluit ronde 2): de lichtkant krijgt aan de rand een warme streep, de schaduwkant een koele.
+  const warm = (h) => mix(h, '#ffcf86', 0.42);
   function tonenStof(c) {
     const sl = 'stof' + c; if (TONEN.has(sl)) return TONEN.get(sl);
     let [L, C, h] = naarLch(c);
@@ -90,11 +92,12 @@
     const t = {
       b: vanLch(L, C, h),
       h: vanLch(Math.min(0.975, L + 0.05 + (1 - L) * 0.07), C * 0.95, naar(h, 95, 8)),
-      s: vanLch(L * 0.79, C * 1.04 + 0.006, naar(h, 265, 12)),
-      d: vanLch(L * 0.63, C * 0.85 + 0.004, naar(h, 265, 20)),
+      s: vanLch(L * 0.71, C * 1.08 + 0.008, naar(h, 265, 14)),
+      d: vanLch(L * 0.54, C * 0.9 + 0.006, naar(h, 265, 22)),
       r: vanLch(Math.min(0.94, L + (L < 0.45 ? 0.2 : 0.09)), C * 0.5 + 0.02, naar(h, 245, 60)),
-      l: vanLch(L * 0.47, C * 0.8 + 0.004, naar(h, 265, 20)),
+      l: vanLch(L * 0.42, C * 0.8 + 0.004, naar(h, 265, 20)),
     };
+    t.w = warm(t.h);
     TONEN.set(sl, t); return t;
   }
   function tonenHaar(k) {
@@ -109,6 +112,7 @@
       r: L > 0.5 ? vanLch(Math.min(0.95, L + 0.1), C * 0.7, h) : vanLch(Math.min(0.9, L + 0.15), C * 0.5 + 0.015, naar(h, 240, 50)),
       l: vanLch(L * 0.5, C * 0.8, h),
     };
+    if (!t.w) t.w = warm(t.h);
     TONEN.set(sl, t); return t;
   }
   function tonenHuid(H) {
@@ -116,6 +120,7 @@
     // Koel randlicht (stijlregel 2); op donkere huid lichter en breder, zodat het silhouet niet wegvalt (advies 03 §3.2).
     const t = Object.assign({}, H, { r: H.L > 55 ? mix(H.h, '#b9cde6', 0.38) : mix(H.b, '#a9c4e4', H.L > 35 ? 0.42 : 0.5),
       oogwit: mix(M.VAST.oogwit, H.b, H.L > 40 ? 0.12 : 0.2), wimper: mix(H.l, '#120a0a', 0.55), lijn: mix(H.l, '#1c0c0c', 0.35) });
+    if (!t.w) t.w = warm(t.h);
     TONEN.set(sl, t); return t;
   }
   function tonenVlak(c) {   // metaal, oog en kleine dingen: een eenvoudige ladder
@@ -123,6 +128,7 @@
     const [L, C, h] = naarLch(c);
     const t = { b: c, h: vanLch(Math.min(0.98, L + 0.15), C * 0.8, h), s: vanLch(L * 0.72, C, h), d: vanLch(L * 0.5, C, h),
       r: vanLch(Math.min(0.95, L + 0.12), C * 0.5, naar(h, 240, 40)), l: vanLch(L * 0.42, C, h) };
+    if (!t.w) t.w = warm(t.h);
     TONEN.set(sl, t); return t;
   }
 
@@ -238,7 +244,7 @@
 
   /* ================================================================ vaste tabellen ==== */
   // De ankers (zie de kop van dit bestand). Volgorde en namen liggen vast.
-  const ANKERS = ['kruin', 'nek', 'schouder', 'elleboog', 'pols', 'heup', 'knie', 'enkel'];
+  const ANKERS = ['kruin', 'nek', 'schouder', 'elleboog', 'pols', 'heup', 'knie', 'enkel', 'borst', 'voorhoofd', 'hand'];
   // Z-tabel per aanzicht (advies 06-02 §4.2). Lagen met '-ver' liggen achter de romp (verre arm en been opzij, gekruiste
   // armen van achteren), lagen met 'voor' ervoor (gekruiste onderarmen).
   const KOP = { oren: 78, hoofd: 80, baard: 82, gezicht: 84, mond: 85, snor: 85.5, kraag: 86, 'baard-voor': 88, bril: 90, 'haar-voor': 92,
@@ -264,6 +270,14 @@
       hoofddeksel: 98, mond: 84, snor: 84, 'baard-voor': 84, bril: 84,
     },
   };
+  // Gereserveerde lagen voor kleding en blikvangers (snitfamilies M3-K): ketting op de borst, horloge en ring om pols en hand,
+  // sjaal, tas (schuin over het lijf of aan de hand, achter = op de rug), zonnebril op het hoofd, en de lagen uit Snit.Z_EXTRA.
+  const RESERVE = {
+    voor: { 'kraag-achter': 16, 'tas-achter': 18, 'benen-ver': 25, riem: 55, ketting: 69, sjaal: 69.5, tas: 71, ring: 72.5, horloge: 73.5, 'bril-hoofd': 96 },
+    zij: { 'tas-achter': 3, 'kraag-achter': 16, 'benen-ver': 11, romp: 34, riem: 55, ketting: 63, sjaal: 64.5, tas: 73.2, ring: 74.5, horloge: 75.5, 'bril-hoofd': 96 },
+    achter: { 'benen-ver': 25, romp: 34, riem: 55, ketting: 51, sjaal: 69, tas: 71, ring: 72.5, horloge: 73.5, 'tas-achter': 77, 'kraag-achter': 79, 'bril-hoofd': 96 },
+  };
+  for (const kant of Object.keys(RESERVE)) for (const laag of Object.keys(RESERVE[kant])) if (!(laag in Z[kant])) Z[kant][laag] = RESERVE[kant][laag];
   // Dekregels als gegevens: wat een hoofdbedekking wegneemt (het haar verdwijnt niet stil: het zit eronder, 06 §3.7).
   const BEDEKT = {
     wikkel: ['haar-voor', 'haar-achter'],
@@ -273,7 +287,7 @@
   const LOD = { laag: 0, midden: 1, hoog: 2 };
   const KANTEN = ['voor', 'zij', 'achter'];
   // Uitsneden (viewBox). Heel: ruimte boven de kruin voor afro, knot en hoed; buste en hoofd volgen het hoofd na de houding.
-  const BEELDEN = { heel: [0, -30, 220, 430], buste: [0, 0, 124, 124], hoofd: [0, 0, 70, 70] };
+  const BEELDEN = { heel: [0, -30, 220, 430], buste: [0, 0, 152, 152], hoofd: [0, 0, 78, 78] };
 
   /* ================================================================ basiskleding ==== */
   // Tot de snitfamilies (M3-K) er zijn: straatkleding met smaak. Een shirt (kort of lang), een jack (bomber of leer),
@@ -313,8 +327,9 @@
   }
 
   /* ================================================================ skelet en houding ==== */
-  const FB = 0.925;          // lichaam onder de kin: 6,5 hoofden met een iets groter hoofd
-  const FIGUUR = { m: { s: 1.06, b: 1.03, t: 0.92, h: 0.93, buste: 0 }, v: { s: 0.97, b: 1, t: 0.88, h: 0.99, buste: 1 },
+  const FB = 0.955;          // lichaam onder de kin (met het hoofd ×1,12 samen ongeveer 6,1 hoofden: krachtig, cartoon met een realistische toets)
+  const HS = 1.12, HDY = 4;  // hoofd 12% groter, om de nekbasis, en 4 omlaag (kortere, stevigere nek)
+  const FIGUUR = { m: { s: 1.13, b: 1.06, t: 0.9, h: 0.93, buste: 0 }, v: { s: 0.98, b: 1.03, t: 0.83, h: 1.05, buste: 1 },
     n: { s: 1.01, b: 1.01, t: 0.9, h: 0.96, buste: 0.45 } };
   let HD = null;
   function houdingen() {
@@ -344,7 +359,7 @@
       B: M.SKELET.breedte2D.hoofd * m.hoofdBreedte, borst: Fg.buste,
       buik: Math.max(0, z.taille - 1.04) * (fig === 'v' ? 16 : 24),
     };
-    k.NW = (fig === 'v' ? 7.4 : fig === 'n' ? 8.6 : 9.8) * (0.84 + 0.16 * z.borst);
+    k.NW = (fig === 'v' ? 8.2 : fig === 'n' ? 9.6 : 11.2) * (0.84 + 0.16 * z.borst);
     k.hand = 1.16 * s * (fig === 'v' ? 0.9 : fig === 'n' ? 0.95 : 1) * (0.92 + 0.08 * z.ledematen);
     k.voet = 47 * s * (fig === 'v' ? 0.87 : fig === 'n' ? 0.93 : 1) * (0.93 + 0.07 * z.ledematen);
     k.armL = 1.06 * z.ledematen * (fig === 'v' ? 0.9 : fig === 'n' ? 0.95 : 1);
@@ -362,10 +377,13 @@
     const rot = (kant === 'zij' ? sk.buigHoofd : sk.rolHoofd) * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot);
     k.hc = hc; k.rot = rot;
     k.H = (x, y) => { const dy = y - piv; return [NB[0] + x * cr - dy * sr, NB[1] + x * sr + dy * cr]; };
-    k.hoofdMidden = k.H(0, 0);
+    // het hoofd wordt na het tekenen 12% vergroot om de nekbasis (schaalHoofd); Hs geeft waar een punt dan terechtkomt
+    k.HS = HS; k.HDY = HDY;
+    k.Hs = (p) => [NB[0] + (p[0] - NB[0]) * HS, NB[1] + (p[1] - NB[1]) * HS + HDY];
+    k.hoofdMidden = k.Hs(k.H(0, 0));
     // ankers
     const j = sk.j, paar = (n) => ({ l: j[n + '1'], r: j[n + '-1'] });
-    k.anker = { kruin: k.H(0, -26).concat([j.kruin[2]]), nek: j.nek, schouder: paar('schouder'), elleboog: paar('elleboog'), pols: paar('pols'),
+    k.anker = { kruin: k.Hs(k.H(0, -26)).concat([j.kruin[2]]), voorhoofd: k.Hs(k.H(0, -13)).concat([j.kruin[2] + 8]), borst: kant === 'zij' ? sk.warp(cx + 12, k.yNek + 9) : sk.warp(cx, k.yNek + 9, 10), hand: paar('hand'), nek: j.nek, schouder: paar('schouder'), elleboog: paar('elleboog'), pols: paar('pols'),
       heup: paar('heup'), knie: paar('knie'), enkel: paar('enkel') };
     k.romp = (l, hem) => (kant === 'zij' ? rompZij(k, l || 0, hem || k.yH + 12) : rompHelft(k, l || 0, hem || k.yH + 12));
     return k;
@@ -398,7 +416,7 @@
   Verzamel.prototype.zet = function (laag, it, deel, dz) {
     it.laag = laag; if (deel) it.deel = deel;
     // lod laag: twee vullingen (basis en schaduwband), geen lichtrand en geen randlicht (advies 06-02 §4.6)
-    if (it.t === 'v' && (HOOFDLAGEN.has(laag) ? this.lodG : this.lod) === 0) { it.hx = 0; it.hy = 0; it.rw = 0; it.gl = false; }
+    if (it.t === 'v' && (HOOFDLAGEN.has(laag) ? this.lodG : this.lod) === 0) { it.hx = 0; it.hy = 0; it.rw = 0; it.wr = 0; it.gl = false; }
     const z = Z[this.kant][laag];
     it.z = (z != null ? z : Z.voor[laag]) + (dz || 0);
     this.items.push(it);
@@ -410,7 +428,7 @@
     const lod = o.lod != null ? o.lod : this.lod;
     const it = { t: 'v', d, k, sx: o.sx != null ? o.sx : 4, sy: o.sy != null ? o.sy : 1.5,
       hx: lod === 0 ? 0 : (o.hx != null ? o.hx : 1.3), hy: lod === 0 ? 0 : (o.hy != null ? o.hy : 0.9),
-      rw: lod === 0 ? 0 : (o.rw != null ? o.rw : 1.2), lw: o.lw != null ? o.lw : (lod === 0 ? 1.6 : 1.5), gl: o.gl !== false && lod > 0 };
+      rw: lod === 0 ? 0 : (o.rw != null ? o.rw : 1.2), wr: lod === 0 ? 0 : (o.wr != null ? o.wr : 0.8), lw: o.lw != null ? o.lw : (lod === 0 ? 1.6 : 1.5), gl: o.gl !== false && lod > 0 };
     if (o.lo && lod > 0 && o.lijnD == null) it.lo = o.lo;
     if (o.lc) it.lc = o.lc;
     if (o.lijnD != null) it.lijnD = o.lijnD;
@@ -513,10 +531,10 @@
     const vL = k.j['bal1'], vR = k.j['bal-1'], hL = k.j['hiel1'], hR = k.j['hiel-1'];
     const xs = [vL[0], vR[0], hL[0], hR[0]], x0 = Math.min(...xs), x1 = Math.max(...xs);
     const gm = (x0 + x1) / 2 + 3, gb = (x1 - x0) / 2 + (k.kant === 'zij' ? 16 : 24);
-    V.zet('grond', EG(gm, k.vloer + 1, gb + 8, 7.5, '#04060c', 0.42));
+    V.zet('grond', EG(gm, k.vloer + 1, gb + 10, 8.5, '#02040a', 0.62));
     if (V.lod > 0) for (const z of [1, -1]) {
       const a = k.j['hiel' + z], b = k.j['bal' + z], op = Math.max(0, k.vloer - Math.max(a[1], b[1]));
-      if (op < 10) V.vlak('grond', ellips((a[0] + b[0]) / 2 + 1.5, k.vloer + 0.6, Math.abs(b[0] - a[0]) / 2 + 9, 2.6), '#03050a', 0.32 * (1 - op / 10));
+      if (op < 10) V.vlak('grond', ellips((a[0] + b[0]) / 2 + 1.5, k.vloer + 0.6, Math.abs(b[0] - a[0]) / 2 + 9, 2.6), '#02030a', 0.5 * (1 - op / 10));
     }
     const onder = tonenStof(stof(aan.onderKleur));
     if (k.kant === 'zij') broekZij(V, k, aan, onder); else broekVoor(V, k, aan, onder);
@@ -539,7 +557,7 @@
 
   /* ---------------------------------------------------------------- nek ---- */
   function nek(V, k, sk) {
-    const cx = k.cx, H = k.H, hoog = V.lod >= 2;
+    const cx = k.cx, H = (x, y) => k.Hs(k.H(x, y)), hoog = V.lod >= 2;
     if (k.kant === 'zij') {
       // nek opzij: schuin naar voren, met de schaduw onder de kaak
       const d = glad(W(k, [[cx - 6.4, k.yNek + 4], [cx - 7.4, k.yNek - 10], H(-8, 22), H(-4, 16), H(9, 20), H(9.5, 24), [...k.warp(cx + 6.8, k.yNek - 6)], [...k.warp(cx + 8, k.yNek + 4)]].map((p) => p.length > 2 ? p.slice(0, 2) : p)), true);
@@ -553,7 +571,7 @@
     const inn = [];
     if (k.kant === 'voor') {
       // slagschaduw van kin en kaak, en de sternocleidomastoideus als twee zachte strepen naar het kuiltje
-      inn.push(F(pad(H).M(-k.NW - 3, 15).Q(-1, 32, k.NW + 5, 19).L(k.NW + 6, 34).L(-k.NW - 3, 34).Z().d, sk.d, 0.6));
+      inn.push(F(pad(H).M(-k.NW - 3, 13).Q(-1, 33, k.NW + 5, 17).L(k.NW + 6, 34).L(-k.NW - 3, 34).Z().d, sk.d, 0.8));
       inn.push(F(ellips(...H(k.NW * 0.8, 25), k.NW * 0.5, 8), sk.s, 0.42));
       if (V.lod >= 1) for (const sg of [-1, 1]) inn.push(S(glad([H(sg * (k.NW - 1.4), 20), lerpP(H(sg * 2.6, 30), nm, 0.4), [nm[0] + sg * 1.6, nm[1] - 1.6]]), sk.s, 0.7, sg > 0 ? 0.5 : 0.3));
       if (hoog && k.fig === 'm') inn.push(F(ellips(...H(0.5, 27), 1.5, 2.2), sk.h, 0.35));
@@ -663,7 +681,7 @@
     if (l < 4) { const e = k.j['elleboog' + z]; ux = pols[0] - e[0]; uy = pols[1] - e[1]; l = Math.hypot(ux, uy) || 1; }
     ux /= l; uy /= l;
     const kort = Math.max(0.55, Math.min(1, l / (17 * s))) * (k.kant === 'zij' ? 0.92 : 0.86);       // naar je toe gericht: korter; vingers iets gekruld
-    const smal = k.kant === 'zij' || vorm === 'grijp' ? 1 : 0.68;      // van voren zie je de duimkant: smaller
+    const smal = k.kant === 'zij' || vorm === 'grijp' ? 1 : 0.84;      // van voren zie je de duimkant: smaller
     const sg = zijde;
     const nx = uy * sg, ny = -ux * sg;
     const P = (u, v, h) => { const q = [pols[0] + (ux * u * kort + nx * v * smal) * s, pols[1] + (uy * u * kort + ny * v * smal) * s]; if (h) q.push(1); return q; };
@@ -687,8 +705,9 @@
     if (hoog) for (const v of [4.6, 1.9, -0.9, -3.8]) inn.push(F(ellips(...P(16, v), 0.8 * s, 1.0 * s), sk.h, 0.3));
     inn.push(F(glad([P(24, -5.7), P(28.2, -5.2), P(31.8, -3.1), P(29.6, -2.6), P(25.4, -3.6)], true), sk.s, 0.5));
     inn.push(S(glad([P(21.4, 1.4), P(25.8, 1.2), P(29.6, 0.7)]), sk.d, 0.85, 0.85));
-    inn.push(S(glad([P(21.2, 3.9), P(24.2, 3.6), P(26.4, 3.1)]), sk.s, 0.7, mid ? 0.75 : 0));
-    inn.push(S(glad([P(22.4, -1.3), P(27.6, -1.6), P(32.4, -2.1)]), sk.s, 0.7, mid ? 0.75 : 0));
+    inn.push(S(glad([P(20.6, 3.9), P(24.2, 3.6), P(26.4, 3.1)]), sk.d, 0.85, mid ? 0.8 : 0));
+    inn.push(S(glad([P(21.6, -1.3), P(27.6, -1.6), P(32.4, -2.1)]), sk.d, 0.85, mid ? 0.8 : 0));
+    if (mid) inn.push(S(glad([P(25, 5.2), P(28.4, 2.8), P(30.4, 0.9)]) + glad([P(27.8, 1.1), P(31.4, -0.6), P(33, -1.4)]), sk.s, 0.6, 0.55));   // vingerkootjes
     if (hoog) inn.push(S(glad([P(3.5, -1.6), P(9, -0.8), P(14.5, -0.6)]), sk.s, 0.45, 0.4), S(glad([P(4, 2.2), P(9.5, 2.8), P(14.5, 3.4)]), sk.s, 0.45, 0.3));
     V.vorm(laag, glad(massa, true, 0.9), sk, { sx: 2.4, sy: 1.1, hx: 1, hy: 0.6, rw: rand, in: inn, lijnD: glad(massa, false, 0.9) });
     if (vorm === 'riem') return;
@@ -755,6 +774,11 @@
       }
       // plooien vanuit de oksels naar de borst
       if (mid) for (const sg of [-1, 1]) plooi(inn, [w(cx + sg * (k.CW - 1), k.yS + 15), w(cx + sg * (k.CW - 6), k.yS + 20), w(cx + sg * (k.CW - 12), k.yS + 22)], T, 0.9, sg > 0 ? 0.55 : 0.4, sg < 0);
+      // slagschaduw van een open jack op het shirt (rechts dieper), en van de kraag
+      if (aan.jas) {
+        for (const sg of [-1, 1]) { const vk = sg < 0 ? 7.5 : 9; inn.push(F(glad(W(k, [[cx + sg * (vk + 3), k.yS - 2], [cx + sg * (vk - 3.5), k.yS + 4], [cx + sg * (vk - 1.5), k.yS + 34], [cx + sg * (vk + 1), hem + 2], [cx + sg * (vk + 6), hem + 2]]), true), T.d, sg > 0 ? 0.75 : 0.5)); }
+        inn.push(F(ellips(...w(cx + 1, hy + 2), k.NW + 6, 4.5), T.d, 0.6));
+      }
       // slagschaduw van hals en kin op de borst
       inn.push(F(ellips(...w(cx + 2.4, hy + 3.2), k.NW + 4, 3.6), T.s, 0.5));
       if (k.buik > 3) inn.push(F(wp().M(cx - k.WW + 3, k.yH - 10).Q(cx, k.yH - 2, cx + k.WW - 2, k.yH - 10).Q(cx, k.yH + 1, cx - k.WW + 3, k.yH - 10).Z().d, T.s, 0.45));
@@ -912,12 +936,14 @@
     const zij = k.kant === 'zij', jeans = aan.onder === 'jeans', mid = V.lod >= 1, hoog = V.lod >= 2;
     const J = beenKeten(k, z), zijde = schermZijde(k, z);
     const e = k.j['enkel' + z], kn = k.j['knie' + z], hp = k.j['heup' + z];
-    const tot = 2 + Math.min(0.12, 5 / Math.max(10, Math.hypot(e[0] - kn[0], e[1] - kn[1])) + 0.04);
-    const prof = broekProfiel(k, aan, zij).map((p) => p.slice()); prof[prof.length - 1][0] = tot;
+    // de pijp valt over de schoen (een knik boven de zoom); de zoom hangt in het midden iets lager
+    const tot = 2 + (zij ? 6 : 3.5) / 40;
+    const prof = broekProfiel(k, aan, zij).map((p) => p.slice()); const pe = prof[prof.length - 1]; pe[0] = tot; pe[1] += 1.2; pe[2] += 1.2;
     const T = laag.endsWith('-ver') ? ver(T0) : T0;
     const z2 = buisZijden(J, prof, zijde), A = z2.A, B = z2.B, n = A.length - 1;
-    const pts = A.map((p, i) => (i === n ? [p[0], p[1], 1] : p)).concat([[B[n][0], B[n][1], 1]], B.slice(0, n).reverse());
-    const lijnD = glad(A.concat([B[n]]), false) + glad(B.slice(1).reverse(), false);
+    const eM = langs(J, tot), zak = zij ? [eM.x + 2, eM.y + 1.6] : [eM.x, eM.y + 3.2];
+    const pts = A.map((p, i) => (i === n ? [p[0], p[1], 1] : p)).concat([zak, [B[n][0], B[n][1], 1]], B.slice(0, n).reverse());
+    const lijnD = glad(A.concat([zak, B[n]]), false) + glad(B.slice(1).reverse(), false);
     const inn = [];
     // knie: plooien die de buiging volgen; bij gebogen knie meer en dieper
     const buig = Math.abs(Math.atan2(kn[0] - hp[0], kn[1] - hp[1]) - Math.atan2(e[0] - kn[0], e[1] - kn[1]));
@@ -1071,15 +1097,20 @@
       const lng = 0.75 + 0.25 * naarJe;
       boven = net
         ? [P(-5.4, -2), P(5.4, -2.6), P(6.8, 4), P(6.6 + 6 * sp, 11.5), P(3.6 + 9 * sp, 16.6), P(-1.6 + 8 * sp, 17.8), P(-6.8 + 3 * sp, 15), P(-7.4, 8), P(-6.6, 2)]
-        : [P(-6, -3.4), P(6, -4), P(7.8, 2), P(7.8 + 6 * sp, 9.6 * lng + 1), P(4.6 + 9 * sp, 15.6), P(-1.6 + 8 * sp, 17), P(-7.6 + 3 * sp, 14.4), P(-8.6, 8), P(-7.6, 1.2)];
+        : [P(-6.4, -4.2), P(6.4, -4.8), P(8.2, 1), P(9.8, 7), P(10.8 + 4 * sp, 12), P(8.6 + 7 * sp, 16.4), P(1.4 + 8 * sp, 18), P(-6 + 4 * sp, 16.8), P(-9.8, 12.4), P(-9.6, 6), P(-8.2, 0)];
       zool = net
         ? [P(-7.8, 10), P(-7 + 3 * sp, 16.4), P(-1.6 + 8 * sp, 19.4), P(4.2 + 9 * sp, 18.6), P(7.4 + 6 * sp, 13), P(7.2 + 6 * sp, 11), P(3.8 + 9 * sp, 15.6), P(-1.6 + 8 * sp, 16.6), P(-6.4 + 3 * sp, 13.6), P(-7, 9)]
-        : [P(-9.4, 9), P(-8.6 + 3 * sp, 15.6), P(-1.6 + 8 * sp, 20), P(5 + 9 * sp, 19.2), P(9.2 + 6 * sp, 12.6), P(8.8 + 6 * sp, 10.2), P(4.6 + 9 * sp, 14.4), P(-1.6 + 8 * sp, 15.6), P(-7.4 + 3 * sp, 12.6), P(-8.6, 8)];
+        : [P(-10.6, 12.6), P(-10.8, 17), P(-7 + 3 * sp, 20.8), P(1.4 + 8 * sp, 22.2), P(9.4 + 6 * sp, 20.8), P(11.8 + 5 * sp, 16.4), P(11.4 + 4 * sp, 12.4), P(8.6 + 7 * sp, 16.6), P(1.4 + 8 * sp, 18.4), P(-6 + 4 * sp, 17.2), P(-10, 12.4)];
       if (!net) {
-        for (let i = 0; i < (mid ? 3 : 2); i++) { const v = 0.6 + i * 3.6, du = sp * v * 0.45; inn.push(S(glad([P(-2.8 + du, v), P(2.8 + du, v - 0.6)]), T.d, 1, 0.8)); }
-        inn.push(F(glad([P(-1.4, -3.6), P(2.4, -3.8), P(2.6, 0), P(-1.6, 0.4)], true), T.s, 0.5));        // tong
-        inn.push(S(glad([P(-5 + 8 * sp, 13.4), P(0 + 8 * sp, 11.6), P(5 + 8 * sp, 12.8)]), T.s, 0.9, 0.7));   // neuskap
-        inn.push(S(glad([P(-7, 5), P(-3.6, 9.4), P(1 + 4 * sp, 9.8)]), T.s, 0.8, mid ? 0.55 : 0));
+        // neus (teenkap) als eigen bolle vorm, tong, veters gekruist, de wreef in schaduw
+        const neus = [P(-7.4 + 3 * sp, 12.2), P(1.4 + 7 * sp, 10.6), P(9.4 + 5 * sp, 12), P(8.6 + 7 * sp, 16.4), P(1.4 + 8 * sp, 18), P(-6 + 4 * sp, 16.8)];
+        inn.push(F(glad(neus, true), T.s, 0.32), S(glad(neus.slice(0, 3)), T.s, 0.9, 0.75), F(ellips(...P(-1 + 6 * sp, 13.6), 3.2 * s, 1.6 * s), T.h, 0.55));
+        inn.push(F(glad([P(-3.2, -6.2), P(3.4, -6.6), P(3.6, 2.4), P(-3.4, 2.8)], true), T.h, 0.5), S(glad([P(-3.2, -6.2), P(3.4, -6.6)]), T.s, 0.8, 0.6));
+        let vt = '';
+        for (let i = 0; i < (mid ? 3 : 2); i++) { const v = -1.6 + i * 3.4, du = sp * (v + 2) * 0.35; vt += glad([P(-3.4 + du, v), P(3.4 + du, v + 2.2)]) + glad([P(3.4 + du, v), P(-3.4 + du, v + 2.2)]); }
+        inn.push(S(vt, T.d, 0.9, 0.85));
+        inn.push(F(glad([P(-9.4, 5), P(-4, 9.6), P(-6.6 + 3 * sp, 12)], true), T.s, 0.45), F(glad([P(9.6, 5), P(5, 9.4), P(9.8 + 4 * sp, 11.6)], true), T.s, 0.6));
+        if (mid) inn.push(S(glad([P(-9, 10.6), P(-4, 8.4), P(1 + 4 * sp, 9.2), P(7, 8), P(10.2 + 3 * sp, 10.4)]), T.s, 0.8, 0.6));    // zijpaneel
       } else {
         inn.push(S(glad([P(-3.4, -0.4), P(0, 2.4), P(3.6, -0.8)]), T.d, 0.9, 0.7));
         inn.push(S(glad([P(-1 + 7 * sp, 11.4), P(2 + 8 * sp, 13)]), mix(T.h, '#ffffff', 0.5), 1.3, 0.65));
@@ -1091,10 +1122,9 @@
       zool = net ? [P(-6.8, 13.6), P(6.8, 13.6), P(6.8, 17.6), P(-6.8, 17.6)] : [P(-9, 12), P(9, 12), P(9.2, 18.4), P(-9.2, 18.4)];
       if (!net) { inn.push(F(glad([P(-5.6, 3), P(5.6, 3), P(6.4, 12), P(-6.4, 12)], true), T.s, 0.4)); if (mid) inn.push(F(glad([P(-1.2, -6.4), P(1.2, -6.4), P(1.2, -1), P(-1.2, -1)], true), T.d, 0.9)); }
     }
-    // schaduw in de wreef en onder de veters, zodat een witte sneaker volume houdt
-    if (!net && !achter) inn.push(F(glad([P(-7.6, 4), P(-2, 8.6), P(4 + 6 * sp, 11), P(7.4 + 6 * sp, 10), P(7.8, 2), P(4, 5)], true), T.s, 0.4));
     V.vorm(laag, glad(boven, true), T, { sx: 3.6, sy: 1.8, hx: 1.1, hy: 0.7, rw: zijde > 0 ? 1 : 0.4, in: inn, lo: 0.5 });
-    const zin = net ? [] : [S(glad(achter ? [zool[3], zool[2]] : zool.slice(0, 5)), mix(zt.d, '#2b2d33', 0.5), 1.4, 0.8)];
+    // tussenzool om de neus, met een donkere loopzool eronder en licht op de bovenrand
+    const zin = net ? [] : [S(glad(achter ? [zool[3], zool[2]] : zool.slice(1, 6)), mix(zt.d, '#2b2d33', 0.55), 1.6, 0.85), S(glad(achter ? [zool[0], zool[1]] : zool.slice(6)), zt.h, 0.8, 0.7)];
     V.vorm(laag, glad(zool, true), zt, { sx: 1.4, sy: 0.8, hx: 0.6, hy: 0.4, rw: 0.6, lw: 1.2, in: zin });
   }
 
@@ -1226,12 +1256,46 @@
     }
   }
 
+  /* ================================================================ hoofd groter ==== */
+  // Alles wat gezicht en haar (of het profiel hier) tekenen, schalen we achteraf om de nekbasis: paden, lijndiktes en
+  // lichtmaten samen, zodat de verhoudingen binnen het hoofd precies blijven.
+  function schaalPad(d, cx, cy, f, dy) {
+    let i = 0;
+    return d.replace(NUM, (m) => g1((i++ % 2) ? cy + (+m - cy) * f + dy : cx + (+m - cx) * f));
+  }
+  function schaalItem(it, cx, cy, f, dy) {
+    if (it.d) it.d = schaalPad(it.d, cx, cy, f, dy);
+    if (it.lijnD) it.lijnD = schaalPad(it.lijnD, cx, cy, f, dy);
+    if (it.w) it.w *= f;
+    if (it.t === 'rg' || it.t === 'eg') { it.cx = r1(cx + (it.cx - cx) * f); it.cy = r1(cy + (it.cy - cy) * f + dy); if (it.r) it.r = r1(it.r * f); if (it.rx) { it.rx = r1(it.rx * f); it.ry = r1(it.ry * f); } }
+    if (it.t === 'v') for (const x of ['sx', 'sy', 'hx', 'hy', 'rw', 'wr']) if (it[x]) it[x] *= f;
+    if (it.in) for (const x of it.in) schaalItem(x, cx, cy, f, dy);
+  }
+  function schaalHoofd(items, i0, k) {
+    const NB = k.j.nek;
+    for (let i = i0; i < items.length; i++) schaalItem(items[i], NB[0], NB[1], k.HS, k.HDY);
+  }
+
   /* ================================================================ samenstellen ==== */
   // Religieuze hoofdbedekking tekenen we nergens (stijlbesluit §1); een oude opslag met zo'n waarde tekent zonder.
   const NIET = new Set(['hoofddoek', 'hoofddoek-los', 'tulband', 'keppel']);
+  // Tussenopslag: dezelfde persoon in dezelfde houding en maat geeft dezelfde lijst (de lijst wordt niet gewijzigd door de
+  // uitgangen). Hooguit 120 lijsten, de oudste gaat eruit. opties.vers = true slaat de opslag over.
+  const LIJSTEN = new Map(), MAX_LIJSTEN = 120;
   function lijst(spec, opties) {
     const o = opties || {};
     if (!spec || spec.soort !== 'spec') spec = M.spec(spec);
+    const sl = o.vers ? null : spec.sleutel + '|' + [o.beeld, o.maat, o.kant, o.houding, o.fase, o.stemming, o.lod, o.hoed].join('|') + (o.aan ? JSON.stringify(o.aan) : '');
+    if (sl) {
+      const er = LIJSTEN.get(sl);
+      if (er) { LIJSTEN.delete(sl); LIJSTEN.set(sl, er); return er; }
+      const l = maakLijst(spec, o);
+      LIJSTEN.set(sl, l); if (LIJSTEN.size > MAX_LIJSTEN) LIJSTEN.delete(LIJSTEN.keys().next().value);
+      return l;
+    }
+    return maakLijst(spec, o);
+  }
+  function maakLijst(spec, o) {
     if (spec.haar.hoofdbedekking && NIET.has(spec.haar.hoofdbedekking.soort)) spec = Object.assign({}, spec, { haar: Object.assign({}, spec.haar, { hoofdbedekking: null }) });
     const beeld = BEELDEN[o.beeld] ? o.beeld : 'heel';
     const k = kader(spec, o), kant = k.kant;
@@ -1239,13 +1303,14 @@
     let vb = BEELDEN[beeld].slice();
     if (beeld !== 'heel') {
       const [hx, hy] = k.hoofdMidden;
-      vb = beeld === 'buste' ? [hx - 62, hy - 41, 124, 124] : [hx - 35, hy - 35.5, 70, 70];
+      // buste: hoofd, kraag en schouders tot halverwege de borst; hoofd: met ruimte voor volume in het haar
+      vb = beeld === 'buste' ? [hx - 76, hy - 44, 152, 152] : [hx - 39, hy - 40, 78, 78];
     }
     const maat = o.maat || (beeld === 'heel' ? 430 : beeld === 'buste' ? 248 : 96);
     const schaal = maat / vb[3];
     // detail volgt maat (stijlregel 6, ontwerp 06 §3.3): lichaam op de figuurhoogte, gezicht op de hoofdhoogte
-    const figPx = 340 * k.s * schaal, hoofdPx = 52 * schaal;
-    const lijfPx = beeld === 'heel' ? figPx : maat;
+    const figPx = 340 * k.s * schaal, hoofdPx = 52 * HS * schaal;
+    const lijfPx = beeld === 'heel' ? figPx : beeld === 'buste' ? maat * 1.7 : maat;
     const lod = LOD[o.lod] != null ? LOD[o.lod] : lijfPx >= 280 ? 2 : lijfPx >= 110 ? 1 : 0;
     const lodG = LOD[o.lod] != null ? LOD[o.lod] : hoofdPx >= 140 ? 2 : hoofdPx >= 64 ? 1 : 0;
     hoofdDelen();
@@ -1254,12 +1319,14 @@
     const V = new Verzamel({ lod: beeld === 'hoofd' ? Math.min(lod, lodG) : lod, lodG, kant });
     const T = { huid: tonenHuid(spec.huid) };
     lichaam(V, k, spec, aan, T);
+    const i0 = V.items.length;
     if (kant === 'voor') {
       const G = GZ.hoofd(V, k, spec, T, stm);
       HR.teken(V, k, spec, G, T, stm, { hoed: o.hoed || (aan && aan.hoed) || null });
     } else if (kant === 'zij') {
       if (GZ.hoofdZij && HR.tekenZij) HR.tekenZij(V, k, spec, GZ.hoofdZij(V, k, spec, T, stm), T, stm, {}); else hoofdOpzij(V, k, spec, T);
     } else if (GZ.hoofdAchter && HR.tekenAchter) HR.tekenAchter(V, k, spec, GZ.hoofdAchter(V, k, spec, T, stm), T, stm, {}); else hoofdAchter(V, k, spec, T);
+    schaalHoofd(V.items, i0, k);
     // dekregels (gegevens), sorteren op z (stabiel), uitsnede
     const weg = new Set();
     if (spec.haar.hoofdbedekking && BEDEKT[spec.haar.hoofdbedekking.soort]) for (const x of BEDEKT[spec.haar.hoofdbedekking.soort]) weg.add(x);

@@ -187,7 +187,7 @@ test('POST /api/persoon: bezette of ongepaste naam geweigerd met voorstellen; de
   assert.equal((await acc(id)).straatnaam, a.json.straatnaam);
 });
 
-test('POST /api/persoon: na 24 uur geen ander uiterlijk of andere naam meer; hetzelfde opslaan mag', async () => {
+test('POST /api/persoon: na 24 uur geen ander uiterlijk meer, een andere naam eens per 30 dagen; hetzelfde opslaan mag', async () => {
   const id = await account();
   const p = Persoon.VOORBEELDEN[3];
   assert.equal((await bewaar(id, p, 'Koele Kofi')).status, 200);
@@ -195,8 +195,10 @@ test('POST /api/persoon: na 24 uur geen ander uiterlijk of andere naam meer; het
   try {
     const r = await bewaar(id, Object.assign({}, p, { huid: 'h01' }), 'Koele Kofi');
     assert.deepEqual([r.status, r.json.code], [403, 'te_laat']);
-    assert.equal((await bewaar(id, p, 'Taaie Tess')).status, 403);
     assert.equal((await bewaar(id, p, 'Koele Kofi')).status, 200);
+    // de straatnaam mag eens per 30 dagen anders (gaten.test.js toetst dit uitgebreid)
+    assert.equal((await bewaar(id, p, 'Taaie Tess')).status, 200);
+    assert.deepEqual((await bewaar(id, p, 'Koele Kofi')).json.code, 'naam_te_vroeg');
   } finally { klok -= 25 * UUR; }
 });
 

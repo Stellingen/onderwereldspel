@@ -90,6 +90,7 @@
 .uit-pas__sub{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:var(--t-s);color:var(--tekst-2);margin:2px 0 0}
 .uit-pas__plaats{font-size:var(--t-s);margin:2px 0 0}
 .uit-pas__knoppen{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+.uit-net{display:flex;gap:6px;align-items:center;margin:0;font-size:var(--t-s);color:var(--geld)}
 .uit-reden{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin:0}
 .uit-verkoop{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:var(--t-s);margin:0}
 .uit-munt{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;font-size:var(--t-s)}

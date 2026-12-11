@@ -31,7 +31,7 @@
   // ---------------------------------------------------------------- vaste waarden
   const KANALEN = ['interface', 'spel', 'casino', 'sfeer'];
   const S_PLEK = { spel: 0, casino: 1, interface: 2 };            // S.inst.geluid = [spel, casino, meldingen]
-  const STANDAARD = { aan: true, hoofd: 0.6, interface: 0.6, spel: 1, casino: 0.8, sfeer: 0.6 };
+  const STANDAARD = { aan: true, hoofd: 0.6, interface: 0.6, spel: 0.6, casino: 0.6, sfeer: 0.6 };   // FEITEN §12: 60%
   const OPSLAG = 'ow_geluid';
   const MAX_STEMMEN = 10, MAX_ZELFDE = 3, MIN_AFSTAND = 0.025;
   const VOORUIT = 0.003;                                          // s na currentTime: binnen één frame

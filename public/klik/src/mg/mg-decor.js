@@ -15,6 +15,7 @@
  *   MG.decor.straat(g, y, b, h, {zaad})                    klinkers in perspectief, donker en nat
  *   MG.decor.spiegel(g, as, hoog, {sterkte, golf, b})      spiegelt wat erboven staat in natte grond of water (onder de as)
  *   MG.decor.water(g, y, b, h)                             grachtwater (daarna spiegel)
+ *   MG.decor.weerschijn(g, x, y, h, {kleur, b})            lange lichtstreep van een lamp in natte grond of water
  *   MG.decor.fiets(g, x, y, {kleur, s})                    fiets van opzij, x = achterwiel, y = grond
  *   MG.decor.reclame(g, x, y, b, h, {tekst, kleur})        lichtbak of neon
  *   MG.decor.snoer(g, x0, y0, x1, y1, {n, zak})            lichtsnoer met lampjes (terras)
@@ -277,6 +278,18 @@
     }
   }
 
+  function weerschijn(g, x, y, h, o) {
+    o = o || {};
+    const kl = o.kleur || K.lamp, bb = o.b || 10, r = rng(Math.round(x * 7 + y));
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let d = 0; d < h; d += 1.5) {
+      const f = 1 - d / h, wb = bb * (0.7 + 0.5 * r()) * (0.5 + d / h);
+      g.fillStyle = alfa(kl, 0.16 * f * f * (0.5 + 0.5 * r()));
+      g.fillRect(x - wb / 2 + (r() - 0.5) * 2.5, y + d, wb, 1.5);
+    }
+    g.restore();
+  }
+
   function fiets(g, x, y, o) {
     o = o || {};
     const s = o.s || 1, R = 13 * s, kl = o.kleur || K.fiets;
@@ -360,5 +373,5 @@
     g.fillStyle = v; g.fillRect(0, 0, b, h);
   }
 
-  MG.decor = { KLEUR: K, rng, alfa, lin, gloed, lucht, skyline, gevels, raam, lantaarn, straat, water, spiegel, fiets, reclame, snoer, regen, mist, schaduw, vignet };
+  MG.decor = { KLEUR: K, rng, alfa, lin, gloed, lucht, skyline, gevels, raam, lantaarn, straat, water, spiegel, weerschijn, fiets, reclame, snoer, regen, mist, schaduw, vignet };
 })(globalThis);

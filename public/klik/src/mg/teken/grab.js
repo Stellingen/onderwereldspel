@@ -1,17 +1,21 @@
-/* mg/teken/grab.js (M1-10): het beeld van Grijpen (logica in gedeeld/mg/grab.js).
+/* mg/teken/grab.js (M1-10, afwerkronde): het beeld van Grijpen (logica in gedeeld/mg/grab.js).
  *
- * Een terras bij avond. Jij staat links, rechts staat iemand met zijn tas op de stoel naast zich. Zolang hij naar je kijkt,
- * wijst zijn blik (een rode bundel) naar jou: wachten. Draait hij zich om, dan wordt de bundel groen en loopt boven zijn hoofd
- * een balk leeg: zo lang heb je om te grijpen. Het eerste deel van de balk is snel (precisiepunten). Na een druk blijft de
- * balk staan met een streep op het moment van je druk, zodat je ziet of je te vroeg, op tijd of te laat was.
+ * Een terras aan de gracht bij nacht. Achter: de lucht met de maan en de hoogbouw in de verte, de grachtenpanden aan de
+ * overkant met warme ramen die in het water spiegelen. Midden: de kade met twee lantaarns, een lichtsnoer over het terras,
+ * een haringkar en een tafeltje met een biertje. Voor: natte klinkers die het licht spiegelen en geparkeerde fietsen.
+ * Jij staat links, rechts staat iemand met zijn tas op de stoel naast zich.
+ *
+ * Wat je moet doen staat groot bovenin: een rode pil "Wacht, hij kijkt" zolang hij naar je kijkt, een groene pil
+ * "Grijp nu" die klopt zodra hij wegkijkt; dan krijgt de tas een gouden ring. Boven zijn hoofd loopt een balk leeg: zo lang
+ * heb je. Na een druk blijft de balk staan met een streep op het moment van je druk. Raak: de tas vliegt naar jou en er
+ * spatten munten. Mis: de tas schokt, hij draait zich naar je om en boven je hoofd staat een rood uitroepteken.
  *
  * Mensen komen alleen uit de sprites van Persoon: jij uit het raamwerk (je eigen personage), het doelwit uit hetzelfde
  * model met een vaste andere persoon (Persoon.willekeurig op een vast zaad, rol doelwit), vooraf gebouwd in voorbereid.
- * Tekenen volgens ontwerp 02 §4.4 en de tekenstijl (06-karakter/10): lagen vooraf, per beeld plakken en wat beweegt;
- * één licht van linksboven, harde schaduw in twee tinten, geen verloop, filter of vervaging, tekst alleen in de lagen.
+ * Het decor (MG.decor) en de vaste teksten staan in lagen die één keer vooraf getekend worden; per beeld wordt alleen het
+ * stuk geplakt en getekend dat verandert (nooit het hele doek op een klok).
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
-// tekst-check: uitzondering-bestand streepje namen van css-variabelen (--lijn-sterk), geen spelerstekst
 (function (w) {
   'use strict';
   const MG = w.MG;
@@ -21,17 +25,14 @@
   const VLOER = 492;
   const JIJ_X = 84, HIJ_X = 268, LENGTE = 224;
   const TAS = { x: 186, y: VLOER - 86 };          // de tas op de stoel naast hem
-  const BALK = { x: HIJ_X - 62, y: VLOER - LENGTE - 50, b: 124, h: 12 };
-  const VLUCHT = { x: 30, y: VLOER - 180, b: 200, h: 150 };   // het vak waarin de tas naar jou vliegt
+  const BALK = { x: HIJ_X - 62, y: VLOER - LENGTE - 40, b: 124, h: 12 };
+  const VLUCHT = { x: 30, y: VLOER - 190, b: 200, h: 160 };   // het vak waarin de tas naar jou vliegt
+  const TASVAK = { x: 136, y: VLOER - 152, b: 100, h: 124 };  // de tas met zijn ring (kloppen en schokken)
+  const CUE = { y: 50, h: 56 };                    // de grote aanwijzing bovenin
   const ZAAD_DOELWIT = 4207;                       // vast zaad: altijd dezelfde voorbijganger
 
   // ---- beeld: het palet van deze scène (kleurladders: licht, basis, schaduw, diep, omtrek) ----
-  const GEVEL = { l: '#2E3F4D', b: '#243340', s: '#1B2732', d: '#131C24', o: '#0D1419' };
-  const STEEN = { l: '#3A2E2A', b: '#2E2421', s: '#241C1A', d: '#1A1413', o: '#120E0D' };
-  const RAAM = { l: '#FFD98A', b: '#E9B65A', s: '#B98538', d: '#7A5524', o: '#3B2914' };
-  const LUIFEL = ['#7C2E36', '#D9CBB0'];
-  const STOEL = { l: '#4C5B66', b: '#3A4750', s: '#2B353C', d: '#1E252A', o: '#14191D' };
-  const STOEP = { b: '#1A242C', voeg: '#212D36', rand: '#2B3944' };
+  const STOEL = { l: '#6B5A48', b: '#54463A', s: '#3E342B', d: '#2B241E', o: '#1A1511' };
   const TASSEN = [
     { l: '#D7744F', b: '#B65A39', s: '#8E432A', d: '#64301E', o: '#3E1E12' },
     { l: '#5E8FB8', b: '#456F94', s: '#345673', d: '#243D52', o: '#162533' },
@@ -39,27 +40,22 @@
     { l: '#C9A0D9', b: '#A47CB6', s: '#7D5C8C', d: '#553E60', o: '#352639' },
     { l: '#D9C27A', b: '#B89F55', s: '#8E7A40', d: '#63552C', o: '#3D341B' }
   ];
-  const SLAGSCHADUW = '#0A1116';
-  const NACHT = { diep: '#0A1115', vlak3: '#243642', tekst2: '#AAB7BC', messing: '#E9B949', messingLicht: '#F6D27A',
-    geld: '#8EE3A8', gezocht: '#F7716A', lijn: '#3A4F5C' };
+  const KAR = { l: '#3F6E8C', b: '#2E5670', s: '#224255', d: '#162C3A' };
+  const SLAGSCHADUW = '#070C10';
+  const WIT = '#F4F6F2';
 
   let K = null;
   let hij = null;                                   // sprites van het doelwit
   let vorigeSleutel = '';                           // wat er in het vorige beeld stond (alleen tekenen wat verandert)
 
-  function tokens() {
-    const root = w.document.documentElement, cs = w.getComputedStyle(root);
-    const font = (cs.getPropertyValue('--f-tekst') || '').trim() || 'system-ui, sans-serif';
-    if (root.getAttribute('data-thema') === 'dag') return Object.assign({ font }, NACHT);   // het doek is altijd een nachtbeeld
-    const v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
-    return { font, diep: v('--bg-diep', NACHT.diep), vlak3: v('--vlak-3', NACHT.vlak3), tekst2: v('--tekst-2', NACHT.tekst2),
-      messing: v('--messing', NACHT.messing), messingLicht: v('--messing-licht', NACHT.messingLicht), geld: v('--geld', NACHT.geld),
-      gezocht: v('--gezocht', NACHT.gezocht), lijn: v('--lijn-sterk', NACHT.lijn) };
+  function pil(g, x, y, b, h, r) {
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, b, h, r); else g.rect(x, y, b, h);
   }
 
   function blok(g, x, y, b, h, L, slag) {
     if (slag) { g.fillStyle = SLAGSCHADUW; g.fillRect(x + slag, y + slag, b, h); }
-    g.fillStyle = L.o; g.fillRect(x - 1, y - 1, b + 2, h + 2);
+    g.fillStyle = L.o || L.d; g.fillRect(x - 1, y - 1, b + 2, h + 2);
     g.fillStyle = L.b; g.fillRect(x, y, b, h);
     const band = Math.max(2, Math.round(b * 0.24));
     g.fillStyle = L.s; g.fillRect(x + b - band, y, band, h);
@@ -67,87 +63,146 @@
     g.fillStyle = L.l; g.fillRect(x, y, b - band, 2); g.fillRect(x, y, 2, h - 2);
   }
 
-  function tekenStraat(g) {
-    // gevel met baksteenvoegen
-    g.fillStyle = STEEN.b; g.fillRect(0, 70, B, VLOER - 70);
-    g.fillStyle = STEEN.d;
-    for (let y = 78, r = 0; y < VLOER; y += 12, r++) {
-      g.fillRect(0, y, B, 1);
-      for (let x = (r % 2) * 14; x < B; x += 28) g.fillRect(x, y - 11, 1, 11);
+  // ---------------------------------------------------------------- het decor (één keer, in een laag)
+  function haringkar(g, x, y) {
+    const D = MG.decor;
+    D.schaduw(g, x + 34, y, 46, 5, 0.5);
+    // kar met luifel en een lamp
+    g.fillStyle = '#0B1116'; g.fillRect(x + 4, y - 34, 4, 34); g.fillRect(x + 60, y - 34, 4, 34);
+    blok(g, x, y - 46, 68, 22, KAR);
+    g.fillStyle = '#E6E0D2'; g.fillRect(x + 4, y - 42, 60, 3);
+    g.font = '700 9px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#E6E0D2'; g.fillText('Haring', x + 34, y - 32);
+    g.fillStyle = '#0B1116'; g.fillRect(x + 2, y - 92, 3, 46); g.fillRect(x + 63, y - 92, 3, 46);
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i % 2 ? '#E6E0D2' : '#2E5670';
+      g.beginPath(); g.moveTo(x - 6 + i * 13.3, y - 96); g.lineTo(x + 7.3 + i * 13.3, y - 96); g.lineTo(x + 7.3 + i * 13.3, y - 84);
+      g.quadraticCurveTo(x + 0.6 + i * 13.3, y - 78, x - 6 + i * 13.3, y - 84); g.closePath(); g.fill();
     }
-    // twee ramen met warm licht en een luifel
-    // één raam tussen jullie in (jullie hoofden staan tegen de donkere muur) en een deur rechts
-    const rx = 124, rb = 112;
-    blok(g, rx, 160, rb, 150, GEVEL, 6);
-    blok(g, rx + 10, 170, rb - 20, 130, RAAM);
-    g.fillStyle = RAAM.s; g.fillRect(rx + rb / 2 - 2, 170, 4, 130); g.fillRect(rx + 10, 232, rb - 20, 4);
-    g.fillStyle = 'rgba(255,240,200,0.16)'; g.fillRect(rx + 10, 300, rb - 20, 6);
-    blok(g, 322, 176, 52, VLOER - 176, GEVEL, 6);
-    g.fillStyle = GEVEL.d; g.fillRect(330, 186, 30, VLOER - 196);
-    g.fillStyle = RAAM.b; g.fillRect(328, 300, 4, 14);
-    for (let x = 0, i = 0; x < B; x += 24, i++) {
-      g.fillStyle = LUIFEL[i % 2]; g.fillRect(x, 112, 24, 26);
-      g.beginPath(); g.moveTo(x, 138); g.lineTo(x + 24, 138); g.lineTo(x + 12, 148); g.closePath(); g.fill();
-    }
-    g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(0, 132, B, 6);
-    g.fillStyle = SLAGSCHADUW; g.fillRect(0, 148, B, 4);
-    // stoep
-    g.fillStyle = STOEP.b; g.fillRect(0, VLOER, B, H - VLOER);
-    g.fillStyle = STOEP.rand; g.fillRect(0, VLOER, B, 2);
-    g.fillStyle = STOEP.voeg;
-    for (let x = 0; x < B; x += 48) g.fillRect(x, VLOER + 2, 1, 70);
-    // stoeprand en straat met een rijstrook, en een fietsenrek als voorgrond
-    const rand = VLOER + 74;
-    g.fillStyle = '#3A4650'; g.fillRect(0, rand, B, 8);
-    g.fillStyle = '#4C5A64'; g.fillRect(0, rand, B, 2);
-    g.fillStyle = '#121A20'; g.fillRect(0, rand + 8, B, H - rand - 8);
-    g.fillStyle = '#C9C2A8'; for (let x = 10; x < B; x += 70) g.fillRect(x, rand + 34, 36, 4);
-    for (const fx of [24, 300]) {
-      g.strokeStyle = '#0A1116'; g.lineWidth = 6;
-      g.beginPath(); g.arc(fx + 22, rand + 4, 18, Math.PI, 0); g.stroke();
-      g.strokeStyle = STOEL.l; g.lineWidth = 4;
-      g.beginPath(); g.arc(fx + 20, rand + 2, 18, Math.PI, 0); g.stroke();
-    }
-    // de stoel van de tas (achterkant en zitting); de tas zelf beweegt en komt per beeld
-    const sx = TAS.x - 26;
-    g.fillStyle = SLAGSCHADUW; g.fillRect(sx + 6, VLOER - 4, 58, 8);
-    blok(g, sx + 46, VLOER - 120, 6, 120, STOEL);
-    blok(g, sx, VLOER - 58, 52, 7, STOEL, 4);
-    blok(g, sx + 4, VLOER - 52, 4, 52, STOEL);
-    blok(g, sx + 40, VLOER - 52, 4, 52, STOEL);
-    // grondschaduw van jullie twee
-    g.fillStyle = 'rgba(0,0,0,0.35)';
-    g.fillRect(JIJ_X - 30, VLOER - 2, 60, 6); g.fillRect(HIJ_X - 30, VLOER - 2, 60, 6);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x - 6, y - 84, 80, 3);
+    D.gloed(g, x + 34, y - 70, 40, '#FFD88A', 0.5);
+    g.fillStyle = '#FFF2C8'; g.beginPath(); g.arc(x + 34, y - 76, 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0B1116'; g.beginPath(); g.arc(x + 14, y - 8, 8, 0, Math.PI * 2); g.arc(x + 54, y - 8, 8, 0, Math.PI * 2); g.fill();
   }
 
+  function terrasTafel(g, x, y) {
+    const D = MG.decor;
+    D.schaduw(g, x, y, 26, 4, 0.5);
+    g.fillStyle = '#10171C'; g.fillRect(x - 2, y - 46, 4, 46); g.fillRect(x - 14, y - 3, 28, 3);
+    g.fillStyle = '#3A4650'; g.beginPath(); g.ellipse(x, y - 47, 22, 5, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5B6A75'; g.beginPath(); g.ellipse(x, y - 48, 21, 4, 0, 0, Math.PI * 2); g.fill();
+    // biertje en een kaarsje
+    g.fillStyle = '#E8B04A'; g.fillRect(x - 10, y - 64, 9, 15);
+    g.fillStyle = '#FFF4DA'; g.fillRect(x - 10, y - 67, 9, 4);
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x - 9, y - 62, 2, 11);
+    g.fillStyle = '#C24A3A'; g.fillRect(x + 5, y - 58, 7, 9);
+    D.gloed(g, x + 8, y - 60, 16, '#FFD88A', 0.6);
+    g.fillStyle = '#FFF2C8'; g.fillRect(x + 7, y - 62, 2, 3);
+  }
+
+  function tekenStraat(g) {
+    const D = MG.decor;
+    // achter: lucht, maan, hoogbouw in de verte
+    D.lucht(g, B, 330, { maan: { x: 296, y: 128, r: 12 }, zaad: 21 });
+    D.skyline(g, B, { basis: 250, hoog: 118, zaad: 9 });
+    // overkant van de gracht: grachtenpanden met warme ramen en een lichtbak
+    D.gevels(g, -14, B + 14, 336, { zaad: 14, hoog: 196, licht: 0.5, plint: 16 });
+    D.reclame(g, 30, 266, 70, 24, { tekst: 'Café', kleur: '#FF6A8A' });
+    // de gracht met de spiegeling van de overkant
+    D.water(g, 336, B, 42);
+    D.spiegel(g, 336, 42, { sterkte: 0.6, golf: 2.4, zaad: 3 });
+    // kade
+    g.fillStyle = '#1C252C'; g.fillRect(0, 376, B, 8);
+    g.fillStyle = '#34424C'; g.fillRect(0, 376, B, 2);
+    // terras: klinkers van de kade tot jullie voeten en verder naar voren
+    D.straat(g, 384, B, H - 384, { zaad: 5 });
+    D.mist(g, 360, B, 50, 0.18);
+    // midden: lantaarns, lichtsnoer, een tafeltje achter jou en de haringkar achter hem; achter de tas blijft het rustig
+    D.snoer(g, 18, 236, 344, 230, { n: 15, zak: 12 });
+    D.lantaarn(g, 18, 404, { hoog: 176 });
+    D.lantaarn(g, 344, 400, { hoog: 176 });
+    terrasTafel(g, 46, 446);
+    haringkar(g, 278, 424);
+    // de stoel van de tas (achterkant en zitting); de tas zelf beweegt en komt per beeld
+    const sx = TAS.x - 26;
+    D.schaduw(g, sx + 28, VLOER, 34, 5, 0.6);
+    blok(g, sx + 46, VLOER - 120, 6, 120, STOEL);
+    blok(g, sx, VLOER - 58, 52, 7, STOEL, 3);
+    blok(g, sx + 4, VLOER - 52, 4, 52, STOEL);
+    blok(g, sx + 40, VLOER - 52, 4, 52, STOEL);
+    // grondschaduw van jullie twee, en de natte klinkers spiegelen wat erboven staat
+    D.spiegel(g, VLOER + 2, 70, { sterkte: 0.28, golf: 0.8, glans: true, zaad: 8 });
+    D.schaduw(g, JIJ_X, VLOER + 1, 34, 6, 0.6);
+    D.schaduw(g, HIJ_X, VLOER + 1, 34, 6, 0.6);
+    // de lampen spiegelen lang in de natte klinkers
+    D.weerschijn(g, 18, 500, 130, { b: 14 });
+    D.weerschijn(g, 344, 500, 130, { b: 14 });
+    D.weerschijn(g, 312, 500, 60, { b: 8 });
+    // voor: fietsen aan de rand van het beeld en een paaltje
+    D.fiets(g, -18, 632, { s: 1.5, kleur: '#3A4C58' });
+    D.fiets(g, 286, 636, { s: 1.6, kleur: '#5A3440' });
+    g.fillStyle = '#4A1E1A'; g.fillRect(238, 586, 9, 50); g.fillStyle = '#6A2C26'; g.fillRect(238, 586, 3, 50);
+    g.fillStyle = '#C9B89A'; g.fillRect(238, 580, 9, 6);
+    D.regen(g, B, H, { n: 110, zaad: 31 });
+    D.vignet(g, B, H, 0.5);
+  }
+
+  // bovenin: de rondes op een donkere pil (de vakjes zelf komen per beeld)
   function tekenKop(g) {
-    g.fillStyle = K.diep; g.fillRect(0, 0, B, 70);
-    g.fillStyle = K.lijn; g.fillRect(0, 70, B, 1);
-    g.fillStyle = K.tekst2;
-    g.font = `600 13px ${K.font}`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('Grijp de tas zodra hij wegkijkt', B / 2, 54);
+    g.fillStyle = 'rgba(6,10,14,0.72)';
+    pil(g, B / 2 - 70, 10, 140, 28, 14); g.fill();
+  }
+
+  // de grote aanwijzing: rood "Wacht, hij kijkt" (y 0) en groen "Grijp nu" (y 60), elk 56 hoog en zo breed als het doek
+  function tekenCue(g) {
+    const zet = (y, tekst, kleur, op, oog) => {
+      g.font = `700 25px ${K.fKop}`;
+      const tb = g.measureText(tekst).width, b = tb + (oog ? 74 : 48), x = (B - b) / 2;
+      g.fillStyle = 'rgba(0,0,0,0.45)'; pil(g, x + 3, y + 7, b, 46, 23); g.fill();
+      g.fillStyle = kleur; pil(g, x, y + 4, b, 46, 23); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.22)'; pil(g, x + 6, y + 7, b - 12, 10, 5); g.fill();
+      g.fillStyle = op; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(tekst, x + (oog ? 54 : 24), y + 28);
+      if (oog) {                                   // een open oog voor de tekst
+        const cx = x + 30, cy = y + 27;
+        g.fillStyle = op; g.beginPath(); g.ellipse(cx, cy, 13, 8, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = kleur; g.beginPath(); g.arc(cx, cy, 4.5, 0, Math.PI * 2); g.fill();
+      }
+    };
+    zet(0, 'Wacht, hij kijkt', K.gezocht, K.bgDiep, true);
+    zet(60, 'Grijp nu', K.geld, K.bgDiep, false);
   }
 
   function tekenGezien(g) {
     const x = JIJ_X, y = VLOER - LENGTE - 30;
     g.fillStyle = SLAGSCHADUW;
-    g.beginPath(); g.moveTo(x + 3, y - 15); g.lineTo(x + 19, y + 3); g.lineTo(x + 3, y + 21); g.lineTo(x - 13, y + 3); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(x + 3, y - 19); g.lineTo(x + 23, y + 3); g.lineTo(x + 3, y + 25); g.lineTo(x - 17, y + 3); g.closePath(); g.fill();
     g.fillStyle = K.gezocht;
-    g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 16, y); g.lineTo(x, y + 18); g.lineTo(x - 16, y); g.closePath(); g.fill();
-    g.fillStyle = K.diep; g.fillRect(x - 2, y - 9, 4, 11); g.fillRect(x - 2, y + 5, 4, 4);
+    g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x + 20, y); g.lineTo(x, y + 22); g.lineTo(x - 20, y); g.closePath(); g.fill();
+    g.fillStyle = K.bgDiep; g.fillRect(x - 2.5, y - 11, 5, 13); g.fillRect(x - 2.5, y + 6, 5, 5);
   }
 
   // de tas: een vlak met klep, hengsel en gesp in de lichtregel
   function tas(g, x, y, L, s) {
     s = s || 1;
-    const b = Math.round(34 * s), h = Math.round(26 * s), x0 = Math.round(x - b / 2), y0 = Math.round(y - h);
-    g.strokeStyle = L.o; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(x0 + 6, y0 + 2); g.lineTo(x0 + b / 2, y0 - 14 * s); g.lineTo(x0 + b - 6, y0 + 2); g.stroke();
+    const b = Math.round(40 * s), h = Math.round(30 * s), x0 = Math.round(x - b / 2), y0 = Math.round(y - h);
+    g.strokeStyle = L.o; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(x0 + 7, y0 + 2); g.lineTo(x0 + b / 2, y0 - 16 * s); g.lineTo(x0 + b - 7, y0 + 2); g.stroke();
     blok(g, x0, y0, b, h, L, 3);
-    g.fillStyle = L.s; g.fillRect(x0 + 1, y0 + 1, b - 2, Math.round(9 * s));
+    g.fillStyle = L.s; g.fillRect(x0 + 1, y0 + 1, b - 2, Math.round(10 * s));
     g.fillStyle = L.l; g.fillRect(x0 + 2, y0 + 1, b - 12, 2);
-    g.fillStyle = '#E9D9A6'; g.fillRect(Math.round(x0 + b / 2 - 3), y0 + Math.round(8 * s), 6, 5);
+    g.fillStyle = '#E9D9A6'; g.fillRect(Math.round(x0 + b / 2 - 3), y0 + Math.round(9 * s), 7, 6);
+  }
+
+  // de gouden ring om de tas als hij te pakken is (k = 0..1 voor het kloppen)
+  function ring(g, k) {
+    const cx = TAS.x, cy = TAS.y - 18, r = 34 + 4 * k;
+    g.save();
+    g.globalAlpha = 0.25 + 0.2 * k; g.fillStyle = K.messingLicht;
+    g.beginPath(); g.arc(cx, cy, r + 6, 0, Math.PI * 2); g.fill();
+    g.globalAlpha = 1; g.strokeStyle = K.messing; g.lineWidth = 4;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    g.restore();
   }
 
   // de blik van het doelwit: een bundel vanaf zijn hoofd, naar jou (rood) of van je af (groen)
@@ -156,31 +211,27 @@
     const ver = naarJou ? JIJ_X - 40 : B + 20;
     g.globalAlpha = alpha;
     g.fillStyle = kleur;
-    g.beginPath(); g.moveTo(hx, hy - 4); g.lineTo(ver, hy - 70); g.lineTo(ver, hy + 90); g.lineTo(hx, hy + 6); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(hx, hy - 4); g.lineTo(ver, hy - 60); g.lineTo(ver, hy + 80); g.lineTo(hx, hy + 6); g.closePath(); g.fill();
     g.globalAlpha = 1;
   }
 
   // oog boven zijn hoofd: open en rood als hij kijkt, dicht en groen als hij wegkijkt
   function oog(g, open, kleur) {
-    const x = HIJ_X, y = BALK.y - 22;
-    g.fillStyle = SLAGSCHADUW; g.fillRect(x - 15, y - 8, 32, 20);
-    g.fillStyle = kleur; g.fillRect(x - 17, y - 10, 32, 20);
-    g.fillStyle = K.diep;
+    const x = HIJ_X, y = BALK.y - 20;
+    g.fillStyle = kleur; pil(g, x - 18, y - 11, 36, 22, 8); g.fill();
+    g.fillStyle = K.bgDiep;
     if (open) {
-      g.beginPath(); g.ellipse(x - 1, y, 11, 6, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = kleur; g.beginPath(); g.arc(x - 1, y, 3.5, 0, Math.PI * 2); g.fill();
-    } else g.fillRect(x - 12, y - 1, 22, 3);
+      g.beginPath(); g.ellipse(x, y, 12, 7, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = kleur; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
+    } else { g.beginPath(); g.moveTo(x - 12, y - 2); g.quadraticCurveTo(x, y + 8, x + 12, y - 2); g.lineWidth = 3; g.strokeStyle = K.bgDiep; g.stroke(); }
   }
 
   // de balk: hoe lang je nog hebt; het snelle deel apart; na een druk een streep op het moment van de druk
   function balk(g, deel, precies, druk, kleurDruk, leeg) {
     const { x, y, b, h } = BALK;
-    // achterplaat voor oog en balk, zodat ze op elke achtergrond leesbaar zijn
-    g.fillStyle = SLAGSCHADUW; g.fillRect(x - 10 + 4, y - 44 + 4, b + 20, h + 56);
-    g.fillStyle = K.diep; g.fillRect(x - 10, y - 44, b + 20, h + 56);
-    g.fillStyle = K.lijn; g.fillRect(x - 10, y - 44, b + 20, 1); g.fillRect(x - 10, y - 44, 1, h + 56);
-    g.fillStyle = SLAGSCHADUW; g.fillRect(x + 3, y + 3, b, h);
-    g.fillStyle = K.diep; g.fillRect(x - 1, y - 1, b + 2, h + 2);
+    // achterplaat voor oog en balk, zodat ze op elke achtergrond leesbaar zijn (altijd ondoorzichtig: wordt over zichzelf geplakt)
+    g.fillStyle = K.bgDiep; pil(g, x - 10, y - 40, b + 20, h + 52, 10); g.fill();
+    g.strokeStyle = K.lijnSterk; g.lineWidth = 1; pil(g, x - 9.5, y - 39.5, b + 19, h + 51, 10); g.stroke();
     g.fillStyle = K.vlak3; g.fillRect(x, y, b, h);
     // de tijd loopt van links (hij kijkt weg) naar rechts (hij kijkt terug); wat nog kan is groen, het snelle deel helder
     const pb = Math.round(b * precies);
@@ -188,12 +239,12 @@
     if (cur < b) {
       g.fillStyle = K.geld; g.globalAlpha = 0.5; g.fillRect(x + cur, y, b - cur, h); g.globalAlpha = 1;
       if (cur < pb) { g.fillStyle = K.geld; g.fillRect(x + cur, y, pb - cur, h); }
-      g.fillStyle = '#F4F6F2'; g.fillRect(x + cur - 1, y - 3, 3, h + 6);
+      g.fillStyle = WIT; g.fillRect(x + cur - 1, y - 3, 3, h + 6);
     }
-    g.fillStyle = K.diep; g.fillRect(x + pb, y, 2, h);
+    g.fillStyle = K.bgDiep; g.fillRect(x + pb, y, 2, h);
     if (druk != null) {
       const dx = Math.round(x + Math.max(-0.08, Math.min(1.08, druk)) * b);
-      g.fillStyle = K.diep; g.fillRect(dx - 3, y - 7, 6, h + 14);
+      g.fillStyle = K.bgDiep; g.fillRect(dx - 3, y - 7, 6, h + 14);
       g.fillStyle = kleurDruk; g.fillRect(dx - 2, y - 6, 4, h + 12);
     }
   }
@@ -202,11 +253,23 @@
     const n = st.rondes, r = 7, tussen = 22, x0 = Math.round(B / 2 - (n - 1) * tussen / 2), y = 24;
     for (let i = 0; i < n; i++) {
       const u = st.uitslagen[i], x = x0 + i * tussen;
-      g.fillStyle = SLAGSCHADUW; g.fillRect(x - r + 2, y - r + 2, 2 * r, 2 * r);
       g.fillStyle = !u ? (i === st.ronde ? K.messing : K.vlak3) : (u === 'precies' || u === 'raak') ? K.geld : K.gezocht;
       g.fillRect(x - r, y - r, 2 * r, 2 * r);
-      if (u === 'precies') { g.fillStyle = K.diep; g.fillRect(x - 2, y - 2, 4, 4); }
+      if (u === 'precies') { g.fillStyle = K.bgDiep; g.fillRect(x - 2, y - 2, 4, 4); }
     }
+  }
+
+  // munten die opspatten bij een raak (f = 0..1)
+  function munten(g, x, y, f) {
+    if (f <= 0 || f >= 1) return;
+    for (let i = 0; i < 7; i++) {
+      const h = -Math.PI / 2 + (i - 3) * 0.42, v = 46 + (i % 3) * 10;
+      const mx = x + Math.cos(h) * v * f, my = y + Math.sin(h) * v * f + 60 * f * f;
+      g.globalAlpha = 1 - f;
+      g.fillStyle = K.messing; g.beginPath(); g.arc(mx, my, 4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = K.messingLicht; g.fillRect(mx - 1.5, my - 2, 2, 2);
+    }
+    g.globalAlpha = 1;
   }
 
   // sprites van het doelwit tekenen (zelfde vorm als het raamwerk voor jou)
@@ -226,10 +289,11 @@
 
   const teken = {
     voorbereid(tk) {
-      K = tokens();
+      K = MG.kleuren();
       vorigeSleutel = '';
       tk.laag('straat', tekenStraat);
       tk.laag('kop', tekenKop);
+      tk.laag('cue', tekenCue);
       tk.laag('gezien', tekenGezien);
       // het doelwit: dezelfde tekenaar, een andere persoon op een vast zaad; nooit jouw sleutel
       const P = w.OW.Persoon;
@@ -243,7 +307,8 @@
       const t = tk.t, st = spel.staat(), l = st.laatste;
       const bron = tk.telefoon ? 'tik' : 'toets';
       const R = spel.reactie(bron);
-      const ls = tk.laag('straat').width / B;
+      const straat = tk.laag('straat'), ls = straat.width / B;
+      const plak = r => g.drawImage(straat, r.x * ls, r.y * ls, r.b * ls, r.h * ls, r.x, r.y, r.b, r.h);
       const k = spel.kijk(t, bron);
       const vorige = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;   // uitslag van de vorige ronde
       // na de laatste ronde stopt de lus meteen: teken dan de eindstand (tas bij jou) in plaats van het begin van de vlucht
@@ -251,34 +316,53 @@
       // tas: ligt op de stoel; na een raak vliegt hij in 240 ms naar jou toe
       const kleurTas = TASSEN[(st.ronde + (vorige ? -1 : 0) + TASSEN.length) % TASSEN.length];
       let tx = TAS.x, ty = TAS.y, tasZien = true;
-      const vlucht = vorige && goed(vorige.soort) && leeftijd < 260;
+      const vlucht = vorige && goed(vorige.soort) && leeftijd < 520;
       if (vorige && goed(vorige.soort)) {
         const f = Math.min(1, leeftijd / 240);
-        tx = TAS.x + (JIJ_X + 22 - TAS.x) * f; ty = TAS.y - Math.sin(f * Math.PI) * 50 + (VLOER - 110 - TAS.y) * f;
+        tx = TAS.x + (JIJ_X + 24 - TAS.x) * f; ty = TAS.y - Math.sin(f * Math.PI) * 60 + (VLOER - 112 - TAS.y) * f;
         if (leeftijd > 420 && st.fase !== 'klaar') tasZien = false;
       }
+      const schok = vorige && !goed(vorige.soort) && vorige.soort !== 'tijd' && leeftijd < 340;
       // zijn blik en houding, en die van jou
       let wegKijk = k.fase === 'weg';
       if (vorige) wegKijk = goed(vorige.soort) && (leeftijd < 260 || st.fase === 'klaar');
       const gezien = vorige && !goed(vorige.soort);
-      const naamJij = gezien ? 'staan:0' : vlucht ? 'lopen:1' : 'zij:0';
+      const naamJij = gezien ? 'staan:0' : vlucht && leeftijd < 260 ? 'lopen:1' : 'zij:0';
+      const cue = st.fase === 'klaar' ? '' : vorige ? '' : k.fase === 'weg' ? 'grijp' : st.fase === 'ronde' && k.fase === 'kijkt' ? 'wacht' : '';
+      const cueLaag = tk.laag('cue'), cl = cueLaag.width / B;
+      const tekenCueNu = (schaal) => {
+        if (!cue) return;
+        const sy = cue === 'wacht' ? 0 : 60, s = schaal || 1, hb = B * s, hh = CUE.h * s;
+        g.drawImage(cueLaag, 0, sy * cl, B * cl, CUE.h * cl, (B - hb) / 2, CUE.y + (CUE.h - hh) / 2, hb, hh);
+      };
       // alleen tekenen wat beweegt: bij een wissel het hele doek; tijdens de vlucht van de tas alleen het vak van de tas en
-      // jou; tijdens het wegkijken alleen de balk met het oog (ze liggen op een eigen plaat); verder niets
+      // jou; tijdens het wegkijken alleen de balk, de aanwijzing en de ring om de tas; verder niets
       const sleutel = `${st.fase}|${st.ronde}|${k.fase}|${l ? l.id + l.soort : ''}|${wegKijk}|${naamJij}|${tasZien}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       if (sleutel === vorigeSleutel) {
         if (vlucht) {
           g.save(); g.beginPath(); g.rect(VLUCHT.x, VLUCHT.y, VLUCHT.b, VLUCHT.h); g.clip();
-          g.drawImage(tk.laag('straat'), VLUCHT.x * ls, VLUCHT.y * ls, VLUCHT.b * ls, VLUCHT.h * ls, VLUCHT.x, VLUCHT.y, VLUCHT.b, VLUCHT.h);
+          plak(VLUCHT);
           if (tk.persoon) tk.persoon.teken(g, naamJij, JIJ_X, VLOER + 2, LENGTE);
-          tas(g, Math.round(tx), Math.round(ty), kleurTas, 1);
+          if (tasZien) tas(g, Math.round(tx), Math.round(ty), kleurTas, 1);
+          munten(g, JIJ_X + 24, VLOER - 140, (leeftijd - 200) / 320);
           g.restore();
-        } else if (k.fase === 'weg' && !vorige) { balk(g, k.deel, R.precies / R.tot, null, null, false); oog(g, false, K.geld); }
+        } else if (schok) {
+          plak(TASVAK);
+          const dx = Math.round(Math.sin(leeftijd / 18) * 7 * (1 - leeftijd / 340));
+          tas(g, TAS.x + dx, TAS.y, kleurTas, 1);
+        } else if (k.fase === 'weg' && !vorige) {
+          balk(g, k.deel, R.precies / R.tot, null, null, false); oog(g, false, K.geld);
+          const p = 0.5 + 0.5 * Math.sin(t / 70);
+          plak(TASVAK); ring(g, p); tas(g, TAS.x, TAS.y, kleurTas, 1);
+          plak({ x: 0, y: CUE.y, b: B, h: CUE.h }); tekenCueNu(1 + 0.05 * p);
+        }
         return;
       }
       vorigeSleutel = sleutel;
-      g.drawImage(tk.laag('straat'), 0, 0, B, H);
-      if (st.fase === 'ronde' || vorige) blik(g, !wegKijk, wegKijk ? K.geld : K.gezocht, gezien ? 0.26 : 0.16);
+      g.drawImage(straat, 0, 0, B, H);
+      if (st.fase === 'ronde' || vorige) blik(g, !wegKijk, wegKijk ? K.geld : K.gezocht, gezien ? 0.24 : 0.14);
       tekenHij(g, gezien ? 'staan:0' : 'zij:0', !wegKijk);
+      if (k.fase === 'weg' && !vorige) ring(g, 1);
       if (tasZien) tas(g, Math.round(tx), Math.round(ty), kleurTas, 1);
       // jij
       if (tk.persoon) tk.persoon.teken(g, naamJij, JIJ_X, VLOER + 2, LENGTE);
@@ -293,7 +377,9 @@
         } else balk(g, k.fase === 'weg' ? k.deel : 1, R.precies / R.tot, null, null, k.fase !== 'weg');
         oog(g, !wegKijk, wegKijk ? K.geld : K.gezocht);
       }
-      g.drawImage(tk.laag('kop'), 0, 0, B * ls, 72 * ls, 0, 0, B, 72);
+      tekenCueNu(1);
+      const kop = tk.laag('kop'), lk = kop.width / B;
+      g.drawImage(kop, 0, 0, B * lk, 44 * lk, 0, 0, B, 44);
       pips(g, st);
     },
     hud(spel) {
@@ -306,6 +392,7 @@
     titel: 'Grijpen',
     uitleg: {
       tekst: 'Rood: hij kijkt naar je, wacht. Groen: hij kijkt weg, grijp meteen. Te vroeg of te laat telt als mis.',
+      // tekst-check: uitzondering drieslag drie gelijkwaardige manieren om te grijpen
       toetsen: [['Spatie, Enter of tik', 'grijpen'], ['Escape of P', 'pauze']]
     },
     soort: 'reactie',
