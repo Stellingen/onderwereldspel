@@ -119,3 +119,5 @@ Niet aangeraakt: klus.js, spel.js, verhaal.js, bron.js, boek.js, tijd.js en `lid
   `const a = await require('./uiterlijk').achtergrondVoorKlus(o.c, id, o.nu, k.soort)`; dan `achtergrond: a.eff.kans` in
   `K.kans`, en `a.eff.buit/heat/xp` naast de kleding (buiten het kledingplafond, D58), `a.regels.pakkans` op de pakkans,
   `a.regels.schade` op de schade, `a.regels.boete` op de fraudeboete. Leden en gratis spelers krijgen hetzelfde.
+- **Stand 11 dec (M5-06, af)**: tests/server/betaal.test.js 20/20 groen (eigen app 3540, echte server 3541/3542). Open: het
+  taakbestand `server/taken/betaal.js` (zie boven) en `config.betaal` (standaard naar `uit`, of weg).

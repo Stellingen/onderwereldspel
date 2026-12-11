@@ -10,6 +10,7 @@
  * keer vooraf getekend worden; per beeld alleen de tijdbalk, of het vak van het biljet zolang het schuift.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
+// tekst-check: uitzondering-bestand hoofdletters opdruk op het biljet (EURO) en de dozen, zoals op het echte papier
 (function (w) {
   'use strict';
   const MG = w.MG;

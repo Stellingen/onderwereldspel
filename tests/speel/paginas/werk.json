@@ -1,0 +1,15 @@
+{
+  "id": "straat-werk",
+  "pakket": "M2-18",
+  "titel": "Werk",
+  "paden": ["/game/straat/werk"],
+  "bestanden": [
+    "public/klik/src/paginas/straat-werk.js",
+    "public/klik/src/css/40-schermen/werk.css",
+    "public/klik/src/teksten/werk.js"
+  ],
+  "test": "tests/speel/pagina-werk.test.js",
+  "verzoeken": ["GET /api/klusje", "POST /api/klusje/start", "POST /api/klusje/stoppen", "POST /api/klusje/ophalen", "GET /api/dealen", "POST /api/dealen/inkoop", "POST /api/dealen/terug", "POST /api/dealen/verkoop"],
+  "h1": 1,
+  "hoofdknop": 1
+}

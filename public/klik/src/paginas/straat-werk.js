@@ -546,7 +546,7 @@
           <button type="button" data-actie="deal-aantal" data-arg="-10" aria-label="${t.deal.minder}">${ico('min')}</button>
           <output aria-live="polite">${n}</output>
           <button type="button" data-actie="deal-aantal" data-arg="10" aria-label="${t.deal.meer}">${ico('plus')}</button></div>
-        <button type="button" class="knop knop--hoofd krimp" data-actie="deal-inkoop"${ruimte <= 0 || kosten > i.zwart || i.cel || i.zh ? OW.ruw(' data-uit aria-describedby="deal-koop-r"') : ''}>${t.deal.inkopen(n, geld(kosten, 'kosten'))}</button>
+        <button type="button" class="knop krimp deal-koopknop" data-actie="deal-inkoop"${ruimte <= 0 || kosten > i.zwart || i.cel || i.zh ? OW.ruw(' data-uit aria-describedby="deal-koop-r"') : ''}>${t.deal.inkopen(n, geld(kosten, 'kosten'))}</button>
         ${v.aantal ? h`<button type="button" class="knop knop--stil knop--klein" data-actie="deal-terug" title="${t.deal.terugUitleg}">${t.deal.terug(Math.min(n, v.aantal))}</button>` : ''}
       </div>
       ${ruimte <= 0 ? h`<p class="kleur-2 deal-r" id="deal-koop-r">${t.redenen.vol(d.voorraadMax)}</p>` : kosten > i.zwart ? h`<p class="kleur-2 deal-r" id="deal-koop-r">${t.redenen.geld(geld(kosten - i.zwart, 'kosten'))}</p>` : ''}

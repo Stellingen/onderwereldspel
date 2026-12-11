@@ -24,7 +24,7 @@
   const VLOER = 394;                               // waar je voeten staan
   const JIJ = { x: 60, h: 204 };
   const SCHERM = { x: 12, y: 82, b: 336, h: 100 }; // het hangende scherm met code en spoor
-  const SPOOR = { x: 58, y: 160, b: 244, h: 8 };
+  const SPOOR = { x: 52, y: 160, b: 226, h: 8 };
   const VAK = { b: 24, h: 34, tussen: 3, y: 112 };
   const BLOK_Y = 396;                              // bovenkant van het toetsenblok
   const MONO = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
@@ -144,7 +144,12 @@
     }
     // kabelgoot langs het plafond
     g.fillStyle = '#1A262F'; vierhoek(g, [[20, VOOR.top - 10], [340, VOOR.top - 10], [272, ACHTER.top - 4], [170, ACHTER.top - 4]], '#131D24');
-    g.fillStyle = '#9FD8E8'; vierhoek(g, [[150, VOOR.top - 6], [210, VOOR.top - 6], [228, ACHTER.top - 3], [216, ACHTER.top - 3]], '#BFE9F2');
+    // tl-panelen in het plafond, naar achteren kleiner
+    for (const [d, br] of [[0.15, 1], [0.5, 0.75], [0.78, 0.55]]) {
+      const y = VOOR.top - 8 + (ACHTER.top - VOOR.top + 4) * d, xm = B / 2 + ((ACHTER.l + ACHTER.r) / 2 - B / 2) * d, half = 46 * (1 - d * 0.7);
+      g.fillStyle = '#071014'; g.fillRect(Math.round(xm - half - 2), Math.round(y - 2), Math.round(half * 2 + 4), 7);
+      g.fillStyle = '#CFF1F7'; g.fillRect(Math.round(xm - half), Math.round(y), Math.round(half * 2), Math.max(2, Math.round(4 * br)));
+    }
     // het karretje met de laptop (voor jou)
     const kx = 92, ky = 300;
     g.fillStyle = SLAG; g.globalAlpha = 0.5; g.fillRect(kx - 2, VLOER - 2, 96, 6); g.globalAlpha = 1;

@@ -456,11 +456,33 @@ module.exports = function site(app, ctx) {
     return req.get('host') === new URL(siteUrl).host;
   }
 
-  // beelden van de site (public/site/beeld/: telefoonkaders, banners van M5-04); met ?v=<hash> uit het sjabloon
-  app.use('/site/beeld', require('express').static(path.join(SITE, 'beeld'), {
-    etag: true, lastModified: true, cacheControl: false, index: false, redirect: false, dotfiles: 'ignore',
-    setHeaders: res => res.setHeader('Cache-Control', 'public, max-age=86400')
-  }));
+  // beelden van de site (public/site/beeld/: sfeerbeelden van M5-04, telefoonkaders). Bij het opstarten in het geheugen,
+  // SVG vooraf verpakt met brotli en gzip (de webp en jpg zijn al verpakt). Met ?v=<hash> uit de pagina een jaar immutable,
+  // zonder een dag; sterke ETag.
+  const BEELD_MAP = path.join(SITE, 'beeld');
+  const BEELD_TYPE = { svg: 'image/svg+xml', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+  const beelden = new Map();
+  for (const f of fs.existsSync(BEELD_MAP) ? fs.readdirSync(BEELD_MAP) : []) {
+    const m = /^[a-z0-9-]+\.(svg|webp|jpg|png)$/.exec(f);
+    if (!m) continue;
+    const ruw = fs.readFileSync(path.join(BEELD_MAP, f));
+    const tekst = m[1] === 'svg';
+    beelden.set(f, {
+      ruw, type: BEELD_TYPE[m[1]], hash: crypto.createHash('sha1').update(ruw).digest('hex').slice(0, 10),
+      gz: tekst ? zlib.gzipSync(ruw, { level: 9 }) : null,
+      br: tekst ? zlib.brotliCompressSync(ruw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: ruw.length } }) : null
+    });
+  }
+  app.get(/^\/site\/beeld\/([a-z0-9-]+\.(?:svg|webp|jpg|png))$/, (req, res, next) => {
+    const b = beelden.get(req.params[0]);
+    if (!b) return next();
+    const cache = req.query.v === b.hash ? JAAR : 'public, max-age=86400';
+    if (b.br) return stuurBuffer(req, res, b, cache);
+    const tag = `"${b.hash}"`;
+    res.set({ 'Content-Type': b.type, 'Cache-Control': cache, 'ETag': tag, 'X-Content-Type-Options': 'nosniff' });
+    if ((req.get('if-none-match') || '').split(',').map(x => x.trim()).includes(tag)) return res.status(304).end();
+    res.set('Content-Length', String(b.ruw.length)).status(200).end(req.method === 'HEAD' ? undefined : b.ruw);
+  });
 
   app.get('/.well-known/change-password', (req, res) => res.redirect(302, '/account#toegang'));
 

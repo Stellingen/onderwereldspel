@@ -37,3 +37,15 @@ worker bouwt geen panden meer) in een ingepakt formaat (`formaat.js` `pak`/`ontp
 Recept-vlag 2/4 = hoekpand links/rechts (zijgevel met ramen). Uniform `uDoorVoet` = voetpunt van de speler voor de doorkijk.
 
 Vragen aan mij hieronder, met je pakket erbij.
+
+## 11 dec · E3 (mensen, `public/stad2/src/wezens/`): plan en afspraken
+- Aanhaken: één import en één regel in `start.js` direct na `maakCamera`: `await maakMensen({ scene, mat, U, sp, cam, systemen, meten, stand, vloer, Q })`.
+  `sp.mesh` wordt een groep (3D-personage + markering voor de bovenstand); `sp.agent`, `sp.nu`, `sp.ry`, `sp.teken` blijven zoals ze zijn.
+  `S2.mensen` = `{ persoon, spec, anim, menigte, markering, info() }`. Zonder personagemodel blijft het blokpoppetje.
+- Personage: `S2.mat.persoon` als SkinnedMesh (1 programma meer, achter het laadscherm gecompileerd), 15 botten zoals 04 §6.1,
+  LOD0 ≤ 1.750 driehoeken. Kleren via `Persoon.basisKleding` (persoon-lijst.js, M3-04) of `spec.stukken`; geen religieuze hoofdbedekking.
+- Menigte: eigen InstancedMesh-materiaal `s2-menigte` (botTextuur, kleuren per instance; 1 programma, akkoord gevraagd hierbij),
+  6 vormen + 1 blob-call; laag 30, midden 50, hoog 80; `?mensen=N` om te meten. Krijgt de nachtkaart nog niet (alleen maan en hemel).
+- Laden: `gedeeld/persoon/persoon.js` wordt als module geladen via `/gedeeld/persoon/persoon.js` en de basiskleding via
+  `/klik/src/persoon/persoon-lijst.js`. `scripts/stad2/serveer.js` serveert alleen `public/`: daar zie je dus nog het blokpoppetje.
+  Vraag aan de eigenaar van serveer.js en de server: `/gedeeld/persoon/` meeserveren (of in de E8-bundel).

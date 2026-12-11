@@ -362,7 +362,7 @@
       B: M.SKELET.breedte2D.hoofd * m.hoofdBreedte, borst: Fg.buste,
       buik: Math.max(0, z.taille - 1.04) * (fig === 'v' ? 16 : 24),
     };
-    k.NW = (fig === 'v' ? 8.2 : fig === 'n' ? 9.6 : 11.2) * (0.84 + 0.16 * z.borst);
+    k.NW = (fig === 'v' ? 7.4 : fig === 'n' ? 8.6 : 10.1) * (0.84 + 0.16 * z.borst);
     k.hand = 1.16 * s * (fig === 'v' ? 0.9 : fig === 'n' ? 0.95 : 1) * (0.92 + 0.08 * z.ledematen);
     k.voet = 47 * s * (fig === 'v' ? 0.87 : fig === 'n' ? 0.93 : 1) * (0.93 + 0.07 * z.ledematen);
     k.armL = 1.06 * z.ledematen * (fig === 'v' ? 0.9 : fig === 'n' ? 0.95 : 1);
@@ -1138,123 +1138,6 @@
     V.vorm(laag, glad(zool, true), zt, { sx: 1.4, sy: 0.8, hx: 0.6, hy: 0.4, rw: 0.6, lw: 1.2, in: zin });
   }
 
-  /* ================================================================ hoofd opzij en van achteren ==== */
-  // Gezicht (M3-02) en haar (M3-03) tekenen het vooraanzicht in gezicht.js en haar.js. Zolang die geen eigen zij- en
-  // achteraanzicht hebben (tekenZij / tekenAchter), tekent de lijst hier een profiel en een achterhoofd met het silhouet van
-  // het kapsel, zodat houdingen en cycli opzij en van achteren al kloppen.
-  const LANG_HAAR = ['halflang-los', 'bob', 'lang-los', 'lang-middenscheiding', 'half-op', 'pony'];
-  const STRENG = ['locs', 'box-braids', 'twists'];
-  const STAART = ['paardenstaart', 'twee-vlechten', 'knot', 'manbun', 'knot-laag'];
-  const VOL = ['afro', 'afro-fade', 'afro-puff', 'bantu-knots'];
-  const KORT = ['kaal', 'millimeter', 'fade', 'cornrows', 'kalend'];
-  function hoofdOpzij(V, k, spec, T, hoed) {
-    const H = k.H, sk = T.huid, ht = tonenHaar(spec.haar.kleur), kap = spec.haar.kapsel, g = spec.gezicht, mid = V.lodG >= 1;
-    const hb = spec.haar.hoofdbedekking, dekt = !!hb && (hb.soort === 'wikkel' || hb.soort === 'durag');
-    const HP = (pts) => pts.map(([x, y, c]) => { const q = H(x, y); if (c) q.push(1); return q; });
-    const gl = (pts, dicht, t) => glad(HP(pts), dicht, t);
-    const neus = { recht: 0, breed: 0.6, smal: -0.4, haak: 1.6, stomp: -1.4, lang: 1.8 }[g.neus] || 0;
-    const kaak = { smal: -1.4, gewoon: 0, breed: 1.6 }[g.kaak] || 0;
-    const kin = g.kin === 'spits' ? 1.2 : 0;
-    // haar achter het hoofd (lang, strengen, staart)
-    if (!dekt && (LANG_HAAR.includes(kap) || STRENG.includes(kap))) {
-      const tot = kap === 'bob' ? 22 : STRENG.includes(kap) ? (kap === 'box-braids' ? 92 : 70) : kap === 'lang-los' || kap === 'lang-middenscheiding' ? 84 : 52;
-      const inn = STRENG.includes(kap) && mid ? [S(gl([[-12, -4], [-16, tot - 4]]) + gl([[-6, 0], [-10, tot]]) + gl([[-18, -6], [-22, tot - 8]]), ht.d, 1.2, 0.6)] : [F(ellips(...H(-14, 6), 5, 14), ht.h, 0.3)];
-      V.vorm('haar-achter', gl([[2, -24], [-14, -26], [-23, -12], [-24, 8], [-25, tot * 0.6], [-22, tot], [-8, tot + 2], [-4, tot * 0.5], [-2, 14], [-6, 0]], true), ht, { sx: 3, sy: 1.2, hx: 1.2, hy: 0.8, rw: 1.2, in: inn, lod: V.lodG });
-    }
-    // hoofd in profiel: voorhoofd, wenkbrauwboog, neus, lippen, kin, kaak naar het oor, achterhoofd
-    const kop = [[-4, -26], [8, -23.4], [14.2, -14], [15.4, -6.2], [14.8, -3.4, 1], [16.4, 0], [19 + neus * 0.7, 6.4 + neus * 0.4], [19.4 + neus, 8.6], [17, 9.8, 1],
-      [16.6, 11.4], [17.4, 13.2], [16.4, 14.6, 1], [16.8, 16.6], [15.4, 18.6], [15.6 + kin * 0.4, 21.8], [13.4, 25.4 + kin], [8, 26.2 + kin * 0.6], [1 + kaak, 23 + kaak * 0.3],
-      [-6, 16], [-14, 10], [-19, 2], [-20.4, -8], [-17.6, -18]];
-    const inn = [];
-    inn.push(F(ellips(...H(-7, 4), 4.4, 7), sk.s, 0.55), S(gl([[-8.6, -1], [-5.4, 1.4], [-6.4, 8]]), sk.d, 1, 0.75));      // oor
-    inn.push(F(ellips(...H(8, -14), 6.5, 5), sk.h, 0.45), F(ellips(...H(11, 6), 4.6, 4), sk.s, 0.3));
-    inn.push(F(gl([[1 + kaak, 23], [8, 26], [13.4, 25.4], [10, 21], [3, 19]], true), sk.d, 0.35));         // onder de kaak
-    V.vorm('hoofd', gl(kop, true, 0.85), sk, { sx: 3.6, sy: 1.2, hx: 1.4, hy: 1, rw: sk.L <= 42 ? 1.8 : 1.3, in: inn, lod: V.lodG });
-    // oog met ooglid, wenkbrauw, mond
-    const ow = mix(M.VAST.oogwit, sk.b, 0.15);
-    V.vlak('gezicht', pad(H).M(9.6, -2).Q(12.4, -4.2, 14.4, -2.2).Q(12, -0.6, 9.6, -2).Z().d, ow, 1);
-    V.vlak('gezicht', ellips(...H(12.6, -2.1), 1.3, 1.4), g.oog.c, 1);
-    V.lijn('gezicht', pad(H).M(9.2, -2.6).Q(12.4, -4.9, 14.8, -2.4).d, sk.wimper || mix(sk.l, '#120a0a', 0.55), 1.2, 0.95);
-    V.lijn('gezicht', pad(H).M(8, -8.4).Q(12, -10.4, 16, -8).d, mix(spec.haar.kleur.b, '#1c140e', 0.3), 2.1, 0.95);
-    V.lijn('mond', pad(H).M(13.4, 12.6).L(16.8, 12.8).d, mix(sk.l, g.lip.c, 0.3), 0.9, 0.9);
-    V.vlak('mond', ellips(...H(16.2, 14.6), 1.4, 1.1), g.lip.c, 0.8);
-    if (mid) V.lijn('gezicht', pad(H).M(16, 3).Q(15, 8, 17.6, 9.4).d, sk.s, 0.7, 0.6);       // neusvleugel
-    baardOpzij(V, k, spec, HP, gl);
-    haarOpzij(V, k, spec, ht, HP, gl, hb, dekt, hoed);
-  }
-  function baardOpzij(V, k, spec, HP, gl) {
-    const bd = spec.haar.baard;
-    if (bd === 'geen' || bd.startsWith('stoppels')) {
-      if (bd.startsWith('stoppels')) V.vlak('baard', gl([[-2, 12], [6, 15], [14, 17], [16, 21], [13, 25.4], [7, 26], [0, 22]], true), tonenHaar(spec.haar.baardKleur).b, bd === 'stoppels-zwaar' ? 0.3 : 0.18);
-      return;
-    }
-    const bk = tonenHaar(spec.haar.baardKleur);
-    if (bd === 'snor' || bd === 'potloodsnor') { V.vorm('snor', gl([[13, 10.6], [18, 10.2], [17.6, 12], [13, 12.4]], true), bk, { sx: 0.8, sy: 0.6, rw: 0 }); return; }
-    const lang = bd === 'lange-baard' ? 10 : bd === 'volle-baard' ? 5 : 2;
-    V.vorm('baard', gl([[-6, 4], [-2, 14], [8, 18], [14, 16.4], [17.6, 18], [17, 24 + lang * 0.6], [12, 27 + lang], [4, 26 + lang * 0.7], [-2, 20], [-7, 12]], true), bk, { sx: 1.6, sy: 1, hx: 0.6, hy: 0.4, rw: 0.8 });
-  }
-  function haarOpzij(V, k, spec, ht, HP, gl, hb, dekt, hoed) {
-    const kap = spec.haar.kapsel, mid = V.lodG >= 1;
-    // onder een hoed of pet: alleen wat eronder uitsteekt (nek en slaap), nooit door de hoed heen
-    if (hoed) { if (!KORT.includes(kap)) V.vorm('haar-voor', gl([[-20, -8], [-21, 4], [-15, 8], [-11, 0], [-8, -8]], true), ht, { sx: 1.6, sy: 0.8, rw: 0.8, lod: V.lodG }); return; }
-    if (dekt || (hb && hb.soort === 'beanie')) {
-      const t = tonenStof(hb.kleur.c);
-      V.vorm('bedekking', gl([[16, -10], [14, -21], [4, -29.6], [-10, -28], [-20, -18], [-22.6, -4], [-14, -6], [-2, -11], [10, -12]], true), t, { sx: 3, sy: 1.2, hx: 1.2, hy: 0.8, rw: 1, lod: V.lodG, in: mid ? [S(gl([[-21, -6], [15, -11]]), t.d, 1.4, 0.6)] : [] });
-      if (dekt) return;
-    }
-    if (kap === 'kaal') { V.vlak('haar-voor', ellips(...HP([[-4, -20]])[0], 7, 2.6), tonenHuid(spec.huid).gl || '#ffffff', 0.3); return; }
-    const dik = VOL.includes(kap) ? 12 : KORT.includes(kap) ? 1.2 : STRENG.includes(kap) ? 4 : 3.4;
-    const voorhoofd = KORT.includes(kap) ? -16 : -14;
-    const pts = [[12, voorhoofd + 1], [10, -24 - dik * 0.6], [-2, -28 - dik], [-14, -25 - dik * 0.8], [-21 - dik * 0.5, -14], [-21.6 - dik * 0.3, -2], [-18, 6], [-12, 2], [-9, -6], [-5, -10], [4, -13], [11, voorhoofd + 2.6]];
-    const inn = [];
-    if (mid) inn.push(S(gl([[-12, -24 - dik * 0.7], [0, -27 - dik * 0.9], [9, -22 - dik * 0.4]]), ht.gl || ht.h, VOL.includes(kap) ? 1 : 1.6, 0.45));
-    if (kap === 'fade' || kap === 'afro-fade') inn.push(F(gl([[-20, -6], [-14, -14], [-6, -10], [-10, 0], [-18, 4]], true), tonenHuid(spec.huid).b, 0.45));
-    if (kap === 'cornrows' && mid) for (let i = 0; i < 4; i++) inn.push(S(gl([[8 - i * 1.5, -22 + i * 4], [-18 + i, -16 + i * 5]]), ht.d, 0.8, 0.7));
-    V.vorm('haar-voor', gl(pts, true, 0.9), ht, { sx: 3, sy: 1.2, hx: 1.2, hy: 0.8, rw: 1.2, in: inn, lod: V.lodG });
-    if (STAART.includes(kap)) {
-      if (kap === 'paardenstaart' || kap === 'twee-vlechten') V.vorm('haar-voor', gl([[-18, -16], [-24, -12], [-28, 8], [-26, 28], [-21, 30], [-21, 10], [-16, -8]], true), ht, { sx: 2.4, sy: 1, rw: 1, lod: V.lodG });
-      else V.vorm('haar-voor', ellips(...HP([[kap === 'knot-laag' ? -21 : -15, kap === 'knot-laag' ? 4 : -28]])[0], 7.6, 6.8), ht, { sx: 2.4, sy: 1, rw: 1, lod: V.lodG });
-    }
-    if (hb && !dekt && hb.soort !== 'beanie') {
-      const t = tonenStof(hb.kleur.c);
-      V.vorm('bedekking', gl([[15.6, -12], [11, -22], [-4, -29.6], [-19, -22], [-22, -12], [-14, -15], [-2, -18], [8, -17]], true), t, { sx: 2, sy: 1, rw: 0.8, lod: V.lodG });
-    }
-  }
-  function hoofdAchter(V, k, spec, T, hoed) {
-    const H = k.H, sk = T.huid, ht = tonenHaar(spec.haar.kleur), kap = spec.haar.kapsel, B = k.B, mid = V.lodG >= 1;
-    const hb = spec.haar.hoofdbedekking, dekt = !!hb && (hb.soort === 'wikkel' || hb.soort === 'durag');
-    const HP = (pts) => pts.map(([x, y, c]) => { const q = H(x, y); if (c) q.push(1); return q; });
-    const gl = (pts, dicht, t) => glad(HP(pts), dicht, t);
-    for (const sg of [-1, 1]) V.vorm('oren', gl([[sg * (B - 1), -4], [sg * (B + 3), -6], [sg * (B + 3.6), 2], [sg * (B + 1), 8], [sg * (B - 1), 6]], true), sk, { sx: 1.2, sy: 0.6, rw: sg > 0 ? 0.8 : 0, lod: V.lodG });
-    V.vorm('hoofd', gl([[-B, -6], [-B * 0.9, -20], [0, -26.4], [B * 0.9, -20], [B, -6], [B * 0.8, 10], [B * 0.4, 20], [-B * 0.4, 20], [-B * 0.8, 10]], true, 0.9), sk, { sx: 3, sy: 1, hx: 1.2, hy: 0.8, rw: 1.4, lod: V.lodG });
-    if (dekt || (hb && hb.soort === 'beanie')) {
-      const t = tonenStof(hb.kleur.c);
-      V.vorm('bedekking', gl([[-B - 1.4, -2], [-B - 1, -19], [0, -29], [B + 1, -19], [B + 1.4, -2], [0, 0]], true), t, { sx: 3, sy: 1.2, rw: 1, lod: V.lodG });
-      if (dekt) return;
-    }
-    if (kap === 'kaal') return;
-    if (hoed) { if (!KORT.includes(kap)) V.vorm('haar-voor', gl([[-B, -8], [B, -8], [B * 0.8, 10], [0, 14], [-B * 0.8, 10]], true), ht, { sx: 2, sy: 1, rw: 1, lod: V.lodG }); return; }
-    const dik = VOL.includes(kap) ? 11 : KORT.includes(kap) ? 1 : 3;
-    const lang = LANG_HAAR.includes(kap) || STRENG.includes(kap);
-    const tot = kap === 'bob' ? 22 : STRENG.includes(kap) ? (kap === 'box-braids' ? 92 : 70) : lang ? (kap === 'lang-los' || kap === 'lang-middenscheiding' ? 84 : 52) : KORT.includes(kap) ? 12 : 16;
-    const brd = lang ? B + 5 : B + dik * 0.7 + 0.6;
-    const pts = lang
-      ? [[-brd, -6], [-B - dik, -20], [0, -27 - dik], [B + dik, -20], [brd, -6], [brd + 2.6, tot * 0.55], [brd - 1, tot - 4], [brd * 0.5, tot + 1], [0, tot + 2.6], [-brd * 0.5, tot + 1], [-brd + 1, tot - 4], [-brd - 2.6, tot * 0.55]]
-      : [[-brd, -6], [-B * 0.92 - dik, -20], [0, -27 - dik], [B * 0.92 + dik, -20], [brd, -6], [B * 0.8, 6], [B * 0.4, tot], [0, tot + 1], [-B * 0.4, tot], [-B * 0.8, 6]];
-    const inn = [];
-    if (mid) inn.push(S(gl([[-B * 0.6, -20 - dik * 0.6], [0, -24 - dik * 0.8], [B * 0.4, -21 - dik * 0.6]]), ht.gl || ht.h, 1.4, 0.4));
-    if (STRENG.includes(kap) && mid) { let d = '', e = ''; for (let x = -brd + 3; x < brd; x += 4.2) { d += gl([[x * 0.8, -14], [x, 4], [x * 1.04, tot - 3]]); e += gl([[x * 0.8 - 1.2, -12], [x - 1.2, 6], [x * 1.04 - 1.2, tot - 4]]); } inn.push(S(d, ht.d, 1.3, 0.7), S(e, ht.gl || ht.h, 0.7, 0.35)); }
-    if (lang && !STRENG.includes(kap) && mid) inn.push(S(gl([[-6, -14], [-7, tot * 0.6]]) + gl([[5, -12], [6, tot * 0.7]]) + gl([[-brd + 3, 0], [-brd + 1, tot * 0.8]]), ht.s, 0.9, 0.55));
-    if (kap === 'fade' || kap === 'afro-fade' || kap === 'undercut') inn.push(F(gl([[-B, 0], [B, 0], [B * 0.8, 12], [-B * 0.8, 12]], true), sk.b, 0.5));
-    V.vorm('haar-voor', gl(pts, true, 0.9), ht, { sx: 3.4, sy: 1.4, hx: 1.2, hy: 0.8, rw: 1.2, in: inn, lod: V.lodG });
-    if (STAART.includes(kap)) V.vorm('haar-voor', kap === 'paardenstaart' || kap === 'twee-vlechten'
-      ? gl([[-4, -10], [4, -10], [5, 24], [0, 32], [-5, 24]], true) : ellips(...H(0, kap === 'knot-laag' ? 6 : -26), 8, 7), ht, { sx: 2.4, sy: 1, rw: 1, lod: V.lodG });
-    if (hb && !dekt && hb.soort !== 'beanie') {
-      const t = tonenStof(hb.kleur.c);
-      V.vorm('bedekking', gl([[-B - 1.6, -10], [-B - 0.8, -18], [B + 0.8, -18], [B + 1.6, -10]], true), t, { sx: 1.6, sy: 0.8, rw: 0.8, lod: V.lodG });
-    }
-  }
-
   /* ================================================================ hoofd (voor) ==== */
   // Gezicht (M3-02) staat in gezicht.js, haar, baard, hoofdbedekking en hoedprofielen (M3-03) in haar.js. Die twee lezen de
   // hulpjes hieronder (`_hulp`) en geven, net als het lichaam, alleen opdrachten aan de verzamelaar.
@@ -1263,9 +1146,9 @@
     if (!GZ) {
       GZ = NODE ? require('./gezicht.js') : M.gezicht;
       try { HR = NODE ? require('./haar.js') : M.haar; } catch (e) { HR = null; }
-      if (!GZ) throw new Error('persoon-lijst: laad eerst gezicht.js');
+      if (!GZ || !GZ.hoofdZij) throw new Error('persoon-lijst: laad eerst gezicht.js (met hoofdZij en hoofdAchter)');
       // zonder haar.js tekent het hoofd zonder haar in plaats van te breken
-      if (!HR) HR = { teken() {} };
+      if (!HR) HR = { teken() {}, tekenZij() {}, tekenAchter() {} };
     }
   }
 
@@ -1345,23 +1228,24 @@
     lichaam(V, k, spec, aan, T, vervangen);
     const i0 = V.items.length;
     const verbergt = new Set();
-    let hoedSoort = o.hoed || (aan && aan.hoed) || null, G = null;
+    let hoedSoort = o.hoed || (aan && aan.hoed) || null, snitHoed = false, G = null;
     if (o.deel !== 'lijf' && kant === 'voor') G = GZ.hoofd(V, k, spec, T, stm);
     const i1 = V.items.length;
     if (stukken.length) {
       const A = SN.ankers(k, kant), c = { kant, huid: T.huid, spec, G, k, stukken: spec.stukken };
       for (const st of stukken) {
         const r = SN.FAMILIES[SN.familie(st.snit)].teken(V, A, st, c) || {};
-        if (r.hoedSoort) hoedSoort = r.hoedSoort;
+        if (r.hoedSoort) { hoedSoort = r.hoedSoort; snitHoed = true; }
         for (const x of r.verbergt || []) verbergt.add(x);
       }
     }
     const i2 = V.items.length;
     if (o.deel !== 'lijf') {
-      if (kant === 'voor') HR.teken(V, k, spec, G, T, stm, { hoed: hoedSoort });
-      else if (kant === 'zij') {
-        if (GZ.hoofdZij && HR.tekenZij) HR.tekenZij(V, k, spec, GZ.hoofdZij(V, k, spec, T, stm), T, stm, { hoed: hoedSoort }); else hoofdOpzij(V, k, spec, T, hoedSoort);
-      } else if (GZ.hoofdAchter && HR.tekenAchter) HR.tekenAchter(V, k, spec, GZ.hoofdAchter(V, k, spec, T, stm), T, stm, { hoed: hoedSoort }); else hoofdAchter(V, k, spec, T, hoedSoort);
+      // het haar past zich aan de hoed aan (hoedprofiel); tekent een snit de hoed, dan tekent haar.js hem niet zelf
+      const ho = { hoed: hoedSoort, snitHoed };
+      if (kant === 'voor') HR.teken(V, k, spec, G, T, stm, ho);
+      else if (kant === 'zij') HR.tekenZij(V, k, spec, GZ.hoofdZij(V, k, spec, T, stm), T, stm, ho);
+      else HR.tekenAchter(V, k, spec, GZ.hoofdAchter(V, k, spec, T, stm), T, stm, ho);
     }
     // het hoofd 12% groter: alles van gezicht en haar, en van de kleding alleen wat op het hoofd zit (hoed, bril, oorbel)
     schaalHoofd(V.items, i0, i1, k);

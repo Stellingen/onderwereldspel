@@ -105,7 +105,7 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
   {
     const H0 = P.heup, H1 = P.nekbasis, T = t => H0 + (H1 - H0) * t;
     const romD = mouwJas || vest ? DEEL.jas : DEEL.boven;
-    const open = jas && jas.snit !== 'colbert' ? 0.2 : jas ? 0.3 : 0;      // band van het shirt onder een open jas
+    const open = jas && (leer || jas.snit === 'colbert' || jas.snit === 'lang') ? 1 : 0;   // leren jack en colbert open, bomber dicht (zoals het 2D-personage)
     const lj = jas && jas.snit === 'lang';
     // ringen: [y, rx, rz, cz, p, bot1, bot2, w, fijn]
     const ringen = [
@@ -137,13 +137,13 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
     }));
     buis(B, rs, { boven: { p: [0, T(1.05), 0.012], deel: romD, toon: 0.8, bot: [BOT.romp, BOT.romp, 1] } });
     // open jas: het shirt als eigen strook op de voorkant (scherpe randen), met een donkere rits- of revers-rand
-    if (open) {
-      const strook = (breedte, uit, deel, toonF, vast, tot = 0.97) => {
+    if (jas) {
+      const strook = (breedte, uit, deel, toonF, vast, tot = 0.97, vanaf = -1) => {
         let vorige = null;
         for (const r of ringen) {
           const [y, rx, rz, cz, p] = r, h = klem((y - H0) / (H1 - H0));
           if (h > tot) break;
-          if (h < (jas.snit === 'bomber' ? 0.1 : -1)) continue;            // de boord van een bomber is dicht
+          if (h < vanaf) continue;
           const w = typeof breedte === 'function' ? breedte(h) : breedte;
           const zx = q => cz - rz * Math.pow(1 - Math.pow(Math.min(0.98, Math.abs(q) / rx), p), 1 / p) - uit;
           const b = r[0] < H0 - 0.02 ? BOT.bekken : BOT.romp;
@@ -153,8 +153,9 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
         }
       };
       const colbert = jas.snit === 'colbert';
-      strook(colbert ? h => 0.012 + 0.07 * klem((h - 0.35) / 0.6) : 0.046, 0.003, DEEL.boven, 1, null);
-      if (!colbert) strook(0.004, 0.0045, DEEL.vast, 1, leer ? [0.6, 0.58, 0.55] : [0.03, 0.03, 0.035]);     // rits
+      if (open) strook(colbert ? h => 0.012 + 0.07 * klem((h - 0.35) / 0.6) : 0.046, 0.003, DEEL.boven, 1, null, 0.97, 0);
+      else strook(h => 0.004 + 0.03 * klem((h - 0.84) / 0.12), 0.003, DEEL.boven, 1, null, 0.97, 0.84);   // dichte jas: het shirt alleen in de hals
+      if (!colbert) strook(0.0035, 0.0045, DEEL.vast, 1, leer ? [0.6, 0.58, 0.55] : [0.02, 0.02, 0.025], open ? 0.97 : 0.86, 0.08);   // rits
     }
     // kraag van de jas
     if (mouwJas) {

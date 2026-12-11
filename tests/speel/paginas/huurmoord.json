@@ -1,0 +1,15 @@
+{
+  "id": "straat-huurmoord",
+  "pakket": "M2-19",
+  "titel": "Huurmoord",
+  "paden": ["/game/straat/huurmoord"],
+  "bestanden": [
+    "public/klik/src/paginas/straat-huurmoord.js",
+    "public/klik/src/css/40-schermen/werk.css",
+    "public/klik/src/teksten/huurmoord.js"
+  ],
+  "test": "tests/speel/pagina-huurmoord.test.js",
+  "verzoeken": ["GET /api/huurmoord", "POST /api/huurmoord/aannemen", "POST /api/huurmoord/afzeggen", "POST /api/huurmoord/start", "POST /api/huurmoord/einde", "POST /api/huurmoord/wraak", "bundel mg"],
+  "h1": 1,
+  "hoofdknop": 1
+}

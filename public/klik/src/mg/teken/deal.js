@@ -44,7 +44,7 @@
     return uit;
   }
   const goed = x => x === 'precies' || x === 'raak';
-  function euro(n) { return '€ ' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function euro(n) { return '€\u00a0' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 
   function rond(g, x, y, b, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + b - r, y); g.quadraticCurveTo(x + b, y, x + b, y + r); g.lineTo(x + b, y + h - r);
@@ -94,7 +94,7 @@
     g.textAlign = 'right'; g.fillText('Te duur', BALK.x + BALK.b, BALK.y + BALK.h + 16);
     g.fillStyle = K.geld; g.textAlign = 'center'; g.fillText('Goede prijs', B / 2, BALK.y + BALK.h + 16);
     g.fillStyle = K.tekst2; g.font = `400 12px ${K.fTekst}`;
-    g.fillText('Spatie, Enter of tik: sla toe', B / 2, KAART.y + KAART.h - 18);
+    g.fillText('Spatie of tik: sla toe', B / 2, KAART.y + KAART.h - 18);
   }
 
   function tekenKop(g) {

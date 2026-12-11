@@ -122,7 +122,7 @@ export function maakMenigte({ scene, mat, U, Persoon, n, wereld, zaad = 11, mete
   function kleurenVan(a) {
     let k = kleurCache.get(a.kleur);
     if (k) return k;
-    let h = a.kleur >>> 0; const nx = () => { h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0; h ^= h >>> 15; return h; };
+    let h = a.kleur >>> 0; const nx = () => { h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0; h = (h ^ (h >>> 15)) >>> 0; return h; };
     const huid = Object.keys(Persoon.HUID)[nx() % 12];
     let som = 0; for (const [, w] of HAAR_K) som += w; let x = (nx() % 1000) / 1000 * som, haar = 'zwart';
     for (const [id, w] of HAAR_K) { if ((x -= w) < 0) { haar = id; break; } }
