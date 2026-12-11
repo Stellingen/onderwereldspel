@@ -106,7 +106,8 @@
         break;
       }
       case 'tweed': case 'visgraat': {
-        const st = 2.6 * sch, rij = 3.2 * sch;
+        if (lod < 2) { uit.push(...patroon(h, Object.assign({}, stuk, { pat: 'gemêleerd' }), T, d, lod, o)); break; }
+        const st = 3.2 * sch, rij = 4 * sch;
         let s = '', v = '';
         for (let x = x0, k = 0; x < x1; x += st, k++) {
           for (let y = y0; y < y1; y += rij) {
@@ -116,7 +117,7 @@
         }
         uit.push(h.S(s, T.h, 0.5, stuk.pat === 'tweed' ? 0.35 : 0.42));
         if (stuk.pat === 'tweed') {      // vlokjes in de tweede kleur
-          for (let i = 0; i < 90; i++) { const x = lerp(x0, x1, h.ruis(i, 3 + zaad)), y = lerp(y0, y1, h.ruis(i, 7 + zaad)); v += 'M' + r1(x) + ' ' + r1(y) + 'L' + r1(x + 0.9) + ' ' + r1(y + 0.5); }
+          for (let i = 0; i < 60; i++) { const x = lerp(x0, x1, h.ruis(i, 3 + zaad)), y = lerp(y0, y1, h.ruis(i, 7 + zaad)); v += 'M' + r1(x) + ' ' + r1(y) + 'L' + r1(x + 0.9) + ' ' + r1(y + 0.5); }
           uit.push(h.S(v, c2, 0.7, 0.55));
         }
         break;
@@ -131,43 +132,42 @@
         uit.push(h.S(a, T.h, 0.6, 0.45), h.S(b, T.s, 0.6, 0.4));
         break;
       }
-      case 'stip': {
+      case 'stip': {      // stippen als lijnstukjes van nul lang met ronde kap: één kort pad
         let s = '';
-        const st = 6.5 * sch;
-        for (let y = y0, r = 0; y < y1; y += st, r++) for (let x = x0 + (r % 2) * st / 2; x < x1; x += st) s += h.ellips(x, y, 1.1 * sch, 1.1 * sch);
-        uit.push(h.F(s, c2, 0.95));
+        const st = 6.5 * sch, pt = (x, y) => 'M' + r1(x) + ' ' + r1(y) + 'L' + r1(x) + ' ' + r1(y);
+        for (let y = y0, r = 0; y < y1; y += st, r++) for (let x = x0 + (r % 2) * st / 2; x < x1; x += st) s += pt(x, y);
+        uit.push(h.S(s, c2, 2.2 * sch, 0.95));
         break;
       }
       case 'bloem': {
         let bl = '', hart = '', blad = '';
-        const st = 12 * sch;
+        const st = 13 * sch, rr = 1.5 * sch, pt = (x, y) => 'M' + r1(x) + ' ' + r1(y) + 'L' + r1(x) + ' ' + r1(y);
         for (let y = y0, r = 0; y < y1; y += st, r++) {
           for (let x = x0 + (r % 2) * st / 2; x < x1; x += st) {
-            const j = h.ruis(x * 3 + y, zaad) * 3, cx = x + j, cy = y - j * 0.5, rr = 1.5 * sch;
-            for (let p = 0; p < 5; p++) { const a = p * 1.2566 + j; bl += h.ellips(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, rr * 0.75, rr * 0.75); }
-            hart += h.ellips(cx, cy, rr * 0.5, rr * 0.5);
-            blad += 'M' + r1(cx + rr * 1.4) + ' ' + r1(cy + rr * 1.6) + 'Q' + r1(cx + rr * 3) + ' ' + r1(cy + rr * 1.4) + ' ' + r1(cx + rr * 3.6) + ' ' + r1(cy + rr * 3);
+            const j = h.ruis(x * 3 + y, zaad) * 3, cx = x + j, cy = y - j * 0.5;
+            for (let p = 0; p < 5; p++) { const a = p * 1.2566 + j; bl += pt(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+            hart += pt(cx, cy);
+            blad += 'M' + r1(cx + rr * 1.4) + ' ' + r1(cy + rr * 1.6) + 'L' + r1(cx + rr * 3.2) + ' ' + r1(cy + rr * 2.8);
           }
         }
-        uit.push(h.F(bl, c2, 0.9), h.F(hart, stuk.c3 ? c3 : '#e9c46a', 0.95), h.S(blad, '#3f6b3a', 0.7 * sch, 0.75));
+        uit.push(h.S(blad, '#3f6b3a', 0.9 * sch, 0.8), h.S(bl, c2, rr * 1.4, 0.95), h.S(hart, stuk.c3 ? c3 : '#e9c46a', rr * 0.9, 0.95));
         break;
       }
-      case 'camouflage': {
+      case 'camouflage': {     // vlekken als veelhoeken met een ronde dikke rand in dezelfde kleur
         const kleuren = [c2, c3, stuk.c3 ? h.mix(c3, '#000000', 0.3) : h.mix(c2, '#000000', 0.35)];
         kleuren.forEach((kl, ki) => {
           let s = '';
-          const st = 13 * sch;
-          for (let y = y0 + ki * 4, r = 0; y < y1; y += st, r++) {
+          const st = 15 * sch;
+          for (let y = y0 + ki * 5, r = 0; y < y1; y += st, r++) {
             for (let x = x0 + ((r + ki) % 2) * st / 2; x < x1; x += st) {
-              const pts = [];
-              for (let p = 0; p < 6; p++) {
-                const a = p * 1.047, rr = st * (0.22 + 0.2 * h.ruis(p + x + y * 7, ki + zaad));
-                pts.push([x + Math.cos(a) * rr * 1.3, y + Math.sin(a) * rr * 0.8]);
+              for (let p = 0; p < 5; p++) {
+                const a = p * 1.2566, rr = st * (0.2 + 0.18 * h.ruis(p + x + y * 7, ki + zaad));
+                s += (p ? 'L' : 'M') + r1(x + Math.cos(a) * rr * 1.3) + ' ' + r1(y + Math.sin(a) * rr * 0.8);
               }
-              s += h.glad(pts, true);
+              s += 'Z';
             }
           }
-          uit.push(h.F(s, kl, 0.85));
+          uit.push(h.F(s, kl, 0.85), h.S(s, kl, 2.4 * sch, 0.85));
         });
         break;
       }

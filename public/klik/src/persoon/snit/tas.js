@@ -98,7 +98,7 @@
       vorm(V, 'tas-rug-band', glad([[g[0] - 2.2, g[1] - 1.6], [g[0] + 2.2, g[1] - 1.6], [g[0] + 2.2, g[1] + 1.6], [g[0] - 2.2, g[1] + 1.6]], true, 0.5), M, { sx: 0.3, sy: 0.3, lw: 0.6, in: metaalIn(g[0], g[1], 2, 1.4, M, lod) });
     }
     if (ach) return;
-    const w = sling ? 9.6 : 8, h = sling ? 13 : 8.4, cx = tas[0], cy = tas[1];
+    const w = sling ? 13 : 12, h = sling ? 16 : 9.6, cx = tas[0], cy = tas[1];
     // tasje: afgeronde rechthoek, iets gedraaid langs de band
     const hoek = Math.atan2(h1[1] - s0[1], h1[0] - s0[0]) - Math.PI / 2;
     const rot = (x, y) => { const c = Math.cos(hoek * 0.35), s = Math.sin(hoek * 0.35); return [cx + x * c - y * s, cy + x * s + y * c]; };
@@ -201,7 +201,7 @@
       if (mid) inn.push(F(pad().M(cx - w * 0.4, top + 23).L(cx + w * 0.2, top + 23).L(cx + w * 0.2, top + 18).L(cx + w * 0.5, top + 23.6).L(cx + w * 0.2, top + 29).L(cx + w * 0.2, top + 24.4).L(cx - w * 0.4, top + 24.4).Z().d, mix(T.b, '#ffffff', 0.85), 1));
     }
     if (mid) inn.push(F(glad([[cx - w, onder - 10], [cx + w, onder - 10], [cx + w, onder - 7], [cx - w, onder - 7]], true), '#d8dce0', 0.9), F(glad([[cx - w, onder - 10], [cx + w, onder - 10], [cx + w, onder - 9.2], [cx - w, onder - 9.2]], true), '#ffffff', 0.6));
-    vorm(V, 'tas-rug', box, T, { sx: 3, sy: 1.4, hx: 1.2, hy: 0.8, rw: 1.4, in: inn });
+    vorm(V, 'tas-box', box, T, { sx: 3, sy: 1.4, hx: 1.2, hy: 0.8, rw: 1.4, in: inn });
   };
 
   /* ---------------------------------------------------------------- in de hand ---- */
@@ -215,7 +215,7 @@
     // handvat in de vingers; zit de hand in de zak, dan hangt de tas aan een band over de schouder
     const opSchouder = h.verborgen;
     const g = opSchouder ? A.heup[sg] : h.P(22, 0.6);
-    const lang = weekend ? 44 : 38, hoogte = weekend ? 22 : 20;
+    const lang = weekend ? 100 : 90, hoogte = weekend ? 52 : 46;
     const zij = A.kant === 'zij';
     const top = g[1] + (opSchouder ? -4 : 5);
     const cx = g[0] + (opSchouder ? sg * 6 : 0);
@@ -225,7 +225,7 @@
       lijn(V, 'tas-rug-band', glad([[s[0], s[1] - 1], [lerp(s[0], cx, 0.6) + sg * 2, lerp(s[1], top, 0.5)], [cx, top]]), BT.b, 2, 1, lijnB(A, 1.2));
     }
     // voor en achter: de kopse kant (rond met een bies); zij: de lange kant met rits
-    const ww = zij ? lang / 2 : hoogte * 0.55, hh = hoogte;
+    const ww = zij ? lang / 2 : hoogte * 0.58, hh = hoogte;
     const om = zij
       ? [[cx - ww, top + 4], [cx - ww + 3, top + 0.4], [cx + ww - 3, top + 0.4], [cx + ww, top + 4], [cx + ww + 0.6, top + hh - 4], [cx + ww - 2, top + hh, 1], [cx - ww + 2, top + hh, 1], [cx - ww - 0.6, top + hh - 4]]
       : [[cx - ww, top + hh * 0.45], [cx - ww * 0.8, top + 2], [cx, top], [cx + ww * 0.8, top + 2], [cx + ww, top + hh * 0.45], [cx + ww * 0.85, top + hh - 2], [cx, top + hh + 0.6], [cx - ww * 0.85, top + hh - 2]];

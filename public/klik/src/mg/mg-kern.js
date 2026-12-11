@@ -61,6 +61,12 @@
       fout: () => 'Mis'
     },
     uitslag: (u, n) => `${u.treffers} van ${n} raak. Score ${String(Math.round(u.s * 100))} van 100.`,
+    eindGoed: 'Sterk gespeeld',
+    eindMatig: 'Net niet',
+    eindMis: 'Dat ging mis',
+    raakVan: (t, n) => `${t} van ${n} raak`,
+    vanHonderd: 'van 100',
+    buitErbij: c => `+${euro(c)}`,
     gelukt: 'Gelukt.',
     mislukt: 'Mislukt.',
     buit: c => `Je buit: ${euro(c)}.`,
@@ -93,12 +99,13 @@
     if (tekst != null) e.textContent = tekst;
     return e;
   }
+  function kl(tag, klasse, tekst) {
+    const e = el(tag, null, tekst);
+    if (klasse) e.className = klasse;
+    return e;
+  }
   function knop(tekst, fn, hoofd) {
-    const b = el('button', {
-      minHeight: '44px', minWidth: '44px', padding: '0 18px', borderRadius: 'var(--r-s, 8px)', font: 'inherit', cursor: 'pointer',
-      border: '1px solid var(--rand, #3a3d42)', background: hoofd ? 'var(--messing, #c9a54a)' : 'var(--vlak-2, #1c1f25)',
-      color: hoofd ? 'var(--op-messing, #14110a)' : 'var(--tekst, #e8e4da)', fontWeight: hoofd ? '600' : '400'
-    }, tekst);
+    const b = kl('button', hoofd ? 'mg-knop mg-knop--hoofd' : 'mg-knop', tekst);
     b.type = 'button';
     b.addEventListener('click', e => { e.preventDefault(); fn(); });
     return b;
@@ -107,36 +114,28 @@
     try { return (w.S && w.S.inst && w.S.inst.beweging !== 'vol') || w.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   };
 
-  // ---------------------------------------------------------------- geluid: één context, buffers vooraf (bij Start)
-  let audio = null;
-  const buffers = {};
-  function geluidOpen() {
+  // ---------------------------------------------------------------- geluid: de ene motor van het klikspel (ui/geluid.js)
+  // De logica roept ctx.geluid('raak' | 'mis'); het raamwerk zet die om naar de geluiden van OW.geluid. Een naam die de motor
+  // zelf kent (OW.geluid.namen) gaat ongewijzigd door. Geluid mag nooit een fout geven of het spel ophouden.
+  const KLANK = {
+    druk: ['klik', { luid: 0.55 }],
+    raak: ['bevestiging', {}],
+    precies: ['geld-erbij', {}],
+    mis: ['fout', { luid: 0.8 }],
+    tel: ['afteller', {}],
+    start: ['afteller', { laatste: true }],
+    gewonnen: ['geld-erbij', { groot: true }],
+    verloren: ['geld-eraf', {}]
+  };
+  function geluid(naam, opties) {
     try {
-      const AC = w.AudioContext || w.webkitAudioContext;
-      if (!AC) return;
-      if (!audio) {
-        audio = new AC({ latencyHint: 'interactive' });
-        const maakBuf = (hz, ms, vorm) => {
-          const n = Math.round(audio.sampleRate * ms / 1000), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
-          for (let i = 0; i < n; i++) { const t = i / audio.sampleRate, env = Math.exp(-t * (vorm || 40)); d[i] = Math.sin(2 * Math.PI * hz * t) * env * 0.5; }
-          return b;
-        };
-        buffers.druk = maakBuf(1400, 35, 90);
-        buffers.raak = maakBuf(880, 120, 30);
-        buffers.mis = maakBuf(180, 160, 20);
-      }
-      if (audio.state === 'suspended') audio.resume();
-    } catch (e) { audio = null; }
+      const G = w.OW && w.OW.geluid;
+      if (!G || typeof G.speel !== 'function') return false;
+      const k = KLANK[naam];
+      return k ? G.speel(k[0], Object.assign({ kanaal: 'spel' }, k[1], opties || {})) : G.speel(naam, Object.assign({ kanaal: 'spel' }, opties || {}));
+    } catch (e) { return false; }
   }
-  function geluid(naam) {
-    try {
-      const vol = w.S && w.S.inst && Array.isArray(w.S.inst.geluid) ? +w.S.inst.geluid[0] : 1;
-      if (!audio || !buffers[naam] || !(vol > 0)) return;
-      const bron = audio.createBufferSource(), g = audio.createGain();
-      bron.buffer = buffers[naam]; g.gain.value = 0.6 * vol;
-      bron.connect(g); g.connect(audio.destination); bron.start();
-    } catch (e) { /* geluid mag nooit een fout geven */ }
-  }
+  MG.geluid = geluid;
 
   // ---------------------------------------------------------------- het eigen personage
   function eigenSpec() {

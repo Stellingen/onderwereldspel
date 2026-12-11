@@ -23,7 +23,7 @@ async function zet(page, sleutel, fiche) {
 }
 const wachtUitslag = page => page.waitForFunction(() => OW.casino.schil.huidig().spel._.fase() === 'uitslag', null, { timeout: 20000 });
 
-test('17 jaar: geen casino in het menu, de pagina zegt 18+ en de server weigert', async () => {
+test('17 jaar: geen casino in het menu, de pagina zegt 18+ en de server weigert', async t => {
   const { staat } = await H.speler(browser, { jaar: new Date().getFullYear() - 17, maand: 12, bevestigd: false });
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game' });
   try {
@@ -39,7 +39,7 @@ test('17 jaar: geen casino in het menu, de pagina zegt 18+ en de server weigert'
   } finally { await context.close(); }
 });
 
-test('lobby naar roulette: bruikbaar binnen 300 ms bij 4× vertraagde processor, telefoon', async () => {
+test('lobby naar roulette: bruikbaar binnen 300 ms bij 4× vertraagde processor, telefoon', async t => {
   const { staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino', cpu: 4 });
   try {
@@ -70,13 +70,13 @@ test('lobby naar roulette: bruikbaar binnen 300 ms bij 4× vertraagde processor,
     }
     metingen.sort((a, b) => a - b);
     const mediaan = metingen[1];
-    test.diagnostic(`tik tot bruikbaar roulette (4× cpu, telefoon): ${metingen.join(' / ')} ms, mediaan ${mediaan} ms; belasting ${H.drukte().join(' ')}`);
+    t.diagnostic(`tik tot bruikbaar roulette (4× cpu, telefoon): ${metingen.join(' / ')} ms, mediaan ${mediaan} ms; belasting ${H.drukte().join(' ')}`);
     assert.ok(mediaan <= 300, `mediaan ${mediaan} ms`);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
 
-test('een ronde via de server werkt het geld in de schil bij; dubbel tikken is één ronde', async () => {
+test('een ronde via de server werkt het geld in de schil bij; dubbel tikken is één ronde', async t => {
   const { id, staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/roulette' });
   try {
@@ -90,13 +90,21 @@ test('een ronde via de server werkt het geld in de schil bij; dubbel tikken is �
       const k = document.querySelector('[data-rl="draai"]');
       for (let i = 0; i < 2; i++) k.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'touch' }));
     });
-    await page.tap('[data-rl="draai"]');           // tijdens het draaien: overslaan, nooit een tweede ronde
     await wachtUitslag(page);
     assert.equal(await H.rondes(id), n0 + 1, 'precies één ronde');
+    // tikken terwijl het verzoek onderweg is (de server antwoordt hier pas na 800 ms): ook één ronde
+    await page.route('**/api/casino/ronde', async route => { await new Promise(r => setTimeout(r, 800)); await route.continue(); });
+    await page.waitForTimeout(1100);
+    await page.tap('[data-rl="herhaal"]');
+    for (let i = 0; i < 3; i++) await page.tap('[data-rl="draai"]');
+    await page.waitForFunction(() => OW.casino.schil.feestLog.length === 2, null, { timeout: 20000 });
+    await wachtUitslag(page);
+    assert.equal(await H.rondes(id), n0 + 2, 'drie tikken tijdens het verzoek: één ronde');
+    await page.unroute('**/api/casino/ronde');
     const na = await H.saldo(id);
-    const r = await page.evaluate(() => OW.casino.schil.feestLog[OW.casino.schil.feestLog.length - 1]);
-    assert.equal(r.inzet, 2000);
-    assert.equal(na, voor - r.inzet + r.uit, 'database: inzet eraf, uitbetaling erbij');
+    const log = await page.evaluate(() => OW.casino.schil.feestLog);
+    for (const r of log) assert.equal(r.inzet, 2000);
+    assert.equal(na, voor - log.reduce((x, r) => x + r.inzet - r.uit, 0), 'database: inzet eraf, uitbetaling erbij');
     const kop = await page.textContent('[data-saldo]');
     assert.equal(kop.replace(/\D/g, ''), String(Math.floor(na / 100)), 'het saldo in de kop is het saldo op de server');
     const t = await page.evaluate(() => T.tegoed.bank + T.tegoed.zwart);
@@ -105,7 +113,7 @@ test('een ronde via de server werkt het geld in de schil bij; dubbel tikken is �
   } finally { await context.close(); }
 });
 
-test('verversen midden in een ronde toont dezelfde uitkomst zonder tweede afschrijving', async () => {
+test('verversen midden in een ronde toont dezelfde uitkomst zonder tweede afschrijving', async t => {
   const { id, staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/roulette' });
   try {
@@ -130,7 +138,7 @@ test('verversen midden in een ronde toont dezelfde uitkomst zonder tweede afschr
   } finally { await context.close(); }
 });
 
-test('nooit feest bij een uitbetaling die niet hoger is dan de inzet', async () => {
+test('nooit feest bij een uitbetaling die niet hoger is dan de inzet', async t => {
   const { staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/roulette' });
   try {
@@ -161,7 +169,7 @@ test('nooit feest bij een uitbetaling die niet hoger is dan de inzet', async () 
   } finally { await context.close(); }
 });
 
-test('beeldsnelheid tijdens het draaien: telefoon, 4× vertraagde processor; stil bord = 0 rAF', async () => {
+test('beeldsnelheid tijdens het draaien: telefoon, 4× vertraagde processor; stil bord = 0 rAF', async t => {
   const { staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/roulette', cpu: 4 });
   try {
@@ -176,9 +184,9 @@ test('beeldsnelheid tijdens het draaien: telefoon, 4× vertraagde processor; sti
     const gem = s.reduce((a, b) => a + b, 0) / s.length;
     const fps = Math.round(10000 / gem) / 10;
     const p95 = s.slice().sort((a, b) => a - b)[Math.floor(s.length * 0.95)];
-    test.diagnostic(`roulette draait: ${s.length} frames, gemiddeld ${fps} fps, p95 ${Math.round(p95 * 10) / 10} ms (4× cpu, 390 × 844, DPR 3); belasting voor ${voor.join(' ')}, na ${H.drukte().join(' ')}`);
+    t.diagnostic(`roulette draait: ${s.length} frames, gemiddeld ${fps} fps, p95 ${Math.round(p95 * 10) / 10} ms (4× cpu, 390 × 844, DPR 3); belasting voor ${voor.join(' ')}, na ${H.drukte().join(' ')}`);
     if (voor[0] < 1.0) assert.ok(fps >= 55, `${fps} fps`);
-    else test.diagnostic('machine druk (belasting ≥ 1): de fps-eis is gemeten maar niet getoetst');
+    else t.diagnostic('machine druk (belasting ≥ 1): de fps-eis is gemeten maar niet getoetst');
     // na het uitdraaien: geen rAF meer
     await page.waitForFunction(() => !OW.casino.schil.huidig().spel._.bord.loopt(), null, { timeout: 10000 });
     const n = await page.evaluate(() => new Promise(r => {

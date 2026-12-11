@@ -147,9 +147,10 @@ export function maakMaterialen(U, tex) {
         vec2 cel = vec2(langs / 1.9, h / 3.); vec2 f = fract(cel);
         float raam = step(.3, f.x) * step(f.x, .7) * step(.22, f.y) * step(f.y, .78) * step(1., h);
         float aan = step(h21(floor(cel) + 7.), uRaamDrempel) * raam;
-        vec3 wandK = uWand * (.18 + .5 * (uZonKleur.r + uZonKleur.g) * .25) * (1. - .45 * raam) + vec3(1., .62, .3) * aan * 1.6;
+        vec3 wandK = uWand * (.18 + .5 * (uZonKleur.r + uZonKleur.g) * .25) * (1. - .45 * raam) + vec3(1., .62, .3) * aan * .7 * uLampen;
         vec3 spiegel = mix(sky, wandK, wand);
         vec3 c = mix(uDiep * (.35 + .25 * (uLuchtHor.g)), spiegel * .85, .2 + fr * .75);
+        c *= 1. + (g.x - g.y) * 2.2;                     // rimpels ook zichtbaar recht van boven (orthografisch)
         c += uZonKleur * pow(max(dot(refl, uZon), 0.), 160.) * .5;
         // lampen: de nachtkaart onder het water, uitgerekt naar de camera en golvend (streep)
         if (uNachtAan > .5 && uLampen > 0.) {

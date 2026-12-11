@@ -259,7 +259,7 @@ export function pand(gb, m, recept, S = AMS) {
     // goten tussen de buren: een donkere lijn langs beide dakvoeten (van boven leesbaar als scheiding tussen de panden)
     O.laag(LAAG.effen); const gk = kleur(S.goot);
     for (const x0 of [0, w - .2]) O.quad([x0, yT + .07, .4], [x0 + .2, yT + .07, .4], [x0 + .2, yT + .07, diep], [x0, yT + .07, diep], [0, 1, 0], gk);
-    { const off = .5 + r() * .4; schoorsteen(O, cx + (r() < .5 ? -1 : 1) * off, diep - 2.2 - r() * 2, nok - (off + .45) * (nok - yT) / cx, nok + .8, r, S); }
+    { const off = .5 + r() * .4; schoorsteen(O, cx + (r() < .5 ? -1 : 1) * off, Math.max(1.6, diep - 2.2 - r() * 2), nok - (off + .45) * (nok - yT) / cx, nok + .8, r, S); }
     tel('dak', gb, vd);
     O.laag(wandLaag); O.tri([0, yT, diep], [cx, nok, diep], [w, yT, diep], [0, 0, 1], wk, wk, wk);
   }

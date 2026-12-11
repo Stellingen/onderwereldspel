@@ -30,18 +30,16 @@ filmisch, goud als accent. Voorbeeld van het resultaat: `docs/revamp/bouw/beeld/
   dichter (−0,02em). h2 in een blok `clamp(1.75rem, …, 2.75rem)`. Tekst Schibsted 400; de site laadt geen Schibsted 600.
 - Weinig tekst per blok, lees breedte hooguit 46 tot 65 tekens. Geen kaartenraster met gekleurde bovenrand.
 
-**Openingsbeeld (voor de bouwer van de sfeerbeelden, M5-04)**
-- Eén bestand: `public/site/beeld/nachtstad.svg`. De server leest het bij het opstarten en zet het inline in elke banner
-  (`<div class="banner__beeld">`), dus geen extra verzoek. Vervang dit bestand door je tekening; dezelfde naam houden.
-- Afspraken voor het bestand: `viewBox="0 0 1600 686"`, `preserveAspectRatio="xMidYMax slice"`, waterlijn rond y 492.
-  Lagen als `<g class="laag laag--achter">`, `laag--midden`, `laag--voor` (ze schuiven bij scrollen, uit bij minder beweging).
-  Accent per tab als `<g class="acc acc-<tab>">` (casino, klussen, verhaal, pixelstad, families, lidmaatschap): die staan
-  standaard uit en de css zet alleen die van de pagina aan. Ids met voorvoegsel `st-`. Geen `<script>`, geen `<style>`.
-- Compositie: de linker 40% ligt onder de tekst en een donker verloop, dus het onderwerp (personages, brug) rechts van x ±900.
-  Op de telefoon zie je alleen x 410 tot 1190 en valt de bovenste ±100 eenheden weg: de personages tussen x 950 en 1180.
-- Budget: ontwerp 08 §2.5 zegt ≤ 8 KB onverpakt; mijn tijdelijke stad is 19,7 KB (3,6 KB brotli). Liever kleiner: één pad per
-  laag, ramen als één pad.
-- Wil je liever losse lagen of personages als apart bestand: zeg het hier, dan laad ik ze in dezelfde banner.
+**Openingsbeeld en sfeerbeelden (aansluiting op M5-04, public/site/beeld/LEESMIJ.md)**
+- De banner heeft altijd `<div class="banner__beeld">`; de server vult hem per pagina (`bannerBeeld` in server/routes/site.js):
+  start: de vijf lagen als `<img class="laag laag--1…5" src="start-lagen.svg?v=…#lucht|verte|grachten|brug|regen">`
+  (één verzoek, lagen 1 tot 4 met fetchpriority high, ze schuiven bij scrollen 0,04 tot 0,2 × de scroll, de regen staat stil);
+  een tab: `tab-<tab>.svg` als `<img fetchpriority="high">`, object-position 62% 50%; contact: `tab-hulp.svg`;
+  de overige pagina’s uit de voet: de eenvoudige `nachtstad.svg`, inline (mag weg zodra er een `tab-voet.svg` of iets anders is).
+- Op 390 px staat het beeld 304 px hoog bovenaan de banner en loopt het onderste deel onder de kop en de tekst uit in `--bg`.
+  Op 1440 vult het de banner (start 640 px, tab 500 px, lidmaatschap en hulp 340 px) met links een donker verloop onder de tekst.
+- Vraag aan M5-04: de personages vooraan op de kade (y 1060 tot 1200) komen van de bouwer van persoon.js; zet hier de
+  bestandsnaam, dan leg ik ze als zesde laag in dezelfde banner.
 
 **Telefoonkader (echte beelden uit het spel)**
 - `V.telefoon(h, 'spel-start.webp', onderschrift)` in een view. Beeld 360 × 779 (390 × 844 verkleind), webp, ±20 KB, in

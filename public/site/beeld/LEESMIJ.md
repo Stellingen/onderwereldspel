@@ -72,3 +72,14 @@ Zie de tabel onderaan, door het script bijgewerkt (onverpakt en gzip).
 | `tab-pixelstad.svg` | 16593 | 4358 | 3613 | 101 |
 | `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
 | `tab-verhaal.svg` | 6894 | 1799 | 1601 | 84 |
+| `og/og-algemeen.jpg` | 90298 |  |  |  |
+| `og/og-casino.jpg` | 42115 |  |  |  |
+| `og/og-families.jpg` | 27513 |  |  |  |
+| `og/og-hulp.jpg` | 42475 |  |  |  |
+| `og/og-klussen.jpg` | 40013 |  |  |  |
+| `og/og-lidmaatschap.jpg` | 52563 |  |  |  |
+| `og/og-pixelstad.jpg` | 94207 |  |  |  |
+| `og/og-spel.jpg` | 44580 |  |  |  |
+| `og/og-verhaal.jpg` | 44643 |  |  |  |
+| `banner-1500x500.jpg` | 120271 |  |  |  |
+| `banner-1600x686.jpg` | 149782 |  |  |  |

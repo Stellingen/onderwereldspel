@@ -14,8 +14,9 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SCRIPTS = ['gedeeld/persoon/persoon.js', 'public/klik/src/persoon/persoon-lijst.js', 'public/klik/src/persoon/gezicht.js', 'public/klik/src/persoon/haar.js',
-  'public/klik/src/persoon/persoon-svg.js', 'public/klik/src/persoon/persoon-canvas.js'];
+// houding.js (M3-04) staat vóór de tekenlijst zodra hij er is
+const SCRIPTS = ['gedeeld/persoon/persoon.js'].concat(fs.existsSync(path.join(__dirname, '..', '..', 'public/klik/src/persoon/houding.js')) ? ['public/klik/src/persoon/houding.js'] : [], ['public/klik/src/persoon/persoon-lijst.js', 'public/klik/src/persoon/gezicht.js', 'public/klik/src/persoon/haar.js',
+  'public/klik/src/persoon/persoon-svg.js', 'public/klik/src/persoon/persoon-canvas.js']);
 const PAGINA = '<!doctype html><meta charset="utf-8"><body>' + SCRIPTS.map((s) => `<script src="/${s}"></script>`).join('') + '<script>window.klaar=true</script>';
 
 // Ondergrens stemmingen: gemiddeld absoluut verschil per pixel (0..255, over RGB, alleen het gezicht: de middelste 60% van de

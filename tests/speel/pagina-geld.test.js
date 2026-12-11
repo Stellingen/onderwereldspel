@@ -199,7 +199,7 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.getAttribute('dialog [data-dagen="7"]', 'aria-checked'), 'true');
     await page.fill('dialog input', '500');
-    assert.match(await tekst(page, '.bedragblad__fout'), /minimaal € 1\.000/);
+    assert.match(await tekst(page, '.bedragblad__fout'), /Minimaal € 1\.000/);
     await page.fill('dialog input', '1000');
     assert.match(await tekst(page, '.bedragblad__uitkomst'), /^Je krijgt € 17 rente, op je bank op \d+ \w+ om \d\d:\d\d\.$/);
     await page.click('.bedragblad__knop');
@@ -306,7 +306,7 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     // 1 uur kiezen; 30 dagen zit op slot voor gratis spelers
     await page.click('.beurs-kolom [data-periode="0"]');
     await page.waitForSelector('.beurs-kolom [data-periode="0"][aria-pressed="true"]');
-    await page.click('.beurs-kolom [data-periode="3"]');
+    await page.click('.beurs-kolom [data-periode="3"]', { force: true });
     assert.equal(await tekst(page, '.beurs-kolom [data-d="slot"]'), 'Verder terugkijken kan met High roller.');
 
     // kopen voor € 1.000 tegen een koers die net veranderd is: de pagina vraagt het opnieuw

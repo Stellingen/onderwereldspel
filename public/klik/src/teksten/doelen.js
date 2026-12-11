@@ -62,6 +62,7 @@
     reeks: {
       titel: 'Vaste klant',
       dagen: n => `${getal(n)} ${meer(n, 'dag', 'dagen')}`,
+      eenheid: n => meer(n, 'dag', 'dagen'),
       chip: n => `Vaste klant: ${getal(n)} ${meer(n, 'dag', 'dagen')}`,
       zin: 'Elke dag waarop je minstens één dagdoel haalt, telt mee.',
       vandaagJa: 'Vandaag telt al mee.',
@@ -133,6 +134,7 @@
       week: (w, n) => `Week ${w} van ${n}`,
       eind: 'eindigt over',
       trede: (t, n) => `Trede ${t} van ${n}`,
+      van: n => `van ${n} treden`,
       punten: n => `${getal(n)} ${meer(n, 'punt', 'punten')}`,
       tot: rest => `Nog ${getal(rest)} ${meer(rest, 'punt', 'punten')} tot de volgende trede`,
       vol: 'Je hebt het hele pad gehaald.',

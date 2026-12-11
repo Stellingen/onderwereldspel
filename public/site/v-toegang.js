@@ -199,7 +199,7 @@ function inloggen(h, d) {
       veld(h, { id: 'l-ww', naam: 'ww', type: 'password', label: b.tekst[1], auto: 'current-password', fout: f.ww, toon: knopTekst(b.knop[0]),
         extra: 'data-verberg="Verberg"', na: `<p class="veld__let-op" data-caps hidden>${h.esc(A(h).registreren.het_formulier.blokken[5].tekst)}</p>` + hulpNa }) +
       hoofdknop(h, knopTekst(b.knop[1]), ' data-bezig') +
-      `<p class="formulier__links">${h.html(b.links)}</p>`,
+      `<p class="formulier__links">${b.links.split(' · ').map(l => h.html(l)).join('')}</p>`,
       ' name="logForm" id="logForm"');
   }
   const paneel = binnen + `<p class="toegang__wissel">${h.html(b.tekst[2])}</p>`;

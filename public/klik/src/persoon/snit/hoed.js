@@ -32,9 +32,9 @@
       masker: 87, bril: 90, 'haar-voor': 92, hoofddeksel: 98, 'hoed-klep': 99 },
     zij: { 'handschoen-ver': 7.2, 'pols-ver': 7.4, 'ring-ver': 7.5, 'schoenen-ver': 10, 'capuchon-achter': 13, 'tas-rug': 24,
       'schoen-over': 46, das: 55.5, ketting: 58.5, sjaal: 69, 'tas-rug-band': 69.5, 'tas-heup': 70.5, 'tas-hand': 73, handschoen: 74.5,
-      ring: 76, oor: 79, grill: 85.2, masker: 87, 'hoed-klep': 99 },
+      ring: 76, oor: 81.5, grill: 85.2, masker: 87, 'hoed-klep': 99 },
     achter: { 'hoed-klep': 6, bril: 7, grill: 7, das: 7, ketting: 51, 'handschoen-ver': 23.2, 'pols-ver': 23.4, 'ring-ver': 23.5, 'tas-heup': 20, 'schoen-over': 46, 'tas-rug-band': 67, handschoen: 73,
-      ring: 75, 'tas-hand': 75.5, oor: 77, sjaal: 82, 'tas-rug': 85, masker: 93, 'capuchon-achter': 79 },
+      ring: 75, 'tas-hand': 75.5, oor: 81.5, sjaal: 82, 'tas-rug': 85, masker: 93, 'capuchon-achter': 79, 'tas-box': 95.5 },
   };
   const HOOFDLAGEN = new Set(['oren', 'oor', 'hoofd', 'grill', 'masker', 'bril', 'haar-voor', 'haar-achter', 'hoed-achter', 'capuchon-achter',
     'hoofddeksel', 'hoed-klep']);
@@ -147,7 +147,7 @@
       lod: V.lod != null ? V.lod : 2, lodG: V.lodG != null ? V.lodG : (V.lod != null ? V.lod : 2), B: k.B, prof: PROFIEL };
     A.H = zij ? ZIJ_H(k) : k.H;
     if (zij) A.B = 17;
-    A.oorlel = zij ? { 1: PROFIEL.lel } : kant === 'achter' ? { '-1': [-(k.B + 1.8), 7.4], 1: [k.B + 1.8, 7.4] } : { '-1': [-(G.B || k.B) - 2.6, G.ny + 1], 1: [(G.B || k.B) + 2.6, G.ny + 1] };
+    A.oorlel = zij ? { 1: PROFIEL.lel } : kant === 'achter' ? { '-1': [-(k.B + 1.8), 7.4], 1: [k.B + 1.8, 7.4] } : { '-1': [-(G.B || k.B) - 1.5, G.ny + 1.2], 1: [(G.B || k.B) + 1.5, G.ny + 1.2] };
     if (kant === 'voor') A.B = G.B || k.B;
     // romp
     A.NW = k.NW; A.yNek = k.yNek; A.yS = k.yS; A.yH = k.yH; A.taille = k.yH - 21;
@@ -426,8 +426,8 @@
     vorm(V, 'hoofddeksel', hgl(A, kr, true, 0.9), T, { sx: 3.2, sy: 1.5, hx: 1.3, hy: 1, rw: 1.3, in: inn });
     vlak(V, 'hoofddeksel', hel(A, 0, top + 0.6, 1.3, 0.7), T.d, 0.95);
     // klep: naar je toe, onderkant donker; snapback recht en plat met een sticker-randje
-    const kd = snap ? 1.8 : 4.2;
-    const kl = [[-R * 0.98, yR - 0.6, snap ? 1 : 0], [0, yR - (snap ? 0.6 : 1.6)], [R * 0.98, yR - 0.6, snap ? 1 : 0], [R * 0.7, yR + kd * 0.75], [0, yR + kd + 0.4], [-R * 0.7, yR + kd * 0.75]];
+    const kd = snap ? 2.4 : 5.6;
+    const kl = [[-R * 1.02, yR - 0.6, snap ? 1 : 0], [0, yR - (snap ? 0.6 : 1.8)], [R * 1.02, yR - 0.6, snap ? 1 : 0], [R * 0.78, yR + kd * 0.75], [0, yR + kd + 0.6], [-R * 0.78, yR + kd * 0.75]];
     const kin = [F(hgl(A, [[-R * 0.72, yR + kd * 0.3], [0, yR + kd * 0.55], [R * 0.72, yR + kd * 0.3], [R * 0.6, yR + kd * 0.8], [0, yR + kd + 0.4], [-R * 0.6, yR + kd * 0.8]], true), binnen.b, 0.85)];
     if (lg > 1) kin.push(stiksel(hgl(A, [[-R * 0.8, yR + 0.2], [0, yR - 0.5], [R * 0.8, yR + 0.2]], false), T.h, 0.3, 0.6));
     if (lg > 0) kin.push(S(hgl(A, [[-R * 0.6, yR - 0.4], [-R * 0.1, yR - 1.1]], false), T.h, 0.8, 0.6));

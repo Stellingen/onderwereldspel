@@ -342,7 +342,7 @@
       B: M.SKELET.breedte2D.hoofd * m.hoofdBreedte, borst: Fg.buste,
       buik: Math.max(0, z.taille - 1.04) * (fig === 'v' ? 16 : 24),
     };
-    k.NW = (fig === 'v' ? 6.4 : fig === 'n' ? 7.1 : 7.9) * (0.84 + 0.16 * z.borst);
+    k.NW = (fig === 'v' ? 7.4 : fig === 'n' ? 8.6 : 9.8) * (0.84 + 0.16 * z.borst);
     k.hand = 1.16 * s * (fig === 'v' ? 0.9 : fig === 'n' ? 0.95 : 1) * (0.92 + 0.08 * z.ledematen);
     k.voet = 47 * s * (fig === 'v' ? 0.87 : fig === 'n' ? 0.93 : 1) * (0.93 + 0.07 * z.ledematen);
     k.armL = 1.06 * z.ledematen * (fig === 'v' ? 0.9 : fig === 'n' ? 0.95 : 1);
@@ -372,10 +372,13 @@
   const schermZijde = (k, z) => (k.kant === 'voor' ? z : k.kant === 'achter' ? -z : -1);
   // Ligt dit deel achter de romp (verre kant), ervoor (gekruist), of ernaast?
   function plaats(k, z, deel) {
-    if (k.kant === 'zij') return z === 1 ? 'naast' : (deel === 'onder' && k.sk.armen[z] && ['grijp', 'onder'].includes(k.sk.armen[z].handVorm) ? 'voor' : 'ver');
-    const a = k.sk.armen[z];
-    if (deel !== 'onder' || !a || !['grijp', 'onder'].includes(a.handVorm)) return 'naast';
-    return k.kant === 'voor' ? 'voor' : 'ver';
+    const a = k.sk.armen[z], kruis = a && ['grijp', 'onder'].includes(a.handVorm);
+    if (k.kant === 'zij') return z === 1 ? 'naast' : (deel === 'onder' && kruis ? 'voor' : 'ver');
+    if (deel !== 'onder' || !a) return 'naast';
+    if (kruis) return k.kant === 'voor' ? 'voor' : 'ver';
+    // van achteren: een onderarm die naar de voorkant van het lijf gaat (riem, zak) verdwijnt achter de romp
+    if (k.kant === 'achter' && (a.handVorm === 'riem' || a.handVorm === 'zak')) return 'ver';
+    return 'naast';
   }
   const LAAG = {
     naast: { armen: 'armen', mouwen: 'mouwen', jasmouwen: 'jasmouwen', handen: 'handen' },
@@ -434,8 +437,8 @@
     const v = k.borst, yT = k.yH - 21 - v * 2;
     return [
       [k.NW + 0.6 + l * 0.3, k.yNek - 4.6],
-      [k.NW + 5.6 + l * 0.5, k.yNek + 0.4],
-      [k.SW * 0.74 + l, k.yS - 2.6],
+      [k.NW + 5.6 + l * 0.5, k.yNek - 0.6],
+      [k.SW * 0.72 + l, k.yS - 3],
       [k.SW - 2.4 + l, k.yS + 1.2],
       [k.SW + 0.8 + l, k.yS + 9.5],
       [k.CW + 2.4 + l + v * 1.4, k.yS + 21],
@@ -740,7 +743,7 @@
           inn.push(F(wp().M(bx - r * 1.05, by + 1).Q(bx, by + r * 1.75, bx + r * 1.05, by + 1).Q(bx + r * 0.2, by + r * 1.05, bx - r * 1.05, by + 1).Z().d, T.s, sg > 0 ? 0.62 : 0.45));
           inn.push(F(ellips(...w(bx - r * 0.3, by - r * 0.25), r * 0.62, r * 0.48), T.h, sg < 0 ? 0.5 : 0.18));
         }
-        inn.push(F(ellips(...w(cx + 1, by + r * 0.9), 2.4, r * 0.7), T.s, 0.45));
+        inn.push(F(ellips(...w(cx + 0.6, by + r * 0.7), 1.4, r * 0.5), T.s, 0.3));
         if (mid) plooi(inn, [w(cx - k.CW + 3, by - 4), w(cx - k.CW * 0.6, by - 1), w(cx - k.CW * 0.44, by + 1)], T, 0.8, 0.35, false);
       } else {
         const by = k.yS + 27;
@@ -1086,8 +1089,11 @@
       zool = net ? [P(-6.8, 13.6), P(6.8, 13.6), P(6.8, 17.6), P(-6.8, 17.6)] : [P(-9, 12), P(9, 12), P(9.2, 18.4), P(-9.2, 18.4)];
       if (!net) { inn.push(F(glad([P(-5.6, 3), P(5.6, 3), P(6.4, 12), P(-6.4, 12)], true), T.s, 0.4)); if (mid) inn.push(F(glad([P(-1.2, -6.4), P(1.2, -6.4), P(1.2, -1), P(-1.2, -1)], true), T.d, 0.9)); }
     }
-    V.vorm(laag, glad(boven, true), T, { sx: 2.8, sy: 1.4, hx: 1.1, hy: 0.7, rw: zijde > 0 ? 1 : 0.4, in: inn, lo: 0.5 });
-    V.vorm(laag, glad(zool, true), zt, { sx: 1.4, sy: 0.8, hx: 0.6, hy: 0.4, rw: 0.6, lw: 1.2 });
+    // schaduw in de wreef en onder de veters, zodat een witte sneaker volume houdt
+    if (!net && !achter) inn.push(F(glad([P(-7.6, 4), P(-2, 8.6), P(4 + 6 * sp, 11), P(7.4 + 6 * sp, 10), P(7.8, 2), P(4, 5)], true), T.s, 0.4));
+    V.vorm(laag, glad(boven, true), T, { sx: 3.6, sy: 1.8, hx: 1.1, hy: 0.7, rw: zijde > 0 ? 1 : 0.4, in: inn, lo: 0.5 });
+    const zin = net ? [] : [S(glad(achter ? [zool[3], zool[2]] : zool.slice(0, 5)), mix(zt.d, '#2b2d33', 0.5), 1.4, 0.8)];
+    V.vorm(laag, glad(zool, true), zt, { sx: 1.4, sy: 0.8, hx: 0.6, hy: 0.4, rw: 0.6, lw: 1.2, in: zin });
   }
 
   /* ================================================================ hoofd opzij en van achteren ==== */

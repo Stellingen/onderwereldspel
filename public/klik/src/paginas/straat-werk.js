@@ -64,10 +64,10 @@
 
   function laadHtml(t, fout, actie) {
     if (fout) {
-      return h`<div class="foutvak" role="alert">${ico('info')}<div class="stapel stapel--klein"><p>${t.fout} ${fout.fout || ''}</p>
+      return h`<div class="foutvak" role="alert" data-k="fout">${ico('info')}<div class="stapel stapel--klein"><p>${t.fout} ${fout.fout || ''}</p>
         <button type="button" class="knop knop--klein" data-actie="${actie}">${t.opnieuw}</button></div></div>`;
     }
-    return h`<div class="werk-laden" aria-busy="true"><span class="vh">${t.laden}</span><span class="skelet"></span><span class="skelet"></span>
+    return h`<div class="werk-laden" aria-busy="true" data-k="laden"><span class="vh">${t.laden}</span><span class="skelet"></span><span class="skelet"></span>
       <span class="skelet"></span><p class="werk-laden__traag kleur-2">${t.traag}</p></div>`;
   }
 

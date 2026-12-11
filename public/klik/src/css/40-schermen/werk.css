@@ -143,9 +143,10 @@
   .sfeer__pop{inset-inline-end:7%}
   .werk-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:var(--s-5)}
   .werk-baan{position:sticky;inset-block-start:var(--s-4)}
-  .deal-delen{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .deal-buurt{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;padding:var(--s-2) var(--s-2) var(--s-2) var(--s-3)}
-  .deal-buurt .knop{grid-column:1/-1}
+  .deal-buurten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .deal-buurt+.deal-buurt{border-block-start:0}
+  .deal-buurt{border-block-end:1px solid var(--lijn)}
+  .deal-buurt:nth-child(odd){border-inline-end:1px solid var(--lijn)}
 }
 @media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .deal-laatste{animation:none}}
 :root[data-beweging="weinig"] .deal-laatste{animation:none}

@@ -42,8 +42,8 @@
   // Boog van hals naar hals door het laagste punt; voor: U, zij: van de nek schuin naar de borst, achter: over de nek.
   function boog(A, diep) {
     if (A.kant === 'zij') {
-      const a = A.hals(-1), b = A.borst;
-      const p = [b[0] - 1, A.yNek + diep * 0.92];
+      const a = A.hals(-1), y = A.yNek + diep * 0.92, v = A.romp.voor(y);
+      const p = [v[0] - 0.6, y];
       return { pts: [[a[0] + 1, a[1] + 1], [lerp(a[0], p[0], 0.5) - 1, lerp(a[1], p[1], 0.55)], p], laag: p, zij: true };
     }
     const l = A.hals(-1), r = A.hals(1), m = A.romp.punt(0, A.yNek + diep);
@@ -215,7 +215,7 @@
     const P = (dx, y) => A.romp.punt(dx, y);
     // knoop onder de kraag, blad tot net boven de riem, smal bij de knoop en breed onderaan
     const knoop = glad([P(-2.6, yK - 1.6), P(2.6, yK - 1.8), P(1.8, yK + 3.6), P(-1.8, yK + 3.6)], true, 0.6);
-    const blad = [P(-1.8, yK + 3.2), P(1.8, yK + 3.2), P(4.2, yE - 6), [...P(0.2, yE), 1], P(-3.8, yE - 6)];
+    const blad = [P(-2, yK + 3.2), P(2, yK + 3.2), P(5, yE - 6), [...P(0.4, yE), 1], P(-4.4, yE - 6)];
     const inn = [F(glad([P(0.4, yK + 4), P(1.8, yK + 3.2), P(4.2, yE - 6), P(0.2, yE), P(0.6, yE - 8)], true), T.s, 0.45)];
     if (mid) inn.push(glans([P(-1.6, yK + 8), P(-2.4, yK + 18)], T, 0.9, 0.5));
     if (stuk.id === 'streepdas' && T2 && mid) {

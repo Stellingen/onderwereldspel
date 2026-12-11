@@ -46,7 +46,7 @@
     const P = h.P, laag = laagVan(A, sg, 'ring');
     const vuist = h.vorm === 'vuist';
     // ringvinger: tussen de vingerlijnen op v ≈ 1,4 en 3,9 (open hand); bij een vuist op de knokkelrij
-    const u = r.duim ? 15 : vuist ? 15.6 : 23.4, v0 = r.duim ? -9.2 : vuist ? 1.2 : 1.3, v1 = r.duim ? -4.6 : vuist ? 4.4 : 4.1;
+    const u = r.duim ? 15 : vuist ? 15.6 : 20.2, v0 = r.duim ? -9.2 : vuist ? 1.2 : 1.3, v1 = r.duim ? -4.6 : vuist ? 4.4 : 4.1;
     const bw = r.band * (lod === 0 ? 1.5 : 1);
     const band = glad([P(u - bw / 2, v0 - 0.2), P(u + bw / 2, v0 - 0.2), P(u + bw / 2 + 0.2, (v0 + v1) / 2), P(u + bw / 2, v1 + 0.2), P(u - bw / 2, v1 + 0.2), P(u - bw / 2 - 0.2, (v0 + v1) / 2)], true, 0.6);
     const inn = metaal ? [F(glad([P(u - bw / 2, v0), P(u + bw / 2, v0), P(u + bw / 2, (v0 + v1) / 2), P(u - bw / 2, (v0 + v1) / 2)], true), M.lucht, 0.6)] : [];

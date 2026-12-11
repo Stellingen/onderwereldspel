@@ -44,3 +44,4 @@ Eindantwoord (hooguit 10 regels)
 - Elke groep heeft een overlegbestand in `docs/revamp/bouw/overleg/<groep>.md`. Lees het voor je begint, schrijf er je plan en je afspraken in (namen, ankerpunten, routes, tokens waar anderen op bouwen), stel er je vragen aan de groep en lees het opnieuw voor je afrondt. Raakt je werk een andere groep, schrijf dan ook daar.
 - De bouwer die in een groep het fundament legt (raamwerk, model, kern) is de teammanager van die groep: hij legt in het overlegbestand in gewone woorden uit hoe anderen moeten aanhaken en beantwoordt daar de vragen.
 - Een meningsverschil of een keuze die het ontwerp raakt gaat naar de groepseigenaar: zet het bovenaan je eindantwoord.
+- Kladmap en poorten: maak in de kladmap een eigen submap met je pakketnummer en schrijf alleen daarin. Controleer voor je een server start of de poort vrij is; kies bij twijfel een andere en geef je database een naam met je pakketnummer.

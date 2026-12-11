@@ -621,7 +621,13 @@
       const getal = r.zicht && r.zicht.getal;
       if (getal == null) return;
       if (!o.nieuw) {
-        // hervat (verversen, ander tabblad): dezelfde uitslag meteen, zonder draai; de inzet staat weer op de tafel
+        // hervat (verversen, ander tabblad): dezelfde uitslag meteen, zonder draai; de inzet staat weer op de tafel.
+        // Was de speler intussen al bezig, dan komt alleen het getal in de strook en blijft zijn tafel staan.
+        if (fase !== 'zetten' || inzetten.size || terugStapel.length) {
+          if (vk.laatsteId !== r.ronde_id) { laatste.unshift(getal); laatste.length = Math.min(laatste.length, 12); vk.laatste = laatste.slice(); vk.laatsteId = r.ronde_id; tekenLaatste(); }
+          schil.klaar(r);
+          return;
+        }
         inzetten = new Map((r.zicht.inzetten || []).map(x => [x[0], x[1]]));
         vorige = new Map(inzetten);
         fase = 'draait';
