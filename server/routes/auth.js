@@ -857,10 +857,14 @@ module.exports = function auth(app, ctx) {
     const bedenk = (await ctx.db.q(
       "SELECT id FROM betalingen WHERE account_id = ? AND status = 'betaald' AND herroepen_op IS NULL AND betaald_op > ? LIMIT 1",
       [a.id, new Date(Date.now() - (+F.feiten().bedenktijd_dagen) * DAG)]))[0];
+    // lopend lidmaatschap per maand (of opgezegd), zodat /account zonder script "Opgezegd" en Toch doorgaan kan tonen (M5-07)
+    const abo = (await ctx.db.q(`SELECT a.status, a.periode_eind FROM abonnementen a
+      WHERE a.account_id = ? AND a.status IN ('actief','achterstand','opgezegd') ORDER BY a.id DESC LIMIT 1`, [a.id]))[0];
     return {
       naam: a.naam, email: a.email && a.email_ok_op ? a.email : null, ranglijst_uit: !!a.ranglijst_uit,
       profiel_publiek: !!a.profiel_publiek, sessies,
-      lid: { tier: st.tier, tot: st.tot ? datumTekst(new Date(st.tot)) : null, herroepen: !!bedenk }
+      lid: { tier: st.tier, tot: st.tot ? datumTekst(new Date(st.tot)) : null, herroepen: !!bedenk,
+        abonnement: abo ? { status: abo.status, einde: abo.periode_eind ? datumTekst(new Date(abo.periode_eind)) : null } : null }
     };
   }
 

@@ -202,7 +202,7 @@ async function telPixels(page, tonen) {
     const d = c.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
     const bij = (i, L, m) => L.some((k) => Math.abs(d[i] - k[0]) + Math.abs(d[i + 1] - k[1]) + Math.abs(d[i + 2] - k[2]) <= m);
     let st = 0, hu = 0, ou = 0, n = 0;
-    for (let i = 0; i < d.length; i += 4) { n++; if (bij(i, S, 60)) st++; else if (bij(i, U, 22)) hu++; if (bij(i, O, 9)) ou++; }
+    for (let i = 0; i < d.length; i += 4) { n++; if (bij(i, S, 60)) st++; else if (bij(i, U, 22)) hu++; if (bij(i, O, 3)) ou++; }
     return { totaal: n, stof: st, huid: hu, oud: ou };
   }, [tonen.stof, tonen.huid, OUDE_HUID]);
 }

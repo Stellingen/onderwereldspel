@@ -143,7 +143,7 @@
   function stempelsHtml(sp) {
     const totaal = sp.stempels || 0;
     const n = totaal % STEMPELS;
-    return h`<div class="ck-stempels" role="img" aria-label="${n} van de ${STEMPELS} stempels">${Array.from({ length: STEMPELS }, (_, i) => h`<span class="ck-stempel${i < n ? ' is-vol' : ''}${i === STEMPELS - 1 ? ' is-prijs' : ''}" aria-hidden="true">${i < n ? ico('rad', 'ico') : i === STEMPELS - 1 ? ico('kraslot', 'ico') : ''}</span>`)}</div>
+    return h`<div class="ck-stempels" role="img" aria-label="${n} van de ${STEMPELS} stempels">${Array.from({ length: STEMPELS }, (_, i) => h`<span class="ck-stempel${i < n ? ' is-vol' : ''}${i === STEMPELS - 1 ? ' is-prijs' : ''}" aria-hidden="true">${i < n ? ico('rad', 'ico') : i === STEMPELS - 1 ? ico('kraslot', 'ico') : h`<span class="ck-stempel__nr">${i + 1}</span>`}</span>`)}</div>
       <p class="ck-klein">${n} van de ${STEMPELS} stempels. Elke draai aan het dagelijkse rad is een stempel; de zevende geeft een gratis kraslot. Stempels verlopen niet en een dag missen kost niets.${totaal ? ` Je hebt al ${totaal} keer gedraaid.` : ''}</p>`;
   }
 

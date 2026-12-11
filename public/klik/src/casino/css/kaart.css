@@ -50,8 +50,9 @@
 .ck-gehaald{display:inline-flex;gap:6px;align-items:center;font-size:var(--t-s);color:var(--tekst-2)}
 
 .ck-stempels{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.ck-stempel{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2px dashed var(--lijn-sterk);color:var(--tekst-3)}
-.ck-stempel .ico{inline-size:55%;block-size:55%}
+.ck-stempel{display:grid;place-items:center;aspect-ratio:1;align-self:start;min-inline-size:0;border-radius:50%;border:2px dashed var(--lijn-sterk);color:var(--tekst-3)}
+.ck-stempel .ico{inline-size:20px;block-size:20px}
+.ck-stempel__nr{font-size:var(--t-xs);font-weight:var(--g-half)}
 .ck-stempel.is-vol{border:2px solid color-mix(in oklab,var(--c-goud) 70%,transparent);background:radial-gradient(circle at 35% 30%,#5A2430,var(--c-zaal-2));color:var(--c-goud-licht)}
 .ck-stempel.is-prijs:not(.is-vol){border-color:color-mix(in oklab,var(--c-goud) 45%,transparent);color:var(--c-goud)}
 

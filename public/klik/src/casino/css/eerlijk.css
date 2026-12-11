@@ -18,7 +18,7 @@
 .ee-nieuw{display:grid;gap:var(--s-3)}
 .ee-nieuw .veld{margin:0}
 .ee-nieuw__rij{display:flex;gap:var(--s-2)}
-.ee-invoer{flex:1;min-inline-size:0;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+.ee-invoer{flex:1;min-inline-size:0;font-size:.9375rem;padding-inline:var(--s-3);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
 .ee-nieuw>.knop{justify-self:stretch}
 .ee-uitslag{display:grid;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn)}
 .ee-uitslag:empty{display:none}

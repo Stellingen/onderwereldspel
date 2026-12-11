@@ -169,7 +169,7 @@
     const gespeeld = Array.from(new Set((st.rondes || []).map(r => r.spel)));
     const tijd = ms => (C.pag ? C.pag.wanneer(ms) : '');
     return h`<div class="st-hist__balk">
-        <label class="st-filter"><span class="vh">Toon spel</span><select class="invoer" data-st-filter>
+        <label class="st-filter"><span class="vh">Toon spel</span><select class="st-filter__kies" data-st-filter>
           <option value="">Alle spellen</option>${gespeeld.map(s => h`<option value="${s}"${s === st.filter ? OW.ruw(' selected') : ''}>${info(s).naam}</option>`)}</select></label>
         <button type="button" class="knop" data-st-csv${lijst.length ? '' : OW.ruw(' disabled')}>${ico('pijl-neer')}<span>CSV</span></button>
       </div>

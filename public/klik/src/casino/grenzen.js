@@ -57,14 +57,15 @@
   }
 
   // ---------------------------------------------------------------- gedeelde pagina-onderdelen (M4-05 tot M4-07)
-  const NAV = [['/game/casino', 'Spellen'], ['/game/casino/kaart', 'Kaart'], ['/game/casino/stats', 'Statistieken'],
-    ['/game/casino/eerlijk', 'Eerlijk spel'], ['/game/casino/grenzen', 'Grenzen']];
+  // Spellen, Casinokaart en Grenzen staan al in de tabs van de plek Casino; hier wat daar niet staat
+  const NAV = [['/game/casino/stats', 'Statistieken', 'daling'], ['/game/casino/eerlijk', 'Eerlijk spel', 'schild'], ['/game/casino/grenzen', 'Grenzen', 'slot'],
+    ['/game/casino/kaart', 'Kaart', 'fiche']];
   function kopHtml(titel, zin, pad, beeld) {
     return h`<header class="cpag__kop">
       ${beeld ? h`<span class="cpag__beeld" aria-hidden="true">${ico(beeld)}</span>` : ''}
       <div class="cpag__titels"><h1 tabindex="-1">${titel}</h1>${zin ? h`<p>${zin}</p>` : ''}</div>
     </header>
-    <nav class="cpag__nav" aria-label="Casino">${NAV.map(([p, n]) => h`<a href="${p}" data-nav${p === pad ? OW.ruw(' aria-current="page"') : ''}>${n}</a>`)}</nav>`;
+    <nav class="cpag__nav" aria-label="Casino">${NAV.filter(([p]) => p !== pad).map(([p, n, i]) => h`<a href="${p}" data-nav>${ico(i, 'ico ico--s')}<span>${n}</span></a>`)}</nav>`;
   }
   function geenToegang(root) {
     OW.morph(root, h`<div class="stapel stapel--ruim"><header class="paginakop"><div><h1 tabindex="-1">Casino</h1></div></header>

@@ -151,7 +151,7 @@
         <form class="ee-nieuw" data-ee-nieuw novalidate>
           <div class="veld"><label class="veld__label" for="ee-klant">Je nieuwe eigen zaad</label>
             <div class="ee-nieuw__rij"><input class="invoer ee-invoer" id="ee-klant" name="klant" autocomplete="off" spellcheck="false" maxlength="32" value="${st.voorstel}">
-            <button type="button" class="knop" data-ee-willekeurig>${ico('draai')}<span>Willekeurig</span></button></div>
+            <button type="button" class="knop knop--icoon" data-ee-willekeurig aria-label="Willekeurig zaad">${ico('draai')}</button></div>
             <p class="veld__hulp" data-ee-hulp>4 tot 32 letters, cijfers, - of _. Kies wat je wilt; je browser stelt er een voor.</p></div>
           <button type="submit" class="knop knop--hoofd">Nieuw zaad nemen</button>
         </form>

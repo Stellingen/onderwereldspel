@@ -34,7 +34,9 @@
 
 .st-hist__balk{display:flex;gap:var(--s-2);align-items:stretch}
 .st-filter{flex:1;min-inline-size:0}
-.st-filter .invoer{min-block-size:var(--raak);padding-inline:var(--s-3)}
+.st-filter{display:block}
+.st-filter__kies{inline-size:100%;min-block-size:var(--raak);padding:0 var(--s-3);border-radius:var(--r-m);border:1px solid var(--lijn-invoer);background:var(--bg-diep);color:var(--tekst);font-size:var(--t-m)}
+.st-filter__kies:focus-visible{box-shadow:var(--focus);border-color:var(--messing-lijn)}
 .st-rondes{list-style:none;margin:0;padding:0;display:grid}
 .st-ronde{border-block-start:1px solid var(--lijn)}
 .st-ronde:first-child{border-block-start:0}
