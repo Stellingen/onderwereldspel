@@ -9,8 +9,9 @@
 //                                   pakket (nog niet te krijgen) geeft 422 met de fouten. Naam en achtergrond zet de server.
 //                                   Binnen 24 uur na het maken van het account is alles gratis. Daarna alleen uitstraling,
 //                                   make-up, hoofdbedekking, houding en bril; de rest is betaald werk voor kapper, kliniek of
-//                                   tatoeëerder (M3-09) en geeft 402 {code:'betalen', waar}. Een andere straatnaam: alleen in
-//                                   de 24 uur (403 te_laat), bezet 409 met voorstellen, ongepast of gereserveerd 422.
+//                                   tatoeëerder (M3-09) en geeft 402 {code:'betalen', waar}. Een andere straatnaam: na de
+//                                   eerste dag eens per 30 dagen (403 naam_te_vroeg met `vanaf`, wachtsleutel ED.NAAM_WACHT,
+//                                   gelijk aan /api/persoon), bezet 409 met voorstellen, ongepast of gereserveerd 422.
 //                                   Een account zonder personage moet zijn eerste personage met een straatnaam bewaren.
 //                                   Hooguit 60 per minuut per account (de maker bewaart vanzelf na een pauze).
 //   GET  /api/profiel/:naam         publiek: {straatnaam, persoon, sleutel, aan, toon} van een speler (06 §1.3); 404 als
@@ -88,7 +89,6 @@ async function bewaar(db, account, lijf, nu) {
     let naam = a.straatnaam;
     const anders = gevraagd != null && ED.sleutel(gevraagd) !== a.straatnaam_sleutel;
     if (anders) {
-      if (!gratis && had) throw new Fout(403, 'te_laat', TEKST.server.naamTeLaat);
       const bezet = await rijen(c, 'SELECT id FROM accounts WHERE straatnaam_sleutel = ?', [ED.sleutel(gevraagd)]);
       if (bezet.length) throw new Fout(409, 'bezet', TEKST.naam.bezet, { voorstel: await ED.voorstellen(c, gevraagd, { zonder: a.straatnaam_sleutel }) });
       naam = gevraagd;
@@ -102,6 +102,15 @@ async function bewaar(db, account, lijf, nu) {
     if (had && !gratis) {
       const waar = betaaldVerschil(had, ctl.persoon);
       if (waar) throw new Fout(402, 'betalen', TEKST.server.betalen[waar], { waar });
+    }
+
+    // een andere straatnaam: na de eerste dag eens per 30 dagen (FEITEN §4; zelfde wachtsleutel als /api/persoon)
+    if (anders && had && !gratis) {
+      const [w] = await rijen(c, 'SELECT tot FROM wacht WHERE account_id = ? AND sleutel = ? FOR UPDATE', [account.id, ED.NAAM_WACHT]);
+      const vanaf = w ? new Date(w.tot).getTime() : 0;
+      if (vanaf > nu) throw new Fout(403, 'naam_te_vroeg', TEKST.server.naamTeVroeg, { vanaf });
+      await rijen(c, 'INSERT INTO wacht (account_id, sleutel, tot) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tot = VALUES(tot)',
+        [account.id, ED.NAAM_WACHT, new Date(nu + ED.NAAM_MS)]);
     }
 
     if (anders) {

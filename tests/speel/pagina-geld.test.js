@@ -211,7 +211,7 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
     await page.waitForSelector('dialog.blad--midden');
     assert.match(await tekst(page, 'dialog.blad--midden .blad__uitleg'), /^Je krijgt € 990 terug\. Je mist de rente en betaalt € 10 boete\.$/);
     await page.click('dialog.blad--midden [data-knop="0"]');
-    await page.waitForFunction(() => !document.querySelector('.dep'));
+    await page.waitForFunction(() => !document.querySelector('.dep') && !document.querySelector('[data-vak="gb-dep"] .bezig-chip'));
     assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM deposito WHERE account_id = ? AND status = 'opgezegd'", [id]))[0].n), 1);
 
     // kluis kopen (klein bedrag op deze rang: zonder vraag) en vullen
@@ -242,7 +242,7 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
     assert.equal(await page.inputValue('dialog input'), '1.020');
     assert.equal(await tekst(page, '.bedragblad__uitkomst'), 'Daarna ben je van deze lening af.');
     await page.click('.bedragblad__knop');
-    await page.waitForFunction(() => !document.querySelector('[data-actie="bank-aflos"]'));
+    await page.waitForFunction(() => !document.querySelector('[data-actie="bank-aflos"]') && !document.querySelector('[data-vak="gb-leen"] .bezig-chip'));
     assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM lening WHERE account_id = ? AND status = 'afgelost'", [id]))[0].n), 1);
     // de bank leent alleen op onderpand
     assert.equal(await page.getAttribute('[data-actie="bank-leen"][data-arg="bank"]', 'aria-disabled'), 'true');

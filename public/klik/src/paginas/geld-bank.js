@@ -378,7 +378,8 @@
     if (r < s.vanafRang) {
       return h`${kop}<p class="slotregel">${slotChip(s.vanafRang)} <span>${slotTekst(t.spaarTitel, s.vanafRang)}</span></p>`;
     }
-    const rente = Math.floor(Math.min(s.laagste, s.plafond) * s.rentePerDag);
+    // de server zegt wat er morgen bijkomt (netto); een oudere server niet: dan zelf, bruto
+    const rente = typeof s.renteMorgen === 'number' ? s.renteMorgen : Math.floor(Math.min(s.laagste, s.plafond) * s.rentePerDag);
     const vol = s.plafond ? Math.min(1, s.saldo / s.plafond) : 0;
     return h`${kop}
       <div class="bank-stats">

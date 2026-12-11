@@ -137,7 +137,7 @@
       verzoek: 'Het verzoek klopt niet.',
       persoon: 'Dit uiterlijk klopt niet. Laad de pagina opnieuw en probeer het nog eens.',
       naamNodig: 'Kies eerst je straatnaam, dan bewaren we je personage.',
-      naamTeLaat: 'Je straatnaam verander je alleen op je eerste dag.',
+      naamTeVroeg: 'Je straatnaam verander je één keer per 30 dagen. Probeer het later nog eens.',
       stand: 'Je voortgang kon niet worden opgeslagen. Laad de pagina opnieuw.',
       teVaak: 'Je bewaart heel vaak. Wacht een minuut en probeer het dan opnieuw.',
       geenAccount: 'Dit account bestaat niet.',

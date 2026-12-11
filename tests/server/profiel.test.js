@@ -153,7 +153,7 @@ test('POST: Persoon.controle weigert ongeldige en niet te krijgen keuzes (422 me
   assert.equal((await stand(id)).rev, rev, 'niets bewaard');
 });
 
-test('na 24 uur: houding, uitstraling, make-up, hoofdbedekking en bril gratis; haar, gezicht, tattoos en naam niet', async () => {
+test('na 24 uur: houding, uitstraling, make-up, hoofdbedekking en bril gratis; haar, gezicht en tattoos niet; naam eens per 30 dagen', async () => {
   const { id, persoon } = await metPersoon(Persoon.VOORBEELDEN[1]);
   const was = klok;
   klok += 25 * UUR;
@@ -185,9 +185,16 @@ test('na 24 uur: houding, uitstraling, make-up, hoofdbedekking en bril gratis; h
     await nee(met(vrij, q => { q.lijf.bouw = 'breed'; }), 'kliniek');
     await nee(met(vrij, q => { q.kenmerken.push({ soort: 'tattoo', plek: 'nek', motief: 'roos' }); }), 'tatoeeerder');
     await nee(met(vrij, q => { q.kenmerken.push({ soort: 'litteken', plek: 'wang' }); }), 'kliniek');
+    // een andere straatnaam: eens per 30 dagen
     const n = await bewaar(id, vrij, { straatnaam: 'Nieuwe Naam' });
-    assert.equal(n.status, 403);
-    assert.equal(n.json.code, 'te_laat');
+    assert.equal(n.status, 200, JSON.stringify(n.json));
+    assert.equal((await acc(id)).straatnaam, 'Nieuwe Naam');
+    const n2 = await bewaar(id, vrij, { straatnaam: 'Weer Een Naam' });
+    assert.equal(n2.status, 403);
+    assert.equal(n2.json.code, 'naam_te_vroeg');
+    assert.equal(n2.json.vanaf, klok + ED.NAAM_MS);
+    klok += ED.NAAM_MS + 1000;
+    assert.equal((await bewaar(id, vrij, { straatnaam: 'Weer Een Naam' })).status, 200);
     // de eigen naam meesturen mag altijd
     assert.equal((await bewaar(id, vrij, { straatnaam: (await acc(id)).straatnaam })).status, 200);
   } finally { klok = was; }

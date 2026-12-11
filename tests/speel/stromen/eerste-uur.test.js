@@ -81,10 +81,11 @@ test.after(async () => {
 // ---------------------------------------------------------------- klussen via het scherm
 // Kiest een klus in de lijst, kiest snel of spel en drukt op de hoofdknop. Geeft {uitslag} of {reden: tekst}.
 async function doeKlus(id, keuze = 'snel') {
+  await sluitBlad();
   if (!/\/game\/straat\/klussen/.test(page.url())) await ga('/game/straat/klussen');
   const rij = page.locator(`[data-actie="klus-kies"][data-arg="${id}"]:visible`).first();
   if (!(await rij.count())) return { reden: 'niet in de lijst Kan nu' };   // nog op slot (rang) of verborgen
-  await rij.click();
+  await rij.click({ timeout: 10000 });
   const keuzeEl = page.locator(`input[name="klus-keuze"][value="${keuze}"]`);
   if (await keuzeEl.count()) await keuzeEl.first().check({ force: true });
   const knop = page.locator('[data-actie="klus-doe"]:visible').first();
@@ -98,8 +99,13 @@ async function doeKlus(id, keuze = 'snel') {
   return null;
 }
 async function sluitBlad() {
-  await page.keyboard.press('Escape');
-  await slaap(150);
+  for (let i = 0; i < 4; i++) {
+    const open = await page.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.className || 'dialog' : null; });
+    if (!open) return;
+    await page.keyboard.press('Escape');
+    await slaap(250);
+    if (i === 3) noteer(`een venster (${open}) gaat niet dicht met Escape`);
+  }
 }
 async function wachtUitslag() {
   const kop = page.locator('.klusblad .uitslag__kop:visible').first();
