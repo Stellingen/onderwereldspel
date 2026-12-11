@@ -220,8 +220,7 @@ test('speelduur van de server: te snel telt als s = 0,2 met een signaal; mislukt
   const sig = await db.q("SELECT * FROM signalen WHERE account_id = ? AND soort = 'tempo'", [id]);
   assert.equal(sig.length, 1);
   // een verzonnen uitslag wordt geweigerd
-  klok = e.json.uitslag.wachtTot + (await bron.bekijk(db, id, klok)).cel.tot;
-  klok = Math.max(e.json.uitslag.wachtTot, (await bron.bekijk(db, id, e.json.uitslag.wachtTot)).cel ? 0 : 0, e.json.uitslag.cel.tot) + MIN;
+  klok = Math.max(e.json.uitslag.wachtTot, e.json.uitslag.cel.tot) + MIN;
   const s2 = await klaarVoorEinde(id);
   const st2 = MG.stand(s2.spel, s2.mg);
   klok += st2.minDuurMs + 2 * S;

@@ -12,7 +12,7 @@
 
   /* ---------------------------------------------------------------- versies ---- */
   const MODEL_VERSIE = 2;          // S.persoon.v
-  const TEKENAAR_VERSIE = 1;       // hoort bij de tekenaars; zit in elke sleutel zodat oude plaatjes vervallen
+  const TEKENAAR_VERSIE = 2;       // hoort bij de tekenaars; zit in elke sleutel zodat oude plaatjes vervallen
   const PAKKET = 1;                // 1 = lancering; kapsels en verf uit pakket 2 zijn pas geldig na de eerste update
 
   /* ---------------------------------------------------------------- skelet ---- */
@@ -129,7 +129,8 @@
   }
   const BAARDEN = ['geen', 'stoppels-licht', 'stoppels-zwaar', 'potloodsnor', 'snor', 'hoefijzer', 'sik', 'kinbaardje', 'kaakbaard',
     'kortebaard', 'volle-baard', 'lange-baard'];
-  const HOOFDBEDEKKING = ['hoofddoek', 'hoofddoek-los', 'wikkel', 'tulband', 'durag'];   // plus null (geen)
+  // Stijlbesluit 11 december (docs/revamp/bouw/STIJL.md): straatstijl, geen religieuze kleding of symbolen.
+  const HOOFDBEDEKKING = ['beanie', 'bandana', 'wikkel', 'durag', 'hoofdband'];   // plus null (geen)
   const SITUATIES = ['bajes', 'klus', 'zwem', 'slaap'];                                   // plus null
 
   /* ---------------------------------------------------------------- kenmerken ---- */
@@ -516,7 +517,7 @@
     { figuur: 'm', bouw: 'stevig', lengte: 3, leeftijd: 2, huid: 'h02', kapsel: 'zijscheiding', textuur: 'steil', haarkleur: 'donkerblond',
       baard: 'kortebaard', preset: 'g03', uitstraling: 'koel', oogKleur: 'blauw', kenmerken: [{ soort: 'sproeten', mate: 'licht' }] },
     { figuur: 'v', bouw: 'smal', lengte: 1, leeftijd: 0, huid: 'h06', kapsel: 'knot', textuur: 'golvend', haarkleur: 'donkerbruin',
-      hoofdbedekking: { soort: 'hoofddoek', kleur: 'marine' }, preset: 'g04', uitstraling: 'rustig', oogKleur: 'hazel' },
+      hoofdbedekking: { soort: 'bandana', kleur: 'bordeaux' }, preset: 'g04', uitstraling: 'rustig', oogKleur: 'hazel' },
     { figuur: 'm', bouw: 'breed', lengte: 4, leeftijd: 1, huid: 'h11', kapsel: 'kaal', textuur: 'kroes', haarkleur: 'zwart',
       baard: 'kaakbaard', preset: 'g05', uitstraling: 'nors', oogKleur: 'donker' },
     { figuur: 'n', bouw: 'gemiddeld', lengte: 2, leeftijd: 0, huid: 'h07', kapsel: 'halflang-los', textuur: 'krullend', haarkleur: 'kastanje',
@@ -618,7 +619,7 @@
       case 'hoofdbedekking': {
         const kans = f === 'v' ? 0.07 : f === 'n' ? 0.03 : 0.02;
         if (r() < kans) {
-          const soorten = f === 'm' ? ['tulband', 'durag'] : HOOFDBEDEKKING;
+          const soorten = f === 'm' ? ['beanie', 'bandana', 'durag', 'hoofdband'] : HOOFDBEDEKKING;
           p.haar.hoofdbedekking = { soort: r.kies(soorten), kleur: r.kies(Object.keys(STOF)) };
         } else p.haar.hoofdbedekking = null;
         break;

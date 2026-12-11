@@ -1,7 +1,7 @@
 'use strict';
 // Hulp voor de tests van de klus-minigames lock, lookout en call (M1-13 tot M1-15). Geen testbestand zelf (geen .test.js).
 // Dezelfde werkwijze als tests/speel/mg/raamwerk.test.js: in Node de logica met de kern van het raamwerk in een vm zonder
-// DOM; in Chromium op de nep-klok van Playwright met het eigen personage van een testaccount (hoofddoek in de testkleur).
+// DOM; in Chromium op de nep-klok van Playwright met het eigen personage van een testaccount (beanie in de testkleur).
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -15,7 +15,7 @@ const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 
 const TESTKLEUR = 'mint';
 const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'hoofddoek', kleur: TESTKLEUR } });
+  hoofdbedekking: { soort: 'durag', kleur: TESTKLEUR } });   // geen religieuze kleding (bouw/STIJL.md)
 const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
 
 const slaap = ms => new Promise(r => setTimeout(r, ms));

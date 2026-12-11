@@ -12,7 +12,7 @@
 //   5. `perfect` wint 20 van 20 zaden (10 met toets, 10 met tik); elke druk is zichtbaar in hetzelfde beeld (ring in de
 //      handler) en zijn uitslag in het eerstvolgende beeld, ook op het canvas (het vakje van de ronde kleurt);
 //   6. `niets` verliest altijd;
-//   7. het eigen personage staat in beeld (de testkleur van de hoofddoek in de pixels), een ander personage niet, en tijdens het
+//   7. het eigen personage staat in beeld (de testkleur van de beanie in de pixels), een ander personage niet, en tijdens het
 //      spelen wordt geen sprite, laag, beeld of tekenlijst bijgebouwd;
 //   8. pauze zet de speltijd stil en haalt het veld uit beeld, Overslaan geeft overslaan, Ruime timing wint en blijft ≤ 0,7.
 // Op echte tijd met de processor 4 × vertraagd op telefoonformaat: beelden per seconde (meting; de eis van 55 geldt op een
@@ -35,10 +35,10 @@ const LOGICA = require(path.join(ROOT, `gedeeld/mg/${SPEL}.js`));
 const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 const MISDADEN = require(path.join(ROOT, 'gedeeld/regels/misdaden.js'));
 
-// het testaccount: een hoofddoek in de testkleur (mint komt in geen enkele basiskleding voor), zoals de raamwerktest
+// het testaccount: een beanie in de testkleur (mint komt in geen enkele basiskleding voor), zoals de raamwerktest
 const TESTKLEUR = 'mint';
 const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'hoofddoek', kleur: TESTKLEUR } });
+  hoofdbedekking: { soort: 'beanie', kleur: TESTKLEUR } });
 const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
 
 // rangen van de klussen met dit spel: de band geldt op de laagste en de hoogste

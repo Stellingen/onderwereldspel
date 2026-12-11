@@ -280,7 +280,7 @@
       deel('klus_smokkel', 6, '{n} geslaagde smokkelklussen'), deel('auto_lever', 4, '{n} auto’s afgeleverd of verkocht')]),
     contract('krachtpatser', 'Krachtpatser', 'Sjaak', 3, [
       deel('klus_geweld', 6, '{n} geslaagde klussen met geweld'), deel('training', 2, '{n} trainingen afgerond')]),
-    contract('grachtengordel', 'Grachtengordel', 'Madame Lin', 2, [
+    contract('grachtengordel', 'Grachtenring', 'Madame Lin', 2, [
       deel('klus_kraak', 5, '{n} geslaagde inbraken'), deel('klus_boven', 1, '{n} klus boven je rang')]),
     contract('straatnetwerk', 'Straatnetwerk', 'Ome Joop', 2, [
       deel('deal', 25, '{n} verkopen op straat'), deel('klus_gelukt', 10, '{n} geslaagde klussen')]),

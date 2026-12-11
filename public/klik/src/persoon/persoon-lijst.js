@@ -201,18 +201,15 @@
   // Z-tabel per aanzicht (advies 06-02 §4.2). Alleen voor staat er nu; zij en achter komen in M3-04.
   const Z = {
     voor: {
-      grond: 0, 'hoed-achter': 10, 'haar-achter': 15, 'hoofddoek-achter': 17, benen: 30, romp: 34, schoenen: 40, broek: 44, nek: 50, bovenlijf: 54,
-      armen: 56, 'hoofddoek-om': 58, mouwen: 60, jas: 66, jasmouwen: 68, handen: 72, pols: 74, oren: 78, hoofd: 80, baard: 82,
-      gezicht: 84, mond: 85, snor: 85.5, kraag: 86, 'baard-voor': 88, bril: 90, 'haar-voor': 92, 'hoofddoek-rand': 93, hoofddoek: 94,
-      'hoofddoek-voor': 95, hoofddeksel: 98,
+      grond: 0, 'hoed-achter': 10, 'haar-achter': 15, 'bedekking-achter': 17, benen: 30, romp: 34, schoenen: 40, broek: 44, nek: 50, bovenlijf: 54,
+      armen: 56, 'bedekking-om': 58, mouwen: 60, jas: 66, jasmouwen: 68, handen: 72, pols: 74, oren: 78, hoofd: 80, baard: 82,
+      gezicht: 84, mond: 85, snor: 85.5, kraag: 86, 'baard-voor': 88, bril: 90, 'haar-voor': 92, 'bedekking-rand': 93, bedekking: 94,
+      'bedekking-voor': 95, hoofddeksel: 98,
     },
   };
   // Dekregels als gegevens: wat een hoofdbedekking wegneemt (het haar verdwijnt niet stil: het zit eronder, 06 §3.7).
   const BEDEKT = {
-    hoofddoek: ['haar-voor', 'haar-achter', 'oren', 'nek'],
-    'hoofddoek-los': ['haar-voor', 'haar-achter', 'oren', 'nek'],
     wikkel: ['haar-voor', 'haar-achter'],
-    tulband: ['haar-voor', 'haar-achter'],
     durag: ['haar-voor', 'haar-achter'],
   };
   const STEMMINGEN = ['rustig', 'blij', 'boos', 'gespannen', 'bang', 'pijn'];   // de tabel zelf staat in gezicht.js
@@ -315,8 +312,8 @@
     this.items = [];
     this.lod = o.lod; this.lodG = o.lodG; this.kant = o.kant || 'voor';
   }
-  const HOOFDLAGEN = new Set(['oren', 'hoofd', 'baard', 'gezicht', 'mond', 'snor', 'baard-voor', 'bril', 'haar-voor', 'haar-achter', 'hoofddoek',
-    'hoofddoek-rand', 'hoofddoek-voor', 'hoed-achter', 'hoofddeksel']);
+  const HOOFDLAGEN = new Set(['oren', 'hoofd', 'baard', 'gezicht', 'mond', 'snor', 'baard-voor', 'bril', 'haar-voor', 'haar-achter', 'bedekking',
+    'bedekking-rand', 'bedekking-voor', 'hoed-achter', 'hoofddeksel']);
   Verzamel.prototype.zet = function (laag, it, deel) {
     it.laag = laag; if (deel) it.deel = deel;
     // lod laag: twee vullingen (basis en schaduwband), geen lichtrand en geen randlicht (advies 06-02 §4.6)

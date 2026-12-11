@@ -230,3 +230,45 @@ test('POST /api/spel/bewaar: rev-regel, server wint bij een andere rev, schema m
   assert.equal(d3.rev, 3);
   assert.deepEqual(d3.stand, s);
 });
+
+test('POST /api/spel/bewaar: profiel.char moet leeg of een geldig persoon zijn; naam en achtergrond zet alleen de server', async () => {
+  const Persoon = require('../../gedeeld/persoon/persoon');
+  const id = await account('Char');
+  const ck = await cookie(id);
+  const d = opstartUit(await (await fetch(URL + '/game', { headers: Object.assign({ Cookie: ck }, NAV) })).text());
+  const lees = async r => [r.status, (await r.json()).code];
+
+  // nog geen personage: leeg mag, zelf een persoon zetten niet (dat gaat via "Wie ben jij?")
+  const s = SCHEMA.leeg();
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 0, stand: s })), [200, undefined]);
+  const p = Persoon.maak({ naam: 'Char' });
+  assert.ok(Persoon.controle(p).ok);
+  const zelf = SCHEMA.leeg(); zelf.profiel.char = p;
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: zelf })), [422, 'persoon']);
+
+  // de server zette een personage (zoals lib/eerste-dag.js)
+  const goed = SCHEMA.leeg(); goed.profiel.char = p;
+  await pool.query('UPDATE spelstand SET stand = ? WHERE account_id = ?', [JSON.stringify(goed), id]);
+
+  // ongeldige waarden, onbekend veld, onvolledig: 422 met pad
+  const kapot = JSON.parse(JSON.stringify(goed));
+  kapot.profiel.char.huid = 'paars';
+  let r = await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: kapot });
+  assert.equal(r.status, 422);
+  const j = await r.json();
+  assert.equal(j.code, 'persoon');
+  assert.ok(j.fouten.some(f => f.pad === 'huid'), JSON.stringify(j.fouten));
+  const extra = JSON.parse(JSON.stringify(goed)); extra.profiel.char.geld = 5;
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: extra })), [422, 'persoon']);
+  const half = JSON.parse(JSON.stringify(goed)); delete half.profiel.char.haar;
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: half })), [422, 'persoon']);
+  // andere naam of achtergrond, of het personage wissen: geweigerd
+  const naam = JSON.parse(JSON.stringify(goed)); naam.profiel.char.naam = 'Iemand';
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: naam })), [422, 'persoon']);
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: SCHEMA.leeg() })), [422, 'persoon']);
+  // hetzelfde geldige personage met een andere instelling: goed
+  goed.inst.zuinig = true;
+  assert.deepEqual(await lees(await post('/api/spel/bewaar', ck, { apparaat: d.apparaat, rev_basis: 1, stand: goed })), [200, undefined]);
+  const [[rij]] = await pool.query('SELECT stand FROM spelstand WHERE account_id = ?', [id]);
+  assert.deepEqual(JSON.parse(rij.stand).profiel.char, p);
+});

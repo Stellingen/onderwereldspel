@@ -65,7 +65,7 @@ function isVolledigEnGeldig(p) {
   if (!P.BAARDEN.includes(h.baard) || P.BAARDEN.length !== 12) fout.push('baard');
   if (!(h.baardKleur === 'haar' || Object.keys(P.HAAR).includes(h.baardKleur))) fout.push('baardKleur');
   const hb = h.hoofdbedekking;
-  if (!(hb === null || (hb && ['hoofddoek', 'hoofddoek-los', 'wikkel', 'tulband', 'durag'].includes(hb.soort)
+  if (!(hb === null || (hb && ['beanie', 'bandana', 'wikkel', 'durag', 'hoofdband'].includes(hb.soort)
     && Object.keys(P.STOF).includes(hb.kleur) && Object.keys(hb).length === 2))) fout.push('hoofdbedekking');
   if (!Array.isArray(p.kenmerken) || p.kenmerken.length > 6) fout.push('kenmerken');
   else for (const k of p.kenmerken) {
@@ -257,7 +257,7 @@ test('controle weigert elke ongeldige waarde en noemt het pad', () => {
     (x) => { x.naam = 'a'.repeat(17); }, (x) => { x.achtergrond = 'piraat'; }, (x) => { x.extra = 1; }, (x) => { x.lijf.extra = 1; },
     (x) => { x.gezicht.preset = 'g99'; }, (x) => { x.gezicht.preset = 'g05'; }, (x) => { x.haar.kapsel = 'kuif'; },
     (x) => { x.haar.textuur = 'steil'; x.haar.kapsel = 'afro'; }, (x) => { x.haar.hoofdbedekking = { soort: 'pet', kleur: 'zwart' }; },
-    (x) => { x.haar.hoofdbedekking = { soort: 'hoofddoek', kleur: '#ff0000' }; }, (x) => { x.haar.hoofdbedekking = { soort: 'hoofddoek' }; },
+    (x) => { x.haar.hoofdbedekking = { soort: 'beanie', kleur: '#ff0000' }; }, (x) => { x.haar.hoofdbedekking = { soort: 'beanie' }; }, (x) => { x.haar.hoofdbedekking = { soort: 'hoofddoek', kleur: 'zwart' }; },
     (x) => { x.haar.hoofdbedekking = { soort: 'wikkel', kleur: 'rood', x: 1 }; }, (x) => { x.kenmerken = 'veel'; },
     (x) => { x.kenmerken.push({ soort: 'sproeten', mate: 'licht' }); }, (x) => { x.kenmerken.push({ soort: 'tattoo', plek: 'borst' }); },
     (x) => { x.kenmerken.push({ soort: 'kroon' }); }, (x) => { x.kenmerken.push({ soort: 'bril', vorm: 'rond', kleur: '#000000' }); },
@@ -411,10 +411,10 @@ test('spec: van losse keuzes een geldige spec met alleen paletkleuren', () => {
 
 test('spec: situatie bajes maakt de hoofdbedekking effen grijs en krijgt een eigen sleutel', () => {
   const p = P.VOORBEELDEN[3];
-  assert.equal(p.haar.hoofdbedekking.soort, 'hoofddoek');
+  assert.equal(p.haar.hoofdbedekking.soort, 'bandana');
   const vrij = P.spec(p), bajes = P.spec(p, {}, { situatie: 'bajes' });
-  assert.equal(vrij.haar.hoofdbedekking.kleur.id, 'marine');
-  assert.equal(bajes.haar.hoofdbedekking.soort, 'hoofddoek', 'de hoofddoek blijft');
+  assert.equal(vrij.haar.hoofdbedekking.kleur.id, 'bordeaux');
+  assert.equal(bajes.haar.hoofdbedekking.soort, 'bandana', 'de hoofdbedekking blijft');
   assert.equal(bajes.haar.hoofdbedekking.kleur.id, 'grijs');
   assert.notEqual(bajes.sleutel, vrij.sleutel);
   assert.equal(bajes.persoon, vrij.persoon);
@@ -440,7 +440,7 @@ test('acht voorbeeldpersonen volgen ontwerp 06 §5.1 en verschillen onderling in
     ['m', 0, 'h05', 'fade', 'zwart', 'stoppels-licht', null, 'g01', 'rustig'],
     ['v', 1, 'h08', 'box-braids', 'zwart', 'geen', null, 'g02', 'vrolijk'],
     ['m', 2, 'h02', 'zijscheiding', 'donkerblond', 'kortebaard', null, 'g03', 'koel'],
-    ['v', 0, 'h06', null, null, 'geen', 'hoofddoek', 'g04', 'rustig'],
+    ['v', 0, 'h06', 'knot', 'donkerbruin', 'geen', 'bandana', 'g04', 'rustig'],
     ['m', 1, 'h11', 'kaal', null, 'kaakbaard', null, 'g05', 'nors'],
     ['n', 0, 'h07', 'halflang-los', 'kastanje', 'geen', null, 'g06', 'rustig'],
     ['v', 3, 'h04', 'bob', 'grijs', 'geen', null, 'g07', 'rustig'],

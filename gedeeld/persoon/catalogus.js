@@ -246,7 +246,7 @@
     schoenen|asfalt|Asfalt Hoogbouw|patser|E|13|sneaker|n|buit:6,ink:3,heat:-9|wit,zwart,bordeaux
     schoenen|slang|Laarzen van slangenleer|patser|E|15|kist|n|buit:6,ink:3,heat:-9|bruin,zwart
     schoenen|lupoloafer|Loafers van Maison Lupo|zaken|L|18|net|n|ink:6,xp:4,cd:4,vl:-18|cognac,zwart
-    hoofd|hoofddoek|Hoofddoek van jersey|grijs|G|0|hoofddoek|v|heat:4,kans:1,buit:-2|zwart,zand,bordeaux,flessengroen,marine,oudroze,grijs,bloemprint
+    hoofd|hoofdbandana|Bandana om je hoofd|grijs|G|0|bandana|n|heat:4,kans:1,buit:-2|zwart,zand,bordeaux,flessengroen,marine,oudroze,grijs,bloemprint
     hoofd|bouwhelm|Grachtwerk bouwhelm met stickers|werk|G|1|bouwhelm|n|cd:2,buit:2,vl:-3|wit,geel,oranje,blauw
     hoofd|flatcap|Platte pet van tweed|oud|G|2|flatcap|m|ink:3,heat:3,buit:-1|visgraat grijs,tweed bruin,marine,ruit groen
     hoofd|kepie|Uitkijk beveiligingspet|werk|O|6|kepie|n|cd:4,buit:2,vl:-4|zwart,donkerblauw

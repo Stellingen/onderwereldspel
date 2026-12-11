@@ -483,7 +483,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Kapper / kliniek / tatoeëerder | 0,02 × I(r) / 0,25 × I(r) / 0,05 × I(r) per stuk | 06 §5.4 |
 | Uiterlijk | gratis aan te passen tot 24 uur na het maken | 06 §5.4 |
 | Model | 15 botten, twee gewichten op gewrichtsringen, LOD0 ≤ 2.000 driehoeken, 1 call plus schaduw; LOD op 12 / 45 / 120 m | 06 §2.4, b06 |
-| Begin | "Wie ben jij?" met 8 voorbeeldpersonen (nr. 2 box braids, nr. 4 hoofddoek), maker met vijf tabs | 06 §5, b06 §3 |
+| Begin | "Wie ben jij?" met 8 voorbeeldpersonen (nr. 2 box braids, nr. 4 bandana), maker met vijf tabs | 06 §5, b06 §3 |
 | Gezicht | 12 kant-en-klare gezichten plus 66 keuzes | 06 |
 | Huid | 12 tinten met vier ondertonen | 06 |
 | Haar | 30 kapsels (20 bij de lancering), 12 baarden, 6 hoofdbedekkingen | 06 |

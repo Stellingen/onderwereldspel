@@ -5859,15 +5859,15 @@
    "verdienen": "Haal de hoogste reputatie bij alle drie de opdrachtgevers."
   },
   {
-   "id": "hoofddoek",
-   "naam": "Hoofddoek van jersey",
+   "id": "hoofdbandana",
+   "naam": "Bandana om je hoofd",
    "plek": "hoofd",
    "stijl": "grijs",
    "merk": "Stille Willem",
    "zeldzaamheid": "G",
    "rang": 0,
-   "snit": "hoofddoek",
-   "voor": "v",
+   "snit": "bandana",
+   "voor": "n",
    "pakket": 1,
    "fx": {
     "heat": 4,

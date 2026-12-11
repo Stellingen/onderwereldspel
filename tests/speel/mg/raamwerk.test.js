@@ -10,7 +10,7 @@
 //      elke druk is zichtbaar in hetzelfde beeld (ring in de handler) en zijn uitslag in het eerstvolgende beeld;
 //   5. `perfect` wint 20 van 20 zaden (10 met toets, 10 met tik), `niets` verliest;
 //   6. een tabwissel pauzeert: speltijd stil, veld uit beeld, invoer genegeerd, klok van de schil stil; Verder met 1 s;
-//   7. het personage in beeld is het eigen personage (sleutel en de testkleur van de hoofddoek in de pixels), en tijdens het
+//   7. het personage in beeld is het eigen personage (sleutel en de testkleur van de beanie in de pixels), en tijdens het
 //      spelen wordt geen sprite, geen laag en geen tekenlijst bijgebouwd;
 //   8. een klus met ticket: een te snel einde (nep-klok) geeft 422 met de uitslag erin; MG.klus geeft die netjes terug.
 // Op echte tijd met de processor 4 × vertraagd (telefoonprofiel): beeldsnelheid en druk tot beeld, met de getallen in de uitvoer.
@@ -28,10 +28,10 @@ const TABEL = require(path.join(ROOT, 'gedeeld/mg/tabel.js'));
 const PROEF = require(path.join(ROOT, 'gedeeld/mg/proef.js'));
 const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 
-// het testaccount: een hoofddoek in de testkleur (mint komt in geen enkele basiskleding voor)
+// het testaccount: een beanie in de testkleur (mint komt in geen enkele basiskleding voor)
 const TESTKLEUR = 'mint';
 const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'hoofddoek', kleur: TESTKLEUR } });
+  hoofdbedekking: { soort: 'beanie', kleur: TESTKLEUR } });
 const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
 
 const slaap = ms => new Promise(r => setTimeout(r, ms));

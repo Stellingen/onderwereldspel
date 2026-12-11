@@ -35,6 +35,7 @@ const R = require('../../gedeeld/bronnen');
 const SCHEMA = require('../../gedeeld/stand-schema');
 const TIJD = require('../../gedeeld/tijd');
 const compat = require('../verhaal/compat');
+const Persoon = require('../../gedeeld/persoon/persoon');
 const S = require('../mw/sessie');
 const { claim, apparaatId, vereisApparaat } = require('../mw/apparaat');
 
@@ -47,6 +48,7 @@ const TEKST = {
   gesloten_titel: 'Dit account is gesloten',
   gesloten: reden => `Je kunt met dit account niet meer spelen. Reden: ${reden || 'niet opgegeven'}.`,
   stand: 'Je voortgang kon niet worden opgeslagen. Laad de pagina opnieuw.',
+  persoon: 'Je personage klopt niet. Laad de pagina opnieuw.',
   ongeldig: 'Het verzoek klopt niet.',
   druk: 'Even druk. Probeer het zo opnieuw.',
   kapot_titel: 'Het spel kon niet starten',
@@ -230,6 +232,14 @@ module.exports = function spel(app, ctx) {
     const j = JSON.stringify(b.stand);
     const c = SCHEMA.controleer(b.stand, j);
     if (!c.ok) return nee(422, 'stand', TEKST.stand, { pad: c.pad, reden: c.reden });
+    // profiel.char: leeg ({}, nog niet gekozen) of precies een geldig persoon (Persoon.controle); naam en achtergrond
+    // zet alleen de server (lib/eerste-dag.js), dus die moeten gelijk blijven aan wat er al staat (zie hieronder)
+    const ch = b.stand.profiel.char;
+    const charLeeg = Object.keys(ch).length === 0;
+    if (!charLeeg) {
+      const pc = Persoon.controle(ch);
+      if (!pc.ok) return nee(422, 'persoon', TEKST.persoon, { pad: 'profiel.char', fouten: pc.fouten.slice(0, 8) });
+    }
 
     const id = req.account.id;
     const nu = klok();
@@ -240,6 +250,12 @@ module.exports = function spel(app, ctx) {
         let stand = null;
         if (rij[0]) { try { stand = JSON.parse(rij[0].stand); } catch (e) { stand = null; } }
         return { conflict: true, rev: huidig, stand };
+      }
+      let oudChar = {};
+      if (rij[0]) { try { oudChar = (JSON.parse(rij[0].stand).profiel || {}).char || {}; } catch (e) { oudChar = {}; } }
+      const oudLeeg = !oudChar || typeof oudChar !== 'object' || Object.keys(oudChar).length === 0;
+      if (oudLeeg ? !charLeeg : (charLeeg || ch.naam !== oudChar.naam || ch.achtergrond !== oudChar.achtergrond)) {
+        return { persoon: true };
       }
       if (!rij[0]) {
         await v.query(`INSERT INTO spelstand (account_id, versie, stand, bytes, rev, bijgewerkt_op) VALUES (?, ?, ?, ?, 1, ?)`,
@@ -254,6 +270,7 @@ module.exports = function spel(app, ctx) {
         [id, TIJD.dag(nu), b.rev_basis + 1, SCHEMA.VERSIE, zlib.gzipSync(j, { level: 6 })]);
       return { rev: b.rev_basis + 1 };
     });
+    if (uit.persoon) return nee(422, 'persoon', TEKST.persoon, { pad: 'profiel.char' });
     if (uit.conflict) return nee(409, 'rev', 'Je stand is ergens anders bijgewerkt. We gaan verder met de nieuwste.', { rev: uit.rev, stand: uit.stand });
     res.set('X-OW-Tijd', String(klok())).json({ rev: uit.rev, nu: klok() });
   }));

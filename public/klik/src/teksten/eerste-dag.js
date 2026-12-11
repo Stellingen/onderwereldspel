@@ -79,7 +79,7 @@
       uitstraling: { rustig: 'Rustig', vrolijk: 'Vrolijk', koel: 'Koel', nors: 'Nors' },
       textuur: { steil: 'Steil', golvend: 'Golvend', krullend: 'Krullend', kroes: 'Kroes' },
       baardKleur: { haar: 'Zelfde als je haar' },
-      hoofdbedekking: { geen: 'Geen', hoofddoek: 'Hoofddoek', 'hoofddoek-los': 'Losse hoofddoek', wikkel: 'Wikkel', tulband: 'Tulband', durag: 'Durag' },
+      hoofdbedekking: { geen: 'Geen', beanie: 'Beanie', bandana: 'Bandana', wikkel: 'Wikkel', durag: 'Durag', hoofdband: 'Hoofdband' },
       bedekkingKleur: {
         zwart: 'Zwart', marine: 'Marine', grijs: 'Grijs', room: 'Room', bordeaux: 'Bordeaux', flessengroen: 'Flessengroen',
         mosterd: 'Mosterd', oudroze: 'Oudroze'
