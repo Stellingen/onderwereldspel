@@ -26,12 +26,11 @@ module.exports = function families(h) {
   const lijst = alleFamilies(h, p);
   if (lijst) delen.push(lijst);
 
-  const binnen = V.blokVan(p, 'binnenkomen_en_opklimmen');
-  delen.push(V.uitleg(h, { id: 'binnenkomen', icoon: 'i-sleutel', kop: binnen.kop, tekst: binnen.tekst }));
-  const groot = V.blokVan(p, 'de_grote_klus');
-  delen.push(V.uitleg(h, { id: 'grote-klus', icoon: 'i-doel', kop: groot.kop, tekst: groot.tekst }));
-  const macht = V.blokVan(p, 'wie_heeft_de_macht');
-  delen.push(V.uitleg(h, { id: 'macht', icoon: 'i-trofee', kop: macht.kop, tekst: macht.tekst }));
+  // binnenkomen, de grote klus en de macht: drie kaarten naast elkaar op de computer
+  delen.push(h.blok('binnenkomen', `<div class="twee-uitleg drie-uitleg">` +
+    V.kaart(h, 'i-sleutel', V.blokVan(p, 'binnenkomen_en_opklimmen'), 'opklimmen') +
+    V.kaart(h, 'i-doel', V.blokVan(p, 'de_grote_klus'), 'grote-klus') +
+    V.kaart(h, 'i-trofee', V.blokVan(p, 'wie_heeft_de_macht'), 'macht') + `</div>`));
 
   delen.push(V.slotEnVerder(h, p));
   return delen.join('\n');

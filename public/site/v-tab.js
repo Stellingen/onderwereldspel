@@ -48,7 +48,7 @@ function symbolen(ids) {
   return uit.length ? `<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${uit.join('')}</svg>` : '';
 }
 
-const ico = (id, cls) => `<svg class="${cls || 'ico'}" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
+const ico = (id, cls) => `<svg class="ico${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
 
 const lijst = x => [].concat(x == null ? [] : x);
 const blokVan = (p, sectie, n) => (p[sectie] && p[sectie].blokken && p[sectie].blokken[n || 0]) || null;

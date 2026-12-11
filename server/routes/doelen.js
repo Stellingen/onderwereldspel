@@ -368,7 +368,7 @@ async function overzicht(o, b) {
   const open = rij.filter(r => r.dag !== dag && r.af_op == null && ms(r.tot) > o.nu)
     .slice(0, Math.max(0, D.G.OPEN_MAX - vandaag.filter(r => r.af_op == null).length));
   const lijst = vandaag.concat(ophalen, open);
-  const nog = lijst.filter(r => r.af_op == null);
+  const nog = lijst.filter(r => r.af_op == null && D.doel(r.doel_id));
   const items = nog.map(r => {
     const d = D.doel(r.doel_id);
     return { meter: d.meter, n: Number(r.n), van: ms(r.van), tot: ms(r.tot), alt: d.alt && r.alt_n ? { meter: d.alt.meter, n: Number(r.alt_n) } : null };
@@ -377,10 +377,10 @@ async function overzicht(o, b) {
   const stVan = new Map(nog.map((r, i) => [r.dag + ':' + r.vak, st[i]]));
   const bel = D.beloningDoel(sp.rang);
   const ru = await ruimte(o.c, o.accountId, sp.rang, o.nu);
-  const doelen = lijst.map(r => {
+  const doelen = lijst.filter(r => D.doel(r.doel_id)).map(r => {
     const d = D.doel(r.doel_id);
     const n = Number(r.n), alt = r.alt_n == null ? null : Number(r.alt_n);
-    const s = stVan.get(r.dag + ':' + r.vak);
+    const s = stVan.get(r.dag + ':' + r.vak) || { waarde: 0, altWaarde: null };
     const af = r.af_op != null;
     return {
       dag: r.dag, vak: Number(r.vak), id: r.doel_id, focus: d.focus, tekst: D.doelTekst(d, n, alt, euro), geld: !!d.geld,

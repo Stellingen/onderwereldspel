@@ -140,6 +140,7 @@
 
   // en(r): energie van de duurste klus op rang r (de beste klus, waar W(r) bij hoort)
   function en(r) {
+    // tekst-check: uitzondering woord bestandsnaam van de regels, geen spelerstekst
     var k = regel('misdaden').vanRang(r);
     return k.reduce(function (m, x) { return Math.max(m, x.en); }, 0);
   }

@@ -29,11 +29,10 @@ module.exports = function spel(h) {
   delen.push(V.uitleg(h, { id: 'rangen', icoon: 'i-ster', kop: r[0].kop, tekst: r[0].tekst,
     na: `<ol class="rail">${rail}</ol><p class="blok__link">${h.html(r[1].links)}</p>` }));
 
-  const geld = V.blokVan(p, 'wit_en_zwart_geld');
-  delen.push(V.uitleg(h, { id: 'geld', icoon: 'i-geld', kop: geld.kop, tekst: geld.tekst }));
-
-  const pers = V.blokVan(p, 'je_personage_en_je_kleding');
-  delen.push(V.uitleg(h, { id: 'personage', icoon: 'i-jij', kop: pers.kop, tekst: pers.tekst }));
+  // wit en zwart geld, personage en kleding: twee kaarten naast elkaar op de computer
+  delen.push(h.blok('geld', `<div class="twee-uitleg">` +
+    V.kaart(h, 'i-geld', V.blokVan(p, 'wit_en_zwart_geld'), 'wit-en-zwart') +
+    V.kaart(h, 'i-jij', V.blokVan(p, 'je_personage_en_je_kleding'), 'personage') + `</div>`));
 
   const bezit = p.wat_je_bezit_en_wat_je_leert.blokken;
   delen.push(h.blok('bezit', `<div class="twee-uitleg">` +

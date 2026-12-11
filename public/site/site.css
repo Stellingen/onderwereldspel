@@ -113,6 +113,8 @@
 }
 @media (width >= 1024px){
   .twee-uitleg{grid-template-columns:1fr 1fr;gap:var(--s-6)}
+  .drie-uitleg{grid-template-columns:repeat(3,1fr)}
+  .drie-uitleg .uitleg--kaart{grid-template-columns:minmax(0,1fr)}
   .stappen--vijf,.stappen--drie{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 }
 
@@ -131,6 +133,7 @@
 .snel:hover{background:var(--vlak-2)}
 .snel span{flex:1}
 .snel .ico{color:var(--tekst-2)}
+.snel-lijst + .blok__tekst{margin-top:var(--s-6)}
 .snel .snel__ico{color:var(--tabkleur,var(--messing))}
 @media (width >= 640px){.snel-lijst--tegels{grid-template-columns:repeat(2,1fr)}}
 @media (width >= 1024px){.snel-lijst--tegels{grid-template-columns:repeat(3,1fr)}}
@@ -292,7 +295,8 @@
 .inhoud__n{color:var(--tekst-3);font-size:var(--t-xs)}
 .groep + .groep{margin-top:var(--s-8)}
 .groep h2{margin-bottom:var(--s-3)}
-.hulp .vragen,.treffers .vragen{max-width:none}
+.hulp .vragen{max-width:none}
+.treffers .vragen{max-width:860px}
 .vraag__antwoord p{margin:0}
 .vraag:target,.vraag:has(:target){box-shadow:0 0 0 2px var(--tabkleur,var(--messing))}
 .slot--hulp h2{margin-bottom:var(--s-2)}
@@ -335,4 +339,16 @@
 .bericht h2 a:hover{text-decoration:underline}
 .bericht__datum{font-size:var(--t-s);color:var(--tekst-2);margin-bottom:var(--s-1)}
 .bericht__verder{display:inline-flex;align-items:center;min-height:var(--raak)}
+}
+
+/* ---- /families: alle families als kaarten (3 kolommen op de computer, 2 vanaf 640, 1 op de telefoon) ---- */
+@layer schermen{
+.families{display:grid;gap:var(--s-3);margin:var(--s-4) 0 0;padding:0;list-style:none}
+.familie{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-4) var(--s-5);border-radius:var(--r-l);background:var(--vlak);
+  box-shadow:var(--rand-licht);border-left:3px solid var(--tabkleur);font-size:var(--t-s);line-height:var(--l-s)}
+.familie h3{font-size:var(--t-l);line-height:var(--l-l);margin-bottom:var(--s-1)}
+.familie p:last-child{color:var(--tekst-2)}
+.familie:target{box-shadow:0 0 0 2px var(--tabkleur)}
+@media (width >= 640px){.families{grid-template-columns:repeat(2,1fr)}}
+@media (width >= 1024px){.families{grid-template-columns:repeat(3,1fr);gap:var(--s-4)}}
 }

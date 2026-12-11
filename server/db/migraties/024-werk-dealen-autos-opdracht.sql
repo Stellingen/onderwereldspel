@@ -32,9 +32,9 @@ CREATE TABLE baantje (
   betaald BIGINT NOT NULL DEFAULT 0,
   betaald_op DATETIME(3) NULL,
   open_plek TINYINT UNSIGNED AS (IF(status = 'loopt', plek, NULL)) STORED,
-  UNIQUE KEY u_plek (account_id, open_plek), KEY k_dag (account_id, dag), KEY k_klaar (status, klaar_op),
-  CONSTRAINT fk_bt_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT c_bt CHECK (plek >= 1 AND uren IN (1, 2, 4, 8) AND loon >= 0 AND betaald >= 0 AND betaald <= loon
+  UNIQUE KEY m24_u_plek (account_id, open_plek), KEY m24_k_dag (account_id, dag), KEY m24_k_klaar (status, klaar_op),
+  CONSTRAINT m24_fk_bt_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m24_c_bt CHECK (plek >= 1 AND uren IN (1, 2, 4, 8) AND loon >= 0 AND betaald >= 0 AND betaald <= loon
                          AND klaar_op > start_op)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -50,8 +50,8 @@ CREATE TABLE deal_voorraad (
   aantal INT UNSIGNED NOT NULL DEFAULT 0,
   kost BIGINT NOT NULL DEFAULT 0,                       -- totale inkoopprijs van wat er nu ligt, hele centen
   PRIMARY KEY (account_id, product),
-  CONSTRAINT fk_dv_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT c_dv CHECK (kost >= 0 AND (aantal > 0 OR kost = 0))
+  CONSTRAINT m24_fk_dv_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m24_c_dv CHECK (kost >= 0 AND (aantal > 0 OR kost = 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE deal_verkoop (
@@ -63,8 +63,8 @@ CREATE TABLE deal_verkoop (
   opbrengst BIGINT NOT NULL,
   opgepakt TINYINT NOT NULL DEFAULT 0,
   t DATETIME(3) NOT NULL,
-  KEY k_druk (buurt, product, t), KEY k_account (account_id, t),
-  CONSTRAINT fk_dk_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  KEY m24_k_druk (buurt, product, t), KEY m24_k_account (account_id, t),
+  CONSTRAINT m24_fk_dk_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE auto_poging (
@@ -75,8 +75,8 @@ CREATE TABLE auto_poging (
   gelukt TINYINT NOT NULL,
   bezit_id BIGINT UNSIGNED NULL,
   uitslag JSON NULL,
-  KEY k_dag (account_id, dag),
-  CONSTRAINT fk_ap_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  KEY m24_k_dag (account_id, dag),
+  CONSTRAINT m24_fk_ap_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE opdracht_doel (
@@ -90,8 +90,8 @@ CREATE TABLE opdracht_doel (
   afgerond_op DATETIME(3) NULL,
   uitslag JSON NULL,
   open_slot TINYINT AS (IF(status IN ('voorbereiding','bezig'), 1, NULL)) STORED,
-  UNIQUE KEY u_open (account_id, open_slot), KEY k_account (account_id, aangenomen_op), KEY k_ticket (ticket),
-  CONSTRAINT fk_od_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  UNIQUE KEY m24_u_open (account_id, open_slot), KEY m24_k_account (account_id, aangenomen_op), KEY m24_k_ticket (ticket),
+  CONSTRAINT m24_fk_od_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE wraak (
@@ -105,6 +105,6 @@ CREATE TABLE wraak (
   afgerond_op DATETIME(3) NULL,
   uitslag JSON NULL,
   open_slot TINYINT AS (IF(status = 'open', 1, NULL)) STORED,
-  UNIQUE KEY u_open (account_id, open_slot), KEY k_account (account_id, begin_op),
-  CONSTRAINT fk_wr_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  UNIQUE KEY m24_u_open (account_id, open_slot), KEY m24_k_account (account_id, begin_op),
+  CONSTRAINT m24_fk_wr_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

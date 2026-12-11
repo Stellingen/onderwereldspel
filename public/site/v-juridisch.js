@@ -89,7 +89,11 @@ function juridisch(h) {
   for (const s of secties) for (const b of tp[s].blokken) if (!b.titel) blokken.push(b);
   // het eerste blok met een kop is de h1; wat eronder staat, gaat mee in de banner
   const eerste = blokken.shift();
-  const teksten = V.lijst(eerste.tekst).map(t => html(h, t)).filter(Boolean);
+  // in de banner alleen de eerste alinea; de rest van dat blok (alinea’s, tabel) komt bovenaan de tekst
+  const [lede, ...verder] = V.lijst(eerste.tekst);
+  const teksten = [lede].filter(Boolean).map(t => html(h, t)).filter(Boolean);
+  const rest = Object.assign({}, eerste, { kop: null, tekst: verder });
+  if (verder.length || rest.tabel || rest.lijst || rest.stappen) blokken.unshift(rest);
   let banner = h.banner({ kop: V.zonderSterren(eerste.kop), tekst: [], teken: false, label: kop.concept ? 'x' : null });
   if (kop.concept) {
     banner = banner.replace(/<p class="banner__label">x<\/p>/, `<p class="banner__label concept" role="note">${V.ico('i-info', 'concept__ico')}${conceptRegel(h, kop.concept)}</p>`);

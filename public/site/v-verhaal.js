@@ -17,14 +17,12 @@ module.exports = function verhaal(h) {
     knoppen: [V.speel(h, V.knoppen(b.knop)[0].label, '/verhaal', '/verhaal')]
   }));
 
-  const blokken = [
+  // vier kaarten, twee aan twee op de computer
+  const kaarten = [
     ['over', 'i-boek', 'waar_het_over_gaat'], ['seizoen-1', 'i-ster', 'seizoen_1'],
     ['spelen', 'i-speel', 'hoe_het_speelt'], ['nodig', 'i-sleutel', 'wat_je_nodig_hebt']
-  ];
-  for (const [id, icoon, sectie] of blokken) {
-    const x = V.blokVan(p, sectie);
-    delen.push(V.uitleg(h, { id, icoon, kop: x.kop, tekst: x.tekst }));
-  }
+  ].map(([id, icoon, sectie]) => V.kaart(h, icoon, V.blokVan(p, sectie), id)).join('');
+  delen.push(h.blok('verhaal', `<div class="twee-uitleg">${kaarten}</div>`));
 
   delen.push(V.slotEnVerder(h, p, { verder: '/verhaal', naar: '/verhaal' }));
   return delen.join('\n');

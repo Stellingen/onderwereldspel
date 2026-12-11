@@ -23,6 +23,8 @@
       "public/klik/src/kern/router.js",
       "gedeeld/persoon/persoon.js",
       "public/klik/src/persoon/persoon-lijst.js",
+      "public/klik/src/persoon/gezicht.js",
+      "public/klik/src/persoon/haar.js",
       "public/klik/src/persoon/persoon-svg.js",
       "public/klik/src/persoon/persoon-canvas.js",
       "public/klik/src/persoon/persoon-beeld.js"
@@ -33,6 +35,7 @@
       "public/klik/src/ui/",
       "public/klik/src/teksten/",
       "public/klik/src/paginas/",
+      "public/klik/src/casino/lobby.js",
       "public/klik/src/kern/proef.js",
       "public/klik/src/kern/start.js"
     ],
@@ -53,6 +56,27 @@
     "css": [
       "public/klik/src/css/00-lagen.css",
       "public/klik/src/css/50-mg/"
+    ]
+  },
+  "casino": {
+    "js": [
+      "gedeeld/casino/kern.js",
+      "gedeeld/casino/casino-data.js",
+      "gedeeld/casino/motoren.js",
+      "public/klik/src/casino/covers.js",
+      "public/klik/src/casino/geluid.js",
+      "public/klik/src/casino/bord.js",
+      "public/klik/src/casino/kern.js"
+    ],
+    "css": [
+      "public/klik/src/css/00-lagen.css",
+      "public/klik/src/casino/css/"
+    ]
+  },
+  "casino-roulette": {
+    "js": [
+      "gedeeld/casino/roulette/v1.js",
+      "public/klik/src/casino/spel-roulette.js"
     ]
   }
 }

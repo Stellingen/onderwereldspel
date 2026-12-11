@@ -59,7 +59,7 @@ function pagina(h, term) {
 
   // de acht groepen: inhoud links op de computer, vragen rechts
   const groepen = h.hulp.GROEPEN.map(g => ({ g, vragen: h.hulp.inGroep(g.id).filter(zichtbaar) })).filter(x => x.vragen.length);
-  const inhoud = groepen.map(({ g, vragen }) => `<li><a href="#${g.id}">${h.esc(g.naam)}<span class="inhoud__n">${vragen.length}</span></a></li>`).join('');
+  const inhoud = groepen.map(({ g, vragen }) => `<li><a href="#${g.id}">${h.esc(g.naam)} <span class="inhoud__n">${vragen.length}</span></a></li>`).join('');
   const lijst = groepen.map(({ g, vragen }) => `<section class="groep" id="${g.id}" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${h.esc(g.naam)}</h2>` +
     `<div class="vragen">${vragen.map(v => vraagHtml(v)).join('')}</div></section>`).join('');
   delen.push(h.blok('vragen', `<div class="hulp"><nav class="inhoud" aria-label="${h.esc(h.T.tekst('kader.tabbalk.tabs.7'))}"><ul>${inhoud}</ul></nav>` +

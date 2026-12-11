@@ -59,8 +59,8 @@ module.exports = function lidmaatschap(h) {
   const strook = V.blokVan(p, 'menustrook').tekst.map((t, i) => {
     const [maat, naam, prijs] = t.split(' · ');
     const tier = TIERS[i];
-    return `<li><a class="strook__vak strook__vak--${tier}" href="#${KAART_ID[tier]}"><span class="strook__maat">${h.esc(maat)}</span>` +
-      `<span class="strook__naam">${h.esc(naam)}</span><span class="strook__prijs">${h.esc(h.tekst(prijs))}</span></a></li>`;
+    return `<li><a class="strook__vak strook__vak--${tier}" href="#${KAART_ID[tier]}"><span class="strook__maat">${h.esc(maat)}</span> ` +
+      `<span class="strook__naam">${h.esc(naam)}</span> <span class="strook__prijs">${h.esc(h.tekst(prijs))}</span></a></li>`;
   }).reverse().join('');
 
   // schakelaar per maand of per jaar

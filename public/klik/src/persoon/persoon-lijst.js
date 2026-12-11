@@ -696,8 +696,10 @@
   function hoofdDelen() {
     if (!GZ) {
       GZ = NODE ? require('./gezicht.js') : M.gezicht;
-      HR = NODE ? require('./haar.js') : M.haar;
-      if (!GZ || !HR) throw new Error('persoon-lijst: laad eerst gezicht.js en haar.js');
+      try { HR = NODE ? require('./haar.js') : M.haar; } catch (e) { HR = null; }
+      if (!GZ) throw new Error('persoon-lijst: laad eerst gezicht.js');
+      // zonder haar.js tekent het hoofd zonder haar in plaats van te breken
+      if (!HR) HR = { teken() {} };
     }
   }
 

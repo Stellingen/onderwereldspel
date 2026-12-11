@@ -14,7 +14,7 @@ CREATE TABLE doel_speler (
   account_id INT UNSIGNED PRIMARY KEY,
   focus VARCHAR(12) NOT NULL DEFAULT 'klussen',
   bijgewerkt_op DATETIME(3) NOT NULL,
-  CONSTRAINT fk_dsp_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m21_fk_dsp_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE doel_dag (
@@ -24,7 +24,7 @@ CREATE TABLE doel_dag (
   bonus_op DATETIME(3) NULL,                            -- alle drie opgehaald: bonus geboekt
   gemaakt_op DATETIME(3) NOT NULL,
   PRIMARY KEY (account_id, dag),
-  CONSTRAINT fk_dd_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m21_fk_dd_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE doel (
@@ -35,30 +35,30 @@ CREATE TABLE doel (
   af_op DATETIME(3) NULL, af_dag DATE NULL,
   opgehaald_op DATETIME(3) NULL, beloning JSON NULL,
   PRIMARY KEY (account_id, dag, vak),
-  KEY k_af (account_id, af_dag),
-  CONSTRAINT fk_doel_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT c_doel CHECK (vak BETWEEN 1 AND 3 AND n > 0 AND tot > van)
+  KEY m21_k_af (account_id, af_dag),
+  CONSTRAINT m21_fk_doel_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m21_c_doel CHECK (vak BETWEEN 1 AND 3 AND n > 0 AND tot > van)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE reeks_mijlpaal (
   account_id INT UNSIGNED NOT NULL, dagen SMALLINT UNSIGNED NOT NULL,
   op DATETIME(3) NOT NULL, beloning JSON NULL,
   PRIMARY KEY (account_id, dagen),
-  CONSTRAINT fk_rm_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m21_fk_rm_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE boost (
   account_id INT UNSIGNED NOT NULL, sleutel VARCHAR(32) NOT NULL,
   bron ENUM('reeks','lid') NOT NULL,
   gekregen_op DATETIME(3) NOT NULL, start_op DATETIME(3) NULL, tot DATETIME(3) NULL,
-  PRIMARY KEY (account_id, sleutel), KEY k_actief (account_id, tot),
-  CONSTRAINT fk_boost_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-  CONSTRAINT c_boost CHECK ((start_op IS NULL) = (tot IS NULL))
+  PRIMARY KEY (account_id, sleutel), KEY m21_k_actief (account_id, tot),
+  CONSTRAINT m21_fk_boost_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
+  CONSTRAINT m21_c_boost CHECK ((start_op IS NULL) = (tot IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE boost_klus (
   account_id INT UNSIGNED NOT NULL, ticket CHAR(26) NOT NULL,
   sleutel VARCHAR(32) NOT NULL, xp INT UNSIGNED NOT NULL, t DATETIME(3) NOT NULL,
   PRIMARY KEY (account_id, ticket),
-  CONSTRAINT fk_bk_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+  CONSTRAINT m21_fk_bk_acc FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

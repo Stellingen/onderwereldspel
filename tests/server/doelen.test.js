@@ -141,10 +141,10 @@ test('de reeks: twee pauzedagen per week breken niets, de derde halveert, nooit 
   r = D.reeks(dagen('2027-01-04', 5), '2027-01-09');
   assert.deepEqual([r.lengte, r.gemistDezeWeek, r.pauzeOver], [5, 0, 2]);
   // drie dagen gemist in één week: pas de derde halveert
-  r = D.reeks(dagen('2027-01-04', 4).concat(['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-18']), '2027-01-18');
-  // week 2: 15, 16, 17 gemist; de derde (17) halveert 8 → 4; 18 is week 3: 5
+  r = D.reeks(dagen('2027-01-04', 5).concat(['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-18']), '2027-01-18');
+  // week 1: 9 en 10 gemist (pauze) → 5, dan 9; week 2: 15, 16, 17 gemist; de derde (17) halveert 9 → 4; 18: 5
   assert.equal(r.lengte, 5);
-  assert.equal(r.beste, 8);
+  assert.equal(r.beste, 9);
   // een maand weg: de reeks halveert hooguit eens per week en zakt nooit naar 0
   r = D.reeks(['2027-01-04'], '2027-02-15');
   assert.equal(r.lengte, 1);
@@ -287,9 +287,9 @@ test('een doel dat Perfect eist, is ook te halen met het alternatief', async () 
 test('alle drie gehaald: bonus één keer; gratis en VIP krijgen hetzelfde', async () => {
   const uit = {};
   for (const tier of ['gratis', 'vip', 'hr']) {
-    const id = await account({ tier, xp: 200 });         // rang 1
+    const id = await account({ tier });                  // rang 0; de XP van drie doelen houdt hem op rang 0
     const dag = (await kijk(id)).dag;
-    for (let v = 1; v <= 3; v++) await zet(id, v, 'klus_gedaan', 1);
+    for (let v = 1; v <= 3; v++) await zet(id, v, 'klus_n', 1);
     await klus(id);
     const r = [];
     for (let v = 1; v <= 3; v++) {
@@ -299,7 +299,7 @@ test('alle drie gehaald: bonus één keer; gratis en VIP krijgen hetzelfde', asy
     }
     assert.equal(r[1], null);
     assert.equal(r[3], null);
-    assert.ok(r[5] && r[5].geld === D.beloningAlle(1).geld);
+    assert.ok(r[5] && r[5].geld === D.beloningAlle(0).geld);
     uit[tier] = r;
     assert.equal((await regels(id, 'dagdoel', 'bank')).length, 4);
   }
@@ -323,8 +323,9 @@ test('ruilen: gratis 1, VIP 2 per dag; een geruild doel telt vanaf het ruilen', 
   const h = await account({ tier: 'hr' });
   await kijk(h);
   await klus(h);
+  klok += S;
   await post('/api/doelen/ruil', h, { vak: 1 });
-  await zet(h, 1, 'klus_gedaan', 1);
+  await zet(h, 1, 'klus_n', 1);
   assert.equal((await kijk(h)).doelen.find(d => d.vak === 1).voortgang, 0);
   await klus(h);
   assert.equal((await kijk(h)).doelen.find(d => d.vak === 1).af, true);
@@ -335,8 +336,9 @@ test('niet gehaald blijft 2 dagen staan; gehaald blijft ophaalbaar, ook na lang 
   try {
     const id = await account();
     const dag0 = (await kijk(id)).dag;
-    await zet(id, 1, 'klus_gedaan', 2);
-    await zet(id, 2, 'klus_gedaan', 1);
+    await zet(id, 1, 'klus_n', 2);
+    await zet(id, 2, 'klus_n', 1);
+    await zet(id, 3, 'klus_n', 99);
     await klus(id);                                      // vak 2 af, vak 1 half
     klok += DAG;
     await klus(id);                                      // dag 2: vak 1 van gisteren telt door
@@ -364,7 +366,7 @@ test('reeks met pauzedagen via de server; mijlpaal 14 betaalt één keer; reeksb
       const dag = (await kijk(id)).dag;
       const wd = (new Date(D.dagNr(dag) * DAG).getUTCDay() + 6) % 7 + 1;
       if (!(gespeeld >= 3 && gespeeld < 6 && (wd === 6 || wd === 7))) {
-        await zet(id, 1, 'klus_gedaan', 1);
+        await zet(id, 1, 'klus_n', 1);
         await klus(id);
         gespeeld++;
       }
@@ -464,28 +466,30 @@ test('weekplafond: alles halen blijft binnen 15% van I(r) per dag; de gewone spe
         AND soort IN ('dagdoel', 'contract', 'seizoen')`, [id]);
       return Number(r[0].s);
     };
-    const I = E.I(0);
+    const I = E.I(10);
     // wie alles haalt: 7 dagen, 3 contracten, 6 geldtreden. Zonder plafond 0,70 + 0,45 + 0,6 × I; met plafond 1,05 × I
-    const max = await account();
+    // rang 10 met ruimte tot de volgende rang: de XP uit de doelen verandert de rang (en dus I(r)) niet
+    const R10 = RANG.RANGEN[10].xp + 100;
+    const max = await account({ xp: R10 });
     await vul(max, 7);
     await haalAlles(max, 7);
     const mx = await som(max);
     assert.ok(mx <= E.centen(7 * D.G.PLAFOND_DEEL * I), `alles: ${mx}`);
-    assert.equal(mx, D.plafondWeek(0));
+    assert.equal(mx, D.plafondWeek(10));
     assert.equal((await ruimte(max)).ruimte, 0);
     // gewone speler: 5 van de 7 dagen, 3 contracten en het seizoensgeld van één week (1/8 van 0,6 × I)
-    const gewoon = await account();
+    const gewoon = await account({ xp: R10 });
     await vul(gewoon, 5);
     const vandaag = TIJD.dag(klok);
     for (let i = 0; i < 5; i++) for (let v = 1; v <= 3; v++) await post('/api/doelen/ophalen', gewoon, { dag: D.plusDagen(vandaag, -i), vak: v });
     for (let n = 1; n <= 3; n++) await post('/api/contracten/ophalen', gewoon, { week: D.maandag(vandaag), nr: n });
-    const verwacht = 5 * (3 * D.beloningDoel(0).geld + D.beloningAlle(0).geld) + 3 * D.beloningContract(0).geld;
+    const verwacht = 5 * (3 * D.beloningDoel(10).geld + D.beloningAlle(10).geld) + 3 * D.beloningContract(10).geld;
     assert.equal(await som(gewoon), verwacht);
-    assert.ok(verwacht + E.centen(0.6 * I / 8) <= D.plafondWeek(0));
+    assert.ok(verwacht + E.centen(0.6 * I / 8) <= D.plafondWeek(10));
     assert.ok((verwacht + E.centen(0.6 * I / 8)) / 7 / I <= D.G.PLAFOND_DEEL);
     // de week erna is er weer ruimte
     klok += 7 * DAG;
-    assert.equal((await ruimte(max)).ruimte, D.plafondWeek(0));
+    assert.equal((await ruimte(max)).ruimte, D.plafondWeek(10));
   } finally { klok = bewaar; }
 });
 
@@ -496,7 +500,7 @@ test('XP uit dagdoelen telt mee in de daggrens van XP zonder energie', async () 
   // de daggrens is al vol met training
   const grens = Math.ceil(RANG.xpGrensDag ? RANG.xpGrensDag(rang) : 0.4 * 1000 * E.X(rang));
   await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/doelen', nu: klok }, o => o.boek('xp', grens, 'training_xp'));
-  await zet(id, 1, 'klus_gedaan', 1);
+  await zet(id, 1, 'klus_n', 1);
   await klus(id);
   const r = await post('/api/doelen/ophalen', id, { dag, vak: 1 });
   assert.equal(r.status, 200, JSON.stringify(r.json));
