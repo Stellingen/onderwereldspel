@@ -1,0 +1,58 @@
+# Stijlbesluit van de eigenaar, 11 december
+
+De eigenaar heeft de eerste beelden afgekeurd. Dit document gaat boven eerdere stijlkeuzes in de ontwerpen.
+
+## 1. Personages (klikspel, minigames, site en pixelstad)
+
+Afgekeurd: de personen van `docs/revamp/bouw/beeld/persoon-m1-17.png`. Ze zijn stijf, plat en karakterloos: smalle
+stokfiguren met hangende armen, lange lege gezichten, effen kleding zonder vorm, iedereen dezelfde pose.
+
+Wat het wel moet zijn: personages uit een misdaadspel die je wilt zijn. Cartoon met een realistische toets.
+
+- **Verhoudingen**: ongeveer 6,5 hoofden hoog, hoofd iets groter dan echt, brede schouders of duidelijke heupen, handen en
+  voeten met vorm en gewicht. Vier duidelijk verschillende lichaamsbouwen (slank, atletisch, breed, stevig), voor man en vrouw.
+- **Houding**: zelfverzekerd. Gewicht op één been, schouders gedraaid, kin iets omhoog. Kiesbare houdingen: handen in de
+  zakken, armen over elkaar, duim achter de riem. Nooit de slappe paspop.
+- **Gezicht**: karakter. Duidelijke kaaklijn, wenkbrauwen met richting, ogen met ooglid, iris en een lichtpuntje, neus met
+  vorm en schaduw, mond met onder- en bovenlip. Standaarduitdrukking: koel, licht zelfvoldaan. Geen lege lange maskers.
+- **Haar**: volume en silhouet, plukken en glans, een haarlijn die klopt. Fades, krullen, vlechten, slick back, knot, kaal
+  met stoppels. Baarden met vorm.
+- **Licht en kleur**: één lichtbron linksboven. Per vlak drie tonen (licht, basis, schaduw) plus een randlicht; schaduw
+  onder kin, onder de borst, in plooien en tussen de benen; zachte grondschaduw. Contourlijn donker in de kleur van het vlak,
+  niet zwart, en dikker aan de schaduwkant.
+- **Kleding**: stof met plooien bij elleboog, taille en knie, naden, kragen, ritsen, zakken. Leer glanst, denim heeft
+  stiksel, wol is mat. De startkleding is straatkleding met smaak: trainingspak, bomberjack, leren jas, hoodie, sneakers,
+  ketting, horloge. Hogerop: pak, overjas, zegelring.
+- **Hoofdbedekkingen**: pet, beanie, hoodiecapuchon, gleufhoed, bandana, bivakmuts. **Geen religieuze kleding of symbolen**
+  (geen hoofddoek, keppel, tulband, kruis of iets dergelijks), nergens in het spel. De hoofddoek gaat uit catalogus, model,
+  tekenaar, voorbeeldpersonen en teksten.
+- **Klein formaat**: op 48 px en in minigames blijft het silhouet herkenbaar: haar, jas en kleur dragen het beeld.
+- **Pixelstad**: het 3D-personage volgt dezelfde verhoudingen en kleuren, met gevormde romp, hoofd met haar, handen en
+  schoenen. Geen blokpoppetje. Je moet jezelf herkennen.
+
+Elke bouwer die mensen tekent legt zijn beeld naast dit document en verbetert tot het klopt. Twijfel je of het mooi genoeg
+is, dan is het dat niet.
+
+## 2. Website
+
+Afgekeurd: `docs/revamp/bouw/beeld/site-start-1440-dag.png`. Het is een lichte standaardsite met witte kaarten op grijs,
+een kopregel met icoontjes en een gele knop. Het lijkt op een bedrijfssite (en op een andere site van de eigenaar), niet op een spel.
+
+Wat het wel moet zijn: de voordeur van een misdaadspel.
+
+- **Donker en filmisch**: nacht in een grachtenstad. Diep blauwzwart, warm licht uit ramen en lantaarns, goud als accent,
+  een rode gloed waar het spannend is. De site is donker; een licht thema is er niet meer.
+- **Openingsbeeld over de volle breedte**: een getekende stad bij nacht (grachtenpanden, brug, water met spiegeling,
+  regen of mist, een silhouet van Rotterdamse hoogbouw erachter) met vooraan twee of drie personages in de nieuwe stijl.
+  Lagen die licht bewegen bij scrollen (uit bij "minder beweging"). Titel groot en strak eroverheen, één knop "Speel gratis".
+- **Laat het spel zien**: echte beelden uit klikspel, minigames, casino en pixelstad in telefoonkaders, geen losse
+  icoonkaarten. Elke tab van de site heeft een eigen sfeerbeeld en kleurzweem.
+- **Typografie**: een stevige kopletter met karakter (blijf binnen de drie fonts van het budget), groot, weinig tekst
+  per blok. Geen kaartenraster met gekleurde bovenrand.
+- **Lidmaatschap**: de menukaart als echte kaart van een zaak (donker papier, gouden lijn), drie maten naast elkaar.
+- Budgetten uit FEITEN blijven gelden: beelden als SVG of klein gecomprimeerd, niets van een andere host.
+
+## 3. Klikspel
+
+De schil en pagina's volgen dezelfde sfeer: Nacht is de standaard, je personage staat groot en mooi in beeld waar dat kan,
+en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen lijsten.
