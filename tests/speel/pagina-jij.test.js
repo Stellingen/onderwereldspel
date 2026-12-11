@@ -113,7 +113,7 @@ test('Jij: zoeken vindt ook wat dicht is, / en Enter werken', async () => {
     await page.waitForFunction(() => document.querySelectorAll('.jij-inhoud .jij-rij').length === 1);
     const dicht = await page.textContent('.jij-inhoud .jij-rij');
     assert.match(dicht, /Huurmoord/);
-    assert.match(dicht, /vanaf Huurmoordenaar/);
+    assert.match(dicht, /vanaf Soldaat/);
     await page.fill('#jij-zoek', 'xyzzy');
     await page.waitForSelector('.jij-inhoud .leeg');
     assert.match(await page.textContent('.jij-inhoud .leeg'), /Niets gevonden met “xyzzy”/);

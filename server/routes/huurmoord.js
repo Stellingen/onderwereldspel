@@ -235,6 +235,7 @@ async function overzicht(q, id, nu, t, wraakBeeld) {
   const teg = t || await tegoed.lees(q, id);
   const rang = teg ? teg.rang : 0;
   const od = await openOpdracht(q, id);
+  const tier = await require('../lib/lid').tier(q, id, nu);
   let w = wraakBeeld;
   if (w === undefined) {
     const r = (await rijen(q, "SELECT * FROM wraak WHERE account_id = ? AND status = 'open'", [id]))[0];
@@ -242,8 +243,10 @@ async function overzicht(q, id, nu, t, wraakBeeld) {
   }
   return {
     nu, vanafRang: OPDR.VANAF_RANG, open: rang >= OPDR.VANAF_RANG,
+    // per contract ook de voorbereidingstijd voor jouw lidmaatschap (×L) en de basiskans (bij s = 0,5, zonder Schieten en hitte)
     contracten: CONTRACTEN.map(c => ({ id: c.id, rang: c.rang, spel: c.spel, open: rang >= Math.max(c.rang, OPDR.VANAF_RANG),
-      energie: energie(c) })),
+      energie: energie(c), kans: c.kans,
+      voorbereidingMs: Math.round(T.duur('huurmoordVoorbereiding', tier, { basis: c.voorbereiding * 60 }) * 1000) })),
     opdracht: opdrachtBeeld(od),
     nieuwTot: (await wacht.tot(q, id, 'huurmoord:nieuw')) || null,
     wraak: w && w.status === 'open' ? w : null,

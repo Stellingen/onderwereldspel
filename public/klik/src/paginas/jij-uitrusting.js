@@ -233,7 +233,7 @@
   function chips(f) {
     const t = TX(), C = CAT();
     const plus = C.EFFECTEN.filter(k => f[k] > 0), min = C.EFFECTEN.filter(k => f[k] < 0);
-    return h`${plus.map(k => h`<span class="uit-chip uit-chip--plus">${ico('pijl-op', 'ico ico--s')}${t.chip(k, f[k])}</span>`)}${min.map(k => h`<span class="uit-chip uit-chip--min">${ico('pijl-neer', 'ico ico--s')}${t.chip(k, f[k])}</span>`)}`;
+    return h`${plus.map(k => h`<span class="uit-chip uit-chip--plus">${t.chip(k, f[k])}</span>`)}${min.map(k => h`<span class="uit-chip uit-chip--min">${t.chip(k, f[k])}</span>`)}`;
   }
   function zinnen(s) {
     const t = TX(), C = CAT();
@@ -347,9 +347,8 @@
       ${s ? zinnen(s) : ''}
       ${s && fNieuw.bedekt.includes(s.id) ? h`<p class="uit-bedekt">${ico('info', 'ico ico--s')}${t.bedekt}</p>` : ''}
       <div class="uit-verschil">
-        <p class="uit-zinnen__kop">${t.verschilTitel}</p>
-        ${vers.length ? h`<ul class="uit-verschil__lijst">${vers.map(x => h`<li class="${x.beter ? 'is-beter' : 'is-slechter'}">${ico(x.beter ? 'pijl-op' : 'pijl-neer', 'ico ico--s')}
-          <span>${t.verschil(t.effectNaam[x.k], effTekst(x.k, x.a), effTekst(x.k, x.b))}</span></li>`)}</ul>`
+        <p class="uit-verschil__kop">${t.verschilTitel}</p>
+        ${vers.length ? h`<ul class="uit-verschil__lijst">${vers.map(x => h`<li class="${x.beter ? 'is-beter' : 'is-slechter'}">${t.effectZin(x.k, x.b - x.a)}</li>`)}</ul>`
           : h`<p class="kleur-2">${t.verschilGeen}</p>`}
         ${uitOud !== uitNieuw ? h`<p class="uit-verschil__uit">${ico('masker', 'ico ico--s')}${uitNieuw ? t.uitstraling[uitNieuw] : t.uitGeen}</p>` : ''}
       </div>

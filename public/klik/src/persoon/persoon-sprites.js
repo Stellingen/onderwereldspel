@@ -106,9 +106,9 @@
     },
     // balen: schouders omlaag, voorover, hoofd naar beneden, handen naar het hoofd (beeld 2)
     'sp-balen': {
-      bekken: { x: 5, rol: 5, gier: -4 }, romp: { rol: -5, gier: 6, buig: 10 }, hoofd: { rol: 6, gier: -10, knik: -16 },
+      bekken: { x: 5, rol: 5, gier: -4 }, romp: { rol: -5, gier: 6, buig: 10 }, hoofd: { rol: 9, gier: -12, knik: -18 },
       stand: { voet: [4, 0, 10, 0] }, vrij: { voet: [22, 6, 26, 0], knie: 1.6 },
-      arm: { stand: { hang: [4, 8], el: 12, binnen: 8, hand: 'los' }, vrij: { hang: [6, 9], el: 14, binnen: 10, hand: 'los' } },
+      arm: { stand: { zak: true, hand: 'zak' }, vrij: { zak: true, hand: 'zak' } }, schouderOp: -3,
     },
     'sp-balen2': {
       bekken: { x: 4, rol: 4, gier: -4 }, romp: { rol: -4, gier: 6, buig: 8 }, hoofd: { rol: 4, gier: -6, knik: -12 },
@@ -139,7 +139,7 @@
     grijpen: { kant: 'zij', b: [{ houding: 'sp-grijpen', fase: 0, kop: -6 }, { houding: 'sp-grijpen', fase: 1, kop: -4 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
     springen: { kant: 'zij', b: [{ houding: 'sp-springen', fase: 0, kop: -6 }, { houding: 'sp-springen', fase: 1, kop: 4 }], cel: { w: 0.72, h: 1.4, ax: 0.5 } },
     vallen: { kant: 'zij', b: [{ houding: 'sp-vallen', fase: 0, draai: 14, kop: 8 }, { houding: 'sp-vallen', fase: 1, draai: 38, kop: 14 },
-      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 86, kop: 10 }], cel: { w: 1.36, h: 1.12, ax: 0.28 } },
+      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 86, kop: 10 }], cel: { w: 1.46, h: 1.12, ax: 0.24 } },
     juichen: { kant: 'voor', b: [{ houding: 'sp-juichen' }, { houding: 'sp-juichen2', op: 16 }], cel: { w: 0.8, h: 1.42, ax: 0.5 } },
     balen: { kant: 'voor', b: [{ houding: 'sp-balen' }, { houding: 'sp-balen2' }], cel: STAAND },
   };
@@ -209,10 +209,10 @@
       g.fillStyle = k.b; g.fill(p);
     } else {
       const sx = Math.max(it.sx || 0, 1.7 * px), sy = Math.max(it.sy || 0, 0.7 * px);
-      const rw = Math.max(it.rw || 0, 0.9 * px), hx = Math.max(it.hx || 0, 0.9 * px), hy = Math.max(it.hy || 0, 0.8 * px);
+      const rw = it.rw > 0 ? Math.max(it.rw, 0.9 * px) : 0, hx = Math.max(it.hx || 0, 0.9 * px), hy = Math.max(it.hy || 0, 0.8 * px);
       g.save(); g.clip(p);
-      g.fillStyle = k.r || k.h; g.fill(p);
-      g.translate(-rw, -rw * 0.2); g.fillStyle = k.s; g.fill(p); g.translate(rw, rw * 0.2);
+      if (rw) { g.fillStyle = k.r || k.h; g.fill(p); g.translate(-rw, -rw * 0.2); g.fillStyle = k.s; g.fill(p); g.translate(rw, rw * 0.2); }
+      else { g.fillStyle = k.s; g.fill(p); }
       g.translate(-sx, -sy); g.fillStyle = k.w || k.h || k.b; g.fill(p); g.translate(sx, sy);
       g.save(); g.translate(hx, hy); g.clip(p); g.translate(-hx - sx, -hy - sy); g.fillStyle = k.b; g.fill(p); g.restore();
       if (it.in) for (const x of it.in) klein(g, x, s);
@@ -223,8 +223,12 @@
       g.stroke(it.lijnD != null ? p2d(it.lijnD) : p);
     }
   }
-  function tekenLijf(g, l, s) {
-    for (const it of l.items) { if (it.t === 'v') vorm(g, it, s); else if (it.t !== 'rg') klein(g, it, s); }
+  // zonder grond: de grondschaduw van de lijst (draait anders mee bij vallen); die zet bouw() er zelf onder
+  function tekenLijf(g, l, s, zonderGrond) {
+    for (const it of l.items) {
+      if (zonderGrond && it.laag === 'grond') continue;
+      if (it.t === 'v') vorm(g, it, s); else if (it.t !== 'rg') klein(g, it, s);
+    }
   }
 
   /* ================================================================ een blad bouwen ==== */
@@ -299,7 +303,15 @@
       g.beginPath(); g.rect(c.x, c.y, c.w, c.h); g.clip();
       // het hele beeld om het anker draaien (vallen) en omhoog (sprongetje)
       g.translate(X, Y);
-      if (b.draai) g.rotate(b.draai * Math.PI / 180);
+      if (b.draai) {
+        // grondschaduw plat op de vloer onder het liggende lijf, dan draaien om de voeten en het lijf op de vloer leggen
+        const rad = b.draai * Math.PI / 180, lang = 300 * sch * Math.sin(rad);
+        const gs = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gs.addColorStop(0, 'rgba(2,4,10,0.42)'); gs.addColorStop(1, 'rgba(2,4,10,0)');
+        g.save(); g.translate(lang * 0.5, 0); g.scale(Math.max(30 * sch, lang * 0.62), 7 * sch); g.fillStyle = gs; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
+        g.translate(0, -Math.sin(rad) * 17 * sch);
+        g.rotate(rad);
+      }
       if (b.op) g.translate(0, -b.op * sch);
       const rotKop = b.kop != null ? hd.rot + b.kop * Math.PI / 180 : l.rotHoofd;
       const plaatsHoofd = (deel) => {
@@ -309,7 +321,7 @@
       };
       plaatsHoofd(hd.delen[0]);
       g.save(); g.transform(sch, 0, 0, sch, -110 * sch, -386 * sch);
-      tekenLijf(g, l, sch);
+      tekenLijf(g, l, sch, !!b.draai);
       g.restore();
       plaatsHoofd(hd.delen[1]);
       // één zacht verloop over de figuur: warm licht linksboven, koel en iets donkerder rechtsonder (stijlregel 3)

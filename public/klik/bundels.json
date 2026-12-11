@@ -100,5 +100,12 @@
       "gedeeld/casino/mijnenveld/v1.js",
       "public/klik/src/casino/spel-mijnenveld.js"
     ]
+  },
+  "casino-blackjack": {
+    "js": [
+      "gedeeld/casino/blackjack/v1.js",
+      "public/klik/src/casino/kaarten.js",
+      "public/klik/src/casino/spel-blackjack.js"
+    ]
   }
 }

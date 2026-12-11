@@ -80,11 +80,11 @@
     const jij = d && d.huidig === a.id;
     const w0 = d && d.wissel;
     let knop;
-    if (!d) knop = h`<button class="knop knop--hoofd ag-kaart__knop" type="button" disabled>${t.kies(a.naam)}</button>`;
+    if (!d) knop = h`<button class="knop ag-kaart__knop" type="button" disabled>${t.kies(a.naam)}</button>`;
     else if (jij) knop = h`<span class="ag-kaart__jij">${ico('vink', 'ico ico--s')}${t.jij}</span>`;
     else {
       const tekst = !w0.mag ? t.kies(a.naam) : !d.huidig ? t.kies(a.naam) : w0.gratis ? t.wisselGratis(a.naam) : t.wissel(a.naam, euro(w0.prijs));
-      knop = h`<button class="knop ${d.huidig ? "" : "knop--hoofd"} ag-kaart__knop" type="button" data-actie="ag-kies" data-arg="${a.id}" ${w0.mag ? '' : 'disabled'}>${tekst}</button>`;
+      knop = h`<button class="knop ${!d.huidig && a.id === 'student' ? "knop--hoofd" : ""} ag-kaart__knop" type="button" data-actie="ag-kies" data-arg="${a.id}" ${w0.mag ? '' : 'disabled'}>${tekst}</button>`;
     }
     const woorden = A().inWoorden(a.id);
     return h`<li class="ag-kaart${jij ? ' is-jij' : ''}" data-ag="${a.id}">

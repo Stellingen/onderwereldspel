@@ -77,9 +77,6 @@
     g.fillStyle = '#3E8A60'; g.fillRect(282, TAFEL - 75, 40, 3);
     g.fillStyle = '#FFF1C8'; g.fillRect(278, TAFEL - 60, 50, 3);
     D.gloed(g, 303, TAFEL - 56, 60, '#FFD88A', 0.5);
-    // een stapel geld en een stempel aan de rand
-    g.fillStyle = '#4C6B4A'; g.fillRect(300, 590, 44, 20); g.fillStyle = '#6A8F66'; g.fillRect(300, 590, 44, 3);
-    g.fillStyle = '#E9E0C8'; g.fillRect(318, 590, 6, 20);
     D.vignet(g, B, H, 0.55);
   }
 
@@ -179,7 +176,7 @@
       vorige = sleutel;
       g.drawImage(tl.kamer, 0, 0, B, H);
       // jij achter de tafel: het blad valt over je benen
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, TAFEL + 150, LENGTE);
+      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, TAFEL + 92, LENGTE);
       g.drawImage(tl.kamer, 0, TAFEL * ls, 140 * ls, 160 * ls, 0, TAFEL, 140, 160);
       const n = info.kaarten.length;
       const uit = (st.fase === 'pauze' || st.fase === 'klaar') && l && (l.soort === 'raak' || l.soort === 'fout' || l.soort === 'tijd') ? l : null;

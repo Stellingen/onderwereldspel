@@ -167,7 +167,7 @@ async function overzicht(o, tier) {
     klassen: AUTOS.KLASSEN.map(k => ({ id: k.id, naam: k.naam, vanafRang: k.rang, open: rang >= k.rang, prijs: Math.floor(k.basis * idx[k.index]) })),
     van: ar.map((r, i) => {
       const d = leesJson(r.data) || {};
-      return { id: Number(r.id), klasse: r.ref, model: d.model || null, gestolen: !!d.gestolen, waarde: aw[i],
+      return { id: Number(r.id), klasse: r.ref, model: d.model || null, gestolen: !!d.gestolen, staat: typeof d.staat === 'number' ? d.staat : 1, waarde: aw[i],
         heler: AUTOS.afzet(aw[i], 'heler'), sloop: AUTOS.afzet(aw[i], 'sloop'), particulier: d.gestolen ? null : AUTOS.afzet(aw[i], 'particulier') };
     })
   };

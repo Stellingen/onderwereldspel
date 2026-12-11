@@ -391,6 +391,9 @@
         const veilig = Math.round((VAKKEN - m - kk) / (VAKKEN - kk) * 100);
         el.regel.innerHTML = '';
         el.regel.append(spanM('mv__nu', maal(x)), document.createTextNode(volg ? ` · volgende ${maal(volg)} · ${veilig}% veilig` : ' · alles open'));
+      } else if (fase === 'klaar' && ronde) {
+        const z = ronde.zicht || {};
+        el.regel.textContent = z.bom != null ? `Bom na ${kk} ${kk === 1 ? 'vakje' : 'vakjes'} · ${m} ${m === 1 ? 'bom' : 'bommen'}` : `Uitbetaald op ${maal(z.x || 100)} · ${kk} ${kk === 1 ? 'vakje' : 'vakjes'} open`;
       } else if (fase === 'rust') {
         el.regel.textContent = `${m} ${m === 1 ? 'bom' : 'bommen'} · eerste vakje ${maal(lad[0].getoond)} · ${Math.round((VAKKEN - m) / VAKKEN * 100)}% veilig`;
       }

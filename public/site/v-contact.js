@@ -210,7 +210,7 @@ function melden(h, d) {
       knoppenRij(h, k[0], terug, k[1]));
   }
   return {
-    pad: '/melden', titel: 'Melden · Onderwereld', beschrijving: 'Meld een speler, een naam of een fout in het spel. We kijken er zelf naar.',
+    pad: '/melden', titel: 'Melden · Onderwereld', beschrijving: 'Breekt een speler de spelregels, of werkt er iets niet in het spel? Meld het hier. We bekijken elke melding zelf en laten je weten wat we ermee deden.',
     main: V.kader(h, { kop, intro, paneel })
   };
 }

@@ -331,9 +331,9 @@ test('account: opzeggen in twee klikken, Toch doorgaan, herroepen met het bedrag
   assert.match((await vraag(d.kop.get('location'), { id: s.id })).html, /Je lidmaatschap loopt weer door\./);
 
   const h = await vraag('/account/lidmaatschap/herroepen', { id: s.id });
-  const m = /Je herroept je aankoop van High roller van [^.]+\. Je lidmaatschap stopt meteen\. Je betaalt alleen de 1 dagen dat je lid was\. Binnen 14 dagen krijg je (€ [\d,]+) terug/.exec(h.html);
+  const m = /Je herroept je aankoop van High roller van [^.]+\. Je lidmaatschap stopt meteen\. Je betaalt alleen de 1 dag dat je lid was\. Binnen 14 dagen krijg je (€ [\d,]+) terug/.exec(h.html);
   assert.ok(m, 'bedrag vooraf');
-  assert.match(h.html, /Je betaalde € 7,99\. Voor 1 dagen lidmaatschap houden we € 0,\d\d in\./);
+  assert.match(h.html, /Je betaalde €\u00a07,99\. Voor 1 dag lidmaatschap houden we €\u00a00,\d\d in\./);
   const r = await vraag('/account/lidmaatschap/herroepen', { id: s.id, form: { doe: 'herroepen', betaling: String(k.betaling) } });
   assert.equal(r.status, 200);
   assert.match(r.html, new RegExp(`Je krijgt ${m[1]} terug\\.`));

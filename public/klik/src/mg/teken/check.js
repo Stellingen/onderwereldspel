@@ -184,7 +184,7 @@
   function tekenHij(g, kijkt) {
     if (!hij) return;
     const b = hij.beelden[kijkt ? 'staan:0' : 'zij:0'] || hij.beelden['staan:0'];
-    const L = 170, s = L / hij.H, x = HOKJE.x + HOKJE.b / 2, y = HOKJE.y + 214;
+    const L = 170, s = L / hij.H, x = HOKJE.x + HOKJE.b / 2, y = HOKJE.y + 202;
     const dx = x - b.ax * s, dy = y - b.ay * s;
     g.save(); g.beginPath(); g.rect(HOKJE.x + 12, HOKJE.y + 18, HOKJE.b - 24, 76); g.clip();
     if (!kijkt) { g.translate(x * 2, 0); g.scale(-1, 1); }

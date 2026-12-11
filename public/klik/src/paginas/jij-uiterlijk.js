@@ -89,13 +89,13 @@
     doek.__zaak = sl;
     if (OW.straatbeeld) { doek.__straat = null; OW.straatbeeld.teken(doek, { zaad: { kapper: 61, kliniek: 67, tatoeeerder: 71 }[zaak] }); }
     const g = doek.getContext('2d');
-    const KADE = 262, x = 700, bb = 440, top = KADE - 200;
+    const KADE = 262, x = 700, bb = 440, top = KADE - 176;
     const kl = { kapper: ['#3A2A24', '#F4C86A'], kliniek: ['#25343A', '#7FE0B4'], tatoeeerder: ['#1E1518', '#FF4D5E'] }[zaak];
     // de gevel
-    g.fillStyle = kl[0]; g.fillRect(x, top, bb, 200);
+    g.fillStyle = kl[0]; g.fillRect(x, top, bb, KADE - top);
     const sch = g.createLinearGradient(x, top, x + bb, KADE);
     sch.addColorStop(0, 'rgba(255,255,255,.08)'); sch.addColorStop(1, 'rgba(0,0,0,.3)');
-    g.fillStyle = sch; g.fillRect(x, top, bb, 200);
+    g.fillStyle = sch; g.fillRect(x, top, bb, KADE - top);
     // het bord
     g.fillStyle = '#0D0E12'; g.fillRect(x + 20, top + 14, bb - 40, 44);
     g.save();
@@ -105,7 +105,7 @@
     g.fillText(TX().zaken[zaak].bord.toLocaleUpperCase('nl-NL'), x + bb / 2, top + 37);
     g.restore();
     // de etalage met warm of koel licht
-    const rx = x + 30, ry = top + 74, rb = 280, rh = 110;
+    const rx = x + 30, ry = top + 70, rb = 280, rh = 92;
     const raam = g.createLinearGradient(0, ry, 0, ry + rh);
     if (zaak === 'kliniek') { raam.addColorStop(0, '#E9F5F2'); raam.addColorStop(1, '#9CC7BC'); }
     else if (zaak === 'tatoeeerder') { raam.addColorStop(0, '#5A2230'); raam.addColorStop(1, '#2A1018'); }
@@ -116,8 +116,8 @@
       // een stoel en een spiegel in de zaak, een draaipaal naast de deur
       g.fillStyle = 'rgba(40,24,16,.7)'; g.fillRect(rx + 40, ry + 24, 56, 40); g.fillRect(rx + 52, ry + 64, 32, 30); g.fillRect(rx + 62, ry + 94, 12, 16);
       g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(rx + 170, ry + 16, 70, 50);
-      const px = x + bb - 40, py = top + 80;
-      g.fillStyle = '#ECEBE6'; g.fillRect(px - 9, py, 18, 96);
+      const px = x + bb - 40, py = top + 72;
+      g.fillStyle = '#ECEBE6'; g.fillRect(px - 9, py, 18, 88);
       g.save(); g.beginPath(); g.rect(px - 9, py, 18, 96); g.clip();
       for (let i = -6; i < 12; i++) { g.fillStyle = i % 2 ? '#A3262A' : '#2F5596'; g.beginPath(); g.moveTo(px - 12, py + i * 14); g.lineTo(px + 12, py + i * 14 + 14); g.lineTo(px + 12, py + i * 14 + 21); g.lineTo(px - 12, py + i * 14 + 7); g.fill(); }
       g.restore();

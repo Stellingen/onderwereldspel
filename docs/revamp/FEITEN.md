@@ -56,9 +56,9 @@ Bron: 01 §3, b01 §18.2.
 | 7 | Ritselaar | 12.500 | dag 7 | dag 5 | dag 5 | reizen naar Kluiszaal en Landhuis |
 | 8 | Gangster | 17.000 | dag 9 | dag 7 | dag 6 | zaken rij 3, invloedklussen |
 | 9 | Handhaver | 23.500 | dag 12 | dag 9 | dag 8 | straatdealers |
-| 10 | Soldaat | 32.500 | dag 15 | dag 12 | dag 10 | huurmoorden |
+| 10 | Soldaat | 32.500 | dag 15 | dag 12 | dag 10 | huurmoorden: tab Huurmoord verschijnt en de contracten gaan open |
 | 11 | Luitenant | 45.000 | dag 19 | dag 15 | dag 13 | zaken rij 4, lening bij de bank |
-| 12 | Huurmoordenaar | 62.000 | dag 24 | dag 20 | dag 17 | tab Huurmoord verschijnt |
+| 12 | Huurmoordenaar | 62.000 | dag 24 | dag 20 | dag 17 | |
 | 13 | Kapitein | 85.500 | dag 29 | dag 24 | dag 20 | Kluiszaal-klus |
 | 14 | Capo | 118.000 | dag 35 | dag 29 | dag 24 | zaken rij 5, Landhuis-klus |
 | 15 | Rechterhand | 162.000 | dag 42 | dag 34 | dag 29 | Onderbaas-stoel |

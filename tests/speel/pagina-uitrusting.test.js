@@ -171,7 +171,8 @@ test('passen: een tik tekent de pop binnen 50 ms opnieuw, zonder server, en zegt
     const st = C.PER_ID[id];
     assert.match(uit.pas, /Levert op/);
     assert.match(uit.pas, /Kost je/);
-    assert.match(uit.pas, /Als je dit draagt/);
+    assert.match(uit.pas, /Vergeleken met wat je nu draagt:/);
+    assert.doesNotMatch(uit.pas, /→/, 'geen pijlen met twee getallen');
     assert.match(uit.pas, new RegExp(C.STIJLEN[st.stijl].reden.replace(/[.:]/g, '.')));
     assert.match(uit.koop, /^Kopen voor €\s[\d.]+$/);
     // vijf snelle tikken: elke keer binnen 50 ms

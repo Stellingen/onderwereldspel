@@ -78,7 +78,7 @@
       ['werk', 'Werk', '/game/straat/werk', 'zak', 'werk baantje loon wit dealen', null],
       ['dealen', 'Dealen', '/game/straat/werk', 'handel', 'dealen handel buurt straatdealer', 2],
       ['autos', 'Auto’s', '/game/straat/autos', 'auto', 'auto autos stelen garage papieren', 3],
-      ['huurmoord', 'Huurmoord', '/game/straat/huurmoord', 'vizier', 'huurmoord contract doelwit', 12],
+      ['huurmoord', 'Huurmoord', '/game/straat/huurmoord', 'vizier', 'huurmoord contract doelwit', 10],
       ['bajes', 'Bajes', '/game/bajes', 'tralies', 'bajes cel borg ontsnappen', null],
       ['bank', 'Bank', '/game/geld/bank', 'bank', 'bank geld storten opnemen sparen wit kluis', null],
       ['deposito', 'Deposito’s', '/game/geld/bank', 'deposito', 'deposito rente vast', 3],

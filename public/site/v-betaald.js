@@ -83,9 +83,10 @@ function betaald(h, d) {
   const main = h.banner({ kop, tekst: [], teken: false, knoppen: knop })
     .replace('</h1>', `</h1>${tekst.filter(Boolean).map(x => `<p class="banner__tekst"${d.staat === 'open' ? ' role="status"' : ''}>${x}</p>`).join('')}`) +
     (onder ? `<section class="blok betaald"><div class="muur">${onder}</div></section>` : '');
-  return { pad: '/lidmaatschap/betaald', titel: `${kop} · Onderwereld`, beschrijving: 'Hoe het staat met je betaling voor het lidmaatschap van Onderwereld.', main, tab };
+  return { pad: '/lidmaatschap/betaald', titel: `${kop} · Onderwereld`, beschrijving: 'Hoe het staat met je betaling voor het lidmaatschap van Onderwereld. Is hij binnen, dan zie je hier wat je nu hebt en tot wanneer je lid bent.', main, tab };
 }
 
+const enkel = x => String(x).replace(/\b1 dagen\b/g, '1 dag');
 const terugLink = h => `<p class="toegang__wissel"><a href="/account#lidmaatschap">${h.esc(EIGEN.terug_account)}</a></p>`;
 
 function opzeggen(h, d) {
@@ -110,7 +111,7 @@ function opzeggen(h, d) {
     kop = zonder(b[1].kop).replace(/\?$/, '');
     paneel = melding(h, d.fout) + `<p>${d.staat === 'geen' ? h.html(EIGEN.geen, w) : h.esc(EIGEN.gratis)}</p>`;
   }
-  return { pad: '/account/lidmaatschap/opzeggen', titel: 'Lidmaatschap opzeggen · Onderwereld', beschrijving: 'Je lidmaatschap opzeggen in twee klikken, of het opzeggen terugdraaien.',
+  return { pad: '/account/lidmaatschap/opzeggen', titel: 'Lidmaatschap opzeggen · Onderwereld', beschrijving: 'Zeg je lidmaatschap van Onderwereld op in twee klikken. Je blijft lid tot de einddatum, en tot die dag kun je het met één klik terugdraaien.',
     main: kader(h, { kop, paneel: paneel + terugLink(h) }) };
 }
 
@@ -126,13 +127,13 @@ function herroepen(h, d) {
     const lijst = d.lijst || [];
     paneel = melding(h, d.fout) + (lijst.length ? lijst.map(a => formulier('/account/lidmaatschap/herroepen', 'herroepen',
       `<input type="hidden" name="betaling" value="${a.betaling}">` +
-      `<p>${h.html(b[1].tekst, a)}</p><p class="deel__tekst">${h.html(EIGEN.herroep_som, a)} ${h.html(EIGEN.herroep_tot, a)}</p>` +
+      `<p>${enkel(h.html(b[1].tekst, a))}</p><p class="deel__tekst">${enkel(h.html(EIGEN.herroep_som, a))} ${h.html(EIGEN.herroep_tot, a)}</p>` +
       '<div class="knoppen-rij knoppen-rij--gelijk">' +
       `<button class="knop knop--gevaar" type="submit" name="doe" value="herroepen" data-bezig>${h.esc(k[0])}</button>` +
       `<a class="knop" href="/account#lidmaatschap">${h.esc(k[1])}</a></div>`)).join('')
       : `<p>${h.html(EIGEN.herroep_geen)}</p>`);
   }
-  return { pad: '/account/lidmaatschap/herroepen', titel: 'Aankoop herroepen · Onderwereld', beschrijving: 'Een aankoop van je lidmaatschap herroepen binnen de bedenktijd, met het bedrag dat je terugkrijgt.',
+  return { pad: '/account/lidmaatschap/herroepen', titel: 'Aankoop herroepen · Onderwereld', beschrijving: 'Herroep een aankoop van je lidmaatschap binnen de bedenktijd van 14 dagen. Je ziet vooraf welk bedrag je terugkrijgt, naar rato van de dagen.',
     main: kader(h, { kop, paneel: paneel + terugLink(h) }) };
 }
 

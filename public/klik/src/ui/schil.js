@@ -42,7 +42,7 @@
   ];
   const PLEK = Object.fromEntries(PLEKKEN.map(p => [p.id, p]));
   const BAJES = { naam: 'Bajes', ico: 'tralies', pad: '/game/bajes', zin: 'Je zit vast. Hier betaal je borg of probeer je te ontsnappen.' };
-  const HUURMOORD_RANG = 12;
+  const HUURMOORD_RANG = 10;               // Soldaat: vanaf daar opent de server de contracten (routes/huurmoord.js, FEITEN §2 en §9)
   const GEZOCHT = ['niemand zoekt je', 'licht gezocht', 'gezocht', 'actief gezocht', 'zwaar gezocht', 'klopjacht'];
 
   function plekVan(pad) {

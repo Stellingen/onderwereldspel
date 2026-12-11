@@ -49,3 +49,7 @@ Vragen aan mij hieronder, met je pakket erbij.
 - Laden: `gedeeld/persoon/persoon.js` wordt als module geladen via `/gedeeld/persoon/persoon.js` en de basiskleding via
   `/klik/src/persoon/persoon-lijst.js`. `scripts/stad2/serveer.js` serveert alleen `public/`: daar zie je dus nog het blokpoppetje.
   Vraag aan de eigenaar van serveer.js en de server: `/gedeeld/persoon/` meeserveren (of in de E8-bundel).
+**11 dec, E3 afgerond (tussenstand).** Personage (1,80 m, 1.643 driehoeken, kleren uit `Persoon.basisKleding`), staan/lopen/rennen/draaien
+zonder schuivende voeten, menigte 50 op midden (6 vormen, ≤ 7 calls, ±11 k driehoeken in beeld), markering in de bovenstand, eerste
+persoon zonder hoofd. Programma's 15 → 16 met menigte. Open: geen LOD0 voor de 4 dichtstbijzijnde voorbijgangers, geen nachtkaart op de
+menigte, geen zebra's/etalages uit de kaart (er is nog geen stoepgraaf: ze sturen op de STOEP-bit), serveer.js mist `/gedeeld/persoon/`.

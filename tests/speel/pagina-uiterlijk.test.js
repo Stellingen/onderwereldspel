@@ -112,7 +112,7 @@ test.after(async () => {
 
 test('achtergrond en uiterlijk op 390 en 1440 in Nacht en Dag: sfeerbeeld, h1, geen zijwaarts scrollen, geen consolefout', async () => {
   const s = await speler();
-  for (const [pad, wacht] of [['/game/jij/achtergrond', '.ag-kaart .knop--hoofd'], ['/game/jij/uiterlijk?zaak=kapper', '.ui-kassa']]) {
+  for (const [pad, wacht] of [['/game/jij/achtergrond', '.ag-kaart [data-actie="ag-kies"]'], ['/game/jij/uiterlijk?zaak=kapper', '.ui-kassa']]) {
     for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
       const { context, page, fouten } = await open(s.staat, pad, { breed, thema });
       try {
@@ -121,6 +121,7 @@ test('achtergrond en uiterlijk op 390 en 1440 in Nacht en Dag: sfeerbeeld, h1, g
         assert.equal(m.h1.length, 1, pad);
         assert.equal(m.scroll[0], m.scroll[1], `geen zijwaarts scrollen: ${pad} ${breed} ${thema}`);
         assert.ok(m.beeld > 200, 'sfeerbeeld ' + m.beeld);
+        assert.ok(m.hoofd <= 1, 'hooguit één hoofdknop: ' + m.hoofd);
         if (pad.includes('uiterlijk')) {
           for (const z of ['kliniek', 'tatoeeerder']) {
             await page.click(`[data-actie="ui-zaak"][data-arg="${z}"]`);
@@ -139,7 +140,7 @@ test('achtergrond kiezen na de eerste klus: gratis, de kaart zegt "Dit ben jij",
   const s = await speler();
   const { context, page, fouten } = await open(s.staat, '/game/jij/achtergrond');
   try {
-    await page.waitForSelector('.ag-kaart .knop--hoofd');
+    await page.waitForSelector('.ag-kaart [data-actie="ag-kies"]');
     await page.evaluate(() => OW.eersteDag.vraag());
     const doel = await page.evaluate(() => OW.doel.volgend(S, T, OW.nu()));
     assert.equal(doel && doel.id, 'mo-achtergrond', 'Mo’s opdracht staat bovenaan');
@@ -165,11 +166,12 @@ test('kapper: tik verandert de pop meteen, kassa met "€ 250"-bedrag, betalen b
   const { context, page, fouten, verzoeken } = await open(s.staat, '/game/jij/uiterlijk?zaak=kapper');
   try {
     await page.waitForFunction(() => OW.uiterlijk.st && OW.uiterlijk.st.info);
-    const n0 = verzoeken.length;
+    const eigen = () => verzoeken.filter(v => v.includes('/api/uiterlijk'));
+    const n0 = eigen().length;
     const sl0 = await page.evaluate(() => document.querySelector('[data-pop]').__sl);
     await page.click('[data-actie="ui-kies"][data-arg="kapsel|millimeter"]');
     await page.waitForFunction(x => document.querySelector('[data-pop]').__sl !== x, sl0);
-    assert.equal(verzoeken.length, n0, 'kiezen vraagt niets aan de server');
+    assert.equal(eigen().length, n0, 'kiezen vraagt niets aan de server: ' + verzoeken.join(', '));
     const prijs = Math.round(0.02 * E.I(rang) / 100) * 100;
     const kassa = await page.textContent('.ui-kassa__prijs');
     assert.match(kassa, /^€ \d{1,3}(\.\d{3})*$/, 'bedrag als € 250: ' + kassa);
@@ -189,7 +191,7 @@ test('schermbeelden (alleen met OW_BEELD=1)', { skip: !process.env.OW_BEELD }, a
   const s = await speler({ achtergrond: null, persoon: Persoon.VOORBEELDEN[0] });
   for (const breed of [390, 1440]) {
     for (const [naam, pad, klaar, voor] of [
-      ['achtergrond', '/game/jij/achtergrond', '.ag-kaart .knop--hoofd', null],
+      ['achtergrond', '/game/jij/achtergrond', '.ag-kaart [data-actie="ag-kies"]', null],
       ['uiterlijk', '/game/jij/uiterlijk?zaak=kapper', '.ui-kassa', async page => {
         await page.click('[data-actie="ui-kies"][data-arg="kapsel|undercut"]');
         await page.click('[data-actie="ui-kies"][data-arg="baard|kortebaard"]');
@@ -201,7 +203,7 @@ test('schermbeelden (alleen met OW_BEELD=1)', { skip: !process.env.OW_BEELD }, a
         await page.waitForTimeout(400);
         // de hele pagina in één beeld: het venster zo hoog als de inhoud (fullPage knipt de vaste schil verkeerd)
         const hoog = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
-        await page.setViewportSize({ width: breed, height: Math.min(4000, hoog) });
+        await page.setViewportSize({ width: breed, height: Math.min(6000, hoog) });
         await page.waitForTimeout(400);
         await page.screenshot({ path: path.join(BEELD, `pagina-${naam}-${breed}-nacht.png`) });
       } finally { await context.close(); }

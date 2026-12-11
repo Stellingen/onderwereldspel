@@ -208,7 +208,7 @@
     for (let j = 0; j <= m; j++) {
       const u = j / m, t = lerp(a, b, u), p = op(t), q = op(Math.min(1, t + 0.02)), r = op(Math.max(0, t - 0.02));
       let nx = -(q[1] - r[1]), ny = q[0] - r[0]; const ln = Math.hypot(nx, ny) || 1; nx /= ln; ny /= ln;
-      const ww = w * 0.5 * (stomp ? Math.min(1, (1 - u) * 1.6 + 0.08) : Math.pow(Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, u))), 0.7));
+      const ww = w * 0.5 * (typeof stomp === 'function' ? stomp(u) : stomp ? Math.min(1, (1 - u) * 1.6 + 0.08) : Math.pow(Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, u))), 0.7));
       L1.push([p[0] + nx * ww, p[1] + ny * ww]); R1.push([p[0] - nx * ww, p[1] - ny * ww]);
     }
     return c.gl(L1.concat(R1.reverse()), true, 0.8);
@@ -254,7 +254,8 @@
   function plukjes(c, laag, punten0, kl) {
     if (c.laag || !punten0.length) return;
     let d = '';
-    for (const [x, y, dx, dy] of punten0) d += pad(c.H).M(x - dx * 0.6, y - dy * 0.6).Q(x + dx * 0.4 + dy * 0.4, y + dy * 0.4 - dx * 0.2, x + dx, y + dy).d;
+    // een boogje dat uit de rand komt, opzij buigt en terugvalt (zoals een los haar), geen sprietje recht omhoog
+    for (const [x, y, dx, dy] of punten0) d += pad(c.H).M(x - dx * 0.5, y + 0.6).Q(x + dx * 0.6, y + Math.min(dy, 0) - 0.9, x + dx * 1.3, y + Math.max(dy, 0) + 0.8).d;
     c.V.lijn(laag, d, kl || c.ht.b, c.hoog ? 0.4 : 0.5, 0.85, null, c.hoog ? { px: 0.9 } : null);
   }
 
@@ -514,9 +515,11 @@
     const buitenR = [[part, -27.6 - br * 0.55], [B * 0.62 + vBr * 0.6, -24.6 - vBr * 0.4], [B + vBr * 0.85, -13], [B + vBr * 0.95, 0], [B + (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4]];
     const buitenL = [[-B - (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4], [-B - vBr * 0.95, 0], [-B - vBr * 0.85, -13], [-B * 0.62 - vBr * 0.6, -24.6 - vBr * 0.4], [part, -27.6 - br * 0.55]];
     // binnenrand: over de slapen en langs de wangen; bij de bob een schuine pony naar rechts
+    // binnenrand onderaan langs het gezicht (ronde 4): geen spleet tussen haar en wang waar het oor doorheen piept
+    const om = c.G.om || { wang: B - 0.6, jx: B - 3 };
     const binnen = bob
-      ? [[B + 0.6, vTot], [B - 0.6, 8], [B - 1.4, -2], [B - 2, -8.6], [B * 0.62, -11], [B * 0.2, -12.6], [part + 2.6, -14.8], [part, -15.6], [-B * 0.62, -13.6], [-B + 1.6, -7], [-B + 0.6, 4], [-B - 0.4, vTot]]
-      : [[B - 0.2 + (k ? 1 : 0), vTot], [B - 1, 8], [B - 1.6, -3], [B - 2.6, -10.4], [B * 0.5, -14], [part + 1.4, -16], [part - 1.4, -16], [-B * 0.5, -14.2], [-B + 2.6, -10.4], [-B + 1.6, -3], [-B + 1, 8], [-B + 0.2 - (k ? 1 : 0), vTot]];
+      ? [[Math.max(om.jx + 1, B - 2.4), vTot], [om.wang + 0.2, 7], [B - 1.4, -2], [B - 2, -8.6], [B * 0.62, -11], [B * 0.2, -12.6], [part + 2.6, -14.8], [part, -15.6], [-B * 0.62, -13.6], [-B + 1.6, -7], [-om.wang - 0.2, 5], [-Math.max(om.jx + 1, B - 2.4) - 0.6, vTot]]
+      : [[B - 0.2 + (k ? 1 : 0), vTot], [om.wang + 0.2, 8], [B - 1.6, -3], [B - 2.6, -10.4], [B * 0.5, -14], [part + 1.4, -16], [part - 1.4, -16], [-B * 0.5, -14.2], [-B + 2.6, -10.4], [-B + 1.6, -3], [-om.wang - 0.2, 8], [-B + 0.2 - (k ? 1 : 0), vTot]];
     const eindR = punten(B + (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, B + 0.4, vTot, bob ? 3 : 3, bob ? 1.6 : 2.8, c.zaad + 11, tex);
     const eindL = punten(-B - 0.4, vTot, -B - (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, bob ? 3 : 3, bob ? 1.6 : 2.8, c.zaad + 13, tex);
     const bR = rafel(buitenR, rTex, c.zaad + 1, rSc), bL = rafel(buitenL, rTex, c.zaad + 2, rSc);
@@ -535,6 +538,12 @@
       const sch = [[part, -27.8 - br * 0.5], [part + 0.2, -24], [part + 0.4, -20], [part + 0.6, -16]];
       if (glad0) inn.push(F(taps(c, sch, 2.6, 0, 1, 4), ht.d, 0.75), S(c.gl(sch.map(([x, y]) => [x - 1.3, y]), false), ht.h, 0.6, 0.55), S(c.gl(sch.map(([x, y]) => [x + 1.2, y]), false), ht.h, 0.5, 0.35));
       inn.push(S(c.gl(sch, false), mix(sk.b, sk.s, 0.5), glad0 ? 0.6 : 0.8, glad0 ? 0.9 : 0.6));
+    }
+    // bob: de punten slaan naar binnen; de onderkant van de krul is donker met een lichte rand erboven (volume, beweging)
+    if (bob && glad0 && c.mid) for (const sg of [-1, 1]) {
+      const x0 = sg * (B + onderBr * 0.5), x1 = sg * (om.jx + 1.4);
+      inn.push(F(c.gl([[x0 + sg * 2.2, vTot - 5], [lerp(x0, x1, 0.5), vTot - 2.4], [x1, vTot - 1.4], [x1, vTot + 0.6], [lerp(x0, x1, 0.5), vTot + 0.4], [x0 + sg * 2.6, vTot - 2]], true), ht.d, 0.5),
+        S(c.gl([[x0 + sg * 2.4, vTot - 6], [lerp(x0, x1, 0.5), vTot - 3.6], [x1 + sg * 0.6, vTot - 2.6]], false), ht.h, 0.9, 0.45));
     }
     // schaduw van het haar langs de wangen (binnenkant van de lokken is donker)
     inn.unshift(F(c.gl(binnen.map(([x, y]) => [x + Math.sign(x) * 1.8, y]).slice(1, -1), false) + 'Z', ht.s, 0.22));
@@ -608,7 +617,7 @@
     massa(c, 'haar-voor', schedel(c, 1.8), haarlijn(c, 0, 0.4), inn, { schaal: 0.45 });
     // strengen: achter het lijf (de massa), een paar voor de schouders, en bij twists een rij om het gezicht
     const achterS = [], voorS = [];
-    const nA = Math.round((vlecht ? 24 : soort === 'locs' ? 16 : 18) * (c.laag ? 0.4 : 1));
+    const nA = Math.round((vlecht ? 24 : soort === 'locs' ? 16 : 18) * (c.laag ? 0.4 : c.hoog ? 1.2 : 1));
     for (let i = 0; i < nA; i++) {
       const t = i / (nA - 1), a = Math.PI * (1.06 - t * 1.12);
       const rx = Math.cos(a) * (B + 1.4), ry = -9 - Math.sin(a) * 13;
@@ -636,6 +645,20 @@
           V.lijn(laag, d, vlecht ? ht.d : ht.s, w * 0.92, 0.6, null, { dash: vlecht ? [0.6, 0.9] : soort === 'twists' ? [0.9, 0.8] : [1.6, 1.4] });
         }
       }
+      // groot (ronde 4): losse haartjes langs de strengen, glans per streng in het bovenste stuk, en bij vlechten een dun staartje
+      if (c.hoog) {
+        let fr = '', gl2 = '', st = '';
+        lijst.forEach((sx, i) => {
+          const p = sx.p, r1 = ruis(i + 300, c.zaad), r2 = ruis(i + 340, c.zaad), op = monsterOp(p);
+          const a0 = op(0.15 + r1 * 0.3), a1 = op(0.3 + r1 * 0.3), a2 = op(0.45 + r1 * 0.3), sg = i % 2 ? 1 : -1;
+          fr += pad(c.H).M(a0[0] + sg * sx.w * 0.4, a0[1]).Q(a1[0] + sg * sx.w * 0.9, a1[1], a2[0] + sg * sx.w * (0.5 + r2), a2[1] + 1).d;
+          gl2 += c.gl(deel(p, 0.08 + r2 * 0.1, 0.22 + r2 * 0.12).map(([x, y]) => [x - sx.w * 0.22, y]), false);
+          if (vlecht) { const e = op(1), e0 = op(0.96); st += pad(c.H).M(e[0], e[1]).Q(e[0] + (e[0] - e0[0]) * 0.8 + sg * 0.4, e[1] + 1.4, e[0] + sg * 0.6, e[1] + 2.6).d; }
+        });
+        V.lijn(laag, fr, ht.h, 0.3, 0.4, null, { px: 0.7 });
+        V.lijn(laag, gl2, ht.gl, 0.3, soort === 'locs' ? 0.45 : 0.6, null, { px: 1.3 });
+        if (st) V.lijn(laag, st, ht.b, 0.4, 0.9, null, { px: 1.2 });
+      }
     };
     // donkere massa achter de strengen, zodat er geen gaten in het haar vallen
     V.vlak('haar-achter', c.gl([[-B - 3, -8], [-B - 6, tot * 0.45], [-B - 4.4, (kort ? tot * 0.8 : tot) - 9], [B + 4.4, (kort ? tot * 0.8 : tot) - 9], [B + 6, tot * 0.45], [B + 3, -8], [0, -20]], true), ht.d, 1);
@@ -654,10 +677,12 @@
     const kr = [];
     for (let i = 0; i < rijen; i++) {
       const u = (i / (rijen - 1)) * 2 - 1, x0 = u * (B - 1.8), y0 = -15.4 - (1 - u * u) * 0.2 + Math.pow(Math.abs(u), 2) * 4.4;
-      kr.push([[x0, y0 + 0.4], [x0 * 0.97, -18.4], [x0 * 0.9, -21.6], [x0 * 0.66, -25.2], [x0 * 0.3, -28.4]]);
+      kr.push([[x0, y0 + 0.4], [x0 * 0.97, -18.4], [x0 * 0.9, -21.6], [x0 * 0.72, -25.2], [x0 * 0.46, -28.4]]);
     }
     // spits begin: taps() met `stomp` is spits aan het eind; draai de kromme om zodat de punt aan de haarlijn ligt
-    let lijf = ''; for (const k of kr) lijf += taps(c, k.slice().reverse(), w, 0, 1, c.laag ? 3 : 6, true);
+    // breedte: aan de haarlijn een derde, na een kwart van de rij vol, bij de kruin iets smaller en rond
+    const prof = (u) => u < 0.75 ? 0.8 + 0.2 * Math.min(1, (0.75 - u) * 3) : 0.34 + 1.84 * (1 - u);
+    let lijf = ''; for (const k of kr) lijf += taps(c, k.slice().reverse(), w, 0, 1, c.laag ? 3 : 7, (u) => Math.min(1, prof(u)));
     const inn = [];
     if (c.mid) {
       let sch = '', lic = '';
@@ -680,8 +705,8 @@
     // babyhaartjes: kleine boogjes langs de haarlijn
     if (c.hoog) {
       let bh = '';
-      for (let i = 0; i < 14; i++) { const u = (i / 13) * 2 - 1, x = u * (B - 2.2), y = -15.1 + Math.pow(Math.abs(u), 2) * 4.4 + 0.2; bh += pad(c.H).M(x, y - 0.6).Q(x + 0.7, y + 0.1, x + 0.2, y + 0.8).d; }
-      V.lijn('haar-voor', bh, ht.b, 0.3, 0.8, null, { px: 0.8 });
+      for (let i = 0; i < 14; i++) { const u = (i / 13) * 2 - 1; if (Math.abs(u) < 0.55) continue; const x = u * (B - 2.2), y = -15.1 + Math.pow(Math.abs(u), 2) * 4.4 + 0.2, sg = Math.sign(u); bh += pad(c.H).M(x, y - 0.6).Q(x + sg * 0.9, y + 0.1, x + sg * 0.3, y + 0.9).d; }
+      V.lijn('haar-voor', bh, ht.b, 0.3, 0.55, null, { px: 0.8 });
     }
     overgang(c, haarlijn(c, 0, 0.4));
   }
@@ -1056,6 +1081,7 @@
     const t = c.spec.haar.baard; if (t === 'geen') return;
     const { V, G } = c, bk = tonenHaar(c.spec.haar.baardKleur), sk = c.sk, kinY = G.kinY, my = G.my;
     const tex = c.tex === 'kroes' || c.tex === 'krullend' ? c.tex : 'golvend';
+    const donker = sk.L < 45 && L._hulp.L_van(bk.b) < 0.3;
     if (t.startsWith('stoppels')) {
       V.vlak('baard', c.gl([[-2, 6], [6, 11], [14, my + 1.6], [16, kinY - 3], [13.6, kinY + 0.4], [8, kinY + 1], [1, kinY - 2], [-4, 14]], true), mix(sk.s, bk.b, 0.55), t === 'stoppels-zwaar' ? 0.32 : 0.18);
       return;
@@ -1064,14 +1090,52 @@
     if (t === 'snor' || t === 'potloodsnor') { snor(); return; }
     if (t === 'kinbaardje') { V.vorm('baard', c.gl([[15, my + 2.6], [16.4, my + 3], [16.2, my + 6], [14.6, my + 5.6]], true), bk, { sx: 0.6, sy: 0.4, rw: 0, lod: c.lg, lw: 1 }); return; }
     const vol = t === 'lange-baard' ? 12 : t === 'volle-baard' ? 4 : t === 'kortebaard' ? 1.8 : 1;
-    const kaak = t === 'kaakbaard', sik = t === 'sik' || t === 'hoefijzer';
-    const pts = sik ? [[12.6, my - 0.6], [16.6, my + 2], [16.2 + vol * 0.2, kinY], [13.4, kinY + 1.6], [10.6, kinY - 1], [11.6, my + 1]]
-      : [[-3.4, 0], [-2, 8], [6, 12], [12.4, my + (kaak ? 4 : 0.6)], [16.2, my + 2.4], [16 + vol * 0.3, kinY - 1 + vol * 0.4], [12.6, kinY + 1 + vol], [6, kinY + 1 + vol * 0.6], [0, kinY - 2], [-5, 14], [-6.4, 4]];
-    const rand = rafel(pts, tex, 7, 0.6);
-    const inn = c.mid ? [S(c.gl([[0, 6], [6, 14], [10, kinY]], false) + c.gl([[4, 9], [10, 16], [13, kinY + vol * 0.5]], false), bk.d, 0.9, 0.5), S(c.gl([[2, 4], [8, 12]], false), bk.h, 0.8, 0.45)] : [];
-    if (!sik) inn.push(S(c.gl([[-3.4, 0], [-2, 8], [6, 12], [12.4, my + 0.6]], false), mix(bk.b, sk.b, 0.5), 2.6, 0.6));
-    V.vorm(t === 'lange-baard' ? 'baard-voor' : 'baard', c.gl(rand, true, 0.85), bk, { sx: 1.6, sy: 1, hx: 0.6, hy: 0.4, rw: 0, lod: c.lg, in: inn });
-    if (!kaak && t !== 'sik' || t === 'sik' || t === 'hoefijzer') snor();
+    const kaak = t === 'kaakbaard', sik = t === 'sik' || t === 'hoefijzer', kort = kaak || t === 'kortebaard';
+    const laag0 = t === 'lange-baard' ? 'baard-voor' : 'baard';
+    if (sik) {
+      const pts = [[12.6, my - 0.6], [16.6, my + 2], [16.2 + vol * 0.2, kinY], [13.4, kinY + 1.6], [10.6, kinY - 1], [11.6, my + 1]];
+      V.vorm('baard', c.gl(rafel(pts, tex, 7, 0.6), true, 0.85), bk, { sx: 1.6, sy: 1, hx: 0.6, hy: 0.4, rw: 0, lod: c.lg, lw: 0.8 });
+      snor(); return;
+    }
+    // ronde 4: de baard volgt de kaak van het profiel (zelfde punten als gezicht.hoofdZij), loopt onder de kaak op de hals uit
+    // en aan de wang zacht weg; geen omtrek, haartjes over de onderrand
+    const g = c.spec.gezicht, kk = { smal: -1.2, gewoon: 0, breed: 1.4 }[g.kaak], kn = { rond: 0, spits: 1, gespleten: 0.4 }[g.kin], oud = (G.ld || 0) >= 3 ? 1 : 0;
+    const kaakLijn = [[15.6 + kn * 0.6, kinY - 3.4], [13.6 + kn * 0.4, kinY + 0.4], [8, kinY + 1.2 + oud], [1.4 + kk, kinY - 1.8 + kk * 0.3], [-6, 16]];
+    const vorm = (e) => {
+      const ond = kaakLijn.map(([x, y], i) => [x + (i < 2 ? vol * 0.25 + e * 0.4 : 0), y + (i === 0 ? vol * 0.3 : vol * (i === 4 ? 0.25 : 0.6)) + e * 0.8]);
+      const wang = kaak ? [[-3.2 - e * 0.3, 4 - e], [2, 9 - e], [8, 12.4 - e], [13.4, kinY - 4.6 - e * 0.6]]
+        : [[-3.4 - e * 0.3, -1.4 - e], [-1.2, 5.6 - e], [5, 8.6 - e * 1.1], [11.2, my - 1.6 - e * 0.6], [13.4, my - 0.4], [15.2, my + 2.6], [16, my + 2.8]];
+      const voor = kaak ? [] : [[16.4 + e * 0.3, my + 3.6]];
+      const achter = [[-6.6 - e * 0.4, 14 + e * 0.6], [-5.2 - e * 0.4, 6]];
+      return { pts: wang.concat(voor, ond, achter), ond };
+    };
+    if (!c.laag && !kort) V.vlak(laag0, c.gl(vorm(1.6).pts, true, 0.85), mix(bk.b, sk.s, 0.35), 0.22);
+    V.vlak(laag0, c.gl(vorm(0.8).pts, true, 0.85), mix(bk.b, sk.s, 0.35), kort ? 0.25 : 0.32);
+    const v0 = vorm(0);
+    const inn = [F(c.gl([[4, kinY - 3], [12, kinY - 1], [14, kinY + vol * 0.6], [6, kinY + vol * 0.8]], true), bk.d, 0.4)];
+    if (c.mid) {
+      let dk = '', lc = '';
+      const n = c.hoog ? 40 : 20;
+      for (let i = 0; i < n; i++) {
+        const x = lerp(-4, 15, ruis(i, 91)), y0 = kaak ? lerp(10, kinY - 2, (x + 4) / 19) : lerp(2, my + 2, (x + 4) / 19), y = lerp(y0, kinY + vol * 0.5, ruis(i, 93)), ln = kort ? 1 : 1.8;
+        const d = pad(c.H).M(x, y).Q(x + 0.4, y + ln * 0.5, x + 0.8 + (x > 8 ? 0.4 : 0), y + ln).d;
+        if (i % 3) dk += d; else lc += d;
+      }
+      inn.push(S(dk, bk.d, 0.4, 0.7), S(lc, donker ? bk.gl : bk.h, 0.4, 0.5));
+    }
+    V.vorm(laag0, c.gl(kort ? v0.pts : rafel(v0.pts, tex === 'golvend' ? 'steil' : tex, 7, 0.4), true, 0.85), kort ? Object.assign({}, bk, { b: mix(bk.b, sk.b, 0.25) }) : bk,
+      { sx: 1.6, sy: 1, hx: 0, hy: 0, rw: 0, lod: c.lg, lw: 0, in: inn });
+    if (!c.laag) {
+      let hr = '';
+      const o = v0.ond.concat(v0.pts.slice(-2)), m = c.hoog ? 30 : 16;
+      for (let i = 0; i < m; i++) {
+        const t2 = i / (m - 1) * (o.length - 1), j = Math.min(o.length - 2, Math.floor(t2)), f = t2 - j;
+        const x = lerp(o[j][0], o[j + 1][0], f), y = lerp(o[j][1], o[j + 1][1], f), ln = (kort ? 0.8 : 1.4) * (0.7 + ruis(i, 97) * 0.6);
+        hr += pad(c.H).M(x - 0.3, y - ln * 0.7).Q(x, y, x + 0.4, y + ln * 0.5).d;
+      }
+      V.lijn(laag0, hr, bk.b, c.hoog ? 0.35 : 0.45, 0.9);
+    }
+    if (!kaak) snor();
   }
 
   function bedekkingZij(c) {
