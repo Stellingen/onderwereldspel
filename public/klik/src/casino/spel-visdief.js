@@ -469,6 +469,8 @@
         over--;
         api.hud({ teller: `Gratis spin ${st.spin}`, extra: `Ronde ${ronde} ×${st.x} · visdieven ${st.gevangen - telWild(st.r)}`, totaal: geld(Math.min(bonusH, capH)) });
         B.markeer = null; visWaarde.clear(); vlucht = null;
+        api.info(over > 0 ? `Nog ${over} ${over === 1 ? 'spin' : 'spins'} in deze ronde` : 'Laatste spin van deze ronde');
+        api.lijnTekst('');
         B.begin(api.klok());
         api.wek();
         await F.wacht(40);
@@ -490,6 +492,8 @@
           vlucht = null;
         } else if (wilds.length) {
           api.info('Een visdief, maar geen vis om te pakken.');
+        } else if (vissen.length) {
+          api.info(`${vissen.length} ${vissen.length === 1 ? 'vis' : 'vissen'}, geen visdief`);
         }
         if (st.lijn > 0) toonLijnen(st.r, 'hb', st.x, stijl);
         if (st.h > 0) {

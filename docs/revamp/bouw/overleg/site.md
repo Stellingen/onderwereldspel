@@ -118,3 +118,8 @@ gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eind
   /spel, zinnen die de stad als nu beschikbaar verkopen). In de menukaart en tabel alleen één regel dat de stad later opent voor leden.
 - Vraag aan de groepseigenaar: het ontwerp (08 §6.3) zegt geen FAQPage; de opdracht vraagt hem voor de hulpvragen. Ik zet hem op /hulp
   achter één schakelaar in seo.js (`FAQ_AAN`), zodat hij met één regel weg kan.
+- **Stand 12 december, M5-07**: af en groen op eigen servers: tests/server/contact.test.js 8/8, tests/speel/site/contact.test.js 3/3.
+  Beelden: site-{contact,betaald,account-lid}-390.png. Mijn blok in site.css is ±3,6 KB (site.css + kern nu ±48 KB; het budget
+  van 50 KB blijft krap). Nodig van anderen: M5-02 `view: 'contact'` in VOET en `tab`/`robots` in losPagina; M5-03 in
+  `accountData` het lopende abonnement (`lid.abonnement`), zodat /account zelf "Opgezegd" en Toch doorgaan kan tonen (nu staat
+  dat op /account/lidmaatschap/opzeggen); M5-05 een mailsjabloon `contact` en het hulpadres (open punt).

@@ -56,6 +56,22 @@
 .doelstrook .meter,.hud__doel .meter{margin-block-start:4px}
 .hud__doel{display:none}
 
+/* smalle telefoons (360 tot 399): alles op één rij zonder dat iets over elkaar loopt; de meter zegt hoe vol je tank is */
+@media (width < 400px){
+  .hud__rij{gap:2px;padding:0 var(--s-1) 0 var(--s-2)}
+  .hud__portret{margin-inline-end:2px}
+  .hud__vak{gap:4px;padding:0 4px}
+  .hud__energie b small{display:none}
+  .hud__energie .meter{inline-size:40px}
+  .hud__gezocht .sterren{gap:2px}
+  .hud__gezocht .sterren i{inline-size:7px;block-size:7px}
+  .hud__bel{inline-size:40px}
+}
+/* tablet: de drie vakken delen de ruimte, in plaats van één groot geldvak en de rest tegen de rand */
+@media (600px <= width < 1024px){
+  .hud__rij{gap:var(--s-2);padding:0 var(--s-3) 0 var(--s-4)}
+  .hud__geld,.hud__energie,.hud__gezocht{flex:1 1 0}
+}
 @media (width >= 1024px){
   .hud__rij{block-size:68px;gap:var(--s-2);padding:0 var(--s-6) 0 var(--s-8)}
   .hud__portret{inline-size:48px;block-size:48px}
@@ -70,6 +86,19 @@
   .hud__doel{display:flex;align-items:center;gap:var(--s-3);flex:1 1 280px;min-inline-size:0;margin-inline-start:var(--s-2);min-block-size:44px;
     padding:0 var(--s-4);border-radius:var(--r-m);background:var(--vlak);border:1px solid var(--lijn);text-decoration:none;color:inherit}
   .hud__doel:hover{border-color:var(--lijn-sterk)}
+  .hud__doel>*{min-inline-size:0}
+  .hud__rang{flex:none;max-inline-size:150px}
+  .hud__vak{flex:none}
+}
+/* kleine computer (1024 tot 1279): het doel krijgt een eigen regel onder de vakken, het woord bij de sterren valt weg */
+@media (1024px <= width < 1280px){
+  .hud__rij{flex-wrap:wrap;block-size:auto;row-gap:var(--s-2);padding-block:var(--s-2)}
+  .hud__doel{order:9;flex:1 1 100%;margin-inline-start:0}
+  .hud__energie .meter{inline-size:72px}
+  .hud__gezocht [data-s="gezocht-woord"]{display:none!important}
+}
+@media (1280px <= width < 1440px){
+  .hud__energie .meter{inline-size:72px}
 }
 /* lage schermen (liggende telefoon, 200% zoom): de HUD scrolt mee, alleen de tabbalk blijft staan */
 @media (height < 640px) and (width < 1024px){.hud{position:static}}

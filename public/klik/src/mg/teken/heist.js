@@ -22,14 +22,14 @@
   const B = 360, H = 640;
   const KOP = 72;
   const VLOER = 420;
-  const JIJ = { x: 112, h: 226 };
+  const JIJ = { x: 70, h: 226 };
   const HIJ = { x: 298, vloer: 404, h: 190 };
   const ZAAD_BEWAKER = 5101;
   // de gang: achterwand en hoe de wanden naar voren lopen
   const ACHTER = { x: 150, y: 190, b: 128, h: 140 };
   const KLUIS = { x: 214, y: 262, r: 50 };
   const CAMERA = { x: 44, y: 116 };
-  const DEUR = { p: [[62, 214], [104, 232], [104, 344], [62, 362]] };
+  const DEUR = { p: [[108, 222], [140, 236], [140, 326], [108, 340]] };
   const BALK = { x: 10, y: 424, b: 340, h: 38 };
   const TIJD = { x: 10, y: 463, b: 340, h: 4 };
   // vakken die per beeld opnieuw komen (uit de buffer): de plek die oplicht
@@ -37,7 +37,7 @@
     kluis: { x: KLUIS.x - 70, y: KLUIS.y - 70, b: 140, h: 140 },
     bewaker: { x: HIJ.x - 62, y: HIJ.vloer - HIJ.h - 34, b: 124, h: HIJ.h + 44 },
     camera: { x: 0, y: KOP, b: 150, h: 160 },
-    deur: { x: 36, y: 196, b: 96, h: 186 }
+    deur: { x: 96, y: 204, b: 56, h: 150 }
   };
 
   // ---- beeld: het palet van deze scène ----
@@ -175,15 +175,15 @@
       g.globalAlpha = 0.18; vlak(g, [p[3], p[2], [p[2][0] + 80, VLOER + 8], [p[3][0] + 20, VLOER + 8]], '#F2D9A0'); g.globalAlpha = 1;
       // het silhouet van iemand in de deur
       g.fillStyle = '#1A1A1E';
-      g.beginPath(); g.arc(83, 252, 7, 0, Math.PI * 2); g.fill();
-      g.fillRect(75, 260, 16, 44); g.fillRect(77, 302, 5, 34); g.fillRect(85, 302, 5, 34);
+      g.beginPath(); g.arc(124, 256, 6, 0, Math.PI * 2); g.fill();
+      g.fillRect(117, 263, 14, 36); g.fillRect(119, 298, 4, 28); g.fillRect(125, 298, 4, 28);
       vlak(g, [p[0], [p[0][0] - 22, p[0][1] + 8], [p[3][0] - 22, p[3][1] - 4], p[3]], DEURK.s);
       return;
     }
     vlak(g, p, DEURK.b);
-    vlak(g, [[p[0][0] + 26, p[0][1] + 12], p[1], p[2], [p[3][0] + 26, p[3][1] - 12]], DEURK.s);
-    g.fillStyle = '#9AA4AA'; g.fillRect(96, 286, 4, 10);
-    vlak(g, [[p[0][0] + 8, p[0][1] + 20], [p[0][0] + 30, p[0][1] + 30], [p[0][0] + 30, p[0][1] + 60], [p[0][0] + 8, p[0][1] + 52]], dicht ? '#2A1F18' : '#7FA4B8');
+    vlak(g, [[p[0][0] + 22, p[0][1] + 10], p[1], p[2], [p[3][0] + 22, p[3][1] - 10]], DEURK.s);
+    g.fillStyle = '#9AA4AA'; g.fillRect(134, 282, 3, 8);
+    vlak(g, [[p[0][0] + 6, p[0][1] + 16], [p[0][0] + 24, p[0][1] + 24], [p[0][0] + 24, p[0][1] + 50], [p[0][0] + 6, p[0][1] + 44]], dicht ? '#2A1F18' : '#7FA4B8');
   }
 
   // de stapels geld bij je tas: n stapels
