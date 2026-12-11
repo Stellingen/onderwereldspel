@@ -96,7 +96,7 @@ function klussen() {
   gloed(t, 940, 420, 380, '#ff9a4a', .5, 'ev');
   t.pad({ f: '#1c1412' }, d`M790 250h280v200H790z`);
   let ov = '';
-  for (let y = 270; y < 430; y += 34) for (let x = 806; x < 1060; x += 30) if ((x * 7 + y * 3) % 5 < 2) ov += d`M${x} ${y}h14v20h-14z`;
+  for (let y = 270; y < 430; y += 34) for (let x = 806; x < 1060; x += 30) if ((x * 13 + y * 7) % 9 < 3) ov += d`M${x} ${y}h14v20h-14z`;
   t.pad({ f: '#ffbe72', o: .8 }, ov);
   t.pad({ f: '#4a3324' }, d`M790 450h280v80H790z`);
   t.pad({ f: '#0c0909' }, d`M846 530V350h5v180zM836 350h26l-4-10h-18z`);
@@ -139,7 +139,7 @@ function klussen() {
   t.pad({ f: 'none', s: '#000', so: .4, sw: 12, lc: 'round', lj: 'round', t: 'translate(22 -6)' }, kv);
   t.pad({ f: 'none', s: '#1a1c21', sw: 14, lc: 'round', lj: 'round' }, kv + d`M1208 624l24 2`);
   t.pad({ f: 'none', s: '#f0dcc0', sw: 3, lc: 'round', lj: 'round' }, d`M1203 614l-33-236q-4-32 18-42`);
-  t.pad({ f: 'none', s: '#ff9a4a', so: .8, sw: 2.5, lc: 'round' }, d`M1212 610l-32-232q-2-22 12-32q22-6 32 18`);
+  t.pad({ f: 'none', s: '#ff9a4a', so: .35, sw: 1.5, lc: 'round' }, d`M1212 610l-32-232`);
   t.pad({ f: '#0c0d10' }, d`M1226 342l8 10-6 4-8-10z`);
   t.pad({ f: '#000', o: .5 }, ellD(1222, 628, 40, 6));
   // container links, buizen rechts
@@ -158,13 +158,13 @@ function klussen() {
 function pixelstad() {
   const t = nieuw();
   t.vlak({ f: t.lin('lu', [[0, '#0a1418'], [1, '#050a0c']]) }, 0, 0, W, H);
-  const T = 66, ox = 980, oy = -30;
+  const T = 78, ox = 980, oy = -10;
   const p = (i, j, z = 0) => [ox + (i - j) * T, oy + (i + j) * T / 2 - z];
   // grond en wegen
   const r = rng(9);
   const weg = (i) => i % 4 === 0;
   let asfalt = '', streep = '';
-  const N = 12;
+  const N = 10;
   for (let i = -2; i < N; i++) for (let j = -2; j < N; j++) {
     if (!(weg(i) || weg(j))) continue;
     const [a, b] = p(i, j), [c, e] = p(i + 1, j), [f, g2] = p(i + 1, j + 1), [h, k] = p(i, j + 1);
@@ -350,7 +350,7 @@ function lidmaatschap() {
   let fles = '', hals = '', licht = '', plank = '';
   for (const y of [180, 300, 410]) {
     plank += d`M380 ${y}h1180v8H380z`;
-    for (let x = 400; x < 1540; x += r.int(26, 44)) {
+    for (let x = 400; x < 1540; x += r.int(34, 56)) {
       const h = r.int(50, 86), w = r.int(14, 22);
       fles += d`M${x} ${y}v${-h * .62}q0-10 ${w * .3}-14v${-h * .3}h${w * .4}v${h * .3}q${w * .3} 4 ${w * .3} 14v${h * .62}z`;
       licht += d`M${x + 3} ${y - 6}v${-h * .5}h3v${h * .5}z`;
@@ -417,9 +417,9 @@ function verhaal() {
   t.pad({ f: '#000', o: .55 }, ellD(sx + 190, gy + 4, 260, 14));
   t.pad({ f: '#09090c' }, ellD(sx + 40, gy - 38, 38, 38) + ellD(sx + 340, gy - 38, 38, 38));
   t.pad({ f: '#5a5258' }, ellD(sx + 40, gy - 38, 15, 15) + ellD(sx + 340, gy - 38, 15, 15));
-  const lak = t.lin('lk', [[0, '#5d6b78'], [.45, '#2b333c'], [1, '#121519']]);
+  const lak = t.lin('lk', [[0, '#a9b6bf'], [.35, '#5a6772'], [1, '#1a1f24']]);
   // achterkap (bol), treeplank, beenschild en voorspatbord
-  t.pad({ f: lak }, d`M${sx + 180} 556q-8-70 50-84h130q56 6 58 64l-6 20zM${sx + 70} 556l10-30h110v30zM${sx + 70} 540q-30-80 6-180l20-56h22l-10 60q-16 90 4 176zM${sx - 8} 552q10-56 50-58q40 2 52 52z`);
+  t.pad({ f: lak }, d`M${sx + 180} 556q-8-70 50-84h130q56 6 58 64l-6 20zM${sx + 60} 556l10-30h120v30zM${sx + 56} 548q-34-90 14-190l26-56h26l-12 64q-12 90 30 176zM${sx - 8} 552q10-56 50-58q40 2 52 52z`);
   // zadel en rek
   t.pad({ f: '#121216' }, d`M${sx + 200} 470q80-22 170-4l-4 12q-80-12-164 4z`);
   t.pad({ f: 'none', s: '#0c0c0f', sw: 6 }, d`M${sx + 360} 468v-28h50`);
@@ -456,7 +456,8 @@ function hulp() {
   // huizen in de verte
   t.pad({ f: '#111820' }, d`M0 470V180h160v-40h120v80h200v-60h180v310zM1300 470V160h140v-30h160v340z`);
   let hw = '';
-  for (let y = 200; y < 440; y += 46) for (let x = 20; x < 1600; x += 44) if ((x < 760 || x > 1300) && (x * 3 + y) % 11 < 3) hw += d`M${x} ${y}h18v26h-18z`;
+  const rh = rng(4);
+  for (let y = 200; y < 440; y += 46) for (let x = 20; x < 1600; x += 44) if ((x < 760 || x > 1300) && rh() < .22) hw += d`M${x} ${y}h18v26h-18z`;
   t.pad({ f: '#f2b45c', o: .55 }, hw);
   // stoep
   t.pad({ f: t.lin('st', [[0, '#202a32'], [1, '#07090c']]) }, d`M0 470H${W}V${H}H0z`);

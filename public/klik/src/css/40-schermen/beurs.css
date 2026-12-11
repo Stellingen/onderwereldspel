@@ -19,8 +19,8 @@
 
 /* ---------- filter en lijst ---------- */
 .beurs-lijstkop{margin:0}
-.beurs-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));inline-size:100%}
-.beurs-filter button{padding:0 6px}
+.beurs-filter{display:grid;grid-template-columns:repeat(4,auto);inline-size:100%}
+.beurs-filter button{padding:0 6px;white-space:nowrap}
 .fonds-lijst{border-radius:var(--r-l)}
 .meme .fonds-lijst{margin-block-start:var(--s-2);box-shadow:none}
 .fonds-rij{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:var(--s-3);cursor:pointer;transition:transform var(--d-druk) var(--e-std)}

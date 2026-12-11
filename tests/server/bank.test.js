@@ -19,6 +19,7 @@ const { maakDb } = require('../../server/db/pool');
 const { maakLog } = require('../../server/log');
 const fouten = require('../../server/mw/fouten');
 const { tijdelijkeDb, SOCKET, GEBRUIKER } = require('../hulp/omgeving');
+const { geefLid } = require('../hulp/lid');
 const bank = require('../../server/routes/bank');
 const opdracht = require('../../server/lib/opdracht');
 const tegoed = require('../../server/lib/tegoed');
@@ -43,6 +44,7 @@ async function account({ rang = 3, tier = 'gratis', bank: wit = 0, zwart = 0 } =
   const r = await db.q('INSERT INTO accounts SET ?', [{ naam, naam_klein: naam, straatnaam: naam.slice(0, 16), straatnaam_sleutel: naam,
     ww_hash: 'x', geboren: '2000-03-01', voorwaarden_versie: 1, tier: TIER[tier], gemaakt_op: new Date(klok - 7 * DAG) }]);
   const id = r.insertId;
+  await geefLid(db, id, TIER[tier]);                      // lidmaatschap uit lid_periode (lib/lid.js)
   const token = crypto.randomBytes(32).toString('base64url');
   const sid = crypto.createHash('sha256').update(token).digest();
   await db.q(`INSERT INTO sessies (id, account_id, soort, gemaakt_op, verloopt_op, gezien_op)

@@ -118,7 +118,7 @@ test('Jij: zoeken vindt ook wat dicht is, / en Enter werken', async () => {
     await page.waitForSelector('.jij-inhoud .leeg');
     assert.match(await page.textContent('.jij-inhoud .leeg'), /Niets gevonden met “xyzzy”/);
     await page.fill('#jij-zoek', 'ranglijst');
-    await page.waitForFunction(() => document.querySelector('.jij-inhoud .jij-rij .rij__titel').textContent === 'Ranglijst');
+    await page.waitForFunction(() => (document.querySelector('.jij-inhoud .jij-rij .rij__titel') || {}).textContent === 'Ranglijst');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => location.pathname === '/game/jij/ranglijst');
     assert.deepEqual(fouten, []);

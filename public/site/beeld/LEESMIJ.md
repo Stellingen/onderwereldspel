@@ -64,11 +64,11 @@ Zie de tabel onderaan, door het script bijgewerkt (onverpakt en gzip).
 | `start-5-regen.svg` | 2374 | 928 | 794 | 25 |
 | `start-lagen.svg` | 91675 | 22724 | 17137 | 297 |
 | `start.svg` | 91084 | 22592 | 17092 | 287 |
-| `tab-casino.svg` | 5053 | 1403 | 1231 | 62 |
+| `tab-casino.svg` | 7300 | 1828 | 1593 | 76 |
 | `tab-families.svg` | 4261 | 1336 | 1196 | 55 |
-| `tab-hulp.svg` | 4002 | 1199 | 1070 | 66 |
-| `tab-klussen.svg` | 5454 | 1518 | 1320 | 80 |
+| `tab-hulp.svg` | 6318 | 1640 | 1410 | 78 |
+| `tab-klussen.svg` | 6391 | 1697 | 1457 | 89 |
 | `tab-lidmaatschap.svg` | 10179 | 2528 | 2107 | 61 |
-| `tab-pixelstad.svg` | 29351 | 7961 | 6247 | 147 |
+| `tab-pixelstad.svg` | 22683 | 5920 | 4620 | 125 |
 | `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
-| `tab-verhaal.svg` | 6423 | 1657 | 1466 | 78 |
+| `tab-verhaal.svg` | 6892 | 1799 | 1595 | 84 |

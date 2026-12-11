@@ -26,6 +26,7 @@ import { maakSpeler } from './proef/speler.js';
 import { maakInvoer } from './invoer/invoer.js';
 import { maakKnoppen } from './invoer/knoppen.js';
 import { maakCamera } from './camera/camera.js';
+import { maakMensen } from './wezens/mensen.js';
 
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -102,6 +103,7 @@ export async function start() {
   const knoppenUI = maakKnoppen(laag, aanraak);
   const invoer = maakInvoer({ canvas, laag, lus, inst, aanraak, knoppenUI });
   const cam = maakCamera({ bots, hoogteOp, inst, bus, aanraak });
+  await maakMensen({ scene, mat, U, sp, cam, systemen, meten, stand, vloer, Q });   // E3: je eigen personage en de menigte
   const opslag = maakOpslag({ lees: () => ({ pos: { x: +sp.nu.x.toFixed(2), y: +sp.nu.y.toFixed(2), z: +sp.nu.z.toFixed(2), ry: +sp.ry.toFixed(3), deel: metStraat ? 'proef' : 'ams', binnen: null }, cam: cam.huidige }) });
   const richtstip = document.createElement('div'); richtstip.className = 's2-richtstip'; richtstip.hidden = true; laag.appendChild(richtstip);
   const pauzeEl = document.createElement('div'); pauzeEl.className = 's2-pauze'; pauzeEl.hidden = true; pauzeEl.dataset.knop = 'verder';

@@ -20,7 +20,8 @@
 .rl.is-wielgroot .rl__wiel{transform:translate(calc(50vw - var(--rl-wiel) / 2 - var(--s-4)),86px) scale(1)}
 .rl__sluier{position:absolute;z-index:var(--stapel-sluier);inset:0;background:rgb(4 10 7 / .78);opacity:0;pointer-events:none;transition:opacity var(--d-mid) linear}
 .rl.is-wielgroot .rl__sluier{opacity:1;pointer-events:auto}
-.rl__bal{position:absolute;inset:calc(100% + 14px) 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+.rl__bal{position:absolute;inset:calc(100% + 14px) 24px auto;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 16px 12px;
+  border-radius:var(--r-l);background:rgb(14 8 11 / .92);box-shadow:0 0 0 1px rgb(233 185 73 / .4),5px 7px 0 rgb(0 0 0 / .35);
   animation:rl-op var(--d-nadruk) var(--e-uit)}
 .rl__uitgetal{display:grid;place-items:center;inline-size:64px;block-size:64px;border-radius:50%;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);
   color:#F4EFE3;box-shadow:inset 0 -4px 0 rgb(0 0 0 / .3),0 0 0 3px #E9B949,4px 5px 0 rgb(0 0 0 / .4)}

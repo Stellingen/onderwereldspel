@@ -382,7 +382,8 @@ function brug() {
   t.pad({ f: '#6b7899', o: .75 }, d`M140 1046h440v4H140z`);
   t.pad({ f: '#ffb35a', o: .45 }, d`M180 1076h340v3H180z`);
   // grote lantaarnpaal vooraan rechts (diepte)
-  t.cirkel({ f: t.rad('l4-k', [[0, '#fff4d2', .95], [.12, '#ffd690', .7], [.4, '#ffae55', .22], [1, '#ff9a40', 0]]) }, 2245, 600, 230);
+  t.cirkel({ f: t.rad('l4-h', [[0, '#ffb15a', .28], [.4, '#ff9440', .1], [1, '#ff8a30', 0]]) }, 2245, 640, 520);
+  t.cirkel({ f: t.rad('l4-k', [[0, '#fff4d2', .95], [.12, '#ffd690', .7], [.4, '#ffae55', .22], [1, '#ff9a40', 0]]) }, 2245, 640, 260);
   t.pad({ f: '#07080c' }, d`M2232 1200V700h26v500zM2222 700h46l-6-20h-34zM2210 596h70l-20-24h-30zM2241 572h8v-20h-8z`);
   t.pad({ f: '#ffeec2' }, d`M2216 598h58l-12 80h-34z`);
   t.pad({ f: '#07080c' }, d`M2243 598h4v80h-4zM2206 676h78v6h-78z`);

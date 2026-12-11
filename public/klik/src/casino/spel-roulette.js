@@ -667,8 +667,10 @@
       const r = ronde, n = r.zicht.getal;
       fase = 'uitslag';
       el.rl.setAttribute('data-fase', 'uitslag');
-      laatste.unshift(n); laatste.length = Math.min(laatste.length, 12);
-      if (!hervat) { vk.laatste = laatste.slice(); schil.bewaar(); }
+      if (vk.laatsteId !== r.ronde_id) {
+        laatste.unshift(n); laatste.length = Math.min(laatste.length, 12);
+        vk.laatste = laatste.slice(); vk.laatsteId = r.ronde_id; schil.bewaar();
+      }
       tekenLaatste();
       // tafel: het getal en de vakken die raak zijn
       const vak = vakVan.get('nummer:' + n);

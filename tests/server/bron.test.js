@@ -14,6 +14,7 @@ const MIS = require('../../gedeeld/regels/misdaden');
 const M = require('../../server/db/migreer');
 const { maakDb } = require('../../server/db/pool');
 const { tijdelijkeDb, SOCKET, GEBRUIKER } = require('../hulp/omgeving');
+const { geefLid } = require('../hulp/lid');
 const opdracht = require('../../server/lib/opdracht');
 const tegoed = require('../../server/lib/tegoed');
 const bron = require('../../server/lib/bron');
@@ -168,6 +169,7 @@ async function account(tier = 0, gemaakt = new Date(Date.now() - 3 * 24 * 3600 *
   const naam = `br_${nr}_${crypto.randomBytes(2).toString('hex')}`;
   const r = await db.q('INSERT INTO accounts SET ?', [{ naam, naam_klein: naam, straatnaam: naam.slice(0, 16), straatnaam_sleutel: naam,
     ww_hash: 'x', geboren: '2000-03-01', voorwaarden_versie: 1, tier, gemaakt_op: gemaakt }]);
+  await geefLid(db, r.insertId, tier);                    // lidmaatschap uit lid_periode (lib/lid.js)
   return r.insertId;
 }
 const doe = (id, nu, fn) => opdracht.voer(db, { accountId: id, sleutel: ulid(), route: 'test/bron', verzoek: { r: Math.random() }, nu }, fn);

@@ -187,11 +187,14 @@
   }
   const niv = (A, n) => A.romp[NIV.indexOf(n)];
   // Halve breedte van een been (t: 0 heup, 1 knie, 2 enkel) zonder stof.
+  // Halve breedte van het blote been, als het lichaam van de tekenlijst (zonder de ruimte van de broek).
   function beenHalf(A, t) {
-    const hp = niv(A, 'heup'), lw = A.lw * (A.fig === 'v' ? 0.95 : 1);
-    const h0 = A.kant === 'zij' ? (hp.r[0] - hp.l[0]) * 0.42 : (hp.r[0] - hp.l[0]) * 0.265;
+    const hp = niv(A, 'heup'), L = A.beenL || A.lw * (A.fig === 'v' ? 0.95 : 1);
     const zh = Math.sqrt(A.zone.heup || 1);
-    const P = [[0, h0], [0.45, 13.2 * zh], [1, 9.2 * lw], [1.3, 10 * lw], [1.75, 7.4 * lw], [2, 5.8 * lw], [2.2, 5.8 * lw]];
+    const h0 = A.kant === 'zij' ? 13.4 * zh : (A.HW ? A.HW * 0.5 + 0.6 : (hp.r[0] - hp.l[0]) * 0.265);
+    const P = A.kant === 'zij'
+      ? [[0, h0], [0.35, 11.6 * L], [0.8, 9.6 * L], [1, 8.6 * L], [1.3, 9.2 * L], [1.75, 6.8 * L], [2, 5.8 * L], [2.2, 5.8 * L]]
+      : [[0, h0], [0.3, 12.4 * zh], [0.8, 9.6 * L], [1, 8.4 * L], [1.3, 8.8 * L], [1.75, 6.6 * L], [2, 5.4 * L], [2.2, 5.4 * L]];
     for (let i = 0; i < P.length - 1; i++) if (t <= P[i + 1][0]) return lerp(P[i][1], P[i + 1][1], klem((t - P[i][0]) / (P[i + 1][0] - P[i][0]), 0, 1));
     return P[P.length - 1][1];
   }
@@ -288,9 +291,12 @@
   }
 
   /* ================================================================ mouwen en armen ==== */
+  // Zelfde profiel als het lichaam van de tekenlijst (M3-04), zodat een mouw precies om de arm valt.
   function armProfiel(A, extra, van, tot) {
-    const L = 1.08 * A.lw * (A.fig === 'v' ? 0.95 : 1);
-    const basis = [[0, 10.4, 7.2], [0.3, 8.4, 7.9], [0.7, 6.9, 6.8], [1, 6.0, 5.8], [1.22, 6.9, 5.9], [1.55, 5.8, 5.0], [2, 4.7, 4.4], [2.2, 4.7, 4.4]];
+    const L = A.armL || 1.08 * A.lw * (A.fig === 'v' ? 0.95 : 1);
+    const basis = A.kant === 'zij'
+      ? [[0, 10, 9.6], [0.3, 7.8, 8.6], [0.7, 6.6, 7.2], [1, 5.8, 5.6], [1.25, 6.8, 6.2], [1.6, 5.6, 5.0], [2, 4.2, 4.4], [2.2, 4.2, 4.4]]
+      : [[0, 10.6, 7.4], [0.3, 8.6, 8.2], [0.7, 7.1, 7.1], [1, 5.9, 5.6], [1.22, 7.1, 6.1], [1.55, 6.0, 5.1], [2, 4.5, 4.1], [2.2, 4.5, 4.1]];
     const opS = (s) => {
       for (let i = 0; i < basis.length - 1; i++) {
         const [s0, a0, b0] = basis[i], [s1, a1, b1] = basis[i + 1];

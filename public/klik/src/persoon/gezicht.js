@@ -110,15 +110,15 @@
     // vormschaduw: oogkassen, slaap, onder het jukbeen, de kaak rechts; licht op voorhoofd, jukbeen links en kin
     inn.push(F(el(ex - G.oa - 0.2, G.oy - 1.4, 5.4, 3.6), sk.s, 0.24), F(el(ex + G.oa + 0.4, G.oy - 1.4, 5.6, 3.8), sk.s, 0.34));
     inn.push(F(el(-5.4, -16.5, 8.6, 4.6), sk.h, 0.4));
-    inn.push(F(el(ex - G.oa - 2.4, G.oy + 5.2 + om.jby * 0.25, 3.4, 2.4), sk.h, 0.36));
+    if (!laag) inn.push(F(el(ex - G.oa - 2.4, G.oy + 5.2 + om.jby * 0.25, 3.4, 2.4), sk.h, 0.36));
     const jbd = pad(H).M(G.B - 0.4, om.jby + 3).Q(ex + G.oa + 2.6, G.oy + 6.4 + om.jby * 0.3, ex + G.oa + 0.6, G.oy + 11.5)
       .Q(ex + G.oa + 4.2, G.oy + 13.5, om.wang - 0.8, G.oy + 15.5).Z().d;
     inn.push(F(jbd, sk.s, g.jukbeen === 'hoog' ? 0.5 : g.jukbeen === 'vlak' ? 0.16 : 0.32));
-    if (g.jukbeen === 'hoog') inn.push(F(pad(H).M(-G.B + 0.6, om.jby + 3).Q(ex - G.oa - 2.2, G.oy + 6.6 + om.jby * 0.3, ex - G.oa - 0.4, G.oy + 11.2).Q(ex - G.oa - 3.8, G.oy + 12.6, -om.wang + 1, G.oy + 14).Z().d, sk.s, 0.22));
-    inn.push(F(pad(H).M(G.B * 0.95, -16).Q(G.B - 3, -6, G.B, -2).L(G.B + 2, -14).Z().d, sk.s, 0.3));
+    if (g.jukbeen === 'hoog' && !laag) inn.push(F(pad(H).M(-G.B + 0.6, om.jby + 3).Q(ex - G.oa - 2.2, G.oy + 6.6 + om.jby * 0.3, ex - G.oa - 0.4, G.oy + 11.2).Q(ex - G.oa - 3.8, G.oy + 12.6, -om.wang + 1, G.oy + 14).Z().d, sk.s, 0.22));
+    if (!laag) inn.push(F(pad(H).M(G.B * 0.95, -16).Q(G.B - 3, -6, G.B, -2).L(G.B + 2, -14).Z().d, sk.s, 0.3));
     // kaak: de schaduwzijde rechts loopt door tot onder de kin (vorm uit de schaduwband, geen lijn)
     inn.push(F(pad(H).M(om.wang + 0.5, 3).Q(om.jx - 2.6, om.jy - 1, om.kinW - 0.5, G.kinY - 3.4).L(om.kinW + 1.5, G.kinY).L(om.jx + 2, om.jy + 2).Z().d, sk.s, 0.3));
-    inn.push(F(el(mx - 1, G.kinY - 3.4, 3.4, 1.9), sk.h, 0.32));
+    if (!laag) inn.push(F(el(mx - 1, G.kinY - 3.4, 3.4, 1.9), sk.h, 0.32));
     // glans: puntjes op voorhoofd en jukbeen (35%), neusrug apart bij de neus
     if (mid) inn.push(F(el(-6.5, -19.4, 2.6, 1), sk.gl, 0.3), F(el(ex - G.oa - 3.2, G.oy + 4.6, 1.3, 0.7), sk.gl, 0.22));
     // blos (make-up of blij): radiaal op lichte huid; op donkere huid een warme band langs de jukbeenschaduw
@@ -183,7 +183,7 @@
       const X = (u) => x + sg * u * s;
       const o = [[x, top + 1], [X(2.6 + uit * 0.5), top - 0.9], [X(4.6 + uit), top + 1.4], [X(5 + uit), top + h * 0.38], [X(4 + uit * 0.85), top + h * 0.7],
         [X(2.6 + uit * 0.6), bot - 0.4], [X(1.1), bot + 0.6], [x - sg * 0.6, bot - 1.2]];
-      const inn = [
+      const inn = laag ? [F(el2(H, X(1.9 + uit * 0.3), top + h * 0.5, 1.4 * s, h * 0.26), sk.d, 0.55)] : [
         // binnenrand van de helix en de schelp (in de schaduw), de lel iets lichter
         S(pad(H).M(X(1.4), top + 1.4).Q(X(4 + uit * 0.8), top + 0.6, X(3.6 + uit * 0.8), top + h * 0.45).Q(X(3 + uit * 0.6), top + h * 0.75, X(1.7), bot - 2.4).d, sk.d, laag ? 1.2 : 0.95, 0.75),
         F(el2(H, X(1.9 + uit * 0.3), top + h * 0.48, 1.2 * s, h * 0.22), sk.d, 0.5),
@@ -354,7 +354,7 @@
     V.vlak('gezicht', zij, sk.s, laag ? 0.5 : 0.42);
     // licht op de rug (kort, alleen het onderste stuk) en de punt
     if (mid) V.vlak('gezicht', pad(H).M(nx - brug * 0.5, lerp(top, ny, 0.4) + hk * 0.6).Q(nx - brug * 0.7 + hk * 0.4, lerp(top, ny, 0.7), nx - punt * 0.5, ny - 3).Q(nx - 0.1, lerp(top, ny, 0.65), nx - brug * 0.5, lerp(top, ny, 0.4) + hk * 0.6).Z().d, sk.h, 0.5);
-    V.vlak('gezicht', ellips(...H(nx - punt * 0.25, ny - 2.2), punt * 0.6, punt * 0.5), sk.h, 0.45);
+    if (!laag) V.vlak('gezicht', ellips(...H(nx - punt * 0.25, ny - 2.2), punt * 0.6, punt * 0.5), sk.h, 0.45);
     if (mid) V.vlak('gezicht', ellips(...H(nx - punt * 0.3, ny - 2.6), punt * 0.22, punt * 0.18), sk.gl, 0.4);
     if (hk && mid) V.vlak('gezicht', ellips(...H(nx - 0.1, lerp(top, ny, 0.42)), 0.8, 1.5), sk.h, 0.45);
     // onderkant: de bal van de punt, vleugels, neusgaten, en de slagschaduw naar rechtsonder
@@ -364,7 +364,7 @@
     V.lijn('gezicht', nbd, sk.l, laag ? 1.15 : 0.85, laag ? 0.7 : 0.7);
     const gat = t === 'stomp' ? 1.5 : t === 'breed' ? 1.25 : t === 'haak' || t === 'lang' ? 0.75 : 1;
     V.vlak('gezicht', ellips(...H(nx - nb * 0.45, ny + 0.05), nb * 0.25 * gat, 0.55 * gat) + ellips(...H(nx + nb * 0.45, ny + 0.05), nb * 0.23 * gat, 0.5 * gat), sk.d, 0.7);
-    V.vlak('gezicht', pad(H).M(nx - 0.4, ny + 1.1).Q(nx + nb * 0.6, ny + 3.2, nx + nb + 1.8, ny + 1).Q(nx + nb * 0.4, ny + 1.7, nx - 0.4, ny + 1.1).Z().d, sk.s, 0.45);
+    if (!laag) V.vlak('gezicht', pad(H).M(nx - 0.4, ny + 1.1).Q(nx + nb * 0.6, ny + 3.2, nx + nb + 1.8, ny + 1).Q(nx + nb * 0.4, ny + 1.7, nx - 0.4, ny + 1.1).Z().d, sk.s, 0.45);
     if (mid) for (const sg of [-1, 1]) V.lijn('gezicht', pad(H).M(nx + sg * (nb - 0.5), ny - 3.4).Q(nx + sg * (nb + 0.7), ny - 2.1, nx + sg * (nb - 0.1), ny - 0.5).d, sg > 0 ? sk.d : sk.s, 0.7, 0.6);
     // gootje boven de lip
     if (mid) V.vlak('gezicht', pad(H).M(G.mx - 0.9, ny + 1.6).L(G.mx - 0.6, G.my - 2.2).L(G.mx + 0.7, G.my - 2.2).L(G.mx + 0.9, ny + 1.6).Z().d, sk.s, 0.2);

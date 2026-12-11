@@ -6,8 +6,8 @@
  *   Snit.familie(snit)                 → naam van de familie of null
  *   Snit.teken(V, A, stuk, c)          → tekent één stuk uit `spec.stukken` (false als de snit onbekend is)
  *   Snit.ankers(k, kant)               → de ankerpunten van het lichaam voor een aanzicht (zie hieronder)
- *   Snit.Z                             → voorstel voor de z-tabel per aanzicht (voor, zij, achter), met de lagen die de
- *                                        kleding gebruikt; de tekenlijst is eigenaar van de echte tabel
+ *   Snit.Z_EXTRA                       → lagen die de kleding gebruikt en die in de z-tabel van de tekenlijst moeten
+ *   Snit.verzamel(kant, lod, Z)        → kleine verzamelaar met dezelfde vormen als de tekenlijst (tests, contactvel)
  *
  * V  = de verzamelaar van de tekenlijst: V.vorm(laag, d, tonen, o), V.vlak(laag, d, kleur, a, deel), V.lijn(...), V.lod (0..2)
  * c  = { kant, h: Persoon._hulp, huid: tonen van de huid, stukken: alle stukken van de spec, capuchon: bool }
@@ -53,27 +53,32 @@
     return true;
   }
 
-  /* ---------------------------------------------------------------- z-tabel (voorstel) ----
-     Voor: de bestaande tabel plus `riem` (band en riem over een ingestopt bovenstuk) en `kraag-achter` (capuchon en kraag
-     achter de nek). Zij: arm en been aan de verre kant onder de romp. Achter: kraag en capuchon over de rug, haar erover. */
-  const Z = {
-    voor: {
-      grond: 0, 'hoed-achter': 10, 'haar-achter': 15, 'kraag-achter': 16, benen: 30, romp: 34, schoenen: 40, broek: 44, nek: 50,
-      bovenlijf: 54, riem: 55, armen: 56, mouwen: 60, jas: 66, jasmouwen: 68, handen: 72, pols: 74, oren: 78, hoofd: 80,
-      baard: 82, gezicht: 84, mond: 85, snor: 85.5, kraag: 86, 'baard-voor': 88, bril: 90, 'haar-voor': 92, hoofddeksel: 98,
-    },
-    zij: {
-      grond: 0, 'armen-ver': 6, 'mouwen-ver': 7, 'jasmouwen-ver': 8, 'handen-ver': 9, 'hoed-achter': 10, 'haar-achter': 15,
-      'kraag-achter': 16, 'benen-ver': 20, 'broek-ver': 22, benen: 30, romp: 34, schoenen: 40, broek: 44, nek: 50, bovenlijf: 54,
-      riem: 55, jas: 66, kraag: 67, armen: 70, mouwen: 71, jasmouwen: 72, handen: 74, pols: 75, oren: 78, hoofd: 80, baard: 82,
-      gezicht: 84, mond: 85, snor: 85.5, 'baard-voor': 88, bril: 90, 'haar-voor': 92, hoofddeksel: 98,
-    },
-    achter: {
-      grond: 0, gezicht: 5, benen: 30, romp: 34, schoenen: 40, broek: 44, nek: 50, bovenlijf: 54, riem: 55, armen: 56, mouwen: 60,
-      jas: 66, jasmouwen: 68, handen: 72, pols: 74, oren: 76, hoofd: 78, 'kraag-achter': 79, kraag: 80, baard: 81,
-      'haar-achter': 90, 'haar-voor': 92, 'hoed-achter': 94, hoofddeksel: 98,
-    },
+  /* ---------------------------------------------------------------- z-tabel (aanvulling) ----
+     De tekenlijst is eigenaar van de z-tabel (Persoon.Z). De kleding gebruikt daarnaast deze lagen; ze moeten in Persoon.Z
+     komen (tot dan vult `verzamel` ze aan): `riem` (band en riem over een ingestopt bovenstuk), `kraag-achter` (capuchon en kraag
+     achter de nek), `benen-ver` (bloot ver been onder rok of korte broek). */
+  const Z_EXTRA = {
+    voor: { 'kraag-achter': 16, 'benen-ver': 25, riem: 55 },
+    zij: { 'kraag-achter': 16, 'benen-ver': 11, riem: 55 },
+    achter: { 'kraag-achter': 79, 'benen-ver': 25, riem: 55 },
   };
+  // Tabel zonder tekenlijst (alleen voor tests): de lagen van M3-04 die de kleding gebruikt.
+  const Z_LOS = {
+    voor: { grond: 0, 'hoed-achter': 10, 'haar-achter': 15, 'armen-ver': 20, 'mouwen-ver': 21, 'jasmouwen-ver': 22, 'handen-ver': 23, 'broek-ver': 27,
+      benen: 30, romp: 34, schoenen: 40, broek: 44, nek: 50, bovenlijf: 54, armen: 56, mouwen: 60, jas: 66, jasmouwen: 68, handen: 72, hoofd: 80, kraag: 86,
+      'haar-voor': 92, hoofddeksel: 98 },
+    zij: { grond: 0, 'armen-ver': 4, 'mouwen-ver': 5, 'jasmouwen-ver': 6, 'handen-ver': 7, 'broek-ver': 12, 'haar-achter': 15, 'hoed-achter': 16,
+      benen: 30, schoenen: 40, broek: 44, nek: 50, bovenlijf: 54, jas: 62, kraag: 64, armen: 70, mouwen: 71, jasmouwen: 72, handen: 74, hoofd: 80,
+      'haar-voor': 92, hoofddeksel: 98 },
+    achter: { grond: 0, 'armen-ver': 20, 'mouwen-ver': 21, 'jasmouwen-ver': 22, 'broek-ver': 27, benen: 30, schoenen: 40, broek: 44, nek: 50,
+      bovenlijf: 54, armen: 56, mouwen: 60, jas: 66, jasmouwen: 68, handen: 72, kraag: 78, hoofd: 80, 'haar-voor': 90, 'haar-achter': 91,
+      'hoed-achter': 96, hoofddeksel: 98 },
+  };
+  function zTabel(kant, basis) {
+    const b = basis && basis[kant] ? basis[kant] : Z_LOS[kant] || Z_LOS.voor;
+    return Object.assign({}, b, Z_EXTRA[kant] || {});
+  }
+  const Z = { voor: zTabel('voor'), zij: zTabel('zij'), achter: zTabel('achter') };
 
   /* ---------------------------------------------------------------- ankers ---- */
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -260,13 +265,13 @@
   }
 
   // Een eenvoudige verzamelaar met dezelfde vormen als die van de tekenlijst (voor tests en het contactvel).
-  function verzamel(kant, lod) {
-    const Zk = Z[kant] || Z.voor;
+  function verzamel(kant, lod, zBasis) {
+    const Zk = zTabel(kant, zBasis);
     const V = { items: [], lod, kant };
     V.zet = (laag, it, deel) => {
       it.laag = laag; if (deel) it.deel = deel;
       if (it.t === 'v' && lod === 0) { it.hx = 0; it.hy = 0; it.rw = 0; it.gl = false; }
-      it.z = Zk[laag]; V.items.push(it); return it;
+      it.z = Zk[laag] != null ? Zk[laag] : NaN; V.items.push(it); return it;
     };
     V.vorm = (laag, d, kl, o) => {
       o = o || {};
@@ -282,7 +287,7 @@
     return V;
   }
 
-  const Snit = { zet, familie, teken, tekenAlles, verzamel, ankers, ankersUitKader, ankersUitAnker, kader, Z, FAMILIES, PER_SNIT, laad };
+  const Snit = { zet, familie, teken, tekenAlles, verzamel, ankers, ankersUitKader, ankersUitAnker, kader, Z, Z_EXTRA, zTabel, FAMILIES, PER_SNIT, laad };
   if (NODE) module.exports = Snit;
   else { const P = (wortel.OW = wortel.OW || {}).Persoon = wortel.OW.Persoon || {}; P.Snit = Object.assign(P.Snit || {}, Snit); }
 }(typeof globalThis !== 'undefined' ? globalThis : this));
