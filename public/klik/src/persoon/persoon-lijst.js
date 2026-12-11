@@ -669,7 +669,7 @@
       }
       if (van === 0) {
         // licht op de bovenarm aan de lichtkant; leer: korte harde glansstreep (30% van de lengte)
-        const ba = langs(J, 0.32); inn.push(F(ellips(ba.x - 3.2, ba.y, 3.2, 9.5), T.h, zijde < 0 ? 0.4 : 0.22));
+        const ba = langs(J, 0.32); inn.push(RG(ba.x - 3, ba.y - 1, 9, T.h, zijde < 0 ? 0.45 : 0.22));
         if (leer) { const g0 = langs(J, 0.16), g1 = langs(J, 0.6); inn.push(S(glad([[g0.x - 2.8, g0.y], [g1.x - 3.6, g1.y]]), mix(T.h, '#ffffff', 0.55), 1.7, 0.6)); }
         if (hoog && soort !== 'kort') { const n0 = langs(J, 0.1), n1 = langs(J, 1.9); inn.push(S(glad([[n0.x + zijde * 1.5, n0.y], [el.x + zijde * 2.6, el.y], [n1.x + zijde * 1.2, n1.y]]), T.s, 0.5, 0.4)); }  // naad
       } else if (leer) { const g0 = langs(J, 1.15), g1 = langs(J, 1.5); inn.push(S(glad([[g0.x - 2, g0.y - 1.5], [g1.x - 2.4, g1.y - 1.5]]), mix(T.h, '#ffffff', 0.5), 1.4, 0.5)); }
@@ -780,7 +780,7 @@
         const by = k.yS + 27;
         inn.push(F(wp().M(cx - k.CW + 6, by + 2).Q(cx - 8, by + 7, cx - 1, by + 4.5).L(cx - 1, by + 6.5).Q(cx - 9, by + 9.5, cx - k.CW + 6, by + 4).Z().d, T.s, 0.4));
         inn.push(F(wp().M(cx + 1, by + 4.5).Q(cx + 8, by + 7, cx + k.CW - 6, by + 2).L(cx + k.CW - 6, by + 4.5).Q(cx + 9, by + 9.5, cx + 1, by + 6.5).Z().d, T.s, 0.55));
-        inn.push(F(ellips(...w(cx - 11, by - 5), 8.6, 5.4), T.h, 0.36), F(ellips(...w(cx + 11, by - 5), 7.5, 5), T.h, 0.12));
+        inn.push(RG(...w(cx - 11, by - 5), 10, T.h, 0.42), RG(...w(cx + 11, by - 5), 8, T.h, 0.14));
       }
       // plooien vanuit de oksels naar de borst
       if (mid) for (const sg of [-1, 1]) plooi(inn, [w(cx + sg * (k.CW - 1), k.yS + 15), w(cx + sg * (k.CW - 6), k.yS + 20), w(cx + sg * (k.CW - 12), k.yS + 22)], T, 0.9, sg > 0 ? 0.55 : 0.4, sg < 0);
@@ -795,7 +795,7 @@
     } else {
       // rug: schouderbladen, ruggengraat als zachte groef, en de trekplooi tussen de schouders
       for (const sg of [-1, 1]) inn.push(S(wp().M(cx + sg * 6, k.yS + 8).Q(cx + sg * 15, k.yS + 22, cx + sg * (k.CW - 4), k.yS + 30).d, T.s, 1, sg > 0 ? 0.5 : 0.35));
-      inn.push(F(ellips(...w(cx - 12, k.yS + 12), 9, 6), T.h, 0.35), S(glad([w(cx, k.yS + 4), w(cx + 0.4, k.yS + 30), w(cx, k.yH - 8)]), T.s, 0.9, 0.4));
+      inn.push(RG(...w(cx - 12, k.yS + 12), 11, T.h, 0.4), S(glad([w(cx, k.yS + 4), w(cx + 0.4, k.yS + 30), w(cx, k.yH - 8)]), T.s, 0.9, 0.4));
       inn.push(F(ellips(...w(cx + 1, k.yNek + 4), k.NW + 4, 3), T.s, 0.45));
     }
     // trekplooi van de hoge heup naar de borst (gewicht op één been) en plooien bij de zoom
@@ -851,7 +851,7 @@
         [cx + k.HW + 0.4 + l * 0.6, hem, 1]], R.slice(1, -1).reverse().map(([v, y]) => [cx + v, y]), [[cx + k.NW + 2.6, k.yNek - 6, 1], [cx, k.yNek - 7.4]]);
       const inn = [];
       for (const sg of [-1, 1]) plooi(inn, [w(cx + sg * 6, k.yS + 6), w(cx + sg * 15, k.yS + 20), w(cx + sg * (k.CW - 2), k.yS + 30)], T, 1.1, sg > 0 ? 0.55 : 0.4, sg < 0);
-      inn.push(F(ellips(...w(cx - 13, k.yS + 12), 10, 7), T.h, 0.35));
+      inn.push(RG(...w(cx - 13, k.yS + 12), 12, T.h, 0.4));
       if (band) inn.push(F(glad(W(k, [[cx - k.HW - 3, hem - band], [cx + k.HW + 3, hem - band], [cx + k.HW + 3, hem + 2], [cx - k.HW - 3, hem + 2]]), true), T.s, 0.5),
         S(glad(W(k, [[cx - k.HW - 3, hem - band], [cx + k.HW + 3, hem - band]])), T.d, 1, 0.6));
       if (hoog) inn.push(S(glad(W(k, [[cx, k.yNek - 6], [cx, hem - band]])), T.s, 0.6, 0.5));
@@ -869,7 +869,7 @@
       const d = glad(W(k, pts), true), inn = [];
       inn.push(F(ellips(...w(x(k.CW - 1), k.yS + 27), 4.4, 10), T.d, 0.42));
       // borst licht, plooien van de oksel, de taille die trekt
-      inn.push(F(ellips(...w(x(k.CW * 0.45), k.yS + 14), 8, 7), T.h, sg < 0 ? 0.38 : 0.12));
+      inn.push(RG(...w(x(k.CW * 0.45), k.yS + 14), 11, T.h, sg < 0 ? 0.45 : 0.14));
       if (mid) plooi(inn, [w(x(k.CW), k.yS + 15), w(x(k.CW - 6), k.yS + 21), w(x(k.CW - 11), k.yS + 23)], T, 1, sg > 0 ? 0.6 : 0.45, sg < 0);
       plooi(inn, [w(x(k.WW + 2), k.yS + 44), w(x(k.WW - 4), k.yS + 50), w(x(k.WW - 11), k.yS + 49)], T, 1.1, 0.55, mid);
       if (band) {

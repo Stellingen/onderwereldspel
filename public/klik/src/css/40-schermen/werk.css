@@ -11,7 +11,7 @@
 .sfeer::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
   background:linear-gradient(90deg,rgb(6 10 16 / .9) 0%,rgb(6 10 16 / .62) 46%,rgb(6 10 16 / 0) 76%)}
 .sfeer--huurmoord::after{/* beeld */background:linear-gradient(90deg,rgb(10 6 10 / .92) 0%,rgb(14 6 10 / .62) 48%,rgb(14 6 10 / 0) 78%)}
-.sfeer__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(34ch,68%);color:#F3F1EA}
+.sfeer__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(34ch,64%);color:#F3F1EA;text-shadow:0 1px 2px rgb(0 0 0 / .6)}
 .sfeer__tekst h1{/* beeld */font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F3F1EA}
 .sfeer__tekst h1:focus{outline:none}
 .sfeer__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
@@ -20,7 +20,7 @@
 .sfeer .chip{/* beeld */background:rgb(10 16 22 / .74);color:#E6EAEA;border-color:rgb(255 255 255 / .12)}
 .sfeer .chip--geld{/* beeld */color:#8EE3A8}
 .sfeer .chip--gezocht{/* beeld */color:#FF9A92}
-.sfeer__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:1%;inset-block-end:-6px;block-size:96%;inline-size:auto;
+.sfeer__pop{/* beeld */position:absolute;z-index:var(--stapel-basis);inset-inline-end:-4%;inset-block-end:-6px;block-size:88%;inline-size:auto;
   filter:drop-shadow(0 0 1px rgb(255 226 160 / .7)) drop-shadow(0 10px 12px rgb(0 0 0 / .55))}
 .sfeer--huurmoord .sfeer__pop{/* beeld */filter:drop-shadow(0 0 1px rgb(255 120 110 / .7)) drop-shadow(0 10px 12px rgb(0 0 0 / .6))}
 
@@ -243,7 +243,7 @@
   .sfeer__tekst{padding:var(--s-8);max-inline-size:46ch}
   .sfeer__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
   .sfeer__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
-  .sfeer__pop{inset-inline-end:7%}
+  .sfeer__pop{inset-inline-end:7%;block-size:96%;z-index:var(--stapel-boven)}
   .werk-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:var(--s-5)}
   .werk-baan{position:sticky;inset-block-start:var(--s-4)}
   .deal-buurten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

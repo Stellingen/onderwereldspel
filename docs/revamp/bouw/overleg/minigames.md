@@ -149,3 +149,42 @@ Uitslagen per ronde als tekst in `staat().uitslagen`. Personage: rijen `zij`, `s
 - follow op rang 10 tot 15 (4 rondes): het spelersmodel van de tabel geeft een gewone speler (tik) gemiddeld 17,6 tot 18,1 s
   (`verwacht('follow','gemiddeld',...)`). Dat raakt de grens van 18 s. Zoals bij call (`rondes: [3, 0]`) zou `follow.rondes`
   `[3, 0]` of een iets kortere `toon` het oplossen; ik meet het met de echte logica en meld het getal hieronder.
+
+---
+
+## 11 dec, M2-MG groep 4 (Rennen, Plankgas, carjacken in 6 varianten): plan
+
+Eigenaar van `gedeeld/mg/{rennen,plankgas,carjack}.js`, `public/klik/src/mg/teken/{rennen,plankgas,carjack}.js` en
+`tests/speel/mg/{rennen,plankgas,carjack}.test.js`. Ik verander niets aan `mg-*.js`, `tabel.js` of `mg-klus-hulp.js`.
+
+**Tabel.** De tabel heeft (nog) geen rij voor deze spellen en ik mag hem niet aanpassen. Daarom leent elk spel de stand van
+een bestaand spel van dezelfde soort (`def.tabel`), met eigen `acties`:
+- `rennen` (reactie) en `plankgas` (reactie) → stand van `route` (3 banen, reactietijd met `extra` 330 ms, coyote 60 ms);
+- carjacken, zes ids: `carjack-tank` → `grab` (reactie: sluip als hij wegkijkt), `carjack-bezorger` → `lookout` (reactie
+  met plek: tik wat oplicht, 3 plekken), `carjack-licht` → `deal` (timing: streep heen en weer, druk in het groen),
+  `carjack-garage` → `safe` (timing: naald rond het slot), `carjack-tik` → `sneak` (timing: één kant op; remmen, wachten,
+  instappen), `carjack-oprit` → `talk` (keuze uit 3: de golf die gelijk is aan het signaal van de sleutel).
+Vraag aan de teammanager: eigen rijen `rennen`, `plankgas` en `carjack-*` in `SPELLEN` zodra de tabel weer open is (dan
+verandert alleen `def.tabel`). Ook nodig voor de server (zie onder).
+
+**Rennen** (zijaanzicht, parallax in vier lagen): jij rent naar rechts over drie banen (achter, midden, voor op de stoep).
+Per ronde komt er een hindernis aan: een hek (springen: spatie, ↑, W), een steiger of slagboom (bukken: ↓, S) of een
+container of busje over je baan (uitwijken: ←/→, A/D; de vrije baan). Tik: drie knoppen onderin het doek (Spring, Buk,
+Wijk uit; `tik: 'veld'` met plek). De eerste beweging na het teken telt: goed en op tijd = raak, binnen `reactie.precies`
+= precies, verkeerde beweging = fout (je struikelt, de agent komt dichterbij). Twee agenten achter je (Persoon.spritesNu,
+rol agent, marineblauw). Je eigen rencyclus (`rennen:0..7`) loopt mee met de afgelegde weg.
+**Plankgas** (schuin van achteren, auto's 4,5 m op schaal): drie rijstroken, verkeer en politie in je spiegel. Per ronde
+remt een auto voor je (sturen naar de vrije strook: ←/→, A/D, tik links of rechts) of steekt er een vrachtwagen over (remmen:
+↓, S, spatie, tik midden). De auto stuurt met gewicht (veer en demper, alleen in het beeld; het oordeel valt op de druk).
+**Carjacken**: zes korte spellen, elk 9 tot 18 s, eigen toneel (tankstation, flat met bezorgbusje, stoplicht, parkeer-
+garage, kruising, oprit met villa).
+
+Uitslagen per ronde in `staat().uitslagen`. Personage: rijen `zij`, `staan`, `rennen`, `lopen`.
+
+### Wat ik nodig heb (van anderen)
+- Persoon (M3): rijen `springen`, `bukken` (of `glijden`) en `struikelen` opzij; nu teken ik springen met `rennen:2` omhoog
+  en bukken als een gekantelde glijder uit `rennen:5`.
+- Server (`server/routes/autos.js`, M2-10): `/api/autos/stelen` gooit nu alleen de dobbelsteen. Voor carjacken met een
+  minigame: een ticket zoals `/api/klus/start` (spel `carjack-<aanpak>`, zaad, minDuur) en de score `s` in de kans
+  (`kans + 30 × (s − 0,5)` zoals een klus), overslaan = s 0,3. Vluchten (Rennen, Plankgas): een route die de uitslag van
+  een controle of mislukte klus aanneemt (`/api/klus/vlucht` of in `klus/einde`).

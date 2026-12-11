@@ -1,0 +1,16 @@
+{
+  "id": "maker",
+  "pakket": "M3-06",
+  "titel": "Je personage",
+  "paden": ["/game/jij/maker"],
+  "bestanden": [
+    "public/klik/src/paginas/maker.js",
+    "public/klik/src/css/40-schermen/maker.css",
+    "public/klik/src/teksten/maker.js",
+    "server/routes/profiel.js"
+  ],
+  "test": "tests/speel/pagina-maker.test.js",
+  "verzoeken": ["GET /api/profiel", "POST /api/profiel/persoon", "GET /api/straatnaam"],
+  "h1": 1,
+  "hoofdknop": 1
+}

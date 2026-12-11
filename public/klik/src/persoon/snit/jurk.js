@@ -35,7 +35,8 @@
     const m = mat(stuk), T = tonen(h, stuk.c.c, m);
     const hp = K.niv(A, 'heup'), zoomY = (hp.l[1] + hp.r[1]) / 2 + P.lengte * knieAfstand(A);
     // blote benen onder de zoom (alleen als er geen broek onder zit)
-    if (!K.stukOp(c, 'broek') || P.jurk === undefined) K.huidBeen(V, A, c, Math.max(0.3, P.lengte * 0.7));
+    const onder = K.stukOp(c, 'broek');
+    if (!P.jurk || !onder || Snit.familie(onder.snit) !== 'broek') K.huidBeen(V, A, c, Math.max(0.3, P.lengte * 0.7));
     let d, kanten, hals;
     if (P.jurk) {
       if (K.jasMetMouw(c) === false) for (const sg of [-1, 1]) K.huidArm(V, A, A.arm[sg], c, 0.3);

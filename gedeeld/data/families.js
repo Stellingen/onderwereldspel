@@ -67,9 +67,9 @@
   });
 
   /*
-   * Extra eisen van de vier families met "(plus eisen)" (FEITEN §7.6). FEITEN en ontwerp 01 noemen ze niet; dit is een
-   * voorstel (pakket servergaten, 11 dec): eenvoudig, eerlijk, voor gratis spelers haalbaar rond de dag waarop ze de rang
-   * halen, en alleen wat de server zelf al bijhoudt. Lidmaatschap verandert niets aan een eis.
+   * Extra eisen van vier families (FEITEN §7.6, goedgekeurd door de eigenaar op 11 dec): eenvoudig, eerlijk, voor gratis
+   * spelers haalbaar rond de dag waarop ze de rang halen, en alleen wat de server zelf al bijhoudt. Lidmaatschap verandert
+   * niets aan een eis.
    *   klussen   zoveel klussen afgerond (klus_ticket, soort klus, status klaar)
    *   dagen     je account is minstens zoveel dagen oud (accounts.gemaakt_op)
    *   gewassen  in totaal minstens I × I(rT) aan wit geld uit witwassen ontvangen (witwas.uit), rT = rang van de familie

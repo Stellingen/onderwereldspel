@@ -22,9 +22,9 @@
   const TONEEL = { y: KOP, h: 236 };
   const VLOER = 292, LENGTE = 178, JIJ_X = 64, HIJ_X = 262;
   const PANEEL = { x: 300, y: 168, b: 26, h: 34 };
-  const VAKJES = { y: 314, h: 44 };
-  const TIJD = { x: 22, y: 366, b: 316, h: 6 };
-  const ONDER = { y: 304, h: H - 304 };               // vakjes, tijdbalk en blok
+  const VAKJES = { y: 310, h: 40 };
+  const TIJD = { x: 22, y: 360, b: 316, h: 5 };
+  const ONDER = { y: 300, h: H - 300 };               // vakjes, tijdbalk en blok
   const ZAAD_BEWAKER = 7310;
 
   const NACHT = { bg: '#0E161B', bgDiep: '#0A1115', vlak: '#152129', vlak2: '#1C2B35', vlak3: '#243642', lijnSterk: '#3A4F5C',

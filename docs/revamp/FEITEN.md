@@ -415,10 +415,13 @@ blijven. Bron: 01 §11 en de huidige `data.js`, met D94. Welke familie in welk s
 | lucchetti | De Kleermakers | advocaten en rechters: kans op seponeren | 7 |
 | gambrino | Het Grote Huis | de grootste naam: meer XP | 8 |
 | cupola | De Raad | de peetvaders: XP, inkomen, minder hitte | 9 |
-| schaduw | Het Schaduwcontract | huurmoorden | 7 (plus eisen) |
-| nachtwacht | De Nachtwacht | tipgevers bij de politie: minder hitte, lagere borg | 8 (plus eisen) |
-| tafel | De Ronde Tafel | schoon geld: inkomen | 10 (plus eisen) |
-| erven | De Twaalf Stoelen | XP, inkomen, kortere wachttijd | 11 (plus eisen) |
+| schaduw | Het Schaduwcontract | huurmoorden | 7, plus 250 klussen afgerond |
+| nachtwacht | De Nachtwacht | tipgevers bij de politie: minder hitte, lagere borg | 8, plus account minstens 10 dagen oud |
+| tafel | De Ronde Tafel | schoon geld: inkomen | 10, plus in totaal 1 × I(10) = € 137.858 witgewassen |
+| erven | De Twaalf Stoelen | XP, inkomen, kortere wachttijd | 11, plus account minstens 21 dagen oud en 1.000 klussen afgerond |
+
+De eisen (goedgekeurd door de eigenaar, 11 dec) gelden voor iedereen gelijk, lidmaatschap verandert er niets aan; ze staan in
+`gedeeld/data/families.js` (`EISEN`). Klussen = afgeronde klustickets; witgewassen = wit ontvangen uit witwassen.
 
 Effecten van families blijven binnen 01 §6.2: kans 0..3, buit hooguit +5%. Familierangen: Aspirant tot Baas (huidige
 `FAM_RANKS`). Het kledingmerk "Nachtwacht" heet Nachtuil (D87).
@@ -477,7 +480,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Prijs | `f × I(rang van het stuk)`, f = 0,02 / 0,06 / 0,16 / 0,45; Legendarisch alleen verdienen; afronden onder € 1.000 op € 10, daarboven twee cijfers | 06 §6.5 |
 | Kleurvariant | max(€ 50, 10% van de prijs) | 06 §6.5 |
 | Terugverkopen | 25%, binnen 15 minuten en zonder klus 100% | 06 §6.5 |
-| Wisselrooster | elke kleurvariant één keer per 28 dagen, voor iedereen gelijk; geen aftelklok | 06 §6.6 |
+| Wisselrooster | elke kleurvariant één keer per 28 dagen, voor iedereen gelijk; geen aftelklok, wel een rustige zin met de tijd tot de volgende etalage ("Nieuwe etalage over 22 uur 43 min", besluit eigenaar 11 dec) | 06 §6.6 |
 | Outfits bewaren | 2 / 4 / 6 | D43 |
 | Achtergronden (8) | Zakkenroller, Bokser, Croupier, Koerier, Markthandelaar, Boekhouder, Barkeeper, Student; na de eerste klus; 72 uur gratis wisselen, daarna 1 × I(r) eens per 30 dagen | 06 §7, D59 |
 | Kapper / kliniek / tatoeëerder | 0,02 × I(r) / 0,25 × I(r) / 0,05 × I(r) per stuk | 06 §5.4 |

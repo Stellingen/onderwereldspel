@@ -142,7 +142,7 @@ test('POST: Persoon.controle weigert ongeldige en niet te krijgen keuzes (422 me
     assert.ok(r.json.fouten.some(f => f.pad === pad || f.pad.startsWith(pad)), pad + ': ' + JSON.stringify(r.json.fouten));
   };
   await geval(Object.assign({}, persoon, { huid: 'h99' }), 'huid');
-  await geval(met(persoon, () => {}) && Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { kapsel: 'kuif' }) }), 'haar.kapsel');   // pakket 2: nog niet te krijgen
+  await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { kapsel: 'kuif' }) }), 'haar.kapsel');   // pakket 2: nog niet te krijgen
   await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { verf: 'blauw' }) }), 'haar.verf');
   await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { hoofdbedekking: { soort: 'hoofddoek', kleur: 'zwart' } }) }), 'haar.hoofdbedekking');
   await geval(Object.assign({}, persoon, { geld: 1e9 }), '');

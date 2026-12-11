@@ -218,7 +218,7 @@
       heeft: k => m.has(k)
     };
   }
-  const popCache = maakCache(16);
+  const popCache = maakCache(32);
   const miniCache = maakCache(220);
   const dpr = () => Math.min(2, Math.max(1, Math.round(w.devicePixelRatio || 1)));
   const naBeeld = fn => w.requestAnimationFrame(() => setTimeout(fn, 0));
@@ -310,6 +310,29 @@
       }
       st.warmSl = st.popSl;
     }
+    if (voorspel()) planRust();
+  }
+  // Wat de speler waarschijnlijk hierna kiest: elke tegel van de open tab die in beeld is, als pop in middelste detail.
+  // Een tik daarop hoeft de pop dan alleen nog neer te zetten. Eén per rustmoment, hooguit 20 per persoon.
+  function voorspel() {
+    if (st.voorVersie !== st.versie + '|' + st.tab + '|' + st.kant + st.zoom + houdingNu()) {
+      st.voorVersie = st.versie + '|' + st.tab + '|' + st.kant + st.zoom + houdingNu(); st.voorN = 0;
+      st.voorLijst = [...st.el.querySelectorAll(`[data-paneel="${st.tab}"] [data-groep]`)].filter(inBeeld).map(b => [b.getAttribute('data-groep'), b.getAttribute('data-w')]);
+    }
+    const mid = popOpties('midden');
+    while (st.voorN < 20 && st.voorLijst.length) {
+      const [g, s] = st.voorLijst.shift();
+      const v = echteWaarde(g, st.persoon, s);
+      if (v === undefined || (!KEUZES[g].aanUit && isAan(g, st.persoon, v))) continue;
+      const q = metKeuze(st.persoon, g, v);
+      if (!q) continue;
+      const spec = P().spec(q);
+      if (popCache.heeft(popSleutel(spec, mid))) continue;
+      popDoek(spec, mid);
+      st.voorN++;
+      return true;
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------- miniaturen
@@ -568,7 +591,7 @@
   }
 
   // een nieuwe persoon: in de geschiedenis, versie omhoog, pop tekenen, straks bewaren
-  function zetPersoon(nieuw, t0, { geenGeschiedenis } = {}) {
+  function zetPersoon(nieuw, t0, { geenGeschiedenis, direct } = {}) {
     if (!nieuw || P().sleutel(nieuw) === P().sleutel(st.persoon)) { werkBij(); return false; }
     if (!geenGeschiedenis) {
       st.terug.push(st.persoon);
@@ -581,7 +604,7 @@
     st.versie++;
     st.toon = null;
     werkBij();
-    planPop(t0 || performance.now());
+    if (direct) { st.meetPop = t0 || performance.now(); tekenPop(); } else planPop(t0 || performance.now());
     planBewaar();
     return true;
   }
@@ -616,7 +639,7 @@
     }
     if (vol) OW.melding(TK().kenmerkVol(P().KENMERK_MAX), 'info');
     const t0 = st.meetPop; st.meetPop = 0;
-    if (!zetPersoon(p, t0)) { tekenPop(); }
+    if (!zetPersoon(p, t0, { direct: true })) { st.meetPop = t0; tekenPop(); }
   }
 
   function verras(tab) {

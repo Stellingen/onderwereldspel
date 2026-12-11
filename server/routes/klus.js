@@ -84,6 +84,15 @@ function reken(k, sp, inv, worp) {
     training: sp.training || 0, hitte: sp.hitte || 0, gezondheid: sp.hp == null ? 100 : sp.hp,
     misOpRij: sp.misOpRij || 0, klusNr: sp.klusNr, s: inv.overslaan ? undefined : K.score(inv.s), overslaan: !!inv.overslaan
   };
+  // kleding (06 §6.8): het effect zoals het bij de klusstart was vastgelegd (sp.kleding = kast.eff); kans in punten,
+  // buit, XP en hitte in procenten. Geen lidmaatschap: dezelfde kast geeft iedereen hetzelfde.
+  const kl = sp.kleding || null;
+  if (kl) {
+    o.kleding = kl.kans || 0;
+    o.kledingBuit = Math.max(0, (kl.buit || 0) / 100);
+    o.kledingXp = Math.max(0, (kl.xp || 0) / 100);
+    o.kledingHeat = Math.max(0, (kl.heat || 0) / 100);
+  }
   const kans = K.kans(o);
   const gelukt = K.gelukt(o, worp());
   o.gelukt = gelukt;
@@ -176,7 +185,8 @@ async function afronden(o, st, rij, inv, worp) {
   const sp = await spelerVoor(o.c, id, k, o.tegoed);
   Object.assign(sp, {
     hitte: st.hitte.w, hp: st.hp.w, klusNr: begin.klusNr || await klusNummer(o.c, id),
-    misOpRij: await misOpRij(o.c, id), uitgerust: !!begin.uitgerust
+    misOpRij: await misOpRij(o.c, id), uitgerust: !!begin.uitgerust,
+    kleding: begin.kast ? begin.kast.eff : null              // vlucht (vl) en verhoor lezen _start.kast later ook
   });
   const r = reken(k, sp, inv, worp);
   const ref = rij.id.slice(-12);
@@ -303,11 +313,14 @@ async function start(o, body, worp, overslaan) {
     if (k.steekpenning > 0) { await o.boek('zwart', -k.steekpenning, 'steekpenning', { detail: { klus: k.id } }); o.tegoed.zwart -= k.steekpenning; }
 
     const sp = await spelerVoor(o.c, id, k, o.tegoed);
+    // de kast bij de start (routes/winkel.js): een outfit die korter dan 60 s aan is, telt niet; vastgelegd in het ticket
+    const kast = await require('./winkel').kastVoorKlus(o.c, id, o.nu, k.soort);
     const klusNr = await klusNummer(o.c, id);
     const mg = { rangKlus: k.rang, rang: sp.rang, sterren: sp.sterren, klusNr, ruim: body.ruim === true };
     const ticket = maakUlid(o.nu);
     const zaad = crypto.randomInt(0, 2 ** 32);
-    const begin = { klusNr, uitgerust: n.uitgerust, mg, en: k.en };
+    const begin = { klusNr, uitgerust: n.uitgerust, mg, en: k.en,
+      kast: { eff: kast.eff, uit: kast.uit || null, past: kast.past || 0, telt: !!kast.telt } };
     await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
       VALUES (?, ?, 'klus', ?, ?, ?, 1, ?, ?, 'open', ?)`,
     [ticket, id, k.id, bronSoort, overslaan ? null : k.spel, zaad, new Date(o.nu), JSON.stringify({ _start: begin })]);

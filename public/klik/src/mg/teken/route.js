@@ -23,7 +23,7 @@
   const HOR = 232, VOET = 604, MX = B / 2;      // horizon, jouw voeten, midden van de weg
   const BAAN = 110;                              // breedte van een baan op jouw diepte
   const RAND = 165, STOEP = 210;                 // wegrand en gevel (zijwaarts, eenheden op jouw diepte)
-  const VER = 14, ZMIN = 0.72, ZMAX = 34;        // diepte waar de controle verschijnt; wat getekend wordt
+  const VER = 7.5, ZMIN = 0.72, ZMAX = 34;        // diepte waar de controle verschijnt; wat getekend wordt
   const LENGTE = 176;
   const GEVEL_H = 560;                           // hoogte van de panden (eenheden op jouw diepte)
   const WISSEL_MS = 90;
@@ -55,22 +55,6 @@
       D.skyline(g, B, { basis: HOR - KOP + 4, hoog: 120, zaad: 8 });
       g.restore();
     }
-    // de gevels links en rechts: vlakken in perspectief, donker met een warme gloed onderaan
-    for (const kant of [-1, 1]) {
-      const z0 = ZMIN, z1 = ZMAX;
-      g.beginPath();
-      g.moveTo(xOp(kant * STOEP, z1), yOp(z1)); g.lineTo(xOp(kant * STOEP, z1), yOp(z1) - GEVEL_H / z1);
-      g.lineTo(xOp(kant * STOEP, z0), yOp(z0) - GEVEL_H / z0); g.lineTo(xOp(kant * STOEP, z0), yOp(z0));
-      g.closePath();
-      g.fillStyle = kant < 0 ? '#1E1716' : '#171C22'; g.fill();
-      if (D) {
-        g.save(); g.clip();
-        g.fillStyle = D.lin(g, 0, HOR, 0, H, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(255,200,120,0.10)']]); g.fillRect(0, KOP, B, H);
-        // panden: verticale naden op vaste diepten
-        for (let z = 1; z < z1; z *= 1.22) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(xOp(kant * STOEP, z) - 1, KOP, 2, H); }
-        g.restore();
-      }
-    }
     // stoep en wegdek
     for (const kant of [-1, 1]) {
       g.beginPath();
@@ -95,7 +79,7 @@
       g.strokeStyle = '#47525B'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(xOp(kant * RAND, ZMAX), yOp(ZMAX)); g.lineTo(xOp(kant * RAND, ZMIN), yOp(ZMIN)); g.stroke();
     }
-    if (D) { D.mist(g, HOR - 20, B, 60, 0.3); D.vignet(g, B, H, 0.4); }
+    if (D) { D.gloed(g, MX, HOR, 70, '#7A8CA8', 0.25); D.vignet(g, B, H, 0.4); }
   }
 
   function tekenKop(g) {
@@ -131,20 +115,43 @@
       }
     }
   }
-  function ramen(g, ph) {
-    const D = 1.25;
+  // de panden links en rechts schuiven mee: per pand een vlak in perspectief, een plint met een verlichte etalage en ramen
+  const PAND = 1.6;
+  const PAND_KL = [['#3A2522', '#2A1A18'], ['#283543', '#1B2530'], ['#3C3124', '#2A2219'], ['#24302B', '#18201D'], ['#382726', '#261A1A']];
+  function panden(g, ph) {
     for (const kant of [-1, 1]) {
-      for (let k = 0; k < 26; k++) {
-        const idx = Math.floor(ph / D) + k, z = ZMIN + 0.2 + k * D - (ph % D);
-        if (z < 0.9 || z > 26) continue;
-        const x = xOp(kant * STOEP, z), s = 1 / z;
-        const h = (idx * 2654435761) >>> 0;
-        for (let r = 0; r < 3; r++) {
-          const aan = ((h >>> (r * 3)) & 7) < 3;
-          const y = yOp(z) - (130 + r * 130) * s, rb = 34 * s, rh = 64 * s;
-          const xx = kant < 0 ? x - rb * 0.2 : x - rb * 0.8;
-          g.fillStyle = aan ? (r % 2 ? '#F4B85A' : '#FFD98F') : '#101820';
-          g.fillRect(xx, y, Math.max(1, rb), Math.max(1, rh));
+      const n = 22, rest = ((ph % PAND) + PAND) % PAND, basis = Math.floor(ph / PAND);
+      for (let k = n - 1; k >= 0; k--) {
+        const za = ZMIN + k * PAND - rest, zb = za + PAND;
+        if (zb < ZMIN) continue;
+        const z0 = Math.max(za, 0.35), idx = basis + k + (kant > 0 ? 7 : 0), h = (idx * 2654435761) >>> 0;
+        const hoog = GEVEL_H * (0.72 + ((h >>> 4) & 15) / 52);
+        const xa = xOp(kant * STOEP, z0), xb = xOp(kant * STOEP, zb), ya = yOp(z0), yb = yOp(zb);
+        const kl = PAND_KL[h % PAND_KL.length];
+        g.fillStyle = kl[0];
+        g.beginPath(); g.moveTo(xa, ya); g.lineTo(xa, ya - hoog / z0); g.lineTo(xb, yb - hoog / zb); g.lineTo(xb, yb); g.closePath(); g.fill();
+        // daklijst en de naad met het volgende pand
+        g.fillStyle = kl[1];
+        g.beginPath(); g.moveTo(xa, ya - hoog / z0); g.lineTo(xb, yb - hoog / zb); g.lineTo(xb, yb - hoog / zb + 10 / zb); g.lineTo(xa, ya - hoog / z0 + 10 / z0); g.closePath(); g.fill();
+        g.fillRect(Math.min(xa, xb) - 0.5, ya - hoog / z0, Math.max(1, 2 / z0), hoog / z0);
+        // etalage op de begane grond
+        const ea = 0.15, eb = 0.85, etal = ((h >>> 9) & 3) !== 0;
+        const ex0 = xa + (xb - xa) * ea, ex1 = xa + (xb - xa) * eb, ey0 = ya + (yb - ya) * ea, ey1 = ya + (yb - ya) * eb;
+        g.fillStyle = etal ? '#E8A34E' : '#0E151B';
+        g.beginPath(); g.moveTo(ex0, ey0 - 20 / (z0 + (zb - z0) * ea)); g.lineTo(ex1, ey1 - 20 / (z0 + (zb - z0) * eb));
+        g.lineTo(ex1, ey1 - 100 / (z0 + (zb - z0) * eb)); g.lineTo(ex0, ey0 - 100 / (z0 + (zb - z0) * ea)); g.closePath(); g.fill();
+        // ramen: rijen boven elkaar, twee per pand
+        for (let r = 0; r < 4; r++) {
+          const hoogte = 170 + r * 92;
+          if (hoogte + 60 > hoog - 20) break;
+          for (const f of [0.22, 0.62]) {
+            const z = z0 + (zb - z0) * f, z2 = z0 + (zb - z0) * (f + 0.2);
+            const aan = ((h >>> (r * 2 + (f > 0.5 ? 1 : 0) + 11)) & 7) < 3;
+            g.fillStyle = aan ? (r % 2 ? '#F4B85A' : '#FFD98F') : '#0F171E';
+            const x1 = xOp(kant * STOEP, z), x2 = xOp(kant * STOEP, z2);
+            g.beginPath(); g.moveTo(x1, yOp(z) - hoogte / z); g.lineTo(x2, yOp(z2) - hoogte / z2);
+            g.lineTo(x2, yOp(z2) - (hoogte + 58) / z2); g.lineTo(x1, yOp(z) - (hoogte + 58) / z); g.closePath(); g.fill();
+          }
         }
       }
     }
@@ -180,7 +187,7 @@
     for (const [dx, k] of [[-0.32, knip], [0.32, 1 - knip]]) {
       const lx = x + dx * b, ly = y - h - 7 * s;
       g.fillStyle = k ? '#5EA0FF' : '#24406E'; g.beginPath(); g.arc(lx, ly, Math.max(1.5, 7 * s), 0, 7); g.fill();
-      if (k) { g.fillStyle = 'rgba(94,160,255,0.22)'; g.beginPath(); g.arc(lx, ly, 34 * s, 0, 7); g.fill(); }
+      if (k) { g.fillStyle = 'rgba(94,160,255,0.25)'; g.beginPath(); g.arc(lx, ly, 16 * s, 0, 7); g.fill(); }
     }
   }
   function pijl(g, x, y, richting, kl, dubbel) {
@@ -220,7 +227,7 @@
       if (!stil) fase += v * dt;
       // alles onder de kop opnieuw: de straat beweegt over de hele hoogte
       g.drawImage(tk.laag('straat'), 0, KOP * ls, B * ls, (H - KOP) * ls, 0, KOP, B, H - KOP);
-      ramen(g, fase);
+      panden(g, fase);
       strepen(g, fase);
       lantaarns(g, fase);
       // groene strepen op de vrije baan tussen de controle en jou

@@ -82,7 +82,9 @@ test.after(async () => {
 // Kiest een klus in de lijst, kiest snel of spel en drukt op de hoofdknop. Geeft {uitslag} of {reden: tekst}.
 async function doeKlus(id, keuze = 'snel') {
   if (!/\/game\/straat\/klussen/.test(page.url())) await ga('/game/straat/klussen');
-  await page.locator(`[data-actie="klus-kies"][data-arg="${id}"]`).first().click();
+  const rij = page.locator(`[data-actie="klus-kies"][data-arg="${id}"]:visible`).first();
+  if (!(await rij.count())) return { reden: 'niet in de lijst Kan nu' };   // nog op slot (rang) of verborgen
+  await rij.click();
   const keuzeEl = page.locator(`input[name="klus-keuze"][value="${keuze}"]`);
   if (await keuzeEl.count()) await keuzeEl.first().check({ force: true });
   const knop = page.locator('[data-actie="klus-doe"]:visible').first();

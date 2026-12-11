@@ -20,7 +20,7 @@ async function haal(m) {
 }
 
 // n: de LOD0-geometrie staat kant-en-klaar in het bestand (plan B, E2b: de grammatica in de worker haalde de 15 ms p95 niet;
-// zie docs/revamp/bouw/stad2-e2b.md). Hier alleen views en de props naar matrices.
+// meting en besluit in docs/revamp/bouw/overleg/stad.md, E2b). Hier alleen uitpakken, views en de props naar matrices.
 function bouwN(kop, buf) {
   const trans = [], delen = kop.delen.map(l => meshUit(l, buf, trans));
   // props: per soort en per vak een Float32Array met matrices (props staan alleen in vakken die LOD0 tonen)

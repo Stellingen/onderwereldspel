@@ -141,6 +141,13 @@
       g.fillStyle = gr2; g.fillRect(lx - 14, y, 28, HG - y);
     }
   }
+  // regen: dunne schuine strepen, licht van boven
+  function regen(g, rnd, donker, n) {
+    g.strokeStyle = donker ? 'rgba(190,210,235,.16)' : 'rgba(255,255,255,.22)'; g.lineWidth = 1;
+    g.beginPath();
+    for (let i = 0; i < n; i++) { const x = rnd() * (B + 80), y = rnd() * HG, l = 10 + rnd() * 16; g.moveTo(x, y); g.lineTo(x - l * 0.28, y + l); }
+    g.stroke();
+  }
   function lantaarn(g, x, voet, donker) {
     if (donker) gloed(g, x, voet - 118, 70, '255,206,120', 0.5);
     g.fillStyle = '#10171C'; g.fillRect(x - 2, voet - 112, 4, 112); g.fillRect(x - 6, voet - 6, 12, 6);
@@ -191,21 +198,23 @@
     });
     natteGrond(g, voet, donker, lichten);
     g.fillStyle = '#2A3034'; g.fillRect(0, voet, B, 6);
-    lantaarn(g, 120, voet + 2, donker); lantaarn(g, 690, voet + 2, donker);
+    lantaarn(g, 560, voet + 2, donker); lantaarn(g, 1150, voet + 2, donker);
     // marktkraam met kratten
-    const kx = 900;
+    const kx = 820;
     g.fillStyle = '#3B2C22'; g.fillRect(kx, voet - 40, 4, 44); g.fillRect(kx + 150, voet - 40, 4, 44);
     for (let s = 0; s < 6; s++) { g.fillStyle = s % 2 ? '#2E5E55' : '#E9E2D2'; g.fillRect(kx - 8 + s * 28, voet - 66, 29, 22); }
     g.fillStyle = '#5A4030'; g.fillRect(kx - 4, voet - 22, 162, 12);
     for (let s = 0; s < 5; s++) { g.fillStyle = ['#C9792F', '#7AA33E', '#B3403A', '#D9A441', '#6D8F3C'][s]; g.beginPath(); g.arc(kx + 12 + s * 31, voet - 25, 9, Math.PI, 0); g.fill(); }
     // bezorgfiets
-    const fx = 470, fy = voet + 30;
+    const fx = 640, fy = voet + 34;
     g.strokeStyle = '#0F1418'; g.lineWidth = 4;
     g.beginPath(); g.arc(fx, fy, 18, 0, Math.PI * 2); g.arc(fx + 70, fy, 18, 0, Math.PI * 2); g.stroke();
     g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + 30, fy - 26); g.lineTo(fx + 70, fy); g.moveTo(fx + 30, fy - 26); g.lineTo(fx + 62, fy - 30); g.lineTo(fx + 70, fy);
     g.moveTo(fx + 60, fy - 30); g.lineTo(fx + 56, fy - 44); g.stroke();
     g.fillStyle = '#1F6F5C'; g.fillRect(fx - 16, fy - 52, 40, 30);
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(fx - 16, fy - 52, 40, 5);
+    g.fillStyle = '#F6C26B'; g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('BEZORG', fx + 4, fy - 33);
+    regen(g, rnd, donker, 170);
   }
 
   // Auto's: steeg met garagedeuren, één open met licht, een auto onder een zeil en havenkranen erachter
@@ -221,7 +230,7 @@
     const lichten = [];
     const deuren = [60, 300, 540, 780];
     deuren.forEach((dx, i) => {
-      const open = i === 1;
+      const open = i === 2;
       g.fillStyle = '#20292F'; g.fillRect(dx - 6, 146, 192, voet - 146);
       if (open) {
         const bin = g.createLinearGradient(0, 160, 0, voet); bin.addColorStop(0, '#C98F45'); bin.addColorStop(1, '#5C3D22');
@@ -241,7 +250,7 @@
     for (const dx of deuren) { g.fillStyle = '#10171C'; g.fillRect(dx + 80, 118, 20, 6); if (donker) gloed(g, dx + 90, 126, 40, '255,220,150', 0.35); }
     natteGrond(g, voet, donker, lichten);
     // auto onder een zeil voor de open deur
-    const ax = 300, ay = voet + 46;
+    const ax = 545, ay = voet + 50;
     g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(ax + 100, ay + 6, 120, 10, 0, 0, Math.PI * 2); g.fill();
     const zeil = g.createLinearGradient(ax, ay - 70, ax, ay);
     zeil.addColorStop(0, '#6F7F86'); zeil.addColorStop(1, '#3B474D');
@@ -253,8 +262,9 @@
     g.beginPath(); g.moveTo(ax + 60, ay - 44); g.quadraticCurveTo(ax + 70, ay - 20, ax + 56, ay); g.moveTo(ax + 150, ay - 44); g.quadraticCurveTo(ax + 140, ay - 18, ax + 158, ay); g.stroke();
     g.fillStyle = '#11171B'; g.fillRect(ax + 18, ay - 8, 30, 12); g.fillRect(ax + 160, ay - 8, 30, 12);
     // tweede auto, zijaanzicht, met koplamp
-    tekenAuto(g, 820, voet + 54, 1.05, '#7A1F24', donker, 'sport');
-    lantaarn(g, 1130, voet + 2, donker);
+    tekenAuto(g, 790, voet + 64, 0.95, '#8E1F26', donker, 'sport');
+    lantaarn(g, 1150, voet + 2, donker);
+    regen(g, rnd, donker, 140);
   }
 
   // een auto in zijaanzicht (ook voor de autokaarten): x is de linkerkant, y de grond
@@ -298,39 +308,42 @@
   // Huurmoord: op een dak bij nacht, de stad diep beneden, een verrekijker en een dossier op de rand, een rode gloed
   function sceneHuurmoord(g, rnd, donker) {
     lucht(g, rnd, donker);
-    g.fillStyle = kleurVan('--maan', '#F3E7C8'); g.globalAlpha = 0.9; g.beginPath(); g.arc(1010, 70, 26, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = kleurVan('--maan', '#F3E7C8'); g.globalAlpha = 0.9; g.beginPath(); g.arc(860, 64, 24, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     // verre stad met de hoge toren
     skyline(g, rnd, 250, donker, null);
     g.fillStyle = donker ? 'rgba(14,20,34,.95)' : 'rgba(60,78,98,.7)';
-    g.fillRect(700, 60, 34, 190); g.fillRect(712, 30, 10, 30);
-    if (donker) { g.fillStyle = '#FF5A4E'; g.fillRect(715, 26, 4, 4); }
+    g.fillRect(1120, 60, 34, 190); g.fillRect(1132, 30, 10, 30);
+    if (donker) { g.fillStyle = '#FF5A4E'; g.fillRect(1135, 26, 4, 4); }
     // mist
     const mist = g.createLinearGradient(0, 190, 0, 260); mist.addColorStop(0, 'rgba(180,190,210,0)'); mist.addColorStop(1, donker ? 'rgba(120,130,160,.22)' : 'rgba(255,255,255,.3)');
     g.fillStyle = mist; g.fillRect(0, 190, B, 70);
     // het pand aan de overkant met één verlicht raam (het doelwit) en de rode gloed van een zwaailicht in de straat
-    g.fillStyle = donker ? '#2A2430' : '#5B4A52'; g.fillRect(420, 120, 240, 160);
-    for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) raam(g, 440 + k * 56, 136 + r * 46, 24, 30, r === 1 && k === 2);
-    if (donker) gloed(g, 564, 197, 60, '255,214,140', 0.35);
-    gloed(g, 300, 300, 260, '230,60,60', donker ? 0.22 : 0.1);
+    g.fillStyle = donker ? '#2A2430' : '#5B4A52'; g.fillRect(600, 120, 240, 160);
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) raam(g, 620 + k * 56, 136 + r * 46, 24, 30, r === 1 && k === 2);
+    if (donker) gloed(g, 744, 197, 60, '255,214,140', 0.4);
+    // vizierring rond het verlichte raam: dit is je doelwit
+    g.strokeStyle = 'rgba(255,110,100,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(744, 197, 30, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(744, 160); g.lineTo(744, 172); g.moveTo(744, 222); g.lineTo(744, 234); g.moveTo(707, 197); g.lineTo(719, 197); g.moveTo(769, 197); g.lineTo(781, 197); g.stroke();
+    gloed(g, 640, 310, 300, '230,60,60', donker ? 0.24 : 0.1);
     // ons dak: rand, schoorsteen, antenne
     const dak = 262;
     g.fillStyle = donker ? '#141B21' : '#3E474D';
     g.beginPath(); g.moveTo(0, dak); g.lineTo(B, dak - 26); g.lineTo(B, HG); g.lineTo(0, HG); g.closePath(); g.fill();
     g.fillStyle = donker ? '#222C34' : '#566068'; g.beginPath(); g.moveTo(0, dak); g.lineTo(B, dak - 26); g.lineTo(B, dak - 16); g.lineTo(0, dak + 10); g.closePath(); g.fill();
-    g.fillStyle = donker ? '#3B2A26' : '#7A5244'; g.fillRect(90, dak - 70, 46, 76); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(84, dak - 76, 58, 8);
+    g.fillStyle = donker ? '#3B2A26' : '#7A5244'; g.fillRect(470, dak - 82, 46, 86); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(464, dak - 88, 58, 8);
     g.strokeStyle = '#0E1418'; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(1080, dak - 24); g.lineTo(1080, dak - 120); g.moveTo(1050, dak - 100); g.lineTo(1110, dak - 100); g.moveTo(1058, dak - 82); g.lineTo(1102, dak - 82); g.stroke();
+    g.beginPath(); g.moveTo(1170, dak - 26); g.lineTo(1170, dak - 120); g.moveTo(1140, dak - 100); g.lineTo(1200, dak - 100); g.moveTo(1148, dak - 82); g.lineTo(1192, dak - 82); g.stroke();
     // dossier en verrekijker op de rand
-    const mx = 220, my = dak + 2;
+    const mx = 640, my = dak - 12;
     g.save(); g.translate(mx, my); g.rotate(-0.05);
     g.fillStyle = '#C9A15A'; g.fillRect(0, -10, 120, 16); g.fillStyle = '#E8DCC0'; g.fillRect(8, -14, 104, 6);
     g.fillStyle = '#8B2C24'; g.fillRect(82, -10, 26, 16);
     g.fillStyle = '#F3EEE2'; g.fillRect(14, -26, 30, 20); g.fillStyle = '#6B7A84'; g.beginPath(); g.arc(29, -19, 5, 0, Math.PI * 2); g.fill();
     g.restore();
     g.fillStyle = '#0D1216';
-    g.beginPath(); g.roundRect ? g.roundRect(370, dak - 26, 34, 22, 6) : g.rect(370, dak - 26, 34, 22); g.fill();
-    g.beginPath(); g.roundRect ? g.roundRect(404, dak - 28, 34, 22, 6) : g.rect(404, dak - 28, 34, 22); g.fill();
-    g.fillStyle = '#7FA3BC'; g.globalAlpha = 0.6; g.beginPath(); g.arc(370, dak - 15, 6, 0, Math.PI * 2); g.arc(404 + 34, dak - 17, 6, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.beginPath(); g.roundRect ? g.roundRect(800, dak - 40, 34, 22, 6) : g.rect(800, dak - 40, 34, 22); g.fill();
+    g.beginPath(); g.roundRect ? g.roundRect(834, dak - 42, 34, 22, 6) : g.rect(834, dak - 42, 34, 22); g.fill();
+    g.fillStyle = '#7FA3BC'; g.globalAlpha = 0.6; g.beginPath(); g.arc(800, dak - 29, 6, 0, Math.PI * 2); g.moveTo(874, dak - 31); g.arc(868, dak - 31, 6, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   }
 
   const SCENES = { werk: sceneWerk, autos: sceneAutos, huurmoord: sceneHuurmoord };

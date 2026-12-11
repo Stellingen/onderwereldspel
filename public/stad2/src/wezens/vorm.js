@@ -143,6 +143,7 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
         for (const r of ringen) {
           const [y, rx, rz, cz, p] = r, h = klem((y - H0) / (H1 - H0));
           if (h > tot) break;
+          if (h < (jas.snit === 'bomber' ? 0.1 : -1)) continue;            // de boord van een bomber is dicht
           const w = typeof breedte === 'function' ? breedte(h) : breedte;
           const zx = q => cz - rz * Math.pow(1 - Math.pow(Math.min(0.98, Math.abs(q) / rx), p), 1 / p) - uit;
           const b = r[0] < H0 - 0.02 ? BOT.bekken : BOT.romp;
@@ -181,9 +182,9 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
     const rok = broek.snit === 'rok';
     const hr = [
       [P.kruis, 0.138 * Z.heup, 0.098, 0.004],
-      [P.heup - 0.04, 0.172 * Z.heup * (1 + 0.04 * v), 0.112 * Dz.heup, 0.008],
-      [P.heup + 0.04, 0.166 * Z.heup, 0.108 * Dz.heup, 0.004],
-      [P.heup + 0.1, 0.15 * Z.taille, 0.1 * Dz.taille, 0.0],
+      [P.kruis + 0.06, 0.172 * Z.heup * (1 + 0.04 * v), 0.112 * Dz.heup, 0.008],
+      [P.heup + 0.0, 0.158 * Z.heup, 0.104 * Dz.heup, 0.004],
+      [P.heup + 0.1, 0.138 * Z.taille, 0.095 * Dz.taille, 0.0],
     ].filter((r, i) => fijn || i !== 2).map(([y, rx, rz, cz], i) => ring(B, [0, y, cz], X, Zas, rx, rz, fijn ? 12 : 8, {
       bot: [BOT.bekken, BOT.bekken, 1], kl: (t, cx, cy) => [DEEL.broek, (i === 0 ? 0.62 : 0.88) * (Math.abs(cx) > 0.9 ? 0.9 : 1) * (cy > 0.6 && i === 0 ? 0.85 : 1)],
     }));
@@ -249,8 +250,9 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
       : [lerp(E[0], W[0], a - 1), lerp(E[1], W[1], a - 1), lerp(E[2], W[2], a - 1)];
     // [a (0..1 boven, 1..2 onder), rx, rz, b1, b2, w, fijn]
     let lijst = [
-      [-0.1, 0.05, 0.058, ba, BOT.romp, 0.8, true],
-      [0.1, 0.06, 0.06, ba, ba, 1, true],
+      [-0.09, 0.034, 0.044, ba, BOT.romp, 0.8, true],
+      [-0.01, 0.054, 0.058, ba, ba, 1, true],
+      [0.12, 0.059, 0.06, ba, ba, 1, fijn],
       [0.45, 0.051, 0.054, ba, ba, 1, fijn],
       [0.85, 0.045, 0.047, ba, ba, 1, true],
       [1.0, 0.042, 0.045, ba, oa, 0.5, fijn],

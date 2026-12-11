@@ -122,7 +122,7 @@ test.after(async () => {
 
 // ================================================================================================ rekenregels
 test('plannen volgen FEITEN §3.3 en D28; de tabel plannen is gelijk aan PRIJS; btw, D55 en naar rato kloppen', async () => {
-  assert.deepEqual(Object.keys(P.PLANNEN).sort(), [...LID.PLANNEN.fase1, ...LID.PLANNEN.fase2].sort());
+  assert.deepEqual(Object.keys(P.PLANNEN).sort(), [...LID.plannen.fase1, ...LID.plannen.fase2].sort());
   const rijen = await db.q('SELECT id, tier, maanden, soort, prijs_cent FROM plannen ORDER BY id');
   assert.equal(rijen.length, 6);
   for (const r of rijen) {
@@ -319,7 +319,7 @@ test('opzeggen terwijl de afschrijving al liep: die betaling geeft geen periode 
     const v = (await db.q("SELECT * FROM betalingen WHERE account_id = ? AND soort = 'verlenging'", [id]))[0];
     assert.equal(v.status, 'open');
     assert.equal((await vraag('/api/betaal/opzeggen', { id, body: {} })).json.terugbetaling, 599);
-    assert.match(mails('opzegging', await naamVan(id))[0].tekst, /Er liep al een afschrijving van € 5,99/);
+    assert.match(mails('opzegging', await naamVan(id))[0].tekst, /Er liep al een afschrijving van €\s5,99/);
     nep.zet(v.pid, 'betaald');
     await webhook(v.pid);
     const na = await betaling(v.id);
@@ -401,7 +401,7 @@ test('herroepen op dag 3: terug naar rato, periode stopt meteen, mail; op dag 15
     assert.equal((await nep.haal(k.pid)).terug_cent, 541, 'teruggestort bij de provider');
     const m = mails('herroeping', await naamVan(id));
     assert.equal(m.length, 1);
-    assert.match(m[0].tekst, /Je was 3 dagen lid\. Daarvoor houden we € 0,58 in\. Je krijgt € 5,41 terug/);
+    assert.match(m[0].tekst, /Je was 3 dagen lid\. Daarvoor houden we €\s0,58 in\. Je krijgt €\s5,41 terug/);
     assert.equal((await vraag('/api/betaal/herroepen', { id, body: { betaling: k.betaling } })).json.code, 'al');
     assert.equal((await nep.haal(k.pid)).terug_cent, 541, 'niet twee keer terug');
 
@@ -565,7 +565,8 @@ async function echteServer(poort, extra) {
   assert.ok(await vrij(poort), `poort ${poort} is bezet`);
   const map = path.join(process.env.OW_KLAD || os.tmpdir(), `ow-m506-mail-${poort}-${process.pid}`);
   const s = await startServer({ poort, env: Object.assign({ OW_TEST: '1', OW_LOG_STIL: '0', OW_MAIL_MAP: map }, dbEnv(tdb.naam), geheimenEnv(), extra) });
-  await wachtOp(() => /database verbonden/.test(s.uitvoer()), { ms: 30000 });
+  try { await wachtOp(() => /database verbonden/.test(s.uitvoer()) || s.gestopt(), { ms: 60000 }); } catch (e) { e.message += '\n' + s.uitvoer().slice(-2000); await s.stop(); throw e; }
+  if (s.gestopt()) throw new Error('server stopte:\n' + s.uitvoer().slice(-2000));
   return Object.assign(s, { map });
 }
 

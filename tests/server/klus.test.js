@@ -19,6 +19,7 @@ const { maakDb } = require('../../server/db/pool');
 const { maakLog } = require('../../server/log');
 const fouten = require('../../server/mw/fouten');
 const { tijdelijkeDb, SOCKET, GEBRUIKER } = require('../hulp/omgeving');
+const { geefLid } = require('../hulp/lid');
 const klus = require('../../server/routes/klus');
 const planner = require('../../server/taken/planner');
 const ticketsAf = require('../../server/taken/tickets-af');
@@ -521,4 +522,35 @@ test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven met
   const z = await start(h, 'bedelen');
   assert.deepEqual([z.status, z.json.code], [409, 'ander_ticket']);
   assert.equal((await bron.bekijk(db, h, klok)).energie.w, 180, 'geen energie eraf');
+});
+
+test('kleding bij de start: dezelfde kast geeft leden en gratis spelers dezelfde uitkomst; korter dan 60 s aan telt niet', async () => {
+  const C = require('../../gedeeld/persoon/catalogus');
+  const k = MIS.klus('bedelen');
+  const aan = { hoofd: { id: 'pet', variant: 'zwart' } };
+  const eff = C.fx(aan, k.soort).eff;
+  assert.ok(eff.kans > 0, 'de pet geeft kans');
+  const kast = async (id, sindsMs) => db.q(`INSERT INTO kast (account_id, aan, toon, sinds, telt, telt_sinds, outfits, bijgewerkt_op)
+    VALUES (?, ?, '{}', ?, '{}', ?, '[]', ?)`, [id, JSON.stringify(aan), new Date(klok - sindsMs), new Date(klok - sindsMs), new Date(klok)]);
+  const uit = [];
+  for (const tier of [0, 2]) {
+    const id = await account({ tier, klussen: 10 });
+    await geefLid(db, id, tier);
+    await kast(id, 5 * MIN);
+    worpen.push(0.5, 0.5, 0.5, 0.5);
+    const a = await overslaan(id, 'bedelen');
+    assert.equal(a.status, 200);
+    uit.push(a.json.uitslag);
+    const t = await ticket(a.json.uitslag.ticket);
+    assert.deepEqual(JSON.parse(t.uitslag)._start.kast.eff, eff, 'de kast staat in het ticket');
+  }
+  const kern = u => [u.kans, u.gelukt, u.buit, u.xp, u.hitte];
+  assert.deepEqual(kern(uit[1]), kern(uit[0]), 'High roller en gratis: dezelfde uitkomst');
+  assert.equal(uit[0].kans, k.kans - 6 + eff.kans, 'kans met de kleding erbij');
+  // net aangetrokken (30 s): telt nog niet, de vorige outfit (niets) telt
+  const id = await account({ klussen: 10 });
+  await kast(id, 30 * 1000);
+  worpen.push(0.5, 0.5, 0.5, 0.5);
+  const b = await overslaan(id, 'bedelen');
+  assert.equal(b.json.uitslag.kans, k.kans - 6);
 });
