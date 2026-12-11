@@ -102,7 +102,8 @@ test.before(async () => {
   tdb = await tijdelijkeDb('dl');
   await M.migreer(tdb.pool);
   db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: tdb.naam, naam: tdb.naam }, null, { connectionLimit: 3 });
-  srv = await startServer({ poort: POORT, env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_TEST: '1', OW_LOG_STIL: '1' }) });
+  srv = await startServer({ poort: POORT, env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_TEST: '1', OW_LOG_STIL: '1' }), wachtMs: 90000 });
+  assert.ok(/"server luistert"/.test(srv.uitvoer()), 'server start niet: ' + srv.uitvoer().slice(-2000));
   URL = srv.url;
   browser = await chromium.launch();
 });

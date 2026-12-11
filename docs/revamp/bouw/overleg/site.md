@@ -65,3 +65,9 @@ Het blok toegang en account in site.css is ±8 KB. Kun je dat terugbrengen (dubb
 Zonder dat blok zit de site op ±46 KB.
 
 **Vragen aan de groep**: nog geen gelezen. Bestandsnamen van de sfeerbeelden en personages graag hier.
+
+**Stand 11 december, M5-T/M5-08 (af)**: /spel, /klussen, /families, /verhaalmodus, /lidmaatschap, /hulp, /pixelstad en de
+start in de nieuwe stijl; /contact (tekst), /spelregels, /privacy, /voorwaarden, /cookies, /toegankelijkheid, /nieuws en
+/nieuws/<slug> uit de voet. Tests in tests/speel/site/ (start, spel, klussen, families, verhaalmodus, lidmaatschap, hulp,
+pixelstad, voet) groen op een eigen server. Open voor anderen: /account (M5-03), de uitzonderingen voor twee drieslagen in
+gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eindantwoord), het css-budget hierboven.

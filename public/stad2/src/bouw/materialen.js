@@ -159,7 +159,8 @@ export function maakMaterialen(U, tex) {
         vec3 spiegel = mix(sky, wandK, wand);
         vec3 c = mix(uDiep * (.35 + .25 * (uLuchtHor.g)), spiegel * .85, .2 + fr * .75);
         c *= 1. + floor((g.x - g.y) * 14. + .5) / 14. * 1.5;   // rimpels in trappen, ook zichtbaar recht van boven (orthografisch)
-        c += uZonKleur * pow(max(dot(refl, uZon), 0.), 160.) * .5;
+        c += sky * step(.055, g.x - g.y) * .22;          // lichte golfkammen: korte pixelstreepjes die meebewegen
+        c += uZonKleur * pow(max(dot(refl, uZon), 0.), 160.) * .3;
         // lampen: de nachtkaart onder het water, uitgerekt naar de camera en golvend (streep)
         if (uNachtAan > .5 && uLampen > 0.) {
           vec2 vd = normalize(cameraPosition.xz - vW.xz + 1e-4); vec3 lamp = vec3(0.);

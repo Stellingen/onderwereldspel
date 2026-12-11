@@ -110,7 +110,7 @@
     if (P.gulp && kant === 'voor') {
       const m0 = lerpP(tl, tr, 0.5), kr = A.kruis;
       inn.push(h.S(h.pad().M(m0[0] + 1.4, m0[1] + bandH).L(m0[0] + 1.6, kr[1] - 6).Q(m0[0] + 1.4, kr[1] - 2, kr[0] - 2.6, kr[1] - 3).d, T.d, 0.9, 0.65));
-      if (m === 'denim' && hoog) inn.push(h.S(h.pad().M(m0[0] + 3.6, m0[1] + bandH).L(m0[0] + 3.6, kr[1] - 6).Q(m0[0] + 3, kr[1] - 0.6, kr[0] - 1.6, kr[1] - 1).d, T.st, 0.45, 0.6));
+      if (m === 'denim' && hoog) inn.push(h.S(h.pad().M(m0[0] + 3.6, m0[1] + bandH).L(m0[0] + 3.6, kr[1] - 6).Q(m0[0] + 3, kr[1] - 0.6, kr[0] - 1.6, kr[1] - 1).d, (T.st || T.h), 0.45, 0.6));
       if (m === 'denim' && mid) inn.push(h.F(h.ellips(m0[0], m0[1] + bandH / 2, 1.1, 1.1), '#b08a3a', 0.95));
     }
     if (P.zakken && kant === 'voor') {
@@ -118,7 +118,7 @@
         const a = add(s < 0 ? tl : tr, -s * 1.5, bandH), z = op(A, 7.6, s * 0.98);
         if (P.zakken === 'jeans') {
           inn.push(h.S(h.glad([a, [lerp(a[0], z[0], 0.2) - s * 4, a[1] + 4], [z[0] + s * 0.5, z[1] + 1]]), T.d, 0.9, 0.7));
-          if (hoog) inn.push(h.S(h.glad([add(a, -s * 1.2, 0), [lerp(a[0], z[0], 0.2) - s * 5.2, a[1] + 5.2], [z[0] + s * 0.3, z[1] + 2.4]]), T.st, 0.45, 0.6));
+          if (hoog) inn.push(h.S(h.glad([add(a, -s * 1.2, 0), [lerp(a[0], z[0], 0.2) - s * 5.2, a[1] + 5.2], [z[0] + s * 0.3, z[1] + 2.4]]), (T.st || T.h), 0.45, 0.6));
         } else inn.push(h.S(h.glad([add(a, -s * 1, 0), add(z, s * 0.2, 4)]), T.d, 0.9, 0.65));
       }
     }
@@ -132,7 +132,7 @@
         if (P.zakken === 'jeans') {
           const zd = h.glad([hard(add(p, -5, 0)), hard(add(p, 5, 0)), hard(add(p, 4.5, 8)), hard(add(p, 0, 10.5)), hard(add(p, -4.5, 8))], true);
           inn.push(h.S(zd, T.d, 0.8, 0.65));
-          if (hoog) inn.push(h.S(h.glad([add(p, -2.5, 3), add(p, 0, 5), add(p, 2.5, 3)]), T.st, 0.5, 0.7), h.S(h.glad([add(p, -2.5, 4.6), add(p, 0, 6.6), add(p, 2.5, 4.6)]), T.st, 0.5, 0.7));
+          if (hoog) inn.push(h.S(h.glad([add(p, -2.5, 3), add(p, 0, 5), add(p, 2.5, 3)]), (T.st || T.h), 0.5, 0.7), h.S(h.glad([add(p, -2.5, 4.6), add(p, 0, 6.6), add(p, 2.5, 4.6)]), (T.st || T.h), 0.5, 0.7));
         } else inn.push(h.S(h.glad([add(p, -4.5, 1), add(p, 4.5, 1)]), T.d, 1, 0.65));
       }
     }
