@@ -194,7 +194,7 @@
     try {
       const a = await OW.api.post('/api/markt/handel', lijf);
       gd.voorlopig.delete(k);
-      if (a && a.posities && gd.mijn) gd.mijn = Object.assign({}, gd.mijn, { posities: a.posities, belegd: a.posities.reduce((s, x) => s + x.waarde, 0) });
+      if (a && a.posities) gd.mijn = Object.assign({ plafond: null }, gd.mijn, { posities: a.posities, belegd: a.posities.reduce((s, x) => s + x.waarde, 0) });
       const hd = a && a.handel;
       if (hd) {
         const f = fonds(hd.fonds);

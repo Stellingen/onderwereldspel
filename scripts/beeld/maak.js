@@ -31,8 +31,12 @@ function foto(html, b, h, png) {
     '--no-first-run', '--disable-background-networking', '--disable-sync', '--no-default-browser-check', '--force-device-scale-factor=1', '--virtual-time-budget=4000', `--window-size=${b},${h}`, `--screenshot=${png}`, 'file://' + f],
   { stdio: 'ignore', timeout: 120000 });
 }
-function jpg(png, uit, q = 82) {
-  execFileSync('convert', [png, '-strip', '-sampling-factor', '4:2:0', '-interlace', 'JPEG', '-quality', String(q), uit]);
+// JPEG; voor deelbeelden zakt de kwaliteit tot het bestand onder de grens blijft (ontwerp 08 §6.2: ≤ 80 KB)
+function jpg(png, uit, max = 78 * 1024) {
+  for (let q = 84; q >= 50; q -= 4) {
+    execFileSync('convert', [png, '-strip', '-sampling-factor', '4:2:0', '-interlace', 'JPEG', '-quality', String(q), uit]);
+    if (fs.statSync(uit).size <= max) return;
+  }
 }
 
 // --------------------------------------------------------------- openingsbeeld
@@ -80,15 +84,15 @@ if (arg.has('--kijk')) {
 
 if (!arg.has('--geen-jpg')) {
   fs.mkdirSync(KIJK, { recursive: true });
-  const iconen = fs.readFileSync(path.join(ROOT, 'public/klik/src/ui/iconen.svg'), 'utf8');
   const font = path.join(ROOT, 'public/fonts/schibsted-grotesk-latin-600-normal.woff2');
   const TABNAAM = { spel: 'Spel', klussen: 'Klussen', pixelstad: 'Pixelstad', casino: 'Casino', families: 'Families', lidmaatschap: 'Lidmaatschap', verhaal: 'Verhaal', hulp: 'Hulp' };
-  const og = (beeld, tabnaam) => `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(${font})}html,body{margin:0}
+  const bitter = path.join(ROOT, 'public/fonts/bitter-nl-700.woff2');
+  const og = (beeld, tabnaam) => `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(${font})}@font-face{font-family:B;src:url(${bitter})}html,body{margin:0}
 .o{position:relative;width:1200px;height:630px;overflow:hidden;background:#05080f;color:#EEF0EA;--messing-lijn:#E9B949}
 .o>img,.o>.h{position:absolute;inset:0;width:100%;height:100%}.o img{object-fit:cover;object-position:50% 100%}
 .band{position:absolute;left:0;right:0;bottom:0;height:120px;background:rgba(10,17,21,.92);display:flex;align-items:center;gap:28px;padding:0 48px;box-shadow:0 -1px 0 rgba(233,185,73,.35)}
-.band svg{height:44px;width:338px;color:#EEF0EA}.t{font:600 30px/1 S,sans-serif;color:#E9B949;padding-left:28px;border-left:2px solid rgba(238,240,234,.25)}</style>
-${iconen}<div class="o">${beeld}<div class="band"><svg viewBox="-2 -80 662 86"><use href="#logo-woord"/></svg>${tabnaam ? `<span class="t">${tabnaam}</span>` : ''}</div></div>`;
+.m{font:700 50px/1 B,serif;color:#EEF0EA;letter-spacing:.5px}.m b{color:#E9B949}.t{font:600 30px/1 S,sans-serif;color:#E9B949;padding-left:28px;border-left:2px solid rgba(238,240,234,.25)}</style>
+<div class="o">${beeld}<div class="band"><span class="m"><b>O</b>nderwereld</span>${tabnaam ? `<span class="t">${tabnaam}</span>` : ''}</div></div>`;
   const startBeeld = `<div class="h">${start.LAGEN.map(([n]) => `<img src="${UIT}/start-lagen.svg#${n}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%">`).join('')}</div>`;
   foto(og(startBeeld, ''), 1200, 630, path.join(KIJK, 'og-algemeen.png'));
   jpg(path.join(KIJK, 'og-algemeen.png'), path.join(UIT, 'og/og-algemeen.jpg'));
@@ -97,9 +101,9 @@ ${iconen}<div class="o">${beeld}<div class="band"><svg viewBox="-2 -80 662 86"><
     jpg(path.join(KIJK, `og-${naam}.png`), path.join(UIT, `og/og-${naam}.jpg`));
   }
   foto(stapel(`${UIT}/start-lagen.svg`, 1500, 500), 1500, 500, path.join(KIJK, 'banner-1500x500.png'));
-  jpg(path.join(KIJK, 'banner-1500x500.png'), path.join(UIT, 'banner-1500x500.jpg'));
+  jpg(path.join(KIJK, 'banner-1500x500.png'), path.join(UIT, 'banner-1500x500.jpg'), 120 * 1024);
   foto(stapel(`${UIT}/start-lagen.svg`, 1600, 686), 1600, 686, path.join(KIJK, 'banner-1600x686.png'));
-  jpg(path.join(KIJK, 'banner-1600x686.png'), path.join(UIT, 'banner-1600x686.jpg'));
+  jpg(path.join(KIJK, 'banner-1600x686.png'), path.join(UIT, 'banner-1600x686.jpg'), 140 * 1024);
   for (const f of fs.readdirSync(path.join(UIT, 'og')).sort()) rijen.push(['og/' + f, fs.statSync(path.join(UIT, 'og', f)).size, '', '', '']);
   for (const f of ['banner-1500x500.jpg', 'banner-1600x686.jpg']) rijen.push([f, fs.statSync(path.join(UIT, f)).size, '', '', '']);
 

@@ -238,7 +238,7 @@
         const n = NIV[i];
         if (o.armsgat && (n === 'trap' || n === 'schouder' || n === 'oksel')) continue;
         const p = A.romp[i][k];
-        pts.push([p[0] + s * ruim * F[n] * (zij && s < 0 && n === 'heup' ? 0.6 : 1), p[1]]);
+        pts.push([p[0] + s * ruim * F[n] * (zij && s < 0 && n === 'heup' ? 1.35 : 1), p[1]]);
       }
       if (o.armsgat) {
         // armsgat: band over de schouder (halverwege nek en trap) en een boog naar onder de oksel; de schouder blijft bloot
@@ -623,8 +623,8 @@
       }
       // trekplooien van de hoge heup naar de borst (gewicht op één been), dieper bij ruime stof
       const hx = op(A, 6.4, gew * 0.86), pl = o.plooien || 1;
-      inn.push(h.S(h.glad([hx, op(A, 5.8, gew * 0.55), op(A, 5.1, gew * 0.22)]), T.s, 1.1 * pl, 0.55));
-      inn.push(h.S(h.glad([op(A, 6.9, gew * 0.9), op(A, 6.6, gew * 0.5), op(A, 6.4, gew * 0.15)]), T.s, 0.9, 0.45));
+      inn.push(h.S(h.glad([hx, op(A, 5.8, gew * 0.55), op(A, 5.1, gew * 0.22)]), T.s, 1.3 * pl, 0.65));
+      inn.push(h.S(h.glad([op(A, 6.9, gew * 0.9), op(A, 6.6, gew * 0.5), op(A, 6.4, gew * 0.15)]), T.s, 1.1, 0.55));
       if (mid) inn.push(h.S(h.glad([op(A, 6.2, gew * 0.78), op(A, 5.75, gew * 0.48), op(A, 5.35, gew * 0.25)]), T.h, 0.8, 0.35));
       // schaduw van hals en kin op de borst
       inn.push(h.F(h.ellips(A.hals[0] + 3, A.hals[1] + 3, 10, 3.4), T.s, 0.4));

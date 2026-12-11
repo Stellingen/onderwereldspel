@@ -130,6 +130,55 @@
 .deal-buurt__prijs small{font-size:var(--t-xs)}
 .deal-buurt .knop{min-inline-size:0;padding-inline:var(--s-3)}
 
+
+/* ---------- auto's ---------- */
+.auto-tabs{margin-block-end:0}
+.auto-tabs .tab small{font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.auto-paneel[hidden]{display:none}
+.auto-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);margin-block:var(--s-4)}
+.auto-stats .stat{padding:var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);min-inline-size:0;gap:4px}
+.auto-stats .stat__label{display:flex;align-items:center;gap:5px}
+.auto-stats .stat__getal{font-size:var(--t-xl);line-height:var(--l-xl)}
+.auto-stats .stat__extra{font-size:var(--t-xs);line-height:var(--l-xs)}
+.auto-stats .meter{margin-block-start:6px}
+.auto-knoppen{margin-block-start:var(--s-3)}
+.auto-knoppen .knop--hoofd{flex:1 1 220px}
+.auto-uitslag{display:grid;grid-template-columns:minmax(0,1fr);margin-block:var(--s-3)}
+.auto-uitslag__beeld{inline-size:100%;block-size:auto;aspect-ratio:16/9;border-radius:var(--r-m);display:block}
+.auto-uitslag .knoppen:empty{display:none}
+.garage-kop{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap;margin-block-end:var(--s-4)}
+.garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--s-3);list-style:none;margin:0;padding:0}
+.garage__auto{display:flex;flex-direction:column;border-radius:var(--r-l);overflow:hidden;background:var(--vlak-2);border:1px solid var(--lijn);box-shadow:var(--schaduw-1)}
+.garage__auto canvas{display:block;inline-size:100%;block-size:auto;aspect-ratio:16/9}
+.garage__tekst{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:var(--s-3) var(--s-3) 0}
+.garage__tekst b{font-weight:var(--g-half)}
+.garage__feiten{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);padding:var(--s-2) var(--s-3) var(--s-3);margin:0}
+.garage__feiten dt{font-size:var(--t-xs);color:var(--tekst-2)}
+.garage__feiten dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.garage__vrij{display:grid;place-items:center;min-block-size:160px;border-radius:var(--r-l);border:1px dashed var(--lijn-sterk);color:var(--tekst-3);font-size:var(--t-s)}
+.garage__vrij span{display:flex;align-items:center;gap:6px}
+.garage__uitleg{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:var(--s-4)}
+.verkoop-lijst{margin-block:var(--s-4) var(--s-3);border:1px solid var(--lijn);border-radius:var(--r-m);overflow:hidden}
+.verkoop-rij{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-2) var(--s-3);align-items:center;padding:var(--s-3);background:var(--vlak)}
+.verkoop-rij+.verkoop-rij{border-block-start:1px solid var(--lijn)}
+.verkoop-rij__tekst{display:flex;flex-direction:column;min-inline-size:0;font-variant-numeric:tabular-nums}
+.verkoop-rij__tekst .kleur-2{font-size:var(--t-s)}
+.verkoop-rij__knoppen{grid-column:1/-1;display:flex;gap:var(--s-2);flex-wrap:wrap}
+.verkoop-rij__knoppen .knop{flex:1 1 auto}
+.verkoop-leeg{margin-block:var(--s-4)}
+.verkoop-wegen{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin:var(--s-4) 0;font-size:var(--t-s)}
+.verkoop-wegen div{display:flex;flex-wrap:wrap;gap:4px var(--s-2)}
+.verkoop-wegen dt{display:flex;align-items:center;gap:5px;font-weight:var(--g-half);min-inline-size:110px}
+.verkoop-wegen dd{margin:0;color:var(--tekst-2)}
+
+@media (width >= 1024px){
+  .verkoop-rij{grid-template-columns:auto minmax(0,1fr) auto}
+  .verkoop-rij__knoppen{grid-column:auto}
+  .auto-uitslag{grid-template-columns:240px minmax(0,1fr);column-gap:var(--s-5)}
+  .auto-uitslag__beeld{grid-row:span 3}
+  .auto-paneel{padding:var(--s-6)}
+}
+
 /* ---------- computer ---------- */
 @media (width >= 640px){
   .deal-producten{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -147,6 +196,7 @@
   .deal-buurt+.deal-buurt{border-block-start:0}
   .deal-buurt{border-block-end:1px solid var(--lijn)}
   .deal-buurt:nth-child(odd){border-inline-end:1px solid var(--lijn)}
+  .deal-buurt:last-child,.deal-buurt:nth-last-child(2):nth-child(odd){border-block-end:0}
 }
 @media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .deal-laatste{animation:none}}
 :root[data-beweging="weinig"] .deal-laatste{animation:none}

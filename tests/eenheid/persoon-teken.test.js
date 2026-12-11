@@ -1,4 +1,4 @@
-// M1-17: de tekenlijst van de persoon en de SVG-uitgang (public/klik/src/persoon/persoon-lijst.js en persoon-svg.js).
+// M1-17 en M3-04: de tekenlijst van de persoon, de houdingen en de SVG-uitgang (persoon-lijst.js, houding.js, persoon-svg.js).
 // Draaien: node --test tests/eenheid/persoon-teken.test.js
 // De canvasuitgang, de bitmaps, de sprites, het pixelverschil SVG tegen canvas en de tijd bij 4× vertraging staan in de
 // Playwright-test tests/visueel/persoon-teken.test.js (die hebben een browser nodig).
@@ -22,7 +22,7 @@ function controleerLijst(l) {
   for (const it of l.items) {
     assert.ok(Number.isFinite(it.z), 'laag zonder z: ' + it.laag);
     assert.ok(it.z >= z, 'niet op z gesorteerd bij ' + it.laag); z = it.z;
-    assert.ok(['v', 'f', 's', 'rg'].includes(it.t));
+    assert.ok(['v', 'f', 's', 'rg', 'eg'].includes(it.t));
     if (it.d != null) {
       assert.ok(!/NaN|undefined|Infinity/.test(it.d), 'kapot pad in ' + it.laag);
       assert.ok(/^M/.test(it.d), 'pad begint niet met M in ' + it.laag);
@@ -150,8 +150,10 @@ test('detail volgt maat: klein heel lichaam is lod laag met minder opdrachten, g
   assert.ok(klein.items.filter((it) => it.t === 'v').every((it) => !it.hx && !it.rw), 'lod laag: twee vullingen, geen randlicht');
 });
 
-test('z-tabel: elke laag uit de lijst staat in de tabel van het vooraanzicht', () => {
-  for (const p of P.VOORBEELDEN) for (const it of L.lijst(p).items) assert.ok(it.laag in L.Z.voor, it.laag);
+test('z-tabel: elke laag uit de lijst staat in de tabel van zijn aanzicht, in elke houding', () => {
+  for (const p of P.VOORBEELDEN) for (const kant of L.KANTEN) for (const houding of [undefined, 'zakken', 'armen', 'duim', 'lopen']) {
+    for (const it of L.lijst(p, { kant, houding, fase: 2 }).items) assert.ok(it.laag in L.Z[kant], kant + ' ' + it.laag);
+  }
 });
 
 test('rusthouding: gewicht op één been (niet symmetrisch), paspop alleen bij houding recht', () => {
@@ -162,4 +164,86 @@ test('rusthouding: gewicht op één been (niet symmetrisch), paspop alleen bij h
   assert.ok(scheef(los) > 1.5, 'los staat symmetrisch');
   assert.ok(scheef(recht) < 1, 'recht staat niet symmetrisch');
   assert.ok(p.lijf.houding === 'los');
+});
+
+/* ---------------------------------------------------------------- M3-04: houdingen, aanzichten, ankers, licht ---- */
+const H = require(path.join(__dirname, '..', '..', 'public', 'klik', 'src', 'persoon', 'houding.js'));
+const HOUDINGEN = ['rust', 'zakken', 'armen', 'duim', 'recht', 'breed'];
+
+test('geen religieuze hoofdbedekking: een oude opslag met een hoofddoek tekent zonder, in elk aanzicht', () => {
+  const spec = P.spec(P.VOORBEELDEN[0]);
+  const oud = Object.assign({}, spec, { haar: Object.assign({}, spec.haar, { hoofdbedekking: { soort: 'hoofddoek', kleur: { id: 'marine', c: '#1f2a44' } } }) });
+  for (const kant of L.KANTEN) assert.ok(!L.lijst(oud, { beeld: 'buste', kant }).items.some((it) => /hoofddoek|bedekking/.test(it.laag)));
+  for (const p of P.VOORBEELDEN) assert.ok(!L.lijst(p).items.some((it) => /hoofddoek|tulband|keppel/.test(it.laag)));
+});
+
+test('alle houdingen en cycli tekenen zonder fout in voor, zij en achter', () => {
+  for (const p of [P.VOORBEELDEN[0], P.VOORBEELDEN[1], P.VOORBEELDEN[4], P.VOORBEELDEN[6]]) {
+    for (const kant of L.KANTEN) {
+      for (const houding of HOUDINGEN) { const l = L.lijst(p, { kant, houding }); controleerLijst(l); assert.equal(l.kant, kant); assert.equal(l.houding, houding); }
+      for (const houding of Object.keys(H.CYCLI)) for (let f = 0; f < 8; f++) controleerLijst(L.lijst(p, { kant, houding, fase: f, maat: 160 }));
+      assert.ok(!/NaN|undefined/.test(S.svg(p, { kant, houding: 'armen' })));
+    }
+  }
+});
+
+test('ankers: vaste namen, elk een eindig punt, in elk aanzicht en elke houding', () => {
+  assert.deepEqual(L.ANKERS, ['kruin', 'nek', 'schouder', 'elleboog', 'pols', 'heup', 'knie', 'enkel']);
+  for (const kant of L.KANTEN) for (const houding of HOUDINGEN.concat(['lopen', 'rennen'])) {
+    const a = L.lijst(P.VOORBEELDEN[2], { kant, houding, fase: 3 }).anker;
+    for (const n of L.ANKERS) {
+      for (const q of ['kruin', 'nek'].includes(n) ? [a[n]] : [a[n].l, a[n].r]) assert.ok(q && q.length === 3 && q.every(Number.isFinite), kant + ' ' + houding + ' ' + n);
+    }
+    assert.ok(a.kruin[1] < a.nek[1] && a.nek[1] < a.heup.l[1] && a.knie.l[1] < a.enkel.l[1], kant + ' ' + houding);
+  }
+  // in het vooraanzicht staat de eigen linkerkant rechts op het scherm, van achteren links
+  const v = L.lijst(P.VOORBEELDEN[0], { houding: 'recht' }).anker, ac = L.lijst(P.VOORBEELDEN[0], { houding: 'recht', kant: 'achter' }).anker;
+  assert.ok(v.schouder.l[0] > v.schouder.r[0] && ac.schouder.l[0] < ac.schouder.r[0]);
+});
+
+test('verhoudingen: ongeveer 6,5 hoofden; vier bouwen verschillen in schouders, taille en heup', () => {
+  for (const figuur of ['m', 'v']) {
+    const k = L.kader(P.maak({ figuur, bouw: 'gemiddeld', lengte: 2 }), { houding: 'recht' });
+    const hoofden = (k.vloer - k.yKruin) / 52;
+    assert.ok(hoofden > 6.2 && hoofden < 6.8, figuur + ': ' + hoofden.toFixed(2) + ' hoofden');
+    const bouw = ['smal', 'gemiddeld', 'stevig', 'breed'].map((b) => L.kader(P.maak({ figuur, bouw: b }), { houding: 'recht' }));
+    for (let i = 1; i < 4; i++) assert.ok(bouw[i].SW > bouw[i - 1].SW && bouw[i].WW > bouw[i - 1].WW && bouw[i].HW > bouw[i - 1].HW, figuur + ' bouw ' + i);
+  }
+  const m = L.kader(P.maak({ figuur: 'm' })), v = L.kader(P.maak({ figuur: 'v' }));
+  assert.ok(m.SW / m.HW > 1.4, 'man zonder brede schouders');
+  assert.ok(v.WW / v.HW < 0.72 && v.WW / v.CW < 0.75, 'vrouw zonder taille');
+});
+
+test('houdingen verschillen echt: handen op andere plekken, gewicht op één been', () => {
+  const p = P.VOORBEELDEN[0], pols = {};
+  for (const h of HOUDINGEN) { const a = L.lijst(p, { houding: h }).anker; pols[h] = [a.pols.l, a.pols.r]; }
+  const afstand = (a, b) => Math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) + Math.hypot(a[1][0] - b[1][0], a[1][1] - b[1][1]);
+  for (const a of ['rust', 'zakken', 'armen', 'duim']) for (const b of HOUDINGEN) if (a !== b) assert.ok(afstand(pols[a], pols[b]) > 10, a + ' = ' + b);
+  const a = L.lijst(p, { houding: 'armen' }).anker;
+  assert.ok(a.pols.l[2] > 10 && a.pols.r[2] > 10, 'gekruiste polsen niet voor de romp');
+  const r = L.kader(p, {}), st = r.gew === 1 ? 'l' : 'r', vr = st === 'l' ? 'r' : 'l';
+  assert.ok(r.anker.heup[st][1] < r.anker.heup[vr][1] - 1.5, 'bekken niet scheef');
+});
+
+test('lopen en rennen: acht beelden, bij lopen altijd een voet op de vloer, bij rennen een zweeffase', () => {
+  const voetLaag = (k) => Math.max(...['hiel1', 'bal1', 'hiel-1', 'bal-1'].map((n) => k.j[n][1]));
+  const posities = new Set();
+  for (let f = 0; f < 8; f++) {
+    const k = L.kader(P.VOORBEELDEN[1], { kant: 'zij', houding: 'lopen', fase: f });
+    assert.ok(Math.abs(voetLaag(k) - k.vloer) < 1.6, 'lopen ' + f + ': ' + voetLaag(k));
+    posities.add(Math.round(k.j['enkel1'][0]));
+  }
+  assert.ok(posities.size >= 6, 'de voeten bewegen nauwelijks');
+  let zweeft = 0;
+  for (let f = 0; f < 8; f++) { const k = L.kader(P.VOORBEELDEN[1], { kant: 'zij', houding: 'rennen', fase: f }); if (voetLaag(k) < k.vloer - 2) zweeft++; }
+  assert.ok(zweeft >= 2, 'rennen zonder zweeffase');
+});
+
+test('licht: grote vormen met drie tonen, randlicht en dikkere omtrek aan de schaduwkant; zachte grondschaduw', () => {
+  const l = L.lijst(P.VOORBEELDEN[0], { maat: 430 });
+  const romp = l.items.find((it) => it.laag === 'bovenlijf' || it.laag === 'jas');
+  assert.ok(romp.k.h !== romp.k.b && romp.k.s !== romp.k.b && romp.hx > 0 && romp.sx > 0 && romp.rw > 0 && romp.lo > 0);
+  assert.ok(l.items.some((it) => it.laag === 'grond' && it.t === 'eg'));
+  for (const it of l.items.filter((x) => x.t === 'v')) assert.notEqual(it.lc || it.k.l, '#000000');
+  assert.ok(/<ellipse[^>]+fill="url\(#/.test(S.naarSvg(l)), 'grondschaduw ontbreekt in de SVG');
 });

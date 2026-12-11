@@ -65,8 +65,10 @@ const NACHT = `
 		float s2h = exp( -max( vS2Wereld.y - 0.5, 0.0 ) / 3.0 );
 		vec2 s2c = floor( vS2Wereld.xz * 8.0 + vec2( vS2Wereld.y * 8.0 ) );
 		vec2 s2q = mod( s2c, 4.0 ); float s2b = mod( s2q.x * 2.0 + s2q.y * 3.0 + floor( s2q.x * .5 ) * 5.0 + floor( s2q.y * .5 ) * 7.0, 16.0 ) / 16.0;
-		float s2i = floor( s2nk.a * s2h * 6.0 + s2b ) / 6.0;
-		totalEmissiveRadiance += diffuseColor.rgb * normalize( s2nk.rgb + 1e-4 ) * s2i * uLampen * 3.2;
+		// dither alleen dichtbij (pixelige lichtvlek); verder weg gladde trappen, anders ruist het schuin geziene wegdek
+		float s2ver = smoothstep( 12.0, 32.0, length( vS2Wereld - cameraPosition ) );
+		float s2i = mix( floor( s2nk.a * s2h * 6.0 + s2b ) / 6.0, s2nk.a * s2h, s2ver );
+		totalEmissiveRadiance += diffuseColor.rgb * normalize( s2nk.rgb + 1e-4 ) * s2i * uLampen * 2.3;
 	}`;
 function opaakShader(U, tegels, doorkijk, toon) {
   return sh => {
@@ -75,10 +77,16 @@ function opaakShader(U, tegels, doorkijk, toon) {
       .replace('#include <common>', '#include <common>' + VERT_PARS)
       .replace('#include <project_vertex>', '#include <project_vertex>' + VERT_MAIN);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2DArray tTegels; uniform sampler2D tNacht; uniform float uToon, uLampen, uNachtAan;' + FRAG_PARS)
+      .replace('#include <common>', '#include <common>\nuniform sampler2DArray tTegels; uniform sampler2D tNacht; uniform float uToon, uLampen, uNachtAan, uRaamDrempel;' + FRAG_PARS)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + (doorkijk ? DOORKIJK : ''))
-      .replace('#include <map_fragment>', 'diffuseColor.rgb *= texture( tTegels, vec3( vS2Uv, vS2Laag + 0.5 ) ).rgb;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vS2Masker * uLampen * 4.0;' + NACHT)
+      .replace('#include <map_fragment>', `vec3 s2tx = texture( tTegels, vec3( vS2Uv, vS2Laag + 0.5 ) ).rgb; diffuseColor.rgb *= s2tx;
+	// LOD1-gevel (laag 10): het donkere glas van een raamvak brandt 's avonds per vak volgens het raamzaad (zoals LOD0-glas)
+	float s2raamL1 = 0.0;
+	if ( abs( vS2Laag - 10.0 ) < 0.5 && s2tx.r < 0.12 ) {
+		float s2z = fract( sin( dot( floor( vS2Uv ) + floor( vS2Wereld.xz / 23.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+		s2raamL1 = step( s2z, uRaamDrempel );
+	}`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vS2Masker * uLampen * 4.0 + vec3( 1.0, 0.5, 0.16 ) * s2raamL1 * 1.8;' + NACHT)
       .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', TOON))
       .replace('#include <fog_fragment>', MIST_FRAG);
   };
@@ -150,7 +158,7 @@ export function maakMaterialen(U, tex) {
         vec3 wandK = uWand * (.18 + .5 * (uZonKleur.r + uZonKleur.g) * .25) * (1. - .45 * raam) + vec3(1., .62, .3) * aan * .7 * uLampen;
         vec3 spiegel = mix(sky, wandK, wand);
         vec3 c = mix(uDiep * (.35 + .25 * (uLuchtHor.g)), spiegel * .85, .2 + fr * .75);
-        c *= 1. + (g.x - g.y) * 2.2;                     // rimpels ook zichtbaar recht van boven (orthografisch)
+        c *= 1. + floor((g.x - g.y) * 14. + .5) / 14. * 1.5;   // rimpels in trappen, ook zichtbaar recht van boven (orthografisch)
         c += uZonKleur * pow(max(dot(refl, uZon), 0.), 160.) * .5;
         // lampen: de nachtkaart onder het water, uitgerekt naar de camera en golvend (streep)
         if (uNachtAan > .5 && uLampen > 0.) {

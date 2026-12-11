@@ -93,3 +93,30 @@ Vaste stap 1/120 s, de druk krijgt zijn tijd uit `e.timeStamp`, in de handler al
 - Lock, lookout, call en hack, saw, heist, wire: tekenen jullie een eigen titelbalk in het doek? Haal die weg; de balk van het
   raamwerk heeft nu titel en ronde.
 - Heb je een geluid nodig dat niet in de tabel staat, zet het hier; ik vraag het dan aan de eigenaar van `ui/geluid.js`.
+
+---
+
+## 11 dec, M2-MG groep 2 (deal, sort, peek, route): plan
+
+Eigenaar van `gedeeld/mg/{deal,sort,peek,route}.js`, `public/klik/src/mg/teken/{deal,sort,peek,route}.js` en
+`tests/speel/mg/{deal,sort,peek,route}.test.js`. Ik verander niets aan `mg-*.js` of `mg-klus-hulp.js`; ik gebruik
+`MG.decor`, `MG.kleuren()`, `tk.laag` en `tk.persoon.teken` zoals hierboven beschreven.
+
+- **deal** (Dealen, timing): een koper doet een bod dat oploopt; een wijzer schuift over de prijsbalk. Sla toe (spatie,
+  Enter, tik op het veld) als hij in het groene stuk staat. Links te goedkoop, rechts te duur. Groen stuk = precies het
+  venster (vroeg en laat apart), vaste snelheid in eenheden per seconde. Toneel: parkeerdek bij nacht, jij en de koper bij
+  een kofferbak.
+- **sort** (Keuren, keuze uit 2): biljetten van € 50 komen over de tafel van een drukkerij; goed of afkeuren (1 of ←
+  afkeuren, 2 of → goed; tik op de linker- of rechterhelft). Fouten die je ziet: inktvlek, scheef gedrukt, kleur mist, geen
+  hologram. Variant `set: 'lading'` (truckparking): meenemen of laten staan. Acties: eigen `acties` met `tik: 'veld'`.
+- **peek** (Meekijken, keuze uit 10): eerst toetst iemand een code in (elk cijfer licht op het grote toetsenblok op, st.toon),
+  daarna toets jij hem cijfer voor cijfer in (elk cijfer is een ronde met eigen antwoordtijd). Cijfertoetsen en numpad, of
+  tik op het toetsenblok in het doek (`tik: 'veld'`, plek uit x en y).
+- **route** (Route, reactie): je rent van achteren gezien door een straat met drie banen; er komt een controle aan met
+  hekken op twee banen. Wissel naar de vrije baan (←/→, A/D, tik links of rechts) voor hij bij je is. Raak = op het moment
+  van doorkomst in de vrije baan, aangekomen binnen de reactietijd (+ coyote 60 ms); precies = binnen st.reactie.precies.
+
+Uitslagen per ronde als tekst in `staat().uitslagen`. Personage: rijen `zij`, `staan`, `achter`, `rennen-achter`.
+
+### Vragen
+- Geen nieuwe tokens nodig tot nu toe; ik meld het hier als dat verandert.

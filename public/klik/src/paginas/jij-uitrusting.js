@@ -540,13 +540,14 @@
         }
         return h`<div class="uit">
           <header class="paginakop uit__kop"><div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
-          <section class="uit-podium" aria-label="${t.pop('')}">
+          <div class="uit-links"><section class="uit-podium" aria-label="${t.pop('')}">
             <div class="uit-podium__zaal" aria-hidden="true"><i class="uit-podium__lamp"></i><i class="uit-podium__lamp uit-podium__lamp--2"></i><i class="uit-podium__rek"></i><i class="uit-podium__vloer"></i></div>
             <div class="uit-slots uit-slots--links" data-vak="uit-links"></div>
             <div class="uit-podium__midden"><canvas class="uit-pop" data-pop role="img" aria-label="${t.pop(w.S && w.S.profiel && w.S.profiel.naam)}"></canvas>
               <p class="uit-podium__uit" data-vak="uit-badge"></p></div>
             <div class="uit-slots uit-slots--rechts" data-vak="uit-rechts"></div>
           </section>
+          <div class="uit-of-vak" data-vak="uit-of"></div></div>
           <div class="uit-zij" data-vak="uit-zij"></div>
           <div class="uit-hoofd">
             <div data-vak="uit-tabs"></div>
@@ -567,7 +568,8 @@
         return h`<span class="uit-badge">${ico('masker', 'ico ico--s')}${t.uitBadge(t.uitstraling[f.uit], n)}</span>`;
       });
       p.vak('uit-zij', () => [!!st.d, kast(), pasSl(), st.munt, st.naamVoor == null ? -1 : st.naamVoor, st.d ? st.d.kast.teltVanaf > nu() : false, (w.T && w.T.tegoed && [w.T.tegoed.bank, w.T.tegoed.zwart].join(':')) || ''],
-        () => (st.d ? h`${vergelijkHtml()}${totaalHtml()}${outfitsHtml()}` : ''));
+        () => (st.d ? h`${vergelijkHtml()}${totaalHtml()}` : ''));
+      p.vak('uit-of', () => [!!st.d, kast(), st.naamVoor == null ? -1 : st.naamVoor], () => (st.d ? outfitsHtml() : ''));
       p.vak('uit-tabs', () => [!!st.d, st.tab], () => (st.d ? tabsHtml() : ''));
       // het raster hangt niet van het passen af: een tik zet alleen aria-pressed (zie uit-pas), zodat de pop meteen staat
       p.vak('uit-paneel', () => [!!st.d, st.v, st.tab, st.plek, st.winkel, st.stijl || '', JSON.stringify(aanNu()), JSON.stringify(toonNu())],

@@ -85,7 +85,8 @@ export function maakLicht(scene, stand) {
       // x oost, z zuid: noord = −z
       U.uZon.value.set(Math.sin(az) * Math.cos(h), Math.sin(h), -Math.cos(az) * Math.cos(h)).normalize();
       zon.color.set(m.zon); zon.intensity = m.zonI;
-      hemi.color.set(m.lucht); hemi.groundColor.set(m.grond); hemi.intensity = m.hemiI;
+      // E2b: hemelicht × 1,45 (cartoon met realistische toets: schaduwkanten leesbaar, daken niet dichtgeslibd)
+      hemi.color.set(m.lucht); hemi.groundColor.set(m.grond); hemi.intensity = m.hemiI * 1.45;
       U.uZonKleur.value.set(m.zon).multiplyScalar(m.zonI);
       U.uMistKleur.value.set(m.mist); U.uMistZon.value.set(m.mist).lerp(_a.set(m.zon), 0.6);
       U.uMistRho.value = m.rho; U.uMistA.value = m.a;

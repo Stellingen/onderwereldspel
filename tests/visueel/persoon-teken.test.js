@@ -14,7 +14,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SCRIPTS = ['gedeeld/persoon/persoon.js', 'public/klik/src/persoon/persoon-lijst.js', 'public/klik/src/persoon/gezicht.js',
+const SCRIPTS = ['gedeeld/persoon/persoon.js', 'public/klik/src/persoon/houding.js', 'public/klik/src/persoon/persoon-lijst.js', 'public/klik/src/persoon/gezicht.js',
   'public/klik/src/persoon/haar.js', 'public/klik/src/persoon/persoon-svg.js',
   'public/klik/src/persoon/persoon-canvas.js', 'public/klik/src/persoon/persoon-beeld.js', 'public/klik/src/persoon/persoon-sprites.js'];
 const PAGINA = '<!doctype html><meta charset="utf-8"><body>' + SCRIPTS.map((s) => `<script src="/${s}"></script>`).join('') + '<script>window.klaar=true</script>';
@@ -110,11 +110,19 @@ test('een tweede aanvraag van hetzelfde beeld komt uit de tussenopslag', async (
   assert.ok(r.w >= 48);
 });
 
-test('sprites: vooraanzicht staan, opzij staan en acht loopbeelden uit losse ledematen', async () => {
+test('sprites: staan, zij en acht loopbeelden uit de tekenlijst; ook achter en rennen, ook op 48 px', async () => {
   const r = await page.evaluate(() => {
     const P = OW.Persoon, s = P.spritesNu(P.VOORBEELDEN[3], { H: 192 });
-    return { namen: Object.keys(s.beelden), w: s.doek.width, h: s.doek.height, maat: [P.spriteMaat(390, 1, 3), P.spriteMaat(900, 1, 1), P.spriteMaat(50, 1, 1)] };
+    const t = P.spritesNu(P.VOORBEELDEN[4], { H: 48, rijen: ['achter', 'rennen'] });
+    // op 48 px: het silhouet is er (genoeg dekkende pixels per beeld)
+    const d = t.doek.getContext('2d').getImageData(0, 0, t.doek.width, t.doek.height).data;
+    let gevuld = 0; for (let j = 3; j < d.length; j += 4) if (d[j] > 128) gevuld++;
+    return { namen: Object.keys(s.beelden), w: s.doek.width, h: s.doek.height, maat: [P.spriteMaat(390, 1, 3), P.spriteMaat(900, 1, 1), P.spriteMaat(50, 1, 1)],
+      klein: Object.keys(t.beelden).length, kleinGevuld: gevuld / 9, ms: s.ms };
   });
+  console.log(`# sprites H 192, 10 beelden: ${r.ms.toFixed(0)} ms`);
+  assert.equal(r.klein, 9);
+  assert.ok(r.kleinGevuld > 150, 'te weinig silhouet op 48 px: ' + r.kleinGevuld);
   assert.deepEqual(r.namen, ['staan:0', 'zij:0'].concat([0, 1, 2, 3, 4, 5, 6, 7].map((i) => 'lopen:' + i)));
   assert.ok(r.w <= 2048 && r.h <= 2048);
   assert.deepEqual(r.maat, [384, 384, 96]);

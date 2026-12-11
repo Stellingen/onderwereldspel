@@ -47,14 +47,15 @@ export function maakVormen() {
     const b = new GB(); b.laag(LAAG.effen); const pg = kleur('#1d3328');
     b.kist(-.13, 0, -.13, .13, .55, .13, pg, 'ny'); b.kist(-.06, .55, -.06, .06, 4.5, .06, pg, 'nyny'); b.kist(-.21, 4.5, -.21, .21, 4.57, .21, pg);
     b.kist(-.24, 5.06, -.24, .24, 5.16, .24, pg); b.kist(-.05, 5.16, -.05, .05, 5.35, .05, pg, 'ny');
-    b.masker(1); b.kist(-.16, 4.57, -.16, .16, 5.06, .16, kleur('#fff0d0'), 'nypy'); b.masker(0);
+    b.masker(1); b.kist(-.15, 4.57, -.15, .15, 5.06, .15, kleur('#f6c47c'), 'nypy'); b.masker(0);
     v['lantaarn-ams'] = b;
   }
   // gevellantaarn op een console (lokaal: gevel op z = +0,35, de lamp hangt naar −z)
   {
     const b = new GB(); b.laag(LAAG.effen); const pg = kleur('#22262a');
     b.kist(-.05, 3.55, -.05, .05, 3.6, .38, pg, 'ny'); b.kist(-.17, 3.75, -.17, .17, 3.82, .17, pg);
-    b.masker(1); b.kist(-.12, 3.35, -.12, .12, 3.75, .12, kleur('#fff0d0'), 'ny'); b.masker(0);
+    b.kist(-.13, 3.3, -.13, .13, 3.35, .13, pg);
+    b.masker(1); b.kist(-.1, 3.35, -.1, .1, 3.75, .1, kleur('#f6c47c'), 'ny'); b.masker(0);
     v['lantaarn-gevel'] = b;
   }
   // Amsterdammertje

@@ -8,7 +8,10 @@
    Alleen transform en opacity bewegen. Zeldzaamheid altijd met naam en streep, nooit alleen kleur. */
 @layer schermen{
 .uit{--uit-pop:228px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
-  grid-template-areas:"kop" "podium" "hoofd" "zij"}
+  grid-template-areas:"kop" "podium" "hoofd" "zij" "of"}
+.uit-links{display:contents}
+.uit-of-vak{grid-area:of;min-inline-size:0}
+.uit-of-vak:empty{display:none}
 .uit__kop{grid-area:kop;margin:0}
 .uit__kop h1:focus{outline:none}
 .uit-laden{block-size:320px;display:grid;place-items:center;color:var(--tekst-2)}
@@ -229,6 +232,10 @@
   /* ruimte onderaan zodat het blad nooit de laatste kaart bedekt */
   .uit:has(.uit-pas) .uit-hoofd{padding-block-end:min(38vh,320px)}
   .uit-pas .uit-zinnen__lijst li{font-size:var(--t-s)}
+  /* de plekken als één rij die opzij schuift, tot aan de rand van het scherm */
+  .uit-plekken{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1 * var(--s-4));padding:2px var(--s-4) 4px}
+  .uit-plekken::-webkit-scrollbar{display:none}
+  .uit-plekknop{flex:none}
   .uit-pas .uit-pas__sub{font-size:var(--t-xs)}
 }
 @media (height < 700px) and (width < 1024px){
@@ -239,7 +246,8 @@
 /* ---------------------------------------------------------------- computer: drie kolommen */
 @media (width >= 1024px){
   .uit{--uit-pop:470px;grid-template-columns:360px minmax(0,1fr) 320px;grid-template-areas:"kop kop kop" "podium hoofd zij";align-items:start;gap:var(--s-5)}
-  .uit-podium{position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4));grid-template-columns:60px minmax(0,1fr) 60px;padding:var(--s-4) var(--s-2) var(--s-3)}
+  .uit-links{grid-area:podium;display:flex;flex-direction:column;gap:var(--s-4);position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
+  .uit-podium{grid-template-columns:60px minmax(0,1fr) 60px;padding:var(--s-4) var(--s-2) var(--s-3)}
   .uit-slots{gap:8px}
   .uit-slot{min-block-size:56px}
   .uit-slot .uit-staal{inline-size:34px;block-size:34px}

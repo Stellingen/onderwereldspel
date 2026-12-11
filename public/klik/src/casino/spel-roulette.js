@@ -728,12 +728,15 @@
       let sleutel = null, n = null;
       if (t.closest('[data-rail]')) sleutel = raakRail(e.clientY);
       else {
+        if (!t.closest('[data-tafel]')) return;
         const vak = t.closest('[data-zet]');
-        if (!vak) return;
-        sleutel = vak.getAttribute('data-zet');
-        if (vak.classList.contains('rl__getal') && sleutel !== 'nummer:0') sleutel = raak(e.clientX, e.clientY) || sleutel;
-        n = vak.hasAttribute('data-n') ? +vak.getAttribute('data-n') : null;
-        vak.classList.add('is-druk');
+        const buiten = vak && !vak.classList.contains('rl__getal');
+        if (vak && (buiten || vak.getAttribute('data-zet') === 'nummer:0')) sleutel = vak.getAttribute('data-zet');
+        else sleutel = raak(e.clientX, e.clientY) || (vak && vak.getAttribute('data-zet'));   // ook op een lijntje tussen twee vakken
+        if (!sleutel) return;
+        const m = /^nummer:(\d+)$/.exec(sleutel);
+        n = vak && vak.hasAttribute('data-n') ? +vak.getAttribute('data-n') : m ? +m[1] : null;
+        if (vak) vak.classList.add('is-druk');
       }
       // vergroot: de tafel schuift; een tik is pas een tik bij loslaten (< 10 px en < 300 ms)
       druk = { sleutel, n, t: w.performance.now(), x: e.clientX, y: e.clientY, geplaatst: false, groot };
@@ -742,7 +745,7 @@
         if (!druk) return;
         if (druk.geplaatst) ongedaan();
         const d = druk; druk = null;
-        blad(d.n, t.closest('[data-zet]'));
+        blad(d.n, t.closest('[data-zet]') || vakVan.get('nummer:' + d.n));
       }, LANG_MS);
     }
     function opMove(e) {

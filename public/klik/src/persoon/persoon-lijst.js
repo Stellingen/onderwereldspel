@@ -327,8 +327,10 @@
     const Hd = houdingen();
     if (!spec || spec.soort !== 'spec') spec = M.spec(spec);
     const m = spec.maten, pu = m.punten, z = m.zone, cx = 110, vloer = 386;
-    const U = (h) => h / M.SKELET.eenheid * FB;
     const fig = spec.lijf.figuur, Fg = FIGUUR[fig] || FIGUUR.m, s = m.s;
+    // kleinere figuren (v, n) iets minder ingekort, zodat ook zij rond 6,3 tot 6,5 hoofden blijven
+    const fb = FB / Math.sqrt((M.SKELET.figuurLengte || {})[fig] || 1);
+    const U = (h) => h / M.SKELET.eenheid * fb;
     const kant = KANTEN.includes(o.kant) ? o.kant : 'voor';
     const hKin = U(pu.kin);
     const h = { kruin: hKin + 52, kin: hKin, nek: U(pu.nekbasis), S: U(pu.schouder), E: U(pu.elleboog), W: U(pu.pols), H: U(pu.heup),

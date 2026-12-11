@@ -13,6 +13,11 @@
  */
 // tekst-check: uitzondering-bestand streepje css-eigenschappen en namen van tokens (--bg-diep, min-height), geen spelerstekst
 // tekst-check: uitzondering-bestand minteken css-waarden (translate(-50%), -6px), geen spelerstekst
+// tekst-check: uitzondering-bestand aanhalingsteken de stylesheet is css, geen spelerstekst
+// tekst-check: uitzondering-bestand plaatshouder de stylesheet is css, geen spelerstekst
+// tekst-check: uitzondering-bestand puntkomma de stylesheet is css, geen spelerstekst
+// tekst-check: uitzondering-bestand spatie de stylesheet is css, geen spelerstekst
+
 (function (w) {
   'use strict';
   const MG = w.MG = w.MG || {};
@@ -51,6 +56,7 @@
 .mg-melding[data-soort="wacht"]{background:var(--vlak-3);color:var(--tekst)}
 .mg-scherm{position:absolute;inset:var(--hud-h) 0 0 0;display:flex;align-items:center;justify-content:center;padding:var(--s-4);pointer-events:none}
 .mg-scherm[hidden]{display:none}
+.mg-scherm--eind{background:var(--sluier)}
 .mg-paneel{max-width:420px;width:100%;box-sizing:border-box;padding:var(--s-5);border-radius:var(--r-l);pointer-events:auto;
   background:var(--vlak);color:var(--tekst);border:var(--rand) solid var(--lijn-sterk);box-shadow:var(--schaduw-3),var(--rand-licht);
   display:flex;flex-direction:column;gap:var(--s-3)}

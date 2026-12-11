@@ -201,48 +201,48 @@
     let fase = 'laden';
     let sim = null, lus = null, doek = null, invoer = null, persoon = null, sprites = null, tk = null;
     let pauzeBegin = 0, wachtRaf = 0, drukId = 0, hudTekst = '', klaarVoorStart = false, wilStart = false;
-    let correctie = null;
+    let correctie = null, laatsteSoort = '';
     const drukken = [];
     const opgeslagen = MG.correctie.lees();
 
-    // -------------------------------------------- overlay
-    const overlay = el('div', {
-      position: 'fixed', inset: '0', zIndex: '50', display: 'flex', flexDirection: 'column',
-      background: 'var(--achtergrond, #08090b)', color: 'var(--tekst, #e8e4da)', font: '16px/1.5 var(--font-tekst, system-ui, sans-serif)'
-    });
-    overlay.className = 'mg-overlay';
+    // -------------------------------------------- overlay (stijl in klassen, mg-stijl.js; alleen tokens)
+    MG.stijl();
+    MG.kleur.lees();
+    const overlay = kl('div', 'mg-overlay');
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', def.titel || id);
     overlay.tabIndex = -1;
-    const balk = el('div', { display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 16px', minHeight: '60px',
-      borderBottom: '1px solid var(--rand, #2a2d33)' });
-    const titel = el('h2', { margin: '0', fontSize: '18px', flex: '1 1 auto' }, def.titel || id);
-    const hud = el('span', { fontVariantNumeric: 'tabular-nums' }, '');
-    hud.className = 'mg-hud';
+    const balk = kl('div', 'mg-balk');
+    const titel = kl('h2', 'mg-titel', def.titel || id);
+    const hud = kl('span', 'mg-hud', '');
+    hud.setAttribute('aria-live', 'polite');
     const pauzeKnop = knop(TEKST.pauze, () => pauzeer('knop'));
-    pauzeKnop.className = 'mg-pauzeknop';
+    pauzeKnop.className = 'mg-balkknop mg-pauzeknop';
     pauzeKnop.hidden = true;
-    balk.append(titel, hud, pauzeKnop);
+    balk.append(titel, hud);
+    // de geluidsknop van de motor (data-actie="geluid-wissel", werkt zichzelf bij)
+    if (w.OW && w.OW.geluid && typeof w.OW.geluid.knop === 'function') {
+      try {
+        const r = w.OW.geluid.knop('mg-balkknop mg-geluid');
+        const t = doc.createElement('template');
+        t.innerHTML = String(r && r.html != null ? r.html : r);
+        if (t.content.firstElementChild) balk.append(t.content.firstElementChild);
+      } catch (e) { /* zonder knop: geluid staat zoals de speler het had */ }
+    }
+    balk.append(pauzeKnop);
 
-    const veld = el('div', { position: 'relative', flex: '1 1 auto', overflow: 'hidden', touchAction: 'none', userSelect: 'none',
-      webkitUserSelect: 'none', webkitTouchCallout: 'none' });
-    veld.className = 'mg-veld';
+    const veld = kl('div', 'mg-veld');
     veld.setAttribute('role', 'img');
     veld.setAttribute('aria-label', (def.uitleg && def.uitleg.tekst) || def.titel || id);
-    const ring = el('div', { position: 'absolute', left: '0', top: '0', width: '88px', height: '88px', margin: '-44px 0 0 -44px',
-      borderRadius: '50%', border: '3px solid var(--messing, #c9a54a)', opacity: '0', pointerEvents: 'none', willChange: 'transform, opacity' });
-    ring.className = 'mg-ring';
-    const melding = el('p', { position: 'absolute', left: '0', right: '0', bottom: '12%', margin: '0', textAlign: 'center',
-      fontSize: '22px', fontWeight: '600', pointerEvents: 'none', willChange: 'transform, opacity' }, '');
-    melding.className = 'mg-melding';
-    veld.append(ring, melding);
+    const flits = kl('div', 'mg-flits');
+    const ring = kl('div', 'mg-ring');
+    const melding = kl('p', 'mg-melding', '');
+    melding.setAttribute('aria-live', 'polite');
+    veld.append(flits, ring, melding);
 
-    const scherm = el('div', { position: 'absolute', inset: '60px 0 0 0', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '16px', pointerEvents: 'none' });
-    const paneel = el('div', { maxWidth: '420px', width: '100%', padding: '20px', borderRadius: 'var(--r-m, 12px)', pointerEvents: 'auto',
-      background: 'var(--vlak, #14161b)', border: '1px solid var(--rand, #2a2d33)', display: 'flex', flexDirection: 'column', gap: '12px' });
-    paneel.className = 'mg-paneel';
+    const scherm = kl('div', 'mg-scherm');
+    const paneel = kl('div', 'mg-paneel');
     scherm.append(paneel);
     overlay.append(balk, veld, scherm);
     doc.body.append(overlay);
@@ -250,7 +250,8 @@
     MG.bezig = true;
     MG.stats.spellen++;
 
-    function toonPaneel(kinderen, rol) {
+    function toonPaneel(kinderen, rol, klasse) {
+      paneel.className = 'mg-paneel' + (klasse ? ' ' + klasse : '');
       paneel.replaceChildren(...kinderen);
       paneel.setAttribute('role', rol || 'group');
       scherm.hidden = false;
@@ -282,8 +283,9 @@
         def, id, tabelId, st, zaad, opties,
         venster: bron => MG.venster(st, bron, { gekalibreerd: !!(correctie && correctie[bron] && correctie[bron].gekalibreerd), ruw: !!MG.ruweKlok }),
         haken: {
-          melding: (soort, waarde) => zegMelding(soort, waarde),
-          geluid,
+          melding: (soort, waarde) => { laatsteSoort = soort; zegMelding(soort, waarde); },
+          // een raak die precies was klinkt als geld; de logica hoeft dat verschil niet te kennen
+          geluid: naam => geluid(naam === 'raak' && laatsteSoort === 'precies' ? 'precies' : naam),
           verwerkt(ev) {
             const d = drukken[ev.id - 1];
             if (d) d.beeldVerwerkt = lus ? lus.frames + 1 : 0;
@@ -301,8 +303,19 @@
       const t = f ? f(waarde) : '';
       if (melding.textContent !== t) melding.textContent = t;
       melding.setAttribute('data-soort', soort);
-      melding.style.color = soort === 'precies' || soort === 'raak' ? 'var(--geld, #6fcf7f)' : soort === 'wacht' ? 'var(--tekst-2, #b9b4a8)' : 'var(--gezocht, #e0605a)';
-      if (!minderBeweging() && melding.animate) melding.animate([{ opacity: 1, transform: 'scale(1.12)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 160, easing: 'ease-out' });
+      if (melding.animate) {
+        melding.animate(minderBeweging() ? [{ opacity: 0.4 }, { opacity: 1 }]
+          : [{ opacity: 0, transform: 'translateX(-50%) scale(1.5)' }, { opacity: 1, transform: 'translateX(-50%) scale(0.94)', offset: 0.6 },
+            { opacity: 1, transform: 'translateX(-50%) scale(1)' }], { duration: 260, easing: 'ease-out' });
+      }
+      if (soort !== 'wacht') flitsVeld(soort === 'precies' || soort === 'raak' ? 'raak' : 'mis', soort === 'precies');
+    }
+    // het hele speelveld licht kort op: groen bij raak, rood bij mis (alleen opacity)
+    function flitsVeld(soort, sterk) {
+      flits.setAttribute('data-soort', soort);
+      if (!flits.animate) return;
+      const a = minderBeweging() ? 0.12 : soort === 'raak' ? (sterk ? 0.34 : 0.24) : 0.3;
+      flits.animate([{ opacity: a }, { opacity: 0 }], { duration: soort === 'raak' ? 320 : 420, easing: 'ease-out' });
     }
 
     function tekenBeeld(a, tTeken) {
@@ -337,11 +350,10 @@
     function schud(tekst) {
       melding.textContent = tekst;
       melding.setAttribute('data-soort', 'wacht');
-      melding.style.color = 'var(--tekst-2, #b9b4a8)';
       if (melding.animate) {
         melding.animate(minderBeweging()
           ? [{ opacity: 0.4 }, { opacity: 1 }]
-          : [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 180 });
+          : [{ transform: 'translateX(-50%)' }, { transform: 'translateX(calc(-50% - 6px))' }, { transform: 'translateX(calc(-50% + 6px))' }, { transform: 'translateX(-50%)' }], { duration: 180 });
       }
     }
 
@@ -398,13 +410,13 @@
     function toonUitleg() {
       fase = 'uitleg';
       const u = def.uitleg || {};
-      const lijst = el('ul', { margin: '0', paddingLeft: '18px' });
+      const lijst = el('ul', null);
       for (const [toets, wat] of (u.toetsen || [])) { const li = el('li', null); li.append(el('strong', null, toets), doc.createTextNode(': ' + wat)); lijst.append(li); }
       const startKnop = knop(TEKST.start, start, true);
-      startKnop.className = 'mg-start';
-      const rij = el('div', { display: 'flex', gap: '12px', flexWrap: 'wrap' });
+      startKnop.classList.add('mg-start');
+      const rij = kl('div', 'mg-rij');
       rij.append(startKnop, knop(TEKST.overslaan, () => stop('overgeslagen')));
-      toonPaneel([el('p', { margin: '0' }, u.tekst || ''), lijst, rij]);
+      toonPaneel([el('h3', null, def.titel || id), kl('p', 'mg-uitleg', u.tekst || ''), lijst, rij]);
       startKnop.focus();
     }
 
@@ -414,16 +426,18 @@
       wilStart = true;
       fase = 'aftellen';
       pauzeKnop.hidden = false;
-      const getal = el('p', { margin: '0', fontSize: '48px', fontWeight: '700', textAlign: 'center' }, '3');
-      getal.className = 'mg-aftel';
-      toonPaneel([getal], 'status');
-      paneel.style.background = 'transparent';
-      paneel.style.border = '0';
+      const getal = kl('p', 'mg-aftel', '3');
+      toonPaneel([getal], 'status', 'mg-paneel--leeg');
       overlay.focus();
-      aftel(AFTEL_MS, n => { getal.textContent = String(n); }, eind => {
-        if (!klaarVoorStart) { getal.textContent = ''; paneel.append(el('p', { margin: '0' }, TEKST.laden)); wachtOpKlaar(eind); return; }
+      aftel(AFTEL_MS, n => { getal.textContent = String(n); tik(getal); geluid('tel'); }, eind => {
+        if (!klaarVoorStart) { getal.textContent = ''; paneel.append(el('p', null, TEKST.laden)); wachtOpKlaar(eind); return; }
+        geluid('start');
         speelVanaf(eind);
       });
+    }
+    // het getal van het aftellen springt even op (transform en opacity)
+    function tik(getal) {
+      if (getal.animate && !minderBeweging()) getal.animate([{ opacity: 0.2, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' });
     }
     function wachtOpKlaar() {
       const kijk = () => {
@@ -441,8 +455,6 @@
       for (const b of ['toets', 'tik', 'muis']) correctie[b] = MG.correctie.voor(b, med, opgeslagen);
       if (doek) doek.vast();
       verbergPaneel();
-      paneel.style.background = 'var(--vlak, #14161b)';
-      paneel.style.border = '1px solid var(--rand, #2a2d33)';
       melding.textContent = '';
       fase = 'spelen';
       lus = MG.maakLus({
@@ -480,11 +492,11 @@
       veld.style.visibility = 'hidden';
       pauzeKnop.hidden = true;
       const verderKnop = knop(TEKST.verder, () => verder(was), true);
-      verderKnop.className = 'mg-verder';
-      const rij = el('div', { display: 'flex', gap: '12px', flexWrap: 'wrap' });
+      verderKnop.classList.add('mg-verder');
+      const rij = kl('div', 'mg-rij');
       rij.append(verderKnop, knop(TEKST.overslaan, () => stop('overgeslagen')), knop(TEKST.stoppen, () => stop('gestopt')));
-      toonPaneel([el('h3', { margin: '0' }, TEKST.gepauzeerd), el('p', { margin: '0' }, TEKST.pauzeUitleg),
-        el('p', { margin: '0', color: 'var(--tekst-2, #b9b4a8)' }, (def.uitleg && def.uitleg.tekst) || ''), rij]);
+      toonPaneel([el('h3', null, TEKST.gepauzeerd), el('p', null, TEKST.pauzeUitleg),
+        kl('p', 'mg-zacht', (def.uitleg && def.uitleg.tekst) || ''), rij]);
       verderKnop.focus();
     }
 
@@ -495,16 +507,11 @@
       overlay.focus();
       if (was === 'aftellen' || !lus) { fase = 'uitleg'; start(); return; }
       fase = 'verder';
-      const getal = el('p', { margin: '0', fontSize: '48px', fontWeight: '700', textAlign: 'center' }, '1');
-      getal.className = 'mg-aftel';
-      toonPaneel([getal], 'status');
-      paneel.style.background = 'transparent';
-      paneel.style.border = '0';
-      aftel(VERDER_MS, n => { getal.textContent = String(n); }, eind => {
+      const getal = kl('p', 'mg-aftel', '1');
+      toonPaneel([getal], 'status', 'mg-paneel--leeg');
+      aftel(VERDER_MS, n => { getal.textContent = String(n); tik(getal); geluid('tel'); }, eind => {
         klok.pauzeTotaal += eind - pauzeBegin;          // speltijd stond stil vanaf de pauze tot het eind van het aftellen
         verbergPaneel();
-        paneel.style.background = 'var(--vlak, #14161b)';
-        paneel.style.border = '1px solid var(--rand, #2a2d33)';
         fase = 'spelen';
         lus.start();
       });
@@ -537,17 +544,96 @@
         s: r.s, duur_ms: r.duur_ms, treffers: r.treffers, missers: r.missers, fouten: r.fouten, precies: r.precies, invoer: r.invoer,
         stats: { spel: tabelId, bron: s.bron, n: s.n_timing, fout_med: s.fout_med, fout_sd: s.fout_sd, fps: s.fps, correctie: s.correctie }
       };
-      const tekstP = el('p', { margin: '0', fontSize: '18px' }, TEKST.uitslag(u, st.rondes));
+      toonEind(u);
+    }
+
+    // -------------------------------------------- het eindscherm: score, rondes, buit en je personage dat reageert
+    function soortVan(x) {
+      const k = x && typeof x === 'object' ? x.soort : x;
+      return k === 'precies' ? 'precies' : k === 'raak' || k === 'goed' ? 'raak' : k ? 'mis' : '';
+    }
+    function toonEind(u) {
+      const score = Math.round((u.s || 0) * 100);
+      const goed = !!u.gewonnen, matig = !goed && score >= 35;
+      const kop = kl('div', 'mg-eind__kop');
+      const wie = doc.createElement('canvas');
+      wie.className = 'mg-eind__wie';
+      wie.setAttribute('aria-hidden', 'true');
+      tekenWie(wie);
+      const sc = kl('div', 'mg-eind__score');
+      const getal = kl('div', 'mg-eind__getal', String(score));
+      getal.append(kl('small', null, TEKST.vanHonderd));
+      const pips = kl('div', 'mg-eind__pips');
+      const lijst = (() => { try { const x = sim.spel.staat(); return x && Array.isArray(x.uitslagen) ? x.uitslagen : null; } catch (e) { return null; } })();
+      if (lijst) {
+        for (let i = 0; i < st.rondes; i++) {
+          const p = kl('span', 'mg-eind__pip', '');
+          const k = soortVan(lijst[i]);
+          if (k) p.setAttribute('data-soort', k); else p.setAttribute('data-soort', 'mis');
+          pips.append(p);
+        }
+        pips.setAttribute('aria-label', TEKST.raakVan(u.treffers, st.rondes));
+        pips.setAttribute('role', 'img');
+      }
+      sc.append(kl('div', 'mg-eind__titel', goed ? TEKST.eindGoed : matig ? TEKST.eindMatig : TEKST.eindMis), getal, pips);
+      kop.append(wie, sc);
+      const buit = kl('div', 'mg-eind__buit', '');
+      buit.setAttribute('aria-live', 'polite');
+      const tekstP = el('p', null, TEKST.uitslag(u, st.rondes));
       const verderKnop = knop(TEKST.verder, () => sluit(u), true);
-      verderKnop.className = 'mg-klaar';
+      verderKnop.classList.add('mg-klaar');
       verderKnop.disabled = typeof opties.naAfloop === 'function';
-      toonPaneel([el('h3', { margin: '0' }, TEKST.klaar), tekstP, verderKnop], 'status');
+      toonPaneel([kop, buit, tekstP, verderKnop], 'status', 'mg-eind' + (goed ? ' mg-eind--goed' : ''));
+      scherm.classList.add('mg-scherm--eind');
       verderKnop.focus();
+      geluid(goed ? 'gewonnen' : 'verloren');
+      reageer(wie, getal, goed);
       if (typeof opties.naAfloop === 'function') {
-        Promise.resolve().then(() => opties.naAfloop(u)).then(t => { if (t) tekstP.textContent = t; }, e => {
+        Promise.resolve().then(() => opties.naAfloop(u)).then(t => {
+          const o = t && typeof t === 'object' ? t : { tekst: t };
+          if (o.tekst) tekstP.textContent = o.tekst;
+          if (o.buit > 0 && o.gelukt !== false) {
+            buit.textContent = TEKST.buitErbij(o.buit);
+            buit.removeAttribute('data-soort');
+            geluid('gewonnen');
+            if (buit.animate && !minderBeweging()) buit.animate([{ opacity: 0, transform: 'translateY(8px) scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.34,1.4,.5,1)' });
+          }
+        }, e => {
           if (w.OW && w.OW.fout) w.OW.fout(e, 'minigame na afloop');
           tekstP.textContent = TEKST.fout;
         }).then(() => { verderKnop.disabled = false; verderKnop.focus(); });
+      }
+    }
+    // je eigen personage van voren, uit dezelfde sprites als het spel (niets bijbouwen)
+    function tekenWie(c) {
+      try {
+        if (!sprites || !sprites.beelden) { c.hidden = true; return; }
+        const namen = Object.keys(sprites.beelden);
+        const naam = sprites.beelden['staan:0'] ? 'staan:0' : sprites.beelden['zij:0'] ? 'zij:0' : namen[0];
+        const b = sprites.beelden[naam];
+        if (!b) { c.hidden = true; return; }
+        const dpr = Math.min(2, w.devicePixelRatio || 1), cb = 96, ch = 132;
+        c.width = Math.round(cb * dpr); c.height = Math.round(ch * dpr);
+        const g = c.getContext('2d');
+        const s = Math.min((ch - 6) * dpr / b.h, cb * dpr / b.w);
+        const dw = b.w * s, dh = b.h * s;
+        g.drawImage(sprites.bitmap, b.x, b.y, b.w, b.h, (c.width - dw) / 2, c.height - dh - 2 * dpr, dw, dh);
+      } catch (e) { c.hidden = true; }
+    }
+    // gewonnen: een sprongetje en het getal veert op; verloren: het personage zakt even in (alleen transform en opacity)
+    function reageer(wie, getal, goed) {
+      if (minderBeweging() || !wie.animate) return;
+      if (goed) {
+        wie.animate([{ transform: 'translateY(0) scale(1, 1)' }, { transform: 'translateY(0) scale(1.06, 0.92)', offset: 0.15 },
+          { transform: 'translateY(-18px) scale(0.97, 1.04)', offset: 0.45 }, { transform: 'translateY(0) scale(1.04, 0.95)', offset: 0.8 },
+          { transform: 'translateY(0) scale(1, 1)' }], { duration: 620, iterations: 2, easing: 'ease-out' });
+        getal.animate([{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }],
+          { duration: 420, easing: 'ease-out' });
+      } else {
+        wie.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(4px) rotate(-3deg) scale(1, 0.96)', offset: 0.4 },
+          { transform: 'translateY(3px) rotate(2deg) scale(1, 0.97)', offset: 0.7 }, { transform: 'translateY(2px) rotate(0) scale(1, 0.98)' }],
+          { duration: 700, easing: 'ease-out', fill: 'forwards' });
+        getal.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
       }
     }
 
@@ -651,7 +737,8 @@
             antwoord = { fout: (e && e.fout) || TEKST.fout, status: e && e.status, code: e && e.code };
           }
         }
-        return tekstVoor(antwoord);
+        const ui = antwoord && antwoord.uitslag;
+        return { tekst: tekstVoor(antwoord), buit: ui && ui.gelukt ? ui.buit : 0, gelukt: !!(ui && ui.gelukt) };
       }
     }, opties.speel || {}));
     return { u, antwoord, code: antwoord ? antwoord.code || null : null };

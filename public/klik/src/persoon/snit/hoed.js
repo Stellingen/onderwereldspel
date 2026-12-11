@@ -249,6 +249,10 @@
     A.schouder = { '-1': rp('trap').l, 1: rp('trap').r };
     A.heup = { '-1': rp('heup').l, 1: rp('heup').r };
     A.rompN = romp;
+    // rompfuncties zoals in verrijkKader: punt (voor/achter, midden + dx), voor- en achterkant opzij
+    const rijen = (R.romp || []).slice().sort((x, y) => x.l[1] - y.l[1]);
+    const opY = (y, kantNaam) => { for (let j = 0; j < rijen.length - 1; j++) { const a = rijen[j][kantNaam], b = rijen[j + 1][kantNaam]; if (y >= a[1] && y <= b[1]) return lerpP(a, b, (y - a[1]) / ((b[1] - a[1]) || 1)); } return rijen.length ? rijen[y < rijen[0].l[1] ? 0 : rijen.length - 1][kantNaam].slice() : [R.cx, y]; };
+    A.romp = { punt: (dx, y) => { const m = midden(opY(y, 'l'), opY(y, 'r')); return [m[0] + dx, y]; }, voor: (y) => opY(y, 'r'), achter: (y) => opY(y, 'l'), breed: (y) => Math.abs(opY(y, 'r')[0] - opY(y, 'l')[0]) / 2 };
     // armen en handen
     const fig = R.fig || 'm', zl = (R.zone && R.zone.ledematen) || R.lw || 1;
     const hs = 1.08 * (R.s || 1) * (fig === 'v' ? 0.93 : fig === 'n' ? 0.965 : 1) * (0.92 + 0.08 * zl);
@@ -346,15 +350,15 @@
   // Breisel: verticale ribben in een boord (beanie, bivakmuts).
   function ribben(A, x0, x1, y0, y1, n, T, lod) {
     if (lod === 0) return null;
-    let d = '';
-    for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); d += pad(A.H).M(x, y0).L(x * 1.01, y1).d; }
-    return S(d, T.s, lod > 1 ? 0.55 : 0.8, 0.75);
+    const p = pad(A.H);
+    for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); p.M(x, y0).L(x * 1.01, y1); }
+    return S(p.d, T.s, lod > 1 ? 0.55 : 0.8, 0.75);
   }
   function breisel(A, x0, x1, y0, y1, T, lod) {   // kleine v'tjes: alleen bij hoog detail
     if (lod < 2) return null;
-    let d = '';
-    for (let y = y0; y < y1; y += 2.4) for (let x = x0; x < x1; x += 2.2) d += pad(A.H).M(x - 0.6, y).L(x, y + 0.9).L(x + 0.6, y).d;
-    return S(d, T.d, 0.32, 0.35);
+    const p = pad(A.H);
+    for (let y = y0; y < y1; y += 2.8) for (let x = x0; x < x1; x += 2.6) p.M(x - 0.7, y).L(x, y + 1).L(x + 0.7, y);
+    return S(p.d, T.d, 0.32, 0.35);
   }
 
   /* ---------------------------------------------------------------- de snitten ---- */
@@ -474,7 +478,7 @@
     const lg = A.lodG, R = A.B + 0.6 + (m.pr === 'volume' ? 1.2 : 0), y0 = -17.5, y1 = -12, zij = A.kant === 'zij';
     const d = zij ? [[-R - 0.8, y0 + 1], [R + 0.6, y0 - 0.4], [R + 0.8, y1 - 0.4], [-R - 0.6, y1 + 1.2]] : [[-R, y0 + 0.6], [0, y0 - 0.6], [R, y0 + 0.6], [R + 0.2, y1 + 0.4], [0, y1 + 1.2], [-R - 0.2, y1 + 0.4]];
     const inn = [];
-    if (lg > 1) { let p = ''; for (let x = -R + 1; x < R; x += 1.5) for (let y = y0 + 0.6; y < y1; y += 1.5) p += hel(A, x + ((y * 7) % 1.5) * 0.3, y, 0.28, 0.28); inn.push(F(p, T.s, 0.45)); }
+    if (lg > 1) { const p = pad(A.H); for (let x = -R + 1; x < R; x += 1.8) for (let y = y0 + 0.8; y < y1; y += 1.8) p.M(x, y).L(x + 0.4, y + 0.4); inn.push(S(p.d, T.s, 0.5, 0.5)); }
     if (A.kant !== 'achter' && lg > 0) {   // zwaluwlogo in de tweede kleur of contrast
       const lc = T2 ? T2.b : naarLch(T.b)[0] > 0.6 ? '#1f2a44' : '#ecebe6', x = zij ? R * 0.4 : -R * 0.15, y = (y0 + y1) / 2;
       inn.push(F(pad(A.H).M(x - 2.6, y - 0.6).Q(x, y + 1.6, x + 2.8, y - 1.6).Q(x + 0.6, y + 0.6, x - 2.6, y - 0.6).Z().d, lc, 0.95));
@@ -679,13 +683,9 @@
     randSchaduw(V, A, yR + 2.6, 5);
   };
   function korrel(A, x0, x1, y0, y1, T) {   // wol: fijne korrel van kleine streepjes in twee tinten
-    let d1 = '', d2 = '';
-    for (let y = y0 + 1; y < y1; y += 1.4) for (let x = x0 + 0.6; x < x1; x += 1.6) {
-      const j = Math.sin(x * 3.1 + y * 1.7);
-      const p = pad(A.H).M(x, y).L(x + 0.6, y + 0.3 * j).d;
-      if (j > 0) d1 += p; else d2 += p;
-    }
-    return S(d1 + d2, T.h, 0.35, 0.3);
+    const p = pad(A.H);
+    for (let y = y0 + 1; y < y1; y += 1.8) for (let x = x0 + 0.6; x < x1; x += 2) { const j = Math.sin(x * 3.1 + y * 1.7); p.M(x, y).L(x + 0.7, y + 0.3 * j); }
+    return S(p.d, T.h, 0.35, 0.3);
   }
 
   // Kepie: hoge kroon met platte, voorover hellende bovenkant, harde klep en een kinriempje.
