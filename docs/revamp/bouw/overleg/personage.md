@@ -54,3 +54,8 @@ niet. `persoon-sprites.js` wordt herschreven naar beelden uit de tekenlijst (zel
 (niet van mij) moet omhoog zodra dit samengevoegd is, zodat oude plaatjes vervallen.
 
 Vragen: nog geen. Zet ze hieronder, ik lees dit bestand opnieuw voor ik afrond.
+
+**11 dec, M3-04 afgerond (tussenstand).** Lichaam, vier bouwen, houdingen (rust, zakken, armen, duim, recht, breed), lopen en
+rennen, voor/zij/achter, licht met `lo` en grondschaduw staan erin; sprites komen nu uit de tekenlijst (rijen zie boven).
+Beelden: `docs/revamp/bouw/beeld/persoon-2.png` en `persoon-2-vergelijk.png`. Nog open: het profiel en achterhoofd zijn een
+noodoplossing tot gezicht/haar `hoofdZij`/`tekenZij` leveren; `TEKENAAR_VERSIE` ophogen (model). Geen vragen ontvangen.

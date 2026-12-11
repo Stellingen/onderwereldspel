@@ -26,6 +26,12 @@
       "public/klik/src/persoon/persoon-lijst.js",
       "public/klik/src/persoon/gezicht.js",
       "public/klik/src/persoon/haar.js",
+      "public/klik/src/persoon/snit/hoed.js",
+      "public/klik/src/persoon/snit/schoenen.js",
+      "public/klik/src/persoon/snit/tas.js",
+      "public/klik/src/persoon/snit/gezicht-oor.js",
+      "public/klik/src/persoon/snit/nek-pols.js",
+      "public/klik/src/persoon/snit/ring-handen.js",
       "public/klik/src/persoon/persoon-svg.js",
       "public/klik/src/persoon/persoon-canvas.js",
       "public/klik/src/persoon/persoon-beeld.js"

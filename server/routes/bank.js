@@ -182,7 +182,10 @@ async function overzicht(o, rk, tier) {
     nu,
     tegoed: tegoed.voorBrowser(o.tegoed),
     spaar: { saldo: rk.spaar, laagste: rk.laagste, rentePerDag: BANK.SPAAR.rente, plafond: E.centen(BANK.SPAAR.plafondI * I),
-      volgendeRente: TIJD.volgendeWissel(rk.dag), vanafRang: BANK.SPAAR.vanafRang },
+      volgendeRente: TIJD.volgendeWissel(rk.dag), vanafRang: BANK.SPAAR.vanafRang,
+      // wat er bij de volgende dagwissel bijkomt als het laagste saldo van vandaag zo blijft: netto (na bronheffing), met
+      // dezelfde spaarRente() die bijwerken() bij de dagwissel boekt
+      renteMorgen: spaarRente(rk.laagste, rang), bronheffing: BANK.BRONHEFFING },
     kluis: { niveau: rk.kluis, ruimte: K.ruimte[rk.kluis], inhoud: o.tegoed.kluis, vanafRang: K.vanafRang,
       volgende: rk.kluis < 5 ? { niveau: rk.kluis + 1, ruimte: K.ruimte[rk.kluis + 1], kosten: K.kosten[rk.kluis + 1] } : null },
     deposito: {

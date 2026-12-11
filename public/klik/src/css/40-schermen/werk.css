@@ -179,6 +179,56 @@
   .auto-paneel{padding:var(--s-6)}
 }
 
+
+/* ---------- huurmoord ---------- */
+.wraak{padding:var(--s-4) var(--s-5);border-radius:var(--r-l);border:1px solid color-mix(in oklab,var(--gezocht) 60%,transparent);
+  background:linear-gradient(100deg,color-mix(in oklab,var(--gezocht) 22%,var(--vlak)),var(--vlak) 75%);box-shadow:var(--schaduw-2);animation:werk-in var(--d-nadruk) var(--e-uit)}
+.wraak__kop{display:flex;gap:var(--s-3);align-items:flex-start}
+.wraak__kop>.ico{color:var(--gezocht);inline-size:28px;block-size:28px;flex:none;margin-block-start:2px}
+.wraak__kop h2{font-size:var(--t-l);line-height:var(--l-l)}
+.wraak__kop p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.wraak__tijd{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.wraak__tijd small{font-size:var(--t-xs);color:var(--tekst-2)}
+.wraak__tijd b{font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--gezocht);font-variant-numeric:tabular-nums}
+.wraak__uitleg{font-size:var(--t-xs);color:var(--tekst-2);margin-block:var(--s-2) var(--s-3)}
+.wraak--klaar{display:flex;align-items:center;gap:var(--s-3);border-color:var(--lijn-sterk);background:var(--vlak)}
+.hm-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);align-items:start}
+.hm-leeg{display:flex;gap:var(--s-4);align-items:flex-start}
+.hm-leeg .leeg__ico{flex:none;margin:0}
+.hm-leeg__wacht{margin-block-start:var(--s-3)}
+.hm-dossier{display:flex;flex-direction:column;gap:var(--s-4)}
+.hm-dossier__kop{display:flex;gap:var(--s-4);align-items:center}
+.hm-dossier__label{display:block;font-size:var(--t-xs);font-weight:var(--g-half);letter-spacing:.08em;text-transform:uppercase;color:var(--gezocht)}
+.hm-foto{/* beeld */display:grid;place-items:center;inline-size:72px;block-size:88px;flex:none;border-radius:var(--r-s);
+  background:linear-gradient(160deg,#3A4650,#1A2229);color:#C9D2D6;box-shadow:inset 0 0 0 3px #E9E2D2,0 6px 14px rgb(0 0 0 / .35);transform:rotate(-3deg)}
+.hm-foto--klein{inline-size:44px;block-size:52px;border-radius:6px;box-shadow:inset 0 0 0 2px #E9E2D2;transform:rotate(-2deg)}
+.hm-rij.is-op-slot .hm-foto{/* beeld */background:var(--vlak-3);color:var(--tekst-2);box-shadow:inset 0 0 0 2px var(--lijn-sterk)}
+.hm-stap{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);font-size:var(--t-s)}
+.hm-stap.is-klaar{border-color:color-mix(in oklab,var(--geld) 45%,transparent);background:linear-gradient(180deg,var(--tint-geld),var(--vlak-2) 80%)}
+.hm-stap.is-klaar b{display:flex;align-items:center;gap:6px;color:var(--geld)}
+.hm-balk{margin-block:0}
+.hm-balk>i{background:linear-gradient(90deg,color-mix(in oklab,var(--gezocht) 55%,var(--bg-diep)),var(--gezocht))}
+.hm-knoppen .knop--hoofd{flex:1 1 220px}
+.hm-knoppen .knop--hoofd small{font-weight:var(--g-normal);opacity:.8;margin-inline-start:4px}
+.hm-nasleep .uitslag__buit{margin:0}
+.hm-lijst{margin-block-start:var(--s-4)}
+.hm-rij{min-block-size:84px}
+.hm-rij .rij__sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm-contracten .klus-rest{display:flex;align-items:center;gap:var(--s-2);margin-block-start:var(--s-3);font-size:var(--t-s)}
+.hm-blad{display:flex;flex-direction:column;gap:var(--s-3)}
+.hm-blad__foto{/* beeld */position:relative;display:grid;place-items:center;block-size:120px;border-radius:var(--r-l);color:#E9E2D2;
+  background:radial-gradient(80% 120% at 70% 0%,rgb(230 60 60 / .35),transparent 60%),linear-gradient(160deg,#2A2430,#10161B)}
+.hm-blad__foto .chip{/* beeld */position:absolute;inset-inline-start:var(--s-3);inset-block-end:var(--s-3);background:rgb(10 16 22 / .72);color:#E6EAEA}
+.hm-blad .uitkomst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
+.hm-blad .uitkomst__vak{padding:var(--s-3) var(--s-2);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);min-inline-size:0}
+.hm-blad .uitkomst__vak small{display:flex;align-items:center;gap:5px;font-size:var(--t-xs);color:var(--tekst-2)}
+.hm-blad .uitkomst__vak b{display:block;font-weight:var(--g-half);margin-block-start:4px;overflow-wrap:anywhere}
+.hm-blad .uitkomst__vak span{display:block;font-size:var(--t-xs);color:var(--tekst-2)}
+@media (width >= 1024px){
+  .hm-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--s-5)}
+  .hm-lopend{position:sticky;inset-block-start:var(--s-4)}
+}
+
 /* ---------- computer ---------- */
 @media (width >= 640px){
   .deal-producten{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -198,6 +248,6 @@
   .deal-buurt:nth-child(odd){border-inline-end:1px solid var(--lijn)}
   .deal-buurt:last-child,.deal-buurt:nth-last-child(2):nth-child(odd){border-block-end:0}
 }
-@media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .deal-laatste{animation:none}}
-:root[data-beweging="weinig"] .deal-laatste{animation:none}
+@media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) :is(.deal-laatste,.wraak){animation:none}}
+:root[data-beweging="weinig"] :is(.deal-laatste,.wraak){animation:none}
 }

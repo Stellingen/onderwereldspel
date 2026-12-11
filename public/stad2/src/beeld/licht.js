@@ -63,7 +63,9 @@ export function maakLicht(scene, stand) {
   zon.shadow.mapSize.set(stand.schaduwKaart, stand.schaduwKaart);
   const d = stand.schaduwDoos;
   Object.assign(zon.shadow.camera, { left: -d, right: d, top: d, bottom: -d, near: 1, far: 260 });
-  zon.shadow.bias = -0.0004; zon.shadow.normalBias = 0.035; zon.shadow.intensity = 0.85;
+  // E2b: normalBias ±1,6 schaduwtexel (was 0,035 m < één texel van 6 cm): bij lage zon gaf dat schaduwacne, strepen die
+  // over de bestrating kropen en flikkerden. Bias iets ruimer voor de schuine zon van de avond.
+  zon.shadow.bias = -0.0008; zon.shadow.normalBias = 1.6 * 2 * d / stand.schaduwKaart; zon.shadow.intensity = 0.85;
   scene.add(zon); scene.add(zon.target);
 
   // vaste lichtpool vanaf het laden (b04 §4): 1 spot (eigen koplampen) + 3 punt (zaklamp, sirene, flits)

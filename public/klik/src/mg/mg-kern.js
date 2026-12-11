@@ -422,7 +422,6 @@
 
     function start() {
       if (fase !== 'uitleg') return;
-      geluidOpen();
       wilStart = true;
       fase = 'aftellen';
       pauzeKnop.hidden = false;

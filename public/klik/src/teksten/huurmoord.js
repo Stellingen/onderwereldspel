@@ -75,6 +75,8 @@
 
     lopend: Object.freeze({
       kop: 'Je contract',
+      geenKop: 'Geen contract',
+      geenZin: 'Kies een doelwit uit de lijst. Je ziet eerst wat het kost, hoe lang de voorbereiding duurt en welk spel je speelt.',
       voorbereiding: 'Voorbereiding',
       voorbereidingZin: 'Je volgt het doelwit, leert de route en zoekt het goede moment.',
       klaarOver: 'klaar over',

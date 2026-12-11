@@ -165,17 +165,17 @@ function pixelstad() {
   // grond en wegen
   const r = rng(9);
   const weg = (i) => i % 4 === 0;
-  let asfalt = '', streep = '';
   const N = 10;
-  for (let i = -2; i < N; i++) for (let j = -2; j < N; j++) {
-    if (!(weg(i) || weg(j))) continue;
-    const [a, b] = p(i, j), [c, e] = p(i + 1, j), [f, g2] = p(i + 1, j + 1), [h, k] = p(i, j + 1);
-    asfalt += d`M${a} ${b}l${c - a} ${e - b} ${f - c} ${g2 - e} ${h - f} ${k - g2}z`;
-    if (weg(i) && !weg(j)) { const [x1, y1] = p(i + .5, j + .2), [x2, y2] = p(i + .5, j + .55); streep += d`M${x1} ${y1}L${x2} ${y2}`; }
-    if (weg(j) && !weg(i)) { const [x1, y1] = p(i + .2, j + .5), [x2, y2] = p(i + .55, j + .5); streep += d`M${x1} ${y1}L${x2} ${y2}`; }
+  let asfalt = '', streep = '', lamp = '';
+  const P = (q) => `${Math.round(q[0])} ${Math.round(q[1])}`;
+  for (let i = 0; i < N; i += 4) {
+    asfalt += `M${P(p(i, -2))}L${P(p(i + 1, -2))}L${P(p(i + 1, N + 1))}L${P(p(i, N + 1))}z`;
+    asfalt += `M${P(p(-2, i))}L${P(p(N + 1, i))}L${P(p(N + 1, i + 1))}L${P(p(-2, i + 1))}z`;
+    streep += `M${P(p(i + .5, -2))}L${P(p(i + .5, N + 1))}M${P(p(-2, i + .5))}L${P(p(N + 1, i + .5))}`;
+    lamp += `M${P(p(i - .05, -2))}L${P(p(i - .05, N + 1))}`;
   }
   t.pad({ f: '#121c1f' }, asfalt);
-  t.pad({ f: 'none', s: '#9FE2D9', so: .25, sw: 2 }, streep);
+  t.pad({ f: 'none', s: '#9FE2D9', so: .25, sw: 2, 'stroke-dasharray': '18 22' }, streep);
   // verkeer: lichtsporen over de wegen (koplampen wit, achterlichten rood), vervaagd
   let wit = '', rood = '';
   for (let n = 0; n < 22; n++) {
@@ -195,12 +195,12 @@ function pixelstad() {
   let park = '', boom = '';
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     if (weg(i) || weg(j)) continue;
-    if (r() < .14) { const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), e = p(i, j + 1); park += d`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}L${e[0]} ${e[1]}z`; for (let q = 0; q < 4; q++) { const [x, y] = p(i + .25 + (q % 2) * .5, j + .25 + (q > 1) * .5); boom += ellD(x, y - 8, 13, 10); } continue; }
+    if (r() < .14) { const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), e = p(i, j + 1); park += d`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}L${e[0]} ${e[1]}z`; boom += `M${P(p(i + .25, j + .25))}L${P(p(i + .75, j + .75))}M${P(p(i + .75, j + .25))}L${P(p(i + .25, j + .75))}`; continue; }
     const z = (i % 4 === 2 && j % 4 === 2) ? r.int(170, 260) : r.int(40, 120);
     (diag[i + j] = diag[i + j] || []).push([i + .1, j + .1, z]);
   }
   t.pad({ f: '#0f2420' }, park);
-  t.pad({ f: '#1c3d30' }, boom);
+  t.pad({ f: 'none', s: '#1c3d30', sw: 22, lc: 'round', 'stroke-dasharray': '0 30' }, boom);
   for (const s of Object.keys(diag).map(Number).sort((a, b) => a - b)) {
     let dak = '', l = '', rr = '', rand = '';
     for (const [i, j, z] of diag[s]) {
@@ -217,9 +217,7 @@ function pixelstad() {
     t.pad({ f: 'none', s: '#9FE2D9', so: .4, sw: 1.5 }, rand);
   }
   // straatlantaarns als stippen langs de wegen
-  let lamp = '';
-  for (let i = 0; i < N; i += 4) for (let j = 1; j < N; j += 2) { const [x, y] = p(i - .05, j); lamp += ellD(x, y, 3, 2); }
-  t.pad({ f: '#ffe2a0' }, lamp);
+  t.pad({ f: 'none', s: '#ffe2a0', sw: 5, lc: 'round', 'stroke-dasharray': '0 87' }, lamp);
   // nevel van de stad en een koele gloed
   gloed(t, 1000, 320, 700, '#9FE2D9', .14, 'st');
   afwerking(t, '#9FE2D9', .1);

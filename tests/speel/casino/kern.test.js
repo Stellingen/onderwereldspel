@@ -92,8 +92,8 @@ test('een ronde via de server werkt het geld in de schil bij; dubbel tikken is �
     });
     await wachtUitslag(page);
     assert.equal(await H.rondes(id), n0 + 1, 'precies één ronde');
-    // tikken terwijl het verzoek onderweg is (de server antwoordt hier pas na 800 ms): ook één ronde
-    await page.route('**/api/casino/ronde', async route => { await new Promise(r => setTimeout(r, 800)); await route.continue(); });
+    // tikken terwijl het verzoek onderweg is (de server antwoordt hier pas na 2,5 s): ook één ronde
+    await page.route('**/api/casino/ronde', async route => { await new Promise(r => setTimeout(r, 2500)); await route.continue(); });
     await page.waitForTimeout(1100);
     await page.tap('[data-rl="herhaal"]');
     for (let i = 0; i < 3; i++) await page.tap('[data-rl="draai"]');

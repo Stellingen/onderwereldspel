@@ -1,7 +1,7 @@
 'use strict';
 // Startpagina `/` (BOUWPLAN M5-T, stijlbesluit 11 december: docs/revamp/bouw/STIJL.md §2). De blokken en teksten zijn die
 // van het raamwerk (renderStart in server/routes/site.js, 08-teksten/01-start.md); deze view zet er blok 3 tussen:
-// "Zo ziet het eruit", echte schermen uit het spel in telefoonkaders, direct onder de feitenrij.
+// "Zo ziet het eruit", echte schermen uit het spel in telefoonkaders, na de zes tegels.
 // Twee van de drie schermen: het derde (Wie ben jij?) toont de personages die de eigenaar afkeurde (STIJL §1); het komt
 // erbij zodra de nieuwe personages er zijn. Daarom ook niet de zin "Drie schermen uit het spel".
 
@@ -16,8 +16,7 @@ module.exports = function start(h) {
   const zo = h.blok('zo-ziet-het-eruit', `<div class="zo"><h2>${h.esc(s.zo.kop)}</h2><ol class="zo__lijst">${lijst}</ol></div>` +
     `<div class="telefoons">${V.telefoon(h, 'spel-start.webp')}${V.telefoon(h, 'spel-klus.webp', null, 'telefoon--hoog')}</div>`);
   const html = renderStart(h);
-  // na de feitenrij (het eerste <div class="muur"> na de banner)
-  const i = html.indexOf('<ul class="feiten">');
-  const na = html.indexOf('</div>', i) + '</div>'.length;
-  return html.slice(0, na) + '\n' + zo + html.slice(na);
+  // na de zes tegels, voor "Zo begin je": zo laden de schermen pas als je scrolt (budget tot load, FEITEN §11.5)
+  const i = html.indexOf('<section class="blok" id="beginnen">');
+  return html.slice(0, i) + zo + '\n' + html.slice(i);
 };

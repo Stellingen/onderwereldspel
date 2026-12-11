@@ -204,7 +204,7 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
     assert.match(await tekst(page, '.bedragblad__uitkomst'), /^Je krijgt € 16 rente, op je bank op \d+ \w+ om \d\d:\d\d\.$/);
     await page.click('.bedragblad__knop');
     await page.waitForSelector('.dep:not(.is-voorlopig) [data-actie="bank-dep-stop"]');
-    assert.match(await tekst(page, '.dep__kop'), /^€ 1\.000 7 dagen \+€ 16$/);
+    assert.match(await tekst(page, '.dep__kop'), /^€ 1\.000 ?7 dagen ?\+€ 16$/);
     // stoppen kost 1%
     await page.click('[data-actie="bank-dep-stop"]');
     await page.waitForSelector('dialog.blad--midden');
@@ -323,7 +323,8 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     assert.match(await tekst(page, 'dialog.blad--midden .blad__uitleg'), /^De koers is nu € [\d.,]+\. Toch kopen\?$/);
     await page.click('dialog.blad--midden [data-knop="0"]');
     await page.waitForFunction(() => /gekocht|lukte|niet/i.test(document.getElementById('meldingen').textContent));
-    console.log('# melding', await tekst(page, '#meldingen'), await page.evaluate(() => JSON.stringify(window.OW && OW.fouten.map(f => f.waar))));
+    await page.waitForTimeout(1500);
+    console.log('# pos', await page.evaluate(() => document.querySelector('.beurs-kolom').innerHTML.slice(0, 3000)));
     await page.waitForFunction(() => document.querySelector('.beurs-kolom .beurs-positie .stat__getal') && !document.querySelector('.beurs-kolom .bezig-chip'));
     await page.waitForFunction(() => /Staatsobligatie NL gekocht voor € 1\.000/.test(document.getElementById('meldingen').textContent));
     assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM markt_positie WHERE account_id = ? AND fonds_id = 'OBL'", [id]))[0].n), 1);

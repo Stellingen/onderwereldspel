@@ -170,8 +170,9 @@ async function afronden(o) {
   for (const w of r) {
     const plan = belasting.leesJson(w.plan) || { uitkomst: 'gelukt', wit: 0 };
     const ref = 'witwas:' + w.id;
-    if (plan.wit > 0) await o.boek('bank', plan.wit, 'witwas_uit', { ref, detail: { route: w.route, uitkomst: plan.uitkomst } });
-    if (plan.zwartTerug > 0) await o.boek('zwart', plan.zwartTerug, 'witwas_uit', { ref, detail: { route: w.route, uitkomst: plan.uitkomst } });
+    // het saldo na de boeking meteen in o.tegoed, zodat het antwoord (overzicht) het saldo van ná het afronden toont
+    if (plan.wit > 0) o.tegoed.bank = (await o.boek('bank', plan.wit, 'witwas_uit', { ref, detail: { route: w.route, uitkomst: plan.uitkomst } })).saldo;
+    if (plan.zwartTerug > 0) o.tegoed.zwart = (await o.boek('zwart', plan.zwartTerug, 'witwas_uit', { ref, detail: { route: w.route, uitkomst: plan.uitkomst } })).saldo;
     if (plan.fiod > 0) {
       await rijen(o.c, `INSERT INTO justitie (account_id, fiod, bijgewerkt_op) VALUES (?, ?, ?)
         ON DUPLICATE KEY UPDATE fiod = fiod + VALUES(fiod), bijgewerkt_op = VALUES(bijgewerkt_op)`, [o.accountId, plan.fiod, new Date(o.nu)]);

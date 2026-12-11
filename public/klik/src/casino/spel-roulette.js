@@ -32,6 +32,7 @@
   const LANG_MS = 400;
 
   C.spel('roulette', { maak });
+  const BAK = new Map();               // gebakken wiel per maat en dpr, blijft tussen twee keer openen
 
   function maak(schil) {
     const R = C.data.v1.roulette;
@@ -435,7 +436,7 @@
     // ---------------------------------------------------------------- het wiel
     const WIEL_CSS = () => (breed() ? 400 : 300);
     let wielMaat = WIEL_CSS();
-    const brd = C.bord(el.doek, { breed: wielMaat, hoog: wielMaat, update, teken, stap, naarEind: () => naarEind(), opMaatWissel: () => bak() });
+    const brd = C.bord(el.doek, { breed: wielMaat, hoog: wielMaat, update, teken, stap, naarEind: () => naarEind(), opMaatWissel: () => bakNu() });
     let schijf = null, balSprite = null;
     function bak() {
       const S = wielMaat, Rr = S / 2, cx = S / 2, cy = S / 2;
@@ -585,7 +586,7 @@
     function stilTekenen() { teken(brd.ctx); }
 
     // ---------------------------------------------------------------- een ronde
-    let ronde = null, rondeKlaar = false, balPlan = 0;
+    let ronde = null, rondeKlaar = false, balPlan = 0, gestopt = false;
     async function draai() {
       if (fase === 'draait') { overslaan(); return; }
       if (schil.bezig()) return;
@@ -844,14 +845,22 @@
     tekenFiches();
     tekenTafel();
     tekenLaatste();
-    bak();
-    stilTekenen();
+    // het wiel bakken kost op een trage telefoon tientallen ms: na het eerste beeld, en één keer per maat (bewaard)
+    const bakSleutel = () => wielMaat + '@' + brd.dpr;
+    function bakNu() {
+      const c = BAK.get(bakSleutel());
+      if (c) { schijf = c.schijf; balSprite = c.bal; const bc = brd.basis.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(c.basis, 0, 0); }
+      else { bak(); const kopie = C.bord.nieuwDoek(brd.basis.width, brd.basis.height); kopie.getContext('2d').drawImage(brd.basis, 0, 0); BAK.set(bakSleutel(), { schijf, bal: balSprite, basis: kopie }); }
+      if (a.rust) stilTekenen();
+    }
+    if (BAK.has(bakSleutel())) bakNu();
+    else w.requestAnimationFrame(() => setTimeout(() => { if (!gestopt) bakNu(); }, 0));
     // het lettertype van de getallen kan nog onderweg zijn: daarna één keer opnieuw bakken
     if (document.fonts && document.fonts.load) {
-      document.fonts.load(`700 20px Bitter`).then(() => { if (!a.rust) return; bak(); stilTekenen(); }).catch(() => {});
+      if (!document.fonts.check('700 20px Bitter')) document.fonts.load('700 20px Bitter').then(() => { if (!a.rust || gestopt) return; BAK.clear(); bakNu(); }).catch(() => {});
     }
     const mq = w.matchMedia ? w.matchMedia('(min-width: 1024px)') : null;
-    const opMaat = () => { const m = WIEL_CSS(); if (m !== wielMaat) { wielMaat = m; brd.maat(m, m); bak(); stilTekenen(); } };
+    const opMaat = () => { const m = WIEL_CSS(); if (m !== wielMaat) { wielMaat = m; brd.maat(m, m); bakNu(); } };
     if (mq) mq.addEventListener('change', opMaat);
 
     const uitleg = {
@@ -874,6 +883,7 @@
       uitleg,
       limieten() { const voor = fiche; tekenFiches(); if (fiche !== voor) kiesFiche(fiche); tekenTafel(); },
       stop() {
+        gestopt = true;
         brd.weg(); clearTimeout(sluitTimer);
         w.removeEventListener('pointerup', opUp); w.removeEventListener('pointercancel', opCancel);
         if (mq) mq.removeEventListener('change', opMaat);

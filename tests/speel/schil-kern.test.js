@@ -27,6 +27,12 @@ test.before(async () => {
   assert.equal(r.status(), 201, 'registreren');
   // een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); dit account krijgt meteen een personage
   await persoonHulp.geefPersoon(ctx.request, URL);
+  // één keer de proefpagina openen en bewaren: de stand onthoudt de laatste pagina (S.ui.laatste), daarna is er bij het
+  // openen niets meer op te slaan
+  const p0 = await ctx.newPage();
+  await p0.goto(URL + '/game/proef', { waitUntil: 'networkidle' });
+  await p0.waitForFunction(() => window.OW && OW.gestart === true);
+  await p0.evaluate(() => OW.bewaar.nu());
   staat = await ctx.storageState();
   await ctx.close();
 });

@@ -343,7 +343,7 @@
     if (doek.height !== HG) doek.height = HG;
     const g = doek.getContext('2d');
     g.clearRect(0, 0, B, HG);
-    const donker = dagdeel === 'avond' || dagdeel === 'nacht';
+    const donker = dagdeel !== 'middag';
     (SCENES[soort] || sceneWerk)(g, toeval(soort.length * 977 + 13), donker);
     // vignet onderaan en links, zodat de tekst altijd leesbaar is
     const v = g.createLinearGradient(0, 0, 0, HG); v.addColorStop(0.55, 'rgba(6,10,14,0)'); v.addColorStop(1, 'rgba(6,10,14,.55)');

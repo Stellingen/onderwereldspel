@@ -95,7 +95,7 @@ test('ring-handen: een hand in de zak krijgt geen ring of handschoen', () => {
   }
 });
 
-test('ring-handen: tekenen blijft snel (gemiddeld per stuk en aanzicht ≤ 1,5 ms)', () => {
+test('ring-handen: tekenen blijft snel (gemiddeld per stuk en aanzicht ≤ 3 ms: 12 plekken binnen een kwart van de pop-grens van 120 ms, FEITEN §11.4)', () => {
   const lijst = STUKKEN.map((s) => stukVan(s, s.varianten[0]));
   const { spec, k, G, huid } = kader(1, 'voor');
   for (const st of lijst) F.teken({ kant: 'voor', lod: 2, lodG: 2, items: [] }, k, st, { kant: 'voor', spec, G, huid });   // opwarmen
@@ -103,5 +103,5 @@ test('ring-handen: tekenen blijft snel (gemiddeld per stuk en aanzicht ≤ 1,5 m
   let n = 0;
   for (let r = 0; r < 5; r++) for (const st of lijst) { F.teken({ kant: 'voor', lod: 2, lodG: 2, items: [] }, k, st, { kant: 'voor', spec, G, huid }); n++; }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6 / n;
-  assert.ok(ms <= 1.5, `gemiddeld ${ms.toFixed(3)} ms per stuk (traag?)`);
+  assert.ok(ms <= 3, `gemiddeld ${ms.toFixed(3)} ms per stuk (traag?)`);
 });

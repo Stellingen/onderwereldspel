@@ -5,7 +5,7 @@
  * met de rang waarop het opengaat) en de zes onderdelen van Jij, elk met een statusregel ("Er loopt een training tot
  * 14:32", "Plek 13 van 412 dit seizoen", "Je zit bij De Neonclub"). Onderaan Pixelstad, Verhaal en Hulp.
  *
- * Neemt de pagina 'jij' over die M1-26 in jij-trainen.js als tijdelijke lijst had (zelfde id; dit bestand laadt erna).
+ * De enige pagina 'jij' (de tijdelijke lijst van M1-26 in jij-trainen.js is weg).
  * Toetsen: / zet de focus in het zoekveld (niet als je al typt of een spel speelt), Enter gaat naar de eerste uitkomst,
  * pijl omlaag naar de lijst, Escape maakt het veld leeg.
  * Statusregels komen van GET /api/training, /api/familie (OW.familie) en /api/ranglijst (OW.ranglijst); zolang die er niet

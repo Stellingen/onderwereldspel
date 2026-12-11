@@ -125,20 +125,18 @@ test(`${FAMILIE}: de stof dekt de ankers (geen gaten bij schouder, taille en ben
 
 test(`${FAMILIE}: volledige persoon binnen het tijdsbudget van de tekenaar`, () => {
   // Budget van de tekenaartest (tests/visueel/persoon-teken.test.js): tekenlijst ≤ 16 ms bij 4× vertraging. De kleding krijgt
-  // daarvan een kwart: ≤ 4 ms in Node zonder vertraging, mediaan over 15 keer, voor de zwaarste variant van elk stuk.
+  // daarvan een kwart: ≤ 4 ms in Node zonder vertraging, gemiddelde processortijd over 15 keer na opwarmen, voor de zwaarste variant van elk stuk.
   const extra = { bovenlijf: { id: 'tee', variant: 'wit' }, broek: { id: 'spijker', variant: 'blauw' }, jas: { id: 'bomber', variant: 'zwart' } };
   for (const s of STUKKEN) {
     const v = s.varianten.find((x) => x.pat) || s.varianten[0];
     const aan = Object.assign({}, extra, aanVoor(s, v));
     const spec = P.spec(BOUWEN[0], aan), k = L.kader(spec, { kant: 'voor' }), huid = L.tonenHuid(spec.huid);
-    const tijden = [];
-    for (let i = 0; i < 15; i++) {
-      const V = Sn.verzamel('voor', 2, L.Z), t0 = process.hrtime.bigint();
-      Sn.tekenAlles(V, k, spec, { kant: 'voor', h, huid, spec });
-      tijden.push(Number(process.hrtime.bigint() - t0) / 1e6);
-    }
-    tijden.sort((a, b) => a - b);
-    const ms = tijden[7];
+    const ctx = { kant: 'voor', h, huid, spec };
+    for (let i = 0; i < 5; i++) Sn.tekenAlles(Sn.verzamel('voor', 2, L.Z), k, spec, ctx);     // opwarmen
+    // processortijd van dit proces (niet de wandklok): op een drukke machine telt alleen ons eigen werk
+    const c0 = process.cpuUsage();
+    for (let i = 0; i < 15; i++) Sn.tekenAlles(Sn.verzamel('voor', 2, L.Z), k, spec, ctx);
+    const c1 = process.cpuUsage(c0), ms = (c1.user + c1.system) / 1000 / 15;
     assert.ok(ms <= 4, `${s.id}/${v.id}: kleding ${ms.toFixed(2)} ms (traag als de machine druk is)`);
   }
 });

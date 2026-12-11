@@ -264,7 +264,7 @@
   /* ---------------------------------------------------------------- pols ---- */
   // De linkerpols (persoon), een paar eenheden boven de hand; ligt de hand in de zak, dan zit de pols er ook in.
   function polsVan(A) {
-    let sg = null;
+    let sg = 1;
     for (const s of [-1, 1]) if (A.arm[s].z === 1) sg = s;
     if (A.kant === 'zij') sg = 1;
     const a = A.arm[sg], h = A.hand[sg];

@@ -101,7 +101,7 @@
     if (!o) {
       const wacht = (d.nieuwTot || 0) > OW.nu() ? d.nieuwTot : 0;
       return h`<div class="hm-leeg" data-k="leeg"><span class="leeg__ico">${ico('vizier')}</span>
-        <div><h2 class="kaart__titel">${t.lijst.kop}</h2><p class="kleur-2">${t.lijst.sub}</p>
+        <div><span class="hm-dossier__label">${t.lopend.kop}</span><h2 class="kaart__titel">${t.lopend.geenKop}</h2><p class="kleur-2">${t.lopend.geenZin}</p>
         ${wacht ? h`<p class="teller teller--lang hm-leeg__wacht">${ico('klok', 'ico ico--s')}${t.blad.nieuwOver} ${OW.tot(wacht)}</p>` : ''}</div></div>`;
     }
     const c = contract(o.contract) || { id: o.contract, energie: 0, spel: '' };
@@ -159,7 +159,7 @@
     const rest = d.contracten.length - zicht.length;
     return h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--gezocht">${ico('vizier')}</span>
         <div class="krimp"><h2 class="kaart__titel">${t.lijst.kop}</h2><p class="kaart__sub">${t.lijst.sub}</p></div></div>
-      <ul class="lijst hm-lijst" role="list">${zicht.slice().reverse().map(c => {
+      <ul class="lijst hm-lijst" role="list">${zicht.slice().sort((a, b) => (+(i.rang >= Math.max(b.rang, VANAF)) - +(i.rang >= Math.max(a.rang, VANAF))) || (i.rang >= Math.max(a.rang, VANAF) ? b.rang - a.rang : a.rang - b.rang)).map(c => {
         const dw = doelwit(c.id), r = reden(c, i);
         const slot = r && r.code === 'rang';
         const loopt = d.opdracht && d.opdracht.contract === c.id;
@@ -315,8 +315,8 @@
         ${SW().sfeerHtml('huurmoord', { titel: t.titel, zin: t.zin, chips: 'hm-chips' })}
         <div data-vak="hm-wraak"></div>
         <div class="hm-raster">
-          <section class="kaart hm-lopend" aria-label="${t.lopend.kop}" data-vak="hm-lopend"></section>
-          <section class="kaart hm-contracten" aria-label="${t.lijst.kop}"><div data-vak="hm-lijst"></div><div data-vak="hm-lid"></div></section>
+          <section class="kaart hm-lopend" aria-label="${t.lopend.kop}"><div data-vak="hm-lopend"></div><div data-vak="hm-lid"></div></section>
+          <section class="kaart hm-contracten" aria-label="${t.lijst.kop}" data-vak="hm-lijst"></section>
         </div></div>`.html);
       OW.naTekenen(() => SW().tekenSfeer(root));
       haal();

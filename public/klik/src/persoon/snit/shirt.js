@@ -558,10 +558,10 @@
       for (let x = bb[0]; x < bb[2]; x += 1.6) rb += 'M' + h.r1(x) + ' ' + h.r1(bb[1]) + 'L' + h.r1(x) + ' ' + h.r1(bb[3]);
       inn.unshift(h.S(rb, T.s, 0.35, 0.35));
     }
-    if (stuk.snit === 'polo' && hoog && kant !== 'zij') {   // piqué: fijne stipjes
+    if (stuk.snit === 'polo' && hoog && kant !== 'zij') {   // piqué: fijne stipjes als gestippelde rijen (één pad)
       let pq = ''; const bb = h.omhulsel(d);
-      for (let y = bb[1], r = 0; y < bb[3]; y += 1.8, r++) for (let x = bb[0] + (r % 2) * 0.9; x < bb[2]; x += 1.8) pq += 'M' + h.r1(x) + ' ' + h.r1(y) + 'L' + h.r1(x + 0.3) + ' ' + h.r1(y);
-      inn.unshift(h.S(pq, T.s, 0.5, 0.35));
+      for (let y = bb[1], r = 0; y < bb[3]; y += 1.8, r++) pq += 'M' + h.r1(bb[0] + (r % 2) * 0.9) + ' ' + h.r1(y) + 'L' + h.r1(bb[2]) + ' ' + h.r1(y);
+      inn.unshift(h.S(pq, T.s, 0.5, 0.35, { dash: [0.3, 1.5] }));
     }
     if (P.knopen && kant !== 'achter') {
       const n = tuck ? Math.min(P.knopen, 5) : P.knopen, tEind = P.knopen > 3 ? 7.3 : 2.6;

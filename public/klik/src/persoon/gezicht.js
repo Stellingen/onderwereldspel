@@ -45,23 +45,23 @@
   /* ================================================================ geometrie ==== */
   // Vorm per gezichtsvorm: kaakhoek (afstand tot de wang en hoogte boven de kin), kinbreedte, wang, slaap.
   const VORM = {
-    ovaal: { kx: -3.0, ky: 9.2, kin: 6.9, wang: -0.4, slaap: 0, B: 0 },
-    rond: { kx: -1.5, ky: 8.4, kin: 7.9, wang: 0.6, slaap: 0.2, B: 0.6 },
-    hoekig: { kx: -0.8, ky: 6.9, kin: 8.5, wang: -0.2, slaap: 0, B: 0.5, hard: 1 },
-    lang: { kx: -2.7, ky: 10.4, kin: 6.7, wang: -0.6, slaap: -0.2, B: -0.9 },
-    hart: { kx: -4.2, ky: 9.6, kin: 5.7, wang: -1.0, slaap: 0.5, B: 0.3 },
-    peer: { kx: 0.5, ky: 7.4, kin: 8.7, wang: -0.6, slaap: -1.3, B: 0, hard: 1 },
+    ovaal: { kx: -3.8, ky: 9.6, kin: 6.4, wang: -0.6, slaap: 0, B: 0 },
+    rond: { kx: -2.4, ky: 8.8, kin: 7.3, wang: 0.4, slaap: 0.2, B: 0.5 },
+    hoekig: { kx: -1.7, ky: 7.4, kin: 7.9, wang: -0.4, slaap: 0, B: 0.3, hard: 1 },
+    lang: { kx: -3.4, ky: 9.8, kin: 6.3, wang: -0.8, slaap: -0.2, B: -0.7 },
+    hart: { kx: -4.8, ky: 9.8, kin: 5.4, wang: -1.1, slaap: 0.5, B: 0.2 },
+    peer: { kx: -0.6, ky: 7.8, kin: 8.1, wang: -0.8, slaap: -1.3, B: 0, hard: 1 },
   };
   function geo(k, spec) {
     const g = spec.gezicht, ld = spec.lijf.leeftijd, fig = spec.lijf.figuur, v = VORM[g.vorm];
-    const B = k.B * 1.07 + v.B, lang = g.vorm === 'lang' ? 1 : 0;      // iets breder dan het skelet: cartoon met een groter hoofd
+    const B = k.B * 1.04 + v.B, lang = g.vorm === 'lang' ? 1 : 0;      // iets breder dan het skelet: cartoon met een groter hoofd
     const G = { B, lang, ld, fig, v, dx: k.draai };
-    G.kinY = 24.8 + lang * 3.2 + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? 1.2 : 0) + (ld >= 3 ? 0.8 : 0);
+    G.kinY = 24.8 + lang * 1.9 + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? 1.2 : 0) + (ld >= 3 ? 0.8 : 0);
     G.oy = 0.5 + lang * 1.4 + (g.vorm === 'rond' ? 0.6 : 0);
     G.oa = { dicht: 5.7, gewoon: 7.3, wijd: 8.9 }[g.oogAfstand];
-    G.ny = G.oy + 10.6 + lang * 1.6 + ({ lang: 2.8, stomp: -1.5, haak: 0.6, smal: 0.3 }[g.neus] || 0) + (ld >= 3 ? 0.4 : 0);
+    G.ny = G.oy + 10.6 + lang * 0.9 + ({ lang: 2.8, stomp: -1.5, haak: 0.6, smal: 0.3 }[g.neus] || 0) + (ld >= 3 ? 0.4 : 0);
     G.nb = { recht: 3.1, breed: 4.9, smal: 2.1, haak: 3.2, stomp: 3.9, lang: 2.8 }[g.neus];
-    G.my = Math.min(G.ny + 5.4 + lang * 0.8, G.kinY - 6.4);
+    G.my = Math.min(G.ny + 5.4 + lang * 0.4, G.kinY - 6.4);
     G.mw = { gewoon: 5.0, breed: 6.9, smal: 3.6, scheef: 5.2, klein: 4.1 }[g.mond];
     G.lip = { dun: 0.58, gewoon: 1, vol: 1.5 }[g.lippen] - (ld >= 2 ? 0.14 : 0);
     G.by = G.oy - (fig === 'v' ? 6.4 : fig === 'n' ? 6.0 : 5.5) + (ld >= 3 ? 1 : 0);
@@ -73,13 +73,13 @@
   // Gezichtsomtrek uit vorm, kaak, kin en jukbeen. De kin is een ronde bodem met een eigen breedte (nooit een punt).
   function omtrek(G, g) {
     const B = G.B, v = G.v;
-    const kaak = { smal: -2.2, gewoon: 0, breed: 2.4 }[g.kaak];
+    const kaak = { smal: -2, gewoon: 0, breed: 1.9 }[g.kaak];
     let kinW = v.kin + (g.kaak === 'breed' ? 0.6 : g.kaak === 'smal' ? -0.5 : 0);
     if (g.kin === 'spits') kinW *= 0.78; if (g.kin === 'gespleten') kinW = Math.max(kinW, 7.2);
     const jb = { vlak: -0.4, gewoon: 0, hoog: 0.8 }[g.jukbeen], jby = { vlak: 0.5, gewoon: -2.5, hoog: -5.4 }[g.jukbeen];
     const wang = B + v.wang;
     let jx = B + v.kx + kaak, jy = G.kinY - v.ky;
-    if (G.ld >= 3) { jx -= 0.6; jy += 1.6; }
+    if (G.ld >= 3) { jx -= 0.4; jy += 1; }
     const hard = v.hard || g.kaak === 'breed' ? (G.ld >= 3 ? 0 : 1) : 0;
     const helft = [[0, -26.2], [B * 0.5, -25.4], [B * 0.84 + v.slaap * 0.5, -21.4], [B + 0.1 + v.slaap, -13], [B + jb, jby], [wang, 5.5], [jx, jy, hard],
       [lerp(jx, kinW, 0.55) + 0.4, lerp(jy, G.kinY - 1.8, 0.6)], [kinW, G.kinY - 1.7], [kinW * (g.kin === 'spits' ? 0.4 : 0.55), G.kinY - 0.35]];
@@ -137,7 +137,7 @@
     // leeftijd via vorm (regel 9): dertiger neus-mondplooi, veertiger wallen, vijftiger zachtere en lagere kaak
     const plooi = (sg) => pad(H).M(nx + sg * (G.nb + 1.2), G.ny - 1.6).Q(nx + sg * (G.nb + 3.6 + stm.hoek[sg < 0 ? 0 : 1] * 0.4), G.ny + 2.6, mx + sg * (G.mw * stm.breed + 1.4), G.my + 1.6).d;
     if (ld >= 1 || stm.wang || stm.open > 2.5) for (const sg of [-1, 1]) {
-      const a = Math.min(0.75, (ld >= 3 ? 0.6 : ld >= 2 ? 0.48 : ld >= 1 ? 0.3 : 0.15) + (stm.wang ? 0.25 : 0)) * (sg > 0 ? 1.1 : 0.85);
+      const a = Math.min(0.6, (ld >= 3 ? 0.42 : ld >= 2 ? 0.36 : ld >= 1 ? 0.24 : 0.12) + (stm.wang ? 0.22 : 0)) * (sg > 0 ? 1.1 : 0.85);
       inn.push(S(plooi(sg), sk.s, laag ? 1.3 : 1.1, a));
       if (mid && ld >= 2) inn.push(S(L.verschuif(plooi(sg), -sg * 0.8, -0.3), sk.h, 0.8, 0.3));
     }
@@ -175,7 +175,7 @@
   /* ---------------------------------------------------------------- oren ---- */
   function oren(V, H, G, g, sk, lg, km) {
     const laag = lg === 0, mid = lg >= 1;
-    const s0 = { klein: 0.82, gewoon: 1, groot: 1.2, afstaand: 1.05 }[g.oren], uit = g.oren === 'afstaand' ? 2.2 : 0;
+    const s0 = { klein: 0.74, gewoon: 0.86, groot: 1.02, afstaand: 0.9 }[g.oren], uit = g.oren === 'afstaand' ? 2.2 : 0;
     const pierc = km.filter((x) => x.soort === 'piercing' && (x.plek === 'oorlel' || x.plek === 'helix' || x.plek === 'beide-oren'));
     for (const sg of [-1, 1]) {
       const kx = sg > 0 ? 1 - G.dx * 0.09 : 1, x = sg * (G.B - 0.9), s = s0 * kx;
