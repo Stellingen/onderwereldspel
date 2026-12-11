@@ -52,6 +52,8 @@ export function maakLicht(scene, stand) {
     // doorkijk in de bovenstand (04 §8.1): cirkel van 11% van de beeldhoogte rond de speler, 2 × 2 dither
     uDoorSpeler: { value: new THREE.Vector2(-999, -999) }, uDoorStraal: { value: 0 }, uDoorDiepte: { value: 0 },
     uDoorOog: { value: new THREE.Vector3() }, uDoorRicht: { value: new THREE.Vector3(0, -1, 0) },   // diepte langs de kijkrichting (ook orthografisch)
+    // voetpunt van de speler (wereld/wereld.js): de doorkijk snijdt alleen weg wat tussen camera en speler staat
+    uDoorVoet: { value: new THREE.Vector3(0, -999, 0) },
     uMistOog: { value: new THREE.Vector3() },             // waar de mist vanaf telt (camera.js)
     // nachtkaart (04 §5.5): ringtextuur 1024² met de lantaarns per chunk (wereld/wereld.js); in de proefstraat leeg
     tNacht: { value: null }, uNachtAan: { value: 0 },

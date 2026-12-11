@@ -22,6 +22,7 @@
       "public/klik/src/kern/actie.js",
       "public/klik/src/kern/router.js",
       "gedeeld/persoon/persoon.js",
+      "public/klik/src/persoon/houding.js",
       "public/klik/src/persoon/persoon-lijst.js",
       "public/klik/src/persoon/gezicht.js",
       "public/klik/src/persoon/haar.js",

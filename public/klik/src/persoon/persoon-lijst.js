@@ -431,14 +431,14 @@
   function rompZij(k, l, hem) {
     const d = k.diepte, v = k.borst, b = k.buik;
     return [
-      [k.yNek - 4.6, 6.2 + l * 0.3, -6.6 - l * 0.3],
-      [k.yNek + 1, 8 + l * 0.5, -9.8 - l * 0.5],
-      [k.yS + 4, 12.6 * d.borst + l, -13.2 * d.borst - l],
-      [k.yS + 18, (14.6 + v * 6) * d.borst + l, -13.6 * d.borst - l],
-      [k.yS + 31, (13.2 + v * 2) * d.borst + l + b * 0.4, -12.2 * d.borst - l],
-      [k.yH - 19, 11.6 * d.taille + l + b, -9.4 * d.taille - l],
-      [k.yH - 4, 12 * d.heup + l + b * 0.6, -12 * d.heup - l - v * 1.6],
-      [hem, 11.4 * d.heup + l * 0.8 + b * 0.2, -14.6 * d.heup - l - v * 2.6],
+      [k.yNek - 4.6, 7.4 + l * 0.3, -8 - l * 0.3],
+      [k.yNek + 1, 10 + l * 0.5, -12.6 - l * 0.5],
+      [k.yS + 4, 18 * d.borst + l, -19 * d.borst - l],
+      [k.yS + 18, (20 + v * 7) * d.borst + l, -19.6 * d.borst - l],
+      [k.yS + 31, (18.6 + v * 2.4) * d.borst + l + b * 0.5, -17.6 * d.borst - l],
+      [k.yH - 19, 15.6 * d.taille + l + b, -13.4 * d.taille - l],
+      [k.yH - 4, 16.4 * d.heup + l + b * 0.6, -16.4 * d.heup - l - v * 2],
+      [hem, 15.6 * d.heup + l * 0.8 + b * 0.2, -19.6 * d.heup - l - v * 3],
     ];
   }
 
@@ -638,10 +638,11 @@
     let ux = handP[0] - pols[0], uy = handP[1] - pols[1]; let l = Math.hypot(ux, uy);
     if (l < 4) { const e = k.j['elleboog' + z]; ux = pols[0] - e[0]; uy = pols[1] - e[1]; l = Math.hypot(ux, uy) || 1; }
     ux /= l; uy /= l;
-    const kort = Math.max(0.55, Math.min(1, l / (17 * s)));       // naar je toe gericht: korter
+    const kort = Math.max(0.55, Math.min(1, l / (17 * s))) * (k.kant === 'zij' ? 0.92 : 0.86);       // naar je toe gericht: korter; vingers iets gekruld
+    const smal = k.kant === 'zij' || vorm === 'grijp' ? 1 : 0.68;      // van voren zie je de duimkant: smaller
     const sg = zijde;
     const nx = uy * sg, ny = -ux * sg;
-    const P = (u, v, h) => { const q = [pols[0] + (ux * u * kort + nx * v) * s, pols[1] + (uy * u * kort + ny * v) * s]; if (h) q.push(1); return q; };
+    const P = (u, v, h) => { const q = [pols[0] + (ux * u * kort + nx * v * smal) * s, pols[1] + (uy * u * kort + ny * v * smal) * s]; if (h) q.push(1); return q; };
     const mid = V.lod >= 1, hoog = V.lod >= 2, rand = sg > 0 ? 1 : 0;
     const laag = LAAG[pl].handen;
     if (vorm === 'vuist') {
@@ -713,11 +714,15 @@
     if (!achter) {
       // borst: man twee borstspieren met een schaduw eronder; vrouw een schaduwband onder de buste en licht erboven
       if (k.borst > 0.5) {
-        const by = k.yS + 30 + k.borst * 2;
-        inn.push(F(wp().M(cx - k.CW + 4, by - 2).Q(cx - 10, by + 7, cx, by + 2.5).Q(cx + 10, by + 7, cx + k.CW - 2, by - 2).Q(cx + 10, by + 10, cx, by + 5.5).Q(cx - 10, by + 10, cx - k.CW + 4, by - 2).Z().d, T.s, 0.5));
-        inn.push(F(wp().M(cx + 2, by + 3).Q(cx + 11, by + 9, cx + k.CW - 1, by - 1).Q(cx + 12, by + 12, cx + 2, by + 6).Z().d, T.d, 0.35));
-        inn.push(F(ellips(...w(cx - 11, by - 8), 7.4, 5), T.h, 0.4), F(ellips(...w(cx + 10, by - 8), 6, 4.4), T.h, 0.14));
-        if (mid) plooi(inn, [w(cx - 1.5, by - 4), w(cx, by + 1), w(cx + 0.6, by + 4)], T, 0.8, 0.45, false);
+        // buste: twee zachte vormen met licht linksboven en een schaduwsikkel eronder; geen omtrek (advies 10 §3.5)
+        const r = 8 * (0.86 + 0.24 * k.zone.borst), by = k.yS + 25;
+        for (const sg of [-1, 1]) {
+          const bx = cx + sg * k.CW * 0.44;
+          inn.push(F(wp().M(bx - r * 1.05, by + 1).Q(bx, by + r * 1.75, bx + r * 1.05, by + 1).Q(bx + r * 0.2, by + r * 1.05, bx - r * 1.05, by + 1).Z().d, T.s, sg > 0 ? 0.62 : 0.45));
+          inn.push(F(ellips(...w(bx - r * 0.3, by - r * 0.25), r * 0.62, r * 0.48), T.h, sg < 0 ? 0.5 : 0.18));
+        }
+        inn.push(F(ellips(...w(cx + 1, by + r * 0.9), 2.4, r * 0.7), T.s, 0.45));
+        if (mid) plooi(inn, [w(cx - k.CW + 3, by - 4), w(cx - k.CW * 0.6, by - 1), w(cx - k.CW * 0.44, by + 1)], T, 0.8, 0.35, false);
       } else {
         const by = k.yS + 27;
         inn.push(F(wp().M(cx - k.CW + 6, by + 2).Q(cx - 8, by + 7, cx - 1, by + 4.5).L(cx - 1, by + 6.5).Q(cx - 9, by + 9.5, cx - k.CW + 6, by + 4).Z().d, T.s, 0.4));
@@ -799,7 +804,7 @@
     }
     for (const sg of [1, -1]) {      // rechterpand eerst, het linker valt eroverheen
       const x = (v) => cx + sg * v;
-      const vk = open ? (sg < 0 ? 7.5 : 9) : (sg < 0 ? 0.5 : 2.5);       // voorkant
+      const vk = open ? (sg < 0 ? 7.5 : 9) : (sg < 0 ? -1.6 : 1.4);       // voorkant (dicht: de panden overlappen)
       const vkOnder = open ? vk + 5 : vk;
       const pts = [[x(k.NW + 2.6), k.yNek - 6.4, 1]].concat(R.slice(1, -1).map(([v, y]) => [x(v), y]), [[x(k.HW + 0.4 + l * 0.7), hem, 1],
         [x(vkOnder + 0.6), hem + 1.2, 1], [x(vk + (open ? 3 : 0.4)), k.yS + 30], [x(vk + (open ? 1.5 : 1)), k.yS + 6], [x(k.NW + 1.6), k.yNek - 1]]);
@@ -874,7 +879,7 @@
   // Broekpijp per been (zodat elke houding en elke stap klopt), daarover het zitvlak van tailleband tot kruis.
   function broekProfiel(k, aan, zij) {
     const jeans = aan.onder === 'jeans', L = k.beenL, Lz = Math.sqrt(k.zone.heup), r = jeans ? 1.4 : 2;
-    if (zij) return [[0, 14.4 * Lz + r, 12.4 * Lz + r], [0.35, 12.6 * L + r, 12.8 * L + r], [0.8, 10.4 * L + r, 10.6 * L + r], [1, 9.6 * L + r, 10.2 * L + r],
+    if (zij) return [[0, 17 * Lz + r, 15 * Lz + r], [0.35, 13.4 * L + r, 13.8 * L + r], [0.8, 10.4 * L + r, 10.6 * L + r], [1, 9.6 * L + r, 10.2 * L + r],
       [1.3, 10 * L + r, 8.8 * L + r], [1.75, 8.6 * L + r, 8.4 * L + r], [2.1, 9 * L + r, 9 * L + r]];
     return [[0, k.HW * 0.5 + 2.8, k.HW * 0.5 + 1.2], [0.3, 13.6 * Lz + r, 11.8 * Lz + r], [0.8, 10.8 * L + r, 10 * L + r], [1, 9.6 * L + r, 9.2 * L + r],
       [1.3, 9.8 * L + r, 9.6 * L + r], [1.75, 8.8 * L + r, 8.6 * L + r], [2.1, 9.4 * L + r, 9.2 * L + r]];
@@ -964,7 +969,7 @@
     const zichtbaar = (aan.onder !== 'jeans') || aan.ingestopt || (k.houding === 'duim');
     if (!zichtbaar) return;
     const rm = tonenStof(stof('bruin')), w = (x, y) => k.warp(x, y);
-    const x0 = zij ? cx - 13 * k.diepte.heup - 1 : cx - k.HW - 1.6, x1 = zij ? cx + 12 * k.diepte.heup + 1.4 : cx + k.HW + 1.6;
+    const x0 = zij ? cx - 16.4 * k.diepte.heup - 2.2 : cx - k.HW - 1.6, x1 = zij ? cx + 16.4 * k.diepte.heup + 2 + k.buik * 0.6 : cx + k.HW + 1.6;
     V.vorm('broek', pad(w).M(x0, k.yH - 5.8).L(x1, k.yH - 5.8).L(x1, k.yH - 1.4).L(x0, k.yH - 1.4).Z().d, rm, { sx: 1, sy: 1, hx: 0.6, hy: 0.4, rw: 0.6, lw: 1, dz: 0.1 });
     if (k.kant === 'voor' || zij) {
       const g = k.warp(zij ? x1 - 4 : cx + 0.4, k.yH - 3.6), mt = tonenVlak(M.METAAL.staal);
@@ -978,7 +983,7 @@
     pijp(V, k, -1, aan, T, 'broek-ver', 0);
     pijp(V, k, 1, aan, T, 'broek', 0);
     const d = k.diepte, v = k.borst;
-    const voor = 12 * d.heup + 1.6 + k.buik * 0.6, rug = 12 * d.heup + 1.6 + v * 1.6, bil = 15 * d.heup + 1.8 + v * 2.6;
+    const voor = 16.4 * d.heup + 1.6 + k.buik * 0.6, rug = 16.4 * d.heup + 1.6 + v * 2, bil = 19.8 * d.heup + 1.8 + v * 3;
     const P = [[cx + voor, k.yH - 6, 1], [cx + voor + 0.6, k.yH + 4], [cx + voor - 1, k.yKr - 2], [cx + 5, k.yKr + 6], [cx - 6, k.yKr + 8], [cx - bil + 1, k.yKr - 1],
       [cx - bil, k.yH + 6], [cx - rug, k.yH - 6, 1]];
     const pts = W(k, P), w = (x, y) => k.warp(x, y), inn = [];
@@ -1003,7 +1008,7 @@
     let zt = net ? tonenStof('#2a211c') : tonenStof(mix(stof(aan.schoenKleur), '#ecebe6', aan.schoenKleur === 'zwart' ? 0.12 : 0.86));
     if (verre) { T = ver(T); zt = ver(zt); }
     const laag = verre ? 'schoenen-ver' : 'schoenen';
-    const s = k.voet / 47;
+    let s = k.voet / 47;
     if (zij) {
       const hl = k.j['hiel' + z], tn = k.j['teen' + z];
       let ux = tn[0] - hl[0], uy = tn[1] - hl[1]; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
@@ -1027,7 +1032,8 @@
       V.vorm(laag, glad(zool, true, 0.6), zt, { sx: 1.2, sy: 0.8, hx: 0.5, hy: 0.4, rw: 0.6, lw: 1.2, in: zi });
       return;
     }
-    // voor en achter
+    // voor en achter: van voren breder dan de voet lang lijkt (de neus komt naar je toe)
+    s *= 1.3;
     const achter = k.kant === 'achter';
     const zijde = schermZijde(k, z), en = k.j['enkel' + z], tn = k.j['teen' + z], hl = k.j['hiel' + z];
     const sp = klem((tn[0] - en[0]) / (k.voet * 0.6) * zijde, -0.2, 1) + 0.25;       // hoe ver de teen naar buiten wijst

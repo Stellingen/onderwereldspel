@@ -77,13 +77,13 @@
     // Gewicht op één been: bekken 5 opzij en schuin, schouders tegen, hoofd iets gedraaid en de kin omhoog.
     rust: {
       bekken: { x: 4.6, rol: 4.8, gier: -5 }, romp: { rol: -7, gier: 9, buig: -2.5 }, hoofd: { rol: 3, gier: -7, knik: 4 },
-      stand: { voet: [3, 0, 10, 0] }, vrij: { voet: [21, 7, 24, 0], knie: 1 },
-      arm: { stand: { hang: [-3, 9], el: 14, hand: 'los' }, vrij: { hang: [6, 12], el: 22, hand: 'los' } },
+      stand: { voet: [1, -1, 12, 0] }, vrij: { voet: [27, 9, 28, 0], knie: 1.6 },
+      arm: { stand: { hang: [-6, 13], el: 22, binnen: 20, hand: 'los' }, vrij: { hang: [8, 15], el: 30, binnen: 26, hand: 'los' } },
     },
     // Handen in de zakken: ellebogen iets naar achteren en opzij, schouders een tikje op.
     zakken: {
       bekken: { x: 4, rol: 4.2, gier: -6 }, romp: { rol: -6, gier: 10, buig: -3 }, hoofd: { rol: 2, gier: -10, knik: 5 },
-      stand: { voet: [3, 0, 10, 0] }, vrij: { voet: [20, 9, 26, 0], knie: 1 },
+      stand: { voet: [2, 0, 10, 0] }, vrij: { voet: [26, 10, 28, 0], knie: 1.5 },
       arm: { stand: { zak: true, hand: 'zak' }, vrij: { zak: true, hand: 'zak' } }, schouderOp: 2,
     },
     // Armen over elkaar, breed op twee benen, kin omhoog.
@@ -95,20 +95,20 @@
     // Duim achter de riem: ellebogen naar buiten, borst vooruit.
     duim: {
       bekken: { x: 4.4, rol: 4.5, gier: -4 }, romp: { rol: -6.5, gier: 8, buig: -4 }, hoofd: { rol: 3.5, gier: -6, knik: 5 },
-      stand: { voet: [4, 0, 12, 0] }, vrij: { voet: [21, 8, 26, 0], knie: 1 },
+      stand: { voet: [2, 0, 12, 0] }, vrij: { voet: [26, 9, 28, 0], knie: 1.5 },
       arm: { stand: { riem: true, hand: 'riem' }, vrij: { riem: true, hand: 'riem' } },
     },
     // Paspop van de winkel (stijlregel 8: alleen hier symmetrisch).
     recht: {
       bekken: { x: 0, rol: 0, gier: 0 }, romp: { rol: 0, gier: 0, buig: 0 }, hoofd: { rol: 0, gier: 0, knik: 0 },
       stand: { voet: [10, 0, 8, 0] }, vrij: { voet: [10, 0, 8, 0], knie: 0 },
-      arm: { stand: { hang: [0, 6], el: 8, hand: 'los' }, vrij: { hang: [0, 6], el: 8, hand: 'los' } },
+      arm: { stand: { hang: [0, 7], el: 8, binnen: 8, hand: 'los' }, vrij: { hang: [0, 7], el: 8, binnen: 8, hand: 'los' } },
     },
     // Breed: beide benen dragen, voeten ver uit elkaar, armen los van het lijf.
     breed: {
       bekken: { x: 0, rol: 0.6, gier: -3 }, romp: { rol: -0.6, gier: 5, buig: -3 }, hoofd: { rol: 1.5, gier: -6, knik: 5 },
       stand: { voet: [21, 0, 16, 0] }, vrij: { voet: [21, 2, 18, 0], knie: 0.3 },
-      arm: { stand: { hang: [2, 14], el: 18, hand: 'vuist' }, vrij: { hang: [2, 14], el: 18, hand: 'vuist' } },
+      arm: { stand: { hang: [4, 17], el: 24, binnen: 22, hand: 'vuist' }, vrij: { hang: [4, 17], el: 24, binnen: 22, hand: 'vuist' } },
     },
   };
   const NAMEN = Object.keys(HOUDINGEN);
@@ -253,9 +253,9 @@
         if (def.hang) {
           const d1 = mv(Rr, richting(def.hang[0], def.hang[1], z));
           elb = add(sh, mul(d1, boArm));
-          const d2 = mv(Rr, richting(def.hang[0] + def.el, def.hang[1] - def.el * 0.35, z));
+          const d2 = mv(Rr, richting(def.hang[0] + def.el, def.hang[1] - def.binnen, z));
           pols = add(elb, mul(d2, onArm));
-          handRicht = norm(mv(Rr, richting(def.hang[0] + def.el + 6, def.hang[1] - def.el * 0.5 - 4, z)));
+          handRicht = norm(mv(Rr, richting(def.hang[0] + def.el + 14, def.hang[1] - def.binnen - 10, z)));
         } else {
           let doel, pool;
           if (def.zak) {
@@ -268,12 +268,13 @@
           } else {
             // armen over elkaar: de pols bij de andere elleboog, de bovenste arm iets hoger en verder naar voren
             const boven = def.kruis === 'boven';
-            doel = romp([-z * (sX - 3), m.yE + (boven ? 12 : 5), boven ? 21 : 15]);
+            doel = romp([-z * (sX - 10), m.yE + (boven ? 13 : 7), boven ? 22 : 16]);
             pool = mv(Rr, [z * 0.7, -1, -0.15]);
           }
           const r = tweeBotten(sh, doel, boArm, onArm, pool);
           elb = r.mid; pols = r.eind;
           handRicht = norm(sub(pols, elb));
+          if (def.kruis) handRicht = norm(mv(Rr, [-z * 0.55, -0.45, -0.7]));
           if (def.riem) handRicht = norm(add(mv(Rr, [z * 0.15, -1, 0.25]), [0, 0, 0]));
           if (def.zak) handRicht = norm(mv(Rr, [z * 0.1, -1, 0.15]));
         }
@@ -303,7 +304,7 @@
     // hoeken op het scherm: kanteling van de schouders, het bekken en het hoofd (in graden, met de klok mee positief)
     const tekenRol = (R) => {
       const v = mv(R, [1, 0, 0]);
-      const p = kant === 'zij' ? null : kant === 'achter' ? [-v[0], -v[1]] : [v[0], -v[1]];
+      const p = kant === 'zij' ? null : kant === 'achter' ? [v[0], v[1]] : [v[0], -v[1]];   // achter: de lokale x is de eigen rechterkant
       return p ? Math.atan2(p[1], p[0]) / RAD : 0;
     };
     const tekenBuig = (R) => { const v = mv(R, [0, 1, 0]); return Math.atan2(v[2], v[1]) / RAD; };

@@ -363,7 +363,7 @@ export function maakWereld({ scene, mat, meten, R, stand, telefoon, vloer, bots,
         kijk();
       });
     },
-    zetFocus(p, v) { focus.set(p.x, 0, p.z); snelheid = v || snelheid; },
+    zetFocus(p, v) { focus.set(p.x, 0, p.z); snelheid = v || snelheid; U.uDoorVoet.value.set(p.x, p.y, p.z); },
     zetCamera(c) { camera = c; },
     zetDoorkijk(aan) {
       doorkijk.aan = aan;

@@ -33,7 +33,7 @@ test.before(async () => {
 });
 test.after(async () => {
   // foutregels van de server bij een rode test (zonder geheimen: de server logt die nooit)
-  if (server && process.exitCode) for (const r of server.uitvoer().split('\n')) if (/"niv":"fout"/.test(r)) console.log(r.slice(0, 600));
+  if (server) for (const r of server.uitvoer().split('\n')) if (/"niv":"fout"/.test(r)) console.log(r.slice(0, 600));
   if (server) await server.stop();
   if (tdb) await tdb.weg();
   if (MAILMAP) fs.rmSync(MAILMAP, { recursive: true, force: true });

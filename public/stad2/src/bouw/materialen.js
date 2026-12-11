@@ -39,12 +39,15 @@ const DOORKIJK = `
 	if ( uDoorStraal > 0.0 ) {
 		vec2 q = gl_FragCoord.xy - uDoorSpeler; float r = length( q ) / uDoorStraal;
 		vec2 b = mod( floor( gl_FragCoord.xy ), 2.0 ); float drem = b.x * 0.5 + b.y * 0.25 + 0.125;
-		if ( dot( vS2Wereld - uDoorOog, uDoorRicht ) < uDoorDiepte && r < 1.15 && drem > smoothstep( 0.7, 1.15, r ) ) discard;
+		// alleen wat de speler afdekt: dichter bij de camera én in het vlak aan de camerakant van de speler (E2b: anders viel
+		// de gevel achter de speler weg, omdat hoge delen van een muur in de bovenstand dichter bij de camera liggen)
+		bool s2voor = uDoorVoet.y < -500.0 || dot( vS2Wereld.xz - uDoorVoet.xz, normalize( uDoorRicht.xz + vec2( 1e-5 ) ) ) < -0.6;
+		if ( s2voor && dot( vS2Wereld - uDoorOog, uDoorRicht ) < uDoorDiepte && r < 1.15 && drem > smoothstep( 0.7, 1.15, r ) ) discard;
 	}
 	#endif`;
 const FRAG_PARS = `
 varying float vS2Laag; varying float vS2Masker; varying vec2 vS2Uv; varying vec3 vS2Wereld;
-uniform vec2 uDoorSpeler; uniform vec3 uDoorOog, uDoorRicht; uniform float uDoorStraal, uDoorDiepte;
+uniform vec2 uDoorSpeler; uniform vec3 uDoorOog, uDoorRicht, uDoorVoet; uniform float uDoorStraal, uDoorDiepte;
 ${MIST_PARS}`;
 const MIST_FRAG = `
 	{ vec3 s2mk; float s2f = s2Mist( vS2Wereld, s2mk ); gl_FragColor.rgb = mix( gl_FragColor.rgb, s2mk, s2f ); }`;

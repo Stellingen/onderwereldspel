@@ -63,7 +63,9 @@ async function klikDirect(page, sel) {
   }, sel);
 }
 // wacht tot een melding met deze tekst in beeld staat
-const wachtMelding = (page, re) => page.waitForFunction(r => new RegExp(r).test(document.querySelector('#meldingen').textContent.replace(/\u00a0/g, ' ')), re.source);
+// (hooguit twee meldingen tegelijk in beeld; de derde gaat naar het postvak en wordt voorgelezen via #sr-status)
+const wachtMelding = (page, re) => page.waitForFunction(r => new RegExp(r).test((document.querySelector('#meldingen').textContent +
+  ((document.getElementById('sr-status') || {}).textContent || '')).replace(/\u00a0/g, ' ')), re.source);
 // fouten van het personage (persoon-lijst, pakket van een ander dat nog in aanbouw is) tellen hier niet mee
 const eigen = f => f.filter(x => !/persoon-lijst: laad eerst/.test(x));
 const melding = page => page.evaluate(() => document.querySelector('#meldingen').textContent.replace(/\u00a0/g, ' '));
@@ -138,7 +140,7 @@ test('Bezit: zaak kopen, verbouwen, kas ophalen en verkopen; pand met zwart deel
     await page.waitForFunction(() => /^Kas ophalen: € [\d.]+$/.test(document.querySelector('[data-actie="bezit-ophalen"]').textContent.trim().replace(/\u00a0/g, ' ')));
     const bank1 = await page.evaluate(() => T.tegoed.bank);
     await page.click('[data-actie="bezit-ophalen"]');
-    await page.waitForFunction(() => /opgehaald\. Het staat wit op je bank\./.test(document.querySelector('#meldingen').textContent));
+    await wachtMelding(page, /opgehaald\. Het staat wit op je bank\./);
     assert.ok(await page.evaluate(() => T.tegoed.bank) > bank1, 'kas op de bank');
     // verbouwen: de kaart zegt dat er verbouwd wordt, met een afteller
     await page.click('[data-actie="bezit-verbouw"][data-arg="fietsenmaker"]');
@@ -216,7 +218,7 @@ test('Witwassen: ronde starten met een snelknop, afteller, innen; te klein bedra
     await page.waitForSelector('[data-actie="witwas-innen"]');
     const bank0 = await page.evaluate(() => T.tegoed.bank);
     await page.click('[data-actie="witwas-innen"]');
-    await page.waitForFunction(() => /wit staat op je bank|Kees was ermee vandoor/.test(document.querySelector('#meldingen').textContent));
+    await wachtMelding(page, /wit staat op je bank|Kees was ermee vandoor/);
     const ronde = (await db.q('SELECT status, uit FROM witwas WHERE account_id = ?', [id]))[0];
     if (ronde.status === 'gelukt') assert.equal(await page.evaluate(() => T.tegoed.bank), bank0 + Number(ronde.uit));
     await page.waitForSelector('.ww-oud');

@@ -155,21 +155,25 @@
 @media (width >= 1024px){
   .rl{--rl-wiel:400px;display:grid;grid-template-columns:var(--rl-wiel) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:var(--s-8);row-gap:var(--s-3);
     padding:var(--s-6) var(--s-8);align-content:start;max-inline-size:1400px;margin-inline:auto;inline-size:100%}
-  .rl__boven{grid-column:2;grid-row:1;block-size:auto}
-  .rl__wielplek{display:none}
-  .rl__wiel{position:relative;inset:auto;grid-column:1;grid-row:1 / 6;transform:none;transition:none}
+  .rl__boven{display:contents}
+  .rl__wielplek{grid-column:1;grid-row:1 / 6;inline-size:auto;block-size:auto;align-self:start;position:relative}
+  .rl__wiel{position:relative;inset:auto;transform:none;transition:none}
+  .rl__info{grid-column:2;grid-row:1;align-self:center;padding-inline-end:140px}
+  .rl__inzet{grid-column:2;grid-row:1;justify-self:end;align-self:center}
   .rl.is-wielgroot .rl__wiel{transform:none}
   .rl__sluier{display:none}
   .rl__bal{inset:calc(100% + 18px) 0 auto}
   .rl:not(.is-wielgroot) .rl__bal{display:flex}
+  .rl:not([data-fase="uitslag"]) .rl__bal{display:none}
   .rl__zin{font-size:var(--t-m);line-height:var(--l-m)}
   .rl__fiches{grid-column:2;grid-row:2;justify-content:flex-start}
   .rl__tafelknoppen{grid-column:2;grid-row:3;justify-content:flex-start}
   .rl__tafelwrap{grid-column:2;grid-row:4}
-  .rl__tafel::before,.rl__tafel::after{display:none}
+  .rl__tafel::before{grid-area:4 / 1 / 6 / 2;border-radius:0 0 0 10px}
+  .rl__tafel::after{grid-area:4 / 14 / 6 / 15;border-radius:0 0 10px 0}
   .rl__vergroot{display:none}
-  .rl__tafel{grid-template-columns:56px repeat(12,minmax(0,1fr)) 56px;grid-template-rows:repeat(3,64px) 48px 48px}
-  .rl__vak{grid-area:var(--b)}
+  .rl__tafel{grid-template-columns:56px repeat(12,minmax(0,1fr)) 56px;grid-template-rows:repeat(3,84px) 56px 56px}
+  .rl__vak{grid-area:var(--b);font-size:var(--t-l)}
   .rl__nul{border-radius:12px 0 0 12px}
   .rl__laag{grid-area:1 / 2 / 4 / 14}
   .rl__laag .rl__f{left:calc(var(--v) / 12 * 100%);top:calc((3 - var(--u)) / 3 * 100%)}

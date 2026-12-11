@@ -66,9 +66,9 @@ Zie de tabel onderaan, door het script bijgewerkt (onverpakt en gzip).
 | `start.svg` | 91084 | 22592 | 17092 | 287 |
 | `tab-casino.svg` | 7300 | 1828 | 1593 | 76 |
 | `tab-families.svg` | 4261 | 1336 | 1196 | 55 |
-| `tab-hulp.svg` | 6318 | 1640 | 1410 | 78 |
-| `tab-klussen.svg` | 6391 | 1697 | 1457 | 89 |
-| `tab-lidmaatschap.svg` | 10179 | 2528 | 2107 | 61 |
-| `tab-pixelstad.svg` | 22683 | 5920 | 4620 | 125 |
+| `tab-hulp.svg` | 5899 | 1580 | 1381 | 78 |
+| `tab-klussen.svg` | 6310 | 1686 | 1455 | 89 |
+| `tab-lidmaatschap.svg` | 8795 | 2253 | 1867 | 61 |
+| `tab-pixelstad.svg` | 16593 | 4358 | 3613 | 101 |
 | `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
-| `tab-verhaal.svg` | 6892 | 1799 | 1595 | 84 |
+| `tab-verhaal.svg` | 6894 | 1799 | 1601 | 84 |

@@ -270,6 +270,7 @@
       for (const m of markers.values()) m.classList.remove('is-win', 'is-weg');
       el.zin.textContent = 'Kies een fiche en tik op de tafel.';
       el.zin.className = 'rl__zin';
+      el.uit.hidden = true;
       sluitWiel();
       // na een uitslag begint de tafel leeg; Herhalen zet de vorige inzet terug
       inzetten = new Map(); terugStapel.length = 0;
