@@ -70,6 +70,11 @@
 .mk-houding{flex:none;min-block-size:34px;padding:0 12px;border-radius:var(--r-rond);font-size:var(--t-s);font-weight:var(--g-half);color:#c9d0cc;
   background:rgb(10 16 22 / .6);border:1px solid rgb(255 255 255 / .14);white-space:nowrap;position:relative;transition:transform var(--d-druk) var(--e-std)}
 .mk-houding::after{content:"";position:absolute;inset:-5px 0}
+@media (width < 640px){
+  .mk-houdingen{gap:4px;padding-inline:var(--s-2)}
+  .mk-houding{padding:0 9px;font-size:.8125rem}
+  .mk-kop p{font-size:var(--t-xs);line-height:var(--l-xs)}
+}
 .mk-houding[aria-pressed="true"]{color:#1d1505;background:#e9b949;border-color:#f6d27a}
 .mk-houding.is-druk{transform:scale(.95)}
 .mk-houding:focus-visible{box-shadow:var(--focus)}

@@ -9,7 +9,7 @@ stokfiguren met hangende armen, lange lege gezichten, effen kleding zonder vorm,
 
 Wat het wel moet zijn: personages uit een misdaadspel die je wilt zijn. Cartoon met een realistische toets.
 
-- **Verhoudingen**: ongeveer 6,5 hoofden hoog, hoofd iets groter dan echt, brede schouders of duidelijke heupen, handen en
+- **Verhoudingen**: ongeveer 6 hoofden hoog (besluit 11 dec avond), hoofd groter dan echt, brede schouders of duidelijke heupen, handen en
   voeten met vorm en gewicht. Vier duidelijk verschillende lichaamsbouwen (slank, atletisch, breed, stevig), voor man en vrouw.
 - **Houding**: zelfverzekerd. Gewicht op één been, schouders gedraaid, kin iets omhoog. Kiesbare houdingen: handen in de
   zakken, armen over elkaar, duim achter de riem. Nooit de slappe paspop.
