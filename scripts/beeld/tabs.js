@@ -92,18 +92,19 @@ function klussen() {
   const t = nieuw();
   const vp = [930, 400];
   t.vlak({ f: t.lin('lu', [[0, '#090b12'], [.5, '#251a1a'], [1, '#0c0b0d']]) }, 0, 0, W, H);
+  t.open({ t: 'translate(-230 0)' });
   // einde van de steeg: lichte straat met gloed
   gloed(t, 940, 420, 380, '#ff9a4a', .5, 'ev');
   t.pad({ f: '#1c1412' }, d`M790 250h280v200H790z`);
-  let ov = '';
-  for (let y = 270; y < 430; y += 34) for (let x = 806; x < 1060; x += 30) if ((x * 13 + y * 7) % 9 < 3) ov += d`M${x} ${y}h14v20h-14z`;
+  let ov = d`M880 400h150v50H880z`;
+  for (const [x, y] of [[810, 270], [870, 300], [990, 270], [1040, 330], [930, 330]]) ov += d`M${x} ${y}h16v24h-16z`;
   t.pad({ f: '#ffbe72', o: .8 }, ov);
   t.pad({ f: '#4a3324' }, d`M790 450h280v80H790z`);
   t.pad({ f: '#0c0909' }, d`M846 530V350h5v180zM836 350h26l-4-10h-18z`);
   t.pad({ f: '#ffe2a8' }, d`M840 351h18l-3 7h-12z`);
   gloed(t, 940, 470, 160, '#ffcf8a', .55, 'el');
   // muren in perspectief
-  const muurL = d`M0 0L790 250V530L0 ${H}z`, muurR = d`M${W} 0L1070 250V530L${W} ${H}z`;
+  const muurL = d`M0 0L790 250V530L0 ${H}z`, muurR = d`M${W + 240} 0V${H}H${W}L1070 530V250L${W} 0z`;
   t.pad({ f: t.lin('ml', [[0, '#0d0b0c'], [.7, '#2a1f1d'], [1, '#4a3226']], [0, 0, 1, 0]) }, muurL);
   t.pad({ f: t.lin('mr', [[0, '#5a3a26'], [.35, '#2a1e1c'], [1, '#0e0c0d']], [0, 0, 1, 0]) }, muurR);
   // voegen naar het verdwijnpunt
@@ -114,7 +115,7 @@ function klussen() {
   }
   t.pad({ f: 'none', s: '#000', so: .45, sw: 2 }, voeg);
   // grond: natte klinkers en een plas met de lamp erin
-  t.pad({ f: t.lin('gr', [[0, '#2a201c'], [1, '#08080a']]) }, d`M0 ${H}L790 530h280L${W} ${H}z`);
+  t.pad({ f: t.lin('gr', [[0, '#2a201c'], [1, '#08080a']]) }, d`M0 ${H}L790 530h280L${W} ${H}h240v-30z`);
   t.ellips({ f: t.rad('pl', [[0, '#ffb66a', .5], [1, '#ff9a4a', 0]]) }, 1180, 620, 230, 40);
   // deur in de rechtermuur met een kier licht
   const ml = (x, y0) => y0 + (vp[1] - y0) * 0; // muur loopt rechtop; hoogtes via verdwijnpunt
@@ -149,6 +150,7 @@ function klussen() {
   t.pad({ f: 'none', s: '#a0703f', so: .5, sw: 2 }, d`M1466 0V${H}M1516 0V${H}`);
   // stoom uit een rooster
   t.vlak({ f: t.lin('ms', [[0, '#ffc890', 0], [.7, '#ffc890', .16], [1, '#ffc890', 0]]) }, 700, 430, 460, 110);
+  t.sluit();
   regen(t, .12, '#e0c7a8', 7, 28);
   afwerking(t, '#EF8E4E');
   return t;

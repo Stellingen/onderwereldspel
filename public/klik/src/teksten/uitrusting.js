@@ -48,6 +48,15 @@
       var naam = { buit: 'buit', ink: 'inkomen', xp: 'XP', en: 'energie', vl: 'vluchten' }[k];
       return (omhoog ? '+' : MIN) + getal(n) + '% ' + naam;
     },
+    // alleen het getal, zoals in de meter en het verschil: kans '+1', hitte '−4%' (minder hitte is goed), de rest '+6%'
+    waarde: function (k, n) {
+      if (Math.abs(n) < 0.05) return '0';
+      var omhoog = n > 0;
+      if (k === 'kans') return (omhoog ? '+' : MIN) + getal(n);
+      // tekst-check: uitzondering woord sleutel van een effect, geen tekst
+      if (k === 'heat' || k === 'cd') return (omhoog ? MIN : '+') + getal(n) + '%';
+      return (omhoog ? '+' : MIN) + getal(n) + '%';
+    },
     // gewone woorden: wat het oplevert (n > 0) of wat het kost (n < 0)
     zin: function (k, n) {
       var x = getal(n);

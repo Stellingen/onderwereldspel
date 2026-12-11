@@ -466,7 +466,7 @@
         const w = beenHalf(A, t), wi = w * (A.kant === 'zij' ? 1 : 0.92);
         P.push([t, w, wi]);
       }
-      const z2 = buisZijden(h, J, P, A.kant === 'zij' ? 1 : sg);
+      const z2 = buisZijden(h, J, P, A.kant === 'zij' ? -1 : sg);
       const d = h.glad(z2.A.concat(z2.B.slice().reverse()), true);
       const kn = beenOp(b, 1), kt = beenOp(b, 1.3);
       V.vorm(laagVan(A, 'benen', b.ver), d, sk, { sx: 3, sy: 0.6, hx: 1, hy: 0.4, rw: sg > 0 ? 1 : 0.4, deel: 'huid',

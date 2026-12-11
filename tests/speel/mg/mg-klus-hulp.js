@@ -15,7 +15,7 @@ const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 
 const TESTKLEUR = 'mint';
 const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'durag', kleur: TESTKLEUR } });   // geen religieuze kleding (bouw/STIJL.md)
+  hoofdbedekking: { soort: 'beanie', kleur: TESTKLEUR } });   // een beanie, zoals de raamwerktest; geen religieuze kleding (bouw/STIJL.md)
 const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
 
 const slaap = ms => new Promise(r => setTimeout(r, ms));

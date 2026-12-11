@@ -38,3 +38,9 @@ Eindantwoord (hooguit 10 regels)
 - Een test die alleen door traagheid faalt meld je als "traag", niet als fout, en je past de grens niet aan.
 - Migraties: geef elke constraint en index een voorvoegsel met je migratienummer (`m24_...`), zodat namen nooit botsen.
 - Uitstraling telt even zwaar als werking: bekijk je eigen eindbeeld (schermafdruk) kritisch voor je meldt, en verbeter wat rommelig, leeg of amateuristisch oogt.
+
+## Aanvulling 11 dec: groepen, overleg en leiding
+- De groepseigenaar (hoofdsessie) leidt en beslist. Er zijn zeven groepen: klikspel-server, klikspel-schermen, minigames, personage, casino, site, stad.
+- Elke groep heeft een overlegbestand in `docs/revamp/bouw/overleg/<groep>.md`. Lees het voor je begint, schrijf er je plan en je afspraken in (namen, ankerpunten, routes, tokens waar anderen op bouwen), stel er je vragen aan de groep en lees het opnieuw voor je afrondt. Raakt je werk een andere groep, schrijf dan ook daar.
+- De bouwer die in een groep het fundament legt (raamwerk, model, kern) is de teammanager van die groep: hij legt in het overlegbestand in gewone woorden uit hoe anderen moeten aanhaken en beantwoordt daar de vragen.
+- Een meningsverschil of een keuze die het ontwerp raakt gaat naar de groepseigenaar: zet het bovenaan je eindantwoord.

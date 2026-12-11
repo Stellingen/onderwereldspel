@@ -88,7 +88,7 @@
     o = o || {};
     const h = spec.haar, hb = h.hoofdbedekking;
     const c = maakCtx(V, k, spec, G, T);
-    STAP_F = c.laag ? 1.9 : 1;
+    STAP_F = c.laag ? 2.6 : 1;
     baard(c);
     if (hb && (hb.soort === 'wikkel' || hb.soort === 'durag')) { bedekking(c, hb); return; }
     // beanie en bandana: het haar volgt het hoedprofiel (zoals onder een muts of pet); hoofdband: het haar blijft zoals het is
@@ -507,7 +507,7 @@
     massa(c, 'haar-voor', schedel(c, 1.8), haarlijn(c, 0, 0.4), inn, { schaal: 0.45 });
     // strengen: achter het lijf (de massa), een paar voor de schouders, en bij twists een rij om het gezicht
     const achterS = [], voorS = [];
-    const nA = Math.round((vlecht ? 24 : soort === 'locs' ? 16 : 18) * (c.laag ? 0.5 : 1));
+    const nA = Math.round((vlecht ? 24 : soort === 'locs' ? 16 : 18) * (c.laag ? 0.4 : 1));
     for (let i = 0; i < nA; i++) {
       const t = i / (nA - 1), a = Math.PI * (1.06 - t * 1.12);
       const rx = Math.cos(a) * (B + 1.4), ry = -9 - Math.sin(a) * 13;
@@ -520,8 +520,10 @@
       const rx = sg * (B - 3.6 + i * 1.3), ry = -15 + i * 1.5, lengte = soort === 'twists' ? tot + 4 - i * 2 : tot * (0.8 - i * 0.06);
       voorS.push({ p: [[rx, ry], [sg * (B + 1.6 + i * 1.4), ry + 12], [sg * (B + 2.6 + i * (soort === 'twists' ? 1.6 : 2.6)), ry + lengte]], w: dik * (0.85 + ruis(i + sg * 5 + 40, c.zaad) * 0.35) });
     }
-    const groep = (laag, lijst) => {
+    const groep = (laag, lijst0) => {
+      let lijst = lijst0;
       // per dikte één pad: omtrek, basis, licht en het patroon (vlecht als schuine streepjes, twist als S, loc als segmenten)
+      if (c.laag) { const gem = lijst.reduce((t, x) => t + x.w, 0) / lijst.length; lijst = lijst.map((x) => ({ p: x.p, w: gem })); }   // klein: één dikte
       const dikten = [...new Set(lijst.map((s) => Math.round(s.w * 2) / 2))];
       for (const w of dikten) {
         const d = lijst.filter((s) => Math.round(s.w * 2) / 2 === w).map((s) => c.gl(s.p, false)).join('');
