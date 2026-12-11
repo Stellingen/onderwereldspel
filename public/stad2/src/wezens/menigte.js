@@ -11,17 +11,9 @@ import { maakBotten } from './persoon3d.js';
 import { AANTAL, beenMaten } from './skelet.js';
 import { nieuwePose, gang, staan, pasLengte } from './cyclus.js';
 import { maakVoetgangers } from './voetganger.js';
+import { MENIGTE_VORMEN as VORMEN } from './kleding.js';
 
 const BEELDEN = 32, V_REF = 1.35;
-// zes vormen: figuur, bouw, kapsel, bovenlijf, jas, broek, schoen, hoofddeksel (kleuren komen per instance)
-const VORMEN = [
-  { figuur: 'm', bouw: 'gemiddeld', kapsel: 'kort-klassiek', textuur: 'golvend', kl: { boven: 'tee', jas: 'bomber', broek: 'jeans', schoen: 'sneaker' } },
-  { figuur: 'v', bouw: 'gemiddeld', kapsel: 'lang-los', textuur: 'steil', kl: { boven: 'lang', broek: 'jeans', schoen: 'sneaker' } },
-  { figuur: 'm', bouw: 'breed', kapsel: 'fade', textuur: 'kroes', kl: { boven: 'hoodie', broek: 'jogging', schoen: 'sneaker' } },
-  { figuur: 'v', bouw: 'smal', kapsel: 'paardenstaart', textuur: 'golvend', kl: { boven: 'lang', jas: 'lang', broek: 'pantalon', schoen: 'net' } },
-  { figuur: 'm', bouw: 'smal', kapsel: 'krullen-kort', textuur: 'krullend', kl: { boven: 'tee', broek: 'jeans', schoen: 'kist', hoofd: 'pet' } },
-  { figuur: 'v', bouw: 'stevig', kapsel: 'afro', textuur: 'kroes', kl: { boven: 'tee', jas: 'leer', broek: 'jeans', schoen: 'sneaker' } },
-];
 // kledingkleuren met smaak: gedekt voor grote vlakken, een enkel accent (paletten van het personagemodel)
 const BOVEN_K = ['wit', 'room', 'grijs', 'antraciet', 'zwart', 'marine', 'bordeaux', 'flessengroen', 'mosterd', 'oudroze', 'lichtblauw', 'rood', 'kameel', 'petrol'];
 const JAS_K = ['zwart', 'antraciet', 'marine', 'olijf', 'kameel', 'cognac', 'bruin', 'grijsblauw', 'flessengroen', 'bordeaux'];

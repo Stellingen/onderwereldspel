@@ -508,30 +508,36 @@
 
   // Motorhelm: bol, kinstuk en een donker vizier met spiegeling. Het hoofd zit erin.
   TEKEN.helm = function (V, A, stuk, T, T2, m) {
-    const lg = A.lodG, R = A.B + 4.2, zij = A.kant === 'zij', ach = A.kant === 'achter';
+    const lg = A.lodG, R = A.B + 3.4, zij = A.kant === 'zij', ach = A.kant === 'achter';
     const glas = tonenGlas('#1c2436'), lak = tonenLeer(T.b);
-    const top = -33.5, ond = 27;
-    const om = zij ? [[-R - 1, 6], [-R - 1.8, -8], [-R * 0.7, top + 4], [0, top], [R * 0.75, top + 3.6], [R + 3.4, -10], [R + 4.6, 6], [R + 2.8, ond - 2], [R * 0.2, ond + 1], [-R * 0.6, ond - 2], [-R - 0.4, 18]]
-      : [[-R, 8], [-R - 0.6, -10], [-R * 0.8, top + 6], [-R * 0.42, top + 0.6], [0, top], [R * 0.42, top + 0.6], [R * 0.8, top + 6], [R + 0.6, -10], [R, 8], [R * 0.82, ond - 3], [0, ond + 1], [-R * 0.82, ond - 3]];
-    const inn = [F(hel(A, -R * 0.35, top + 8, R * 0.38, 6), lak.h, 0.5)];
-    if (lg > 0) inn.push(glans([[-R * 0.55, top + 9], [-R * 0.2, top + 4]].map((p) => A.H(p[0], p[1])), lak, 1.4, 0.8));
-    if (lg > 0 && !ach) inn.push(F(hel(A, R * 0.6, 4, R * 0.3, 14), lak.s, 0.45));
-    if (ach && lg > 0) inn.push(S(hgl(A, [[-R * 0.7, 10], [0, 12], [R * 0.7, 10]], false), lak.d, 0.8, 0.7), F(hel(A, 0, -6, R * 0.6, 9), lak.s, 0.25));
+    const top = -33, ond = 25;
+    // bolle schaal: breedst op ooghoogte, onder iets ingesnoerd; opzij een kinstuk dat naar voren loopt
+    const om = zij ? [[-R - 1, 6], [-R - 1.8, -10], [-R * 0.8, top + 7], [-R * 0.2, top], [R * 0.6, top + 3], [R + 2, -17], [R + 3.4, -4], [R + 3.8, 10], [R + 2, ond - 2], [R * 0.3, ond], [-R * 0.5, ond - 2], [-R - 0.4, 17]]
+      : [[-R, 4], [-R - 0.4, -12], [-R * 0.78, top + 6], [-R * 0.4, top + 0.8], [0, top], [R * 0.4, top + 0.8], [R * 0.78, top + 6], [R + 0.4, -12], [R, 4], [R * 0.84, ond - 7], [R * 0.48, ond - 0.6], [0, ond + 0.6], [-R * 0.48, ond - 0.6], [-R * 0.84, ond - 7]];
+    const inn = [F(hel(A, -R * 0.38, top + 9, R * 0.36, 6.5), lak.h, 0.55)];
+    if (lg > 0) inn.push(glans([[-R * 0.62, top + 11], [-R * 0.28, top + 4.4]].map((p) => A.H(p[0], p[1])), lak, 1.5, 0.85));
+    if (lg > 0 && !ach) inn.push(F(hel(A, R * 0.62, 2, R * 0.32, 16), lak.s, 0.45));
+    if (ach && lg > 0) inn.push(S(hgl(A, [[-R * 0.75, 12], [0, 14], [R * 0.75, 12]], false), lak.d, 0.9, 0.7), F(hel(A, R * 0.4, -2, R * 0.45, 14), lak.s, 0.3));
     // streep in de tweede kleur over de kruin (wit/zwart/rood: altijd contrast)
     const sk = naarLch(lak.b)[0] > 0.55 ? '#1c1c1f' : '#a3262a';
     if (!zij) inn.push(F(hgl(A, [[-2.2, top + 0.4], [2.2, top + 0.4], [2.6, ach ? 14 : -10], [-2.6, ach ? 14 : -10]], true), sk, 0.85));
     else inn.push(F(hgl(A, [[-R * 0.6, top + 5], [R * 0.5, top + 2.2], [R * 0.6, top + 4.6], [-R * 0.55, top + 7.6]], true), sk, 0.85));
     vorm(V, 'hoofddeksel', hgl(A, om, true, 0.9), lak, { sx: 3.4, sy: 2, hx: 1.4, hy: 1.1, rw: 1.6, lw: 1.4, in: inn });
     if (ach) return;
-    // vizier
-    const vz = zij ? [[R * 0.2, -14], [R + 3.2, -12], [R + 4.6, 4], [R * 0.3, 4.6]] : [[-R + 1.6, -14], [0, -15.6], [R - 1.6, -14], [R - 0.6, 2], [0, 4], [-R + 0.6, 2]];
-    const vin = [F(hgl(A, zij ? [[R * 0.4, -12.6], [R + 2.8, -10.8], [R + 3.4, -6], [R * 0.4, -8]] : [[-R + 2.4, -12.6], [-1, -14], [-3.6, -6], [-R + 1.8, -4]], true), glas.h, 0.6)];
-    if (lg > 0) vin.push(S(hgl(A, zij ? [[R * 0.6, -11.4], [R + 2.2, -10]] : [[-R + 3.4, -11.6], [-R * 0.25, -13]], false), glas.glim, 1.1, 0.8),
-      S(hgl(A, zij ? [[R + 1, 0], [R + 3.2, -1.6]] : [[R * 0.3, 1.6], [R - 2.6, -0.6]], false), glas.r, 0.8, 0.6));
-    vorm(V, 'hoofddeksel', hgl(A, vz, true, 0.8), glas, { sx: 1.6, sy: 1.6, hx: 0.6, hy: 0.6, rw: 1, lw: 1.1, in: vin });
-    // kinstuk met ventilatiegaatjes
-    if (lg > 0 && !zij) for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) vlak(V, 'hoofddeksel', hel(A, sg * (2 + i * 2.2), 10.5 + i * 0.4, 0.7, 0.9), lak.d, 0.9);
-    if (lg > 0 && zij) vlak(V, 'hoofddeksel', hel(A, R + 1.6, 12, 1, 1.5), lak.d, 0.9);
+    // vizier: brede gebogen ruit van wenkbrauw tot onder de neus, met spiegeling
+    const vz = zij ? [[R * 0.05, -15], [R + 2, -16], [R + 3.6, -4], [R + 3.9, 7], [R * 0.15, 7]]
+      : [[-R + 1.2, -12.6], [-R * 0.5, -15.6], [0, -16], [R * 0.5, -15.6], [R - 1.2, -12.6], [R - 0.6, 3], [R * 0.6, 7], [0, 7.8], [-R * 0.6, 7], [-R + 0.6, 3]];
+    const vin = [F(hgl(A, zij ? [[R * 0.5, -14], [R + 2.4, -14.2], [R + 3.4, -8], [R * 0.5, -6]] : [[-R + 2.2, -12.6], [-R * 0.3, -15], [-R * 0.05, -6], [-R + 1.6, -3]], true), glas.h, 0.65)];
+    if (lg > 0) vin.push(S(hgl(A, zij ? [[R * 0.7, -13], [R + 2.4, -12]] : [[-R + 3.4, -12], [-R * 0.3, -14.4]], false), glas.glim, 1.2, 0.85),
+      S(hgl(A, zij ? [[R + 2.4, 1], [R + 4, -1]] : [[R * 0.25, 3.6], [R - 2.6, 0.4]], false), glas.r, 0.8, 0.6),
+      F(hgl(A, zij ? [[R + 1, -8], [R + 4.2, -6], [R + 4.4, 0], [R + 1.2, -2]] : [[R * 0.2, -15], [R * 0.6, -15], [R * 0.9, 0], [R * 0.45, 2]], true), mix(glas.b, '#d9792b', 0.25), 0.4));
+    vorm(V, 'hoofddeksel', hgl(A, vz, true, 0.8), glas, { sx: 1.6, sy: 1.6, hx: 0.6, hy: 0.6, rw: 1, lw: 1.2, in: vin });
+    // kinstuk: naad en ventilatie
+    if (lg > 0 && !zij) {
+      lijn(V, 'hoofddeksel', hgl(A, [[-R * 0.75, 10], [0, 12.4], [R * 0.75, 10]], false), lak.d, 0.8, 0.6);
+      for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) vlak(V, 'hoofddeksel', hel(A, sg * (2.2 + i * 2.2), 16 + i * 0.5, 0.7, 1), lak.d, 0.9);
+    }
+    if (lg > 0 && zij) { vlak(V, 'hoofddeksel', hel(A, R + 2.6, 15, 1, 1.6), lak.d, 0.9); lijn(V, 'hoofddeksel', hgl(A, [[R * 0.4, 6], [R + 4.4, 7]], false), lak.d, 0.8, 0.6); }
   };
 
   // Bivakmuts (skimasker): gebreid, dekt hoofd en hals; één sleuf voor de ogen en een opening voor de mond.
@@ -585,7 +591,7 @@
     const lg = A.lodG, R = m.R + 0.4, yR = -14 - m.op * 0.4, top = -34.4 - m.op, zij = A.kant === 'zij', ach = A.kant === 'achter';
     const lupo = stuk.id === 'lupohoed';
     const lint = tonenStof(mix(T.b, '#0c0c10', 0.62));
-    const rb = R * 1.75;
+    const rb = R * 1.5;
     if (zij) {
       const rand = [[-rb - 1, yR - 2.6], [-R * 0.6, yR - 0.2], [R * 0.6, yR + 0.4], [rb + 3, yR + 2.8], [rb + 2.6, yR + 4], [R * 0.5, yR + 2.4], [-R * 0.6, yR + 1.8], [-rb - 0.6, yR - 1.4]];
       const kr = [[-R * 0.92, yR + 0.6, 1], [-R * 0.95, top + 4.6], [-R * 0.55, top + 0.2], [R * 0.1, top + 2.2], [R * 0.65, top + 0.8], [R * 0.95, top + 6], [R * 0.92, yR + 1.2, 1]];
@@ -618,7 +624,7 @@
 
   // Bontmuts: hoge vachtcilinder met rafelige rand en plukken.
   TEKEN.bontmuts = function (V, A, stuk, T, T2, m) {
-    const lg = A.lodG, R = m.R + 2.2, yR = -10.6 - m.op * 0.3, top = -36 - m.op, zij = A.kant === 'zij';
+    const lg = A.lodG, R = m.R + 2, yR = -10.6 - m.op * 0.3, top = -33 - m.op, zij = A.kant === 'zij';
     const z = zaadVan(stuk);
     const pts = [];
     const rand = (x, y, i) => [x + (Math.sin(i * 2.3 + z) * 0.9), y + (Math.cos(i * 1.7 + z) * 0.9)];

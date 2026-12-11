@@ -8,7 +8,7 @@
 //  3. kopen en aantrekken gaan naar de server (grootboek, kast), de pagina zegt dat de outfit over een minuut meetelt;
 //  4. een outfit bewaren en in één tik een andere dragen; de winkel toont de etalage van vandaag met een afteller.
 // De catalogus (gedeeld/persoon/catalogus.js) zit nog in geen bundel: zolang dat zo is, voegt deze test hem achter de
-// bundel `klik` toe (zie het eindverslag van M3-07).
+// bundel `kern` toe (net als houding.js, die er ook nog niet in zit) (zie het eindverslag van M3-07).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -28,7 +28,7 @@ const rooster = require('../../server/lib/rooster');
 
 const POORT = 3288;
 const ROOT = path.join(__dirname, '..', '..');
-// bestanden die (nog) in geen bundel zitten maar die deze pagina nodig heeft: achter `klik` plakken zolang dat zo is
+// bestanden die (nog) in geen bundel zitten maar die deze pagina nodig heeft: achter `kern` plakken zolang dat zo is
 const BUNDELS = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'klik', 'bundels.json'), 'utf8')));
 const ERBIJ = ['gedeeld/persoon/catalogus.js', 'public/klik/src/persoon/houding.js'].filter(f => !BUNDELS.includes(`"${f}"`))
   .map(f => ({ f, tekst: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
@@ -70,7 +70,7 @@ async function open(staat, { breed = 390, thema = 'nacht' } = {}) {
   await page.route('**/*', async route => {
     const u = route.request().url();
     if (!u.startsWith(URL) && !u.startsWith('data:')) return route.abort();
-    if (!/\/b\/klik\.[0-9a-f]+\.js/.test(u)) return route.continue();
+    if (!/\/b\/kern\.[0-9a-f]+\.js/.test(u)) return route.continue();
     const resp = await route.fetch();
     let body = await resp.text();
     for (const x of ERBIJ) body += '\n;\n' + x.tekst;
@@ -148,6 +148,7 @@ test('passen: een tik tekent de pop binnen 50 ms opnieuw, zonder server, en zegt
     await page.click('[data-actie="uit-tab"][data-arg="winkels"]');
     await page.click('[data-actie="uit-filter"][data-arg="bovenlijf"]');
     await page.waitForSelector('.uit-stuk[data-arg^="winkel|tee|"]');
+    await page.waitForTimeout(1500);              // zoals een mens: eerst kijken, dan tikken (de pagina bereidt dan voor)
     const voor = await page.evaluate(() => document.querySelector('.uit-pop').toDataURL());
     const n0 = verzoeken.length;
     // een felle kleur, zodat het verschil in beeld zeker is

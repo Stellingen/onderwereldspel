@@ -324,7 +324,7 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     await page.click('dialog.blad--midden [data-knop="0"]');
     await page.waitForFunction(() => /gekocht|lukte|niet/i.test(document.getElementById('meldingen').textContent));
     await page.waitForTimeout(1500);
-    console.log('# pos', await page.evaluate(() => document.querySelector('.beurs-kolom').innerHTML.slice(0, 3000)));
+    console.log('# pos', await page.evaluate(() => document.querySelector('.beurs-kolom .beurs-positie').outerHTML + JSON.stringify(OW.beurs.posities())));
     await page.waitForFunction(() => document.querySelector('.beurs-kolom .beurs-positie .stat__getal') && !document.querySelector('.beurs-kolom .bezig-chip'));
     await page.waitForFunction(() => /Staatsobligatie NL gekocht voor € 1\.000/.test(document.getElementById('meldingen').textContent));
     assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM markt_positie WHERE account_id = ? AND fonds_id = 'OBL'", [id]))[0].n), 1);

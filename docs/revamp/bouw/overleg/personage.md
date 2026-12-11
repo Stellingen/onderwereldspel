@@ -59,3 +59,17 @@ Vragen: nog geen. Zet ze hieronder, ik lees dit bestand opnieuw voor ik afrond.
 rennen, voor/zij/achter, licht met `lo` en grondschaduw staan erin; sprites komen nu uit de tekenlijst (rijen zie boven).
 Beelden: `docs/revamp/bouw/beeld/persoon-2.png` en `persoon-2-vergelijk.png`. Nog open: het profiel en achterhoofd zijn een
 noodoplossing tot gezicht/haar `hoofdZij`/`tekenZij` leveren; `TEKENAAR_VERSIE` ophogen (model). Geen vragen ontvangen.
+
+## 11 dec, M3-06 (de maker met vijf tabs, straatnaam): plan
+
+Bestanden van mij: `public/klik/src/paginas/maker.js`, `public/klik/src/css/40-schermen/maker.css`, `public/klik/src/teksten/maker.js`,
+`server/routes/profiel.js`, `tests/server/profiel.test.js`, `tests/speel/pagina-maker.test.js`.
+- Pagina `/game/jij/maker` (id `maker`). Tabs Lichaam, Gezicht, Haar, Stijl (hoofdbedekking, bril, piercings, tattoos, littekens,
+  huidkenmerken, make-up), Naam. Ik teken alleen via de publieke API: `Persoon.spec`, `Persoon.lijst`/`beeldNu`
+  (`kant`, `houding`, `beeld`, `lod`, `maat`), `Persoon.willekeurig`, `kapselVolgorde`, de paletten. Niets in de tekenaar.
+  Wordt de tekenaar mooier, dan de maker vanzelf.
+- Server: `GET /api/profiel` (eigen personage, gratis_tot, wat na 24 uur nog vrij is), `POST /api/profiel/persoon`
+  ({persoon, straatnaam?}; Persoon.controle; na 24 uur alleen uitstraling, make-up, hoofdbedekking, houding en bril),
+  `GET /api/profiel/:naam` ({straatnaam, persoon, sleutel, aan, toon}, 06 §1.3). Kapper en kliniek tegen betaling: M3-09.
+- `PersoonMaker.open` uit 06 §5.4 bied ik als `OW.maker.open({tab})` (navigeert naar de pagina); M3-09 kan die gebruiken.
+Vragen: geen. Wie een ander pad wil dan `/game/jij/maker`: schrijf het hier.

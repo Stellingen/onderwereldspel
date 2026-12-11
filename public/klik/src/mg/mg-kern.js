@@ -209,6 +209,7 @@
     MG.stijl();
     MG.kleur.lees();
     const overlay = kl('div', 'mg-overlay');
+    MG.kleur.nacht(overlay);
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', def.titel || id);
@@ -531,6 +532,7 @@
       fase = 'uitslag';
       lus.stop();
       pauzeKnop.hidden = true;
+      melding.textContent = '';
       const r = sim.uitslag();
       const s = stats();
       // grove klok (Firefox met resistFingerprinting): alle tijdstempels op een raster van 16,7 ms → volgende spellen +8 ms

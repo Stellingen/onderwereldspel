@@ -494,7 +494,91 @@
     }
   }
 
-  const uit = { STEMMING, stemming, geo, omtrek, hoofd };
+  /* ================================================================ profiel en achterhoofd ==== */
+  // Opzij kijkt de persoon naar rechts: +x is naar voren (neus), −x naar het achterhoofd. Zelfde lokale eenheden en k.H.
+  // Vorm volgt de keuzes: neus (rug, punt, haak, stomp), kaak en kin, lippen, oogvorm, oren, leeftijd en stemming.
+  function hoofdZij(V, k, spec, T, stm) {
+    const g = spec.gezicht, H = k.H, sk = T.huid, lg = V.lodG, mid = lg >= 1, laag = lg === 0, ld = spec.lijf.leeftijd;
+    const HP = (pts) => pts.map(([x, y, c]) => { const q = H(x, y); if (c) q.push(1); return q; });
+    const gl = (pts, dicht, t) => glad(HP(pts), dicht, t);
+    const lang = g.vorm === 'lang' ? 1.4 : 0, kinY = 24.6 + lang + (g.kin === 'spits' ? 0.8 : 0);
+    const nl = { recht: 0, breed: 0.3, smal: 0.1, haak: 1.4, stomp: -1.2, lang: 1.8 }[g.neus];
+    const ny = 7.6 + (g.neus === 'lang' ? 1.6 : g.neus === 'stomp' ? -1 : 0);
+    const kin = { rond: 0, spits: 1, gespleten: 0.4 }[g.kin], kaak = { smal: -1.2, gewoon: 0, breed: 1.4 }[g.kaak];
+    const lip = { dun: 0.7, gewoon: 1, vol: 1.35 }[g.lippen] - (ld >= 2 ? 0.12 : 0);
+    const open = stm.open * (laag ? 1.3 : 1), hoek = (stm.hoek[0] + stm.hoek[1]) / 2;
+    const my = ny + 5.2;
+    // silhouet: voorhoofd, wenkbrauwboog, neusrug (met bult bij haak), punt, onderkant, lippen, kin, kaak naar het oor, achterhoofd
+    const brug = g.neus === 'haak' ? [[17.4 + nl * 0.4, 1.6], [18.8 + nl * 0.6, 4]] : [[16.6 + nl * 0.2, 1.8], [18 + nl * 0.5, 4.4]];
+    const punt = g.neus === 'stomp' ? [[19.4, ny - 1.6], [19.2, ny - 0.2], [17.6, ny + 0.6, 1]] : [[19.6 + nl * 0.7, ny - 1.2], [19.4 + nl * 0.8, ny + 0.2], [17.4, ny + 0.9, 1]];
+    const kop = [[-4, -26], [8, -23.6], [14, -14.6], [15.2, -6.8], [14.6, -3.6, 1], [15.6, -1.2]].concat(brug, punt, [
+      [16.6, my - 1.4], [17 + lip * 0.4, my - 0.5], [16.6, my + open * 0.6, 1], [16.6 + lip * 0.4, my + 1.2 + open * 0.9], [16, my + 2.6 + open],
+      [15.2, my + 4.4 + open * 0.7], [15.6 + kin * 0.6, kinY - 3.4], [13.6 + kin * 0.4, kinY + 0.4], [8, kinY + 1.2 + (ld >= 3 ? 1 : 0)], [1.4 + kaak, kinY - 1.8 + kaak * 0.3],
+      [-6, 16], [-14, 10], [-19.4, 2], [-20.6, -8], [-17.6, -18.4]]);
+    const inn = [];
+    inn.push(F(ellips(...H(8.4, -14.6), 6.4, 5), sk.h, 0.42), F(ellips(...H(10.4, 5.4), 4.6, 4), sk.s, 0.28), F(ellips(...H(12.4, -1.6), 3, 2.2), sk.s, 0.35));
+    inn.push(F(gl([[1.4 + kaak, kinY - 2], [8, kinY + 1], [13.6, kinY + 0.4], [10, kinY - 4], [3, kinY - 6]], true), sk.d, 0.32));
+    if (ld >= 1) inn.push(S(gl([[15.4, ny + 1.2], [13.6, my + 0.6], [14, my + 3.4]]), sk.s, laag ? 1.2 : 0.9, ld >= 2 ? 0.55 : 0.35));
+    if (ld >= 3) inn.push(F(gl([[4, kinY - 6], [10, kinY - 3], [8, kinY + 0.6], [2, kinY - 2]], true), sk.s, 0.35));
+    if (mid) inn.push(F(ellips(...H(17.6 + nl * 0.5, 3.4), 0.6, 1.6), sk.gl, 0.35));
+    if (g.makeup.blos !== 'uit' || stm.wang) inn.push(F(ellips(...H(9.6, 4), 3.6, 2.4), sk.blos, sk.L > 55 ? 0.22 : 0.16));
+    if (g.kin === 'gespleten' && mid) inn.push(S(gl([[15.8, kinY - 2.4], [15, kinY - 1.2]]), sk.s, 0.7, 0.7));
+    const vh = V.vorm('hoofd', gl(kop, true, 0.85), sk, { sx: 3.6, sy: 1.2, hx: 1.4, hy: 1, rw: sk.L <= 42 ? 1.8 : 1.3, lod: lg, in: inn });
+    // oor (op de schedel, iets achter het midden)
+    const os = { klein: 0.78, gewoon: 0.88, groot: 1.04, afstaand: 0.92 }[g.oren];
+    const oor = [[-4.4, -5 * os], [-7.8 * os - 2, -6.4 * os], [-10.4 * os - 1.6, -2], [-10 * os - 1.6, 4 * os], [-7.6 * os - 1.4, 8.4 * os], [-4.6, 7.6 * os], [-3.6, 1]];
+    V.vorm('oren', gl(oor, true), sk, { sx: 1.2, sy: 0.6, hx: 0.5, hy: 0.4, rw: 0, lod: lg, deel: 'oren',
+      in: [S(gl([[-5.6, -4 * os], [-8.6 * os - 1.4, -4.4 * os], [-9 * os - 1.2, 2], [-6.6 * os - 1.2, 6 * os]]), sk.d, laag ? 1.1 : 0.85, 0.7), F(ellips(...H(-6.4, 0.6), 1.6 * os, 2.6 * os), sk.d, 0.45)] });
+    // oog: bovenlid, iris naar voren, lichtpuntje; wenkbrauw met richting
+    const oh = { amandel: 1, rond: 1.3, smal: 0.7, hangend: 0.95, opgetrokken: 0.9 }[g.ogenVorm] * stm.lid * (ld >= 3 ? 0.9 : 1);
+    const ox = 11.6, oy = -1.6;
+    if (stm.lid > 0.3) {
+      V.zet('gezicht', { t: 'v', d: pad(H).M(ox - 1.4, oy).Q(ox + 1.2, oy - 2 * oh, ox + 3, oy - 0.2).Q(ox + 1.2, oy + 1.2 * oh, ox - 1.4, oy).Z().d,
+        k: { b: sk.oogwit, h: sk.oogwit, s: mix(sk.oogwit, sk.s, 0.4), r: sk.oogwit, l: sk.wimper }, sx: 0.8, sy: 0.5, hx: 0, hy: 0, rw: 0, lw: 0, gl: false,
+        in: [F(ellips(...H(ox + 1.6, oy - 0.1), 1.05, 1.25 * Math.min(1.1, oh)), g.oog.c), F(ellips(...H(ox + 1.9, oy - 0.1), 0.45, 0.6), '#0c0a0c'), F(ellips(...H(ox + 1.4, oy - 0.6), 0.28, 0.28), '#ffffff', mid ? 0.9 : 0.6)] });
+      V.vlak('gezicht', pad(H).M(ox - 1.6, oy - 0.2).Q(ox + 1.2, oy - 2.3 * oh, ox + 3.3, oy - 0.3).L(ox + 3.4, oy - 1).Q(ox + 1, oy - 3 * oh, ox - 1.4, oy - 0.9).Z().d, g.makeup.liner ? '#150c0e' : sk.wimper, 0.95);
+      if (g.ooglid === 'dubbel' && mid) V.lijn('gezicht', pad(H).M(ox - 1, oy - 2.2 * oh).Q(ox + 1.2, oy - 3.4 * oh, ox + 2.6, oy - 1.8).d, sk.d, 0.6, 0.6);
+      if (g.makeup.oogschaduw) V.vlak('gezicht', pad(H).M(ox - 1.6, oy - 0.8).Q(ox + 1, oy - 4.2, ox + 3.4, oy - 1.4).Q(ox + 1, oy - 2.6, ox - 1.6, oy - 0.8).Z().d, g.makeup.oogschaduw.c, 0.55);
+    } else V.lijn('gezicht', pad(H).M(ox - 1.4, oy - 0.4).Q(ox + 1, oy + 0.8, ox + 3, oy - 0.2).d, sk.wimper, 1, 0.95);
+    const hk = spec.haar.natuur, hL = L._hulp.L_van(hk.b);
+    const bc = hL > 0.62 ? mix(hk.b, '#3a2a20', 0.5) : hL < 0.3 ? mix(hk.b, sk.b, 0.06) : mix(hk.b, '#1c140e', 0.25);
+    const bw = { dun: 1.4, gewoon: 2, dik: 2.8 }[g.brauwDikte] * (laag ? 1.4 : 1);
+    const bi = stm.bi * 0.8, bo = stm.bo * 0.8;
+    V.vlak('gezicht', gl([[8.4, -7.4 - bo], [11.4, -9 - (bi + bo) / 2], [15, -8.2 - bi], [14.8, -8.2 - bi + bw * 0.8], [11.4, -9 - (bi + bo) / 2 + bw], [8.6, -7.4 - bo + bw * 0.5]], true), bc, 0.94);
+    // neusvleugel en neusgat
+    V.lijn('gezicht', pad(H).M(15.6, ny - 2.4).Q(14.2, ny - 0.6, 15.8, ny + 0.6).d, sk.s, laag ? 1 : 0.8, 0.7);
+    V.vlak('gezicht', ellips(...H(16.8, ny + 0.3), 0.9, 0.45), sk.d, 0.6);
+    // mond: lippen in profiel, mondhoek met de stemming
+    const lipC = g.lip.id === 'l0' ? mix(g.lip.c, sk.b, 0.3) : g.lip.c;
+    V.vlak('mond', gl([[13.8, my - 0.6], [16.4, my - 1.6], [17 + lip * 0.4, my - 0.4], [16.6, my + 0.2]], true), mix(lipC, sk.s, 0.3), 0.95);
+    V.vlak('mond', gl([[14, my + 0.6 + open], [16.6, my + 0.4 + open * 0.6], [16.6 + lip * 0.4, my + 1.4 + open * 0.9], [15.8, my + 2.4 + open]], true), lipC, 0.95);
+    if (open > 0.3) V.vlak('mond', gl([[13.6, my - 0.2], [16.6, my], [16.6, my + open * 0.6], [13.6, my + open * 0.5]], true), '#3a1418', 0.95);
+    V.lijn('mond', pad(H).M(13.2, my + 0.1 - hoek * 0.5).Q(14.6, my + 0.1, 16.6, my).d, mix(sk.lijn, lipC, 0.2), laag ? 1 : 0.8, 0.9);
+    for (const km of spec.kenmerken) {
+      if (km.soort === 'bril') V.lijn('bril', pad(H).M(ox - 1, oy - 2.6).L(ox + 3.6, oy - 2.6).L(ox + 3.6, oy + 2).L(ox - 1, oy + 2).Z().M(ox - 1, oy - 1.4).L(-6, -2).d, km.vorm === 'rond' ? '#b08a3e' : '#2a272a', km.vorm === 'dik' ? 1.5 : 0.9, 1);
+      if (km.soort === 'piercing' && (km.plek === 'oorlel' || km.plek === 'beide-oren')) V.zet('oren', F(ellips(...H(-6.4, 8.2 * os), 0.7, 0.7), km.metaal.c), 'oren');
+      if (km.soort === 'sproeten' && mid) { let d = ''; for (let i = 0; i < 10; i++) d += ellips(...H(9 + ruis(i, 3) * 6, 1 + ruis(i, 5) * 4), 0.35, 0.35); V.vlak('gezicht', d, mix(sk.s, sk.d, 0.5), 0.6); }
+    }
+    return { zij: true, B: 16, kinY, my, ny, huidIn: vh.in, ld };
+  }
+  function hoofdAchter(V, k, spec, T, stm) {
+    const H = k.H, sk = T.huid, lg = V.lodG, B = k.B * 1.04;
+    const HP = (pts) => pts.map(([x, y, c]) => { const q = H(x, y); if (c) q.push(1); return q; });
+    const gl = (pts, dicht, t) => glad(HP(pts), dicht, t);
+    const os = { klein: 0.78, gewoon: 0.88, groot: 1.04, afstaand: 0.92 }[spec.gezicht.oren], uit = spec.gezicht.oren === 'afstaand' ? 1.4 : 0;
+    for (const sg of [-1, 1]) {
+      const x = sg * (B - 0.8);
+      V.vorm('oren', gl([[x, -5 * os], [x + sg * (3.2 + uit) * os, -6.4 * os], [x + sg * (4 + uit) * os, 1], [x + sg * (2.6 + uit) * os, 8 * os], [x, 7 * os]], true), sk,
+        { sx: 1.2, sy: 0.6, hx: 0.5, hy: 0.4, rw: sg < 0 ? 0.8 : 0, lod: lg, deel: 'oren', in: [S(gl([[x + sg * 0.6, -3 * os], [x + sg * 2.6 * os, -4 * os], [x + sg * 2.8 * os, 4 * os]]), sk.d, 0.8, 0.55)] });
+    }
+    // schedel en nek van achteren: breedste punt boven de oren, smaller naar de nek
+    const kop = [[-B, -6], [-B * 0.92, -19], [-B * 0.5, -25.4], [0, -26.4], [B * 0.5, -25.4], [B * 0.92, -19], [B, -6], [B * 0.86, 8], [B * 0.56, 18], [-B * 0.56, 18], [-B * 0.86, 8]];
+    const inn = [F(ellips(...H(-B * 0.3, -18), B * 0.5, 6), sk.h, 0.3), F(ellips(...H(B * 0.5, 4), B * 0.4, 12), sk.s, 0.3)];
+    const vh = V.vorm('hoofd', gl(kop, true, 0.9), sk, { sx: 3, sy: 1, hx: 1.2, hy: 0.8, rw: 1.4, lod: lg, in: inn });
+    return { achter: true, B, huidIn: vh.in, ld: spec.lijf.leeftijd };
+  }
+
+  const uit = { STEMMING, stemming, geo, omtrek, hoofd, hoofdZij, hoofdAchter };
   if (NODE) module.exports = uit;
   else wortel.OW.Persoon.gezicht = uit;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

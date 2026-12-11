@@ -53,7 +53,11 @@ een staand beeld op 390 px breed (bijvoorbeeld 390 × 640 tot 390 × 760) goed b
 
 ## Groottes
 
-Zie de tabel onderaan, door het script bijgewerkt (onverpakt en gzip).
+Zie de tabel onderaan, door het script bijgewerkt. Let op de budgetten (ontwerp 08 §2.5 en §7): het openingsbeeld is
+over de lijn ongeveer 17 KB (brotli) of 23 KB (gzip) en past zo binnen "beelden boven de vouw ≤ 25 KB". Lever het dus
+verpakt uit (brotli of gzip voor `image/svg+xml`). Spel, Lidmaatschap en Pixelstad komen onverpakt boven de 8 KB van 08 §2.5
+uit (8,1 tot 11,4 KB); verpakt zijn ze allemaal ≤ 2,3 KB. Geen enkele SVG heeft tekst, script of een adres van buiten.
+Overzicht van alles op 1440 en 390: `docs/revamp/bouw/beeld/site-sfeer.png`. Test: `node --test tests/eenheid/site-beeld.test.js`.
 <!-- groottes -->
 | Bestand | Bytes | gzip | brotli | Elementen |
 |---|---|---|---|---|
@@ -72,3 +76,14 @@ Zie de tabel onderaan, door het script bijgewerkt (onverpakt en gzip).
 | `tab-pixelstad.svg` | 11442 | 2641 | 2267 | 101 |
 | `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
 | `tab-verhaal.svg` | 6894 | 1799 | 1601 | 84 |
+| `og/og-algemeen.jpg` | 73938 |  |  |  |
+| `og/og-casino.jpg` | 50218 |  |  |  |
+| `og/og-families.jpg` | 33911 |  |  |  |
+| `og/og-hulp.jpg` | 49900 |  |  |  |
+| `og/og-klussen.jpg` | 47860 |  |  |  |
+| `og/og-lidmaatschap.jpg` | 60269 |  |  |  |
+| `og/og-pixelstad.jpg` | 77261 |  |  |  |
+| `og/og-spel.jpg` | 52612 |  |  |  |
+| `og/og-verhaal.jpg` | 52370 |  |  |  |
+| `banner-1500x500.jpg` | 113506 |  |  |  |
+| `banner-1600x686.jpg` | 141181 |  |  |  |

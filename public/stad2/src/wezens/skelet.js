@@ -10,9 +10,14 @@ export const AANTAL = 15;
 // het hoofd is iets groter dan echt (stijlbesluit §1: ±6,5 hoofden); de kruin blijft op de lengte uit het model
 export const HOOFD_SCHAAL = 1.06;
 
+// Silhouet per figuur zoals het nieuwe 2D-personage (persoon-lijst.js, FIGUUR): brede schouders en smalle taille bij m,
+// duidelijke heupen bij v. Factoren op de zones uit het model.
+export const FIGUUR = { m: { s: 1.06, b: 1.03, t: 0.92, h: 0.93 }, v: { s: 0.97, b: 1, t: 0.88, h: 0.99 }, n: { s: 1.01, b: 1.01, t: 0.9, h: 0.96 } };
+
 export function maatVan(spec) {
-  const m = spec.maten, P = m.punten, Z = m.zone, D = m.diepte, s = m.s;
-  const fig = spec.lijf.figuur, vrouw = fig === 'v' ? 1 : fig === 'n' ? 0.5 : 0;
+  const m = spec.maten, P = m.punten, D = m.diepte, s = m.s;
+  const fig = spec.lijf.figuur, vrouw = fig === 'v' ? 1 : fig === 'n' ? 0.5 : 0, F = FIGUUR[fig] || FIGUUR.m;
+  const Z = { ...m.zone, schouder: m.zone.schouder * F.s, borst: m.zone.borst * F.b, taille: m.zone.taille * F.t, heup: m.zone.heup * F.h };
   return {
     P, Z, D, s, vrouw, lengte: m.lengte, hoofdB: m.hoofdBreedte * HOOFD_SCHAAL,
     schouderX: 0.178 * Z.schouder,         // schoudergewricht

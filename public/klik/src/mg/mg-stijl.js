@@ -124,7 +124,9 @@
   const NAMEN = { bg: '--bg', bgDiep: '--bg-diep', vlak: '--vlak', vlak2: '--vlak-2', vlak3: '--vlak-3', lijn: '--lijn',
     lijnSterk: '--lijn-sterk', lijnInvoer: '--lijn-invoer', tekst: '--tekst', tekst2: '--tekst-2', tekst3: '--tekst-3', messing: '--messing',
     messingLicht: '--messing-licht', messingDiep: '--messing-diep', opMessing: '--op-messing', geld: '--geld', gezocht: '--gezocht',
-    letOp: '--let-op', energie: '--energie', zwart: '--zwart', fKop: '--f-kop', fTekst: '--f-tekst' };
+    letOp: '--let-op', energie: '--energie', zwart: '--zwart', fKop: '--f-kop', fTekst: '--f-tekst',
+    sluier: '--sluier', schaduw1: '--schaduw-1', schaduw2: '--schaduw-2', schaduw3: '--schaduw-3', randLicht: '--rand-licht',
+    focusKleur: '--focus-kleur', messingTekst: '--messing-tekst', messingLijn: '--messing-lijn' };
   let tabel = null;
   function lees() {
     const uit = {};
@@ -142,6 +144,15 @@
     return uit;
   }
   MG.kleur = naam => (tabel || lees())[naam] || '';
+  // De overlay is altijd een nachtbeeld, net als het doek: in thema Dag krijgt de overlay de nachtwaarden van dezelfde
+  // tokens (uit 02-tokens.css gelezen, niet overgetikt). In Nacht verandert er niets.
+  MG.kleur.nacht = function (el) {
+    if (!el || doc.documentElement.getAttribute('data-thema') !== 'dag') return false;
+    const t = tabel || lees();
+    for (const k in NAMEN) if (t[k] && k !== 'fKop' && k !== 'fTekst') el.style.setProperty(NAMEN[k], t[k]);
+    el.style.colorScheme = 'dark';
+    return true;
+  };
   MG.kleur.lees = lees;
   MG.kleuren = () => Object.assign({}, tabel || lees());
 })(globalThis);

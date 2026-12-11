@@ -3,7 +3,9 @@
 //
 //   GET  /api/familie                          de twaalf families met stand, leiding en kas; je eigen lidmaatschap,
 //                                              je slagen deze periode en wat er nog uitbetaald wordt
-//   POST /api/familie/kies {familie, opdracht} lid worden (vanaf de rang van de familie; wisselen hooguit eens per 7 dagen)
+//   POST /api/familie/kies {familie, opdracht} lid worden (vanaf de rang van de familie; wisselen hooguit eens per 7 dagen;
+//                                              de vier families met extra eisen (FAM.EISEN) controleren die: 403 'eisen')
+//   In GET staat per familie `eisen` ([{soort, nodig, tekst, heb, gehaald}]) en `account` ({gemaakt, dagen, stoelVanaf}).
 //   POST /api/familie/verlaat {opdracht}       weggaan; een stoel die je had, gaat terug naar de computerbaas
 //   POST /api/familie/slag/start {opdracht}    alleen in de oorlog (laatste 24 uur van de periode), 3 per periode, 15 energie;
 //                                              geeft het zaad, de rondes volgen daaruit (gedeeld/data/families.js)
@@ -77,12 +79,28 @@ async function stoelVrij(c, id) {
   }
 }
 
+// Wat de extra eisen van een familie meten (FAM.EISEN): {klussen, dagen, gewassen, gemaakt}. Alleen wat er echt gebeurde.
+async function eisStand(q, id, nu) {
+  const [kl, ww, ac] = await Promise.all([
+    rijen(q, "SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status = 'klaar'", [id]),
+    rijen(q, 'SELECT COALESCE(SUM(uit), 0) AS s FROM witwas WHERE account_id = ? AND uitbetaald_op IS NOT NULL', [id]),
+    rijen(q, 'SELECT gemaakt_op FROM accounts WHERE id = ?', [id])
+  ]);
+  const gemaakt = ac.length ? ms(ac[0].gemaakt_op) : nu;
+  return { klussen: Number(kl[0].n), gewassen: getal(ww[0].s), dagen: Math.max(0, Math.floor((nu - gemaakt) / DAG)), gemaakt };
+}
+
 async function kies(o, b) {
   const f = FAM.familie(b.familie);
   if (!f) throw new SpelFout(400, 'ongeldig', 'Kies een familie.');
   if (o.tegoed.rang < f.vanafRang) throw new SpelFout(403, 'rang_te_laag', 'Deze familie neemt je pas op een hogere rang aan.', { rang: f.vanafRang });
   const lid = await lidVan(o.c, o.accountId, true);
   if (lid && lid.familie === f.id) return { familie: f.id, al: true };
+  if (f.eisen) {
+    const eisen = FAM.eisenStand(f, await eisStand(o.c, o.accountId, o.nu));
+    const mist = eisen.filter(e => !e.gehaald);
+    if (mist.length) throw new SpelFout(403, 'eisen', `${f.naam} vraagt meer: ${mist.map(e => e.tekst.charAt(0).toLowerCase() + e.tekst.slice(1)).join(' en ')}.`, { eisen });
+  }
   if (lid && lid.sinds + F.WISSELEN_MS > o.nu) {
     throw new SpelFout(409, 'te_vroeg', 'Je kunt pas een week nadat je erbij kwam van familie wisselen.', { vanaf: lid.sinds + F.WISSELEN_MS });
   }
@@ -297,6 +315,7 @@ async function duelEind(o, b) {
 
 async function overzicht(q, id, nu) {
   const p = FAM.periode(nu);
+  const es = id ? await eisStand(q, id, nu) : null;
   const fam = await rijen(q, 'SELECT id, macht, plek, periode, kas FROM familie ORDER BY plek, nr');
   const leden = await rijen(q, 'SELECT familie_id, COUNT(*) AS n FROM familie_lid GROUP BY familie_id');
   const stoelen = await rijen(q, `SELECT s.familie_id, s.stoel, s.account_id, s.sinds, s.beschermd_tot, a.straatnaam
@@ -309,7 +328,7 @@ async function overzicht(q, id, nu) {
       if (!s || s.account_id == null) return w === 'baas' ? { computer: true, naam: f.baas } : null;
       return { computer: false, naam: s.straatnaam, sinds: ms(s.sinds), beschermdTot: ms(s.beschermd_tot) };
     };
-    return { id: f.id, naam: f.naam, sterk: f.sterk, vanafRang: f.vanafRang, eisen: f.eisen, deel: f.deel,
+    return { id: f.id, naam: f.naam, sterk: f.sterk, vanafRang: f.vanafRang, eisen: es ? FAM.eisenStand(f, es) : FAM.eisenVan(f), deel: f.deel,
       macht: Number(x.macht), plek: Number(x.plek), leden: n[f.id] || 0, kas: getal(x.kas),
       baas: zit('baas'), onderbazen: [zit('onder1'), zit('onder2')].filter(Boolean) };
   });
@@ -334,10 +353,14 @@ async function overzicht(q, id, nu) {
     const bl = bel.map(x => ({ periode: Number(x.periode), soort: x.soort, familie: x.familie_id, bedrag: getal(x.bedrag),
       plek: x.plek == null ? null : Number(x.plek), betaald: x.betaald_op != null }));
     jij = jij ? Object.assign(jij, { beloningen: bl }) : (bl.length ? { familie: null, beloningen: bl } : null);
+    // de aanmaakdatum van je account voor de eis van een week bij de stoelen en het duel (F.STOEL_ACCOUNT_DAGEN)
+    if (jij) Object.assign(jij, { accountGemaakt: es.gemaakt, stoelVanaf: es.gemaakt + F.STOEL_ACCOUNT_DAGEN * DAG });
   }
   return {
     periode: { nr: p.nr, start: p.start, oorlogVan: p.oorlogVan, eind: p.eind, oorlog: nu >= p.oorlogVan },
-    regels: { slagen: F.SLAGEN, energie: F.SLAG_ENERGIE, rondes: F.RONDES, stoelRang: F.STOEL_RANG, afdracht: F.AFDRACHT },
+    regels: { slagen: F.SLAGEN, energie: F.SLAG_ENERGIE, rondes: F.RONDES, stoelRang: F.STOEL_RANG, afdracht: F.AFDRACHT,
+      stoelAccountDagen: F.STOEL_ACCOUNT_DAGEN },
+    account: es ? { gemaakt: es.gemaakt, dagen: es.dagen, stoelVanaf: es.gemaakt + F.STOEL_ACCOUNT_DAGEN * DAG } : null,
     families, jij
   };
 }

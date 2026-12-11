@@ -239,9 +239,9 @@
     const stijl = C.STIJLEN[s.stijl];
     return h`<div class="uit-zinnen">
       <p class="uit-zinnen__kop">${t.levert}</p>
-      <ul class="uit-zinnen__lijst uit-zinnen__lijst--plus">${plus.map(k => h`<li>${ico('pijl-op', 'ico ico--s')}<span>${t.zin(k, s.fx[k])}</span></li>`)}</ul>
+      <ul class="uit-zinnen__lijst uit-zinnen__lijst--plus">${plus.map(k => h`<li>${ico('pijl-op', 'ico ico--s')}<span>${t.effectZin(k, s.fx[k])}</span></li>`)}</ul>
       <p class="uit-zinnen__kop">${t.kost}</p>
-      <ul class="uit-zinnen__lijst uit-zinnen__lijst--min">${min.map(k => h`<li>${ico('pijl-neer', 'ico ico--s')}<span>${t.zin(k, s.fx[k])}</span></li>`)}</ul>
+      <ul class="uit-zinnen__lijst uit-zinnen__lijst--min">${min.map(k => h`<li>${ico('pijl-neer', 'ico ico--s')}<span>${t.effectZin(k, s.fx[k])}</span></li>`)}</ul>
       <p class="uit-zinnen__reden">${t.reden(stijl.naam, stijl.reden)}</p></div>`;
   }
 

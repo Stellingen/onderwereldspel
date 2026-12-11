@@ -15,7 +15,7 @@ const ONTWERP = {
   'lijf.bouw': ['smal', 'gemiddeld', 'stevig', 'breed'],
   'lijf.lengte': [0, 1, 2, 3, 4],
   'lijf.leeftijd': [0, 1, 2, 3],
-  'lijf.houding': ['recht', 'los', 'breed'],
+  'lijf.houding': ['recht', 'los', 'breed', 'zakken', 'armen', 'riem'],   // de laatste drie: stijlbesluit 11 dec
   huid: ['h01', 'h02', 'h03', 'h04', 'h05', 'h06', 'h07', 'h08', 'h09', 'h10', 'h11', 'h12'],
   'gezicht.preset': ['g01', 'g02', 'g03', 'g04', 'g05', 'g06', 'g07', 'g08', 'g09', 'g10', 'g11', 'g12', 'eigen'],
   'gezicht.vorm': ['ovaal', 'rond', 'hoekig', 'lang', 'hart', 'peer'],

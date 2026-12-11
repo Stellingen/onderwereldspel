@@ -19,7 +19,7 @@ const Persoon = require('../../gedeeld/persoon/persoon.js');
 
 test('stad2 E3 mensen', async t => {
   const { bouwVorm, DEEL } = await import(W('wezens/vorm.js'));
-  const { kleding, BASIS_VOORBEELD } = await import(W('wezens/kleding.js'));
+  const { kleding, MENIGTE_VORMEN } = await import(W('wezens/kleding.js'));
   const { beenMaten, BOT, AANTAL } = await import(W('wezens/skelet.js'));
   const C = await import(W('wezens/cyclus.js'));
   const { enkelVan } = await import(W('wezens/ik.js'));
@@ -48,21 +48,32 @@ test('stad2 E3 mensen', async t => {
     }
     verslag.driehoeken = { lod0Max: maxLod0, menigteMax: maxLod1, hoogsteM: +maxY.toFixed(3), halveBreedteM: +maxB.toFixed(3) };
     assert.ok(maxLod0 <= 2000, `LOD0 hooguit ${maxLod0} driehoeken (≤ 2.000)`);
-    assert.ok(maxLod1 * 50 <= 40000, `menigte ${maxLod1} × 50 = ${maxLod1 * 50} (≤ 40 k)`);
+    // de zes vormen van de menigte: 50 voorbijgangers ≤ 40 k driehoeken
+    let maxMenigte = 0;
+    for (const vd of MENIGTE_VORMEN) {
+      const s = Persoon.spec(Persoon.maak({ figuur: vd.figuur, bouw: vd.bouw, kapsel: vd.kapsel, textuur: vd.textuur, lengte: 2 }));
+      const kl = { boven: { snit: vd.kl.boven, c: '#888888' }, jas: vd.kl.jas ? { snit: vd.kl.jas, c: '#888888' } : null, broek: { snit: vd.kl.broek, c: '#888888' },
+        schoen: { snit: vd.kl.schoen, c: '#888888', zool: '#eeeeee' }, hoofd: vd.kl.hoofd ? { snit: vd.kl.hoofd, c: '#333333' } : null };
+      maxMenigte = Math.max(maxMenigte, bouwVorm(s, kl, { lod: 1, modus: 'deel' }).nT);
+    }
+    verslag.driehoeken.menigteVorm = maxMenigte;
+    assert.ok(maxMenigte * 50 <= 40000, `menigte ${maxMenigte} × 50 = ${maxMenigte * 50} (≤ 40 k)`);
     assert.ok(maxY < 2.125, `niemand hoger dan een deur (${maxY.toFixed(2)} m)`);
     assert.ok(maxB < 0.45, `breedte ${maxB.toFixed(2)} m per kant`);
   });
 
   await t.test('kleding: zoals het klikspel, geen religieuze hoofdbedekking', () => {
-    // dezelfde tabel als public/klik/src/persoon/persoon-lijst.js (basisKleding)
-    const bron = fs.readFileSync(path.join(WORTEL, 'public', 'klik', 'src', 'persoon', 'persoon-lijst.js'), 'utf8');
-    const blok = bron.slice(bron.indexOf('const BASIS_VOORBEELD = ['), bron.indexOf('];', bron.indexOf('const BASIS_VOORBEELD = [')) + 1);
-    const klik = Function('return ' + blok.replace('const BASIS_VOORBEELD = ', ''))();
-    assert.deepStrictEqual(BASIS_VOORBEELD, klik);
-    Persoon.VOORBEELDEN.forEach((p, i) => {
-      const k = kleding(Persoon.spec(p), Persoon);
-      assert.strictEqual(k.boven.c, Persoon.STOF[Persoon.START_KLEUR[i]].c, 'shirt in de startkleur');
-    });
+    // dezelfde basiskleding als het klikspel (persoon-lijst.js), via Persoon.basisKleding zoals bron.js die laadt
+    const lijst = require('../../public/klik/src/persoon/persoon-lijst.js');
+    const PL = { ...Persoon, basisKleding: lijst.basisKleding };
+    for (const p of personen) {
+      const s = Persoon.spec(p), b = lijst.basisKleding(s), k = kleding(s, PL);
+      assert.strictEqual(k.boven.c, Persoon.STOF[b.bovenKleur].c, 'shirt');
+      assert.strictEqual(k.broek.c, Persoon.STOF[b.onderKleur].c, 'broek');
+      assert.strictEqual(k.schoen.c, Persoon.STOF[b.schoenKleur].c, 'schoenen');
+      assert.strictEqual(!!k.jas, !!b.jas, 'jas');
+      if (b.jas) assert.strictEqual(k.jas.c, Persoon.STOF[b.jas].c);
+    }
     const metDoek = Persoon.maak({ hoofdbedekking: { soort: 'hoofddoek', kleur: 'marine' } });
     assert.strictEqual(kleding(Persoon.spec(metDoek), Persoon).hoofd, null);
     const tulband = Persoon.maak({ hoofdbedekking: { soort: 'tulband', kleur: 'rood' } });

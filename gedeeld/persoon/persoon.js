@@ -12,7 +12,7 @@
 
   /* ---------------------------------------------------------------- versies ---- */
   const MODEL_VERSIE = 2;          // S.persoon.v
-  const TEKENAAR_VERSIE = 2;       // hoort bij de tekenaars; zit in elke sleutel zodat oude plaatjes vervallen
+  const TEKENAAR_VERSIE = 3;       // hoort bij de tekenaars; zit in elke sleutel zodat oude plaatjes vervallen
   const PAKKET = 1;                // 1 = lancering; kapsels en verf uit pakket 2 zijn pas geldig na de eerste update
 
   /* ---------------------------------------------------------------- skelet ---- */
@@ -187,7 +187,9 @@
     { pad: 'lijf.bouw', los: 'bouw', waarden: ['smal', 'gemiddeld', 'stevig', 'breed'], std: 'gemiddeld', groep: 'bouw' },
     { pad: 'lijf.lengte', los: 'lengte', waarden: [0, 1, 2, 3, 4], std: 2, groep: 'lengte' },
     { pad: 'lijf.leeftijd', los: 'leeftijd', waarden: [0, 1, 2, 3], std: 1, groep: 'leeftijd' },
-    { pad: 'lijf.houding', los: 'houding', waarden: ['recht', 'los', 'breed'], std: 'los', groep: 'houding' },
+    // houding: recht (paspop), los (gewicht op één been), breed; sinds tekenaar 3 ook zakken (handen in de zakken), armen (over
+    // elkaar) en riem (duim achter de riem). Achteraan toegevoegd, zodat bestaande sleutels gelijk blijven.
+    { pad: 'lijf.houding', los: 'houding', waarden: ['recht', 'los', 'breed', 'zakken', 'armen', 'riem'], std: 'los', groep: 'houding' },
     { pad: 'huid', los: 'huid', waarden: Object.keys(HUID), std: 'h05', groep: 'huid' },
     { pad: 'gezicht.vorm', los: 'vorm', waarden: ['ovaal', 'rond', 'hoekig', 'lang', 'hart', 'peer'], std: 'ovaal', groep: 'gezicht' },
     { pad: 'gezicht.kaak', los: 'kaak', waarden: ['smal', 'gewoon', 'breed'], std: fig('gewoon', 'smal', 'gewoon'), groep: 'gezicht' },

@@ -45,3 +45,8 @@ geen zijwaarts scrollen, toetsenbord. Draai je test met een eigen server op een 
 **Wat ik bij het aanhaken veranderde (11 dec):** `kern/bewaar.js` kreeg `zetRev` (wie-ben-jij gebruikt die nu),
 de Klussen-pagina toont de uitslag na Overslaan of Stoppen in het spel en de familie-afdracht, `schil-kern` en `schil-ui`
 testen met een account met personage (proefpagina op `/game/proef`).
+
+## 11 dec, M3-06 (maker): pagina `/game/jij/maker`
+Nieuwe pagina `paginas/maker.js` met css `40-schermen/maker.css` en teksten `teksten/maker.js` (`OW.teksten.maker`). Server
+`server/routes/profiel.js` (laadt vanzelf uit de map). Een link ernaar: `<a href="/game/jij/maker" data-nav>`; de eigenaar van
+Jij en van "Wie ben jij?" mag daar een knop "Alles aanpassen" naar laten wijzen. Ik pas hun bestanden niet aan.

@@ -58,7 +58,7 @@
       return (omhoog ? '+' : MIN) + getal(n) + '%';
     },
     // gewone woorden: wat het oplevert (n > 0) of wat het kost (n < 0)
-    zin: function (k, n) {
+    effectZin: function (k, n) {
       var x = getal(n);
       var plus = {
         kans: 'Je klussen lukken vaker (+' + x + ' kans)',

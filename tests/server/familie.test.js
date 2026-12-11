@@ -58,6 +58,17 @@ async function account({ rang = 3, tier = 0, oud = 10 * DAG, zwart = 0 } = {}) {
   if (zwart) await geef(id, 'zwart', zwart);
   return id;
 }
+// de extra eisen van schaduw, nachtwacht, tafel en erven (FAM.EISEN, gecontroleerd bij kies): oud account, genoeg
+// afgeronde klussen en genoeg wit gewassen
+async function metEisen(id) {
+  await db.q('UPDATE accounts SET gemaakt_op = ? WHERE id = ?', [new Date(klok - 30 * DAG), id]);
+  const rij = [];
+  for (let i = 0; i < 1000; i++) rij.push([ulid(), id, 'klus', 'test', 'klik', 1, new Date(klok - DAG), 'klaar']);
+  await db.q('INSERT INTO klus_ticket (id, account_id, soort, ref, bron, zaad, start_op, status) VALUES ?', [rij]);
+  await db.q(`INSERT INTO witwas (account_id, route, bedrag, kosten, uit, start_op, klaar_op, status, uitbetaald_op)
+    VALUES (?, 'kees', 1e10, 1e9, 9e9, ?, ?, 'gelukt', ?)`, [id, new Date(klok - DAG), new Date(klok - DAG), new Date(klok - DAG)]);
+  return id;
+}
 const geef = (id, munt, bedrag) => opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/familie', nu: klok }, o => o.boek(munt, bedrag, 'start'));
 
 async function vraag(pad, { id, body } = {}) {
@@ -165,11 +176,11 @@ let offline;              // lid dat de hele tijd niets doet
 
 test('slagen alleen in de oorlog, 3 per periode, 15 energie, de server speelt na', async () => {
   // het lid dat offline is: geld, een zaak, en verder niets
-  offline = await account({ rang: 11, zwart: 5000000 });
+  offline = await metEisen(await account({ rang: 11, zwart: 5000000 }));
   assert.equal((await doe('kies', offline, { familie: 'erven' })).status, 200);
   await db.q("INSERT INTO bezit (account_id, soort, ref, sinds) VALUES (?, 'zaak', 'snackbar', ?)", [offline, new Date(klok)]);
 
-  const id = await account({ rang: 11 });
+  const id = await metEisen(await account({ rang: 11 }));
   await doe('kies', id, { familie: 'erven' });
   const vroeg = await doe('slag/start', id);
   assert.equal(vroeg.json.code, 'geen_oorlog');
@@ -207,6 +218,7 @@ test('slagen alleen in de oorlog, 3 per periode, 15 energie, de server speelt na
   // meer spelers in de vier sterkste families; een VIP en een gratis speler in dezelfde familie
   for (const [fam, rang, tier] of [['erven', 11, 1], ['tafel', 11, 0], ['tafel', 11, 2], ['nachtwacht', 11, 0], ['schaduw', 11, 0], ['garde', 3, 0]]) {
     const x = await account({ rang, tier });
+    if (FAM.familie(fam).eisen) await metEisen(x);
     assert.equal((await doe('kies', x, { familie: fam })).status, 200);
     const s = await doe('slag/start', x);
     assert.equal(s.status, 200, s.tekst);

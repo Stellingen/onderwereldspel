@@ -80,7 +80,7 @@ test(`${FAMILIE}: elke snit en elke variant tekent in voor, zij en achter op vie
     const waar = `${s.id}/${v.id}/${p.lijf.figuur}-${p.lijf.bouw}/${kant}`;
     const { V, rest } = teken(p, aanVoor(s, v), kant, 2);
     assert.equal(rest.length, 0, `${waar}: snit ${s.snit} niet getekend`);
-    assert.ok(V.items.length >= 2, `${waar}: te weinig opdrachten`);
+    assert.ok(V.items.some((it) => it.t === 'v' && it.deel !== 'huid'), `${waar}: geen stof getekend`);
     for (const it of V.items) geldig(it, waar);
     n++;
   }
@@ -110,6 +110,7 @@ test(`${FAMILIE}: de stof dekt de ankers (geen gaten bij schouder, taille en ben
       for (const t of [onder, 4.5, 5.5, 6.5]) for (const u of kant === 'zij' ? [-0.6, 0, 0.6] : [-0.7, -0.3, 0, 0.3, 0.7]) {
         if (kant === 'voor' && /jack|bomber|leer|bontjas|hesje/.test(s.snit) && Math.abs(u) < 0.35) continue;   // open jas
         if (kant === 'voor' && s.snit === 'colbert' && Math.abs(u) < 0.3 && t < 5.5) continue;                    // V van het revers
+        if (kant === 'voor' && s.snit === 'trench' && Math.abs(u) < 0.4 && t < 4.5) continue;
         if (kant === 'voor' && s.snit === 'blouse' && Math.abs(u) < 0.3 && t < 5) continue;
         punten.push(K.op(A, t, u));
       }

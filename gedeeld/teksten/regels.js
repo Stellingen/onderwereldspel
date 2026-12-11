@@ -210,6 +210,9 @@ ow_instellingen mg_corr ow_pwa_hide __Host-ow onderwereld-herstelcode.txt https 
       ['Alleen letters, cijfers en _', 'welke tekens mogen in een naam'],
       ['Streepjes, spaties en kleine letters', 'wat niet uitmaakt bij de herstelcode'],
       ['met een schermlezer, alleen het toetsenbord of grote letters', 'drie manieren om te spelen: informatie'],
+      ['rangen en {aantal_families} families', 'wat de Gratis-kaart op /lidmaatschap noemt: drie aantallen, informatie (M5-T)'],
+      [' rangen en 12 families', 'idem, ingevuld zoals de site het toont (M5-T)'],
+      ['Regels, melden en bans', 'naam van een groep op /hulp (hulp-data.js): informatie (M5-T)'],
     ].map(([stuk, reden]) => ({ stuk, regel: 'drieslag', reden })),
     // wij met nadruk
     ...[

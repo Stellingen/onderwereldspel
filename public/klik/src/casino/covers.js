@@ -50,15 +50,12 @@
   // fiche van boven, schuin
   function fiche(x, y, kleur, licht, donker, r) {
     r = r || 16;
-    let streep = '';
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3;
-      streep += `<path d="M${r1(x + Math.cos(a) * r * .72)} ${r1(y + Math.sin(a) * r * .5)} L${r1(x + Math.cos(a) * r)} ${r1(y + Math.sin(a) * r * .7)}" stroke="${K.wit}" stroke-width="${r1(r * .28)}" stroke-linecap="round"/>`;
-    }
+    const rr = r * .86, om = Math.PI * (rr + rr * .7);
     return `<ellipse cx="${x + 4}" cy="${y + 7}" rx="${r}" ry="${r * .7}" fill="${K.schaduw}" fill-opacity=".3"/>`
       + `<ellipse cx="${x}" cy="${y + 4}" rx="${r}" ry="${r * .7}" fill="${donker}"/>`
-      + `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="${kleur}"/>${streep}`
-      + `<ellipse cx="${x}" cy="${y}" rx="${r * .55}" ry="${r * .38}" fill="${licht}"/>`;
+      + `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .7}" fill="${kleur}"/>`
+      + `<ellipse cx="${x}" cy="${y}" rx="${r1(rr)}" ry="${r1(rr * .7)}" fill="none" stroke="${K.wit}" stroke-width="${r1(r * .26)}" stroke-dasharray="${r1(om / 12)}"/>`
+      + `<ellipse cx="${x}" cy="${y}" rx="${r1(r * .55)}" ry="${r1(r * .38)}" fill="${licht}"/>`;
   }
   function stapel(x, y, n, kleur, licht, donker) {
     let s = '';
@@ -80,12 +77,14 @@
       const ROOD = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
       const WIEL = (C.data && C.data.v1.roulette.wiel) || [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
       const cx = 160, cy = 100, R = 66, r = 44;
-      let vakken = '';
+      // vakken als twee ringen met een streepjespatroon: zwart, rood om en om, en de groene nul bovenaan
+      const rm = (R + r) / 2, omtrek = 2 * Math.PI * rm, seg = omtrek / 37;
+      let vakken = `<circle cx="${cx}" cy="${cy}" r="${rm}" fill="none" stroke="${K.zwart}" stroke-width="${R - r}"/>`
+        + `<circle cx="${cx}" cy="${cy}" r="${rm}" fill="none" stroke="${K.rood}" stroke-width="${R - r}" stroke-dasharray="${r1(seg)} ${r1(seg)}" stroke-dashoffset="${r1(-seg / 2)}" transform="rotate(-90 ${cx} ${cy})"/>`
+        + `<circle cx="${cx}" cy="${cy}" r="${rm}" fill="none" stroke="${K.groen}" stroke-width="${R - r}" stroke-dasharray="${r1(seg)} ${r1(omtrek)}" stroke-dashoffset="${r1(seg / 2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
       for (let i = 0; i < 37; i++) {
-        const a0 = (i - .5) / 37 * 2 * Math.PI - Math.PI / 2, a1 = (i + .5) / 37 * 2 * Math.PI - Math.PI / 2;
-        const n = WIEL[i];
-        const kleur = n === 0 ? K.groen : ROOD.includes(n) ? K.rood : K.zwart;
-        vakken += `<path d="M${r1(cx + Math.cos(a0) * R)} ${r1(cy + Math.sin(a0) * R)}A${R} ${R} 0 0 1 ${r1(cx + Math.cos(a1) * R)} ${r1(cy + Math.sin(a1) * R)}L${r1(cx + Math.cos(a1) * r)} ${r1(cy + Math.sin(a1) * r)}A${r} ${r} 0 0 0 ${r1(cx + Math.cos(a0) * r)} ${r1(cy + Math.sin(a0) * r)}Z" fill="${kleur}"/>`;
+        const a = (i + .5) / 37 * 2 * Math.PI - Math.PI / 2;
+        vakken += `<path d="M${Math.round(cx + Math.cos(a) * r)} ${Math.round(cy + Math.sin(a) * r)}L${Math.round(cx + Math.cos(a) * R)} ${Math.round(cy + Math.sin(a) * R)}" stroke="${K.goudD}" stroke-width="1"/>`;
       }
       let spaken = '';
       for (let i = 0; i < 4; i++) {

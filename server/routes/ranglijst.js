@@ -129,8 +129,10 @@ async function lijstSpelers(q, id, lijst, gratis, opt, nu) {
   const aantal = totaal.length ? Number(totaal[0].plek) : 0;
 
   const jij = await jouwPlek(q, id, lijst, soort, nu);
-  const acc = await rijen(q, 'SELECT straatnaam, tier, ranglijst_uit FROM accounts WHERE id = ?', [id]);
+  const acc = await rijen(q, `SELECT a.straatnaam, a.tier, a.ranglijst_uit, JSON_EXTRACT(s.stand, '$.profiel.char') AS ch
+    FROM accounts a LEFT JOIN spelstand s ON s.account_id = a.id WHERE a.id = ?`, [id]);
   Object.assign(jij, { naam: acc.length ? acc[0].straatnaam : null, lid: LID.tier(acc.length ? Number(acc[0].tier) : 0),
+    persoon: acc.length ? uiterlijk(acc[0].ch) : null,
     zichtbaar: !(acc.length && Number(acc[0].ranglijst_uit)), van: Math.max(aantal, jij.plek) });
   if (gratis && acc.length && Number(acc[0].tier) > 0) jij.nietInDezeLijst = true;
 

@@ -66,10 +66,25 @@
     WISSELEN_MS: 7 * DAG          // TIMERS.familieWisselen
   });
 
+  /*
+   * Extra eisen van de vier families met "(plus eisen)" (FEITEN §7.6). FEITEN en ontwerp 01 noemen ze niet; dit is een
+   * voorstel (pakket servergaten, 11 dec): eenvoudig, eerlijk, voor gratis spelers haalbaar rond de dag waarop ze de rang
+   * halen, en alleen wat de server zelf al bijhoudt. Lidmaatschap verandert niets aan een eis.
+   *   klussen   zoveel klussen afgerond (klus_ticket, soort klus, status klaar)
+   *   dagen     je account is minstens zoveel dagen oud (accounts.gemaakt_op)
+   *   gewassen  in totaal minstens I × I(rT) aan wit geld uit witwassen ontvangen (witwas.uit), rT = rang van de familie
+   */
+  var EISEN = Object.freeze({
+    schaduw: Object.freeze([Object.freeze({ soort: 'klussen', aantal: 250 })]),
+    nachtwacht: Object.freeze([Object.freeze({ soort: 'dagen', dagen: 10 })]),
+    tafel: Object.freeze([Object.freeze({ soort: 'gewassen', I: 1 })]),
+    erven: Object.freeze([Object.freeze({ soort: 'dagen', dagen: 21 }), Object.freeze({ soort: 'klussen', aantal: 1000 })])
+  });
+
   // FEITEN §7.6, in die volgorde (f = 0 tot 11). `deel` is een voorstel per stadsdeel naar het soort werk (FEITEN §7.1);
   // 01 verdeelt ze definitief. `baas` is de computerbaas die de stoel houdt zolang geen speler hem heeft.
   function fam(nr, id, naam, sterk, vanaf, eisen, deel, baas) {
-    return Object.freeze({ nr: nr, id: id, naam: naam, sterk: sterk, vanafRang: vanaf, eisen: eisen, deel: deel, baas: baas });
+    return Object.freeze({ nr: nr, id: id, naam: naam, sterk: sterk, vanafRang: vanaf, eisen: eisen ? EISEN[id] : false, deel: deel, baas: baas });
   }
   var FAMILIES = Object.freeze([
     fam(0, 'garde', 'De Nieuwe Garde', 'snel en brutaal: kortere wachttijd', 2, false, 'utr', 'Snelle Sem'),
@@ -88,6 +103,29 @@
   var PER_ID = Object.create(null);
   FAMILIES.forEach(function (f) { PER_ID[f.id] = f; });
   function familie(id) { return (typeof id === 'string' && PER_ID[id]) || null; }
+
+  function duizend(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function euroTekst(c) { return '€\u00a0' + duizend(Math.floor(c / 100)); }
+  /*
+   * De eisen van een familie met wat er nodig is: [{soort, nodig, tekst}] (leeg voor een familie zonder eisen).
+   * nodig: klussen in aantal, dagen in dagen, gewassen in centen.
+   */
+  function eisenVan(f) {
+    if (!f || !f.eisen) return [];
+    return f.eisen.map(function (e) {
+      if (e.soort === 'klussen') return { soort: 'klussen', nodig: e.aantal, tekst: duizend(e.aantal) + ' klussen afgerond' };
+      if (e.soort === 'dagen') return { soort: 'dagen', nodig: e.dagen, tekst: 'Je account is minstens ' + e.dagen + ' dagen oud' };
+      var c = regel('eenheden').centen(e.I * regel('eenheden').I(f.vanafRang));
+      return { soort: 'gewassen', nodig: c, tekst: euroTekst(c) + ' wit gewassen' };
+    });
+  }
+  // stand = {klussen, dagen, gewassen}: [{soort, nodig, tekst, heb, gehaald}]
+  function eisenStand(f, stand) {
+    return eisenVan(f).map(function (e) {
+      var heb = Math.max(0, Math.floor((stand && stand[e.soort]) || 0));
+      return Object.assign(e, { heb: heb, gehaald: heb >= e.nodig });
+    });
+  }
 
   // ---------------------------------------------------------------- periode
 
@@ -209,7 +247,7 @@
   }
 
   return {
-    F: F, FAMILIES: FAMILIES, familie: familie,
+    F: F, FAMILIES: FAMILIES, EISEN: EISEN, familie: familie, eisenVan: eisenVan, eisenStand: eisenStand,
     periode: periode, periodeNr: periodeNr, inOorlog: inOorlog,
     basis: basis, bijdrage: bijdrage, ruis: ruis, machtNa: machtNa, plekken: plekken, tegen: tegen,
     en: en, plekBeloning: plekBeloning, afdracht: afdracht, kasVerdeling: kasVerdeling,

@@ -283,7 +283,7 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
       const hl = 0.19 * s * (1 - 0.07 * v), hs = (0.96 + 0.06 * (ZL - 1)) * (1 - 0.06 * v);
       const hand = [
         [0.0, 0.024, 0.033, 0.003, 0, hb, oa, 0.75, true],
-        [0.24, 0.028, 0.045, -0.002, 0, hb, hb, 1, true],
+        [0.24, 0.028, 0.045, -0.002, 0, hb, hb, 1, fijn],
         [0.5, 0.025, 0.046, -0.006, 0, hb, hb, 1, fijn],
         [0.74, 0.02, 0.04, -0.016, -0.004, hb, hb, 1, true],
       ].filter(r => r[8]).map(([t, rx, rz, cz, inx, b1, b2, w]) =>

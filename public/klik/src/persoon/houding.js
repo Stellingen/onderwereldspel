@@ -113,7 +113,7 @@
   };
   const NAMEN = Object.keys(HOUDINGEN);
   // Wat het model kent (lijf.houding: recht, los, breed) naar een houding hier.
-  const VAN_MODEL = { los: 'rust', recht: 'recht', breed: 'breed' };
+  const VAN_MODEL = { los: 'rust', recht: 'recht', breed: 'breed', zakken: 'zakken', armen: 'armen', riem: 'duim' };
 
   // Cycli (advies 06-06 §3.2, bijgesteld): per beeld de dij (φ, + naar voren), de knie (buiging), de voet (+ teen omhoog),
   // de bovenarm (φ) en de elleboog (buiging). De andere kant loopt een halve cyclus achter. `zweef` tilt het lijf van de vloer.

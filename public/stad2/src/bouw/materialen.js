@@ -158,8 +158,12 @@ export function maakMaterialen(U, tex) {
         vec3 wandK = uWand * (.18 + .5 * (uZonKleur.r + uZonKleur.g) * .25) * (1. - .45 * raam) + vec3(1., .62, .3) * aan * .7 * uLampen;
         vec3 spiegel = mix(sky, wandK, wand);
         vec3 c = mix(uDiep * (.35 + .25 * (uLuchtHor.g)), spiegel * .85, .2 + fr * .75);
-        c *= 1. + floor((g.x - g.y) * 14. + .5) / 14. * 1.5;   // rimpels in trappen, ook zichtbaar recht van boven (orthografisch)
-        c += sky * step(.055, g.x - g.y) * .22;          // lichte golfkammen: korte pixelstreepjes die meebewegen
+        // rimpellijnen zoals in pixelkunst: smalle lichte kammen en donkere dalen langs het water, golvend en traag lopend;
+        // sterker naarmate je er meer van boven op kijkt (in de bovenstand het hoofdmotief, laag over het water bijna weg)
+        float golf = sin(p.y * 7. + sin(p.x * .9 + t * .7) * 2.2 + sin(p.x * 2.3 - t * .4) * .6 - t * 1.6);
+        float bovenaf = smoothstep(.25, .75, v.y);
+        c += sky * step(.93, golf) * .28 * bovenaf;
+        c *= 1. - step(golf, -.9) * .18 * bovenaf;
         c += uZonKleur * pow(max(dot(refl, uZon), 0.), 160.) * .3;
         // lampen: de nachtkaart onder het water, uitgerekt naar de camera en golvend (streep)
         if (uNachtAan > .5 && uLampen > 0.) {

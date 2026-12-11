@@ -17,22 +17,10 @@ async function haal(pad) {
   return { status: r.status, html: await r.text(), r };
 }
 
-// Vondsten in tekst die niet van deze pakketten is en die we niet mogen herschrijven. Ze staan hier met hun eigenaar, zodat
-// de test rood wordt op alles wat nieuw is; de eigenaar lost ze op (uitzondering in gedeeld/teksten/regels.js of de naam).
-const ANDER = [
-  // 08-teksten/08 (M5-01): ingevuld een drieslag; in de bron met plaatshouders niet. Uitzondering nodig in regels.js.
-  '[let op drieslag] Alle {aantal_klussen} klussen, {aantal_rangen} rangen en {aantal_families} families',
-  // hulp-data.js (M5-01): naam van een groep
-  '[let op drieslag] Regels, melden en bans',
-  // gedeeld/regels/misdaden.js (klusnaam): "cash" staat op de verboden lijst (FEITEN §10: contant)
-  '[fout woord] cash'
-];
 function siteCheck(pad, html) {
   const j = JURIDISCH.test(pad);
-  const F = require('../../../gedeeld/site/feiten').feiten();
-  const ander = new Set(ANDER.map(a => a.replace(/\{([a-z_]+)\}/g, (m, k) => F[k])));
   const uit = C.controleerHtml(html, pad, { juridisch: j, kortMag: j || /^\/toegankelijkheid/.test(pad) });
-  return uit.vondsten.map(v => `[${v.soort} ${v.regel}] ${v.stuk}`).filter(v => !ander.has(v));
+  return uit.vondsten.map(v => `[${v.soort} ${v.regel}] ${v.stuk}`);
 }
 
 async function open(browser, opt = {}) {

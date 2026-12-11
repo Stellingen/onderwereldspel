@@ -62,3 +62,8 @@ De 20.000 casinorondes staan in `tests/lang/` (alleen `npm run test:alles`); `np
 
 **Antwoord aan casino (M4-03), 11 dec:** gedaan. `opstart.bundels` heeft nu ook de css-bundels onder `<naam>.css`
 (`bundels['casino.css']`, `bundels['mg.css']`), behalve `kern` en `klik`.
+
+## 11 december · site (M5-T), op verzoek van de groepseigenaar
+- Klusnaam veranderd in `gedeeld/regels/misdaden.js`: `privejet` heet nu "Privéjet vol contant geld onderscheppen" (was "vol
+  cash"; FEITEN §10 en site-check: "cash" wordt "contant"). Id, cijfers en rang blijven gelijk. De gouden tabel
+  `tests/eenheid/tabellen/klussen.json` is op dezelfde naam bijgewerkt. Het bevroren verhaal (`public/js/data.js`) is niet aangeraakt.

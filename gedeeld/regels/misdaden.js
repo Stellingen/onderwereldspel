@@ -106,7 +106,7 @@
     [14, 'voorkennis', 'Beurshandel met voorkennis', 'invloed', 'deal', 65, 3],
     [14, 'monaco', 'Een superjacht stelen', 'smokkel', 'route', 58, 5],
     [15, 'casinokraak', 'De kluis van het casino', 'kraak', 'safe', 58, 5],
-    [15, 'privejet', 'Privéjet vol cash onderscheppen', 'geweld', 'heist', 56, 7],
+    [15, 'privejet', 'Privéjet vol contant geld onderscheppen', 'geweld', 'heist', 56, 7],
     [15, 'onlinecasino', 'Illegaal online casino', 'fraude', 'hack', 70, 3],
     [16, 'aanbesteding', 'Een gemeentelijke aanbesteding', 'invloed', 'check', 65, 3],
     [16, 'geneve', 'De vrijhavenkluis', 'kraak', 'peek', 60, 5],
