@@ -170,7 +170,7 @@ function pixelstad() {
   for (let i = -2; i < N; i++) for (let j = -2; j < N; j++) {
     if (!(weg(i) || weg(j))) continue;
     const [a, b] = p(i, j), [c, e] = p(i + 1, j), [f, g2] = p(i + 1, j + 1), [h, k] = p(i, j + 1);
-    asfalt += d`M${a} ${b}L${c} ${e}L${f} ${g2}L${h} ${k}z`;
+    asfalt += d`M${a} ${b}l${c - a} ${e - b} ${f - c} ${g2 - e} ${h - f} ${k - g2}z`;
     if (weg(i) && !weg(j)) { const [x1, y1] = p(i + .5, j + .2), [x2, y2] = p(i + .5, j + .55); streep += d`M${x1} ${y1}L${x2} ${y2}`; }
     if (weg(j) && !weg(i)) { const [x1, y1] = p(i + .2, j + .5), [x2, y2] = p(i + .55, j + .5); streep += d`M${x1} ${y1}L${x2} ${y2}`; }
   }
@@ -206,10 +206,10 @@ function pixelstad() {
     for (const [i, j, z] of diag[s]) {
       const a = p(i, j, z), b = p(i + .8, j, z), c = p(i + .8, j + .8, z), e = p(i, j + .8, z);
       const b0 = p(i + .8, j), c0 = p(i + .8, j + .8), e0 = p(i, j + .8);
-      dak += d`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}L${e[0]} ${e[1]}z`;
-      l += d`M${e[0]} ${e[1]}L${c[0]} ${c[1]}L${c0[0]} ${c0[1]}L${e0[0]} ${e0[1]}z`;
-      rr += d`M${c[0]} ${c[1]}L${b[0]} ${b[1]}L${b0[0]} ${b0[1]}L${c0[0]} ${c0[1]}z`;
-      rand += d`M${e[0]} ${e[1]}L${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+      dak += d`M${a[0]} ${a[1]}l${b[0] - a[0]} ${b[1] - a[1]} ${c[0] - b[0]} ${c[1] - b[1]} ${e[0] - c[0]} ${e[1] - c[1]}z`;
+      l += d`M${e[0]} ${e[1]}l${c[0] - e[0]} ${c[1] - e[1]}v${c0[1] - c[1]}l${e0[0] - c0[0]} ${e0[1] - c0[1]}z`;
+      rr += d`M${c[0]} ${c[1]}l${b[0] - c[0]} ${b[1] - c[1]}v${b0[1] - b[1]}l${c0[0] - b0[0]} ${c0[1] - b0[1]}z`;
+      rand += d`M${e[0]} ${e[1]}L${a[0]} ${a[1]}`;
     }
     t.pad({ f: '#1f3a3a' }, dak);
     t.pad({ f: 'url(#rL)' }, l);

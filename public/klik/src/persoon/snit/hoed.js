@@ -301,10 +301,12 @@
   const SNITTEN = ['pet', 'beanie', 'zweetband', 'bucket', 'helm', 'skimasker', 'bivakmuts', 'baret', 'gleufhoed', 'bontmuts', 'bouwhelm',
     'flatcap', 'kepie', 'capuchon', 'bandana'];
 
+  let HAAR = undefined;
+  const haarJs = () => { if (HAAR === undefined) HAAR = NODE ? (() => { try { return require('../haar.js'); } catch (e) { return null; } })() : (wortel.OW.Persoon || {}).haar || null; return HAAR; };
   function maat(A, soort) {
     // De hoed past zich aan het haar aan (advies 03 §3.7): schaal en hoogte uit het hoedprofiel van haar.js als dat er is.
     let schaal = 1, hoogte = 1;
-    const HR = NODE ? (() => { try { return require('../haar.js'); } catch (e) { return null; } })() : (wortel.OW.Persoon || {}).haar;
+    const HR = haarJs();
     if (HR && HR.hoedProfiel && soort) { const p = HR.hoedProfiel(A.spec, soort); schaal = p.schaal || 1; hoogte = p.hoogte || 1; }
     else if (A.spec.haar.hoedprofiel === 'volume') { schaal = 1.08; hoogte = soort === 'muts' ? 1.25 : 1; }
     const pr = A.spec.haar.hoedprofiel;

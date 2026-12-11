@@ -1,5 +1,5 @@
-/* paginas/jij-trainen.js (M1-26, ontwerp 03 §3.1, §4.7 en §4.8, 01 §4.1 en §4.3, adviezen 03-ui/09 en 10): de pagina's
- * Jij (de lijst) en Jij → Trainen en bijkomen, en het energieblad achter de energie in de HUD.
+/* paginas/jij-trainen.js (M1-26, ontwerp 03 §3.1, §4.7 en §4.8, 01 §4.1 en §4.3, adviezen 03-ui/09 en 10): de pagina
+ * Jij → Trainen en bijkomen, en het energieblad achter de energie in de HUD. De pagina Jij zelf staat in paginas/jij.js.
  *
  * Trainen: je plekken met wat er loopt (afteller per seconde, voortgangsbalk in css) en de wachtrij, de acht
  * vaardigheden met niveau, effect, duur en prijs, Bijkomen met de opkikkers (koffie, broodje, sauna, thuis uitrusten) en
@@ -9,8 +9,7 @@
  * Is een training klaar terwijl je kijkt, dan haalt de pagina één keer opnieuw op (de server heeft hem dan al verwerkt:
  * taken/training-af.js draait elke 30 s, ook zonder deze pagina) en meldt "Training klaar".
  *
- * Jij: de zes onderdelen met een statusregel (training loopt tot 14:32, je lidmaatschap) en zoeken binnen het spel;
- * daaronder Pixelstad, Verhaal en Hulp. Energieblad: de actie 'schil-energie' van ui/schil.js wordt hier vervangen
+ * Energieblad: de actie 'schil-energie' van ui/schil.js wordt hier vervangen
  * (dit bestand laadt na de schil), met de opkikkers erin.
  *
  * Teksten: teksten/trainen.js (OW.teksten.trainen). De regel over het lidmaatschap alleen via OW.aanbod.mag
@@ -370,71 +369,5 @@
       bijSluiten: () => { if (weg) weg(); }
     });
     haal().catch(() => {});
-  });
-
-  // ---------------------------------------------------------------- Jij (de lijst)
-  function jijRijen(t) {
-    const P = (OW.schil && OW.schil.PLEKKEN || []).find(x => x.id === 'jij');
-    const ICONEN = { uitrusting: 'hanger', trainen: 'halter', familie: 'familie', ranglijst: 'trofee', lid: 'kroon', instellingen: 'tandwiel' };
-    const sub = P ? P.sub : [];
-    return sub.map(([id, naam, naar]) => {
-      let tekst = t.jij.rijen[id];
-      let chip = null;
-      if (id === 'lid') tekst = t.jij.rijen.lid[(w.T && w.T.tier) || 0];
-      if (id === 'trainen' && gd.data) {
-        const bezig = (gd.data.plekken || []).filter(x => x.bezig);
-        const nu = OW.nu();
-        if (bezig.some(x => x.bezig.klaar <= nu)) chip = t.jij.trainenKlaar;
-        else if (bezig.length) tekst = t.jij.trainenBezig(bezig.length, OW.tijd.klok(Math.min(...bezig.map(x => x.bezig.klaar))));
-      }
-      return { id, naam, naar, ico: ICONEN[id] || 'jij', tekst, chip, woorden: t.jij.zoekwoorden[id] || '' };
-    });
-  }
-
-  function rijHtml(r, kleur) {
-    return h`<li><a class="rij" href="${r.naar}" data-nav>
-      <span class="rij__icoon${kleur ? ' rij__icoon--' + kleur : ''}">${ico(r.ico)}</span>
-      <span class="rij__tekst"><span class="rij__titel">${r.naam}</span>${r.tekst ? h`<span class="rij__sub">${r.tekst}</span>` : ''}</span>
-      ${r.chip ? h`<span class="chip ${r.chipKlasse || 'chip--geld'}">${r.chip}</span>` : ''}
-      ${r.pijl === false ? '' : ico('pijl-r', 'ico rij__pijl')}</a></li>`;
-  }
-
-  OW.pagina('jij', {
-    pad: '/game/jij', titel: 'Jij',
-    bouw(root, p) {
-      p.ui.q = '';
-      p.vak(root, () => !!TX(), () => {
-        const t = TX();
-        if (!t) return '';
-        return h`<div class="stapel stapel--ruim jij midden">
-          <header class="paginakop"><div><h1 tabindex="-1">${t.jij.titel}</h1><p>${t.jij.zin}</p></div></header>
-          <div class="jij__zoek"><label class="vh" for="jij-zoek">${t.jij.zoekLabel}</label>${ico('zoek')}
-            <input class="invoer" id="jij-zoek" type="search" autocomplete="off" placeholder="${t.jij.zoek}" data-actie-input="jij-zoek"></div>
-          <div class="stapel" data-vak="jij-lijst"></div></div>`;
-      });
-      p.vak('jij-lijst', () => [p.ui.q, gd.data ? JSON.stringify(gd.data.plekken) : '', (w.T && w.T.tier) || 0, !!TX()], () => {
-        const t = TX();
-        if (!t) return '';
-        const q = p.ui.q.trim().toLowerCase();
-        const past = r => !q || (r.naam + ' ' + (r.tekst || '') + ' ' + (r.woorden || '')).toLowerCase().includes(q);
-        const hoofd = jijRijen(t).filter(past);
-        const gratis = !((w.T && w.T.tier) || 0);
-        const onder = [
-          { id: 'stad', naam: t.jij.stad, naar: '/stad', ico: 'stad', tekst: t.jij.stadSub, chip: gratis ? 'VIP' : null, chipKlasse: 'chip--vip', woorden: 'pixelstad stad' },
-          { id: 'verhaal', naam: t.jij.verhaal, naar: '/verhaal/start', ico: 'boek', tekst: t.jij.verhaalSub, woorden: 'verhaal bezorger' },
-          { id: 'hulp', naam: t.jij.hulp, naar: '/hulp', ico: 'info', tekst: t.jij.hulpSub, woorden: 'hulp contact spelregels' }
-        ].filter(past);
-        const extra = q ? t.jij.extra.filter(x => past({ naam: x.naam, woorden: x.woorden })).map(x => ({ id: x.naam, naam: x.naam, naar: x.naar, ico: x.ico })) : [];
-        if (!hoofd.length && !onder.length && !extra.length) {
-          return h`<div class="kaart leeg"><span class="leeg__ico">${ico('zoek')}</span><h2 class="leeg__titel">${t.jij.niets(p.ui.q.trim())}</h2><p>${t.jij.nietsTekst}</p></div>`;
-        }
-        // stad en verhaal zijn echte paginaladingen buiten /game: geen data-nav
-        const los = r => OW.ruw(rijHtml(r).html.replace(' data-nav>', '>'));
-        return h`${hoofd.length || extra.length ? h`<ul class="lijst">${hoofd.map(r => rijHtml(r, r.id === 'trainen' ? 'geld' : r.id === 'uitrusting' ? 'messing' : ''))}${extra.map(r => rijHtml(r))}</ul>` : ''}
-          ${onder.length ? h`<ul class="lijst">${onder.map(los)}</ul>` : ''}`;
-      });
-      p.actie('jij-zoek', (arg, el) => { p.ui.q = String((el && el.value) || '').slice(0, 40); });
-      haal().catch(() => {});
-    }
   });
 })(globalThis);

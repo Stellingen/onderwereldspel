@@ -22,9 +22,9 @@
     zin: 'Contracten van het Schaduwcontract. Je bereidt je voor, je slaat toe en je zorgt dat niemand je terugziet.',
     beeldChip: Object.freeze({
       geen: 'Geen lopend contract',
-      voorbereiding: function (tijd) { return 'Voorbereiding nog ' + tijd; },
+      voorbereiding: 'Voorbereiding nog',
       klaar: 'Je kunt toeslaan',
-      nieuw: function (tijd) { return 'Nieuw contract over ' + tijd; }
+      nieuw: 'Nieuw contract over'
     }),
     slot: function (rang, xp) { return 'Contracten gaan open bij ' + rang + '. Je hebt nog ' + xp + ' XP nodig.'; },
     slotZin: 'Tot die tijd: klussen, werk en training maken je klaar.',
