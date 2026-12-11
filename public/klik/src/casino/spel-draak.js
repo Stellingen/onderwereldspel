@@ -23,15 +23,19 @@
   // ---------------------------------------------------------------- symbolen (100 × 100)
   const TEKEN = [
     function koekje(x) {
-      const k = P('M14 60 Q16 30 50 28 Q84 30 86 60 Q70 50 56 64 Q50 72 44 64 Q30 50 14 60 Z');
+      // gelukskoekje: twee bolle helften met een vouw in het midden, het briefje steekt eruit
+      const k = P('M10 60 Q8 30 40 26 Q50 40 60 26 Q92 30 90 60 Q86 74 66 72 Q56 70 50 58 Q44 70 34 72 Q14 74 10 60 Z');
       V.slag(x, k, 4, 5, 0.32);
-      V.glans(x, k, ['#FBE3A6', '#E2B15E', '#9C6A26', '#5E3C10']);
-      x.strokeStyle = 'rgba(94,60,16,.55)'; x.lineWidth = 2;
-      x.beginPath(); x.moveTo(50, 32); x.quadraticCurveTo(48, 50, 50, 66); x.stroke();
-      const brief = P('M52 58 L80 74 L76 80 L48 64 Z');
+      V.glans(x, k, ['#FFE9B0', '#E8B25E', '#A06A22', '#5E3C10']);
+      x.fillStyle = 'rgba(94,60,16,.35)'; x.beginPath(); x.moveTo(40, 27); x.quadraticCurveTo(50, 50, 50, 58); x.quadraticCurveTo(50, 50, 60, 27); x.quadraticCurveTo(50, 40, 40, 27); x.fill();
+      x.strokeStyle = 'rgba(94,60,16,.6)'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(20, 58); x.quadraticCurveTo(28, 48, 40, 50); x.stroke();
+      x.beginPath(); x.moveTo(80, 58); x.quadraticCurveTo(72, 48, 60, 50); x.stroke();
+      const brief = P('M46 60 L60 92 L68 88 L54 58 Z');
       x.fillStyle = '#FFFFFF'; x.fill(brief); x.strokeStyle = '#9AA5B2'; x.lineWidth = 1.4; x.stroke(brief);
-      x.fillStyle = '#C8262E'; x.fillRect(60, 66, 10, 2);
-      V.glim(x, 34, 38, 10, 4, -0.4, 0.55);
+      x.strokeStyle = '#C8262E'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(54, 70); x.lineTo(59, 81); x.stroke();
+      V.glim(x, 26, 38, 10, 4, -0.5, 0.6);
+      V.glim(x, 72, 36, 7, 3, 0.4, 0.4);
     },
     function stokjes(x) {
       const kom = P('M18 58 H82 Q80 86 50 88 Q20 86 18 58 Z');
@@ -257,6 +261,10 @@
     s += '<rect y="820" width="1600" height="180" fill="#14040C"/>';
     let x = 11;
     for (let i = 0; i < 40; i++) { x = (x * 9301 + 49297) % 233280; s += `<rect x="${x % 1600}" y="${830 + (x % 160)}" width="${30 + (x % 70)}" height="3" rx="1.5" fill="${i % 3 ? '#FF8A3A' : '#F6D27A'}" opacity="${i % 3 ? 0.3 : 0.45}"/>`; }
+    // een rode brug en lampionbootjes op de rivier
+    s += '<path d="M380 900 Q800 760 1220 900" fill="none" stroke="#7E1621" stroke-width="22"/><path d="M380 900 Q800 760 1220 900" fill="none" stroke="#C8262E" stroke-width="10"/>';
+    for (let i = 0; i < 11; i++) { const t = (i + 1) / 12, bx = 380 + 840 * t, by = 900 - 4 * 140 * t * (1 - t); s += `<rect x="${bx - 4}" y="${by - 40}" width="8" height="40" fill="#C8262E"/><circle cx="${bx}" cy="${by - 46}" r="9" fill="#FFB45C"/>`; }
+    for (const bx of [560, 1000]) s += `<g transform="translate(${bx} 950)"><path d="M-60 0 H60 L44 22 H-44Z" fill="#2A0A10"/><path d="M0 0 V-40" stroke="#2A0A10" stroke-width="4"/><circle cx="0" cy="-46" r="40" fill="url(#g)"/><ellipse cx="0" cy="-46" rx="11" ry="13" fill="#D8303A"/></g>`;
     s += '</svg>';
     return s;
   }

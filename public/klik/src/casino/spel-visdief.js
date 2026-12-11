@@ -237,18 +237,19 @@
     // sterren
     let x = 7;
     for (let i = 0; i < 70; i++) { x = (x * 9301 + 49297) % 233280; const sx = x % 1600, sy = (x / 7) % 380; s += `<circle cx="${sx}" cy="${Math.round(sy)}" r="${i % 5 ? 1.2 : 2}" fill="#F3E7C8" opacity="${i % 3 ? 0.5 : 0.85}"/>`; }
-    s += '<circle cx="1210" cy="170" r="130" fill="url(#m)"/><circle cx="1210" cy="170" r="46" fill="#F3E7C8"/><circle cx="1226" cy="160" r="40" fill="#12304D" opacity=".22"/>';
+    s += '<circle cx="930" cy="160" r="150" fill="url(#m)"/><circle cx="930" cy="160" r="52" fill="#F3E7C8"/><circle cx="948" cy="150" r="44" fill="#12304D" opacity=".22"/>';
     // skyline: hoogbouw en de brug met de pyloon (zwaan)
     s += '<path d="M0 600 V520 H60 V470 H110 V540 H170 V430 H220 V560 H300 V500 H360 V600Z" fill="#0A1A2C"/>'
       + '<path d="M1180 600 V480 H1240 V420 H1300 V500 H1350 V380 H1400 V520 H1460 V450 H1520 V540 H1600 V600Z" fill="#0A1A2C"/>'
-      + '<path d="M560 600 L700 250 L716 250 L640 600Z" fill="#14324F"/>'
+      + '<path d="M600 600 L700 120 L718 120 L650 600Z" fill="#1A3E60"/>'
       + '<path d="M420 560 H1120 V572 H420Z" fill="#14324F"/>';
-    for (let i = 0; i < 9; i++) s += `<path d="M708 256 L${470 + i * 30} 560" stroke="#3A6E96" stroke-width="2"/><path d="M708 256 L${770 + i * 40} 560" stroke="#3A6E96" stroke-width="2"/>`;
+    for (let i = 0; i < 9; i++) s += `<path d="M708 ${130 + i * 14} L${430 + i * 22} 560" stroke="#4A80A8" stroke-width="2.5"/><path d="M708 ${130 + i * 14} L${780 + i * 40} 560" stroke="#4A80A8" stroke-width="2.5"/>`;
     // ramen in de hoogbouw
     for (let i = 0; i < 60; i++) { x = (x * 9301 + 49297) % 233280; const side = i % 2, wx = side ? 1190 + (x % 400) : 10 + (x % 340), wy = 440 + (x % 150); s += `<rect x="${wx}" y="${wy}" width="6" height="8" fill="#FFC56B" opacity="${0.35 + (x % 5) / 10}"/>`; }
     // kranen
-    s += '<g fill="none" stroke="#1A3C5C" stroke-width="10"><path d="M120 600 V300 M120 320 H380 M120 320 L60 360 M300 320 V420"/><path d="M1480 600 V280 M1480 300 H1220 M1480 300 L1550 340 M1300 300 V400"/></g>'
-      + '<g fill="#E25560"><circle cx="380" cy="320" r="6"/><circle cx="1220" cy="300" r="6"/></g>';
+    s += '<g fill="none" stroke="#1E4468" stroke-width="10"><path d="M120 600 V300 M120 320 H380 M120 320 L60 360 M300 320 V420"/><path d="M1480 600 V280 M1480 300 H1220 M1480 300 L1550 340 M1300 300 V400"/>'
+      + '<path d="M500 600 V230 M500 250 H660 M500 250 L450 280 M620 250 V330"/><path d="M1100 600 V210 M1100 230 H930 M1100 230 L1150 260 M960 230 V320"/></g>'
+      + '<g fill="#E25560"><circle cx="380" cy="320" r="6"/><circle cx="1220" cy="300" r="6"/><circle cx="660" cy="250" r="6"/><circle cx="930" cy="230" r="6"/></g>';
     // water met spiegeling
     s += '<rect y="600" width="1600" height="400" fill="url(#w)"/>';
     for (let i = 0; i < 46; i++) { x = (x * 9301 + 49297) % 233280; const wx = x % 1600, wy = 612 + (x % 380), b = 30 + (x % 90); s += `<rect x="${wx}" y="${wy}" width="${b}" height="3" rx="1.5" fill="${i % 4 ? '#3A6E96' : '#FFC56B'}" opacity="${i % 4 ? 0.35 : 0.5}"/>`; }
@@ -263,9 +264,12 @@
       + '<g fill="#FFD58A"><circle cx="80" cy="604" r="12"/><circle cx="1520" cy="604" r="12"/></g>'
       + '<g><rect x="1390" y="680" width="90" height="80" fill="#5A3A22"/><path d="M1390 700 H1480 M1390 730 H1480" stroke="#3A2414" stroke-width="5"/>'
       + '<rect x="120" y="700" width="80" height="60" fill="#5A3A22"/><path d="M120 720 H200 M120 740 H200" stroke="#3A2414" stroke-width="5"/></g>'
-      // een vissersbootje met een lampje
-      + '<path d="M640 905 H900 L870 940 H670Z" fill="#14181D"/><path d="M740 905 V850 H800 V905" fill="#1E2A36"/><circle cx="790" cy="866" r="6" fill="#FFD58A"/>'
-      + '<rect x="680" y="946" width="200" height="3" fill="#FFD58A" opacity=".3"/></svg>';
+      // de kade vooraan met bolders, netten en een vissersbootje met lampje
+      + '<path d="M0 900 H1600 V1000 H0Z" fill="#3A2A1E"/><path d="M0 900 H1600 V916 H0Z" fill="#5A4230"/>'
+      + '<g fill="#14181D"><rect x="560" y="868" width="34" height="36" rx="6"/><rect x="1010" y="868" width="34" height="36" rx="6"/></g>'
+      + '<path d="M594 880 Q700 920 800 884 Q900 920 1010 880" stroke="#D9C08A" stroke-width="5" fill="none"/>'
+      + '<path d="M700 830 H900 L876 862 H724Z" fill="#14181D"/><path d="M770 830 V790 H820 V830" fill="#1E2A36"/><circle cx="812" cy="802" r="7" fill="#FFD58A"/><circle cx="812" cy="802" r="40" fill="url(#g)"/>'
+      + '<g fill="#5A3A22"><rect x="620" y="930" width="70" height="50"/><rect x="900" y="940" width="60" height="44"/></g><path d="M620 950 H690 M900 960 H960" stroke="#3A2414" stroke-width="5"/></svg>';
     return s;
   }
 

@@ -156,6 +156,24 @@
   }
   OW.straatbeeld = { teken: tekenStraat };
 
+  // Kopbeeld: hetzelfde sfeerbeeld (grachten bij nacht, met jou erin) bovenaan schermen zonder eigen beeld, zodat elk
+  // scherm in dezelfde hand begint. Een pagina zet `<header class="paginakop kopbeeld kopbeeld--<soort>">` met
+  // `OW.kopbeeld.doek(zaad)` erin en roept na het tekenen `OW.kopbeeld.teken(root)` (tekent alleen wat nog leeg is).
+  OW.kopbeeld = {
+    doek: zaad => OW.ruw(`<canvas class="kopbeeld__doek" width="${B}" height="${H}" aria-hidden="true" data-eigen data-kopbeeld="${+zaad || 7}"></canvas>` +
+      '<canvas class="kopbeeld__pop" width="1" height="1" aria-hidden="true" data-eigen data-kopbeeld-pop></canvas>'),
+    teken(wortel) {
+      if (!wortel) return;
+      for (const c of wortel.querySelectorAll('canvas[data-kopbeeld]')) tekenStraat(c, { zaad: +c.getAttribute('data-kopbeeld') });
+      const char = w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : '';
+      for (const c of wortel.querySelectorAll('canvas[data-kopbeeld-pop]')) {
+        if (!char || c.__char === char || !OW.schil || !OW.schil.tekenPersoon) continue;
+        c.__char = char;
+        try { const r = OW.schil.tekenPersoon(c, { beeld: 'heel', maat: 260 }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* zonder pop blijft het beeld staan */ }
+      }
+    }
+  };
+
   // ---------------------------------------------------------------- toestand (alleen lezen uit T, S en de klusregels)
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const bron = () => (w.T && w.T.bron) || {};

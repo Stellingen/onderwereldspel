@@ -258,7 +258,14 @@ test('nieuw account: straatnaam bezet met voorstellen; Klaar bewaart en onthult;
 });
 
 test('tab Stijl: je kast van de server, aan- en uittrekken in één tik, met een link naar de winkels', async () => {
-  const { staat } = await registreer('MkKast');
+  const { staat, straatnaam } = await registreer('MkKast');
+  // startgeld voor één T-shirt, rechtstreeks in de database van de testserver (OW_TEST_DB_NAAM)
+  const { SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
+  const db = require('../../server/db/pool').maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, naam: DB_NAAM }, null, { connectionLimit: 1 });
+  try {
+    const id = Number((await db.q('SELECT id FROM accounts WHERE straatnaam = ?', [straatnaam]))[0].id);
+    await require('../../server/lib/opdracht').voer(db, { accountId: id, sleutel: null, route: 'test/maker-kast', nu: Date.now() }, o => o.boek('zwart', 500000, 'start'));
+  } finally { await db.sluit(); }
   const { context, page, fouten } = await open(staat, { breed: 390, pad: PAD + '?tab=stijl' });
   try {
     await page.waitForSelector('[data-s="kast"] .mk-kast__titel');

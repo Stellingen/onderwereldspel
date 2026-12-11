@@ -374,7 +374,7 @@
     function ruimte() {
       const breed = breedScherm();
       const W = breed ? Math.min(w.innerWidth - 244 - 96, 900) : Math.min(w.innerWidth, 640) - 16;
-      const H = breed ? w.innerHeight - 56 - 140 - 70 : w.innerHeight - 48 - 128 - 64;
+      const H = breed ? w.innerHeight - 56 - 120 - 150 : w.innerHeight - 48 - 128 - 64;
       return [W, Math.max(240, H), breed];
     }
 

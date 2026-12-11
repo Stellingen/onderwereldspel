@@ -143,13 +143,14 @@
       p.vak(root, () => [!!TX(), cel() ? 'vast' : p.ui.wasVast ? 'vrij' : 'niet'], () => {
         const t = TX();
         if (!t) return '';
+        OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); });
         const c = cel();
         if (!c) {
           const vrij = p.ui.wasVast;
           // vrij zonder herladen: op het moment dat de cel om is één keer de stand van de server ophalen (hitte −20)
           if (vrij && !p.ui.opgehaald && OW.gezocht) { p.ui.opgehaald = true; setTimeout(() => OW.gezocht.haal().catch(() => {}), 0); }
           return h`<div class="stapel stapel--ruim bajes">
-            <header class="paginakop"><div><h1 tabindex="-1">${t.titel}</h1></div></header>
+            <header class="paginakop kopbeeld kopbeeld--bajes">${OW.kopbeeld ? OW.kopbeeld.doek(41) : ''}<div><h1 tabindex="-1">${t.titel}</h1></div></header>
             <section class="kaart leeg${vrij ? ' bajes__vrij-kaart' : ''}">
               <span class="leeg__ico">${ico(vrij ? 'vink' : 'tralies')}</span>
               <h2 class="leeg__titel">${vrij ? t.vrijTitel : t.nietVastTitel}</h2>
@@ -158,7 +159,7 @@
             </section></div>`;
         }
         return h`<div class="stapel stapel--ruim bajes">
-          <header class="paginakop"><div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+          <header class="paginakop kopbeeld kopbeeld--bajes">${OW.kopbeeld ? OW.kopbeeld.doek(41) : ''}<div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
           <div class="kolommen">
             <div class="stapel">
               <section class="kaart bajes__cel" aria-label="${t.nogVast}">${deurHtml(t)}<div data-vak="bajes-cel"></div></section>

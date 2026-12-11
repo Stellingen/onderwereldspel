@@ -89,6 +89,7 @@ test('toetsenbord, Spiekbriefje en nooit feest bij uitbetaling ≤ inzet', async
   try {
     await K.wachtSpel(page, KLAAR);
     await page.click('[data-bj="tip"]');
+    await page.evaluate(() => document.activeElement.blur());
     await page.keyboard.press('ArrowUp');
     for (let n = 0; n < 6; n++) {
       await page.keyboard.press('Space');
@@ -116,8 +117,8 @@ test('toetsenbord, Spiekbriefje en nooit feest bij uitbetaling ≤ inzet', async
 });
 
 test('raakvlakken, breedte, DOM en een stille tafel (390 en 1440)', async () => {
-  const { staat } = await H.speler(browser);
   for (const breed of [390, 1440]) {
+    const { staat } = await H.speler(browser);            // elke breedte een eigen speler: een open hand loopt anders door
     const { page, context } = await H.open(browser, staat, { breed, pad: PAD });
     try {
       await K.wachtSpel(page, KLAAR);
@@ -137,8 +138,8 @@ test('raakvlakken, breedte, DOM en een stille tafel (390 en 1440)', async () => 
 });
 
 test('eindbeelden: delen, keuze en uitslag op telefoon en computer', async () => {
-  const { staat } = await H.speler(browser);
   for (const breed of [390, 1440]) {
+    const { staat } = await H.speler(browser);            // elke breedte een eigen speler: een open hand loopt anders door
     const { page, context } = await H.open(browser, staat, { breed, pad: PAD });
     const tmp = n => path.join(BEELD, `_bj-${breed}-${n}.png`);
     try {

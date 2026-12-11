@@ -21,7 +21,7 @@
   filter:drop-shadow(-2px -1px 0 rgb(255 226 160 / .55)) drop-shadow(0 14px 18px rgb(0 0 0 / .55))}
 .jij-held__tekst{/* beeld */position:relative;z-index:calc(var(--stapel-boven) + 1);padding:var(--s-5);max-inline-size:60%;color:#F3F1EA;
   display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2)}
-.jij-held__boven{/* beeld */font-size:var(--t-xs);letter-spacing:.14em;text-transform:uppercase;color:#E7C77D;font-weight:var(--g-half)}
+.jij-held__boven{/* beeld */font-size:var(--t-xs);letter-spacing:.01em;text-transform:none;color:#E7C77D;font-weight:var(--g-half)}
 .jij-held h1{/* beeld */font-family:var(--f-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);color:#FFF8E8;overflow-wrap:anywhere;
   text-shadow:0 2px 12px rgb(0 0 0 / .6)}
 .jij-held h1:focus{outline:none}
@@ -92,7 +92,7 @@
 .fam-kop__wapen{flex:none;align-self:center}
 .fam-kop__wapen .wapen{inline-size:72px;block-size:auto;filter:drop-shadow(0 6px 12px rgb(0 0 0 / .6))}
 .fam-kop__tekst{display:flex;flex-direction:column;gap:6px;max-inline-size:min(46ch,64%);min-inline-size:0}
-.fam-kop__boven{/* beeld */font-size:var(--t-xs);letter-spacing:.14em;text-transform:uppercase;color:#E7C77D;font-weight:var(--g-half)}
+.fam-kop__boven{/* beeld */font-size:var(--t-xs);letter-spacing:.01em;text-transform:none;color:#E7C77D;font-weight:var(--g-half)}
 .fam-kop h1{/* beeld */font-family:var(--f-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:#FFF8E8;text-shadow:0 2px 10px rgb(0 0 0 / .6);overflow-wrap:anywhere}
 .fam-kop h1:focus{outline:none}
 .fam-kop p{/* beeld */color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
@@ -180,7 +180,7 @@
 .fam-stoel__beeld--computer{color:var(--messing-tekst)}
 .fam-stoel__wie{display:flex;flex-direction:column;min-inline-size:0;flex:1;font-size:var(--t-s);line-height:var(--l-s)}
 .fam-stoel__wie b{font-size:var(--t-m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fam-stoel__rol{font-size:var(--t-xs);color:var(--tekst-3);text-transform:uppercase;letter-spacing:.08em}
+.fam-stoel__rol{font-size:var(--t-xs);color:var(--tekst-3);text-transform:none;letter-spacing:.01em}
 .fam-stoel--vrij{border-style:dashed;background:transparent}
 
 /* kas */
@@ -281,7 +281,7 @@
 .rl-mij__kop{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-3);margin-block-end:var(--s-2)}
 .rl-mij__plek{font-variant-numeric:tabular-nums;color:var(--tekst-2);font-size:var(--t-s);white-space:nowrap}
 .rl-mij__plek b{font-family:var(--f-kop);font-size:var(--t-2xl);line-height:1;color:var(--messing-tekst)}
-.rl-mij__sub{font-size:var(--t-xs);color:var(--tekst-3);text-transform:uppercase;letter-spacing:.08em;margin-block:var(--s-3) var(--s-1)}
+.rl-mij__sub{font-size:var(--t-xs);color:var(--tekst-3);text-transform:none;letter-spacing:.01em;margin-block:var(--s-3) var(--s-1)}
 .rl-notitie{display:flex;gap:6px;align-items:flex-start;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block:var(--s-2)}
 .rl-notitie .ico{margin-block-start:3px;color:var(--messing-tekst)}
 .rl-notitie--goed .ico{color:var(--geld)}

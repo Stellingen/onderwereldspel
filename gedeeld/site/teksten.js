@@ -26,7 +26,7 @@ const MAP = path.join(__dirname, 'teksten');
 // paginanaam → bestand (00 tot en met 18, zoals 08-teksten/)
 const PAGINAS = {
   kader: '00-kop-en-voet', start: '01-start', spel: '02-spel', klussen: '03-klussen', pixelstad: '04-pixelstad',
-  verhaal: '05-verhaal', casino: '06-casino', families: '07-families', lidmaatschap: '08-lidmaatschap', hulp: '09-hulp',
+  verhaal: '05-verhaal', casino: '06-casino', casinospellen: '06b-casino-spellen', families: '07-families', lidmaatschap: '08-lidmaatschap', hulp: '09-hulp',
   contact: '10-contact', spelregels: '11-spelregels', privacy: '12-privacy', voorwaarden: '13-voorwaarden',
   cookies: '14-cookies-toegankelijkheid', account: '15-account', mails: '16-mails', fouten: '17-foutpaginas', nieuws: '18-nieuws'
 };

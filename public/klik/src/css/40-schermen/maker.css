@@ -60,8 +60,8 @@
 .mk-toneel__naam{flex:1;min-inline-size:0;text-align:center;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);
   color:#f3efe2;text-shadow:0 2px 10px rgb(0 0 0 / .8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk-draai{display:flex;align-items:center;gap:var(--s-2)}
-.mk-draai__kant{min-inline-size:6.5em;text-align:center;font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-half);letter-spacing:.06em;
-  text-transform:uppercase;color:#d8dcd4;text-shadow:0 1px 6px rgb(0 0 0 / .9)}
+.mk-draai__kant{min-inline-size:6.5em;text-align:center;font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-half);letter-spacing:.01em;
+  text-transform:none;color:#d8dcd4;text-shadow:0 1px 6px rgb(0 0 0 / .9)}
 
 /* houdingen: een strook onder het toneel */
 .mk-houdingen{position:relative;grid-row:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px var(--s-3) 8px;
@@ -221,7 +221,7 @@
     radial-gradient(28% 6% at 50% 66%,rgb(255 214 140 / .26),rgb(255 214 140 / 0))}
 .mk-onthul__pop{position:relative;display:block;max-inline-size:100%;opacity:0;transform:translateY(18px) scale(.96)}
 .mk-onthul__tekst{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--s-2);opacity:0;transform:translateY(12px)}
-.mk-onthul__boven{font-size:var(--t-s);letter-spacing:.16em;text-transform:uppercase;color:var(--messing-tekst);font-weight:var(--g-half)}
+.mk-onthul__boven{font-size:var(--t-s);letter-spacing:.01em;text-transform:none;color:var(--messing-tekst);font-weight:var(--g-half)}
 .mk-onthul__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);color:#f6f1e2;text-shadow:0 4px 24px rgb(0 0 0 / .7);
   overflow-wrap:anywhere}
 .mk-onthul__zin{color:#c4cbc6}

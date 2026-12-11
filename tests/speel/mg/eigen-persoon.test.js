@@ -351,7 +351,7 @@ test('Chromium: magenta geeft een ander blad, zonder wijziging uit de opslag; vo
       await p; duur.klaar = performance.now() - t0;
       return { s0, s1: P.spriteOpslag.stats(), duur };
     });
-    console.log(`# vooraf route: blad in ${(v.s1.msBouwen - v.s0.msBouwen).toFixed(0)} ms bouwtijd (wand, browser), klaar na ${v.duur.klaar.toFixed(0)} ms in stukjes`);
+    console.log(`# vooraf route: ${v.s1.uitSchijf > v.s0.uitSchijf ? 'uit IndexedDB' : `gebouwd in ${(v.s1.msBouwen - v.s0.msBouwen).toFixed(0)} ms (wand, browser)`}, klaar na ${v.duur.klaar.toFixed(0)} ms in stukjes`);
     assert.equal(v.s1.vooraf, v.s0.vooraf + 1);
     assert.ok(v.duur.start < 16, `vooraf blokkeert ${v.duur.start} ms`);
     await H.start(page, 'route', { zaad: 3, oefen: true });

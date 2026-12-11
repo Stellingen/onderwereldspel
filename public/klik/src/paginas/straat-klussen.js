@@ -537,7 +537,7 @@
   function geraamte() {
     const t = TX();
     return h`<div class="klussen">
-      <header class="paginakop"><div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+      <header class="paginakop kopbeeld kopbeeld--klussen">${OW.kopbeeld ? OW.kopbeeld.doek(3) : ''}<div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
       <div data-vak="klus-tip"></div>
       <div class="klus-indeling">
         <div class="klus-hoofd krimp">
@@ -560,6 +560,7 @@
       pagina.venster = null;
       pagina.lijstVersie++;
       OW.morph(root, geraamte().html);
+      OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); });
       laadMg();
       // klusnummer en de wachttijden van de server; tot het antwoord er is, tekent alles met wat T al weet
       OW.api.get('/api/klus').then(r => {

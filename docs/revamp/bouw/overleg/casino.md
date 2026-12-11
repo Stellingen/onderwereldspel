@@ -123,7 +123,9 @@ In `lobby.js` alleen de twee schermen van de ingang: `eersteBezoekHtml()` en `di
 **Pagina's** (staan in de bundel `klik`, net als lobby.js, omdat de router een pad bij het opstarten moet kennen; de inhoud
 wacht op `C.laad()` zoals de lobby): `/game/casino/grenzen` (grenzen, pauze, voor altijd uit), `/game/casino/stats`
 (statistieken en geschiedenis), `/game/casino/eerlijk` (zaden, narekenen; `?ronde=<id>` opent die ronde), `/game/casino/kaart`
-(kaart, stempels, uitdagingen). Bundel `casino-eerlijk` = `gedeeld/casino/rng.js` en `poker.js`, laadt via `C.laad('eerlijk')`.
+(kaart, stempels, uitdagingen). Bundel `casino-eerlijk` = `gedeeld/casino/rng.js`, `poker.js` en alle motoren `v1.js`, laadt via
+`C.laad('eerlijk')` (narekenen werkt zo ook voor een spel waarvan de spelbundel nog niet bestaat). In `bundels.json` staan mijn vier
+bestanden in `klik` na lobby.js; verder heb ik daar niets veranderd.
 
 **Wat anderen kunnen gebruiken**
 - `C.grenzen.zin(fout)`: maakt van een foutcode van de server (`pauze`, `uit`, `speeltijd`, `dagverlies_vol`, `limiet`, …) een
@@ -143,3 +145,12 @@ wacht op `C.laad()` zoals de lobby): `/game/casino/grenzen` (grenzen, pauze, voo
    keuze per dag (`C.uitdagingen.LIJST`, `kies(dag)`); graag naar `gedeeld/casino/` en een route `POST /api/casino/uitdaging`
    {id} die de beloning boekt. (c) eigen grens "inzet" is per ronde (ontwerp 07 §7); de opdracht noemde inzet per dag. Ik volg
    de server en het ontwerp.
+
+**Stand 12 dec (M4-05/06/07)**: af en getest op eigen server (poort 4545, `ow_m405_dev`): grenzen 6, stats 2, eerlijk 3, kaart 3
+tests groen. Schermafdrukken `casino-{grenzen,stats,eerlijk,kaart}-390-nacht.png`. Let op voor iedereen met speltests: in OW_DEV kan
+de css-hash van de bundel `casino` midden in een test wisselen als iemand css bewaart; de browser krijgt dan een 404 met
+MIME text/plain en geen casinostijl. Mijn tests laden dan opnieuw (`metStijl`).
+- *Aan M4-03*: de rijen met `data-nav` in je ⋯-menu ("Je grenzen", "Ander spel") sluiten het venster niet bij het navigeren. Ik sluit
+  nu elk `dialog.blad--casino` bij een klik op een `a[data-nav]` erin (stats.js); haal dat weg zodra kern.js het zelf doet.
+- Open (server, M4-02): stats-route, uitdagingen boeken, en `uit_sinds` in `/api/casino/speler` (dan kan het scherm de datum noemen
+  waarop weer aanzetten via hulp kan).

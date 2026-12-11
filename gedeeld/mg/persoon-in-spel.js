@@ -53,6 +53,7 @@
       straks: ['lopen', 'sluipen', 'bukken'] },
     oefen: { jij: { rijen: ['zij', 'staan'], hoogte: 196 }, doek: D, H: [192, 320] },
     opdracht: { jij: { rijen: ['achter', 'staan'], hoogte: 200 }, doek: D, H: [160, 256] },
+    slag: { jij: { rijen: ['zij', 'staan'], hoogte: 180 }, doek: D, H: [192, 320] },
     verhoor: { jij: { rijen: ['zij', 'staan'], hoogte: 440 }, doek: D, H: [192, 320], buste: true, anderen: ['agent buste'], straks: ['borst'] }
   };
   // Alle rijen die een spel vraagt (nu en straks), voor de test op de rijnamen.

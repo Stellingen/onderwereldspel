@@ -111,7 +111,7 @@
 .uit-bedekt{display:flex;gap:6px;align-items:center;font-size:var(--t-s);color:var(--let-op);margin:0}
 
 .uit-zinnen{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.uit-zinnen__kop{font-size:var(--t-xs);line-height:var(--l-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--tekst-3);font-weight:var(--g-half);margin:var(--s-1) 0 0}
+.uit-zinnen__kop{font-size:var(--t-xs);line-height:var(--l-xs);text-transform:none;letter-spacing:.01em;color:var(--tekst-3);font-weight:var(--g-half);margin:var(--s-1) 0 0}
 .uit-zinnen__lijst,.uit-verschil__lijst,.uit-uit__lijst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
 .uit-zinnen__lijst li{display:flex;gap:6px;align-items:flex-start;font-size:var(--t-s);line-height:var(--l-s)}
 .uit-zinnen__lijst .ico{margin-block-start:3px;flex:none}

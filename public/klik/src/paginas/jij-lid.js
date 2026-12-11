@@ -276,7 +276,7 @@
     const t = TX(), R = L(), K = t.kaart;
     const extra = { plekken: R.stadPlekken.hr - R.stadPlekken.vip, missies: R.verhaalMissies.hr - R.verhaalMissies.vip, klussen: R.stadKlussen.hr - R.stadKlussen.vip };
     return h`<div class="stapel stapel--ruim lid">
-      <header class="paginakop"><div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+      <header class="paginakop kopbeeld kopbeeld--lid">${OW.kopbeeld ? OW.kopbeeld.doek(67) : ''}<div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
       <section class="kaart lid-stand" aria-label="${t.stand.kop}" data-vak="lid-stand"></section>
       <section class="menukaart" aria-labelledby="mk-t" data-vak="lid-kaart"></section>
       <p class="lid-onder">${K.onder(extra.plekken, extra.missies, extra.klussen, euro(R.prijs.verschilMaand))}</p>
@@ -309,7 +309,7 @@
     bouw(root, p) {
       st.code = { waarde: '', fout: null, rev: 0 };
       laad();
-      p.vak(root, () => !!TX(), () => (TX() ? geraamte() : ''));
+      p.vak(root, () => !!TX(), () => { if (!TX()) return ''; OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); }); return geraamte(); });
       const T = () => w.T || {};
       p.vak('lid-stand', () => [!!TX(), st.rev, T().tier, T().tier_tot], () => (TX() ? standHtml() : ''));
       p.vak('lid-kaart', () => [!!TX(), st.rev, T().tier, T().tier_tot, st.mailBezig, breed()], () => (TX() ? kaartHtml() : ''));

@@ -234,8 +234,9 @@
       p.vak(root, () => !!TX(), () => {
         const t = TX();
         if (!t) return '';
+        OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); });
         return h`<div class="stapel stapel--ruim trainen">
-          <header class="paginakop"><div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}Jij</a><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+          <header class="paginakop kopbeeld kopbeeld--trainen">${OW.kopbeeld ? OW.kopbeeld.doek(29) : ''}<div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}Jij</a><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
           <div class="kolommen">
             <div class="stapel">
               <div data-vak="tr-zh"></div>

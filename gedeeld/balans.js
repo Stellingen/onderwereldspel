@@ -1,0 +1,72 @@
+/*
+ * gedeeld/balans.js (pakket M2-25)
+ * De doelen van de balanspoort (`npm run sim -- --streng`): wat de simulatie over het hele klikspel moet halen.
+ * Alleen getallen die nergens anders staan; de rest leest de poort waar het staat (tempo uit gedeeld/regels/rangen.js en
+ * FEITEN §2, het plafond op bijverdiensten uit gedeeld/data/doelen.js G.PLAFOND_DEEL).
+ *
+ * Bronnen: ontwerp 01 §3 (tempo, test 4), §2.1 (bijverdiensten ≤ 15%), §12.2 (vermogen per dag, de geldband), §0.10 en
+ * besluit C (leden kopen tempo, geen kans of buit), besluit groepseigenaar (tolerantie 3%), BOUWPLAN M2-25.
+ * Een getal hier veranderen: FEITEN §12b en dit bestand in dezelfde commit, met de poort groen.
+ *
+ * Draait in Node (CommonJS) en in de browser (OW.balans). Geen DOM. Niet in een bundel: alleen de poort leest het.
+ */
+(function (wortel, maak) {
+  'use strict';
+  var mod = maak();
+  if (typeof module === 'object' && module && module.exports) module.exports = mod;
+  else {
+    wortel.OW = wortel.OW || {};
+    wortel.OW.balans = mod;
+  }
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+  function vries(o) {
+    Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') vries(o[k]); });
+    return Object.freeze(o);
+  }
+
+  var B = {
+    // Leden halen per energiepunt hooguit zoveel meer buit dan een gratis speler van hetzelfde type (deel van gratis).
+    // Meer is gekochte buit (besluit C); de marge dekt het tempo-effect van de kortere wachttijd (besluit groepseigenaar).
+    TOLERANTIE: 0.03,
+
+    // Geen bron behalve klussen levert in een fase meer dan dit deel van het bruto inkomen (anders maakt hij de rest
+    // overbodig). Klussen zelf: minstens KLUS_MIN, zodat de kern van het spel de kern blijft. Fasen als 01 §12.1.
+    AANDEEL_MAX: 0.40,
+    KLUS_MIN: 0.40,
+    FASEN: [
+      { id: 'begin', naam: 'begin (rang 0 tot 5)', van: 0, tot: 5 },
+      { id: 'midden', naam: 'midden (rang 6 tot 13)', van: 6, tot: 13 },
+      { id: 'laat', naam: 'laat (rang 14 tot 19)', van: 14, tot: 19 }
+    ],
+
+    // Dag van Peetvader per spelerstype. `gewoon` is de speler van FEITEN §2 (5 keer per dag de tank leeg, ±1 uur):
+    // gratis dag 80 tot 90 (FEITEN 85), VIP en High roller als verhouding tot gratis (01 test 4: 18% en 31% sneller).
+    // `gelegenheid` (20 minuten, 2 keer per dag): 01 §3 "af en toe (2 keer per dag): Peetvader dag 134 (HR 104)".
+    // `fanatiek` (4 uur, alles perfect): sneller, maar hooguit 25% sneller dan de gewone speler van hetzelfde lidmaatschap
+    // (01 §3: "kijken loont nauwelijks meer"; wat overblijft is beter spelen, opkikkers en de bijbronnen).
+    TEMPO: {
+      gewoon: { gratis: [80, 90], vip: [1.15, 1.30], hr: [1.35, 1.55] },
+      gelegenheid: { gratis: [115, 155], vip: [1.10, 1.35], hr: [1.20, 1.60] },
+      fanatiek: { sneller: [1.00, 1.25], vip: [1.10, 1.35], hr: [1.20, 1.60] }
+    },
+
+    // De geldband (01 §12.2): vermogen = zwart + wit + bank en beleggen + panden + 60% van wat in zaken zit, in euro, voor
+    // de gewone speler. De poort toetst dat de geldhoeveelheid niet harder groeit dan RUIMTE × de band (gewone speler) en
+    // RUIMTE_FANATIEK × de band (fanatiekeling). Lager mag; dat staat als informatie in het rapport.
+    VERMOGEN: {
+      dagen: [7, 30, 60, 84, 180, 365, 730],
+      gratis: [0.1e6, 2.9e6, 18e6, 38e6, 142e6, 269e6, 330e6],
+      vip: [0.2e6, 4.9e6, 27e6, 57e6, 175e6, 307e6, 366e6],
+      hr: [0.3e6, 7.3e6, 38e6, 76e6, 207e6, 343e6, 402e6]
+    },
+    RUIMTE: 1.25,
+    RUIMTE_FANATIEK: 2.0,
+
+    // Een geldlus (heen en weer handelen, kopen en verkopen, lenen en sparen, witwassen in een kring) levert per ronde
+    // hooguit dit op (deel van de inleg). Positief is een fout; 0 mag (geld terug binnen de bedenktijd).
+    // Geen enkele weg van zwart naar wit kost minder dan 12%: dat getal staat in gedeeld/grenzen.js (WITWAS_MAX_DEEL).
+    LUS_MAX: 0
+  };
+  return vries(B);
+});

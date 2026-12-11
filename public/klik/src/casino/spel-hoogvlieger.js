@@ -74,7 +74,7 @@
     let knal = null;                       // knalpunt na afloop (honderdsten)
     let doel = Number.isSafeInteger(vk.doel) && vk.doel >= H().minUit && vk.doel <= H().maxDoel ? vk.doel : H().standaardDoel;
     let inzet = Number.isSafeInteger(vk.inzet) ? vk.inzet : 0;
-    let laatsteStart = 0;
+    let laatsteStart = -1e9;
     const strook = Array.isArray(vk.knal) ? vk.knal.filter(Number.isSafeInteger).slice(0, 20) : [];
     let gestopt = false;
     let remTimer = 0;
@@ -446,7 +446,7 @@
       laatsteStart = tStuur;
       const r = await schil.ronde({ inzet, keuze: { doel, rtt: rttP90() } });
       const tAntw = w.performance.now();
-      if (!r) { fase = 'rust'; schil.toonSaldo(null); laatsteStart = 0; tekenBalk(); stil(); return; }
+      if (!r) { fase = 'rust'; schil.toonSaldo(null); laatsteStart = -1e9; tekenBalk(); stil(); return; }
       RTT.push(tAntw - tStuur);
       if (r.spel !== 'hoogvlieger') return;
       toon(r, { nieuw: true, tAntw });

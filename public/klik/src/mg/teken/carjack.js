@@ -102,7 +102,7 @@
       g.fillStyle = '#1A2129'; g.fillRect(8, 186, 150, VLOER - 186);
       g.fillStyle = D.lin(g, 0, 210, 0, 330, ['#F7DFA4', '#E2B467']); g.fillRect(20, 214, 126, 96);
       g.fillStyle = '#7B5A2E'; g.fillRect(20, 286, 126, 24);                        // toonbank
-      g.fillStyle = '#C8202F'; g.fillRect(8, 186, 150, 16); g.fillStyle = '#FFF'; g.font = `700 11px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SHOP 24/7', 83, 194);
+      g.fillStyle = '#C8202F'; g.fillRect(8, 186, 150, 16); g.fillStyle = '#FFF'; g.font = `700 11px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Shop 24/7', 83, 194);
       g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(20, 300); g.lineTo(70, 214); g.lineTo(90, 214); g.lineTo(30, 310); g.fill();
       g.fillStyle = '#1D2229'; g.fillRect(0, 112, B, 22);
       g.fillStyle = '#FF7A1A'; g.fillRect(0, 132, B, 4);
@@ -380,7 +380,7 @@
   }
 
   // ---------------------------------------------------------------- de spellen registreren
-  const TITEL = { tank: 'Tankstation', bezorger: 'Bezorger', licht: 'Stoplicht', garage: 'Garage', tik: 'Valse aanrijding', oprit: 'Oprit bij nacht' };
+  const TITEL = { tank: 'Pomp', bezorger: 'Bezorger', licht: 'Stoplicht', garage: 'Garage', tik: 'Tikje', oprit: 'Oprit' };
   const UITLEG = {
     tank: 'Hij rekent af en de sleutel zit erin. Sluip een stap dichterbij zodra hij zich omdraait. Te vroeg en hij ziet je.',
     bezorger: 'De motor draait, hij rent de trap op. Tik wat oplicht voor hij weer beneden is: portier, contact, handrem.',

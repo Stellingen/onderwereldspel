@@ -10,7 +10,7 @@
 .lid-stand__beeld{flex:none;inline-size:52px;display:grid;place-items:end center;block-size:72px}
 .lid-stand__beeld .beker{inline-size:52px;block-size:auto}
 .lid-stand__tekst{flex:1;min-inline-size:0}
-.lid-stand__boven{font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--tekst-2);font-weight:var(--g-half)}
+.lid-stand__boven{font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.01em;text-transform:none;color:var(--tekst-2);font-weight:var(--g-half)}
 .lid-stand__hoofd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3)}
 .lid-stand__hoofd b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
 .lid-stand__fout{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);color:var(--let-op);font-size:var(--t-s)}
@@ -101,7 +101,7 @@
 .maat__meer-pijl{transition:transform var(--d-mid) var(--e-std)}
 .maat__meer[open] .maat__meer-pijl{transform:rotate(180deg)}
 .maat__groepen{display:flex;flex-direction:column;gap:var(--s-4);padding-block-start:var(--s-3)}
-.maat__groep h4{display:flex;align-items:center;gap:var(--s-2);font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.12em;text-transform:uppercase;
+.maat__groep h4{display:flex;align-items:center;gap:var(--s-2);font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.01em;text-transform:none;
   color:var(--mk-goud);font-weight:var(--g-half);margin-block-end:6px}
 .maat__groep h4::after{content:"";flex:1;border-block-end:1px dotted var(--mk-goud-zacht)}
 .maat__groep ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -202,7 +202,7 @@
   filter:drop-shadow(0 10px 8px rgb(0 0 0 / .5))}
 .profiel__naam{/* beeld: tekst op het donkere beeld, in Nacht en Dag */position:absolute;z-index:var(--stapel-boven);inset-inline-start:0;inset-block-start:0;
   padding:var(--s-4);color:#F3F1EA;max-inline-size:60%;display:flex;flex-direction:column;gap:4px}
-.profiel__boven{/* beeld */font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.1em;text-transform:uppercase;color:#D9C18A;font-weight:var(--g-half)}
+.profiel__boven{/* beeld */font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.01em;text-transform:none;color:#D9C18A;font-weight:var(--g-half)}
 .profiel__straatnaam{/* beeld */font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F3F1EA;overflow-wrap:anywhere;
   text-shadow:0 2px 8px rgb(0 0 0 / .6)}
 .profiel__chips{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:var(--s-1)}

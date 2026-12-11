@@ -375,7 +375,7 @@
       }
       pips(g, st);
       g.fillStyle = K.tekst; g.font = `700 14px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(`${Math.round(rit.v * 3.6)} km/u`, B - 51, 25);
+      g.fillText(`${Math.round(rit.v * 3.6)} km/u`, B - 51, 25);   // tekst-check: uitzondering u-vorm km/u is de eenheid, geen aanspreekvorm
       void a; void D;
     },
     hud(spel) {

@@ -75,11 +75,11 @@
     g.fillStyle = '#151A1E'; g.fillRect(rx - 4, ry - 4, rb + 8, 4); g.fillRect(rx - 4, ry + rh, rb + 8, 5);
     // tl-buizen
     for (const lx of [80, 200]) {
-      g.fillStyle = '#2A3036'; g.fillRect(lx - 40, KOP + 6, 80, 6);
-      g.fillStyle = '#EAF4F0'; g.fillRect(lx - 36, KOP + 12, 72, 3);
+      g.fillStyle = '#2A3036'; g.fillRect(lx - 40, KOP + 18, 80, 6);
+      g.fillStyle = '#EAF4F0'; g.fillRect(lx - 36, KOP + 24, 72, 3);
       g.save(); g.globalCompositeOperation = 'lighter';
-      g.fillStyle = D.lin(g, lx, KOP + 14, lx, VLOER, [[0, 'rgba(220,240,235,0.14)'], [1, 'rgba(220,240,235,0.01)']]);
-      g.beginPath(); g.moveTo(lx - 36, KOP + 14); g.lineTo(lx + 36, KOP + 14); g.lineTo(lx + 110, VLOER); g.lineTo(lx - 110, VLOER); g.closePath(); g.fill();
+      g.fillStyle = D.lin(g, lx, KOP + 26, lx, VLOER, [[0, 'rgba(220,240,235,0.14)'], [1, 'rgba(220,240,235,0.01)']]);
+      g.beginPath(); g.moveTo(lx - 36, KOP + 26); g.lineTo(lx + 36, KOP + 26); g.lineTo(lx + 110, VLOER); g.lineTo(lx - 110, VLOER); g.closePath(); g.fill();
       g.restore();
     }
     // vloer
@@ -198,14 +198,14 @@
         const x = WAS.stuk.x + (m.x + m.b / 2 - WAS.stuk.x) * f, y = WAS.stuk.y + (m.y + 40 - WAS.stuk.y) * f - Math.sin(f * Math.PI) * 50;
         kleding(g, uit.stuk, Math.round(x), Math.round(y), 1.1 - f * 0.5, uit.stuk.draai + f * 90);
       }
-      tijdbalk(g, 100, KOP + 20, 160, tk.spel.rest(t));
+      tijdbalk(g, 100, KOP + 6, 160, tk.spel.rest(t));
       if (alleen) g.restore();
     },
     beweegt(st, t) { const l = st.laatste; return st.fase === 'vraag' || (l && l.soort !== 'wacht' && t - l.t < WAS.VLIEG + 20); }
   };
 
   // =================================================================================================== keuken
-  const KEUK = { lepel: 180, aanrecht: 360, baan: 190, jij: { x: 56, h: 172 } };
+  const KEUK = { lepel: 180, aanrecht: 404, baan: 190, jij: { x: 58, h: 184 } };
   function keukToneel(g) {
     ruimte(g, '#2E3A36');
     // planken met pannen
@@ -215,6 +215,10 @@
     blok(g, KEUK.lepel - 56, KEUK.aanrecht - 140, 112, 70, STAAL, 3);
     g.fillStyle = '#5A3A22'; g.fillRect(KEUK.lepel - 48, KEUK.aanrecht - 140, 96, 10);
     MG.decor.gloed(g, KEUK.lepel, KEUK.aanrecht - 150, 50, '#FFE8B0', 0.12);
+    // stapel lege bladen rechts en een gamel links
+    for (let i = 0; i < 5; i++) { g.fillStyle = i % 2 ? '#5E6A74' : '#8C98A2'; g.fillRect(272, KEUK.aanrecht - 8 - i * 5, 78, 4); }
+    blok(g, 12, KEUK.aanrecht - 44, 64, 44, STAAL, 2);
+    g.fillStyle = '#A88A3A'; g.fillRect(16, KEUK.aanrecht - 42, 52, 6);
     for (let i = 0; i < 3; i++) { g.strokeStyle = 'rgba(230,230,230,0.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(KEUK.lepel - 20 + i * 20, KEUK.aanrecht - 150); g.quadraticCurveTo(KEUK.lepel - 30 + i * 20, KEUK.aanrecht - 180, KEUK.lepel - 16 + i * 20, KEUK.aanrecht - 200); g.stroke(); }
   }
   function keukVoor(g) {
@@ -250,7 +254,7 @@
       for (let i = 0; i < st.treffers; i++) { g.fillStyle = '#E8E4DA'; g.beginPath(); g.ellipse(40 + i * 40, 560, 16, 6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = K.geld; g.fillRect(36 + i * 40, 552, 8, 4); }
     },
     beweeg(g, tk, st, t, alleen) {
-      if (alleen) strook(g, tk, 0, KEUK.aanrecht - 120, B, VLOER - KEUK.aanrecht + 120);
+      if (alleen) strook(g, tk, 0, KEUK.aanrecht - 140, B, VLOER - KEUK.aanrecht + 140);
       const l = st.laatste, uit = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
       if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', KEUK.jij.x, VLOER - 10, KEUK.jij.h);
       // het blad
@@ -264,9 +268,12 @@
       // de pollepel: zakt bij een druk even naar het blad
       const dip = uit && t - uit.t < 220 ? Math.sin((t - uit.t) / 220 * Math.PI) * 34 : 0;
       const ly = KEUK.aanrecht - 76 + dip;
-      g.fillStyle = STAAL.s; g.fillRect(KEUK.lepel + 14, ly - 60, 5, 60);
-      g.fillStyle = STAAL.b; g.beginPath(); g.ellipse(KEUK.lepel, ly, 18, 9, 0, 0, Math.PI); g.fill();
-      g.fillStyle = STAAL.l; g.fillRect(KEUK.lepel - 18, ly - 1, 36, 2);
+      g.fillStyle = STAAL.d; g.fillRect(KEUK.lepel + 20, ly - 74, 7, 74);
+      g.fillStyle = STAAL.l; g.fillRect(KEUK.lepel + 20, ly - 74, 2, 74);
+      g.fillStyle = STAAL.s; g.beginPath(); g.ellipse(KEUK.lepel, ly, 27, 14, 0, 0, Math.PI); g.fill();
+      g.fillStyle = STAAL.b; g.beginPath(); g.ellipse(KEUK.lepel - 3, ly + 1, 20, 9, 0, 0, Math.PI); g.fill();
+      g.fillStyle = STAAL.l; g.fillRect(KEUK.lepel - 27, ly - 1, 54, 3);
+      if (st.fase === 'ronde') { g.fillStyle = SCHEP[st.gerecht] || '#A88A3A'; g.beginPath(); g.ellipse(KEUK.lepel, ly + 2, 18, 5, 0, 0, Math.PI * 2); g.fill(); }
       g.drawImage(tk.laag('voor'), 0, 0, B, H);
       if (alleen) g.restore();
     },
@@ -290,12 +297,13 @@
   }
   function plaat(g, x, tekens, uitslagen) {
     const y = PERS.plaat - 14;
-    g.fillStyle = '#E9C83A'; rr(g, x - 70, y, 140, 24, 3); g.fill();
-    g.strokeStyle = '#1A1A1A'; g.lineWidth = 2; rr(g, x - 68, y + 2, 136, 20, 2); g.stroke();
+    const pb = tekens.length * 15 + 24;
+    g.fillStyle = '#E9C83A'; rr(g, x - pb / 2, y, pb, 24, 3); g.fill();
+    g.strokeStyle = '#1A1A1A'; g.lineWidth = 2; rr(g, x - pb / 2 + 2, y + 2, pb - 4, 20, 2); g.stroke();
     for (let i = 0; i < tekens.length; i++) {
       const u = uitslagen[i];
       const kl = !u ? 'rgba(0,0,0,0.15)' : goed(u) ? '#121212' : '#A8322C';
-      g.save(); g.translate(x - 54 + i * 15, y + 13); if (u && !goed(u)) g.rotate(-0.35);
+      g.save(); g.translate(x - (tekens.length - 1) * 7.5 + i * 15, y + 13); if (u && !goed(u)) g.rotate(-0.35);
       tekst(g, tekens[i] === ' ' ? '·' : tekens[i], 0, 0, 15, kl, 800);
       g.restore();
     }
@@ -310,6 +318,7 @@
       plakOnder(g, tk);
       this.beweeg(g, tk, st, t);
       plakKop(g, tk); pips(g, st);
+      tekst(g, `${st.treffers} scherpe letters`, B / 2, 570, 14, st.treffers ? K.geld : K.tekst2, 600);
     },
     beweeg(g, tk, st, t, alleen) {
       if (alleen) strook(g, tk, 0, KOP + 80, B, VLOER - KOP - 80 + 40);
@@ -422,7 +431,7 @@
     },
     beweeg(g, tk, st, t) {
       const rest = st.fase === 'kijk' ? Math.max(0, (st.kijkEind - t) / st.toon) : tk.spel.rest(t);
-      tijdbalk(g, 100, KOP + 20, 160, rest);
+      tijdbalk(g, 100, KOP + 6, 160, rest);
     },
     beweegt(st) { return st.fase === 'vraag' || st.fase === 'kijk'; },
     alleenBalk: true

@@ -190,10 +190,13 @@
       + '<rect x="-60" y="-70" width="120" height="20" rx="8" fill="#C8262E"/></g>';
     s += automaat(560) + automaat(1060);
     // lopende band met snoep
-    s += '<rect x="0" y="800" width="1600" height="60" fill="#2A1A24"/><rect x="0" y="796" width="1600" height="10" fill="#8A7A90"/><rect x="0" y="856" width="1600" height="200" fill="#1A0A16"/>';
-    for (let i = 0; i < 32; i++) s += `<circle cx="${25 + i * 50}" cy="830" r="16" fill="#3A2434"/>`;
+    // vloer met tegels, lopende band onderin met snoep
+    s += '<rect x="0" y="760" width="1600" height="240" fill="#3A1238"/>';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 20; c++) if ((r + c) % 2) s += `<rect x="${c * 80}" y="${760 + r * 40}" width="80" height="40" fill="#4E1A4A"/>`;
+    s += '<rect x="0" y="900" width="1600" height="56" fill="#2A1A24"/><rect x="0" y="896" width="1600" height="10" fill="#8A7A90"/><rect x="0" y="952" width="1600" height="60" fill="#1A0A16"/>';
+    for (let i = 0; i < 32; i++) s += `<circle cx="${25 + i * 50}" cy="928" r="15" fill="#3A2434"/>`;
     const kl = ['#FF7FB8', '#7FD0FF', '#9CF08A', '#F6D27A', '#C9A6FF', '#FF8A6B'];
-    for (let i = 0; i < 26; i++) s += `<circle cx="${30 + i * 62}" cy="${776 - (i % 3) * 6}" r="${14 + (i % 3) * 3}" fill="${kl[i % 6]}"/><circle cx="${25 + i * 62}" cy="${770 - (i % 3) * 6}" r="4" fill="#FFFFFF" opacity=".7"/>`;
+    for (let i = 0; i < 26; i++) s += `<circle cx="${30 + i * 62}" cy="${876 - (i % 3) * 6}" r="${14 + (i % 3) * 3}" fill="${kl[i % 6]}"/><circle cx="${25 + i * 62}" cy="${870 - (i % 3) * 6}" r="4" fill="#FFFFFF" opacity=".7"/>`;
     s += '</svg>';
     return s;
   }
