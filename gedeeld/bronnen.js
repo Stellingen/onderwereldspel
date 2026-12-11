@@ -59,7 +59,7 @@
     // witwassen
     'witwas_in', 'witwas_uit',
     // bezit
-    'winkel_koop', 'winkel_verkoop', 'zaak_koop', 'zaak_verkoop', 'zaak_bouw', 'zaak_kas', 'pand_koop', 'pand_verkoop',
+    'winkel_koop', 'winkel_verkoop', 'uiterlijk', 'achtergrond', 'zaak_koop', 'zaak_verkoop', 'zaak_bouw', 'zaak_kas', 'pand_koop', 'pand_verkoop',
     'huur', 'auto_koop', 'auto_verkoop', 'heler', 'woning_koop', 'woning_verkoop', 'reis',
     // belasting en onderhoud
     'belasting', 'belasting_vermogen', 'onderhoud',

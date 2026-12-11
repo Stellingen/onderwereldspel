@@ -24,7 +24,7 @@
   const WEG_X = (B - 3 * STROOK) / 2;             // linkerrand van de weg
   const STROOK_X = [0, 1, 2].map(i => WEG_X + STROOK * (i + 0.5));
   const AUTO_L = 4.5 * M, AUTO_B = 1.8 * M;       // 99 bij 40
-  const CAR_Y = 452;                              // midden van jouw auto
+  const CAR_Y = 404;                              // midden van jouw auto
   const SPAWN_Y = -70;                            // hier komt een hindernis in beeld (midden van de auto, boven de rand)
   const AAN_Y = CAR_Y - AUTO_L - 6;               // midden van de hindernis op het moment van de doorkomst
   const KNOP_Y = 588;
@@ -76,7 +76,8 @@
     for (const y of [60, 380, 60 + 640, 380 - 640, 220 + 640, 220]) {
       for (const [x, kant] of [[WEG_X - 14, 1], [WEG_X + 3 * STROOK + 14, -1]]) {
         const yy = kant > 0 ? y : y + 160;
-        g.save(); g.translate(x + kant * 38, yy); g.scale(1, 0.85); D.gloed(g, 0, 0, 96, '#FFD88A', 0.32); g.restore();
+        g.save(); g.translate(x + kant * 44, yy); g.scale(1, 0.8); D.gloed(g, 0, 0, 128, '#FFC870', 0.42); g.restore();
+        D.weerschijn(g, x + kant * 60, yy - 30, 70, { kleur: '#FFC870', b: 22 });
         g.fillStyle = '#2C3A36'; g.fillRect(x - 2, yy - 2, 4, 4);
         g.strokeStyle = '#2C3A36'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + kant * 22, yy); g.stroke();
         g.fillStyle = '#FFF2C8'; g.fillRect(x + kant * 22 - 3, yy - 3, 6, 6);
@@ -351,8 +352,8 @@
 
       // ---- de politie achter je, dichterbij bij elke misser; zwaailichten om en om
       const doel = Math.max(0, st.gemist), vorig = Math.max(0, st.gemist - (l && !goed(l.soort) ? 1 : 0));
-      const gat = (186 - 30 * vorig) + ((186 - 30 * doel) - (186 - 30 * vorig)) * zachtIn(leeftijd / 500);
-      const xPol = xOp(spel, t - 260, 0.8), yPol = CAR_Y + Math.max(118, gat);
+      const gat = (150 - 22 * vorig) + ((150 - 22 * doel) - (150 - 22 * vorig)) * zachtIn(leeftijd / 500);
+      const xPol = xOp(spel, t - 260, 0.8), yPol = CAR_Y + Math.max(108, gat);
       autoCel(CEL_POLITIE, xPol, yPol);
       const fase = Math.floor(t / 130) % 2;
       g.globalAlpha = 0.95; cel(fase ? CEL_BLAUW : CEL_ROOD, xPol - 30 - (fase ? 8 : -8), yPol - 10, 60, 60);

@@ -93,33 +93,40 @@ function reken(k, sp, inv, worp) {
     o.kledingXp = Math.max(0, (kl.xp || 0) / 100);
     o.kledingHeat = Math.max(0, (kl.heat || 0) / 100);
   }
+  // achtergrond (06 §7, D58): kans in K.kans; buit, XP en hitte buiten het kledingplafond als factor op de uitkomst;
+  // regels op pakkans, schade en boete. Ook hier geen lidmaatschap.
+  const ag = sp.achtergrond || null;
+  const agE = (ag && ag.eff) || {}, agR = (ag && ag.regels) || {};
+  if (ag) o.achtergrond = agE.kans || 0;
   const kans = K.kans(o);
   const gelukt = K.gelukt(o, worp());
   o.gelukt = gelukt;
   o.uitgerust = !!sp.uitgerust;
   const uit = {
-    kansVoor: K.kansVoor(o), kans, gelukt, buit: 0, xp: Math.round(K.xp(o)), hitte: K.hitte(o),
+    kansVoor: K.kansVoor(o), kans, gelukt, buit: 0, xp: Math.round(K.xp(o) * (1 + (agE.xp || 0) / 100)),
+    hitte: K.hitte(o) * (1 - (agE.heat || 0) / 100),
     opgepakt: false, straf: 0, boete: 0, aangifte: 0, weggestuurd: false, schade: 0, fiod: 0
   };
   if (gelukt) {
-    uit.buit = K.buit(o, worp());
+    uit.buit = Math.max(0, Math.round(K.buit(o, worp()) * (1 + (agE.buit || 0) / 100)));
     if (k.fiod) uit.fiod = J.J.FIOD_GELUKT;
     return uit;
   }
   // mislukt: het gevolg van de soort (01 §6.1, §7.1, §7.2). De zachte start (tot klus 10) zit in K.pakkans en K.boete.
   const sterren = R.sterren(o.hitte);
-  const pak = J.pakkans(K.pakkans(o), sterren);
+  const pak = J.pakkans(K.pakkans(o) * (1 + (agR.pakkans || 0)), sterren);
   if (pak > 0 && worp() < pak) {
     uit.opgepakt = true;
     uit.straf = J.straf(k.cel, sterren);
   }
   const b = K.boete(o);
+  if (agR.boete && k.soort === 'fraude') b.bedrag = Math.round(b.bedrag * (1 + agR.boete));
   if (b.bedrag > 0) {
     if (k.aangifte) uit.aangifte = b.bedrag;                    // fraude: aangifte, de boete volgt na 24 uur
     else if (worp() < b.kans) uit.boete = b.bedrag;           // straat rang 0-1: 30% kans op een boete
   }
   if (k.weggestuurd && !uit.boete) uit.weggestuurd = true;     // straat rang 0-1 zonder boete: weggestuurd (wacht ×2)
-  uit.schade = k.gezondheid || 0;                              // geweld: −15 gezondheid
+  uit.schade = k.gezondheid ? Math.max(0, k.gezondheid + (agR.schade || 0)) : 0;   // geweld: −15 gezondheid (bokser −5 minder)
   uit.fiod = k.fiod || 0;                                      // invloed: FIOD +25
   return uit;
 }
@@ -186,7 +193,8 @@ async function afronden(o, st, rij, inv, worp) {
   Object.assign(sp, {
     hitte: st.hitte.w, hp: st.hp.w, klusNr: begin.klusNr || await klusNummer(o.c, id),
     misOpRij: await misOpRij(o.c, id), uitgerust: !!begin.uitgerust,
-    kleding: begin.kast ? begin.kast.eff : null              // vlucht (vl) en verhoor lezen _start.kast later ook
+    kleding: begin.kast ? begin.kast.eff : null,             // vlucht (vl) en verhoor lezen _start.kast later ook
+    achtergrond: begin.achtergrond && begin.achtergrond.actief ? begin.achtergrond : null
   });
   const r = reken(k, sp, inv, worp);
   const ref = rij.id.slice(-12);
@@ -315,12 +323,14 @@ async function start(o, body, worp, overslaan) {
     const sp = await spelerVoor(o.c, id, k, o.tegoed);
     // de kast bij de start (routes/winkel.js): een outfit die korter dan 60 s aan is, telt niet; vastgelegd in het ticket
     const kast = await require('./winkel').kastVoorKlus(o.c, id, o.nu, k.soort);
+    const agrond = await require('./uiterlijk').achtergrondVoorKlus(o.c, id, o.nu, k.soort);
     const klusNr = await klusNummer(o.c, id);
     const mg = { rangKlus: k.rang, rang: sp.rang, sterren: sp.sterren, klusNr, ruim: body.ruim === true };
     const ticket = maakUlid(o.nu);
     const zaad = crypto.randomInt(0, 2 ** 32);
     const begin = { klusNr, uitgerust: n.uitgerust, mg, en: k.en,
-      kast: { eff: kast.eff, uit: kast.uit || null, past: kast.past || 0, telt: !!kast.telt } };
+      kast: { eff: kast.eff, uit: kast.uit || null, past: kast.past || 0, telt: !!kast.telt },
+      achtergrond: { id: agrond.id, actief: agrond.actief, eff: agrond.eff, regels: agrond.regels } };
     await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
       VALUES (?, ?, 'klus', ?, ?, ?, 1, ?, ?, 'open', ?)`,
     [ticket, id, k.id, bronSoort, overslaan ? null : k.spel, zaad, new Date(o.nu), JSON.stringify({ _start: begin })]);
