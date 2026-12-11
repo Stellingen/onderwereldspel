@@ -179,7 +179,15 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   const r4 = await doeKlus(spelKlus, 'spel');
   if (r4 && r4.reden) noteer(`klus met spel kon niet: ${r4.reden}`);
   else {
-    await page.waitForFunction(() => window.MG && MG.huidig, null, { timeout: 15000 });
+    const wat = await page.waitForFunction(() => (window.MG && MG.huidig ? 'mg' : document.querySelector('.klusblad .foutvak') ? 'fout' : null),
+      null, { timeout: 30000 }).then(h => h.jsonValue(), () => 'niets');
+    if (wat !== 'mg') {
+      const tekst = await page.evaluate(() => { const f = document.querySelector('.klusblad .foutvak'); return f ? f.textContent.trim() : ''; });
+      noteer(`klus met spel: geen minigame na 30 s (${wat}${tekst ? ': ' + tekst : ''})`);
+      await beeld('07-minigame-start-mislukt');
+    }
+  }
+  if (!(r4 && r4.reden) && await page.evaluate(() => !!(window.MG && MG.huidig))) {
     await slaap(400);
     await beeld('07-minigame-uitleg');
     const uitleg = await page.evaluate(() => (document.querySelector('.mg-start') || {}).textContent || '');

@@ -11,7 +11,7 @@
  *   oprit     Oprit 's nachts  keuze    Keyless: kies de golf (1 tot 3 of tik) die gelijk is aan het signaal van de sleutel.
  *
  * Alle getallen uit de tabel. Carjacken heeft (nog) geen eigen rijen; elke aanpak leent de stand van een bestaand spel van
- * dezelfde soort: tank → grab, bezorger → lookout, licht → deal, garage → safe, tik → sneak, oprit → talk. Het oordeel gaat
+ * dezelfde soort: tank → grab, bezorger → lookout, licht → deal, garage → safe, tik → sneak, oprit → call. Het oordeel gaat
  * zoals bij die spellen: timing met ctx.oordeel op ev.t (het groene stuk in beeld is precies het venster), reactie op de
  * tijd na het teken met st.reactie, keuze binnen st.antwoord. Rammen loont nooit: een druk vóór het moment is te vroeg, een
  * verkeerd antwoord kost (gokcorrectie van de tabel).
@@ -229,7 +229,7 @@
     licht: { tabel: 'deal', soort: 'timing', acties: DRUK, maak: maakTiming },
     garage: { tabel: 'safe', soort: 'timing', acties: DRUK, maak: maakTiming },
     tik: { tabel: 'sneak', soort: 'timing', acties: DRUK, maak: maakTiming },
-    oprit: { tabel: 'talk', soort: 'keuze', acties: DRIE, maak: maakKeuze }
+    oprit: { tabel: 'call', soort: 'keuze', acties: DRIE, maak: maakKeuze }
   };
   Object.keys(VARIANTEN).forEach(function (k) { VARIANTEN[k].id = 'carjack-' + k; Object.freeze(VARIANTEN[k]); });
 

@@ -8,8 +8,8 @@
  *   - de goede container binnen de antwoordtijd: raak; binnen `vlot` na de vraag: precies;
  *   - een andere container: fout (telt met de gokcorrectie van de tabel);
  *   - niets gekozen voor de tijd op is: mis door de tijd (geen fout).
- * Kiezen terwijl de containers nog schuiven telt niet (melding `wacht`), maar die ronde geeft daarna geen precisiepunten
- * meer: wie raak ramt, wint niets. Een keuze in de pauze tussen twee rondes geeft ook `wacht`.
+ *   - kiezen terwijl de containers nog schuiven: te vroeg, en dat is een fout (rammen loont nooit).
+ * Een keuze tijdens het kijken (deur open of net dicht) of in de pauze tussen twee rondes telt niet en krijgt `wacht`.
  *
  * Alles komt uit de stand van de tabel (ctx.st): rondes, pauze, tempo, wissels, wisselDuur, antwoord (null: geen klok),
  * vlot en opties; de kijktijd (toon) en de tijd van het dichtgaan (verstop) komen uit de tabel zelf (OW.mg.tabel in de
@@ -81,7 +81,7 @@
       einde = D == null ? Infinity : vraag + D;
     }
     zet(pauze);
-    var treffers = 0, precies = 0, fouten = 0, tijd = 0, gerammed = false;
+    var treffers = 0, precies = 0, fouten = 0, tijd = 0;
     var uitslagen = [];
     var laatste = null;
 
@@ -116,30 +116,29 @@
     }
     function volgende(tEind) {
       ronde++;
-      gerammed = false;
       if (ronde >= N) { eindeSpel(); return; }
       zet(tEind + pauze);
     }
-    function uitslag(soort, gekozen, ev, t) {
+    function uitslag(soort, gekozen, ev, t, waarde) {
       var R = rooster[ronde];
       uitslagen[ronde] = soort;
-      laatste = { soort: soort, t: t, fout: 0, id: ev ? ev.id : null, ronde: ronde, gekozen: gekozen, goed: R.eind, rt: t - vraag };
+      laatste = { soort: soort, t: t, fout: waarde || 0, id: ev ? ev.id : null, ronde: ronde, gekozen: gekozen, goed: R.eind, rt: t - vraag };
       if (soort === 'raak' || soort === 'precies') { treffers++; if (soort === 'precies') precies++; }
-      else if (soort === 'fout') fouten++;
+      else if (soort === 'fout' || soort === 'vroeg') fouten++;
       else tijd++;
-      ctx.melding(soort, 0);
+      ctx.melding(soort, waarde || 0);
       ctx.geluid(soort === 'raak' || soort === 'precies' ? 'raak' : 'mis');
     }
 
     return {
       plekken: plekken,
-      open: function (t) { return !klaar && t >= vraag; },
+      open: function (t) { return !klaar && t >= schuif; },
       invoer: function (ev) {
         if (klaar || ev.actie !== 'kies' || ev.los) return;
         var gekozen = typeof ev.waarde === 'number' ? ev.waarde : plekVan(ev.x);
         if (gekozen == null || gekozen < 0 || gekozen >= PLEKKEN) { ctx.melding('wacht', 0); return; }
+        if (ev.t >= schuif && ev.t < vraag) { uitslag('vroeg', gekozen, ev, ev.t, vraag - ev.t); volgende(ev.t); return; }
         if (ev.t < vraag) {
-          if (ev.t >= begin) gerammed = true;            // tijdens kijken of schuiven: nog niet, en geen precisie meer
           laatste = { soort: 'wacht', t: ctx.t, fout: 0, id: ev.id, ronde: ronde, gekozen: gekozen, goed: null, rt: null };
           ctx.melding('wacht', 0);
           return;
@@ -147,7 +146,7 @@
         var t = Math.min(ev.t, einde);
         if (ev.t > einde) uitslag('tijd', gekozen, ev, t);
         else if (gekozen !== rooster[ronde].eind) uitslag('fout', gekozen, ev, t);
-        else uitslag(!gerammed && ev.t - vraag <= vlot ? 'precies' : 'raak', gekozen, ev, t);
+        else uitslag(ev.t - vraag <= vlot ? 'precies' : 'raak', gekozen, ev, t);
         volgende(t);
       },
       stap: function () {
@@ -164,7 +163,7 @@
           fase: klaar ? 'klaar' : t < begin ? 'pauze' : t < dicht ? 'toon' : t < schuif ? 'dicht' : t < vraag ? 'schuif' : 'vraag',
           ronde: ronde, rondes: N, begin: begin, dicht: dicht, schuif: schuif, vraag: vraag, einde: einde,
           antwoordMs: D, zonderKlok: D == null, vlot: vlot, wissels: st.wissels, wisselDuur: wd,
-          lading: R.lading, goed: R.eind, paren: R.paren, kleur: R.kleur, gerammed: gerammed,
+          lading: R.lading, goed: R.eind, paren: R.paren, kleur: R.kleur,
           treffers: treffers, precies: precies, fouten: fouten, tijd: tijd,
           uitslagen: uitslagen.slice(), laatste: laatste
         };

@@ -15,6 +15,7 @@
     mo: 'Je eerste klus zit erop. Voor ik je meer geef: wat deed je hiervoor?',
     moNaam: 'Mo',
     twijfel: 'Weet je het nog niet? Student is overal een beetje goed in. Je kunt drie dagen gratis wisselen.',
+    veilig: 'Veilige keuze',
     goed: 'Goed in',
     minder: 'Minder in',
     speel: 'Speel je zo',

@@ -26,7 +26,7 @@
   const TRALIE_B = 12;
   const SNEDE_Y = 438;                               // hoogte van de snede (op handhoogte)
   const ZAAG = { lengte: 128, slag: 26 };            // blad en hoe ver het heen en weer gaat
-  const BALK = { x: 40, y: 506, b: 280, h: 30 };     // de wijzer met de eindvakken
+  const BALK = { x: 40, y: 580, b: 280, h: 30 };     // de wijzer met de eindvakken
   const ZAAGVAK = { x: 60, y: SNEDE_Y - 44, b: 270, h: 80 };
   const BALKVAK = { x: 0, y: BALK.y - 14, b: B, h: BALK.h + 30 };
 
@@ -71,7 +71,7 @@
     // lucht met een rij daken en de maan, boven de muur
     g.fillStyle = '#0C1620'; g.fillRect(0, KOP, B, 70);
     g.fillStyle = '#E8E4D2'; g.beginPath(); g.arc(300, KOP + 26, 12, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#0C1620'; g.beginPath(); g.arc(305, KOP + 22, 11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0C1620'; g.beginPath(); g.arc(306, KOP + 21, 12, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#101C26';
     for (const [x, b, h] of [[0, 60, 30], [56, 40, 44], [92, 70, 26], [160, 36, 52], [194, 80, 34], [270, 30, 46], [298, 70, 28]]) g.fillRect(x, KOP + 70 - h, b, h);
     // de muur van baksteen
@@ -128,7 +128,7 @@
     g.fillStyle = K.tekst2; g.font = `600 13px ${K.fTekst}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('Druk als het blad aan het eind van de slag is', B / 2, 54);
     g.font = `400 12px ${K.fTekst}`; g.fillStyle = K.tekst2;
-    g.fillText('Spatie, Enter of tik waar je wilt', B / 2, KOP + (H - KOP) - 22);
+    g.fillText('Spatie, Enter of tik waar je wilt', B / 2, H - 12);
   }
 
   // een tralie met een snede van diepte d (0 tot 1); doorgezaagd: het onderste stuk is weg

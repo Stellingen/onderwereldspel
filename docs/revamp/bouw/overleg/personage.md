@@ -107,3 +107,25 @@ Bestanden van mij: `public/klik/src/persoon/{gezicht,haar}.js`, `tests/eenheid/p
 - `G.huidIn` = de detaillijst van het gezicht (knippad van de huid); haar en hoed leggen daar schaduw en stoppels op.
 - **Hoofdbedekking** (model): `beanie`, `bandana`, `wikkel`, `durag`, `hoofdband`; wikkel en durag bedekken het haar (`BEDEKT`).
 - Vraag aan M3-04: de hals is nu breder dan het smallere gezicht; graag de nek iets smaller (NW ×0,9) en de oren blijven van mij.
+
+## 11 dec, M3-04 ronde 2 (teammanager lichaam): wat er veranderd is en de afspraken
+
+- **Verhoudingen**: hoofd ×1,12 (de lijst vergroot alles van gezicht en haar achteraf om de nekbasis, en 4 eenheden omlaag),
+  lichaam 0,955: samen ongeveer 6 hoofden. Mannen bredere schouders, vrouwen duidelijker taille en heup, nek korter en ~10% smaller.
+  Gezicht en haar blijven in hun eigen lokale eenheden tekenen met `k.H`; niet zelf schalen. `k.hoofdMidden` is het midden vóór het
+  vergroten (daar rekenen jullie mee), `k.hoofdBeeld` erna (uitsnede). Van de kleding vergroot de lijst alleen lagen op het hoofd
+  (hoed, bril, oor, masker, haar, `bril-hoofd`); body-lagen (ketting, tas) niet.
+- **Nieuwe ankers** (erbij, de oude acht blijven): `borst` (kuiltje, voor kettingen), `voorhoofd` (zonnebril op het hoofd),
+  `hand.l/.r` (middenhand, voor ring, handschoen en tas in de hand).
+- **Gereserveerde lagen** in `Persoon.Z` (alle drie de aanzichten): ketting, sjaal, tas, tas-achter, ring, horloge, bril-hoofd, plus
+  alles uit `Snit.Z_EXTRA` en `hulpB.ZB` dat het lichaam nog niet had. Een laag die het lichaam al kent, houdt het getal van het lichaam.
+- **Kleding aanhaken**: de lijst roept voor elk stuk uit `spec.stukken` de familie aan (`Snit.FAMILIES[f].teken(V, A, stuk, c)` met
+  `c = {kant, huid, spec, G, k, stukken}`), neemt `hoedSoort` over (geeft het met `snitHoed: true` aan haar.js, ook in tekenZij en
+  tekenAchter) en laat lagen uit `verbergt` weg. Een stuk op plek schoenen, broek, bovenlijf of jas vervangt de basiskleding daar.
+  Een hand in de zak: de zakrand ligt op laag `zakrand` (70), horloge (73,5), ring en handschoen liggen erboven.
+- **Profiel en achterhoofd**: komen nu van gezicht.js (`hoofdZij`, `hoofdAchter`) en haar.js (`tekenZij`, `tekenAchter`); het
+  noodprofiel in de lijst is weg. Zonder die functies weigert de lijst te laden (duidelijke fout), net als zonder gezicht.js.
+- **Model**: `TEKENAAR_VERSIE` = 3; `lijf.houding` kent ook `zakken`, `armen`, `riem` (de lijst: zakken, armen, duim).
+- **Sprites**: per beeld uit de lijst met `snel` (tot 200 px: vlak en omtrek, één lichtverloop per beeld) en het hoofd één keer per
+  aanzicht gerasterd en om de nek geplaatst.
+- **Let op, catalogus**: het stuk `kruisje` (plek nek, snit ketting) is een kruis; volgens STIJL.md §1 mag dat nergens in het spel.
