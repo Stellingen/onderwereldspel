@@ -99,9 +99,9 @@
     g.fillStyle = '#1F2326'; g.fillRect(134, vl - 44, 10, 44);
     const blad = [[124, vl - 44, -40, -86], [124, vl - 44, -12, -110], [124, vl - 44, 18, -96], [124, vl - 44, 40, -70], [124, vl - 44, -50, -50], [124, vl - 44, 52, -40], [124, vl - 44, 2, -76]];
     for (const [x, y, dx, dy] of blad) {
-      g.fillStyle = '#1E4A33';
+      g.fillStyle = '#3F4220';
       g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + dx * 0.2 - 10, y + dy * 0.6, x + dx, y + dy); g.quadraticCurveTo(x + dx * 0.6 + 10, y + dy * 0.4, x, y); g.fill();
-      g.strokeStyle = '#2F6B4A'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + dx * 0.4, y + dy * 0.55, x + dx, y + dy); g.stroke();
+      g.strokeStyle = '#5C6130'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + dx * 0.4, y + dy * 0.55, x + dx, y + dy); g.stroke();
     }
   }
   function tekenBlok(g) {

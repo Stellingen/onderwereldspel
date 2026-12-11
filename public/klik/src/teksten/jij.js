@@ -51,6 +51,8 @@
       vanafLang: naam => `Dit kan vanaf ${naam}.`,
       rijen: Object.freeze({
         uitrusting: 'Kleding en wapens, en wat ze doen',
+        achtergrond: 'Wie je was voor je de straat op ging',
+        uiterlijk: 'Kapper, kliniek en tatoeëerder',
         trainen: 'Vaardigheden trainen en bijkomen',
         doelen: 'Dagdoelen, contracten en je reeks',
         familie: 'Kies een familie en vecht mee',
@@ -92,6 +94,8 @@
       ['casinokaart', 'Casinokaart', '/game/casino/kaart', 'fiche', 'casinokaart punten geld terug', 2],
       ['grenzen', 'Grenzen bij het casino', '/game/casino/grenzen', 'schild', 'grenzen pauze limiet verantwoord', 2],
       ['uitrusting', 'Uitrusting', '/game/jij/uitrusting', 'hanger', 'uitrusting kleding wapens outfit kast kisten personage uiterlijk', null],
+      ['achtergrond', 'Achtergrond', '/game/jij/achtergrond', 'boek', 'achtergrond verleden zakkenroller bokser croupier koerier student', null],
+      ['uiterlijk', 'Kapper, kliniek en tatoeëerder', '/game/jij/uiterlijk', 'pet', 'uiterlijk kapper kapsel kliniek tatoeage tatoeëerder baard', null],
       ['trainen', 'Trainen en bijkomen', '/game/jij/trainen', 'halter', 'training trainen vaardigheid energie opkikker koffie sauna uitrusten', 1],
       ['kliniek', 'Kliniek', '/game/jij/trainen', 'hart', 'kliniek ziekenhuis gezondheid herstellen', 1],
       ['familie', 'Familie', '/game/jij/familie', 'familie', 'familie families oorlog slag duel baas kas eer', null],

@@ -106,6 +106,8 @@ test('/contact: onderwerp toont wat erbij hoort, fouten bij het veld, versturen 
   // het beeld voor het overleg: Iets werkt niet gekozen, een begonnen bericht
   await met.page.locator('label.keuze', { hasText: 'Iets werkt niet' }).click();
   await met.page.fill('#c-bericht', 'Sinds vanavond blijft de bank laden als ik geld wil ophalen.');
+  await met.page.evaluate(() => scrollTo(0, 0));
+  await met.page.waitForTimeout(200);
   await met.page.screenshot({ path: path.join(BEELD, 'site-contact-390.png'), fullPage: true });
   assert.deepEqual(met.fouten, []);
   assert.deepEqual(met.vreemd, []);
@@ -170,7 +172,7 @@ test('betalen op de site: betaald, Mijn account met lidmaatschap, opzeggen en he
   await b.page.click('button[value="herroepen"]');
   await b.page.waitForLoadState();
   assert.equal(await b.page.locator('h1').innerText(), 'Herroepen');
-  assert.match(await b.page.locator('main').innerText(), /Je krijgt € \d+,\d\d terug\./);
+  assert.match(await b.page.locator('main').innerText(), /Je krijgt €\s\d+,\d\d terug\./);
   assert.deepEqual(check(await b.page.content(), '/account/lidmaatschap/herroepen'), []);
   assert.deepEqual(b.fouten, []);
   assert.deepEqual(b.vreemd, []);

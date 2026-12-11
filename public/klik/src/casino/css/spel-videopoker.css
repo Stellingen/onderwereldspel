@@ -1,0 +1,46 @@
+/* Videopoker (M4-S, ontwerp 07 v2 §2.9). Laag spellen. Gedeelde kaarten en fiches in spel-kaarten.css.
+   Een kast van hout en messing: tabel in twee kolommen (de rij van je hand licht op), een scherm van vilt met vijf kaarten
+   van 66 × 92 en VAST eronder, onderin jij. Balk: inzet en één knop Delen of Ruilen (64 px). */
+@layer spellen{
+.vp__kast{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 8px 10px;border-radius:22px;
+  background:linear-gradient(180deg,#3B2116,#21110A 60%,#170B07);
+  box-shadow:inset 0 2px 0 rgb(255 214 160 / .22),inset 0 0 0 3px #120905,inset 0 0 0 5px rgb(233 185 73 / .4),0 6px 0 #0C0604,4px 12px 0 rgb(0 0 0 / .35)}
+.vp__tabel{inline-size:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-xs);line-height:1.2;border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,#0E1A3A,#091128);box-shadow:inset 0 0 0 2px #E9B949,inset 0 0 0 4px #0A0F22}
+.vp__tabel th{text-align:start;padding:4px 10px;font-weight:var(--g-half);color:#F6D27A;white-space:nowrap}
+.vp__tabel td{padding:4px 10px;text-align:end;color:#E8ECF6;font-weight:var(--g-kop);white-space:nowrap}
+.vp__tabel td:nth-child(2){color:#9FB1D9;font-weight:var(--g-half)}
+.vp__tabel tr:first-child th,.vp__tabel tr:first-child td{padding-block-start:8px}
+.vp__tabel tr:last-child th,.vp__tabel tr:last-child td{padding-block-end:8px}
+.vp__tabel tr.is-raak th,.vp__tabel tr.is-raak td{background:#F6D27A;color:#2A1A06}
+.vp__scherm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 0;border-radius:16px;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgb(255 236 190 / .16),transparent 70%),radial-gradient(130% 90% at 50% 30%,#1C6E4E,#0E4130 60%,#08291D);
+  box-shadow:inset 0 0 0 2px #0A2A1D,inset 0 0 0 4px rgb(233 185 73 / .45)}
+.vp__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:#F6D27A;text-align:center;min-block-size:28px}
+.vp__kaarten{display:flex;justify-content:center;gap:2px}
+.vp__plek{position:relative;display:grid;justify-items:center;gap:6px;padding:4px 0 0;border:0;background:none;border-radius:10px;min-inline-size:44px;
+  transition:transform var(--d-druk) var(--e-std)}
+.vp__plek:disabled{cursor:default}
+.vp__plek.is-druk{transform:scale(.96)}
+.vp__plek:focus-visible{outline:3px solid #F6D27A;outline-offset:2px}
+.vp__vast{block-size:24px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:var(--g-kop);letter-spacing:.12em;text-transform:uppercase;line-height:24px;
+  color:transparent;background:rgb(0 0 0 / .2)}
+.vp__plek.is-vast .vp__vast{color:#2A1A06;background:#F6D27A;box-shadow:2px 3px 0 rgb(0 0 0 / .35)}
+.vp__plek.is-vast .kt{margin-block-start:-8px}
+.vp__plek.is-tip{outline:2px dashed #F6D27A;outline-offset:2px}
+.vp__hint{min-block-size:20px;font-size:var(--t-s);color:#F6D27A;text-align:center}
+.vp__onder{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.vp__jij{display:flex;align-items:flex-end;gap:8px}
+.vp__pillen{display:flex;gap:6px}
+.vp .kuit{inset-block-start:58%}
+
+@media (width >= 1024px){
+  .vp__kast{inline-size:min(100%,880px);flex-direction:row;flex-wrap:wrap;padding:22px;gap:18px}
+  .vp__tabel{inline-size:300px;font-size:var(--t-s)}
+  .vp__tabel th,.vp__tabel td{padding:6px 12px}
+  .vp__scherm{flex:1;min-inline-size:420px}
+  .vp__kaarten{gap:12px}
+  .vp__onder{flex-basis:100%}
+  .vp .kspel__zin{inline-size:min(100%,880px)}
+}
+}

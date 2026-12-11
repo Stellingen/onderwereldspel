@@ -348,13 +348,30 @@
       ${s && fNieuw.bedekt.includes(s.id) ? h`<p class="uit-bedekt">${ico('info', 'ico ico--s')}${t.bedekt}</p>` : ''}
       <div class="uit-verschil">
         <p class="uit-verschil__kop">${t.verschilTitel}</p>
-        ${vers.length ? h`<ul class="uit-verschil__lijst">${vers.map(x => h`<li class="${x.beter ? 'is-beter' : 'is-slechter'}">${t.effectZin(x.k, x.b - x.a)}</li>`)}</ul>`
+        ${s && !oud && vers.length ? h`<p class="kleur-2 uit-klein">${t.verschilErbij()}</p>` : vers.length ? h`<ul class="uit-verschil__lijst">${vers.map(x => h`<li class="${x.beter ? 'is-beter' : 'is-slechter'}">${t.effectZin(x.k, x.b - x.a)}</li>`)}</ul>`
           : h`<p class="kleur-2">${t.verschilGeen}</p>`}
         ${uitOud !== uitNieuw ? h`<p class="uit-verschil__uit">${ico('masker', 'ico ico--s')}${uitNieuw ? t.uitstraling[uitNieuw] : t.uitGeen}</p>` : ''}
       </div>
       ${knoppen}</section>`;
   }
   function rangNaam(r) { const R = OW.regels && OW.regels.rangen; return R && R.RANGEN && R.RANGEN[r] ? R.RANGEN[r].naam : 'rang ' + r; }
+
+  // ---------------------------------------------------------------- bovenaan: het totaal van je outfit in gewone woorden
+  // groen wat je outfit oplevert, rood wat het kost; tijdens het passen met het stuk dat je past erbij
+  function somHtml() {
+    const t = TX(), C = CAT();
+    const f = fx(metPas(aanNu(), st.pas));
+    const plus = C.EFFECTEN.filter(k => f.eff[k] >= 0.05), min = C.EFFECTEN.filter(k => f.eff[k] <= -0.05);
+    const leeg = !plus.length && !min.length;
+    return h`<section class="kaart uit-som${st.pas ? ' is-pas' : ''}" aria-labelledby="uit-som-titel" aria-live="polite">
+      <h2 class="uit-som__titel" id="uit-som-titel">${st.pas ? t.somPas : t.somTitel}</h2>
+      ${leeg ? h`<p class="kleur-2 uit-klein">${t.somLeeg}</p>` : h`<div class="uit-som__kolommen">
+        <div><p class="uit-som__kop uit-som__kop--plus">${ico('pijl-op', 'ico ico--s')}${t.somPlus}</p>
+          ${plus.length ? h`<ul class="uit-som__lijst uit-som__lijst--plus">${plus.map(k => h`<li>${t.effectZin(k, f.eff[k])}</li>`)}</ul>` : h`<p class="kleur-2 uit-klein">${t.somGeenPlus}</p>`}</div>
+        <div><p class="uit-som__kop uit-som__kop--min">${ico('pijl-neer', 'ico ico--s')}${t.somMin}</p>
+          ${min.length ? h`<ul class="uit-som__lijst uit-som__lijst--min">${min.map(k => h`<li>${t.effectZin(k, f.eff[k])}</li>`)}</ul>` : h`<p class="kleur-2 uit-klein">${t.somGeenMin}</p>`}</div>
+      </div>`}</section>`;
+  }
 
   // ---------------------------------------------------------------- wat je outfit doet
   function totaalHtml() {
@@ -375,7 +392,7 @@
           <ul class="uit-uit__lijst">${past.length ? h`<li class="is-beter">${t.uitPast(t.soortLijst(past.map(s => t.soorten[s])))}</li>` : ''}
           ${niet.length ? h`<li class="is-slechter">${t.uitNiet(t.soortLijst(niet.map(s => t.soorten[s])))}</li>` : ''}</ul>`
         : h`<p class="uit-uit"><span class="chip">${ico('masker', 'ico ico--s')}${t.uitGeen}</span></p><p class="kleur-2 uit-klein">${t.uitGeenZin}</p>`}
-      ${rijen.length ? h`<ul class="uit-meters">${rijen.map(k => meter(k, f, fp))}</ul>` : h`<p class="kleur-2">${t.totaalLeeg}</p>`}
+      ${rijen.length ? h`<ul class="uit-meters">${rijen.map(k => meter(k, f, fp))}</ul>` : ''}
       ${sets.length ? h`<div class="uit-sets"><p class="uit-zinnen__kop">${t.sets}</p><ul>${sets.map(s => {
         const m = f.sets[s];
         return h`<li><span>${t.set(C.STIJLEN[s].naam, m)}</span><span class="kleur-2">${m >= 5 ? t.setBonus(5) : m >= 3 ? t.setBonus(3) + ', ' + t.setNog(5 - m, 5) : t.setNog(3 - m, 3)}</span></li>`;
@@ -546,6 +563,7 @@
               <p class="uit-podium__uit" data-vak="uit-badge"></p></div>
             <div class="uit-slots uit-slots--rechts" data-vak="uit-rechts"></div>
           </section>
+          <div class="uit-som-vak" data-vak="uit-som"></div>
           <div class="uit-of-vak" data-vak="uit-of"></div></div>
           <div class="uit-zij" data-vak="uit-zij"></div>
           <div class="uit-hoofd">
@@ -568,6 +586,7 @@
       });
       p.vak('uit-zij', () => [!!st.d, kast(), pasSl(), st.munt, st.naamVoor == null ? -1 : st.naamVoor, st.d ? st.d.kast.teltVanaf > nu() : false, (w.T && w.T.tegoed && [w.T.tegoed.bank, w.T.tegoed.zwart].join(':')) || ''],
         () => (st.d ? h`${vergelijkHtml()}${totaalHtml()}` : ''));
+      p.vak('uit-som', () => [!!st.d, kast(), pasSl()], () => (st.d ? somHtml() : ''));
       p.vak('uit-of', () => [!!st.d, kast(), st.naamVoor == null ? -1 : st.naamVoor], () => (st.d ? outfitsHtml() : ''));
       p.vak('uit-tabs', () => [!!st.d, st.tab], () => (st.d ? tabsHtml() : ''));
       // het raster hangt niet van het passen af: een tik zet alleen aria-pressed (zie uit-pas), zodat de pop meteen staat

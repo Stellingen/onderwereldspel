@@ -124,8 +124,8 @@
     // ---------------------------------------------------------------- het doek
     function maatNu() {
       const r = el.lucht.getBoundingClientRect();
-      const b = Math.max(300, Math.min(breed() ? 980 : 520, Math.round(r.width)));
-      const hh = Math.max(260, Math.min(breed() ? 560 : 460, Math.round(r.height)));
+      const b = Math.max(300, Math.min(breed() ? 1000 : 560, Math.floor(r.width)));
+      const hh = Math.max(260, Math.min(breed() ? 600 : 680, Math.floor(r.height)));
       return [b, hh];
     }
     let [B, HO] = [390, 300];
@@ -150,12 +150,13 @@
       s.globalAlpha = 1;
       // wolken: losse vegen in drie tonen (licht van linksboven)
       const wolk = (bw) => {
-        const d = brd.doek(bw, bw * 0.4), x = d.ctx;
-        const bol = (cx, cy, r, k) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = k; x.fill(); };
-        const pts = [[0.22, 0.65, 0.17], [0.4, 0.5, 0.22], [0.6, 0.55, 0.2], [0.78, 0.68, 0.14]];
-        for (const p of pts) bol(bw * p[0] + 3, bw * 0.4 * p[1] + 4, bw * p[2] * 0.4 * 1.05, 'rgba(5,6,20,.35)');
-        for (const p of pts) bol(bw * p[0], bw * 0.4 * p[1], bw * p[2] * 0.4, 'rgba(70,80,130,.55)');
-        for (const p of pts) bol(bw * p[0] - 2, bw * 0.4 * p[1] - 3, bw * p[2] * 0.4 * 0.7, 'rgba(120,130,185,.35)');
+        // platte wolkenbank: ellipsen in drie tonen, onderkant vlak, licht van linksboven
+        const bh = bw * 0.34, d = brd.doek(bw, bh), x = d.ctx;
+        const pts = [[0.2, 0.62, 0.16, 0.2], [0.38, 0.48, 0.2, 0.3], [0.58, 0.52, 0.19, 0.27], [0.76, 0.64, 0.15, 0.19], [0.48, 0.68, 0.34, 0.16]];
+        const laag = (dx, dy, k, f) => { x.fillStyle = k; for (const p of pts) { x.beginPath(); x.ellipse(bw * p[0] + dx, bh * p[1] + dy, bw * p[2] * f, bh * p[3] * f, 0, 0, Math.PI * 2); x.fill(); } };
+        laag(0, 0, 'rgba(38,44,84,.75)', 1);
+        laag(-bw * 0.012, -bh * 0.05, 'rgba(78,86,140,.55)', 0.82);
+        laag(-bw * 0.03, -bh * 0.12, 'rgba(140,150,205,.28)', 0.5);
         return d.doek;
       };
       // skyline: hoogbouw met verlichte ramen, een brug met tuien, water
@@ -269,9 +270,9 @@
       if (so > 0) x.drawImage(spr.sterren, 0, so - HO * 3, B, HO * 2);
       const w1 = spr.wolk[0], w2 = spr.wolk[1];
       const wy1 = (HO * 0.2 + hoogte * 1.4) % (HO * 1.6) - HO * 0.3, wx1 = (B * 0.6 - hoogte * 0.5) % (B * 1.4);
-      x.drawImage(w1, (wx1 + B * 1.4) % (B * 1.4) - B * 0.4, wy1, B * 0.42, B * 0.168);
+      x.drawImage(w1, (wx1 + B * 1.4) % (B * 1.4) - B * 0.4, wy1, B * 0.42, B * 0.143);
       const wy2 = (HO * 0.5 + hoogte * 1.9) % (HO * 1.6) - HO * 0.3;
-      x.drawImage(w2, (B * 0.15 - hoogte * 0.8 % (B * 1.3) + B * 1.3) % (B * 1.3) - B * 0.3, wy2, B * 0.3, B * 0.12);
+      x.drawImage(w2, (B * 0.15 - hoogte * 0.8 % (B * 1.3) + B * 1.3) % (B * 1.3) - B * 0.3, wy2, B * 0.3, B * 0.102);
       const skyY = HO - spr.skyH + Math.min(spr.skyH, hoogte * 1.2);
       if (skyY < HO) x.drawImage(spr.sky, 0, skyY, B, spr.skyH);
       // rasterlijnen met labels
@@ -371,7 +372,7 @@
     function tekenBalk() {
       el.hv.setAttribute('data-fase', fase);
       el.inzet.textContent = geld(inzet);
-      el.autoW.textContent = maal(doel);
+      el.autoW.textContent = doel >= 10000 ? (doel / 100).toLocaleString('nl-NL') + '×' : maal(doel);
       const t = treden();
       const vrij = fase === 'rust' || fase === 'klaar';
       el.rust.hidden = !vrij; el.auto.hidden = !vrij;
@@ -380,7 +381,7 @@
       el.hoofd.classList.toggle('is-uitstap', fase === 'vlucht' || fase === 'uit');
       if (vrij) {
         const wacht = Math.max(0, laatsteStart + REM_MS - w.performance.now());
-        el.woord.textContent = wacht > 0 ? 'Even wachten' : 'Opstijgen';
+        el.woord.textContent = wacht > 0 ? 'Wacht even' : 'Opstijgen';
         el.geld.textContent = geld(inzet);
         el.hoofd.disabled = wacht > 0;
         if (wacht > 0) { clearTimeout(remTimer); remTimer = setTimeout(() => { if (!gestopt) tekenBalk(); }, wacht + 20); }

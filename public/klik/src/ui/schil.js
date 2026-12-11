@@ -131,7 +131,7 @@
       </div>`)}
       <section class="zijbalk__klaar" aria-labelledby="zk-t" hidden><h2 id="zk-t">Klaar voor je</h2><div data-s="klaar"></div></section>
       <div class="zijbalk__voet">
-        <a class="zijbalk__hoofd" href="/stad">${ico('stad')}<span class="zijbalk__naam">Naar de stad</span><span class="chip chip--slot" data-s="stad-chip" hidden>VIP<span class="vh">, voor leden</span></span></a>
+        <a class="zijbalk__hoofd" href="/game/stad" data-nav>${ico('stad')}<span class="zijbalk__naam">Naar de stad</span><span class="chip chip--slot" data-s="stad-chip" hidden>VIP<span class="vh">, voor leden</span></span></a>
         <a class="zijbalk__hoofd" href="/verhaal/start">${ico('boek')}<span class="zijbalk__naam">Verhaal</span></a>
       </div>`;
   }

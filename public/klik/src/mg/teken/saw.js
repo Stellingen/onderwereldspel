@@ -26,7 +26,7 @@
   const TRALIE_B = 12;
   const SNEDE_Y = 438;                               // hoogte van de snede (op handhoogte)
   const ZAAG = { lengte: 128, slag: 26 };            // blad en hoe ver het heen en weer gaat
-  const BALK = { x: 40, y: 580, b: 280, h: 30 };     // de wijzer met de eindvakken
+  const BALK = { x: 40, y: 590, b: 280, h: 26 };     // de wijzer met de eindvakken
   const ZAAGVAK = { x: 60, y: SNEDE_Y - 44, b: 270, h: 80 };
   const BALKVAK = { x: 0, y: BALK.y - 14, b: B, h: BALK.h + 30 };
 
@@ -71,7 +71,7 @@
     // lucht met een rij daken en de maan, boven de muur
     g.fillStyle = '#0C1620'; g.fillRect(0, KOP, B, 70);
     g.fillStyle = '#E8E4D2'; g.beginPath(); g.arc(300, KOP + 26, 12, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#0C1620'; g.beginPath(); g.arc(306, KOP + 21, 12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#C9C4B2'; g.beginPath(); g.arc(296, KOP + 22, 4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(304, KOP + 32, 3, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#101C26';
     for (const [x, b, h] of [[0, 60, 30], [56, 40, 44], [92, 70, 26], [160, 36, 52], [194, 80, 34], [270, 30, 46], [298, 70, 28]]) g.fillRect(x, KOP + 70 - h, b, h);
     // de muur van baksteen
@@ -128,7 +128,7 @@
     g.fillStyle = K.tekst2; g.font = `600 13px ${K.fTekst}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('Druk als het blad aan het eind van de slag is', B / 2, 54);
     g.font = `400 12px ${K.fTekst}`; g.fillStyle = K.tekst2;
-    g.fillText('Spatie, Enter of tik waar je wilt', B / 2, H - 12);
+    g.fillText('Spatie, Enter of tik waar je wilt', B / 2, VLOER + 12);
   }
 
   // een tralie met een snede van diepte d (0 tot 1); doorgezaagd: het onderste stuk is weg
@@ -143,10 +143,13 @@
     }
     blok(g, x, y0, b, y1 - y0, IJZER);
     if (d > 0) {
-      const diep = Math.max(2, Math.round(b * d));
-      g.fillStyle = '#0B0806'; g.fillRect(x, SNEDE_Y - 2, diep, 4);
-      g.fillStyle = '#D9DEE1'; g.fillRect(x, SNEDE_Y + 2, diep, 1);
-      g.fillStyle = '#7A4A2A'; g.fillRect(x, SNEDE_Y + 4, diep, 1);    // vijlsel
+      // de snede: een glimmende keep boven het blad, dieper bij elke goede slag; vijlsel op de vensterbank
+      const diep = Math.max(3, Math.round(b * d));
+      g.fillStyle = '#0B0806'; g.fillRect(x, SNEDE_Y - 12, diep, 8);
+      g.fillStyle = '#F2F4F5'; g.fillRect(x, SNEDE_Y - 13, diep, 2); g.fillRect(x, SNEDE_Y - 4, diep, 2);
+      g.fillStyle = '#C9CFD3'; g.fillRect(x + diep - 1, SNEDE_Y - 12, 2, 8);
+      const n = Math.round(d * 10);
+      for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? '#B7BDC1' : '#8A9196'; g.fillRect(x - 8 + (i * 5) % 26, RAAM.y + RAAM.h + 8 - (i % 3), 3, 2); }
     }
   }
 

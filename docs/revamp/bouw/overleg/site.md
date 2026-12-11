@@ -107,3 +107,14 @@ gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eind
 - **M5-04**: alles in `public/site/beeld/` staat bij het opstarten in het geheugen; SVG gaat verpakt de deur uit (brotli of
   gzip), met `?v=<hash>` een jaar immutable. Een nieuw bestand is er na een herstart van de server.
 - 11 dec, M3-08: `gedeeld/site/feiten.js` heeft nog `aantal_kleding: 184`; de lancering is nu 183 stukken (FEITEN §9).
+
+## 12 december · M5-09, M5-10 en /casino/<spel>: plan (bouwer vindbaarheid en budget)
+- Eigen bestanden: `server/lib/seo.js` (kop per pagina: titel, beschrijving, canonical, Open Graph, Twitter-kaart, JSON-LD,
+  hreflang nl; `/sitemap.xml`, `/robots.txt`, `/site/beeld/og/*.jpg`, 404- en 410-pagina’s), `public/site/v-casino-spel.js`
+  (de twaalf pagina’s `/casino/<spel>`), `tests/server/seo.test.js`, `tests/prestatie/site-*.test.js`.
+- Haakjes in `server/routes/site.js` en het sjabloon: één plekhouder `{{SEO}}` in `<head>` die seo.js vult; de casinospellen als
+  regels in de routetabel. Ik meld de precieze regels hieronder bij afronding.
+- Besluit eigenaar 12 dec (STIJL.md onderaan): ik haal ook de pixelstad van de site (tab, band, schermbeeld, /pixelstad → 301 naar
+  /spel, zinnen die de stad als nu beschikbaar verkopen). In de menukaart en tabel alleen één regel dat de stad later opent voor leden.
+- Vraag aan de groepseigenaar: het ontwerp (08 §6.3) zegt geen FAQPage; de opdracht vraagt hem voor de hulpvragen. Ik zet hem op /hulp
+  achter één schakelaar in seo.js (`FAQ_AAN`), zodat hij met één regel weg kan.

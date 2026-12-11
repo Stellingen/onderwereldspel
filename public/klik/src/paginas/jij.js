@@ -19,6 +19,8 @@
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const ONDERDELEN = [
     ['uitrusting', 'Uitrusting', '/game/jij/uitrusting', 'hanger', 'messing'],
+    ['achtergrond', 'Achtergrond', '/game/jij/achtergrond', 'boek', 'jij'],
+    ['uiterlijk', 'Uiterlijk', '/game/jij/uiterlijk', 'pet', 'messing'],
     ['trainen', 'Trainen en bijkomen', '/game/jij/trainen', 'halter', 'geld'],
     ['doelen', 'Doelen', '/game/jij/doelen', 'doel', 'messing'],
     ['familie', 'Familie', '/game/jij/familie', 'familie', 'jij'],

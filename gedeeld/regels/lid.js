@@ -136,6 +136,9 @@
     proef: PROEF,
     rijen: RIJEN,
     gelijk: GELIJK,
+    // De Pixelstad opent op 25 december 2026 om 12:00 Amsterdam (11:00 UTC; besluit eigenaar 12 dec, STIJL.md). Tot dan
+    // toont /game/stad een pagina "in aanbouw" en zijn /stad en /stad2 dicht voor spelers (server/routes/stad-dicht.js).
+    STAD_OPENT: Date.UTC(2026, 11, 25, 11, 0, 0),
     // Een tier uit wat dan ook: 0/1/2 of 'gratis'/'vip'/'hr'. Alles wat onbekend is, is gratis.
     tier: function (x) {
       if (x === 1 || x === 'vip') return 'vip';

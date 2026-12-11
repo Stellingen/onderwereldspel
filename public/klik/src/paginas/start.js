@@ -317,7 +317,7 @@
             </div>
           </section>
           <section class="kaart kaart--ruim" aria-labelledby="rg-t" data-vak="start-rang"></section>
-          <a class="kaart kaart--klik stad-kaart" href="/stad">
+          <a class="kaart kaart--klik stad-kaart" href="/game/stad" data-nav>
             <span class="stad-kaart__beeld"><canvas width="1200" height="330" aria-hidden="true" data-eigen></canvas></span>
             <span class="stad-kaart__tekst"><span class="cluster"><b class="kaart__titel">${s.titel}</b>${lid ? '' : h`<span class="chip chip--vip duw">${s.chip}<span class="vh">${s.chipVh}</span></span>`}</span>
               <span class="kaart__sub">${s.zin}</span></span>

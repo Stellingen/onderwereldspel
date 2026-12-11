@@ -554,3 +554,26 @@ test('kleding bij de start: dezelfde kast geeft leden en gratis spelers dezelfde
   const b = await overslaan(id, 'bedelen');
   assert.equal(b.json.uitslag.kans, k.kans - 6);
 });
+
+test('achtergrond bij de start: zakkenroller geeft straatklussen +4 kans, voor leden en gratis spelers gelijk', async () => {
+  const Persoon = require('../../gedeeld/persoon/persoon');
+  const SCHEMA = require('../../gedeeld/stand-schema');
+  const k = MIS.klus('bedelen');
+  const uit = [];
+  for (const tier of [0, 1]) {
+    const id = await account({ tier, klussen: 10 });
+    await geefLid(db, id, tier);
+    const stand = SCHEMA.leeg();
+    stand.profiel.char = Persoon.schoon(Object.assign(Persoon.maak({}), { naam: 'Zakkie' + tier, achtergrond: 'zakkenroller' }));
+    await db.q(`INSERT INTO spelstand (account_id, versie, stand, bytes, rev, bijgewerkt_op) VALUES (?, ?, ?, ?, 1, ?)`,
+      [id, SCHEMA.VERSIE, JSON.stringify(stand), 100, new Date(klok)]);
+    worpen.push(0.5, 0.5, 0.5, 0.5);
+    const a = await overslaan(id, 'bedelen');
+    assert.equal(a.status, 200);
+    uit.push(a.json.uitslag);
+    const t = JSON.parse((await ticket(a.json.uitslag.ticket)).uitslag);
+    assert.equal(t._start.achtergrond.id, 'zakkenroller');
+  }
+  assert.equal(uit[0].kans, Math.min(100, k.kans - 6 + 4), 'kans met de achtergrond');
+  assert.deepEqual([uit[1].kans, uit[1].gelukt, uit[1].buit, uit[1].xp], [uit[0].kans, uit[0].gelukt, uit[0].buit, uit[0].xp]);
+});

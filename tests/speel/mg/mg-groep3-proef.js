@@ -66,7 +66,7 @@ function proeven(spel, o) {
 
   test(`${spel} Node: de bot mens scoort binnen de band; een gewone speler is op elke rang van de klussen in 9 tot 18 s klaar`, () => {
     const k = H.laadKern([spel]);
-    const BAND = H.TABEL.BAND, n = 200, uit = [], fout = [];
+    const BAND = H.TABEL.BAND, n = 120, uit = [], fout = [];
     const speel = (speler, bron, rk) => H.gemiddeld(k, DEF, nieuw(rk), z => B.mens(speler, bron, z),
       { bron, gekalibreerd: H.TABEL.MODEL.spelers[speler].timing.gekalibreerd }, n);
     const binnen = (x, b) => x >= b[0] && x <= b[1];

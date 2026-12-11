@@ -8,9 +8,23 @@
    Alleen transform en opacity bewegen. Zeldzaamheid altijd met naam en streep, nooit alleen kleur. */
 @layer schermen{
 .uit{--uit-pop:228px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
-  grid-template-areas:"kop" "podium" "hoofd" "zij" "of"}
+  grid-template-areas:"kop" "podium" "som" "hoofd" "zij" "of"}
 .uit-links{display:contents}
 .uit-of-vak{grid-area:of;min-inline-size:0}
+/* het totaal van je outfit, direct onder de pop: groen wat het oplevert, rood wat het kost */
+.uit-som-vak{grid-area:som;min-inline-size:0}
+.uit-som-vak:empty{display:none}
+.uit-som{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-3) var(--s-4)}
+.uit-som.is-pas{border-color:var(--messing-lijn)}
+.uit-som__titel{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin:0}
+.uit-som__kolommen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--s-2) var(--s-4)}
+.uit-som__kop{display:flex;align-items:center;gap:4px;font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);margin:0 0 2px}
+.uit-som__kop--plus{color:var(--geld)}
+.uit-som__kop--min{color:var(--gezocht)}
+.uit-som__lijst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:var(--t-s);line-height:var(--l-s)}
+.uit-som__lijst li{padding-inline-start:10px;border-inline-start:2px solid currentColor}
+.uit-som__lijst--plus li{border-color:var(--geld)}
+.uit-som__lijst--min li{border-color:var(--gezocht)}
 .uit-of-vak:empty{display:none}
 .uit__kop{grid-area:kop;margin:0}
 .uit__kop h1:focus{outline:none}

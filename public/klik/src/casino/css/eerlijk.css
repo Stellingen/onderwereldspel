@@ -1,0 +1,54 @@
+/* Eerlijk spel (M4-06, ontwerp 07 v2 §4.2): zaden in gewone woorden, een nieuw eigen zaad en een ronde narekenen.
+   Laag spellen. Lange codes breken netjes af; nooit zijwaarts scrollen. */
+@layer spellen{
+.ee-uitleg{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.ee-uitleg li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s-3);align-items:start}
+.ee-uitleg p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.ee-uitleg b{color:var(--tekst);font-weight:var(--g-half)}
+.ee-nr{display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;font-family:var(--f-kop);font-weight:var(--g-kop);
+  color:var(--op-messing);background:linear-gradient(180deg,var(--c-goud-licht),var(--c-goud));box-shadow:inset 0 -2px 0 var(--c-goud-diep)}
+.ee-zaden{display:grid;gap:var(--s-2);margin:0}
+.ee-zaden>div{display:grid;gap:2px;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn);min-inline-size:0}
+.ee-zaden dt{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3)}
+.ee-zaden dd{margin:0;font-size:var(--t-s)}
+.ee-hash{display:block;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.35;color:var(--tekst);overflow-wrap:anywhere;word-break:break-all}
+.ee-onthuld{display:grid;gap:var(--s-2);padding:var(--s-3);border-radius:var(--r-m);background:var(--tint-geld)}
+.ee-goed{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-s)}
+.ee-goed .ico{flex:none;color:var(--geld)}
+.ee-nieuw{display:grid;gap:var(--s-3)}
+.ee-nieuw .veld{margin:0}
+.ee-nieuw__rij{display:flex;gap:var(--s-2)}
+.ee-invoer{flex:1;min-inline-size:0;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+.ee-nieuw>.knop{justify-self:stretch}
+.ee-uitslag{display:grid;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn)}
+.ee-uitslag:empty{display:none}
+.ee-uitslag.is-ok{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--geld) 55%,transparent)}
+.ee-uitslag.is-mis{box-shadow:inset 0 0 0 1px var(--gezocht)}
+.ee-uitslag__kop{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
+.ee-uitslag.is-ok .ee-uitslag__kop{color:var(--geld)}
+.ee-uitslag.is-mis .ee-uitslag__kop{color:var(--gezocht)}
+.ee-stappen{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.ee-stap{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-s);line-height:var(--l-s)}
+.ee-stap .ico{flex:none;margin-block-start:2px}
+.ee-stap.is-ok .ico{color:var(--geld)}
+.ee-stap.is-mis .ico{color:var(--gezocht)}
+.ee-gegevens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-3);margin:0}
+.ee-gegevens>div{min-inline-size:0}
+.ee-gegevens .is-breed{grid-column:1 / -1}
+.ee-gegevens dt{font-size:var(--t-xs);color:var(--tekst-3)}
+.ee-gegevens dd{margin:0;font-size:var(--t-s)}
+.ee-rondes{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.ee-ronde{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"b t d" "b g d";gap:0 var(--s-3);align-items:center;inline-size:100%;
+  min-block-size:56px;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);border:0;background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn);color:var(--tekst);
+  text-align:start;transition:transform var(--d-druk) var(--e-std)}
+.ee-ronde:hover{background:var(--vlak-2)}
+.ee-ronde:focus-visible{box-shadow:var(--focus)}
+.ee-ronde.is-gekozen{box-shadow:inset 0 0 0 1px var(--messing-lijn)}
+.ee-ronde img{grid-area:b;border-radius:9px}
+.ee-ronde__tekst{grid-area:t;display:flex;gap:var(--s-2);align-items:baseline;min-inline-size:0}
+.ee-ronde__naam{font-weight:var(--g-half);font-size:var(--t-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ee-ronde__tijd{font-size:var(--t-xs);color:var(--tekst-3);white-space:nowrap}
+.ee-ronde__geld{grid-area:g;font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.ee-ronde__doe{grid-area:d;font-size:var(--t-s);font-weight:var(--g-half);color:var(--messing-tekst)}
+@media (width >= 1024px){.ee-reken{grid-column:1 / -1}}
+}

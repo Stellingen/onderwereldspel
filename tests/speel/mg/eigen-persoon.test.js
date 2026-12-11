@@ -83,7 +83,7 @@ test('Node: PERSOON_IN_SPEL heeft elk spel met een persoon, met de rijen en hoog
   for (const id of met) {
     const t = PIS.SPELLEN[id];
     assert.ok(t, `${id} staat niet in PERSOON_IN_SPEL`);
-    assert.deepEqual(t.jij.rijen, reg[id].rijen, `${id}: rijen in de tabel wijken af van MG.registreer`);
+    assert.deepEqual(t.jij.rijen, [...reg[id].rijen], `${id}: rijen in de tabel wijken af van MG.registreer`);
     assert.equal(t.jij.hoogte, reg[id].hoogte, `${id}: hoogte in de tabel wijkt af van MG.registreer`);
     assert.ok(Array.isArray(t.H) && t.H[0] <= t.H[1], `${id}: H telefoon/computer`);
   }
@@ -152,11 +152,8 @@ test('Node: CPU-tijd van een blad met je eigen sprites (rekenwerk van de tekenaa
 
 // =====================================================================================================================
 // Chromium op een eigen server
-const GROEP = [
-  ['proef', 'toets'], ['grab', 'toets'], ['sneak', 'toets'], ['talk', 'toets'], ['lock', 'toets'], ['lookout', 'toets'], ['call', 'toets'],
-  ['deal', 'toets'], ['sort', 'toets'], ['peek', 'toets'], ['route', 'toets'], ['safe', 'toets'], ['follow', 'toets'], ['check', 'toets'],
-  ['memory', 'toets'], ['hack', 'toets'], ['heist', 'toets'], ['saw', 'toets'], ['wire', 'toets'], ['rennen', 'toets'],
-];
+// elk spel dat zich met een persoon registreert (ook nieuwe spellen doen vanzelf mee)
+const GROEP = Object.entries(registraties()).filter(([, d]) => d).map(([id]) => [id]);
 let server = null, tdb = null, browser = null, staat = null, URL = null, H = null, chromium = null;
 const vrij = (p) => new Promise((ok) => { const s = net.createServer(); s.once('error', () => ok(false)); s.listen(p, '127.0.0.1', () => s.close(() => ok(true))); });
 
@@ -281,9 +278,7 @@ test('Chromium: portret uit geheugen en IndexedDB, opschonen, silhouet zonder sp
 });
 
 for (const [spel] of GROEP) {
-  test(`Chromium: ${spel} toont jou (h12, platina, #00ff7f), geen oude huid, niets gebouwd en geen SVG tijdens het spelen`, async (t) => {
-    const def = registraties()[spel];
-    if (!def) { t.skip('geen persoon in dit spel'); return; }
+  test(`Chromium: ${spel} toont jou (h12, platina, #00ff7f), geen oude huid, niets gebouwd en geen SVG tijdens het spelen`, async () => {
     const { context, page, fouten } = await H.open(browser, URL, staat, spel, { persoon: TESTPERSOON });
     try {
       const tonen = await kleed(page, GROEN);

@@ -353,6 +353,33 @@ async function kastVoorKlus(c, accountId, nu, soort) {
   return { aan, eff: f.eff, uit: f.uit, past: f.past, sinds: telt ? k.sinds : k.teltSinds, telt };
 }
 
+/*
+ * Startkleren (06 §7, advies 09 §3.4): bij de eerste keuze van een achtergrond krijg je de vier stukken van die achtergrond
+ * (eerste kleur, prijs 0, zonder effect) in je bezit; staat je kast nog leeg, dan trek je ze meteen aan. Roep aan binnen de
+ * opdracht van de keuze (routes/uiterlijk.js). Geeft de lijst {stuk, variant} die erbij kwam.
+ */
+async function geefStartkleren(c, accountId, stukken, nu) {
+  const bezit = await kledingVan(c, accountId, true);
+  const erbij = [];
+  for (const id of stukken || []) {
+    const s = C.PER_ID[id];
+    if (!s || !s.varianten || !s.varianten.length) continue;
+    const v = s.varianten[0].id;
+    if (heeft(bezit, s.id, v)) continue;
+    await rijen(c, `INSERT INTO bezit (account_id, soort, ref, inleg, zwart_deel, sinds, data) VALUES (?, 'kleding', ?, 0, 0, ?, ?)`,
+      [accountId, s.id, new Date(nu), JSON.stringify({ variant: v, munt: 'start', betaald: 0, start: true })]);
+    erbij.push({ stuk: s.id, variant: v, plek: s.plek });
+  }
+  const k = await kastVan(c, accountId, true);
+  if (erbij.length && !Object.keys(k.aan || {}).length) {
+    const aan = {};
+    for (const x of erbij) if (!aan[x.plek]) aan[x.plek] = { id: x.stuk, variant: x.variant };
+    wissel(k, aan, nu);
+    await bewaarKast(c, accountId, k, nu);
+  }
+  return erbij.map(x => ({ stuk: x.stuk, variant: x.variant }));
+}
+
 // ---------------------------------------------------------------- routes
 
 function winkel(app, ctx) {
@@ -406,4 +433,5 @@ function winkel(app, ctx) {
 
 module.exports = winkel;
 module.exports.kastVoorKlus = kastVoorKlus;
+module.exports.geefStartkleren = geefStartkleren;
 module.exports.TELT_MS = TELT_MS;

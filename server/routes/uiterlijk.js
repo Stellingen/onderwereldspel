@@ -142,15 +142,18 @@ async function kies(o, b) {
     betaald = w.prijs;
     await wacht.zet(o.c, o.accountId, SL.wissel, o.nu + A.WISSEL.wachtMs);
     await wacht.zet(o.c, o.accountId, SL.actief, o.nu + A.WISSEL.actiefNaMs);
-  } else if (!huidig) {
-    // de eerste keuze: vanaf nu 72 uur gratis wisselen
-    await wacht.zet(o.c, o.accountId, SL.gratis, o.nu + A.WISSEL.gratisMs);
+  }
+  let startkleren = [];
+  if (!huidig) {
+    // de eerste keuze: vanaf nu 72 uur gratis wisselen, en de startkleren van deze achtergrond in de kast (routes/winkel.js)
+    if (w.gratis) await wacht.zet(o.c, o.accountId, SL.gratis, o.nu + A.WISSEL.gratisMs);
+    startkleren = await require('./winkel').geefStartkleren(o.c, o.accountId, a.start, o.nu);
   }
   stand.profiel.char = Persoon.schoon(Object.assign({}, stand.profiel.char, { achtergrond: a.id }));
   stand.profiel.achtergrond = a.id;
   const rev = await schrijfStand(o.c, o.accountId, ss, stand, o.nu);
   const na = await achtergrondStand(o.c, o.accountId, o.nu, stand, rang);
-  return Object.assign({ achtergrond: a.id, betaald, rev, stand, tegoed: { zwart: o.tegoed.zwart, bank: o.tegoed.bank } }, na);
+  return Object.assign({ achtergrond: a.id, betaald, rev, stand, startkleren, tegoed: { zwart: o.tegoed.zwart, bank: o.tegoed.bank } }, na);
 }
 
 // ---------------------------------------------------------------- kapper, kliniek, tatoeëerder

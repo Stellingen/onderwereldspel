@@ -23,7 +23,7 @@
   const VLOER = 492;                               // voeten van jou
   const GALERIJ = 236;                             // voeten van de bewaker
   const SC = { y: KOP, h: VLOER + 34 - KOP };      // het toneel
-  const JIJ_H = 150, HIJ_H = 108, HIJ_X = 262;
+  const JIJ_H = 150, HIJ_H = 124, HIJ_X = 262;
   const PAD = { y: 572, x0: 44, x1: 316 };
   const BORD = { x: 100, y: KOP + 12, b: 160, h: 40 };
   const REN_MS = 380;
@@ -153,8 +153,9 @@
   }
 
   // schuilplekken (voor jou langs): wasgoedkar, kratten, ton, kast, trolley
-  function prop(g, soort, x) {
-    const y = VLOER;
+  function prop(g, soort, x0) {
+    const y = VLOER, x = 0;
+    g.save(); g.translate(x0, 0); g.translate(0, y); g.scale(0.82, 0.82); g.translate(0, -y);
     MG.decor.schaduw(g, x + 4, y + 2, 34, 5, 0.6);
     if (soort === 'kar') {
       blok(g, x - 30, y - 62, 60, 50, { l: '#8A8F98', b: '#6C7280', s: '#555A66', d: '#383C45' }, 3);
@@ -186,6 +187,7 @@
       g.fillStyle = STAAL.d; g.fillRect(x - 28, y - 16, 56, 3);
       for (const wx of [x - 22, x + 22]) { g.fillStyle = '#111'; g.beginPath(); g.arc(wx, y - 6, 5, 0, Math.PI * 2); g.fill(); }
     }
+    g.restore();
   }
   function tekenVoor(g, n) {
     for (let i = 1; i < n; i++) prop(g, L.PLEKKEN[(i - 1) % L.PLEKKEN.length], xs[i]);
@@ -249,6 +251,7 @@
   }
 
   function plekNu(st, l, t) {
+    if (st.fase === 'klaar') return { x: xs[Math.min(st.plek, xs.length - 1)], ren: false, f: 1 };
     // waar je bent, en of je onderweg bent (rennen van van naar naar)
     if (l && l.naar > l.van && t - l.t < REN_MS) {
       const f = Math.max(0, Math.min(1, (t - l.t) / REN_MS));
@@ -319,7 +322,7 @@
       vorigeSleutel = ''; vorigeBalk = -9;
       const n = tk.st.rondes;
       xs = [];
-      for (let i = 0; i <= n; i++) xs.push(Math.round(30 + (300 - 30) * i / n));
+      for (let i = 0; i <= n; i++) xs.push(Math.round(34 + (296 - 34) * i / n));
       tk.laag('hal', tekenHal);
       tk.laag('deur', g => tekenDeur(g, false));
       tk.laag('deurOpen', g => tekenDeur(g, true));

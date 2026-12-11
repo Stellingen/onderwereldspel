@@ -43,8 +43,8 @@
       var omhoog = n > 0;
       if (k === 'kans') return (omhoog ? '+' : MIN) + getal(n) + ' kans';
       // tekst-check: uitzondering woord sleutel van een effect, geen tekst
-      if (k === 'heat') return (omhoog ? MIN : '+') + getal(n) + '% hitte';
-      if (k === 'cd') return (omhoog ? MIN : '+') + getal(n) + '% wachttijd';
+      if (k === 'heat') return getal(n) + (omhoog ? '% minder hitte' : '% meer hitte');
+      if (k === 'cd') return getal(n) + (omhoog ? '% korter wachten' : '% langer wachten');
       var naam = { buit: 'buit', ink: 'inkomen', xp: 'XP', en: 'energie', vl: 'vluchten' }[k];
       return (omhoog ? '+' : MIN) + getal(n) + '% ' + naam;
     },
@@ -94,7 +94,15 @@
     totaalTitel: 'Wat je outfit doet',
     totaalLeeg: 'Je draagt nog niets met een effect. Trek iets aan uit je kast of pas iets in een winkel.',
     totaalZin: 'Zo veranderen je klussen met alles wat je nu aan hebt.',
+    somTitel: 'Je outfit nu',
+    somPas: 'Je outfit met dit stuk',
+    somPlus: 'Voordelen',
+    somMin: 'Nadelen',
+    somGeenPlus: 'Nog geen voordelen.',
+    somGeenMin: 'Geen nadelen.',
+    somLeeg: 'Je draagt nog niets met een effect. Kies iets uit je kast of pas iets in een winkel.',
     verschilTitel: 'Vergeleken met wat je nu draagt:',
+    verschilErbij: function () { return 'Je draagt hier nu niets: alles hierboven komt erbij.'; },
     verschilGeen: 'Er verandert niets aan wat je outfit doet.',
     inPlaatsVan: function (naam) { return 'In plaats van ' + naam; },
     legePlek: 'Op een lege plek',

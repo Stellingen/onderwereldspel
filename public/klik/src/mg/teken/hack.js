@@ -151,7 +151,8 @@
       g.fillStyle = '#CFF1F7'; g.fillRect(Math.round(xm - half), Math.round(y), Math.round(half * 2), Math.max(2, Math.round(4 * br)));
     }
     // het karretje met de laptop (voor jou)
-    const kx = 92, ky = 300;
+    const kx = 86, ky = 300;
+    g.globalAlpha = 0.1; g.fillStyle = SCHERMK.gloed; g.beginPath(); g.ellipse(kx + 30, VLOER - 2, 90, 14, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     g.fillStyle = SLAG; g.globalAlpha = 0.5; g.fillRect(kx - 2, VLOER - 2, 96, 6); g.globalAlpha = 1;
     blok(g, kx, ky, 84, 8, KAR, 3);
     blok(g, kx + 4, ky + 8, 5, VLOER - ky - 14, KAR);

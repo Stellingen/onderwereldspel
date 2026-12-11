@@ -1,0 +1,66 @@
+/* Hoogvlieger (M4-S, ontwerp 07 v2 §2.4). Laag spellen.
+   Telefoon: strook met de laatste 20 knalpunten (28 px), de lucht (canvas, zo hoog als past) met de teller van 56 px in de
+   DOM, balk in rust [− € +] [Auto 2,00×] [Opstijgen], in de vlucht één knop over de volle breedte "Uitstappen € …".
+   De spanning (--hv-span, 0 tot 1) kleurt de teller en de rand. Alleen transform en opacity bewegen. */
+@layer spellen{
+.hv{--hv-span:0;position:relative;flex:1;display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-2) 0 0;
+  background:linear-gradient(180deg,#0A0E1E,#05070F);user-select:none;-webkit-user-select:none;min-block-size:0}
+.hv__strook{list-style:none;margin:0;padding:0 var(--s-4);display:flex;gap:4px;block-size:28px;align-items:center;overflow:hidden;
+  mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.hv__strook:empty::before{content:"Nog geen vluchten";font-size:var(--t-xs);color:#7F86A6}
+.hv__k{flex:none;display:grid;place-items:center;block-size:24px;padding:0 8px;border-radius:var(--r-rond);background:#1A1F36;color:#C9CCE0;
+  font-size:var(--t-xs);font-weight:var(--g-half);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08)}
+.hv__k--goud{background:#3A2C10;color:#F6D27A}
+.hv__k--paars{background:#3A1650;color:#E2B8FF}
+.hv__k:first-child{box-shadow:inset 0 0 0 1px #F6D27A}
+.hv__lucht{position:relative;flex:1;min-block-size:300px;display:grid;place-items:center;overflow:hidden;background:#0D1838;
+  border-block:1px solid rgb(246 210 122 / .18)}
+.hv__doek{display:block}
+.hv__teller{position:absolute;inset:14% 0 auto;display:grid;justify-items:center;gap:4px;pointer-events:none;text-align:center}
+.hv__getal{margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:56px;line-height:1;color:#F4EFE3;
+  text-shadow:3px 3px 0 rgb(0 0 0 / .55);font-variant-numeric:tabular-nums}
+.hv__getal[data-k="goud"],.hv__getal[data-k="winst"]{color:#F6D27A}
+.hv__getal[data-k="warm"]{color:#FFB25E}
+.hv__getal[data-k="heet"]{color:#FF7A5A}
+.hv__getal[data-k="knal"]{color:#F26A50}
+.hv__onder{margin:0;padding:4px 12px;border-radius:var(--r-rond);background:rgb(5 7 15 / .72);font-size:var(--t-s);line-height:var(--l-s);color:#C9CCE0;max-inline-size:92%}
+.hv__onder:empty{display:none}
+.hv__onder--winst{color:#F6D27A;box-shadow:inset 0 0 0 1px rgb(246 210 122 / .5)}
+.hv__onder--knal{color:#F7A08A;box-shadow:inset 0 0 0 1px rgb(242 106 80 / .5)}
+
+.hv-balk{display:flex;align-items:center;gap:var(--s-2);inline-size:100%}
+.hv-balk>*{flex:none}
+.hv-balk__inzet{display:flex;align-items:center;padding:2px;border-radius:var(--r-l);background:rgb(0 0 0 / .35);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+.hv-balk__inzet[hidden],.hv-balk__auto[hidden]{display:none}
+.hv-balk__stap{display:grid;place-items:center;inline-size:44px;block-size:52px;border:0;border-radius:var(--r-m);background:transparent;color:#F4EFE3;font-size:var(--t-xl);font-weight:var(--g-kop)}
+.hv-balk__stap:disabled{opacity:.3}
+.hv-balk__stap:focus-visible,.hv-balk__auto:focus-visible{outline:2px solid #F6D27A;outline-offset:-2px}
+.hv-balk__bedrag{display:grid;justify-items:center;min-inline-size:52px;margin:0;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
+.hv-balk__bedrag b{font-size:var(--t-m);color:#F4EFE3}
+.hv-balk__auto{display:grid;justify-items:center;min-inline-size:72px;block-size:56px;padding:0 10px;border-radius:var(--r-l);border:1px solid rgb(255 255 255 / .16);
+  background:linear-gradient(180deg,#232845,#141831);color:#C9CCE0;font-size:var(--t-xs);line-height:1.1;box-shadow:0 3px 0 #06070F}
+.hv-balk__auto b{font-size:var(--t-m);color:#F4EFE3}
+.hv-balk__auto.is-druk{transform:translateY(2px)}
+.hv-balk__hoofd{flex:1 1 0;min-inline-size:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-block-size:56px;line-height:1.1}
+.hv-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);white-space:nowrap;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis}
+.hv-balk__geld{font-size:var(--t-s);font-weight:var(--g-half)}
+.hv-balk__hoofd.is-uitstap{background:linear-gradient(180deg,#4FD49A,#1E9A63);color:#04210F;box-shadow:0 4px 0 #0B5A37}
+.hv-balk__hoofd.is-uitstap .hv-balk__geld{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
+.hv-balk__hoofd.is-druk{transform:translateY(3px) scale(.99)}
+.hv-balk__hoofd:disabled{opacity:.7}
+
+.hv-blad{display:grid;gap:var(--s-3)}
+.hv-blad__snel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hv-blad__p{min-block-size:48px;border-radius:var(--r-m);border:1px solid rgb(255 255 255 / .16);background:#1A1F36;color:#F4EFE3;font-weight:var(--g-kop)}
+.hv-blad__p[aria-pressed="true"]{background:#3A2C10;border-color:#F6D27A;color:#F6D27A}
+.hv-blad__veld{display:grid;gap:4px;font-size:var(--t-s)}
+.hv-blad__veld input{min-block-size:48px;padding:0 12px;border-radius:var(--r-m);font:inherit;font-size:var(--t-l)}
+.hv-blad__kans{margin:0;font-size:var(--t-s);color:var(--c-tekst-2,#B8AFA0)}
+
+@media (min-width:1024px){
+  .hv{padding:var(--s-4) var(--s-6) 0}
+  .hv__lucht{border:1px solid rgb(246 210 122 / .22);border-radius:var(--r-l);box-shadow:8px 10px 0 rgb(0 0 0 / .4)}
+  .hv__getal{font-size:72px}
+  .hv-balk{max-inline-size:720px;margin:0 auto}
+}
+}

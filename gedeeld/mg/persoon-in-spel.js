@@ -41,13 +41,16 @@
     safe: { jij: { rijen: ['zij', 'staan'], hoogte: 214 }, doek: D, H: [192, 320] },
     follow: { jij: { rijen: ['achter', 'staan'], hoogte: 176 }, doek: D, H: [72, 96] },
     check: { jij: { rijen: ['zij', 'staan'], hoogte: 178 }, doek: D, H: [72, 96] },
-    memory: { jij: { rijen: ['zij', 'staan'], hoogte: 230 }, doek: D, H: [72, 96] },
+    memory: { jij: { rijen: ['zij', 'staan'], hoogte: 262 }, doek: D, H: [72, 96] },
     hack: { jij: { rijen: ['zij', 'staan'], hoogte: 204 }, doek: D, H: [72, 96] },
     heist: { jij: { rijen: ['zij', 'staan'], hoogte: 226 }, doek: D, H: [192, 320], anderen: ['bewaker staan'], straks: ['borst'] },
     saw: { jij: { rijen: ['zij', 'staan'], hoogte: 262 }, doek: D, H: [192, 320] },
     wire: { jij: { rijen: ['zij', 'staan'], hoogte: 226 }, doek: D, H: [192, 320] },
     rennen: { jij: { rijen: ['rennen', 'zij', 'staan'], hoogte: 132 }, doek: D, H: [192, 352], anderen: ['agent rennen'],
-      straks: ['rennen-achter', 'springen', 'bukken', 'vallen'] }
+      straks: ['rennen-achter', 'springen', 'bukken', 'vallen'] },
+    plankgas: { jij: { rijen: ['staan', 'zij'], hoogte: 140 }, doek: D, H: [128, 192] },
+    ontsnap: { jij: { rijen: ['zij', 'staan', 'rennen'], hoogte: 150 }, doek: D, H: [160, 256], anderen: ['bewaker zij'],
+      straks: ['lopen', 'sluipen', 'bukken'] }
   };
   // Alle rijen die een spel vraagt (nu en straks), voor de test op de rijnamen.
   function rijen(id) {

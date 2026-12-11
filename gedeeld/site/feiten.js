@@ -55,7 +55,7 @@ const UIT_FEITEN = {
   woning_laatste: ['Landgoed', '§7.4'],
   max_zaken: [9, '§4 en §9'],
   max_panden: [5, '§4 en §9'],
-  aantal_kleding: [184, '§9 (straks gedeeld/persoon/catalogus.js)'],
+  aantal_kleding: [183, '§9 (gedeeld/persoon/catalogus.js; regenpak doorzichtig naar pakket 2)'],
   aantal_stijlen: [10, '§8'],
   aantal_dagdoelen: [3, '§9'],
   stad_wijken: [14, '§3.2 en §7.2'],

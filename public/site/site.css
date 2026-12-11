@@ -469,6 +469,7 @@
    Velden, paneel en meldingen komen uit site-toegang.css (die laadt op deze pagina’s mee); hier alleen wat erbij komt. */
 @layer schermen{
 .contact__muur{display:grid;gap:var(--s-8);align-items:start}
+.toegang #lidmaatschap{background:none}
 .contact__paneel{padding:var(--s-5) var(--s-4)}
 .contact__vraag{font-size:var(--t-xl);line-height:var(--l-xl)}
 .keuzes__rij{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}

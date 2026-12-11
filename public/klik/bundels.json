@@ -52,6 +52,10 @@
       "public/klik/src/teksten/",
       "public/klik/src/paginas/",
       "public/klik/src/casino/lobby.js",
+      "public/klik/src/casino/grenzen.js",
+      "public/klik/src/casino/eerlijk.js",
+      "public/klik/src/casino/kaart.js",
+      "public/klik/src/casino/stats.js",
       "public/klik/src/kern/proef.js",
       "public/klik/src/kern/start.js"
     ],
@@ -113,6 +117,46 @@
       "gedeeld/casino/visdief/v1.js",
       "public/klik/src/casino/spel-slot.js",
       "public/klik/src/casino/spel-visdief.js"
+    ]
+  },
+  "casino-eerlijk": {
+    "js": [
+      "gedeeld/casino/rng.js",
+      "gedeeld/casino/poker.js",
+      "gedeeld/casino/suikerbaron/v1.js",
+      "gedeeld/casino/visdief/v1.js",
+      "gedeeld/casino/draak/v1.js",
+      "gedeeld/casino/hoogvlieger/v1.js",
+      "gedeeld/casino/mijnenveld/v1.js",
+      "gedeeld/casino/kraslot/v1.js",
+      "gedeeld/casino/blackjack/v1.js",
+      "gedeeld/casino/roulette/v1.js",
+      "gedeeld/casino/videopoker/v1.js",
+      "gedeeld/casino/baccarat/v1.js",
+      "gedeeld/casino/holdem/v1.js",
+      "gedeeld/casino/rad/v1.js"
+    ]
+  },
+  "casino-holdem": {
+    "js": [
+      "gedeeld/casino/poker.js",
+      "gedeeld/casino/holdem/v1.js",
+      "public/klik/src/casino/kaarten.js",
+      "public/klik/src/casino/spel-holdem.js"
+    ]
+  },
+  "casino-hoogvlieger": {
+    "js": [
+      "gedeeld/casino/hoogvlieger/v1.js",
+      "public/klik/src/casino/spel-hoogvlieger.js"
+    ]
+  },
+  "casino-videopoker": {
+    "js": [
+      "gedeeld/casino/poker.js",
+      "gedeeld/casino/videopoker/v1.js",
+      "public/klik/src/casino/kaarten.js",
+      "public/klik/src/casino/spel-videopoker.js"
     ]
   }
 }

@@ -70,3 +70,14 @@ Buiten een pagina (schil, geluid, maker die zelf opruimt): `const weg = OW.toets
 `document.addEventListener('keydown', ...)`; `tests/eenheid/kern-bundel.test.js` telt de luisteraars. Toetsen op één element
 mogen gewoon met `data-actie-keydown="naam"` of een luisteraar op dat element. Aangepast: `paginas/jij.js`,
 `paginas/straat-autos.js`, `paginas/maker.js`, `ui/geluid.js` (het ontgrendelen van het geluid bij de eerste toets).
+
+## 12 dec, stad-kijk: pagina `/game/stad` (de Pixelstad in aanbouw)
+Plan (besluit eigenaar 12 dec in STIJL.md): pagina-id `stad-kijk`, pad `/game/stad`, bestanden `paginas/stad-kijk.js`,
+`css/40-schermen/stad-kijk.css`, `teksten/stad-kijk.js` (`OW.teksten.stadKijk`), test `tests/speel/pagina-stad-kijk.test.js`.
+Een getekende stad bij nacht in aanbouw (canvas, één keer getekend, geen klok), de kop, de openingsdatum voluit uit
+`OW.regels.lid.STAD_OPENT` (bestaat al in `gedeeld/regels/lid.js`) met een afteller in dagen en uren (een klein vak dat
+alleen per uur opnieuw tekent via `OW.wekker`), wat er komt en voor wie (VIP en High roller), knop "Naar de klussen"
+(`/game/straat/klussen`) en een aan-uitknop "Laat het me weten". Die zet alleen `S.inst.meldingen.stad = true` (het
+bestaande veld `meldingen` in het standschema, geen schemawijziging); er wordt niets verstuurd. Geen link naar /stad2.
+Na de datum: "De stad komt eraan", zonder datum. Afspraak voor wie later meldt: de vlag heet `S.inst.meldingen.stad`.
+Schil: "Naar de stad" in `ui/schil.js` wijst al naar `/game/stad`; de stadkaart op Start ook. Niets nodig van de integrator.

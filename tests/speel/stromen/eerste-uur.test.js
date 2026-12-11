@@ -29,6 +29,7 @@ const MIN = 60 * 1000;
 const BIJWERKEN = process.env.OW_BEELD_EERSTE_UUR === '1' || !fs.existsSync(path.join(BEELD, 'eerste-uur-01-registreren.png'));
 
 let tdb, db, server, browser, context, page, URL;
+let laatsteStart = 0;
 const fouten = [];
 const hapert = [];
 const meting = {};
@@ -65,7 +66,8 @@ test.before(async () => {
   browser = await chromium.launch();
   context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: 'dark' });
   page = await context.newPage();
-  page.on('console', m => { if (m.type() === 'error') fouten.push(m.text()); });
+  // een 4xx van de API (wacht, energie) is een gewoon antwoord; de browser meldt die als "Failed to load resource"
+  page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource: the server responded with a status of 4\d\d/.test(m.text())) fouten.push(m.text()); });
   page.on('pageerror', e => fouten.push(e.message));
   await page.route('**/*', r => (r.request().url().startsWith(URL) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
 });
@@ -95,6 +97,10 @@ async function doeKlus(id, keuze = 'snel') {
   if (await keuzeEl.count()) await keuzeEl.first().check({ force: true });
   const knop = page.locator('[data-actie="klus-doe"]:visible').first();
   await knop.waitFor();
+  // zoals een mens: niet sneller dan één klus per 2 s (de server weigert sneller met 429)
+  const wacht = 2100 - (Date.now() - laatsteStart);
+  if (wacht > 0) await slaap(wacht);
+  laatsteStart = Date.now();
   if (await knop.getAttribute('aria-disabled') === 'true') {
     const reden = await page.locator('#klus-reden:visible').first().innerText().catch(() => '');
     await sluitBlad();

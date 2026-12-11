@@ -300,25 +300,9 @@
       </div></div>`;
   }
 
-  function eersteBezoekHtml() {
-    return h`<div class="lobby lobby--ingang"><section class="ingang kaart">
-      <img class="ingang__beeld" src="${C.covers.url('roulette')}" alt="" width="320" height="200">
-      <h1 tabindex="-1">Welkom in het casino</h1>
-      <p>Het casino is voor 18 jaar en ouder. Je speelt met spelgeld. Dat heeft geen waarde: je kunt het niet kopen, niet uitbetalen en niet aan iemand anders geven. Een lidmaatschap verandert niets aan je kansen.</p>
-      <div class="knoppen knoppen--vol"><a class="knop" href="/game" data-nav>Liever niet</a><button type="button" class="knop knop--hoofd" data-lobby-bevestig>Naar het casino</button></div>
-    </section></div>`;
-  }
-  function dichtHtml(sp) {
-    let titel = 'Het casino is dicht', tekst = '';
-    if (sp.uit) tekst = 'Je hebt het casino uitgezet. Weer aanzetten kan via hulp, na minstens 7 dagen.';
-    else if (sp.pauze_tot) {
-      const d = new Date(sp.pauze_tot);
-      const dag = d.toLocaleDateString('nl-NL', { weekday: 'long', timeZone: 'Europe/Amsterdam' });
-      tekst = `Je casino is dicht tot ${dag} ${OW.tijd ? OW.tijd.klok(sp.pauze_tot) : ''}. Eerder openen kan niet. De rest van het spel speel je gewoon.`;
-    } else if (!sp.open) { titel = 'Het casino gaat open vanaf Loopjongen'; tekst = 'Speel nog wat klussen; bij de rang Loopjongen mag je naar binnen.'; }
-    return h`<section class="kaart leeg"><span class="leeg__ico">${ico('slot')}</span><h1 class="leeg__titel" tabindex="-1">${titel}</h1><p>${tekst}</p>
-      <a class="knop" href="/game" data-nav>Naar Start</a></section>`;
-  }
+  // eerste bezoek en dicht (pauze, uit, rang): casino/grenzen.js (M4-05)
+  function eersteBezoekHtml() { return C.grenzen.eersteBezoekHtml(); }
+  function dichtHtml(sp) { return C.grenzen.dichtHtml(sp); }
 
   // één luisteraar per soort op de lobby; tekent met een vak (alleen bij een andere sleutel)
   function lobby(root) {

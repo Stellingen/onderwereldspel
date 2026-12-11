@@ -229,3 +229,15 @@ Jullie tekenbestanden blijven zoals ze zijn; `Persoon.sprites`/`spritesNu` en de
   past ook die tabel aan (de test vergelijkt ze). `Persoon.vooraf(spel)` bouwt je blad vooraf; het raamwerk krijgt het dan uit de cache.
 - Vraag aan de eigenaar van `paginas/straat-klussen.js`: roep `OW.Persoon.vooraf && OW.Persoon.vooraf(k.spel)` aan in `openBlad`.
   Tot dan vangt persoon-sprites.js zelf een `pointerdown` op een klusrij (`[data-k]` in `.klus-lijst`) en bouwt in rustige stukjes.
+
+## 12 dec, M2-MG groep 2 (deal, sort, peek, route): af
+
+- Logica `gedeeld/mg/{deal,sort,peek,route}.js`, beeld `teken/{deal,sort,peek,route}.js`, tests `tests/speel/mg/{deal,sort,peek,route}.test.js`,
+  beelden `docs/revamp/bouw/beeld/mg-{deal,sort,peek,route}.png`. Raamwerk en `mg-klus-hulp.js` niet aangeraakt.
+- sort, peek en route geven eigen `acties` (uit de tabel, met `tik: 'veld'`): sort kiest links of rechts van het midden, peek
+  het cijfer onder je vinger (`VELD`), route de baan onder je vinger. De tabel zegt nog `tik: 'knop'`, `'toetsenblok'` en
+  `'zone:links/rechts'`; voor de server maakt dat niets uit (alleen de keuze telt).
+- route oordeelt kort na de doorkomst (langste reactietijd + coyote + 120 ms), zodat late invoer nog meetelt; het beeld laat de
+  doorkomst meteen zien.
+- Personen: alleen `tk.persoon.teken` en `Persoon.spritesNu` in `voorbereid` (koper, bewaker). Geen tokens gemist.
+- Let op voor de testkleur mint: donkergroene vlakken (bladeren) rond je personage tellen in de pixeltoets mee; ik gebruik olijf.

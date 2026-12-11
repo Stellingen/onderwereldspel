@@ -189,3 +189,14 @@ voor jas: de bomber en hoodie van Bram komen wit uit de catalogusvariant en leze
 klus.js moet `achtergrondVoorKlus` aanroepen (verzoek in klikspel-server.md), `gedeeld/bronnen.js` de soorten `uiterlijk` en
 `achtergrond`, `teksten/jij.js` twee links, `gedeeld/site/feiten.js` `aantal_kleding` 184 → 183, haar.js de capuchon. De
 startkleren per achtergrond (`A.vind(id).start`, vier stukken zonder effect) zet ik niet in de kast: dat is aan M3-07.
+
+**12 dec, M3-02/03 ronde 4 afgerond (op besluit eigenaar kort afgerond).** Namen en aanroepen ongewijzigd; persoon-lijst.js niet aangeraakt.
+- Nieuw in haar.js: lokken (taps, onderlaag, toplaag, plukjes) voor glad los haar; baarden zonder kader (zachte uitloop, haarrichting,
+  snor en baard één geheel; korte baard halfdoorzichtig met stoppels); cornrows spits aan de haarlijn; locs/vlechten met losse haren en
+  glans op groot formaat; baard opzij volgt de kaak. Capuchon als hoofdbedekking getekend in voor, zij en achter (de voorbeeldcapuchon
+  had geen gat voor het gezicht: hersteld). Onder een hoed van achteren geen geschoren huidband meer.
+- Gezicht: zachter vrouwengezicht (kortere kin, zachtere kaak), fijne rimpels, oor rekt niet mee met een lange neus, ronde ogen koeler.
+- Lod hoog: fijne lijnen ≤ 1,25 eenheid worden schermpixels (`fijn()` in gezicht.js en haar.js).
+- Afro en Afro met fade leeg in de maker: niet in de tekenaar. `beeldNu` geeft voor beide (m en v, 60 px, dpr 2, lod midden) een
+  gevulde tegel zonder fout (getest in Chromium). Oorzaak zit vermoedelijk in maker.js (miniatuur: `beperkt: 12`/zichtbaarheid of cache); graag M3-06.
+- Open: lang krullend haar van achteren is nog een vormloze massa; het profiel-hoofd heeft onder de kin een vreemde nekvorm (lijst, M3-04).

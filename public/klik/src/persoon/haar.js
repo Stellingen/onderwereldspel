@@ -963,7 +963,8 @@
       const buiten = [[-B - 7 * r, 18], [-B - 8 * r, 0], [-B - 7 * r, -18], [-B * 0.6 - 4 * r, -30 - 2 * r], [0, -33 - 2 * r], [B * 0.6 + 4 * r, -30 - 2 * r], [B + 7 * r, -18], [B + 8 * r, 0], [B + 7 * r, 18]];
       const binnen = [[B + 2.8 * r, 16], [B + 3.4 * r, 0], [B + 2.6 * r, -14], [B * 0.5, -22 - 2 * r], [0, -23 - 2 * r], [-B * 0.5, -22 - 2 * r], [-B - 2.6 * r, -14], [-B - 3.4 * r, 0], [-B - 2.8 * r, 16]];
       V.vorm('hoed-achter', c.gl(buiten, true), sd, { sx: 3, sy: 1, hx: 0, hy: 0, rw: 0, lod: c.lg, in: [F(c.gl(binnen, true), sd.d, 0.9)] });
-      V.vorm(HL, c.gl(buiten, true) + c.gl(binnen.slice().reverse(), true), sd, { sx: 3.4, sy: 1.4, hx: 1.4, hy: 1, rw: 1.4, lod: c.lg,
+      // binnen loopt tegen buiten in (anders geen gat voor het gezicht bij de nonzero-vulling)
+      V.vorm(HL, c.gl(buiten, true) + c.gl(binnen, true), sd, { sx: 3.4, sy: 1.4, hx: 1.4, hy: 1, rw: 1.4, lod: c.lg,
         in: [S(c.gl(binnen, false), sd.h, 1.4, 0.5), S(c.gl([[-B * 0.6, -27], [0, -30], [B * 0.6, -27]], false), sd.s, 1, 0.5)] });
       return;
     }
@@ -1196,7 +1197,7 @@
       }
       const inn = textuurIn(c, [[[0, -27 - dik], [-B * 0.5, -20], [-B * 0.7, -6], [-B * 0.7, nekY - 2]], [[0, -27 - dik], [0, -16], [0, -4], [0, nekY]], [[0, -27 - dik], [B * 0.5, -20], [B * 0.7, -6], [B * 0.7, nekY - 2]]], 0, -12, B + dik * 0.5, 12 + dik * 0.3, 60)
         .concat(kruinLicht(c, -25 - dik * 0.6, 0.6), tintIn(c));
-      if (gr === 'fade' || gr === 'slick' || c.kap === 'afro-fade') {
+      if ((gr === 'fade' || gr === 'slick' || c.kap === 'afro-fade') && !c.hoedSoort) {
         V.vlak('haar-voor', c.gl([[-B - 0.3, -7], [B + 0.3, -7], [B + 0.3, 2], [B * 0.8, 8], [0, 9.4], [-B * 0.8, 8], [-B - 0.3, 2]], true), mix(sk.b, ht.b, 0.45), 0.6);
         V.vlak('haar-voor', c.gl([[-B - 0.3, -7], [B + 0.3, -7], [B + 0.2, -2], [0, -1], [-B - 0.2, -2]], true), mix(sk.b, ht.b, 0.7), 0.6);
         massa(c, 'haar-voor', [[-B - 0.2, -5]].concat(buiten.slice(1, -1), [[B + 0.2, -5]]), [[B * 0.6, -5.6], [0, -4.4], [-B * 0.6, -5.6]], inn, { schaal: 0.7 });

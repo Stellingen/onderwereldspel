@@ -1,0 +1,30 @@
+/* Hold'em (M4-S, ontwerp 07 v2 §2.10). Laag spellen. Gedeelde tafel, kaarten en fiches in spel-kaarten.css.
+   Telefoon: bank boven (portret en twee kaarten), laken, vijf kaarten op tafel (62 px), "Jouw hand: …", jouw kaarten (64 × 90)
+   met de vakken Ante en Mee; balk [Passen] [Meespelen € …] met meespelen rechts onder de duim. */
+@layer spellen{
+.he .khand--bank{margin-block-start:6px;min-block-size:90px}
+.he .klaken{margin-block:0 -14px}
+.he .klaken__klein{display:none}
+.he__naam{min-block-size:22px;margin:4px 0 0;font-size:var(--t-s);font-weight:var(--g-kop);color:#F6D27A;text-align:center}
+.he__naam--bank{color:#E8F2EA;font-weight:var(--g-half)}
+.he__bord{display:flex;justify-content:center;gap:6px;min-block-size:87px;margin-block-start:4px}
+.he__jij{display:flex;align-items:flex-start;justify-content:center;gap:14px;margin-block-start:6px;padding-inline-start:40px}
+.he__jij .khand .kt+.kt{margin-inline-start:-18px}
+.he__vakken{display:grid;gap:8px}
+.kvak--klein{inline-size:58px;block-size:58px;margin:0}
+.kvak--klein .kfiche{inline-size:34px;block-size:34px}
+.kvak--klein .kvak__t{font-size:9px}
+.he__tabel{display:none}
+.kknop--twee{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.kknop--twee small{font-family:var(--f-tekst);font-size:var(--t-xs);font-weight:var(--g-half);opacity:.8}
+.he .kuit{inset-block-start:52%}
+
+@media (width >= 1024px){
+  .he__bord{gap:10px}
+  .he__jij{padding-inline-start:0}
+  .he__tabel{display:table;position:absolute;inset:150px 46px auto auto;border-collapse:collapse;font-size:var(--t-xs);color:#E8F2EA;
+    padding:8px;background:rgb(0 0 0 / .25);border-radius:var(--r-m)}
+  .he__tabel th{font-weight:var(--g-half);text-align:start;padding:3px 10px}
+  .he__tabel td{text-align:end;padding:3px 10px;color:#F6D27A;font-weight:var(--g-kop)}
+}
+}
