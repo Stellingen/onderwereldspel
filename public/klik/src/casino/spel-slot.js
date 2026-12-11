@@ -524,7 +524,7 @@
       spel.begin(brd.klok(), keuze);
       api.wek();
       klank('start');
-      api.info(keuze.koop ? 'Je koopt de bonus…' : 'De rollen draaien…');
+      api.info(keuze.koop ? 'Je koopt de bonus…' : (spec.draaiTekst || 'De rollen draaien…'));
       const r = await schil.ronde({ inzet, keuze: keuze.koop ? { koop: keuze.koop } : {} });
       if (!r) {
         fase = 'rust';

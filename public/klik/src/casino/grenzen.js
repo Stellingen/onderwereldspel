@@ -50,6 +50,11 @@
     return wd + ' ' + d.d + ' ' + MAAND[d.m - 1] + ' ' + klok;
   }
   function datum(ms) { const d = T().delen(ms); return d.d + ' ' + MAAND[d.m - 1] + ' ' + d.j; }
+  // casino uit: vanaf wanneer weer aanzetten via hulp kan (weer_aan_vanaf van de server: uit_sinds + 7 dagen)
+  function weerAan(sp) {
+    return sp.weer_aan_vanaf ? (sp.weer_aan_vanaf > nu() ? `Weer aanzetten kan alleen via hulp, vanaf ${datum(sp.weer_aan_vanaf)}.` : 'Weer aanzetten kan alleen via hulp.')
+      : 'Weer aanzetten kan alleen via hulp, en pas na minstens 7 dagen.';
+  }
   function minuten(m) {
     if (m < 60) return m + ' min';
     const u = Math.floor(m / 60), r = m % 60;
@@ -164,7 +169,7 @@
   function dichtHtml(sp) {
     let titel = 'Het casino is dicht', tekst = '', extra = '';
     if (sp.uit) {
-      tekst = 'Je hebt het casino uitgezet. Weer aanzetten kan alleen via hulp, en pas na minstens 7 dagen.';
+      tekst = 'Je hebt het casino uitgezet. ' + weerAan(sp);
       extra = 'Goed dat je die keuze maakte. De rest van het spel speel je gewoon.';
     } else if (sp.pauze_tot) {
       titel = 'Je neemt pauze';
@@ -238,7 +243,7 @@
     const verlies = Math.max(0, -v.netto);
     const speelMin = Math.floor((v.speeltijd_s || 0) / 60);
     const lim = sp.limieten || {};
-    const status = sp.uit ? h`<div class="vg-status vg-status--uit">${ico('slot')}<p><b>Je casino staat uit.</b> Weer aanzetten kan alleen via hulp, en pas na minstens 7 dagen.</p></div>`
+    const status = sp.uit ? h`<div class="vg-status vg-status--uit">${ico('slot')}<p><b>Je casino staat uit.</b> ${weerAan(sp)}</p></div>`
       : sp.pauze_tot ? h`<div class="vg-status">${ico('pauze')}<p><b>Je neemt pauze tot ${wanneer(sp.pauze_tot)}.</b> Eerder openen kan niet.</p></div>` : '';
     return h`${kopHtml('Je grenzen', 'Jij bepaalt hoeveel en hoe lang. Strenger werkt meteen, ruimer pas na 24 uur.', '/game/casino/grenzen', 'slot')}
     ${status}

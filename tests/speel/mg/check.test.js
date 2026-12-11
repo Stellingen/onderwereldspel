@@ -26,7 +26,7 @@ test('check Node: één afwijkend vak per brief; tik op een rij, naast het papie
   const sim = k.MG.maakSim({ def: DEF, id: 'check', tabelId: 'check', st, zaad: 3, venster: () => null, haken: { melding: s => meld.push(s) } });
   let id = 0;
   const geef = (t, o) => sim.geef(Object.assign({ id: ++id, actie: 'kies', t, t_ruw: t, bron: 'tik', los: false }, o));
-  const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+  const tot = t => { while (!sim.klaar && sim.t + k.MG.STAP <= t) sim.tot(t); };
   geef(10, { waarde: 0 }); tot(20);
   assert.equal(meld.pop(), 'wacht');
   let s = sim.spel.staat();

@@ -370,7 +370,7 @@
       if (code === 'KeyZ') { e.preventDefault(); ongedaan(); return true; }
       if (code === 'KeyH') { e.preventDefault(); herhaal(); return true; }
       if ((code === 'Space' || code === 'Enter') && knop && !knijp) return false;
-      if (code === 'Space' || code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); if (knijp) knijp(); else if (reg.loopt()) reg.klaar(); else delen(); return true; }
+      if (code === 'Space' || code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); if (knijp) knijp(); else if (fase === 'delen') reg.klaar(); else { reg.klaar(); delen(); } return true; }
       return false;
     }
     schil.veld.addEventListener('pointerdown', opDown);

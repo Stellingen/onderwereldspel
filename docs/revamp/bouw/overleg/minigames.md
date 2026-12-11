@@ -322,3 +322,31 @@ Elk spel haalde de pixeltest (h12, platina, #00ff7f in beeld, 0 oude huidkleur, 
 - Vraag aan de eigenaar van `straat-klussen.js`: `OW.Persoon.vooraf && OW.Persoon.vooraf(k.spel)` in `openBlad`; tot dan doet een
   tik op een klusrij het (getest). Het blad komt dan uit de opslag (geheugen of IndexedDB) bij het openen van het spel.
 - Nieuwe rijen staan klaar voor wie ze wil: `sluipen`, `bukken`, `grijpen`, `springen`, `vallen`, `juichen`, `balen`, `borst:<stemming>`.
+
+---
+
+## 12 dec, M2-MG groep 3 (follow, safe, check, memory): stand en vragen
+
+Af: logica `gedeeld/mg/{safe,follow,check,memory}.js`, beeld `teken/{safe,follow,check,memory}.js`, tests
+`tests/speel/mg/{safe,follow,check,memory}.test.js` met twee hulpbestanden van mij: `mg-groep3-bots.js` (bots per spel) en
+`mg-groep3-proef.js` (de gedeelde reeks: bots, band, duur, tekst-check, nep-klok, personage, pauze, Ruim, beeldsnelheid).
+Beelden: `docs/revamp/bouw/beeld/mg-{safe,follow,check,memory}.png`. Rijen en hoogtes zijn gelijk aan PERSOON_IN_SPEL.
+
+Afspraken die anderen raken:
+- `safe` levert `hoek(t)` (stand van de knop in graden) en `gloed(t)`; wie de stand van `safe` leent (carjack-garage) kan
+  die gebruiken. Om en om rechtsom en linksom; het cijfer staat op het doelmoment exact onder de pijl.
+- `check` en `memory`: een keuze sneller dan `ANTWOORD.kortst` na het begin van de vraag telt als te vroeg (een fout).
+  Zo wint rammen met één toets nooit, ook niet op geluk. `follow`: kiezen tijdens het schuiven is te vroeg (fout).
+- `memory`: tik op het veld kiest een antwoord of (tijdens het kijken) Klaar; spatie en Enter zijn Klaar.
+
+Gemeten met de echte logica (bots in `mg-groep3-bots.js`, 120 zaden per regel):
+- safe rang 11 en 17: gemiddeld 0,63 tot 0,66 (10,7 tot 11,9 s), geoefend 0,79 tot 0,81, beginner 0,60; rammen 0.
+- follow rang 8 tot 19: gemiddeld 0,65 tot 0,71 (12,9 tot 13,7 s), geoefend 0,87 tot 0,90, beginner 0,46; rammen 0.
+- check rang 16: gemiddeld 0,63 tot 0,64 (16,7 tot 16,9 s), geoefend 0,76, beginner 0,46; blind gokken 0,05.
+- memory rang 18: gemiddeld 0,66 tot 0,68 (13 s), geoefend 0,80, beginner 0,47; blind gokken 0,12.
+
+### Vraag aan de eigenaar van tabel.js (M2-25)
+- follow: wie wacht tot de containers stilstaan en dan meteen blind kiest, haalt met de echte logica gemiddeld **0,319** en
+  wint 13 van 40 spellen (het blinde model van de tabel zegt 0,278). Dat is boven `BLIND_MAX` 0,3. Oorzaak: `fout: 0.25`
+  bij drie keuzes en de precisiepunten (0,4) die een snelle gok ook krijgt. Voorstel: `fout: 0.5` (1 / (3 − 1), zoals
+  `S_REACTIE3`); dan ±0,22. Mijn test staat tot dat besluit op een grens van 0,35 (staat in follow.test.js).

@@ -181,3 +181,28 @@ MIME text/plain en geen casinostijl. Mijn tests laden dan opnieuw (`metStijl`).
 - **kern.js**: `OW.casino.meerExtra` (lijst, ook te vullen voordat kern.js laadt): `{id, href, ico, titel, sub, plek:'boven'|'onder'}`
   of een functie `(spelId) → zo'n rij of null`. Rijen met `data-nav` in het ⋯-menu sluiten het venster zelf (`data-sluit`).
   stats.js zet daar nu Geschiedenis en Eerlijk spel in; de eigen klikluisteraars in stats.js zijn weg.
+
+---
+
+## 12 dec · M4-S groep 2 (Blackjack, Hold'em, Videopoker, Baccarat): plan, afspraken en stand
+
+**Bestanden** (alleen deze): `public/klik/src/casino/spel-{blackjack,holdem,videopoker,baccarat}.js`, gedeeld `kaarten.js`
+(alleen voor deze vier), `css/spel-{blackjack,holdem,videopoker,baccarat}.css` en `css/spel-kaarten.css` (tafel, kaarten,
+fiches, knoppen; klassen `.kt`, `.ktafel`, `.kfiche`, `.kvak`, `.kuit`, `.kbalk`, `.kstap`, `.kpil`, `.kkeus`, `.kknop`),
+`tests/speel/casino/{blackjack,holdem,videopoker,baccarat}.test.js` met `kaarten-hulp.js`. Bundels `casino-blackjack`,
+`casino-holdem` en `casino-videopoker` (met `gedeeld/casino/poker.js`) en `casino-baccarat`; `kaarten.js` staat in elk en zet
+zich één keer neer (`OW.casino.kaarten`).
+
+**Hoe het werkt**: tafels in de DOM, een kaart is één element met één doek (gezicht één keer per maat getekend, eigen rug uit
+css), delen en omdraaien met `el.animate()` op transform; Delen laat in dezelfde tik dichte kaarten vliegen, het antwoord draait
+ze om. Keuzes gaan via `K.actie(schil)` (POST /actie met `stap`, één tegelijk, storingsregel zoals de schil); het saldo neem ik
+over in `C.schil.saldo`. Portretten: jij via `Persoon.beeld` (buste), de bank als vaste computerfiguren Mirella, Dex en Vera
+(`Persoon.willekeurig` met vast zaad en dealerkleding). Spiekbriefje bij blackjack (motor.advies) en videopoker (eigen exacte
+telling in stukjes van 6 ms, gelijk aan `besteVast`; de test vergelijkt). Knijpen bij baccarat op 1×.
+
+**Aan M4-03 (kern)**: (1) `schil.actie()` en `schil.neem()` kwamen binnen terwijl ik bouwde; mijn `K.actie` doet hetzelfde
+en kan erop overgaan (één regel), niet gedaan om niet tegelijk in beweging te zijn. (2) `OW.na()` vraagt na een ronde één
+requestAnimationFrame; mijn test op een stille tafel telt die niet mee. (3) Geen geluid voor een kaart: ik gebruik `fiche`, `klak`
+en `weg`; een eigen `kaart` (kort papiergeluid) zou mooier zijn.
+**Aan M4-01**: `besteVast` duurt in de browser ±2 s (alle 2,6 mln. trekkingen met de 7-kaartswaardering); daarom een eigen snelle
+telling voor het Spiekbriefje. `Persoon.willekeurig`-zaden van de dealers veranderen mee als het persoonsmodel verandert.

@@ -331,6 +331,7 @@
     function toon(r, o) {
       if (!r || r.spel !== 'rad') return;
       if (ronde && ronde.ronde_id === r.ronde_id && fase === 'klaar') return;
+      if (fase === 'draai' && (!ronde || ronde.ronde_id !== r.ronde_id) && !(o && (o.nieuw || o.eigen))) { schil.klaar(r); return; }
       ronde = r;
       zetOpen(null);
       a.hoek = -r.zicht.vak * TWEE_PI / N; a.klaar = true; a.land = 0;
@@ -403,7 +404,7 @@
     const half = leesOpen();
     if (half && half.ronde_id && Date.now() - (half.t || 0) < 110000) {
       fase = 'draai'; tekenBalk();
-      vraag(half.ronde_id).then(r => { if (r && !gestopt) toon(r, { hervat: true }); else if (!gestopt && fase === 'draai') { fase = 'rust'; tekenBalk(); } });
+      vraag(half.ronde_id).then(r => { if (r && !gestopt) toon(r, { hervat: true, eigen: true }); else if (!gestopt && fase === 'draai') { fase = 'rust'; tekenBalk(); } });
     } else zetOpen(null);
 
     const uitleg = {

@@ -10,8 +10,8 @@
  *   - drie uitdagingen per speldag, voor iedereen dezelfde (C.uitdagingen.kies(dag)). Elke uitdaging speelt in één spel
  *     of vraagt om afwisseling, elke inzet telt, hooguit 20 rondes; nooit een eis op winst, verlies, inzet of tijd.
  *     Beloning per uitdaging: 20 punten en een gratis kraslot, gelijk voor iedereen; geen extra prijs voor alle drie.
- * Voortgang komt uit de geschiedenis van vandaag (GET /api/casino/geschiedenis). Ophalen gaat via
- * POST /api/casino/uitdaging {id, dag}; zolang de server die route niet heeft zegt de knop dat netjes.
+ * De lijst, de keuze per dag en de voortgang komen van de server (GET /api/casino/uitdagingen, ook in /api/casino/speler);
+ * de server telt uit afgeronde rondes. Ophalen: POST /api/casino/uitdaging {id, dag}, één keer per uitdaging.
  */
 (function (w) {
   'use strict';
@@ -33,7 +33,8 @@
   const STEMPELS = 7;
 
   // ---------------------------------------------------------------- uitdagingen (07 §3.4)
-  // spel: in welk spel; doel: hoeveel rondes (of spellen bij afwisseling); telt(r): telt deze ronde mee
+  // spel: in welk spel; doel: hoeveel rondes (of spellen bij afwisseling); telt(r): telt deze ronde mee.
+  // Tot de server antwoordt; daarna staat hier de lijst van de server (lib/casino.js UITDAGINGEN, 30 stuks).
   const elk = () => true;
   const LIJST = [
     { id: 'rl-10', spel: 'roulette', tekst: 'Speel 10 rondes roulette', doel: 10 },
@@ -90,27 +91,17 @@
     return Math.min(u.doel, n);
   }
 
-  const st = { rondes: null, dag: null, opgehaald: new Set(), fout: null };
-  try { const x = JSON.parse(w.localStorage.getItem('ow_casino_uitdaging') || 'null'); if (x) { st.dagOpgehaald = x.dag; st.opgehaald = new Set(x.ids || []); } } catch (e) { /* uit */ }
-
-  async function haalVandaag() {
-    const begin = OW.tijd.dagBegin(nu());
-    const rondes = [];
-    let voor = null;
-    for (let i = 0; i < 6; i++) {
-      const l = await C.haal('/api/casino/geschiedenis' + (voor != null ? '?voor=' + voor : ''));
-      rondes.push(...l.filter(r => r.t >= begin));
-      if (l.length < 50 || l[l.length - 1].t < begin) break;
-      voor = l[l.length - 1].t;
-    }
-    return rondes;
+  // st.server: wat de server gaf ({dag, lijst, alle}); de lijst hier wordt dan die van de server (zelfde keuze per dag)
+  const st = { server: null, fout: null };
+  function neemServer(x) {
+    if (!x || !Array.isArray(x.lijst)) return;
+    st.server = { dag: x.dag, lijst: x.lijst };
+    if (Array.isArray(x.alle) && x.alle.length) LIJST.splice(0, LIJST.length, ...x.alle);
   }
   function vandaag() {
-    const dag = OW.tijd.dag(nu());
-    return haalVandaag().then(rondes => {
-      st.rondes = rondes; st.dag = dag;
-      if (st.dagOpgehaald !== dag) { st.opgehaald = new Set(); st.dagOpgehaald = dag; }
-      return kies(dag).map(u => ({ id: u.id, spel: u.spel, tekst: u.tekst, doel: u.doel, stand: voortgang(u, rondes), opgehaald: st.opgehaald.has(u.id) }));
+    return C.haal('/api/casino/uitdagingen').then(x => {
+      neemServer(x);
+      return st.server.lijst.map(u => ({ id: u.id, spel: u.spel, tekst: u.tekst, doel: u.doel, stand: u.stand, opgehaald: u.opgehaald }));
     });
   }
   C.uitdagingen = { LIJST, BELONING, kies, voortgang, vandaag };
@@ -149,12 +140,13 @@
 
   function uitdagingenHtml() {
     const dag = OW.tijd.dag(nu());
-    const lijst = kies(dag);
+    const S = st.server && st.server.dag === dag ? st.server : null;
+    const lijst = S ? S.lijst : kies(dag);
     if (!lijst.length) return h`<p class="kleur-2">Vandaag zijn er geen uitdagingen.</p>`;
-    const rondes = st.rondes;
+    const rondes = S;
     return h`<ul class="ck-uitdagingen" role="list">${lijst.map(u => {
-      const stand = rondes ? voortgang(u, rondes) : 0;
-      const klaar = stand >= u.doel, gehaald = st.opgehaald.has(u.id);
+      const stand = S ? u.stand : 0;
+      const klaar = stand >= u.doel, gehaald = !!(S && u.opgehaald);
       const s = u.spel && C.data ? C.data.SPELLEN.find(x => x.id === u.spel) : null;
       return h`<li class="ck-uitdaging${klaar ? ' is-klaar' : ''}">
         <span class="ck-uitdaging__beeld">${u.spel && C.covers ? h`<img src="${C.covers.url(u.spel, 'mini')}" alt="" width="56" height="56">` : ico('kaarten', 'ico')}</span>
@@ -210,27 +202,24 @@
 
   function ophalen(id, knop) {
     const dag = OW.tijd.dag(nu());
-    C.pag.bezig(knop, C.haal('/api/casino/uitdaging', { id, dag }).then(() => {
-      st.opgehaald.add(id);
-      try { w.localStorage.setItem('ow_casino_uitdaging', JSON.stringify({ dag, ids: Array.from(st.opgehaald) })); } catch (e) { /* uit */ }
-      OW.melding('Opgehaald: ' + BELONING.tekst + '.', 'info');
+    C.pag.bezig(knop, C.haal('/api/casino/uitdaging', { id, dag }).then(x => {
+      if (x && Array.isArray(x.uitdagingen)) st.server = { dag: x.dag, lijst: x.uitdagingen };
+      if (!x || !x.herhaald) OW.melding('Opgehaald: ' + BELONING.tekst + '.', 'info');
       return C.haalSpeler(true);
-    }).catch(f => {
-      OW.melding(f.status === 404 ? 'Ophalen kan nog niet. Je voortgang blijft vandaag staan.' : f.message, f.status === 404 ? 'info' : 'fout');
-    }).finally(() => OW.na(false)));
+    }).catch(f => { OW.melding(f.message, 'fout'); }).finally(() => OW.na(false)));
   }
 
   OW.pagina('casino-kaart', {
     pad: '/game/casino/kaart', titel: 'Mijn kaart · Casino',
     bouw(root, p) {
       if (!C.pag) return;
-      st.rondes = null; st.fout = null;
+      st.server = null; st.fout = null;
       const sleutel = () => {
         const sp = C.speler || {};
-        return JSON.stringify([sp.kaart, sp.punten, sp.stempels, sp.lid, sp.vandaag && sp.vandaag.punten, st.rondes && st.rondes.length, Array.from(st.opgehaald), st.fout, OW.tijd.dag(nu())]);
+        return JSON.stringify([sp.kaart, sp.punten, sp.stempels, sp.lid, sp.vandaag && sp.vandaag.punten, st.server, st.fout, OW.tijd.dag(nu())]);
       };
       const pag = C.pag.open(root, p, { pad: '/game/casino/kaart', sleutel, teken: paginaHtml, klaar() {
-        vandaag().catch(f => { st.fout = f.message; st.rondes = []; }).finally(() => OW.na(false));
+        vandaag().catch(f => { st.fout = f.message; }).finally(() => OW.na(false));
       } });
       if (!pag) return;
       pag.doos.addEventListener('click', e => {

@@ -338,7 +338,7 @@
         schil.feest(r, null);
         if (soort === 'winst' && x > 1 && !schil.minderBeweging()) for (let i = 0; i < 9; i++) if (kaart.vak[i] === kaart.prijs) { const k = vakKnop(i); k.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 420, delay: 80 * i, easing: 'ease-out' }); }
       }
-      try { w.sessionStorage.removeItem('ow_kras_' + r.ronde_id); } catch (e) { /* uit */ }
+      try { w.sessionStorage.setItem('ow_kras_' + r.ronde_id, '111111111'); } catch (e) { /* uit */ }
       const netto = r.uit - r.inzet;
       schil.klaar(r, r.uit > 0 ? `${kop}. Je krijgt ${geld(r.uit)}${r.inzet ? `, netto ${netto >= 0 ? 'plus' : 'min'} ${geld(Math.abs(netto))}` : ''}.` : `Geen prijs. Je verliest ${geld(r.inzet)}.`);
       zetVakken();
@@ -356,10 +356,13 @@
     function toon(r, o) {
       if (!r || r.spel !== 'kraslot') return;
       if (ronde && ronde.ronde_id === r.ronde_id) return;
+      // een ouder lot dat nog niet als bekeken gemeld was, terwijl je al met een nieuw bezig bent: alleen melden
+      if (fase === 'koop' || (ronde && fase === 'kras')) { if (r.status === 'klaar') schil.klaar(r); return; }
       let masker = null;
       try { masker = w.sessionStorage.getItem('ow_kras_' + r.ronde_id); } catch (e) { masker = null; }
       nieuweFolie();
       neemLot(r, masker);
+      if (fase === 'kras' && masker === '111111111') { klaar(true); return; }
       if (fase === 'kras' && o && o.hervat) schil.melding('Je lot van net ligt er nog. Kras verder of open alles.');
     }
 

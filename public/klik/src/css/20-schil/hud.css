@@ -58,14 +58,14 @@
 
 /* smalle telefoons (360 tot 399): alles op één rij zonder dat iets over elkaar loopt; de meter zegt hoe vol je tank is */
 @media (width < 400px){
-  .hud__rij{gap:2px;padding:0 var(--s-1) 0 var(--s-2)}
+  .hud__rij{gap:2px;padding:0 2px 0 6px}
   .hud__portret{margin-inline-end:2px}
   .hud__vak{gap:4px;padding:0 4px}
   .hud__energie b small{display:none}
   .hud__energie .meter{inline-size:40px}
   .hud__gezocht .sterren{gap:2px}
   .hud__gezocht .sterren i{inline-size:7px;block-size:7px}
-  .hud__bel{inline-size:40px}
+  .hud__geld .hud__waarde>small,.hud__geld b{overflow:hidden;text-overflow:ellipsis}
 }
 /* tablet: de drie vakken delen de ruimte, in plaats van één groot geldvak en de rest tegen de rand */
 @media (600px <= width < 1024px){

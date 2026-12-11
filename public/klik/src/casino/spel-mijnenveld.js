@@ -622,6 +622,8 @@
     function toon(r, o) {
       if (!r || r.spel !== 'mijnenveld') return;
       o = o || {};
+      // een oudere, al afgelopen ronde terwijl je met een nieuwe bezig bent: alleen als bekeken melden
+      if (r.status === 'klaar' && ((ronde && ronde.ronde_id !== r.ronde_id && fase === 'spel') || bezig)) { schil.klaar(r); return; }
       ronde = r;
       if (r.zicht && r.zicht.m) bommen = r.zicht.m;
       if (r.inzet) inzet = r.inzet;

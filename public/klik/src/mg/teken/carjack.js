@@ -452,7 +452,9 @@
           const zx = 196 + 4.5 * M * 0.45;
           if (st.treffers >= 1) tekenHij(g, 'staan:0', 186, VLOER + 6, LENGTE);
           else inAuto(g, () => tekenHij(g, 'zij:0', zx, VLOER + 30, LENGTE * 0.9), zx, VLOER - 66);
+          // jij: eerst achter het stuur van je eigen auto, na de tweede stap sta je naast zijn portier
           if (st.treffers >= 2) jij(tk, g, 'zij:0', 140 + schok, VLOER + 4);
+          else { const jx = x + 4.5 * M * 0.42; inAuto(g, () => jij(tk, g, 'zij:0', jx, VLOER + 30), jx, VLOER - 66); }
         } else if (v === 'oprit') {
           jij(tk, g, mis ? 'staan:0' : 'zij:0', 100 + 30 * voor + schok, VLOER + 4);
           // de versterker in je hand: een groen lampje

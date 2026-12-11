@@ -198,11 +198,11 @@ test('raakvlakken, breedte, DOM, stil bord en uitleg', async () => {
       // de saldoteller van de klikspel-HUD telt na een ronde nog tot 1,2 s door (niet van het slot)
       await page.waitForTimeout(1600);
       const raf = await page.evaluate(() => new Promise(res => {
-        let n = 0; const oud = window.requestAnimationFrame;
-        window.requestAnimationFrame = f => { if (!/OW\.na/.test(new Error().stack)) n++; return oud.call(window, f); };
+        const n = []; const oud = window.requestAnimationFrame;
+        window.requestAnimationFrame = f => { const st = new Error().stack.split('\n').slice(2, 4).join(' < '); if (!/OW\.na/.test(st)) n.push(st); return oud.call(window, f); };
         setTimeout(() => { window.requestAnimationFrame = oud; res(n); }, 2000);
       }));
-      assert.equal(raf, 0, 'stil bord: geen animatiebeelden (bewaren van de kern telt niet)');
+      assert.deepEqual([...new Set(raf)], [], 'stil bord: geen animatiebeelden (bewaren van de kern telt niet)');
       assert.equal(await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.loopt()), false);
       if (breed === 390) {
         await page.tap('[data-cs="meer"]');

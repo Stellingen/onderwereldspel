@@ -190,6 +190,7 @@ function routes(app, ctx, { klaar, ALLE, siteUrl, productie }) {
     if (!site || !site.losPagina) return null;
     const p = foutMain(site.h, code);
     let html = site.losPagina({ pad: p.pad, titel: p.titel, beschrijving: p.beschrijving, main: p.main, tab: 'voet', robots: 'noindex', css: false });
+    html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, '');   // een foutpagina heeft geen kruimelpad
     html = html.replace('<!--banner-beeld-->', site.h.bannerBeeld({ naam: 'fout', tab: null, kleur: 'voet' }));
     fouten[code] = html;
     return html;

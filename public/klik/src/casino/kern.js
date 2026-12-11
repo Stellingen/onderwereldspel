@@ -24,7 +24,10 @@
  *   schil.geluid, schil.bord      geluid.js en bord.js
  * Een spel geeft terug: { toon(ronde, {hervat}), toets(e) → true als afgehandeld, stop(), uitleg: {tabel()} }.
  *
- * Kop van 48 px: terug, naam, saldo, geluid, ⋯ (Zo werkt het, Snelheid, Ander spel, Je grenzen). Onderin de balk van het
+ *   schil.actie(lijf)             keuzeronde: POST /actie zoals ronde() (opnieuw proberen, storing, saldo); Ronde of null
+ *   schil.neem(ronde)             saldo uit een Ronde die het spel zelf ophaalde
+ * Kop van 48 px: terug, naam, saldo, geluid, ⋯ (Zo werkt het, Snelheid, Ander spel, Je grenzen; pagina's voegen rijen toe
+ * via OW.casino.meerExtra, zie meerRijen). Onderin de balk van het
  * spel en de vaste spelgeldregel met "Netto deze sessie". HUD, doelstrook en tabbalk zijn weg zolang een spel open is.
  * Tweede tabblad: navigator.locks; lukt dat niet, dan "Dit spel is open in een ander tabblad." met "Hier verder spelen".
  * Saldo naar andere tabbladen via BroadcastChannel('ow-casino').
@@ -259,6 +262,12 @@
         m.className = 'cspel__melding' + (soort ? ' cspel__melding--' + soort : '');
       },
       ronde: verzoek => ronde(st, verzoek),
+      // keuzerondes (casino-extra): POST /api/casino/actie met hetzelfde opnieuw proberen, dezelfde storingsregel en hetzelfde
+      // saldo als ronde(); lijf = {ronde_id, stap, actie, arg?, x_gezien?}. Geeft de Ronde of null (de fout staat in beeld;
+      // bij 'stap' toont de schil de ronde zoals de server hem heeft).
+      actie: lijf => actie(st, lijf),
+      // saldo uit een Ronde die het spel zelf ophaalde (/wacht, /rad, /ronde/:id)
+      neem(r) { neemSaldo(r); st.kopSaldo(); },
       feest(r, tPerf) {
         const x = r.inzet > 0 ? r.uit / r.inzet : 0;
         const naam = C.geluid.feest(x, tPerf);
@@ -383,6 +392,24 @@
     }
   }
 
+  async function actie(st, lijf) {
+    if (st.gesloten) return null;
+    try {
+      const r = await stuur('/api/casino/actie', lijf, { weg: () => st.gesloten, storing: ms => storing(st, ms) });
+      neemSaldo(r);
+      return r;
+    } catch (e) {
+      if (e.code === 'weg') return null;
+      st.schil.melding(ZINNEN[e.code] || e.message, 'fout');
+      if (e.lijf && e.lijf.ronde) {
+        neemSaldo(e.lijf.ronde);
+        if (e.code === 'stap' && st.spel && st.spel.toon) { e.lijf.ronde._hervat = true; st.spel.toon(e.lijf.ronde, { hervat: true }); }
+      }
+      if (C.geluid) C.geluid.speel('fout');
+      return null;
+    }
+  }
+
   function zetNetto(el) {
     if (!el) return;
     const s = sessie();
@@ -410,7 +437,7 @@
       try { r = typeof x === 'function' ? x(id) : x; } catch (e) { OW.fout(e, 'casino meerExtra'); }
       if (!r || !r.href || (r.plek === 'boven' ? 'boven' : 'onder') !== plek || gehad.has(r.id || r.href)) continue;
       gehad.add(r.id || r.href);
-      uit.push(h`<a class="rij" href="${r.href}" data-nav data-sluit${r.id ? h` data-cs-rij="${r.id}"` : ''}>${ico(r.ico || 'pijl-r', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">${r.titel || ''}</span>${r.sub ? h`<span class="rij__sub">${r.sub}</span>` : ''}</span></a>`);
+      uit.push(h`<a class="rij" href="${r.href}" data-nav data-sluit data-cs-extra${r.id ? h` data-cs-rij="${r.id}"` : ''}>${ico(r.ico || 'pijl-r', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">${r.titel || ''}</span>${r.sub ? h`<span class="rij__sub">${r.sub}</span>` : ''}</span></a>`);
     }
     return uit;
   }
@@ -469,7 +496,7 @@
   }
 
   C.schil = {
-    spellen, open, sluit, uitleg, saldo, UITLEG, REGEL, feestLog,
+    spellen, open, sluit, uitleg, saldo, UITLEG, REGEL, feestLog, meerExtra,
     huidig: () => huidig,
     // na elke ronde van de vakken (lobby.js haakt in OW.ververs): de pagina verlaten = het spel sluiten
     ververs() { if (huidig && (!OW.router.huidig || OW.router.huidig.pad !== huidig.pad || !huidig.el.isConnected)) sluit(); }

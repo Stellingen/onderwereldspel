@@ -37,7 +37,7 @@ test('390 en 1440 px: geen zijwaarts schuiven; op 390 px alle zeven tabs in beel
         const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
         assert.ok(sw <= w, `${breed} ${p.pad}: scrollWidth ${sw} > ${w}`);
         const vakken = await page.locator('.tab').evaluateAll(as => as.map(a => { const r = a.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, r.width]; }));
-        assert.equal(vakken.length, 8);
+        assert.equal(vakken.length, 7);
         for (const [l, r, t, b, wd] of vakken) {
           assert.ok(l >= 0 && r <= breed + 0.5 && t >= 0 && b <= 300 && wd >= 44, `${breed} ${p.pad}: tab buiten beeld of te smal`);
           assert.ok(b - t >= 44, 'raakvlak minstens 44 px hoog');
@@ -92,7 +92,7 @@ test('zonder JavaScript: dezelfde h1, tabs en voet, en site.css via noscript', a
       await met.page.goto(URL + p.pad);
       await zonder.page.goto(URL + p.pad);
       assert.equal(await zonder.page.locator('h1').textContent(), await met.page.locator('h1').textContent(), p.pad);
-      assert.equal(await zonder.page.locator('.tab').count(), 8);
+      assert.equal(await zonder.page.locator('.tab').count(), 7);
       assert.ok(await zonder.page.locator('.voet h2').count() >= 4);
       const geladen = await zonder.page.evaluate(() => [...document.styleSheets].some(s => s.href && /\/site\/site\.[0-9a-f]{10}\.css$/.test(s.href) && s.media.mediaText !== 'print'));
       assert.ok(geladen, `${p.pad}: site.css zonder script`);

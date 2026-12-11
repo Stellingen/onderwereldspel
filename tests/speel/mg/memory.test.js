@@ -35,7 +35,7 @@ test('memory Node: kaarten, vragen, Klaar na toonMin en wacht tijdens het kijken
   const sim = k.MG.maakSim({ def: DEF, id: 'memory', tabelId: 'memory', st, zaad: 3, venster: () => null, haken: { melding: s => meld.push(s) } });
   let id = 0;
   const geef = (t, o) => sim.geef(Object.assign({ id: ++id, t, t_ruw: t, bron: 'toets', los: false }, o));
-  const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+  const tot = t => { while (!sim.klaar && sim.t + k.MG.STAP <= t) sim.tot(t); };
   geef(300, { actie: 'klaar' }); tot(310);
   assert.equal(meld.pop(), 'wacht', 'Klaar voor toonMin telt niet');
   geef(600, { actie: 'kies', waarde: 0 }); tot(610);

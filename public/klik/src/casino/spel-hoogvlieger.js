@@ -361,7 +361,8 @@
     }
     function tekenVlieg(x, cx, cy, hoek, alfa) {
       if (alfa <= 0) return;
-      x.save(); x.globalAlpha = alfa; x.translate(cx, cy); x.rotate(hoek);
+      const sch = B >= 700 ? 1.35 : 1.1;
+      x.save(); x.globalAlpha = alfa; x.translate(cx, cy); x.rotate(Math.max(-0.62, Math.min(0.15, hoek))); x.scale(sch, sch);
       x.globalAlpha = alfa * 0.35; x.drawImage(spr.vlieg, -spr.vw + 18 + 4, -spr.vh / 2 + 6, spr.vw, spr.vh);   // schaduw
       x.globalAlpha = alfa; x.drawImage(spr.vlieg, -spr.vw + 18, -spr.vh / 2, spr.vw, spr.vh);
       x.restore();
@@ -551,6 +552,7 @@
         if (o.hervat) schil.melding('Je vlucht loopt nog.');
         return;
       }
+      if (!o.nieuw && (fase === 'start' || fase === 'vlucht' || fase === 'uit') && (!ronde || ronde.ronde_id !== r.ronde_id)) { schil.klaar(r); return; }
       ronde = r;
       inzet = r.inzet || inzet;
       afloop(r, null, !o.nieuw);

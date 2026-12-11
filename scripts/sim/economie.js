@@ -568,7 +568,8 @@ function sessie(sp, begin, duur, door) {
   boost(sp);
   trainingBij(sp);
   const api = sp.eco ? {
-    score: () => sp.speler.s(sp.u), potAf: (en) => potAf(sp, en), geefXp: (x) => geefXp(sp, x), stap: (s) => stapTijd(sp, sp.t + s)
+    score: () => sp.speler.s(sp.u), potAf: (en) => potAf(sp, en), geefXp: (x) => geefXp(sp, x), geefBuiten: (x) => geefBuiten(sp, x),
+    stap: (s) => stapTijd(sp, sp.t + s)
   } : null;
   if (sp.eco) BRON().voorSessie(sp, api);
   for (let veilig = 0; veilig < 5000; veilig++) {
@@ -610,7 +611,9 @@ function sessie(sp, begin, duur, door) {
  * Simuleer één speler.
  * opt = { tier: 'gratis'|'vip'|'hr', ritme: 'vast5'|'tweemaal'|'elke2uur', spel: 'mens'|'perfect'|'stamper'|'niets'|'overslaan',
  *         zaad, dagen (horizon, standaard 200), totPeetvader (stop zodra rang 19 gehaald is), alleenRegels, vals }
- * `vals` is alleen voor de tests van de poort: { lidBuit: factor, lidKans: punten, passiefI: deel van I(r) per dag }.
+ * `vals` is alleen voor de tests en proeven van de poort: { lidBuit: factor, lidKans: punten, passiefI: deel van I(r) per dag,
+ *   zakenNetto: factor op het netto van zaken, vrijI / laag / hoog: vermogensbelasting, opdrachtInGrens: XP van een opdracht
+ *   in de daggrens, baantjeUren: plafond in uren per dag (spelerstypes, M2-25) }.
  */
 function simuleer(opt) {
   const sp = nieuweSpeler(opt);

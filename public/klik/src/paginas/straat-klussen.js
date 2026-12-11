@@ -408,6 +408,8 @@
     const oud = pagina.blad;
     pagina.blad = { id, keuze: oud && oud.id === id ? oud.keuze : 'spel', fase: 'kies', a: null, fout: null, rev: (oud ? oud.rev : 0) + 1 };
     lokaal.laatsteOpen = id;
+    // de sprites van je eigen personage alvast klaarzetten, zodat het spel meteen met jou begint
+    try { const k = R().misdaden.klus(id); if (k && k.spel && OW.Persoon && typeof OW.Persoon.vooraf === 'function') OW.Persoon.vooraf(k.spel); } catch (e) { /* alleen voorbereiding */ }
     if (breed()) {
       OW.naTekenen(() => {
         const kop = document.getElementById('klusblad-t');

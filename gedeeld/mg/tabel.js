@@ -13,6 +13,12 @@
  * (M1-07) minDuurMs en controleer(). Het spelersmodel onderaan is een ijkhulp voor de tabel en voor de bot `mens` (02 §10.4).
  *
  * Eenheden: vensters en reactietijden in ms, rondetijden en antwoordtijden in seconden, speelduur in ms (zoals duur_ms).
+ *
+ * M2-25 (balanspoort, eigenaar van dit bestand na de teammanager minigames): eigen rijen voor de spellen buiten de klussen
+ * (vluchten, carjacken, bajes, oefenen, opdracht, verhoor, slag), met `gebruik` en `rangen`; de invoer van sort, peek en
+ * route zoals de spellen hem gebruiken (tik op het veld); `verwerk` (het oordeel van route, rennen en plankgas); de
+ * gokcorrectie voor de spellen met drie bewegingen; follow en memory onder 16 s; en het blinde model (blind()): wat een
+ * speler haalt die niet kijkt (raden, rammen of altijd na dezelfde tijd drukken). Zie docs/revamp/bouw/overleg/minigames.md.
  */
 (function (wortel, maak) {
   'use strict';
@@ -105,6 +111,10 @@
   // Keuzespellen: wie antwoordt binnen dit deel van de antwoordtijd krijgt het volle tempodeel van s.
   var SNEL_DEEL = 0.15;
 
+  // Blind spelen (raden, rammen, altijd na dezelfde tijd drukken) mag gemiddeld niet meer opleveren dan dit. s = 0,3 is
+  // wat overslaan telt voor de pakkans (01 §6.2, kans.js OVERSLAAN_PAK_S) en geeft dezelfde kans als overslaan (−6).
+  var BLIND_MAX = 0.3;
+
   // -------------------------------------------------------------------------------------------------------------------
   // 2. De spellen
   //
@@ -127,10 +137,31 @@
   //          wisselen); komt bij de reactietijd en bij de precieze grens. coyote: een wissel tot zoveel ms na de
   //          doorkomst telt nog (advies 02/10 §5)
   // zonderKlokBijRuim  bij Ruime timing geen antwoordtijd (onthouden, nakijken, slot; advies 03-ui/07 T-33)
+  // keuzes   reactie: zoveel bewegingen of plekken waaruit de goede gekozen moet worden (plekken, banen, spring/buk/wijk);
+  //          dan telt een verkeerde beweging met de gokcorrectie fout = 1 / (keuzes − 1), zodat rammen niet loont
+  // verwerk  reactie met banen: ms na de doorkomst (langste reactietijd + coyote) voor het oordeel valt, zodat invoer die
+  //          iets later binnenkomt nog meetelt (route; goedgekeurd door de groepseigenaar, 12 dec)
+  // gebruik  waar het spel speelt: klus (de 18 klusspellen), vlucht, carjack, bajes, oefen, opdracht, verhoor, familie
+  // rangen   buiten de klussen: laagste en hoogste rang waarop het spel voorkomt (voor de ijking en de tests)
+  // sTelt    false als de server de uitslag zelf naspeelt en s nergens voor telt (slag: families.js speelNa)
   var DRUK = { druk: { codes: ['Space', 'Enter'], tik: 'veld' } };
   function kies(n) { return { kies: { codes: 'cijfers', n: n, tik: 'knop' } }; }
+  function kiesVeld(n, extra) { var k = { codes: 'cijfers', n: n, tik: 'veld' }; if (extra) k.extra = extra; return { kies: k }; }
   var S_TIMING = { treffer: 0.5, precies: 0.5, snel: 0, fout: 0 };
   var S_REACTIE = { treffer: 0.6, precies: 0.4, snel: 0, fout: 0 };
+  // drie bewegingen of banen: gokcorrectie 1 / (3 − 1); treffer 0,65 en precies 0,35 (zoals lookout) houdt de gewone speler
+  // op rang 18 en 19 in de band nu een verkeerde baan meetelt (M2-25; was 0,6 en 0,4 zonder gokcorrectie)
+  var S_REACTIE3 = { treffer: 0.65, precies: 0.35, snel: 0, fout: 0.5 };
+  var BANEN3 = {
+    links: { codes: ['ArrowLeft', 'KeyA'] }, rechts: { codes: ['ArrowRight', 'KeyD'] }, baan: { tik: 'veld' }
+  };
+  // een rij die de getallen van een ander spel overneemt, met wat anders is
+  function als(id, extra) {
+    var o = {}, b = SPELLEN[id];
+    Object.keys(b).forEach(function (k) { o[k] = b[k]; });
+    Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
   function sKeuze(n) { return { treffer: 0.5, precies: 0, snel: 0.5, fout: Math.round(1000 / (n - 1)) / 1000 }; }
 
   var SPELLEN = {
@@ -158,8 +189,10 @@
     },
     // ---- reactie
     grab: {
+      // wacht 0,8 tot 3,2 s (was tot 1,8): met één knop en geen plek loonde altijd na dezelfde tijd drukken (blind 0,50
+      // tot 0,67); met deze spreiding blijft dat onder BLIND_MAX, ook op rang 19 en als Meester (M2-25)
       naam: 'Grijpen', soort: 'reactie', invoer: DRUK, rondes: [5, 2],
-      wacht: [0.8, 1.8], pauze: 0.5, score: S_REACTIE
+      wacht: [0.8, 3.2], pauze: 0.5, score: S_REACTIE
     },
     lookout: {
       naam: 'Uitkijken', soort: 'reactie', invoer: { kies: { codes: 'cijfers', n: 4, tik: 'plek' } }, rondes: [5, 2],
@@ -167,8 +200,8 @@
     },
     route: {
       naam: 'Route', soort: 'reactie', rondes: [5, 3],
-      invoer: { links: { codes: ['ArrowLeft', 'KeyA'], tik: 'zone:links' }, rechts: { codes: ['ArrowRight', 'KeyD'], tik: 'zone:rechts' } },
-      wacht: [0.6, 1.0], pauze: 0.4, banen: 3, extra: 330, coyote: 60, score: S_REACTIE
+      invoer: BANEN3,
+      wacht: [0.6, 1.0], pauze: 0.4, banen: 3, keuzes: 3, extra: 330, coyote: 60, verwerk: 120, score: S_REACTIE3
     },
     // ---- keuze
     talk: {
@@ -188,7 +221,7 @@
       pauze: 1.0, score: sKeuze(4)
     },
     sort: {
-      mu: 1.15, naam: 'Keuren', soort: 'keuze', invoer: { kies: { codes: 'cijfers', n: 2, extra: ['ArrowLeft', 'ArrowRight'], tik: 'knop' } },
+      mu: 1.15, naam: 'Keuren', soort: 'keuze', invoer: kiesVeld(2, ['ArrowLeft', 'ArrowRight']),
       opties: 2, rondes: [8, 4], pauze: 0.6, score: sKeuze(2)
     },
     check: {
@@ -197,7 +230,7 @@
     },
     memory: {
       mu: 2.5, naam: 'Onthouden', soort: 'keuze', invoer: Object.assign(kies(3), { klaar: { codes: ['Space', 'Enter'], tik: 'knop' } }),
-      opties: 3, rondes: [3, 1], toon: [2, 1.2], toonMin: 1, pauze: 0.8,
+      opties: 3, rondes: [3, 0], toon: [2, 1.2], toonMin: 1, pauze: 0.8,      // 3 vragen op elke rang: onder 16 s
       score: sKeuze(3), zonderKlokBijRuim: true
     },
     hack: {
@@ -207,17 +240,56 @@
     },
     peek: {
       mu: 0.95, naam: 'Meekijken', soort: 'keuze', opties: 10, rondes: [4, 2],
-      invoer: { kies: { codes: 'cijfers', n: 10, tik: 'toetsenblok' } },
+      invoer: kiesVeld(10),
       toonPer: 0.7, pauze: 0.15, score: sKeuze(10)
     },
     // ---- volg
     follow: {
-      naam: 'Volgen', soort: 'volg', opties: 3, rondes: [3, 1],
+      naam: 'Volgen', soort: 'volg', opties: 3, rondes: [3, 0],      // 3 rondes op elke rang: onder 16 s (was 17,6 tot 18,1 s)
       invoer: { kies: { codes: 'cijfers', n: 3, extra: ['ArrowLeft', 'ArrowDown', 'ArrowRight'], tik: 'knop' } },
       toon: 1.2, verstop: 0.4, wissels: [3, 0], wisselDuur: [0.46, 0.5, 0.54, 0.58], wisselMin: 0.34, antwoordTijd: 4,
       vlot: 1.1, pauze: 0.8, score: { treffer: 0.6, precies: 0.4, snel: 0, fout: 0.25 }
     }
   };
+  Object.keys(SPELLEN).forEach(function (id) { SPELLEN[id].gebruik = 'klus'; });
+
+  // ---- buiten de klussen (M2-25). Ontwerp 01 en 05 noemen voor deze spellen geen eigen getallen; elk neemt de getallen
+  // over van het spel waarvan het tot nu toe de stand leende (zodat er niets verandert als het naar zijn eigen rij wijst),
+  // met alleen wat dat spel anders doet.
+  // vluchten (01 §7.2: "Vluchten (minigame, kans als bij controle)"; groep 4)
+  SPELLEN.rennen = als('route', {
+    naam: 'Rennen', gebruik: 'vlucht', rangen: [0, 19], keuzes: 3, score: S_REACTIE3,
+    invoer: { spring: { codes: ['Space', 'ArrowUp', 'KeyW'] }, buk: { codes: ['ArrowDown', 'KeyS'] },
+      wijk: { codes: ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'] }, knop: { tik: 'veld' } }
+  });
+  SPELLEN.plankgas = als('route', {
+    naam: 'Plankgas', gebruik: 'vlucht', rangen: [0, 19], keuzes: 3, score: S_REACTIE3,
+    invoer: { links: { codes: ['ArrowLeft', 'KeyA'], tik: 'veld' }, rechts: { codes: ['ArrowRight', 'KeyD'], tik: 'veld' },
+      rem: { codes: ['ArrowDown', 'KeyS', 'Space'], tik: 'veld', vasthouden: true } }
+  });
+  // carjacken: zes aanpakken, vanaf Sjacheraar (FEITEN §2), elk 9 tot 18 s (groep 4)
+  var CJ = { gebruik: 'carjack', rangen: [3, 19] };
+  SPELLEN['carjack-tank'] = als('grab', Object.assign({ naam: 'Tankstation' }, CJ));
+  SPELLEN['carjack-bezorger'] = als('lookout', Object.assign({ naam: 'Bezorger', invoer: kiesVeld(3), plekken: 3, keuzes: 3,
+    score: { treffer: 0.65, precies: 0.35, snel: 0, fout: 0.5 } }, CJ));
+  SPELLEN['carjack-licht'] = als('deal', Object.assign({ naam: 'Stoplicht' }, CJ));
+  SPELLEN['carjack-garage'] = als('safe', Object.assign({ naam: 'Parkeergarage' }, CJ));
+  SPELLEN['carjack-tik'] = als('sneak', Object.assign({ naam: 'Valse aanrijding' }, CJ));
+  SPELLEN['carjack-oprit'] = als('call', Object.assign({ naam: 'Oprit', invoer: kiesVeld(3) }, CJ));
+  // de bajes (01 §7.3: vier klusjes, elk 2 minuten straf eraf) en ontsnappen (01 §7.4); groep 5
+  var BJ = { gebruik: 'bajes', rangen: [0, 19] };
+  SPELLEN['bajes-was'] = als('sort', Object.assign({ naam: 'Wasserij' }, BJ));
+  SPELLEN['bajes-keuken'] = als('deal', Object.assign({ naam: 'Keuken' }, BJ));
+  SPELLEN['bajes-werk'] = als('saw', Object.assign({ naam: 'Werkplaats' }, BJ));
+  SPELLEN['bajes-boek'] = als('memory', Object.assign({ naam: 'Bibliotheek' }, BJ));
+  SPELLEN.ontsnap = als('grab', { naam: 'Ontsnappen', gebruik: 'bajes', rangen: [0, 19] });
+  SPELLEN.verhoor = als('talk', { naam: 'Verhoor', gebruik: 'verhoor', rangen: [0, 19], invoer: kiesVeld(3) });
+  // oefenen telt niet mee (02 §5); de opdracht van Huurmoord vanaf Soldaat; de slag van de families vanaf Loopjongen
+  SPELLEN.oefen = als('sneak', { naam: 'Oefenen', gebruik: 'oefen', rangen: [0, 19] });
+  SPELLEN.opdracht = als('sneak', { naam: 'Opdracht', gebruik: 'opdracht', rangen: [10, 19] });
+  // slag: de server speelt na met families.js (signaal 0,7 tot 2,0 s, winst als je na 120 ms en voor de tegenpartij
+  // drukt); deze rij beschrijft het spel voor het raamwerk, s telt nergens
+  SPELLEN.slag = als('grab', { naam: 'Slag', gebruik: 'familie', rangen: [2, 19], rondes: [6, 0], wacht: [0.7, 2.0], sTelt: false });
 
   // -------------------------------------------------------------------------------------------------------------------
   // 3. Rekenen
@@ -428,7 +500,14 @@
       memory: { sd: 0.5, e0: 0.02, e1: 0.06, kijk: 0.8 },
       hack: { sd: 0.3, e0: 0.01, e1: 0.03 },
       peek: { sd: 0.25, e0: 0.015, e1: 0.05 },
-      follow: { e0: 0.01, e1: 0.03, sd: 0.3, twijfel: 0.8 }
+      follow: { e0: 0.01, e1: 0.03, sd: 0.3, twijfel: 0.8 },
+      // buiten de klussen: het model van het spel waarvan de getallen komen
+      rennen: { e0: 0.02, e1: 0.04 }, plankgas: { e0: 0.02, e1: 0.04 },
+      'carjack-tank': {}, 'carjack-bezorger': { e0: 0.02, e1: 0.04 }, 'carjack-licht': { sd: 1.0 }, 'carjack-garage': { sd: 1.0 },
+      'carjack-tik': { sd: 1.0 }, 'carjack-oprit': { sd: 0.8, e0: 0.02, e1: 0.06 },
+      'bajes-was': { sd: 0.3, e0: 0.01, e1: 0.04 }, 'bajes-keuken': { sd: 1.0 }, 'bajes-werk': { sd: 0.9 },
+      'bajes-boek': { sd: 0.5, e0: 0.02, e1: 0.06, kijk: 0.8 }, ontsnap: {}, verhoor: { sd: 0.6, e0: 0.02, e1: 0.05 },
+      oefen: { sd: 1.0 }, opdracht: { sd: 1.0 }, slag: {}
     }
   };
 
@@ -514,6 +593,74 @@
   }
 
   /*
+   * Blind spelen: wat haalt iemand die niet kijkt? Drie manieren, elk een uitslag per spel die score() beoordeelt:
+   *   raden   timing en reactie: één druk op een willekeurig moment in de ronde, op een willekeurige plek of beweging;
+   *           keuze en volg: meteen een willekeurig antwoord (snel, dus het volle tempodeel als het raak is)
+   *   rammen  zo vaak drukken als het kan: de eerste druk van de ronde telt (alle spellen nemen één druk per ronde), dus
+   *           meteen aan het begin van de ronde; bij een keuze of plek steeds dezelfde (de eerste)
+   *   vast    altijd na dezelfde tijd drukken (een klokje in je hoofd): de beste tijd op een rooster van 10 ms
+   * Elk spel moet daarnaast in zijn eigen test bewijzen dat de logica dit ook zo telt (een druk in de pauze telt niet,
+   * één druk per ronde, een verkeerde plek is een fout). Dit model zegt alleen wat de tabel dan toelaat.
+   * Geeft { raden, rammen, vast, max, vastNa } met de gemiddelde s (en de beste vaste tijd in s na het begin van de ronde).
+   */
+  function speelBlind(id, st, wijze, d, r, bron) {
+    var S = SPELLEN[id], N = st.rondes, T = 0, F = 0, Pr = 0, i;
+    var k = S.keuzes || S.plekken || S.banen || 1;               // kans op de goede plek of beweging bij raden: 1 / k
+    if (S.soort === 'timing') {
+      var v = st.venster[bron] / 1000, p = st.precies[bron] / 1000;
+      var eind = st.rondeKlok == null ? st.doelNa[1] + 1.2 / st.tempo : st.rondeKlok;
+      for (i = 0; i < N; i++) {
+        var doel = tussen(r, st.doelNa);
+        var x = wijze === 'raden' ? eind * r() : wijze === 'rammen' ? 0.02 : d;
+        var e = Math.abs(x - doel);
+        if (e <= v) { T++; if (e <= p) Pr++; }
+      }
+    } else if (S.soort === 'reactie') {
+      var L = (st.reactie[bron] + (st.coyote || 0)) / 1000, pr = st.reactie.precies / 1000;
+      var tot = st.wacht[1] + L;
+      for (i = 0; i < N; i++) {
+        var teken = tussen(r, st.wacht);
+        var y = wijze === 'raden' ? tot * r() : wijze === 'rammen' ? 0.02 : d;
+        var goed = wijze === 'rammen' ? r() < 1 / k : r() < 1 / k;   // rammen: steeds dezelfde knop; de plek wisselt per ronde
+        if (y < teken) { if (S.score.fout > 0) F++; continue; }    // te vroeg: een fout waar fouten tellen, anders mis
+        if (y > teken + L) continue;                               // te laat
+        if (!goed) { F++; continue; }
+        T++; if (y - teken <= pr) Pr++;
+      }
+      if (S.score.fout === 0) F = 0;
+    } else {                                                       // keuze en volg: een willekeurig antwoord, zo snel als het mag
+      var n = st.opties || 2;
+      for (i = 0; i < N; i++) { if ((wijze === 'rammen' ? r() < 1 / n : r() < 1 / n)) { T++; Pr++; } else F++; }
+      if (S.soort === 'keuze') Pr = 0;
+    }
+    return { treffers: T, missers: N - T, fouten: Math.min(F, N - T), precies: Math.min(Pr, T), duur_ms: st.minDuurMs };
+  }
+
+  function blind(id, o, n, zaad) {
+    var S = SPELLEN[id], st = stand(id, o), uit = {};
+    n = n || 2000;
+    ['toets', 'tik'].forEach(function (bron) {
+      ['raden', 'rammen'].forEach(function (w) {
+        var r = rng(zaad == null ? 5 : zaad), som = 0;
+        for (var i = 0; i < n; i++) som += score(id, speelBlind(id, st, w, 0, r, bron), st);
+        uit[w] = Math.max(uit[w] || 0, som / n);
+      });
+      if (S.soort === 'timing' || S.soort === 'reactie') {
+        var hoog = S.soort === 'timing' ? (st.rondeKlok == null ? st.doelNa[1] + 1.2 / st.tempo : st.rondeKlok)
+          : st.wacht[1] + st.reactie[bron] / 1000;
+        for (var d = 0; d <= hoog + 1e-9; d += 0.01) {
+          var r2 = rng(zaad == null ? 7 : zaad), som2 = 0, m = Math.max(200, Math.round(n / 4));
+          for (var j = 0; j < m; j++) som2 += score(id, speelBlind(id, st, 'vast', d, r2, bron), st);
+          if (!(uit.vast >= som2 / m)) { uit.vast = som2 / m; uit.vastNa = Math.round(d * 100) / 100; }
+        }
+      } else uit.vast = uit.raden;
+    });
+    uit.max = Math.max(uit.raden, uit.rammen, uit.vast);
+    Object.keys(uit).forEach(function (x) { uit[x] = Math.round(uit[x] * 1000) / 1000; });
+    return uit;
+  }
+
+  /*
    * Gemiddelde modelscore: verwacht(id, speler, bron, o, n, zaad) → { s, sd, duurMs }.
    * speler 'beginner' | 'gemiddeld' | 'geoefend', bron 'toets' | 'tik', o zoals bij stand().
    */
@@ -533,9 +680,10 @@
   [NIVEAUS, NIVEAU_P, TIMING, REACTIE, CORRECTIE, RANG, MAKKELIJK, RUIM, ANTWOORD, SPELLEN, MODEL, BAND].forEach(vries);
   return Object.freeze({
     NIVEAUS: NIVEAUS, NIVEAU_P: NIVEAU_P, TIMING: TIMING, REACTIE: REACTIE, CORRECTIE: CORRECTIE, RANG: RANG,
-    MAKKELIJK: MAKKELIJK, RUIM: RUIM, ANTWOORD: ANTWOORD, SNEL_DEEL: SNEL_DEEL, SPELLEN: SPELLEN, MODEL: MODEL, BAND: BAND,
+    MAKKELIJK: MAKKELIJK, RUIM: RUIM, ANTWOORD: ANTWOORD, SNEL_DEEL: SNEL_DEEL, BLIND_MAX: BLIND_MAX, SPELLEN: SPELLEN, MODEL: MODEL, BAND: BAND,
     ids: Object.freeze(Object.keys(SPELLEN)),
     niveauP: niveauP, niveauNaam: niveauNaam, stand: stand, score: score, controleer: controleer, minDuurMs: minDuurMs,
-    speelModel: speelModel, verwacht: verwacht, rng: rng
+    speelModel: speelModel, verwacht: verwacht, rng: rng, speelBlind: speelBlind, blind: blind,
+    klus: Object.freeze(Object.keys(SPELLEN).filter(function (id) { return SPELLEN[id].gebruik === 'klus'; }))
   });
 });

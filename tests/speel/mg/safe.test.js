@@ -19,7 +19,7 @@ test('safe Node: op het doel staat het cijfer onder de pijl; vroeg, raak, laat, 
   const sim = k.MG.maakSim({ def: DEF, id: 'safe', tabelId: 'safe', st, zaad: 3, venster: b => k.MG.venster(st, b, { gekalibreerd: true }), haken: { melding: s => meld.push(s) } });
   let id = 0;
   const geef = t => sim.geef({ id: ++id, actie: 'druk', t, t_ruw: t, bron: 'toets', los: false });
-  const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+  const tot = t => { while (!sim.klaar && sim.t + k.MG.STAP <= t) sim.tot(t); };
   let s = sim.spel.staat();
   const hoek = sim.spel.hoek(s.doel);
   assert.ok(Math.abs((((hoek + s.cijfer * 36) % 360) + 360) % 360) < 1e-6, 'het cijfer staat op het doel onder de pijl');

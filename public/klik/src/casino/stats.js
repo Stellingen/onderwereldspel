@@ -104,6 +104,9 @@
       s.perDag = new Map(dagen.map(d => [d.dag, (d.terug || 0) - (d.ingezet || 0)]));
       if (periode === 'alles' && Array.isArray(S.spellen)) s.perSpel = new Map(S.spellen.map(p => [p.spel, p]));
     }
+    // per spel uit de dagtabel van de server voor elke periode (niet afhankelijk van de laatste rondes)
+    const P = S && S.perioden && S.perioden[periode];
+    if (P && Array.isArray(P.spellen)) s.perSpel = new Map(P.spellen.map(p => [p.spel, p]));
     return s;
   }
 
@@ -291,27 +294,10 @@
   C.stats = { reken, uitslagZin, haalAlles, st };
 
   // ---------------------------------------------------------------- ⋯-menu van de spelschil: Geschiedenis en Eerlijk spel
-  // kern.js heeft (nog) geen haakje voor extra rijen; na de klik op ⋯ zetten we twee rijen in het open venster.
-  document.addEventListener('click', e => {
-    const k = e.target.closest && e.target.closest('[data-cs="meer"]');
-    if (!k || !C.schil || !C.schil.huidig || !C.schil.huidig()) return;
-    setTimeout(() => {
-      const v = OW.venster.open;
-      if (!v || v.doos.querySelector('[data-cs-extra]')) return;
-      const stapel = v.doos.querySelector('.stapel') || v.doos;
-      const voor = stapel.querySelector('a[href="/game/casino/grenzen"]');
-      const t = document.createElement('div');
-      OW.morph(t, h`<div class="cs-extra" data-cs-extra>
-        <a class="rij" href="/game/casino/stats" data-nav data-cs-sluit>${ico('boek', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Geschiedenis</span><span class="rij__sub">Je laatste rondes en je statistieken</span></span></a>
-        <a class="rij" href="/game/casino/eerlijk" data-nav data-cs-sluit>${ico('schild', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Eerlijk spel</span><span class="rij__sub">Zaden en een ronde narekenen</span></span></a>
-      </div>`.html);
-      const el = t.firstElementChild;
-      if (voor) stapel.insertBefore(el, voor); else stapel.append(el);
-    }, 0);
-  });
-  // een rij in een casinovenster die naar een andere pagina gaat: eerst het venster dicht
-  document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('dialog [data-cs-sluit], dialog.blad--casino a[data-nav]');
-    if (a && OW.venster.open) OW.venster.open.sluit();
-  }, true);
+  // via het haakje van kern.js (OW.casino.meerExtra); de rijen sluiten het venster zelf (data-sluit)
+  C.meerExtra = Array.isArray(C.meerExtra) ? C.meerExtra : [];
+  C.meerExtra.push(
+    { id: 'geschiedenis', plek: 'boven', href: '/game/casino/stats', ico: 'boek', titel: 'Geschiedenis', sub: 'Je laatste rondes en je statistieken' },
+    { id: 'eerlijk', plek: 'onder', href: '/game/casino/eerlijk', ico: 'schild', titel: 'Eerlijk spel', sub: 'Zaden en een ronde narekenen' }
+  );
 })(globalThis);

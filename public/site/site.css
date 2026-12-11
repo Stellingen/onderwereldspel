@@ -454,6 +454,7 @@
 .tabel--spel{max-width:640px;margin-top:var(--s-5)}
 .tabel--spel .r{text-align:right;white-space:nowrap}
 a.spel{text-decoration:none;color:var(--tekst)}
+.banden>.band:nth-child(n+2),#zo-ziet-het-eruit{content-visibility:auto;contain-intrinsic-size:auto 520px}
 a.spel:hover .spel__naam{color:var(--messing-licht)}
 @media (width >= 1024px){.spelkaart{grid-template-columns:420px minmax(0,1fr);gap:var(--s-12)}}
 }

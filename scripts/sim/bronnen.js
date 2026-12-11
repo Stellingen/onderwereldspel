@@ -223,7 +223,8 @@ function voorSessie(sp, api) {
         boek(sp, 'opdrachten', u.buit);
         telBuit(sp, 'opdrachten', en, u.buit);
         sp.tel.xpOpdracht = (sp.tel.xpOpdracht || 0) + u.xp;
-        api.geefXp(u.xp);
+        // proef (vals.opdrachtInGrens): de XP van een opdracht telt mee in de daggrens van XP buiten klussen
+        if (sp.vals.opdrachtInGrens) api.geefBuiten(u.xp); else api.geefXp(u.xp);
         sp.hitte = Math.min(100, sp.hitte + u.hitte);
         if (u.schade) sp.hp = Math.max(1, sp.hp - u.schade);
         if (!u.gelukt && sp.u.een() < HUUR.OPDR.PAK * (1.3 - 0.6 * s)) {
@@ -346,7 +347,7 @@ function naSessie(sp, begin, eind) {
   if (d !== eco.baantjeDag) { eco.baantjeDag = d; eco.baantjeUren = 0; }
   if (t >= eco.baantjeTot) {
     const keuzes = WERK.WERK.UREN.slice().sort((a, b) => b - a);
-    const ruimte = WERK.WERK.UREN_PER_DAG - eco.baantjeUren;
+    const ruimte = (sp.vals.baantjeUren || WERK.WERK.UREN_PER_DAG) - eco.baantjeUren;   // vals: proef met een ander plafond
     const uren = keuzes.find((u) => u <= ruimte);
     const b = WERK.BAANTJES.filter((x) => x.rang <= sp.rang);
     if (uren && b.length) {
@@ -360,7 +361,7 @@ function naSessie(sp, begin, eind) {
   eco.kasAnker = t;
   if (kasUren > 0) {
     let z = 0;
-    for (const x of eco.zaken) z += zaakPer(x.z.id, x.niveau) * (1 + eco.kleding.ink / 100);
+    for (const x of eco.zaken) z += zaakPer(x.z.id, x.niveau) * (1 + eco.kleding.ink / 100) * (sp.vals.zakenNetto || 1);
     const zk = Math.floor(z * kasUren / 24);
     if (zk > 0) { eco.wit += zk; boek(sp, 'zaken', zk); passief(sp, zk); }
   }
@@ -525,7 +526,10 @@ function dag(sp, dagNr) {
   // vermogensbelasting over wit vermogen
   const witV = eco.wit + eco.spaar + eco.deposito + eco.belegd + eco.panden.reduce((s, x) => s + x.prijs, 0) +
     eco.zaken.reduce((s, x) => s + ZAKEN.verkoop(zaakInleg(x.z.id, x.niveau)), 0);
-  const bel = BELASTING.bedrag(witV, sp.rang);
+  // sp.vals.vrijI / laag / hoog: alleen voor proeven met de poort (wat als de vermogensbelasting anders was)
+  const BB = BELASTING.B, vI = sp.vals.vrijI != null ? sp.vals.vrijI : BB.VRIJ_I;
+  const bel = sp.vals.vrijI == null && sp.vals.laag == null ? BELASTING.bedrag(witV, sp.rang)
+    : Math.floor(Math.max(0, Math.min(witV, BB.GRENS_I * Ir) - vI * Ir) * (sp.vals.laag || BB.LAAG) + Math.max(0, witV - BB.GRENS_I * Ir) * (sp.vals.hoog || BB.HOOG));
   if (bel > 0) { neemWit(sp, bel); boek(sp, 'belasting', -bel); }
   // casino als afvoer: omzet × (1 − RTP), met zwart, vanaf Loopjongen
   if (ty.casino > 0 && sp.rang >= 2) {

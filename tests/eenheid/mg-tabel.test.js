@@ -4,6 +4,9 @@
  * De minigametabel (gat G1): elk klus-spel staat erin, geen venster onder de ondergrens, s ligt tussen 0 en 1 en stijgt met
  * betere invoer, de minimale speelduur is haalbaar voor een perfecte speler, en de modelscores per type speler vallen in
  * de afgesproken band.
+ * M2-25: ook de rijen buiten de klussen (vluchten, carjacken, bajes, oefenen, opdracht, verhoor, slag), de invoer zoals de
+ * spellen hem gebruiken, follow en memory onder 16 s, en voor elke rij: blind spelen (raden, rammen, altijd na dezelfde tijd
+ * drukken) levert hooguit BLIND_MAX op.
  * Draaien: node --test tests/eenheid/mg-tabel.test.js
  */
 const test = require('node:test');
@@ -16,13 +19,16 @@ const M = require(path.join(__dirname, '..', '..', 'gedeeld', 'regels', 'misdade
 const BRONNEN = ['toets', 'tik'];
 const N_MODEL = 4000;
 
-// laagste en hoogste rang waarop een klus dit spel gebruikt
+// laagste en hoogste rang waarop een klus dit spel gebruikt; buiten de klussen uit `rangen` van de rij
 const RANGEN = {};
 for (const k of M.KLUSSEN) {
   const r = RANGEN[k.spel] || (RANGEN[k.spel] = { lo: 99, hi: -1 });
   r.lo = Math.min(r.lo, k.rang);
   r.hi = Math.max(r.hi, k.rang);
 }
+for (const id of T.ids) if (!RANGEN[id] && T.SPELLEN[id].rangen) RANGEN[id] = { lo: T.SPELLEN[id].rangen[0], hi: T.SPELLEN[id].rangen[1] };
+// spellen waarvan de server de uitslag zelf naspeelt: s telt nergens, dus geen band voor kans en buit
+const TELT = T.ids.filter((id) => T.SPELLEN[id].sTelt !== false);
 const nieuw = (rk) => ({ rangKlus: rk, rang: rk, sterren: 0 });   // een klus die net opengaat: niveau Beginner
 
 // allerlei standen om eigenschappen op te toetsen
@@ -51,11 +57,42 @@ function willekeurigeUitslag(st) {
 // ---------------------------------------------------------------------------------------------------------------------
 // De tabel is compleet
 
-test('elk spel dat een klus gebruikt staat in de tabel', () => {
+test('elk spel dat een klus gebruikt staat in de tabel; de andere rijen zeggen waar ze spelen', () => {
   const gebruikt = new Set(M.KLUSSEN.map((k) => k.spel));
   assert.equal(gebruikt.size, 18);
   for (const spel of gebruikt) assert.ok(T.SPELLEN[spel], `minigame ${spel} ontbreekt in gedeeld/mg/tabel.js`);
-  for (const id of T.ids) assert.ok(gebruikt.has(id), `${id} staat in de tabel maar geen klus gebruikt hem`);
+  assert.deepEqual([...T.klus].sort(), [...gebruikt].sort(), 'gebruik: klus hoort precies bij de 18 klusspellen');
+  const soorten = ['klus', 'vlucht', 'carjack', 'bajes', 'oefen', 'opdracht', 'verhoor', 'familie'];
+  for (const id of T.ids) {
+    const S = T.SPELLEN[id];
+    assert.ok(soorten.includes(S.gebruik), `${id}: gebruik ${S.gebruik}`);
+    if (S.gebruik !== 'klus') {
+      assert.ok(Array.isArray(S.rangen) && S.rangen[0] >= 0 && S.rangen[1] <= 19 && S.rangen[0] <= S.rangen[1], `${id}: rangen`);
+      assert.ok(!gebruikt.has(id), `${id} is een klusspel`);
+    }
+  }
+  // de spellen buiten de klussen die er nu zijn (groep 4 en 5), elk met een eigen rij
+  const fs = require('node:fs');
+  const C = require(path.join(__dirname, '..', '..', 'gedeeld', 'mg', 'carjack.js'));
+  for (const id of C.ids) assert.ok(T.SPELLEN['carjack-' + id], `carjack-${id} heeft geen rij`);
+  for (const id of ['rennen', 'plankgas', 'ontsnap', 'verhoor', 'oefen', 'opdracht', 'slag', 'bajes-was', 'bajes-keuken', 'bajes-werk', 'bajes-boek']) {
+    assert.ok(T.SPELLEN[id], `${id} heeft geen rij`);
+  }
+  const B = require(path.join(__dirname, '..', '..', 'gedeeld', 'mg', 'bajeswerk.js'));
+  for (const v of Object.values(B.VARIANTEN || {})) assert.ok(T.SPELLEN[v.id], `${v.id} heeft geen rij`);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'gedeeld', 'mg', 'rennen.js')));
+});
+
+test('de invoer in de tabel is die van het spel (sort, peek en route tikken op het veld)', () => {
+  const mg = (n) => require(path.join(__dirname, '..', '..', 'gedeeld', 'mg', n + '.js'));
+  for (const id of ['sort', 'peek', 'route']) {
+    const a = mg(id).acties(T);
+    assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(T.SPELLEN[id].invoer)), id);
+  }
+  // reactie met banen: het oordeel valt `verwerk` ms na de doorkomst (route.js VERWERK)
+  assert.equal(T.SPELLEN.route.verwerk, mg('route').VERWERK);
+  for (const id of ['rennen', 'plankgas']) assert.equal(T.SPELLEN[id].verwerk, mg(id).VERWERK, id);
+  assert.deepEqual(JSON.parse(JSON.stringify(T.SPELLEN.rennen.invoer)), JSON.parse(JSON.stringify(mg('rennen').ACTIES)));
 });
 
 test('elk spel heeft soort, invoer, rondes, tempo en scoregewichten die optellen tot 1', () => {
@@ -73,6 +110,10 @@ test('elk spel heeft soort, invoer, rondes, tempo en scoregewichten die optellen
     if (S.soort === 'keuze' || S.soort === 'volg') {
       // gokcorrectie: raak gokken levert gemiddeld niets op
       assert.ok(Math.abs(g.fout * (S.opties - 1) - (S.soort === 'keuze' ? 1 : 0.5)) < 0.01, `${id}: gokcorrectie past bij opties`);
+    }
+    if (S.soort === 'reactie' && S.keuzes) {
+      // reactie met een keuze uit plekken of bewegingen: een verkeerde telt met de gokcorrectie 1 / (keuzes − 1)
+      assert.ok(Math.abs(g.fout * (S.keuzes - 1) - 1) < 0.01, `${id}: gokcorrectie past bij ${S.keuzes} keuzes`);
     }
   }
 });
@@ -291,6 +332,57 @@ test('een gewone speler speelt een spel in 8 tot 20 seconden (01: de minigame du
   }
 });
 
+test('follow en memory duren voor een gewone speler korter dan 16 s, op elke rang waar ze spelen (M2-25)', () => {
+  for (const id of ['follow', 'memory', 'bajes-boek']) {
+    for (let rk = RANGEN[id].lo; rk <= RANGEN[id].hi; rk++) {
+      for (const bron of BRONNEN) {
+        const v = T.verwacht(id, 'gemiddeld', bron, nieuw(rk), 400, 3);
+        assert.ok(v.duurMs < 16000, `${id} rang ${rk} ${bron}: ${v.duurMs} ms`);
+      }
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Blind spelen loont nergens
+
+// Rijen die nu nog blind te winnen zijn, met de reden en wie het oplost. De test eist dat ze nog steeds falen: is het
+// opgelost, dan moet de rij hier weg (zo blijft de lijst eerlijk).
+const BLIND_OPEN = {
+  saw: 'vaste maat: saw.js neemt doelNa[0] als vaste slag en begint meteen; een metronoom raakt alles (groep 1, saw.js)',
+  'bajes-werk': 'zelfde vaste maat als saw (groep 5, bajeswerk.js maakWerk)'
+};
+
+test('blind spelen (raden, rammen, altijd na dezelfde tijd drukken) levert hooguit BLIND_MAX op, voor elke rij', () => {
+  const fout = [];
+  for (const id of T.ids) {
+    if (T.SPELLEN[id].sTelt === false) continue;          // slag: hieronder met de regels van de server
+    let slechtst = 0, waar = '';
+    for (const rk of [RANGEN[id].lo, RANGEN[id].hi]) {
+      for (const p of [0, 1]) {
+        const b = T.blind(id, { rangKlus: rk, p }, 600, 9);
+        if (b.max > slechtst) { slechtst = b.max; waar = `rang ${rk} p ${p}: raden ${b.raden}, rammen ${b.rammen}, vast ${b.vast}`; }
+      }
+    }
+    const open = id in BLIND_OPEN;
+    if (!open && slechtst > T.BLIND_MAX) fout.push(`${id}: ${waar}`);
+    if (open && slechtst <= T.BLIND_MAX) fout.push(`${id} staat in BLIND_OPEN maar loont blind niet meer (${slechtst}): haal hem uit de lijst`);
+  }
+  assert.deepEqual(fout, []);
+});
+
+test('de slag van de families (families.js speelNa) is blind niet te winnen', () => {
+  const FAM = require(path.join(__dirname, '..', '..', 'gedeeld', 'data', 'families.js'));
+  // altijd na dezelfde tijd drukken, de beste tijd; gemiddeld over 2.000 zaden, met de grootste marge (+80 ms)
+  let beste = 0;
+  for (let d = 700; d <= 2400; d += 20) {
+    let punten = 0;
+    for (let z = 1; z <= 2000; z++) punten += FAM.speelNa(z * 7919, Array(FAM.F.RONDES).fill(d), 80).punten;
+    beste = Math.max(beste, punten / 2000);
+  }
+  assert.ok(beste <= 0.1 * FAM.F.PUNTEN.winst, `blind gemiddeld ${beste} punten per slag`);
+});
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Het spelersmodel en de band
 
@@ -305,7 +397,7 @@ const binnen = (s, band) => s >= band[0] && s <= band[1];
 test('modelscores per type speler vallen binnen de afgesproken band', () => {
   const B = T.BAND;
   const fout = [];
-  for (const id of T.ids) {
+  for (const id of TELT) {
     const { lo, hi } = RANGEN[id];
     const sb = modelscore(id, 'beginner', 'tik', nieuw(lo));
     if (!binnen(sb, B.beginner)) fout.push(`${id}: beginner op een telefoon, rang ${lo}: ${sb}`);
@@ -326,7 +418,7 @@ test('modelscores per type speler vallen binnen de afgesproken band', () => {
 
 test('beginner op een telefoon op de laagste rang haalt ongeveer de beloofde kans; geoefend duidelijk beter dan overslaan', () => {
   // 01 §6.2: kans = kansVoor + 30 × (s − 0,5); overslaan = kansVoor − 6 en buit × 0,80
-  for (const id of T.ids) {
+  for (const id of TELT) {
     const lo = RANGEN[id].lo;
     const sb = modelscore(id, 'beginner', 'tik', nieuw(lo));
     const so = modelscore(id, 'geoefend', 'tik', nieuw(lo));

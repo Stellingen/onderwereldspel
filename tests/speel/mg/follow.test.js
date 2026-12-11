@@ -21,7 +21,7 @@ test('follow Node: wissels, te vroeg, wacht, tik op een container, precies, raak
   const sim = k.MG.maakSim({ def: DEF, id: 'follow', tabelId: 'follow', st, zaad: 5, venster: () => null, haken: { melding: s => meld.push(s) } });
   let id = 0;
   const geef = (t, o) => sim.geef(Object.assign({ id: ++id, actie: 'kies', t, t_ruw: t, bron: 'toets', los: false }, o));
-  const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+  const tot = t => { while (!sim.klaar && sim.t + k.MG.STAP <= t) sim.tot(t); };
   let s = sim.spel.staat();
   const p = sim.spel.plekken(s.vraag);
   assert.equal(p.pos[s.lading], s.goed, 'de container met de lading staat na de wissels op de goede plek');
@@ -37,12 +37,13 @@ test('follow Node: wissels, te vroeg, wacht, tik op een container, precies, raak
   s = sim.spel.staat();
   geef(s.vraag + s.vlot + 300, { waarde: s.goed }); tot(s.vraag + s.vlot + 310);
   assert.equal(meld.pop(), 'raak');
-  s = sim.spel.staat();
-  geef(s.vraag + 200, { waarde: (s.goed + 1) % 3 }); tot(s.vraag + 210);
+  // een andere container is fout (een nieuw spel: het aantal rondes hangt aan de tabel)
+  const sim2 = k.MG.maakSim({ def: DEF, id: 'follow', tabelId: 'follow', st, zaad: 6, venster: () => null, haken: { melding: s => meld.push(s) } });
+  const s2 = sim2.spel.staat();
+  sim2.geef({ id: 1, actie: 'kies', t: s2.vraag + 200, t_ruw: s2.vraag + 200, bron: 'toets', los: false, waarde: (s2.goed + 1) % 3 });
+  while (!sim2.klaar && sim2.t + k.MG.STAP <= s2.vraag + 210) sim2.tot(s2.vraag + 210);
   assert.equal(meld.pop(), 'fout');
-  const u = sim.uitslag();
-  assert.equal(u.fouten, 2);
-  assert.equal(u.precies, 1);
+  assert.equal(sim2.spel.staat().fouten, 1);
 });
 
 proeven('follow', {

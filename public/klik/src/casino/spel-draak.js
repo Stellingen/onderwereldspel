@@ -116,7 +116,7 @@
       x.lineWidth = 2; x.strokeStyle = '#F2C14E'; x.beginPath(); x.moveTo(50, 6); x.lineTo(50, 16); x.stroke();
       x.strokeStyle = '#C8262E'; x.lineWidth = 2.2;
       for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(50 + i * 1.6, 87); x.lineTo(50 + i * 2.2, 98); x.stroke(); }
-      V.tekst(x, '福', 50, 53, { font: '700 22px serif', kleur: '#F6D27A' });
+      x.strokeStyle = '#F6D27A'; x.lineWidth = 2.4; x.beginPath(); x.arc(50, 52, 9, 0, 7); x.stroke(); x.beginPath(); x.moveTo(44, 52); x.lineTo(56, 52); x.moveTo(50, 46); x.lineTo(50, 58); x.stroke();
       V.glim(x, 34, 38, 5, 9, -0.3, 0.45);
     },
     function kat(x) {
@@ -263,7 +263,8 @@
     for (let i = 0; i < 40; i++) { x = (x * 9301 + 49297) % 233280; s += `<rect x="${x % 1600}" y="${830 + (x % 160)}" width="${30 + (x % 70)}" height="3" rx="1.5" fill="${i % 3 ? '#FF8A3A' : '#F6D27A'}" opacity="${i % 3 ? 0.3 : 0.45}"/>`; }
     // een rode brug en lampionbootjes op de rivier
     s += '<path d="M380 900 Q800 760 1220 900" fill="none" stroke="#7E1621" stroke-width="22"/><path d="M380 900 Q800 760 1220 900" fill="none" stroke="#C8262E" stroke-width="10"/>';
-    for (let i = 0; i < 11; i++) { const t = (i + 1) / 12, bx = 380 + 840 * t, by = 900 - 4 * 140 * t * (1 - t); s += `<rect x="${bx - 4}" y="${by - 40}" width="8" height="40" fill="#C8262E"/><circle cx="${bx}" cy="${by - 46}" r="9" fill="#FFB45C"/>`; }
+    s += '<path d="M380 870 Q800 730 1220 870" fill="none" stroke="#C8262E" stroke-width="5"/>';
+    for (let i = 0; i < 15; i++) { const t = (i + 1) / 16, bx = 380 + 840 * t, by = 900 - 4 * 140 * t * (1 - t) * 1.0; s += `<path d="M${bx} ${by} V${by - 30}" stroke="#C8262E" stroke-width="4"/>`; }
     for (const bx of [560, 1000]) s += `<g transform="translate(${bx} 950)"><path d="M-60 0 H60 L44 22 H-44Z" fill="#2A0A10"/><path d="M0 0 V-40" stroke="#2A0A10" stroke-width="4"/><circle cx="0" cy="-46" r="40" fill="url(#g)"/><ellipse cx="0" cy="-46" rx="11" ry="13" fill="#D8303A"/></g>`;
     s += '</svg>';
     return s;

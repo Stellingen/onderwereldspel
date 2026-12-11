@@ -159,7 +159,7 @@
         }
         var t = Math.min(ev.t, einde);
         if (ev.t > einde) uitslag('tijd', gekozen, ev, t);
-        else if (ev.t - begin < KORTST) uitslag('vroeg', gekozen, ev, t, KORTST - (ev.t - begin));
+        else if (ev.t - begin < KORTST - 1) uitslag('vroeg', gekozen, ev, t, KORTST - (ev.t - begin));
         else uitslag(gekozen === brieven[ronde].afwijk ? 'raak' : 'fout', gekozen, ev, t);
         volgende(t);
       },

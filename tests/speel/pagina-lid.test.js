@@ -80,7 +80,8 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
         rijen: document.querySelectorAll('.lid-tabel tbody tr:not(.lt-groep)').length,
         gelijk: document.querySelectorAll('.lid-gelijk__lijst li').length,
         strook: getComputedStyle(document.querySelector('.menukaart__strook')).display,
-        eerste: [...document.querySelectorAll('.maat')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0].id,
+        // de trap zit in de kop van elke maat (subgrid: de maten zelf beginnen op dezelfde hoogte)
+        eerste: [...document.querySelectorAll('.maat')].map(m => [m, (m.querySelector('.maat__kop') || m).getBoundingClientRect()]).sort(([, a], [, b]) => a.top - b.top || a.left - b.left)[0][0].id,
         scroll: [document.documentElement.scrollWidth, innerWidth],
         tekst: document.querySelector('#pagina').textContent
       }));

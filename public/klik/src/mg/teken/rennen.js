@@ -9,8 +9,8 @@
  *
  * Tekenen volgens ontwerp 02 §4.4: lucht, panden, stoep, de hindernissen en de knoppen zijn lagen die één keer vooraf
  * getekend worden; per beeld alleen plakken en verschuiven, plus de mensen uit de sprites. Jij: Persoon.sprites van het
- * raamwerk (rencyclus `rennen:0..7` op de afgelegde weg); de agenten: Persoon.spritesNu in voorbereid. Springen is
- * `rennen:2` in een boog; bukken is een glijpartij (`rennen:5` gekanteld). Geen mens wordt hier zelf getekend.
+ * raamwerk (rencyclus `rennen:0..7` op de afgelegde weg, `springen:0..1` in een boog, `bukken:0`, struikelen met
+ * `vallen:0..3`); de agenten: Persoon.spritesNu in voorbereid. Geen mens wordt hier zelf getekend.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
 (function (w) {
@@ -340,17 +340,15 @@
       const leeftijd = l ? t - l.t : 1e9;
       const struikel = l && !goed(l.soort) && leeftijd < 520 && st.fase !== 'klaar';
       const beeldNr = Math.floor(s / PAS) % 8;
-      let naam = 'rennen:' + beeldNr, hoog = 0, hoek = 0, zak = 0;
+      let naam = 'rennen:' + beeldNr, hoog = 0;
       if (bw && bw.soort === 'spring') {
         const p = (t - bw.t) / (bw.tot - bw.t);
         hoog = 1.05 * M * baanS * (1 - Math.pow(2 * p - 1, 4));
-        naam = 'rennen:2';
+        naam = p < 0.5 ? 'springen:0' : 'springen:1';
       } else if (bw && bw.soort === 'buk') {
-        const p = (t - bw.t) / (bw.tot - bw.t), in_ = zachtIn(p / 0.15) * zachtIn((1 - p) / 0.15);
-        hoek = -1.2 * in_; zak = 6 * in_;
-        naam = 'rennen:5';
+        naam = 'bukken:0';
       }
-      if (struikel) { const q = leeftijd / 520; hoek = 0.5 * Math.sin(q * Math.PI); naam = 'rennen:6'; }
+      if (struikel) naam = 'vallen:' + Math.min(3, Math.floor(leeftijd / 130));
       const xJij = PX + (struikel ? -14 * Math.sin(leeftijd / 520 * Math.PI) : 0) + Math.sin(t / 90) * 0.8;
 
       // ---- agenten achter je: dichterbij bij elke misser (zacht naar de nieuwe plek)
@@ -375,11 +373,7 @@
         if (Math.round((baanY - BAAN_Y[0]) / (BAAN_Y[1] - BAAN_Y[0])) === baan && tk.persoon) {
           MG.decor.schaduw(g, xJij, baanY, 24 * baanS * (1 - hoog / (2 * M)), 4, 0.5);
           const lang = LENGTE * baanS;
-          if (hoek) {
-            g.save(); g.translate(xJij + (hoek < 0 ? 10 : 0), baanY + zak); g.rotate(hoek);
-            tk.persoon.teken(g, naam, 0, 0, lang);
-            g.restore();
-          } else tk.persoon.teken(g, naam, xJij, baanY - hoog, lang);
+          tk.persoon.teken(g, naam, xJij, baanY - hoog, lang);
         }
       }
       for (const h of steigers) cel(CEL.steigerVoor, h.x - 18, BAAN_Y[2] + 12);
@@ -440,7 +434,7 @@
     doek: { breed: B, hoog: H },
     logica: R,
     teken,
-    persoon: { rijen: ['rennen', 'zij', 'staan'], hoogte: LENGTE },
+    persoon: { rijen: ['rennen', 'zij', 'staan', 'springen', 'bukken', 'vallen'], hoogte: LENGTE },
     melding: { top: '22%' }
   });
 })(globalThis);

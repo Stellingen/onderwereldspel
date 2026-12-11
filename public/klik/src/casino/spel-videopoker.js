@@ -352,7 +352,7 @@
       const m = /^(?:Digit|Numpad)([1-5])$/.exec(code);
       if (m) { e.preventDefault(); wissel(+m[1] - 1); return true; }
       if ((code === 'Space' || code === 'Enter') && knop) return false;
-      if (code === 'Space' || code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); if (reg.loopt()) reg.klaar(); else hoofd(); return true; }
+      if (code === 'Space' || code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); if (fase === 'delen' || fase === 'ruilen') reg.klaar(); else { reg.klaar(); hoofd(); } return true; }
       if (code === 'ArrowUp' || code === 'Equal' || code === 'NumpadAdd') { e.preventDefault(); veranderInzet(1); return true; }
       if (code === 'ArrowDown' || code === 'Minus' || code === 'NumpadSubtract') { e.preventDefault(); veranderInzet(-1); return true; }
       return false;

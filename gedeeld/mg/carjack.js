@@ -14,7 +14,8 @@
  * dezelfde soort: tank → grab, bezorger → lookout, licht → deal, garage → safe, tik → sneak, oprit → call. Het oordeel gaat
  * zoals bij die spellen: timing met ctx.oordeel op ev.t (het groene stuk in beeld is precies het venster), reactie op de
  * tijd na het teken met st.reactie, keuze binnen st.antwoord. Rammen loont nooit: een druk vóór het moment is te vroeg, een
- * verkeerd antwoord kost (gokcorrectie van de tabel).
+ * verkeerd antwoord kost (gokcorrectie van de tabel), en bij de golven telt een ronde waarin je al drukte voordat de golven er
+ * stonden als fout (gokken).
  *
  * Vorm (ontwerp 02 §4.1): varianten[id].maak(ctx) → { stap, invoer, staat, open, ... }. Geen DOM, geen canvas.
  */
@@ -32,6 +33,7 @@
 
   var SPELING = 400;                       // zelfde afspraak als de klus-spellen: late invoer telt nog
   var B = 360;                             // breedte van het doek: een tik kiest de derde waar hij valt
+  var DUBBEL = 250;                        // keuze: een tweede tik tot zoveel ms na een antwoord is een dubbele tik, geen gok
 
   function derdeVan(x) {
     if (typeof x !== 'number') return null;
@@ -178,8 +180,10 @@
       rooster.push({ golven: golven, goed: Math.floor(ctx.rng() * n) % n });
     }
     var ronde = 0, begin = pauze, treffers = 0, fouten = 0, tijd = 0, klaar = false, uitslagen = [], laatste = null;
+    var vorigAntwoord = -Infinity, gegokt = false;
     function volgende(tEind) {
       ronde++;
+      gegokt = false;
       if (ronde >= N) { klaar = true; einde(ctx, N, treffers, fouten, 0, tijd); return; }
       begin = tEind + pauze;
     }
@@ -191,12 +195,17 @@
         if (klaar || ev.los) return;
         var keus = typeof ev.waarde === 'number' ? ev.waarde : derdeVan(ev.x);
         if (keus == null || keus < 0 || keus >= n) { ctx.melding('wacht', 0); return; }
-        if (ev.t < begin) { laatste = { soort: 'wacht', t: ctx.t, id: ev.id, ronde: ronde }; ctx.melding('wacht', 0); return; }
-        var goed = keus === rooster[ronde].goed;
+        if (ev.t < begin) {
+          // al drukken voor de golven er staan is gokken: die ronde telt als fout (een dubbele tik vlak na een antwoord niet)
+          if (ev.t - vorigAntwoord > DUBBEL) gegokt = true;
+          laatste = { soort: 'wacht', t: ctx.t, id: ev.id, ronde: ronde }; ctx.melding('wacht', 0); return;
+        }
+        vorigAntwoord = ev.t;
+        var goed = keus === rooster[ronde].goed && !gegokt;
         if (goed) treffers++; else fouten++;
         var soort = goed ? 'raak' : 'fout';
         uitslagen.push(soort);
-        laatste = { soort: soort, t: ctx.t, id: ev.id, ronde: ronde, keus: keus, goed: rooster[ronde].goed, bron: ev.bron };
+        laatste = { soort: soort, t: ctx.t, id: ev.id, ronde: ronde, keus: keus, goed: rooster[ronde].goed, bron: ev.bron, gegokt: gegokt };
         ctx.melding(soort, 0);
         ctx.geluid(goed ? 'raak' : 'mis');
         volgende(Math.max(begin, ev.t));

@@ -182,6 +182,16 @@
       + '<g fill="#F2C14E"><rect x="420" y="124" width="14" height="52" rx="4"/><rect x="1166" y="184" width="14" height="52" rx="4"/><circle cx="460" cy="430" r="26"/><circle cx="1140" cy="450" r="26"/></g>';
     // lampen boven het midden
     for (const lx of [560, 800, 1040]) s += `<path d="M${lx} 0 V70" stroke="#1A0A18" stroke-width="4"/><circle cx="${lx}" cy="120" r="150" fill="url(#g)"/><path d="M${lx - 40} 110 Q${lx} 60 ${lx + 40} 110Z" fill="#2A1020"/><circle cx="${lx}" cy="112" r="12" fill="#FFE7A0"/>`;
+    // slinger met vlaggetjes en een plank met snoeppotten boven het midden
+    s += '<path d="M380 200 Q800 300 1220 200" stroke="#F4EFE3" stroke-width="3" fill="none"/>';
+    const vk = ['#FF5E7E', '#FFE34A', '#4AB8FF', '#5FD97A', '#A57BFF'];
+    for (let i = 0; i < 17; i++) { const t = (i + 0.5) / 17, x = 380 + 840 * t, y = 200 + 4 * 100 * t * (1 - t); s += `<path d="M${x - 16} ${y} L${x + 16} ${y} L${x} ${y + 34} Z" fill="${vk[i % 5]}"/>`; }
+    s += '<rect x="520" y="340" width="560" height="16" rx="4" fill="#8A4A1E"/><rect x="520" y="352" width="560" height="6" fill="#4A2410"/>';
+    for (let i = 0; i < 6; i++) {
+      const x = 560 + i * 96, hgt = 60 + (i % 3) * 14;
+      s += `<rect x="${x}" y="${340 - hgt}" width="64" height="${hgt}" rx="12" fill="#F4EFE3" opacity=".22"/><rect x="${x - 4}" y="${330 - hgt}" width="72" height="14" rx="5" fill="#F2C14E"/>`;
+      for (let j = 0; j < 4; j++) s += `<circle cx="${x + 16 + (j % 2) * 30}" cy="${330 - 12 - Math.floor(j / 2) * 22}" r="11" fill="${vk[(i + j) % 5]}"/>`;
+    }
     // grote lolly's en kauwgomballenautomaten aan de kanten
     const lol = (x, y, r, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-8" y="0" width="16" height="${r * 3.2}" rx="8" fill="#F4EFE3"/><circle cx="0" cy="0" r="${r}" fill="#FF5E7E"/><circle cx="0" cy="0" r="${r * 0.72}" fill="#FFE34A"/><circle cx="0" cy="0" r="${r * 0.45}" fill="#4AB8FF"/><circle cx="0" cy="0" r="${r * 0.2}" fill="#FFFFFF"/></g>`;
     s += lol(110, 430, 90, -12) + lol(1490, 400, 100, 10) + lol(300, 560, 54, 8) + lol(1320, 600, 60, -8);
@@ -475,7 +485,7 @@
 
   C.spel('suikerbaron', {
     maak: schil => S.maak(schil, {
-      id: 'suikerbaron', klasse: 'sb', naam: 'Suikerbaron', scene,
+      id: 'suikerbaron', klasse: 'sb', naam: 'Suikerbaron', scene, draaiTekst: 'Snoep valt…',
       koop: [{ keuze: true, prijs: C.data.v1.suikerbaron.koopPrijs, titel: 'Bonus kopen', tekst: "Meteen 10 gratis spins met kauwgomballen: er vallen altijd minstens vier lolly's." }],
       maak: maakSpel
     })
