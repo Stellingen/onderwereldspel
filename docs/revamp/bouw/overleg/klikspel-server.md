@@ -121,3 +121,9 @@ Niet aangeraakt: klus.js, spel.js, verhaal.js, bron.js, boek.js, tijd.js en `lid
   `a.regels.schade` op de schade, `a.regels.boete` op de fraudeboete. Leden en gratis spelers krijgen hetzelfde.
 - **Stand 11 dec (M5-06, af)**: tests/server/betaal.test.js 20/20 groen (eigen app 3540, echte server 3541/3542). Open: het
   taakbestand `server/taken/betaal.js` (zie boven) en `config.betaal` (standaard naar `uit`, of weg).
+
+## 11 dec · M5-07 melden en contact (route in server/routes/contact.js)
+- `POST /api/melden {soort: 'speler'|'naam'|'bug', over?: straatnaam, reden?, tekst?, plek?}` (sessie spel): speler en naam in
+  `meldingen_speler`, een fout in `berichten` (onderwerp `fout`). Rem: 10 per dag, één per gemelde speler per 24 uur.
+  Antwoord `{ok, tekst}` of `{fout, code, veld, tekst}`. Zonder script: de link `/melden?soort=…&over=…&plek=…` (pagina op de site).
+- Een meldknop op het profiel, de ranglijst of de ledenlijst is één regel: `<a href="/melden?soort=speler&over=<straatnaam>&plek=ranglijst">Melden</a>`.

@@ -77,7 +77,7 @@ test.after(async () => {
   if (db) await db.sluit();
 });
 
-test('Jij: personage, rang, zes onderdelen en zoeken; 390 en 1440 in Nacht en Dag', async () => {
+test('Jij: personage, rang, zeven onderdelen (Doelen erbij) en zoeken; 390 en 1440 in Nacht en Dag', async () => {
   const { staat } = await speler();
   for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
     const { context, page, fouten } = await open(staat, { breed, thema });
@@ -93,7 +93,7 @@ test('Jij: personage, rang, zes onderdelen en zoeken; 390 en 1440 in Nacht en Da
         held: document.querySelector('.jij-held').getBoundingClientRect().height
       }));
       assert.equal(uit.rang, 'Ritselaar, stap 1 van 5');
-      assert.deepEqual(uit.titels, ['Uitrusting', 'Trainen en bijkomen', 'Familie', 'Ranglijst', 'Lidmaatschap', 'Profiel en instellingen']);
+      assert.deepEqual(uit.titels, ['Uitrusting', 'Trainen en bijkomen', 'Doelen', 'Familie', 'Ranglijst', 'Lidmaatschap', 'Profiel en instellingen']);
       if (tekent) assert.ok(uit.pop > uit.held * 0.8, 'personage groot in beeld');
       else test.diagnostic?.('tekenaar tekent nu niet: grootte van het personage niet gecontroleerd');
       assert.deepEqual(await breedte(page), [breed, breed], `geen zijwaarts scrollen op ${breed} ${thema}`);

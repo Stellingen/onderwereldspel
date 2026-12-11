@@ -1,0 +1,16 @@
+{
+  "id": "jij-uiterlijk",
+  "pakket": "M3-09",
+  "titel": "Uiterlijk",
+  "paden": ["/game/jij/uiterlijk"],
+  "bestanden": [
+    "public/klik/src/paginas/jij-uiterlijk.js",
+    "public/klik/src/css/40-schermen/uiterlijk.css",
+    "public/klik/src/teksten/uiterlijk.js",
+    "gedeeld/data/uiterlijk.js"
+  ],
+  "test": "tests/speel/pagina-uiterlijk.test.js",
+  "verzoeken": ["GET /api/uiterlijk", "POST /api/uiterlijk/kapper", "POST /api/uiterlijk/kliniek", "POST /api/uiterlijk/tatoeeerder"],
+  "h1": 1,
+  "hoofdknop": 1
+}

@@ -52,6 +52,7 @@
       rijen: Object.freeze({
         uitrusting: 'Kleding en wapens, en wat ze doen',
         trainen: 'Vaardigheden trainen en bijkomen',
+        doelen: 'Dagdoelen, contracten en je reeks',
         familie: 'Kies een familie en vecht mee',
         ranglijst: 'Hoe je ervoor staat tegenover de rest',
         lid: 'Gratis, VIP of High roller',

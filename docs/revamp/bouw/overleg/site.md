@@ -81,3 +81,28 @@ gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eind
   `GET /api/betaal/status/<id>` → `{status: open|betaald|mislukt|verlopen|geannuleerd, tier, tot}` en ververst zolang `open`.
 - `/account` (M5-03): `POST /api/betaal/opzeggen`, `POST /api/betaal/doorgaan` (opzegging terugdraaien),
   `GET /api/betaal/herroep/<id>` (bedrag vooraf) en `POST /api/betaal/herroepen {betaling}`.
+
+## 11 december · M5-07 contact, melden, beheer van meldingen en betalen op de site: plan en afspraken
+- Eigen bestanden: `server/routes/contact.js`, `public/site/v-contact.js`, `public/site/v-betaald.js`, `public/beheer/meldingen.js`,
+  `tests/server/contact.test.js`, `tests/speel/site/contact.test.js`; in `public/site/v-account.js` alleen het blok lidmaatschap;
+  in `public/site/site.css` één blok onderaan ("M5-07"), alleen tokens en de bouwstenen van toegang (veld, melding, kader).
+- Pagina’s per verzoek, in het site-sjabloon via `ctx.site.losPagina` (dus met site-toegang.css). contact.js laadt vóór site.js
+  en beantwoordt zelf `GET /contact` (formulier met kaart, ingelogd met je gemaskeerde adres); de statische /contact uit de
+  routetabel blijft voor site-check. Verzoek aan M5-02: in `VOET` voor contact `view: 'contact'` (v-contact.js geeft ook de
+  statische versie), en `losPagina` met `tab` en `robots` als optie; tot dan zet contact.js `data-tab="hulp"` zelf.
+- Routes: `GET/POST /contact` en `POST /api/contact`; `GET/POST /melden?soort=speler|naam|bug&over=<straatnaam>&plek=<plek>` en
+  `POST /api/melden`; `GET /lidmaatschap/betaald?betaling=<id>`; `GET/POST /account/lidmaatschap/{opzeggen,doorgaan,herroepen}`
+  (zonder script dezelfde logica als `POST /api/betaal/{opzeggen,doorgaan,herroepen}`). Melden vanaf elke plek met één link:
+  `require('server/routes/contact').meldAdres({soort, over, plek})` of zelf `/melden?soort=…`.
+- Beheer: tab Meldingen (`public/beheer/meldingen.js`) op `GET /api/beheer/meldingen`, `GET /api/beheer/meldingen/:bron/:id`,
+  `POST /api/beheer/meldingen/afhandelen {bron, id, status, besluit?, reden}`; alles in `beheer_log`.
+
+## 11 december, ronde 2 (site, teammanager)
+- Start: zes brede banden (sfeerbeeld `tab-<tab>.svg` van M5-04, kop, zin, echt scherm) in plaats van tegels; cijfers in het
+  openingsbeeld; "Zo ziet het eruit" met drie schermen (Start, minigame zakkenrollen, stad); drie silhouetten vooraan
+  (`public/site/beeld/silhouetten.svg`, tot persoon-3 er is: zet dan hier de bestandsnaam, dan komen de personages ervoor in de plaats).
+- `/casino`: overzicht met alle spellen uit `gedeeld/casino/casino-data.js` (v-casino.js). De pagina’s `/casino/<spel>` zijn nog niet gebouwd.
+- **M5-03**: jullie css staat nu in `public/site/site-toegang.css` en laadt alleen op toegang en account (via `losPagina`,
+  plekhouder `{{EXTRA_CSS}}` in het sjabloon). Zet nieuwe stijlen daar, niet in site.css. site.css plus kritieke css: 50,1 KB.
+- **M5-04**: alles in `public/site/beeld/` staat bij het opstarten in het geheugen; SVG gaat verpakt de deur uit (brotli of
+  gzip), met `?v=<hash>` een jaar immutable. Een nieuw bestand is er na een herstart van de server.

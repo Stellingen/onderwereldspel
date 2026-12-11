@@ -223,18 +223,28 @@
     var set = Object.create(null);
     var eerste = null;
     (dagen || []).forEach(function (d) { if (d <= vandaag) { set[d] = true; if (!eerste || d < eerste) eerste = d; } });
-    var uit = { lengte: 0, beste: 0, gemistDezeWeek: 0, pauzeOver: G.PAUZE_PER_WEEK, weken: [] };
-    if (!eerste) return uit;
+    var uit = { lengte: 0, beste: 0, gemistDezeWeek: 0, pauzeOver: G.PAUZE_PER_WEEK, weken: [], dagen: [] };
+    // dagen: de laatste 7 speldagen tot en met vandaag, oudste eerst: {dag, stand} met stand 'gedaan', 'pauze' (gemist maar
+    // binnen de pauzedagen van die week), 'gemist', 'open' (vandaag nog niet) of 'leeg' (voor je eerste dag)
+    var stand = Object.create(null);
+    var laatste7 = function () {
+      var e = dagNr(vandaag), l = [];
+      for (var k = e - 6; k <= e; k++) { var dd = nrDag(k); l.push({ dag: dd, stand: stand[dd] || (set[dd] ? 'gedaan' : dd === vandaag ? 'open' : 'leeg') }); }
+      return l;
+    };
+    if (!eerste) { uit.dagen = laatste7(); return uit; }
     var gemist = Object.create(null);
     var weken = Object.create(null);
     var eind = dagNr(vandaag);
     for (var n = dagNr(eerste); n <= eind; n++) {
       var d = nrDag(n), wk = maandag(d);
       if (set[d]) {
+        stand[d] = 'gedaan';
         uit.lengte++;
         if (uit.lengte >= G.BOOST_REEKS_VANAF) weken[wk] = true;
       } else if (n < eind) {
         gemist[wk] = (gemist[wk] || 0) + 1;
+        stand[d] = gemist[wk] <= G.PAUZE_PER_WEEK ? 'pauze' : 'gemist';
         if (gemist[wk] === G.PAUZE_PER_WEEK + 1 && uit.lengte > 0) uit.lengte = Math.max(1, Math.floor(uit.lengte / 2));
       }
       if (uit.lengte > uit.beste) uit.beste = uit.lengte;
@@ -243,6 +253,7 @@
     uit.gemistDezeWeek = gemist[deze] || 0;
     uit.pauzeOver = Math.max(0, G.PAUZE_PER_WEEK - uit.gemistDezeWeek);
     uit.weken = Object.keys(weken).sort();
+    uit.dagen = laatste7();
     return uit;
   }
 

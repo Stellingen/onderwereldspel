@@ -17,7 +17,7 @@ test('elke link in de voet geeft 200 (of 301), behalve /account van M5-03', asyn
   assert.ok(links.length >= 13);
   const fout = [];
   for (const l of new Set(links)) {
-    if (/^\/account/.test(l)) continue;                    // Mijn account: M5-03
+    if (/^\/account/.test(l)) continue;                    // Mijn account (M5-03) heeft de database nodig; die test M5-03
     const r = await fetch(URL + l, { redirect: 'manual' });
     if (![200, 301].includes(r.status)) fout.push(`${l} ${r.status}`);
   }

@@ -89,8 +89,20 @@
     return { P: R.concat(kin, Lh.slice(0, -1)), jx, jy, kinW, wang, jby };
   }
 
+  /* ================================================================ detail volgt maat ==== */
+  // Ronde 4: op lod hoog (hoofd vanaf 140 px) worden fijne lijnen (tot 1,25 eenheid, zonder streepjespatroon) schermpixels.
+  // Zo groeien rimpels, lidplooien, haartjes en mondlijn niet mee op 320 en 480 px: ze worden fijner naarmate het beeld groter
+  // wordt. Brede zachte lijnen (schaduwbanden) blijven in eenheden. Op lod laag en midden verandert niets.
+  function fijn(V, i0, extra) {
+    if (V.lodG < 2) return;
+    const zet = (it) => { if (it.t === 's' && it.px == null && !it.dash && it.w > 0 && it.w <= 1.25) it.px = Math.max(0.75, Math.round(it.w * 23) / 10); };
+    for (let i = i0; i < V.items.length; i++) { const it = V.items[i]; zet(it); if (it.in) it.in.forEach(zet); }
+    if (extra) extra.forEach(zet);
+  }
+
   /* ================================================================ hoofd ==== */
   function hoofd(V, k, spec, T, stm) {
+    const i0 = V.items.length;
     const g = spec.gezicht, G = geo(k, spec), H = k.H, sk = T.huid, lg = V.lodG;
     const HP = (pts) => pts.map(([x, y, s]) => { const q = H(x, y); if (s) q.push(1); return q; });
     const el = (x, y, rx, ry) => ellips(x, y, rx, ry, H);
@@ -169,6 +181,7 @@
     neus(V, H, G, g, sk, stm, lg);
     mond(V, H, G, g, sk, stm, lg, vg, spec);
     gezichtKenmerken(V, H, G, g, sk, stm, lg, km);
+    fijn(V, i0);
     return G;
   }
 
@@ -498,6 +511,7 @@
   // Opzij kijkt de persoon naar rechts: +x is naar voren (neus), −x naar het achterhoofd. Zelfde lokale eenheden en k.H.
   // Vorm volgt de keuzes: neus (rug, punt, haak, stomp), kaak en kin, lippen, oogvorm, oren, leeftijd en stemming.
   function hoofdZij(V, k, spec, T, stm) {
+    const i0 = V.items.length;
     const g = spec.gezicht, H = k.H, sk = T.huid, lg = V.lodG, mid = lg >= 1, laag = lg === 0, ld = spec.lijf.leeftijd;
     const HP = (pts) => pts.map(([x, y, c]) => { const q = H(x, y); if (c) q.push(1); return q; });
     const gl = (pts, dicht, t) => glad(HP(pts), dicht, t);
@@ -559,6 +573,7 @@
       if (km.soort === 'piercing' && (km.plek === 'oorlel' || km.plek === 'beide-oren')) V.zet('oren', F(ellips(...H(-6.4, 8.2 * os), 0.7, 0.7), km.metaal.c), 'oren');
       if (km.soort === 'sproeten' && mid) { let d = ''; for (let i = 0; i < 10; i++) d += ellips(...H(9 + ruis(i, 3) * 6, 1 + ruis(i, 5) * 4), 0.35, 0.35); V.vlak('gezicht', d, mix(sk.s, sk.d, 0.5), 0.6); }
     }
+    fijn(V, i0);
     return { zij: true, B: 16, kinY, my, ny, huidIn: vh.in, ld };
   }
   function hoofdAchter(V, k, spec, T, stm) {
@@ -578,7 +593,7 @@
     return { achter: true, B, huidIn: vh.in, ld: spec.lijf.leeftijd };
   }
 
-  const uit = { STEMMING, stemming, geo, omtrek, hoofd, hoofdZij, hoofdAchter };
+  const uit = { STEMMING, stemming, geo, omtrek, hoofd, hoofdZij, hoofdAchter, fijn };
   if (NODE) module.exports = uit;
   else wortel.OW.Persoon.gezicht = uit;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

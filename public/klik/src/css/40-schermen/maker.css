@@ -73,7 +73,6 @@
 @media (width < 640px){
   .mk-houdingen{gap:4px;padding-inline:var(--s-2)}
   .mk-houding{padding:0 9px;font-size:.8125rem}
-  .mk-kop p{font-size:var(--t-xs);line-height:var(--l-xs)}
 }
 .mk-houding[aria-pressed="true"]{color:#1d1505;background:#e9b949;border-color:#f6d27a}
 .mk-houding.is-druk{transform:scale(.95)}
@@ -239,5 +238,8 @@
   .mk-rij--kop{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
   .mk-tegel--kop canvas{inline-size:68px;block-size:68px}
   .mk-hulp{display:block;margin-block-start:var(--s-6);font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3)}
+}
+@media (width < 640px){
+  .mk-kop p{font-size:var(--t-xs);line-height:var(--l-xs)}
 }
 }

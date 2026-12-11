@@ -8,7 +8,7 @@ export const BOT_NAMEN = Object.keys(BOT);
 export const OUDER = [-1, 0, 1, 1, 1, 3, 4, 5, 6, 0, 0, 9, 10, 11, 12];
 export const AANTAL = 15;
 // het hoofd is iets groter dan echt (stijlbesluit §1: ±6,5 hoofden); de kruin blijft op de lengte uit het model
-export const HOOFD_SCHAAL = 1.06;
+export const HOOFD_SCHAAL = 1.1;
 
 // Silhouet per figuur zoals het nieuwe 2D-personage (persoon-lijst.js, FIGUUR): brede schouders en smalle taille bij m,
 // duidelijke heupen bij v. Factoren op de zones uit het model.

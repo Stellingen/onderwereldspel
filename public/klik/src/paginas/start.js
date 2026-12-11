@@ -331,6 +331,7 @@
     pad: ['/game'], titel: 'Start',
     bouw(root, p) {
       OW.morph(root, geraamte().html);
+      if (OW.doelen) OW.doelen.blok(p, root.querySelector('.start-raster .kolom'));   // dagdoelen op Start (ui/doelen.js)
       const naam = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || '';
 
       p.tekst('start-groet', () => TX().groet(OW.groet ? OW.groet() : 'Hallo', naam()));

@@ -20,6 +20,7 @@
   const ONDERDELEN = [
     ['uitrusting', 'Uitrusting', '/game/jij/uitrusting', 'hanger', 'messing'],
     ['trainen', 'Trainen en bijkomen', '/game/jij/trainen', 'halter', 'geld'],
+    ['doelen', 'Doelen', '/game/jij/doelen', 'doel', 'messing'],
     ['familie', 'Familie', '/game/jij/familie', 'familie', 'jij'],
     ['ranglijst', 'Ranglijst', '/game/jij/ranglijst', 'trofee', 'messing'],
     ['lid', 'Lidmaatschap', '/game/jij/lid', 'kroon', 'vip'],

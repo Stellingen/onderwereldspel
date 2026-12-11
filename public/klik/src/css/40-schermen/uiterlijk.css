@@ -1,0 +1,73 @@
+/* Kapper, kliniek en tatoeëerder (M3-09): de zaak bij nacht, je personage groot, keuzes als chips en kleurbollen,
+   onderaan de kassa met één knop met het bedrag. Elke zaak een eigen kleurzweem. */
+@layer schermen{
+.ui{--zaak:#F4C86A;display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0;padding-block-end:96px}
+.ui[data-zaak="kliniek"]{--zaak:#7FE0B4}
+.ui[data-zaak="tatoeeerder"]{--zaak:#FF6B78}
+.ui-kop{position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:232px;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);
+  isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
+.ui-kop__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:92% 100%;z-index:0}
+.ui-kop::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgb(8 12 20 / .94) 0%,rgb(8 12 20 / .7) 42%,rgb(8 12 20 / 0) 70%),linear-gradient(0deg,rgb(8 12 20 / .5),rgb(8 12 20 / 0) 45%)}
+.ui-kop__tekst{position:relative;z-index:2;padding:var(--s-4) var(--s-5) var(--s-5);max-inline-size:min(42ch,62%);color:#F3F1EA}
+.ui-kop__tekst h1{font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F7EBCB;letter-spacing:-.01em}
+.ui-kop__tekst h1:focus{outline:none}
+.ui-kop__tekst p{margin-block-start:4px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
+.ui-kop .terug{color:#D9DEE0;min-block-size:32px}
+.ui-kop__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
+.ui-kop .chip{background:rgb(10 14 22 / .74);color:#EEE7D6;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--zaak) 35%,transparent)}
+.ui-kop .chip .ico{color:var(--zaak)}
+.ui-tabs{display:flex;gap:4px;padding:4px;border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn);overflow:hidden}
+.ui-tab{flex:1 1 0;min-inline-size:0;display:flex;align-items:center;justify-content:center;gap:6px;min-block-size:var(--raak);border-radius:var(--r-m);
+  color:var(--tekst-2);text-decoration:none;font-weight:var(--g-half);font-size:var(--t-s);white-space:nowrap;transition:transform var(--d-druk) var(--e-std)}
+.ui-tab:active{transform:scale(.97)}
+.ui-tab.is-aan{background:var(--vlak-3);color:var(--tekst);box-shadow:inset 0 -2px 0 var(--zaak)}
+.ui-tab.is-aan .ico{color:var(--zaak)}
+.ui-tab:focus-visible{box-shadow:var(--focus)}
+.ui-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.ui-toneel{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-4);overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 100%,color-mix(in oklab,var(--zaak) 16%,transparent),transparent 60%),linear-gradient(180deg,#141C2B,#0C121C)}
+.ui-toneel__pop{inline-size:100%;block-size:300px;display:flex;align-items:flex-end;justify-content:center;min-inline-size:0}
+.ui-toneel__pop canvas{max-inline-size:100%;max-block-size:100%;object-fit:contain}
+.ui-oud{user-select:none;touch-action:none}
+.ui-oud.is-aan{background:var(--vlak-3);box-shadow:inset 0 0 0 1px var(--zaak)}
+.ui-keuzes-kaart{display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-4);min-inline-size:0}
+.ui-groep{border:0;margin:0;padding:0;min-inline-size:0}
+.ui-groep legend{font-weight:var(--g-half);font-size:var(--t-m);margin-block-end:var(--s-2);padding:0}
+.ui-sub{font-size:var(--t-s);color:var(--tekst-2);margin:var(--s-2) 0 6px}
+.ui-keuzes{display:flex;flex-wrap:wrap;gap:6px}
+.ui-chip{min-block-size:40px;padding:0 12px;border-radius:var(--r-rond);border:1px solid var(--lijn-sterk);background:var(--vlak-2);color:var(--tekst);
+  font:inherit;font-size:var(--t-s);font-weight:var(--g-half);cursor:pointer;transition:transform var(--d-druk) var(--e-std)}
+.ui-chip:active{transform:scale(.95)}
+.ui-chip.is-aan{background:color-mix(in oklab,var(--zaak) 22%,var(--vlak-2));border-color:var(--zaak);color:var(--tekst)}
+.ui-chip:focus-visible,.ui-bol:focus-visible{box-shadow:var(--focus);outline:none}
+.ui-bol{inline-size:40px;block-size:40px;border-radius:50%;border:2px solid transparent;background:none;padding:3px;cursor:pointer;transition:transform var(--d-druk) var(--e-std)}
+.ui-bol:active{transform:scale(.92)}
+.ui-bol i{display:block;inline-size:100%;block-size:100%;border-radius:50%;background:var(--bol);box-shadow:inset 0 -3px 0 rgb(0 0 0 / .25),0 0 0 1px var(--lijn-sterk)}
+.ui-bol.is-aan{border-color:var(--zaak)}
+.ui-inkt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ui-inkt li{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:4px 4px 4px 12px;border-radius:var(--r-m);background:var(--vlak-2);font-size:var(--t-s)}
+.ui-kassa-plek{position:sticky;inset-block-end:calc(var(--s-2) + env(safe-area-inset-bottom));z-index:5}
+.ui-kassa{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-l);
+  background:color-mix(in oklab,var(--vlak) 94%,transparent);border:1px solid var(--lijn-sterk);box-shadow:var(--schaduw-3);backdrop-filter:blur(8px)}
+.ui-kassa__links{display:flex;flex-direction:column;min-inline-size:0;margin-inline-end:auto}
+.ui-kassa__label{font-size:var(--t-xs);color:var(--tekst-2)}
+.ui-kassa__prijs{font-family:var(--f-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ui-munt{display:flex;gap:6px;flex-wrap:wrap}
+.ui-munt .ui-chip{min-block-size:36px}
+.ui-kassa__knoppen{display:flex;gap:var(--s-2);flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:520px){
+  .ui-kop{min-block-size:280px}
+  .ui-kop__tekst{max-inline-size:100%;padding:var(--s-4)}
+  .ui-kop::after{background:linear-gradient(0deg,rgb(8 12 20 / .95) 0%,rgb(8 12 20 / .7) 55%,rgb(8 12 20 / .05) 100%)}
+  .ui-tab{flex-direction:column;gap:0;font-size:var(--t-xs)}
+  .ui-kassa__knoppen{inline-size:100%}
+  .ui-kassa__knoppen .knop{flex:1 1 auto}
+  .ui-kassa__betaal{flex:2 1 auto}
+}
+@media (min-width:1024px){
+  .ui-raster{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+  .ui-toneel{position:sticky;inset-block-start:var(--s-4)}
+  .ui-toneel__pop{block-size:420px}
+}
+}

@@ -1,0 +1,55 @@
+/* Achtergrond (M3-08): de straat bij nacht met jou in het licht van een lantaarn, Mo's vraag, en acht kaarten.
+   Effecten in woorden, getallen pas onder "Precies". Eén knop per kaart. */
+@layer schermen{
+.ag{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
+.ag-kop{position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:240px;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);
+  isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
+.ag-kop__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:88% 100%;z-index:0}
+.ag-kop::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgb(8 12 20 / .94) 0%,rgb(8 12 20 / .72) 44%,rgb(8 12 20 / 0) 74%),linear-gradient(0deg,rgb(8 12 20 / .5),rgb(8 12 20 / 0) 45%)}
+.ag-kop__tekst{position:relative;z-index:2;padding:var(--s-4) var(--s-5) var(--s-5);max-inline-size:min(44ch,66%);color:#F3F1EA}
+.ag-kop__tekst h1{font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F7EBCB;letter-spacing:-.01em}
+.ag-kop__tekst h1:focus{outline:none}
+.ag-kop .terug{color:#D9DEE0;min-block-size:32px}
+.ag-kop__mo{margin-block-start:var(--s-2);color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s);border-inline-start:3px solid #F4C86A;padding-inline-start:10px}
+.ag-kop__mo b{color:#F4C86A;margin-inline-end:4px}
+.ag-twijfel{display:flex;gap:8px;align-items:flex-start;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
+.ag-twijfel .ico{color:var(--messing-tekst);margin-block-start:2px;flex:none}
+.ag-status{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-block-size:28px;font-size:var(--t-s);color:var(--tekst-2)}
+.ag-status--let{padding:var(--s-3);border-radius:var(--r-l);background:var(--tint-messing);color:var(--tekst);gap:var(--s-2) var(--s-3)}
+.ag-status--let>span{flex:1 1 14rem}
+.ag-lijst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.ag-kaart{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn);
+  box-shadow:var(--rand-licht),var(--schaduw-1);transition:transform var(--d-druk) var(--e-std),opacity var(--d-druk) var(--e-std);min-inline-size:0}
+.ag-kaart.is-jij{border-color:var(--messing-lijn);box-shadow:inset 0 0 0 1px var(--messing-lijn),var(--schaduw-1)}
+.ag-kaart.is-bezig{opacity:.75;transform:scale(.99)}
+.ag-kaart__kop{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}
+.ag-kaart__ico{display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:10px;background:var(--tint-messing);color:var(--messing-tekst);flex:none}
+.ag-kaart__naam{font-family:var(--f-kop);font-size:var(--t-xl);line-height:var(--l-xl);margin:0;flex:1 1 auto}
+.ag-kaart__tekst{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);margin:0}
+.ag-kaart__regels{margin:0;display:flex;flex-direction:column;gap:6px}
+.ag-kaart__regels>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:var(--s-2);font-size:var(--t-s);line-height:var(--l-s)}
+.ag-kaart__regels dt{display:flex;align-items:center;gap:4px;font-weight:var(--g-half);color:var(--tekst-2)}
+.ag-kaart__regels dd{margin:0}
+.ag-plus dt .ico{color:var(--geld)}
+.ag-min dt .ico{color:var(--gezocht)}
+.ag-zo dt .ico{color:var(--messing-tekst)}
+.ag-kaart__slot{display:flex;gap:6px;align-items:center;font-size:var(--t-xs);color:var(--tekst-3);margin:0}
+.ag-kaart__meer summary{cursor:pointer;min-block-size:36px;display:flex;align-items:center;font-size:var(--t-s);font-weight:var(--g-half);color:var(--messing-tekst)}
+.ag-kaart__meer summary:focus-visible{box-shadow:var(--focus);border-radius:var(--r-s)}
+.ag-kaart__meer ul{margin:0 0 var(--s-2);padding-inline-start:1.1rem;font-size:var(--t-s);line-height:var(--l-s)}
+.ag-kaart__meer .is-goed::marker{color:var(--geld)}
+.ag-kaart__meer .is-min::marker{color:var(--gezocht)}
+.ag-kaart__voet{margin-block-start:auto;padding-block-start:var(--s-2);display:flex}
+.ag-kaart__knop{inline-size:100%;white-space:normal}
+.ag-kaart__jij{display:inline-flex;align-items:center;gap:6px;min-block-size:var(--raak);font-weight:var(--g-half);color:var(--messing-tekst)}
+.ag-voet{font-size:var(--t-xs);line-height:var(--l-s);color:var(--tekst-3);max-inline-size:var(--leesbreedte)}
+@media (max-width:520px){
+  .ag-kop{min-block-size:300px}
+  .ag-kop__tekst{max-inline-size:100%;padding:var(--s-4)}
+  .ag-kop::after{background:linear-gradient(0deg,rgb(8 12 20 / .95) 0%,rgb(8 12 20 / .72) 55%,rgb(8 12 20 / .1) 100%)}
+  .ag-kaart__regels>div{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media (min-width:640px){.ag-lijst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1240px){.ag-lijst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+}

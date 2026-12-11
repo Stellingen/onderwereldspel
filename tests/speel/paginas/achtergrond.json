@@ -1,0 +1,16 @@
+{
+  "id": "achtergrond",
+  "pakket": "M3-08",
+  "titel": "Achtergrond",
+  "paden": ["/game/jij/achtergrond"],
+  "bestanden": [
+    "public/klik/src/paginas/achtergrond.js",
+    "public/klik/src/css/40-schermen/achtergrond.css",
+    "public/klik/src/teksten/achtergrond.js",
+    "gedeeld/data/achtergronden.js"
+  ],
+  "test": "tests/speel/pagina-uiterlijk.test.js",
+  "verzoeken": ["GET /api/achtergrond", "POST /api/achtergrond/kies"],
+  "h1": 1,
+  "hoofdknop": 1
+}

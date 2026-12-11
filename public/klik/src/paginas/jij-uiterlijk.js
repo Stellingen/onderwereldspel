@@ -275,7 +275,7 @@
       <div class="ui-raster">
         <section class="ui-toneel kaart" aria-label="Je personage">
           <div class="ui-toneel__pop" data-popdoos><canvas data-pop aria-hidden="true"></canvas></div>
-          <button type="button" class="knop knop--tweede ui-oud" data-oud>${ico('oog', 'ico ico--s')}${t.oud}</button>
+          <button type="button" class="knop ui-oud" data-oud>${ico('oog', 'ico ico--s')}${t.oud}</button>
         </section>
         <section class="ui-keuzes-kaart kaart" aria-label="Keuzes" data-vak="ui-keuzes"></section>
       </div>
@@ -345,7 +345,7 @@
       });
       p.actie('ui-munt', m => { st.munt = m; OW.na(); });
       p.actie('ui-reset', () => { st.nieuw = kopie(st.oud); st.tatMotief = null; wissel(); });
-      p.actie('ui-betaal', async (arg, el) => {
+      p.actie('ui-betaal', async () => {
         const pr = prijsNu();
         if (pr.niets) return;
         const munten = st.info ? st.info.munten[st.zaak] : ['bank'];
@@ -359,7 +359,6 @@
         if (st.info && a.tegoed) st.info.tegoed = a.tegoed;
         OW.meld({ soort: 'winst', titel: TX().klaar(st.zaak), tekst: a.betaald ? TX().betaald(euro(a.betaald)) : '', ico: 'vink' });
         wissel();
-        void el;
       });
 
       // vasthouden: je oude look (muis, vinger en toetsenbord)

@@ -227,9 +227,9 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
           const binnen = cx * f < -0.4;                                      // binnenkant van het been: in de schaduw
           let toon = 0.92 * (binnen ? 0.86 : 1);
           if (!isHuid) {
-            if (cx * f > 0.9) toon *= 0.8;                                    // buitennaad (stiksel)
+            if (cx * f > 0.9) toon *= 0.87;                                   // buitennaad (stiksel)
             if (broek.snit === 'jeans' && cy < -0.6 && y > P.knie) toon *= 1.1;   // denim lichter op de dij
-            if (Math.abs(y - P.knie) < 0.01 && cy > 0.5) toon *= 0.85;        // plooi achter de knie
+            if (Math.abs(y - P.knie) < 0.01 && cy > 0.5) toon *= 0.93;        // plooi achter de knie
             if (pantalon && cy < -0.85) toon *= 1.08;                          // vouw
           }
           return [isHuid ? DEEL.huid : DEEL.broek, toon];

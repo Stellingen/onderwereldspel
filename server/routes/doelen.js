@@ -339,7 +339,7 @@ async function werkReeksBij(o) {
   const mp = await rijen(o.c, 'SELECT dagen, op, beloning FROM reeks_mijlpaal WHERE account_id = ? ORDER BY dagen', [o.accountId]);
   const volgende = D.MIJLPALEN.find(m => m.dagen > rk.beste);
   return {
-    lengte: rk.lengte, beste: rk.beste, pauzeOver: rk.pauzeOver, gemistDezeWeek: rk.gemistDezeWeek,
+    lengte: rk.lengte, beste: rk.beste, pauzeOver: rk.pauzeOver, gemistDezeWeek: rk.gemistDezeWeek, dagen: rk.dagen,
     vandaagGeteld: r.some(x => x.d === vandaag), nieuw,
     mijlpalen: mp.map(x => ({ dagen: Number(x.dagen), op: ms(x.op), beloning: leesJson(x.beloning) })),
     volgende: volgende ? volgende.dagen : null

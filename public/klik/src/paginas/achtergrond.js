@@ -84,7 +84,7 @@
     else if (jij) knop = h`<span class="ag-kaart__jij">${ico('vink', 'ico ico--s')}${t.jij}</span>`;
     else {
       const tekst = !w0.mag ? t.kies(a.naam) : !d.huidig ? t.kies(a.naam) : w0.gratis ? t.wisselGratis(a.naam) : t.wissel(a.naam, euro(w0.prijs));
-      knop = h`<button class="knop ${d.huidig ? 'knop--tweede' : 'knop--hoofd'} ag-kaart__knop" type="button" data-actie="ag-kies" data-arg="${a.id}" ${w0.mag ? '' : 'disabled'}>${tekst}</button>`;
+      knop = h`<button class="knop ${d.huidig ? "" : "knop--hoofd"} ag-kaart__knop" type="button" data-actie="ag-kies" data-arg="${a.id}" ${w0.mag ? '' : 'disabled'}>${tekst}</button>`;
     }
     const woorden = A().inWoorden(a.id);
     return h`<li class="ag-kaart${jij ? ' is-jij' : ''}" data-ag="${a.id}">
@@ -110,7 +110,7 @@
     const r = [];
     if (!d.huidig && d.wissel.reden === 'eerst_klus') {
       return h`<div class="ag-status ag-status--let">${ico('info', 'ico ico--s')}<span>${t.nogNiet}</span>
-        <a class="knop knop--tweede" href="/game/straat/klussen" data-nav>${t.naarKlus}</a></div>`;
+        <a class="knop" href="/game/straat/klussen" data-nav>${t.naarKlus}</a></div>`;
     }
     if (d.actiefVanaf) r.push(h`<span class="chip">${ico('klok', 'ico ico--s')}${t.werktVanaf(klok(d.actiefVanaf))}</span>`);
     if (d.huidig && d.gratisTot) r.push(h`<span class="chip">${ico('vink', 'ico ico--s')}${t.gratisTot(klok(d.gratisTot))}</span>`);
