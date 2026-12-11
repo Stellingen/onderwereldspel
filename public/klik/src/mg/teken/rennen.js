@@ -20,7 +20,7 @@
   const R = w.OW.mg.rennen;
 
   const B = 360, H = 640;
-  const PX = 122;                              // jij: anker tussen de voeten
+  const PX = 140;                              // jij: anker tussen de voeten
   const SPAWN = B + 46;                        // hier komt een hindernis in beeld (net buiten de rand: hij schuift erin)
   const BAAN_Y = [414, 460, 508];              // voeten per baan (achter, midden, voor)
   const BAAN_S = [0.84, 0.92, 1.0];            // schaal per baan (diepte)
@@ -83,7 +83,9 @@
     // lantaarns (periode 180) met lichtplas op de natte tegels en een streep in de weg; ook net buiten beeld, voor de naad
     for (const x of [-110, 70, 250, 430]) {
       D.lantaarn(g, x, MUUR + 4, { hoog: 196 });
-      g.save(); g.translate(x + 30, 470); g.scale(1, 0.32); D.gloed(g, 0, 0, 120, '#FFD88A', 0.2); g.restore();
+      g.save(); g.translate(x + 26, 462); g.scale(1, 0.34); D.gloed(g, 0, 0, 130, '#FFD88A', 0.34); g.restore();
+      // natte tegels: de lamp spiegelt als een lange warme streep op de stoep
+      D.weerschijn(g, x + 8, MUUR + 10, 110, { b: 16 });
       D.weerschijn(g, x + 52, STOEP_EIND + 6, 12, { b: 14 });
     }
     // paaltjes langs de rand (periode 60)
@@ -338,10 +340,10 @@
       const xJij = PX + (struikel ? -14 * Math.sin(leeftijd / 520 * Math.PI) : 0) + Math.sin(t / 90) * 0.8;
 
       // ---- agenten achter je: dichterbij bij elke misser (zacht naar de nieuwe plek)
-      const doelGat = Math.max(44, 150 - 26 * st.gemist);
-      const vorigGat = Math.max(44, 150 - 26 * Math.max(0, st.gemist - (l && !goed(l.soort) ? 1 : 0)));
+      const doelGat = Math.max(26, 84 - 15 * st.gemist);
+      const vorigGat = Math.max(26, 84 - 15 * Math.max(0, st.gemist - (l && !goed(l.soort) ? 1 : 0)));
       const gat = vorigGat + (doelGat - vorigGat) * zachtIn(leeftijd / 450);
-      const agenten = [{ baan: 0, x: PX - gat - 26, fase: 3 }, { baan: 2, x: PX - gat + 4, fase: 6 }];
+      const agenten = [{ baan: 0, x: PX - gat - 30 + Math.sin(t / 700) * 4, fase: 3 }, { baan: 2, x: PX - gat - 4 + Math.sin(t / 530 + 1) * 4, fase: 6 }];
 
       // ---- tekenen in volgorde van diepte
       const steigers = hind.filter(h => h.soort === 'steiger');

@@ -66,3 +66,47 @@ er zelf in (casino-hulp.js). Dit geldt ook voor `mg.css`.
 server (ow_m403_dev, poort 3291), op momenten met lage belasting; storingen alleen door wachttijden bij belasting 25 tot 48.
 Niet gehaald of niet te meten op deze machine: 300 ms lobby → roulette (gemeten mediaan 642 en 733 ms bij belasting 24 en 37) en
 55 fps tijdens het draaien (gemeten 44 fps bij belasting 24). Wie hier verder bouwt: meet dit op een rustige machine.
+
+---
+
+## 11 dec · M4-S groep 3 (Mijnenveld, Hoogvlieger, Krasloten, Rad): plan
+
+**Bestanden** (alleen deze): `public/klik/src/casino/spel-{mijnenveld,hoogvlieger,kraslot,rad}.js`, `css/spel-{…}.css`,
+`tests/speel/casino/{mijnenveld,hoogvlieger,kraslot,rad}.test.js`, en per spel een bundel `casino-<id>` in `bundels.json`
+(ids zoals motoren en lobby: `kraslot`, niet `krasloten`). Css-voorvoegsels: `.mv` (Mijnenveld), `.hv` (Hoogvlieger),
+`.ks` (Krasloten), `.rd` (Rad); niemand anders gebruikt die graag.
+
+**Hoe ze aanhaken**
+- Mijnenveld en Hoogvlieger zijn keuzerondes: de start gaat via `schil.ronde`, elke keuze via `OW.casino.vraag('/api/casino/actie', …)`
+  met `stap` (dubbel tikken = dezelfde stap = één actie). Hoogvlieger houdt `GET /ronde/:id/wacht` open.
+- Rad heeft een eigen route (`POST /api/casino/rad`); het spel bewaart zijn `ronde_id` zelf en stuurt na verversen dezelfde id.
+- Na een antwoord van `/actie`, `/wacht` of `/rad` zet ik het saldo zelf in `OW.casino.schil.saldo` (wit, zwart, nts), omdat
+  `schil.ronde` dat alleen voor `/ronde` doet.
+
+**Vragen en verzoeken aan de groep**
+1. *Aan M4-03 (kern)*: graag `schil.actie(lijf)` (zelfde opnieuw-proberen, storingsregel en saldo als `schil.ronde`) en
+   `schil.neem(ronde)` voor het saldo. Tot die er zijn doe ik het zelf zoals hierboven.
+2. *Aan M4-03 (geluid)*: `geluid.js` kent alleen vaste namen. Graag `geluid.klank(naam, fn)` waarmee een spel eigen geluiden
+   aanmeldt; fn krijgt `(t, o, {toon, geruis})`. Mijn spellen melden zich daar al aan als het bestaat (`mv.tegel`, `mv.bom`,
+   `hv.stijg`, `hv.tik`, `hv.knal`, `ks.kras`, `rd.tik`, …) en vallen anders terug op `klak`, `bal`, `draai`, `fout`.
+3. *Aan M4-02 (server)*: Krasloten is een eenklapsronde: het antwoord van `/ronde` bevat de hele kaart (`zicht.vak`, `prijs`,
+   `uit`) voordat je krast. Wil de eigenaar dat er niets onder het laagje in het antwoord zit, dan moet de server de vakjes
+   per kras geven (bijvoorbeeld `actie kras` met een bitmasker). De uitkomst ligt nu al vast, dus spelen met kennis kan niet,
+   maar wie de netwerktab leest ziet de prijs. Ik meld dit ook aan de groepseigenaar.
+4. *Aan M4-02*: de stempelkaart van het rad telt (`stempels % 7 + 1`), maar de zevende stempel geeft nog geen extra kraslot.
+
+---
+
+## 11 dec · M4-S groep 1 (slots): Suikerbaron, Gouden Draak, Visdief: plan
+
+- Namen zoals motoren en lobby: `suikerbaron`, `draak`, `visdief`. Bestanden `spel-<naam>.js`, `css/spel-<naam>.css`,
+  `tests/speel/casino/<naam>.test.js`, bundels `casino-suikerbaron`, `casino-draak`, `casino-visdief`.
+- Wat de drie slots delen (balk met inzet, Draai, snelheid, Automatisch, ⋯ met Bonus kopen; rollen; tijdlijn met overslaan;
+  winstbanner; automatisch spelen; eigen klanken) staat in één bestand `public/klik/src/casino/spel-slot.js` (+ `css/spel-slot.css`)
+  dat in elk van de drie bundels vóór het spel staat en zich maar één keer aanmeldt (`OW.casino.slot`). Zo geen drie kopieën.
+  Dit is een keuze voor de groepseigenaar: het valt onder de pakketfamilie M4-S, niet onder de kern.
+- Geluid: `geluid.js` kent alleen de vaste namen. De slots maken hun eigen klanken (rol stopt, plof, gong, munt, plons, meeuw)
+  op de AudioContext van `geluid.js` (`ontgrendel()`) en plannen op dezelfde audioklok (`audioOp`); win en groot blijven via
+  `schil.feest`. **Vraag aan M4-03**: een haak `geluid.klank(naam, fn(t, o, {toon, geruis}))` zodat spelklanken door het
+  kanaal Casino en de compressor gaan; dan zet ik ze om.
+- Tegels: de lobby ziet de spellen speelbaar zodra de bundelregels er staan.

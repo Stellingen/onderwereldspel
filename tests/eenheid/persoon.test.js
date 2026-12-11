@@ -65,7 +65,7 @@ function isVolledigEnGeldig(p) {
   if (!P.BAARDEN.includes(h.baard) || P.BAARDEN.length !== 12) fout.push('baard');
   if (!(h.baardKleur === 'haar' || Object.keys(P.HAAR).includes(h.baardKleur))) fout.push('baardKleur');
   const hb = h.hoofdbedekking;
-  if (!(hb === null || (hb && ['beanie', 'bandana', 'wikkel', 'durag', 'hoofdband'].includes(hb.soort)
+  if (!(hb === null || (hb && ['beanie', 'bandana', 'capuchon', 'durag', 'hoofdband'].includes(hb.soort)
     && Object.keys(P.STOF).includes(hb.kleur) && Object.keys(hb).length === 2))) fout.push('hoofdbedekking');
   if (!Array.isArray(p.kenmerken) || p.kenmerken.length > 6) fout.push('kenmerken');
   else for (const k of p.kenmerken) {
@@ -258,7 +258,7 @@ test('controle weigert elke ongeldige waarde en noemt het pad', () => {
     (x) => { x.gezicht.preset = 'g99'; }, (x) => { x.gezicht.preset = 'g05'; }, (x) => { x.haar.kapsel = 'kuif'; },
     (x) => { x.haar.textuur = 'steil'; x.haar.kapsel = 'afro'; }, (x) => { x.haar.hoofdbedekking = { soort: 'pet', kleur: 'zwart' }; },
     (x) => { x.haar.hoofdbedekking = { soort: 'beanie', kleur: '#ff0000' }; }, (x) => { x.haar.hoofdbedekking = { soort: 'beanie' }; }, (x) => { x.haar.hoofdbedekking = { soort: 'hoofddoek', kleur: 'zwart' }; },
-    (x) => { x.haar.hoofdbedekking = { soort: 'wikkel', kleur: 'rood', x: 1 }; }, (x) => { x.kenmerken = 'veel'; },
+    (x) => { x.haar.hoofdbedekking = { soort: 'capuchon', kleur: 'rood', x: 1 }; }, (x) => { x.kenmerken = 'veel'; },
     (x) => { x.kenmerken.push({ soort: 'sproeten', mate: 'licht' }); }, (x) => { x.kenmerken.push({ soort: 'tattoo', plek: 'borst' }); },
     (x) => { x.kenmerken.push({ soort: 'kroon' }); }, (x) => { x.kenmerken.push({ soort: 'bril', vorm: 'rond', kleur: '#000000' }); },
     (x) => { x.kenmerken = Array.from({ length: 7 }, (_, i) => ({ soort: 'litteken', plek: P.KENMERKEN.litteken.plek[i % 6] })); },

@@ -12,7 +12,7 @@
   background:linear-gradient(90deg,rgb(6 10 16 / .9) 0%,rgb(6 10 16 / .62) 46%,rgb(6 10 16 / 0) 76%)}
 .sfeer--huurmoord::after{/* beeld */background:linear-gradient(90deg,rgb(10 6 10 / .92) 0%,rgb(14 6 10 / .62) 48%,rgb(14 6 10 / 0) 78%)}
 .sfeer__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(34ch,64%);color:#F3F1EA;text-shadow:0 1px 2px rgb(0 0 0 / .6)}
-.sfeer__tekst{hyphens:manual}
+.sfeer__tekst,.sfeer__tekst p,.sfeer__tekst h1{hyphens:manual;-webkit-hyphens:manual}
 .sfeer__tekst h1{/* beeld */font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F3F1EA;overflow-wrap:normal;word-break:normal}
 .sfeer__tekst h1:focus{outline:none}
 .sfeer__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}

@@ -146,3 +146,41 @@ niet (`hoofd`, `hoofdZij`, `hoofdAchter`, `teken`, `tekenZij`, `tekenAchter`, `h
   per 30 dagen met dezelfde wachtsleutel als `/api/persoon` (`ED.NAAM_WACHT`, 403 `naam_te_vroeg` met `vanaf`).
 - Antwoord aan M3-09: ja, een 402 `betalen` geeft nu een melding met een link naar `/game/jij/uiterlijk?zaak=<waar>`.
 - De maker tekent met vaste kleding (`basisKleding` van wie je was bij binnenkomst) en geeft `aan` mee aan beeldNu.
+
+## 11 dec, M3-05, M3-10 en M3-11 (portret en cache, sprites, PERSOON_IN_SPEL): plan
+Bestanden van mij: `public/klik/src/persoon/{persoon-beeld,persoon-sprites}.js`, `gedeeld/mg/persoon-in-spel.js`,
+`tests/speel/mg/eigen-persoon.test.js`, `tests/eenheid/persoon-sprites.test.js`. Ik bouw alleen op publieke functies (`Persoon.lijst`,
+`naarCanvas`, `basisKleding`, `houding`); lijst, houding, gezicht, haar en snitten verander ik niet.
+- **Beeld (M3-05)**: `Persoon.beeld/portret` blijven (Promise<bitmap>); erbij `Persoon.beeldDirect(spec, o)` (bitmap uit het geheugen
+  of null), `Persoon.silhouet(spec, o)` (plaatshouder op exact de eindmaat) en `Persoon.beeldIn(canvas, spec, o)` (zet meteen het
+  silhouet, daarna het beeld; de maat van het canvas verandert nooit). Sleutel: TEKENAAR_VERSIE, persoon, beeld, kant, houding,
+  stemming, maat, dpr, kleding. Geheugen 200, IndexedDB `ow-persoon` (PNG, hooguit 300, oude versies weg bij het opstarten).
+- **Sprites (M3-10)**: zelfde API (`sprites`, `spritesNu`, `spriteMaat`). Nieuwe rijen: `sluipen` (4), `bukken`, `grijpen` (2),
+  `vallen` (4), `juichen` (2), `balen` (2), `springen` (2), plus `<rij>-voor|-zij|-achter`, en `borst` (6 stemmingen, ook als
+  `borst:<stemming>`). Beeld per rij met eigen celmaat; anker blijft `ax, ay`. Rijker: schaduwband, koel randlicht, lichte kant,
+  plooien en naden die op 96 tot 160 px lezen. Cache in geheugen (gedeelde opbouw, een kopie per aanvraag) en `Persoon.vooraf(spel)`.
+- **Vraag aan M3-04**: de nieuwe houdingen (sluipen, bukken, grijpen, vallen, juichen, balen, springen) zet ik als cycli met mijn
+  eigen namen `sp-…` in `Persoon.houding.CYCLI` (alleen als ze er nog niet zijn). Neem ze gerust over in houding.js; dan valt mijn
+  registratie vanzelf weg. Een hoofdhoek per houding (kin omhoog bij bukken) zou helpen; nu draai ik het hoofd zelf in de sprite.
+
+## 11 dec, M3-08/M3-09: besluit groepseigenaar verwerkt (wikkel, regenpak) en de Afro-miniaturen
+- **Wikkel eruit.** `Persoon.HOOFDBEDEKKING` = beanie, bandana, **capuchon**, durag, hoofdband (zelfde plek in de lijst, dus de
+  sleutel van andere personen blijft gelijk). Tekst in `teksten/eerste-dag.js` en de tests (`persoon`, `persoon-gezicht`,
+  `persoon-teken`) zijn mee. Catalogus en model weigeren `wikkel` (controle `VERBODEN`).
+  **Verzoek aan haar.js (M3-03), niet door mij aangepast:** vervang de wikkel door een capuchon in `public/klik/src/persoon/haar.js`
+  regels 106 en 889 (`hb.soort === 'wikkel'` → `'capuchon'` als de capuchon het haar bedekt), 804-805 (de wikkelvorm wordt een
+  capuchon: kap over de kruin, rand rond het gezicht), 986 (zij) en 1056 (achter); tot dan valt een capuchon in de `else`-tak en
+  tekent hij als een durag. In `persoon-lijst.js` regel 286 (M3-04): `wikkel:` → `capuchon:` in `BEDEKT`.
+- **Regenpak doorzichtig → pakket 2.** Een kleurvariant kan nu `@2` hebben; hij staat dan in `stuk.later`, niet in `varianten`,
+  en een gevraagde `doorzichtig` valt terug op de basiskleur. Lancering: 183 stukken, **654** kleurvarianten, 85 snitten (FEITEN §9).
+- **Afro en Afro met fade zonder miniatuur in de maker:** niet de catalogus of het model. `kapselVolgorde` geeft ze voor m, v en n,
+  ze zijn pakket 1, en `Persoon.maak/schoon` zet de structuur vanzelf op kroes. In de tekenlijst zonder haar.js komen ze ook gewoon
+  terug. Het zit dus in haar.js (volume-profiel van deze twee) of in de uitsnede van de miniatuur in de maker (`tekenMini`,
+  beeld `hoofd` op 60 px: het volume steekt buiten het kader). Graag even kijken door M3-03 en M3-06.
+
+**11 dec, M3-04 vervolg (kleding deel A).** jurk-a en jurk-koker vervangen ook de broek, overall en regenpak ook bovenlijf en broek
+(`VERVANGT` in persoon-lijst.js). Met catalogusstukken tekent de lijst geen terugvaljas. `c` voor snitten heeft nu ook `h` (= `Persoon._hulp`),
+`plaats(z, deel)` ('naast' | 'voor' | 'ver') en `LAAG` (basislaag → laag per plaats), zodat een mouw zelf kan kiezen. Van achteren met
+gekruiste armen legt de lijst mouwen en handen van snitten achter de rug. De zakrand neemt de kleur van het jas- of broekstuk.
+Vel: `docs/revamp/bouw/beeld/persoon-4.png`. Voor haar/hoed: van achteren met een pet (Mo) zie je een kale huidvlek onder de pet;
+voor jas: de bomber en hoodie van Bram komen wit uit de catalogusvariant en lezen als kostuum.

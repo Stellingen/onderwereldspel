@@ -11,6 +11,7 @@ const zlib = require('node:zlib');
 const GZ = new Map();
 
 const WORTEL = path.join(__dirname, '..', '..', 'public');
+const GEDEELD = path.join(__dirname, '..', '..', 'gedeeld');
 const SOORT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css',
   '.png': 'image/png', '.bin': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2' };
 
@@ -20,8 +21,10 @@ function start(poort = 3211, wortel = WORTEL) {
     teller.verzoeken++;
     const url = new URL(req.url, 'http://x');
     let p = path.normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
-    const vol = path.join(wortel, p);
-    if (!vol.startsWith(wortel)) { res.writeHead(403); return res.end(); }
+    // /gedeeld/persoon/ (het personagemodel dat wezens/ los laadt) komt uit de map gedeeld/ naast public/
+    const gedeeld = /^gedeeld[/\\]persoon[/\\]/.test(p), basis = gedeeld ? GEDEELD : wortel;
+    const vol = path.join(basis, gedeeld ? p.replace(/^gedeeld[/\\]/, '') : p);
+    if (!vol.startsWith(basis)) { res.writeHead(403); return res.end(); }
     fs.stat(vol, (fout, st) => {
       if (fout || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('niet gevonden'); }
       const ext = path.extname(vol), soort = SOORT[ext] || 'application/octet-stream';

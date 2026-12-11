@@ -286,6 +286,8 @@
     wikkel: ['haar-voor', 'haar-achter'],
     durag: ['haar-voor', 'haar-achter'],
   };
+  // Stukken die meer plekken vervangen dan hun eigen plek (jurk: ook de broek; overall en regenpak: bovenlijf en broek).
+  const VERVANGT = { 'jurk-a': ['broek'], 'jurk-koker': ['broek'], overall: ['bovenlijf', 'broek'], regenpak: ['bovenlijf', 'broek'] };
   const STEMMINGEN = ['rustig', 'blij', 'boos', 'gespannen', 'bang', 'pijn'];   // de tabel zelf staat in gezicht.js
   const LOD = { laag: 0, midden: 1, hoog: 2 };
   const KANTEN = ['voor', 'zij', 'achter'];
@@ -534,7 +536,7 @@
   }
 
   /* ================================================================ lichaam ==== */
-  function lichaam(V, k, spec, aan, T, vervangen) {
+  function lichaam(V, k, spec, aan, T, vervangen, zakT) {
     const weg = vervangen || new Set();
     const sk = T.huid;
     /* grondschaduw: zacht, koel en donker; onder elke voet een hardere contactschaduw */
@@ -562,7 +564,7 @@
       for (const z of [1, -1]) mouw(V, k, z, 2.04, jt, 'jas', 'jasmouwen', 3.3, aan.jasMat);
     }
     for (const z of [1, -1]) hand(V, k, z, sk);
-    zakken(V, k, aan, onder, aan.jas ? tonenStof(stof(aan.jas)) : bov);
+    zakken(V, k, aan, onder, zakT || (aan.jas ? tonenStof(stof(aan.jas)) : bov), !!zakT);
   }
 
   /* ---------------------------------------------------------------- nek ---- */
@@ -730,11 +732,11 @@
 
   /* ---------------------------------------------------------------- zakken ---- */
   // Handen in de zakken: de zakrand van wat er bovenop zit (jack of broek) valt over de pols, met een bobbel van de knokkels.
-  function zakken(V, k, aan, onder, boven) {
+  function zakken(V, k, aan, onder, boven, vast) {
     for (const z of [1, -1]) {
       const a = k.sk.armen[z];
       if (a.handVorm !== 'zak') continue;
-      const p = k.j['pols' + z], zijde = schermZijde(k, z), T = aan.jas ? boven : onder;
+      const p = k.j['pols' + z], zijde = schermZijde(k, z), T = vast || aan.jas ? boven : onder;
       if (k.kant === 'zij' && z !== 1) continue;
       const pl = k.kant === 'achter' ? 'ver' : 'naast';
       if (pl === 'ver') continue;
@@ -794,7 +796,13 @@
       if (k.buik > 3) inn.push(F(wp().M(cx - k.WW + 3, k.yH - 10).Q(cx, k.yH - 2, cx + k.WW - 2, k.yH - 10).Q(cx, k.yH + 1, cx - k.WW + 3, k.yH - 10).Z().d, T.s, 0.45));
     } else {
       // rug: schouderbladen, ruggengraat als zachte groef, en de trekplooi tussen de schouders
-      for (const sg of [-1, 1]) inn.push(S(wp().M(cx + sg * 6, k.yS + 8).Q(cx + sg * 15, k.yS + 22, cx + sg * (k.CW - 4), k.yS + 30).d, T.s, 1, sg > 0 ? 0.5 : 0.35));
+      for (const sg of [-1, 1]) {
+        inn.push(S(wp().M(cx + sg * 6, k.yS + 8).Q(cx + sg * 15, k.yS + 22, cx + sg * (k.CW - 4), k.yS + 30).d, T.s, 1, sg > 0 ? 0.55 : 0.4));
+        // schaduw onder het schouderblad (sikkel), rechts dieper
+        inn.push(F(wp().M(cx + sg * 5, k.yS + 22).Q(cx + sg * 14, k.yS + 34, cx + sg * (k.CW - 3), k.yS + 28).Q(cx + sg * 14, k.yS + 29, cx + sg * 5, k.yS + 22).Z().d, T.s, sg > 0 ? 0.55 : 0.35));
+      }
+      // rugplooi van de taille en de achterkant van de halsboord
+      if (mid) plooi(inn, [w(cx - k.WW + 3, k.yH - 6), w(cx, k.yH - 3), w(cx + k.WW - 3, k.yH - 7)], T, 0.9, 0.5, true);
       inn.push(RG(...w(cx - 12, k.yS + 12), 11, T.h, 0.4), S(glad([w(cx, k.yS + 4), w(cx + 0.4, k.yS + 30), w(cx, k.yH - 8)]), T.s, 0.9, 0.4));
       inn.push(F(ellips(...w(cx + 1, k.yNek + 4), k.NW + 4, 3), T.s, 0.45));
     }
@@ -854,7 +862,10 @@
       inn.push(RG(...w(cx - 13, k.yS + 12), 12, T.h, 0.4));
       if (band) inn.push(F(glad(W(k, [[cx - k.HW - 3, hem - band], [cx + k.HW + 3, hem - band], [cx + k.HW + 3, hem + 2], [cx - k.HW - 3, hem + 2]]), true), T.s, 0.5),
         S(glad(W(k, [[cx - k.HW - 3, hem - band], [cx + k.HW + 3, hem - band]])), T.d, 1, 0.6));
-      if (hoog) inn.push(S(glad(W(k, [[cx, k.yNek - 6], [cx, hem - band]])), T.s, 0.6, 0.5));
+      // rugnaad, een pas over de schouders en schaduw onder de schouderbladen
+      if (mid) inn.push(S(glad(W(k, [[cx, k.yNek - 6], [cx + 0.4, k.yS + 30], [cx, hem - band]])), T.d, 0.8, 0.6), S(glad(W(k, [[cx + 0.8, k.yNek - 6], [cx + 1.2, hem - band]])), T.h, 0.5, 0.35));
+      if (mid) inn.push(S(glad(W(k, [[cx - k.SW + 4, k.yS + 4], [cx, k.yS + 9], [cx + k.SW - 4, k.yS + 4]])), T.s, 0.8, 0.55));
+      for (const sg of [-1, 1]) inn.push(F(pad(w).M(cx + sg * 4, k.yS + 24).Q(cx + sg * 15, k.yS + 36, cx + sg * (k.CW - 1), k.yS + 30).Q(cx + sg * 15, k.yS + 31, cx + sg * 4, k.yS + 24).Z().d, T.d, sg > 0 ? 0.5 : 0.3));
       if (leer) inn.push(S(glad(W(k, [[cx - k.CW + 6, k.yS + 12], [cx - k.CW + 9, k.yS + 26]])), mix(T.h, '#ffffff', 0.5), 1.6, 0.5));
       V.vorm('jas', glad(W(k, pts), true), T, { sx: 7, sy: 2.4, hx: 2.4, hy: 1.4, rw: leer ? 1.8 : 1.5, in: inn, lo: 0.8 });
       kraag(V, k, aan, T);
@@ -1219,20 +1230,25 @@
     const lodG = LOD[o.lod] != null ? LOD[o.lod] : hoofdPx >= 140 ? 2 : hoofdPx >= 64 ? 1 : 0;
     hoofdDelen();
     const stm = GZ.stemming(o.stemming, spec.gezicht.uitstraling);
-    const aan = o.aan || basisKleding(spec);
     const V = new Verzamel({ lod: beeld === 'hoofd' ? Math.min(lod, lodG) : lod, lodG, kant, snel: !!o.snel });
     const T = { huid: tonenHuid(spec.huid) };
     // kleding uit de catalogus (spec.stukken, snitfamilies M3-K): wat een stuk tekent, laat het lichaam weg
     const SN = snitten(), stukken = (spec.stukken || []).filter((st) => !st.bedekt && SN && SN.familie(st.snit));
     const vervangen = new Set(stukken.map((st) => st.plek));
-    lichaam(V, k, spec, aan, T, vervangen);
+    for (const st of stukken) for (const x of VERVANGT[st.snit] || []) vervangen.add(x);
+    // basiskleding alleen waar geen stuk zit; met catalogusstukken geen terugvaljas
+    const aan0 = o.aan || basisKleding(spec), aan = stukken.length && !o.aan ? Object.assign({}, aan0, { jas: null, jasMat: null }) : aan0;
+    // de zakrand (handen in de zakken) in de kleur van wat er bovenop zit: jas, anders broek
+    const zakStuk = stukken.find((st) => st.plek === 'jas') || stukken.find((st) => st.plek === 'broek');
+    const zakT = zakStuk && zakStuk.c && zakStuk.c.c ? tonenStof(zakStuk.c.c) : null;
+    lichaam(V, k, spec, aan, T, vervangen, zakT);
     const i0 = V.items.length;
     const verbergt = new Set();
     let hoedSoort = o.hoed || (aan && aan.hoed) || null, snitHoed = false, G = null;
     if (o.deel !== 'lijf' && kant === 'voor') G = GZ.hoofd(V, k, spec, T, stm);
     const i1 = V.items.length;
     if (stukken.length) {
-      const A = SN.ankers(k, kant), c = { kant, huid: T.huid, spec, G, k, stukken: spec.stukken };
+      const A = SN.ankers(k, kant), c = { kant, huid: T.huid, spec, G, k, h: _hulp, stukken: spec.stukken, plaats: (z, deel) => plaats(k, z, deel), LAAG };
       for (const st of stukken) {
         const r = SN.FAMILIES[SN.familie(st.snit)].teken(V, A, st, c) || {};
         if (r.hoedSoort) { hoedSoort = r.hoedSoort; snitHoed = true; }
@@ -1240,6 +1256,10 @@
       }
     }
     const i2 = V.items.length;
+    // gekruiste armen van achteren: wat een snit als mouw of hand tekent, ligt achter de rug (de onderarmen zitten voor de borst)
+    if (kant === 'achter' && k.sk.armen[1] && ['grijp', 'onder'].includes(k.sk.armen[1].handVorm)) {
+      for (let i = i1; i < i2; i++) { const it = V.items[i], nm = LAAG.ver[it.laag]; if (nm) it.z = Z.achter[nm] + (it.z % 1); }
+    }
     if (o.deel !== 'lijf') {
       // het haar past zich aan de hoed aan (hoedprofiel); tekent een snit de hoed, dan tekent haar.js hem niet zelf
       const ho = { hoed: hoedSoort, snitHoed };

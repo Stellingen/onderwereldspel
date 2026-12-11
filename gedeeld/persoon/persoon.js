@@ -130,7 +130,7 @@
   const BAARDEN = ['geen', 'stoppels-licht', 'stoppels-zwaar', 'potloodsnor', 'snor', 'hoefijzer', 'sik', 'kinbaardje', 'kaakbaard',
     'kortebaard', 'volle-baard', 'lange-baard'];
   // Stijlbesluit 11 december (docs/revamp/bouw/STIJL.md): straatstijl, geen religieuze kleding of symbolen.
-  const HOOFDBEDEKKING = ['beanie', 'bandana', 'wikkel', 'durag', 'hoofdband'];   // plus null (geen)
+  const HOOFDBEDEKKING = ['beanie', 'bandana', 'capuchon', 'durag', 'hoofdband'];   // plus null (geen); 11 dec: wikkel eruit (groepseigenaar)
   const SITUATIES = ['bajes', 'klus', 'zwem', 'slaap'];                                   // plus null
 
   /* ---------------------------------------------------------------- kenmerken ---- */

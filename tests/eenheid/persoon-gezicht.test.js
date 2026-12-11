@@ -79,7 +79,7 @@ test('twaalf baarden: elk anders, met textuur, en de mond ligt boven de baard', 
 });
 
 test('hoofdbedekking: vijf soorten plus geen, niets religieus, en het haar verdwijnt nooit stil', () => {
-  assert.deepEqual(P.HOOFDBEDEKKING.slice().sort(), ['bandana', 'beanie', 'durag', 'hoofdband', 'wikkel']);
+  assert.deepEqual(P.HOOFDBEDEKKING.slice().sort(), ['bandana', 'beanie', 'capuchon', 'durag', 'hoofdband'].sort());
   assert.ok(!P.HOOFDBEDEKKING.some((s) => /hoofddoek|tulband|keppel/.test(s)));
   for (const soort of P.HOOFDBEDEKKING) for (const kapsel of ['lang-los', 'afro', 'paardenstaart', 'fade']) {
     const p = P.maak({ kapsel, textuur: P.KAPSELS[kapsel].texturen.includes('kroes') ? 'kroes' : 'steil', hoofdbedekking: { soort, kleur: 'marine' } });
@@ -87,7 +87,7 @@ test('hoofdbedekking: vijf soorten plus geen, niets religieus, en het haar verdw
     gaaf(l, soort + '/' + kapsel);
     assert.ok(l.items.some((it) => it.laag === 'bedekking'), soort + ' niet getekend');
     const haar = l.items.some((it) => HAARLAGEN.has(it.laag));
-    // wikkel en durag bedekken het haar helemaal (dekregel); beanie, bandana en hoofdband laten haar zien
+    // durag bedekken het haar helemaal (dekregel); beanie, bandana en hoofdband laten haar zien
     assert.equal(haar, !L.BEDEKT[soort], `${soort}/${kapsel}: haar ${haar ? 'zichtbaar' : 'weg'}`);
   }
 });

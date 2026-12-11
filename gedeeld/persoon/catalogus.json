@@ -7049,12 +7049,15 @@
      "id": "groen",
      "naam": "groen",
      "c": "flessengroen"
-    },
+    }
+   ],
+   "later": [
     {
      "id": "doorzichtig",
      "naam": "doorzichtig",
      "c": "lichtgrijs",
-     "mat": "doorzichtig"
+     "mat": "doorzichtig",
+     "pakket": 2
     }
    ],
    "prijs": 20000,

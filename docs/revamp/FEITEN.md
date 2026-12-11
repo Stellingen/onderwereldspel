@@ -489,7 +489,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Begin | "Wie ben jij?" met 8 voorbeeldpersonen (nr. 2 box braids, nr. 4 bandana), maker met vijf tabs | 06 §5, b06 §3 |
 | Gezicht | 12 kant-en-klare gezichten plus 66 keuzes | 06 |
 | Huid | 12 tinten met vier ondertonen | 06 |
-| Haar | 30 kapsels (20 bij de lancering), 12 baarden, 6 hoofdbedekkingen | 06 |
+| Haar | 30 kapsels (20 bij de lancering), 12 baarden, 6 hoofdbedekkingen (geen, beanie, bandana, capuchon, durag, hoofdband; 11 dec: wikkel eruit) | 06 |
 
 ## 9. Tellingen
 
@@ -520,7 +520,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Gebeurtenissen op straat | 8 bij de lancering, 14 na update 1 | 05 §13 |
 | Straatraces | 3 bij de lancering | 05 §8 |
 | Watertaxi-steigers | 8 | 05 §1.4 |
-| Kledingstukken | 183 bij de lancering (655 kleurvarianten, 85 snitten); 212 na de eerste update (756, 113). 11 dec: het kruisje werd een plaatje aan een ketting, de Kanten handschoenen gaan naar pakket 2 (stijlbesluit, `gedeeld/persoon/catalogus.js` `LANCERING`) | 06 §8, STIJL |
+| Kledingstukken | 183 bij de lancering (654 kleurvarianten, 85 snitten); 212 na de eerste update (756, 113). 11 dec: het kruisje werd een plaatje aan een ketting, de Kanten handschoenen en het doorzichtige regenpak gaan naar pakket 2 (stijlbesluit, `gedeeld/persoon/catalogus.js` `LANCERING`) | 06 §8, STIJL |
 | Iconen | 138 in één sprite (63 bestaand, 75 nieuw) | b03 §4 |
 | Hulpvragen | 57 in acht groepen | 08 §6 |
 | Tabs op de site | 8: Spel, Klussen, Pixelstad, Verhaal, Casino, Families, Lidmaatschap, Hulp | 08 §0 |

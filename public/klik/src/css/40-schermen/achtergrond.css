@@ -15,6 +15,7 @@
 .ag-kop__mo b{color:#F4C86A;margin-inline-end:4px}
 .ag-twijfel{display:flex;gap:8px;align-items:flex-start;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
 .ag-twijfel .ico{color:var(--messing-tekst);margin-block-start:2px;flex:none}
+[data-vak="ag-status"]:empty{display:none}
 .ag-status{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-block-size:28px;font-size:var(--t-s);color:var(--tekst-2)}
 .ag-status--let{padding:var(--s-3);border-radius:var(--r-l);background:var(--tint-messing);color:var(--tekst);gap:var(--s-2) var(--s-3)}
 .ag-status--let>span{flex:1 1 14rem}
@@ -28,8 +29,8 @@
 .ag-kaart__naam{font-family:var(--f-kop);font-size:var(--t-xl);line-height:var(--l-xl);margin:0;flex:1 1 auto}
 .ag-kaart__tekst{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);margin:0}
 .ag-kaart__regels{margin:0;display:flex;flex-direction:column;gap:6px}
-.ag-kaart__regels>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:var(--s-2);font-size:var(--t-s);line-height:var(--l-s)}
-.ag-kaart__regels dt{display:flex;align-items:center;gap:4px;font-weight:var(--g-half);color:var(--tekst-2)}
+.ag-kaart__regels>div{display:flex;flex-direction:column;gap:1px;font-size:var(--t-s);line-height:var(--l-s);padding:8px 10px;border-radius:var(--r-m);background:var(--vlak-2)}
+.ag-kaart__regels dt{display:flex;align-items:center;gap:4px;font-weight:var(--g-half);color:var(--tekst-2);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.04em}
 .ag-kaart__regels dd{margin:0}
 .ag-plus dt .ico{color:var(--geld)}
 .ag-min dt .ico{color:var(--gezocht)}
@@ -48,7 +49,6 @@
   .ag-kop{min-block-size:300px}
   .ag-kop__tekst{max-inline-size:100%;padding:var(--s-4)}
   .ag-kop::after{background:linear-gradient(0deg,rgb(8 12 20 / .95) 0%,rgb(8 12 20 / .72) 55%,rgb(8 12 20 / .1) 100%)}
-  .ag-kaart__regels>div{grid-template-columns:minmax(0,1fr);gap:0}
 }
 @media (min-width:640px){.ag-lijst{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1240px){.ag-lijst{grid-template-columns:repeat(4,minmax(0,1fr))}}

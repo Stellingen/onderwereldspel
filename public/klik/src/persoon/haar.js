@@ -84,7 +84,20 @@
   }
 
   /* ================================================================ teken ==== */
+  // Detail volgt maat (ronde 4): op lod hoog worden fijne lijnen schermpixels (zie gezicht.js fijn()); ook wat haar en baard
+  // op de huid leggen (G.huidIn).
+  function fijn(V, i0, extra) {
+    if (V.lodG < 2) return;
+    const zet = (it) => { if (it.t === 's' && it.px == null && !it.dash && it.w > 0 && it.w <= 1.25) it.px = Math.max(0.75, Math.round(it.w * 23) / 10); };
+    for (let i = i0; i < V.items.length; i++) { const it = V.items[i]; zet(it); if (it.in) it.in.forEach(zet); }
+    if (extra) extra.forEach(zet);
+  }
   function teken(V, k, spec, G, T, stm, o) {
+    const i0 = V.items.length;
+    tekenVoor(V, k, spec, G, T, stm, o);
+    fijn(V, i0, G && G.huidIn);
+  }
+  function tekenVoor(V, k, spec, G, T, stm, o) {
     o = o || {};
     const h = spec.haar, hb = h.hoofdbedekking;
     const c = maakCtx(V, k, spec, G, T);
@@ -178,6 +191,64 @@
     if (glans.length) uit.push(S(glans.join(''), c.ht.h, 2.2, licht ? 0.22 : 0.3), S(glans.join(''), c.ht.gl, 0.7, licht ? 0.25 : 0.45));
     return uit;
   }
+  // Taps vlak langs een kromme (punten in lokale eenheden): breedte w, van fractie a tot b, dun aan beide uiteinden (wortel
+  // spits, midden vol, punt spits) of met `stomp` alleen aan het eind spits. m = aantal monsterpunten.
+  function taps(c, cur, w, a, b, m, stomp) {
+    const op = monsterOp(cur), L1 = [], R1 = [];
+    m = m || 5;
+    for (let j = 0; j <= m; j++) {
+      const u = j / m, t = lerp(a, b, u), p = op(t), q = op(Math.min(1, t + 0.02)), r = op(Math.max(0, t - 0.02));
+      let nx = -(q[1] - r[1]), ny = q[0] - r[0]; const ln = Math.hypot(nx, ny) || 1; nx /= ln; ny /= ln;
+      const ww = w * 0.5 * (stomp ? Math.min(1, (1 - u) * 1.6 + 0.08) : Math.pow(Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, u))), 0.7));
+      L1.push([p[0] + nx * ww, p[1] + ny * ww]); R1.push([p[0] - nx * ww, p[1] - ny * ww]);
+    }
+    return c.gl(L1.concat(R1.reverse()), true, 0.8);
+  }
+  function monsterOp(cur) {
+    return (t) => { const s = t * (cur.length - 1), i = Math.min(cur.length - 2, Math.floor(s)), u = s - i; return [lerp(cur[i][0], cur[i + 1][0], u), lerp(cur[i][1], cur[i + 1][1], u)]; };
+  }
+  // Kromme nummer i van n tussen de gidsen (met een beetje toeval), zoals in strengen().
+  function gidsKromme(c, gidsen, i, n, golf) {
+    const t = (i + 0.5) / n * (gidsen.length - 1), a = Math.min(gidsen.length - 2, Math.floor(t)), u = t - a;
+    const jit = (ruis(i, c.zaad) - 0.5) * 1.1;
+    let cur = gidsen[a].map((p, j) => [lerp(p[0], gidsen[a + 1][j][0], u) + jit * (j / 3), lerp(p[1], gidsen[a + 1][j][1], u)]);
+    if (golf) cur = cur.map(([x, y], j) => [x + (j ? Math.sin(j * 2.1 + i) * 0.9 : 0), y]);
+    return cur;
+  }
+  // Lokken (ronde 4) voor glad haar: in plaats van een gladde helm met strepen. Per lok een taps vlak; de spleten tussen de
+  // lokken zijn donker (de onderlaag), elke tweede lok ligt iets in de schaduw, een lichte toplaag vormt samen een glansband die
+  // de stroming volgt. Op lod hoog fijne haren en glanslijntjes in schermpixels. Alles per soort in één pad (weinig opdrachten).
+  function lokken(c, gidsen, n, opt) {
+    opt = opt || {};
+    if (c.laag) return [];
+    const ht = c.ht, lichtH = L._hulp.L_van(ht.b) > 0.55, golf = c.tex === 'golvend';
+    const w0 = opt.breed || 2.8, top0 = opt.top != null ? opt.top : 0.1;
+    let spleet = '', schaduw = '', top = '', glans = '', haren = '';
+    for (let i = 0; i < n; i++) {
+      const cur = gidsKromme(c, gidsen, i, n, golf), r1 = ruis(i + 90, c.zaad), r2 = ruis(i + 130, c.zaad);
+      if (i % 2) schaduw += taps(c, cur, w0 * (0.8 + r1 * 0.5), 0.06 + r2 * 0.12, 1, 5);
+      // spleet: begint dun onder de toplaag en wordt naar de punten dieper
+      spleet += taps(c, cur.map(([x, y]) => [x + w0 * 0.45, y]), 0.55 + r1 * 0.5, 0.22 + r2 * 0.2, 0.98, 4, true);
+      if (i % 3 !== 2) {
+        const a = top0 + r2 * 0.08, b = a + 0.2 + r1 * 0.14;
+        top += taps(c, cur.map(([x, y]) => [x - 0.3, y]), w0 * (0.42 + r1 * 0.25), a, b, 4);
+        if (c.hoog) glans += c.gl(deel(cur, a + 0.04, b - 0.05).map(([x, y]) => [x - 0.5, y]), false);
+      }
+      if (c.hoog) haren += c.gl(deel(cur, 0.1 + r1 * 0.3, 0.6 + r2 * 0.4).map(([x, y], j) => [x + (r2 - 0.5) * 1.6 + j * 0.1, y]), false);
+    }
+    const uit = [F(schaduw, ht.s, lichtH ? 0.5 : 0.4), F(spleet, lichtH ? ht.d : mix(ht.d, '#000000', 0.25), lichtH ? 0.6 : 0.55),
+      F(top, ht.h, lichtH ? 0.5 : 0.42)];
+    if (c.hoog) uit.push(S(haren, lichtH ? ht.s : ht.d, 0.3, 0.5, { px: 0.8 }), S(haren ? verschuif(haren, -0.7, 0) : '', ht.h, 0.3, 0.35, { px: 0.7 }), S(glans, ht.gl, 0.4, lichtH ? 0.55 : 0.7, { px: 1.1 }));
+    return uit.filter((x) => x.d);
+  }
+  // Losse plukjes buiten het silhouet (lod midden en hoog): korte bogen die uit de rand steken, niet geknipt.
+  function plukjes(c, laag, punten0, kl) {
+    if (c.laag || !punten0.length) return;
+    let d = '';
+    for (const [x, y, dx, dy] of punten0) d += pad(c.H).M(x - dx * 0.6, y - dy * 0.6).Q(x + dx * 0.4 + dy * 0.4, y + dy * 0.4 - dx * 0.2, x + dx, y + dy).d;
+    c.V.lijn(laag, d, kl || c.ht.b, c.hoog ? 0.4 : 0.5, 0.85, null, c.hoog ? { px: 0.9 } : null);
+  }
+
   // Stuk van een kromme (4 punten) tussen fractie a en b, als 4 punten.
   function deel(cur, a, b) {
     const op = (t) => { const s = t * (cur.length - 1), i = Math.min(cur.length - 2, Math.floor(s)), u = s - i; return [lerp(cur[i][0], cur[i + 1][0], u), lerp(cur[i][1], cur[i + 1][1], u)]; };
@@ -408,19 +479,25 @@
     const bob = soort === 'bob', lang = soort === 'lang';
     const k = tex === 'kroes' ? 2 : tex === 'krullend' ? 1 : 0;
     const tot = bob ? 17 : lang ? 50 : 26;
-    const br = 3.8 * vol + k * 1.6;
-    const onderBr = br + (k ? k * 2.6 + (lang ? 3 : 1.5) : bob ? 2.4 : -0.6);
+    // bob: volume bovenop en bij de wangen, de punten krullen naar binnen (ronde 4: geen platte kap)
+    const br = 3.8 * vol + k * 1.6 + (bob && !k ? 1.3 : 0);
+    const onderBr = br + (k ? k * 2.6 + (lang ? 3 : 1.5) : bob ? 1.2 : -0.6);
+    const glad0 = GLANST(tex);
+    // donkere onderlaag: de achterlaag in een diepere tint, zodat de lokken ervoor loskomen
+    const ondT = glad0 ? tonenHaar({ b: mix(ht.b, ht.d, 0.5) }) : ht;
     const part = bob ? -B * 0.36 : -1.2;
     const valt = c.hoed && c.hoed.haar === 'valt';
     /* achterlaag (achter hoofd en hals) */
     const achterB = [[0, -27.4 - br * 0.5], [B * 0.62 + br * 0.6, -24.8 - br * 0.4], [B + br, -13], [B + br * 1.04, 2], [B + onderBr, tot - 5]];
     const eind = punten(B + onderBr - 1, tot - 1, -B - onderBr + 1, tot - 1, bob ? 5 : 8, bob ? 1.4 : 3.4, c.zaad, tex);
     const achterL = [[-B - onderBr, tot - 5], [-B - br * 1.04, 2], [-B - br, -13], [-B * 0.62 - br * 0.6, -24.8 - br * 0.4], [0, -27.4 - br * 0.5]];
-    const achter = rafel(achterB, tex, c.zaad, 1.2).concat(eind, rafel(achterL, tex, c.zaad + 5, 1.2));
+    const rTex = tex === 'steil' ? 'golvend' : tex, rSc = tex === 'steil' ? 0.5 : 1;     // steil: lichte lokrand, geen gladde helm
+    const achter = rafel(achterB, rTex, c.zaad, 1.2 * rSc).concat(eind, rafel(achterL, rTex, c.zaad + 5, 1.2 * rSc));
     const ainn = [F(c.el(0, tot * 0.4, B + 2, tot * 0.5 + 6), ht.d, 0.55)];
+    if (glad0 && c.mid) ainn.push(...lokken(c, [[[B * 0.5, -20], [B + br * 0.8, -8], [B + onderBr * 0.8, tot * 0.5], [B + onderBr * 0.6, tot]], [[-B * 0.5, -20], [-B - br * 0.8, -8], [-B - onderBr * 0.8, tot * 0.5], [-B - onderBr * 0.6, tot]]], c.hoog ? 8 : 5, { breed: 2.4, top: 0.3 }));
     if (k) ainn.push(...krullen(c, 0, tot * 0.55, B + onderBr - 2, tot * 0.45, c.hoog ? 60 : 30, k === 2 ? 0.8 : 1.4, 7));
     ainn.push(...tintIn(c, -26, tot));
-    V.vorm('haar-achter', c.gl(achter, true, 0.85), ht, { sx: 4, sy: 2, hx: 1, hy: 0.8, rw: 1.2, lod: c.lg, in: ainn, lijnD: c.gl(achter, false, 0.85) });
+    V.vorm('haar-achter', c.gl(achter, true, 0.85), ondT, { sx: 4, sy: 2, hx: 1, hy: 0.8, rw: 1.2, lod: c.lg, in: ainn, lijnD: c.gl(achter, false, 0.85) });
     if (valt && soort !== 'bob') { /* onder een hoed: de voorlaag blijft, de hoed dekt de bovenkant */ }
     /* voorlaag: bovenop met scheiding, lokken langs het gezicht tot (bijna) de onderkant */
     const vTot = bob ? tot - 0.5 : lang ? 30 : tot - 3;
@@ -431,19 +508,25 @@
     const binnen = bob
       ? [[B + 0.6, vTot], [B - 0.6, 8], [B - 1.4, -2], [B - 2, -8.6], [B * 0.62, -11], [B * 0.2, -12.6], [part + 2.6, -14.8], [part, -15.6], [-B * 0.62, -13.6], [-B + 1.6, -7], [-B + 0.6, 4], [-B - 0.4, vTot]]
       : [[B - 0.2 + (k ? 1 : 0), vTot], [B - 1, 8], [B - 1.6, -3], [B - 2.6, -10.4], [B * 0.5, -14], [part + 1.4, -16], [part - 1.4, -16], [-B * 0.5, -14.2], [-B + 2.6, -10.4], [-B + 1.6, -3], [-B + 1, 8], [-B + 0.2 - (k ? 1 : 0), vTot]];
-    const eindR = punten(B + (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, B + 0.4, vTot, bob ? 3 : 2, bob ? 1.2 : 2.4, c.zaad + 11, tex);
-    const eindL = punten(-B - 0.4, vTot, -B - (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, bob ? 3 : 2, bob ? 1.2 : 2.4, c.zaad + 13, tex);
-    const bR = rafel(buitenR, tex, c.zaad + 1), bL = rafel(buitenL, tex, c.zaad + 2);
+    const eindR = punten(B + (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, B + 0.4, vTot, bob ? 3 : 3, bob ? 1.6 : 2.8, c.zaad + 11, tex);
+    const eindL = punten(-B - 0.4, vTot, -B - (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, bob ? 3 : 3, bob ? 1.6 : 2.8, c.zaad + 13, tex);
+    const bR = rafel(buitenR, rTex, c.zaad + 1, rSc), bL = rafel(buitenL, rTex, c.zaad + 2, rSc);
     // vorm: rechter buitenrand, rechter punten, binnenrand (zonder lijn), linker punten, linker buitenrand
     const d = c.gl(bR.concat(eindR.slice(1), binnen.slice(1, -1), eindL, bL.slice(1)), true, 0.85);
     let inn;
     const g = [[[part, -27.4], [B * 0.4, -24.6], [B + vBr * 0.4, -12], [B + vBr * 0.5, vTot - 4]], [[part + 1, -20], [B * 0.4, -17], [B - 0.4, -6], [B + 0.8, vTot - 2]],
       [[part + 1.6, -15.6], [B * 0.45, -13], [B - 1.2, -3], [B, vTot]]];
     const gL = [[[part, -27.4], [-B * 0.5, -24.6], [-B - vBr * 0.4, -12], [-B - vBr * 0.5, vTot - 4]], [[part - 1, -19], [-B * 0.5, -16], [-B + 0.6, -5], [-B - 0.6, vTot - 2]]];
-    if (GLANST(tex)) inn = strengen(c, g, c.hoog ? 20 : 12).concat(strengen(c, gL, c.hoog ? 14 : 8), kruinLicht(c, -24, 0.85));
+    if (glad0) inn = c.mid ? lokken(c, g, c.hoog ? 11 : 7).concat(lokken(c, gL, c.hoog ? 8 : 5), kruinLicht(c, -24, 0.85).map((x) => Object.assign(x, { a: x.a * 0.6 })))
+      : strengen(c, g, 12).concat(strengen(c, gL, 8), kruinLicht(c, -24, 0.85));
     else inn = krullen(c, 0, -20, B + br - 1, 7, c.hoog ? 60 : 34, k === 2 ? 0.8 : 1.4, 8)
       .concat(krullen(c, B + 1.5, vTot * 0.5 - 4, br, vTot * 0.5 + 4, c.hoog ? 22 : 12, k === 2 ? 0.8 : 1.4, 9), krullen(c, -B - 1.5, vTot * 0.5 - 4, br, vTot * 0.5 + 4, c.hoog ? 22 : 12, k === 2 ? 0.8 : 1.4, 10));
-    if (c.mid) inn.push(S(pad(c.H).M(part, -27.8 - br * 0.5).Q(part + 0.4, -22, part + 0.6, -16).d, mix(sk.b, sk.s, 0.5), 0.8, GLANST(tex) ? 0.9 : 0.6));
+    if (c.mid) {
+      // scheiding met diepte: een donkere kloof waar de lokken uit elkaar gaan, de huidlijn erin, licht op de randen ernaast
+      const sch = [[part, -27.8 - br * 0.5], [part + 0.2, -24], [part + 0.4, -20], [part + 0.6, -16]];
+      if (glad0) inn.push(F(taps(c, sch, 2.6, 0, 1, 4), ht.d, 0.75), S(c.gl(sch.map(([x, y]) => [x - 1.3, y]), false), ht.h, 0.6, 0.55), S(c.gl(sch.map(([x, y]) => [x + 1.2, y]), false), ht.h, 0.5, 0.35));
+      inn.push(S(c.gl(sch, false), mix(sk.b, sk.s, 0.5), glad0 ? 0.6 : 0.8, glad0 ? 0.9 : 0.6));
+    }
     // schaduw van het haar langs de wangen (binnenkant van de lokken is donker)
     inn.unshift(F(c.gl(binnen.map(([x, y]) => [x + Math.sign(x) * 1.8, y]).slice(1, -1), false) + 'Z', ht.s, 0.22));
     inn.push(...tintIn(c, -26, vTot));
@@ -451,6 +534,13 @@
     inn.push(randLicht(c, vLijn, ht.r, 1.4));
     V.vorm('haar-voor', d, ht, { sx: 3.6, sy: 1.6, hx: 1.3, hy: 1, rw: 0, lod: c.lg, in: inn.filter(Boolean), lijnD: vLijn });
     overgang(c, binnen.slice(3, -3));
+    if (glad0 && c.mid) {
+      // losse plukjes aan de rand en een lokje dat over het voorhoofd valt (geen kap met strepen)
+      const pl = [[B * 0.3, -27.4 - br * 0.5, 1.6, -1.4], [-B * 0.4, -27 - br * 0.5, -1.2, -1.6], [B + vBr * 0.9, -6, 1.8, 0.6], [-B - vBr * 0.9, 2, -1.7, 1], [B + vBr * 0.7, vTot - 6, 1.4, 1.6]];
+      if (c.hoog) pl.push([B * 0.7 + vBr * 0.5, -22, 1.6, -1], [-B - vBr * 0.8, -14, -1.6, -0.4], [-B - vBr * 0.6, vTot - 8, -1.2, 1.8]);
+      plukjes(c, 'haar-voor', pl, mix(ht.b, ht.h, 0.3));
+      if (!bob) c.V.lijn('haar-voor', pad(c.H).M(part + 2.4, -16.4).Q(part + 5.4, -13.6, part + 6.6, -10.4).d + (c.hoog ? pad(c.H).M(part + 3.2, -16.2).Q(part + 6.4, -13.8, part + 8.2, -11.6).d : ''), ht.s, 0.5, 0.75, null, c.hoog ? { px: 1 } : null);
+    }
   }
 
   // Paardenstaart en knot: haar strak naar achter (strengen naar het punt van de staart), staart of knot zichtbaar.
@@ -810,6 +900,11 @@
   }
 
   function tekenZij(V, k, spec, G, T, stm, o) {
+    const i0 = V.items.length;
+    zijTekenen(V, k, spec, G, T, stm, o);
+    fijn(V, i0, G && G.huidIn);
+  }
+  function zijTekenen(V, k, spec, G, T, stm, o) {
     const c = startAanzicht(V, k, spec, G, T, o), { ht, sk } = c;
     baardZij(c);
     if (!c.dekt && c.groep !== 'kaal' && c.hoedSoort !== 'capuchon') {
@@ -896,6 +991,11 @@
   }
 
   function tekenAchter(V, k, spec, G, T, stm, o) {
+    const i0 = V.items.length;
+    achterTekenen(V, k, spec, G, T, stm, o);
+    fijn(V, i0, G && G.huidIn);
+  }
+  function achterTekenen(V, k, spec, G, T, stm, o) {
     const c = startAanzicht(V, k, spec, G, T, o), { ht, sk, B } = c, gr = c.groep;
     if (!c.dekt && gr !== 'kaal' && c.hoedSoort !== 'capuchon') {
       const lang = LENGTE[c.kap] || 0;

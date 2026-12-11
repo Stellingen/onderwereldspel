@@ -14,7 +14,7 @@ const eenheden = require(path.join(WORTEL, 'gedeeld', 'regels', 'eenheden.js'));
 
 /* ---------- onafhankelijk overgeschreven uit FEITEN §8 en §9 ---------- */
 const FEIT = {
-  stukken: 183, snitten: 85, varianten: 655,
+  stukken: 183, snitten: 85, varianten: 654,
   plekken: ['hoofd', 'gezicht', 'oor', 'nek', 'bovenlijf', 'jas', 'handen', 'pols', 'ring', 'tas', 'broek', 'schoenen'],
   stijlen: ['Grijze muis', 'Atleet', 'Patser', 'Zakenman', 'Tactisch', 'Nachtvlinder', 'Dievenpak', 'Straatvechter', 'Werkvolk', 'Oud geld'],
   plafond: { kans: 4, buit: 12, ink: 12, xp: 10, en: 10, cd: 10, vl: 20, heat: 15 },
@@ -38,7 +38,7 @@ const heelWoord = (w) => new RegExp('(^|[^a-z0-9à-ÿ])' + w.replace(/[.*+?^${}(
 // De lancering is pakket 1; wat al klaarstaat voor pakket 2 (kanthand) telt niet en ligt in geen winkel.
 const LANC = C.STUKKEN.filter((s) => s.pakket <= P.PAKKET);
 
-test('catalogus: 183 stukken, 85 snitten, 655 varianten bij de lancering, unieke ids en namen, controle leeg', () => {
+test('catalogus: 183 stukken, 85 snitten, 654 varianten bij de lancering, unieke ids en namen, controle leeg', () => {
   assert.equal(LANC.length, FEIT.stukken);
   assert.equal(new Set(C.STUKKEN.map((s) => s.id)).size, C.STUKKEN.length, 'unieke ids');
   assert.equal(new Set(C.STUKKEN.map((s) => s.naam)).size, C.STUKKEN.length, 'unieke namen');
@@ -62,8 +62,16 @@ test('stijlbesluit 11 december: geen religieuze kleding of symbolen; kruisje is 
   assert.equal(kant.pakket, 2);
   assert.deepEqual(kant.winkels, [], 'een stuk uit pakket 2 ligt nergens');
   assert.deepEqual(C.fx({ handen: 'kanthand' }, 'kraak').telt, [], 'en telt niet mee');
+  // het doorzichtige regenpak is een variant van pakket 2: niet te kiezen, niet te tekenen, wel bewaard voor later
+  const rp = C.PER_ID.regenpak;
+  assert.ok(!rp.varianten.some((v) => v.id === 'doorzichtig'));
+  assert.deepEqual(rp.later.map((v) => [v.id, v.pakket]), [['doorzichtig', 2]]);
+  const sp = P.spec(P.VOORBEELDEN[0], { jas: { id: 'regenpak', variant: 'doorzichtig' } }).stukken.find((x) => x.plek === 'jas');
+  assert.equal(sp.variant, rp.varianten[0].id, 'een variant uit pakket 2 valt terug op de basiskleur');
+  // de wikkel is geen hoofdbedekking meer (besluit 11 december)
+  assert.ok(!P.HOOFDBEDEKKING.includes('wikkel'));
   // onafhankelijk: geen woord uit de lijst in id, naam, snit of kleurvariant (heel woord)
-  const woorden = ['hoofddoek', 'kruis', 'kruisje', 'keppel', 'kippa', 'tulband', 'boerka', 'niqab', 'sluier', 'rozenkrans', 'davidster'];
+  const woorden = ['hoofddoek', 'wikkel', 'kruis', 'kruisje', 'keppel', 'kippa', 'tulband', 'boerka', 'niqab', 'sluier', 'rozenkrans', 'davidster'];
   for (const s of C.STUKKEN) {
     for (const t of [s.id, s.naam, s.snit].concat(s.varianten.map((v) => v.naam))) {
       for (const w of woorden) assert.ok(!heelWoord(w).test(t), `${s.id}: "${t}" bevat "${w}"`);

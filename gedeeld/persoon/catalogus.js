@@ -1,6 +1,6 @@
 /*
  * gedeeld/persoon/catalogus.js (M3-01)
- * De kledingcatalogus van de lancering (183 stukken, 85 snitten, 655 kleurvarianten; plus wat al klaarstaat voor pakket 2) met de effectregels van ontwerp 06 v2
+ * De kledingcatalogus van de lancering (183 stukken, 85 snitten, 654 kleurvarianten; plus wat al klaarstaat voor pakket 2) met de effectregels van ontwerp 06 v2
  * §6.2 tot §6.6 en bespreking 06 §4 tot §6. Vertrekpunt: docs/revamp/ontwerp/proef-persoon/catalogus.js (de 184 stukken met
  * pakket 1, effecten uit de generator daar); merk Nachtwacht heet Nachtuil (D87).
  *
@@ -123,6 +123,7 @@
 
   /* ---------------------------------------------------------------- de stukken ----
      plek|id|naam|stijl|zeldzaamheid|rang|snit|voor (v/m/n)|effecten|kleurvarianten (de eerste is de basiskleur)[|pakket]
+     Een kleurvariant met `@2` hoort bij pakket 2: hij staat in `later` (niet in `varianten`) tot Persoon.PAKKET zo ver is.
      Zonder pakket hoort een stuk bij de lancering (pakket 1). Een stuk uit een later pakket staat er wel, maar telt nergens
      mee en ligt in geen winkel tot Persoon.PAKKET zo ver is (BOUWPLAN M3: wat de referentietest niet haalt, gaat naar 2).
      Effecten uit de generator `maakFx` van de proef (06 §6.4), met de uitzonderingen voor de twee bedekkers. Kleurvarianten
@@ -271,7 +272,7 @@
     bovenlijf|strikblouse|Blouse met strik|zaken|O|4|blouse|v|ink:3,xp:2,vl:-5|wit,zwart,bordeaux,lichtblauw
     bovenlijf|kokerjurk|Kokerjurk tot de knie|zaken|Z|8|jurk-koker|v|ink:6,xp:2,vl:-8|zwart,marine,bordeaux,kameel,krijtstreep
     jas|hesje|Uitkijk veiligheidshesje|werk|G|0|hesje|n|cd:4,buit:1,vl:-3|geel,oranje,geel met opdruk
-    jas|regenpak|Regenpak (jas en broek)|werk|G|0|regenpak|n|cd:4,buit:3,vl:-5|geel,marine,groen,doorzichtig
+    jas|regenpak|Regenpak (jas en broek)|werk|G|0|regenpak|n|cd:4,buit:3,vl:-5|geel,marine,groen,doorzichtig@2
     jas|bezorgjas|Snelbord bezorgjas|werk|O|3|jack|n|cd:4,buit:2,vl:-4|mosterd/donkerblauw,zwart
     jas|donsjas|Zwarte donsjas zonder logo|grijs|O|4|donsjas|n|heat:3,kans:1,buit:-1|zwart,olijf,marine,room,glans zwart,zilver
     jas|blazer|Getailleerde blazer|zaken|O|5|colbert|v|ink:3,xp:2,vl:-5|zwart,marine,kameel,ruit grijs,wit
@@ -393,8 +394,14 @@
       zeldzaamheid: zeld, rang: Number(rang), snit, voor, pakket: pakTekst ? Number(pakTekst) : 1, fx,
       nadeel: Object.keys(fx).find((k) => fx[k] < 0) || null,
       netto: Math.round(waarde(fx) * 100) / 100,
-      varianten: varTekst.split(',').map((n) => leesVariant(n.trim(), BOUWFOUTEN, id)),
+      varianten: [],
     };
+    // kleurvarianten; "naam@2" is een variant uit een later pakket
+    for (const n of varTekst.split(',')) {
+      const [vn, vp] = n.trim().split('@');
+      const v = leesVariant(vn, BOUWFOUTEN, id);
+      if (vp && Number(vp) > Persoon.PAKKET) { v.pakket = Number(vp); (s.later = s.later || []).push(v); } else s.varianten.push(v);
+    }
     const z = ZELDZAAMHEID[zeld];
     s.prijs = z && z.f ? rondCent(z.f * I(s.rang)) : null;
     s.variantPrijs = s.prijs === null ? null : Math.max(5000, rondCent(s.prijs / 10));
@@ -527,9 +534,9 @@
 
   /* ---------------------------------------------------------------- controle ---- */
   // Aantallen van de lancering (FEITEN §9): alleen stukken uit pakket 1.
-  const LANCERING = { stukken: 183, snitten: 85, varianten: 655 };
+  const LANCERING = { stukken: 183, snitten: 85, varianten: 654 };
   // Stijlbesluit 11 december (docs/revamp/bouw/STIJL.md §1): geen religieuze kleding of symbolen, nergens in het spel.
-  const VERBODEN = ['hoofddoek', 'kruis', 'kruisje', 'keppel', 'kippa', 'tulband', 'boerka', 'niqab', 'nikab', 'sluier', 'rozenkrans',
+  const VERBODEN = ['hoofddoek', 'wikkel', 'kruis', 'kruisje', 'keppel', 'kippa', 'tulband', 'boerka', 'niqab', 'nikab', 'sluier', 'rozenkrans',
     'davidster', 'halve maan', 'pentagram', 'bidkralen', 'tesbih', 'habijt', 'priesterboord', 'tallit', 'gebedskleed'];
   const religieus = (t) => VERBODEN.some((w) => new RegExp('(^|[^a-zà-ÿ])' + w + '($|[^a-zà-ÿ])', 'i').test(t));
   function controle() {
@@ -571,7 +578,7 @@
       }
       if (!Number.isInteger(s.pakket) || s.pakket < 1) f.push(w + ': pakket');
       if (s.pakket > Persoon.PAKKET && s.winkels.length) f.push(w + ': ligt in een winkel maar hoort bij een later pakket');
-      for (const t of [s.id, s.naam, s.snit].concat(s.varianten.map((v) => v.naam))) if (religieus(t)) f.push(`${w}: religieus stuk of symbool ("${t}")`);
+      for (const t of [s.id, s.naam, s.snit].concat(s.varianten.concat(s.later || []).map((v) => v.naam))) if (religieus(t)) f.push(`${w}: religieus stuk of symbool ("${t}")`);
     }
     const nu = STUKKEN.filter((s) => s.pakket <= Persoon.PAKKET);
     const nSnit = new Set(nu.map((s) => s.snit)).size, nVar = nu.reduce((n, s) => n + s.varianten.length, 0);

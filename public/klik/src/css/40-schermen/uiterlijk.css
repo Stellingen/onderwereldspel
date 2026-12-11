@@ -61,9 +61,12 @@
   .ui-kop__tekst{max-inline-size:100%;padding:var(--s-4)}
   .ui-kop::after{background:linear-gradient(0deg,rgb(8 12 20 / .95) 0%,rgb(8 12 20 / .7) 55%,rgb(8 12 20 / .05) 100%)}
   .ui-tab{flex-direction:column;gap:0;font-size:var(--t-xs)}
-  .ui-kassa__knoppen{inline-size:100%}
-  .ui-kassa__knoppen .knop{flex:1 1 auto}
-  .ui-kassa__betaal{flex:2 1 auto}
+  .ui-kassa{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-2) var(--s-3);padding:var(--s-3)}
+  .ui-kassa__links{margin:0}
+  .ui-kassa__knoppen{display:contents}
+  .ui-kassa__betaal{grid-column:2;grid-row:1;align-self:center}
+  .ui-kassa__terug{grid-column:1 / -1;justify-self:start;order:3}
+  .ui-munt{grid-column:1 / -1}
 }
 @media (min-width:1024px){
   .ui-raster{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}

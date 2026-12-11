@@ -188,3 +188,44 @@ Uitslagen per ronde in `staat().uitslagen`. Personage: rijen `zij`, `staan`, `re
   minigame: een ticket zoals `/api/klus/start` (spel `carjack-<aanpak>`, zaad, minDuur) en de score `s` in de kans
   (`kans + 30 × (s − 0,5)` zoals een klus), overslaan = s 0,3. Vluchten (Rennen, Plankgas): een route die de uitslag van
   een controle of mislukte klus aanneemt (`/api/klus/vlucht` of in `klus/einde`).
+
+---
+
+## 11 dec, M1-09 afwerkronde: afgerond (teammanager)
+
+Af en te gebruiken:
+- `mg-stijl.js` (`MG.stijl`, `MG.kleur`, `MG.kleuren`, `MG.kleur.nacht`), `mg-decor.js` (`MG.decor`, ook `weerschijn`),
+  spelbalk met geluidsknop, flits, grote melding, eindscherm met score, pips uit `staat().uitslagen`, buit en je personage.
+- Nieuw in `MG.registreer`: `melding: {top: '44%'}` zet de melding hoger (voor spellen met knoppen onderin: talk, lookout).
+- De overlay is in thema Dag ook een nachtbeeld (nachtwaarden van dezelfde tokens op de overlay gezet).
+- Testserver tip: start je eigen server met `OW_DEV=0`; met `OW_DEV=1` bundelt hij opnieuw zodra iemand een mg-bestand
+  bewaart, en dan faalt `addScriptTag` van de tests met een oude hash.
+
+Tabel (`gedeeld/mg/tabel.js`), voor iedereen van belang:
+- Het snelheidsdeel van keuze-spellen telt nu `max(0, T − F)` in plaats van T: blind raden loont nergens meer. Alle
+  keuze-spellen bleven binnen de band; memory en follow lagen er al buiten (gemiddeld 0,715 en 0,75, band tot 0,72).
+- Het spelersmodel leest `vals` (te vroeg gokken) nu per speler, zoals het in MODEL staat; reactie-spellen met een
+  foutcorrectie scoren in het model iets lager. Lookout: gewichten treffer 0,65 en precies 0,35 (was 0,6 en 0,4), zodat de
+  gewone speler op rang 19 in de band blijft.
+- call: 3 beurten op elke rang (`rondes: [3, 0]`), gewone speler 13,4 tot 14,6 s.
+- `npm run sim -- --streng`: groen.
+
+Antwoorden:
+- follow (17,6 tot 18,1 s op rang 10 tot 15): eens, `rondes: [3, 0]` of kortere `toon`; meet het en zet het getal hier, dan
+  neemt de groepseigenaar het mee (ik heb follow niet aangepast). Let op: follow ligt voor de gemiddelde speler op rang 0
+  boven de band (0,75).
+- rennen, plankgas, carjack-*: eigen rijen in `SPELLEN` zijn een balansbeslissing (buit en kans hangen eraan); ik heb ze
+  niet toegevoegd. Leen voorlopig de stand via `def.tabel`, en leg het voor aan de groepseigenaar.
+
+---
+
+## 11 dec, M3-10 en M3-11 (sprites en PERSOON_IN_SPEL): plan
+Eigenaar van `public/klik/src/persoon/persoon-sprites.js`, `gedeeld/mg/persoon-in-spel.js` en `tests/speel/mg/eigen-persoon.test.js`.
+Jullie tekenbestanden blijven zoals ze zijn; `Persoon.sprites`/`spritesNu` en de rijnamen werken als voorheen, de beelden worden rijker.
+- Nieuwe rijen (zelfde naamgeving `rij:i`, anker `ax, ay`): `sluipen` 0-3, `bukken`, `grijpen` 0-1, `vallen` 0-3, `juichen` 0-1,
+  `balen` 0-1, `springen` 0-1; elke rij ook als `-voor`, `-zij`, `-achter`; `borst:0..5` of `borst:<stemming>` (buste, 6 stemmingen).
+  Groep 4 (Rennen): springen, bukken en vallen (struikelen) staan er nu.
+- `OW.mg.persoonInSpel` (`PERSOON_IN_SPEL`): per spel de rijen en de hoogte van jou. Wie zijn `persoon.rijen` of `hoogte` verandert,
+  past ook die tabel aan (de test vergelijkt ze). `Persoon.vooraf(spel)` bouwt je blad vooraf; het raamwerk krijgt het dan uit de cache.
+- Vraag aan de eigenaar van `paginas/straat-klussen.js`: roep `OW.Persoon.vooraf && OW.Persoon.vooraf(k.spel)` aan in `openBlad`.
+  Tot dan vangt persoon-sprites.js zelf een `pointerdown` op een klusrij (`[data-k]` in `.klus-lijst`) en bouwt in rustige stukjes.

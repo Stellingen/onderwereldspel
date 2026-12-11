@@ -140,6 +140,7 @@ test('achtergrond kiezen na de eerste klus: gratis, de kaart zegt "Dit ben jij",
   const { context, page, fouten } = await open(s.staat, '/game/jij/achtergrond');
   try {
     await page.waitForSelector('.ag-kaart .knop--hoofd');
+    await page.evaluate(() => OW.eersteDag.vraag());
     const doel = await page.evaluate(() => OW.doel.volgend(S, T, OW.nu()));
     assert.equal(doel && doel.id, 'mo-achtergrond', 'Mo’s opdracht staat bovenaan');
     const voor = (await db.q('SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ?', [s.id]))[0].n;
@@ -175,8 +176,8 @@ test('kapper: tik verandert de pop meteen, kassa met "€ 250"-bedrag, betalen b
     assert.equal(kassa.replace(/\D/g, ''), String(prijs / 100));
     await page.click('[data-actie="ui-betaal"]');
     await page.waitForFunction(() => OW.uiterlijk.st.oud.haar.kapsel === 'millimeter');
-    const regels = await db.q("SELECT bedrag, munt FROM grootboek WHERE account_id = ? AND (soort = 'uiterlijk' OR soort = 'winkel_koop')", [s.id]);
-    assert.equal(regels.length, 1);
+    const regels = await db.q("SELECT bedrag, munt, detail, opdracht FROM grootboek WHERE account_id = ? AND (soort = 'uiterlijk' OR soort = 'winkel_koop')", [s.id]);
+    assert.equal(regels.length, 1, JSON.stringify(regels));
     assert.equal(Number(regels[0].bedrag), -prijs);
     const st = JSON.parse((await db.q('SELECT stand FROM spelstand WHERE account_id = ?', [s.id]))[0].stand);
     assert.equal(st.profiel.char.haar.kapsel, 'millimeter');
@@ -198,7 +199,11 @@ test('schermbeelden (alleen met OW_BEELD=1)', { skip: !process.env.OW_BEELD }, a
         await page.waitForSelector(klaar);
         if (voor) await voor(page);
         await page.waitForTimeout(400);
-        await page.screenshot({ path: path.join(BEELD, `pagina-${naam}-${breed}-nacht.png`), fullPage: true });
+        // de hele pagina in één beeld: het venster zo hoog als de inhoud (fullPage knipt de vaste schil verkeerd)
+        const hoog = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+        await page.setViewportSize({ width: breed, height: Math.min(4000, hoog) });
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: path.join(BEELD, `pagina-${naam}-${breed}-nacht.png`) });
       } finally { await context.close(); }
     }
   }

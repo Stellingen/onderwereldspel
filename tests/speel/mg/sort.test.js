@@ -131,7 +131,7 @@ test.before(async () => { browser = await chromium.launch(); staat = await H.reg
 test.after(async () => { if (browser) await browser.close(); });
 
 // speelt één spel met `perfect` in de pagina; elke druk zichtbaar in de handler en verwerkt in het volgende beeld
-async function speelPerfect(page, bron, extra) {
+async function speelPerfect(page, bron, extra, voorSluiten) {
   const gedaan = new Set();
   for (let i = 0; i < 4000; i++) {
     const p = await page.evaluate(PLAN, [bron, extra || 0]);
@@ -142,6 +142,7 @@ async function speelPerfect(page, bron, extra) {
     await H.druk(page, p.ts, tik ? { tik } : { code: p.code });
     if (p.nog && !tik) await H.druk(page, p.ts + 40, { code: p.code });
   }
+  if (voorSluiten) { await H.tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag'); await voorSluiten(); }
   return H.sluitUitslag(page);
 }
 
@@ -186,8 +187,9 @@ test('nep-klok: eigen personage in beeld, een ander niet; tijdens het spelen wor
     const jij = await H.pixels(page, await page.evaluate(() => MG.stats.persoon.jij.rechthoek), tk);
     console.log(`# personage: ${jij.n} pixels in de testkleur`);
     assert.ok(jij.n >= 40, `te weinig pixels in de testkleur: ${jij.n}`);
-    const u = await speelPerfect(page, 'toets');
-    H.geenBouw(await telling());
+    let geteld = null;
+    const u = await speelPerfect(page, 'toets', 0, async () => { geteld = await telling(); });
+    H.geenBouw(geteld);
     assert.ok(u.gewonnen);
     await page.evaluate(([p, s]) => { S.profiel.char = p; window.__u = null; MG.speel(s, { zaad: 9 }).then(u => { window.__u = u; }); }, [H.ANDERE_PERSOON, SPEL]);
     await H.tot(page, () => MG.huidig && MG.huidig.klaar && MG.stats.persoon.jij.rechthoek);

@@ -265,6 +265,7 @@
     titel: w.OW.mg.tabel.SPELLEN.follow.naam,
     uitleg: {
       tekst: 'Kijk in welke container de lading zit. De containers ruilen van plek: volg hem met je ogen en kies hem als ze stilstaan. Kiezen terwijl ze schuiven telt als mis.',
+      // tekst-check: uitzondering drieslag drie gelijkwaardige manieren om te kiezen
       toetsen: [['1 tot 3, pijlen of tik', 'container kiezen'], ['Escape of P', 'pauze']]
     },
     soort: 'volg',

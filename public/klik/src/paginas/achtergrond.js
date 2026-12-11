@@ -116,7 +116,7 @@
     if (d.huidig && d.gratisTot) r.push(h`<span class="chip">${ico('vink', 'ico ico--s')}${t.gratisTot(klok(d.gratisTot))}</span>`);
     else if (d.huidig && d.wissel.reden === 'wacht') r.push(h`<span class="chip">${ico('slot', 'ico ico--s')}${t.wachtTot(klok(d.wissel.vanaf))}</span>`);
     else if (d.huidig && !d.wissel.gratis) r.push(h`<span class="chip">${ico('geld', 'ico ico--s')}${t.prijs(euro(d.wissel.prijs))}</span>`);
-    return h`<div class="ag-status">${r}</div>`;
+    return r.length ? h`<div class="ag-status">${r}</div>` : '';
   }
 
   function geraamte() {

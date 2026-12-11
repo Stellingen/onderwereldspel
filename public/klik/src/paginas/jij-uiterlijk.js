@@ -245,7 +245,7 @@
       </div>
       ${munten.length > 1 && pr.prijs ? h`<div class="ui-munt" role="group" aria-label="${t.munt}">${munten.map(m => h`<button type="button" class="ui-chip${st.munt === m ? ' is-aan' : ''}" data-actie="ui-munt" data-arg="${m}" aria-pressed="${st.munt === m}">${t.munten[m]} ${euro(info.tegoed[m] || 0)}</button>`)}</div>` : ''}
       <div class="ui-kassa__knoppen">
-        <button type="button" class="knop knop--stil" data-actie="ui-reset" ${pr.niets ? 'disabled' : ''}>${t.terugOud}</button>
+        <button type="button" class="knop knop--stil knop--klein ui-kassa__terug" data-actie="ui-reset" ${pr.niets ? 'disabled' : ''}>${t.terugOud}</button>
         <button type="button" class="knop knop--hoofd ui-kassa__betaal" data-actie="ui-betaal" ${pr.niets ? 'disabled' : ''}>${knopTekst}</button>
       </div>
     </div>`;
@@ -264,6 +264,7 @@
     return h`<div class="ui" data-uiterlijk-pagina data-zaak="${st.zaak}">
       <section class="ui-kop" aria-labelledby="ui-t">
         <canvas class="ui-kop__beeld" width="1200" height="330" aria-hidden="true" data-eigen></canvas>
+        <span data-vak="ui-beeld" hidden></span>
         <div class="ui-kop__tekst">
           <a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a>
           <h1 id="ui-t" tabindex="-1" data-vak="ui-titel">${z.titel}</h1>

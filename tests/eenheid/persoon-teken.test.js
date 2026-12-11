@@ -111,15 +111,16 @@ test('kapsels van de voorbeelden in alle texturen die erbij horen: altijd haar, 
   assert.notEqual(a, b);
 });
 
-test('hoofdbedekking: wikkel en durag bedekken het haar (dekregel als gegevens), bandana blijft in de bajes en wordt grijs', () => {
+test('hoofdbedekking: durag bedekt het haar (dekregel als gegevens), bandana blijft in de bajes en wordt grijs', () => {
   const p = P.VOORBEELDEN.find((x) => x.haar.hoofdbedekking);
   const l = L.lijst(p, { beeld: 'buste' });
   assert.ok(l.items.some((it) => it.laag === 'bedekking'));
   const bajes = L.lijst(P.spec(p, {}, { situatie: 'bajes' }), { beeld: 'buste' });
   assert.equal(bajes.items.find((it) => it.laag === 'bedekking').k.b, L.tonenStof(P.STOF.grijs.c).b);
-  const w = L.lijst(P.maak({ kapsel: 'afro', textuur: 'kroes', hoofdbedekking: { soort: 'wikkel', kleur: 'mosterd' } }), { beeld: 'buste' });
+  const w = L.lijst(P.maak({ kapsel: 'afro', textuur: 'kroes', hoofdbedekking: { soort: 'durag', kleur: 'mosterd' } }), { beeld: 'buste' });
   assert.ok(!w.items.some((it) => it.laag === 'haar-voor' || it.laag === 'haar-achter'));
   assert.ok(!Object.keys(L.BEDEKT).some((s) => /hoofddoek|tulband/.test(s)));
+  assert.ok(!P.HOOFDBEDEKKING.includes('wikkel'), 'wikkel eruit (11 dec)');
 });
 
 test('de zes stemmingen verschillen van elkaar in ogen, wenkbrauwen en mond', () => {
