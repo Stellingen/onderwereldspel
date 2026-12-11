@@ -11,7 +11,7 @@
  *
  * Volgorde (laag getal eerst): bajes of ziekenhuis (10) > kas vol (20) > dagdoel bijna af (30) > promotie binnen 10% (40)
  * > nieuwe klus vrij (50) > goedkoopste nuttige aankoop (60) > de volgende rang (90, altijd). Mo's eerste dag (M1-24)
- * meldt zich op 5. Kas, dagdoelen, klussen en aankopen melden later pakketten hier aan; dit bestand kent alleen wat al
+ * meldt zich op 15: na de bajes en het ziekenhuis (wie vastzit, kan Mo's opdracht niet doen), vóór de rest. Kas, dagdoelen, klussen en aankopen melden later pakketten hier aan; dit bestand kent alleen wat al
  * in T staat: cel, ziekenhuis en XP.
  *
  * Draait in Node (tests) en in de browser (bundel kern, na gedeeld/regels/). Geen DOM, geen klok: nu komt van buiten.
@@ -20,7 +20,7 @@
   'use strict';
   function maak(rangen) {
   'use strict';
-  const PRIO = Object.freeze({ mo: 5, vast: 10, kas: 20, dagdoel: 30, promotie: 40, klus: 50, aankoop: 60, rang: 90 });
+  const PRIO = Object.freeze({ vast: 10, mo: 15, kas: 20, dagdoel: 30, promotie: 40, klus: 50, aankoop: 60, rang: 90 });
   const R = rangen.RANGEN;
   const punten = n => String(Math.max(0, Math.ceil(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 

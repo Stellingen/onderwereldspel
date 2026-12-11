@@ -43,8 +43,8 @@
     const aan = o.aan || P.basisKleding(spec);
     const sch = H / 360;                         // pixels per eenheid (een mens van 1,80 m is H hoog met haar en marge)
     const cw = Math.ceil(0.72 * H), ch = Math.ceil(1.12 * H);
-    // klein en snel: tot 128 px twee vullingen per vlak, daarboven midden (geen naden, geen patroon)
-    const lod = o.lod || (H <= 128 ? 'laag' : 'midden');
+    // klein en snel: tot 200 px twee vullingen per vlak met een dikke omtrek (silhouet, geen naden of patroon), daarboven midden
+    const lod = o.lod || (H <= 200 ? 'laag' : 'midden');
     const lijst = [];
     for (const r of rijen) for (let i = 0; i < RIJEN[r].n; i++) lijst.push(r + ':' + i);
     const perRij = Math.max(1, Math.floor(2048 / cw)), kol = Math.min(perRij, lijst.length), rijAantal = Math.ceil(lijst.length / perRij);
@@ -55,7 +55,7 @@
       const ax = cx0 + cw / 2, ay = cy0 + ch - Math.round(0.04 * H);
       beelden[naam] = { x: cx0, y: cy0, w: cw, h: ch, ax: cw / 2, ay: ay - cy0 };
       const [rij, nr] = naam.split(':'), R = RIJEN[rij];
-      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant: R.kant, houding: R.houding || undefined, fase: R.houding ? +nr : undefined, lod });
+      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant: R.kant, houding: R.houding || undefined, fase: R.houding ? +nr : undefined, lod, snel: H <= 200 });
       ctx.save(); ctx.beginPath(); ctx.rect(cx0, cy0, cw, ch); ctx.clip();
       P.naarCanvas(ctx, l, { x: ax - 110 * sch, y: ay - (386 + 30) * sch, breedte: 220 * sch, hoogte: 430 * sch });
       ctx.restore();

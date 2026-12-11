@@ -129,9 +129,11 @@
     // de nis waar jij staat: donkerder, met een overstek waar het licht niet onder komt; een kluisdeur in het donker
     g.fillStyle = NIS.b; g.fillRect(0, RAIL - 8, NIS_B, VLOER - RAIL + 8);
     g.fillStyle = NIS.s; g.fillRect(NIS_B - 10, RAIL - 8, 10, VLOER - RAIL + 8);
-    g.fillStyle = '#1A242C'; g.beginPath(); g.arc(40, 250, 34, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#2E3B46'; g.lineWidth = 3; g.beginPath(); g.arc(40, 250, 30, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = '#3E4D58'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { const h = i * Math.PI * 2 / 3; g.beginPath(); g.moveTo(40, 250); g.lineTo(40 + Math.cos(h) * 14, 250 + Math.sin(h) * 14); g.stroke(); }
+    blok(g, 8, 196, 70, 96, RAILK, 4);                // de kluis: een stalen deur met een wiel en scharnieren
+    g.fillStyle = RAILK.d; g.fillRect(14, 202, 58, 84);
+    g.strokeStyle = RAILK.l; g.lineWidth = 3; g.beginPath(); g.arc(43, 244, 16, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2; for (let i = 0; i < 3; i++) { const h = i * Math.PI * 2 / 3; g.beginPath(); g.moveTo(43, 244); g.lineTo(43 + Math.cos(h) * 16, 244 + Math.sin(h) * 16); g.stroke(); }
+    g.fillStyle = RAILK.l; g.fillRect(10, 214, 4, 10); g.fillRect(10, 262, 4, 10);
     g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, VLOER, NIS_B, 40);
     blok(g, -2, RAIL - 20, NIS_B + 8, 26, MUUR, 5);
     blok(g, NIS_B - 6, RAIL - 20, 12, VLOER - RAIL + 20, MUUR, 0);
@@ -184,7 +186,7 @@
       g.fillStyle = op; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(tekst, B / 2, y + 27);
     };
-    zet(0, 'Wacht op het gat', K.vlak3, K.tekst);
+    zet(0, 'Wacht op het gat', K.messing, K.bgDiep);
     zet(60, 'Stap nu', K.geld, K.bgDiep);
   }
 
@@ -210,12 +212,12 @@
     g.save();
     g.beginPath(); g.rect(x0, 0, B - x0, H); g.clip();
     // licht op de vloer: alles behalve het gat
-    g.globalAlpha = 0.5 * alpha;
+    g.globalAlpha = 0.36 * alpha;
     g.fillStyle = LICHT;
     if (gl > x0) g.fillRect(x0, VLOER, Math.min(B, gl) - x0, 42);
     if (gr < B) g.fillRect(Math.max(x0, gr), VLOER, B - Math.max(x0, gr), 42);
     // de kegels: links en rechts van het gat, de buitenste rand van elke kegel op de rand van het gat
-    g.globalAlpha = 0.15 * alpha;
+    g.globalAlpha = 0.11 * alpha;
     const kegel = x => {
       g.beginPath(); g.moveTo(x - 8, RAIL + 10); g.lineTo(x + 8, RAIL + 10); g.lineTo(x + KEGEL, VLOER + 42); g.lineTo(x - KEGEL, VLOER + 42); g.closePath(); g.fill();
     };
@@ -268,7 +270,30 @@
   const DOZEN = { x: 0, y: VLOER - 110, b: 170, h: 120 };
   const VOOR = { x: 0, y: 530, b: B, h: H - 530 };
   let vorigeSleutel = '', vorigeAlpha = 0;
-  const SCHUIF_MS = 200;              // zo lang blijven de lampen stilstaan na een raak, dan loop je door
+  const SCHUIF_MS = 200;
+  const CUE_Y = 50;                   // de grote aanwijzing bovenin
+  const NISVAK = { x: 0, y: VLOER - LENGTE - 56, b: NIS_B, h: LENGTE + 56 + 44 };   // jij in de nis (schrikken)
+
+  function inHetLicht(g, dx) {
+    g.globalAlpha = 0.22; g.fillStyle = K.messingLicht;
+    g.beginPath(); g.moveTo(SPELER_X + dx - 8, RAIL + 10); g.lineTo(SPELER_X + dx + 8, RAIL + 10); g.lineTo(SPELER_X + dx + KEGEL, VLOER + 40); g.lineTo(SPELER_X + dx - KEGEL, VLOER + 40); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  }
+
+  // het gouden kader op de vloer bij je streep, zo breed als het gat: schuif het gat erin en stap
+  function kader(g, a, b, nu) {
+    const x0 = Math.round(STREEP - a), x1 = Math.round(STREEP + b), y0 = VLOER + 3, y1 = VLOER + 41, h = 7;
+    g.strokeStyle = K.bgDiep; g.lineWidth = 7;
+    g.beginPath();
+    g.moveTo(x0 + h, y0); g.lineTo(x0, y0); g.lineTo(x0, y1); g.lineTo(x0 + h, y1);
+    g.moveTo(x1 - h, y0); g.lineTo(x1, y0); g.lineTo(x1, y1); g.lineTo(x1 - h, y1);
+    g.stroke();
+    g.strokeStyle = nu ? K.geld : K.messingLicht; g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(x0 + h, y0); g.lineTo(x0, y0); g.lineTo(x0, y1); g.lineTo(x0 + h, y1);
+    g.moveTo(x1 - h, y0); g.lineTo(x1, y0); g.lineTo(x1, y1); g.lineTo(x1 - h, y1);
+    g.stroke();
+  }              // zo lang blijven de lampen stilstaan na een raak, dan loop je door
 
   const teken = {
     voorbereid(tk) {
@@ -277,6 +302,7 @@
       tk.laag('winkel', tekenWinkel);
       tk.laag('dekking', tekenDekking);
       tk.laag('kop', tekenKop);
+      tk.laag('cue', tekenCue);
       tk.laag('gezien', tekenGezien);
     },
     beeld(g, spel, a, tk) {
@@ -322,13 +348,33 @@
       const kleurStreep = gezien ? K.gezocht : na && goed(l.soort) ? K.geld : K.messing;
       // alleen tekenen wat beweegt: bij een wissel (ronde, uitslag, doorlopen, nieuwe maat) het hele doek; anders alleen
       // de strook van het gangpad waar de lampen schuiven (de nis, jij, de kop en de voorgrond blijven staan)
+      // de aanwijzing bovenin: stap zodra het gat in het venster ligt (dezelfde vensters als het oordeel)
+      const cue = st.fase === 'ronde' && G ? (G.c - STREEP <= G.a && STREEP - G.c <= G.b ? 'stap' : 'wacht') : '';
+      const cueLaag = tk.laag('cue'), cl = cueLaag.width / B;
+      const tekenCueNu = () => {
+        if (!cue) return;
+        g.drawImage(cueLaag, 0, (cue === 'wacht' ? 0 : 60) * cl, B * cl, 56 * cl, 0, CUE_Y, B, 56);
+      };
+      const leeftijd = l ? t - l.t : 0;
+      const schok = gezien && st.fase !== 'klaar' && l && l.soort !== 'tijd' && leeftijd < 360;
       const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       if (sleutel === vorigeSleutel && !(schuif > 0 && schuif < 1)) {
+        if (schok) {                                    // je schrikt: even heen en weer in het licht
+          const dx = Math.round(Math.sin(leeftijd / 20) * 6 * (1 - leeftijd / 360));
+          vak(winkel, NISVAK);
+          if (tk.persoon) tk.persoon.teken(g, 'staan:0', SPELER_X + dx, VLOER + 2, LENGTE);
+          inHetLicht(g, dx);
+          vak(tk.laag('dekking'), NISVAK);
+          g.drawImage(tk.laag('gezien'), 0, (VLOER - LENGTE - 50) * ls, B * ls, 50 * ls, dx, VLOER - LENGTE - 50, B, 50);
+          return;
+        }
+        if (st.fase === 'ronde') { vak(winkel, { x: 0, y: CUE_Y, b: B, h: 56 }); tekenCueNu(); }
         if (!G || (alpha <= 0 && vorigeAlpha <= 0) || (st.fase !== 'ronde' && alpha === vorigeAlpha)) return;
         vorigeAlpha = alpha;
         vak(winkel, GANG);
         lampen(g, G.c, G.a, G.b, alpha, toonPrecies ? G.pr : 0);
         vak(tk.laag('dekking'), GANG);
+        if (st.fase === 'ronde') kader(g, G.a, G.b, cue === 'stap');
         streep(g, kleurStreep);
         return;
       }
@@ -342,16 +388,14 @@
         if (gezien) naam = 'staan:0';
         else if (loop >= 0 && schuif > 0 && schuif < 1) naam = 'lopen:' + (loop % 8);
         tk.persoon.teken(g, naam, SPELER_X, VLOER + 2, LENGTE);
-        if (gezien) {                                   // in het licht: de bundel valt over je heen
-          g.globalAlpha = 0.2; g.fillStyle = K.messingLicht;
-          g.beginPath(); g.moveTo(SPELER_X - 8, RAIL + 10); g.lineTo(SPELER_X + 8, RAIL + 10); g.lineTo(SPELER_X + KEGEL, VLOER + 40); g.lineTo(SPELER_X - KEGEL, VLOER + 40); g.closePath(); g.fill();
-          g.globalAlpha = 1;
-        }
+        if (gezien) inHetLicht(g, 0);                  // in het licht: de bundel valt over je heen
       }
       if (off === 0) { vak(tk.laag('dekking'), DOZEN); vak(tk.laag('dekking'), VOOR); } else plak(tk.laag('dekking'));
+      if (st.fase === 'ronde' && G) kader(g, G.a, G.b, cue === 'stap');
       streep(g, kleurStreep);
       if (gezien) stuk(tk.laag('gezien'), VLOER - LENGTE - 50, 50);
-      stuk(tk.laag('kop'), 0, 72);
+      tekenCueNu();
+      stuk(tk.laag('kop'), 0, 44);
       pips(g, st);
     },
     hud(spel) {

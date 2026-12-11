@@ -111,7 +111,7 @@ test('lijst: Kan nu standaard, Alles met de volgende rangen ingeklapt, keuze ont
     assert.equal(await page.getAttribute('dialog.blad--klus [data-actie="klus-doe"]', 'aria-disabled'), 'true');
     await page.keyboard.press('Escape');
     await page.waitForSelector('dialog.blad--klus', { state: 'detached' });
-    await page.waitForTimeout(1200);                                  // de keuze wordt opgeslagen (kern/bewaar.js)
+    await page.evaluate(() => OW.bewaar.nu());                        // de keuze meteen opslaan (kern/bewaar.js), geen wachttijd
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.OW && OW.gestart === true);
     assert.equal(await page.getAttribute('.schakel button[data-arg="alles"]', 'aria-pressed'), 'true', 'keuze onthouden');

@@ -90,7 +90,7 @@
     g.fillStyle = 'rgba(0,0,0,0.45)'; rond(g, 5, 7, b, h, 8); g.fill();
     g.fillStyle = P.papier; rond(g, 0, 0, b, h, 8); g.fill();
     g.save(); rond(g, 0, 0, b, h, 8); g.clip();
-    if (soort === 'scheef') { g.translate(14, -8); g.rotate(0.09); }
+    if (soort === 'scheef') { g.translate(22, -14); g.rotate(0.14); }
     const v = g.createLinearGradient(0, 0, b, h);
     v.addColorStop(0, P.licht); v.addColorStop(0.5, P.basis); v.addColorStop(1, P.schaduw);
     g.fillStyle = v; g.fillRect(4, 4, b - 8, h - 8);

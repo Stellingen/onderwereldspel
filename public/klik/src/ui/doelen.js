@@ -455,24 +455,25 @@
   }
 
   // ---------------------------------------------------------------- het volgende doel in de HUD
-  if (OW.doel && OW.doel.meld) {
-    OW.doel.meld(OW.doel.PRIO.dagdoel, 'dagdoel', () => {
-      const d = st.d;
-      if (!d) return null;
-      const t = TX().dag;
-      const op = d.doelen.find(x => x.af && !x.opgehaald && !st.lok.op.has(sleutelDoel(x)));
-      if (op) return { id: 'dagdoel', tekst: t.ophalenHud, sub: op.tekst, voortgang: 1, naar: '/game/jij/doelen' };
-      let beste = null;
-      for (const x of d.doelen) {
-        if (x.af || x.dag !== d.dag) continue;
-        const v = Math.max((+x.voortgang || 0) / Math.max(1, x.n), x.alt ? (+x.alt.voortgang || 0) / Math.max(1, x.alt.n) : 0);
-        if (v >= 0.6 && (!beste || v > beste.v)) beste = { x, v };
-      }
-      if (!beste) return null;
-      const x = beste.x;
-      return { id: 'dagdoel', tekst: x.tekst, sub: x.geld ? t.hudSub(euro(x.voortgang), euro(x.n)) : t.hudSub(getal(x.voortgang), getal(x.n)), voortgang: beste.v, naar: '/game/jij/doelen' };
-    });
+  function hudDoel() {
+    const d = st.d;
+    if (!d) return null;
+    const t = TX().dag;
+    const op = d.doelen.find(x => x.af && !x.opgehaald && !st.lok.op.has(sleutelDoel(x)));
+    if (op) return { id: 'dagdoel', tekst: t.ophalenHud, sub: op.tekst, voortgang: 1, naar: '/game/jij/doelen' };
+    let beste = null;
+    for (const x of d.doelen) {
+      if (x.af || x.dag !== d.dag) continue;
+      const v = Math.max((+x.voortgang || 0) / Math.max(1, x.n), x.alt ? (+x.alt.voortgang || 0) / Math.max(1, x.alt.n) : 0);
+      if (v >= 0.6 && (!beste || v > beste.v)) beste = { x, v };
+    }
+    if (!beste) return null;
+    const x = beste.x;
+    const viaAnder = x.alt && (+x.alt.voortgang || 0) / Math.max(1, x.alt.n) > (+x.voortgang || 0) / Math.max(1, x.n);
+    const sub = viaAnder ? t.hudSub(getal(x.alt.voortgang), getal(x.alt.n)) : x.geld ? t.hudSub(euro(x.voortgang), euro(x.n)) : t.hudSub(getal(x.voortgang), getal(x.n));
+    return { id: 'dagdoel', tekst: x.tekst, sub, voortgang: beste.v, naar: '/game/jij/doelen' };
   }
+  if (OW.doel && OW.doel.meld) OW.doel.meld(OW.doel.PRIO.dagdoel, 'dagdoel', hudDoel);
 
   // ---------------------------------------------------------------- acties
   const geluid = n => { try { if (OW.geluid) OW.geluid.speel(n); } catch (e) { /* stil */ } };
@@ -612,7 +613,7 @@
   OW.actie('doelen-opnieuw', () => haal(['d', 'c', 's', 'g'].filter(k => st.fout[k] || !st[k]).filter(k => k === 'd' || paginaOpen())));
 
   OW.doelen = {
-    st, haal, blok,
+    st, haal, blok, hud: hudDoel,
     sleutel: { dag: dagSleutel, reeks: reeksSleutel, boost: boostSleutel, contracten: contractSleutel, gebeurtenissen: gebeurtSleutel, seizoen: seizoenSleutel, blok: blokSleutel },
     html: { dag: dagHtml, reeks: reeksHtml, boost: boostHtml, contracten: contractHtml, gebeurtenissen: gebeurtHtml, seizoen: seizoenHtml, blok: blokHtml },
     extraNu

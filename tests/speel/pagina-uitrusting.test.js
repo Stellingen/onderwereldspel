@@ -126,7 +126,7 @@ test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 12 plekken, effect, outfi
       assert.equal(uit.totaal, 'Wat je outfit doet');
       assert.equal(uit.outfits, 2, 'gratis: 2 plaatsen');
       assert.deepEqual(uit.kast, ['Effen T-shirt']);
-      assert.ok(uit.meters.some(m => /^Hitte −4% hitte/.test(m)), uit.meters.join(' | '));
+      assert.deepEqual(uit.meters, ['Kans +1', 'Buit −2%', 'Hitte −4%'], 'T-shirt: +1 kans, 4% minder hitte, 2% minder buit');
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
       assert.ok(uit.knopen <= 1500, `DOM-knopen ${uit.knopen}`);
       // de winkel en de verzameling ook
@@ -205,7 +205,7 @@ test('kopen en aantrekken gaan naar de server; de outfit telt na een minuut mee'
     const aan = typeof k[0].aan === 'string' ? JSON.parse(k[0].aan) : k[0].aan;
     assert.deepEqual(aan, { bovenlijf: { id: 'tee', variant: 'wit' } });
     const sub = await page.textContent('.uit-totaal .kaart__sub');
-    assert.match(sub, /Telt mee voor je klussen over 0:[0-5]\d/);
+    assert.match(sub, /Telt mee voor je klussen over (1:00|0:[0-5]\d)/);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

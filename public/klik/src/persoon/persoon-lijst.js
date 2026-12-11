@@ -83,7 +83,7 @@
   const TONEN = new Map();
   // Stof: licht (+L, 8° naar geel), basis, schaduw (−20% L, 12° naar blauw, voller), diep (−37% L, 20° naar blauw, −15% chroma),
   // koel randlicht en de omtrek (diepste tint). Donkere stof krijgt een ondergrens en meer randlicht (advies 10 §3.5).
-  // Warm randlicht (stijlbesluit ronde 2): de lichtkant krijgt aan de rand een warme streep, de schaduwkant een koele.
+  // Warm randlicht (stijlbesluit ronde 2): de lichtband links en boven krijgt een warme tint (k.w), de schaduwkant een koele rand (k.r).
   const warm = (h) => mix(h, '#ffcf86', 0.42);
   function tonenStof(c) {
     const sl = 'stof' + c; if (TONEN.has(sl)) return TONEN.get(sl);
@@ -409,14 +409,19 @@
   /* ================================================================ verzamelen ==== */
   function Verzamel(o) {
     this.items = [];
-    this.lod = o.lod; this.lodG = o.lodG; this.kant = o.kant || 'voor';
+    this.lod = o.lod; this.lodG = o.lodG; this.kant = o.kant || 'voor'; this.snel = !!o.snel;
   }
   const HOOFDLAGEN = new Set(['oren', 'hoofd', 'baard', 'gezicht', 'mond', 'snor', 'baard-voor', 'bril', 'haar-voor', 'haar-achter', 'bedekking',
     'bedekking-rand', 'bedekking-voor', 'hoed-achter', 'hoofddeksel']);
   Verzamel.prototype.zet = function (laag, it, deel, dz) {
     it.laag = laag; if (deel) it.deel = deel;
     // lod laag: twee vullingen (basis en schaduwband), geen lichtrand en geen randlicht (advies 06-02 §4.6)
-    if (it.t === 'v' && (HOOFDLAGEN.has(laag) ? this.lodG : this.lod) === 0) { it.hx = 0; it.hy = 0; it.rw = 0; it.wr = 0; it.gl = false; }
+    if (it.t === 'v' && (HOOFDLAGEN.has(laag) ? this.lodG : this.lod) === 0) { it.hx = 0; it.hy = 0; it.rw = 0; it.gl = false; }
+    // snel (sprites): alleen vlakken met hun schaduwband en omtrek; kleine lijnen en vlakjes vallen weg (op ≤ 200 px onzichtbaar)
+    if (this.snel) {
+      if (it.t === 'v') { delete it.in; delete it.lo; }
+      else if ((it.t === 's' && !(it.w >= 1.2) && !(it.px >= 1)) || (it.t === 'f' && it.a < 0.6) || it.t === 'rg') return it;
+    }
     const z = Z[this.kant][laag];
     it.z = (z != null ? z : Z.voor[laag]) + (dz || 0);
     this.items.push(it);
@@ -428,7 +433,7 @@
     const lod = o.lod != null ? o.lod : this.lod;
     const it = { t: 'v', d, k, sx: o.sx != null ? o.sx : 4, sy: o.sy != null ? o.sy : 1.5,
       hx: lod === 0 ? 0 : (o.hx != null ? o.hx : 1.3), hy: lod === 0 ? 0 : (o.hy != null ? o.hy : 0.9),
-      rw: lod === 0 ? 0 : (o.rw != null ? o.rw : 1.2), wr: lod === 0 ? 0 : (o.wr != null ? o.wr : 0.8), lw: o.lw != null ? o.lw : (lod === 0 ? 1.6 : 1.5), gl: o.gl !== false && lod > 0 };
+      rw: lod === 0 ? 0 : (o.rw != null ? o.rw : 1.2), lw: o.lw != null ? o.lw : (lod === 0 ? 1.6 : 1.5), gl: o.gl !== false && lod > 0 };
     if (o.lo && lod > 0 && o.lijnD == null) it.lo = o.lo;
     if (o.lc) it.lc = o.lc;
     if (o.lijnD != null) it.lijnD = o.lijnD;
@@ -1285,7 +1290,7 @@
   function lijst(spec, opties) {
     const o = opties || {};
     if (!spec || spec.soort !== 'spec') spec = M.spec(spec);
-    const sl = o.vers ? null : spec.sleutel + '|' + [o.beeld, o.maat, o.kant, o.houding, o.fase, o.stemming, o.lod, o.hoed].join('|') + (o.aan ? JSON.stringify(o.aan) : '');
+    const sl = o.vers ? null : spec.sleutel + '|' + [o.beeld, o.maat, o.kant, o.houding, o.fase, o.stemming, o.lod, o.hoed, o.snel].join('|') + (o.aan ? JSON.stringify(o.aan) : '');
     if (sl) {
       const er = LIJSTEN.get(sl);
       if (er) { LIJSTEN.delete(sl); LIJSTEN.set(sl, er); return er; }
@@ -1316,7 +1321,7 @@
     hoofdDelen();
     const stm = GZ.stemming(o.stemming, spec.gezicht.uitstraling);
     const aan = o.aan || basisKleding(spec);
-    const V = new Verzamel({ lod: beeld === 'hoofd' ? Math.min(lod, lodG) : lod, lodG, kant });
+    const V = new Verzamel({ lod: beeld === 'hoofd' ? Math.min(lod, lodG) : lod, lodG, kant, snel: !!o.snel });
     const T = { huid: tonenHuid(spec.huid) };
     lichaam(V, k, spec, aan, T);
     const i0 = V.items.length;

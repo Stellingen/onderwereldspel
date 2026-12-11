@@ -22,8 +22,8 @@
   const VLOER = 384, LENGTE = 196;             // voeten van jou en de koper, lengte van 1,80 m
   const JIJ_X = 92, HIJ_X = 270;
   const KAART = { x: 14, y: 400, b: B - 28, h: 226 };
-  const BALK = { x: 34, y: 508, b: B - 68, h: 34 };
-  const STROOK = { y: 436, h: 122 };           // wat per beeld opnieuw getekend wordt (bod, balk, wijzer)
+  const BALK = { x: 34, y: 482, b: B - 68, h: 34 };
+  const STROOK = { y: 428, h: 100 };   // bod, balk en wijzer; eronder blijft plek voor de melding van het raamwerk           // wat per beeld opnieuw getekend wordt (bod, balk, wijzer)
   const ZAAD_KOPER = 4421;
   const SCHOK_MS = 220;
 
@@ -90,11 +90,11 @@
     g.fillStyle = K.vlak3; rond(g, BALK.x, BALK.y, BALK.b, BALK.h, 7); g.fill();
     g.fillStyle = 'rgba(247,113,106,0.16)'; g.fillRect(BALK.x, BALK.y, BALK.b, BALK.h);
     g.font = `600 12px ${K.fTekst}`; g.textBaseline = 'middle';
-    g.fillStyle = K.gezocht; g.textAlign = 'left'; g.fillText('Te goedkoop', BALK.x, BALK.y + BALK.h + 18);
-    g.textAlign = 'right'; g.fillText('Te duur', BALK.x + BALK.b, BALK.y + BALK.h + 18);
-    g.fillStyle = K.geld; g.textAlign = 'center'; g.fillText('Goede prijs', B / 2, BALK.y + BALK.h + 18);
+    g.fillStyle = K.gezocht; g.textAlign = 'left'; g.fillText('Te goedkoop', BALK.x, BALK.y + BALK.h + 16);
+    g.textAlign = 'right'; g.fillText('Te duur', BALK.x + BALK.b, BALK.y + BALK.h + 16);
+    g.fillStyle = K.geld; g.textAlign = 'center'; g.fillText('Goede prijs', B / 2, BALK.y + BALK.h + 16);
     g.fillStyle = K.tekst2; g.font = `400 12px ${K.fTekst}`;
-    g.fillText('Spatie, Enter of tik: sla toe', B / 2, KAART.y + KAART.h - 22);
+    g.fillText('Spatie, Enter of tik: sla toe', B / 2, KAART.y + KAART.h - 18);
   }
 
   function tekenKop(g) {
@@ -156,9 +156,9 @@
     // het bod in grote cijfers
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const p = plek == null ? 0 : plek;
-    g.font = `700 36px ${K.fKop}`;
+    g.font = `700 34px ${K.fKop}`;
     g.fillStyle = uit ? (goed(uit.soort) ? K.geld : K.gezocht) : binnen ? K.geld : K.tekst;
-    g.fillText(euro(L.prijs(v.waar, p)), B / 2, STROOK.y + 40);
+    g.fillText(euro(L.prijs(v.waar, p)), B / 2, STROOK.y + 30);
     // de wijzer: een dunne naald met een kop boven de balk
     if (plek != null) {
       const x = Math.round(Math.max(BALK.x - 6, Math.min(BALK.x + BALK.b + 6, X(plek))));
@@ -242,7 +242,7 @@
       const W = L.WAREN[v.waar] || L.WAREN[0];
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       g.fillStyle = K.tekst2; g.font = `500 13px ${K.fTekst}`;
-      g.fillText(W.wat, B / 2, KAART.y + 26);
+      g.fillText(W.wat, B / 2, KAART.y + 22);
       strook(g, tk, plek, zone, v, uit, schok);
       g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
       pips(g, st);

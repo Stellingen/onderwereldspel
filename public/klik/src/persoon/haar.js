@@ -105,7 +105,8 @@
     c.hoed = hoed ? hoedProfiel(spec, hoed) : null;
     c.hoedSoort = hoed;
     kapsel(c);
-    if (hoed) hoofddeksel(c, hoed, o.hoedKleur);
+    // een echte hoed uit de snitfamilie (snit/hoed.js) tekent zichzelf; dan alleen het haar aanpassen
+    if (hoed && !o.snitHoed) hoofddeksel(c, hoed, o.hoedKleur);
   }
 
   function maakCtx(V, k, spec, G, T) {
@@ -789,24 +790,31 @@
     undercut: 'slick', 'krullen-kort': 'kort', 'kort-natuurlijk': 'kort', afro: 'vol', 'afro-fade': 'vol', bob: 'los', 'halflang-los': 'los', 'lang-los': 'los',
     twists: 'streng', locs: 'streng', 'box-braids': 'streng', paardenstaart: 'staart', knot: 'knot' };
   const LENGTE = { bob: 20, 'halflang-los': 34, 'lang-los': 58, twists: 22, locs: 56, 'box-braids': 70 };
-  function startAanzicht(V, k, spec, G, T) {
+  function startAanzicht(V, k, spec, G, T, o) {
     const c = maakCtx(V, k, spec, G, T);
+    o = o || {};
     STAP_F = c.laag ? 2.6 : 1;
     c.groep = GROEP[c.kap] || 'kort';
     c.hb = spec.haar.hoofdbedekking;
     c.dekt = !!c.hb && (c.hb.soort === 'wikkel' || c.hb.soort === 'durag');
     c.k2 = c.tex === 'kroes' ? 2 : c.tex === 'krullend' ? 1 : 0;
+    // onder een hoed (snit-hoed of beanie/bandana): het haar blijft plat onder de kroon, een knot zakt naar de nek, een
+    // capuchon laat geen haar zien (advies 03 §3.7); zo steekt er niets door de hoed
+    const hs = ['pet', 'muts', 'hoed', 'capuchon', 'helm'].includes(o.hoed) ? o.hoed : c.hb && c.hb.soort === 'beanie' ? 'muts' : c.hb && c.hb.soort === 'bandana' ? 'pet' : null;
+    c.hoedSoort = hs;
+    if (hs) { c.hoed = hoedProfiel(spec, hs); if (c.groep === 'knot') c.groep = 'knotlaag'; }
     return c;
   }
   function textuurIn(c, gidsen, cx, cy, rx, ry, n) {
     return GLANST(c.tex) ? strengen(c, gidsen, c.hoog ? 14 : 9) : krullen(c, cx, cy, rx, ry, c.hoog ? n : Math.round(n * 0.6), c.k2 === 2 ? 0.8 : 1.3, 30);
   }
 
-  function tekenZij(V, k, spec, G, T, stm) {
-    const c = startAanzicht(V, k, spec, G, T), { ht, sk } = c;
+  function tekenZij(V, k, spec, G, T, stm, o) {
+    const c = startAanzicht(V, k, spec, G, T, o), { ht, sk } = c;
     baardZij(c);
-    if (!c.dekt && c.groep !== 'kaal') {
-      const gr = c.groep, dik = gr === 'vol' ? (c.kap === 'afro' ? 10 : 7) : gr === 'scheer' || gr === 'rijen' ? 0.6 : gr === 'fade' ? 2.6 : gr === 'slick' ? 3.6 : gr === 'streng' ? 2.6 : 2.4 * c.vol + c.k2;
+    if (!c.dekt && c.groep !== 'kaal' && c.hoedSoort !== 'capuchon') {
+      const gr = c.groep, dik0 = gr === 'vol' ? (c.kap === 'afro' ? 10 : 7) : gr === 'scheer' || gr === 'rijen' ? 0.6 : gr === 'fade' ? 2.6 : gr === 'slick' ? 3.6 : gr === 'streng' ? 2.6 : 2.4 * c.vol + c.k2;
+      const dik = c.hoedSoort ? Math.min(dik0, gr === 'vol' ? 3 : 0.8) : dik0;
       const lang = LENGTE[c.kap] || 0;
       // achterlaag van los haar en strengen
       if (gr === 'los') {
@@ -846,6 +854,7 @@
         V.vorm('haar-achter', c.gl(pts, true, 0.85), ht, { sx: 2, sy: 1, hx: 0.8, hy: 0.6, rw: 0, lod: c.lg, in: [F(c.el(-24, 0, 2.6, 8), ht.d, 0.4)].concat(c.mid && GLANST(c.tex) ? [S(c.gl([[-19, -18], [-24, -8], [-25, 6]], false), ht.h, 1, 0.5)] : []) });
         if (c.mid) V.lijn('haar-voor', pad(c.H).M(-14.6, -23.6).L(-16.8, -19.4).d, mix(ht.d, '#000000', 0.3), 1.4, 0.9);
       }
+      if (gr === 'knotlaag') V.vorm('haar-voor', c.el(-20, 2, 5, 4.6), ht, { sx: 1.4, sy: 0.8, hx: 0.6, hy: 0.4, rw: 0, lod: c.lg });
       if (gr === 'knot') V.vorm('haar-voor', c.gl(rafel([[-14, -24], [-18, -31], [-10, -36], [-3, -31], [-6, -25]], c.tex, c.zaad, 0.6), true, 0.9), ht, { sx: 1.6, sy: 0.8, hx: 0.8, hy: 0.6, rw: 0, lod: c.lg, in: [F(c.el(-9, -29, 4, 2.6), ht.d, 0.35)] });
     } else if (c.groep === 'kaal' && !c.hb) V.vlak('haar-voor', c.el(-2, -21, 7, 2.4), sk.gl, 0.3);
     if (c.hb) bedekkingZij(c);
@@ -886,11 +895,12 @@
     }
   }
 
-  function tekenAchter(V, k, spec, G, T, stm) {
-    const c = startAanzicht(V, k, spec, G, T), { ht, sk, B } = c, gr = c.groep;
-    if (!c.dekt && gr !== 'kaal') {
+  function tekenAchter(V, k, spec, G, T, stm, o) {
+    const c = startAanzicht(V, k, spec, G, T, o), { ht, sk, B } = c, gr = c.groep;
+    if (!c.dekt && gr !== 'kaal' && c.hoedSoort !== 'capuchon') {
       const lang = LENGTE[c.kap] || 0;
-      const dik = gr === 'vol' ? (c.kap === 'afro' ? 10 : 7) : gr === 'scheer' || gr === 'rijen' ? 0.5 : gr === 'fade' ? 2.4 : gr === 'slick' ? 3.4 : 2.4 * c.vol + c.k2;
+      const dik0 = gr === 'vol' ? (c.kap === 'afro' ? 10 : 7) : gr === 'scheer' || gr === 'rijen' ? 0.5 : gr === 'fade' ? 2.4 : gr === 'slick' ? 3.4 : 2.4 * c.vol + c.k2;
+      const dik = c.hoedSoort ? Math.min(dik0, gr === 'vol' ? 3 : 0.8) : dik0;
       const nekY = gr === 'scheer' || gr === 'rijen' || gr === 'fade' || gr === 'slick' ? 10 : 13;
       // kap over het achterhoofd met een haarlijn in de nek (geen omtrek daar)
       const buiten = [[-B - dik * 0.4 - 0.4, 2], [-B * 0.94 - dik, -18], [-B * 0.5 - dik * 0.5, -26 - dik * 0.8], [0, -27 - dik], [B * 0.5 + dik * 0.5, -26 - dik * 0.8], [B * 0.94 + dik, -18], [B + dik * 0.4 + 0.4, 2]];
@@ -931,6 +941,7 @@
         V.vorm('haar-voor', c.gl(pts, true, 0.85), ht, { sx: 1.6, sy: 0.8, hx: 0.8, hy: 0.6, rw: 0, lod: c.lg, in: [F(c.el(1.4, 6, 1.8, 14), ht.d, 0.4)].concat(c.mid && GLANST(c.tex) ? [S(c.gl([[-1.6, -18], [-2.4, 4], [-1, 22]], false), ht.h, 1, 0.5)] : []) });
         if (c.mid) V.lijn('haar-voor', pad(c.H).M(-3.6, -22.4).L(3.6, -22.4).d, mix(ht.d, '#000000', 0.3), 1.6, 0.9);
       }
+      if (gr === 'knotlaag') V.vorm('haar-voor', c.el(0, 9, 5.4, 4.6), ht, { sx: 1.4, sy: 0.8, hx: 0.6, hy: 0.4, rw: 0, lod: c.lg });
       if (gr === 'knot') V.vorm('haar-voor', c.gl(rafel([[-6, -28], [-5, -35], [0, -37], [5, -35], [6, -28], [0, -26]], c.tex, c.zaad, 0.6), true, 0.9), ht, { sx: 1.6, sy: 0.8, hx: 0.8, hy: 0.6, rw: 0, lod: c.lg, in: [S(c.gl([[-4.6, -31], [0, -33.6], [4.6, -31]], false), ht.s, 0.8, 0.6)] });
     }
     return achterBedekking(c);

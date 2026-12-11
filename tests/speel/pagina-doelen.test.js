@@ -190,8 +190,8 @@ test('Start: het blok telt mee direct na een klus; de HUD kent het dagdoel', asy
     // een doel bijna af: de HUD noemt het
     await db.q("UPDATE doel SET doel_id = 'klus_schoon', n = 2, alt_n = 1 WHERE account_id = ? AND dag = ? AND vak = 2", [s.id, vandaag]);
     await page.evaluate(() => OW.doelen.haal('d'));
-    const hud = await page.evaluate(() => OW.doel.volgend(window.S, window.T, OW.nu()));
-    assert.ok(hud && hud.naar === '/game/jij/doelen', `HUD: ${JSON.stringify(hud)}`);
+    const hud = await page.evaluate(() => OW.doelen.hud());
+    assert.ok(hud && hud.naar === '/game/jij/doelen' && hud.voortgang >= 0.6, `HUD: ${JSON.stringify(hud)}`);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
