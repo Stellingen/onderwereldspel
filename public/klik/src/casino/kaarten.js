@@ -218,9 +218,12 @@
   }
 
   // ---------------------------------------------------------------- een kaart in de DOM
+  // op de computer liggen de kaarten groter op tafel
+  const GROOT = { m: 'x', g: 'x', b: 'x', s: 'm', k: 's', x: 'x' };
   function kaart(id, m) {
     const kt = document.createElement('div');
-    kt.className = 'kt kt--' + (m || 'm');
+    const breed = w.matchMedia && w.matchMedia('(min-width: 1024px)').matches;
+    kt.className = 'kt kt--' + (breed ? GROOT[m || 'm'] : (m || 'm'));
     kt.setAttribute('role', 'img');
     const c = document.createElement('canvas');
     c.className = 'kt__v';

@@ -121,7 +121,7 @@
     bijkomenZin: function (max) { return 'Een opkikker geeft je meteen energie. Samen hooguit ' + max + ' energie per dag. Om 5:00 begint een nieuwe dag.'; },
     vandaag: function (v, max) { return 'Vandaag ' + v + ' van ' + max + ' energie'; },
     kikkers: Object.freeze({ koffie: 'Koffie op de hoek', broodje: 'Broodje en een blikje', sauna: 'Sauna', thuis: 'Thuis uitrusten' }),
-    kikkerSub: function (en, perDag, al) { return en + ' energie erbij, ' + perDag + ' keer per dag (vandaag ' + al + ')'; },
+    kikkerSub: function (en, perDag, al) { return en + ' energie erbij. Nog ' + Math.max(0, perDag - al) + ' van ' + perDag + ' keer vandaag.'; },
     thuisSub: function (en) { return en + ' energie en 20 gezondheid erbij, eens per 3 uur, gratis'; },
     nemenKnop: function (prijs) { return 'Nemen voor ' + prijs; },
     thuisKnop: 'Uitrusten',

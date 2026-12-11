@@ -498,6 +498,8 @@
         const rij = vak.querySelector('[data-rij]');
         const focus = rij.contains(document.activeElement);
         OW.morph(rij, tegelsHtml(groep, p).html);
+        // morph haalt `is-klaar` weg (de miniatuur wordt onzichtbaar) of laat het beeld van de vorige tegel staan: opnieuw tekenen
+        for (const c of rij.querySelectorAll('canvas[data-mini]')) c.__k = null;
         if (focus) { const f = rij.querySelector('[tabindex="0"]'); if (f) f.focus({ preventScroll: true }); }
       } else zetGekozen(groep, v);
       vak.__sig = sig;
@@ -789,6 +791,7 @@
         zetPersoon(st.voorbeelden[0]);
         const rij = el.querySelector('[data-rij="voorbeeld"]');
         OW.morph(rij, vbHtml().html);
+        for (const c of rij.querySelectorAll("canvas[data-mini]")) c.__k = null;
         werkBij(true);
       });
       p.actie('wbj-alles', (arg, knop) => {

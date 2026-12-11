@@ -47,6 +47,20 @@ const HUUR = r('server/routes/huurmoord.js');
 const WITWAS = r('server/routes/witwas.js');
 const BELASTING = r('server/lib/belasting.js');
 
+
+// Geheugen voor functies uit gedeeld/ die bij elke aanroep een module opzoeken (neem/require): zelfde uitkomst, sneller.
+function memo(f) { const m = new Map(); return function () { const k = Array.prototype.join.call(arguments, '|'); let v = m.get(k); if (v === undefined) { v = f.apply(null, arguments); m.set(k, v); } return v; }; }
+const zaakPer = memo((id, n) => ZAKEN.netto(ZAKEN.zaak(id), n));
+const zaakVerbouw = memo((id, n) => ZAKEN.verbouwPrijs(ZAKEN.zaak(id), n));
+const zaakInleg = memo((id, n) => ZAKEN.inleg(ZAKEN.zaak(id), n));
+const zaakWas = memo((id, n) => ZAKEN.witwasCapaciteit(ZAKEN.zaak(id), n));
+const agFx = memo((id, soort, rang) => AG.fx(id, soort, rang));
+const plafondWeek = memo((rang) => DOEL.plafondWeek(rang));
+const plekBeloning = memo((plek, rT) => FAM.plekBeloning(plek, rT));
+const contractGeld = memo((rang) => DOEL.beloningContract(rang).geld);
+const trede = memo((t, rang) => DOEL.trede(t, rang));
+const huurEnergie = memo((id) => HUUR.energie(HUUR.CONTRACTEN.find((c) => c.id === id)));
+
 const MIN = T.MIN, UUR = T.UUR, DAG = T.DAG;
 const W = E.W, I = E.I, X = E.X;
 
@@ -80,7 +94,7 @@ const TYPES = Object.freeze({
     doelen: 2, contracten: 1, slagen: 0, kasTop: 0, kleding: 0, casino: 0.02, dealen: false, beleggen: false, autos: true, huurmoord: true
   }),
   gewoon: Object.freeze({
-    naam: 'gewone speler (1 uur per dag)', minuten: 60, uren: [8, 12, 16, 20, 23], duur: 12 * MIN, spel: 'mens', opkikkers: 0.5,
+    naam: 'gewone speler (±1 uur per dag)', minuten: 60, uren: [8, 12, 16, 20, 23], duur: 30 * MIN, spel: 'mens', opkikkers: 0.5,
     doelen: 3, contracten: 3, slagen: 1, kasTop: 0.3, kleding: 0.5, casino: 0.1, dealen: false, beleggen: false, autos: true, huurmoord: true
   }),
   fanatiek: Object.freeze({
@@ -124,17 +138,29 @@ function maak(sp, type) {
     kasAnker: 0,
     bijWeek: -1, bijWeekSom: 0,
     seizoenPunten: 0, seizoenTreden: 0,
-    reeks14: false,
+    reeks14: false, gewassen: 0,
     zakSessie: 0,
     // boekhouding: per rang per bron in cent
     perRang: Array.from({ length: E.RANGEN }, () => ({})),
     bijDag: [],           // per speldag: bijverdiensten in cent en I(rang)
     vermogen: [],         // per kalenderdag: vermogen in cent
     energieBuit: 0, buitW: 0,  // buit per energiepunt (klussen, opdrachten, dealen) in W van de rang
+    perE: {},                  // idem per bron: {bron: [energie, buit in W]}
     lus: [],
     fouten: []
   };
   return eco;
+}
+
+// Buit per energiepunt in W van de rang, per bron die energie kost (klussen, opdrachten, dealen, slagen). Telt tot
+// Peetvader, zoals de kernspeler van M1-04: daarna lopen stappen en vakmanschap door en zou wie sneller is (een lid) meer
+// buit per punt lijken te krijgen, terwijl dat alleen voortgang is.
+function telBuit(sp, bron, en, bedrag) {
+  if (sp.rangT[sp.rangT.length - 1] !== null) return;
+  const eco = sp.eco, x = eco.perE[bron] || (eco.perE[bron] = [0, 0]);
+  const w = bedrag / W(sp.rang);
+  x[0] += en; x[1] += w;
+  eco.energieBuit += en; eco.buitW += w;
 }
 
 function boek(sp, bron, bedrag) {
@@ -156,7 +182,7 @@ function wachtFactor(sp) { return 1 - (sp.eco.kleding.cd + Math.max(0, sp.eco.ac
 // Extra invoer voor kans.js bij een klus: kleding (plafond uit de catalogus) en achtergrond (eigen soort, D58).
 function klusInvoer(sp, k) {
   const kl = sp.eco.kleding;
-  const ag = AG.fx(sp.eco.achtergrond.id, k.soort, sp.rang);
+  const ag = agFx(sp.eco.achtergrond.id, k.soort, sp.rang);
   return { kleding: kl.kans, kledingBuit: kl.buit / 100, kledingXp: kl.xp / 100, achtergrond: ag.eff.kans || 0, agBuit: ag.eff.buit || 0 };
 }
 
@@ -186,7 +212,7 @@ function voorSessie(sp, api) {
   // opdracht
   if (ty.huurmoord && sp.rang >= HUUR.OPDR.VANAF_RANG) {
     if (eco.huur && eco.huur.klaar <= t) {
-      const c = eco.huur.c, en = HUUR.energie(c);
+      const c = eco.huur.c, en = huurEnergie(c.id);
       if (sp.e >= en) {
         const s = api.score();
         const u = HUUR.reken(c, { schieten: sp.niveau.schieten, hitte: sp.hitte, hp: sp.hp }, s, sp.u.een);
@@ -195,7 +221,7 @@ function voorSessie(sp, api) {
         sp.tel.energieKlus += en;
         if (u.buit > 0) { sp.geld += u.buit; eco.zakSessie += u.buit; }
         boek(sp, 'opdrachten', u.buit);
-        eco.energieBuit += en; eco.buitW += u.buit / W(sp.rang);
+        telBuit(sp, 'opdrachten', en, u.buit);
         sp.tel.xpOpdracht = (sp.tel.xpOpdracht || 0) + u.xp;
         api.geefXp(u.xp);
         sp.hitte = Math.min(100, sp.hitte + u.hitte);
@@ -239,6 +265,7 @@ function voorSessie(sp, api) {
       if (p !== fm.periode) { fm.periode = p; fm.slagen = 0; fm.speelde = false; }
       while (fm.slagen < ty.slagen && sp.e >= FAM.F.SLAG_ENERGIE) {
         sp.e -= FAM.F.SLAG_ENERGIE; api.potAf(FAM.F.SLAG_ENERGIE); sp.tel.energieKlus += FAM.F.SLAG_ENERGIE;
+        telBuit(sp, 'slagen', FAM.F.SLAG_ENERGIE, 0);
         fm.slagen++; fm.speelde = true;
       }
     }
@@ -273,7 +300,7 @@ function inSessieWacht(sp, api) {
     sp.hitte = Math.min(100, sp.hitte + DEALEN.DEAL.HITTE);
   }
   boek(sp, 'dealen', netto);
-  eco.energieBuit += DEALEN.DEAL.ENERGIE; eco.buitW += netto / W(sp.rang);
+  telBuit(sp, 'dealen', DEALEN.DEAL.ENERGIE, netto);
   eco.dealTot = sp.t + T.duur('dealRonde', sp.tier);
   api.stap(15);
   return true;
@@ -333,7 +360,7 @@ function naSessie(sp, begin, eind) {
   eco.kasAnker = t;
   if (kasUren > 0) {
     let z = 0;
-    for (const x of eco.zaken) z += ZAKEN.netto(x.z, x.niveau) * (1 + eco.kleding.ink / 100);
+    for (const x of eco.zaken) z += zaakPer(x.z.id, x.niveau) * (1 + eco.kleding.ink / 100);
     const zk = Math.floor(z * kasUren / 24);
     if (zk > 0) { eco.wit += zk; boek(sp, 'zaken', zk); passief(sp, zk); }
   }
@@ -356,7 +383,7 @@ function witwassen(sp) {
   if (over < WITWAS.ROUTES.kees.PLAFOND_I * 0) return;
   const R = WITWAS.ROUTES;
   const handel = Math.min(R.zaak.HANDEL_MAX, R.zaak.HANDEL_PER_NIVEAU * 0);
-  const zaakNetto = eco.zaken.reduce((s, x) => s + ZAKEN.witwasCapaciteit(x.z, x.niveau), 0);
+  const zaakNetto = eco.zaken.reduce((s, x) => s + zaakWas(x.z.id, x.niveau), 0);
   const routes = [
     { id: 'zaak', kosten: Math.max(WITWAS.KOSTEN_MIN, R.zaak.KOSTEN - handel), risico: R.zaak.CONTROLE * 0.5 * R.zaak.BESLAG,
       plafond: zaakNetto * lk, vanaf: R.zaak.vanafRang },
@@ -422,21 +449,21 @@ function besteden(sp) {
       const heb = eco.zaken.find((x) => x.z.id === z.id);
       if (!heb) {
         if (eco.zaken.length >= ZAKEN.Z.MAX) {
-          // vervangen: de slechtste verkopen (60% terug) als de nieuwe dat binnen 10 dagen terugverdient
-          const slecht = eco.zaken.slice().sort((a, b) => ZAKEN.netto(a.z, a.niveau) - ZAKEN.netto(b.z, b.niveau))[0];
-          const winst = ZAKEN.netto(z, 1) - ZAKEN.netto(slecht.z, slecht.niveau);
-          const kost = z.prijs - ZAKEN.verkoop(ZAKEN.inleg(slecht.z, slecht.niveau));
-          if (winst > 0 && kost < 10 * winst) {
+          // vervangen: de slechtste verkopen (60% terug) als de nieuwe dat binnen 30 dagen terugverdient
+          const slecht = eco.zaken.slice().sort((a, b) => zaakPer(a.z.id, a.niveau) - zaakPer(b.z.id, b.niveau))[0];
+          const winst = zaakPer(z.id, 1) - zaakPer(slecht.z.id, slecht.niveau);
+          const kost = z.prijs - ZAKEN.verkoop(zaakInleg(slecht.z.id, slecht.niveau));
+          if (winst > 0 && kost < 30 * winst) {
             const roi = winst / Math.max(1, kost);
             if (!beste || roi > beste.roi) beste = { roi, prijs: kost, doe: () => { eco.zaken.splice(eco.zaken.indexOf(slecht), 1); eco.zaken.push({ z, niveau: 1 }); } };
           }
           continue;
         }
-        const roi = ZAKEN.netto(z, 1) / z.prijs;
+        const roi = zaakPer(z.id, 1) / z.prijs;
         if (!beste || roi > beste.roi) beste = { roi, prijs: z.prijs, doe: () => eco.zaken.push({ z, niveau: 1 }) };
       } else if (heb.niveau < ZAKEN.Z.NIVEAU_MAX) {
-        const n = heb.niveau + 1, prijs = ZAKEN.verbouwPrijs(z, n);
-        const roi = (ZAKEN.netto(z, n) - ZAKEN.netto(z, heb.niveau)) / prijs;
+        const n = heb.niveau + 1, prijs = zaakVerbouw(z.id, n);
+        const roi = (zaakPer(z.id, n) - zaakPer(z.id, heb.niveau)) / prijs;
         if (!beste || roi > beste.roi) beste = { roi, prijs, doe: () => { heb.niveau = n; } };
       }
     }
@@ -497,7 +524,7 @@ function dag(sp, dagNr) {
   if (pk > 0) { eco.wit += pk; boek(sp, 'panden', pk); passief(sp, pk); }
   // vermogensbelasting over wit vermogen
   const witV = eco.wit + eco.spaar + eco.deposito + eco.belegd + eco.panden.reduce((s, x) => s + x.prijs, 0) +
-    eco.zaken.reduce((s, x) => s + ZAKEN.verkoop(ZAKEN.inleg(x.z, x.niveau)), 0);
+    eco.zaken.reduce((s, x) => s + ZAKEN.verkoop(zaakInleg(x.z.id, x.niveau)), 0);
   const bel = BELASTING.bedrag(witV, sp.rang);
   if (bel > 0) { neemWit(sp, bel); boek(sp, 'belasting', -bel); }
   // casino als afvoer: omzet × (1 − RTP), met zwart, vanaf Loopjongen
@@ -512,7 +539,7 @@ function dag(sp, dagNr) {
   if (fm && dagNr % 2 === 1) {
     if (fm.speelde) {
       const plek = 1 + Math.floor(sp.u.een() * FAM.FAMILIES.length);
-      const b = FAM.plekBeloning(plek, fm.f.vanafRang);
+      const b = plekBeloning(plek, fm.f.vanafRang);
       if (b > 0) { sp.geld += b; boek(sp, 'familie', b); }
     }
     if (ty.kasTop > 0 && sp.u.een() < ty.kasTop) {
@@ -531,7 +558,7 @@ function dag(sp, dagNr) {
 function vermogen(sp) {
   const eco = sp.eco;
   return sp.geld + eco.wit + eco.spaar + eco.deposito + eco.belegd + eco.panden.reduce((s, x) => s + x.prijs, 0) +
-    eco.zaken.reduce((s, x) => s + ZAKEN.verkoop(ZAKEN.inleg(x.z, x.niveau)), 0);
+    eco.zaken.reduce((s, x) => s + ZAKEN.verkoop(zaakInleg(x.z.id, x.niveau)), 0);
 }
 
 function neemWit(sp, x) {
@@ -549,7 +576,7 @@ function bijverdiensten(sp, dagNr) {
   if (dagNr < 1) { eco.bijDag[dagNr] = { geld: 0, I: Ir }; return; }
   const wk = weekVan(dagNr);
   if (wk !== eco.bijWeek) { eco.bijWeek = wk; eco.bijWeekSom = 0; }
-  const plafond = DOEL.plafondWeek(sp.rang);
+  const plafond = plafondWeek(sp.rang);
   const ruimte = () => Math.max(0, plafond - eco.bijWeekSom);
   let geld = 0;
   const geef = (bron, x) => { const n = Math.min(ruimte(), Math.floor(x)); if (n > 0) { eco.bijWeekSom += n; geld += n; eco.wit += n; boek(sp, bron, n); } };
@@ -564,7 +591,7 @@ function bijverdiensten(sp, dagNr) {
   const wd = ((dagNr % 7) + 7) % 7;
   const nr = [1, 3, 5].indexOf(wd);
   if (nr >= 0 && nr < ty.contracten) {
-    geef('contracten', DOEL.beloningContract(sp.rang).geld);
+    geef('contracten', contractGeld(sp.rang));
     punten += G.CONTRACT_PUNTEN + (nr === G.CONTRACT_KIES - 1 ? G.CONTRACT_ALLE_PUNTEN : 0);
   }
   // seizoen: 8 weken vanaf de dag van registreren; inhaalbonus uit doelen.js
@@ -574,7 +601,7 @@ function bijverdiensten(sp, dagNr) {
   eco.seizoenPunten += DOEL.seizoenPunten(punten, eco.seizoenPunten, 1 + Math.floor(sw / 7));
   const treden = Math.min(G.TREDEN, Math.floor(eco.seizoenPunten / G.TREDE_PUNTEN));
   for (let tr = eco.seizoenTreden + 1; tr <= treden; tr++) {
-    const b = DOEL.trede(tr, sp.rang);
+    const b = trede(tr, sp.rang);
     if (b && b.geld) geef('seizoen', b.geld);
   }
   eco.seizoenTreden = treden;
@@ -624,7 +651,7 @@ function lussen() {
   add('lenen-deposito', 'lenen bij de bank en vastzetten (per dag)', depo - lb, 'deposito 14 dagen na bronheffing − leenrente (en: met een lening geen nieuw deposito)');
   add('lenen-beurs', 'lenen bij de bank en beleggen (per dag, beste fonds)', beurs - lb, 'mu + dividend − leenrente');
   add('lenen-pand', 'lenen bij de bank en een pand kopen (per dag)', pandNetto - lb, 'huur netto + indexgroei − leenrente');
-  const zaakBest = Math.max(...ZAKEN.ZAKEN.map((z) => ZAKEN.netto(z, 1) / z.prijs));
+  const zaakBest = Math.max(...ZAKEN.ZAKEN.map((z) => zaakPer(z.id, 1) / z.prijs));
   add('lenen-zaak', 'lenen bij de bank voor een zaak (per dag)', zaakBest - lb, 'netto per dag / prijs − leenrente',
     `begrensd: 9 zaken voor iedereen, lening 40% van het onderpand, 1 tegelijk (01 §9.3 "lenen voor een zaak loont")`);
   add('woeker-zaak', 'lenen bij de woekeraar voor een zaak (per dag)', zaakBest - lw, 'netto per dag / prijs − woekerrente',
@@ -665,6 +692,6 @@ function witwasWegen() {
 
 module.exports = {
   TYPES, BRONNEN, PUTTEN, PASSIEF, BIJVERDIENST, ROUTE_ZONDER_EXPORT, RTP, FAMILIE_LEDEN,
-  maak, extraTank, regenFactor, wachtFactor, klusInvoer, naKlus, beslag, voorSessie, inSessieWacht, naSessie, dag,
+  maak, telBuit, extraTank, regenFactor, wachtFactor, klusInvoer, naKlus, beslag, voorSessie, inSessieWacht, naSessie, dag,
   vermogen, beursPerDag, lussen, witwasWegen, spelDag
 };

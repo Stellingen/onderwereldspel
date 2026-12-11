@@ -101,7 +101,16 @@
     return voor + s + '%';
   }
 
-  return { tekst, html, euro, procent, kort: (e, soort) => kort(Math.abs(Math.round(getal(e))), soort || 'gewoon') };
+  // koers van een product in euro's (geen centen): twee decimalen, onder € 1 vier ("€ 0,0123"); voor de beurs
+  function koers(p) {
+    p = +p || 0;
+    const d = p < 1 ? 4 : 2;
+    const m = Math.pow(10, d);
+    const n = Math.round(p * m);
+    return '€' + NB + punten(Math.floor(n / m)) + ',' + String(n % m).padStart(d, '0');
+  }
+
+  return { tekst, html, euro, procent, koers, kort: (e, soort) => kort(Math.abs(Math.round(getal(e))), soort || 'gewoon') };
   }
 
   const regels = (typeof module === 'object' && module && module.exports)

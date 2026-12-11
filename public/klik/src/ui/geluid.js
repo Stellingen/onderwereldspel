@@ -66,7 +66,7 @@
     const wie = speler();
     const l = leesLokaal();
     l[wie] = { aan: inst.aan, hoofd: inst.hoofd, interface: inst.interface, spel: inst.spel, casino: inst.casino, sfeer: inst.sfeer };
-    try { w.localStorage.setItem(OPSLAG, JSON.stringify(l)); } catch (e) { /* vol of uit: dan alleen deze sessie */ }
+    if (OW.bewaar && OW.bewaar.lokaal) OW.bewaar.lokaal(OPSLAG, l);   // kern/bewaar.js; vol of uit: dan alleen deze sessie
     const s = sInst();
     if (s && kanaal in S_PLEK && s[S_PLEK[kanaal]] !== inst[kanaal]) {
       s[S_PLEK[kanaal]] = inst[kanaal];

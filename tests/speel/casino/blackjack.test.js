@@ -129,8 +129,8 @@ test('raakvlakken, breedte, DOM en een stille tafel (390 en 1440)', async () => 
       await K.wachtFase(page, ['keuze', 'uitslag']);
       for (const v of await K.raakvlakken(page)) assert.ok(v.b >= 44 && v.h >= 44, `${breed}: ${v.naam} ${Math.round(v.b)} × ${Math.round(v.h)}`);
       const st = await K.stil(page, 1500);
-      assert.equal(st.raf, 0, 'geen rAF op een stille tafel');
-      assert.equal(st.anim, 0, 'geen lopende animatie');
+      assert.equal(st.raf, 0, 'geen rAF op een stille tafel: ' + st.waar.join(' / '));
+      assert.equal(st.anim, '', 'geen lopende animatie');
       assert.ok(st.dom <= 150, `DOM ${st.dom}`);
       assert.equal(st.breed[0], st.breed[1], 'geen zijwaarts scrollen');
     } finally { await context.close(); }

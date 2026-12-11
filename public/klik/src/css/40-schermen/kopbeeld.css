@@ -28,3 +28,8 @@
   .kopbeeld{min-block-size:236px;padding:var(--s-6) var(--s-6) var(--s-5)}
 }
 }
+/* Eén lijn door alle schermen (afwerkronde): een bedrag dat stilstaat houdt gewone cijfers (in Schibsted maakt tnum de
+   punt even breed als een cijfer: "€ 2 . 300"); alleen een teller die loopt (.is-telt) krijgt tabelcijfers (ontwerp 03 §2.3). */
+@layer schermen{
+.stat__getal:not(.is-telt){font-variant-numeric:normal}
+}

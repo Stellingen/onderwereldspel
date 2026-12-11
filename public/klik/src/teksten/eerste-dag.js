@@ -15,7 +15,7 @@
 
   return {
     titel: 'Wie ben jij?',
-    zin: 'Kies iemand om mee te beginnen. Alles wat je ziet kun je meteen aanpassen.',
+    zin: 'Zo sta je op straat. Alles wat je ziet pas je hier meteen aan.',
     hoofdknop: 'Zo ga ik de straat op',
     opslaan: 'Opslaan',
     vorige: 'Vorige persoon',

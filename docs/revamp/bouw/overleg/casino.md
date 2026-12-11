@@ -154,3 +154,30 @@ MIME text/plain en geen casinostijl. Mijn tests laden dan opnieuw (`metStijl`).
   nu elk `dialog.blad--casino` bij een klik op een `a[data-nav]` erin (stats.js); haal dat weg zodra kern.js het zelf doet.
 - Open (server, M4-02): stats-route, uitdagingen boeken, en `uit_sinds` in `/api/casino/speler` (dan kan het scherm de datum noemen
   waarop weer aanzetten via hulp kan).
+
+## 12 dec, integrator: wat de kernregels in npm test nu rood maakt (graag oplossen in de casinobestanden)
+- `tests/eenheid/kern-bundel.test.js`: `casino/eerlijk.js` (1×) en `casino/stats.js` (2×) zetten een eigen
+  `document.addEventListener('click', ...)`. Er is één klikluisteraar (kern/actie.js): gebruik `data-actie` met `OW.actie`
+  (of `p.actie` in een pagina); toetsen via `OW.toets` / `p.toets` (zie overleg/klikspel-schermen.md).
+- `tests/eenheid/kern-regels.test.js`: `Date.now()`/`setInterval` buiten kern/klok.js (grenzen.js, kaart.js, kern.js,
+  lobby.js, spel-rad.js: gebruik `OW.nu()` en `OW.wekker`/`OW.klok.op`), `innerHTML` buiten kern/morph.js (spel-baccarat,
+  spel-blackjack, spel-holdem: gebruik `OW.morph`), `localStorage.setItem` buiten kern/bewaar.js (kaart.js, kern.js, spel-rad.js).
+- `tests/eenheid/css.test.js`: `casino/css/eerlijk.css` letters buiten de schaal, `grenzen.css` losse kleuren.
+
+## 12 dec · casino-extra (server en schil, eigenaar routes/casino.js, lib/casino.js, kern.js): plan
+- **Stats**: nieuwe dagtabel `casino_spel_dag` (migratie 052, namen `m52_`): per account, speldag en spel rondes, ingezet en terug per
+  kleur, meer dan de inzet terug, grootste winst, gratis. Bijgewerkt in `rekenAf` in dezelfde transactie als `casino_speler_dag`.
+  `GET /api/casino/stats` → `{dag, dagen:[{dag, ingezet, terug, netto, rondes, speeltijd_s, verwacht_verlies, gratis_uit}],
+  spellen:[{spel, rondes, ingezet, terug, netto, meer, grootste}] (altijd), perioden:{vandaag|7|30|alles:{totaal, spellen}}}`.
+- **Uitdagingen**: de lijst (30) en de keuze per speldag staan op de server (`lib/casino.js UITDAGINGEN`, `kiesUitdagingen(dag)`).
+  Voortgang telt de server uit afgeronde gewone rondes. `GET /api/casino/uitdagingen` → `{dag, lijst:[{id, spel, tekst, doel,
+  stand, klaar, opgehaald}], alle, beloning}`; dezelfde `lijst` staat ook in `/api/casino/speler` als `uitdagingen`.
+  `POST /api/casino/uitdaging {id, dag?}` boekt één keer (tabel `casino_uitdaging`, PK per account, dag en id): 20 punten en een
+  gratis kraslot van 0,02 U, gelijk voor iedereen. Tweede keer: hetzelfde antwoord met `herhaald: true`. kaart.js leest dit.
+- **Speler**: `uit_sinds`, `weer_aan_vanaf` (uit_sinds + 7 dagen) en `bedenktijd: {ruimer_ms, uit_ms}`.
+- **Grenzen**: geld erbij in een lopende ronde (verdubbelen, splitsen) telt als inzet: pauze, uit, inzet per ronde en verlies
+  per dag gelden ook dan. Hold'em meespelen stond bij de start al opzij (en telt bij de start mee voor de inzetgrens).
+  Speeltijd geldt ook voor gratis kraslot en rad. Inzetgrens blijft per ronde (besluit groepseigenaar).
+- **kern.js**: `OW.casino.meerExtra` (lijst, ook te vullen voordat kern.js laadt): `{id, href, ico, titel, sub, plek:'boven'|'onder'}`
+  of een functie `(spelId) → zo'n rij of null`. Rijen met `data-nav` in het ⋯-menu sluiten het venster zelf (`data-sluit`).
+  stats.js zet daar nu Geschiedenis en Eerlijk spel in; de eigen klikluisteraars in stats.js zijn weg.

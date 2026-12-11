@@ -1,5 +1,6 @@
 /*
- * gedeeld/mg/verhoor.js (pakket M2-MG groep 5): de logica van het Verhoor, een keuzespel (stand van `talk` in de tabel).
+ * gedeeld/mg/verhoor.js (pakket M2-MG groep 5): de logica van het Verhoor, een keuzespel (stand van `call` in de tabel: drie
+ * vragen op elke rang, zodat een verhoor ook op rang 19 binnen 18 s blijft).
  *
  * Het spel: je zit in de verhoorkamer onder de lamp. Op tafel ligt je verhaal voor gisteravond (waar je was, met wie, tot
  * hoe laat, hoe je ging en wat je deed). De rechercheur stelt per ronde één vraag over een van die dingen. Kies binnen de
@@ -174,10 +175,10 @@
   }
 
   function acties(T) {
-    var k = T.SPELLEN.talk.invoer.kies;
+    var k = T.SPELLEN.call.invoer.kies;
     return { kies: { codes: k.codes, n: k.n, tik: 'veld' } };
   }
 
-  return Object.freeze({ maak: maak, tabel: 'talk', SPELING: SPELING, VELD: VELD, knopVan: knopVan, DELEN: DELEN, UITVAL: UITVAL,
+  return Object.freeze({ maak: maak, tabel: 'call', SPELING: SPELING, VELD: VELD, knopVan: knopVan, DELEN: DELEN, UITVAL: UITVAL,
     GEZICHTEN: GEZICHTEN, HART: HART, maakVerhoor: maakVerhoor, acties: acties });
 });

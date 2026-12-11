@@ -94,7 +94,10 @@ test('alleen geld.js schrijft een euroteken in de code van de schil', () => {
       const p = path.join(m, d.name);
       if (d.isDirectory()) { if (!['teksten', 'mg', 'casino', 'persoon'].includes(d.name)) loop(p); continue; }
       if (!d.name.endsWith('.js') || p.endsWith(path.join('kern', 'geld.js'))) continue;
-      const s = fs.readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      // zonder commentaar (ook achter een regel), zonder het euroteken in een zoekpatroon (een bedrag lezen: /[€\s]/) en
+      // zonder het vaste teken voor een invoerveld (<span class="invoer-groep__voor">€</span>): dat zijn geen bedragen
+      const s = fs.readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '')
+        .replace(/\/(?:[^/\n\\]|\\.)*€(?:[^/\n\\]|\\.)*\/[gimsuy]*/g, '').replace(/aria-hidden="true">€</g, '');
       if (s.includes('€') || /toLocaleString\(/.test(s)) fout.push(path.relative(map, p));
     }
   })(map);

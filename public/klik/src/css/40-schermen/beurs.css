@@ -107,3 +107,4 @@
   .port__stats .stat:first-child{grid-column:auto}
 }
 }
+@layer schermen{.beurs-kolom:empty,.beurs-kolom:has(>div:empty){display:none}}

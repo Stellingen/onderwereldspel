@@ -85,3 +85,22 @@ Af (12 dec, stad-kijk): pagina, css, teksten (`OW.teksten.stadKijk`, tekst-check
 server) en beschrijving `tests/speel/paginas/stad-kijk.json`; beelden `docs/revamp/bouw/beeld/pagina-stad-kijk-{390,1440}-nacht.png`.
 Het beeld staat ook ter beschikking als `OW.stadKijk.teken(canvas, {bord})` (1440 × 600). Na de datum toont de pagina
 "De Pixelstad komt eraan" zonder datum; de echte stadsroutes nemen het dan over (stad-dicht.js laat ze door).
+
+## 12 dec, afwerkronde schermen: plan en afspraken
+Plan: één lijn door de afgeronde schermen (start, klussen, bajes, trainen, jij en subpagina's, geld, doelen, maker, wie ben jij),
+alleen in hun pagina's, css, teksten en tests en in de schil-css (hud, tabbalk). Niet in kern/, ui/schil.js, mg/, casino/, persoon/,
+server en de pagina's in aanbouw. Wat buiten mijn bestanden valt staat in `docs/revamp/bouw/afwerklijst-schermen.md`.
+Afspraken waar anderen op kunnen bouwen:
+- **Kopbeeld** voor een scherm zonder eigen sfeerbeeld: `<header class="paginakop kopbeeld kopbeeld--<soort>">${OW.kopbeeld.doek(zaad)}<div>…h1, zin…</div></header>`
+  en na het tekenen `OW.kopbeeld.teken(root)` (grachten van `OW.straatbeeld` plus je personage; css `40-schermen/kopbeeld.css`;
+  varianten `--bajes`, `--lid`, `--klussen`). Gebruikt door Bajes, Klussen, Trainen en Lidmaatschap.
+- **Stilstaande bedragen** in `.stat__getal` hebben gewone cijfers; alleen `.is-telt` krijgt tabelcijfers.
+- **Tabbalk en HUD** bedekken niets meer dat in beeld gescrold wordt: `html{scroll-padding-block}` onder 1024 px (tabbalk.css);
+  onderaan elke pagina blijft de ruimte van `.app__hoofd` (tabbalk + 32 px).
+- **HUD** past op 360 tot 1440 px: onder 400 px valt "/tank" weg (de meter blijft), 600 tot 1023 px delen de vakken de breedte,
+  1024 tot 1279 px staat het doel op een eigen regel onder de vakken en valt het woord bij de sterren weg.
+- **Uitrusting**: bovenaan "Je outfit nu" (groen voordelen, rood nadelen, in zinnen; tijdens passen "Je outfit met dit stuk");
+  passen zegt "Vergeleken met wat je nu draagt:" met alleen de verschillen. `OW.uitrusting.kleding(aan, toon)`, `.kleur(id, variant)`
+  en `.chips(fx)` zijn er voor andere schermen (de maker gebruikt ze). `/game/jij/uitrusting?tab=winkels` opent de winkels.
+- **Maker, tab Stijl**: "Je kleding" uit `GET /api/uitrusting`, aan- en uittrekken via `POST /api/uitrusting/aan`, link naar de winkels;
+  de pop draagt wat je aan hebt.

@@ -20,7 +20,7 @@ function schoneEnv(extra) {
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 
 // start server/index.js; wacht tot hij luistert (of tot hij stopt). Geeft {url, stop(), uitvoer(), klaar}.
-async function startServer({ poort, env = {}, wachtMs = 15000 } = {}) {
+async function startServer({ poort, env = {}, wachtMs = 60000 } = {}) {   // luistert pas na de database (server/index.js)
   if (!poort || poort <= 3200) throw new Error('kies een eigen poort boven 3200');
   const kind = spawn(process.execPath, [INDEX], { env: schoneEnv(Object.assign({ PORT: String(poort) }, env)), stdio: ['ignore', 'pipe', 'pipe'] });
   let uit = '';

@@ -567,7 +567,7 @@
           <p class="sl-tabel__regel"><img src="${img(VIS)}" alt="" width="36" height="36"><span><b>Vis.</b> In de gratis spins draagt elke vis een bedrag van een halve tot duizend keer je inzet.</span></p>
           <p>Winst telt van links naar rechts op 20 vaste lijnen, vanaf 3 gelijke. In de gratis spins betalen lijnen iets minder (de vissen maken het verschil). Bonus kopen kost 72 keer je inzet en geeft altijd drie boeien; dat betaalt gemiddeld 95,75% terug. Grootste winst: 10.000 keer je inzet per ronde.</p>`;
       },
-      _: { B: () => B, kast: () => kast, visWaarde }
+      _: { B: () => B, kast: () => kast, visWaarde, beeld: () => B.rollen.flatMap(r => r.codes) }
     };
   }
 

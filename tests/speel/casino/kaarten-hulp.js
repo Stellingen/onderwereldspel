@@ -80,14 +80,21 @@ function raakvlakken(page) {
 }
 
 async function stil(page, ms) {
+  await page.waitForTimeout(500);                    // laatste overgang van een knop (70 ms) en het portret dat na het eerste beeld tekent
   return page.evaluate(ms => new Promise(klaar => {
     let n = 0;
+    const waar = [];
     const oud = window.requestAnimationFrame;
-    window.requestAnimationFrame = f => { n++; return oud.call(window, f); };
+    window.requestAnimationFrame = f => {
+      const st = (new Error().stack || '');
+      // OW.na (opslaan van de stand, één keer na een ronde) is geen beeld van de tafel
+      if (!/OW\.na /.test(st)) { n++; waar.push((new Error().stack || '').split('\n').slice(2, 4).join(' < ')); }
+      return oud.call(window, f);
+    };
     setTimeout(() => {
       window.requestAnimationFrame = oud;
-      const anim = document.getAnimations().filter(a => a.playState === 'running').length;
-      klaar({ raf: n, anim, dom: document.querySelector('.cspel').querySelectorAll('*').length, breed: [document.documentElement.scrollWidth, innerWidth] });
+      const anim = document.getAnimations().filter(a => a.playState === 'running').map(a => String(a.animationName || a.transitionProperty || 'el.animate') + ' ' + (a.effect && a.effect.target ? a.effect.target.className : '')).join(', ');
+      klaar({ raf: n, waar, anim, dom: document.querySelector('.cspel').querySelectorAll('*').length, breed: [document.documentElement.scrollWidth, innerWidth] });
     }, ms);
   }), ms || 1500);
 }

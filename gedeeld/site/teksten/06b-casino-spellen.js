@@ -34,31 +34,31 @@ module.exports = {
   spellen: {
     suikerbaron: {
       soort: 'Kast met snoep',
-      korte_uitleg: 'hoe vallende snoepjes en kauwgomballen werken',
+      korte_uitleg: 'hoe vallende snoepjes werken',
       wat: 'Een kast vol snoep. Je krijgt geld voor {n} of meer gelijke snoepjes, waar ze ook op het scherm liggen.',
       regels: [
         'Je kiest je inzet en draait.',
         'Liggen er {n} of meer gelijke snoepjes, dan betalen ze uit. Ze knallen weg en er vallen nieuwe in hun plaats. Zo kan één draai vaker winst geven.',
-        '{van} lolly’s of meer geven {aantal} gratis draaien. Daarin vallen kauwgomballen die de winst van die draai vermenigvuldigen.',
+        'Liggen er {van} lolly’s of meer, dan krijg je {aantal} gratis draaien. Daarin vallen kauwgomballen die de winst van die draai vermenigvuldigen.',
         'De tabel hieronder geeft per snoepje wat het uitbetaalt, naar hoeveel er liggen.',
       ],
     },
     visdief: {
       soort: 'Kast met vissen',
-      korte_uitleg: 'hoe de lijnen en het vissen werken',
+      korte_uitleg: 'hoe je vissen vangt',
       wat: 'Een kast aan de waterkant. Je draait de rollen en vangt vissen met de visdief.',
       regels: [
-        'Je kiest je inzet en draait. Er zijn {n} lijnen; drie of meer gelijke op een lijn, van links af, betalen uit.',
+        'Je kiest je inzet en draait. Er zijn {n} lijnen. Drie of meer gelijke op een lijn, van links af, betalen uit.',
         'De hengel vervangt elk ander teken. Alleen hengels op een lijn betalen als de hengel.',
         'Drie boeien of meer geven gratis draaien. Daarin vangt de visdief elke vis die op de rollen ligt.',
       ],
     },
     'gouden-draak': {
       soort: 'Kast met munten',
-      korte_uitleg: 'hoe de gong en de munten werken',
+      korte_uitleg: 'hoe de munten werken',
       wat: 'Een kast bij de gouden draak. Je draait de rollen en verzamelt munten.',
       regels: [
-        'Je kiest je inzet en draait. Er zijn {n} lijnen; drie of meer gelijke op een lijn, van links af, betalen uit.',
+        'Je kiest je inzet en draait. Er zijn {n} lijnen. Drie of meer gelijke op een lijn, van links af, betalen uit.',
         'De parel vervangt elk ander teken. Drie gongs geven gratis draaien met een groot teken van drie bij drie in het midden.',
         '{aantal} munten of meer starten de muntenronde. Munten blijven liggen en elke nieuwe munt geeft je weer drie draaien.',
         'Liggen alle vakjes vol munten, dan krijg je {tot} keer je inzet.',
@@ -66,7 +66,7 @@ module.exports = {
     },
     hoogvlieger: {
       soort: 'Snel spel met een vliegtuig',
-      korte_uitleg: 'wanneer je uitstapt en wat de teller doet',
+      korte_uitleg: 'wanneer je uitstapt',
       wat: 'Een vliegtuig stijgt en een teller loopt op. Je stapt uit voordat de motor uitvalt.',
       regels: [
         'Je kiest je inzet en, als je wilt, de stand waarop je vanzelf uitstapt.',
@@ -77,7 +77,7 @@ module.exports = {
     },
     mijnenveld: {
       soort: 'Snel spel met een veld vol bommen',
-      korte_uitleg: 'hoe je bommen kiest en wanneer je stopt',
+      korte_uitleg: 'hoe je bommen kiest',
       wat: 'Een veld van {n} vakjes met bommen erin. Je opent vakjes en stopt wanneer je wilt.',
       regels: [
         'Je kiest je inzet en het aantal bommen, van {van} tot {tot}.',
@@ -87,7 +87,7 @@ module.exports = {
     },
     krasloten: {
       soort: 'Snel spel met een kraslot',
-      korte_uitleg: 'hoe je krast en wat elke prijs is',
+      korte_uitleg: 'hoe je krast',
       wat: 'Een kraslot met {n} vakjes. Drie gelijke bedragen is een prijs.',
       regels: [
         'Je kiest je inzet en neemt een lot.',
@@ -97,7 +97,7 @@ module.exports = {
     },
     blackjack: {
       soort: 'Kaartspel aan tafel',
-      korte_uitleg: 'wanneer je een kaart neemt en wat de bijzetten doen',
+      korte_uitleg: 'wanneer je een kaart neemt',
       wat: 'Je speelt tegen de bank. Wie dichter bij 21 komt zonder eroverheen te gaan, wint.',
       regels: [
         'Je zet in en krijgt twee kaarten. De bank krijgt er ook twee, één open.',
@@ -108,7 +108,7 @@ module.exports = {
     },
     roulette: {
       soort: 'Europese roulette',
-      korte_uitleg: 'welke inzetten er zijn en wat ze betalen',
+      korte_uitleg: 'welke inzetten er zijn',
       wat: 'Een Europees wiel met één nul. Je zet fiches op getallen of vakken en kijkt waar de bal valt.',
       regels: [
         'Je kiest een fiche en legt het op de tafel. Je mag op meer plekken tegelijk inzetten.',
@@ -118,7 +118,7 @@ module.exports = {
     },
     holdem: {
       soort: 'Poker tegen de bank',
-      korte_uitleg: 'wanneer je meespeelt en wat de ante betaalt',
+      korte_uitleg: 'wanneer je meespeelt',
       wat: 'Poker tegen de bank met vijf gedeelde kaarten op tafel. De beste hand van vijf kaarten wint.',
       regels: [
         'Je zet je ante in en krijgt twee kaarten. Er komen drie kaarten open op tafel.',
@@ -129,7 +129,7 @@ module.exports = {
     },
     videopoker: {
       soort: 'Poker in een kast',
-      korte_uitleg: 'welke kaarten je houdt en wat elke hand betaalt',
+      korte_uitleg: 'welke kaarten je houdt',
       wat: 'Jacks or Better: maak de beste pokerhand met één keer ruilen.',
       regels: [
         'Je zet in en krijgt vijf kaarten.',
@@ -139,7 +139,7 @@ module.exports = {
     },
     baccarat: {
       soort: 'Kaartspel aan tafel',
-      korte_uitleg: 'waar je op inzet en hoe de kaarten tellen',
+      korte_uitleg: 'hoe de kaarten tellen',
       wat: 'Je zet in op de speler, de bank of gelijkspel. De kant die het dichtst bij 9 komt, wint.',
       regels: [
         'Je kiest een vak en zet in. Speler en Bank tegelijk kan niet.',
@@ -158,6 +158,20 @@ module.exports = {
         'De bedragen groeien mee met je rang. Morgen kun je weer draaien.',
       ],
     },
+  },
+  // Namen in de tabellen (de getallen komen uit casino-data.js)
+  tabel: {
+    teken: 'Teken',
+    snoep: ['{n} of {aantal}', '{van} of {tot}', '{van} tot {tot}', '{n} of meer'],
+    prijs: 'Prijs',
+    hand: 'Hand',
+    inzetOp: 'Inzet',
+    blackjack: { blackjack: 'Blackjack', winst: 'Gewonnen hand' },
+    perfectPairs: { kop: 'Bijzet op een paar', perfect: 'Precies hetzelfde paar', kleur: 'Paar in dezelfde kleur', gemengd: 'Gemengd paar' },
+    eenentwintigPlus3: { kop: 'Bijzet op drie kaarten', drieGelijkKleur: 'Drie gelijke in één kleur', straatKleur: 'Straat in één kleur', drieGelijk: 'Drie gelijke', straat: 'Straat', kleur: 'Kleur' },
+    poker: { royal: 'Royal flush', straatKleur: 'Straat in één kleur', carre: 'Carré', fullHouse: 'Full house', kleur: 'Kleur', straat: 'Straat', drieGelijk: 'Drie gelijke', tweePaar: 'Twee paar', boerenOfBeter: 'Paar boeren of hoger', rest: 'Straat of lager' },
+    roulette: ['Eén getal', 'Twee getallen', 'Rij van drie', 'Vier getallen', 'Zes getallen', 'Dozijn of kolom', 'Rood, zwart, even, oneven, laag of hoog'],
+    baccarat: ['Speler', 'Bank', 'Gelijkspel'],
   },
   // Beschrijving per spel voor zoekmachines (08 §6.1): de vorm uit 06-casino.js per spel, met deze variant voor het rad.
   zoek_rad: {

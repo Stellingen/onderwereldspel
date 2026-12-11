@@ -11,8 +11,11 @@
 //   GET  /api/casino/open                     Ronde[] (open of nog niet bekeken)
 //   GET  /api/casino/geschiedenis?spel=&voor= 50 per pagina
 //   GET  /api/casino/controle/:id             na onthulling; anders 409 nog_niet_onthuld; van een ander 404
-//   GET  /api/casino/speler                   grenzen, limieten, kaart, vandaag
+//   GET  /api/casino/speler                   grenzen, limieten, kaart, vandaag, uit_sinds, bedenktijd, uitdagingen
 //   POST /api/casino/{bevestig, grenzen, pauze, uit, rad, favoriet}
+//   GET  /api/casino/stats                    per spel, per speldag en totaal over vandaag, 7, 30 dagen en alles (dagtabellen)
+//   GET  /api/casino/uitdagingen              {dag, lijst:[{id, spel, tekst, doel, stand, klaar, opgehaald}], alle, beloning}
+//   POST /api/casino/uitdaging   {id, dag?}   beloning ophalen: één keer, daarna hetzelfde antwoord met herhaald: true
 //
 // Ronde = {ronde_id, spel, motor, soort, status, stap, zicht, stappen, getoond, inzet, uit, x, tegoed:{wit, zwart},
 //          nog_te_zien, zaad:{id, hash, klant_zaad, nonce}, t}. Fouten: {fout, code, ...} met bij open_ronde en stap de ronde.
@@ -124,6 +127,10 @@ function routes(app, ctx) {
   app.post('/api/casino/uit', schrijven, doe(req => lib().zetUit(req.account, req.body, klok())));
   app.post('/api/casino/favoriet', schrijven, doe(req => lib().favoriet(req.account, req.body, klok())));
   app.post('/api/casino/rad', schrijven, rem(remRonde), doe(async req => (await lib().rad(req.account, req.body, klok())).ronde));
+
+  app.get('/api/casino/stats', lezen, doe(req => lib().stats(req.account, klok())));
+  app.get('/api/casino/uitdagingen', lezen, doe(req => lib().uitdagingen(req.account, klok())));
+  app.post('/api/casino/uitdaging', schrijven, rem(remActie), doe(req => lib().uitdaging(req.account, req.body, klok())));
 }
 
 module.exports = routes;

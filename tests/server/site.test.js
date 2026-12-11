@@ -73,7 +73,7 @@ test('beveiligingsbeleid: geen nonce, geen inline script, de kritieke css met sh
     assert.equal(stijlen.length, 1, 'één inline style');
     const hash = crypto.createHash('sha256').update(stijlen[0][1]).digest('base64');
     assert.ok(csp.includes(`'sha256-${hash}'`), 'de hash in het beleid hoort bij de inline css');
-    for (const s of t.matchAll(/<script\b([^>]*)>/g)) assert.match(s[1], /\bsrc="\/site\/site\.[0-9a-f]{10}\.js" defer/, 'elk script heeft src en defer');
+    for (const s of t.matchAll(/<script\b([^>]*)>/g)) if (!/type="application\/ld\+json"/.test(s[1])) assert.match(s[1], /\bsrc="\/site\/site\.[0-9a-f]{10}\.js" defer/, 'elk script heeft src en defer (behalve JSON-LD, 08 §7)');
     assert.doesNotMatch(t, /\sstyle="/, 'geen style-attribuut (style-src-attr none)');
     assert.doesNotMatch(t, /\son[a-z]+="/, 'geen inline handlers');
   }

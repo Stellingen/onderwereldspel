@@ -36,6 +36,7 @@ const T = require('../../gedeeld/site/teksten');
 const F = require('../../gedeeld/site/feiten');
 const H = require('../../gedeeld/site/hulp-data');
 const compat = require('../verhaal/compat');
+const SEO = require('../lib/seo');            // M5-09: deelbeelden, Twitter-kaart, hreflang, JSON-LD, sitemap, robots, 404 en 410
 
 const ROOT = path.join(__dirname, '..', '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -74,12 +75,19 @@ const VOET = [
 ].concat((fs.existsSync(NIEUWS_MAP) ? fs.readdirSync(NIEUWS_MAP) : []).filter(f => /^[a-z0-9-]+\.md$/.test(f)).sort()
   .map(f => ({ naam: 'nieuws-' + f.slice(0, -3), pad: '/nieuws/' + f.slice(0, -3), tekst: 'nieuws', view: 'nieuws', slug: f.slice(0, -3) })))
   .map(p => Object.assign({ tab: null, index: true, kleur: 'voet' }, p));
-const ALLE = PAGINAS.concat(VOET);
+// /casino/<spel> (M5-09): één pagina per spel uit casino-data.js, gerenderd door v-casino-spel.js. Adres: de naam van het spel.
+const CASINO_ADRES = { draak: 'gouden-draak', kraslot: 'krasloten', rad: 'dagelijks-rad' };
+const CASINO = require('../../gedeeld/casino/casino-data').SPELLEN.map(s => ({
+  naam: 'casino-' + s.id, pad: '/casino/' + (CASINO_ADRES[s.id] || s.id), tekst: 'casino', view: 'casino-spel', tab: 'casino',
+  index: true, spel: s.id, adres: CASINO_ADRES[s.id] || s.id
+}));
+const ALLE = PAGINAS.concat(VOET, CASINO);
 
 // Oude en andere adressen: altijd één stap (ontwerp 08 §1, advies 08-website/03 §3.4 punt 4).
 const OUD = {
   '/misdaden': '/klussen', '/rangen': '/spel#rangen', '/training': '/spel#training', '/start': '/registreren',
-  '/index': '/', '/index.html': '/', '/stad.html': '/stad', '/admin': '/beheer', '/casino/zoete-buit': '/casino/suikerbaron'
+  '/index': '/', '/index.html': '/', '/stad.html': '/stad', '/admin': '/beheer', '/casino/zoete-buit': '/casino/suikerbaron',
+  '/casino/mines': '/casino/mijnenveld', '/casino/texas-holdem': '/casino/holdem'
 };
 // Tijdelijk elders (302): de Pixelstad komt terug op zijn eigen adres zodra hij opent.
 const TIJDELIJK = { '/pixelstad': '/spel' };
@@ -393,8 +401,9 @@ module.exports = function site(app, ctx) {
       KERN: kern, SITE_CSS: css.url, SITE_JS: js.url, SPRITE: sprite.html,
       NAAR_INHOUD: escH(k.kop.naarInhoudKnop), MERK_LINK: escH(k.kop.merkLink), ONDERTITEL: escH(k.kop.ondertitel),
       INLOGGEN: escH(k.kop.inloggenKnop), SPEEL: escH(k.kop.speelKnop), VERDER: escH(k.kop.verderKnop),
-      VOET: voet(h), EXTRA_CSS: ''
+      VOET: voet(h), EXTRA_CSS: '', SEO: '', OG_TYPE: 'website'
     };
+    const seo = SEO.maak({ siteUrl, productie, h, TABS });
     const paginas = new Map();
     for (const p of ALLE) {
       const tekstPagina = T.pagina(p.tekst);
@@ -412,7 +421,8 @@ module.exports = function site(app, ctx) {
         const html = sj.vul(Object.assign({}, vast, {
           TAB: p.tab || p.kleur || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving),
           OG_ALT: escH(h.tekst(altBlok.alt || '') || titel), CANONICAL: escH((siteUrl || '') + p.pad),
-          ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main.replace('<!--banner-beeld-->', h.bannerBeeld(p))
+          ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main.replace('<!--banner-beeld-->', h.bannerBeeld(p)),
+          SEO: seo.kop(p, { titel, beschrijving, alt: h.tekst(altBlok.alt || '') }), OG_TYPE: seo.ogType(p)
         }));
         if (/\{[a-z_][a-z0-9_]*\}|\[\[|\bundefined\b|\bNaN\b/.test(html.replace(/<style>[\s\S]*?<\/style>/, ''))) {
           throw new Error(`site: ${p.pad} heeft een plaatshouder of undefined in de html`);
@@ -434,12 +444,14 @@ module.exports = function site(app, ctx) {
     if (openGezien.size) log.info('site: open punten weggelaten (buiten productie)', { aantal: openGezien.size });
     // M5-03: pagina’s die per verzoek renderen (toegang en account, routes/auth.js met v-toegang.js en v-account.js).
     // Zelfde sjabloon, kop en voet; geen tab actief; altijd noindex,follow (08-teksten/15).
-    // opties: tab (tabkleur in data-tab; een echte tab wordt ook actief in de tabbalk), robots (standaard noindex,follow)
-    const losPagina = ({ pad, titel, beschrijving, main, tab, robots }) => sj.vul(Object.assign({}, vast, {
+    // opties: tab (tabkleur in data-tab; een echte tab wordt ook actief in de tabbalk), robots (standaard noindex,follow),
+    // css: false laat site-toegang.css weg (foutpagina’s)
+    const losPagina = ({ pad, titel, beschrijving, main, tab, robots, css: extra }) => sj.vul(Object.assign({}, vast, {
       TAB: tab || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving), OG_ALT: escH(titel),
       CANONICAL: escH((siteUrl || '') + pad), ROBOTS: escH(robots || 'noindex,follow'),
       TABBALK: tabbalk(h, TABS.some(t => t.naam === tab) ? tab : null), MAIN: main,
-      EXTRA_CSS: toegangCss ? `<link rel="stylesheet" href="${toegangCss.url}">` : ''
+      EXTRA_CSS: toegangCss && extra !== false ? `<link rel="stylesheet" href="${toegangCss.url}">` : '',
+      SEO: seo.kop({ pad, tab: TABS.some(t => t.naam === tab) ? tab : null, geenKruimel: true }, { titel, beschrijving })
     }));
     return { paginas, css, js, toegangCss, csp, kern, kernHash, open: [...openGezien], h, losPagina };
   }
@@ -489,6 +501,9 @@ module.exports = function site(app, ctx) {
     if ((req.get('if-none-match') || '').split(',').map(x => x.trim()).includes(tag)) return res.status(304).end();
     res.set('Content-Length', String(b.ruw.length)).status(200).end(req.method === 'HEAD' ? undefined : b.ruw);
   });
+
+  // M5-09: robots.txt, sitemap.xml, deelbeelden, 410 voor geschrapte adressen en de 404 in de stijl van de site
+  SEO.routes(app, ctx, { klaar: () => klaar, ALLE, siteUrl, productie });
 
   app.get('/.well-known/change-password', (req, res) => res.redirect(302, '/account#toegang'));
 
@@ -541,6 +556,8 @@ module.exports.VOET = VOET;
 module.exports.ALLE = ALLE;
 module.exports.TABS = TABS;
 module.exports.OUD = OUD;
+module.exports.CASINO = CASINO;
+module.exports.TIJDELIJK = TIJDELIJK;
 module.exports.maakKern = maakKern;
 module.exports.renderStart = renderStart;
 module.exports.maakSprite = maakSprite;

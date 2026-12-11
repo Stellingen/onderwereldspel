@@ -306,7 +306,7 @@
     }
     if (j && j.familie && j.wisselenVanaf > nu) return '';     // één regel boven de lijst zegt tot wanneer
     if (j && j.familie) return h`<button type="button" class="knop knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.overstappen}</button>`;
-    return h`<button type="button" class="knop knop--hoofd knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.lidWorden}</button>`;
+    return h`<button type="button" class="knop knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.lidWorden}</button>`;
   }
   function alleHtml() {
     const t = TX().fam, d = gd.data;

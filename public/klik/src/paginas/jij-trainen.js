@@ -35,12 +35,12 @@
   const inCel = () => { const b = bron(), j = jus(); return ((b.cel && b.cel.tot) || j.cel_tot || 0) > OW.nu(); };
   const zhTot = () => { const b = bron(); const t = (b.ziekenhuis && b.ziekenhuis.tot) || 0; return t > OW.nu() ? t : 0; };
 
-  // duur op een knop: "10 min", "6:30", "1 uur 5 min"
+  // duur op een knop en in de tabel, overal in woorden: "10 min", "7 min", "1 uur 5 min" (onder een minuut "1 min");
+  // geen "6:30" naast "10 min" in dezelfde tabel
   function duurKort(s) {
     s = Math.round(s);
-    if (s >= 3600) return OW.tijd.duur(s * 1000);
-    if (s % 60 === 0) return (s / 60) + ' min';
-    return OW.tijd.duur(s * 1000);
+    if (s >= 3600) return OW.tijd.duur(Math.round(s / 60) * 60000);
+    return Math.max(1, Math.round(s / 60)) + ' min';
   }
 
   // ---------------------------------------------------------------- gegevens van de server (gedeeld door pagina, Jij en blad)

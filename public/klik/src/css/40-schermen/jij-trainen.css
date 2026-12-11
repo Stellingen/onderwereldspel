@@ -39,7 +39,7 @@
 .tr-v__meter{margin-block-start:6px;max-inline-size:240px}
 .tr-v__actie{grid-area:actie;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-1);min-inline-size:0}
 .tr-knop{flex-direction:column;gap:0;min-inline-size:9.5rem;padding-block:6px;block-size:auto;line-height:var(--l-s)}
-.tr-knop small{font-weight:var(--g-normaal);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tr-knop small{font-weight:var(--g-normaal);color:var(--tekst-2)}
 .tr-reden{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .tr-kikkers{border:0;border-radius:0;box-shadow:none;background:transparent;margin-inline:calc(var(--s-4) * -1)}
 .tr-dag{margin-block:var(--s-1) var(--s-2)}

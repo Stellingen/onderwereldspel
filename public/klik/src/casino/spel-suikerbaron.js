@@ -449,7 +449,7 @@
           <p class="sl-tabel__regel"><img src="${plaatje(bal(10), 'bal')}" alt="" width="36" height="36"><span><b>Kauwgombal.</b> Alleen in de gratis spins, met ×2 tot ×1.000 (gemiddeld ×5,6). Heeft een spin winst, dan gaat die winst keer de som van alle ballen op het scherm.</span></p>
           <p>Acht of meer dezelfde snoepjes waar dan ook betalen. Ze knallen weg, de rest valt naar beneden en nieuwe snoepjes vallen erin, zolang er winst valt. In de gratis spins betalen snoepjes iets meer. Bonus kopen kost 103 keer je inzet (95,0% terug). Grootste winst: 5.000 keer je inzet per ronde.</p>`;
       },
-      _: { vakken: () => vakken }
+      _: { vakken: () => vakken, beeld: () => vakken.map(v => v.code) }
     };
   }
 

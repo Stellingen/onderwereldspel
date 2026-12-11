@@ -12,6 +12,8 @@
  *   boek    (stand `memory`, keuze uit 3) De bibliotheek: op de kar liggen boeken met elk een vak in de kast. Onthoud ze
  *                                         (eerder klaar met spatie of de knop), daarna per boek: in welk vak hoort het?
  *
+ * Bajeswerk is een klusje in de cel en groeit niet mee met je rang: de pagina speelt het op rang 0 (MG.speel(id, {rangKlus: 0}));
+ * dan blijft elk klusje tussen 9 en 18 s. Op rang 19 zou de wasserij 12 rondes en ±19 s duren.
  * Alles komt uit de stand van de tabel (ctx.st): rondes, pauze, vensters, antwoordtijd en score. Vooraf vast uit het zaad.
  * Vorm (ontwerp 02 §4.1): VARIANTEN[v].maak(ctx) → { stap, invoer, staat, open, … }. Geen DOM, geen canvas
  * (OW.mg.bajeswerk). acties(T, v) geeft de invoer voor het raamwerk.

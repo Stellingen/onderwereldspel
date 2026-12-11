@@ -7,7 +7,8 @@
  * Eén keuze per ronde; elke ronde komt er een nieuwe vrachtwagen.
  *   - het afwijkende vak binnen de antwoordtijd: raak;
  *   - een ander vak: fout (telt met de gokcorrectie van de tabel);
- *   - niets gekozen voor de tijd op is: mis door de tijd (geen fout).
+ *   - niets gekozen voor de tijd op is: mis door de tijd (geen fout);
+ *   - sneller dan ANTWOORD.kortst van de tabel na het begin (geen mens leest zo snel): te vroeg, een fout.
  * Een keuze in de pauze tussen twee rondes, of een tik naast de vakken, telt niet en krijgt de melding `wacht`.
  *
  * Alles komt uit de stand van de tabel (ctx.st): rondes, pauze, antwoord (null bij Ruime timing: geen klok), opties en de
@@ -17,14 +18,18 @@
  */
 (function (wortel, maak) {
   'use strict';
-  var mod = maak();
+  var mod = maak(function () {
+    if (wortel.OW && wortel.OW.mg && wortel.OW.mg.tabel) return wortel.OW.mg.tabel;
+    if (typeof require === 'function') return require('./tabel.js');
+    throw new Error('check: de minigametabel ontbreekt');
+  });
   if (typeof module === 'object' && module && module.exports) module.exports = mod;
   else {
     wortel.OW = wortel.OW || {};
     wortel.OW.mg = wortel.OW.mg || {};
     wortel.OW.mg.check = mod;
   }
-})(typeof globalThis === 'object' ? globalThis : this, function () {
+})(typeof globalThis === 'object' ? globalThis : this, function (tabel) {
   'use strict';
 
   var SPELING = 400;
@@ -110,6 +115,7 @@
     var N = st.rondes;
     var pauze = st.pauze * 1000;
     var D = st.antwoord == null ? null : st.antwoord * 1000;
+    var KORTST = tabel().ANTWOORD.kortst * 1000;        // sneller kan een mens niet lezen en kiezen: dat is rammen
     var brieven = [];
     for (var i = 0; i < N; i++) brieven.push(maakBrief(ctx.rng));
 
@@ -131,12 +137,12 @@
       begin = tEind + pauze;
       einde = D == null ? Infinity : begin + D;
     }
-    function uitslag(soort, gekozen, ev, t) {
+    function uitslag(soort, gekozen, ev, t, waarde) {
       var goed = soort === 'raak';
-      if (goed) treffers++; else if (soort === 'fout') fouten++; else tijd++;
+      if (goed) treffers++; else if (soort === 'fout' || soort === 'vroeg') fouten++; else tijd++;
       uitslagen[ronde] = soort;
       laatste = { soort: soort, t: t, fout: 0, id: ev ? ev.id : null, ronde: ronde, gekozen: gekozen, goed: brieven[ronde].afwijk };
-      ctx.melding(soort, 0);
+      ctx.melding(soort, waarde || 0);
       ctx.geluid(goed ? 'raak' : 'mis');
     }
 
@@ -153,6 +159,7 @@
         }
         var t = Math.min(ev.t, einde);
         if (ev.t > einde) uitslag('tijd', gekozen, ev, t);
+        else if (ev.t - begin < KORTST) uitslag('vroeg', gekozen, ev, t, KORTST - (ev.t - begin));
         else uitslag(gekozen === brieven[ronde].afwijk ? 'raak' : 'fout', gekozen, ev, t);
         volgende(t);
       },

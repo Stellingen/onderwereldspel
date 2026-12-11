@@ -54,8 +54,16 @@
     oefen: { jij: { rijen: ['zij', 'staan'], hoogte: 196 }, doek: D, H: [192, 320] },
     opdracht: { jij: { rijen: ['achter', 'staan'], hoogte: 200 }, doek: D, H: [160, 256] },
     slag: { jij: { rijen: ['zij', 'staan'], hoogte: 180 }, doek: D, H: [192, 320] },
-    verhoor: { jij: { rijen: ['zij', 'staan'], hoogte: 440 }, doek: D, H: [192, 320], buste: true, anderen: ['agent buste'], straks: ['borst'] }
+    verhoor: { jij: { rijen: ['zij', 'staan'], hoogte: 400 }, doek: D, H: [192, 320], buste: true, anderen: ['agent buste'], straks: ['borst'] }
   };
+  // Varianten met dezelfde persoon: carjacken (6) en bajeswerk (4)
+  ['tank', 'bezorger', 'licht', 'garage', 'tik', 'oprit'].forEach(function (v) {
+    SPELLEN['carjack-' + v] = { jij: { rijen: ['zij', 'lopen', 'staan'], hoogte: 112 }, doek: D, H: [160, 288], anderen: ['bestuurder zij'],
+      straks: ['sluipen', 'grijpen'] };
+  });
+  ['was', 'keuken', 'werk', 'boek'].forEach(function (v) {
+    SPELLEN['bajes-' + v] = { jij: { rijen: ['zij', 'staan'], hoogte: 172 }, doek: D, H: [160, 256] };
+  });
   // Alle rijen die een spel vraagt (nu en straks), voor de test op de rijnamen.
   function rijen(id) {
     var s = SPELLEN[id];

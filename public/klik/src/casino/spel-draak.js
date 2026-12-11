@@ -581,7 +581,7 @@
           <p class="sl-tabel__regel"><img src="${plaatje(10)}" alt="" width="36" height="36"><span><b>Munten.</b> Elke munt draagt een bedrag van 1 tot 50 keer je inzet, of een jackpot: Mini ${e(1000)}, Minor ${e(2500)}, Major ${e(10000)}. Zes munten of meer starten de muntenbonus: munten blijven liggen, je hebt 3 spins en elke nieuwe munt zet dat terug op 3. Alle 15 vakjes vol is de Mega: ${e(200000)}.</span></p>
           <p>Winst telt van links naar rechts op 20 vaste lijnen, vanaf 3 gelijke. Kopen: gratis spins voor 53 keer je inzet (95,70% terug) of de muntenbonus voor 40 keer (95,85%). Grootste winst: 2.000 keer je inzet per ronde.</p>`;
       },
-      _: { B: () => B, modus: () => modus, munt: () => munt }
+      _: { B: () => B, modus: () => modus, munt: () => munt, beeld: () => (modus === 'munten' && munt ? munt.vak.slice() : modus === 'gratis' ? B.rollen[0].codes.concat(new Array(9).fill(B.rollen[1].codes[0]), B.rollen[2].codes) : B.rollen.flatMap(r => r.codes)) }
     };
   }
 

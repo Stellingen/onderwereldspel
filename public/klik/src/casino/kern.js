@@ -397,6 +397,24 @@
     k.querySelector('.vh').textContent = aan ? 'Geluid staat aan' : 'Geluid staat uit';
   }
 
+  // Extra rijen in het ⋯-menu van een spel (casino-extra). Een pagina zet ze in OW.casino.meerExtra, ook voordat deze kern
+  // geladen is: { id, href, ico, titel, sub, plek: 'boven' (onder Zo werkt het en Snelheid) | 'onder' (na Je grenzen) }, of
+  // een functie (spelId) → zo'n rij of null. Elke rij is een link met data-nav en data-sluit: het venster gaat dicht en de
+  // router gaat naar de pagina. Een tweede rij met dezelfde id telt niet.
+  const meerExtra = C.meerExtra = Array.isArray(C.meerExtra) ? C.meerExtra : [];
+  function meerRijen(id, plek) {
+    const gehad = new Set();
+    const uit = [];
+    for (const x of meerExtra) {
+      let r = null;
+      try { r = typeof x === 'function' ? x(id) : x; } catch (e) { OW.fout(e, 'casino meerExtra'); }
+      if (!r || !r.href || (r.plek === 'boven' ? 'boven' : 'onder') !== plek || gehad.has(r.id || r.href)) continue;
+      gehad.add(r.id || r.href);
+      uit.push(h`<a class="rij" href="${r.href}" data-nav data-sluit${r.id ? h` data-cs-rij="${r.id}"` : ''}>${ico(r.ico || 'pijl-r', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">${r.titel || ''}</span>${r.sub ? h`<span class="rij__sub">${r.sub}</span>` : ''}</span></a>`);
+    }
+    return uit;
+  }
+
   function meer(st, opener) {
     const v = C.voorkeur();
     const snel = [1, 2, 3].includes(v.snel) ? v.snel : 1;
@@ -407,8 +425,10 @@
         <button type="button" class="rij rij--knop" data-cs="uitleg">${ico('info', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Zo werkt het</span><span class="rij__sub">Regels, uitbetaling en kansen</span></span></button>
         <fieldset class="cs-snel"><legend>Snelheid van de animatie</legend><div class="schakel" role="radiogroup">
           ${[1, 2, 3].map(n => h`<button type="button" role="radio" class="schakel__knop" aria-checked="${n === snel ? 'true' : 'false'}" data-cs="snel" data-n="${n}">${n}×</button>`)}</div></fieldset>
-        ${andere.length ? h`<h3 class="uitleg__kop">Ander spel</h3><ul class="cs-ander" role="list">${andere.map(s => h`<li><a href="/game/casino/${s.id}" data-nav><img src="${C.covers.url(s.id, 'mini')}" alt="" width="56" height="56"><span>${s.naam}</span></a></li>`)}</ul>` : ''}
-        <a class="rij" href="/game/casino/grenzen" data-nav>${ico('slot', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Je grenzen</span><span class="rij__sub">Pauze, verlies en speeltijd</span></span></a>
+        ${meerRijen(st.id, 'boven')}
+        ${andere.length ? h`<h3 class="uitleg__kop">Ander spel</h3><ul class="cs-ander" role="list">${andere.map(s => h`<li><a href="/game/casino/${s.id}" data-nav data-sluit><img src="${C.covers.url(s.id, 'mini')}" alt="" width="56" height="56"><span>${s.naam}</span></a></li>`)}</ul>` : ''}
+        <a class="rij" href="/game/casino/grenzen" data-nav data-sluit>${ico('slot', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Je grenzen</span><span class="rij__sub">Pauze, verlies en speeltijd</span></span></a>
+        ${meerRijen(st.id, 'onder')}
         <p class="uitleg__regel">${REGEL}</p></div>`
     });
   }

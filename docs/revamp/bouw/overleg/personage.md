@@ -200,3 +200,18 @@ startkleren per achtergrond (`A.vind(id).start`, vier stukken zonder effect) zet
 - Afro en Afro met fade leeg in de maker: niet in de tekenaar. `beeldNu` geeft voor beide (m en v, 60 px, dpr 2, lod midden) een
   gevulde tegel zonder fout (getest in Chromium). Oorzaak zit vermoedelijk in maker.js (miniatuur: `beperkt: 12`/zichtbaarheid of cache); graag M3-06.
 - Open: lang krullend haar van achteren is nog een vormloze massa; het profiel-hoofd heeft onder de kin een vreemde nekvorm (lijst, M3-04).
+
+## 12 dec, afwerkronde schermen: Afro-miniaturen opgelost in maker.js
+Oorzaak in `paginas/maker.js`, niet in de tekenaar: als een rij tegels opnieuw werd opgebouwd (`werkBij` → `OW.morph` bij een
+andere signatuur, bijvoorbeeld na "Alle 20", een ander figuur of het antwoord van `/api/profiel`), zette morph de attributen van de
+canvassen gelijk aan de nieuwe html. De klasse `is-klaar` (opacity 1) verdween dan, terwijl `__v` gelijk bleef, zodat de miniatuur
+nooit opnieuw getekend werd en onzichtbaar bleef (of het beeld hield van de tegel die er eerst stond). Nu krijgen alle canvassen in
+een opnieuw opgebouwde rij `__v = -1` en wordt het rustwerk gepland. Test: `tests/speel/pagina-maker.test.js`, "kapsels".
+
+**12 dec, M3-05/M3-10/M3-11 afgerond.** Zoals gepland (API hierboven). Beeld: `docs/revamp/bouw/beeld/sprites-2.png`.
+- Bladen: 10 beelden (zij, lopen, staan, H 192) kosten 50 tot 100 ms CPU in Node met echte rastering, op een machine met belasting
+  15 tot 28 op 2 kernen; alleen het rekenwerk (lijst en paden) 14 tot 31 ms. In Chromium gemeten wandtijd ligt hoger door de drukte.
+- Opgemerkt voor M3-03 (haar): van achteren is halflang platina haar één vlakke lichte vorm zonder lokken of schaduw (ook groot).
+- Voor M3-04: de cycli `sp-sluipen`, `sp-bukken`, `sp-grijpen`, `sp-springen`, `sp-vallen` en de houdingen `sp-juichen(2)`,
+  `sp-balen(2)` staan in persoon-sprites.js; overnemen in houding.js mag. `TEKENAAR_VERSIE` blijft van het model.
+- `Persoon.testkleding = {sleutel, aan}` is alleen voor tests (bovenlijf #00ff7f); het spel zet hem nooit.

@@ -97,6 +97,9 @@ function venster({ opslag = {}, straatnaam = 'Tester', stand = true } = {}) {
   vm.runInContext(OW_JS, w);
   w.OW.actie = (naam, fn) => { acties[naam] = fn; };
   w.OW.na = () => { w.na = (w.na || 0) + 1; };
+  // de kern: localStorage alleen via OW.bewaar.lokaal, toetsen via OW.toets (één luisteraar, kern/actie.js)
+  w.OW.bewaar = { lokaal: (k, v) => { if (v == null) w.localStorage.removeItem(k); else w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } };
+  w.OW.toets = f => { document.addEventListener('keydown', f); return () => document.removeEventListener('keydown', f); };
   w.OW.opstart = { ik: { straatnaam } };
   if (stand) w.S = { inst: { geluid: [1, 0.8, 0.6] } };
   vm.runInContext(GELUID_JS, w);

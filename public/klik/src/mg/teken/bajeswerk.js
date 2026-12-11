@@ -282,7 +282,7 @@
 
   // =================================================================================================== werkplaats
   const PERS = { x: 196, plaat: 370, slag: 70, jij: { x: 60, h: 172 } };
-  const LETTERS = 'BAJES WERKT HARD';
+  const LETTERS = 'Bajes werkt hard'.toUpperCase();      // letters op de plaat (in hoofdletters zoals een nummerbord)
   function werkToneel(g) {
     ruimte(g, '#30383C');
     // de pers: twee zuilen en een bovenbalk
@@ -363,7 +363,7 @@
         const rr2 = MG.decor.rng(i * 7 + r);
         for (let k = 0; k < 7; k++) { g.fillStyle = Object.values(KLEUR)[Math.floor(rr2() * 7)]; g.globalAlpha = 0.55; g.fillRect(x + 8 + k * 9, y + 26 + r * 80, 7, 52); g.globalAlpha = 1; }
         g.fillStyle = '#E9E2CF'; rr(g, x + 26, y + 12 + r * 80, 26, 14, 3); g.fill();
-        tekst(g, 'ABCDEFGH'[i * 2 + r], x + 39, y + 19 + r * 80, 11, '#2A1E12', 800);
+        tekst(g, String.fromCharCode(65 + i * 2 + r), x + 39, y + 19 + r * 80, 11, '#2A1E12', 800);
       }
     }
     // de kar

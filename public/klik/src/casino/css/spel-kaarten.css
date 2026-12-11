@@ -151,5 +151,7 @@
   .kpillen{inset:26px auto auto 30px}
   .kschoen{inset:30px 40px auto auto;inline-size:56px;block-size:70px}
   .klaken text{font-size:17px}
+  .khand{min-block-size:129px}
+  .khand .kt+.kt{margin-inline-start:-46px}
 }
 }

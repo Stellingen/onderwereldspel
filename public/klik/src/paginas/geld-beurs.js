@@ -32,14 +32,8 @@
   const punten = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
   // ---------------------------------------------------------------- getallen op het scherm
-  // koers in euro's: twee decimalen, onder € 1 vier ("€ 0,0123")
-  function koers(p) {
-    p = +p || 0;
-    const d = p < 1 ? 4 : 2;
-    const m = Math.pow(10, d);
-    const n = Math.round(p * m);
-    return '€' + NB + punten(Math.floor(n / m)) + ',' + String(n % m).padStart(d, '0');
-  }
+  // koers in euro's: twee decimalen, onder € 1 vier ("€ 0,0123"); de notatie staat in kern/geld.js
+  const koers = p => OW.geld.koers(p);
   // aantal stukken uit '12.34560000': hoe groter, hoe minder decimalen
   function stuks(x) {
     const n = +x || 0;

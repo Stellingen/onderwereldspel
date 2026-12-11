@@ -43,10 +43,11 @@ const post = (page, pad, lijf) => page.evaluate(async ([p, l]) => {
   const r = await fetch(p, { method: 'POST', credentials: 'same-origin', headers: { 'X-OW': '1', 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(l) });
   return { status: r.status, j: await r.json().catch(() => null) };
 }, [pad, lijf]);
+// animatiebeelden tellen, alleen die van het casino (andere delen van de pagina zijn niet van dit pakket)
 const telRaf = (page, ms) => page.evaluate(ms2 => new Promise(r => {
-  let n = 0; const orig = window.requestAnimationFrame;
-  window.requestAnimationFrame = f => { n++; return orig.call(window, f); };
-  setTimeout(() => { window.requestAnimationFrame = orig; r(n); }, ms2);
+  let n = 0; const orig = window.requestAnimationFrame, wie = [];
+  window.requestAnimationFrame = f => { const s = new Error().stack || ''; if (/casino/.test(s)) n++; else wie.push(s.split('\n')[2]); return orig.call(window, f); };
+  setTimeout(() => { window.requestAnimationFrame = orig; window.__rafAnders = wie; r(n); }, ms2);
 }), ms);
 // geen open antwoord mag bommen bevatten
 function eisGeenGeheim(lijst) {
@@ -179,7 +180,7 @@ test('raakvlakken, breedte, DOM, stil bord en eindbeelden (390 en 1440)', async 
     try {
       await wachtMv(page);
       await page.evaluate(() => { const e = document.getElementById('opstartfout'); if (e) e.remove(); });
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(1500);
       const [bw, bh] = await sp(page, 'raakvlak');
       assert.ok(bw >= 44 && bh >= 44, `vakje ${bw} × ${bh}`);
       const klein = await page.$$eval('.mv button, .mv-balk button', l => l.filter(b => b.getClientRects().length && !b.closest('[hidden]')).map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), r.width, r.height]; }).filter(x => x[1] < 44 || x[2] < 44));

@@ -5,6 +5,8 @@
  *   OW.bewaar.nu()      meteen (belangrijk moment)
  *   OW.bewaar.init({rev, apparaat, bekend})   bij het opstarten; bekend = JSON van de stand zoals de server hem heeft
  *   OW.bewaar.stop()    niet meer opslaan (ander apparaat of tabblad)
+ *   OW.bewaar.lokaal(sleutel, waarde)  een voorkeur van dit apparaat in localStorage (waarde null: weg); de enige plek
+ *                       die localStorage schrijft (geluid, casino). Geeft false als de opslag uit of vol is.
  *   OW.bewaar.rev = n   (of OW.bewaar.zetRev(n, bekend)) de server schreef zelf de stand (bijvoorbeeld POST /api/persoon) en
  *                       gaf rev n; bekend = JSON van die stand. Geen klad, geen herstart; wat S verder anders heeft, gaat
  *                       bij de volgende later() mee.
@@ -122,6 +124,13 @@
     nu: verstuur,
     get rev() { return rev; },
     set rev(n) { zetRev(n); },
+    lokaal(sleutel, waarde) {
+      try {
+        if (waarde == null) w.localStorage.removeItem(sleutel);
+        else w.localStorage.setItem(sleutel, typeof waarde === 'string' ? waarde : JSON.stringify(waarde));
+        return true;
+      } catch (e) { return false; }
+    },
     zetRev,
     stop() { gestopt = true; clearTimeout(timer); timer = 0; },
     init(o) {

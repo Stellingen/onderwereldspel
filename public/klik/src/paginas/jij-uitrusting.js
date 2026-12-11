@@ -569,8 +569,8 @@
               <p class="uit-podium__uit" data-vak="uit-badge"></p></div>
             <div class="uit-slots uit-slots--rechts" data-vak="uit-rechts"></div>
           </section>
-          <div class="uit-som-vak" data-vak="uit-som"></div>
           <div class="uit-of-vak" data-vak="uit-of"></div></div>
+          <div class="uit-som-vak" data-vak="uit-som"></div>
           <div class="uit-zij" data-vak="uit-zij"></div>
           <div class="uit-hoofd">
             <div data-vak="uit-tabs"></div>

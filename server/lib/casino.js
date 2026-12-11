@@ -13,8 +13,11 @@
 // 3. Zaad: nonce + 1; de motor krijgt de stroom HMAC-SHA256(serverzaad, "klant_zaad:nonce:blok") vanaf blok 0, ook bij
 //    elke actie. Kleur: wie met zwart inzet wint zwart, wit wint wit; uit_wit = floor(uit × inzet_wit / inzet).
 //    Groeit de inzet (verdubbelen, splitsen, meespelen), dan in dezelfde verhouding.
-// 4. casino_speler_dag (ingezet, terug, verwacht verlies, punten, rondes, speeltijd) en tegoed bijwerken; COMMIT.
-//    Deadlock: db/tx.js probeert tot 3 keer opnieuw.
+// 4. casino_speler_dag (ingezet, terug, verwacht verlies, punten, rondes, speeltijd), casino_spel_dag (hetzelfde per spel,
+//    voor statistieken en uitdagingen) en tegoed bijwerken; COMMIT. Deadlock: db/tx.js probeert tot 3 keer opnieuw.
+// Grenzen (07 §7): 18+ op elke route; uit, pauze, speeltijd bij elke nieuwe ronde (ook gratis kraslot en rad); inzet per
+// ronde en verlies per dag bij elke ronde met geld en bij geld erbij in een lopende ronde (verdubbelen, splitsen). Een
+// lopende ronde afmaken kan altijd. Automatisch spelen is in de browser: elke ronde is een eigen verzoek met dezelfde controles.
 //
 // casino_ronde is het grootboek van het casino: tegoed = Σ grootboek + Σ (uit − inzet) per kleur (tegoed.afstem).
 // Niets wat de uitkomst van een lopende ronde bepaalt gaat naar de browser: het zicht komt uit de positieve lijst van de
@@ -60,6 +63,9 @@ const PAUZE = { '1u': UUR, '24u': DAG, '7d': 7 * DAG, '30d': 30 * DAG };
 const RUIMER_NA_MS = DAG;
 const FAVORIETEN_MAX = 6;
 const KLANT_ZAAD = /^[A-Za-z0-9_-]{4,32}$/;
+const UIT_MIN_MS = 7 * DAG;                   // casino voor altijd uit: weer aan via hulp, na minstens 7 dagen
+// fouten van een actie waarbij de browser de ronde zoals hij nu is terugkrijgt
+const GROEI_FOUTEN = new Set(['stap', 'actie', 'te_weinig', 'limiet', 'pauze', 'uit', 'dagverlies_vol']);
 const ULID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const BETAAL = ['auto', 'wit', 'zwart'];
@@ -73,6 +79,86 @@ const RTP_SOORT = {
   baccarat: { speler: 9876, bank: 9894, gelijk: 9516 }
 };
 const RTP = Object.fromEntries(D.SPELLEN.map(s => [s.id, s.rtp]));
+
+// ---------------------------------------------------------------- uitdagingen (07 §3.4, casino-extra)
+// Drie per speldag, voor iedereen dezelfde, uit deze lijst. Elke uitdaging speelt in één spel of beloont afwisseling; elke
+// inzet telt (ook de kleinste); verwacht hooguit 25 rondes; nooit een eis op winst, verlies, inzet of tijd, en niets wat om
+// hoger inzetten of langer doorspelen vraagt. Voortgang telt de server uit afgeronde gewone rondes (geen gratis rondes):
+//   spel zonder `als`: aantal rondes in dat spel vandaag (casino_spel_dag)
+//   spel met `als`:    rondes waarvoor ALS[als](ronde, eindtoestand) waar is (teller in casino_speler_dag.uitdagingen)
+//   mix:               aantal verschillende spellen vandaag (mix 'tafel': alleen de tafelspellen)
+// Beloning: 20 punten en een gratis kraslot van 0,02 U (zoals het rad), gelijk voor iedereen; geen extra prijs voor alle drie.
+const UITDAGINGEN = Object.freeze([
+  { id: 'rl-10', spel: 'roulette', tekst: 'Speel 10 rondes roulette', doel: 10 },
+  { id: 'rl-5', spel: 'roulette', tekst: 'Laat de bal 5 keer rollen', doel: 5 },
+  { id: 'bj-10', spel: 'blackjack', tekst: 'Speel 10 handen blackjack', doel: 10 },
+  { id: 'bj-5', spel: 'blackjack', tekst: 'Speel 5 handen blackjack', doel: 5 },
+  { id: 'hv-10', spel: 'hoogvlieger', tekst: 'Maak 10 vluchten bij Hoogvlieger', doel: 10 },
+  { id: 'hv-2x', spel: 'hoogvlieger', tekst: 'Stap 3 keer uit op 2× of hoger bij Hoogvlieger', doel: 3, als: 'x2' },
+  { id: 'mv-8', spel: 'mijnenveld', tekst: 'Speel 8 rondes Mijnenveld', doel: 8 },
+  { id: 'mv-4', spel: 'mijnenveld', tekst: 'Speel 4 rondes Mijnenveld', doel: 4 },
+  { id: 'ks-5', spel: 'kraslot', tekst: 'Kras 5 loten', doel: 5 },
+  { id: 'ks-10', spel: 'kraslot', tekst: 'Kras 10 loten', doel: 10 },
+  { id: 'sb-20', spel: 'suikerbaron', tekst: 'Draai 20 keer bij Suikerbaron', doel: 20 },
+  { id: 'sb-10', spel: 'suikerbaron', tekst: 'Draai 10 keer bij Suikerbaron', doel: 10 },
+  { id: 'vd-20', spel: 'visdief', tekst: 'Draai 20 keer bij Visdief', doel: 20 },
+  { id: 'vd-10', spel: 'visdief', tekst: 'Draai 10 keer bij Visdief', doel: 10 },
+  { id: 'dr-20', spel: 'draak', tekst: 'Draai 20 keer bij Gouden Draak', doel: 20 },
+  { id: 'dr-10', spel: 'draak', tekst: 'Draai 10 keer bij Gouden Draak', doel: 10 },
+  { id: 'he-8', spel: 'holdem', tekst: 'Speel 8 handen Hold’em', doel: 8 },
+  { id: 'he-4', spel: 'holdem', tekst: 'Speel 4 handen Hold’em', doel: 4 },
+  { id: 'vp-10', spel: 'videopoker', tekst: 'Speel 10 handen videopoker', doel: 10 },
+  { id: 'vp-5', spel: 'videopoker', tekst: 'Speel 5 handen videopoker', doel: 5 },
+  { id: 'bc-10', spel: 'baccarat', tekst: 'Speel 10 rondes baccarat', doel: 10 },
+  { id: 'bc-5', spel: 'baccarat', tekst: 'Speel 5 rondes baccarat', doel: 5 },
+  { id: 'mix-2', spel: null, tekst: 'Speel in 2 verschillende spellen', doel: 2, mix: true },
+  { id: 'mix-3', spel: null, tekst: 'Speel in 3 verschillende spellen', doel: 3, mix: true },
+  { id: 'mix-4', spel: null, tekst: 'Speel in 4 verschillende spellen', doel: 4, mix: true },
+  // aangevuld tot 30 (07 §3.4 noemt ±30): afwisseling, en dingen die je ziet gebeuren, los van je inzet of je winst
+  { id: 'mix-5', spel: null, tekst: 'Speel in 5 verschillende spellen', doel: 5, mix: true },
+  { id: 'mix-tafel', spel: null, tekst: 'Speel aan 3 verschillende tafels', doel: 3, mix: 'tafel' },
+  { id: 'mv-3v', spel: 'mijnenveld', tekst: 'Open 3 veilige vakjes in één ronde bij Mijnenveld', doel: 1, als: 'drieOpen' },
+  { id: 'bc-gelijk', spel: 'baccarat', tekst: 'Zie één keer gelijkspel bij baccarat', doel: 1, als: 'gelijk' },
+  { id: 'rl-rood', spel: 'roulette', tekst: 'Zie de bal 3 keer op rood vallen', doel: 3, als: 'rood' }
+].map(u => Object.freeze(u)));
+const UITDAGING_BELONING = Object.freeze({ punten: 20, kraslot: true, tekst: '20 punten en een gratis kraslot' });
+const TAFELS = new Set(['blackjack', 'roulette', 'holdem', 'videopoker', 'baccarat']);
+const ROOD = new Set(D.v1.roulette.rood);
+// voorwaarde per afgeronde ronde: row (met x en uit), t = eindtoestand van de motor
+const ALS = {
+  x2: row => row.x != null && row.x >= 2,
+  drieOpen: (row, t) => Array.isArray(t.open) && t.open.length >= 3,
+  gelijk: (row, t) => t.winnaar === 'gelijk',
+  rood: (row, t) => ROOD.has(t.getal)
+};
+// vaste keuze per speldag, voor iedereen gelijk: een getal uit de datum, dan een vaste volgorde; drie verschillende spellen
+// (afwisseling telt als één soort). Zelfde rekenwijze als kaart.js.
+function dagGetal(s) { let x = 2166136261; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x; }
+const KEUZE_CACHE = new Map();
+function kiesUitdagingen(dag) {
+  if (KEUZE_CACHE.has(dag)) return KEUZE_CACHE.get(dag);
+  const spellen = new Set(UITDAGINGEN.filter(u => u.spel).map(u => u.spel));
+  const kandidaten = UITDAGINGEN.filter(u => (u.spel ? true : spellen.size >= u.doel));
+  let z = dagGetal(dag) || 1;
+  const volgorde = kandidaten.map(u => { z = Math.imul(z ^ (z >>> 15), 2246822519) >>> 0; z ^= z >>> 13; return [z, u]; })
+    .sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const uit = [], gehad = new Set();
+  for (const u of volgorde) {
+    const k = u.spel || 'mix';
+    if (gehad.has(k)) continue;
+    gehad.add(k);
+    uit.push(u);
+    if (uit.length === 3) break;
+  }
+  if (KEUZE_CACHE.size > 64) KEUZE_CACHE.clear();
+  KEUZE_CACHE.set(dag, uit);
+  return uit;
+}
+// speldag (JJJJ-MM-DD) min n dagen
+function dagMin(dag, n) {
+  const [j, m, d] = dag.split('-').map(Number);
+  return new Date(Date.UTC(j, m - 1, d - n)).toISOString().slice(0, 10);
+}
 
 // ---------------------------------------------------------------- kleine hulp
 const fout = (status, code, tekst, extra) => new SpelFout(status, code, tekst, extra);
@@ -436,11 +522,58 @@ function maak({ db, sleutel, log }) {
   async function eisToegang(c, acc, t, nu) {
     eisLeeftijd(acc, nu);
     const sp = await speler(c, acc.id, true);
-    if (sp && sp.uit_sinds) throw fout(409, 'uit', 'Je hebt het casino uitgezet. Weer aanzetten kan via hulp.');
-    if (sp && sp.pauze_tot && ms(sp.pauze_tot) > nu) throw fout(409, 'pauze', 'Je casino is dicht tot het einde van je pauze.', { tot: ms(sp.pauze_tot) });
+    eisOpen(sp, nu);
     if (!sp || !sp.bevestigd_op) throw fout(409, 'bevestig', 'Lees eerst de uitleg bij de ingang van het casino.');
     if (t.rang < VANAF_RANG) throw fout(409, 'rang', 'Het casino gaat open vanaf Loopjongen.');
     return sp;
+  }
+  // casino uit of pauze: geen nieuwe ronde en geen geld erbij in een lopende ronde
+  function eisOpen(sp, nu) {
+    if (sp && sp.uit_sinds) throw fout(409, 'uit', 'Je hebt het casino uitgezet. Weer aanzetten kan via hulp.', { sinds: ms(sp.uit_sinds) });
+    if (sp && sp.pauze_tot && ms(sp.pauze_tot) > nu) throw fout(409, 'pauze', 'Je casino is dicht tot het einde van je pauze.', { tot: ms(sp.pauze_tot) });
+  }
+  /*
+   * Eigen grenzen en de harde grenzen van de dag (07 §5.3 en §7). g = grenzenNu, lim = limieten, dag = dagRij. o:
+   *   nieuw    een nieuwe ronde (ook gratis kraslot en rad): dagwinst (alleen met geld) en speeltijd
+   *   geld     er gaat geld in: inzet per ronde en verlies per dag
+   *   inzet    wat deze ronde in totaal hooguit kost (tegen de eigen grens per ronde)
+   *   verlies  wat er na dit verzoek in open rondes staat (die kan je nog verliezen), bovenop het netto verlies van vandaag
+   */
+  function eisGrenzen(g, lim, dag, o) {
+    const sv = lim.eigenVerliesStandaard;
+    if (o.geld) {
+      const eigenInzet = grensWaarde(g.lim, 'inzet', sv);
+      if (eigenInzet !== null && o.inzet > eigenInzet) {
+        throw fout(409, 'limiet', `Je eigen grens is ${euro(eigenInzet)} per ronde.`, { max: eigenInzet, grens: 'eigen' });
+      }
+      const netto = dag.uit - dag.ingezet;
+      if (o.nieuw && netto >= lim.dagWinst) throw fout(409, 'dagwinst_vol', 'Je hebt vandaag het meeste gewonnen wat kan. Morgen om 05:00 kun je weer spelen.', { grens: lim.dagWinst });
+      const verlies = -netto + o.verlies;
+      if (verlies > lim.dagVerlies) throw fout(409, 'dagverlies_vol', 'Je kunt vandaag niet meer verliezen. Morgen om 05:00 kun je weer spelen.', { grens: lim.dagVerlies });
+      const eigenVerlies = grensWaarde(g.lim, 'verlies', sv);
+      if (eigenVerlies !== null && verlies > eigenVerlies) {
+        throw fout(409, 'dagverlies_vol', `Je eigen verliesgrens is ${euro(eigenVerlies)} per dag.`, { grens: eigenVerlies, eigen: true });
+      }
+    }
+    if (o.nieuw) {
+      const eigenTijd = grensWaarde(g.lim, 'speeltijd', sv);
+      if (eigenTijd !== null && dag.speeltijd_s >= eigenTijd * 60) {
+        throw fout(409, 'speeltijd', 'Je speeltijd voor vandaag zit erop.', { grens: eigenTijd });
+      }
+    }
+  }
+  // Geld erbij in een lopende ronde (verdubbelen, splitsen): pauze, uit, inzet per ronde en verlies per dag gelden ook nu.
+  // Hold'em meespelen niet: dat geld moest bij de start al opzij staan en telde toen mee voor beide grenzen (07 §2.10).
+  // De ronde zelf afmaken (kaart, pas, uitstappen, uitbetalen) kan altijd.
+  async function eisGeldErbij(c, acc, t, row, tNieuw, nu) {
+    if (row.spel === 'holdem') return;
+    const sp = await speler(c, acc.id, true);
+    eisOpen(sp, nu);
+    const lim = limieten(acc, t.rang, nu);
+    const dag = await dagRij(c, acc.id, nu);
+    const ander = await q(c, `SELECT CAST(COALESCE(SUM(inzet), 0) AS CHAR) AS s FROM casino_ronde
+      WHERE account_id = ? AND open_slot = 1 AND ronde_id <> ?`, [acc.id, row.ronde_id]);
+    eisGrenzen(grenzenNu(sp || {}, nu), lim, dag, { geld: true, inzet: tNieuw.inzet, verlies: getal(ander[0].s) + tNieuw.inzet });
   }
 
   async function dagRij(c, accountId, nu) {
@@ -459,8 +592,19 @@ function maak({ db, sleutel, log }) {
     if (row.soort === 'gratis') {
       await q(c, `INSERT INTO casino_speler_dag (account_id, dag, gratis_uit) VALUES (?, ?, ?)
         ON DUPLICATE KEY UPDATE gratis_uit = gratis_uit + VALUES(gratis_uit)`, [row.account_id, dag, row.uit]);
+      await q(c, `INSERT INTO casino_spel_dag (account_id, dag, spel, gratis_rondes, gratis_uit) VALUES (?, ?, ?, 1, ?)
+        ON DUPLICATE KEY UPDATE gratis_rondes = gratis_rondes + 1, gratis_uit = gratis_uit + VALUES(gratis_uit)`,
+      [row.account_id, dag, row.spel, row.uit]);
       return;
     }
+    // per spel en speldag (statistieken, uitdagingen): zelfde transactie, zelfde bedragen als de ronde
+    await q(c, `INSERT INTO casino_spel_dag (account_id, dag, spel, rondes, ingezet_wit, ingezet_zwart, uit_wit, uit_zwart, verwacht_bp,
+        meer, grootste) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)
+      ON DUPLICATE KEY UPDATE rondes = rondes + 1, ingezet_wit = ingezet_wit + VALUES(ingezet_wit),
+        ingezet_zwart = ingezet_zwart + VALUES(ingezet_zwart), uit_wit = uit_wit + VALUES(uit_wit), uit_zwart = uit_zwart + VALUES(uit_zwart),
+        verwacht_bp = verwacht_bp + VALUES(verwacht_bp), meer = meer + VALUES(meer), grootste = GREATEST(grootste, VALUES(grootste))`,
+    [row.account_id, dag, row.spel, row.inzet_wit, row.inzet_zwart, row.uit_wit, row.uit_zwart, bp, row.uit > row.inzet ? 1 : 0,
+      Math.max(0, row.uit - row.inzet)]);
     await q(c, `INSERT INTO casino_speler_dag (account_id, dag, ingezet_wit, ingezet_zwart, uit_wit, uit_zwart, verwacht_bp,
         verwacht_verlies, rondes, speeltijd_s) VALUES (?, ?, ?, ?, ?, ?, ?, FLOOR(? / 10000), 1, ?)
       ON DUPLICATE KEY UPDATE ingezet_wit = ingezet_wit + VALUES(ingezet_wit), ingezet_zwart = ingezet_zwart + VALUES(ingezet_zwart),
@@ -511,6 +655,35 @@ function maak({ db, sleutel, log }) {
     // verwacht verlies alleen voor wat echt gespeeld is: Mijnenveld zonder open vakje telt niet (10 §5)
     const bp = row.spel === 'mijnenveld' && t.open && t.open.length === 0 && t.uit === t.inzet ? 0 : (extra.bp || 0);
     await dagBij(c, row, bp, nu, extra.speeltijdS || 0, extra.voor || null, extra.rang);
+    if (row.soort === 'gewoon') await uitdagingBij(c, row, t, nu);
+  }
+
+  // uitdagingen met een voorwaarde: teller in casino_speler_dag.uitdagingen ({id: n}); de rij is er al (dagBij)
+  async function uitdagingBij(c, row, t, nu) {
+    const dag = TIJD.dag(nu);
+    for (const u of kiesUitdagingen(dag)) {
+      if (u.spel !== row.spel || !u.als || !ALS[u.als](row, t)) continue;
+      const pad = '$."' + u.id + '"';
+      await q(c, `UPDATE casino_speler_dag SET uitdagingen = JSON_SET(COALESCE(uitdagingen, '{}'), ?,
+          COALESCE(JSON_EXTRACT(uitdagingen, ?), 0) + 1) WHERE account_id = ? AND dag = ?`, [pad, pad, row.account_id, dag]);
+    }
+  }
+
+  // stand van de uitdagingen van een speldag: [{id, spel, tekst, doel, stand, klaar, opgehaald}]
+  async function uitdagingStand(c, accountId, dag) {
+    const per = await q(c, 'SELECT spel, rondes FROM casino_spel_dag WHERE account_id = ? AND dag = ? AND rondes > 0', [accountId, dag]);
+    const d = await q(c, 'SELECT uitdagingen FROM casino_speler_dag WHERE account_id = ? AND dag = ?', [accountId, dag]);
+    const tel = (d.length && json(d[0].uitdagingen)) || {};
+    const op = new Set((await q(c, 'SELECT uitdaging FROM casino_uitdaging WHERE account_id = ? AND dag = ?', [accountId, dag])).map(r => r.uitdaging));
+    const rondes = new Map(per.map(r => [r.spel, Number(r.rondes)]));
+    return kiesUitdagingen(dag).map(u => {
+      let n;
+      if (u.mix) n = Array.from(rondes.keys()).filter(s => u.mix !== 'tafel' || TAFELS.has(s)).length;
+      else if (u.als) n = Number(tel[u.id]) || 0;
+      else n = rondes.get(u.spel) || 0;
+      const stand = Math.min(u.doel, n);
+      return { id: u.id, spel: u.spel, tekst: u.tekst, doel: u.doel, stand, klaar: stand >= u.doel, opgehaald: op.has(u.id) };
+    });
   }
 
   async function schrijfRij(c, row) {
@@ -546,6 +719,8 @@ function maak({ db, sleutel, log }) {
     }
     // de inzet groeide (verdubbelen, splitsen, meespelen): in dezelfde verhouding wit en zwart afschrijven
     const erbij = t.inzet - row.inzet;
+    // geld erbij in een lopende ronde is een nieuwe inzet: dezelfde grenzen als bij de start (alleen als de speler zelf kiest)
+    if (erbij > 0 && opties.eisGroei) await opties.eisGroei(row, t, erbij);
     if (erbij > 0) {
       const witNieuw = witDeel(t.inzet, row.inzet_wit, row.inzet);
       const dw = witNieuw - row.inzet_wit, dz = erbij - dw;
@@ -650,29 +825,15 @@ function maak({ db, sleutel, log }) {
         inz.motorKeuze = { waarde: gratisWaarde };
       }
 
-      // eigen grenzen, dagwinst en dagverlies (gratis rondes tellen niet mee)
+      // eigen grenzen, dagwinst en dagverlies (gratis rondes tellen niet mee voor geld, wel voor speeltijd)
       const g = grenzenNu(sp, nu);
-      const standaardVerlies = lim.eigenVerliesStandaard;
       const dag = await dagRij(c, acc.id, nu);
-      if (!inz.gratis) {
-        const eigenInzet = grensWaarde(g.lim, 'inzet', standaardVerlies);
-        if (eigenInzet !== null && inz.debet > eigenInzet) {
-          throw fout(409, 'limiet', `Je eigen grens is ${euro(eigenInzet)} per ronde.`, { max: eigenInzet, grens: 'eigen' });
-        }
-        const netto = dag.uit - dag.ingezet;
-        if (netto >= lim.dagWinst) throw fout(409, 'dagwinst_vol', 'Je hebt vandaag het meeste gewonnen wat kan. Morgen om 05:00 kun je weer spelen.', { grens: lim.dagWinst });
-        const openInzet = nogOpen.reduce((s, o) => s + o.inzet, 0);
-        const verlies = -netto + openInzet + inz.nodig;
-        if (verlies > lim.dagVerlies) throw fout(409, 'dagverlies_vol', 'Je kunt vandaag niet meer verliezen. Morgen om 05:00 kun je weer spelen.', { grens: lim.dagVerlies });
-        const eigenVerlies = grensWaarde(g.lim, 'verlies', standaardVerlies);
-        if (eigenVerlies !== null && verlies > eigenVerlies) {
-          throw fout(409, 'dagverlies_vol', `Je eigen verliesgrens is ${euro(eigenVerlies)} per dag.`, { grens: eigenVerlies, eigen: true });
-        }
-        const eigenTijd = grensWaarde(g.lim, 'speeltijd', standaardVerlies);
-        if (eigenTijd !== null && dag.speeltijd_s >= eigenTijd * 60) {
-          throw fout(409, 'speeltijd', 'Je speeltijd voor vandaag zit erop.', { grens: eigenTijd });
-        }
-      }
+      eisGrenzen(g, lim, dag, inz.gratis ? { nieuw: true } : {
+        nieuw: true, geld: true,
+        // inzet per ronde: wat deze ronde hooguit kost (Hold'em: ante plus meespelen, dat bij de start al opzij moet staan)
+        inzet: Math.max(inz.debet, inz.nodig),
+        verlies: nogOpen.reduce((s, o) => s + o.inzet, 0) + inz.nodig
+      });
 
       // de rem: van start tot start (07 §2; casino-data LIMIETEN.minRondeMs)
       const tempo = json(sp.tempo) || {};
@@ -799,10 +960,11 @@ function maak({ db, sleutel, log }) {
         throw fout(409, 'stap', 'Deze ronde is al verder gespeeld.', { ronde: await maakRonde(c, row, saldo, nu) });
       }
       const a = motorActie(row, b, nu);
+      const eisGroei = (r, tNieuw) => eisGeldErbij(c, acc, t, r, tNieuw, nu);
       try {
-        await speel(c, row, saldo, a, nu, { h, rang: t.rang });
+        await speel(c, row, saldo, a, nu, { h, rang: t.rang, eisGroei });
       } catch (e) {
-        if (e instanceof SpelFout && (e.code === 'stap' || e.code === 'actie' || e.code === 'te_weinig')) {
+        if (e instanceof SpelFout && GROEI_FOUTEN.has(e.code)) {
           e.extra = Object.assign({}, e.extra, { ronde: await maakRonde(c, await leesRonde(c, acc.id, id, false) || row, saldo, nu) });
         }
         throw e;
@@ -929,8 +1091,13 @@ function maak({ db, sleutel, log }) {
       const lim = limieten(acc, t.rang, nu);
       const dag = await dagRij(c, acc.id, nu);
       const standaardVerlies = D.limieten(t.rang, 'gratis').eigenVerliesStandaard;
+      const uitSinds = sp.uit_sinds ? ms(sp.uit_sinds) : null;
       return {
         bevestigd: !!sp.bevestigd_op, pauze_tot: sp.pauze_tot && ms(sp.pauze_tot) > nu ? ms(sp.pauze_tot) : null, uit: !!sp.uit_sinds,
+        // casino uit: sinds wanneer, en vanaf wanneer weer aanzetten via hulp kan; bedenktijd van ruimere grenzen en van uit
+        uit_sinds: uitSinds, weer_aan_vanaf: uitSinds == null ? null : uitSinds + UIT_MIN_MS,
+        bedenktijd: { ruimer_ms: RUIMER_NA_MS, uit_ms: UIT_MIN_MS },
+        uitdagingen: await uitdagingStand(c, acc.id, TIJD.dag(nu)),
         rang: t.rang, open: t.rang >= VANAF_RANG, lid: tierNu(acc, nu), limieten: lim, grenzen: grenzenVoorBrowser(g, standaardVerlies),
         punten: Number(sp.punten), kaart: Number(sp.kaart), stempels: Number(sp.stempels), favorieten: json(sp.favorieten) || [],
         rad: { vandaag: !!sp.rad_dag && TIJD.dag(nu) === dagTekst(sp.rad_dag) }, gratis_kras: (json(sp.gratis_kras) || []).length,
@@ -1044,6 +1211,8 @@ function maak({ db, sleutel, log }) {
       const sp = await eisToegang(c, acc, t, nu);
       const vandaag = TIJD.dag(nu);
       if (sp.rad_dag && dagTekst(sp.rad_dag) === vandaag) throw fout(409, 'rad_al', 'Je hebt vandaag al gedraaid. Morgen om 05:00 weer.');
+      // ook het rad is spelen: na je speeltijd is het casino dicht tot 05:00
+      eisGrenzen(grenzenNu(sp, nu), limieten(acc, t.rang, nu), await dagRij(c, acc.id, nu), { nieuw: true });
       const z = await zaden(c, acc.id, nu);
       const nonce = z.actief.nonce + 1;
       await q(c, 'UPDATE casino_zaad SET nonce = ? WHERE id = ?', [nonce, z.actief.id]);
@@ -1053,8 +1222,12 @@ function maak({ db, sleutel, log }) {
       const mt = M.start(stroom(hex, z.actief.klant_zaad, nonce), params('rad', 1), 0, { U });
       const kras = json(sp.gratis_kras) || [];
       if (mt.kraslot) kras.push(mt.kraslot);
-      await q(c, 'UPDATE casino_speler SET rad_dag = ?, stempels = stempels % 7 + 1, gratis_kras = ? WHERE account_id = ?',
-        [vandaag, JSON.stringify(kras), acc.id]);
+      // stempelkaart: elke draai een stempel, de zevende geeft een gratis kraslot (0,02 U, zoals het kraslot op het rad)
+      const R = params('rad', 1);
+      const stempel = Number(sp.stempels) % R.stempels + 1;
+      if (stempel === R.stempels) kras.push(Math.floor(U * R.kraslot / 1000));
+      await q(c, 'UPDATE casino_speler SET rad_dag = ?, stempels = ?, gratis_kras = ? WHERE account_id = ?',
+        [vandaag, stempel, JSON.stringify(kras), acc.id]);
       const row = {
         account_id: acc.id, ronde_id: id, spel: 'rad', motor: 1, zaad_id: z.actief.id, nonce, verzoek_hash: hash, soort: 'gratis',
         inzet: 0, inzet_wit: 0, inzet_zwart: 0, uit: 0, uit_wit: 0, uit_zwart: 0, x: null, keuze: { in: 0, k: { U }, bp: 0 },
@@ -1068,6 +1241,108 @@ function maak({ db, sleutel, log }) {
       [acc.id, id, z.actief.id, nonce, hash, row.uit, row.uit_wit, JSON.stringify(row.keuze), row.eind, row.antwoord, row.saldo_wit_na,
         row.saldo_zwart_na, new Date(nu), new Date(nu)]);
       return { ronde: await maakRonde(c, row, saldo, nu, { id: z.actief.id, hash: z.actief.zaad_hash, klant_zaad: z.actief.klant_zaad }), herhaald: false };
+    });
+  }
+
+  // ------------------------------------------------ statistieken (07 §3.5)
+  /*
+   * GET /stats: uit de dagtabellen (casino_speler_dag per dag, casino_spel_dag per spel en dag), niet uit de rondes; die gaan na
+   * 30 dagen weg. Alleen afgeronde rondes; gratis rondes (rad, gratis kraslot) staan apart en tellen niet mee in het netto.
+   *   { dag, dagen: [{dag, ingezet, terug, netto, rondes, speeltijd_s, verwacht_verlies, gratis_uit}],
+   *     spellen: [{spel, rondes, ingezet, terug, netto, meer, grootste, verwacht_verlies, gratis_uit}]   (alles),
+   *     perioden: { vandaag | 7 | 30 | alles: { van, totaal: {ingezet, terug, netto, rondes, meer, grootste, verwacht_verlies,
+   *                 gratis_uit, speeltijd_s}, spellen: [...] } } }
+   */
+  async function stats(acc, nu) {
+    eisLeeftijd(acc, nu);
+    const vandaag = TIJD.dag(nu);
+    const n = x => getal(x == null ? 0 : x);
+    const dagRijen = await db.q(`SELECT dag, CAST(ingezet_wit + ingezet_zwart AS CHAR) AS ingezet, CAST(uit_wit + uit_zwart AS CHAR) AS terug,
+      rondes, speeltijd_s, CAST(verwacht_bp AS CHAR) AS bp, CAST(gratis_uit AS CHAR) AS gratis FROM casino_speler_dag WHERE account_id = ? ORDER BY dag`, [acc.id]);
+    const spelRijen = await db.q(`SELECT dag, spel, rondes, CAST(ingezet_wit + ingezet_zwart AS CHAR) AS ingezet, CAST(uit_wit + uit_zwart AS CHAR) AS terug,
+      CAST(verwacht_bp AS CHAR) AS bp, meer, CAST(grootste AS CHAR) AS grootste, gratis_rondes, CAST(gratis_uit AS CHAR) AS gratis
+      FROM casino_spel_dag WHERE account_id = ?`, [acc.id]);
+    const dagen = dagRijen.map(r => ({
+      dag: dagTekst(r.dag), ingezet: n(r.ingezet), terug: n(r.terug), netto: n(r.terug) - n(r.ingezet), rondes: Number(r.rondes),
+      speeltijd_s: Number(r.speeltijd_s), verwacht_verlies: Math.floor(n(r.bp) / 10000), gratis_uit: n(r.gratis)
+    })).filter(d => d.rondes || d.gratis_uit || d.speeltijd_s);
+    const per = spelRijen.map(r => ({ dag: dagTekst(r.dag), spel: r.spel, rondes: Number(r.rondes), ingezet: n(r.ingezet), terug: n(r.terug),
+      bp: n(r.bp), meer: Number(r.meer), grootste: n(r.grootste), gratis_uit: n(r.gratis) }));
+    const PERIODES = { vandaag: vandaag, 7: dagMin(vandaag, 6), 30: dagMin(vandaag, 29), alles: null };
+    const perioden = {};
+    for (const [naam, van] of Object.entries(PERIODES)) {
+      const binnen = d => van === null || (d >= van && d <= vandaag);
+      const spellen = new Map();
+      for (const r of per) {
+        if (!binnen(r.dag)) continue;
+        let s = spellen.get(r.spel);
+        if (!s) spellen.set(r.spel, s = { spel: r.spel, rondes: 0, ingezet: 0, terug: 0, netto: 0, meer: 0, grootste: 0, bp: 0, gratis_uit: 0 });
+        s.rondes += r.rondes; s.ingezet += r.ingezet; s.terug += r.terug; s.meer += r.meer; s.bp += r.bp; s.gratis_uit += r.gratis_uit;
+        s.grootste = Math.max(s.grootste, r.grootste);
+      }
+      const lijst = Array.from(spellen.values()).map(s => {
+        s.netto = s.terug - s.ingezet; s.verwacht_verlies = Math.floor(s.bp / 10000); delete s.bp; return s;
+      }).sort((a, b) => b.rondes - a.rondes || (a.spel < b.spel ? -1 : 1));
+      const som = k => lijst.reduce((x, s) => x + s[k], 0);
+      const bp = per.filter(r => binnen(r.dag)).reduce((x, r) => x + r.bp, 0);
+      perioden[naam] = {
+        van,
+        totaal: { ingezet: som('ingezet'), terug: som('terug'), netto: som('netto'), rondes: som('rondes'), meer: som('meer'),
+          grootste: lijst.reduce((x, s) => Math.max(x, s.grootste), 0), verwacht_verlies: Math.floor(bp / 10000), gratis_uit: som('gratis_uit'),
+          speeltijd_s: dagen.filter(d => binnen(d.dag)).reduce((x, d) => x + d.speeltijd_s, 0) },
+        spellen: lijst
+      };
+    }
+    return { dag: vandaag, dagen, spellen: perioden.alles.spellen, perioden };
+  }
+
+  // ------------------------------------------------ uitdagingen (07 §3.4)
+  async function uitdagingen(acc, nu) {
+    eisLeeftijd(acc, nu);
+    const dag = TIJD.dag(nu);
+    const lijst = await uitdagingStand(pool, acc.id, dag);
+    return { dag, lijst, beloning: UITDAGING_BELONING, alle: UITDAGINGEN.map(u => ({ id: u.id, spel: u.spel, tekst: u.tekst, doel: u.doel, mix: u.mix || false })) };
+  }
+
+  /*
+   * POST /uitdaging {id, dag?}: de beloning van een gehaalde uitdaging ophalen. Eén keer per account, speldag en uitdaging
+   * (sleutel van casino_uitdaging); nog een keer geeft hetzelfde antwoord met herhaald: true. Beloning gelijk voor iedereen:
+   * 20 punten (kaart, niet de 30 uit spelen) en een gratis kraslot van 0,02 U van je rang (zoals het rad). Dat kraslot is
+   * later een gratis ronde in casino_ronde (wit), het grootboek van het casino. dag: vandaag, of gisteren (net na 05:00).
+   */
+  async function uitdaging(acc, b, nu) {
+    eisLeeftijd(acc, nu);
+    b = b || {};
+    const vandaag = TIJD.dag(nu);
+    const dag = b.dag == null ? vandaag : b.dag;
+    if (typeof b.id !== 'string' || !UITDAGINGEN.some(u => u.id === b.id)) throw fout(400, 'uitdaging', 'Die uitdaging bestaat niet.');
+    if (dag !== vandaag && dag !== dagMin(vandaag, 1)) throw fout(409, 'voorbij', 'Deze uitdaging is voorbij.');
+    await zorgSpeler(acc.id);
+    return metSlot(acc.id, nu, async (c, t) => {
+      const al = await q(c, 'SELECT punten, kraslot FROM casino_uitdaging WHERE account_id = ? AND dag = ? AND uitdaging = ?', [acc.id, dag, b.id]);
+      const sp = await speler(c, acc.id, true);
+      const antwoord = async (punten, kraslot, herhaald) => ({
+        id: b.id, dag, punten, kraslot, herhaald, beloning: UITDAGING_BELONING,
+        speler: { punten: Number(sp.punten), kaart: Number(sp.kaart), gratis_kras: (json(sp.gratis_kras) || []).length },
+        uitdagingen: await uitdagingStand(c, acc.id, dag)
+      });
+      if (al.length) return antwoord(Number(al[0].punten), getal(al[0].kraslot), true);
+      if (sp.uit_sinds) throw fout(409, 'uit', 'Je hebt het casino uitgezet. Weer aanzetten kan via hulp.');
+      const u = (await uitdagingStand(c, acc.id, dag)).find(x => x.id === b.id);
+      if (!u) throw fout(409, 'niet_vandaag', 'Die uitdaging staat vandaag niet open.');
+      if (!u.klaar) throw fout(409, 'niet_klaar', `Je bent er nog niet: ${u.stand} van ${u.doel}.`, { stand: u.stand, doel: u.doel });
+      const U = Math.floor(E.U(Math.max(t.rang, VANAF_RANG)));
+      const kraslot = Math.floor(U * params('rad', 1).kraslot / 1000);
+      const punten = UITDAGING_BELONING.punten;
+      await q(c, 'INSERT INTO casino_uitdaging (account_id, dag, uitdaging, punten, kraslot, t) VALUES (?, ?, ?, ?, ?, ?)',
+        [acc.id, dag, b.id, punten, kraslot, new Date(nu)]);
+      const p = Number(sp.punten) + punten;
+      let kaart = 0;
+      for (let i = 0; i < KAART_GRENZEN.length; i++) if (p >= KAART_GRENZEN[i]) kaart = i;
+      const kras = (json(sp.gratis_kras) || []).concat(kraslot > 0 ? [kraslot] : []);
+      await q(c, 'UPDATE casino_speler SET punten = ?, kaart = ?, gratis_kras = ? WHERE account_id = ?', [p, kaart, JSON.stringify(kras), acc.id]);
+      sp.punten = p; sp.kaart = kaart; sp.gratis_kras = kras;
+      return antwoord(punten, kraslot, false);
     });
   }
 
@@ -1123,7 +1398,8 @@ function maak({ db, sleutel, log }) {
   return {
     ronde, actie, haal, wachtTot, openRondes, gezien, geschiedenis, controle, zaadLees, zaadWissel,
     speler: spelerOverzicht, bevestig, zetGrenzen, pauze, zetUit, favoriet, rad, afsluiten, eisLeeftijd,
-    limieten: (acc, rang, nu) => limieten(acc, rang, nu)
+    limieten: (acc, rang, nu) => limieten(acc, rang, nu),
+    stats, uitdagingen, uitdaging
   };
 }
 
@@ -1136,5 +1412,6 @@ function dagTekst(d) {
 module.exports = {
   maak, eisLeeftijd, SPELLEN, ULID, ulidTijd, bepaalInzet, verdeel, witDeel, eindVan, tierNu, snelBron, stroom, versleutel, ontsleutel,
   hvMoment, hvKlaar, hvUit, tijdVan, xOp, strenger, grenzenNu, RTP_SOORT, VERLOPEN_MS, HV_START_MS, motorNaam,
+  UITDAGINGEN, UITDAGING_BELONING, kiesUitdagingen, dagMin, UIT_MIN_MS,
   TEKST: { euro }
 };

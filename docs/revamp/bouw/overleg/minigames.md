@@ -241,3 +241,84 @@ Jullie tekenbestanden blijven zoals ze zijn; `Persoon.sprites`/`spritesNu` en de
   doorkomst meteen zien.
 - Personen: alleen `tk.persoon.teken` en `Persoon.spritesNu` in `voorbereid` (koper, bewaker). Geen tokens gemist.
 - Let op voor de testkleur mint: donkergroene vlakken (bladeren) rond je personage tellen in de pixeltoets mee; ik gebruik olijf.
+
+---
+
+## 11/12 dec, M2-MG groep 5 (ontsnappen, bajeswerk 4, verhoor, oefenen, opdracht, slag): plan, afspraken en aanhaken
+
+Eigenaar van `gedeeld/mg/{ontsnap,bajeswerk,verhoor,oefen,opdracht,slag}.js`, `public/klik/src/mg/teken/` met dezelfde namen en
+`tests/speel/mg/{ontsnap,bajeswerk,verhoor,oefen,opdracht,slag}.test.js` plus `tests/speel/mg/mg-groep5-hulp.js` (bots en vaste
+proeven). Niets veranderd aan `mg-*.js`, `tabel.js`, `mg-klus-hulp.js`, servers of pagina's.
+
+**Tabel.** Geen eigen rijen (de tabel is van de teammanager); elk spel leent de stand van een spel van dezelfde soort:
+
+| id | spel | stand | rondes | toneel |
+|---|---|---|---|---|
+| `ontsnap` | Ontsnappen: ren als de bewaker wegkijkt | `grab` (reactie) | 5 tot 7 | hal met galerij, zaklamp, schuilplekken, uitgang |
+| `opdracht` | Opdracht: druk als de schijf in het kruis staat | `sneak` (timing) | 5 tot 7 | dak bij nacht, schietschijf op een rail aan de overkant |
+| `oefen` | Oefenen: sla als de ring om het kussen sluit | `sneak` (timing) | 5 tot 7 | boksschool, trainer met stootkussen, gemiddelde in ms |
+| `verhoor` | Verhoor: kies het antwoord dat klopt met je verhaal | `call` (keuze 3) | 3 | verhoorkamer met lamp, kaartje met je verhaal, hartslag |
+| `bajes-was` | Wasserij: oranje links, wit rechts | `sort` (keuze 2) | 8 op rang 0 | wasserij, band, twee manden |
+| `bajes-keuken` | Keuken: schep op als het bord onder de lepel staat | `deal` (timing) | 5 op rang 0 | keuken, aanrecht, pollepel |
+| `bajes-werk` | Werkplaats: druk als de stempel de plaat raakt | `saw` (ritme) | 10 op rang 0 | pers met nummerborden |
+| `bajes-boek` | Bibliotheek: onthoud het vak van elk boek | `memory` (keuze 3) | 3 op rang 0 | kar met boeken, kasten A tot H |
+| `slag` | Slag en duel: druk zodra de lamp groen wordt | `lock` op rang 0 (6 rondes) | 6 | plein, twee families tegenover elkaar, seinlamp |
+
+Bajeswerk speelt op rang 0 (`rangKlus: 0`): een klusje in de cel groeit niet mee; op rang 19 zou de wasserij ±19 s duren.
+Verhoor gebruikt `call` en niet `talk`: met `talk` duurt het op rang 19 voor de gewone speler 18,7 s.
+
+**Aanhaken (de integrator; per spel de regel in de pagina en wat de route moet doen).** De uitslag `u` is die van het
+raamwerk (`s, duur_ms, treffers, missers, fouten, precies, voorServer.invoer`). De server rekent `s` na met
+`MG.controleer(<stand>, u, MG.stand(<stand>, mg))` uit `gedeeld/mg/tabel.js`, net als `routes/huurmoord.js` doet.
+
+1. **Opdracht** (`paginas/straat-huurmoord.js` r. 56, 111, 169, 256 en 263; `routes/huurmoord.js` CONTRACTEN):
+   - pagina: overal waar `heeftSpel(c.spel)` en `w.MG.speel(start.spel, …)` staan, het spel-id vertalen:
+     `const mgId = s => (s === 'sneak' ? 'opdracht' : s);` → `heeftSpel(mgId(c.spel))` en `w.MG.speel(mgId(start.spel), Object.assign({}, start.mg || {}, { zaad: start.zaad, ticket: start.ticket, mg: start.spel, naAfloop }))`
+     (de rest blijft; `mg: start.spel` = `sneak` is de stand waarmee de server naspeelt).
+   - route: wie alle contracten het opdrachtspel wil geven, zet in `CONTRACTEN` het spel op `'sneak'` (nu c01, c05, c09).
+2. **Slag en duel** (`paginas/jij-familie.js`, knoppen Slag en Duel; `routes/familie.js` bestaat al):
+   ```js
+   const r = await OW.api.post('/api/familie/slag/start', {});          // duel: '/api/familie/duel/start', r.duel
+   const s = r.slag;                                                      // {zaad, marge, rondes, …}; duel: r.duel met teVerslaan
+   await MG.speel('slag', { zaad: s.zaad, marge: s.marge, teVerslaan: s.teVerslaan, naAfloop: async () => {
+     const tikken = MG.huidig.staat().tikken;                             // 6 tijden in ms na het begin van elke ronde (null = niet gedrukt)
+     const a = await OW.api.post('/api/familie/slag/eind', { tikken });  // duel: '/api/familie/duel/eind'
+     return a.uitslag.uitslag === 'winst' ? `Gewonnen: ${a.uitslag.punten} punten` : …;
+   } });
+   ```
+   De server speelt na met `FAM.speelNa(zaad, tikken, marge)`; het spel gebruikt dezelfde regels (test: 60 zaden gelijk).
+   `MG.speel('slag', …)` zonder rang-opties (de stand `lock` op rang 0 geeft precies 6 rondes).
+3. **Oefenen** (`paginas/jij-trainen.js`, een knop Oefenen bij de training, geen server):
+   `MG.speel('oefen', { oefen: true, naAfloop: () => OW.mg.oefen.verslag(MG.huidig.staat().gemiddeld) })`
+   ("Gemiddeld 18 ms te laat."). Telt nergens mee.
+4. **Ontsnappen** (`paginas/bajes.js`, rij Ontsnappen; route ontbreekt nog in `routes/justitie.js`): een ticket zoals huurmoord:
+   `POST /api/justitie/ontsnap/start` → `{ticket, zaad, spel: 'grab', mg: {rangKlus: <rang>}}`, dan
+   `MG.speel('ontsnap', Object.assign({}, start.mg, { zaad: start.zaad, ticket: start.ticket, mg: 'grab', naAfloop }))` met in
+   naAfloop `POST /api/justitie/ontsnap/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer}`.
+   Server: één poging per straf, kans = 35 + 0,6 × behendigheid + 30 × (s − 0,5) (01 §7.4: ±15); gelukt vrij en hitte ≥ 60,
+   mislukt +50% resterende straf en hitte +20.
+5. **Bajeswerk** (`paginas/bajes.js`, rij Werken in je cel; route ontbreekt): `POST /api/justitie/bajeswerk/start {variant}` →
+   ticket met zaad; `MG.speel('bajes-' + variant, { zaad, ticket, rangKlus: 0, mg: <stand>, naAfloop })` met
+   stand = `OW.mg.bajeswerk.VARIANTEN[variant].tabel` (`was` sort, `keuken` deal, `werk` saw, `boek` memory);
+   `POST /api/justitie/bajeswerk/einde {ticket, s, …}`. Server (01 §7.3): s ≥ 0,5 geeft −2 min straf en `2 × W(r)` wit.
+6. **Verhoor** (`paginas/bajes.js` of het politiebureau, rij Verhoor; route ontbreekt):
+   `MG.speel('verhoor', { zaad, ticket, mg: 'call', naAfloop })`; de server rekent met de stand `call`.
+
+**Vragen aan de groepseigenaar.**
+- **Slag te zwaar voor de gewone speler** (regel van `gedeeld/data/families.js`, niet van mij): de tegenpartij reageert in
+  200 tot 380 ms (`rondes()`), de gewone speler van het spelersmodel in 360 ± 80 ms. Gemeten met de echte logica (bot mens,
+  toets, marge 0): gemiddeld s ≈ 0,2 en zelden winst; met marge +80 beter. Voorstel: `tegen: 300 + r() × 200` in `rondes()`,
+  of de marge ruimer. Beslis dit vóór de oorlog live gaat; de test logt de getallen.
+- Wasserij (twee keuzes, stand `sort`): blind gokken wint ±10% van de spellen (gemiddeld s 0,12, onder Overslaan 0,3). Dat
+  is de score van de tabel, net als bij Keuren.
+- Eigen rijen in de tabel (`ontsnap`, `opdracht`, `oefen`, `verhoor`, `bajes-*`, `slag`) zodra die weer open is: dan verandert
+  alleen `tabel` in de logica.
+
+**12 dec, M3-10/M3-11 afgerond.** `tests/speel/mg/eigen-persoon.test.js` leest elk tekenbestand (ook carjack- en bajes-varianten) en
+eist dat `gedeeld/mg/persoon-in-spel.js` dezelfde `persoon.rijen` en `hoogte` heeft. **Verander je die, pas dan ook de tabel aan.**
+Elk spel haalde de pixeltest (h12, platina, #00ff7f in beeld, 0 oude huidkleur, niets gebouwd, 0 SVG en 0 decode tijdens het spelen).
+- Vraag aan carjack (groep 4): in `carjack-tik` sta jij pas na twee keer raak in beeld; zet jou ook eerder zichtbaar (in je auto),
+  dan haalt ook die variant de pixeltest (nu als todo gemarkeerd).
+- Vraag aan de eigenaar van `straat-klussen.js`: `OW.Persoon.vooraf && OW.Persoon.vooraf(k.spel)` in `openBlad`; tot dan doet een
+  tik op een klusrij het (getest). Het blad komt dan uit de opslag (geheugen of IndexedDB) bij het openen van het spel.
+- Nieuwe rijen staan klaar voor wie ze wil: `sluipen`, `bukken`, `grijpen`, `springen`, `vallen`, `juichen`, `balen`, `borst:<stemming>`.

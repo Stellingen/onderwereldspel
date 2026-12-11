@@ -13,9 +13,11 @@
  * Inmiddels in de code: de tankgroei, de pot Uitgerust en de opkikkers (gedeeld/bronnen.js), vakmanschap en training
  * (gedeeld/regels/vaardigheid.js). Die blokken lezen hun getallen daar; ze staan nog in BUITEN_REGELS zodat
  * `alleenRegels` hetzelfde blijft betekenen als in M1-04 (het model zonder deze uitbreidingen).
- * Bank, beleggen, zaken, panden, markt, witwassen en belasting (mijlpaal M2) zitten er niet in: in M1 is er geen passieve
- * bron, en zwart en wit zijn één pot. Ook niet in het model: kleding (M3), uitrusting uit de winkel, familiebonus,
- * achtergrond, controles bij sterren, ontsnappen, FIOD en de stad.
+ * Zonder spelerstype (de stijlen van M1-04) rekent het model alleen met klussen: geen passieve bron, zwart en wit één pot.
+ * Met een spelerstype (`opt.type`, M2-25) haakt scripts/sim/bronnen.js aan: baantjes, dealen, auto's, opdrachten,
+ * dagdoelen en reeks, contracten, seizoen, familie, zaken en panden, witwassen, bank en beurs, kleding, achtergrond,
+ * woning, casino en belasting, met zwart (sp.geld) en wit (sp.eco.wit) apart. Nog niet in het model: uitrusting uit de
+ * winkel (wapens), de familiebonus op kans en buit, controles bij sterren, ontsnappen, FIOD en de stad.
  *
  * Tijd in seconden sinds registreren. De speler registreert om 08:00 (klok van de dag: `t + 8 uur`); dag 1 is die dag.
  * Bedragen in cent.
@@ -31,6 +33,9 @@ const M = require(path.join(REGELS, 'misdaden.js'));
 const K = require(path.join(REGELS, 'kans.js'));
 const V = require(path.join(REGELS, 'vaardigheid.js'));
 const BR = require(path.join(__dirname, '..', '..', 'gedeeld', 'bronnen.js'));
+// De laag met alle andere bronnen (M2-25), alleen geladen voor spelers met een `type` (hij laadt de getallen van de routes).
+let BRON_ = null;
+const BRON = () => BRON_ || (BRON_ = require('./bronnen.js'));
 
 const MIN = T.MIN, UUR = T.UUR, DAG = T.DAG;
 const START_KLOK = 8 * UUR;           // registreren om 08:00 (keuze van de bot, niet van het spel)
@@ -175,9 +180,12 @@ function nieuweSpeler(opt) {
     }
   };
   const B = opt.alleenRegels ? null : BUITEN_REGELS;
+  const type = opt.type ? BRON().TYPES[opt.type] : null;
+  if (opt.type && !type) throw new Error('onbekend spelerstype: ' + opt.type);
   const sp = {
     tier, u, B, vals: opt.vals || {},
-    ritme: RITMES[opt.ritme], speler: SPELERS[opt.spel], keuze: opt.keuze || 'geld',
+    ritme: type ? { uren: type.uren, opkikkers: type.opkikkers, duur: type.duur } : RITMES[opt.ritme],
+    speler: SPELERS[type ? type.spel : opt.spel], keuze: opt.keuze || 'geld',
     t: 0, xp: 0, rang: 0, stap: 1,
     e: LID.basistank[tier], pot: 0,
     hitte: 0, hp: 100, celTot: 0, vastTot: 0, misOpRij: 0, klusNr: 0,
@@ -197,18 +205,20 @@ function nieuweSpeler(opt) {
       energieKlus: 0, energieOpk: 0, energieGevangen: 0, energieWeg: 0,
       xpKlus: 0, xpBuiten: 0, xpBuitenRuw: 0,
       buit: 0, inleg: 0, boete: 0, opkikkers: 0, training: 0, passief: 0,
-      buitNorm: 0, energieNorm: 0, trainingNiveaus: 0, fouten: []
+      buitNorm: 0, energieNorm: 0, trainingNiveaus: 0, speelSec: 0, xpOpdracht: 0, fouten: []
     },
     // per speldag: [netto actief, passief, energie klussen]
     dagen: []
   };
   sp.rangT[0] = 0;
+  if (type) sp.eco = BRON().maak(sp, type);
   return sp;
 }
 
 function tank(sp) {
   let t = LID.basistank[sp.tier];
   if (sp.B) t += Math.min(sp.B.tank.perRangMax, sp.rang) * sp.B.tank.perRang + sp.B.tank.perConditie * sp.niveau.conditie;
+  if (sp.eco) t += BRON().extraTank(sp);
   return t;
 }
 function potMax(sp) { return sp.B ? BR.potMax(tank(sp)) : 0; }
@@ -220,7 +230,7 @@ function potAf(sp, en) {
 }
 
 function regenPerSec(sp) {
-  return LID.energiePerUur[sp.tier] / UUR;
+  return LID.energiePerUur[sp.tier] / UUR * (sp.eco ? BRON().regenFactor(sp) : 1);
 }
 
 // Aanvulling over [a, b) zonder grens binnen het stuk: beginnersdag en cel staan in TIMERS.energie.
@@ -270,8 +280,8 @@ function stapTijd(sp, t) {
     sp.pot += inPot;
     sp.tel.energieWeg += over - inPot;
   } else sp.e += erbij;
-  sp.hitte = Math.max(0, sp.hitte - dt / T.duur('hitte', sp.tier));
-  sp.hp = Math.min(100, sp.hp + dt / T.duur('gezondheid', sp.tier));
+  sp.hitte = Math.max(0, sp.hitte - dt / (sp.duurHitte || (sp.duurHitte = T.duur('hitte', sp.tier))));
+  sp.hp = Math.min(100, sp.hp + dt / (sp.duurHp || (sp.duurHp = T.duur('gezondheid', sp.tier))));
   sp.t = t;
 }
 
@@ -371,7 +381,7 @@ function invoer(sp, k, i, extra) {
     klus: k, rang: sp.rang, stap: sp.stap, sterren: sterrenVan(sp, i),
     training: trainingBonus(sp, k.soort), misOpRij: sp.misOpRij, hitte: sp.hitte, gezondheid: sp.hp,
     klusNr: sp.klusNr + 1
-  }, extra);
+  }, sp.eco ? BRON().klusInvoer(sp, k) : null, extra);
 }
 
 // De kandidaten op volgorde van verwachte opbrengst per energie (zoals de speler ze op het overzicht ziet).
@@ -425,13 +435,15 @@ function speelKlus(sp, c) {
   const ok = u.een() * 100 < kansNu;
   let netto = -vooraf;
   let wacht = T.duur('klusWacht', sp.tier, { klus: k });
+  if (sp.eco) wacht *= BRON().wachtFactor(sp);
 
-  let xp = K.xp({ klus: k, s, overslaan, gelukt: ok, uitgerust });
+  let xp = K.xp({ klus: k, s, overslaan, gelukt: ok, uitgerust, kledingXp: o.kledingXp });
   if (sp.B && sp.t < sp.boostTot) xp *= sp.B.xpBoost.factor;
 
   if (ok) {
     let b = K.buit(o, u.een());
     if (sp.vals.lidBuit && sp.tier !== 'gratis') b = E.centen(b * sp.vals.lidBuit);
+    if (o.agBuit) b = E.centen(b * (1 + o.agBuit / 100));     // achtergrond: buiten het kledingplafond (D58)
     sp.geld += b; sp.tel.buit += b; netto += b;
     sp.tel.gelukt++;
     if (!overslaan) {
@@ -456,6 +468,7 @@ function speelKlus(sp, c) {
       sp.celTot = Math.max(sp.celTot, sp.t + d);
       sp.vastTot = Math.max(sp.vastTot, sp.celTot);
       sp.tel.cel++; sp.tel.celSec += d;
+      if (sp.eco) BRON().beslag(sp);
     }
     if (sp.hp <= 0) {
       const d = T.duur('ziekenhuis', sp.tier);
@@ -473,6 +486,7 @@ function speelKlus(sp, c) {
   dagRij[0] += netto; dagRij[2] += k.en;
   sp.tel.xpKlus += xp;
   geefXp(sp, xp);
+  if (sp.eco) { BRON().naKlus(sp, k, netto, ok ? Math.max(0, netto + vooraf) : 0); BRON().telBuit(sp, 'klussen', k.en, netto); }
 
   if (sp.e < 0 || !isFinite(sp.e) || !isFinite(sp.geld) || !isFinite(sp.xp)) sp.tel.fouten.push(`ongeldige stand op t=${sp.t}`);
   if (sp.geld < 0) sp.tel.fouten.push(`negatief geld op t=${sp.t}: ${sp.geld}`);
@@ -517,14 +531,16 @@ function doelen(sp) {
   const uur = Math.floor(klokVan(sp.t) % DAG / UUR);
   if (d <= spelDag(0) || (uur < 20 && uur >= DAGWISSEL / UUR)) return;
   const X0 = sp.B.xpBuiten;
+  const ty = sp.eco ? sp.eco.type : null;
   if (d !== sp.doelDag) {
     sp.doelDag = d;
-    geefBuiten(sp, X0.dagdoelen * X0.dagdoelX * X(sp.rang));
+    geefBuiten(sp, (ty ? Math.min(ty.doelen, X0.dagdoelen) : X0.dagdoelen) * X0.dagdoelX * X(sp.rang));
     if (sp.rang >= X0.familieVanafRang) geefBuiten(sp, X0.familieX * X(sp.rang));
   }
   // contracten: X0.contractenPerWeek per week, verspreid over de dagen in BOT.contractDagen
   const wd = ((d % 7) + 7) % 7;
-  if (sp.contractDag !== d && BOT.contractDagen.indexOf(wd) >= 0 && BOT.contractDagen.length === X0.contractenPerWeek) {
+  const cnr = BOT.contractDagen.indexOf(wd);
+  if (sp.contractDag !== d && cnr >= 0 && cnr < (ty ? ty.contracten : X0.contractenPerWeek) && BOT.contractDagen.length === X0.contractenPerWeek) {
     sp.contractDag = d;
     geefBuiten(sp, X0.contractX * X(sp.rang));
   }
@@ -551,6 +567,10 @@ function sessie(sp, begin, duur, door) {
   naar(sp, begin);
   boost(sp);
   trainingBij(sp);
+  const api = sp.eco ? {
+    score: () => sp.speler.s(sp.u), potAf: (en) => potAf(sp, en), geefXp: (x) => geefXp(sp, x), stap: (s) => stapTijd(sp, sp.t + s)
+  } : null;
+  if (sp.eco) BRON().voorSessie(sp, api);
   for (let veilig = 0; veilig < 5000; veilig++) {
     if (sp.t >= eind) break;
     if (sp.vastTot > sp.t) {
@@ -573,14 +593,17 @@ function sessie(sp, begin, duur, door) {
       naar(sp, volgende);
       continue;
     }
-    // genoeg energie, maar alles wat hij kan betalen staat op wacht: wachten op de eerste die klaar is
+    // genoeg energie, maar alles wat hij kan betalen staat op wacht: dealen (wie dealt) of wachten op de eerste die klaar is
+    if (sp.eco && BRON().inSessieWacht(sp, api)) continue;
     let eerst = Infinity;
     for (const x of lijst) if (x.klus.en <= sp.e && kanBetalen(sp, x.klus) && sp.klaar[x.i] < eerst) eerst = sp.klaar[x.i];
     if (!isFinite(eerst) || eerst >= eind) break;
     naar(sp, Math.max(eerst, sp.t + 1));
   }
+  sp.tel.speelSec += Math.max(0, Math.min(sp.t, eind) - begin);
   doelen(sp);
   trainingBij(sp);
+  if (sp.eco) BRON().naSessie(sp, begin, Math.min(eind, Math.max(sp.t, begin)));
 }
 
 /*
@@ -595,13 +618,15 @@ function simuleer(opt) {
   if (!sp.speler) throw new Error('onbekende speelstijl: ' + opt.spel);
   const horizon = opt.dagen || 200;
   const uren = sp.ritme.uren;
+  const duur = sp.ritme.duur || BOT.sessieMax;
   for (let dag = 0; dag < horizon; dag++) {
     for (const h of uren) {
       const begin = dag * DAG + h * UUR - START_KLOK;
       if (begin < 0) continue;
       if (begin === 0) sessie(sp, 0, BOT.eersteSessie, true);
-      else sessie(sp, Math.max(begin, sp.t), BOT.sessieMax, false);
+      else sessie(sp, Math.max(begin, sp.t), duur, false);
     }
+    if (sp.eco) BRON().dag(sp, dag);
     // passief inkomen: in M1 geen bron. `vals.passiefI` boekt een nepbron voor de test van de poort.
     if (sp.vals.passiefI) {
       const p = sp.vals.passiefI * E.I(sp.rang);
@@ -623,7 +648,21 @@ function uitslag(sp) {
     xp: sp.xp, rang: sp.rang, geld: sp.geld,
     niveau: Object.assign({}, sp.niveau),
     tel: Object.assign({}, sp.tel, { fouten: sp.tel.fouten.slice(0, 5), aantalFouten: sp.tel.fouten.length }),
-    dagen: sp.dagen.map((d) => d.slice())
+    dagen: sp.dagen.map((d) => d.slice()),
+    eco: sp.eco ? ecoUitslag(sp) : null
+  };
+}
+
+// Wat de poort van de laag met andere bronnen nodig heeft (economie per rang, bijverdiensten, vermogen).
+function ecoUitslag(sp) {
+  const e = sp.eco;
+  if (e.wit < 0 || !isFinite(e.wit)) e.fouten.push('wit ongeldig: ' + e.wit);
+  return {
+    perRang: e.perRang.map((x) => Object.assign({}, x)),
+    bijDag: e.bijDag.slice(), vermogen: e.vermogen.slice(),
+    energieBuit: e.energieBuit, buitW: e.buitW, perE: JSON.parse(JSON.stringify(e.perE)),
+    zaken: e.zaken.map((x) => x.z.id + ':' + x.niveau), panden: e.panden.length, woning: e.woning.id,
+    fouten: e.fouten.slice(0, 5)
   };
 }
 

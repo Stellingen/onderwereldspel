@@ -50,7 +50,7 @@
 .strook--hr{/* beeld */background:radial-gradient(120% 90% at 30% 0%,#3B2350,#2C1A3C 70%);border-color:rgb(242 212 138 / .55)}
 .strook__letter{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-s);line-height:1;color:var(--mk-goud)}
 .strook__naam{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s);overflow-wrap:anywhere}
-.strook__prijs{font-size:var(--t-s);line-height:var(--l-s);color:var(--mk-tekst-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.strook__prijs{font-size:var(--t-s);line-height:var(--l-s);color:var(--mk-tekst-2);white-space:nowrap}
 
 /* de maten */
 .menukaart__maten{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
@@ -80,7 +80,7 @@
 .maat--gratis .maat__naam{color:var(--gratis)}
 .maat--vip .maat__naam{color:var(--vip)}
 .maat--hr .maat__naam{color:var(--hr);font-size:var(--t-2xl);line-height:var(--l-2xl)}
-.maat__prijs{display:flex;align-items:baseline;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+.maat__prijs{display:flex;align-items:baseline;justify-content:center;gap:6px}
 .maat__prijs b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--mk-tekst)}
 .maat--hr .maat__prijs b{font-size:var(--t-3xl);line-height:var(--l-3xl);color:var(--hr)}
 .maat__prijs span{font-size:var(--t-s);color:var(--mk-tekst-2)}

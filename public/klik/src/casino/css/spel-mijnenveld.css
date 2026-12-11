@@ -46,18 +46,18 @@
 @keyframes mv-op{from{opacity:0;transform:translateY(10px) scale(.9)}}
 
 /* bommen kiezen */
-.mv__bommen{display:flex;align-items:center;gap:var(--s-2);inline-size:100%;margin:0;padding:0;border:0;min-inline-size:0}
-.mv__bommen legend{float:left;margin-inline-end:4px;font-size:var(--t-xs);font-weight:var(--g-half);color:#B8AFA0;text-transform:uppercase;letter-spacing:.06em}
-.mv__snel{display:flex;gap:4px;flex:1;min-inline-size:0}
+.mv__bommen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 3px;inline-size:100%;margin:0;padding:0;border:0;min-inline-size:0}
+.mv__bommen legend{float:left;inline-size:100%;margin:0 0 2px;font-size:var(--t-xs);font-weight:var(--g-half);color:#B8AFA0;text-transform:uppercase;letter-spacing:.06em}
+.mv__snel{display:flex;gap:3px;flex:none}
 .mv__chip,.mv__stap{display:grid;place-items:center;min-inline-size:44px;block-size:44px;padding:0 6px;border-radius:var(--r-m);border:1px solid rgb(255 255 255 / .14);
   background:linear-gradient(180deg,#2A2A31,#18171C);color:#E8E2D4;font-weight:var(--g-kop);font-size:var(--t-s);font-variant-numeric:tabular-nums;
   box-shadow:0 3px 0 #0A090B;transition:transform var(--d-druk) var(--e-std)}
-.mv__chip{flex:1;min-inline-size:0}
+.mv__chip{flex:none;min-inline-size:44px;padding:0}
 .mv__chip[aria-pressed="true"]{background:linear-gradient(180deg,#6E1E22,#3C0E12);border-color:#E9B949;color:var(--mv-goud);box-shadow:0 3px 0 #200608,inset 0 0 0 1px rgb(246 210 122 / .35)}
 .mv__chip.is-druk,.mv__stap.is-druk{transform:translateY(2px);box-shadow:0 1px 0 #0A090B}
 .mv__chip:focus-visible,.mv__stap:focus-visible{outline:2px solid var(--mv-goud);outline-offset:2px}
 .mv__stel{display:flex;align-items:center;gap:2px}
-.mv__aantal{min-inline-size:28px;text-align:center;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:#F4EFE3}
+.mv__aantal{min-inline-size:26px;text-align:center;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:#F4EFE3}
 .mv__bommen:disabled{opacity:.45}
 
 /* ladder: de volgende vijf stappen */

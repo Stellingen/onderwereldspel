@@ -157,7 +157,7 @@ async function startTestserver() {
   fs.closeSync(log);
   let gestopt = null;
   kind.on('exit', (code, sig) => { gestopt = { code, sig }; });
-  const tot = Date.now() + 20000;
+  const tot = Date.now() + 60000;            // de server luistert pas na de database (en in dev de migraties)
   while (Date.now() < tot && !gestopt) {
     try {
       const r = await fetch(`http://127.0.0.1:${POORT}/api/gezond`);

@@ -25,7 +25,7 @@
       aan: 'Aan',
       trekAan: 'Aantrekken',
       leeg: 'Je hebt nog geen eigen kleding. In de winkels koop je stukken die je klussen beter maken.',
-      laden: 'Je kast wordt opgehaald…',
+      laden: 'Laden…',
       fout: 'Je kast kon niet worden opgehaald.',
       opnieuw: 'Opnieuw proberen',
       nietGelukt: 'Aantrekken lukte niet. Probeer het opnieuw.'

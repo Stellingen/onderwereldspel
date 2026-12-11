@@ -179,7 +179,7 @@
       if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, TAFEL + 92, LENGTE);
       g.drawImage(tl.kamer, 0, TAFEL * ls, 140 * ls, 160 * ls, 0, TAFEL, 140, 160);
       const n = info.kaarten.length;
-      const uit = (st.fase === 'pauze' || st.fase === 'klaar') && l && (l.soort === 'raak' || l.soort === 'fout' || l.soort === 'tijd') ? l : null;
+      const uit = (st.fase === 'pauze' || st.fase === 'klaar') && l && (l.soort === 'raak' || l.soort === 'fout' || l.soort === 'tijd' || l.soort === 'vroeg') ? l : null;
       for (let i = 0; i < n; i++) {
         const x = kaartX(i, n);
         const vraagt = st.fase === 'vraag' && i === st.kaart;

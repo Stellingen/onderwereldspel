@@ -59,7 +59,8 @@ test('localStorage schrijven alleen in kern/bewaar.js (en straks mg/mg-invoer.js
 
 test('T schrijven alleen in kern/tegoed.js', () => {
   const schrijft = zoek(/(^|[^\w.$])T\s*=[^=]|(^|[^\w.$])T(\.[\w$]+|\[[^\]]+\])+\s*(=[^=]|\+=|-=|\+\+|--)/, { behalve: ['public/klik/src/kern/tegoed.js'] })
-    .filter(r => !/\b(const|let|var)\s[^;]*\bT\s*=/.test(r));            // een eigen lokale T (persoon-lijst.js) telt niet
+    .filter(r => !/\b(const|let|var)\s[^;]*\bT\s*=/.test(r))             // een eigen lokale T (persoon-lijst.js) telt niet
+    .filter(r => !r.startsWith('public/klik/src/persoon/'));            // de tekenaar heeft een eigen T (tonen), nooit de globale
   assert.deepEqual(schrijft, []);
 });
 

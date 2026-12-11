@@ -3,9 +3,10 @@
 // Balk spelgeld en 18+ bovenaan in het openingsbeeld · banner zonder knop · waarom een casino · de spellen in drie groepen
 // (uit gedeeld/casino/casino-data.js: naam en gemiddeld terug) met het rad apart · zo werkt een spel · speel met je hoofd
 // erbij (openovergokken.nl) · als je lid bent · slot · verder lezen.
-// Nog niet: de pagina’s /casino/<spel> met regels en uitbetaaltabel; tot die er zijn, linken de tegels nergens heen.
+// Elke tegel linkt naar zijn pagina /casino/<spel> (M5-09, v-casino-spel.js; adressen in CASINO van server/routes/site.js).
 
 const V = require('./v-tab');
+const adres = id => require('../../server/routes/site').CASINO.find(p => p.spel === id).pad;
 const C = require('../../gedeeld/casino/casino-data');
 
 const GROEP = { slots: 0, snel: 1, tafels: 2 };
@@ -30,13 +31,14 @@ module.exports = function casino(h) {
   const terug = p.per_spel.blokken[2].tekst.match(/\*\*(.+?)\*\*/)[1];
   const groepen = Object.keys(GROEP).map(g => {
     const tegels = C.SPELLEN.filter(s => s.groep === g).map(s =>
-      `<li class="spel"><span class="spel__icoon">${V.ico(ICOON[g])}</span><span class="spel__naam">${h.esc(s.naam)}</span>` +
-      `<span class="spel__terug">${h.esc(h.tekst(terug, { rtp: pct(s.rtp) }))}</span></li>`).join('');
+      `<li><a class="spel" href="${adres(s.id)}"><span class="spel__icoon">${V.ico(ICOON[g])}</span><span class="spel__naam">${h.esc(s.naam)}</span>` +
+      `<span class="spel__terug">${h.esc(h.tekst(terug, { rtp: pct(s.rtp) }))}</span></a></li>`).join('');
     return `<section class="spelgroep" aria-labelledby="g-${g}"><h3 id="g-${g}">${h.esc(groepNamen[GROEP[g]])}</h3><ul class="spellen">${tegels}</ul></section>`;
   }).join('');
   const [radNaam, radZin] = V.zonderSterren(sp[2].kop).split(' · ');
-  const rad = C.SPELLEN.find(s => s.groep === 'gratis')
-    ? `<p class="rad">${V.ico('i-rad', 'rad__ico')}<span><strong>${h.esc(radNaam)}</strong> ${h.esc(radZin)}</span></p>` : '';
+  const radSpel = C.SPELLEN.find(s => s.groep === 'gratis');
+  const rad = radSpel
+    ? `<p class="rad">${V.ico('i-rad', 'rad__ico')}<span><a href="${adres(radSpel.id)}"><strong>${h.esc(radNaam)}</strong></a> ${h.esc(radZin)}</span></p>` : '';
   delen.push(h.blok('spellen', `<h2>${V.kop(h, sp[0].kop)}</h2><div class="spelgroepen">${groepen}</div>${rad}`));
 
   const zo = V.blokVan(p, 'zo_werkt_een_spel');

@@ -127,3 +127,28 @@ Niet aangeraakt: klus.js, spel.js, verhaal.js, bron.js, boek.js, tijd.js en `lid
   `meldingen_speler`, een fout in `berichten` (onderwerp `fout`). Rem: 10 per dag, één per gemelde speler per 24 uur.
   Antwoord `{ok, tekst}` of `{fout, code, veld, tekst}`. Zonder script: de link `/melden?soort=…&over=…&plek=…` (pagina op de site).
 - Een meldknop op het profiel, de ranglijst of de ledenlijst is één regel: `<a href="/melden?soort=speler&over=<straatnaam>&plek=ranglijst">Melden</a>`.
+
+## 12 dec, integrator: aangehaakt (taken 10 tot 19)
+- `server/index.js` luistert pas na de eerste ronde met de database (en in dev de migraties); is de database dan niet bij of
+  niet bereikbaar, dan luistert hij toch, zodat `/api/gezond` 503 geeft. Opstarten duurt daardoor langer: het harnas en
+  `tests/hulp/server.js` wachten nu tot 60 s.
+- Klusstart legt `_start.kast` (kleding, `winkel.kastVoorKlus`) en `_start.achtergrond` (`uiterlijk.achtergrondVoorKlus`) vast;
+  kans, buit, XP, hitte, pakkans, schade en boete rekenen daarmee. Dezelfde kast en achtergrond: dezelfde uitkomst voor elk lid.
+- Soorten erbij in `gedeeld/bronnen.js`: `dividend`, `uiterlijk`, `achtergrond`.
+- `server/routes/stad-dicht.js`: `/stad` en `/stad2` sturen tot `LID.STAD_OPENT` (25 dec 2026 12:00) naar `/game/stad`.
+- `/api/huurmoord`: per contract `kans` en `voorbereidingMs`; tab Huurmoord en contracten openen allebei op Soldaat (10).
+- `/api/bezit`: auto's hebben `staat`. `/api/doelen`: `reeks.dagen` = de laatste 7 dagen met `gedaan`, `pauze`, `gemist`,
+  `open` (vandaag) of `leeg` (voor je eerste dag).
+- Kern: `OW.bewaar.lokaal(sleutel, waarde)` is de enige schrijver van localStorage; `OW.geld.koers(p)` voor koersen.
+- `server/taken/betaal.js` en `config.betaal` standaard `uit` (alleen aan met `OW_BETAAL`).
+
+## 12 dec · M2-MG groep 5 (minigames): wat de server nodig heeft
+De spellen ontsnappen, bajeswerk (4), verhoor, oefenen, het opdrachtspel van huurmoord en de slag zijn af (logica in
+`gedeeld/mg/`). Aanhaakregels per pagina staan in `overleg/minigames.md` (11/12 dec, groep 5). Voor de server:
+- `routes/familie.js`: niets nodig; `slag/eind` en `duel/eind` krijgen `tikken` uit `MG.huidig.staat().tikken`.
+- `routes/huurmoord.js`: niets nodig; optioneel alle CONTRACTEN op spel `'sneak'` (dan speelt elk contract het opdrachtspel).
+- `routes/justitie.js` mist nog: `ontsnap/start|einde` (ticket, stand `grab`, kans 35 + 0,6 × behendigheid + 30 × (s − 0,5)),
+  `bajeswerk/start|einde {variant}` (stand per variant uit `OW.mg.bajeswerk.VARIANTEN[v].tabel`, rang 0) en `verhoor/start|einde`
+  (stand `call`). Score nareken met `MG.controleer(stand, u, MG.stand(stand, mg))`, net als huurmoord. Tickets van een nieuwe
+  soort horen in `taken/tickets-af.js` (`rondWeg`).
+- Vraag aan de groepseigenaar (families.js `rondes()`): de slag is met `tegen` 200 tot 380 ms te zwaar voor de gewone speler.

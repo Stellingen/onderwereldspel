@@ -154,7 +154,7 @@
     // stand
     tekst(g, String(st.gewonnen), 70, VLOER + 96, 34, ONS, 800, 'center', K.fKop);
     tekst(g, String(st.verloren), 290, VLOER + 96, 34, ZIJ, 800, 'center', K.fKop);
-    let zin = st.duel ? `Win meer dan ${st.teVerslaan} van de ${st.rondes} rondes` : 'Win 4 rondes voor de winst', kl = K.tekst2;
+    let zin = st.duel ? `Haal meer dan ${st.teVerslaan} van de ${st.rondes} rondes` : 'Vier rondes of meer is winst', kl = K.tekst2;
     if (uit) {
       if (uit.soort === 'vroeg') { zin = 'Valse start'; kl = K.gezocht; }
       else if (uit.soort === 'tijd') { zin = 'Niet gedrukt'; kl = K.gezocht; }

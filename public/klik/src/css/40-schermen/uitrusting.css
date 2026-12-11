@@ -202,7 +202,7 @@
 .uit-zeld{display:inline-flex;align-items:center;gap:4px;font-weight:var(--g-half);color:var(--z)}
 .uit-zeld i{display:inline-block;inline-size:7px;block-size:7px;border-radius:1px;background:currentColor;transform:rotate(45deg);margin-inline:1px 2px}
 .uit-zeld--gewoon{--z:var(--zeld-gewoon)}.uit-zeld--ongewoon{--z:var(--zeld-ongewoon)}.uit-zeld--zeldzaam{--z:var(--zeld-zeldzaam)}.uit-zeld--episch{--z:var(--zeld-episch)}.uit-zeld--legendarisch{--z:var(--zeld-legendarisch)}
-.uit-stand{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-s);font-weight:var(--g-half);white-space:nowrap;font-variant-numeric:tabular-nums}
+.uit-stand{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-s);font-weight:var(--g-half);white-space:nowrap;font-variant-numeric:normal}
 .uit-stand--prijs{color:var(--tekst)}
 .uit-stand--slot{color:var(--tekst-3)}
 .uit-stand--heb,.uit-stand--aan{color:var(--messing-tekst)}
@@ -264,7 +264,7 @@
 
 /* ---------------------------------------------------------------- computer: drie kolommen */
 @media (width >= 1024px){
-  .uit{--uit-pop:470px;grid-template-columns:360px minmax(0,1fr) 320px;grid-template-areas:"kop kop kop" "podium hoofd zij";align-items:start;gap:var(--s-5)}
+  .uit{--uit-pop:470px;grid-template-columns:360px minmax(0,1fr) 320px;grid-template-areas:"kop kop kop" "podium hoofd som" "podium hoofd zij";grid-template-rows:auto auto 1fr;align-items:start;gap:var(--s-5)}
   .uit-links{grid-area:podium;display:flex;flex-direction:column;gap:var(--s-4);position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
   .uit-podium{grid-template-columns:60px minmax(0,1fr) 60px;padding:var(--s-4) var(--s-2) var(--s-3)}
   .uit-slots{gap:8px}

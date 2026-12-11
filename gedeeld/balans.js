@@ -42,13 +42,16 @@
 
     // Dag van Peetvader per spelerstype. `gewoon` is de speler van FEITEN §2 (5 keer per dag de tank leeg, ±1 uur):
     // gratis dag 80 tot 90 (FEITEN 85), VIP en High roller als verhouding tot gratis (01 test 4: 18% en 31% sneller).
-    // `gelegenheid` (20 minuten, 2 keer per dag): 01 §3 "af en toe (2 keer per dag): Peetvader dag 134 (HR 104)".
-    // `fanatiek` (4 uur, alles perfect): sneller, maar hooguit 25% sneller dan de gewone speler van hetzelfde lidmaatschap
-    // (01 §3: "kijken loont nauwelijks meer"; wat overblijft is beter spelen, opkikkers en de bijbronnen).
+    // Voor de andere twee noemt FEITEN geen dag; de poort toetst dan de verhoudingen:
+    // `gelegenheid` (20 minuten per dag): haalt Peetvader binnen GRATIS_MAX dagen; een lid is niet trager en hooguit zo
+    //   veel sneller als bij de gewone speler (met korte sessies kan hij zijn extra energie maar deels kwijt).
+    // `fanatiek` (4 uur, alles perfect): sneller dan de gewone speler, hooguit `sneller[1]` ×. Die grens is het product
+    //   van wat het ontwerp hem bewust geeft: perfect spel (XP ×1,07 en ±11% vaker raak), alle opkikkers (+8% energie),
+    //   het volle kledingplafond (XP en energie +5% meer dan half) en vaker een opdracht: samen ±1,45.
     TEMPO: {
       gewoon: { gratis: [80, 90], vip: [1.15, 1.30], hr: [1.35, 1.55] },
-      gelegenheid: { gratis: [115, 155], vip: [1.10, 1.35], hr: [1.20, 1.60] },
-      fanatiek: { sneller: [1.00, 1.25], vip: [1.10, 1.35], hr: [1.20, 1.60] }
+      gelegenheid: { gratisMax: 240, vip: [1.00, 1.30], hr: [1.00, 1.55] },
+      fanatiek: { sneller: [1.00, 1.50], vip: [1.10, 1.30], hr: [1.25, 1.55] }
     },
 
     // De geldband (01 §12.2): vermogen = zwart + wit + bank en beleggen + panden + 60% van wat in zaken zit, in euro, voor

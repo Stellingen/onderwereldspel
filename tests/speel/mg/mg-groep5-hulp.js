@@ -85,6 +85,7 @@ const bots = {
 function proefBots(id, { extra = {} } = {}) {
   const k = H.laadKern([]);
   const D = def(id);
+  const ram = { s: 0, gewonnen: 0, n: 0 };
   for (const bron of ['toets', 'tik']) {
     for (let zaad = 1; zaad <= 20; zaad++) {
       const o = Object.assign({ zaad, p: 0.3 }, extra);
@@ -93,9 +94,20 @@ function proefBots(id, { extra = {} } = {}) {
       const n = k.MG.sim(D, o, bots.niets(), { bron });
       assert.ok(!n.gewonnen && n.s === 0, `${id} niets zaad ${zaad} won`);
       const s = k.MG.sim(D, o, bots.stamper(id, zaad), { bron });
-      assert.ok(!s.gewonnen && s.s < 0.3, `${id} stamper zaad ${zaad}: s ${s.s}, ${s.treffers} raak`);
+      ram.s += s.s; if (s.gewonnen) ram.gewonnen++; ram.n++;
+      // timing en reactie: rammen wint nooit; keuze: gokken wint hooguit bij toeval (zie het gemiddelde hieronder)
+      if (SOORT[id] !== 'keuze') assert.ok(!s.gewonnen && s.s < 0.3, `${id} stamper zaad ${zaad}: s ${s.s}, ${s.treffers} raak`);
     }
   }
+  // over 200 spellen levert rammen of blind gokken (meteen, dus met het volle tempodeel) minder op dan Overslaan (dat telt
+  // als s = 0,3) en wint het zelden (bij twee keuzes, de stand van sort, wint blind gokken ±10% van de spellen: een
+  // eigenschap van de score in de tabel, net als bij Keuren)
+  for (let zaad = 41; zaad <= 200; zaad++) {
+    const s = k.MG.sim(D, Object.assign({ zaad, p: 0.3 }, extra), bots.stamper(id, zaad), { bron: zaad % 2 ? 'toets' : 'tik' });
+    ram.s += s.s; if (s.gewonnen) ram.gewonnen++; ram.n++;
+  }
+  assert.ok(ram.s / ram.n < 0.2 && ram.gewonnen <= ram.n * 0.12, `${id} rammen loont: gemiddeld ${(ram.s / ram.n).toFixed(3)}, ${ram.gewonnen} van ${ram.n} gewonnen`);
+  console.log(`# ${id} rammen: gemiddeld ${(ram.s / ram.n).toFixed(3)}, ${ram.gewonnen} van ${ram.n} gewonnen`);
   // makkelijkste stand, rang 19 en Ruime timing: perfect wint, Ruim blijft onder het plafond
   for (const o of [{ zaad: 4, klusNr: 1 }, { zaad: 5, rangKlus: 19, rang: 19 }, { zaad: 6, ruim: true }]) {
     const u = k.MG.sim(D, Object.assign(o, extra), bots.perfect(id));
@@ -165,7 +177,7 @@ async function speelPerfect(page, id, bron, opties) {
   const st = await page.evaluate(() => MG.huidig.staat());
   assert.equal(st.treffers, st.rondes, `${id}: ${st.treffers} van ${st.rondes}`);
   const u = await H.sluitUitslag(page);
-  assert.ok(u.gewonnen && u.s >= 0.9, `${id} perfect: ${JSON.stringify({ s: u.s, g: u.gewonnen })}`);
+  assert.ok(u.gewonnen && u.s >= (opties && opties.ruim ? T.RUIM.S_MAX - 0.001 : 0.9), `${id} perfect: ${JSON.stringify({ s: u.s, g: u.gewonnen })}`);
   return u;
 }
 
@@ -190,3 +202,34 @@ async function speelNiets(page, id, opties) {
 }
 
 module.exports = { H, T, BW, def, SOORT, doel, bots, proefBots, proefMens, tekstCheck, speelPerfect, speelNiets, tikPlek };
+
+// ------------------------------------------------------------------------------------------------ de vaste browserproeven
+// perfect wint met toets (3 zaden) en tik (2 zaden), elke druk meteen in beeld; niets verliest met je personage in beeld en
+// zonder bouwen; pauze en Overslaan; Ruime timing (perfect wint, s hooguit het plafond).
+function browserProeven(test, id, { opties = {}, pauzeToets = 'Space' } = {}) {
+  const { chromium } = require('playwright');
+  const { URL } = require('../../hulp/omgeving');
+  let browser, staat;
+  test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });
+  test.after(async () => { if (browser) await browser.close(); });
+  test(`Chromium: ${id}: perfect wint met toets en tik, elke druk meteen in beeld; niets verliest; je personage in beeld`, async () => {
+    const { context, page, fouten } = await H.open(browser, URL, staat, id);
+    try {
+      for (const zaad of [1, 2, 3]) await speelPerfect(page, id, 'toets', Object.assign({ zaad, moeilijk: 0.3 }, opties));
+      for (const zaad of [4, 5]) await speelPerfect(page, id, 'tik', Object.assign({ zaad, moeilijk: 0.3 }, opties));
+      await speelNiets(page, id, Object.assign({ zaad: 6 }, opties));
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  });
+  test(`Chromium: ${id}: pauze zet de tijd stil, Overslaan sluit; Ruime timing`, async () => {
+    const { context, page, fouten } = await H.open(browser, URL, staat, id);
+    try {
+      await H.start(page, id, Object.assign({ zaad: 8 }, opties));
+      await H.pauzeProef(page, pauzeToets);
+      const u = await speelPerfect(page, id, 'toets', Object.assign({ zaad: 9, ruim: true }, opties)).catch(e => { throw e; });
+      assert.ok(u.s <= T.RUIM.S_MAX + 1e-9, `ruim: ${u.s}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  });
+}
+module.exports.browserProeven = browserProeven;
