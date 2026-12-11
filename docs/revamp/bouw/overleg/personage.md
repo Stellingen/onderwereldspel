@@ -129,3 +129,14 @@ Bestanden van mij: `public/klik/src/persoon/{gezicht,haar}.js`, `tests/eenheid/p
 - **Sprites**: per beeld uit de lijst met `snel` (tot 200 px: vlak en omtrek, één lichtverloop per beeld) en het hoofd één keer per
   aanzicht gerasterd en om de nek geplaatst.
 - **Let op, catalogus**: het stuk `kruisje` (plek nek, snit ketting) is een kruis; volgens STIJL.md §1 mag dat nergens in het spel.
+
+## 11 dec, M3-02/03 ronde 4 (afwerking gezicht en haar): plan
+Bestanden van mij blijven `public/klik/src/persoon/{gezicht,haar}.js` en hun twee tests. Namen, aanroepen en opties veranderen
+niet (`hoofd`, `hoofdZij`, `hoofdAchter`, `teken`, `tekenZij`, `tekenAchter`, `hoedProfiel`, `{hoed, snitHoed}`); persoon-lijst.js raak ik niet aan.
+- Wat: lokken met richting, scheiding en lagen in licht los haar; baarden die aan wang en hals uitlopen (geen kaderrand), echte
+  stoppels in korte baarden; zachter ouder vrouwengezicht en een bob met volume; koelere ogen (wimpers alleen buiten); cornrows die
+  spits aan de haarlijn beginnen, locs en vlechten met losse strengen en glans; baard opzij sluit aan op de kaak.
+- Detail volgt maat: op lod hoog (hoofd ≥ 140 px) fijne lijnen in schermpixels (`px`), zodat ze op 320 en 480 px niet meegroeien;
+  op lod laag minder lijnen. Tekentijd per hoofd (Node, CPU) gelijk of lager.
+- Vraag aan M3-04 (geen haast): zet in `Verzamel` ook `pxE` (schermpixels per hoofdeenheid, `schaal * HS`). Dan kan ik 96 px en
+  160 px (nu allebei lod midden) apart afstemmen. Zonder dat veld werkt alles zoals nu.

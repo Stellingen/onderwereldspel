@@ -29,7 +29,7 @@ export function maakVoetgangers({ n, wereld, zaad = 1, stoppen = true, varianten
       const x = sp.x + Math.sin(hoek) * d, z = sp.z - Math.cos(hoek) * d;
       if (!wereld.stoep(x, z)) continue;
       const y = wereld.hoogte(x, z, sp.y ?? 0.2); if (y === null || y === undefined) continue;
-      if (!inBeeldMag && ctx.zicht && ctx.zicht(x, y + 1, z)) continue;
+      if (!inBeeldMag && d < 36 && ctx.zicht && ctx.zicht(x, y + 1, z)) continue;   // in beeld alleen ver weg (klein, in de mist)
       if (wereld.ruimte && wereld.ruimte(x, z) < 0.35) continue;
       let vrij = true; for (const b of lijst) if (b !== a && b.actief && (b.x - x) ** 2 + (b.z - z) ** 2 < 1) { vrij = false; break; }
       if (!vrij) continue;

@@ -45,3 +45,4 @@ Eindantwoord (hooguit 10 regels)
 - De bouwer die in een groep het fundament legt (raamwerk, model, kern) is de teammanager van die groep: hij legt in het overlegbestand in gewone woorden uit hoe anderen moeten aanhaken en beantwoordt daar de vragen.
 - Een meningsverschil of een keuze die het ontwerp raakt gaat naar de groepseigenaar: zet het bovenaan je eindantwoord.
 - Kladmap en poorten: maak in de kladmap een eigen submap met je pakketnummer en schrijf alleen daarin. Controleer voor je een server start of de poort vrij is; kies bij twijfel een andere en geef je database een naam met je pakketnummer.
+- Stop NOOIT processen met pkill, killall of een patroon. Stop alleen je eigen server, via het proces dat je zelf startte (bewaar de pid in je eigen submap). Een patroon raakt ook de servers van andere bouwers.
