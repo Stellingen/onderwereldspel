@@ -152,3 +152,12 @@ De spellen ontsnappen, bajeswerk (4), verhoor, oefenen, het opdrachtspel van huu
   (stand `call`). Score nareken met `MG.controleer(stand, u, MG.stand(stand, mg))`, net als huurmoord. Tickets van een nieuwe
   soort horen in `taken/tickets-af.js` (`rondWeg`).
 - Vraag aan de groepseigenaar (families.js `rondes()`): de slag is met `tegen` 200 tot 380 ms te zwaar voor de gewone speler.
+
+## 12 dec, integrator: overdracht aan de bouwer van groep 5 (justitie, training, familie-slag, bajes, jij-trainen, huurmoord-pagina)
+Wat ik daar al deed (klaar, niets half): `routes/training.js` leest het lidmaatschap met `lid.tier` en exporteert `XP_BUITEN`
+(doelen.js gebruikt die); `tests/server/{training,training-af,justitie,justitie-keuzes}.test.js` geven leden een periode met
+`geefLid`; `tests/speel/pagina-trainen.test.js` test alleen nog het energieblad (Jij zelf staat in pagina-jij.test.js);
+`tests/speel/paginas/{bajes,trainen}.json` toegevoegd. Let op: `tests/server/justitie.test.js` gebruikt poort 3261, en daar
+draait soms `scripts/stad2/serveer.js`; dan faalt hij met EADDRINUSE.
+Huurmoord (server): uitvoeren speelt nu `opdracht` (`start.spel === 'opdracht'`); per contract `spelKlaar` en `uitvoeren`;
+een contract waarvan het spel (regels én tekenaar) er niet is, is dicht (`open: false`, aannemen 409 `spel_volgt`).

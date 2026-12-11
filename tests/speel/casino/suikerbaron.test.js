@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
 const H = require('./casino-hulp');
 
 const SPEL = 'suikerbaron', KOOP = 103;
+const KOOP_KEUZE = true;
 const BEELD = path.join(__dirname, '..', '..', '..', 'docs', 'revamp', 'bouw', 'beeld');
 // wat er na de ronde in beeld hoort te staan (uit het zicht van de server)
 function verwacht(z) {
@@ -245,6 +246,18 @@ test('eindbeelden: rust, draaien en winst op 390 en 1440', async () => {
       await page.waitForTimeout(500);
       await page.screenshot({ path: naam('') });
       assert.ok(fs.statSync(naam('')).size > 20000);
+      // midden in de bonus (gekocht): de lus even stil voor het beeld, daarna verder en overslaan
+      if (breed === 390) {
+        await snel(page, 1);
+        await page.evaluate(k => OW.casino.schil.huidig().spel._.draai({ koop: k }), KOOP_KEUZE);
+        await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
+        await page.waitForTimeout(3200);
+        await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.stop());
+        await page.screenshot({ path: naam('-bonus') });
+        await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.start());
+        await page.keyboard.press('Escape');
+        await klaar(page);
+      }
     } finally { await context.close(); }
   }
 });

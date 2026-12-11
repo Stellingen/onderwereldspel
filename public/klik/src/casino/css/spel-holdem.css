@@ -21,6 +21,7 @@
 
 @media (width >= 1024px){
   .he__bord{gap:10px}
+  .he .kuit{inset-block-start:40%}
   .he__jij{padding-inline-start:0}
   .he__tabel{display:table;position:absolute;inset:150px 46px auto auto;border-collapse:collapse;font-size:var(--t-xs);color:#E8F2EA;
     padding:8px;background:rgb(0 0 0 / .25);border-radius:var(--r-m)}

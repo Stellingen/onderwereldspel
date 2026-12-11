@@ -206,3 +206,10 @@ requestAnimationFrame; mijn test op een stille tafel telt die niet mee. (3) Geen
 en `weg`; een eigen `kaart` (kort papiergeluid) zou mooier zijn.
 **Aan M4-01**: `besteVast` duurt in de browser ±2 s (alle 2,6 mln. trekkingen met de 7-kaartswaardering); daarom een eigen snelle
 telling voor het Spiekbriefje. `Persoon.willekeurig`-zaden van de dealers veranderen mee als het persoonsmodel verandert.
+- **Stand 12 dec (casino-extra)**: af zoals in het plan hierboven. Ook: open verzoeken van M4-S groep 3 aan de kern en server:
+  `schil.actie(lijf)` en `schil.neem(ronde)` staan in kern.js; de zevende stempel van het rad geeft nu een gratis kraslot.
+  Tests: `tests/server/casino-extra.test.js` 11 van 11, bestaande servertests casino 17 van 17, migreer 8 van 8, browser
+  stats/kaart/grenzen/eerlijk 10 van 10 (schermafdrukken overgeslagen), op eigen poorten 51xx en eigen databases.
+  Niet gedaan (andere eigenaar): `geluid.klank` (geluid.js), kraslot per kras (keuze groepseigenaar), een grootboeksoort voor
+  casinobeloningen (gedeeld/bronnen.js); kern.js houdt `Date.now()`/`localStorage.setItem` (kern-regels) omdat ik daar alleen
+  mocht toevoegen. eerlijk.js houdt zijn eigen klikluisteraar op `[data-controleer]` (geen noodoplossing van het menu).

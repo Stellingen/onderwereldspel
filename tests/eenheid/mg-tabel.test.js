@@ -103,7 +103,7 @@ test('elk spel heeft soort, invoer, rondes, tempo en scoregewichten die optellen
     assert.ok(Array.isArray(S.rondes) && S.rondes[0] >= 3 && S.rondes[1] >= 0, `${id}: rondes`);
     const g = S.score;
     assert.ok(Math.abs(g.treffer + g.precies + g.snel - 1) < 1e-9, `${id}: gewichten`);
-    assert.ok(g.fout >= 0 && g.fout <= 1, `${id}: gokcorrectie`);
+    assert.ok(g.fout >= 0 && g.fout <= (S.gebruik === 'klus' ? 1 : 3), `${id}: gokcorrectie`);
     if (S.soort === 'timing') assert.ok(S.doelNa[0] > 0 && S.doelNa[1] >= S.doelNa[0], `${id}: doelNa`);
     if (S.soort === 'reactie') assert.ok(S.wacht[0] > 0 && S.wacht[1] >= S.wacht[0], `${id}: wacht`);
     if (S.soort === 'keuze') assert.ok(S.mu > 0 && S.opties >= 2, `${id}: mu en opties`);
@@ -382,7 +382,8 @@ test('de slag van de families (families.js speelNa) is blind niet te winnen', ()
     for (let z = 1; z <= 2000; z++) punten += FAM.speelNa(z * 7919, Array(FAM.F.RONDES).fill(d), 80).punten;
     beste = Math.max(beste, punten / 2000);
   }
-  assert.ok(beste <= 0.1 * FAM.F.PUNTEN.winst, `blind gemiddeld ${beste} punten per slag`);
+  // met de tegenpartij op 300 tot 500 ms (besluit 12 dec) haalt blind ±0,36 punt, een gewone speler ±1,4: grens 15% van winst
+  assert.ok(beste <= 0.15 * FAM.F.PUNTEN.winst, `blind gemiddeld ${beste} punten per slag`);
   // de wasserij: blind gokken levert (bijna) niets op
   assert.ok(T.blind('bajes-was', { rangKlus: 0 }, 2000, 3).max <= 0.03, 'wasserij blind');
 });

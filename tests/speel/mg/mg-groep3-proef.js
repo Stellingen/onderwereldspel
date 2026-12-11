@@ -21,6 +21,7 @@ const { spawnSync } = require('node:child_process');
 const H = require('./mg-klus-hulp');
 const BOTS = require('./mg-groep3-bots');
 const MISDADEN = require(path.join(H.ROOT, 'gedeeld/regels/misdaden.js'));
+const nu = page => page.evaluate(() => performance.now());
 
 function rangen(spel) {
   const r = MISDADEN.KLUSSEN.filter(k => k.spel === spel).map(k => k.rang).sort((a, b) => a - b);
@@ -123,7 +124,7 @@ function proeven(spel, o) {
     for (let i = 0; i < 400; i++) {
       const p = await plan(page, bron);
       if (p && p.klaar) return;
-      if (!p || p.ts <= await H.nu(page)) { await page.clock.runFor(40); continue; }
+      if (!p || p.ts <= await nu(page)) { await page.clock.runFor(40); continue; }
       const tik = bron === 'tik' ? await H.opPagina(page, p.x, p.y) : null;
       const na = await H.druk(page, p.ts, { code: p.code, tik });
       if (na.laatste && na.laatste.soort !== 'dicht') assert.ok(['precies', 'raak'].includes(na.laatste.soort), `${bron}: ${na.laatste.soort}`);

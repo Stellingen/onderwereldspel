@@ -36,7 +36,7 @@
 
 @media (width >= 1024px){
   .vp__kast{flex:none;inline-size:min(100%,980px);flex-direction:row;flex-wrap:wrap;align-items:stretch;padding:22px;gap:18px}
-  .vp .kuit{inset-block-start:auto;inset-block-end:96px;inset-inline:350px 40px;translate:none}
+  .vp .kuit{inset-block-start:auto;inset-block-end:74px;inset-inline:350px 40px;translate:none;min-inline-size:0}
   .vp__tabel{inline-size:300px;font-size:var(--t-s)}
   .vp__tabel th,.vp__tabel td{padding:6px 12px}
   .vp__scherm{flex:1;min-inline-size:420px}
