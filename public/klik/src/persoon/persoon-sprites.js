@@ -50,16 +50,44 @@
     const perRij = Math.max(1, Math.floor(2048 / cw)), kol = Math.min(perRij, lijst.length), rijAantal = Math.ceil(lijst.length / perRij);
     const doek = maakDoek(kol * cw, rijAantal * ch), ctx = doek.getContext('2d');
     const beelden = {};
+    const snel = H <= 200;
+    // Het hoofd is in elk beeld van een rij hetzelfde, alleen verschoven en gedraaid: één keer rasteren per aanzicht (achter-
+    // en voorstuk apart, want lang haar valt achter de schouders), daarna per beeld met drawImage om de nek plaatsen.
+    const HOOFD = {};
+    const hoofdVan = (kant) => {
+      if (HOOFD[kant]) return HOOFD[kant];
+      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant, houding: 'recht', lod, snel, deel: 'hoofd' });
+      const delen = [l.items.filter((it) => it.z < 30), l.items.filter((it) => it.z >= 30)].map((items) => {
+        if (!items.length) return null;
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const it of items) { x0 = Math.min(x0, it.bb[0]); y0 = Math.min(y0, it.bb[1]); x1 = Math.max(x1, it.bb[2]); y1 = Math.max(y1, it.bb[3]); }
+        x0 -= 3; y0 -= 3; x1 += 3; y1 += 3;
+        const w = Math.ceil((x1 - x0) * sch), h = Math.ceil((y1 - y0) * sch), d = maakDoek(Math.max(1, w), Math.max(1, h));
+        P.naarCanvas(d.getContext('2d'), { vb: [x0, y0, x1 - x0, y1 - y0], maat: h, verloop: l.verloop, items }, { breedte: (x1 - x0) * sch, hoogte: (y1 - y0) * sch });
+        return { d, x0, y0 };
+      });
+      return (HOOFD[kant] = { delen, nek: l.nek, rot: l.rotHoofd });
+    };
     lijst.forEach((naam, i) => {
       const cx0 = (i % perRij) * cw, cy0 = Math.floor(i / perRij) * ch;
       const ax = cx0 + cw / 2, ay = cy0 + ch - Math.round(0.04 * H);
       beelden[naam] = { x: cx0, y: cy0, w: cw, h: ch, ax: cw / 2, ay: ay - cy0 };
       const [rij, nr] = naam.split(':'), R = RIJEN[rij];
-      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant: R.kant, houding: R.houding || undefined, fase: R.houding ? +nr : undefined, lod, snel: H <= 200 });
+      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant: R.kant, houding: R.houding || undefined, fase: R.houding ? +nr : undefined, lod, snel, deel: 'lijf' });
+      const hd = hoofdVan(R.kant);
+      const px = (x) => ax + (x - 110) * sch, py = (y) => ay + (y - 386) * sch;
+      const plaatsHoofd = (deel) => {
+        if (!deel) return;
+        ctx.save(); ctx.translate(px(l.nek[0]), py(l.nek[1])); ctx.rotate(l.rotHoofd - hd.rot);
+        ctx.drawImage(deel.d, (deel.x0 - hd.nek[0]) * sch, (deel.y0 - hd.nek[1]) * sch); ctx.restore();
+      };
       ctx.save(); ctx.beginPath(); ctx.rect(cx0, cy0, cw, ch); ctx.clip();
+      plaatsHoofd(hd.delen[0]);
       P.naarCanvas(ctx, l, { x: ax - 110 * sch, y: ay - (386 + 30) * sch, breedte: 220 * sch, hoogte: 430 * sch });
+      plaatsHoofd(hd.delen[1]);
       ctx.restore();
     });
+    for (const kant of Object.keys(HOOFD)) for (const d of HOOFD[kant].delen) if (d) { d.d.width = 1; d.d.height = 1; }
     return { doek, beelden, sleutel: spec.sleutel + '|H' + H + '|' + rijen.join(','), H, ms: nu() - t0 };
   }
 

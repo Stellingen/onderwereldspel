@@ -92,11 +92,12 @@
     blok(g, 0, y0 + 150, B, y1 - y0 - 150, LAMBRI);
     for (let x = 30; x < B; x += 60) { g.fillStyle = LAMBRI.d; g.fillRect(x, y0 + 160, 2, y1 - y0 - 160); g.fillStyle = LAMBRI.l; g.fillRect(x + 2, y0 + 160, 1, y1 - y0 - 160); }
     // hanglamp met warme gloed
-    g.fillStyle = MUUR.o; g.fillRect(70, y0, 2, 30);
-    g.fillStyle = '#2A1E16'; g.beginPath(); g.moveTo(50, y0 + 44); g.lineTo(92, y0 + 44); g.lineTo(80, y0 + 28); g.lineTo(62, y0 + 28); g.closePath(); g.fill();
-    g.fillStyle = LAMP; g.fillRect(56, y0 + 44, 30, 3);
-    D.gloed(g, 71, y0 + 50, 120, '#FFC870', 0.32);
-    D.gloed(g, 71, y0 + 46, 22, '#FFF2C8', 0.6);
+    const lx = 176;
+    g.fillStyle = MUUR.o; g.fillRect(lx - 1, y0, 2, 14);
+    g.fillStyle = '#2A1E16'; g.beginPath(); g.moveTo(lx - 21, y0 + 28); g.lineTo(lx + 21, y0 + 28); g.lineTo(lx + 9, y0 + 12); g.lineTo(lx - 9, y0 + 12); g.closePath(); g.fill();
+    g.fillStyle = LAMP; g.fillRect(lx - 15, y0 + 28, 30, 3);
+    D.gloed(g, lx, y0 + 34, 130, '#FFC870', 0.3);
+    D.gloed(g, lx, y0 + 30, 22, '#FFF2C8', 0.6);
     D.vignet(g, B, y1 + 60, 0.45);
     g.restore();
     // rand onder het beeld
@@ -171,7 +172,7 @@
       k.tabIndex = -1;                                  // toetsen gaan via 1, 2 en 3 (de knop heeft geen eigen klik)
       k.setAttribute('data-mg-waarde', String(i));
       k.className = 'mg-talk-knop';
-      Object.assign(k.style, { position: 'absolute', left: '4.4%', right: '4.4%', top: `${(418 + i * 46) / H * 100}%`, height: `${41 / H * 100}%`,
+      Object.assign(k.style, { position: 'absolute', left: '4.4%', right: '4.4%', top: `${(420 + i * 58) / H * 100}%`, height: `${52 / H * 100}%`,
         display: 'flex', alignItems: 'center', gap: '0.6em', padding: '0 0.7em', boxSizing: 'border-box', textAlign: 'left',
         borderRadius: '0.5em', border: `2px solid ${K.invoer}`, background: K.vlak2, color: K.tekst, font: 'inherit',
         pointerEvents: 'auto', cursor: 'pointer', touchAction: 'manipulation', boxShadow: `0.2em 0.2em 0 ${SLAGSCHADUW}` });
@@ -347,6 +348,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h }
+    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h },
+    melding: { top: '40%' }
   });
 })(globalThis);

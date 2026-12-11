@@ -449,3 +449,20 @@
   .kaarten--kort .kaart--hr{padding-block:var(--s-10);box-shadow:inset 0 0 0 2px var(--hr),inset 0 0 0 6px var(--hr-vlak),inset 0 0 0 7px color-mix(in oklab,var(--hr) 45%,transparent),0 40px 90px -30px color-mix(in oklab,var(--hr) 55%,transparent)}
 }
 }
+
+/* ---- /casino: de spellen per groep ---- */
+@layer schermen{
+.lidbalk--casino{border-bottom-color:color-mix(in oklab,var(--gezocht) 55%,transparent)}
+.lidbalk--casino p::before{background:var(--gezocht)}
+.spelgroepen{display:grid;gap:var(--s-8)}
+.spelgroep h3{margin-bottom:var(--s-3);color:var(--tabkleur)}
+.spellen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin:0;padding:0;list-style:none}
+.spel{display:grid;gap:var(--s-1);padding:var(--s-4);border-radius:var(--r-m);background:radial-gradient(100% 80% at 100% 0,color-mix(in oklab,var(--tabkleur) 16%,transparent),transparent 60%),var(--bg-diep);
+  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tabkleur) 25%,var(--lijn))}
+.spel__icoon{color:var(--tabkleur)}
+.spel__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.spel__terug{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.rad{display:flex;gap:var(--s-3);align-items:center;margin-top:var(--s-6);padding:var(--s-4);border-radius:var(--r-m);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--messing) 40%,transparent)}
+.rad__ico{color:var(--messing-licht)}
+@media (width >= 1024px){.spelgroepen{grid-template-columns:repeat(3,1fr)}.spellen{grid-template-columns:1fr}}
+}

@@ -237,9 +237,9 @@
   const houdingNu = () => st.houding || VAN_MODEL[st.persoon.lijf.houding] || 'rust';
   function popOpties(lod) {
     const zoom = st.zoom;
-    return { beeld: zoom ? 'buste' : 'heel', maat: zoom ? st.maat.kop : st.maat.heel, dpr: dpr(), lod, kant: st.kant, houding: houdingNu() };
+    return { beeld: zoom ? 'buste' : 'heel', maat: zoom ? st.maat.kop : st.maat.heel, dpr: dpr(), lod, kant: st.kant, houding: houdingNu(), aan: st.aan };
   }
-  const popSleutel = (spec, o) => [spec.sleutel, o.beeld, o.maat, o.dpr, o.lod, o.kant, o.houding].join('|');
+  const popSleutel = (spec, o) => [spec.sleutel, o.beeld, o.maat, o.dpr, o.lod, o.kant, o.houding, st.aanSl].join('|');
   function popDoek(spec, o) {
     const k = popSleutel(spec, o);
     let d = popCache.geef(k);
@@ -285,14 +285,22 @@
     st.rustGepland = true;
     rust(rustWerk);
   }
-  function rustWerk() {
+  function rustWerk(deadline) {
     if (!st || !st.el.isConnected) return;
     st.rustGepland = false;
     const wacht = st.rustTot - performance.now();
     if (wacht > 0) { st.rustGepland = true; setTimeout(() => rust(rustWerk), wacht); return; }
     if (popFijn()) { planRust(); return; }
-    const m = volgendeMini();
-    if (m) { tekenMini(m); planRust(); return; }
+    // miniaturen: zolang het rustmoment duurt (hooguit 40 ms achter elkaar, dan weer ruimte voor de browser)
+    const t0 = performance.now();
+    let m = volgendeMini(), n = 0;
+    while (m) {
+      tekenMini(m); n++;
+      const over = deadline && deadline.timeRemaining ? deadline.timeRemaining() : 0;
+      if (performance.now() - t0 > 40 || over < 12 || st.rustTot > performance.now()) break;
+      m = volgendeMini();
+    }
+    if (n) { planRust(); return; }
     // alvast de andere kanten in middelste detail (draaien voelt dan direct)
     if (st.warmSl !== st.popSl) {
       const spec = P().spec(st.persoon);
@@ -328,10 +336,10 @@
     let p = v === undefined ? null : (isAan(groep, st.persoon, v) ? st.persoon : metKeuze(st.persoon, groep, v));
     if (!p) p = st.persoon;
     const beeld = MINI_BEELD(groep);
-    const o = beeld === 'heel' ? { beeld, maat: LIJF.h, dpr: dpr(), lod: 'laag', houding: groep === 'houding' ? VAN_MODEL[v] : undefined }
-      : { beeld, maat: KOP, dpr: dpr(), lod: 'midden' };
+    const o = beeld === 'heel' ? { beeld, maat: LIJF.h, dpr: dpr(), lod: 'laag', houding: groep === 'houding' ? VAN_MODEL[v] : undefined, aan: st.aan }
+      : { beeld, maat: KOP, dpr: dpr(), lod: 'midden', aan: st.aan };
     const spec = P().spec(p);
-    const k = [spec.sleutel, beeld, o.maat, o.dpr, o.houding || ''].join('|');
+    const k = [spec.sleutel, beeld, o.maat, o.dpr, o.houding || '', st.aanSl].join('|');
     let d = miniCache.geef(k);
     if (!d) { d = P().beeldNu(spec, o); miniCache.zet(k, d); }
     const b = Math.round(el.clientWidth), hh = Math.round(el.clientHeight);
@@ -843,7 +851,7 @@
     const c = o.querySelector('[data-onthulpop]');
     const hh = Math.min(560, Math.round(w.innerHeight * 0.62));
     const spec = P().spec(st.persoon);
-    const d = P().beeldNu(spec, { beeld: 'heel', maat: hh, dpr: dpr(), lod: 'hoog', houding: houdingNu() });
+    const d = P().beeldNu(spec, { beeld: 'heel', maat: hh, dpr: dpr(), lod: 'hoog', houding: houdingNu(), aan: st.aan });
     c.width = d.width; c.height = d.height;
     c.style.blockSize = hh + 'px';
     c.getContext('2d').drawImage(d, 0, 0);
@@ -996,6 +1004,10 @@
       const el = doos.firstElementChild;
       root.append(el);
       st.el = el;
+      // de kleding blijft in de hele maker gelijk (de basiskleding van wie je was toen je binnenkwam), zodat een andere bouw of
+      // een ander gezicht je niet ook andere kleren geeft
+      st.aan = P().basisKleding(P().spec(persoon));
+      st.aanSl = JSON.stringify(st.aan);
       st.doekHeel = el.querySelector('[data-pop="heel"]');
       st.doekKop = el.querySelector('[data-pop="kop"]');
       bouwPaneel(st.tab);

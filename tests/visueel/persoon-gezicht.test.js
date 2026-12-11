@@ -20,7 +20,7 @@ const SCRIPTS = ['gedeeld/persoon/persoon.js'].concat(fs.existsSync(path.join(__
 const PAGINA = '<!doctype html><meta charset="utf-8"><body>' + SCRIPTS.map((s) => `<script src="/${s}"></script>`).join('') + '<script>window.klaar=true</script>';
 
 // Ondergrens stemmingen: gemiddeld absoluut verschil per pixel (0..255, over RGB, alleen het gezicht: de middelste 60% van de
-// tegel) tussen twee stemmingen van dezelfde persoon op 48 px. Gemeten bij de bouw (11 dec): kleinste paar 2,10 (Ricardo, h11,
+// tegel) tussen twee stemmingen van dezelfde persoon op 48 px. Gemeten bij de bouw (11 dec, ronde 3): kleinste paar 2,42 (Ricardo, h11,
 // rustig tegen boos; op de donkerste huid liggen de standen het dichtst bij elkaar), lichte huid ±3 en hoger. Ruis is 0.
 const GRENS_STEMMING = 2.0;
 // Tijd: eerste ronde (M1-17) gemeten met dezelfde meting: mediaan 77 tot 92 ms bij 4× op deze machine (onder belasting);

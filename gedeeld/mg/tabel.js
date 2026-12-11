@@ -122,7 +122,7 @@
   // opties   keuze en volg: aantal mogelijke antwoorden (bepaalt de gokcorrectie)
   // vlot     volg: wie binnen zoveel seconden na de vraag de goede kiest, krijgt de precisiepunten
   // toon     seconden kijktijd vooraf (onthouden: [vast, per ronde], mag eerder klaar; meekijken: per cijfer, vast)
-  // score    s = treffer × max(0, T − fout × F) / N + precies × Pr / N + snel × snelheid × T / N   (zie score())
+  // score    s = treffer × max(0, T − fout × F) / N + precies × Pr / N + snel × snelheid × max(0, T − F) / N (zonder fout-telling: T)   (zie score())
   // extra    reactie: ms die kiezen en bewegen bovenop de kale reactietijd kosten (plek kiezen, één of twee banen
   //          wisselen); komt bij de reactietijd en bij de precieze grens. coyote: een wissel tot zoveel ms na de
   //          doorkomst telt nog (advies 02/10 §5)
@@ -163,7 +163,7 @@
     },
     lookout: {
       naam: 'Uitkijken', soort: 'reactie', invoer: { kies: { codes: 'cijfers', n: 4, tik: 'plek' } }, rondes: [5, 2],
-      wacht: [0.9, 1.6], pauze: 0.5, plekken: 4, extra: 220, score: { treffer: 0.6, precies: 0.4, snel: 0, fout: 0.333 }
+      wacht: [0.9, 1.6], pauze: 0.5, plekken: 4, extra: 220, score: { treffer: 0.65, precies: 0.35, snel: 0, fout: 0.333 }
     },
     route: {
       naam: 'Route', soort: 'reactie', rondes: [5, 3],
@@ -176,7 +176,7 @@
       pauze: 1.1, score: sKeuze(3)
     },
     call: {
-      mu: 3.4, naam: 'Bellen', soort: 'keuze', invoer: kies(3), opties: 3, rondes: [3, 1],
+      mu: 3.4, naam: 'Bellen', soort: 'keuze', invoer: kies(3), opties: 3, rondes: [3, 0],   // 3 beurten op elke rang: hooguit 15 s
       pauze: 1.4, score: sKeuze(3)
     },
     heist: {
@@ -329,7 +329,7 @@
    *   missers = rondes − treffers (te vroeg, te laat, fout of niets); fouten = de missers waarbij actief fout gekozen is
    *   (keuze: verkeerd antwoord; telt met de gokcorrectie, zodat raak gokken gemiddeld niets oplevert);
    *   precies = treffers binnen het precieze venster (timing) of de snelle reactietijd (reactie).
-   * s = treffer × max(0, T − fout × F) / N + precies × Pr / N + snel × snelheid × T / N, begrensd op 0..sMax.
+   * s = treffer × max(0, T − fout × F) / N + precies × Pr / N + snel × snelheid × max(0, T − F) / N (zonder fout-telling: T), begrensd op 0..sMax.
    * snelheid (keuze) = (duurTraag − duur) / (duurTraag − duurSnel), begrensd op 0..1; zonder klok (Ruim) 1.
    * Afgerond op 3 decimalen, zodat browser en server hetzelfde getal hebben.
    */
@@ -347,7 +347,9 @@
       if (st.zonderKlok) snel = RUIM.SNEL_ZONDER_KLOK;
       else snel = klem((st.duurTraagMs - getal(u.duur_ms, st.duurTraagMs)) / (st.duurTraagMs - st.duurSnelMs), 0, 1);
     }
-    var s = S.score.treffer * Math.max(0, T - S.score.fout * F) / N + S.score.precies * Pr / N + S.score.snel * snel * T / N;
+    // het snelheidsdeel telt alleen de treffers boven gokken uit: elke fout kost er een (anders loont meteen gokken)
+    var Tsnel = S.score.fout > 0 ? Math.max(0, T - F) : T;
+    var s = S.score.treffer * Math.max(0, T - S.score.fout * F) / N + S.score.precies * Pr / N + S.score.snel * snel * Tsnel / N;
     s = klem(s, 0, st.sMax);
     return Math.round(s * 1000) / 1000;
   }
@@ -476,10 +478,10 @@
       }
       F = 0;                                                     // timing: geen gokcorrectie (fout = 0)
     } else if (S.soort === 'reactie') {
-      var rm = M.reactie[bron], L = st.reactie[bron];
+      var rm = M.reactie[bron], L = st.reactie[bron], vals = M.reactie.vals || 0;   // vals staat per speler, niet per bron
       for (i = 0; i < N; i++) {
         duur += st.pauze + tussen(r, st.wacht);
-        if (r() < rm.vals) { F++; continue; }                    // te vroeg gegokt
+        if (r() < vals) { F++; continue; }                       // te vroeg gegokt
         var rt = rm.mu + (S.extra || 0) + rm.sd * normaal(r);
         if (rt > L) { duur += L / 1000; continue; }               // te laat
         duur += rt / 1000;

@@ -1493,8 +1493,8 @@
    "verdienen": "Haal 30 van de 40 prestaties."
   },
   {
-   "id": "kruisje",
-   "naam": "Klein kruisje van je oma",
+   "id": "plaatje",
+   "naam": "Kettinkje met een plaatje van je oma",
    "plek": "nek",
    "stijl": "grijs",
    "merk": "Stille Willem",
@@ -3683,7 +3683,7 @@
    "rang": 10,
    "snit": "handschoen",
    "voor": "v",
-   "pakket": 1,
+   "pakket": 2,
    "fx": {
     "cd": 1,
     "xp": 5,
@@ -3710,9 +3710,7 @@
    ],
    "prijs": 2200000,
    "variantPrijs": 220000,
-   "winkels": [
-    "schapenstraat"
-   ],
+   "winkels": [],
    "verdienen": null
   },
   {

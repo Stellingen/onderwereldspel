@@ -59,16 +59,42 @@ test('Node: perfect wint 20 van 20, niets verliest altijd, gokken loont niet (to
       assert.ok(!n.gewonnen && n.reden === 'tijd' && n.s === 0, `niets zaad ${zaad}`);
       const g = k.MG.sim(DEF, o, bots.gokker(), { bron });
       gok += g.s; if (g.gewonnen) gokWint++;
+      // blind raden verliest altijd, behalve met alles toevallig goed (dat is niet van perfect spel te onderscheiden)
+      if (g.treffers < g.st.rondes) assert.ok(!g.gewonnen && g.s < 0.5, `gokken won zonder alles goed: zaad ${zaad} ${bron} ${JSON.stringify({ s: g.s, t: g.treffers, f: g.fouten })}`);
     }
   }
-  // het tempodeel van s heeft geen gokcorrectie (tabel): wie meteen gokt, haalt gemiddeld minder dan overslaan (s = 0,3)
+  // het tempodeel van s telt alleen treffers boven gokken uit (tabel: max(0, T − F)): meteen gokken loont niet
   console.log(`# gokken: gemiddeld s ${(gok / 40).toFixed(3)}, ${gokWint} van 40 gewonnen`);
-  assert.ok(gok / 40 < 0.3, `raak gokken levert gemiddeld minder op dan overslaan: ${gok / 40}`);
+  assert.ok(gok / 40 < 0.2, `raak gokken levert gemiddeld veel minder op dan overslaan (s = 0,3): ${gok / 40}`);
+  // en in het model: blind raden zo snel als kan, over veel zaden, haalt gemiddeld ver onder de winstgrens
+  const st = H.TABEL.stand('call', { p: 0.3 }), r = H.TABEL.rng(5);
+  let som = 0, wint = 0;
+  for (let i = 0; i < 2000; i++) {
+    let T = 0; for (let j = 0; j < st.rondes; j++) if (r() < 1 / 3) T++;
+    const s = H.TABEL.score('call', { treffers: T, missers: st.rondes - T, fouten: st.rondes - T, precies: 0, duur_ms: st.minDuurMs }, st);
+    som += s; if (s >= 0.5) { wint++; assert.equal(T, st.rondes, 'alleen alles goed kan winnen'); }
+  }
+  console.log(`# blind raden in het model: gemiddeld s ${(som / 2000).toFixed(3)}, ${wint} van 2000 gewonnen (alles goed: kans 1 op 27)`);
+  assert.ok(som / 2000 < 0.15);
   for (const o of [{ zaad: 4, klusNr: 1 }, { zaad: 5, rangKlus: 19, rang: 19 }, { zaad: 6, ruim: true }]) {
     const u = k.MG.sim(DEF, o, bots.perfect());
     assert.ok(u.gewonnen, JSON.stringify(o));
     if (o.ruim) assert.ok(u.s <= H.TABEL.RUIM.S_MAX);
   }
+});
+
+test('Node: een gewone speler is op elke rang binnen 15 s klaar (3 beurten), toets en tik', () => {
+  const uit = [];
+  for (const bron of ['toets', 'tik']) {
+    for (let rang = 0; rang <= 19; rang++) {
+      const st = H.TABEL.stand('call', { rangKlus: rang, rang });
+      assert.equal(st.rondes, 3, `rang ${rang}: 3 beurten`);
+      const m = H.TABEL.verwacht('call', 'gemiddeld', bron, { rangKlus: rang, rang }, 600, rang + 1);
+      if (rang % 5 === 0 || rang === 19) uit.push(`${bron} rang ${rang}: ${(m.duurMs / 1000).toFixed(1)} s`);
+      assert.ok(m.duurMs <= 15000, `${bron} rang ${rang}: ${m.duurMs} ms`);
+    }
+  }
+  console.log('# duur gewone speler: ' + uit.join('; '));
 });
 
 test('Node: de bot mens scoort binnen de band van de tabel; een spel duurt 9 tot 18 s', () => {
@@ -80,7 +106,7 @@ test('Node: de bot mens scoort binnen de band van de tabel; een spel duurt 9 tot
     const m = H.gemiddeld(k, DEF, { rangKlus: rang, rang }, z => bots.mens(speler, bron, z), { bron }, 300);
     uit.push(`${speler} ${bron} rang ${rang}: s ${m.s}, ${(m.duurMs / 1000).toFixed(1)} s`);
     assert.ok(m.s >= band[0] && m.s <= band[1], `${speler} ${bron} rang ${rang}: s ${m.s} buiten ${band}`);
-    // de duur van een gewone speler op de eerste rang; op rang 19 (4 beurten) en voor een beginner is hij langer (zie de uitvoer)
+    // de duur van een gewone speler op de eerste rang; voor een beginner is hij langer (zie de uitvoer)
     if (duur) assert.ok(m.duurMs >= 9000 && m.duurMs <= 18000, `${speler} ${bron} rang ${rang}: ${m.duurMs} ms`);
   }
   console.log('# mens: ' + uit.join('; '));

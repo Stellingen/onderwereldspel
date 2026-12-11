@@ -107,3 +107,15 @@ Niet aangeraakt: klus.js, spel.js, verhaal.js, bron.js, boek.js, tijd.js en `lid
 - **Stand**: `stand-schema` versie 2; geluid begint op `[0.6, 0.6, 0.6]`. `migreer()` zet een v1-stand met precies de oude
   beginwaarden `[1, 0.8, 0.6]` om; een eigen keuze blijft. Een v1-stand van een oude browser wordt nog aangenomen.
 - `jij-trainen.js` meldt de pagina `jij` niet meer (de echte staat in `jij.js`).
+
+## 11 dec · M3-08/M3-09 (achtergrond, kapper, kliniek, tatoeëerder): plan en verzoeken
+- Nieuw `server/routes/uiterlijk.js` (laadt vanzelf; geen regel in app.js nodig). Alles met geld via `opdracht.voer`.
+- Opslag zonder migratie: de achtergrond staat in `spelstand.profiel.char.achtergrond` (rev + 1, de browser krijgt `{rev, stand}`);
+  de tijden in `wacht`: `achtergrond:gratis` (72 uur na de eerste keuze), `achtergrond:wissel` (30 dagen), `achtergrond:actief`
+  (24 uur na een betaalde wissel).
+- **Verzoek aan de eigenaar van `gedeeld/bronnen.js`**: soorten `uiterlijk` (kapper, kliniek, tatoeëerder) en `achtergrond`
+  (wissel). Tot ze er zijn boek ik als `winkel_koop` met `detail.zaak`; de route kiest vanzelf de nieuwe soort zodra die bestaat.
+- **Verzoek aan de eigenaar van `routes/klus.js`**: het achtergrondeffect meenemen bij de klusstart, net als `kastVoorKlus`:
+  `const a = await require('./uiterlijk').achtergrondVoorKlus(o.c, id, o.nu, k.soort)`; dan `achtergrond: a.eff.kans` in
+  `K.kans`, en `a.eff.buit/heat/xp` naast de kleding (buiten het kledingplafond, D58), `a.regels.pakkans` op de pakkans,
+  `a.regels.schade` op de schade, `a.regels.boete` op de fraudeboete. Leden en gratis spelers krijgen hetzelfde.

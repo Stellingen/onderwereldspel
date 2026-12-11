@@ -1,6 +1,6 @@
 /*
  * gedeeld/persoon/catalogus.js (M3-01)
- * De kledingcatalogus van de lancering (184 stukken, 85 snitten, 658 kleurvarianten) met de effectregels van ontwerp 06 v2
+ * De kledingcatalogus van de lancering (183 stukken, 85 snitten, 655 kleurvarianten; plus wat al klaarstaat voor pakket 2) met de effectregels van ontwerp 06 v2
  * §6.2 tot §6.6 en bespreking 06 §4 tot §6. Vertrekpunt: docs/revamp/ontwerp/proef-persoon/catalogus.js (de 184 stukken met
  * pakket 1, effecten uit de generator daar); merk Nachtwacht heet Nachtuil (D87).
  *
@@ -122,7 +122,9 @@
   };
 
   /* ---------------------------------------------------------------- de stukken ----
-     plek|id|naam|stijl|zeldzaamheid|rang|snit|voor (v/m/n)|effecten|kleurvarianten (de eerste is de basiskleur)
+     plek|id|naam|stijl|zeldzaamheid|rang|snit|voor (v/m/n)|effecten|kleurvarianten (de eerste is de basiskleur)[|pakket]
+     Zonder pakket hoort een stuk bij de lancering (pakket 1). Een stuk uit een later pakket staat er wel, maar telt nergens
+     mee en ligt in geen winkel tot Persoon.PAKKET zo ver is (BOUWPLAN M3: wat de referentietest niet haalt, gaat naar 2).
      Effecten uit de generator `maakFx` van de proef (06 §6.4), met de uitzonderingen voor de twee bedekkers. Kleurvarianten
      zijn namen; de kleuren komen uit de woordenlijst hieronder en daarmee alleen uit de paletten van het model. */
   const RIJEN = `
@@ -150,7 +152,7 @@
     gezicht|veiligheid|Grachtwerk veiligheidsbril|werk|G|2|veiligheidsbril|n|cd:2,buit:2,vl:-3|lichtgrijs,geel
     gezicht|tacbril|IJzerkop schietbril|tac|E|13|sportbril|n|kans:1,vl:9,en:2,heat:-10|zwart,kaki
     gezicht|diagrill|Diamanten grill|patser|L|18|grill|n|buit:6,ink:5,heat:-10|zilver
-    nek|kruisje|Klein kruisje van je oma|grijs|G|0|ketting|n|heat:4,kans:1,buit:-2|goud,zilver
+    nek|plaatje|Kettinkje met een plaatje van je oma|grijs|G|0|ketting|n|heat:4,kans:1,buit:-2|goud,zilver
     nek|bandana|Bandana|vechter|G|1|sjaal|n|en:1,buit:1,heat:-1|zwart,rood,wit,geel,antraciet,olijf
     nek|zilver|Zilveren schakelketting|patser|G|2|ketting|n|buit:1,ink:3,heat:-2|zilver,staal
     nek|das|Zijden das|zaken|O|4|das|m|ink:3,xp:2,vl:-5|marine,antraciet,zwart,kameel,grijs,bordeaux,room,staalblauw
@@ -196,7 +198,7 @@
     handen|fietshand|Kwiek fietshandschoenen|atleet|O|4|handschoen|n|vl:6,en:2,buit:-2|wit,zwart,rood,blauw
     handen|lederhand|Dunne leren handschoenen|dief|O|5|handschoen|n|kans:1,heat:4,xp:-1|zwart leer,bruin leer
     handen|tachand|IJzerkop handschoenen|tac|Z|9|handschoen|n|kans:1,vl:10,heat:-5|zwart,kaki
-    handen|kanthand|Kanten handschoenen|nacht|Z|10|handschoen|v|cd:1,xp:5,en:-2|zwart,wit,bordeaux
+    handen|kanthand|Kanten handschoenen|nacht|Z|10|handschoen|v|cd:1,xp:5,en:-2|zwart,wit,bordeaux|2
     handen|rijhand|Autohandschoenen van hertenleer|zaken|E|13|handschoen|n|ink:6,xp:4,vl:-14|cognac leer,bruin leer,zwart leer
     handen|goudhand|Handschoenen met gouden knokkels|patser|E|15|handschoen|n|buit:6,ink:3,heat:-9|zwart leer,bruin leer
     pols|digitaal|Digitaal horloge met stopwatch|atleet|G|0|horloge|n|vl:5,en:1,buit:-1|zwart,wit,rood,blauw
@@ -383,12 +385,12 @@
 
   const BOUWFOUTEN = [];
   const STUKKEN = RIJEN.trim().split('\n').map((regel) => {
-    const [plek, id, naam, stijl, zeld, rang, snit, voor, fxTekst, varTekst] = regel.trim().split('|');
+    const [plek, id, naam, stijl, zeld, rang, snit, voor, fxTekst, varTekst, pakTekst] = regel.trim().split('|');
     const fx = {};
     for (const paar of fxTekst.split(',')) { const [k, v] = paar.split(':'); fx[k] = Number(v); }
     const s = {
       id, naam, plek, stijl, merk: MERKEN.find((m) => naam.includes(m)) || STIJLEN[stijl].merken[0],
-      zeldzaamheid: zeld, rang: Number(rang), snit, voor, pakket: 1, fx,
+      zeldzaamheid: zeld, rang: Number(rang), snit, voor, pakket: pakTekst ? Number(pakTekst) : 1, fx,
       nadeel: Object.keys(fx).find((k) => fx[k] < 0) || null,
       netto: Math.round(waarde(fx) * 100) / 100,
       varianten: varTekst.split(',').map((n) => leesVariant(n.trim(), BOUWFOUTEN, id)),
@@ -396,7 +398,7 @@
     const z = ZELDZAAMHEID[zeld];
     s.prijs = z && z.f ? rondCent(z.f * I(s.rang)) : null;
     s.variantPrijs = s.prijs === null ? null : Math.max(5000, rondCent(s.prijs / 10));
-    s.winkels = Object.keys(WINKELS).filter((w) => WINKELS[w].past(s));
+    s.winkels = s.pakket <= Persoon.PAKKET ? Object.keys(WINKELS).filter((w) => WINKELS[w].past(s)) : [];
     s.verdienen = VERDIENEN[id] || null;
     if (plek === 'tas') s.tasPlek = TAS_PLEK[snit] || 'rug';
     if (BEDEKT[snit]) s.bedekt = BEDEKT[snit].slice();
@@ -524,6 +526,12 @@
   const speelwaarde = (uitkomst, gewicht) => EFFECTEN.reduce((s, k) => s + uitkomst.eff[k] * (gewicht || GEWICHT)[k], 0);
 
   /* ---------------------------------------------------------------- controle ---- */
+  // Aantallen van de lancering (FEITEN §9): alleen stukken uit pakket 1.
+  const LANCERING = { stukken: 183, snitten: 85, varianten: 655 };
+  // Stijlbesluit 11 december (docs/revamp/bouw/STIJL.md §1): geen religieuze kleding of symbolen, nergens in het spel.
+  const VERBODEN = ['hoofddoek', 'kruis', 'kruisje', 'keppel', 'kippa', 'tulband', 'boerka', 'niqab', 'nikab', 'sluier', 'rozenkrans',
+    'davidster', 'halve maan', 'pentagram', 'bidkralen', 'tesbih', 'habijt', 'priesterboord', 'tallit', 'gebedskleed'];
+  const religieus = (t) => VERBODEN.some((w) => new RegExp('(^|[^a-zà-ÿ])' + w + '($|[^a-zà-ÿ])', 'i').test(t));
   function controle() {
     const f = BOUWFOUTEN.slice();
     const ids = new Set(), namen = new Set();
@@ -559,12 +567,18 @@
         if (s.prijs !== null || !s.verdienen) f.push(w + ': Legendarisch is alleen te verdienen');
       } else {
         if (!Number.isInteger(s.prijs) || s.prijs <= 0) f.push(w + ': geen prijs');
-        if (!s.winkels.length) f.push(w + ': in geen winkel te koop');
+        if (s.pakket <= Persoon.PAKKET && !s.winkels.length) f.push(w + ': in geen winkel te koop');
       }
+      if (!Number.isInteger(s.pakket) || s.pakket < 1) f.push(w + ': pakket');
+      if (s.pakket > Persoon.PAKKET && s.winkels.length) f.push(w + ': ligt in een winkel maar hoort bij een later pakket');
+      for (const t of [s.id, s.naam, s.snit].concat(s.varianten.map((v) => v.naam))) if (religieus(t)) f.push(`${w}: religieus stuk of symbool ("${t}")`);
     }
-    if (STUKKEN.length !== 184) f.push(`${STUKKEN.length} stukken, FEITEN §9 zegt 184`);
-    if (snitten.size !== 85) f.push(`${snitten.size} snitten, FEITEN §9 zegt 85`);
-    if (varianten !== 658) f.push(`${varianten} kleurvarianten, FEITEN §9 zegt 658`);
+    const nu = STUKKEN.filter((s) => s.pakket <= Persoon.PAKKET);
+    const nSnit = new Set(nu.map((s) => s.snit)).size, nVar = nu.reduce((n, s) => n + s.varianten.length, 0);
+    if (nu.length !== LANCERING.stukken) f.push(`${nu.length} stukken bij de lancering, FEITEN §9 zegt ${LANCERING.stukken}`);
+    if (nSnit !== LANCERING.snitten) f.push(`${nSnit} snitten bij de lancering, FEITEN §9 zegt ${LANCERING.snitten}`);
+    if (nVar !== LANCERING.varianten) f.push(`${nVar} kleurvarianten bij de lancering, FEITEN §9 zegt ${LANCERING.varianten}`);
+    void snitten; void varianten;
     return f;
   }
 
@@ -588,8 +602,8 @@
   const vries = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const k of Object.keys(o)) vries(o[k]); } return o; };
   const api = {
     VERSIE, EFFECTEN, EFFECT_NAAM, PLAFOND, PLAFOND_STUKKEN, PER_STUK, UITSTRALING_FX, GEWICHT, ZELDZAAMHEID, ZELDZAAMHEID_ORDE,
-    PLEKKEN, VERBERGBAAR, KLUSSOORTEN, UITSTRALING, STIJLEN, MERKEN, BEDEKT, TELT_ALS, WINKELS, STUKKEN, PER_ID,
-    fx, stukken, lees, outfitPlaatsen, speelwaarde, controle, alsJson, prijsRond: rondCent,
+    PLEKKEN, VERBERGBAAR, KLUSSOORTEN, UITSTRALING, STIJLEN, MERKEN, BEDEKT, TELT_ALS, WINKELS, STUKKEN, PER_ID, LANCERING, VERBODEN,
+    fx, stukken, lees, outfitPlaatsen, speelwaarde, controle, alsJson, prijsRond: rondCent, religieus,
   };
   for (const k of Object.keys(api)) if (k === k.toUpperCase() || k === 'PER_ID') vries(api[k]);
 
@@ -603,8 +617,10 @@
     fs.writeFileSync(path.join(__dirname, 'catalogus.json'), JSON.stringify(alsJson(), null, 1) + '\n');
     const fouten = controle();
     const tel = (k) => { const t = {}; for (const s of STUKKEN) t[s[k]] = (t[s[k]] || 0) + 1; return t; };
-    console.log(`${STUKKEN.length} stukken, ${new Set(STUKKEN.map((s) => s.snit)).size} snitten, ` +
-      `${STUKKEN.reduce((n, s) => n + s.varianten.length, 0)} kleurvarianten`);
+    const lanc = STUKKEN.filter((s) => s.pakket <= Persoon.PAKKET);
+    console.log(`lancering: ${lanc.length} stukken, ${new Set(lanc.map((s) => s.snit)).size} snitten, ` +
+      `${lanc.reduce((n, s) => n + s.varianten.length, 0)} kleurvarianten; later: ` +
+      STUKKEN.filter((s) => s.pakket > Persoon.PAKKET).map((s) => `${s.id} (pakket ${s.pakket})`).join(', '));
     console.log('per plek', tel('plek'));
     console.log('per stijl', tel('stijl'));
     console.log('per zeldzaamheid', tel('zeldzaamheid'));

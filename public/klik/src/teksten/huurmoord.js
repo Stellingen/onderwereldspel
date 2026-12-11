@@ -107,7 +107,7 @@
       kans: function (pct) { return 'Je kans was ' + pct + '.'; },
       xp: function (n) { return '+' + n + ' XP'; },
       hitte: function (n) { return '+' + n + ' hitte'; },
-      gezondheid: function (n) { return n + ' gezondheid'; },
+      gezondheid: function (n) { return '−' + Math.abs(n) + ' gezondheid'; },
       ziekenhuis: 'Je ligt in het ziekenhuis.',
       beslag: function (bedrag) { return 'In beslag genomen: ' + bedrag + '.'; },
       wraak: 'Pas op: de mensen van je doelwit komen verhaal halen.',
@@ -128,7 +128,7 @@
       weigeren: 'Laat maar lopen',
       weigerenZin: 'Laten lopen kost geen geld, maar je familie vindt het niets.',
       gelukt: function (xp) { return 'Je stuurde ze met lege handen terug. +' + xp + ' XP.'; },
-      mislukt: function (n) { return 'Ze waren met te veel. ' + n + ' gezondheid.'; },
+      mislukt: function (n) { return 'Ze waren met te veel. −' + Math.abs(n) + ' gezondheid.'; },
       geweigerd: 'Je liet het lopen.'
     }),
 

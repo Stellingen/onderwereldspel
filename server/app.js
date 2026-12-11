@@ -58,6 +58,7 @@ function maakApp(ctx) {
     }));
   }
 
+  ctx.betaal = ctx.betaal || require('./lib/betaal').maak(ctx);   // M5-06: OW_BETAAL uit|nep|mollie, gedeeld door auth.js en betaal.js
   ctx.routes = laadRoutes(app, ctx, ctx.routesMap || ROUTES);
 
   app.use(fouten.nietGevonden);

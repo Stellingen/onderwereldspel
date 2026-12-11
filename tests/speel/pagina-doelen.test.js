@@ -275,8 +275,8 @@ test('extra XP aanzetten, contracten kiezen en ophalen, seizoenstreden ophalen',
     const nu = await page.evaluate(() => OW.nu());
     assert.ok(Math.abs(tot - nu - 30 * 60e3) < 5000, 'afteller van 30 minuten');
     await page.waitForFunction(() => OW.doelen.st.d.boost.actief);
-    const b = await db.q("SELECT start_op FROM boost WHERE account_id = ? AND sleutel = 'reeks:test'", [s.id]);
-    assert.ok(b[0].start_op, 'aangezet op de server');
+    const b = await db.q('SELECT start_op FROM boost WHERE account_id = ? AND start_op IS NOT NULL', [s.id]);
+    assert.equal(b.length, 1, 'aangezet op de server');
 
     // contracten: drie kiezen
     for (let i = 0; i < 3; i++) {

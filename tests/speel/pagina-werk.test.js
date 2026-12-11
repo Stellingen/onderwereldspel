@@ -64,7 +64,7 @@ async function herbouw(page, pad) {
   await page.evaluate(p => { OW.ga('/game'); OW.ga(p); }, pad);
   await page.waitForLoadState('networkidle');
 }
-const tekst = (page, sel) => page.evaluate(s => (document.querySelector(s) || {}).textContent || '', sel).then(x => x.replace(/\s+/g, ' ').trim());
+const tekst = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : ''; }, sel).then(x => x.replace(/\s+/g, ' ').trim());
 
 test('Werk en Auto’s: één h1, sfeerbeeld, geen fout en geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag', async () => {
   const acc = await nieuwAccount('Kijk', 1000, 500000);           // Sjacheraar: dealen en auto's open

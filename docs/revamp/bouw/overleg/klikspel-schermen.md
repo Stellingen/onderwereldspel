@@ -56,3 +56,9 @@ Details in `klikspel-server.md`. Kort: `GET /api/grootboek` (regels, cursor `vol
 `/api/bank` `spaar.renteMorgen`; `/api/witwas` toont het saldo na afronden; ranglijstrijen, `jij` en rivalen hebben `persoon`
 (null = teken een vaste persoon uit de naam, zoals nu); `/api/familie` per familie `eisen` met `heb`/`gehaald`, en `account.stoelVanaf`;
 straatnaam eens per 30 dagen (403 `naam_te_vroeg` met `vanaf`). De tijdelijke pagina `jij` in `jij-trainen.js` is weg.
+
+## 11 dec, M3-08/M3-09: pagina's `/game/jij/achtergrond` en `/game/jij/uiterlijk`
+Pagina's `achtergrond` en `jij-uiterlijk`, css `40-schermen/{achtergrond,uiterlijk}.css`, teksten `OW.teksten.{achtergrond,uiterlijk}`.
+Mo's opdracht "Kies je achtergrond" meld ik zelf in de doelstrook (`OW.doel.meld(PRIO.mo, 'mo-achtergrond', ...)`) zodra de
+eerste klus gedaan is en er nog geen achtergrond is. Verzoek aan de eigenaar van `teksten/jij.js`: twee regels in de lijst,
+`['uiterlijk', 'Kapper, kliniek en tatoeëerder', '/game/jij/uiterlijk', 'schaar'?, ...]` en `['achtergrond', 'Achtergrond', '/game/jij/achtergrond', ...]`.

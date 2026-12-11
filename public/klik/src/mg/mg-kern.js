@@ -240,6 +240,8 @@
     const ring = kl('div', 'mg-ring');
     const melding = kl('p', 'mg-melding', '');
     melding.setAttribute('aria-live', 'polite');
+    // een spel met knoppen onderin zet de melding hoger: def.melding = {top: '44%'} (deel van het speelveld)
+    if (def.melding && def.melding.top) { melding.style.top = def.melding.top; melding.style.bottom = 'auto'; }
     veld.append(flits, ring, melding);
 
     const scherm = kl('div', 'mg-scherm');

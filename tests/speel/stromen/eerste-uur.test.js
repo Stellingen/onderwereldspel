@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { tijdelijkeDb, dbEnv, geheimenEnv, SOCKET, GEBRUIKER } = require('../../hulp/omgeving');
-const { startServer } = require('../../hulp/server');
+const { startServer, wachtOp } = require('../../hulp/server');
 const M = require('../../../server/db/migreer');
 const { maakDb } = require('../../../server/db/pool');
 
@@ -60,6 +60,8 @@ test.before(async () => {
   server = await startServer({ poort: POORT, env: Object.assign({ NODE_ENV: 'test', OW_TEST: '1', OW_TEST_KLOK: '1', OW_DEV: '0', OW_BETAAL: 'nep' },
     dbEnv(tdb.naam), geheimenEnv()), wachtMs: 30000 });
   URL = server.url;
+  await wachtOp(async () => !server.gestopt() && (await fetch(URL + '/api/gezond').then(r => r.status === 200, () => false)), { ms: 60000, stap: 200 })
+    .catch(() => { throw new Error(`eigen server niet gezond:\n${server.uitvoer().slice(-2000)}`); });
   browser = await chromium.launch();
   context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, colorScheme: 'dark' });
   page = await context.newPage();

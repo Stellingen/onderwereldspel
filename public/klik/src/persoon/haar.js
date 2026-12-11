@@ -175,7 +175,7 @@
     }
     const licht = L._hulp.L_van(c.ht.b) > 0.55;
     const uit = [S(scheid.join(''), licht ? mix(c.ht.s, c.ht.d, 0.5) : c.ht.s, c.hoog ? 0.6 : 0.75, licht ? 0.75 : 0.6), S(diep.join(''), licht ? c.ht.d : mix(c.ht.s, c.ht.d, 0.5), c.hoog ? 0.7 : 0.85, licht ? 0.7 : 0.5)];
-    if (glans.length) uit.push(S(glans.join(''), c.ht.h, 2.2, 0.3), S(glans.join(''), c.ht.gl, 0.7, 0.45));
+    if (glans.length) uit.push(S(glans.join(''), c.ht.h, 2.2, licht ? 0.22 : 0.3), S(glans.join(''), c.ht.gl, 0.7, licht ? 0.25 : 0.45));
     return uit;
   }
   // Stuk van een kromme (4 punten) tussen fractie a en b, als 4 punten.
@@ -379,7 +379,7 @@
         : sch ? [[[part, -27], [B * 0.1, -25.6], [B * 0.55, -21], [B - 0.4, -13.4]], [[part + 0.8, -22], [B * 0.15, -19], [B * 0.5, -15.5], [B * 0.85, -12.6]], [[part + 1.4, -17], [0, -15.6], [B * 0.3, -13.8], [B * 0.6, -12.6]]]
         : [[[part, -27.4], [B * 0.2, -26.4], [B * 0.6, -22.4], [B, -15]], [[part, -22], [B * 0.15, -20.4], [B * 0.5, -17], [B * 0.8, -12.6]], [[part, -16], [B * 0.2, -15.2], [B * 0.45, -14], [B * 0.7, -12.6]]];
       const links = [[[part - 0.4, -27], [-B * 0.45, -25], [-B * 0.85, -19], [-B - 0.6, -10]], [[part - 0.4, -17], [-B * 0.4, -16.2], [-B * 0.75, -13], [-B + 1, -6]]];
-      inn = strengen(c, g, c.hoog ? (uc ? 22 : 16) : (uc ? 14 : 10)).concat(uc ? [] : strengen(c, links, c.hoog ? 8 : 5, { glans: false }), kruinLicht(c, -23, uc ? 0.9 : 0.75));
+      inn = strengen(c, g, c.hoog ? (uc ? 22 : 20) : (uc ? 14 : 13)).concat(uc ? [] : strengen(c, links, c.hoog ? 12 : 7, { glans: false }), kruinLicht(c, -23, uc ? 0.9 : 0.75));
     } else inn = krullen(c, B * 0.05, -21, B + 0.5, 6, tex === 'kroes' ? 44 : 20, tex === 'kroes' ? 0.75 : 1.3, 5);
     if (sch && c.mid) inn.push(S(pad(c.H).M(part, -27.6 - tk).Q(part + 0.3, -21, part + 0.4, -15.8).d, mix(sk.b, sk.s, 0.5), 0.9, 0.95));
     if (sch && c.mid) inn.push(F(c.el(B * 0.25, -14.2, B * 0.6, 1.8), ht.d, 0.35));     // schaduw onder de overvallende lok
@@ -440,7 +440,7 @@
     const g = [[[part, -27.4], [B * 0.4, -24.6], [B + vBr * 0.4, -12], [B + vBr * 0.5, vTot - 4]], [[part + 1, -20], [B * 0.4, -17], [B - 0.4, -6], [B + 0.8, vTot - 2]],
       [[part + 1.6, -15.6], [B * 0.45, -13], [B - 1.2, -3], [B, vTot]]];
     const gL = [[[part, -27.4], [-B * 0.5, -24.6], [-B - vBr * 0.4, -12], [-B - vBr * 0.5, vTot - 4]], [[part - 1, -19], [-B * 0.5, -16], [-B + 0.6, -5], [-B - 0.6, vTot - 2]]];
-    if (GLANST(tex)) inn = strengen(c, g, c.hoog ? 14 : 9).concat(strengen(c, gL, c.hoog ? 10 : 6), kruinLicht(c, -24, 0.85));
+    if (GLANST(tex)) inn = strengen(c, g, c.hoog ? 20 : 12).concat(strengen(c, gL, c.hoog ? 14 : 8), kruinLicht(c, -24, 0.85));
     else inn = krullen(c, 0, -20, B + br - 1, 7, c.hoog ? 60 : 34, k === 2 ? 0.8 : 1.4, 8)
       .concat(krullen(c, B + 1.5, vTot * 0.5 - 4, br, vTot * 0.5 + 4, c.hoog ? 22 : 12, k === 2 ? 0.8 : 1.4, 9), krullen(c, -B - 1.5, vTot * 0.5 - 4, br, vTot * 0.5 + 4, c.hoog ? 22 : 12, k === 2 ? 0.8 : 1.4, 10));
     if (c.mid) inn.push(S(pad(c.H).M(part, -27.8 - br * 0.5).Q(part + 0.4, -22, part + 0.6, -16).d, mix(sk.b, sk.s, 0.5), 0.8, GLANST(tex) ? 0.9 : 0.6));
@@ -622,8 +622,8 @@
     if (t === 'hoefijzer') {
       snor(false);
       for (const sg of [-1, 1]) {
-        const x0 = mx + sg * (mw + 1.4), x1 = x0 + sg * 2.4;
-        V.vorm('baard', c.gl([[x0, my - 1], [x1, my - 1.4], [x1 + sg * 0.2, G.kinY - 1], [x0 + sg * 0.2, G.kinY + 0.2], [x0 - sg * 0.4, my + 2]], true), bk, Object.assign({ in: textuur(x0 + sg, my + 3.5, 1, 3, 5) }, bopt));
+        const x0 = mx + sg * (mw + 1.2), x1 = x0 + sg * 1.6;
+        V.vorm('baard', c.gl([[x0, my - 1], [x1, my - 1.4], [x1 + sg * 0.1, G.kinY - 1.4], [x0 + sg * 0.6, G.kinY - 0.2], [x0 - sg * 0.2, my + 2]], true), bk, Object.assign({ in: textuur(x0 + sg, my + 3.5, 1, 3, 5) }, bopt, { lw: 0.8 }));
       }
       return;
     }
@@ -647,10 +647,10 @@
       [om.kinW + 1.2 + vol * 0.3, G.kinY - 1 + vol * 0.6], [om.jx + 0.8 + vol * 0.35, om.jy + 1.4], [om.wang + 0.3, 7], [B - 0.3, kaak ? 2.5 : -2]];
     if (t === 'lange-baard') { buiten[3] = [-om.kinW - 4, G.kinY + 6]; buiten[5] = [om.kinW + 4, G.kinY + 6]; }
     const binnen = kaak
-      ? [[B - 2.4, 3], [om.jx - 2.6, om.jy - 0.6], [om.kinW - 1.4, G.kinY - 4.6], [mx, G.kinY - 3.4], [-om.kinW + 1.4, G.kinY - 4.6], [-om.jx + 2.6, om.jy - 0.6], [-B + 2.4, 3]]
+      ? [[B - 1.6, 4], [om.jx - 1.7, om.jy + 0.4], [om.kinW - 1, G.kinY - 3.4], [mx, G.kinY - 2.4], [-om.kinW + 1, G.kinY - 3.4], [-om.jx + 1.7, om.jy + 0.4], [-B + 1.6, 4]]
       // wangrand loopt schuin van de bakkebaard naar de mondhoek; onder de mond een open plek voor de onderlip
-      : [[B - 2.2, -1.5], [B - 2.8, 4.5], [B - 5.6, G.ny + 1.2], [mx + mw + 2.2, my - 1.2], [mx + mw + 0.6, my + 2.4], [mx + 2.4, my + 2.6 + G.lip * 2.4], [mx, my + 3.2 + G.lip * 2.4],
-        [mx - 2.4, my + 2.6 + G.lip * 2.4], [mx - mw - 0.6, my + 2.4], [mx - mw - 2.2, my - 1.2], [-B + 5.6, G.ny + 1.2], [-B + 2.8, 4.5], [-B + 2.2, -1.5]];
+      : [[B - 2, -1], [B - 2.2, 5.5], [B - 4.4, G.ny + 3], [mx + mw + 2.2, my - 0.6], [mx + mw + 0.6, my + 2.4], [mx + 2.4, my + 2.6 + G.lip * 2.4], [mx, my + 3.2 + G.lip * 2.4],
+        [mx - 2.4, my + 2.6 + G.lip * 2.4], [mx - mw - 0.6, my + 2.4], [mx - mw - 2.2, my - 0.6], [-B + 4.4, G.ny + 3], [-B + 2.2, 5.5], [-B + 2, -1]];
     // buitenrand volgt de kaak, vloeiend; alleen kroes en krullend krijgen zachte bobbels
     const rand = tex === 'golvend' ? buiten : rafel(buiten, tex, 5, 0.6);
     const d = c.gl(rand.concat(binnen), true, 0.9);

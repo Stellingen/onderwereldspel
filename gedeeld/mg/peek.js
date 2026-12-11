@@ -140,6 +140,7 @@
           fase: klaar ? 'klaar' : t < toon ? 'kijk' : t < begin ? 'pauze' : 'ronde',
           ronde: ronde, rondes: N, begin: begin, deadline: deadline, toon: toon, zonderKlok: antwoord == null,
           vraag: { goed: waardeVan(code[i]), cijfer: code[i] }, licht: licht(t),
+          gezien: t < 0 ? 0 : t >= toon ? N : Math.min(N, Math.floor(t / vak) + 1),
           ingetoetst: ingetoetst.slice(), treffers: treffers, fouten: fouten, tijd: tijd,
           laatste: laatste, uitslagen: uitslagen
         };

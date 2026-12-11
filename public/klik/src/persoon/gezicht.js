@@ -27,7 +27,7 @@
     // rustig = de standaard: koel en licht zelfvoldaan (stijlbesluit 11 december): oogleden iets zwaar, één mondhoek omhoog
     rustig: { bi: -0.4, bo: 0.3, samen: 0.2, lid: 0.88, onder: 0.3, hoek: [0.1, 1], open: 0, tanden: 0, breed: 1, iris: 1 },
     blij: { bi: 1.2, bo: 1.4, samen: 0, lid: 0.78, onder: 1.5, hoek: [2.6, 2.6], open: 1.9, tanden: 1, breed: 1.16, iris: 1, wang: 1 },
-    boos: { bi: -3.8, bo: 1.1, samen: 1.3, lid: 0.64, onder: 1, hoek: [-2, -2], open: 1.1, tanden: 2, breed: 1.02, iris: 1, dun: 0.55, frons: 1.2, neus: 0.8 },
+    boos: { bi: -4, bo: 1.2, samen: 1.4, lid: 0.6, onder: 1, hoek: [-2.2, -2.2], open: 1.5, tanden: 2, breed: 1.12, iris: 1, dun: 0.55, frons: 1.2, neus: 0.8 },
     gespannen: { bi: 3, bo: -0.4, samen: 1, lid: 1.2, onder: 0.4, hoek: [-0.9, -0.9], open: 1.7, tanden: 2, breed: 1.34, iris: 0.92, zweet: 1, frons: 0.6 },
     bang: { bi: 3.8, bo: 2.4, samen: 0.6, lid: 1.42, onder: 0, hoek: [-0.9, -0.9], open: 3.8, tanden: 1, breed: 0.8, iris: 0.8 },
     pijn: { bi: 2.6, bo: -1.4, samen: 1.3, lid: 0.12, onder: 1.7, hoek: [-1.6, 0.6], open: 2.3, tanden: 3, breed: 1.18, iris: 1, frons: 1 },

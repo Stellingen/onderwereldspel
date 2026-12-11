@@ -163,8 +163,7 @@
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (st.fase === 'kijk') {
         // tijdens het kijken: een stip per cijfer dat hij al intoetste
-        const gezien = st.licht >= 0 ? st.licht + 1 : Math.min(n, Math.floor((st.t || 0)));
-        if (i < gezien) { g.fillStyle = K.tekst2; g.beginPath(); g.arc(x + vb / 2, y + VAKJES.h / 2, 5, 0, 7); g.fill(); }
+        if (i < st.gezien) { g.fillStyle = K.tekst2; g.beginPath(); g.arc(x + vb / 2, y + VAKJES.h / 2, 5, 0, 7); g.fill(); }
       } else if (u) {
         g.fillStyle = u === 'raak' ? K.geld : K.gezocht; g.font = `700 24px ${K.fKop}`;
         g.fillText(c == null ? '·' : c, x + vb / 2, y + VAKJES.h / 2 - (u === 'raak' ? 0 : 5));
@@ -184,11 +183,10 @@
     g.fillStyle = rest > 0.25 ? K.messing : K.gezocht; g.fillRect(x, y, vol, h);
   }
 
-  let gezienTot = 0;
   const teken = {
     voorbereid(tk) {
       K = kleuren();
-      vorigeSleutel = ''; vorigeBalk = -1; gezienTot = 0;
+      vorigeSleutel = ''; vorigeBalk = -1;
       tk.laag('hal', tekenHal);
       tk.laag('plant', tekenPlant);
       tk.laag('blok', tekenBlok);
@@ -204,9 +202,6 @@
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
       const ls = tk.laag('hal').width / B;
-      // hoeveel cijfers hij al heeft ingetoetst (voor de stippen in de vakjes)
-      if (st.licht >= 0) gezienTot = Math.max(gezienTot, st.licht + 1);
-      if (t < 50) gezienTot = st.licht >= 0 ? st.licht + 1 : 0;
       const flits = l && l.soort !== 'wacht' && l.gekozen && t - l.t < 220 ? l : null;
       const sleutel = `${st.fase}|${st.ronde}|${st.licht}|${l ? l.id + l.soort : ''}|${flits ? 1 : 0}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       const rest = spel.rest(t);
@@ -236,7 +231,7 @@
       if (flits) {
         toets(g, flits.gekozen, flits.soort === 'raak' ? 'goed' : 'fout');
       }
-      vakjes(g, Object.assign({}, st, { licht: st.fase === 'kijk' ? gezienTot - 1 : st.licht }), spel.code);
+      vakjes(g, st, spel.code);
       if (st.fase === 'kijk') {
         g.fillStyle = K.tekst2; g.font = `600 12px ${K.fTekst}`; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText('Kijk goed: elk cijfer licht één keer op', B / 2, TIJD.y + 2);

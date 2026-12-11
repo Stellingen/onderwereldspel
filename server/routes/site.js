@@ -224,10 +224,10 @@ function maakHulpjes({ feiten, productie, sprite, openGezien }) {
   const LAGEN = ['lucht', 'verte', 'grachten', 'brug', 'regen'];
   const bannerBeeld = p => {
     if (p.naam === 'start' && fs.existsSync(path.join(SITE, 'beeld', 'start-lagen.svg'))) {
-      // tot de personages van persoon.js er zijn (persoon-3): drie silhouetten vooraan op de kade, inline, tussen brug en regen
+      // tot de personages van persoon.js er zijn (persoon-3): drie silhouetten vooraan op de kade, inline, vooraan, voor de regen
       const fig = path.join(SITE, 'beeld', 'silhouetten.svg');
       const lagen = LAGEN.map((l, i) => `<img class="laag laag--${i + 1}" src="${beeldUrl('start-lagen.svg')}#${l}" width="2560" height="1200" alt=""${i < 4 ? ' fetchpriority="high"' : ''}>`);
-      if (fs.existsSync(fig)) lagen.splice(4, 0, lees(fig).trim());
+      if (fs.existsSync(fig)) lagen.push(lees(fig).trim());
       return lagen.join('');
     }
     const tab = p.tab || (p.kleur === 'hulp' ? 'hulp' : null);

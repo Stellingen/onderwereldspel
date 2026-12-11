@@ -37,7 +37,7 @@
     zoomIn: 'Inzoomen op je gezicht',
     zoomUit: 'Heel lichaam',
     houdingKop: 'Houding bekijken',
-    houdingen: { rust: 'Op één been', zakken: 'Handen in de zakken', armen: 'Armen over elkaar', duim: 'Duim achter de riem' },
+    houdingen: { rust: 'Losjes', zakken: 'Handen in zakken', armen: 'Armen gekruist', duim: 'Duim in de riem' },
     pop: naam => `Zo zie je eruit${naam ? ': ' + naam : ''}`,
     details: 'Meer keuzes',
     minder: 'Minder keuzes',

@@ -3,7 +3,7 @@
  * Alles wat je dagelijks en wekelijks najaagt op één pagina: bovenaan het sfeerbeeld (een café aan de gracht met een
  * krijtbord, canvas) met de afteller tot de dagwissel om 05:00, dan de dagdoelen met de bonus voor alle drie, ruilen en
  * de focus, de reeks "Vaste klant" met de vrije dagen, extra XP, de contracten van de week, de gebeurtenissen die nu
- * gelden of eraan komen, en onderaan het seizoenspad met alle treden en beloningen.
+ * gelden of eraan komen, en het seizoenspad met alle treden en beloningen.
  *
  * De onderdelen en acties komen uit ui/doelen.js (OW.doelen); deze pagina zet ze neer en haalt bij het openen alles op.
  * Elk deel is een eigen vak met een eigen sleutel: alleen wat verandert, tekent opnieuw. Aftellers zijn [data-tot].
@@ -113,6 +113,7 @@
             <div class="sectie__kop"><h2 class="kaart__titel" id="dg-x-t">${t.boost.titel}</h2></div>
             <div data-vak="dg-extra"></div>
           </section>
+          <section class="kaart kaart--ruim seizoen" aria-labelledby="dg-seizoen-t" data-vak="dg-seizoen"></section>
           <section class="kaart kaart--ruim" aria-labelledby="dg-g-t">
             <div class="sectie__kop"><h2 class="kaart__titel" id="dg-g-t">${t.gebeurt.titel}</h2></div>
             <p class="kaart__sub dg-sub">${t.gebeurt.zin}</p>
@@ -120,7 +121,6 @@
           </section>
         </div>
       </div>
-      <section class="kaart kaart--ruim seizoen" aria-labelledby="dg-seizoen-t" data-vak="dg-seizoen"></section>
     </div>`;
   }
 

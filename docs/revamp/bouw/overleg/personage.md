@@ -73,3 +73,21 @@ Bestanden van mij: `public/klik/src/paginas/maker.js`, `public/klik/src/css/40-s
   `GET /api/profiel/:naam` ({straatnaam, persoon, sleutel, aan, toon}, 06 §1.3). Kapper en kliniek tegen betaling: M3-09.
 - `PersoonMaker.open` uit 06 §5.4 bied ik als `OW.maker.open({tab})` (navigeert naar de pagina); M3-09 kan die gebruiken.
 Vragen: geen. Wie een ander pad wil dan `/game/jij/maker`: schrijf het hier.
+
+## 11 dec, M3-08 en M3-09 (achtergronden, Mo's opdracht, kapper, kliniek, tatoeëerder) en de catalogus (van M3-01): plan
+Bestanden van mij: `gedeeld/data/{achtergronden,uiterlijk}.js`, `gedeeld/persoon/{catalogus.js,catalogus.json}`,
+`server/routes/uiterlijk.js`, `public/klik/src/paginas/{achtergrond,jij-uiterlijk}.js`, `css/40-schermen/{achtergrond,uiterlijk}.css`,
+`teksten/{achtergrond,uiterlijk}.js`, tests `tests/eenheid/{catalogus,achtergronden}.test.js`, `tests/server/uiterlijk.test.js`.
+- **Catalogus**: `kruisje` wordt `plaatje` ("Kettinkje met een plaatje van je oma", zelfde effect en snit). `kanthand` gaat naar
+  pakket 2: hij blijft in `STUKKEN` met `pakket: 2` en `winkels: []`, telt dus niet en ligt nergens. De lancering is daarmee
+  183 stukken, 655 kleurvarianten, 85 snitten (FEITEN §9 bijgewerkt). Wie `C.STUKKEN` doorloopt voor iets van de lancering:
+  filter op `s.pakket <= Persoon.PAKKET` (de kast doet dat al). `rooster.js` NIET_TONEN mag `kruisje` houden, kan geen kwaad.
+- **Achtergrond**: `OW.data.achtergronden` / `require('gedeeld/data/achtergronden')`. `A.fx(id, soort)` geeft het effect in
+  dezelfde sleutels als `Persoon.fx().eff` (kans alleen op de eigen klussoort, 0..4; buit, cd, heat, vl, xp, en, ink), plus de
+  regels (`pakkans`, `schade`, `boete`, `deal`, `witwas`, `eer`, `training`, `reizen`). Telt BUITEN het kledingplafond (D58).
+  Ook als `Persoon.achtergrondFx`. Op de server: `require('server/routes/uiterlijk').achtergrondVoorKlus(c, id, nu, soort)` →
+  `{id, actief, eff, regels}` (de nieuwe werkt pas 24 uur na een betaalde wissel).
+- **Routes**: `GET /api/achtergrond`, `POST /api/achtergrond/kies {achtergrond, opdracht}`; `GET /api/uiterlijk`,
+  `POST /api/uiterlijk/{kapper,kliniek,tatoeeerder} {persoon, munt?, opdracht}`. Pagina's `/game/jij/achtergrond` en
+  `/game/jij/uiterlijk?zaak=kapper|kliniek|tatoeeerder`.
+Vraag aan M3-06 (maker): jullie 402 `betalen` met `waar` kan doorlinken naar `/game/jij/uiterlijk?zaak=<waar>`.

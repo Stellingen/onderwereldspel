@@ -13,7 +13,7 @@
   display:grid;grid-template-rows:minmax(0,1fr) auto}
 /* het decor: grachtenpanden bij nacht, donker gemaakt naar onderen zodat je personage ervoor staat */
 .mk-toneel__straat{position:absolute;z-index:-3;inset:0 0 auto;inline-size:100%;block-size:72%;object-fit:cover;object-position:50% 100%;opacity:.78;
-  filter:saturate(.85)}
+  filter:saturate(.85);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
 .mk-toneel::before{/* lucht en diepte */content:"";position:absolute;z-index:-2;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgb(8 13 20 / .55) 0%,rgb(8 13 20 / .05) 30%,rgb(8 13 20 / .35) 62%,rgb(6 10 14 / .92) 100%),
     radial-gradient(120% 70% at 50% 120%,rgb(0 0 0 / .0),rgb(0 0 0 / .45) 70%)}
@@ -34,7 +34,7 @@
 .mk-pop canvas{grid-area:1 / 1;display:block;max-inline-size:100%;transition:opacity var(--d-mid) var(--e-std),transform var(--d-traag) var(--e-uit)}
 .mk-pop__heel{transform-origin:50% 14%}
 .mk-pop__kop{align-self:center;opacity:0;transform:scale(.6);transform-origin:50% 30%;pointer-events:none;
-  border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent)}
+  -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
 .mk-toneel[data-zoom="ja"] .mk-pop__heel{opacity:0;transform:scale(2.2)}
 .mk-toneel[data-zoom="ja"] .mk-pop__kop{opacity:1;transform:none}
 .mk-pop.is-draai canvas{animation:mk-draai var(--d-traag) var(--e-uit)}
@@ -224,7 +224,7 @@
   .mk-toneel__boven{inset:var(--s-4) var(--s-4) auto}
   .mk-toneel__onder{inset-inline:var(--s-4)}
   .mk-toneel__naam{font-size:var(--t-xl);line-height:var(--l-xl)}
-  .mk-houdingen{justify-content:center;--mk-houding-h:56px}
+  .mk-houdingen{justify-content:safe center;--mk-houding-h:56px}
   .mk-blad{padding-block-start:0}
   .mk-kop h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}
   .mk-tabs{position:static}
