@@ -65,8 +65,6 @@
 .verder h2{flex-basis:100%;text-align:center;font-size:var(--t-s);font-family:var(--f-tekst);font-weight:var(--g-normaal);color:var(--tekst-2);margin:0}
 .verder a{display:inline-flex;align-items:center;min-height:var(--raak);color:var(--tekst)}
 
-/* lege tab: de pagina-pakketten vullen hier de blokken */
-.leeg{color:var(--tekst-2)}
 }
 
 @layer schil{
@@ -208,7 +206,6 @@
 @media (width >= 640px){.schakelaar{width:max-content;margin-inline:auto}}
 
 .lid:has(#per-maand:checked) .kaart__prijs--jaar,.lid:has(#per-jaar:checked) .kaart__prijs--maand{display:none}
-.kaarten--lid .kaart{position:relative;gap:var(--s-2)}
 .kaart__boven{display:flex;align-items:flex-end;gap:var(--s-3)}
 .kaart__kop{flex-wrap:wrap}
 .beker{flex-shrink:0;color:var(--tekst-2)}
@@ -223,9 +220,7 @@
 .kaart--gratis .knop--messing{background:transparent;border-color:var(--lijn-invoer);color:var(--tekst);font-family:var(--f-tekst);font-weight:var(--g-normaal)}
 .kaart__lijst{display:grid;gap:var(--s-2);margin:0;padding:var(--s-3) 0 0;list-style:none;border-top:var(--rand) solid var(--lijn);font-size:var(--t-s);line-height:var(--l-s)}
 .kaart__lijst li{display:flex;gap:var(--s-2);align-items:flex-start}
-.kaart__vink{width:var(--ico-m);height:var(--ico-m);flex-shrink:0;color:var(--geld)}
-.kaart--hr .kaart__vink{color:var(--hr)}
-.kaart--hr{box-shadow:0 0 0 1px var(--hr),var(--schaduw-2)}
+.kaart__vink{width:var(--ico-m);height:var(--ico-m);flex-shrink:0;color:var(--messing-licht)}
 .lid__regel{margin:var(--s-5) auto 0;max-width:var(--leesbreedte);text-align:center;color:var(--tekst-2)}
 .lid__regel + .lid__regel{margin-top:var(--s-2)}
 @media (width >= 1024px){
@@ -241,11 +236,11 @@
 }
 
 .rust{display:grid;gap:var(--s-3);margin:0;padding:0;list-style:none}
-.rust li{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak)}
+.rust li{display:flex;gap:var(--s-3);align-items:flex-start;padding:var(--s-4);border-radius:var(--r-l);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--messing) 25%,transparent)}
 .rust__ico{width:var(--ico-l);height:var(--ico-l);flex-shrink:0;color:var(--tabkleur)}
 @media (width >= 1024px){.rust{grid-template-columns:repeat(3,1fr)}}
 
-.proef{padding:var(--s-6);border-radius:var(--r-l);background:var(--hr-vlak);box-shadow:inset 0 0 0 1px var(--hr)}
+.proef{padding:var(--s-6);border-radius:var(--r-s);background:var(--hr-vlak);box-shadow:inset 0 0 0 1px var(--hr),inset 0 0 0 5px var(--hr-vlak),inset 0 0 0 6px color-mix(in oklab,var(--hr) 40%,transparent)}
 .proef__knop{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-4)}
 
 /* de vergelijkingstabel: past op 390 px (wat 136 px, de maten elk 74 px), schuift anders binnen zijn kader */
@@ -295,7 +290,6 @@
 .inhoud a{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--raak);padding:0 var(--s-4);border-radius:var(--r-rond);
   background:var(--vlak);color:var(--tekst);text-decoration:none;font-size:var(--t-s)}
 .inhoud a:hover{background:var(--vlak-2)}
-.inhoud__n{color:var(--tekst-3);font-size:var(--t-xs)}
 .groep + .groep{margin-top:var(--s-8)}
 .groep h2{margin-bottom:var(--s-3)}
 .hulp .vragen{max-width:none}
@@ -362,6 +356,7 @@
 @layer schermen{
 .telefoons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);align-items:start;margin-top:var(--s-6)}
 .telefoons--drie{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3)}
+.telefoons--een{grid-template-columns:minmax(0,240px);justify-content:center}
 .telefoon{margin:0}
 .telefoon__kader{position:relative;padding:6px;border-radius:30px;background:var(--bg-diep);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tekst) 18%,transparent),0 24px 60px -20px color-mix(in oklab,var(--tabkleur,var(--messing)) 45%,transparent)}
@@ -374,8 +369,11 @@
   .telefoons{grid-template-columns:repeat(2,280px);justify-content:start;gap:var(--s-10)}
   .telefoons--drie{grid-template-columns:repeat(3,260px);gap:var(--s-8)}
   .telefoon--hoog{margin-top:var(--s-12)}
-  #zo-ziet-het-eruit .muur,#camera .muur{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-12);align-items:center}
-  #zo-ziet-het-eruit .zo,#camera .zo{grid-column:1;grid-row:1 / span 2}
+  #zo-ziet-het-eruit .muur,#camera .muur,#zelf .muur,#begin .muur{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-12);align-items:center}
+  #zo-ziet-het-eruit .zo,#camera .zo,#zelf .zo,#begin .zo{grid-column:1;grid-row:1 / span 2}
+  #zelf .telefoons,#begin .telefoons{grid-column:2;grid-row:1 / span 2;margin-top:0}
+  .telefoons--een{grid-template-columns:280px}
+  #begin .stappen{grid-template-columns:1fr}
   #zo-ziet-het-eruit .telefoons,#camera .telefoons{grid-column:2;grid-row:1 / span 2;margin-top:0}
   #camera .telefoons--drie{grid-template-columns:repeat(3,230px);gap:var(--s-6)}
 }
@@ -383,9 +381,6 @@
 .zo__lijst li{position:relative;padding-left:var(--s-12);counter-increment:zo;font-size:var(--t-l);line-height:var(--l-l);color:var(--tekst-2)}
 .zo__lijst li::before{content:counter(zo);position:absolute;left:0;top:-4px;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:1;color:var(--messing-licht)}
 .zo__lijst strong{display:block;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);color:var(--tekst)}
-.met-beeld{display:grid;gap:var(--s-6)}
-.met-beeld .telefoon{max-width:280px}
-@media (width >= 1024px){.met-beeld{grid-template-columns:minmax(0,1fr) 280px;gap:var(--s-12);align-items:center}}
 
 .lidbalk{position:absolute;top:0;left:0;right:0;z-index:1;padding-block:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);
   background:color-mix(in oklab,var(--bg-diep) 72%,transparent);border-bottom:1px solid color-mix(in oklab,var(--tabkleur) 40%,transparent)}
@@ -405,18 +400,15 @@
 
 /* ---- /lidmaatschap als menukaart van een zaak: donker papier, gouden lijn (STIJL §2) ---- */
 @layer schermen{
-.kaarten--lid .kaart{border:0;border-radius:var(--r-s);padding:var(--s-6) var(--s-5);
+.kaart{border:0;border-radius:var(--r-s);padding:var(--s-6) var(--s-5);
   background:radial-gradient(120% 80% at 50% 0,color-mix(in oklab,var(--messing) 7%,transparent),transparent 60%),var(--bg-diep);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--messing) 45%,transparent),inset 0 0 0 5px var(--bg-diep),
     inset 0 0 0 6px color-mix(in oklab,var(--messing) 22%,transparent),0 30px 60px -30px color-mix(in oklab,var(--bg-diep) 90%,transparent)}
-.kaarten--lid .kaart--hr{background:radial-gradient(120% 80% at 50% 0,color-mix(in oklab,var(--hr) 16%,transparent),transparent 60%),var(--hr-vlak);
+.kaart--hr{background:radial-gradient(120% 80% at 50% 0,color-mix(in oklab,var(--hr) 16%,transparent),transparent 60%),var(--hr-vlak);
   box-shadow:inset 0 0 0 2px var(--hr),inset 0 0 0 6px var(--hr-vlak),inset 0 0 0 7px color-mix(in oklab,var(--hr) 45%,transparent),
     0 30px 80px -30px color-mix(in oklab,var(--hr) 45%,transparent)}
-.kaarten--lid .kaart__kop{font-size:var(--t-2xl);line-height:var(--l-2xl)}
-.kaarten--lid .kaart__lijst{border-top:1px dashed color-mix(in oklab,var(--messing) 35%,transparent)}
-.kaarten--lid .kaart__vink{color:var(--messing-licht)}
-.rust li{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--messing) 25%,transparent)}
-.proef{border-radius:var(--r-s);box-shadow:inset 0 0 0 1px var(--hr),inset 0 0 0 5px var(--hr-vlak),inset 0 0 0 6px color-mix(in oklab,var(--hr) 40%,transparent)}
+.kaart__kop{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.kaart__lijst{border-top:1px dashed color-mix(in oklab,var(--messing) 35%,transparent)}
 }
 
 /* ---- M5-03: toegang en Mijn account (registreren, inloggen, herstellen, /account, /herroepen) ----

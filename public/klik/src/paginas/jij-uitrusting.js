@@ -132,7 +132,7 @@
     if (j) {
       const k = kleurVan(j.id, j.variant), sn = S(j.id).snit;
       aan.jas = k.c;
-      if (k.mat === 'leer' || sn === 'leer') aan.jasMat = 'leer';
+      aan.jasMat = k.mat === 'leer' || sn === 'leer' || sn === 'bontjas' ? 'leer' : 'bomber';
       if (S(j.id).bedekt && S(j.id).bedekt.includes('broek')) aan.onderKleur = k.c;
     }
     if (br) { aan.onder = JEANS.includes(S(br.id).snit) ? 'jeans' : 'pantalon'; aan.onderKleur = kleurVan(br.id, br.variant).c; }

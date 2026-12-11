@@ -25,6 +25,7 @@
       kop: 'Jouw profiel',
       rang: function (rang, stap) { return rang + ', stap ' + stap; },
       wijzig: 'Personage en straatnaam wijzigen',
+      maak: 'Maak je personage',
       wijzigSub: 'Je uiterlijk en de naam die anderen zien.',
       lid: 'Lidmaatschap',
       gratis: 'Je speelt gratis',

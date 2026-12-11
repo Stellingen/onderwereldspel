@@ -11,7 +11,7 @@
  * woorden van de server. De browser rekent alleen voor het voorlopige beeld en voor de maxima in het blad; de server
  * rekent opnieuw en heeft het laatste woord.
  *
- *   OW.geldbeeld.teken(canvas, {soort: 'bank'|'beurs', bord})   sfeerbeeld voor Bank en Beurs (1200 × 330); bord: regels
+ *   OW.bankbeeld.teken(canvas, {soort: 'bank'|'beurs', bord})   sfeerbeeld voor Bank en Beurs (1200 × 330); bord: regels
  *                                                                voor het koersbord op de beurs [{code, d24}]
  *   OW.bank.haal()                                              GET /api/bank (ook voor andere pagina's)
  */
@@ -181,12 +181,12 @@
     lucht(g, rnd);
     // haven: kranen links, water onderin
     verreStad(g, rnd, 'rgba(16,22,30,.9)', KADE - 30, 110);
-    g.strokeStyle = '#121A22'; g.fillStyle = '#121A22'; g.lineWidth = 6;
+    g.strokeStyle = '#22303B'; g.fillStyle = '#22303B'; g.lineWidth = 6;
     for (const [x, hg] of [[90, 170], [250, 200], [390, 160]]) {
       g.fillRect(x, KADE - hg, 10, hg); g.fillRect(x + 50, KADE - hg, 10, hg);
       g.fillRect(x - 60, KADE - hg - 10, 200, 12);
       g.beginPath(); g.moveTo(x - 60, KADE - hg - 4); g.lineTo(x + 30, KADE - hg - 50); g.lineTo(x + 140, KADE - hg - 4); g.stroke();
-      g.fillStyle = '#E86A5E'; g.beginPath(); g.arc(x + 30, KADE - hg - 52, 3, 0, 7); g.fill(); g.fillStyle = '#121A22';
+      g.fillStyle = '#E86A5E'; g.beginPath(); g.arc(x + 30, KADE - hg - 52, 3.5, 0, 7); g.fill(); g.fillStyle = '#22303B';
     }
     // containers
     const KL = ['#7A3B2E', '#2F4F6B', '#6B5A2A', '#3D5B47'];
@@ -241,7 +241,7 @@
     g.globalAlpha = 1;
   }
 
-  OW.geldbeeld = {
+  OW.bankbeeld = {
     teken(doek, o) {
       o = o || {};
       const sleutel = (o.soort || 'bank') + '|' + (document.documentElement.getAttribute('data-dagdeel') || '') + '|' +
@@ -334,12 +334,12 @@
   const uitKnop = (reden, id) => (reden ? OW.ruw(` aria-disabled="true" aria-describedby="${id}"`) : '');
 
   function beeldHtml(t) {
-    return h`<section class="geldbeeld geldbeeld--bank" aria-labelledby="gb-h1">
-      <canvas class="geldbeeld__doek" width="1200" height="330" aria-hidden="true"></canvas>
-      <div class="geldbeeld__tekst">
+    return h`<section class="bankbeeld bankbeeld--bank" aria-labelledby="gb-h1">
+      <canvas class="bankbeeld__doek" width="1200" height="330" aria-hidden="true"></canvas>
+      <div class="bankbeeld__tekst">
         <h1 id="gb-h1" tabindex="-1">${t.titel}</h1>
         <p>${t.zin}</p>
-        <div class="geldbeeld__chips" data-vak="gb-chips"></div>
+        <div class="bankbeeld__chips" data-vak="gb-chips"></div>
       </div></section>`;
   }
 
@@ -513,18 +513,18 @@
               <section class="kaart kaart--ruim saldo" data-vak="gb-saldo" aria-label="${t.saldoTitel}"></section>
               <section class="kaart kaart--ruim" data-vak="gb-spaar" aria-labelledby="gb-spaar-t"></section>
               <section class="kaart kaart--ruim" data-vak="gb-dep" aria-label="${t.depTitel}"></section>
-              <section class="kaart kaart--ruim" data-vak="gb-leen" aria-labelledby="gb-leen-t"></section>
+              <section class="stapel stapel--klein" data-vak="gb-opbrengst"></section>
             </div>
             <div class="kolom">
               <section class="kaart kaart--ruim kluis" data-vak="gb-kluis" aria-label="${t.kluisTitel}"></section>
-              <section class="stapel stapel--klein" data-vak="gb-opbrengst"></section>
+              <section class="kaart kaart--ruim" data-vak="gb-leen" aria-labelledby="gb-leen-t"></section>
             </div>
           </div></div>`;
       });
-      const doek = () => root.querySelector('.geldbeeld__doek');
+      const doek = () => root.querySelector('.bankbeeld__doek');
       p.vak('gb-chips', () => { const m = model(); return m ? [m.tegoed.bank, m.tegoed.zwart, document.documentElement.getAttribute('data-dagdeel') || ''] : ['-']; }, () => {
         const c = doek();
-        if (c) OW.geldbeeld.teken(c, { soort: 'bank' });
+        if (c) OW.bankbeeld.teken(c, { soort: 'bank' });
         const m = model(), t = TX();
         if (!m || !t) return '';
         return h`<span class="chip">${ico('bank', 'ico ico--s')}${t.chipWit(euro(m.tegoed.bank))}</span><span class="chip chip--zwart">${ico('zak', 'ico ico--s')}${t.chipZwart(euro(m.tegoed.zwart))}</span>`;

@@ -119,7 +119,5 @@ function telefoon(h, bron, onderschrift, cls) {
     (o ? `<figcaption>${o}</figcaption>` : '') + `</figure>`;
 }
 
-// Een blok met tekst links en een telefoon rechts (op de telefoon de telefoon eronder)
-const metBeeld = (binnen, beeld) => `<div class="met-beeld"><div class="met-beeld__tekst">${binnen}</div>${beeld}</div>`;
 
-module.exports = { telefoon, metBeeld, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };
+module.exports = { telefoon, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };

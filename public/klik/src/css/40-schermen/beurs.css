@@ -1,0 +1,108 @@
+/* Geld › Beurs (M2-15, ontwerp 03 §4.4). Sfeerbeeld, bedragblad en grafiek staan in geld.css. Telefoon: één kolom, detail
+   als blad. Computer: lijst en detailkolom naast elkaar; de kolom blijft staan als je scrolt. */
+@layer schermen{
+.beurs-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.beurs-hoofd{--ruimte:var(--s-4);min-inline-size:0}
+
+/* ---------- beleggingen ---------- */
+.port .kaart__kop{align-items:center}
+.port .kaart__kop .rij__icoon{inline-size:44px;block-size:44px}
+.port__stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3) var(--s-4);margin-block-end:var(--s-4)}
+.port__stats .stat:first-child{grid-column:1/-1}
+.port__stats .stat__getal{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-l);line-height:var(--l-l)}
+.port__stats .stat__getal--groot{font-size:var(--t-3xl);line-height:var(--l-3xl)}
+.port__stats small{font-size:var(--t-s);font-weight:var(--g-normal)}
+.port__uitleg{margin-block-start:var(--s-2)}
+.port__leeg{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-3)}
+.port__vrij{margin-block-start:var(--s-3)}
+.port__vrij b{color:var(--tekst);font-weight:var(--g-half)}
+
+/* ---------- filter en lijst ---------- */
+.beurs-lijstkop{margin:0}
+.beurs-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));inline-size:100%}
+.beurs-filter button{padding:0 6px}
+.fonds-lijst{border-radius:var(--r-l)}
+.meme .fonds-lijst{margin-block-start:var(--s-2);box-shadow:none}
+.fonds-rij{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:var(--s-3);cursor:pointer;transition:transform var(--d-druk) var(--e-std)}
+.fonds-rij:active{transform:scale(.99)}
+.fonds-rij:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
+.fonds-rij .rij__titel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonds-rij .rij__sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fonds-rij__vonk{display:block;inline-size:64px}
+.fonds-rij__koers{min-inline-size:76px}
+.fonds-rij__koers b{font-size:var(--t-m);white-space:nowrap}
+.fonds-rij__bezit{color:var(--tekst);font-weight:var(--g-half)}
+.fonds-rij__slot{display:inline-flex;align-items:center;gap:4px}
+.fonds-code{display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:var(--r-m);font-weight:var(--g-half);font-size:var(--t-xs);
+  letter-spacing:.02em;background:var(--vlak-3);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--lijn-sterk)}
+.fonds-code--obligatie{background:var(--tint-energie);color:var(--energie);box-shadow:none}
+.fonds-code--grondstof{background:var(--tint-messing);color:var(--messing-tekst);box-shadow:none}
+.fonds-code--munt{background:var(--tint-zwart);color:var(--zwart);box-shadow:none}
+.fonds-code--memecoin{background:var(--tint-gezocht);color:var(--gezocht);box-shadow:none}
+.fonds-code--groot{inline-size:52px;block-size:52px;font-size:var(--t-s);flex:none}
+.koers-verschil{display:inline-flex;align-items:center;gap:2px;font-weight:var(--g-half);font-size:var(--t-s);white-space:nowrap}
+.koers-verschil--op{color:var(--geld)}
+.koers-verschil--neer{color:var(--gezocht)}
+.koers-verschil--gelijk{color:var(--tekst-2)}
+@media (width < 640px){
+  .fonds-rij{grid-template-columns:40px minmax(0,1fr) auto auto;gap:var(--s-2);padding-inline:var(--s-3)}
+  .fonds-rij .fonds-code{inline-size:40px;block-size:40px}
+  .fonds-rij__vonk{inline-size:48px;overflow:hidden}
+  .fonds-rij__vonk .vonk{inline-size:48px}
+  .fonds-rij__koers{min-inline-size:0}
+}
+@media (width < 360px){.fonds-rij{grid-template-columns:40px minmax(0,1fr) auto}.fonds-rij__vonk{display:none}}
+.bankbeeld--beurs .bankbeeld__doek{object-position:97% 20%}
+@media (width >= 1024px){.bankbeeld--beurs .bankbeeld__doek{object-position:50% 45%}}
+
+/* ---------- memecoins en nieuws ---------- */
+.meme{border-color:color-mix(in oklab,var(--gezocht) 30%,var(--lijn))}
+.meme .kaart__kop{align-items:center}
+.nieuws{list-style:none;margin:0;padding:0}
+.nieuws__item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px var(--s-3);padding-block:var(--s-3);align-items:baseline}
+.nieuws__item+.nieuws__item{border-block-start:1px solid var(--lijn)}
+.nieuws__tijd{font-size:var(--t-s);color:var(--tekst-2);min-inline-size:3em}
+.nieuws__kop{line-height:var(--l-s)}
+.nieuws__chip{block-size:22px;font-size:var(--t-xs);padding:0 8px;vertical-align:1px}
+.chip--let-op{background:color-mix(in oklab,var(--let-op) var(--tint),transparent);color:var(--let-op)}
+.nieuws__fonds{font-size:var(--t-xs);font-weight:var(--g-half);color:var(--tekst-2);padding:2px 6px;border-radius:var(--r-xs);background:var(--vlak-2)}
+
+/* ---------- detail ---------- */
+.beurs-detail{display:flex;flex-direction:column;gap:var(--s-4)}
+.beurs-detail__kop{display:flex;gap:var(--s-3);align-items:center}
+.beurs-detail__naam{font-size:var(--t-xl);line-height:var(--l-xl)}
+.beurs-detail__koers{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--s-1) var(--s-3)}
+.beurs-detail__prijs{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
+.beurs-detail__periode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));inline-size:100%}
+.beurs-detail__periode button{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 2px;white-space:nowrap}
+.beurs-detail__periode .ico{inline-size:12px;block-size:12px}
+.beurs-detail__periode button[aria-disabled="true"]{color:var(--tekst-3)}
+.beurs-detail__slot{margin-block-start:calc(var(--s-2) * -1)}
+.beurs-feiten{list-style:none;margin:0;padding:var(--s-3) 0 0;display:flex;flex-direction:column;gap:var(--s-2);border-block-start:1px solid var(--lijn);
+  font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.beurs-feiten li{display:flex;gap:8px;align-items:flex-start}
+.beurs-feiten .ico{flex:none;margin-block-start:2px}
+.beurs-positie{padding:var(--s-4);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn)}
+.beurs-positie__kop{font-family:var(--f-tekst);font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2);display:flex;align-items:center;gap:var(--s-2)}
+.beurs-positie__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3)}
+.beurs-positie__stats .stat__getal{font-size:var(--t-m);line-height:var(--l-m)}
+.beurs-detail__nieuws:empty{display:none}
+.beurs-detail__nieuws .nieuws__item{grid-template-columns:auto minmax(0,1fr)}
+.beurs-detail__knoppen{display:flex;flex-direction:column;gap:var(--s-2)}
+.beurs-detail__knoppen .knoppen--vol>.knop{flex:1 1 0}
+/* Kopen en Verkopen vast onderin: in het blad op de telefoon en in de kolom op de computer */
+.beurs-kolom .beurs-detail__knoppen{position:sticky;inset-block-end:calc(var(--s-5) * -1);margin:0 calc(var(--s-5) * -1) calc(var(--s-5) * -1);
+  padding:var(--s-3) var(--s-5) var(--s-5);background:var(--vlak);border-block-start:1px solid var(--lijn);z-index:var(--stapel-boven)}
+.blad--beurs .blad__inhoud{padding-block-end:0}
+.blad--beurs .beurs-detail__knoppen{position:sticky;inset-block-end:0;margin-inline:calc(var(--s-5) * -1);padding:var(--s-3) var(--s-5) var(--s-4);
+  background:var(--vlak);border-block-start:1px solid var(--lijn);z-index:var(--stapel-boven)}
+@media (width < 400px){.beurs-positie__stats{grid-template-columns:1fr 1fr}.beurs-positie__stats .stat:first-child{grid-column:1/-1}}
+
+@media (width >= 1024px){
+  .beurs-raster{grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:var(--s-5)}
+  .beurs-hoofd{--ruimte:var(--s-5)}
+  .beurs-kolom{position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4));max-block-size:calc(100vh - var(--hud-h) - var(--s-8));overflow-y:auto;overscroll-behavior:contain}
+  .port__stats{grid-template-columns:1.4fr 1fr 1fr}
+  .port__stats .stat:first-child{grid-column:auto}
+}
+}

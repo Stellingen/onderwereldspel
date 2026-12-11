@@ -1,0 +1,15 @@
+{
+  "id": "geld-bezit",
+  "pakket": "M2-16",
+  "titel": "Bezit",
+  "paden": ["/game/geld/bezit"],
+  "bestanden": [
+    "public/klik/src/paginas/geld-bezit.js",
+    "public/klik/src/css/40-schermen/bezit.css",
+    "public/klik/src/teksten/bezit.js"
+  ],
+  "test": "tests/speel/pagina-geld-bezit.test.js",
+  "verzoeken": ["GET /api/bezit", "POST /api/bezit/zaak/koop", "POST /api/bezit/zaak/verbouw", "POST /api/bezit/zaak/verkoop", "POST /api/bezit/ophalen", "POST /api/bezit/pand/koop", "POST /api/bezit/pand/verkoop", "POST /api/bezit/woning"],
+  "h1": 1,
+  "hoofdknop": 1
+}

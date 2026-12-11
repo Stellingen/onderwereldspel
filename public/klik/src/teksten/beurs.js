@@ -26,6 +26,7 @@
     opnieuw: 'Opnieuw proberen',
     volgendeKoers: 'Nieuwe koers over',
     koersStil: 'De koersen staan even stil',
+    koersZo: 'Nieuwe koers komt zo',
 
     // ---------------------------------------------------------------- portefeuille
     portTitel: 'Je beleggingen',

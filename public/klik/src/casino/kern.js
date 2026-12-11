@@ -440,7 +440,7 @@
     document.documentElement.classList.remove('in-casinospel');
   }
 
-  C.kern = {
+  C.schil = {
     spellen, open, sluit, uitleg, saldo, UITLEG, REGEL,
     huidig: () => huidig,
     // na elke ronde van de vakken (lobby.js haakt in OW.ververs): de pagina verlaten = het spel sluiten

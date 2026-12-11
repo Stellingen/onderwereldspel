@@ -147,3 +147,13 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .woning-rij__knoppen{flex:1 1 100%;justify-content:flex-start;padding-inline-start:52px}
 .woning-rij__knoppen .knop{flex:1 1 9rem}
 }
+/* ronde 2: op de telefoon staat het personage kleiner rechts, de tekst houdt zijn eigen ruimte */
+@layer schermen{
+@media (width < 640px){
+  .geldbeeld__pop{block-size:min(88%,240px);inset-inline-end:0;opacity:.95}
+  .geldbeeld__tekst{max-inline-size:66%;padding-inline-end:0}
+  .geldbeeld__tekst h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+  .geldbeeld__stats{flex-direction:column;gap:var(--s-2)}
+  .geldbeeld__stats .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
+}
+}

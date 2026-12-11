@@ -132,8 +132,85 @@
   const G_STD = { oy: 0.5, oa: 7.3, ex: 0, ny: 11.1, nb: 3.1, nx: 0, my: 16.5, mw: 5, mx: 0, kinY: 25.6, by: -5, lip: 1 };
   const SPEC_STD = { haar: { hoedprofiel: 'kort', textuur: 'steil', kleur: { b: '#2a2220' } }, huid: { d: '#5a3a28', b: '#c99670' }, lijf: { figuur: 'm' } };
   const midden = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  // Profiel opzij in lokale hoedeenheden (x naar voren, zoals A.H opzij): oog, neus, mond, kin, oor en oorlel.
+  const PROFIEL = { oog: [14.5, -2], neus: [20.6, 7], mond: [18, 13.6], kin: [15.2, 24], oor: [-4.2, 3.4], lel: [-4.4, 9.6], voorhoofd: [16.6, -10] };
+  const ZIJ_H = (k) => (x, y) => k.H(x * 1.05 - 2.6, y);
+  // Uit het kader van de tekenlijst (k.anker en de gewrichten k.j): de benoemde ankers plus hand en voet zoals het lichaam
+  // ze zelf tekent, zodat een handschoen of schoen precies past.
+  function verrijkKader(V, k, c) {
+    const kant = k.kant || V.kant || 'voor', spec = c.spec || SPEC_STD, zij = kant === 'zij';
+    const G = Object.assign({}, G_STD, kant === 'voor' && c.G ? c.G : {});
+    const an = k.anker, cx = k.cx;
+    const zv = (sg) => (kant === 'voor' ? sg : kant === 'achter' ? -sg : sg);   // schermkant → z van het skelet (zij: +1 = nabij)
+    const ZA = (n, sg) => { const p = an[n][zv(sg) === 1 ? 'l' : 'r']; return [p[0], p[1]]; };
+    const A = { kant, spec, G, huid: c.huid || null, k, cx, vloer: k.vloer, s: k.s, fig: k.fig, zone: k.zone, lw: k.LW,
+      lod: V.lod != null ? V.lod : 2, lodG: V.lodG != null ? V.lodG : (V.lod != null ? V.lod : 2), B: k.B, prof: PROFIEL };
+    A.H = zij ? ZIJ_H(k) : k.H;
+    if (zij) A.B = 17;
+    A.oorlel = zij ? { 1: PROFIEL.lel } : kant === 'achter' ? { '-1': [-(k.B + 1.8), 7.4], 1: [k.B + 1.8, 7.4] } : { '-1': [-(G.B || k.B) - 2.6, G.ny + 1], 1: [(G.B || k.B) + 2.6, G.ny + 1] };
+    if (kant === 'voor') A.B = G.B || k.B;
+    // romp
+    A.NW = k.NW; A.yNek = k.yNek; A.yS = k.yS; A.yH = k.yH; A.taille = k.yH - 21;
+    A.SW = k.SW; A.CW = k.CW; A.WW = k.WW; A.HW = k.HW;
+    A.nek = [an.nek[0], an.nek[1]];
+    if (zij) {
+      const R = k.romp(0), w = (dx, y) => k.warp(cx + dx, y);
+      const op = (y, i) => { for (let j = 0; j < R.length - 1; j++) if (y >= R[j][0] && y <= R[j + 1][0]) { const t = (y - R[j][0]) / (R[j + 1][0] - R[j][0]); return lerp(R[j][i], R[j + 1][i], t); } return R[R.length - 1][i]; };
+      A.romp = { voor: (y) => w(op(y, 1), y), achter: (y) => w(op(y, 2), y) };
+      A.hals = (sg) => w(sg > 0 ? 6.6 : -7, k.yNek - 2);
+      A.borst = w(op(k.yS + 18, 1) - 0.6, k.yS + 18);
+      A.rug = w(op(k.yS + 18, 2) + 0.6, k.yS + 18);
+      A.schouder = { '-1': w(-6, k.yS - 2), 1: w(6, k.yS - 2) };
+      A.heup = { '-1': w(op(k.yH - 4, 2), k.yH - 4), 1: w(op(k.yH - 4, 1), k.yH - 4) };
+    } else {
+      const R = k.romp(0), w = k.warp, sp = kant === 'achter' ? -1 : 1;
+      const op = (y) => { for (let j = 0; j < R.length - 1; j++) if (y >= R[j][1] && y <= R[j + 1][1]) return lerp(R[j][0], R[j + 1][0], (y - R[j][1]) / (R[j + 1][1] - R[j][1])); return R[R.length - 1][0]; };
+      A.romp = { breed: op, punt: (dx, y) => w(cx + dx, y) };
+      A.hals = (sg) => w(cx + sg * (k.NW + 1), k.yNek - 2);
+      A.borst = w(cx, k.yS + 20);
+      A.rug = w(cx, k.yS + 22);
+      A.schouder = { '-1': w(cx - k.SW * 0.74, k.yS - 2.6), 1: w(cx + k.SW * 0.74, k.yS - 2.6) };
+      A.heup = { '-1': w(cx - op(k.yH - 4), k.yH - 4), 1: w(cx + op(k.yH - 4), k.yH - 4) };
+      void sp;
+    }
+    // armen en handen (dezelfde rekenregel als hand() in de tekenlijst)
+    A.arm = {}; A.hand = {}; A.been = {}; A.voet = {};
+    for (const sg of [-1, 1]) {
+      const z = zv(sg), jn = (n) => k.j[n + z];
+      const sh = ZA('schouder', sg), elb = ZA('elleboog', sg), pols = ZA('pols', sg);
+      let ux = pols[0] - elb[0], uy = pols[1] - elb[1]; let l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
+      const ver = zij ? z === -1 : false, zijde = kant === 'voor' ? z : kant === 'achter' ? -z : -1;
+      const vormH = k.sk && k.sk.armen && k.sk.armen[z] ? k.sk.armen[z].handVorm : 'los';
+      A.arm[sg] = { sg, z, sh, elb, pols, u: [ux, uy], n: [uy * zijde, -ux * zijde], ver, zicht: ver ? 'ver' : 'voor' };
+      const hp = jn('hand') || pols;
+      let hx = hp[0] - pols[0], hy = hp[1] - pols[1]; l = Math.hypot(hx, hy);
+      if (l < 4) { hx = ux; hy = uy; l = 1; } else { hx /= l; hy /= l; }
+      const hs = k.hand, kort = Math.max(0.55, Math.min(1, (l === 1 ? 17 * hs : l) / (17 * hs)));
+      const nx = hy * zijde, ny = -hx * zijde;
+      const P = (u, v) => [pols[0] + (hx * u * kort + nx * v) * hs, pols[1] + (hy * u * kort + ny * v) * hs];
+      A.hand[sg] = { P, s: hs, sg: zijde, u: [hx, hy], n: [nx, ny], vorm: vormH, verborgen: vormH === 'zak' || vormH === 'onder', zicht: ver ? 'ver' : 'voor',
+        ring: (t) => P(24.5 + (t || 0) * 2.2, 2.6), palm: kant === 'achter' };
+      // been en voet (dezelfde rekenregel als schoen() in de tekenlijst)
+      const knie = ZA('knie', sg), enkel = ZA('enkel', sg);
+      A.been[sg] = { sg, z, heup: ZA('heup', sg), knie, enkel, ver };
+      const s = k.voet / 47;
+      const hl = jn('hiel'), bl = jn('bal'), tn = jn('teen');
+      if (zij) {
+        let vx = tn[0] - hl[0], vy = tn[1] - hl[1]; const vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
+        const Q = (u, v) => [hl[0] + (vx * u - vy * v) * s, hl[1] + (vy * u + vx * v) * s];
+        A.voet[sg] = { enkel, s: s * 1.22, sp: 0, sg, zicht: ver ? 'ver' : 'voor', P: (u, v) => Q((u + 6.6) * 1.84, -v * 1.25) };
+      } else {
+        const sp = Math.max(-0.2, Math.min(1, (tn[0] - enkel[0]) / (k.voet * 0.6) * zijde)) + 0.25;
+        const vl = Math.max(hl[1], bl[1]) + 1, ay = vl - 19 * s;
+        A.voet[sg] = { enkel, s, sp, sg: zijde, zicht: 'voor', vloer: vl, P: (u, v) => [enkel[0] + zijde * u * s, ay + v * s] };
+      }
+    }
+    return A;
+  }
   function verrijk(V, R, c) {
     c = c || {};
+    if (R && R.anker && R.j) return verrijkKader(V, R, c);
+    if (c.k && c.k.anker && c.k.j) return verrijkKader(V, c.k, c);
     const kant = R.kant || V.kant || 'voor', spec = c.spec || SPEC_STD;
     const G = Object.assign({}, G_STD, c.G || {});
     const romp = {};

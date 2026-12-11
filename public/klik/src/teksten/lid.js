@@ -157,7 +157,7 @@
       tekst: 'Dit kun je niet kopen. Betalen maakt je sneller, niet beter.'
     }),
 
-    account: 'Opzeggen, je betalingen en je gegevens vind je onder',
+    account: 'Opzeggen en je gegevens vind je onder',
     accountLink: 'Mijn account'
   });
 });

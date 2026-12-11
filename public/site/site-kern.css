@@ -116,12 +116,12 @@ main:focus{outline:none}
 @media (width >= 640px) and (width < 1024px){.banner__beeld svg{height:420px}.banner__muur{padding-top:240px}}
 @media (width >= 1024px){
   .banner__beeld::after{background:
-    linear-gradient(90deg,color-mix(in oklab,var(--bg-diep) 88%,transparent) 0,color-mix(in oklab,var(--bg-diep) 55%,transparent) 38%,transparent 64%),
+    linear-gradient(90deg,color-mix(in oklab,var(--bg-diep) 94%,transparent) 0,color-mix(in oklab,var(--bg-diep) 82%,transparent) 34%,transparent 62%),
     linear-gradient(180deg,transparent 60%,var(--bg) 100%),
-    radial-gradient(60% 60% at 80% 95%,color-mix(in oklab,var(--tabkleur,var(--messing)) 34%,transparent),transparent 70%)}
-  .banner__muur{min-height:500px;padding-block:var(--s-12) var(--s-12)}
+    radial-gradient(55% 70% at 82% 90%,color-mix(in oklab,var(--tabkleur,var(--messing)) 42%,transparent),transparent 70%)}
+  .banner__muur{min-height:500px;justify-content:center;padding-block:var(--s-12) var(--s-12)}
   .banner__tekst{font-size:var(--t-l);line-height:var(--l-l)}
-  [data-tab="start"] .banner__muur{min-height:min(84svh,760px)}
+  [data-tab="start"] .banner__muur{min-height:min(76svh,640px)}
   [data-tab="lidmaatschap"] .banner__muur,[data-tab="hulp"] .banner__muur,[data-tab="voet"] .banner__muur{min-height:340px}
   [data-tab="start"] .banner h1{font-size:clamp(3rem,1rem + 4.4vw,5.5rem)}
 }

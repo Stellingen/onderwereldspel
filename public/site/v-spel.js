@@ -10,7 +10,7 @@ const RANG = require('../../gedeeld/regels/rangen');
 module.exports = function spel(h) {
   const p = h.T.pagina('spel');
   const b = V.blokVan(p, 'banner');
-  const delen = [V.symbolen(['i-klok', 'i-energie', 'i-ster', 'i-geld', 'i-jij', 'i-zaak', 'i-halter', 'i-doel'])];
+  const delen = [V.symbolen(['i-klok', 'i-energie', 'i-ster', 'i-geld', 'i-jij', 'i-zaak', 'i-halter'])];
 
   delen.push(V.bannerTab(h, {
     kop: V.zonderSterren(b.kop), tekst: b.tekst, icoon: V.tabIcoon('spel'),
@@ -40,8 +40,9 @@ module.exports = function spel(h) {
 
   const begin = V.blokVan(p, 'je_eerste_kwartier');
   const stappen = begin.stappen.map(s => h.html(s)).filter(Boolean).map(s => `<li>${s}</li>`).join('');
-  delen.push(h.blok('begin', `<div class="uitleg"><span class="uitleg__icoon">${V.ico('i-doel')}</span>` +
-    `<div class="uitleg__lijf"><h2>${V.kop(h, begin.kop)}</h2><ol class="stappen stappen--vijf">${stappen}</ol></div></div>`));
+  // je eerste kwartier: de stappen links, het scherm Start uit het spel rechts (STIJL §2)
+  delen.push(h.blok('begin', `<div class="zo"><h2>${V.kop(h, begin.kop)}</h2><ol class="stappen">${stappen}</ol></div>` +
+    `<div class="telefoons telefoons--een">${V.telefoon(h, 'spel-start.webp', h.T.pagina('start').zo.onderschriften[0])}</div>`));
 
   delen.push(V.slotEnVerder(h, p));
   return delen.join('\n');

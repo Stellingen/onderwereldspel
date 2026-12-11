@@ -31,7 +31,7 @@ html.in-casinospel body{background:var(--c-zaal)}
 .cspel__naam:focus{outline:none}
 .cspel__saldo{display:flex;align-items:center;gap:6px;block-size:32px;padding:0 12px;border-radius:var(--r-rond);background:rgb(0 0 0 / .35);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c-goud) 35%,transparent);font-size:var(--t-s);font-weight:var(--g-half)}
-.cspel__saldo b{font-variant-numeric:tabular-nums;color:var(--c-room)}
+.cspel__saldo b{color:var(--c-room)}
 .cspel__veld{flex:1;min-block-size:0;position:relative;display:flex;flex-direction:column}
 .cspel__onder{position:sticky;inset-block-end:0;z-index:var(--stapel-plak);background:linear-gradient(180deg,#1A0D12,#0F080B);
   border-block-start:1px solid color-mix(in oklab,var(--c-goud) 28%,transparent);padding-block-end:env(safe-area-inset-bottom,0px)}

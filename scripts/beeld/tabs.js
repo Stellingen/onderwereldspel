@@ -94,8 +94,13 @@ function klussen() {
   t.vlak({ f: t.lin('lu', [[0, '#090b12'], [.5, '#251a1a'], [1, '#0c0b0d']]) }, 0, 0, W, H);
   // einde van de steeg: lichte straat met gloed
   gloed(t, 940, 420, 380, '#ff9a4a', .5, 'ev');
-  t.pad({ f: '#2a1d17' }, d`M790 250h280v280H790z`);
-  t.pad({ f: '#ffb46a', o: .55 }, d`M820 300h40v60h-40zM900 280h60v90h-60zM1000 310h40v50h-40z`);
+  t.pad({ f: '#1c1412' }, d`M790 250h280v200H790z`);
+  let ov = '';
+  for (let y = 270; y < 430; y += 34) for (let x = 806; x < 1060; x += 30) if ((x * 7 + y * 3) % 5 < 2) ov += d`M${x} ${y}h14v20h-14z`;
+  t.pad({ f: '#ffbe72', o: .8 }, ov);
+  t.pad({ f: '#4a3324' }, d`M790 450h280v80H790z`);
+  t.pad({ f: '#0c0909' }, d`M846 530V350h5v180zM836 350h26l-4-10h-18z`);
+  t.pad({ f: '#ffe2a8' }, d`M840 351h18l-3 7h-12z`);
   gloed(t, 940, 470, 160, '#ffcf8a', .55, 'el');
   // muren in perspectief
   const muurL = d`M0 0L790 250V530L0 ${H}z`, muurR = d`M${W} 0L1070 250V530L${W} ${H}z`;
@@ -130,17 +135,20 @@ function klussen() {
   t.pad({ f: 'none', s: '#1a1414', sw: 2 }, d`M${lx - 14} ${ly + 8}h28M${lx} ${ly - 4}v24`);
   gloed(t, lx, ly + 8, 300, '#ffa65a', .55, 'dl2');
   // koevoet tegen de muur, staal met warme glans
-  t.pad({ f: 'none', s: '#2a2c30', sw: 11, lc: 'round', lj: 'round' }, d`M1196 620L1166 370q-4-26 16-32l18-2`);
-  t.pad({ f: 'none', s: '#d9cbb4', sw: 3, lc: 'round', lj: 'round' }, d`M1200 612L1171 372q-2-20 14-26`);
-  t.pad({ f: 'none', s: '#2a2c30', sw: 11, lc: 'round' }, d`M1196 620l30 6`);
-  t.pad({ f: '#000', o: .45 }, d`M1196 626l40-4 60 12-60 10z`);
+  const kv = d`M1208 624l-34-246q-6-40 20-50q30-8 40 22l2 12`;
+  t.pad({ f: 'none', s: '#000', so: .4, sw: 12, lc: 'round', lj: 'round', t: 'translate(22 -6)' }, kv);
+  t.pad({ f: 'none', s: '#1a1c21', sw: 14, lc: 'round', lj: 'round' }, kv + d`M1208 624l24 2`);
+  t.pad({ f: 'none', s: '#f0dcc0', sw: 3, lc: 'round', lj: 'round' }, d`M1203 614l-33-236q-4-32 18-42`);
+  t.pad({ f: 'none', s: '#ff9a4a', so: .8, sw: 2.5, lc: 'round' }, d`M1212 610l-32-232q-2-22 12-32q22-6 32 18`);
+  t.pad({ f: '#0c0d10' }, d`M1226 342l8 10-6 4-8-10z`);
+  t.pad({ f: '#000', o: .5 }, ellD(1222, 628, 40, 6));
   // container links, buizen rechts
   t.pad({ f: '#16201e' }, d`M520 620V500l200-30v112z`);
   t.pad({ f: '#3a4a44', o: .8 }, d`M520 500l200-30v8l-200 30z`);
   t.pad({ f: 'none', s: '#0a0909', sw: 10 }, d`M1470 0V${H}M1520 0V${H}`);
   t.pad({ f: 'none', s: '#a0703f', so: .5, sw: 2 }, d`M1466 0V${H}M1516 0V${H}`);
   // stoom uit een rooster
-  t.pad({ f: '#d6c4b0', o: .08 }, ellD(860, 470, 60, 120) + ellD(900, 380, 50, 90));
+  t.vlak({ f: t.lin('ms', [[0, '#ffc890', 0], [.7, '#ffc890', .16], [1, '#ffc890', 0]]) }, 700, 430, 460, 110);
   regen(t, .12, '#e0c7a8', 7, 28);
   afwerking(t, '#EF8E4E');
   return t;
@@ -150,13 +158,13 @@ function klussen() {
 function pixelstad() {
   const t = nieuw();
   t.vlak({ f: t.lin('lu', [[0, '#0a1418'], [1, '#050a0c']]) }, 0, 0, W, H);
-  const T = 56, ox = 900, oy = -120;
+  const T = 66, ox = 980, oy = -30;
   const p = (i, j, z = 0) => [ox + (i - j) * T, oy + (i + j) * T / 2 - z];
   // grond en wegen
   const r = rng(9);
   const weg = (i) => i % 4 === 0;
   let asfalt = '', streep = '';
-  const N = 15;
+  const N = 12;
   for (let i = -2; i < N; i++) for (let j = -2; j < N; j++) {
     if (!(weg(i) || weg(j))) continue;
     const [a, b] = p(i, j), [c, e] = p(i + 1, j), [f, g2] = p(i + 1, j + 1), [h, k] = p(i, j + 1);
@@ -168,25 +176,29 @@ function pixelstad() {
   t.pad({ f: 'none', s: '#9FE2D9', so: .25, sw: 2 }, streep);
   // verkeer: lichtsporen over de wegen (koplampen wit, achterlichten rood), vervaagd
   let wit = '', rood = '';
-  for (let n = 0; n < 26; n++) {
+  for (let n = 0; n < 22; n++) {
     const lang = r.int(1, 3);
     if (r() < .5) { const i = r.int(0, 3) * 4, j = r.int(-1, N - 4); const [x1, y1] = p(i + .3, j), [x2, y2] = p(i + .3, j + lang); wit += d`M${x1} ${y1}L${x2} ${y2}`; const [x3, y3] = p(i + .7, j + 1), [x4, y4] = p(i + .7, j + 1 + lang); rood += d`M${x3} ${y3}L${x4} ${y4}`; }
     else { const j = r.int(0, 3) * 4, i = r.int(-1, N - 4); const [x1, y1] = p(i, j + .3), [x2, y2] = p(i + lang, j + .3); wit += d`M${x1} ${y1}L${x2} ${y2}`; const [x3, y3] = p(i + 1, j + .7), [x4, y4] = p(i + 1 + lang, j + .7); rood += d`M${x3} ${y3}L${x4} ${y4}`; }
   }
   t.def('vg2', '<filter id="vg2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>');
-  t.pad({ f: 'none', s: '#fff2d0', sw: 7, lc: 'round', fl: 'url(#vg2)' }, wit);
-  t.pad({ f: 'none', s: '#ff4038', sw: 7, lc: 'round', fl: 'url(#vg2)' }, rood);
+  t.pad({ f: 'none', s: '#fff2d0', sw: 9, so: .8, lc: 'round', fl: 'url(#vg2)' }, wit);
+  t.pad({ f: 'none', s: '#ff4038', sw: 9, lc: 'round', fl: 'url(#vg2)' }, rood);
   t.pad({ f: 'none', s: '#fffaf0', sw: 2, lc: 'round' }, wit);
   t.pad({ f: 'none', s: '#ff8a80', sw: 2, lc: 'round' }, rood);
   // gebouwen per diagonaal (geen overlap binnen een diagonaal), achter naar voor
   t.def('rL', '<pattern id="rL" width="14" height="22" patternUnits="userSpaceOnUse" patternTransform="skewY(26.57)"><rect width="14" height="22" fill="#16302f"/><rect x="4" y="6" width="6" height="9" fill="#ffc46a" fill-opacity=".8"/></pattern>');
   t.def('rR', '<pattern id="rR" width="14" height="22" patternUnits="userSpaceOnUse" patternTransform="skewY(-26.57)"><rect width="14" height="22" fill="#0b1819"/><rect x="4" y="6" width="6" height="9" fill="#9FE2D9" fill-opacity=".35"/></pattern>');
   const diag = {};
+  let park = '', boom = '';
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    if (weg(i) || weg(j) || r() < .12) continue;
-    const z = (i % 4 === 2 && j % 4 === 2) ? r.int(110, 220) : r.int(30, 110);
+    if (weg(i) || weg(j)) continue;
+    if (r() < .14) { const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), e = p(i, j + 1); park += d`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}L${e[0]} ${e[1]}z`; for (let q = 0; q < 4; q++) { const [x, y] = p(i + .25 + (q % 2) * .5, j + .25 + (q > 1) * .5); boom += ellD(x, y - 8, 13, 10); } continue; }
+    const z = (i % 4 === 2 && j % 4 === 2) ? r.int(170, 260) : r.int(40, 120);
     (diag[i + j] = diag[i + j] || []).push([i + .1, j + .1, z]);
   }
+  t.pad({ f: '#0f2420' }, park);
+  t.pad({ f: '#1c3d30' }, boom);
   for (const s of Object.keys(diag).map(Number).sort((a, b) => a - b)) {
     let dak = '', l = '', rr = '', rand = '';
     for (const [i, j, z] of diag[s]) {
@@ -204,7 +216,7 @@ function pixelstad() {
   }
   // straatlantaarns als stippen langs de wegen
   let lamp = '';
-  for (let i = 0; i < N; i += 4) for (let j = 0; j < N; j += 2) { const [x, y] = p(i - .05, j); lamp += ellD(x, y, 3, 2); }
+  for (let i = 0; i < N; i += 4) for (let j = 1; j < N; j += 2) { const [x, y] = p(i - .05, j); lamp += ellD(x, y, 3, 2); }
   t.pad({ f: '#ffe2a0' }, lamp);
   // nevel van de stad en een koele gloed
   gloed(t, 1000, 320, 700, '#9FE2D9', .14, 'st');
@@ -217,7 +229,7 @@ function casino() {
   const t = nieuw();
   t.vlak({ f: t.lin('lu', [[0, '#12060a'], [.45, '#2a0b12'], [1, '#08040a']]) }, 0, 0, W, H);
   // achterwand met rode gloed en boog
-  gloed(t, 980, 230, 620, '#ff2a3a', .55, 'rw');
+  gloed(t, 980, 230, 700, '#ff2a3a', .75, 'rw');
   t.pad({ f: '#1a070c' }, d`M300 330V120h1300v210z`);
   t.pad({ f: 'none', s: '#ff4a5a', sw: 5 }, d`M760 330V210a220 120 0 0 1 440 0V330`);
   t.pad({ f: 'none', s: '#ff4a5a', so: .35, sw: 16, fl: 'url(#zg)' }, d`M760 330V210a220 120 0 0 1 440 0V330`);
@@ -231,20 +243,28 @@ function casino() {
   // plafond met lijst en goud
   t.pad({ f: '#0a0406' }, d`M0 0H${W}V120H0z`);
   t.pad({ f: '#c9a24a', o: .7 }, d`M300 116H${W}v4H300z`);
+  // kroonluchter: kristallen als gouden stippen
+  let kr = '';
+  for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2, rr = 40 + (k % 3) * 18; kr += ellD(980 + Math.cos(a) * rr * 1.6, 52 + Math.sin(a) * rr * .25 + (k % 3) * 12, 3, 4); }
+  gloed(t, 980, 70, 220, '#ffd890', .5, 'kl');
+  t.pad({ f: '#ffe8b0' }, kr);
+  t.pad({ f: '#0a0406' }, d`M979 0h2v40h-2z`);
+  t.pad({ f: '#ff4a5a', o: .5 }, d`M0 120H${W}v3H0z`);
   // vloer: tapijt met een zacht patroon
   t.def('tp', '<pattern id="tp" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#1b0810"/><path d="M0 15L30 0 60 15 30 30z" fill="none" stroke="#c9a24a" stroke-opacity=".14"/></pattern>');
   t.vlak({ f: 'url(#tp)' }, 0, 330, W, H - 330);
   t.vlak({ f: t.lin('vl', [[0, '#000', .55], [.4, '#000', .1], [1, '#000', .6]]) }, 0, 330, W, H - 330);
   // tafels: vilt met houten rand, lamp erboven, stoelen eromheen
   const tafels = [[620, 420, 130, 32], [1340, 430, 140, 34], [980, 560, 260, 70]];
-  let rand = '', vilt = '', stoel = '', lamp = '', kap = '', kaart = '';
+  let rand = '', vilt = '', stoel = '', lamp = '', kap = '', kaart = '', onder = '', stoelR = '';
   for (const [x, y, rx, ry] of tafels) {
     rand += ellD(x, y, rx + 12, ry + 6);
     vilt += ellD(x, y - 2, rx, ry);
-    for (let k = 0; k < 5; k++) { const a = Math.PI * (.15 + k * .175); const sx = x - Math.cos(a) * (rx + 30), sy = y + Math.sin(a) * (ry + 24); stoel += d`M${sx - rx * .09} ${sy}v${-ry * 1.4}q${rx * .09} ${-ry * .4} ${rx * .18} 0v${ry * 1.4}z`; }
+    for (let k = 0; k < 5; k++) { const a = Math.PI * (.15 + k * .175); const sx = x - Math.cos(a) * (rx + 30), sy = y + Math.sin(a) * (ry + 24); stoel += d`M${sx - rx * .09} ${sy}v${-ry * 1.4}q${rx * .09} ${-ry * .4} ${rx * .18} 0v${ry * 1.4}z`; stoelR += d`M${sx - rx * .08} ${sy - ry * 1.4}q${rx * .08} ${-ry * .36} ${rx * .16} 0q${-rx * .08} ${-ry * .2} ${-rx * .16} 0z`; }
     const ly = y - 210 + (y - 420) * .4;
     lamp += d`M${x - 1} 120h2V${ly}h-2z`;
-    kap += d`M${x - rx * .5} ${ly + 30}q${rx * .5} -46 ${rx} 0z`;
+    kap += d`M${x - rx * .36} ${ly + 30}L${x - rx * .18} ${ly}h${rx * .36}L${x + rx * .36} ${ly + 30}z`;
+    onder += ellD(x, ly + 30, rx * .36, 4);
     kaart += d`M${x - 20} ${y - 6}h14v10h-14zM${x + 4} ${y - 8}h14v10h-14z`;
   }
   t.pad({ f: '#3a1a10' }, rand);
@@ -252,14 +272,17 @@ function casino() {
   t.pad({ f: '#f2ead8', o: .85 }, kaart);
   for (const [x, y, rx] of tafels) {
     const ly = y - 210 + (y - 420) * .4;
-    t.pad({ f: t.lin('lb', [[0, '#ffe6a8', .4], [1, '#ffd080', 0]]) }, d`M${x - rx * .48} ${ly + 30}h${rx * .96}l${rx * .5} ${y - ly - 30}h${-rx * 1.96}z`);
+    t.pad({ f: t.lin('lb', [[0, '#ffe6a8', .3], [1, '#ffd080', 0]]) }, d`M${x - rx * .48} ${ly + 30}h${rx * .96}l${rx * .5} ${y - ly - 30}h${-rx * 1.96}z`);
   }
   t.pad({ f: '#0a0406' }, lamp);
   t.pad({ f: '#1d4a34' }, kap);
+  t.pad({ f: '#ffe6a8' }, onder);
   t.pad({ f: '#120608' }, stoel);
+  t.pad({ f: '#c0303f', o: .6 }, stoelR);
   t.pad({ f: '#c9a24a', o: .35 }, d`M0 500L300 330h4L4 506z`);
   // zilverglans op de stoelranden
   gloed(t, 980, 470, 260, '#ffd080', .25, 'tg');
+  t.ellips({ f: t.rad('rv', [[0, '#ff2a3a', .3], [1, '#ff2a3a', 0]]) }, 980, 420, 700, 160);
   afwerking(t, '#D46CAC', .12);
   return t;
 }
@@ -387,26 +410,35 @@ function verhaal() {
   t.pad({ f: '#0a0a0e' }, d`M296 520V120h10v400zM270 120h60l-8-20h-44z`);
   t.pad({ f: '#ffe6b0' }, d`M278 122h44l-6 14h-32z`);
   gloed(t, 300, 130, 260, '#ffd08a', .5, 'la');
-  // scooter: wielen, kap, zadel, bezorgbox, koplamp naar links
-  const sx = 760;
-  t.pad({ f: '#000', o: .5 }, ellD(sx + 200, 612, 270, 18));
-  t.pad({ f: '#0a0a0d' }, ellD(sx + 40, 572, 46, 46) + ellD(sx + 360, 572, 46, 46));
-  t.pad({ f: '#4a4248' }, ellD(sx + 40, 572, 20, 20) + ellD(sx + 360, 572, 20, 20));
-  t.pad({ f: t.lin('kp', [[0, '#d9dce4'], [.5, '#8a8e9a'], [1, '#2c2e36']]) }, d`M${sx - 20} 560q0-60 60-90l40-150h40l-10 60q-20 80-10 140h200q40-70 120-60q50 10 60 100z`);
-  t.pad({ f: '#1a1a20' }, d`M${sx + 150} 470q60-16 150 0v-10q-70-24-150 0z`);
-  t.pad({ f: '#121216' }, d`M${sx + 60} 320l-10-30h60l4 30z`);
-  t.pad({ f: 'none', s: '#0e0e12', sw: 8, lc: 'round' }, d`M${sx + 50} 300l-40-10M${sx + 100} 300l30-6`);
-  // bezorgbox met streep in de tabkleur
-  t.pad({ f: '#16161c' }, d`M${sx + 200} 452V330h170v122z`);
-  t.pad({ f: '#F58350' }, d`M${sx + 200} 380h170v16H${sx + 200}z`);
-  t.pad({ f: '#ffffff', o: .14 }, d`M${sx + 200} 330h170v12H${sx + 200}z`);
-  // koplamp en bundel
-  t.pad({ f: '#fff6dc' }, ellD(sx + 40, 330, 12, 10));
-  t.pad({ f: t.lin('bd', [[0, '#fff4d0', 0], [1, '#fff4d0', .4]], [0, 0, 1, 0]) }, d`M${sx + 40} 330L${sx - 420} 250v260z`);
-  t.pad({ f: '#ff3a30' }, d`M${sx + 400} 470h16v12h-16z`);
-  gloed(t, sx + 408, 476, 60, '#ff3a30', .5, 'ar');
-  // randlicht van de neon op de kap
-  t.pad({ f: 'none', s: '#ffb08a', so: .7, sw: 3 }, d`M${sx + 400} 480q50 10 60 80M${sx + 40} 470l40-150`);
+  // scooter (kijkt naar links): wielen, beenschild, treeplank, achterkap, zadel, bezorgbox, koplamp
+  const sx = 760, gy = 600;
+  const V = (x, y) => [sx + x, y];
+  void V;
+  t.pad({ f: '#000', o: .55 }, ellD(sx + 190, gy + 4, 260, 14));
+  t.pad({ f: '#09090c' }, ellD(sx + 40, gy - 38, 38, 38) + ellD(sx + 340, gy - 38, 38, 38));
+  t.pad({ f: '#5a5258' }, ellD(sx + 40, gy - 38, 15, 15) + ellD(sx + 340, gy - 38, 15, 15));
+  const lak = t.lin('lk', [[0, '#5d6b78'], [.45, '#2b333c'], [1, '#121519']]);
+  // achterkap (bol), treeplank, beenschild en voorspatbord
+  t.pad({ f: lak }, d`M${sx + 180} 556q-8-70 50-84h130q56 6 58 64l-6 20zM${sx + 70} 556l10-30h110v30zM${sx + 70} 540q-30-80 6-180l20-56h22l-10 60q-16 90 4 176zM${sx - 8} 552q10-56 50-58q40 2 52 52z`);
+  // zadel en rek
+  t.pad({ f: '#121216' }, d`M${sx + 200} 470q80-22 170-4l-4 12q-80-12-164 4z`);
+  t.pad({ f: 'none', s: '#0c0c0f', sw: 6 }, d`M${sx + 360} 468v-28h50`);
+  // stuur, spiegel en koplamp
+  t.pad({ f: '#141418' }, d`M${sx + 88} 312l-24-6v-14l34 2 30-6 4 14-30 8z`);
+  t.pad({ f: 'none', s: '#141418', sw: 4, lc: 'round' }, d`M${sx + 112} 300l14-50`);
+  t.pad({ f: '#141418' }, ellD(sx + 128, 246, 10, 7));
+  t.pad({ f: '#fff6dc' }, ellD(sx + 72, 330, 11, 13));
+  // bezorgbox op het rek, streep in de tabkleur
+  t.pad({ f: t.lin('bx', [[0, '#26262e'], [1, '#0e0e12']]) }, d`M${sx + 236} 440V318h168v122z`);
+  t.pad({ f: '#F58350' }, d`M${sx + 236} 368h168v16H${sx + 236}z`);
+  t.pad({ f: '#ffd2b8', o: .35 }, d`M${sx + 236} 318h168v6H${sx + 236}z`);
+  // randlicht van de neon (links achter) en een glans op de kap
+  t.pad({ f: 'none', s: '#ffb08a', so: .75, sw: 3, lc: 'round' }, d`M${sx + 236} 476q8-6 28-6M${sx + 78} 534q-24-76 6-170l18-52M${sx + 2} 540q14-40 40-44`);
+  t.pad({ f: '#ffffff', o: .2 }, d`M${sx + 250} 480h100q30 4 40 20h-150z`);
+  // bundel van de koplamp, achterlicht
+  t.pad({ f: t.lin('bd', [[0, '#fff4d0', 0], [1, '#fff4d0', .38]], [0, 0, 1, 0]) }, d`M${sx + 66} 330L${sx - 440} 250v280z`);
+  t.pad({ f: '#ff3a30' }, d`M${sx + 410} 500h14v12h-14z`);
+  gloed(t, sx + 416, 506, 60, '#ff3a30', .5, 'ar');
   // spatten en plassen
   let spat = '';
   const r = rng(21);
@@ -423,7 +455,9 @@ function hulp() {
   t.vlak({ f: t.lin('lu', [[0, '#0a1016'], [.65, '#18222a'], [1, '#090c10']]) }, 0, 0, W, H);
   // huizen in de verte
   t.pad({ f: '#111820' }, d`M0 470V180h160v-40h120v80h200v-60h180v310zM1300 470V160h140v-30h160v340z`);
-  t.pad({ f: '#f2b45c', o: .5 }, d`M60 240h20v26H60zM200 280h20v26h-20zM1360 220h20v26h-20zM1500 300h20v26h-20zM360 300h20v26h-20z`);
+  let hw = '';
+  for (let y = 200; y < 440; y += 46) for (let x = 20; x < 1600; x += 44) if ((x < 760 || x > 1300) && (x * 3 + y) % 11 < 3) hw += d`M${x} ${y}h18v26h-18z`;
+  t.pad({ f: '#f2b45c', o: .55 }, hw);
   // stoep
   t.pad({ f: t.lin('st', [[0, '#202a32'], [1, '#07090c']]) }, d`M0 470H${W}V${H}H0z`);
   t.pad({ f: '#3a4650' }, d`M0 470H${W}v6H0z`);
@@ -433,19 +467,29 @@ function hulp() {
   t.pad({ f: '#ffcf80' }, d`M610 410h270v110H610z`);
   t.pad({ f: '#2a2a2e' }, d`M610 330h270v80H610z`);
   t.pad({ f: 'none', s: '#000', so: .4, sw: 3 }, d`M610 346h270M610 362h270M610 378h270M610 394h270`);
-  t.pad({ f: '#7a5634' }, d`M630 470h50v50h-50zM700 450h40v70h-40zM760 480h60v40h-60z`);
+  let w = '';
+  for (let y = 424; y < 520; y += 24) for (let x = 622; x < 870; x += 18) if ((x + y) % 7 < 5) w += d`M${x} ${y}h12v16h-12z`;
+  t.pad({ f: '#8a4a2a', o: .8 }, w);
+  t.pad({ f: '#3a2418' }, d`M610 440h270v4H610zM610 464h270v4H610zM610 488h270v4H610z`);
   gloed(t, 745, 470, 260, '#ffb060', .4, 'ki');
-  // telefooncel: frame, glas met licht van binnen, toestel
+  // telefooncel: kap met lichtband, ruitjes met licht van binnen, toestel aan de achterwand
   const cx = 1040;
-  gloed(t, cx + 80, 330, 300, '#cfe0ea', .35, 'tc');
-  t.pad({ f: '#0a0e12' }, d`M${cx} 590V200h160v390z`);
-  t.pad({ f: t.lin('gl2', [[0, '#e6f0f2', .85], [1, '#8ab0c0', .55]]) }, d`M${cx + 14} 240h132v330H${cx + 14}z`);
-  t.pad({ f: '#AAB7BC' }, d`M${cx - 6} 196h172v22H${cx - 6}z`);
-  t.pad({ f: '#0c1216' }, d`M${cx + 56} 300h48v80h-48z`);
-  t.pad({ f: '#2a3238' }, d`M${cx + 62} 306h36v24h-36z`);
-  t.pad({ f: 'none', s: '#0c1216', sw: 5, lc: 'round' }, d`M${cx + 66} 384q-6 40 10 70`);
-  t.pad({ f: '#ffffff', o: .35 }, d`M${cx + 20} 246h10v318h-10z`);
-  t.pad({ f: 'none', s: '#0a0e12', sw: 4 }, d`M${cx + 14} 400h132`);
+  gloed(t, cx + 80, 360, 320, '#cfe0ea', .4, 'tc');
+  t.pad({ f: '#0d1418' }, d`M${cx} 592V206h160v386z`);
+  t.pad({ f: t.lin('gl2', [[0, '#f2f8fa', .9], [.6, '#b9d2dc', .7], [1, '#6f94a4', .5]]) }, d`M${cx + 10} 228h140v356H${cx + 10}z`);
+  t.pad({ f: '#1b262c' }, d`M${cx + 54} 300h52v86h-52z`);
+  t.pad({ f: '#3c4a52' }, d`M${cx + 60} 312h40v22h-40z`);
+  t.pad({ f: '#0b1014' }, d`M${cx + 62} 300h-10v40h10z`);
+  t.pad({ f: 'none', s: '#0b1014', sw: 4, lc: 'round' }, d`M${cx + 56} 340q-10 40 6 76q12 18 26 4`);
+  t.pad({ f: 'none', s: '#26343c', sw: 7 }, d`M${cx + 57} 228v356M${cx + 103} 228v356M${cx + 10} 288h140M${cx + 10} 348h140M${cx + 10} 408h140M${cx + 10} 468h140M${cx + 10} 528h140`);
+  t.pad({ f: '#3a4650' }, d`M${cx - 10} 210h180v-14q-90-34-180 0z`);
+  t.pad({ f: '#eef6f8' }, d`M${cx + 18} 198h124v12H${cx + 18}z`);
+  gloed(t, cx + 80, 204, 120, '#e8f4f8', .45, 'tb');
+  t.pad({ f: '#ffffff', o: .3 }, d`M${cx + 16} 234h8v344h-8z`);
+  t.pad({ f: '#AAB7BC', o: .6 }, d`M${cx} 592V206h4v386z`);
+  // krantenrek bij de kiosk
+  t.pad({ f: '#0e1216' }, d`M930 560v-90h70v90h-6v-80h-58v80z`);
+  t.pad({ f: '#d8dcd6', o: .55 }, d`M942 488h46v6h-46zM942 512h46v6h-46zM942 536h46v6h-46z`);
   // weerkaatsing op de natte stoep
   t.pad({ f: '#cfe0ea', o: .18 }, d`M${cx + 14} 600h132v86H${cx + 14}z`);
   t.pad({ f: '#ffcf80', o: .14 }, d`M610 570h270v116H610z`);

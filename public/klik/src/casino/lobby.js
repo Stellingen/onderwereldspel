@@ -48,7 +48,7 @@
   OW.ververs = function () {
     vorigeVervers.apply(this, arguments);
     if (!menuGedaan && OW.opstart) { menuGedaan = true; if (!mag()) verbergMenu(); }
-    if (C.kern && C.kern.ververs) C.kern.ververs();
+    if (C.schil && C.schil.ververs) C.schil.ververs();
   };
 
   // ---------------------------------------------------------------- bundels laden
@@ -72,7 +72,7 @@
     const b = bundels();
     const kern = Promise.all([laadUrl(b['casino.css'], 'css'), laadUrl(b.casino, 'js')]);
     const mod = spel && b['casino-' + spel] ? kern.then(() => laadUrl(b['casino-' + spel], 'js')) : kern;
-    return mod.then(() => !!(C.kern && C.data));
+    return mod.then(() => !!(C.schil && C.data));
   };
   // in rust vooraf laden (requestIdleCallback waar die bestaat)
   C.voorLaden = function (spellen) {
@@ -129,7 +129,7 @@
   }
   function wachtTekst(root) {
     // eerste keer laden: een geraamte in de vorm van de lobby, nooit een vol scherm "Laden"
-    OW.morph(root, h`<div class="casino-wacht" aria-busy="true"><p class="vh">Het casino wordt geopend.</p>
+    OW.morph(root, h`<div class="casino-wacht"><p class="vh">Het casino wordt geopend.</p>
       <div class="skelet" style="block-size:28px"></div><div class="skelet" style="block-size:104px"></div>
       <div class="skelet" style="block-size:240px"></div></div>`.html);
   }
@@ -143,7 +143,7 @@
     bouw(root) {
       if (!mag()) return geenToegang(root);
       const pad = '/game/casino';
-      if (!(C.kern && C.data && C.covers)) wachtTekst(root);
+      if (!(C.schil && C.data && C.covers)) wachtTekst(root);
       C.laad().then(ok => {
         if (!OW.router.huidig || OW.router.huidig.pad !== pad || !root.isConnected) return;
         if (!ok) return kapot(root);
@@ -156,13 +156,13 @@
     bouw(root, p) {
       if (!mag()) return geenToegang(root);
       const spel = p.pad.split('/')[3];
-      const klaar = C.kern && C.data && (!C.heeftModule(spel) || (C.kern.spellen && C.kern.spellen.has(spel)));
-      if (klaar) return C.kern.open(root, spel);
+      const klaar = C.schil && C.data && (!C.heeftModule(spel) || (C.schil.spellen && C.schil.spellen.has(spel)));
+      if (klaar) return C.schil.open(root, spel);
       wachtTekst(root);
       C.laad(spel).then(ok => {
         if (!OW.router.huidig || OW.router.huidig.pad !== p.pad || !root.isConnected) return;
         if (!ok) return kapot(root);
-        C.kern.open(root, spel);
+        C.schil.open(root, spel);
       });
     }
   });
@@ -198,6 +198,20 @@
   function strookHtml() {
     const { lijst, loopt } = jouwSpellen();
     const fav = new Set((C.speler && C.speler.favorieten) || []);
+    const breedte = lijst.length <= 2;
+    const VAST = { roulette: 'Europees wiel, la partage', blackjack: 'Zes spellen, 3 tegen 2', suikerbaron: '8 gelijke overal', visdief: '20 lijnen, vissen vangen',
+      draak: 'Munten en een reuzensymbool', hoogvlieger: 'Stap uit voor de knal', mijnenveld: 'Jij kiest het aantal bommen', kraslot: 'Drie gelijke bedragen',
+      holdem: 'Poker tegen de bank', videopoker: 'Jacks or Better', baccarat: 'Speler, Bank of Gelijk' };
+    if (breedte) return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
+      <ul class="jouw jouw--breed" role="list">${lijst.map(id => {
+        const s = info(id);
+        const laatst = id === 'roulette' && C.voorkeur().roulette && Array.isArray(C.voorkeur().roulette.laatste) ? C.voorkeur().roulette.laatste[0] : null;
+        return h`<li><a class="jouw__kaart" href="/game/casino/${id}" data-nav data-spel="${id}">
+          <span class="jouw__beeld"><img src="${C.covers.url(id, 'mini')}" alt="" width="72" height="72" decoding="async">${loopt.has(id) ? h`<span class="jouw__stip" aria-hidden="true"></span>` : ''}</span>
+          <span class="jouw__tekst"><span class="jouw__titel">${s.naam}</span><span class="jouw__sub">${loopt.has(id) ? 'Je ronde loopt nog' : laatst != null ? `Laatst gevallen: ${laatst}` : VAST[id] || ''}</span>
+          <span class="jouw__sub">${rtpKort(s.rtp)} terug · grootste winst ${s.max}×</span></span>
+          <span class="jouw__speel">${loopt.has(id) ? 'Verder' : 'Spelen'}${ico('pijl-r', 'ico ico--s')}</span></a></li>`;
+      })}</ul></section>`;
     return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
       <ul class="jouw" role="list">${lijst.map(id => {
         const s = info(id);
@@ -317,7 +331,7 @@
     const doos = root.firstElementChild;
     const teken = () => {
       const sp = C.speler;
-      if (!sp) return h`<div class="casino-wacht" aria-busy="true"><div class="skelet" style="block-size:28px"></div><div class="skelet" style="block-size:104px"></div><div class="skelet" style="block-size:240px"></div></div>`;
+      if (!sp) return h`<div class="casino-wacht"><div class="skelet" style="block-size:28px"></div><div class="skelet" style="block-size:104px"></div><div class="skelet" style="block-size:240px"></div></div>`;
       if (!sp.bevestigd) return eersteBezoekHtml();
       if (sp.uit || sp.pauze_tot || !sp.open) return dichtHtml(sp);
       return lobbyHtml();
@@ -354,7 +368,7 @@
       if (a && a.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopPropagation(); OW.melding('Dit spel komt binnenkort.', 'info'); return; }
       if (a) { lang = null; return; }
       const u = e.target.closest('[data-uitleg]');
-      if (u) { C.kern.uitleg(u.getAttribute('data-uitleg'), u); return; }
+      if (u) { C.schil.uitleg(u.getAttribute('data-uitleg'), u); return; }
       const t = e.target.closest('[data-filter]');
       if (t) { zetFilter(t.getAttribute('data-filter'), false); return; }
       if (e.target.closest('[data-lobby-meer]')) { meer(e.target.closest('[data-lobby-meer]')); return; }

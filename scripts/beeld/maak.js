@@ -28,7 +28,7 @@ function foto(html, b, h, png) {
   const f = path.join(KIJK, `_${path.basename(png, '.png')}.html`);
   fs.writeFileSync(f, html);
   execFileSync(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--disable-component-update',
-    '--no-first-run', '--force-device-scale-factor=1', '--virtual-time-budget=4000', `--window-size=${b},${h}`, `--screenshot=${png}`, 'file://' + f],
+    '--no-first-run', '--disable-background-networking', '--disable-sync', '--no-default-browser-check', '--force-device-scale-factor=1', '--virtual-time-budget=4000', `--window-size=${b},${h}`, `--screenshot=${png}`, 'file://' + f],
   { stdio: 'ignore', timeout: 120000 });
 }
 function jpg(png, uit, q = 82) {

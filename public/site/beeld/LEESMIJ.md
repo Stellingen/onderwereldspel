@@ -57,10 +57,18 @@ Zie de tabel onderaan, door het script bijgewerkt (onverpakt en gzip).
 <!-- groottes -->
 | Bestand | Bytes | gzip | brotli | Elementen |
 |---|---|---|---|---|
-| `start-1-lucht.svg` | 13479 | 3570 | 2808 | 45 |
-| `start-2-verte.svg` | 5443 | 1930 | 1683 | 28 |
-| `start-3-grachten.svg` | 46697 | 9861 | 7394 | 88 |
-| `start-4-brug.svg` | 23541 | 7398 | 5750 | 109 |
-| `start-5-regen.svg` | 2373 | 927 | 800 | 25 |
-| `start-lagen.svg` | 91644 | 22696 | 17094 | 297 |
-| `start.svg` | 91053 | 22564 | 17042 | 287 |
+| `start-1-lucht.svg` | 13489 | 3573 | 2810 | 45 |
+| `start-2-verte.svg` | 5446 | 1931 | 1688 | 28 |
+| `start-3-grachten.svg` | 46704 | 9868 | 7391 | 88 |
+| `start-4-brug.svg` | 23551 | 7402 | 5745 | 109 |
+| `start-5-regen.svg` | 2374 | 928 | 794 | 25 |
+| `start-lagen.svg` | 91675 | 22724 | 17137 | 297 |
+| `start.svg` | 91084 | 22592 | 17092 | 287 |
+| `tab-casino.svg` | 5053 | 1403 | 1231 | 62 |
+| `tab-families.svg` | 4261 | 1336 | 1196 | 55 |
+| `tab-hulp.svg` | 4002 | 1199 | 1070 | 66 |
+| `tab-klussen.svg` | 5454 | 1518 | 1320 | 80 |
+| `tab-lidmaatschap.svg` | 10179 | 2528 | 2107 | 61 |
+| `tab-pixelstad.svg` | 29351 | 7961 | 6247 | 147 |
+| `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
+| `tab-verhaal.svg` | 6423 | 1657 | 1466 | 78 |

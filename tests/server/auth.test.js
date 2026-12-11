@@ -1,31 +1,61 @@
 'use strict';
-// M0-06: inloggen op de testserver (3199). Registreren met vier velden en herstelcode, sessiecookie, /api/ik, uitloggen,
-// inloggen, herstellen met de herstelcode, verbannen, te jong, CSRF, de inlogrem met een vervalste X-Forwarded-For,
-// kopteksten en het actieve apparaat. Elke test maakt zijn eigen account.
+// M0-06 en M5-03: account en inloggen, op een eigen server (poort 3294) met een eigen tijdelijke database.
+// API: registreren met vier velden en herstelcode, sessiecookie, /api/ik, uitloggen, inloggen, herstellen met de herstelcode,
+// verbannen, te jong, CSRF, de inlogrem met een vervalste X-Forwarded-For, kopteksten en het actieve apparaat.
+// Formulieren zonder script (M5-03): registreren, inloggen, herstellen met code en per mail, gebruikersnaam vergeten,
+// /account (wachtwoord, herstelcode, apparaten, voorkeur, gegevens), verwijderen en terugdraaien, /herroepen.
+// Mail gaat naar de nep-verzender (een map); er gaat nooit iets naar buiten. Elke test maakt zijn eigen account.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const mysql = require('mysql2/promise');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const express = require('express');
-const { URL, SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
+const { SOCKET, GEBRUIKER, dbEnv, geheimenEnv, tijdelijkeDb } = require('../hulp/omgeving');
+const { startServer } = require('../hulp/server');
 
+const POORT = 3294;
 const ZELF = { 'Content-Type': 'application/json', 'X-OW': '1', 'Sec-Fetch-Site': 'same-origin' };
 const WW = 'paars konijn op de fiets';
 
-let db;
-test.before(() => { db = mysql.createPool({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, connectionLimit: 2, timezone: 'Z' }); });
-test.after(() => db.end());
+let db, tdb, server, URL, DB_NAAM, MAILMAP;
+test.before(async () => {
+  tdb = await tijdelijkeDb('auth');
+  db = tdb.pool;
+  DB_NAAM = tdb.naam;
+  MAILMAP = fs.mkdtempSync(path.join(os.tmpdir(), 'ow-auth-mail-'));
+  server = await startServer({ poort: POORT, wachtMs: 60000,
+    env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_DEV: '1', OW_TEST: '1', OW_MAIL_MAP: MAILMAP }) });
+  if (server.gestopt()) throw new Error('server start niet: ' + server.uitvoer().slice(-800));
+  URL = server.url;
+});
+test.after(async () => {
+  // foutregels van de server bij een rode test (zonder geheimen: de server logt die nooit)
+  if (server && process.exitCode) for (const r of server.uitvoer().split('\n')) if (/"niv":"fout"/.test(r)) console.log(r.slice(0, 600));
+  if (server) await server.stop();
+  if (tdb) await tdb.weg();
+  if (MAILMAP) fs.rmSync(MAILMAP, { recursive: true, force: true });
+});
+
+// mails die de nep-verzender in de map schreef
+function mails(soort) {
+  return fs.readdirSync(MAILMAP).filter(f => f.endsWith('.json')).sort()
+    .map(f => JSON.parse(fs.readFileSync(path.join(MAILMAP, f), 'utf8'))).filter(m => !soort || m.soort === soort);
+}
 
 const uniek = (p = 't') => `${p}${crypto.randomBytes(5).toString('hex')}`.slice(0, 20);
 
 // kleine browser: houdt cookies bij
 function klant() {
   const pot = new Map();
-  async function vraag(pad, { methode = 'GET', lijf, koppen = {} } = {}) {
+  async function vraag(pad, { methode = 'GET', lijf, ruw, koppen = {} } = {}) {
     const h = Object.assign({}, methode === 'GET' ? {} : ZELF, koppen);
+    for (const k of Object.keys(h)) if (h[k] === '') delete h[k];
     if (pot.size) h.Cookie = [...pot].map(([k, v]) => `${k}=${v}`).join('; ');
-    const r = await fetch(URL + pad, { method: methode, headers: h, body: lijf === undefined ? undefined : JSON.stringify(lijf), redirect: 'manual' });
+    const body = ruw !== undefined ? ruw : lijf === undefined ? undefined : JSON.stringify(lijf);
+    const r = await fetch(URL + pad, { method: methode, headers: h, body, redirect: 'manual' });
     for (const c of r.headers.getSetCookie()) {
       const [paar] = c.split(';');
       const i = paar.indexOf('=');
@@ -67,11 +97,11 @@ test('registreren: vier velden geven een account, een herstelcode en een sessiec
   assert.match(a.ww_hash, /^scrypt\$/);
   assert.equal(a.rol, 'speler');
   const [[s]] = await db.query("SELECT COUNT(*) AS n FROM sessies s JOIN accounts a ON a.id = s.account_id WHERE a.naam_klein = ? AND s.soort = 'spel'", [r.naam.toLowerCase()]);
-  assert.equal(s.n, 1);
+  assert.equal(+s.n, 1);
   // het token zelf staat nergens in de database
   const token = k.pot.get('ow');
   const [[t]] = await db.query('SELECT COUNT(*) AS n FROM sessies WHERE id = ?', [crypto.createHash('sha256').update(token).digest()]);
-  assert.equal(t.n, 1);
+  assert.equal(+t.n, 1);
 });
 
 test('registreren: fouten bij het veld met de afgesproken tekst', async () => {
@@ -133,7 +163,7 @@ test('te jong: geweigerd met de afgesproken tekst, niets in de database, ow_lft 
   const lft = r.cookies.find(c => c.startsWith('ow_lft='));
   assert.ok(lft); assert.match(lft, /HttpOnly/); assert.match(lft, /Max-Age=86400/);
   const [[n]] = await db.query('SELECT COUNT(*) AS n FROM accounts WHERE naam_klein = ?', [naam.toLowerCase()]);
-  assert.equal(n.n, 0);
+  assert.equal(+n.n, 0);
   // terug met een ouder jaar: zelfde uitkomst
   const opnieuw = await registreer(k, naam, { maand: 1, jaar: '1990' });
   assert.equal(opnieuw.status, 403); assert.equal(opnieuw.d.code, 'te_jong');
@@ -163,7 +193,7 @@ test('uitloggen: sessie weg op de server, cookie gewist, Clear-Site-Data alleen 
   assert.equal(uit.h.get('clear-site-data'), '"cookies"');
   assert.ok(uit.cookies.some(c => /^ow=;/.test(c)), 'cookie gewist');
   const [[n]] = await db.query('SELECT COUNT(*) AS n FROM sessies WHERE account_id = ?', [a.id]);
-  assert.equal(n.n, 0);
+  assert.equal(+n.n, 0);
   // het oude token werkt niet meer, ook niet als iemand het bewaard heeft
   const dief = klant(); dief.pot.set('ow', token);
   assert.equal((await dief.vraag('/api/ik')).status, 401);
@@ -285,31 +315,29 @@ test('inlogrem: 5 fouten per naam en adres, een vervalste X-Forwarded-For helpt 
   assert.equal((await klant().post('/api/herstel', { naam: derde, code: 'AAAA-BBBB-CCCC-DDDK', ww: 'groene appel in de regen' })).status, 429);
 });
 
-test('kopteksten: strikte CSP met nonce per verzoek, nosniff, framing dicht', async () => {
-  const a = await fetch(URL + '/registreren');
-  const b = await fetch(URL + '/registreren');
-  assert.equal(a.status, 200);
-  const csp = a.headers.get('content-security-policy');
-  const n = /'nonce-([A-Za-z0-9+/=]+)'/.exec(csp)[1];
-  assert.notEqual(n, /'nonce-([A-Za-z0-9+/=]+)'/.exec(b.headers.get('content-security-policy'))[1], 'nonce per verzoek');
-  const html = await a.text();
-  assert.ok(html.includes(`<script nonce="${n}">`) && html.includes(`<style nonce="${n}">`));
-  assert.ok(!html.includes('{{NONCE}}'));
-  assert.match(csp, /script-src 'self' 'nonce-/); assert.match(csp, /object-src 'none'/); assert.match(csp, /base-uri 'none'/);
-  assert.ok(!/unsafe-eval/.test(csp));
-  assert.equal(a.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(a.headers.get('x-frame-options'), 'DENY');
-  assert.equal(a.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
-  assert.equal(a.headers.get('cross-origin-opener-policy'), 'same-origin');
-  assert.match(a.headers.get('permissions-policy'), /camera=\(\)/);
-  assert.equal(a.headers.get('x-powered-by'), null);
-  assert.equal(a.headers.get('strict-transport-security'), null, 'lokaal http: geen HSTS');
-  await b.text();
-  for (const p of ['/inloggen', '/wachtwoord-vergeten']) {
-    const r = await fetch(URL + p);
-    assert.equal(r.status, 200, p);
-    assert.match(await r.text(), /id="logForm"/);
+test('kopteksten: strikte CSP zonder inline script, nosniff, framing dicht, noindex en no-store op de toegangspagina\'s', async () => {
+  for (const p of ['/registreren', '/inloggen', '/wachtwoord-vergeten', '/gebruikersnaam-vergeten', '/herroepen']) {
+    const a = await fetch(URL + p);
+    assert.equal(a.status, 200, p);
+    const csp = a.headers.get('content-security-policy');
+    assert.match(csp, /script-src 'self'(;|$)/, p); assert.match(csp, /object-src 'none'/); assert.match(csp, /base-uri 'none'/);
+    assert.match(csp, /form-action 'self'/); assert.match(csp, /frame-ancestors 'none'/);
+    assert.ok(!/unsafe-eval|unsafe-inline/.test(csp), p);
+    assert.equal(a.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(a.headers.get('x-frame-options'), 'DENY');
+    assert.equal(a.headers.get('referrer-policy'), 'same-origin', 'een herstellink lekt niet naar buiten');
+    assert.equal(a.headers.get('cache-control'), 'no-store');
+    assert.equal(a.headers.get('x-robots-tag'), 'noindex, follow');
+    assert.equal(a.headers.get('x-powered-by'), null);
+    assert.equal(a.headers.get('strict-transport-security'), null, 'lokaal http: geen HSTS');
+    const html = await a.text();
+    assert.ok(!/<script(?![^>]*\bsrc=)/.test(html), `${p}: geen inline script`);
+    assert.ok(!/ style="/.test(html), `${p}: geen style-attribuut`);
+    assert.match(html, /<meta name="robots" content="noindex,follow">/);
+    assert.doesNotMatch(html, /[–—]/, `${p}: geen gedachtestreepje`);
   }
+  assert.match(await (await fetch(URL + '/registreren')).text(), /id="regForm"/);
+  assert.match(await (await fetch(URL + '/inloggen')).text(), /id="logForm"/);
   const api = await fetch(URL + '/api/ik');
   assert.equal(api.status, 401);
   assert.equal(api.headers.get('x-content-type-options'), 'nosniff');
@@ -345,4 +373,312 @@ test('actief apparaat: een ander apparaat krijgt 409 ander_apparaat, claimen nee
     server.close();
     await ctx.db.sluit();
   }
+});
+
+// ================================================================ M5-03: formulieren zonder script
+
+// een formulier posten zoals een browser zonder script: urlencoded, Sec-Fetch-Site same-origin, geen X-OW
+function stuur(k, pad, velden, koppen = {}) {
+  return k.vraag(pad, { methode: 'POST', ruw: new URLSearchParams(velden).toString(),
+    koppen: Object.assign({ 'Content-Type': 'application/x-www-form-urlencoded', 'Sec-Fetch-Site': 'same-origin', 'X-OW': '' }, koppen) });
+}
+const main = html => String(html).replace(/^[\s\S]*<main[^>]*>|<\/main>[\s\S]*$/g, '');
+const veldFout = (html, id) => (new RegExp(`id="${id}-fout"[^>]*>(?:<span class="vh">Fout: </span>)<span data-fout-tekst>([^<]*)`).exec(html) || [])[1];
+async function kaart(k) { return /name="kaart" value="([^"]+)"/.exec((await k.vraag('/registreren')).d)[1]; }
+async function regForm(k, naam = uniek('Frm'), extra = {}) {
+  const r = await stuur(k, '/registreren', Object.assign({ kaart: await kaart(k), naam, ww: WW, maand: '5', jaar: '1995', url: '' }, extra));
+  return Object.assign(r, { naam });
+}
+async function accountId(naam) { return (await db.query('SELECT id FROM accounts WHERE naam_klein = ?', [naam.toLowerCase()]))[0][0].id; }
+
+test('formulier registreren: alle fouten tegelijk bij hun veld, kaart en herkomst verplicht, daarna de herstelcode en naar het spel', async () => {
+  const k = klant();
+  const fout = await stuur(k, '/registreren', { kaart: await kaart(k), naam: 'ab', ww: 'kort', maand: '', jaar: '', url: '' });
+  assert.equal(fout.status, 400);
+  assert.equal(veldFout(fout.d, 'r-naam'), 'Te kort: minstens 3 tekens.');
+  assert.equal(veldFout(fout.d, 'r-ww'), 'Je wachtwoord moet minstens 10 tekens hebben. Nog 6 te gaan.');
+  assert.match(fout.d, /id="r-geb-fout"><span class="vh">Fout: <\/span><span data-fout-tekst>Kies je geboortemaand\./);
+  assert.match(fout.d, /id="r-naam"[^>]*aria-invalid="true"/);
+  assert.match(fout.d, /id="r-naam"[^>]*value="ab"/, 'ingevulde naam blijft staan');
+  assert.doesNotMatch(fout.d, /value="kort"/, 'het wachtwoord komt nooit terug in de html');
+  const zonderKaart = await stuur(k, '/registreren', { naam: uniek(), ww: WW, maand: '5', jaar: '1995' });
+  assert.equal(zonderKaart.status, 400);
+  assert.match(main(zonderKaart.d), /We konden je account niet aanmaken\./);
+  const vreemd = await stuur(k, '/registreren', { kaart: await kaart(k), naam: uniek(), ww: WW, maand: '5', jaar: '1995' }, { 'Sec-Fetch-Site': 'cross-site' });
+  assert.equal(vreemd.status, 403, 'formulier van een ander domein');
+  const bezet = uniek('Bez');
+  await registreer(klant(), bezet);
+  const dubbel = await regForm(klant(), bezet.toUpperCase());
+  assert.equal(dubbel.status, 409);
+  assert.equal(veldFout(dubbel.d, 'r-naam'), 'Deze naam is al van iemand anders. Kies een van deze, of verzin zelf iets:');
+  assert.equal((dubbel.d.match(/data-voorstel="/g) || []).length, 3, 'drie voorstellen');
+
+  const r = await regForm(k);
+  assert.equal(r.status, 201);
+  const code = /data-code[^>]*>([A-Z0-9-]{19})</.exec(r.d)[1];
+  assert.match(code, /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){3}$/);
+  assert.match(main(r.d), /Welkom in de onderwereld/);
+  assert.match(main(r.d), /<a class="knop knop--messing formulier__knop" href="\/game" data-bewaard>Ik heb hem bewaard<\/a>/);
+  assert.ok(r.cookies.some(c => /^ow=[A-Za-z0-9_-]{43};/.test(c) && /HttpOnly/.test(c)));
+  assert.ok(r.cookies.some(c => /^ow_in=1;/.test(c) && !/HttpOnly/.test(c)), 'ow_in voor de site');
+  assert.equal((await k.vraag('/api/ik')).d.naam, r.naam);
+  // de code als bestand, zonder script
+  const best = await stuur(k, '/herstelcode.txt', { naam: r.naam, code });
+  assert.equal(best.status, 200);
+  assert.match(best.h.get('content-disposition'), /attachment; filename="onderwereld-herstelcode.txt"/);
+  assert.match(best.d, new RegExp(`Gebruikersnaam: ${r.naam}\\nHerstelcode: ${code}\\n`));
+  assert.equal((await stuur(k, '/herstelcode.txt', { naam: r.naam, code: '<script>' })).status, 400);
+  // te jong: geen account, het scherm in plaats van het formulier
+  const jong = klant();
+  const tj = await regForm(jong, uniek('Jong'), { jaar: String(new Date().getUTCFullYear() - 15) });
+  assert.equal(tj.status, 403);
+  assert.match(main(tj.d), /Nog even geduld/);
+  assert.match(main((await jong.vraag('/registreren')).d), /Nog even geduld/, 'ow_lft houdt het vast');
+});
+
+test('formulier inloggen: fout bij het veld, na drie keer de hulp, terug alleen naar een eigen pad, uitloggen', async () => {
+  const naam = uniek('Fin');
+  await registreer(klant(), naam);
+  const k = klant();
+  let pogingen = 0, r;
+  for (let i = 0; i < 3; i++) {
+    r = await stuur(k, '/inloggen', { naam, ww: 'verkeerd wachtwoord ' + i, terug: '/account', pogingen: String(pogingen) });
+    assert.equal(r.status, 401);
+    assert.equal(veldFout(r.d, 'l-ww'), 'Deze combinatie van naam en wachtwoord kennen we niet. Let op hoofdletters.');
+    pogingen = +/name="pogingen" value="(\d+)"/.exec(r.d)[1];
+  }
+  assert.match(r.d, /Lukt het niet\? Kijk of Caps Lock aanstaat/);
+  const onbekend = await stuur(klant(), '/inloggen', { naam: uniek('Nie'), ww: WW, terug: '/account', pogingen: '0' });
+  assert.equal(veldFout(onbekend.d, 'l-ww'), veldFout(r.d, 'l-ww'), 'zelfde antwoord voor een naam die niet bestaat');
+  assert.equal(veldFout((await stuur(klant(), '/inloggen', { naam: '', ww: '' })).d, 'l-naam'), 'Vul je gebruikersnaam in.');
+  const goed = await stuur(k, '/inloggen', { naam, ww: WW, terug: '/account' });
+  assert.equal(goed.status, 303);
+  assert.equal(goed.h.get('location'), '/account');
+  assert.equal((await k.vraag('/inloggen?terug=/account')).status, 303, 'al ingelogd: meteen door');
+  for (const vals of ['//evil.example/x', 'https://evil.example', '/\\evil.example']) {
+    const k2 = klant();
+    const g = await stuur(k2, '/inloggen', { naam, ww: WW, terug: vals });
+    assert.equal(g.h.get('location'), '/game', vals);
+  }
+  const uit = await stuur(k, '/uitloggen', {});
+  assert.equal(uit.status, 303);
+  assert.equal(uit.h.get('location'), '/');
+  assert.equal(uit.h.get('clear-site-data'), '"cookies"');
+  assert.equal((await k.vraag('/api/ik')).status, 401);
+});
+
+test('wachtwoord vergeten met de herstelcode, als formulier: nieuwe code op het scherm, overal uitgelogd', async () => {
+  const k = klant();
+  const r = await registreer(k, uniek('Fhc'));
+  const fout = await stuur(klant(), '/wachtwoord-vergeten', { soort: 'code', naam: r.naam, code: 'AAAA-BBBB-CCCC-DDDD', ww: 'groene appel in de regen' });
+  assert.equal(fout.status, 401);
+  assert.equal(veldFout(fout.d, 'v-code'), 'Deze combinatie van naam en herstelcode kennen we niet. Controleer de code. Streepjes en spaties maken niet uit.');
+  const goed = await stuur(klant(), '/wachtwoord-vergeten', { soort: 'code', naam: r.naam, code: r.d.herstelcode.replace(/-/g, ' ').toLowerCase(), ww: 'groene appel in de regen' });
+  assert.equal(goed.status, 200);
+  assert.match(main(goed.d), /Je wachtwoord is veranderd/);
+  const nieuw = /data-code[^>]*>([A-Z0-9-]{19})</.exec(goed.d)[1];
+  assert.notEqual(nieuw, r.d.herstelcode);
+  assert.equal((await k.vraag('/api/ik')).status, 401);
+  assert.equal((await klant().post('/api/inloggen', { naam: r.naam, ww: 'groene appel in de regen' })).status, 200);
+});
+
+test('wachtwoord vergeten per mail: zelfde antwoord in dezelfde tijd, link 30 minuten en eenmalig, mail bij een nieuw wachtwoord', async () => {
+  const naam = uniek('Mail');
+  const adres = `${naam.toLowerCase()}@example.test`;
+  const k = klant();
+  await registreer(k, naam);
+  await db.query('UPDATE accounts SET email = ?, email_ok_op = UTC_TIMESTAMP(3) WHERE naam_klein = ?', [adres, naam.toLowerCase()]);
+  const zonder = uniek('Zon');
+  await registreer(klant(), zonder);                                     // bestaat, maar zonder e-mailadres
+  const vraag = async wie => { const t = Date.now(); const r = await stuur(klant(), '/wachtwoord-vergeten', { soort: 'mail', wie }); return Object.assign(r, { ms: Date.now() - t }); };
+  const a = await vraag(naam), b = await vraag(uniek('Nie')), c = await vraag(zonder), d = await vraag('niemand@example.test');
+  const tekst = 'Hoort er een bevestigd e-mailadres bij deze gegevens, dan staat er nu een link in je mailbox.';
+  for (const x of [a, b, c, d]) {
+    assert.equal(x.status, 200);
+    assert.ok(main(x.d).includes(tekst));
+    assert.ok(x.ms >= 590, `altijd minstens 600 ms (${x.ms})`);
+  }
+  assert.equal(main(a.d), main(b.d), 'geen verschil tussen bestaand en onbestaand');
+  const m = mails('herstel').filter(x => x.aan === adres);
+  assert.equal(m.length, 1, 'één mail, alleen naar het bevestigde adres');
+  assert.equal(mails('herstel').length, 1);
+  const link = /http:\/\/[^\s]+\/wachtwoord-herstellen\?t=([A-Za-z0-9_-]{43})/.exec(m[0].tekst);
+  assert.ok(link, 'link in de mail');
+  const t = link[1];
+  // het token staat alleen als sha256 in de database
+  const [[rij]] = await db.query('SELECT verloopt_op FROM email_tokens WHERE id = ?', [crypto.createHash('sha256').update(t).digest()]);
+  assert.ok(Math.abs(rij.verloopt_op.getTime() - Date.now() - 30 * 60e3) < 60e3, 'werkt 30 minuten');
+  const pagina = await k.vraag('/wachtwoord-herstellen?t=' + t);
+  assert.equal(pagina.status, 200);
+  assert.match(pagina.d, new RegExp(`id="n-naam"[^>]*value="${naam}"`));
+  const zwak = await stuur(klant(), '/wachtwoord-herstellen', { t, ww: 'qwertyuiop' });
+  assert.equal(veldFout(zwak.d, 'n-ww'), 'Dit wachtwoord gebruiken heel veel mensen, dus het is makkelijk te raden. Kies een ander, bijvoorbeeld een zin van een paar woorden.');
+  const goed = await stuur(klant(), '/wachtwoord-herstellen', { t, ww: 'groene appel in de regen' });
+  assert.equal(goed.status, 200);
+  assert.match(main(goed.d), /Je bent op al je apparaten uitgelogd\./);
+  assert.equal((await k.vraag('/api/ik')).status, 401, 'alle sessies weg');
+  const weer = await stuur(klant(), '/wachtwoord-herstellen', { t, ww: 'nog een ander wachtwoord' });
+  assert.equal(weer.status, 410);
+  assert.match(main(weer.d), /Deze link is verlopen of al gebruikt\./);
+  assert.equal((await k.vraag('/wachtwoord-herstellen?t=' + 'x'.repeat(43))).status, 410);
+  assert.equal((await klant().post('/api/inloggen', { naam, ww: 'groene appel in de regen' })).status, 200);
+  const veranderd = mails('ww_veranderd').filter(x => x.aan === adres);
+  assert.equal(veranderd.length, 1);
+  assert.match(veranderd[0].onderwerp, /Je wachtwoord is veranderd/);
+});
+
+test('gebruikersnaam vergeten: zelfde antwoord, mail alleen naar een bevestigd adres', async () => {
+  const naam = uniek('Gvn');
+  const adres = `${naam.toLowerCase()}@example.test`;
+  await registreer(klant(), naam);
+  await db.query('UPDATE accounts SET email = ?, email_ok_op = UTC_TIMESTAMP(3) WHERE naam_klein = ?', [adres, naam.toLowerCase()]);
+  const leeg = await stuur(klant(), '/gebruikersnaam-vergeten', { email: '' });
+  assert.equal(veldFout(leeg.d, 'g-email'), 'Vul je e-mailadres in.');
+  assert.equal(veldFout((await stuur(klant(), '/gebruikersnaam-vergeten', { email: 'geen adres' })).d, 'g-email'), 'Dit is geen e-mailadres. Controleer het nog eens.');
+  const a = await stuur(klant(), '/gebruikersnaam-vergeten', { email: adres.toUpperCase() });
+  const b = await stuur(klant(), '/gebruikersnaam-vergeten', { email: 'niemand@example.test' });
+  assert.equal(main(a.d), main(b.d));
+  assert.match(main(a.d), /Hoort er een account bij dit adres, dan staat je gebruikersnaam nu in je mailbox\./);
+  const m = mails('naam').filter(x => x.aan === adres);
+  assert.equal(m.length, 1);
+  assert.match(m[0].tekst, new RegExp(`Die is: ${naam}`));
+  assert.ok(!mails().some(x => x.aan === 'niemand@example.test'));
+});
+
+test('Mijn account: alleen ingelogd, apparaten, wachtwoord, herstelcode, voorkeur en gegevens', async () => {
+  assert.equal((await klant().vraag('/account')).h.get('location'), '/inloggen?terug=%2Faccount');
+  const k = klant();
+  const r = await registreer(k, uniek('Acc'));
+  const k2 = klant();
+  await k2.post('/api/inloggen', { naam: r.naam, ww: WW }, { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1' });
+  const p = await k.vraag('/account');
+  assert.equal(p.status, 200);
+  assert.ok(main(p.d).includes(`Ingelogd als ${r.naam}`));
+  assert.match(main(p.d), /Je speelt gratis\./);
+  assert.match(main(p.d), /E-mailadres: geen\. Dat vragen we pas als je lid wordt\./);
+  assert.match(main(p.d), /Safari op iOS, laatst actief vandaag om \d\d:\d\d/);
+  assert.equal((main(p.d).match(/Dit apparaat/g) || []).length, 1);
+  // het andere apparaat uitloggen
+  const id = /name="sessie" value="([0-9a-f]{16})"/.exec(p.d)[1];
+  const weg = await stuur(k, '/account', { doe: 'sessie', sessie: id });
+  assert.equal(weg.status, 303);
+  assert.equal((await k2.vraag('/api/ik')).status, 401);
+  assert.equal((await k.vraag('/api/ik')).status, 200, 'dit apparaat blijft');
+  // wachtwoord veranderen
+  const fout = await stuur(k, '/account', { doe: 'ww', huidig: 'verkeerd wachtwoord hier', nieuw: 'groene appel in de regen' });
+  assert.equal(fout.status, 401);
+  assert.equal(veldFout(fout.d, 'a-huidig'), 'Dit wachtwoord klopt niet.');
+  assert.match(fout.d, /<details class="uitklap" open>/, 'het formulier staat open bij een fout');
+  const k3 = klant(); await k3.post('/api/inloggen', { naam: r.naam, ww: WW });
+  const goed = await stuur(k, '/account', { doe: 'ww', huidig: WW, nieuw: 'groene appel in de regen', overal: '1' });
+  assert.equal(goed.status, 303);
+  assert.equal(goed.h.get('location'), '/account?gedaan=ww#toegang');
+  assert.match(main((await k.vraag('/account?gedaan=ww')).d), /Je wachtwoord is veranderd\./);
+  assert.equal((await k3.vraag('/api/ik')).status, 401, 'vinkje: andere apparaten uit');
+  assert.equal((await k.vraag('/api/ik')).status, 200);
+  // nieuwe herstelcode
+  const code = await stuur(k, '/account', { doe: 'herstelcode', ww: 'groene appel in de regen' });
+  assert.equal(code.status, 200);
+  const nieuw = /data-code[^>]*>([A-Z0-9-]{19})</.exec(code.d)[1];
+  assert.equal((await klant().post('/api/herstel', { naam: r.naam, code: r.d.herstelcode, ww: 'nog een ander wachtwoord' })).status, 401, 'oude code dood');
+  assert.notEqual(nieuw, r.d.herstelcode);
+  // voorkeur
+  await stuur(k, '/account', { doe: 'voorkeur', ranglijst_uit: '1' });
+  const [[a]] = await db.query('SELECT ranglijst_uit, profiel_publiek FROM accounts WHERE naam_klein = ?', [r.naam.toLowerCase()]);
+  assert.deepEqual([a.ranglijst_uit, a.profiel_publiek], [1, 0]);
+  // gegevens: drie keer per dag
+  for (let i = 0; i < 3; i++) {
+    const g = await k.vraag('/account/gegevens.json');
+    assert.equal(g.status, 200);
+    assert.equal(g.d.account.naam, r.naam);
+    assert.ok(!JSON.stringify(g.d).includes('ww_hash') && !JSON.stringify(g.d).includes('herstel_hash'));
+  }
+  const vierde = await k.vraag('/account/gegevens.json');
+  assert.equal(vierde.status, 429);
+  assert.match(main(vierde.d), /Je kunt drie keer per dag je gegevens downloaden\. Morgen kan het weer\./);
+  // zonder herkomst geweigerd
+  assert.equal((await stuur(k, '/account', { doe: 'anderen' }, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+});
+
+test('account verwijderen: bevestigen met wachtwoord of herstelcode, dicht, inloggen binnen de termijn draait het terug', async () => {
+  const k = klant();
+  const r = await registreer(k, uniek('Weg'));
+  const scherm = await k.vraag('/account/verwijderen');
+  assert.match(main(scherm.d), /Account verwijderen\?/);
+  assert.match(main(scherm.d), /Na 14 dagen zijn je account en je spelstand voorgoed weg\./);
+  const houden = await stuur(k, '/account/verwijderen', { doe: 'houden', bevestig: '' });
+  assert.equal(houden.h.get('location'), '/account');
+  const fout = await stuur(k, '/account/verwijderen', { doe: 'verwijderen', bevestig: 'verkeerd wachtwoord hier' });
+  assert.equal(fout.status, 401);
+  assert.equal(veldFout(fout.d, 'w-bevestig'), 'Dit wachtwoord of deze herstelcode klopt niet.');
+  const weg = await stuur(k, '/account/verwijderen', { doe: 'verwijderen', bevestig: r.d.herstelcode.toLowerCase() });
+  assert.equal(weg.status, 200);
+  assert.match(main(weg.d), /Je account is dicht\. Op \d+ \w+ \d{4} is alles weg\./);
+  assert.ok(weg.cookies.some(c => /^ow=;/.test(c)));
+  const id = await accountId(r.naam);
+  const [[a]] = await db.query('SELECT status FROM accounts WHERE id = ?', [id]);
+  assert.equal(a.status, 'verwijderd');
+  const [[log]] = await db.query("SELECT COUNT(*) AS n FROM beheer_log WHERE account_id = ? AND actie = 'account_verwijderen'", [id]);
+  assert.equal(+log.n, 1);
+  assert.equal((await k.vraag('/api/ik')).status, 401);
+  // fout wachtwoord: hetzelfde als altijd; goed wachtwoord: de vraag
+  assert.equal((await klant().post('/api/inloggen', { naam: r.naam, ww: 'verkeerd wachtwoord hier' })).status, 401);
+  const vraag = await stuur(klant(), '/inloggen', { naam: r.naam, ww: WW, terug: '/game' });
+  assert.equal(vraag.status, 403);
+  assert.match(main(vraag.d), /Je account wordt op \d+ \w+ \d{4} verwijderd\. Wil je het toch houden\?/);
+  assert.match(main(vraag.d), />Account houden</);
+  assert.ok(!vraag.cookies.some(c => /^ow=[A-Za-z0-9]/.test(c)), 'nog niet ingelogd');
+  const token = /name="houden" value="([^"]+)"/.exec(vraag.d)[1];
+  assert.equal((await stuur(klant(), '/inloggen', { naam: r.naam, houden: token.replace(/.$/, c => (c === 'A' ? 'B' : 'A')), terug: '/game' })).status, 401, 'vervalst antwoord');
+  const k2 = klant();
+  const terug = await stuur(k2, '/inloggen', { naam: r.naam, houden: token, terug: '/game' });
+  assert.equal(terug.status, 303);
+  assert.equal((await k2.vraag('/api/ik')).status, 200);
+  const [[b]] = await db.query('SELECT status FROM accounts WHERE id = ?', [id]);
+  assert.equal(b.status, 'actief');
+  // na de termijn: weg, zoals een naam die niet bestaat
+  await stuur(k2, '/account/verwijderen', { doe: 'verwijderen', bevestig: WW });
+  await db.query("UPDATE beheer_log SET t = UTC_TIMESTAMP(3) - INTERVAL 15 DAY WHERE account_id = ? AND actie = 'account_verwijderen'", [id]);
+  assert.equal((await klant().post('/api/inloggen', { naam: r.naam, ww: WW })).status, 401);
+});
+
+test('herroepen zonder inloggen: altijd dezelfde bevestiging, een echte aankoop komt bij het beheer; ingelogd wel de fout', async () => {
+  const naam = uniek('Hrp');
+  const adres = `${naam.toLowerCase()}@example.test`;
+  const k = klant();
+  await registreer(k, naam);
+  const id = await accountId(naam);
+  await db.query('UPDATE accounts SET email = ?, email_ok_op = UTC_TIMESTAMP(3) WHERE id = ?', [adres, id]);
+  const bewijs = 'OW-2026-' + crypto.randomInt(100000, 999999);
+  // het plan bestaat pas met migratie 060 (M5-06); hier alleen voor de sleutel
+  await db.query("INSERT IGNORE INTO plannen (id, tier, maanden, soort, prijs_cent, gewijzigd_op) VALUES ('vip_maand_los', 1, 1, 'los', 599, UTC_TIMESTAMP(3))");
+  await db.query(`INSERT INTO betalingen (account_id, plan, soort, provider, bedrag_cent, btw_cent, status, bewijs_nr, gemaakt_op, betaald_op)
+    VALUES (?, 'vip_maand_los', 'los', 'nep', 599, 104, 'betaald', ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) - INTERVAL 2 DAY)`, [id, bewijs]);
+  const leeg = await stuur(klant(), '/herroepen', { naam: '', email: '', bewijs: '' });
+  assert.equal(leeg.status, 400);
+  assert.equal(veldFout(leeg.d, 'h-bewijs'), 'Vul het bewijsnummer uit je mail in.');
+  const echt = await stuur(klant(), '/herroepen', { naam, email: adres, bewijs: bewijs.toLowerCase() });
+  const nep = await stuur(klant(), '/herroepen', { naam: uniek('Nie'), email: 'niemand@example.test', bewijs: 'OW-2026-000000' });
+  assert.equal(echt.status, 200); assert.equal(nep.status, 200);
+  assert.equal(main(echt.d), main(nep.d));
+  assert.match(main(echt.d), /Je herroeping is binnen/);
+  const [[m]] = await db.query("SELECT COUNT(*) AS n FROM meldingen WHERE account_id = ? AND soort = 'betaling'", [id]);
+  assert.equal(+m.n, 1, 'het verzoek staat bij het beheer');
+  const ingelogd = await stuur(k, '/herroepen', { naam, email: adres, bewijs: 'OW-2026-000000' });
+  assert.equal(ingelogd.status, 404);
+  assert.match(main(ingelogd.d), /We vinden geen aankoop bij deze gegevens\./);
+});
+
+test('naamcontrole en Verzin er een', async () => {
+  const bezet = uniek('Nmc');
+  await registreer(klant(), bezet);
+  const k = klant();
+  assert.deepEqual((await k.vraag('/api/naam-vrij?naam=' + uniek('Vry'))).d, { vrij: true, tekst: 'Deze naam is nog vrij.' });
+  const b = (await k.vraag('/api/naam-vrij?naam=' + bezet.toLowerCase())).d;
+  assert.equal(b.vrij, false); assert.equal(b.code, 'naam_bezet'); assert.equal(b.voorstel.length, 3);
+  assert.equal((await k.vraag('/api/naam-vrij?naam=a%20b')).d.code, 'naam_teken');
+  assert.equal((await k.vraag('/api/naam-vrij?naam=Beheer_1')).d.code, 'naam_verboden');
+  const v = (await k.vraag('/api/naam-verzin')).d.naam;
+  assert.match(v, /^[A-Za-z0-9_]{3,20}$/);
+  assert.equal((await k.vraag('/api/naam-vrij?naam=' + v)).d.vrij, true);
 });

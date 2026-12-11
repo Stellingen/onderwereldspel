@@ -51,6 +51,7 @@
 
   function laadLijst(q) {
     q = (q || '').trim();
+    if (q) st.lijst.parentNode.classList.remove('gekozen');
     B.api('/api/beheer/spelers?' + (q ? 'q=' + encodeURIComponent(q) : 'lijst=recent')).then(function (j) {
       st.tabel.zet(j.spelers);
       if (q && j.spelers.length === 1) B.ga('spelers', j.spelers[0].id);
@@ -62,6 +63,7 @@
     id = String(id).replace('#', '');
     st.id = id;
     st.tabel.zet(st.tabel.rijen());
+    st.lijst.parentNode.classList.add('gekozen');
     var d = st.detail;
     d.classList.add('laadt');
     Promise.all([B.api('/api/beheer/speler/' + id), B.api('/api/beheer/lid/' + id)]).then(function (x) {
@@ -107,7 +109,7 @@
       ['Cel', j && j.celTot > nu ? 'tot ' + B.klok(j.celTot) + (j.celReden ? ' (' + j.celReden + ')' : '') : ''],
       ['Ziekenhuis', j && j.ziekenhuisTot > nu ? 'tot ' + B.klok(j.ziekenhuisTot) : ''],
       ['FIOD', j ? String(j.fiod) : ''], ['Klussen 24 uur', B.getal(s.tellers.klussen24)], ['Casinorondes 24 uur', B.getal(s.tellers.casino24)],
-      ['Spelstand', s.stand ? 'v' + s.stand.versie + ' · ' + B.getal(s.stand.bytes) + ' bytes · rev ' + s.stand.rev : ''],
+      ['Spelstand', s.stand ? B.getal(s.stand.bytes) + ' bytes, rev ' + s.stand.rev : ''],
       ['Stand bijgewerkt', s.stand ? B.tijd(s.stand.bijgewerkt) : '']
     ]));
 
@@ -174,7 +176,7 @@
     var meer = B.knop('Meer laden', function () { laad(true); });
     meer.hidden = true;
     var t = B.tabel({
-      zoekTekst: 'Zoek in deze regels', leeg: 'Geen regels met dit filter.', titel: 'Grootboek', sort: 'id', richting: -1, max: 2000,
+      zoekTekst: 'Zoek in deze regels', leeg: 'Geen regels met dit filter.', sort: 'id', richting: -1, max: 2000,
       kolommen: [
         { k: 'id', kop: 'Nr', soort: 'getal', klein: true },
         { k: 't', kop: 'Tijd', soort: 'tijd' },
@@ -215,7 +217,7 @@
     laad(false);
     var filters = h('div', { class: 'filters' }, munt, soort, herkomst,
       h('label', { class: 'kort' }, 'Van', van), h('label', { class: 'kort' }, 'Tot', tot));
-    return B.kaart(null, filters, t.el, h('div', { class: 'onder' }, meer));
+    return B.kaart('Grootboek', filters, t.el, h('div', { class: 'onder' }, meer));
   }
 
   // ------------------------------------------------------------------------------------------------ handelingen

@@ -297,6 +297,11 @@
     </div>`;
   }
 
+  if (w.matchMedia) {
+    const mq = w.matchMedia('(min-width: 1024px)');
+    if (mq.addEventListener) mq.addEventListener('change', () => OW.na(false));
+  }
+
   OW.lidPagina = { st, datum };
 
   OW.pagina('jij-lid', {

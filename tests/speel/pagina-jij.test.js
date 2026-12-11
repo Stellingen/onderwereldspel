@@ -1,0 +1,232 @@
+'use strict';
+// M2-20 in de browser: Jij (lijst met zoeken), Jij › Familie en Jij › Ranglijst (ontwerp 03 §3.1 en §4.8, 01 §11).
+//  1. Jij: personage groot, rang en stap, de zes onderdelen met statusregel; zoeken vindt ook wat dicht is (met de rang),
+//     / zet de focus in het veld, Enter gaat naar de eerste uitkomst; geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag.
+//  2. Familie: de twaalf families met hun eis, lid worden en weggaan (met vraag), stand en afteller, slag en duel eerlijk
+//     uit zolang het spel er niet is, een fout van de server in gewone woorden.
+//  3. Ranglijst: vijf lijsten met tabs (ook met de pijltjes), filter alleen gratis, je eigen plek met buren, verder laden
+//     bij het einde zonder dat rijen verspringen, rivalen met het label computer.
+// Draait tegen OW_TEST_URL met database OW_TEST_DB_NAAM (eigen server: zie het eindverslag van M2-20).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { chromium } = require('playwright');
+const { URL, SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
+const { maakDb } = require('../../server/db/pool');
+const opdracht = require('../../server/lib/opdracht');
+const taak = require('../../server/taken/ranglijst');
+const RANGEN = require('../../gedeeld/regels/rangen');
+
+const DAG = 864e5;
+let browser, db;
+
+async function speler({ xp = 12500 } = {}) {
+  const ctx = await browser.newContext();
+  const naam = `Jij_${crypto.randomBytes(4).toString('hex')}`;
+  const r = await ctx.request.post(URL + '/api/registreer', {
+    headers: { Origin: URL, 'X-OW': '1' }, data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
+  });
+  assert.equal(r.status(), 201, 'registreren');
+  const staat = await ctx.storageState();
+  await ctx.close();
+  const id = Number((await db.q('SELECT id FROM accounts WHERE naam = ?', [naam]))[0].id);
+  await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/jij', nu: Date.now() }, async o => {
+    if (xp) await o.boek('xp', xp, 'start');
+  });
+  return { id, naam, staat };
+}
+
+// andere spelers met verschillende XP, zodat de ranglijst meer dan één pagina heeft
+async function buren(n) {
+  const nu = Date.now(), tag = crypto.randomBytes(3).toString('hex');
+  for (let i = 0; i < n; i++) {
+    const nm = `Buur ${tag} ${i}`;
+    const xp = 200000 - i * 1500;
+    const r = await db.q('INSERT INTO accounts SET ?', [{ naam: `B${tag}${i}`, naam_klein: `b${tag}${i}`, straatnaam: nm, straatnaam_sleutel: nm.toLowerCase(),
+      ww_hash: 'x', geboren: '1995-03-01', voorwaarden_versie: 1, tier: i % 5 === 0 ? 1 : 0, gemaakt_op: new Date(nu - 30 * DAG) }]);
+    await db.q('INSERT INTO tegoed (account_id, xp, rang, bijgewerkt_op) VALUES (?, ?, ?, ?)', [r.insertId, xp, RANGEN.stand(xp).rang, new Date(nu)]);
+  }
+}
+
+async function open(staat, { breed = 390, thema = 'nacht', pad = '/game/jij' } = {}) {
+  const context = await browser.newContext({ storageState: staat, viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
+    colorScheme: thema === 'dag' ? 'light' : 'dark' });
+  const page = await context.newPage();
+  const fouten = [];
+  // de tekenaar van personen (M3) wordt verbouwd; zijn fouten horen niet bij deze pagina's
+  const vreemd = t => /status of 409|persoon-lijst|houding\.js|schil personage/.test(t);
+  page.on('console', m => { if (m.type() === 'error' && !vreemd(m.text())) fouten.push(m.text()); });
+  page.on('pageerror', e => { if (!vreemd(e.message)) fouten.push(e.message); });
+  await page.route('**/*', route => {
+    const u = route.request().url();
+    if (!u.startsWith(URL) && !u.startsWith('data:')) return route.abort();
+    return route.continue();
+  });
+  await page.goto(URL + pad, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.OW && OW.gestart === true && OW.teksten && OW.teksten.jij);
+  return { context, page, fouten };
+}
+const breedte = page => page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+
+test.before(async () => {
+  browser = await chromium.launch();
+  db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, naam: DB_NAAM }, null, { connectionLimit: 3 });
+});
+test.after(async () => {
+  if (browser) await browser.close();
+  if (db) await db.sluit();
+});
+
+test('Jij: personage, rang, zes onderdelen en zoeken; 390 en 1440 in Nacht en Dag', async () => {
+  const { staat } = await speler();
+  for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
+    const { context, page, fouten } = await open(staat, { breed, thema });
+    try {
+      await page.waitForSelector('.jij-held h1');
+      // de tekenaar van personen (M3) wordt verbouwd; tekent hij, dan moet het personage groot in beeld staan
+      const tekent = await page.evaluate(() => { try { OW.Persoon.beeldNu(OW.Persoon.VOORBEELDEN[0], { beeld: 'hoofd', maat: 48 }); return true; } catch (e) { return false; } });
+      if (tekent) await page.waitForFunction(() => !document.querySelector('.jij-held__pop').hidden);
+      const uit = await page.evaluate(() => ({
+        rang: document.querySelector('.jij-held__rang').textContent.trim(),
+        titels: [...document.querySelectorAll('.jij-tegels .rij__titel')].map(x => x.textContent),
+        pop: document.querySelector('.jij-held__pop').getBoundingClientRect().height,
+        held: document.querySelector('.jij-held').getBoundingClientRect().height
+      }));
+      assert.equal(uit.rang, 'Ritselaar, stap 1 van 5');
+      assert.deepEqual(uit.titels, ['Uitrusting', 'Trainen en bijkomen', 'Familie', 'Ranglijst', 'Lidmaatschap', 'Profiel en instellingen']);
+      if (tekent) assert.ok(uit.pop > uit.held * 0.8, 'personage groot in beeld');
+      else test.diagnostic?.('tekenaar tekent nu niet: grootte van het personage niet gecontroleerd');
+      assert.deepEqual(await breedte(page), [breed, breed], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('Jij: zoeken vindt ook wat dicht is, / en Enter werken', async () => {
+  const { staat } = await speler();
+  const { context, page, fouten } = await open(staat);
+  try {
+    await page.waitForSelector('#jij-zoek');
+    await page.keyboard.press('Slash');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'jij-zoek');
+    await page.keyboard.type('huurmoord');
+    await page.waitForFunction(() => document.querySelectorAll('.jij-inhoud .jij-rij').length === 1);
+    const dicht = await page.textContent('.jij-inhoud .jij-rij');
+    assert.match(dicht, /Huurmoord/);
+    assert.match(dicht, /vanaf Huurmoordenaar/);
+    await page.fill('#jij-zoek', 'xyzzy');
+    await page.waitForSelector('.jij-inhoud .leeg');
+    assert.match(await page.textContent('.jij-inhoud .leeg'), /Niets gevonden met “xyzzy”/);
+    await page.fill('#jij-zoek', 'ranglijst');
+    await page.waitForFunction(() => document.querySelector('.jij-inhoud .jij-rij .rij__titel').textContent === 'Ranglijst');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => location.pathname === '/game/jij/ranglijst');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit met reden, weggaan', async () => {
+  const { id, staat } = await speler();
+  for (const [breed, thema] of [[390, 'nacht'], [1440, 'dag']]) {
+    const { context, page, fouten } = await open(staat, { breed, thema, pad: '/game/jij/familie' });
+    try {
+      await page.waitForSelector('.fam-kaart h3');
+      const uit = await page.evaluate(() => ({
+        n: document.querySelectorAll('.fam-kaart').length,
+        dicht: document.querySelector('.fam-kaart[data-k="erven"] .knop').textContent.trim(),
+        open: !!document.querySelector('[data-actie="fam-kies"][data-arg="garde"]'),
+        stand: document.querySelectorAll('.fam-stand__rij').length,
+        teller: !!document.querySelector('.fam-fase [data-tot]')
+      }));
+      assert.equal(uit.n, 12);
+      assert.equal(uit.dicht, 'Vanaf Luitenant');
+      assert.ok(uit.open, 'een familie onder je rang kun je kiezen');
+      assert.equal(uit.stand, 12);
+      assert.ok(uit.teller, 'afteller naar de oorlog of het einde');
+      assert.deepEqual(await breedte(page), [breed, breed], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+
+  const { context, page, fouten } = await open(staat, { pad: '/game/jij/familie' });
+  try {
+    // een fout van de server komt in gewone woorden in beeld
+    await page.waitForSelector('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.route('**/api/familie/kies', r => r.fulfill({ status: 409, contentType: 'application/json',
+      body: JSON.stringify({ fout: 'Je kunt pas een week nadat je erbij kwam van familie wisselen.', code: 'te_vroeg' }) }));
+    await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.waitForFunction(() => /Je kunt pas een week nadat je erbij kwam/.test(document.body.textContent));
+    await page.unroute('**/api/familie/kies');
+
+    await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.waitForSelector('.fam-kop__wapen');
+    assert.equal(await page.textContent('.fam-kop h1'), 'De Nieuwe Garde');
+    const lid = await db.q('SELECT familie_id FROM familie_lid WHERE account_id = ?', [id]);
+    assert.equal(lid[0].familie_id, 'garde');
+    const slag = await page.evaluate(() => ({
+      knop: document.querySelector('.fam-actie .knop').getAttribute('aria-disabled'),
+      reden: document.querySelector('#fam-slag-r').textContent,
+      stoelen: document.querySelectorAll('.fam-stoel').length
+    }));
+    assert.equal(slag.knop, 'true');
+    assert.match(slag.reden, /oorlog|nog niet klaar/);
+    assert.equal(slag.stoelen, 3);
+    // geen knop "Overstappen" de eerste week: één regel zegt tot wanneer
+    assert.match(await page.textContent('.fam-vast'), /Overstappen naar een andere familie kan vanaf/);
+
+    await page.click('[data-actie="fam-weg"]');
+    await page.waitForSelector('dialog [data-actie="fam-weg-ja"]');
+    await page.click('dialog [data-actie="fam-weg-ja"]');
+    await page.waitForFunction(() => !document.querySelector('.fam-kop__wapen') && document.querySelector('[data-actie="fam-kies"]'));
+    assert.equal((await db.q('SELECT COUNT(*) AS n FROM familie_lid WHERE account_id = ?', [id]))[0].n, 0);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('Ranglijst: vijf lijsten, eigen plek met buren, verder laden zonder verspringen, rivalen met label computer', async () => {
+  await buren(70);
+  const { naam, staat } = await speler({ xp: 150000 });
+  await db.q('UPDATE accounts SET straatnaam = ? WHERE naam = ?', [naam, naam]);
+  await taak.momentopname(db, Date.now());
+  for (const [breed, thema] of [[390, 'nacht'], [1440, 'dag']]) {
+    const { context, page, fouten } = await open(staat, { breed, thema, pad: '/game/jij/ranglijst' });
+    try {
+      await page.waitForSelector('.rl-hoofd .rl-rij:not(.rl-rij--skelet)');
+      await page.click('[data-actie="rl-lijst"][data-arg="altijd"]');
+      await page.waitForSelector('.rl-lijst--buurt .rl-rij.is-jij');
+      const uit = await page.evaluate(() => ({
+        tabs: [...document.querySelectorAll('.rl-tab')].map(x => x.textContent),
+        buurt: document.querySelectorAll('.rl-lijst--buurt .rl-rij').length,
+        rijen: document.querySelectorAll('.rl-hoofd .rl-rij').length,
+        hoogtes: [...new Set([...document.querySelectorAll('.rl-hoofd .rl-rij')].map(r => Math.round(r.getBoundingClientRect().height)))]
+      }));
+      assert.deepEqual(uit.tabs, ['Seizoen', 'Altijd', 'Week', 'Vermogen', 'Families']);
+      assert.equal(uit.buurt, 11, 'vijf boven, jij, vijf onder');
+      assert.equal(uit.rijen, 50);
+      assert.deepEqual(uit.hoogtes, [56], 'elke rij even hoog');
+
+      // naar het einde: de volgende rijen komen erbij, de eerste rij blijft op zijn plek
+      const y0 = await page.evaluate(() => document.querySelector('.rl-hoofd .rl-rij').getBoundingClientRect().top + scrollY);
+      await page.evaluate(() => document.querySelector('.rl-meer').scrollIntoView({ block: 'end' }));
+      await page.waitForFunction(() => document.querySelectorAll('.rl-hoofd .rl-rij:not(.rl-rij--skelet)').length > 50);
+      const y1 = await page.evaluate(() => document.querySelector('.rl-hoofd .rl-rij').getBoundingClientRect().top + scrollY);
+      assert.equal(Math.round(y1), Math.round(y0));
+
+      // rivalen: twaalf, met label computer, los van de spelers
+      await page.evaluate(() => { document.querySelector('.rl-rivalen').open = true; });
+      await page.waitForFunction(() => document.querySelectorAll('.rl-lijst--rivalen .rl-computer').length === 12);
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('.rl-hoofd .rl-rij')].some(r => /computer/.test(r.textContent))), false);
+
+      // toetsenbord: pijl naar rechts gaat naar Week, filter met spatie
+      await page.focus('#rl-tab-altijd');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => document.activeElement.id === 'rl-tab-week' && document.activeElement.getAttribute('aria-selected') === 'true');
+      await page.focus('.rl-schakel');
+      await page.keyboard.press('Space');
+      await page.waitForFunction(() => document.querySelector('.rl-schakel').getAttribute('aria-checked') === 'true');
+      await page.waitForFunction(() => /gratis=1/.test(performance.getEntriesByType('resource').map(e => e.name).join(' ')));
+      assert.deepEqual(await breedte(page), [breed, breed], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});

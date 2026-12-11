@@ -44,9 +44,10 @@
   /* ================================================================ vormhulp ==== */
   // Rand met textuur: steil glad, golvend golf, krullend schulpen, kroes fijne onregelmatige schulpen. Bulten wijzen weg van
   // het hoofdmidden (iets onder het midden). `schaal` maakt de krullen groter (afro, baard).
+  let STAP_F = 1;      // op lod laag grovere krullen (detail volgt maat): gezet door teken()
   function rafel(pts, tex, zaad, schaal) {
     if (tex === 'steil') return pts;
-    const sc = schaal || 1;
+    const sc = (schaal || 1) * STAP_F;
     const stap = (tex === 'golvend' ? 5.5 : tex === 'krullend' ? 3.2 : 2.3) * sc, amp = (tex === 'golvend' ? 0.6 : tex === 'krullend' ? 1.3 : 1.0) * sc;
     const uit = []; let n = 0;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -87,6 +88,7 @@
     o = o || {};
     const h = spec.haar, hb = h.hoofdbedekking;
     const c = maakCtx(V, k, spec, G, T);
+    STAP_F = c.laag ? 1.9 : 1;
     baard(c);
     if (hb && (hb.soort === 'wikkel' || hb.soort === 'durag')) { bedekking(c, hb); return; }
     // beanie en bandana: het haar volgt het hoedprofiel (zoals onder een muts of pet); hoofdband: het haar blijft zoals het is
@@ -505,7 +507,7 @@
     massa(c, 'haar-voor', schedel(c, 1.8), haarlijn(c, 0, 0.4), inn, { schaal: 0.45 });
     // strengen: achter het lijf (de massa), een paar voor de schouders, en bij twists een rij om het gezicht
     const achterS = [], voorS = [];
-    const nA = vlecht ? 24 : soort === 'locs' ? 16 : 18;
+    const nA = Math.round((vlecht ? 24 : soort === 'locs' ? 16 : 18) * (c.laag ? 0.5 : 1));
     for (let i = 0; i < nA; i++) {
       const t = i / (nA - 1), a = Math.PI * (1.06 - t * 1.12);
       const rx = Math.cos(a) * (B + 1.4), ry = -9 - Math.sin(a) * 13;
@@ -513,7 +515,7 @@
       const uitw = soort === 'twists' ? 3.2 + ruis(i + 3, c.zaad) * 2.6 : 4 + ruis(i + 3, c.zaad) * 6 + (vlecht ? 3 : 0);
       achterS.push({ p: [[rx, ry], [rx + sg * 2.6, ry + lengte * 0.3], [rx + sg * uitw, ry + lengte]], w: dik * (0.8 + ruis(i + 77, c.zaad) * 0.45) });
     }
-    const nV = soort === 'twists' ? 5 : vlecht ? 4 : 3;
+    const nV = c.laag ? 2 : soort === 'twists' ? 5 : vlecht ? 4 : 3;
     for (const sg of [-1, 1]) for (let i = 0; i < nV; i++) {
       const rx = sg * (B - 3.6 + i * 1.3), ry = -15 + i * 1.5, lengte = soort === 'twists' ? tot + 4 - i * 2 : tot * (0.8 - i * 0.06);
       voorS.push({ p: [[rx, ry], [sg * (B + 1.6 + i * 1.4), ry + 12], [sg * (B + 2.6 + i * (soort === 'twists' ? 1.6 : 2.6)), ry + lengte]], w: dik * (0.85 + ruis(i + sg * 5 + 40, c.zaad) * 0.35) });

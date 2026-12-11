@@ -54,7 +54,7 @@
   function portiek() {
     return h`<svg class="profiel__beeld" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="pf-lamp" cx="0.3" cy="0.28" r="0.55"><stop offset="0" stop-color="#F4C66B" stop-opacity=".55"/><stop offset=".45" stop-color="#C9803A" stop-opacity=".16"/><stop offset="1" stop-color="#1A1216" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pf-lamp" cx="0.73" cy="0.14" r="0.6"><stop offset="0" stop-color="#F4C66B" stop-opacity=".55"/><stop offset=".45" stop-color="#C9803A" stop-opacity=".16"/><stop offset="1" stop-color="#1A1216" stop-opacity="0"/></radialGradient>
         <linearGradient id="pf-muur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2522"/><stop offset="1" stop-color="#231719"/></linearGradient>
         <linearGradient id="pf-stoep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2A33"/><stop offset="1" stop-color="#15151C"/></linearGradient>
         <pattern id="pf-steen" width="40" height="20" patternUnits="userSpaceOnUse">
@@ -75,15 +75,16 @@
         <rect x="270" y="150" width="44" height="7" rx="1.5" fill="#E9B949" opacity=".8"/>
       </g>
       <g>
-        <rect x="104" y="60" width="16" height="6" rx="2" fill="#2D2326"/>
-        <path d="M98 66h28l-5 24h-18z" fill="#3D2E2A"/>
-        <path d="M103 90h18l-3 7h-12z" fill="#F7D488"/>
+        <path d="M292 14v14" stroke="#2D2326" stroke-width="3"/>
+        <path d="M280 28h24l-4 20h-16z" fill="#3D2E2A"/>
+        <path d="M284 48h16l-2.5 6h-11z" fill="#F7D488"/>
+        <path d="M283 30l-2 14" stroke="#6A5145" stroke-width="1.5"/>
       </g>
       <rect width="400" height="300" fill="url(#pf-lamp)"/>
       <rect y="236" width="400" height="64" fill="url(#pf-stoep)"/>
       <path d="M0 236h400" stroke="#4B4652" stroke-width="2"/>
       <path d="M0 262h400M0 284h400M60 236l-20 64M150 236l-12 64M250 236l6 64M340 236l20 64" stroke="#0F0F14" stroke-width="1.2" opacity=".7"/>
-      <ellipse cx="112" cy="268" rx="70" ry="10" fill="#F4C66B" opacity=".10"/>
+      <ellipse cx="292" cy="262" rx="90" ry="12" fill="#F4C66B" opacity=".10"/>
       <ellipse cx="300" cy="276" rx="40" ry="5" fill="#E9B949" opacity=".07"/>
     </svg>`;
   }
@@ -94,6 +95,7 @@
     return h`<div class="profiel__toneel">
         ${portiek()}
         <canvas class="profiel__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
+        <a class="profiel__leeg" href="/game/wie-ben-jij" data-nav><svg viewBox="0 0 60 150" aria-hidden="true" focusable="false"><circle cx="30" cy="20" r="14"/><path d="M8 62c0-14 10-22 22-22s22 8 22 22v40H44l-3 44H19l-3-44H8z"/></svg><span>${P.maak}</span></a>
         <div class="profiel__naam">
           <p class="profiel__boven">${P.kop}</p>
           <p class="profiel__straatnaam">${i.naam}</p>
@@ -189,7 +191,11 @@
         if (!TX()) return '';
         OW.naTekenen(() => {
           const pop = root.querySelector('.profiel__pop');
-          if (pop && OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 });
+          if (!pop) return;
+          const toneel = pop.parentNode;
+          // lukt tekenen niet (nog geen personage), dan een silhouet met de weg naar "Wie ben jij?"
+          Promise.resolve().then(() => (OW.schil && OW.schil.tekenPersoon ? OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 }) : false))
+            .catch(() => false).then(ok => { if (toneel.isConnected) toneel.classList.toggle('is-zonder-pop', !ok); });
         });
         return profielHtml();
       });

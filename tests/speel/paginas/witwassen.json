@@ -1,0 +1,15 @@
+{
+  "id": "geld-witwassen",
+  "pakket": "M2-17",
+  "titel": "Witwassen",
+  "paden": ["/game/geld/witwassen"],
+  "bestanden": [
+    "public/klik/src/paginas/geld-witwassen.js",
+    "public/klik/src/css/40-schermen/witwassen.css",
+    "public/klik/src/teksten/witwassen.js"
+  ],
+  "test": "tests/speel/pagina-geld-bezit.test.js",
+  "verzoeken": ["GET /api/witwas", "POST /api/witwas", "GET /api/bezit"],
+  "h1": 1,
+  "hoofdknop": 1
+}

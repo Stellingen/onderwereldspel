@@ -68,3 +68,9 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
   .st-lijsten{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
 }
 }
+/* ronde 2: op de telefoon eerst wat loopt, dan de routes; een link onder de tekst van een dichte route */
+@layer schermen{
+.ww-routes-sectie{order:1}
+.ww-route__link{display:inline-flex;gap:4px;min-block-size:36px;margin-block-start:2px}
+}
+@layer schermen{@media (width < 640px){.geldbeeld--haven .geldbeeld__tekst{max-inline-size:66%}}}

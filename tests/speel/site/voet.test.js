@@ -28,7 +28,7 @@ test('concepten: het kader voor de jurist staat bovenaan; geen open punt is inge
   for (const pad of ['/privacy', '/voorwaarden', '/spelregels']) {
     const { html } = await haal(pad);
     const main = html.slice(html.indexOf('<main'));
-    assert.match(main.slice(0, 3000), /class="banner__label concept" role="note">.*Dit is een concept\. Een jurist loopt deze tekst na/, pad);
+    assert.match(main, /class="banner__label concept" role="note">[^]*?Dit is een concept\. Een jurist loopt deze tekst na[^]*?<h1 /, pad);
   }
   // bedrijfsgegevens blijven open punten: geen KvK-nummer of adres op de pagina’s
   for (const pad of ['/privacy', '/voorwaarden', '/contact']) {

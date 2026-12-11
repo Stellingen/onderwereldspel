@@ -92,23 +92,47 @@
     }
     return s;
   }
+  // als de tekenaar (nog) niet kan: de beginletters op een vlak, zodat er nooit een gat in de lijst staat
+  function letters(doek, naam) {
+    const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
+    const m = 48 * dpr;
+    if (doek.width !== m) doek.width = m;
+    if (doek.height !== m) doek.height = m;
+    const g = doek.getContext('2d');
+    const z = zaadVan(String(naam));
+    g.clearRect(0, 0, m, m);
+    g.fillStyle = `hsl(${z % 360} 28% 34%)`;
+    g.fillRect(0, 0, m, m);
+    const l = String(naam).split(/\s+/).filter(Boolean).slice(0, 2).map(x => x.charAt(0).toUpperCase()).join('');
+    g.fillStyle = '#F3EBD8';
+    g.font = `600 ${Math.round(m * 0.4)}px system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(l, m / 2, m / 2 + dpr);
+  }
   function tekenPortret(doek, o) {
     const P = OW.Persoon;
     const sleutel = (o.jij ? '\u0001jij' : '') + o.naam;
     if (doek.__portret === sleutel) return;
     doek.__portret = sleutel;
-    if (o.jij && OW.schil && OW.schil.tekenPersoon) { OW.schil.tekenPersoon(doek, { beeld: 'hoofd', maat: 48 }); return; }
+    if (o.jij && OW.schil && OW.schil.tekenPersoon) {
+      let b = null;
+      try { b = OW.schil.tekenPersoon(doek, { beeld: 'hoofd', maat: 48 }); } catch (e) { b = Promise.resolve(false); }
+      b.then(ok => { if (!ok && doek.__portret === sleutel) { doek.hidden = false; letters(doek, o.naam); } }, () => {});
+      return;
+    }
     const spec = specVoor(o.naam);
-    if (!P || !spec || typeof P.portret !== 'function') return;
+    if (!P || !spec || typeof P.portret !== 'function') { letters(doek, o.naam); return; }
     const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
-    P.portret(spec, { maat: 48, dpr }).then(bm => {
+    let belofte;
+    try { belofte = P.portret(spec, { maat: 48, dpr }); } catch (e) { letters(doek, o.naam); return; }
+    belofte.then(bm => {
       if (!doek.isConnected || doek.__portret !== sleutel) return;
       if (doek.width !== bm.width) doek.width = bm.width;
       if (doek.height !== bm.height) doek.height = bm.height;
       const g = doek.getContext('2d');
       g.clearRect(0, 0, doek.width, doek.height);
       g.drawImage(bm, 0, 0);
-    }).catch(e => OW.fout(e, 'portret'));
+    }, () => { if (doek.__portret === sleutel) letters(doek, o.naam); });
   }
   function allePortretten(wortel) {
     if (!wortel) return;
@@ -262,7 +286,7 @@
     const bel = (d && d.jij && d.jij.beloningen) || [];
     if (!f && !bel.length) return '';
     return h`<div class="sectie__kop"><h2 class="kaart__titel">${t.kas}</h2>${ico('kluis', 'ico ico--l kleur-messing')}</div>
-      ${f ? h`<p class="fam-kas__bedrag getal">${geld(f.kas)}</p><p class="kaart__sub">${t.kasZin}</p>` : ''}
+      ${f ? h`<p class="fam-kas__bedrag">${geld(f.kas)}</p><p class="kaart__sub">${t.kasZin}</p>` : ''}
       ${bel.length ? h`<h3 class="fam-kas__kop">${t.beloningen}</h3>
         <ul class="fam-kas__lijst" role="list">${bel.map(b => h`<li><span>${t.beloning[b.soort] || b.soort}<span class="kleur-3"> · ${t.periodeNr(b.periode)}</span></span>
           <span class="getal kleur-zwart">${OW.geld.tekst(b.bedrag, { soort: 'bezit', teken: true })}</span>
@@ -369,7 +393,7 @@
         const k = WAPEN[f] || null;
         const kop = root.querySelector('.fam-kop');
         if (kop) kop.style.setProperty('--fam-kleur', k ? k[1] : 'transparent');
-        if (f && OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 });
+        if (f && OW.schil && OW.schil.tekenPersoon) { try { OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 }).catch(() => {}); } catch (e) { pop.hidden = true; } }
         else pop.hidden = true;
         return '';
       });

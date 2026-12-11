@@ -1,0 +1,248 @@
+'use strict';
+// M3-07 in de browser: Jij › Uitrusting (ontwerp 06 §6.7 en §6.8, 03 §4.7).
+// Eigen server op poort 3288 met een eigen tijdelijke database (ow_uitr_...), niet de gedeelde testserver.
+//  1. de paskamer staat op 390 en 1440 in Nacht en Dag zonder zijwaarts scrollen en zonder consolefout: pop, 12 plekken,
+//     wat je outfit doet, outfits, tabs;
+//  2. een tik op een stuk in de winkel past het meteen: de pop is binnen 50 ms opnieuw getekend en ziet er anders uit,
+//     zonder verzoek naar de server; het vergelijkvak zegt in gewone woorden wat het oplevert en kost;
+//  3. kopen en aantrekken gaan naar de server (grootboek, kast), de pagina zegt dat de outfit over een minuut meetelt;
+//  4. een outfit bewaren en in één tik een andere dragen; de winkel toont de etalage van vandaag met een afteller.
+// De catalogus (gedeeld/persoon/catalogus.js) zit nog in geen bundel: zolang dat zo is, voegt deze test hem achter de
+// bundel `klik` toe (zie het eindverslag van M3-07).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { URL: Url } = require('node:url');
+const { SOCKET, GEBRUIKER, dbEnv, geheimenEnv, tijdelijkeDb } = require('../hulp/omgeving');
+const { startServer } = require('../hulp/server');
+const M = require('../../server/db/migreer');
+const { maakDb } = require('../../server/db/pool');
+const opdracht = require('../../server/lib/opdracht');
+const RANG = require('../../gedeeld/regels/rangen');
+const Persoon = require('../../gedeeld/persoon/persoon');
+const C = require('../../gedeeld/persoon/catalogus');
+const rooster = require('../../server/lib/rooster');
+
+const POORT = 3288;
+const ROOT = path.join(__dirname, '..', '..');
+// bestanden die (nog) in geen bundel zitten maar die deze pagina nodig heeft: achter `klik` plakken zolang dat zo is
+const BUNDELS = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'klik', 'bundels.json'), 'utf8')));
+const ERBIJ = ['gedeeld/persoon/catalogus.js', 'public/klik/src/persoon/houding.js'].filter(f => !BUNDELS.includes(`"${f}"`))
+  .map(f => ({ f, tekst: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
+let browser, db, tdb, srv, URL;
+
+async function speler({ rang = 4, bank = 5e7, zwart = 1e6 } = {}) {
+  const ctx = await browser.newContext();
+  const naam = `Uitr_${crypto.randomBytes(4).toString('hex')}`;
+  const kop = { Origin: URL, 'X-OW': '1' };
+  const r = await ctx.request.post(URL + '/api/registreer', { headers: kop, data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 } });
+  assert.equal(r.status(), 201, 'registreren');
+  const p = await ctx.request.post(URL + '/api/persoon', { headers: kop, data: { persoon: Persoon.VOORBEELDEN[4], naam_auto: true } });
+  assert.equal(p.status(), 200, 'personage');
+  const staat = await ctx.storageState();
+  const id = Number((await db.q('SELECT id FROM accounts WHERE naam = ?', [naam]))[0].id);
+  await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/uitrusting', nu: Date.now() }, async o => {
+    if (rang) await o.boek('xp', RANG.RANGEN[rang].xp, 'start');
+    if (bank) await o.boek('bank', bank, 'start');
+    if (zwart) await o.boek('zwart', zwart, 'start');
+  });
+  const post = async (pad, data) => {
+    const x = await ctx.request.post(URL + pad, { headers: kop, data: Object.assign({ opdracht: ulid() }, data) });
+    return { status: x.status(), json: await x.json() };
+  };
+  return { id, staat, ctx, post };
+}
+const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const ulid = () => Array.from(crypto.randomBytes(26), b => ULID_TEKENS[b & 31]).join('');
+
+async function open(staat, { breed = 390, thema = 'nacht' } = {}) {
+  const context = await browser.newContext({ storageState: staat, viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
+    colorScheme: thema === 'dag' ? 'light' : 'dark' });
+  const page = await context.newPage();
+  const fouten = [];
+  const verzoeken = [];
+  page.on('console', m => { if (m.type() === 'error') fouten.push(m.text()); });
+  page.on('pageerror', e => fouten.push(e.message));
+  page.on('request', q => { if (q.url().includes('/api/')) verzoeken.push(q.method() + ' ' + new Url(q.url()).pathname); });
+  await page.route('**/*', async route => {
+    const u = route.request().url();
+    if (!u.startsWith(URL) && !u.startsWith('data:')) return route.abort();
+    if (!/\/b\/klik\.[0-9a-f]+\.js/.test(u)) return route.continue();
+    const resp = await route.fetch();
+    let body = await resp.text();
+    for (const x of ERBIJ) body += '\n;\n' + x.tekst;
+    const kop = Object.assign({}, resp.headers());
+    delete kop['content-encoding']; delete kop['content-length'];
+    return route.fulfill({ status: resp.status(), headers: kop, body });
+  });
+  await page.goto(URL + '/game/jij/uitrusting', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.OW && OW.gestart === true && OW.Catalogus && OW.uitrusting && OW.uitrusting.st && OW.uitrusting.st.d);
+  await page.waitForSelector('.uit-slot');
+  return { context, page, fouten, verzoeken };
+}
+
+test.before(async () => {
+  tdb = await tijdelijkeDb('uitr');
+  await M.migreer(tdb.pool);
+  db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: tdb.naam, naam: tdb.naam }, null, { connectionLimit: 3 });
+  srv = await startServer({ poort: POORT, env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_TEST: '1', OW_LOG_STIL: '1' }) });
+  URL = srv.url;
+  browser = await chromium.launch();
+});
+test.after(async () => {
+  if (browser) await browser.close();
+  if (srv) await srv.stop();
+  if (db) await db.sluit();
+  if (tdb) await tdb.weg();
+});
+
+test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 12 plekken, effect, outfits, tabs; geen zijwaarts scrollen', async () => {
+  const s = await speler();
+  await s.post('/api/uitrusting/koop', { stuk: 'tee', variant: 'wit', winkel: 'lange-markt' });
+  await s.post('/api/uitrusting/aan', { aan: { bovenlijf: { id: 'tee', variant: 'wit' } } });
+  for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
+    const { context, page, fouten } = await open(s.staat, { breed, thema });
+    try {
+      const uit = await page.evaluate(() => ({
+        h1: document.querySelector('#pagina h1').textContent,
+        slots: document.querySelectorAll('.uit-slot').length,
+        pop: [document.querySelector('.uit-pop').width, document.querySelector('.uit-pop').getBoundingClientRect().height],
+        tabs: [...document.querySelectorAll('.uit-tabs .tab')].map(t => t.textContent.trim()),
+        totaal: document.querySelector('.uit-totaal .kaart__titel').textContent,
+        outfits: document.querySelectorAll('.uit-of__plek').length,
+        kast: [...document.querySelectorAll('.uit-raster .uit-stuk__naam')].map(n => n.textContent),
+        meters: [...document.querySelectorAll('.uit-meter')].map(m => m.textContent.replace(/\s+/g, ' ').trim()),
+        scroll: [document.documentElement.scrollWidth, innerWidth],
+        knopen: document.querySelectorAll('#pagina *').length
+      }));
+      assert.equal(uit.h1, 'Uitrusting');
+      assert.equal(uit.slots, 12);
+      assert.ok(uit.pop[0] > 100 && uit.pop[1] >= (breed < 1024 ? 240 : 400), `pop groot in beeld: ${uit.pop}`);
+      assert.deepEqual(uit.tabs, ['Jouw kast', 'Winkels', 'Verzameling']);
+      assert.equal(uit.totaal, 'Wat je outfit doet');
+      assert.equal(uit.outfits, 2, 'gratis: 2 plaatsen');
+      assert.deepEqual(uit.kast, ['Effen T-shirt']);
+      assert.ok(uit.meters.some(m => /^Hitte −4% hitte/.test(m)), uit.meters.join(' | '));
+      assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.ok(uit.knopen <= 1500, `DOM-knopen ${uit.knopen}`);
+      // de winkel en de verzameling ook
+      for (const tab of ['winkels', 'verzameling']) {
+        await page.click(`[data-actie="uit-tab"][data-arg="${tab}"]`);
+        await page.waitForSelector(tab === 'winkels' ? '.uit-etalagekop' : '.uit-verzlijst');
+        const x = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.querySelectorAll('#pagina *').length]);
+        assert.equal(x[0], x[1], `geen zijwaarts scrollen op ${breed} ${thema} ${tab}`);
+        assert.ok(x[2] <= 1500, `DOM-knopen ${tab} ${x[2]}`);
+      }
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('passen: een tik tekent de pop binnen 50 ms opnieuw, zonder server, en zegt wat het oplevert en kost', async () => {
+  const s = await speler();
+  const { context, page, fouten, verzoeken } = await open(s.staat, { breed: 1440 });
+  try {
+    await page.click('[data-actie="uit-tab"][data-arg="winkels"]');
+    await page.click('[data-actie="uit-filter"][data-arg="bovenlijf"]');
+    await page.waitForSelector('.uit-stuk[data-arg^="winkel|tee|"]');
+    const voor = await page.evaluate(() => document.querySelector('.uit-pop').toDataURL());
+    const n0 = verzoeken.length;
+    // een felle kleur, zodat het verschil in beeld zeker is
+    const arg = await page.evaluate(() => { const b = [...document.querySelectorAll('.uit-stuk[data-arg^="winkel|"]')].find(x => /\|(rood|geel|oranje)\|/.test(x.dataset.arg)) || document.querySelector('.uit-stuk[data-arg^="winkel|voetbal|"]'); return b.dataset.arg; });
+    await page.click(`.uit-stuk[data-arg="${arg}"]`);
+    await page.waitForSelector('.uit-pas');
+    const uit = await page.evaluate(() => ({
+      pop: OW.uitrusting.stats.pop.slice(-1)[0], frame: OW.uitrusting.stats.frame.slice(-1)[0],
+      na: document.querySelector('.uit-pop').toDataURL(),
+      pas: document.querySelector('.uit-pas').textContent.replace(/\s+/g, ' '),
+      koop: document.querySelector('[data-actie="uit-koop"]').textContent.trim(),
+      gedrukt: document.querySelector('.uit-stuk[aria-pressed="true"]').dataset.arg
+    }));
+    assert.ok(uit.pop <= 50, `pop na ${uit.pop} ms`);
+    assert.notEqual(uit.na, voor, 'de pop ziet er anders uit');
+    assert.equal(verzoeken.length, n0, 'passen vraagt niets aan de server');
+    assert.equal(uit.gedrukt, arg);
+    const [, id] = arg.split('|');
+    const st = C.PER_ID[id];
+    assert.match(uit.pas, /Levert op/);
+    assert.match(uit.pas, /Kost je/);
+    assert.match(uit.pas, /Als je dit draagt/);
+    assert.match(uit.pas, new RegExp(C.STIJLEN[st.stijl].reden.replace(/[.:]/g, '.')));
+    assert.match(uit.koop, /^Kopen voor €\s[\d.]+$/);
+    // vijf snelle tikken: elke keer binnen 50 ms
+    const knoppen = await page.$$eval('.uit-stuk[data-arg^="winkel|"]', l => l.slice(0, 5).map(b => b.dataset.arg));
+    for (const a of knoppen) await page.click(`.uit-stuk[data-arg="${a}"]`);
+    const tijden = await page.evaluate(() => OW.uitrusting.stats.pop.slice(-5));
+    assert.ok(tijden.every(t => t <= 50), `tijden ${tijden}`);
+    await page.click('[data-actie="uit-terug"]');
+    assert.equal(await page.$('.uit-pas'), null);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('kopen en aantrekken gaan naar de server; de outfit telt na een minuut mee', async () => {
+  const s = await speler();
+  const { context, page, fouten } = await open(s.staat, { breed: 390 });
+  try {
+    await page.click('[data-actie="uit-tab"][data-arg="winkels"]');
+    await page.click('[data-actie="uit-filter"][data-arg="bovenlijf"]');
+    await page.click('.uit-stuk[data-arg="winkel|tee|wit|lange-markt"]');
+    await page.click('[data-actie="uit-munt"][data-arg="bank"]');
+    await page.click('[data-actie="uit-koop"]');
+    await page.waitForFunction(() => OW.uitrusting.st.d.bezit.some(b => b.stuk === 'tee'));
+    const gb = await db.q("SELECT munt, bedrag FROM grootboek WHERE account_id = ? AND soort = 'winkel_koop'", [s.id]);
+    assert.deepEqual(gb.map(r => [r.munt, Number(r.bedrag)]), [['bank', -C.PER_ID.tee.prijs]]);
+    // na het kopen pas je hem uit je kast: aantrekken
+    await page.waitForSelector('[data-actie="uit-trek"][data-arg="aan"]');
+    await page.click('[data-actie="uit-trek"][data-arg="aan"]');
+    await page.waitForFunction(() => OW.uitrusting.st.d.kast.aan.bovenlijf && !OW.uitrusting.st.lokaal);
+    const k = await db.q('SELECT aan FROM kast WHERE account_id = ?', [s.id]);
+    const aan = typeof k[0].aan === 'string' ? JSON.parse(k[0].aan) : k[0].aan;
+    assert.deepEqual(aan, { bovenlijf: { id: 'tee', variant: 'wit' } });
+    const sub = await page.textContent('.uit-totaal .kaart__sub');
+    assert.match(sub, /Telt mee voor je klussen over 0:[0-5]\d/);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('outfits: bewaren en in één tik wisselen; de winkel heeft de etalage van vandaag en een afteller', async () => {
+  const s = await speler();
+  for (const st of ['tee', 'hemd', 'pet']) assert.equal((await s.post('/api/uitrusting/koop', { stuk: st, variant: C.PER_ID[st].varianten[0].id, winkel: 'lange-markt' })).status, 200);
+  await s.post('/api/uitrusting/aan', { aan: { bovenlijf: { id: 'tee', variant: 'wit' }, hoofd: { id: 'pet', variant: 'zwart' } } });
+  await s.post('/api/uitrusting/outfit', { plaats: 0, naam: 'Kraak' });
+  await s.post('/api/uitrusting/aan', { aan: { bovenlijf: { id: 'hemd', variant: 'wit' } } });
+  const { context, page, fouten } = await open(s.staat, { breed: 1440, thema: 'dag' });
+  try {
+    // tweede plaats: wat je nu draagt bewaren met een naam
+    await page.click('[data-actie="uit-bewaar"][data-arg="1"]');
+    await page.fill('#uit-of-naam', 'Straat');
+    await page.click('.uit-of__form [type="submit"]');
+    await page.waitForFunction(() => OW.uitrusting.st.d.outfits.length === 2 && !OW.uitrusting.st.d.outfits.some(o => !o));
+    // één tik: Kraak aan
+    const t0 = Date.now();
+    await page.click('[data-actie="uit-draag"][data-arg="0"]');
+    const pop = await page.evaluate(() => OW.uitrusting.stats.pop.slice(-1)[0]);
+    assert.ok(pop <= 50, `pop ${pop}`);
+    await page.waitForFunction(() => OW.uitrusting.st.d.kast.aan.hoofd && !OW.uitrusting.st.lokaal);
+    assert.ok(Date.now() - t0 < 5000);
+    const k = await db.q('SELECT aan FROM kast WHERE account_id = ?', [s.id]);
+    const aan = typeof k[0].aan === 'string' ? JSON.parse(k[0].aan) : k[0].aan;
+    assert.equal(aan.hoofd.id, 'pet');
+    assert.equal(await page.textContent('.uit-of__plek.is-aan b'), 'Kraak');
+    // winkel: afteller tot de wissel en de kleuren van vandaag
+    await page.click('[data-actie="uit-tab"][data-arg="winkels"]');
+    const w = await page.evaluate(() => ({
+      tot: +document.querySelector('.uit-aftel [data-tot]').dataset.tot, wissel: OW.uitrusting.st.d.wissel,
+      tekst: document.querySelector('.uit-aftel').textContent.replace(/\s+/g, ' ').trim(),
+      etalage: [...document.querySelectorAll('.uit-stuk--etalage')].map(b => b.dataset.arg)
+    }));
+    assert.equal(w.tot, w.wissel);
+    assert.match(w.tekst, /^Nieuwe etalage over \d/);
+    const vandaag = new Set(rooster.etalage('lange-markt', rooster.dagNr(Date.now())).map(x => 'winkel|' + x.stuk + '|' + x.variant + '|lange-markt'));
+    for (const a of w.etalage) assert.ok(vandaag.has(a), a);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

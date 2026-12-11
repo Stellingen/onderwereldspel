@@ -31,7 +31,7 @@
     ];
     var perSpel = B.tabel({ titel: 'Casino per spel', leeg: 'Geen casinorondes in deze periode.', sort: 'inzet', richting: -1, kolommen: kolSpel });
     var perDag = B.tabel({ titel: 'Casino per spel per dag', leeg: 'Geen casinorondes in deze periode.', sort: 'dag', richting: -1, max: 1000,
-      kolommen: [{ k: 'dag', kop: 'Dag', toon: function (r) { return dagTekst(r.dag); } }].concat(kolSpel) });
+      kolommen: [{ k: 'dag', kop: 'Dag', toon: function (r) { return dagTekst(r.dag); } }].concat(kolSpel.filter(function (k) { return k.k !== 'gratis'; })) });
     var markt = B.tabel({ titel: 'Markt per dag', leeg: 'Geen handel in deze periode.', sort: 'dag', richting: -1, zoek: false,
       kolommen: [
         { k: 'dag', kop: 'Dag', toon: function (r) { return dagTekst(r.dag); } },

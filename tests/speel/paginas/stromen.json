@@ -1,0 +1,15 @@
+{
+  "id": "geld-stromen",
+  "pakket": "M2-17",
+  "titel": "Alle geldstromen",
+  "paden": ["/game/geld/stromen"],
+  "bestanden": [
+    "public/klik/src/paginas/geld-stromen.js",
+    "public/klik/src/css/40-schermen/witwassen.css",
+    "public/klik/src/teksten/stromen.js"
+  ],
+  "test": "tests/speel/pagina-geld-bezit.test.js",
+  "verzoeken": ["GET /api/bezit", "GET /api/bank", "GET /api/witwas"],
+  "h1": 1,
+  "hoofdknop": 1
+}

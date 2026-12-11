@@ -18,7 +18,7 @@ const groot = s => s.charAt(0).toUpperCase() + s.slice(1);
 module.exports = function klussen(h) {
   const p = h.T.pagina('klussen');
   const b = V.blokVan(p, 'banner');
-  const delen = [V.symbolen(['i-speel', 'i-gezocht', 'i-auto'].concat(Object.values(SOORT_ICOON)))];
+  const delen = [V.symbolen(['i-gezocht', 'i-auto'].concat(Object.values(SOORT_ICOON)))];
 
   delen.push(V.bannerTab(h, {
     kop: V.zonderSterren(b.kop), tekst: b.tekst, icoon: V.tabIcoon('klussen'),
@@ -33,7 +33,10 @@ module.exports = function klussen(h) {
   delen.push(`<div class="muur"><ul class="feiten">${feiten}</ul></div>`);
 
   const zelf = V.blokVan(p, 'je_speelt_de_klus_zelf');
-  delen.push(V.uitleg(h, { id: 'zelf', icoon: 'i-speel', kop: zelf.kop, tekst: zelf.tekst }));
+  // je speelt de klus zelf: links de tekst, rechts een echte klus uit het spel (STIJL §2)
+  const s = h.T.pagina('start').zo.onderschriften[1];
+  delen.push(h.blok('zelf', `<div class="zo"><h2>${V.kop(h, zelf.kop)}</h2>${V.alineas(h, zelf.tekst, 'blok__tekst')}</div>` +
+    `<div class="telefoons telefoons--een">${V.telefoon(h, 'spel-klus.webp', s)}</div>`));
 
   // zes soorten: elke soort een tegel met zijn icoon
   const soorten = V.blokVan(p, 'zes_soorten');

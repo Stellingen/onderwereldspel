@@ -7,7 +7,7 @@
 /* ================================================================ Jij ================================================ */
 .jij-pagina{display:flex;flex-direction:column;gap:var(--s-4);max-inline-size:1120px;margin-inline:auto;inline-size:100%}
 
-.jij-held{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;min-block-size:400px;background:#0F1A2C;
+.jij-held{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;min-block-size:460px;background:#0F1A2C;
   border:1px solid var(--lijn);box-shadow:var(--schaduw-2);display:flex;align-items:flex-end;contain:layout paint}
 .jij-held__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 100%;z-index:var(--stapel-onder)}
 .jij-held::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
@@ -17,9 +17,9 @@
 .jij-held__podium{/* beeld */position:absolute;z-index:var(--stapel-basis);inset-inline-end:-6%;inset-block-start:0;inline-size:72%;block-size:100%;pointer-events:none;
   background:radial-gradient(48% 46% at 56% 40%,rgb(255 214 140 / .30),rgb(255 214 140 / 0) 70%),
     radial-gradient(34% 7% at 56% 96%,rgb(0 0 0 / .55),rgb(0 0 0 / 0) 100%)}
-.jij-held__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:2%;inset-block-end:4px;block-size:88%;inline-size:auto;
+.jij-held__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:-2%;inset-block-end:4px;block-size:94%;inline-size:auto;
   filter:drop-shadow(-2px -1px 0 rgb(255 226 160 / .55)) drop-shadow(0 14px 18px rgb(0 0 0 / .55))}
-.jij-held__tekst{/* beeld */position:relative;z-index:calc(var(--stapel-boven) + 1);padding:var(--s-5);max-inline-size:62%;color:#F3F1EA;
+.jij-held__tekst{/* beeld */position:relative;z-index:calc(var(--stapel-boven) + 1);padding:var(--s-5);max-inline-size:60%;color:#F3F1EA;
   display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2)}
 .jij-held__boven{/* beeld */font-size:var(--t-xs);letter-spacing:.14em;text-transform:uppercase;color:#E7C77D;font-weight:var(--g-half)}
 .jij-held h1{/* beeld */font-family:var(--f-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);color:#FFF8E8;overflow-wrap:anywhere;
@@ -113,7 +113,10 @@
 .fam-blok--alle{order:0}
 .fam-periode{order:1}
 .fam-slagkaart{order:2}
+.fam-raster>.kolom:last-child>:first-child{order:3}
+.fam-raster>.kolom:last-child>:last-child{order:4}
 .fam-raster.is-lid .fam-blok--alle{order:5}
+.fam-alle--lid .fam-kaart__feiten{margin-block-start:0}
 .fam-vast{margin-block-end:var(--s-3)}
 .fam-alle--lid .fam-kaart{min-block-size:0}
 .fam-zin{margin-block:-6px var(--s-3);font-size:var(--t-s)}
@@ -137,7 +140,7 @@
 .fam-stand__rij+.fam-stand__rij{border-block-start:1px solid var(--lijn)}
 .fam-stand__rij.is-jij{background:var(--tint-messing);border-color:transparent}
 .fam-stand__rij.is-jij+.fam-stand__rij{border-color:transparent}
-.fam-stand__plek{font-weight:var(--g-half);color:var(--tekst-2);text-align:end;font-variant-numeric:tabular-nums}
+.fam-stand__plek{font-weight:var(--g-half);color:var(--tekst-2);text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fam-stand__naam{display:flex;align-items:center;gap:6px;min-inline-size:0;font-weight:var(--g-half);font-size:var(--t-s)}
 .fam-stand__naam .krimp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fam-stand__balk{block-size:6px;border-radius:3px;background:var(--vlak-3);overflow:hidden}
@@ -146,7 +149,7 @@
 .fam-stand__rij.is-tegen .fam-stand__balk i{background:var(--gezocht)}
 .fam-stand__macht{text-align:end;font-variant-numeric:tabular-nums;font-size:var(--t-s)}
 @media (width < 480px){
-  .fam-stand__rij{grid-template-columns:20px 24px minmax(0,1fr) 40px}
+  .fam-stand__rij{grid-template-columns:26px 24px minmax(0,1fr) 40px;gap:var(--s-2)}
   .fam-stand__balk{display:none}
   .fam-stand__naam .chip{display:none}
 }
@@ -180,7 +183,7 @@
 .fam-stoel--vrij{border-style:dashed;background:transparent}
 
 /* kas */
-.fam-kas__bedrag{font-size:var(--t-3xl);line-height:var(--l-3xl);font-weight:var(--g-kop);font-variant-numeric:tabular-nums;margin-block:var(--s-2) var(--s-1)}
+.fam-kas__bedrag{font-size:var(--t-3xl);line-height:var(--l-3xl);font-weight:var(--g-kop);margin-block:var(--s-2) var(--s-1)}
 .fam-kas__kop{font-size:var(--t-s);color:var(--tekst-2);margin-block:var(--s-4) var(--s-2)}
 .fam-kas__lijst{list-style:none;margin:0;padding:0}
 .fam-kas__lijst li{display:flex;align-items:center;gap:var(--s-2);min-block-size:44px;font-size:var(--t-s);border-block-start:1px solid var(--lijn)}

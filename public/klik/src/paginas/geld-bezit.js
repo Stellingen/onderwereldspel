@@ -46,6 +46,11 @@
     neem(s, a) {
       const b = bronVan(s);
       if (a && typeof a === 'object') { b.data = a; b.fout = null; b.versie++; }
+      // GET /api/witwas rondt af en boekt, maar geeft het tegoed van vóór het boeken mee: één keer opnieuw vragen
+      if (s === 'witwas' && a && a.afgerond && a.afgerond.length && !b.na) {
+        b.na = true;
+        setTimeout(() => geldbron.haal('witwas').catch(() => {}).finally(() => { b.na = false; }), 0);
+      }
       OW.na(false);
       return a;
     },
@@ -356,7 +361,12 @@
     // je personage groot in het beeld (bitmap, één keer per bezoek)
     persoon(root) {
       const pop = root.querySelector('.geldbeeld__pop');
-      if (pop && OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 });
+      if (!pop) return;
+      // het personage is versiering: lukt tekenen niet, dan staat het beeld er zonder
+      try {
+        if (OW.schil && OW.schil.tekenPersoon) Promise.resolve(OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 })).catch(() => { pop.hidden = true; });
+        else pop.hidden = true;
+      } catch (e) { pop.hidden = true; }
     },
     teken(doek, soort) {
       const dagdeel = document.documentElement.getAttribute('data-dagdeel') || 'avond';

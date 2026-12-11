@@ -14,8 +14,10 @@
  *
  * Ankers (A). Kleding hangt alleen aan deze benoemde punten, nooit aan vaste coördinaten. Alles in absolute eenheden
  * (1 = 5 mm) na de houding. `l` is beeldlinks, `r` beeldrechts; in het zijaanzicht (kijkt naar rechts) is `l` de rug en `r`
- * de buik. Het lichaam (persoon-lijst.js) levert ze als `k.ankers[kant]` of `k.ankers(kant)`; tot dan leidt
- * `ankersUitKader` ze af uit het huidige kader (vooraanzicht, gespiegeld voor achter, diepte uit het skelet voor zij).
+ * de buik. Bron is het kader van de tekenlijst (M3-04): de vaste ankers `k.anker` (kruin, nek, schouder, elleboog, pols, heup,
+ * knie, enkel; .l en .r van de persoon), `k.warp` (romp in rust → houding) en `k.romp` (rompomtrek in rust). `ankersUitAnker`
+ * zet die om naar deze vorm; schermkant +1 is in het vooraanzicht .l, in het achteraanzicht .r en opzij .l (de nabije kant).
+ * Een oud kader zonder `k.anker` (M1-17) gaat via `ankersUitKader`.
  *   kant, cx, vloer, s (lengtefactor), fig ('m','v','n'), borst (0..1), lw (ledematen), zone {schouder, borst, taille, heup}
  *   romp: [{ n, l:[x,y], r:[x,y] }] van boven naar onder: nek, trap, schouder, oksel, borst, onderborst, taille, heup
  *   hals: [x,y]                       midden van de halslijn aan de zichtkant (voor: kuiltje, achter: nekwervel)
@@ -35,7 +37,7 @@
     for (const s of def.snitten) PER_SNIT[s] = familie;
   }
   // In Node laden de families zichzelf pas als iemand ze vraagt (geen kringverwijzing met de tekenlijst).
-  const NODE_FAMILIES = ['shirt', 'trui', 'jas', 'pak', 'jurk', 'broek'];
+  const NODE_FAMILIES = ['shirt', 'trui', 'broek', 'jas', 'pak', 'jurk', 'schoenen', 'hoed', 'tas', 'gezicht-oor', 'nek-pols', 'ring-handen'];
   let geladen = false;
   function laad() {
     if (geladen || !NODE) return;
@@ -200,7 +202,45 @@
   function ankersUitKader(k, kant) {
     return kant === 'zij' ? ankersZij(k) : kant === 'achter' ? ankersAchter(k) : ankersVoor(k);
   }
+  // Uit het kader van de tekenlijst van M3-04 (k.anker, k.warp, k.romp, k.H). Het kader geldt voor één aanzicht (k.kant).
+  function ankersUitAnker(k) {
+    const kant = k.kant || 'voor', cx = k.cx, w = k.warp, zij = kant === 'zij';
+    const A = { kant, cx, vloer: k.vloer, s: k.s, fig: k.fig, borst: k.borst, buik: k.buik || 0, lw: k.LW, armL: k.armL, beenL: k.beenL,
+      zone: k.zone, gew: kant === 'achter' ? -k.gew : k.gew, houding: k.houding, HW: k.HW, nieuw: true };
+    const hem = k.yH + 12, R = k.romp(0, hem);
+    const NAMEN = ['nek', 'trap', 'schouder', 'oksel', 'borst', 'onderborst', 'taille', 'heup'];
+    if (!zij) {
+      const rij = [[k.NW + 0.6, k.yNek - 1], R[2], R[3], R[4], R[5], R[6], R[8], R[9]];
+      A.romp = rij.map((p, i) => ({ n: NAMEN[i], l: w(cx - p[0], p[1]), r: w(cx + p[0], p[1]) }));
+      A.hals = w(cx, kant === 'voor' ? k.yNek + 3 : k.yNek - 2.5);
+      A.kruis = w(cx, k.yKr + 1);
+    } else {
+      // rompprofiel opzij: [y, voorkant, achterkant]; tussenliggende hoogtes lineair
+      const at = (y) => {
+        for (let i = 0; i < R.length - 1; i++) if (y <= R[i + 1][0]) { const t = Math.max(0, Math.min(1, (y - R[i][0]) / (R[i + 1][0] - R[i][0]))); return [lerp(R[i][1], R[i + 1][1], t), lerp(R[i][2], R[i + 1][2], t)]; }
+        const e = R[R.length - 1]; return [e[1], e[2]];
+      };
+      const ys = [k.yNek - 1, R[1][0], R[2][0], k.yS + 11, R[3][0], R[4][0], R[5][0], R[6][0]];
+      A.romp = ys.map((y, i) => { const [v, a] = at(y); return { n: NAMEN[i], l: w(cx + a, y), r: w(cx + v, y) }; });
+      A.hals = w(cx + at(k.yNek + 3)[0] - 1.2, k.yNek + 3);
+      A.kruis = w(cx + 2, k.yKr + 1);
+    }
+    const an = k.anker, zv = (sg) => (kant === 'achter' ? -sg : sg), xy = (p) => [p[0], p[1]];
+    A.arm = {}; A.been = {};
+    for (const sg of [-1, 1]) {
+      const z = zv(sg) === 1 ? 'l' : 'r';
+      A.arm[sg] = { sg, sh: xy(an.schouder[z]), elb: xy(an.elleboog[z]), pols: xy(an.pols[z]), d: an.pols[z][2] || 0, ver: zij && sg === -1 };
+      A.been[sg] = { sg, heup: xy(an.heup[z]), knie: xy(an.knie[z]), enkel: xy(an.enkel[z]), d: an.knie[z][2] || 0, ver: zij && sg === -1 };
+    }
+    // standbeen: de enkel het dichtst onder de heup
+    const afw = (b) => Math.abs(b.enkel[0] - b.heup[0]);
+    const st = afw(A.been[-1]) < afw(A.been[1]) ? -1 : 1;
+    A.been[st].stand = true; A.been[-st].vrij = afw(A.been[-st]) > 8;
+    A.hoofd = { c: k.hoofdMidden, rx: zij ? 19 : k.B + 1, ry: 26, kin: k.H(0, 26), kruin: k.H(0, -26) };
+    return A;
+  }
   function ankers(k, kant) {
+    if (k && k.anker && k.romp) return ankersUitAnker(k);
     kant = kant === 'zij' || kant === 'achter' ? kant : 'voor';
     if (k && k.ankers) { const a = typeof k.ankers === 'function' ? k.ankers(kant) : k.ankers[kant]; if (a) return a; }
     return ankersUitKader(k, kant);
@@ -242,7 +282,7 @@
     return V;
   }
 
-  const Snit = { zet, familie, teken, tekenAlles, verzamel, ankers, ankersUitKader, kader, Z, FAMILIES, PER_SNIT, laad };
+  const Snit = { zet, familie, teken, tekenAlles, verzamel, ankers, ankersUitKader, ankersUitAnker, kader, Z, FAMILIES, PER_SNIT, laad };
   if (NODE) module.exports = Snit;
   else { const P = (wortel.OW = wortel.OW || {}).Persoon = wortel.OW.Persoon || {}; P.Snit = Object.assign(P.Snit || {}, Snit); }
 }(typeof globalThis !== 'undefined' ? globalThis : this));

@@ -4,25 +4,26 @@
 @layer schermen{
 
 /* ---------- sfeerbeeld (Bank en Beurs) ---------- */
-.geldbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:208px;border:1px solid var(--lijn);
+.bankbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:300px;border:1px solid var(--lijn);
   box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
-.geldbeeld__doek{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:78% 100%;z-index:var(--stapel-onder)}
-.geldbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
-  background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .72) 42%,rgb(8 14 20 / .1) 80%),linear-gradient(0deg,rgb(8 14 20 / .55),transparent 45%)}
-.geldbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(34ch,78%);color:#F3F1EA}
-.geldbeeld__tekst h1{/* beeld */font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F3F1EA}
-.geldbeeld__tekst h1:focus{outline:none}
-.geldbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
-.geldbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
-.geldbeeld .chip{/* beeld */background:rgb(10 16 22 / .72);color:#E6EAEA;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08)}
-.geldbeeld .chip--zwart{/* beeld */color:#C9B9FF}
-.geldbeeld .chip--geld{/* beeld */color:#8EE3A8}
-.geldbeeld .chip--let-op{/* beeld */color:#F6C26B}
+.bankbeeld__doek{position:absolute;inset:0 0 auto 0;inline-size:100%;block-size:68%;object-fit:cover;object-position:82% 30%;z-index:var(--stapel-onder)}
+.bankbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
+  background:linear-gradient(0deg,#080E14 0%,#080E14 34%,rgb(8 14 20 / 0) 62%)}
+.bankbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5) var(--s-4) var(--s-4);color:#F3F1EA}
+.bankbeeld__tekst h1{/* beeld */font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F3F1EA}
+.bankbeeld__tekst h1:focus{outline:none}
+.bankbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
+.bankbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
+.bankbeeld .chip{/* beeld */background:rgb(10 16 22 / .72);color:#E6EAEA;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .08)}
+.bankbeeld .chip--zwart{/* beeld */color:#C9B9FF}
+.bankbeeld .chip--geld{/* beeld */color:#8EE3A8}
+.bankbeeld .chip--let-op{/* beeld */color:#F6C26B}
 
 /* ---------- indeling ---------- */
 .bank .klein,.beurs .klein{font-size:var(--t-s);line-height:var(--l-s)}
 .bank-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
 .bank-raster>.kolom{display:contents}
+.bank-raster [data-vak="gb-opbrengst"]{order:9}
 .bank-raster .kaart__kop{align-items:center}
 .bank-raster .kaart__kop .rij__icoon{inline-size:44px;block-size:44px}
 .bezig-chip{margin-inline-start:auto;flex:none}
@@ -53,7 +54,7 @@
 .saldo__stip{inline-size:10px;block-size:10px;border-radius:3px}
 .saldo__zwart{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-block-start:var(--s-4);padding-block-start:var(--s-4);border-block-start:1px solid var(--lijn)}
 .saldo__zwart .stat__label{display:inline-flex;align-items:center;gap:6px}
-.saldo__zwart .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
+.saldo__zwart .stat__getal{font-size:var(--t-l);line-height:var(--l-l);font-variant-numeric:normal}
 .saldo__acties{margin-block-start:var(--s-5);display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 .saldo__acties .knop{padding:0 var(--s-3);white-space:normal;text-align:center;line-height:var(--l-s)}
 .saldo__acties .knop .chip{block-size:22px;padding:0 6px;font-size:var(--t-xs)}
@@ -61,6 +62,7 @@
 /* ---------- sparen ---------- */
 .bank-stats{display:grid;grid-template-columns:1fr auto;gap:var(--s-3);align-items:end;margin-block-end:var(--s-4)}
 .bank-stats .stat:last-child{text-align:end;align-items:flex-end}
+.bank-raster .stat__getal{font-variant-numeric:normal}
 .bank-stats .stat__label .getal,.bank-stats [data-tot]{font-variant-numeric:tabular-nums}
 .bank-raster .knoppen--vol{margin-block-start:var(--s-4)}
 .bank-raster .meter + .klein{margin-block-start:var(--s-2)}
@@ -115,7 +117,9 @@
 /* ---------- wat levert het op ---------- */
 .opbrengst th[scope="row"]{color:var(--tekst);font-weight:var(--g-half);white-space:normal}
 .opbrengst__naam{display:inline-flex;align-items:center;gap:8px}
-.opbrengst td.r{white-space:nowrap}
+.opbrengst td.r{white-space:nowrap;font-variant-numeric:normal}
+.opbrengst tbody th{background:none;border-block-end:1px solid var(--lijn);padding-block:12px}
+.opbrengst tbody tr:last-child th{border-block-end:0}
 .opbrengst .chip{block-size:24px;font-size:var(--t-xs)}
 @media (width < 640px){
   .opbrengst.tabel--stapel tr{grid-template-columns:1fr auto;align-items:center}
@@ -169,13 +173,13 @@
 .grafiek__puls{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:center}
 .grafiek.is-wijst .grafiek__eind{opacity:.35}
 .grafiek.is-leeg .grafiek__eind{opacity:0}
-.grafiek__as{position:absolute;inset-block-start:0;inset-inline-start:0;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums;
+.grafiek__as{position:absolute;inset-block-start:0;inset-inline-start:0;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);
   padding:1px 6px;border-radius:var(--r-xs);background:color-mix(in oklab,var(--vlak) 82%,transparent);white-space:nowrap;pointer-events:none}
 .grafiek__tip{position:absolute;inset-block-start:-6px;inset-inline-start:0;display:flex;flex-direction:column;padding:4px 10px;border-radius:var(--r-s);
   background:var(--vlak-3);border:1px solid var(--lijn-sterk);box-shadow:var(--schaduw-2);pointer-events:none;white-space:nowrap;color:var(--tekst)}
 .grafiek__tip b{font-weight:var(--g-half);font-variant-numeric:tabular-nums}
 .grafiek__tip small{font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
-.grafiek__tijden{display:flex;justify-content:space-between;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.grafiek__tijden{display:flex;justify-content:space-between;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
 .grafiek__zin{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .grafiek__tabelknop{align-self:flex-start;min-block-size:32px}
 .grafiek__tabel{max-block-size:320px;overflow-y:auto;color:var(--tekst)}
@@ -189,13 +193,14 @@
   .saldo__acties{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (width >= 1024px){
-  .geldbeeld{min-block-size:252px}
-  .geldbeeld__tekst{padding:var(--s-8);max-inline-size:46ch}
-  .geldbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
-  .geldbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
-  .geldbeeld::after{background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 38%,rgb(8 14 20 / 0) 62%)}
-  .geldbeeld__doek{object-position:50% 100%}
+  .bankbeeld{min-block-size:252px}
+  .bankbeeld__tekst{padding:var(--s-8);max-inline-size:46ch}
+  .bankbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
+  .bankbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
+  .bankbeeld::after{background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 38%,rgb(8 14 20 / 0) 62%)}
+  .bankbeeld__doek{inset:0;block-size:100%;object-position:50% 45%}
   .bank-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
+  .bank-raster [data-vak="gb-opbrengst"]{order:0}
   .bank-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
 }
 }

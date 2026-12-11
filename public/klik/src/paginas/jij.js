@@ -178,7 +178,7 @@
       const pop = root.querySelector('.jij-held__pop');
       p.vak('jij-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : ''], () => {
         if (OW.straatbeeld) OW.straatbeeld.teken(beeld, { zaad: 19 });
-        if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 420 });
+        if (OW.schil && OW.schil.tekenPersoon) { try { OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 420 }).catch(() => {}); } catch (e) { pop.hidden = true; } }
         return '';
       });
       p.actie('jij-q', (arg, el) => { p.ui.q = String((el && el.value) || '').slice(0, 40); });

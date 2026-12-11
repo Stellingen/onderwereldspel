@@ -366,6 +366,13 @@
       const p = langs(h, J, 1.02);
       inn.push(h.F(h.ellips(p.x + sg * (zij ? -1 : 2.2), p.y, 3.6, 5.6), o.elleboog.b, 0.95), h.S(h.ellips(p.x + sg * (zij ? -1 : 2.2), p.y, 3.2, 5.2), o.elleboog.d, 0.45, 0.7, { dash: [0.8, 0.8] }));
     }
+    if (o.quilt && mid) {   // doorgestikte banen (dons)
+      for (let s2 = 0.5; s2 < tot - 0.15; s2 += 0.34) {
+        const q = buisZijden(h, J, armProfiel(A, ruim, s2, s2 + 0.01), sg);
+        inn.push(h.S(h.glad([q.A[0], lerpP(q.A[0], q.B[0], 0.5).map((v, i) => v + (i ? 1.2 : 0)), q.B[0]]), T.d, 0.9, 0.65));
+        if (hoog) inn.push(h.S(h.glad([add(q.A[0], 0, -2.6), add(lerpP(q.A[0], q.B[0], 0.5), 0, -1.8), add(q.B[0], 0, -2.6)]), T.h, 1.2, 0.3));
+      }
+    }
     if (o.zak && tot > 1 && mid) {   // mouwzak (bomber, tactisch)
       const p = langs(h, J, 0.45);
       const zd = h.pad().M(p.x - 3.4, p.y - 3).L(p.x + 3.4, p.y - 3).L(p.x + 3.2, p.y + 4).L(p.x - 3.2, p.y + 4).Z().d;

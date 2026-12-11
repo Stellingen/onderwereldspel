@@ -160,7 +160,7 @@
             g.fillStyle = '#0f1c22'; g.beginPath(); g.moveTo(q.x, q.y + q.h); g.lineTo(q.x + 34, q.y + q.h - 60); g.lineTo(q.x + q.b - 34, q.y + q.h - 60); g.lineTo(q.x + q.b, q.y + q.h); g.fill();
             g.fillStyle = '#2b4a55'; g.fillRect(q.x + 52, q.y + q.h - 40, 26, 2); g.fillRect(q.x + 40, q.y + q.h - 22, 40, 2);   // plas met licht
             g.fillStyle = STEEN[1]; g.fillRect(q.x - 8, q.y, 8, q.h); g.fillRect(q.x + q.b, q.y, 8, q.h);
-            blok(g, q.x + q.b - 58, q.y + q.h - 46, 50, 40, [K.gracht, '#235344', '#173a2f', K.grachtLicht]);
+            blok(g, q.x + q.b - 58, q.y + q.h - 46, 50, 40, ['#3B4E5A', '#2C3B45', '#1F2A32', '#5A6F7C']);   // container
           }
           // nummer
           g.fillStyle = 'rgba(4,8,10,0.55)'; g.beginPath(); g.arc(p.x + 20, p.y + 20, 15, 0, Math.PI * 2); g.fill();

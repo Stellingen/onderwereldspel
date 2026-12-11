@@ -159,7 +159,7 @@
       const links = (i) => X(p[i][0]) > pw() * 0.55;
       asHoog.style.transform = `translate(${links(iHi) ? 0 : st.breed - asHoog.offsetWidth}px, ${Math.max(0, yh - 20)}px)`;
       asLaag.style.transform = `translate(${links(iLo) ? 0 : st.breed - asLaag.offsetWidth}px, ${Math.min(H - 18, yl + 3)}px)`;
-      const lang = p[p.length - 1][0] - p[0][0] > 864e5 * 1.01;
+      const lang = p[p.length - 1][0] - p[0][0] > 864e5 * 0.8;
       zetT(tijden[0], tijd(p[0][0], lang)); zetT(tijden[1], tijd(p[p.length - 1][0], lang));
       const lx = r1(d.length === 1 ? pw() : X(p[p.length - 1][0])), ly = r1(Y(p[p.length - 1][1]));
       wortel.classList.remove('is-leeg');
@@ -175,7 +175,7 @@
       const n = Math.min(12, p.length);
       const rij = [];
       for (let i = 0; i < n; i++) rij.push(p[Math.round(i * (p.length - 1) / Math.max(1, n - 1))]);
-      const lang = p.length > 1 && p[p.length - 1][0] - p[0][0] > 864e5 * 1.01;
+      const lang = p.length > 1 && p[p.length - 1][0] - p[0][0] > 864e5 * 0.8;
       OW.morph(tabel, h`<table class="tabel"><caption class="vh">${zin.textContent}</caption>
         <thead><tr><th scope="col">${TX().tijd}</th><th scope="col" class="r">${TX().koers}</th></tr></thead>
         <tbody>${rij.map(x => h`<tr><td>${tijd(x[0], lang)}</td><td class="r">${koers(x[1])}</td></tr>`)}</tbody></table>`.html);
@@ -191,7 +191,7 @@
       wijzer.setAttribute('x1', x); wijzer.setAttribute('x2', x); wijzer.setAttribute('y2', H - ONDER);
       wijzer.style.opacity = '1';
       cursor.setAttribute('cx', x); cursor.setAttribute('cy', y); cursor.style.opacity = '1';
-      const lang = st.punten[st.punten.length - 1][0] - st.punten[0][0] > 864e5 * 1.01;
+      const lang = st.punten[st.punten.length - 1][0] - st.punten[0][0] > 864e5 * 0.8;
       const k = koers(d[i][1]), tk = tijd(d[i][0], lang);
       zetT(tip.firstChild, k); zetT(tip.lastChild, tk);
       tip.hidden = false;

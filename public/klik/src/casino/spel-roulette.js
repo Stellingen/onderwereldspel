@@ -77,7 +77,7 @@
       for (const e of LADDER) {
         const c = e * 100;
         if (c < L.min || c > L.max) continue;
-        if (uit.length && /^2/.test(String(e)) && e !== 2 * (uit[0] / 100)) continue;     // 1 2 5 10 25 50 100 250 …
+        if (uit.length && /^20*$/.test(String(e)) && e !== 2 * (uit[0] / 100)) continue;   // 1 2 5 10 25 50 100 250 …
         uit.push(c);
         if (uit.length === 6) break;
       }
@@ -164,18 +164,18 @@
         </div>
         <div class="rl__info">
           <ol class="rl__laatste" data-laatste aria-label="Laatste getallen"></ol>
-          <p class="rl__inzet"><span>Inzet</span> <b class="getal" data-totaal></b></p>
+          <p class="rl__zin" data-zin aria-hidden="true">Kies een fiche en tik op de tafel.</p>
         </div>
+        <p class="rl__inzet"><span>Inzet</span> <b class="getal" data-totaal></b></p>
       </div>
       <div class="rl__sluier" data-sluier aria-hidden="true"></div>
-      <p class="rl__zin" data-zin aria-hidden="true">Kies een fiche en tik op de tafel.</p>
       <div class="rl__fiches" role="radiogroup" aria-label="Fiche" data-fiches></div>
-      <div class="rl__tafelwrap" data-wrap>${tafelHtml()}</div>
       <div class="rl__tafelknoppen">
-        <button type="button" class="knop knop--klein rl__vergroot" data-rl="groot" aria-pressed="false">${ico('zoek')}<span>Vergroot</span></button>
-        <button type="button" class="knop knop--klein" data-rl="groepen" aria-haspopup="dialog">Groepen<span class="rl__aantal" data-groepen></span></button>
-        <button type="button" class="knop knop--klein knop--stil" data-rl="wis">Wissen</button>
+        <button type="button" class="rl__tk" data-rl="wis">Wissen</button>
+        <button type="button" class="rl__tk" data-rl="groepen" aria-haspopup="dialog">Groepen<span class="rl__aantal" data-groepen></span></button>
+        <button type="button" class="rl__tk rl__vergroot" data-rl="groot" aria-pressed="false">${ico('zoek', 'ico ico--s')}<span>Vergroot</span></button>
       </div>
+      <div class="rl__tafelwrap" data-wrap>${tafelHtml()}</div>
       <p class="vh" id="rl-hint">Enter: een fiche. M: alle inzetten op dit getal.</p>
     </div>`.html);
     OW.morph(schil.balk, h`<div class="rl-balk">

@@ -73,7 +73,8 @@
 .maat--gratis .maat__letter{inline-size:30px;block-size:30px;font-size:var(--t-s)}
 .maat--vip .maat__letter{inline-size:36px;block-size:36px;font-size:var(--t-m)}
 .maat--hr .maat__letter{inline-size:44px;block-size:44px;font-size:var(--t-xl);border-color:var(--mk-goud);color:var(--hr)}
-.maat__lint{/* beeld */font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.14em;text-transform:uppercase;font-weight:var(--g-half);color:var(--hr);
+.maat__lint{/* beeld */position:absolute;inset-block-start:-12px;inset-inline-start:50%;transform:translateX(-50%);white-space:nowrap;
+  background:#2C1A3C;border-radius:var(--r-s);border-inline:1px solid rgb(242 212 138 / .45);font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.14em;text-transform:uppercase;font-weight:var(--g-half);color:var(--hr);
   padding:3px 12px;border-block:1px solid rgb(242 212 138 / .45)}
 .maat__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
 .maat--gratis .maat__naam{color:var(--gratis)}
@@ -92,6 +93,14 @@
   padding:8px 14px;border-radius:var(--r-rond);text-align:start}
 .maat__nu{color:var(--mk-goud-licht);border:1px solid var(--mk-goud)}
 .maat__dicht{color:var(--mk-tekst-2);border:1px dashed var(--mk-lijn)}
+.maat__meer{border-block-start:1px solid var(--mk-lijn);margin-block-start:calc(var(--s-1) * -1)}
+.maat__meer summary{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-block-size:var(--raak);padding-block-start:var(--s-2);
+  cursor:pointer;list-style:none;color:var(--mk-goud-licht);font-weight:var(--g-half);font-size:var(--t-s)}
+.maat__meer summary::-webkit-details-marker{display:none}
+.maat__meer summary:focus-visible{box-shadow:var(--focus);border-radius:var(--r-s)}
+.maat__meer-pijl{transition:transform var(--d-mid) var(--e-std)}
+.maat__meer[open] .maat__meer-pijl{transform:rotate(180deg)}
+.maat__groepen{display:flex;flex-direction:column;gap:var(--s-4);padding-block-start:var(--s-3)}
 .maat__groep h4{display:flex;align-items:center;gap:var(--s-2);font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.12em;text-transform:uppercase;
   color:var(--mk-goud);font-weight:var(--g-half);margin-block-end:6px}
 .maat__groep h4::after{content:"";flex:1;border-block-end:1px dotted var(--mk-goud-zacht)}
@@ -200,6 +209,12 @@
 .profiel__chips .chip{/* beeld */background:rgb(10 12 16 / .72);color:#E6EAEA}
 .profiel__chips .chip--vip{/* beeld */color:#D3E0E8;box-shadow:inset 0 0 0 1px rgb(211 224 232 / .45)}
 .profiel__chips .chip--hr{/* beeld */color:#F2D48A;box-shadow:inset 0 0 0 1px rgb(242 212 138 / .55)}
+.profiel__leeg{display:none;position:absolute;z-index:var(--stapel-basis);inset-block-end:24px;inset-inline-start:50%;transform:translateX(-50%);
+  flex-direction:column;align-items:center;gap:var(--s-2);text-decoration:none;font-weight:var(--g-half);font-size:var(--t-s)}
+.profiel__leeg svg{/* beeld */inline-size:84px;block-size:auto;fill:rgb(243 241 234 / .1);stroke:rgb(233 185 73 / .7);stroke-width:1.5;stroke-dasharray:5 4}
+.profiel__leeg span{/* beeld */color:#F3F1EA;background:rgb(10 12 16 / .72);padding:6px 12px;border-radius:var(--r-rond);box-shadow:inset 0 0 0 1px rgb(233 185 73 / .6)}
+.profiel__leeg:focus-visible span{box-shadow:var(--focus)}
+.is-zonder-pop .profiel__leeg{display:flex}
 .profiel__links{border:0;border-radius:0;box-shadow:none}
 
 .inst-kop{display:flex;gap:var(--s-3);align-items:flex-start;margin-block-end:var(--s-3)}
@@ -253,15 +268,27 @@
   .menukaart__strook{display:none}
   /* de trap: S, M, L naast elkaar, groter naar rechts; groepen op dezelfde hoogte */
   .menukaart__maten{grid-template-columns:minmax(0,.94fr) minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(6,auto);gap:0 var(--s-4);align-items:stretch}
-  .maat{order:0;display:grid;grid-row:span 6;grid-template-rows:subgrid;gap:var(--s-4);row-gap:var(--s-4)}
-  .maat--gratis{margin-block-start:var(--s-8)}
-  .maat--vip{margin-block-start:var(--s-4)}
-  .maat--hr{padding-block-start:var(--s-6)}
-  .maat__kop{align-self:end}
+  /* elke rij tekent zijn eigen stuk van de rand: de kop begint waar zijn inhoud begint, zo ontstaat de trap vanzelf */
+  .maat{/* beeld */order:0;display:grid;grid-row:span 6;grid-template-rows:subgrid;gap:0;padding:0;border:0;background:none;box-shadow:none;--maat-bg:rgb(255 255 255 / .015);--maat-rand:rgb(201 165 92 / .22)}
+  .maat--vip{/* beeld */--maat-bg:#221D18;--maat-kop:linear-gradient(180deg,#2B2925,#221D18)}
+  .maat--hr{/* beeld */--maat-bg:#24152F;--maat-rand:rgb(242 212 138 / .6);--maat-kop:radial-gradient(140% 100% at 20% 0%,#45295C 0%,#2C1A3C 60%,#24152F 100%)}
+  .maat__kop,.maat__groep{background:var(--maat-bg);border-inline:1px solid var(--maat-rand);padding-inline:var(--s-4)}
+  .maat__kop{align-self:end;position:relative;padding-block:var(--s-5) var(--s-5);border-block-start:1px solid var(--maat-rand);
+    border-start-start-radius:var(--r-l);border-start-end-radius:var(--r-l);background:var(--maat-kop,var(--maat-bg))}
+  .maat--hr .maat__kop{padding-block-start:var(--s-6)}
+  .maat__groep{padding-block-end:var(--s-4)}
+  .maat__groep:last-child{border-block-end:1px solid var(--maat-rand);border-end-start-radius:var(--r-l);border-end-end-radius:var(--r-l)}
+  .maat--hr .maat__groep:last-child{/* beeld */box-shadow:0 24px 40px -24px rgb(0 0 0 / .8)}
   .lid-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .inst__kolommen{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
   .profiel{position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
   .profiel__toneel{block-size:380px}
   .profiel__pop{block-size:340px}
+}
+@media (max-width:640px){
+  .lid-alles__open{display:none}
+  .lid-alles summary{justify-content:space-between}
+  .profiel__pop,.profiel__leeg{inset-inline-start:68%}
+  .profiel__naam{max-inline-size:58%}
 }
 }

@@ -12,6 +12,7 @@
 
 /* strook boven: klein wiel, laatste getallen, inzet */
 .rl__boven{display:flex;align-items:center;gap:var(--s-3);block-size:56px}
+.rl__info{flex:1;min-inline-size:0;display:flex;flex-direction:column;gap:4px}
 .rl__wielplek{flex:none;inline-size:52px;block-size:52px}
 .rl__wiel{position:absolute;z-index:var(--stapel-blad);inset:calc(var(--s-2) + 2px) auto auto var(--s-4);inline-size:var(--rl-wiel);block-size:var(--rl-wiel);
   transform-origin:0 0;transform:scale(calc(52 / 300));transition:transform var(--d-traag) var(--e-std);pointer-events:auto}
@@ -32,8 +33,7 @@
 @keyframes rl-op{from{opacity:0;transform:translateY(8px)}}
 @keyframes rl-tik{50%{transform:scale(1.12)}}
 
-.rl__info{flex:1;min-inline-size:0;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
-.rl__laatste{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow:hidden;min-inline-size:0;flex:1;
+.rl__laatste{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:4px;overflow:hidden;min-inline-size:0;min-block-size:32px;
   mask-image:linear-gradient(90deg,#000 75%,transparent)}
 .rl__l{flex:none;display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;font-size:var(--t-xs);font-weight:var(--g-half);color:#F4EFE3;
   box-shadow:inset 0 -2px 0 rgb(0 0 0 / .3)}
@@ -42,8 +42,9 @@
 .rl__inzet{flex:none;display:grid;text-align:end;font-size:var(--t-xs);line-height:var(--l-xs);color:#B9D3C4}
 .rl__inzet b{font-size:var(--t-l);line-height:var(--l-l);color:#F4EFE3;font-variant-numeric:tabular-nums}
 
-.rl__zin{min-block-size:var(--l-s);font-size:var(--t-s);line-height:var(--l-s);color:#B9D3C4;text-align:center}
+.rl__zin{font-size:var(--t-xs);line-height:var(--l-xs);color:#B9D3C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rl__zin--winst{color:#F6D27A;font-weight:var(--g-half)}
+.rl__laatste:empty{display:none}
 .rl__zin--terug,.rl__zin--niets{color:#D8D1C3}
 
 /* fiches */
@@ -61,7 +62,7 @@
 
 /* de tafel: telefoon staand */
 .rl__tafelwrap{position:relative;touch-action:manipulation}
-.rl__tafel{position:relative;display:grid;grid-template-columns:44px 44px repeat(3,minmax(0,1fr));grid-template-rows:40px repeat(12,36px) 36px;gap:1px;
+.rl__tafel{position:relative;display:grid;grid-template-columns:44px 44px repeat(3,minmax(0,1fr));grid-template-rows:38px repeat(12,34px) 34px;gap:1px;
   padding:1px;border-radius:var(--r-m);background:#5FA77F;box-shadow:0 0 0 3px #3B2112,0 0 0 5px #8A5631,6px 8px 0 5px rgb(0 0 0 / .3)}
 .rl__vak{position:relative;grid-area:var(--a);display:grid;place-items:center;min-inline-size:0;padding:0;border:0;border-radius:0;font:inherit;
   font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);color:#F4EFE3;background:#0F4630;
@@ -97,15 +98,24 @@
 .rl__vak.is-getal{z-index:var(--stapel-boven);box-shadow:inset 0 0 0 3px #F6D27A;animation:rl-tik var(--d-nadruk) var(--e-veer)}
 .rl__vak.is-raak:not(.is-getal){box-shadow:inset 0 0 0 2px #E9B949}
 
-.rl__tafelknoppen{display:flex;gap:var(--s-2);justify-content:center}
-.rl__tafelknoppen .knop{background:rgb(0 0 0 / .28);border-color:rgb(255 255 255 / .16);color:#E8F2EA}
-.rl__tafelknoppen .knop[aria-pressed="true"]{background:rgb(233 185 73 / .18);border-color:#E9B949;color:#F6D27A}
+/* lege hoeken van de staande tafel: vilt met een gouden lijn */
+.rl__tafel::before,.rl__tafel::after{content:"";background:#0B3524;box-shadow:inset 0 0 0 1px #0B3524}
+.rl__tafel::before{grid-area:1 / 1 / 2 / 3;border-start-start-radius:10px}
+.rl__tafel::after{grid-area:14 / 1 / 15 / 3;border-end-start-radius:10px}
+.rl__tafelknoppen{display:flex;gap:6px;justify-content:flex-end;margin-block:-2px}
+.rl__tk{position:relative;display:inline-flex;align-items:center;gap:6px;block-size:34px;padding:0 12px;border-radius:var(--r-rond);border:1px solid rgb(255 255 255 / .16);
+  background:rgb(0 0 0 / .28);color:#E8F2EA;font-size:var(--t-xs);font-weight:var(--g-half);transition:transform var(--d-druk) var(--e-std)}
+.rl__tk::after{content:"";position:absolute;inset:-5px -2px}
+.rl__tk:hover{background:rgb(0 0 0 / .42)}
+.rl__tk.is-druk{transform:scale(.95)}
+.rl__tk:focus-visible{box-shadow:var(--focus)}
+.rl__tk[aria-pressed="true"]{background:rgb(233 185 73 / .18);border-color:#E9B949;color:#F6D27A}
 .rl__aantal{font-variant-numeric:tabular-nums}
 
 /* Vergroot: alleen de getallen, rijen van 96 px, rail links; de pagina schuift verticaal */
 .rl.is-groot .rl__tafelwrap{touch-action:pan-y}
 .rl.is-groot .rl__tafel{grid-template-columns:44px repeat(3,minmax(0,1fr));grid-template-rows:64px repeat(12,96px)}
-.rl.is-groot .rl__kans,.rl.is-groot .rl__doz,.rl.is-groot .rl__kolom{display:none}
+.rl.is-groot .rl__kans,.rl.is-groot .rl__doz,.rl.is-groot .rl__kolom,.rl.is-groot .rl__tafel::before,.rl.is-groot .rl__tafel::after{display:none}
 .rl.is-groot .rl__getal{grid-area:var(--c);font-size:var(--t-xl);
   background-image:linear-gradient(90deg,rgb(255 255 255 / .07) 22px,transparent 22px calc(100% - 22px),rgb(255 255 255 / .07) calc(100% - 22px)),
     linear-gradient(180deg,rgb(255 255 255 / .07) 22px,transparent 22px calc(100% - 22px),rgb(255 255 255 / .07) calc(100% - 22px))}
@@ -142,7 +152,7 @@
 
 /* computer: wiel links, liggende tafel rechts */
 @media (width >= 1024px){
-  .rl{--rl-wiel:400px;display:grid;grid-template-columns:var(--rl-wiel) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:var(--s-8);row-gap:var(--s-3);
+  .rl{--rl-wiel:400px;display:grid;grid-template-columns:var(--rl-wiel) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:var(--s-8);row-gap:var(--s-3);
     padding:var(--s-6) var(--s-8);align-content:start;max-inline-size:1400px;margin-inline:auto;inline-size:100%}
   .rl__boven{grid-column:2;grid-row:1;block-size:auto}
   .rl__wielplek{display:none}
@@ -151,10 +161,11 @@
   .rl__sluier{display:none}
   .rl__bal{inset:calc(100% + 18px) 0 auto}
   .rl:not(.is-wielgroot) .rl__bal{display:flex}
-  .rl__zin{grid-column:2;grid-row:2;text-align:start;font-size:var(--t-m);line-height:var(--l-m)}
-  .rl__fiches{grid-column:2;grid-row:3;justify-content:flex-start}
+  .rl__zin{font-size:var(--t-m);line-height:var(--l-m)}
+  .rl__fiches{grid-column:2;grid-row:2;justify-content:flex-start}
+  .rl__tafelknoppen{grid-column:2;grid-row:3;justify-content:flex-start}
   .rl__tafelwrap{grid-column:2;grid-row:4}
-  .rl__tafelknoppen{grid-column:2;grid-row:5;justify-content:flex-start}
+  .rl__tafel::before,.rl__tafel::after{display:none}
   .rl__vergroot{display:none}
   .rl__tafel{grid-template-columns:56px repeat(12,minmax(0,1fr)) 56px;grid-template-rows:repeat(3,64px) 48px 48px}
   .rl__vak{grid-area:var(--b)}

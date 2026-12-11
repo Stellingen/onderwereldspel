@@ -39,6 +39,12 @@
       ctx.stroke(p2d(it.d));
       if (it.dash) ctx.setLineDash([]);
       ctx.globalAlpha = 1;
+    } else if (it.t === 'eg') {
+      // zacht ovaal (grondschaduw): rond verloop, platgedrukt
+      ctx.save(); ctx.translate(it.cx, it.cy); ctx.scale(1, it.ry / it.rx);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, it.rx);
+      g.addColorStop(0, rgba(it.c, it.a)); g.addColorStop(0.55, rgba(it.c, it.a * 0.55)); g.addColorStop(1, rgba(it.c, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, it.rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     } else if (it.t === 'rg') {
       const g = ctx.createRadialGradient(it.cx, it.cy, 0, it.cx, it.cy, it.r);
       g.addColorStop(0, rgba(it.c, it.a)); g.addColorStop(1, rgba(it.c, 0));
@@ -62,6 +68,11 @@
     for (const it of lijst.items) {
       if (it.t !== 'v') { klein(ctx, it, pxNaarE); continue; }
       const k = it.k, p = p2d(it.d);
+      if (it.lo && it.lw) {
+        // tweede omtrek eronder, iets naar rechtsonder: de lijn is dikker aan de schaduwkant
+        const o = it.lo * pxNaarE;
+        ctx.translate(o, o * 0.8); ctx.fillStyle = it.lc || k.l; ctx.fill(p); ctx.translate(-o, -o * 0.8);
+      }
       ctx.save();
       ctx.clip(p);
       if (it.hx || it.hy) {

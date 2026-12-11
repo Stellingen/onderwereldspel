@@ -89,7 +89,18 @@ const JAAR = 'public, max-age=31536000, immutable';
 
 const lees = p => fs.readFileSync(p, 'utf8');
 
-// De site is altijd Nacht (stijlbesluit 11 december, docs/revamp/bouw/STIJL.md §2): geen Dag als systeemvoorkeur.
+// De site is altijd Nacht (stijlbesluit 11 december, docs/revamp/bouw/STIJL.md §2): het blok :root[data-thema="dag"] uit
+// 02-tokens.css gaat niet mee in de kritieke css, en Dag volgt ook de systeemvoorkeur niet.
+function zonderDag(tokens) {
+  const begin = tokens.indexOf(':root[data-thema="dag"]{');
+  if (begin < 0) return tokens;
+  let i = tokens.indexOf('{', begin), diep = 0;
+  for (; i < tokens.length; i++) {
+    if (tokens[i] === '{') diep++;
+    else if (tokens[i] === '}' && --diep === 0) break;
+  }
+  return tokens.slice(0, begin) + tokens.slice(i + 1);
+}
 
 // De fonts van het klikspel, zonder Schibsted 600: de site houdt het bij twee bestanden (FEITEN §11.5)
 function fontsVoorSite(css) {
@@ -105,7 +116,7 @@ function maakKern(spriteStijl) {
   const delen = [
     lees(path.join(KLIK_CSS, '00-lagen.css')),
     fontsVoorSite(lees(path.join(KLIK_CSS, '01-fonts.css'))),
-    lees(path.join(KLIK_CSS, '02-tokens.css')),
+    zonderDag(lees(path.join(KLIK_CSS, '02-tokens.css'))),
     lees(path.join(KLIK_CSS, '03-reset.css')),
     lees(path.join(KLIK_CSS, '04-basis.css')),
     lees(path.join(KLIK_CSS, '90-hulp.css')),

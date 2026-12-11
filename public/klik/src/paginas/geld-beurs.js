@@ -53,6 +53,8 @@
   const procent = (x, d) => OW.geld.procent(x, { teken: true, decimalen: d == null ? 1 : d });
   const richting = x => (x > 0 ? 'op' : x < 0 ? 'neer' : 'gelijk');
   const pijl = x => ico(x > 0 ? 'pijl-op' : x < 0 ? 'pijl-neer' : 'min', 'ico ico--s');
+  // memecoins heten MEME13 bij de server; op het scherm de eerste letters van hun naam
+  const code = f => (f.soort === 'memecoin' ? f.naam.replace(/munt$/i, '').slice(0, 4).toUpperCase() : f.id);
   const isCrypto = f => f.soort === 'munt' || f.soort === 'memecoin';
   const DATUM = (() => { try { return new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' }); } catch (e) { return null; } })();
   const tijd = (t, lang) => (lang && DATUM ? DATUM.format(t).replace('.', '') + ' ' : '') + OW.tijd.klok(t);
@@ -72,7 +74,9 @@
     tikTimer: 0
   };
 
-  const fondsen = () => (gd.markt ? gd.markt.fondsen.filter(f => f.handel) : []);
+  // een memecoin die van de beurs is, staat er alleen nog voor wie hem heeft (verkopen kan dan nog)
+  const fondsen = () => (gd.markt ? gd.markt.fondsen.filter(f => f.handel && (!f.gesloten || f.soort !== 'memecoin' || heeft(f.id))) : []);
+  const heeft = id => !!(gd.mijn && gd.mijn.posities.some(x => x.fonds === id));
   const fonds = id => fondsen().find(f => f.id === id) || null;
 
   function posities() {
@@ -137,10 +141,14 @@
     return p;
   }
 
+  // detail en grafiek van een pagina die weg is (de router kent alleen vakken en acties als opruimer)
+  const opruimers = new Set();
+  function ruimOp() { for (const f of opruimers) { try { f(); } catch (e) { /* al weg */ } } opruimers.clear(); }
+
   // ---------------------------------------------------------------- de tik: vlak na de volgende koers opnieuw ophalen
   function planTik() {
     clearTimeout(gd.tikTimer);
-    if (!OW.router.huidig || OW.router.huidig.id !== 'geld-beurs') return;
+    if (!OW.router.huidig || OW.router.huidig.id !== 'geld-beurs') { ruimOp(); return; }
     const m = gd.markt;
     const nu = OW.nu();
     let wacht = 20000;
@@ -316,7 +324,7 @@
     const maxPeriode = { gratis: 1, vip: 2, hr: 3 }[TIERS[(w.T && w.T.tier) || 0] || 'gratis'];
     OW.morph(doos, h`<div class="beurs-detail" data-detail="${id}">
       <div class="beurs-detail__kop">
-        <span class="fonds-code fonds-code--groot fonds-code--${f0.soort}" aria-hidden="true">${f0.id}</span>
+        <span class="fonds-code fonds-code--groot fonds-code--${f0.soort}" aria-hidden="true">${code(f0)}</span>
         <div class="krimp">${opties.kop ? h`<h2 class="beurs-detail__naam">${f0.naam}</h2>` : ''}<p class="kleur-2 klein">${t.soort[f0.soort] || ''}${f0.sector && f0.soort === 'aandeel' ? ' · ' + f0.sector : ''}</p></div>
       </div>
       <div class="beurs-detail__koers" data-d="koers"></div>
@@ -413,7 +421,7 @@
         </div>`;
     });
 
-    const api = { id, tik: punt => { if (st.periode <= 1 || true) g.voeg(punt, PERIODES[st.periode].ms); } };
+    const api = { id, tik: punt => g.voeg(punt, PERIODES[st.periode].ms) };
     detailOpen.add(api);
     laad();
     return () => { detailOpen.delete(api); for (const f of st.weg) f(); g.weg(); };
@@ -425,7 +433,7 @@
       return h`<li class="nieuws__item">
         <span class="nieuws__tijd">${tijd(n.t, OW.nu() - n.t > DAG * 0.9)}</span>
         <span class="nieuws__kop">${n.soort === 'gerucht' ? h`<span class="chip chip--let-op nieuws__chip">${ico('let-op', 'ico ico--s')}${t.gerucht}</span> ` : ''}${n.kop.replace(/^Gerucht: /, '')}</span>
-        ${metFonds ? h`<span class="nieuws__fonds">${f ? f.id : t.heleMarkt}</span>` : ''}</li>`;
+        ${metFonds && (!f || (f.handel && f.soort !== 'memecoin')) ? h`<span class="nieuws__fonds">${f ? f.id : t.heleMarkt}</span>` : ''}</li>`;
     })}</ul>`;
   }
 
@@ -435,7 +443,7 @@
     const v = gd.vonk.get(f.id);
     const slot = rang() < f.vanafRang;
     return h`<li><button type="button" class="rij fonds-rij${gekozen ? ' is-gekozen' : ''}" data-actie="beurs-kies" data-arg="${f.id}"${gekozen ? OW.ruw(' aria-current="true"') : ''}>
-      <span class="fonds-code fonds-code--${f.soort}" aria-hidden="true">${f.id.length > 4 ? f.id.slice(0, 4) : f.id}</span>
+      <span class="fonds-code fonds-code--${f.soort}" aria-hidden="true">${code(f)}</span>
       <span class="rij__tekst"><span class="rij__titel">${f.naam}</span>
         <span class="rij__sub">${slot ? h`<span class="fonds-rij__slot">${ico('slot', 'ico ico--s')}${t.slot(rangNaam(f.vanafRang))}</span>` : p ? h`<span class="fonds-rij__bezit">${t.bezit(euro(p.waarde))}</span>` : f.soort === 'memecoin' && v && v.eerste ? t.memeLeeftijd(sinds(v.eerste)) : t.soort[f.soort] || ''}${f.gesloten ? ' · ' + t.gesloten : ''}</span></span>
       <span class="fonds-rij__vonk">${OW.ruw(OW.grafiek.vonk(v ? v.punten : null, { breed: 64, hoog: 28 }))}</span>
@@ -450,7 +458,7 @@
       alles: alle.length,
       mijn: fondsen().filter(f => mijn.has(f.id)).length,
       aandelen: alle.filter(f => !isCrypto(f)).length,
-      crypto: fondsen().filter(isCrypto).length
+      crypto: fondsen().filter(f => f.soort === 'munt').length
     };
     const lijst = ui.filter === 'mijn' ? fondsen().filter(f => mijn.has(f.id))
       : ui.filter === 'aandelen' ? alle.filter(f => !isCrypto(f))
@@ -462,6 +470,7 @@
   OW.pagina('geld-beurs', {
     pad: '/game/geld/beurs', titel: 'Beurs',
     bouw(root, p) {
+      ruimOp();
       p.ui.filter = p.ui.filter || 'alles';
       p.ui.gekozen = null;
       const breed = () => w.matchMedia('(width >= 1024px)').matches;
@@ -469,9 +478,9 @@
         const t = TX();
         if (!t) return '';
         return h`<div class="stapel stapel--ruim beurs">
-          <section class="geldbeeld geldbeeld--beurs" aria-labelledby="gbe-h1">
-            <canvas class="geldbeeld__doek" width="1200" height="330" aria-hidden="true"></canvas>
-            <div class="geldbeeld__tekst"><h1 id="gbe-h1" tabindex="-1">${t.titel}</h1><p>${t.zin}</p><div class="geldbeeld__chips" data-vak="gbe-chips"></div></div>
+          <section class="bankbeeld bankbeeld--beurs" aria-labelledby="gbe-h1">
+            <canvas class="bankbeeld__doek" width="1200" height="330" aria-hidden="true"></canvas>
+            <div class="bankbeeld__tekst"><h1 id="gbe-h1" tabindex="-1">${t.titel}</h1><p>${t.zin}</p><div class="bankbeeld__chips" data-vak="gbe-chips"></div></div>
           </section>
           <div class="beurs-raster">
             <div class="stapel beurs-hoofd">
@@ -483,24 +492,25 @@
               <section class="kaart kaart--ruim meme" data-vak="gbe-meme" aria-labelledby="gbe-meme-t"></section>
               <section class="kaart kaart--ruim" data-vak="gbe-nieuws" aria-labelledby="gbe-nieuws-t"></section>
             </div>
-            <aside class="kaart kaart--ruim beurs-kolom alleen-breed" aria-label="${t.titel}"><div data-kolom></div></aside>
+            <aside class="kaart kaart--ruim beurs-kolom alleen-breed" aria-label="${t.titel}" data-vak="gbe-kolom"></aside>
           </div></div>`;
       });
 
       p.vak('gbe-chips', () => {
         const m = gd.markt;
         const bord = m ? fondsen().filter(f => f.soort !== 'memecoin').slice(0, 6).map(f => f.id + (f.d24 || 0).toFixed(3)).join() : '';
-        return [m ? m.volgende_tik : 0, bord, document.documentElement.getAttribute('data-dagdeel') || '', m && m.volgende_tik > OW.nu()];
+        return [m ? m.volgende_tik : 0, bord, document.documentElement.getAttribute('data-dagdeel') || '', m && m.volgende_tik > OW.nu(), m && OW.nu() - m.volgende_tik < 3 * MIN];
       }, () => {
-        const c = root.querySelector('.geldbeeld__doek'), t = TX(), m = gd.markt;
+        const c = root.querySelector('.bankbeeld__doek'), t = TX(), m = gd.markt;
         if (c) {
           const volgorde = ['OBL', 'WBG', 'GOUD', 'ODC', 'CDT', 'MOS', 'LLE', 'NEO', 'PLV', 'GVF'];
           const bord = m ? volgorde.map(id => fonds(id)).filter(Boolean).slice(0, 6).map(f => ({ code: f.id, d24: f.d24 || 0 })) : null;
-          OW.geldbeeld.teken(c, { soort: 'beurs', bord });
+          OW.bankbeeld.teken(c, { soort: 'beurs', bord });
         }
         if (!t || !m) return '';
         const loopt = m.volgende_tik && m.volgende_tik > OW.nu();
-        return h`<span class="chip chip--geld">${ico('klok', 'ico ico--s')}${loopt ? h`${t.volgendeKoers} ${OW.tot(m.volgende_tik)}` : t.koersStil}</span>`;
+        const zo = m.volgende_tik && OW.nu() - m.volgende_tik < 3 * MIN;
+        return h`<span class="chip chip--geld">${ico('klok', 'ico ico--s')}${loopt ? h`${t.volgendeKoers} ${OW.tot(m.volgende_tik)}` : zo ? t.koersZo : t.koersStil}</span>`;
       });
 
       p.vak('gbe-port', () => {
@@ -581,9 +591,11 @@
           ${lijst.length ? nieuwsLijst(t, lijst, true) : h`<p class="kleur-2 klein">${t.nieuwsGeen}</p>`}`;
       });
 
-      // kolom op de computer: het gekozen product (eerst iets wat je hebt, anders de staatsobligatie)
+      // kolom op de computer: het gekozen product (eerst iets wat je hebt, anders de staatsobligatie). De vak geeft
+      // steeds dezelfde knoop terug, zodat de grafiek erin blijft staan; alleen een ander product bouwt hem opnieuw.
+      const kolomDoos = document.createElement('div');
       let kolomWeg = null, kolomId = null;
-      p.vak(root.querySelector('.beurs') ? root.querySelector('.beurs') : root, () => {
+      p.vak('gbe-kolom', () => {
         if (!gd.markt || !TX() || !breed()) return 0;
         if (!p.ui.gekozen || !fonds(p.ui.gekozen)) {
           const pos = posities();
@@ -591,13 +603,13 @@
         }
         return p.ui.gekozen || '';
       }, () => {
-        const doos = root.querySelector('[data-kolom]');
-        if (doos && p.ui.gekozen && p.ui.gekozen !== kolomId) {
-          if (kolomWeg) kolomWeg();
+        if (p.ui.gekozen && p.ui.gekozen !== kolomId && gd.markt && breed()) {
+          if (kolomWeg) { opruimers.delete(kolomWeg); kolomWeg(); }
           kolomId = p.ui.gekozen;
-          kolomWeg = maakDetail(doos, kolomId, { kop: true, hoogte: 248 });
+          kolomWeg = maakDetail(kolomDoos, kolomId, { kop: true, hoogte: 210 });
+          opruimers.add(kolomWeg);
         }
-        return root.querySelector('.beurs');
+        return kolomDoos;
       });
       p.actie('beurs-filter', arg => { p.ui.filter = String(arg); });
       p.actie('beurs-kies', (arg, el) => {
@@ -613,17 +625,10 @@
         const f = fonds(id);
         OW.venster({
           titel: f.naam, opener: el, klasse: 'blad--beurs',
-          inhoud: doos => { weg = maakDetail(doos, id, { kop: false, hoogte: 200 }); },
-          bijSluiten: () => { if (weg) weg(); }
+          inhoud: doos => { weg = maakDetail(doos, id, { kop: false, hoogte: 200 }); opruimers.add(weg); },
+          bijSluiten: () => { if (weg) { opruimers.delete(weg); weg(); } }
         });
       });
-      // de kolom opruimen als de pagina weggaat
-      p.vak(document.createElement('div'), () => 0, () => '');
-      const opruim = p.actie('beurs-opruim-' + Math.random(), () => {});
-      void opruim;
-      const weg = () => { if (kolomWeg) kolomWeg(); kolomWeg = null; clearTimeout(gd.tikTimer); };
-      p.ui.weg = weg;
-
       haalMarkt().then(() => { for (const f of fondsen()) haalVonk(f.id); }).catch(() => {});
       haalMijn();
     }

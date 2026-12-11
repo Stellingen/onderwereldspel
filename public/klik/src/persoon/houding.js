@@ -90,7 +90,7 @@
     armen: {
       bekken: { x: 1.8, rol: 1.6, gier: -4 }, romp: { rol: -2.4, gier: 7, buig: -4 }, hoofd: { rol: 2.5, gier: -9, knik: 6 },
       stand: { voet: [13, 0, 12, 0] }, vrij: { voet: [16, 3, 18, 0], knie: 0.4 },
-      arm: { stand: { kruis: 'boven', hand: 'grijp' }, vrij: { kruis: 'onder', hand: 'onder' } },
+      arm: { stand: { kruis: 'boven', hand: 'onder' }, vrij: { kruis: 'onder', hand: 'grijp' } },
     },
     // Duim achter de riem: ellebogen naar buiten, borst vooruit.
     duim: {
@@ -197,7 +197,7 @@
         const doel = [B[0] * 0.15 + z * vx, enkelH, vz];
         // knie naar voren en iets naar buiten; de vrije knie buigt duidelijker
         const pool = mv(Rb, [z * (0.25 + (def.knie || 0) * 0.15), 0, 1]);
-        const r = tweeBotten(heup, doel, dij, scheen * (z === gew ? 1 : 1), pool);
+        const r = tweeBotten(heup, doel, dij, scheen, pool);
         knie = r.mid; enkel = r.eind;
         // vrije been: knie iets verder naar voren door kortere reikwijdte
         if (z !== gew && def.knie) {
@@ -220,9 +220,7 @@
     // op de vloer: het laagste punt van beide voeten raakt de grond (lopen: vanzelf op en neer)
     let laagst = Infinity;
     for (const z of [1, -1]) { const vp = voetPunten(benen[z]); laagst = Math.min(laagst, vp.hiel[1], vp.bal[1]); }
-    let dy = (cyc ? 0 : 0) - laagst + (cyc ? uitTabel(cyc.zweef, f) : 0);
-    if (!cyc) dy = Math.min(dy, 0.6) - laagst * 0 + (laagst > 0.5 ? 0 : 0);
-    if (!cyc) dy = -laagst;
+    const dy = -laagst + (cyc ? uitTabel(cyc.zweef, f) : 0);
     const schuif = (p) => [p[0], p[1] + dy, p[2]];
     for (const nm of Object.keys(j3)) j3[nm] = schuif(j3[nm]);
     B = j3.bekken;
@@ -233,7 +231,7 @@
       Object.assign(j3, { ['knie' + z]: b.knie, ['enkel' + z]: b.enkel, ['hiel' + z]: vp.hiel, ['bal' + z]: vp.bal, ['teen' + z]: vp.teen });
       j3['heup' + z] = b.heup;
     }
-    const romp2 = (p) => [romp(p)[0], romp(p)[1] + dy, romp(p)[2]];
+    const romp2 = romp;          // B is nu verschoven, dus romp() staat al op de vloer
 
     /* armen */
     const armen = {};
@@ -273,7 +271,7 @@
             doel = romp([-z * (sX - 3), m.yE + (boven ? 12 : 5), boven ? 21 : 15]);
             pool = mv(Rr, [z * 0.7, -1, -0.15]);
           }
-          const r = tweeBotten(sh, add(doel, [0, dy, 0]), boArm, onArm, pool);
+          const r = tweeBotten(sh, doel, boArm, onArm, pool);
           elb = r.mid; pols = r.eind;
           handRicht = norm(sub(pols, elb));
           if (def.riem) handRicht = norm(add(mv(Rr, [z * 0.15, -1, 0.25]), [0, 0, 0]));

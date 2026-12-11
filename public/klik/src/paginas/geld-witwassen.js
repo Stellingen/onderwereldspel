@@ -100,13 +100,14 @@
         </span>
         ${plafond}
         ${st && st.zin ? h`<span class="ww-route__waarom">${st.zin}</span>` : ''}
+        ${st && st.link ? h`<a class="link ww-route__link" href="${st.link[0]}" data-nav>${st.link[1]}${ico('pijl-r', 'ico ico--s')}</a>` : ''}
       </span>`;
     if (kan) {
       return h`<li><button type="button" class="rij ww-route" data-actie="witwas-open" data-arg="${r.id}">${binnen}
         <span class="ww-route__pijl">${ico('pijl-r', 'ico')}</span></button></li>`;
     }
     return h`<li><div class="rij ww-route is-dicht">${binnen}
-      ${st.slot ? h`<span class="ww-route__pijl">${st.slot}</span>` : st.link ? h`<a class="link ww-route__pijl" href="${st.link[0]}" data-nav>${st.link[1]}</a>` : ''}</div></li>`;
+      ${st.slot ? h`<span class="ww-route__pijl">${st.slot}</span>` : ''}</div></li>`;
   }
 
   function routesHtml(t, d) {
@@ -147,7 +148,7 @@
           </section>
           <div class="geld-raster">
             <div class="kolom">
-              <section class="bz-sectie" aria-labelledby="ww-routes-t" data-vak="ww-routes"></section>
+              <section class="bz-sectie ww-routes-sectie" aria-labelledby="ww-routes-t" data-vak="ww-routes"></section>
             </div>
             <div class="kolom ww-zij">
               <section class="kaart kaart--ruim ww-lopend-kaart" aria-labelledby="ww-lopend-t" data-vak="ww-lopend"></section>
@@ -185,6 +186,7 @@
     const t = TX();
     const a = await bron().haal('witwas');
     const af = (a && a.afgerond) || [];
+    if (af.length) await bron().haal('witwas').catch(() => {});      // het tegoed na het boeken (zie geldbron.neem)
     const wit = af.reduce((s, r) => s + (r.wit || 0), 0);
     if (af.length) OW.meld({ soort: wit > 0 ? 'winst' : 'verlies', titel: wit > 0 ? t.geind(euro(wit, 'bezit')) : (t.mislukt[af[0].route] || t.misluktKop), ico: 'witwassen' });
     else OW.meld({ soort: 'info', titel: t.nietsTeInnen, ico: 'klok' });
