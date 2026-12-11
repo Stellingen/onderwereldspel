@@ -42,7 +42,7 @@
   function rugAfstand(A) { const y = (A.been[-1].knie[1] + A.been[1].knie[1]) / 2, hp = K.niv(A, 'heup'); return y - (hp.l[1] + hp.r[1]) / 2; }
 
   function jasLijf(V, A, stuk, c, P, T, m) {
-    const h = c.h, lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij', voor = kant === 'voor';
+    const h = K.hulp(c), lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij', voor = kant === 'voor';
     const zoom = P.zoomF ? P.zoomF * rugAfstand(A) : P.zoom;
     const kanten = romp(A, { ruim: P.ruim, zoom, wijd: P.wijd, taille: P.taille == null ? 0.7 : P.taille, armsgat: P.mouw === false ? 'breed' : false });
     const zl = kanten[-1][kanten[-1].length - 1], zr = kanten[1][kanten[1].length - 1], zm = lerpP(zl, zr, 0.5);
@@ -57,15 +57,14 @@
         const k = s < 0 ? 'l' : 'r', n = A.romp[0][k];
         const rand = [op(A, 1.3, s * gap * 1.3), op(A, 4, s * gap), op(A, 7, s * gap)];
         const pts = [hard(add(n, s * 2.6, -5))].concat(kanten[s], [hard(add(lerpP(zm, s < 0 ? zl : zr, gap), 0, 1.4)), rand[2], rand[1], rand[0], hard(add(n, s * 1.6, -1))]);
-        const L = s < 0 ? pts : pts;
-        items.push([h.glad(L, true), s]);
+        items.push([h.glad(P.bont ? ruig(h, pts, 7 + s, 1.3) : pts, true), s]);
       }
     } else {
       const hals = P.sluiting === 'v' && kant !== 'achter'
         ? halslijn(A, { v: true, diep: vPunt[1] - A.hals[1], breed: 1.5 })
         : halslijn(A, { diep: 0, hoog: 2, breed: 1 });
       const pts = omtrek(A, kanten, hals, P.overall ? 0.5 : P.cutaway && kant === 'voor' ? -P.cutaway : 1.4);
-      items.push([h.glad(pts, true), 0]);
+      items.push([h.glad(P.bont ? ruig(h, pts, 9, 1.3) : pts, true), 0]);
     }
     for (const [d, s] of items) {
       const inn = patroon(h, stuk, T, d, lod, { schaal: 1.1, zaad: s + 2 });
@@ -281,7 +280,7 @@
   }
 
   function jas(V, A, stuk, c) {
-    const h = c.h, lod = V.lod;
+    const h = K.hulp(c), lod = V.lod;
     const P = Object.assign({}, P_JAS[stuk.snit], PER_ID[stuk.id] || {});
     const m = mat(stuk), T = tonen(h, stuk.c.c, m);
     if (P.overall || P.regen) {

@@ -91,3 +91,19 @@ Bestanden van mij: `gedeeld/data/{achtergronden,uiterlijk}.js`, `gedeeld/persoon
   `POST /api/uiterlijk/{kapper,kliniek,tatoeeerder} {persoon, munt?, opdracht}`. Pagina's `/game/jij/achtergrond` en
   `/game/jij/uiterlijk?zaak=kapper|kliniek|tatoeeerder`.
 Vraag aan M3-06 (maker): jullie 402 `betalen` met `waar` kan doorlinken naar `/game/jij/uiterlijk?zaak=<waar>`.
+
+## 11 dec, M3-02 en M3-03 (gezicht en haar): afspraken
+
+Bestanden van mij: `public/klik/src/persoon/{gezicht,haar}.js`, `tests/eenheid/persoon-gezicht.test.js`, `tests/visueel/persoon-gezicht.test.js`.
+- **Aanzichten** (de lijst kiest ze al vanzelf): `gezicht.hoofd(V, k, spec, T, stm) → G`, `gezicht.hoofdZij(...)`, `gezicht.hoofdAchter(...)`;
+  `haar.teken(V, k, spec, G, T, stm, o)`, `haar.tekenZij(...)`, `haar.tekenAchter(...)`. Opzij kijkt het hoofd naar rechts (+x = neus),
+  in dezelfde `k.H`. De noodoplossing `hoofdOpzij`/`hoofdAchter` in persoon-lijst.js kan weg zodra M3-04 dat wil.
+- **Hoeden (deel B)**: geef de uitkomst van `snit/hoed.js` door als derde optie aan alle drie de haarfuncties:
+  `{ hoed: hoedSoort, snitHoed: true }` (hoedSoort = pet, muts, hoed, capuchon of helm). haar.js tekent dan zijn voorbeeldhoed
+  niet en past het haar aan (hoedprofiel: plat onder de kroon, volume puilt uit, knot zakt naar de nek, capuchon: geen haar).
+  Nu geeft de lijst opzij en achter `{}` door: graag `{ hoed, snitHoed }` ook daar (M3-04).
+- **Lagen** die ik gebruik (staan in alle drie de z-tabellen): `hoofd`, `oren`, `gezicht`, `mond`, `snor`, `baard`, `baard-voor`, `bril`,
+  `haar-voor`, `haar-achter`, `bedekking`, `bedekking-om`, `bedekking-achter`, `hoed-achter`, `hoofddeksel`.
+- `G.huidIn` = de detaillijst van het gezicht (knippad van de huid); haar en hoed leggen daar schaduw en stoppels op.
+- **Hoofdbedekking** (model): `beanie`, `bandana`, `wikkel`, `durag`, `hoofdband`; wikkel en durag bedekken het haar (`BEDEKT`).
+- Vraag aan M3-04: de hals is nu breder dan het smallere gezicht; graag de nek iets smaller (NW ×0,9) en de oren blijven van mij.

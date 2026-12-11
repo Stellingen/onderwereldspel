@@ -44,7 +44,7 @@
   const zijdeVan = (A, sg) => (A.kant === 'zij' ? -1 : sg);
 
   function broek(V, A, stuk, c) {
-    const h = c.h, lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij';
+    const h = K.hulp(c), lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij';
     const P = Object.assign({}, P_BROEK[stuk.snit], stuk.P || {});   // stuk.P: overall en regenpak geven eigen maten
     const m = stuk.snit === 'jeans' ? 'denim' : mat(stuk), T = tonen(h, stuk.c.c, m);
     if (P.kort) K.huidBeen(V, A, c, 0.35);

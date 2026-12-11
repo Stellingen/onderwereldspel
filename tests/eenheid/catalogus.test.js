@@ -14,7 +14,7 @@ const eenheden = require(path.join(WORTEL, 'gedeeld', 'regels', 'eenheden.js'));
 
 /* ---------- onafhankelijk overgeschreven uit FEITEN §8 en §9 ---------- */
 const FEIT = {
-  stukken: 184, snitten: 85, varianten: 658,
+  stukken: 183, snitten: 85, varianten: 655,
   plekken: ['hoofd', 'gezicht', 'oor', 'nek', 'bovenlijf', 'jas', 'handen', 'pols', 'ring', 'tas', 'broek', 'schoenen'],
   stijlen: ['Grijze muis', 'Atleet', 'Patser', 'Zakenman', 'Tactisch', 'Nachtvlinder', 'Dievenpak', 'Straatvechter', 'Werkvolk', 'Oud geld'],
   plafond: { kans: 4, buit: 12, ink: 12, xp: 10, en: 10, cd: 10, vl: 20, heat: 15 },
@@ -35,20 +35,47 @@ const ECHTE_MERKEN = R.MERKEN.concat(['noorderzon', 'air', 'borsalino', 'preside
 
 const heelWoord = (w) => new RegExp('(^|[^a-z0-9à-ÿ])' + w.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&') + '($|[^a-z0-9à-ÿ])', 'i');
 
-test('catalogus: 184 stukken, 85 snitten, 658 varianten, unieke ids en namen, controle leeg', () => {
-  assert.equal(C.STUKKEN.length, FEIT.stukken);
-  assert.equal(new Set(C.STUKKEN.map((s) => s.id)).size, FEIT.stukken, 'unieke ids');
-  assert.equal(new Set(C.STUKKEN.map((s) => s.naam)).size, FEIT.stukken, 'unieke namen');
-  assert.equal(new Set(C.STUKKEN.map((s) => s.snit)).size, FEIT.snitten);
-  assert.equal(C.STUKKEN.reduce((n, s) => n + s.varianten.length, 0), FEIT.varianten);
+// De lancering is pakket 1; wat al klaarstaat voor pakket 2 (kanthand) telt niet en ligt in geen winkel.
+const LANC = C.STUKKEN.filter((s) => s.pakket <= P.PAKKET);
+
+test('catalogus: 183 stukken, 85 snitten, 655 varianten bij de lancering, unieke ids en namen, controle leeg', () => {
+  assert.equal(LANC.length, FEIT.stukken);
+  assert.equal(new Set(C.STUKKEN.map((s) => s.id)).size, C.STUKKEN.length, 'unieke ids');
+  assert.equal(new Set(C.STUKKEN.map((s) => s.naam)).size, C.STUKKEN.length, 'unieke namen');
+  assert.equal(new Set(LANC.map((s) => s.snit)).size, FEIT.snitten);
+  assert.equal(LANC.reduce((n, s) => n + s.varianten.length, 0), FEIT.varianten);
+  assert.deepEqual(C.LANCERING, { stukken: FEIT.stukken, snitten: FEIT.snitten, varianten: FEIT.varianten });
   assert.deepEqual(C.PLEKKEN, FEIT.plekken);
   assert.deepEqual(Object.values(C.STIJLEN).map((s) => s.naam).sort(), FEIT.stijlen.slice().sort());
-  for (const p of FEIT.plekken) assert.ok(C.STUKKEN.some((s) => s.plek === p), 'stukken op ' + p);
+  for (const p of FEIT.plekken) assert.ok(LANC.some((s) => s.plek === p), 'stukken op ' + p);
   assert.deepEqual(C.controle(), []);
 });
 
-test('elk stuk: plek, stijl, zeldzaamheid in zijn rangband, snit, variant, prijs of route, en precies één nadeel', () => {
+test('stijlbesluit 11 december: geen religieuze kleding of symbolen; kruisje is een plaatje, kanthand is pakket 2', () => {
+  assert.equal(C.PER_ID.kruisje, undefined);
+  assert.equal(C.PER_ID.hoofddoek, undefined);
+  assert.ok(!C.STUKKEN.some((s) => s.snit === 'hoofddoek'), 'de hoofddoek-snit is weg');
+  const pl = C.PER_ID.plaatje;
+  assert.ok(pl && pl.plek === 'nek' && pl.snit === 'ketting' && pl.pakket === 1 && /plaatje/i.test(pl.naam));
+  assert.deepEqual(pl.fx, { heat: 4, kans: 1, buit: -2 }, 'zelfde effect als het oude stuk');
+  const kant = C.PER_ID.kanthand;
+  assert.equal(kant.pakket, 2);
+  assert.deepEqual(kant.winkels, [], 'een stuk uit pakket 2 ligt nergens');
+  assert.deepEqual(C.fx({ handen: 'kanthand' }, 'kraak').telt, [], 'en telt niet mee');
+  // onafhankelijk: geen woord uit de lijst in id, naam, snit of kleurvariant (heel woord)
+  const woorden = ['hoofddoek', 'kruis', 'kruisje', 'keppel', 'kippa', 'tulband', 'boerka', 'niqab', 'sluier', 'rozenkrans', 'davidster'];
   for (const s of C.STUKKEN) {
+    for (const t of [s.id, s.naam, s.snit].concat(s.varianten.map((v) => v.naam))) {
+      for (const w of woorden) assert.ok(!heelWoord(w).test(t), `${s.id}: "${t}" bevat "${w}"`);
+    }
+  }
+  assert.ok(C.religieus('Klein kruisje') && C.religieus('Hoofddoek van jersey') && !C.religieus('Krijtstreep'));
+  // het personagemodel kent ook geen religieuze hoofdbedekking
+  for (const w of ['hoofddoek', 'tulband', 'keppel']) assert.ok(!P.HOOFDBEDEKKING.includes(w), w);
+});
+
+test('elk stuk: plek, stijl, zeldzaamheid in zijn rangband, snit, variant, prijs of route, en precies één nadeel', () => {
+  for (const s of LANC) {
     const w = s.id;
     assert.ok(FEIT.plekken.includes(s.plek), w);
     assert.ok(C.STIJLEN[s.stijl], w);
@@ -111,7 +138,7 @@ test('kleurvarianten komen alleen uit de paletten van het model', () => {
   const pk = P.paletKleuren();
   const aan = {};
   for (const plek of C.PLEKKEN) aan[plek] = { id: C.STUKKEN.find((s) => s.plek === plek).id };
-  for (const s of C.STUKKEN) {
+  for (const s of LANC) {
     for (const v of s.varianten) {
       const sp = P.spec(P.VOORBEELDEN[0], Object.assign({}, aan, { [s.plek]: { id: s.id, variant: v.id } }));
       const r = sp.stukken.find((x) => x.plek === s.plek);
@@ -133,7 +160,7 @@ test('geen merknaam of stuknaam bevat een bestaand merk', () => {
 });
 
 test('winkels: elk stuk met effect is voor iedereen te krijgen in het klikspel', () => {
-  for (const s of C.STUKKEN) {
+  for (const s of LANC) {
     if (s.zeldzaamheid === 'L') continue;
     for (const w of s.winkels) assert.ok(C.WINKELS[w], w);
     if (s.zeldzaamheid === 'E') assert.ok(s.winkels.includes('lindenstraat'), s.id);
@@ -309,5 +336,5 @@ test('stukken voor spec: toon, verbergen, bedekt, situatie, deterministisch', ()
   // bajes: geen eigen kleding
   assert.deepEqual(P.spec(p, aan, { situatie: 'bajes' }).stukken, []);
   // elk stuk in elke variant geeft een tekenregel
-  for (const s of C.STUKKEN) assert.equal(P.spec(p, { [s.plek]: s.id }).stukken.length, 1, s.id);
+  for (const s of LANC) assert.equal(P.spec(p, { [s.plek]: s.id }).stukken.length, 1, s.id);
 });

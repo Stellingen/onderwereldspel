@@ -182,10 +182,11 @@ test('Start: het blok telt mee direct na een klus; de HUD kent het dagdoel', asy
     await page.waitForFunction(() => OW.doelen.st.d.doelen.find(x => x.vak === 1).alt.voortgang === 1, null, { timeout: 5000 });
     const na = await page.evaluate(() => {
       const rij = document.querySelector('.doelblok .doel[data-k$=":1"]');
-      return { erbij: rij.classList.contains('is-erbij'), meter: rij.querySelector('.meter').getAttribute('aria-valuenow') };
+      return { erbij: rij.classList.contains('is-erbij'), getal: rij.querySelector('.doel__getal').textContent };
     });
     assert.ok(Date.now() - t0 < 5000);
     assert.ok(na.erbij, 'de rij licht op');
+    assert.equal(na.getal, '1/3', 'de klus telt zichtbaar mee');
     if (BEELD) await page.locator('.doelblok').screenshot({ path: path.join(BEELD, 'doelblok-start-390.png') });
     // een doel bijna af: de HUD noemt het
     await db.q("UPDATE doel SET doel_id = 'klus_schoon', n = 2, alt_n = 1 WHERE account_id = ? AND dag = ? AND vak = 2", [s.id, vandaag]);

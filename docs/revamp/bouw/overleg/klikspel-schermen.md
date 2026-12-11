@@ -62,3 +62,11 @@ Pagina's `achtergrond` en `jij-uiterlijk`, css `40-schermen/{achtergrond,uiterli
 Mo's opdracht "Kies je achtergrond" meld ik zelf in de doelstrook (`OW.doel.meld(PRIO.mo, 'mo-achtergrond', ...)`) zodra de
 eerste klus gedaan is en er nog geen achtergrond is. Verzoek aan de eigenaar van `teksten/jij.js`: twee regels in de lijst,
 `['uiterlijk', 'Kapper, kliniek en tatoeëerder', '/game/jij/uiterlijk', 'schaar'?, ...]` en `['achtergrond', 'Achtergrond', '/game/jij/achtergrond', ...]`.
+
+**Toetsen (11 dec, integratietaak 13).** Er is één luisteraar per soort gebeurtenis op `document` (kern/actie.js). Wil een
+pagina toetsen horen die niet bij één knop horen (pijltjes tussen tabs, `/` om te zoeken, sneltoetsen), dan meldt ze zich aan
+met `p.toets(fn)` in `bouw`: `fn(e)` krijgt elke keydown, met `e.code`, en gaat vanzelf weg bij het verlaten van de pagina.
+Buiten een pagina (schil, geluid, maker die zelf opruimt): `const weg = OW.toets(fn)` en later `weg()`. Nooit zelf
+`document.addEventListener('keydown', ...)`; `tests/eenheid/kern-bundel.test.js` telt de luisteraars. Toetsen op één element
+mogen gewoon met `data-actie-keydown="naam"` of een luisteraar op dat element. Aangepast: `paginas/jij.js`,
+`paginas/straat-autos.js`, `paginas/maker.js`, `ui/geluid.js` (het ontgrendelen van het geluid bij de eerste toets).

@@ -85,6 +85,12 @@
       plaatsHoofd(hd.delen[0]);
       P.naarCanvas(ctx, l, { x: ax - 110 * sch, y: ay - (386 + 30) * sch, breedte: 220 * sch, hoogte: 430 * sch });
       plaatsHoofd(hd.delen[1]);
+      if (snel) {
+        // één verloop over de figuur: licht links, koel en donker rechts (de lichtregel van de grote tekening, in één keer)
+        const g = ctx.createLinearGradient(ax - 40 * sch, 0, ax + 40 * sch, 0);
+        g.addColorStop(0, 'rgba(255,226,180,0.16)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(0.62, 'rgba(14,20,44,0.18)'); g.addColorStop(1, 'rgba(10,14,34,0.34)');
+        ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(cx0, cy0, cw, ch); ctx.globalCompositeOperation = 'source-over';
+      }
       ctx.restore();
     });
     for (const kant of Object.keys(HOOFD)) for (const d of HOOFD[kant].delen) if (d) { d.d.width = 1; d.d.height = 1; }

@@ -64,6 +64,22 @@ test('Node: perfect wint 20 van 20, niets verliest altijd, stampen loont niet (t
   }
 });
 
+test('Node: het spelersmodel gokt soms te vroeg (vals per speler, niet per bron)', () => {
+  // vals staat in MODEL.spelers.<speler>.reactie, niet in .reactie.toets of .tik; vroeger las het model het daar en gokte niemand
+  for (const speler of ['beginner', 'gemiddeld']) {
+    const vals = H.TABEL.MODEL.spelers[speler].reactie.vals;
+    assert.ok(vals > 0 && H.TABEL.MODEL.spelers[speler].reactie.toets.vals === undefined);
+    const st = H.TABEL.stand('lookout', {}), r = H.TABEL.rng(3);
+    let F = 0, n = 0;
+    const X = H.TABEL.MODEL.spel.lookout, plek = X.e0 + H.TABEL.MODEL.spelers[speler].keuze.fout * X.e1;
+    for (let i = 0; i < 3000; i++) { const u = H.TABEL.speelModel('lookout', st, speler, 'toets', r); F += u.fouten; n += st.rondes; }
+    const deel = F / n;
+    console.log(`# ${speler}: ${(100 * deel).toFixed(1)}% fouten per ronde (te vroeg ${(100 * vals).toFixed(0)}% plus verkeerde plek ${(100 * plek).toFixed(0)}%)`);
+    // zonder de te vroege gokken komt het model nooit boven de kans op een verkeerde plek uit
+    assert.ok(deel >= plek + vals / 2, `${speler}: te weinig fouten (${deel}), het model gokt nooit te vroeg`);
+  }
+});
+
 test('Node: de bot mens scoort binnen de band van de tabel; een spel duurt 9 tot 18 s', () => {
   const k = H.laadKern(['lookout']);
   const B = H.TABEL.BAND;

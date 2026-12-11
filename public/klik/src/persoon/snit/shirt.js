@@ -25,6 +25,16 @@
   const add = (p, dx, dy) => [p[0] + dx, p[1] + dy];
   const hard = (p) => [p[0], p[1], 1];
 
+  /* ================================================================ hulp van de tekenlijst ==== */
+  // De tekenlijst geeft haar hulpjes (Persoon._hulp: kleur, paden, F, S) mee als `c.h`, of we halen ze er zelf (pas bij het
+  // tekenen, zodat er geen kringverwijzing is bij het laden).
+  let HULP = null;
+  function hulp(c) {
+    if (c && c.h) return c.h;
+    if (!HULP) HULP = NODE ? require('../persoon-lijst.js')._hulp : ((wortel.OW || {}).Persoon || {})._hulp;
+    return HULP;
+  }
+
   /* ================================================================ materiaal ==== */
   const MAT_ID = {
     zijde: 'zijde', satijn: 'zijde', designer: 'zijde', lupobroek: 'zijde', strikblouse: 'zijde',
@@ -419,7 +429,7 @@
 
   /* ================================================================ huid onder kleding ==== */
   function huidArm(V, A, a, c, van) {
-    const h = c.h, sk = c.huid, sg = a.sg, J = keten(a), mid = V.lod >= 1;
+    const h = K.hulp(c), sk = c.huid, sg = a.sg, J = keten(a), mid = V.lod >= 1;
     const z2 = buisZijden(h, J, armProfiel(A, 0, van, 2.06), sg);
     const d = h.glad(z2.A.concat(z2.B.slice().reverse()), true);
     const lijnD = h.glad(z2.A, false) + h.glad(z2.B.slice().reverse(), false);
@@ -431,7 +441,7 @@
   }
   // Romp in huid van de nek tot een niveau (onder een hemd, een diepe hals of een kort topje).
   function huidRomp(V, A, c, tot) {
-    const h = c.h, sk = c.huid, hoog = V.lod >= 2;
+    const h = K.hulp(c), sk = c.huid, hoog = V.lod >= 2;
     const ei = NIV.indexOf(tot || 'heup');
     const L = [], R = [];
     for (let i = 0; i <= ei; i++) { L.push(A.romp[i].l); R.push(A.romp[i].r); }
@@ -447,7 +457,15 @@
         inn.push(h.S(h.glad([sl, [lerp(sl[0], m[0], 0.6), m[1] - 1.5], add(m, -1.5, 0)]), sk.s, 0.9, 0.55), h.S(h.glad([sr, [lerp(sr[0], m[0], 0.6), m[1] - 1.5], add(m, 1.5, 0)]), sk.s, 0.9, 0.55));
         const b = op(A, 4.6, 0);
         inn.push(h.F(h.ellips(b[0] + 3, b[1] + 2, (nr[0] - nl[0]) * 1.1, 4), sk.s, A.borst ? 0.45 : 0.25));
-        if (ei >= 6 && hoog) { const nv = op(A, 6.6, 0.05); inn.push(h.F(h.ellips(nv[0], nv[1], 0.9, 1.5), sk.d, 0.7)); }
+        if (ei >= 6) {
+          // buik: zachte schaduw onder de borst, de flanken donkerder, middenlijn en navel
+          inn.push(h.F(h.glad([op(A, 5.1, -0.85), op(A, 5.3, 0), op(A, 5.1, 0.85), op(A, 5.8, 0.6), op(A, 5.7, -0.6)], true), sk.s, 0.45));
+          inn.push(h.F(h.glad([op(A, 5.2, 0.62), op(A, 5.2, 1.05), op(A, 7, 1.05), op(A, 7, 0.7)], true), sk.s, 0.5));
+          inn.push(h.F(h.glad([op(A, 5.2, -0.7), op(A, 5.2, -1.05), op(A, 7, -1.05), op(A, 7, -0.8)], true), sk.s, 0.28));
+          inn.push(h.F(h.ellips(...op(A, 6, -0.35), 5, 7), sk.h, 0.3));
+          if (V.lod >= 1) inn.push(h.S(h.glad([op(A, 5.5, 0.02), op(A, 6.3, 0.03)]), sk.s, 0.8, 0.5));
+          const nv = op(A, 6.6, 0.05); inn.push(h.F(h.ellips(nv[0], nv[1], 0.9, 1.5), sk.d, 0.7));
+        }
       } else {
         const r = op(A, 3.2, 0);
         inn.push(h.S(h.glad([op(A, 2.5, 0), r, op(A, 5.5, 0)]), sk.s, 0.9, 0.5));
@@ -458,7 +476,7 @@
   }
   // Blote benen van t (langs het been) tot de enkel, onder een rok, jurk of korte broek.
   function huidBeen(V, A, c, van) {
-    const h = c.h, sk = c.huid, mid = V.lod >= 1;
+    const h = K.hulp(c), sk = c.huid, mid = V.lod >= 1;
     for (const sg of [-1, 1]) {
       const b = A.been[sg], J = [b.heup, b.knie, b.enkel];
       const P = [];
@@ -501,7 +519,7 @@
     return !!(b && o && NETTE_TOP[b.snit] && NETTE_ONDER[o.snit] && b.id !== 'werkshirt');
   }
 
-  const K = { mat, tonen, licht, patroon, op, niv, NIV, onder, beenHalf, beenOp, beenT, romp, halslijn, omtrek, armProfiel, keten,
+  const K = { hulp, mat, tonen, licht, patroon, op, niv, NIV, onder, beenHalf, beenOp, beenT, romp, halslijn, omtrek, armProfiel, keten,
     laagVan, mouw, langs, buisZijden, huidArm, huidRomp, huidBeen, knoop, rits, jasMetMouw, stukOp, ingestopt, lerp, lerpP, klem, add, hard,
     GLANZEND };
   Snit.kleding = K;
@@ -518,7 +536,7 @@
   };
 
   function shirt(V, A, stuk, c) {
-    const h = c.h, P = Object.assign({}, P_SHIRT[stuk.snit]);
+    const h = K.hulp(c), P = Object.assign({}, P_SHIRT[stuk.snit]);
     const lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij', voor = kant === 'voor';
     const m = mat(stuk), T = tonen(h, stuk.c.c, m);
     const C2 = stuk.c2 ? tonen(h, stuk.c2.c, m) : null;

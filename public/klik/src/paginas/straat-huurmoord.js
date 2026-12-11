@@ -178,9 +178,9 @@
     const B = L.TIMERS.huurmoordVoorbereiding.bereik;
     return h`<details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.lid}</summary>
       ${SW().lidTabel(t.lid, [
-        [t.lidVoorbereiding, tr => `${SW().duur(L.duur('huurmoordVoorbereiding', tr, { basis: B[0] }))} tot ${SW().duur(L.duur('huurmoordVoorbereiding', tr, { basis: B[1] }))}`],
+        [t.lidVoorbereiding, tr => t.bereik(SW().duur(L.duur('huurmoordVoorbereiding', tr, { basis: B[0] })), SW().duur(L.duur('huurmoordVoorbereiding', tr, { basis: B[1] })))],
         [t.lidNieuw, tr => SW().duur(L.duur('huurmoordNieuw', tr))]
-      ], t.lidNamen, t.jij)}</details>`;
+      ], t.lidNamen, t.jij, t.wat)}</details>`;
   }
 
   // ---------------------------------------------------------------- blad met een contract
@@ -188,7 +188,7 @@
     const t = TX(), c = contract(id), i = SW().toestand();
     if (!c) return;
     const dw = doelwit(id), r = reden(c, i), L = OW.regels.tijden, B = L.TIMERS.huurmoordVoorbereiding.bereik;
-    const vb = `${SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[0] }))} tot ${SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[1] }))}`;
+    const vb = t.bereik(SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[0] })), SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[1] })));
     OW.venster({
       titel: dw.naam, uitleg: t.blad.opdracht(dw.naam), opener, klasse: 'blad--hm',
       inhoud: h`<div class="hm-blad">

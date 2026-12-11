@@ -31,7 +31,7 @@
   }
 
   function jurk(V, A, stuk, c) {
-    const h = c.h, P = Object.assign({}, P_JURK[stuk.snit]), lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij';
+    const h = K.hulp(c), P = Object.assign({}, P_JURK[stuk.snit]), lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij';
     const m = mat(stuk), T = tonen(h, stuk.c.c, m);
     const hp = K.niv(A, 'heup'), zoomY = (hp.l[1] + hp.r[1]) / 2 + P.lengte * knieAfstand(A);
     // blote benen onder de zoom (alleen als er geen broek onder zit)
@@ -43,7 +43,9 @@
       kanten = romp(A, { ruim: P.ruim, zoom: 0, taille: 1 });
       const rk = rokOmtrek(A, Object.assign({ top: 6.6 }, P), zoomY);
       // lijf tot de taille, dan de rok
-      const L = kanten[-1].slice(0, 5).concat(rk.L.slice(1)), R = kanten[1].slice(0, 5).concat(rk.R.slice(1));
+      // lijf tot en met de taille (ingesnoerd), dan de rok vanaf de heup
+      const taille = (s) => { const t = K.op(A, 6, s); return [t[0] + s * (P.ruim * 0.4), t[1]]; };
+      const L = kanten[-1].slice(0, 5).concat([taille(-1)], rk.L.slice(1)), R = kanten[1].slice(0, 5).concat([taille(1)], rk.R.slice(1));
       L[4] = L[4].slice(0, 2); R[4] = R[4].slice(0, 2);
       hals = halslijn(A, P.hals);
       d = h.glad(omtrek(A, { '-1': L, 1: R }, hals, zij ? 0.6 : 2.4), true);
@@ -56,7 +58,7 @@
     }
     const inn = patroon(h, stuk, T, d, lod, { zaad: 9 });
     const L = kanten[-1], R = kanten[1], zl = L[L.length - 1], zr = R[R.length - 1];
-    if (P.jurk) K.plooienRomp(h, A, { '-1': L.slice(0, 5), 1: R.slice(0, 5) }, T, inn, lod, { borst: A.borst, glans: m === 'zijde' ? T.gl : null, plooien: 0.8 });
+    if (P.jurk) K.plooienRomp(h, A, { '-1': L.slice(0, 6), 1: R.slice(0, 6) }, T, inn, lod, { borst: A.borst, glans: m === 'zijde' ? T.gl : null, plooien: 0.8 });
     // rokplooien: van de heup naar de zoom, waaierend; licht op de bolle kant
     const nP = P.plooien || (P.wijd > 4 ? 5 : 2);
     const top = P.jurk ? 6.9 : P.top + 0.4;

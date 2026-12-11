@@ -1391,7 +1391,7 @@
       // het ene zachte verloop over de hele figuur: 8% licht linksboven tot 12% donker bij de voeten (stijlregel 3)
       verloop: [k.cx - 70, k.yKruin - 20, k.cx + 60, k.vloer],
       pre: 'p' + (hash(spec.sleutel + beeld + kant + (o.houding || '') + (o.fase || '') + (o.stemming || '')) % 46656).toString(36) + '_',
-      anker: k.anker, nek: k.j.nek.slice(0, 2), rotHoofd: k.rot,
+      anker: k.anker, nek: k.j.nek.slice(0, 2), rotHoofd: k.rot, snel: !!o.snel,
       items,
     };
   }

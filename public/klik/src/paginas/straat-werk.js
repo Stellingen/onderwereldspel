@@ -53,11 +53,11 @@
   }
 
   // de kolommen Gratis, VIP en High roller, met jouw kolom gemarkeerd (ontwerp: wachttijden eerlijk zichtbaar)
-  function lidTabel(titel, rijen, namen, jij) {
+  function lidTabel(titel, rijen, namen, jij, wat) {
     const mijn = toestand().tier;
     return h`<div class="tabel-wrap werk-lid"><table class="tabel">
       <caption class="werk-lid__kop">${ico('klok', 'ico ico--s')}${titel}</caption>
-      <thead><tr><th scope="col"><span class="vh">Wat</span></th>${TIERS.map(tr => h`<th scope="col" class="r${tr === mijn ? ' is-jij' : ''}">${namen[tr]}${tr === mijn ? h`<small> ${jij}</small>` : ''}</th>`)}</tr></thead>
+      <thead><tr><th scope="col"><span class="vh">${wat || ''}</span></th>${TIERS.map(tr => h`<th scope="col" class="r${tr === mijn ? ' is-jij' : ''}">${namen[tr]}${tr === mijn ? h`<small> ${jij}</small>` : ''}</th>`)}</tr></thead>
       <tbody>${rijen.map(([label, f]) => h`<tr><th scope="row">${label}</th>${TIERS.map(tr => h`<td class="r${tr === mijn ? ' is-jij' : ''}">${f(tr)}</td>`)}</tr>`)}</tbody>
     </table></div>`;
   }
@@ -468,7 +468,7 @@
       <span class="meter meter--dun meter--geld" style="--w:${Math.min(1, d.urenVandaag / d.urenPerDag)}"><i></i></span>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.baan.lid}</summary>
         <p class="kleur-2">${t.baan.lidZin}</p>
-        ${lidTabel(t.baan.lid, [[t.baan.lidRijKort, tr => String(regels('lid').baantjes[tr])]], t.lidNamen, t.jij)}</details>`;
+        ${lidTabel(t.baan.lid, [[t.baan.lidRijKort, tr => String(regels('lid').baantjes[tr])]], t.lidNamen, t.jij, t.wat)}</details>`;
   }
 
   // ---------------------------------------------------------------- dealen
@@ -520,7 +520,7 @@
         const x = d.prijzen[id], vr = d.voorraad[id];
         if (!x.open) return h`<span class="deal-prod is-op-slot">${ico('slot', 'ico ico--s')}<span class="deal-prod__naam">${t.deal.producten[id]}</span><small>${t.baan.opSlot(rangNaam(Math.max(x.vanafRang, DEAL_RANG)))}</small></span>`;
         return h`<button type="button" class="deal-prod${id === p ? ' is-gekozen' : ''}" role="radio" aria-checked="${id === p ? 'true' : 'false'}" data-actie="deal-product" data-arg="${id}">
-          ${ico(PROD_ICO[id] || 'pakket')}<span class="deal-prod__naam">${t.deal.producten[id]}</span><small>${vr ? vr.aantal + ' op voorraad' : t.deal.perStuk(geld(x.groothandel, 'kosten'))}</small></button>`;
+          ${ico(PROD_ICO[id] || 'pakket')}<span class="deal-prod__naam">${t.deal.producten[id]}</span><small>${vr ? t.deal.opVoorraad(vr.aantal) : t.deal.perStuk(geld(x.groothandel, 'kosten'))}</small></button>`;
       })}</div>
 
       <div class="deal-groot">
@@ -530,9 +530,9 @@
       </div>
       <div class="deal-koop">
         <div class="stapper" role="group" aria-label="${t.deal.aantal}">
-          <button type="button" data-actie="deal-aantal" data-arg="-10" aria-label="10 minder">${ico('min')}</button>
+          <button type="button" data-actie="deal-aantal" data-arg="-10" aria-label="${t.deal.minder}">${ico('min')}</button>
           <output aria-live="polite">${n}</output>
-          <button type="button" data-actie="deal-aantal" data-arg="10" aria-label="10 meer">${ico('plus')}</button></div>
+          <button type="button" data-actie="deal-aantal" data-arg="10" aria-label="${t.deal.meer}">${ico('plus')}</button></div>
         <button type="button" class="knop knop--hoofd krimp" data-actie="deal-inkoop"${ruimte <= 0 || kosten > i.zwart || i.cel || i.zh ? OW.ruw(' data-uit aria-describedby="deal-koop-r"') : ''}>${t.deal.inkopen(n, geld(kosten, 'kosten'))}</button>
         ${v.aantal ? h`<button type="button" class="knop knop--stil knop--klein" data-actie="deal-terug" title="${t.deal.terugUitleg}">${t.deal.terug(Math.min(n, v.aantal))}</button>` : ''}
       </div>
@@ -554,7 +554,7 @@
         })}</ul></div>`)}</div>
       <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.deal.risico}</span></p>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.deal.lid}</summary>
-        ${lidTabel(t.deal.lid, [[t.deal.lidRijKort, tr => duur(L.duur('dealRonde', tr))]], t.lidNamen, t.jij)}</details>`;
+        ${lidTabel(t.deal.lid, [[t.deal.lidRijKort, tr => duur(L.duur('dealRonde', tr))]], t.lidNamen, t.jij, t.wat)}</details>`;
   }
 
   // ---------------------------------------------------------------- acties

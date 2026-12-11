@@ -9,7 +9,7 @@
 .port .kaart__kop .rij__icoon{inline-size:44px;block-size:44px}
 .port__stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3) var(--s-4);margin-block-end:var(--s-4)}
 .port__stats .stat:first-child{grid-column:1/-1}
-.port__stats .stat__getal{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-l);line-height:var(--l-l)}
+.port__stats .stat__getal{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-l);line-height:var(--l-l);font-variant-numeric:normal}
 .port__stats .stat__getal--groot{font-size:var(--t-3xl);line-height:var(--l-3xl)}
 .port__stats small{font-size:var(--t-s);font-weight:var(--g-normal)}
 .port__uitleg{margin-block-start:var(--s-2)}
@@ -85,7 +85,8 @@
 .beurs-positie{padding:var(--s-4);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn)}
 .beurs-positie__kop{font-family:var(--f-tekst);font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2);display:flex;align-items:center;gap:var(--s-2)}
 .beurs-positie__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3)}
-.beurs-positie__stats .stat__getal{font-size:var(--t-m);line-height:var(--l-m)}
+.beurs-positie__stats .stat__getal{font-size:var(--t-m);line-height:var(--l-m);font-variant-numeric:normal}
+.meme__meer{margin-block-start:var(--s-2)}
 .beurs-detail__nieuws:empty{display:none}
 .beurs-detail__nieuws .nieuws__item{grid-template-columns:auto minmax(0,1fr)}
 .beurs-detail__knoppen{display:flex;flex-direction:column;gap:var(--s-2)}

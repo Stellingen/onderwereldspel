@@ -14,6 +14,10 @@
  *                             alleen letterlijke argumenten (strings, getallen, true, false, null)
  *   data-doe-<soort>="…"      dezelfde brug voor input, change, submit en keydown; data-actie-<soort>="naam" idem met een actie
  *
+ *   OW.toets(fn)              fn(e) bij elke keydown op het document (na data-actie-keydown); geeft een afmelder. Dit is
+ *                             de enige manier om toetsen op paginaniveau te horen: geen eigen document.addEventListener.
+ *                             Een pagina gebruikt p.toets(fn) (kern/router.js), dan gaat hij weg bij het verlaten.
+ *
  * Na elke gebeurtenis roept de luisteraar OW.na() (ook na oude code die S zelf wijzigt); keydown alleen als er een element
  * bij hoorde. Dat kost bijna niets: zonder andere sleutel tekent er niets en zonder andere S wordt er niets opgeslagen.
  */
@@ -137,10 +141,16 @@
     return el;
   }
 
+  // centrale toetsafhandeling: pagina's en de schil melden zich aan met OW.toets (of p.toets) in plaats van een eigen
+  // luisteraar op document
+  const toetsen = new Set();
+  OW.toets = function (fn) { toetsen.add(fn); return () => { toetsen.delete(fn); }; };
+
   document.addEventListener('click', e => { opKlik(e); OW.na(); });
   for (const soort of ['input', 'change', 'submit', 'keydown']) {
     document.addEventListener(soort, e => {
       const el = opAnders(soort, e);
+      if (soort === 'keydown') for (const fn of Array.from(toetsen)) { try { fn(e); } catch (f) { OW.fout(f, 'toets'); } }
       if (soort !== 'keydown' || el) OW.na();
     });
   }

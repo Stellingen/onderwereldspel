@@ -165,9 +165,17 @@
       if (c.state === 'running') los();
     } catch (e) { stats.fouten++; }
   }
-  const SOORTEN = ['pointerdown', 'keydown', 'touchend'];
-  function vast() { if (doc) for (const s of SOORTEN) doc.addEventListener(s, ontgrendel, { capture: true, passive: true }); }
-  function los() { if (doc) for (const s of SOORTEN) doc.removeEventListener(s, ontgrendel, { capture: true }); }
+  // keydown via de centrale toetsafhandeling (OW.toets, kern/actie.js); aanraken met eigen luisteraars
+  const SOORTEN = ['pointerdown', 'touchend'];
+  let toetsWeg = null;
+  function vast() {
+    if (doc) for (const s of SOORTEN) doc.addEventListener(s, ontgrendel, { capture: true, passive: true });
+    if (OW && OW.toets && !toetsWeg) toetsWeg = OW.toets(ontgrendel);
+  }
+  function los() {
+    if (doc) for (const s of SOORTEN) doc.removeEventListener(s, ontgrendel, { capture: true });
+    if (toetsWeg) { toetsWeg(); toetsWeg = null; }
+  }
   vast();
 
   if (doc) doc.addEventListener('visibilitychange', () => {

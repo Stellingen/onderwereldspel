@@ -119,7 +119,7 @@
         <button type="button" class="knop knop--hoofd knop--groot" data-actie="auto-stelen"${r ? OW.ruw(' data-uit aria-describedby="auto-reden"') : ''}>${ico('auto')}${t.stelen.knop}</button></div>
       <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.stelen.risico}</span></p>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.stelen.lid}</summary>
-        ${SW().lidTabel(t.stelen.lid, [[t.stelen.lidWacht, tr => SW().duur(L.duur('autoStelen', tr))], [t.stelen.lidGarage, tr => String(LID.garage[tr])]], t.lidNamen, t.jij)}</details>`;
+        ${SW().lidTabel(t.stelen.lid, [[t.stelen.lidWacht, tr => SW().duur(L.duur('autoStelen', tr))], [t.stelen.lidGarage, tr => String(LID.garage[tr])]], t.lidNamen, t.jij, t.wat)}</details>`;
   }
 
   // ---------------------------------------------------------------- garage
@@ -222,6 +222,7 @@
     bouw(root, p) {
       const t = TX();
       st.uitslag = null;
+      p.toets(opToets);
       OW.morph(root, h`<div class="autos">
         ${SW().sfeerHtml('autos', { titel: t.titel, zin: t.zin, chips: 'auto-chips' })}
         <div class="tabs auto-tabs" role="tablist" aria-label="${t.titel}" data-vak="auto-tabs"></div>
@@ -266,9 +267,8 @@
     }
   });
 
-  // pijltjes tussen de tabs (tablist); één luisteraar voor altijd, alleen actief op deze pagina
-  document.addEventListener('keydown', e => {
-    if (!OW.router.huidig || OW.router.huidig.id !== 'straat-autos') return;
+  // pijltjes tussen de tabs (tablist); aangemeld met p.toets in bouw, weg bij het verlaten
+  function opToets(e) {
     const tab = e.target.closest && e.target.closest('.auto-tabs [role="tab"]');
     if (!tab || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.code)) return;
     e.preventDefault();
@@ -278,5 +278,5 @@
     OW.nuTekenen();
     const b = document.getElementById('auto-t-' + st.tab);
     if (b) b.focus();
-  });
+  }
 })(globalThis);

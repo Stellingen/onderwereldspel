@@ -40,7 +40,7 @@
   K.boordZoom = boordZoom;
 
   function trui(V, A, stuk, c) {
-    const h = c.h, P = P_TRUI[stuk.snit], lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij', voor = kant === 'voor';
+    const h = K.hulp(c), P = P_TRUI[stuk.snit], lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant, zij = kant === 'zij', voor = kant === 'voor';
     const m = mat(stuk), T = tonen(h, stuk.c.c, m);
     const C2 = stuk.c2 ? tonen(h, stuk.c2.c, m) : null;
     const kanten = romp(A, { ruim: P.ruim, zoom: P.zoom, taille: P.taille });

@@ -189,7 +189,7 @@
               <p class="veld__fout bedragblad__fout" id="${id}-f" hidden></p>
             </div>
             <div class="snelbedrag bedragblad__snel" role="group" aria-label="${t.snelLabel}">
-              ${[0.25, 0.5, 0.75, 1].map((f, i) => h`<button type="button" data-snel="${f}" aria-pressed="false">${t.snel[i]}<small>${euro(snelBedrag(f), 'bezit')}</small></button>`)}
+              ${[0.25, 0.5, 0.75, 1].map((f, i) => h`<button type="button" data-snel="${f}" aria-pressed="false">${t.snel[i]}<small>${OW.geld.tekst(snelBedrag(f), { soort: 'bezit', ruimte: 'krap' })}</small></button>`)}
             </div>
             <div class="bedragblad__uitkomst" id="${id}-u" aria-live="polite" hidden></div>
           </div>
@@ -259,7 +259,7 @@
         m.textContent = o.maxTekst ? o.maxTekst(max) : t.max(euro(max, 'bezit'));
         for (const b of blad.doos.querySelectorAll('[data-snel]')) {
           const s = b.querySelector('small');
-          const tk = euro(snelBedrag(+b.getAttribute('data-snel')), 'bezit');
+          const tk = OW.geld.tekst(snelBedrag(+b.getAttribute('data-snel')), { soort: 'bezit', ruimte: 'krap' });
           if (s.textContent !== tk) s.textContent = tk;
         }
         if (st.alles) zet(max, false, true); else tekenStaat();

@@ -4,7 +4,7 @@
    Computer: toneel links (blijft staan), blad rechts. Alleen transform en opacity bewegen; een gekozen tegel krijgt een
    messing ring en een stip, nooit alleen een kleur. Doeken hebben een vaste maat: niets verspringt als er iets binnenkomt. */
 @layer schermen{
-.mk{--mk-toneel-h:clamp(300px,47dvh,420px);display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+.mk{--mk-toneel-h:clamp(290px,43dvh,400px);display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
 
 /* ================================================================ toneel ================================================ */
 .mk-toneel{position:sticky;inset-block-start:var(--hud-h);z-index:var(--stapel-plak);block-size:var(--mk-toneel-h);margin-inline:calc(-1 * var(--s-4));
@@ -76,8 +76,9 @@
 
 /* ================================================================ blad ================================================== */
 .mk-blad{min-inline-size:0;padding-block-start:var(--s-4)}
-.mk-kop{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-3);margin-block-end:var(--s-3)}
-.mk-kop h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.mk-kop{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-block-end:var(--s-3)}
+.mk-kop__tekst{min-inline-size:0}
+.mk-kop h1{font-size:var(--t-xl);line-height:var(--l-xl)}
 .mk-kop h1:focus{outline:none}
 .mk-kop p{margin-block-start:2px;min-block-size:var(--l-s);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .mk-bewaar{display:inline-flex;gap:6px;align-items:center}
@@ -98,8 +99,8 @@
 .mk-tab.is-druk{transform:scale(.95)}
 .mk-tab:focus-visible{box-shadow:var(--focus)}
 
-.mk-tabzin{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-block:var(--s-4) var(--s-3)}
-.mk-tabzin p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.mk-tabzin{display:none;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block:var(--s-4) 0}
+.mk-paneel{padding-block-start:var(--s-4)}
 .mk-verras{flex:none}
 .mk-verras .ico{inline-size:18px;block-size:18px}
 .mk-paneel:focus{outline:none}
@@ -215,6 +216,7 @@
 /* ================================================================ computer ============================================== */
 @media (width >= 640px){
   .mk-tabs{margin-inline:0}
+  .mk-tabzin{display:block}
 }
 @media (width >= 1024px){
   .mk{--mk-toneel-h:calc(100dvh - var(--hud-h) - var(--s-6) * 2);grid-template-columns:minmax(380px,1fr) minmax(400px,560px);column-gap:var(--s-8)}

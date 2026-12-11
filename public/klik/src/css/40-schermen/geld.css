@@ -134,12 +134,12 @@
 .bedragblad__groep .invoer{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);text-align:start;padding-inline:var(--s-2) var(--s-4)}
 .bedragblad__groep .invoer-groep__voor{font-family:var(--f-kop);font-size:var(--t-xl);color:var(--tekst-2)}
 .bedragblad__veld.is-fout .bedragblad__groep{border-color:var(--gezocht)}
-.bedragblad__regel{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.bedragblad__regel{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .bedragblad__is{color:var(--tekst);font-weight:var(--g-half)}
 .bedragblad__snel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
 .bedragblad__snel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-block-size:52px;padding:4px 6px;border-radius:var(--r-m);
   color:var(--tekst);transition:transform var(--d-druk) var(--e-std)}
-.bedragblad__snel button small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);font-weight:var(--g-normal);font-variant-numeric:tabular-nums;
+.bedragblad__snel button small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);font-weight:var(--g-normal);
   max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bedragblad__snel button:active{transform:scale(.96)}
 .bedragblad__snel button:focus-visible{box-shadow:var(--focus)}

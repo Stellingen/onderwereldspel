@@ -285,7 +285,7 @@
     st.rustGepland = true;
     rust(rustWerk);
   }
-  function rustWerk(deadline) {
+  function rustWerk() {
     if (!st || !st.el.isConnected) return;
     st.rustGepland = false;
     const wacht = st.rustTot - performance.now();
@@ -296,8 +296,7 @@
     let m = volgendeMini(), n = 0;
     while (m) {
       tekenMini(m); n++;
-      const over = deadline && deadline.timeRemaining ? deadline.timeRemaining() : 0;
-      if (performance.now() - t0 > 40 || over < 12 || st.rustTot > performance.now()) break;
+      if (performance.now() - t0 > 40 || st.rustTot > performance.now()) break;
       m = volgendeMini();
     }
     if (n) { planRust(); return; }
@@ -483,10 +482,10 @@
       <section class="mk-blad">
         <header class="mk-kop">
           <div class="mk-kop__tekst"><h1 tabindex="-1">${tk.titel}</h1><p data-s="bewaar">${bewaarStatusHtml()}</p></div>
+          <button type="button" class="knop knop--klein mk-verras" data-mk="verras" data-s="verras"${st.tab === 'naam' ? OW.ruw(' hidden') : ''}>${eico('dobbel')}<span>${tk.verras}</span></button>
         </header>
         <div role="tablist" class="mk-tabs" aria-label="${tk.titel}">${tabs}</div>
-        <div class="mk-tabzin"><p data-s="tabzin">${tk.tabZin[st.tab]}</p>
-          <button type="button" class="knop knop--klein mk-verras" data-mk="verras" data-s="verras"${st.tab === 'naam' ? OW.ruw(' hidden') : ''}>${eico('dobbel')}<span>${tk.verras}</span></button></div>
+        <p class="mk-tabzin" data-s="tabzin">${tk.tabZin[st.tab]}</p>
         ${panelen}
         <p class="mk-hulp">${tk.sneltoetsen}</p>
       </section>
@@ -943,8 +942,9 @@
     });
   }
   // sneltoetsen voor de hele pagina; de luisteraar ruimt zichzelf op als de pagina weg is
+  let sneltoetsWeg = null;
   function sneltoets(e) {
-    if (!st || !st.el.isConnected) { document.removeEventListener('keydown', sneltoets); return; }
+    if (!st || !st.el.isConnected) { if (sneltoetsWeg) { sneltoetsWeg(); sneltoetsWeg = null; } return; }
     const onthulOpen = !veld('onthul').hidden;
     if (onthulOpen) { if (e.code === 'Escape') { e.preventDefault(); onthulDicht(); } return; }
     if (isTyp(e.target) || document.querySelector('dialog[open]')) return;
@@ -1017,7 +1017,8 @@
       zetMaat();
       werkBij();
       koppel(el);
-      document.addEventListener('keydown', sneltoets);
+      if (sneltoetsWeg) sneltoetsWeg();
+      sneltoetsWeg = OW.toets(sneltoets);        // centrale toetsafhandeling (kern/actie.js)
       tekenPop();
       st.rustTot = performance.now() + 900;
       // het decor: dezelfde grachtenstraat als op Start en Jij, één keer getekend

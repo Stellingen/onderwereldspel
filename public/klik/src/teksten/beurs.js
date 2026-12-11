@@ -50,6 +50,8 @@
     memeTitel: 'Memecoins',
     memeSub: 'Dit is gokken. Elke zes uur komt er een nieuwe munt. De meeste storten in, een paar niet. Je ziet vooraf niet welke.',
     memeLeeftijd: function (t) { return 'sinds ' + t; },
+    memeMeer: function (n) { return 'Toon alle ' + n + ' munten'; },
+    memeMinder: 'Toon er minder',
     memeGeen: 'Op dit moment is er geen memecoin te koop.',
     slot: function (rang) { return 'Vanaf ' + rang; },
 

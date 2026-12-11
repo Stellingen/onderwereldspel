@@ -5,7 +5,7 @@
  *
  *   OW.pagina(id, { pad, titel, bouw(root, p), reserve })
  *        pad: string of lijst. reserve: deze pagina neemt /game als geen andere pagina dat doet (de proefpagina).
- *        bouw krijgt p = { vak, tekst, lijst, actie, ui, el(sel), pad }: alles wat via p is aangemeld, verdwijnt bij
+ *        bouw krijgt p = { vak, tekst, lijst, actie, toets, ui, el(sel), pad }: alles wat via p is aangemeld, verdwijnt bij
  *        het verlaten van de pagina.
  *   OW.ga(pad, {vervang})   naar een pad; een onbekend pad wordt /game met een melding
  *   OW.router.open(pad)     de pagina van dit pad tekenen zonder de geschiedenis te raken (start.js)
@@ -79,6 +79,7 @@
       tekst: (doel, f) => meld(OW.tekst(doel, f, { wortel: root })),
       lijst: (doel, items, idVan, s, t) => meld(OW.lijst(doel, items, idVan, s, t, { wortel: root })),
       actie: (naam, fn) => meld(OW.actie(naam, fn)),
+      toets: fn => meld(OW.toets(fn)),
       el: sel => root.querySelector(sel)
     };
     try { def.bouw(root, p); } catch (e) { OW.fout(e, 'pagina ' + def.id); }

@@ -188,11 +188,14 @@
     const klassen = ['doel', x.af ? 'is-af' : '', s.opgehaald ? 'is-binnen' : '', vers(st.gloed.get(k)) ? 'is-erbij' : '',
       vers(st.innen.get('d:' + k)) ? 'is-innen' : '', s.ruilt ? 'is-ruilt' : '', o.kort ? 'doel--kort' : ''].filter(Boolean).join(' ');
     if (o.kort) {
+      // de weg die het verst is (een doel met een andere weg telt die ook)
+      let kv = v, kn = x.n, kg = x.geld;
+      if (x.alt && x.alt.n && (+x.alt.voortgang || 0) / x.alt.n > v / Math.max(1, x.n)) { kv = Math.min(+x.alt.voortgang || 0, x.alt.n); kn = x.alt.n; kg = false; }
       return h`<li class="${klassen}" data-k="${k}">
         <span class="doel__ico rij__icoon ${kl ? 'rij__icoon--' + kl : ''}">${ico(x.af ? 'vink' : FOCUS_ICO[x.focus] || 'doel')}</span>
         <div class="doel__tekst"><span class="doel__titel">${x.tekst}</span>
-          ${x.af ? '' : meter(v, x.n, { klasse: 'meter--dun meter--messing', label: stand(x, v, x.n) })}</div>
-        <div class="doel__actie">${actie || h`<span class="doel__getal">${x.geld ? Math.round(100 * v / Math.max(1, x.n)) + '%' : getal(v) + '/' + getal(x.n)}</span>`}</div>
+          ${x.af ? '' : meter(kv, kn, { klasse: 'meter--dun meter--messing', label: kg ? stand(x, kv, kn) : TX().voortgang(getal(kv), getal(kn)) })}</div>
+        <div class="doel__actie">${actie || h`<span class="doel__getal">${kg ? Math.round(100 * kv / Math.max(1, kn)) + '%' : getal(kv) + '/' + getal(kn)}</span>`}</div>
         ${munten()}
       </li>`;
     }

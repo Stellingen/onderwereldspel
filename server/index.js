@@ -73,10 +73,13 @@ function start(env = process.env) {
     }
   }
 
-  server.listen(cfg.poort, cfg.host, () => {
+  // Eerst de database (en in dev de migraties), dan pas luisteren: zo krijgt geen verzoek een half bijgewerkt schema.
+  // Is de database na de eerste poging niet bereikbaar of niet bij, dan luistert de server toch (verbind() probeert het
+  // daarna opnieuw), zodat /api/gezond 503 kan geven aan Railway en de tests van M0-05 (tests/server/gezond.test.js).
+  const luister = () => server.listen(cfg.poort, cfg.host, () => {
     log.info('server luistert', { poort: cfg.poort, test: cfg.test, dev: cfg.dev, productie: cfg.productie });
-    verbind();
   });
+  Promise.resolve(db ? verbind() : null).catch(() => {}).then(luister);
   server.on('error', e => { log.fout('server kan niet luisteren', { code: e.code, poort: cfg.poort }); process.exit(1); });
 
   function stop(signaal) {

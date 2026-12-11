@@ -517,7 +517,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Gebeurtenissen op straat | 8 bij de lancering, 14 na update 1 | 05 §13 |
 | Straatraces | 3 bij de lancering | 05 §8 |
 | Watertaxi-steigers | 8 | 05 §1.4 |
-| Kledingstukken | 184 bij de lancering (658 kleurvarianten, 85 snitten); 212 na de eerste update (756, 113) | 06 §8 |
+| Kledingstukken | 183 bij de lancering (655 kleurvarianten, 85 snitten); 212 na de eerste update (756, 113). 11 dec: het kruisje werd een plaatje aan een ketting, de Kanten handschoenen gaan naar pakket 2 (stijlbesluit, `gedeeld/persoon/catalogus.js` `LANCERING`) | 06 §8, STIJL |
 | Iconen | 138 in één sprite (63 bestaand, 75 nieuw) | b03 §4 |
 | Hulpvragen | 57 in acht groepen | 08 §6 |
 | Tabs op de site | 8: Spel, Klussen, Pixelstad, Verhaal, Casino, Families, Lidmaatschap, Hulp | 08 §0 |

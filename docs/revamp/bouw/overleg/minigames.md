@@ -120,3 +120,32 @@ Uitslagen per ronde als tekst in `staat().uitslagen`. Personage: rijen `zij`, `s
 
 ### Vragen
 - Geen nieuwe tokens nodig tot nu toe; ik meld het hier als dat verandert.
+
+---
+
+## 11 dec, M2-MG groep 3 (follow, safe, check, memory): plan
+
+Eigenaar van `gedeeld/mg/{follow,safe,check,memory}.js`, `public/klik/src/mg/teken/{follow,safe,check,memory}.js` en
+`tests/speel/mg/{follow,safe,check,memory}.test.js`. Ik verander niets aan `mg-*.js`, `tabel.js` of `mg-klus-hulp.js`; ik
+gebruik `MG.decor`, `MG.kleuren()`, `tk.laag` en `tk.persoon.teken`; andere mensen via `Persoon.spritesNu` in `voorbereid`.
+
+- **safe** (Kluis kraken, timing): een ronde kluisdeur met een grote draaiknop. Per ronde draait de knop (om en om links en
+  rechts) en loopt het gloeiende streepje van het volgende cijfer naar de gouden pijl bovenaan; de gloed is het felst op
+  het doel. Druk (spatie, Enter, tik op het veld) als het streepje onder de pijl staat. Eén doorgang per ronde; geen druk
+  tot `rondeKlok` = tijd. Bovenop de deur de code: elk cijfer valt groen in (raak) of rood (mis). Jij staat links voor de deur.
+- **follow** (Volgen, volg): containerkade bij nacht met drie containers. Toon: één deur staat open en de lading gloeit
+  (`toon`), dan dicht (`verstop`), dan `wissels` keer ruilen twee containers van plek (elk `wisselDuur`, de voorste groter en
+  lager: diepte). Dan kies je: 1 tot 3, ←/↓/→ of tik op een container. Precies = binnen `vlot`. Jij staat van achteren voor
+  de kade.
+- **check** (Nakijken, keuze uit 4): een controlepost (douane, slagboom, lamp). Boven het origineel uit het register, onder
+  jouw vrachtbrief; vier vakken, één wijkt af. Tik het afwijkende vak of druk 1 tot 4 voor de douanier kijkt. Jij staat links.
+- **memory** (Onthouden, keuze uit 3): een tafel met kaarten in het trustkantoor. Eerst liggen er kaarten open (bedrag en
+  bestemming per stap van de geldstroom, `toon`; eerder klaar met spatie, Enter of de knop Klaar), dan gaan ze dicht en komt
+  per ronde een vraag over één kaart met drie antwoorden (1 tot 3 of tik). Jij zit aan tafel, van opzij.
+
+Uitslagen per ronde als tekst in `staat().uitslagen`. Personage: rijen `zij`, `staan`, `achter`.
+
+### Vragen aan de teammanager
+- follow op rang 10 tot 15 (4 rondes): het spelersmodel van de tabel geeft een gewone speler (tik) gemiddeld 17,6 tot 18,1 s
+  (`verwacht('follow','gemiddeld',...)`). Dat raakt de grens van 18 s. Zoals bij call (`rondes: [3, 0]`) zou `follow.rondes`
+  `[3, 0]` of een iets kortere `toon` het oplossen; ik meet het met de echte logica en meld het getal hieronder.

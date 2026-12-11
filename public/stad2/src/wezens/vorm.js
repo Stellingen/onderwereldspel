@@ -289,7 +289,7 @@ export function bouwVorm(spec, kl, { lod = 0, modus = 'echt' } = {}) {
     }
     // schouderkop: een koepel naar de nek toe, zodat de schouder rond is en niet open
     const top = rs[0], sk = mouwTot >= 0 ? mouwD : DEEL.huid;
-    kap(B, top, [S[0] - f * 0.03, S[1] + 0.085, S[2]], sk, 0.98, [BOT.romp, ba, 0.6]);
+    kap(B, top, [S[0] - f * 0.05, S[1] + 0.045, S[2] + 0.004], sk, 0.98, [BOT.romp, ba, 0.6]);
     buis(B, rs);
     // horloge om de linkerpols
     if (kl.horloge && f < 0 && fijn) {

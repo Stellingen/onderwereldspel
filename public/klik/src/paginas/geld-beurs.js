@@ -574,19 +574,21 @@
         const t = TX();
         if (!t || !gd.markt) return 0;
         const m = fondsen().filter(f => f.soort === 'memecoin');
-        return [p.ui.gekozen || '', rang(), m.map(x => x.id + ':' + x.prijs + ':' + (gd.vonk.get(x.id) ? gd.vonk.get(x.id).punten.length : 0)).join(','), JSON.stringify(posities().map(x => [x.fonds, x.waarde]))];
+        return [p.ui.gekozen || '', rang(), !!p.ui.memeAlles, m.map(x => x.id + ':' + x.prijs + ':' + (gd.vonk.get(x.id) ? gd.vonk.get(x.id).punten.length : 0)).join(','), JSON.stringify(posities().map(x => [x.fonds, x.waarde]))];
       }, () => {
         const t = TX();
         if (!t || !gd.markt) return '';
         const m = fondsen().filter(f => f.soort === 'memecoin');
         return h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--gezocht">${ico('raket')}</span><div class="krimp"><h2 class="kaart__titel" id="gbe-meme-t">${t.memeTitel}</h2><p class="kaart__sub">${t.memeSub}</p></div></div>
-          ${m.length ? h`<ul class="lijst fonds-lijst">${m.map(x => rijHtml(t, x, breed() && p.ui.gekozen === x.id))}</ul>` : h`<p class="kleur-2 klein">${t.memeGeen}</p>`}`;
+          ${m.length ? h`<ul class="lijst fonds-lijst">${(p.ui.memeAlles ? m : m.slice(0, 5)).map(x => rijHtml(t, x, breed() && p.ui.gekozen === x.id))}</ul>` : h`<p class="kleur-2 klein">${t.memeGeen}</p>`}
+          ${m.length > 5 ? h`<button type="button" class="link meme__meer" data-actie="beurs-meme-alles" aria-expanded="${String(!!p.ui.memeAlles)}">${p.ui.memeAlles ? t.memeMinder : t.memeMeer(m.length)}</button>` : ''}`;
       });
 
       p.vak('gbe-nieuws', () => [gd.markt ? gd.markt.nieuws.map(n => n.id).join(',') : 'x', !!TX()], () => {
         const t = TX();
         if (!t) return '';
-        const lijst = gd.markt ? gd.markt.nieuws.slice(0, 8) : [];
+        // nieuws over de indexen van panden en auto's hoort bij Bezit, niet hier
+        const lijst = gd.markt ? gd.markt.nieuws.filter(n => !n.fonds || gd.markt.fondsen.some(f => f.id === n.fonds && f.handel)).slice(0, 8) : [];
         return h`<div class="kaart__kop"><span class="rij__icoon">${ico('krant')}</span><div class="krimp"><h2 class="kaart__titel" id="gbe-nieuws-t">${t.nieuwsTitel}</h2><p class="kaart__sub">${t.geruchtUitleg}</p></div></div>
           ${lijst.length ? nieuwsLijst(t, lijst, true) : h`<p class="kleur-2 klein">${t.nieuwsGeen}</p>`}`;
       });
@@ -612,6 +614,7 @@
         return kolomDoos;
       });
       p.actie('beurs-filter', arg => { p.ui.filter = String(arg); });
+      p.actie('beurs-meme-alles', () => { p.ui.memeAlles = !p.ui.memeAlles; });
       p.actie('beurs-kies', (arg, el) => {
         const id = String(arg);
         if (!fonds(id)) return;

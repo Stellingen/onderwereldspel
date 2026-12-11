@@ -607,6 +607,9 @@
     if (uit(el) || nogNiet()) return;
     const t = TX(), b = t.blad;
     const d0 = model().deposito;
+    // geen blad dat toch niet kan: zeg meteen waarom
+    const reden = model().leningen.some(l => l.soort === 'bank' && l.open > 0) ? t.depLening : d0.lopend.length >= d0.plekken ? t.depVol : '';
+    if (reden) { OW.meld({ soort: 'info', titel: reden, ico: 'deposito' }); return; }
     const st = { dagen: +arg || d0.looptijden[d0.looptijden.length - 1].dagen, verlengen: false };
     const ruimte = () => {
       const m = model();

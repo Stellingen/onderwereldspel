@@ -20,7 +20,7 @@
   };
 
   function pak(V, A, stuk, c) {
-    const h = c.h, lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant;
+    const h = K.hulp(c), lod = V.lod, mid = lod >= 1, hoog = lod >= 2, kant = A.kant;
     const P = Object.assign({}, P_PAK.colbert, PER_ID[stuk.id] || {});
     const m = mat(stuk), T = tonen(h, stuk.c.c, m);
     const r = K.jasLijf(V, A, stuk, c, P, T, m);

@@ -195,15 +195,15 @@
           if (eerste) { e.preventDefault(); eerste.focus(); }
         }
       });
+      p.toets(opToets);
       haalTraining();
       if (OW.familie) OW.familie.haal().catch(() => {});
       haalPlek();
     }
   });
 
-  // pijlen binnen de lijst van Jij, en / om te zoeken
-  document.addEventListener('keydown', e => {
-    if (!OW.router || !OW.router.huidig || OW.router.huidig.id !== 'jij') return;
+  // pijlen binnen de lijst van Jij, en / om te zoeken (aangemeld met p.toets in bouw; weg bij het verlaten)
+  function opToets(e) {
     const doel = e.target;
     const typt = doel && (doel.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(doel.tagName));
     if (e.key === '/' && !typt && !e.ctrlKey && !e.metaKey && !e.altKey && !(w.MG && w.MG.bezig) && !(OW.venster && OW.venster.open)) {
@@ -218,5 +218,5 @@
       if (i < 0) { const veld = document.getElementById('jij-zoek'); if (veld) veld.focus(); return; }
       if (alle[i]) alle[i].focus();
     }
-  });
+  }
 })(globalThis);

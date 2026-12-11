@@ -68,6 +68,12 @@
     for (const it of lijst.items) {
       if (it.t !== 'v') { klein(ctx, it, pxNaarE); continue; }
       const k = it.k, p = p2d(it.d);
+      if (lijst.snel) {
+        // snel (sprites tot 200 px): vlak en omtrek zonder knippad; het licht komt in één verloop over het hele beeld
+        ctx.fillStyle = k.b; ctx.fill(p);
+        if (it.lw) { ctx.strokeStyle = it.lc || k.l; ctx.lineWidth = it.lw * pxNaarE; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(it.lijnD != null ? p2d(it.lijnD) : p); }
+        continue;
+      }
       if (it.lo && it.lw) {
         // tweede omtrek eronder, iets naar rechtsonder: de lijn is dikker aan de schaduwkant
         const o = it.lo * pxNaarE;

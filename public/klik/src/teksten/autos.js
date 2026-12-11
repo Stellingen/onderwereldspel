@@ -110,6 +110,7 @@
 
     lidNamen: Object.freeze({ gratis: 'Gratis', vip: 'VIP', hr: 'High roller' }),
     jij: 'jij',
+    wat: 'Wat',
     laden: 'Auto’s laden',
     traag: 'Dit duurt langer dan normaal.',
     fout: 'Auto’s konden niet laden.',

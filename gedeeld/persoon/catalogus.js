@@ -578,7 +578,6 @@
     if (nu.length !== LANCERING.stukken) f.push(`${nu.length} stukken bij de lancering, FEITEN §9 zegt ${LANCERING.stukken}`);
     if (nSnit !== LANCERING.snitten) f.push(`${nSnit} snitten bij de lancering, FEITEN §9 zegt ${LANCERING.snitten}`);
     if (nVar !== LANCERING.varianten) f.push(`${nVar} kleurvarianten bij de lancering, FEITEN §9 zegt ${LANCERING.varianten}`);
-    void snitten; void varianten;
     return f;
   }
 
