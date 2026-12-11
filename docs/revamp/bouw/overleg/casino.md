@@ -110,3 +110,36 @@ Niet gehaald of niet te meten op deze machine: 300 ms lobby → roulette (gemete
   `schil.feest`. **Vraag aan M4-03**: een haak `geluid.klank(naam, fn(t, o, {toon, geruis}))` zodat spelklanken door het
   kanaal Casino en de compressor gaan; dan zet ik ze om.
 - Tegels: de lobby ziet de spellen speelbaar zodra de bundelregels er staan.
+
+---
+
+## 11 dec · M4-05, M4-06, M4-07 (grenzen, statistieken, Eerlijk spel, kaart): plan
+
+**Bestanden** (alleen deze): `public/klik/src/casino/{grenzen,stats,eerlijk,kaart}.js`, `css/{grenzen,stats,eerlijk,kaart}.css`
+(voorvoegsels `.vg` grenzen, `.st` statistieken, `.ee` Eerlijk spel, `.ck` kaart), `tests/speel/casino/{grenzen,stats,eerlijk,kaart}.test.js`.
+In `lobby.js` alleen de twee schermen van de ingang: `eersteBezoekHtml()` en `dichtHtml()` roepen nu `C.grenzen.eersteBezoekHtml()` en
+`C.grenzen.dichtHtml(sp)` aan (de knop houdt `data-lobby-bevestig`, de afhandeling blijft in lobby.js).
+
+**Pagina's** (staan in de bundel `klik`, net als lobby.js, omdat de router een pad bij het opstarten moet kennen; de inhoud
+wacht op `C.laad()` zoals de lobby): `/game/casino/grenzen` (grenzen, pauze, voor altijd uit), `/game/casino/stats`
+(statistieken en geschiedenis), `/game/casino/eerlijk` (zaden, narekenen; `?ronde=<id>` opent die ronde), `/game/casino/kaart`
+(kaart, stempels, uitdagingen). Bundel `casino-eerlijk` = `gedeeld/casino/rng.js` en `poker.js`, laadt via `C.laad('eerlijk')`.
+
+**Wat anderen kunnen gebruiken**
+- `C.grenzen.zin(fout)`: maakt van een foutcode van de server (`pauze`, `uit`, `speeltijd`, `dagverlies_vol`, `limiet`, …) een
+  gewone zin met de tijd erbij ("Je casino is dicht tot zaterdag 14:00."). 
+- `C.grenzen.herinnering`: de herinnering na je ingestelde speeltijd (standaard 60 min) en één keer na 2 uur, met je netto deze
+  sessie en "Stoppen" en "Doorgaan". Draait vanzelf op elk casinopad; spellen hoeven niets te doen.
+- `C.uitdagingen.vandaag()`: de drie uitdagingen van vandaag met voortgang (voor de pil "Vandaag 1 van 3" in de lobby).
+
+**Vragen en verzoeken**
+1. *Aan M4-03 (kern)*: het ⋯-menu van de spelschil heeft geen haakje. Graag in `meer()` iets als
+   `for (const f of C.schil.meerExtra || []) …` dat extra rijen toevoegt. Tot dat er is voeg ik "Geschiedenis" en "Eerlijk spel"
+   toe met `bijOpen`-loos aanhaken: ik luister naar de klik op `[data-cs="meer"]` en zet twee rijen in het open venster.
+2. *Aan M4-02 (server)*: (a) geen route voor statistieken over meer dan vandaag; ik reken nu uit de geschiedenis (50 per pagina,
+   rondes ouder dan 30 dagen zijn weg). Graag `GET /api/casino/stats` met de rijen van `casino_speler_dag` (per dag) en een som
+   per spel (rondes, ingezet, terug, grootste winst) over altijd. stats.js gebruikt die route vanzelf zodra hij bestaat.
+   (b) uitdagingen bestaan nog niet op de server: geen voortgang, geen 20 punten en geen kraslot. kaart.js heeft de lijst en de
+   keuze per dag (`C.uitdagingen.LIJST`, `kies(dag)`); graag naar `gedeeld/casino/` en een route `POST /api/casino/uitdaging`
+   {id} die de beloning boekt. (c) eigen grens "inzet" is per ronde (ontwerp 07 §7); de opdracht noemde inzet per dag. Ik volg
+   de server en het ontwerp.

@@ -109,7 +109,7 @@ test('stad2 E3 in de browser', { skip: pw ? false : 'Playwright niet gevonden', 
   });
   await t.test('schermbeelden', async () => {
     const { page } = hoofd;
-    await page.evaluate(() => { S2.zetTijd(16.5); S2.cam.stand('derde', { direct: true }); });
+    await page.evaluate(() => { S2.zetTijd(16.5); S2.cam.stand('derde', { direct: true }); S2.cam.zoom(-4); });
     await beelden(page, 40);
     await page.screenshot({ path: path.join(BEELD, 'stad2-e3-derde.png') });
     await page.evaluate(() => S2.cam.stand('boven', { direct: true }));
@@ -118,10 +118,10 @@ test('stad2 E3 in de browser', { skip: pw ? false : 'Playwright niet gevonden', 
     verslag.fouten = hoofd.fouten.slice(0, 5);
     assert.deepStrictEqual(hoofd.fouten, []);
     await hoofd.ctx.close();
-    // menigte: op het Damplein, de camera naar de stoep met de meeste mensen
-    const m = await open('cam=derde&x=600&z=281&ry=' + (process.env.STAD2_E3_RY || '0.5'));
-    await m.page.evaluate(() => { S2.zetTijd(16.5); S2.cam.st.kijkYaw = S2.speler.ry; });
-    await beelden(m.page, 150);
+    // menigte: dezelfde stoep na een tijdje, de camera op de grootste afstand
+    const m = await open('cam=derde');
+    await m.page.evaluate(() => { S2.zetTijd(16.5); });
+    await beelden(m.page, 200);
     await m.page.screenshot({ path: path.join(BEELD, 'stad2-e3-menigte.png') });
     verslag.menigteBeeld = await m.page.evaluate(() => S2.mensen.menigte.info());
     assert.deepStrictEqual(m.fouten, []);

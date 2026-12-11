@@ -42,12 +42,20 @@ function account(h, d) {
 
   // ---- lidmaatschap
   const lb = m.lidmaatschap.blokken;
+  // M5-07: opzeggen, doorgaan en herroepen. Klik 1 hier, klik 2 op een eigen scherm (routes/contact.js) met de einddatum
+  // of het bedrag vooraf; daar staat na opzeggen ook Toch doorgaan. Met betalen uit (fase 0) staat er geen koopknop.
   let lid;
+  const lk = knoppen(lb[1].knop);
+  const lidGedaan = d.gedaan === 'lid-door' ? melding(h, 'Je lidmaatschap loopt weer door. Er verandert verder niets.', 'goed') : '';
   if (d.lid && d.lid.tier !== 'gratis' && LIDNAAM[d.lid.tier]) {
-    lid = `<p>${h.html(lb[2].tekst, { lidnaam: LIDNAAM[d.lid.tier], einddatum: d.lid.tot || '' })}</p>` +
-      (d.lid.herroepen ? `<div class="knoppen-rij"><a class="knop" href="/herroepen">${h.esc(knoppen(lb[1].knop)[1])}</a></div>` : '');
+    lid = lidGedaan + `<p>${h.html(lb[2].tekst, { lidnaam: LIDNAAM[d.lid.tier], einddatum: d.lid.tot || '' })}</p>` +
+      '<div class="knoppen-rij knoppen-rij--gelijk">' +
+      `<a class="knop" href="/account/lidmaatschap/opzeggen">${h.esc(lk[0])}</a>` +
+      (d.lid.herroepen ? `<a class="knop" href="/account/lidmaatschap/herroepen">${h.esc(lk[1])}</a>` : '') + '</div>';
   } else {
-    lid = `<p>${h.html(lb[0].tekst)}</p><p>${h.html(lb[0].links)}</p>`;
+    lid = lidGedaan + `<p>${h.html(lb[0].tekst)}</p>` +
+      (require('./v-betaald').betaalAan() ? '' : `<p class="deel__tekst">${h.esc('Lid worden kan nog niet. Zodra het kan, zie je het hier.')}</p>`) +
+      `<p>${h.html(lb[0].links)}</p>`;
   }
 
   // ---- toegang: wachtwoord, herstelcode, e-mailadres

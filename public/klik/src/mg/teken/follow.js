@@ -115,8 +115,7 @@
         g.fillStyle = '#C9D3D8'; g.fillRect(sx, y + 9, 1, h - 16);
         g.fillStyle = '#5E6A72'; g.fillRect(sx - 2, y + h / 2 - 3, 7, 7);
       }
-      g.fillStyle = '#E9EEF0'; g.font = `700 10px ${K.fKop}`; g.textAlign = 'left'; g.textBaseline = 'top';
-      g.fillText('Kade 40', x + 10, y + 11);
+      g.fillStyle = '#E9B949'; g.fillRect(x + 7, y + h - 14, b - 14, 3);
     } else {
       // open: donker binnenwerk met diepte, de deuren opzij
       const iv = g.createLinearGradient(x, y, x, y + h);
@@ -169,7 +168,7 @@
 
   // ---------------------------------------------------------------- per beeld
   function zetBak(g, pos, diep, soort, rand) {
-    const s = 1 + 0.12 * diep, x = 62 + pos * 118, yb = VLOER + 14 * diep;
+    const s = 1 + 0.16 * diep, x = 62 + pos * 118, yb = VLOER + 30 * diep;
     const b = SPR.b * s, h = SPR.h * s, dx = x - b / 2, dy = yb - h + 12 * s;
     if (diep < -0.05) { g.globalAlpha = 1; }
     g.drawImage(tkLaag.bak, soort * SPR.b * ls, 0, SPR.b * ls, SPR.h * ls, dx, dy, b, h);

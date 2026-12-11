@@ -21,7 +21,7 @@
   const V = M.VELD;
 
   const B = 360, H = 640;
-  const TAFEL = 268, JIJ_X = 48, LENGTE = 230;
+  const TAFEL = 268, JIJ_X = 50, LENGTE = 262;
   const KAART = { y: 292, b: 78, h: 108 };
   const BALK = { x: 30, y: 432, b: 300, h: 8 };
 
@@ -81,13 +81,6 @@
     g.fillStyle = '#4C6B4A'; g.fillRect(300, 590, 44, 20); g.fillStyle = '#6A8F66'; g.fillRect(300, 590, 44, 3);
     g.fillStyle = '#E9E0C8'; g.fillRect(318, 590, 6, 20);
     D.vignet(g, B, H, 0.55);
-  }
-
-  // de rand van de tafel over je benen (eigen laag)
-  function tekenRand(g) {
-    g.fillStyle = '#1A100A'; g.fillRect(0, TAFEL, 130, 40);
-    g.fillStyle = '#5A3A26'; g.fillRect(0, TAFEL, 130, 4);
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, TAFEL + 4, 130, 6);
   }
 
   // kaarten: open met stap, bedrag en bestemming; dicht met de rug en het nummer
@@ -176,7 +169,6 @@
       vorige = '';
       info = null;
       tl.kamer = tk.laag('kamer', tekenKamer);
-      tk.laag('rand', tekenRand);
       ls = tl.kamer.width / B;
     },
     beeld(g, spel, a, tk) {
@@ -186,8 +178,9 @@
       if (sleutel === vorige) { if (st.fase === 'kijk' || st.fase === 'vraag') balk(g, st, t); return; }
       vorige = sleutel;
       g.drawImage(tl.kamer, 0, 0, B, H);
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, TAFEL + 120, LENGTE);
-      g.drawImage(tk.laag('rand'), 0, TAFEL * ls, 130 * ls, 40 * ls, 0, TAFEL, 130, 40);
+      // jij achter de tafel: het blad valt over je benen
+      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, TAFEL + 150, LENGTE);
+      g.drawImage(tl.kamer, 0, TAFEL * ls, 140 * ls, 160 * ls, 0, TAFEL, 140, 160);
       const n = info.kaarten.length;
       const uit = (st.fase === 'pauze' || st.fase === 'klaar') && l && (l.soort === 'raak' || l.soort === 'fout' || l.soort === 'tijd') ? l : null;
       for (let i = 0; i < n; i++) {

@@ -106,7 +106,9 @@
     steigerVoor: { x: 240, y: 200, b: 120, h: 340, ax: 260, ay: 520 },
     blok: [{ x: 0, y: 0, b: 120, h: 120, ax: 6, ay: 104 }, { x: 120, y: 0, b: 120, h: 120, ax: 126, ay: 112 },
       { x: 240, y: 0, b: 120, h: 130, ax: 246, ay: 120 }],
-    knal: { x: 0, y: 130, b: 70, h: 70, ax: 35, ay: 165 }
+    knal: { x: 0, y: 130, b: 70, h: 70, ax: 35, ay: 165 },
+    zaklamp: { x: 80, y: 130, b: 170, h: 70, ax: 84, ay: 165 },
+    rug: { x: 260, y: 130, b: 100, h: 150, ax: 310, ay: 270 }
   };
   function punt(ax, ay, diepte, hoogte) { return [ax + diepte * SCHUIN, ay - diepte - hoogte]; }
 
@@ -188,6 +190,18 @@
       for (let x = x0; x < x0 + lang - 6; x += 12) { g.fillStyle = (x - x0) % 24 ? WIT : ROOD; g.fillRect(x, y0 - hoog * 0.45, 12, 5 * s); }
       g.fillStyle = '#FF9A2E'; g.fillRect(x0 + lang * 0.5 - 3, y0 - hoog - d * 0.5 - 6, 6, 6);
       D.gloed(g, x0 + lang * 0.5, y0 - hoog - d * 0.5 - 3, 22, '#FF9A2E', 0.55);
+    }
+    // ---- zaklamp van een agent: een koele lichtbundel naar rechts
+    {
+      const c = CEL.zaklamp, x0 = c.ax, y0 = c.ay;
+      g.save(); g.beginPath(); g.moveTo(x0, y0 - 3); g.lineTo(x0 + 160, y0 - 32); g.lineTo(x0 + 160, y0 + 30); g.lineTo(x0, y0 + 3); g.closePath();
+      g.fillStyle = D.lin(g, x0, 0, x0 + 160, 0, ['rgba(220,235,255,0.42)', 'rgba(220,235,255,0)']); g.fill(); g.restore();
+      D.gloed(g, x0 + 2, y0, 12, '#DDEBFF', 0.8);
+    }
+    // ---- randlicht achter een agent: blauw schijnsel van een zwaailicht verderop, zodat hij loskomt van het donker
+    {
+      const c = CEL.rug;
+      g.save(); g.translate(c.ax, c.ay - 70); g.scale(0.6, 1); D.gloed(g, 0, 0, 80, '#4A7CFF', 0.45); g.restore();
     }
     // ---- knal: een ster als je iets raakt
     {
@@ -352,8 +366,11 @@
       for (let baan = 0; baan < 3; baan++) {
         for (const h of hind) if (h.soort === 'blok' && h.bezet.includes(baan)) cel(CEL.blok[baan], h.x - 30, BAAN_Y[baan]);
         for (const ag of agenten) if (ag.baan === baan) {
-          MG.decor.schaduw(g, ag.x, BAAN_Y[baan], 20 * BAAN_S[baan], 4, 0.4);
-          tekenAgent(g, 'rennen:' + ((Math.floor(s / PAS) + ag.fase) % 8), ag.x, BAAN_Y[baan], LENGTE * BAAN_S[baan]);
+          const zs = BAAN_S[baan];
+          g.globalAlpha = 0.75 + 0.25 * Math.sin(t / 110 + ag.fase); cel(CEL.rug, ag.x, BAAN_Y[baan]); g.globalAlpha = 1;
+          MG.decor.schaduw(g, ag.x, BAAN_Y[baan], 20 * zs, 4, 0.4);
+          tekenAgent(g, 'rennen:' + ((Math.floor(s / PAS) + ag.fase) % 8), ag.x, BAAN_Y[baan], LENGTE * zs);
+          cel(CEL.zaklamp, ag.x + 18 * zs, BAAN_Y[baan] - 0.62 * LENGTE * zs + Math.sin(s / PAS * 0.8 + ag.fase) * 3);
         }
         if (Math.round((baanY - BAAN_Y[0]) / (BAAN_Y[1] - BAAN_Y[0])) === baan && tk.persoon) {
           MG.decor.schaduw(g, xJij, baanY, 24 * baanS * (1 - hoog / (2 * M)), 4, 0.5);

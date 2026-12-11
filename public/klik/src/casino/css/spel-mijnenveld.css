@@ -1,0 +1,113 @@
+/* Mijnenveld (M4-S, ontwerp 07 v2 §2.5). Laag spellen.
+   Telefoon 390 px: regel van 40 px ("×1,95 · volgende ×2,53 · 72% veilig"), het bord van 358 px (kluisjes van ±64 px),
+   daaronder de keuze van het aantal bommen en de ladder met de volgende vijf stappen. Balk: inzet en Beginnen; in een
+   ronde Willekeurig en Uitbetalen. Computer: bord links, bommen en ladder rechts.
+   Alleen transform en opacity bewegen. */
+@layer spellen{
+.mv{--mv-goud:#F6D27A;position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-4) var(--s-3);
+  background:
+    radial-gradient(60% 42% at 50% 30%,rgb(255 205 120 / .16),transparent 70%),
+    radial-gradient(130% 90% at 50% 0%,#1D1A22 0%,#120E14 55%,#0A080B 100%);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;isolation:isolate}
+/* de lamp boven de tafel: een kap aan een snoer en de lichtkegel */
+.mv__zaal{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mv__zaal::before{content:"";position:absolute;inset:0 0 auto 50%;inline-size:2px;block-size:18px;translate:-50% 0;background:#3A3030}
+.mv__lamp{position:absolute;inset:16px auto auto 50%;inline-size:92px;block-size:18px;translate:-50% 0;border-radius:46px 46px 6px 6px;
+  background:linear-gradient(180deg,#5A4A2A,#2A2014);box-shadow:inset 0 -3px 0 #F6D27A,0 2px 0 rgb(0 0 0 / .4)}
+.mv__lamp::after{content:"";position:absolute;inset:100% 8% auto;block-size:340px;background:linear-gradient(180deg,rgb(255 214 140 / .13),transparent 80%);
+  clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+
+.mv__links,.mv__rechts{display:flex;flex-direction:column;align-items:center;gap:var(--s-2);inline-size:100%;max-inline-size:var(--mv-maat,358px)}
+.mv__regel{display:flex;align-items:center;justify-content:center;gap:6px;block-size:40px;margin:0;padding:0 14px;border-radius:var(--r-rond);
+  background:rgb(0 0 0 / .45);box-shadow:inset 0 0 0 1px rgb(246 210 122 / .22);font-size:var(--t-s);line-height:1;color:#D9D2C5;white-space:nowrap;
+  font-variant-numeric:tabular-nums;max-inline-size:100%;overflow:hidden}
+.mv__nu{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:var(--mv-goud)}
+
+/* het bord: canvas met daarover 25 knoppen op precies dezelfde plek */
+.mv__bord{position:relative;inline-size:var(--mv-maat,358px);block-size:var(--mv-maat,358px);flex:none;border-radius:calc(var(--mv-maat,358px) * .05);
+  box-shadow:8px 10px 0 rgb(0 0 0 / .42),14px 18px 0 rgb(0 0 0 / .16)}
+.mv__doek{display:block;border-radius:inherit}
+.mv__raster{position:absolute;inset:0;display:grid;padding:var(--mv-pad,12px);gap:var(--mv-gat,8px);grid-template:repeat(5,1fr) / repeat(5,1fr);touch-action:manipulation}
+.mv__vak{grid-area:var(--r) / var(--k);border:0;padding:0;border-radius:18%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mv__vak:hover:not(.is-open){background:rgb(255 236 190 / .08)}
+.mv__vak:focus-visible{outline:3px solid var(--mv-goud);outline-offset:2px}
+.mv__vak.is-open,.mv[data-fase="klaar"] .mv__vak{cursor:default}
+.mv.is-bezig .mv__vak{cursor:progress}
+
+/* uitslag over het bord */
+.mv__uitslag{position:absolute;inset:auto 10% 38%;display:grid;place-items:center;pointer-events:auto}
+.mv__kaart{display:grid;gap:2px;justify-items:center;text-align:center;padding:12px 22px 14px;border-radius:var(--r-l);background:rgb(14 10 12 / .9);
+  box-shadow:0 0 0 1px rgb(246 210 122 / .45),6px 8px 0 rgb(0 0 0 / .4);animation:mv-op var(--d-nadruk) var(--e-veer)}
+.mv__uitkop{margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:1.1;color:#F4EFE3;text-shadow:2px 2px 0 rgb(0 0 0 / .5)}
+.mv__uitsub{margin:0;font-size:var(--t-s);line-height:var(--l-s);color:#CFC6B4}
+.mv__kaart--winst .mv__uitkop{color:var(--mv-goud)}
+.mv__kaart--winst{box-shadow:0 0 0 2px #E9B949,0 0 0 6px rgb(233 185 73 / .18),6px 8px 0 rgb(0 0 0 / .4)}
+.mv__kaart--bom{box-shadow:0 0 0 1px rgb(242 120 90 / .55),6px 8px 0 rgb(0 0 0 / .4)}
+.mv__kaart--bom .mv__uitkop{color:#F2A08A}
+.mv__uitslag--bom .mv__kaart{animation-delay:.45s;animation-fill-mode:both}
+.mv__uitslag.is-stil .mv__kaart{animation:none}
+@keyframes mv-op{from{opacity:0;transform:translateY(10px) scale(.9)}}
+
+/* bommen kiezen */
+.mv__bommen{display:flex;align-items:center;gap:var(--s-2);inline-size:100%;margin:0;padding:0;border:0;min-inline-size:0}
+.mv__bommen legend{float:left;margin-inline-end:4px;font-size:var(--t-xs);font-weight:var(--g-half);color:#B8AFA0;text-transform:uppercase;letter-spacing:.06em}
+.mv__snel{display:flex;gap:4px;flex:1;min-inline-size:0}
+.mv__chip,.mv__stap{display:grid;place-items:center;min-inline-size:44px;block-size:44px;padding:0 6px;border-radius:var(--r-m);border:1px solid rgb(255 255 255 / .14);
+  background:linear-gradient(180deg,#2A2A31,#18171C);color:#E8E2D4;font-weight:var(--g-kop);font-size:var(--t-s);font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 0 #0A090B;transition:transform var(--d-druk) var(--e-std)}
+.mv__chip{flex:1;min-inline-size:0}
+.mv__chip[aria-pressed="true"]{background:linear-gradient(180deg,#6E1E22,#3C0E12);border-color:#E9B949;color:var(--mv-goud);box-shadow:0 3px 0 #200608,inset 0 0 0 1px rgb(246 210 122 / .35)}
+.mv__chip.is-druk,.mv__stap.is-druk{transform:translateY(2px);box-shadow:0 1px 0 #0A090B}
+.mv__chip:focus-visible,.mv__stap:focus-visible{outline:2px solid var(--mv-goud);outline-offset:2px}
+.mv__stel{display:flex;align-items:center;gap:2px}
+.mv__aantal{min-inline-size:28px;text-align:center;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:#F4EFE3}
+.mv__bommen:disabled{opacity:.45}
+
+/* ladder: de volgende vijf stappen */
+.mv__ladderblok{inline-size:100%}
+.mv__kop{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.mv__ladder{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mv__trede{display:grid;place-items:center;block-size:36px;border-radius:var(--r-s,8px);background:rgb(0 0 0 / .35);color:#A9A091;font-size:var(--t-xs);
+  font-weight:var(--g-half);font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06)}
+.mv__trede.is-gehaald{color:#7E9B8C}
+.mv__trede.is-nu{background:linear-gradient(180deg,#F6D27A,#C99434);color:#2A1A04;box-shadow:0 3px 0 #6E4A10}
+.mv__trede.is-volgende{color:#F4EFE3;box-shadow:inset 0 0 0 1px rgb(246 210 122 / .55)}
+
+/* balk */
+.mv-balk{display:flex;align-items:center;gap:var(--s-2);inline-size:100%}
+.mv-balk>*{flex:none}
+.mv-balk__inzet{display:flex;align-items:center;gap:2px;padding:2px;border-radius:var(--r-l);background:rgb(0 0 0 / .35);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+.mv-balk__inzet[hidden]{display:none}
+.mv-balk__stap{display:grid;place-items:center;inline-size:44px;block-size:52px;border:0;border-radius:var(--r-m);background:transparent;color:#F4EFE3;font-size:var(--t-xl);font-weight:var(--g-kop)}
+.mv-balk__stap:disabled{opacity:.3}
+.mv-balk__stap.is-druk{transform:scale(.92)}
+.mv-balk__stap:focus-visible{outline:2px solid var(--mv-goud);outline-offset:-2px}
+.mv-balk__bedrag{display:grid;justify-items:center;min-inline-size:64px;margin:0;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
+.mv-balk__bedrag b{font-size:var(--t-m);color:#F4EFE3}
+.mv-balk__knop{block-size:52px;padding:0 14px;border-radius:var(--r-l);border:1px solid rgb(255 255 255 / .16);background:linear-gradient(180deg,#2D2830,#1A161B);
+  color:#E8E2D4;font-weight:var(--g-half);box-shadow:0 3px 0 #08070A}
+.mv-balk__knop[hidden]{display:none}
+.mv-balk__knop.is-druk{transform:translateY(2px);box-shadow:0 1px 0 #08070A}
+.mv-balk__hoofd{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-block-size:56px;line-height:1.1}
+.mv-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
+.mv-balk__geld{font-size:var(--t-s);font-weight:var(--g-half)}
+.mv-balk__hoofd.is-uit:not(:disabled) .mv-balk__geld{font-size:var(--t-l);font-family:var(--f-kop);font-weight:var(--g-kop)}
+.mv-balk__ring{position:absolute;inset:-4px;border-radius:inherit;box-shadow:0 0 0 2px #F6D27A;opacity:0;pointer-events:none}
+.mv-balk__hoofd:disabled{opacity:.6}
+.mv.is-storing~*,.mv.is-storing .mv__raster{pointer-events:none}
+
+/* computer: bord links, keuzes rechts */
+@media (min-width:1024px){
+  .mv{flex-direction:row;justify-content:center;align-items:center;gap:var(--s-8,48px);padding:var(--s-6) var(--s-6)}
+  .mv__links{inline-size:auto;max-inline-size:none}
+  .mv__rechts{inline-size:300px;align-items:stretch;gap:var(--s-5,24px)}
+  .mv__bommen{flex-wrap:wrap}
+  .mv__bommen legend{float:none;inline-size:100%;margin-block-end:6px}
+  .mv__ladder{grid-template-columns:1fr;gap:6px}
+  .mv__kop{position:static;inline-size:auto;block-size:auto;clip-path:none;margin:0 0 8px;font-size:var(--t-xs);font-weight:var(--g-half);color:#B8AFA0;text-transform:uppercase;letter-spacing:.06em}
+  .mv__trede{block-size:44px;font-size:var(--t-m)}
+  .mv__ladder{display:flex;flex-direction:column-reverse}
+  .mv-balk{max-inline-size:640px;margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){.mv__kaart{animation:none}}
+}

@@ -179,8 +179,10 @@
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `700 17px ${K.fKop}`;
     const t = 'Druk als het gouden streepje onder de pijl staat';
-    g.fillStyle = 'rgba(4,7,9,0.72)'; pil(g, 8, 486, B - 16, 34, 17); g.fill();
-    g.fillStyle = K.tekst; g.font = `600 14px ${K.fTekst}`; g.fillText(t, B / 2, 503);
+    g.fillStyle = 'rgba(0,0,0,0.45)'; pil(g, 11, 49, B - 22, 34, 17); g.fill();
+    g.fillStyle = K.bgDiep; pil(g, 8, 46, B - 16, 34, 17); g.fill();
+    g.strokeStyle = K.messing; g.lineWidth = 2; pil(g, 9, 47, B - 18, 32, 16); g.stroke();
+    g.fillStyle = K.tekst; g.font = `600 14px ${K.fTekst}`; g.fillText(t, B / 2, 63);
   }
 
   function tekenPlaat(g, n) {
@@ -286,7 +288,7 @@
         g.globalAlpha = 0.3; g.beginPath(); g.moveTo(DEUR.x - DEUR.r + 4, DEUR.y + 110); g.lineTo(DEUR.x - DEUR.r + 26, DEUR.y + 100); g.lineTo(B, VLOER + 40); g.lineTo(0, VLOER + 60); g.closePath(); g.fill();
         g.globalAlpha = 1;
       }
-      g.drawImage(tk.laag('tekst'), 0, 470 * ls, B * ls, 60 * ls, 0, 470, B, 60);
+      g.drawImage(tk.laag('tekst'), 0, 40 * ls, B * ls, 46 * ls, 0, 40, B, 46);
       tekenCode(g, st);
       tekenKnopVak(g, spel, st, t, schok);
       // jij, links voor de deur

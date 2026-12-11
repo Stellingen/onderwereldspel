@@ -198,7 +198,8 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     await page.keyboard.press('ArrowRight');
     await page.waitForSelector('#auto-p-garage:not([hidden]) .garage__auto canvas');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'auto-t-garage');
-    assert.match(await tekst(page, '#auto-p-garage .garage__auto'), /Stadsauto.*Gestolen.*Waarde.*€ [\d.]+.*Heler.*€ [\d.]+/);
+    const kaarten = await page.evaluate(() => [...document.querySelectorAll('#auto-p-garage .garage__auto')].map(k => k.innerText.replace(/\s+/g, ' ')));
+    assert.ok(kaarten.some(k => /Stadsauto.*Gestolen.*Waarde.*€\s[\d.]+.*Heler.*€\s[\d.]+/.test(k)), kaarten.join(' | '));
     await page.click('#auto-t-verkopen');
     await page.waitForSelector('#auto-p-verkopen:not([hidden]) .verkoop-rij');
     const zwart0 = await page.evaluate(() => T.tegoed.zwart);

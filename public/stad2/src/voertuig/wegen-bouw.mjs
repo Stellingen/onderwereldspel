@@ -91,7 +91,9 @@ export function bouwWegen(bron, PROFIELEN) {
     const W = banden.reduce((s, b) => s + b.b, 0);
     let o = -W / 2;
     const L = lengte(v.lijn), t0 = terug(v.van, v), t1 = terug(v.naar, v);
-    if (L - t0 - t1 < 3) continue;
+    // korte stompjes naar een eindknoop of plein geven alleen opstoppingen bij het keren: weglaten
+    const eind = id => K.get(id).armen.length < 2 || K.get(id).soort === 'plein';
+    if (L - t0 - t1 < 3 || ((eind(v.van) || eind(v.naar)) && L - t0 - t1 < 14)) continue;
     const max = prof.brug ? 8.5 : v.profiel.startsWith('station') ? 13 : v.profiel === 'grachtkade-ams' ? 8.3 : 9.7;
     for (const b of banden) {
       const mid = o + b.b / 2; o += b.b;

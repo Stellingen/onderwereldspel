@@ -94,5 +94,11 @@
       "gedeeld/casino/roulette/v1.js",
       "public/klik/src/casino/spel-roulette.js"
     ]
+  },
+  "casino-mijnenveld": {
+    "js": [
+      "gedeeld/casino/mijnenveld/v1.js",
+      "public/klik/src/casino/spel-mijnenveld.js"
+    ]
   }
 }

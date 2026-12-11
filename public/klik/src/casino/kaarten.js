@@ -292,10 +292,26 @@
       o = o || {};
       if (geen()) { kt.remove(); return null; }
       const t = snel();
-      const a = houd(kt.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${o.dx || 120}px, ${o.dy || -260}px) rotate(18deg) scale(.8)`, opacity: 0 }],
-        { duration: 220 * t, delay: (o.na || 0) * t, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }));
+      const ry = kt.classList.contains('is-dicht') ? 180 : 0;
+      const a = houd(kt.animate([
+        { transform: `translate(0px, 0px) ${PERS}rotateY(${ry}deg) rotate(0deg) scale(1)`, opacity: 1 },
+        { transform: `translate(${o.dx || 140}px, ${o.dy || -240}px) ${PERS}rotateY(${ry}deg) rotate(24deg) scale(.8)`, opacity: 0 }],
+      { duration: 230 * t, delay: (o.na || 0) * t, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }));
       a.finished.catch(() => {}).then(() => kt.remove());
       return a;
+    }
+    // veeg: alle kaarten van de vorige hand gaan los van hun plek (absoluut op de tafel) en vliegen weg; de nieuwe hand
+    // kan meteen opgebouwd worden
+    function veeg(tafel, kts) {
+      if (!kts.length) return;
+      if (geen()) { for (const kt of kts) kt.remove(); return; }
+      const tr = tafel.getBoundingClientRect();
+      const plek = kts.map(kt => kt.getBoundingClientRect());
+      kts.forEach((kt, i) => {
+        kt.style.cssText = `position:absolute;left:${plek[i].left - tr.left}px;top:${plek[i].top - tr.top}px;margin:0;z-index:4`;
+        tafel.append(kt);
+        weg(kt, { na: i * 14, dx: tr.right - plek[i].right + 40, dy: -(plek[i].top - tr.top) - 80 });
+      });
     }
     // iets kleins laten oplichten of opkomen (uitslagbord, fiches)
     function op(el, o) {
@@ -307,7 +323,7 @@
     }
     function klaar() { for (const a of Array.from(lopend)) { try { a.finish(); } catch (e) { a.cancel(); } } }
     function stil() { return Promise.all(Array.from(lopend).map(a => a.finished.catch(() => {}))).then(() => (lopend.size ? stil() : undefined)); }
-    return { deel, draai, weg, op, klaar, stil, loopt: () => lopend.size > 0, snel, geen, tijd: ms => (geen() ? 0 : ms * snel()) };
+    return { deel, draai, weg, veeg, op, klaar, stil, loopt: () => lopend.size > 0, snel, geen, tijd: ms => (geen() ? 0 : ms * snel()) };
   }
 
   // ---------------------------------------------------------------- portretten aan tafel
@@ -368,7 +384,7 @@
   function fiche(c, o) {
     o = o || {};
     const n = Math.max(1, Math.min(4, o.stapel || 1 + (c >= 1000 ? 1 : 0) + (c >= 10000 ? 1 : 0)));
-    return OW.ruw(`<span class="kfiche" data-k="${ficheKleur(c)}" data-n="${n}"><b>${kortBedrag(c)}</b></span>`);
+    return `<span class="kfiche" data-k="${ficheKleur(c)}" data-n="${n}"><b>${kortBedrag(c)}</b></span>`;
   }
   function ladder(min, max) {
     const uit = [];

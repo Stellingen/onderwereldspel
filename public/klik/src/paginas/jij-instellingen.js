@@ -161,6 +161,7 @@
     return h`<div class="inst-kop">${ico('sleutel', 'ico ico--l')}<div><h2 class="kaart__titel" id="inst-account-t">${A.kop}</h2></div></div>
       <ul class="lijst" role="list">
         <li><a class="rij" href="/account"><span class="rij__icoon">${ico('jij')}</span><span class="rij__tekst"><span class="rij__titel">${A.link}</span><span class="rij__sub">${A.linkSub}</span></span>${ico('extern', 'ico rij__pijl')}</a></li>
+        <li><a class="rij" href="/melden?soort=bug&amp;plek=instellingen&amp;terug=/game/jij/instellingen"><span class="rij__icoon">${ico('let-op')}</span><span class="rij__tekst"><span class="rij__titel">Iets melden</span><span class="rij__sub">Een fout, een speler of een naam</span></span>${ico('extern', 'ico rij__pijl')}</a></li>
       </ul>
       <div class="inst-uit">
         <p class="kleur-2">${A.uitSub}</p>
