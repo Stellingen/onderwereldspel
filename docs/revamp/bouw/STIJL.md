@@ -56,3 +56,10 @@ Wat het wel moet zijn: de voordeur van een misdaadspel.
 
 De schil en pagina's volgen dezelfde sfeer: Nacht is de standaard, je personage staat groot en mooi in beeld waar dat kan,
 en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen lijsten.
+
+## Besluit eigenaar, 12 december: eerst het klikspel
+- Alle aandacht gaat nu naar het klikspel (met casino, personage en site), tot dat helemaal af is. De pixelstad ligt stil.
+- In het spel blijft de knop naar de stad staan. Wie erop klikt ziet een nette pagina: de stad is in aanbouw en opent op de datum uit `gedeeld/regels/lid.js` (constante `STAD_OPENT`, nu 25 december 2026). Geen toegang tot /stad2 voor spelers.
+- Op de website staat de pixelstad niet meer: geen tab, geen band, geen beeld, geen regel in de menukaart die hem als nu beschikbaar verkoopt. In de menukaart mag hoogstens staan dat de stad later opent voor leden.
+- Het personage blijft zoals het nu is. Geen nieuwe ontwerprondes meer; alleen fouten herstellen (gaten, lege miniaturen, haar door een hoed). De nadruk ligt op veel outfits met duidelijke voordelen en nadelen.
+- Het verhaal wordt niet aangeraakt en er gaat niets live zonder toestemming van de eigenaar.
