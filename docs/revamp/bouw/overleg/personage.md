@@ -184,3 +184,8 @@ Bestanden van mij: `public/klik/src/persoon/{persoon-beeld,persoon-sprites}.js`,
 gekruiste armen legt de lijst mouwen en handen van snitten achter de rug. De zakrand neemt de kleur van het jas- of broekstuk.
 Vel: `docs/revamp/bouw/beeld/persoon-4.png`. Voor haar/hoed: van achteren met een pet (Mo) zie je een kale huidvlek onder de pet;
 voor jas: de bomber en hoodie van Bram komen wit uit de catalogusvariant en lezen als kostuum.
+
+**11 dec, M3-08/M3-09 afgerond.** Pagina's, route, gegevens en tests staan erin (zie plan hierboven). Nog open bij anderen:
+klus.js moet `achtergrondVoorKlus` aanroepen (verzoek in klikspel-server.md), `gedeeld/bronnen.js` de soorten `uiterlijk` en
+`achtergrond`, `teksten/jij.js` twee links, `gedeeld/site/feiten.js` `aantal_kleding` 184 → 183, haar.js de capuchon. De
+startkleren per achtergrond (`A.vind(id).start`, vier stukken zonder effect) zet ik niet in de kast: dat is aan M3-07.

@@ -60,9 +60,9 @@
     const zacht = fig !== 'm' ? 1 : 0;
     G.zacht = zacht;
     G.kinY = 24.8 + lang * (zacht ? 1.1 : 1.9) + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? (zacht ? 0.5 : 1.2) : 0) + (ld >= 3 ? (zacht ? 0.2 : 0.8) : 0);
-    G.oy = 0.5 + lang * 1.4 + (g.vorm === 'rond' ? 0.6 : 0);
+    G.oy = 0.5 + lang * (zacht ? 0.9 : 1.4) + (g.vorm === 'rond' ? 0.6 : 0);
     G.oa = { dicht: 5.7, gewoon: 7.3, wijd: 8.9 }[g.oogAfstand];
-    G.ny = G.oy + 10.6 + lang * 0.9 + ({ lang: 2.8, stomp: -1.5, haak: 0.6, smal: 0.3 }[g.neus] || 0) + (ld >= 3 ? 0.4 : 0);
+    G.ny = G.oy + 10.6 + lang * (zacht ? 0.4 : 0.9) + ({ lang: zacht ? 2 : 2.8, stomp: -1.5, haak: 0.6, smal: 0.3 }[g.neus] || 0) + (ld >= 3 ? 0.4 : 0);
     G.nb = { recht: 3.1, breed: 4.9, smal: 2.1, haak: 3.2, stomp: 3.9, lang: 2.8 }[g.neus];
     G.my = Math.min(G.ny + 5.4 + lang * 0.4, G.kinY - 6.4);
     G.mw = { gewoon: 5.0, breed: 6.9, smal: 3.6, scheef: 5.2, klein: 4.1 }[g.mond];
@@ -212,7 +212,7 @@
     const pierc = km.filter((x) => x.soort === 'piercing' && (x.plek === 'oorlel' || x.plek === 'helix' || x.plek === 'beide-oren'));
     for (const sg of [-1, 1]) {
       const kx = sg > 0 ? 1 - G.dx * 0.09 : 1, x = sg * (G.B - 0.9), s = s0 * kx;
-      const top = G.by + 1.6 - (s0 - 1) * 3, bot = G.ny + 1.6 + (s0 - 1) * 3, h = bot - top;
+      const top = G.by + 1.6 - (s0 - 1) * 3, bot = Math.min(G.ny, G.oy + 11.6) + 1.6 + (s0 - 1) * 3, h = bot - top;   // een lange neus rekt het oor niet mee
       const X = (u) => x + sg * u * s;
       const o = [[x, top + 1], [X(2.6 + uit * 0.5), top - 0.9], [X(4.6 + uit), top + 1.4], [X(5 + uit), top + h * 0.38], [X(4 + uit * 0.85), top + h * 0.7],
         [X(2.6 + uit * 0.6), bot - 0.4], [X(1.1), bot + 0.6], [x - sg * 0.6, bot - 1.2]];

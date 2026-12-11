@@ -255,7 +255,7 @@
     if (c.laag || !punten0.length) return;
     let d = '';
     // een boogje dat uit de rand komt, opzij buigt en terugvalt (zoals een los haar), geen sprietje recht omhoog
-    for (const [x, y, dx, dy] of punten0) d += pad(c.H).M(x - dx * 0.5, y + 0.6).Q(x + dx * 0.6, y + Math.min(dy, 0) - 0.9, x + dx * 1.3, y + Math.max(dy, 0) + 0.8).d;
+    for (const [x, y, dx, dy] of punten0) d += pad(c.H).M(x - dx * 0.5, y + 1.6).Q(x + dx * 0.6, y + Math.min(dy, 0) - 0.9, x + dx * 1.3, y + Math.max(dy, 0) + 0.8).d;
     c.V.lijn(laag, d, kl || c.ht.b, c.hoog ? 0.4 : 0.5, 0.85, null, c.hoog ? { px: 0.9 } : null);
   }
 
@@ -488,10 +488,10 @@
     const { B, tex, ht, sk, V, vol } = c;
     const bob = soort === 'bob', lang = soort === 'lang';
     const k = tex === 'kroes' ? 2 : tex === 'krullend' ? 1 : 0;
-    const tot = bob ? 17 : lang ? 50 : 26;
+    const tot = bob ? Math.max(17, (c.G.ny || 0) + 4) : lang ? 50 : 26;
     // bob: volume bovenop en bij de wangen, de punten krullen naar binnen (ronde 4: geen platte kap)
     const br = 3.8 * vol + k * 1.6 + (bob && !k ? 1.3 : 0);
-    const onderBr = br + (k ? k * 2.6 + (lang ? 3 : 1.5) : bob ? 1.2 : -0.6);
+    const onderBr = br + (k ? k * 2.6 + (lang ? 3 : 1.5) : bob ? -0.8 : -0.6);
     const glad0 = GLANST(tex);
     // donkere onderlaag: de achterlaag in een diepere tint, zodat de lokken ervoor loskomen
     const ondT = glad0 ? tonenHaar({ b: mix(ht.b, ht.d, 0.5) }) : ht;
@@ -512,16 +512,18 @@
     /* voorlaag: bovenop met scheiding, lokken langs het gezicht tot (bijna) de onderkant */
     const vTot = bob ? tot - 0.5 : lang ? 30 : tot - 3;
     const vBr = br * 0.9;
-    const buitenR = [[part, -27.6 - br * 0.55], [B * 0.62 + vBr * 0.6, -24.6 - vBr * 0.4], [B + vBr * 0.85, -13], [B + vBr * 0.95, 0], [B + (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4]];
-    const buitenL = [[-B - (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4], [-B - vBr * 0.95, 0], [-B - vBr * 0.85, -13], [-B * 0.62 - vBr * 0.6, -24.6 - vBr * 0.4], [part, -27.6 - br * 0.55]];
+    // bob glad: bol bij de wang en naar binnen bij de punten (geen A-lijn als een helm); anders zoals voorheen
+    const bobG = bob && !k, uitR = bobG ? vBr * 0.72 : bob ? onderBr * 0.95 : vBr * 0.8 + k;
+    const buitenR = [[part, -27.6 - br * 0.55], [B * 0.62 + vBr * 0.6, -24.6 - vBr * 0.4], [B + vBr * 0.85, -13], [B + vBr * (bobG ? 1.05 : 0.95), bobG ? 3 : 0], [B + uitR, vTot - 4]];
+    const buitenL = [[-B - uitR - (bobG ? 0.5 : 0), vTot - 4], [-B - vBr * (bobG ? 1.05 : 0.95), bobG ? 2 : 0], [-B - vBr * 0.85, -13], [-B * 0.62 - vBr * 0.6, -24.6 - vBr * 0.4], [part, -27.6 - br * 0.55]];
     // binnenrand: over de slapen en langs de wangen; bij de bob een schuine pony naar rechts
     // binnenrand onderaan langs het gezicht (ronde 4): geen spleet tussen haar en wang waar het oor doorheen piept
     const om = c.G.om || { wang: B - 0.6, jx: B - 3 };
     const binnen = bob
       ? [[Math.max(om.jx + 1, B - 2.4), vTot], [om.wang + 0.2, 7], [B - 1.4, -2], [B - 2, -8.6], [B * 0.62, -11], [B * 0.2, -12.6], [part + 2.6, -14.8], [part, -15.6], [-B * 0.62, -13.6], [-B + 1.6, -7], [-om.wang - 0.2, 5], [-Math.max(om.jx + 1, B - 2.4) - 0.6, vTot]]
       : [[B - 0.2 + (k ? 1 : 0), vTot], [om.wang + 0.2, 8], [B - 1.6, -3], [B - 2.6, -10.4], [B * 0.5, -14], [part + 1.4, -16], [part - 1.4, -16], [-B * 0.5, -14.2], [-B + 2.6, -10.4], [-B + 1.6, -3], [-om.wang - 0.2, 8], [-B + 0.2 - (k ? 1 : 0), vTot]];
-    const eindR = punten(B + (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, B + 0.4, vTot, bob ? 3 : 3, bob ? 1.6 : 2.8, c.zaad + 11, tex);
-    const eindL = punten(-B - 0.4, vTot, -B - (bob ? onderBr * 0.95 : vBr * 0.8 + k), vTot - 4, bob ? 3 : 3, bob ? 1.6 : 2.8, c.zaad + 13, tex);
+    const eindR = punten(B + uitR, vTot - 4, B + 0.4, vTot, bobG ? 2 : 3, bobG ? 0.8 : bob ? 1.6 : 2.8, c.zaad + 11, tex);
+    const eindL = punten(-B - 0.4, vTot, -B - uitR - (bobG ? 0.5 : 0), vTot - 4, bobG ? 2 : 3, bobG ? 0.8 : bob ? 1.6 : 2.8, c.zaad + 13, tex);
     const bR = rafel(buitenR, rTex, c.zaad + 1, rSc), bL = rafel(buitenL, rTex, c.zaad + 2, rSc);
     // vorm: rechter buitenrand, rechter punten, binnenrand (zonder lijn), linker punten, linker buitenrand
     const d = c.gl(bR.concat(eindR.slice(1), binnen.slice(1, -1), eindL, bL.slice(1)), true, 0.85);
@@ -849,7 +851,7 @@
       // halfdoorzichtig in het knippad van het gezicht: de vorm van wang en kaak (huidschaduw) blijft zichtbaar, met echte
       // stoppels erin; over de kaaklijn steken haartjes, zodat de omtrek van het gezicht niet als een rand door de baard loopt
       const kk = L._hulp.L_van(bk.b) > 0.5 ? mix(bk.s, bk.d, 0.25) : bk.b;          // blond: in de schaduwtint, anders verdwijnt hij in de huid
-      const kern = [F(vormE(1.6), kk, c.laag ? 0 : 0.14), F(vormE(0.7), kk, c.laag ? 0 : 0.2), F(vormE(0), kk, c.laag ? 0.72 : 0.5), F(vormE(-0.9), bk.d, c.laag ? 0 : 0.16)].concat(inn.filter(Boolean));
+      const kern = [F(vormE(1.6), kk, c.laag ? 0 : 0.14), F(vormE(0.7), kk, c.laag ? 0 : 0.2), F(vormE(0), kk, (c.laag ? 0.72 : 0.5) + (sk.L < 50 ? 0.22 : 0)), F(vormE(-0.9), bk.d, c.laag ? 0 : 0.16)].concat(inn.filter(Boolean));
       if (c.mid) {
         // stoppels: korrel als bij stoppels-zwaar, maar dichter
         let dd = ''; const n = c.hoog ? 260 : 130;

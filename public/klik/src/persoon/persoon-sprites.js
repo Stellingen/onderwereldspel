@@ -139,7 +139,7 @@
     grijpen: { kant: 'zij', b: [{ houding: 'sp-grijpen', fase: 0, kop: -6 }, { houding: 'sp-grijpen', fase: 1, kop: -4 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
     springen: { kant: 'zij', b: [{ houding: 'sp-springen', fase: 0, kop: -6 }, { houding: 'sp-springen', fase: 1, kop: 4 }], cel: { w: 0.72, h: 1.4, ax: 0.5 } },
     vallen: { kant: 'zij', b: [{ houding: 'sp-vallen', fase: 0, draai: 14, kop: 8 }, { houding: 'sp-vallen', fase: 1, draai: 38, kop: 14 },
-      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 86, kop: 10 }], cel: { w: 1.46, h: 1.12, ax: 0.24 } },
+      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 86, kop: 10 }], cel: { w: 1.6, h: 1.12, ax: 0.22 } },
     juichen: { kant: 'voor', b: [{ houding: 'sp-juichen' }, { houding: 'sp-juichen2', op: 16 }], cel: { w: 0.8, h: 1.42, ax: 0.5 } },
     balen: { kant: 'voor', b: [{ houding: 'sp-balen' }, { houding: 'sp-balen2' }], cel: STAAND },
   };
@@ -208,7 +208,7 @@
     if (opp < 26 || !k.s) {
       g.fillStyle = k.b; g.fill(p);
     } else {
-      const sx = Math.max(it.sx || 0, 1.7 * px), sy = Math.max(it.sy || 0, 0.7 * px);
+      const sx = Math.max((it.sx || 0) * 1.4, 2 * px), sy = Math.max((it.sy || 0) * 1.4, 0.9 * px);
       const rw = it.rw > 0 ? Math.max(it.rw, 0.9 * px) : 0, hx = Math.max(it.hx || 0, 0.9 * px), hy = Math.max(it.hy || 0, 0.8 * px);
       g.save(); g.clip(p);
       if (rw) { g.fillStyle = k.r || k.h; g.fill(p); g.translate(-rw, -rw * 0.2); g.fillStyle = k.s; g.fill(p); g.translate(rw, rw * 0.2); }

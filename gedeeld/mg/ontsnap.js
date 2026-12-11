@@ -29,8 +29,8 @@
   'use strict';
 
   var SPELING = 400;
-  // de schuilplekken van cel tot muur (het beeld tekent ze in deze volgorde); de eerste is je celdeur
-  var PLEKKEN = ['cel', 'pilaar', 'kar', 'trap', 'kast', 'container', 'ton', 'muur'];
+  // de schuilplekken tussen je cel (plek 0) en de buitendeur (plek N); het beeld tekent ze in deze volgorde
+  var PLEKKEN = ['kar', 'kratten', 'ton', 'kast', 'trolley', 'kratten', 'ton'];
 
   function maak(ctx) {
     var st = ctx.st;

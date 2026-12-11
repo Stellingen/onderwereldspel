@@ -91,7 +91,7 @@
     sym(i) { return this.vast.has(i) ? this.vast.get(i) : this.vul(i); }
     start(k, T) {
       if (this.fase !== 'rust') return;
-      this.fase = 'draait'; this.t0 = k; this.p0 = this.p; this.vmax = T.v; this.A = 140;
+      this.fase = 'draait'; this.t0 = k; this.p0 = this.p; this.vmax = T.v; this.A = 140; this.pT = null;
       // houd alleen het venster van nu vast; wat erboven komt is vulling
       for (const i of Array.from(this.vast.keys())) if (i < this.p0 || i >= this.p0 + this.n) this.vast.delete(i);
     }
@@ -315,14 +315,14 @@
       <div class="slot__strook">
         <p class="slot__info" data-info>Kies je inzet en druk op Draai.</p>
         <p class="slot__winst" data-winstvak><span>Winst</span> <b class="getal" data-winst>${bedrag(0)}</b></p>
+        <div class="slot__hud" data-hud hidden>
+          <p class="slot__teller"><b data-teller></b><span data-extra></span></p>
+          <p class="slot__winst slot__bonustotaal"><span>Bonus</span> <b class="getal" data-bonus></b></p>
+          <button type="button" class="slot__eind" data-sl="eind">Naar het eind</button>
+        </div>
       </div>
       <div class="slot__kast" data-kast>
         <canvas class="slot__doek" data-doek aria-label="${spec.naam}: de rollen" role="img"></canvas>
-        <div class="slot__hud" data-hud hidden>
-          <p class="slot__teller" data-teller></p><p class="slot__extra" data-extra></p>
-          <p class="slot__bonustotaal"><span>Bonus</span> <b class="getal" data-bonus></b></p>
-          <button type="button" class="slot__eind" data-sl="eind">Naar het eind</button>
-        </div>
         <div class="slot__banner" data-banner hidden><p class="slot__bkop" data-bkop></p><p class="slot__bbedrag getal" data-bbedrag></p><p class="slot__bsub" data-bsub></p></div>
       </div>
       <p class="slot__lijnen" data-lijnen aria-hidden="true"></p>
@@ -759,13 +759,20 @@
       let c = BAK.get(sleutel);
       if (!c) {
         c = spel.bak(brd);
+        c.basis = C.bord.nieuwDoek(brd.basis.width, brd.basis.height);
+        c.basis.getContext('2d').drawImage(brd.basis, 0, 0);
         // deeltjes: kleine sprites van het spel zelf
         const m = Math.round(maat.breed / 14);
         c.deeltjes = [];
         for (let i = 0; i < 4; i++) { const d = brd.doek(m, m); spel.deeltje(d.ctx, i, m); c.deeltjes.push(d.doek); }
         c.deeltjes.maat = m;
         BAK.set(sleutel, c);
-      } else if (spel.neem) spel.neem(c);
+      } else {
+        const bc = brd.basis.getContext('2d');
+        bc.setTransform(1, 0, 0, 1, 0, 0);
+        bc.drawImage(c.basis, 0, 0);
+        if (spel.neem) spel.neem(c);
+      }
       deeltjeDoeken.length = 0;
       for (const d of c.deeltjes) deeltjeDoeken.push(d);
       deeltjeDoeken.maat = c.deeltjes.maat;

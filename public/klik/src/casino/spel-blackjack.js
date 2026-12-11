@@ -49,17 +49,16 @@
         </div>
         <div class="kschoen" data-schoen aria-hidden="true"></div>
         <div class="khand khand--bank" data-bank role="group" aria-label="Kaarten van de bank"></div>
-        <svg class="klaken" viewBox="0 0 360 74" aria-hidden="true"><path id="bj-boog" d="M18 18 Q180 92 342 18" fill="none"/>
+        <svg class="klaken" viewBox="0 0 360 84" aria-hidden="true"><path id="bj-boog" d="M14 12 Q180 90 346 12" fill="none"/>
           <text><textPath href="#bj-boog" startOffset="50%" text-anchor="middle">BLACKJACK BETAALT 3 TEGEN 2</textPath></text>
-          <text class="klaken__klein" y="62" x="180" text-anchor="middle">6 kaartspellen · elke hand geschud · bank staat op 17</text></svg>
+          <text class="klaken__klein" y="78" x="180" text-anchor="middle">6 kaartspellen · elke hand geschud · bank staat op 17</text></svg>
         <div class="bj__handen" data-handen></div>
         <div class="kuit" data-uit hidden aria-hidden="true"></div>
         <div class="kjij">
           <canvas class="kport" data-jijport aria-hidden="true"></canvas>
-          <div class="kjij__inzet" data-stapel></div>
+          <span class="kjij__naam">Jij</span>
         </div>
         <div class="kpillen">
-          <button type="button" class="kpil" data-bj="bij" aria-expanded="false" aria-controls="bj-bij">Bijzetten<span data-bijsom></span></button>
           <button type="button" class="kpil" data-bj="tip" aria-pressed="false">Spiekbriefje</button>
           <button type="button" class="kpil" data-bj="snel" aria-pressed="false">Snel delen</button>
         </div>
@@ -70,6 +69,9 @@
           <div class="kstap"><button type="button" class="kstap__k" data-bj="pp-" aria-label="Perfect Pairs lager">−</button><b class="getal" data-pp></b><button type="button" class="kstap__k" data-bj="pp+" aria-label="Perfect Pairs hoger">+</button></div></div>
         <div class="bj__bijrij"><span class="bj__bijnaam">21+3<small>jouw twee kaarten en de open kaart van de bank: 5 tot 100 tegen 1</small></span>
           <div class="kstap"><button type="button" class="kstap__k" data-bj="t-" aria-label="21+3 lager">−</button><b class="getal" data-t213></b><button type="button" class="kstap__k" data-bj="t+" aria-label="21+3 hoger">+</button></div></div>
+      </div>
+      <div class="bj__voor">
+        <button type="button" class="kkeus bj__bijknop" data-bj="bij" aria-expanded="false" aria-controls="bj-bij"><b>Bijzetten</b><small data-bijsom></small></button>
       </div>
       <div class="bj__keuzes" data-keuzes>
         <button type="button" class="kkeus" data-bj="dubbel"><b>Dubbel</b><small data-r="dubbel"></small></button>
@@ -94,7 +96,7 @@
     const qb = s => schil.balk.querySelector(s);
     const el = {
       spel: q('.bj'), tafel: q('[data-tafel]'), bank: q('[data-bank]'), banktot: q('[data-banktot]'), schoen: q('[data-schoen]'),
-      handen: q('[data-handen]'), uit: q('[data-uit]'), zin: q('[data-zin]'), stapel: q('[data-stapel]'), keuzes: q('[data-keuzes]'),
+      handen: q('[data-handen]'), uit: q('[data-uit]'), zin: q('[data-zin]'), keuzes: q('[data-keuzes]'),
       bij: q('[data-bijpaneel]'), pp: q('[data-pp]'), t213: q('[data-t213]'), bijsom: q('[data-bijsom]'),
       balk: qb('.bj-balk'), inzet: qb('[data-inzet]'), delen: qb('[data-bj="delen"]'), delenBedrag: qb('[data-delenbedrag]'),
       kaart: qb('[data-bj="kaart"]'), pas: qb('[data-bj="pas"]'),
@@ -121,12 +123,12 @@
       el.inzet.textContent = geld(inzet);
       el.pp.textContent = pp ? geld(pp) : 'uit';
       el.t213.textContent = t213 ? geld(t213) : 'uit';
-      el.bijsom.textContent = pp + t213 ? ' · ' + geld(pp + t213) : '';
+      el.bijsom.textContent = 'Perfect Pairs ' + (pp ? geld(pp) : 'uit') + ' · 21+3 ' + (t213 ? geld(t213) : 'uit');
       el.delenBedrag.textContent = geld(inzet + pp + t213);
       const g = grenzen();
       qb('[data-bj="min"]').disabled = inzet <= g.min;
       qb('[data-bj="plus"]').disabled = inzet >= g.max;
-      if (fase === 'inzet' || fase === 'uitslag') el.stapel.innerHTML = K.fiche(inzet);
+      if (!beeld.handen.length) el.handen.innerHTML = `<div class="kvak"><span class="kvak__t">Inzet</span>${K.fiche(inzet)}</div>`;
     }
     function veranderInzet(r) {
       if (fase !== 'inzet' && fase !== 'uitslag') return;
@@ -271,7 +273,6 @@
       el.banktot.hidden = !z.dealer.length;
       el.banktot.textContent = z.status === 'open' ? String(z.dealerTotaal) : totTekst(z.dealerTotaal, false);
       el.banktot.classList.toggle('is-over', z.dealerTotaal > 21);
-      el.stapel.innerHTML = z.status === 'open' ? '' : (K.fiche(inzet));
     }
 
     // ---------------------------------------------------------------- knoppen en hints
@@ -323,7 +324,6 @@
       veegWeg();
       zetFase('delen');
       tekst('De kaarten worden gedeeld.');
-      el.stapel.innerHTML = '';
       schil.toonSaldo(schil.saldo() - totaal);
       schil.geluid.speel('fiche');
       const hb = nieuweHand(0);
@@ -420,7 +420,6 @@
       tekst(K.kopVan(r) + '. Kies je inzet en druk op Delen.');
       if (!hervat) schil.feest(r, null);
       schil.klaar(r, `Jij ${ik}, bank ${bank}. ` + K.zinVan(r));
-      el.stapel.innerHTML = (K.fiche(inzet));
       tekenInzet();
     }
 

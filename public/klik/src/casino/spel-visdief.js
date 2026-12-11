@@ -453,7 +453,7 @@
       s.basis.r.forEach((c, i) => { if (c === BOEI) boeien.add(i); });
       B.markeer = { cellen: boeien, stijl: 'feest' };
       api.klank('bonus');
-      await api.banner({ kop: `${s.bonus.stappen.length && startSpins(s.basis.boeien)} gratis spins`, sub: `${s.basis.boeien} boeien. Elke visdief pakt alle vissen.`, soort: 'bonus', ms: 2000 * Math.max(0.6, T.f) }, F);
+      await api.banner({ kop: `${startSpins(s.basis.boeien)} gratis spins`, sub: `${s.basis.boeien} boeien. Elke visdief pakt alle vissen.`, soort: 'bonus', ms: 2000 * Math.max(0.6, T.f) }, F);
       B.markeer = null;
       bonusModus = true;
       let bonusH = 0, ronde = 1, over = startSpins(s.basis.boeien);

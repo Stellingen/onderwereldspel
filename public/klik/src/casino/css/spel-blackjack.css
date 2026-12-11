@@ -26,7 +26,11 @@
 .bj__bijrij .kstap b{min-inline-size:64px;text-align:center;color:#F6D27A}
 
 .bj__keuzes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
-.bj:not([data-fase="keuze"]) .bj__keuzes{visibility:hidden}
+.bj__voor{display:grid}
+.bj[data-fase="keuze"] .bj__voor,.bj:not([data-fase="keuze"]) .bj__keuzes{display:none}
+.bj[data-fase="delen"] .bj__voor,.bj[data-fase="bank"] .bj__voor{visibility:hidden}
+.bj__bijknop{flex-direction:row;gap:10px}
+.bj__bijknop small{font-size:var(--t-xs)}
 
 @media (width >= 1024px){
   .bj .khand{min-block-size:100px}

@@ -107,5 +107,12 @@
       "public/klik/src/casino/kaarten.js",
       "public/klik/src/casino/spel-blackjack.js"
     ]
+  },
+  "casino-visdief": {
+    "js": [
+      "gedeeld/casino/visdief/v1.js",
+      "public/klik/src/casino/spel-slot.js",
+      "public/klik/src/casino/spel-visdief.js"
+    ]
   }
 }

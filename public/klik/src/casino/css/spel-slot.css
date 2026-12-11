@@ -1,0 +1,100 @@
+/* Slots: wat Suikerbaron, Gouden Draak en Visdief delen (M4-S, ontwerp 07 v2 §2.1 tot §2.3 en §10). Laag spellen.
+   Telefoon: strook (info en winst) boven, de kast (één canvas) in het midden op een getekende achtergrond, regel met de
+   lijnen eronder; balk van 72 px: snelheid, −, Draai, +, Automatisch, ⋯. Computer: hetzelfde, groter, in het midden.
+   Alleen transform en opacity bewegen. */
+@layer spellen{
+/* beeld: de kleuren van de kast en de winst horen bij het spel en blijven gelijk in Nacht en Dag */
+.slot{--scene:none;--slot-licht:#F6D27A;--slot-vlak:rgb(8 6 12 / .72);--slot-rand:rgb(233 185 73 / .38);
+  position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-2) var(--s-3);
+  background:var(--scene) center 42% / cover no-repeat,#0B0910;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  overflow:hidden;touch-action:manipulation}
+
+/* strook boven de kast */
+.slot__strook{position:relative;inline-size:min(100%,var(--kb,360px));min-block-size:48px;display:flex;align-items:center;justify-content:space-between;
+  gap:var(--s-3);padding:6px 14px;border-radius:14px;background:var(--slot-vlak);box-shadow:inset 0 0 0 1px var(--slot-rand),4px 5px 0 rgb(0 0 0 / .35)}
+.slot__info{min-inline-size:0;font-size:var(--t-s);line-height:var(--l-s);color:#ECE6D8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot__winst{flex:none;display:grid;justify-items:end;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
+.slot__winst b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:#F4EFE3;font-variant-numeric:tabular-nums}
+.slot__winst.is-feest b{color:var(--slot-licht);animation:sl-tik var(--d-nadruk) var(--e-veer)}
+.slot__winst.is-grijs b{color:#C9C2B4}
+.slot__hud{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s-2);padding:4px 6px 4px 14px;
+  border-radius:inherit;background:linear-gradient(90deg,rgb(14 40 60 / .96),rgb(10 10 18 / .96));box-shadow:inset 0 0 0 1px var(--slot-licht)}
+.slot__hud[hidden]{display:none}
+.slot__teller{display:grid;min-inline-size:0;line-height:1.2}
+.slot__teller b{font-family:var(--f-kop);font-size:var(--t-m);color:var(--slot-licht);white-space:nowrap}
+.slot__teller span{font-size:var(--t-xs);color:#DCE7EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot__eind{min-block-size:44px;min-inline-size:44px;padding:0 10px;border-radius:12px;border:1px solid var(--slot-rand);background:rgb(255 255 255 / .06);
+  color:#F4EFE3;font:inherit;font-size:var(--t-xs);font-weight:var(--g-half);line-height:1.1;max-inline-size:84px}
+.slot__eind.is-druk{transform:scale(.95)}
+
+/* de kast */
+.slot__kast{position:relative;flex:none;inline-size:var(--kb,360px);block-size:var(--kh,320px);margin-block:auto}
+.slot__doek{display:block;border-radius:16px;box-shadow:0 0 0 2px rgb(0 0 0 / .55),8px 10px 0 rgb(0 0 0 / .32),14px 17px 0 rgb(0 0 0 / .14)}
+.slot__lijnen{inline-size:min(100%,var(--kb,360px));min-block-size:calc(2 * var(--l-xs));margin:0;font-size:var(--t-xs);line-height:var(--l-xs);
+  color:#E8E2D4;text-align:center;text-shadow:0 1px 0 #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* banner: bonus, grote winst; tik = weg */
+.slot__banner{position:absolute;inset-inline:8%;inset-block-start:50%;display:grid;justify-items:center;gap:2px;padding:16px 18px 14px;text-align:center;
+  border-radius:18px;background:rgb(10 8 14 / .9);box-shadow:0 0 0 2px var(--slot-licht),0 0 0 5px rgb(0 0 0 / .5),7px 9px 0 5px rgb(0 0 0 / .3);
+  transform:translateY(-50%);animation:sl-banner var(--d-nadruk) var(--e-veer);pointer-events:none}
+.slot__banner[hidden]{display:none}
+.slot__bkop{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);color:var(--slot-licht);text-shadow:2px 2px 0 #000}
+.slot__bbedrag{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:#FFF6EA;text-shadow:3px 3px 0 #000}
+.slot__bbedrag[hidden],.slot__bsub[hidden]{display:none}
+.slot__bsub{font-size:var(--t-s);line-height:var(--l-s);color:#DCD3C2}
+.slot__banner--bonus{background:linear-gradient(180deg,rgb(16 52 78 / .95),rgb(8 18 32 / .95))}
+.slot__banner--groot .slot__bkop,.slot__banner--mega .slot__bkop,.slot__banner--enorm .slot__bkop{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.slot__banner--mega,.slot__banner--enorm{background:linear-gradient(180deg,rgb(70 10 30 / .95),rgb(20 4 12 / .95))}
+.slot__banner--enorm .slot__bbedrag{font-size:calc(var(--t-2xl) * 1.3)}
+.slot__banner--grijs{box-shadow:0 0 0 2px #8C857A,0 0 0 5px rgb(0 0 0 / .5)}
+.slot__banner--grijs .slot__bkop{color:#E0DACD}
+.slot__banner--grijs .slot__bbedrag{color:#E0DACD;font-size:var(--t-xl)}
+.slot.is-uitslag .slot__banner{pointer-events:auto}
+@keyframes sl-banner{from{opacity:0;transform:translateY(-50%) scale(.86)}}
+@keyframes sl-tik{50%{transform:scale(1.12)}}
+
+/* de balk */
+.sl-balk{display:flex;align-items:center;justify-content:center;gap:8px;inline-size:100%}
+.sl-balk__knop{flex:none;display:grid;place-items:center;inline-size:44px;block-size:44px;padding:0;border-radius:50%;border:1px solid var(--slot-rand,rgb(233 185 73 / .38));
+  background:radial-gradient(circle at 35% 30%,#3A1C26,#1C0D12);color:#F4EFE3;font:inherit;font-size:var(--t-xs);font-weight:var(--g-half);
+  box-shadow:2px 3px 0 rgb(0 0 0 / .45);transition:transform var(--d-druk) var(--e-std)}
+.sl-balk__knop:disabled{opacity:.4}
+.sl-balk__knop.is-druk{transform:scale(.92)}
+.sl-balk__knop:focus-visible,.sl-balk__draai:focus-visible,.slot__eind:focus-visible{outline:3px solid #F6D27A;outline-offset:3px}
+.sl-balk__snel{grid-template-rows:auto auto;align-content:center;gap:0;line-height:1}
+.sl-balk__snel .ico{inline-size:16px;block-size:16px}
+.sl-balk__auto{border-radius:22px;inline-size:auto;min-inline-size:52px;padding:0 10px}
+.sl-balk__auto.is-aan{background:#F6D27A;color:#2A1A05;border-color:#F6D27A}
+.sl-balk__draai{flex:0 1 128px;min-inline-size:96px;block-size:58px;display:grid;place-content:center;gap:0;padding:0 12px;border:0;border-radius:29px;
+  background:linear-gradient(180deg,#FBE29A,#E9B949 55%,#C9922B);color:#2A1A05;font:inherit;
+  box-shadow:inset 0 -4px 0 #8A5F10,inset 0 2px 0 rgb(255 255 255 / .55),3px 5px 0 rgb(0 0 0 / .45);transition:transform var(--d-druk) var(--e-std)}
+.sl-balk__draai.is-druk{transform:scale(.95)}
+.sl-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:1.1}
+.sl-balk__inzet{font-size:var(--t-s);font-weight:var(--g-half);line-height:1.1}
+.slot[data-fase="speelt"]~* .sl-balk__draai,.cspel.is-bezig .sl-balk__draai{background:linear-gradient(180deg,#F4EFE3,#CFC6B2)}
+
+/* vensters: automatisch spelen, bonus kopen, uitbetaaltabel */
+.sl-auto{display:grid;gap:var(--s-4)}
+.sl-auto fieldset{border:0;padding:0;margin:0;display:grid;gap:var(--s-2)}
+.sl-auto legend{font-weight:var(--g-half);font-size:var(--t-s);padding:0;margin-block-end:var(--s-2)}
+.sl-auto .schakel{display:flex;gap:6px}
+.sl-auto .schakel--stapel{flex-wrap:wrap}
+.sl-auto .schakel--stapel .schakel__knop{flex:1 1 30%}
+.sl-koop{display:grid;gap:var(--s-2);padding:var(--s-3);border-radius:var(--r-l);background:var(--vlak-2);box-shadow:inset 0 0 0 1px var(--lijn)}
+.sl-koop__titel{font-weight:var(--g-half);font-size:var(--t-m)}
+.sl-koop__uitleg,.sl-koop__klein{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.sl-koop__knop{justify-self:start}
+.sl-tabel__sym{display:flex;align-items:center;gap:8px;font-weight:var(--g-half)}
+.sl-tabel__sym img,.sl-tabel__regel img{flex:none;border-radius:8px;background:#141018}
+.sl-tabel td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl-tabel__regel{display:flex;gap:var(--s-3);align-items:flex-start;font-size:var(--t-s);line-height:var(--l-s)}
+
+@media (width >= 1024px){
+  .slot{padding:var(--s-4) var(--s-6) var(--s-4);gap:var(--s-3)}
+  .slot__strook{min-block-size:56px}
+  .slot__winst b{font-size:var(--t-xl);line-height:var(--l-xl)}
+  .sl-balk{gap:12px}
+  .sl-balk__draai{flex-basis:200px;block-size:60px}
+}
+@media (prefers-reduced-motion:reduce){.slot__banner,.slot__winst.is-feest b{animation:none}}
+}

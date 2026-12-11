@@ -106,3 +106,4 @@ gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eind
   plekhouder `{{EXTRA_CSS}}` in het sjabloon). Zet nieuwe stijlen daar, niet in site.css. site.css plus kritieke css: 50,1 KB.
 - **M5-04**: alles in `public/site/beeld/` staat bij het opstarten in het geheugen; SVG gaat verpakt de deur uit (brotli of
   gzip), met `?v=<hash>` een jaar immutable. Een nieuw bestand is er na een herstart van de server.
+- 11 dec, M3-08: `gedeeld/site/feiten.js` heeft nog `aantal_kleding: 184`; de lancering is nu 183 stukken (FEITEN §9).

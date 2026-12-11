@@ -353,7 +353,9 @@
         if (!canvas.isConnected) return;
         const x = canvas.getContext('2d');
         x.clearRect(0, 0, canvas.width, canvas.height);
-        x.drawImage(bm, 0, 0, canvas.width, canvas.height);
+        // dichter op het gezicht: hoofd en schouders vullen de cirkel
+        const z = o.zoom || 1.55, S = canvas.width * z;
+        x.drawImage(bm, (canvas.width - S) / 2, -canvas.height * 0.03, S, S);
         canvas.classList.add('is-klaar');
       }).catch(() => {});
     };
@@ -363,9 +365,9 @@
   // de vaste gezichten van het casino (computerfiguren met een vast uiterlijk)
   const DEALER_AAN = { boven: 'lang', bovenKleur: 'wit', onder: 'pantalon', onderKleur: 'zwart', schoen: 'net', schoenKleur: 'zwart', jas: 'zwart', jasMat: 'bomber' };
   const FIGUREN = {
-    mirella: { zaad: 4107, aan: Object.assign({}, DEALER_AAN, { jas: 'bordeaux' }), naam: 'Mirella' },
-    dex: { zaad: 2219, aan: DEALER_AAN, naam: 'Dex' },
-    vera: { zaad: 7731, aan: Object.assign({}, DEALER_AAN, { jas: 'marine' }), naam: 'Vera' }
+    mirella: { zaad: 2061, aan: Object.assign({}, DEALER_AAN, { jas: 'bordeaux' }), naam: 'Mirella' },
+    dex: { zaad: 2838, aan: DEALER_AAN, naam: 'Dex' },
+    vera: { zaad: 1802, aan: Object.assign({}, DEALER_AAN, { jas: 'marine' }), naam: 'Vera' }
   };
 
   // ---------------------------------------------------------------- geld en fiches
