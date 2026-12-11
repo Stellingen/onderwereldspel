@@ -174,6 +174,7 @@
     voorbereid(tk) {
       K = MG.kleuren();
       vorige = '';
+      info = null;
       tl.kamer = tk.laag('kamer', tekenKamer);
       tk.laag('rand', tekenRand);
       ls = tl.kamer.width / B;
@@ -181,7 +182,7 @@
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
       if (!info) info = spel.kaarten();
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${t >= st.toonMin}|${tk.doek.canvas.width}`;
       if (sleutel === vorige) { if (st.fase === 'kijk' || st.fase === 'vraag') balk(g, st, t); return; }
       vorige = sleutel;
       g.drawImage(tl.kamer, 0, 0, B, H);
@@ -232,7 +233,7 @@
     titel: w.OW.mg.tabel.SPELLEN.memory.naam,
     uitleg: {
       tekst: 'Onthoud de geldstroom: per stap een bedrag en waar het heen ging. Dan gaan de kaarten dicht en krijg je per kaart een vraag.',
-      toetsen: [['Spatie of Klaar', 'klaar met kijken'], ['1, 2 of 3 of tik', 'antwoord kiezen'], ['Escape of P', 'pauze']]
+      toetsen: [['Spatie of Klaar', 'klaar met kijken'], ['1 tot 3 of tik', 'antwoord kiezen'], ['Escape of P', 'pauze']]
     },
     soort: 'keuze',
     tabel: 'memory',

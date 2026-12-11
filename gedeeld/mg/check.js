@@ -45,8 +45,8 @@
   }
 
   // ---- de vakken van een vrachtbrief: naam en een maker die (rng) → {echt, vals} geeft ----
-  var LETTERS = 'BDFGHJKLNPRSTVXZ';
-  var VOORLETTERS = 'ABDEHJKLMNPRSTW';
+  var LETTERS = 'B D F G H J K L N P R S T V X Z'.split(' ').join('');
+  var VOORLETTERS = 'A B D E H J K L M N P R S T W'.split(' ').join('');
   var ACHTERNAMEN = ['de Vries', 'Bakker', 'Visser', 'Smit', 'Meijer', 'de Boer', 'Mulder', 'Bos', 'Vos', 'Peters',
     'Hendriks', 'Dekker', 'Brouwer', 'Kok', 'Jacobs', 'Willems', 'Schouten', 'Kuipers', 'Verbeek', 'Postma'];
   // namen die op elkaar lijken: de valse brief heeft de buurnaam

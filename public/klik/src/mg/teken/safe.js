@@ -131,7 +131,7 @@
     np.addColorStop(0, MES.l); np.addColorStop(1, MES.s);
     g.fillStyle = np; pil(g, DEUR.x - 45, DEUR.y + 97, 90, 16, 3); g.fill();
     g.font = `700 10px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = MES.o; g.fillText('ONDERBANK 1931', DEUR.x, DEUR.y + 105);
+    g.fillStyle = MES.o; g.fillText('Onderbank 1931', DEUR.x, DEUR.y + 105);
     // het licht van de lamp valt op de linkerbovenkant van de deur
     D.gloed(g, DEUR.x - 70, DEUR.y - 80, 120, '#FFE3A8', 0.16);
 

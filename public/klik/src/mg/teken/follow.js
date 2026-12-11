@@ -116,7 +116,7 @@
         g.fillStyle = '#5E6A72'; g.fillRect(sx - 2, y + h / 2 - 3, 7, 7);
       }
       g.fillStyle = '#E9EEF0'; g.font = `700 10px ${K.fKop}`; g.textAlign = 'left'; g.textBaseline = 'top';
-      g.fillText('OWLU 40', x + 10, y + 11);
+      g.fillText('Kade 40', x + 10, y + 11);
     } else {
       // open: donker binnenwerk met diepte, de deuren opzij
       const iv = g.createLinearGradient(x, y, x, y + h);
@@ -265,7 +265,7 @@
     titel: w.OW.mg.tabel.SPELLEN.follow.naam,
     uitleg: {
       tekst: 'Kijk in welke container de lading zit. De containers ruilen van plek: volg hem met je ogen en kies hem als ze stilstaan. Kiezen terwijl ze schuiven telt als mis.',
-      toetsen: [['1, 2 of 3', 'links, midden of rechts'], ['Pijlen of tik', 'ook kiezen'], ['Escape of P', 'pauze']]
+      toetsen: [['1 tot 3, pijlen of tik', 'container kiezen'], ['Escape of P', 'pauze']]
     },
     soort: 'volg',
     tabel: 'follow',

@@ -68,7 +68,7 @@
     g.fillStyle = '#1C2328'; g.fillRect(hk.x - 6, hk.y - 12, hk.b + 12, 14);
     g.fillStyle = '#8FA1AC'; g.fillRect(hk.x - 6, hk.y - 12, hk.b + 12, 2);
     g.fillStyle = '#E9EEF0'; g.font = `700 10px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('DOUANE', hk.x + hk.b / 2, hk.y - 4);
+    g.fillText('Douane', hk.x + hk.b / 2, hk.y - 4);
     // raam (de douanier komt er per beeld in; hier alleen het licht en het kozijn komen in een eigen laag)
     g.fillStyle = '#F0D9A0'; g.fillRect(hk.x + 12, hk.y + 18, hk.b - 24, 70);
     D.gloed(g, hk.x + hk.b / 2, hk.y + 54, 80, '#FFE3A8', 0.35);
@@ -106,7 +106,7 @@
     g.fillStyle = '#D9E0E4'; g.fillRect(B / 2 - 34, p.y - 7, 68, 2);
     // kop van de kolommen en de lijnen van de rijen
     g.fillStyle = INKT2; g.font = `600 11px ${K.fTekst}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText('REGISTER', 62, 368); g.fillText('JOUW VRACHTBRIEF', 210, 368);
+    g.fillText('Register', 62, 368); g.fillText('Jouw vrachtbrief', 210, 368);
     g.fillStyle = PAP[2]; g.fillRect(200, 360, 1.5, 264);
     for (const r of V.rijen) { g.fillStyle = PAP[2]; g.fillRect(r.x + 4, r.y + r.h + 2, r.b - 8, 1); }
     D.vignet(g, B, H, 0.45);
