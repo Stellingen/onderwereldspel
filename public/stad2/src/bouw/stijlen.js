@@ -60,7 +60,9 @@ export const AMS = {
   pleister: ['#e9e0cc', '#dccb9f', '#c8d0c6', '#e0d4bc'],
   kozijn: ['#e4ded0', '#e4ded0', '#e4ded0', '#2f4a3a'],
   deurKleur: ['#1e3a2c', '#2a2420', '#5a1e1e', '#1f2c44', '#2c3430'],
-  dak: ['#5c5e66', '#545860', '#8a4a38', '#6a5a52', '#7a4636'],   // leien en rode pannen; van boven zie je vooral daken
+  // rode en grijsblauwe pannen, licht genoeg dat de bovenstand niet dichtslibt (E2b); van boven zie je vooral daken
+  dak: ['#b0583e', '#a44e38', '#bc6a48', '#9a5a44', '#7c8a96', '#6e7c8a', '#8a96a0'],
+  goot: '#3a3e42', schoorsteen: ['#8a4a36', '#7a4a3a', '#9a5a44'],
   wit: '#e4ded0', steen: '#cfc8b8', plint: '#3b3d40', dagkant: '#b9b1a3',
   glas: ['#3a4654', '#323d4a', '#435060'],
   luifel: ['#2a5a3a', '#7a2a24', '#22344e'],

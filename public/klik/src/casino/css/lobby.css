@@ -1,0 +1,127 @@
+/* Lobby van het casino (M4-04, ontwerp 07 v2 §3.1, advies 07-casino/06 §3.1 en §3.2, STIJL §3). Laag spellen.
+   Telefoon: sfeerbeeld met de spelgeldregel, strook Jouw spellen, pillen, tabs die plakken, tegels in twee kolommen.
+   Tussen 640 en 1023 px drie kolommen; vanaf 1024 px vier tegels breed met rechts een kolom van 304 px.
+   Een tegel beweegt alleen met transform; geen bewegend beeld, geen tellers, geen winsten van anderen. */
+@layer spellen{
+/* beeld: sfeerbeeld en covers zijn illustraties; hun randen en schaduwen horen bij het beeld */
+.casino-wacht{display:grid;gap:var(--s-3)}
+
+.lobby{display:flex;flex-direction:column;gap:var(--s-4);max-inline-size:1240px}
+.lobby__sfeer{position:relative;block-size:120px;border-radius:var(--r-l);overflow:hidden;background:var(--c-zaal);
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 28%,transparent),5px 7px 0 rgb(0 0 0 / .28);margin-inline:calc(-1 * var(--s-1))}
+.lobby__sfeerbeeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 50%}
+.lobby__sfeer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(14 5 9 / .88) 0%,rgb(14 5 9 / .55) 55%,rgb(14 5 9 / 0) 100%)}
+.lobby__titel{position:absolute;z-index:var(--stapel-boven);inset:auto var(--s-4) var(--s-3) var(--s-4);display:grid;gap:4px}
+.lobby__titel h1{font-family:var(--f-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--c-goud-licht);text-shadow:2px 2px 0 rgb(0 0 0 / .55)}
+.lobby__titel h1:focus{outline:none}
+.spelgeld{font-size:var(--t-xs);line-height:var(--l-xs);color:#E6DCCB;max-inline-size:34ch}
+.lobby__meer{position:absolute;z-index:var(--stapel-boven);inset:6px 6px auto auto;display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:var(--r-m);
+  border:0;background:rgb(0 0 0 / .35);color:var(--c-room)}
+.lobby__meer:hover{background:rgb(0 0 0 / .55)}
+.lobby__meer:focus-visible{box-shadow:var(--focus)}
+
+.lobby__hoofd{display:grid;gap:var(--s-5)}
+.lobby__links{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
+.lobby__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2)}
+
+/* Jouw spellen: één tik naar je spel */
+.jouw{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:76px;gap:var(--s-3);overflow-x:auto;scrollbar-width:none;
+  padding-block-end:2px;margin-inline:calc(-1 * var(--s-1));padding-inline:var(--s-1)}
+.jouw::-webkit-scrollbar{display:none}
+.jouw__spel{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--tekst);transition:transform var(--d-druk) var(--e-std)}
+.jouw__beeld{position:relative;display:block;inline-size:72px;block-size:72px;border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 30%,transparent),3px 4px 0 rgb(0 0 0 / .32)}
+.jouw__beeld img{display:block;inline-size:100%;block-size:100%}
+.jouw__stip{position:absolute;inset:6px 6px auto auto;inline-size:12px;block-size:12px;border-radius:50%;background:var(--let-op);box-shadow:0 0 0 2px var(--c-zaal)}
+.jouw__naam{font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-half);text-align:center;max-inline-size:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jouw__spel:focus-visible{outline:none}
+.jouw__spel:focus-visible .jouw__beeld{box-shadow:var(--focus)}
+.jouw__spel.is-druk{transform:scale(.94)}
+.jouw__spel.is-dicht .jouw__beeld::after{content:"";position:absolute;inset:0;background:rgb(10 6 8 / .5)}
+
+/* pillen: rad, kaart, vandaag; schuiven binnen hun eigen rij, nooit de pagina */
+.lobby__pillen{display:flex;gap:var(--s-2);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--s-1));padding:2px var(--s-1)}
+.lobby__pillen::-webkit-scrollbar{display:none}
+.pil{flex:none;display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 14px;border-radius:var(--r-rond);background:var(--vlak);
+  color:var(--tekst);text-decoration:none;font-size:var(--t-s);font-weight:var(--g-half);box-shadow:inset 0 0 0 1px var(--lijn-sterk);white-space:nowrap}
+a.pil:hover{background:var(--vlak-2)}
+a.pil:active{transform:scale(.97)}
+.pil--stil{color:var(--tekst-2);font-weight:var(--g-normaal)}
+.pil--stil b{font-weight:var(--g-half);color:var(--tekst)}
+.pil--stil b.kleur-gezocht{color:var(--gezocht)}
+
+/* tabs: Alles · Slots · Snel · Tafels; plakken onder de kop bij scrollen */
+.lobby__tabs{position:sticky;inset-block-start:calc(var(--hud-h) + 0px);z-index:var(--stapel-plak);display:flex;gap:4px;padding:4px;border-radius:var(--r-m);
+  background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn),0 6px 12px -8px rgb(0 0 0 / .5)}
+.lobby__tab{flex:1;min-block-size:40px;border:0;border-radius:10px;background:transparent;color:var(--tekst-2);font-weight:var(--g-half);font-size:var(--t-s)}
+.lobby__tab:hover{color:var(--tekst)}
+.lobby__tab[aria-selected="true"]{background:var(--vlak-3);color:var(--tekst);box-shadow:inset 0 -2px 0 var(--messing-lijn)}
+.lobby__tab:focus-visible{box-shadow:var(--focus)}
+
+/* tegels */
+.lobby__raster{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
+.tegel{position:relative;contain:layout paint;border-radius:var(--r-l)}
+.tegel__link{display:flex;flex-direction:column;block-size:100%;border-radius:var(--r-l);overflow:hidden;text-decoration:none;color:var(--tekst);
+  background:var(--vlak);box-shadow:0 0 0 1px var(--lijn),4px 5px 0 rgb(0 0 0 / .22);transition:transform var(--d-snel) var(--e-std)}
+.tegel__beeld{position:relative;display:block;aspect-ratio:16/10;background:var(--c-zaal);overflow:hidden}
+.tegel__beeld img{display:block;inline-size:100%;block-size:100%;object-fit:cover}
+.tegel__naam{display:flex;align-items:center;gap:6px;padding:10px 12px 0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);line-height:var(--l-m)}
+.tegel__fav{color:var(--gezocht)}
+.tegel__regel{display:flex;align-items:center;gap:6px;padding:2px 12px 12px;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
+.cvol{display:inline-flex;gap:3px}
+.cvol i{inline-size:6px;block-size:6px;border-radius:50%;background:var(--lijn-sterk)}
+.cvol i.aan{background:var(--messing-lijn)}
+.cvol i.half{background:color-mix(in oklab,var(--messing-lijn) 45%,var(--lijn-sterk))}
+.tegel__chip{position:absolute;inset:8px auto auto 8px;pointer-events:none;block-size:24px;font-size:var(--t-xs);box-shadow:2px 2px 0 rgb(0 0 0 / .3)}
+.tegel__chip.chip--slot{background:rgb(12 8 10 / .78);color:#E6DCCB}
+.tegel__info{position:absolute;inset:0 0 auto auto;display:grid;place-items:center;inline-size:44px;block-size:44px;border:0;background:transparent;color:var(--c-room);padding:0}
+.tegel__i{display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:rgb(12 8 10 / .72);font-family:var(--f-kop);font-weight:var(--g-kop);
+  font-size:var(--t-s);box-shadow:0 0 0 1px rgb(255 255 255 / .18)}
+.tegel__info:hover .tegel__i{background:rgb(12 8 10 / .92)}
+.tegel__info:focus-visible{outline:none}
+.tegel__info:focus-visible .tegel__i{box-shadow:var(--focus)}
+.tegel__link:focus-visible{outline:none;box-shadow:var(--focus)}
+.tegel__link.is-druk{transform:scale(.97)}
+.tegel.is-dicht .tegel__beeld::after{content:"";position:absolute;inset:0;background:rgb(10 6 8 / .52)}
+.tegel.is-dicht .tegel__naam{color:var(--tekst-2)}
+@media (hover:hover){.tegel:not(.is-dicht) .tegel__link:hover{transform:translateY(-3px)}}
+
+.lobby__voet{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3);max-inline-size:70ch}
+
+/* eerste bezoek */
+.lobby--ingang{align-items:center}
+.ingang{max-inline-size:480px;display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-5);text-align:start}
+.ingang__beeld{inline-size:100%;block-size:auto;border-radius:var(--r-l);box-shadow:5px 7px 0 rgb(0 0 0 / .3)}
+.ingang h1{font-family:var(--f-kop);font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.ingang h1:focus{outline:none}
+
+/* rechterkolom (computer) */
+.lobby__zij{display:none}
+.zijkaart{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak);box-shadow:0 0 0 1px var(--lijn),4px 5px 0 rgb(0 0 0 / .18)}
+.zijkaart__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2)}
+.zijkaart__groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
+.zijkaart__sub{font-size:var(--t-s);color:var(--tekst-2)}
+.zijkaart p{font-size:var(--t-s);line-height:var(--l-s)}
+.zijkaart__rij{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:0}
+.zijkaart__rij dt{font-size:var(--t-xs);color:var(--tekst-3)}
+.zijkaart__rij dd{margin:0;font-weight:var(--g-half);font-size:var(--t-s);font-variant-numeric:tabular-nums}
+
+@media (width >= 640px){
+  .lobby__raster{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lobby__sfeer{block-size:160px;margin-inline:0}
+  .lobby__titel{inset-inline-start:var(--s-6)}
+  .spelgeld{max-inline-size:none}
+}
+@media (width >= 1024px){
+  .lobby__sfeer{block-size:200px}
+  .lobby__titel h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}
+  .spelgeld{font-size:var(--t-s);line-height:var(--l-s)}
+  .lobby__hoofd{grid-template-columns:minmax(0,1fr) 304px;align-items:start}
+  .lobby__zij{display:flex;flex-direction:column;gap:var(--s-3);position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
+  .lobby__raster{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
+  .jouw{grid-auto-columns:88px}
+  .jouw__beeld{inline-size:84px;block-size:84px;border-radius:20px}
+  .lobby__tabs{max-inline-size:460px}
+}
+@media (prefers-reduced-motion:reduce){.tegel__link,.jouw__spel{transition:none}}
+}

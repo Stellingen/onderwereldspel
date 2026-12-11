@@ -94,6 +94,11 @@
         blok(g, sx + 4, py + 58, sb - 8, 6, HOUT);
       }
     }
+    // bewakingscamera aan de muur
+    blok(g, 326, 140, 8, 22, RAILK);
+    blok(g, 300, 150, 34, 16, RAILK, 4);
+    g.fillStyle = '#05090C'; g.fillRect(296, 153, 6, 10);
+    g.fillStyle = '#F7716A'; g.fillRect(328, 153, 3, 3);
     // plafondrail boven het gangpad
     blok(g, NIS_B, RAIL - 8, B - NIS_B, 8, RAILK);
     // vloer met voegen
@@ -121,6 +126,21 @@
       g.fillStyle = DOOS.d; g.fillRect(bx + Math.round(bb / 2) - 1, by + 2, 3, 16);   // plakband
       g.fillStyle = DOOS.s; g.fillRect(bx + 8, by + 24, 20, 3);
     }
+    // voorgrond: de bovenkant van een lage stelling vlak voor je, met waren als donkere vormen (diepte, en rust onder de melding)
+    const y0 = 574;
+    let n = 3;
+    for (let x = 4; x < B - 10; ) {
+      const pb = 14 + (n * 5) % 12, ph = 14 + (n * 7) % 22;
+      g.fillStyle = '#0B1218'; g.fillRect(x + 3, y0 - ph + 3, pb, ph);
+      g.fillStyle = ['#1C2A35', '#23303A', '#1A2630', '#26343F'][n % 4]; g.fillRect(x, y0 - ph, pb, ph);
+      g.fillStyle = '#2E3F4B'; g.fillRect(x, y0 - ph, pb - 4, 2); g.fillRect(x, y0 - ph, 2, ph);
+      x += pb + 4 + (n % 3) * 3; n++;
+    }
+    g.fillStyle = HOUT.o; g.fillRect(0, y0 - 1, B, H - y0 + 1);
+    g.fillStyle = HOUT.d; g.fillRect(0, y0, B, H - y0);
+    g.fillStyle = HOUT.s; g.fillRect(0, y0, B, 10);
+    g.fillStyle = HOUT.b; g.fillRect(0, y0, B, 3);
+    for (let x = 60; x < B; x += 120) { g.fillStyle = '#E9E2CC'; g.fillRect(x, y0 + 14, 26, 10); g.fillStyle = '#B9B09A'; g.fillRect(x + 20, y0 + 14, 6, 10); }
   }
 
   function tekenKop(g) {
@@ -202,11 +222,17 @@
     }
   }
 
+  // vakken van het doek: de strook van het gangpad, de dozen en de voorgrond (alleen die stukken worden geplakt)
+  const GANG = { x: NIS_B, y: RAIL - 10, b: B - NIS_B, h: VLOER + 56 - (RAIL - 10) };
+  const DOZEN = { x: 0, y: VLOER - 110, b: 170, h: 120 };
+  const VOOR = { x: 0, y: 530, b: B, h: H - 530 };
+  let vorigeSleutel = '', vorigeAlpha = 0;
   const SCHUIF_MS = 200;              // zo lang blijven de lampen stilstaan na een raak, dan loop je door
 
   const teken = {
     voorbereid(tk) {
       K = tokens();
+      vorigeSleutel = ''; vorigeAlpha = 0;
       tk.laag('winkel', tekenWinkel);
       tk.laag('dekking', tekenDekking);
       tk.laag('kop', tekenKop);
@@ -250,6 +276,23 @@
         g.drawImage(laag, 0, 0, off * ls, laag.height, B - off, 0, off, H);
       };
       const stuk = (laag, y, h) => g.drawImage(laag, 0, y * ls, B * ls, h * ls, 0, y, B, h);
+      const vak = (laag, r) => g.drawImage(laag, r.x * ls, r.y * ls, r.b * ls, r.h * ls, r.x, r.y, r.b, r.h);
+      const na = l && l.soort !== 'wacht' && st.fase !== 'ronde';
+      const kleurStreep = gezien ? K.gezocht : na && goed(l.soort) ? K.geld : K.messing;
+      // alleen tekenen wat beweegt: bij een wissel (ronde, uitslag, doorlopen, nieuwe maat) het hele doek; anders alleen
+      // de strook van het gangpad waar de lampen schuiven (de nis, jij, de kop en de voorgrond blijven staan)
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      if (sleutel === vorigeSleutel && !(schuif > 0 && schuif < 1)) {
+        if (!G || (alpha <= 0 && vorigeAlpha <= 0) || (st.fase !== 'ronde' && alpha === vorigeAlpha)) return;
+        vorigeAlpha = alpha;
+        vak(winkel, GANG);
+        lampen(g, G.c, G.a, G.b, alpha, toonPrecies ? G.pr : 0);
+        vak(tk.laag('dekking'), GANG);
+        streep(g, kleurStreep);
+        return;
+      }
+      vorigeSleutel = schuif > 0 && schuif < 1 ? '' : sleutel;
+      vorigeAlpha = alpha;
       plak(winkel);
       if (G && alpha > 0) lampen(g, G.c - off, G.a, G.b, alpha, toonPrecies ? G.pr : 0);
       // jij
@@ -264,9 +307,8 @@
           g.globalAlpha = 1;
         }
       }
-      plak(tk.laag('dekking'));
-      const na = l && l.soort !== 'wacht' && st.fase !== 'ronde';
-      streep(g, gezien ? K.gezocht : na && goed(l.soort) ? K.geld : K.messing);
+      if (off === 0) { vak(tk.laag('dekking'), DOZEN); vak(tk.laag('dekking'), VOOR); } else plak(tk.laag('dekking'));
+      streep(g, kleurStreep);
       if (gezien) stuk(tk.laag('gezien'), VLOER - LENGTE - 50, 50);
       stuk(tk.laag('kop'), 0, 72);
       pips(g, st);

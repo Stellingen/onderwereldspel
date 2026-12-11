@@ -1,0 +1,70 @@
+/* Geld › Witwassen en Alle geldstromen (M2-17, ontwerp 03 §4.5). Het sfeerbeeld, het raster en het laden staan in
+   bezit.css (gedeeld door de drie geldpagina's). Routes zijn rijen met kosten, duur, risico en een dunne meter voor wat er
+   vandaag nog door kan; een lopende ronde heeft een balk die met css loopt (scaleX), zonder werk per seconde. */
+@layer schermen{
+/* ---------- witwassen: lopend ---------- */
+.ww-lopend-kaart{display:flex;flex-direction:column;gap:var(--s-3);order:0;
+  background:radial-gradient(130% 120% at 100% 0%,color-mix(in oklab,var(--gracht) 22%,var(--vlak)),var(--vlak) 62%)}
+.ww-lopend-kaart .sectie__kop{margin:0;align-items:center}
+.ww-lopend-kaart .leeg{padding:var(--s-4) var(--s-2) var(--s-2)}
+.ww-lopend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ww-ronde{display:flex;align-items:center;gap:var(--s-3);padding-block:var(--s-3);border-block-start:1px solid var(--lijn)}
+.ww-ronde:first-child{border-block-start:0;padding-block-start:0}
+.ww-ronde__tekst{display:flex;flex-direction:column;gap:2px;flex:1;font-size:var(--t-s);line-height:var(--l-s)}
+.ww-ronde__tekst b{font-size:var(--t-m);font-weight:var(--g-half)}
+.ww-ronde__meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.ww-ronde__meta b{font-size:var(--t-m);font-weight:var(--g-half)}
+.ww-ronde__meta .teller{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.ww-ronde.is-klaar .teller{color:var(--geld)}
+.ww-balk{display:block;block-size:4px;border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden;margin-block-start:6px}
+.ww-balk>i{display:block;block-size:100%;inline-size:100%;background:linear-gradient(90deg,var(--gracht),var(--geld));transform-origin:0 50%;
+  animation-name:ww-balk;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes ww-balk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ---------- witwassen: routes ---------- */
+.ww-route{align-items:flex-start;padding-block:var(--s-4)}
+.ww-route .rij__icoon{inline-size:44px;block-size:44px;border-radius:12px}
+.ww-route .rij__sub{margin-block-start:2px}
+.ww-route .feiten{margin-block:var(--s-2)}
+.ww-route .meter__rij{margin:var(--s-2) 0 4px}
+.ww-route__pijl{flex:none;align-self:center;color:var(--tekst-2)}
+.ww-route.is-dicht .rij__titel{color:var(--tekst-2)}
+.ww-route.is-dicht .rij__icoon{background:var(--vlak-2)}
+.ww-route__waarom{display:block;margin-block-start:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);color:var(--messing-tekst)}
+button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
+.ww-risico--geen{color:var(--geld)}
+.ww-risico--klein{color:var(--tekst-2)}
+.ww-risico--mid{color:var(--messing-tekst)}
+.ww-zij .link{align-self:flex-start;gap:4px}
+.ww-laatst{order:2}
+.ww-stromen{order:3}
+.ww-oud .rij__meta span{font-size:var(--t-xs)}
+
+/* ---------- het blad ---------- */
+.wasblad__uitkomst{font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-m);padding:var(--s-3) var(--s-4);border-radius:var(--r-m);
+  background:var(--tint-geld);color:var(--geld)}
+.wasblad__uitkomst:empty{display:none}
+.wasblad .risico-regel{margin-block-start:var(--s-3)}
+
+/* ---------- alle geldstromen ---------- */
+.st-stats{gap:var(--s-2) var(--s-6)}
+.geldbeeld--haven .geldbeeld__tekst{max-inline-size:min(64ch,72%)}
+.st-stats .st-in{/* beeld */color:#8FE3A8}
+.st-stats .st-uit{/* beeld */color:#FF9C8F}
+.st-filters{gap:var(--s-2)}
+.st-filter{cursor:pointer;block-size:36px;padding:0 12px;border:1px solid var(--lijn);background:var(--vlak);position:relative}
+.st-filter::after{content:"";position:absolute;inset:-4px 0}
+.st-filter small{font-size:var(--t-xs);color:var(--tekst-3,var(--tekst-2));font-variant-numeric:tabular-nums;margin-inline-start:2px}
+.st-filter:hover{color:var(--tekst);border-color:var(--lijn-sterk)}
+.st-filter[aria-pressed="true"]{background:var(--tint-messing);color:var(--messing-tekst);border-color:var(--messing-lijn)}
+.st-filter:focus-visible{box-shadow:var(--focus)}
+.st-lijsten{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.st-rij{align-items:center}
+.st-rij .rij__meta{min-inline-size:7ch}
+.st-wanneer{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-block-start:4px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);
+  font-variant-numeric:tabular-nums}
+.st-leeg{font-size:var(--t-s);padding:var(--s-2) var(--s-1)}
+@media (width >= 1024px){
+  .st-lijsten{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
+}
+}

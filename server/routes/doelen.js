@@ -40,8 +40,8 @@ const { vereisApparaat } = require('../mw/apparaat');
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 const euro = c => TEKST.bedrag(c / 100);
 
-// XP zonder energie (dezelfde lijst als routes/training.js XP_BUITEN)
-const XP_BUITEN = ['training_xp', 'dagdoel', 'contract', 'familie_xp'];
+// XP zonder energie: één lijst, in routes/training.js
+const { XP_BUITEN } = require('./training');
 // geld dat onder het plafond valt
 const GELD_SOORTEN = ['dagdoel', 'contract', 'seizoen'];
 

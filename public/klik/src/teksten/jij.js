@@ -1,0 +1,223 @@
+/* teksten/jij.js (M2-20, ontwerp 03 §3.1 en §4.8, 01 §11, FEITEN §7.6): de teksten van Jij, Jij › Familie en
+ * Jij › Ranglijst.
+ *
+ * Een functie geeft een zin met de getallen erin; bedragen komen als tekst binnen (OW.geld.tekst), aftellers zet de
+ * pagina achter de zin. Draait in Node (tekst-check, tests) en in de browser (OW.teksten.jij).
+ */
+(function (wortel, maak) {
+  'use strict';
+  const t = maak();
+  if (typeof module === 'object' && module && module.exports) module.exports = t;
+  else {
+    wortel.OW = wortel.OW || {};
+    wortel.OW.teksten = wortel.OW.teksten || {};
+    wortel.OW.teksten.jij = t;
+    if (wortel.OW.gestart && wortel.OW.na) wortel.OW.na(false);
+  }
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+  const meer = (n, een, veel) => (n === 1 ? een : veel);
+  const punten = n => String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+  return Object.freeze({
+    punten,
+    laden: 'Laden…',
+    fout: 'Dit konden we nu niet ophalen. Probeer het zo nog eens.',
+    opnieuw: 'Nog een keer',
+    lidNamen: Object.freeze(['Gratis', 'VIP', 'High roller']),
+    maanden: Object.freeze(['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']),
+    datum: (dag, maand, klok) => `${dag} ${maand} om ${klok}`,
+    datumKort: (dag, maand) => `${dag} ${maand}`,
+
+    // ---------------------------------------------------------------- Jij
+    hub: Object.freeze({
+      titel: 'Jij',
+      rang: (naam, stap, van) => `${naam}, stap ${stap} van ${van}`,
+      meter: (al, nodig) => `${punten(al)} van ${punten(nodig)} XP`,
+      volgende: naam => `Hierna: ${naam}`,
+      top: 'Je bent Peetvader. Elke 60.000 XP geeft je een ster.',
+      geenFamilie: 'Nog zonder familie',
+      lid: Object.freeze(['Je speelt gratis', 'VIP', 'High roller']),
+      aanpassen: 'Uiterlijk aanpassen',
+      zoekLabel: 'Zoek in het spel',
+      zoek: 'Zoek: kliniek, roulette, codes',
+      zoekTip: 'Druk op / om te zoeken',
+      onderdelen: 'Alles van jou',
+      verder: 'Verder',
+      gevonden: n => `${n} ${meer(n, 'plek', 'plekken')} gevonden`,
+      niets: q => `Niets gevonden met “${q}”`,
+      nietsTekst: 'Zoek op een deel van een woord, zoals bank of familie.',
+      vanaf: naam => `vanaf ${naam}`,
+      vanafLang: naam => `Dit kan vanaf ${naam}.`,
+      rijen: Object.freeze({
+        uitrusting: 'Kleding en wapens, en wat ze doen',
+        trainen: 'Vaardigheden trainen en bijkomen',
+        familie: 'Kies een familie en vecht mee om de stad',
+        ranglijst: 'Hoe je ervoor staat tegenover de rest',
+        lid: 'Gratis, VIP of High roller',
+        instellingen: 'Codes, thema, tekst en geluid'
+      }),
+      familieIn: naam => `Je zit bij ${naam}`,
+      familieOorlog: naam => `${naam} is in oorlog`,
+      plek: (plek, van) => `Plek ${punten(plek)} van ${punten(van)} dit seizoen`,
+      plekOngeveer: plek => `Ongeveer plek ${punten(plek)} dit seizoen`,
+      trainenKlaar: 'Training klaar',
+      trainenBezig: klok => `Er loopt een training tot ${klok}`,
+      stad: 'Naar de Pixelstad',
+      stadSub: 'Voor VIP en High roller',
+      verhaal: 'Verhaal',
+      verhaalSub: 'De Bezorger, seizoen 1',
+      hulp: 'Hulp en contact',
+      hulpSub: 'Spelregels, vragen, iets melden'
+    }),
+
+    // alles wat je via zoeken vindt: [id, naam, pad, icoon, zoekwoorden, vanaf rang (of null)]
+    index: Object.freeze([
+      ['klussen', 'Klussen', '/game/straat/klussen', 'straat', 'klus klussen straat buit energie', null],
+      ['werk', 'Werk', '/game/straat/werk', 'zak', 'werk baantje loon wit dealen', null],
+      ['dealen', 'Dealen', '/game/straat/werk', 'handel', 'dealen handel buurt straatdealer', 2],
+      ['autos', 'Auto’s', '/game/straat/autos', 'auto', 'auto autos stelen garage papieren', 3],
+      ['huurmoord', 'Huurmoord', '/game/straat/huurmoord', 'vizier', 'huurmoord contract doelwit', 12],
+      ['bajes', 'Bajes', '/game/bajes', 'tralies', 'bajes cel borg ontsnappen', null],
+      ['bank', 'Bank', '/game/geld/bank', 'bank', 'bank geld storten opnemen sparen wit kluis', null],
+      ['deposito', 'Deposito’s', '/game/geld/bank', 'deposito', 'deposito rente vast', 3],
+      ['lening', 'Lening en woekeraar', '/game/geld/bank', 'rente', 'lening woekeraar schuld lenen', 4],
+      ['beurs', 'Beurs', '/game/geld/beurs', 'beleggen', 'beurs aandelen crypto handel koers', 3],
+      ['bezit', 'Bezit', '/game/geld/bezit', 'zaak', 'bezit zaken panden woning huis vastgoed', 2],
+      ['witwassen', 'Witwassen', '/game/geld/witwassen', 'witwassen', 'witwassen zwart wit belasting', null],
+      ['casino', 'Casino', '/game/casino', 'casino', 'casino spellen gokken', 2],
+      ['roulette', 'Roulette', '/game/casino/roulette', 'roulette', 'roulette rad casino', 2],
+      ['blackjack', 'Blackjack', '/game/casino', 'kaarten', 'blackjack kaarten casino', 2],
+      ['casinokaart', 'Casinokaart', '/game/casino/kaart', 'fiche', 'casinokaart punten geld terug', 2],
+      ['grenzen', 'Grenzen bij het casino', '/game/casino/grenzen', 'schild', 'grenzen pauze limiet verantwoord', 2],
+      ['uitrusting', 'Uitrusting', '/game/jij/uitrusting', 'hanger', 'uitrusting kleding wapens outfit kast kisten personage uiterlijk', null],
+      ['trainen', 'Trainen en bijkomen', '/game/jij/trainen', 'halter', 'training trainen vaardigheid energie opkikker koffie sauna uitrusten', 1],
+      ['kliniek', 'Kliniek', '/game/jij/trainen', 'hart', 'kliniek ziekenhuis gezondheid herstellen', 1],
+      ['familie', 'Familie', '/game/jij/familie', 'familie', 'familie families oorlog slag duel baas kas eer', null],
+      ['ranglijst', 'Ranglijst', '/game/jij/ranglijst', 'trofee', 'ranglijst plek seizoen week vermogen rivalen', null],
+      ['lid', 'Lidmaatschap', '/game/jij/lid', 'kroon', 'lidmaatschap vip menukaart', null], // tekst-check: uitzondering schrijfwijze zoekwoorden, geen zin
+      ['instellingen', 'Profiel en instellingen', '/game/jij/instellingen', 'tandwiel', 'profiel instellingen thema donker licht tekst geluid beweging', null],
+      ['codes', 'Codes verzilveren', '/game/jij/instellingen', 'sleutel', 'code codes cadeau verzilveren', null],
+      ['stad', 'Pixelstad', '/stad', 'stad', 'Pixelstad stad lopen rijden', null],
+      ['verhaal', 'Verhaal', '/verhaal/start', 'boek', 'verhaal bezorger', null],
+      ['hulp', 'Hulp en contact', '/hulp', 'info', 'hulp contact spelregels vraag melden', null]
+    ].map(Object.freeze)),
+
+    // ---------------------------------------------------------------- Familie
+    fam: Object.freeze({
+      titel: 'Familie',
+      zin: 'Alleen kom je niet ver. Je hoort bij één familie tegelijk.',
+      zinLid: 'Jouw familie, de stand van de stad en wie er aan tafel zit.',
+      sterk: zin => `Sterk in ${zin}`,
+      vanaf: naam => `Vanaf ${naam}`,
+      leden: n => `${punten(n)} ${meer(n, 'lid', 'leden')}`,
+      plek: n => `Plek ${n}`,
+      jouwEer: 'Jouw eer',
+      eerUitleg: 'Eer krijg je met klussen (tot 20 per dag) en met slagen in de oorlog.',
+      sinds: datum => `Lid sinds ${datum}`,
+      stoel: Object.freeze({ baas: 'Je bent de Baas', onder1: 'Je bent Onderbaas', onder2: 'Je bent Onderbaas' }),
+      weggaan: 'Weggaan',
+      weggaanVraag: naam => `Weg bij ${naam}?`,
+      weggaanUitleg: 'Je eer in deze familie vervalt en een stoel die je hebt gaat terug naar de computer. Geld en bezit houd je.',
+      weggaanJa: 'Weggaan',
+      weggegaan: naam => `Je bent weg bij ${naam}.`,
+      lidWorden: 'Lid worden',
+      overstappen: 'Overstappen',
+      overstappenVraag: naam => `Overstappen naar ${naam}?`,
+      overstappenUitleg: 'Je eer begint opnieuw en een stoel die je hebt gaat terug naar de computer. Daarna kun je een week niet wisselen.',
+      welkom: naam => `Welkom bij ${naam}.`,
+      jouwFamilie: 'Jouw familie',
+      teLaag: naam => `Vanaf ${naam}`,
+      wisselVanaf: tijd => `Wisselen kan vanaf ${tijd}`,
+      wisselVanafZin: tijd => `Overstappen naar een andere familie kan vanaf ${tijd}.`,
+      alleFamilies: 'Alle families',
+      alleZin: 'Twaalf families, vier in elk stadsdeel. Elk is ergens sterk in.',
+      kiesZin: 'Kies er een die je nu al binnen kunt. Wisselen kan daarna eens per week.',
+      delen: Object.freeze({ ams: 'Amsterdam', utr: 'Utrecht', rdam: 'Rotterdam' }),
+
+      // periode en stand
+      periode: 'De strijd om de stad',
+      periodeZin: 'Elke 48 uur. De laatste 24 uur is het oorlog. Eindig je familie bij de beste drie en vocht je mee, dan deel je in de beloning.',
+      vrede: 'Voorbereiding',
+      oorlog: 'Oorlog',
+      oorlogOver: 'De oorlog begint over',
+      eindOver: 'De periode eindigt over',
+      macht: 'macht',
+      jouw: 'jij',
+      tegen: 'jullie tegenstander',
+
+      // slag en duel
+      slag: 'Slag',
+      slagZin: (n, en) => `Drie slagen per periode, ${en} energie per slag. Verliezen kost je niets anders.`,
+      slagenOver: (n, van) => `${n} van ${van} slagen over`,
+      slagKnop: 'Slag beginnen',
+      slagWachtOorlog: 'Een slag kan alleen in de oorlog.',
+      slagNogNiet: 'Het spel van de slag is nog niet klaar. Zodra het er is, kun je hier meevechten.',
+      slagGespeeld: Object.freeze({ winst: 'gewonnen', gelijk: 'gelijk', verlies: 'verloren', verlopen: 'niet afgemaakt', loopt: 'bezig', klaar: 'gespeeld' }),
+      duel: 'Duel om de Baas',
+      duelZin: 'Versla de Baas en de stoel is van jou, met 24 uur bescherming. Eén duel per dag.',
+      duelEis: naam => `Vanaf ${naam}, met een account van minstens een week oud.`,
+      duelKnop: 'Duel beginnen',
+      duelNogNiet: 'Het spel van het duel is nog niet klaar.',
+      duelVandaag: 'Je hebt vandaag al een duel gespeeld.',
+
+      // stoelen
+      stoelen: 'Aan tafel',
+      baas: 'Baas',
+      onderbaas: 'Onderbaas',
+      vrij: 'Vrij',
+      vrijZin: 'Niemand zit hier',
+      computer: 'computer',
+      beschermd: 'Beschermd nog',
+      stoelEis: naam => `Een stoel kan vanaf ${naam}.`,
+
+      // kas
+      kas: 'Familiekas',
+      kasZin: 'Van elke buit van een lid gaat 2% naar de kas. Een deel gaat op aan omkoping, de rest gaat bij de wissel naar de tien leden met de meeste eer.',
+      beloningen: 'Jouw uitbetalingen',
+      beloning: Object.freeze({ plek: 'Beloning voor de stand', kas: 'Uit de familiekas' }),
+      periodeNr: nr => `periode ${nr}`,
+      betaald: 'betaald',
+      komt: 'komt eraan'
+    }),
+
+    // ---------------------------------------------------------------- Ranglijst
+    rl: Object.freeze({
+      titel: 'Ranglijst',
+      zin: 'Alleen echte spelers. De lijst wordt elke vijf minuten bijgewerkt.',
+      lijsten: Object.freeze({ seizoen: 'Seizoen', altijd: 'Altijd', week: 'Week', vermogen: 'Vermogen', families: 'Families' }),
+      uitleg: Object.freeze({
+        seizoen: 'XP die je dit seizoen verdiende.',
+        altijd: 'Al je XP sinds je begon.',
+        week: 'Buit van deze week, sinds maandag 5.00 uur.',
+        vermogen: 'Alles wat je hebt, met je bezit erbij.',
+        families: 'De macht van de families in deze periode.'
+      }),
+      gratis: 'Alleen gratis spelers',
+      jouwPlek: 'Jouw plek',
+      jouwBuurt: 'Om je heen',
+      plek: n => `${punten(n)}`,
+      van: n => `van ${punten(n)}`,
+      ongeveer: 'ongeveer, de lijst telt je bij de volgende ronde mee',
+      nietInLijst: 'Je staat niet in deze lijst, want je bent lid. Zet het filter uit om jezelf te zien.',
+      verborgen: 'Anderen zien jou niet op de lijst. Dat zet je aan bij Profiel en instellingen.',
+      naarMij: 'Naar mij',
+      top: 'De lijst',
+      meer: 'Meer laden',
+      eind: 'Dat was iedereen.',
+      leeg: 'Nog niemand op deze lijst',
+      leegZin: 'De lijst wordt elke vijf minuten bijgewerkt. Kijk zo nog eens.',
+      bijgewerkt: klok => `Bijgewerkt om ${klok}`,
+      nieuw: 'nieuw',
+      nieuwUitleg: 'Account jonger dan een dag: wel op de lijst, niet op het podium.',
+      jij: 'jij',
+      xp: n => `${punten(n)} XP`,
+      macht: n => `${punten(n)} macht`,
+      leden: n => `${punten(n)} ${meer(n, 'lid', 'leden')}`,
+      rivalen: 'Rivalen',
+      rivalenZin: 'Twaalf namen van de computer, voor iedereen dezelfde. Ze groeien elk seizoen opnieuw en staan nooit tussen de echte spelers.',
+      computer: 'computer',
+      rivaalVoor: n => `${n} ${meer(n, 'rivaal', 'rivalen')} achter je gelaten`
+    })
+  });
+});

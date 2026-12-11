@@ -21,7 +21,7 @@
 
   const B = 360, H = 640;
   const SCENE = { y: 72, h: 248 };                 // het beeld met jullie twee
-  const JIJ = { x: 70, y: 470, h: 330 };           // anker tussen de voeten (buiten beeld), lengte
+  const JIJ = { x: 62, y: 560, h: 420 };           // anker tussen de voeten (buiten beeld), lengte
   const HIJ = { x: 250, onder: SCENE.y + SCENE.h, h: 232 };
   const TIJD = { x: 16, y: 404, b: B - 32, h: 8 };
   const ZAAD_PARTNER = 1189;

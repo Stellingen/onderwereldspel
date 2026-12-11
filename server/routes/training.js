@@ -31,6 +31,7 @@ const TIJD = require('../../gedeeld/tijd');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
+const lid = require('../lib/lid');
 const wacht = require('../lib/wacht');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
@@ -54,11 +55,8 @@ async function niveaus(c, accountId) {
   return uit;
 }
 
-async function tierVan(c, accountId) {
-  const r = await rijen(c, 'SELECT tier FROM accounts WHERE id = ?', [accountId]);
-  if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
-  return LID.tier(Number(r[0].tier));
-}
+// lidmaatschap uit één plek (lib/lid.js, lid_periode op de klok van de server)
+async function tierVan(c, accountId, nu) { return lid.tier(c, accountId, nu); }
 
 async function xpBuitenVandaag(c, accountId, nu) {
   const r = await rijen(c, `SELECT COALESCE(SUM(bedrag), 0) AS som FROM grootboek WHERE account_id = ? AND munt = 'xp'
@@ -75,7 +73,7 @@ async function bijwerken(o, tier) {
   const id = o.accountId;
   const rij = await rijen(o.c, 'SELECT * FROM training WHERE account_id = ? ORDER BY plek, id FOR UPDATE', [id]);
   if (!rij.length) return [];
-  tier = tier || await tierVan(o.c, id);
+  tier = tier || await tierVan(o.c, id, o.nu);
   const klaar = [];
   const plekken = new Map();
   for (const r of rij) {
@@ -161,7 +159,7 @@ async function start(o, body) {
   const v = body.vaardigheid;
   if (!V.isVaardigheid(v)) throw new SpelFout(400, 'ongeldig', 'Deze vaardigheid ken ik niet.');
   if (body.plek !== undefined && !(Number.isInteger(body.plek) && body.plek >= 1)) throw new SpelFout(400, 'ongeldig', 'Deze plek ken ik niet.');
-  const tier = await tierVan(o.c, id);
+  const tier = await tierVan(o.c, id, o.nu);
   const klaar = await bijwerken(o, tier);
   if (o.tegoed.rang < V.TRAINING.VANAF_RANG) {
     throw new SpelFout(403, 'rang_te_laag', 'Trainen kan pas vanaf Straatschoffie.', { rang: V.TRAINING.VANAF_RANG });
@@ -204,7 +202,7 @@ async function opkikker(o, body) {
   const id = o.accountId;
   const soort = R.opkikker(body.soort);
   if (!soort) throw new SpelFout(400, 'ongeldig', 'Deze opkikker ken ik niet.');
-  const tier = await tierVan(o.c, id);
+  const tier = await tierVan(o.c, id, o.nu);
   const klaar = await bijwerken(o, tier);
   const st = await bron.laad(o.c, id, o.nu);
   bron.eisVrij(st, o.nu);
@@ -265,7 +263,7 @@ function training(app, ctx) {
   app.get('/api/training', lezen, doe(async (req, res) => {
     const id = speler(req);
     const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: null, herkomst: 'server', route: 'training/bij', nu: klok() }, async o => {
-      const tier = await tierVan(o.c, id);
+      const tier = await tierVan(o.c, id, o.nu);
       const klaar = await bijwerken(o, tier);
       const st = await bron.bekijk(o.c, id, o.nu);
       return Object.assign({ afgerond: klaar }, await overzicht(o, st, tier));
@@ -294,3 +292,4 @@ function training(app, ctx) {
 
 module.exports = training;
 module.exports.bijwerken = bijwerken;
+module.exports.XP_BUITEN = XP_BUITEN;   // ook voor routes/doelen.js

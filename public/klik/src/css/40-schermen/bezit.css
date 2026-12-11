@@ -1,0 +1,149 @@
+/* Geld › Bezit (M2-16, ontwerp 03 §4.5) en wat de drie geldpagina's delen: het sfeerbeeld bovenaan, het raster van twee
+   kolommen (telefoon één kolom met de kas bovenaan), het laden. Kaarten, rijen, knoppen, chips, meters en het venster
+   komen uit 30-componenten en 20-schil. Het sfeerbeeld is een illustratie: de tekst erop is altijd licht op een donker
+   verloop, in Nacht en Dag. */
+@layer schermen{
+.geldpagina{display:flex;flex-direction:column;gap:var(--s-4)}
+.geldpagina [data-vak]:empty{display:none}
+
+/* ---------- sfeerbeeld ---------- */
+.geldbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:184px;border:1px solid var(--lijn);
+  box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
+.geldbeeld__doek{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 100%;z-index:var(--stapel-onder)}
+.geldbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
+  background:linear-gradient(180deg,rgb(8 14 20 / 0) 20%,rgb(8 14 20 / .55) 62%,rgb(8 14 20 / .9) 100%),
+    linear-gradient(90deg,rgb(8 14 20 / .55),rgb(8 14 20 / 0) 70%)}
+.geldbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5) var(--s-5) var(--s-4);max-inline-size:52ch;color:#F3F1EA}
+.geldbeeld__tekst h1{/* beeld */font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F3F1EA;letter-spacing:-.01em}
+.geldbeeld__tekst h1:focus{outline:none}
+.geldbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
+.geldbeeld .terug{/* beeld */color:#D2D8DA;min-block-size:32px}
+.geldbeeld .terug:hover{color:#FFF}
+.geldbeeld__stats{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin-block-start:var(--s-3)}
+.geldbeeld__stats .stat__label{/* beeld */color:#C3CBCE}
+.geldbeeld__stats .stat__getal{/* beeld */color:#F3F1EA;font-size:var(--t-xl);line-height:var(--l-xl)}
+
+/* ---------- raster ---------- */
+.geld-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.geld-raster>.kolom{display:contents}
+.bz-sectie{display:flex;flex-direction:column;gap:var(--s-3);min-inline-size:0}
+.bz-sectie>.sectie__kop{margin:var(--s-2) 0 0}
+.bz-sectie .groep-kop{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 0;color:var(--tekst-2);font-family:var(--f-tekst);
+  font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s)}
+.bz-sectie .groep-kop .lijn{flex:1;block-size:1px;background:var(--lijn)}
+.bz-zin{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:calc(var(--s-2) * -1)}
+.bz-rest{display:flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s)}
+
+/* ---------- laden ---------- */
+.geld-laden{display:flex;flex-direction:column;gap:var(--s-2)}
+.geld-laden__balk{display:block;block-size:20px;border-radius:var(--r-s)}
+.geld-laden__balk:first-of-type{block-size:36px;inline-size:60%}
+.geld-laden__traag{font-size:var(--t-s);opacity:0;animation:geld-traag 1ms linear 8s forwards}
+@keyframes geld-traag{to{opacity:1}}
+
+/* ---------- de kas ---------- */
+.bz-kas{display:flex;flex-direction:column;gap:var(--s-3);order:0;
+  background:radial-gradient(130% 120% at 100% 0%,color-mix(in oklab,var(--geld) 12%,var(--vlak)),var(--vlak) 60%)}
+.bz-kas__stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.bz-kas__stats .stat__getal--groot{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.bz-kas__zin{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:calc(var(--s-1) * -1)}
+.bz-kas .link{align-self:flex-start;gap:4px}
+.bz-kas .knop{white-space:normal;text-align:center}
+
+/* ---------- zaak- en pandkaarten ---------- */
+.zaken{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.zaak{background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1);padding:var(--s-4);
+  display:flex;flex-direction:column;gap:var(--s-2);min-inline-size:0;position:relative}
+.zaak.is-vol{border-color:var(--messing-lijn);box-shadow:0 0 0 1px var(--messing-lijn),var(--schaduw-1)}
+.zaak__kop{display:flex;align-items:flex-start;gap:var(--s-3);margin-block-end:var(--s-1)}
+.zaak__kop .rij__icoon{inline-size:44px;block-size:44px;border-radius:12px}
+.zaak__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin-block-end:4px}
+.zaak__kop .chips .chip{block-size:24px;padding:0 8px;font-size:var(--t-xs)}
+.zaak__netto{margin-inline-start:auto;text-align:end;display:flex;flex-direction:column;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs);flex:none}
+.zaak__netto b{font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half)}
+.zaak .meter__rij{margin:0}
+.zaak__bouw{display:flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--messing-tekst)}
+.zaak__voet{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap;margin-block-start:var(--s-1)}
+.zaak__voet .knop--stil{margin-inline-start:auto}
+.zaak__sub{font-size:var(--t-s);line-height:var(--l-s);display:inline-flex;align-items:center;gap:4px}
+.pand__feiten{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:0}
+.pand__feiten dt{font-size:var(--t-s);color:var(--tekst-2)}
+.pand__feiten dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.pand__feiten small{font-size:var(--t-xs);font-weight:var(--g-half)}
+
+/* ---------- te koop ---------- */
+.koop-rij,.woning-rij{flex-wrap:wrap}
+.koop-rij .rij__tekst,.woning-rij .rij__tekst{flex:1 1 12rem}
+.koop-rij__knop,.woning-rij__knoppen{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-inline-start:auto}
+.koop-rij__knop small{font-size:var(--t-xs)}
+.woning-rij__knoppen{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:var(--s-2)}
+.koop-rij .feiten,.woning-rij .feiten{margin-block-start:4px}
+.rij.is-op-slot .rij__icoon{background:var(--vlak-2)}
+
+/* ---------- woning, belasting, auto's ---------- */
+.bz-woning,.bz-bel{display:flex;flex-direction:column;gap:var(--s-3)}
+.bz-woning .kaart__kop,.bz-bel .kaart__kop{margin:0}
+.woning-nu{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);
+  background:var(--tint-messing);border:1px solid color-mix(in oklab,var(--messing-lijn) 45%,transparent)}
+.woning-nu__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin-block-start:4px}
+.woning-nu__wijze{font-size:var(--t-s)}
+.woning-nu .foutvak{margin-block-start:var(--s-2);font-size:var(--t-s)}
+.lijst--plat{border-radius:var(--r-m);box-shadow:none;background:transparent}
+.lijst--plat .rij{padding-inline:var(--s-3)}
+.bz-twee{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+.bz-twee .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
+.bz-autos{order:5}
+.bz-woning{order:3}
+.bz-bel{order:4}
+
+/* ---------- blad: pand kopen en de vraag ---------- */
+dialog.blad--geld .foutvak{margin-block-start:var(--s-3);font-size:var(--t-s);line-height:var(--l-s)}
+dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);color:var(--messing-tekst)}
+.bedragveld{margin-block-end:var(--s-2)}
+.bedragveld .veld__fout:empty{display:none}
+.pandkoop__dekt{font-size:var(--t-s);margin-block-end:var(--s-2)}
+.pandkoop__dekt:empty{display:none}
+.pandkoop__som{display:flex;flex-direction:column;gap:6px;margin:0;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn)}
+.pandkoop__som>div{display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--t-s)}
+.pandkoop__som dt{color:var(--tekst-2)}
+.pandkoop__som dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.pandkoop__totaal{border-block-start:1px solid var(--lijn);padding-block-start:6px;font-size:var(--t-m)!important}
+.pandkoop__totaal dt{color:var(--tekst)!important;font-weight:var(--g-half)}
+
+@media (width >= 640px){
+  .geldbeeld{min-block-size:220px}
+  .geldbeeld__tekst{padding:var(--s-6) var(--s-6) var(--s-5)}
+}
+@media (width >= 1024px){
+  .geldpagina{gap:var(--s-5)}
+  .geldbeeld{min-block-size:250px}
+  .geldbeeld::after{background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 42%,rgb(8 14 20 / 0) 72%)}
+  .geldbeeld__tekst{padding:var(--s-8);align-self:center}
+  .geldbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
+  .geldbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m)}
+  .geld-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
+  .geld-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
+  .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (width >= 1440px){
+  .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+}
+/* ---------- personage, inklapbare blokken, woningrijen (ronde 2) ---------- */
+@layer schermen{
+.geldbeeld__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:3%;inset-block-end:-6px;block-size:96%;inline-size:auto;
+  filter:drop-shadow(0 0 1px rgb(255 226 160 / .7)) drop-shadow(0 10px 12px rgb(0 0 0 / .55));pointer-events:none}
+.geldbeeld__tekst{max-inline-size:min(52ch,68%)}
+.bz-meer{border-radius:var(--r-l)}
+.bz-meer__kop{display:flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak);padding:0 var(--s-4);border-radius:var(--r-l);cursor:pointer;list-style:none;
+  background:var(--vlak);border:1px solid var(--lijn);font-weight:var(--g-half);font-size:var(--t-s);color:var(--tekst)}
+.bz-meer__kop::-webkit-details-marker{display:none}
+.bz-meer__kop:hover{border-color:var(--lijn-sterk)}
+.bz-meer__kop:focus-visible{box-shadow:var(--focus)}
+.bz-meer__pijl{margin-inline-start:auto;color:var(--tekst-2);transition:transform var(--d-snel) var(--e-std)}
+.bz-meer[open]>.bz-meer__kop .bz-meer__pijl{transform:rotate(90deg)}
+.bz-meer__inhoud{display:flex;flex-direction:column;gap:var(--s-2);margin-block-start:var(--s-2)}
+.bz-woning .bz-meer__kop{background:var(--vlak-2)}
+.woning-rij__knoppen{flex:1 1 100%;justify-content:flex-start;padding-inline-start:52px}
+.woning-rij__knoppen .knop{flex:1 1 9rem}
+}

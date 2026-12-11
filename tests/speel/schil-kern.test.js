@@ -6,12 +6,13 @@
 //  4. een klik op de proefknop reageert binnen 100 ms zichtbaar, met de processor 4 × vertraagd (het getal staat in de uitvoer);
 //  5. de stand wordt alleen opgeslagen na een wijziging (niet bij stilstand, niet na een klik zonder wijziging, niet als
 //     de wijziging weer teruggedraaid is).
-// Eén Chromium, één account (via de API registreren, daarna de sessiecookie van de echte inlogroute).
+// Eén Chromium, één account met personage (via de API registreren en POST /api/persoon); de proefpagina staat op /game/proef.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { chromium } = require('playwright');
 const { URL } = require('../hulp/omgeving');
+const persoonHulp = require('../hulp/persoon');
 
 let browser;
 let staat;                       // cookies van het testaccount
@@ -24,6 +25,8 @@ test.before(async () => {
     data: { naam: `Schil_${crypto.randomBytes(4).toString('hex')}`, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
   });
   assert.equal(r.status(), 201, 'registreren');
+  // een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); dit account krijgt meteen een personage
+  await persoonHulp.geefPersoon(ctx.request, URL);
   staat = await ctx.storageState();
   await ctx.close();
 });
@@ -46,21 +49,21 @@ async function open({ cpu = 1 } = {}) {
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   }
-  await page.goto(URL + '/game', { waitUntil: 'networkidle' });
+  await page.goto(URL + '/game/proef', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.OW && OW.gestart === true);
   return { context, page, fouten, verzoeken };
 }
 
 const bewaarVerzoeken = v => v.filter(x => x.methode === 'POST' && x.url === '/api/spel/bewaar').length;
 
-test('/game: hooguit 7 verzoeken, niets van /js/ of /css/, geen fout en geen CSP-melding', async () => {
+test('/game/proef: hooguit 7 verzoeken, niets van /js/ of /css/, geen fout en geen CSP-melding', async () => {
   const { context, page, fouten, verzoeken } = await open();
   try {
     const lijst = verzoeken.map(v => v.url);
     console.log(`# /game deed ${lijst.length} verzoeken: ${lijst.join(', ')}`);
     assert.ok(lijst.length <= 7, `te veel verzoeken: ${lijst.join(', ')}`);
     assert.ok(!lijst.some(u => /^\/(js|css)\//.test(u)), 'iets van het bevroren verhaal geladen');
-    assert.equal(lijst[0], '/game');
+    assert.equal(lijst[0], '/game/proef');
     assert.equal(lijst.filter(u => /^\/b\/(kern|klik)\.[0-9a-f]{10}\.js$/.test(u)).length, 2);
     assert.equal(lijst.filter(u => /^\/b\/klik\.[0-9a-f]{10}\.css$/.test(u)).length, 1);
     // het proefvak toont de opstartgegevens

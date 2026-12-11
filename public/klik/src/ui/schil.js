@@ -158,6 +158,7 @@
         <small class="alleen-breed" data-s="gezocht-woord">niemand zoekt je</small><span class="vh" data-s="gezocht-vh">Gezocht, 0 van 5</span></span></button>
       <a class="hud__doel alleen-breed" href="/game" data-nav data-s="doel-breed"></a>
       <button type="button" class="hud__vak hud__bel" data-actie="schil-postvak">${ico('bel')}<span class="vh">Meldingen</span><span class="vh" data-s="bel-vh"></span><span class="badge" aria-hidden="true" data-s="badge" hidden></span></button>
+      ${OW.geluid ? OW.geluid.knop('hud__vak hud__bel alleen-breed') : ''}
     </div>
     <a class="doelstrook alleen-smal" href="/game" data-nav data-s="doel-smal"></a>`;
   }

@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { URL } = require('../hulp/omgeving');
+const persoonHulp = require('../hulp/persoon');
 
 const SPRITE = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'klik', 'src', 'ui', 'iconen.svg'), 'utf8');
 let browser;
@@ -27,6 +28,8 @@ test.before(async () => {
     data: { naam: `Schil_${crypto.randomBytes(4).toString('hex')}`, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
   });
   assert.equal(r.status(), 201, 'registreren');
+  // een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); dit account krijgt meteen een personage
+  await persoonHulp.geefPersoon(ctx.request, URL);
   staat = await ctx.storageState();
   await ctx.close();
 });

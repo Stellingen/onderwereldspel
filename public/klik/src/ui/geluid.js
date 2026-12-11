@@ -1,0 +1,540 @@
+/* ui/geluid.js (M2-23, ontwerp 03 §2.8, 07 §0 "Geluid", FEITEN §12 en besluit I): de ene geluidsmotor van het klikspel.
+ *
+ * Eén AudioContext, pas gemaakt bij de eerste aanraking (pointerdown, keydown of touchend), audiosessie `ambient` waar de
+ * browser die kent. Alles wordt in code gemaakt: oscillatoren, één ruisbuffer van 1 s, filters, omhullenden en een korte
+ * galm (een zelf berekende impulsrespons). Er wordt niets gedownload.
+ *
+ *   OW.geluid.speel(naam, opties)   speelt meteen, gepland op de audioklok (geen setTimeout). Geeft true als het klinkt.
+ *                                   opties: { kanaal, toon (factor, 1 = gewoon), luid (0..1, standaard 1), over (s later
+ *                                   op de audioklok), bij (een tijd op de audioklok), groot (geld), laatste (afteller),
+ *                                   aantal (fiches), duur (rol, s), variatie (false = altijd precies gelijk) }
+ *   OW.geluid.volume(kanaal, v)     kanaal 'hoofd', 'interface', 'spel', 'casino' of 'sfeer' ('meldingen' = 'interface');
+ *                                   v van 0 tot 1. Zonder v: de huidige waarde.
+ *   OW.geluid.aan(bool)             geluid aan of uit; zonder argument: staat het aan?
+ *   OW.geluid.knop(klasse)          de knop in beeld (HTML); data-actie="geluid-wissel", werkt zichzelf bij
+ *   OW.geluid.namen, OW.geluid.stand(), OW.geluid.stats
+ *
+ * Standaard aan, hoofdvolume 60% (besluit I). Onthouden per speler: de kanalen spel, casino en interface staan in
+ * S.inst.geluid ([spel, casino, meldingen], gaat mee naar de server); aan/uit, hoofdvolume en sfeer in localStorage
+ * `ow_geluid`, per straatnaam (voor het inloggen onder ''). Tabblad verborgen: de context gaat in suspend().
+ * "Minder beweging" verandert aan het geluid niets.
+ *
+ * Nooit lawaai: hooguit 10 stemmen tegelijk (de oudste maakt snel plaats), hooguit 3 van hetzelfde geluid, hetzelfde
+ * geluid binnen 25 ms telt één keer, herhalingen klinken iets zachter, elke stem krijgt een kleine variatie in toonhoogte
+ * (±35 cent) en luidheid, en alles gaat door een compressor.
+ */
+(function (w) {
+  'use strict';
+  const OW = w.OW = w.OW || {};
+  const doc = w.document;
+
+  // ---------------------------------------------------------------- vaste waarden
+  const KANALEN = ['interface', 'spel', 'casino', 'sfeer'];
+  const S_PLEK = { spel: 0, casino: 1, interface: 2 };            // S.inst.geluid = [spel, casino, meldingen]
+  const STANDAARD = { aan: true, hoofd: 0.6, interface: 0.6, spel: 1, casino: 0.8, sfeer: 0.6 };
+  const OPSLAG = 'ow_geluid';
+  const MAX_STEMMEN = 10, MAX_ZELFDE = 3, MIN_AFSTAND = 0.025;
+  const VOORUIT = 0.003;                                          // s na currentTime: binnen één frame
+
+  // ---------------------------------------------------------------- instellingen
+  let inst = Object.assign({}, STANDAARD);
+  let geladenVoor = null;
+
+  const klem = v => Math.min(1, Math.max(0, Number.isFinite(+v) ? +v : 0));
+  const speler = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || '';
+  function leesLokaal() {
+    try { const x = JSON.parse(w.localStorage.getItem(OPSLAG) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; }
+  }
+  function sInst() { return w.S && w.S.inst && Array.isArray(w.S.inst.geluid) ? w.S.inst.geluid : null; }
+
+  // haalt de instellingen opnieuw op als de speler wisselde (opstartgegevens komen na dit bestand) of S veranderde
+  function laad() {
+    const wie = speler();
+    if (geladenVoor !== wie) {
+      const l = leesLokaal();
+      inst = Object.assign({}, STANDAARD, l[''] || {}, wie ? l[wie] || {} : {});
+      inst.aan = inst.aan !== false;
+      for (const k of ['hoofd', ...KANALEN]) inst[k] = klem(inst[k]);
+      geladenVoor = wie;
+    }
+    const s = sInst();
+    if (s) for (const k in S_PLEK) if (Number.isFinite(+s[S_PLEK[k]])) inst[k] = klem(s[S_PLEK[k]]);
+    return inst;
+  }
+
+  function bewaar(kanaal) {
+    const wie = speler();
+    const l = leesLokaal();
+    l[wie] = { aan: inst.aan, hoofd: inst.hoofd, interface: inst.interface, spel: inst.spel, casino: inst.casino, sfeer: inst.sfeer };
+    try { w.localStorage.setItem(OPSLAG, JSON.stringify(l)); } catch (e) { /* vol of uit: dan alleen deze sessie */ }
+    const s = sInst();
+    if (s && kanaal in S_PLEK && s[S_PLEK[kanaal]] !== inst[kanaal]) {
+      s[S_PLEK[kanaal]] = inst[kanaal];
+      if (OW.na) OW.na();
+    }
+  }
+
+  // ---------------------------------------------------------------- de context en de vaste keten
+  // stem → kanaal.droog → hoofd → compressor → uit;  stem → zend → kanaal.nat → galm → hoofd
+  let c = null, hoofd = null, galm = null, ruisBuf = null;
+  const kanaal = {};
+  const stemmen = [];
+  const laatst = {};
+  const stats = { gespeeld: 0, overgeslagen: 0, verdrongen: 0, fouten: 0 };
+  let rnd = Math.random;
+
+  const verborgen = () => !!(doc && doc.hidden);
+  const hoofdDoel = () => (inst.aan && !verborgen() ? inst.hoofd : 0);
+
+  function maakRuis(ctx) {
+    const n = Math.round(ctx.sampleRate);
+    const b = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  // korte zaal: 0,7 s ruis die exponentieel uitsterft, in de hoogte gedempt, links en rechts verschillend
+  function maakGalm(ctx, duur) {
+    duur = duur || 0.7;
+    const n = Math.round(ctx.sampleRate * duur);
+    const b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let k = 0; k < 2; k++) {
+      const d = b.getChannelData(k);
+      let laag = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / ctx.sampleRate;
+        laag += (Math.random() * 2 - 1 - laag) * (0.55 - 0.4 * (t / duur));   // later = doffer
+        d[i] = laag * Math.pow(1 - i / n, 2.2) * Math.exp(-t * 5.5) * (i < ctx.sampleRate * 0.008 ? i / (ctx.sampleRate * 0.008) : 1);
+      }
+    }
+    return b;
+  }
+
+  function bouwKeten(ctx) {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
+    comp.connect(ctx.destination);
+    const h = ctx.createGain();
+    h.gain.value = hoofdDoel();
+    h.connect(comp);
+    const g = ctx.createConvolver();
+    g.buffer = maakGalm(ctx);
+    const terug = ctx.createGain();
+    terug.gain.value = 0.9;
+    g.connect(terug); terug.connect(h);
+    for (const k of KANALEN) {
+      const droog = ctx.createGain(), nat = ctx.createGain();
+      droog.gain.value = inst[k]; nat.gain.value = inst[k];
+      droog.connect(h); nat.connect(g);
+      kanaal[k] = { droog, nat };
+    }
+    return { h, g };
+  }
+
+  function zachtNaar(param, v) {
+    if (!c) return;
+    try { param.cancelScheduledValues(c.currentTime); param.setTargetAtTime(v, c.currentTime, 0.015); } catch (e) { param.value = v; }
+  }
+  function pasToe() {
+    if (!c) return;
+    zachtNaar(hoofd.gain, hoofdDoel());
+    for (const k of KANALEN) {
+      if (kanaal[k].droog.gain.value !== inst[k]) { zachtNaar(kanaal[k].droog.gain, inst[k]); zachtNaar(kanaal[k].nat.gain, inst[k]); }
+    }
+  }
+
+  // eerste aanraking: context maken en starten (iOS wil resume() in de handler zelf)
+  function ontgrendel() {
+    try {
+      laad();
+      if (!inst.aan) return;
+      const AC = w.AudioContext || w.webkitAudioContext;
+      if (!AC) return;
+      if (!c) {
+        try { if (w.navigator && w.navigator.audioSession) w.navigator.audioSession.type = 'ambient'; } catch (e) { /* onbekend */ }
+        c = new AC({ latencyHint: 'interactive' });
+        ruisBuf = maakRuis(c);
+        const k = bouwKeten(c);
+        hoofd = k.h; galm = k.g;
+      }
+      if (c.state === 'suspended' && !verborgen()) {
+        const p = c.resume();
+        if (p && p.then) p.then(() => { if (c.state === 'running') los(); }, () => {});
+      }
+      if (c.state === 'running') los();
+    } catch (e) { stats.fouten++; }
+  }
+  const SOORTEN = ['pointerdown', 'keydown', 'touchend'];
+  function vast() { if (doc) for (const s of SOORTEN) doc.addEventListener(s, ontgrendel, { capture: true, passive: true }); }
+  function los() { if (doc) for (const s of SOORTEN) doc.removeEventListener(s, ontgrendel, { capture: true }); }
+  vast();
+
+  if (doc) doc.addEventListener('visibilitychange', () => {
+    if (!c) return;
+    if (verborgen()) { hoofd.gain.value = 0; stopAlles(); try { c.suspend(); } catch (e) { /* al dicht */ } }
+    else if (inst.aan) { try { c.resume(); } catch (e) { /* later */ } pasToe(); }
+  });
+
+  // ---------------------------------------------------------------- bouwstenen
+  // omhulling: 0 → piek in a seconden (lineair), dan exponentieel weg in d seconden
+  function omhul(p, t, a, piek, d) {
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(piek, t + a);
+    p.exponentialRampToValueAtTime(0.0001, t + a + d);
+    return t + a + d;
+  }
+
+  // een toon: oscillator (eventueel glijdend) → filter (eventueel met eigen omhulling) → versterker met omhulling
+  function toon(x, o) {
+    const ctx = x.c, t = o.t;
+    const osc = ctx.createOscillator();
+    osc.type = o.vorm || 'sine';
+    const f = o.f * x.r;
+    osc.frequency.setValueAtTime(f, t);
+    if (o.naar) osc.frequency.exponentialRampToValueAtTime(o.naar * x.r, t + (o.glijd || 0.05));
+    if (o.cent) osc.detune.setValueAtTime(o.cent, t);
+    const g = ctx.createGain();
+    const eind = omhul(g.gain, t, o.a || 0.004, (o.g || 0.2) * x.luid, o.d || 0.2);
+    let bron = osc;
+    if (o.filter) {
+      const fl = ctx.createBiquadFilter();
+      fl.type = o.filter;
+      fl.Q.value = o.q || 0.7;
+      fl.frequency.setValueAtTime(o.ff * x.r, t);
+      if (o.ffNaar) fl.frequency.exponentialRampToValueAtTime(o.ffNaar * x.r, t + (o.ffTijd || 0.1));
+      osc.connect(fl); bron = fl;
+    }
+    bron.connect(g); g.connect(x.uit);
+    osc.start(t); osc.stop(eind + 0.02);
+    x.bron(osc, eind);
+    return osc;
+  }
+
+  // ruis door een filter, met omhulling; elke keer een ander stuk van de buffer
+  function ruis(x, o) {
+    const ctx = x.c, t = o.t;
+    const b = ctx.createBufferSource();
+    b.buffer = ruisBuf; b.loop = true;
+    const fl = ctx.createBiquadFilter();
+    fl.type = o.filter || 'bandpass';
+    fl.Q.value = o.q || 1;
+    fl.frequency.setValueAtTime(o.f * x.r, t);
+    if (o.naar) fl.frequency.exponentialRampToValueAtTime(o.naar * x.r, t + (o.glijd || o.d || 0.1));
+    const g = ctx.createGain();
+    const eind = omhul(g.gain, t, o.a || 0.001, (o.g || 0.2) * x.luid, o.d || 0.05);
+    b.connect(fl); fl.connect(g); g.connect(x.uit);
+    b.start(t, rnd() * 0.9); b.stop(eind + 0.02);
+    x.bron(b, eind);
+  }
+
+  // een bel of munt: een paar niet-harmonische boventonen die elk sneller uitsterven dan de grondtoon
+  const MUNT = [[1, 1], [2.32, 0.55], [4.25, 0.3], [6.63, 0.16]];
+  const KLOK = [[1, 1], [2, 0.32], [3.01, 0.14], [4.17, 0.08]];
+  function bel(x, o) {
+    for (const [m, l] of (o.delen || KLOK)) {
+      if (o.f * m * x.r > 15000) continue;                                 // boven het hoorbare niets aanmaken
+      toon(x, { t: o.t, f: o.f * m, a: o.a || 0.002, d: (o.d || 0.3) / Math.sqrt(m), g: (o.g || 0.1) * l, filter: o.filter, ff: o.ff, q: o.q });
+    }
+  }
+
+  // koperachtig: twee licht verstemde zaagtanden door een laagdoorlaat die opengaat en weer wat sluit
+  function koper(x, o) {
+    const oscs = [];
+    for (const cent of [-7, 7]) {
+      oscs.push(toon(x, { t: o.t, f: o.f, vorm: 'sawtooth', cent, a: o.a || 0.025, d: o.d, g: o.g / 2, filter: 'lowpass', q: 1.2,
+        ff: o.f * 1.2, ffNaar: o.f * (o.helder || 5), ffTijd: 0.06 }));
+    }
+    oscs.push(toon(x, { t: o.t, f: o.f / 2, a: 0.03, d: o.d, g: o.g * 0.35 }));        // body
+    return oscs;
+  }
+
+  // ---------------------------------------------------------------- de geluiden
+  // elke functie krijgt x = { c, t, r (toonfactor), luid, uit, o (opties), bron(node, eind) } en tekent op de audioklok
+  const KLANKEN = {
+    klik: { kanaal: 'interface', galm: 0.06, maak(x) {
+      const t = x.t;
+      ruis(x, { t, f: 3800, q: 1.4, d: 0.018, g: 0.22 });
+      toon(x, { t, f: 1850, naar: 1250, glijd: 0.03, a: 0.001, d: 0.035, g: 0.16 });
+      toon(x, { t, f: 620, vorm: 'triangle', a: 0.001, d: 0.025, g: 0.07 });
+    } },
+
+    bevestiging: { kanaal: 'interface', galm: 0.22, maak(x) {
+      const t = x.t;
+      ruis(x, { t, f: 7000, filter: 'highpass', d: 0.01, g: 0.04 });
+      [[784, 0], [1175, 0.075]].forEach(([f, na]) => {
+        bel(x, { t: t + na, f, d: 0.5, g: 0.2, delen: KLOK });
+        toon(x, { t: t + na, f, vorm: 'triangle', a: 0.003, d: 0.12, g: 0.05, filter: 'lowpass', ff: 3000 });
+      });
+    } },
+
+    fout: { kanaal: 'interface', galm: 0.1, maak(x) {
+      [[233, 0], [196, 0.11]].forEach(([f, na]) => {
+        const t = x.t + na;
+        toon(x, { t, f, vorm: 'sawtooth', a: 0.006, d: 0.13, g: 0.2, filter: 'lowpass', q: 2, ff: 1100, ffNaar: 300, ffTijd: 0.12 });
+        toon(x, { t, f: f / 2, a: 0.006, d: 0.12, g: 0.14 });
+      });
+    } },
+
+    'geld-erbij': { kanaal: 'spel', galm: 0.18, maak(x) {
+      const groot = !!x.o.groot;
+      // munten die op elkaar vallen; groot: een stroom die steeds dichter op elkaar komt en eindigt met een heldere ting
+      const tijden = groot ? [0, 0.07, 0.13, 0.18, 0.22, 0.255, 0.285, 0.31] : [0, 0.06];
+      tijden.forEach((na, i) => {
+        const t = x.t + na;
+        const f = 2400 + rnd() * 800;
+        ruis(x, { t, f: 7500, filter: 'highpass', d: 0.008, g: 0.1 });
+        bel(x, { t, f, d: 0.2, g: (groot ? 0.09 : 0.12) * (1 - i * 0.05), delen: MUNT });
+      });
+      if (groot) {
+        const t = x.t + 0.34;
+        bel(x, { t, f: 1319, d: 0.7, g: 0.1, delen: KLOK });
+        bel(x, { t: t + 0.06, f: 1760, d: 0.8, g: 0.09, delen: KLOK });
+        ruis(x, { t, f: 9000, filter: 'highpass', a: 0.02, d: 0.35, g: 0.025 });
+      }
+    } },
+
+    'geld-eraf': { kanaal: 'spel', galm: 0.15, maak(x) {
+      const t = x.t;
+      bel(x, { t, f: 1400, d: 0.22, g: 0.1, delen: MUNT, filter: 'lowpass', ff: 2600 });
+      bel(x, { t: t + 0.09, f: 1050, d: 0.25, g: 0.09, delen: MUNT, filter: 'lowpass', ff: 2000 });
+      ruis(x, { t, f: 1800, naar: 450, glijd: 0.28, q: 0.9, a: 0.03, d: 0.26, g: 0.07 });
+    } },
+
+    'rang-omhoog': { kanaal: 'spel', galm: 0.35, maak(x) {
+      const t = x.t;
+      // C5 E5 G5 en dan C6 die blijft hangen, met een warme grond en wat glitters erboven
+      koper(x, { t, f: 523.25, d: 0.22, g: 0.13 });
+      koper(x, { t: t + 0.12, f: 659.25, d: 0.22, g: 0.13 });
+      koper(x, { t: t + 0.24, f: 783.99, d: 0.26, g: 0.14 });
+      const top = t + 0.38;
+      const lang = koper(x, { t: top, f: 1046.5, a: 0.03, d: 1.15, g: 0.15, helder: 4 });
+      const lfo = x.c.createOscillator(), diep = x.c.createGain();
+      lfo.frequency.value = 5.5; diep.gain.setValueAtTime(0, top); diep.gain.linearRampToValueAtTime(5, top + 0.5);
+      lfo.connect(diep);
+      for (const o of lang) diep.connect(o.detune);              // vibrato op de laatste noot
+      lfo.start(top); lfo.stop(top + 1.2); x.bron(lfo, top + 1.2);
+      toon(x, { t: top, f: 261.63, a: 0.08, d: 1.1, g: 0.08 });
+      toon(x, { t: top, f: 392, a: 0.1, d: 1.0, g: 0.05 });
+      for (let i = 0; i < 6; i++) bel(x, { t: top + 0.05 + i * 0.13 + rnd() * 0.05, f: 2093 * (1 + rnd()), d: 0.3, g: 0.025 });
+    } },
+
+    afteller: { kanaal: 'spel', galm: 0.12, maak(x) {
+      const t = x.t;
+      if (x.o.laatste) {
+        bel(x, { t, f: 1568, d: 0.6, g: 0.18, delen: KLOK });
+        toon(x, { t, f: 784, a: 0.002, d: 0.3, g: 0.08 });
+      }
+      toon(x, { t, f: 1050, naar: 880, glijd: 0.02, a: 0.001, d: 0.07, g: 0.2 });
+      ruis(x, { t, f: 1600, q: 3, d: 0.02, g: 0.1 });
+    } },
+
+    'slot-open': { kanaal: 'spel', galm: 0.12, maak(x) {
+      const t = x.t;
+      ruis(x, { t, f: 2600, q: 5, d: 0.012, g: 0.26 });
+      ruis(x, { t: t + 0.055, f: 3300, q: 5, d: 0.014, g: 0.22 });
+      toon(x, { t: t + 0.06, f: 150, naar: 70, glijd: 0.08, a: 0.002, d: 0.13, g: 0.3 });
+      ruis(x, { t: t + 0.06, f: 420, filter: 'lowpass', d: 0.05, g: 0.14 });
+      bel(x, { t: t + 0.12, f: 1760, d: 0.35, g: 0.07, delen: KLOK });
+    } },
+
+    sirene: { kanaal: 'spel', galm: 0.3, maak(x) {
+      // tweetonig hoog-laag, twee keer, met wat afstand door de galm
+      const t = x.t, stap = 0.15, hoog = 988 * x.r, laag = 740 * x.r;
+      for (const vorm of ['sawtooth', 'square']) {
+        const osc = x.c.createOscillator();
+        osc.type = vorm;
+        if (vorm === 'square') osc.detune.value = 8;
+        osc.frequency.setValueAtTime(hoog, t);
+        for (let i = 1; i < 4; i++) {
+          const f = i % 2 ? laag : hoog;
+          osc.frequency.setValueAtTime(i % 2 ? hoog : laag, t + i * stap - 0.02);
+          osc.frequency.exponentialRampToValueAtTime(f, t + i * stap);
+        }
+        const fl = x.c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200; fl.Q.value = 0.7;
+        const g = x.c.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime((vorm === 'square' ? 0.035 : 0.07) * x.luid, t + 0.03);
+        g.gain.setValueAtTime((vorm === 'square' ? 0.035 : 0.07) * x.luid, t + 4 * stap - 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 4 * stap + 0.06);
+        osc.connect(fl); fl.connect(g); g.connect(x.uit);
+        osc.start(t); osc.stop(t + 4 * stap + 0.08);
+        x.bron(osc, t + 4 * stap + 0.08);
+      }
+    } },
+
+    kaart: { kanaal: 'casino', galm: 0.08, maak(x) {
+      const t = x.t;
+      ruis(x, { t, f: 2200, naar: 5000, glijd: 0.06, q: 1.1, a: 0.004, d: 0.06, g: 0.3 });
+      ruis(x, { t: t + 0.05, f: 3000, filter: 'highpass', d: 0.006, g: 0.14 });
+      toon(x, { t: t + 0.055, f: 180, a: 0.002, d: 0.03, g: 0.06 });
+    } },
+
+    fiche: { kanaal: 'casino', galm: 0.08, maak(x) {
+      const n = Math.max(1, Math.min(6, (x.o.aantal | 0) || 2));
+      for (let i = 0; i < n; i++) {
+        const t = x.t + i * (0.035 + rnd() * 0.015), l = i ? 0.6 : 1, k = 1 - i * 0.02;
+        ruis(x, { t, f: 4200 * k, q: 6, d: 0.015, g: 0.3 * l });
+        toon(x, { t, f: 3150 * k, a: 0.001, d: 0.04, g: 0.08 * l });
+        toon(x, { t, f: 4730 * k, a: 0.001, d: 0.03, g: 0.05 * l });
+        toon(x, { t, f: 6100 * k, a: 0.001, d: 0.02, g: 0.03 * l });
+      }
+    } },
+
+    rol: { kanaal: 'casino', galm: 0.12, maak(x) {
+      // een bal of dobbelsteen die uitrolt: tikken die steeds verder uit elkaar komen, met een laag gerommel eronder
+      const duur = Math.min(3, Math.max(0.3, +x.o.duur || 0.9));
+      ruis(x, { t: x.t, f: 380, filter: 'lowpass', q: 0.8, a: 0.05, d: duur, g: 0.3 });
+      let na = 0, i = 0;
+      while (na < duur - 0.05 && i < 40) {
+        const deel = na / duur, t = x.t + na, l = 1 - deel * 0.7;
+        ruis(x, { t, f: 2600 + rnd() * 1600, q: 3, d: 0.014, g: 0.34 * l });
+        toon(x, { t, f: 2000 + rnd() * 1000, a: 0.001, d: 0.022, g: 0.06 * l });
+        na += 0.035 + 0.08 * deel * deel + rnd() * 0.01;
+        i++;
+      }
+    } }
+  };
+
+  // namen uit ontwerp 03 §2.8 en 07, en schrijfwijzen met een punt
+  const ANDERS = {
+    'geld.klein': ['geld-erbij', {}], 'geld.groot': ['geld-erbij', { groot: true }],
+    'klus.gelukt': ['bevestiging', {}], 'klus.mislukt': ['fout', {}], 'ui.fout': ['fout', {}], klaar: ['bevestiging', {}],
+    'rang.promotie': ['rang-omhoog', {}], 'politie.sirene': ['sirene', {}], 'casino.terug': ['fiche', { aantal: 1, luid: 0.6 }]
+  };
+  function zoek(naam) {
+    naam = String(naam || '');
+    if (KLANKEN[naam]) return [naam, null];
+    if (ANDERS[naam]) return ANDERS[naam];
+    const n = naam.replace(/[.\s_]/g, '-');
+    return KLANKEN[n] ? [n, null] : null;
+  }
+
+  // ---------------------------------------------------------------- stemmen
+  function ruim(nu) {
+    for (let i = stemmen.length - 1; i >= 0; i--) if (stemmen[i].eind <= nu) { koppelLos(stemmen[i]); stemmen.splice(i, 1); }
+  }
+  function koppelLos(s) { try { s.g.disconnect(); } catch (e) { /* al los */ } }
+  function verdring(s) {
+    const nu = c.currentTime;
+    try { s.g.gain.cancelScheduledValues(nu); s.g.gain.setValueAtTime(s.g.gain.value, nu); s.g.gain.linearRampToValueAtTime(0, nu + 0.02); } catch (e) { /* stil */ }
+    for (const b of s.bronnen) { try { b.stop(nu + 0.03); } catch (e) { /* al gestopt */ } }
+    s.eind = nu + 0.03;
+    stats.verdrongen++;
+  }
+  function stopAlles() { for (const s of stemmen) { for (const b of s.bronnen) { try { b.stop(); } catch (e) { /* al */ } } koppelLos(s); } stemmen.length = 0; }
+
+  // bouw één stem in ctx naar 'droog' (en 'nat' voor de galm); gebruikt door speel() en door de test met OfflineAudioContext
+  function bouwStem(ctx, naam, o, droog, nat, t, r, luid) {
+    const k = KLANKEN[naam];
+    const g = ctx.createGain();
+    g.gain.value = 1;
+    let uit = g;
+    if (ctx.createStereoPanner && o.variatie !== false && k.kanaal === 'casino') {
+      const p = ctx.createStereoPanner(); p.pan.value = (rnd() - 0.5) * 0.3; p.connect(g); uit = p;
+    }
+    g.connect(droog);
+    if (nat && k.galm) { const z = ctx.createGain(); z.gain.value = k.galm; g.connect(z); z.connect(nat); }
+    const s = { naam, g, bronnen: [], eind: t };
+    const x = { c: ctx, t, r, luid, uit, o, bron(node, eind) { s.bronnen.push(node); if (eind > s.eind) s.eind = eind; } };
+    k.maak(x);
+    return s;
+  }
+
+  function speel(naam, opties) {
+    try {
+      const o = Object.assign({}, opties || {});
+      const z = zoek(naam);
+      if (!z) { stats.fouten++; return false; }
+      if (z[1]) for (const k in z[1]) if (!(k in o)) o[k] = z[1][k];
+      naam = z[0];
+      laad();
+      if (!inst.aan || verborgen() || !c || c.state === 'closed') { stats.overgeslagen++; return false; }
+      const kn = KANALEN.includes(o.kanaal) ? o.kanaal : o.kanaal === 'meldingen' ? 'interface' : KLANKEN[naam].kanaal;
+      if (!(inst[kn] > 0) || !(inst.hoofd > 0)) { stats.overgeslagen++; return false; }
+      pasToe();
+      const nu = c.currentTime;
+      ruim(nu);
+      const t = Number.isFinite(o.bij) ? Math.max(nu, o.bij) : nu + VOORUIT + Math.max(0, +o.over || 0);
+      if (laatst[naam] !== undefined && Math.abs(t - laatst[naam]) < MIN_AFSTAND) { stats.overgeslagen++; return false; }
+      const zelfde = stemmen.filter(s => s.naam === naam && s.eind > nu);
+      if (zelfde.length >= MAX_ZELFDE) verdring(zelfde[0]);
+      const levend = stemmen.filter(s => s.eind > nu + 0.03);
+      if (levend.length >= MAX_STEMMEN) verdring(levend[0]);
+      const vari = o.variatie !== false;
+      const r = (+o.toon > 0 ? +o.toon : 1) * (vari ? Math.pow(2, (rnd() - 0.5) * 70 / 1200) : 1);
+      const luid = klem(o.luid === undefined ? 1 : o.luid) * (vari ? 0.92 + rnd() * 0.08 : 1) / (1 + 0.25 * zelfde.length);
+      const s = bouwStem(c, naam, o, kanaal[kn].droog, kanaal[kn].nat, t, r, luid);
+      laatst[naam] = t;
+      stemmen.push(s);
+      stats.gespeeld++;
+      return true;
+    } catch (e) { stats.fouten++; if (OW.fout && stats.fouten < 3) OW.fout(e, 'geluid'); return false; }
+  }
+
+  // ---------------------------------------------------------------- volume en aan/uit
+  function volume(k, v) {
+    laad();
+    if (k === 'meldingen') k = 'interface';
+    if (k !== 'hoofd' && !KANALEN.includes(k)) return null;
+    if (v === undefined) return inst[k];
+    inst[k] = klem(v);
+    bewaar(k);
+    pasToe();
+    return inst[k];
+  }
+
+  function aan(b) {
+    laad();
+    if (b === undefined) return inst.aan;
+    inst.aan = !!b;
+    bewaar();
+    if (inst.aan) ontgrendel();
+    else if (c) stopAlles();
+    pasToe();
+    knoppenBijwerken();
+    return inst.aan;
+  }
+
+  // ---------------------------------------------------------------- de knop in beeld
+  const titel = () => (inst.aan ? 'Geluid staat aan' : 'Geluid staat uit');
+  function knop(klasse) {
+    laad();
+    const h = OW.h || ((d, ...v) => d.reduce((s, x, i) => s + x + (i < v.length ? v[i] : ''), ''));
+    return h`<button type="button" class="${klasse || 'knop knop--ico'} geluid-knop" data-actie="geluid-wissel" data-geluid-knop aria-pressed="${inst.aan ? 'true' : 'false'}" title="${titel()}"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-${inst.aan ? 'geluid' : 'geluid-uit'}"/></svg><span class="vh">Geluid</span></button>`;
+  }
+  function knoppenBijwerken() {
+    if (!doc || !doc.querySelectorAll) return;
+    laad();
+    for (const el of doc.querySelectorAll('[data-geluid-knop]')) {
+      el.setAttribute('aria-pressed', inst.aan ? 'true' : 'false');
+      el.setAttribute('title', titel());
+      const u = el.querySelector('use');
+      if (u) u.setAttribute('href', '#i-' + (inst.aan ? 'geluid' : 'geluid-uit'));
+    }
+  }
+  if (OW.actie) OW.actie('geluid-wissel', () => { aan(!aan()); if (inst.aan) speel('bevestiging'); });
+  // de opstartgegevens (wie speelt) komen pas na dit bestand
+  if (doc && doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', knoppenBijwerken);
+  else if (w.requestAnimationFrame) w.requestAnimationFrame(knoppenBijwerken);
+
+  OW.geluid = {
+    speel, volume, aan, knop,
+    namen: Object.keys(KLANKEN),
+    stats,
+    stand() { laad(); return Object.assign({}, inst, { context: c ? c.state : 'geen', stemmen: stemmen.filter(s => c && s.eind > c.currentTime + 0.03).length }); },
+    // voor tests: een geluid los opbouwen in een eigen (offline) context, en het toeval vastzetten
+    _intern: {
+      KLANKEN, MAX_STEMMEN, STANDAARD,
+      bouw(ctx, naam, o) {
+        const vorige = ruisBuf; ruisBuf = maakRuis(ctx);
+        const nat = ctx.createConvolver(); nat.buffer = maakGalm(ctx); nat.connect(ctx.destination);
+        try { return bouwStem(ctx, naam, o || {}, ctx.destination, nat, 0, 1, 1); } finally { ruisBuf = vorige; }
+      },
+      toeval(f) { rnd = f || Math.random; },
+      context: () => c,
+      knopen: () => ({ hoofd, galm, kanaal }),
+      levend: naam => stemmen.filter(s => s.naam === naam && c && s.eind > c.currentTime + 0.03).length
+    }
+  };
+})(globalThis);

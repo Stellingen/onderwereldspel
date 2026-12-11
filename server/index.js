@@ -45,6 +45,9 @@ function start(env = process.env) {
     planner = takenplanner.maak(ctx);
     ctx.planner = planner;
     planner.start();
+    // bewaker bij elke 50e boeking per speler (lib/boek.js), ook alleen buiten de testmodus
+    require('./lib/boek').zetHaak(id => require('./lib/bewaker').controleer(ctx.db, id, typeof ctx.klok === 'function' ? ctx.klok() : Date.now())
+      .catch(e => log.fout('bewaker na 50 boekingen mislukt', { account: id, fout: e })));
   }
 
   async function verbind() {

@@ -1,0 +1,255 @@
+'use strict';
+// M2-21 in de browser: Jij › Lidmaatschap en Jij › Profiel en instellingen (ontwerp 03 §4.8 en §4.9, FEITEN §3).
+//  1. Lidmaatschap: de menukaart met S, M en L, prijzen en regels uit LID, de eerlijke melding dat kopen nog niet kan,
+//     de tabel met elke rij van LID; geen consolefout, geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag;
+//  2. de proefweek: onder Sjacheraar de eis, vanaf Sjacheraar de knop; een tik geeft 7 dagen High roller (server);
+//  3. codes: leeg, onbekend (melding van de server onder het veld) en een geldige actiecode voor VIP;
+//  4. Instellingen: profiel, geluid (aan, uit, volume met het toetsenbord), thema Nacht en Dag, minder beweging, alles met
+//     het toetsenbord; geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag;
+//  5. uitloggen.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { chromium } = require('playwright');
+const { URL, SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
+const { maakDb } = require('../../server/db/pool');
+const opdracht = require('../../server/lib/opdracht');
+const LID = require('../../gedeeld/regels/lid');
+const RANG = require('../../gedeeld/regels/rangen');
+
+let browser, db;
+const SJACHERAAR = RANG.RANGEN.findIndex(r => r.naam === 'Sjacheraar');
+
+async function speler({ xp = 400 } = {}) {
+  const ctx = await browser.newContext();
+  const naam = `Lid_${crypto.randomBytes(4).toString('hex')}`;
+  const r = await ctx.request.post(URL + '/api/registreer', {
+    headers: { Origin: URL, 'X-OW': '1' }, data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
+  });
+  assert.equal(r.status(), 201, 'registreren');
+  const staat = await ctx.storageState();
+  await ctx.close();
+  const id = Number((await db.q('SELECT id FROM accounts WHERE naam = ?', [naam]))[0].id);
+  if (xp) await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/lid', nu: Date.now() }, async o => { await o.boek('xp', xp, 'start'); });
+  return { id, staat };
+}
+
+async function open(staat, { breed = 390, thema = 'nacht', pad = '/game/jij/lid' } = {}) {
+  const context = await browser.newContext({ storageState: staat, viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
+    colorScheme: thema === 'dag' ? 'light' : 'dark' });
+  const page = await context.newPage();
+  const fouten = [];
+  page.on('console', m => { if (m.type() === 'error') fouten.push(m.text()); });
+  page.on('pageerror', e => fouten.push(e.message));
+  await page.route('**/*', route => (route.request().url().startsWith(URL) || route.request().url().startsWith('data:') ? route.continue() : route.abort()));
+  await page.goto(URL + pad, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.OW && OW.gestart === true && OW.teksten && OW.teksten.lid && OW.teksten.instellingen);
+  return { context, page, fouten };
+}
+
+const schoon = s => String(s).replace(/\s+/g, ' ').trim();
+const nb = s => String(s).replace(/\u00a0/g, ' ');
+
+test.before(async () => {
+  browser = await chromium.launch();
+  db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, naam: DB_NAAM }, null, { connectionLimit: 3 });
+});
+test.after(async () => {
+  if (browser) await browser.close();
+  if (db) await db.sluit();
+});
+
+test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1440 in Nacht en Dag', async () => {
+  const { staat } = await speler();
+  for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
+    const { context, page, fouten } = await open(staat, { breed, thema });
+    try {
+      await page.waitForSelector('.menukaart__voet');
+      const uit = await page.evaluate(() => ({
+        h1: document.querySelector('#pagina h1').textContent,
+        namen: [...document.querySelectorAll('.maat__naam')].map(x => x.firstChild.textContent),
+        prijzen: [...document.querySelectorAll('.maat__prijs b')].map(x => x.textContent.replace(/\u00a0/g, ' ')),
+        jaar: [...document.querySelectorAll('.maat__jaar')].map(x => x.textContent.replace(/\u00a0/g, ' ')),
+        verschil: document.querySelector('.maat__verschil').textContent.replace(/\u00a0/g, ' '),
+        lint: document.querySelector('.maat--hr .maat__lint').textContent,
+        vip: [...document.querySelectorAll('.maat--vip .maat__groep li')].map(x => x.textContent.trim()),
+        hr: [...document.querySelectorAll('.maat--hr .maat__groep li')].map(x => x.textContent.trim()),
+        nu: document.querySelector('.maat--gratis .maat__nu') && document.querySelector('.maat--gratis .maat__nu').textContent.trim(),
+        voet: document.querySelector('.menukaart__voet').textContent,
+        knoppen: [...document.querySelectorAll('.menukaart button, .menukaart a')].map(x => x.textContent.trim()),
+        rijen: document.querySelectorAll('.lid-tabel tbody tr:not(.lt-groep)').length,
+        gelijk: document.querySelectorAll('.lid-gelijk__lijst li').length,
+        strook: getComputedStyle(document.querySelector('.menukaart__strook')).display,
+        eerste: [...document.querySelectorAll('.maat')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0].id,
+        scroll: [document.documentElement.scrollWidth, innerWidth],
+        tekst: document.querySelector('#pagina').textContent
+      }));
+      assert.equal(uit.h1, 'Lidmaatschap');
+      assert.deepEqual(uit.namen, ['Gratis', 'VIP', 'High roller']);
+      assert.deepEqual(uit.prijzen, ['€ 0', '€ 5,99', '€ 7,99']);
+      assert.deepEqual(uit.jaar.map(x => x.match(/€ [\d,]+/)[0]), ['€ 59,90', '€ 79,90']);
+      assert.equal(uit.verschil, 'Voor € 2 per maand meer dan VIP.');
+      assert.equal(uit.lint, 'Alles erin');
+      // regels uit LID: energie, wachttijd, trainingen, plekken in de stad
+      assert.ok(uit.vip.includes(`${LID.energiePerUur.vip} energie per uur, tank van ${LID.basistank.vip}`), uit.vip.join('|'));
+      assert.ok(uit.hr.includes(`${LID.energiePerUur.hr} energie per uur, tank van ${LID.basistank.hr}`));
+      assert.ok(uit.vip.includes('Wachttijden 20% korter') && uit.hr.includes('Wachttijden 35% korter'));
+      assert.ok(uit.hr.includes(`${LID.stadPlekken.hr} plekken met een deur, plus ${LID.stadAchterkamers.hr} achterkamers`));
+      assert.ok(uit.hr.includes(`${LID.stadKlussen.hr} klussen, waarvan ${LID.stadKlussen.hr - LID.stadKlussen.vip} Kroonklussen, ${LID.verhaalMissies.hr} missies`));
+      assert.ok(uit.hr.includes('Inzet en uitbetaling in het casino 50% hoger'));
+      assert.match(uit.nu, /^Dit heb je nu$/);
+      assert.match(uit.voet, /Kopen kan nog niet/);
+      assert.ok(!uit.knoppen.some(k => /Betalen|Word VIP|Word High roller|Koop/.test(k)), 'geen koopknop in fase 0: ' + uit.knoppen.join('|'));
+      // nergens kans of buit te koop: de woorden komen alleen voor in "gelijk" en de geruststelling
+      assert.ok(!/meer kans|meer buit|betere kans/i.test(uit.tekst));
+      assert.ok(!/[–—]/.test(uit.tekst), 'geen gedachtestreepjes');
+      assert.equal(uit.rijen, LID.rijen.length + 1, 'elke rij van LID plus de prijs');
+      assert.equal(uit.gelijk, LID.gelijk.length);
+      assert.equal(uit.strook, breed < 1024 ? 'grid' : 'none');
+      if (breed < 1024) assert.equal(uit.eerste, 'mk-hr', 'op de telefoon High roller eerst');
+      else assert.equal(uit.eerste, 'mk-hr', 'op de computer staat L het hoogst (de trap)');
+      assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      // de tabel openen en weer meten
+      await page.click('.lid-alles summary');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), uit.scroll[1], `tabel open: geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('proefweek: onder Sjacheraar de eis, vanaf Sjacheraar de knop; een tik geeft een week High roller', async () => {
+  const laag = await speler({ xp: 0 });
+  {
+    const { context, page, fouten } = await open(laag.staat);
+    try {
+      await page.waitForFunction(() => /Vanaf rang/.test(document.querySelector('.lid-stand').textContent));
+      assert.match(await page.textContent('.lid-stand'), /Vanaf rang Sjacheraar kun je een week High roller proberen\./);
+      assert.equal(await page.$('[data-actie="lid-proef"]'), null);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+  const { id, staat } = await speler({ xp: RANG.RANGEN[SJACHERAAR].xp });
+  const { context, page, fouten } = await open(staat);
+  try {
+    const knop = await page.waitForSelector('.maat--hr [data-actie="lid-proef"]');
+    assert.equal(schoon(await knop.textContent()), 'Start je proefweek');
+    await page.click('.maat--hr [data-actie="lid-proef"]');
+    await page.waitForFunction(() => /Je proefweek loopt/.test(document.querySelector('#meldingen').textContent));
+    await page.waitForFunction(() => /Je bent High roller\./.test(document.querySelector('.lid-stand').textContent));
+    assert.match(await page.textContent('.maat--hr .maat__nu'), /^Dit heb je nu, tot \w+ \d+ \w+, \d\d:\d\d$/);
+    assert.equal(await page.$('[data-actie="lid-proef"]'), null);
+    assert.equal(await page.evaluate(() => T.tier), 2, 'T is bijgewerkt (schil en HUD)');
+    const p = await db.q("SELECT tier, bron, TIMESTAMPDIFF(HOUR, van, tot) AS uur FROM lid_periode WHERE account_id = ?", [id]);
+    assert.equal(p.length, 1);
+    assert.equal(Number(p[0].tier), 2);
+    assert.equal(p[0].bron, 'proef');
+    assert.equal(Number(p[0].uur), 24 * LID.proef.dagen);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('codes: leeg, onbekend en een geldige actiecode; fouten onder het veld in gewone woorden', async () => {
+  const { id, staat } = await speler();
+  const code = 'PROEF' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  await db.q(`INSERT INTO codes (code, soort, waarde, max_totaal, min_xp, actief, door, gemaakt_op) VALUES (?, 'lid', ?, NULL, 0, 1, ?, NOW())`,
+    [code, JSON.stringify({ tier: 1, dagen: 3 }), id]);
+  const { context, page, fouten } = await open(staat);
+  try {
+    await page.waitForSelector('#lid-code');
+    // leeg, met het toetsenbord: Enter in het veld
+    await page.focus('#lid-code');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#lid-code-f');
+    assert.equal(schoon(await page.textContent('#lid-code-f')), 'Vul eerst een code in.');
+    assert.equal(await page.getAttribute('#lid-code', 'aria-invalid'), 'true');
+    // onbekend
+    await page.fill('#lid-code', 'OW-2222-3333-4444');
+    await page.click('.lid-code [type=submit]');
+    await page.waitForFunction(() => /werkt niet/.test((document.querySelector('#lid-code-f') || {}).textContent || ''));
+    assert.equal(schoon(await page.textContent('#lid-code-f')), 'Deze code werkt niet.');
+    assert.equal(await page.inputValue('#lid-code'), 'OW-2222-3333-4444', 'de code blijft staan om te verbeteren');
+    // geldig
+    await page.fill('#lid-code', code.toLowerCase());
+    await page.click('.lid-code [type=submit]');
+    await page.waitForFunction(() => /Gelukt: 3 dagen VIP/.test(document.querySelector('#meldingen').textContent));
+    await page.waitForFunction(() => /Je bent VIP\./.test(document.querySelector('.lid-stand').textContent));
+    assert.equal(await page.$('#lid-code-f'), null);
+    assert.equal(await page.inputValue('#lid-code'), '');
+    assert.equal(await page.evaluate(() => T.tier), 1);
+    assert.deepEqual(fouten.filter(f => !/status of (404|400)/.test(f)), []);
+  } finally { await context.close(); }
+});
+
+test('Instellingen: profiel, geluid, thema, minder beweging, alles met het toetsenbord; 390 en 1440 in Nacht en Dag', async () => {
+  const { staat } = await speler();
+  for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
+    const { context, page, fouten } = await open(staat, { breed, thema, pad: '/game/jij/instellingen' });
+    try {
+      await page.waitForSelector('#inst-geluid');
+      const uit = await page.evaluate(() => ({
+        h1: document.querySelector('#pagina h1').textContent,
+        naam: document.querySelector('.profiel__straatnaam').textContent,
+        links: [...document.querySelectorAll('.profiel__links .rij__titel')].map(x => x.textContent),
+        account: document.querySelector('a[href="/account"]') !== null,
+        scroll: [document.documentElement.scrollWidth, innerWidth]
+      }));
+      assert.equal(uit.h1, 'Profiel en instellingen');
+      assert.ok(uit.naam.length > 0);
+      assert.deepEqual(uit.links, ['Personage en straatnaam wijzigen', 'Lidmaatschap', 'Code invullen']);
+      assert.ok(uit.account);
+      assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+
+  const { context, page, fouten } = await open(staat, { pad: '/game/jij/instellingen' });
+  try {
+    await page.waitForSelector('#inst-geluid');
+    // geluid uit met de spatiebalk, daarna weer aan: wat er was komt terug
+    const was = await page.evaluate(() => S.inst.geluid.slice());
+    await page.focus('#inst-geluid');
+    await page.keyboard.press('Space');
+    assert.equal(await page.getAttribute('#inst-geluid', 'aria-checked'), 'false');
+    assert.deepEqual(await page.evaluate(() => S.inst.geluid), [0, 0, 0]);
+    await page.waitForSelector('.inst-uitleg');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#inst-vol-0');
+    assert.deepEqual(await page.evaluate(() => S.inst.geluid), was);
+    // terug naar de standaard: 60%
+    await page.click('[data-actie="inst-standaard"]');
+    assert.deepEqual(await page.evaluate(() => S.inst.geluid), [0.6, 0.6, 0.6]);
+    assert.equal(await page.inputValue('#inst-vol-0'), '60');
+    // volume met de pijltjes; het getal ernaast volgt meteen
+    await page.focus('#inst-vol-0');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => S.inst.geluid[0]), 0.7);
+    assert.equal(schoon(await page.textContent('#inst-vol-0 + output')), '70%');
+    // thema Dag en weer Nacht: meteen, zonder herladen
+    await page.focus('[data-actie="inst-thema"][data-arg="dag"]');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => [document.documentElement.getAttribute('data-thema'), S.inst.thema].join()), 'dag,dag');
+    await page.click('[data-actie="inst-thema"][data-arg="nacht"]');
+    assert.equal(await page.evaluate(() => [document.documentElement.getAttribute('data-thema'), S.inst.thema].join()), ',nacht');
+    // minder beweging
+    await page.click('label[for="inst-beweging"]');
+    assert.equal(await page.getAttribute('#inst-beweging', 'aria-checked'), 'true');
+    assert.equal(await page.evaluate(() => [document.documentElement.getAttribute('data-beweging'), S.inst.beweging].join()), 'weinig,minder');
+    // tekstgrootte
+    await page.click('[data-actie="inst-tekst"][data-arg="groot"]');
+    assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-tekst')), 'groot');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('uitloggen: naar de voorpagina, de sessie is weg', async () => {
+  const { staat } = await speler();
+  const { context, page, fouten } = await open(staat, { pad: '/game/jij/instellingen' });
+  try {
+    await page.waitForSelector('[data-actie="inst-uitloggen"]');
+    await Promise.all([page.waitForURL(URL + '/'), page.click('[data-actie="inst-uitloggen"]')]);
+    const r = await page.request.get(URL + '/api/ik');
+    assert.equal(r.status(), 401);
+    assert.deepEqual(fouten.filter(f => !/401/.test(f)), []);
+  } finally { await context.close(); }
+});

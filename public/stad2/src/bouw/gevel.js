@@ -10,7 +10,54 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { kleur, zaad } from './gb.js';
 import { LAAG, AMS } from './stijlen.js';
 
-export const PLAFOND = { raam: 30, deur: 28, kroonlijst: 34, trap: 165, hals: 96, klok: 98, dakkapel: 40, pand: 1190 };
+export const PLAFOND = { raam: 30, deur: 28, kroonlijst: 34, trap: 165, hals: 96, klok: 98, dakkapel: 40, dak: 64, pand: 1190, hoekpand: 1500 };
+const _zm = new THREE.Matrix4(), _zr = new THREE.Matrix4();
+
+// silhouet van de topgevel (hals, klok, trap) in het gevelvlak; gedeeld met LOD1, zodat het pand op afstand zijn vorm houdt
+export function topVorm(stijl, w, yT) {
+  let vorm, top;
+  if (stijl === 'trap') {
+    const k = w < 6 ? 3 : 4, H = w * .95, ins = (w - w * .3) / 2, dx = ins / k, dy = H / (k + 1); vorm = [[0, yT]];
+    for (let i = 0; i < k; i++) vorm.push([i * dx, yT + (i + 1) * dy], [(i + 1) * dx, yT + (i + 1) * dy]);
+    vorm.push([ins, yT + H], [w - ins, yT + H]);
+    for (let i = k - 1; i >= 0; i--) vorm.push([w - (i + 1) * dx, yT + (i + 1) * dy], [w - i * dx, yT + (i + 1) * dy]);
+    vorm.push([w, yT]); top = yT + H;
+    return { vorm, top, k, dx, dy, H, ins };
+  }
+  if (stijl === 'hals') {
+    const n0 = w * .3, n1 = w * .7, H = 3.6; top = yT + H + .7;
+    vorm = [[0, yT], [0, yT + .5], [w * .17, yT + .5], [w * .23, yT + .85], [n0, yT + 1.5], [n0, yT + H], [w / 2, yT + H + .7], [n1, yT + H], [n1, yT + 1.5], [w * .77, yT + .85], [w * .83, yT + .5], [w, yT + .5], [w, yT]];
+    return { vorm, top };
+  }
+  const H = 3.4; top = yT + H + .25;
+  vorm = [[0, yT], [0, yT + .4], [w * .12, yT + .45], [w * .19, yT + .8], [w * .23, yT + 1.5], [w * .25, yT + 2.5], [w * .3, yT + 3.1], [w * .4, yT + H], [w * .5, yT + H + .25],
+    [w * .6, yT + H], [w * .7, yT + 3.1], [w * .75, yT + 2.5], [w * .77, yT + 1.5], [w * .81, yT + .8], [w * .88, yT + .45], [w, yT + .4], [w, yT]];
+  return { vorm, top };
+}
+
+// matrix van een zijgevel: lokaal x langs de diepte, gevelvlak z = 0 met de normaal naar buiten (−z lokaal), zoals de voorgevel
+export function zijMatrix(m, kant, w, diep, uit = _zm) {
+  return uit.copy(m).multiply(kant ? _zr.makeTranslation(w, 0, 0).multiply(new THREE.Matrix4().makeRotationY(-Math.PI / 2)) : _zr.makeTranslation(0, 0, diep).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)));
+}
+
+// zijgevel van een hoekpand (E2b): geen blinde muur aan de straat, maar ramen in hetzelfde ritme als de voorgevel en een plint
+function zijgevel(gb, m, kant, w, diep, verd, yT, wk, kz, metBaksteen, r, S, PLINT) {
+  const O = gb.opaak, G = gb.glas, M = zijMatrix(m, kant, w, diep);
+  O.zet(M); G.zet(M);
+  const n = Math.max(1, Math.min(diep >= 12 ? 3 : 2, Math.floor(14 / verd))), rw = S.raam.b, gaten = [], ramen = [];
+  for (let i = 0; i < n; i++) {
+    const cx = 1.6 + (diep - 3.2) * (n === 1 ? .5 : i / (n - 1));
+    for (let v = 0; v < verd; v++) {
+      const hgt = v === 0 ? S.raam.bg : v === 1 ? S.raam.bg : v === 2 ? S.raam.verd : S.raam.derde;
+      const y0 = v === 0 ? 1.0 : S.bg + (v - 1) * S.verdieping + (S.verdieping - hgt) * 0.55;
+      const g = { x0: cx - rw / 2, x1: cx + rw / 2, y0, y1: y0 + hgt }; gaten.push(g); ramen.push([g, [2, v < verd - 1 ? 3 : 2]]);
+    }
+  }
+  O.laag(metBaksteen ? LAAG.baksteen : LAAG.pleister); muur(O, 0, diep, 0, yT, 0, gaten, wk);
+  for (const [g, rd] of ramen) raam(gb, g, kz, metBaksteen, rd, r, S);
+  O.laag(LAAG.effen); O.kist(0, 0, -.03, diep, .32, 0.01, PLINT, 'pz', .6);
+  O.zet(m); G.zet(m);
+}
 
 // telt wat een module kostte (alleen gebruikt door de test)
 export const telling = { aan: false, modules: [] };
@@ -72,6 +119,21 @@ function deur(gb, dg, dk, S) {
   tel('deur', gb, voor);
 }
 
+// nokvorst: een donkere rug op de nok (van boven de lijn die het dak leest), 6 driehoeken
+function nokVorst(O, [a, b], dakK) {
+  const k = dakK.clone().multiplyScalar(.62), dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * .12, nz = dx / l * .12;
+  O.laag(LAAG.effen);
+  O.quad([a[0] - nx, a[1] - .02, a[2] - nz], [b[0] - nx, b[1] - .02, b[2] - nz], [b[0], b[1] + .1, b[2]], [a[0], a[1] + .1, a[2]], [-nx, .8, -nz], k);
+  O.quad([a[0] + nx, a[1] - .02, a[2] + nz], [b[0] + nx, b[1] - .02, b[2] + nz], [b[0], b[1] + .1, b[2]], [a[0], a[1] + .1, a[2]], [nx, .8, nz], k.clone().multiplyScalar(.85));
+  O.laag(LAAG.dak);
+}
+// schoorsteen in baksteen met een donkere afdekplaat, 18 driehoeken
+function schoorsteen(O, x, z, y0, y1, r, S) {
+  const k = kleur(r.kies(S.schoorsteen)), b = .3;
+  O.laag(LAAG.baksteen); O.kist(x - b, y0, z - b * 1.3, x + b, y1, z + b * 1.3, k, 'nypy', .8);
+  O.laag(LAAG.effen); O.kist(x - b - .06, y1, z - b * 1.3 - .06, x + b + .06, y1 + .12, z + b * 1.3 + .06, kleur('#3a3634'), 'ny');
+}
+
 export function pand(gb, m, recept, S = AMS) {
   const r = zaad(recept.zaad || 1), O = gb.opaak, G = gb.glas, P = gb.proxy;
   const startO = O.driehoeken, startG = G.driehoeken;
@@ -112,8 +174,13 @@ export function pand(gb, m, recept, S = AMS) {
   if (stijl === 'lijst') for (let v = 1; v < verd; v++) O.kist(0, h0 + (v - 1) * fh - .08, -.12, w, h0 + (v - 1) * fh + .04, 0, WIT, 'pzny');
   // zijmuren (alleen boven de buren zichtbaar, maar goedkoop) en achtergevel
   O.laag(wandLaag);
-  O.quad([0, 0, 0], [0, yT, 0], [0, yT, diep], [0, 0, diep], [-1, 0, 0], wk.clone().multiplyScalar(.92));
-  O.quad([w, 0, 0], [w, yT, 0], [w, yT, diep], [w, 0, diep], [1, 0, 0], wk.clone().multiplyScalar(.92));
+  const hoekL = !!recept.hoekL, hoekR = !!recept.hoekR;
+  if (hoekL) zijgevel(gb, m, 0, w, diep, verd, yT, wk.clone().multiplyScalar(.95), kz, metBaksteen, r, S, PLINT);
+  else O.quad([0, 0, 0], [0, yT, 0], [0, yT, diep], [0, 0, diep], [-1, 0, 0], wk.clone().multiplyScalar(.92));
+  O.laag(wandLaag);
+  if (hoekR) zijgevel(gb, m, 1, w, diep, verd, yT, wk.clone().multiplyScalar(.95), kz, metBaksteen, r, S, PLINT);
+  else O.quad([w, 0, 0], [w, yT, 0], [w, yT, diep], [w, 0, diep], [1, 0, 0], wk.clone().multiplyScalar(.92));
+  O.laag(wandLaag);
   O.quad([0, 0, diep], [w, 0, diep], [w, yT, diep], [0, yT, diep], [0, 0, 1], wk.clone().multiplyScalar(.85));
 
   // bekroning
@@ -126,11 +193,17 @@ export function pand(gb, m, recept, S = AMS) {
     O.kist(-.02, yT + .32, -.2, w + .02, yT + .44, .2, WIT, 'pzny');
     tel('kroonlijst', gb, voor);
     nok = yT + 3.4; top = nok; const zn = diep / 2;
+    voor = som(gb);
+    // dakvlakken met een zacht verloop: goot donkerder (beschut), nok lichter (open lucht); nokvorst, goot, schoorsteen
     O.laag(LAAG.dak);
-    O.quad([0, yT + .3, -.1], [w, yT + .3, -.1], [w, nok, zn], [0, nok, zn], [0, .75, -.66], dakK);
-    O.quad([0, nok, zn], [w, nok, zn], [w, yT, diep], [0, yT, diep], [0, .75, .66], dakK.clone().multiplyScalar(.9));
+    O.quad([w, yT + .3, -.1], [w, nok, zn], [0, nok, zn], [0, yT + .3, -.1], [0, .75, -.66], dakK.clone().multiplyScalar(.84), dakK.clone().multiplyScalar(1.06));
+    O.quad([w, yT, diep], [w, nok, zn], [0, nok, zn], [0, yT, diep], [0, .75, .66], dakK.clone().multiplyScalar(.76), dakK.clone().multiplyScalar(.98));
+    nokVorst(O, [[0, nok, zn], [w, nok, zn]], dakK);
+    O.laag(LAAG.effen); O.kist(-.02, yT - .16, diep - .02, w + .02, yT + .04, diep + .2, kleur(S.goot), 'ny');
+    schoorsteen(O, w * (.25 + r() * .5), zn + 1.4, nok - .2 - 1.4 * 3.4 / (diep - zn), nok + .9, r, S);
+    tel('dak', gb, voor);
     O.laag(wandLaag);
-    for (const x of [0, w]) { const s = x ? 1 : -1; O.tri([x, yT, -.1], [x, nok, zn], [x, yT, diep], [s, 0, 0], wk, wk, wk); }
+    for (const x of [0, w]) { const s = x ? 1 : -1; O.tri([x, yT, -.1], [x, nok, zn], [x, yT, diep], [s, 0, 0], wk.clone().multiplyScalar(.92), wk.clone().multiplyScalar(.92), wk.clone().multiplyScalar(.92)); }
     // dakkapel
     voor = som(gb);
     const dx = w / 2; O.laag(LAAG.effen); O.kist(dx - .7, yT + 1.0, 1.0, dx + .7, yT + 2.3, 2.6, WIT, 'pzny');
@@ -139,27 +212,16 @@ export function pand(gb, m, recept, S = AMS) {
     tel('dakkapel', gb, voor);
   } else {
     const voor = som(gb);
-    let vorm;
     O.laag(LAAG.effen);
+    const tv = topVorm(stijl, w, yT), vorm = tv.vorm; top = tv.top;
     if (stijl === 'trap') {
-      const k = w < 6 ? 3 : 4, H = w * .95, ins = (w - w * .3) / 2, dx = ins / k, dy = H / (k + 1); vorm = [[0, yT]];
-      for (let i = 0; i < k; i++) vorm.push([i * dx, yT + (i + 1) * dy], [(i + 1) * dx, yT + (i + 1) * dy]);
-      vorm.push([ins, yT + H], [w - ins, yT + H]);
-      for (let i = k - 1; i >= 0; i--) vorm.push([w - (i + 1) * dx, yT + (i + 1) * dy], [w - i * dx, yT + (i + 1) * dy]);
-      vorm.push([w, yT]); top = yT + H;
+      const { k, dx, dy, H, ins } = tv;
       // stenen dekplaten op de treden (achter- en onderkant vallen weg)
       for (let i = 0; i < k; i++) {
         O.kist(i * dx - .05, yT + (i + 1) * dy, -.06, (i + 1) * dx + .02, yT + (i + 1) * dy + .12, .42, WIT, 'pzny');
         O.kist(w - (i + 1) * dx - .02, yT + (i + 1) * dy, -.06, w - i * dx + .05, yT + (i + 1) * dy + .12, .42, WIT, 'pzny');
       }
       O.kist(ins - .05, yT + H, -.06, w - ins + .05, yT + H + .14, .42, WIT, 'pzny');
-    } else if (stijl === 'hals') {
-      const n0 = w * .3, n1 = w * .7, H = 3.6; top = yT + H + .7;
-      vorm = [[0, yT], [0, yT + .5], [w * .17, yT + .5], [w * .23, yT + .85], [n0, yT + 1.5], [n0, yT + H], [w / 2, yT + H + .7], [n1, yT + H], [n1, yT + 1.5], [w * .77, yT + .85], [w * .83, yT + .5], [w, yT + .5], [w, yT]];
-    } else { // klokgevel
-      const H = 3.4; top = yT + H + .25;
-      vorm = [[0, yT], [0, yT + .4], [w * .12, yT + .45], [w * .19, yT + .8], [w * .23, yT + 1.5], [w * .25, yT + 2.5], [w * .3, yT + 3.1], [w * .4, yT + H], [w * .5, yT + H + .25],
-        [w * .6, yT + H], [w * .7, yT + 3.1], [w * .75, yT + 2.5], [w * .77, yT + 1.5], [w * .81, yT + .8], [w * .88, yT + .45], [w, yT + .4], [w, yT]];
     }
     const cx = w / 2, luik = [[cx - .44, yT + .7], [cx + .44, yT + .7], [cx + .44, yT + 1.95], [cx - .44, yT + 1.95]];
     O.laag(wandLaag); O.veelhoek(vorm, [luik], 0, wk);
@@ -189,9 +251,16 @@ export function pand(gb, m, recept, S = AMS) {
     if (telling.aan) telling.modules.push({ naam: stijl, driehoeken: som(gb) - voor - raamKost });
     // dak met de nok haaks op de straat
     nok = top - .4;
+    const vd = som(gb);
     O.laag(LAAG.dak);
-    O.quad([0, yT, .4], [cx, nok, .4], [cx, nok, diep], [0, yT, diep], [-.7, .7, 0], dakK);
-    O.quad([cx, nok, .4], [w, yT, .4], [w, yT, diep], [cx, nok, diep], [.7, .7, 0], dakK.clone().multiplyScalar(.88));
+    O.quad([0, yT, .4], [cx, nok, .4], [cx, nok, diep], [0, yT, diep], [-.7, .7, 0], dakK.clone().multiplyScalar(.82), dakK.clone().multiplyScalar(1.05));
+    O.quad([cx, nok, .4], [w, yT, .4], [w, yT, diep], [cx, nok, diep], [.7, .7, 0], dakK.clone().multiplyScalar(1.0), dakK.clone().multiplyScalar(.8));
+    nokVorst(O, [[cx, nok, .4], [cx, nok, diep]], dakK);
+    // goten tussen de buren: een donkere lijn langs beide dakvoeten (van boven leesbaar als scheiding tussen de panden)
+    O.laag(LAAG.effen); const gk = kleur(S.goot);
+    for (const x0 of [0, w - .2]) O.quad([x0, yT + .07, .4], [x0 + .2, yT + .07, .4], [x0 + .2, yT + .07, diep], [x0, yT + .07, diep], [0, 1, 0], gk);
+    { const off = .5 + r() * .4; schoorsteen(O, cx + (r() < .5 ? -1 : 1) * off, diep - 2.2 - r() * 2, nok - (off + .45) * (nok - yT) / cx, nok + .8, r, S); }
+    tel('dak', gb, vd);
     O.laag(wandLaag); O.tri([0, yT, diep], [cx, nok, diep], [w, yT, diep], [0, 0, 1], wk, wk, wk);
   }
   // luifel bij een café
@@ -225,7 +294,7 @@ export function pand(gb, m, recept, S = AMS) {
   for (const d of deuren) { v.set(d.x, d.y, d.z).applyMatrix4(m); d.x = v.x; d.y = v.y; d.z = v.z; d.ry = Math.atan2(n.x, -n.z); }
   O.zet(null); G.zet(null);
   return { b: w, hoogte: top, diep, deuren, proxy, driehoeken: (O.driehoeken - startO) + (G.driehoeken - startG),
-    kleuren: { wand: wk, dak: dakK, wandLaag, kozijn: kz }, yT, kol, stijl };
+    kleuren: { wand: wk, dak: dakK, wandLaag, kozijn: kz }, yT, kol, stijl, verd, hoekL, hoekR };
 }
 
 // recept uit een zaad en de stijl (straatwand → pand)

@@ -121,6 +121,8 @@
       kans: k => `Je kans was ${k}%.`,
       gespeeld: o => `Gespeeld: ${o}.`,
       snel: 'Snel gedaan, zonder spel.',
+      opgegeven: 'Je gaf het spel op. Het telt als slordig gespeeld.',
+      familie: b => `${b} ging naar de kas van je familie.`,
       uitgerust: 'Uitgerust: 50% meer XP.',
       cel: m => `Je zit ${m} ${meer(m, 'minuut', 'minuten')} vast.`,
       beslag: b => `De politie nam ${b} van je contant in beslag.`,
@@ -131,7 +133,7 @@
       ziekenhuis: 'Je ligt in het ziekenhuis.',
       fiod: n => `De FIOD let op je: +${n}.`,
       vorige: 'Je vorige klus stond nog open. Die telt als weggelopen.',
-      gestopt: 'Je stopte het spel. De klus telt als weggelopen zodra je een nieuwe begint, of na 15 minuten.',
+      gestopt: 'Je stopte het spel. De klus telt als weggelopen zodra je een nieuwe begint, of na 15 minuten.',   // alleen als de server niet antwoordt
       nogEens: 'Nog een keer',
       nogEensOver: 'Nog een keer over',
       volgende: 'Volgende klus',

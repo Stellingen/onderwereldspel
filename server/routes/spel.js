@@ -29,6 +29,7 @@ const express = require('express');
 const { maakBundelaar } = require('../lib/bundel');
 const { maakSjabloon, appVer, jsonInScript, escH } = require('../lib/sjabloon');
 const tegoedLib = require('../lib/tegoed');
+const lid = require('../lib/lid');
 const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
 const R = require('../../gedeeld/bronnen');
@@ -130,13 +131,14 @@ module.exports = function spel(app, ctx) {
   async function opstart(req, nu) {
     const db = ctx.db;
     const id = req.account.id;
-    const [t, st, w, ss, tickets, rondes] = await Promise.all([
+    const [t, st, w, ss, tickets, rondes, lidNu] = await Promise.all([
       tegoedLib.lees(db, id),
       bron.bekijk(db, id, nu),
       wacht.lees(db, id, nu),
       db.q('SELECT stand, rev FROM spelstand WHERE account_id = ?', [id]),
       db.q("SELECT id, soort, ref, spel, start_op FROM klus_ticket WHERE account_id = ? AND status = 'open'", [id]),
-      db.q("SELECT ronde_id, spel FROM casino_ronde WHERE account_id = ? AND status = 'open'", [id])
+      db.q("SELECT ronde_id, spel FROM casino_ronde WHERE account_id = ? AND status = 'open'", [id]),
+      lid.stand(db, id, nu)
     ]);
     const bronnen = R.beeld(st, nu);
     let stand = null;
@@ -145,11 +147,12 @@ module.exports = function spel(app, ctx) {
     const bundels = {};
     for (const b of bundelaar.alle()) if (b.soort === 'js' && b.naam !== 'kern' && b.naam !== 'klik') bundels[b.naam] = b.url;
     return {
-      ik: { straatnaam: a.straatnaam, tier: a.tier, tier_tot: a.tier_tot ? new Date(a.tier_tot).getTime() : null,
+      // lidmaatschap uit één plek (lib/lid.js): tier als getal 0..2 zoals de browser het kent, tot in ms
+      ik: { straatnaam: a.straatnaam, tier: lidNu.nr, tier_tot: lidNu.tot,
         beheer: a.rol !== 'speler', casino: S.magVanaf(a.geboren, 18, new Date(nu)) },
       tegoed: tegoedLib.voorBrowser(t) || { zwart: 0, kluis: 0, bank: 0, xp: 0, rang: 0 },
-      tier: a.tier,
-      tier_tot: a.tier_tot ? new Date(a.tier_tot).getTime() : null,
+      tier: lidNu.nr,
+      tier_tot: lidNu.tot,
       bronnen,
       wacht: w,
       justitie: {

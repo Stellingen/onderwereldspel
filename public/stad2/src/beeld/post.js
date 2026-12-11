@@ -32,8 +32,14 @@ export function maakPost(rt, lut) {
         for (int i = 0; i < 8; i++) { if (i >= uGloedN) break; float a = float(i) * 6.2832 / float(uGloedN);
           g += max(texture2D(tKleur, uv + vec2(cos(a), sin(a)) * px * 2.5).rgb * uBel - 1., 0.); }
         c += g * uGloed * 1.4 / float(max(uGloedN, 1));
-        float d = ld(uv), dn = max(max(ld(uv + vec2(px.x, 0.)), ld(uv - vec2(px.x, 0.))), max(ld(uv + vec2(0., px.y)), ld(uv - vec2(0., px.y))));
-        float lijn = step(d * .06 + .18, dn - d) * uLijn * mix(1. - smoothstep(45., 110., d), 1., uOrtho);   // orthografisch: overal
+        // contour uit de tweede afgeleide van 1/diepte (perspectief) of de diepte (orthografisch): op een vlak is die lineair
+        // over het scherm, dus een schuin gezien wegdek geeft geen valse lijnen (E2b: dat was de ruis op de bestrating).
+        // Alleen de voorste kant van een sprong krijgt de lijn.
+        float d = ld(uv), dl = ld(uv - vec2(px.x, 0.)), dr = ld(uv + vec2(px.x, 0.)), du = ld(uv + vec2(0., px.y)), dd = ld(uv - vec2(0., px.y));
+        float lap;
+        if (uOrtho > .5) lap = max(dl + dr - 2. * d, du + dd - 2. * d) / 1.2;                       // sprong ≥ ±1,2 m
+        else { float q = 1. / max(d, 1e-3); lap = max(2. * q - 1. / max(dl, 1e-3) - 1. / max(dr, 1e-3), 2. * q - 1. / max(du, 1e-3) - 1. / max(dd, 1e-3)) / q / .07; }
+        float lijn = step(1., lap) * uLijn * mix(1. - smoothstep(45., 110., d), 1., uOrtho);   // orthografisch: overal
         c = naarSrgb(clamp(neutraal(max(c, 0.)), 0., 1.));
         c = texture(tLut, c * ((uLutN - 1.) / uLutN) + .5 / uLutN).rgb;
         c *= 1. - lijn * .55;

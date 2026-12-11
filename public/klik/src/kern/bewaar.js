@@ -5,6 +5,9 @@
  *   OW.bewaar.nu()      meteen (belangrijk moment)
  *   OW.bewaar.init({rev, apparaat, bekend})   bij het opstarten; bekend = JSON van de stand zoals de server hem heeft
  *   OW.bewaar.stop()    niet meer opslaan (ander apparaat of tabblad)
+ *   OW.bewaar.rev = n   (of OW.bewaar.zetRev(n, bekend)) de server schreef zelf de stand (bijvoorbeeld POST /api/persoon) en
+ *                       gaf rev n; bekend = JSON van die stand. Geen klad, geen herstart; wat S verder anders heeft, gaat
+ *                       bij de volgende later() mee.
  *   OW.bewaar.stats     {verstuurd, overgeslagen, klad} voor tests
  *
  * Versturen: JSON.stringify(S) en vergelijken met het laatst verstuurde; gelijk = geen verzoek. Nooit tijdens een minigame
@@ -107,11 +110,19 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) sluit(); });
   w.addEventListener('pagehide', sluit);
 
+  function zetRev(n, bekend) {
+    if (!Number.isInteger(n) || n < 0) throw new Error('bewaar: rev moet een heel getal zijn');
+    rev = n;
+    if (typeof bekend === 'string') laatst = bekend;
+  }
+
   OW.bewaar = {
     stats,
     later,
     nu: verstuur,
     get rev() { return rev; },
+    set rev(n) { zetRev(n); },
+    zetRev,
     stop() { gestopt = true; clearTimeout(timer); timer = 0; },
     init(o) {
       rev = o.rev | 0;

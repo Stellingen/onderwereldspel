@@ -45,7 +45,8 @@ test('.only wordt gevonden', () => {
 
 test('lagen van 02 §10.1 en opdrachten', () => {
   const namen = H.LAGEN.map(l => l.naam);
-  assert.deepStrictEqual(namen, ['eenheid', 'server', 'verhaal', 'speel', 'speel-mg', 'visueel', 'aap', 'sim', 'prestatie']);
+  assert.deepStrictEqual(namen, ['eenheid', 'server', 'verhaal', 'speel', 'speel-mg', 'visueel', 'aap', 'lang', 'sim', 'prestatie']);
+  assert.deepStrictEqual(H.LAGEN.find(l => l.naam === 'lang').in, ['alles']);   // de 20.000 casinorondes (integratie)
   const inTest = H.LAGEN.filter(l => l.in.includes('test')).map(l => l.naam);
   assert.deepStrictEqual(inTest, ['eenheid', 'server', 'verhaal', 'speel', 'speel-mg', 'visueel']);
   assert.deepStrictEqual(H.LAGEN.filter(l => l.in.includes('snel')).map(l => l.naam), ['eenheid', 'server']);

@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const mysql = require('mysql2/promise');
 const { chromium } = require('playwright');
+const persoonHulp = require('../hulp/persoon');
 const { URL, SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
 
 let browser;
@@ -35,10 +36,7 @@ async function nieuwAccount(voor) {
 // een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); deze test geeft het een personage, zoals dat scherm doet
 async function geefPersoon(staat) {
   const context = await browser.newContext({ storageState: staat });
-  const page = await context.newPage();
-  await page.goto(URL + '/game/straat/klussen', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.OW && OW.gestart === true);
-  await page.evaluate(async () => { S.profiel.char = OW.Persoon.schoon(OW.Persoon.VOORBEELDEN[0]); OW.na(); await OW.bewaar.nu(); });
+  await persoonHulp.geefPersoon(context.request, URL);
   await context.close();
 }
 

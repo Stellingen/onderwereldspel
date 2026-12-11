@@ -4,7 +4,7 @@
 //
 //   npm test                         eenheid, server, verhaal, speel, speel/mg, visueel (telefoon)
 //   npm run test:snel                eenheid en server
-//   npm run test:alles               alles, ook aap, sim, prestatie en visueel op de computer
+//   npm run test:alles               alles, ook aap, lang (20.000 casinorondes), sim, prestatie en visueel op de computer
 //   npm run test:een -- <bestand…> [--herhaal 20]
 //   npm run test:visueel -- [--bijwerken]
 //   extra: --houd (database ow_test niet weggooien na afloop)
@@ -38,6 +38,7 @@ const LAGEN = [
   { naam: 'speel-mg', map: 'tests/speel/mg', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 240 },
   { naam: 'visueel', map: 'tests/visueel', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles', 'visueel'], streef: 120 },
   { naam: 'aap', bestanden: ['tests/speel/aap.test.js'], parallel: 1, timeout: 120000, server: true, in: ['alles'], streef: 90 },
+  { naam: 'lang', map: 'tests/lang', parallel: 1, timeout: 120000, server: false, in: ['alles'], streef: 300 },
   { naam: 'sim', map: 'tests/sim', parallel: 2, timeout: 180000, server: false, in: ['alles'], streef: 180 },
   { naam: 'prestatie', map: 'tests/prestatie', parallel: 1, timeout: 300000, server: true, in: ['alles'], streef: 720 }
 ];

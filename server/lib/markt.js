@@ -374,7 +374,7 @@ async function tik(db, nu, opt = {}) {
 }
 
 /*
- * Dividend van één dagwissel: per speler één boeking op de bank (soort 'rente', ref 'div:<dag>'), netto na 20%
+ * Dividend van één dagwissel: per speler één boeking op de bank (soort 'dividend', ref 'div:<dag>'), netto na 20%
  * bronheffing, als geld en nooit als stukken (01 §9.5). Een tweede keer voor dezelfde dag boekt niets.
  */
 async function keerDividendUit(db, w, nu, log) {
@@ -396,9 +396,9 @@ async function keerDividendUit(db, w, nu, log) {
   for (const [id, x] of per) {
     try {
       await opdracht.voer(db, { accountId: id, sleutel: null, herkomst: 'server', route: 'markt/dividend', nu }, async o => {
-        const al = await rijen(o.c, "SELECT 1 FROM grootboek WHERE account_id = ? AND soort = 'rente' AND ref = ? LIMIT 1", [id, ref]);
+        const al = await rijen(o.c, "SELECT 1 FROM grootboek WHERE account_id = ? AND soort = 'dividend' AND ref = ? LIMIT 1", [id, ref]);
         if (al.length) return null;
-        await o.boek('bank', x.bedrag, 'rente', { ref, detail: { dividend: x.fondsen, dag: w.dag, bronheffing: M.BRONHEFFING } });
+        await o.boek('bank', x.bedrag, 'dividend', { ref, detail: { dividend: x.fondsen, dag: w.dag, bronheffing: M.BRONHEFFING } });
         n++;
         return null;
       });

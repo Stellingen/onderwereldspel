@@ -14,6 +14,7 @@
 const R = require('../../gedeeld/bronnen');
 const LID = require('../../gedeeld/regels/lid');
 const { SpelFout, rijen } = require('./boek');
+const lid = require('./lid');   // lidmaatschap uit één plek (lid_periode)
 
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 const datum = x => (x == null ? null : new Date(x));
@@ -25,18 +26,20 @@ function leesJson(x) {
   try { return JSON.parse(String(x)); } catch (e) { return null; }
 }
 
-// gegevens van de speler die de regels nodig hebben: tier, rang, beginnersdag, training
-async function speler(c, accountId) {
-  const a = await rijen(c, `SELECT a.tier, a.gemaakt_op, t.rang FROM accounts a LEFT JOIN tegoed t ON t.account_id = a.id
+// gegevens van de speler die de regels nodig hebben: tier, rang, beginnersdag, training, woning (extra tank, hpBonus)
+async function speler(c, accountId, nu = Date.now()) {
+  const a = await rijen(c, `SELECT a.gemaakt_op, t.rang FROM accounts a LEFT JOIN tegoed t ON t.account_id = a.id
     WHERE a.id = ?`, [accountId]);
   if (!a.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
   const v = await rijen(c, "SELECT sleutel, niveau FROM vaardigheid WHERE account_id = ? AND soort = 'training' AND sleutel IN ('conditie','charisma')", [accountId]);
   const niveau = s => { const r = v.find(x => x.sleutel === s); return r ? Number(r.niveau) : 0; };
+  // laat geladen: routes/bezit.js laadt dit bestand zelf ook
+  const w = await require('../routes/bezit').woningEffect(c, accountId);
   return {
-    tier: LID.tier(Number(a[0].tier)), rang: Number(a[0].rang || 0),
+    tier: await lid.tier(c, accountId, nu), rang: Number(a[0].rang || 0),
     beginnersdagTot: ms(a[0].gemaakt_op) + DAG_MS,
     conditie: niveau('conditie'), charisma: niveau('charisma'),
-    woning: 0, enBonus: 0, hpBonus: 0          // woning en kleding komen met bezit (M2-03) en kleding (M3)
+    woning: w.woning, enBonus: 0, hpBonus: w.hpBonus   // woning uit bezit (M2-03); kleding komt met M3
   };
 }
 
@@ -61,7 +64,7 @@ function uitRijen(sp, b, j, nu) {
  * de staat op tijdstip nu. Wat sinds de vorige keer afliep (cel, ziekenhuis) staat in st.gebeurd.
  */
 async function laad(c, accountId, nu) {
-  const sp = await speler(c, accountId);
+  const sp = await speler(c, accountId, nu);
   // alleen aanmaken als een lezing zonder slot niets vindt (zie tegoed.slot); het tegoed is al vergrendeld
   if (!(await rijen(c, 'SELECT 1 AS er FROM bron WHERE account_id = ?', [accountId])).length) {
     const b0 = R.begin(sp, nu);
@@ -78,7 +81,7 @@ async function laad(c, accountId, nu) {
 
 // Lezen zonder slot en zonder schrijven (weergave). Ontbreken de rijen, dan de beginstand.
 async function bekijk(q, accountId, nu) {
-  const sp = await speler(q, accountId);
+  const sp = await speler(q, accountId, nu);
   const b = (await rijen(q, 'SELECT * FROM bron WHERE account_id = ?', [accountId]))[0];
   const j = (await rijen(q, 'SELECT * FROM justitie WHERE account_id = ?', [accountId]))[0];
   return R.nu(uitRijen(sp, b, j, nu), nu);

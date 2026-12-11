@@ -13,8 +13,7 @@
 //   /index.html, /stad.html, /admin, /casino/zoete-buit; hoofdletters en een slash aan het eind weg; buiten de eigen host
 //   (alleen in productie, met OW_SITE_URL) naar de eerste site-url.
 //   GET /?login=1 (ook &verlopen=1): BOUWPLAN §3.2 punt 7. Met een geldige sessie 302 naar /verhaal/start, anders 302 naar
-//   /inloggen?terug=/verhaal/start. Tot de integrator het daar weghaalt doet server/routes/verhaal.js (volgorde 20) dit
-//   eerder; deze route doet precies hetzelfde, zodat er niets verandert als die regel verdwijnt.
+//   /inloggen?terug=/verhaal/start. (Stond tot de integratie ook in server/routes/verhaal.js; nu alleen hier.)
 //   GET /.well-known/change-password → 302 /account#toegang
 //
 // Een pagina-pakket (M5-T) vult een pagina met public/site/v-<naam>.js: `module.exports = function (h) { return html }`,
@@ -74,7 +73,7 @@ const VOET = [
   { naam: 'nieuws', pad: '/nieuws', tekst: 'nieuws', view: 'nieuws' }
 ].concat((fs.existsSync(NIEUWS_MAP) ? fs.readdirSync(NIEUWS_MAP) : []).filter(f => /^[a-z0-9-]+\.md$/.test(f)).sort()
   .map(f => ({ naam: 'nieuws-' + f.slice(0, -3), pad: '/nieuws/' + f.slice(0, -3), tekst: 'nieuws', view: 'nieuws', slug: f.slice(0, -3) })))
-  .map(p => Object.assign({ tab: null, index: true }, p));
+  .map(p => Object.assign({ tab: null, index: true, kleur: 'voet' }, p));
 const ALLE = PAGINAS.concat(VOET);
 
 // Oude en andere adressen: altijd één stap (ontwerp 08 §1, advies 08-website/03 §3.4 punt 4).
@@ -90,19 +89,7 @@ const JAAR = 'public, max-age=31536000, immutable';
 
 const lees = p => fs.readFileSync(p, 'utf8');
 
-// Dag als systeemvoorkeur: het blok :root[data-thema="dag"] uit 02-tokens.css nog een keer, onder prefers-color-scheme.
-// Zo volgt de site zonder script dezelfde standaard als het klikspel (schil.js: thema 'dag' of de systeemvoorkeur).
-function dagAlsVoorkeur(tokens) {
-  const begin = tokens.indexOf(':root[data-thema="dag"]{');
-  if (begin < 0) throw new Error('site: 02-tokens.css heeft geen blok :root[data-thema="dag"]');
-  let i = tokens.indexOf('{', begin), diep = 0, eind = -1;
-  for (; i < tokens.length; i++) {
-    if (tokens[i] === '{') diep++;
-    else if (tokens[i] === '}' && --diep === 0) { eind = i; break; }
-  }
-  const inhoud = tokens.slice(tokens.indexOf('{', begin) + 1, eind);
-  return `@layer tokens{@media (prefers-color-scheme:light){:root:not([data-thema="nacht"]){${inhoud}}}}`;
-}
+// De site is altijd Nacht (stijlbesluit 11 december, docs/revamp/bouw/STIJL.md §2): geen Dag als systeemvoorkeur.
 
 // De fonts van het klikspel, zonder Schibsted 600: de site houdt het bij twee bestanden (FEITEN §11.5)
 function fontsVoorSite(css) {
@@ -119,7 +106,6 @@ function maakKern(spriteStijl) {
     lees(path.join(KLIK_CSS, '00-lagen.css')),
     fontsVoorSite(lees(path.join(KLIK_CSS, '01-fonts.css'))),
     lees(path.join(KLIK_CSS, '02-tokens.css')),
-    dagAlsVoorkeur(lees(path.join(KLIK_CSS, '02-tokens.css'))),
     lees(path.join(KLIK_CSS, '03-reset.css')),
     lees(path.join(KLIK_CSS, '04-basis.css')),
     lees(path.join(KLIK_CSS, '90-hulp.css')),
@@ -199,10 +185,16 @@ function maakHulpjes({ feiten, productie, sprite, openGezien }) {
   const icoon = (naam, cls) => `<svg${cls ? ` class="${cls}"` : ''} aria-hidden="true" focusable="false"><use href="#${sprite.icoon[naam] || naam}"/></svg>`;
   const knop = (href, label, soort) => `<a class="knop${soort === 'messing' ? ' knop--messing' : ''}" href="${esc(href)}">${esc(vlak(label))}</a>`;
   const kader = T.pagina('kader');
+  // het openingsbeeld: public/site/beeld/nachtstad.svg (M5-04 levert later de echte tekening op dezelfde plek), inline,
+  // zodat het geen extra verzoek kost en niet verspringt; de lagen bewegen licht bij scrollen (site.js)
+  const beeldBestand = path.join(SITE, 'beeld', 'nachtstad.svg');
+  const beeld = fs.existsSync(beeldBestand) ? lees(beeldBestand).replace(/<\?xml[^>]*>\s*/, '').trim() : '';
   // banner volgens het sjabloon (ontwerp 08 §2.4): label, h1, tekst, knoppen, kleine regel
   const banner = ({ label, kop, tekst, knoppen = [], klein = [], teken = true }) => {
     const regels = [];
-    regels.push('<section class="banner" aria-labelledby="h1"><div class="muur banner__muur">');
+    regels.push('<section class="banner" aria-labelledby="h1">');
+    if (beeld) regels.push(`<div class="banner__beeld" aria-hidden="true">${beeld}</div>`);
+    regels.push('<div class="muur banner__muur">');
     if (teken) regels.push('<svg class="banner__teken" aria-hidden="true" focusable="false"><use href="#logo-teken"/></svg>');
     if (label) regels.push(`<p class="banner__label">${html(label)}</p>`);
     regels.push(`<h1 id="h1">${html(kop)}</h1>`);
@@ -403,7 +395,13 @@ module.exports = function site(app, ctx) {
       paginas.set(p.pad, Object.assign(b, { pagina: p, titel, beschrijving }));
     }
     if (openGezien.size) log.info('site: open punten weggelaten (buiten productie)', { aantal: openGezien.size });
-    return { paginas, css, js, csp, kern, kernHash, open: [...openGezien] };
+    // M5-03: pagina’s die per verzoek renderen (toegang en account, routes/auth.js met v-toegang.js en v-account.js).
+    // Zelfde sjabloon, kop en voet; geen tab actief; altijd noindex,follow (08-teksten/15).
+    const losPagina = ({ pad, titel, beschrijving, main }) => sj.vul(Object.assign({}, vast, {
+      TAB: 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving), OG_ALT: escH(titel),
+      CANONICAL: escH((siteUrl || '') + pad), ROBOTS: 'noindex,follow', TABBALK: tabbalk(h, null), MAIN: main
+    }));
+    return { paginas, css, js, csp, kern, kernHash, open: [...openGezien], h, losPagina };
   }
 
   // ---- /site/: css en js uit het geheugen
@@ -423,6 +421,12 @@ module.exports = function site(app, ctx) {
     if (!productie || !siteUrl) return true;
     return req.get('host') === new URL(siteUrl).host;
   }
+
+  // beelden van de site (public/site/beeld/: telefoonkaders, banners van M5-04); met ?v=<hash> uit het sjabloon
+  app.use('/site/beeld', require('express').static(path.join(SITE, 'beeld'), {
+    etag: true, lastModified: true, cacheControl: false, index: false, redirect: false, dotfiles: 'ignore',
+    setHeaders: res => res.setHeader('Cache-Control', 'public, max-age=86400')
+  }));
 
   app.get('/.well-known/change-password', (req, res) => res.redirect(302, '/account#toegang'));
 
@@ -444,7 +448,7 @@ module.exports = function site(app, ctx) {
   const asyncR = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
   app.get(ALLE.map(p => p.pad), asyncR(async (req, res, next) => {
     if (req.path === '/') {
-      // BOUWPLAN §3.2 punt 7 (staat ook in routes/verhaal.js, die eerder laadt)
+      // BOUWPLAN §3.2 punt 7
       if (req.query.login === '1') {
         const acc = ctx.db ? await compat.spelSessie(ctx, req) : null;
         return res.set('Cache-Control', 'no-store').redirect(302, acc && acc.status === 'actief' ? '/verhaal/start' : '/inloggen?terug=/verhaal/start');
@@ -475,4 +479,5 @@ module.exports.ALLE = ALLE;
 module.exports.TABS = TABS;
 module.exports.OUD = OUD;
 module.exports.maakKern = maakKern;
+module.exports.renderStart = renderStart;
 module.exports.maakSprite = maakSprite;

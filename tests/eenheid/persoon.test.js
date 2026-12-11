@@ -331,7 +331,7 @@ test('sleutel: zelfde keuzes geven altijd dezelfde sleutel', () => {
     assert.equal(P.sleutel(anders), k, 'naam, achtergrond en volgorde van kenmerken veranderen het uiterlijk niet');
     assert.equal(P.spec(p).sleutel, k);
     assert.equal(P.sleutel(P.spec(p)), k);
-    assert.match(k, /^p1\.[0-9a-z]+(-[0-9a-z]+)?$/);
+    assert.match(k, new RegExp('^p' + P.TEKENAAR_VERSIE + '\\.[0-9a-z]+(-[0-9a-z]+)?$'));
   }
   assert.equal(P.sleutel(P.maak({ figuur: 'v', huid: 'h03' })), P.sleutel(P.maak({ lijf: { figuur: 'v' }, huid: 'h03' })));
 });
@@ -459,7 +459,7 @@ test('acht voorbeeldpersonen volgen ontwerp 06 §5.1 en verschillen onderling in
     if (ld < 2) assert.ok(!['grijs', 'wit'].includes(p.haar.kleur) && p.kenmerken.length === 0 || i === 2, 'geen grijs of kenmerken onder de veertig');
   });
   assert.equal(V[2].kenmerken[0].soort, 'sproeten');
-  assert.equal(V[3].haar.hoofdbedekking.kleur, 'marine');
+  assert.equal(V[3].haar.hoofdbedekking.kleur, 'bordeaux');
   assert.equal(V[5].haar.textuur, 'krullend');
   const uniek = (f) => new Set(V.map(f)).size;
   assert.equal(uniek((p) => p.huid), 8, 'huid verschilt');

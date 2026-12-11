@@ -14,7 +14,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SCRIPTS = ['gedeeld/persoon/persoon.js', 'public/klik/src/persoon/persoon-lijst.js', 'public/klik/src/persoon/persoon-svg.js',
+const SCRIPTS = ['gedeeld/persoon/persoon.js', 'public/klik/src/persoon/persoon-lijst.js', 'public/klik/src/persoon/gezicht.js',
+  'public/klik/src/persoon/haar.js', 'public/klik/src/persoon/persoon-svg.js',
   'public/klik/src/persoon/persoon-canvas.js', 'public/klik/src/persoon/persoon-beeld.js', 'public/klik/src/persoon/persoon-sprites.js'];
 const PAGINA = '<!doctype html><meta charset="utf-8"><body>' + SCRIPTS.map((s) => `<script src="/${s}"></script>`).join('') + '<script>window.klaar=true</script>';
 

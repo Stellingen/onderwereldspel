@@ -6,6 +6,8 @@
 //   POST /api/klus/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer, stats, opdracht}
 //                                                      → {uitslag, tegoed, bronnen, wacht_tot}
 //   POST /api/klus/overslaan {klus, bron, opdracht}    → start en einde in één, zonder s (D33)
+//   POST /api/klus/stop {ticket, keuze, opdracht}      na een start met spel: 'overslaan' (telt als snel gedaan) of
+//                                                      'opgeven' (telt meteen als weggelopen, s = 0,2) → {uitslag, ...}
 //
 // Start: klus bestaat, hooguit 1 start per 2 s, rang, niet in cel of ziekenhuis, wachttijd voorbij, genoeg energie
 // (wacht.eisKlus); energie eraf (en de pot Uitgerust), inleg of steekpenning vooraf van het zwart; ticket 'open' met een
@@ -37,6 +39,7 @@ const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
+const signalen = require('../lib/signalen');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -144,15 +147,12 @@ async function misOpRij(c, accountId) {
 }
 
 async function signaal(c, accountId, soort, detail, getallen, nu) {
-  await rijen(c, `INSERT INTO signalen (account_id, soort, detail, getallen, aantal, eerst_op, laatst_op, afgehandeld)
-    VALUES (?, ?, ?, ?, 1, ?, ?, 0)
-    ON DUPLICATE KEY UPDATE aantal = aantal + 1, detail = VALUES(detail), getallen = VALUES(getallen),
-      laatst_op = VALUES(laatst_op), afgehandeld = 0`,
-  [accountId, soort, String(detail).slice(0, 300), JSON.stringify(getallen), new Date(nu), new Date(nu)]);
+  await signalen.schrijf(c, { accountId, soort, detail, getallen, nu });
 }
 
 async function openTicket(c, accountId) {
-  const r = await rijen(c, "SELECT * FROM klus_ticket WHERE account_id = ? AND status = 'open' FOR UPDATE", [accountId]);
+  // alleen klustickets: een open huurmoordticket (zelfde tabel) is van routes/huurmoord.js
+  const r = await rijen(c, "SELECT * FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status = 'open' FOR UPDATE", [accountId]);
   return r[0] || null;
 }
 
@@ -165,7 +165,7 @@ function uitslagVan(rij) {
 
 /*
  * Een open ticket afronden (binnen opdracht.voer, tegoed vergrendeld; st = bron.laad op o.nu).
- *   inv = { s, overslaan, telt: 'gespeeld'|'te_snel'|'te_laat'|'weggelopen'|'overgeslagen', duurMs, invoer }
+ *   inv = { s, overslaan, telt: 'gespeeld'|'te_snel'|'te_laat'|'weggelopen'|'overgeslagen'|'opgegeven', duurMs, invoer }
  * Boekt alles en zet het ticket op 'klaar' (of 'verlopen' bij weglopen). Geeft de uitslag.
  */
 async function afronden(o, st, rij, inv, worp) {
@@ -186,6 +186,8 @@ async function afronden(o, st, rij, inv, worp) {
 
   R.hitteErbij(st, r.hitte);
   if (r.buit > 0) { await o.boek('zwart', r.buit, 'klus', { ref, detail: { klus: k.id } }); o.tegoed.zwart += r.buit; }
+  // 2% voor de familiekas (routes/familie.js), in dezelfde opdracht; laat geladen om een kring te vermijden
+  const fam = r.buit > 0 ? await require('./familie').afdracht(o, r.buit, { ref }) : null;
   if (r.xp > 0) { const x = await o.boek('xp', r.xp, 'klus_xp', { ref, detail: { klus: k.id } }); o.tegoed.xp = x.saldo; o.tegoed.rang = RANG.stand(x.saldo).rang; }
 
   let cel = null;
@@ -229,12 +231,15 @@ async function afronden(o, st, rij, inv, worp) {
     boete, aangifte: aangifte ? { bedrag: aangifte.bedrag, tot: aangifte.tot } : null, weggestuurd: r.weggestuurd,
     gezondheid: -r.schade, ziekenhuis: ziekenhuis ? ziekenhuis.tot : null, fiod: r.fiod,
     uitgerust: sp.uitgerust, pech: K.pech(sp.misOpRij) > 0, nieuw: K.zacht(sp.klusNr).geenStraf, klusNr: sp.klusNr,
-    wachtTot
+    wachtTot, familie: fam && fam.afdracht > 0 ? { afdracht: fam.afdracht } : null
   };
   const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
   await rijen(o.c, `UPDATE klus_ticket SET status = ?, s = ?, duur_ms = ?, invoer = ?, uitslag = ?, klaar_op = ?
     WHERE id = ?`, [inv.telt === 'weggelopen' ? 'verlopen' : 'klaar', s, inv.duurMs == null ? null : Math.max(0, Math.min(4294967295, Math.round(inv.duurMs))),
     invoer, JSON.stringify(Object.assign({ _start: begin }, uitslag)), new Date(o.nu), rij.id]);
+  // extra XP als er een boost aanstond (routes/doelen.js); werkt op afgeronde tickets, dus na het bijwerken hierboven
+  const boost = await require('./doelen').boostVerreken(o);
+  if (boost > 0) uitslag.boostXp = boost;
   return uitslag;
 }
 
@@ -276,6 +281,11 @@ async function start(o, body, worp, overslaan) {
   // een ticket dat nog open staat: weggelopen
   let afgerond = null;
   const oud = await openTicket(o.c, id);
+  if (!oud) {
+    // een open ticket van een andere soort (huurmoord, ...) blokkeert een nieuwe start (u_open geldt voor de hele tabel)
+    const ander = await rijen(o.c, "SELECT soort FROM klus_ticket WHERE account_id = ? AND status = 'open' LIMIT 1", [id]);
+    if (ander.length) throw new SpelFout(409, 'ander_ticket', 'Rond eerst af waar je mee bezig bent.', { soort: ander[0].soort });
+  }
   if (oud) {
     afgerond = await afronden(o, st, oud, { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(oud.start_op) }, worp);
   }
@@ -368,6 +378,32 @@ async function einde(o, body, worp) {
   return Object.assign(fout || {}, { uitslag, wacht_tot: uitslag.wachtTot }, await beeldVan(o, st));
 }
 
+/*
+ * Overslaan of opgeven nadat de klus met een spel gestart is (de knoppen Overslaan en Stoppen in de minigame).
+ *   keuze 'overslaan': telt als snel gedaan (zoals POST /api/klus/overslaan; de energie ging er bij de start al af)
+ *   keuze 'opgeven':   telt als weggelopen, maar meteen (s = 0,2), zodat de speler niet op het ticket hoeft te wachten
+ * Een ticket dat al dicht is, geeft de bewaarde uitslag (zoals einde).
+ */
+async function stop(o, body, worp) {
+  const id = o.accountId;
+  if (typeof body.ticket !== 'string' || !TICKET.test(body.ticket)) throw new SpelFout(400, 'ongeldig', 'Dit kaartje ken ik niet.');
+  if (body.keuze !== 'overslaan' && body.keuze !== 'opgeven') throw new SpelFout(400, 'ongeldig', 'Kies overslaan of opgeven.');
+  const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [body.ticket, id]);
+  if (!r.length || r[0].soort !== 'klus') throw new SpelFout(404, 'geen_ticket', 'Dit kaartje ken ik niet.');
+  const rij = r[0];
+  const st = await bron.laad(o.c, id, o.nu);
+  if (rij.status !== 'open') {
+    const u = uitslagVan(rij);
+    return Object.assign({ uitslag: u, al: true, wacht_tot: u.wachtTot || null }, await beeldVan(o, st));
+  }
+  const duurMs = o.nu - ms(rij.start_op);
+  const inv = body.keuze === 'overslaan'
+    ? { overslaan: true, telt: 'overgeslagen', duurMs }
+    : { s: GRENS.KLUS_WEGLOPEN_S, telt: 'opgegeven', duurMs };
+  const uitslag = await afronden(o, st, rij, inv, worp);
+  return Object.assign({ uitslag, wacht_tot: uitslag.wachtTot }, await beeldVan(o, st));
+}
+
 function stuurFout(res, e) {
   res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
 }
@@ -429,6 +465,13 @@ function klus(app, ctx) {
     const id = speler(req);
     const b = req.body || {};
     const uit = await voer(id, b, 'klus/overslaan', { klus: b.klus, bron: b.bron }, o => start(o, b, worp, true));
+    stuur(res, uit.antwoord);
+  }));
+
+  app.post('/api/klus/stop', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const uit = await voer(id, b, 'klus/stop', { ticket: b.ticket, keuze: b.keuze }, o => stop(o, b, worp));
     stuur(res, uit.antwoord);
   }));
 

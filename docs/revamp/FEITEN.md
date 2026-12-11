@@ -25,7 +25,7 @@ Wie een getal wil veranderen, verandert het hier en in de genoemde code in dezel
 | Koersen | `DECIMAL(20,4)` | 02 §7.1 | schema |
 | Dagwissel | **05:00 Europe/Amsterdam** voor alles | 01 §1 | `gedeeld/tijd.js` |
 | Week | maandag 05:00 | 01 §1 | idem |
-| Seizoen | 8 weken, data vooraf bekend | 01 §2.1, b01 §12 | idem |
+| Seizoen | 8 weken, data vooraf bekend; het eerste begint maandag 4 januari 2027 om 05:00 | 01 §2.1, b01 §12, eigenaar | idem (`seizoen(ms)`) |
 | Klok in de browser | `performance.timeOrigin + performance.now() + verschil`; `Date.now()` alleen in `klok.js` | 02 §3.6, D35 | `klik/src/kern/klok.js` |
 | Zichtbare tijd in de stad | speltijd, 1 speldag = 4 echte uren (licht, roosters); telt nergens voor geld of doelen | b05 §7 | `public/stad2/src/kern/` |
 | Markttik | **60 s** (`MARKT_TIK_S`) | B | `server/taken/markt-tik.js` |
@@ -95,7 +95,7 @@ Factor `L` = ×1 / ×0,8 / ×0,65 waar "×L" staat. Bron: 01 §4.1 en §5, C.
 | Baantjes tegelijk | 1 | 1 | 2 | 1, 2, 4 of 8 uur |
 | Reizen tussen stadsdelen (OV / eigen auto) | 5 / 3 min | 4 / 2:24 | 3:15 / 1:57 | ×L |
 | Reizen naar Kluiszaal of Landhuis | 45 min | 36 min | 15 min (privéjet) | |
-| Witwassen zaak / Kees / auto / crypto | 60 / 30 / 120 min / 6 u | ×0,8 | ×0,65 | |
+| Witwassen zaak / Kees / kassa / auto / crypto | 60 / 30 / 30 / 120 min / 6 u | ×0,8 | ×0,65 | kassa = fiches wisselen (`witwasKassa`) |
 | Kas van zaken vol na | 12 u | 18 u | 24 u | zelfde netto per dag |
 | Gezondheid +1 | 60 s | 60 s | 60 s | |
 | Outfit telt mee na | 60 s | 60 s | 60 s | vastgelegd bij klusstart (06 §6.8) |

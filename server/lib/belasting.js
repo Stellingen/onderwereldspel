@@ -2,7 +2,7 @@
 // Belasting op wit vermogen (M2-04, ontwerp 01 §9.10, FEITEN §4).
 //
 //   0,3% per dag over het wit vermogen tussen 30 × I(r) en 150 × I(r), 0,6% over wat daarboven zit. Onder 30 × I(r) niets.
-//   Wit vermogen = bank + lopende deposito's + beleggingen (koers nu) + panden (waarde nu) + zaken (60% van de inleg)
+//   Wit vermogen = bank + spaarrekening + lopende deposito's + beleggingen (koers nu) + panden (waarde nu) + zaken (60% van de inleg)
 //                  + auto's die niet gestolen zijn (waarde nu). Zwart (zak en kluis) telt niet: zwart is contant.
 //   De nachttaak (server/taken/nacht.js) rekent één keer per speldag af; "Belasting morgen" komt uit morgen().
 //
@@ -93,6 +93,7 @@ async function vermogen(q, accountId, nu, bank = null) {
     bank = t.length ? getal(t[0].bank) : 0;
   }
   const dep = await rijen(q, "SELECT COALESCE(SUM(bedrag), 0) AS som FROM deposito WHERE account_id = ? AND status = 'loopt'", [accountId]);
+  const sp = await rijen(q, 'SELECT spaar FROM bank_rekening WHERE account_id = ?', [accountId]);
   let beleggen = 0;
   try {
     const pos = await rijen(q, `SELECT p.aantal, s.prijs FROM markt_positie p JOIN markt_staat s ON s.fonds_id = p.fonds_id
@@ -107,8 +108,8 @@ async function vermogen(q, accountId, nu, bank = null) {
     else if (r.soort === 'zaak') zaken += w[i];
     else if (r.soort === 'auto' && !(leesJson(r.data) || {}).gestolen) autos += w[i];
   });
-  const deel = { bank, deposito: getal(dep[0].som), beleggen, panden, zaken, autos };
-  deel.totaal = deel.bank + deel.deposito + deel.beleggen + deel.panden + deel.zaken + deel.autos;
+  const deel = { bank, spaar: sp.length ? getal(sp[0].spaar) : 0, deposito: getal(dep[0].som), beleggen, panden, zaken, autos };
+  deel.totaal = deel.bank + deel.spaar + deel.deposito + deel.beleggen + deel.panden + deel.zaken + deel.autos;
   return deel;
 }
 

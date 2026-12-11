@@ -14,7 +14,7 @@
 // Tijden: TIMERS in gedeeld/regels/tijden.js, op de klok van de server. Toeval: crypto (ctx.worp alleen in tests).
 //
 // Nog niet hier: de minigame "boeken" die de controlekans bij route 1 halveert, en de verdenking van het casino bij de
-// kassa (07 §5.4, ontwerp casino). Kassa gebruikt de timer witwasKees (ook 30 min × L) tot er een eigen timer is.
+// kassa (07 §5.4, ontwerp casino). Kassa heeft de timer witwasKassa (30 min × L).
 
 const crypto = require('crypto');
 const express = require('express');
@@ -28,6 +28,7 @@ const AUTOS = require('../../gedeeld/data/autos');
 const PANDEN = require('../../gedeeld/data/panden');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
+const lid = require('../lib/lid');
 const belasting = require('../lib/belasting');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
@@ -37,7 +38,8 @@ const json = express.json({ limit: '4kb' });
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 
 // Nooit minder dan 12% kosten: ontvangen wit ≤ 0,88 × ingelegd zwart (FEITEN §4, D37).
-const KOSTEN_MIN = 0.12;
+const { G } = require('../../gedeeld/grenzen');
+const KOSTEN_MIN = Math.round((1 - G.WITWAS_MAX_DEEL) * 100) / 100;   // 0,12
 const BEDRAG_MIN = 10000;            // € 100 per ronde
 
 /*
@@ -56,7 +58,7 @@ const ROUTES = Object.freeze({
     RISICO: 0.03, TERUG: 0.50
   }),
   kassa: Object.freeze({
-    nr: 3, naam: 'Fiches wisselen', timer: 'witwasKees', vanafRang: 2, lid: true, volwassen: true,
+    nr: 3, naam: 'Fiches wisselen', timer: 'witwasKassa', vanafRang: 2, lid: true, volwassen: true,
     KOSTEN: 0.12, PLAFOND_I: 0.5, VERLIES_MAAL: 20
   }),
   crypto: Object.freeze({
@@ -79,10 +81,10 @@ function stuurFout(res, e) {
   res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
 }
 
-async function account(c, id) {
-  const r = await rijen(c, 'SELECT tier, geboren FROM accounts WHERE id = ?', [id]);
+async function account(c, id, nu) {
+  const r = await rijen(c, 'SELECT geboren FROM accounts WHERE id = ?', [id]);
   if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
-  return { tier: LID.tier(Number(r[0].tier)), geboren: r[0].geboren };
+  return { tier: await lid.tier(c, id, nu), geboren: r[0].geboren };   // lidmaatschap uit lib/lid.js
 }
 
 // 18 jaar vanaf de eerste dag van de maand na de geboortemaand (FEITEN §4, D106). geboren is dag 1 van die maand.
@@ -224,7 +226,7 @@ async function start(o, body, worp) {
   const R = Object.prototype.hasOwnProperty.call(ROUTES, route) ? ROUTES[route] : null;
   if (!R) throw new SpelFout(400, 'ongeldig', 'Deze route ken ik niet.');
   if (route === 'vastgoed') throw new SpelFout(400, 'via_pand', 'Vastgoed onder de tafel gaat bij het kopen van een pand.');
-  const acc = await account(o.c, id);
+  const acc = await account(o.c, id, o.nu);
   const afgerond = await afronden(o);
   const rang = o.tegoed.rang;
   if (rang < R.vanafRang) {
@@ -349,7 +351,7 @@ function witwas(app, ctx) {
     const id = speler(req);
     const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: null, herkomst: 'server', route: 'witwas/bij', nu: klok() }, async o => {
       const afgerond = await afronden(o);
-      return Object.assign({ afgerond }, await overzicht(o, await account(o.c, id)));
+      return Object.assign({ afgerond }, await overzicht(o, await account(o.c, id, o.nu)));
     });
     stuur(res, uit.antwoord);
   }));

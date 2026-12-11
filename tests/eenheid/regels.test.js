@@ -431,13 +431,13 @@ test('TIMERS: elke timer één keer, waarden volgen FEITEN §3.1 en 01 §5', () 
 
 test('de regels laden als bundel zonder Node (alleen de global OW) en rekenen hetzelfde', () => {
   const bestanden = fs.readdirSync(MAP).filter((f) => f.endsWith('.js')).sort();
-  assert.deepEqual(bestanden, ['eenheden.js', 'justitie.js', 'kans.js', 'lid.js', 'misdaden.js', 'rangen.js', 'tijden.js', 'vaardigheid.js']);
+  assert.deepEqual(bestanden, ['bank.js', 'eenheden.js', 'justitie.js', 'kans.js', 'lid.js', 'misdaden.js', 'rangen.js', 'tijden.js', 'vaardigheid.js']);
   const code = 'var OW = {};\n' + bestanden.map((f) => `/* ==== gedeeld/regels/${f} ==== */\n` +
     fs.readFileSync(path.join(MAP, f), 'utf8') + '\n;\n').join('');
   const ctx = vm.createContext({});
   new vm.Script(code, { filename: 'kern.js' }).runInContext(ctx);
   const OW = vm.runInContext('OW', ctx);
-  assert.deepEqual(Object.keys(OW.regels).sort(), ['eenheden', 'justitie', 'kans', 'lid', 'misdaden', 'rangen', 'tijden', 'vaardigheid']);
+  assert.deepEqual(Object.keys(OW.regels).sort(), ['bank', 'eenheden', 'justitie', 'kans', 'lid', 'misdaden', 'rangen', 'tijden', 'vaardigheid']);
   assert.equal(vm.runInContext('typeof module + typeof require + typeof exports', ctx), 'undefinedundefinedundefined');
   assert.equal(vm.runInContext('Object.keys(globalThis).join()', ctx), 'OW');
   assert.equal(JSON.stringify(OW.regels.misdaden.KLUSSEN), JSON.stringify(M.KLUSSEN));
@@ -446,4 +446,5 @@ test('de regels laden als bundel zonder Node (alleen de global OW) en rekenen he
   assert.equal(OW.regels.kans.buit(o, 0.42), K.buit(o, 0.42));
   assert.equal(OW.regels.tijden.duur('klusWacht', 'hr', { klus: M.klus('rechter') }), T.duur('klusWacht', 'hr', { klus: M.klus('rechter') }));
   assert.equal(JSON.stringify(OW.regels.rangen.stand(30000)), JSON.stringify(R.stand(30000)));
+  assert.equal(JSON.stringify(OW.regels.bank), JSON.stringify(require('../../gedeeld/regels/bank')));
 });

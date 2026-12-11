@@ -1,7 +1,8 @@
 'use strict';
 // Willekeurige casinorondes voor de tests van M4-02 (geen testbestand zelf). speelRonde speelt één ronde van begin tot eind
 // via lib/casino.js met willekeurige spellen, inzetten, keuzes en betaalkleur; rondesTest(nr, poort) is één deel van de
-// 20.000 rondes (tests/server/casino-rondes-<nr>.test.js, 10 delen van 2.000: elk testbestand mag 30 s duren).
+// 20.000 rondes (10 delen van 2.000: elk testbestand mag 30 s duren). Deel 1 draait in npm test als korte versie van 500
+// rondes (tests/server/casino-rondes-1.test.js); de volle tien delen staan in tests/lang/ en draaien in npm run test:alles.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -90,10 +91,12 @@ async function speelRonde(acc, rang, nu, d, opties = {}) {
 }
 
 
-const RONDES = Number(process.env.OW_CASINO_RONDES || 2000);
+const RONDES_STD = Number(process.env.OW_CASINO_RONDES || 2000);
 const SPELERS = 24;
 
-function rondesTest(nr, poort) {
+// rondesTest(nr, poort, {rondes}): `rondes` overschrijft het aantal (de korte versie in npm test)
+function rondesTest(nr, poort, opt = {}) {
+  const RONDES = Number(opt.rondes || RONDES_STD);
   test.before(async () => { h = await opzet(poort); });
   test.after(async () => { if (h) await h.weg(); });
   test(`deel ${nr} van 10: ${RONDES} willekeurige rondes over alle spellen; grootboek, kleur en dagtabel kloppen tot op de cent`, async () => {

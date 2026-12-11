@@ -116,10 +116,26 @@
     return pad(d.u) + ':' + pad(d.min);
   }
 
+  // Seizoen (FEITEN §1): 8 weken, data vooraf bekend. Het eerste begint op maandag 4 januari 2027 om 05:00 Amsterdam
+  // (besluit van de eigenaar). Eén functie voor doelen, ranglijst en families.
+  //   seizoen(ms) → { nr (1 = het eerste; ervoor 0, −1, ...), begin, start (= begin), eind, week (1 tot 8) }
+  var SEIZOEN_WEKEN = 8;
+  var SEIZOEN_EERSTE = { j: 2027, m: 1, d: 4 };
+  function seizoen(ms) {
+    var e = SEIZOEN_EERSTE;
+    var weken = Math.round((weekBegin(ms) - opWandklok(e.j, e.m, e.d, WISSEL_UUR)) / (7 * DAG));   // zomertijd: hooguit een uur
+    var nr = Math.floor(weken / SEIZOEN_WEKEN) + 1;
+    var eersteWeek = (nr - 1) * SEIZOEN_WEKEN;
+    var b = opWandklok(e.j, e.m, e.d + eersteWeek * 7, WISSEL_UUR);
+    var eind = opWandklok(e.j, e.m, e.d + (eersteWeek + SEIZOEN_WEKEN) * 7, WISSEL_UUR);
+    return { nr: nr, begin: b, start: b, eind: eind, week: weken - eersteWeek + 1 };
+  }
+
   return {
     ZONE: ZONE, WISSEL_UUR: WISSEL_UUR, MIN: MIN, UUR: UUR, DAG: DAG,
+    SEIZOEN_WEKEN: SEIZOEN_WEKEN, SEIZOEN_EERSTE: SEIZOEN_EERSTE,
     delen: delen, verschil: verschil, opWandklok: opWandklok,
     dag: dag, dagBegin: dagBegin, volgendeWissel: volgendeWissel, weekBegin: weekBegin,
-    duur: duur, klok: klok
+    duur: duur, klok: klok, seizoen: seizoen
   };
 });

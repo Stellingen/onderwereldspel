@@ -11,7 +11,8 @@
  *     tekent daarvoor niets opnieuw.
  *
  * De server beslist (server/routes/klus.js): POST /api/klus/overslaan (snel doen) of /api/klus/start en daarna het
- * minigame-raamwerk (MG.klus uit de bundel mg, die deze pagina in de achtergrond laadt). Een 422 (te snel, te laat) heeft
+ * minigame-raamwerk (MG.klus uit de bundel mg, die deze pagina in de achtergrond laadt). Overslaan of Stoppen in het spel
+ * gaat naar POST /api/klus/stop; die uitslag tonen we net als elke andere. Een 422 (te snel, te laat) heeft
  * de uitslag in het antwoord: die tonen we gewoon, met de reden erbij. Zolang er voor een klus geen spel is (MG.def),
  * kan alleen "snel doen", met de eerlijke kans en buit.
  *
@@ -330,7 +331,7 @@
     const kop = uitslagKop(u);
     const groot = u.gelukt && u.buit >= 5 * k.gem;
     const regels = [];
-    regels.push(u.overslaan ? t.snel : u.oordeel ? t.gespeeld(u.oordeel) : '');
+    regels.push(u.overslaan ? t.snel : u.telt === 'opgegeven' ? t.opgegeven : u.oordeel ? t.gespeeld(u.oordeel) : '');
     regels.push(t.kans(Math.round(u.kans)));
     if (u.uitgerust) regels.push(t.uitgerust);
     if (u.cel) regels.push(t.cel(Math.max(1, Math.round(u.cel.duurS / 60))));
@@ -341,6 +342,7 @@
     if (u.gezondheid < 0) regels.push(t.gezondheid(u.gezondheid));
     if (u.ziekenhuis) regels.push(t.ziekenhuis);
     if (u.fiod) regels.push(t.fiod(u.fiod));
+    if (u.familie && u.familie.afdracht) regels.push(t.familie(geld(u.familie.afdracht)));
     const hitte = Math.round(u.hitte * 10) / 10;
     return h`<div class="uitslag uitslag--${groot ? 'groot' : kop.soort}" data-k="u-${u.ticket}">
       <h3 class="uitslag__kop" tabindex="-1">${kop.kop}</h3>
@@ -500,7 +502,14 @@
         } else if (r && r.antwoord) {
           pagina.blad.fout = r.antwoord.fout || TX().fout.algemeen;
         } else {
-          pagina.blad.fout = TX().uitslag.gestopt;
+          // Overslaan of Stoppen in het spel: de server rondt het ticket meteen af (POST /api/klus/stop) en we tonen de uitslag
+          const keuze = r && r.u && r.u.overslaan ? 'overslaan' : 'opgeven';
+          try {
+            a = await OW.api.post('/api/klus/stop', { ticket: start.ticket, keuze });
+            if (start.afgerond) a = Object.assign({ afgerond: start.afgerond }, a);
+          } catch (e2) {
+            pagina.blad.fout = TX().uitslag.gestopt;
+          }
         }
       } else {
         a = await OW.api.post('/api/klus/overslaan', { klus: k.id, bron: 'klik' });

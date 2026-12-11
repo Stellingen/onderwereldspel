@@ -24,7 +24,7 @@ main:focus{outline:none}
 .muur{max-width:var(--site-max);margin-inline:auto;padding-inline:var(--gutter)}
 
 /* ---- kop: telefoon 56 px met de tabbalk eronder; vanaf 1440 de tabs in de kop (72 px) ---- */
-.kop{position:sticky;top:0;z-index:var(--stapel-balk);background:var(--bg-diep);border-bottom:var(--rand) solid var(--lijn);
+.kop{position:sticky;top:0;z-index:var(--stapel-balk);background:var(--bg-diep);border-bottom:var(--rand) solid color-mix(in oklab,var(--lijn) 60%,transparent);
   transition:transform var(--d-mid) var(--e-std)}
 .kop.is-weg{transform:translateY(-100%)}
 .kop__rij{max-width:var(--site-max);margin-inline:auto;padding-inline:var(--gutter);display:grid;
@@ -81,27 +81,55 @@ main:focus{outline:none}
   .tabbalk{margin:0;align-self:stretch;display:flex;justify-content:center}
   .tabbalk__lijst{display:flex;border:0;gap:0}
   .tab{min-height:var(--kop-h);padding-inline:var(--s-3)}
+  .tab svg{display:none}
 }
 
-/* ---- banner: tot de beelden er zijn (M5-04, M5-T) een vlak met een vleug tabkleur; rand van 3 px in de tabkleur ---- */
-.banner{position:relative;background:linear-gradient(170deg,color-mix(in oklab,var(--tabkleur,var(--messing)) 12%,var(--vlak)),var(--bg) 75%);
-  border-bottom:3px solid var(--tabkleur,var(--messing));overflow:hidden}
-.banner__muur{position:relative;padding-block:var(--s-8) var(--s-8)}
-.banner__teken{position:absolute;right:calc(-1 * var(--s-8));bottom:calc(-1 * var(--s-6));width:220px;height:220px;opacity:.12;pointer-events:none}
-.banner__label{color:var(--tekst-2);font-size:var(--t-s);margin-bottom:var(--s-2)}
-.banner h1{max-width:20ch}
-.banner__tekst{margin-top:var(--s-3);max-width:var(--leesbreedte);color:var(--tekst)}
+/* ---- banner: het openingsbeeld (nachtstad.svg, inline) over de volle breedte, de tekst groot eroverheen (STIJL §2).
+   Telefoon: eerst ±180 px stad, dan de tekst op een verloop naar donker, knop binnen 620 px. Computer: tekst links op een
+   verloop, de stad rechts. Per tab een gloed in de tabkleur en een eigen accent in de tekening (.acc-<tab>). ---- */
+.banner{position:relative;isolation:isolate;overflow:hidden;background:var(--bg-diep)}
+.banner__beeld{position:absolute;inset:0;z-index:-1}
+.banner__beeld svg{position:absolute;inset:0;width:100%;height:100%}
+.banner__beeld::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,transparent 22%,color-mix(in oklab,var(--bg-diep) 70%,transparent) 50%,var(--bg) 100%),
+  radial-gradient(70% 55% at 78% 92%,color-mix(in oklab,var(--tabkleur,var(--messing)) 34%,transparent),transparent 70%)}
+.acc{display:none}
+[data-tab="casino"] .acc-casino,[data-tab="klussen"] .acc-klussen,[data-tab="verhaal"] .acc-verhaal,[data-tab="pixelstad"] .acc-pixelstad,
+[data-tab="families"] .acc-families,[data-tab="lidmaatschap"] .acc-lidmaatschap{display:inline}
+.banner__teken{display:none}
+.banner__muur{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding-block:188px var(--s-8)}
+@media (width < 1024px){
+  .banner__beeld svg{top:-96px;height:400px;bottom:auto}
+  .banner__beeld::after{background:linear-gradient(180deg,transparent 0,transparent 170px,color-mix(in oklab,var(--bg) 80%,transparent) 250px,var(--bg) 304px),
+    radial-gradient(90% 30% at 70% 200px,color-mix(in oklab,var(--tabkleur,var(--messing)) 30%,transparent),transparent 70%)}
+}
+.banner__label{color:var(--messing-licht);font-size:var(--t-s);margin-bottom:var(--s-2)}
+.banner h1{max-width:16ch;font-size:clamp(2.25rem,1.1rem + 4.6vw,4.75rem);line-height:1.02;letter-spacing:-.02em;
+  text-shadow:0 2px 28px color-mix(in oklab,var(--bg-diep) 85%,transparent)}
+.banner__tekst{margin-top:var(--s-3);max-width:46ch;color:var(--tekst)}
 .banner__knoppen{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-5)}
 .banner__knoppen .knop{min-height:52px;font-size:var(--t-l)}
+.banner__knoppen .knop--messing{box-shadow:0 0 32px color-mix(in oklab,var(--messing) 35%,transparent)}
 .banner__klein{margin-top:var(--s-3);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .banner__klein a{color:var(--tekst)}
 @media (width < 640px){.banner__knoppen .knop--messing{flex:1 1 100%}}
-@media (width >= 1024px){.banner__muur{padding-block:var(--s-12)}.banner__tekst{font-size:var(--t-l);line-height:var(--l-l)}.banner__teken{width:300px;height:300px;right:5%;bottom:var(--s-6)}}
+@media (width >= 640px) and (width < 1024px){.banner__beeld svg{height:420px}.banner__muur{padding-top:240px}}
+@media (width >= 1024px){
+  .banner__beeld::after{background:
+    linear-gradient(90deg,color-mix(in oklab,var(--bg-diep) 88%,transparent) 0,color-mix(in oklab,var(--bg-diep) 55%,transparent) 38%,transparent 64%),
+    linear-gradient(180deg,transparent 60%,var(--bg) 100%),
+    radial-gradient(60% 60% at 80% 95%,color-mix(in oklab,var(--tabkleur,var(--messing)) 34%,transparent),transparent 70%)}
+  .banner__muur{min-height:500px;padding-block:var(--s-12) var(--s-12)}
+  .banner__tekst{font-size:var(--t-l);line-height:var(--l-l)}
+  [data-tab="start"] .banner__muur{min-height:min(84svh,760px)}
+  [data-tab="lidmaatschap"] .banner__muur,[data-tab="hulp"] .banner__muur,[data-tab="voet"] .banner__muur{min-height:340px}
+  [data-tab="start"] .banner h1{font-size:clamp(3rem,1rem + 4.4vw,5.5rem)}
+}
 
 /* eerste blok onder de banner: de feitenrij */
 .feiten{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-3);margin:0;padding:var(--s-6) 0 0;list-style:none}
-.feiten li{background:var(--vlak);border-radius:var(--r-m);padding:var(--s-3) var(--s-4);color:var(--tekst-2)}
-.feiten b{display:block;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--tekst)}
+.feiten li{padding:var(--s-1) 0 var(--s-1) var(--s-4);border-left:2px solid color-mix(in oklab,var(--messing) 45%,transparent);color:var(--tekst-2)}
+.feiten b{display:block;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);color:var(--messing-licht)}
 @media (width >= 1024px){.feiten{grid-template-columns:repeat(4,1fr)}}
 
 }

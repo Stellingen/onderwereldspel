@@ -32,6 +32,7 @@
   },
   "klik": {
     "js": [
+      "public/klik/src/ui/geluid.js",
       "public/klik/src/ui/",
       "public/klik/src/teksten/",
       "public/klik/src/paginas/",

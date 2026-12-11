@@ -668,7 +668,7 @@
     S.profiel.char = a.stand.profiel.char;
     S.profiel.gids = Math.max(S.profiel.gids | 0, a.stand.profiel.gids | 0);
     // de server heeft nu deze stand met deze rev; wat de browser verder anders heeft, stuurt kern/bewaar.js zelf na
-    OW.bewaar.init({ rev: a.rev, apparaat: OW.opstart && OW.opstart.apparaat, bekend: JSON.stringify(a.stand) });
+    OW.bewaar.zetRev(a.rev, JSON.stringify(a.stand));
     if (OW.opstart && OW.opstart.ik) OW.opstart.ik.straatnaam = a.straatnaam;
     st.eigenNaam = a.straatnaam;
     st.gratisTot = a.gratis_tot;

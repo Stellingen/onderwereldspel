@@ -82,7 +82,8 @@
     const items = [];
     const kap = spec.haar.kapsel, hb = spec.haar.hoofdbedekking;
     const lang = ['halflang-los', 'bob', 'lang-los'].includes(kap), streng = ['locs', 'box-braids', 'twists'].includes(kap);
-    if (!hb && (lang || streng)) {
+    const dekt = !!hb && (hb.soort === 'wikkel' || hb.soort === 'durag');   // die twee bedekken het haar helemaal
+    if (!dekt && (lang || streng)) {
       const tot = kap === 'box-braids' ? 40 : kap === 'locs' ? 26 : kap === 'bob' ? -16 : kap === 'lang-los' ? 30 : -6;
       items.push(V(glad([[-4, -66], [-20, -56], [-24, -36], [-22, tot], [-8, tot + 2], [-6, -30]], true), haar, { in: streng ? [S('M-20 -40L-20 ' + tot + 'M-14 -38L-14 ' + tot + 'M-9 -34L-9 ' + (tot - 2), haar.d, 1.2, 0.7)] : [] }));
     }
@@ -101,16 +102,21 @@
     // baard van opzij
     const bd = spec.haar.baard;
     if (bd !== 'geen' && !bd.startsWith('stoppels')) items.push(V(glad([[-6, -36], [4, -28], [13, -24], [18.6, -22], [17.8, -15], [12, -11], [2, -14], [-6, -26]], true), P.tonenHaar(spec.haar.baardKleur), { sx: 1.4 }));
-    // haar of hoofddoek
-    if (hb) {
+    // haar, en daarover de hoofdbedekking (beanie, bandana, hoofdband laten het haar eronder zien; wikkel en durag niet)
+    if (dekt) {
       const t = P.tonenStof(hb.kleur.c);
-      items.push(V(glad([[12, -61], [4, -70], [-12, -68], [-24, -56], [-26, -36], [-20, -14], [-14, 8], [-4, 8], [6, -6], [11, -12], [13, -15], [9.6, -22], [8.6, -40], [10.4, -54]], true), t, { sx: 3.2 }));
+      items.push(V(glad([[15, -56], [10, -67], [-4, -71], [-18, -64], [-23, -48], [-20, -36], [-14, -34], [-8, -42], [-4, -50], [4, -54], [13, -54]], true), t, { sx: 3 }));
     } else if (kap !== 'kaal') {
       const dik = kap === 'fade' ? 3.4 : kap === 'millimeter' || kap === 'cornrows' ? 1 : 2.4;
       items.push(V(glad([[15, -58], [10, -66 - dik * 0.6], [-4, -69 - dik], [-18, -62 - dik * 0.5], [-22 - dik * 0.4, -46], [-20, -32], [-14, -28], [-8, -38], [-6, -48], [2, -54], [12, -56]], true), haar,
         { in: [S('M-12 -64Q2 -70 12 -60', haar.gl || haar.h, 1.6, 0.45)] }));
       if (kap === 'knot') items.push(V(ellips(-14, -66, 7, 6.2), haar));
     } else items.push(F(ellips(-2, -62, 7, 2.4), huid.gl, 0.4));
+    if (hb && !dekt) {
+      const t = P.tonenStof(hb.kleur.c);
+      if (hb.soort === 'beanie') items.push(V(glad([[15.6, -55], [11, -67], [-4, -71.5], [-19, -64], [-23, -50], [-12, -53], [2, -55.6]], true), t, { sx: 3 }));
+      else items.push(V(glad([[15.4, -55], [10, -64], [-4, -68.6], [-18, -61], [-22, -52], [-16, -54], [-4, -58], [6, -58]], true), t, { sx: 2 }));
+    }
     return items;
   }
 

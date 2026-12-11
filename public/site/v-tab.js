@@ -109,4 +109,17 @@ function kaart(h, icoon, b, id) {
     `<div class="uitleg__lijf"><h2>${kop(h, b.kop)}</h2>${tekst}</div></div>`;
 }
 
-module.exports = { kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };
+// Een echt beeld uit het spel in een telefoonkader (STIJL §2). bron: bestand in public/site/beeld/ (360 × 779, webp).
+// Het onderschrift zegt wat je ziet, daarom is alt leeg. Lui geladen: het telt niet mee tot het event load.
+const { asset } = require('../../server/lib/sjabloon');
+function telefoon(h, bron, onderschrift, cls) {
+  const src = asset('/site/beeld/' + bron, path.join(__dirname, '..'));
+  const o = onderschrift ? h.html(onderschrift) : null;
+  return `<figure class="telefoon${cls ? ' ' + cls : ''}"><div class="telefoon__kader"><img src="${h.esc(src)}" width="360" height="779" alt="" loading="lazy" decoding="async"></div>` +
+    (o ? `<figcaption>${o}</figcaption>` : '') + `</figure>`;
+}
+
+// Een blok met tekst links en een telefoon rechts (op de telefoon de telefoon eronder)
+const metBeeld = (binnen, beeld) => `<div class="met-beeld"><div class="met-beeld__tekst">${binnen}</div>${beeld}</div>`;
+
+module.exports = { telefoon, metBeeld, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };

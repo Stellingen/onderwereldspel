@@ -89,26 +89,33 @@
   function tekenHand(g, k, kant) {
     g.save();
     if (kant === 'l') { g.translate(130, 0); g.scale(-1, 1); }
-    // mouw
-    g.fillStyle = 'rgba(4,8,10,0.5)'; rr(g, 6, 40, 60, 62, 12); g.fill();
-    g.fillStyle = k.mouw[0]; rr(g, 0, 34, 60, 62, 12); g.fill();
-    g.fillStyle = k.mouw[1]; g.fillRect(0, 74, 60, 22);
-    g.fillStyle = k.mouw[2]; g.fillRect(52, 40, 8, 56);
-    g.fillStyle = k.mouw[3]; g.fillRect(4, 36, 40, 3);
-    // manchet
-    g.fillStyle = k.mouw[2]; g.fillRect(50, 36, 8, 58);
-    // handpalm en duim
-    g.fillStyle = k.huid[0]; rr(g, 52, 30, 50, 56, 18); g.fill();
-    g.fillStyle = k.huid[1]; rr(g, 52, 66, 50, 20, 10); g.fill();
-    g.fillStyle = k.huid[0]; rr(g, 86, 22, 34, 18, 9); g.fill();               // duim boven het gereedschap
-    g.fillStyle = k.huid[3]; g.fillRect(90, 24, 20, 3);
-    // vingers om het gereedschap (onder)
-    for (let i = 0; i < 3; i++) {
-      g.fillStyle = k.huid[0]; rr(g, 68 + i * 13, 52, 14, 32, 7); g.fill();
-      g.fillStyle = k.huid[1]; g.fillRect(77 + i * 13, 56, 4, 26);
+    const lijn = (kleur, b) => { g.strokeStyle = kleur; g.lineWidth = b; g.lineJoin = 'round'; g.stroke(); };
+    // mouw met manchet, plooi bij de pols, contour in de donkerste stoftint
+    g.fillStyle = 'rgba(4,8,10,0.5)'; rr(g, 6, 42, 58, 60, 14); g.fill();
+    rr(g, 0, 36, 58, 60, 14); g.fillStyle = k.mouw[0]; g.fill(); lijn(k.mouw[2], 2);
+    g.fillStyle = k.mouw[1]; g.fillRect(2, 74, 54, 20);
+    g.fillStyle = k.mouw[3]; g.fillRect(6, 39, 36, 3);
+    g.fillStyle = k.mouw[2]; g.fillRect(20, 52, 14, 2); g.fillRect(16, 62, 10, 2);
+    rr(g, 46, 34, 14, 60, 5); g.fillStyle = k.mouw[1]; g.fill(); lijn(k.mouw[2], 2);
+    // handrug
+    g.beginPath();
+    g.moveTo(58, 40); g.quadraticCurveTo(76, 26, 98, 34); g.lineTo(104, 58); g.quadraticCurveTo(96, 88, 72, 88);
+    g.quadraticCurveTo(58, 88, 56, 74); g.closePath();
+    g.fillStyle = k.huid[0]; g.fill(); lijn(k.huid[2], 2.4);
+    g.fillStyle = k.huid[1]; g.beginPath(); g.moveTo(60, 72); g.quadraticCurveTo(80, 84, 100, 62); g.lineTo(98, 74); g.quadraticCurveTo(86, 88, 70, 88); g.closePath(); g.fill();
+    g.fillStyle = k.huid[3]; g.beginPath(); g.moveTo(64, 40); g.quadraticCurveTo(78, 31, 94, 36); g.lineTo(92, 40); g.quadraticCurveTo(78, 36, 66, 44); g.closePath(); g.fill();
+    // vier gebogen vingers om het gereedschap, met knokkel en nagel
+    for (let i = 0; i < 4; i++) {
+      const x = 74 + i * 9, y = 54 + i * 3;
+      rr(g, x, y, 12, 26 - i * 3, 6); g.fillStyle = k.huid[0]; g.fill(); lijn(k.huid[2], 1.6);
+      g.fillStyle = k.huid[1]; g.fillRect(x + 8, y + 3, 3, 20 - i * 3);
+      g.fillStyle = k.huid[3]; g.fillRect(x + 2, y + 2, 5, 2);
     }
-    g.fillStyle = k.huid[2]; g.fillRect(64, 84, 44, 2);
-    g.fillStyle = k.huid[3]; g.fillRect(56, 32, 22, 3);
+    // duim over het gereedschap met nagel
+    g.beginPath(); g.moveTo(88, 34); g.quadraticCurveTo(110, 24, 124, 34); g.quadraticCurveTo(126, 44, 114, 44); g.quadraticCurveTo(100, 44, 92, 48); g.closePath();
+    g.fillStyle = k.huid[0]; g.fill(); lijn(k.huid[2], 2);
+    g.fillStyle = k.huid[3]; g.fillRect(100, 30, 14, 2);
+    rr(g, 114, 31, 8, 7, 3); g.fillStyle = k.huid[3]; g.fill();
     g.restore();
   }
   function maakHand(k, kant, schaal) {

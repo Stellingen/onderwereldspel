@@ -1,0 +1,419 @@
+/* paginas/jij-familie.js (M2-20, ontwerp 03 §4.8, 01 §11, FEITEN §7.6, advies 01-spel/08 §3.2 tot §3.5): Jij › Familie.
+ *
+ * Wat er staat: je familie met wapen, eer en stoel (of, zonder familie, de uitnodiging om er een te kiezen), de strijd om
+ * de stad in de lopende periode van 48 uur met afteller naar de oorlog of het einde, de stand van de twaalf families,
+ * de slag en het duel, de stoelen (Baas en twee Onderbazen; leeg is de computer), de familiekas met je uitbetalingen,
+ * en alle twaalf families met hun eis en de knop om lid te worden of over te stappen.
+ *
+ * Alles komt van GET /api/familie (server/routes/familie.js); de browser rekent geen stand of bedrag. Lid worden en weggaan
+ * gaan via POST /api/familie/kies en /verlaat; een fout van de server komt als gewone zin in de melding (kern/actie.js).
+ * Slag en duel: de server kan ze starten, maar het spel zelf (de zes rondes) bestaat nog niet. Een slag starten zonder spel
+ * kost 15 energie en levert altijd 0 punten op, dus de knoppen staan uit met de reden eronder.
+ *
+ * Voor Jij en de ranglijst (zelfde bundel, dit bestand laadt eerst):
+ *   OW.familie.haal()           → Promise met het overzicht (gedeeld; hooguit één verzoek tegelijk)
+ *   OW.familie.data()           het laatste overzicht of null
+ *   OW.familie.wapen(id, maat)  Ruw: het wapen van een familie als klein SVG-schild met het teken van wat ze doen
+ *   OW.familie.datum(ms)        "18 dec om 14:32"
+ *   OW.portret.teken(doek, {naam, jij, computer})  klein portret in een canvas (bitmap van de tekenaar, nooit levende SVG)
+ *   OW.portret.allen(wortel)    tekent alle canvas[data-portret] binnen wortel die nog niet (of iets anders) tonen
+ */
+(function (w) {
+  'use strict';
+  const OW = w.OW;
+  const { h } = OW;
+  const TX = () => (OW.teksten && OW.teksten.jij) || null;
+  const FAM = () => (OW.data && OW.data.families) || null;
+  const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
+  const geld = (c, soort) => OW.geld.tekst(c, { soort: soort || 'bezit' });
+  const rangNaam = r => { const R = OW.regels && OW.regels.rangen; return (R && R.RANGEN[r] && R.RANGEN[r].naam) || ''; };
+  function mijnRang() {
+    const t = (w.T && w.T.tegoed) || {};
+    if (Number.isInteger(t.rang)) return t.rang;
+    const R = OW.regels && OW.regels.rangen;
+    return R ? R.stand(+t.xp || 0).rang : 0;
+  }
+
+  // ---------------------------------------------------------------- datum
+  function datum(ms) {
+    const t = TX(), d = OW.tijd.delen(ms);
+    const vandaag = OW.tijd.delen(OW.nu());
+    if (d.j === vandaag.j && d.m === vandaag.m && d.d === vandaag.d) return OW.tijd.klok(ms);
+    return t.datum(d.d, t.maanden[d.m - 1], OW.tijd.klok(ms));
+  }
+
+  function dag(ms) { const t = TX(), d = OW.tijd.delen(ms); return t.datumKort(d.d, t.maanden[d.m - 1]); }
+
+  // ---------------------------------------------------------------- wapens
+  // per familie twee tonen (boven, onder) en een teken uit de iconen dat zegt wat ze doen
+  const WAPEN = {
+    garde: ['#D2562F', '#7A2414', 'snel'],
+    kurogumi: ['#C23C9A', '#5C1648', 'bekers'],
+    colombra: ['#4C8E66', '#1D4430', 'boek'],
+    volkov: ['#75838F', '#2E3740', 'hamer'],
+    halcones: ['#3A86AA', '#153D52', 'boot'],
+    lucchetti: ['#7F5BC8', '#38236A', 'gleufhoed'],
+    gambrino: ['#B58138', '#5A3A12', 'pand'],
+    cupola: ['#A0303F', '#4A0E18', 'kroon'],
+    schaduw: ['#4A5060', '#15171D', 'mes'],
+    nachtwacht: ['#3B5F98', '#14244A', 'verrekijker'],
+    tafel: ['#36937D', '#123F35', 'munt'],
+    erven: ['#A89443', '#4A3F14', 'zegelring']
+  };
+  function wapen(id, maat, klasse) {
+    const k = WAPEN[id] || ['#5A6470', '#262C34', 'familie'];
+    const m = Math.round(maat || 40);
+    const hg = Math.round(m * 72 / 64);
+    return OW.ruw(`<svg class="wapen${klasse ? ' ' + klasse : ''}" viewBox="0 0 64 72" width="${m}" height="${hg}" aria-hidden="true" focusable="false">` +
+      `<defs><linearGradient id="wg-${id}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${k[0]}"/><stop offset="1" stop-color="${k[1]}"/></linearGradient></defs>` +
+      `<path d="M32 3.5 58.5 10.5V33c0 18-12.6 29.6-26.5 35.5C18.1 62.6 5.5 51 5.5 33V10.5z" fill="url(#wg-${id})"/>` +
+      `<path d="M32 3.5 5.5 10.5V33c0 18 12.6 29.6 26.5 35.5z" fill="#fff" fill-opacity=".09"/>` +
+      `<path d="M32 3.5 58.5 10.5V33c0 18-12.6 29.6-26.5 35.5C18.1 62.6 5.5 51 5.5 33V10.5z" fill="none" stroke="#E7BE68" stroke-width="3" stroke-linejoin="round"/>` +
+      `<path d="M32 9.5 52.5 15V33c0 14.2-9.4 23.6-20.5 28.8C20.9 56.6 11.5 47.2 11.5 33V15z" fill="none" stroke="#F6E3B0" stroke-opacity=".3" stroke-width="1.2"/>` +
+      `<svg x="16" y="18" width="32" height="32" viewBox="0 0 24 24" overflow="visible" style="color:#F7E6B8;--ico-lijn:1.6"><use href="#i-${k[2]}"/></svg>` +
+      `</svg>`);
+  }
+
+  // ---------------------------------------------------------------- kleine portretten (ook voor de ranglijst)
+  function zaadVan(s) {
+    let x = 2166136261;
+    for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+    return x >>> 0;
+  }
+  const specs = new Map();
+  function specVoor(naam) {
+    const P = OW.Persoon;
+    if (!P || !P.willekeurig) return null;
+    let s = specs.get(naam);
+    if (!s) {
+      try { s = P.spec(P.willekeurig(zaadVan(String(naam)))); } catch (e) { s = P.VOORBEELDEN ? P.VOORBEELDEN[zaadVan(String(naam)) % P.VOORBEELDEN.length] : null; }
+      if (specs.size > 400) specs.clear();
+      specs.set(naam, s);
+    }
+    return s;
+  }
+  function tekenPortret(doek, o) {
+    const P = OW.Persoon;
+    const sleutel = (o.jij ? '\u0001jij' : '') + o.naam;
+    if (doek.__portret === sleutel) return;
+    doek.__portret = sleutel;
+    if (o.jij && OW.schil && OW.schil.tekenPersoon) { OW.schil.tekenPersoon(doek, { beeld: 'hoofd', maat: 48 }); return; }
+    const spec = specVoor(o.naam);
+    if (!P || !spec || typeof P.portret !== 'function') return;
+    const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
+    P.portret(spec, { maat: 48, dpr }).then(bm => {
+      if (!doek.isConnected || doek.__portret !== sleutel) return;
+      if (doek.width !== bm.width) doek.width = bm.width;
+      if (doek.height !== bm.height) doek.height = bm.height;
+      const g = doek.getContext('2d');
+      g.clearRect(0, 0, doek.width, doek.height);
+      g.drawImage(bm, 0, 0);
+    }).catch(e => OW.fout(e, 'portret'));
+  }
+  function allePortretten(wortel) {
+    if (!wortel) return;
+    for (const c of wortel.querySelectorAll('canvas[data-portret]')) {
+      tekenPortret(c, { naam: c.getAttribute('data-portret'), jij: c.hasAttribute('data-jij') });
+    }
+  }
+  // na het tekenen van de vakken (volgend frame): portretten bijwerken
+  function portrettenStraks(wortel) { w.requestAnimationFrame(() => allePortretten(wortel)); }
+  OW.portret = { teken: tekenPortret, allen: allePortretten, straks: portrettenStraks, specVoor };
+
+  // ---------------------------------------------------------------- gegevens
+  const gd = { data: null, fout: null, bezig: null, t: 0 };
+  function neem(a) {
+    if (a && Array.isArray(a.families)) { gd.data = a; gd.fout = null; gd.t = OW.nu(); }
+    OW.na(false);
+    return a;
+  }
+  function haal() {
+    if (!gd.bezig) {
+      gd.bezig = OW.api.get('/api/familie').then(neem, e => { gd.fout = e; OW.na(false); throw e; }).finally(() => { gd.bezig = null; });
+    }
+    return gd.bezig;
+  }
+  OW.familie = { haal, data: () => gd.data, fout: () => gd.fout, wapen, datum, dag, WAPEN };
+
+  const fam = id => gd.data && gd.data.families.find(f => f.id === id);
+  const lidVan = () => (gd.data && gd.data.jij && gd.data.jij.familie) || null;
+
+  // ---------------------------------------------------------------- bovenstuk
+  function kopHtml() {
+    const t = TX().fam, d = gd.data;
+    const mijn = lidVan() && fam(lidVan());
+    if (!d) {
+      return h`<div class="fam-kop__tekst"><h1 tabindex="-1" id="fam-t">${t.titel}</h1><p>${t.zin}</p></div>`;
+    }
+    if (!mijn) {
+      const kan = d.families.filter(f => f.vanafRang <= mijnRang()).slice(0, 3);
+      const toon = kan.length ? kan : d.families.slice(0, 3);
+      return h`<div class="fam-kop__tekst"><h1 tabindex="-1" id="fam-t">${t.titel}</h1><p>${t.zin}</p>
+          <p class="fam-kop__klein">${t.kiesZin}</p></div>
+        <div class="fam-kop__wapens" aria-hidden="true">${toon.map((f, i) => h`<span class="fam-kop__w fam-kop__w--${i}">${wapen(f.id, 84)}</span>`)}</div>`;
+    }
+    const j = d.jij;
+    return h`<div class="fam-kop__wapen" aria-hidden="true">${wapen(mijn.id, 112)}</div>
+      <div class="fam-kop__tekst">
+        <p class="fam-kop__boven">${t.jouwFamilie}</p>
+        <h1 tabindex="-1" id="fam-t">${mijn.naam}</h1>
+        <p>${t.sterk(mijn.sterk)}</p>
+        <div class="fam-kop__chips">
+          <span class="chip">${ico('ster')}${t.jouwEer} ${TX().punten(j.eer)}</span>
+          <span class="chip">${ico('trofee')}${t.plek(mijn.plek)}</span>
+          ${j.stoel ? h`<span class="chip chip--messing">${ico('kroon')}${t.stoel[j.stoel]}</span>` : ''}
+        </div>
+        <p class="fam-kop__klein">${t.sinds(dag(j.sinds))} · <button type="button" class="link fam-kop__weg" data-actie="fam-weg">${t.weggaan}</button></p>
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------- periode en stand
+  function periodeHtml() {
+    const t = TX().fam, d = gd.data;
+    if (!d) return skelet(5);
+    const p = d.periode, nu = OW.nu();
+    const oorlog = nu >= p.oorlogVan;
+    const mijn = lidVan();
+    const tegen = d.jij && d.jij.tegen;
+    const max = Math.max(1, ...d.families.map(f => f.macht));
+    // fase-balk: eerste helft voorbereiding, tweede helft oorlog
+    const deel = Math.max(0, Math.min(1, (nu - p.start) / Math.max(1, p.eind - p.start)));
+    return h`<div class="sectie__kop"><h2 class="kaart__titel" id="fam-p">${t.periode}</h2>
+        <span class="chip ${oorlog ? 'chip--gezocht' : 'chip--messing'}">${ico(oorlog ? 'vizier' : 'klok')}${oorlog ? t.oorlog : t.vrede}</span></div>
+      <p class="kaart__sub">${t.periodeZin}</p>
+      <div class="fam-fase">
+        <div class="fam-fase__tijd"><span>${oorlog ? t.eindOver : t.oorlogOver}</span><b class="teller">${OW.tot(oorlog ? p.eind : p.oorlogVan)}</b></div>
+        <div class="fam-fase__balk" aria-hidden="true"><i style="--w:${deel.toFixed(3)}"></i><span class="fam-fase__helft"></span></div>
+        <div class="fam-fase__labels" aria-hidden="true"><span>${t.vrede}</span><span>${t.oorlog}</span></div>
+      </div>
+      <ol class="fam-stand" role="list">${d.families.map(f => h`<li class="fam-stand__rij${f.id === mijn ? ' is-jij' : ''}${f.id === tegen ? ' is-tegen' : ''}" data-k="${f.id}">
+        <span class="fam-stand__plek">${f.plek}</span>
+        ${wapen(f.id, 26)}
+        <span class="fam-stand__naam"><span class="krimp">${f.naam}</span>${f.id === mijn ? h`<span class="chip chip--klein">${t.jouw}</span>` : f.id === tegen ? h`<span class="chip chip--klein chip--gezocht">${t.tegen}</span>` : ''}</span>
+        <span class="fam-stand__balk" aria-hidden="true"><i style="--w:${(f.macht / max).toFixed(3)}"></i></span>
+        <span class="fam-stand__macht"><b>${TX().punten(f.macht)}</b><span class="vh"> ${t.macht}</span></span>
+      </li>`)}</ol>`;
+  }
+
+  // ---------------------------------------------------------------- slag en duel
+  function slagHtml() {
+    const t = TX().fam, d = gd.data;
+    if (!d || !d.jij || !d.jij.familie) return '';
+    const p = d.periode, j = d.jij, nu = OW.nu();
+    const oorlog = nu >= p.oorlogVan;
+    const gespeeld = j.slagen || [];
+    const stippen = [];
+    for (let i = 0; i < d.regels.slagen; i++) {
+      const s = gespeeld[i];
+      const u = !s ? 'open' : s.status === 'klaar' ? (s.punten >= 3 ? 'winst' : s.punten >= 1 ? 'gelijk' : 'verlies') : s.status;
+      stippen.push(h`<li class="fam-slag__stip fam-slag__stip--${u}"><span class="vh">${s ? t.slagGespeeld[u] || '' : ''}</span></li>`);
+    }
+    const slagReden = !oorlog ? h`${t.slagWachtOorlog} ${t.oorlogOver.toLowerCase()} ${OW.tot(p.oorlogVan)}.` : t.slagNogNiet;
+    const rangOk = mijnRang() >= d.regels.stoelRang;
+    const duelReden = j.duelVandaag ? t.duelVandaag : !rangOk ? t.duelEis(rangNaam(d.regels.stoelRang)) : t.duelNogNiet;
+    return h`<div class="fam-acties">
+      <div class="fam-actie">
+        <span class="rij__icoon rij__icoon--gezocht">${ico('vizier')}</span>
+        <div class="krimp"><h3 class="fam-actie__titel">${t.slag}</h3>
+          <p class="kleur-2">${t.slagZin(d.regels.slagen, d.regels.energie)}</p>
+          <div class="fam-slag"><ol class="fam-slag__stippen" role="list">${stippen}</ol><span>${t.slagenOver(j.slagenOver, d.regels.slagen)}</span></div>
+          <button type="button" class="knop" aria-disabled="true" aria-describedby="fam-slag-r">${ico('slot', 'ico ico--s')}${t.slagKnop}</button>
+          <p class="fam-reden" id="fam-slag-r">${slagReden}</p>
+        </div>
+      </div>
+      <div class="fam-actie">
+        <span class="rij__icoon rij__icoon--messing">${ico('kroon')}</span>
+        <div class="krimp"><h3 class="fam-actie__titel">${t.duel}</h3>
+          <p class="kleur-2">${t.duelZin}</p>
+          <button type="button" class="knop" aria-disabled="true" aria-describedby="fam-duel-r">${ico('slot', 'ico ico--s')}${t.duelKnop}</button>
+          <p class="fam-reden" id="fam-duel-r">${duelReden}</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ---------------------------------------------------------------- stoelen en kas
+  function stoelRij(titel, z, rang) {
+    const t = TX().fam;
+    if (!z) {
+      return h`<li class="fam-stoel fam-stoel--vrij"><span class="fam-stoel__beeld">${ico('slot-open')}</span>
+        <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${t.vrij}</b><span class="kleur-3">${t.stoelEis(rangNaam(rang))}</span></span></li>`;
+    }
+    const beschermd = z.beschermdTot && z.beschermdTot > OW.nu();
+    return h`<li class="fam-stoel">
+      ${z.computer ? h`<span class="fam-stoel__beeld fam-stoel__beeld--computer">${ico('gleufhoed')}</span>`
+        : h`<canvas class="fam-stoel__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${z.naam}"></canvas>`}
+      <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${z.naam}</b>
+        ${beschermd ? h`<span class="kleur-3">${t.beschermd} ${OW.tot(z.beschermdTot)}</span>` : ''}</span>
+      ${z.computer ? h`<span class="chip chip--klein">${t.computer}</span>` : ''}
+    </li>`;
+  }
+  function stoelenHtml() {
+    const t = TX().fam, d = gd.data;
+    const f = lidVan() && fam(lidVan());
+    if (!f) return '';
+    const o = f.onderbazen || [];
+    return h`<div class="sectie__kop"><h2 class="kaart__titel">${t.stoelen}</h2></div>
+      <ul class="fam-stoelen" role="list">${stoelRij(t.baas, f.baas, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[0] || null, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[1] || null, d.regels.stoelRang)}</ul>`;
+  }
+  function kasHtml() {
+    const t = TX().fam, d = gd.data;
+    const f = lidVan() && fam(lidVan());
+    const bel = (d && d.jij && d.jij.beloningen) || [];
+    if (!f && !bel.length) return '';
+    return h`<div class="sectie__kop"><h2 class="kaart__titel">${t.kas}</h2>${ico('kluis', 'ico ico--l kleur-messing')}</div>
+      ${f ? h`<p class="fam-kas__bedrag getal">${geld(f.kas)}</p><p class="kaart__sub">${t.kasZin}</p>` : ''}
+      ${bel.length ? h`<h3 class="fam-kas__kop">${t.beloningen}</h3>
+        <ul class="fam-kas__lijst" role="list">${bel.map(b => h`<li><span>${t.beloning[b.soort] || b.soort}<span class="kleur-3"> · ${t.periodeNr(b.periode)}</span></span>
+          <span class="getal kleur-zwart">${OW.geld.tekst(b.bedrag, { soort: 'bezit', teken: true })}</span>
+          <span class="chip chip--klein${b.betaald ? ' chip--geld' : ''}">${b.betaald ? t.betaald : t.komt}</span></li>`)}</ul>` : ''}`;
+  }
+
+  // ---------------------------------------------------------------- alle families
+  function knopVoor(f) {
+    const t = TX().fam, d = gd.data;
+    const j = d.jij, nu = OW.nu();
+    if (j && j.familie === f.id) return h`<span class="chip chip--messing fam-kaart__mijn">${ico('vink')}${t.jouwFamilie}</span>`;
+    if (mijnRang() < f.vanafRang) {
+      return h`<button type="button" class="knop knop--breed" aria-disabled="true">${ico('slot', 'ico ico--s')}${t.teLaag(rangNaam(f.vanafRang))}</button>`;
+    }
+    if (j && j.familie && j.wisselenVanaf > nu) return '';     // één regel boven de lijst zegt tot wanneer
+    if (j && j.familie) return h`<button type="button" class="knop knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.overstappen}</button>`;
+    return h`<button type="button" class="knop knop--hoofd knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.lidWorden}</button>`;
+  }
+  function alleHtml() {
+    const t = TX().fam, d = gd.data;
+    if (!d) return h`<div class="sectie__kop"><h2>${t.alleFamilies}</h2></div><div class="fam-alle">${Array.from({ length: 6 }, () => h`<div class="kaart fam-kaart skelet"></div>`)}</div>`;
+    const lijst = d.families.slice().sort((a, b) => a.vanafRang - b.vanafRang || FAM().familie(a.id).nr - FAM().familie(b.id).nr);
+    const j = d.jij;
+    const vast = j && j.familie && j.wisselenVanaf > OW.nu();
+    return h`<div class="sectie__kop"><h2 id="fam-a">${t.alleFamilies}</h2></div>
+      <p class="kleur-2 fam-zin">${t.alleZin}</p>
+      ${vast ? h`<p class="tipvak fam-vast">${ico('klok')}<span class="tipvak__tekst">${t.wisselVanafZin(datum(j.wisselenVanaf))}</span></p>` : ''}
+      <ul class="fam-alle${j && j.familie ? ' fam-alle--lid' : ''}" role="list">${lijst.map(f => h`<li class="kaart fam-kaart${lidVan() === f.id ? ' is-jij' : ''}${mijnRang() < f.vanafRang ? ' is-dicht' : ''}" data-k="${f.id}">
+        <div class="fam-kaart__kop">${wapen(f.id, 52)}
+          <div class="krimp"><h3 class="fam-kaart__naam">${f.naam}</h3><p class="fam-kaart__sterk">${f.sterk.charAt(0).toUpperCase() + f.sterk.slice(1)}</p></div></div>
+        <div class="fam-kaart__feiten">
+          <span>${ico('ster', 'ico ico--s')}${t.vanaf(rangNaam(f.vanafRang))}</span>
+          <span>${ico('familie', 'ico ico--s')}${t.leden(f.leden)}</span>
+          <span>${ico('stad', 'ico ico--s')}${t.delen[f.deel] || ''}</span>
+        </div>
+        ${knopVoor(f)}
+      </li>`)}</ul>`;
+  }
+
+  function skelet(n) {
+    return h`<div class="stapel stapel--klein">${Array.from({ length: n }, (x, i) => h`<div class="skelet fam-skelet" style="--i:${i}"></div>`)}</div>`;
+  }
+  function foutHtml() {
+    const t = TX();
+    return h`<div class="foutvak" role="alert">${ico('let-op')}<div class="krimp"><p>${t.fout}</p>
+      <button type="button" class="knop knop--klein" data-actie="fam-opnieuw">${t.opnieuw}</button></div></div>`;
+  }
+
+  // ---------------------------------------------------------------- de pagina
+  function geraamte() {
+    return h`<div class="fam">
+      <section class="fam-kop" aria-labelledby="fam-t">
+        <canvas class="fam-kop__beeld" width="1200" height="330" aria-hidden="true" data-eigen></canvas>
+        <canvas class="fam-kop__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
+        <span data-vak="fam-beeld" hidden></span><span data-vak="fam-lidstand" hidden></span>
+        <div class="fam-kop__inhoud" data-vak="fam-kop"></div>
+      </section>
+      <div data-vak="fam-fout"></div>
+      <div class="fam-raster">
+        <div class="kolom">
+          <section class="fam-blok fam-blok--alle" aria-labelledby="fam-a" data-vak="fam-alle"></section>
+          <section class="kaart kaart--ruim fam-periode" aria-labelledby="fam-p" data-vak="fam-periode"></section>
+          <section class="kaart kaart--ruim fam-slagkaart" data-vak="fam-slag"></section>
+        </div>
+        <div class="kolom">
+          <section class="kaart kaart--ruim" data-vak="fam-stoelen"></section>
+          <section class="kaart kaart--ruim fam-kas" data-vak="fam-kas"></section>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  OW.pagina('jij-familie', {
+    pad: '/game/jij/familie', titel: 'Familie',
+    bouw(root, p) {
+      OW.morph(root, geraamte().html);
+      const klaar = () => !!(TX() && FAM());
+      const sleutelData = () => [klaar(), gd.t, !!gd.data];
+      p.vak('fam-kop', () => sleutelData().concat(mijnRang()), () => (klaar() ? kopHtml() : ''));
+      p.vak('fam-fout', () => [!!gd.fout && !gd.data, klaar()], () => (gd.fout && !gd.data && klaar() ? foutHtml() : ''));
+      // zonder familie staat de keuze bovenaan, met familie onderaan (alleen de volgorde wisselt, in css)
+      const raster = root.querySelector('.fam-raster');
+      p.vak('fam-lidstand', () => !!lidVan(), () => { raster.classList.toggle('is-lid', !!lidVan()); return ''; });
+      p.vak('fam-periode', () => {
+        const d = gd.data;
+        return sleutelData().concat(d ? OW.nu() >= d.periode.oorlogVan : false, d ? d.periode.nr : 0);
+      }, () => (klaar() ? periodeHtml() : ''));
+      p.vak('fam-slag', () => sleutelData().concat(mijnRang(), gd.data ? OW.nu() >= gd.data.periode.oorlogVan : false),
+        () => (klaar() ? slagHtml() : ''));
+      p.vak('fam-stoelen', () => sleutelData(), () => {
+        if (!klaar()) return '';
+        portrettenStraks(root);
+        return stoelenHtml();
+      });
+      p.vak('fam-kas', () => sleutelData(), () => (klaar() ? kasHtml() : ''));
+      p.vak('fam-alle', () => sleutelData().concat(mijnRang()), () => (klaar() ? alleHtml() : ''));
+
+      // sfeerbeeld: grachtengevels (uit Start) met een zweem van je familie, en je personage ernaast
+      const beeld = root.querySelector('.fam-kop__beeld');
+      const pop = root.querySelector('.fam-kop__pop');
+      p.vak('fam-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', lidVan() || ''], () => {
+        if (OW.straatbeeld) OW.straatbeeld.teken(beeld, { zaad: 53 });
+        const f = lidVan();
+        const k = WAPEN[f] || null;
+        const kop = root.querySelector('.fam-kop');
+        if (kop) kop.style.setProperty('--fam-kleur', k ? k[1] : 'transparent');
+        if (f && OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 });
+        else pop.hidden = true;
+        return '';
+      });
+      haal().catch(() => {});
+    }
+  });
+
+  // ---------------------------------------------------------------- acties
+  OW.actie('fam-opnieuw', () => haal());
+  async function kies(id) {
+    const t = TX().fam;
+    const a = await OW.api.post('/api/familie/kies', { familie: id });
+    await haal().catch(() => {});
+    const f = fam(id);
+    if (a && !a.al) OW.meld({ soort: 'winst', titel: t.welkom(f ? f.naam : ''), ico: 'familie' });
+    w.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  OW.actie('fam-kies', async (arg, el) => {
+    const t = TX().fam;
+    const id = String(arg || '');
+    const f = fam(id);
+    if (!f) return;
+    if (lidVan()) {
+      OW.venster({
+        titel: t.overstappenVraag(f.naam), uitleg: t.overstappenUitleg, vorm: 'midden', opener: el, veilig: 0,
+        knoppen: [{ tekst: 'Annuleren', soort: 'stil' }, { tekst: t.overstappen, soort: 'hoofd', actie: 'fam-kies-ja', arg: id }]
+      });
+      return;
+    }
+    await kies(id);
+  });
+  OW.actie('fam-kies-ja', arg => kies(String(arg || '')));
+  OW.actie('fam-weg', (arg, el) => {
+    const t = TX().fam, f = fam(lidVan());
+    if (!f) return;
+    OW.venster({
+      titel: t.weggaanVraag(f.naam), uitleg: t.weggaanUitleg, vorm: 'midden', opener: el, veilig: 0,
+      knoppen: [{ tekst: 'Annuleren', soort: 'stil' }, { tekst: t.weggaanJa, soort: 'gevaar', actie: 'fam-weg-ja' }]
+    });
+  });
+  OW.actie('fam-weg-ja', async () => {
+    const t = TX().fam, f = fam(lidVan());
+    await OW.api.post('/api/familie/verlaat', {});
+    await haal().catch(() => {});
+    OW.meld({ soort: 'info', titel: t.weggegaan(f ? f.naam : ''), ico: 'familie' });
+  });
+})(globalThis);

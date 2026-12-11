@@ -424,7 +424,7 @@ test('dividend als geld naar de bank na 20% bronheffing, één keer per dag; spl
   klok = wissel + 5 * MIN;
   const t = await tik();
   assert.ok(t.dividend >= 1);
-  const div = await db.q("SELECT bedrag, ref FROM grootboek WHERE account_id = ? AND soort = 'rente'", [id]);
+  const div = await db.q("SELECT bedrag, ref FROM grootboek WHERE account_id = ? AND soort = 'dividend'", [id]);
   assert.equal(div.length, 1);
   assert.equal(div[0].ref, 'div:' + TIJD.dag(wissel));
   const waarde = Number(markt.waardeCent(markt.e8(r.json.handel.aantal), markt.p4((await db.q(
@@ -432,7 +432,7 @@ test('dividend als geld naar de bank na 20% bronheffing, één keer per dag; spl
   assert.equal(Number(div[0].bedrag), Math.floor(waarde * 0.001 * 0.8));
   // nog een keer dezelfde dag uitkeren doet niets
   await markt.keerDividendUit(db, { dag: TIJD.dag(wissel), prijzen: { OBL: 100 } }, klok);
-  assert.equal((await db.q("SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ? AND soort = 'rente'", [id]))[0].n, 1);
+  assert.equal((await db.q("SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ? AND soort = 'dividend'", [id]))[0].n, 1);
 
   // splitsing: zet CDT net onder 10× de start; de volgende tik splitst 10:1 (stukken × 10, prijs ÷ 10)
   const koop = await handel(id, { fonds: 'CDT', kant: 'koop', bedrag: 500000, prijs_gezien: (await prijsNu(id)).CDT });

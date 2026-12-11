@@ -40,6 +40,9 @@
       const weg = el.closest('[data-groep="casino"]') || el;
       weg.remove();
     }
+    // de tabbalk heeft vijf vaste kolommen: met vier plekken verdelen we ze opnieuw
+    const tb = document.getElementById('tabbalk');
+    if (tb) tb.style.gridTemplateColumns = 'repeat(' + Math.max(1, tb.children.length) + ',minmax(0,1fr))';
   }
   const vorigeVervers = OW.ververs;
   OW.ververs = function () {
@@ -174,9 +177,9 @@
   function info(id) { return C.data.SPELLEN.find(s => s.id === id); }
   function speelbaar(id) { return C.heeftModule(id); }
   function volHtml(v) {
-    if (!v) return h`<span class="vol" aria-label="schommeling kies je zelf"><i class="aan"></i><i class="half"></i><i class="half"></i></span>`;
+    if (!v) return h`<span class="cvol" aria-label="schommeling kies je zelf"><i class="aan"></i><i class="half"></i><i class="half"></i></span>`;
     const woord = ['', 'laag', 'middel', 'hoog'][v];
-    return h`<span class="vol" role="img" aria-label="schommeling ${woord}">${[1, 2, 3].map(i => h`<i class="${i <= v ? 'aan' : ''}"></i>`)}</span>`;
+    return h`<span class="cvol" role="img" aria-label="schommeling ${woord}">${[1, 2, 3].map(i => h`<i class="${i <= v ? 'aan' : ''}"></i>`)}</span>`;
   }
 
   // Jouw spellen: eerst wat nog loopt, dan favorieten, dan laatst gespeeld; aangevuld met wat te spelen is
@@ -265,8 +268,9 @@
   function lobbyHtml() {
     const zichtbaar = IDS.filter(id => filter === 'alles' || info(id).groep === filter);
     return h`<div class="lobby">
-      <div class="lobby__regel"><p class="spelgeld">${ico('info', 'ico ico--s')}<span>${REGEL}</span></p>
-        <button type="button" class="knop knop--stil knop--icoon lobby__meer" data-lobby-meer aria-haspopup="dialog">${ico('menu')}<span class="vh">Meer: kaart, grenzen en pauze</span></button></div>
+      <header class="lobby__sfeer"><img class="lobby__sfeerbeeld" src="${C.covers.url('sfeer')}" alt="" width="1600" height="400">
+        <div class="lobby__titel"><h1 tabindex="-1">Casino Royaal</h1><p class="spelgeld">${REGEL}</p></div>
+        <button type="button" class="lobby__meer" data-lobby-meer aria-haspopup="dialog">${ico('menu')}<span class="vh">Meer: kaart, grenzen en pauze</span></button></header>
       <div class="lobby__hoofd">
         <div class="lobby__links">
           ${strookHtml()}

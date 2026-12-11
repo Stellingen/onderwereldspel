@@ -70,9 +70,8 @@ module.exports = function marktRoutes(app, ctx) {
     const r = await rijen(ctx.db, 'SELECT id FROM markt_fonds WHERE id = ?', [fonds]);
     if (!r.length) throw new SpelFout(404, 'onbekend', 'Dit product ken ik niet.');
     const res_ = String(req.query.res || '1m');
-    const a = await rijen(ctx.db, 'SELECT tier FROM accounts WHERE id = ?', [id]);
     const nu = klok();
-    const van = nu - markt.terugkijkenMs(a.length ? Number(a[0].tier) : 0);
+    const van = nu - markt.terugkijkenMs(await require('../lib/lid').tier(ctx.db, id, nu));
     res.set('Cache-Control', 'no-store').json({ nu, fonds, res: res_, van, punten: await markt.koersen(ctx.db, fonds, res_, van, nu) });
   }));
 

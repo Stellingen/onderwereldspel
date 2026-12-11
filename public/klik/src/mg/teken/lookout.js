@@ -140,13 +140,25 @@
           } else if (p.soort === 'deur') {
             blok(g, p.x + 22, p.y + 24, p.b - 44, p.h - 24, KOZIJN);
             g.fillStyle = BINNEN; g.fillRect(q.x, q.y, q.b, q.h);
+            // gang: achterwand, vloer en een lamp aan het plafond
+            g.fillStyle = '#122027'; g.fillRect(q.x + 18, q.y + 16, q.b - 36, q.h - 50);
+            g.fillStyle = '#16262e'; g.beginPath(); g.moveTo(q.x, q.y + q.h); g.lineTo(q.x + 18, q.y + q.h - 34); g.lineTo(q.x + q.b - 18, q.y + q.h - 34); g.lineTo(q.x + q.b, q.y + q.h); g.fill();
+            g.fillStyle = '#3a2c12'; g.fillRect(q.x + q.b / 2 - 10, q.y + 16, 20, 5);
+            g.fillStyle = 'rgba(233,185,73,0.10)'; g.beginPath(); g.moveTo(q.x + q.b / 2 - 8, q.y + 21); g.lineTo(q.x + q.b / 2 + 8, q.y + 21); g.lineTo(q.x + q.b - 20, q.y + q.h - 34); g.lineTo(q.x + 20, q.y + q.h - 34); g.fill();
             g.fillStyle = K.gracht; g.fillRect(q.x, q.y, 22, q.h);                    // de deur staat open
             g.fillStyle = K.grachtLicht; g.fillRect(q.x, q.y, 3, q.h);
             g.fillStyle = K.lijnSterk; g.fillRect(p.x + 14, p.y + p.h - 6, p.b - 28, 6);  // stoepje
           } else {
             // steeg: een donkere gang tussen twee gevels, met een container
             g.fillStyle = BINNEN; g.fillRect(q.x, q.y, q.b, q.h);
-            g.fillStyle = '#0d181d'; g.beginPath(); g.moveTo(q.x, q.y + q.h); g.lineTo(q.x + 30, q.y + q.h - 60); g.lineTo(q.x + q.b - 30, q.y + q.h - 60); g.lineTo(q.x + q.b, q.y + q.h); g.fill();
+            // in de diepte: een lichte strook aan het eind, zijmuren in perspectief, natte straat
+            g.fillStyle = '#1b2d35'; g.fillRect(q.x + 34, q.y + 20, q.b - 68, q.h - 80);
+            g.fillStyle = '#2b4a55'; g.fillRect(q.x + 34, q.y + 20, q.b - 68, 4);
+            g.fillStyle = '#20150f'; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x + 34, q.y + 20); g.lineTo(q.x + 34, q.y + q.h - 60); g.lineTo(q.x, q.y + q.h); g.fill();
+            g.fillStyle = '#170f0b'; g.beginPath(); g.moveTo(q.x + q.b, q.y); g.lineTo(q.x + q.b - 34, q.y + 20); g.lineTo(q.x + q.b - 34, q.y + q.h - 60); g.lineTo(q.x + q.b, q.y + q.h); g.fill();
+            g.fillStyle = '#2a1c17'; for (let j = 1; j < 8; j++) { const yy = q.y + j * (q.h / 8); g.fillRect(q.x + 2, yy, 26, 2); g.fillRect(q.x + q.b - 28, yy, 26, 2); }
+            g.fillStyle = '#0f1c22'; g.beginPath(); g.moveTo(q.x, q.y + q.h); g.lineTo(q.x + 34, q.y + q.h - 60); g.lineTo(q.x + q.b - 34, q.y + q.h - 60); g.lineTo(q.x + q.b, q.y + q.h); g.fill();
+            g.fillStyle = '#2b4a55'; g.fillRect(q.x + 52, q.y + q.h - 40, 26, 2); g.fillRect(q.x + 40, q.y + q.h - 22, 40, 2);   // plas met licht
             g.fillStyle = STEEN[1]; g.fillRect(q.x - 8, q.y, 8, q.h); g.fillRect(q.x + q.b, q.y, 8, q.h);
             blok(g, q.x + q.b - 58, q.y + q.h - 46, 50, 40, [K.gracht, '#235344', '#173a2f', K.grachtLicht]);
           }
@@ -169,7 +181,7 @@
         g.fillStyle = K.diep; g.fillRect(343, 470, 3, 142);
         g.fillStyle = K.messingLicht; g.fillRect(326, 462, 26, 10);
         // wat je doet, in één zin op de stoep
-        tekst(g, 'Iemand te zien? Kies die plek', 226, 590, 15, K.tekst);
+        tekst(g, 'Iemand te zien? Kies die plek', 136, 590, 15, K.tekst);
         // balk bovenaan: werk van je ploeg (de vulling per beeld)
         g.fillStyle = K.vlak2; rr(g, 12, 16, 336, 30, 8); g.fill();
         tekst(g, 'Je ploeg werkt', 24, 31, 14, K.tekst2, 'left');
@@ -236,9 +248,9 @@
       // jij op de stoep; kort na een keuze een lijn van jou naar de gekozen plek
       if (vers && vers.gekozen != null && t - vers.t < 300) {
         const p = V.plekken[vers.gekozen];
-        g.strokeStyle = K.messingLicht; g.lineWidth = 2; g.beginPath(); g.moveTo(96, 560); g.lineTo(p.x + p.b / 2, p.y + p.h / 2); g.stroke();
+        g.strokeStyle = K.messingLicht; g.lineWidth = 2; g.beginPath(); g.moveTo(292, 572); g.lineTo(p.x + p.b / 2, p.y + p.h / 2); g.stroke();
       }
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 70, 708, 176);
+      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 300, 712, 168, { spiegel: true });
     },
 
     hud(spel) {

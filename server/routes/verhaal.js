@@ -9,7 +9,6 @@
 //   de oude /api-adressen         server/verhaal/compat.js (punt 5)
 //   POST /api/verhaal/sleutel     met sessiecookie: nieuwe verhaalsleutel {token} (punt 6)
 //   GET  /verhaal/start           kleine pagina (strikte CSP, nonce) die de sleutel in localStorage.ow_token zet (punt 6)
-//   GET  /?login=1                302 naar /verhaal/start of naar /inloggen?terug=/verhaal/start (punt 7; tot M5-02 hier)
 //   GET  /manifest.webmanifest    het manifest dat verhaal.html laadt, met de merknaam zoals de oude server
 
 const fs = require('fs');
@@ -136,13 +135,7 @@ module.exports = function verhaal(app, ctx) {
     }).send(startPagina(nonce));
   }));
 
-  // punt 7: het verhaal stuurt bij een ontbrekende of verlopen sleutel naar /?login=1 (tot M5-02 hier)
-  app.get('/', asyncR(async (req, res, next) => {
-    if (req.query.login !== '1') return next();
-    const acc = ctx.db ? await compat.spelSessie(ctx, req) : null;
-    res.set('Cache-Control', 'no-store');
-    res.redirect(302, acc && acc.status === 'actief' ? '/verhaal/start' : '/inloggen?terug=/verhaal/start');
-  }));
+  // punt 7 (/?login=1) staat sinds de integratie alleen nog in routes/site.js (M5-02)
 
   // het manifest dat verhaal.html laadt; merknaam zoals de oude server.js
   if (fs.existsSync(MANIFEST)) {
@@ -155,7 +148,7 @@ module.exports = function verhaal(app, ctx) {
   }
 };
 
-// vóór de andere routes: /game (fetch) en /?login=1 moeten hier eerst langs; de rest gaat met next() door
+// vóór de andere routes: /game (fetch) moet hier eerst langs; de rest gaat met next() door
 module.exports.volgorde = 20;
 module.exports.vulVerhaal = vulVerhaal;
 module.exports.leesMerk = leesMerk;

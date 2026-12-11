@@ -61,7 +61,14 @@ export class GB {
     this.Nn[i3] = nx; this.Nn[i3 + 1] = ny; this.Nn[i3 + 2] = nz;
     // uv in wereldmaten na de matrix, zodat gespiegelde en verschoven panden naadloos doorlopen
     if (t) { this.U[i2] = t[0]; this.U[i2 + 1] = t[1]; }
-    else { this.U[i2] = (Math.abs(nx) > .5 ? pz : px) / this.S; this.U[i2 + 1] = (Math.abs(ny) > .5 ? pz : py) / this.S; }
+    else {
+      // vlak op de dominante as (E2b): vloer xz, wand langs x (pz, py) of langs z (px, py). Een dakvlak van 45° kiest de wand,
+      // zodat de pannenrijen evenwijdig aan de nok lopen (vroeger u = v op schuine vlakken: diagonale strepen en moiré)
+      const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+      if (ay > ax + .02 && ay > az + .02) { this.U[i2] = px / this.S; this.U[i2 + 1] = pz / this.S; }
+      else if (ax >= az) { this.U[i2] = pz / this.S; this.U[i2 + 1] = py / this.S; }
+      else { this.U[i2] = px / this.S; this.U[i2 + 1] = py / this.S; }
+    }
     this.C[i3] = c.r; this.C[i3 + 1] = c.g; this.C[i3 + 2] = c.b;
     this.L[i] = this._laag; this.K[i] = this._masker;
     return i;

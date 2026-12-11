@@ -16,7 +16,7 @@
 // de nachttaak van M2-04, die bijwerken() kan aanroepen). Een deposito keert uit op eind_op van de server; niets wat de
 // browser stuurt, maakt dat eerder. Elke POST loopt door lib/opdracht.js: zelfde sleutel = één boeking.
 //
-// De getallen staan in BANK hieronder (FEITEN §4 noemt 01 §9 als bron; er was nog geen bestand in gedeeld/regels voor).
+// De getallen staan in gedeeld/regels/bank.js (BANK; FEITEN §4, bron 01 §9).
 // Rendement per dag: sparen 0,10% < deposito 0,20% tot 0,35% < leenrente 0,70% (bank) en 2% (woekeraar). Rente krijgt
 // 20% bronheffing (01 §9.10). Lenen kost per begonnen dag rente, ook de eerste: lenen om te sparen kost altijd geld.
 // Plafonds zijn gelijk voor iedereen (besluit C); leden hebben alleen meer depositoplekken en automatisch verlengen.
@@ -28,6 +28,7 @@ const TIJD = require('../../gedeeld/tijd');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
+const lid = require('../lib/lid');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -36,26 +37,7 @@ const json = express.json({ limit: '4kb' });
 const DAG = 864e5;
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 
-const BANK = Object.freeze({
-  BRONHEFFING: 0.20,
-  SPAAR: Object.freeze({ rente: 0.001, plafondI: 10, vanafRang: 2 }),
-  DEPOSITO: Object.freeze({
-    looptijden: Object.freeze({ 1: 20, 3: 75, 7: 210, 14: 490 }),   // rente totaal in 1/10.000
-    min: 100000,                                                       // € 1.000
-    plafondI: 15, boete: 0.01, vanafRang: 3
-  }),
-  LENING: Object.freeze({
-    bank: Object.freeze({ vanafRang: 11, rente: 0.007, dagen: 14, laat: 0.005, verkoopNaDagen: 3, verkoopTegen: 0.8,
-      deel: 0.4, onderpandDeel: 0.6, munt: 'bank', in: 'lening_in', uit: 'lening_aflos' }),
-    woeker: Object.freeze({ vanafRang: 4, rente: 0.02, dagen: 7, maxI: 3, knokHp: 40, knokFactor: 1.5, blokDagen: 7,
-      munt: 'zwart', in: 'woeker_in', uit: 'woeker_aflos' })
-  }),
-  KLUIS: Object.freeze({
-    vanafRang: 1,
-    ruimte: Object.freeze([0, 1000000, 10000000, 100000000, 1000000000, 5000000000]),   // € 10.000 tot € 50 mln
-    kosten: Object.freeze([0, 200000, 2500000, 30000000, 350000000, 2000000000])        // € 2.000 tot € 20 mln (wit)
-  })
-});
+const BANK = require('../../gedeeld/regels/bank');   // de getallen (FEITEN §4)
 
 function stuurFout(res, e) {
   res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
@@ -83,10 +65,8 @@ function leenSchuld(soort, h, dagen) {
   return open;
 }
 
-async function tierVan(c, id) {
-  const r = await rijen(c, 'SELECT tier FROM accounts WHERE id = ?', [id]);
-  return LID.tier(r.length ? Number(r[0].tier) : 0);
-}
+// lidmaatschap uit één plek (lib/lid.js, lid_periode op de klok van de server)
+async function tierVan(c, id, nu) { return lid.tier(c, id, nu); }
 
 async function rekening(c, id, nu) {
   await rijen(c, 'INSERT IGNORE INTO bank_rekening (account_id, spaar, spaar_laagste, spaar_dag, kluis_niveau, bijgewerkt_op) VALUES (?, 0, 0, ?, 0, ?)',
@@ -106,7 +86,7 @@ async function bewaarRekening(c, id, rk, nu) {
  */
 async function bijwerken(o, tier) {
   const id = o.accountId, nu = o.nu;
-  tier = tier || await tierVan(o.c, id);
+  tier = tier || await tierVan(o.c, id, o.nu);
   const gebeurd = [];
   const rk = await rekening(o.c, id, nu);
 
@@ -382,7 +362,7 @@ function bank(app, ctx) {
   app.get('/api/bank', lezen, doe(async (req, res) => {
     const id = speler(req);
     const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: null, herkomst: 'server', route: 'bank/bij', nu: klok() }, async o => {
-      const tier = await tierVan(o.c, id);
+      const tier = await tierVan(o.c, id, o.nu);
       const { rk, gebeurd } = await bijwerken(o, tier);
       return Object.assign({ gebeurd }, await overzicht(o, rk, tier));
     });
@@ -397,7 +377,7 @@ function bank(app, ctx) {
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() }, async o => {
-        const tier = await tierVan(o.c, id);
+        const tier = await tierVan(o.c, id, o.nu);
         const { rk, gebeurd } = await bijwerken(o, tier);
         const wat = await fn(o, b, rk, tier);
         return Object.assign(wat, { gebeurd }, await overzicht(o, rk, tier));

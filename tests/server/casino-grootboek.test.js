@@ -1,7 +1,7 @@
 'use strict';
 // M4-02: geld van het casino. Zwart erin is zwart eruit tot op de cent; een gratis account en een High roller met hetzelfde
 // zaad krijgen dezelfde uitkomsten en verschillen alleen in de limiet; de taak casino-af rondt open rondes af.
-// De 20.000 willekeurige rondes staan in casino-rondes-1 tot en met -10 (elk 2.000, elk eigen database).
+// De 20.000 willekeurige rondes staan in tests/lang/casino-rondes-1 tot en met -10 (elk 2.000, elk eigen database; test:alles).
 // Eigen app op poort 3341 met een eigen database. Toeval van de test: proefBron (vast zaad), het casino zelf: crypto.
 
 const test = require('node:test');

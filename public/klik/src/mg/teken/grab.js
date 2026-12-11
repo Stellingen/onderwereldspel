@@ -22,6 +22,7 @@
   const JIJ_X = 84, HIJ_X = 268, LENGTE = 224;
   const TAS = { x: 186, y: VLOER - 86 };          // de tas op de stoel naast hem
   const BALK = { x: HIJ_X - 62, y: VLOER - LENGTE - 50, b: 124, h: 12 };
+  const VLUCHT = { x: 30, y: VLOER - 180, b: 200, h: 150 };   // het vak waarin de tas naar jou vliegt
   const ZAAD_DOELWIT = 4207;                       // vast zaad: altijd dezelfde voorbijganger
 
   // ---- beeld: het palet van deze scène (kleurladders: licht, basis, schaduw, diep, omtrek) ----
@@ -95,7 +96,18 @@
     g.fillStyle = STOEP.rand; g.fillRect(0, VLOER, B, 2);
     g.fillStyle = STOEP.voeg;
     for (let x = 0; x < B; x += 48) g.fillRect(x, VLOER + 2, 1, 70);
-    g.fillRect(0, VLOER + 72, B, 1);
+    // stoeprand en straat met een rijstrook, en een fietsenrek als voorgrond
+    const rand = VLOER + 74;
+    g.fillStyle = '#3A4650'; g.fillRect(0, rand, B, 8);
+    g.fillStyle = '#4C5A64'; g.fillRect(0, rand, B, 2);
+    g.fillStyle = '#121A20'; g.fillRect(0, rand + 8, B, H - rand - 8);
+    g.fillStyle = '#C9C2A8'; for (let x = 10; x < B; x += 70) g.fillRect(x, rand + 34, 36, 4);
+    for (const fx of [24, 300]) {
+      g.strokeStyle = '#0A1116'; g.lineWidth = 6;
+      g.beginPath(); g.arc(fx + 22, rand + 4, 18, Math.PI, 0); g.stroke();
+      g.strokeStyle = STOEL.l; g.lineWidth = 4;
+      g.beginPath(); g.arc(fx + 20, rand + 2, 18, Math.PI, 0); g.stroke();
+    }
     // de stoel van de tas (achterkant en zitting); de tas zelf beweegt en komt per beeld
     const sx = TAS.x - 26;
     g.fillStyle = SLAGSCHADUW; g.fillRect(sx + 6, VLOER - 4, 58, 8);
@@ -234,39 +246,42 @@
       const ls = tk.laag('straat').width / B;
       const k = spel.kijk(t, bron);
       const vorige = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;   // uitslag van de vorige ronde
-      const leeftijd = vorige ? t - vorige.t : 0;
-      // alleen tekenen wat beweegt: bij een wissel (of tijdens de vlucht van de tas) het hele doek, tijdens het wegkijken
-      // alleen de balk met het oog (ze liggen op een eigen plaat), en verder niets
-      const sleutel = `${st.fase}|${st.ronde}|${k.fase}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
-      const beweegt = vorige && leeftijd < 460;
-      if (sleutel === vorigeSleutel && !beweegt) {
-        if (k.fase === 'weg' && !vorige) { balk(g, k.deel, R.precies / R.tot, null, null, false); oog(g, false, K.geld); }
-        return;
-      }
-      vorigeSleutel = sleutel;
-      g.drawImage(tk.laag('straat'), 0, 0, B, H);
+      // na de laatste ronde stopt de lus meteen: teken dan de eindstand (tas bij jou) in plaats van het begin van de vlucht
+      const leeftijd = !vorige ? 0 : st.fase === 'klaar' ? 300 : t - vorige.t;
       // tas: ligt op de stoel; na een raak vliegt hij in 240 ms naar jou toe
-      const kleurTas = TASSEN[(st.ronde + (vorige && st.fase !== 'klaar' ? -1 : 0) + TASSEN.length) % TASSEN.length];
+      const kleurTas = TASSEN[(st.ronde + (vorige ? -1 : 0) + TASSEN.length) % TASSEN.length];
       let tx = TAS.x, ty = TAS.y, tasZien = true;
+      const vlucht = vorige && goed(vorige.soort) && leeftijd < 260;
       if (vorige && goed(vorige.soort)) {
         const f = Math.min(1, leeftijd / 240);
         tx = TAS.x + (JIJ_X + 22 - TAS.x) * f; ty = TAS.y - Math.sin(f * Math.PI) * 50 + (VLOER - 110 - TAS.y) * f;
         if (leeftijd > 420 && st.fase !== 'klaar') tasZien = false;
       }
-      // zijn blik en houding
+      // zijn blik en houding, en die van jou
       let wegKijk = k.fase === 'weg';
-      if (vorige) wegKijk = goed(vorige.soort) || vorige.soort === 'laat' ? leeftijd < 260 && vorige.soort !== 'laat' : false;
+      if (vorige) wegKijk = goed(vorige.soort) && (leeftijd < 260 || st.fase === 'klaar');
       const gezien = vorige && !goed(vorige.soort);
+      const naamJij = gezien ? 'staan:0' : vlucht ? 'lopen:1' : 'zij:0';
+      // alleen tekenen wat beweegt: bij een wissel het hele doek; tijdens de vlucht van de tas alleen het vak van de tas en
+      // jou; tijdens het wegkijken alleen de balk met het oog (ze liggen op een eigen plaat); verder niets
+      const sleutel = `${st.fase}|${st.ronde}|${k.fase}|${l ? l.id + l.soort : ''}|${wegKijk}|${naamJij}|${tasZien}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      if (sleutel === vorigeSleutel) {
+        if (vlucht) {
+          g.save(); g.beginPath(); g.rect(VLUCHT.x, VLUCHT.y, VLUCHT.b, VLUCHT.h); g.clip();
+          g.drawImage(tk.laag('straat'), VLUCHT.x * ls, VLUCHT.y * ls, VLUCHT.b * ls, VLUCHT.h * ls, VLUCHT.x, VLUCHT.y, VLUCHT.b, VLUCHT.h);
+          if (tk.persoon) tk.persoon.teken(g, naamJij, JIJ_X, VLOER + 2, LENGTE);
+          tas(g, Math.round(tx), Math.round(ty), kleurTas, 1);
+          g.restore();
+        } else if (k.fase === 'weg' && !vorige) { balk(g, k.deel, R.precies / R.tot, null, null, false); oog(g, false, K.geld); }
+        return;
+      }
+      vorigeSleutel = sleutel;
+      g.drawImage(tk.laag('straat'), 0, 0, B, H);
       if (st.fase === 'ronde' || vorige) blik(g, !wegKijk, wegKijk ? K.geld : K.gezocht, gezien ? 0.26 : 0.16);
       tekenHij(g, gezien ? 'staan:0' : 'zij:0', !wegKijk);
       if (tasZien) tas(g, Math.round(tx), Math.round(ty), kleurTas, 1);
       // jij
-      if (tk.persoon) {
-        let naam = 'zij:0';
-        if (gezien) naam = 'staan:0';
-        else if (vorige && goed(vorige.soort) && leeftijd < 260) naam = 'lopen:1';
-        tk.persoon.teken(g, naam, JIJ_X, VLOER + 2, LENGTE);
-      }
+      if (tk.persoon) tk.persoon.teken(g, naamJij, JIJ_X, VLOER + 2, LENGTE);
       if (gezien) g.drawImage(tk.laag('gezien'), 0, (VLOER - LENGTE - 60) * ls, B * ls, 60 * ls, 0, VLOER - LENGTE - 60, B, 60);
       // oog en balk boven zijn hoofd
       if (st.fase === 'ronde' || vorige) {

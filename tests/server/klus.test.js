@@ -471,3 +471,54 @@ test('de dobbelsteen van de server: crypto, gelijkmatig in [0, 1)', () => {
   assert.equal(klus.vakSterren(250), 5);
   assert.equal(GRENS.KLUS_WEGLOPEN_S, 0.2);
 });
+
+test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven meteen als weggelopen; dubbel is één uitslag', async () => {
+  const k = MIS.klus('bedelen');
+  // overslaan in het spel: zoals snel doen, zonder s; energie maar één keer eraf
+  const id = await account({ klussen: 10 });
+  const a = await start(id, 'bedelen');
+  assert.equal(a.status, 200);
+  klok += 3 * S;
+  const sleutel = ulid();
+  const o = await vraag('/api/klus/stop', { id, body: { ticket: a.json.ticket, keuze: 'overslaan', opdracht: sleutel } });
+  assert.equal(o.status, 200);
+  assert.equal(o.json.uitslag.telt, 'overgeslagen');
+  assert.equal(o.json.uitslag.overslaan, true);
+  assert.equal(o.json.uitslag.s, null);
+  assert.equal(o.json.uitslag.kans, k.kans - 6);
+  assert.equal(o.json.bronnen.energie, 180 - k.en, 'energie alleen bij de start');
+  assert.equal((await ticket(a.json.ticket)).status, 'klaar');
+  assert.equal(await openTickets(id), 0);
+  // zelfde sleutel: zelfde antwoord; nieuwe sleutel: de bewaarde uitslag, niets nieuws
+  const o2 = await vraag('/api/klus/stop', { id, body: { ticket: a.json.ticket, keuze: 'overslaan', opdracht: sleutel } });
+  assert.deepEqual(o2.json.uitslag, o.json.uitslag);
+  const o3 = await vraag('/api/klus/stop', { id, body: { ticket: a.json.ticket, keuze: 'opgeven', opdracht: ulid() } });
+  assert.equal(o3.json.al, true);
+  assert.deepEqual(o3.json.uitslag, o.json.uitslag);
+  assert.equal((await regels(id, 'klus_xp')).length, 1);
+  assert.ok((await tegoed.afstem(db, id)).ok);
+
+  // opgeven: s = 0,2 (Slordig), ticket klaar, geen wachten op tickets-af
+  const b = await account({ klussen: 10 });
+  const c = await start(b, 'bedelen');
+  const g = await vraag('/api/klus/stop', { id: b, body: { ticket: c.json.ticket, keuze: 'opgeven', opdracht: ulid() } });
+  assert.equal(g.status, 200);
+  assert.equal(g.json.uitslag.telt, 'opgegeven');
+  assert.equal(g.json.uitslag.s, 0.2);
+  assert.equal(g.json.uitslag.oordeel, 'Slordig');
+  assert.equal((await ticket(c.json.ticket)).status, 'klaar');
+
+  // fouten: onbekende keuze, onbekend of andermans ticket
+  const x = await vraag('/api/klus/stop', { id: b, body: { ticket: c.json.ticket, keuze: 'winnen', opdracht: ulid() } });
+  assert.deepEqual([x.status, x.json.code], [400, 'ongeldig']);
+  const y = await vraag('/api/klus/stop', { id: b, body: { ticket: a.json.ticket, keuze: 'opgeven', opdracht: ulid() } });
+  assert.deepEqual([y.status, y.json.code], [404, 'geen_ticket']);
+
+  // een open ticket van een andere soort: een klusstart zegt 409 ander_ticket (geen 500)
+  const h = await account({ klussen: 10 });
+  await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, zaad, start_op, status)
+    VALUES (?, ?, 'huurmoord', 'test', 'klik', 'talk', 1, ?, 'open')`, [klus.maakUlid(klok), h, new Date(klok)]);
+  const z = await start(h, 'bedelen');
+  assert.deepEqual([z.status, z.json.code], [409, 'ander_ticket']);
+  assert.equal((await bron.bekijk(db, h, klok)).energie.w, 180, 'geen energie eraf');
+});

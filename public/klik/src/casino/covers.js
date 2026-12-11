@@ -222,6 +222,35 @@
     }
   };
 
+  // sfeerbeeld boven de lobby: de speelzaal van Casino Royaal bij avond (1600 × 400, onderwerp rechts van het midden)
+  function sfeer() {
+    let ramen = '', lampen = '', bogen = '';
+    for (let i = 0; i < 7; i++) {
+      const x = 40 + i * 230;
+      bogen += `<path d="M${x} 400 V150 Q${x + 95} 40 ${x + 190} 150 V400Z" fill="#2A1219"/><path d="M${x + 20} 400 V160 Q${x + 95} 70 ${x + 170} 160 V400Z" fill="#3B1A22"/>`;
+      ramen += `<path d="M${x + 50} 330 V175 Q${x + 95} 112 ${x + 140} 175 V330Z" fill="#5B2A22"/><path d="M${x + 58} 322 V180 Q${x + 95} 126 ${x + 132} 180 V322Z" fill="#F2A452" fill-opacity=".22"/>`
+        + `<path d="M${x + 95} 130 V322 M${x + 58} 240 H${x + 132}" stroke="#2A1219" stroke-width="5"/>`;
+    }
+    const kroon = (x, s) => {
+      let armen = '';
+      for (let i = -3; i <= 3; i++) armen += `<path d="M${x} ${46 * s} Q${x + i * 20 * s} ${60 * s} ${x + i * 26 * s} ${46 * s}" stroke="${K.goudD}" stroke-width="${3 * s}" fill="none"/><circle cx="${x + i * 26 * s}" cy="${42 * s}" r="${5 * s}" fill="${K.goudL}"/><circle cx="${x + i * 26 * s}" cy="${42 * s}" r="${14 * s}" fill="${K.goudL}" fill-opacity=".14"/>`;
+      return `<path d="M${x} 0 V${40 * s}" stroke="${K.goudD}" stroke-width="${2 * s}"/>${armen}<path d="M${x - 10 * s} ${50 * s} H${x + 10 * s} L${x} ${70 * s}Z" fill="${K.goud}"/>`;
+    };
+    lampen = kroon(330, 1.4) + kroon(1010, 1.8) + kroon(1450, 1.2);
+    // tafel met vilt en een wiel, in perspectief
+    const tafel = `<path d="M560 400 L700 262 H1360 L1520 400Z" fill="${K.houtD}"/><path d="M590 400 L716 272 H1344 L1488 400Z" fill="#0E3B2A"/>`
+      + `<path d="M620 400 L730 286 H1330 L1456 400Z" fill="#17573E"/><path d="M736 292 H1324" stroke="${K.goud}" stroke-opacity=".5" stroke-width="2"/>`
+      + `<ellipse cx="900" cy="338" rx="104" ry="42" fill="${K.schaduw}" fill-opacity=".35" transform="translate(10 8)"/><ellipse cx="900" cy="338" rx="104" ry="42" fill="${K.houtL}"/>`
+      + `<ellipse cx="900" cy="334" rx="88" ry="34" fill="${K.inkt}"/><ellipse cx="900" cy="334" rx="74" ry="28" fill="${K.rood}" stroke="${K.zwart}" stroke-width="10" stroke-dasharray="9 9"/>`
+      + `<ellipse cx="900" cy="332" rx="42" ry="16" fill="${K.houtL}"/><ellipse cx="900" cy="330" rx="12" ry="5" fill="${K.goud}"/>`
+      + fiche(1120, 330, K.rood, K.roodL, K.roodD, 16) + fiche(1150, 318, K.rood, K.roodL, K.roodD, 16) + fiche(1200, 344, '#2C6FB3', '#5AA8F2', '#174578', 16) + fiche(1236, 330, K.zwartL, '#5A6470', K.zwart, 16);
+    return `<defs><linearGradient id="sfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A0A10"/><stop offset="1" stop-color="#3A1820"/></linearGradient>`
+      + `<radialGradient id="sfg" cx=".62" cy=".55" r=".6"><stop offset="0" stop-color="#F2A452" stop-opacity=".28"/><stop offset="1" stop-color="#F2A452" stop-opacity="0"/></radialGradient></defs>`
+      + `<rect width="1600" height="400" fill="url(#sfl)"/>` + bogen + ramen + `<rect width="1600" height="400" fill="url(#sfg)"/>` + lampen
+      + `<path d="M0 360 H1600 V400 H0Z" fill="#12070B"/>` + tafel
+      + `<rect width="1600" height="400" fill="#0A0306" fill-opacity=".18"/>`;
+  }
+
   // vierkante uitsnede rond het onderwerp voor de strook Jouw spellen
   const MINI = { roulette: '78 18 164 164', suikerbaron: '96 34 152 152', visdief: '120 40 140 140', draak: '96 40 128 128', hoogvlieger: '140 40 120 120',
     mijnenveld: '76 20 170 170', kraslot: '80 30 150 150', blackjack: '90 40 140 140', holdem: '60 30 180 180', videopoker: '30 20 200 200',
@@ -231,6 +260,7 @@
   function svg(id, mini) {
     const sleutel = id + (mini ? ':m' : '');
     if (svgs.has(sleutel)) return svgs.get(sleutel);
+    if (id === 'sfeer') { const x = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" width="1600" height="400" preserveAspectRatio="xMidYMid slice">${sfeer()}</svg>`; svgs.set(sleutel, x); return x; }
     const teken = TEKEN[id] || TEKEN.roulette;
     const vb = mini ? MINI[id] || '80 20 160 160' : '0 0 320 200';
     const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${mini ? 72 : 320}" height="${mini ? 72 : 200}"${mini ? ' preserveAspectRatio="xMidYMid slice"' : ''}>${teken()}</svg>`;

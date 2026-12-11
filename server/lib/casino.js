@@ -89,11 +89,7 @@ function ulidTijd(id) {
 }
 
 // tier die nu geldt: tier_tot voorbij is gratis
-function tierNu(acc, nu) {
-  const t = Number(acc.tier) || 0;
-  if (t && acc.tier_tot && ms(acc.tier_tot) < nu) return 'gratis';
-  return LID.tier(t);
-}
+function tierNu(acc, nu) { return require('./lid').uitAccount(acc, nu); }   // de kopie in accounts (lib/lid.js)
 
 function motorNaam(spel) { return MOT.HUIDIG[spel]; }
 function motorVan(spel, versie) { return MOT.motor(spel, versie); }

@@ -32,6 +32,7 @@ const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const belasting = require('../lib/belasting');
 const bron = require('../lib/bron');
+const lid = require('../lib/lid');
 const witwas = require('./witwas');
 const TIJD = require('../../gedeeld/tijd');
 const { SpelFout, rijen, getal } = require('../lib/boek');
@@ -46,11 +47,8 @@ function stuurFout(res, e) {
   res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
 }
 
-async function tierVan(c, id) {
-  const r = await rijen(c, 'SELECT tier FROM accounts WHERE id = ?', [id]);
-  if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
-  return LID.tier(Number(r[0].tier));
-}
+// lidmaatschap uit één plek (lib/lid.js, lid_periode op de klok van de server)
+async function tierVan(c, id, nu) { return lid.tier(c, id, nu); }
 
 function eisRang(rang, nodig) {
   if (rang < nodig) throw new SpelFout(403, 'rang_te_laag', `Dit kan pas vanaf ${RANG.RANGEN[nodig].naam}.`, { rang: nodig });
@@ -388,7 +386,7 @@ function bezit(app, ctx) {
     const nu = klok();
     const t = await tegoed.lees(ctx.db, id);
     const o = { c: ctx.db, accountId: id, nu, tegoed: t || { zwart: 0, kluis: 0, bank: 0, xp: 0, rang: 0 } };
-    stuur(res, await overzicht(o, await tierVan(ctx.db, id)));
+    stuur(res, await overzicht(o, await tierVan(ctx.db, id, nu)));
   }));
 
   // POST-routes: [pad, routenaam voor de opdracht, velden van het verzoek, handler]
@@ -410,7 +408,7 @@ function bezit(app, ctx) {
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() },
-        async o => fn(o, b, await tierVan(o.c, id)));
+        async o => fn(o, b, await tierVan(o.c, id, o.nu)));
       stuur(res, uit.antwoord);
     }));
   }

@@ -75,7 +75,25 @@ async function boek(c, accountId, munt, bedrag, soort, opt = {}) {
     'INSERT INTO grootboek (account_id, t, munt, bedrag, saldo_na, soort, ref, opdracht, herkomst, detail) VALUES (?,?,?,?,?,?,?,?,?,?)',
     [accountId, t, munt, bedrag, na, soort, opt.ref == null ? null : String(opt.ref), opt.opdracht || null, herkomst,
       opt.detail == null ? null : JSON.stringify(opt.detail)]);
+  telBoeking(accountId);
   return { id: Number(uit.insertId), munt, bedrag, saldo: na };
+}
+
+// Haak "bij elke 50e boeking per speler" (02 §6.3): de bewaker kijkt dan buiten de transactie naar die speler. De telling
+// staat in het geheugen van dit proces (een herstart begint opnieuw; de nachtelijke run dekt de rest). server/index.js
+// zet de haak buiten de testmodus: zetHaak(accountId => ...).
+const HAAK_ELKE = 50;
+const HAAK_WACHT_MS = 2000;                  // na de commit van de lopende transactie
+const geteld = new Map();
+let haak = null;
+function zetHaak(fn) { haak = typeof fn === 'function' ? fn : null; geteld.clear(); }
+function telBoeking(accountId) {
+  if (!haak) return;
+  const n = (geteld.get(accountId) || 0) + 1;
+  if (n < HAAK_ELKE) { geteld.set(accountId, n); return; }
+  geteld.delete(accountId);
+  const fn = haak;
+  setTimeout(() => { Promise.resolve().then(() => fn(accountId)).catch(() => { /* de nacht vangt het op */ }); }, HAAK_WACHT_MS).unref();
 }
 
 // Meer boekingen na elkaar in dezelfde transactie; faalt er één, dan faalt de hele transactie.
@@ -85,4 +103,4 @@ async function boekAlles(c, accountId, regels, opt = {}) {
   return uit;
 }
 
-module.exports = { boek, boekAlles, SpelFout, PLAFOND, MUNTEN, getal, rijen };
+module.exports = { boek, boekAlles, SpelFout, PLAFOND, MUNTEN, getal, rijen, zetHaak, HAAK_ELKE };

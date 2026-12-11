@@ -64,7 +64,7 @@
   });
 
   // eerste seizoen: maandag 4 januari 2027, 05:00 Amsterdam (data vooraf bekend; daarvoor tellen de nummers terug)
-  var SEIZOEN_EERSTE = Object.freeze({ j: 2027, m: 1, d: 4 });
+  // seizoensdata: gedeeld/tijd.js (seizoen, SEIZOEN_EERSTE)
   var THEMA = Object.freeze(['Haven', 'Grachten', 'Dom']);
 
   // ---------------------------------------------------------------- hulp
@@ -371,17 +371,11 @@
 
   // ---------------------------------------------------------------- seizoen (8 weken, data vooraf bekend)
 
-  function seizoenBegin0() { return TIJD().opWandklok(SEIZOEN_EERSTE.j, SEIZOEN_EERSTE.m, SEIZOEN_EERSTE.d, TIJD().WISSEL_UUR); }
 
   // seizoen op tijdstip ms: { nr (1 = het eerste; ervoor 0, −1, ...), begin, eind, week (1-8), naam }
   function seizoen(ms) {
-    var wb = TIJD().weekBegin(ms);
-    var weken = Math.round((wb - seizoenBegin0()) / (7 * DAG));          // zomertijd verschuift hooguit een uur
-    var nr = Math.floor(weken / G.SEIZOEN_WEKEN) + 1;
-    var eersteWeek = (nr - 1) * G.SEIZOEN_WEKEN;
-    var b = TIJD().opWandklok(SEIZOEN_EERSTE.j, SEIZOEN_EERSTE.m, SEIZOEN_EERSTE.d + eersteWeek * 7, TIJD().WISSEL_UUR);
-    var e = TIJD().opWandklok(SEIZOEN_EERSTE.j, SEIZOEN_EERSTE.m, SEIZOEN_EERSTE.d + (eersteWeek + G.SEIZOEN_WEKEN) * 7, TIJD().WISSEL_UUR);
-    return { nr: nr, begin: b, eind: e, week: weken - eersteWeek + 1, naam: seizoenNaam(nr, b) };
+    var s = TIJD().seizoen(ms);                                         // één plek: gedeeld/tijd.js
+    return { nr: s.nr, begin: s.begin, eind: s.eind, week: s.week, naam: seizoenNaam(s.nr, s.begin) };
   }
 
   function seizoenNaam(nr, begin) {

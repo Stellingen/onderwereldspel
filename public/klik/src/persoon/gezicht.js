@@ -24,9 +24,10 @@
   // bi/bo: wenkbrauw binnen/buiten (+ omhoog); samen: binnenkoppen naar elkaar; lid: bovenlid open; onder: onderlid omhoog;
   // hoek: mondhoeken [links, rechts]; open: mond open; tanden: 0 geen, 1 boven, 2 op elkaar, 3 boven en onder; breed: mondbreedte.
   const STEMMING = {
-    rustig: { bi: 0, bo: 0, samen: 0, lid: 1, onder: 0, hoek: [0, 0], open: 0, tanden: 0, breed: 1, iris: 1 },
+    // rustig = de standaard: koel en licht zelfvoldaan (stijlbesluit 11 december): oogleden iets zwaar, één mondhoek omhoog
+    rustig: { bi: -0.4, bo: 0.3, samen: 0.2, lid: 0.88, onder: 0.3, hoek: [0.1, 1], open: 0, tanden: 0, breed: 1, iris: 1 },
     blij: { bi: 1.2, bo: 1.4, samen: 0, lid: 0.78, onder: 1.5, hoek: [2.6, 2.6], open: 1.9, tanden: 1, breed: 1.16, iris: 1, wang: 1 },
-    boos: { bi: -3.6, bo: 1, samen: 1.2, lid: 0.66, onder: 0.9, hoek: [-1.5, -1.5], open: 0, tanden: 0, breed: 0.92, iris: 1, dun: 0.55, frons: 1, neus: 0.7 },
+    boos: { bi: -3.8, bo: 1.1, samen: 1.3, lid: 0.64, onder: 1, hoek: [-2, -2], open: 1.1, tanden: 2, breed: 1.02, iris: 1, dun: 0.55, frons: 1.2, neus: 0.8 },
     gespannen: { bi: 3, bo: -0.4, samen: 1, lid: 1.2, onder: 0.4, hoek: [-0.9, -0.9], open: 1.7, tanden: 2, breed: 1.34, iris: 0.92, zweet: 1, frons: 0.6 },
     bang: { bi: 3.8, bo: 2.4, samen: 0.6, lid: 1.42, onder: 0, hoek: [-0.9, -0.9], open: 3.8, tanden: 1, breed: 0.8, iris: 0.8 },
     pijn: { bi: 2.6, bo: -1.4, samen: 1.3, lid: 0.12, onder: 1.7, hoek: [-1.6, 0.6], open: 2.3, tanden: 3, breed: 1.18, iris: 1, frons: 1 },
@@ -53,9 +54,9 @@
   };
   function geo(k, spec) {
     const g = spec.gezicht, ld = spec.lijf.leeftijd, fig = spec.lijf.figuur, v = VORM[g.vorm];
-    const B = k.B + v.B, lang = g.vorm === 'lang' ? 1 : 0;
+    const B = k.B * 1.07 + v.B, lang = g.vorm === 'lang' ? 1 : 0;      // iets breder dan het skelet: cartoon met een groter hoofd
     const G = { B, lang, ld, fig, v, dx: k.draai };
-    G.kinY = 25.6 + lang * 3.6 + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? 1.2 : 0) + (ld >= 3 ? 0.8 : 0);
+    G.kinY = 24.8 + lang * 3.2 + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? 1.2 : 0) + (ld >= 3 ? 0.8 : 0);
     G.oy = 0.5 + lang * 1.4 + (g.vorm === 'rond' ? 0.6 : 0);
     G.oa = { dicht: 5.7, gewoon: 7.3, wijd: 8.9 }[g.oogAfstand];
     G.ny = G.oy + 10.6 + lang * 1.6 + ({ lang: 2.8, stomp: -1.5, haak: 0.6, smal: 0.3 }[g.neus] || 0) + (ld >= 3 ? 0.4 : 0);
@@ -80,7 +81,7 @@
     let jx = B + v.kx + kaak, jy = G.kinY - v.ky;
     if (G.ld >= 3) { jx -= 0.6; jy += 1.6; }
     const hard = v.hard || g.kaak === 'breed' ? (G.ld >= 3 ? 0 : 1) : 0;
-    const helft = [[0, -26], [B * 0.62 + v.slaap * 0.5, -24.5], [B * 0.94 + v.slaap, -17], [B + jb, jby], [wang, 5.5], [jx, jy, hard],
+    const helft = [[0, -26.2], [B * 0.5, -25.4], [B * 0.84 + v.slaap * 0.5, -21.4], [B + 0.1 + v.slaap, -13], [B + jb, jby], [wang, 5.5], [jx, jy, hard],
       [lerp(jx, kinW, 0.55) + 0.4, lerp(jy, G.kinY - 1.8, 0.6)], [kinW, G.kinY - 1.7], [kinW * (g.kin === 'spits' ? 0.4 : 0.55), G.kinY - 0.35]];
     const R = helft.map(([x, y, s]) => [x * (x > 0 ? 1 - G.dx * 0.012 : 1), y, s]);
     const Lh = helft.map(([x, y, s]) => [-x * (1 + G.dx * 0.004), y, s]).reverse();
@@ -158,7 +159,7 @@
     if (stm.bi > 2.5 && mid) inn.push(S(pad(H).M(-4.5, G.by - 5.4).Q(0, G.by - 6.4, 4.5, G.by - 5.4).d, sk.s, 0.7, 0.45));
     huidKenmerken(inn, H, G, g, sk, km, lg);
     const rand = sk.L <= 42 ? 1.9 : 1.4;
-    V.vorm('hoofd', glad(HP(om.P), true), sk, { sx: 5, sy: 1.6, hx: 1.6, hy: 1.4, rw: rand, lod: lg, in: inn });
+    G.huidIn = V.vorm('hoofd', glad(HP(om.P), true), sk, { sx: 5, sy: 1.6, hx: 1.6, hy: 1.4, rw: rand, lod: lg, in: inn }).in;   // haar.js legt hier de schaduw van haar en hoed op de huid
     // donkere huid op kleine maat: het koele randlicht als eigen lijn, anders valt het hoofd weg tegen een donkere achtergrond
     if (laag && sk.L <= 45) V.lijn('hoofd', glad(HP(om.P.slice(1, 7).map(([x, y]) => [x - 0.9, y])), false), sk.r, 1.3, 0.75);
 
@@ -222,7 +223,7 @@
   function ogen(V, H, G, g, sk, stm, lg, km) {
     const laag = lg === 0, mid = lg >= 1, hoog = lg >= 2;
     const ld = G.ld, vf = OOGVORM[g.ogenVorm];
-    const lidM = stm.lid * (ld >= 3 ? 0.9 : 1) * (g.uitstraling === 'koel' && !STEMMING[stm.naam] ? 1 : 1);
+    const lidM = stm.lid * (ld >= 3 ? 0.9 : 1);
     const w0 = 3.55 * (laag ? 1.12 : 1);
     const wimp = g.makeup.wimpers, liner = g.makeup.liner, os = g.makeup.oogschaduw;
     const ok = tonenVlak(g.oog.c);

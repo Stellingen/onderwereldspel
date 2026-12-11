@@ -46,7 +46,7 @@ async function bouw(opties = {}) {
   const ckey = (cx, cz) => `c_${String(cx).padStart(2, '0')}_${String(cz).padStart(2, '0')}`;
   const chunkLijst = []; for (let cz = gebied.cz[0]; cz <= gebied.cz[1]; cz++) for (let cx = gebied.cx[0]; cx <= gebied.cx[1]; cx++) chunkLijst.push([cx, cz]);
   const per = new Map(chunkLijst.map(([cx, cz]) => [ckey(cx, cz), { cx, cz, x0: cx * CH, z0: cz * CH, grond: new GB(4, 8192), water: new GB(4, 1024), lod1: [0, 1, 2, 3].map(() => new GB(4, 2048)),
-    recepten: [[], [], [], []], props: [], lijnen: [], cirkels: [], lampen: [], wegdek: [], brugdek: [], blokTris: [], waterTris: [], deuren: [] }]));
+    recepten: [[], [], [], []], lod0: [0, 1, 2, 3].map(() => ({ opaak: new GB(4, 16384), glas: new GB(4, 4096), stukken: [] })), props: [], lijnen: [], cirkels: [], lampen: [], wegdek: [], brugdek: [], blokTris: [], waterTris: [], deuren: [] }]));
   const vakVan = (c, x, z) => (x - c.x0 >= VAK ? 1 : 0) + (z - c.z0 >= VAK ? 2 : 0);
 
   // ------------------------------------------------------------------ ketens
@@ -282,6 +282,7 @@ async function bouw(opties = {}) {
   const tmp = { opaak: new GB(4, 8192), glas: new GB(4, 2048), proxy: null };
   const rz = zaad(20261210);
   const STIJL = { 'ams-gracht': 0 };
+  const receptVan = dec => ({ b: dec.b, lagen: dec.lagen, diep: dec.diep, bekroning: dec.bekroning, zaad: dec.zaad, luifel: dec.luifel, hoekL: dec.hoekL, hoekR: dec.hoekR });
   for (const blok of bron.blokken) {
     let poly = blok.omtrek.map(p => p.slice()); if (G.oppervlak(poly) < 0) poly.reverse();
     const r = zaad(blok.zaad);
@@ -313,6 +314,8 @@ async function bouw(opties = {}) {
         rec.b = Math.round(chord / 0.0625) * 0.0625; rec.diep = Math.round(diep / 0.125) * 0.125;
         if (s === inB) z.diepBegin = rec.diep;
         z.diepEind = rec.diep;
+        // hoekpand: de zijgevel staat aan de straat om de hoek (de andere zijde begint pas achter dit pand) → ramen
+        rec.hoekL = s === inB && inB === 0 && zijden.length > 1; rec.hoekR = s + w >= eind - 1e-6 && inE === 0 && zijden.length > 1;
         const [cx, cz] = chunkVan(mid[0], mid[1]);
         const ry = Math.atan2(d[1], d[0]);
         // via het 32-bytes recept heen en terug, zodat alles uit dezelfde getallen komt als de worker straks
@@ -324,7 +327,7 @@ async function bouw(opties = {}) {
         if (!blokIn && !inGebied(cx, cz)) { pandInfo.push({ dec, buiten: true, cx, cz, hoogte: 3.75 + (dec.lagen - 1) * 3 + 3, kleur: null }); continue; }
         const m = F.pandMatrix(THREE, dec);
         tmp.opaak.leeg(); tmp.glas.leeg();
-        const info = pand(tmp, m, { b: dec.b, lagen: dec.lagen, diep: dec.diep, bekroning: dec.bekroning, zaad: dec.zaad, luifel: dec.luifel }, AMS);
+        const info = pand(tmp, m, receptVan(dec), AMS);
         pandInfo.push({ dec, info, cx, cz, m: m.clone(), buiten: !inGebied(cx, cz), blok: blok.id });
       }
       klaar.add(zi);
@@ -435,6 +438,11 @@ async function bouw(opties = {}) {
     const c = per.get(ckey(p.cx, p.cz)); if (!c) continue;
     const mid = [p.dec.x + Math.cos(p.dec.ry) * p.dec.b / 2, p.dec.z + Math.sin(p.dec.ry) * p.dec.b / 2], vak = vakVan(c, mid[0], mid[1]);
     c.recepten[vak].push(p.dec); pandenTel++;
+    // plan B (E2b): de LOD0-geometrie van het pand hier al bouwen; de worker hoeft alleen nog uit te pakken. Per vak in stukken
+    // van hooguit ±12 k vertices, zodat één upload op de hoofdthread klein blijft (eigen werk per beeld ≤ 50 ms).
+    const L0 = c.lod0[vak];
+    if (L0.opaak.nV > 12000) { L0.stukken.push({ opaak: L0.opaak, glas: L0.glas }); L0.opaak = new GB(4, 16384); L0.glas = new GB(4, 4096); }
+    pand({ opaak: L0.opaak, glas: L0.glas, proxy: null }, p.m, receptVan(p.dec), AMS);
     lod1(c.lod1[vak], p.m, { ...p.info, b: p.dec.b, diep: p.dec.diep });
     const B = [p.dec.x + Math.cos(p.dec.ry) * p.dec.b, p.dec.z + Math.sin(p.dec.ry) * p.dec.b];
     // geen eigen botslijn per gevel: de blokrand is de lijn (een koorde langs een boog laat anders splinters van stoep
@@ -591,6 +599,8 @@ async function bouw(opties = {}) {
   // ------------------------------------------------------------------ bestanden
   const stats = { panden: pandenTel, props: props.length, chunks: {}, ms: 0 };
   const uitvoer = [];   // { pad, bytes(gzip) }
+  // ingepakt formaat (formaat.js pak): scheelt ±80% na gzip; meshes met meer dan 65.535 vertices blijven gewoon
+  const pk = m => m.buffers[6] instanceof Uint32Array ? m : F.pak(m);
   const gz = u8 => zlib.gzipSync(Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength), { level: 9 });
   for (const c of per.values()) {
     const k = ckey(c.cx, c.cz), md = [c.x0 + 64, 0, c.z0 + 64], vakMid = v => [c.x0 + 32 + (v & 1) * 64, 0, c.z0 + 32 + (v >> 1) * 64];
@@ -598,14 +608,19 @@ async function bouw(opties = {}) {
     const bn = F.maakBundel();
     const vakken = c.recepten.map((lijst, v) => { const dv = new DataView(new ArrayBuffer(lijst.length * 32)); lijst.forEach((r, i) => F.schrijfRecept(dv, i * 32, r, [md[0], md[2]])); return { vak: v, n: lijst.length, recepten: bn.buf(new Uint8Array(dv.buffer)), midden: vakMid(v) }; });
     const pdv = new DataView(new ArrayBuffer(c.props.length * 12)); c.props.forEach((p, i) => F.schrijfInstance(pdv, i * 12, { ...p, soort: SOORTEN.indexOf(p.soort) }, [md[0], md[2]]));
-    const nKop = { v: 2, soort: 'n', cx: c.cx, cz: c.cz, kader: [c.x0, c.z0, c.x0 + CH, c.z0 + CH], midden: md, vakken, props: { off: bn.buf(new Uint8Array(pdv.buffer)), n: c.props.length } };
+    const delen = [];
+    for (let v = 0; v < 4; v++) {
+      const L0 = c.lod0[v];
+      for (const st of [...L0.stukken, { opaak: L0.opaak, glas: L0.glas }]) for (const prog of ['opaak', 'glas']) if (st[prog].nV) delen.push(bn.mesh(pk(F.meshUitGB(st[prog], vakMid(v), { prog, vak: v, lod: 0 }))));
+    }
+    const nKop = { v: 3, soort: 'n', cx: c.cx, cz: c.cz, kader: [c.x0, c.z0, c.x0 + CH, c.z0 + CH], midden: md, vakken, delen, props: { off: bn.buf(new Uint8Array(pdv.buffer)), n: c.props.length } };
     const nBin = F.schrijf(nKop, bn.buffers);
     // m: grond, water, LOD1 per vak, nachtkaart
     const bm = F.maakBundel();
     const lodTris = c.lod1.reduce((s, g) => s + g.driehoeken, 0);
     const mKop = { v: 2, soort: 'm', cx: c.cx, cz: c.cz, kader: [c.x0, c.z0, c.x0 + CH, c.z0 + CH], midden: md,
-      grond: bm.mesh(F.meshUitGB(c.grond, md, { prog: 'opaak' })), water: bm.mesh(F.meshUitGB(c.water, md, { prog: 'water' })),
-      lod1: c.lod1.map((g, v) => bm.mesh(F.meshUitGB(g, vakMid(v), { prog: 'opaak', vak: v }))), nacht: bm.buf(c.nacht), tris: { grond: c.grond.driehoeken, lod1: lodTris } };
+      grond: bm.mesh(pk(F.meshUitGB(c.grond, md, { prog: 'opaak' }))), water: bm.mesh(pk(F.meshUitGB(c.water, md, { prog: 'water' }))),
+      lod1: c.lod1.map((g, v) => bm.mesh(pk(F.meshUitGB(g, vakMid(v), { prog: 'opaak', vak: v })))), nacht: bm.buf(c.nacht), tris: { grond: c.grond.driehoeken, lod1: lodTris } };
     const mBin = F.schrijf(mKop, bm.buffers);
     // a: vloer en botsing
     const a = aData.get(k), ba = F.maakBundel(), velden = ['cel', 'vloer', 'ruimte', 'plafond', 'vlakken', 'ecel', 'ebits', 'evloer', 'eruimte', 'eplafond', 'lijnen', 'lijnY', 'cirkels', 'cirkelY', 'emOff', 'emIdx'];
@@ -636,7 +651,7 @@ async function bouw(opties = {}) {
       if (st.big) { // de bodem past niet in ±160 m: schaal via een grotere 'midden' gaat niet, dus als losse Float32-mesh in de kop
         kop.bodem = { p: Array.from(st.gb.P.subarray(0, st.gb.nV * 3)), i: Array.from(st.gb.I.subarray(0, st.gb.nI)) }; continue;
       }
-      kop.mesh.push(bv.mesh(F.meshUitGB(st.gb, st.mid, { prog: 'opaak', stuk: key })));
+      kop.mesh.push(bv.mesh(pk(F.meshUitGB(st.gb, st.mid, { prog: 'opaak', stuk: key }))));
     }
     uitvoer.push({ pad: `v/${s.k}.bin`, data: gz(F.schrijf(kop, bv.buffers)), ruw: 0 });
   }

@@ -43,7 +43,7 @@
     KLUS_WEGLOPEN_S: 0.2,
     // Kopen, witwassen en codes
     KOPEN_PER_MIN: 10,
-    WITWAS_MAX_DEEL: 0.90,            // ontvangen wit ≤ 0,90 × ingelegd zwart
+    WITWAS_MAX_DEEL: 0.88,            // ontvangen wit ≤ 0,88 × ingelegd zwart (FEITEN §4, D37: nooit onder 12%)
     CODES_PER_UUR: 10
   });
 

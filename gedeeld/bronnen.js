@@ -54,7 +54,7 @@
     // bronnen en training
     'opkikker', 'training', 'training_xp',
     // bank en kluis
-    'stort', 'haal', 'kluis_in', 'kluis_uit', 'kluis_koop', 'deposito_in', 'deposito_uit', 'rente',
+    'stort', 'haal', 'kluis_in', 'kluis_uit', 'kluis_koop', 'deposito_in', 'deposito_uit', 'rente', 'dividend',
     'lening_in', 'lening_aflos', 'woeker_in', 'woeker_aflos',
     // witwassen
     'witwas_in', 'witwas_uit',

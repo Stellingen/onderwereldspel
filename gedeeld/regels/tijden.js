@@ -58,6 +58,7 @@
     // Witwassen
     witwasZaak: t(60 * MIN, 'L'),
     witwasKees: t(30 * MIN, 'L'),
+    witwasKassa: t(30 * MIN, 'L'),     // fiches wisselen in het casino (FEITEN §3.1)
     witwasAuto: t(120 * MIN, 'L'),
     witwasCrypto: t(6 * UUR, 'L'),
     // Bezit
