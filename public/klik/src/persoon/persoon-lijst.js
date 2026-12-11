@@ -128,7 +128,14 @@
 
   /* ================================================================ paden ==== */
   const r1 = (v) => Math.round(v * 10) / 10;
-  const pt = (p) => r1(p[0]) + ' ' + r1(p[1]);
+  // Getal met één decimaal als tekst, via gehele getallen (veel sneller dan een kommagetal omzetten; dit is de heetste plek).
+  const g1 = (v) => {
+    let n = Math.round(v * 10); if (n === 0) return '0';
+    const neg = n < 0; if (neg) n = -n;
+    const h = (n / 10) | 0, r = n - h * 10;
+    return (neg ? '-' : '') + (r ? h + '.' + r : '' + h);
+  };
+  const pt = (p) => g1(p[0]) + ' ' + g1(p[1]);
   // Vloeiend door punten (Catmull-Rom als Bezier). Een punt [x, y, 1] is een harde hoek.
   function glad(P, dicht, t) {
     t = t == null ? 1 : t;
@@ -184,8 +191,20 @@
   }
 
   function omhulsel(d) {
+    // met de hand gelezen (geen RegExp): alle getallen zijn x,y-paren
     let i = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, x = 0;
-    d.replace(NUM, (m) => { const v = +m; if (i++ % 2 === 0) x = v; else { if (x < x0) x0 = x; if (x > x1) x1 = x; if (v < y0) y0 = v; if (v > y1) y1 = v; } return m; });
+    const n = d.length;
+    let p = 0;
+    while (p < n) {
+      const c = d.charCodeAt(p);
+      if ((c >= 48 && c <= 57) || c === 45 || c === 46) {
+        let q = p + 1;
+        while (q < n) { const e = d.charCodeAt(q); if ((e >= 48 && e <= 57) || e === 46 || e === 101 || (e === 45 && d.charCodeAt(q - 1) === 101)) q++; else break; }
+        const v = +d.slice(p, q);
+        if (i++ % 2 === 0) x = v; else { if (x < x0) x0 = x; if (x > x1) x1 = x; if (v < y0) y0 = v; if (v > y1) y1 = v; }
+        p = q;
+      } else p++;
+    }
     return [x0, y0, x1, y1];
   }
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -1169,11 +1188,12 @@
     const tot = kap === 'bob' ? 22 : STRENG.includes(kap) ? (kap === 'box-braids' ? 92 : 70) : lang ? (kap === 'lang-los' || kap === 'lang-middenscheiding' ? 84 : 52) : KORT.includes(kap) ? 12 : 16;
     const brd = lang ? B + 5 : B + dik * 0.7 + 0.6;
     const pts = lang
-      ? [[-brd, -6], [-B - dik, -20], [0, -27 - dik], [B + dik, -20], [brd, -6], [brd + 3, tot * 0.6], [brd + 1, tot], [0, tot + 3], [-brd - 1, tot], [-brd - 3, tot * 0.6]]
+      ? [[-brd, -6], [-B - dik, -20], [0, -27 - dik], [B + dik, -20], [brd, -6], [brd + 2.6, tot * 0.55], [brd - 1, tot - 4], [brd * 0.5, tot + 1], [0, tot + 2.6], [-brd * 0.5, tot + 1], [-brd + 1, tot - 4], [-brd - 2.6, tot * 0.55]]
       : [[-brd, -6], [-B * 0.92 - dik, -20], [0, -27 - dik], [B * 0.92 + dik, -20], [brd, -6], [B * 0.8, 6], [B * 0.4, tot], [0, tot + 1], [-B * 0.4, tot], [-B * 0.8, 6]];
     const inn = [];
     if (mid) inn.push(S(gl([[-B * 0.6, -20 - dik * 0.6], [0, -24 - dik * 0.8], [B * 0.4, -21 - dik * 0.6]]), ht.gl || ht.h, 1.4, 0.4));
-    if (STRENG.includes(kap) && mid) { let d = ''; for (let x = -brd + 3; x < brd; x += 4.5) d += gl([[x, 2], [x * 1.08, tot - 2]]); inn.push(S(d, ht.d, 1.2, 0.6)); }
+    if (STRENG.includes(kap) && mid) { let d = '', e = ''; for (let x = -brd + 3; x < brd; x += 4.2) { d += gl([[x * 0.8, -14], [x, 4], [x * 1.04, tot - 3]]); e += gl([[x * 0.8 - 1.2, -12], [x - 1.2, 6], [x * 1.04 - 1.2, tot - 4]]); } inn.push(S(d, ht.d, 1.3, 0.7), S(e, ht.gl || ht.h, 0.7, 0.35)); }
+    if (lang && !STRENG.includes(kap) && mid) inn.push(S(gl([[-6, -14], [-7, tot * 0.6]]) + gl([[5, -12], [6, tot * 0.7]]) + gl([[-brd + 3, 0], [-brd + 1, tot * 0.8]]), ht.s, 0.9, 0.55));
     if (kap === 'fade' || kap === 'afro-fade' || kap === 'undercut') inn.push(F(gl([[-B, 0], [B, 0], [B * 0.8, 12], [-B * 0.8, 12]], true), sk.b, 0.5));
     V.vorm('haar-voor', gl(pts, true, 0.9), ht, { sx: 3.4, sy: 1.4, hx: 1.2, hy: 0.8, rw: 1.2, in: inn, lod: V.lodG });
     if (STAART.includes(kap)) V.vorm('haar-voor', kap === 'paardenstaart' || kap === 'twee-vlechten'

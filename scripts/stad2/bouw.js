@@ -392,7 +392,12 @@ async function bouw(opties = {}) {
   }
   for (const m of muren) {
     const c = chunkOp(G.lerp(m.a, m.b, .5)); if (!c) continue;
-    c.grond.laag(LAAG.kademuur).quad([m.a[0], -2.6, m.a[1]], [m.b[0], -2.6, m.b[1]], [m.b[0], m.y, m.b[1]], [m.a[0], m.y, m.a[1]], [m.n[0], 0, m.n[1]], kl('#3e3430'), kl('#8a6e60'));
+    // kademuur: natuursteen, onder de waterlijn nat en groen (algen), daarboven droog met een lichte deklaag
+    const wl = WATER.noord, mid = wl + .45;
+    c.grond.laag(LAAG.kademuur).quad([m.a[0], -2.6, m.a[1]], [m.b[0], -2.6, m.b[1]], [m.b[0], mid, m.b[1]], [m.a[0], mid, m.a[1]], [m.n[0], 0, m.n[1]], kl('#232a22'), kl('#3a3a30'));
+    c.grond.laag(LAAG.kademuur).quad([m.a[0], mid, m.a[1]], [m.b[0], mid, m.b[1]], [m.b[0], m.y, m.b[1]], [m.a[0], m.y, m.a[1]], [m.n[0], 0, m.n[1]], kl('#5e4c42'), kl('#94796a'));
+    // waterrand: een smalle donkere schaduwband op het water langs de muur (de kade werpt hem; leest als rand van de gracht)
+    c.grond.laag(LAAG.effen).quad([m.a[0], wl + .012, m.a[1]], [m.b[0], wl + .012, m.b[1]], [m.b[0] + m.n[0] * .45, wl + .012, m.b[1] + m.n[1] * .45], [m.a[0] + m.n[0] * .45, wl + .012, m.a[1] + m.n[1] * .45], [0, 1, 0], kl('#16201f'), kl('#16201f'));
     // kaderand: natuursteen bovenop
     c.grond.laag(LAAG.effen).quad([m.a[0], m.y + .02, m.a[1]], [m.b[0], m.y + .02, m.b[1]], [m.b[0] - m.n[0] * .25, m.y + .02, m.b[1] - m.n[1] * .25], [m.a[0] - m.n[0] * .25, m.y + .02, m.a[1] - m.n[1] * .25], [0, 1, 0], kl('#d6d0c2'));
   }
@@ -471,7 +476,7 @@ async function bouw(opties = {}) {
     const c = chunkOp([p.x, p.z]); if (!c) continue;
     c.props.push(p);
     if (BOTS[p.soort]) c.cirkels.push({ x: p.x, z: p.z, r: BOTS[p.soort], y0: -1, y1: 6 });
-    if (p.licht) for (const d of per.values()) if (p.x > d.x0 - 10 && p.x < d.x0 + CH + 10 && p.z > d.z0 - 10 && p.z < d.z0 + CH + 10) d.lampen.push({ x: p.x, z: p.z, y: LICHT[p.soort].y });
+    if (p.licht) for (const d of per.values()) if (p.x > d.x0 - 12 && p.x < d.x0 + CH + 12 && p.z > d.z0 - 12 && p.z < d.z0 + CH + 12) d.lampen.push({ x: p.x, z: p.z, y: LICHT[p.soort].y });
     if (p.soort === 'boom-iep') { const vak = vakVan(c, p.x, p.z); boomLod1(c.lod1[vak], p.x, p.y, p.z, p.s, kl('#4d7a34')); }
   }
   // bouwhekken langs de rand van het gebied, waar wegdek tegen de rand loopt
@@ -557,11 +562,12 @@ async function bouw(opties = {}) {
     // nachtkaart 256² RGBA8: lantaarns (Ams 2700 K #ffb86a), val-af 1/(1 + (r/3)²) tot 9 m
     const nacht = new Uint8Array(NR * NR * 4), lamp = [1.0, 0.48, 0.15];
     for (const L of c.lampen) {
-      const i0 = Math.max(0, Math.floor((L.x - 9 - c.x0) / CEL)), i1 = Math.min(NR - 1, Math.floor((L.x + 9 - c.x0) / CEL));
-      const j0 = Math.max(0, Math.floor((L.z - 9 - c.z0) / CEL)), j1 = Math.min(NR - 1, Math.floor((L.z + 9 - c.z0) / CEL));
+      // E2b: iets ruimer (tot 11 m, val-af op 3,6 m) zodat de stoep tussen twee lantaarns niet in het zwart valt
+      const i0 = Math.max(0, Math.floor((L.x - 11 - c.x0) / CEL)), i1 = Math.min(NR - 1, Math.floor((L.x + 11 - c.x0) / CEL));
+      const j0 = Math.max(0, Math.floor((L.z - 11 - c.z0) / CEL)), j1 = Math.min(NR - 1, Math.floor((L.z + 11 - c.z0) / CEL));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const r = Math.hypot(c.x0 + (i + .5) * CEL - L.x, c.z0 + (j + .5) * CEL - L.z); if (r > 9) continue;
-        const f = 1 / (1 + (r / 3) ** 2) * (1 - Math.max(0, Math.min(1, (r - 6) / 3)) ** 2), o = (j * NR + i) * 4;
+        const r = Math.hypot(c.x0 + (i + .5) * CEL - L.x, c.z0 + (j + .5) * CEL - L.z); if (r > 11) continue;
+        const f = 1 / (1 + (r / 3.6) ** 2) * (1 - Math.max(0, Math.min(1, (r - 7) / 4)) ** 2), o = (j * NR + i) * 4;
         for (let k = 0; k < 3; k++) nacht[o + k] = Math.min(255, nacht[o + k] + Math.round(f * lamp[k] * 200));
         nacht[o + 3] = Math.min(255, nacht[o + 3] + Math.round(f * 255));
       }

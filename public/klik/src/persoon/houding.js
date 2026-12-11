@@ -76,8 +76,8 @@
   const HOUDINGEN = {
     // Gewicht op één been: bekken 5 opzij en schuin, schouders tegen, hoofd iets gedraaid en de kin omhoog.
     rust: {
-      bekken: { x: 4.6, rol: 4.8, gier: -5 }, romp: { rol: -7, gier: 9, buig: -2.5 }, hoofd: { rol: 3, gier: -7, knik: 4 },
-      stand: { voet: [1, -1, 12, 0] }, vrij: { voet: [27, 9, 28, 0], knie: 1.6 },
+      bekken: { x: 6, rol: 6, gier: -6 }, romp: { rol: -9, gier: 10, buig: -2.5 }, hoofd: { rol: 3, gier: -7, knik: 4 },
+      stand: { voet: [-1, -1, 12, 0] }, vrij: { voet: [33, 10, 30, 0], knie: 1.8 },
       arm: { stand: { hang: [-6, 13], el: 22, binnen: 20, hand: 'los' }, vrij: { hang: [8, 15], el: 30, binnen: 26, hand: 'los' } },
     },
     // Handen in de zakken: ellebogen iets naar achteren en opzij, schouders een tikje op.
@@ -253,9 +253,9 @@
         if (def.hang) {
           const d1 = mv(Rr, richting(def.hang[0], def.hang[1], z));
           elb = add(sh, mul(d1, boArm));
-          const d2 = mv(Rr, richting(def.hang[0] + def.el, def.hang[1] - def.binnen, z));
+          const d2 = mv(Rr, richting(def.hang[0] + def.el * 0.45, def.hang[1] - def.binnen, z));
           pols = add(elb, mul(d2, onArm));
-          handRicht = norm(mv(Rr, richting(def.hang[0] + def.el + 14, def.hang[1] - def.binnen - 10, z)));
+          handRicht = norm(mv(Rr, richting(def.hang[0] + def.el * 0.45 + 10, def.hang[1] - def.binnen - 10, z)));
         } else {
           let doel, pool;
           if (def.zak) {

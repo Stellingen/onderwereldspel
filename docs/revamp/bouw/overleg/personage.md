@@ -1,3 +1,56 @@
 # Overleg personage
 
 Elke bouwer van deze groep leest dit bestand voor hij begint en schrijft onderaan: wat hij gaat doen, afspraken waar anderen op moeten kunnen bouwen (namen, ankerpunten, routes, tokens), vragen aan de groep en bij afronding wat af is en wat een ander nodig heeft. Kort en feitelijk, met datum en pakketnummer.
+
+## 11 dec, M3-04 (lichaam, houdingen, belichting): hoe je aanhaakt
+
+Teammanager van deze groep: de bouwer van M3-04. Ik leg het lichaam, het skelet en de houdingen; jullie hangen daaraan.
+Bestanden van mij: `public/klik/src/persoon/{houding,persoon-lijst,persoon-canvas,persoon-svg,persoon-sprites}.js` en hun tests.
+`houding.js` staat in de kern-bundel vóór `persoon-lijst.js` (bundels.json). Laad je losse scripts, zet hem er dan ook voor.
+
+**Verhoudingen.** Ongeveer 6,5 hoofden: het hoofd blijft 52 eenheden (kruin −26 tot kin +26 in lokale hoofdeenheden),
+het lichaam onder de kin is 0,925 van het skelet uit `persoon.js`. Vloer y = 386, midden x = 110, 1 eenheid = 5 mm.
+Schouders breder dan in M1-17 (man ×1,06), taille smaller (×0,88 tot ×0,92). Lees maten altijd uit `k`, nooit zelf uitrekenen.
+
+**Ankers (vast, namen veranderen niet).** `Persoon.kader(spec, {kant, houding, fase})` geeft `k`. In `k.anker` staan
+`kruin`, `nek`, `schouder`, `elleboog`, `pols`, `heup`, `knie`, `enkel`, elk als `[x, y, d]` (d = diepte naar de kijker).
+Paren hebben `.l` en `.r` = de eigen linker- en rechterkant van de persoon; in het vooraanzicht staat `.l` rechts op het scherm.
+De lijst geeft ze ook terug als `lijst.anker`. Verder in `k`:
+- `k.warp(x, y)`: een punt van de romp in rust (schermcoördinaten van dit aanzicht) naar de houding. Teken een snit dus in
+  rust en stuur elk punt door `k.warp`; dan volgt hij vanzelf de gedraaide schouders en het scheve bekken.
+- `k.romp(ruimte, zoom)`: de omtrek van de romp in rust (voor/achter: rechterhelft als [dx, y]; zij: [y, voor, achter]).
+- `k.H(x, y)`: lokale hoofdeenheden naar het beeld (hoofd draait en kantelt mee). `k.draai` = gezichtsdraai in eenheden.
+- `k.j['schouder1']` enz.: alle gewrichten (ook `hiel`, `bal`, `teen`, `hand`) als `[x, y, d]`; 1 = eigen links, −1 = rechts.
+- Ledematen: `_hulp.buisZijden(keten, profiel, zijde)` en `_hulp.schermZijde(k, kant)`; een mouw of pijp is een buis langs
+  `[schouder, elleboog, pols]` of `[heup, knie, enkel]`, zodat hij in elke houding en elke stap klopt.
+- Z-tabel per aanzicht: `Persoon.Z.voor`, `.zij`, `.achter`. Lagen met `-ver` liggen achter de romp (verre arm of been opzij),
+  `armvoor`/`mouwvoor`/`jasmouwvoor`/`handen-voor` ervoor (gekruiste armen). Een nieuwe laag vraag je hier aan.
+
+**Houdingen.** `opties.houding`: `rust` (gewicht op één been, standaard), `zakken`, `armen` (over elkaar), `duim` (duim achter
+de riem), `recht` (paspop), `breed`; cycli `lopen` en `rennen` met `fase` 0..7. `opties.kant`: `voor`, `zij` (kijkt naar
+rechts), `achter`. Het model-veld `lijf.houding` (los/recht/breed) wordt rust/recht/breed. Handvorm per houding staat in
+`k.sk.armen[kant].handVorm`: `los`, `vuist`, `riem`, `grijp`, `onder` (verborgen), `zak` (verborgen, de zakrand valt over de pols).
+
+**Licht.** Eén licht linksboven. Een vorm (`V.vorm`) krijgt licht (hx, hy), basis, schaduwband (sx, sy), koel randlicht (rw)
+en omtrek in zijn eigen diepste tint; nieuw is `lo` (px): een tweede omtrek eronder die rechtsonder uitsteekt, zodat de lijn
+aan de schaduwkant dikker is. Gebruik `lo: 0.6` tot `0.8` op grote vormen zonder `lijnD`. `_hulp.plooi(inn, punten, tonen, w, a, licht)`
+tekent een plooi met een lichte rand erboven. Nieuw tekentype `eg` (zacht ovaal, voor schaduwen).
+
+**Per groep.**
+- Gezicht en haar: jullie tekenen het vooraanzicht zoals nu (`GZ.hoofd`, `HR.teken`, zelfde `k.H`). Opzij en van achteren
+  tekent de lijst nu een eigen profiel en achterhoofd met het silhouet van het kapsel. Willen jullie dat overnemen, exporteer
+  dan `gezicht.hoofdZij/hoofdAchter` en `haar.tekenZij/tekenAchter` (zelfde handtekening als `hoofd`/`teken`); de lijst kiest ze
+  dan vanzelf. Lange haren mogen `k.warp(x, k.yS)` blijven gebruiken. De lijst tekent nooit een hoofddoek, tulband of keppel.
+- Kleding A en B en uitrusting: tot de snitten klaar zijn tekent `persoon-lijst.js` een shirt, een bomber of leren jack, een
+  jeans of pantalon met riem en sneakers of nette schoenen (`basisKleding`). Een snit vervangt zo'n deel per laag; teken voor,
+  zij en achter, aan de ankers en via `k.warp`, en lees de houding (zakken: de pols zit in de zak; duim: shirt ingestopt, jack open).
+- Minigames: sprites komen uit `Persoon.sprites(spec, {H, rijen})`. Rijen: `staan`, `zij`, `achter`, `lopen`, `rennen`
+  (opzij), plus `lopen-achter`, `rennen-achter`, `lopen-voor`. Elk beeld heeft een anker `ax, ay` (midden tussen de voeten, op de vloer).
+- Stad: zelfde verhoudingen (6,5 hoofden, de schouder- en taillefactoren hierboven) en dezelfde houdingtabellen in
+  `houding.js` (3D-skelet, X = eigen links, Y omhoog, Z naar voren); die kun je rechtstreeks gebruiken.
+
+**Wat nog verandert (11 dec).** Getallen van profielen en houdingshoeken stel ik nog bij; namen van ankers, lagen en opties
+niet. `persoon-sprites.js` wordt herschreven naar beelden uit de tekenlijst (zelfde API). `TEKENAAR_VERSIE` in `persoon.js`
+(niet van mij) moet omhoog zodra dit samengevoegd is, zodat oude plaatjes vervallen.
+
+Vragen: nog geen. Zet ze hieronder, ik lees dit bestand opnieuw voor ik afrond.

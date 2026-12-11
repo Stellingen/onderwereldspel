@@ -14,7 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 const express = require('express');
 const { SOCKET, GEBRUIKER, dbEnv, geheimenEnv, tijdelijkeDb } = require('../hulp/omgeving');
-const { startServer } = require('../hulp/server');
+const { startServer, wachtOp } = require('../hulp/server');
 
 const POORT = 3294;
 const ZELF = { 'Content-Type': 'application/json', 'X-OW': '1', 'Sec-Fetch-Site': 'same-origin' };
@@ -30,6 +30,8 @@ test.before(async () => {
     env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_DEV: '1', OW_TEST: '1', OW_MAIL_MAP: MAILMAP }) });
   if (server.gestopt()) throw new Error('server start niet: ' + server.uitvoer().slice(-800));
   URL = server.url;
+  // de server luistert al voor de migraties klaar zijn: wachten tot de database bij is
+  await wachtOp(() => /"database verbonden"/.test(server.uitvoer()) || server.gestopt(), { ms: 120000, stap: 100 });
 });
 test.after(async () => {
   // foutregels van de server bij een rode test (zonder geheimen: de server logt die nooit)

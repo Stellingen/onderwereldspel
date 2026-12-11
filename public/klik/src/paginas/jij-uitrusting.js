@@ -141,14 +141,47 @@
     return aan;
   }
 
+  // Tekenlijsten per (wat je ziet, detail): terug naar een stuk dat je net paste kost dan alleen het tekenen.
+  const LIJSTEN = new Map(), LIJSTEN_MAX = 48;
+  function lijstVoor(z, lod) {
+    const aan = tekenAan(z);
+    const sl = specNu().sleutel + '|' + lod + '|' + (aan ? JSON.stringify(aan) : '-');
+    let l = LIJSTEN.get(sl);
+    if (l) { LIJSTEN.delete(sl); LIJSTEN.set(sl, l); return l; }
+    const opties = { beeld: 'heel', lod };
+    if (aan) opties.aan = aan;
+    l = P().lijst(specNu(), opties);
+    LIJSTEN.set(sl, l);
+    while (LIJSTEN.size > LIJSTEN_MAX) LIJSTEN.delete(LIJSTEN.keys().next().value);
+    return l;
+  }
+  // In rustige momenten alvast de lijsten voor de eerste stukken in beeld maken (één per keer, nooit vlak na een tik).
+  let voorTimer = 0, laatsteTik = 0;
+  function voorbereiden() {
+    clearTimeout(voorTimer);
+    voorTimer = setTimeout(function stap() {
+      if (!st || !st.d || !st.pop) return;
+      if (performance.now() - laatsteTik < 400) { voorTimer = setTimeout(stap, 400); return; }
+      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 16);
+      for (const b of knoppen) {
+        const [bron, id, variant] = b.dataset.arg.split('|');
+        const s2 = stuk(id);
+        if (!s2) continue;
+        const z = zichtbaar(aanNu(), toonNu(), { bron, plek: s2.plek, w: { id, variant } });
+        const aan = tekenAan(z);
+        const sl = specNu().sleutel + '|midden|' + (aan ? JSON.stringify(aan) : '-');
+        if (LIJSTEN.has(sl)) continue;
+        lijstVoor(z, 'midden');
+        voorTimer = (w.requestIdleCallback || setTimeout)(stap, { timeout: 600 });
+        return;
+      }
+    }, 300);
+  }
+
   function tekenPop(lod) {
     const c = st && st.pop;
     if (!c || !c.isConnected || !CAT() || !P() || !P().naarCanvas) return;
-    const z = zichtbaar(aanNu(), toonNu(), st.pas);
-    const opties = { beeld: 'heel', lod: lod || 'midden' };
-    const aan = tekenAan(z);
-    if (aan) opties.aan = aan;
-    const l = P().lijst(specNu(), opties);
+    const l = lijstVoor(zichtbaar(aanNu(), toonNu(), st.pas), lod || 'midden');
     const ctx = c.getContext('2d');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.width, c.height);
@@ -158,6 +191,7 @@
   // na een tik: eerst snel (midden), als het daarna even rustig is in vol detail
   let fijnTimer = 0;
   function tekenNaTik(t0) {
+    laatsteTik = t0;
     tekenPop('midden');
     stats.pop.push(Math.round((performance.now() - t0) * 10) / 10);
     if (stats.pop.length > 200) stats.pop.shift();
@@ -167,6 +201,13 @@
   }
   function zetMaat() {
     if (!st || !st.pop) return;
+    let boven = 0;
+    for (const el of document.querySelectorAll('.hud, .doelstrook')) {
+      const cs = w.getComputedStyle(el);
+      if (cs.position === 'sticky' || cs.position === 'fixed') boven = Math.max(boven, el.getBoundingClientRect().bottom - Math.max(0, w.scrollY > 0 ? 0 : 0));
+    }
+    const uitEl = st.pop.closest('.uit');
+    if (uitEl && boven) uitEl.style.setProperty('--uit-boven', Math.round(boven) + 'px');
     const hh = breed() ? POP_H.breed : POP_H.smal;
     const bb = Math.round(hh * 220 / 430);                        // uitsnede 'heel' van de tekenaar is 220 × 430
     st.popB = bb; st.popH = hh; st.dpr = dpr();
@@ -185,7 +226,7 @@
     }
     return uit;
   }
-  const effTekst = (k, n) => (Math.abs(n) < 0.05 ? '0' : TX().chip(k, n));
+  const effTekst = (k, n) => TX().waarde(k, n);
 
   function chips(f) {
     const t = TX(), C = CAT();
@@ -277,11 +318,10 @@
       if (heeft(s.id, pas.w.variant)) reden = t.inKast;
       else if (st.d.rang < s.rang) reden = t.rangSlot(rangNaam(s.rang));
       else if (saldo < prijs) reden = t.teWeinig(euro(saldo, 'bezit'), euro(prijs), munt);
-      knoppen = h`${munten.length > 1 ? h`<div class="uit-munt"><span class="kleur-2">${t.betaalMet}</span><div class="schakel" role="group" aria-label="${t.betaalMet}">
-          ${munten.map(m => h`<button type="button" data-actie="uit-munt" data-arg="${m}" aria-pressed="${m === munt ? 'true' : 'false'}">${t.munt[m]}</button>`)}</div></div>` : ''}
-        <div class="uit-pas__knoppen">
+      knoppen = h`<div class="uit-pas__knoppen">
           <button type="button" class="knop knop--hoofd" data-actie="uit-koop"${reden ? OW.ruw(' aria-disabled="true" aria-describedby="uit-reden"') : ''}>${t.kopen(euro(prijs))}</button>
-          <button type="button" class="knop knop--stil" data-actie="uit-terug">${t.terug}</button></div>
+          ${munten.length > 1 ? h`<div class="schakel" role="group" aria-label="${t.betaalMet}">
+          ${munten.map(m => h`<button type="button" data-actie="uit-munt" data-arg="${m}" aria-pressed="${m === munt ? 'true' : 'false'}">${t.munt[m]}</button>`)}</div>` : ''}</div>
         ${reden ? h`<p class="uit-reden" id="uit-reden">${reden}</p>` : ''}`;
     } else if (pas.bron === 'kast') {
       const draagt = s ? gelijk(aan[pas.plek], pas.w) : !aan[pas.plek];
@@ -290,8 +330,7 @@
       knoppen = h`<div class="uit-pas__knoppen">
           ${draagt ? h`<button type="button" class="knop knop--hoofd" data-actie="uit-trek" data-arg="uit">${t.uittrekkenKnop}</button>`
             : h`<button type="button" class="knop knop--hoofd" data-actie="uit-trek" data-arg="aan">${s ? t.aantrekken : t.uittrekkenKnop}</button>`}
-          ${kanTonen ? h`<button type="button" class="knop" data-actie="uit-toon" data-arg="stuk" title="${t.alleenTonenUitleg}">${t.alleenTonen}</button>` : ''}
-          <button type="button" class="knop knop--stil" data-actie="uit-terug">${t.terug}</button></div>
+          ${kanTonen ? h`<button type="button" class="knop" data-actie="uit-toon" data-arg="stuk" title="${t.alleenTonenUitleg}">${t.alleenTonen}</button>` : ''}</div>
         ${b && !draagt ? h`<p class="uit-verkoop"><button type="button" class="link" data-actie="uit-verkoop">${t.verkopen(euro(b.terug, 'bezit'))}</button>
           <span class="kleur-2">${b.volTot && b.volTot > nu() ? t.verkopenVol(OW.tijd.klok(b.volTot)) : t.verkopenKwart}</span></p>` : ''}`;
     }
@@ -301,7 +340,8 @@
       <div class="uit-pas__kop">${s ? staal(s.id, pas.w.variant, s.plek) : ''}
         <div><h2 class="kaart__titel" id="uit-pas-titel">${titel}</h2>
         ${s ? h`<p class="uit-pas__sub">${zeldLabel(s)}<span>${C.STIJLEN[s.stijl].naam}</span><span>${variantNaam(s, pas.w.variant)}</span></p>` : ''}
-        ${sub ? h`<p class="kleur-2 uit-pas__plaats">${sub}</p>` : ''}</div></div>
+        ${sub ? h`<p class="kleur-2 uit-pas__plaats">${sub}</p>` : ''}</div>
+        <button type="button" class="knop knop--stil knop--icoon uit-pas__sluit" data-actie="uit-terug" title="${t.terug}">${ico('kruis')}<span class="vh">${t.terug}</span></button></div>
       ${s ? zinnen(s) : ''}
       ${s && fNieuw.bedekt.includes(s.id) ? h`<p class="uit-bedekt">${ico('info', 'ico ico--s')}${t.bedekt}</p>` : ''}
       <div class="uit-verschil">
@@ -531,7 +571,7 @@
       p.vak('uit-tabs', () => [!!st.d, st.tab], () => (st.d ? tabsHtml() : ''));
       // het raster hangt niet van het passen af: een tik zet alleen aria-pressed (zie uit-pas), zodat de pop meteen staat
       p.vak('uit-paneel', () => [!!st.d, st.v, st.tab, st.plek, st.winkel, st.stijl || '', JSON.stringify(aanNu()), JSON.stringify(toonNu())],
-        () => (st.d ? paneelHtml() : ''));
+        () => { if (!st.d) return ''; voorbereiden(); return paneelHtml(); });
 
       // het doek: één keer opzetten zodra het er is (en bij een andere breedte)
       let mq = null;

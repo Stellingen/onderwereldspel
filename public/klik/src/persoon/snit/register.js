@@ -56,11 +56,11 @@
   /* ---------------------------------------------------------------- z-tabel (aanvulling) ----
      De tekenlijst is eigenaar van de z-tabel (Persoon.Z). De kleding gebruikt daarnaast deze lagen; ze moeten in Persoon.Z
      komen (tot dan vult `verzamel` ze aan): `riem` (band en riem over een ingestopt bovenstuk), `kraag-achter` (capuchon en kraag
-     achter de nek), `benen-ver` (bloot ver been onder rok of korte broek). */
+     achter de nek), `benen-ver` (bloot ver been onder rok of korte broek), `romp` (blote romp opzij en achter). */
   const Z_EXTRA = {
     voor: { 'kraag-achter': 16, 'benen-ver': 25, riem: 55 },
-    zij: { 'kraag-achter': 16, 'benen-ver': 11, riem: 55 },
-    achter: { 'kraag-achter': 79, 'benen-ver': 25, riem: 55 },
+    zij: { 'kraag-achter': 16, 'benen-ver': 11, romp: 34, riem: 55 },
+    achter: { 'kraag-achter': 79, 'benen-ver': 25, romp: 34, riem: 55 },
   };
   // Tabel zonder tekenlijst (alleen voor tests): de lagen van M3-04 die de kleding gebruikt.
   const Z_LOS = {

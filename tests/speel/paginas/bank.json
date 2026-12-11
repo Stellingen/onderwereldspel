@@ -1,0 +1,17 @@
+{
+  "id": "geld-bank",
+  "pakket": "M2-14",
+  "titel": "Bank",
+  "paden": ["/game/geld/bank", "/game/geld"],
+  "bestanden": [
+    "public/klik/src/paginas/geld-bank.js",
+    "public/klik/src/ui/bedragblad.js",
+    "public/klik/src/ui/grafiek.js",
+    "public/klik/src/css/40-schermen/geld.css",
+    "public/klik/src/teksten/bank.js"
+  ],
+  "test": "tests/speel/pagina-geld.test.js",
+  "verzoeken": ["GET /api/bank", "GET /api/markt/mijn", "POST /api/bank/stort", "POST /api/bank/haal", "POST /api/bank/kluis", "POST /api/bank/kluis/koop", "POST /api/bank/deposito", "POST /api/bank/deposito/stop", "POST /api/bank/lening", "POST /api/bank/aflos"],
+  "h1": 1,
+  "hoofdknop": 1
+}

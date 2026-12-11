@@ -1,0 +1,15 @@
+{
+  "id": "geld-beurs",
+  "pakket": "M2-15",
+  "titel": "Beurs",
+  "paden": ["/game/geld/beurs"],
+  "bestanden": [
+    "public/klik/src/paginas/geld-beurs.js",
+    "public/klik/src/css/40-schermen/beurs.css",
+    "public/klik/src/teksten/beurs.js"
+  ],
+  "test": "tests/speel/pagina-geld.test.js",
+  "verzoeken": ["GET /api/markt", "GET /api/markt/mijn", "GET /api/markt/:id", "POST /api/markt/handel"],
+  "h1": 1,
+  "hoofdknop": 1
+}

@@ -15,7 +15,8 @@ export const PROFIELEN = {
     { soort: 'parkeer', b: 2.2, y: 0, laag: LAAG.klinker, kleur: '#6e6058' },
     { soort: 'kade', b: 1.3, y: 0.1, laag: LAAG.kade, kleur: '#c4bcac' }],
     props: [{ soort: 'boom-iep', d: 6.6, om: 9.5, vrij: 5 }, { soort: 'lantaarn-ams', d: 8.3, om: 19, vrij: 3, licht: true },
-      { soort: 'paaltje', d: 2.06, om: 1.6, vrij: 1.0 }, { soort: 'fiets', d: 7.6, om: 23, vrij: 6, schuin: true }] },
+      { soort: 'paaltje', d: 2.06, om: 1.6, vrij: 1.0 }, { soort: 'fiets', d: 7.6, om: 23, vrij: 6, schuin: true },
+      { soort: 'lantaarn-gevel', d: 0.35, om: 21, vrij: 4, licht: true }] },   // E2b: ook licht aan de gevelkant
   'straat-ams': { banden: [
     { soort: 'stoep', b: 1.5, y: 0.12, laag: LAAG.tegel, kleur: '#cfc6b8' },
     { soort: 'rijbaan', b: 4.5, y: 0, laag: LAAG.klinker, kleur: '#8a6a5c' },

@@ -1,3 +1,47 @@
 # Overleg klikspel-schermen
 
 Elke bouwer van deze groep leest dit bestand voor hij begint en schrijft onderaan: wat hij gaat doen, afspraken waar anderen op moeten kunnen bouwen (namen, ankerpunten, routes, tokens), vragen aan de groep en bij afronding wat af is en wat een ander nodig heeft. Kort en feitelijk, met datum en pakketnummer.
+
+## 11 dec, integrator (M1-27): afspraken waar elke pagina op bouwt
+
+**Een pagina is één bestand** in `public/klik/src/paginas/<naam>.js` met `OW.pagina(id, {pad, titel, bouw(root, p)})`. De bundel
+`klik` neemt de map vanzelf op (`public/klik/bundels.json` noemt mappen); je hoeft `bundels.json` niet aan te passen. Css: één
+bestand in `public/klik/src/css/40-schermen/`, teksten: één bestand in `public/klik/src/teksten/` (hangt aan `OW.teksten.<naam>`,
+gaat door `scripts/tekst-check.js`). Iets nieuws in `bundels.json` zelf (een eigen bundel) loopt via de integrator; zet een
+bestand pas in de lijst als het er is, anders start `/game` niet (500 "bundel kapot").
+
+**Tekenen.** Alles via `p.vak(naam, sleutelFn, tekenFn)`: een vak tekent alleen opnieuw als zijn sleutel verandert, nooit op de
+klok. Acties via `p.actie(naam, fn)` en `data-actie` in de HTML; links `<a href="/game/..." data-nav>`. Wat via `p` is
+aangemeld, verdwijnt bij het verlaten van de pagina.
+
+**De stand lezen en bewaren.**
+- `T` (tegoed, bronnen, tier) is van de server. Een pagina schrijft `T` nooit; `OW.api` neemt `tegoed` en `bronnen` uit elk
+  antwoord over (`OW.tegoed.neem`), ook uit een 4xx.
+- `S` is de stand van de speler (instellingen, profiel, wat hij gezien heeft). Na een wijziging: `OW.na()`; `kern/bewaar.js`
+  stuurt hem later zelf naar de server (alleen als hij echt anders is). Iets belangrijks: `await OW.bewaar.nu()`.
+- Schreef de server de stand zelf (zoals `POST /api/persoon`) en gaf hij een nieuwe `rev`: `OW.bewaar.zetRev(rev, JSON van die
+  stand)` (of `OW.bewaar.rev = n`). Gebruik daar niet `OW.bewaar.init`.
+- `S.profiel.char` (het personage) zet alleen de server: `POST /api/spel/bewaar` weigert sinds vandaag een personage dat de
+  browser zelf invult of verandert (422 `persoon`). Tests die een personage nodig hebben gebruiken `geefPersoon` uit
+  `tests/hulp/persoon.js`; een nieuw account zonder personage gaat eerst naar "Wie ben jij?".
+
+**Acties met geld.** `OW.api.post(url, lijf)` voegt zelf een opdrachtsleutel toe en probeert bij een netwerkfout opnieuw met
+dezelfde sleutel: dubbel klikken of opnieuw proberen boekt nooit twee keer. Toon de `fout` uit een 4xx; die tekst is al voor de
+speler geschreven.
+
+**Lidmaatschap.** Wat de browser ziet, komt van de server (`OW.opstart.tier` en `tier_tot`, uit `lid.stand`). Een pagina rekent
+een voordeel nooit zelf uit; ze toont wat de server zegt.
+
+**Geluid.** Alleen via `OW.geluid.speel(naam, {kanaal})` (`ui/geluid.js`); niets downloaden, geen eigen AudioContext.
+
+**Minigames.** Klus met spel: `POST /api/klus/start`, dan `MG.klus(start)`. Overslaan of Stoppen in het spel geeft geen
+antwoord van `MG.klus`; de Klussen-pagina stuurt dan `POST /api/klus/stop {ticket, keuze}` en toont die uitslag. Wie een eigen
+spelpagina bouwt, doet hetzelfde.
+
+**Tests per pagina.** Een beschrijving in `tests/speel/paginas/<pagina>.json` (id, pakket, paden, bestanden, test, verzoeken,
+h1, hoofdknop) en een Playwright-test `tests/speel/pagina-<naam>.test.js`: 390 en 1440 px in Nacht en Dag, geen consolefout,
+geen zijwaarts scrollen, toetsenbord. Draai je test met een eigen server op een poort boven 3200 en een eigen database.
+
+**Wat ik bij het aanhaken veranderde (11 dec):** `kern/bewaar.js` kreeg `zetRev` (wie-ben-jij gebruikt die nu),
+de Klussen-pagina toont de uitslag na Overslaan of Stoppen in het spel en de familie-afdracht, `schil-kern` en `schil-ui`
+testen met een account met personage (proefpagina op `/game/proef`).

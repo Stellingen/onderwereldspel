@@ -74,3 +74,16 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .ww-route__link{display:inline-flex;gap:4px;min-block-size:36px;margin-block-start:2px}
 }
 @layer schermen{@media (width < 640px){.geldbeeld--haven .geldbeeld__tekst{max-inline-size:66%}}}
+/* ronde 3: de wasserette rechts van de tekst; op de telefoon de drie getallen van de geldstromen naast elkaar */
+@layer schermen{
+.geldbeeld--was .geldbeeld__doek{object-position:70% 100%}
+@media (width < 640px){
+  .geldbeeld--was .geldbeeld__doek{object-position:84% 100%}
+  .geldbeeld--haven .geldbeeld__pop{display:none}
+  .geldbeeld--haven .geldbeeld__tekst{max-inline-size:100%}
+  .geldbeeld--haven .geldbeeld__tekst>p{max-inline-size:30ch}
+  .st-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);flex-direction:row}
+  .st-stats .stat__label{font-size:var(--t-xs);line-height:var(--l-xs)}
+  .st-stats .stat__getal{font-size:var(--t-m);line-height:var(--l-m)}
+}
+}

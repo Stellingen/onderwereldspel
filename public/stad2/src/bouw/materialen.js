@@ -122,17 +122,42 @@ export function maakMaterialen(U, tex) {
     return m;
   };
 
+  // Water (04 §5.7, E2b): rimpeling in drie golflengtes op het spelpixelraster, fresnel naar de lucht, en een gespiegelde
+  // gevelwand zonder vlakspiegeling: de teruggekaatste straal raakt een denkbeeldige gevel op ±14 m (warm baksteen met
+  // ramen, 's avonds deels verlicht); daarboven de lucht. Lampen aan de kade geven een golvende lichtstreep uit de nachtkaart.
   const water = new THREE.ShaderMaterial({
-    uniforms: { ...U, uDiep: { value: new THREE.Color('#1f3c3e') } },
+    uniforms: { ...U, uDiep: { value: new THREE.Color('#1d3a3c') }, uWand: { value: new THREE.Color('#5a3428') } },
     vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: `uniform vec3 uDiep, uLuchtHor, uLuchtTop, uZonKleur; uniform float uTijd, uLampen; varying vec3 vW; ${MIST_PARS}
-      void main(){ vec2 p = floor(vW.xz * 8.) / 8.;   // golfjes op het pixelraster (16 texels/m ÷ 2)
+    fragmentShader: `uniform vec3 uDiep, uWand, uLuchtHor, uLuchtTop, uZonKleur; uniform float uTijd, uLampen, uRaamDrempel, uNachtAan; uniform sampler2D tNacht;
+      varying vec3 vW; ${MIST_PARS}
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      void main(){ vec2 p = floor(vW.xz * 8.) / 8.;   // golfjes op het pixelraster
         float t = uTijd;
-        vec3 n = normalize(vec3(sin(p.x*1.7+t)*.05+sin(p.y*2.3-t*1.3)*.04+sin((p.x+p.y)*4.1)*.02, 1., cos(p.y*1.9+t*.8)*.05+sin(p.x*3.1-p.y*.7)*.03));
-        vec3 v = normalize(cameraPosition - vW); float fr = .06 + .94 * pow(1. - max(dot(n, v), 0.), 4.);
-        vec3 refl = reflect(-v, n); vec3 sky = mix(uLuchtHor, uLuchtTop, clamp(refl.y * 1.6, 0., 1.));
-        vec3 c = mix(uDiep, sky * .5, .16 + fr * .6);   // ook recht van boven een zweem lucht: water blijft water c += uZonKleur * pow(max(dot(refl, uZon), 0.), 180.) * 0.45;
-        vec3 mk; float f = s2Mist(vW, mk); gl_FragColor = vec4(mix(c, mk, f), 1.); }`,
+        vec2 g = vec2(sin(p.x * 1.3 + p.y * .4 + t * 1.1) * .045 + sin(p.y * 2.9 - t * 1.7) * .03 + sin((p.x - p.y) * 6.3 + t * 2.3) * .018,
+                      cos(p.y * 1.1 - p.x * .5 + t * .9) * .045 + sin(p.x * 3.3 + t * 1.5) * .03 + cos((p.x + p.y) * 5.7 - t * 2.1) * .018);
+        vec3 n = normalize(vec3(g.x, 1., g.y));
+        vec3 v = normalize(cameraPosition - vW); float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
+        vec3 refl = reflect(-v, n); float hor = max(length(refl.xz), 1e-3);
+        vec3 sky = mix(uLuchtHor, uLuchtTop, clamp(refl.y * 1.4, 0., 1.));
+        // gespiegelde gevelwand: raakpunt op 14 m, hoogte h; ramen in een raster van 1,9 × 3 m, daklijn op 13-17 m
+        vec2 raak = vW.xz + refl.xz / hor * 14.; float h = refl.y / hor * 14. + 1.4;
+        float langs = dot(raak, normalize(vec2(1., .6)));
+        float daklijn = 13. + 4. * h21(vec2(floor(langs / 7.), 3.));
+        float wand = step(h, daklijn) * step(0., refl.y);
+        vec2 cel = vec2(langs / 1.9, h / 3.); vec2 f = fract(cel);
+        float raam = step(.3, f.x) * step(f.x, .7) * step(.22, f.y) * step(f.y, .78) * step(1., h);
+        float aan = step(h21(floor(cel) + 7.), uRaamDrempel) * raam;
+        vec3 wandK = uWand * (.18 + .5 * (uZonKleur.r + uZonKleur.g) * .25) * (1. - .45 * raam) + vec3(1., .62, .3) * aan * 1.6;
+        vec3 spiegel = mix(sky, wandK, wand);
+        vec3 c = mix(uDiep * (.35 + .25 * (uLuchtHor.g)), spiegel * .85, .2 + fr * .75);
+        c += uZonKleur * pow(max(dot(refl, uZon), 0.), 160.) * .5;
+        // lampen: de nachtkaart onder het water, uitgerekt naar de camera en golvend (streep)
+        if (uNachtAan > .5 && uLampen > 0.) {
+          vec2 vd = normalize(cameraPosition.xz - vW.xz + 1e-4); vec3 lamp = vec3(0.);
+          for (int i = 0; i < 4; i++) { vec2 q = vW.xz + vd * (float(i) * 1.6) + g * 30.; vec4 nk = texture2D(tNacht, q / 512.); lamp += nk.rgb * nk.a * nk.a; }
+          c += lamp * uLampen * .9;
+        }
+        vec3 mk; float fm = s2Mist(vW, mk); gl_FragColor = vec4(mix(c, mk, fm), 1.); }`,
   });
 
   // lichtpoelen onder de lantaarns: pixelige cirkel in 6 trappen met Bayer-dither op het wereldraster, additief, één call.

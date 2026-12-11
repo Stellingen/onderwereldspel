@@ -182,6 +182,7 @@
 
   // ---------------------------------------------------------------- de schil
   let huidig = null;
+  const feestLog = [];
 
   function open(root, id) {
     if (huidig) sluit();
@@ -258,7 +259,14 @@
         m.className = 'cspel__melding' + (soort ? ' cspel__melding--' + soort : '');
       },
       ronde: verzoek => ronde(st, verzoek),
-      feest(r, tPerf) { return C.geluid.feest(r.inzet > 0 ? r.uit / r.inzet : 0, tPerf); },
+      feest(r, tPerf) {
+        const x = r.inzet > 0 ? r.uit / r.inzet : 0;
+        const naam = C.geluid.feest(x, tPerf);
+        // voor de tests en de controle: nooit feest bij een uitbetaling die niet hoger is dan de inzet
+        feestLog.push({ ronde_id: r.ronde_id, inzet: r.inzet, uit: r.uit, geluid: naam, feest: naam !== 'terug' });
+        if (feestLog.length > 200) feestLog.shift();
+        return naam;
+      },
       klaar(r, zin) {
         if (r.status === 'klaar') gezien.set(r.ronde_id, r.stappen || 1);
         saldo.nts = Math.max(0, saldo.nts - (r.uit || 0));
@@ -441,7 +449,7 @@
   }
 
   C.schil = {
-    spellen, open, sluit, uitleg, saldo, UITLEG, REGEL,
+    spellen, open, sluit, uitleg, saldo, UITLEG, REGEL, feestLog,
     huidig: () => huidig,
     // na elke ronde van de vakken (lobby.js haakt in OW.ververs): de pagina verlaten = het spel sluiten
     ververs() { if (huidig && (!OW.router.huidig || OW.router.huidig.pad !== huidig.pad || !huidig.el.isConnected)) sluit(); }

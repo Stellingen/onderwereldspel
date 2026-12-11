@@ -276,7 +276,7 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
       const uit = await page.evaluate(() => ({
         h1: [...document.querySelectorAll('#pagina h1')].map(x => x.textContent),
         filter: [...document.querySelectorAll('.beurs-filter button')].map(b => b.firstChild.textContent),
-        rijen: document.querySelectorAll('.beurs-hoofd > section .fonds-rij').length,
+        rijen: document.querySelectorAll('[data-vak="gbe-lijst"] .fonds-rij').length,
         koers: document.querySelector('.fonds-rij[data-arg="OBL"] .fonds-rij__koers b').textContent,
         scroll: [document.documentElement.scrollWidth, innerWidth]
       }));
@@ -302,7 +302,7 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     assert.equal(g.vb, `0 0 ${g.breed} 210`);
     assert.equal(g.par, null);
     assert.ok(g.punten <= g.echt / 2 + 1, 'uitgedund tot 1 punt per 2 px');
-    assert.match(g.zin, /^Koers van Staatsobligatie NL in 1 dag: van € [\d.,]+ naar € [\d.,]+\. Hoogste € [\d.,]+, laagste € [\d.,]+\.$/);
+    assert.match(g.zin.replace(/\s/g, " "), /^Koers van Staatsobligatie NL in 1 dag: van € [\d.,]+ naar € [\d.,]+\. Hoogste € [\d.,]+, laagste € [\d.,]+\.$/);
     // 1 uur kiezen; 30 dagen zit op slot voor gratis spelers
     await page.click('.beurs-kolom [data-periode="0"]');
     await page.waitForSelector('.beurs-kolom [data-periode="0"][aria-pressed="true"]');
@@ -368,8 +368,8 @@ test('de grafiek: een nieuwe koers zet alleen het pad opnieuw, het eindpunt schu
     assert.ok(uit.zelfde, 'geen nieuwe tekening, alleen het pad');
     assert.ok(uit.dAnders && uit.schuift);
     assert.ok(uit.groen, 'groen als de periode hoger eindigt');
-    assert.match(uit.tip, /^€ 100,\d\d\d\d:\d\d$/);
-    assert.match(uit.lees, /^€ 100,\d\d, \d\d:\d\d$/);
+    assert.match(uit.tip, /^€\s100,\d\d\d\d:\d\d$/);
+    assert.match(uit.lees, /^€\s100,\d\d, \d\d:\d\d$/);
     assert.deepEqual(await eigen(), []);
   } finally { await context.close(); }
 });

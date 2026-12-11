@@ -196,7 +196,6 @@
           <div class="bedragblad__vraag" hidden></div>
         </div>`.html);
         veld = doos.querySelector('input');
-        if (o.boven) o.boven(doos.querySelector('.bedragblad__boven'), api);
       },
       knoppen: [
         { tekst: '', soort: 'hoofd', blijf: true, doe: () => verstuur() },
@@ -234,7 +233,9 @@
     });
     blad.doos.addEventListener('pointerdown', e => {
       const b = e.target.closest('[data-snel]');
-      if (!b || b.getAttribute('aria-disabled') === 'true') return;
+      if (!b) return;
+      e.preventDefault();                 // de focus blijft in het veld: Enter verstuurt meteen
+      if (b.getAttribute('aria-disabled') === 'true') return;
       kiesSnel(b);
     });
     blad.doos.addEventListener('click', e => {
@@ -265,6 +266,7 @@
       },
       sluit: () => blad.sluit()
     };
+    if (o.boven) o.boven(blad.doos.querySelector('.bedragblad__boven'), api);
     if (st.c) zet(st.c); else tekenStaat();
     veld.focus({ preventScroll: true });
     return api;

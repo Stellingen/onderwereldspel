@@ -52,7 +52,7 @@
       rijen: Object.freeze({
         uitrusting: 'Kleding en wapens, en wat ze doen',
         trainen: 'Vaardigheden trainen en bijkomen',
-        familie: 'Kies een familie en vecht mee om de stad',
+        familie: 'Kies een familie en vecht mee',
         ranglijst: 'Hoe je ervoor staat tegenover de rest',
         lid: 'Gratis, VIP of High roller',
         instellingen: 'Codes, thema, tekst en geluid'

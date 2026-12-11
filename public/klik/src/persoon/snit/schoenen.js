@@ -4,7 +4,7 @@
  * enkellaars met hak en hoge laars. Per stuk een vorm (hoogte van de schacht, zool, neus, hak, sluiting, materiaal), in
  * voor-, zij- en achteraanzicht. De schoen hangt aan de voet- en beenankers (hoed.js `hulpB.verrijk`), nooit aan vaste
  * coördinaten. Laag `schoenen` ligt onder de broek; een schacht die over de broek gaat (regenlaars, hoge laars) in
- * `schoen-over`. Zij: de verre voet in `schoen-ver`.
+ * `schoen-over`. Zij: de verre voet in `schoenen-ver`.
  */
 (function (wortel) {
   'use strict';
@@ -240,7 +240,7 @@
   // Profiel: hiel links, neus rechts; v omhoog vanaf de vloer.
   function zij(V, A, vt, v, T, T2, Z, stuk, c) {
     const P = vt.P, ver = vt.zicht === 'ver', lod = A.lod, mid = lod >= 1, hoog = lod >= 2;
-    const laag = ver ? 'schoen-ver' : 'schoenen';
+    const laag = ver ? 'schoenen-ver' : 'schoenen';
     const hk = v.hak || 0, zd = v.zool, spits = v.neus === 'spits' ? 1 : 0, breed = v.neus === 'breed' ? 1 : 0, grof = v.grof ? 1 : 0;
     const teen = 19 + spits * 3.4 + breed * 0.6 + grof * 0.8, hiel = -6.6 - grof * 0.6;
     // zoollijn: met hak ligt de hiel hoog en de bal op de vloer

@@ -414,7 +414,7 @@
       const slot = rang() < f.vanafRang;
       const reden = slot ? t.rangSlot(t.soort[f.soort] || f.naam, rangNaam(f.vanafRang), punten(xpNodig(f.vanafRang))) : '';
       const kopenUit = slot || f.gesloten || bank() <= 0;
-      return h`${reden ? h`<p class="slotregel" id="bd-reden-${id}"><span class="chip chip--slot">${ico('slot', 'ico ico--s')}${t.slot(rangNaam(f.vanafRang))}</span><span>${reden}</span></p>` : ''}
+      return h`${reden ? h`<p class="slotregel" id="bd-reden-${id}"><span class="chip chip--slot">${ico('slot', 'ico ico--s')}${t.slot(rangNaam(f.vanafRang))}</span> <span>${reden}</span></p>` : ''}
         <div class="knoppen knoppen--vol">
           <button type="button" class="knop" data-actie="beurs-verkoop" data-arg="${id}"${p && !p.bezig ? '' : OW.ruw(' aria-disabled="true"')}>${t.verkopen}</button>
           <button type="button" class="knop knop--hoofd" data-actie="beurs-koop" data-arg="${id}"${kopenUit ? OW.ruw(` aria-disabled="true"${reden ? ` aria-describedby="bd-reden-${id}"` : ''}`) : ''}>${t.kopen}</button>

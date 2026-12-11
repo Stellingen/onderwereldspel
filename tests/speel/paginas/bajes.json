@@ -1,0 +1,16 @@
+{
+  "id": "bajes",
+  "pakket": "M1-25",
+  "titel": "Bajes",
+  "paden": ["/game/bajes"],
+  "bestanden": [
+    "public/klik/src/paginas/bajes.js",
+    "public/klik/src/ui/gezocht.js",
+    "public/klik/src/css/40-schermen/bajes.css",
+    "public/klik/src/teksten/bajes.js"
+  ],
+  "test": "tests/speel/pagina-bajes.test.js",
+  "verzoeken": ["GET /api/justitie", "POST /api/justitie/borg", "POST /api/justitie/onderduiken", "POST /api/justitie/controle", "POST /api/justitie/ziekenhuis"],
+  "h1": 1,
+  "hoofdknop": 1
+}

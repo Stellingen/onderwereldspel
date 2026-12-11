@@ -27,7 +27,7 @@
       vrij: 'Je hebt geen dienst',
       loopt: function (klok) { return 'Dienst tot ' + klok; },
       klaar: 'Je loon staat klaar',
-      uur: function (tijd) { return 'Nieuwe prijzen over ' + tijd; }
+      uur: 'Nieuwe prijzen over'
     }),
 
     // ---------------------------------------------------------------- baantje
@@ -67,7 +67,7 @@
       ophalen: function (bedrag) { return 'Haal ' + bedrag + ' op'; },
       klaar: 'Je dienst zit erop',
       vandaag: function (al, max) { return 'Vandaag ' + al + ' van ' + max + ' uur gewerkt'; },
-      plafondVol: function (tijd) { return 'Je hebt vandaag genoeg gewerkt. Om 5:00 begint een nieuwe dag, over ' + tijd + '.'; },
+      plafondVol: 'Je hebt vandaag genoeg gewerkt. Om 5:00 begint een nieuwe dag, over',
       teVeelUren: function (over) { return 'Vandaag kun je nog ' + uur(over) + ' werken.'; },
       plekken: function (bezet, max) { return max === 1 ? '1 plek' : bezet + ' van ' + max + ' plekken bezet'; },
       tweedePlek: 'Tweede plek vrij',

@@ -25,7 +25,8 @@
 .jij-held h1{/* beeld */font-family:var(--f-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);color:#FFF8E8;overflow-wrap:anywhere;
   text-shadow:0 2px 12px rgb(0 0 0 / .6)}
 .jij-held h1:focus{outline:none}
-.jij-held__rang{/* beeld */display:inline-flex;align-items:center;gap:6px;color:#F0D594;font-weight:var(--g-half)}
+.jij-held__rang{/* beeld */display:inline-flex;align-items:center;gap:6px;color:#F0D594;font-weight:var(--g-half);font-size:var(--t-s)}
+@media (width >= 1024px){ .jij-held__rang{font-size:var(--t-m)} }
 .jij-held__meter{inline-size:min(100%,320px);display:flex;flex-direction:column;gap:6px}
 .jij-held__meter .meter__rij{/* beeld */color:#D2D8DA;font-size:var(--t-s)}
 .jij-held__meter .meter__rij b{/* beeld */color:#FFF8E8}
@@ -61,10 +62,10 @@
 
 @media (width >= 1024px){
   .jij-pagina{gap:var(--s-5)}
-  .jij-held{min-block-size:430px;align-items:center}
+  .jij-held{min-block-size:500px;align-items:center}
   .jij-held__tekst{padding:var(--s-8) var(--s-10);max-inline-size:52%;gap:var(--s-3)}
   .jij-held h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
-  .jij-held__pop{inset-inline-end:12%;block-size:94%}
+  .jij-held__pop{inset-inline-end:13%;block-size:97%;inset-block-end:2px}
   .jij-held__podium{inset-inline-end:2%;inline-size:56%}
   .jij-tegels{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--lijn)}
   .jij-tegels>li{background:var(--vlak)}
@@ -225,7 +226,7 @@
   .fam-kop:has(.fam-kop__wapens) .fam-kop__tekst{max-inline-size:100%}
   .fam-kop__wapen .wapen{inline-size:60px}
   .fam-kop__pop{opacity:.9;block-size:92%;inset-inline-end:-4%}
-  .fam-kop:has(.fam-kop__pop:not([hidden])) .fam-kop__tekst{max-inline-size:62%}
+  .fam-kop:has(.fam-kop__pop:not([hidden])) .fam-kop__tekst{max-inline-size:56%}
 }
 
 /* ================================================================ Ranglijst ========================================== */

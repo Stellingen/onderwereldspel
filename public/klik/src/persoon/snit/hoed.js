@@ -26,14 +26,14 @@
   /* ================================================================ hulpB: z-tabel ==== */
   // Lagen van deel B per aanzicht. Een laag die het lichaam zelf al kent (L.Z) gaat voor; dit vult aan.
   const ZB = {
-    voor: { grond: 0, 'hoed-achter': 10, 'capuchon-achter': 12, 'tas-rug': 20, 'tas-rug-band': 69.5, benen: 30, romp: 34, schoenen: 40,
+    voor: { 'handschoen-ver': 23.2, 'pols-ver': 23.4, 'ring-ver': 23.5, grond: 0, 'hoed-achter': 10, 'capuchon-achter': 12, 'tas-rug': 20, 'tas-rug-band': 69.5, benen: 30, romp: 34, schoenen: 40,
       'schoen-over': 46, nek: 50, das: 55.5, bovenlijf: 54, armen: 56, ketting: 58.5, mouwen: 60, jas: 66, jasmouwen: 68, sjaal: 69,
       'tas-heup': 70.5, 'tas-hand': 71, handen: 72, handschoen: 73, pols: 74, ring: 76, oren: 78, oor: 79, hoofd: 80, grill: 85.2,
       masker: 87, bril: 90, 'haar-voor': 92, hoofddeksel: 98, 'hoed-klep': 99 },
-    zij: { 'hand-ver': 9.2, 'pols-ver': 9.5, 'handschoen-ver': 9.4, 'ring-ver': 9.6, 'schoen-ver': 21, 'capuchon-achter': 13, 'tas-rug': 24,
+    zij: { 'handschoen-ver': 7.2, 'pols-ver': 7.4, 'ring-ver': 7.5, 'schoenen-ver': 10, 'capuchon-achter': 13, 'tas-rug': 24,
       'schoen-over': 46, das: 55.5, ketting: 58.5, sjaal: 69, 'tas-rug-band': 69.5, 'tas-heup': 70.5, 'tas-hand': 73, handschoen: 74.5,
       ring: 76, oor: 79, grill: 85.2, masker: 87, 'hoed-klep': 99 },
-    achter: { 'hoed-klep': 6, bril: 7, grill: 7, das: 7, ketting: 12, 'tas-heup': 20, 'schoen-over': 46, 'tas-rug-band': 67, handschoen: 73,
+    achter: { 'hoed-klep': 6, bril: 7, grill: 7, das: 7, ketting: 51, 'handschoen-ver': 23.2, 'pols-ver': 23.4, 'ring-ver': 23.5, 'tas-heup': 20, 'schoen-over': 46, 'tas-rug-band': 67, handschoen: 73,
       ring: 75, 'tas-hand': 75.5, oor: 77, sjaal: 82, 'tas-rug': 85, masker: 93, 'capuchon-achter': 79 },
   };
   const HOOFDLAGEN = new Set(['oren', 'oor', 'hoofd', 'grill', 'masker', 'bril', 'haar-voor', 'haar-achter', 'hoed-achter', 'capuchon-achter',

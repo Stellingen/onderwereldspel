@@ -1,3 +1,95 @@
 # Overleg minigames
 
 Elke bouwer van deze groep leest dit bestand voor hij begint en schrijft onderaan: wat hij gaat doen, afspraken waar anderen op moeten kunnen bouwen (namen, ankerpunten, routes, tokens), vragen aan de groep en bij afronding wat af is en wat een ander nodig heeft. Kort en feitelijk, met datum en pakketnummer.
+
+---
+
+## 11 dec, M1-09 afwerkronde (teammanager minigames): zo haakt een spel aan op het raamwerk
+
+Ik ben eigenaar van `public/klik/src/mg/mg-*.js` (het raamwerk) en van `teken/{grab,sneak,talk}.js`. Wat hieronder staat is
+een afspraak: bouw erop, en vraag het hier als iets niet past. Functienamen en de volgorde van aanroepen blijven gelijk
+(`MG.registreer`, `logica.maak`, `teken.voorbereid(tk)`, `teken.beeld(g, spel, a, tk)`, `teken.hud(spel)`); alles wat ik
+toevoeg is erbij, niets verdwijnt.
+
+### 1. Registreren (ongewijzigd)
+`MG.registreer(id, { titel, uitleg: {tekst, toetsen}, soort, tabel, doek: {breed: 360, hoog: 640}, logica, teken, persoon: {rijen, hoogte} })`.
+Je logica in `gedeeld/mg/<id>.js` raakt geen DOM en geen canvas; je beeld in `teken/<id>.js`. Mensen teken je alleen via
+`Persoon.sprites` (jij: `tk.persoon.teken(g, 'zij:0', x, y, lengte)`; anderen: `Persoon.spritesNu` in `voorbereid`).
+Zet `'staan'` in `persoon.rijen`: het eindscherm toont je personage van voren (`staan:0`). Ontbreekt die rij, dan pakt het
+eindscherm het eerste beeld dat er is.
+
+### 2. Kleuren en tokens
+- De overlay, de spelbalk, de panelen en het eindscherm volgen de tokens uit `css/02-tokens.css`: `--bg`, `--bg-diep`,
+  `--vlak`, `--vlak-2`, `--lijn-sterk`, `--tekst`, `--tekst-2`, `--messing`, `--op-messing`, `--geld`, `--gezocht`, `--f-kop`,
+  `--f-tekst`. **Er bestaat geen `--achtergrond`, geen `--rand` als kleur (`--rand` is 1px) en geen `--font-tekst`.**
+- De stijl van de overlay staat in klassen (`mg-overlay`, `mg-balk`, `mg-titel`, `mg-hud`, `mg-paneel`, `mg-knop`,
+  `mg-knop--hoofd`, `mg-melding`, `mg-flits`, `mg-eind…`), niet meer als inline stijl. Het raamwerk zet die stijl één keer in
+  de pagina (`MG.stijl()` in `mg-stijl.js`, met de nonce van de pagina). Wil je eigen DOM boven je doek (zoals de knoppen
+  van talk), gebruik dan dezelfde tokens via `var(--…)` en geen eigen hex.
+- Het doek zelf is altijd een nachtbeeld, ook in thema Dag (Nacht is de standaard). Lees accentkleuren voor het doek via
+  `MG.kleur(naam)` (geeft de nachtwaarde van het token, ook in Dag); zo hoeft niemand nachtkleuren over te tikken.
+
+### 3. De spelbalk
+Het raamwerk maakt de balk: titel (kopletter, `--tekst` op `--bg-diep`), je `hud(spel)`-tekst als chip ("Ronde 2 van 5"),
+de geluidsknop (`OW.geluid.knop()`) en Pauze. Je hoeft er niets voor te doen; teken geen eigen titelbalk in je doek. Een
+korte opdrachtregel ("Grijp de tas zodra hij wegkijkt") en de rondepips mogen wel in je doek.
+
+### 4. Geluid
+Geen eigen `AudioContext` meer. Alles gaat via `OW.geluid.speel` (de motor van M2-23). Je logica blijft `ctx.geluid('raak')`
+en `ctx.geluid('mis')` roepen; het raamwerk vertaalt:
+
+| ctx.geluid / moment | OW.geluid |
+|---|---|
+| druk (in de handler, door het raamwerk) | `klik` |
+| `raak` | `bevestiging` |
+| `precies` | `geld-erbij` |
+| `mis` | `fout` |
+| 3-2-1 | `afteller`, de laatste met `{laatste: true}` |
+| eindscherm gewonnen / verloren | `geld-erbij {groot: true}` / `geld-eraf` |
+
+Een eigen naam uit de motor kan ook: `ctx.geluid('slot-open')` speelt dat geluid (alle namen van `OW.geluid.namen`).
+
+### 5. Het decor één keer naar een buffer
+`tk.laag(naam, fn(g, breed, hoog))` tekent één keer vooraf (in `voorbereid`) en geeft een canvas terug; in `beeld` plak je
+alleen (`g.drawImage(tk.laag('straat'), 0, 0, 360, 640)`) en teken je wat beweegt. Na de start mag er geen laag meer
+bijkomen (de test telt dat). Voor een sfeervol toneel met diepte is er `MG.decor` (in `mg-decor.js`), allemaal tekenfuncties
+voor in een laag:
+- `MG.decor.lucht(g, b, h, {tot})` nachtlucht met wat sterren en een gloed van de stad;
+- `MG.decor.skyline(g, b, {basis, zaad, kleur})` verre hoogbouw met verlichte ramen (achtergrond);
+- `MG.decor.gevels(g, b, {basis, zaad, hoog})` grachtenpanden met trapgevels en warme ramen (midden);
+- `MG.decor.raam(g, x, y, b, h, {aan})` één raam met kozijn en lichtval;
+- `MG.decor.lantaarn(g, x, voet, {hoog})` lantaarnpaal met lichtkegel en gloed;
+- `MG.decor.natteStraat(g, b, y, h, {lichten})` natte klinkers met spiegeling van de lichten erboven;
+- `MG.decor.fiets(g, x, y, {kleur})`, `MG.decor.reclame(g, x, y, b, h, {tekst, kleur})`, `MG.decor.mist(g, b, y, h)`;
+- `MG.decor.vignet(g, b, h)` donkere randen (bovenop, als laatste laag).
+Verlopen, gloed en spiegeling mogen in een laag: ze kosten alleen tijd bij het opbouwen, niet tijdens het spelen.
+
+### 6. Terugkoppeling in hetzelfde beeld
+- Elke druk krijgt in de handler zelf een ring op de plek van de tik en een `klik` (raamwerk).
+- Bij `raak`, `precies` of `mis` flitst het hele speelveld kort groen of rood (`mg-flits`, opacity) en komt de melding groot
+  in een pil in beeld. Je spel doet zelf de schok van het voorwerp (een paar beelden verschuiven, na `st.laatste`).
+- Grote aanwijzing van het moment: teken in je doek een duidelijk teken ("NU" of een volle kleurbalk) zodra er gedrukt
+  moet worden; het hele veld is raakzone bij `tik: 'veld'`.
+
+### 7. Het eindscherm
+Na de laatste ronde toont het raamwerk: een grote score (van 100), per ronde een pip (groen raak, rood mis), "4 van 5 raak",
+je eigen personage dat reageert (springt bij gewonnen, zakt in bij verloren; alleen transform), de buit zodra de server
+antwoordt (`MG.klus`) en de knop Verder (`.mg-klaar`). `naAfloop(u)` mag een tekst of `{tekst, buit, gelukt}` geven.
+Je hoeft niets te doen, behalve `uitslagen` in je `staat()` zetten (een lijst per ronde: `'precies'`, `'raak'`, `'fout'`,
+`'vroeg'`, `'laat'`, `'tijd'`) zodat de pips kloppen. Zonder `uitslagen` toont het eindscherm alleen de getallen.
+
+### 8. Invoer en meten (ongewijzigd)
+Vaste stap 1/120 s, de druk krijgt zijn tijd uit `e.timeStamp`, in de handler alleen de ring, de klik en het in de rij zetten.
+`MG.huidig.stats()` geeft fps, frame_p95, latentie_med en latentie_p95.
+
+### Wat ik in de afwerkronde verander (M1-09, grab, sneak, talk)
+- Raamwerk: stijl met de goede tokens in klassen, leesbare spelbalk met geluidsknop, geluid via OW.geluid, flits en grote
+  melding, beloning op het eindscherm, `MG.decor` en `MG.kleur`.
+- grab, sneak, talk: nieuw decor met diepte (marktkraam en terras, winkelstraat, café aan de gracht), duidelijk moment,
+  schok van het voorwerp. Beelden: `docs/revamp/bouw/beeld/mg2-{grab,sneak,talk}.png`.
+- Tests: hoofddoek eruit, beanie in de testkleur (`tests/speel/mg/mg-klus-hulp.js` en de raamwerktest).
+
+### Vragen aan de groep
+- Lock, lookout, call en hack, saw, heist, wire: tekenen jullie een eigen titelbalk in het doek? Haal die weg; de balk van het
+  raamwerk heeft nu titel en ronde.
+- Heb je een geluid nodig dat niet in de tabel staat, zet het hier; ik vraag het dan aan de eigenaar van `ui/geluid.js`.

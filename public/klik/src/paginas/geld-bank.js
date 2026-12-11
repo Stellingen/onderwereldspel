@@ -376,7 +376,7 @@
     const s = m.spaar, r = rang();
     const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--geld">${ico('rente')}</span><div class="krimp"><h2 class="kaart__titel" id="gb-spaar-t">${t.spaarTitel}</h2><p class="kaart__sub">${t.spaarSub(pct(s.rentePerDag))}</p></div>${bezig(m, 'spaar') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>`;
     if (r < s.vanafRang) {
-      return h`${kop}<p class="slotregel">${slotChip(s.vanafRang)}<span>${slotTekst(t.spaarTitel, s.vanafRang)}</span></p>`;
+      return h`${kop}<p class="slotregel">${slotChip(s.vanafRang)} <span>${slotTekst(t.spaarTitel, s.vanafRang)}</span></p>`;
     }
     const rente = Math.floor(Math.min(s.laagste, s.plafond) * s.rentePerDag);
     const vol = s.plafond ? Math.min(1, s.saldo / s.plafond) : 0;
@@ -397,7 +397,7 @@
   function depHtml(t, m) {
     const d = m.deposito, r = rang();
     const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--geld">${ico('deposito')}</span><div class="krimp"><h2 class="kaart__titel">${t.depTitel}</h2><p class="kaart__sub">${t.depSub(euro(d.min), euro(d.plafond))}</p></div>${bezig(m, 'dep') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>`;
-    if (r < d.vanafRang) return h`${kop}<p class="slotregel">${slotChip(d.vanafRang)}<span>${slotTekst(t.depTitel, d.vanafRang)}</span></p>`;
+    if (r < d.vanafRang) return h`${kop}<p class="slotregel">${slotChip(d.vanafRang)} <span>${slotTekst(t.depTitel, d.vanafRang)}</span></p>`;
     const vol = d.lopend.length >= d.plekken;
     const lening = m.leningen.some(l => l.soort === 'bank' && l.open > 0);
     const reden = lening ? t.depLening : vol ? t.depVol : '';
@@ -419,7 +419,7 @@
   function kluisHtml(t, m) {
     const k = m.kluis, r = rang();
     const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--zwart">${ico('kluis')}</span><div class="krimp"><h2 class="kaart__titel">${t.kluisTitel}</h2><p class="kaart__sub">${t.kluisSub}</p></div>${bezig(m, 'kluis') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>`;
-    if (r < k.vanafRang) return h`${kop}<p class="slotregel">${slotChip(k.vanafRang)}<span>${slotTekst(t.kluisTitel, k.vanafRang)}</span></p>`;
+    if (r < k.vanafRang) return h`${kop}<p class="slotregel">${slotChip(k.vanafRang)} <span>${slotTekst(t.kluisTitel, k.vanafRang)}</span></p>`;
     if (!k.niveau) {
       const v = k.volgende;
       const kan = m.tegoed.bank >= v.kosten;
@@ -446,7 +446,7 @@
     const id = 'gb-leen-' + soort;
     let midden, knop;
     if (r < L.vanafRang) {
-      midden = h`<p class="slotregel">${slotChip(L.vanafRang)}<span>${slotTekst(naam, L.vanafRang)}</span></p>`;
+      midden = h`<p class="slotregel">${slotChip(L.vanafRang)} <span>${slotTekst(naam, L.vanafRang)}</span></p>`;
       knop = '';
     } else if (lopend) {
       const te = lopend.status === 'achterstand';

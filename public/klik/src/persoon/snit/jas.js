@@ -64,7 +64,7 @@
       const hals = P.sluiting === 'v' && kant !== 'achter'
         ? halslijn(A, { v: true, diep: vPunt[1] - A.hals[1], breed: 1.5 })
         : halslijn(A, { diep: 0, hoog: 2, breed: 1 });
-      const pts = omtrek(A, kanten, hals, P.overall ? 0.5 : 1.4);
+      const pts = omtrek(A, kanten, hals, P.overall ? 0.5 : P.cutaway && kant === 'voor' ? -P.cutaway : 1.4);
       items.push([h.glad(pts, true), 0]);
     }
     for (const [d, s] of items) {
@@ -99,11 +99,11 @@
         if (P.knopen === 'rij' && s !== 0 && mid) for (let i = 0; i < 5; i++) inn.push(...knoop(h, op(A, 1.8 + i * 1.3, s * 0.13), 1.05, tonen(h, '#b08a3a', 'metaal'), lod));
         if (P.knopen === 'dubbel' && mid) for (const t of [vT + 0.4, vT + 1.5, vT + 2.6]) for (const u of [-0.3, 0.3]) inn.push(...knoop(h, op(A, t, u), 1.25, tonen(h, '#2b2622', 'leer'), lod));
         if (P.knopen === 'enkel' && mid) for (const t of [vT + 0.6, vT + 1.6, vT + 2.6]) inn.push(...knoop(h, op(A, t, 0.04), 1.3, tonen(h, '#2b2622', 'leer'), lod));
-        if (P.sluiting === 'v' || (P.sluiting === 'open' && s === 0)) inn.push(h.S(h.glad([vPunt, op(A, 7, 0.02), add(zm, 0.5, 1)]), T.d, 1, 0.6));
+        if (P.sluiting === 'v' || (P.sluiting === 'open' && s === 0)) inn.push(h.S(h.glad([vPunt, op(A, 7, 0.02), add(zm, 0.5, P.cutaway ? -P.cutaway : 1)]), T.d, 1, 0.6));
         if (P.zakken) inn.push(...zakken(h, A, P, T, lod, s, zl, zr, zoom));
       } else if (kant === 'achter') {
         if (mid) inn.push(h.S(h.glad([add(A.hals, 0, 3), op(A, 4, 0), op(A, 7, 0), add(zm, 0, 0)]), T.d, 0.8, 0.5));
-        if (P.zoomF && mid) inn.push(h.F(h.glad([add(zm, -2.4, 1.4), add(zm, 0, -Math.min(30, zoom * 0.45)), add(zm, 2.4, 1.4)], true), T.d, 0.55));   // split
+        if ((P.zoomF || P.split) && mid) inn.push(h.F(h.glad([add(zm, -2.4, 1.4), add(zm, 0, -Math.min(30, zoom * 0.45)), add(zm, 2.4, 1.4)], true), T.d, 0.55));   // split
         if (P.ceintuur || P.overall) inn.push(h.S(h.glad([op(A, 2.2, -1), op(A, 2.4, 0), op(A, 2.2, 1)]), T.d, 0.7, 0.5));
         if (stuk.pat === 'opdruk' || stuk.id === 'hesje') {
           const p = op(A, 3.8, 0), w = (op(A, 3.8, 0.7)[0] - op(A, 3.8, -0.7)[0]) / 2;

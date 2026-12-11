@@ -1,0 +1,16 @@
+{
+  "id": "jij-trainen",
+  "pakket": "M1-26",
+  "titel": "Trainen en bijkomen",
+  "paden": ["/game/jij/trainen", "/game/jij"],
+  "bestanden": [
+    "public/klik/src/paginas/jij-trainen.js",
+    "public/klik/src/css/40-schermen/jij-trainen.css",
+    "public/klik/src/teksten/trainen.js",
+    "server/routes/training.js"
+  ],
+  "test": "tests/speel/pagina-trainen.test.js",
+  "verzoeken": ["GET /api/training", "POST /api/training/start", "POST /api/training/opkikker"],
+  "h1": 1,
+  "hoofdknop": 1
+}

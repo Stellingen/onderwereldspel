@@ -111,7 +111,7 @@ function klussen() {
   let voeg = '';
   for (let i = 1; i < 16; i++) {
     const yl = i * H / 16, ylv = 250 + (530 - 250) * i / 16;
-    voeg += d`M0 ${yl}L790 ${ylv}M${W} ${yl}L1070 ${ylv}`;
+    voeg += d`M0 ${yl}L790 ${ylv}M${W + 240} ${yl + (yl - ylv) * 240 / 530}L1070 ${ylv}`;
   }
   t.pad({ f: 'none', s: '#000', so: .45, sw: 2 }, voeg);
   // grond: natte klinkers en een plas met de lamp erin
@@ -146,8 +146,8 @@ function klussen() {
   // container links, buizen rechts
   t.pad({ f: '#16201e' }, d`M520 620V500l200-30v112z`);
   t.pad({ f: '#3a4a44', o: .8 }, d`M520 500l200-30v8l-200 30z`);
-  t.pad({ f: 'none', s: '#0a0909', sw: 10 }, d`M1470 0V${H}M1520 0V${H}`);
-  t.pad({ f: 'none', s: '#a0703f', so: .5, sw: 2 }, d`M1466 0V${H}M1516 0V${H}`);
+  t.pad({ f: 'none', s: '#0a0909', sw: 10 }, d`M1700 0V${H}M1750 0V${H}`);
+  t.pad({ f: 'none', s: '#a0703f', so: .5, sw: 2 }, d`M1696 0V${H}M1746 0V${H}`);
   // stoom uit een rooster
   t.vlak({ f: t.lin('ms', [[0, '#ffc890', 0], [.7, '#ffc890', .16], [1, '#ffc890', 0]]) }, 700, 430, 460, 110);
   t.sluit();

@@ -1,0 +1,152 @@
+/* Straat › Werk, Auto’s en Huurmoord (M2-18 en M2-19, ontwerp 03 §4.3). Elk scherm begint met een sfeerbeeld (canvas met
+   een eigen tekening en je personage ervoor), daaronder kaarten. Telefoon één kolom; computer twee kolommen.
+   Alleen transform en opacity bewegen. Het beeld is een illustratie: tekst erop is altijd licht op een donker verloop. */
+@layer schermen{
+.werk,.autos,.hm{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
+
+/* ---------- sfeerbeeld ---------- */
+.sfeer{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:232px;border:1px solid var(--lijn);
+  box-shadow:var(--schaduw-2);isolation:isolate;background:#0C141C;contain:layout paint}
+.sfeer__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 100%;z-index:var(--stapel-onder)}
+.sfeer::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
+  background:linear-gradient(90deg,rgb(6 10 16 / .9) 0%,rgb(6 10 16 / .62) 46%,rgb(6 10 16 / 0) 76%)}
+.sfeer--huurmoord::after{/* beeld */background:linear-gradient(90deg,rgb(10 6 10 / .92) 0%,rgb(14 6 10 / .62) 48%,rgb(14 6 10 / 0) 78%)}
+.sfeer__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(34ch,68%);color:#F3F1EA}
+.sfeer__tekst h1{/* beeld */font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F3F1EA}
+.sfeer__tekst h1:focus{outline:none}
+.sfeer__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
+.sfeer__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
+.sfeer__chips:empty{display:none}
+.sfeer .chip{/* beeld */background:rgb(10 16 22 / .74);color:#E6EAEA;border-color:rgb(255 255 255 / .12)}
+.sfeer .chip--geld{/* beeld */color:#8EE3A8}
+.sfeer .chip--gezocht{/* beeld */color:#FF9A92}
+.sfeer__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:1%;inset-block-end:-6px;block-size:96%;inline-size:auto;
+  filter:drop-shadow(0 0 1px rgb(255 226 160 / .7)) drop-shadow(0 10px 12px rgb(0 0 0 / .55))}
+.sfeer--huurmoord .sfeer__pop{/* beeld */filter:drop-shadow(0 0 1px rgb(255 120 110 / .7)) drop-shadow(0 10px 12px rgb(0 0 0 / .6))}
+
+/* ---------- gedeeld ---------- */
+.werk-raster,.autos-raster,.hm-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);align-items:start}
+.werk .kaart,.autos .kaart,.hm .kaart{min-inline-size:0}
+.werk-label{display:block;font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin:var(--s-4) 0 var(--s-2);padding:0}
+.werk-reden{margin-block:var(--s-3);font-size:var(--t-s);line-height:var(--l-s)}
+.werk-laden{display:flex;flex-direction:column;gap:var(--s-2);padding-block:var(--s-2)}
+.werk-laden .skelet{block-size:52px;border-radius:var(--r-m)}
+.werk-laden__traag{font-size:var(--t-s);opacity:0;animation:werk-traag 1ms 8s forwards}
+@keyframes werk-traag{to{opacity:1}}
+.werk-slot{padding:var(--s-6) var(--s-4)}
+[data-uit]{opacity:.72}
+.knop--hoofd[data-uit]{background:var(--vlak-3);color:var(--tekst-2);border-color:var(--lijn-sterk);box-shadow:none}
+.werk-meer{margin-block-start:var(--s-4);border-block-start:1px solid var(--lijn);padding-block-start:var(--s-2)}
+.werk-meer>summary{display:flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak);cursor:pointer;color:var(--tekst-2);font-size:var(--t-s);
+  font-weight:var(--g-half);list-style:none;border-radius:var(--r-s)}
+.werk-meer>summary::-webkit-details-marker{display:none}
+.werk-meer>summary:hover{color:var(--tekst)}
+.werk-meer>summary:focus-visible{box-shadow:var(--focus)}
+.werk-meer__pijl{transition:transform var(--d-snel) var(--e-std)}
+.werk-meer[open] .werk-meer__pijl{transform:rotate(90deg)}
+.werk-meer>p{font-size:var(--t-s);line-height:var(--l-s);margin-block-end:var(--s-2)}
+.werk-lid{margin-block-start:var(--s-2)}
+.werk-lid .tabel{inline-size:100%;font-size:var(--t-s)}
+.werk-lid__kop{caption-side:top;text-align:start;display:flex;align-items:center;gap:6px;padding-block-end:var(--s-2);color:var(--tekst-2);font-size:var(--t-xs)}
+.werk-lid th[scope="row"]{font-weight:var(--g-normal);color:var(--tekst-2)}
+.werk-lid .is-jij{color:var(--messing-tekst);font-weight:var(--g-half)}
+.werk-lid th small{font-weight:var(--g-normal);color:var(--tekst-3);font-size:var(--t-xs)}
+.werk-risico{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-s);color:var(--tekst-2);line-height:var(--l-s);margin-block-start:var(--s-4)}
+.werk-risico .ico{color:var(--gezocht);flex:none;margin-block-start:2px}
+
+/* ---------- baantje ---------- */
+.werk-loon{flex:none;font-variant-numeric:tabular-nums}
+.dienst{position:relative;margin-block-start:var(--s-3);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak-2);border:1px solid var(--lijn);overflow:hidden}
+.dienst.is-klaar{border-color:color-mix(in oklab,var(--geld) 45%,transparent);background:linear-gradient(180deg,var(--tint-geld),var(--vlak-2) 70%)}
+.dienst__kop{display:flex;align-items:center;gap:var(--s-3)}
+.dienst__kop .krimp{display:flex;flex-direction:column;min-inline-size:0}
+.dienst__naam{font-weight:var(--g-half);overflow-wrap:anywhere}
+.dienst__kop .kleur-2{font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.dienst__teller{flex:none;font-size:var(--t-m);color:var(--tekst);font-weight:var(--g-half)}
+.dienst__balk{display:block;block-size:8px;margin-block:var(--s-3) var(--s-2);border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden}
+.dienst__balk>i{display:block;block-size:100%;border-radius:inherit;background:linear-gradient(90deg,color-mix(in oklab,var(--geld) 60%,var(--bg-diep)),var(--geld));
+  transform-origin:0 50%;animation-name:werk-balk;animation-timing-function:linear;animation-fill-mode:both}
+.dienst__balk>i.vol{transform:none;animation:none}
+@keyframes werk-balk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dienst__voet{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.dienst__voet .knop{margin-inline-start:auto}
+.werk-ophalen{margin-block-start:var(--s-3)}
+.werk-tweede{margin-block-start:var(--s-5)}
+.baan-keuze{border:0;margin:0;padding:0;min-inline-size:0}
+.baan-lijst{display:flex;flex-direction:column;gap:var(--s-2)}
+.baan-rij{border:1px solid var(--lijn);border-radius:var(--r-m);background:var(--vlak-2);cursor:pointer;min-block-size:64px}
+.baan-rij.is-gekozen{border-color:var(--messing-lijn);background:var(--tint-messing)}
+.baan-rij:has(input:focus-visible){box-shadow:var(--focus)}
+.baan-rij input{position:absolute;opacity:0;inline-size:1px;block-size:1px}
+.baan-rij.is-op-slot{cursor:default;background:transparent;border-style:dashed}
+.baan-uitleg{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:var(--s-2)}
+.baan-uren{display:flex;inline-size:100%;margin-block-end:var(--s-4)}
+.baan-uren button{flex:1 1 0;min-inline-size:0}
+.werk-uren{margin-block-start:var(--s-5)}
+
+/* ---------- dealen ---------- */
+.deal-uur{flex:none;font-variant-numeric:tabular-nums}
+.deal-producten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
+.deal-prod{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--s-3);border-radius:var(--r-m);border:1px solid var(--lijn-invoer);
+  background:var(--vlak-2);text-align:start;min-block-size:76px;min-inline-size:0;color:var(--tekst);position:relative}
+.deal-prod .ico{color:var(--zwart)}
+.deal-prod__naam{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s);overflow-wrap:anywhere}
+.deal-prod small{font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.deal-prod.is-gekozen{border-color:var(--messing-lijn);background:var(--tint-messing);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
+.deal-prod:focus-visible{box-shadow:var(--focus)}
+.deal-prod.is-op-slot{border-style:dashed;background:transparent;color:var(--tekst-2)}
+.deal-prod.is-op-slot .ico{color:var(--tekst-2)}
+.deal-groot{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-block:var(--s-4) var(--s-3);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak-2);border:1px solid var(--lijn)}
+.deal-groot .stat__getal{font-size:var(--t-xl);line-height:var(--l-xl)}
+.deal-koop{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}
+.deal-koop .knop--hoofd{flex:1 1 180px;white-space:normal}
+.deal-r{font-size:var(--t-s);margin-block-start:var(--s-2)}
+.deal-straat-kop{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap;margin-block-start:var(--s-5)}
+.deal-straat-kop .werk-label{margin:0}
+.deal-straat-kop .kleur-2{font-size:var(--t-xs)}
+.deal-wacht{margin-block-start:var(--s-2);font-size:var(--t-s)}
+.deal-tip{margin-block-start:var(--s-3)}
+.deal-laatste{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;margin-block-start:var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-m);font-size:var(--t-s);
+  animation:werk-in var(--d-nadruk) var(--e-uit)}
+.deal-laatste--goed{background:var(--tint-geld);color:var(--tekst)}
+.deal-laatste--goed .ico{color:var(--geld)}
+.deal-laatste--mis{background:var(--tint-gezocht)}
+.deal-laatste--mis .ico{color:var(--gezocht)}
+.deal-laatste span{flex:1 1 auto}
+@keyframes werk-in{from{opacity:0;transform:translateY(6px)}}
+.deal-delen{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);margin-block-start:var(--s-3)}
+.deal-deel__kop{display:flex;align-items:center;gap:var(--s-2);font-family:var(--f-tekst);font-size:var(--t-xs);font-weight:var(--g-half);color:var(--tekst-2);
+  text-transform:uppercase;letter-spacing:.06em;margin-block-end:var(--s-1)}
+.deal-stip{inline-size:10px;block-size:10px;border-radius:50%;flex:none}
+.deal-stip--ams{background:#B9785A}.deal-stip--utr{background:#D9A441}.deal-stip--rdam{background:#7FA3BC}
+.deal-buurten{border-radius:var(--r-m);border:1px solid var(--lijn);overflow:hidden}
+.deal-buurt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s-2);padding:6px 6px 6px var(--s-3);min-block-size:52px;background:var(--vlak)}
+.deal-buurt+.deal-buurt{border-block-start:1px solid var(--lijn)}
+.deal-buurt.is-best{background:linear-gradient(90deg,var(--tint-geld),var(--vlak) 70%)}
+.deal-buurt__naam{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--t-s);font-weight:var(--g-half);min-inline-size:0}
+.deal-buurt__naam .chip{font-size:var(--t-xs);min-block-size:20px;padding:0 6px}
+.deal-buurt__prijs{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;line-height:1.2}
+.deal-buurt__prijs b{font-weight:var(--g-half)}
+.deal-buurt__prijs small{font-size:var(--t-xs)}
+.deal-buurt .knop{min-inline-size:0;padding-inline:var(--s-3)}
+
+/* ---------- computer ---------- */
+@media (width >= 640px){
+  .deal-producten{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (width >= 1024px){
+  .werk,.autos,.hm{gap:var(--s-5)}
+  .sfeer{min-block-size:300px}
+  .sfeer__tekst{padding:var(--s-8);max-inline-size:46ch}
+  .sfeer__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
+  .sfeer__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
+  .sfeer__pop{inset-inline-end:7%}
+  .werk-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:var(--s-5)}
+  .werk-baan{position:sticky;inset-block-start:var(--s-4)}
+  .deal-delen{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .deal-buurt{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;padding:var(--s-2) var(--s-2) var(--s-2) var(--s-3)}
+  .deal-buurt .knop{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .deal-laatste{animation:none}}
+:root[data-beweging="weinig"] .deal-laatste{animation:none}
+}

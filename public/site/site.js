@@ -46,7 +46,7 @@
   // ---- het openingsbeeld: de lagen bewegen licht bij scrollen (diepte), alleen transform, uit bij minder beweging
   var lagen = d.querySelectorAll('.banner__beeld .laag');
   var rustig = matchMedia('(prefers-reduced-motion: reduce)');
-  var snelheid = { 'laag--achter': 0.08, 'laag--midden': 0.16, 'laag--voor': 0.28 };
+  var snelheid = { 'laag--achter': 0.08, 'laag--midden': 0.16, 'laag--voor': 0.28, 'laag--1': 0.04, 'laag--2': 0.08, 'laag--3': 0.14, 'laag--4': 0.2, 'laag--5': 0 };
   var lwacht = false;
   function diepte() {
     lwacht = false;

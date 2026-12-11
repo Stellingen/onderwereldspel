@@ -386,7 +386,7 @@
     const Lh = [mx - mw, my - hl], Rh = [mx + mw, my - hr];
     const boog = (midY) => { const c = 2 * midY - (Lh[1] + Rh[1]) / 2; return (t) => [(1 - t) * (1 - t) * Lh[0] + 2 * (1 - t) * t * mx + t * t * Rh[0], (1 - t) * (1 - t) * Lh[1] + 2 * (1 - t) * t * c + t * t * Rh[1]]; };
     const B = boog(my), D = boog(my + open * 1.55);
-    const TS = [0, 0.12, 0.3, 0.42, 0.5, 0.58, 0.7, 0.88, 1];
+    const TS = laag ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.12, 0.3, 0.42, 0.5, 0.58, 0.7, 0.88, 1];   // klein: minder punten
     const rondje = (t) => Math.pow(Math.sin(Math.PI * t), 0.75);
     const dikB = 1.9 * lipF * (1 - Math.min(0.35, lach * 0.1));
     const boven = TS.map((t) => { const [x, y] = B(t); const dip = Math.abs(t - 0.5) < 0.01 ? 0.5 * lipF : 0; return [x, y - dikB * rondje(t) + dip]; });

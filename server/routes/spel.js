@@ -145,7 +145,10 @@ module.exports = function spel(app, ctx) {
     if (ss[0]) { try { stand = JSON.parse(ss[0].stand); } catch (e) { stand = null; } }
     const a = req.account;
     const bundels = {};
-    for (const b of bundelaar.alle()) if (b.soort === 'js' && b.naam !== 'kern' && b.naam !== 'klik') bundels[b.naam] = b.url;
+    for (const b of bundelaar.alle()) {
+      if (b.naam === 'kern' || b.naam === 'klik') continue;            // die laadt game.html zelf
+      bundels[b.soort === 'css' ? b.naam + '.css' : b.naam] = b.url;   // css onder '<naam>.css' (casino, mg; vraag M4-03)
+    }
     return {
       // lidmaatschap uit één plek (lib/lid.js): tier als getal 0..2 zoals de browser het kent, tot in ms
       ik: { straatnaam: a.straatnaam, tier: lidNu.nr, tier_tot: lidNu.tot,

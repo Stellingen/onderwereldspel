@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
-const { maakSjabloon, escH } = require('../lib/sjabloon');
+const { maakSjabloon, escH, asset } = require('../lib/sjabloon');
 const T = require('../../gedeeld/site/teksten');
 const F = require('../../gedeeld/site/feiten');
 const H = require('../../gedeeld/site/hulp-data');
@@ -204,7 +204,7 @@ function maakHulpjes({ feiten, productie, sprite, openGezien }) {
   const banner = ({ label, kop, tekst, knoppen = [], klein = [], teken = true }) => {
     const regels = [];
     regels.push('<section class="banner" aria-labelledby="h1">');
-    if (beeld) regels.push(`<div class="banner__beeld" aria-hidden="true">${beeld}</div>`);
+    regels.push('<div class="banner__beeld" aria-hidden="true"><!--banner-beeld--></div>');
     regels.push('<div class="muur banner__muur">');
     if (teken) regels.push('<svg class="banner__teken" aria-hidden="true" focusable="false"><use href="#logo-teken"/></svg>');
     if (label) regels.push(`<p class="banner__label">${html(label)}</p>`);
@@ -217,7 +217,22 @@ function maakHulpjes({ feiten, productie, sprite, openGezien }) {
   };
   const blok = (id, binnen) => `<section class="blok" id="${esc(id)}"><div class="muur">${binnen}</div></section>`;
   const verder = (kop, links) => blok('verder', `<nav class="verder" aria-labelledby="verder-kop"><h2 id="verder-kop">${esc(vlak(kop))}</h2>${links.map(l => html(l)).join(' ')}</nav>`);
-  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader };
+  // Het beeld in de banner per pagina (M5-04, public/site/beeld/LEESMIJ.md): de start krijgt de vijf lagen uit
+  // start-lagen.svg (één bestand, fragmenten #lucht … #regen, ze schuiven bij scrollen); een tab zijn eigen tab-<naam>.svg;
+  // een pagina zonder tabbeeld (voet) de eenvoudige nachtstad, inline.
+  const beeldUrl = naam => asset('/site/beeld/' + naam, PUBLIC);
+  const LAGEN = ['lucht', 'verte', 'grachten', 'brug', 'regen'];
+  const bannerBeeld = p => {
+    if (p.naam === 'start' && fs.existsSync(path.join(SITE, 'beeld', 'start-lagen.svg'))) {
+      return LAGEN.map((l, i) => `<img class="laag laag--${i + 1}" src="${beeldUrl('start-lagen.svg')}#${l}" width="2560" height="1200" alt=""${i < 4 ? ' fetchpriority="high"' : ''}>`).join('');
+    }
+    const tab = p.tab || (p.kleur === 'hulp' ? 'hulp' : null);
+    if (tab && fs.existsSync(path.join(SITE, 'beeld', `tab-${tab}.svg`))) {
+      return `<img class="banner__tab" src="${beeldUrl(`tab-${tab}.svg`)}" width="1600" height="686" alt="" fetchpriority="high">`;
+    }
+    return beeld;
+  };
+  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader, bannerBeeld };
 }
 
 // ---------------------------------------------------------------- de vaste delen: tabbalk en voet
@@ -386,7 +401,7 @@ module.exports = function site(app, ctx) {
         const html = sj.vul(Object.assign({}, vast, {
           TAB: p.tab || p.kleur || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving),
           OG_ALT: escH(h.tekst(altBlok.alt || '') || titel), CANONICAL: escH((siteUrl || '') + p.pad),
-          ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main
+          ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main.replace('<!--banner-beeld-->', h.bannerBeeld(p))
         }));
         if (/\{[a-z_][a-z0-9_]*\}|\[\[|\bundefined\b|\bNaN\b/.test(html.replace(/<style>[\s\S]*?<\/style>/, ''))) {
           throw new Error(`site: ${p.pad} heeft een plaatshouder of undefined in de html`);

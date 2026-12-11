@@ -89,7 +89,9 @@ main:focus{outline:none}
    verloop, de stad rechts. Per tab een gloed in de tabkleur en een eigen accent in de tekening (.acc-<tab>). ---- */
 .banner{position:relative;isolation:isolate;overflow:hidden;background:var(--bg-diep)}
 .banner__beeld{position:absolute;inset:0;z-index:-1}
-.banner__beeld svg{position:absolute;inset:0;width:100%;height:100%}
+.banner__beeld svg,.banner__beeld img{position:absolute;inset:0;width:100%;height:100%}
+.banner__beeld img{object-fit:cover;object-position:50% 100%}
+.banner__beeld .banner__tab{object-position:62% 50%}
 .banner__beeld::after{content:"";position:absolute;inset:0;background:
   linear-gradient(180deg,transparent 22%,color-mix(in oklab,var(--bg-diep) 70%,transparent) 50%,var(--bg) 100%),
   radial-gradient(70% 55% at 78% 92%,color-mix(in oklab,var(--tabkleur,var(--messing)) 34%,transparent),transparent 70%)}
@@ -100,6 +102,7 @@ main:focus{outline:none}
 .banner__muur{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding-block:188px var(--s-8)}
 @media (width < 1024px){
   .banner__beeld svg{top:-96px;height:400px;bottom:auto}
+  .banner__beeld img{height:304px;bottom:auto}
   .banner__beeld::after{background:linear-gradient(180deg,transparent 0,transparent 170px,color-mix(in oklab,var(--bg) 80%,transparent) 250px,var(--bg) 304px),
     radial-gradient(90% 30% at 70% 200px,color-mix(in oklab,var(--tabkleur,var(--messing)) 30%,transparent),transparent 70%)}
 }
@@ -113,7 +116,7 @@ main:focus{outline:none}
 .banner__klein{margin-top:var(--s-3);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .banner__klein a{color:var(--tekst)}
 @media (width < 640px){.banner__knoppen .knop--messing{flex:1 1 100%}}
-@media (width >= 640px) and (width < 1024px){.banner__beeld svg{height:420px}.banner__muur{padding-top:240px}}
+@media (width >= 640px) and (width < 1024px){.banner__beeld svg{height:420px}.banner__beeld img{height:360px}.banner__muur{padding-top:240px}}
 @media (width >= 1024px){
   .banner__beeld::after{background:
     linear-gradient(90deg,color-mix(in oklab,var(--bg-diep) 94%,transparent) 0,color-mix(in oklab,var(--bg-diep) 82%,transparent) 34%,transparent 62%),

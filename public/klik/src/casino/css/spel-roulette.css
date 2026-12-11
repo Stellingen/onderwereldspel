@@ -63,7 +63,7 @@
 
 /* de tafel: telefoon staand */
 .rl__tafelwrap{position:relative;touch-action:manipulation}
-.rl__tafel{position:relative;display:grid;grid-template-columns:44px 44px repeat(3,minmax(0,1fr));grid-template-rows:38px repeat(12,34px) 34px;gap:1px;
+.rl__tafel{position:relative;display:grid;grid-template-columns:44px 44px repeat(3,minmax(0,1fr));grid-template-rows:44px repeat(12,34px) 44px;gap:1px;
   padding:1px;border-radius:var(--r-m);background:#5FA77F;box-shadow:0 0 0 3px #3B2112,0 0 0 5px #8A5631,6px 8px 0 5px rgb(0 0 0 / .3)}
 .rl__vak{position:relative;grid-area:var(--a);display:grid;place-items:center;min-inline-size:0;padding:0;border:0;border-radius:0;font:inherit;
   font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);color:#F4EFE3;background:#0F4630;

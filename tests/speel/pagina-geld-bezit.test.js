@@ -155,7 +155,7 @@ test('Bezit: zaak kopen, verbouwen, kas ophalen en verkopen; pand met zwart deel
     await wachtMelding(page, /De Fietsenmaker is verkocht\./);
 
     // pand met een zwart deel: snelknop 10%, de som klopt en de koop gaat (de notaris valt soms door de mand)
-    await page.click('.bz-meer[data-blok="panden"] > summary').catch(() => {});
+    await page.evaluate(() => { const d = document.querySelector('.bz-meer[data-blok="panden"]'); if (!d.open) d.querySelector('summary').click(); });
     await page.click('[data-actie="bezit-pand-koop"][data-arg="garagebox"]');
     await page.waitForSelector('dialog.blad--geld[open] .bedragveld');
     await page.click('dialog.blad--geld [data-snel]:nth-child(2)');
@@ -167,7 +167,7 @@ test('Bezit: zaak kopen, verbouwen, kas ophalen en verkopen; pand met zwart deel
     await wachtMelding(page, /De Garagebox in Delfshoek is van jou\.|De notaris viel door de mand\./);
 
     // fout van de server in gewone woorden: de bank is leeg terwijl de pagina nog denkt van niet
-    await page.click('.bz-meer[data-blok="woning"] > summary');
+    await page.evaluate(() => { const d = document.querySelector('.bz-meer[data-blok="woning"]'); if (!d.open) d.querySelector('summary').click(); });
     await db.q('UPDATE tegoed SET bank = 0 WHERE account_id = ?', [id]);
     await page.click('[data-actie="bezit-woning"][data-arg="kamer:huur"]');
     await page.waitForSelector('dialog.blad--geld[open]');
