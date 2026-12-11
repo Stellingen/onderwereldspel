@@ -64,7 +64,7 @@ const PAGINAS = [{ naam: 'start', pad: '/', tekst: 'start', tab: null, index: tr
 // Nieuwsberichten: één pagina per bestand in content/nieuws/ (<slug>.md → /nieuws/<slug>).
 const NIEUWS_MAP = path.join(__dirname, '..', '..', 'content', 'nieuws');
 const VOET = [
-  { naam: 'contact', pad: '/contact', tekst: 'contact', view: 'juridisch', kleur: 'hulp' },
+  { naam: 'contact', pad: '/contact', tekst: 'contact', view: 'contact', kleur: 'hulp' },
   { naam: 'spelregels', pad: '/spelregels', tekst: 'spelregels', view: 'juridisch' },
   { naam: 'privacy', pad: '/privacy', tekst: 'privacy', view: 'juridisch' },
   { naam: 'voorwaarden', pad: '/voorwaarden', tekst: 'voorwaarden', view: 'juridisch' },
@@ -430,9 +430,11 @@ module.exports = function site(app, ctx) {
     if (openGezien.size) log.info('site: open punten weggelaten (buiten productie)', { aantal: openGezien.size });
     // M5-03: pagina’s die per verzoek renderen (toegang en account, routes/auth.js met v-toegang.js en v-account.js).
     // Zelfde sjabloon, kop en voet; geen tab actief; altijd noindex,follow (08-teksten/15).
-    const losPagina = ({ pad, titel, beschrijving, main }) => sj.vul(Object.assign({}, vast, {
-      TAB: 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving), OG_ALT: escH(titel),
-      CANONICAL: escH((siteUrl || '') + pad), ROBOTS: 'noindex,follow', TABBALK: tabbalk(h, null), MAIN: main,
+    // opties: tab (tabkleur in data-tab; een echte tab wordt ook actief in de tabbalk), robots (standaard noindex,follow)
+    const losPagina = ({ pad, titel, beschrijving, main, tab, robots }) => sj.vul(Object.assign({}, vast, {
+      TAB: tab || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving), OG_ALT: escH(titel),
+      CANONICAL: escH((siteUrl || '') + pad), ROBOTS: escH(robots || 'noindex,follow'),
+      TABBALK: tabbalk(h, TABS.some(t => t.naam === tab) ? tab : null), MAIN: main,
       EXTRA_CSS: toegangCss ? `<link rel="stylesheet" href="${toegangCss.url}">` : ''
     }));
     return { paginas, css, js, toegangCss, csp, kern, kernHash, open: [...openGezien], h, losPagina };
