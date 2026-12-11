@@ -308,7 +308,7 @@
   // Huurmoord: op een dak bij nacht, de stad diep beneden, een verrekijker en een dossier op de rand, een rode gloed
   function sceneHuurmoord(g, rnd, donker) {
     lucht(g, rnd, donker);
-    g.fillStyle = kleurVan('--maan', '#F3E7C8'); g.globalAlpha = 0.9; g.beginPath(); g.arc(860, 64, 24, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = kleurVan('--maan', '#F3E7C8'); g.globalAlpha = 0.9; g.beginPath(); g.arc(860, 84, 24, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     // verre stad met de hoge toren
     skyline(g, rnd, 250, donker, null);
     g.fillStyle = donker ? 'rgba(14,20,34,.95)' : 'rgba(60,78,98,.7)';

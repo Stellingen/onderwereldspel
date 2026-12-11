@@ -56,7 +56,10 @@
     const g = spec.gezicht, ld = spec.lijf.leeftijd, fig = spec.lijf.figuur, v = VORM[g.vorm];
     const B = k.B * 1.04 + v.B, lang = g.vorm === 'lang' ? 1 : 0;      // iets breder dan het skelet: cartoon met een groter hoofd
     const G = { B, lang, ld, fig, v, dx: k.draai };
-    G.kinY = 24.8 + lang * 1.9 + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? 1.2 : 0) + (ld >= 3 ? 0.8 : 0);
+    // vrouwen en non-binair: kortere kin (een lang of spits gezicht wordt anders snel uitgerekt, zeker op leeftijd)
+    const zacht = fig !== 'm' ? 1 : 0;
+    G.zacht = zacht;
+    G.kinY = 24.8 + lang * (zacht ? 1.1 : 1.9) + (g.vorm === 'rond' ? -1 : 0) + (g.kin === 'spits' ? (zacht ? 0.5 : 1.2) : 0) + (ld >= 3 ? (zacht ? 0.2 : 0.8) : 0);
     G.oy = 0.5 + lang * 1.4 + (g.vorm === 'rond' ? 0.6 : 0);
     G.oa = { dicht: 5.7, gewoon: 7.3, wijd: 8.9 }[g.oogAfstand];
     G.ny = G.oy + 10.6 + lang * 0.9 + ({ lang: 2.8, stomp: -1.5, haak: 0.6, smal: 0.3 }[g.neus] || 0) + (ld >= 3 ? 0.4 : 0);
@@ -80,8 +83,11 @@
     const wang = B + v.wang;
     let jx = B + v.kx + kaak, jy = G.kinY - v.ky;
     if (G.ld >= 3) { jx -= 0.4; jy += 1; }
-    const hard = v.hard || g.kaak === 'breed' ? (G.ld >= 3 ? 0 : 1) : 0;
-    const helft = [[0, -26.2], [B * 0.5, -25.4], [B * 0.84 + v.slaap * 0.5, -21.4], [B + 0.1 + v.slaap, -13], [B + jb, jby], [wang, 5.5], [jx, jy, hard],
+    // zachte wangen (vrouw, of vanaf vijftig): de kaakhoek iets lager en naar buiten, zodat de wang rond doorloopt naar de kin
+    const zw = G.zacht ? (G.ld >= 2 ? 1 : 0.5) : 0;
+    jx += zw * 0.7; jy += zw * 0.9;
+    const hard = (v.hard || g.kaak === 'breed') && !G.zacht ? (G.ld >= 3 ? 0 : 1) : 0;
+    const helft = [[0, -26.2], [B * 0.5, -25.4], [B * 0.84 + v.slaap * 0.5, -21.4], [B + 0.1 + v.slaap, -13], [B + jb, jby], [wang + zw * 0.4, 5.5], [jx, jy, hard],
       [lerp(jx, kinW, 0.55) + 0.4, lerp(jy, G.kinY - 1.8, 0.6)], [kinW, G.kinY - 1.7], [kinW * (g.kin === 'spits' ? 0.4 : 0.55), G.kinY - 0.35]];
     const R = helft.map(([x, y, s]) => [x * (x > 0 ? 1 - G.dx * 0.012 : 1), y, s]);
     const Lh = helft.map(([x, y, s]) => [-x * (1 + G.dx * 0.004), y, s]).reverse();
@@ -150,18 +156,32 @@
     const plooi = (sg) => pad(H).M(nx + sg * (G.nb + 1.2), G.ny - 1.6).Q(nx + sg * (G.nb + 3.6 + stm.hoek[sg < 0 ? 0 : 1] * 0.4), G.ny + 2.6, mx + sg * (G.mw * stm.breed + 1.4), G.my + 1.6).d;
     if (ld >= 1 || stm.wang || stm.open > 2.5) for (const sg of [-1, 1]) {
       const a = Math.min(0.6, (ld >= 3 ? 0.42 : ld >= 2 ? 0.36 : ld >= 1 ? 0.24 : 0.12) + (stm.wang ? 0.22 : 0)) * (sg > 0 ? 1.1 : 0.85);
-      inn.push(S(plooi(sg), sk.s, laag ? 1.3 : 1.1, a));
-      if (mid && ld >= 2) inn.push(S(L.verschuif(plooi(sg), -sg * 0.8, -0.3), sk.h, 0.8, 0.3));
+      if (hoog) {
+        // groot: een zachte schaduwband met een fijne lijn erin, geen zware streep
+        inn.push(S(L.verschuif(plooi(sg), sg * 0.5, 0.2), sk.s, 2.6, a * 0.3), S(plooi(sg), sk.s, 0.55, a * 0.85));
+      } else inn.push(S(plooi(sg), sk.s, laag ? 1.3 : 1.1, a));
+      if (mid && ld >= 2) inn.push(S(L.verschuif(plooi(sg), -sg * 0.8, -0.3), sk.h, hoog ? 1.6 : 0.8, hoog ? 0.2 : 0.3));
     }
     if (ld >= 2) for (const sg of [-1, 1]) {
       const x0 = ex + sg * G.oa;
-      inn.push(F(pad(H).M(x0 - 3.6, G.oy + 2.4).Q(x0, G.oy + 5.6 + (ld >= 3 ? 0.6 : 0), x0 + 3.8, G.oy + 2.2).Q(x0, G.oy + 3.8, x0 - 3.6, G.oy + 2.4).Z().d, sk.s, ld >= 3 ? 0.55 : 0.4));
+      const zak = pad(H).M(x0 - 3.6, G.oy + 2.4).Q(x0, G.oy + 5.6 + (ld >= 3 ? 0.6 : 0), x0 + 3.8, G.oy + 2.2).Q(x0, G.oy + 3.8, x0 - 3.6, G.oy + 2.4).Z().d;
+      inn.push(F(zak, sk.s, (ld >= 3 ? 0.55 : 0.4) * (hoog ? 0.55 : 1)));
+      // groot: de wal als fijne boog met licht eronder
+      if (hoog) inn.push(S(pad(H).M(x0 - 3, G.oy + 3.2).Q(x0, G.oy + 5.4 + (ld >= 3 ? 0.6 : 0), x0 + 3.4, G.oy + 2.8).d, sk.s, 0.4, 0.6),
+        S(pad(H).M(x0 - 2.6, G.oy + 4.4).Q(x0, G.oy + 6.4 + (ld >= 3 ? 0.6 : 0), x0 + 3, G.oy + 3.8).d, sk.h, 0.9, 0.22));
     }
-    if (ld >= 3) for (const sg of [-1, 1]) inn.push(F(pad(H).M(sg * (om.jx - 0.6), om.jy - 4.5).Q(sg * (om.jx - 0.2), om.jy + 2.6, sg * (om.kinW + 2.2), G.kinY - 2.6).L(sg * (om.kinW + 3.4), G.kinY - 7.5).Z().d, sk.s, sg > 0 ? 0.42 : 0.3));
-    // fijne lijnen alleen in lod hoog
+    // vijftigers: de kaak zakt; bij een zacht gezicht alleen een zachte schaduw (geen hoekige vlakken)
+    if (ld >= 3) for (const sg of [-1, 1]) inn.push(F(pad(H).M(sg * (om.jx - 0.6), om.jy - 4.5).Q(sg * (om.jx - 0.2), om.jy + 2.6, sg * (om.kinW + 2.2), G.kinY - 2.6).L(sg * (om.kinW + 3.4), G.kinY - 7.5).Z().d, sk.s, (sg > 0 ? 0.42 : 0.3) * (G.zacht ? 0.5 : 1)));
+    // fijne lijnen alleen in lod hoog: voorhoofd, kraaienpootjes, lipplooitjes (alles in schermpixels, zie fijn())
     if (hoog && ld >= 2) {
-      inn.push(S(pad(H).M(-7, -15.2).Q(0, -16.4, 7, -15.2).d + (ld >= 3 ? pad(H).M(-5.5, -12.8).Q(0, -13.8, 5.5, -12.8).d : ''), sk.s, 0.6, 0.35));
-      for (const sg of [-1, 1]) { const x0 = ex + sg * (G.oa + 4.2); inn.push(S(pad(H).M(x0, G.oy - 0.8).L(x0 + sg * 1.6, G.oy - 1.6).M(x0 + sg * 0.2, G.oy + 0.6).L(x0 + sg * 1.8, G.oy + 0.8).d, sk.s, 0.5, 0.5)); }
+      inn.push(S(pad(H).M(-7, -15.2).Q(-2, -16.2, 1, -15.8).M(2.4, -15.9).Q(5, -15.9, 7, -15.2).d + (ld >= 3 ? pad(H).M(-5.5, -12.8).Q(0, -13.8, 5.5, -12.8).d : ''), sk.s, 0.45, 0.4));
+      inn.push(S(pad(H).M(-6.6, -14.6).Q(0, -15.8, 6.6, -14.6).d, sk.h, 0.7, 0.18));
+      for (const sg of [-1, 1]) {
+        const x0 = ex + sg * (G.oa + 4.2);
+        inn.push(S(pad(H).M(x0, G.oy - 0.9).Q(x0 + sg * 0.9, G.oy - 1.5, x0 + sg * 1.9, G.oy - 1.9).M(x0 + sg * 0.3, G.oy + 0.4).L(x0 + sg * 2, G.oy + 0.5)
+          .M(x0 - sg * 0.1, G.oy + 1.6).Q(x0 + sg * 0.9, G.oy + 2.1, x0 + sg * 1.7, G.oy + 2.8).d, sk.s, 0.4, 0.5));
+      }
+      if (ld >= 3) { let l = ''; for (let i = 0; i < 4; i++) { const x = G.mx - 2.4 + i * 1.5 + (i > 1 ? 0.6 : 0); l += pad(H).M(x, G.my - 2.9).L(x + 0.1, G.my - 1.6).d; } inn.push(S(l, sk.s, 0.3, 0.45)); }
     }
     if (g.kin === 'gespleten') inn.push(S(pad(H).M(mx - 0.1, G.kinY - 3.4).L(mx, G.kinY - 1).d, sk.s, laag ? 1.1 : 0.9, 0.7));
     if (stm.frons) {
@@ -228,7 +248,8 @@
   // dan onderlid, wit alleen links en rechts van de iris. De vorm van het bovenlid geeft het karakter.
   const OOGVORM = {
     amandel: { hT: 1.85, hB: 1.3, tilt: 0.45, top: -0.35, bod: 0.35 },
-    rond: { hT: 2.55, hB: 1.8, tilt: 0.1, top: -0.1, bod: 0.1 },
+    // rond: groot oog, maar het bovenlid raakt de iris (anders kijkt het verbaasd in plaats van koel)
+    rond: { hT: 2.05, hB: 1.7, tilt: 0.25, top: -0.15, bod: 0.15 },
     smal: { hT: 1.2, hB: 0.8, tilt: 0.35, top: -0.25, bod: 0.3 },
     hangend: { hT: 1.75, hB: 1.2, tilt: -1.5, top: -0.6, bod: 0.5 },
     opgetrokken: { hT: 1.55, hB: 1.1, tilt: 1.6, top: 0.2, bod: 0.45 },
@@ -273,7 +294,12 @@
         V.vlak('gezicht', lidD, liner ? '#150c0e' : sk.wimper, 0.96);
         if (wimp !== 'natuurlijk' && mid) {
           let ws = '';
-          for (let i = 0; i < 4; i++) { const t = 0.55 + i * 0.13, px = lerp(bin[0], bui[0], t), py = lerp(tp[1], bui[1], t * t) - 0.2; ws += pad(H).M(px, py).L(px + sg * (0.9 + i * 0.25), py - (wimp === 'lang' ? 1.7 : 1.2)).d; }
+          // alleen aan de buitenhoek, waaierend naar buiten: een koele blik, geen krans
+          const nW = hoog ? 4 : 3;
+          for (let i = 0; i < nW; i++) {
+            const t = 0.7 + i * (0.3 / nW), px = lerp(bin[0], bui[0], t), py = lerp(lerp(bin[1], tp[1], 0.6), bui[1], t * t) - 0.25, ln = (wimp === 'lang' ? 1.6 : 1.15) * (0.75 + i * 0.12);
+            ws += pad(H).M(px, py).Q(px + sg * ln * 0.3, py - ln * 0.8, px + sg * ln * (0.8 + i * 0.12), py - ln * (0.95 - i * 0.12)).d;
+          }
           V.lijn('gezicht', ws, sk.wimper, wimp === 'lang' ? 0.55 : 0.45, 0.95);
         }
         // ooglid: dubbele plooi (lijn erboven), enkel ooglid (huid tot de wimperlijn, alleen een zachte schaduw), overhangend

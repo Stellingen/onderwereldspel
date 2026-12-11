@@ -752,7 +752,9 @@
       if (e && e.code === 'betalen' && st.bewaar.goed) {
         // dit kost geld: terug naar wat bewaard is
         zetBewaarStatus('fout', e.fout);
-        OW.melding(e.fout, 'info');
+        // de betaalde plek van M3-09: kapper, kliniek of tatoeëerder
+        const waar = e.lijf && e.lijf.waar;
+        OW.meld({ soort: 'info', titel: e.fout, naar: waar ? '/game/jij/uiterlijk?zaak=' + encodeURIComponent(waar) : undefined });
         zetPersoon(st.bewaar.goed, performance.now());
         return null;
       }

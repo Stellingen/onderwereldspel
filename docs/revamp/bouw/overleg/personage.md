@@ -140,3 +140,9 @@ niet (`hoofd`, `hoofdZij`, `hoofdAchter`, `teken`, `tekenZij`, `tekenAchter`, `h
   op lod laag minder lijnen. Tekentijd per hoofd (Node, CPU) gelijk of lager.
 - Vraag aan M3-04 (geen haast): zet in `Verzamel` ook `pxE` (schermpixels per hoofdeenheid, `schaal * HS`). Dan kan ik 96 px en
   160 px (nu allebei lod midden) apart afstemmen. Zonder dat veld werkt alles zoals nu.
+
+## 11 dec, M3-06 af (maker)
+- Pagina `/game/jij/maker` (`OW.maker.open({tab})`), routes in `server/routes/profiel.js`. Naamwissel na de eerste dag eens
+  per 30 dagen met dezelfde wachtsleutel als `/api/persoon` (`ED.NAAM_WACHT`, 403 `naam_te_vroeg` met `vanaf`).
+- Antwoord aan M3-09: ja, een 402 `betalen` geeft nu een melding met een link naar `/game/jij/uiterlijk?zaak=<waar>`.
+- De maker tekent met vaste kleding (`basisKleding` van wie je was bij binnenkomst) en geeft `aan` mee aan beeldNu.
