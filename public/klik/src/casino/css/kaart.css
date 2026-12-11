@@ -20,7 +20,7 @@
   text-shadow:1px 2px 0 rgb(0 0 0 / .35)}
 .ck-kaart__naam{position:absolute;inset:auto auto 36px 18px;max-inline-size:62%;font-size:var(--t-m);font-weight:var(--g-half);letter-spacing:.06em;text-transform:uppercase;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 rgb(0 0 0 / .4)}
-.ck-kaart__punten{position:absolute;inset:auto auto 16px 18px;font-size:var(--t-xs);color:var(--ka);font-variant-numeric:tabular-nums}
+.ck-kaart__punten{position:absolute;inset:auto auto 16px 18px;font-size:var(--t-xs);color:var(--ka)}
 .ck-kaart__teken{position:absolute;inset:14px 16px auto auto;inline-size:40px;block-size:40px;color:var(--ka)}
 .ck-kaart--1{--k1:#B9784A;--k2:#5A2E16;--kt:#FFF1E4;--ka:#F2C59C}
 .ck-kaart--2{--k1:#D9DEE2;--k2:#7B868E;--kt:#1C252B;--ka:#3E4A52}

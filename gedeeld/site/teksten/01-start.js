@@ -37,17 +37,15 @@ module.exports = {
     onderschriften: [
       '**Start.** Bovenin zie je je geld, je energie en je volgende doel.',
       '**Een klus.** Bij zakkenrollen wacht je tot je doelwit wegkijkt.',
-      '**Wie ben jij?** Hier maak je je personage, en dat zie je daarna overal terug.',
+      '**Casino.** Roulette met spelgeld. Het casino is er vanaf {leeftijd_casino} jaar.',
     ],
     // Knop op een clip als die niet vanzelf speelt (Save-Data, trage verbinding, minder beweging)
     clipKnop: 'Bekijk clip',
   },
-  // 4. Zes tegels. De hele tegel is een link. Lidmaatschap en Hulp hebben eigen blokken en krijgen geen tegel.
+  // 4. Vijf tegels (de Pixelstad staat niet meer op de site, besluit eigenaar 12 dec). De hele tegel is een link. Lidmaatschap en Hulp hebben eigen blokken en krijgen geen tegel.
   tegels: [
     { tab: 'spel', kop: 'Spel', tekst: 'Hoe een dag in het spel loopt en hoe je hogerop komt.' },
     { tab: 'klussen', kop: 'Klussen', tekst: 'Van bedelen bij Centraal tot de kroonjuwelen. Elke klus speel je zelf.' },
-    // tekst-check: uitzondering schrijfwijze tab is een id, geen tekst voor de speler
-    { tab: 'pixelstad', kop: 'Pixelstad', tekst: 'Loop en rijd zelf door de stad. Voor VIP en High roller.' },
     { tab: 'verhaal', kop: 'Verhaal', tekst: 'De Bezorger: Luca is zestien en bezorgt pizza’s. Seizoen 1 is gratis.' },
     { tab: 'families', kop: 'Families', tekst: 'Sluit je aan bij een familie en werk je op aan de lange tafel.' },
     { tab: 'casino', kop: 'Casino', tekst: '{aantal_casinospellen} spellen met spelgeld, voor {leeftijd_casino}+. Er valt niets echts te winnen.' },
@@ -68,8 +66,8 @@ module.exports = {
     kaarten: [
       { tier: 'gratis', kop: 'Gratis', maat: 'S', prijs: '{prijs_gratis}', tekst: 'Het hele klikspel en seizoen 1 van het verhaal.' },
       // tekst-check: uitzondering schrijfwijze tier is een id, geen tekst voor de speler
-      { tier: 'vip', kop: 'VIP', maat: 'M', prijs: '{prijs_vip} per maand', tekst: 'De Pixelstad, en minder wachten.' },
-      { tier: 'hr', kop: 'High roller', maat: 'L', label: 'Alles erin', prijs: '{prijs_hr} per maand', tekst: 'Alles van VIP, en de rijke kant van de stad.' },
+      { tier: 'vip', kop: 'VIP', maat: 'M', prijs: '{prijs_vip} per maand', tekst: 'Minder wachten en meer energie.' },
+      { tier: 'hr', kop: 'High roller', maat: 'L', label: 'Alles erin', prijs: '{prijs_hr} per maand', tekst: 'Alles van VIP, en nog minder wachten.' },
     ],
     gelijk: 'Je kans en je buit zijn voor iedereen gelijk, ook in het casino.',
     link: '[Alles over het lidmaatschap](/lidmaatschap)',

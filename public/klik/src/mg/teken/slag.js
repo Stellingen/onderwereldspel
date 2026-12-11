@@ -1,0 +1,217 @@
+/* mg/teken/slag.js (M2-MG groep 5): het beeld van de slag en het duel van de families (logica in gedeeld/mg/slag.js).
+ *
+ * Een plein bij nacht tussen grachtenpanden, natte klinkers, en midden op het plein een paal met een grote seinlamp. Links
+ * jouw familie met jou vooraan, rechts de andere familie met hun voorman vooraan, elk met een vaantje in hun kleur. Per
+ * ronde brandt de lamp rood; springt hij op groen, druk dan zo snel je kunt. Onder de lamp loopt een balk vol: zo snel is de
+ * voorman van de andere kant. Na de ronde: wie sneller was, met de tijden ("Jij 231 ms, zij 290 ms"), en de stand. Het
+ * duel zegt hoeveel rondes je moet winnen om de Baas te verslaan.
+ *
+ * Mensen alleen via Persoon: jij uit de sprites van het raamwerk, de anderen uit Persoon.spritesNu in voorbereid (vaste
+ * personen, nooit jij). Tekenen: plein en families in lagen vooraf; per beeld alleen de lamp en de balk, alles opnieuw bij een
+ * wissel.
+ */
+// tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
+(function (w) {
+  'use strict';
+  const MG = w.MG;
+  if (!MG || !w.OW || !w.OW.mg || !w.OW.mg.slag) return;
+  const L = w.OW.mg.slag;
+
+  const B = 360, H = 640, KOP = 64;
+  const VLOER = 470;
+  const LAMP = { x: 180, y: 178, r: 28 };
+  const STROOK = { x: 120, y: 120, b: 120, h: 150 };     // lamp en balk: het enige wat per beeld verandert
+  const JIJ = { x: 116, h: 180 }, HIJ = { x: 244, h: 180 };
+  const ACHTER = [[34, 132], [74, 136]];                  // jouw familie achter je (verder weg): x, lengte
+  const TEGEN = [[326, 132], [286, 136]];
+  const ACHTER_Y = VLOER - 26;
+  const ZADEN = [5101, 5203, 5307, 5409, 5511];
+  const SLAG = '#0A0F13';
+  const ONS = '#E9B949', ZIJ = '#C8504A';
+
+  let K = null, mensen = [], vorigeSleutel = '', vorigeStrook = '';
+
+  function rr(g, x, y, b, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath();
+  }
+  function tekst(g, t, x, y, maat, kleur, gewicht, uitlijn, font) {
+    g.font = `${gewicht || 600} ${maat}px ${font || K.fTekst}`;
+    g.fillStyle = kleur; g.textAlign = uitlijn || 'center'; g.textBaseline = 'middle';
+    g.fillText(t, x, y);
+  }
+  function sprite(g, sp, x, h, spiegel, alfa, voet) {
+    const b = sp.beelden['zij:0'], s = h / sp.H;
+    g.save();
+    if (alfa != null) g.globalAlpha = alfa;
+    if (spiegel) { g.translate(x * 2, 0); g.scale(-1, 1); }
+    g.drawImage(sp.doek, b.x, b.y, b.w, b.h, x - b.ax * s, (voet || VLOER) - b.ay * s, b.w * s, b.h * s);
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------- lagen vooraf
+  function tekenPlein(g) {
+    const D = MG.decor;
+    g.fillStyle = K.bgDiep; g.fillRect(0, 0, B, H);
+    g.save(); g.beginPath(); g.rect(0, KOP, B, VLOER + 40 - KOP); g.clip();
+    D.lucht(g, B, 330, { zaad: 33, sterren: 40, maan: { x: 62, y: KOP + 40, r: 10 } });
+    D.skyline(g, B, { basis: 250, hoog: 70, zaad: 12 });
+    D.gevels(g, -10, B + 10, 372, { zaad: 61, hoog: 160, licht: 0.6 });
+    D.straat(g, 370, B, VLOER + 40 - 370, { zaad: 4 });
+    D.spiegel(g, 372, 60, { sterkte: 0.35, golf: 1.2, b: B, zaad: 3 });
+    D.lantaarn(g, 18, 380, { hoog: 96 });
+    D.lantaarn(g, 342, 380, { hoog: 96 });
+    D.mist(g, 330, B, 60, 0.16);
+    // de paal van de seinlamp
+    g.fillStyle = '#1A2420'; g.fillRect(LAMP.x - 4, LAMP.y + 30, 8, VLOER - LAMP.y - 30);
+    g.fillStyle = '#3A4A44'; g.fillRect(LAMP.x - 4, LAMP.y + 30, 2, VLOER - LAMP.y - 30);
+    g.fillStyle = '#1A2420'; g.fillRect(LAMP.x - 12, VLOER - 8, 24, 8);
+    D.schaduw(g, LAMP.x, VLOER, 30, 4, 0.5);
+    // kast om de lamp
+    g.fillStyle = SLAG; rr(g, LAMP.x - 38, LAMP.y - 38, 76, 76, 14); g.fill();
+    g.fillStyle = '#222C30'; rr(g, LAMP.x - 36, LAMP.y - 36, 72, 72, 12); g.fill();
+    g.fillStyle = '#2E3A40'; rr(g, LAMP.x - 36, LAMP.y - 36, 72, 6, 3); g.fill();
+    // vaantjes van de families
+    for (const [x, kl, sp] of [[14, ONS, false], [346, ZIJ, true]]) {
+      g.fillStyle = '#2A2A2A'; g.fillRect(x - 1, VLOER - 210, 3, 210);
+      g.fillStyle = kl; g.beginPath();
+      if (sp) { g.moveTo(x, VLOER - 208); g.lineTo(x - 40, VLOER - 196); g.lineTo(x, VLOER - 182); }
+      else { g.moveTo(x + 2, VLOER - 208); g.lineTo(x + 42, VLOER - 196); g.lineTo(x + 2, VLOER - 182); }
+      g.closePath(); g.fill();
+    }
+    D.vignet(g, B, VLOER + 60, 0.45);
+    g.restore();
+    g.fillStyle = K.lijnSterk; g.fillRect(0, VLOER + 40, B, 1);
+  }
+  function tekenFamilies(g) {
+    // de mensen achteraan, iets donkerder (verder weg en buiten het licht)
+    ACHTER.forEach(([x, h], i) => sprite(g, mensen[i], x, h, false, null, ACHTER_Y));
+    TEGEN.forEach(([x, h], i) => sprite(g, mensen[2 + i], x, h, true, null, ACHTER_Y));
+    g.save(); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(8,12,18,0.38)'; g.fillRect(0, KOP, B, VLOER - KOP + 10);
+    g.restore();
+  }
+  function tekenKop(g, duel) {
+    g.fillStyle = K.bgDiep; g.fillRect(0, 0, B, KOP);
+    tekst(g, 'Druk zodra de lamp groen wordt', B / 2, 47, 16, K.tekst, 700, 'center', K.fKop);
+    g.fillStyle = K.bgDiep; g.fillRect(0, VLOER + 41, B, H - VLOER - 41);
+    tekst(g, 'Jij', 70, VLOER + 66, 13, ONS, 700);
+    tekst(g, duel ? 'Baas' : 'Zij', 290, VLOER + 66, 13, ZIJ, 700);
+    tekst(g, 'Spatie, Enter of tik', B / 2, 630, 12, K.tekst2, 400);
+  }
+
+  // ---------------------------------------------------------------- per beeld
+  function pips(g, st) {
+    const n = st.rondes, tussen = 22, x0 = Math.round(B / 2 - (n - 1) * tussen / 2), y = 20;
+    for (let i = 0; i < n; i++) {
+      const u = st.uitslagen[i], x = x0 + i * tussen;
+      g.fillStyle = SLAG; g.fillRect(x - 6, y - 6, 14, 14);
+      g.fillStyle = !u ? (i === st.ronde && st.fase !== 'klaar' ? K.messing : K.vlak3) : u === 'raak' || u === 'precies' ? K.geld : K.gezocht;
+      g.fillRect(x - 7, y - 7, 14, 14);
+    }
+  }
+  const goed = s => s === 'raak' || s === 'precies';
+
+  function strook(g, tk, st, t, alleen) {
+    const ls = tk.laag('plein').width / B;
+    if (alleen) g.drawImage(tk.laag('plein'), STROOK.x * ls, STROOK.y * ls, STROOK.b * ls, STROOK.h * ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h);
+    const lp = tk.spel.lamp(t);
+    const kl = lp.fase === 'groen' ? '#5BE38A' : lp.fase === 'rood' ? '#E8483E' : '#3A2A28';
+    // de gloed komt uit een laag (vooraf getekend), hier alleen geplakt
+    if (lp.fase !== 'uit') {
+      const gl = tk.laag(lp.fase === 'groen' ? 'gloedGroen' : 'gloedRood');
+      g.drawImage(gl, STROOK.x * ls, STROOK.y * ls, STROOK.b * ls, STROOK.h * ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h);
+    }
+    g.fillStyle = '#111'; g.beginPath(); g.arc(LAMP.x, LAMP.y, LAMP.r + 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = kl; g.beginPath(); g.arc(LAMP.x, LAMP.y, LAMP.r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(LAMP.x - 9, LAMP.y - 9, 8, 0, Math.PI * 2); g.fill();
+    if (lp.fase === 'groen') tekst(g, 'Nu', LAMP.x, LAMP.y + 1, 18, '#0A2414', 800, 'center', K.fKop);
+    // de balk van de tegenpartij: zo snel is hun voorman
+    const bx = LAMP.x - 50, by = LAMP.y + 52, bb = 100;
+    g.fillStyle = SLAG; g.fillRect(bx - 2, by - 2, bb + 4, 10);
+    g.fillStyle = K.vlak3; g.fillRect(bx, by, bb, 6);
+    if (lp.fase === 'groen') { g.fillStyle = ZIJ; g.fillRect(bx, by, Math.round(bb * lp.deel), 6); }
+  }
+
+  function scene(g, tk, st, t) {
+    const ls = tk.laag('plein').width / B;
+    g.drawImage(tk.laag('plein'), 0, 0, B, H);
+    g.drawImage(tk.laag('families'), 0, 0, B, H);
+    const l = st.laatste;
+    const uit = l && l.soort !== 'wacht' && st.fase !== 'rood' && st.fase !== 'groen' ? l : null;
+    // de voormannen: jij links, hij rechts; de winnaar van de ronde stapt naar voren
+    const wij = uit && goed(uit.soort), zij = uit && !goed(uit.soort);
+    sprite(g, mensen[4], HIJ.x - (zij ? 10 : 0), HIJ.h, true);
+    if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', JIJ.x + (wij ? 10 : 0), VLOER, JIJ.h);
+    if (uit) {
+      const kx = wij ? JIJ.x + 10 : HIJ.x - 10;
+      g.fillStyle = wij ? K.geld : ZIJ;
+      g.beginPath(); g.moveTo(kx - 10, VLOER - JIJ.h - 26); g.lineTo(kx + 10, VLOER - JIJ.h - 26); g.lineTo(kx, VLOER - JIJ.h - 12); g.closePath(); g.fill();
+    }
+    strook(g, tk, st, t, false);
+    g.drawImage(tk.laag(st.duel ? 'kopDuel' : 'kop'), 0, 0, B * ls, H * ls, 0, 0, B, H);
+    pips(g, st);
+    // stand
+    tekst(g, String(st.gewonnen), 70, VLOER + 96, 34, ONS, 800, 'center', K.fKop);
+    tekst(g, String(st.verloren), 290, VLOER + 96, 34, ZIJ, 800, 'center', K.fKop);
+    let zin = st.duel ? `Win meer dan ${st.teVerslaan} van de ${st.rondes} rondes` : 'Win 4 rondes voor de winst', kl = K.tekst2;
+    if (uit) {
+      if (uit.soort === 'vroeg') { zin = 'Valse start'; kl = K.gezocht; }
+      else if (uit.soort === 'tijd') { zin = 'Niet gedrukt'; kl = K.gezocht; }
+      else { zin = `Jij ${Math.round(uit.reactie)} ms, ${st.duel ? 'Baas' : 'zij'} ${Math.round(uit.zij)} ms`; kl = wij ? K.geld : K.gezocht; }
+    }
+    if (st.fase === 'klaar') {
+      if (st.duel) { zin = st.duelGewonnen ? 'De stoel is van jou' : 'De Baas blijft zitten'; kl = st.duelGewonnen ? K.geld : K.gezocht; }
+      else { zin = st.uitslag === 'winst' ? 'Gewonnen, 3 punten' : st.uitslag === 'gelijk' ? 'Gelijk, 1 punt' : 'Verloren, 0 punten'; kl = st.uitslag === 'verlies' ? K.gezocht : K.geld; }
+    }
+    tekst(g, zin, B / 2, VLOER + 136, 15, kl, 700, 'center', K.fKop);
+  }
+
+  const teken = {
+    voorbereid(tk) {
+      K = MG.kleuren();
+      vorigeSleutel = ''; vorigeStrook = '';
+      const P = w.OW.Persoon;
+      const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
+      mensen = ZADEN.map((z0, i) => {
+        let z = z0, spec = P.spec(P.willekeurig(z, { rol: i === 4 ? 'lijfwacht' : 'omstander' }));
+        while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++z, { rol: 'omstander' }));
+        return P.spritesNu(spec, { H: P.spriteMaat((i === 4 ? HIJ.h : 136) * css, 1, dpr), rijen: ['zij'] });
+      });
+      tk.laag('plein', tekenPlein);
+      tk.laag('families', tekenFamilies);
+      tk.laag('gloedGroen', g => MG.decor.gloed(g, LAMP.x, LAMP.y, 60, '#5BE38A', 0.55));
+      tk.laag('gloedRood', g => MG.decor.gloed(g, LAMP.x, LAMP.y, 46, '#E8483E', 0.3));
+      tk.laag('kop', g => tekenKop(g, false));
+      tk.laag('kopDuel', g => tekenKop(g, true));
+    },
+    beeld(g, spel, a, tk) {
+      const t = tk.t, st = spel.staat(), l = st.laatste;
+      tk.spel = spel;
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
+      if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; vorigeStrook = ''; scene(g, tk, st, t); return; }
+      const lp = spel.lamp(t);
+      const ss = `${lp.fase}|${Math.round(lp.deel * 100)}`;
+      if (ss !== vorigeStrook) { vorigeStrook = ss; strook(g, tk, st, t, true); }
+    },
+    hud(spel) {
+      const st = spel.staat();
+      return `Ronde ${Math.min(st.ronde + 1, st.rondes)} van ${st.rondes}`;
+    }
+  };
+
+  MG.registreer('slag', {
+    titel: 'Slag',
+    uitleg: {
+      tekst: 'Zes rondes tegen de andere familie. Wacht tot de lamp op groen springt en druk dan sneller dan hun voorman. Te vroeg is een valse start.',
+      toetsen: [['Spatie, Enter of tik', 'drukken'], ['Escape of P', 'pauze']]
+    },
+    soort: 'reactie',
+    tabel: L.tabel,
+    doek: { breed: B, hoog: H },
+    logica: L,
+    teken,
+    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h },
+    melding: { top: '58%' }
+  });
+})(globalThis);

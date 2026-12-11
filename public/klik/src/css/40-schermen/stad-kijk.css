@@ -1,0 +1,79 @@
+/* De Pixelstad in aanbouw op /game/stad (besluit eigenaar 12 dec). Alleen wat bij dit scherm hoort; kaart, knop, chip en
+   rij__icoon komen uit 30-componenten. Het beeld is een illustratie bij nacht: de tekst erop is altijd licht op donker, in
+   Nacht en Dag. Telefoon: beeld boven, tekst eronder op dezelfde donkere band; computer: tekst links over het beeld. */
+@layer schermen{
+.stadkijk{display:flex;flex-direction:column;gap:var(--s-4)}
+
+/* ---------- het beeld ---------- */
+.stadkijk-beeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);
+  background:#0B111C;isolation:isolate;contain:layout paint}
+.stadkijk-beeld__doek{/* beeld */display:block;inline-size:100%;block-size:236px;object-fit:cover;object-position:52% 72%}
+.stadkijk-beeld__tekst{/* beeld */position:relative;padding:var(--s-4) var(--s-5) var(--s-5);color:#F3F1EA;
+  background:linear-gradient(180deg,#0B111C,#0D1420)}
+.stadkijk-beeld__tekst::before{/* beeld */content:"";position:absolute;inset-inline:0;inset-block-end:100%;block-size:56px;pointer-events:none;
+  background:linear-gradient(180deg,rgb(11 17 28 / 0),#0B111C)}
+.stadkijk-beeld h1{/* beeld */font-family:var(--f-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F7F2E4;margin-block-start:var(--s-2);text-wrap:balance}
+.stadkijk-beeld h1:focus{outline:none}
+.stadkijk-beeld p{/* beeld */margin-block-start:6px;color:#C9D0D6;font-size:var(--t-s);line-height:var(--l-s);max-inline-size:52ch}
+.stadkijk-chip{/* beeld */align-self:flex-start;background:rgb(233 180 76 / .14);color:#F1C66A;box-shadow:inset 0 0 0 1px rgb(233 180 76 / .4);text-transform:uppercase;
+  letter-spacing:.08em;font-size:var(--t-xs);block-size:26px}
+
+/* ---------- de opening ---------- */
+.stadkijk-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.stadkijk-open{display:flex;flex-direction:column;gap:var(--s-4);position:relative;overflow:hidden}
+.stadkijk-open::before{content:"";position:absolute;inset-block-start:0;inset-inline:0;block-size:4px;
+  background:repeating-linear-gradient(135deg,var(--messing) 0 14px,var(--bg-diep) 14px 28px);opacity:.85}
+.stadkijk-open__boven{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);letter-spacing:.02em}
+.stadkijk-open__datum{font-family:var(--f-kop);font-weight:700;font-size:var(--t-xl);line-height:var(--l-xl);color:var(--tekst);margin-block-start:2px}
+.stadkijk-open__datum>span:first-child::first-letter{text-transform:uppercase}
+.stadkijk-open__tijd{display:block;font-family:var(--f-tekst);font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-m);color:var(--messing-tekst)}
+.stadkijk-open__klaar{color:var(--tekst-2);margin-block-start:var(--s-2)}
+
+.stadkijk-teller{display:flex;align-items:stretch;gap:var(--s-2);margin-block-start:var(--s-4)}
+.stadkijk-teller__nog{align-self:center;font-size:var(--t-s);color:var(--tekst-2);margin-inline-end:var(--s-1)}
+.stadkijk-teller__vak{display:flex;flex-direction:column;align-items:center;justify-content:center;min-inline-size:84px;padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-m);background:var(--bg-diep);border:1px solid var(--messing-lijn);box-shadow:var(--rand-licht)}
+.stadkijk-teller__vak b{font-family:var(--f-kop);font-size:var(--t-3xl);line-height:1.05;color:var(--messing-tekst);font-variant-numeric:tabular-nums}
+.stadkijk-teller__vak span{font-size:var(--t-xs);color:var(--tekst-2);text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- laat het me weten ---------- */
+.stadkijk-weten{display:flex;flex-direction:column;gap:var(--s-2);padding-block-start:var(--s-4);border-block-start:1px solid var(--lijn)}
+.stadkijk-weten__knop{justify-content:flex-start;gap:var(--s-2);inline-size:100%;white-space:normal;text-align:start}
+.stadkijk-weten__ico{display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--vlak-3);color:var(--tekst-2);flex:none}
+.stadkijk-weten__schakel{position:relative;margin-inline-start:auto;inline-size:40px;block-size:24px;border-radius:12px;background:var(--vlak-3);
+  border:1px solid var(--lijn-invoer);flex:none}
+.stadkijk-weten__schakel::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:16px;block-size:16px;border-radius:50%;
+  background:var(--tekst-2);transition:transform var(--d-snel) var(--e-std)}
+.stadkijk-weten__knop[aria-pressed="true"]{border-color:var(--messing-lijn);background:var(--tint-messing)}
+.stadkijk-weten__knop[aria-pressed="true"] .stadkijk-weten__ico{background:var(--messing);color:var(--op-messing)}
+.stadkijk-weten__knop[aria-pressed="true"] .stadkijk-weten__schakel{background:var(--messing);border-color:var(--messing-licht)}
+.stadkijk-weten__knop[aria-pressed="true"] .stadkijk-weten__schakel::after{transform:translateX(16px);background:var(--op-messing)}
+.stadkijk-weten__uitleg{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+
+/* ---------- wat er komt ---------- */
+.stadkijk-wat__lijst{display:flex;flex-direction:column;gap:var(--s-4);margin-block-start:var(--s-4)}
+.stadkijk-wat__lijst li{display:flex;gap:var(--s-3);align-items:flex-start}
+.stadkijk-wat__lijst h3{font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half)}
+.stadkijk-wat__lijst p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-start:2px}
+
+.stadkijk-knoppen .knop{white-space:normal;text-align:center}
+
+@media (width < 640px){
+  .stadkijk-knoppen .knop{inline-size:100%}
+}
+
+@media (width >= 1024px){
+  .stadkijk{gap:var(--s-5)}
+  .stadkijk-beeld__doek{block-size:420px;object-position:50% 100%}
+  .stadkijk-beeld__tekst{position:absolute;inset-block:0;inset-inline-start:0;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:var(--s-8);max-inline-size:min(46%,520px);background:none;z-index:1}
+  .stadkijk-beeld__tekst::before{inset:0 -40% 0 0;block-size:auto;z-index:-1;
+    background:linear-gradient(90deg,rgb(8 12 20 / .9) 0%,rgb(8 12 20 / .72) 55%,rgb(8 12 20 / 0) 100%)}
+  .stadkijk-beeld h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
+  .stadkijk-open__datum{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+  .stadkijk-beeld p{font-size:var(--t-m);line-height:var(--l-m)}
+  .stadkijk-raster{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-5);align-items:stretch}
+  .stadkijk-weten{margin-block-start:auto}
+  .stadkijk-weten__knop{inline-size:auto;align-self:flex-start;min-inline-size:280px}
+}
+}

@@ -135,11 +135,11 @@
     lopen: { kant: 'zij', b: reeks('lopen', 8), cel: STAAND },
     rennen: { kant: 'zij', b: reeks('rennen', 8), cel: STAAND },
     sluipen: { kant: 'zij', b: reeks('sp-sluipen', 4, 2), cel: STAAND },
-    bukken: { kant: 'zij', b: [{ houding: 'sp-bukken', fase: 0, kop: -18 }], cel: STAAND },
+    bukken: { kant: 'zij', b: [{ houding: 'sp-bukken', fase: 0, kop: -18 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
     grijpen: { kant: 'zij', b: [{ houding: 'sp-grijpen', fase: 0, kop: -6 }, { houding: 'sp-grijpen', fase: 1, kop: -4 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
     springen: { kant: 'zij', b: [{ houding: 'sp-springen', fase: 0, kop: -6 }, { houding: 'sp-springen', fase: 1, kop: 4 }], cel: { w: 0.72, h: 1.4, ax: 0.5 } },
     vallen: { kant: 'zij', b: [{ houding: 'sp-vallen', fase: 0, draai: 14, kop: 8 }, { houding: 'sp-vallen', fase: 1, draai: 38, kop: 14 },
-      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 86, kop: 10 }], cel: { w: 1.6, h: 1.12, ax: 0.22 } },
+      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 82, kop: 6 }], cel: { w: 1.6, h: 1.12, ax: 0.22 } },
     juichen: { kant: 'voor', b: [{ houding: 'sp-juichen' }, { houding: 'sp-juichen2', op: 16 }], cel: { w: 0.8, h: 1.42, ax: 0.5 } },
     balen: { kant: 'voor', b: [{ houding: 'sp-balen' }, { houding: 'sp-balen2' }], cel: STAAND },
   };
@@ -309,15 +309,20 @@
         const gs = g.createRadialGradient(0, 0, 0, 0, 0, 1);
         gs.addColorStop(0, 'rgba(2,4,10,0.42)'); gs.addColorStop(1, 'rgba(2,4,10,0)');
         g.save(); g.translate(lang * 0.5, 0); g.scale(Math.max(30 * sch, lang * 0.62), 7 * sch); g.fillStyle = gs; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
-        g.translate(0, -Math.sin(rad) * 17 * sch);
+        g.translate(0, -Math.sin(rad) * 26 * sch);
         g.rotate(rad);
       }
       if (b.op) g.translate(0, -b.op * sch);
       const rotKop = b.kop != null ? hd.rot + b.kop * Math.PI / 180 : l.rotHoofd;
       const plaatsHoofd = (deel) => {
         if (!deel) return;
-        g.save(); g.translate((l.nek[0] - 110) * sch, (l.nek[1] - 386) * sch); g.rotate(rotKop - hd.rot);
-        g.drawImage(deel.d, (deel.x0 - hd.nek[0]) * sch, (deel.y0 - hd.nek[1]) * sch); g.restore();
+        // scherp: zonder draaiing op hele pixels (geen halve-pixelvervaging van het gezicht), met draaiing de beste resampling
+        const hoek = rotKop - hd.rot, nx = (l.nek[0] - 110) * sch, ny = (l.nek[1] - 386) * sch;
+        const dx = (deel.x0 - hd.nek[0]) * sch, dy = (deel.y0 - hd.nek[1]) * sch;
+        g.save();
+        if (Math.abs(hoek) < 0.012 && !b.draai) g.drawImage(deel.d, Math.round(X + nx + dx) - X, Math.round(Y - (b.op || 0) * sch + ny + dy) - Y + (b.op || 0) * sch);
+        else { g.imageSmoothingQuality = 'high'; g.translate(nx, ny); g.rotate(hoek); g.drawImage(deel.d, dx, dy); }
+        g.restore();
       };
       plaatsHoofd(hd.delen[0]);
       g.save(); g.transform(sch, 0, 0, sch, -110 * sch, -386 * sch);
@@ -348,8 +353,8 @@
     const it = bouw(v);
     let r = it.next();
     while (!r.done) r = it.next();
-    stats.gebouwd++; stats.msBouwen += r.value.ms;
-    return Object.assign(r.value, { sleutel: r.value.sleutel });
+    stats.nu++; stats.msNu += r.value.ms;          // spritesNu (anderen in een spel, of meteen): telt apart van de opslag
+    return r.value;
   }
 
   /* ================================================================ tussenopslag ==== */
@@ -357,7 +362,7 @@
   const MAX_BYTES = () => (telefoon() ? 8 : 16) * 1024 * 1024;
   const bladen = new Map();          // sleutel → {bitmap, beelden, H, rijen, spec, aanSl, bytes, ms}
   const bezig = new Map();           // sleutel → {gen, v, belofte, stappen}
-  const stats = { gebouwd: 0, uitOpslag: 0, uitSchijf: 0, vooraf: 0, msBouwen: 0, kopie: 0 };
+  const stats = { gebouwd: 0, uitOpslag: 0, uitSchijf: 0, vooraf: 0, msBouwen: 0, kopie: 0, nu: 0, msNu: 0 };
   let bytes = 0;
   function bewaar(sl, item) {
     if (bladen.has(sl)) vrij(sl);

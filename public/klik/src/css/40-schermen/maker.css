@@ -118,6 +118,27 @@
 .mk-groep__slot{display:inline-flex;gap:4px;align-items:center;margin-inline-start:auto;font-size:var(--t-xs);color:var(--tekst-3)}
 .mk-groep__slot .ico{inline-size:14px;block-size:14px}
 .mk-groep__slot[hidden]{display:none}
+/* tab Stijl: je kleding uit de kast */
+.mk-kast{display:flex;flex-direction:column;gap:var(--s-2);margin-block-end:var(--s-5);padding-block-end:var(--s-4);border-block-end:1px solid var(--lijn)}
+.mk-kast:empty{display:none}
+.mk-kast__kop{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
+.mk-kast__titel{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin:0}
+.mk-kast__zin,.mk-kast__leeg{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin:0}
+.mk-kast__laden{block-size:64px;display:grid;place-items:center;color:var(--tekst-2);font-size:var(--t-s)}
+.mk-kast__lijst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:var(--s-2)}
+.mk-kleed{inline-size:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:var(--s-3);min-block-size:64px;padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn-sterk);text-align:start;color:inherit;transition:transform var(--d-druk) var(--e-std)}
+.mk-kleed:active{transform:scale(.98)}
+.mk-kleed.is-aan{border-color:var(--messing-lijn);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
+.mk-kleed[aria-disabled="true"]{opacity:.7}
+.mk-kleed__staal{inline-size:36px;block-size:36px;border-radius:var(--r-s);background:linear-gradient(135deg,var(--k) 0 55%,var(--k2) 55% 100%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 0 0 1px rgb(0 0 0 / .35)}
+.mk-kleed__tekst{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.mk-kleed__tekst b{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s)}
+.mk-kleed__tekst small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
+.mk-kleed__chips{display:flex;flex-wrap:wrap;gap:3px}
+.mk-kleed__stand{display:inline-flex;align-items:center;gap:3px;font-size:var(--t-xs);font-weight:var(--g-half);color:var(--tekst-2);white-space:nowrap}
+.mk-kleed.is-aan .mk-kleed__stand{color:var(--messing-tekst)}
 .mk-teller{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3);margin-block-end:var(--s-2);font-variant-numeric:tabular-nums}
 
 .mk-rij{display:flex;flex-wrap:wrap;gap:var(--s-2)}

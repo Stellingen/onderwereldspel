@@ -141,6 +141,11 @@
     return aan;
   }
 
+  // voor de maker (tab Stijl): de kleding die de tekenaar moet tonen voor wat je draagt, en de kleur van een stuk
+  OW.uitrusting.kleding = (aan, toon) => (CAT() ? tekenAan(zichtbaar(aan || {}, toon || {}, null)) : null);
+  OW.uitrusting.kleur = (id, variant) => kleurVan(id, variant);
+  OW.uitrusting.chips = f => chips(f);
+
   // Tekenlijsten per (wat je ziet, detail): terug naar een stuk dat je net paste kost dan alleen het tekenen.
   const LIJSTEN = new Map(), LIJSTEN_MAX = 48;
   function lijstVoor(z, lod) {
@@ -542,7 +547,8 @@
   OW.pagina('jij-uitrusting', {
     pad: PAD, titel: 'Uitrusting',
     bouw(root, p) {
-      st = OW.uitrusting.st = { d: null, fout: null, bezig: null, v: 0, tab: 'kast', plek: 'alles', winkel: 'lange-markt', pas: null,
+      const vraagTab = new URLSearchParams(location.search).get('tab');
+      st = OW.uitrusting.st = { d: null, fout: null, bezig: null, v: 0, tab: ['kast', 'winkels', 'verzameling'].includes(vraagTab) ? vraagTab : 'kast', plek: 'alles', winkel: 'lange-markt', pas: null,
         munt: 'zwart', stijl: null, lokaal: null, naamVoor: null, naamWaarde: '', pop: null, popB: 0, popH: 0, dpr: 1 };
       const mijn = st;
       p.vak(root, () => [!!TX(), !!CAT(), !!st.d, !!st.fout], () => {

@@ -7,7 +7,8 @@
 // `Cache-Control: no-cache` (bfcache blijft heel). Geen inline script en geen nonce: de enige inline <style> is de
 // kritieke css, en het beveiligingsbeleid van deze pagina’s noemt daarvan de sha256 (advies 08-website/08 §3.5).
 //
-//   GET /, /spel, /klussen, /pixelstad, /verhaalmodus, /casino, /families, /lidmaatschap, /hulp
+//   GET /, /spel, /klussen, /verhaalmodus, /casino, /families, /lidmaatschap, /hulp
+//   GET /pixelstad → 302 /spel (de stad staat niet op de site tot hij opent: besluit eigenaar 12 dec, STIJL.md)
 //   GET /site/site.<hash>.css en /site/site.<hash>.js     uit het geheugen, een jaar immutable (onbekende hash: 404)
 //   doorverwijzingen (OUD, één stap, 301): /misdaden, /families/<id>, /rangen, /training, /start, /?register=1, /index,
 //   /index.html, /stad.html, /admin, /casino/zoete-buit; hoofdletters en een slash aan het eind weg; buiten de eigen host
@@ -42,12 +43,11 @@ const SITE = path.join(PUBLIC, 'site');
 const KLIK_CSS = path.join(PUBLIC, 'klik', 'src', 'css');
 const ICONEN = path.join(PUBLIC, 'klik', 'src', 'ui', 'iconen.svg');
 
-// De acht tabs (FEITEN §9 en §12, ontwerp 08 §2.2). icoon: eerst de naam uit het ontwerp, dan een terugval zolang
+// De zeven tabs (FEITEN §9 en §12, ontwerp 08 §2.2; de Pixelstad is eraf, besluit eigenaar 12 dec). icoon: eerst de naam uit het ontwerp, dan een terugval zolang
 // iconen.svg die nog niet heeft (deur, pizzadoos, zegelring, bekers en reddingsboei komen met M2-24).
 const TABS = [
   { naam: 'spel', pad: '/spel', tekst: 'spel', icoon: ['deur', 'start'] },
   { naam: 'klussen', pad: '/klussen', tekst: 'klussen', icoon: ['koevoet'] },
-  { naam: 'pixelstad', pad: '/pixelstad', tekst: 'pixelstad', icoon: ['stad'] },
   { naam: 'verhaal', pad: '/verhaalmodus', tekst: 'verhaal', icoon: ['pizzadoos', 'fiets'] },
   { naam: 'casino', pad: '/casino', tekst: 'casino', icoon: ['fiche'] },
   { naam: 'families', pad: '/families', tekst: 'families', icoon: ['zegelring', 'familie'] },
@@ -81,6 +81,8 @@ const OUD = {
   '/misdaden': '/klussen', '/rangen': '/spel#rangen', '/training': '/spel#training', '/start': '/registreren',
   '/index': '/', '/index.html': '/', '/stad.html': '/stad', '/admin': '/beheer', '/casino/zoete-buit': '/casino/suikerbaron'
 };
+// Tijdelijk elders (302): de Pixelstad komt terug op zijn eigen adres zodra hij opent.
+const TIJDELIJK = { '/pixelstad': '/spel' };
 
 const ROBOTS_INDEX = 'index,follow,max-image-preview:large';
 const JAAR = 'public, max-age=31536000, immutable';
@@ -236,7 +238,9 @@ function maakHulpjes({ feiten, productie, sprite, openGezien }) {
     }
     return beeld;
   };
-  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader, bannerBeeld };
+  // naam van een tab zoals de tabbalk hem schrijft ('lidmaatschap' → 'Lidmaatschap')
+  const tabNaam = naam => kader.tabbalk.tabs[TABS.findIndex(t => t.naam === naam)];
+  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader, bannerBeeld, tabNaam };
 }
 
 // ---------------------------------------------------------------- de vaste delen: tabbalk en voet
@@ -295,7 +299,7 @@ function renderStart(h) {
       `${kt.label ? ` <span class="kaart__label">${h.esc(kt.label)}</span>` : ''}</p><p class="kaart__prijs">${prijs}</p>` +
       `<p class="kaart__tekst">${h.html(kt.tekst)}</p></li>`;
   }).join('');
-  delen.push(h.blok('lidmaatschap', `<h2>${h.esc(k.tabbalk.tabs[6])}</h2><ul class="kaarten kaarten--kort">${kaarten}</ul>` +
+  delen.push(h.blok('lidmaatschap', `<h2>${h.esc(h.tabNaam('lidmaatschap'))}</h2><ul class="kaarten kaarten--kort">${kaarten}</ul>` +
     `<p class="blok__tekst">${h.html(s.menukaart.gelijk)}</p><p>${h.html(s.menukaart.link)}</p>`));
 
   const lijst = b => `<div><h2>${h.esc(b.kop)}</h2><ul>${b.lijst.map(x => `<li>${h.html(x)}</li>`).join('')}</ul></div>`;
@@ -306,7 +310,7 @@ function renderStart(h) {
     const a = h.html(v.antwoord);
     return a ? `<details class="vraag" id="${h.esc(v.id)}"><summary>${h.html(v.vraag)}</summary><p class="vraag__antwoord">${a}</p></details>` : '';
   }).join('');
-  delen.push(h.blok('vragen', `<h2>${h.esc(k.tabbalk.tabs[7])}</h2><div class="vragen">${vragen}</div><p>${h.html(s.vragen.alleLink)}</p>`));
+  delen.push(h.blok('vragen', `<h2>${h.esc(h.tabNaam('hulp'))}</h2><div class="vragen">${vragen}</div><p>${h.html(s.vragen.alleLink)}</p>`));
 
   delen.push(h.blok('slot', `<div class="slot"><p data-uit>${h.html(s.slot.kop)}</p><p data-in hidden>${h.html(s.slot.ingelogdKop)}</p>` +
     `<a class="knop knop--messing" href="/registreren" data-uit>${h.esc(s.slot.knop)}</a>` +
@@ -450,7 +454,7 @@ module.exports = function site(app, ctx) {
 
   // ---- doorverwijzingen
   const naarSite = (req, pad) => (productie && siteUrl ? siteUrl + pad : pad);
-  const BEKEND = new Set(ALLE.map(p => p.pad).concat(Object.keys(OUD)));
+  const BEKEND = new Set(ALLE.map(p => p.pad).concat(Object.keys(OUD), Object.keys(TIJDELIJK)));
 
   // productie: elke andere host dan de eigen site (Railway-adres, www.) gaat naar SITE_URL, voor de sitepagina’s
   function eigenHost(req) {
@@ -492,6 +496,7 @@ module.exports = function site(app, ctx) {
   app.get(/^\/[^.]*$/i, (req, res, next) => {
     if (req.path === '/') return next();
     const schoon = req.path.toLowerCase().replace(/\/+$/, '') || '/';
+    if (TIJDELIJK[schoon]) return res.set('Cache-Control', 'no-cache').redirect(302, naarSite(req, TIJDELIJK[schoon]));
     const famMatch = /^\/families\/([a-z0-9-]+)$/.exec(schoon);
     let doel = OUD[schoon] || (famMatch ? `/families#${famMatch[1]}` : null);
     if (!doel && schoon !== req.path && BEKEND.has(schoon)) doel = schoon;

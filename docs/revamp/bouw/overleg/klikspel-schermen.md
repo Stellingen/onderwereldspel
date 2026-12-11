@@ -81,3 +81,7 @@ alleen per uur opnieuw tekent via `OW.wekker`), wat er komt en voor wie (VIP en 
 bestaande veld `meldingen` in het standschema, geen schemawijziging); er wordt niets verstuurd. Geen link naar /stad2.
 Na de datum: "De stad komt eraan", zonder datum. Afspraak voor wie later meldt: de vlag heet `S.inst.meldingen.stad`.
 Schil: "Naar de stad" in `ui/schil.js` wijst al naar `/game/stad`; de stadkaart op Start ook. Niets nodig van de integrator.
+Af (12 dec, stad-kijk): pagina, css, teksten (`OW.teksten.stadKijk`, tekst-check 0 fouten), test (5 van 5 groen op een eigen
+server) en beschrijving `tests/speel/paginas/stad-kijk.json`; beelden `docs/revamp/bouw/beeld/pagina-stad-kijk-{390,1440}-nacht.png`.
+Het beeld staat ook ter beschikking als `OW.stadKijk.teken(canvas, {bord})` (1440 × 600). Na de datum toont de pagina
+"De Pixelstad komt eraan" zonder datum; de echte stadsroutes nemen het dan over (stad-dicht.js laat ze door).

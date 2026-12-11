@@ -34,7 +34,7 @@ module.exports = {
       },
       {
         kop: '**Wat er nieuw is**',
-        tekst: 'De Pixelstad is groter en lijkt nu op drie steden tegelijk: Amsterdam, Utrecht en Rotterdam. Je personage kun je veel preciezer maken, en elk kledingstuk heeft een voordeel en een nadeel. De minigames reageren meteen, ook op je telefoon. De uitslag in het casino bepaalt nu de server.',
+        tekst: 'Je personage kun je veel preciezer maken, en elk kledingstuk heeft een voordeel en een nadeel. De minigames reageren meteen, ook op je telefoon. De uitslag in het casino bepaalt nu de server.',
       },
       {
         kop: '**Wat er verdween**',

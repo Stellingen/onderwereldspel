@@ -19,6 +19,7 @@
 
   return Object.freeze({
     titel: 'Bank',
+    stromen: 'Alle geldstromen',
     zin: 'Op de bank is je geld wit en veilig. Zwart geld komt hier alleen via witwassen.',
     laden: 'Je rekeningen worden opgehaald',
     traag: 'Dit duurt langer dan normaal.',

@@ -32,7 +32,7 @@ module.exports = {
       {
         kop: '**Waar het over gaat**',
         tekst: [
-          'De Bezorger is een verhaal dat je speelt, los van het klikspel en de Pixelstad. Je volgt Luca vanaf zijn eerste bezorgrit door Noordhaven. Hij maakt keuzes die hij later liever anders had gemaakt, en wat jij kiest, komt later terug. Een misdaadverslaggever kijkt terug en vertelt.',
+          'De Bezorger is een verhaal dat je speelt, los van het klikspel. Je volgt Luca vanaf zijn eerste bezorgrit door Noordhaven. Hij maakt keuzes die hij later liever anders had gemaakt, en wat jij kiest, komt later terug. Een misdaadverslaggever kijkt terug en vertelt.',
           'Luca heeft zijn eigen geld en zijn eigen spullen. Wat je in het verhaal doet, verandert niets aan je spelstand in het klikspel.',
         ],
       },
@@ -73,7 +73,7 @@ module.exports = {
       },
       {
         kop: '**Verder lezen**',
-        links: '[De Pixelstad](/pixelstad) · [Zo werkt het spel](/spel)',
+        links: '[Alle klussen](/klussen) · [Zo werkt het spel](/spel)',
       },
     ],
   },

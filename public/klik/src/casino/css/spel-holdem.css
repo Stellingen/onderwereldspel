@@ -11,13 +11,13 @@
 .he__jij{display:flex;align-items:flex-start;justify-content:center;gap:14px;margin-block-start:6px;padding-inline-start:40px}
 .he__jij .khand .kt+.kt{margin-inline-start:-18px}
 .he__vakken{display:grid;gap:8px}
-.kvak--klein{inline-size:58px;block-size:58px;margin:0}
-.kvak--klein .kfiche{inline-size:34px;block-size:34px}
-.kvak--klein .kvak__t{font-size:9px}
+.he .kvak--klein{inline-size:58px;block-size:58px;margin:0}
+.he .kvak--klein .kfiche{inline-size:34px;block-size:34px}
+.he .kvak--klein .kvak__t{font-size:9px}
 .he__tabel{display:none}
 .kknop--twee{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .kknop--twee small{font-family:var(--f-tekst);font-size:var(--t-xs);font-weight:var(--g-half);opacity:.8}
-.he .kuit{inset-block-start:52%}
+.he .kuit{inset-block-start:31%}
 
 @media (width >= 1024px){
   .he__bord{gap:10px}

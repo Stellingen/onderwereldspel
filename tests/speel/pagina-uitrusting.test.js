@@ -26,7 +26,7 @@ const Persoon = require('../../gedeeld/persoon/persoon');
 const C = require('../../gedeeld/persoon/catalogus');
 const rooster = require('../../server/lib/rooster');
 
-const POORT = 3373;
+const POORT = Number(process.env.OW_UITR_POORT || 3373);
 const ROOT = path.join(__dirname, '..', '..');
 // bestanden die (nog) in geen bundel zitten maar die deze pagina nodig heeft: achter `kern` plakken zolang dat zo is
 const BUNDELS = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'klik', 'bundels.json'), 'utf8')));

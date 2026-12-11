@@ -519,6 +519,7 @@
             <div class="kolom">
               <section class="kaart kaart--ruim kluis" data-vak="gb-kluis" aria-label="${t.kluisTitel}"></section>
               <section class="kaart kaart--ruim" data-vak="gb-leen" aria-labelledby="gb-leen-t"></section>
+              <a class="link" href="/game/geld/stromen" data-nav>${t.stromen}${ico('pijl-r', 'ico ico--s')}</a>
             </div>
           </div></div>`;
       });

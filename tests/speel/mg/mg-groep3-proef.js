@@ -101,8 +101,11 @@ function proeven(spel, o) {
   // ===================================================================================================================
   const { chromium } = require('playwright');
   const { URL } = require('../../hulp/omgeving');
-  let browser, staat;
-  test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });
+  // de browser start pas bij de eerste browserproef: zo hangen de Node-proeven niet aan Chromium
+  let browser = null, staat = null;
+  async function klaarzetten() {
+    if (!browser) { browser = await chromium.launch(); staat = await H.registreer(browser, URL); }
+  }
   test.after(async () => { if (browser) await browser.close(); });
 
   // de volgende goede actie van `perfect` in de pagina: {t (speltijd), code, x, y} of null (nog wachten)
@@ -130,7 +133,9 @@ function proeven(spel, o) {
 
   for (const [bron, zaden] of [['toets', [1, 2, 3, 4, 5]], ['tik', [11, 12, 13, 14, 15]]]) {
     test(`${spel} nep-klok: perfect wint 5 van 5 zaden met ${bron}; elke druk meteen in beeld`, async () => {
-      const { context, page, fouten } = await H.open(browser, URL, staat, spel);
+      await klaarzetten();
+      await klaarzetten();
+    const { context, page, fouten } = await H.open(browser, URL, staat, spel);
       try {
         for (const zaad of zaden) {
           await H.start(page, spel, Object.assign({ zaad }, nieuw(LO)));
@@ -144,6 +149,7 @@ function proeven(spel, o) {
   }
 
   test(`${spel} nep-klok: niets doen verliest altijd`, async () => {
+    await klaarzetten();
     const { context, page, fouten } = await H.open(browser, URL, staat, spel);
     try {
       for (const zaad of [1, 2]) {
@@ -157,6 +163,7 @@ function proeven(spel, o) {
   });
 
   test(`${spel} nep-klok: eigen personage in beeld, een ander niet, niets bijgebouwd tijdens het spelen`, async () => {
+    await klaarzetten();
     const { context, page, fouten } = await H.open(browser, URL, staat, spel);
     try {
       await page.evaluate(s => { window.__u = null; MG.speel(s, { zaad: 9, moeilijk: 0.3 }).then(u => { window.__u = u; }); }, spel);
@@ -192,6 +199,7 @@ function proeven(spel, o) {
   });
 
   test(`${spel} nep-klok: pauze, Overslaan en Ruime timing`, async () => {
+    await klaarzetten();
     const { context, page, fouten } = await H.open(browser, URL, staat, spel);
     try {
       await H.start(page, spel, { zaad: 5, moeilijk: 0.3 });
@@ -208,6 +216,7 @@ function proeven(spel, o) {
   });
 
   test(`${spel} echte tijd, telefoonprofiel, processor 4 × vertraagd: beeldsnelheid (meting)`, async () => {
+    await klaarzetten();
     const m = await H.meetEcht(browser, URL, staat, spel, { zaad: 21, moeilijk: 0.3 }, o.echt);
     const s = m.stats;
     console.log(`# ${spel}, echte tijd, telefoon 390×844 DPR 3, CPU 4×: ${s.fps} fps, frame p95 ${s.frame_p95} ms over ${s.frames} beelden; ` +

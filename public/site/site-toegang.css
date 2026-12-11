@@ -106,3 +106,46 @@ select.invoer{appearance:none;padding-right:var(--s-8);
 .knop--gevaar:hover{background:color-mix(in oklab,var(--gezocht) 14%,transparent)}
 .deel .formulier .vinkje + .vinkje{margin-top:calc(-1 * var(--s-4))}
 }
+
+/* Verhuisd uit site.css (12 dec, M5-09: budget van site.css); alleen deze pagina’s gebruiken het. */
+/* ---- M5-07: /contact, /melden, /lidmaatschap/betaald en de schermen van opzeggen en herroepen ----
+   Velden, paneel en meldingen komen uit site-toegang.css (die laadt op deze pagina’s mee); hier alleen wat erbij komt. */
+@layer schermen{
+.contact__muur{display:grid;gap:var(--s-8);align-items:start}
+.toegang #lidmaatschap{background:none}
+.contact__paneel{padding:var(--s-5) var(--s-4)}
+.contact__vraag{font-size:var(--t-xl);line-height:var(--l-xl)}
+.keuzes__rij{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
+.keuzes__lijst{display:grid;gap:var(--s-2)}
+.keuze{display:flex;gap:var(--s-2);align-items:center;min-height:52px;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);background:var(--vlak);
+  box-shadow:inset 0 0 0 1px var(--lijn);cursor:pointer;font-size:var(--t-s);line-height:var(--l-s)}
+.keuze input{flex-shrink:0;width:18px;height:18px;margin:0;accent-color:var(--messing)}
+.keuze:has(input:checked){background:color-mix(in oklab,var(--messing) 14%,var(--vlak));box-shadow:inset 0 0 0 2px var(--messing)}
+.keuze:has(input:focus-visible){box-shadow:var(--focus)}
+.invoer--vak{min-height:9rem;resize:vertical;line-height:var(--l-m)}
+.uitklap__binnen{padding:0 var(--s-4) var(--s-4)}
+.bij,.contact [data-bij]{display:none}
+.bij p + p{margin-top:var(--s-2)}
+.bij > p{padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--vlak);border-left:3px solid var(--messing)}
+.contact:has(#o-inloggen:checked) [data-bij~="inloggen"],.contact:has(#o-werkt-niet:checked) [data-bij~="werkt-niet"],
+.contact:has(#o-kwijt:checked) [data-bij~="kwijt"],.contact:has(#o-betaling:checked) [data-bij~="betaling"],
+.contact:has(#o-speler:checked) [data-bij~="speler"],.contact:has(#o-ban:checked) [data-bij~="ban"],
+.contact:has(#o-privacy:checked) [data-bij~="privacy"],.contact:has(#o-vraag:checked) [data-bij~="vraag"]{display:block}
+.contact:has(.keuze input:checked) .contact__eerst{display:none}
+@supports not selector(:has(*)){.bij,.contact [data-bij]{display:block}.contact__eerst{display:none}}
+.contact__zij{display:grid;gap:var(--s-6);min-width:0}
+.contact__zij h2{font-size:var(--t-l);line-height:var(--l-l);margin-bottom:var(--s-3)}
+.contact__eerst,.contact__wie p{color:var(--tekst-2)}
+.vragen--smal{display:grid;gap:var(--s-2);margin-bottom:var(--s-3)}
+.betaald__kaart{display:grid;gap:var(--s-4);max-width:44rem;padding:var(--s-5) var(--s-4);border-radius:var(--r-l);background:var(--bg-diep);
+  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--hr) 45%,transparent)}
+.betaald__lijst{display:grid;gap:var(--s-2);margin:0;padding:0;list-style:none}
+.betaald__lijst li{position:relative;padding-left:var(--s-6)}
+.betaald__lijst li::before{content:"";position:absolute;left:0;top:.6em;width:var(--s-3);height:2px;background:var(--hr)}
+.betaald__feiten{display:grid;gap:var(--s-3);margin:0;padding-top:var(--s-4);border-top:var(--rand) solid var(--lijn)}
+.betaald__feiten dt{font-size:var(--t-s);color:var(--tekst-2)}
+.betaald__feiten dd{margin:0;color:var(--messing-licht)}
+@media (width >= 640px){.contact__paneel,.betaald__kaart{padding:var(--s-8)}.betaald__feiten{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:var(--s-10)}}
+@media (width >= 1024px){.contact__muur{grid-template-columns:minmax(0,8fr) minmax(0,4fr);column-gap:var(--s-10)}.keuzes__rij{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .contact__zij{position:sticky;top:calc(var(--kop-h) + 52px + var(--s-8))}}
+}

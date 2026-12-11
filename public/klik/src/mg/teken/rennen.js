@@ -440,6 +440,7 @@
     doek: { breed: B, hoog: H },
     logica: R,
     teken,
-    persoon: { rijen: ['rennen', 'zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: ['rennen', 'zij', 'staan'], hoogte: LENGTE },
+    melding: { top: '22%' }
   });
 })(globalThis);

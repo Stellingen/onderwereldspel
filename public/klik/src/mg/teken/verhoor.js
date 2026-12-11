@@ -1,0 +1,238 @@
+/* mg/teken/verhoor.js (M2-MG groep 5): het beeld van het Verhoor (logica in gedeeld/mg/verhoor.js).
+ *
+ * Een verhoorkamer: kale groengrijze muren, een spiegelruit, een klok, en boven de tafel één lamp met een harde kegel. Jij zit
+ * links (van opzij, over je schouder), de rechercheur rechts (buste, zijn gezicht verandert met je antwoord). Linksboven je
+ * hartslag: rustig groen, na elke misser sneller en roder. Onder het beeld ligt je verhaal op een kaartje; het onderdeel
+ * waar de vraag over gaat, licht op. Daaronder de vraag en drie antwoorden als grote vakken (1, 2, 3 of tikken). Na je
+ * keuze kleurt je antwoord groen of rood en krijgt het goede antwoord een groene rand.
+ *
+ * Mensen alleen via Persoon: jij uit de sprites van het raamwerk, de rechercheur uit Persoon.beeldNu (buste per gezicht,
+ * vaste andere persoon) in voorbereid. Tekenen: kamer, kaart en vakken in lagen vooraf; per beeld alleen de tijdbalk en de
+ * hartslag, alles opnieuw bij een wissel.
+ */
+// tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
+(function (w) {
+  'use strict';
+  const MG = w.MG;
+  if (!MG || !w.OW || !w.OW.mg || !w.OW.mg.verhoor) return;
+  const L = w.OW.mg.verhoor;
+
+  const B = 360, H = 640, KOP = 64;
+  const SC = { y: KOP, h: 236 };
+  const KAART = { x: 14, y: 308, b: 332, h: 82 };
+  const VRAAG = { y: 398 };
+  const TIJD = { x: 14, y: 444, b: 332, h: 6 };
+  const HART = { x: 14, y: SC.y + 10, b: 104, h: 40 };
+  const JIJ = { x: 62, y: 560, h: 400 };
+  const HIJ = { x: 270, onder: SC.y + SC.h, h: 214 };
+  const ZAAD = 7741;
+  const SLAG = '#0A0F13';
+  const MUUR = '#2E3A36';
+
+  let K = null, gezichten = null, vorigeSleutel = '', vorigeBalk = '', ecg = 0;
+
+  function rr(g, x, y, b, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath();
+  }
+  function tekst(g, t, x, y, maat, kleur, gewicht, uitlijn, font) {
+    g.font = `${gewicht || 600} ${maat}px ${font || K.fTekst}`;
+    g.fillStyle = kleur; g.textAlign = uitlijn || 'center'; g.textBaseline = 'middle';
+    g.fillText(t, x, y);
+  }
+
+  function tekenKamer(g) {
+    const D = MG.decor;
+    g.fillStyle = K.bgDiep; g.fillRect(0, 0, B, H);
+    g.save(); g.beginPath(); g.rect(0, SC.y, B, SC.h); g.clip();
+    g.fillStyle = D.lin(g, 0, SC.y, 0, SC.y + SC.h, [[0, '#1C2421'], [0.6, MUUR], [1, '#222B28']]); g.fillRect(0, SC.y, B, SC.h);
+    // tegels onderaan de muur
+    for (let x = 0; x < B; x += 24) { g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(x, SC.y + 150, 1, 90); }
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, SC.y + 150, B, 2);
+    // spiegelruit achter de rechercheur
+    g.fillStyle = '#0E1416'; g.fillRect(150, SC.y + 30, 196, 100);
+    g.fillStyle = D.lin(g, 150, SC.y + 30, 346, SC.y + 130, [[0, '#1A2428'], [0.5, '#121A1D'], [1, '#22302F']]); g.fillRect(154, SC.y + 34, 188, 92);
+    g.fillStyle = 'rgba(255,255,255,0.05)'; g.beginPath(); g.moveTo(170, SC.y + 34); g.lineTo(220, SC.y + 34); g.lineTo(180, SC.y + 126); g.lineTo(130, SC.y + 126); g.closePath(); g.fill();
+    // klok
+    g.fillStyle = '#E8E2D2'; g.beginPath(); g.arc(140, SC.y + 46, 14, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#2A2A2A'; g.lineWidth = 2; g.beginPath(); g.arc(140, SC.y + 46, 14, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(140, SC.y + 46); g.lineTo(140, SC.y + 37); g.moveTo(140, SC.y + 46); g.lineTo(147, SC.y + 50); g.stroke();
+    // de lamp met een harde kegel over de tafel
+    g.fillStyle = '#111'; g.fillRect(179, SC.y, 2, 22);
+    g.fillStyle = '#3A4A44'; g.beginPath(); g.moveTo(156, SC.y + 40); g.lineTo(204, SC.y + 40); g.lineTo(190, SC.y + 20); g.lineTo(170, SC.y + 20); g.closePath(); g.fill();
+    g.fillStyle = '#FFF2C8'; g.fillRect(162, SC.y + 39, 36, 3);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = D.lin(g, 180, SC.y + 42, 180, SC.y + SC.h, [[0, 'rgba(255,236,190,0.30)'], [1, 'rgba(255,236,190,0.06)']]);
+    g.beginPath(); g.moveTo(160, SC.y + 42); g.lineTo(200, SC.y + 42); g.lineTo(320, SC.y + SC.h); g.lineTo(40, SC.y + SC.h); g.closePath(); g.fill();
+    g.restore();
+    D.gloed(g, 180, SC.y + 42, 60, '#FFE8B0', 0.55);
+    D.vignet(g, B, SC.y + SC.h + 80, 0.6);
+    g.restore();
+  }
+  function tekenTafel(g) {
+    const y1 = SC.y + SC.h;
+    g.fillStyle = '#4A4E52'; g.fillRect(0, y1 - 22, B, 22);
+    g.fillStyle = '#6A6E72'; g.fillRect(0, y1 - 22, B, 2);
+    g.fillStyle = 'rgba(255,236,190,0.12)'; g.fillRect(60, y1 - 20, 240, 18);
+    // bekertje water en een map
+    g.fillStyle = '#C8D4DA'; g.fillRect(208, y1 - 40, 14, 20); g.fillStyle = '#9FB2BC'; g.fillRect(218, y1 - 40, 4, 20);
+    g.fillStyle = '#8A6A3A'; g.fillRect(232, y1 - 26, 56, 6); g.fillStyle = '#E8E2D2'; g.fillRect(236, y1 - 28, 48, 3);
+    g.fillStyle = K.lijnSterk; g.fillRect(0, y1, B, 1);
+  }
+  function tekenKop(g) {
+    g.fillStyle = K.bgDiep; g.fillRect(0, 0, B, KOP);
+    tekst(g, 'Blijf bij je verhaal', B / 2, 47, 16, K.tekst, 700, 'center', K.fKop);
+  }
+
+  // ---------------------------------------------------------------- per beeld
+  function pips(g, st) {
+    const n = st.rondes, tussen = 22, x0 = Math.round(B / 2 - (n - 1) * tussen / 2), y = 20;
+    for (let i = 0; i < n; i++) {
+      const u = st.uitslagen[i], x = x0 + i * tussen;
+      g.fillStyle = SLAG; g.fillRect(x - 6, y - 6, 14, 14);
+      g.fillStyle = !u ? (i === st.ronde && st.fase !== 'klaar' ? K.messing : K.vlak3) : u === 'raak' ? K.geld : K.gezocht;
+      g.fillRect(x - 7, y - 7, 14, 14);
+    }
+  }
+
+  // je verhaal op een kaartje; het onderdeel van de vraag licht op
+  function kaart(g, st, deel) {
+    const { x, y, b, h } = KAART;
+    g.fillStyle = SLAG; rr(g, x + 3, y + 4, b, h, 6); g.fill();
+    g.fillStyle = '#E9E2CF'; rr(g, x, y, b, h, 6); g.fill();
+    g.fillStyle = '#D6CDB4'; g.fillRect(x, y + 22, b, 1);
+    tekst(g, 'Jouw verhaal van gisteravond', x + 12, y + 12, 12, '#5A4A2A', 700, 'left');
+    const D = L.DELEN;
+    D.forEach((d, i) => {
+      const kol = i < 3 ? 0 : 1, rij = i < 3 ? i : i - 3;
+      const tx = x + 12 + kol * 170, ty = y + 36 + rij * 17;
+      if (d.id === deel) { g.fillStyle = 'rgba(233,185,73,0.45)'; rr(g, tx - 5, ty - 8, kol ? 152 : 160, 16, 4); g.fill(); }
+      tekst(g, d.kop + ':', tx, ty, 12, '#6A5A3A', 600, 'left');
+      g.font = `600 12px ${K.fTekst}`;
+      const kb = g.measureText(d.kop + ': ').width;
+      tekst(g, st.verhaal[d.id], tx + kb, ty, 12, '#1E1A12', 700, 'left');
+    });
+  }
+  function knoppen(g, st, terug) {
+    const v = st.fase === 'vraag' ? st.vraag : terug ? terug.vraag : null;
+    L.VELD.knoppen.forEach((k, i) => {
+      if (!v) return;
+      let rand = K.lijnSterk, achter = K.vlak2, nr = K.messing, a = 1;
+      if (terug) {
+        if (i === terug.goed) { rand = K.geld; nr = K.geld; }
+        if (i === terug.gekozen) { achter = i === terug.goed ? '#1E3A2C' : '#3A1E1E'; if (i !== terug.goed) { rand = K.gezocht; nr = K.gezocht; } }
+        if (i !== terug.goed && i !== terug.gekozen) a = 0.45;
+      }
+      g.globalAlpha = a;
+      g.fillStyle = SLAG; rr(g, k.x + 3, k.y + 3, k.b, k.h, 9); g.fill();
+      g.fillStyle = achter; rr(g, k.x, k.y, k.b, k.h, 9); g.fill();
+      g.strokeStyle = rand; g.lineWidth = 2; rr(g, k.x, k.y, k.b, k.h, 9); g.stroke();
+      g.fillStyle = nr; rr(g, k.x + 10, k.y + k.h / 2 - 14, 28, 28, 6); g.fill();
+      tekst(g, String(i + 1), k.x + 24, k.y + k.h / 2 + 1, 15, K.opMessing, 800);
+      tekst(g, v.opties[i].tekst, k.x + 50, k.y + k.h / 2 + 1, 15, K.tekst, 600, 'left');
+      g.globalAlpha = 1;
+    });
+  }
+  function tijdbalk(g, rest) {
+    const { x, y, b, h } = TIJD;
+    g.fillStyle = K.bgDiep; g.fillRect(x - 2, y - 2, b + 4, h + 4);
+    g.fillStyle = K.vlak3; g.fillRect(x, y, b, h);
+    if (rest == null) return;
+    g.fillStyle = rest > 0.25 ? K.messing : K.gezocht; g.fillRect(x, y, Math.round(b * rest), h);
+  }
+  function hart(g, st, t) {
+    const { x, y, b, h } = HART;
+    const bpm = Math.round(st.hart), kl = bpm < 90 ? K.geld : bpm < 115 ? K.messingLicht : K.gezocht;
+    g.fillStyle = 'rgba(10,15,19,0.85)'; rr(g, x, y, b, h, 8); g.fill();
+    // een hartslaglijn die meeloopt: een tik per slag
+    const per = 60000 / bpm, f = (t % per) / per;
+    g.strokeStyle = MG.decor.alfa(kl, 0.35); g.lineWidth = 1; g.beginPath(); g.moveTo(x + 8, y + 26); g.lineTo(x + 58, y + 26); g.stroke();
+    g.strokeStyle = kl; g.lineWidth = 2; g.beginPath();
+    const px = x + 8 + f * 50;
+    g.moveTo(Math.max(x + 8, px - 14), y + 26); g.lineTo(px - 4, y + 26); g.lineTo(px - 2, y + 14); g.lineTo(px + 1, y + 34); g.lineTo(px + 3, y + 26); g.lineTo(Math.min(x + 58, px + 8), y + 26);
+    g.stroke();
+    tekst(g, String(bpm), x + 82, y + 16, 15, kl, 800, 'center', K.fKop);
+    tekst(g, 'slagen', x + 82, y + 30, 9, K.tekst2, 600);
+  }
+
+  function scene(g, tk, st, t) {
+    const l = st.laatste;
+    const terug = l && l.soort !== 'wacht' && st.fase !== 'vraag' ? l : null;
+    const ls = tk.laag('kamer').width / B;
+    g.drawImage(tk.laag('kamer'), 0, 0, B, H);
+    g.save(); g.beginPath(); g.rect(0, SC.y, B, SC.h); g.clip();
+    const stemming = terug ? (terug.soort === 'raak' ? 'boos' : 'blij') : 'rustig';
+    const bm = gezichten && (gezichten[stemming] || gezichten.rustig);
+    if (bm) {
+      const hb = HIJ.h, wb = Math.round(hb * bm.width / bm.height);
+      MG.decor.schaduw(g, HIJ.x + 8, HIJ.onder - 24, wb * 0.5, hb * 0.4, 0.5);
+      g.drawImage(bm, Math.round(HIJ.x - wb / 2), Math.round(HIJ.onder - hb + 4), wb, hb);
+    }
+    if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ.x, JIJ.y, JIJ.h);
+    g.drawImage(tk.laag('tafel'), 0, (SC.y + SC.h - 44) * ls, B * ls, 45 * ls, 0, SC.y + SC.h - 44, B, 45);
+    g.restore();
+    g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
+    pips(g, st);
+    const v = st.fase === 'vraag' ? st.vraag : terug ? terug.vraag : null;
+    kaart(g, st, st.fase === 'vraag' && v ? v.deel : null);
+    // de vraag (of de reactie)
+    let zin = 'De rechercheur bladert in zijn map.', kl = K.tekst2;
+    if (st.fase === 'vraag' && v) { zin = `“${v.vraag}”`; kl = K.tekst; }
+    else if (terug) {
+      zin = terug.soort === 'raak' ? 'Klopt met je verhaal. Hij zucht.' : terug.soort === 'tijd' ? 'Te lang stil. Dat valt op.' : 'Dat klopt niet met je verhaal.';
+      kl = terug.soort === 'raak' ? K.geld : K.gezocht;
+    }
+    if (st.fase === 'klaar') { zin = st.treffers * 2 >= st.rondes ? 'Hij laat je gaan. Voorlopig.' : 'Hij gelooft er niets van.'; kl = st.treffers * 2 >= st.rondes ? K.geld : K.gezocht; }
+    tekst(g, zin, B / 2, VRAAG.y + 18, 16, kl, 700, 'center', K.fKop);
+    knoppen(g, st, terug);
+    tijdbalk(g, tk.spel.rest(t));
+    hart(g, st, t);
+  }
+
+  const teken = {
+    voorbereid(tk) {
+      K = MG.kleuren();
+      vorigeSleutel = ''; vorigeBalk = '';
+      tk.laag('kamer', tekenKamer);
+      tk.laag('tafel', tekenTafel);
+      tk.laag('kop', tekenKop);
+      const P = w.OW.Persoon;
+      let zaad = ZAAD, p = P.willekeurig(zaad, { rol: 'gesprekspartner' });
+      while (p.lijf.figuur !== 'm' || (tk.persoon && P.spec(p).sleutel === tk.persoon.sleutel)) p = P.willekeurig(++zaad, { rol: 'gesprekspartner' });
+      const spec = P.spec(p);
+      const css = tk.doek.cssSchaal(), dpr = tk.doek.pixels().dpr;
+      gezichten = {};
+      for (const s of L.GEZICHTEN) gezichten[s] = P.beeldNu(spec, { beeld: 'buste', maat: Math.round(HIJ.h * css), stemming: s, dpr });
+    },
+    beeld(g, spel, a, tk) {
+      const t = tk.t, st = spel.staat(), l = st.laatste;
+      tk.spel = spel;
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
+      if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; scene(g, tk, st, t); return; }
+      const rest = spel.rest(t);
+      const per = 60000 / st.hart;
+      const bs = `${rest == null ? '' : Math.round(rest * TIJD.b)}|${Math.round((t % per) / per * 50)}`;
+      if (bs !== vorigeBalk) { vorigeBalk = bs; tijdbalk(g, rest); hart(g, st, t); }
+    },
+    hud(spel) {
+      const st = spel.staat();
+      return `Vraag ${Math.min(st.ronde + 1, st.rondes)} van ${st.rondes}`;
+    }
+  };
+
+  MG.registreer('verhoor', {
+    titel: 'Verhoor',
+    uitleg: {
+      tekst: 'De rechercheur vraagt naar gisteravond. Je verhaal ligt op tafel. Kies steeds het antwoord dat daarmee klopt, en blijf kalm.',
+      toetsen: [['1, 2 of 3, of tik', 'antwoorden'], ['Escape of P', 'pauze']]
+    },
+    soort: 'keuze',
+    tabel: L.tabel,
+    acties: L.acties(w.OW.mg.tabel),
+    doek: { breed: B, hoog: H },
+    logica: L,
+    teken,
+    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h },
+    melding: { top: '36%' }
+  });
+})(globalThis);

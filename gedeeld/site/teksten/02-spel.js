@@ -60,7 +60,7 @@ module.exports = {
       {
         kop: '**Je personage en je kleding**',
         tekst: [
-          'Je maakt je eigen personage. Dat zie je overal terug, ook in de minigames en in de Pixelstad.',
+          'Je maakt je eigen personage. Dat zie je overal terug, ook in de minigames.',
           'Kleding doet meer dan er goed uitzien. In een maatpak verdien je meer met je zaken, maar je rent er slecht in. Een trainingspak is precies andersom. Elk kledingstuk heeft een voordeel en een nadeel. Draag je drie of vijf stukken uit één stijl, dan krijg je er een voordeel bij, maar ook het nadeel van die stijl.',
           'Er zijn {aantal_kleding} kledingstukken in {aantal_stijlen} stijlen. Na je eerste klussen kies je ook een achtergrond, met een klein voordeel en een klein nadeel.',
         ],
@@ -104,7 +104,7 @@ module.exports = {
       },
       {
         kop: '**Verder lezen**',
-        links: '[Alle klussen](/klussen) · [De Pixelstad](/pixelstad)',
+        links: '[Alle klussen](/klussen) · [Het casino](/casino)',
       },
     ],
   },

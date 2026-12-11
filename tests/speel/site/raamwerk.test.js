@@ -1,6 +1,6 @@
 'use strict';
 // M5-02 in de browser (testserver 3199): het raamwerk van de site op 390 en 1440 px.
-// - geen zijwaarts schuiven; op 390 px staan alle acht tabs in beeld;
+// - geen zijwaarts schuiven; op 390 px staan alle zeven tabs in beeld;
 // - de tabbalk werkt met het toetsenbord (eerste tabstop "Naar de inhoud", dan het woordmerk, dan de tabs; Enter opent);
 // - zonder JavaScript dezelfde h1 en tabs, en site.css komt via <noscript>;
 // - startpagina binnen het budget (FEITEN §11.5: ≤ 8 verzoeken en ≤ 120 KB tot load), geen verzoek naar een andere host
@@ -28,7 +28,7 @@ async function open(opt = {}) {
   return { context, page, fouten, verzoeken };
 }
 
-test('390 en 1440 px: geen zijwaarts schuiven; op 390 px alle acht tabs in beeld', async () => {
+test('390 en 1440 px: geen zijwaarts schuiven; op 390 px alle zeven tabs in beeld', async () => {
   for (const breed of [390, 1440]) {
     const { context, page, fouten } = await open({ viewport: { width: breed, height: breed === 390 ? 844 : 900 } });
     try {
@@ -63,15 +63,15 @@ test('de tabbalk werkt met het toetsenbord', async () => {
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Onderwereld, naar de startpagina');
       const namen = [];
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 7; i++) {
         await page.keyboard.press('Tab');
         namen.push(await page.evaluate(() => document.activeElement.textContent));
         // zichtbare focus: een ring (box-shadow) op de tab
         assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow), 'none');
       }
-      assert.deepEqual(namen, ['Spel', 'Klussen', 'Pixelstad', 'Verhaal', 'Casino', 'Families', 'Lidmaatschap', 'Hulp']);
+      assert.deepEqual(namen, ['Spel', 'Klussen', 'Verhaal', 'Casino', 'Families', 'Lidmaatschap', 'Hulp']);
       // terug naar Klussen en openen met Enter
-      for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+Tab');
+      for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+Tab');
       assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Klussen');
       await Promise.all([page.waitForURL(URL + '/klussen'), page.keyboard.press('Enter')]);
       assert.equal(await page.locator('.tab[aria-current="page"]').textContent(), 'Klussen');

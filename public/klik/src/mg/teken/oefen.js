@@ -18,9 +18,9 @@
 
   const B = 360, H = 640, KOP = 64;
   const VLOER = 500;
-  const JIJ = { x: 116, h: 176 }, HIJ = { x: 270, h: 172 };
-  const KUSSEN = { x: 212, hoog: VLOER - 128, laag: VLOER - 92, r: 18 };
-  const VAK = { x: 120, y: 260, b: 220, h: 200 };          // hier beweegt de ring
+  const JIJ = { x: 112, h: 196 }, HIJ = { x: 276, h: 192 };
+  const KUSSEN = { x: 212, hoog: VLOER - 142, laag: VLOER - 106, r: 19 };
+  const VAK = { x: 56, y: 250, b: 300, h: VLOER + 6 - 250 };          // hier beweegt de ring
   const SLA_MS = 200;
   const ZAAD_TRAINER = 2603;
   const SLAG = '#0A0F13';

@@ -423,7 +423,8 @@
     const tk = TK(), p = st.persoon;
     if (tab === 'naam') return naamPaneelHtml();
     const open = VOLGORDE[tab].filter(g => !KEUZES[g].details), meer = VOLGORDE[tab].filter(g => KEUZES[g].details);
-    const extra = tab === 'stijl' ? h`<p class="mk-teller" data-s="teller">${tk.kenmerkTeller(p.kenmerken.length, P().KENMERK_MAX)}</p>` : '';
+    const extra = tab === 'stijl' ? h`<section class="mk-kast" data-s="kast" aria-labelledby="mk-kast-titel"></section>
+      <p class="mk-teller" data-s="teller">${tk.kenmerkTeller(p.kenmerken.length, P().KENMERK_MAX)}</p>` : '';
     return h`${extra}${open.map(g => groepHtml(g, p))}
       ${meer.length ? h`<details class="mk-details" data-details="${tab}"${st.details[tab] ? OW.ruw(' open') : ''}><summary class="mk-details__kop">${ico('plus', 'ico mk-details__plus')}<span>${tk.details}</span></summary>
         <div class="mk-details__inhoud">${meer.map(g => groepHtml(g, p))}</div></details>` : ''}
@@ -536,7 +537,81 @@
     OW.morph(pn, paneelHtml(tab).html);
     pn.__gebouwd = true;
     for (const v of pn.querySelectorAll('[data-groep-vak]')) v.__sig = sigVan(v.getAttribute('data-groep-vak'));
+    if (tab === 'stijl') vulKast();
     return pn;
+  }
+
+  // ---------------------------------------------------------------- je kast (tab Stijl): wat je bezit, aan- en uittrekken
+  // De kleding komt van de server (GET /api/uitrusting); aantrekken gaat via POST /api/uitrusting/aan, net als in Uitrusting.
+  const CAT = () => OW.Catalogus || null;
+  const UT = () => (OW.teksten && OW.teksten.uitrusting) || null;
+  function kastHtml() {
+    const tk = TK().kast, k = st.kast, C = CAT();
+    const kop = h`<div class="mk-kast__kop"><h2 class="mk-kast__titel" id="mk-kast-titel">${tk.titel}</h2>
+      <a class="link" href="/game/jij/uitrusting?tab=winkels" data-nav>${tk.winkel}${ico('pijl-r', 'ico ico--s')}</a></div>`;
+    if (k.fout) return h`${kop}<div class="foutvak">${ico('fout')}<p>${tk.fout}</p><button type="button" class="knop knop--klein" data-mk="kast-opnieuw">${tk.opnieuw}</button></div>`;
+    if (!k.d || !C) return h`${kop}<p class="skelet mk-kast__laden">${tk.laden}</p>`;
+    const aan = k.lokaal || k.d.kast.aan || {};
+    const lijst = k.d.bezit.filter(b => C.PER_ID[b.stuk]).sort((a, b) => C.PLEKKEN.indexOf(C.PER_ID[a.stuk].plek) - C.PLEKKEN.indexOf(C.PER_ID[b.stuk].plek));
+    if (!lijst.length) return h`${kop}<p class="mk-kast__leeg">${tk.leeg}</p>`;
+    const ut = UT();
+    return h`${kop}<p class="mk-kast__zin">${tk.zin}</p>
+      <ul class="mk-kast__lijst">${lijst.map(b => {
+        const s = C.PER_ID[b.stuk], draagt = !!aan[s.plek] && aan[s.plek].id === b.stuk && aan[s.plek].variant === b.variant;
+        const kl = OW.uitrusting && OW.uitrusting.kleur ? OW.uitrusting.kleur(b.stuk, b.variant) : { c: '#7c7f84' };
+        const v = (s.varianten.find(x => x.id === b.variant) || { naam: b.variant }).naam;
+        return h`<li><button type="button" class="mk-kleed${draagt ? ' is-aan' : ''}" data-mk="kast" data-arg="${b.stuk}|${b.variant}" aria-pressed="${draagt ? 'true' : 'false'}"${k.bezig ? OW.ruw(' aria-disabled="true"') : ''}>
+          <span class="mk-kleed__staal" style="--k:${kl.c};--k2:${kl.c2 || kl.c}" aria-hidden="true"></span>
+          <span class="mk-kleed__tekst"><b>${s.naam}</b><small>${ut ? ut.plekken[s.plek] : s.plek}, ${v}</small>
+            ${OW.uitrusting && OW.uitrusting.chips ? h`<span class="mk-kleed__chips">${OW.uitrusting.chips(s.fx)}</span>` : ''}</span>
+          <span class="mk-kleed__stand">${draagt ? h`${ico('vink', 'ico ico--s')}${tk.aan}` : tk.trekAan}</span></button></li>`;
+      })}</ul>`;
+  }
+  function vulKast() {
+    const vak = st && st.el && st.el.querySelector('[data-s="kast"]');
+    if (vak && st.kast) OW.morph(vak, kastHtml().html);
+  }
+  // de kleding van de pop volgt wat je draagt; zonder iets aan de basiskleding van wie je was toen je binnenkwam
+  function zetKleding() {
+    const k = st.kast && st.kast.d ? st.kast.d.kast : null;
+    const aan = k && OW.uitrusting && OW.uitrusting.kleding ? OW.uitrusting.kleding(st.kast.lokaal || k.aan, k.toon) : null;
+    const nieuw = aan || st.basisAan;
+    const sl = JSON.stringify(nieuw);
+    if (sl === st.aanSl) return;
+    st.aan = nieuw; st.aanSl = sl;
+    st.versie++; st.popSl = null;
+    planPop(0);
+  }
+  function haalKast() {
+    const mijn = st;
+    mijn.kast = { d: null, fout: null, lokaal: null, bezig: false };
+    vulKast();
+    OW.api.get('/api/uitrusting').then(d => {
+      if (st !== mijn) return;
+      mijn.kast.d = d; vulKast(); zetKleding();
+    }, () => { if (st !== mijn) return; mijn.kast.fout = true; vulKast(); });
+  }
+  async function trekKast(arg) {
+    const k = st.kast, C = CAT();
+    if (!k || !k.d || k.bezig || !C) return;
+    const [id, variant] = arg.split('|'), s = C.PER_ID[id];
+    if (!s) return;
+    const aan = Object.assign({}, k.d.kast.aan);
+    if (aan[s.plek] && aan[s.plek].id === id && aan[s.plek].variant === variant) delete aan[s.plek];
+    else aan[s.plek] = { id, variant };
+    const mijn = st;
+    k.lokaal = aan; k.bezig = true;               // meteen zo tonen; de server bevestigt of zet het terug
+    vulKast(); zetKleding();
+    try {
+      const d = await OW.api.post('/api/uitrusting/aan', { aan });
+      if (st !== mijn) return;
+      if (d && d.kast) k.d = d;
+    } catch (e) {
+      if (st !== mijn) return;
+      OW.meld({ soort: 'verlies', titel: (e && e.fout) || TK().kast.nietGelukt });
+    }
+    k.lokaal = null; k.bezig = false;
+    vulKast(); zetKleding();
   }
   const sigVan = groep => {
     const d = KEUZES[groep], p = st.persoon;
@@ -570,6 +645,10 @@
           const focus = rij.contains(document.activeElement);
           OW.morph(rij, tegelsHtml(groep, p).html);
           vak.__sig = sig;
+          // morph zet de attributen van de tegels gelijk aan de nieuwe html: een miniatuur verliest dan `is-klaar` (en blijft
+          // onzichtbaar) of houdt het beeld van de tegel die hier eerst stond (andere volgorde, "Alle 20"). Dus opnieuw tekenen.
+          for (const c of rij.querySelectorAll('canvas[data-mini]')) c.__v = -1;
+          planRust();
           if (focus) { const f = rij.querySelector('[tabindex="0"]') || rij.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
         } else zetGekozen(groep, rij);
         const sl = vak.querySelector('[data-slot]'), dicht = st.gratis === false && !VRIJE_GROEPEN.has(groep);
@@ -924,6 +1003,8 @@
       else if (wat === 'naam-nieuw') { zetNaam(bedenkNaam(zaadNu()), true); naamGetypt(); }
       else if (wat === 'voorstel') { zetNaam(arg, false); zetNaamStatus('vrij'); }
       else if (wat === 'onthul-dicht') onthulDicht();
+      else if (wat === 'kast') trekKast(arg);
+      else if (wat === 'kast-opnieuw') haalKast();
     });
     el.addEventListener('toggle', e => {
       const d = e.target.closest && e.target.closest('[data-details]');
@@ -1031,7 +1112,7 @@
       st.el = el;
       // de kleding blijft in de hele maker gelijk (de basiskleding van wie je was toen je binnenkwam), zodat een andere bouw of
       // een ander gezicht je niet ook andere kleren geeft
-      st.aan = P().basisKleding(P().spec(persoon));
+      st.aan = st.basisAan = P().basisKleding(P().spec(persoon));
       st.aanSl = JSON.stringify(st.aan);
       st.doekHeel = el.querySelector('[data-pop="heel"]');
       st.doekKop = el.querySelector('[data-pop="kop"]');
@@ -1055,6 +1136,8 @@
         ro.observe(el.querySelector('[data-popdoos]'));
       }
       w.addEventListener('scroll', function scr() { if (!st || !el.isConnected) { w.removeEventListener('scroll', scr); return; } planRust(); }, { passive: true });
+      // je kast: wat je bezit en draagt (alleen met een account dat al een personage heeft)
+      if (heeft) haalKast();
       // wat de server zegt over gratis veranderen (één verzoek)
       OW.api.get('/api/profiel').then(a => {
         if (!st || !el.isConnected) return;

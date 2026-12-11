@@ -94,8 +94,8 @@
   function uitslagHtml() {
     const u = st.uitslag;
     if (!u) return '';
-    if (u.bezig) return h`<div class="ee-uitslag" aria-busy="true"><p>We rekenen de ronde na…</p></div>`;
-    if (u.open) return h`<div class="ee-uitslag"><p class="ee-stap">${ico('slot', 'ico')}<span>Deze ronde hoort bij je huidige zaad. Dat blijft geheim zolang je ermee speelt, anders kon je de volgende uitkomst uitrekenen. Neem hierboven een nieuw zaad; daarna kun je deze ronde narekenen.</span></p></div>`;
+    if (u.bezig) return h`<div class="ee-uitslag" aria-busy="true"><p>Laden…</p></div>`;
+    if (u.open) return h`<div class="ee-uitslag"><p class="ee-stap">${ico('slot', 'ico')}<span>Deze ronde hoort bij je huidige zaad. Dat blijft geheim zolang je ermee speelt. Anders kon je de volgende uitkomst uitrekenen. Neem hierboven een nieuw zaad; daarna kun je deze ronde narekenen.</span></p></div>`;
     if (u.fout) return h`<div class="ee-uitslag"><p class="veld__fout">${u.fout}</p></div>`;
     const { c, r } = u;
     if (!r.kan) return h`<div class="ee-uitslag"><p>Narekenen lukt nu niet in je browser. Probeer het nog eens.</p></div>`;
@@ -152,7 +152,7 @@
           <div class="veld"><label class="veld__label" for="ee-klant">Je nieuwe eigen zaad</label>
             <div class="ee-nieuw__rij"><input class="invoer ee-invoer" id="ee-klant" name="klant" autocomplete="off" spellcheck="false" maxlength="32" value="${st.voorstel}">
             <button type="button" class="knop knop--icoon" data-ee-willekeurig aria-label="Willekeurig zaad">${ico('draai')}</button></div>
-            <p class="veld__hulp" data-ee-hulp>4 tot 32 letters, cijfers, - of _. Kies wat je wilt; je browser stelt er een voor.</p></div>
+            <p class="veld__hulp" data-ee-hulp>4 tot 32 tekens: letters, cijfers, koppelteken of liggend streepje. Kies wat je wilt. Je browser stelt er een voor.</p></div>
           <button type="submit" class="knop knop--hoofd">Nieuw zaad nemen</button>
         </form>
       </section>
@@ -203,7 +203,7 @@
         const klant = (i ? i.value : st.voorstel).trim();
         const hulp = doos.querySelector('[data-ee-hulp]');
         if (!/^[A-Za-z0-9_-]{4,32}$/.test(klant)) {
-          if (hulp) { hulp.textContent = 'Je zaad is 4 tot 32 letters, cijfers, - of _. Geen spaties.'; hulp.className = 'veld__fout'; }
+          if (hulp) { hulp.textContent = 'Je zaad is 4 tot 32 tekens: letters, cijfers, koppelteken of liggend streepje. Geen spaties.'; hulp.className = 'veld__fout'; }
           if (i) i.focus();
           return;
         }

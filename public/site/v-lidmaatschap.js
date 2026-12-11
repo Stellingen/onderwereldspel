@@ -26,26 +26,21 @@ const LID_VAN = {
   'Trainingen tegelijk': ['training'], 'Trainingen in de wachtrij': ['training'], 'Baantjes tegelijk': ['baantjes'],
   'Kas van je zaken vol na': ['kasVol'], 'Zwart geld vanzelf in je kluis': ['zwartNaarKluis'], 'Outfits bewaren': ['outfits'],
   'Geldstromen terugkijken': ['geldstromen'], 'Koersen terugkijken': ['koersen'], 'Dagdoelen ruilen per dag': ['dagdoelenRuilen'],
-  'Hoogste inzet in het casino': ['casinoLimiet'], 'Label bij je naam': ['label'], 'Toegang': ['toegang'],
-  'Plekken met een deur': ['plekken'], 'Missies in verhaallijnen': ['verhaal'], 'Klussen in de stad': ['klussen'],
-  'Mensen in je crew': ['crew'], 'Soorten vervoer': ['vervoer'], 'Penthouse, jacht en privéjet': ['schuil'],
-  'Eigen kledinglijn': ['kleding']
+  'Hoogste inzet in het casino': ['casinoLimiet'], 'Label bij je naam': ['label'],
+  // de Pixelstad staat niet meer op de site (besluit eigenaar 12 dec): één regel voor al zijn rijen in LID
+  'De Pixelstad, opent later': ['toegang', 'plekken', 'klussen', 'verhaal', 'doelen', 'wijken', 'crew', 'vervoer', 'trein', 'schuil', 'kleding']
 };
 
 // D56: rijen van LID die 08-teksten niet heeft. [groep in de tabel, na de rij, id in LID, naam, cel per maat]
 const jn = sleutel => t => (LID[sleutel][t] ? 'ja' : 'nee');
 const getal = sleutel => t => String(LID[sleutel][t]);
 const maal = sleutel => t => '×' + String(LID[sleutel][t]).replace('.', ',');
-const ofNee = sleutel => t => (LID[sleutel][t] ? String(LID[sleutel][t]) : 'nee');
 const AANVULLING = [
   ['Klikspel', 'Zwart geld vanzelf in je kluis', 'meldingen', 'Meldingen bij volle kas en koersen', jn('meldingenGeld')],
   ['Klikspel', 'Dagdoelen ruilen per dag', 'depositoPlekken', 'Deposito’s tegelijk', getal('depositoPlekken')],
   ['Klikspel', 'Deposito’s tegelijk', 'garage', 'Plekken in je garage', getal('garage')],
   ['Klikspel', 'Plekken in je garage', 'witwasPlafond', 'Witwassen per dag', maal('witwasPlafond')],
-  ['Klikspel', 'Hoogste inzet in het casino', 'uiterlijk', 'Eigen fiches in het casino', t => (t === 'gratis' ? 'nee' : 'ja')],
-  ['Pixelstad', 'Klussen in de stad', 'doelen', 'Dagdoelen in de stad', t => (t === 'gratis' ? 'nee' : t === 'vip' ? '2' : '2 + 1')],
-  ['Pixelstad', 'Dagdoelen in de stad', 'wijken', 'Wijken tegelijk', ofNee('wijkenTegelijk')],
-  ['Pixelstad', 'Soorten vervoer', 'trein', 'Trein en watertaxi', t => ({ gratis: 'nee', vip: 'per rit', hr: 'gratis' })[t]]
+  ['Klikspel', 'Hoogste inzet in het casino', 'uiterlijk', 'Eigen fiches in het casino', t => (t === 'gratis' ? 'nee' : 'ja')]
 ];
 
 module.exports = function lidmaatschap(h) {
@@ -69,7 +64,7 @@ module.exports = function lidmaatschap(h) {
     `<input type="radio" name="periode" id="per-maand" value="maand" checked><label for="per-maand">${perMaand}</label>` +
     `<input type="radio" name="periode" id="per-jaar" value="jaar"><label for="per-jaar">${perJaar}</label></fieldset>`;
 
-  delen.push(`<div class="muur lid"><ul class="strook" aria-label="${h.esc(h.T.tekst('kader.tabbalk.tabs.6'))}">${strook}</ul>${schakelaar}` +
+  delen.push(`<div class="muur lid"><ul class="strook" aria-label="${h.esc(h.tabNaam('lidmaatschap'))}">${strook}</ul>${schakelaar}` +
     `<ul class="kaarten kaarten--lid">${kaarten(h, p)}</ul>${V.alineas(h, V.blokVan(p, 'regel_onder_de_kaarten').tekst, 'lid__regel')}</div>`);
 
   // drie geruststellingen
@@ -103,7 +98,7 @@ module.exports = function lidmaatschap(h) {
     const a = h.html(v.antwoord.replace(/\]\(#/g, '](/hulp#'));
     return a ? `<details class="vraag"><summary>${h.html(v.vraag)}</summary><p class="vraag__antwoord">${a}</p></details>` : '';
   }).join('');
-  delen.push(h.blok('vragen', `<h2>${h.esc(h.T.tekst('kader.tabbalk.tabs.7'))}</h2><div class="vragen">${vragen}</div>` +
+  delen.push(h.blok('vragen', `<h2>${h.esc(h.tabNaam('hulp'))}</h2><div class="vragen">${vragen}</div>` +
     `<p class="blok__link">${h.html(V.blokVan(p, 'vragen').links)}</p>`));
   return delen.join('\n');
 };

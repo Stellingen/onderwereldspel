@@ -7,13 +7,13 @@
 .st-periode[aria-selected="true"]{background:var(--vlak-3);color:var(--tekst);box-shadow:inset 0 -2px 0 var(--messing-lijn)}
 .st-periode:focus-visible{box-shadow:var(--focus)}
 .st-top__label{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-start:var(--s-1)}
-.st-top__getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);font-variant-numeric:tabular-nums;color:var(--tekst);
+.st-top__getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);color:var(--tekst);
   overflow-wrap:anywhere}
 .st-top__getal.is-min,.st-spel__netto.is-min,.st-ronde__geld b.is-min{color:var(--gezocht)}
 .st-rij{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2);margin:0}
 .st-rij>div{padding:var(--s-2) var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn)}
 .st-rij dt,.st-feiten dt{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3)}
-.st-rij dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.st-rij dd{margin:0;font-weight:var(--g-half)}
 .st-zin{font-size:var(--t-s);line-height:var(--l-s)}
 .st-zin--stil{color:var(--tekst-2)}
 .st-dagen{margin:0;display:grid;gap:4px}
@@ -28,9 +28,9 @@
 .st-spel__kop{display:flex;align-items:center;gap:var(--s-3);margin-block-end:var(--s-2)}
 .st-spel__kop img{border-radius:10px;flex:none}
 .st-spel__kop h3{flex:1;min-inline-size:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m)}
-.st-spel__netto{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-spel__netto{white-space:nowrap}
 .st-feiten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-3);margin:0}
-.st-feiten dd{margin:0;font-size:var(--t-s);font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.st-feiten dd{margin:0;font-size:var(--t-s);font-weight:var(--g-half)}
 
 .st-hist__balk{display:flex;gap:var(--s-2);align-items:stretch}
 .st-filter{flex:1;min-inline-size:0}
@@ -47,7 +47,7 @@
 .st-ronde__tekst{flex:1;min-inline-size:0;display:grid}
 .st-ronde__naam{font-weight:var(--g-half);font-size:var(--t-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-ronde__tijd{font-size:var(--t-xs);color:var(--tekst-3)}
-.st-ronde__geld{display:grid;justify-items:end;font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-ronde__geld{display:grid;justify-items:end;font-size:var(--t-xs);color:var(--tekst-2);white-space:nowrap}
 .st-ronde__geld b{font-size:var(--t-s);color:var(--tekst)}
 .st-ronde__detail{display:grid;gap:var(--s-2);padding:0 0 var(--s-3) 48px;font-size:var(--t-s)}
 .st-ronde__detail .knop{justify-self:start}

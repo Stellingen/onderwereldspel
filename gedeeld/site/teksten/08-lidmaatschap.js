@@ -18,7 +18,7 @@ module.exports = {
     blokken: [
       {
         kop: '**Kies je maat**',
-        tekst: 'Het klikspel is gratis. Met VIP of High roller ga je sneller en speel je de Pixelstad. Opzeggen kan altijd.',
+        tekst: 'Het klikspel is gratis. Met VIP of High roller ga je sneller. Opzeggen kan altijd.',
       },
     ],
   },
@@ -65,14 +65,14 @@ module.exports = {
         kop: '**VIP** · M',
         tekst: [
           '**{prijs_vip}** per maand',
-          'De Pixelstad, en minder wachten.',
+          'Minder wachten en meer energie.',
         ],
         lijst: [
-          'De Pixelstad: {stad_plekken_vip} plekken en {stad_missies_vip} missies',
-          '{stad_klussen_vip} klussen in de stad',
           '{energie_uur_vip} energie per uur',
           'Wachttijden {wacht_vip_korter} korter',
+          'Zwart geld vanzelf in je kluis',
           'VIP bij je naam',
+          'De Pixelstad zodra die opent',
         ],
         knop: '[Word VIP]',
       },
@@ -80,15 +80,15 @@ module.exports = {
         kop: '**High roller** · L · Alles erin',
         tekst: [
           '**{prijs_hr}** per maand',
-          'Alles van VIP, en de rijke kant van de stad.',
+          'Alles van VIP, en nog minder wachten.',
           'Voor {prijs_verschil} per maand meer dan VIP.',
         ],
         lijst: [
-          'De Pixelstad: {stad_plekken_hr} plekken en {stad_missies_hr} missies',
-          '{stad_klussen_hr} klussen in de stad, waarvan {aantal_kroonklussen} Kroonklussen',
           '{energie_uur_hr} energie per uur',
           'Wachttijden {wacht_hr_korter} korter',
-          'Jacht, helikopter en een eigen kledinglijn',
+          'Zwart geld vanzelf in je kluis',
+          'High roller bij je naam',
+          'De Pixelstad zodra die opent',
         ],
         knop: '[Word High roller]',
       },
@@ -120,7 +120,7 @@ module.exports = {
     blokken: [
       {
         tekst: [
-          'High roller heeft {stad_plekken_extra} plekken, {stad_missies_extra} missies en {aantal_kroonklussen} klussen meer in de stad, voor {prijs_verschil} per maand meer dan VIP.',
+          'High roller wacht korter en krijgt meer energie per uur dan VIP, voor {prijs_verschil} per maand meer.',
           'Liever geen abonnement? Kies bij het betalen voor één maand. Die stopt vanzelf.',
         ],
       },
@@ -152,7 +152,7 @@ module.exports = {
       },
       {
         kop: '**Een week High roller**',
-        tekst: 'Je krijgt {proef_dagen} dagen alles van High roller, ook de Pixelstad. Het kost niets en je geeft geen betaalgegevens op. Na de week speel je gratis verder.',
+        tekst: 'Je krijgt {proef_dagen} dagen alles van High roller. Het kost niets en je geeft geen betaalgegevens op. Na de week speel je gratis verder.',
         knop: '[Start je proefweek] [Niet nu]',
       },
       // Aan het eind, als gewone melding in het spel (geen mail, geen aftellen):
@@ -194,15 +194,8 @@ module.exports = {
           ['Dagdoelen ruilen per dag', '{dagdoelen_ruilen_gratis}', '{dagdoelen_ruilen_vip}', '{dagdoelen_ruilen_hr}'],
           ['Hoogste inzet in het casino', '{casino_limiet_gratis}', '{casino_limiet_vip}', '{casino_limiet_hr}'],
           ['Label bij je naam', 'nee', 'VIP', 'High roller'],
-          ['**Pixelstad**', '', '', ''],
-          ['Toegang', 'proefweek', 'ja', 'ja'],
-          ['Plekken met een deur', 'nee', '{stad_plekken_vip}', '{stad_plekken_hr}'],
-          ['Missies in verhaallijnen', 'nee', '{stad_missies_vip}', '{stad_missies_hr}'],
-          ['Klussen in de stad', 'nee', '{stad_klussen_vip}', '{stad_klussen_hr}'],
-          ['Mensen in je crew', '{crew_gratis}', '{crew_vip}', '{crew_hr}'],
-          ['Soorten vervoer', 'nee', '{vervoer_vip}', '{vervoer_hr}'],
-          ['Penthouse, jacht en privéjet', 'nee', 'nee', 'ja'],
-          ['Eigen kledinglijn', 'nee', 'nee', 'ja'],
+          // De Pixelstad staat niet meer op de site (besluit eigenaar 12 dec): één regel dat hij later opent voor leden.
+          ['De Pixelstad, opent later', 'nee', 'ja', 'ja'],
         ],
       },
     ],
@@ -236,7 +229,7 @@ module.exports = {
       {
         kop: '**Als je lidmaatschap afloopt**',
         tekst: [
-          'Alles wat je hebt verdiend, blijft van jou: je geld, je rang, je zaken en je kleding, ook die van High roller. In de Pixelstad blijft je voortgang bewaard. Je kunt er alleen niet in tot je weer lid bent. Kom je terug, dan ga je verder waar je was.',
+          'Alles wat je hebt verdiend, blijft van jou: je geld, je rang, je zaken en je kleding, ook die van High roller. Kom je terug, dan ga je verder waar je was.',
           '{zin_na_afloop}',
         ],
       },
@@ -351,7 +344,7 @@ module.exports = {
         {
           kop: '**Je bent nu {lidnaam}**',
           tekst: 'Je betaling is binnen. De bevestiging staat in je mailbox, met de voorwaarden als pdf. Je volgende afschrijving is op {datum}.',
-          knop: '[Naar de Pixelstad]',
+          knop: '[Naar het spel]',
         },
         {
           kop: '**We wachten nog op je bank**',

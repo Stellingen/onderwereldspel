@@ -256,3 +256,49 @@ test('nieuw account: straatnaam bezet met voorstellen; Klaar bewaart en onthult;
     assert.deepEqual(fouten.filter(f => !/status of 409/.test(f)), []);
   } finally { await context.close(); }
 });
+
+test('tab Stijl: je kast van de server, aan- en uittrekken in één tik, met een link naar de winkels', async () => {
+  const { staat } = await registreer('MkKast');
+  const { context, page, fouten } = await open(staat, { breed: 390, pad: PAD + '?tab=stijl' });
+  try {
+    await page.waitForSelector('[data-s="kast"] .mk-kast__titel');
+    assert.equal(await page.locator('[data-s="kast"] a[href="/game/jij/uitrusting?tab=winkels"]').count(), 1, 'link naar de winkels');
+    await page.waitForSelector('[data-s="kast"] .mk-kast__leeg');
+    // een T-shirt kopen (startgeld) en de maker opnieuw openen: het stuk staat in de kast, nog niet aan
+    const k = await page.evaluate(async () => { try { await OW.api.post('/api/uitrusting/koop', { stuk: 'tee', variant: 'wit', winkel: 'lange-markt', munt: 'zwart' }); return 'ok'; } catch (e) { return e.fout || String(e); } });
+    assert.equal(k, 'ok', 'kopen');
+    await page.reload({ waitUntil: 'networkidle' });
+    const knop = page.locator('[data-mk="kast"][data-arg="tee|wit"]');
+    await knop.waitFor();
+    assert.equal(await knop.getAttribute('aria-pressed'), 'false');
+    const sl0 = await page.evaluate(() => OW.maker.st.aanSl);
+    await knop.click();
+    assert.equal(await knop.getAttribute('aria-pressed'), 'true', 'meteen aan');
+    assert.notEqual(await page.evaluate(() => OW.maker.st.aanSl), sl0, 'de pop draagt het stuk');
+    await page.waitForFunction(() => !OW.maker.st.kast.bezig);
+    const aan = await page.evaluate(() => OW.api.get('/api/uitrusting').then(d => d.kast.aan));
+    assert.deepEqual(aan.bovenlijf, { id: 'tee', variant: 'wit' }, 'de server weet dat je hem draagt');
+    await knop.click();
+    await page.waitForFunction(() => !OW.maker.st.kast.bezig);
+    assert.equal(await knop.getAttribute('aria-pressed'), 'false', 'weer uit');
+    assert.deepEqual(fouten.filter(f => !/status of 409/.test(f)), []);
+  } finally { await context.close(); }
+});
+
+test('kapsels: elke miniatuur is getekend, ook na "Alle 20" (Afro en Afro met fade bleven leeg na een morph)', async () => {
+  const { staat } = await registreer('MkKap');
+  const { context, page } = await open(staat, { breed: 1440, pad: PAD + '?tab=haar' });
+  try {
+    await page.click('[data-mk="alle"][data-arg="kapsel"]');
+    const tegels = page.locator('[data-groep="kapsel"]');
+    const n = await tegels.count();
+    for (let i = 0; i < n; i++) await tegels.nth(i).scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-groep="kapsel"] canvas')].every(c => c.classList.contains('is-klaar')), null, { timeout: 15000 });
+    const leeg = await page.evaluate(() => [...document.querySelectorAll('[data-groep="kapsel"]')].filter(b => {
+      const c = b.querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let x = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) x++;
+      return x < c.width * c.height * 0.2;
+    }).map(b => b.dataset.w));
+    assert.deepEqual(leeg, []);
+  } finally { await context.close(); }
+});

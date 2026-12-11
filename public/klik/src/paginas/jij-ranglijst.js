@@ -20,6 +20,8 @@
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'families'];
   const LID_CHIP = ['', 'chip--vip', 'chip--hr'];
+  // meldknop per speler (M5-07): naar het meldformulier van de site, met de straatnaam ingevuld
+  const meld = naam => h`<a class="knop knop--stil knop--icoon" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}">${ico('let-op')}<span class="vh">${'Meld ' + naam}</span></a>`;
 
   // ---------------------------------------------------------------- gegevens per lijst en filter
   const st = { lijst: 'seizoen', gratis: false };
@@ -91,7 +93,7 @@
       <span class="rl-rij__plek">${r.plek}</span>
       <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
       <span class="rl-rij__wie"><span class="rl-rij__naam">${r.naam}</span><span class="rl-rij__sub">${sub}</span></span>
-      <span class="rl-rij__chips">${lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]}">${TX().lidNamen[lid]}</span>` : ''}${r.nieuw ? h`<span class="chip chip--klein" title="${t.nieuwUitleg}">${t.nieuw}</span>` : ''}${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : ''}</span>
+      <span class="rl-rij__chips">${lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]}">${TX().lidNamen[lid]}</span>` : ''}${r.nieuw ? h`<span class="chip chip--klein" title="${t.nieuwUitleg}">${t.nieuw}</span>` : ''}${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : meld(r.naam)}</span>
       <span class="rl-rij__waarde">${waarde(l, r)}</span></li>`;
   }
   function skeletRijen(n) { return h`${Array.from({ length: n }, (x, i) => h`<li class="rl-rij rl-rij--skelet" data-k="sk${i}"><span class="skelet"></span></li>`)}`; }

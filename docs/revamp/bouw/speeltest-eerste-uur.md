@@ -18,11 +18,12 @@ trainen. Schermbeelden: `docs/revamp/bouw/beeld/eerste-uur-*.png`. Stand 12 dece
 
 ## Wat hapert of onduidelijk is (eigenaar tussen haakjes)
 
-1. **Rang 1 (Straatschoffie) wordt in het eerste uur niet gehaald** (balans, M1-03/M1-04). Een volle tank plus de snelle
-   aanvulling van de beginnersdag is 53 tot 60 klussen en geeft 174 tot 183 van de 190 XP. Een rang-0-klus geeft 5 XP
+1. **Rang 1 (Straatschoffie) ligt net buiten bereik** (balans, M1-03/M1-04). Een volle tank plus de snelle aanvulling van
+   de beginnersdag is 53 tot 60 klussen en geeft 174 tot 210 XP (rang 1 = 190): in twee van de drie runs werd rang 1 niet
+   gehaald, in één run na 28,6 minuten speltijd (eis: 25). Een rang-0-klus geeft 5 XP
    (snel doen 4,5; mislukt een kwart), Uitgerust staat bij een nieuwe speler op 0. De eis "rang 1 binnen 25 minuten" staat in
    de test als todo met het gemeten getal. Voorstel: Uitgerust bij het begin vullen (één tank), of rang 1 op ±140 XP.
-2. **Trainen kan het hele eerste uur niet**: trainen opent bij Straatschoffie (1). Mo's opdracht "train" en de knop "Trainen
+2. **Trainen kan meestal het hele eerste uur niet**: trainen opent bij Straatschoffie (1). Mo's opdracht "train" en de knop "Trainen
    en bijkomen" op Start (bij energie op) leiden naar een pagina waar alles op slot staat (16).
 3. **Opgepakt worden kan op rang 0 niet**: de drie rang-0-klussen hebben geen cel (`cel: 0`, `pak: 0`). Toch zegt de lijst
    bij Straat "mislukt: boete of korte cel" (20) en loopt de hitte op tot vijf sterren (14: ●●●●● na 60 klussen) zonder dat
@@ -50,7 +51,8 @@ trainen. Schermbeelden: `docs/revamp/bouw/beeld/eerste-uur-*.png`. Stand 12 dece
 | Registreren tot herstelcode | 11 tot 15 s |
 | Eerste klus (echte tijd) | 19 tot 26 s |
 | Klussen tot de energie op is | 53 tot 60 |
-| XP na een volle tank | 174 tot 183 (rang 1 = 190) |
+| XP na een volle tank | 174 tot 210 (rang 1 = 190) |
+| Rang 1 gehaald | 1 van 3 runs, na 28,6 min speltijd (eis 25 min) |
 | Cel of boete in de eerste 10 klussen | 0 en 0 |
 | Energie na 45 minuten wachten | 137 tot 146 van 180 |
 | Speltijd van de hele test (nep-klok) | ±85 minuten |

@@ -50,7 +50,7 @@ module.exports = {
         kop: '**3. Het spel**',
         tekst: [
           '3.1 Onderwereld is een spel. De stad, de personen, de families en wat er gebeurt, zijn verzonnen.',
-          '3.2 Het klikspel en seizoen 1 van het verhaal speel je gratis. De Pixelstad en wat VIP en High roller verder krijgen, horen bij een lidmaatschap.',
+          '3.2 Het klikspel en seizoen 1 van het verhaal speel je gratis. Wat VIP en High roller verder krijgen, hoort bij een lidmaatschap.',
           '3.3 We werken het spel bij om het beter, eerlijker of veiliger te maken, om fouten te herstellen of omdat de wet het vraagt. Daarvoor betaal je nooit extra. Gaat er voor leden iets belangrijks op achteruit, dan staat in artikel 15 wat je kunt doen.',
         ],
       },
@@ -140,14 +140,14 @@ module.exports = {
         kop: '**14. Als het spel niet werkt**',
         tekst: [
           '14.1 We doen ons best om het spel altijd te laten werken. Onderhoud zeggen we vooraf aan.',
-          '14.2 Soms kun je door een storing bij ons het spel of de Pixelstad niet gebruiken. Duurt dat meer dan 12 uur aan één stuk of meer dan 24 uur in een maand, dan krijgen alle leden die tijd erbij. We ronden af op hele dagen. Wil je liever geld, stuur ons dan een bericht. Dan betalen we dat deel van de prijs terug.',
+          '14.2 Soms kun je door een storing bij ons het spel niet gebruiken. Duurt dat meer dan 12 uur aan één stuk of meer dan 24 uur in een maand, dan krijgen alle leden die tijd erbij. We ronden af op hele dagen. Wil je liever geld, stuur ons dan een bericht. Dan betalen we dat deel van de prijs terug.',
           '14.3 Verlies je door een fout van ons voortgang of spullen, dan zetten we die terug als dat kan.',
         ],
       },
       {
         kop: '**15. Grote veranderingen en opnieuw beginnen**',
         tekst: [
-          '15.1 Soms moet het spel opnieuw beginnen, of verandert er iets waar leden voor betalen, zoals een deel van de Pixelstad. Dat melden we minstens 30 dagen van tevoren, per mail en op de nieuwspagina.',
+          '15.1 Soms moet het spel opnieuw beginnen, of verandert er iets waar leden voor betalen, zoals de wachttijden. Dat melden we minstens 30 dagen van tevoren, per mail en op de nieuwspagina.',
           '15.2 Gaat het voor jou meer dan een beetje achteruit, dan mag je binnen 30 dagen na die mail kosteloos stoppen. Je krijgt dan het deel van je lidmaatschap terug dat je nog niet gebruikte.',
           '15.3 Begint het spel opnieuw, dan blijven je account en je lidmaatschap bestaan. Je voortgang in het spel niet.',
         ],

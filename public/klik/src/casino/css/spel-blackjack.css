@@ -15,7 +15,7 @@
 .bj__label.is-win{color:#2A1A06;background:#F6D27A;box-shadow:2px 3px 0 rgb(0 0 0 / .35)}
 .bj__fiche{min-block-size:40px}
 .bj .kt--dubbel{margin-block-start:18px}
-.bj .kuit{inset-block-start:44%}
+.bj .kuit{inset-block-start:39%}
 
 /* bijzetten: paneel over de onderrand van de tafel */
 .bj__bij{position:absolute;z-index:4;inset:auto 12px 128px;display:grid;gap:10px;padding:12px;border-radius:var(--r-l);background:#1C0E14;

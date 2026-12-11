@@ -137,7 +137,7 @@
   // ---------------------------------------------------------------- eerste bezoek en dicht (vroeger in lobby.js)
   function terugTekst(rtp) {
     const c = Math.round(rtp);              // rtp in basispunten = centen per € 100
-    return '€ ' + Math.floor(c / 100) + (c % 100 ? ',' + String(c % 100).padStart(2, '0') : '');
+    return '€\u00a0' + Math.floor(c / 100) + (c % 100 ? ',' + String(c % 100).padStart(2, '0') : '');
   }
   function eersteBezoekHtml() {
     const spellen = (C.data ? C.data.SPELLEN : []).filter(s => s.rtp > 0).slice().sort((a, b) => b.rtp - a.rtp);
@@ -151,7 +151,7 @@
         <ul class="vg-punten" role="list">
           <li>${ico('munt', 'ico vg-punten__ico')}<div><h2>Je speelt met spelgeld</h2><p>Het casino is voor 18 jaar en ouder. Je speelt met spelgeld. Dat heeft geen waarde: je kunt het niet kopen, niet uitbetalen en niet aan iemand anders geven.</p></div></li>
           <li>${ico('schild', 'ico vg-punten__ico')}<div><h2>Er is niets echts te winnen</h2><p>Wat je hier wint blijft spelgeld in het spel. Je kunt niets opnemen, ook niet met een lidmaatschap. Een lidmaatschap verandert niets aan je kansen.</p></div></li>
-          <li>${ico('daling', 'ico vg-punten__ico')}<div><h2>Het huis wint op de lange duur</h2><p>Elk spel betaalt gemiddeld minder uit dan je inzet. Van elke € 100 inzet krijg je over veel rondes terug:</p>
+          <li>${ico('daling', 'ico vg-punten__ico')}<div><h2>Het huis wint op de lange duur</h2><p>Elk spel betaalt gemiddeld minder uit dan je inzet. Van elke ${geld(10000)} inzet krijg je over veel rondes terug:</p>
             <ul class="vg-rtp" role="list">${spellen.map(s => h`<li><span>${s.naam}</span><b>${terugTekst(s.rtp)}</b></li>`)}</ul>
             <p class="vg-klein">In één sessie kan het veel meer of veel minder zijn. Dat is toeval, geen kunst.</p></div></li>
           <li>${ico('slot', 'ico vg-punten__ico')}<div><h2>Jij bepaalt de grenzen</h2><p>Stel een verliesgrens, inzetgrens of speeltijd in, neem pauze of zet het casino helemaal uit. Dat kan altijd onder Grenzen.</p></div></li>
@@ -169,7 +169,7 @@
     } else if (sp.pauze_tot) {
       titel = 'Je neemt pauze';
       tekst = `Je casino is dicht tot ${wanneer(sp.pauze_tot)}. Eerder openen kan niet. De rest van het spel speel je gewoon.`;
-    } else if (!sp.open) { titel = 'Het casino gaat open vanaf Loopjongen'; tekst = 'Speel nog wat klussen; bij de rang Loopjongen mag je naar binnen.'; }
+    } else if (!sp.open) { titel = 'Het casino gaat open vanaf Loopjongen'; tekst = 'Speel nog wat klussen. Bij de rang Loopjongen mag je naar binnen.'; }
     return h`<section class="kaart leeg vg-dicht"><span class="leeg__ico">${ico(sp.pauze_tot && !sp.uit ? 'pauze' : 'slot')}</span><h1 class="leeg__titel" tabindex="-1">${titel}</h1><p>${tekst}</p>
       ${extra ? h`<p class="kleur-2">${extra}</p>` : ''}
       <div class="knoppen"><a class="knop knop--hoofd" href="/game" data-nav>Naar Start</a>${sp.open ? h`<a class="knop" href="/game/casino/grenzen" data-nav>Je grenzen</a>` : ''}</div>
@@ -221,7 +221,7 @@
       <div class="vg-grens__tekst"><h3>${DEFS[k].titel}</h3><p>${DEFS[k].zin}</p>
         ${komt !== undefined ? h`<p class="vg-wacht">${ico('klok', 'ico ico--s')}<span>Wordt ${waardeTekst(k, komt).toLowerCase() === 'geen eigen grens' ? 'geen eigen grens' : waardeTekst(k, komt)} op ${wanneer(wacht.vanaf)}</span></p>` : ''}</div>
       <div class="vg-grens__waarde"><b>${waardeTekst(k, g[k])}</b>
-        <button type="button" class="knop knop--klein" data-vg-wijzig="${k}">Wijzigen<span class="vh"> ${DEFS[k].titel.toLowerCase()}</span></button></div>
+        <button type="button" class="knop vg-wijzig" data-vg-wijzig="${k}">Wijzigen<span class="vh"> ${DEFS[k].titel.toLowerCase()}</span></button></div>
     </li>`;
   }
 
@@ -327,7 +327,7 @@
           let ok = true;
           if (keus !== null && def.soort === 'geld' && keus < 100) ok = false;
           if (keus !== null && def.soort === 'min' && (keus < 15 || keus > 1440)) ok = false;
-          if (fout) { fout.textContent = ok ? (def.soort === 'min' ? 'Van 15 tot 1440 minuten.' : 'In hele euro’s.') : (def.soort === 'min' ? 'Kies 15 tot 1440 minuten.' : 'Kies minstens € 1.'); fout.className = ok ? 'veld__hulp' : 'veld__fout'; }
+          if (fout) { fout.textContent = ok ? (def.soort === 'min' ? 'Van 15 tot 1440 minuten.' : 'In hele euro’s.') : (def.soort === 'min' ? 'Kies 15 tot 1440 minuten.' : 'Kies minstens ' + geld(100) + '.'); fout.className = ok ? 'veld__hulp' : 'veld__fout'; }
           for (const x of doos.querySelectorAll('[data-v]')) x.setAttribute('aria-checked', String((x.getAttribute('data-v') === 'geen' ? null : +x.getAttribute('data-v')) === keus));
           zetGevolg(ok);
         });

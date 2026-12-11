@@ -62,7 +62,7 @@ function pagina(h, term) {
   const inhoud = groepen.map(({ g, vragen }) => `<li><a href="#${g.id}">${h.esc(g.naam)}</a></li>`).join('');
   const lijst = groepen.map(({ g, vragen }) => `<section class="groep" id="${g.id}" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${h.esc(g.naam)}</h2>` +
     `<div class="vragen">${vragen.map(v => vraagHtml(v)).join('')}</div></section>`).join('');
-  delen.push(h.blok('vragen', `<div class="hulp"><nav class="inhoud" aria-label="${h.esc(h.T.tekst('kader.tabbalk.tabs.7'))}"><ul>${inhoud}</ul></nav>` +
+  delen.push(h.blok('vragen', `<div class="hulp"><nav class="inhoud" aria-label="${h.esc(h.tabNaam('hulp'))}"><ul>${inhoud}</ul></nav>` +
     `<div class="hulp__vragen">${lijst}</div></div>`));
 
   // lukt het niet?

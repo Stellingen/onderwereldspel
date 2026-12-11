@@ -371,7 +371,8 @@
   };
 
   // ---------------------------------------------------------------- geld en fiches
-  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon' }, o || {}));
+  // uitbetalingen zijn centen (Bank 0,95 tegen 1, blackjack 3 tegen 2): met centen, ronde bedragen zonder ',00'
+  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon', centen: true }, o || {}));
   function kortBedrag(c) {
     const e = Math.floor(c / 100);
     if (e >= 1e6) return (e / 1e6).toLocaleString('nl-NL') + 'M';

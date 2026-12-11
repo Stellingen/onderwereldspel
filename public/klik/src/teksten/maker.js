@@ -17,11 +17,24 @@
     zin: 'Tik een keuze en je ziet het meteen. Alles wordt vanzelf bewaard.',
     zinNieuw: 'Tik een keuze en je ziet het meteen. Kies op het eind je straatnaam.',
     tabs: { lichaam: 'Lichaam', gezicht: 'Gezicht', haar: 'Haar', stijl: 'Stijl', naam: 'Naam' },
+    // tab Stijl: je eigen kleding uit de kast (GET /api/uitrusting)
+    kast: {
+      titel: 'Je kleding',
+      zin: 'Tik op een stuk om het aan of uit te trekken. Groen is een voordeel, rood een nadeel.',
+      winkel: 'Naar de winkels',
+      aan: 'Aan',
+      trekAan: 'Aantrekken',
+      leeg: 'Je hebt nog geen eigen kleding. In de winkels koop je stukken die je klussen beter maken.',
+      laden: 'Je kast wordt opgehaald…',
+      fout: 'Je kast kon niet worden opgehaald.',
+      opnieuw: 'Opnieuw proberen',
+      nietGelukt: 'Aantrekken lukte niet. Probeer het opnieuw.'
+    },
     tabZin: {
       lichaam: 'Zo sta je op straat: je figuur, je huid en je bouw.',
       gezicht: 'Begin bij een gezicht en maak het daarna van jou.',
       haar: 'Je kapsel en je kleur. En een baard, als je wilt.',
-      stijl: 'Wat je draagt op je hoofd en je huid, en je make-up.',
+      stijl: 'Je kleding, wat je op je hoofd en je huid draagt, en je make-up.',
       naam: 'Zo heet je op straat en op de ranglijst.'
     },
 

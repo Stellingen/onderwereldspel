@@ -138,7 +138,7 @@
           <div><dt>Rondes</dt><dd>${p.rondes.toLocaleString('nl-NL')}</dd></div>
           <div><dt>Ingezet</dt><dd>${geld(p.ingezet)}</dd></div>
           <div><dt>Terug</dt><dd>${geld(p.terug)}</dd></div>
-          <div><dt>Jouw terugbetaling</dt><dd>${p.ingezet ? procent(p.terug / p.ingezet) : '–'} <span class="kleur-3">(echt ${procent(i.rtp / 10000)})</span></dd></div>
+          <div><dt>Jouw terugbetaling</dt><dd>${p.ingezet ? procent(p.terug / p.ingezet) : 'geen'} <span class="kleur-3">(echt ${procent(i.rtp / 10000)})</span></dd></div>
           <div><dt>Meer dan je inzet terug</dt><dd>${procent(p.meer / Math.max(1, p.rondes))} van je rondes</dd></div>
           <div><dt>Grootste winst</dt><dd>${p.grootste ? geld(p.grootste) : 'nog geen'}</dd></div>
         </dl></li>`;
@@ -182,7 +182,7 @@
             <span class="st-ronde__geld"><span>${r.status === 'open' ? 'loopt nog' : geld(r.uit || 0) + ' terug'}</span><b class="${netto < 0 && r.status !== 'open' ? 'is-min' : ''}">${r.status === 'open' ? geld(r.inzet) + ' in' : geld(netto, { teken: true })}</b></span>
           </button>
           ${open ? h`<div class="st-ronde__detail" id="st-d-${r.ronde_id}">
-            <p>${!d ? 'We halen de uitslag op…' : d.fout ? d.fout : uitslagZin(r, d.zicht) || 'Uitslag bekeken.'}</p>
+            <p>${!d ? 'Laden…' : d.fout ? d.fout : uitslagZin(r, d.zicht) || 'Uitslag bekeken.'}</p>
             <dl class="st-feiten"><div><dt>Inzet</dt><dd>${geld(r.inzet)}</dd></div><div><dt>Terug</dt><dd>${geld(r.uit || 0)}</dd></div></dl>
             <p class="st-ronde__code">Rondecode <code>${r.ronde_id}</code></p>
             ${r.status === 'klaar' ? h`<a class="knop knop--klein" href="/game/casino/eerlijk" data-nav data-controleer="${r.ronde_id}">${ico('schild', 'ico ico--s')}<span>Controleer</span></a>` : ''}

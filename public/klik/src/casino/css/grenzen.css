@@ -3,15 +3,15 @@
    Geen feestkleur, geen beweging behalve transform en opacity bij indrukken. */
 @layer spellen{
 /* ---- de pagina ---- */
-.cpag{display:flex;flex-direction:column;gap:var(--s-4);max-inline-size:1240px;min-inline-size:0}
-.cpag__kop{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-radius:var(--r-l);overflow:hidden;
+.cpag{display:flex;flex-direction:column;gap:var(--s-3);max-inline-size:1240px;min-inline-size:0}
+.cpag__kop{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-l);overflow:hidden;
   background:radial-gradient(120% 140% at 100% 0%,#3A1A24 0%,var(--c-zaal-2) 45%,var(--c-zaal) 100%);
   box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 30%,transparent),5px 7px 0 rgb(0 0 0 / .28)}
 .cpag__kop::after{content:"";position:absolute;inset:auto -10% -60% 40%;block-size:120%;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgb(233 185 73 / .13),transparent)}
-.cpag__beeld{flex:none;display:grid;place-items:center;inline-size:52px;block-size:52px;border-radius:14px;color:var(--c-goud-licht);
+.cpag__beeld{flex:none;display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:14px;color:var(--c-goud-licht);
   background:linear-gradient(160deg,#4A2230,#22100F);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c-goud) 45%,transparent),3px 4px 0 rgb(0 0 0 / .3)}
-.cpag__beeld .ico{inline-size:28px;block-size:28px}
+.cpag__beeld .ico{inline-size:24px;block-size:24px}
 .cpag__titels{position:relative;z-index:var(--stapel-boven);display:grid;gap:2px;min-inline-size:0}
 .cpag__titels h1{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--c-goud-licht);text-shadow:2px 2px 0 rgb(0 0 0 / .5)}
 .cpag__titels h1:focus{outline:none}
@@ -43,7 +43,7 @@
 .vg-vandaag__rij{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
 .vg-stand{display:flex;flex-direction:column;gap:4px;padding:var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn);min-inline-size:0}
 .vg-stand__label{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3)}
-.vg-stand__getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vg-stand__getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap}
 .vg-stand__van{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
 .vg-stand .meter{margin-block-start:4px}
 .vg-klein{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3)}
@@ -55,6 +55,7 @@
 .vg-grens__tekst .vg-wacht{display:inline-flex;gap:6px;align-items:center;margin-block-start:6px;padding:3px 10px;border-radius:var(--r-rond);background:var(--tint-messing);color:var(--tekst);font-size:var(--t-xs)}
 .vg-grens__waarde{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:end}
 .vg-grens__waarde b{font-weight:var(--g-half);white-space:nowrap}
+.vg-wijzig{padding:0 14px;font-size:var(--t-s)}
 .vg-pauze{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
 .vg-uit .knop{align-self:flex-start}
 .vg-klaar{display:inline-flex;gap:6px;align-items:center;color:var(--tekst-2);font-size:var(--t-s)}
@@ -65,7 +66,7 @@
 .vg-kies__nu b{color:var(--tekst)}
 .vg-kies__opties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
 .vg-optie{min-block-size:var(--raak);padding:0 12px;border-radius:var(--r-m);border:1px solid var(--lijn-invoer);background:var(--bg-diep);color:var(--tekst);
-  font-weight:var(--g-half);font-size:var(--t-s);font-variant-numeric:tabular-nums;transition:transform var(--d-druk) var(--e-std)}
+  font-weight:var(--g-half);font-size:var(--t-s);transition:transform var(--d-druk) var(--e-std)}
 .vg-optie:hover{background:var(--vlak-2)}
 .vg-optie:active{transform:scale(.97)}
 .vg-optie[aria-checked="true"]{border-color:var(--messing-lijn);background:var(--tint-messing);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
@@ -99,8 +100,8 @@
 .vg-punten p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .vg-rtp{list-style:none;margin:var(--s-2) 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px var(--s-4)}
 .vg-rtp li{display:flex;justify-content:space-between;gap:var(--s-2);padding-block:4px;border-block-end:1px dashed var(--lijn);font-size:var(--t-s)}
-.vg-rtp b{font-weight:var(--g-half);font-variant-numeric:tabular-nums;white-space:nowrap}
-.vg-ingang__knoppen{position:sticky;inset-block-end:calc(var(--tabbalk-h) + var(--s-2));padding-block-start:var(--s-2)}
+.vg-rtp b{font-weight:var(--g-half);white-space:nowrap}
+.vg-ingang__knoppen{padding-block-start:var(--s-1)}
 .vg-dicht .knoppen{justify-content:center}
 
 @media (width >= 640px){
@@ -111,6 +112,8 @@
   .cpag__raster{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .cpag__titels h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}
   .cpag__kop{padding:var(--s-5) var(--s-6)}
+  .cpag__beeld{inline-size:56px;block-size:56px}
+  .cpag{gap:var(--s-4)}
   .vg-ingang__knoppen{position:static}
 }
 @media (width < 360px){.vg-rtp{grid-template-columns:1fr}}

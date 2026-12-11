@@ -21,9 +21,9 @@ module.exports = {
     verderKnop: 'Verder spelen',
   },
   tabbalk: {
-    // Acht tabs in deze volgorde, elk een eigen adres. Icoon links van het woord op de computer, boven het woord op de
+    // Zeven tabs in deze volgorde, elk een eigen adres (de Pixelstad staat niet meer op de site: besluit eigenaar 12 dec, STIJL.md). Icoon links van het woord op de computer, boven het woord op de
     // telefoon. De adressen en iconen staan in server/routes/site.js (TABS).
-    tabs: ['Spel', 'Klussen', 'Pixelstad', 'Verhaal', 'Casino', 'Families', 'Lidmaatschap', 'Hulp'],
+    tabs: ['Spel', 'Klussen', 'Verhaal', 'Casino', 'Families', 'Lidmaatschap', 'Hulp'],
     // Verborgen naam van de navigatie
     naam: 'Onderdelen van Onderwereld',
   },
@@ -43,7 +43,7 @@ module.exports = {
     kolommen: [
       {
         kop: 'Het spel',
-        links: '[Spel](/spel) · [Klussen](/klussen) · [Pixelstad](/pixelstad) · [Verhaal](/verhaalmodus) · [Casino](/casino) · [Families](/families)',
+        links: '[Spel](/spel) · [Klussen](/klussen) · [Verhaal](/verhaalmodus) · [Casino](/casino) · [Families](/families)',
       },
       {
         kop: 'Meedoen',

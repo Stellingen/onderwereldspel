@@ -30,12 +30,12 @@
     {
       id: 'wat-is-onderwereld', groep: 'beginnen', top: false, ook: [],
       vraag: 'Wat is Onderwereld?',
-      antwoord: 'Een Nederlands misdaadspel dat je in je browser speelt. Je begint als {rang_eerste} met {startgeld} spelgeld en werkt je met klussen op tot {rang_laatste}. Leden kunnen ook de Pixelstad in, en er is een los verhaal: De Bezorger. De stad, de personen en de families zijn verzonnen.',
+      antwoord: 'Een Nederlands misdaadspel dat je in je browser speelt. Je begint als {rang_eerste} met {startgeld} spelgeld en werkt je met klussen op tot {rang_laatste}. Er is ook een los verhaal: De Bezorger. Later komt de Pixelstad erbij voor leden. De stad, de personen en de families zijn verzonnen.',
     },
     {
       id: 'kost-het-iets', groep: 'beginnen', top: false, ook: [],
       vraag: 'Kost het iets?',
-      antwoord: 'Nee. Het klikspel is gratis, en seizoen 1 van het verhaal ook. Wil je de Pixelstad en kortere wachttijden, dan word je VIP voor {prijs_vip} of High roller voor {prijs_hr} per maand. Opzeggen kan altijd.',
+      antwoord: 'Nee. Het klikspel is gratis, en seizoen 1 van het verhaal ook. Wil je kortere wachttijden en meer energie, dan word je VIP voor {prijs_vip} of High roller voor {prijs_hr} per maand. Opzeggen kan altijd.',
     },
     {
       id: 'leeftijd', groep: 'beginnen', top: false, ook: [],
@@ -50,12 +50,12 @@
     {
       id: 'apparaten', groep: 'beginnen', top: false, ook: [],
       vraag: 'Op welke apparaten werkt het?',
-      antwoord: 'Op elke computer en telefoon met een recente browser, zoals Chrome, Safari, Firefox of Edge. Voor de Pixelstad heb je een apparaat van {apparaat_min} of nieuwer nodig. Is het spel traag, kijk dan bij [Het spel is traag](#traag).',
+      antwoord: 'Op elke computer en telefoon met een recente browser, zoals Chrome, Safari, Firefox of Edge. Is het spel traag, kijk dan bij [Het spel is traag](#traag).',
     },
     {
       id: 'klikspel-pixelstad', groep: 'beginnen', top: false, ook: [],
-      vraag: 'Wat is het verschil tussen het klikspel en de Pixelstad?',
-      antwoord: 'In het klikspel kies je wat je doet uit menu’s. In de Pixelstad loop en rijd je zelf door de stad, met gebouwen en missies die het klikspel niet heeft. De Pixelstad is voor VIP en High roller. Je personage, je geld en je rang zijn in allebei dezelfde.',
+      vraag: 'Wat is de Pixelstad?',
+      antwoord: 'Een stad waar je zelf doorheen loopt, met je eigen personage. We bouwen er nog aan. Hij opent later voor VIP en High roller. Tot dan speel je alles in het klikspel.',
     },
     {
       id: 'verhaal', groep: 'beginnen', top: false, ook: [],
@@ -199,7 +199,7 @@
     {
       id: 'winnen-betalen', groep: 'lidmaatschap', top: false, ook: [],
       vraag: 'Kun je winnen door te betalen?',
-      antwoord: 'Nee. Je gaat sneller, maar je wint niet makkelijker. VIP en High roller hebben kortere wachttijden, krijgen sneller energie en spelen de Pixelstad. Je kans en je buit zijn voor iedereen gelijk, ook in het casino. Elke rang en elke klus in het klikspel haal je ook gratis, en spelgeld kun je nooit kopen.',
+      antwoord: 'Nee. Je gaat sneller, maar je wint niet makkelijker. VIP en High roller hebben kortere wachttijden, en krijgen sneller energie. Je kans en je buit zijn voor iedereen gelijk, ook in het casino. Elke rang en elke klus in het klikspel haal je ook gratis, en spelgeld kun je nooit kopen.',
     },
     {
       id: 'casino-meer-terug', groep: 'lidmaatschap', top: false, ook: [],
@@ -219,7 +219,7 @@
     {
       id: 'opzeggen-spullen', groep: 'lidmaatschap', top: false, ook: [],
       vraag: 'Wat gebeurt er met mijn spullen als ik opzeg?',
-      antwoord: 'Alles wat je hebt verdiend, blijft van jou, ook de kleding van High roller. In de Pixelstad blijft je voortgang bewaard. Je kunt er alleen niet in tot je weer lid bent.',
+      antwoord: 'Alles wat je hebt verdiend, blijft van jou, ook de kleding van High roller.',
     },
     {
       id: 'betaald-geen-lid', groep: 'lidmaatschap', top: false, ook: [],
@@ -260,7 +260,7 @@
     {
       id: 'traag', groep: 'problemen', top: false, ook: [],
       vraag: 'Het spel is traag op mijn telefoon. Wat kan ik doen?',
-      antwoord: 'Sluit andere apps en tabbladen. Zet bij Jij, Profiel en instellingen de beeldkwaliteit lager. De Pixelstad vraagt meer van je telefoon dan het klikspel. Reageert een minigame te laat, meld het dan met het merk en het type van je telefoon.',
+      antwoord: 'Sluit andere apps en tabbladen. Zet bij Jij, Profiel en instellingen de beeldkwaliteit lager. Reageert een minigame te laat, meld het dan met het merk en het type van je telefoon.',
     },
     {
       id: 'geld-kwijt', groep: 'problemen', top: false, ook: [],

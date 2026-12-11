@@ -257,6 +257,9 @@
   }
 
   // ---------------------------------------------------------------- stoelen en kas
+  // meldknop per speler (M5-07): naar het meldformulier van de site, met de straatnaam ingevuld; niet bij jezelf
+  const mijnNaam = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || null;
+  const meld = naam => h`<a class="knop knop--stil knop--icoon" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}">${ico('let-op')}<span class="vh">${'Meld ' + naam}</span></a>`;
   function stoelRij(titel, z, rang) {
     const t = TX().fam;
     if (!z) {
@@ -269,7 +272,7 @@
         : h`<canvas class="fam-stoel__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${z.naam}"></canvas>`}
       <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${z.naam}</b>
         ${beschermd ? h`<span class="kleur-3">${t.beschermd} ${OW.tot(z.beschermdTot)}</span>` : ''}</span>
-      ${z.computer ? h`<span class="chip chip--klein">${t.computer}</span>` : ''}
+      ${z.computer ? h`<span class="chip chip--klein">${t.computer}</span>` : z.naam === mijnNaam() ? '' : meld(z.naam)}
     </li>`;
   }
   function stoelenHtml() {

@@ -1,0 +1,47 @@
+/* Baccarat (M4-S, ontwerp 07 v2 §2.11). Laag spellen. Gedeelde tafel, kaarten en fiches in spel-kaarten.css.
+   Telefoon: croupier boven, Speler (blauw) en Bank (rood) naast elkaar met totaal, laken, drie vakken (Speler, Gelijk,
+   Bank) van minstens 64 px, de laatste uitslagen; onder de tafel de fiches; balk Ongedaan, Herhalen, Delen. */
+@layer spellen{
+.bc__kanten{display:grid;grid-template-columns:1fr 1fr;gap:8px;inline-size:100%;margin-block-start:8px}
+.bc__kant{display:grid;justify-items:center;gap:6px}
+.bc__kop{display:flex;align-items:center;gap:8px;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);letter-spacing:.06em;text-transform:uppercase}
+.bc__kant--speler .bc__kop{color:#9CC7FF}.bc__kant--bank .bc__kop{color:#FF9C9C}
+.bc__hand{min-block-size:94px}
+.bc__hand .kt+.kt{margin-inline-start:-34px}
+.bc__knijp{margin:4px 0 0;padding:4px 12px;border-radius:var(--r-rond);font-size:var(--t-xs);font-weight:var(--g-kop);color:#2A1A06;background:#F6D27A}
+.kt.is-knijp{cursor:grab;touch-action:none;outline:3px dashed #F6D27A;outline-offset:3px;border-radius:7px}
+.bc .klaken{margin-block:2px -6px}
+.bc__vakken{display:grid;grid-template-columns:1fr .8fr 1fr;gap:8px;inline-size:100%;padding-inline:4px}
+.bc__vak{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;min-block-size:112px;padding:10px 4px 8px;border-radius:16px;border:0;
+  color:#F4EFE3;background:rgb(0 0 0 / .14);box-shadow:inset 0 0 0 2px var(--r),inset 0 0 0 6px rgb(0 0 0 / .1);transition:transform var(--d-druk) var(--e-std)}
+.bc__vak--speler{--r:#6FA8F0}.bc__vak--bank{--r:#F07070}.bc__vak--gelijk{--r:#E9B949}
+.bc__vaknaam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:var(--r)}
+.bc__betaalt{font-size:11px;color:#CFE3D6}
+.bc__ligt{min-block-size:44px;display:grid;place-items:center;margin-block-start:4px}
+.bc__vak.is-druk{transform:scale(.96)}
+.bc__vak:focus-visible{outline:3px solid #F6D27A;outline-offset:2px}
+.bc__vak.is-win{background:rgb(246 210 122 / .18);box-shadow:inset 0 0 0 3px #F6D27A}
+.bc[data-fase="delen"] .bc__vak{pointer-events:none}
+.bc__weg{list-style:none;display:flex;gap:4px;margin:10px 0 0;padding:0;min-block-size:24px;max-inline-size:100%;overflow:hidden;
+  mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.bc__w{flex:none;display:grid;place-items:center;inline-size:22px;block-size:22px;border-radius:50%;font-size:10px;font-weight:var(--g-kop);color:#fff}
+.bc__w--S{background:#2C6FB3}.bc__w--B{background:#B3202C}.bc__w--G{background:#1F8A5B}
+.bc__w.is-nu{box-shadow:0 0 0 2px #F6D27A}
+.bc .ktafel{padding-block-end:88px}
+.bc__vakken{margin-block-start:auto}
+.bc .kuit{inset-block-start:37%}
+.bc__fiches{display:flex;justify-content:center;gap:6px;min-block-size:52px;align-items:center}
+.bc__fk{display:grid;place-items:center;inline-size:48px;block-size:52px;padding:0;border:0;background:none;border-radius:50%;transition:transform var(--d-snel) var(--e-std)}
+.bc__fk[aria-checked="true"]{transform:translateY(-4px)}
+.bc__fk[aria-checked="true"] .kfiche{outline:3px solid #F6D27A;outline-offset:2px}
+.bc__fk:focus-visible{outline:2px solid #F6D27A;outline-offset:4px}
+.bc-balk{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.3fr);gap:var(--s-2);inline-size:100%}
+.bc-balk__k b{font-size:var(--t-s)}
+
+@media (width >= 1024px){
+  .bc__kanten{inline-size:min(100%,640px)}
+  .bc__vakken{inline-size:min(100%,640px)}
+  .bc .ktafel{padding-block-end:110px}
+  .bc__fiches{inline-size:min(100%,1000px)}
+}
+}

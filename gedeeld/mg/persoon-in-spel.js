@@ -50,7 +50,10 @@
       straks: ['rennen-achter', 'springen', 'bukken', 'vallen'] },
     plankgas: { jij: { rijen: ['staan', 'zij'], hoogte: 140 }, doek: D, H: [128, 192] },
     ontsnap: { jij: { rijen: ['zij', 'staan', 'rennen'], hoogte: 150 }, doek: D, H: [160, 256], anderen: ['bewaker zij'],
-      straks: ['lopen', 'sluipen', 'bukken'] }
+      straks: ['lopen', 'sluipen', 'bukken'] },
+    oefen: { jij: { rijen: ['zij', 'staan'], hoogte: 196 }, doek: D, H: [192, 320] },
+    opdracht: { jij: { rijen: ['achter', 'staan'], hoogte: 200 }, doek: D, H: [160, 256] },
+    verhoor: { jij: { rijen: ['zij', 'staan'], hoogte: 440 }, doek: D, H: [192, 320], buste: true, anderen: ['agent buste'], straks: ['borst'] }
   };
   // Alle rijen die een spel vraagt (nu en straks), voor de test op de rijnamen.
   function rijen(id) {

@@ -158,5 +158,38 @@
       "public/klik/src/casino/kaarten.js",
       "public/klik/src/casino/spel-videopoker.js"
     ]
+  },
+  "casino-baccarat": {
+    "js": [
+      "gedeeld/casino/baccarat/v1.js",
+      "public/klik/src/casino/kaarten.js",
+      "public/klik/src/casino/spel-baccarat.js"
+    ]
+  },
+  "casino-draak": {
+    "js": [
+      "gedeeld/casino/draak/v1.js",
+      "public/klik/src/casino/spel-slot.js",
+      "public/klik/src/casino/spel-draak.js"
+    ]
+  },
+  "casino-kraslot": {
+    "js": [
+      "gedeeld/casino/kraslot/v1.js",
+      "public/klik/src/casino/spel-kraslot.js"
+    ]
+  },
+  "casino-rad": {
+    "js": [
+      "gedeeld/casino/rad/v1.js",
+      "public/klik/src/casino/spel-rad.js"
+    ]
+  },
+  "casino-suikerbaron": {
+    "js": [
+      "gedeeld/casino/suikerbaron/v1.js",
+      "public/klik/src/casino/spel-slot.js",
+      "public/klik/src/casino/spel-suikerbaron.js"
+    ]
   }
 }

@@ -32,7 +32,7 @@
 .vp__onder{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
 .vp__jij{display:flex;align-items:flex-end;gap:8px}
 .vp__pillen{display:flex;gap:6px}
-.vp .kuit{inset-block-start:58%}
+.vp .kuit{inset-block-start:47%}
 
 @media (width >= 1024px){
   .vp__kast{inline-size:min(100%,880px);flex-direction:row;flex-wrap:wrap;padding:22px;gap:18px}

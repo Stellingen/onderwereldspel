@@ -1,0 +1,15 @@
+{
+  "id": "stad-kijk",
+  "pakket": "stad-kijk (besluit 12 dec)",
+  "titel": "De Pixelstad",
+  "paden": ["/game/stad"],
+  "bestanden": [
+    "public/klik/src/paginas/stad-kijk.js",
+    "public/klik/src/css/40-schermen/stad-kijk.css",
+    "public/klik/src/teksten/stad-kijk.js"
+  ],
+  "test": "tests/speel/pagina-stad-kijk.test.js",
+  "verzoeken": [],
+  "h1": 1,
+  "hoofdknop": 1
+}

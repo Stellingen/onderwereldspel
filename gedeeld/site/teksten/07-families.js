@@ -72,7 +72,7 @@ module.exports = {
       },
       {
         kop: '**Verder lezen**',
-        links: '[Alle klussen](/klussen) · [De Pixelstad](/pixelstad)',
+        links: '[Alle klussen](/klussen) · [Zo werkt het spel](/spel)',
       },
     ],
   },

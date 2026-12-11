@@ -220,37 +220,29 @@
       const stappen = [['speler', 0], ['bank', 0], ['speler', 1], ['bank', 1]];
       if (z.speler.length > 2) stappen.push(['speler', 2]);
       if (z.bank.length > 2) stappen.push(['bank', 2]);
-      // de knijpkaart als laatste van de eerste vier: eerst de andere kant open
       let t = 520;
-      const uitgesteld = [];
+      const open = () => { zetTot('speler', z.speler.slice(0, beeld.speler.filter(x => x.hasAttribute('data-id')).length)); zetTot('bank', z.bank.slice(0, beeld.bank.filter(x => x.hasAttribute('data-id')).length)); };
       for (const [k, i] of stappen) {
         if (gestopt || ronde !== r) return;
         const id = z[k][i];
         let kt = beeld[k][i];
         if (i === 2) {
           await reg.stil();
-          zetTot('speler', z.speler.slice(0, beeld.speler.filter(x => x.hasAttribute('data-id')).length));
-          zetTot('bank', z.bank.slice(0, beeld.bank.filter(x => x.hasAttribute('data-id')).length));
+          open();
           kt = K.kaart(null, 'b');
           el.hand[k].append(kt); beeld[k].push(kt);
-          reg.deel(kt, el.schoen, { na: 260, dicht: true, draai: 10 });
-          t = 520;
+          reg.deel(kt, el.schoen, { na: 120, dicht: true, draai: 10 });
+          t = 420;
         }
         if (magKnijpen && k === kant && i === doel) {
-          if (i < 2) { uitgesteld.push([k, i]); continue; }
           await reg.stil();
+          open();
           await knijpen(kt, id);
+          t = 0;
           continue;
         }
         reg.draai(kt, id, { na: t });
         t += 170;
-        if (i < 2 && uitgesteld.length && stappen.indexOf(stappen.find(s => s[0] === k && s[1] === i)) === 3) { /* doorgaan */ }
-        if (k === 'bank' && i === 1 && uitgesteld.length) {
-          const [uk, ui] = uitgesteld.pop();
-          await reg.stil();
-          zetTot(uk === 'speler' ? 'bank' : 'speler', z[uk === 'speler' ? 'bank' : 'speler'].slice(0, 2));
-          await knijpen(beeld[uk][ui], z[uk][ui]);
-        }
       }
       await reg.stil();
       if (gestopt || ronde !== r) return;

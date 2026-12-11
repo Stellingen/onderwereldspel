@@ -48,7 +48,7 @@
 .ee-ronde__tekst{grid-area:t;display:flex;gap:var(--s-2);align-items:baseline;min-inline-size:0}
 .ee-ronde__naam{font-weight:var(--g-half);font-size:var(--t-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ee-ronde__tijd{font-size:var(--t-xs);color:var(--tekst-3);white-space:nowrap}
-.ee-ronde__geld{grid-area:g;font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.ee-ronde__geld{grid-area:g;font-size:var(--t-xs);color:var(--tekst-2)}
 .ee-ronde__doe{grid-area:d;font-size:var(--t-s);font-weight:var(--g-half);color:var(--messing-tekst)}
 @media (width >= 1024px){.ee-reken{grid-column:1 / -1}}
 }

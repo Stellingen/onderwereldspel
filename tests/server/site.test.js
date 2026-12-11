@@ -27,7 +27,7 @@ test.before(async () => {
 
 test('elke pagina uit de routetabel: 200, eigen titel, beschrijving, canonical en één h1, zonder JavaScript compleet', () => {
   const titels = new Set(), beschr = new Set();
-  assert.equal(SITE.PAGINAS.length, 9, 'start en acht tabs');
+  assert.equal(SITE.PAGINAS.length, 8, 'start en zeven tabs (de Pixelstad is eraf, besluit eigenaar 12 dec)');
   for (const p of SITE.PAGINAS) {
     const { r, t } = html[p.pad];
     assert.equal(r.status, 200, p.pad);
@@ -46,12 +46,12 @@ test('elke pagina uit de routetabel: 200, eigen titel, beschrijving, canonical e
     assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow', 'buiten productie nooit indexeren');
     assert.equal(r.headers.get('content-language'), 'nl');
   }
-  assert.equal(titels.size, 9, 'titels uniek');
-  assert.equal(beschr.size, 9, 'beschrijvingen uniek');
+  assert.equal(titels.size, 8, 'titels uniek');
+  assert.equal(beschr.size, 8, 'beschrijvingen uniek');
 });
 
-test('tabbalk: acht tabs met een eigen adres, de actieve met aria-current', () => {
-  const verwacht = [['spel', '/spel'], ['klussen', '/klussen'], ['pixelstad', '/pixelstad'], ['verhaal', '/verhaalmodus'],
+test('tabbalk: zeven tabs met een eigen adres, de actieve met aria-current', () => {
+  const verwacht = [['spel', '/spel'], ['klussen', '/klussen'], ['verhaal', '/verhaalmodus'],
     ['casino', '/casino'], ['families', '/families'], ['lidmaatschap', '/lidmaatschap'], ['hulp', '/hulp']];
   for (const p of SITE.PAGINAS) {
     const t = html[p.pad].t;
