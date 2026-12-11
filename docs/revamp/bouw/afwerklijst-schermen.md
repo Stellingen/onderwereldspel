@@ -39,3 +39,4 @@ profiel en instellingen, uitrusting, bank, beurs, bezit, witwassen, geldstromen,
 | Trainen, Thuis uitrusten: "0 energie en 20 gezondheid erbij" | `teksten/trainen.js` | volgende ronde |
 | Klussen: lege kaarten per soort in een schermafdruk van de hele pagina komen van `content-visibility:auto`; bij gewoon scrollen staan ze er wel | `css/40-schermen/straat.css` | geen actie |
 | Bajes zonder cel heeft onder de kop geen zin; de lege toestand zegt het al | `teksten/bajes.js` | geen actie |
+| `tests/speel/schil-ui.test.js` ("zijbalk op 1440 px") verwacht het kopje "Grenzen", de zijbalk zegt nu "Je grenzen" | `ui/schil.js` of de test | integrator |

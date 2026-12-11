@@ -277,13 +277,16 @@
   SPELLEN['carjack-tik'] = als('sneak', Object.assign({ naam: 'Valse aanrijding' }, CJ));
   SPELLEN['carjack-oprit'] = als('call', Object.assign({ naam: 'Oprit', invoer: kiesVeld(3) }, CJ));
   // de bajes (01 §7.3: vier klusjes, elk 2 minuten straf eraf) en ontsnappen (01 §7.4); groep 5
-  var BJ = { gebruik: 'bajes', rangen: [0, 19] };
-  SPELLEN['bajes-was'] = als('sort', Object.assign({ naam: 'Wasserij' }, BJ));
+  // bajeswerk speelt altijd op rang 0 (besluit groepseigenaar 12 dec: op rang 19 duurde de wasserij 19 s)
+  var BJ = { gebruik: 'bajes', rangen: [0, 0] };
+  // wasserij: gokcorrectie 3 in plaats van 1 (twee antwoorden): blind gokken gaf met de score van sort ±0,13, nu ±0,02
+  // (besluit groepseigenaar: maak dat 0; helemaal 0 kan niet zolang een gok alles goed kan hebben)
+  SPELLEN['bajes-was'] = als('sort', Object.assign({ naam: 'Wasserij', score: { treffer: 0.5, precies: 0, snel: 0.5, fout: 3 } }, BJ));
   SPELLEN['bajes-keuken'] = als('deal', Object.assign({ naam: 'Keuken' }, BJ));
   SPELLEN['bajes-werk'] = als('saw', Object.assign({ naam: 'Werkplaats' }, BJ));
   SPELLEN['bajes-boek'] = als('memory', Object.assign({ naam: 'Bibliotheek' }, BJ));
   SPELLEN.ontsnap = als('grab', { naam: 'Ontsnappen', gebruik: 'bajes', rangen: [0, 19] });
-  SPELLEN.verhoor = als('talk', { naam: 'Verhoor', gebruik: 'verhoor', rangen: [0, 19], invoer: kiesVeld(3) });
+  SPELLEN.verhoor = als('call', { naam: 'Verhoor', gebruik: 'verhoor', rangen: [0, 19], invoer: kiesVeld(3) });
   // oefenen telt niet mee (02 §5); de opdracht van Huurmoord vanaf Soldaat; de slag van de families vanaf Loopjongen
   SPELLEN.oefen = als('sneak', { naam: 'Oefenen', gebruik: 'oefen', rangen: [0, 19] });
   SPELLEN.opdracht = als('sneak', { naam: 'Opdracht', gebruik: 'opdracht', rangen: [10, 19] });
@@ -420,7 +423,8 @@
       else snel = klem((st.duurTraagMs - getal(u.duur_ms, st.duurTraagMs)) / (st.duurTraagMs - st.duurSnelMs), 0, 1);
     }
     // het snelheidsdeel telt alleen de treffers boven gokken uit: elke fout kost er een (anders loont meteen gokken)
-    var Tsnel = S.score.fout > 0 ? Math.max(0, T - F) : T;
+    // (een rij met een strengere gokcorrectie dan 1, zoals de wasserij, telt die ook in het tempodeel)
+    var Tsnel = S.score.fout > 0 ? Math.max(0, T - Math.max(1, S.score.fout) * F) : T;
     var s = S.score.treffer * Math.max(0, T - S.score.fout * F) / N + S.score.precies * Pr / N + S.score.snel * snel * Tsnel / N;
     s = klem(s, 0, st.sMax);
     return Math.round(s * 1000) / 1000;
@@ -506,7 +510,7 @@
       'carjack-tank': {}, 'carjack-bezorger': { e0: 0.02, e1: 0.04 }, 'carjack-licht': { sd: 1.0 }, 'carjack-garage': { sd: 1.0 },
       'carjack-tik': { sd: 1.0 }, 'carjack-oprit': { sd: 0.8, e0: 0.02, e1: 0.06 },
       'bajes-was': { sd: 0.3, e0: 0.01, e1: 0.04 }, 'bajes-keuken': { sd: 1.0 }, 'bajes-werk': { sd: 0.9 },
-      'bajes-boek': { sd: 0.5, e0: 0.02, e1: 0.06, kijk: 0.8 }, ontsnap: {}, verhoor: { sd: 0.6, e0: 0.02, e1: 0.05 },
+      'bajes-boek': { sd: 0.5, e0: 0.02, e1: 0.06, kijk: 0.8 }, ontsnap: {}, verhoor: { sd: 0.8, e0: 0.02, e1: 0.06 },
       oefen: { sd: 1.0 }, opdracht: { sd: 1.0 }, slag: {}
     }
   };

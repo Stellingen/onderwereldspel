@@ -219,7 +219,7 @@
   // per ronde: signaal (ms na het begin van de ronde) en de reactie van de tegenpartij (ms)
   function rondes(zaad) {
     var r = rng(zaad), uit = [];
-    for (var i = 0; i < F.RONDES; i++) uit.push({ signaal: 700 + Math.floor(r() * 1300), tegen: 200 + Math.floor(r() * 180) });
+    for (var i = 0; i < F.RONDES; i++) uit.push({ signaal: 700 + Math.floor(r() * 1300), tegen: 300 + Math.floor(r() * 200) });   // 300 tot 500 ms (was 200 tot 380; M2-25, besluit groepseigenaar 12 dec)
     return uit;
   }
   // marge in ms: −80 tot +80, uit je rang tegenover de toegangsrang van je familie

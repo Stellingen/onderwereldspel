@@ -109,7 +109,9 @@ test('elk spel heeft soort, invoer, rondes, tempo en scoregewichten die optellen
     if (S.soort === 'keuze') assert.ok(S.mu > 0 && S.opties >= 2, `${id}: mu en opties`);
     if (S.soort === 'keuze' || S.soort === 'volg') {
       // gokcorrectie: raak gokken levert gemiddeld niets op
-      assert.ok(Math.abs(g.fout * (S.opties - 1) - (S.soort === 'keuze' ? 1 : 0.5)) < 0.01, `${id}: gokcorrectie past bij opties`);
+      // (buiten de klussen mag hij strenger: de wasserij telt een fout drie keer)
+      const doel = S.soort === 'keuze' ? 1 : 0.5, x = g.fout * (S.opties - 1);
+      assert.ok(S.gebruik === 'klus' ? Math.abs(x - doel) < 0.01 : x >= doel - 0.01, `${id}: gokcorrectie past bij opties`);
     }
     if (S.soort === 'reactie' && S.keuzes) {
       // reactie met een keuze uit plekken of bewegingen: een verkeerde telt met de gokcorrectie 1 / (keuzes − 1)
@@ -381,6 +383,8 @@ test('de slag van de families (families.js speelNa) is blind niet te winnen', ()
     beste = Math.max(beste, punten / 2000);
   }
   assert.ok(beste <= 0.1 * FAM.F.PUNTEN.winst, `blind gemiddeld ${beste} punten per slag`);
+  // de wasserij: blind gokken levert (bijna) niets op
+  assert.ok(T.blind('bajes-was', { rangKlus: 0 }, 2000, 3).max <= 0.03, 'wasserij blind');
 });
 
 // ---------------------------------------------------------------------------------------------------------------------

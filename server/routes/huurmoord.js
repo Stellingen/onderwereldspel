@@ -85,6 +85,13 @@ const CONTRACTEN = Object.freeze([
 ].map(([id, rang, spel, kans, voorbereiding]) => Object.freeze({ id, rang, spel, kans, voorbereiding })));
 const contract = id => CONTRACTEN.find(c => c.id === id) || null;
 
+// Het uitvoeren van een contract speelt altijd het spel `opdracht` (gedeeld/mg/tabel.js; leent de stand van sneak). Het spel
+// van het contract zelf (sneak, follow, peek, route) is de voorbereiding; een contract gaat pas open als dat spel er is
+// (regels in gedeeld/mg/tabel.js én een tekenaar in public/klik/src/mg/teken/), anders toont de pagina "spel volgt".
+const SPEL = 'opdracht';
+const TEKEN = require('path').join(__dirname, '..', '..', 'public', 'klik', 'src', 'mg', 'teken');
+const spelBestaat = spel => !!(MG.SPELLEN && MG.SPELLEN[spel]) && require('fs').existsSync(require('path').join(TEKEN, spel + '.js'));
+
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 const rond = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
 const klem = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -244,8 +251,8 @@ async function overzicht(q, id, nu, t, wraakBeeld) {
   return {
     nu, vanafRang: OPDR.VANAF_RANG, open: rang >= OPDR.VANAF_RANG,
     // per contract ook de voorbereidingstijd voor jouw lidmaatschap (×L) en de basiskans (bij s = 0,5, zonder Schieten en hitte)
-    contracten: CONTRACTEN.map(c => ({ id: c.id, rang: c.rang, spel: c.spel, open: rang >= Math.max(c.rang, OPDR.VANAF_RANG),
-      energie: energie(c), kans: c.kans,
+    contracten: CONTRACTEN.map(c => ({ id: c.id, rang: c.rang, spel: c.spel, open: rang >= Math.max(c.rang, OPDR.VANAF_RANG) && spelBestaat(c.spel),
+      energie: energie(c), kans: c.kans, spelKlaar: spelBestaat(c.spel), uitvoeren: SPEL,
       voorbereidingMs: Math.round(T.duur('huurmoordVoorbereiding', tier, { basis: c.voorbereiding * 60 }) * 1000) })),
     opdracht: opdrachtBeeld(od),
     nieuwTot: (await wacht.tot(q, id, 'huurmoord:nieuw')) || null,
@@ -260,6 +267,7 @@ async function aannemen(o, body) {
   if (!c) throw new SpelFout(404, 'onbekend_contract', 'Dit contract ken ik niet.');
   const nodig = Math.max(c.rang, OPDR.VANAF_RANG);
   if (o.tegoed.rang < nodig) throw new SpelFout(403, 'rang_te_laag', 'Dit contract is nog niet voor jou.', { rang: nodig });
+  if (!spelBestaat(c.spel)) throw new SpelFout(409, 'spel_volgt', 'Het spel van dit contract komt nog. Kies een ander contract.');
   const st = await bron.laad(o.c, o.accountId, o.nu);
   bron.eisVrij(st, o.nu);
   const w = await tikWraak(o);
@@ -318,16 +326,16 @@ async function start(o, body, worp) {
   }
   R.neemEnergie(st, en);
   const mg = { rangKlus: c.rang, rang: o.tegoed.rang, sterren: 0, ruim: body.ruim === true };
-  const mgSt = MG.stand(c.spel, mg);
+  const mgSt = MG.stand(SPEL, mg);
   const ticket = klus.maakUlid(o.nu);
   const zaad = crypto.randomInt(0, 2 ** 32);
   await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
     VALUES (?, ?, 'huurmoord', ?, 'klik', ?, 1, ?, ?, 'open', ?)`,
-  [ticket, id, c.id, c.spel, zaad, new Date(o.nu), JSON.stringify({ _start: { mg, en } })]);
+  [ticket, id, c.id, SPEL, zaad, new Date(o.nu), JSON.stringify({ _start: { mg, en } })]);
   await rijen(o.c, "UPDATE opdracht_doel SET status = 'bezig', ticket = ? WHERE id = ?", [ticket, od.id]);
   await bron.bewaar(o.c, id, st, o.nu);
   return Object.assign({
-    ticket, zaad, nu: o.nu, contract: c.id, spel: c.spel, mg, minDuurMs: mgSt.minDuurMs, rondes: mgSt.rondes, afgerond,
+    ticket, zaad, nu: o.nu, contract: c.id, spel: SPEL, mg, minDuurMs: mgSt.minDuurMs, rondes: mgSt.rondes, afgerond,
     bronnen: R.beeld(st, o.nu)
   }, await overzicht(o.c, id, o.nu, o.tegoed, w));
 }
@@ -357,7 +365,7 @@ async function einde(o, body, worp) {
   const st = await bron.laad(o.c, id, o.nu);
   const c = contract(rij.ref);
   const begin = (leesJson(rij.uitslag) || {})._start || {};
-  const mgSt = MG.stand(c.spel, begin.mg || { rangKlus: c.rang });
+  const mgSt = MG.stand(SPEL, begin.mg || { rangKlus: c.rang });
   const duur = o.nu - ms(rij.start_op);
   let inv, fout = null;
   if (duur > GRENS.KLUS_OPEN_MAX_MS) {
@@ -368,14 +376,14 @@ async function einde(o, body, worp) {
     fout = { status: 422, code: 'te_snel', fout: 'Dit ging sneller dan kan. Het telt als slordig gespeeld.' };
     if (duur < GRENS.KLUS_TEMPO_DEEL * mgSt.minDuurMs) {
       await signaalTempo(o.c, id, `opdracht ${c.id}: ${duur} ms, minDuur ${mgSt.minDuurMs} ms`,
-        { contract: c.id, spel: c.spel, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, o.nu);
+        { contract: c.id, spel: SPEL, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, o.nu);
     }
   } else {
     const u = { treffers: body.treffers, missers: body.missers, fouten: body.fouten || 0, precies: body.precies || 0,
       duur_ms: body.duur_ms, s: body.s };
-    const k = MG.controleer(c.spel, u, mgSt);
+    const k = MG.controleer(SPEL, u, mgSt);
     if (!k.ok) throw new SpelFout(422, 'uitslag_klopt_niet', 'Deze uitslag klopt niet.', { reden: k.reden });
-    inv = { s: MG.score(c.spel, Object.assign({}, u, { duur_ms: Math.max(u.duur_ms, mgSt.minDuurMs) }), mgSt), telt: 'gespeeld' };
+    inv = { s: MG.score(SPEL, Object.assign({}, u, { duur_ms: Math.max(u.duur_ms, mgSt.minDuurMs) }), mgSt), telt: 'gespeeld' };
   }
   inv.duurMs = duur;
   inv.invoer = body.invoer === undefined ? null : body.invoer;
