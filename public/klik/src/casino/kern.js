@@ -319,6 +319,9 @@
     neemSlot(st, false);
     // speler (limieten) en wat nog open is: op de achtergrond, het spel is al bruikbaar
     hervat(st);
+    // geluid alvast klaarzetten in rust (de AudioContext maken kost een lang frame; de eerste tik hoeft hem dan alleen te hervatten)
+    const geluidKlaar = () => { if (!st.gesloten && C.geluid.isAan()) C.geluid.ontgrendel(); };
+    if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(geluidKlaar, { timeout: 2000 }); else setTimeout(geluidKlaar, 600);
     return st;
   }
 

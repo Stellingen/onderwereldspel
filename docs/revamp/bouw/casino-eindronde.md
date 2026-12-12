@@ -50,7 +50,7 @@ naam niet binnen 50 ms en hooguit 4 keer per 250 ms, hooguit 8 geluiden die binn
 | Zevende stempel geeft een kraslot | Server deed het al; de browser telde hem niet en zei het niet. Nu wel; de doorlooptest controleert het |
 | Automatisch spelen bij Hoogvlieger | 10 of 25 vluchten, stopgrens zoals de slots, stopt bij 20× winst; spatie of de hoofdknop stopt |
 | Spanningsrand Suikerbaron | Bewust weggelaten (kop van spel-suikerbaron.js): alle kolommen vallen tegelijk, een rand zou alleen "bijna" zeggen |
-| Krasloten: vakken pas na krassen | Niet met een kleine serverwijziging: zie het eind van dit stuk |
+| Krasloten: vakken pas na krassen | Blijft zoals het is (besluit groepseigenaar); de todo in kraslot.test.js blijft staan |
 
 ## 4. Eenheid
 
@@ -160,6 +160,45 @@ Ingrepen:
 
 Niet gedaan: de doeken van Rad en Hoogvlieger kleiner maken (DPR omlaag) of hun sterrenlaag in delen tekenen. Dat verandert het
 beeld en is pas zinvol na een meting op een echte middenklasse telefoon (07 hoe-we-testen 13).
+
+### Gerichte ronde Hoogvlieger en Rad (12 december, na besluit groepseigenaar)
+
+Meting met `tests/speel/casino/meet-zwaar.js`: drie vluchten tot 3,00× of de knal (met nabeweging) en drie draaien van het rad,
+telefoon 390, DPR 3, processor 4× vertraagd, alle frames van de tik tot het doek stilstaat. Machine na een herstart, één andere
+bouwer met browsertests actief.
+
+| | voor | na (1e) | na (2e) |
+|---|---|---|---|
+| Hoogvlieger | 27,3 fps · p95 67 ms · 38,7% > 33 ms · 3 LoAF > 50 (max 121) · last 2,3→3,4 | 44,7 fps · p95 50 · 9,7% · 1 LoAF (59) · last 3,1→3,2 | 54,1 fps · p95 33 · 1,9% · 0 LoAF · last 3,3→2,8 |
+| Rad | 42,8 fps · p95 50 ms · 11,3% · 2 LoAF > 50 (max 145) · last 3,4→3,2 | 47,3 fps · p95 33 · 7,4% · 0 LoAF · last 3,2→3,3 | 50,8 fps · p95 33 · 4,2% · 0 LoAF · last 2,8→2,7 |
+
+Het doel (≥ 50 fps, geen frame boven 50 ms) wordt gehaald in de rustigste meting. De uitkomst schommelt met de belasting
+(belasting boven 2 = machine overbezet). Losse frames boven 50 ms (max 67 tot 83 ms) zijn er bij belasting 3 nog. Long-animation-frames
+boven 50 ms zijn er niet meer, op één na in de eerste meting.
+
+Wat er veranderd is:
+- Sterren: geen doek van twee schermhoogtes meer dat elk beeld over het hele scherm wordt samengesteld, maar een lijst sterren
+  (zelfde plekken, groottes en kleuren) met zes kleine vooraf getekende sterretjes; alleen de zichtbare.
+- Verlopen: de lucht komt uit een cache (stap 1/64), het vlak onder de curve gebruikt één vast verloop met de transformatie op
+  de plek; geen nieuw verloop per beeld.
+- Rad: de achtergrond met de 28 lampjes staat vooraf in de twee standen (om en om); per beeld één kopie in plaats van basis
+  plus 28 lampjes. Het rad zelf was al één gedraaide bitmap.
+- Beide doeken intern hooguit 1,5 keer de css-maat (`maxDpr` in bord.js).
+- Lange frames bij de eerste tik kwamen van het maken van de AudioContext (29 ms bij 4× vertraging) en de ruisbuffer: de context
+  wordt nu in rust gemaakt na het openen van het spel, de ruis in rust vooruit berekend.
+- Geen schaduw- of vervagingsfilters (waren er niet). Tekst in de DOM werd al alleen bijgewerkt bij een andere waarde.
+- Geprobeerd en teruggedraaid: alleen de ring rond de schijf opnieuw tekenen (met een clip; in software trager, 34 fps) en het
+  doek een eigen laag geven (`will-change`; geen winst).
+
+Beeld: schermafdrukken voor en na (rust, in beweging, uitslag; 390 en 1440). Rust Rad 0,000% verschil, Hoogvlieger 0,1 tot
+0,9% (sterren een halve pixel anders afgerond; de knop "Opstijgen" past nu naast de stapper, die werd afgekapt). In beweging
+gelijk op het oog.
+
+## Weektoernooi: na de lancering
+
+Het weektoernooi (M4-08 in het bouwplan, 07 §3.4) gaat niet mee in de lancering (besluit groepseigenaar, 12 december). In het
+spel staat nergens meer een toernooi: de kaart noemt geen punten voor een toernooi meer, statistieken noemen alleen rad en
+uitdagingen. In code blijft alleen een filter op rondes van soort `toernooi` (stats.js), zodat het later kan aanhaken.
 
 ## 7. Tests
 

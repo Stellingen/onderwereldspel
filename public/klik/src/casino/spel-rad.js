@@ -75,7 +75,7 @@
     // ---------------------------------------------------------------- tekenen
     const MAAT = () => (breed() ? 460 : Math.min(340, (w.innerWidth || 390) - 40));
     let S = MAAT();
-    const brd = C.bord(el.doek, { breed: S, hoog: S, update, teken, naarEind: () => naarEind(), opMaatWissel: () => bakNu() });
+    const brd = C.bord(el.doek, { breed: S, hoog: S, maxDpr: 1.5, update, teken, naarEind: () => naarEind(), opMaatWissel: () => bakNu() });
     let spr = null;
     function bak() {
       const cx = S / 2, rr = S / 2;
@@ -154,6 +154,18 @@
       kx.fillStyle = kg; kx.fill(); kx.strokeStyle = '#3A2004'; kx.lineWidth = 1.5; kx.stroke();
       kx.beginPath(); kx.arc(kb * 0.5, kb * 0.4, kb * 0.12, 0, TWEE_PI); kx.fillStyle = '#7E1621'; kx.fill();
       spr = { schijf: sd.doek, bonus: bd.doek, klep: kd.doek, kb, aan: lamp(true), uit: lamp(false) };
+      // de achtergrond met de lampjes vooraf in de twee standen (om en om): per beeld één kopie in plaats van basis + 28 lampjes
+      const n = 28;
+      const achter = p => {
+        const d = brd.doek(S, S), c = d.ctx;
+        c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bb.doek, 0, 0); c.setTransform(brd.dpr, 0, 0, brd.dpr, 0, 0);
+        for (let i = 0; i < n; i++) {
+          const ang = i / n * TWEE_PI;
+          c.drawImage((i + p) % 2 === 0 ? spr.aan : spr.uit, cx + Math.cos(ang) * rr * 0.928 - rr * 0.045, cx + Math.sin(ang) * rr * 0.928 - rr * 0.045, rr * 0.09, rr * 0.09);
+        }
+        return d.doek;
+      };
+      spr.achter = [achter(0), achter(1)];
     }
     function ster(x, cx, cy, r, licht, rand) {
       x.beginPath();
@@ -223,15 +235,11 @@
       return true;
     }
     function teken(x) {
-      brd.tekenBasis();
-      if (!spr) return;
+      if (!spr) { brd.tekenBasis(); return; }
       const cx = S / 2, rr = S / 2, klok = brd.klok();
-      // lampjes: lopen tijdens het draaien, knipperen kort bij de uitslag, anders om en om
-      const n = 28, loop = !a.klaar || a.bonus ? Math.floor(klok / 70) : a.land && klok - a.land < 900 ? Math.floor(klok / 150) * 7 : 0;
-      for (let i = 0; i < n; i++) {
-        const ang = i / n * TWEE_PI, aan = (i + loop) % 2 === 0;
-        x.drawImage(aan ? spr.aan : spr.uit, cx + Math.cos(ang) * rr * 0.928 - rr * 0.045, cx + Math.sin(ang) * rr * 0.928 - rr * 0.045, rr * 0.09, rr * 0.09);
-      }
+      // lampjes: lopen tijdens het draaien, knipperen kort bij de uitslag, anders om en om (twee vooraf getekende standen)
+      const loop = !a.klaar || a.bonus ? Math.floor(klok / 70) : a.land && klok - a.land < 900 ? Math.floor(klok / 150) * 7 : 0;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(spr.achter[loop % 2], 0, 0); x.setTransform(brd.dpr, 0, 0, brd.dpr, 0, 0);
       // veeg bij snelheid: twee lichte kopieën net achter de schijf (geen vervaging)
       const v = a.vorig == null ? 0 : a.hoek - a.vorig;
       a.vorig = a.hoek;

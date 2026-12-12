@@ -134,22 +134,31 @@
       return [b, hh];
     }
     let [B, HO] = [390, 300];
-    const brd = C.bord(el.doek, { breed: B, hoog: HO, update, teken, naarEind: () => {}, opMaatWissel: () => bakNu() });
+    const brd = C.bord(el.doek, { breed: B, hoog: HO, maxDpr: 1.5, update, teken, naarEind: () => {}, opMaatWissel: () => bakNu() });
     let spr = null;
 
     function bak() {
       // drie luchten (rust, spanning, gevaar) om in elkaar over te laten lopen
       // (de drie luchten zijn verlopen met dezelfde stops: per beeld mengen we de kleuren en vullen één keer, zie LUCHT)
       // sterren: twee keer zo hoog als het doek, schuiven omlaag als je stijgt
-      const st = brd.doek(B, HO * 2), s = st.ctx;
+      // (vroeger één doek van twee keer de hoogte; nu een lijst en zes kleine sterretjes, per beeld alleen de zichtbare: geen
+      // samenstelling van een heel scherm met bijna alleen doorzichtige pixels)
       let z = 0x51ED27;
       const rnd = () => { z ^= z << 13; z ^= z >>> 17; z ^= z << 5; return (z >>> 0) / 4294967296; };
+      const STRAAL = [0.7, 1.1, 1.6], STERKLEUR = ['#E8EEFF', '#FFE3B0'];
+      const sterLijst = [];
       for (let i = 0; i < Math.round(B * HO / 900); i++) {
-        const r = rnd() < 0.08 ? 1.6 : rnd() < 0.3 ? 1.1 : 0.7;
-        s.globalAlpha = 0.35 + rnd() * 0.6; s.fillStyle = rnd() < 0.15 ? '#FFE3B0' : '#E8EEFF';
-        s.beginPath(); s.arc(rnd() * B, rnd() * HO * 2, r, 0, Math.PI * 2); s.fill();
+        const r = rnd() < 0.08 ? 2 : rnd() < 0.3 ? 1 : 0;
+        const al = 0.35 + rnd() * 0.6, k = rnd() < 0.15 ? 1 : 0;
+        sterLijst.push([rnd() * B, rnd() * HO * 2, r * 2 + k, al]);
       }
-      s.globalAlpha = 1;
+      sterLijst.sort((p, q) => p[1] - q[1]);
+      const sterBeeld = [];
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) {
+        const m = Math.ceil(STRAAL[r] + 1), d = brd.doek(m * 2, m * 2);
+        d.ctx.fillStyle = STERKLEUR[k]; d.ctx.beginPath(); d.ctx.arc(m, m, STRAAL[r], 0, Math.PI * 2); d.ctx.fill();
+        sterBeeld[r * 2 + k] = { doek: d.doek, m };
+      }
       // wolken: losse vegen in drie tonen (licht van linksboven)
       const wolk = (bw) => {
         // platte wolkenbank: ellipsen in drie tonen, onderkant vlak, licht van linksboven
@@ -204,7 +213,7 @@
       const vuur = brd.doek(80, 80), f = vuur.ctx;
       const fg = f.createRadialGradient(40, 40, 0, 40, 40, 40); fg.addColorStop(0, 'rgba(255,250,210,1)'); fg.addColorStop(0.25, 'rgba(255,190,80,.95)'); fg.addColorStop(0.6, 'rgba(220,60,30,.55)'); fg.addColorStop(1, 'rgba(120,10,10,0)');
       f.fillStyle = fg; f.fillRect(0, 0, 80, 80);
-      spr = { sterren: st.doek, wolk: [wolk(Math.round(B * 0.42)), wolk(Math.round(B * 0.3))], sky: sk.doek, skyH: sh, vlieg: vl.doek, vw: pw, vh: ph, rook: rook.doek, vuur: vuur.doek };
+      spr = { sterren: sterLijst, sterBeeld, wolk: [wolk(Math.round(B * 0.42)), wolk(Math.round(B * 0.3))], sky: sk.doek, skyH: sh, vlieg: vl.doek, vw: pw, vh: ph, rook: rook.doek, vuur: vuur.doek };
     }
 
     // ---------------------------------------------------------------- beweging
@@ -252,6 +261,30 @@
         if (el.teller.getAttribute('data-k') !== el.tellerKlas) el.teller.setAttribute('data-k', el.tellerKlas);
       }
     }
+    let vulVerloop = null;
+    const luchtCache = new Map();
+    function luchtVerloop(x, i2, i3) {
+      const sl = i2 * 65 + i3;
+      let g = luchtCache.get(sl);
+      if (g && g.HO === HO) return g.g;
+      const a2 = i2 / 64, a3 = i3 / 64;
+      const v = x.createLinearGradient(0, 0, 0, HO);
+      for (let i = 0; i < 4; i++) {
+        const k = [0, 1, 2].map(c => { let t = LUCHT[0][i][c]; t = t + (LUCHT[1][i][c] - t) * a2; t = t + (LUCHT[2][i][c] - t) * a3; return Math.round(t); });
+        v.addColorStop(i / 3, `rgb(${k[0]},${k[1]},${k[2]})`);
+      }
+      luchtCache.set(sl, { g: v, HO });
+      return v;
+    }
+    function tekenSterren(x, dy) {
+      for (const [sx, sy, soort, al] of spr.sterren) {
+        const y = sy + dy;
+        if (y < -3) continue;
+        if (y > HO + 3) break;                     // de lijst staat op hoogte
+        const b = spr.sterBeeld[soort];
+        x.globalAlpha = al; x.drawImage(b.doek, sx - b.m, y - b.m, b.m * 2, b.m * 2);
+      }
+    }
     function teken(x) {
       if (!spr) { x.fillStyle = '#0D1838'; x.fillRect(0, 0, B, HO); return; }
       const tp = w.performance.now();
@@ -261,18 +294,15 @@
       const span = Math.min(1, Math.log(xm / 100) / Math.log(20));
       // lucht: rust → spanning → gevaar. Vroeger drie lagen over elkaar; nu dezelfde menging per kleurstop en één vulling
       // (alle drie verlopen hebben stops op 0, 1/3, 2/3 en 1, dus het beeld is gelijk)
+      // De verlopen staan in een cache per stap van 1/64 (niet elk beeld een nieuw verloop; het verschil is niet te zien).
       const a2 = span > 0 ? Math.min(1, span * 2) : 0, a3 = span > 0.5 ? Math.min(1, (span - 0.5) * 2) : 0;
-      const g = x.createLinearGradient(0, 0, 0, HO);
-      for (let i = 0; i < 4; i++) {
-        const k = [0, 1, 2].map(c => { let v = LUCHT[0][i][c]; v = v + (LUCHT[1][i][c] - v) * a2; v = v + (LUCHT[2][i][c] - v) * a3; return Math.round(v); });
-        g.addColorStop(i / 3, `rgb(${k[0]},${k[1]},${k[2]})`);
-      }
-      x.fillStyle = g; x.fillRect(0, 0, B, HO);
+      x.fillStyle = luchtVerloop(x, Math.round(a2 * 64), Math.round(a3 * 64)); x.fillRect(0, 0, B, HO);
       // hoogte: sterren en wolken zakken, de skyline verdwijnt onderin
       const hoogte = tv * 26;
       const so = hoogte * 0.6 % HO;
-      x.drawImage(spr.sterren, 0, so - HO, B, HO * 2);
-      if (so > 0) x.drawImage(spr.sterren, 0, so - HO * 3, B, HO * 2);
+      tekenSterren(x, so - HO);
+      if (so > 0) tekenSterren(x, so - HO * 3);
+      x.globalAlpha = 1;
       const w1 = spr.wolk[0], w2 = spr.wolk[1];
       const wy1 = (HO * 0.2 + hoogte * 1.4) % (HO * 1.6) - HO * 0.3, wx1 = (B * 0.6 - hoogte * 0.5) % (B * 1.4);
       x.drawImage(w1, (wx1 + B * 1.4) % (B * 1.4) - B * 0.4, wy1, B * 0.42, B * 0.143);
@@ -305,10 +335,11 @@
       const ex = px(tv), ey = py(xm);
       x.save();
       x.lineTo(ex, HO - Bm()); x.lineTo(px(0), HO - Bm()); x.closePath();
-      const vul = x.createLinearGradient(0, ey, 0, HO - Bm());
-      const kl = knalT != null ? '200,60,40' : '246,200,110';
-      vul.addColorStop(0, `rgba(${kl},.38)`); vul.addColorStop(1, `rgba(${kl},0)`);
-      x.fillStyle = vul; x.fill();
+      // één vast verloop van 0 tot 1, met de transformatie op de plek gezet (het pad ligt al vast): hetzelfde beeld, geen
+      // nieuw verloop per beeld
+      if (!vulVerloop) vulVerloop = ['246,200,110', '200,60,40'].map(kl => { const g = x.createLinearGradient(0, 0, 0, 1); g.addColorStop(0, `rgba(${kl},.38)`); g.addColorStop(1, `rgba(${kl},0)`); return g; });
+      x.translate(0, ey); x.scale(1, Math.max(1, HO - Bm() - ey));
+      x.fillStyle = vulVerloop[knalT != null ? 1 : 0]; x.fill();
       x.restore();
       x.beginPath(); x.moveTo(px(0), py(100));
       for (let i = 1; i <= n; i++) { const t = tv * i / n; x.lineTo(px(t), py(Math.min(xm, 100 * Math.exp(GROEI() * t / 1000)))); }

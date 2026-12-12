@@ -41,6 +41,7 @@
 
     function kiesDpr(breed, hoog) {
       let d = Math.min(w.devicePixelRatio || 1, aanraak() ? 1.5 : 2);
+      if (o.maxDpr) d = Math.min(d, o.maxDpr);       // een spel kan de interne resolutie begrenzen (Rad, Hoogvlieger: 1,5)
       if (b.meet.dpr1) d = 1;
       const max = aanraak() ? 0.5e6 : 1.3e6;
       while (d > 1 && breed * hoog * d * d > max) d -= 0.25;

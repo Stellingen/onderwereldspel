@@ -214,7 +214,7 @@
           <div><dt>Rondes</dt><dd>${s.rondes.toLocaleString('nl-NL')}</dd></div><div><dt>Speeltijd</dt><dd>${minuten(Math.floor(s.speeltijd_s / 60))}</dd></div>
         </dl>
         ${vergelijk ? h`<p class="st-zin">${vergelijk}</p>` : h`<p class="st-zin">In deze periode heb je niet gespeeld.</p>`}
-        <p class="st-zin st-zin--stil">Gekregen zonder inzet (rad, uitdagingen, toernooi): ${geld(s.gratis)}. Dat telt niet mee in je uitslag.</p>
+        <p class="st-zin st-zin--stil">Gekregen zonder inzet (rad en uitdagingen): ${geld(s.gratis)}. Dat telt niet mee in je uitslag.</p>
         ${st.periode !== 'vandaag' ? staafjesHtml(s, st.periode === '7' ? '7' : '30') : ''}
         ${!st.compleet || (!st.server && st.periode === 'alles') ? h`<p class="vg-klein">We bewaren je rondes 30 dagen, en daarna de laatste 50 per spel. Alles telt wat er nog is.</p>` : ''}
       </section>

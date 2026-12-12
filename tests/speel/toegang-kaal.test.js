@@ -45,7 +45,7 @@ test('registreren, uitloggen, inloggen en herstellen met de herstelcode via de k
     assert.equal(await page.getByLabel('Wachtwoord', { exact: true }).getAttribute('aria-invalid'), 'true');
     await page.getByLabel('Wachtwoord', { exact: true }).fill(WW);
     await page.getByRole('button', { name: 'Toon' }).click();
-    assert.equal(await page.locator('#reg_ww').getAttribute('type'), 'text');
+    assert.equal(await page.locator('#r-ww').getAttribute('type'), 'text');
     await page.getByLabel('Wachtwoord', { exact: true }).press('Enter');
 
     // R2: herstelcode, één keer

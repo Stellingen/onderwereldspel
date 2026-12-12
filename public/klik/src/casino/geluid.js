@@ -46,6 +46,15 @@
     return g ? Math.max(0, Math.min(1, g[1])) * 0.75 : 0.6;
   }
 
+  let ruisData = null;
+  function voorRuis() {
+    if (ruisData) return ruisData;
+    ruisData = new Float32Array(96000);
+    let x = 0x2F6E2B1;
+    for (let i = 0; i < ruisData.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; ruisData[i] = ((x >>> 0) / 4294967296) * 2 - 1; }
+    return ruisData;
+  }
+  if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(voorRuis, { timeout: 3000 });
   function ontgrendel() {
     if (!aanStand()) return null;
     const AC = w.AudioContext || w.webkitAudioContext;
@@ -58,11 +67,10 @@
       uit = ctx.createGain();
       uit.gain.value = volume();
       uit.connect(comp); comp.connect(ctx.destination);
-      // één ruisbuffer van 1 s; een vast zaad, zodat er geen Math.random in de tikroute zit
+      // één ruisbuffer van 1 s; een vast zaad, zodat er geen Math.random in de tikroute zit. De getallen zelf staan al klaar
+      // (in rust berekend, zie voorRuis): de eerste tik kopieert alleen, anders kost die tik een lang frame
       ruis = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const d = ruis.getChannelData(0);
-      let x = 0x2F6E2B1;
-      for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = ((x >>> 0) / 4294967296) * 2 - 1; }
+      ruis.copyToChannel(voorRuis().subarray(0, ruis.length), 0);
       document.addEventListener('visibilitychange', () => {
         if (!ctx) return;
         if (document.hidden) { stop(); ctx.suspend().catch(() => {}); } else ctx.resume().catch(() => {});

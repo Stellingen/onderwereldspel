@@ -5,7 +5,7 @@
  * Staat in de bundel `klik` (na grenzen.js, die C.pag geeft). Pagina /game/casino/kaart:
  *   - de kaart zelf: Basis, Brons (150), Zilver (600), Goud (1.800), Platina (4.000), Zwart (8.000) met je straatnaam;
  *     VIP een gouden rand, High roller een zwarte. Punten komen uit spelen (hooguit 30 per dag), uitdagingen en het
- *     toernooi. Geen kaartgeld, geen hogere limieten, geen verval: de kaart geeft gemak en uiterlijk.
+ *     toernooi (na de lancering). Geen kaartgeld, geen hogere limieten, geen verval: de kaart geeft gemak en uiterlijk.
  *   - de stempelkaart van het rad: elke draai een stempel, de zevende geeft een gratis kraslot; een dag missen kost niets.
  *   - drie uitdagingen per speldag, voor iedereen dezelfde (C.uitdagingen.kies(dag)). Elke uitdaging speelt in één spel
  *     of vraagt om afwisseling, elke inzet telt, hooguit 20 rondes; nooit een eis op winst, verlies, inzet of tijd.
@@ -194,7 +194,7 @@
       <section class="cpag__kaart ck-niveaus-kaart" aria-labelledby="ck-n-t">
         <h2 id="ck-n-t" class="cpag__sectie">Wat je kaart je geeft</h2>
         ${niveausHtml(sp)}
-        <p class="ck-klein">Punten krijg je door te spelen (hooguit ${PUNTEN_PER_DAG} per dag), voor een uitdaging (20) en voor een uitgespeeld toernooi (15). Je kaart geeft geen geld terug, geen hogere limieten en verandert niets aan je kansen. Voor iedereen gelijk, ook voor leden.</p>
+        <p class="ck-klein">Punten krijg je door te spelen (hooguit ${PUNTEN_PER_DAG} per dag) en voor een uitdaging (20). Je kaart geeft geen geld terug, geen hogere limieten en verandert niets aan je kansen. Voor iedereen gelijk, ook voor leden.</p>
       </section>
     </div>
     <p class="cpag__voet">${pag.REGEL}</p>`;

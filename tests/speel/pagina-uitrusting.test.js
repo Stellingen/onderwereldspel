@@ -237,6 +237,7 @@ test('outfits: bewaren en in één tik wisselen; de winkel heeft de etalage van 
     assert.equal(await page.textContent('.uit-of__plek.is-aan b'), 'Kraak');
     // winkel: afteller tot de wissel en de kleuren van vandaag
     await page.click('[data-actie="uit-tab"][data-arg="winkels"]');
+    await page.waitForSelector('.uit-aftel [data-tot]');      // de winkels tekenen in het volgende beeld
     const w = await page.evaluate(() => ({
       tot: +document.querySelector('.uit-aftel [data-tot]').dataset.tot, wissel: OW.uitrusting.st.d.wissel,
       tekst: document.querySelector('.uit-aftel').textContent.replace(/\s+/g, ' ').trim(),

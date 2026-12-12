@@ -387,7 +387,8 @@ test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg voor
   assert.equal(z.json.uitslag.opgepakt, false);
   assert.equal(z.json.uitslag.cel, null);
 
-  // na tien klussen: opgepakt, cel volgens de formule, 5% beslag op het zwart in je zak
+  // na tien klussen: opgepakt, cel volgens de formule, 5% beslag op het zwart in je zak. Na een gespeelde of overgeslagen klus
+  // kies je eerst of je vlucht (tests/server/vlucht.test.js); wie het spel opgeeft, gaat meteen de cel in
   const id = await account({ xp: 330, klussen: 10 });
   await geef(id, 'zwart', 10000);
   const k = MIS.klus('autokraak');
@@ -395,7 +396,7 @@ test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg voor
   const st = MG.stand('lock', a.json.mg);
   klok += st.minDuurMs + S;
   worpen.push(0.99, 0.0);                                    // mislukt, opgepakt
-  const e = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, perfect(st)) });
+  const e = await vraag('/api/klus/stop', { id, body: { ticket: a.json.ticket, keuze: 'opgeven', opdracht: ulid() } });
   assert.equal(e.status, 200);
   const u = e.json.uitslag;
   assert.equal(u.gelukt, false);

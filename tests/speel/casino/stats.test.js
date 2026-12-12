@@ -58,7 +58,7 @@ test('netto, per spel en geschiedenis kloppen met de database', async () => {
     assert.equal(await page.evaluate(() => document.querySelector('.st-top__getal').classList.contains('is-min')), netto < 0);
     const top = await page.textContent('.st-top');
     assert.match(top, /Bij deze inzetten verlies je gemiddeld €/);
-    assert.match(top, /Gekregen zonder inzet \(rad, uitdagingen, toernooi\)/);
+    assert.match(top, /Gekregen zonder inzet \(rad en uitdagingen\)/);
     assert.match(top, new RegExp('Rondes\\s*' + rondes.length));
     // per spel
     const spellen = await page.$$eval('.st-spel h3', l => l.map(x => x.textContent));
