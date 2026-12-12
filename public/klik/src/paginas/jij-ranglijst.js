@@ -117,7 +117,7 @@
     '<circle cx="32" cy="24" r="11"/><path d="M10 64c0-14 9.8-23 22-23s22 9 22 23z"/></svg>');
   function podiumHtml() {
     const t = TX().rl, x = nu(), l = st.lijst;
-    const top = x && x.rijen ? x.rijen.filter(r => l === 'families' || r.podium).slice(0, 3) : null;
+    const top = x && x.rijen ? x.rijen.filter(r => l === 'families' || (r.podium && (l !== 'aanzien' || +r.waarde > 0))).slice(0, 3) : null;
     const vak = (r, i) => {
       if (!r) {
         return h`<li class="rl-podium__plek rl-podium__plek--${i + 1} is-leeg"><span class="rl-podium__beeld">${SILHOUET}</span>
@@ -168,7 +168,8 @@
         <button type="button" class="knop knop--klein" data-actie="rl-opnieuw">${TX().opnieuw}</button></div></div>`;
     }
     if (!x || !x.rijen) return h`<ol class="rl-lijst" role="list">${skeletRijen(10)}</ol>`;
-    if (!x.rijen.length && l === 'aanzien') {
+    // Aanzien: wie nog niets aan statusbezit uitgaf, staat er met € 0; staat iedereen op 0, dan de uitleg
+    if (l === 'aanzien' && !x.rijen.some(r => +r.waarde > 0)) {
       const R = OW.regels && OW.regels.rangen, S = OW.data && OW.data.status;
       const eerste = S ? S.lijst()[0] : null;
       return h`<div class="leeg leeg--klein"><span class="leeg__ico">${ico('diamant')}</span><h3>${t.leegAanzien}</h3>

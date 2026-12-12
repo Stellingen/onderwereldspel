@@ -623,8 +623,15 @@
           w.requestAnimationFrame(() => w.requestAnimationFrame(() => {
             const paneel = root.querySelector('.uit-pas');
             if (!paneel || !el.isConnected) return;
-            const onder = el.getBoundingClientRect().bottom, boven = paneel.getBoundingClientRect().top;
-            if (onder > boven - 8) w.scrollBy({ top: onder - boven + 16, behavior: 'instant' });
+            // tussen de plakkende pop bovenin (of de HUD) en het paneel onderin moet het stuk te zien zijn
+            let plafond = 0;
+            for (const x of document.querySelectorAll('.hud, .doelstrook, .uit-links, .uit-podium')) {
+              const cs = w.getComputedStyle(x);
+              if (cs.position === 'sticky' || cs.position === 'fixed') { const r = x.getBoundingClientRect(); if (r.top < 80) plafond = Math.max(plafond, r.bottom); }
+            }
+            const r = el.getBoundingClientRect(), vloer = paneel.getBoundingClientRect().top;
+            if (r.bottom > vloer - 8) w.scrollBy({ top: Math.min(r.bottom - vloer + 16, r.top - plafond - 8), behavior: 'instant' });
+            else if (r.top < plafond + 8) w.scrollBy({ top: r.top - plafond - 8, behavior: 'instant' });
           }));
         }
       });

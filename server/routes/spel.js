@@ -64,12 +64,21 @@ const TEKST = {
 };
 
 // kleine pagina voor fouten op /game, met de nonce van mw/veilig.js (de strikte CSP laat geen stijl zonder nonce toe)
-function foutPagina(nonce, titel, tekst, extra = '') {
+function foutPagina(nonce, titel, tekst, extra = '', knop = { href: '/game', tekst: 'Opnieuw proberen' }) {
+  // opmaak met de nonce van deze pagina (binnen de CSP) en een knop terug (speeltest mobiel 15, A2-4)
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${escH(titel)} · Onderwereld</title>
-<style nonce="${escH(nonce)}">body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08090b;color:#e8e4da;font:16px/1.5 system-ui,sans-serif}
-main{max-width:560px;padding:24px}h1{font-size:24px;margin:0 0 8px}a{color:#f2c230}pre{white-space:pre-wrap;color:#f0a8a0}</style></head>
-<body><main><h1>${escH(titel)}</h1><p>${escH(tekst)}</p>${extra}</main></body></html>`;
+<meta name="robots" content="noindex"><meta name="color-scheme" content="dark light"><title>${escH(titel)} · Onderwereld</title>
+<style nonce="${escH(nonce)}">:root{--bg:#08090b;--tekst:#e8e4da;--zacht:#a8a294;--messing:#f2c230;--rand:#2a2c31}
+@media (prefers-color-scheme:light){:root{--bg:#f4f1ea;--tekst:#1b1a17;--zacht:#5c574c;--messing:#8a6a00;--rand:#d8d2c4}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--tekst);
+font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+main{width:100%;max-width:520px;border:1px solid var(--rand);border-radius:12px;padding:28px 24px}
+h1{font-size:22px;line-height:1.3;margin:0 0 8px}p{margin:0 0 20px;color:var(--zacht)}
+.knop{display:inline-block;min-height:44px;padding:11px 20px;border-radius:8px;background:var(--messing);color:#111;font-weight:600;
+text-decoration:none}.knop:focus-visible{outline:3px solid var(--tekst);outline-offset:3px}.terug{margin-left:16px;color:var(--messing)}
+pre{white-space:pre-wrap;color:#f0a8a0;font-size:13px}</style></head>
+<body><main><h1>${escH(titel)}</h1><p>${escH(tekst)}</p>${extra}<a class="knop" href="${escH(knop.href)}">${escH(knop.tekst)}</a>
+<a class="terug" href="/">Naar de voorpagina</a></main></body></html>`;
 }
 
 function kiesCodering(req, b) {
@@ -210,7 +219,7 @@ module.exports = function spel(app, ctx) {
       return res.redirect(302, '/inloggen?terug=' + encodeURIComponent(terug));
     }
     if (gevonden.account.status !== 'actief') {
-      return res.status(403).type('html').send(foutPagina(nonce, TEKST.gesloten_titel, TEKST.gesloten(gevonden.account.ban_reden)));
+      return res.status(403).type('html').send(foutPagina(nonce, TEKST.gesloten_titel, TEKST.gesloten(gevonden.account.ban_reden), '', { href: '/contact', tekst: 'Contact opnemen' }));
     }
     req.sessie = Object.assign(gevonden.sessie, { token });
     req.account = gevonden.account;
@@ -304,3 +313,4 @@ module.exports = function spel(app, ctx) {
 // na routes/verhaal.js (20): die vangt fetch('/game') van het verhaal als eerste
 module.exports.volgorde = 30;
 module.exports.belastingVooruit = belastingVooruit;
+module.exports.foutPagina = foutPagina;

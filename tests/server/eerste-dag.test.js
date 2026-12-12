@@ -233,5 +233,37 @@ test('GET /api/eerste-dag: Mo volgt wat er echt gebeurde, één opdracht tegelij
   await db.q(`INSERT INTO training (account_id, plek, vaardigheid, niveau, prijs, besteld_op, start_op, klaar_op) VALUES (?, 1, 'kracht', 0, 100, ?, ?, ?)`,
     [id, new Date(klok), new Date(klok), new Date(klok + UUR)]);
   s = await st();
-  assert.deepEqual([s.stap, s.opdracht, s.klaar], [5, null, true]);
+  // daarna gaat Mo verder (A2-9 deel 4): één opdracht per onderdeel dat opengaat, tot het eerste bezit, elk met een kleine
+  // beloning in XP die de server één keer boekt
+  assert.deepEqual([s.stap, s.opdracht, s.klaar], [5, 'kluis1', false]);
+  const kluis = s.opdrachten.find(x => x.id === 'kluis1');
+  assert.deepEqual([kluis.vanafRang, kluis.beloond, kluis.beloning.xp > 0], [1, false, true]);
+  const geef = soort => opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/eerste-dag', nu: klok }, async o => {
+    if (soort === 'kluis_in') { await o.boek('zwart', 100000, 'start'); await o.boek('zwart', -50000, 'kluis_in'); await o.boek('kluis', 50000, 'kluis_in'); }
+    else if (soort === 'stort') { await o.boek('bank', 100000, 'start'); await o.boek('bank', -50000, 'stort'); }
+    else { await o.boek('bank', 100000, 'start'); await o.boek('bank', -100000, soort); }
+  });
+  const xpVoor = Number((await db.q('SELECT xp FROM tegoed WHERE account_id = ?', [id]))[0].xp);
+  await geef('kluis_in');
+  s = await st();
+  assert.deepEqual([s.stap, s.opdracht], [6, 'bank1']);
+  assert.deepEqual(s.beloond.map(x => x.id), ['kluis1']);
+  assert.equal((await st()).beloond.length, 0, 'één keer');
+  await geef('stort');
+  await db.q("INSERT INTO familie_lid (account_id, familie_id, eer, sinds, actief_op) VALUES (?, 'garde', 0, NOW(), NOW())", [id]);
+  s = await st();
+  assert.deepEqual([s.stap, s.opdracht], [8, 'casino1']);
+  // het casino is voor 18+: wie jonger is, slaat het over (zonder beloning)
+  await db.q("UPDATE accounts SET geboren = '2015-03-01' WHERE id = ?", [id]);
+  s = await st();
+  assert.deepEqual([s.stap, s.opdracht, s.opdrachten.find(x => x.id === 'casino1').nvt], [9, 'zaak1', true]);
+  await geef('zaak_koop');
+  s = await st();
+  assert.deepEqual([s.stap, s.opdracht, s.klaar], [10, null, true]);
+  const mo = await db.q("SELECT ref, bedrag FROM grootboek WHERE account_id = ? AND soort = 'mo' ORDER BY id", [id]);
+  assert.deepEqual(mo.map(x => x.ref), ['mo:kluis1', 'mo:bank1', 'mo:familie1', 'mo:zaak1']);
+  // samen ver onder een daginkomen: hooguit 100 × X(r) XP, terwijl een dag klussen ±1.000 × X(r) geeft
+  const E = require('../../gedeeld/regels/eenheden');
+  assert.ok(mo.reduce((x, r) => x + Number(r.bedrag), 0) <= 100 * E.X(1) + 4);
+  assert.equal(Number((await db.q('SELECT xp FROM tegoed WHERE account_id = ?', [id]))[0].xp), xpVoor + mo.reduce((x, r) => x + Number(r.bedrag), 0));
 });

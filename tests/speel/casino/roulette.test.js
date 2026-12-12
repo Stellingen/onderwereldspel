@@ -112,12 +112,18 @@ test('keuzeblad met lang drukken, ongedaan, herhalen en de grens per draai', asy
     assert.match(melding, /Je maximale inzet hier is €\s25 per draai\.|mag maximaal/);
     const totaal = (await inzetten(page)).reduce((s, x) => s + x[1], 0);
     assert.ok(totaal <= 2500, `totaal ${totaal}`);
-    // draaien en daarna herhalen: dezelfde inzet terug op een lege tafel
+    // draaien: na de uitslag blijft de inzet staan (Draai speelt hem opnieuw, de knop heet Verdubbelen);
+    // na Wissen zet Herhalen de vorige inzet terug op de lege tafel (A2-7: Draai liep hier vast)
     const voor = await inzetten(page);
     await page.tap('[data-rl="draai"]');
     await page.waitForTimeout(400);
     await page.tap('[data-rl="draai"]');
     await wachtUitslag(page);
+    assert.deepEqual(await inzetten(page), voor, 'de inzet blijft na de uitslag staan');
+    assert.equal((await page.textContent('[data-herhaal]')).trim(), 'Verdubbelen');
+    await page.tap('[data-rl="wis"]');
+    assert.equal((await inzetten(page)).length, 0, 'Wissen maakt de tafel leeg');
+    assert.equal((await page.textContent('[data-herhaal]')).trim(), 'Herhalen');
     await page.tap('[data-rl="herhaal"]');
     assert.deepEqual(await inzetten(page), voor, 'herhalen zet de vorige inzet terug');
     assert.deepEqual(fouten, []);

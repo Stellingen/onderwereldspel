@@ -11,3 +11,7 @@
 - `tests/server/auth.test.js` verwacht een oude tekst op "Mijn account"; `lid.test.js` en `alle-routes.test.js` opnieuw draaien.
 - Sitebeelden opnieuw maken: `node scripts/site-beelden.js`.
 - Echt toestel: Rennen, Plankgas en carjacken tekenen in de softwaremodus 20 ms per beeld bij 4 keer vertraging; op een telefoon bevestigen (eerste punt voor de speeltest van de eigenaar).
+- Uitrusting op 390: het gekozen stuk blijft deels bedekt tussen de plakkende pop en het paneel.
+- Maker: na aantrekken `OW.kleding.zet(kast)` aanroepen (personage bevroren, maar dit is herstel van "overal dezelfde kleren").
+- "Direct ontslag" met reden: niet getest.
+- `stromen/slag.test.js` rood (perfecte slag eindigt als Verloren): bij A2-9.

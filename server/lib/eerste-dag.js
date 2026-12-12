@@ -32,10 +32,18 @@ const RANG = require('../../gedeeld/regels/rangen');
 const REGELS = require('../../gedeeld/teksten/regels');
 const TEKST = require('../../public/klik/src/teksten/eerste-dag');
 const tegoed = require('./tegoed');
+const E = require('../../gedeeld/regels/eenheden');
 const { rijen } = require('./boek');
 const { straatSleutel } = require('../routes/auth');
 
-const OPDRACHTEN = ['persoon', 'klus1', 'klus3', 'rang1', 'train1'];
+const OPDRACHTEN = ['persoon', 'klus1', 'klus3', 'rang1', 'train1', 'kluis1', 'bank1', 'familie1', 'casino1', 'zaak1'];
+// Mo gaat verder (besluit groepseigenaar 12 dec, A2-9): na de eerste training één opdracht per onderdeel dat opengaat, in de
+// volgorde waarin het vrijkomt, tot en met het eerste bezit. Elke opdracht vanaf kluis1 geeft één keer een kleine beloning in
+// XP (BELONING_X × X(r) op de rang van het moment; geen geld), geboekt door de server zodra hij klaar is. Het casino is alleen
+// voor 18+: wie jonger is, slaat die opdracht over (nvt).
+const BELOONDE = ['kluis1', 'bank1', 'familie1', 'casino1', 'zaak1'];
+const BELONING_X = 20;                         // 20 × X(r) XP: zoveel als 20 energie aan klussen; 5 samen ±100 tegen ±1.000 per dag
+const VANAF_RANG = { kluis1: 1, bank1: 2, familie1: 2, casino1: 0, zaak1: 2 };
 const KLUSSEN_VOOR = { klus1: 1, klus3: 3 };
 const GRATIS_MS = 24 * 60 * 60 * 1000;
 const NAAM_MS = 30 * 24 * 60 * 60 * 1000;     // straatnaam gratis eens per 30 dagen (FEITEN §4, 06 §5.5)
@@ -257,14 +265,24 @@ async function bewaarPersoon(db, account, lijf, nu = Date.now()) {
  * klaar = alles gedaan (stap === OPDRACHTEN.length).
  */
 async function stand(q, accountId) {
-  const [kl, tr, ss, ac, t] = await Promise.all([
+  const [kl, tr, ss, ac, t, x] = await Promise.all([
     rijen(q, "SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status <> 'open'", [accountId]),
     rijen(q, `SELECT (SELECT COUNT(*) FROM training WHERE account_id = ?) +
       (SELECT COALESCE(SUM(niveau), 0) FROM vaardigheid WHERE account_id = ? AND soort = 'training') AS n`, [accountId, accountId]),
     rijen(q, 'SELECT stand FROM spelstand WHERE account_id = ?', [accountId]),
     rijen(q, 'SELECT gemaakt_op FROM accounts WHERE id = ?', [accountId]),
-    tegoed.lees(q, accountId)
+    tegoed.lees(q, accountId),
+    rijen(q, `SELECT
+      EXISTS(SELECT 1 FROM grootboek WHERE account_id = ? AND soort = 'kluis_in') AS kluis,
+      EXISTS(SELECT 1 FROM grootboek WHERE account_id = ? AND soort = 'stort') AS bank,
+      EXISTS(SELECT 1 FROM familie_lid WHERE account_id = ?) AS familie,
+      EXISTS(SELECT 1 FROM casino_ronde WHERE account_id = ?) AS casino,
+      EXISTS(SELECT 1 FROM grootboek WHERE account_id = ? AND soort IN ('zaak_koop', 'pand_koop')) AS zaak,
+      (SELECT geboren FROM accounts WHERE id = ?) AS geboren`, [accountId, accountId, accountId, accountId, accountId, accountId]),
   ]);
+  const ex = x[0] || {};
+  const volwassen = ex.geboren ? Date.now() >= (d => Date.UTC(d.getUTCFullYear() + 18, d.getUTCMonth() + 1, 1))(new Date(ex.geboren)) : false;
+  const beloond = new Set((await rijen(q, "SELECT ref FROM grootboek WHERE account_id = ? AND soort = 'mo'", [accountId])).map(r => String(r.ref).slice(3)));
   let st = null;
   if (ss[0]) { try { st = JSON.parse(ss[0].stand); } catch (e) { st = null; } }
   const tellers = { klussen: Number(kl[0].n), trainingen: Number(tr[0].n), xp: t ? Number(t.xp) : 0, rang: t ? Number(t.rang) : 0 };
@@ -274,9 +292,16 @@ async function stand(q, accountId) {
     klus1: tellers.klussen >= KLUSSEN_VOOR.klus1,
     klus3: tellers.klussen >= KLUSSEN_VOOR.klus3,
     rang1: tellers.rang >= 1,
-    train1: tellers.trainingen >= 1
+    train1: tellers.trainingen >= 1,
+    kluis1: !!Number(ex.kluis), bank1: !!Number(ex.bank), familie1: !!Number(ex.familie),
+    casino1: !!Number(ex.casino) || !volwassen, zaak1: !!Number(ex.zaak)
   };
-  const opdrachten = OPDRACHTEN.map(id => ({ id, klaar: !!klaarVan[id] }));
+  const opdrachten = OPDRACHTEN.map(id => {
+    const o = { id, klaar: !!klaarVan[id] };
+    if (BELOONDE.includes(id)) Object.assign(o, { vanafRang: VANAF_RANG[id], beloning: { xp: Math.round(BELONING_X * E.X(tellers.rang)) },
+      beloond: beloond.has(id), nvt: id === 'casino1' && !volwassen });
+    return o;
+  });
   let stap = 0;
   while (stap < opdrachten.length && opdrachten[stap].klaar) stap++;
   return {
@@ -285,7 +310,30 @@ async function stand(q, accountId) {
   };
 }
 
+/*
+ * De beloningen van Mo uitbetalen voor wat klaar is en nog niet beloond (binnen opdracht.voer, tegoed vergrendeld): één keer
+ * per opdracht (ref 'mo:<id>' in het grootboek; het slot op tegoed houdt twee verzoeken tegelijk tegen). Alleen opdrachten
+ * met een beloning (BELOONDE), en alleen als ze echt gedaan zijn (een overgeslagen casino-opdracht geeft niets).
+ * Geeft [{id, xp}].
+ */
+async function beloon(o) {
+  const st = await stand(o.c, o.accountId);
+  const uit = [];
+  for (const x of st.opdrachten) {
+    if (!BELOONDE.includes(x.id) || !x.klaar || x.beloond || x.nvt) continue;
+    const xp = Math.round(BELONING_X * E.X(o.tegoed.rang));
+    if (xp > 0) {
+      const b = await o.boek('xp', xp, 'mo', { ref: 'mo:' + x.id, detail: { opdracht: x.id } });
+      o.tegoed.xp = b.saldo;
+      o.tegoed.rang = RANG.stand(b.saldo).rang;
+    }
+    uit.push({ id: x.id, xp });
+  }
+  return uit;
+}
+
 module.exports = {
+  BELOONDE, BELONING_X, beloon,
   OPDRACHTEN, KLUSSEN_VOOR, GRATIS_MS, NAAM_MS, NAAM_WACHT, EersteDagFout,
   straatnaamVorm, straatnaamOordeel, sleutel, kandidaten, voorstellen, bekijk,
   heeftPersoon, gratisTot, bewaarPersoon, stand

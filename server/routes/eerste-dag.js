@@ -30,8 +30,12 @@ module.exports = function eersteDag(app, ctx) {
   const nee = (res, status, code, fout, extra) => res.status(status).set('X-OW-Tijd', String(klok())).json(Object.assign({ fout, code }, extra));
 
   app.get('/api/eerste-dag', tijd, sessie(ctx), asyncR(async (req, res) => {
+    // eerst de beloningen van Mo voor wat net klaar is (één keer per opdracht, in een opdracht van de server)
+    const beloond = (await require('../lib/opdracht').voer(ctx.db, { accountId: req.account.id, sleutel: null, herkomst: 'server',
+      route: 'eerste-dag/beloon', nu: klok() }, o => ED.beloon(o))).antwoord;
     const st = await ED.stand(ctx.db, req.account.id);
-    res.set('X-OW-Tijd', String(klok())).json(Object.assign(st, { straatnaam: req.account.straatnaam }));
+    res.set('X-OW-Tijd', String(klok())).json(Object.assign(st, { straatnaam: req.account.straatnaam, beloond,
+      tegoed: require('../lib/tegoed').voorBrowser(await require('../lib/tegoed').lees(ctx.db, req.account.id)) }));
   }));
 
   app.get('/api/straatnaam', tijd, sessie(ctx), asyncR(async (req, res) => {

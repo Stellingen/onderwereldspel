@@ -130,7 +130,13 @@
         { id: 'klus1', titel: 'Doe je eerste klus', zin: 'Eerst maar eens kijken of je een praatje kunt maken. Bedel wat bij Centraal.' },
         { id: 'klus3', titel: 'Doe nog twee klussen', zin: 'Niet slecht. Probeer nu ook zakkenrollen of de drogist.', telt: (n, van) => `${n} van ${van} klussen` },
         { id: 'rang1', titel: 'Word Straatschoffie', zin: 'Als Straatschoffie mag je trainen. Dan word je blijvend beter.' },
-        { id: 'train1', titel: 'Start je eerste training', zin: 'Je handen zijn te langzaam. Er zit een sportschool om de hoek.' }
+        { id: 'train1', titel: 'Start je eerste training', zin: 'Je handen zijn te langzaam. Er zit een sportschool om de hoek.' },
+        // A2-9 (server, deel 4; A2-4 mag deze zinnen herschrijven): de onderdelen die daarna opengaan, tot je eerste bezit
+        { id: 'kluis1', titel: 'Zet geld in je kluis', zin: 'Contant geld op zak raak je kwijt als ze je pakken. Koop een kluis bij de bank en leg er wat in.' },
+        { id: 'bank1', titel: 'Zet geld op je spaarrekening', zin: 'Wit geld laat je op de bank werken. Zet wat op je spaarrekening.' },
+        { id: 'familie1', titel: 'Word lid van een familie', zin: 'Alleen kom je niet ver. Kies een familie die bij je past.' },
+        { id: 'casino1', titel: 'Speel een ronde in het casino', zin: 'Kijk eens rond in het casino. Speel één ronde, meer hoeft niet.' },
+        { id: 'zaak1', titel: 'Koop je eerste zaak', zin: 'Nu je eigen zaak. Dan verdien je ook als je er niet bent.' }
       ]
     }
   };

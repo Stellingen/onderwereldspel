@@ -229,9 +229,12 @@
   "mg": {
     "js": [
       "public/klik/src/mg/",
-      "gedeeld/mg/",
-      "public/klik/src/mg/teken/",
-      "public/klik/src/kern/mg-persoon.js"
+      "gedeeld/mg/tabel.js",
+      "gedeeld/mg/persoon-in-spel.js",
+      "gedeeld/mg/proef.js",
+      "public/klik/src/mg/teken/proef.js",
+      "public/klik/src/kern/mg-persoon.js",
+      "public/klik/src/mg/laad/groepen.js"
     ],
     "css": [
       "public/klik/src/css/00-lagen.css",
@@ -239,6 +242,80 @@
     ],
     "na": [
       "persoon"
+    ]
+  },
+  "mg-klus1": {
+    "js": [
+      "gedeeld/mg/grab.js",
+      "gedeeld/mg/sneak.js",
+      "gedeeld/mg/talk.js",
+      "gedeeld/mg/lock.js",
+      "gedeeld/mg/lookout.js",
+      "gedeeld/mg/call.js",
+      "public/klik/src/mg/teken/grab.js",
+      "public/klik/src/mg/teken/sneak.js",
+      "public/klik/src/mg/teken/talk.js",
+      "public/klik/src/mg/teken/lock.js",
+      "public/klik/src/mg/teken/lookout.js",
+      "public/klik/src/mg/teken/call.js"
+    ]
+  },
+  "mg-klus2": {
+    "js": [
+      "gedeeld/mg/hack.js",
+      "gedeeld/mg/saw.js",
+      "gedeeld/mg/heist.js",
+      "gedeeld/mg/wire.js",
+      "gedeeld/mg/deal.js",
+      "gedeeld/mg/sort.js",
+      "public/klik/src/mg/teken/hack.js",
+      "public/klik/src/mg/teken/saw.js",
+      "public/klik/src/mg/teken/heist.js",
+      "public/klik/src/mg/teken/wire.js",
+      "public/klik/src/mg/teken/deal.js",
+      "public/klik/src/mg/teken/sort.js"
+    ]
+  },
+  "mg-klus3": {
+    "js": [
+      "gedeeld/mg/peek.js",
+      "gedeeld/mg/route.js",
+      "gedeeld/mg/follow.js",
+      "gedeeld/mg/safe.js",
+      "gedeeld/mg/check.js",
+      "gedeeld/mg/memory.js",
+      "public/klik/src/mg/teken/peek.js",
+      "public/klik/src/mg/teken/route.js",
+      "public/klik/src/mg/teken/follow.js",
+      "public/klik/src/mg/teken/safe.js",
+      "public/klik/src/mg/teken/check.js",
+      "public/klik/src/mg/teken/memory.js"
+    ]
+  },
+  "mg-actie": {
+    "js": [
+      "gedeeld/mg/rennen.js",
+      "gedeeld/mg/plankgas.js",
+      "gedeeld/mg/carjack.js",
+      "public/klik/src/mg/teken/rennen.js",
+      "public/klik/src/mg/teken/plankgas.js",
+      "public/klik/src/mg/teken/carjack.js"
+    ]
+  },
+  "mg-bajes": {
+    "js": [
+      "gedeeld/mg/ontsnap.js",
+      "gedeeld/mg/bajeswerk.js",
+      "gedeeld/mg/verhoor.js",
+      "gedeeld/mg/oefen.js",
+      "gedeeld/mg/opdracht.js",
+      "gedeeld/mg/slag.js",
+      "public/klik/src/mg/teken/ontsnap.js",
+      "public/klik/src/mg/teken/bajeswerk.js",
+      "public/klik/src/mg/teken/verhoor.js",
+      "public/klik/src/mg/teken/oefen.js",
+      "public/klik/src/mg/teken/opdracht.js",
+      "public/klik/src/mg/teken/slag.js"
     ]
   },
   "casino": {

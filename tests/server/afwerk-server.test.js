@@ -230,3 +230,16 @@ test('6. statusbezit: kopen met wit, idempotent, niet te verkopen, geen vermogen
   assert.ok(rij, JSON.stringify(lijst.json).slice(0, 300));
   assert.equal(rij.waarde, boot.prijs);
 });
+
+test('7. de foutpagina van het spel: stijl met de nonce (binnen de CSP), geen inline script, een knop terug', () => {
+  const { foutPagina } = require('../../server/routes/spel');
+  const h = foutPagina('n0nce', 'Het spel kon niet starten', 'Er zit een fout in een bestand.');
+  assert.match(h, /<style nonce="n0nce">/);
+  assert.ok(!/<script/.test(h), 'geen script');
+  assert.ok(!/style="/.test(h), 'geen stijl in een attribuut');
+  assert.match(h, /<a class="knop" href="\/game">Opnieuw proberen<\/a>/);
+  assert.match(h, /href="\/">Naar de voorpagina/);
+  const g = foutPagina('x', 'Dit account is gesloten', 'Reden: test.', '', { href: '/contact', tekst: 'Contact opnemen' });
+  assert.match(g, /href="\/contact">Contact opnemen/);
+  assert.ok(!foutPagina('"><script>', 'a', 'b').includes('"><script>'), 'de nonce wordt ontsnapt');
+});
