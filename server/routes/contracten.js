@@ -127,7 +127,8 @@ async function ophalen(o, body) {
   if (r[0].opgehaald_op != null) throw new SpelFout(409, 'al_opgehaald', 'Dit heb je al opgehaald.');
   if (r[0].af_op == null) throw new SpelFout(409, 'niet_af', 'Dit contract is nog niet af.');
   const ref = `contract:${week}:${nr}`;
-  const uit = await doelen.geefBeloning(o, D.beloningContract(o.tegoed.rang), 'contract', ref, ref);
+  const rang = await doelen.rangOp(o.c, o.accountId, new Date(r[0].af_op).getTime(), o.tegoed.rang);   // rang van het moment dat het af was
+  const uit = await doelen.geefBeloning(o, D.beloningContract(rang), 'contract', ref, ref);
   await rijen(o.c, 'UPDATE contract SET opgehaald_op = ?, beloning = ? WHERE account_id = ? AND week = ? AND nr = ? AND opgehaald_op IS NULL',
     [new Date(o.nu), JSON.stringify(uit), o.accountId, week, nr]);
   // alle gekozen contracten van die week opgehaald (en dat waren er drie): extra seizoenspunten, één keer

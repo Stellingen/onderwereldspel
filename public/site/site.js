@@ -3,7 +3,8 @@
    1. zet site.css aan (die laadt als media="print", zodat hij het eerste beeld niet ophoudt; geen inline onload, CSP);
    2. ingelogd (cookie ow_in=1, zonder inhoud): de knoppen worden "Verder spelen" en je naam, uit GET /api/ik;
    3. telefoon en tablet: de kop schuift weg als je omlaag scrolt en komt terug als je omhoog scrolt (alleen transform);
-   4. de lagen van het openingsbeeld schuiven langzamer dan de pagina (diepte), niet bij "minder beweging".
+   4. de lagen van het openingsbeeld schuiven langzamer dan de pagina (diepte), niet bij "minder beweging";
+   5. beelden onder de vouw (img[data-src]) laden pas na het load-event, als ze in de buurt komen.
    Geen document.title of metatags: die staan vast in de HTML van de server. Geen unload (bfcache blijft heel). */
 (function () {
   'use strict';
@@ -63,6 +64,22 @@
     addEventListener('scroll', function () { if (!wacht) { wacht = true; requestAnimationFrame(kijk); } }, { passive: true });
     kop.addEventListener('focusin', function () { kop.classList.remove('is-weg'); });
   }
+
+  // ---- beelden onder de vouw (img[data-src], v-tab.js lui): pas na het load-event, zodra ze binnen 800 px komen
+  function laadBeelden() {
+    var lijst = d.querySelectorAll('img[data-src]');
+    function zet(img) {
+      if (img.getAttribute('data-srcset')) img.srcset = img.getAttribute('data-srcset');
+      img.src = img.getAttribute('data-src');
+      img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
+    }
+    if (!('IntersectionObserver' in window)) { lijst.forEach(zet); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); zet(e.target); } });
+    }, { rootMargin: '800px 0px' });
+    lijst.forEach(function (img) { io.observe(img); });
+  }
+  if (d.readyState === 'complete') laadBeelden(); else addEventListener('load', laadBeelden);
 })();
 
 /* ---- M5-03: formulieren voor toegang en Mijn account. Alles werkt ook zonder dit blok (de server controleert en toont de

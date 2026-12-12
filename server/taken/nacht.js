@@ -3,7 +3,7 @@
 //
 // Draait elke 5 minuten en neemt de spelers die voor de huidige speldag nog geen rij in `nacht_dag` hebben. Per speler,
 // in één opdracht (tegoed vergrendeld, herkomst 'server'):
-//   1  witwasrondes die klaar zijn uitbetalen (routes/witwas.js afronden)
+//   1  witwasrondes die klaar zijn uitbetalen (routes/witwas.js afronden); daarna de bank bij (routes/bank.js bijwerken)
 //   2  woning: huur voor vandaag van de bank (lukt dat niet: achterstand +1, na 3 dagen uitgezet naar Onder de brug),
 //      of bij een koopwoning 0,05% eigenaarslasten
 //   3  stalling van auto's: 0,05% van de waarde per dag
@@ -19,6 +19,8 @@ const TIJD = require('../../gedeeld/tijd');
 const WONINGEN = require('../../gedeeld/data/woningen');
 const AUTOS = require('../../gedeeld/data/autos');
 const witwas = require('../routes/witwas');
+const bank = require('../routes/bank');
+const tegoed = require('../lib/tegoed');
 const { rijen } = require('../lib/boek');
 
 const STUK = 500;
@@ -38,6 +40,12 @@ async function eenSpeler(o, dag) {
   const al = await rijen(o.c, 'SELECT 1 AS er FROM nacht_dag WHERE account_id = ? AND dag = ? FOR UPDATE', [id, dag]);
   if (al.length) return null;
   const detail = { witwas: (await witwas.afronden(o)).length };
+  // de bank bij: spaarrente, deposito's, rente en achterstand van leningen, de knokploeg. Ook voor wie de bank niet opent
+  // (misbruikronde 12 dec: wie de bank nooit meer opende, hield een schuld buiten bereik).
+  o.tegoed = await tegoed.slot(o.c, id, o.nu);
+  const bk = await bank.bijwerken(o);
+  if (bk.gebeurd.length) detail.bank = bk.gebeurd.map(g => g.wat);
+  o.tegoed = await tegoed.slot(o.c, id, o.nu);
   o.tegoed.bank = (await rijen(o.c, 'SELECT bank FROM tegoed WHERE account_id = ?', [id])).map(r => Number(r.bank))[0];
   let lasten = 0;
 

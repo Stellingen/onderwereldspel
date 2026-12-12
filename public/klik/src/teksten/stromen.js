@@ -51,7 +51,7 @@
     belasting: 'Vermogensbelasting',
     belastingSub: (verm, vrij) => `Over ${verm}, vrij tot ${vrij}`,
     lening: soort => (soort === 'woeker' ? 'Rente aan de woekeraar' : 'Rente op je lening'),
-    leningSub: (open) => `Nog ${open} open, aflossen voor`,
+    leningSub: (open) => `Nog ${open} open, aflossen binnen`,
 
     // wanneer
     over: 'over',
@@ -93,6 +93,7 @@
       lidbeloning: 'Beloning voor leden', code: 'Code', missie: 'Missie', familie_in: 'Van je familie', familie_uit: 'Aan je familie'
     },
     boekOverig: 'Boeking',
+    boekOverdracht: 'Overdrachtsbelasting',
 
     inKas: 'in de kas',
     perDagKort: 'per dag',

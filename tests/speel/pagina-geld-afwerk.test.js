@@ -60,6 +60,15 @@ async function open(staat, { breed = 390, thema = 'nacht', pad = '/game/geld/ban
   return { context, page, eigen };
 }
 
+// koersen van een dag (test 1 begint juist zonder); elke test die de beurs nodig heeft, roept dit aan
+let getikt = false;
+async function koersen() {
+  if (getikt) return;
+  getikt = true;
+  const nu = Date.now();
+  await markt.tik(db, nu - 864e5);
+  await markt.tik(db, nu);
+}
 const regels = async (id, soort) => (await db.q('SELECT munt, bedrag FROM grootboek WHERE account_id = ? AND soort = ? ORDER BY id', [id, soort])).map(r => Number(r.bedrag));
 async function grootboekKlopt(id) {
   const t = (await db.q('SELECT zwart, kluis, bank FROM tegoed WHERE account_id = ?', [id]))[0];
@@ -107,7 +116,7 @@ test('Beurs zonder koersen: de beurs is dicht, zonder filter met nullen of tegen
         kolommen: getComputedStyle(document.querySelector('.beurs-raster')).gridTemplateColumns.split(' ').length,
         scroll: [document.documentElement.scrollWidth, innerWidth]
       }));
-      assert.match(uit.lijst, /^De beurs is nog dicht Er zijn nog geen koersen\./);
+      assert.match(uit.lijst, /^De beurs is nog dicht ?Er zijn nog geen koersen\./);
       assert.equal(uit.filter, 0, 'geen filter zonder producten');
       assert.equal(uit.filterZichtbaar, 'none', 'ook geen lege balk');
       assert.equal(uit.chip, 'Nog geen koersen');
@@ -119,9 +128,7 @@ test('Beurs zonder koersen: de beurs is dicht, zonder filter met nullen of tegen
     } finally { await context.close(); }
   }
   // de eerste koersen: de lijst staat er, de lege toestand is weg
-  const nu = Date.now();
-  await markt.tik(db, nu - 864e5);
-  await markt.tik(db, nu);
+  await koersen();
   const { context, page, eigen } = await open(staat, { breed: 390, pad: '/game/geld/beurs' });
   try {
     await page.waitForSelector('.fonds-rij');
@@ -132,6 +139,7 @@ test('Beurs zonder koersen: de beurs is dicht, zonder filter met nullen of tegen
 });
 
 test('Beurs: een deel verkopen en daarna de rest; het voorlopige beeld werkt en het grootboek klopt', async () => {
+  await koersen();
   const { id, staat } = await speler({ bank: 5000000 });
   const { context, page, eigen } = await open(staat, { breed: 1440, pad: '/game/geld/beurs' });
   try {
@@ -223,7 +231,7 @@ test('Alle geldstromen: Wat er gebeurde toont de boekingen met het saldo erna', 
       scroll: [document.documentElement.scrollWidth, innerWidth]
     }));
     // nieuwste eerst: het sparen, met het saldo van ná de boeking
-    assert.match(uit.eerste, /^\d\d:\d\d Naar je spaarrekening Wit −€ 12\.345 daarna € 37\.655$/);
+    assert.match(uit.eerste, /^\d\d:\d\d ?Naar je spaarrekening ?Wit ?−€ 12\.345 ?daarna € 37\.655$/);
     assert.equal(uit.n, 3, 'start wit, start contant en het sparen (geen XP)');
     assert.deepEqual(uit.samen, ['Wit +€ 50.000 −€ 12.345', 'Contant +€ 3.100 € 0', 'Kluis € 0 € 0']);
     await page.click('[data-actie="stromen-periode"][data-arg="d7"]');

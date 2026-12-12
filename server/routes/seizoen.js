@@ -55,7 +55,11 @@ async function ophalen(o, body) {
   const st = await stand(o.c, o.accountId, nr);
   if (st.opgehaald.includes(t)) throw new SpelFout(409, 'al_opgehaald', 'Dit heb je al opgehaald.');
   if (t > st.treden) throw new SpelFout(409, 'niet_af', 'Deze trede heb je nog niet.');
-  const b = D.trede(t, o.tegoed.rang);
+  // de rang van het moment dat de punten de trede haalden (misbruikronde 12 dec: niet die van het ophalen)
+  const pr = await rijen(o.c, 'SELECT punten, t FROM seizoen_punt WHERE account_id = ? AND seizoen = ? ORDER BY t, bron', [o.accountId, nr]);
+  let som = 0, gehaald = o.nu;
+  for (const x of pr) { som += Number(x.punten); if (som >= t * D.G.TREDE_PUNTEN) { gehaald = new Date(x.t).getTime(); break; } }
+  const b = D.trede(t, await doelen.rangOp(o.c, o.accountId, gehaald, o.tegoed.rang));
   const uit = await doelen.geefBeloning(o, { geld: b.geld }, 'seizoen', `seizoen:${nr}:${t}`, null);
   const r = await rijen(o.c, 'INSERT IGNORE INTO seizoen_trede (account_id, seizoen, trede, opgehaald_op, beloning) VALUES (?, ?, ?, ?, ?)',
     [o.accountId, nr, t, new Date(o.nu), JSON.stringify({ soort: b.soort, geld: uit.geld })]);

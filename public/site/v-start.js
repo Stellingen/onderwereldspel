@@ -37,7 +37,7 @@ module.exports = function start(h) {
     const beeld = V.beeldUrl(`tab-${t.tab}.svg`);
     const scherm = SCHERM[t.tab] ? V.telefoon(h, SCHERM[t.tab][0], null, 'band__telefoon', { alt: SCHERM[t.tab][1] }) : '';
     return `<section class="band tab--${t.tab}${i % 2 ? ' band--om' : ''}" aria-labelledby="band-${t.tab}">` +
-      (beeld ? `<img class="band__beeld" src="${h.esc(beeld)}" width="1600" height="686" alt="" loading="lazy" decoding="async">` : '') +
+      (beeld ? V.lui(h, { src: beeld, cls: 'band__beeld', width: 1600, height: 686 }) : '') +
       `<div class="muur band__muur"><div class="band__tekst"><p class="band__label">${h.icoon(t.tab)}</p>` +
       `<h2 id="band-${t.tab}"><a href="${tab.pad}">${h.esc(t.kop)}${V.ico('i-pijl-r', 'band__pijl')}</a></h2>` +
       `<p>${h.html(t.tekst)}</p></div>${scherm}</div></section>`;

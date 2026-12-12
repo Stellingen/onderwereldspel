@@ -338,12 +338,14 @@
 .telefoons--drie{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3)}
 .telefoons--een{grid-template-columns:minmax(0,240px);justify-content:center}
 .telefoon{margin:0}
-.telefoon__kader{position:relative;padding:6px;border-radius:30px;background:var(--bg-diep);
+.telefoon__kader{position:relative;--kp:6px;padding:var(--kp);border-radius:30px;background:var(--bg-diep);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tekst) 18%,transparent),0 24px 60px -20px color-mix(in oklab,var(--tabkleur,var(--messing)) 45%,transparent)}
 .telefoon__kader img{display:block;width:100%;height:auto;aspect-ratio:360 / 779;border-radius:24px;background:var(--vlak)}
+img[data-src]{color:transparent}
+.telefoon__kader .lui-nojs{position:absolute;top:var(--kp);left:var(--kp);width:calc(100% - 2 * var(--kp))}
 .telefoon figcaption{margin-top:var(--s-3);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .telefoon figcaption strong{color:var(--tekst)}
-@media (width < 640px){.telefoons--drie{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}.telefoons--drie .telefoon__kader{padding:3px;border-radius:18px}
+@media (width < 640px){.telefoons--drie{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}.telefoons--drie .telefoon__kader{--kp:3px;border-radius:18px}
   .telefoons--drie .telefoon__kader img{border-radius:15px}.telefoons--drie figcaption{font-size:var(--t-xs);line-height:var(--l-xs)}}
 @media (width >= 1024px){
   .telefoons{grid-template-columns:repeat(2,280px);justify-content:start;gap:var(--s-10)}
@@ -389,7 +391,7 @@
 .band__pijl{width:28px;height:28px;color:var(--tab-c)}
 .band p{font-size:var(--t-l);line-height:var(--l-l);color:var(--tekst)}
 .band__telefoon{flex-shrink:0;width:118px}
-.band__telefoon .telefoon__kader{padding:3px;border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tekst) 18%,transparent),0 20px 50px -18px color-mix(in oklab,var(--tab-c) 60%,transparent)}
+.band__telefoon .telefoon__kader{--kp:3px;border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tekst) 18%,transparent),0 20px 50px -18px color-mix(in oklab,var(--tab-c) 60%,transparent)}
 .band__telefoon img{border-radius:15px}
 @media (width < 1024px){.band::before{background:linear-gradient(180deg,var(--bg) 0,transparent 14%,transparent 86%,var(--bg) 100%),
   linear-gradient(90deg,color-mix(in oklab,var(--bg) 82%,transparent) 0,color-mix(in oklab,var(--bg) 45%,transparent) 55%,transparent 100%)}}

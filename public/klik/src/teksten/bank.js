@@ -49,6 +49,7 @@
     spaarRenteBedrag: function (b) { return 'ongeveer ' + b; },
     spaarPlafond: function (b) { return 'Rente tot ' + b; },
     spaarBoven: 'Boven het plafond krijg je geen rente meer.',
+    spaarMorgen: 'Rente krijg je over je laagste saldo van de dag. Wat je vandaag spaart, telt vanaf morgen mee.',
     spaarLeeg: 'Zet geld opzij dat je even niet nodig hebt. Morgen om 05:00 krijg je er rente over.',
     storten: 'Storten',
     opnemen: 'Terug naar betaalrekening',

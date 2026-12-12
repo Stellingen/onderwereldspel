@@ -228,7 +228,10 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     }
     await db.query("DELETE FROM wacht WHERE account_id = ? AND sleutel = 'auto:stelen'", [acc.id]);
     await db.query('UPDATE justitie SET cel_tot = NULL WHERE account_id = ?', [acc.id]);
-    // de cel (bij "Gepakt!") en de wachttijd staan ook in de browser: opnieuw laden, zodat de pagina de database volgt
+    // de cel (bij "Gepakt!") en de wachttijd staan ook in de browser: opnieuw laden, zodat de pagina de database volgt.
+    // Eerst de stand bewaren (de schil bewaart bijvoorbeeld een gesloten wijzer): herladen midden in een bewaarbeurt geeft
+    // een 409 van /api/spel/bewaar die niets met deze pagina te maken heeft.
+    await page.evaluate(() => OW.bewaar.nu());
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('#auto-t-stelen');
     await page.click('#auto-t-stelen');

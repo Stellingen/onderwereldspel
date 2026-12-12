@@ -244,12 +244,14 @@ module.exports = function auth(app, ctx) {
   app.use(CSRF.maakCsrf(config));
 
   // Rem op de hele API (02 §8.4 "Overige API: 300 per minuut per account"): per spelsessie (het cookie; bij twee sessies
-  // telt elke apart, daarom ook ruim per adres: een school achter één adres moet kunnen spelen). Webhooks van de betaaldienst niet. In de tests × 100.
+  // telt elke apart, daarom ook ruim per adres: een school achter één adres moet kunnen spelen). Webhooks van de betaaldienst
+  // en het casino (eigen remmen) niet. In de tests × 100.
   // (misbruikronde 12 dec: er was geen algemene rem, alleen losse op inloggen, registreren, codes, markt en contact)
   const apiSessie = REM.maakTeller({ max: 300 * (config.test ? 100 : 1), ms: 60e3 });
   const apiAdres = REM.maakTeller({ max: 3000 * (config.test ? 100 : 1), ms: 60e3 });
   app.use('/api/', (req, res, next) => {
-    if (req.path.startsWith('/betaal/webhook/')) return next();
+    // het casino heeft zijn eigen, strengere remmen per seconde (routes/casino.js: ronde 4 per s, actie 10 per s)
+    if (req.path.startsWith('/betaal/webhook/') || req.path.startsWith('/casino/')) return next();
     const token = S.leesCookieToken(req, 'spel', config);
     const a = token ? apiSessie.raak(crypto.createHash('sha256').update(String(token)).digest('base64url')) : { ok: true, wacht: 0 };
     const b = apiAdres.raak(String(req.owIp || (req.socket && req.socket.remoteAddress) || '?'));

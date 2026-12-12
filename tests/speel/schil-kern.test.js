@@ -6,6 +6,7 @@
 //  4. een klik op de proefknop reageert binnen 100 ms zichtbaar, met de processor 4 × vertraagd (het getal staat in de uitvoer);
 //  5. de stand wordt alleen opgeslagen na een wijziging (niet bij stilstand, niet na een klik zonder wijziging, niet als
 //     de wijziging weer teruggedraaid is).
+//  6. twee keer snel herladen na een wijziging verliest niets; een tweede tabblad geeft het eerste de balk, ook na een storing.
 // Eén Chromium, één account met personage (via de API registreren en POST /api/persoon); de proefpagina staat op /game/proef.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -238,5 +239,57 @@ test('de stand wordt alleen opgeslagen na een wijziging', async () => {
     await page.waitForTimeout(2500);
     assert.equal(bewaarVerzoeken(verzoeken), voor, 'opstarten slaat niet op');
     assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+// afwerkronde 2: twee keer snel herladen na een wijziging. Het keepalive-verzoek van de oude pagina kan na de HTML van de
+// nieuwe aankomen; de nieuwe pagina bouwt dan voort op een rev die net achterloopt. De wijziging mag niet verloren gaan.
+test('herladen vlak na een wijziging, twee keer achter elkaar: de wijziging blijft', async () => {
+  const ctx = await browser.newContext();
+  const r = await ctx.request.post(URL + '/api/registreer', {
+    headers: { Origin: URL, 'X-OW': '1' },
+    data: { naam: `Herlaad_${crypto.randomBytes(4).toString('hex')}`, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
+  });
+  assert.equal(r.status(), 201);
+  await persoonHulp.geefPersoon(ctx.request, URL);
+  const page = await ctx.newPage();
+  const fouten = [];
+  page.on('pageerror', e => fouten.push(e.message));
+  try {
+    await page.goto(URL + '/game/proef', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.OW && OW.gestart === true);
+    // de eerste keer herladen bewaart S.ui.laatste (keepalive)
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.OW && OW.gestart === true);
+    await page.getByLabel('Lichtere weergave').click();
+    await page.waitForTimeout(300);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.OW && OW.gestart === true);
+    await page.waitForTimeout(2500);
+    assert.equal(await page.evaluate(() => S.inst.zuinig), true, 'de wijziging is er na herladen');
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.OW && OW.gestart === true);
+    assert.equal(await page.evaluate(() => S.inst.zuinig), true, 'en staat op de server');
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('een tweede tabblad: het eerste krijgt de balk, en een korte storing in de verbinding haalt hem niet weg', async () => {
+  const context = await browser.newContext({ storageState: staat, viewport: { width: 390, height: 844 } });
+  try {
+    const balk = p => p.evaluate(() => { const e = document.getElementById('balk'); return e && !e.hidden ? e.textContent.trim() : null; });
+    const a = await context.newPage();
+    await a.goto(URL + '/game/proef', { waitUntil: 'networkidle' });
+    await a.waitForFunction(() => window.OW && OW.gestart === true);
+    const b = await context.newPage();
+    await b.goto(URL + '/game/proef', { waitUntil: 'networkidle' });
+    await b.waitForFunction(() => window.OW && OW.gestart === true);
+    await a.waitForFunction(() => !document.getElementById('balk').hidden);
+    assert.match(await balk(a), /^Je speelt op een ander apparaat verder\.Hier verder spelen$/);
+    assert.equal(await balk(b), null);
+    await a.evaluate(() => window.dispatchEvent(new Event('offline')));
+    assert.match(await balk(a), /^Geen verbinding/);
+    await a.evaluate(() => window.dispatchEvent(new Event('online')));
+    assert.match(await balk(a), /^Je speelt op een ander apparaat verder/, 'de balk komt terug na de storing');
   } finally { await context.close(); }
 });

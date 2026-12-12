@@ -402,12 +402,17 @@
       p.tekst('start-kluis', () => geld(+t().kluis || 0));
       p.tekst('start-bank', () => geld(+t().bank || 0));
 
-      // beelden: één keer tekenen, opnieuw alleen als het dagdeel verandert
+      // beelden: één keer tekenen, opnieuw alleen als het dagdeel verandert. Pas na het eerste beeld van de pagina: de kleuren
+      // van de lucht komen uit getComputedStyle, en dat midden in het opbouwen dwingt een volledige stijlberekening af
+      // (bij een koude start op een trage telefoon ±150 ms vóór je iets ziet). Tot dan staat de donkere achtergrond er.
       const straat = root.querySelector('.straatbeeld__beeld');
       const stad = root.querySelector('.stad-kaart__beeld canvas');
+      const naBeeld = fn => w.requestAnimationFrame(() => setTimeout(fn, 0));
       p.vak('start-beeld', () => document.documentElement.getAttribute('data-dagdeel') || '', () => {
-        tekenStraat(straat, { zaad: 7 });
-        tekenStraat(stad, { zaad: 31 });
+        naBeeld(() => {
+          if (straat.isConnected) tekenStraat(straat, { zaad: 7 });
+          if (stad.isConnected) tekenStraat(stad, { zaad: 31 });
+        });
         return '';
       });
       const pop = root.querySelector('.straatbeeld__pop');

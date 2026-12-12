@@ -185,6 +185,16 @@ async function xpBuiten(c, accountId, rang, xp, nu) {
  * Beloning boeken binnen een opdracht: geld (begrensd door het plafond), XP (daggrens), seizoenspunten (eenmalig per bron).
  * bel = {geld, xp, punten}; soort = 'dagdoel' | 'contract' | 'seizoen'. Geeft wat er echt geboekt is.
  */
+// De rang op tijdstip t: uit het saldo XP van de laatste boeking tot en met t (het grootboek is de geschiedenis). Een
+// beloning betaalt uit op de rang van het moment dat hij gehaald werd, niet van het ophalen: wie ophalen uitstelt tot een
+// hogere rang, krijgt niet meer (misbruikronde 12 dec). Nooit hoger dan de rang nu.
+async function rangOp(c, accountId, t, nu) {
+  const r = await rijen(c, `SELECT saldo_na FROM grootboek WHERE account_id = ? AND munt = 'xp' AND t <= ? ORDER BY t DESC, id DESC LIMIT 1`,
+    [accountId, new Date(t)]);
+  const toen = r.length ? RANG.stand(Number(r[0].saldo_na)).rang : 0;
+  return nu == null ? toen : Math.min(toen, nu);
+}
+
 async function geefBeloning(o, bel, soort, ref, bron) {
   const rang = o.tegoed.rang;
   const uit = { geld: 0, xp: 0, punten: 0 };
@@ -414,7 +424,7 @@ async function ophalen(o, body) {
   if (r[0].opgehaald_op != null) throw new SpelFout(409, 'al_opgehaald', 'Dit heb je al opgehaald.');
   if (r[0].af_op == null) throw new SpelFout(409, 'niet_af', 'Dit doel is nog niet gehaald.');
   const ref = `doel:${dag}:${vak}`;
-  const uit = await geefBeloning(o, D.beloningDoel(o.tegoed.rang), 'dagdoel', ref, ref);
+  const uit = await geefBeloning(o, D.beloningDoel(await rangOp(o.c, o.accountId, ms(r[0].af_op), o.tegoed.rang)), 'dagdoel', ref, ref);
   await rijen(o.c, 'UPDATE doel SET opgehaald_op = ?, beloning = ? WHERE account_id = ? AND dag = ? AND vak = ? AND opgehaald_op IS NULL',
     [new Date(o.nu), JSON.stringify(uit), o.accountId, dag, vak]);
   // alle drie van die dag binnen: de bonus, één keer
@@ -422,7 +432,8 @@ async function ophalen(o, body) {
   const alle = await rijen(o.c, 'SELECT COUNT(*) AS n, SUM(opgehaald_op IS NOT NULL) AS op FROM doel WHERE account_id = ? AND dag = ?', [o.accountId, dag]);
   const dd = await rijen(o.c, 'SELECT bonus_op FROM doel_dag WHERE account_id = ? AND dag = ? FOR UPDATE', [o.accountId, dag]);
   if (Number(alle[0].n) === D.G.DOELEN_PER_DAG && Number(alle[0].op) === D.G.DOELEN_PER_DAG && dd.length && dd[0].bonus_op == null) {
-    bonus = await geefBeloning(o, D.beloningAlle(o.tegoed.rang), 'dagdoel', 'alle:' + dag, 'alle:' + dag);
+    const laatst = await rijen(o.c, 'SELECT MAX(af_op) AS t FROM doel WHERE account_id = ? AND dag = ?', [o.accountId, dag]);
+    bonus = await geefBeloning(o, D.beloningAlle(await rangOp(o.c, o.accountId, ms(laatst[0].t), o.tegoed.rang)), 'dagdoel', 'alle:' + dag, 'alle:' + dag);
     await rijen(o.c, 'UPDATE doel_dag SET bonus_op = ? WHERE account_id = ? AND dag = ?', [new Date(o.nu), o.accountId, dag]);
   }
   return Object.assign({ opgehaald: { dag, vak, beloning: uit }, bonus }, await overzicht(o, b), { tegoed: tegoed.voorBrowser(o.tegoed) });
@@ -554,5 +565,5 @@ function doelen(app, ctx) {
 module.exports = doelen;
 Object.assign(module.exports, {
   METERS, meet, feiten, stand, ruimte, xpBuiten, geefBeloning, geefPunten, boostVerreken, boostStand, bijwerken,
-  spelerVan, tierVan, maakRouter, dagStart, leesJson, euro, XP_BUITEN, GELD_SOORTEN
+  spelerVan, tierVan, rangOp, maakRouter, dagStart, leesJson, euro, XP_BUITEN, GELD_SOORTEN
 });

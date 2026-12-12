@@ -157,3 +157,22 @@ graag Bijkomen eerst of een anker; minigame-uitslag toont "+€ 35,92" en het kl
 - `css/20-schil/hud.css`: de tussenmaten 400, 600, 1280 en 1600 px zijn containerqueries op `.hud` (`container: hud`); alleen
   640/1024/1440 blijven @media. De regels voor `.wijzer--doel` staan nu in `40-schermen/start.css` (laag schermen).
 - `paginas/straat-klussen.js`: de 2 s rust tussen twee klussen met `performance.now()` (geen `Date.now()` buiten kern/klok.js).
+
+## 12 dec avond, A2-4 (integrator, kern en schil): afspraken uit afwerkronde 2
+- **Een vaste duur in woorden: `OW.tijd.duurWoorden(ms, {grof})`** (`gedeeld/tijd.js`, ook in Node). Voor een duur in een zin of
+  op een knop: `'7 min'`, `'1 uur 10 min'`, `'2 dagen 4 uur'`; hele minuten, nooit minder dan `'1 min'` (0 of minder: `'0 min'`).
+  `{grof: true}` geeft alleen de grootste eenheid, afgerond (`'45 min'`, `'3 uur'`, `'2 dagen'`), voor "hoe lang geleden".
+  `OW.tijd.duur(ms)` (`'4:05'`) blijft voor een afteller die loopt. **A2-1, A2-2 en A2-3 stappen zelf over**: `geld-witwassen.js`
+  `duurTekst(s)` wordt `OW.tijd.duurWoorden(s * 1000)`; `geld-beurs.js` `sinds(t)` wordt `OW.tijd.duurWoorden(OW.nu() - t, {grof: true})`;
+  `jij-trainen.js` `duurKort(s)` wordt `OW.tijd.duurWoorden(s * 1000)`. Gooi daarna je eigen functie weg.
+- **`--hud-h` is nu de echte hoogte van de HUD die bovenin blijft staan**, op elke breedte: telefoon rij plus doelstrook (105 px),
+  computer twee regels (117 px) tot de vakken en het doel naast elkaar passen (container 1040 px, scherm vanaf ±1284 px), daarna
+  één regel (69 px); 0 als de HUD meescrolt op een laag scherm. `ui/schil.js` meet hem en zet hem op `<html>`; `02-tokens.css` heeft
+  de waarden tot de meting. Plakkende kolommen gebruiken gewoon `inset-block-start: calc(var(--hud-h) + …)`; tel de doelstrook niet
+  meer zelf op. De hoogte van de rij zelf heet `--hud-rij` (60 px). In de minigame-overlay is `--hud-h` de rij (zie minigames).
+- **`.stat__getal`** heeft in de component gewone cijfers; tabelcijfers alleen op `.is-telt` (de teller loopt). De regel in
+  `kopbeeld.css` (`.stat__getal:not(.is-telt)`) en de losse `font-variant-numeric:normal` in geld.css en beurs.css mogen weg.
+- **Naar de stad**: zolang `STAD_OPENT` niet voorbij is staat in de zijbalk de datum ("25 dec") bij Naar de stad en op Start
+  "De Pixelstad" met de chip "In aanbouw"; de VIP-chip pas als de stad open is.
+- **Geluid**: een geluid dat gevraagd wordt in de aanraking die het geluid vrijgeeft (de eerste klik na het laden), klinkt nu ook:
+  het wacht tot de context draait (hooguit 400 ms). Niets te doen voor pagina's.

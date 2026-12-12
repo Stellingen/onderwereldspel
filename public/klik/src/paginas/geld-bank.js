@@ -390,7 +390,7 @@
       </div>
       <div class="meter__rij"><span>${t.spaarPlafond(euro(s.plafond))}</span><b>${pct(vol, 0)}</b></div>
       <span class="meter meter--geld" aria-hidden="true"><i style="--w:${vol.toFixed(3)}"></i></span>
-      ${s.saldo > s.plafond ? h`<p class="kleur-2 klein">${t.spaarBoven}</p>` : s.saldo === 0 ? h`<p class="kleur-2 klein">${t.spaarLeeg}</p>` : ''}
+      ${s.saldo > s.plafond ? h`<p class="kleur-2 klein">${t.spaarBoven}</p>` : s.saldo === 0 ? h`<p class="kleur-2 klein">${t.spaarLeeg}</p>` : rente <= 0 ? h`<p class="kleur-2 klein">${t.spaarMorgen}</p>` : ''}
       <div class="knoppen knoppen--vol">
         <button type="button" class="knop knop--geld" data-actie="bank-stort">${ico('pijl-op', 'ico ico--s')}${t.storten}</button>
         <button type="button" class="knop" data-actie="bank-haal"${s.saldo > 0 ? '' : OW.ruw(' aria-disabled="true"')}>${ico('pijl-neer', 'ico ico--s')}${t.opnemenKort}</button>

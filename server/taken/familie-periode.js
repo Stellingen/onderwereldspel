@@ -88,7 +88,9 @@ async function sluit(ctx, nr, nu) {
       const open = await rijen(c, `SELECT COALESCE(SUM(bedrag), 0) AS s FROM fam_beloning WHERE familie_id = ? AND soort = 'kas' AND betaald_op IS NULL`, [f.id]);
       const vrij = getal(f.kas) - getal(open[0].s);
       if (vrij <= 0) continue;
-      const top = await rijen(c, `SELECT account_id, eer FROM familie_lid WHERE familie_id = ? AND eer > 0 ORDER BY eer DESC, account_id LIMIT ?`, [f.id, F.KAS_TOP]);
+      // alleen actieve accounts: een verbannen of verwijderd account deelt niet mee (misbruikronde 12 dec)
+      const top = await rijen(c, `SELECT l.account_id, l.eer FROM familie_lid l JOIN accounts a ON a.id = l.account_id
+        WHERE l.familie_id = ? AND l.eer > 0 AND a.status = 'actief' ORDER BY l.eer DESC, l.account_id LIMIT ?`, [f.id, F.KAS_TOP]);
       for (const d of FAM.kasVerdeling(vrij, top.map(x => ({ id: Number(x.account_id), eer: getal(x.eer) })))) {
         await rijen(c, `INSERT IGNORE INTO fam_beloning (periode, account_id, soort, familie_id, bedrag, gemaakt_op) VALUES (?, ?, 'kas', ?, ?, ?)`,
           [nr, d.id, f.id, d.bedrag, new Date(nu)]);

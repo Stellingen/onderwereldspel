@@ -103,22 +103,30 @@
   function strepen(g, ph) {
     const D = 2.2, lang = 0.9;
     g.fillStyle = 'rgba(214,222,230,0.55)';
+    g.beginPath();                                    // alle strepen in één pad (ze overlappen niet)
     for (const zij of [-BAAN / 2, BAAN / 2]) {
       for (let k = 0; k < 18; k++) {
         const z0 = ZMIN + ((k * D - ph) % (18 * D) + 18 * D) % (18 * D);
         const z1 = z0 + lang;
         if (z0 > 24) continue;
         const b0 = 5 / z0, b1 = 5 / z1;
-        g.beginPath();
         g.moveTo(xOp(zij, z0) - b0, yOp(z0)); g.lineTo(xOp(zij, z0) + b0, yOp(z0));
-        g.lineTo(xOp(zij, z1) + b1, yOp(z1)); g.lineTo(xOp(zij, z1) - b1, yOp(z1)); g.closePath(); g.fill();
+        g.lineTo(xOp(zij, z1) + b1, yOp(z1)); g.lineTo(xOp(zij, z1) - b1, yOp(z1)); g.closePath();
       }
     }
+    g.fill();
   }
   // de panden links en rechts schuiven mee: per pand een vlak in perspectief, een plint met een verlichte etalage en ramen
   const PAND = 1.6;
   const PAND_KL = [['#3A2522', '#2A1A18'], ['#283543', '#1B2530'], ['#3C3124', '#2A2219'], ['#24302B', '#18201D'], ['#382726', '#261A1A']];
+  // Per beeld veranderen alle panden (ze schuiven mee), maar panden overlappen elkaar niet: ze staan naast elkaar langs de
+  // gevellijn. Daarom gaan alle vlakken van één kleur in één pad en wordt elke kleur één keer gevuld (± 15 vullingen per beeld
+  // in plaats van ± 500). Het beeld blijft hetzelfde: gevels eerst, dan daklijsten en naden, etalages en ramen erbovenop.
+  const RAAM_KL = ['#FFD98F', '#F4B85A', '#0F171E'];
   function panden(g, ph) {
+    const gevel = PAND_KL.map(() => new Path2D()), dak = PAND_KL.map(() => new Path2D());
+    const etalage = [new Path2D(), new Path2D()], raam = RAAM_KL.map(() => new Path2D());
+    const vlak = (p, x1, y1, x2, y2, x3, y3, x4, y4) => { p.moveTo(x1, y1); p.lineTo(x2, y2); p.lineTo(x3, y3); p.lineTo(x4, y4); p.closePath(); };
     for (const kant of [-1, 1]) {
       const n = 22, rest = ((ph % PAND) + PAND) % PAND, basis = Math.floor(ph / PAND);
       for (let k = n - 1; k >= 0; k--) {
@@ -127,19 +135,16 @@
         const z0 = Math.max(za, 0.35), idx = basis + k + (kant > 0 ? 7 : 0), h = (idx * 2654435761) >>> 0;
         const hoog = GEVEL_H * (0.72 + ((h >>> 4) & 15) / 52);
         const xa = xOp(kant * STOEP, z0), xb = xOp(kant * STOEP, zb), ya = yOp(z0), yb = yOp(zb);
-        const kl = PAND_KL[h % PAND_KL.length];
-        g.fillStyle = kl[0];
-        g.beginPath(); g.moveTo(xa, ya); g.lineTo(xa, ya - hoog / z0); g.lineTo(xb, yb - hoog / zb); g.lineTo(xb, yb); g.closePath(); g.fill();
+        const kl = h % PAND_KL.length;
+        vlak(gevel[kl], xa, ya, xa, ya - hoog / z0, xb, yb - hoog / zb, xb, yb);
         // daklijst en de naad met het volgende pand
-        g.fillStyle = kl[1];
-        g.beginPath(); g.moveTo(xa, ya - hoog / z0); g.lineTo(xb, yb - hoog / zb); g.lineTo(xb, yb - hoog / zb + 10 / zb); g.lineTo(xa, ya - hoog / z0 + 10 / z0); g.closePath(); g.fill();
-        g.fillRect(Math.min(xa, xb) - 0.5, ya - hoog / z0, Math.max(1, 2 / z0), hoog / z0);
+        vlak(dak[kl], xa, ya - hoog / z0, xb, yb - hoog / zb, xb, yb - hoog / zb + 10 / zb, xa, ya - hoog / z0 + 10 / z0);
+        dak[kl].rect(Math.min(xa, xb) - 0.5, ya - hoog / z0, Math.max(1, 2 / z0), hoog / z0);
         // etalage op de begane grond
         const ea = 0.15, eb = 0.85, etal = ((h >>> 9) & 3) !== 0;
         const ex0 = xa + (xb - xa) * ea, ex1 = xa + (xb - xa) * eb, ey0 = ya + (yb - ya) * ea, ey1 = ya + (yb - ya) * eb;
-        g.fillStyle = etal ? '#E8A34E' : '#0E151B';
-        g.beginPath(); g.moveTo(ex0, ey0 - 20 / (z0 + (zb - z0) * ea)); g.lineTo(ex1, ey1 - 20 / (z0 + (zb - z0) * eb));
-        g.lineTo(ex1, ey1 - 100 / (z0 + (zb - z0) * eb)); g.lineTo(ex0, ey0 - 100 / (z0 + (zb - z0) * ea)); g.closePath(); g.fill();
+        const za2 = z0 + (zb - z0) * ea, zb2 = z0 + (zb - z0) * eb;
+        vlak(etalage[etal ? 0 : 1], ex0, ey0 - 20 / za2, ex1, ey1 - 20 / zb2, ex1, ey1 - 100 / zb2, ex0, ey0 - 100 / za2);
         // ramen: rijen boven elkaar, twee per pand
         for (let r = 0; r < 4; r++) {
           const hoogte = 170 + r * 92;
@@ -147,28 +152,36 @@
           for (const f of [0.22, 0.62]) {
             const z = z0 + (zb - z0) * f, z2 = z0 + (zb - z0) * (f + 0.2);
             const aan = ((h >>> (r * 2 + (f > 0.5 ? 1 : 0) + 11)) & 7) < 3;
-            g.fillStyle = aan ? (r % 2 ? '#F4B85A' : '#FFD98F') : '#0F171E';
             const x1 = xOp(kant * STOEP, z), x2 = xOp(kant * STOEP, z2);
-            g.beginPath(); g.moveTo(x1, yOp(z) - hoogte / z); g.lineTo(x2, yOp(z2) - hoogte / z2);
-            g.lineTo(x2, yOp(z2) - (hoogte + 58) / z2); g.lineTo(x1, yOp(z) - (hoogte + 58) / z); g.closePath(); g.fill();
+            vlak(raam[aan ? r % 2 : 2], x1, yOp(z) - hoogte / z, x2, yOp(z2) - hoogte / z2, x2, yOp(z2) - (hoogte + 58) / z2, x1, yOp(z) - (hoogte + 58) / z);
           }
         }
       }
     }
+    PAND_KL.forEach((kl, i) => { g.fillStyle = kl[0]; g.fill(gevel[i]); });
+    PAND_KL.forEach((kl, i) => { g.fillStyle = kl[1]; g.fill(dak[i]); });
+    g.fillStyle = '#E8A34E'; g.fill(etalage[0]);
+    g.fillStyle = '#0E151B'; g.fill(etalage[1]);
+    RAAM_KL.forEach((kl, i) => { g.fillStyle = kl; g.fill(raam[i]); });
   }
   function lantaarns(g, ph) {
-    const D = 5;
+    const D = 5, R = Math.PI * 2;
+    const voet = new Path2D(), paal = new Path2D(), kap = new Path2D(), gloed = new Path2D();   // per soort één vulling
     for (const kant of [-1, 1]) {
       for (let k = 0; k < 7; k++) {
         const z = ZMIN + 0.4 + k * D - ((ph + (kant > 0 ? 2.5 : 0)) % D);
         if (z < 0.75 || z > 30) continue;
         const s = 1 / z, x = xOp(kant * (RAND + 22), z), y = yOp(z), h = 300 * s;
-        g.fillStyle = 'rgba(255,216,138,0.10)'; g.beginPath(); g.ellipse(x, y, 60 * s, 12 * s, 0, 0, 7); g.fill();
-        g.fillStyle = '#0D1418'; g.fillRect(x - 3 * s, y - h, Math.max(1, 6 * s), h);
-        g.fillStyle = '#FFD88A'; g.fillRect(x - 7 * s, y - h - 4 * s, Math.max(1, 14 * s), Math.max(1, 12 * s));
-        g.fillStyle = 'rgba(255,216,138,0.16)'; g.beginPath(); g.arc(x, y - h + 2 * s, 30 * s, 0, 7); g.fill();
+        voet.moveTo(x + 60 * s, y); voet.ellipse(x, y, 60 * s, 12 * s, 0, 0, R);
+        paal.rect(x - 3 * s, y - h, Math.max(1, 6 * s), h);
+        kap.rect(x - 7 * s, y - h - 4 * s, Math.max(1, 14 * s), Math.max(1, 12 * s));
+        gloed.moveTo(x + 30 * s, y - h + 2 * s); gloed.arc(x, y - h + 2 * s, 30 * s, 0, R);
       }
     }
+    g.fillStyle = 'rgba(255,216,138,0.10)'; g.fill(voet);
+    g.fillStyle = '#0D1418'; g.fill(paal);
+    g.fillStyle = '#FFD88A'; g.fill(kap);
+    g.fillStyle = 'rgba(255,216,138,0.16)'; g.fill(gloed);
   }
   // een hek met rood-wit en twee zwaailichten, over een hele baan op diepte z
   function hek(g, baan, z, t, rood) {

@@ -465,3 +465,25 @@ trainen,opdracht}.test.js` (+ hulp `mg-stroom-hulp.js`). Op verzoek van de groep
 - [x] `POST /api/huurmoord/stop {ticket, keuze}` bestaat (overslaan s 0,3, opgeven s 0,2); de pagina gebruikt hem.
 - [x] Oefenen volgens het besluit van de groepseigenaar: ≥ 0,5 een derde van de resterende tijd, lager 10%, nooit het hele niveau.
 - Mg-kern: bedragen in de minigame via `OW.geld.tekst` (hele euro's, zelfde afronding als het klusblad).
+
+## 12 dec, A2-6 (afwerkronde 2, actiespellen en de spellen buiten de klussen): plan en afspraken
+Eigenaar deze ronde: `gedeeld/mg/{rennen,plankgas,carjack,ontsnap,bajeswerk,verhoor,oefen,opdracht,slag}.js`, hun tekenaars in
+`public/klik/src/mg/teken/` en hun tests, plus `tests/speel/mg/actie-invoer.test.js` (nieuw). Het raamwerk (`mg-*.js`, A2-5)
+raak ik niet aan.
+- **Lagen op hele pixels.** Een laag die op een halve pixel geplakt wordt (schuivend decor, cellen op een x met decimalen, een
+  laag van round(640 × ls) hoog naar 640 eenheden gerekt) wordt per beeld herbemonsterd: in Chromium zonder GPU drie tot vier
+  keer zo duur als een kopie, en waziger. Mijn tekenaars plakken nu via een eigen `plak(g, laag, ls, sx, sy, sb, sh, dx, dy)`
+  (bron en doel afgerond op apparaatpixels) en `heel(g, laag)`. **Voorstel aan A2-5:** zo'n `tk.plak` in het raamwerk, dan
+  hoeft niet elk spel hem zelf te hebben (sneak schuift zijn decor nog op halve pixels; safe en route plakken op `x * ls`
+  zonder afronden, wat bij een doek met ls 1,25 of 1,3 ook herbemonstert).
+- **Geen verloop per beeld:** schaduwen, de rode rand van Rennen en de vignet zitten in lagen of in één keer gemaakte
+  verlopen; vaste teksten van carjacken staan in een tekstlaag (atlas) en worden geplakt.
+- **Rennen en Plankgas:** het oordeel valt bij de doorkomst (teken + langste reactietijd) als je al bewoog, niet meer pas na
+  coyote + 120 ms. Het rooster is gelijk gebleven, en omdat het moment voor elke bron gelijk is, telt het naspelen op de
+  server (`vluchtNaspelen` in `routes/klus.js`, ruimste bron) dezelfde invoer mee.
+
+## 12 dec avond, A2-4 (integrator): `--hud-h` is de hoogte van de hele HUD
+In het klikspel is `--hud-h` sinds afwerkronde 2 de echte hoogte van de HUD (telefoon met doelstrook 105 px, computer 69 of
+117 px). `mg/mg-stijl.js` gebruikt hem als hoogte van `.mg-balk` en bovenkant van `.mg-scherm`; `02-tokens.css` zet daarom in
+`.mg-overlay` `--hud-h: var(--hud-rij)` (60 px), zodat er niets verandert. Netter: in `mg-stijl.js` zelf `var(--hud-rij)` gebruiken;
+dan kan die regel in de tokens weg.

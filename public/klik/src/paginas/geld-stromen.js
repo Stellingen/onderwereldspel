@@ -191,7 +191,7 @@
       if (d !== dag) { dag = d; items.push(h`<li class="st-dag">${d}</li>`); }
       const plus = r.bedrag > 0;
       items.push(h`<li class="st-boeking"><span class="st-boeking__tijd">${OW.tijd.klok(r.t)}</span>
-        <span class="st-boeking__wat">${t.boekSoort[r.soort] || t.boekOverig}<span class="chip st-boeking__munt st-boeking__munt--${r.munt}">${t.boekMunt[r.munt] || r.munt}</span></span>
+        <span class="st-boeking__wat">${r.soort === 'belasting' && r.detail && r.detail.soort === 'overdracht' ? t.boekOverdracht : t.boekSoort[r.soort] || t.boekOverig}<span class="chip st-boeking__munt st-boeking__munt--${r.munt}">${t.boekMunt[r.munt] || r.munt}</span></span>
         <span class="st-boeking__bedrag"><b class="getal ${plus ? 'kleur-geld' : 'kleur-gezocht'}">${plus ? OW.geld.tekst(r.bedrag, { teken: true, soort: 'bezit' }) : OW.geld.tekst(r.bedrag, { soort: 'kosten' })}</b>
           <small class="kleur-2">${t.boekSaldo(OW.geld.tekst(r.saldo, { soort: 'bezit' }))}</small></span></li>`);
     }

@@ -65,13 +65,13 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .st-rij{align-items:center}
 .st-rij .rij__meta{min-inline-size:7ch}
 .st-wanneer{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-block-start:4px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);
-  font-variant-numeric:tabular-nums}
+  font-variant-numeric:normal}
 .st-leeg{font-size:var(--t-s);padding:var(--s-2) var(--s-1)}
 /* wat er gebeurde: samenvatting per munt en de boekingen per dag */
 .st-boek{display:flex;flex-direction:column;gap:var(--s-3)}
 .st-periode{align-self:stretch}
 .st-periode button{white-space:nowrap}
-@media (width >= 640px){.st-periode{align-self:flex-start}}
+@media (width >= 640px){.st-periode{align-self:flex-start}.st-boek .tabel-wrap{max-inline-size:560px}}
 .st-samen th[scope="row"]{font-weight:var(--g-half)}
 .st-samen td.r{font-variant-numeric:normal;white-space:nowrap}
 .st-boekingen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1)}
@@ -79,7 +79,7 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .st-dag::first-letter{text-transform:uppercase}
 .st-boeking{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-4);border-block-start:1px solid var(--lijn)}
 .st-dag+.st-boeking{border-block-start:0}
-.st-boeking__tijd{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.st-boeking__tijd{font-size:var(--t-s);color:var(--tekst-2)}
 .st-boeking__wat{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s-2);min-inline-size:0}
 .st-boeking__munt{font-size:var(--t-xs)}
 .st-boeking__bedrag{display:flex;flex-direction:column;align-items:flex-end;text-align:end}

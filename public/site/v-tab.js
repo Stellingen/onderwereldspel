@@ -109,10 +109,21 @@ function kaart(h, icoon, b, id) {
     `<div class="uitleg__lijf"><h2>${kop(h, b.kop)}</h2>${tekst}</div></div>`;
 }
 
+// Een beeld onder de vouw dat pas na het load-event laadt (FEITEN §11.5: de start haalt tot load hooguit 8 verzoeken).
+// Met script zet site.js src en srcset na load, zodra het beeld in de buurt komt; het lege beeld houdt zijn plek (width,
+// height, aspect-ratio), dus er verspringt niets. Zonder script toont <noscript> hetzelfde beeld (klasse lui-nojs).
+// a: { src, srcset, sizes, width, height, alt, cls }
+function lui(h, a) {
+  const vast = `${a.cls ? ` class="${a.cls}"` : ''}${a.sizes ? ` sizes="${a.sizes}"` : ''} width="${a.width}" height="${a.height}"`;
+  return `<img data-src="${h.esc(a.src)}"${a.srcset ? ` data-srcset="${h.esc(a.srcset)}"` : ''}${vast} alt="${h.esc(a.alt || '')}" decoding="async">` +
+    `<noscript><img class="${a.cls ? a.cls + ' ' : ''}lui-nojs" src="${h.esc(a.src)}"${a.srcset ? ` srcset="${h.esc(a.srcset)}"` : ''}` +
+    `${a.sizes ? ` sizes="${a.sizes}"` : ''} width="${a.width}" height="${a.height}" alt="" loading="lazy" decoding="async"></noscript>`;
+}
+
 // Een echt beeld uit het spel in een telefoonkader (STIJL §2). bron: bestand in public/site/beeld/ (360 × 779, webp), met
 // waar het er is <naam>-2x.webp (720 × 1558) voor scherpe schermen; beide maakt scripts/site-beelden.js. sizes volgt de
 // breedte van het kader in site.css (band, drie naast elkaar of één). alt: zonder onderschrift beschrijft alt het scherm;
-// met onderschrift zegt dat al wat je ziet en blijft alt leeg. Lui geladen: het telt niet mee tot het event load.
+// met onderschrift zegt dat al wat je ziet en blijft alt leeg. Laadt na het load-event (lui).
 const { asset } = require('../../server/lib/sjabloon');
 const SIZES = {
   band__telefoon: '(min-width: 1024px) 234px, 112px',
@@ -124,18 +135,20 @@ function telefoon(h, bron, onderschrift, cls, opt) {
   const map = path.join(__dirname, '..');
   const src = asset('/site/beeld/' + bron, map);
   const dubbel = bron.replace(/\.webp$/, '-2x.webp');
-  const set = dubbel !== bron && fs.existsSync(path.join(__dirname, 'beeld', dubbel))
-    ? ` srcset="${h.esc(src)} 360w, ${h.esc(asset('/site/beeld/' + dubbel, map))} 720w" sizes="${SIZES[opt.maat || cls] || SIZES.een}"` : '';
+  const heeft2x = dubbel !== bron && fs.existsSync(path.join(__dirname, 'beeld', dubbel));
   const o = onderschrift ? h.html(onderschrift) : null;
-  const alt = o ? '' : h.esc(opt.alt || '');
-  return `<figure class="telefoon${cls ? ' ' + cls : ''}"><div class="telefoon__kader"><img src="${h.esc(src)}"${set} width="360" height="779" alt="${alt}" loading="lazy" decoding="async"></div>` +
+  const img = lui(h, {
+    src, width: 360, height: 779, alt: o ? '' : (opt.alt || ''),
+    srcset: heeft2x ? `${src} 360w, ${asset('/site/beeld/' + dubbel, map)} 720w` : null,
+    sizes: heeft2x ? (SIZES[opt.maat || cls] || SIZES.een) : null
+  });
+  return `<figure class="telefoon${cls ? ' ' + cls : ''}"><div class="telefoon__kader">${img}</div>` +
     (o ? `<figcaption>${o}</figcaption>` : '') + `</figure>`;
 }
-
 
 // adres van een beeld in public/site/beeld/ met ?v=<hash>, of null als het (nog) niet bestaat
 function beeldUrl(naam) {
   return fs.existsSync(path.join(__dirname, 'beeld', naam)) ? asset('/site/beeld/' + naam, path.join(__dirname, '..')) : null;
 }
 
-module.exports = { beeldUrl, telefoon, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };
+module.exports = { beeldUrl, lui, telefoon, kaart, tabIcoon, symbolen, ico, lijst, blokVan, zonderSterren, kop, alineas, knoppen, speel, bannerTab, slotEnVerder, uitleg };

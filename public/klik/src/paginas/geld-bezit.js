@@ -542,7 +542,7 @@
       <div class="zaak__voet">
         ${mag ? h`<button type="button" class="knop knop--klein" data-actie="bezit-pand-verkoop" data-arg="${p.id}">${t.verkoopPand(euro(p.waarde - notaris(p.waarde), 'bezit'))}</button>`
           : h`<span class="zaak__sub kleur-2">${ico('klok', 'ico ico--s')} ${t.verkopenOver} ${OW.tot(p.verkopenVanaf)}</span>`}
-        <span class="zaak__sub kleur-2">${t.gekochtVoor(euro(p.aankoop, 'kosten'))}</span>
+        <span class="zaak__sub kleur-2">${t.gekochtVoor(euro(p.aankoop, 'bezit'))}</span>
       </div>
     </li>`;
   }

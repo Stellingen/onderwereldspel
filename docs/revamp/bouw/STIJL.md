@@ -70,3 +70,15 @@ en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen li
 - Werk: het plafond is 14 uur per dag (was 16). Het loon per uur blijft gelijk.
 - Tests: de serverlaag krijgt 90 seconden per bestand. Het tijdsbudget van de kledingtekenaar in Node gaat van 4 naar 6 ms, omdat het personage bevroren is en de meting op een drukke machine rond de 4 ms schommelt.
 - CSS: de benoemde uitzonderingen in `tests/eenheid/css.test.js` zijn de blijvende regel. Een nieuwe uitzondering mag alleen met een reden erbij.
+
+## Besluiten 12 december, avond (groepseigenaar, na de speeltest op desktop)
+
+- De server speelt de invoer van elke minigame na en bepaalt zelf de score; een eerlijke speler mag daarbij nooit een treffer verliezen.
+- Celstraf: één getal van de server, overal hetzelfde, met de juiste reden.
+- Inbeslagname bij arrestatie: 5% van je contant, hooguit 3 keer de hoogste buit van de klus, vooraf zichtbaar op het klusblad.
+- De uitslag van een klus toont de XP inclusief extra XP, met de opslag apart.
+- Kans en buit komen uit één functie voor Start, lijst en klusblad.
+- De eisen van een familie staan op de kaart voordat je klikt.
+- Vermogensbelasting wordt aangekondigd op Start en bij de bank.
+- VIP en High roller krijgen een zichtbaar label bij hun naam. De pixelstad wordt niet als voordeel genoemd zolang hij dicht is.
+- Het late spel (geld zonder bestemming vanaf rang 12): eerst drie voorstellen in `late-spel-voorstel.md`, daarna beslist de groepseigenaar.

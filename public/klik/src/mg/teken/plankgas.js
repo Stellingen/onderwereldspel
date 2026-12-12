@@ -349,13 +349,18 @@
       const leeftijd = l ? t - l.t : 1e9;
       const klap = l && !goed(l.soort) && leeftijd < 480 && st.fase !== 'klaar';
       const schud = klap ? Math.sin(leeftijd / 18) * 5 * (1 - leeftijd / 480) : 0;
-      const hoek = Math.max(-0.35, Math.min(0.35, vx * 2.2));
+      // de neus draait mee met het sturen; een restje van de veer (onzichtbaar klein) telt als recht, zodat de auto en zijn
+      // licht dan op hele pixels geplakt worden in plaats van gedraaid
+      let hoek = Math.max(-0.35, Math.min(0.35, vx * 2.2));
+      if (Math.abs(hoek) < 0.003) hoek = 0;
       const yJij = CAR_Y + duik;
-      g.save(); g.translate(xJij + schud, yJij); g.rotate(hoek);
       g.globalAlpha = rit.rem ? 0.55 : 0.85;
-      g.drawImage(autos, CEL_LICHT.x * ls, CEL_LICHT.y * ls, CEL_LICHT.b * ls, CEL_LICHT.h * ls, -CEL_LICHT.b / 2, -AUTO_L / 2 - CEL_LICHT.h + 4, CEL_LICHT.b, CEL_LICHT.h);
+      if (hoek) {
+        g.save(); g.translate(xJij + schud, yJij); g.rotate(hoek);
+        g.drawImage(autos, CEL_LICHT.x * ls, CEL_LICHT.y * ls, CEL_LICHT.b * ls, CEL_LICHT.h * ls, -CEL_LICHT.b / 2, -AUTO_L / 2 - CEL_LICHT.h + 4, CEL_LICHT.b, CEL_LICHT.h);
+        g.restore();
+      } else plak(g, autos, ls, CEL_LICHT.x, CEL_LICHT.y, CEL_LICHT.b, CEL_LICHT.h, xJij + schud - CEL_LICHT.b / 2, yJij - AUTO_L / 2 - CEL_LICHT.h + 4);
       g.globalAlpha = 1;
-      g.restore();
       autoCel(CEL_JIJ, xJij + schud, yJij, hoek);
       if (rit.rem) {
         g.save(); g.translate(xJij + schud, yJij); g.rotate(hoek);
