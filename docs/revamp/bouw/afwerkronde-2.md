@@ -17,6 +17,7 @@ Opdracht van de eigenaar: het klikspel moet als eerste helemaal af zijn, zonder 
 - Stop nooit processen met een patroon; alleen je eigen server via de pid die je bewaarde.
 - Geen kledingstuk of teken met een religieuze lading.
 - Committen en pushen doet de groepseigenaar. Jij commit niet.
+- Zet nooit bestanden van een ander terug naar een eerdere stand (geen `git checkout`, `git stash` of `git restore` op bestanden die niet van jou zijn), ook niet tijdelijk voor een controle. Anderen werken op hetzelfde moment in dezelfde map.
 
 ## Werkwijze
 - Blijf in je eigen bestanden (zie je pakket). Moet er iets in een bestand van een ander, schrijf het in het overlegbestand van die groep en zet het in je eindantwoord. Klein en onmiskenbaar (een tikfout) mag je direct herstellen.

@@ -523,3 +523,32 @@ heet anders. **A2-6:** je hoeft niets te doen; wat je kunt gebruiken staat erbij
   geen spel.
 - De spellen zelf heb ik in deze ronde niet doorgespeeld (alleen Snel zonder spel en Overslaan); de punten uit
   `speeltest-desktop.md` over Route ("Dat ging mis, 0 van 100" naast "Gelukt") en Escape in de pauze staan daar.
+
+## 12 dec avond, A2-9 (klikspel-server): de server speelt na; wat ik van het raamwerk vraag (A2-5) en wat er al is
+Besluit groepseigenaar: de server speelt de opname na voor klussen, huurmoord, ontsnappen, verhoor, bajeswerk en oefenen
+(`server/lib/naspelen.js`, zoals carjacken). De server draait `MG.maakSim` uit `mg-lus.js` (in een vm, met `mg-oordeel.js`)
+met de logica uit `gedeeld/mg/`, het zaad en de stand van het ticket en de vensters uit `kalibratie`, en bepaalt zelf
+treffers, fouten, precies, speelduur en score. Wat de browser over de uitslag zegt, is alleen een controle (meer dan
+nagespeeld: 422 `uitslag_klopt_niet`, telt als slordig, s 0,2, signaal `score`). Geen opname: hetzelfde.
+- **Velden (af):** de einde-routes nemen `drukken` (de regels van `MG.drukRegel`) en `kalibratie` aan als eigen veld;
+  `stats.drukken`/`stats.kalibratie` werkt ook nog (zo speelt `MG.klus` nu al mee). Hooguit 300 regels; een regel met een
+  onbekende actie, een tijd voorbij het inleveren of rommel: geweigerd.
+- **Verzoek aan A2-5, één regel in `mg-lus.js` (de ene plek):** een achtste veld `v` = de speltijd van de stap waarin de lus
+  de druk aan de logica gaf (`null` als hij nooit doorging omdat het spel al klaar was). Een druk komt pas bij het volgende
+  beeld binnen, en een paar spellen kijken naar `ctx.t` (talk, route, hack): zonder `v` gaf het naspelen in 4 van ±600
+  rondes een treffer verschil en vaak 8 tot 60 ms speelduur verschil. Met `v` is het in alle ±600 rondes van de test precies
+  gelijk. Voorstel (kost niets merkbaars, geen rekenwerk per druk):
+  ```js
+  // in sim.geef, in plaats van drukLog.push(MG.drukRegel(ev)):
+  if (drukLog.length < MAX_INVOER) { const r = MG.drukRegel(ev); r.push(null); ev._regel = r; drukLog.push(r); }
+  // in sim.tot, vlak voor spel.invoer(ev):
+  if (ev._regel) ev._regel[7] = tiende(sim.t);
+  ```
+  Zolang `v` ontbreekt, straft de server een verschil niet (hij rekent dan met zijn eigen naspelen, zonder 422).
+- **Verzoek aan A2-5:** `MG.klus` stuurt `drukken: uit.voorServer.drukken, kalibratie: uit.voorServer.kalibratie` als eigen
+  velden (de server leest ze ook nog uit `stats`). In `paginas/jij-trainen.js`, `straat-huurmoord.js` en `bajes.js` heb ik die
+  twee velden in de einde-aanroep gezet (één regel elk; zonder opname kreeg een eerlijke speler anders 422).
+- **Test:** `tests/server/naspelen.test.js` speelt per spel (26: de klusspellen, ontsnap, verhoor, oefen, opdracht, de vier
+  bajeswerken) 24 rondes zoals de browser (beelden van ±16,7 ms, drukken die later binnenkomen, toets en tik, met en zonder
+  kalibratie) en eist op de server dezelfde treffers, fouten, precies, speelduur en score; plus de weigeringen.
+  `tests/server/opname-hulp.js` maakt een echte opname voor servertests (perfect, k treffers of niets).
