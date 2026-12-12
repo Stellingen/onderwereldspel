@@ -391,7 +391,7 @@
         el.woord.textContent = 'Automatisch stoppen'; el.geld.textContent = `nog ${auto.over} ${auto.over === 1 ? 'ronde' : 'rondes'}`; el.hoofd.disabled = false;
       } else if (vrij) {
         const wacht = Math.max(0, laatsteStart + REM_MS - w.performance.now());
-        el.woord.textContent = wacht > 0 ? 'Wacht even' : 'Opstijgen';
+        el.woord.textContent = wacht > 0 ? 'Wacht' : 'Opstijgen';   // kort: past naast de stapper op 390
         el.geld.textContent = geld(inzet);
         el.hoofd.disabled = wacht > 0;
         if (wacht > 0) { clearTimeout(remTimer); remTimer = setTimeout(() => { if (!gestopt) tekenBalk(); }, wacht + 20); }

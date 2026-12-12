@@ -79,6 +79,29 @@ headless Chromium zonder echte GPU). Machine: 2 kernen, belasting (loadavg 1 min
 was steeds 2 tot 3,5 keer overbezet door andere bouwers. Geen enkel getal hieronder is daarom een oordeel over een echte telefoon;
 de eis (gemiddeld ≥ 58 fps, 0 lange frames boven 50 ms) is hier niet te meten en niet gehaald.
 
+**Derde meting, op een rustige machine** (12 december 11:31, net na een herstart, één andere bouwer actief; belasting 1,2 bij
+de start, 3,4 aan het eind, oplopend door de meting zelf; alle wijzigingen hieronder zitten erin). Dit zijn de beste cijfers:
+
+| Spel | tik tot speelbaar koud / warm (ms) | fps | p95 (ms) | > 33 ms | LoAF > 50 ms (max) | belasting |
+|---|---|---|---|---|---|---|
+| Roulette | 674 / 133 | 52,9 | 33 | 1,8% | 2 (84) | 1,2 → 1,3 |
+| Suikerbaron | 170 / 123 | 50,2 | 33 | 4,2% | 1 (72) | 1,3 |
+| Visdief | 92 / 72 | 54,0 | 33 | 1,2% | 0 | 1,3 → 1,4 |
+| Gouden Draak | 156 / 75 | 58,0 | 17 | 1,2% | 0 | 1,4 |
+| Hoogvlieger | 109 / 98 | 26,2 | 50 | 48,8% | 1 (52) | 1,4 → 1,7 |
+| Mijnenveld | 379 / 103 | 36,1 | 67 | 26,8% | 2 (62) | 1,7 → 2,1 |
+| Krasloten | 376 / 139 | 47,8 | 50 | 8,5% | 3 (157) | 2,1 → 2,2 |
+| Blackjack | 184 / 51 | 56,6 | 33 | 1,3% | 2 (53) | 2,2 → 2,5 |
+| Hold'em | 185 / 123 | 55,9 | 33 | 1,8% | 3 (110) | 2,5 → 3,3 |
+| Videopoker | 185 / 39 | 55,7 | 33 | 3,6% | 1 (98) | 3,3 → 3,5 |
+| Baccarat | 192 / 65 | 58,2 | 17 | 0,4% | 1 (56) | 3,5 → 3,4 |
+| Rad | 572 / 60 | 28,2 | 67 | 40,5% | 3 (61) | 3,4 |
+
+Warm haalt elk spel ruim de 300 ms (39 tot 139 ms), koud elk spel de 1 s (lokaal). Gouden Draak en Baccarat halen de 58 fps,
+de andere slots en de kaartspellen zitten op 50 tot 57. Hoogvlieger (26) en Rad (28) blijven ver onder de eis, ook rustig: daar
+zit het werk in rasteren van het grote doek zonder GPU (JavaScript per frame 5 ms). Lange frames boven 50 ms komen nog in elk spel
+voor behalve Visdief en Draak (eis: 0). Eerdere metingen op een drukke machine:
+
 **Tik tot speelbaar** (ms: schil in beeld / spel bruikbaar; koud = bundel van het spel nog niet geladen, warm = tweede keer).
 Bij de slots en Hoogvlieger was "koud" al half warm: ze staan bij een nieuwe speler in Jouw spellen en laden in rust vooraf.
 
@@ -140,7 +163,16 @@ beeld en is pas zinvol na een meting op een echte middenklasse telefoon (07 hoe-
 
 ## 7. Tests
 
-TESTCIJFERS
+Op de eigen server (poort 5548, database `ow_m408_eind`, daarna weggegooid), één bestand tegelijk:
+- Browser: eindronde 2/2, kern 6/6 (ook de 300 ms), lobby 5/5, roulette 4/4, suikerbaron 6/6, draak 6/6, visdief 6/6, blackjack 4/4,
+  holdem 4/4, videopoker 4/4, baccarat 4/4, mijnenveld 4/4, hoogvlieger 4/4, kraslot 3/3 + 1 todo (kraslot per kras, zie onder),
+  rad 3/3, grenzen 6/6, stats 2/2, eerlijk 3/3, kaart 3/3.
+- Server (eigen poort 5549 via `OW_CASINO_POORT`): casino-extra 11/11, geheim 1/1, grootboek 3/3, hoogvlieger 3/3, protocol 9/9,
+  rondes-1 1/1. `npm run casino:sim`: "Alle regels kloppen." Eenheid: kern-regels 9/9, kern-bundel 8/8, casino-bron 5/5; css.test
+  rood, voor het casino nog alleen lettermaten (zie 1).
+- Hersteld in tests: kern (roulette staat niet meer in Jouw spellen), lobby (eerste bezoek komt uit grenzen.js, echt percentage).
+  Hoogvlieger test 1 faalde wisselend: `X-OW-Tijd` van de long-poll `wacht` gaf de aankomsttijd, niet de tijd van het antwoord
+  (ook de klok van de browser liep daardoor achter). Nu gezet bij het antwoord (server/routes/casino.js).
 
 ## Krasloten: waarom de vakken nog in het antwoord zitten
 
