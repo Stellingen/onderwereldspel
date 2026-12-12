@@ -138,7 +138,7 @@
     }
     function herhaal() {
       if (fase === 'delen' || schil.bezig()) return;
-      if (fase === 'uitslag') wisUitslag();
+      if (fase === 'uitslag') wisUitslag(true);
       let nieuw;
       if (!som()) { if (!vorige || !som(vorige)) return; nieuw = Object.assign({}, vorige); }
       else nieuw = { speler: inzetten.speler ? trede(inzetten.speler * 2) : 0, bank: inzetten.bank ? trede(inzetten.bank * 2) : 0, gelijk: inzetten.gelijk ? trede(inzetten.gelijk * 2) : 0 };
@@ -156,15 +156,19 @@
     function tekenWeg() {
       OW.morph(el.weg, weg.map((x, i) => `<li class="bc__w bc__w--${x}${i === 0 ? ' is-nu' : ''}" aria-label="${x === 'S' ? 'speler' : x === 'B' ? 'bank' : 'gelijk'}">${x}</li>`).join(''));
     }
-    function wisUitslag() {
+    // houd = true: de inzet van de uitslag blijft staan (Delen speelt hem opnieuw, Verdubbelen verdubbelt hem, zoals de balk
+    // laat zien); een tik op een vak begint een nieuwe inzet
+    function wisUitslag(houd) {
       if (fase !== 'uitslag') return;
+      const staat = houd ? Object.assign({}, inzetten) : null;
       fase = 'inzet';
       el.spel.setAttribute('data-fase', 'inzet');
       el.uit.hidden = true;
       for (const b of schil.veld.querySelectorAll('.bc__vak.is-win')) b.classList.remove('is-win');
       // na een uitslag begint de tafel leeg; Herhalen zet de vorige inzet terug
-      inzetten = { speler: 0, bank: 0, gelijk: 0 };
+      inzetten = staat || { speler: 0, bank: 0, gelijk: 0 };
       terug.length = 0;
+      tekenInzet();
     }
     function zetTot(kant, kaarten) {
       const t = el.tot[kant];
@@ -178,7 +182,7 @@
       if (knijp) { knijp(); return; }
       if (fase === 'delen') { reg.klaar(); return; }
       if (schil.bezig()) return;
-      if (fase === 'uitslag') wisUitslag();
+      if (fase === 'uitslag') wisUitslag(true);
       if (!som()) { schil.melding(vorige && som(vorige) ? 'Tik op Speler, Bank of Gelijk, of druk op Herhalen.' : 'Tik op Speler, Bank of Gelijk om in te zetten.', 'fout'); return; }
       const keuze = Object.assign({}, inzetten), totaal = som();
       schil.melding('');

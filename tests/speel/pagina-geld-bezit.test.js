@@ -159,7 +159,7 @@ test('Bezit: zaak kopen, verbouwen, kas ophalen en verkopen; pand met zwart deel
     await page.click('[data-actie="bezit-pand-koop"][data-arg="garagebox"]');
     // sinds afwerkronde 2 (A2-2) het bedragblad: het bedrag is het zwarte deel, leeg laten mag
     await page.waitForSelector('dialog.blad--pand[open] input');
-    assert.match(await tekst(page, 'dialog.blad--pand .pandkoop__som'), /^Koopsom€ [\d.]+Overdrachtsbelasting \(4%\)€ [\d.]+Van je bank€ [\d.]+$/);
+    assert.match((await tekst(page, 'dialog.blad--pand .pandkoop__som')).replace(/\s+/g, ''), /^Koopsom€[\d.]+Overdrachtsbelasting\(4%\)€[\d.]+Vanjebank€[\d.]+$/);
     await page.click('dialog.blad--pand [data-snel="0.25"]');
     const som = await tekst(page, 'dialog.blad--pand .pandkoop__som');
     assert.match(som, /Zwart onder de tafel−€ [\d.]+/);

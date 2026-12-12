@@ -111,6 +111,11 @@
       ['hulp', 'Hulp en contact', '/hulp', 'info', 'hulp contact spelregels vraag melden', null]
     ].map(Object.freeze)),
 
+    // ---------------------------------------------------------------- aanzien (statusbezit)
+    aanzien: Object.freeze({
+      rand: Object.freeze({ brons: 'Bronzen rand', zilver: 'Zilveren rand', goud: 'Gouden rand', platina: 'Platina rand', diamant: 'Diamanten rand' })
+    }),
+
     // ---------------------------------------------------------------- Familie
     fam: Object.freeze({
       titel: 'Familie',
@@ -222,12 +227,13 @@
     rl: Object.freeze({
       titel: 'Ranglijst',
       zin: 'Alleen echte spelers. De lijst wordt elke vijf minuten bijgewerkt.',
-      lijsten: Object.freeze({ seizoen: 'Seizoen', altijd: 'Altijd', week: 'Week', vermogen: 'Vermogen', families: 'Families' }),
+      lijsten: Object.freeze({ seizoen: 'Seizoen', altijd: 'Altijd', week: 'Week', vermogen: 'Vermogen', aanzien: 'Aanzien', families: 'Families' }),
       uitleg: Object.freeze({
         seizoen: 'XP die je dit seizoen verdiende.',
         altijd: 'Al je XP sinds je begon.',
         week: 'Buit van deze week, sinds maandag 5.00 uur.',
         vermogen: 'Alles wat je hebt, met je bezit erbij.',
+        aanzien: 'Wat je dit seizoen uitgaf aan statusbezit. Dat levert niets op, behalve aanzien.',
         families: 'De macht van de families in deze periode.'
       }),
       gratis: 'Alleen gratis spelers',
@@ -244,6 +250,9 @@
       meer: 'Meer laden',
       eind: 'Dat was iedereen.',
       leeg: 'Nog niemand op deze lijst',
+      leegAanzien: 'Nog niemand heeft aanzien dit seizoen',
+      leegAanzienZin: (ding, rang) => `Aanzien krijg je met statusbezit, te beginnen met een ${ding} vanaf ${rang}. Je koopt het bij Bezit. Het levert niets op, maar je krijgt een titel en een rand om je portret.`,
+      naarBezit: 'Naar Bezit',
       podiumVrij: 'Nog vrij',
       podiumWie: 'Voor wie al een dag speelt',
       leegZin: 'De lijst wordt elke vijf minuten bijgewerkt. Kijk zo nog eens.',

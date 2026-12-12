@@ -27,7 +27,8 @@
   const HULP = 'Merk je dat spelen je meer kost dan plezier oplevert, ook met spelgeld? Praten over gokken kan op openovergokken.nl.';
   const MIN = 60000, UUR = 60 * MIN, DAG = 24 * UUR;
   const nu = () => OW.nu();
-  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon' }, o || {}));
+  // tot op de cent als het geen hele euro's zijn, gelijk aan de statistieken (geen euro verschil door afronden)
+  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon', centen: Math.round(c) % 100 !== 0 }, o || {}));
   const mag = () => (C.mag ? C.mag() : !(OW.opstart && OW.opstart.ik && OW.opstart.ik.casino === false));
 
   // ---------------------------------------------------------------- tijden in gewone woorden

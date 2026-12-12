@@ -157,7 +157,7 @@
   function aanzienChip(x, klein) {
     if (!x || !x.titel) return '';
     const r = RANDEN.includes(x.rand) ? x.rand : 'brons';
-    return h`<span class="titel titel--${r}${klein ? ' titel--klein' : ''}" title="${(TX() && TX().aanzien ? TX().aanzien.rand[r] : '')}">${ico('ruit', 'ico ico--s titel__ruit')}${x.titel}</span>`;
+    return h`<span class="aztitel aztitel--${r}${klein ? ' aztitel--klein' : ''}" title="${(TX() && TX().aanzien ? TX().aanzien.rand[r] : '')}">${ico('ruit', 'ico ico--s aztitel__ruit')}${x.titel}</span>`;
   }
   OW.aanzien = {
     RANDEN,
@@ -389,13 +389,13 @@
     return null;
   }
   const lidNr = z => (Number.isInteger(z.lid) ? z.lid : ['gratis', 'vip', 'hr'].indexOf(z.lid));
-  function stoelRij(titel, z, rang, onder) {
+  function stoelRij(titel, z, rang, onder, knop = true) {
     const t = TX().fam;
     if (!z) {
       const reden = onder ? stoelReden(rang) : t.stoelEis(rangNaam(rang));
       return h`<li class="fam-stoel fam-stoel--vrij"><span class="fam-stoel__beeld">${ico('slot-open')}</span>
         <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${t.vrij}</b>${reden ? h`<span class="kleur-3">${reden}</span>` : ''}</span>
-        ${onder && !reden ? h`<button type="button" class="knop knop--klein knop--hoofd" data-actie="fam-stoel"${stoelBezig ? OW.ruw(' aria-busy="true"') : ''}>${t.stoelNeem}</button>` : ''}</li>`;
+        ${onder && knop && !reden ? h`<button type="button" class="knop knop--klein knop--hoofd" data-actie="fam-stoel"${stoelBezig ? OW.ruw(' aria-busy="true"') : ''}>${t.stoelNeem}</button>` : ''}</li>`;
     }
     const ln = z.computer ? 0 : lidNr(z);
     const beschermd = z.beschermdTot && z.beschermdTot > OW.nu();
@@ -413,7 +413,7 @@
     if (!f) return '';
     const o = f.onderbazen || [];
     return h`<div class="sectie__kop"><h2 class="kaart__titel">${t.stoelen}</h2></div>
-      <ul class="fam-stoelen" role="list">${stoelRij(t.baas, f.baas, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[0] || null, d.regels.stoelRang, true)}${o[0] ? stoelRij(t.onderbaas, o[1] || null, d.regels.stoelRang, true) : stoelRij(t.onderbaas, null, d.regels.stoelRang, false)}</ul>`;
+      <ul class="fam-stoelen" role="list">${stoelRij(t.baas, f.baas, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[0] || null, d.regels.stoelRang, true)}${o[0] ? stoelRij(t.onderbaas, o[1] || null, d.regels.stoelRang, true) : stoelRij(t.onderbaas, null, d.regels.stoelRang, true, false)}</ul>`;
   }
   function kasHtml() {
     const t = TX().fam, d = gd.data;

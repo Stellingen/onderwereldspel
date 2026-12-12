@@ -99,7 +99,7 @@
         <div class="profiel__naam">
           <p class="profiel__boven">${P.kop}</p>
           <p class="profiel__straatnaam">${i.naam}</p>
-          <p class="profiel__chips"><span class="chip">${ico('ster', 'ico ico--s')}${P.rang(i.rang, i.stap)}</span><span class="chip chip--${i.lid === 'gratis' ? 'slot' : i.lid}">${lidNaam}</span></p>
+          <p class="profiel__chips"><span class="chip">${ico('ster', 'ico ico--s')}${P.rang(i.rang, i.stap)}</span><span class="chip chip--${i.lid === 'gratis' ? 'slot' : i.lid}">${lidNaam}</span>${OW.aanzien ? OW.aanzien.chip(OW.aanzien.mijn()) : ''}</p>
         </div>
       </div>
       <ul class="lijst profiel__links" role="list">
@@ -188,7 +188,7 @@
           </div></div>`;
       });
       const T = () => w.T || {};
-      p.vak('inst-profiel', () => [!!TX(), T().tegoed && T().tegoed.xp, T().tier, T().tier_tot, OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam], () => {
+      p.vak('inst-profiel', () => [!!TX(), T().tegoed && T().tegoed.xp, T().tier, T().tier_tot, OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam, OW.aanzien ? JSON.stringify(OW.aanzien.mijn()) : ''], () => {
         if (!TX()) return '';
         OW.naTekenen(() => {
           const pop = root.querySelector('.profiel__pop');

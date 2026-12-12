@@ -203,8 +203,10 @@
   function standHtml() {
     const t0 = TX(), S = t0.stand, P = t0.proef, R = L(), s = stand(), p = proef();
     const regelsProef = [];
-    if (p && s.tier === 'gratis') {
-      if (p.kan) regelsProef.push(h`<p><b>${P.kop}.</b> ${stadOpen() ? P.tekst(p.dagen) : P.tekstNu(p.dagen)}</p>`);
+    // de proefweek: voor Gratis en ook één keer voor een VIP (de server staat het toe; je VIP-tijd loopt eronder door)
+    if (p && (s.tier === 'gratis' || s.tier === 'vip')) {
+      if (p.kan && s.tier === 'vip') regelsProef.push(h`<p><b>${P.kop}.</b> ${P.tekstVip(p.dagen)}</p>`);
+      else if (p.kan) regelsProef.push(h`<p><b>${P.kop}.</b> ${stadOpen() ? P.tekst(p.dagen) : P.tekstNu(p.dagen)}</p>`);
       else if (p.gebruikt) regelsProef.push(h`<p class="kleur-2">${P.gehad}</p>`);
       else {
         const rang = OW.regels.rangen && OW.regels.rangen.RANGEN[p.vanafRang];

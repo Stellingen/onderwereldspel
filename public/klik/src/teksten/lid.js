@@ -74,7 +74,7 @@
       // de regels per maat: elke functie krijgt de waarde(n) uit LID voor die maat
       energie: function (perUur, tank) { return perUur + ' energie per uur, tank van ' + tank; },
       wacht: function (korter) { return korter ? 'Wachttijden ' + korter + ' korter' : 'Gewone wachttijden'; },
-      boost: function (aantal, per) { return 'Extra XP: ' + aantal + ' keer per ' + per; },
+      boost: function (aantal, per) { return 'Extra XP: ' + aantal + ' keer per ' + per + '. Telt alleen op klussen, niet op huurmoord.'; },
       training: function (plekken, wachtrij) {
         return mv(plekken, 'training', 'trainingen') + ' tegelijk' + (wachtrij ? ', ' + wachtrij + ' in de wachtrij' : '');
       },
@@ -126,6 +126,7 @@
     proef: Object.freeze({
       kop: 'Probeer High roller een week',
       tekst: function (dagen) { return dagen + ' dagen alles van High roller, ook de Pixelstad. Gratis en zonder betaalgegevens. Daarna speel je gratis verder, tenzij je zelf lid wordt.'; },
+      tekstVip: function (dagen) { return 'Ook als VIP kun je één keer ' + dagen + ' dagen High roller proberen, gratis. Je VIP-tijd loopt intussen gewoon door.'; },
       tekstNu: function (dagen) { return dagen + ' dagen alles van High roller. Gratis en zonder betaalgegevens. Daarna speel je gratis verder, tenzij je zelf lid wordt.'; },
       knop: 'Start je proefweek',
       knopKort: 'Probeer een week',

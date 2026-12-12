@@ -10,8 +10,11 @@
 .straatbeeld__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 100%;z-index:var(--stapel-onder)}
 .straatbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
   background:linear-gradient(90deg,rgb(8 14 20 / .88) 0%,rgb(8 14 20 / .6) 50%,rgb(8 14 20 / 0) 78%)}
-.straatbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(32ch,66%);color:#F3F1EA}
-.straatbeeld__tekst h1{/* beeld */font-size:var(--t-2xl);line-height:var(--l-2xl);color:#F3F1EA;overflow-wrap:anywhere}
+.straatbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(32ch,66%);color:#F3F1EA;
+  container-type:inline-size}
+/* de groet past in de tekstkolom, ook met Grote tekst: de letter krimpt mee met de kolom in plaats van "Goedemidda-g"
+   (speeltest mobiel 14); alleen een woord dat in geen geval past (een heel lange straatnaam) breekt nog */
+.straatbeeld__tekst h1{/* beeld */font-size:min(var(--t-2xl),14cqi);line-height:var(--l-2xl);color:#F3F1EA;overflow-wrap:break-word;hyphens:manual}
 .straatbeeld__tekst h1:focus{outline:none}
 .straatbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
 .straatbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
@@ -62,7 +65,7 @@
   .start{gap:var(--s-5)}
   .straatbeeld{min-block-size:280px}
   .straatbeeld__tekst{padding:var(--s-8);max-inline-size:44ch}
-  .straatbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
+  .straatbeeld__tekst h1{font-size:min(var(--t-4xl),11cqi);line-height:var(--l-4xl)}
   .straatbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
   .straatbeeld__pop{inset-inline-end:9%}
   .start-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}

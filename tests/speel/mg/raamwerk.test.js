@@ -441,6 +441,66 @@ test('nep-klok: Escape pauzeert en Escape gaat weer verder; P ook', async () => 
   } finally { await context.close(); }
 });
 
+// A2-5 (speeltest mobiel): de terugknop tijdens een spel vraagt "Weglopen?" met Doorgaan als eerste keuze
+test('nep-klok: terug tijdens het spel vraagt Weglopen?; Doorgaan speelt verder, Weglopen stopt', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await start(page, { zaad: 7, moeilijk: 0.5 });
+    await page.clock.runFor(400);
+    const voor = await page.evaluate(() => MG.huidig.sim.t);
+    await page.evaluate(() => history.back());
+    await tot(page, () => !!document.querySelector('.mg-doorgaan'));
+    let st = await page.evaluate(() => ({ fase: MG.huidig.fase, focus: document.activeElement.className, kop: document.querySelector('.mg-paneel h3').textContent,
+      eerste: document.querySelector('.mg-paneel .mg-rij button').className }));
+    assert.equal(st.fase, 'pauze', 'het spel staat stil');
+    assert.equal(st.kop, 'Weglopen?');
+    assert.match(st.eerste, /mg-doorgaan/, 'Doorgaan is de eerste keuze');
+    assert.match(st.focus, /mg-doorgaan/, 'en heeft de focus');
+    await page.keyboard.press('Space');                          // telt niet als druk in het spel: de vraag staat open
+    await page.keyboard.press('Enter');                          // Doorgaan
+    assert.equal(await page.evaluate(() => MG.huidig.fase), 'verder');
+    await page.clock.runFor(1000 + 16);
+    st = await page.evaluate(() => ({ fase: MG.huidig.fase, sim: MG.huidig.sim.t, pad: location.pathname }));
+    assert.equal(st.fase, 'spelen');
+    assert.ok(st.sim - voor < 60, 'de speltijd stond stil');
+    assert.equal(st.pad, '/game/proef', 'de pagina eronder bleef staan');
+    await page.evaluate(() => history.back());
+    await tot(page, () => !!document.querySelector('.mg-weglopen'));
+    await page.evaluate(() => document.querySelector('.mg-weglopen').click());
+    const u = await tot(page, () => window.__u);
+    assert.equal(u.reden, 'gestopt');
+    assert.equal(await page.evaluate(() => MG.bezig), false);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+// A2-5 (speeltest mobiel): één oordeel per uitslag; beslist de server, dan volgt de kop de server (niet de score)
+test('nep-klok: de kop van het eindscherm volgt wat de server besloot', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    for (const gelukt of [true, false]) {
+      await page.evaluate(g => {
+        window.__u = null;
+        MG.speel('proef', { zaad: 8, moeilijk: 0.5, naAfloop: () => Promise.resolve({ tekst: g ? 'Je buit: € 45.' : '', buit: g ? 4500 : 0, gelukt: g }) })
+          .then(u => { window.__u = u; });
+      }, gelukt);
+      await tot(page, () => MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg');
+      await page.keyboard.press('Enter');
+      for (let i = 0; i < 200 && await page.evaluate(() => MG.huidig.fase !== 'uitslag'); i++) await spoel(page, 1000);   // niets doen: score 0
+      await tot(page, () => !document.querySelector('.mg-klaar').disabled);
+      const e = await page.evaluate(() => ({ kop: document.querySelector('.mg-eind__titel').textContent, getal: document.querySelector('.mg-eind__getal').firstChild.textContent,
+        tekst: document.querySelector('.mg-eind p').textContent, goed: document.querySelector('.mg-paneel').classList.contains('mg-eind--goed') }));
+      assert.equal(e.kop, gelukt ? 'Gelukt' : 'Mislukt', JSON.stringify(e));
+      assert.equal(e.goed, gelukt);
+      assert.doesNotMatch(e.tekst, /Gelukt|Mislukt|ging mis/, 'de zin herhaalt of weerspreekt de kop niet');
+      await page.locator('.mg-klaar').focus();
+      await page.keyboard.press('Enter');
+      await tot(page, () => window.__u);
+    }
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
 // pixels van de testkleur (en zijn tinten) in de rechthoek van het personage
 async function testkleurPixels(page) {
   return page.evaluate(id => {

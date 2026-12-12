@@ -65,13 +65,21 @@
     eindGoed: 'Sterk gespeeld',
     eindMatig: 'Net niet',
     eindMis: 'Dat ging mis',
+    eindGelukt: 'Gelukt',
+    eindMislukt: 'Mislukt',
     raakVan: (t, n) => `${t} van ${n} raak`,
     vanHonderd: 'van 100',
     buitErbij: c => `+${euro(c)}`,
     gelukt: 'Gelukt.',
     mislukt: 'Mislukt.',
     buit: c => `Je buit: ${euro(c)}.`,
-    fout: 'Er ging iets mis. Probeer het nog eens.'
+    fout: 'Er ging iets mis. Probeer het nog eens.',
+    weglopenVraag: 'Weglopen?',
+    weglopenUitleg: 'Loop je nu weg, dan telt het als mislukt.',
+    doorgaan: 'Doorgaan',
+    weglopen: 'Weglopen',
+    // voor het scherm bij terugkomst na herladen of weggaan midden in een spel (straat, A2-1)
+    weggelopen: 'Je liep weg. De klus is mislukt, je energie is op.'
   };
   MG.TEKST = TEKST;
 
@@ -205,7 +213,7 @@
     let fase = 'laden';
     let sim = null, lus = null, doek = null, invoer = null, persoon = null, sprites = null, tk = null;
     let pauzeBegin = 0, wachtRaf = 0, drukId = 0, hudTekst = '', klaarVoorStart = false, wilStart = false;
-    let correctie = null, laatsteSoort = '', pauzeWas = null;
+    let correctie = null, laatsteSoort = '', pauzeWas = null, vraagOpen = false;
     // de uitleg mag van de opties afhangen (een duel is iets anders dan een slag): def.uitlegVoor(opties, st) → {titel?, tekst,
     // toetsen} of null (dan def.uitleg)
     const uitleg = (typeof def.uitlegVoor === 'function' && def.uitlegVoor(opties, st)) || def.uitleg || {};
@@ -372,6 +380,7 @@
     }
 
     function druk(x) {
+      if (vraagOpen) return;                                        // de vraag Weglopen? staat open: de knoppen beslissen
       if (fase === 'uitleg') { if (x.actie && !x.los) start(); return; }
       if (fase === 'aftellen' || fase === 'verder' || fase === 'laden') { if (!x.los) schud(TEKST.nogNiet); return; }
       if (fase !== 'spelen') return;                                // pauze en uitslag: het paneel is het antwoord
@@ -401,9 +410,12 @@
     const opZicht = () => { if (doc.hidden) pauzeer('tab'); };
     const opBlur = () => pauzeer('venster');
     const opWeg = () => pauzeer('weg');
+    // de terugknop van de browser of telefoon: de router houdt de pagina vast (MG.bezig); hier de vraag of je wilt weglopen
+    const opTerug = () => vraagWeglopen();
     doc.addEventListener('visibilitychange', opZicht);
     w.addEventListener('blur', opBlur);
     w.addEventListener('pagehide', opWeg);
+    w.addEventListener('popstate', opTerug);
 
     // -------------------------------------------- aftellen op beelden (dezelfde klok als het spel)
     function aftel(ms, opTik, klaar) {
@@ -518,7 +530,24 @@
       verderKnop.focus();
     }
 
+    // Weglopen? met Doorgaan als eerste keuze (en de focus); Doorgaan gaat terug naar de uitleg of verder zoals na een pauze
+    function vraagWeglopen() {
+      if (vraagOpen || !['uitleg', 'aftellen', 'spelen', 'verder', 'pauze'].includes(fase)) return;
+      if (fase !== 'uitleg' && fase !== 'pauze') pauzeer('terug');
+      const inUitleg = fase === 'uitleg';
+      vraagOpen = true;
+      const door = knop(TEKST.doorgaan, () => { vraagOpen = false; if (inUitleg) toonUitleg(); else verder(pauzeWas); }, true);
+      door.classList.add('mg-doorgaan');
+      const weg = knop(TEKST.weglopen, () => { vraagOpen = false; stop('gestopt'); });
+      weg.classList.add('mg-weglopen');
+      const rij = kl('div', 'mg-rij');
+      rij.append(door, weg);
+      toonPaneel([el('h3', null, TEKST.weglopenVraag), el('p', null, TEKST.weglopenUitleg), rij], 'alertdialog');
+      door.focus();
+    }
+
     function verder(was) {
+      vraagOpen = false;
       if (fase !== 'pauze') return;
       veld.style.visibility = '';
       pauzeKnop.hidden = false;
@@ -599,7 +628,11 @@
         pips.setAttribute('aria-label', TEKST.raakVan(u.treffers, st.rondes));
         pips.setAttribute('role', 'img');
       }
-      sc.append(kl('div', 'mg-eind__titel', goed ? TEKST.eindGoed : matig ? TEKST.eindMatig : TEKST.eindMis), getal, pips);
+      // Eén oordeel per uitslag. Beslist de server (naAfloop), dan volgt de kop wat de server besloot (Gelukt of Mislukt) en
+      // komen geluid en reactie van je personage pas dan; zonder server telt de score.
+      const naServer = typeof opties.naAfloop === 'function';
+      const titel = kl('div', 'mg-eind__titel', naServer ? '' : goed ? TEKST.eindGoed : matig ? TEKST.eindMatig : TEKST.eindMis);
+      sc.append(titel, getal, pips);
       kop.append(wie, sc);
       const buit = kl('div', 'mg-eind__buit', '');
       buit.setAttribute('aria-live', 'polite');
@@ -610,11 +643,15 @@
       toonPaneel([kop, buit, tekstP, verderKnop], 'status', 'mg-eind' + (goed ? ' mg-eind--goed' : ''));
       scherm.classList.add('mg-scherm--eind');
       verderKnop.focus();
-      geluid(goed ? 'gewonnen' : 'verloren');
-      reageer(wie, getal, goed);
-      if (typeof opties.naAfloop === 'function') {
+      if (!naServer) { geluid(goed ? 'gewonnen' : 'verloren'); reageer(wie, getal, goed); }
+      if (naServer) {
         Promise.resolve().then(() => opties.naAfloop(u)).then(t => {
           const o = t && typeof t === 'object' ? t : { tekst: t };
+          const ok = typeof o.gelukt === 'boolean' ? o.gelukt : goed;
+          titel.textContent = typeof o.gelukt === 'boolean' ? (ok ? TEKST.eindGelukt : TEKST.eindMislukt) : goed ? TEKST.eindGoed : matig ? TEKST.eindMatig : TEKST.eindMis;
+          paneel.classList.toggle('mg-eind--goed', ok);
+          if (!(o.buit > 0 && ok)) geluid(ok ? 'gewonnen' : 'verloren');
+          reageer(wie, getal, ok);
           if (o.tekst) tekstP.textContent = o.tekst;
           if (o.buit > 0 && o.gelukt !== false) {
             buit.textContent = TEKST.buitErbij(o.buit);
@@ -624,6 +661,7 @@
           }
         }, e => {
           if (w.OW && w.OW.fout) w.OW.fout(e, 'minigame na afloop');
+          titel.textContent = goed ? TEKST.eindGoed : matig ? TEKST.eindMatig : TEKST.eindMis;
           tekstP.textContent = TEKST.fout;
         }).then(() => { verderKnop.disabled = false; verderKnop.focus(); });
       }
@@ -685,6 +723,7 @@
       doc.removeEventListener('visibilitychange', opZicht);
       w.removeEventListener('blur', opBlur);
       w.removeEventListener('pagehide', opWeg);
+      w.removeEventListener('popstate', opTerug);
       if (doek) doek.weg();
       if (sprites && sprites.bitmap && typeof sprites.bitmap.close === 'function') sprites.bitmap.close();
       overlay.remove();
@@ -734,9 +773,9 @@
   function tekstVoor(a) {
     if (!a || !a.uitslag) return a && a.fout ? a.fout : TEKST.fout;
     const u = a.uitslag;
+    // de kop van het eindscherm zegt al Gelukt of Mislukt; hier alleen wat erbij hoort
     const delen = [];
     if (a.code && a.fout) delen.push(a.fout);
-    delen.push(u.gelukt ? TEKST.gelukt : TEKST.mislukt);
     if (u.gelukt && u.buit > 0) delen.push(TEKST.buit(u.buit));
     return delen.join(' ');
   }

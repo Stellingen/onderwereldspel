@@ -181,6 +181,25 @@
 .fam-stoel__beeld--computer{color:var(--messing-tekst)}
 .fam-stoel__wie{display:flex;flex-direction:column;min-inline-size:0;flex:1;font-size:var(--t-s);line-height:var(--l-s)}
 .fam-stoel__wie b{font-size:var(--t-m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fam-stoel__naam{display:flex;align-items:center;gap:6px;min-inline-size:0}
+.fam-stoel .knop{flex:none}
+
+/* aanzien: titel en rand van statusbezit; rustig, een ruitje in de kleur van de rand */
+.aztitel{display:inline-flex;align-items:center;gap:5px;block-size:24px;padding:0 10px 0 7px;border-radius:var(--r-rond);font-size:var(--t-xs);font-weight:var(--g-half);
+  color:var(--tekst);background:var(--vlak-2);box-shadow:inset 0 0 0 1px var(--rand-kleur,var(--lijn-sterk));white-space:nowrap}
+.aztitel__ruit{color:var(--rand-kleur)}
+.aztitel--klein{block-size:auto;padding:0;background:none;box-shadow:none;color:var(--tekst-2);font-weight:var(--g-normaal)}
+.aztitel--brons{/* beeld */--rand-kleur:#B07745}
+.aztitel--zilver{/* beeld */--rand-kleur:#A7B0B8}
+.aztitel--goud{/* beeld */--rand-kleur:#D9A944}
+.aztitel--platina{/* beeld */--rand-kleur:#B9C9D1}
+.aztitel--diamant{/* beeld */--rand-kleur:#7FC8E4}
+.rl-rij[data-rand] .rl-rij__beeld,.rl-podium__plek[data-rand] .rl-podium__beeld{box-shadow:0 0 0 2px var(--rand-kleur)}
+.rl-rij[data-rand="brons"],.rl-podium__plek[data-rand="brons"]{/* beeld */--rand-kleur:#B07745}
+.rl-rij[data-rand="zilver"],.rl-podium__plek[data-rand="zilver"]{/* beeld */--rand-kleur:#A7B0B8}
+.rl-rij[data-rand="goud"],.rl-podium__plek[data-rand="goud"]{/* beeld */--rand-kleur:#D9A944}
+.rl-rij[data-rand="platina"],.rl-podium__plek[data-rand="platina"]{/* beeld */--rand-kleur:#B9C9D1}
+.rl-rij[data-rand="diamant"],.rl-podium__plek[data-rand="diamant"]{/* beeld */--rand-kleur:#7FC8E4}
 .fam-stoel__rol{font-size:var(--t-xs);color:var(--tekst-3);text-transform:none;letter-spacing:.01em}
 .fam-stoel--vrij{border-style:dashed;background:transparent}
 

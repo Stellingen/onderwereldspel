@@ -264,8 +264,11 @@
 
     // ---------------------------------------------------------------- inzetten zetten
     function snap() { terugStapel.push(new Map(inzetten)); if (terugStapel.length > 200) terugStapel.shift(); }
-    function wisUitslag() {
+    // houd = true: de inzet van de uitslag blijft staan (Draai speelt hem opnieuw, Verdubbelen verdubbelt hem, zoals de balk
+    // laat zien); een tik op de tafel begint een nieuwe inzet
+    function wisUitslag(houd) {
       if (fase !== 'uitslag') return;
+      const staat = houd ? new Map(inzetten) : null;
       fase = 'zetten';
       el.rl.setAttribute('data-fase', 'zetten');
       for (const b of el.tafel.querySelectorAll('.is-raak, .is-getal')) b.classList.remove('is-raak', 'is-getal');
@@ -275,9 +278,10 @@
       el.uit.hidden = true;
       sluitWiel();
       // na een uitslag begint de tafel leeg; Herhalen zet de vorige inzet terug
-      inzetten = new Map(); terugStapel.length = 0;
+      inzetten = staat || new Map(); terugStapel.length = 0;
       for (const m of markers.values()) m.remove();
       markers.clear();
+      if (staat) tekenTafel();
     }
     function zet(sleutel, bron) {
       if (fase === 'draait' || schil.bezig()) return false;
@@ -305,7 +309,7 @@
     }
     function herhaalOfDubbel() {
       if (fase === 'draait' || schil.bezig()) return;
-      wisUitslag();
+      wisUitslag(true);
       const L = limieten();
       let nieuw;
       if (!inzetten.size) {
@@ -592,8 +596,8 @@
     async function draai() {
       if (fase === 'draait') { overslaan(); return; }
       if (schil.bezig()) return;
-      if (fase === 'uitslag') wisUitslag();
-      if (!inzetten.size) { schil.melding(vorige && vorige.size ? 'Zet eerst fiches op de tafel, of druk op Herhalen.' : 'Zet eerst fiches op de tafel.', 'fout'); return; }
+      if (fase === 'uitslag') wisUitslag(true);
+      if (!inzetten.size) { tekenTafel(); schil.melding(vorige && vorige.size ? 'Zet eerst fiches op de tafel, of druk op Herhalen.' : 'Zet eerst fiches op de tafel.', 'fout'); return; }
       const lijst = Array.from(inzetten.entries());
       const t = totaal();
       // zichtbaar in dezelfde handler: fase, knop, saldo, wiel

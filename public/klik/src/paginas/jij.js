@@ -153,6 +153,7 @@
       </div>
       <div class="jij-held__chips">
         ${lid ? h`<span class="chip ${lid === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon', 'ico ico--s')}${TX().lidNamen[lid]}</span>` : ''}
+        ${OW.aanzien ? OW.aanzien.chip(OW.aanzien.mijn()) : ''}
         <a class="chip jij-held__fam" href="/game/jij/familie" data-nav>${mijnF ? h`${OW.familie.wapen(mijnF.id, 18)}${mijnF.naam}` : h`${ico('familie', 'ico ico--s')}${t.geenFamilie}`}</a>
       </div>
       <a class="knop jij-held__knop" href="/game/jij/uitrusting" data-nav>${ico('hanger', 'ico ico--s')}${t.aanpassen}</a>`;
@@ -185,7 +186,7 @@
       if (!TX()) { p.vak(root, () => !!TX(), () => ''); return; }
       p.ui.q = '';
       OW.morph(root, geraamte().html);
-      p.vak('jij-held', () => { const r = rangStand(); const f = OW.familie && OW.familie.data(); return [r.rang, r.stap, r.xp, tier(), naam(), f && f.jij ? f.jij.familie || '' : '']; }, heldHtml);
+      p.vak('jij-held', () => { const r = rangStand(); const f = OW.familie && OW.familie.data(); return [r.rang, r.stap, r.xp, tier(), naam(), f && f.jij ? f.jij.familie || '' : '', OW.aanzien ? JSON.stringify(OW.aanzien.mijn()) : '']; }, heldHtml);
       p.vak('jij-lijst', () => [p.ui.q.trim(), rangStand().rang].concat(statusSleutel()), () => lijstHtml(p.ui.q));
       p.vak('jij-tel', () => p.ui.q.trim(), () => { const q = p.ui.q.trim(); if (!q) return ''; const n = zoekUit(q).length; return n ? TX().hub.gevonden(n) : TX().hub.niets(q); });
       const beeld = root.querySelector('.jij-held__beeld');

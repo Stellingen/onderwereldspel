@@ -209,10 +209,17 @@
     return { lees: k => zaak('get', k), schrijf: (k, v) => zaak('put', v, k) };
   })();
   // de versie van de tekenaar zit in de naam van zijn bundel: een nieuwe tekenaar = een nieuwe sleutel
-  function voorraadSleutel(o, dpr) {
+  // De kleding die het personage draagt (speeltest mobiel 1: overal dezelfde outfit). OW.schil.kleding = () => aan zet de
+  // eigenaar van Uitrusting; zonder die functie tekent de tekenaar zoals voorheen. De kleding zit in de sleutel van de
+  // voorraad: na aan- of uittrekken is er een nieuw beeld, nooit een oud uit de voorraad.
+  const kledingNu = o => {
+    if (o && o.aan) return o.aan;
+    try { return typeof schilApi.kleding === 'function' ? schilApi.kleding() || null : null; } catch (e) { return null; }
+  };
+  function voorraadSleutel(o, dpr, aan) {
     const c = w.S && w.S.profiel && w.S.profiel.char;
     const b = (OW.opstart && OW.opstart.bundels && OW.opstart.bundels.persoon) || '';
-    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : ''].join('|');
+    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', aan ? JSON.stringify(aan) : ''].join('|');
   }
   function zetBeeld(doek, bm) {
     if (doek.width !== bm.width) doek.width = bm.width;
@@ -226,13 +233,14 @@
     if (!doek) return Promise.resolve(false);
     o = o || {};
     const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
-    const sleutel = voorraadSleutel(o, dpr);
+    const aan = kledingNu(o);
+    const sleutel = voorraadSleutel(o, dpr, aan);
     if (doek.__persoon !== sleutel) doek.__echt = false;
     doek.__persoon = sleutel;
     const echt = () => {
       const P = OW.Persoon, spec = specNu();
       if (!P || !spec || typeof P.beeld !== 'function') return false;
-      return P.beeld(spec, { beeld: o.beeld || 'hoofd', maat: o.maat || 48, dpr }).then(bm => {
+      return P.beeld(spec, Object.assign({ beeld: o.beeld || 'hoofd', maat: o.maat || 48, dpr }, aan ? { aan } : {})).then(bm => {
         if (!doek.isConnected || doek.__persoon !== sleutel) return false;
         doek.__echt = true;
         zetBeeld(doek, bm);
@@ -807,7 +815,7 @@
       blok.hidden = !lijst.length;
       OW.morph(veld.klaar, h`${lijst.map(k => h`<a href="${k.naar || '/game'}" data-nav data-k="${k.id}">${ico(k.ico || 'vink', 'ico kleur-' + (k.kleur === 'geld' ? 'geld' : 'messing'))}<span>${k.tekst}</span>${k.bedrag != null ? OW.ruw(OW.geld.html(k.bedrag, { soort: 'bezit', ruimte: 'krap' })) : ''}</a>`)}`.html);
     });
-    kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; return c ? JSON.stringify(c) : ''; }, () => tekenPersoon(veld.pop, { beeld: 'hoofd', maat: 48 }));
+    kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; const k = kledingNu(); return (c ? JSON.stringify(c) : '') + '|' + (k ? JSON.stringify(k) : ''); }, () => tekenPersoon(veld.pop, { beeld: 'hoofd', maat: 48 }));
     kijk('dagdeel', () => (OW.tijd && OW.dagdeel ? OW.dagdeel() : ''), () => OW.klok.dagdeel && OW.klok.dagdeel.bijwerken());
     return true;
   }

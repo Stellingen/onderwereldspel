@@ -301,3 +301,12 @@ Besluit groepseigenaar: voorstel A uit `docs/revamp/bouw/late-spel-voorstel.md`.
 - **Ranglijst**: elke rij heeft `rand` en `titel` (of null); nieuwe lijst `GET /api/ranglijst?lijst=aanzien` = wat je dit seizoen
   aan statusbezit uitgaf (in centen, zoals vermogen). Randen: brons, zilver, goud, platina, diamant.
 - Huurmoord: de uitslag heeft nu ook `xpKlus` en `xpExtra` (0: extra XP geldt alleen voor klussen).
+
+## 12 dec avond, A2-2 vervolg: statusbezit, pandblad, belasting bij de bank, achterstand gespeeld
+- **Statusbezit** staat bij Bezit onder Panden (`data-vak="bz-status"`): vitrines met een getekend ding, prijs, titel en rand
+  (metalen streep, klassen `vitrine--brons` tot `vitrine--diamant`), op slot met "Vanaf <rang>". Kopen via `OW.geldvraag` met
+  het bedrag en "het geld is weg"; actie `bezit-status-koop` (data-arg = id), `POST /api/bezit/status/koop`. A2-3: de randkleuren
+  staan in `css/40-schermen/bezit.css` als `--metaal` per rand, mocht de ranglijst dezelfde willen.
+- **`OW.bedragblad` optie `nulMag`**: 0 (leeg veld) is ook een keuze. Het pandvenster gebruikt dit: het bedrag is het zwarte deel.
+- **Bank**: in de saldokaart staat de vermogensbelasting van vannacht (`belasting` uit `GET /api/bank`), alleen als er iets af gaat.
+- Achterstand bij de bank met gedwongen verkoop van onderpand in de browser gespeeld: meldingen kloppen, het grootboek klopt.

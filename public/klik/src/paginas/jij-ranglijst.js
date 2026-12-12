@@ -18,7 +18,7 @@
   const { h } = OW;
   const TX = () => (OW.teksten && OW.teksten.jij) || null;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
-  const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'families'];
+  const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'aanzien', 'families'];
   const LID_CHIP = ['', 'chip--vip', 'chip--hr'];
   // meldknop per speler (M5-07): naar het meldformulier van de site, met de straatnaam ingevuld
   const meld = naam => h`<a class="rl-meld" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}" aria-label="${'Meld ' + naam}">${TX().meld}</a>`;
@@ -99,14 +99,17 @@
     const sub = [r.rangNaam, r.familie].filter(Boolean).join(' · ');
     // VIP en High roller staan als label bij de naam, op elke breedte (de chips rechts vallen op de telefoon weg)
     const lidLabel = lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]} rl-rij__lid">${TX().lidNamen[lid]}</span>` : '';
-    return h`<li class="rl-rij${r.jij ? ' is-jij' : ''}${r.podium ? ' rl-rij--p' + r.plek : ''}" data-k="${waar}${r.plek}"${r.jij ? h` id="rl-${waar}-mij"` : ''}>
+    return h`<li class="rl-rij${r.jij ? ' is-jij' : ''}${r.podium ? ' rl-rij--p' + r.plek : ''}" data-k="${waar}${r.plek}"${r.jij ? h` id="rl-${waar}-mij"` : ''}${randAttr(r)}>
       <span class="rl-rij__plek">${r.plek}</span>
       <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
-      <span class="rl-rij__wie"><span class="rl-rij__naamregel"><span class="rl-rij__naam">${r.naam}</span>${lidLabel}</span><span class="rl-rij__sub">${sub}</span></span>
+      <span class="rl-rij__wie"><span class="rl-rij__naamregel"><span class="rl-rij__naam">${r.naam}</span>${lidLabel}</span><span class="rl-rij__sub">${r.titel ? h`${OW.aanzien.chip(r, true)}${sub ? ' · ' : ''}` : ''}${sub}</span></span>
       <span class="rl-rij__chips">${r.nieuw ? h`<span class="chip chip--klein" title="${t.nieuwUitleg}">${t.nieuw}</span>` : ''}${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : meld(r.naam)}</span>
       <span class="rl-rij__waarde">${waarde(l, r)}</span></li>`;
   }
   function skeletRijen(n) { return h`${Array.from({ length: n }, (x, i) => h`<li class="rl-rij rl-rij--skelet" data-k="sk${i}"><span class="skelet"></span></li>`)}`; }
+
+  // rand van statusbezit (brons tot diamant) als ring om het portret; null = geen rand
+  const randAttr = r => (r && r.rand && OW.aanzien.RANDEN.includes(r.rand) ? h` data-rand="${r.rand}"` : '');
 
   // ---------------------------------------------------------------- podium
   // een lege plek op het podium: een silhouet (hoofd en schouders), zodat het podium nooit kaal oogt
@@ -121,7 +124,7 @@
           <span class="rl-podium__naam">${t.podiumVrij}</span><span class="rl-podium__waarde">${x && x.rijen && x.rijen.length && i === 0 ? t.podiumWie : ''}</span>
           <span class="rl-podium__trede"><b>${i + 1}</b></span></li>`;
       }
-      return h`<li class="rl-podium__plek rl-podium__plek--${i + 1}${r.jij ? ' is-jij' : ''}" data-k="p${l}${i}">
+      return h`<li class="rl-podium__plek rl-podium__plek--${i + 1}${r.jij ? ' is-jij' : ''}" data-k="p${l}${i}"${l === 'families' ? '' : randAttr(r)}>
         <span class="rl-podium__beeld">${l === 'families' ? OW.familie.wapen(r.id, 64) : h`<canvas width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>`}</span>
         <span class="rl-podium__naam">${r.naam}</span>
         <span class="rl-podium__waarde">${waarde(l, r)}</span>
@@ -164,6 +167,13 @@
         <button type="button" class="knop knop--klein" data-actie="rl-opnieuw">${TX().opnieuw}</button></div></div>`;
     }
     if (!x || !x.rijen) return h`<ol class="rl-lijst" role="list">${skeletRijen(10)}</ol>`;
+    if (!x.rijen.length && l === 'aanzien') {
+      const R = OW.regels && OW.regels.rangen, S = OW.data && OW.data.status;
+      const eerste = S ? S.lijst()[0] : null;
+      return h`<div class="leeg leeg--klein"><span class="leeg__ico">${ico('diamant')}</span><h3>${t.leegAanzien}</h3>
+        <p>${t.leegAanzienZin(eerste ? eerste.naam.toLowerCase() : '', eerste && R ? R.RANGEN[eerste.rang].naam : '')}</p>
+        <a class="knop" href="/game/geld/bezit" data-nav>${t.naarBezit}</a></div>`;
+    }
     if (!x.rijen.length) {
       return h`<div class="leeg leeg--klein"><span class="leeg__ico">${ico('trofee')}</span><h3>${t.leeg}</h3><p>${t.leegZin}</p></div>`;
     }
