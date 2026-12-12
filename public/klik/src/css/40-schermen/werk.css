@@ -35,7 +35,7 @@
 .werk-laden__traag{font-size:var(--t-s);opacity:0;animation:werk-traag 1ms 8s forwards}
 @keyframes werk-traag{to{opacity:1}}
 .werk-slot{padding:var(--s-6) var(--s-4)}
-[data-uit]{opacity:.72}
+.knop[data-uit],.schakel>[data-uit]{opacity:.72}
 .knop--hoofd[data-uit]{background:var(--vlak-3);color:var(--tekst-2);border-color:var(--lijn-sterk);box-shadow:none}
 .werk-meer{margin-block-start:var(--s-4);border-block-start:1px solid var(--lijn);padding-block-start:var(--s-2)}
 .werk-meer>summary{display:flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak);cursor:pointer;color:var(--tekst-2);font-size:var(--t-s);
