@@ -123,7 +123,8 @@ function standVan(aanpak, mg) { return MG.stand(spelVan(aanpak), mg); }
 /*
  * Naspelen (zonder DOM): de logica van gedeeld/mg/carjack.js met het zaad van het ticket en de invoer uit de browser
  * ([[actie, t, waarde?], ...], t = speltijd in ms na correctie, zoals mg-lus.js hem bewaart). Het venster is het ruimste
- * dat de browser kan hebben gehad (toets of tik, ongekalibreerd, grove klok, +1 ms afronding), zodat een eerlijke speler
+ * dat de browser kan hebben gehad (timing: toets of tik, ongekalibreerd, grove klok; reactie: de langste reactietijd; +1 ms
+ * afronding), met hetzelfde verloop van de rondes, zodat een eerlijke speler
  * nooit minder treffers krijgt dan hij zag. Een tik op het veld zonder waarde (keuze of plek) telt als de goede keuze.
  * Geeft { treffers, fouten, precies, duurMs, klaar, laatsteT } of null als de invoer geen invoer is.
  */
@@ -142,7 +143,7 @@ function naspelen(aanpak, st, zaad, invoer) {
     const [actie, t, waarde] = x;
     if (!acties.includes(actie) || typeof t !== 'number' || !isFinite(t) || t < 0 || t > AUTO.OPEN_MAX_MS) return null;
     if (waarde != null && !(Number.isInteger(waarde) && waarde >= 0 && waarde < 3)) return null;
-    evs.push({ id: i + 1, actie, t, waarde: waarde == null ? null : waarde, bron: 'tik', los: false });
+    evs.push({ id: i + 1, actie, t, waarde: waarde == null ? null : waarde, los: false });
   }
   evs.sort((a, b) => a.t - b.t || a.id - b.id);
   // ruimste venster: het lenigste van toets en tik
@@ -153,9 +154,11 @@ function naspelen(aanpak, st, zaad, invoer) {
     const h = Math.max(...['toets', 'tik'].map(b => Math.max(MG.TIMING.ondergrens[b], st.venster[b])));
     v = { vroeg: h + ruw + 1, laat: h * MG.CORRECTIE.laatOngekalibreerd + ruw + 1, precies: Math.max(st.precies.toets, st.precies.tik) + 1 };
   }
+  // reactie: de bron met de langste reactietijd oordeelt (de rondeklok blijft gelijk, zodat het verloop hetzelfde blijft)
+  let bronR = 'tik';
   if (st.reactie) {
-    const L = Math.max(st.reactie.toets, st.reactie.tik, MG.REACTIE.ondergrens.toets, MG.REACTIE.ondergrens.tik) + ruw + 1;
-    sp.reactie = { toets: L, tik: L, precies: st.reactie.precies + ruw + 1 };
+    bronR = st.reactie.tik >= st.reactie.toets ? 'tik' : 'toets';
+    sp.reactie = { toets: st.reactie.toets, tik: st.reactie.tik, precies: st.reactie.precies + 1 };
   }
   let t = 0, eind = null, eindT = null;
   const ctx = {
@@ -181,6 +184,7 @@ function naspelen(aanpak, st, zaad, invoer) {
         const s = spel.staat();
         ev.waarde = V.soort === 'keuze' ? s.goed : s.plek;
       }
+      ev.bron = bronR;
       ev.geleden = Math.max(0, t - ev.t);
       spel.invoer(ev);
     }

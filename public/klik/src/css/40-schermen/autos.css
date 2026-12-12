@@ -1,0 +1,28 @@
+/* Straat › Auto’s, tab Stelen: de keuze van de aanpak (zes carjackspellen) en de open poging na een verversing.
+   Telefoon één kolom, vanaf 700 px twee en vanaf 1100 px drie kolommen. Alleen tokens; alleen transform en opacity bewegen. */
+@layer schermen{
+.aanpak{border:0;margin:var(--s-4) 0 0;padding:0;min-inline-size:0}
+.aanpak__kop{font-family:var(--f-kop);font-size:var(--t-m);line-height:var(--l-m);color:var(--tekst);margin-block-end:var(--s-2);padding:0}
+.aanpak__lijst{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2)}
+.aanpak__optie{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);align-items:start;text-align:start;inline-size:100%;
+  padding:var(--s-3);min-block-size:48px;border-radius:var(--r-m);border:1px solid var(--lijn);background:var(--vlak-2);color:var(--tekst);
+  font:inherit;cursor:pointer;transition:transform .12s ease-out,opacity .12s ease-out}
+.aanpak__optie:hover{border-color:var(--lijn-sterk)}
+.aanpak__optie:active{transform:scale(.985)}
+.aanpak__optie[aria-checked="true"]{border-color:var(--messing);box-shadow:inset 0 0 0 1px var(--messing);background:var(--vlak)}
+.aanpak__optie:focus-visible{outline:2px solid var(--messing);outline-offset:2px}
+.aanpak__ico{display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:var(--r-m);background:var(--vlak);color:var(--tekst-2)}
+.aanpak__optie[aria-checked="true"] .aanpak__ico{background:var(--messing);color:var(--op-messing)}
+.aanpak__tekst{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.aanpak__tekst b{font-weight:var(--g-half)}
+.aanpak__wat{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
+.aanpak__vraagt{display:flex;gap:5px;align-items:flex-start;color:var(--tekst);font-size:var(--t-xs);line-height:var(--l-xs)}
+.aanpak__vraagt .ico{flex:none;margin-block-start:1px;color:var(--messing-tekst)}
+.aanpak__kans{margin-block:var(--s-3) 0;font-size:var(--t-s);line-height:var(--l-s)}
+.auto-open{margin-block:var(--s-3)}
+.auto-open .tipvak__tekst p{margin:0}
+.auto-open .knoppen{margin-block-start:var(--s-3)}
+@media (min-width:700px){.aanpak__lijst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.aanpak__lijst{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.aanpak__optie{transition:none}.aanpak__optie:active{transform:none}}
+}

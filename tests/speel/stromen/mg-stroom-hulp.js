@@ -109,7 +109,12 @@ async function eind(page) {
 async function speel(page, id, bot) {
   await begin(page);
   if (bot === 'niets') {
-    await H.spoel(page, 26000);
+    // in stukjes, met even echte tijd ertussen: een spel dat per ronde iets van de server haalt (slag) moet dat kunnen
+    for (let t = 0; t < 60000; t += 200) {
+      if (await page.evaluate(() => !MG.huidig || MG.huidig.fase !== 'spelen')) break;
+      await page.clock.runFor(200);
+      await slaap(10);
+    }
   } else {
     const gedaan = new Set();
     for (let i = 0; i < 2000; i++) {

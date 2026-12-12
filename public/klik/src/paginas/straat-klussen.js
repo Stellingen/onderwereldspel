@@ -41,7 +41,8 @@
   const FILTER = 'klussen:alles';
 
   // ---------------------------------------------------------------- toestand (alleen lezen)
-  const lokaal = { wacht: {}, klusNr: null, keuze: null, mg: 'nee', laatsteOpen: null };
+  const lokaal = { wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: 0 };
+  const RUST_MS = 2100;                // de server weigert meer dan één klus per 2 s (429); de knop wacht dat zelf af
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const bron = () => (w.T && w.T.bron) || {};
 
@@ -140,21 +141,38 @@
   const kansKlasse = k => (k >= 70 ? 'kans--hoog' : k >= 50 ? 'kans--mid' : 'kans--laag');
 
   OW.klussen = {
-    info, doel, beste, waarom, metSpel, icoon, kansKlasse, isEerste, goedkoopsteEnergie, lokaal,
-    kies(id) { lokaal.keuze = id; }
+    info, doel, beste, waarom, metSpel, icoon, kansKlasse, isEerste, goedkoopsteEnergie, lokaal, laadMg, eersteKlus,
+    // open deze klus bij het volgende bezoek; meteen: true start het spel direct (de eerste klus vanaf Start)
+    kies(id, o) { lokaal.keuze = id; lokaal.meteen = !!(o && o.meteen); }
   };
 
   // ---------------------------------------------------------------- de bundel mg (minigames) in de achtergrond laden
+  // ook vanaf Start en "Wie ben jij?" (alvast laden, zodat de eerste klus meteen kan beginnen); geeft een belofte
+  // die waar wordt als MG.klus er is (of onwaar zonder bundel)
   function laadMg() {
-    if (w.MG && typeof w.MG.klus === 'function') { lokaal.mg = 'ja'; return; }
+    if (w.MG && typeof w.MG.klus === 'function') { lokaal.mg = 'ja'; return Promise.resolve(true); }
     const url = OW.opstart && OW.opstart.bundels && OW.opstart.bundels.mg;
-    if (!url || lokaal.mg !== 'nee') return;
+    if (!url) return Promise.resolve(false);
+    const belofte = new Promise(r => lokaal.mgWacht.push(r));
+    if (lokaal.mg !== 'nee') return belofte;
     lokaal.mg = 'laden';
+    const klaarMet = ok => { lokaal.mg = ok ? 'ja' : 'nee'; for (const r of lokaal.mgWacht.splice(0)) r(ok); OW.na(false); };
     const s = document.createElement('script');
     s.src = url;
-    s.onload = () => { lokaal.mg = 'ja'; OW.na(false); };
-    s.onerror = () => { lokaal.mg = 'nee'; };
+    s.onload = () => klaarMet(!!(w.MG && typeof w.MG.klus === 'function'));
+    s.onerror = () => klaarMet(false);
     document.head.append(s);
+    return belofte;
+  }
+
+  // de eerste klus van een nieuwe speler: Mo vraagt om te bedelen bij Centraal (teksten/eerste-dag.js); kan dat niet,
+  // dan de beste klus met een spel, anders de beste
+  function eersteKlus(i) {
+    i = i || info();
+    if (!isEerste(i)) return null;
+    const mo = R().misdaden.klus('bedelen');
+    if (mo) { const d = doel(mo, i); if (d.kan) return d; }
+    return beste(i);
   }
 
   // ---------------------------------------------------------------- teksten met getallen
@@ -201,10 +219,19 @@
   const filterAlles = () => !!(w.S && w.S.ui && w.S.ui.ingeklapt && w.S.ui.ingeklapt[FILTER]);
   const breed = () => !!(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches);
 
+  // wat er gebeurt als het misgaat, voor precies de klussen in deze groep: geen cel beloven waar geen cel is
+  function groepGevolg(soort, klussen) {
+    const s = TX().soorten[soort], g = TX().groepGevolg;
+    if (zacht(info())) return g.zacht;
+    if (klussen.length && klussen.every(k => !k.cel && !k.pak)) {
+      if (klussen.every(k => k.weggestuurd)) return klussen.some(k => k.boete) ? g.wegOfBoete : g.weg;
+    }
+    return s.mislukt;
+  }
   function groepHtml(soort, klussen) {
     const s = TX().soorten[soort];
     return h`<div class="klus-groep" data-k="g-${soort}">
-      <h3 class="groep-kop">${ico(SOORT_ICO[soort], 'ico ico--s')}<span>${s.naam}</span><span class="lijn" aria-hidden="true"></span><span class="groep-kop__gevolg">${s.mislukt}</span></h3>
+      <h3 class="groep-kop">${ico(SOORT_ICO[soort], 'ico ico--s')}<span>${s.naam}</span><span class="lijn" aria-hidden="true"></span><span class="groep-kop__gevolg">${groepGevolg(soort, klussen)}</span></h3>
       <ul class="lijst klus-lijst" role="list">${klussen.map(k => h`<li data-vak="klus-${k.id}" data-k="${k.id}"></li>`)}</ul></div>`;
   }
   function perSoort(klussen) {
@@ -303,7 +330,7 @@
           <label class="rij${keuze === 'snel' ? ' is-gekozen' : ''}"><input type="radio" name="klus-keuze" value="snel" data-actie-change="klus-keuze" data-arg="snel"${keuze === 'snel' ? OW.ruw(' checked') : ''}><span class="rij__icoon">${ico('snel')}</span><span class="rij__tekst"><span class="rij__titel">${t.snelTitel}</span><span class="rij__sub">${t.snelSub(d.kansSnel)}</span></span></label>
         </fieldset>`
       : h`<p class="tipvak klusblad__geenspel">${ico('snel')}<span class="tipvak__tekst">${t.geenSpel(d.kansSnel)}</span></p>`}
-      <p class="risico-regel">${ico('gezocht', 'ico ico--s')}<span>${t.risico}${hitteKost ? ' ' + t.hitteNu(hitteKost) : ''}</span></p>
+      <p class="risico-regel">${ico('gezocht', 'ico ico--s')}<span>${k.pak || k.cel ? t.risico : t.risicoZonderCel}${hitteKost ? ' ' + t.hitteNu(hitteKost) : ''}</span></p>
       ${zacht(i) ? h`<p class="risico-regel risico-regel--zacht">${ico('info', 'ico ico--s')}<span>${TX().gevolg.zacht}</span></p>` : ''}
       ${b.fout ? h`<p class="foutvak" role="alert">${ico('info')}<span>${b.fout}</span></p>` : ''}
       ${d.reden ? h`<p class="foutvak klusblad__reden" id="klus-reden">${ico('info')}<span>${redenLang(d.reden, k)}</span></p>` : ''}`;
@@ -321,6 +348,7 @@
   function uitslagKop(u) {
     const kk = TX().uitslag.koppen;
     if (u.opgepakt) return { kop: kk.gepakt, soort: 'gepakt' };
+    if (u.gelukt && u.klusNr === 1) return { kop: kk.eerste, soort: 'goed' };
     if (u.gelukt) return { kop: !u.overslaan && u.s >= 0.9 ? kk.schoon : kk.gelukt, soort: 'goed' };
     if (u.weggestuurd) return { kop: kk.weggestuurd, soort: 'mis' };
     return { kop: kk.mislukt, soort: 'mis' };
@@ -457,12 +485,16 @@
   w.addEventListener('popstate', () => { if (pagina.venster) { pagina.mgBezig = false; sluitVenster(); } });
 
   // ---------------------------------------------------------------- een klus doen
+  // de uitslag staat groot in het klusblad: de melding gaat alleen naar het postvak (geen kaart over de lijst), met geluid
   function meldUitslag(k, u) {
     const t = TX().uitslag;
-    if (u.opgepakt) OW.meld({ soort: 'verlies', titel: t.meldGepakt, tekst: t.meldTekst(k.naam, u.xp), ico: 'boeien' });
-    else if (u.gelukt) OW.meld({ soort: 'winst', titel: t.meldGelukt(geld(u.buit)), tekst: t.meldTekst(k.naam, u.xp), ico: 'zak' });
-    else OW.meld({ soort: 'verlies', titel: t.meldMislukt, tekst: t.meldTekst(k.naam, u.xp) });
+    const toon = !(pagina.root && pagina.root.isConnected) ? undefined : false;
+    if (u.opgepakt) OW.meld({ soort: 'verlies', titel: t.meldGepakt, tekst: t.meldTekst(k.naam, u.xp), ico: 'boeien', toon, groep: 'klus' });
+    else if (u.gelukt) OW.meld({ soort: 'winst', titel: t.meldGelukt(geld(u.buit)), tekst: t.meldTekst(k.naam, u.xp), ico: 'zak', toon, groep: 'klus' });
+    else OW.meld({ soort: 'verlies', titel: t.meldMislukt, tekst: t.meldTekst(k.naam, u.xp), toon, groep: 'klus' });
+    geluid(u.opgepakt ? 'fout' : u.gelukt ? 'geld-erbij' : 'klus.mislukt', u.gelukt ? { groot: u.buit >= 5 * k.gem || u.klusNr === 1 } : undefined);
   }
+  function geluid(naam, o) { try { if (OW.geluid && OW.geluid.speel) OW.geluid.speel(naam, o); } catch (e) { /* geen geluid is geen fout */ } }
 
   function verwerk(k, a) {
     const u = a.uitslag;
@@ -489,6 +521,10 @@
     }
     const spel = d.spel && pagina.blad.keuze === 'spel';
     pagina.blad.fout = null;
+    // twee klussen vlak na elkaar: de server wil 2 s rust; wacht dat hier af in plaats van "Rustig aan" te tonen
+    const rust = RUST_MS - (Date.now() - lokaal.laatsteStart);
+    if (rust > 0) await new Promise(r => setTimeout(r, rust));
+    lokaal.laatsteStart = Date.now();
     let a = null;
     try {
       if (spel) {
@@ -573,8 +609,9 @@
       }).catch(() => { /* zonder antwoord blijft het een schatting; de server beslist toch */ });
 
       const i0 = info();
-      const keuze = lokaal.keuze;
+      const keuze = lokaal.keuze, meteen = lokaal.meteen && !!keuze;
       lokaal.keuze = null;
+      lokaal.meteen = false;
       const b0 = beste(i0);
       const eerst = keuze || (b0 ? b0.k.id : null) || (eigen(i0)[0] || {}).id || null;
       pagina.blad = eerst ? { id: eerst, keuze: 'spel', fase: 'kies', a: null, fout: null, rev: 1 } : null;
@@ -591,7 +628,7 @@
 
       // de lijst: alleen opnieuw bij een andere keuze of een nieuwe rang; de rijen melden zich daarna zelf aan
       const rijen = new Set();
-      p.vak('klus-lijst', () => [filterAlles(), info().rang, pagina.lijstVersie], () => {
+      p.vak('klus-lijst', () => [filterAlles(), info().rang, pagina.lijstVersie, zacht(info())], () => {
         const html = lijstHtml();
         const ids = String(html).match(/data-vak="klus-([a-z0-9]+)"/g) || [];
         for (const m of ids) {
@@ -624,6 +661,18 @@
       // een link in het blad (bajes, trainen): eerst het blad dicht, anders blijft het open boven de nieuwe pagina
       p.actie('klus-naar', pad => { if (!/^\/game\//.test(pad)) return; pagina.mgBezig = false; sluitVenster(); OW.ga(pad); });
 
+      // de eerste klus vanaf Start: meteen het spel, zonder blad ertussen (binnen een halve minuut na "Wie ben jij?").
+      // Is het spel er niet op tijd (geen bundel, trage lijn), dan gewoon het blad.
+      if (meteen) {
+        const tot = new Promise(r => setTimeout(() => r(false), 6000));
+        Promise.race([laadMg(), tot]).then(ok => {
+          if (pagina.root !== root || !root.isConnected || !pagina.blad || pagina.blad.id !== keuze) return;
+          const k = R().misdaden.klus(keuze), d = k && doel(k, info());
+          if (ok && d && d.kan && d.spel) { pagina.blad.keuze = 'spel'; doeKlus(keuze); return; }
+          if (!breed()) toonVenster(); else { const kop = document.getElementById('klusblad-t'); if (kop) kop.focus(); }
+        });
+        return;
+      }
       // eerst gekozen op Start: meteen het blad (op de telefoon als blad van onderen)
       // na de paginawissel: OW.ga zet de focus eerst op de pagina, daarna pas het blad
       if (keuze) w.requestAnimationFrame(() => {

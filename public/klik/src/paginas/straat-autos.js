@@ -1,8 +1,14 @@
 /* paginas/straat-autos.js (M2-18, ontwerp 03 §4.3, 01 §9.9 en §11): Straat › Auto’s.
  *
  * Drie tabs op dezelfde plek (tablist met pijltjes): Stelen · Garage · Verkopen.
- *   Stelen:   GET /api/autos (kans, pogingen vandaag, wachttijd, garage); POST /api/autos/stelen. De uitslag staat in de
- *             kaart, met "Naar de heler voor € …" als het gelukt is.
+ *   Stelen:   GET /api/autos (kans, pogingen vandaag, wachttijd, garage, de zes aanpakken, je open poging). Je kiest een
+ *             aanpak (wat het is en wat het vraagt) en speelt het carjackspel van die aanpak: POST /api/autos/stelen/start
+ *             geeft ticket en zaad, MG.speel('carjack-<aanpak>') speelt, POST /api/autos/stelen/einde stuurt de invoer (de
+ *             server rekent de score zelf na). Overslaan of Stoppen in het spel: POST /api/autos/stelen/stop. "Snel, zonder
+ *             spel": POST /api/autos/stelen (de vaste overslaan-uitkomst). Ververs je midden in het spel, dan staat je poging
+ *             bovenaan met Speel verder (zelfde ticket en zaad) of Laat maar (telt als overgeslagen). De uitslag staat in de
+ *             kaart met de auto die je hebt en "Naar de heler voor € …".
+ *             Het spel komt uit de bundel mg; die laadt deze pagina in de achtergrond (zoals Klussen).
  *   Garage:   de auto's uit GET /api/bezit (autos.van) als raster van kaarten 16:9 met een tekening per klasse.
  *   Verkopen: per auto heler en sloop (POST /api/bezit/auto/verkoop {id, via}), met een vraag vooraf; een auto met papieren
  *             ook aan een particulier. Papieren voor een gestolen auto regel je bij Witwassen.
@@ -22,7 +28,24 @@
   const KLEUREN = ['#7A1F24', '#1F4E79', '#2F5D3A', '#C9A227', '#3A3F47', '#8A4B2A', '#5B2C6F', '#B8BEC4', '#0E6E6E', '#A33B2B'];
   const TABS = ['stelen', 'garage', 'verkopen'];
 
-  const st = { autos: null, autosFout: null, bezit: null, bezitFout: null, tab: 'stelen', uitslag: null, n: 0 };
+  const st = { autos: null, autosFout: null, bezit: null, bezitFout: null, tab: 'stelen', uitslag: null, n: 0,
+    aanpak: 'tank', bezig: false, mg: 'nee' };
+  const AANPAK_ICO = { tank: 'oog', bezorger: 'pakket', licht: 'stip', garage: 'slot', tik: 'let-op', oprit: 'sleutel' };
+  const SOORT_ICO = { timing: 'klok', reactie: 'snel', keuze: 'oog' };
+
+  // ---------------------------------------------------------------- de bundel mg (minigames) in de achtergrond laden
+  function laadMg() {
+    if (w.MG && typeof w.MG.speel === 'function') { st.mg = 'ja'; return; }
+    const url = OW.opstart && OW.opstart.bundels && OW.opstart.bundels.mg;
+    if (!url || st.mg !== 'nee') return;
+    st.mg = 'laden';
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = () => { st.mg = 'ja'; OW.na(false); };
+    s.onerror = () => { st.mg = 'nee'; OW.na(false); };
+    document.head.append(s);
+  }
+  const spelKlaar = id => !!(w.MG && typeof w.MG.def === 'function' && w.MG.def(id) && typeof w.MG.speel === 'function');
 
   function haalAutos() { return OW.api.get('/api/autos').then(a => { st.autos = a; st.autosFout = null; OW.na(false); }, e => { st.autosFout = e; OW.na(false); }); }
   function haalBezit() { return OW.api.get('/api/bezit').then(a => { st.bezit = a; st.bezitFout = null; OW.na(false); }, e => { st.bezitFout = e; OW.na(false); }); }
@@ -77,46 +100,85 @@
     const kop = u.opgepakt ? t.uitslag.gepakt : u.gelukt ? t.uitslag.gelukt : t.uitslag.mislukt;
     const soort = u.opgepakt ? 'gepakt' : u.gelukt ? 'goed' : 'mis';
     const verkocht = u.auto && !autosVan().some(a => a.id === u.auto.id) && st.bezit;
+    const pct = x => OW.geld.procent(x, { decimalen: 0 });
+    const hoe = u.aanpak && t.aanpakken[u.aanpak] ? t.aanpakken[u.aanpak].naam : null;
     return h`<div class="uitslag uitslag--${soort} auto-uitslag" data-k="u${st.n}">
       ${u.auto ? h`<canvas class="auto-uitslag__beeld" width="480" height="270" aria-hidden="true" data-eigen data-auto="${u.auto.klasse}:${u.auto.id}"></canvas>` : ''}
       <h3 class="uitslag__kop" tabindex="-1">${kop}</h3>
       <ul class="uitslag__regels" role="list">
-        ${u.auto ? h`<li>${t.uitslag.auto(klasseNaam(u.auto.klasse), OW.geld.procent(u.auto.staat, { decimalen: 0 }))}</li><li>${t.uitslag.waarde(geld(u.auto.waarde), geld(u.auto.heler))}</li>` : ''}
+        ${u.auto ? h`<li>${t.uitslag.auto(klasseNaam(u.auto.klasse), pct(u.auto.staat))}</li><li>${t.uitslag.waarde(geld(u.auto.waarde), geld(u.auto.heler))}</li>` : ''}
+        ${u.gelukt && u.garageVol ? h`<li>${t.uitslag.garageVol}</li>` : ''}
         ${!u.gelukt && !u.opgepakt ? h`<li>${t.uitslag.misluktZin}</li>` : ''}
         ${u.opgepakt && u.cel ? h`<li>${t.uitslag.gepaktZin(Math.max(1, Math.round(u.cel.duurS / 60)))}</li>` : ''}
         ${u.cel && u.cel.beslag ? h`<li>${t.uitslag.beslag(geld(u.cel.beslag))}</li>` : ''}
-        <li class="kleur-2">${t.uitslag.kans(OW.geld.procent(u.kans, { decimalen: 0 }))}</li></ul>
+        <li class="kleur-2">${u.s != null ? t.uitslag.gespeeld(hoe, u.oordeel, Math.round(u.s * 100), pct(u.kans), pct(u.kansVoor))
+          : t.uitslag.overgeslagen(t.uitslag.telt[u.telt] || t.uitslag.telt.overgeslagen, pct(u.kans))}</li></ul>
       <div class="knoppen">
         ${u.auto && !verkocht ? h`<button type="button" class="knop knop--geld" data-actie="auto-heler-nu" data-arg="${u.auto.id}">${t.uitslag.naarHeler(geld(u.auto.heler))}</button>` : ''}
+        ${u.auto && !verkocht ? h`<button type="button" class="knop knop--stil" data-actie="auto-tab" data-arg="garage">${t.uitslag.houden}</button>` : ''}
         ${u.opgepakt ? h`<a class="knop knop--hoofd" href="/game/bajes" data-nav>${t.uitslag.naarBajes}</a>` : ''}
       </div></div>`;
+  }
+
+  // de zes aanpakken: wat het is en wat het vraagt (radiogroep, pijltjes binnen de groep)
+  function aanpakHtml(t, d) {
+    const lijst = d.aanpakken || [];
+    return h`<fieldset class="aanpak"><legend class="aanpak__kop">${t.stelen.aanpakKop}</legend>
+      <div class="aanpak__lijst" role="radiogroup" aria-label="${t.stelen.aanpakKop}">${lijst.map(a => {
+        const x = t.aanpakken[a.id] || { naam: a.naam, wat: '', vraagt: '' };
+        const aan = a.id === st.aanpak;
+        return h`<button type="button" role="radio" class="aanpak__optie" aria-checked="${aan ? 'true' : 'false'}" tabindex="${aan ? '0' : '-1'}"
+          data-actie="auto-aanpak" data-arg="${a.id}" data-k="ap-${a.id}">
+          <span class="aanpak__ico">${ico(AANPAK_ICO[a.id] || 'auto')}</span>
+          <span class="aanpak__tekst"><b>${x.naam}</b><span class="aanpak__wat">${x.wat}</span>
+            <span class="aanpak__vraagt">${ico(SOORT_ICO[a.soort] || 'info', 'ico ico--s')}${t.soorten[a.soort] || ''}: ${x.vraagt}</span></span></button>`;
+      })}</div></fieldset>`;
+  }
+
+  // na een verversing midden in het spel: je poging staat nog open
+  function pogingHtml(t, p) {
+    const x = t.aanpakken[p.aanpak] || { naam: p.aanpak };
+    return h`<div class="tipvak auto-open" role="status" data-k="open-${p.ticket}">${ico('let-op')}<div class="tipvak__tekst">
+      <p><b>${t.open.kop(x.naam)}</b> ${t.open.zin}</p>
+      <div class="knoppen"><button type="button" class="knop knop--hoofd" data-actie="auto-verder">${ico('speel')}${t.open.verder}</button>
+        <button type="button" class="knop knop--stil" data-actie="auto-laat">${t.open.laat}</button></div></div></div>`;
   }
 
   function stelenSleutel() {
     const d = st.autos, i = SW().toestand();
     if (!d) return ['laad', !!st.autosFout, i.rang];
     const r = redenStelen(d, i);
-    return ['s', JSON.stringify(d.garage), d.vandaag, d.kans, d.wachtTot || 0, r ? r.code : '', i.tier, i.rang, st.n, autosVan().length];
+    return ['s', JSON.stringify(d.garage), d.vandaag, d.kans, d.wachtTot || 0, r ? r.code : '', i.tier, i.rang, st.n, autosVan().length,
+      st.aanpak, st.bezig, st.mg, d.poging ? d.poging.ticket : ''];
   }
   function stelenHtml() {
     const t = TX(), d = st.autos, i = SW().toestand();
     if (i.rang < AUTO_RANG) return SW().slotKaart(t.slot, AUTO_RANG, h`<p class="kleur-2">${t.slotGarage}</p>`);
     if (!d) return SW().laadHtml(t, st.autosFout, 'auto-opnieuw');
-    const r = redenStelen(d, i);
+    const r = d.poging ? null : redenStelen(d, i);
     const L = OW.regels.tijden, LID = OW.regels.lid;
+    const pct = x => OW.geld.procent(x, { decimalen: 0 });
+    const x = t.aanpakken[st.aanpak] || { naam: st.aanpak };
+    const kanSpelen = st.mg === 'ja' && spelKlaar('carjack-' + st.aanpak);
+    const uit = r || st.bezig ? OW.ruw(' data-uit aria-describedby="auto-reden"') : '';
     return h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--messing">${ico('auto')}</span>
         <div class="krimp"><h2 class="kaart__titel">${t.stelen.kop}</h2><p class="kaart__sub">${t.stelen.sub}</p></div></div>
       <div class="auto-stats">
-        <div class="stat"><span class="stat__label">${ico('kans', 'ico ico--s')}${t.stelen.kans}</span><span class="stat__getal getal ${d.kans >= 0.7 ? 'kans--hoog' : d.kans >= 0.5 ? 'kans--mid' : 'kans--laag'}">${OW.geld.procent(d.kans, { decimalen: 0 })}</span><span class="stat__extra">${t.stelen.kansUitleg}</span></div>
+        <div class="stat"><span class="stat__label">${ico('kans', 'ico ico--s')}${t.stelen.kans}</span><span class="stat__getal getal ${d.kans >= 0.7 ? 'kans--hoog' : d.kans >= 0.5 ? 'kans--mid' : 'kans--laag'}">${pct(d.kans)}</span><span class="stat__extra">${t.stelen.kansUitleg}</span></div>
         <div class="stat"><span class="stat__label">${ico('klok', 'ico ico--s')}${t.stelen.pogingen}</span><span class="stat__getal getal">${t.stelen.pogingenTekst(d.vandaag, d.perDag)}</span><span class="stat__extra">${t.stelen.pogingenUitleg}</span></div>
         <div class="stat"><span class="stat__label">${ico('pand', 'ico ico--s')}${t.stelen.garage}</span><span class="stat__getal getal${d.garage.bezet >= d.garage.max ? ' kleur-gezocht' : ''}">${t.stelen.garageTekst(d.garage.bezet, d.garage.max)}</span>
           <span class="meter meter--dun ${d.garage.bezet >= d.garage.max ? 'meter--gezocht' : 'meter--messing'}" style="--w:${Math.min(1, d.garage.bezet / d.garage.max)}"><i></i></span></div>
       </div>
       ${uitslagHtml(t)}
+      ${d.poging ? pogingHtml(t, d.poging) : ''}
+      ${d.poging ? '' : aanpakHtml(t, d)}
+      ${d.poging ? '' : h`<p class="kleur-2 aanpak__kans">${t.stelen.kansSpel(pct(d.kansPerfect != null ? d.kansPerfect : d.kans), pct(d.kansOverslaan != null ? d.kansOverslaan : d.kans))}</p>`}
       ${r ? h`<p class="foutvak werk-reden" id="auto-reden">${ico(r.code === 'wacht' ? 'klok' : 'info')}<span>${r.html}</span></p>` : ''}
-      <div class="knoppen auto-knoppen">
+      ${!r && st.bezig ? h`<p class="kleur-2" id="auto-reden">${t.stelen.bezig}</p>` : ''}
+      ${d.poging ? '' : h`<div class="knoppen auto-knoppen">
         ${r && r.code === 'vol' ? h`<button type="button" class="knop" data-actie="auto-tab" data-arg="verkopen">${t.stelen.naarVerkopen}</button>` : ''}
-        <button type="button" class="knop knop--hoofd knop--groot" data-actie="auto-stelen"${r ? OW.ruw(' data-uit aria-describedby="auto-reden"') : ''}>${ico('auto')}${t.stelen.knop}</button></div>
+        <button type="button" class="knop knop--hoofd knop--groot" data-actie="auto-speel"${uit}>${ico('speel')}${kanSpelen || st.mg !== 'laden' ? t.stelen.knopSpel(x.naam) : t.stelen.spelLaden}</button>
+        <button type="button" class="knop knop--stil" data-actie="auto-stelen"${uit}>${ico('snel')}${t.stelen.knop}</button></div>`}
       <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.stelen.risico}</span></p>
       <details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.stelen.lid}</summary>
         ${SW().lidTabel(t.stelen.lid, [[t.stelen.lidWacht, tr => SW().duur(L.duur('autoStelen', tr))], [t.stelen.lidGarage, tr => String(LID.garage[tr])]], t.lidNamen, t.jij, t.wat)}</details>`;
@@ -173,23 +235,113 @@
   }
 
   // ---------------------------------------------------------------- acties
+  // een uitslag van de server tonen (stelen, einde of stop)
+  function toonUitslag(a) {
+    const t = TX();
+    st.autos = a;
+    st.uitslag = a.uitslag;
+    st.n++;
+    const u = a.uitslag;
+    if (u.opgepakt) { SW().geluid('fout'); OW.meld({ soort: 'verlies', titel: t.uitslag.meldGepakt, ico: 'boeien', naar: '/game/bajes' }); }
+    else if (u.gelukt && u.auto) { SW().geluid('bevestiging'); OW.meld({ soort: 'winst', titel: t.uitslag.meldGelukt(klasseNaam(u.auto.klasse)), ico: 'auto' }); }
+    else if (u.gelukt) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: t.uitslag.garageVol }); }
+    else { SW().geluid('fout'); OW.meld({ soort: 'verlies', titel: t.uitslag.meldMislukt }); }
+    haalBezit();
+    OW.naTekenen(() => { const k = document.querySelector('.auto-uitslag .uitslag__kop'); if (k) k.focus({ preventScroll: true }); });
+  }
+  // een 4xx met een uitslag erin (te snel, te laat, klopt niet; of een oude poging die bij een start is afgerond)
+  function lijfVan(e) {
+    const lijf = e && e.lijf;
+    if (lijf && OW.tegoed && OW.tegoed.neem) OW.tegoed.neem(lijf);
+    return lijf || null;
+  }
+
+  // Snel, zonder spel: de vaste overslaan-uitkomst
   async function stelen() {
     const t = TX(), d = st.autos, i = SW().toestand();
-    if (!d) return;
+    if (!d || st.bezig) return;
     const r = redenStelen(d, i);
     if (r) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: r.tekst || t.slot(SW().rangNaam(AUTO_RANG), SW().punten(SW().xpTot(AUTO_RANG))) }); return; }
+    st.bezig = true;
     try {
-      const a = await OW.api.post('/api/autos/stelen', {});
-      st.autos = a;
-      st.uitslag = a.uitslag;
-      st.n++;
-      const u = a.uitslag;
-      if (u.opgepakt) { SW().geluid('fout'); OW.meld({ soort: 'verlies', titel: t.uitslag.meldGepakt, ico: 'boeien', naar: '/game/bajes' }); }
-      else if (u.gelukt) { SW().geluid('bevestiging'); OW.meld({ soort: 'winst', titel: t.uitslag.meldGelukt(klasseNaam(u.auto.klasse)), ico: 'auto' }); }
-      else { SW().geluid('fout'); OW.meld({ soort: 'verlies', titel: t.uitslag.meldMislukt }); }
-      haalBezit();
-      OW.naTekenen(() => { const k = document.querySelector('.auto-uitslag .uitslag__kop'); if (k) k.focus({ preventScroll: true }); });
+      toonUitslag(await OW.api.post('/api/autos/stelen', { aanpak: st.aanpak }));
     } catch (e) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: SW().foutTekst(e, t) }); haalAutos(); }
+    finally { st.bezig = false; OW.na(false); }
+  }
+
+  // Het spel van een start (of van een open poging na een verversing) spelen en afronden.
+  async function speelStart(start) {
+    const t = TX();
+    let a = null;
+    const u = await w.MG.speel(start.spel, Object.assign({}, start.mg || {}, {
+      zaad: start.zaad, ticket: start.ticket, mg: start.spel,
+      naAfloop: async uit => {
+        try {
+          a = await OW.api.post('/api/autos/stelen/einde', {
+            ticket: start.ticket, s: uit.s, duur_ms: uit.duur_ms, treffers: uit.treffers, missers: uit.missers, fouten: uit.fouten,
+            precies: uit.precies, invoer: uit.voorServer ? uit.voorServer.invoer : []
+          });
+        } catch (e) {
+          const lijf = lijfVan(e);
+          a = lijf && lijf.uitslag ? lijf : { fout: SW().foutTekst(e, t) };
+        }
+        const ui = a && a.uitslag;
+        if (!ui) return { tekst: a.fout, gelukt: false };
+        const delen = [];
+        if (a.fout) delen.push(a.fout);
+        delen.push(ui.gelukt && ui.auto ? t.uitslag.spelGelukt(klasseNaam(ui.auto.klasse)) : ui.gelukt ? t.uitslag.garageVol : ui.opgepakt ? t.uitslag.meldGepakt : t.uitslag.meldMislukt);
+        return { tekst: delen.join(' '), gelukt: !!ui.gelukt };
+      }
+    }));
+    if (!a) {
+      // Overslaan of Stoppen in het spel: de server rondt de poging meteen af met de overslaan-uitkomst
+      try { a = await OW.api.post('/api/autos/stelen/stop', { ticket: start.ticket, keuze: u && u.overslaan ? 'overslaan' : 'opgeven' }); }
+      catch (e) { const lijf = lijfVan(e); a = lijf && lijf.uitslag ? lijf : null; if (!a) OW.meld({ soort: 'fout', titel: SW().foutTekst(e, t) }); }
+    }
+    if (a && a.uitslag) toonUitslag(a);
+    else haalAutos();
+  }
+
+  async function speel() {
+    const t = TX(), d = st.autos, i = SW().toestand();
+    if (!d || st.bezig) return;
+    const r = redenStelen(d, i);
+    if (r) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: r.tekst || t.slot(SW().rangNaam(AUTO_RANG), SW().punten(SW().xpTot(AUTO_RANG))) }); return; }
+    if (!spelKlaar('carjack-' + st.aanpak)) { laadMg(); OW.meld({ soort: 'info', titel: t.stelen.spelLaden }); return; }
+    st.bezig = true;
+    OW.na(false);
+    try {
+      let start;
+      try { start = await OW.api.post('/api/autos/stelen/start', { aanpak: st.aanpak }); }
+      catch (e) {
+        const lijf = lijfVan(e);
+        if (lijf && lijf.afgerond) { lijf.uitslag = lijf.afgerond; toonUitslag(Object.assign({}, st.autos, lijf)); }
+        SW().geluid('fout'); OW.meld({ soort: 'fout', titel: SW().foutTekst(e, t) }); haalAutos();
+        return;
+      }
+      st.autos = start;
+      if (start.afgerond) st.uitslag = null;
+      await speelStart(start);
+    } catch (e) { if (OW.fout) OW.fout(e, 'carjacken'); haalAutos(); }
+    finally { st.bezig = false; OW.na(false); }
+  }
+
+  // na een verversing: dezelfde poging verder spelen (zelfde ticket en zaad), of laten lopen (overslaan)
+  async function verder() {
+    const t = TX(), p = st.autos && st.autos.poging;
+    if (!p || st.bezig) return;
+    if (!spelKlaar(p.spel)) { laadMg(); OW.meld({ soort: 'info', titel: t.stelen.spelLaden }); return; }
+    st.bezig = true;
+    try { await speelStart(p); } catch (e) { if (OW.fout) OW.fout(e, 'carjacken'); haalAutos(); }
+    finally { st.bezig = false; OW.na(false); }
+  }
+  async function laatLopen() {
+    const t = TX(), p = st.autos && st.autos.poging;
+    if (!p || st.bezig) return;
+    st.bezig = true;
+    try { toonUitslag(await OW.api.post('/api/autos/stelen/stop', { ticket: p.ticket, keuze: 'overslaan' })); }
+    catch (e) { const lijf = lijfVan(e); if (lijf && lijf.uitslag) toonUitslag(lijf); else { OW.meld({ soort: 'fout', titel: SW().foutTekst(e, t) }); haalAutos(); } }
+    finally { st.bezig = false; OW.na(false); }
   }
 
   async function verkoop(id, via) {
@@ -232,7 +384,7 @@
       </div>`.html);
       OW.naTekenen(() => SW().tekenSfeer(root));
       haalBezit();
-      if (SW().toestand().rang >= AUTO_RANG) haalAutos();
+      if (SW().toestand().rang >= AUTO_RANG) { haalAutos(); laadMg(); }
       if (!TABS.includes(st.tab)) st.tab = 'stelen';
 
       p.vak('auto-chips', () => { const g = garage(), d = st.autos; return [g ? g.bezet : -1, g ? g.max : 0, d ? d.vandaag : -1, d ? d.perDag : 0]; }, () => {
@@ -261,6 +413,17 @@
         OW.naTekenen(() => { const b = document.getElementById('auto-t-' + id); if (b && document.activeElement && document.activeElement.closest('.auto-tabs, .auto-knoppen, .leeg')) b.focus(); });
       });
       p.actie('auto-stelen', () => stelen());
+      p.actie('auto-speel', () => speel());
+      p.actie('auto-verder', () => verder());
+      p.actie('auto-laat', () => laatLopen());
+      p.actie('auto-aanpak', id => {
+        if (!st.autos || !(st.autos.aanpakken || []).some(a => a.id === id)) return;
+        st.aanpak = id;
+        OW.nuTekenen();
+        const b = root.querySelector(`.aanpak__optie[data-arg="${id}"]`);
+        if (b) b.focus();
+        if (OW.Persoon && typeof OW.Persoon.vooraf === 'function' && w.MG) { try { OW.Persoon.vooraf('carjack-' + id); } catch (e) { /* alleen voorbereiding */ } }
+      });
       p.actie('auto-heler-nu', id => verkoop(id, 'heler'));
       p.actie('auto-verkoop', (arg, el) => vraagVerkoop(arg, el));
       p.actie('auto-verkoop-ja', arg => { const [id, via] = String(arg).split(':'); return verkoop(id, via); });
@@ -269,6 +432,20 @@
 
   // pijltjes tussen de tabs (tablist); aangemeld met p.toets in bouw, weg bij het verlaten
   function opToets(e) {
+    const optie = e.target.closest && e.target.closest('.aanpak__optie');
+    if (optie && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.code)) {
+      const ids = ((st.autos && st.autos.aanpakken) || []).map(a => a.id);
+      if (!ids.length) return;
+      e.preventDefault();
+      const i = Math.max(0, ids.indexOf(st.aanpak));
+      const vooruit = e.code === 'ArrowRight' || e.code === 'ArrowDown';
+      const n = e.code === 'Home' ? 0 : e.code === 'End' ? ids.length - 1 : (i + (vooruit ? 1 : -1) + ids.length) % ids.length;
+      st.aanpak = ids[n];
+      OW.nuTekenen();
+      const b = document.querySelector(`.aanpak__optie[data-arg="${st.aanpak}"]`);
+      if (b) b.focus();
+      return;
+    }
     const tab = e.target.closest && e.target.closest('.auto-tabs [role="tab"]');
     if (!tab || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.code)) return;
     e.preventDefault();

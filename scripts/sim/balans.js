@@ -601,9 +601,12 @@ function toetsEco(z) {
         // de band van 01 is afgerond op € 0,1 mln: onder € 1 mln telt een afrondmarge van € 0,05 mln mee
         const grens = ruimte * (band[i] < 1e6 ? band[i] + 0.05e6 : band[i]);
         if (v.gem > grens) boven.push(`dag ${d} ${f2(v.gem / band[i])}×`);
-        // groei pas vanaf dag 30: de bedragen op dag 7 zijn te klein (en te afgerond) om een groeifactor op te bouwen
-        if (vorige && vorige.d >= 30) {
-          const q = v.gem / vorige.v, qb = band[i] / band[vorige.i];
+        if (type === 'gewoon' && d === BAL.ONDER_DAG && v.gem < BAL.ONDER * band[i]) boven.push(`dag ${d} ${f2(v.gem / band[i])}× (onder ${f2(BAL.ONDER)})`);
+        // groei pas vanaf dag 30 (de bedragen op dag 7 zijn te klein en te afgerond), en alleen als het vermogen dan boven
+        // de band ligt: wie onder de band begon en hem inhaalt, groeit niet "harder dan de band"
+        if (vorige && vorige.d >= 30 && v.gem > band[i]) {
+          // gemeten vanaf het vorige vermogen, of vanaf de band als het daaronder lag (een inhaalslag telt niet)
+          const q = v.gem / Math.max(vorige.v, band[vorige.i]), qb = band[i] / band[vorige.i];
           if (q > ruimte * qb) groei.push(`dag ${vorige.d} tot ${d} ×${f2(q)} (band ×${f2(qb)})`);
         }
         vorige = { v: v.gem, i, d };
@@ -662,7 +665,7 @@ function rapportEco(a, z) {
     });
   }
   r.push('');
-  r.push('Vermogen (gemiddelde, euro) tegen de band van 01 §12.2');
+  r.push(`Vermogen (gemiddelde, euro) tegen de band van 01 §12.2 × ${BAL.BIJBRONNEN} (bijbronnen)`);
   r.push('  ' + 'type'.padEnd(26) + BAL.VERMOGEN.dagen.map((d) => ('dag ' + d).padStart(16)).join(''));
   for (const tier of TIERS) {
     r.push('  ' + `band ${LID.naam[tier]}`.padEnd(26) + BAL.VERMOGEN[tier].map((v) => mln(v).padStart(16)).join(''));

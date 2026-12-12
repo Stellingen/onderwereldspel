@@ -99,6 +99,9 @@
 }
 @media (1280px <= width < 1440px){
   .hud__energie .meter{inline-size:72px}
+  /* het doel past in één regel: alleen de opdracht zelf, de toelichting staat in de title en op de pagina */
+  .hud__doel .doelstrook__regel>span{display:none}
+  .hud__rang{max-inline-size:120px}
 }
 /* lage schermen (liggende telefoon, 200% zoom): de HUD scrolt mee, alleen de tabbalk blijft staan */
 @media (height < 640px) and (width < 1024px){.hud{position:static}}

@@ -36,12 +36,14 @@
    * boete  boete bij mislukken als deel van de gemiddelde buit (fraude: aangifte; straat rang 0-1: met 30% kans)
    */
   var SOORTEN = Object.freeze({
-    straat: Object.freeze({ en: 0.9, buit: 0.85, wacht: 1, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
-    kraak: Object.freeze({ en: 1.0, buit: 1.0, wacht: 1, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
-    geweld: Object.freeze({ en: 1.1, buit: 1.15, wacht: 1.4, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
-    fraude: Object.freeze({ en: 1.0, buit: 0.95, wacht: 1.2, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
-    smokkel: Object.freeze({ en: 1.1, buit: 1.25, wacht: 1.2, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
-    invloed: Object.freeze({ en: 1.2, buit: 1.2, wacht: 1.8, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
+    // buit × 0,92 ten opzichte van 01 §6.1 (M2-25, besluit groepseigenaar 12 dec): een gewone speler die de beste klus
+    // kiest, haalt zonder bonussen 1,00 × W per energiepunt; kleding, achtergrond, vakmanschap en familie geven samen tot +10%
+    straat: Object.freeze({ en: 0.9, buit: 0.78, wacht: 1, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
+    kraak: Object.freeze({ en: 1.0, buit: 0.92, wacht: 1, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
+    geweld: Object.freeze({ en: 1.1, buit: 1.06, wacht: 1.4, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
+    fraude: Object.freeze({ en: 1.0, buit: 0.87, wacht: 1.2, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
+    smokkel: Object.freeze({ en: 1.1, buit: 1.15, wacht: 1.2, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
+    invloed: Object.freeze({ en: 1.2, buit: 1.10, wacht: 1.8, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
   });
 
   // Vaste getallen uit de formules van 01 §6.3.

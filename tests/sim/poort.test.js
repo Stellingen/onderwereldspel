@@ -89,9 +89,16 @@ test('geldband: boven RUIMTE × de band of te snelle groei slaat aan; de fanatie
   assert.deepEqual(fout(B.toetsEco(a)), ['geldband-gewoon-gratis']);
   const b = goed(); b.fanatiek.vip.verm = b.fanatiek.vip.verm.map((x) => st(x.gem * 1.9));
   assert.deepEqual(fout(B.toetsEco(b)), []);
-  // groei: dag 30 laag, dag 60 op de band: ×(18/1) tegen ×6,2 in de band
-  const c = goed(); c.gewoon.gratis.verm[1] = st(1e6);
+  // groei: van de band op dag 60 naar 1,5 × de band op dag 84 (en daarmee ook erboven)
+  const c = goed(); c.gewoon.gratis.verm[3] = st(BAL.VERMOGEN.gratis[3] * 1.5);
   assert.deepEqual(fout(B.toetsEco(c)), ['geldband-gewoon-gratis']);
+  assert.match(B.toetsEco(c).find((x) => x.id === 'geldband-gewoon-gratis').tekst, /groeit harder: dag 60 tot 84/);
+  // een inhaalslag onder de band is geen fout
+  const e = goed(); e.gewoon.vip.verm[1] = st(1e6);
+  assert.deepEqual(fout(B.toetsEco(e)), []);
+  // ±25% op dag 84: ook te weinig is een fout (gewone speler)
+  const f = goed(); f.gewoon.hr.verm[3] = st(BAL.VERMOGEN.hr[3] * 0.6);
+  assert.deepEqual(fout(B.toetsEco(f)), ['geldband-gewoon-hr']);
 });
 
 test('klussen boven 1,10 × W per energiepunt voor de gewone speler slaan aan', () => {

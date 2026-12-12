@@ -311,7 +311,12 @@
     const tot = start && start.nu && start.minDuurMs ? start.nu + start.minDuurMs : 0;
     const wacht = Math.max(0, tot - OW.nu()) + 300;
     if (wacht > 0) await new Promise(r => setTimeout(r, wacht));
-    const n = (start && start.rondes) || 5;
+    let n = start && start.rondes;
+    if (!n) {
+      // na verversen: het aantal rondes uit de tabel (hangt alleen af van de rang van het contract)
+      const T = OW.mg && OW.mg.tabel, od = st.d && st.d.opdracht, c = od ? contract(od.contract) : null;
+      try { n = T && c ? T.stand('opdracht', { rangKlus: c.rang }).rondes : 5; } catch (e) { n = 5; }
+    }
     return OW.api.post('/api/huurmoord/einde', { ticket, s: 0, duur_ms: Math.max(0, (start && start.minDuurMs) || 0), treffers: 0, missers: n, fouten: 0, precies: 0, invoer: null });
   }
   // na verversen: de opdracht staat op 'bezig' en er draait geen spel
@@ -321,7 +326,7 @@
     st.spelBezig = true;
     OW.na(false);
     let a = null;
-    try { a = await OW.mgTicket.vang(() => stopOpdracht(o.ticket, 'opgeven', null)); } finally { st.spelBezig = false; }
+    try { await laadMg(); a = await OW.mgTicket.vang(() => stopOpdracht(o.ticket, 'opgeven', null)); } finally { st.spelBezig = false; }
     if (a && a.uitslag) { st.uitslag = Object.assign({ gestopt: true }, a); st.n++; if (a.contracten) st.d = a; }
     else if (a && a.fout) fout(a);
     haal();

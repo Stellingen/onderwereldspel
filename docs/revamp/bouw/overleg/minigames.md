@@ -415,3 +415,34 @@ Plan en uitvoering in één: de tabel kent nu alle spellen, en elke rij is getoe
   Daarna haalt de tabeltest saw en bajes-werk uit `BLIND_OPEN`.
 - Een gokcorrectie in het model telt nu de coyote mee (zoals route.js). Route, rennen en plankgas: treffer 0,6 en precies
   0,4, fout 0,5. Een rammer bij plankgas haalt 0,0.
+
+---
+
+## 12 dec · aanhaken groep 5 in het spel (bajes, slag en duel, trainen, opdracht): plan, afspraken, stand
+Eigenaar: `server/routes/{justitie,training}.js`, slag en duel in `server/routes/familie.js`, de pagina's `bajes`, `jij-familie`,
+`jij-trainen`, `straat-huurmoord` met hun teksten, tests `tests/server/justitie-spel.test.js` en `tests/speel/stromen/{bajes,slag,
+trainen,opdracht}.test.js` (+ hulp `mg-stroom-hulp.js`). Op verzoek van de groepseigenaar ook `gedeeld/mg/{bajeswerk,slag}.js`.
+- **Bajes** (`routes/justitie.js`): `POST /api/justitie/{ontsnap,verhoor,bajeswerk}/{start,einde,stop}`; ticket in `klus_ticket`
+  met soort `ontsnap` voor alle drie (ref = spel-id: `ontsnap`, `verhoor`, `bajes-<variant>`; geen migratie). Start geeft
+  `{ticket, zaad, spel, tabel, mg, minDuurMs, rondes, spelStand}`; de pagina speelt `MG.speel(start.spel, {...start.mg, zaad,
+  ticket, mg: start.tabel})`. s rekent de server na zoals de klus. Overslaan = s 0,3, opgeven/weglopen = s 0,2.
+  Ontsnappen 1× per straf (35 + 0,6 × Behendigheid ± 15; gelukt vrij en hitte ≥ 60, mislukt rest × 1,5 en hitte +20), verhoor
+  1× per straf (30 + 1,2 × Charisma ± 15; gelukt vrij, mislukt rest × 1,2), bajeswerk s ≥ 0,5: rest −10% en 2 × W(r) wit
+  (boeking `bajeswerk`), 2 min wachten (TIMERS.bajeswerk). `GET /api/justitie` geeft `spelStand` en rondt een te oud of na de cel
+  nog open bajesticket af; borg rondt een open bajesticket af.
+- **Werkplaats** (`gedeeld/mg/bajeswerk.js`): elke slag duurt slagVariatie (saw, 0,8 tot 1,2) × de maat, aanloop 0 tot 1 slag;
+  metronoom gemiddeld 0,11 tot 0,18 (3 van 150 gewonnen); mens 0,64 tot 0,71, 9,5 s.
+- **Slag en duel** (`gedeeld/mg/slag.js`, `routes/familie.js`): het zaad blijft op de server; start geeft `beeld` (zaad voor het
+  decor) en geen `zaad`. Per ronde `POST /api/familie/{slag,duel}/ronde {nr}` → `{ronde: {nr, signaal, tegen}}` (alleen in volgorde,
+  één moment per ronde, bewaard in `wacht` als `slagronde:<nr>`). In het spel: `MG.speel('slag', {zaad: beeld, marge, teVerslaan,
+  ronde: i => …})`; zonder `ronde` werkt het zoals voorheen (FAM.rondes(zaad)). Bij het einde telt een tik alleen als tussen het
+  uitgeven van die ronde en de volgende (of het einde) minstens die tijd zat; sneller dan de rondes kunnen = verloren (en
+  `tempo`); 4+ rondes met elke reactie < 150 ms = signaal `reactie`. Lege lijst (overslaan, verversen) = verloren.
+- **Oefenen** (`routes/training.js`): `POST /api/training/oefen/{start {plek},einde,stop}`, ticket soort `training`, één keer per
+  level dat loopt. Gespeeld s ≥ 0,5: level meteen klaar; lager: een derde van de resterende tijd eraf; overslaan, opgeven, te
+  snel: niets (01 §4.3).
+- **Gedeeld voor pagina's**: `OW.mgTicket.{laad, speel, vang}` in `paginas/bajes.js`.
+- **Nodig van de integrator**: `taken/tickets-af.js`: `AFRONDEN.ontsnap = require('../routes/justitie').rondWeg` en
+  `AFRONDEN.training = require('../routes/training').rondWeg`, en die soorten in de `IN (...)`. `routes/huurmoord.js`:
+  `POST /api/huurmoord/stop {ticket, keuze}` zoals `klus/stop` (overslaan s 0,3, opgeven s 0,2); de pagina gebruikt hem al en
+  valt zolang terug op een einde zonder treffers na minDuur.

@@ -104,3 +104,14 @@ Afspraken waar anderen op kunnen bouwen:
   en `.chips(fx)` zijn er voor andere schermen (de maker gebruikt ze). `/game/jij/uitrusting?tab=winkels` opent de winkels.
 - **Maker, tab Stijl**: "Je kleding" uit `GET /api/uitrusting`, aan- en uittrekken via `POST /api/uitrusting/aan`, link naar de winkels;
   de pop draagt wat je aan hebt.
+
+## 12 dec · aanhaken groep 5: wat de pagina's Bajes, Familie, Trainen en Huurmoord nu doen
+- Bajes: kaart "In je cel" met Ontsnappen, Werken in je cel (vier knoppen) en Verhoor, uitslagkaart `.bajes-uitslag`; borg zegt
+  vooraf eerlijk als bank en zwart allebei te weinig zijn en wat wel kan (`borgGeen`). Familie: knoppen Slag en Duel staan aan als
+  het mag, uitslag in `.fam-uitslag`. Trainen: knop Oefenen per lopende plek (`.tr-plek__oefen`). Huurmoord: knop Uitslag ophalen
+  na verversen. Nieuwe klassen zonder eigen css (`bajes__spellen`, `bajes__spel`, `tr-plek__oefen`, `fam-uitslag`): graag
+  meenemen in de afwerkronde.
+- Tekstregel voor de eigenaar van `teksten/klussen.js` (speltest eerste uur): `straat.mislukt` belooft "boete of korte cel", maar
+  volgens 01 §6.1 krijgt straat op rang 0 en 1 nooit cel (weggestuurd of 30% boete; pas daarna korte cel). Voorstel:
+  `'mislukt: weggestuurd of boete, later korte cel'`. De hitte die op rang 0 tot 5 sterren oploopt komt uit `K.hitte`
+  (`gedeeld/regels/kans.js`, balans): daar hoort een rem voor rang 0 en 1 als die zonder cel blijven.

@@ -93,11 +93,12 @@ function reken(k, sp, inv, worp) {
     o.kledingXp = Math.max(0, (kl.xp || 0) / 100);
     o.kledingHeat = Math.max(0, (kl.heat || 0) / 100);
   }
-  // achtergrond (06 §7, D58): kans in K.kans; buit, XP en hitte buiten het kledingplafond als factor op de uitkomst;
+  // achtergrond (06 §7, D58): kans in K.kans; buit in K.buit onder het gezamenlijke plafond BONUS_MAX (M2-25); XP en hitte
+  // buiten het kledingplafond als factor op de uitkomst;
   // regels op pakkans, schade en boete. Ook hier geen lidmaatschap.
   const ag = sp.achtergrond || null;
   const agE = (ag && ag.eff) || {}, agR = (ag && ag.regels) || {};
-  if (ag) o.achtergrond = agE.kans || 0;
+  if (ag) { o.achtergrond = agE.kans || 0; o.achtergrondBuit = (agE.buit || 0) / 100; }   // buit via K.buit, onder BONUS_MAX (M2-25)
   const kans = K.kans(o);
   const gelukt = K.gelukt(o, worp());
   o.gelukt = gelukt;
@@ -108,7 +109,7 @@ function reken(k, sp, inv, worp) {
     opgepakt: false, straf: 0, boete: 0, aangifte: 0, weggestuurd: false, schade: 0, fiod: 0
   };
   if (gelukt) {
-    uit.buit = Math.max(0, Math.round(K.buit(o, worp()) * (1 + (agE.buit || 0) / 100)));
+    uit.buit = Math.max(0, K.buit(o, worp()));
     if (k.fiod) uit.fiod = J.J.FIOD_GELUKT;
     return uit;
   }

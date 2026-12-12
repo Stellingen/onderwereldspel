@@ -32,7 +32,8 @@ const URL = `http://127.0.0.1:${POORT}`;
 const S = 1000, MIN = 60 * S, UUR = 60 * MIN, DAG = 24 * UUR;
 const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ulid = () => Array.from(crypto.randomBytes(26), b => ULID_TEKENS[b & 31]).join('');
-const XP = { 2: 330, 3: 1000, 9: 23500, 11: 45000, 15: 162000 };
+// XP aan het begin van elke rang uit de rangentabel (die verandert met de balans)
+const XP = Object.fromEntries([2, 3, 9, 11, 15].map(r => [r, require('../../gedeeld/regels/rangen').RANGEN[r].xp]));
 
 // periode 10398: 9 december 2026 20:00 tot 11 december 20:00 (Amsterdam); oorlog vanaf 10 december 20:00
 const P = FAM.periode(Date.UTC(2026, 11, 10, 12));

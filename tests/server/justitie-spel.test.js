@@ -10,7 +10,7 @@
 //     (gelukt vrij, mislukt rest × 1,2), bajeswerk (s ≥ 0,5: −10% straf en 2 × W(r) wit via het grootboek, 2 min wachten);
 //   - overslaan geeft de vaste uitkomst (s = 0,3), weglopen rondt de server af (GET na 15 minuten, borg);
 //   - oefenen: s ≥ 0,5 maakt het level meteen klaar, lager een derde van de tijd eraf, overslaan niets; één keer per level;
-//   - slag: een perfecte lijst tikken die meteen na de start binnenkomt is verloren; een rare lijst is 400.
+//   - slag: het zaad blijft op de server (per ronde het signaal); vervalst (alles vooraf ophalen), blind of te snel telt niet.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');

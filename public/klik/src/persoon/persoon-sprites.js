@@ -37,7 +37,7 @@
   const P = (wortel.OW || {}).Persoon;
   if (!P || !P.naarCanvas || !P.lijst) throw new Error('persoon-sprites: laad eerst persoon-lijst.js en persoon-canvas.js');
 
-  const SPRITE_VERSIE = 2;
+  const SPRITE_VERSIE = 3;                 // 3: dekkend binnen de omtrek (oude bladen in de tussenopslag vervallen)
   const nu = () => (typeof performance !== 'undefined' ? performance : Date).now();
   function maakDoek(w, h) {
     if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
@@ -223,6 +223,33 @@
       g.stroke(it.lijnD != null ? p2d(it.lijnD) : p);
     }
   }
+  // Dekkend maken (M2-MG vlucht, 12 dec): elke pixel van de figuur met minstens DEK dekking wordt helemaal dekkend; daaronder
+  // schaalt de dekking mee (×255/DEK), zodat de rand zacht blijft. Zonder dit is een rennend lijf voor ±15 tot 30% halfdoorzichtig
+  // (randen van dunne ledematen en de naden waar vlakken elkaar raken) en schijnt het decor door de romp.
+  const DEK = 128;
+  function dekkend(g, x, y, w, h) {
+    if (!g.getImageData || w < 1 || h < 1) return;
+    const im = g.getImageData(x, y, w, h), d = im.data;
+    for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (a !== 0 && a !== 255) d[i] = a >= DEK ? 255 : Math.round(a * 255 / DEK); }
+    g.putImageData(im, x, y);
+  }
+  // De grondschaduw (halfdoorzichtig, zo hoort het) onder de dekkende figuur: plat op de vloer, ook bij vallen en een sprongetje.
+  function grondschaduw(g, c, X, Y, l, sch, b) {
+    g.save();
+    g.beginPath(); g.rect(c.x, c.y, c.w, c.h); g.clip();
+    g.globalCompositeOperation = 'destination-over';
+    g.translate(X, Y);
+    if (b.draai) {
+      const rad = b.draai * Math.PI / 180, lang = 300 * sch * Math.sin(rad);
+      const gs = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gs.addColorStop(0, 'rgba(2,4,10,0.42)'); gs.addColorStop(1, 'rgba(2,4,10,0)');
+      g.translate(lang * 0.5, 0); g.scale(Math.max(30 * sch, lang * 0.62), 7 * sch); g.fillStyle = gs; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
+    } else {
+      g.transform(sch, 0, 0, sch, -110 * sch, -386 * sch);
+      for (const it of l.items) if (it.laag === 'grond') { if (it.t === 'v') vorm(g, it, sch); else if (it.t !== 'rg') klein(g, it, sch); }
+    }
+    g.restore();
+  }
   // zonder grond: de grondschaduw van de lijst (draait anders mee bij vallen); die zet bouw() er zelf onder
   function tekenLijf(g, l, s, zonderGrond) {
     for (const it of l.items) {
@@ -263,8 +290,9 @@
       if (x + c.w > 2048 && x > 0) { x = 0; y += plank; plank = 0; }
       c.x = x; c.y = y; x += c.w; plank = Math.max(plank, c.h); breed = Math.max(breed, x);
     }
-    const doek = maakDoek(Math.max(1, breed), Math.max(1, y + plank)), g = doek.getContext('2d');
+    const doek = maakDoek(Math.max(1, breed), Math.max(1, y + plank)), g = doek.getContext('2d', { willReadFrequently: true });
     const beelden = {};
+    const schaduwen = [];
     // het hoofd per aanzicht één keer, op volle kwaliteit (achter- en voorstuk apart: lang haar valt achter de schouders)
     const HOOFD = {};
     const hoofdVan = (kant) => {
@@ -301,14 +329,11 @@
       const X = c.x + ax, Y = c.y + ay;
       g.save();
       g.beginPath(); g.rect(c.x, c.y, c.w, c.h); g.clip();
-      // het hele beeld om het anker draaien (vallen) en omhoog (sprongetje)
+      // het hele beeld om het anker draaien (vallen) en omhoog (sprongetje); de grondschaduw komt er pas na dekkend() onder
       g.translate(X, Y);
       if (b.draai) {
-        // grondschaduw plat op de vloer onder het liggende lijf, dan draaien om de voeten en het lijf op de vloer leggen
-        const rad = b.draai * Math.PI / 180, lang = 300 * sch * Math.sin(rad);
-        const gs = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-        gs.addColorStop(0, 'rgba(2,4,10,0.42)'); gs.addColorStop(1, 'rgba(2,4,10,0)');
-        g.save(); g.translate(lang * 0.5, 0); g.scale(Math.max(30 * sch, lang * 0.62), 7 * sch); g.fillStyle = gs; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill(); g.restore();
+        // draaien om de voeten en het lijf op de vloer leggen
+        const rad = b.draai * Math.PI / 180;
         g.translate(0, -Math.sin(rad) * 26 * sch);
         g.rotate(rad);
       }
@@ -326,7 +351,7 @@
       };
       plaatsHoofd(hd.delen[0]);
       g.save(); g.transform(sch, 0, 0, sch, -110 * sch, -386 * sch);
-      tekenLijf(g, l, sch, !!b.draai);
+      tekenLijf(g, l, sch, true);
       g.restore();
       plaatsHoofd(hd.delen[1]);
       // één zacht verloop over de figuur: warm licht linksboven, koel en iets donkerder rechtsonder (stijlregel 3)
@@ -334,9 +359,15 @@
       gr.addColorStop(0, 'rgba(255,224,176,0.10)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(12,18,40,0.16)');
       g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(-c.w, -c.h * 1.5, c.w * 2, c.h * 2); g.globalCompositeOperation = 'source-over';
       g.restore();
+      schaduwen.push([c, X, Y, l, b]);
       beelden[c.naam].p = punten(l, ax, ay, sch, b);
       yield c.naam;
     }
+    // dekkend binnen de omtrek, in één keer voor het hele blad: de naden tussen vlakken en dunne ledematen worden niet
+    // halfdoorzichtig (anders schijnt het decor door de romp); alleen de buitenste randpixels blijven zacht. Daarna de
+    // grondschaduwen eronder.
+    dekkend(g, 0, 0, doek.width, doek.height);
+    for (const [c, X, Y, l, b] of schaduwen) grondschaduw(g, c, X, Y, l, sch, b);
     for (const kant of Object.keys(HOOFD)) for (const d of HOOFD[kant].delen) if (d) { d.d.width = 1; d.d.height = 1; }
     return { doek, beelden, sleutel: spec.sleutel + '|H' + H + '|' + rijen.join(','), H, ms: nu() - t0 };
   }

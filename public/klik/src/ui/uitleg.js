@@ -7,6 +7,7 @@
  *                                              geeft een sluitfunctie of null
  *   OW.uitleg.vraag(begrip)                    Ruw: een knop "?" die een blad met twee of drie zinnen opent
  *   OW.uitleg.gezien(sleutel)                  of de speler dit al zag
+ *   OW.uitleg.sluitWijzers()                   wijzers weg en als gezien bewaren (een tik elders of een andere pagina)
  *   OW.uitleg.opnieuw()                        alles weer tonen ("Uitleg opnieuw tonen" in Instellingen)
  *   OW.uitleg.BEGRIPPEN                        de teksten achter het vraagteken
  *
@@ -84,6 +85,16 @@
     return h`<button type="button" class="vraag" data-actie="uitleg-vraag" data-arg="${begrip}"><span aria-hidden="true">?</span><span class="vh">Wat is ${b.titel.toLowerCase()}?</span></button>`;
   }
 
+  // een wijzer zegt het één keer: een tik ergens anders of naar een andere pagina gaan telt als gezien
+  function sluitWijzers() {
+    for (const b of document.querySelectorAll('[data-wijzer]')) {
+      const sl = b.getAttribute('data-wijzer');
+      if (!gezien(sl)) markeer(sl);
+      if (b.__sluit) b.__sluit(); else b.remove();
+    }
+  }
+  if (OW.klik) OW.klik(e => { if (e.target.closest && !e.target.closest('[data-wijzer]') && document.querySelector('[data-wijzer]')) sluitWijzers(); });
+
   OW.actie('uitleg-gezien', sleutel => {
     markeer(sleutel);
     const wz = document.querySelector(`[data-wijzer="${CSS.escape(sleutel)}"]`);
@@ -96,7 +107,7 @@
   });
 
   OW.uitleg = {
-    tipvak, wijzer, vraag, gezien, BEGRIPPEN,
+    tipvak, wijzer, vraag, gezien, sluitWijzers, BEGRIPPEN,
     opnieuw() {
       const u = ui();
       if (!u || !u.uitleg) return;

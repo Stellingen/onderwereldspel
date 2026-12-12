@@ -34,7 +34,9 @@
     nu: {
       klusTitel: 'Doe een klus',
       klusSub: 'Deze levert nu het meest op per energiepunt.',
-      eersteSub: 'Je eerste klus. Kijk wat hij oplevert en doe hem.',
+      eersteTitel: 'Je eerste klus',
+      eersteSub: mo => `${mo} wil zien wat je kunt. Speel het spel: hoe beter je speelt, hoe meer buit.`,
+      knopEerste: 'Speel je eerste klus',
       kans: k => `${k}% kans`,
       bereik: (a, b) => `${a} tot ${b}`,
       knopKlus: 'Doe deze klus',
@@ -43,6 +45,7 @@
       opZin: 'Genoeg voor je goedkoopste klus over',
       opSub: 'Je tank vult vanzelf bij, ook als je niet speelt.',
       knopTrainen: 'Trainen en bijkomen',
+      knopBijkomen: 'Bijkomen',
       wachtTitel: 'Je klussen staan even op wacht',
       wachtZin: 'De eerste kan weer over',
       geldTitel: 'Je hebt te weinig contant',
@@ -52,6 +55,17 @@
       knopBajes: 'Naar de bajes',
       zhTitel: 'Je ligt in het ziekenhuis',
       zhZin: 'Beter over'
+    },
+
+    // bij energie op of alles op wacht: wat je intussen kunt doen
+    intussen: {
+      kop: 'Intussen kun je',
+      rustTitel: 'Bijkomen',
+      rustSub: 'Thuis uitrusten is gratis, eens per 3 uur. Koffie of een broodje geeft meteen energie.',
+      achtergrondTitel: 'Je achtergrond kiezen',
+      achtergrondSub: 'Waar je vandaan komt, geeft je een voordeel bij sommige klussen.',
+      winkelTitel: 'Kleding passen',
+      winkelSub: 'Met de juiste kleding heb je meer kans of meer buit.'
     },
 
     loopt: {

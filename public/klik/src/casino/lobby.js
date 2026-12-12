@@ -68,10 +68,15 @@
     return p;
   }
   C.heeftModule = spel => !!bundels()['casino-' + spel];
+  const STIJL = { suikerbaron: 'slot', draak: 'slot', visdief: 'slot', blackjack: 'kaarten', holdem: 'kaarten', videopoker: 'kaarten', baccarat: 'kaarten' };
   C.laad = function (spel) {
     const b = bundels();
     const kern = Promise.all([laadUrl(b['casino.css'], 'css'), laadUrl(b.casino, 'js')]);
-    const mod = spel && b['casino-' + spel] ? kern.then(() => laadUrl(b['casino-' + spel], 'js')) : kern;
+    // per spel alleen zijn eigen stijl (css/spel/), tegelijk met de js; de js wacht op de kern. Slots en kaartspellen
+    // delen hun stijl (bundels casino-slot en casino-kaarten), zodat de browser die één keer haalt.
+    const mod = spel && b['casino-' + spel]
+      ? Promise.all([STIJL[spel] ? laadUrl(b['casino-' + STIJL[spel] + '.css'], 'css') : true,   // gedeelde stijl eerst in de cascade
+        laadUrl(b['casino-' + spel + '.css'], 'css'), kern.then(() => laadUrl(b['casino-' + spel], 'js'))]) : kern;
     return mod.then(() => !!(C.schil && C.data));
   };
   // in rust vooraf laden (requestIdleCallback waar die bestaat)

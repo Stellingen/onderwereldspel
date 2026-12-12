@@ -1,5 +1,21 @@
 # Balans van het klikspel (M2-25, 12 dec)
 
+> **Derde ronde (stand nu): 1 regel rood van de poort.** Klussen × 0,92 per soort; bonussen van de speler (vakmanschap
+> 1% per ster, kleding, familie, achtergrond) samen tot +10%; stapbonus 0; geldband 01 × 1,30 met ±25%.
+>
+> | gewone speler | Gratis | VIP | High roller |
+> |---|---|---|---|
+> | Peetvader (82 tot 88) | dag 84,0 | 69,3 (1,21×) | 57,0 (1,47×) |
+> | klussen × W per energiepunt (≤ 1,10) | 1,061 | 1,068 | 1,062 |
+> | vermogen dag 84 (band × 1,30, ±25%) | € 53 mln (1,08×) | € 81 mln (1,09×) | € 112 mln (1,13×) |
+>
+> Fanatiekeling 2,6 tot 4,0 × de band (grens 4,5). Eerste uur (simulatie): rang 1 na 7,9 min, rang 2 na 19,9 min.
+> **Rood:** `aandeel-gelegenheid-gratis`: de gelegenheidsspeler haalt op rang 0 tot 5 39,2% uit klussen en 39,0% uit het
+> baantje (grens: klussen ≥ 40%). Het baantje is niet mee gezakt met de klussen. Oplossing in `server/routes/klusje.js`
+> (niet mijn bestand): `LOON_W` 9 → 8,3 (dezelfde −8%, proef 40,4%) of `UREN_PER_DAG` 16 → 12 (proef 43%).
+
+## Tweede ronde
+
 > **Tweede ronde (besluiten groepseigenaar 12 dec), stand na de laatste run:** 7 regels rood (was 8), zes daarvan de
 > geldband. Bijgesteld: alle buitbonussen samen onder `BONUS_MAX` 0,005 (kans.js); zaken terugverdienen in 16 tot 32 dagen,
 > verbouwen 2 en 4 × de prijs voor 1,25 en 1,5 × het netto; XP-tabel vanaf Dief × 1,07; rang 1 op 90 XP en rang 2 op 250 XP;

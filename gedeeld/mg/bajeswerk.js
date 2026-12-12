@@ -164,18 +164,26 @@
   }
 
   // =================================================================================================== werkplaats (ritme)
-  // De pers stampt niet in een vaste maat: elke slag duurt een eigen tijd (0,8 tot 1,3 × de maat uit de tabel, vooraf vast uit
-  // het zaad), zodat je moet kijken waar de stempel is. Een metronoom die op de gemiddelde maat drukt, verliest (getest in
-  // tests/speel/stromen/bajes.test.js). De stempel zakt in elke slag van boven naar de plaat (het doel) en veert terug.
-  var WERK_VAR = [0.8, 1.3];
+  // De pers stampt niet in een vaste maat: elke slag duurt een eigen tijd (slagVariatie uit de tabel, saw: 0,8 tot 1,2 × de
+  // maat, vooraf vast uit het zaad) en de eerste slag komt na een aanloop van 0 tot 1 slag, zodat je moet kijken waar de
+  // stempel is. Een metronoom die op de gemiddelde maat drukt, verliest (tests/speel/stromen/bajes.test.js). De stempel
+  // zakt in elke slag van boven naar de plaat (het doel) en veert terug.
+  var WERK_VAR = [0.8, 1.2];
+  function variatie(st) {
+    if (st.slagVariatie) return st.slagVariatie;
+    var T = typeof module === 'object' && module && module.exports && typeof require === 'function' ? require('./tabel')
+      : (typeof globalThis === 'object' && globalThis.OW && globalThis.OW.mg && globalThis.OW.mg.tabel) || null;
+    var rij = T && T.SPELLEN && (T.SPELLEN[st.spel] || T.SPELLEN.saw);
+    return (rij && rij.slagVariatie) || WERK_VAR;
+  }
   function maakWerk(ctx) {
-    var st = ctx.st, N = st.rondes;
+    var st = ctx.st, N = st.rondes, V = variatie(st);
     var P = st.doelNa[0] * 1000;                          // gemiddelde duur van één slag (tabel)
-    var start = Math.max(st.pauze * 1000, 0) + P;         // eerst één slag om de pers te zien
+    var start = Math.max(st.pauze * 1000, 0) + Math.round(P * ctx.rng());   // aanloop van 0 tot 1 slag
     var duur = [], doelen = [];
     var som = start;
     for (var i = 0; i < N; i++) {
-      duur.push(Math.round(P * (WERK_VAR[0] + (WERK_VAR[1] - WERK_VAR[0]) * ctx.rng())));
+      duur.push(Math.round(P * (V[0] + (V[1] - V[0]) * ctx.rng())));
       som += duur[i];
       doelen.push(som);
     }

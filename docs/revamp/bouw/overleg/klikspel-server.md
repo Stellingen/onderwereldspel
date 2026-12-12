@@ -200,3 +200,18 @@ Rapport: `docs/revamp/bouw/balans.md`. Getallen gelezen uit de exports van de ro
   `tests/eenheid/geld.test.js` (6/6), `tests/eenheid/tabellen/rangen.json`, `tests/speel/pagina-jij.test.js` (Ritselaar-XP uit
   rangen.js) en `tests/speel/pagina-klussen.test.js` (90 XP). Die laatste twee heb ik niet gedraaid: ze hebben testserver
   3199 nodig.
+
+## 12 dec · M2-25, derde ronde
+- **Gedaan:** `routes/klus.js` geeft de achtergrondbuit aan `K.buit` (`achtergrondBuit`), de eigen vermenigvuldiging is weg.
+  `server/lib/bewaker.js` niet veranderd: met `BONUS_MAX` 0,10 zit er weer genoeg ruimte in `evPerfect` (bewakertest 3/3).
+- **Nog rood in de poort, oplossing in `routes/klusje.js`:** `LOON_W` 9 → 8,3 (zakt mee met de klussen, −8%; proef: klussen
+  40,4% bij de gelegenheidsspeler) of `UREN_PER_DAG` 16 → 12 (43%).
+- Servertests: klus 15/15, bewaker 3/3, winkel 9/9, markt 15/15, bezit 7/7.
+
+## 12 dec · aanhaken groep 5 (bajes, slag en duel, oefenen): routes en verzoeken
+Details en regels in `overleg/minigames.md` (12 dec, aanhaken groep 5). Nieuwe routes: `/api/justitie/{ontsnap,verhoor,bajeswerk}/
+{start,einde,stop}` (klus_ticket soort `ontsnap`), `/api/training/oefen/{start,einde,stop}` (soort `training`),
+`/api/familie/{slag,duel}/ronde {nr}`; slag/duel-start geven geen `zaad` meer maar `beeld`. `XP_BUITEN` in training.js telt nu ook
+`huurmoord`. Verzoeken aan de integrator: (1) `taken/tickets-af.js` AFRONDEN uitbreiden met `ontsnap` (routes/justitie.js
+`rondWeg`) en `training` (routes/training.js `rondWeg`); (2) `routes/huurmoord.js` `POST /api/huurmoord/stop {ticket, keuze}` als
+`klus/stop`. Een open bajes- of oefenticket blokkeert `klus/start` met 409 `ander_ticket`, net als huurmoord.

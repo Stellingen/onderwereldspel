@@ -201,15 +201,35 @@
     const i = K.info();
     if (i.cel) return { soort: 'cel', tot: i.cel };
     if (i.zh) return { soort: 'zh', tot: i.zh };
-    const beste = K.beste(i);
-    if (beste) return { soort: 'klus', d: beste, eerste: K.isEerste(i) };
+    const eerste = K.isEerste(i);
+    const beste = (eerste && K.eersteKlus && K.eersteKlus(i)) || K.beste(i);
+    if (beste) return { soort: 'klus', d: beste, eerste };
     const w8 = K.waarom(i);
     return w8;                                  // {soort: 'op', tot} | {soort: 'wacht', tot} | {soort: 'geld'}
   }
   function nuSleutel() {
     const s = nuStaat();
-    if (s.soort === 'klus') return ['klus', s.d.k.id, s.d.kans, s.eerste, OW.klussen.metSpel(s.d.k)];
-    return [s.soort, s.tot || 0];
+    if (s.soort === 'klus') return ['klus', s.d.k.id, s.d.kans, s.eerste, OW.klussen.metSpel(s.d.k), OW.klussen.lokaal.mg];
+    return [s.soort, s.tot || 0, intussen().map(x => x.id).join(',')];
+  }
+
+  // wachten moet iets te doen geven: wat kan intussen (alleen wat op jouw rang echt kan)
+  function intussen() {
+    const t = TX().intussen, uit = [];
+    uit.push({ id: 'rust', ico: 'koffie', titel: t.rustTitel, sub: t.rustSub, naar: '/game/jij/trainen' });
+    const c = w.S && w.S.profiel && w.S.profiel.char;
+    if (c && !c.achtergrond && OW.router && OW.router.paginas && OW.router.paginas.has('achtergrond')) {
+      uit.push({ id: 'achtergrond', ico: 'boek', titel: t.achtergrondTitel, sub: t.achtergrondSub, naar: '/game/jij/achtergrond' });
+    }
+    uit.push({ id: 'winkel', ico: 'jas', titel: t.winkelTitel, sub: t.winkelSub, naar: '/game/jij/uitrusting?tab=winkels' });
+    return uit.slice(0, 3);
+  }
+  function intussenHtml() {
+    const l = intussen();
+    return h`<div class="intussen"><h3 class="intussen__kop">${TX().intussen.kop}</h3>
+      <ul class="lijst" role="list">${l.map(x => h`<li data-k="${x.id}"><a class="rij" href="${x.naar}" data-nav>
+        <span class="rij__icoon">${ico(x.ico)}</span>
+        <span class="rij__tekst"><span class="rij__titel">${x.titel}</span><span class="rij__sub">${x.sub}</span></span>${ico('pijl-r', 'ico kleur-2')}</a></li>`)}</ul></div>`;
   }
 
   function nuHtml() {
@@ -218,14 +238,16 @@
       <div class="krimp"><h2 class="kaart__titel" id="nu-t">${titel}</h2>${sub ? h`<p class="kaart__sub">${sub}</p>` : ''}</div></div>`;
     if (s.soort === 'klus') {
       const k = s.d.k;
-      return h`${kop('masker', 'messing', t.klusTitel, s.eerste ? t.eersteSub : t.klusSub)}
+      // de eerste klus: meteen het spel in (het spel wordt op deze pagina al geladen)
+      const meteen = s.eerste && !!k.spel;
+      return h`${kop('masker', 'messing', s.eerste ? t.eersteTitel : t.klusTitel, s.eerste ? t.eersteSub(OW.teksten.eersteDag ? OW.teksten.eersteDag.mo.naam : 'Mo') : t.klusSub)}
         <div class="klus-mini">
           <span class="rij__icoon">${ico(OW.klussen.icoon(k))}</span>
           <div class="klus-mini__tekst"><b>${k.naam}</b>
             <div class="feiten"><span class="${OW.klussen.kansKlasse(s.d.kans)}">${ico('kans')}${t.kans(s.d.kans)}</span><span>${ico('zak')}${t.bereik(geld(k.lo, 'gewoon'), geld(k.hi, 'gewoon'))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span></div>
           </div>
         </div>
-        <div class="knoppen knoppen--vol"><button type="button" class="knop knop--hoofd knop--groot" data-actie="start-klus" data-arg="${k.id}">${t.knopKlus}</button><a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
+        <div class="knoppen knoppen--vol"><button type="button" class="knop knop--hoofd knop--groot" data-actie="start-klus" data-arg="${k.id}"${meteen ? OW.ruw(' data-meteen') : ''}>${meteen ? t.knopEerste : t.knopKlus}</button>${s.eerste ? '' : h`<a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a>`}</div>`;
     }
     if (s.soort === 'cel') {
       return h`${kop('tralies', 'gezocht', t.celTitel, h`${t.celZin} ${OW.tot(s.tot)}`)}
@@ -237,10 +259,12 @@
     }
     if (s.soort === 'op') {
       return h`${kop('energie', 'energie', t.opTitel, h`${t.opZin} ${OW.tot(s.tot)}. ${t.opSub}`)}
-        <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a><a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
+        ${intussenHtml()}
+        <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/jij/trainen" data-nav>${t.knopBijkomen}</a><a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
     }
     if (s.soort === 'wacht') {
       return h`${kop('klok', 'messing', t.wachtTitel, h`${t.wachtZin} ${OW.tot(s.tot)}`)}
+        ${intussenHtml()}
         <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
     }
     return h`${kop('zak', 'zwart', t.geldTitel, t.geldZin)}
@@ -376,10 +400,12 @@
       const pop = root.querySelector('.straatbeeld__pop');
       if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 });
 
-      p.actie('start-klus', id => {
-        OW.klussen.kies(id);
+      p.actie('start-klus', (id, el) => {
+        OW.klussen.kies(id, { meteen: !!(el && el.hasAttribute('data-meteen')) });
         OW.ga('/game/straat/klussen');
       });
+      // een nieuwe speler: het spel van de eerste klus alvast laden, zodat het na de tik meteen begint
+      if (OW.klussen.isEerste(OW.klussen.info()) && OW.klussen.laadMg) OW.klussen.laadMg();
     }
   });
 })(globalThis);

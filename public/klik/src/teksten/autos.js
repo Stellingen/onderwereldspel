@@ -32,13 +32,18 @@
       kop: 'Een auto stelen',
       sub: 'Je loopt de straat af tot er een auto staat die je wilt. De klasse past bij je rang.',
       kans: 'Kans',
-      kansUitleg: 'Rijden maakt het makkelijker, hitte moeilijker.',
+      kansUitleg: 'Zonder spel. Rijden maakt het makkelijker, hitte moeilijker.',
+      kansSpel: function (perfect, snel) { return 'Speel je het goed, dan loopt je kans op tot ' + perfect + '. Snel zonder spel is het ' + snel + '.'; },
+      aanpakKop: 'Hoe pak je het aan?',
+      knopSpel: function (aanpak) { return 'Steel bij ' + aanpak.toLowerCase(); },
+      spelLaden: 'Het spel wordt nog geladen. Een tel geduld.',
+      bezig: 'Even geduld, je poging loopt.',
       pogingen: 'Vandaag',
       pogingenTekst: function (n, max) { return n + ' van ' + max; },
       pogingenUitleg: 'Om 5:00 begint een nieuwe dag.',
       garage: 'Garage',
       garageTekst: function (n, max) { return n + ' van ' + max; },
-      knop: 'Steel een auto',
+      knop: 'Snel, zonder spel',
       wacht: 'Weer proberen over',
       risico: 'Lukt het, dan stijgt je hitte een beetje. Mislukt het, dan stijgt hij meer en kun je worden opgepakt.',
       vol: 'Je garage is vol. Verkoop of sloop er een, dan is er weer plek.',
@@ -65,7 +70,38 @@
       naarBajes: 'Naar de bajes',
       meldGelukt: function (klasse) { return klasse + ' gestolen'; },
       meldMislukt: 'Auto stelen mislukt',
-      meldGepakt: 'Opgepakt bij het stelen'
+      meldGepakt: 'Opgepakt bij het stelen',
+      spelGelukt: function (klasse) { return 'Gelukt: de ' + klasse.toLowerCase() + ' staat in je garage.'; },
+      garageVol: 'Gelukt, maar je garage was intussen vol. De auto bleef staan.',
+      gespeeld: function (aanpak, oordeel, score, kans, kansVoor) {
+        return (aanpak ? aanpak + ': ' : '') + (oordeel || 'Gespeeld').toLowerCase() + ' gespeeld (' + score + ' van 100). Je kans was ' + kans + ' (zonder spel ' + kansVoor + ').';
+      },
+      overgeslagen: function (hoe, kans) { return hoe + ' Je kans was ' + kans + '.'; },
+      telt: Object.freeze({
+        overgeslagen: 'Zonder spel.',
+        opgegeven: 'Gestopt, dat telt als zonder spel.',
+        weggelopen: 'Je liep weg, dat telt als zonder spel.',
+        te_snel: 'Dat ging sneller dan kan, dat telt als zonder spel.',
+        te_laat: 'Je was te lang weg, dat telt als zonder spel.',
+        klopt_niet: 'Je uitslag klopte niet, dat telt als zonder spel.'
+      })
+    }),
+
+    // ---------------------------------------------------------------- de zes aanpakken (carjackspellen)
+    aanpakken: Object.freeze({
+      tank: Object.freeze({ naam: 'Pomp', wat: 'Hij rekent af bij de kassa en de sleutel zit nog in de auto.', vraagt: 'sluip een stap dichterbij zodra hij zich omdraait' }),
+      bezorger: Object.freeze({ naam: 'Bezorger', wat: 'De motor draait, hij rent de trap op met een pakje.', vraagt: 'tik wat oplicht voor hij terug is' }),
+      licht: Object.freeze({ naam: 'Stoplicht', wat: 'Hij staat voor rood en zijn deur zit niet op slot.', vraagt: 'druk als de streep in het groene stuk staat' }),
+      garage: Object.freeze({ naam: 'Garage', wat: 'Een parkeergarage zonder mensen, wel met camera’s.', vraagt: 'druk als de naald in het groene stuk staat, pin voor pin' }),
+      tik: Object.freeze({ naam: 'Tikje', wat: 'Een tikje tegen zijn bumper, hij stapt uit en jij stapt in.', vraagt: 'druk als je auto in het groene stuk is' }),
+      oprit: Object.freeze({ naam: 'Oprit', wat: 'Keyless bij een villa: de sleutel ligt binnen in de gang.', vraagt: 'kies de golf die gelijk is aan het signaal van de sleutel' })
+    }),
+    soorten: Object.freeze({ timing: 'Timing', reactie: 'Snel reageren', keuze: 'Goed kijken' }),
+    open: Object.freeze({
+      kop: function (aanpak) { return 'Je poging bij ' + aanpak.toLowerCase() + ' loopt nog.'; },
+      zin: 'Speel hem af, of laat hem lopen. Laten lopen telt als zonder spel.',
+      verder: 'Speel verder',
+      laat: 'Laat maar'
     }),
 
     // ---------------------------------------------------------------- garage en verkopen

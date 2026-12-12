@@ -294,8 +294,8 @@ test('zachte start: eerste 5 klussen minstens 90%, tot en met klus 10 geen boete
     assert.ok(K.kans({ klus: k, rang: k.rang, s, overslaan, hitte: 100, gezondheid: 0, klusNr: 6 }) < 90);
   }
   assert.equal(K.pakkans({ klus: 'autokraak', s: 0.5, klusNr: 11 }), 0.55);
-  assert.deepEqual(K.boete({ klus: 'tikkie', klusNr: 11 }), { bedrag: 6000, kans: 1 });
-  assert.deepEqual(K.boete({ klus: 'bedelen', klusNr: 11 }), { bedrag: 5000, kans: 0.3 });
+  assert.deepEqual(K.boete({ klus: 'tikkie', klusNr: 11 }), { bedrag: 5500, kans: 1 });   // buit × 0,92 (M2-25)
+  assert.deepEqual(K.boete({ klus: 'bedelen', klusNr: 11 }), { bedrag: 4500, kans: 0.3 });
   assert.deepEqual(K.zacht(undefined), { minKans: 0, geenStraf: false });
 });
 

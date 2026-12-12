@@ -6,9 +6,11 @@
  * niets op de klok; aftellers (bajes) zijn [data-tot] van kern/klok.js en de energie gaat verder op een wekker.
  *
  * Wat andere pakketten gebruiken:
- *   OW.meld({ soort: 'winst'|'verlies'|'info'|'fout', titel, tekst, ico, naar, actie: {tekst, naam, arg}, alarm })
- *                       melding onderin (telefoon boven de tabbalk, computer rechtsonder), 6 s (fout 8 s, met actie tot
- *                       je sluit), hooguit twee tegelijk; altijd ook in het postvak en voorgelezen via OW.zeg
+ *   OW.meld({ soort: 'winst'|'verlies'|'info'|'fout', titel, tekst, ico, naar, actie: {tekst, naam, arg}, alarm, groep, toon })
+ *                       melding onderin (telefoon boven de tabbalk, computer rechtsonder), 4 s (fout 6 s, met actie 8 s),
+ *                       hooguit twee tegelijk (de nieuwste duwt de oudste weg; zelfde titel of groep vervangt); laat
+ *                       tikken door naar wat eronder ligt en gaat weg bij een tik elders; altijd ook in het postvak en
+ *                       voorgelezen via OW.zeg. toon: false = alleen postvak en voorlezen (staat al groot in beeld)
  *   OW.melding(tekst, soort)  de oude vorm (kern), gaat naar OW.meld
  *   OW.zeg(tekst, {alarm})    aankondigen via #sr-status of #sr-alarm (150 ms later, ontdubbeld)
  *   OW.balk(tekst, knop)      grijze balk bovenaan (geen verbinding, ander apparaat); null haalt hem weg
@@ -42,6 +44,7 @@
   ];
   const PLEK = Object.fromEntries(PLEKKEN.map(p => [p.id, p]));
   const BAJES = { naam: 'Bajes', ico: 'tralies', pad: '/game/bajes', zin: 'Je zit vast. Hier betaal je borg of probeer je te ontsnappen.' };
+  const HIERNA_VOORUIT = 3;                // "Hierna: Huurmoord" vanaf drie rangen ervoor
   const HUURMOORD_RANG = 10;               // Soldaat: vanaf daar opent de server de contracten (routes/huurmoord.js, FEITEN §2 en §9)
   const GEZOCHT = ['niemand zoekt je', 'licht gezocht', 'gezocht', 'actief gezocht', 'zwaar gezocht', 'klopjacht'];
 
@@ -223,8 +226,9 @@
     }
     for (const a of schil.querySelectorAll('.zijbalk__sub a, .tabs--plek .tab')) zetAttr(a, 'aria-current', a.getAttribute('href') === pad ? 'page' : null);
     for (const n of schil.querySelectorAll('[data-onderdelen]')) n.hidden = !(n.getAttribute('data-onderdelen') === plek && !(plek === 'straat' && pad === BAJES.pad));
-    const huurmoordOpen = (rangStand() || { rang: 0 }).rang >= HUURMOORD_RANG;
-    if (veld.hierna) veld.hierna.hidden = !(plek === 'straat' && pad !== BAJES.pad && !huurmoordOpen);
+    const rang = (rangStand() || { rang: 0 }).rang;
+    // "Hierna: Huurmoord" pas als het in zicht komt; een nieuwe speler heeft daar nog niets aan
+    if (veld.hierna) veld.hierna.hidden = !(plek === 'straat' && pad !== BAJES.pad && rang < HUURMOORD_RANG && rang >= HUURMOORD_RANG - HIERNA_VOORUIT);
   }
 
   // de tab Straat heet Bajes zolang je vastzit (ontwerp 03 §3.6), met een rode stip en de tijd
@@ -271,9 +275,15 @@
   }
 
   // ---------------------------------------------------------------- meldingen (ontwerp 03 §3.5)
+  // Een melding blokkeert nooit wat eronder ligt: de kaart zelf laat tikken door (pointer-events: none), alleen de
+  // sluitknop en een eventuele actieknop vangen ze. Een tik ergens anders op de pagina haalt de meldingen weg (de tik zelf
+  // gaat gewoon naar wat eronder lag), vegen vanaf een knop ook, en na 4 tot 8 seconden gaan ze vanzelf. Hooguit twee in
+  // beeld: een nieuwe duwt de oudste weg, dezelfde titel of groep (m.groep) vervangt de vorige. Alles blijft in het postvak.
   const ICO = { winst: 'zak', verlies: 'pijl-neer', info: 'info', fout: 'kruis' };
-  const DUUR = { winst: 6000, verlies: 6000, info: 6000, fout: 8000 };
-  const actief = [];                                    // {el, rest, timer, sinds}
+  const DUUR = { winst: 4000, verlies: 4500, info: 4500, fout: 6000 };
+  const DUUR_ACTIE = 8000;
+  const MAX_IN_BEELD = 2;
+  const actief = [];                                    // {el, rest, timer, sinds, sleutel, actie}
   let gepauzeerd = false;
   let volgNr = 0;
 
@@ -282,7 +292,13 @@
     if (i >= 0) actief.splice(i, 1);
     clearTimeout(m.timer);
     m.el.classList.add('is-weg');
+    m.el.setAttribute('aria-hidden', 'true');
     setTimeout(() => m.el.remove(), 160);
+    if (!actief.length) gepauzeerd = false;
+  }
+  // een tik elders op de pagina: alles weg
+  function veegWeg(behalve) {
+    for (const m of actief.slice()) if (m.el !== behalve) haalWeg(m);
   }
   function plan(m) {
     clearTimeout(m.timer);
@@ -314,22 +330,28 @@
     if (!m.titel) return null;
     inPostvak(m);
     OW.zeg(m.tekst ? `${m.titel}. ${m.tekst}` : m.titel, { alarm: !!m.alarm });
+    if (m.toon === false) return null;                  // staat al groot in beeld (de uitslag in het klusblad): alleen postvak
     const doos = document.getElementById('meldingen');
-    if (!doos || actief.length >= 2) return null;       // de derde staat alleen in het postvak
+    if (!doos) return null;
+    const sleutel = m.groep || m.titel;
+    for (const x of actief.slice()) if (x.sleutel === sleutel) haalWeg(x);
+    while (actief.length >= MAX_IN_BEELD) haalWeg(actief[0]);
     const el = document.createElement('div');
-    el.className = 'melding melding--' + m.soort;
+    el.className = 'melding melding--' + m.soort + (m.actie || m.naar ? ' melding--actie' : '');
     el.setAttribute('data-k', 'm' + (++volgNr));
+    el.setAttribute('data-melding', m.soort);
     OW.morph(el, h`<span class="melding__ico">${ico(m.ico || ICO[m.soort])}</span>
-      <div class="melding__tekst"><b>${m.titel}</b>${m.tekst ? h`<span>${m.tekst}</span>` : ''}
-        ${m.naar ? h`<a class="link" href="${m.naar}" data-nav>Bekijken</a>` : ''}
-        ${m.actie ? h`<button type="button" class="knop knop--klein" data-actie="${m.actie.naam}" data-arg="${m.actie.arg || ''}">${m.actie.tekst}</button>` : ''}</div>
+      <div class="melding__tekst"><b>${m.titel}</b>${m.tekst ? h`<span>${m.tekst}</span>` : ''}</div>
+      ${m.naar ? h`<a class="knop knop--klein melding__knop" href="${m.naar}" data-nav>Bekijken</a>` : ''}
+      ${m.actie ? h`<button type="button" class="knop knop--klein melding__knop" data-actie="${m.actie.naam}" data-arg="${m.actie.arg || ''}">${m.actie.tekst}</button>` : ''}
       <button type="button" class="knop knop--stil knop--icoon melding__sluit" data-melding-sluit>${ico('kruis')}<span class="vh">Melding sluiten</span></button>`.html);
     doos.append(el);
-    const r = { el, rest: m.actie ? null : DUUR[m.soort], timer: 0, sinds: 0 };
+    const r = { el, rest: m.actie || m.naar ? DUUR_ACTIE : DUUR[m.soort], timer: 0, sinds: 0, sleutel, actie: !!(m.actie || m.naar) };
     actief.push(r);
     plan(r);
     return { sluit: () => haalWeg(r) };
   };
+  OW.meld.actief = () => actief.length;
   OW.melding = function (tekst, soort) {
     OW.meld({ titel: tekst, soort: soort === 'slecht' ? 'fout' : soort === 'goed' ? 'winst' : soort === 'fout' || soort === 'winst' || soort === 'verlies' ? soort : 'info' });
   };
@@ -541,35 +563,68 @@
     document.getElementById('tabbalk').addEventListener('click', opNav);
     document.getElementById('zijbalk').addEventListener('click', opNav);
 
-    // meldingen: sluitknop, pauze bij aanwijzen en focus
+    // meldingen: sluitknop, vegen, pauze bij aanwijzen en focus; een tik elders haalt ze weg
     const doos = document.getElementById('meldingen');
     if (doos) {
       doos.addEventListener('click', e => {
         const k = e.target.closest('[data-melding-sluit]');
-        if (!k) return;
-        const m = actief.find(x => x.el.contains(k));
-        if (m) haalWeg(m); else k.closest('.melding').remove();
-        pauze(false);
+        const kaart = e.target.closest('.melding');
+        const m = kaart && actief.find(x => x.el === kaart);
+        if (k) { if (m) haalWeg(m); else if (kaart) kaart.remove(); pauze(false); return; }
+        // de actieknop of Bekijken: de melding heeft zijn werk gedaan
+        if (m && e.target.closest('.melding__knop')) setTimeout(() => haalWeg(m), 0);
       });
+      // vegen: opzij of omlaag over een melding (begint op de sluitknop of de actieknop; de kaart zelf laat tikken door)
+      let veeg = null;
+      doos.addEventListener('pointerdown', e => {
+        const kaart = e.target.closest('.melding');
+        if (!kaart) return;
+        veeg = { kaart, x: e.clientX, y: e.clientY, id: e.pointerId };
+        try { e.target.setPointerCapture(e.pointerId); } catch (f) { /* zonder vangen werkt de tik gewoon */ }
+      });
+      doos.addEventListener('pointermove', e => {
+        if (!veeg || e.pointerId !== veeg.id) return;
+        const dx = e.clientX - veeg.x, dy = e.clientY - veeg.y;
+        if (Math.abs(dx) > 8 || dy > 8) veeg.kaart.style.transform = `translate(${Math.round(dx)}px, ${Math.round(Math.max(0, dy))}px)`;
+      });
+      const veegEind = e => {
+        if (!veeg || e.pointerId !== veeg.id) return;
+        const dx = e.clientX - veeg.x, dy = e.clientY - veeg.y, kaart = veeg.kaart;
+        veeg = null;
+        kaart.style.transform = '';
+        if (Math.abs(dx) > 48 || dy > 32) {
+          const m = actief.find(x => x.el === kaart);
+          if (m) haalWeg(m);
+        }
+      };
+      doos.addEventListener('pointerup', veegEind);
+      doos.addEventListener('pointercancel', veegEind);
       doos.addEventListener('pointerenter', () => pauze(true));
       doos.addEventListener('pointerleave', () => pauze(false));
       doos.addEventListener('focusin', () => pauze(true));
       doos.addEventListener('focusout', e => { if (!doos.contains(e.relatedTarget)) pauze(false); });
+      OW.klik(e => { if (actief.length && !(e.target.closest && e.target.closest('#meldingen'))) veegWeg(); });
     }
 
     kijk('thema', () => { const i = (w.S && w.S.inst) || {}; return [i.thema, i.tekst, i.beweging, mq && mq.matches].join('|'); }, themaBijwerken);
-    kijk('nav', () => [(OW.router.huidig && OW.router.huidig.pad) || '', !!celTot(), (rangStand() || { rang: 0 }).rang >= HUURMOORD_RANG].join('|'), () => {
+    kijk('nav', () => [(OW.router.huidig && OW.router.huidig.pad) || '', !!celTot(), (rangStand() || { rang: 0 }).rang].join('|'), () => {
       navBijwerken();
+      if (OW.uitleg && OW.uitleg.sluitWijzers) OW.uitleg.sluitWijzers();      // een wijzer hoort bij de pagina waar hij opkwam
       for (const el of schil.querySelectorAll('[data-huurmoord]')) el.hidden = (rangStand() || { rang: 0 }).rang < HUURMOORD_RANG;
     });
     kijk('bajes', () => celTot(), bajesBijwerken);
     kijk('stippen', () => { const s = []; for (const b of stipBronnen) { try { s.push(JSON.stringify(b.fn() || {})); } catch (e) { s.push('!'); } } return s.join('|') + '|' + !!celTot(); }, stippenBijwerken);
 
-    kijk('zwart', () => +tegoed().zwart || 0, eerste => {
+    // Geld in de kop: loopt zichtbaar op. Tijdens een minigame wacht de teller tot het spel dicht is (dan zie je hem
+    // tellen); in een schermvullend casinospel is de kop niet te zien en springt het bedrag meteen (geen animatiebeelden).
+    const casinoOpen = () => document.documentElement.classList.contains('in-casinospel');
+    const inSpel = () => !!(w.MG && w.MG.bezig);
+    kijk('zwart', () => [+tegoed().zwart || 0, inSpel()].join('|'), eerste => {
       const n = +tegoed().zwart || 0;
       const el = veld.zwart;
       const oud = typeof el.__naar === 'number' ? el.__naar : null;
-      if (eerste || oud === null) { OW.teller.zet(el, n, geldTekst); return; }
+      if (eerste || oud === null || casinoOpen()) { OW.teller.zet(el, n, geldTekst); return; }
+      if (inSpel() || n === oud) return;
       OW.teller(el, n, { opmaak: geldTekst });
       // trede 1: "+€" zweeft op naast het bedrag
       if (n > oud && veld.plus) {
@@ -579,11 +634,12 @@
         w.requestAnimationFrame(() => p.classList.add('is-op'));
       }
     });
-    kijk('bank', () => +tegoed().bank || 0, eerste => {
+    kijk('bank', () => [+tegoed().bank || 0, inSpel()].join('|'), eerste => {
       const n = +tegoed().bank || 0;
       for (const el of [veld.bank, veld['bank-klein']]) {
         if (!el) continue;
-        if (eerste || typeof el.__naar !== 'number') OW.teller.zet(el, n, geldTekst); else OW.teller(el, n, { opmaak: geldTekst });
+        if (eerste || typeof el.__naar !== 'number' || casinoOpen()) OW.teller.zet(el, n, geldTekst);
+        else if (!inSpel() && el.__naar !== n) OW.teller(el, n, { opmaak: geldTekst });
       }
     });
     kijk('rang', () => { const r = rangStand(); return r ? [r.rang, r.stap, Math.round(r.voortgang * 200)].join('|') : ''; }, eerste => {
@@ -623,17 +679,39 @@
       veld['gezocht-ico'].classList.toggle('kleur-2', n === 0);
       document.getElementById('hud').classList.toggle('hud--heet', n >= 3);
     });
-    kijk('doel', () => { const d = OW.doel && OW.doel.volgend(w.S, w.T, nu()); return d ? [d.id, d.tekst, d.sub, d.naar, d.tot || 0, d.voortgang == null ? '' : d.voortgang.toFixed(3)].join('|') : ''; }, () => {
-      const d = OW.doel && OW.doel.volgend(w.S, w.T, nu());
+    // Doel: in de strook (telefoon) en in de HUD (computer). Op "Wie ben jij?" zonder personage nog niet: daar is het
+    // enige doel die pagina zelf. De eerste keer dat het doel verandert (na je eerste klus), wijst een ballonnetje één
+    // keer naar de strook, zodra er geen blad of spel meer open is.
+    const zonderPersoon = () => !(w.S && w.S.profiel && w.S.profiel.char && Object.keys(w.S.profiel.char).length);
+    const opWbj = () => /^\/game\/wie-ben-jij/.test((OW.router.huidig && OW.router.huidig.pad) || location.pathname);
+    const doelNu = () => (zonderPersoon() && opWbj() ? null : OW.doel && OW.doel.volgend(w.S, w.T, nu()));
+    let vorigDoel = null;
+    kijk('doel', () => { const d = doelNu(); return d ? [d.id, d.tekst, d.sub, d.naar, d.tot || 0, d.voortgang == null ? '' : d.voortgang.toFixed(3)].join('|') : ''; }, () => {
+      const d = doelNu();
       for (const el of [veld['doel-smal'], veld['doel-breed']]) {
         if (!el) continue;
         el.hidden = !d;
         if (!d) continue;
         zetAttr(el, 'href', d.naar);
+        zetAttr(el, 'title', d.sub ? `${d.tekst}. ${d.sub}` : d.tekst);
         OW.morph(el, doelHtml(d));
         for (const t of el.querySelectorAll('[data-tot]')) OW.klok.aftellers.add(t);
       }
       if (d && d.tot) OW.wekker(d.tot);
+      if (d && vorigDoel && vorigDoel !== d.id && !wijzer.gedaan) wijzer.wacht = true;
+      if (d) vorigDoel = d.id;
+    });
+    const wijzer = { wacht: false, gedaan: false };
+    kijk('doel-wijzer', () => [wijzer.wacht, !!document.querySelector('dialog[open]'), inSpel(), (OW.router.huidig && OW.router.huidig.pad) || ''].join('|'), () => {
+      if (!wijzer.wacht || wijzer.gedaan || !OW.uitleg) return;
+      if (OW.uitleg.gezien('mo')) { wijzer.gedaan = true; return; }
+      if (document.querySelector('dialog[open]') || inSpel()) return;
+      const el = document.querySelector(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches ? '.hud__doel' : '.doelstrook');
+      const tk = OW.teksten && OW.teksten.eersteDag;
+      if (!el || el.hidden || !tk || !tk.mo) return;
+      wijzer.wacht = false;
+      wijzer.gedaan = true;
+      OW.naTekenen(() => OW.uitleg.wijzer('mo', el, tk.mo.wijzer));
     });
     kijk('bel', () => [w.S && w.S.log ? w.S.log.length : 0, w.S && w.S.log && w.S.log.length ? w.S.log[w.S.log.length - 1].t : 0, gelezenTot()].join('|'), () => {
       const n = ongelezen();

@@ -48,6 +48,15 @@ html.in-casinospel body{background:var(--c-zaal)}
 .cspel.is-storing .cspel__balk{opacity:.55;pointer-events:none}
 @keyframes cs-in{from{opacity:0;transform:translateY(6px)}}
 
+/* inzet in de balk (− bedrag +), gedeeld door Mijnenveld, Hoogvlieger en Krasloten */
+.mv-balk__inzet,.hv-balk__inzet,.ks-balk__inzet{display:flex;align-items:center;gap:2px;padding:2px;border-radius:var(--r-l);background:rgb(0 0 0 / .35);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
+.mv-balk__inzet[hidden],.hv-balk__inzet[hidden],.ks-balk__inzet[hidden]{display:none}
+.mv-balk__stap,.hv-balk__stap,.ks-balk__stap{display:grid;place-items:center;inline-size:44px;block-size:52px;border:0;border-radius:var(--r-m);background:transparent;color:#F4EFE3;font-size:var(--t-xl);font-weight:var(--g-kop)}
+.mv-balk__stap:disabled,.hv-balk__stap:disabled,.ks-balk__stap:disabled{opacity:.3}
+.mv-balk__stap.is-druk,.hv-balk__stap.is-druk,.ks-balk__stap.is-druk{transform:scale(.92)}
+.mv-balk__stap:focus-visible,.hv-balk__stap:focus-visible,.ks-balk__stap:focus-visible{outline:2px solid var(--c-goud-licht);outline-offset:-2px}
+.mv-balk__bedrag,.hv-balk__bedrag,.ks-balk__bedrag{display:grid;justify-items:center;min-inline-size:64px;margin:0;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
+.mv-balk__bedrag b,.hv-balk__bedrag b,.ks-balk__bedrag b{font-size:var(--t-m);color:#F4EFE3}
 /* binnenkort en ander tabblad */
 .cspel__binnenkort{margin:auto;padding:var(--s-6) var(--s-4);max-inline-size:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--s-3)}
 .cspel__binnenkort img{inline-size:100%;block-size:auto;border-radius:var(--r-l);box-shadow:6px 8px 0 rgb(0 0 0 / .35),0 0 0 1px rgb(255 255 255 / .06)}

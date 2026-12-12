@@ -209,7 +209,9 @@ test('niets doen geeft s 0 (kansVoor − 15); helft goed ertussen; elke aanpak k
     assert.equal(a.status, 200, v + ' ' + JSON.stringify(a.json));
     scores[v] = a.json.uitslag.s;
     assert.equal(a.json.uitslag.s, e.s, v);
-    assert.equal(a.json.uitslag.kans, Math.round(Math.max(0.05, kv + 0.3 * (e.s - 0.5)) * 1000) / 1000, v);
+    const kvNu = a.json.uitslag.kansVoor;                  // de hitte van de vorige poging telt mee
+    assert.ok(kvNu <= kv);
+    assert.equal(a.json.uitslag.kans, Math.round(Math.max(0.05, kvNu + 0.3 * (e.s - 0.5)) * 1000) / 1000, v);
     klok += 5 * MIN;
   }
   assert.equal(scores.tank, 0);
@@ -238,13 +240,14 @@ test('vervalste invoer: score, tellingen of tijden die niet uit de invoer komen 
     assert.ok(s.ticket, JSON.stringify(s));
     const e = Object.assign({ ticket: s.ticket }, maak(s));
     klok += 20 * S;
-    worpen.push(0.5, 0.99);
+    worpen.push(0.99, 0.99);
     const a = await post('/api/autos/stelen/einde', id, e);
     assert.equal(a.status, 422, `vals ${i}: ${JSON.stringify(a.json)}`);
     assert.equal(a.json.code, 'uitslag_klopt_niet');
     assert.equal(a.json.uitslag.telt, 'klopt_niet');
     assert.equal(a.json.uitslag.overslaan, true);
-    assert.equal(a.json.uitslag.kans, Math.round((kv - 0.06) * 1000) / 1000);
+    assert.equal(a.json.uitslag.kans, Math.round((a.json.uitslag.kansVoor - 0.06) * 1000) / 1000);
+    assert.ok(a.json.uitslag.kansVoor <= kv);
     assert.equal((await post('/api/autos/stelen/einde', id, e)).json.al, true, 'nog eens insturen: de bewaarde uitslag');
     klok += 5 * MIN;
   }
@@ -285,7 +288,8 @@ test('overslaan en stoppen in het spel, en overslaan zonder spel: allemaal kansV
     const a = await post('/api/autos/stelen/stop', id, { ticket: s.ticket, keuze });
     assert.equal(a.status, 200);
     assert.equal(a.json.uitslag.telt, keuze === 'overslaan' ? 'overgeslagen' : 'opgegeven');
-    assert.equal(a.json.uitslag.kans, Math.round((kv - 0.06) * 1000) / 1000);
+    assert.equal(a.json.uitslag.kans, Math.round((a.json.uitslag.kansVoor - 0.06) * 1000) / 1000);
+    assert.ok(a.json.uitslag.kansVoor <= kv);
     klok += 5 * MIN;
   }
   assert.equal((await post('/api/autos/stelen/stop', id, { ticket: '999999', keuze: 'overslaan' })).status, 404);

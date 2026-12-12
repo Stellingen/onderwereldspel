@@ -32,6 +32,13 @@
       invloed: { naam: 'Invloed', mislukt: 'mislukt: steekpenning kwijt', zin: 'Mensen op de juiste plek iets laten doen. De steekpenning betaal je vooraf.' }
     },
 
+    // de kop boven een groep als alle klussen erin zonder cel zijn (de eerste rangen), of in je eerste tien klussen
+    groepGevolg: {
+      zacht: 'mislukt: hooguit weggestuurd',
+      weg: 'mislukt: weggestuurd',
+      wegOfBoete: 'mislukt: weggestuurd of een boete'
+    },
+
     // het gevolg als het misgaat, onder de naam in het klusblad
     gevolg: {
       weggestuurd: b => `Gaat het mis, dan word je weggestuurd of krijg je een boete van ${b}.`,
@@ -105,6 +112,7 @@
       snelSub: k => `Geen spel. ${k}% kans en 80% van de buit.`,
       geenSpel: k => `Voor deze klus is er nog geen spel. Je doet hem snel: ${k}% kans en 80% van de buit.`,
       risico: 'Gelukt kost je een beetje hitte, mislukt drie keer zoveel. Met vier sterren word je na een mislukte klus altijd opgepakt.',
+      risicoZonderCel: 'Gelukt kost je een beetje hitte, mislukt drie keer zoveel. Hitte zakt vanzelf weer.',
       hitteNu: n => `Je hitte kost je nu ${n}% kans.`,
       knopSpel: 'Beginnen',
       knopSnel: 'Doe de klus',
@@ -113,7 +121,7 @@
 
     // uitslag in hetzelfde blad
     uitslag: {
-      koppen: { schoon: 'Schone klus!', gelukt: 'Gelukt', mislukt: 'Mislukt', gepakt: 'Gepakt!', weggestuurd: 'Weggestuurd' },
+      koppen: { eerste: 'Je eerste buit!', schoon: 'Schone klus!', gelukt: 'Gelukt', mislukt: 'Mislukt', gepakt: 'Gepakt!', weggestuurd: 'Weggestuurd' },
       buit: 'Buit',
       geenBuit: 'Geen buit',
       xp: n => `+${n} XP`,

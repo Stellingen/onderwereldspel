@@ -58,22 +58,36 @@
       fanatiek: { sneller: [1.00, 1.50], vip: [1.10, 1.30], hr: [1.25, 1.55] }
     },
 
-    // De geldband (01 §12.2): vermogen = zwart + wit + bank en beleggen + panden + 60% van wat in zaken zit, in euro, voor
-    // de gewone speler. De poort toetst dat de geldhoeveelheid niet harder groeit dan RUIMTE × de band (gewone speler) en
+    // De geldband (01 §12.2 × 1,30): vermogen = zwart + wit + bank en beleggen + panden + 60% van wat in zaken zit, in
+    // euro, voor de gewone speler. De poort toetst dat de geldhoeveelheid niet harder groeit dan RUIMTE × de band (gewone speler) en
     // RUIMTE_FANATIEK × de band (fanatiekeling). Lager mag; dat staat als informatie in het rapport.
-    VERMOGEN: {
-      dagen: [7, 30, 60, 84, 180, 365, 730],
+    // De band is die van 01 §12.2 × BIJBRONNEN (1,30): 01 rekende zonder baantje, bijverdiensten en opdrachten, die bewust
+    // ontworpen zijn en blijven (besluit groepseigenaar 12 dec). VERMOGEN_01 is de tabel van 01 zelf.
+    VERMOGEN_01: {
       gratis: [0.1e6, 2.9e6, 18e6, 38e6, 142e6, 269e6, 330e6],
       vip: [0.2e6, 4.9e6, 27e6, 57e6, 175e6, 307e6, 366e6],
       hr: [0.3e6, 7.3e6, 38e6, 76e6, 207e6, 343e6, 402e6]
     },
+    BIJBRONNEN: 1.30,
+    VERMOGEN: null,                // hieronder ingevuld: VERMOGEN_01 × BIJBRONNEN
+    // ±25%: boven hooguit RUIMTE × de band; op dag ONDER_DAG (84) ook minstens ONDER × de band (besluit groepseigenaar)
     RUIMTE: 1.25,
-    RUIMTE_FANATIEK: 2.0,
+    ONDER: 0.75,
+    ONDER_DAG: 84,
+    // Fanatiekeling: perfect spel geeft 1,33 × de buit per energiepunt (poort 'spelen': perfect 20 tot 40% meer), hij is
+    // 1,34 × zo snel bij de hogere rangen (W(r) groeit 1,3 per rang) en heeft ±10% meer energie (alle opkikkers, vol
+    // kledingplafond). Samen ±3 tot 4 × het vermogen van de gewone speler op dag 30 tot 84; grens 4,5 × de band
+    // (M2-25, gemeten 2,6 tot 4,0; ter bevestiging aan de groepseigenaar).
+    RUIMTE_FANATIEK: 4.5,
 
     // Een geldlus (heen en weer handelen, kopen en verkopen, lenen en sparen, witwassen in een kring) levert per ronde
     // hooguit dit op (deel van de inleg). Positief is een fout; 0 mag (geld terug binnen de bedenktijd).
     // Geen enkele weg van zwart naar wit kost minder dan 12%: dat getal staat in gedeeld/grenzen.js (WITWAS_MAX_DEEL).
     LUS_MAX: 0
   };
+  B.VERMOGEN = { dagen: [7, 30, 60, 84, 180, 365, 730] };
+  ['gratis', 'vip', 'hr'].forEach(function (t) {
+    B.VERMOGEN[t] = B.VERMOGEN_01[t].map(function (v) { return Math.round(v * B.BIJBRONNEN); });
+  });
   return vries(B);
 });

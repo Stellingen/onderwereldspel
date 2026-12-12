@@ -68,7 +68,7 @@ Bron: 01 §3, b01 §18.2.
 | 19 | Peetvader | 630.000 | dag 85 | dag 70 | dag 59 | stappen tot 845.000 XP, daarna een ster per 60.000 XP |
 
 - Stap k van rang r begint op `xp[r] + (k−1)/5 × (xp[r+1] − xp[r])`; Peetvader stap 1 tot 5: 630k / 673k / 716k / 759k / 802k (XP-tabel × 1,07 vanaf Dief sinds M2-25, §13).
-- Buitbonus `+2%` per stap boven de rang van de klus, hooguit +40% (01 §3); sinds M2-25 telt hij op met vakmanschap, kleding, familie en achtergrond onder één plafond `BONUS_MAX` (kans.js, §13).
+- Buitbonus per stap boven de rang van de klus: sinds M2-25 `STAP_MAX` = 0 (was +2% per stap, hooguit +40%, 01 §3); vakmanschap, kleding, familie en achtergrond samen hooguit +10% (`BONUS_MAX`, kans.js, §13).
 - XP zonder energie telt volledig tot `0,4 × 1.000 × X(r)` per dag, daarboven voor 25%; nooit XP voor kopen (01 §3).
 - Sterren na Peetvader: 1 tot 10 elk +0,5% buit binnen het buitplafond ×2,0 (01 §3).
 - In de code: `gedeeld/regels/rangen.js`.
@@ -205,14 +205,14 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 
 60 klussen, 3 per rang, 6 soorten; in de stad dezelfde 60 op 8 motoren, plus 12 Kroonklussen voor High roller. Bron: 01 §6, F.
 
-| Soort | Aantal | Basiskans | Energie | Buit per energie | Bij mislukken | Opgepakt bij s = 0,5 |
+| Soort | Aantal | Basiskans | Energie | Buit per energie (M2-25: × 0,92) | Bij mislukken | Opgepakt bij s = 0,5 |
 |---|---|---|---|---|---|---|
-| straat | 7 (rang 0-4) | 72-80 | ×0,9 | ×0,85 W | rang 0-1: weggestuurd of boete; daarna korte cel | 35% |
-| kraak | 12 | 58-66 | ×1,0 | ×1,0 W | cel | 55% |
-| geweld | 12 | 52-60 | ×1,1 | ×1,15 W | cel ×1,5, −15 gezondheid | 65% |
-| fraude | 11 | 68-70 | ×1,0 | ×0,95 W | aangifte, boete 0,5 × gemiddelde buit na 24 u | |
-| smokkel | 9 | 58-66 | ×1,1 | ×1,25 W | inleg (35%) kwijt | 50% |
-| invloed | 9 (vanaf 8) | 65-67 | ×1,2 | ×1,2 W | steekpenning (25%) kwijt, FIOD +25 | |
+| straat | 7 (rang 0-4) | 72-80 | ×0,9 | ×0,78 W | rang 0-1: weggestuurd of boete; daarna korte cel | 35% |
+| kraak | 12 | 58-66 | ×1,0 | ×0,92 W | cel | 55% |
+| geweld | 12 | 52-60 | ×1,1 | ×1,06 W | cel ×1,5, −15 gezondheid | 65% |
+| fraude | 11 | 68-70 | ×1,0 | ×0,87 W | aangifte, boete 0,5 × gemiddelde buit na 24 u | |
+| smokkel | 9 | 58-66 | ×1,1 | ×1,15 W | inleg (35%) kwijt | 50% |
+| invloed | 9 (vanaf 8) | 65-67 | ×1,2 | ×1,10 W | steekpenning (25%) kwijt, FIOD +25 | |
 
 - Energie per klus `max(3, afronden((5 + 0,8 × r) × soortfactor))`: 5 tot 24. Wachttijd `max(60 s, en × 25 s × soort.wacht)`.
   Cel `(2 + 1,6 × r) × soort.cel` minuten, hooguit 60.
@@ -705,3 +705,20 @@ Tweede ronde (besluiten groepseigenaar 12 dec):
 - Vermogensbelasting: ongewijzigd, volgt 01 §9.10.
 - `gedeeld/regels/rangen.js` eerste uur (speltest eerste uur: rang 1 pas na 28,6 min): Straatschoffie 190 → 90 XP (doel 15 min,
   was 20), Loopjongen 330 → 250 XP. Rang 3 en hoger ongewijzigd, dus het tempo naar Peetvader verandert niet.
+
+Derde ronde (besluit groepseigenaar 12 dec: outfits moeten ertoe doen):
+- `gedeeld/regels/misdaden.js` buit per soort × 0,92: straat 0,85 → 0,78, kraak 1,0 → 0,92, geweld 1,15 → 1,06, fraude 0,95 →
+  0,87, smokkel 1,25 → 1,15, invloed 1,2 → 1,10 (lo, hi, inleg, steekpenning en boete volgen; gouden tabel
+  `tests/eenheid/tabellen/klussen.json` herberekend). Een gewone speler haalt zonder bonussen 0,99 × W per energiepunt.
+- `gedeeld/regels/kans.js`: `BONUS_MAX` 0,005 → 0,10 (vakmanschap, kleding, familie en achtergrond samen); `STAP_MAX` 0 (de
+  stapbonus van 01 §3 valt weg: hij gaf zonder keuze +8 tot +40% en vulde het plafond voor kleding); `STER_BUIT` 0,04 → 0,01
+  per vakmanschapster (5 sterren +5% in plaats van +20%, anders vult vakmanschap alleen het plafond). Gewone speler met half
+  kledingplafond: 1,06 × W; poortgrens 1,10.
+- `server/routes/klus.js`: de achtergrondbuit gaat via `K.buit` (`achtergrondBuit`), onder `BONUS_MAX`.
+- `gedeeld/balans.js`: geldband = 01 §12.2 × 1,30 (`BIJBRONNEN`): 01 rekende zonder baantje, bijverdiensten en opdrachten,
+  die bewust zijn ontworpen. Eis ±25%: hooguit 1,25 × de band, en op dag 84 minstens 0,75 × (gewone speler). Groei telt
+  vanaf de band als het vermogen eronder lag. Fanatiekeling hooguit 4,5 × de band (perfect spel 1,33 × buit, 1,34 × sneller,
+  +10% energie; ter bevestiging).
+- Tempo na deze ronde: gewone gratis speler Peetvader dag 84,0; rang 1 na 7,9 min en rang 2 na 19,9 min in de simulatie
+  (±12 en ±32 min in het echt, met de verhouding uit de speltest). XP-tabel niet opnieuw veranderd.
+- `server/lib/bewaker.js` niet veranderd: met 10% ruimte in het plafond geeft de bewakertest weer 0 vals alarm (3/3).

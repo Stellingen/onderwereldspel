@@ -35,7 +35,7 @@ const UUR_MS = 3600 * 1000;
 // Vaste getallen van het werk. Ontwerp 01 §11: 10 baantjes, loon 9 × W(r) per uur. Het plafond in uren per speldag is
 // een voorstel van dit pakket (twee lange diensten), gelijk voor iedereen.
 const WERK = Object.freeze({
-  LOON_W: 9,
+  LOON_W: 8.3,
   UREN_PER_DAG: 16,
   UREN: Object.freeze(T.TIMERS.baantje.keuzes.map(s => s / 3600))
 });

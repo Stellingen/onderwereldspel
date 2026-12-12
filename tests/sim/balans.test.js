@@ -20,7 +20,7 @@ function st(gem, se) { return { n: 16, gem, se, sd: se * 4 }; }
 function groep(o) {
   return Object.assign({
     n: 16, nietGehaald: 0, peetvader: st(85, 0.3),
-    rangDag: [], rangMin: [st(18, 0.2), st(40, 0.5), st(500, 5)], rang1VoorLeeg: 16, rang3Dag1: 16,
+    rangDag: [], rangMin: [st(9, 0.2), st(25, 0.5), st(500, 5)], rang1VoorLeeg: 16, rang3Dag1: 16,   // rang 1 binnen 15 min (M2-25)
     buitPerE: st(1.40, 0.004), energiePerDag: st(900, 2), celUurPerDag: st(1, 0.1), aandeelBuiten: st(0.25, 0.01),
     actiefNa60: 1e9, passiefNa60: 0, langGenoeg: 16, fouten: 0, foutVoorbeeld: []
   }, o);

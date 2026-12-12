@@ -68,7 +68,7 @@ function leesJson(x) {
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 
 // XP zonder energie die samen onder de daggrens van rangen.xpBuitenKlus valt (01 §3).
-const XP_BUITEN = ['training_xp', 'dagdoel', 'contract', 'familie_xp'];
+const XP_BUITEN = ['training_xp', 'dagdoel', 'contract', 'familie_xp', 'huurmoord'];
 
 function stuurFout(res, e) {
   res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));

@@ -97,12 +97,18 @@
     "js": [
       "gedeeld/casino/roulette/v1.js",
       "public/klik/src/casino/spel-roulette.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-roulette.css"
     ]
   },
   "casino-mijnenveld": {
     "js": [
       "gedeeld/casino/mijnenveld/v1.js",
       "public/klik/src/casino/spel-mijnenveld.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-mijnenveld.css"
     ]
   },
   "casino-blackjack": {
@@ -110,6 +116,9 @@
       "gedeeld/casino/blackjack/v1.js",
       "public/klik/src/casino/kaarten.js",
       "public/klik/src/casino/spel-blackjack.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-blackjack.css"
     ]
   },
   "casino-visdief": {
@@ -143,12 +152,18 @@
       "gedeeld/casino/holdem/v1.js",
       "public/klik/src/casino/kaarten.js",
       "public/klik/src/casino/spel-holdem.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-holdem.css"
     ]
   },
   "casino-hoogvlieger": {
     "js": [
       "gedeeld/casino/hoogvlieger/v1.js",
       "public/klik/src/casino/spel-hoogvlieger.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-hoogvlieger.css"
     ]
   },
   "casino-videopoker": {
@@ -157,6 +172,9 @@
       "gedeeld/casino/videopoker/v1.js",
       "public/klik/src/casino/kaarten.js",
       "public/klik/src/casino/spel-videopoker.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-videopoker.css"
     ]
   },
   "casino-baccarat": {
@@ -164,6 +182,9 @@
       "gedeeld/casino/baccarat/v1.js",
       "public/klik/src/casino/kaarten.js",
       "public/klik/src/casino/spel-baccarat.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-baccarat.css"
     ]
   },
   "casino-draak": {
@@ -177,12 +198,18 @@
     "js": [
       "gedeeld/casino/kraslot/v1.js",
       "public/klik/src/casino/spel-kraslot.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-kraslot.css"
     ]
   },
   "casino-rad": {
     "js": [
       "gedeeld/casino/rad/v1.js",
       "public/klik/src/casino/spel-rad.js"
+    ],
+    "css": [
+      "public/klik/src/casino/css/spel/spel-rad.css"
     ]
   },
   "casino-suikerbaron": {
@@ -190,6 +217,16 @@
       "gedeeld/casino/suikerbaron/v1.js",
       "public/klik/src/casino/spel-slot.js",
       "public/klik/src/casino/spel-suikerbaron.js"
+    ]
+  },
+  "casino-slot": {
+    "css": [
+      "public/klik/src/casino/css/spel/spel-slot.css"
+    ]
+  },
+  "casino-kaarten": {
+    "css": [
+      "public/klik/src/casino/css/spel/spel-kaarten.css"
     ]
   }
 }
