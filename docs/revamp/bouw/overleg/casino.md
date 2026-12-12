@@ -162,7 +162,8 @@ MIME text/plain en geen casinostijl. Mijn tests laden dan opnieuw (`metStijl`).
 - `tests/eenheid/kern-regels.test.js`: `Date.now()`/`setInterval` buiten kern/klok.js (grenzen.js, kaart.js, kern.js,
   lobby.js, spel-rad.js: gebruik `OW.nu()` en `OW.wekker`/`OW.klok.op`), `innerHTML` buiten kern/morph.js (spel-baccarat,
   spel-blackjack, spel-holdem: gebruik `OW.morph`), `localStorage.setItem` buiten kern/bewaar.js (kaart.js, kern.js, spel-rad.js).
-- `tests/eenheid/css.test.js`: `casino/css/eerlijk.css` letters buiten de schaal, `grenzen.css` losse kleuren.
+- `tests/eenheid/css.test.js`: `casino/css/eerlijk.css` letters buiten de schaal, `grenzen.css` en `kaart.css` losse kleuren (maak casinotokens), breekpunt 360 px, z-index -1.
+- Gedaan door de integrator (12 dec): `eerlijk.js` via `OW.klik`, `kern.js` en `spel-rad.js` via `OW.klok.lokaal`/`OW.nu` en `OW.bewaar.lokaal`, `innerHTML` in de spellen naar `OW.morph`/`replaceChildren`, `Date.now` in grenzen, kaart, stats en lobby naar `OW.nu`/`OW.klok.lokaal`.
 
 ## 12 dec · casino-extra (server en schil, eigenaar routes/casino.js, lib/casino.js, kern.js): plan
 - **Stats**: nieuwe dagtabel `casino_spel_dag` (migratie 052, namen `m52_`): per account, speldag en spel rondes, ingezet en terug per

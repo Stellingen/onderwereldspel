@@ -189,9 +189,9 @@ test('zijbalk op 1440 px met het toetsenbord, focus zichtbaar in Nacht en Dag', 
       for (let i = 0; i < 4; i++) {
         await page.keyboard.press('Shift+Tab');
         f = await focusInfo(page);
-        if (f.tekst === 'Grenzen') break;
+        if (f.tekst === 'Je grenzen') break;
       }
-      assert.equal(f.tekst, 'Grenzen');
+      assert.equal(f.tekst, 'Je grenzen');
       assert.ok(f.zichtbaar);
       await page.keyboard.press('Enter');
       await page.waitForURL(URL + '/game/casino/grenzen');

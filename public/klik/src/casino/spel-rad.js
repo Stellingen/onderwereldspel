@@ -232,7 +232,17 @@
         const ang = i / n * TWEE_PI, aan = (i + loop) % 2 === 0;
         x.drawImage(aan ? spr.aan : spr.uit, cx + Math.cos(ang) * rr * 0.928 - rr * 0.045, cx + Math.sin(ang) * rr * 0.928 - rr * 0.045, rr * 0.09, rr * 0.09);
       }
-      x.save(); x.translate(cx, cx); x.rotate(a.hoek); x.drawImage(spr.schijf, -cx, -cx, S, S); x.restore();
+      // veeg bij snelheid: twee lichte kopieën net achter de schijf (geen vervaging)
+      const v = a.vorig == null ? 0 : a.hoek - a.vorig;
+      a.vorig = a.hoek;
+      x.save(); x.translate(cx, cx);
+      x.rotate(a.hoek); x.drawImage(spr.schijf, -cx, -cx, S, S);
+      if (!a.klaar && Math.abs(v) > 0.06) {
+        const sterk = Math.min(1, (Math.abs(v) - 0.06) / 0.12);
+        for (const f of [0.35, 0.7]) { x.globalAlpha = 0.3 * sterk; x.rotate(-v * f * 0.5); x.drawImage(spr.schijf, -cx, -cx, S, S); }
+        x.globalAlpha = 1;
+      }
+      x.restore();
       // glans over de schijf (vast licht van linksboven)
       if (a.bonus) {
         const b = a.bonus, s = Math.min(1, (klok - b.start + 400) / 400);

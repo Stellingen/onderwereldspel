@@ -350,3 +350,52 @@ Gemeten met de echte logica (bots in `mg-groep3-bots.js`, 120 zaden per regel):
   wint 13 van 40 spellen (het blinde model van de tabel zegt 0,278). Dat is boven `BLIND_MAX` 0,3. Oorzaak: `fout: 0.25`
   bij drie keuzes en de precisiepunten (0,4) die een snelle gok ook krijgt. Voorstel: `fout: 0.5` (1 / (3 − 1), zoals
   `S_REACTIE3`); dan ±0,22. Mijn test staat tot dat besluit op een grens van 0,35 (staat in follow.test.js).
+
+## 12 dec, M2-25 (balanspoort; eigenaar van gedeeld/mg/tabel.js en zijn test, overgenomen van de teammanager)
+
+Plan en uitvoering in één: de tabel kent nu alle spellen, en elke rij is getoetst op blind spelen.
+- **Eigen rijen** (`gebruik`, `rangen`): `rennen`, `plankgas` (vlucht), `carjack-tank|bezorger|licht|garage|tik|oprit`,
+  `bajes-was|keuken|werk|boek` (rang 0, besluit eigenaar), `ontsnap`, `verhoor` (getallen van call), `oefen`, `opdracht`,
+  `slag` (`sTelt: false`: families.js speelt na). Ontwerp 01 en 05 noemen voor deze spellen geen eigen getallen: elke rij
+  neemt de getallen over van het spel waarvan hij de stand nu leent, dus wie `tabel: '<eigen id>'` zet, merkt niets.
+  **Vraag aan groep 4 en 5:** zet in je logica `tabel` op je eigen id (carjack: `VARIANTEN[x].tabel = 'carjack-' + x`).
+- **Invoer** sort, peek en route: `tik: 'veld'` (zoals de spellen); route heeft `links`, `rechts` en `baan: {tik: 'veld'}`
+  en `verwerk: 120` (het oordeel na de doorkomst, goedgekeurd). De test vergelijkt `acties(T)` met de tabel.
+- **Gokcorrectie** voor route, rennen en plankgas (drie banen of bewegingen): `score.fout` 0,5, `keuzes: 3`. Elke verkeerde
+  baan of beweging moet dus als `fouten` in `ctx.einde` staan. **Groep 4, plankgas:** remmen in een ronde met een auto telt
+  nu als `tijd`; laat dat een `fout` zijn (dan bijt de gokcorrectie ook daar).
+- **grab** `wacht` 0,8 tot 3,2 s (was 1,8): altijd na dezelfde tijd grijpen gaf blind 0,50 tot 0,67 (grab, carjack-tank,
+  ontsnap). Spellen duren daardoor ±3 s langer (grab 14 tot 15,6 s).
+- **follow en memory**: 3 rondes op elke rang (`rondes: [3, 0]`): gewone speler 12,8 tot 13,8 s (was 17,2 en 16,7 s),
+  scores in de band (follow 0,63 tot 0,70, memory 0,67).
+- **Wasserij**: `score.fout` 3; blind gokken 0,13 → 0,02 (helemaal 0 kan niet: een gok kan alles goed hebben). Een
+  gokcorrectie boven 1 telt ook in het tempodeel; voor alle andere keuzespellen blijft het `max(0, T − F)`.
+- **Blind model** `T.blind(id, o)`: raden, rammen (eerste druk telt) en altijd na dezelfde tijd drukken; `BLIND_MAX` 0,3.
+  Getoetst voor elke rij op de laagste en hoogste rang, Beginner en Meester, toets en tik.
+  **Open (staan in de test als bekend, met reden):** `saw` en `bajes-werk` zijn een vaste maat (saw.js neemt `doelNa[0]`
+  als vaste slag en begint meteen): een metronoom zonder te kijken raakt alles (s 1,0). **Vraag aan groep 1 (saw.js) en 5
+  (bajeswerk maakWerk):** laat de slag per slag variëren uit het zaad binnen een bereik (bijvoorbeeld `doelNa` 0,75 tot
+  1,05 s, de tabel zet dat bereik zodra de logica het leest) of begin na een willekeurige aanloop.
+- **Slag** (families.js, tegenpartij nu 300 tot 500 ms): blind haalt gemiddeld 0,36 punt per slag, een gewone speler ±1,4.
+  **Let op (server):** de browser krijgt het zaad en kan met `FAM.rondes(zaad)` de signalen vooraf uitrekenen; een script
+  wint dan elke slag. Zie overleg klikspel-server.
+- Tests: `node --test tests/eenheid/mg-tabel.test.js` 23/23 groen. De Node-delen van de speeltests van grab, route, follow,
+  memory, sort, peek, rennen, carjack, ontsnap, bajeswerk, verhoor, slag, opdracht, oefen en lookout waren groen na de
+  wijziging van grab en follow; later in de middag startten die bestanden de testserver 3199 in hun voorbereiding (die
+  draaide niet), dus de laatste ronde (gokcorrectie route) is alleen met de tabeltest en een losse plankgas-rammer (0,0)
+  gecontroleerd.
+
+**12 dec, M2-MG groep 4 afgerond (Rennen, Plankgas, carjacken).**
+- Gebouwd: `gedeeld/mg/{rennen,plankgas,carjack}.js`, `teken/{rennen,plankgas,carjack}.js`, tests `tests/speel/mg/{rennen,plankgas,carjack}.test.js`.
+  Carjacken registreert zes ids: `carjack-tank` (stand van grab), `-bezorger` (lookout, 3 plekken), `-licht` (deal), `-garage` (safe),
+  `-tik` (sneak), `-oprit` (call; niet talk: op rang 19 werd talk 18,7 s). Rennen en Plankgas lenen de stand van `route`.
+- Rennen gebruikt nu de nieuwe rijen `springen`, `bukken` en `vallen`; de rij in `persoon-in-spel.js` heb ik mee aangepast (alleen
+  rennen). `carjack-tik`: jij zit vanaf het eerste beeld achter het stuur van je eigen auto (de todo in eigen-persoon kan eraf).
+- Rammen: bij de golven (oprit) telt een ronde waarin je al drukte voor de golven er stonden als fout (een dubbele tik binnen
+  250 ms na een antwoord niet); bij Rennen is twee verschillende bewegingen in één ronde paniek (fout); bij Plankgas is
+  slingeren (meer dan 3 stuurbewegingen) fout en is sturen bij een vrachtwagen altijd fout.
+- Voor de teammanager: eigen rijen `rennen`, `plankgas` en `carjack-*` in `tabel.js` zodra die open is (nu geleend).
+- Voor persoon (M3): de beelden `rennen:*` hebben veel halfdoorzichtige pixels (ongeveer 30%, `zij:0` 19%); vlak voor een
+  container schijnt het decor door de romp heen. Graag dekkend binnen de omtrek.
+- Voor de server (M2-10, `server/routes/autos.js`): carjacken heeft een ticket nodig (spel `carjack-<aanpak>`, zaad, minDuur)
+  en de score `s` in de kans (`kans + 30 × (s − 0,5)`); vluchten (Rennen, Plankgas) een plek om de uitslag te melden.

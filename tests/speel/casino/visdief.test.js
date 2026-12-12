@@ -249,7 +249,9 @@ test('eindbeelden: rust, draaien en winst op 390 en 1440', async () => {
       if (breed === 390) {
         await snel(page, 1);
         await page.evaluate(k => OW.casino.schil.huidig().spel._.draai({ koop: k }), KOOP_KEUZE);
-        await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
+        await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 }).catch(async e => {
+          throw new Error(e.message + ' | ' + await page.evaluate(() => [OW.casino.schil.huidig().spel._.fase(), document.querySelector('[data-melding]').textContent, document.querySelector('[data-info]').textContent].join(' / ')));
+        });
         await page.waitForTimeout(3200);
         await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.stop());
         await page.screenshot({ path: naam('-bonus') });

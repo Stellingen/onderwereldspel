@@ -35,7 +35,7 @@
     { id: 'geld', naam: 'Geld', ico: 'geld', wortel: '/game/geld/bank', zin: 'Alles wat je hebt en wat je ermee doet.',
       sub: [['bank', 'Bank', '/game/geld/bank'], ['beurs', 'Beurs', '/game/geld/beurs'], ['bezit', 'Bezit', '/game/geld/bezit'], ['witwassen', 'Witwassen', '/game/geld/witwassen']] },
     { id: 'casino', naam: 'Casino', ico: 'casino', wortel: '/game/casino', zin: 'Spellen met eerlijke kansen en vaste grenzen.',
-      sub: [['spellen', 'Spellen', '/game/casino'], ['kaart', 'Casinokaart', '/game/casino/kaart'], ['grenzen', 'Grenzen', '/game/casino/grenzen']] },
+      sub: [['spellen', 'Spellen', '/game/casino'], ['kaart', 'Casinokaart', '/game/casino/kaart'], ['grenzen', 'Je grenzen', '/game/casino/grenzen']] },
     { id: 'jij', naam: 'Jij', ico: 'jij', wortel: '/game/jij', zin: 'Je uitrusting, je conditie, je familie en je instellingen.', hub: true,
       sub: [['uitrusting', 'Uitrusting', '/game/jij/uitrusting'], ['trainen', 'Trainen en bijkomen', '/game/jij/trainen'], ['familie', 'Familie', '/game/jij/familie'],
         ['ranglijst', 'Ranglijst', '/game/jij/ranglijst'], ['lid', 'Lidmaatschap', '/game/jij/lid'], ['instellingen', 'Profiel en instellingen', '/game/jij/instellingen']] }

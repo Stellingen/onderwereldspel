@@ -161,3 +161,19 @@ Wat ik daar al deed (klaar, niets half): `routes/training.js` leest het lidmaats
 draait soms `scripts/stad2/serveer.js`; dan faalt hij met EADDRINUSE.
 Huurmoord (server): uitvoeren speelt nu `opdracht` (`start.spel === 'opdracht'`); per contract `spelKlaar` en `uitvoeren`;
 een contract waarvan het spel (regels én tekenaar) er niet is, is dicht (`open: false`, aannemen 409 `spel_volgt`).
+
+## 12 dec · M2-25 balanspoort: wat in de routes moet veranderen (de routes zelf heb ik niet aangeraakt)
+Rapport: `docs/revamp/bouw/balans.md`. Getallen gelezen uit de exports van de routes; wat niet geëxporteerd wordt staat in
+`scripts/sim/bronnen.js` `ROUTE_ZONDER_EXPORT` (graag exporteren of naar gedeeld/ halen).
+1. **winkel.js verkoop (witwaslek, FOUT in de poort):** kleding met zwart gekocht (Lange Markt) gaat binnen 15 minuten voor
+   100% terug naar de **bank**: zwart wordt zo zonder kosten wit (de regel is nooit onder 12%). Voorstel: terug in de munt
+   waarmee betaald is (`b.munt`), of voor zwart hooguit `WITWAS_MAX_DEEL` (0,88). Exporteer `TERUG_DEEL` en `VOL_TERUG_MS`.
+2. **huurmoord.js:** XP van een opdracht (80 × X(r)) telt nu buiten de daggrens; de gewone speler haalt Peetvader daardoor op
+   dag 79 (band 80 tot 90). Voorstel: soort `huurmoord` in `XP_BUITEN` (routes/training.js); proef: dag 80,3.
+3. **klusje.js `UREN_PER_DAG` 16:** voor de gelegenheidsspeler (20 min per dag) is het baantje 32% van zijn inkomen op rang
+   0 tot 5 en klussen maar 39% (poort: klussen ≥ 40%). Voorstel 12 uur; proef: klussen 43%, baantje 32%.
+4. **familie (slag en duel):** de browser krijgt het zaad en `FAM.rondes(zaad)` geeft de signalen; een script kan perfecte
+   tikken sturen. Voorstel: de server geeft per ronde pas na de vorige tik het signaal, of trekt de signalen geheim en
+   controleert de tikken tegen de servertijd.
+5. **autos.js** (al gemeld door groep 4): carjacken met minigame: de tabel heeft nu `carjack-<aanpak>`.
+6. **seizoen** (doelen.js trede): `TREDE_I`, `TREDE_GELD_ELKE` en `TREDE_GELD_TOT` staan als `var` in een functie; graag in `G`.

@@ -261,7 +261,7 @@
         try {
           await OW.api.post('/api/uitloggen', {}, { opdracht: false });
         } catch (e) {
-          if (el) el.innerHTML = was;
+          if (el) OW.morph(el, was);
           OW.melding(A.fout, 'slecht');
           return;
         }
