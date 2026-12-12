@@ -113,7 +113,8 @@ test('een tik van de klok vervangt geen knoop buiten de afteller en tekent geen 
     console.log(`# kloktik bij CPU 4×: ${uit.tikken} tikken, ${uit.binnen} wijzigingen in ${uit.aftellers} aftellers, ` +
       `mediaan ${mediaan.toFixed(2)} ms, langste ${tijden[tijden.length - 1].toFixed(2)} ms`);
     assert.ok(uit.tikken >= 5, 'de klok tikt');
-    assert.ok(uit.binnen >= 5, 'de afteller "Op deze pagina" telt per seconde');
+    // een tik die een fractie te vroeg valt, toont dezelfde seconde nog een keer: één tik zonder wijziging mag
+    assert.ok(uit.binnen >= uit.tikken - 1, 'de afteller "Op deze pagina" telt per seconde');
     assert.deepEqual(uit.buiten, [], 'geen wijziging buiten een afteller');
     assert.equal(uit.getekend, 0, 'geen vak opnieuw getekend');
     assert.equal(uit.geparst, 0, 'geen HTML geparst');

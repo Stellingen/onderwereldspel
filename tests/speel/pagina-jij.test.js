@@ -193,7 +193,8 @@ test('Ranglijst: vijf lijsten, eigen plek met buren, verder laden zonder verspri
     try {
       await page.waitForSelector('.rl-hoofd .rl-rij:not(.rl-rij--skelet)');
       await page.click('[data-actie="rl-lijst"][data-arg="altijd"]');
-      await page.waitForSelector('.rl-lijst--buurt .rl-rij.is-jij');
+      // wachten op de lijst Altijd zelf: de buurt van de vorige lijst staat er nog even en wordt dan vervangen
+      await page.waitForFunction(() => document.querySelector('#rl-tab-altijd[aria-selected="true"]') && document.querySelectorAll('.rl-hoofd .rl-rij:not(.rl-rij--skelet)').length === 50 && document.querySelectorAll('.rl-lijst--buurt .rl-rij').length === 11 && document.querySelector('.rl-lijst--buurt .rl-rij.is-jij'));
       const uit = await page.evaluate(() => ({
         tabs: [...document.querySelectorAll('.rl-tab')].map(x => x.textContent),
         buurt: document.querySelectorAll('.rl-lijst--buurt .rl-rij').length,

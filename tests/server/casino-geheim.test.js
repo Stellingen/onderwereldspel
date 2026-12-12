@@ -107,7 +107,8 @@ function controleer(antwoord, geheimen, waar) {
     if (g.c != null) {
       for (const k of ['"c":', 't_knal']) assert.ok(!tekst.includes(k), `${waar}: ${k}`);
       for (const n of getallen(body, [], g.rid)) {
-        assert.ok(n !== g.c && n !== g.c / 100, `${waar}: knalpunt ${g.c}`);
+        // knalpunt 1,00 (meteen geknald) is als getal 1 of 100 niet te onderscheiden van een stap of een inzet; t_knal hieronder bewaakt dat geval
+        if (g.c !== 100) assert.ok(n !== g.c && n !== g.c / 100, `${waar}: knalpunt ${g.c}`);
         assert.ok(Math.abs(n - g.tKnal) > 2, `${waar}: t_knal`);
       }
     }

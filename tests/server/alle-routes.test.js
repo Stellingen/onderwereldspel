@@ -237,7 +237,9 @@ test('hetzelfde verzoek twee keer boekt één keer; twee tegelijk ook', { timeou
     const n1 = await boekingen(a.id);
     const e2 = await post(r.pad, { id: a.id, lijf });
     const n2 = await boekingen(a.id);
-    if (n2 !== n1) fouten.push(`${r.pad}: tweede keer ${n2 - n1} boeking(en) erbij (${e1.status}, ${e2.status})`);
+    // een geweigerd verzoek dat niets boekte, mag bij de herhaling alsnog slagen (de toestand kan intussen veranderd zijn): dan is er nog steeds één keer geboekt
+    const eerstGeweigerd = e1.status !== 200 && n1 === n0;
+    if (n2 !== n1 && !eerstGeweigerd) fouten.push(`${r.pad}: tweede keer ${n2 - n1} boeking(en) erbij (${e1.status}, ${e2.status})`);
     if (VOORBEELD[r.pad] && (e1.status !== 200 || n1 === n0)) fouten.push(`${r.pad}: voorbeeld boekte niet (${e1.status} ${e1.tekst})`);
     if (VOORBEELD[r.pad] && e2.status !== e1.status) fouten.push(`${r.pad}: tweede keer een ander antwoord (${e1.status}, ${e2.status})`);
   }
