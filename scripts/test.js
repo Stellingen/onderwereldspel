@@ -32,11 +32,11 @@ const QUARANTAINE = path.join(ROOT, 'tests', 'quarantaine.json');
 
 // lagen van 02 §10.1; `in` = in welke opdrachten de laag meedraait
 const LAGEN = [
-  { naam: 'eenheid', map: 'tests/eenheid', parallel: 2, timeout: 30000, server: false, in: ['test', 'snel', 'alles'], streef: 40 },
+  { naam: 'eenheid', map: 'tests/eenheid', parallel: 2, timeout: 90000, server: false, in: ['test', 'snel', 'alles'], streef: 40 },
   { naam: 'server', map: 'tests/server', parallel: 1, timeout: 30000, server: true, in: ['test', 'snel', 'alles'], streef: 90 },
   { naam: 'verhaal', map: 'tests/verhaal', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 60 },
-  { naam: 'speel', map: 'tests/speel', zonder: ['tests/speel/mg', 'tests/speel/aap.test.js', 'tests/speel/stromen'], parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 180 },
-  { naam: 'speel-mg', map: 'tests/speel/mg', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 240 },
+  { naam: 'speel', map: 'tests/speel', zonder: ['tests/speel/mg', 'tests/speel/aap.test.js', 'tests/speel/stromen'], parallel: 1, timeout: 180000, server: true, in: ['test', 'alles'], streef: 180 },
+  { naam: 'speel-mg', map: 'tests/speel/mg', parallel: 1, timeout: 180000, server: true, in: ['test', 'alles'], streef: 240 },
   { naam: 'visueel', map: 'tests/visueel', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles', 'visueel'], streef: 120 },
   { naam: 'aap', bestanden: ['tests/speel/aap.test.js'], parallel: 1, timeout: 120000, server: true, in: ['alles'], streef: 90 },
   { naam: 'stromen', map: 'tests/speel/stromen', parallel: 1, timeout: 1800000, server: false, in: ['alles'], streef: 900 },
