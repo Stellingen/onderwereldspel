@@ -7,8 +7,11 @@
  *
  * Alles komt van GET /api/familie (server/routes/familie.js); de browser rekent geen stand of bedrag. Lid worden en weggaan
  * gaan via POST /api/familie/kies en /verlaat; een fout van de server komt als gewone zin in de melding (kern/actie.js).
- * Slag en duel: de server kan ze starten, maar het spel zelf (de zes rondes) bestaat nog niet. Een slag starten zonder spel
- * kost 15 energie en levert altijd 0 punten op, dus de knoppen staan uit met de reden eronder.
+ * Slag en duel: POST /api/familie/{slag,duel}/start, dan het spel `slag` (M2-MG groep 5) met MG.speel('slag', {zaad: beeld,
+ * marge, teVerslaan, ronde}); het zaad van de rondes blijft op de server: per ronde haalt het spel het signaal op met
+ * POST .../ronde {nr}. Na afloop gaan de tikken (MG.huidig.staat().tikken) naar .../eind; de server speelt ze na.
+ * Overslaan of Stoppen in het spel stuurt een lege lijst (verloren). Loopt er bij het openen nog een slag of duel
+ * (verversen midden in het spel), dan rondt de pagina die af als verloren en zegt dat.
  *
  * Voor Jij en de ranglijst (zelfde bundel, dit bestand laadt eerst):
  *   OW.familie.haal()           → Promise met het overzicht (gedeeld; hooguit één verzoek tegelijk)
@@ -232,28 +235,113 @@
       const u = !s ? 'open' : s.status === 'klaar' ? (s.punten >= 3 ? 'winst' : s.punten >= 1 ? 'gelijk' : 'verlies') : s.status;
       stippen.push(h`<li class="fam-slag__stip fam-slag__stip--${u}"><span class="vh">${s ? t.slagGespeeld[u] || '' : ''}</span></li>`);
     }
-    const slagReden = !oorlog ? h`${t.slagWachtOorlog} ${t.oorlogOver.toLowerCase()} ${OW.tot(p.oorlogVan)}.` : t.slagNogNiet;
+    const slagReden = !oorlog ? h`${t.slagWachtOorlog} ${t.oorlogOver.toLowerCase()} ${OW.tot(p.oorlogVan)}.` : j.slagenOver <= 0 ? t.slagGeenOver : null;
     const rangOk = mijnRang() >= d.regels.stoelRang;
-    const duelReden = j.duelVandaag ? t.duelVandaag : !rangOk ? t.duelEis(rangNaam(d.regels.stoelRang)) : t.duelNogNiet;
+    const vanaf = j.stoelVanaf || (d.account && d.account.stoelVanaf) || 0;
+    const duelReden = j.duelVandaag ? t.duelVandaag : !rangOk ? t.duelEis(rangNaam(d.regels.stoelRang)) : vanaf > nu ? t.duelAccount(datum(vanaf)) : null;
+    const uit = slagSpel.bezig ? OW.ruw(' aria-disabled="true"') : '';
+    const knop = (actie, reden, id, tekst) => (reden
+      ? h`<button type="button" class="knop" aria-disabled="true" aria-describedby="${id}">${ico('slot', 'ico ico--s')}${tekst}</button>`
+      : h`<button type="button" class="knop knop--hoofd" data-actie="${actie}"${uit}>${ico(actie === 'fam-slag' ? 'vizier' : 'kroon', 'ico ico--s')}${tekst}</button>`);
     return h`<div class="fam-acties">
       <div class="fam-actie">
         <span class="rij__icoon rij__icoon--gezocht">${ico('vizier')}</span>
         <div class="krimp"><h3 class="fam-actie__titel">${t.slag}</h3>
           <p class="kleur-2">${t.slagZin(d.regels.slagen, d.regels.energie)}</p>
           <div class="fam-slag"><ol class="fam-slag__stippen" role="list">${stippen}</ol><span>${t.slagenOver(j.slagenOver, d.regels.slagen)}</span></div>
-          <button type="button" class="knop" aria-disabled="true" aria-describedby="fam-slag-r">${ico('slot', 'ico ico--s')}${t.slagKnop}</button>
-          <p class="fam-reden" id="fam-slag-r">${slagReden}</p>
+          ${knop('fam-slag', slagReden, 'fam-slag-r', t.slagKnop)}
+          <p class="fam-reden" id="fam-slag-r">${slagReden || t.slagKlaarZin}</p>
+          ${slagSpel.uitslag && slagSpel.uitslag.soort === 'slag' ? h`<p class="tipvak fam-uitslag" role="status">${ico(slagSpel.uitslag.goed ? 'vink' : 'info')}<span class="tipvak__tekst">${slagSpel.uitslag.tekst}</span></p>` : ''}
         </div>
       </div>
       <div class="fam-actie">
         <span class="rij__icoon rij__icoon--messing">${ico('kroon')}</span>
         <div class="krimp"><h3 class="fam-actie__titel">${t.duel}</h3>
           <p class="kleur-2">${t.duelZin}</p>
-          <button type="button" class="knop" aria-disabled="true" aria-describedby="fam-duel-r">${ico('slot', 'ico ico--s')}${t.duelKnop}</button>
-          <p class="fam-reden" id="fam-duel-r">${duelReden}</p>
+          ${knop('fam-duel', duelReden, 'fam-duel-r', t.duelKnop)}
+          ${duelReden ? h`<p class="fam-reden" id="fam-duel-r">${duelReden}</p>` : ''}
+          ${slagSpel.uitslag && slagSpel.uitslag.soort === 'duel' ? h`<p class="tipvak fam-uitslag" role="status">${ico(slagSpel.uitslag.goed ? 'vink' : 'info')}<span class="tipvak__tekst">${slagSpel.uitslag.tekst}</span></p>` : ''}
         </div>
       </div>
     </div>`;
+  }
+
+  // ---------------------------------------------------------------- het spel van de slag en het duel
+  const slagSpel = { bezig: false, uitslag: null, n: 0, geruimd: '' };
+  function slagTekst(soort, a, extra) {
+    const t = TX().fam;
+    if (!a || a.fout) return { tekst: (a && a.fout) || t.geenSpel, goed: false };
+    let z;
+    if (soort === 'slag') {
+      const x = a.uitslag;
+      z = x.telt === false ? t.slagUit.telt : t.slagUit[x.uitslag](x.gewonnen, x.eer);
+      return { tekst: (extra ? extra + ' ' : '') + z, goed: x.uitslag !== 'verlies', kort: x.telt === false ? t.slagUit.telt : t.slagKort[x.uitslag] };
+    }
+    const x = a.duel;
+    z = x.uitslag === 'gewonnen' ? t.duelUit.gewonnen(x.gewonnen) : x.uitslag === 'verloren' ? t.duelUit.verloren(x.gewonnen, x.teVerslaan)
+      : x.uitslag === 'te_laat' ? t.duelUit.te_laat(x.gewonnen) : t.duelUit.verlopen;
+    return { tekst: (extra ? extra + ' ' : '') + z, goed: x.uitslag === 'gewonnen', kort: z };
+  }
+  function toonSlag(soort, a, extra) {
+    const r = slagTekst(soort, a, extra);
+    slagSpel.uitslag = { soort, tekst: r.tekst, goed: r.goed };
+    slagSpel.n++;
+    OW.meld({ soort: r.goed ? 'winst' : 'info', titel: r.tekst, ico: soort === 'slag' ? 'vizier' : 'kroon' });
+    OW.na(false);
+  }
+  async function speelSlag(soort) {
+    const t = TX().fam, M = OW.mgTicket;
+    if (slagSpel.bezig) return;
+    slagSpel.bezig = true;
+    OW.na(false);
+    try {
+      if (!M || !(await M.laad()) || !w.MG.def('slag')) { OW.meld({ soort: 'fout', titel: t.geenSpel }); return; }
+      let start;
+      try { start = await OW.api.post(`/api/familie/${soort}/start`, {}); } catch (e) {
+        if (e && e.fout) OW.meld({ soort: 'fout', titel: e.fout });
+        haal().catch(() => {});
+        return;
+      }
+      const x = start.slag || start.duel;
+      const f = lidVan() && fam(lidVan());
+      const eind = tikken => M.vang(() => OW.api.post(`/api/familie/${soort}/eind`, { tikken }));
+      let antwoord = null, u = null;
+      try {
+        u = await w.MG.speel('slag', {
+          zaad: x.beeld, marge: x.marge, teVerslaan: soort === 'duel' ? x.teVerslaan : undefined,
+          tegen: soort === 'duel' ? (x.tegen && x.tegen.naam) || '' : (fam(x.tegen) || {}).naam || '',
+          familie: f ? f.naam : '',
+          ronde: i => OW.api.post(`/api/familie/${soort}/ronde`, { nr: i }).then(a => a.ronde),
+          naAfloop: async () => {
+            const tikken = (w.MG.huidig && w.MG.huidig.staat().tikken) || [];
+            antwoord = await eind(Array.from({ length: Math.min(6, tikken.length) }, (v, i) => (typeof tikken[i] === 'number' ? tikken[i] : null)));
+            const r = slagTekst(soort, antwoord);
+            return { tekst: r.kort || r.tekst, gelukt: r.goed };
+          }
+        });
+      } catch (e) { if (OW.fout) OW.fout(e, 'spel slag'); }
+      let extra = '';
+      if (!u || !u.ok || !antwoord) {
+        // overslaan, stoppen of een fout: een lege lijst is de vaste uitkomst (verloren)
+        antwoord = await eind([]);
+        extra = u && u.overslaan ? t.overgeslagen : '';
+      }
+      toonSlag(soort, antwoord, extra);
+    } finally {
+      slagSpel.bezig = false;
+      haal().catch(() => {});
+    }
+  }
+  // verversen midden in een slag of duel: afronden als verloren (lege lijst) en zeggen waarom
+  async function ruimSlag(d) {
+    const j = d && d.jij;
+    if (!j || slagSpel.bezig || (w.MG && w.MG.bezig) || !OW.mgTicket) return;
+    const wat = j.slagLoopt ? 'slag' : j.duelVandaag === 'loopt' ? 'duel' : null;
+    if (!wat || slagSpel.geruimd === wat + gd.t) return;
+    slagSpel.geruimd = wat + gd.t;
+    const a = await OW.mgTicket.vang(() => OW.api.post(`/api/familie/${wat}/eind`, { tikken: [] }));
+    toonSlag(wat, a, TX().fam.onderbroken);
+    haal().catch(() => {});
   }
 
   // ---------------------------------------------------------------- stoelen en kas
@@ -377,7 +465,7 @@
         const d = gd.data;
         return sleutelData().concat(d ? OW.nu() >= d.periode.oorlogVan : false, d ? d.periode.nr : 0);
       }, () => (klaar() ? periodeHtml() : ''));
-      p.vak('fam-slag', () => sleutelData().concat(mijnRang(), gd.data ? OW.nu() >= gd.data.periode.oorlogVan : false),
+      p.vak('fam-slag', () => sleutelData().concat(mijnRang(), gd.data ? OW.nu() >= gd.data.periode.oorlogVan : false, slagSpel.bezig, slagSpel.n),
         () => (klaar() ? slagHtml() : ''));
       p.vak('fam-stoelen', () => sleutelData(), () => {
         if (!klaar()) return '';
@@ -400,12 +488,14 @@
         else pop.hidden = true;
         return '';
       });
-      haal().catch(() => {});
+      haal().then(ruimSlag).catch(() => {});
     }
   });
 
   // ---------------------------------------------------------------- acties
   OW.actie('fam-opnieuw', () => haal());
+  OW.actie('fam-slag', () => speelSlag('slag'));
+  OW.actie('fam-duel', () => speelSlag('duel'));
   async function kies(id) {
     const t = TX().fam;
     const a = await OW.api.post('/api/familie/kies', { familie: id });

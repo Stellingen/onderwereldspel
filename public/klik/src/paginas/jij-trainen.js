@@ -12,6 +12,11 @@
  * Energieblad: de actie 'schil-energie' van ui/schil.js wordt hier vervangen
  * (dit bestand laadt na de schil), met de opkikkers erin.
  *
+ * Oefenen (M2-MG groep 5, 01 §4.3): bij een training die loopt staat de knop Oefenen. De server geeft een ticket
+ * (POST /api/training/oefen/start {plek}), de pagina speelt `oefen` (OW.mgTicket uit paginas/bajes.js) en stuurt einde of
+ * stop; score 50 of meer maakt het level meteen klaar, lager haalt een derde van de tijd eraf, overslaan doet niets.
+ * Staat er bij het openen nog een oefening open (verversen), dan rondt de pagina die af als gestopt.
+ *
  * Teksten: teksten/trainen.js (OW.teksten.trainen). De regel over het lidmaatschap alleen via OW.aanbod.mag
  * (ui/gezocht.js). Getallen uit gedeeld: LID (plekken, wachtrij), vaardigheid.duur, bronnen.OPKIKKERS.
  */
@@ -92,14 +97,78 @@
         const b = p.bezig;
         let na = b.klaar;
         const rij = p.wachtrij.map(q => { const duur = V ? V.duur(q.naar - 1, tr) * 1000 : 0; na += duur; return { q, tot: na }; });
+        const o = t.oefen;
+        const oefen = o && b.klaar > OW.nu() ? h`<span class="tr-plek__oefen">
+            <button type="button" class="knop knop--klein" data-actie="trainen-oefen" data-arg="${p.plek}"${b.geoefend || oefenBezig ? OW.ruw(` aria-disabled="true"${b.geoefend ? ` aria-describedby="tr-oefen-${p.plek}"` : ''}`) : ''}>${ico('halter', 'ico ico--s')}${o.knop}</button>
+            <span class="kleur-2 tr-reden" id="tr-oefen-${p.plek}">${b.geoefend ? o.gedaan : o.sub}</span></span>` : '';
         return h`<li class="tr-plek">
           <span class="tr-plek__nr">${t.plek(p.plek)}</span>
-          <span class="tr-plek__wat"><b>${t.bezig(t.namen[b.vaardigheid], b.naar)}</b>
+          <span class="tr-plek__wat"><b>${t.bezig(t.namen[b.vaardigheid], b.naar)}</b>${oefen}
             <span class="tr-plek__tijd"><span class="tr-plek__teller">${OW.tot(b.klaar)}</span><span class="kleur-2">${t.tot(OW.tijd.klok(b.klaar))}</span></span>
             <span class="tr-balk" aria-hidden="true"><i ${OW.cdBalk(b.start, b.klaar)}></i></span>
             ${rij.map(r => h`<span class="tr-plek__rij">${ico('klok', 'ico ico--s')}${t.inRij(t.namen[r.q.vaardigheid], r.q.naar, OW.tijd.klok(r.tot))}</span>`)}
           </span></li>`;
       })}</ol>`;
+  }
+
+  // ---------------------------------------------------------------- oefenen bij een training
+  let oefenBezig = false;
+  async function oefen(plek, el) {
+    const t = TX(), o = t.oefen;
+    if (oefenBezig || (el && el.getAttribute('aria-disabled') === 'true')) return;
+    const M = OW.mgTicket;
+    oefenBezig = true;
+    OW.na(false);
+    try {
+      if (!M || !(await M.laad())) { OW.meld({ soort: 'fout', titel: o.geenSpel }); return; }
+      let start;
+      try { start = await OW.api.post('/api/training/oefen/start', { plek: Number(plek) }); } catch (e) {
+        if (e && e.lijf) neem(e.lijf);
+        if (e && e.fout) OW.meld({ soort: 'fout', titel: e.fout });
+        return;
+      }
+      neem(start);
+      const naam = t.namen[start.training.vaardigheid];
+      const { antwoord } = await M.speel({
+        start,
+        einde: u => OW.api.post('/api/training/oefen/einde', { ticket: start.ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers,
+          missers: u.missers, fouten: u.fouten, precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null }),
+        stop: keuze => OW.api.post('/api/training/oefen/stop', { ticket: start.ticket, keuze }),
+        tekst: a => {
+          const x = a && a.uitslag;
+          const ms = w.MG && w.MG.huidig && w.MG.huidig.staat ? w.MG.huidig.staat().gemiddeld : null;
+          const verslag = OW.mg && OW.mg.oefen && OW.mg.oefen.verslag ? OW.mg.oefen.verslag(ms) + ' ' : '';
+          if (!x) return { tekst: verslag + ((a && a.fout) || o.niets) };
+          return { tekst: verslag + (x.gevolg === 'level' ? o.kortLevel : x.gevolg === 'sneller' ? o.kortSneller : (a.fout || o.niets)), gelukt: x.gevolg === 'level' };
+        }
+      });
+      meldOefen(antwoord, naam, false);
+    } finally {
+      oefenBezig = false;
+      OW.na(false);
+    }
+  }
+  function meldOefen(a, naam, onderbroken) {
+    const o = TX().oefen;
+    if (!a) return;
+    // neem() meldt een level dat klaar is al zelf ("Training klaar")
+    const voor = niveausVan(gd.data);
+    neem(a);
+    const x = a.uitslag;
+    if (!x) { if (a.fout) OW.meld({ soort: 'fout', titel: a.fout }); return; }
+    if (x.gevolg === 'level') { if (voor[x.vaardigheid] == null) OW.meld({ soort: 'winst', titel: o.level(naam, x.naar), ico: 'halter' }); }
+    else if (x.gevolg === 'sneller') OW.meld({ soort: 'info', titel: o.sneller(OW.tijd.klok(x.klaarNa)), ico: 'klok' });
+    else OW.meld({ soort: 'info', titel: onderbroken ? o.onderbroken : x.telt === 'overgeslagen' ? o.overgeslagen : (a.fout || o.niets), ico: 'klok' });
+  }
+  // verversen midden in een oefening: afronden als gestopt
+  async function ruimOefen(d) {
+    const open = d && d.oefen && d.oefen.open;
+    if (!open || oefenBezig || (w.MG && w.MG.bezig) || !OW.mgTicket) return;
+    oefenBezig = true;
+    try {
+      const a = await OW.mgTicket.vang(() => OW.api.post('/api/training/oefen/stop', { ticket: open.ticket, keuze: 'opgeven' }));
+      meldOefen(a, '', true);
+    } finally { oefenBezig = false; OW.na(false); }
   }
 
   // ---------------------------------------------------------------- vaardigheden
@@ -261,7 +330,7 @@
         // klaar terwijl je kijkt: één keer opnieuw ophalen per eindtijd
         const nu = OW.nu();
         const klaar = (d.plekken || []).reduce((m, x) => (x.bezig && x.bezig.klaar <= nu ? Math.max(m, x.bezig.klaar) : m), 0);
-        return [JSON.stringify(d.plekken), JSON.stringify(d.max), tier(), klaar, !!TX()];
+        return [JSON.stringify(d.plekken), JSON.stringify(d.max), tier(), klaar, !!TX(), oefenBezig];
       }, () => {
         const t = TX(), d = gd.data;
         if (!t) return '';
@@ -312,7 +381,7 @@
           <button type="button" class="knop knop--klein knop--stil" data-actie="aanbod-weg" data-arg="trainen">${t.lidWeg}</button></p>`;
       });
 
-      haal().catch(() => {});
+      haal().then(ruimOefen).catch(() => {});
       if (OW.gezocht) OW.gezocht.haal().catch(() => {});
     }
   });
@@ -339,6 +408,7 @@
     if (a && a.betaald) OW.meld({ soort: 'info', titel: TX().ontslagen, ico: 'hart' });
   });
   OW.actie('trainen-opnieuw', () => haal());
+  OW.actie('trainen-oefen', (arg, el) => oefen(arg, el));
 
   // ---------------------------------------------------------------- het energieblad (vervangt het eenvoudige venster van de schil)
   OW.actie('schil-energie', (arg, el) => {

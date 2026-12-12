@@ -136,7 +136,7 @@ test('bonus kopen: koopprijs, gratis spins in beeld, overslaan', async () => {
     const knoppen = await page.$$eval('dialog[open] [data-koop]', l => l.map(b => b.getBoundingClientRect().height));
     for (const hg of knoppen) assert.ok(hg >= 44);
     await page.click('dialog[open] [data-koop="fs"]');
-    await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector('.slot__hud').hidden, null, { timeout: 30000 });
     assert.match(await page.textContent('[data-teller]'), /Gratis spin/);
     await page.keyboard.press('Escape');
     await klaar(page);
@@ -150,7 +150,7 @@ test('bonus kopen: koopprijs, gratis spins in beeld, overslaan', async () => {
     await page.tap('[data-sl="meer"]');
     await page.waitForSelector('dialog[open] [data-koop="munten"]');
     await page.tap('dialog[open] [data-koop="munten"]');
-    await page.waitForFunction(() => /Muntenbonus/.test(document.querySelector('[data-teller]').textContent) && !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => /Muntenbonus/.test(document.querySelector('[data-teller]').textContent) && !document.querySelector('.slot__hud').hidden, null, { timeout: 30000 });
     await page.keyboard.press('Escape');
     await klaar(page);
     const r2 = await ronde(page);
@@ -158,7 +158,7 @@ test('bonus kopen: koopprijs, gratis spins in beeld, overslaan', async () => {
     assert.ok(r2.zicht.stappen.munten);
     assert.deepEqual(await beeld(page), verwacht(r2.zicht));
     assert.equal(await H.saldo(id), voor2 - r2.inzet + r2.uit);
-    assert.ok(await page.evaluate(() => document.querySelector('[data-hud]').hidden), 'na de bonus weg');
+    assert.ok(await page.evaluate(() => document.querySelector('.slot__hud').hidden), 'na de bonus weg');
     await geenFeest(page);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -269,8 +269,8 @@ test('eindbeelden: rust, draaien en winst op 390 en 1440', async () => {
         // na een schermafdruk meldt headless Chromium soms kort een verborgen tabblad; dat slaat de ronde over
         await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }));
         await page.waitForTimeout(600);
-        await page.evaluate(k => OW.casino.schil.huidig().spel._.draai({ koop: k }), KOOP_KEUZE);
-        await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
+        await page.evaluate(k => { OW.casino.schil.huidig().spel._.draai({ koop: k }); }, KOOP_KEUZE);
+        await page.waitForFunction(() => !document.querySelector('.slot__hud').hidden, null, { timeout: 30000 });
         await page.waitForTimeout(3200);
         await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.stop());
         await page.screenshot({ path: naam('-bonus') });

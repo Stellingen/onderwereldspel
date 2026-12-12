@@ -264,7 +264,6 @@
     // een rode brug en lampionbootjes op de rivier
     s += '<path d="M380 900 Q800 760 1220 900" fill="none" stroke="#7E1621" stroke-width="22"/><path d="M380 900 Q800 760 1220 900" fill="none" stroke="#C8262E" stroke-width="10"/>';
     s += '<path d="M380 870 Q800 730 1220 870" fill="none" stroke="#C8262E" stroke-width="5"/>';
-    for (let i = 0; i < 15; i++) { const t = (i + 1) / 16, bx = 380 + 840 * t, by = 900 - 4 * 140 * t * (1 - t) * 1.0; s += `<path d="M${bx} ${by} V${by - 30}" stroke="#C8262E" stroke-width="4"/>`; }
     for (const bx of [560, 1000]) s += `<g transform="translate(${bx} 950)"><path d="M-60 0 H60 L44 22 H-44Z" fill="#2A0A10"/><path d="M0 0 V-40" stroke="#2A0A10" stroke-width="4"/><circle cx="0" cy="-46" r="40" fill="url(#g)"/><ellipse cx="0" cy="-46" rx="11" ry="13" fill="#D8303A"/></g>`;
     s += '</svg>';
     return s;
@@ -490,7 +489,7 @@
         modus = 'munten';
         munt = { vak: s.basis.r.map(c => (c >= MUNT ? c : 0)), nieuw: new Map(), schud: 0, over: D.munt.spins };
         const telVol = () => munt.vak.filter(Boolean).length;
-        api.hud({ teller: 'Muntenbonus', extra: `${D.munt.spins} spins · ${telVol()} van 15 vol`, totaal: 0 });
+        api.hud({ teller: 'Muntenbonus', extra: `${D.munt.spins} spins · ${telVol()} van 15 vol`, totaal: geld(munt.vak.reduce((t, c) => t + (c ? D.munten[c - MUNT][0] : 0), 0)) });
         api.wek();
         for (const st of s.munten.stappen) {
           F.punt();
@@ -506,7 +505,7 @@
           } else api.info('Geen nieuwe munt');
           munt.nieuw.clear();
           munt.over = st.over;
-          api.hud({ extra: `${st.over} ${st.over === 1 ? 'spin' : 'spins'} over · ${telVol()} van 15 vol` });
+          api.hud({ extra: `${st.over} ${st.over === 1 ? 'spin' : 'spins'} over · ${telVol()} van 15 vol`, totaal: geld(Math.min(s.munten.h, munt.vak.reduce((t, c) => t + (c ? D.munten[c - MUNT][0] : 0), 0))) });
           await F.wacht(260 * T.f);
         }
         const som = munt.vak.reduce((t, c) => t + (c ? D.munten[c - MUNT][0] : 0), 0);

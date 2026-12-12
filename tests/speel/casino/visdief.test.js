@@ -131,7 +131,7 @@ test('bonus kopen: koopprijs, gratis spins in beeld, overslaan', async () => {
     const knoppen = await page.$$eval('dialog[open] [data-koop]', l => l.map(b => b.getBoundingClientRect().height));
     for (const hg of knoppen) assert.ok(hg >= 44);
     await page.click('dialog[open] [data-koop]');
-    await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector('.slot__hud').hidden, null, { timeout: 30000 });
     assert.match(await page.textContent('[data-teller]'), /Gratis spin/);
     await page.keyboard.press('Escape');
     await klaar(page);
@@ -140,7 +140,7 @@ test('bonus kopen: koopprijs, gratis spins in beeld, overslaan', async () => {
     assert.ok(r.zicht.stappen.bonus, 'de bonus');
     assert.equal(await H.saldo(id), voor - r.inzet + r.uit);
     assert.deepEqual(await beeld(page), verwacht(r.zicht));
-    assert.ok(await page.evaluate(() => document.querySelector('[data-hud]').hidden), 'na de bonus weg');
+    assert.ok(await page.evaluate(() => document.querySelector('.slot__hud').hidden), 'na de bonus weg');
     await geenFeest(page);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -251,10 +251,9 @@ test('eindbeelden: rust, draaien en winst op 390 en 1440', async () => {
         // na een schermafdruk meldt headless Chromium soms kort een verborgen tabblad; dat slaat de ronde over
         await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }));
         await page.waitForTimeout(600);
-        await page.evaluate(() => { window.__vs = []; const F = OW.casino.slot.Film.prototype, o = F.versnel; F.versnel = function (n) { window.__vs.push(n + ' ' + new Error().stack.split('\n').slice(2, 5).join(' < ')); return o.call(this, n); }; });
-        await page.evaluate(k => OW.casino.schil.huidig().spel._.draai({ koop: k }), KOOP_KEUZE);
-        await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 }).catch(async e => {
-          throw new Error(e.message + ' | ' + await page.evaluate(() => [OW.casino.schil.huidig().spel._.fase(), document.querySelector('[data-melding]').textContent, document.querySelector('[data-info]').textContent, JSON.stringify(window.__vs)].join(' / ')));
+        await page.evaluate(k => { OW.casino.schil.huidig().spel._.draai({ koop: k }); }, KOOP_KEUZE);
+        await page.waitForFunction(() => !document.querySelector('.slot__hud').hidden, null, { timeout: 30000 }).catch(async e => {
+          throw new Error(e.message + ' | ' + await page.evaluate(() => [OW.casino.schil.huidig().spel._.fase(), document.querySelector('[data-melding]').textContent, document.querySelector('[data-info]').textContent].join(' / ')));
         });
         await page.waitForTimeout(3200);
         await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.stop());

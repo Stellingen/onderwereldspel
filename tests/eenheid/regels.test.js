@@ -141,8 +141,9 @@ test('rangen: stappen, sterren en daggrens', () => {
   assert.equal(R.stand(189).rang, 0);
   assert.equal(R.stand(190).rang, 1);
   assert.equal(R.stand(1000).naam, 'Sjacheraar');
-  // stap k van rang r begint op xp[r] + (k-1)/5 x (xp[r+1] - xp[r]); Peetvader 589k / 629k / 670k / 710k / 750k
-  [589000, 629000, 670000, 710000, 750000].forEach((x, i) => {
+  // stap k van rang r begint op xp[r] + (k-1)/5 x (xp[r+1] - xp[r]); Peetvader 630k / 673k / 716k / 759k / 802k
+  // (XP-tabel × 1,07 vanaf Dief, M2-25; was 589k tot 750k)
+  [630000, 673000, 716000, 759000, 802000].forEach((x, i) => {
     assert.ok(Math.abs(R.stapBegin(19, i + 1) - x) <= 1000, `Peetvader stap ${i + 1}`);
     assert.equal(R.stand(R.stapBegin(19, i + 1)).stap, i + 1);
   });
@@ -155,9 +156,9 @@ test('rangen: stappen, sterren en daggrens', () => {
     assert.equal(s.trede, r * 5 + k - 1);
     if (x > 0) assert.equal(R.stand(x - 1).trede, r * 5 + k - 2);
   }
-  assert.equal(R.stand(789999).sterren, 0);
-  assert.equal(R.stand(850000).sterren, 1);
-  assert.equal(R.stand(790000 + 10 * 60000).sterren, 10);
+  assert.equal(R.stand(844999).sterren, 0);
+  assert.equal(R.stand(905000).sterren, 1);
+  assert.equal(R.stand(845000 + 10 * 60000).sterren, 10);
   assert.equal(R.sterBonus(10), 0.05);
   assert.equal(R.sterBonus(25), 0.05);
   // daggrens: volledig tot 0,4 x 1.000 x X(r), daarboven 25%
@@ -214,8 +215,11 @@ test('de buitvermenigvuldiger blijft hooguit x2,0 en kleding en familie houden h
   });
   const k = M.klus('bedelen');
   const kaal = K.buitFactor({ klus: k, rang: 0, stap: 1, s: 0.5 });
-  assert.ok(Math.abs(K.buitFactor({ klus: k, rang: 0, stap: 1, s: 0.5, kledingBuit: 0.5 }) / kaal - 1.12) < 1e-12);
-  assert.ok(Math.abs(K.buitFactor({ klus: k, rang: 0, stap: 1, s: 0.5, familieBuit: 0.5 }) / kaal - 1.05) < 1e-12);
+  // M2-25: alle buitbonussen samen onder één plafond (K.G.BONUS_MAX); elk apart ook onder zijn eigen plafond
+  const B = K.G.BONUS_MAX;
+  assert.ok(Math.abs(K.buitFactor({ klus: k, rang: 0, stap: 1, s: 0.5, kledingBuit: 0.5 }) / kaal - (1 + Math.min(B, 0.12))) < 1e-12);
+  assert.ok(Math.abs(K.buitFactor({ klus: k, rang: 0, stap: 1, s: 0.5, familieBuit: 0.5 }) / kaal - (1 + Math.min(B, 0.05))) < 1e-12);
+  assert.ok(Math.abs(K.buitFactor({ klus: k, rang: 0, stap: 1, s: 0.5, kledingBuit: 0.12, familieBuit: 0.05, sterren: 5, achtergrondBuit: 0.04 }) / kaal - (1 + B)) < 1e-12);
 });
 
 test('de kans blijft binnen de grenzen voor alle rangen, klussen en scores', () => {

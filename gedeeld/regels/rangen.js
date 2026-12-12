@@ -32,22 +32,22 @@
     [1, 'Straatschoffie', 190, { min: 20 }, { min: 20 }, { min: 20 }, 'training, kliniek, kluis thuis, proefrit Pixelstad'],
     [2, 'Loopjongen', 330, { min: 60 }, { min: 35 }, { min: 35 }, 'eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+)'],
     [3, 'Sjacheraar', 1000, { avond: 1 }, { avond: 1 }, { avond: 1 }, 'auto stelen, crypto, deposito’s, proefweek High roller'],
-    [4, 'Dief', 4700, d(3), d(2), d(2), 'woekeraar, auto met papieren'],
-    [5, 'Inbreker', 6500, d(4), d(3), d(2), 'zaken rij 2, aandelen'],
-    [6, 'Boef', 9000, d(5), d(4), d(3), 'vastgoed'],
-    [7, 'Ritselaar', 12500, d(7), d(5), d(5), 'reizen naar Kluiszaal en Landhuis'],
-    [8, 'Gangster', 17000, d(9), d(7), d(6), 'zaken rij 3, invloedklussen'],
-    [9, 'Handhaver', 23500, d(12), d(9), d(8), 'straatdealers'],
-    [10, 'Soldaat', 32500, d(15), d(12), d(10), 'huurmoorden'],
-    [11, 'Luitenant', 45000, d(19), d(15), d(13), 'zaken rij 4, lening bij de bank'],
-    [12, 'Huurmoordenaar', 62000, d(24), d(20), d(17), 'tab Huurmoord verschijnt'],
-    [13, 'Kapitein', 85500, d(29), d(24), d(20), 'Kluiszaal-klus'],
-    [14, 'Capo', 118000, d(35), d(29), d(24), 'zaken rij 5, Landhuis-klus'],
-    [15, 'Rechterhand', 162000, d(42), d(34), d(29), 'Onderbaas-stoel'],
-    [16, 'Onderbaas', 224000, d(50), d(41), d(35), 'vrijhavenkluis'],
-    [17, 'Schaduwbaas', 309000, d(60), d(49), d(42), 'zaken rij 6'],
-    [18, 'Consigliere', 427000, d(71), d(58), d(50), ''],
-    [19, 'Peetvader', 589000, d(85), d(70), d(59), 'stappen tot 790.000 XP, daarna een ster per 60.000 XP']
+    [4, 'Dief', 5000, d(3), d(2), d(2), 'woekeraar, auto met papieren'],
+    [5, 'Inbreker', 7000, d(4), d(3), d(2), 'zaken rij 2, aandelen'],
+    [6, 'Boef', 9500, d(5), d(4), d(3), 'vastgoed'],
+    [7, 'Ritselaar', 13500, d(7), d(5), d(5), 'reizen naar Kluiszaal en Landhuis'],
+    [8, 'Gangster', 18000, d(9), d(7), d(6), 'zaken rij 3, invloedklussen'],
+    [9, 'Handhaver', 25000, d(12), d(9), d(8), 'straatdealers'],
+    [10, 'Soldaat', 35000, d(15), d(12), d(10), 'huurmoorden'],
+    [11, 'Luitenant', 48000, d(19), d(15), d(13), 'zaken rij 4, lening bij de bank'],
+    [12, 'Huurmoordenaar', 66500, d(24), d(20), d(17), 'tab Huurmoord verschijnt'],
+    [13, 'Kapitein', 91500, d(29), d(24), d(20), 'Kluiszaal-klus'],
+    [14, 'Capo', 126500, d(35), d(29), d(24), 'zaken rij 5, Landhuis-klus'],
+    [15, 'Rechterhand', 173500, d(42), d(34), d(29), 'Onderbaas-stoel'],
+    [16, 'Onderbaas', 239500, d(50), d(41), d(35), 'vrijhavenkluis'],
+    [17, 'Schaduwbaas', 330500, d(60), d(49), d(42), 'zaken rij 6'],
+    [18, 'Consigliere', 457000, d(71), d(58), d(50), ''],
+    [19, 'Peetvader', 630000, d(85), d(70), d(59), 'stappen tot 845.000 XP, daarna een ster per 60.000 XP']
   ];
 
   var RANGEN = RIJEN.map(function (x) {
@@ -59,7 +59,7 @@
   });
 
   var STAPPEN = 5;
-  var XP_EINDE = 790000;          // stap 5 van Peetvader is vol op 790.000 XP
+  var XP_EINDE = 845000;          // stap 5 van Peetvader is vol op 845.000 XP (was 790.000; M2-25 XP-tabel × 1,07 vanaf Dief)
   var XP_PER_STER = 60000;        // daarna een ster per 60.000 XP
   var STER_BUIT = 0.005;          // +0,5% buit per ster, sterren 1 tot 10
   var STER_BUIT_MAX = 10;

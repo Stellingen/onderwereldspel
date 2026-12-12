@@ -114,6 +114,20 @@
     redenTeWeinig: function (heb, kost) { return 'Je hebt ' + heb + ' zwart, dit kost ' + kost + '.'; },
     begonnen: function (naam, niveau, klok) { return 'Training begonnen: ' + naam + ' naar niveau ' + niveau + ', tot ' + klok; },
     wachtrij: function (naam, niveau) { return 'In de wachtrij: ' + naam + ' naar niveau ' + niveau; },
+    // oefenen bij een training (spel oefen, 01 §4.3)
+    oefen: Object.freeze({
+      knop: 'Oefenen',
+      sub: 'Eén keer per level, gratis. Score 50 of meer: het level is meteen klaar. Lager: een derde van de tijd eraf.',
+      gedaan: 'Voor dit level heb je al geoefend.',
+      level: function (naam, niveau) { return 'Goed geoefend: ' + naam + ' is nu niveau ' + niveau; },
+      sneller: function (klok) { return 'Geoefend: je training is nu klaar om ' + klok; },
+      niets: 'Je training loopt gewoon door.',
+      overgeslagen: 'Oefenen overgeslagen. Je training loopt gewoon door.',
+      onderbroken: 'Je oefening werd onderbroken. Je training loopt gewoon door.',
+      kortLevel: 'Level klaar.',
+      kortSneller: 'Een derde van de tijd eraf.',
+      geenSpel: 'Het spel kon niet laden. Probeer het zo nog eens.'
+    }),
     klaar: function (naam, niveau) { return 'Training klaar: ' + naam + ' is nu niveau ' + niveau; },
 
     // ---------------------------------------------------------------- Bijkomen (opkikkers)

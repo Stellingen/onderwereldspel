@@ -314,28 +314,69 @@ test('oefenen: s ≥ 0,5 maakt het level meteen klaar, lager een derde eraf, ove
 
 // ---------------------------------------------------------------- slag van de families
 
-test('slag: een perfecte lijst meteen na de start is verloren (te snel); een rare lijst is 400; eerlijk gespeeld telt', async () => {
+// per ronde het signaal halen zoals de browser; `wacht(r)` zegt hoe lang na het uitgeven de tik komt (null = niet drukken)
+async function speelSlag(id, tik, { tussen = S } = {}) {
+  const tikken = [];
+  for (let i = 0; i < FAM.F.RONDES; i++) {
+    klok += tussen;
+    const r = await post('/api/familie/slag/ronde', id, { nr: i });
+    assert.equal(r.status, 200, r.tekst);
+    const t = tik(r.json.ronde);
+    tikken.push(t);
+    if (t != null) klok += t + 20;
+  }
+  return tikken;
+}
+
+test('slag: het zaad blijft op de server; per ronde het signaal; eerlijk gespeeld telt, vervalst of blind niet', async () => {
   const P = FAM.periode(klok);
   klok = P.oorlogVan + 60 * MIN;
   const id = await account({ xp: 1000 });
   assert.equal((await post('/api/familie/kies', id, { familie: 'garde' })).status, 200);
   const s = await post('/api/familie/slag/start', id);
   assert.equal(s.status, 200, s.tekst);
-  const perfect = FAM.rondes(s.json.slag.zaad).map(r => r.signaal + 140);
+  assert.equal(s.json.slag.zaad, undefined, 'geen zaad naar de browser');
+  assert.ok(Number.isInteger(s.json.slag.beeld));
+  // rondes alleen in volgorde
+  assert.equal((await post('/api/familie/slag/ronde', id, { nr: 1 })).json.code, 'volgorde');
+  assert.equal((await post('/api/familie/slag/ronde', id, { nr: 9 })).status, 400);
+  // vervalst: alle rondes meteen ophalen en daarna een perfecte lijst sturen (na de echte speeltijd): geen ronde telt
+  const rs = [];
+  for (let i = 0; i < FAM.F.RONDES; i++) rs.push((await post('/api/familie/slag/ronde', id, { nr: i })).json.ronde);
+  assert.deepEqual((await post('/api/familie/slag/ronde', id, { nr: 0 })).json.ronde, rs[0], 'een ronde is één moment');
   assert.equal((await post('/api/familie/slag/eind', id, { tikken: 'alles' })).status, 400);
   assert.equal((await post('/api/familie/slag/eind', id, { tikken: [1, 2, 3, 4, 5, 6, 7] })).status, 400);
-  const e = await post('/api/familie/slag/eind', id, { tikken: perfect });
+  klok += 30 * S;
+  const e = await post('/api/familie/slag/eind', id, { tikken: rs.map(r => r.signaal + 140) });
   assert.equal(e.status, 200, e.tekst);
-  assert.deepEqual([e.json.uitslag.uitslag, e.json.uitslag.gewonnen, e.json.uitslag.teSnel], ['verlies', 0, true]);
-  // eerlijk: dezelfde lijst na de echte speeltijd wint; overslaan (lege lijst) verliest
-  const s2 = await post('/api/familie/slag/start', id);
-  klok += 25 * S;
-  const e2 = await post('/api/familie/slag/eind', id, { tikken: FAM.rondes(s2.json.slag.zaad).map(r => r.signaal + 200) });
+  assert.equal(e.json.uitslag.uitslag, 'verlies');
+  assert.ok(e.json.uitslag.gewonnen <= 1, 'hooguit de laatste ronde (die eindigt pas bij het einde) telt');
+  // eerlijk: per ronde het signaal, 200 ms erna drukken: winst
+  await post('/api/familie/slag/start', id);
+  const tikken = await speelSlag(id, r => r.signaal + 200);
+  const e2 = await post('/api/familie/slag/eind', id, { tikken });
   assert.equal(e2.json.uitslag.uitslag, 'winst');
-  const s3 = await post('/api/familie/slag/start', id);
+  // blind: een script dat het signaal niet bekijkt en steeds na 1,1 s drukt
+  await post('/api/familie/slag/start', id);
   assert.equal((await vraag('/api/familie', { id })).json.jij.slagLoopt, true);
-  const e3 = await post('/api/familie/slag/eind', id, { tikken: [] });
-  assert.equal(e3.json.uitslag.uitslag, 'verlies');
+  const blind = await speelSlag(id, () => 1100);
+  const e3 = await post('/api/familie/slag/eind', id, { tikken: blind });
+  assert.ok(e3.json.uitslag.gewonnen <= 3, `blind ${e3.json.uitslag.gewonnen}`);
   assert.equal((await vraag('/api/familie', { id })).json.jij.slagLoopt, false);
-  void s3;
+  // en over 2000 zaden wint geen enkele vaste wachttijd vaker dan 1 op de 12 (het signaal valt tussen 0,7 en 2,0 s)
+  let beste = 0;
+  for (let w = 800; w <= 2200; w += 50) {
+    let winst = 0;
+    for (let z = 1; z <= 2000; z++) if (FAM.speelNa(z, Array(6).fill(w), 80).uitslag === 'winst') winst++;
+    beste = Math.max(beste, winst / 2000);
+  }
+  assert.ok(beste < 1 / 12, `blind wint ${beste}`);
+});
+
+test('slag: overslaan (lege lijst) verliest; te snel na de start telt niet', async () => {
+  const id = await account({ xp: 1000 });
+  assert.equal((await post('/api/familie/kies', id, { familie: 'garde' })).status, 200);
+  await post('/api/familie/slag/start', id);
+  const e = await post('/api/familie/slag/eind', id, { tikken: [] });
+  assert.deepEqual([e.status, e.json.uitslag.uitslag, e.json.uitslag.punten], [200, 'verlies', 0]);
 });

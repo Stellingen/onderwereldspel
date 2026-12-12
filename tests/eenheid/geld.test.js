@@ -126,13 +126,13 @@ test('volgende doel: bajes gaat voor, daarna de gemelde bronnen op volgorde, and
   assert.equal(doel.volgend({}, T, 1000).id, 'rang');
   // ziekenhuis, Peetvader en een adres buiten het spel
   assert.equal(doel.volgend({}, { tegoed: { xp: 0 }, justitie: { ziekenhuis_tot: 9000 } }, 1000).id, 'ziekenhuis');
-  assert.equal(doel.volgend({}, { tegoed: { xp: 589000 } }, 0).tekst, 'Haal stap 2 van 5');
-  assert.equal(doel.volgend({}, { tegoed: { xp: 800000 } }, 0).tekst, 'Haal ster 1');
+  assert.equal(doel.volgend({}, { tegoed: { xp: 630000 } }, 0).tekst, 'Haal stap 2 van 5');   // Peetvader 630.000 (M2-25)
+  assert.equal(doel.volgend({}, { tegoed: { xp: 860000 } }, 0).tekst, 'Haal ster 1');
   const af3 = doel.meld(2, 'raar', () => ({ tekst: 'Ergens heen', naar: 'https://voorbeeld.nl' }));
   assert.equal(doel.volgend({}, T, 0).naar, '/game');
   af3();
   // de teksten van het doel volgen de tekstregels
-  for (const xp of [0, 250, 5000, 589000, 800000]) {
+  for (const xp of [0, 250, 5000, 630000, 860000]) {
     const x = doel.volgend({}, { tegoed: { xp } }, 0);
     assert.deepEqual(R.controleer(`${x.tekst} ${x.sub}`).filter(v => v.soort === 'fout'), [], x.tekst);
   }

@@ -62,6 +62,54 @@
     nietVastTekst: 'Word je opgepakt, dan zie je hier hoe lang je cel duurt, wat borg kost en wat je intussen kunt doen.',
     nietVastKnop: 'Naar de klussen',
 
+    // ---------------------------------------------------------------- spellen in de bajes (ontsnappen, werken, verhoor)
+    spel: Object.freeze({
+      titel: 'In je cel',
+      zin: 'Ontsnappen en het verhoor kun je één keer per straf proberen. Werken kan steeds opnieuw.',
+      ontsnapTitel: 'Ontsnappen',
+      ontsnapSub: function (kans, max) { return 'Kans ' + kans + '%, met een goed spel tot ' + max + '%.'; },
+      ontsnapGevolg: 'Lukt het, dan ben je vrij, maar je hitte gaat naar 60. Lukt het niet, dan zit je de helft langer en stijgt je hitte met 20.',
+      ontsnapKnop: 'Ontsnappen',
+      verhoorTitel: 'Verhoor',
+      verhoorSub: function (kans, max) { return 'Kans ' + kans + '%, met een goed spel tot ' + max + '%.'; },
+      verhoorGevolg: 'Gelooft de rechercheur je, dan ben je vrij. Anders zit je een vijfde langer.',
+      verhoorKnop: 'Verhoor',
+      alGedaan: 'Dat heb je deze straf al gedaan.',
+      werkTitel: 'Werken in je cel',
+      werkSub: function (loon) { return 'Goed gedaan levert ' + loon + ' op je bank op en 10% minder straf.'; },
+      werkWacht: 'Volgende klusje',
+      varianten: Object.freeze({ was: 'Wasserij', keuken: 'Keuken', werk: 'Werkplaats', boek: 'Bibliotheek' }),
+      bezig: 'Het spel loopt.',
+      geenSpel: 'Het spel kon niet laden. Probeer het zo nog eens.',
+      // de uitslag (na het spel, na overslaan of na een onderbreking)
+      uitslagKop: Object.freeze({
+        ontsnapGelukt: 'Ontsnapt', ontsnapMis: 'Gepakt bij de muur',
+        verhoorGelukt: 'Vrijgelaten', verhoorMis: 'Je verhaal klopt niet',
+        werkGoed: 'Goed gewerkt', werkMis: 'Niet goed genoeg', alVrij: 'Je was al vrij'
+      }),
+      ontsnapGelukt: 'Je bent over de muur. Je hitte staat nu op 60 of hoger.',
+      ontsnapMis: function (min) { return 'Je straf is de helft langer: nog ' + min + '. Je hitte steeg met 20.'; },
+      verhoorGelukt: 'De rechercheur gelooft je verhaal. Je bent vrij en je hitte zakte met 20.',
+      verhoorMis: function (min) { return 'Je zit een vijfde langer: nog ' + min + '.'; },
+      werkGoed: function (loon) { return loon + ' op je bank en je straf is 10% korter.'; },
+      werkMis: 'Dit klusje leverde niets op. Over 2 minuten kun je weer.',
+      kans: function (k) { return 'Je kans was ' + k + '%.'; },
+      telt: Object.freeze({
+        overgeslagen: 'Overgeslagen: dat telt als matig gespeeld.',
+        opgegeven: 'Gestopt: dat telt als slordig gespeeld.',
+        weggelopen: 'Je liep weg uit het spel: dat telt als slordig gespeeld.'
+      }),
+      onderbroken: 'Je spel werd onderbroken. Dat telt als gestopt.',
+      score: function (n) { return 'Je score: ' + n + ' van 100.'; },
+      sluiten: 'Oké',
+      // korte zin op het eindscherm van het spel
+      kort: Object.freeze({
+        ontsnapGelukt: 'Ontsnapt. Je bent vrij.', ontsnapMis: 'Gepakt bij de muur. Je zit langer.',
+        verhoorGelukt: 'Vrijgelaten.', verhoorMis: 'Je verhaal klopt niet. Je zit langer.',
+        werkGoed: function (loon) { return 'Goed gewerkt: ' + loon + '.'; }, werkMis: 'Niet goed genoeg.'
+      })
+    }),
+
     // ---------------------------------------------------------------- lidmaatschap: één rustige regel (advies 03-ui/09 §3.4)
     lidGratis: function (vip, hr) {
       return 'Als VIP zit je 20% korter, als High roller 35%. Deze cel had dan ' + vip + ' of ' + hr + ' geduurd.';

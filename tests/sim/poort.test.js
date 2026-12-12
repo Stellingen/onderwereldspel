@@ -22,7 +22,7 @@ const st = (gem, se = 0) => ({ n: 4, gem, se, sd: se * 2 });
 const fase = () => ({ klussen: 600, zaken: 250, baantjes: 150, witwassen: -50 });
 function groep(o) {
   return Object.assign({
-    n: 4, dagen: 365, nietGehaald: 0, peetvader: st(85, 0.5), minPerDag: st(60), buitPerE: st(1.5, 0.002),
+    n: 4, dagen: 365, nietGehaald: 0, peetvader: st(85, 0.5), minPerDag: st(60), buitPerE: st(1.5, 0.002), klusPerE: st(1.08, 0.01),
     fasen: [fase(), fase(), fase()], bijMax: 1, bijI: st(0.149),
     verm: BAL.VERMOGEN.dagen.map((d, i) => st(BAL.VERMOGEN.gratis[i])), eind: { zaken: 9, panden: 5, woning: 'landgoed' },
     fouten: 0, foutVoorbeeld: []
@@ -46,7 +46,7 @@ test('een stand die alles haalt geeft geen fout', () => {
   assert.deepEqual(fout(B.toetsEco(goed())), []);
 });
 
-test('tempo: gewone speler buiten 80-90, fanatiek te snel, een lid te snel of trager dan gratis', () => {
+test('tempo: gewone speler buiten 82-88, fanatiek te snel, een lid te snel of trager dan gratis', () => {
   const a = goed(); a.gewoon.gratis.peetvader = st(95, 0.5);
   assert.ok(fout(B.toetsEco(a)).includes('eco-tempo-gewoon-gratis'));
   const b = goed(); b.fanatiek.gratis.peetvader = st(50, 0.5);     // 85/50 = 1,7 > 1,5
@@ -92,6 +92,11 @@ test('geldband: boven RUIMTE × de band of te snelle groei slaat aan; de fanatie
   // groei: dag 30 laag, dag 60 op de band: ×(18/1) tegen ×6,2 in de band
   const c = goed(); c.gewoon.gratis.verm[1] = st(1e6);
   assert.deepEqual(fout(B.toetsEco(c)), ['geldband-gewoon-gratis']);
+});
+
+test('klussen boven 1,10 × W per energiepunt voor de gewone speler slaan aan', () => {
+  const a = goed(); a.gewoon.vip.klusPerE = st(1.2, 0.01);
+  assert.deepEqual(fout(B.toetsEco(a)), ['eco-klus-W-vip']);
 });
 
 test('ongeldige stand slaat aan', () => {

@@ -66,7 +66,10 @@ const SIGMA = 4;                        // grens in standaardfouten
 
 // De grenzen van de vaste regels. Bron per regel in de kop van dit bestand.
 const GRENS = Object.freeze({
-  peetvaderGratis: [80, 90],
+  // kernspeler (alleen klussen, M1-04): 80 tot 95. Sinds M2-25 is de gewone speler van FEITEN §2 het spelerstype
+  // `gewoon` met alle bronnen (82 tot 88, gedeeld/balans.js); de XP-tabel is daarop bijgesteld (× 1,07 vanaf Dief), dus
+  // de kernspeler zonder opdrachten, kleding en woning is iets trager.
+  peetvaderGratis: [80, 95],
   sneller: Object.freeze({ vip: [1.15, 1.30], hr: [1.35, 1.55] }),
   vakerMax: 1.05,
   rang1Min: 25, rang2Min: 60,
@@ -190,6 +193,7 @@ function kortEco(o, r) {
     nr: o.nr, eco: true, type: o.type, tier: o.tier, dagen: o.dagen,
     rangDag: r.rangDag, minPerDag: r.tel.speelSec / 60 / o.dagen,
     buitPerE: e.energieBuit ? e.buitW / e.energieBuit : 0,
+    klusPerE: e.perE.klussen && e.perE.klussen[0] ? e.perE.klussen[1] / e.perE.klussen[0] : 0,
     fasen, bijMax, bijI: nBij ? bijI / nBij : 0,
     verm: BAL.VERMOGEN.dagen.map((d) => (d - 1 < e.vermogen.length && e.vermogen[d - 1] !== undefined ? e.vermogen[d - 1] / 100 : null)),
     eind: { zaken: e.zaken.length, panden: e.panden, woning: e.woning },
@@ -255,6 +259,7 @@ function samenvattenEco(uit) {
         rangDag: R.RANGEN.map((_, r) => stat(xs.filter((x) => x.rangDag[r] !== null).map((x) => x.rangDag[r]))),
         minPerDag: stat(xs.map((x) => x.minPerDag)),
         buitPerE: stat(xs.map((x) => x.buitPerE)),
+        klusPerE: stat(xs.map((x) => x.klusPerE)),
         fasen,
         bijMax: Math.max(...xs.map((x) => x.bijMax)),
         bijI: stat(xs.map((x) => x.bijI)),
@@ -565,6 +570,13 @@ function toetsEco(z) {
           `(${d >= 0 ? '+' : ''}${pct(d / gr.buitPerE.gem, 1)}; tolerantie ${pct(BAL.TOLERANTIE)} + ${SIGMA} SE = ${pct((marge + SIGMA * se) / gr.buitPerE.gem, 1)})` });
     }
   }
+  // klussen leveren de gewone speler gemiddeld hooguit KLUS_W_MAX × W per energiepunt (besluit groepseigenaar 12 dec)
+  for (const tier of TIERS) {
+    const t = pv('gewoon', tier);
+    if (!t || !t.klusPerE.n) continue;
+    uit.push({ id: 'eco-klus-W-' + tier, ok: t.klusPerE.gem <= BAL.KLUS_W_MAX + 1e-9,
+      tekst: `gewone speler ${LID.naam[tier]}: klussen ${f3(t.klusPerE.gem)} × W per energiepunt (hooguit ${BAL.KLUS_W_MAX})` });
+  }
   // bijverdiensten onder het plafond
   for (const type of TYPES) {
     let max = 0, gem = 0, n = 0;
@@ -586,8 +598,11 @@ function toetsEco(z) {
         const v = t.verm[i];
         if (!v.n) return;
         cel.push(`dag ${d} ${mln(v.gem)} (band ${mln(band[i])}, ${f2(v.gem / band[i])}×)`);
-        if (v.gem > ruimte * band[i]) boven.push(`dag ${d} ${f2(v.gem / band[i])}×`);
-        if (vorige && d >= 30) {
+        // de band van 01 is afgerond op € 0,1 mln: onder € 1 mln telt een afrondmarge van € 0,05 mln mee
+        const grens = ruimte * (band[i] < 1e6 ? band[i] + 0.05e6 : band[i]);
+        if (v.gem > grens) boven.push(`dag ${d} ${f2(v.gem / band[i])}×`);
+        // groei pas vanaf dag 30: de bedragen op dag 7 zijn te klein (en te afgerond) om een groeifactor op te bouwen
+        if (vorige && vorige.d >= 30) {
           const q = v.gem / vorige.v, qb = band[i] / band[vorige.i];
           if (q > ruimte * qb) groei.push(`dag ${vorige.d} tot ${d} ×${f2(q)} (band ×${f2(qb)})`);
         }

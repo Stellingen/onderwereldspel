@@ -40,10 +40,10 @@
     NIVEAU_MAX: 3,
     PRIJS_I: 2,                   // prijs = 2 × I(rang van de rij) × factor
     FACTOREN: Object.freeze([1, 1.25, 1.5]),
-    TERUG_EERST: 8,               // terugverdientijd rij 1 (dagen)
-    TERUG_LAATST: 16,             // terugverdientijd rij 6 (dagen)
-    VERBOUW_PRIJS: Object.freeze([0, 1.5, 3]),      // naar niveau 2 en 3, × prijs
-    NETTO_NIVEAU: Object.freeze([1, 1.5, 2]),       // netto per niveau, × netto van niveau 1
+    TERUG_EERST: 16,               // terugverdientijd rij 1 (dagen)
+    TERUG_LAATST: 32,             // terugverdientijd rij 6 (dagen)
+    VERBOUW_PRIJS: Object.freeze([0, 2, 4]),      // naar niveau 2 en 3, × prijs
+    NETTO_NIVEAU: Object.freeze([1, 1.25, 1.5]),       // netto per niveau, × netto van niveau 1
     VERKOOP: 0.6,                 // 60% van de inleg terug, naar de bank
     WITWAS_NETTO: 1.5,            // witwascapaciteit per zaak per dag, × netto
     OMZET_DEEL: 0.6,              // netto = 60% van de omzet

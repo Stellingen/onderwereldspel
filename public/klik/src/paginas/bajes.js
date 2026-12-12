@@ -2,9 +2,14 @@
  *
  * De bajes is een toestand, geen plek: zolang je vastzit heet de tab Straat "Bajes" (ui/schil.js) en gaat hij hierheen.
  * Wat je hier ziet: je celdeur met je personage, hoe lang nog (groot, per seconde), wanneer je vrij bent, waarvoor je
- * vastzit, wat borg kost (van je bank, of via een advocaat met zwart geld) en wat je intussen kunt doen. Ontsnappen,
- * werken in je cel en het verhoor komen erbij zodra hun minigame er is (M2-MG); tot dan staan alleen de keuzes die al
- * werken op de pagina.
+ * vastzit, wat borg kost (van je bank, of via een advocaat met zwart geld) en wat je intussen kunt doen: ontsnappen,
+ * werken in je cel (vier klusjes) en het verhoor, elk een spel van M2-MG groep 5 met een ticket van de server
+ * (POST /api/justitie/{ontsnap,bajeswerk,verhoor}/start, einde, stop; server/routes/justitie.js). De pagina start het
+ * spel en toont de uitslag; Overslaan of Stoppen in het spel gaat naar /stop (vaste uitkomst). Staat er bij het openen nog
+ * een spel open (verversen midden in het spel), dan rondt de pagina het af als gestopt en toont de uitslag.
+ *
+ * Voor andere pagina's (zelfde bundel): OW.mgTicket.laad() laadt de bundel mg; OW.mgTicket.speel({start, einde, stop,
+ * tekst}) speelt het spel van een ticket en geeft {u, antwoord} (einde of stop altijd naar de server, ook na een fout).
  *
  * Zonder herladen: de afteller is een [data-tot] van kern/klok.js en zet een wekker op het einde; op dat moment tekent het
  * vak opnieuw ("Je bent vrij") en halen we één keer de stand van de server op (hitte −20). Borg betalen gaat via
@@ -133,28 +138,204 @@
       <span class="bajes__tralies" aria-hidden="true"></span></div>`;
   }
 
+  // ---------------------------------------------------------------- spellen met een ticket (gedeeld met andere pagina's)
+  let mgLaden = null;
+  function laadMg() {
+    if (w.MG && typeof w.MG.speel === 'function') return Promise.resolve(true);
+    const url = OW.opstart && OW.opstart.bundels && OW.opstart.bundels.mg;
+    if (!url) return Promise.resolve(false);
+    if (!mgLaden) {
+      mgLaden = new Promise(klaar => {
+        const sc = document.createElement('script');
+        sc.src = url;
+        sc.onload = () => klaar(true);
+        sc.onerror = () => { mgLaden = null; klaar(false); };
+        document.head.append(sc);
+      });
+    }
+    return mgLaden;
+  }
+  // een verzoek dat altijd een antwoord geeft: een 422 met uitslag telt als gewoon antwoord, anders {fout, code}
+  async function vang(fn) {
+    try { return await fn(); } catch (e) {
+      const lijf = e && e.lijf;
+      if (lijf && OW.tegoed) OW.tegoed.neem(lijf);
+      if (lijf && lijf.uitslag) return lijf;
+      return { fout: (e && e.fout) || null, code: (e && e.code) || null, status: e && e.status };
+    }
+  }
+  /*
+   * Het spel van een ticket spelen. o = { start (antwoord van de server met spel, zaad, ticket, tabel, mg), einde(u) → Promise,
+   * stop(keuze) → Promise, tekst(antwoord) → tekst of {tekst, buit, gelukt} voor het eindscherm, opties (extra voor MG.speel) }.
+   * Overslaan of Stoppen in het spel, of een fout in het spel: stop('overslaan' | 'opgeven'). Geeft { u, antwoord }.
+   */
+  async function speelTicket(o) {
+    const start = o.start;
+    let antwoord = null, u = null;
+    try {
+      u = await w.MG.speel(start.spel, Object.assign({}, start.mg || {}, { zaad: start.zaad, ticket: start.ticket, mg: start.tabel || start.spel },
+        o.opties || {}, {
+          naAfloop: async uit => {
+            antwoord = await vang(() => o.einde(uit));
+            return o.tekst(antwoord);
+          }
+        }));
+    } catch (e) {
+      if (OW.fout) OW.fout(e, 'spel ' + start.spel);
+      u = { ok: false, overslaan: false };
+    }
+    if (!u || !u.ok || !antwoord) antwoord = await vang(() => o.stop(u && u.overslaan ? 'overslaan' : 'opgeven'));
+    return { u, antwoord };
+  }
+  OW.mgTicket = { laad: laadMg, speel: speelTicket, vang };
+
+  // ---------------------------------------------------------------- ontsnappen, werken en verhoor
+  const sp = { stand: null, uitslag: null, n: 0, bezig: false, gehaald: false };
+  function neemStand(a) {
+    if (a && a.spelStand) sp.stand = a.spelStand;
+    OW.na(false);
+    return a;
+  }
+  async function haalSpel() {
+    const a = await vang(() => OW.api.get('/api/justitie'));
+    neemStand(a);
+    if (a && a.afgerond) toon({ uitslag: a.afgerond }, true);
+    // nog een spel open en hier draait niets (verversen midden in het spel): afronden als gestopt
+    const open = sp.stand && sp.stand.open;
+    if (open && !sp.bezig && !(w.MG && w.MG.bezig)) {
+      const b = await vang(() => OW.api.post(`/api/justitie/${open.soort}/stop`, { ticket: open.ticket, keuze: 'opgeven' }));
+      neemStand(b);
+      if (b && b.uitslag) toon(b, true);
+    }
+  }
+  function toon(a, onderbroken) {
+    sp.uitslag = Object.assign({ onderbroken: !!onderbroken }, a.uitslag, { fout: a.code === 'te_snel' || a.code === 'te_laat' ? a.fout : null });
+    sp.n++;
+    OW.na(false);
+    OW.naTekenen(() => { const k = document.querySelector('.bajes-uitslag .uitslag__kop'); if (k) k.focus({ preventScroll: false }); });
+  }
+  function kopSleutel(u) {
+    if (u.alVrij) return 'alVrij';
+    if (u.soort === 'bajeswerk') return u.gelukt ? 'werkGoed' : 'werkMis';
+    return u.soort + (u.gelukt ? 'Gelukt' : 'Mis');
+  }
+  const restZin = u => minutenZin(Math.max(0, (u.cel && u.cel.na ? u.cel.na : 0) - OW.nu()));
+  function kortTekst(a) {
+    const t = TX().spel;
+    if (!a || !a.uitslag) return { tekst: (a && a.fout) || t.geenSpel };
+    const u = a.uitslag, k = kopSleutel(u);
+    const zin = k === 'werkGoed' ? t.kort.werkGoed(euro(u.loon, 'bezit')) : t.kort[k] || t.uitslagKop[k];
+    return { tekst: (a.fout ? a.fout + ' ' : '') + zin, buit: u.loon || 0, gelukt: !!u.gelukt };
+  }
+  function uitslagHtml() {
+    const t = TX().spel, u = sp.uitslag;
+    if (!u) return '';
+    const k = kopSleutel(u);
+    const regels = [];
+    if (u.onderbroken && u.telt !== 'weggelopen') regels.push(t.onderbroken);
+    if (u.fout) regels.push(u.fout);
+    else if (t.telt[u.telt]) regels.push(t.telt[u.telt]);
+    if (k === 'ontsnapGelukt') regels.push(t.ontsnapGelukt);
+    else if (k === 'ontsnapMis') regels.push(t.ontsnapMis(restZin(u)));
+    else if (k === 'verhoorGelukt') regels.push(t.verhoorGelukt);
+    else if (k === 'verhoorMis') regels.push(t.verhoorMis(restZin(u)));
+    else if (k === 'werkGoed') regels.push(t.werkGoed(euro(u.loon, 'bezit')));
+    else if (k === 'werkMis') regels.push(t.werkMis);
+    if (u.kans != null) regels.push(t.kans(Math.round(u.kans)));
+    if (u.telt === 'gespeeld' && u.s != null) regels.push(t.score(Math.round(u.s * 100)));
+    const goed = u.gelukt && !u.alVrij;
+    return h`<section class="kaart uitslag uitslag--${goed ? 'goed' : 'mis'} bajes-uitslag" data-k="u${sp.n}" aria-live="polite">
+      <h2 class="uitslag__kop" tabindex="-1">${t.uitslagKop[k]}</h2>
+      <ul class="uitslag__regels" role="list">${regels.map(z => h`<li>${z}</li>`)}</ul>
+      <div class="knoppen"><button type="button" class="knop" data-actie="bajes-uitslag-weg">${t.sluiten}</button></div></section>`;
+  }
+  function spelSleutel() {
+    const s = sp.stand;
+    const g = !!TX() && !!TX().spel;
+    if (!s) return ['laden', g];
+    return [g, sp.bezig, s.ontsnap.gedaan, s.verhoor.gedaan, s.ontsnap.kans, s.verhoor.kans, s.bajeswerk.tot || 0,
+      (s.bajeswerk.tot || 0) > OW.nu(), s.bajeswerk.loon, !!s.open];
+  }
+  function spelHtml() {
+    const t = TX() && TX().spel, s = sp.stand;
+    if (!t || !s) return '';
+    const wachtTot = (s.bajeswerk.tot || 0) > OW.nu() ? s.bajeswerk.tot : 0;
+    if (wachtTot) OW.wekker(wachtTot);
+    const uit = sp.bezig ? OW.ruw(' aria-disabled="true"') : '';
+    const rij = (soort, titel, sub, gevolg, knop, gedaan) => h`<div class="stapel stapel--klein bajes__spel" data-spel="${soort}">
+      <h3 class="kaart__titel">${titel}</h3><p class="kleur-2">${sub}</p><p class="kleur-2">${gevolg}</p>
+      <button type="button" class="knop${soort === 'ontsnap' ? ' knop--hoofd' : ''}" data-actie="bajes-spel" data-arg="${soort}"${gedaan ? OW.ruw(` aria-disabled="true" aria-describedby="bajes-${soort}-r"`) : uit}>${ico(soort === 'ontsnap' ? 'sleutel' : 'info')}${knop}</button>
+      ${gedaan ? h`<p class="bajes__reden-knop" id="bajes-${soort}-r">${t.alGedaan}</p>` : ''}</div>`;
+    return h`<h2 class="kaart__titel">${t.titel}</h2><p class="kleur-2">${t.zin}</p>
+      ${rij('ontsnap', t.ontsnapTitel, t.ontsnapSub(Math.round(s.ontsnap.kans), Math.round(s.ontsnap.kansMax)), t.ontsnapGevolg, t.ontsnapKnop, s.ontsnap.gedaan)}
+      <div class="stapel stapel--klein bajes__spel" data-spel="bajeswerk">
+        <h3 class="kaart__titel">${t.werkTitel}</h3><p class="kleur-2">${t.werkSub(euro(s.bajeswerk.loon, 'bezit'))}</p>
+        <div class="knoppen">${s.bajeswerk.varianten.map(v => h`<button type="button" class="knop" data-actie="bajes-spel" data-arg="${'bajeswerk:' + v}"${wachtTot ? OW.ruw(' aria-disabled="true" aria-describedby="bajes-werk-r"') : uit}>${t.varianten[v] || v}</button>`)}</div>
+        ${wachtTot ? h`<p class="bajes__reden-knop" id="bajes-werk-r">${t.werkWacht} ${OW.tot(wachtTot)}</p>` : ''}
+      </div>
+      ${rij('verhoor', t.verhoorTitel, t.verhoorSub(Math.round(s.verhoor.kans), Math.round(s.verhoor.kansMax)), t.verhoorGevolg, t.verhoorKnop, s.verhoor.gedaan)}`;
+  }
+
+  async function speelBajes(arg, el) {
+    const t = TX().spel;
+    if (sp.bezig || (el && el.getAttribute('aria-disabled') === 'true')) return;
+    const [soort, variant] = String(arg).split(':');
+    if (!['ontsnap', 'verhoor', 'bajeswerk'].includes(soort)) return;
+    sp.bezig = true;
+    OW.na(false);
+    try {
+      if (!(await laadMg())) { OW.meld({ soort: 'fout', titel: t.geenSpel }); return; }
+      let start;
+      try { start = await OW.api.post(`/api/justitie/${soort}/start`, variant ? { variant } : {}); } catch (e) {
+        const lijf = e && e.lijf;
+        neemStand(lijf);
+        if (lijf && lijf.afgerond) toon({ uitslag: lijf.afgerond }, true);
+        if (e && e.fout) OW.meld({ soort: 'fout', titel: e.fout });
+        return;
+      }
+      neemStand(start);
+      sp.uitslag = null;
+      const { antwoord } = await speelTicket({
+        start,
+        einde: u => OW.api.post(`/api/justitie/${soort}/einde`, { ticket: start.ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers,
+          missers: u.missers, fouten: u.fouten, precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null }),
+        stop: keuze => OW.api.post(`/api/justitie/${soort}/stop`, { ticket: start.ticket, keuze }),
+        tekst: kortTekst
+      });
+      neemStand(antwoord);
+      if (antwoord && antwoord.uitslag) toon(antwoord, false);
+      else if (antwoord && antwoord.fout) OW.meld({ soort: 'fout', titel: antwoord.fout });
+    } finally {
+      sp.bezig = false;
+      OW.na(false);
+      if (!sp.uitslag) haalSpel().catch(() => {});
+    }
+  }
+
   // ---------------------------------------------------------------- de pagina
   OW.pagina('bajes', {
     pad: '/game/bajes', titel: 'Bajes',
     bouw(root, p) {
       p.ui.wasVast = !!cel();
+      if (!sp.bezig) sp.uitslag = null;
       p.ui.getekend = false;
 
-      p.vak(root, () => [!!TX(), cel() ? 'vast' : p.ui.wasVast ? 'vrij' : 'niet'], () => {
+      p.vak(root, () => [!!TX(), cel() ? 'vast' : p.ui.wasVast || sp.uitslag ? 'vrij' : 'niet', sp.uitslag ? sp.uitslag.soort + sp.uitslag.gelukt : ''], () => {
         const t = TX();
         if (!t) return '';
         OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); });
         const c = cel();
         if (!c) {
-          const vrij = p.ui.wasVast;
+          const vrij = p.ui.wasVast || !!sp.uitslag;
           // vrij zonder herladen: op het moment dat de cel om is één keer de stand van de server ophalen (hitte −20)
           if (vrij && !p.ui.opgehaald && OW.gezocht) { p.ui.opgehaald = true; setTimeout(() => OW.gezocht.haal().catch(() => {}), 0); }
           return h`<div class="stapel stapel--ruim bajes">
             <header class="paginakop kopbeeld kopbeeld--bajes">${OW.kopbeeld ? OW.kopbeeld.doek(41) : ''}<div><h1 tabindex="-1">${t.titel}</h1></div></header>
+            <div data-vak="bajes-uitslag"></div>
             <section class="kaart leeg${vrij ? ' bajes__vrij-kaart' : ''}">
               <span class="leeg__ico">${ico(vrij ? 'vink' : 'tralies')}</span>
               <h2 class="leeg__titel">${vrij ? t.vrijTitel : t.nietVastTitel}</h2>
-              <p>${vrij ? t.vrijTekst : t.nietVastTekst}</p>
+              <p>${vrij ? (sp.uitslag && sp.uitslag.gelukt && sp.uitslag.soort === 'ontsnap' ? t.spel.ontsnapGelukt : t.vrijTekst) : t.nietVastTekst}</p>
               <a class="knop${vrij ? ' knop--hoofd' : ''}" href="/game/straat/klussen" data-nav>${vrij ? t.vrijKnop : t.nietVastKnop}</a>
             </section></div>`;
         }
@@ -163,7 +344,9 @@
           <div class="kolommen">
             <div class="stapel">
               <section class="kaart bajes__cel" aria-label="${t.nogVast}">${deurHtml(t)}<div data-vak="bajes-cel"></div></section>
+              <div data-vak="bajes-uitslag"></div>
               <section class="kaart stapel stapel--klein bajes__borg" data-vak="bajes-borg"></section>
+              <section class="kaart stapel bajes__spellen" data-vak="bajes-spel"></section>
               <div data-vak="bajes-lid"></div>
             </div>
             <section class="stapel stapel--klein bajes__intussen" data-vak="bajes-intussen"></section>
@@ -190,6 +373,12 @@
         return t && r ? lidHtml(t, r) : '';
       });
       p.vak('bajes-intussen', () => !!TX(), () => { const t = TX(); return t ? intussenHtml(t) : ''; });
+
+      p.vak('bajes-uitslag', () => [sp.n, !!sp.uitslag, !!TX()], () => (TX() && TX().spel ? uitslagHtml() : ''));
+      p.vak('bajes-spel', spelSleutel, spelHtml);
+      p.actie('bajes-spel', (arg, el) => speelBajes(arg, el));
+      p.actie('bajes-uitslag-weg', () => { sp.uitslag = null; OW.na(false); });
+      if (!sp.bezig) haalSpel().catch(() => {});
 
       if (OW.gezocht) OW.gezocht.haal().then(() => { if (cel()) p.ui.wasVast = true; }).catch(() => { /* de pagina toont wat T al weet */ });
 

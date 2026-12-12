@@ -30,6 +30,10 @@
     // Meer is gekochte buit (besluit C); de marge dekt het tempo-effect van de kortere wachttijd (besluit groepseigenaar).
     TOLERANTIE: 0.03,
 
+    // Klussen leveren een gewone speler gemiddeld hooguit zoveel × W(r) per energiepunt, netto (inleg en boete eraf), tot
+    // Peetvader (besluit groepseigenaar 12 dec). Het gezamenlijke plafond op de buitbonussen staat in kans.js BONUS_MAX.
+    KLUS_W_MAX: 1.10,
+
     // Geen bron behalve klussen levert in een fase meer dan dit deel van het bruto inkomen (anders maakt hij de rest
     // overbodig). Klussen zelf: minstens KLUS_MIN, zodat de kern van het spel de kern blijft. Fasen als 01 §12.1.
     AANDEEL_MAX: 0.40,
@@ -41,7 +45,7 @@
     ],
 
     // Dag van Peetvader per spelerstype. `gewoon` is de speler van FEITEN §2 (5 keer per dag de tank leeg, ±1 uur):
-    // gratis dag 80 tot 90 (FEITEN 85), VIP en High roller als verhouding tot gratis (01 test 4: 18% en 31% sneller).
+    // gratis dag 82 tot 88 (FEITEN 85, besluit 12 dec), VIP en High roller als verhouding tot gratis (01 test 4: 18% en 31% sneller).
     // Voor de andere twee noemt FEITEN geen dag; de poort toetst dan de verhoudingen:
     // `gelegenheid` (20 minuten per dag): haalt Peetvader binnen GRATIS_MAX dagen; een lid is niet trager en hooguit zo
     //   veel sneller als bij de gewone speler (met korte sessies kan hij zijn extra energie maar deels kwijt).
@@ -49,7 +53,7 @@
     //   van wat het ontwerp hem bewust geeft: perfect spel (XP ×1,07 en ±11% vaker raak), alle opkikkers (+8% energie),
     //   het volle kledingplafond (XP en energie +5% meer dan half) en vaker een opdracht: samen ±1,45.
     TEMPO: {
-      gewoon: { gratis: [80, 90], vip: [1.15, 1.30], hr: [1.35, 1.55] },
+      gewoon: { gratis: [82, 88], vip: [1.15, 1.30], hr: [1.35, 1.55] },   // 82 tot 88: besluit groepseigenaar 12 dec
       gelegenheid: { gratisMax: 240, vip: [1.00, 1.30], hr: [1.00, 1.55] },
       fanatiek: { sneller: [1.00, 1.50], vip: [1.10, 1.30], hr: [1.25, 1.55] }
     },

@@ -165,6 +165,27 @@
       duelKnop: 'Duel beginnen',
       duelNogNiet: 'Het spel van het duel is nog niet klaar.',
       duelVandaag: 'Je hebt vandaag al een duel gespeeld.',
+      // het spel van de slag en het duel (gedeeld/mg/slag.js) en de uitslag
+      slagKlaarZin: 'Zes rondes: druk zodra de lamp groen wordt, sneller dan hun voorman. Vier rondes of meer is winst.',
+      slagGeenOver: 'Je hebt je drie slagen van deze periode gespeeld.',
+      duelAccount: datum => `Een duel kan vanaf ${datum}, als je account een week oud is.`,
+      duelKlaarZin: teVerslaan => `Win meer dan ${teVerslaan} van de zes rondes en de stoel is van jou.`,
+      slagUit: Object.freeze({
+        winst: (g, eer) => `Gewonnen: ${g} van 6 rondes. 3 punten voor je familie, ${eer} eer voor jou.`,
+        gelijk: (g, eer) => `Gelijk: ${g} van 6 rondes. 1 punt voor je familie, ${eer} eer voor jou.`,
+        verlies: (g, eer) => `Verloren: ${g} van 6 rondes. Geen punten, ${eer} eer voor jou.`,
+        telt: 'Deze slag duurde te lang en telt niet.'
+      }),
+      slagKort: Object.freeze({ winst: 'Gewonnen, 3 punten.', gelijk: 'Gelijk, 1 punt.', verlies: 'Verloren, geen punten.' }),
+      duelUit: Object.freeze({
+        gewonnen: g => `Je won ${g} van 6 rondes. De stoel van de Baas is van jou, 24 uur beschermd.`,
+        verloren: (g, nodig) => `Je won ${g} van 6 rondes, je moest er meer dan ${nodig} winnen. De Baas blijft zitten.`,
+        te_laat: g => `Je won ${g} van 6 rondes, maar een ander was je net voor.`,
+        verlopen: 'Dit duel duurde te lang en telt niet.'
+      }),
+      onderbroken: 'Je spel werd onderbroken. Dat telt als verloren.',
+      overgeslagen: 'Overgeslagen: dat telt als verloren.',
+      geenSpel: 'Het spel kon niet laden. Probeer het zo nog eens.',
 
       // stoelen
       stoelen: 'Aan tafel',

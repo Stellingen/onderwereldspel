@@ -222,12 +222,14 @@ function voorSessie(sp, api) {
         sp.e -= en;
         api.potAf(en);
         sp.tel.energieKlus += en;
+        if (sp.vals.opdrachtBuit && u.buit > 0) u.buit = Math.round(u.buit * sp.vals.opdrachtBuit);   // proef: andere BUIT_W
         if (u.buit > 0) { sp.geld += u.buit; eco.zakSessie += u.buit; }
         boek(sp, 'opdrachten', u.buit);
         telBuit(sp, 'opdrachten', en, u.buit);
         sp.tel.xpOpdracht = (sp.tel.xpOpdracht || 0) + u.xp;
-        // proef (vals.opdrachtInGrens): de XP van een opdracht telt mee in de daggrens van XP buiten klussen
-        if (sp.vals.opdrachtInGrens) api.geefBuiten(u.xp); else api.geefXp(u.xp);
+        // de XP van een opdracht telt mee in de daggrens van XP buiten klussen (besluit groepseigenaar 12 dec; de route
+        // moet 'huurmoord' in XP_BUITEN van routes/training.js zetten). vals.opdrachtBuitenGrens: proef zonder
+        if (sp.vals.opdrachtBuitenGrens) api.geefXp(u.xp); else api.geefBuiten(u.xp);
         sp.hitte = Math.min(100, sp.hitte + u.hitte);
         if (u.schade) sp.hp = Math.max(1, sp.hp - u.schade);
         if (!u.gelukt && sp.u.een() < HUUR.OPDR.PAK * (1.3 - 0.6 * s)) {

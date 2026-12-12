@@ -77,7 +77,6 @@
       for (const [x, kant] of [[WEG_X - 14, 1], [WEG_X + 3 * STROOK + 14, -1]]) {
         const yy = kant > 0 ? y : y + 160;
         g.save(); g.translate(x + kant * 44, yy); g.scale(1, 0.8); D.gloed(g, 0, 0, 128, '#FFC870', 0.42); g.restore();
-        D.weerschijn(g, x + kant * 60, yy - 30, 70, { kleur: '#FFC870', b: 22 });
         g.fillStyle = '#2C3A36'; g.fillRect(x - 2, yy - 2, 4, 4);
         g.strokeStyle = '#2C3A36'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + kant * 22, yy); g.stroke();
         g.fillStyle = '#FFF2C8'; g.fillRect(x + kant * 22 - 3, yy - 3, 6, 6);

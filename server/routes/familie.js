@@ -9,8 +9,11 @@
 //   POST /api/familie/verlaat {opdracht}       weggaan; een stoel die je had, gaat terug naar de computerbaas
 //   POST /api/familie/slag/start {opdracht}    alleen in de oorlog (laatste 24 uur van de periode), 3 per periode, 15 energie;
 //                                              geeft het zaad, de rondes volgen daaruit (gedeeld/data/families.js)
+//   POST /api/familie/slag/ronde {nr, opdracht}  per ronde (0 tot 5) het signaal en de tegenpartij, pas als die ronde begint
 //   POST /api/familie/slag/eind {tikken, opdracht}   de server speelt na met hetzelfde zaad en telt de punten
+//   (het zaad blijft op de server: de browser krijgt alleen `beeld`, een los zaad voor het decor; balansronde 12 dec)
 //   POST /api/familie/duel/start {opdracht}    duel om de Baas-stoel: 1 per speldag, account 7 dagen, rang Rechterhand
+//   POST /api/familie/duel/ronde {nr, opdracht}  als bij de slag
 //   POST /api/familie/duel/eind {tikken, opdracht}   gewonnen: de stoel is van jou als niemand je voor was, 24 uur beschermd
 //
 // Wat hier vastligt:
@@ -33,6 +36,7 @@ const R = require('../../gedeeld/bronnen');
 const TIJD = require('../../gedeeld/tijd');
 const opdracht = require('../lib/opdracht');
 const bron = require('../lib/bron');
+const wacht = require('../lib/wacht');
 const signalen = require('../lib/signalen');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
@@ -228,7 +232,7 @@ async function slagStart(o) {
   await rijen(o.c, `INSERT INTO fam_slag (account_id, periode, nr, familie_id, tegen, zaad, marge, start_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [o.accountId, p.nr, nr, f.id, tegen, z, m, new Date(o.nu)]);
   await rijen(o.c, 'UPDATE familie_lid SET actief_op = ? WHERE account_id = ?', [new Date(o.nu), o.accountId]);
-  return { slag: { periode: p.nr, nr, zaad: z, marge: m, rondes: F.RONDES, tegen, tot: o.nu + F.SLAG_DUUR_MS }, energie: F.SLAG_ENERGIE };
+  return { slag: { periode: p.nr, nr, beeld: zaad(), marge: m, rondes: F.RONDES, tegen, tot: o.nu + F.SLAG_DUUR_MS }, energie: F.SLAG_ENERGIE };
 }
 
 /*
@@ -240,7 +244,38 @@ async function slagStart(o) {
  *   - reactie: 4 of meer rondes gewonnen met elke reactie onder 150 ms is een signaal `reactie` (uitslag blijft).
  * Overslaan of weglopen in het spel = een lege lijst: verloren, zoals niets doen.
  */
-const SLAG_MIN_DEEL = 0.9, SLAG_SNEL_MS = 150;
+const SLAG_MIN_DEEL = 0.9, SLAG_SNEL_MS = 150, RONDE_SPELING = 50;
+// Wanneer de server elke ronde uitgaf: in `wacht` onder 'slagronde:<nr>' of 'duelronde:<nr>', met tot = moment + 1 dag
+// (zodat het opruimen van verlopen wachttijden ze niet weghaalt). Geen migratie nodig.
+const RONDE_KEY = Object.freeze({ slag: 'slagronde', duel: 'duelronde' });
+async function rondeTijden(c, id, wat, vanaf) {
+  const r = await rijen(c, `SELECT sleutel, tot FROM wacht WHERE account_id = ? AND sleutel LIKE ?`, [id, RONDE_KEY[wat] + ':%']);
+  const uit = [];
+  for (const x of r) {
+    const i = Number(String(x.sleutel).split(':')[1]), t = ms(x.tot) - DAG;
+    if (Number.isInteger(i) && i >= 0 && i < F.RONDES && t >= vanaf) uit[i] = t;
+  }
+  return uit;
+}
+/*
+ * Eén ronde uitgeven (POST .../ronde {nr}): alleen in volgorde, alleen voor de slag of het duel dat loopt, en elke ronde
+ * één moment (een tweede vraag geeft hetzelfde antwoord). Geeft { nr, signaal, tegen }.
+ */
+async function rondeUit(o, b, wat) {
+  const nr = b.nr;
+  if (!Number.isInteger(nr) || nr < 0 || nr >= F.RONDES) throw new SpelFout(400, 'ongeldig', 'Deze ronde bestaat niet.');
+  const r = wat === 'slag'
+    ? await rijen(o.c, "SELECT zaad, start_op FROM fam_slag WHERE account_id = ? AND status = 'loopt' ORDER BY start_op DESC LIMIT 1 FOR UPDATE", [o.accountId])
+    : await rijen(o.c, "SELECT zaad, start_op FROM fam_duel WHERE account_id = ? AND status = 'loopt' ORDER BY start_op DESC LIMIT 1 FOR UPDATE", [o.accountId]);
+  if (!r.length) throw new SpelFout(409, wat === 'slag' ? 'geen_slag' : 'geen_duel', wat === 'slag' ? 'Je bent niet met een slag bezig.' : 'Je bent niet met een duel bezig.');
+  const start = ms(r[0].start_op);
+  if (start + F.SLAG_DUUR_MS < o.nu) throw new SpelFout(409, 'verlopen', 'Deze slag duurde te lang.');
+  const tijden = await rondeTijden(o.c, o.accountId, wat, start);
+  if (nr > 0 && tijden[nr - 1] == null) throw new SpelFout(409, 'volgorde', 'Eerst de vorige ronde.');
+  if (tijden[nr] == null) await wacht.zet(o.c, o.accountId, `${RONDE_KEY[wat]}:${nr}`, o.nu + DAG);
+  const x = FAM.rondes(Number(r[0].zaad))[nr];
+  return { ronde: { nr, signaal: x.signaal, tegen: x.tegen } };
+}
 function tikkenVan(b) {
   const t = b.tikken == null ? [] : b.tikken;
   if (!Array.isArray(t) || t.length > F.RONDES || !t.every(x => x === null || (typeof x === 'number' && isFinite(x) && x >= 0 && x <= 60000))) {
@@ -250,6 +285,15 @@ function tikkenVan(b) {
 }
 async function naspelen(o, zaad, tikken, marge, startMs, wat) {
   const rs = FAM.rondes(zaad);
+  // alleen een tik in een ronde die de server uitgaf, en niet eerder dan kan: tussen het uitgeven van deze ronde en de
+  // volgende (of het einde) zit minstens de tijd van de tik
+  const tijden = await rondeTijden(o.c, o.accountId, wat, startMs);
+  tikken = tikken.map((t, i) => {
+    if (typeof t !== 'number') return null;
+    if (tijden[i] == null) return null;
+    const volgende = tijden[i + 1] != null ? tijden[i + 1] : o.nu;
+    return volgende - tijden[i] + RONDE_SPELING >= t ? t : null;
+  });
   const minMs = rs.reduce((x, r) => x + r.signaal + 120, 0);
   const duur = o.nu - startMs;
   const gedrukt = tikken.some(x => typeof x === 'number');
@@ -321,7 +365,7 @@ async function duelStart(o) {
   const g = FAM.ghost(st.account == null ? null : st.rondes, f.nr);
   await rijen(o.c, `INSERT INTO fam_duel (account_id, dag, familie_id, zaad, marge, tegen_account, ghost, start_op) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [o.accountId, dag, f.id, z, m, st.account, g, new Date(o.nu)]);
-  return { duel: { zaad: z, marge: m, rondes: F.RONDES, teVerslaan: g, tegen: st.account == null ? { computer: true, naam: f.baas } : { computer: false },
+  return { duel: { beeld: zaad(), marge: m, rondes: F.RONDES, teVerslaan: g, tegen: st.account == null ? { computer: true, naam: f.baas } : { computer: false },
     tot: o.nu + F.SLAG_DUUR_MS } };
 }
 
@@ -450,7 +494,9 @@ function familie(app, ctx) {
   actie('/api/familie/kies', 'familie/kies', ['familie'], kies);
   actie('/api/familie/verlaat', 'familie/verlaat', [], verlaat);
   actie('/api/familie/slag/start', 'familie/slag-start', [], slagStart);
+  actie('/api/familie/slag/ronde', 'familie/slag-ronde', ['nr'], (o, b) => rondeUit(o, b, 'slag'));
   actie('/api/familie/slag/eind', 'familie/slag-eind', ['tikken'], slagEind);
+  actie('/api/familie/duel/ronde', 'familie/duel-ronde', ['nr'], (o, b) => rondeUit(o, b, 'duel'));
   actie('/api/familie/duel/start', 'familie/duel-start', [], duelStart);
   actie('/api/familie/duel/eind', 'familie/duel-eind', ['tikken'], duelEind);
 }

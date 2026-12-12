@@ -80,7 +80,19 @@ async function vraag(pad, { id, body } = {}) {
   return { status: r.status, json: t ? JSON.parse(t) : null, tekst: t };
 }
 const doe = (pad, id, body = {}) => vraag('/api/familie/' + pad, { id, body: Object.assign({ opdracht: ulid() }, body) });
-const perfect = zaad => FAM.rondes(zaad).map(r => r.signaal + 130);
+// perfect spelen zoals de browser: per ronde het signaal ophalen als hij begint (het zaad blijft op de server) en
+// 130 ms na het signaal drukken; de klok loopt mee met de echte speeltijd
+async function perfect(wat, id) {
+  const tikken = [];
+  for (let i = 0; i < FAM.F.RONDES; i++) {
+    klok += S;
+    const r = await doe(wat + '/ronde', id, { nr: i });
+    assert.equal(r.status, 200, r.tekst);
+    tikken.push(r.json.ronde.signaal + 130);
+    klok += r.json.ronde.signaal + 150;
+  }
+  return tikken;
+}
 const tel = async (sql, p = []) => Number((await db.q(sql, p))[0].n);
 
 test.before(async () => {
@@ -198,14 +210,14 @@ test('slagen alleen in de oorlog, 3 per periode, 15 energie, de server speelt na
   assert.equal(vals.json.uitslag.punten, 0);
   // goed gespeeld
   const s2 = await doe('slag/start', id);
-  klok += 20 * S;                                 // zes rondes duren echt even; sneller telt als verloren (routes/familie.js)
-  const e2 = await doe('slag/eind', id, { tikken: perfect(s2.json.slag.zaad) });
+  const e2 = await doe('slag/eind', id, { tikken: await perfect('slag', id) });
   assert.equal(e2.json.uitslag.uitslag, 'winst');
   assert.equal(e2.json.uitslag.punten, 3);
   // te laat (na 5 minuten): verloren, verder niets
   const s3 = await doe('slag/start', id);
   klok += 6 * MIN;
-  const e3 = await doe('slag/eind', id, { tikken: perfect(s3.json.slag.zaad) });
+  const e3 = await doe('slag/eind', id, { tikken: [] });
+  void s3;
   assert.equal(e3.json.uitslag.telt, false);
   assert.equal(e3.json.uitslag.punten, 0);
   assert.equal((await doe('slag/start', id)).json.code, 'slagen_op');
@@ -223,8 +235,7 @@ test('slagen alleen in de oorlog, 3 per periode, 15 energie, de server speelt na
     assert.equal((await doe('kies', x, { familie: fam })).status, 200);
     const s = await doe('slag/start', x);
     assert.equal(s.status, 200, s.tekst);
-    klok += 20 * S;
-    const e = await doe('slag/eind', x, { tikken: perfect(s.json.slag.zaad) });
+    const e = await doe('slag/eind', x, { tikken: await perfect('slag', x) });
     assert.equal(e.json.uitslag.punten, 3);
     (spelers[fam] = spelers[fam] || []).push(x);
   }
@@ -253,10 +264,9 @@ test('nooit meer dan één Baas: acht spelers winnen tegelijk hun duel, één kr
     assert.equal(s.status, 200, s.tekst);
     assert.equal(s.json.duel.tegen.computer, true);
     assert.equal(s.json.duel.teVerslaan, FAM.ghost(null, FAM.familie('cupola').nr));
-    starts.push(s.json.duel.zaad);
+    starts.push(await perfect('duel', x));
   }
-  klok += 20 * S;
-  const uit = await Promise.all(ids.map((x, i) => doe('duel/eind', x, { tikken: perfect(starts[i]) })));
+  const uit = await Promise.all(ids.map((x, i) => doe('duel/eind', x, { tikken: starts[i] })));
   for (const u of uit) assert.equal(u.status, 200, u.tekst);
   const winnaars = uit.filter(u => u.json.duel.uitslag === 'gewonnen');
   assert.equal(winnaars.length, 1, JSON.stringify(uit.map(u => u.json.duel.uitslag)));
