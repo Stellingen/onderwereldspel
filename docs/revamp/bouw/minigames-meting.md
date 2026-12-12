@@ -139,16 +139,16 @@ opdracht (huurmoord) en slag.
   GPU; voor de hoofddraad van een telefoon telt vooral "script". Dat haalt de 8 ms in elk spel ruim; "tekenen" in deze
   software-modus niet bij Rennen, Plankgas, carjacken, Oefenen en het bajeswerk.
 - **Invoer tot beeld** (nep-klok, `tests/speel/mg/actie-invoer.test.js`): elke druk krijgt in de handler zelf een ring, wordt
-  verwerkt in het eerstvolgende beeld en krijgt daar zijn oordeel (Rennen en Plankgas: op `st.oordeel`, kort na de
-  doorkomst). Gemeten: op tijd, 50 ms te vroeg, 50 ms te laat; geen gemiste, dubbele of later verwerkte druk. Echte tijd
+  verwerkt in het eerstvolgende beeld en krijgt daar zijn oordeel (Rennen en Plankgas: op het moment van de doorkomst,
+  teken + reactietijd van de bron; was 180 ms later). Gemeten: op tijd, 50 ms te vroeg, 50 ms te laat; geen gemiste, dubbele of later verwerkte druk. Echte tijd
   (4 ×, drukke machine): mediaan en p95 van druk tot het beeld met het oordeel.
 
 ### Per spel (ms per beeld bij 4 × vertraging, script + tekenen)
 
 | Spel | 390 voor | 390 na | 1440 voor | 1440 na | Invoer tot beeld (nep-klok / echt 4 ×, na) | Hersteld |
 |---|---|---|---|---|---|---|
-| Rennen | 2,2 + 28,9 = 31,1 | 2,0 + 18,9 = 20,8 | 1,7 + 19,4 = 21,2 | 2,9 + 14,6 = 17,4 | ring direct, oordeel na doorkomst / 6 en 18 ms | lagen op hele pixels (schuivend decor op halve pixels), lucht alleen boven de panden, vignet in de lagen in plaats van een laag over het hele doek per beeld, schaduw en rode rand uit een laag (geen verloop per beeld) |
-| Plankgas | 2,0 + 23,8 = 25,7 | 2,6 + 17,5 = 20,1 | 3,4 + 16,6 = 20,0 | 1,9 + 9,5 = 11,3 | ring direct, oordeel na doorkomst / 39 en 75 ms | weg op hele pixels, vignet in de weg plus twee vaste verlopen, alleen de stroken van de knoppenlaag, recht rijdende auto en koplamp geplakt in plaats van gedraaid |
+| Rennen | 2,2 + 28,9 = 31,1 | 2,0 + 18,9 = 20,8 | 1,7 + 19,4 = 21,2 | 2,9 + 14,6 = 17,4 | ring direct, oordeel bij de doorkomst / 6 en 18 ms | lagen op hele pixels (schuivend decor op halve pixels), lucht alleen boven de panden, vignet in de lagen in plaats van een laag over het hele doek per beeld, schaduw en rode rand uit een laag (geen verloop per beeld) |
+| Plankgas | 2,0 + 23,8 = 25,7 | 2,6 + 17,5 = 20,1 | 3,4 + 16,6 = 20,0 | 1,9 + 9,5 = 11,3 | ring direct, oordeel bij de doorkomst / 39 en 75 ms | weg op hele pixels, vignet in de weg plus twee vaste verlopen, alleen de stroken van de knoppenlaag, recht rijdende auto en koplamp geplakt in plaats van gedraaid |
 | Pomp (tank) | 1,9 + 10,9 = 12,7 | 2,1 + 11,2 = 13,3 | 3,1 + 8,8 = 11,9 | 3,0 + 8,6 = 11,6 | 1 beeld / 29 en 200 ms | toneel en paneel op hele pixels, paneel alleen waar het iets is (de laag was voor 60% leeg), vaste teksten uit een tekstlaag |
 | Bezorger | 3,2 + 11,0 = 14,2 | 2,6 + 9,3 = 11,9 | 2,5 + 6,7 = 9,1 | 2,6 + 6,1 = 8,7 | 1 beeld / 59 en 148 ms | idem; 9 teksten per beeld nu geplakt (script 25 → 11 ms per beeld op de drukke machine eerder) |
 | Stoplicht | 2,1 + 9,8 = 11,9 | 2,2 + 8,1 = 10,3 | niet gemeten | niet gemeten | 1 beeld / 62 en 123 ms | idem |
@@ -175,11 +175,16 @@ per seconde bij 4 ×), niet van de invoer: in alle runs was elke druk verwerkt i
 - Naspelen op de server (echte tijd, 4 ×, toets en tik, mens en rammen): `tests/prestatie/naspelen-*.test.js`. 16 van 17
   spellen gelijk; Oefenen met rammen kreeg 422 (zie hieronder).
 
+### Naspelen op de server (vervolg, 12 dec nacht)
+Echte tijd, processor 4 ×, telefoon (`tests/prestatie/naspelen-*.test.js`): alle 17 spellen gelijk.
+- Rennen en Plankgas (op `v`, precies gelijk): mens toets en tik 6/0/6, paniekdruk vlak voor de doorkomst toets en tik 6/0/6,
+  rammen 0/6/0 en 1/5/0.
+- Opdracht, ontsnap, verhoor, oefen en de vier bajeswerken (`lib/naspelen.js`): mens en rammen, toets en tik, gelijk; Oefenen met
+  een tik direct na het aftellen geeft geen 422 meer.
+- Carjacken (`autos.naspelen`): nooit minder dan het scherm (Stoplicht en Tikje soms meer precies door het ruimere venster).
+- Slag: een snelle mens (190 tot 230 ms na het groene beeld) heeft een middelste tik van 148 tot 223 ms, met de correctie
+  (40 en 70 ms) erbij ruim boven de grens van 110 ms: niet als script geteld.
+
 ### Open
-- **Negatieve tijd na de correctie.** Wie direct na het aftellen tikt (binnen de correctie van ±70 tot 95 ms), krijgt een
-  druk met t < 0 in de opname; `server/lib/naspelen.js` weigert die regel ('opname'), dus 422 voor een eerlijke speler
-  (gezien bij Oefenen, kan in elk spel). Voor A2-9: t tot −`CORRECTIE.max` toestaan; of voor A2-5: t in `mg-lus.js` op 0
-  afronden.
-- Rennen en Plankgas: het oordeel kan pas echt bij de doorkomst vallen als `vluchtNaspelen` op `v` naspeelt (A2-9).
 - Software-raster: Rennen en Plankgas blijven boven 8 ms "tekenen"; verder omlaag kan alleen met minder vlak per beeld (de
-  stoep met lantaarns als losse strook) of een raamwerk-`tk.plak` voor alle spellen (A2-5).
+  stoep met lantaarns als losse strook).

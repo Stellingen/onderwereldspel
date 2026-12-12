@@ -658,3 +658,10 @@ precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per
 - **Kleding uit de kast**: het raamwerk geeft `aan: OW.schil.kleding()` mee aan `Persoon.sprites`. **Aan personage
   (`persoon-sprites.js`, `vooraf`)**: `eigenPersoon()`/`vooraf` bouwt nog zonder kast, dus het blad uit `vooraf` past niet meer en
   wordt bij het openen van het spel opnieuw gebouwd. Graag in `vooraf` standaard `aan: OW.schil && OW.schil.kleding && OW.schil.kleding()`.
+
+## 12 dec nacht, A2-6: oordeel bij de doorkomst terug, naspelen gelijk
+- `gedeeld/mg/{rennen,plankgas}.js`: wie al bewoog (of al op de vrije strook staat, of remde) krijgt het oordeel op teken + de
+  reactietijd van zijn bron, niet meer 180 ms later; het rooster is gelijk. Node-tests in `rennen.test.js` en `plankgas.test.js`.
+- `tests/prestatie/naspelen-vlucht-slag.test.js` speelt nu ook een paniekdruk vlak voor de doorkomst (toets en tik, 4 ×) en
+  eist met `vluchtNaspelen` op `v` precies dezelfde uitslag: gelijk. De slag-proef gebruikt `familie.geenMens(reacties, correctie)`.
+- Alle naspeeltests (17 spellen) en `actie-invoer.test.js` groen; Oefenen met een vroege tik geeft geen 422 meer.
