@@ -200,6 +200,18 @@
     return OW.venster({ titel: 'Zo werkt ' + s.naam, opener, inhoud, klasse: 'blad--casino' });
   }
 
+  // limieten van de server, met je eigen grens per ronde erin (Je grenzen): de stappen van de inzet gaan dan niet verder
+  // dan je grens, in plaats van dat de server pas na Delen nee zegt. Hold'em kost bij de start ante plus 2 × ante.
+  function limietenMetGrens() {
+    const l = C.speler && C.speler.limieten;
+    if (!l) return null;
+    const g = C.speler.grenzen && C.speler.grenzen.nu ? C.speler.grenzen.nu.inzet : null;
+    if (!Number.isSafeInteger(g)) return l;
+    const maxInzet = {};
+    for (const k of Object.keys(l.maxInzet || {})) maxInzet[k] = Math.max(l.minInzet, Math.min(l.maxInzet[k], k === 'holdem' ? Math.floor(g / 3) : g));
+    return Object.assign({}, l, { maxInzet, eigenInzet: g });
+  }
+
   // ---------------------------------------------------------------- de schil
   let huidig = null;
   const feestLog = [];
@@ -278,7 +290,7 @@
       bezig: () => st.bezig,
       saldo: () => saldo.wit + saldo.zwart - saldo.nts,
       toonSaldo(c) { st.toonSaldo = c; st.kopSaldo(); },
-      limieten: () => (C.speler && C.speler.limieten) || null,
+      limieten: () => limietenMetGrens(),
       voorkeur() { const v = C.voorkeur(); if (!v[id] || typeof v[id] !== 'object') v[id] = {}; return v[id]; },
       bewaar() { OW.na(); },
       snelheid() { const v = C.voorkeur(); return [1, 2, 3].includes(v.snel) ? v.snel : 1; },

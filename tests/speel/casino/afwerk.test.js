@@ -144,3 +144,20 @@ test('het gratis rad telt niet mee in "Netto deze sessie"', async () => {
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
+
+test('eigen grens per ronde: de inzet gaat niet hoger dan je grens', async () => {
+  const { staat } = await H.speler(browser);
+  const ctx = await browser.newContext({ storageState: staat });
+  const r = await ctx.request.post(URL + '/api/casino/grenzen', { headers: { Origin: URL, 'X-OW': '1' }, data: { inzet: 1000 } });
+  assert.equal(r.status(), 200);
+  await ctx.close();
+  const { page, context, fouten } = await H.open(browser, staat, { breed: 1440, pad: '/game/casino/blackjack' });
+  try {
+    await page.waitForFunction(() => OW.casino.speler && OW.casino.speler.grenzen && OW.casino.schil.huidig() && OW.casino.schil.huidig().spel, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    await page.mouse.click(5, 300);
+    for (let i = 0; i < 12; i++) await page.keyboard.press('Equal');
+    assert.equal(await page.evaluate(() => OW.casino.schil.huidig().spel._.inzet()), 1000, 'blackjack stopt op € 10');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

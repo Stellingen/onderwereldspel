@@ -71,7 +71,15 @@ const aannemen = (id, contract, extra = {}) => post('/api/huurmoord/aannemen', i
 const start = id => post('/api/huurmoord/start', id);
 const kijk = id => vraag('/api/huurmoord', { id });
 
-function perfect(st) {
+// met het startantwoord (t): een echte opname met het zaad van het ticket en de klok tot na de speelduur (de server speelt hem
+// na sinds de misbruikronde, A2-9); zonder t alleen de tellingen
+const { opname } = require('./opname-hulp');
+function perfect(st, t) {
+  if (t) {
+    const o = opname(st.spel, { zaad: t.zaad, mg: t.mg });
+    klok = Math.max(klok, t.nu + o.duur_ms + 300);
+    return o;
+  }
   const u = { treffers: st.rondes, missers: 0, fouten: 0, precies: st.soort === 'keuze' ? 0 : st.rondes, duur_ms: st.minDuurMs + 500 };
   if (st.soort === 'keuze') u.duur_ms = st.duurSnelMs;
   u.s = MG.score(st.spel, u, st);
@@ -91,7 +99,7 @@ async function speelPerfect(id, t, worp = []) {
   const st = MG.stand(t.spel, t.mg);
   klok += st.minDuurMs + 2 * S;
   worpen.push(...worp);
-  return post('/api/huurmoord/einde', id, Object.assign({ ticket: t.ticket }, perfect(st)));
+  return post('/api/huurmoord/einde', id, Object.assign({ ticket: t.ticket }, perfect(st, t)));
 }
 const boekingen = async id => Number((await db.q('SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ?', [id]))[0].n);
 
@@ -164,7 +172,7 @@ test('voorbereiding op de klok van de server; geslaagd: buit, XP, hitte, en een 
   assert.equal((await start(id)).json.code, 'al_bezig');
 
   const st = MG.stand(s.json.spel, s.json.mg);
-  const u = perfect(st);
+  const u = opname(st.spel, { zaad: s.json.zaad, mg: s.json.mg });
   const verwacht = huurmoord.reken(c, { schieten: 0, hitte: 0, hp: 100 }, u.s, (() => { const w = [0, 0.5, 0.99]; return () => w.shift(); })());
   const e = await speelPerfect(id, s.json, [0, 0.5, 0.99]);
   assert.equal(e.status, 200, JSON.stringify(e.json));
@@ -195,7 +203,7 @@ test('dezelfde opdracht drie keer: één uitslag en één boeking', async () => 
   const st = MG.stand(s.spel, s.mg);
   klok += st.minDuurMs + 2 * S;
   worpen.push(0, 0.5, 0.99);
-  const body = Object.assign({ ticket: s.ticket, opdracht: ulid() }, perfect(st));
+  const body = Object.assign({ ticket: s.ticket, opdracht: ulid() }, perfect(st, s));
   const r = await Promise.all([1, 2, 3].map(() => vraag('/api/huurmoord/einde', { id, body })));
   assert.deepEqual(r.map(x => x.status), [200, 200, 200]);
   assert.deepEqual(r[1].json, r[0].json);
@@ -250,7 +258,7 @@ test('speelduur van de server: te snel telt als s = 0,2 met een signaal; mislukt
   const s2 = await klaarVoorEinde(id);
   const st2 = MG.stand(s2.spel, s2.mg);
   klok += st2.minDuurMs + 2 * S;
-  const fout = await post('/api/huurmoord/einde', id, Object.assign({ ticket: s2.ticket }, perfect(st2), { treffers: st2.rondes + 3 }));
+  const fout = await post('/api/huurmoord/einde', id, Object.assign({ ticket: s2.ticket }, perfect(st2, s2), { treffers: st2.rondes + 3 }));
   assert.deepEqual([fout.status, fout.json.code], [422, 'uitslag_klopt_niet']);
 });
 

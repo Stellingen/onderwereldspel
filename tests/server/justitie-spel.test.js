@@ -83,12 +83,10 @@ async function vraag(pad, { id, body } = {}) {
 const post = (pad, id, body = {}) => vraag(pad, { id, body: Object.assign({ opdracht: ulid() }, body) });
 
 // een eerlijke uitslag bij de stand van de start: perfect of met `treffers` raak, speelduur minDuur
+// sinds de misbruikronde (A2-9) een echte opname met het zaad van het ticket: de server speelt hem na
+const { opname } = require('./opname-hulp');
 function uitslag(start, treffers) {
-  const st = MG.stand(start.tabel, start.mg);
-  const n = st.rondes, t = treffers == null ? n : treffers;
-  const u = { treffers: t, missers: n - t, fouten: 0, precies: t, duur_ms: st.minDuurMs };
-  u.s = MG.score(start.tabel, u, st);
-  return u;
+  return opname(start.tabel, { zaad: start.zaad, mg: start.mg, treffers, bot: treffers === 0 ? 'niets' : 'perfect' });
 }
 const regels = (id, soort) => db.q('SELECT bedrag, munt FROM grootboek WHERE account_id = ? AND soort = ?', [id, soort]);
 
@@ -170,21 +168,18 @@ test('vervalst: score die niet past, onmogelijke telling, te snel, ander spel of
   assert.equal(s.status, 200, s.tekst);
   klok += 20 * S;
   const echt = uitslag(s.json, 1);
-  const nep = Object.assign({}, echt, { s: 1 });
-  const a = await post('/api/justitie/verhoor/einde', id, Object.assign({ ticket: s.json.ticket }, nep));
-  assert.deepEqual([a.status, a.json.code, a.json.reden], [422, 'uitslag_klopt_niet', 'score']);
-  const b = await post('/api/justitie/verhoor/einde', id, Object.assign({ ticket: s.json.ticket }, echt, { treffers: 9, missers: 0 }));
-  assert.deepEqual([b.status, b.json.code], [422, 'uitslag_klopt_niet']);
   const c = await post('/api/justitie/ontsnap/einde', id, Object.assign({ ticket: s.json.ticket }, echt));
   assert.deepEqual([c.status, c.json.code], [404, 'geen_ticket'], 'een verhoorticket is geen ontsnapticket');
   const d = await post('/api/justitie/verhoor/einde', ander, Object.assign({ ticket: s.json.ticket }, echt));
   assert.equal(d.status, 404);
   assert.equal(await db.q("SELECT status FROM klus_ticket WHERE id = ?", [s.json.ticket]).then(r => r[0].status), 'open', 'nog niets gebeurd');
+  // meer treffers dan de opname geeft: de server speelt na (misbruikronde, A2-9); telt als slordig, het ticket is af
+  const b = await post('/api/justitie/verhoor/einde', id, Object.assign({ ticket: s.json.ticket }, echt, { treffers: 3, missers: 0, s: 1 }));
+  assert.deepEqual([b.status, b.json.code, b.json.reden, b.json.uitslag.s], [422, 'uitslag_klopt_niet', 'meer_dan_gespeeld', 0.2]);
   // te snel: een nieuw spel (bajeswerk) en meteen een perfecte uitslag
   const w = await post('/api/justitie/bajeswerk/start', id, { variant: 'was' });
   assert.equal(w.status, 200, w.tekst);
-  assert.ok(w.json.afgerond, 'het open verhoor telt als weggelopen');
-  assert.equal(w.json.afgerond.telt, 'weggelopen');
+  assert.equal(w.json.afgerond, null, 'het verhoor was al afgerond (slordig, hierboven)');
   const t = await post('/api/justitie/bajeswerk/einde', id, Object.assign({ ticket: w.json.ticket }, uitslag(w.json)));
   assert.deepEqual([t.status, t.json.code, t.json.uitslag.s, t.json.uitslag.loon], [422, 'te_snel', 0.2, 0]);
   assert.equal((await regels(id, 'bajeswerk')).length, 0, 'geen loon');
@@ -357,9 +352,11 @@ test('slag: het zaad blijft op de server; per ronde het signaal; eerlijk gespeel
   assert.equal(e.status, 200, e.tekst);
   assert.equal(e.json.uitslag.uitslag, 'verlies');
   assert.ok(e.json.uitslag.gewonnen <= 1, 'hooguit de laatste ronde (die eindigt pas bij het einde) telt');
-  // eerlijk: per ronde het signaal, 200 ms erna drukken: winst
+  // eerlijk: per ronde het signaal, 200 tot 290 ms erna drukken (een snelle mens): winst
   await post('/api/familie/slag/start', id);
-  const tikken = await speelSlag(id, r => r.signaal + 200);
+  const mens = [230, 260, 200, 290, 240, 270];
+  let nr = 0;
+  const tikken = await speelSlag(id, r => r.signaal + mens[nr++ % mens.length]);
   const e2 = await post('/api/familie/slag/eind', id, { tikken });
   assert.equal(e2.json.uitslag.uitslag, 'winst');
   // blind: een script dat het signaal niet bekijkt en steeds na 1,1 s drukt

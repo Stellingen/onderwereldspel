@@ -30,7 +30,7 @@ module.exports = {
     ['{aantal_minigames}', 'minigames'],
     ['{aantal_families}', 'families'],
   ],
-  // 3. Zo ziet het eruit: echte schermen uit het spel (poster, clip pas na tik of in beeld)
+  // 3. Zo ziet het eruit: drie echte schermen uit het spel (scripts/site-beelden.js). Geen clip of trailer op de site (besluit eigenaar 12 dec).
   zo: {
     kop: 'Zo ziet het eruit',
     tekst: 'Drie schermen uit het spel, zonder iets erbij getekend.',
@@ -39,8 +39,6 @@ module.exports = {
       '**Een klus.** Bij zakkenrollen wacht je tot je doelwit wegkijkt.',
       '**Casino.** Roulette met spelgeld. Het casino is er vanaf {leeftijd_casino} jaar.',
     ],
-    // Knop op een clip als die niet vanzelf speelt (Save-Data, trage verbinding, minder beweging)
-    clipKnop: 'Bekijk clip',
   },
   // 4. Vijf tegels (de Pixelstad staat niet meer op de site, besluit eigenaar 12 dec). De hele tegel is een link. Lidmaatschap en Hulp hebben eigen blokken en krijgen geen tegel.
   tegels: [

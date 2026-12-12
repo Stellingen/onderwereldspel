@@ -314,7 +314,7 @@
 .rl-rij__wie{display:flex;flex-direction:column;min-inline-size:0;line-height:1.25}
 .rl-rij__naam{font-weight:var(--g-half);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl-rij__naamregel{display:flex;align-items:center;gap:6px;min-inline-size:0}
-.rl-rij__lid{flex:none;block-size:18px;padding:0 6px;font-size:11px}
+.rl-rij__lid{flex:none;block-size:18px;padding:0 6px;font-size:var(--t-xs)}
 .rl-rij__sub{font-size:var(--t-xs);color:var(--tekst-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl-rij__chips{display:flex;gap:4px;align-items:center}
 /* melden: een rustige tekstlink, geen waarschuwingsteken (dat leest alsof de speler verdacht is) */

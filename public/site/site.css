@@ -412,6 +412,7 @@ img[data-src]{color:transparent}
 #beginnen .stappen li::before{background:var(--messing);color:var(--op-messing);font-size:var(--t-l)}
 #beginnen .stappen li{font-size:var(--t-l);line-height:var(--l-l)}
 #lidmaatschap{background:radial-gradient(60% 80% at 80% 30%,color-mix(in oklab,var(--hr) 10%,transparent),transparent 70%)}
+.kaarten--kort+.blok__tekst{margin-top:var(--s-5)}
 .kaarten--kort .kaart--hr .kaart__prijs{font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--hr)}
 @media (width >= 1024px){
   .kaarten--kort{grid-template-columns:1fr 1fr 1.3fr;align-items:end}

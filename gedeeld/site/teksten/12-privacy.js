@@ -88,7 +88,7 @@ module.exports = {
       {
         kop: '**Je rechten**',
         lijst: [
-          '**Inzien en meenemen.** Onder Jij, Profiel en instellingen, Mijn gegevens download je alles wat we van je hebben, in een bestand dat je ook ergens anders kunt gebruiken.',
+          '**Inzien en meenemen.** Op de site onder [Mijn account](/account) download je alles wat we van je hebben. Dat bestand kun je ook ergens anders gebruiken.',
           '**Verbeteren.** Je e-mailadres pas je zelf aan. Klopt je geboortedatum niet of iets anders, mail ons dan.',
           '**Verwijderen.** Onder Jij, Profiel en instellingen, Account. Je bent meteen uitgelogd, en na {verwijder_dagen} dagen is alles weg, behalve betaalgegevens die we volgens de wet moeten bewaren. In onze reservekopieën staat het daarna nog hooguit 90 dagen.',
           '**Bezwaar en beperken.** Tegen wat we doen op grond van gerechtvaardigd belang kun je bezwaar maken. Je kunt ons ook vragen om tijdelijk met iets te stoppen.',
