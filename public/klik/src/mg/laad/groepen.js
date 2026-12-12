@@ -4,7 +4,8 @@
  * groepsbundels (public/klik/bundels.json): mg-klus1, mg-klus2, mg-klus3, mg-actie en mg-bajes. Zo blijft mg binnen het budget
  * van FEITEN §11.1 en wordt een spel niet later klaar:
  *   - MG.speel(id) (en MG.klus) laadt eerst de groep van dat spel als die er nog niet is, en gaat dan gewoon verder;
- *   - MG.laadSpel(id) laadt die groep alvast (bijvoorbeeld bij het openen van het klusblad); MG.def(id) doet dat ook;
+ *   - MG.laadSpel(id) laadt die groep alvast (bijvoorbeeld bij het openen van het klusblad); MG.def(id) doet dat ook en geeft
+ *     zolang een voorlopige beschrijving ({id, titel, voorlopig: true}), zodat een pagina het spel nooit mist;
  *   - in rust (na het laden van mg, als de pagina niets te doen heeft) komen de groepen één voor één binnen.
  *   MG.groepVan(id) → de naam van de groepsbundel of null; MG.GROEPEN = {groep: [tabel-id's]}.
  */
@@ -33,11 +34,17 @@
     if (!g || !kanLaden(g)) return Promise.resolve(false);
     return OW.laad(g).then(() => !!echtDef(id));
   };
-  // MG.def van een spel dat er nog niet is: null, en de groep komt alvast (wie op MG.def wacht, krijgt hem vanzelf)
+  // MG.def van een spel dat nog moet komen: een voorlopige beschrijving ({id, titel, voorlopig: true}) en de groep komt alvast.
+  // Pagina's gebruiken MG.def als "bestaat dit spel?" en voor de titel; zo kan een pagina nooit een spel missen dat nog laadt.
+  // MG.speel en MG.klus wachten zelf op de groep. Wie de echte beschrijving nodig heeft: `await MG.laadSpel(id)`.
   MG.def = function (id) {
     const d = echtDef(id);
-    if (!d && MG.groepVan(id)) MG.laadSpel(id);
-    return d;
+    if (d) return d;
+    const g = MG.groepVan(id);
+    if (!g || !kanLaden(g)) return null;
+    MG.laadSpel(id);
+    const T = OW.mg && OW.mg.tabel, S = T && T.SPELLEN && T.SPELLEN[id];
+    return { id, voorlopig: true, titel: S && S.naam ? S.naam : null };
   };
   const speel = MG.speel;
   MG.speel = function (id, o) {

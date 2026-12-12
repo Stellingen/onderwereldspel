@@ -51,6 +51,8 @@
     S_PUNTEN: 30, S_MIDDEN: 0.5,
     OVERSLAAN_KANS: 6,
     BUIT_S_BASIS: 0.85, BUIT_S: 0.4, OVERSLAAN_BUIT: 0.80,
+    // wie het spel start en niets doet (score onder NIETS_S) krijgt minder dan wie het spel overslaat: niets doen mag niet lonen
+    NIETS_S: 0.15, NIETS_BUIT: 0.70,
     STER_BUIT: 0.01, KLEDING_BUIT_MAX: 0.12, FAMILIE_BUIT_MAX: 0.05, ACHTERGROND_BUIT: [-0.04, 0.04],
     BONUS_MAX: 0.10, STAP_MAX: 0,
     BUIT_MAX: 2.0,
@@ -135,7 +137,7 @@
     var R = neem('rangen');
     var rang = binnen(o.rang, 0, 19, 0);
     var stap = Math.round(binnen(o.stap, 1, R.STAPPEN, 1));
-    var f = o.overslaan ? G.OVERSLAAN_BUIT : G.BUIT_S_BASIS + G.BUIT_S * score(o.s);
+    var f = o.overslaan ? G.OVERSLAAN_BUIT : (score(o.s) < G.NIETS_S ? G.NIETS_BUIT : G.BUIT_S_BASIS + G.BUIT_S * score(o.s));
     // de stapbonus van 01 §3 telt hooguit STAP_MAX; de bonussen van de speler (vakmanschap, kleding, familie, achtergrond)
     // samen hooguit BONUS_MAX (M2-25, besluit groepseigenaar 12 dec: outfits moeten ertoe doen, samen tot +10%)
     f *= 1 + Math.min(G.STAP_MAX, R.bonusKlus(R.trede(rang, stap), k.rang));

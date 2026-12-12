@@ -132,6 +132,32 @@ test('Node: naar de vrije strook (ook twee), slingeren is fout, sturen bij een v
   assert.ok(m.sim.spel.rit().v > v1 && !m.sim.spel.rit().rem);
 });
 
+// A2-6: wie al op de vrije strook staat of al remde, krijgt zijn oordeel bij de doorkomst (teken + reactietijd van de bron)
+test('Node: het oordeel valt bij de doorkomst als je al stuurde of remde; rooster gelijk', () => {
+  const k = H.laadKern(['plankgas']);
+  const st = H.TABEL.stand('route', { p: 0.3 });
+  const maak = zaad => {
+    const sim = k.MG.maakSim({ def: DEF, id: 'plankgas', tabelId: 'route', st, zaad, venster: () => null, haken: {} });
+    let id = 0;
+    const geef = (actie, t, bron) => sim.geef({ id: ++id, actie, t, t_ruw: t, bron, los: false });
+    const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+    return { sim, geef, tot };
+  };
+  const zoek = soort => { for (let z = 1; z < 200; z++) { const m = maak(z), s = m.sim.spel.staat(); if (s.gebeurtenis === soort) return m; } throw new Error('geen zaad'); };
+  for (const [soort, bron] of [['auto', 'toets'], ['blok', 'tik']]) {
+    const m = zoek(soort), s = m.sim.spel.staat(), L = st.reactie[bron];
+    if (soort === 'blok') m.geef('rem', s.teken + 120, bron);
+    else { const d = (s.baan + s.stap) % 3 - s.baan; for (let i = 0; i < Math.abs(d); i++) m.geef(d < 0 ? 'links' : 'rechts', s.teken + 120 + i * 50, bron); }
+    m.tot(s.teken + L - 10);
+    assert.equal(m.sim.spel.staat().uitslagen.length, 0, soort + ': nog geen oordeel');
+    m.tot(s.teken + L + 10);
+    const na = m.sim.spel.staat();
+    assert.deepEqual(na.uitslagen, ['precies'], soort);
+    assert.ok(na.laatste.t < s.oordeel - 100, soort + ': het oordeel valt eerder dan voorheen');
+    assert.equal(na.begin, s.oordeel + st.pauze * 1000, soort + ': rooster gelijk');
+  }
+});
+
 // =====================================================================================================================
 let browser, staat;
 test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });

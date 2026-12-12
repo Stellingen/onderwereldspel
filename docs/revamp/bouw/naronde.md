@@ -15,3 +15,9 @@
 - Maker: na aantrekken `OW.kleding.zet(kast)` aanroepen (personage bevroren, maar dit is herstel van "overal dezelfde kleren").
 - "Direct ontslag" met reden: niet getest.
 - `stromen/slag.test.js` rood (perfecte slag eindigt als Verloren): bij A2-9.
+- Minigames saw (11 ms), call (14), route (15) en lock (26 ms per beeld bij 4 keer vertraging): op de rustige machine meten; lock in elk geval lichter maken (stilstaand decor in een laag; een kleine decoranimatie mag eenvoudiger).
+- A2-1: `straat-klussen.js` r. 629 `if (MG.bezig) return;` en het scherm bij terugkomst met `MG.TEKST.weggelopen`.
+- `Persoon.vooraf` bouwen met de kast.
+- Database `ow_a2_5` staat nog (opruimen aan het eind).
+- Casino: beginnende inzet verschilt per spel (€ 20/€ 10 tegenover laagste inzet): gelijk trekken.
+- kern-bundeltest 3 rood volgens casino-agent: in eindrun bekijken.

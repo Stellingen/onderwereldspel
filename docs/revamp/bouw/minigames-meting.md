@@ -82,6 +82,9 @@ verschil groter (gedraaide knop 8,1 ms raster, zonder draaien 0,5 ms).
 - **Starttijd** (MG.speel tot het spel klaar is, telefoon CPU 4×, safe, 3 keer): vóór de splitsing 1,6 tot 3,5 s (belasting 11 tot
   13), erna 0,73 tot 1,08 s met de groep al binnen en 0,75 tot 1,00 s met de groep nog niet binnen (belasting 4). Op hetzelfde
   moment gemeten maakt een groep die nog moet komen dus geen verschil; het grootste deel is het personage klaarzetten.
+- **Een pagina mist nooit een spel dat nog laadt**: `MG.def(id)` geeft dan een voorlopige beschrijving (`{id, titel, voorlopig}`)
+  en laadt de groep; `MG.speel`/`MG.klus` wachten zelf. Test `tests/speel/mg/mg-koud.test.js`: alle 35 spellen, elk in een verse
+  pagina direct na een koude start: `MG.def` meteen bekend, tot de uitleg 150 tot 510 ms (zonder vertraging).
 
 ### Raamwerk (geldt voor alle spellen)
 - **Kleding uit de kast**: het raamwerk geeft `aan: OW.schil.kleding()` aan `Persoon.sprites` (één plek, `mg-kern.js`); test: een

@@ -7,7 +7,7 @@
 // Daarna speelt de server de opname na met zijn eigen code, zonder browser:
 //   - huurmoord (opdracht), ontsnap, verhoor, oefen en het bajeswerk: `server/lib/naspelen.js` (A2-9) met `drukken` en
 //     `kalibratie` uit het raamwerk; het moet ok zijn, zonder afwijking, met dezelfde treffers, fouten en precies;
-//   - carjacken: `naspelen` uit `routes/autos.js`; rennen en plankgas: `vluchtNaspelen` uit `routes/klus.js` (invoer
+//   - carjacken: `naspelen` uit `routes/autos.js`; rennen en plankgas: `vluchtNaspelen` uit `routes/klus.js` op de opname met v, precies gelijk, ook met een paniekdruk vlak voor de doorkomst (eerder: invoer
 //     [actie, t, waarde]); de server mag nooit minder treffers of precies, of meer fouten geven dan het scherm (dan 422).
 // De slag: een snelle, goede speler (reactie 190 tot 230 ms na het groene licht op het scherm) valt niet onder "geen mens"
 // van `routes/familie.js` (middelste reactie onder 170 ms, of alle binnen 15 ms).
@@ -27,7 +27,7 @@ const GROEP5 = { ontsnap: 'ontsnap', verhoor: 'verhoor', oefen: 'oefen', opdrach
 const CARJACK = ['tank', 'bezorger', 'licht', 'garage', 'tik', 'oprit'];
 
 // ------------------------------------------------------------------------------------------------ de bot (in de pagina)
-const BOT = function (id, st, modus, r) {
+const BOT = function (id, st, modus, r, bron) {
   const n = () => { const u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const reactie = () => 200 + Math.abs(60 * n()) + 60 * r();           // een mens: 200 tot ±330 ms na het teken
   const timing = () => 40 * n();
@@ -42,17 +42,28 @@ const BOT = function (id, st, modus, r) {
     if (id === 'bajes-was') { const w = Math.floor(r() * 2); return kies(w, t, [w ? 270 : 90, 540]); }
     return druk(t);
   }
+  // paniek: na de goede beweging nog een andere, net voor de doorkomst (zijn ruwe tijd valt na het oordeel in de browser)
+  const L = st && st.venster ? st.venster[bron] : 0;
   if (id === 'rennen') {
     if (st.fase !== 'zicht') return null;
-    const i = { spring: 0, buk: 1, wijk: 2 }[st.nodig];
-    return { actie: st.nodig, t: st.teken + reactie(), code: ['Space', 'ArrowDown', 'ArrowRight'][i], plek: [60 + 120 * i, 600], sleutel: st.ronde };
+    const i = { spring: 0, buk: 1, wijk: 2 }[st.nodig], j = (i + 1 + Math.floor(r() * 2)) % 3;
+    const d = { actie: st.nodig, t: st.teken + reactie(), code: ['Space', 'ArrowDown', 'ArrowRight'][i], plek: [60 + 120 * i, 600], sleutel: st.ronde };
+    if (modus === 'paniek') d.daarna = { t: st.teken + L - 40 * r(), code: ['Space', 'ArrowDown', 'ArrowRight'][j], plek: [60 + 120 * j, 600] };
+    return d;
   }
   if (id === 'plankgas') {
     if (st.fase !== 'zicht' || st.vrij == null) return null;
-    if (st.gebeurtenis === 'blok') return { t: st.teken + reactie(), code: 'ArrowDown', plek: [180, 400], los: 300, sleutel: st.ronde };
-    const d = st.vrij - st.baan;
-    if (!d) return null;
-    return { t: st.teken + reactie(), code: d < 0 ? 'ArrowLeft' : 'ArrowRight', plek: [d < 0 ? 40 : 320, 400], sleutel: st.ronde + ':' + st.baan };
+    const pt = st.teken + L - 40 * r();
+    if (st.gebeurtenis === 'blok') {
+      const d = { t: st.teken + reactie(), code: 'ArrowDown', plek: [180, 400], los: 300, sleutel: st.ronde };
+      if (modus === 'paniek') d.daarna = { t: pt, code: 'ArrowLeft', plek: [40, 400] };
+      return d;
+    }
+    const k = st.vrij - st.baan;
+    if (!k) return null;
+    const d = { t: st.teken + reactie(), code: k < 0 ? 'ArrowLeft' : 'ArrowRight', plek: [k < 0 ? 40 : 320, 400], sleutel: st.ronde + ':' + st.baan };
+    if (modus === 'paniek' && Math.abs(k) === 1) d.daarna = { t: pt, code: k < 0 ? 'ArrowRight' : 'ArrowLeft', plek: [k < 0 ? 320 : 40, 400] };
+    return d;
   }
   if (cj) {
     if (st.fase !== 'ronde') return null;
@@ -116,11 +127,12 @@ async function speel(page, id, modus, tik, zaad) {
       const h = MG.huidig; if (!h || h.fase === 'uitslag' || h.fase === 'dicht') return;
       if (h.fase === 'spelen') {
         if (modus === 'snel') { zend(bot(id, null, 'snel', r)); setTimeout(kijk, 30 + 30 * r()); return; }
-        const st = h.staat(), d = st && bot(id, st, modus, r);
+        const bron = tik ? 'tik' : 'toets';
+        const st = h.staat(), d = st && bot(id, st, modus, r, bron);
         if (d && !gedaan.has(String(d.sleutel))) {
           gedaan.add(String(d.sleutel));
-          const bron = tik ? 'tik' : 'toets';
           setTimeout(() => zend(d), Math.max(0, h.naarPerf(d.t) + h.correctie(bron) - performance.now()));
+          if (d.daarna) setTimeout(() => zend(d.daarna), Math.max(0, h.naarPerf(d.daarna.t) + h.correctie(bron) - performance.now()));
         }
       }
       setTimeout(kijk, 10);
@@ -132,6 +144,7 @@ async function speel(page, id, modus, tik, zaad) {
   await page.evaluate(() => document.querySelector('.mg-klaar').click());
   const u = await H.tot(page, () => window.__u, null, 20000);
   assert.ok(!u.fout, u.fout);
+  u.__uitslagen = scherm.uitslagen;
   if (process.env.A26_DUMP) fs.writeFileSync(path.join(process.env.A26_DUMP, `${id}-${modus}-${tik ? 'tik' : 'toets'}.json`), JSON.stringify({ zaad, u, scherm }));
   return { u, tabel: await page.evaluate(() => window.__tabel) };
 }
@@ -154,8 +167,13 @@ function naServer(id, zaad, u, tabel) {
     const A = require(path.join(H.ROOT, 'server/routes/autos.js'));
     n = A.naspelen(id.slice(8), T.stand(id, OPTIES), zaad, u.invoer);
   } else {
+    // vluchten: de server speelt de opname na op v (lib/naspelen.js via vluchtNaspelen); de uitslag moet precies gelijk zijn
     const K = require(path.join(H.ROOT, 'server/routes/klus.js'));
-    n = K.vluchtNaspelen(id, T.stand(id, OPTIES), zaad, u.invoer);
+    const vs = u.voorServer;
+    n = K.vluchtNaspelen(id, T.stand(id, OPTIES), zaad, vs.drukken, Object.assign({}, OPTIES, { kalibratie: vs.kalibratie }));
+    assert.ok(n && n.klaar, `${id}: naspelen niet af`);
+    assert.deepEqual({ treffers: n.treffers, fouten: n.fouten, precies: n.precies }, claim, `${id}: andere uitslag op de server`);
+    return `${n.treffers}/${n.fouten}/${n.precies} = scherm`;
   }
   assert.ok(n && n.klaar, `${id}: naspelen niet af`);
   assert.ok(n.treffers >= u.treffers && n.precies >= u.precies && n.fouten <= u.fouten,
@@ -183,9 +201,11 @@ for (const id of lijst.filter(id => !process.env.A26_SPEL || process.env.A26_SPE
       const log = [];
       let zaad = 300 + id.length * 7;
       const wissel = id.length % 2 === 0;           // per spel om en om: mens met toets en snel met tik, of andersom
-      for (const [modus, tik] of [['mens', wissel], ['snel', !wissel]]) {
+      const vlucht = id === 'rennen' || id === 'plankgas';
+      const ronden = vlucht ? [['mens', false], ['mens', true], ['paniek', false], ['paniek', true], ['snel', wissel]] : [['mens', wissel], ['snel', !wissel]];
+      for (const [modus, tik] of ronden) {
         const { u, tabel } = await speel(page, id, modus, tik, ++zaad);
-        log.push(`${modus} ${tik ? 'tik' : 'toets'}: ${naServer(id, zaad, u, tabel)}`);
+        log.push(`${modus} ${tik ? 'tik' : 'toets'}: ${naServer(id, zaad, u, tabel)}${vlucht ? ' [' + (u.__uitslagen || []).join(',') + ']' : ''}`);
       }
       console.log(`# ${id}: ${log.join('; ')}`);
       assert.deepEqual(fouten, []);
@@ -196,16 +216,9 @@ for (const id of lijst.filter(id => !process.env.A26_SPEL || process.env.A26_SPE
 
 // ------------------------------------------------------------------------------------------------ de slag: geen script
 function geenMensRegel() {
-  const src = fs.readFileSync(path.join(H.ROOT, 'server/routes/familie.js'), 'utf8');
-  const m = src.match(/MENS_MEDIAAN_MS = (\d+), MENS_SPREIDING_MS = (\d+)/);
-  assert.ok(m, 'de regel van geen mens staat niet meer in routes/familie.js');
-  const MED = +m[1], SPR = +m[2];
-  return reacties => {
-    if (reacties.length < 4) return false;
-    const r = reacties.slice().sort((a, b) => a - b);
-    const mid = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2;
-    return mid < MED || r[r.length - 1] - r[0] < SPR;
-  };
+  const F = require(path.join(H.ROOT, 'server/routes/familie.js'));
+  assert.equal(typeof F.geenMens, 'function', 'routes/familie.js exporteert geenMens niet meer');
+  return F.geenMens;
 }
 
 function toetsSlag(test) {
@@ -246,11 +259,13 @@ function toetsSlag(test) {
         await H.tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 90000);
         const st = await page.evaluate(() => MG.huidig.staat());
         await page.evaluate(() => document.querySelector('.mg-klaar').click());
-        await H.tot(page, () => window.__u, null, 20000);
+        const uu = await H.tot(page, () => window.__u, null, 20000);
+        const kal = uu.voorServer && uu.voorServer.kalibratie, correctie = kal && kal[tik ? 'tik' : 'toets'] ? kal[tik ? 'tik' : 'toets'].ms : 0;
         const reacties = st.tijden.filter(x => x && typeof x.jij === 'number').map(x => x.jij);
         const s = reacties.slice().sort((x, y) => x - y);
         log.push(`${tik ? 'tik' : 'toets'}: reacties ${reacties.join(', ')} (middelste ${s[Math.floor(s.length / 2)]}), ${st.treffers} van 6`);
-        assert.equal(geenMens(reacties), false, `slag ${tik ? 'tik' : 'toets'}: een snelle mens telt als script: ${reacties.join(', ')}`);
+        log.push(`correctie ${correctie} ms`);
+        assert.equal(geenMens(reacties, correctie), false, `slag ${tik ? 'tik' : 'toets'}: een snelle mens telt als script: ${reacties.join(', ')}`);
       }
       console.log('# slag: ' + log.join('; '));
       assert.deepEqual(fouten, []);

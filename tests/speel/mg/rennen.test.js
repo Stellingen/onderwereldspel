@@ -135,6 +135,43 @@ test('Node: vóór het teken telt niet, verkeerd is fout, twee verschillende is 
   }
 });
 
+// A2-6: wie al bewoog krijgt zijn oordeel bij de doorkomst (teken + reactietijd van zijn bron), niet pas na coyote + VERWERK;
+// het rooster verandert niet en een druk na het oordeel telt niet dubbel
+test('Node: wie al bewoog krijgt zijn oordeel bij de doorkomst; zonder beweging pas daarna; rooster gelijk', () => {
+  const k = H.laadKern(['rennen']);
+  const st = H.TABEL.stand('route', { p: 0.3 });
+  const maak = zaad => {
+    const sim = k.MG.maakSim({ def: DEF, id: 'rennen', tabelId: 'route', st, zaad, venster: () => null, haken: {} });
+    let id = 0;
+    const geef = (actie, t, bron) => sim.geef({ id: ++id, actie, t, t_ruw: t, bron: bron || 'toets', los: false });
+    const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+    return { sim, geef, tot };
+  };
+  for (const [zaad, bron] of [[3, 'toets'], [7, 'tik'], [11, 'toets']]) {
+    const L = st.reactie[bron];
+    let m = maak(zaad), s = m.sim.spel.staat();
+    m.geef(s.nodig, s.teken + 150, bron);
+    m.tot(s.teken + L - 10);
+    assert.equal(m.sim.spel.staat().uitslagen.length, 0, 'nog geen oordeel voor de doorkomst');
+    m.tot(s.teken + L + 10);
+    const na = m.sim.spel.staat();
+    assert.deepEqual(na.uitslagen, ['precies']);
+    assert.ok(na.laatste.t <= s.teken + L + 10 && na.laatste.t < s.oordeel - 100, `oordeel op ${na.laatste.t}, teken ${s.teken}`);
+    assert.equal(na.begin, s.oordeel + st.pauze * 1000, 'de volgende ronde begint op hetzelfde moment als voorheen');
+    // een andere beweging na het oordeel (nog voor de volgende ronde) is geen paniek meer
+    m.geef(SOORTEN.find(x => x !== s.nodig), s.teken + L + 40, bron);
+    m.tot(s.oordeel + 20);
+    assert.deepEqual(m.sim.spel.staat().uitslagen, ['precies']);
+    // niets gedaan: het oordeel valt pas op `oordeel` (een late druk binnen de coyote is nog raak)
+    m = maak(zaad); s = m.sim.spel.staat();
+    m.tot(s.oordeel - 10);
+    assert.equal(m.sim.spel.staat().uitslagen.length, 0);
+    m.geef(s.nodig, s.teken + L + 50, bron);
+    m.tot(s.oordeel + 20);
+    assert.equal(m.sim.spel.staat().uitslagen[0], 'raak');
+  }
+});
+
 // =====================================================================================================================
 let browser, staat;
 test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });

@@ -6,8 +6,8 @@
 // antwoord, en 50 ms voor de vraag er staat). Elke druk:
 //   - komt precies één keer binnen, met het tijdstempel van de gebeurtenis (geen gemiste of dubbele invoer);
 //   - is zichtbaar in de handler zelf (de ring) en wordt verwerkt in het eerstvolgende beeld;
-//   - krijgt zijn oordeel in dat beeld (laatste.id is deze druk), behalve bij Rennen en Plankgas: daar valt het oordeel kort
-//     na de doorkomst (st.oordeel: teken + langste reactietijd + coyote + 120 ms), en niet later;
+//   - krijgt zijn oordeel in dat beeld (laatste.id is deze druk), behalve bij Rennen en Plankgas: daar valt het oordeel op
+//     het moment van de doorkomst (teken + de reactietijd van de bron), en niet later;
 //   - op tijd is raak; 50 ms ernaast is raak als het venster van de tabel zo breed is, anders vroeg of laat (timing).
 // Toets en aanraking: de helft van de spellen met toetsen, de andere helft met tikken op de plek in het doek.
 const test = require('node:test');
@@ -116,13 +116,16 @@ async function proef(page, id, bron, zaad) {
     assert.ok(na.d.beeldVerwerkt - na.d.beeldHandler <= 1, `${id} ${moment}: te laat verwerkt`);
     let oordeel = null;
     if (DOORKOMST.has(id) && !(moment === 'vroeg')) {
-      // het oordeel valt kort na de doorkomst, op st.oordeel (+ één stap), en niet later
-      const grens = st.oordeel + 2 * 1000 / 120;
+      // het oordeel valt bij de doorkomst (teken + reactietijd van de bron, + één stap); een late druk krijgt het meteen als
+      // hij binnenkomt (op zijn ruwe tijd: ev.t plus de correctie van de bron)
+      const b = bron === 'tik' ? 'tik' : 'toets';
+      const corr = await page.evaluate(x => MG.huidig.correctie(x), b);
+      const grens = moment === 'laat' ? d.t + corr + 2 * 1000 / 120 : d.teken + st0.reactie[b] + 2 * 1000 / 120;
       const r = await page.evaluate(([r0]) => MG.huidig.staat().ronde > r0 || MG.huidig.fase !== 'spelen', [st.ronde]);
       if (!r) await H.naar(page, Math.round(await page.evaluate(t => MG.huidig.naarPerf(t), grens)) + 1);
       await page.clock.runFor(16);
       oordeel = await page.evaluate(() => MG.huidig.staat().laatste);
-      assert.ok(oordeel && oordeel.ronde === st.ronde, `${id} ${moment}: geen oordeel na de doorkomst`);
+      assert.ok(oordeel && oordeel.ronde === st.ronde, `${id} ${moment}: geen oordeel bij de doorkomst`);
       assert.ok(oordeel.t <= grens + 1e-6, `${id} ${moment}: oordeel op ${oordeel.t}, uiterlijk ${grens} (druk ${JSON.stringify(druk[druk.length - 1])}, plan ${JSON.stringify(d)}, oordeel ${JSON.stringify(oordeel)})`);
     } else if (DOORKOMST.has(id)) {
       // te vroeg bewegen telt niet (je springt of stuurt wel); de ronde loopt gewoon door
