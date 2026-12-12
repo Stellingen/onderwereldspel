@@ -204,7 +204,9 @@
       computer: 'computer',
       beschermd: 'Beschermd nog',
       stoelEis: naam => `Een stoel kan vanaf ${naam}.`,
-      stoelNogNiet: 'Een vrije Onderbaas-stoel kun je nog niet nemen. Alleen de stoel van de Baas win je, met een duel.',
+      stoelAl: 'Je hebt al een stoel aan deze tafel.',
+      stoelNeem: 'Ga zitten',
+      stoelGenomen: 'Je bent Onderbaas. Aan het eind van de periode kiest de familie de twee leden met de meeste eer opnieuw.',
 
       // kas
       kas: 'Familiekas',

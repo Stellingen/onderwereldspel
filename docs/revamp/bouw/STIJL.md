@@ -85,3 +85,11 @@ en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen li
 - Late spel (besluit 12 december, 22:40): voorstel A, statusbezit, wordt nu gebouwd. Voorstel B (familiefonds) na de lancering. Voorstel C (obligaties) niet.
 - Naspelen: de uitslag van de server geldt. Een klein verschil met de browser is geen overtreding. Een eerlijke speler mag nooit een treffer of zijn inzet verliezen door het naspelen.
 - Proefweek High roller: ook voor een VIP, één keer per account.
+
+## Besluiten 12 december, nacht (na de speeltest op de telefoon)
+
+- Het personage draagt op elke plek dezelfde outfit, met de server als enige bron. Dit is herstel, geen ontwikkeling.
+- Herladen of weglopen midden in een minigame telt als weglopen, maar de speler ziet bij terugkomst altijd een duidelijke uitslag. De terugknop vraagt eerst "Weglopen?".
+- Een openstaande keuze (zoals "Gepakt! Wegkomen?") kan niet stil dicht en staat op elk scherm met een knop erheen.
+- Mo begeleidt de speler door elk onderdeel dat opengaat, tot en met het eerste bezit en de eerste familie.
+- Eén oordeel per uitslag; niets doen mag nooit meer opleveren dan spelen.

@@ -149,6 +149,31 @@
   function portrettenStraks(wortel) { w.requestAnimationFrame(() => allePortretten(wortel)); }
   OW.portret = { teken: tekenPortret, allen: allePortretten, straks: portrettenStraks, specVoor };
 
+  // ---------------------------------------------------------------- aanzien: titel en rand van statusbezit (A2-9)
+  // De server geeft per speler de titel en de rand van zijn duurste statusding (of null). Een rustig label: een ruitje in de
+  // kleur van de rand en de titel, geen schreeuwerige badge. Je eigen titel komt van GET /api/profiel/<jouw straatnaam>.
+  const RANDEN = ['brons', 'zilver', 'goud', 'platina', 'diamant'];
+  const az = { mijn: null, naam: null, bezig: null };
+  function aanzienChip(x, klein) {
+    if (!x || !x.titel) return '';
+    const r = RANDEN.includes(x.rand) ? x.rand : 'brons';
+    return h`<span class="titel titel--${r}${klein ? ' titel--klein' : ''}" title="${(TX() && TX().aanzien ? TX().aanzien.rand[r] : '')}">${ico('ruit', 'ico ico--s titel__ruit')}${x.titel}</span>`;
+  }
+  OW.aanzien = {
+    RANDEN,
+    chip: aanzienChip,
+    mijn() {
+      const n = mijnNaamNu();
+      if (n && az.naam !== n && !az.bezig) {
+        az.bezig = OW.api.get('/api/profiel/' + encodeURIComponent(n)).then(a => { az.mijn = a && a.titel ? { titel: a.titel, rand: a.rand } : null; az.naam = n; },
+          () => { az.naam = n; }).finally(() => { az.bezig = null; OW.na(false); });
+      }
+      return az.naam === n ? az.mijn : null;
+    },
+    vergeet() { az.naam = null; }
+  };
+  function mijnNaamNu() { return (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || null; }
+
   // ---------------------------------------------------------------- gegevens
   const gd = { data: null, fout: null, bezig: null, t: 0 };
   function neem(a) {
@@ -193,6 +218,7 @@
           <span class="chip">${ico('trofee')}${t.plek(mijn.plek)}</span>
           ${j.stoel ? h`<span class="chip chip--messing">${ico('kroon')}${t.stoel[j.stoel]}</span>` : ''}
           ${lidTier() ? h`<span class="chip ${lidTier() === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon')}${TX().lidNamen[lidTier()]}</span>` : ''}
+          ${OW.aanzien.chip(OW.aanzien.mijn())}
         </div>
         <p class="fam-kop__klein">${t.sinds(dag(j.sinds))} · <button type="button" class="link fam-kop__weg" data-actie="fam-weg">${t.weggaan}</button></p>
       </div>`;
@@ -352,17 +378,31 @@
   // meldknop per speler (M5-07): naar het meldformulier van de site, met de straatnaam ingevuld; niet bij jezelf
   const mijnNaam = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || null;
   const meld = naam => h`<a class="rl-meld" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}" aria-label="${'Meld ' + naam}">${TX().meld}</a>`;
-  function stoelRij(titel, z, rang) {
+  // een vrije Onderbaas-stoel nemen (POST /api/familie/stoel): lid, Rechterhand, account een week oud, nog geen stoel
+  function stoelReden(rang) {
+    const t = TX().fam, d = gd.data, j = d && d.jij;
+    if (!j || !j.familie) return t.stoelEis(rangNaam(rang));
+    if (j.stoel) return t.stoelAl;
+    if (mijnRang() < rang) return t.stoelEis(rangNaam(rang));
+    const vanaf = j.stoelVanaf || (d.account && d.account.stoelVanaf) || 0;
+    if (vanaf > OW.nu()) return t.duelAccount(datum(vanaf));
+    return null;
+  }
+  const lidNr = z => (Number.isInteger(z.lid) ? z.lid : ['gratis', 'vip', 'hr'].indexOf(z.lid));
+  function stoelRij(titel, z, rang, onder) {
     const t = TX().fam;
     if (!z) {
+      const reden = onder ? stoelReden(rang) : t.stoelEis(rangNaam(rang));
       return h`<li class="fam-stoel fam-stoel--vrij"><span class="fam-stoel__beeld">${ico('slot-open')}</span>
-        <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${t.vrij}</b><span class="kleur-3">${mijnRang() >= rang ? t.stoelNogNiet : t.stoelEis(rangNaam(rang))}</span></span></li>`;
+        <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${t.vrij}</b>${reden ? h`<span class="kleur-3">${reden}</span>` : ''}</span>
+        ${onder && !reden ? h`<button type="button" class="knop knop--klein knop--hoofd" data-actie="fam-stoel"${stoelBezig ? OW.ruw(' aria-busy="true"') : ''}>${t.stoelNeem}</button>` : ''}</li>`;
     }
+    const ln = z.computer ? 0 : lidNr(z);
     const beschermd = z.beschermdTot && z.beschermdTot > OW.nu();
     return h`<li class="fam-stoel">
       ${z.computer ? h`<span class="fam-stoel__beeld fam-stoel__beeld--computer">${ico('gleufhoed')}</span>`
         : h`<canvas class="fam-stoel__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${z.naam}"></canvas>`}
-      <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${z.naam}</b>
+      <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><span class="fam-stoel__naam"><b>${z.naam}</b>${ln > 0 ? h`<span class="chip chip--klein ${ln === 2 ? 'chip--hr' : 'chip--vip'} rl-rij__lid">${TX().lidNamen[ln]}</span>` : ''}</span>
         ${beschermd ? h`<span class="kleur-3">${t.beschermd} ${OW.tot(z.beschermdTot)}</span>` : ''}</span>
       ${z.computer ? h`<span class="chip chip--klein">${t.computer}</span>` : z.naam === mijnNaam() ? '' : meld(z.naam)}
     </li>`;
@@ -373,7 +413,7 @@
     if (!f) return '';
     const o = f.onderbazen || [];
     return h`<div class="sectie__kop"><h2 class="kaart__titel">${t.stoelen}</h2></div>
-      <ul class="fam-stoelen" role="list">${stoelRij(t.baas, f.baas, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[0] || null, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[1] || null, d.regels.stoelRang)}</ul>`;
+      <ul class="fam-stoelen" role="list">${stoelRij(t.baas, f.baas, d.regels.stoelRang)}${stoelRij(t.onderbaas, o[0] || null, d.regels.stoelRang, true)}${o[0] ? stoelRij(t.onderbaas, o[1] || null, d.regels.stoelRang, true) : stoelRij(t.onderbaas, null, d.regels.stoelRang, false)}</ul>`;
   }
   function kasHtml() {
     const t = TX().fam, d = gd.data;
@@ -477,7 +517,7 @@
       OW.morph(root, geraamte().html);
       const klaar = () => !!(TX() && FAM());
       const sleutelData = () => [klaar(), gd.t, !!gd.data];
-      p.vak('fam-kop', () => sleutelData().concat(mijnRang()), () => (klaar() ? kopHtml() : ''));
+      p.vak('fam-kop', () => sleutelData().concat(mijnRang(), JSON.stringify(OW.aanzien.mijn())), () => (klaar() ? kopHtml() : ''));
       p.vak('fam-fout', () => [!!gd.fout && !gd.data, klaar()], () => (gd.fout && !gd.data && klaar() ? foutHtml() : ''));
       // zonder familie staat de keuze bovenaan, met familie onderaan (alleen de volgorde wisselt, in css)
       const raster = root.querySelector('.fam-raster');
@@ -495,7 +535,7 @@
       }, () => (klaar() ? periodeHtml() : ''));
       p.vak('fam-slag', () => sleutelData().concat(mijnRang(), gd.data ? OW.nu() >= gd.data.periode.oorlogVan : false, slagSpel.bezig, slagSpel.n),
         () => (klaar() ? slagHtml() : ''));
-      p.vak('fam-stoelen', () => sleutelData(), () => {
+      p.vak('fam-stoelen', () => sleutelData().concat(stoelBezig, mijnRang()), () => {
         if (!klaar()) return '';
         portrettenStraks(root);
         return stoelenHtml();
@@ -526,7 +566,15 @@
   OW.actie('fam-duel', () => speelSlag('duel'));
   async function kies(id) {
     const t = TX().fam;
-    const a = await OW.api.post('/api/familie/kies', { familie: id });
+    let a;
+    try { a = await OW.api.post('/api/familie/kies', { familie: id }); } catch (e) {
+      // 409 eisen: de server stuurt de eisen mee; de kaart toont ze meteen (de melding met de zin komt van kern/actie.js)
+      if (e && e.code === 'eisen') {
+        const f = fam(id), ei = (e.lijf && e.lijf.eisen) || (e.extra && e.extra.eisen);
+        if (f && Array.isArray(ei)) { f.eisen = ei; gd.t = OW.nu(); OW.na(false); }
+      }
+      throw e;
+    }
     await haal().catch(() => {});
     const f = fam(id);
     if (a && !a.al) OW.meld({ soort: 'winst', titel: t.welkom(f ? f.naam : ''), ico: 'familie' });
@@ -547,6 +595,22 @@
     await kies(id);
   });
   OW.actie('fam-kies-ja', arg => kies(String(arg || '')));
+  // een vrije Onderbaas-stoel: de server kent onder1 en onder2; de lijst zegt niet welke vrij is, dus bij "bezet" de andere
+  let stoelBezig = false;
+  OW.actie('fam-stoel', async () => {
+    if (stoelBezig) return;
+    stoelBezig = true; OW.na(false);
+    try {
+      try { await OW.api.post('/api/familie/stoel', { stoel: 'onder1' }); } catch (e) {
+        if (!(e && e.code === 'bezet')) throw e;
+        await OW.api.post('/api/familie/stoel', { stoel: 'onder2' });
+      }
+      OW.meld({ soort: 'winst', titel: TX().fam.stoelGenomen, ico: 'kroon' });
+    } finally {
+      stoelBezig = false;
+      await haal().catch(() => {});
+    }
+  });
   OW.actie('fam-weg', (arg, el) => {
     const t = TX().fam, f = fam(lidVan());
     if (!f) return;

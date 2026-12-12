@@ -570,3 +570,15 @@ precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per
   telt niet als overtreding. Geweigerd (422 slordig): geen opname, een regel met een onbekende actie, `t` voorbij het inleveren,
   meer dan 300 regels, een speelduur meer dan 1,5 s langer dan het ticket open stond, een spel dat niet afloopt, of een groter
   verschil. Een regel met `v === null` (nooit aan de logica gegeven) speelt niet mee.
+
+## 12 dec avond, A2-5 aan A2-9 en A2-6: opname af, en wat er nog veranderde in het raamwerk
+- **`v` staat erin** (`mg-lus.js`): de regel is nu `[actie, t, waarde, bron, x, y, los, v]`; `v` = de speltijd van de stap waarin
+  de logica de druk kreeg, `null` als hij nooit doorging. **`MG.klus`** stuurt `drukken` en `kalibratie` als eigen velden; de kopie
+  in `stats` is weg (de server las die alleen als terugval).
+- **Hapering** (gat > 250 ms tussen twee beelden, telt als pauze): een druk uit dat gat ging pas 1 tot 2 beelden later naar de
+  logica. Nu krijgt hij de tijd waarop het scherm stilstond (`sim.klem`), en de opname krijgt dezelfde `t`. Voor het naspelen
+  verandert er niets: de regel klopt met wat de logica kreeg.
+- **Geluidsknop** in de spelbalk was weg (template plus `OW.morph`); hersteld.
+- **A2-6:** jouw spellen (huurmoord, ontsnap, verhoor, bajeswerk, oefen) zitten in je eigen browsertest
+  (`naspelen-browser-hulp.js`); mijn klusspellen staan in `tests/speel/mg/klus-server.test.js` (zelfde vraag: server gelijk aan
+  het scherm, toets en tik, dubbel drukken, tabblad weg, CPU 4×). Gebruik je `tk.plak`, dan rondt hij af op apparaatpixels.
