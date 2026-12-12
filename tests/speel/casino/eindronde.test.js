@@ -59,7 +59,7 @@ test('18+: lobby, elk spel één ronde, een grens en een pauze', async () => {
       assert.equal(saldoNa - saldoVoor, r.uit - r.inzet, `${id}: saldo klopt met de uitslag`);
       // de vaste regel en Zo werkt het met dezelfde opbouw
       assert.match(await page.textContent('.cspel__regel'), /Spelgeld · 18\+/);
-      const uitleg = await page.evaluate(i => { const v = OW.casino.schil.uitleg(document.querySelector('[data-cs="meer"]')); const t = v.el.textContent; v.sluit(); return t; }, id);
+      const uitleg = await page.evaluate(i => { const st = OW.casino.schil.huidig(); const v = OW.casino.schil.uitleg(i, document.querySelector('[data-cs="meer"]'), st.spel && st.spel.uitleg); const t = v.el.textContent; v.sluit(); return t; }, id);
       for (const z of ['Kansen', 'Toetsen', 'Spatie', 'openovergokken.nl', 'Spelgeld · 18+']) assert.ok(uitleg.includes(z), `${id}: Zo werkt het mist ${z}`);
       if (id !== 'rad') assert.ok(uitleg.includes('Terugbetaling'), `${id}: Terugbetaling`);
     }

@@ -247,7 +247,6 @@
           el.teller.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 180, easing: 'ease-out' });
         }
         laatsteTekst = t;
-        el.hv.style.setProperty('--hv-span', String(Math.min(1, Math.log(x / 100) / Math.log(20)).toFixed(3)));
         if (fase === 'vlucht') el.geld.textContent = geld(Math.floor(inzet * x / 100));
         el.tellerKlas = x >= 1000 ? 'heet' : x >= 500 ? 'warm' : x >= 200 ? 'goud' : '';
         if (el.teller.getAttribute('data-k') !== el.tellerKlas) el.teller.setAttribute('data-k', el.tellerKlas);
@@ -442,7 +441,7 @@
       fase = 'start';
       knal = null; xVast = null; knalT = null; uitT = null; rookSpoor.length = 0; tikIdx = 0; laatsteTik = 0; laatsteTekst = '';
       t0 = 0;
-      el.teller.textContent = '1,00×'; el.teller.removeAttribute('data-k'); el.hv.style.setProperty('--hv-span', '0');
+      el.teller.textContent = '1,00×'; el.teller.removeAttribute('data-k');
       zetOnder(`Automatisch uitstappen bij ${maal(doel)}`);
       schil.melding('');
       schil.toonSaldo(schil.saldo() - inzet);

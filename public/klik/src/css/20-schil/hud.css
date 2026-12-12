@@ -2,7 +2,9 @@
    68 px met het doel erin. Alleen tekstknopen en attributen veranderen (ui/schil.js); cijfers die lopen hebben tabelcijfers. */
 @layer schil{
 .hud{position:sticky;inset-block-start:0;z-index:var(--stapel-balk);background:var(--bg-diep);border-block-end:1px solid var(--lijn);
-  padding-block-start:env(safe-area-inset-top,0px)}
+  padding-block-start:env(safe-area-inset-top,0px);container:hud/inline-size}
+/* De HUD is zo breed als het scherm. Tussenmaten die geen breekpunt van het spel zijn (400, 600, 1280, 1600 px) zijn
+   containerqueries op de HUD zelf; de breekpunten 640/1024/1440 blijven @media (tests/eenheid/css.test.js). */
 /* vanaf drie sterren een dunne rode streep boven de HUD */
 .hud::before{content:"";position:absolute;inset:0 0 auto 0;block-size:3px;background:var(--gezocht);opacity:0;transition:opacity var(--d-snel) linear}
 .hud--heet::before{opacity:1}
@@ -57,7 +59,7 @@
 .hud__doel{display:none}
 
 /* smalle telefoons (360 tot 399): alles op één rij zonder dat iets over elkaar loopt; de meter zegt hoe vol je tank is */
-@media (width < 400px){
+@container hud (width < 400px){
   .hud__rij{gap:2px;padding:0 2px 0 6px}
   .hud__portret{margin-inline-end:2px}
   .hud__vak{gap:4px;padding:0 4px}
@@ -68,10 +70,10 @@
   .hud__geld .hud__waarde>small,.hud__geld b{overflow:hidden;text-overflow:ellipsis}
 }
 /* tablet: de drie vakken delen de ruimte, in plaats van één groot geldvak en de rest tegen de rand */
-@media (600px <= width < 1024px){
+@media (width < 1024px){@container hud (width >= 600px){
   .hud__rij{gap:var(--s-2);padding:0 var(--s-3) 0 var(--s-4)}
   .hud__geld,.hud__energie,.hud__gezocht{flex:1 1 0}
-}
+}}
 @media (width >= 1024px){
   .hud__rij{block-size:68px;gap:var(--s-2);padding:0 var(--s-6) 0 var(--s-8)}
   .hud__portret{inline-size:48px;block-size:48px}
@@ -91,18 +93,18 @@
   .hud__vak{flex:none}
 }
 /* kleine computer (1024 tot 1279): het doel krijgt een eigen regel onder de vakken, het woord bij de sterren valt weg */
-@media (1024px <= width < 1280px){
+@media (width >= 1024px){@container hud (width < 1280px){
   .hud__rij{flex-wrap:wrap;block-size:auto;row-gap:var(--s-2);padding-block:var(--s-2)}
   .hud__doel{order:9;flex:1 1 100%;margin-inline-start:0}
   .hud__energie .meter{inline-size:72px}
-  .hud__gezocht [data-s="gezocht-woord"]{display:none!important}
-}
-@media (1280px <= width < 1440px){
+  .hud__gezocht [data-s="gezocht-woord"]{display:none}
+}}
+@media (width < 1440px){@container hud (width >= 1280px){
   .hud__energie .meter{inline-size:72px}
   .hud__rang{max-inline-size:120px}
-}
+}}
 /* het doel past in één regel: tot 1600 px alleen de opdracht zelf; de toelichting staat in de title en op de pagina */
-@media (1280px <= width < 1600px){
+@container hud (1280px <= width < 1600px){
   .hud__doel .doelstrook__regel>span{display:none}
 }
 /* lage schermen (liggende telefoon, 200% zoom): de HUD scrolt mee, alleen de tabbalk blijft staan */

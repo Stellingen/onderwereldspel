@@ -23,6 +23,7 @@
   const OW = w.OW;
   const C = OW.casino = OW.casino || {};
   const STAP = 1000 / 120;
+  let meetCtx = null;
 
   const aanraak = () => !!(w.matchMedia && w.matchMedia('(pointer: coarse)').matches);
 
@@ -74,7 +75,8 @@
       const sleutel = tekst + '|' + stijl.font + '|' + stijl.kleur;
       let l = labels.get(sleutel);
       if (l) { labels.delete(sleutel); labels.set(sleutel, l); return l; }
-      const meet = b.doek(1, 1).ctx;
+      if (!meetCtx) meetCtx = nieuwDoek(1, 1).getContext('2d');      // één meetdoek, niet per label een nieuw
+      const meet = meetCtx;
       meet.font = stijl.font;
       const br = Math.ceil(meet.measureText(tekst).width) + 4, ho = stijl.hoog || 20;
       const d = b.doek(br, ho);

@@ -44,7 +44,8 @@ test('lobby naar roulette: bruikbaar binnen 300 ms bij 4× vertraagde processor,
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino', cpu: 4 });
   try {
     await H.wachtLobby(page);
-    // de module van Jouw spellen laadt in rust vooraf
+    // warm: de module staat al in de cache (Jouw spellen laadt in rust vooraf; roulette staat daar niet altijd in, dus hier zelf)
+    await page.evaluate(() => OW.casino.laad('roulette'));
     await page.waitForFunction(() => OW.casino.schil && OW.casino.schil.spellen.has('roulette'), null, { timeout: 15000 });
     await page.waitForTimeout(300);
     const metingen = [];
@@ -60,7 +61,7 @@ test('lobby naar roulette: bruikbaar binnen 300 ms bij 4× vertraagde processor,
         };
         requestAnimationFrame(kijk);
       });
-      await page.tap('.jouw a[data-spel="roulette"]');
+      await page.tap('.lobby__raster a[data-spel="roulette"]');
       await page.waitForFunction(() => window.__t1 > 0, null, { timeout: 5000 });
       metingen.push(await page.evaluate(() => Math.round(window.__t1 - window.__t0)));
       assert.equal(await page.locator('text=Laden').count(), 0, 'geen laadscherm');

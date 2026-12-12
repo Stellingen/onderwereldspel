@@ -259,6 +259,13 @@ test('vervalste invoer: score, tellingen of tijden die niet uit de invoer komen 
   const x = await post('/api/autos/stelen/einde', ander, Object.assign({ ticket: s.ticket }, speel(s, perfect('tik'))));
   assert.deepEqual([x.status, x.json.code], [404, 'geen_ticket']);
   for (const t of ['abc', -1, 0, '1e3', 1.5, null]) assert.equal((await post('/api/autos/stelen/einde', id, { ticket: t })).status, 400, String(t));
+  // een veld dat de route niet kent (een tijd, een kans, een ander account): 400, er gebeurt niets
+  for (const [pad, extra] of [['/api/autos/stelen/einde', { kans: 0.95 }], ['/api/autos/stelen/start', { aanpak: 'tank', account: ander }],
+    ['/api/autos/stelen/stop', { keuze: 'overslaan', nu: 0 }], ['/api/autos/stelen', { s: 1 }]]) {
+    const r = await post(pad, id, Object.assign({ ticket: s.ticket }, extra));
+    assert.deepEqual([r.status, r.json.code], [400, 'onbekend_veld'], pad);
+  }
+  assert.equal((await vraag('/api/autos', { id })).json.poging.ticket, s.ticket, 'het ticket staat nog open');
 });
 
 test('te snel en te laat: de overslaan-uitkomst; te snel onder de halve minDuur ook een signaal tempo', async () => {

@@ -34,7 +34,8 @@ test('een eigen beeld per spel, klein genoeg, en Jouw spellen boven de vouw', as
     assert.ok(strook.y + strook.height <= 844 - 64, 'Jouw spellen staat boven de tabbalk zonder scrollen');
     assert.match(await page.textContent('.lobby__sfeer'), /Spelgeld · 18\+ · Je kunt hier geen echt geld inzetten, winnen of opnemen\./);
     assert.ok(await page.locator('.tegel').count() >= 11, 'alle spellen staan erin');
-    assert.match(await page.textContent('.tegel[data-k="roulette"]'), /97% terug/);
+    assert.match(await page.textContent('.tegel[data-k="roulette"]'), /97,3% terug/);
+    assert.equal(await page.locator('.tegel [aria-disabled="true"]').count(), 0, 'alle twaalf speelbaar, geen Binnenkort');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
@@ -87,7 +88,7 @@ test('eerste bezoek: uitleg met twee knoppen, daarna de lobby', async () => {
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390 });
   try {
     await page.waitForSelector('[data-lobby-bevestig]');
-    const tekst = await page.textContent('.ingang');
+    const tekst = await page.textContent('.vg-ingang');   // het scherm komt nu uit grenzen.js (M4-05)
     assert.match(tekst, /Het casino is voor 18 jaar en ouder\. Je speelt met spelgeld\./);
     assert.match(tekst, /Liever niet/);
     await page.tap('[data-lobby-bevestig]');

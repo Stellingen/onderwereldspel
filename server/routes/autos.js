@@ -34,6 +34,7 @@
 // - Welke auto: een van de twee hoogste klassen die op je rang open zijn. De staat wordt zo getrokken dat de waarde
 //   (basis × klasse-index van de markt × staat) rond DOEL_W × W(r) / 0,70 ligt: bij de heler levert een poging gemiddeld
 //   DOEL_W × W(r) op. Rijden geeft +1% waarde per level (01 §4.3). Nooit meer dan de klasse nieuw waard is.
+// Elke POST neemt alleen zijn eigen velden aan (lib/velden.js: een onbekend veld is 400 `onbekend_veld`).
 // Alles loopt door lib/opdracht.js: zelfde sleutel = zelfde antwoord, één boeking; een einde of stop voor een poging die al
 // dicht is, geeft de bewaarde uitslag terug.
 
@@ -56,6 +57,7 @@ const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
 const lid = require('../lib/lid');
 const signalen = require('../lib/signalen');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -502,6 +504,7 @@ function autos(app, ctx) {
   app.post('/api/autos/stelen/start', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['aanpak', 'ruim']);
     const uit = await voer(id, b, 'autos/stelen/start', { aanpak: b.aanpak, ruim: b.ruim === true }, o => start(o, b, worp, false));
     stuur(res, uit.antwoord);
   }));
@@ -510,18 +513,21 @@ function autos(app, ctx) {
     const b = req.body || {};
     const verzoek = { ticket: b.ticket, s: b.s, duur_ms: b.duur_ms, treffers: b.treffers, missers: b.missers,
       fouten: b.fouten, precies: b.precies, invoer: b.invoer };
+    VELDEN.eis(b, Object.keys(verzoek).concat('stats'));      // stats van de minigame mag mee; de server gebruikt hem niet
     const uit = await voer(id, b, 'autos/stelen/einde', verzoek, o => einde(o, b, worp));
     stuur(res, uit.antwoord);
   }));
   app.post('/api/autos/stelen/stop', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['ticket', 'keuze']);
     const uit = await voer(id, b, 'autos/stelen/stop', { ticket: b.ticket, keuze: b.keuze }, o => stop(o, b, worp));
     stuur(res, uit.antwoord);
   }));
   app.post('/api/autos/stelen', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['aanpak']);
     const uit = await voer(id, b, 'autos/stelen', { aanpak: b.aanpak == null ? null : b.aanpak }, o => start(o, b, worp, true));
     stuur(res, uit.antwoord);
   }));

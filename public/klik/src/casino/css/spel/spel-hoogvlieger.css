@@ -1,7 +1,7 @@
 /* Hoogvlieger (M4-S, ontwerp 07 v2 §2.4). Laag spellen. */
 @layer spellen{
 /* beeld: lucht, stad en vliegtuig zijn beeld */
-.hv{--hv-span:0;position:relative;flex:1;display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-2) 0 0;
+.hv{position:relative;flex:1;display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-2) 0 0;
   background:linear-gradient(180deg,#0A0E1E,#05070F);user-select:none;-webkit-user-select:none;min-block-size:0}
 .hv__strook{list-style:none;margin:0;padding:0 var(--s-4);display:flex;gap:4px;block-size:28px;align-items:center;overflow:hidden;
   mask-image:linear-gradient(90deg,#000 80%,transparent)}
@@ -51,7 +51,8 @@
 .hv-blad__kans{margin:0;font-size:var(--t-s);color:var(--c-tekst-2,#B8AFA0)}
 @media (min-width:1024px){
   .hv{padding:var(--s-4) var(--s-6) 0}
-  .hv__lucht{inline-size:100%;max-inline-size:1000px;max-block-size:600px;margin-inline:auto;border:1px solid rgb(246 210 122 / .22);border-radius:var(--r-l);box-shadow:8px 10px 0 rgb(0 0 0 / .4)}
+  .hv__lucht{inline-size:100%;max-inline-size:1000px;max-block-size:600px;margin-inline:auto;border:0;border-radius:var(--r-l);
+    box-shadow:0 0 0 3px #141831,0 0 0 5px rgb(246 210 122 / .45),8px 10px 0 5px rgb(0 0 0 / .4)}
   .hv{justify-content:center}
   .hv__strook{inline-size:100%;max-inline-size:1000px;margin-inline:auto;padding:0}
   .hv__getal{font-size:72px}

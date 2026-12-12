@@ -131,6 +131,10 @@ async function post(pad, { id, lijf, csrf = true } = {}) {
   try { json = t ? JSON.parse(t) : null; } catch (e) { /* html */ }
   return { status: r.status, json, tekst: t.slice(0, 300) };
 }
+// verzoeken in stukjes van n tegelijk (de controles per route hangen niet van elkaar af)
+async function inStukken(lijst, n, fn) {
+  for (let i = 0; i < lijst.length; i += n) await Promise.all(lijst.slice(i, i + n).map(fn));
+}
 const boekingen = async id => Number((await db.q('SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ?', [id]))[0].n);
 const saldi = async id => (await db.q('SELECT bank, zwart, kluis, xp FROM tegoed WHERE account_id = ?', [id]))[0];
 
@@ -190,12 +194,12 @@ test('statisch: alleen lib/boek.js schrijft saldi en grootboekregels (de rest ga
 test('zonder sessie 401, zonder CSRF-kop 403, voor elke schrijfroute', { timeout: 180000 }, async () => {
   const a = await account();
   const fouten = [];
-  for (const r of SPEL) {
+  await inStukken(SPEL, 8, async r => {
     const z = await post(r.pad, { lijf: { opdracht: ulid() } });
     if (z.status !== 401) fouten.push(`${r.pad} zonder sessie: ${z.status} ${z.tekst}`);
     const c = await post(r.pad, { id: a.id, lijf: { opdracht: ulid() }, csrf: false });
     if (c.status !== 403 || !c.json || c.json.code !== 'csrf') fouten.push(`${r.pad} zonder CSRF: ${c.status} ${c.tekst}`);
-  }
+  });
   for (const r of ALLE.filter(x => BEHEER.test(x.pad))) {
     const z = await post(r.pad, { lijf: {} });
     if (z.status !== 401 && z.status !== 403) fouten.push(`${r.pad} (beheer) zonder sessie: ${z.status}`);
@@ -216,12 +220,12 @@ test('zonder sessie 401, zonder CSRF-kop 403, voor elke schrijfroute', { timeout
 test('een onbekend veld in het lijf geeft 400 (behalve bij de bouwers die nog werken: todo)', { timeout: 180000 }, async t => {
   const a = await account();
   const fouten = [], open = [];
-  for (const r of SPEL) {
-    if (ZONDER_LIJF.has(r.pad)) continue;
+  await inStukken(SPEL.filter(r => !ZONDER_LIJF.has(r.pad)), 8, async r => {
     const x = await post(r.pad, { id: a.id, lijf: Object.assign({}, LIJF[r.pad] || VOORBEELD[r.pad] || {}, { opdracht: ulid(), xyz_onbekend: 1 }) });
-    if (x.status === 400) continue;
+    if (x.status === 400) return;
     (LOPEND[r.bestand] ? open : fouten).push(`${r.pad}: ${x.status} ${x.tekst}`);
-  }
+  });
+  fouten.sort(); open.sort();
   if (open.length) t.todo(`nog open bij de lopende bouwers: ${open.join(' | ')}`);
   assert.deepEqual(fouten, []);
 });
@@ -262,13 +266,12 @@ test('een ander account is niet te raken: zijn ticket, id of naam in het lijf ve
   const voorB = { n: await boekingen(b.id), s: await saldi(b.id) };
   // id- en ticketvelden die routes kennen, plus een account en een naam (een onbekend veld geeft toch al 400)
   const vreemd = { ticket: k.json.ticket, id: Number(baan.id), account: b.id, naam: b.naam };
-  for (const r of SPEL) {
-    if (ZONDER_LIJF.has(r.pad)) continue;
-    // elk vreemd veld apart (een onbekend veld moet al 400 geven; een bekend veld mag niet bij B uitkomen)
+  // elk vreemd veld apart (een onbekend veld moet al 400 geven; een bekend veld mag niet bij B uitkomen); routes naast elkaar
+  await inStukken(SPEL.filter(r => !ZONDER_LIJF.has(r.pad)), 6, async r => {
     for (const [veld, waarde] of Object.entries(vreemd)) {
       await post(r.pad, { id: a.id, lijf: Object.assign({}, LIJF[r.pad] || VOORBEELD[r.pad] || {}, { [veld]: waarde }, /\/stop$/.test(r.pad) && veld === 'ticket' ? { keuze: 'opgeven' } : {}, { opdracht: ulid() }) });
     }
-  }
+  });
   assert.equal(await boekingen(b.id), voorB.n, 'B kreeg boekingen door verzoeken van A');
   assert.deepEqual(await saldi(b.id), voorB.s);
   const t = (await db.q('SELECT status FROM klus_ticket WHERE id = ?', [k.json.ticket]))[0];

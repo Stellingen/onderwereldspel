@@ -214,8 +214,9 @@ test('dezelfde opdracht twee keer: één poging; niets via een ander account', a
   assert.equal(h.status, 404);
   klok += 6 * MIN;
   worpen.push(0.01, 0.0, 0.5);
-  await stelen(a, { naar: b, account: b, voor: b });
+  const v = await stelen(a, { naar: b, account: b, voor: b });
+  assert.deepEqual([v.status, v.json.code], [400, 'onbekend_veld'], 'een veld dat de route niet kent: 400 (lib/velden.js)');
   assert.equal((await autosVan(b)).length, 0);
-  assert.equal((await autosVan(a)).length, 2);
+  assert.equal((await autosVan(a)).length, 1);
   assert.equal(Number((await db.q('SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ? AND soort <> ?', [b, 'start']))[0].n), 0);
 });
