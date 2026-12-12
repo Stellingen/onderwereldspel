@@ -487,3 +487,39 @@ In het klikspel is `--hud-h` sinds afwerkronde 2 de echte hoogte van de HUD (tel
 117 px). `mg/mg-stijl.js` gebruikt hem als hoogte van `.mg-balk` en bovenkant van `.mg-scherm`; `02-tokens.css` zet daarom in
 `.mg-overlay` `--hud-h: var(--hud-rij)` (60 px), zodat er niets verandert. Netter: in `mg-stijl.js` zelf `var(--hud-rij)` gebruiken;
 dan kan die regel in de tokens weg.
+
+## 12 dec avond, A2-5 (afwerkronde 2, klusspellen en raamwerk): wijzigingen aan het raamwerk
+Eigenaar deze ronde van `public/klik/src/mg/mg-*.js` en de achttien klusspellen. Alles hieronder is erbij; niets verdwijnt of
+heet anders. **A2-6:** je hoeft niets te doen; wat je kunt gebruiken staat erbij.
+- **`tk.plak(laag, sx, sy, sb, sh, dx, dy[, db, dh])`** (en `doek.plak`): het voorstel van A2-6. Spel-eenheden erin, randen
+  afgerond op de pixels van laag en doek; op gelijke schaal een kopie zonder herbemonstering. `laag` mag ook de naam zijn van
+  een laag die al bestaat. Alleen in `beeld()`. safe en route gebruiken hem; je eigen `plak` mag blijven of overstappen.
+- **Escape en P in de pauze** gaan verder (zoals de knop Verder; 1 s aftellen). Uit de speeltest op desktop.
+- **`def.uitlegVoor(opties, st)` → `{titel?, tekst, toetsen}` of null**: uitleg die van de opties afhangt. Gebruikt voor het
+  duel (`teVerslaan` gezet): titel "Duel", tekst "tegen je eigen Baas". Ik heb in `teken/slag.js` (van A2-6) alleen die
+  registratieregel toegevoegd, op verzoek van de coördinator; de rest van slag is niet aangeraakt.
+- **Eén plek waar elke druk vastligt (voor A2-9, naspelen op de server):** `MG.drukRegel(ev)` in `mg-lus.js`, aangeroepen in
+  `sim.geef` (dus voor elke druk die de logica krijgt, ook in `MG.sim` in Node). Regel: `[actie, t, waarde, bron, x, y, los]`:
+  `t` = `ev.t` (speltijd na de correctie van de bron, op 0,1 ms; het tijdstip waarop de logica oordeelt), `waarde` of null (een
+  tik op het veld; dan kiest de logica uit x en y), `bron` `'k'` toets, `'t'` tik, `'m'` muis, `x`/`y` in spel-eenheden op 0,1
+  (null bij een toets), `los` 1 bij loslaten. Hooguit 300 regels. In de uitslag: `u.drukken`, `u.voorServer.drukken` en
+  `u.voorServer.kalibratie` (`{ruw, toets: {ms, gekalibreerd}, tik: …, muis: …}`; de late kant van het venster is × 1,2 zolang
+  een bron niet gekalibreerd is). Het oude `invoer` (`[actie, t, waarde]`) blijft ongewijzigd, want `routes/autos.js` keurt
+  langere regels af.
+  **Voor A2-9:** `/api/klus/einde` en de andere einde-routes laten met `VELDEN.eis` geen nieuw veld toe; daarom stuurt
+  `MG.klus` de drukken en de kalibratie nu mee binnen `stats` (`stats.drukken`, `stats.kalibratie`). Maak er een eigen veld van
+  zodra de server naspeelt, dan zet ik `MG.klus` om. Let op een gat dat je zult zien: `routes/autos.js` telt een tik met
+  `waarde: null` als de goede keuze; met `x, y` uit de drukken kan de server de echte keuze bepalen (`VELD`/`knopVan` uit de
+  logica).
+- **check**: de nieuwe brief ligt pas op tafel als de ronde begint (in de pauze staat de nagekeken brief met de uitslag, voor
+  de eerste ronde een leeg papier). Eerder stond de nieuwe brief al leesbaar in de pauze met de markering van de vorige, en
+  telde een keuze vlak na het begin als te vroeg (een fout).
+
+## 12 dec avond, A2-1 (straatschermen): wat ik bij de spellen zag
+- `OW.Persoon.vooraf(spel)` (sprites van je personage klaarzetten) kost op deze machine 60 tot 100 ms en liep in de tik waarmee je
+  een klus of aanpak kiest; het blad en de keuze verschenen pas daarna. Klussen en Auto's roepen hem nu pas na het tekenen aan
+  (`requestAnimationFrame` + `setTimeout 0`). Wie hem elders in een tik aanroept: doe hetzelfde, of maak `vooraf` zelf lui.
+- Het openen van een blad (`OW.venster`, `showModal`) kost hier 100 tot 150 ms stijlberekening; dat is `ui/venster.js` (integrator),
+  geen spel.
+- De spellen zelf heb ik in deze ronde niet doorgespeeld (alleen Snel zonder spel en Overslaan); de punten uit
+  `speeltest-desktop.md` over Route ("Dat ging mis, 0 van 100" naast "Gelukt") en Escape in de pauze staan daar.

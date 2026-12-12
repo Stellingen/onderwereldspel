@@ -37,6 +37,26 @@
   w.addEventListener('offline', () => OW.offline(true));
   w.addEventListener('online', () => OW.offline(false));
 
+  // Een bundel die niet meer bestaat (404 na een uitrol, of in ontwikkeling na opnieuw bundelen): een pagina die later een
+  // stuk laadt (minigames, casino) vraagt dan een naam die de server niet meer kent. Nooit stil blijven hangen: de balk
+  // zegt dat er een nieuwe versie is, met een knop om te herladen (de stand gaat bij het verlaten mee naar de server).
+  const NIEUW = 'Er is een nieuwe versie van het spel. Herlaad de pagina om verder te spelen.';
+  OW.bundelWeg = function (url) {
+    if (OW.bundelWeg.gemeld) return;
+    OW.bundelWeg.gemeld = String(url || '');
+    if (!offlineAan) OW.balk(NIEUW, { tekst: 'Herladen', actie: 'herlaad' });
+  };
+  OW.actie('herlaad', () => { location.reload(); });
+  w.addEventListener('error', e => {
+    const el = e.target;
+    if (!el || el === w || !el.tagName) return;
+    const url = el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' ? el.href : '';
+    if (!/\/b\/[a-z0-9-]+\.[0-9a-f]{10}\.(js|css)(\?|$)/.test(url)) return;
+    // alleen als de server de bundel echt niet kent (niet bij een korte storing in de verbinding)
+    fetch(url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
+      .then(r => { if (r.status === 404) OW.bundelWeg(url); }, () => {});
+  }, true);
+
   function tabbladen() {
     if (typeof w.BroadcastChannel !== 'function') return;
     const id = OW.ulid();

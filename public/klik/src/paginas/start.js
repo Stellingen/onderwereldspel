@@ -209,7 +209,7 @@
   }
   function nuSleutel() {
     const s = nuStaat();
-    if (s.soort === 'klus') return ['klus', s.d.k.id, s.d.kans, s.eerste, OW.klussen.metSpel(s.d.k), OW.klussen.lokaal.mg];
+    if (s.soort === 'klus') return ['klus', s.d.k.id, s.d.kans, s.eerste, OW.klussen.metSpel(s.d.k), OW.klussen.lokaal.mg, OW.klussen.buit ? OW.klussen.buit(s.d.k) : ''];
     return [s.soort, s.tot || 0, intussen().map(x => x.id).join(',')];
   }
 
@@ -244,7 +244,7 @@
         <div class="klus-mini">
           <span class="rij__icoon">${ico(OW.klussen.icoon(k))}</span>
           <div class="klus-mini__tekst"><b>${k.naam}</b>
-            <div class="feiten"><span class="${OW.klussen.kansKlasse(s.d.kans)}">${ico('kans')}${t.kans(s.d.kans)}</span><span>${ico('zak')}${t.bereik(geld(k.lo, 'gewoon'), geld(k.hi, 'gewoon'))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span></div>
+            <div class="feiten"><span class="${OW.klussen.kansKlasse(s.d.kans)}">${ico('kans')}${t.kans(s.d.kans)}</span><span>${ico('zak')}${OW.klussen.buit ? OW.klussen.buit(k) : t.bereik(geld(k.lo, 'gewoon'), geld(k.hi, 'gewoon'))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span></div>
           </div>
         </div>
         <div class="knoppen knoppen--vol"><button type="button" class="knop knop--hoofd knop--groot" data-actie="start-klus" data-arg="${k.id}"${meteen ? OW.ruw(' data-meteen') : ''}>${meteen ? t.knopEerste : t.knopKlus}</button>${s.eerste ? '' : h`<a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a>`}</div>`;
@@ -278,8 +278,10 @@
     if (i.zh) return t.ziekenhuis;
     const sterren = bron().sterren || 0;
     const eerste = sterren >= 3 ? t.heet : sterren > 0 ? t.gezocht : t.rustig;
-    const goedkoop = OW.klussen.goedkoopsteEnergie(i);
-    const n = goedkoop ? Math.floor(i.energie.e / goedkoop) : 0;
+    // reken met de klus die we aanraden (die doet de speler echt), niet met de goedkoopste van rang 0
+    const raad = (OW.klussen.isEerste(i) && OW.klussen.eersteKlus && OW.klussen.eersteKlus(i)) || OW.klussen.beste(i);
+    const kost = raad ? raad.k.en : OW.klussen.goedkoopsteEnergie(i);
+    const n = kost ? Math.floor(i.energie.e / kost) : 0;
     return eerste + ' ' + t.energie(n > 10 ? Math.floor(n / 5) * 5 : n);
   }
 
@@ -397,10 +399,13 @@
       p.vak('start-loopt', () => { const l = lopend(); return [rangStand().rang >= 1, l.map(x => x.k.id + ':' + x.tot).join(',')]; }, looptHtml);
       p.vak('start-rang', () => { const r = rangStand(); return [r.rang, r.stap, r.xp]; }, rangHtml);
       const t = tegoed;
-      p.tekst('start-totaal', () => geld((+t().zwart || 0) + (+t().kluis || 0) + (+t().bank || 0)));
-      p.tekst('start-zwart', () => geld(+t().zwart || 0));
-      p.tekst('start-kluis', () => geld(+t().kluis || 0));
-      p.tekst('start-bank', () => geld(+t().bank || 0));
+      // vanaf € 1 mln verkort ("€ 5,37 mld"), met het volle bedrag in de title en voor de schermlezer: zo past elk bedrag
+      // tot € 999.999.999.999 in zijn vak, ook op 1024 px in twee kolommen
+      const bedrag = (naam, f) => p.vak(naam, f, () => OW.ruw(OW.geld.html(f(), { soort: 'bezit', ruimte: 'krap' })));
+      bedrag('start-totaal', () => (+t().zwart || 0) + (+t().kluis || 0) + (+t().bank || 0));
+      bedrag('start-zwart', () => +t().zwart || 0);
+      bedrag('start-kluis', () => +t().kluis || 0);
+      bedrag('start-bank', () => +t().bank || 0);
 
       // beelden: één keer tekenen, opnieuw alleen als het dagdeel verandert. Pas na het eerste beeld van de pagina: de kleuren
       // van de lucht komen uit getComputedStyle, en dat midden in het opbouwen dwingt een volledige stijlberekening af
@@ -424,6 +429,7 @@
       });
       // een nieuwe speler: het spel van de eerste klus alvast laden, zodat het na de tik meteen begint
       if (OW.klussen.isEerste(OW.klussen.info()) && OW.klussen.laadMg) OW.klussen.laadMg();
+      if (OW.klussen.haalServer) OW.klussen.haalServer();   // kans en buit zoals de server ze rekent, gelijk aan Klussen
     }
   });
 })(globalThis);

@@ -114,8 +114,8 @@
 .fam-blok--alle{order:0}
 .fam-periode{order:1}
 .fam-slagkaart{order:2}
-.fam-raster>.kolom:last-child>:first-child{order:3}
-.fam-raster>.kolom:last-child>:last-child{order:4}
+.fam-stoelkaart{order:3}
+.fam-kas{order:4}
 .fam-raster.is-lid .fam-blok--alle{order:5}
 .fam-alle--lid .fam-kaart__feiten{margin-block-start:0}
 .fam-vast{margin-block-end:var(--s-3)}
@@ -137,12 +137,12 @@
 
 .fam-stand{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .fam-stand__rij{display:grid;grid-template-columns:22px 26px minmax(0,1fr) minmax(48px,26%) 44px;align-items:center;gap:var(--s-2) var(--s-3);
-  block-size:44px;padding-inline:var(--s-2);border-radius:var(--r-s)}
+  min-block-size:44px;padding-block:2px;padding-inline:var(--s-2);border-radius:var(--r-s)}
 .fam-stand__rij+.fam-stand__rij{border-block-start:1px solid var(--lijn)}
 .fam-stand__rij.is-jij{background:var(--tint-messing);border-color:transparent}
 .fam-stand__rij.is-jij+.fam-stand__rij{border-color:transparent}
 .fam-stand__plek{font-weight:var(--g-half);color:var(--tekst-2);text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fam-stand__naam{display:flex;align-items:center;gap:6px;min-inline-size:0;font-weight:var(--g-half);font-size:var(--t-s)}
+.fam-stand__naam{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-inline-size:0;font-weight:var(--g-half);font-size:var(--t-s)}
 .fam-stand__naam .krimp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fam-stand__balk{block-size:6px;border-radius:3px;background:var(--vlak-3);overflow:hidden}
 .fam-stand__balk i{display:block;block-size:100%;inline-size:100%;border-radius:3px;background:var(--deel-jij);transform-origin:left;transform:scaleX(var(--w))}
@@ -202,6 +202,10 @@
 .fam-kaart__sterk{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .fam-kaart__feiten{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-s);color:var(--tekst-2);margin-block-start:auto}
 .fam-kaart__feiten span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.fam-eisen{list-style:none;margin:0;padding:var(--s-2) var(--s-3);display:flex;flex-direction:column;gap:4px;border-radius:var(--r-m);background:var(--vlak-2);font-size:var(--t-s);line-height:var(--l-s)}
+.fam-eisen li{display:flex;gap:6px;align-items:flex-start}
+.fam-eisen .ico{flex:none;margin-block-start:2px;color:var(--tekst-3)}
+.fam-eisen .is-gehaald .ico{color:var(--geld)}
 .fam-kaart .knop{white-space:normal;text-align:center}
 .fam-kaart__mijn{align-self:flex-start;block-size:44px;padding:0 16px}
 
@@ -218,6 +222,9 @@
   .fam-kop__wapens{inset-inline-end:var(--s-10)}
   .fam-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
   .fam-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
+  .fam-raster>.kolom:last-child{align-self:stretch}
+  .fam-periode,.fam-slagkaart,.fam-stoelkaart,.fam-kas{order:0}
+  .fam-raster:not(.is-lid) .fam-periode{position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
   .fam-acties{grid-template-columns:1fr 1fr;gap:var(--s-5)}
 }
 @media (width < 640px){
@@ -306,8 +313,15 @@
 .rl-rij__beeld--wapen{display:grid;place-items:center;background:none;box-shadow:none;border-radius:0}
 .rl-rij__wie{display:flex;flex-direction:column;min-inline-size:0;line-height:1.25}
 .rl-rij__naam{font-weight:var(--g-half);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-rij__naamregel{display:flex;align-items:center;gap:6px;min-inline-size:0}
+.rl-rij__lid{flex:none;block-size:18px;padding:0 6px;font-size:11px}
 .rl-rij__sub{font-size:var(--t-xs);color:var(--tekst-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl-rij__chips{display:flex;gap:4px;align-items:center}
+/* melden: een rustige tekstlink, geen waarschuwingsteken (dat leest alsof de speler verdacht is) */
+.rl-meld{display:inline-flex;align-items:center;min-block-size:var(--raak);padding-inline:6px;font-size:var(--t-xs);color:var(--tekst-3);text-decoration:none;border-radius:var(--r-s)}
+.rl-meld:hover{color:var(--tekst-2);text-decoration:underline}
+.rl-meld:focus-visible{box-shadow:var(--focus)}
+.rl-lijst--buurt .rl-rij__chips{display:none}
 .rl-rij__waarde{font-variant-numeric:tabular-nums;font-weight:var(--g-half);text-align:end;white-space:nowrap;font-size:var(--t-s)}
 .rl-rij--skelet{display:block;padding:8px var(--s-2)}
 .rl-rij--skelet .skelet{display:block;block-size:40px;border-radius:var(--r-s)}
@@ -324,6 +338,8 @@
 .rl-rivalen[open] .rl-rivalen__pijl{transform:rotate(180deg)}
 .rl-rivalen>div{padding:0 var(--s-5) var(--s-4)}
 .rl-lijst--rivalen .rl-rij__beeld{filter:grayscale(.35)}
+/* het paneel zegt al "computer": niet op elke rij herhalen, zodat de namen passen */
+.rl-lijst--rivalen .rl-rij__chips .rl-computer{display:none}
 .rl-lijst--rivalen .is-jij .rl-rij__beeld{filter:none}
 
 /* jouw rij plakt onderin (telefoon); op de computer staat hij in de zijkolom */

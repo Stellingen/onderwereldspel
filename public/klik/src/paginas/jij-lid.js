@@ -101,7 +101,7 @@
   // de Pixelstad ligt stil tot LID.STAD_OPENT (besluit eigenaar 12 dec): tot dan verkoopt de kaart hem niet, er staat
   // alleen onder dat hij later opent voor leden
   const stadOpen = () => { const t = +L().STAD_OPENT; return !t || OW.nu() >= t; };
-  const groepenNu = () => (stadOpen() ? ['tempo', 'gemak', 'plekken', 'grenzen', 'stad'] : ['tempo', 'gemak', 'plekken', 'grenzen']);
+  const groepenNu = () => (stadOpen() ? ['tempo', 'gemak', 'overzicht', 'plekken', 'grenzen', 'stad'] : ['tempo', 'gemak', 'overzicht', 'plekken', 'grenzen']);
   function stadDatum() {
     const d = OW.tijd.delen(+L().STAD_OPENT);
     return d.d + ' ' + TX().maanden[d.m - 1];
@@ -113,7 +113,8 @@
     const kroon = t === 'hr' ? R.stadKlussen.hr - R.stadKlussen.vip : 0;
     return {
       tempo: [K.energie(R.energiePerUur[t], R.basistank[t]), K.wacht(korter > 0.001 ? pct(korter) : ''), K.boost(b.aantal, K.per[b.per] || b.per)],
-      gemak: [K.training(R.trainingPlekken[t], R.trainingWachtrij[t]), K.kluis(R.zwartNaarKluis[t]), K.kas(R.kasVolUur[t])],
+      gemak: [K.training(R.trainingPlekken[t], R.trainingWachtrij[t]), K.baantjes(R.baantjes[t]), K.ruilen(R.dagdoelenRuilen[t]), K.kluis(R.zwartNaarKluis[t]), K.kas(R.kasVolUur[t])],
+      overzicht: [K.koersen(R.koersenDagen[t], R.koersalarm[t]), K.limiet(R.limietorders[t]), K.stromen(R.geldstromenDagen[t], R.geldstromenExport[t])],
       plekken: [K.outfits(R.outfits[t]), K.garage(R.garage[t]), K.deposito(R.depositoPlekken[t])],
       grenzen: [K.casino(casino > 0.001 ? pct(casino) : ''), K.witwas(witwas > 0.001 ? pct(witwas) : '')],
       stad: [K.stadToegang(R.stadPlekken[t], R.stadAchterkamers[t]), K.stadKlussen(R.stadKlussen[t], R.verhaalMissies[t], kroon), K.stadVervoer[t]]
@@ -337,11 +338,12 @@
       // "Code verzilveren" (Profiel en instellingen) of /game/jij/lid#code: meteen naar het veld
       if (st.naarCode || location.hash === '#code') {
         st.naarCode = false;
-        OW.naTekenen(() => {
+        // na het tekenen én na de router (die zet de scroll terug en de focus op de pagina)
+        OW.naTekenen(() => w.requestAnimationFrame(() => {
           const kaart = root.querySelector('#code'), veld = root.querySelector('#lid-code');
           if (kaart) kaart.scrollIntoView({ block: 'center' });
           if (veld) veld.focus({ preventScroll: true });
-        });
+        }));
       }
       p.actie('lid-opnieuw', () => laad());
       p.actie('lid-naar', (t, el, e) => {

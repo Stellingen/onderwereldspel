@@ -139,6 +139,8 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
         n: document.querySelectorAll('.fam-kaart').length,
         dicht: document.querySelector('.fam-kaart[data-k="erven"] .knop').textContent.trim(),
         dichtVanaf: (document.querySelector('.fam-kaart[data-k="erven"]').textContent.match(/Vanaf Luitenant/g) || []).length,
+        eisen: [...document.querySelectorAll('.fam-kaart[data-k="schaduw"] .fam-eisen li')].map(x => x.textContent.replace(/\s+/g, ' ').trim()),
+        eisKnop: document.querySelector('.fam-kaart[data-k="schaduw"] .knop').textContent.trim(),
         open: !!document.querySelector('[data-actie="fam-kies"][data-arg="garde"]'),
         stand: document.querySelectorAll('.fam-stand__rij').length,
         teller: !!document.querySelector('.fam-fase [data-tot]')
@@ -146,6 +148,9 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
       assert.equal(uit.n, 12);
       assert.equal(uit.dicht, 'Vanaf Luitenant');
       assert.equal(uit.dichtVanaf, 1, 'een familie boven je rang zegt "Vanaf Luitenant" één keer');
+      // extra eisen staan op de kaart, met wat je al hebt, en de knop zegt waarom het nog niet kan (geen 403 na een klik)
+      assert.deepEqual(uit.eisen, ['250 klussen afgerond · jij 0']);
+      assert.equal(uit.eisKnop, 'Eerst de eisen hierboven');
       assert.ok(uit.open, 'een familie onder je rang kun je kiezen');
       assert.equal(uit.stand, 12);
       assert.ok(uit.teller, 'afteller naar de oorlog of het einde');

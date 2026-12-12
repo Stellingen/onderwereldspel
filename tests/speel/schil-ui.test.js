@@ -141,6 +141,19 @@ test('HUD op 390 tot 1440 px: niets over elkaar, de opdracht van het doel heel, 
       assert.equal(uit.hudH, uit.hoogte + 'px', `--hud-h op ${breed} px`);
       // computer: één regel van 68 px als de vakken en het doel naast elkaar passen, anders het doel op een eigen regel
       if (breed >= 1366) assert.ok(uit.hoogte <= 70, `één regel op ${breed} px (${uit.hoogte})`);
+      // een rijke speler (speeltest desktop): bedragen in miljarden laten de HUD niet groeien en niets loopt uit zijn vak
+      await page.evaluate(() => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { zwart: 42000000000, kluis: 5000000000, bank: 536974529900 }) }));
+      await page.waitForFunction(() => /mld/.test(document.querySelector('[data-s="bank-klein"]').textContent + document.querySelector('[data-s="bank"]').textContent));
+      await page.waitForTimeout(1200);                       // de teller loopt naar het nieuwe bedrag
+      const rijk = await page.evaluate(() => {
+        const hud = document.getElementById('hud');
+        const uit = [...document.querySelectorAll('.hud__waarde b, #pagina .stat__getal')].filter(e => e.getClientRects().length)
+          .filter(e => { const p = e.closest('.hud__vak, .kaart'); if (!p) return false; const r = e.getBoundingClientRect(), q = p.getBoundingClientRect(); return r.right > q.right + 1 || r.left < q.left - 1; })
+          .map(e => e.textContent.trim());
+        return { hoogte: Math.ceil(hud.getBoundingClientRect().height), uit };
+      });
+      assert.deepEqual(rijk.uit, [], `bedragen buiten hun vak op ${breed} px`);
+      assert.ok(rijk.hoogte <= Math.max(uit.hoogte, breed >= 1024 ? 117 : 105), `HUD op ${breed} px met grote bedragen ${rijk.hoogte} px`);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }

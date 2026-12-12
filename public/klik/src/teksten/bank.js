@@ -198,6 +198,9 @@
       depKlaar: function (b) { return 'Deposito klaar: ' + b + ' rente op je bank'; },
       knokploeg: function (b) { return 'De knokploeg van Ome Sjors heeft ' + b + ' opgehaald'; },
       knokploegTekst: 'Je ligt in het ziekenhuis met 40 gezondheid minder.',
+      knokploegRest: 'Ze komen terug tot je schuld betaald is.',
+      onderpand: function (b) { return 'De bank heeft je onderpand verkocht voor ' + b; },
+      geind: function (b) { return 'De bank heeft ' + b + ' van je rekeningen gehaald voor je lening'; },
       achterstand: 'Je lening bij de bank is te laat'
     })
   });

@@ -194,15 +194,16 @@ test('Witwassen: ronde starten met een snelknop, afteller, innen; te klein bedra
     // dichte routes zeggen waarom
     assert.match(await tekst(page, '.ww-routes'), /Hiervoor heb je een eigen zaak nodig\./);
     await page.click('[data-actie="witwas-open"][data-arg="kees"]');
-    await page.waitForSelector('dialog.blad--was[open]');
-    await page.fill('#ww-bedrag', '50');
-    assert.equal((await tekst(page, 'dialog.blad--was .veld__fout')).replace(/\u00a0/g, ' '), 'Minstens € 100.');
-    assert.equal(await page.getAttribute('dialog.blad--was .blad__voet .knop--hoofd', 'aria-disabled'), 'true');
-    await page.click('dialog.blad--was [data-snel]:nth-child(2)');       // de helft
-    const uitkomst = await tekst(page, '.wasblad__uitkomst');
+    // sinds afwerkronde 2 (A2-2) hetzelfde bedragblad als op de bank
+    await page.waitForSelector('dialog.blad--was[open] input');
+    await page.fill('dialog.blad--was input', '50');
+    assert.equal((await tekst(page, 'dialog.blad--was .bedragblad__fout')).replace(/\u00a0/g, ' '), 'Dat is te weinig. Minimaal € 100.');
+    assert.equal(await page.getAttribute('dialog.blad--was .bedragblad__knop', 'aria-disabled'), 'true');
+    await page.click('dialog.blad--was [data-snel="0.5"]');       // de helft
+    const uitkomst = (await tekst(page, '.bedragblad__uitkomst')).trim();
     assert.match(uitkomst, /^Je krijgt € [\d.]+ wit, om \d\d:\d\d\.$/);
     const zwart0 = await page.evaluate(() => T.tegoed.zwart);
-    await page.click('dialog.blad--was .blad__voet .knop--hoofd');
+    await page.click('dialog.blad--was .bedragblad__knop');
     await page.waitForSelector('dialog.blad--was', { state: 'detached' });
     await page.waitForSelector('.ww-ronde [data-tot]');
     assert.ok(await page.evaluate(() => T.tegoed.zwart) < zwart0, 'het zwart is eraf');

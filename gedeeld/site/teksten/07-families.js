@@ -8,7 +8,7 @@ module.exports = {
     blokken: [
       {
         titel: 'De {aantal_families} families en hun rangen · Onderwereld',
-        beschrijving: 'Sluit je aan bij een van de {aantal_families} families, verdien eer met klussen voor de familie en word ooit {famrang_laatste}. Elke dag wacht er een grote klus.',
+        beschrijving: 'Sluit je aan bij een van de {aantal_families} families, verdien eer met klussen voor de familie en word ooit {famrang_laatste}. Elke twee dagen strijden de families om de stad.',
       },
       {
         alt: 'Een lange gedekte tafel in een villa bij kaarslicht, met lege stoelen.',
@@ -44,15 +44,15 @@ module.exports = {
     blokken: [
       {
         kop: '**Binnenkomen en opklimmen**',
-        tekst: 'Elke familie wil eerst zien wat je kunt. Heb je de rang die ze vragen, dan mag je op gesprek. Daarin beantwoord je drie vragen, en als ze je nemen, begin je als {famrang_eerste}. Met klussen voor de familie verdien je eer, en met eer klim je op tot {famrang_laatste}. Wie de baas wil worden, moet de huidige baas verslaan in een duel.',
+        tekst: 'Elke familie vraagt een rang. Een paar vragen ook iets meer, zoals een aantal klussen of dagen in het spel. Haal je dat, dan ben je meteen lid. Elke familie heeft één {famrang_laatste} en twee Onderbazen. Vanaf rang {rang_stoel} daag je een van hen uit voor een duel om zijn stoel.',
       },
     ],
   },
-  de_grote_klus: {
+  eer_en_de_kas: {
     blokken: [
       {
-        kop: '**De grote klus**',
-        tekst: 'Elke dag heeft je familie één grote klus. Die levert meer op dan een gewone klus van je rang, en je kunt hem één keer per dag doen.',
+        kop: '**Eer en de familiekas**',
+        tekst: 'Met klussen en slagen verdien je eer. Van elke buit gaat {familie_afdracht} naar de kas van je familie. Na elke strijd om de stad delen de {familie_kas_top} leden met de meeste eer de kas.',
       },
     ],
   },

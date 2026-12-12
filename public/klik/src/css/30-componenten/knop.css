@@ -41,4 +41,7 @@
   background:var(--vlak-3);color:var(--tekst-2);font-size:var(--t-xs);font-weight:var(--g-half)}
 .vraag::after{content:"";position:absolute;inset:-10px}
 .vraag:hover{color:var(--tekst)}
+/* een knop toont een bedrag of tijd als tekst: gewone cijfers, ook als het omhulsel tabelcijfers heeft (in Schibsted maken
+   tabelcijfers de punt en de dubbele punt even breed als een cijfer: "Borg betalen : € 3 . 712"); een afteller erin houdt de zijne */
+.knop{font-variant-numeric:normal}
 }

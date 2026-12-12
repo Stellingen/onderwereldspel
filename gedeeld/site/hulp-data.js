@@ -81,7 +81,7 @@
     {
       id: 'nieuwe-dag', groep: 'spelen', top: false, ook: [],
       vraag: 'Wanneer begint een nieuwe dag?',
-      antwoord: 'Om {dagwissel} uur, Nederlandse tijd. Dan krijg je nieuwe dagdoelen, je familie heeft een nieuwe grote klus en de dagelijkse grenzen beginnen opnieuw.',
+      antwoord: 'Om {dagwissel} uur, Nederlandse tijd. Dan krijg je nieuwe dagdoelen en beginnen de dagelijkse grenzen opnieuw.',
     },
     {
       id: 'wit-zwart', groep: 'spelen', top: false, ook: [],

@@ -126,8 +126,21 @@ test('High roller: eigen fiches en laken aan tafel, hogere limieten in "Zo werkt
       await page.click('[data-cs="meer"]');
       await page.click('[data-cs="uitleg"]');
       const uitleg = await page.locator('.uitleg').innerText();
-      assert.match(uitleg, lid === 'hr' ? /Als High roller .* anderhalf keer zo hoog/ : /Als VIP .* 1,25 keer zo hoog/);
+      assert.match(uitleg, lid === 'hr' ? /Als High roller rekent het casino met anderhalf keer/ : /Als VIP rekent het casino met 1,25 keer/);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
+});
+
+test('het gratis rad telt niet mee in "Netto deze sessie"', async () => {
+  const { staat } = await H.speler(browser);
+  const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/rad' });
+  try {
+    await page.waitForFunction(() => OW.casino.schil.huidig() && OW.casino.schil.huidig().spel, null, { timeout: 15000 });
+    await page.evaluate(() => sessionStorage.removeItem('ow_casino_sessie'));
+    const r = await E.speelEen(page, 'rad');
+    assert.ok(r.uit > 0 || r.inzet === 0, 'rad gedraaid');
+    assert.equal(await page.locator('[data-netto]').textContent(), '', 'geen netto voor een gratis draai');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
 });

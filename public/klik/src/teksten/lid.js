@@ -69,7 +69,7 @@
       nu: 'Dit heb je nu',
       jij: 'jij',
       nuTot: function (datum) { return 'Dit heb je nu, tot ' + datum; },
-      groep: Object.freeze({ tempo: 'Tempo', gemak: 'Gemak', plekken: 'Plekken', grenzen: 'Inzetgrenzen', stad: 'De Pixelstad' }),
+      groep: Object.freeze({ tempo: 'Tempo', gemak: 'Gemak', overzicht: 'Overzicht', plekken: 'Plekken', grenzen: 'Inzetgrenzen', stad: 'De Pixelstad' }),
 
       // de regels per maat: elke functie krijgt de waarde(n) uit LID voor die maat
       energie: function (perUur, tank) { return perUur + ' energie per uur, tank van ' + tank; },
@@ -78,7 +78,12 @@
       training: function (plekken, wachtrij) {
         return mv(plekken, 'training', 'trainingen') + ' tegelijk' + (wachtrij ? ', ' + wachtrij + ' in de wachtrij' : '');
       },
-      kluis: function (vanzelf) { return vanzelf ? 'Zwart geld gaat vanzelf naar je kluis' : 'Zwart geld breng je zelf naar je kluis'; },
+      kluis: function (vanzelf) { return vanzelf ? 'Zwart geld gaat vanzelf naar je kluis thuis, als je er een hebt' : 'Zwart geld breng je zelf naar je kluis'; },
+      baantjes: function (n) { return mv(n, 'baantje', 'baantjes') + ' tegelijk'; },
+      ruilen: function (n) { return 'Een dagdoel ruilen: ' + (n === 1 ? 'één keer' : n + ' keer') + ' per dag'; },
+      koersen: function (dagen, alarm) { return 'Koersen van ' + mv(dagen, 'dag', 'dagen') + ' terugkijken' + (alarm ? ', met koersalarm' : ''); },
+      limiet: function (ja) { return ja ? 'Limietorders op de beurs' : 'Geen limietorders'; },
+      stromen: function (dagen, exp) { return 'Je geldstromen van ' + dagen + ' dagen' + (exp ? ', om te downloaden' : ''); },
       kas: function (uur) { return 'Kas van je zaken vol na ' + uur + ' uur'; },
       outfits: function (n) { return mv(n, 'outfit', 'outfits') + ' bewaren'; },
       garage: function (n) { return mv(n, 'auto', 'auto’s') + ' in je garage'; },

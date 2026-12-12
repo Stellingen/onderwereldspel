@@ -38,6 +38,12 @@ const TIJD = require('../../gedeeld/tijd');
 const compat = require('../verhaal/compat');
 const Persoon = require('../../gedeeld/persoon/persoon');
 const { stabiel } = require('../lib/opdracht');
+// Vermogensbelasting vooraf: het bedrag dat de nacht van de bank haalt (nooit meer dan er staat) en het moment.
+async function belastingVooruit(q, id, rang, nu) {
+  const B = require('../lib/belasting');
+  const m = await B.morgen(q, id, rang, nu);
+  return { bedrag: m.bedrag, vermogen: m.vermogen.totaal, vrijstelling: m.vrijstelling, moment: TIJD.volgendeWissel(nu) };
+}
 const S = require('../mw/sessie');
 const { claim, apparaatId, vereisApparaat } = require('../mw/apparaat');
 
@@ -172,6 +178,8 @@ module.exports = function spel(app, ctx) {
       versie: ver,
       open_tickets: tickets.map(k => ({ ticket: k.id, soort: k.soort, ref: k.ref, spel: k.spel, start_op: new Date(k.start_op).getTime() })),
       open_rondes: rondes.map(r => ({ ronde: r.ronde_id, spel: r.spel })),
+      // vermogensbelasting van de komende nacht, zodat Start hem aankondigt (speeltest desktop punt 6)
+      belasting: await belastingVooruit(db, id, t ? t.rang : 0, nu),
       bundels
     };
   }
@@ -260,6 +268,9 @@ module.exports = function spel(app, ctx) {
       if (huidig !== b.rev_basis) {
         let stand = null;
         if (rij[0]) { try { stand = JSON.parse(rij[0].stand); } catch (e) { stand = null; } }
+        // precies dezelfde inhoud als wat er al staat (herladen: de keepalive van de oude pagina en de klad van de nieuwe
+        // zijn hetzelfde): geen conflict, gewoon de rev van de server (verzoek kern A2-4, speeltest desktop punt 15)
+        if (stand && stabiel(stand) === stabiel(b.stand)) return { rev: huidig, gelijk: true };
         return { conflict: true, rev: huidig, stand };
       }
       let oudChar = {};
@@ -292,3 +303,4 @@ module.exports = function spel(app, ctx) {
 
 // na routes/verhaal.js (20): die vangt fetch('/game') van het verhaal als eerste
 module.exports.volgorde = 30;
+module.exports.belastingVooruit = belastingVooruit;

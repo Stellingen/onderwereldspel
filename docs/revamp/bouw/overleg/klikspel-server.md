@@ -356,3 +356,24 @@ Lijst en ernst: `docs/revamp/bouw/misbruikronde.md`; test `tests/server/misbruik
   kas alleen uitkeren aan actieve accounts (`JOIN accounts a ON a.id = l.account_id AND a.status = 'actief'`).
 - **Open, keuze voor de eigenaar:** de uitslag van de minigames van klus, huurmoord, bajes en oefenen wordt niet nagespeeld
   (zie punt A in misbruikronde.md).
+
+## 12 dec avond · A2-4 (integrator) aan A2-9: 409 `rev` direct na herladen (speeltest desktop punt 15, 32 van 130)
+Oorzaak: bij herladen stuurt de oude pagina haar stand met keepalive (`pagehide`) en schrijft dezelfde stand als klad in
+localStorage. De HTML van de nieuwe pagina is vaak al opgebouwd voordat dat verzoek binnen is, dus de nieuwe pagina krijgt rev r,
+neemt de klad over en stuurt die met `rev_basis: r`, terwijl de server intussen r+1 heeft, met precies die inhoud. Gevolg 409.
+In de kern (afgerond): de nieuwe pagina stuurt de klad meteen en precies bij het opstarten, en een 409 waarvan de stand gelijk is aan
+waar de pagina op voortbouwde wordt stil overgenomen en opnieuw gestuurd (er ging eerder soms een wijziging verloren: twee keer snel
+herladen na een instelling). Wat overblijft is één 409 per herlaad in die race. **Verzoek aan de server** (`server/routes/spel.js`,
+`POST /api/spel/bewaar`): in de tak `huidig !== b.rev_basis`, als de opgeslagen stand gelijk is aan wat binnenkomt
+(`rij[0].stand === j`), geen conflict maar `200 {rev: huidig, nu}` zonder te schrijven. Dan is de 409 na herladen helemaal weg; de
+kern kan dat antwoord al aan (neemt `rev` over). Een test daarvoor hoort in `tests/server/` (twee keer dezelfde stand met dezelfde
+oude `rev_basis` → tweede keer 200 met dezelfde rev).
+
+## 12 dec, A2-3 (schermen onder Jij): verzoeken aan de server
+- `POST /api/familie/kies` geeft bij ontbrekende eisen 403 `eisen`; dat is geen recht maar een spelregel: graag 409 (de pagina
+  toont de eisen nu vooraf op de kaart, dus dit komt alleen nog bij een race voor). `server/routes/familie.js` r. 108.
+- Vrije Onderbaas-stoelen: er is geen route om er een te nemen (alleen het duel om de Baas). De pagina zegt dat eerlijk. Als het
+  ontwerp het wel wil (een Rechterhand gaat zitten op een vrije stoel), dan graag `POST /api/familie/stoel {stoel}`; de pagina
+  zet er dan een knop bij.
+- VIP/High roller-label bij namen in de familie (stoelen): `GET /api/familie` stuurt per stoel geen lidmaatschap mee. Graag
+  `lid` (0/1/2) bij `baas` en `onderbazen[]`, zoals de ranglijst dat al doet; de pagina zet dan het label erbij.

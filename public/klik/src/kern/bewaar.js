@@ -27,7 +27,9 @@
  *   - 409 rev met een stand die gelijk is aan die basis: niets van een ander, dus de rev overnemen en S opnieuw sturen;
  *   - een klad bewaart ook een vingerafdruk van zijn basis; is de stand van de server bij het opstarten precies die basis
  *     (alleen de rev liep op), dan gaat de klad toch eerst;
- *   - een overgenomen klad gaat meteen naar de server, niet pas na 2 s, zodat de rev zo snel mogelijk weer klopt.
+ *   - een overgenomen klad gaat meteen naar de server (nog tijdens het opstarten, precies de klad), niet pas na 2 s, zodat
+ *     de rev zo snel mogelijk weer klopt. Geeft de server bij gelijke inhoud gewoon 200 met zijn rev (verzoek aan
+ *     klikspel-server, overleg 12 dec avond), dan is er bij herladen geen 409 meer.
  */
 (function (w) {
   'use strict';
@@ -176,8 +178,10 @@
           w.S = OW.standSchema.migreer(JSON.parse(klad.stand));
           // de server krijgt hem mogelijk net nog van de vorige pagina: wat de klad was, is de basis
           basis = klad.stand;
-          clearTimeout(timer);
-          timer = setTimeout(verstuur, 0);
+          // meteen en precies de klad (nog voordat de router S.ui.laatste zet): komt het keepalive-verzoek van de vorige
+          // pagina eerst aan, dan stuurt deze pagina dezelfde inhoud als wat de server al heeft
+          clearTimeout(timer); timer = 0;
+          verstuur();
         } catch (e) { /* kapot: server wint */ }
       }
       if (klad) wisKlad();

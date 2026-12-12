@@ -104,6 +104,13 @@
   .hud__energie .meter{inline-size:72px}
   .hud__gezocht [data-s="gezocht-woord"]{display:none}
 }}
+/* tot 900 px container (scherm tot ±1144 px) passen naam en rang niet naast grote bedragen: die staan in het portret
+   (ring en voorleestekst) en op Start; bel en geluid blijven zo op de eerste regel */
+@media (width >= 1024px){@container hud (width < 900px){
+  .hud__rang{display:none}
+  .hud__rij{padding-inline:var(--s-4) var(--s-3)}
+  .hud__vak{padding:0 var(--s-2)}
+}}
 @media (width >= 1024px){@container hud (1040px <= width < 1600px){
   .hud__rij{gap:var(--s-1)}
   .hud__energie .meter{inline-size:72px}

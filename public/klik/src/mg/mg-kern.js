@@ -6,7 +6,8 @@
  *                            standaard id), acties (standaard de invoer uit de tabel), doek: {breed, hoog} | null,
  *                            logica: {maak(ctx, opties) → {stap, invoer, staat, open?}},
  *                            teken: {voorbereid(tk), beeld(g, spel, a, tk), hud(spel) → tekst},
- *                            persoon: {rijen, hoogte (spel-eenheden)} | null }
+ *                            persoon: {rijen, hoogte (spel-eenheden)} | null,
+ *                            uitlegVoor(opties, st) → {titel?, tekst, toetsen} | null: uitleg die van de opties afhangt }
  *   MG.speel(id, opties)     → Promise<u>; opties = { zaad, moeilijk (0..1) of rangKlus/rang/sterren/klusNr/makkelijk, ruim,
  *                            mg (tabel-id), oefen, ticket, naAfloop(u) → Promise<tekst voor de uitslag> }
  *                            u = { ok, s, score, treffers, missers, fouten, precies, duur_ms, reden, gewonnen, overslaan,
@@ -204,7 +205,11 @@
     let fase = 'laden';
     let sim = null, lus = null, doek = null, invoer = null, persoon = null, sprites = null, tk = null;
     let pauzeBegin = 0, wachtRaf = 0, drukId = 0, hudTekst = '', klaarVoorStart = false, wilStart = false;
-    let correctie = null, laatsteSoort = '';
+    let correctie = null, laatsteSoort = '', pauzeWas = null;
+    // de uitleg mag van de opties afhangen (een duel is iets anders dan een slag): def.uitlegVoor(opties, st) → {titel?, tekst,
+    // toetsen} of null (dan def.uitleg)
+    const uitleg = (typeof def.uitlegVoor === 'function' && def.uitlegVoor(opties, st)) || def.uitleg || {};
+    const titelNu = uitleg.titel || def.titel || id;
     const drukken = [];
     const opgeslagen = MG.correctie.lees();
 
@@ -215,10 +220,10 @@
     MG.kleur.nacht(overlay);
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', def.titel || id);
+    overlay.setAttribute('aria-label', titelNu);
     overlay.tabIndex = -1;
     const balk = kl('div', 'mg-balk');
-    const titel = kl('h2', 'mg-titel', def.titel || id);
+    const titel = kl('h2', 'mg-titel', titelNu);
     const hud = kl('span', 'mg-hud', '');
     hud.setAttribute('aria-live', 'polite');
     const pauzeKnop = knop(TEKST.pauze, () => pauzeer('knop'));
@@ -229,16 +234,17 @@
     if (w.OW && w.OW.geluid && typeof w.OW.geluid.knop === 'function') {
       try {
         const r = w.OW.geluid.knop('mg-balkknop mg-geluid');
-        const t = doc.createElement('template');
+        // in een gewone div: OW.morph zet kinderen, en die komen bij een <template> niet in .content (dan bleef de knop weg)
+        const t = doc.createElement('div');
         w.OW.morph(t, String(r && r.html != null ? r.html : r));
-        if (t.content.firstElementChild) balk.append(t.content.firstElementChild);
+        if (t.firstElementChild) balk.append(t.firstElementChild);
       } catch (e) { /* zonder knop: geluid staat zoals de speler het had */ }
     }
     balk.append(pauzeKnop);
 
     const veld = kl('div', 'mg-veld');
     veld.setAttribute('role', 'img');
-    veld.setAttribute('aria-label', (def.uitleg && def.uitleg.tekst) || def.titel || id);
+    veld.setAttribute('aria-label', uitleg.tekst || titelNu);
     const flits = kl('div', 'mg-flits');
     const ring = kl('div', 'mg-ring');
     const melding = kl('p', 'mg-melding', '');
@@ -269,6 +275,8 @@
     const tekenCtx = tk = {
       st, telefoon, doek, persoon: null, id,
       laag: (naam, fn) => (doek ? doek.laag(naam, fn) : null),
+      // een stuk van een laag op hele pixels plakken (zie doek.plak); werkt alleen in beeld(), na doek.begin()
+      plak: (laag, sx, sy, sb, sh, dx, dy, db, dh) => { if (doek) doek.plak(typeof laag === 'string' ? doek.laag(laag) : laag, sx, sy, sb, sh, dx, dy, db, dh); },
       t: 0
     };
     function personageKlaar() {
@@ -382,7 +390,11 @@
       acties, veld,
       plek: (cx, cy) => (doek ? doek.plek(cx, cy) : { x: 0, y: 0, deel: 0.5 }),
       druk,
-      pauze: () => { if (fase === 'spelen' || fase === 'aftellen' || fase === 'verder') pauzeer('toets'); }
+      // Escape of P: pauze, en in de pauze weer verder (zoals de knop Verder)
+      pauze: () => {
+        if (fase === 'spelen' || fase === 'aftellen' || fase === 'verder') pauzeer('toets');
+        else if (fase === 'pauze') verder(pauzeWas);
+      }
     });
 
     // -------------------------------------------- pauze bij tabwissel, venster kwijt of weg
@@ -415,14 +427,14 @@
     // -------------------------------------------- fasen
     function toonUitleg() {
       fase = 'uitleg';
-      const u = def.uitleg || {};
+      const u = uitleg;
       const lijst = el('ul', null);
       for (const [toets, wat] of (u.toetsen || [])) { const li = el('li', null); li.append(el('strong', null, toets), doc.createTextNode(': ' + wat)); lijst.append(li); }
       const startKnop = knop(TEKST.start, start, true);
       startKnop.classList.add('mg-start');
       const rij = kl('div', 'mg-rij');
       rij.append(startKnop, knop(TEKST.overslaan, () => stop('overgeslagen')));
-      toonPaneel([el('h3', null, def.titel || id), kl('p', 'mg-uitleg', u.tekst || ''), lijst, rij]);
+      toonPaneel([el('h3', null, titelNu), kl('p', 'mg-uitleg', u.tekst || ''), lijst, rij]);
       startKnop.focus();
     }
 
@@ -487,6 +499,7 @@
     function pauzeer() {
       if (fase !== 'spelen' && fase !== 'aftellen' && fase !== 'verder') return;
       const was = fase;
+      pauzeWas = was;
       invoer.los();
       if (lus) lus.stop();
       stopAftel();
@@ -501,7 +514,7 @@
       const rij = kl('div', 'mg-rij');
       rij.append(verderKnop, knop(TEKST.overslaan, () => stop('overgeslagen')), knop(TEKST.stoppen, () => stop('gestopt')));
       toonPaneel([el('h3', null, TEKST.gepauzeerd), el('p', null, TEKST.pauzeUitleg),
-        kl('p', 'mg-zacht', (def.uitleg && def.uitleg.tekst) || ''), rij]);
+        kl('p', 'mg-zacht', uitleg.tekst || ''), rij]);
       verderKnop.focus();
     }
 
@@ -546,9 +559,15 @@
       const nieuw = correctie ? MG.correctie.bijstellen(sim.timing, Object.fromEntries(Object.entries(correctie).map(([b, x]) => [b, x.ms])), opgeslagen) : null;
       if (nieuw) MG.correctie.bewaar(nieuw);
       const u = Object.assign({ ok: true, overslaan: false, score: r.s }, r, { stats: s });
+      // kalibratie: welke bron een gekalibreerd venster had (de late kant is anders × 1,2) en of de klok grof was; met de
+      // drukken (MG.drukRegel) kan de server elk oordeel precies naspelen
+      const kalibratie = { ruw: !!MG.ruweKlok };
+      if (correctie) for (const b of Object.keys(correctie)) kalibratie[b] = { ms: Math.round(correctie[b].ms * 10) / 10, gekalibreerd: !!correctie[b].gekalibreerd };
       u.voorServer = {
         s: r.s, duur_ms: r.duur_ms, treffers: r.treffers, missers: r.missers, fouten: r.fouten, precies: r.precies, invoer: r.invoer,
-        stats: { spel: tabelId, bron: s.bron, n: s.n_timing, fout_med: s.fout_med, fout_sd: s.fout_sd, fps: s.fps, correctie: s.correctie }
+        drukken: r.drukken, kalibratie,
+        stats: { spel: tabelId, bron: s.bron, n: s.n_timing, fout_med: s.fout_med, fout_sd: s.fout_sd, fps: s.fps, correctie: s.correctie,
+          drukken: r.drukken, kalibratie }
       };
       toonEind(u);
     }

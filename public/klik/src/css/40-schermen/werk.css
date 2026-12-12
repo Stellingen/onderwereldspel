@@ -53,6 +53,8 @@
 .werk-lid .tabel{border:1px solid var(--lijn);border-radius:var(--r-m);border-collapse:separate;border-spacing:0;overflow:hidden}
 .werk-lid th[scope="row"]{font-weight:var(--g-normal);color:var(--tekst-2)}
 .werk-lid .is-jij{color:var(--messing-tekst);font-weight:var(--g-half)}
+.werk-lid--staand tr.is-jij>*{color:var(--messing-tekst);font-weight:var(--g-half)}
+.werk-lid--staand td{white-space:nowrap}
 .werk-lid th small{font-weight:var(--g-normal);color:var(--tekst-3);font-size:var(--t-xs)}
 .werk-risico{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-s);color:var(--tekst-2);line-height:var(--l-s);margin-block-start:var(--s-4)}
 .werk-risico .ico{color:var(--gezocht);flex:none;margin-block-start:2px}
@@ -239,7 +241,7 @@
 .hm-blad .uitkomst__vak span{display:block;font-size:var(--t-xs);color:var(--tekst-2)}
 @media (width >= 1024px){
   .hm-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--s-5)}
-  .hm-lopend{position:sticky;inset-block-start:var(--s-4)}
+  .hm-lopend{position:sticky;inset-block-start:calc(var(--hud-h, 0px) + var(--s-4))}
 }
 
 /* ---------- computer ---------- */
@@ -254,7 +256,7 @@
   .sfeer__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
   .sfeer__pop{inset-inline-end:7%;block-size:96%;z-index:var(--stapel-boven)}
   .werk-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:var(--s-5)}
-  .werk-baan{position:sticky;inset-block-start:var(--s-4)}
+  .werk-baan{position:sticky;inset-block-start:calc(var(--hud-h, 0px) + var(--s-4))}
   .deal-buurten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .deal-buurt+.deal-buurt{border-block-start:0}
   .deal-buurt{border-block-end:1px solid var(--lijn)}

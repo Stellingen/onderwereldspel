@@ -357,11 +357,12 @@ async function spelEinde(o, body, soort, worp) {
         getallen: { spel: rij.ref, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, nu: o.nu });
     }
   } else {
-    const u = { treffers: body.treffers, missers: body.missers, fouten: body.fouten || 0, precies: body.precies || 0, duur_ms: body.duur_ms, s: body.s };
-    const c = MG.controleer(tabel, u, mgSt);
-    if (!c.ok) throw new SpelFout(422, 'uitslag_klopt_niet', 'Deze uitslag klopt niet.', { reden: c.reden });
-    // de speeltijd telt minstens minDuur (zoals de klus): sneller dan kan levert geen tempo op
-    inv = { s: MG.score(tabel, Object.assign({}, u, { duur_ms: Math.max(u.duur_ms, mgSt.minDuurMs) }), mgSt), telt: 'gespeeld' };
+    // de server speelt de opname na (server/lib/naspelen.js); bajeswerk met de logica van de variant
+    const n = await require('../lib/naspelen').einde({ c: o.c, accountId: o.accountId, nu: o.nu, tabel,
+      logica: begin.variant ? { bajeswerk: begin.variant } : soort, mg: begin.mg || {}, zaad: Number(rij.zaad), body, duurServerMs: duur,
+      wat: 'bajes ' + rij.ref });
+    inv = n.inv;
+    fout = n.fout;
   }
   inv.duurMs = duur;
   inv.invoer = body.invoer === undefined ? null : body.invoer;
@@ -434,7 +435,7 @@ module.exports = function justitie(app, ctx) {
       const b = req.body || {};
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
-      VELDEN.eis(b, velden);
+      VELDEN.eis(b, stap === 'einde' ? velden.concat(require('../lib/naspelen').VELDEN) : velden);
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: `justitie/${soort}-${stap}`, verzoek, nu: klok() },
         o => fn(o, b));
       stuur(res, uit.antwoord);

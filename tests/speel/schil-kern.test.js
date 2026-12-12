@@ -293,3 +293,40 @@ test('een tweede tabblad: het eerste krijgt de balk, en een korte storing in de 
     assert.match(await balk(a), /^Je speelt op een ander apparaat verder/, 'de balk komt terug na de storing');
   } finally { await context.close(); }
 });
+
+// speeltest desktop: een bundel die na een uitrol (of opnieuw bundelen) niet meer bestaat, laat de pagina niet hangen
+test('een bundel die niet meer bestaat: de balk biedt herladen aan', async () => {
+  const { context, page } = await open();
+  try {
+    await page.evaluate(() => { const s = document.createElement('script'); s.src = '/b/mg.0000000000.js'; document.head.append(s); });
+    await page.waitForFunction(() => !document.getElementById('balk').hidden);
+    const uit = await page.evaluate(() => ({ tekst: document.getElementById('balk').textContent.trim(), knop: document.querySelector('#balk button').getAttribute('data-actie') }));
+    assert.match(uit.tekst, /^Er is een nieuwe versie van het spel\./);
+    assert.equal(uit.knop, 'herlaad');
+  } finally { await context.close(); }
+});
+
+// speeltest desktop: na "Kopen" verdween de knop en viel de focus op body; de volgende Tab begon dan bovenaan
+test('verdwijnt de knop met focus bij een hertekening, dan blijft de focus in hetzelfde stuk scherm', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await page.evaluate(() => {
+      const kaart = document.createElement('section');
+      kaart.className = 'kaart';
+      kaart.innerHTML = '<h2>Proefzaak</h2><div data-vak="koop-proef"></div><a href="/game" data-nav>Verder</a>';
+      document.getElementById('pagina').append(kaart);
+      window.__gekocht = false;
+      OW.vak('koop-proef', () => window.__gekocht, () => (window.__gekocht
+        ? OW.h`<p>Gekocht.</p><button type="button" data-actie="proef-verkoop" data-arg="z1">Verkopen</button>`
+        : OW.h`<button type="button" data-actie="proef-koop" data-arg="z1">Kopen</button>`));
+    });
+    await page.waitForSelector('[data-actie="proef-koop"]');
+    await page.focus('[data-actie="proef-koop"]');
+    await page.evaluate(() => { window.__gekocht = true; OW.na(false); });
+    await page.waitForSelector('[data-actie="proef-verkoop"]');
+    const f = await page.evaluate(() => ({ tag: document.activeElement.tagName, tekst: document.activeElement.textContent }));
+    assert.notEqual(f.tag, 'BODY', 'de focus valt niet op body');
+    assert.equal(f.tekst, 'Verkopen', 'de focus staat op de knop die nu in hetzelfde vak staat');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

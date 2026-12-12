@@ -17,7 +17,8 @@
    (advies 03-ui/08 §3.5, ontwerp 03 §2.3) */
 .stat{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
 .stat__label{font-size:var(--t-s);color:var(--tekst-2)}
-.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:normal}
+.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:normal;
+  max-inline-size:100%;overflow:hidden;text-overflow:ellipsis}   /* vangnet: een bedrag loopt nooit uit zijn vak; verkort het liever (OW.geld ruimte 'krap') */
 .stat__getal.is-telt,.stat__getal .is-telt{font-variant-numeric:tabular-nums}
 .stat__getal--groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
 .stat__extra{font-size:var(--t-s);color:var(--tekst-2)}

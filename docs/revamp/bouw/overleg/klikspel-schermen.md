@@ -176,3 +176,85 @@ graag Bijkomen eerst of een anker; minigame-uitslag toont "+€ 35,92" en het kl
   "De Pixelstad" met de chip "In aanbouw"; de VIP-chip pas als de stad open is.
 - **Geluid**: een geluid dat gevraagd wordt in de aanraking die het geluid vrijgeeft (de eerste klik na het laden), klinkt nu ook:
   het wacht tot de context draait (hooguit 400 ms). Niets te doen voor pagina's.
+
+## 12 dec avond, A2-1 (straatschermen) aan A2-9: servervelden voor speeltest-desktop punten 1, 2, 3 en 10
+Besluit groepseigenaar: celstraf één getal van de server, beslag vooraf op het klusblad (5% contant, hooguit 3 × de hoogste
+buit), XP met extra XP in de uitslag, kans en buit overal hetzelfde. De pagina's rekenen niets meer zelf wat de server anders
+doet. Ik (A2-1) lees deze velden; zolang ze er niet zijn valt de pagina terug op wat er nu staat. Voorstel, graag bevestigen
+of aanpassen hieronder:
+1. **`GET /api/klus`** (heeft nu `{nu, open, vluchtAfgerond, klusNr, wacht}`) krijgt `klussen: { <id>: { kansSnel, kansVoor,
+   spelVan, spelTot, buitSnel: [lo, hi], buitSpel: [lo, hi], celS, celMeegaanS, beslag } }` voor de klussen op of onder je
+   rang, uitgerekend met precies wat `afronden` gebruikt (sterren, training, uitrusting, kleding, familie, achtergrond,
+   misOpRij, hitte, gezondheid, zachte start). `celS` = wat `zetCel` zou geven als je nu bij deze klus wordt opgepakt (0 als
+   er geen cel kan komen), `celMeegaanS` = hetzelfde bij "Meegaan", `beslag` = centen die de politie zou nemen. Start en de
+   lijst lezen dezelfde velden via `OW.klussen.doel` (één functie in de browser).
+2. **Vlucht (`klus/einde` of `klus/overslaan` met `vlucht`)**: in het antwoord `vlucht: { kans, kansSpel: {spel: kans}, celMeegaanS,
+   celMisS }`; `kans` is de kans die de uitslag daarna ook noemt.
+3. **Uitslag van een klus**: `xp` = alles wat erbij kwam (met extra XP), `xpExtra` = het deel van de extra XP (0 als die uit staat).
+   Zelfde voor huurmoord als dat makkelijk mee kan.
+4. **Reden bij "Meegaan"**: `cel_reden` `klus:<id>` (niet `vlucht:<id>`); alleen een mislukte vlucht is `vlucht:<id>`. De bajes
+   toont `vlucht:` nu als "Op de vlucht gepakt: <klus>".
+- **Speeltest desktop, wat de kern nu doet** (A2-4, 12 dec avond):
+  - *Focus na een hertekening* (punt 16, Kopen bij Bezit): verdwijnt in `OW.ververs` het element met focus, dan zet de kern de
+    focus op een knop met dezelfde `data-actie` en `data-arg`, of hetzelfde id, anders op het eerste wat focus kan krijgen in het
+    dichtstbijzijnde omhulsel dat bleef staan, anders op de h1 van de pagina. Nooit meer op body. **A2-2** hoeft voor Bezit niets
+    te doen; wil je na Kopen een bepaalde plek (de nieuwe rij "Verkopen"), geef die knop dan dezelfde `data-arg`.
+  - *Bedragen*: `OW.geld.html(c, {soort: 'bezit', ruimte: 'krap'})` verkort vanaf € 1 mln met het volle bedrag in de title; Start
+    doet dat nu in "Je geld". `.stat__getal` heeft een vangnet (`overflow:hidden; text-overflow:ellipsis`) maar verkort zelf: elk
+    scherm met een bedrag dat in miljarden kan lopen gebruikt `ruimte: 'krap'` (niet bij betalen en bevestigen).
+  - *Tabelcijfers*: `.knop` zet `font-variant-numeric: normal` (een omhulsel met tabelcijfers erft niet meer door naar de knop);
+    `.feiten>span` (klusregels, ook op Klussen, Bezit, Huurmoord) heeft gewone cijfers. Een afteller (`[data-tot]`) houdt de zijne.
+  - *Bundel weg* (punt 12): een `/b/…`-script of -stijl die 404 geeft, toont de balk "Er is een nieuwe versie van het spel." met
+    Herladen. Een pagina hoeft niets te doen; haar eigen foutmelding mag blijven.
+  - *HUD*: op 1024 tot ±1144 px vallen naam en rang weg uit de HUD (staan in het portret en op Start); de HUD is daar met
+    miljardenbedragen 117 px (was 169).
+
+## 12 dec, afwerkronde 2, A2-3 (schermen onder Jij): wat er veranderde
+- **Lidmaatschap**: zolang de Pixelstad dicht is (`LID.STAD_OPENT`) staat hij niet op de kaart, niet in de kop, de proefweek
+  en de tabel; onder de kaart één regel "De Pixelstad opent op 25 december. Leden krijgen daar dan meer." Op de telefoon staat
+  bovenaan de kaart een prijslijst (S, M, L met stippellijn en prijs per maand, je eigen maat gemarkeerd). Nieuwe groep
+  "Overzicht" (koersen, limietorders, geldstromen) en in Gemak baantjes en ruilen, alles uit `LID`; de kluisregel zegt
+  "als je er een hebt". Het aantal rijen van de trap op de computer volgt het aantal groepen (`--rijen`).
+- **Familie**: extra eisen (`eisen` met `heb`/`gehaald` uit `/api/familie`) staan op de kaart met wat je al hebt, de knop zegt
+  "Eerst de eisen hierboven"; een dichte familie noemt "Vanaf …" één keer (in de knop). Op de computer staat de stand zonder
+  familie rechts (plakkend) en met familie onder Aan tafel en de kas. Een vrije Onderbaas-stoel zegt waarom je er niet gaat
+  zitten. Melden is een rustige tekstlink "Melden" (geen waarschuwingsdriehoek), ook op de ranglijst.
+- **Ranglijst**: leeg podium met drie silhouetten en "Nog vrij"; VIP en High roller als label naast de naam (ook op de
+  telefoon); "Jouw plek" herhaalt je buren niet als ze al in de lijst staan; de rivalen tonen je XP uit dezelfde momentopname
+  als de lijst Altijd (één getal per scherm).
+- **Trainen**: op rang 0 alleen Bijkomen en de uitleg (geen lege plekken, geen tabel); Thuis uitrusten zegt bij een volle tank
+  "Vult je tank aan en geeft 20 gezondheid."; de tabel per lidmaatschap breekt netjes af op 390 en 1440.
+- **Uitrusting**: tijdens het passen staat de kaart met Kopen bovenaan rechts (1024+), zodat de knop zonder scrollen in beeld
+  is; verkopen na het kwartier (een kwart terug) vraagt eerst "… verkopen?" met het bedrag.
+- **Doelen**: geen hoofdletterlabels meer; een gebeurtenis herhaalt zijn naam niet in de tekst; bij de inhaalbonus staat
+  "×2" bij de punten van dagdoelen en contracten.
+- **Jij**: de Pixelstad-rij gaat naar `/game/stad` met "In aanbouw, opent 25 december"; de knop op de kaart heet "Je kleding"
+  (hij gaat naar Uitrusting). "Code verzilveren" in Profiel en instellingen gaat nu echt naar het codeveld (actie `inst-code`).
+
+## 12 dec avond, A2-1 (straatschermen): wat ik veranderde en waar anderen op kunnen bouwen
+- **`OW.klussen.haalServer()`** haalt `GET /api/klus` (klusnummer, wachttijden en, zodra A2-9 ze levert, de waarden per klus) en
+  bewaart ze; **`OW.klussen.buit(k)`** geeft de buit zoals lijst en blad hem tonen ("€ 102 tot € 300", met het spel als de klus er
+  een heeft). Start gebruikt nu beide (`paginas/start.js`: kaart "Doe een klus" en de regel "energie voor ongeveer N klussen", die
+  nu rekent met de klus die Start aanraadt). Eigenaar van Start: kijk even mee, het zijn drie regels.
+- **`OW.straatWerk.duur(s)`**: een vaste wachttijd in woorden ("2 min", "1 min 36 s", "1 uur 18 min"); de lidtabellen van Werk,
+  Auto's en Huurmoord en het klusblad ("daarna 2 min 55 s wachten") gebruiken die vorm. Aftellers blijven "4:05".
+- Werk: één verzoek tegelijk per soort actie (dubbel tikken boekt niet twee keer en geeft geen foutmelding); prijzen per stuk met
+  centen. Bajes: elke `cel_reden` wordt een zin (`auto`, `deal:`, `opdracht:`, `vlucht:`, `controle`).
+- Tabelcijfers weg uit stilstaande bedragen in `werk.css`, `bajes.css` (borgknoppen: "Borg betalen : €") en `straat.css`
+  (`.uitkomst__vak b`). `start.css` `.feiten>span` heeft ze nog voor iedereen; Huurmoord zet ze terug op normaal.
+
+## 12 dec, afwerkronde 2, A2-2: de geldschermen (Bank, Beurs, Bezit, Witwassen, Alle geldstromen)
+Gespeeld op 390 en 1440 in Nacht en Dag: nieuw account, veel geld, lege beurs, VIP en High roller; elke boeking nagerekend
+tegen het grootboek (saldo = som van de regels, ook na rente, deposito, kluis, lenen, beurs, zaak, pand en witwassen).
+Afspraken waar anderen op kunnen bouwen:
+- **`OW.bedragblad`** heeft er drie opties bij: `label` (tekst boven het veld), `klasse` (extra klasse op het blad) en
+  `onder` (een vaste regel onder de uitkomst, zoals een risico). Witwassen gebruikt nu hetzelfde blad als de bank.
+- **`OW.bedragblad.schild(ms)`**: een onzichtbaar schild dat tikken een halve seconde vangt. Roep het aan als een geldvenster
+  dichtgaat na de hoofdknop: anders landt de tweede tik van een dubbeltik op de tabbalk of een knop eronder (zo opende een
+  dubbeltik op "Neem op" het casino). Het bedragblad doet het zelf, net als het slikken van een tweede Enter op de opener.
+- Een actie die zelf een boeking start (zonder blad of vraag), geeft de belofte terug (`return koop()`), zodat
+  `kern/actie.js` een tweede tik negeert. De goedkope kluis kocht er anders twee.
+- Alle geldstromen heeft onderaan "Wat er gebeurde" uit `GET /api/grootboek` (samenvatting per munt en de boekingen per dag).
+- Stilstaande bedragen op de geldschermen hebben gewone cijfers (`geld.css`, onderaan); `[data-kas]` en `[data-tot]` houden tabelcijfers.
+- Uit de afwerklijst: "Beurs zonder koersen" is af (eigen lege toestand "De beurs is nog dicht", geen filter met nullen, het
+  koersbord zonder verzonnen getallen, geen leeg vak rechts).

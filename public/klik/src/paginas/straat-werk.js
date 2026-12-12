@@ -61,8 +61,17 @@
   }
 
   // de kolommen Gratis, VIP en High roller, met jouw kolom gemarkeerd (ontwerp: wachttijden eerlijk zichtbaar)
-  function lidTabel(titel, rijen, namen, jij, wat) {
+  // o.staand: de lidmaatschappen als rijen en de wachttijden als kolommen (voor lange cellen als "16 tot 48 min", die
+  // in drie smalle kolommen op een telefoon woord voor woord zouden breken)
+  function lidTabel(titel, rijen, namen, jij, wat, o) {
     const mijn = toestand().tier;
+    if (o && o.staand) {
+      return h`<div class="tabel-wrap werk-lid werk-lid--staand"><table class="tabel">
+      <caption class="vh">${titel}</caption>
+      <thead><tr><th scope="col"><span class="vh">${wat || ''}</span></th>${rijen.map(([label]) => h`<th scope="col" class="r">${label}</th>`)}</tr></thead>
+      <tbody>${TIERS.map(tr => h`<tr${tr === mijn ? OW.ruw(' class="is-jij"') : ''}><th scope="row">${namen[tr]}${tr === mijn ? h`<small> ${jij}</small>` : ''}</th>${rijen.map(([, f]) => h`<td class="r">${f(tr)}</td>`)}</tr>`)}</tbody>
+    </table></div>`;
+    }
     return h`<div class="tabel-wrap werk-lid"><table class="tabel">
       <caption class="vh">${titel}</caption>
       <thead><tr><th scope="col"><span class="vh">${wat || ''}</span></th>${TIERS.map(tr => h`<th scope="col" class="r${tr === mijn ? ' is-jij' : ''}">${namen[tr]}${tr === mijn ? h`<small> ${jij}</small>` : ''}</th>`)}</tr></thead>
@@ -579,13 +588,14 @@
   }
 
   // ---------------------------------------------------------------- acties
-  // Eén verzoek tegelijk per soort actie: een tweede tik terwijl het eerste verzoek loopt, doet niets (geen dubbele
-  // invoer en geen foutmelding over een stand die over een tel al anders is).
+  // Eén verzoek tegelijk per soort actie: een tweede tik terwijl het eerste verzoek loopt, of de tweede helft van een
+  // dubbele tik vlak na het antwoord (400 ms), doet niets: geen dubbele invoer en geen foutmelding over de stand die het
+  // eerste verzoek net veranderde.
   const loopt = new Set();
   const eenTegelijk = (naam, fn) => async (...a) => {
     if (loopt.has(naam)) return;
     loopt.add(naam);
-    try { return await fn(...a); } finally { loopt.delete(naam); }
+    try { return await fn(...a); } finally { setTimeout(() => loopt.delete(naam), 400); }
   };
   async function start() {
     const t = TX(), d = st.baan;

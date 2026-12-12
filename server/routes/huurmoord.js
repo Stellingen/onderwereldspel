@@ -385,11 +385,11 @@ async function einde(o, body, worp) {
         { contract: c.id, spel: SPEL, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, o.nu);
     }
   } else {
-    const u = { treffers: body.treffers, missers: body.missers, fouten: body.fouten || 0, precies: body.precies || 0,
-      duur_ms: body.duur_ms, s: body.s };
-    const k = MG.controleer(SPEL, u, mgSt);
-    if (!k.ok) throw new SpelFout(422, 'uitslag_klopt_niet', 'Deze uitslag klopt niet.', { reden: k.reden });
-    inv = { s: MG.score(SPEL, Object.assign({}, u, { duur_ms: Math.max(u.duur_ms, mgSt.minDuurMs) }), mgSt), telt: 'gespeeld' };
+    // de server speelt de opname na (server/lib/naspelen.js)
+    const n = await require('../lib/naspelen').einde({ c: o.c, accountId: id, nu: o.nu, tabel: SPEL, logica: SPEL,
+      mg: begin.mg || { rangKlus: c.rang }, zaad: Number(rij.zaad), body, duurServerMs: duur, wat: 'opdracht ' + c.id });
+    inv = n.inv;
+    fout = n.fout;
   }
   inv.duurMs = duur;
   inv.invoer = body.invoer === undefined ? null : body.invoer;
@@ -496,7 +496,7 @@ function huurmoord(app, ctx) {
   const post = (pad, route, velden, fn) => app.post(pad, schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
-    VELDEN.eis(b, velden.concat(SPELER_VELDEN));      // een doelwitveld geeft 403 geen_spelers (eisGeenSpeler)
+    VELDEN.eis(b, velden.concat(SPELER_VELDEN, pad === '/api/huurmoord/einde' ? require('../lib/naspelen').VELDEN : []));      // een doelwitveld geeft 403 geen_spelers (eisGeenSpeler)
     const verzoek = {};
     for (const v of velden) verzoek[v] = b[v];
     for (const v of SPELER_VELDEN) if (b[v] !== undefined) verzoek[v] = b[v];

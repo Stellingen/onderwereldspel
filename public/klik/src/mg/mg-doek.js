@@ -95,6 +95,22 @@
       return l;
     };
     doek.vast = function () { doek.vastGezet = true; };
+    // Een stuk van een laag plakken op hele apparaatpixels (A2-6 en A2-5): bron en doel worden afgerond op de pixels van
+    // de laag en van het doek. Staan beide op dezelfde schaal (de gewone toestand), dan is het een kopie zonder
+    // herbemonstering: scherper en drie tot vier keer goedkoper dan plakken op een halve pixel. Randen worden afgerond (niet
+    // breedtes), zodat twee stukken die op spel-eenheden aansluiten ook op pixels aansluiten.
+    //   doek.plak(laag, sx, sy, sb, sh, dx, dy[, db, dh])   alles in spel-eenheden; db, dh standaard sb, sh
+    doek.plak = function (laag, sx, sy, sb, sh, dx, dy, db, dh) {
+      if (db == null) db = sb;
+      if (dh == null) dh = sh;
+      const ls = laag.width / B;
+      const bx = Math.round(sx * ls), by = Math.round(sy * ls), bb = Math.round((sx + sb) * ls) - bx, bh = Math.round((sy + sh) * ls) - by;
+      const x0 = Math.round(dx * schaal), y0 = Math.round(dy * schaal), x1 = Math.round((dx + db) * schaal), y1 = Math.round((dy + dh) * schaal);
+      if (bb <= 0 || bh <= 0 || x1 <= x0 || y1 <= y0) return;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(laag, bx, by, bb, bh, x0, y0, x1 - x0, y1 - y0);
+      g.setTransform(schaal, 0, 0, schaal, 0, 0);
+    };
     doek.plek = function (cx, cy) {
       const x = (cx - rect.left) / (rect.width || 1);
       const y = (cy - rect.top) / (rect.height || 1);

@@ -237,62 +237,34 @@
     return v;
   }
 
+  // routes 1 tot 4: hetzelfde bedragblad als op de bank (ui/bedragblad.js), met het echte maximum en de uitkomst
   OW.actie('witwas-open', (arg, el) => {
     const t = TX(), r = routeVan(String(arg));
     if (!t || !r) return;
     if (r.id === 'auto') { autoBlad(t, r, el); return; }
-    const zwart = +tegoed().zwart || 0;
-    const max = Math.max(0, Math.min(zwart, r.ruimte));
+    const zwart = () => +tegoed().zwart || 0;
     const duurMs = r.duurS * 1000;
-    let bedrag = null, bezig = false;
-    const kn = () => document.querySelector('dialog.blad--was .blad__voet .knop--hoofd');
-    const reken = doos => {
-      const u = doos.querySelector('.wasblad__uitkomst');
-      let fout = '';
-      if (bedrag == null) fout = doos.querySelector('.bedragveld input').value ? t.geenBedrag : '';
-      else if (bedrag < MIN) fout = t.min;
-      else if (bedrag > zwart) fout = t.teVeel;
-      else if (bedrag > r.ruimte) fout = t.boven(euro(r.ruimte, 'bezit'));
-      OW.bedragveld.fout(doos, fout);
-      const ok = bedrag != null && !fout;
-      const klok = OW.tijd.klok(OW.nu() + duurMs);
-      u.textContent = ok
-        ? (r.kostenMax > r.kosten + 1e-9
-          ? t.uitkomstCrypto(euro(Math.floor(bedrag * (1 - r.kostenMax)), 'bezit'), euro(Math.floor(bedrag * (1 - r.kosten)), 'bezit'), klok)
-          : t.uitkomst(euro(Math.floor(bedrag * (1 - r.kosten)), 'bezit'), klok))
-        : '';
-      const k = kn();
-      if (k) {
-        k.textContent = ok ? t.wasKnop(euro(bedrag, 'bezit')) : t.wasLeeg;
-        if (ok) k.removeAttribute('aria-disabled'); else k.setAttribute('aria-disabled', 'true');
-      }
-    };
-    OW.venster({
-      titel: r.naam, uitleg: t.bladZin(r.naam, r.kostenMax > r.kosten + 1e-9 ? t.kostenTot(pct(r.kosten), pct(r.kostenMax)) : pct(r.kosten)),
-      opener: el, klasse: 'blad--geld blad--was',
-      inhoud: doos => {
-        OW.morph(doos, h`<div class="wasblad">
-          ${OW.bedragveld.html({ id: 'ww-bedrag', label: t.bedrag, hulp: t.bedragHulp(euro(zwart, 'bezit'), euro(r.ruimte, 'bezit')),
-            snel: [[t.snel.kwart, Math.floor(max / 4)], [t.snel.helft, Math.floor(max / 2)], [t.snel.drie, Math.floor(max * 3 / 4)], [t.snel.alles, max]] })}
-          <p class="wasblad__uitkomst getal" aria-live="polite"></p>
-          ${t.risicoZin[r.id] ? h`<p class="risico-regel${r.risico ? '' : ' risico-regel--zacht'}">${ico('let-op')}<span>${t.risicoZin[r.id]}</span></p>` : ''}
-          <p class="foutvak geld-fout" hidden>${ico('info')}<span></span></p></div>`.html);
-        OW.bedragveld.koppel(doos, c => { bedrag = c; reken(doos); });
+    const crypto = r.kostenMax > r.kosten + 1e-9;
+    OW.bedragblad({
+      titel: r.naam, uitleg: t.bladZin(r.naam, crypto ? t.kostenTot(pct(r.kosten), pct(r.kostenMax)) : pct(r.kosten)),
+      opener: el, klasse: 'blad--was', label: t.bedrag,
+      max: () => Math.max(0, Math.min(zwart(), r.ruimte)),
+      min: MIN,
+      maxTekst: () => t.bedragHulp(euro(zwart(), 'bezit'), euro(r.ruimte, 'bezit')),
+      knop: c => (c > 0 ? t.wasKnop(euro(c, 'bezit')) : t.wasLeeg),
+      uitkomst: c => {
+        const klok = OW.tijd.klok(OW.nu() + duurMs);
+        return crypto
+          ? t.uitkomstCrypto(euro(Math.floor(c * (1 - r.kostenMax)), 'bezit'), euro(Math.floor(c * (1 - r.kosten)), 'bezit'), klok)
+          : t.uitkomst(euro(Math.floor(c * (1 - r.kosten)), 'bezit'), klok);
       },
-      bijOpen: v => { reken(v.doos); const i = v.doos.querySelector('input'); if (i && matchMedia('(pointer: fine)').matches) i.focus(); },
-      knoppen: [{
-        tekst: t.wasLeeg, soort: 'hoofd', blijf: true,
-        doe: async (v, k) => {
-          if (bezig || k.getAttribute('aria-disabled') === 'true') { if (bedrag == null) OW.bedragveld.fout(v.doos, t.leegBedrag); return; }
-          const fv = v.doos.querySelector('.geld-fout');
-          bezig = true; k.setAttribute('aria-busy', 'true'); fv.hidden = true;
-          try { await start({ route: r.id, bedrag }); v.sluit(); OW.bedragblad.schild(); }
-          catch (e) {
-            fv.hidden = false; fv.querySelector('span').textContent = (e && e.fout) || 'Er ging iets mis. Probeer het nog eens.';
-            if (!(e && e.name === 'ApiFout')) OW.fout(e, 'witwassen');
-          } finally { bezig = false; k.removeAttribute('aria-busy'); OW.na(); }
-        }
-      }]
+      onder: t.risicoZin[r.id] ? h`<p class="risico-regel${r.risico ? '' : ' risico-regel--zacht'}">${ico('let-op')}<span>${t.risicoZin[r.id]}</span></p>` : '',
+      // het blad is al dicht: een fout van de server komt als melding, in de woorden van de server
+      doe: c => start({ route: r.id, bedrag: c }).catch(e => {
+        if (!(e && e.code === 'ander_apparaat')) OW.meld({ soort: 'fout', titel: (e && e.name === 'ApiFout' && e.status < 500 && e.fout) || 'Dat lukte niet. Probeer het nog eens.', ico: 'let-op' });
+        if (!(e && e.name === 'ApiFout')) OW.fout(e, 'witwassen');
+        bron().haal('witwas').catch(() => {});
+      })
     });
   });
 })(globalThis);

@@ -28,6 +28,7 @@ const TIJDEN = require('../regels/tijden.js');
 const VAARDIGHEID = require('../regels/vaardigheid.js');
 const TIJD = require('../tijd.js');
 const MG = require('../mg/tabel.js');
+const FAM = require('../data/families.js');
 
 const euro = cent => R.bedrag(cent / 100);
 const rangNaam = nr => RANG.RANGEN[nr].naam;
@@ -155,6 +156,9 @@ function uitCode() {
     rang_huurmoord: [rangNaam(10), 'FEITEN §2 (huurmoorden op Soldaat)'],
     rang_invloed: [rangNaam(invloed), 'gedeeld/regels/misdaden.js (laagste invloedklus)'],
     rang_proef: [rangNaam(LID.proef.rang), 'gedeeld/regels/lid.js proef.rang'],
+    rang_stoel: [rangNaam(FAM.F.STOEL_RANG), 'gedeeld/data/families.js F.STOEL_RANG (duel om een stoel)'],
+    familie_afdracht: [pct(FAM.F.AFDRACHT), 'gedeeld/data/families.js F.AFDRACHT (deel van je buit naar de kas)'],
+    familie_kas_top: [FAM.F.KAS_TOP, 'gedeeld/data/families.js F.KAS_TOP (leden met de meeste eer delen de kas)'],
     proef_dagen: [LID.proef.dagen, 'gedeeld/regels/lid.js proef.dagen'],
     aantal_klussen: [MISDADEN.KLUSSEN.length, 'gedeeld/regels/misdaden.js'],
     aantal_soorten: [Object.keys(MISDADEN.SOORTEN).length, 'gedeeld/regels/misdaden.js'],

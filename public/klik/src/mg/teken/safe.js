@@ -212,7 +212,7 @@
 
   function tekenCode(g, st) {
     const n = st.rondes;
-    g.drawImage(tk0.laag('plaat'), 0, 0, B * tk0.ls, 160 * tk0.ls, 0, 0, B, 160);
+    tk0.plak(tk0.laag('plaat'), 0, 0, B, 160, 0, 0);
     for (let i = 0; i < n; i++) {
       const v = codeVak(i, n), u = st.uitslagen[i];
       const goed = u === 'raak' || u === 'precies';
@@ -231,12 +231,11 @@
   let tk0 = null;
 
   function tekenKnopVak(g, spel, st, t, dx) {
-    const laag = tk0.laag('kelder'), ls = tk0.ls;
-    g.drawImage(laag, VAK.x * ls, VAK.y * ls, VAK.b * ls, VAK.h * ls, VAK.x, VAK.y, VAK.b, VAK.h);
+    tk0.plak(tk0.laag('kelder'), VAK.x, VAK.y, VAK.b, VAK.h, VAK.x, VAK.y);
     const hoek = spel.hoek(t);
     const a = hoek * Math.PI / 180;
     const R = KNOP.r + 12;
-    g.drawImage(tk0.laag('knop'), (KNOP.x - R) * ls, (KNOP.y - R) * ls, 2 * R * ls, 2 * R * ls, KNOP.x - R + dx, KNOP.y - R, 2 * R, 2 * R);
+    tk0.plak(tk0.laag('knop'), KNOP.x - R, KNOP.y - R, 2 * R, 2 * R, KNOP.x - R + dx, KNOP.y - R);
     tekenKnopDraai(g, KNOP.x + dx, KNOP.y, a);
     // het streepje van het cijfer dat je zoekt: goud, feller naarmate het de pijl nadert
     const ronde = st.fase === 'ronde';
@@ -291,8 +290,7 @@
       const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${open}|${tk.doek.canvas.width}`;
       if (sleutel === vorige && !open) { tekenKnopVak(g, spel, st, t, schok); return; }
       vorige = sleutel;
-      const ls = tk.ls;
-      g.drawImage(tk.laag('kelder'), 0, 0, B, H);
+      tk.plak(tk.laag('kelder'), 0, 0, B, H, 0, 0);
       if (open) {
         // de deur op een kier: een gouden spleet aan de linkerkant en licht op de vloer
         g.fillStyle = '#090C0E'; g.beginPath(); g.arc(DEUR.x, DEUR.y, DEUR.r + 12, Math.PI * 0.55, Math.PI * 1.45); g.fill();
@@ -301,7 +299,7 @@
         g.globalAlpha = 0.3; g.beginPath(); g.moveTo(DEUR.x - DEUR.r + 4, DEUR.y + 110); g.lineTo(DEUR.x - DEUR.r + 26, DEUR.y + 100); g.lineTo(B, VLOER + 40); g.lineTo(0, VLOER + 60); g.closePath(); g.fill();
         g.globalAlpha = 1;
       }
-      g.drawImage(tk.laag('tekst'), 0, 40 * ls, B * ls, 46 * ls, 0, 40, B, 46);
+      tk.plak(tk.laag('tekst'), 0, 40, B, 46, 0, 40);
       tekenCode(g, st);
       tekenKnopVak(g, spel, st, t, schok);
       // jij, links voor de deur

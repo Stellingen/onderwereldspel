@@ -208,7 +208,7 @@
   // het beeld gemaakt in plaats van in rust. Een geluid dat langer dan WACHT_MS moet wachten, klinkt niet meer (te laat).
   const WACHT_MS = 400;
   const wachtrij = [];
-  const nuMs = () => (w.performance ? w.performance.now() : Date.now());
+  const nuMs = () => w.performance.now();
   function speelWachtrij() {
     if (!wachtrij.length || !c || c.state !== 'running') return;
     const lijst = wachtrij.splice(0);
@@ -267,6 +267,9 @@
   // ---------------------------------------------------------------- bouwstenen
   // omhulling: 0 → piek in a seconden (lineair), dan exponentieel weg in d seconden
   function omhul(p, t, a, piek, d) {
+    // de beginwaarde van een GainNode is 1: valt t tussen twee samples, dan speelt de bron één sample op volle sterkte
+    // voordat de omhulling begint (een tik, bij ruis tot piek 0,98). Dus eerst stil.
+    p.value = 0;
     p.setValueAtTime(0.0001, t);
     p.linearRampToValueAtTime(piek, t + a);
     p.exponentialRampToValueAtTime(0.0001, t + a + d);
@@ -442,6 +445,7 @@
         }
         const fl = x.c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2200; fl.Q.value = 0.7;
         const g = x.c.createGain();
+        g.gain.value = 0;                                          // zie omhul: geen tik vóór het begin
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime((vorm === 'square' ? 0.035 : 0.07) * x.luid, t + 0.03);
         g.gain.setValueAtTime((vorm === 'square' ? 0.035 : 0.07) * x.luid, t + 4 * stap - 0.06);

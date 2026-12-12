@@ -249,9 +249,12 @@ async function overzicht(o, rk, tier) {
   const len = await rijen(o.c, "SELECT id, soort, hoofdsom, open_bedrag, rente_bp, start_op, eind_op, status, afgerond_op FROM lening WHERE account_id = ? AND (status IN ('open', 'achterstand') AND open_bedrag > 0 OR (soort = 'woeker' AND status = 'achterstand' AND eind_op > ?)) ORDER BY id", [id, new Date(nu - BANK.LENING.woeker.blokDagen * DAG)]);
   const pand = await onderpand(o.c, id);
   const K = BANK.KLUIS;
+  // vermogensbelasting van de komende nacht (speeltest desktop punt 6): bedrag en moment, zodat de bank hem aankondigt
+  const bel = await require('./spel').belastingVooruit(o.c, id, rang, nu);
   return {
     nu,
     tegoed: tegoed.voorBrowser(o.tegoed),
+    belasting: bel,
     spaar: { saldo: rk.spaar, laagste: rk.laagste, rentePerDag: BANK.SPAAR.rente, plafond: E.centen(BANK.SPAAR.plafondI * I),
       volgendeRente: TIJD.volgendeWissel(rk.dag), vanafRang: BANK.SPAAR.vanafRang,
       // wat er bij de volgende dagwissel bijkomt als het laagste saldo van vandaag zo blijft: netto (na bronheffing), met

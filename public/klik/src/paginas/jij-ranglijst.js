@@ -21,7 +21,7 @@
   const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'families'];
   const LID_CHIP = ['', 'chip--vip', 'chip--hr'];
   // meldknop per speler (M5-07): naar het meldformulier van de site, met de straatnaam ingevuld
-  const meld = naam => h`<a class="knop knop--stil knop--icoon" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}">${ico('let-op')}<span class="vh">${'Meld ' + naam}</span></a>`;
+  const meld = naam => h`<a class="rl-meld" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}" aria-label="${'Meld ' + naam}">${TX().meld}</a>`;
 
   // ---------------------------------------------------------------- gegevens per lijst en filter
   const st = { lijst: 'seizoen', gratis: false };
@@ -57,7 +57,15 @@
     }, e => { x.meerFout = e; }).finally(() => { x.meerBezig = null; OW.na(false); });
     OW.na(false);
   }
+  // je XP in de rivalen: hetzelfde getal als de lijst Altijd (de momentopname van de server), zodat er op één scherm nooit
+  // twee getallen staan; zolang die er niet is je XP van nu
+  function jouwXp() {
+    const a = lijsten.get(sl('altijd', false));
+    if (a && a.jij && Number.isFinite(+a.jij.waarde) && !a.jij.geschat) return +a.jij.waarde;
+    return +((w.T && w.T.tegoed && w.T.tegoed.xp) || 0);
+  }
   function haalRivalen() {
+    haal('altijd', false).catch(() => {});
     if (!rivalen && !rivalenBezig) {
       rivalenBezig = OW.api.get('/api/ranglijst/rivalen').then(a => { rivalen = a.rivalen || []; }, () => {})
         .finally(() => { rivalenBezig = null; OW.na(false); });
@@ -89,11 +97,13 @@
         <span class="rl-rij__waarde">${waarde(l, r)}</span></li>`;
     }
     const sub = [r.rangNaam, r.familie].filter(Boolean).join(' · ');
+    // VIP en High roller staan als label bij de naam, op elke breedte (de chips rechts vallen op de telefoon weg)
+    const lidLabel = lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]} rl-rij__lid">${TX().lidNamen[lid]}</span>` : '';
     return h`<li class="rl-rij${r.jij ? ' is-jij' : ''}${r.podium ? ' rl-rij--p' + r.plek : ''}" data-k="${waar}${r.plek}"${r.jij ? h` id="rl-${waar}-mij"` : ''}>
       <span class="rl-rij__plek">${r.plek}</span>
       <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
-      <span class="rl-rij__wie"><span class="rl-rij__naam">${r.naam}</span><span class="rl-rij__sub">${sub}</span></span>
-      <span class="rl-rij__chips">${lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]}">${TX().lidNamen[lid]}</span>` : ''}${r.nieuw ? h`<span class="chip chip--klein" title="${t.nieuwUitleg}">${t.nieuw}</span>` : ''}${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : meld(r.naam)}</span>
+      <span class="rl-rij__wie"><span class="rl-rij__naamregel"><span class="rl-rij__naam">${r.naam}</span>${lidLabel}</span><span class="rl-rij__sub">${sub}</span></span>
+      <span class="rl-rij__chips">${r.nieuw ? h`<span class="chip chip--klein" title="${t.nieuwUitleg}">${t.nieuw}</span>` : ''}${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : meld(r.naam)}</span>
       <span class="rl-rij__waarde">${waarde(l, r)}</span></li>`;
   }
   function skeletRijen(n) { return h`${Array.from({ length: n }, (x, i) => h`<li class="rl-rij rl-rij--skelet" data-k="sk${i}"><span class="skelet"></span></li>`)}`; }
@@ -139,8 +149,12 @@
     return h`<div class="rl-mij__kop"><h2 class="kaart__titel" id="rl-mij-t">${t.jouwPlek}</h2>
         ${j.nietInDezeLijst ? '' : h`<p class="rl-mij__plek"><b>${j.geschat ? '±' : ''}${TX().punten(j.plek)}</b> <span>${t.van(j.van)}</span></p>`}</div>
       ${notities.map(n => h`<p class="rl-notitie">${ico('info', 'ico ico--s')}<span>${n}</span></p>`)}
-      ${x.buurt.length ? h`<h3 class="rl-mij__sub">${t.jouwBuurt}</h3><ol class="rl-lijst rl-lijst--buurt" role="list">${x.buurt.map(r => rijHtml(l, r, 'b'))}</ol>` : ''}`;
+      ${x.buurt.length && !buurtInLijst(x) ? h`<h3 class="rl-mij__sub">${t.jouwBuurt}</h3><ol class="rl-lijst rl-lijst--buurt" role="list">${x.buurt.map(r => rijHtml(l, r, 'b'))}</ol>`
+        : x.buurt.length ? h`<p class="kleur-2 rl-zin">${t.inLijst}</p>` : ''}`;
   }
+
+  // staan jij en je buren al in het geladen deel van de lijst, dan herhaalt Jouw plek ze niet
+  const buurtInLijst = x => x.buurt.every(b => x.rijen.some(r => r.plek === b.plek));
 
   // ---------------------------------------------------------------- de lijst
   function lijstHtml() {
@@ -163,7 +177,7 @@
   function rivalenHtml() {
     const t = TX().rl;
     if (!rivalen) return h`<ol class="rl-lijst" role="list">${skeletRijen(4)}</ol>`;
-    const mijnXp = +((w.T && w.T.tegoed && w.T.tegoed.xp) || 0);
+    const mijnXp = jouwXp();
     const voorbij = rivalen.filter(r => r.xp < mijnXp).length;
     const naam = (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || t.jij;
     const rij = rivalen.map(r => Object.assign({ jij: false }, r));
@@ -248,7 +262,7 @@
       p.vak('rl-mij', sleutel, metPortret(mijnHtml));
       p.vak('rl-lijst', sleutel, metPortret(lijstHtml));
       p.vak('rl-plak', sleutel, plakHtml);
-      p.vak('rl-rivalen', () => [!!rivalen, +((w.T && w.T.tegoed && w.T.tegoed.xp) || 0)], metPortret(rivalenHtml));
+      p.vak('rl-rivalen', () => [!!rivalen, jouwXp()], metPortret(rivalenHtml));
 
       const det = root.querySelector('.rl-rivalen');
       if (det && w.matchMedia && w.matchMedia('(width >= 1024px)').matches) det.open = true;

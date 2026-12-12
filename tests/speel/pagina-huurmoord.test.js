@@ -103,14 +103,15 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
     // wachttijden per lidmaatschap
     await page.click('.hm-lopend .werk-meer summary');
     const lid = await page.evaluate(() => [...document.querySelectorAll('.hm-lopend .werk-lid tbody tr')].map(tr => [...tr.children].map(c => c.textContent)));
-    assert.deepEqual(lid, [['Voorbereiding', '20 min tot 1 uur', '16 min tot 48 min', '13 min tot 39 min'], ['Nieuw contract', '2 uur', '1 uur 36 min', '1 uur 18 min']]);
+    // staand: per lidmaatschap een rij (op een telefoon breken de cellen anders woord voor woord)
+    assert.deepEqual(lid, [['Gratis jij', '20 tot 60 min', '2 uur'], ['VIP', '16 tot 48 min', '1 uur 36 min'], ['High roller', '13 tot 39 min', '1 uur 18 min']]);
     // het blad van De Kassier (spel: Sluipen) en aannemen; de server krijgt alleen het id van het contract
     const verzoeken = [];
     page.on('request', r => { if (r.method() === 'POST' && r.url().includes('/api/huurmoord/')) verzoeken.push([r.url().split('/api')[1], r.postDataJSON()]); });
     await page.waitForFunction(() => window.MG && typeof MG.speel === 'function');
     await page.click('[data-actie="hm-kies"][data-arg="c01"]');
     await page.waitForSelector('dialog.blad--hm[open]');
-    assert.match(await tekst(page, 'dialog.blad--hm'), /De Kassier.*Haal De Kassier van het bord\..*Kost\s*\d+ energie.*Voorbereiding\s*20 min tot 1 uur.*Spel\s*Sluipen/);
+    assert.match(await tekst(page, 'dialog.blad--hm'), /De Kassier.*Haal De Kassier van het bord\..*Kost\s*\d+ energie.*Voorbereiding\s*\d+ min.*Spel\s*Sluipen/);
     await page.click('dialog.blad--hm [data-actie="hm-aannemen"]');
     await page.waitForSelector('dialog.blad--hm', { state: 'detached' });
     await page.waitForSelector('.hm-dossier .hm-stap');

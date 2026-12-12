@@ -74,5 +74,9 @@
 .ck-niveau:not(.is-binnen) h3{color:var(--tekst-2)}
 
 @media (width >= 640px){.ck-uitdaging{grid-template-columns:56px minmax(0,1fr) auto}.ck-uitdaging__doe{grid-column:auto;justify-self:end}}
-@media (width >= 1024px){.ck-raster .ck-held{grid-row:span 2}}
+/* twee kolommen die elk van boven naar beneden lopen (kaart en niveaus links, uitdagingen en stempels rechts), zonder gaten;
+   op de telefoon één rij in de volgorde kaart, uitdagingen, stempels, niveaus */
+.ck-kol{display:contents}
+.ck-niveaus-kaart{order:1}
+@media (width >= 1024px){.ck-kol{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}.ck-niveaus-kaart{order:0}}
 }

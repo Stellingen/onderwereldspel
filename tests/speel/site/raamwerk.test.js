@@ -138,3 +138,28 @@ test('ingelogd (cookie ow_in=1): Verder spelen en de naam in de kop', async () =
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
+
+// A2-8: de kop toont je straatnaam (niet de gebruikersnaam, D105); een lange naam krijgt een beletselteken en duwt de knop
+// Verder spelen niet uit beeld op 390 px
+test('ingelogd: straatnaam in de kop, lang afgekapt met …, Verder spelen helemaal in beeld', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await context.addCookies([{ name: 'ow_in', value: '1', url: URL }]);
+    await page.route(URL + '/api/ik', route => route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ naam: 'gebruiker_123', straatnaam: 'Ricardo de Haan' }) }));
+    await page.goto(URL + '/spel');
+    const naam = page.locator('.kop__acties a[href="/account"]');
+    await page.locator('.kop__acties a[href="/game"]').waitFor({ state: 'visible' });
+    assert.equal(await naam.textContent(), 'Ricardo de Haan');
+    const m = await page.evaluate(() => {
+      const a = document.querySelector('.kop__acties a[href="/account"]'), k = document.querySelector('.kop__acties a[href="/game"]');
+      const s = getComputedStyle(a);
+      return { ellips: s.textOverflow, afgekapt: a.scrollWidth > a.clientWidth, knopRechts: k.getBoundingClientRect().right, breed: innerWidth,
+        hoog: a.getBoundingClientRect().height };
+    });
+    assert.equal(m.ellips, 'ellipsis');
+    assert.ok(m.knopRechts <= m.breed, `Verder spelen valt buiten beeld: ${m.knopRechts}`);
+    assert.ok(m.hoog >= 44, `raakvlak ${m.hoog}`);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

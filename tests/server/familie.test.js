@@ -82,15 +82,17 @@ async function vraag(pad, { id, body } = {}) {
 }
 const doe = (pad, id, body = {}) => vraag('/api/familie/' + pad, { id, body: Object.assign({ opdracht: ulid() }, body) });
 // perfect spelen zoals de browser: per ronde het signaal ophalen als hij begint (het zaad blijft op de server) en
-// 130 ms na het signaal drukken; de klok loopt mee met de echte speeltijd
-async function perfect(wat, id) {
+// snel als een goede speler drukken (220 tot 290 ms na het signaal, net onder de tegenpartij van 300 ms en meer); de klok
+// loopt mee met de echte speeltijd. (Eerst steeds 130 ms: dat is een script, en dat wint sinds de misbruikronde niet meer.)
+const MENS = [220, 260, 240, 290, 230, 270];
+async function perfect(wat, id, reactie = MENS) {
   const tikken = [];
   for (let i = 0; i < FAM.F.RONDES; i++) {
     klok += S;
     const r = await doe(wat + '/ronde', id, { nr: i });
     assert.equal(r.status, 200, r.tekst);
-    tikken.push(r.json.ronde.signaal + 130);
-    klok += r.json.ronde.signaal + 150;
+    tikken.push(r.json.ronde.signaal + reactie[i]);
+    klok += r.json.ronde.signaal + reactie[i] + 20;
   }
   return tikken;
 }
@@ -404,4 +406,13 @@ test('wie offline was, houdt zijn familie, zijn geld en zijn bezit, ook na verlo
   const k = await familie.kasControle(db);
   assert.ok(k.ok, JSON.stringify(k.verschillen));
   assert.ok((await tegoed.afstem(db)).ok);
+});
+
+test('slag: een script dat net boven 120 ms of steeds even snel tikt, wint niet (misbruikronde, FEITEN §13)', async () => {
+  const fam = require('../../server/routes/familie');
+  assert.equal(fam.geenMens([125, 130, 128, 131, 126, 129]), true, 'net boven 120 ms');
+  assert.equal(fam.geenMens([200, 205, 202, 208, 201, 206]), true, 'zes keer bijna even snel');
+  assert.equal(fam.geenMens(MENS), false, 'een snelle mens');
+  assert.equal(fam.geenMens([180, 175, 190, 240, 260, 200]), false, 'de snelste mensen');
+  assert.equal(fam.geenMens([125, 130, 128]), false, 'te weinig reacties om iets te zeggen');
 });

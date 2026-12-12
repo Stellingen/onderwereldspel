@@ -27,7 +27,7 @@ module.exports = {
     blokken: [
       {
         kop: '**Een dag in Onderwereld**',
-        tekst: 'Om {dagwissel} uur begint een nieuwe dag. Dan krijg je {aantal_dagdoelen} nieuwe dagdoelen, en je familie heeft een nieuwe grote klus. Je hoeft er niet de hele dag bij te zijn. Je zaken verdienen door terwijl je weg bent, tot hun kas vol is, en een baantje loopt ook gewoon door.',
+        tekst: 'Om {dagwissel} uur begint een nieuwe dag. Dan krijg je {aantal_dagdoelen} nieuwe dagdoelen. Je hoeft er niet de hele dag bij te zijn. Je zaken verdienen door terwijl je weg bent, tot hun kas vol is, en een baantje loopt ook gewoon door.',
       },
       {
         kop: '**Energie**',

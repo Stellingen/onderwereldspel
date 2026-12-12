@@ -1,6 +1,6 @@
 'use strict';
 // Tab Families `/families` (BOUWPLAN M5-T, ontwerp 08 §3, teksten 08-teksten/07-families.md, advies 08-website/01 §3.4).
-// Banner · alle families (ankers #<id>) · binnenkomen en opklimmen · de grote klus · wie heeft de macht · slot · verder.
+// Banner · alle families (ankers #<id>) · binnenkomen en opklimmen · eer en de kas · wie heeft de macht · slot · verder.
 //
 // "Alle families": de twaalf uit gedeeld/data/families.js (M2-08), elk met een eigen anker (/families#garde, de route stuurt
 // /families/<id> hierheen). Per familie de naam, "Voordeel: …" (sterk) en "Binnenkomen vanaf …" (vanafRang). De zin per
@@ -26,10 +26,10 @@ module.exports = function families(h) {
   const lijst = alleFamilies(h, p);
   if (lijst) delen.push(lijst);
 
-  // binnenkomen, de grote klus en de macht: drie kaarten naast elkaar op de computer
+  // binnenkomen, eer en de kas, en de macht: drie kaarten naast elkaar op de computer (er is geen dagelijkse grote klus)
   delen.push(h.blok('binnenkomen', `<div class="twee-uitleg drie-uitleg">` +
     V.kaart(h, 'i-sleutel', V.blokVan(p, 'binnenkomen_en_opklimmen'), 'opklimmen') +
-    V.kaart(h, 'i-doel', V.blokVan(p, 'de_grote_klus'), 'grote-klus') +
+    V.kaart(h, 'i-doel', V.blokVan(p, 'eer_en_de_kas'), 'eer') +
     V.kaart(h, 'i-trofee', V.blokVan(p, 'wie_heeft_de_macht'), 'macht') + `</div>`));
 
   delen.push(V.slotEnVerder(h, p));

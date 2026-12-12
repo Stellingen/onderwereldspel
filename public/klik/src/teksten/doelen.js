@@ -142,6 +142,7 @@
       gelijk: 'Eén pad voor iedereen, en er is niets te koop. Na het seizoen blijft alles wat je hebt gewoon staan.',
       hoe: 'Punten krijg je voor dagdoelen (10 per doel en 10 voor alle drie) en voor contracten (60 per stuk en 40 extra voor alle drie).',
       inhaal: 'Je loopt achter op het schema. Tot je bij bent, krijg je dubbele punten.',
+      inhaalKort: '×2',
       ophalen: n => (n === 1 ? 'Haal 1 trede op' : `Haal ${n} treden op`),
       bezig: 'Ophalen…',
       soorten: { geld: 'wit geld', kleding: 'kledingstuk', kleur: 'kleurvariant', rand: 'rand', titel: 'seizoenstitel' },

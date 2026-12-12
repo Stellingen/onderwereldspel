@@ -25,7 +25,8 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (ik) {
         if (!ik || !ik.naam) { toon(false); return; }
-        d.querySelectorAll('[data-naam]').forEach(function (e) { e.textContent = ik.naam; });
+        // de straatnaam (zoals in het spel); de gebruikersnaam is alleen om in te loggen (D105)
+        d.querySelectorAll('[data-naam]').forEach(function (e) { e.textContent = ik.straatnaam || ik.naam; e.title = ik.straatnaam || ik.naam; });
         toon(true);
       })
       .catch(function () { toon(false); });

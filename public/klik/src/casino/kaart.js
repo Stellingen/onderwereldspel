@@ -170,6 +170,7 @@
     const vandaag = (sp.vandaag && sp.vandaag.punten) || 0;
     return h`${pag.kopHtml('Mijn kaart', 'Je kaart geeft gemak en uiterlijk. Nooit geld of betere kansen.', '/game/casino/kaart', 'fiche')}
     <div class="cpag__raster ck-raster">
+      <div class="ck-kol">
       <section class="cpag__kaart ck-held" aria-labelledby="ck-k-t">
         <h2 id="ck-k-t" class="vh">Je kaart</h2>
         ${kaartBeeld(sp)}
@@ -180,6 +181,14 @@
         </div>
       </section>
 
+      <section class="cpag__kaart ck-niveaus-kaart" aria-labelledby="ck-n-t">
+        <h2 id="ck-n-t" class="cpag__sectie">Wat je kaart je geeft</h2>
+        ${niveausHtml(sp)}
+        <p class="ck-klein">Punten krijg je door te spelen (hooguit ${PUNTEN_PER_DAG} per dag) en voor een uitdaging (20). Je kaart geeft geen geld terug, geen hogere limieten en verandert niets aan je kansen. Voor iedereen gelijk, ook voor leden.</p>
+      </section>
+      </div>
+
+      <div class="ck-kol">
       <section class="cpag__kaart" aria-labelledby="ck-u-t">
         <h2 id="ck-u-t" class="cpag__sectie">Uitdagingen van vandaag</h2>
         ${st.fout ? h`<p class="veld__fout">${st.fout}</p>` : ''}
@@ -190,12 +199,7 @@
         <h2 id="ck-s-t" class="cpag__sectie">Stempelkaart van het rad</h2>
         ${stempelsHtml(sp)}
       </section>
-
-      <section class="cpag__kaart ck-niveaus-kaart" aria-labelledby="ck-n-t">
-        <h2 id="ck-n-t" class="cpag__sectie">Wat je kaart je geeft</h2>
-        ${niveausHtml(sp)}
-        <p class="ck-klein">Punten krijg je door te spelen (hooguit ${PUNTEN_PER_DAG} per dag) en voor een uitdaging (20). Je kaart geeft geen geld terug, geen hogere limieten en verandert niets aan je kansen. Voor iedereen gelijk, ook voor leden.</p>
-      </section>
+      </div>
     </div>
     <p class="cpag__voet">${pag.REGEL}</p>`;
   }

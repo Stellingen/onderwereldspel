@@ -150,10 +150,12 @@
       aria-label="${o.label || ''}"><i style="--w:${deel.toFixed(3)}"></i></div>`;
   }
   const stand = (x, v, n) => (x.geld ? TX().voortgang(euro(v), euro(n)) : TX().voortgang(getal(v), getal(n)));
+  // wie achterloopt op het seizoen krijgt dubbele punten (de server zegt het: seizoen.inhaal); dat staat dan ook op de kaart
+  const inhaal = () => !!(st.s && st.s.inhaal);
   function beloningChips(b, o) {
     o = o || {};
     if (!b) return '';
-    return h`<span class="chips doel-loon">${b.geld ? h`<span class="chip chip--geld">${ico('munt', 'ico ico--s')}${euro(b.geld)}</span>` : ''}${b.xp ? h`<span class="chip chip--messing">${ico('xp', 'ico ico--s')}${TX().xp(b.xp)}</span>` : ''}${b.punten && !o.zonderPunten ? h`<span class="chip">${ico('ster', 'ico ico--s')}${TX().punten(b.punten)}</span>` : ''}</span>`;
+    return h`<span class="chips doel-loon">${b.geld ? h`<span class="chip chip--geld">${ico('munt', 'ico ico--s')}${euro(b.geld)}</span>` : ''}${b.xp ? h`<span class="chip chip--messing">${ico('xp', 'ico ico--s')}${TX().xp(b.xp)}</span>` : ''}${b.punten && !o.zonderPunten ? h`<span class="chip" title="${inhaal() ? TX().seizoen.inhaal : ''}">${ico('ster', 'ico ico--s')}${TX().punten(b.punten)}${inhaal() ? h`<b class="doel-dubbel">${TX().seizoen.inhaalKort}</b>` : ''}</span>` : ''}</span>`;
   }
   function munten() {
     return OW.ruw('<span class="doel-munten" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>');
@@ -215,7 +217,7 @@
 
   function dagSleutel() {
     const d = st.d;
-    return ['dag', st.versie.d, st.lv, !!st.fout.d, d ? d.doelen.length : -1, st.gloed.size, st.innen.size];
+    return ['dag', st.versie.d, st.lv, !!st.fout.d, d ? d.doelen.length : -1, st.gloed.size, st.innen.size, inhaal()];
   }
 
   function dagHtml() {
@@ -333,7 +335,7 @@
     </li>`;
   }
 
-  function contractSleutel() { return ['c', st.versie.c, st.lv, !!st.fout.c]; }
+  function contractSleutel() { return ['c', st.versie.c, st.lv, !!st.fout.c, inhaal()]; }
   function contractHtml() {
     const c = st.c, t = TX().contract;
     if (!c) return st.fout.c ? foutHtml() : laadHtml();

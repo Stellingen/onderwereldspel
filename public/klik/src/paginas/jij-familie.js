@@ -37,6 +37,8 @@
     return R ? R.stand(+t.xp || 0).rang : 0;
   }
 
+  const lidTier = () => (w.T && w.T.tier) || 0;
+
   // ---------------------------------------------------------------- datum
   function datum(ms) {
     const t = TX(), d = OW.tijd.delen(ms);
@@ -190,6 +192,7 @@
           <span class="chip">${ico('ster')}${t.jouwEer} ${TX().punten(j.eer)}</span>
           <span class="chip">${ico('trofee')}${t.plek(mijn.plek)}</span>
           ${j.stoel ? h`<span class="chip chip--messing">${ico('kroon')}${t.stoel[j.stoel]}</span>` : ''}
+          ${lidTier() ? h`<span class="chip ${lidTier() === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon')}${TX().lidNamen[lidTier()]}</span>` : ''}
         </div>
         <p class="fam-kop__klein">${t.sinds(dag(j.sinds))} · <button type="button" class="link fam-kop__weg" data-actie="fam-weg">${t.weggaan}</button></p>
       </div>`;
@@ -348,12 +351,12 @@
   // ---------------------------------------------------------------- stoelen en kas
   // meldknop per speler (M5-07): naar het meldformulier van de site, met de straatnaam ingevuld; niet bij jezelf
   const mijnNaam = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || null;
-  const meld = naam => h`<a class="knop knop--stil knop--icoon" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}">${ico('let-op')}<span class="vh">${'Meld ' + naam}</span></a>`;
+  const meld = naam => h`<a class="rl-meld" href="${'/melden?soort=speler&over=' + encodeURIComponent(naam)}" aria-label="${'Meld ' + naam}">${TX().meld}</a>`;
   function stoelRij(titel, z, rang) {
     const t = TX().fam;
     if (!z) {
       return h`<li class="fam-stoel fam-stoel--vrij"><span class="fam-stoel__beeld">${ico('slot-open')}</span>
-        <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${t.vrij}</b><span class="kleur-3">${t.stoelEis(rangNaam(rang))}</span></span></li>`;
+        <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><b>${t.vrij}</b><span class="kleur-3">${mijnRang() >= rang ? t.stoelNogNiet : t.stoelEis(rangNaam(rang))}</span></span></li>`;
     }
     const beschermd = z.beschermdTot && z.beschermdTot > OW.nu();
     return h`<li class="fam-stoel">
@@ -394,8 +397,24 @@
       return h`<button type="button" class="knop knop--breed" aria-disabled="true">${ico('slot', 'ico ico--s')}${t.teLaag(rangNaam(f.vanafRang))}</button>`;
     }
     if (j && j.familie && j.wisselenVanaf > nu) return '';     // één regel boven de lijst zegt tot wanneer
+    if (!eisenGehaald(f)) return h`<button type="button" class="knop knop--breed" aria-disabled="true">${ico('slot', 'ico ico--s')}${t.eisenNog}</button>`;
     if (j && j.familie) return h`<button type="button" class="knop knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.overstappen}</button>`;
     return h`<button type="button" class="knop knop--breed" data-actie="fam-kies" data-arg="${f.id}">${t.lidWorden}</button>`;
+  }
+  // extra eisen van een familie (klussen, dagen, gewassen): op de kaart, met wat je al hebt, voordat je klikt
+  const eisen = f => (Array.isArray(f.eisen) ? f.eisen : []);
+  const eisenGehaald = f => eisen(f).every(e => e.gehaald !== false);
+  function eisHeb(e) {
+    const t = TX().fam;
+    if (e.heb == null) return '';
+    if (e.soort === 'gewassen') return t.eisHeb(OW.geld.tekst(e.heb, { soort: 'bezit' }));
+    if (e.soort === 'dagen') return t.eisHebDagen(e.heb);
+    return t.eisHeb(TX().punten(e.heb));
+  }
+  function eisenHtml(f) {
+    if (!eisen(f).length || lidVan() === f.id) return '';
+    return h`<ul class="fam-eisen" role="list" aria-label="${TX().fam.eisenLabel}">${eisen(f).map(e => h`<li class="${e.gehaald ? 'is-gehaald' : ''}">
+      ${ico(e.gehaald ? 'vink' : 'slot', 'ico ico--s')}<span>${e.tekst}${!e.gehaald && e.heb != null ? h`<span class="kleur-3"> · ${eisHeb(e)}</span>` : ''}</span></li>`)}</ul>`;
   }
   function alleHtml() {
     const t = TX().fam, d = gd.data;
@@ -414,6 +433,7 @@
           <span>${ico('familie', 'ico ico--s')}${t.leden(f.leden)}</span>
           <span>${ico('stad', 'ico ico--s')}${t.delen[f.deel] || ''}</span>
         </div>
+        ${eisenHtml(f)}
         ${knopVoor(f)}
       </li>`)}</ul>`;
   }
@@ -444,7 +464,7 @@
           <section class="kaart kaart--ruim fam-slagkaart" data-vak="fam-slag"></section>
         </div>
         <div class="kolom">
-          <section class="kaart kaart--ruim" data-vak="fam-stoelen"></section>
+          <section class="kaart kaart--ruim fam-stoelkaart" data-vak="fam-stoelen"></section>
           <section class="kaart kaart--ruim fam-kas" data-vak="fam-kas"></section>
         </div>
       </div>
@@ -461,7 +481,14 @@
       p.vak('fam-fout', () => [!!gd.fout && !gd.data, klaar()], () => (gd.fout && !gd.data && klaar() ? foutHtml() : ''));
       // zonder familie staat de keuze bovenaan, met familie onderaan (alleen de volgorde wisselt, in css)
       const raster = root.querySelector('.fam-raster');
-      p.vak('fam-lidstand', () => !!lidVan(), () => { raster.classList.toggle('is-lid', !!lidVan()); return ''; });
+      // op de computer: zonder familie staat de stand rechts naast de keuze, met familie onder Aan tafel en de kas, zodat
+      // geen kolom half leeg blijft (op de telefoon bepaalt de css de volgorde)
+      p.vak('fam-lidstand', () => !!lidVan(), () => {
+        raster.classList.toggle('is-lid', !!lidVan());
+        const rechts = raster.children[1], stand = root.querySelector('.fam-periode');
+        if (rechts && stand) { if (lidVan()) rechts.appendChild(stand); else rechts.prepend(stand); }
+        return '';
+      });
       p.vak('fam-periode', () => {
         const d = gd.data;
         return sleutelData().concat(d ? OW.nu() >= d.periode.oorlogVan : false, d ? d.periode.nr : 0);

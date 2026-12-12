@@ -114,6 +114,11 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
         assert.equal(uit.lijstNu, 'Gratis', 'je eigen maat is gemarkeerd');
       }
       assert.ok(uit.hr.includes('Inzet en uitbetaling in het casino 50% hoger'));
+      // wat alleen High roller heeft staat op zijn kaart; een voordeel met een voorwaarde zegt die voorwaarde
+      for (const r of ['2 baantjes tegelijk', 'Limietorders op de beurs', 'Je geldstromen van 90 dagen, om te downloaden', 'Koersen van 30 dagen terugkijken, met koersalarm', 'Een dagdoel ruilen: 3 keer per dag']) {
+        assert.ok(uit.hr.includes(r), r + ' | ' + uit.hr.join('|'));
+      }
+      assert.ok(uit.vip.includes('Zwart geld gaat vanzelf naar je kluis thuis, als je er een hebt'));
       assert.match(uit.nu, /^Dit heb je nu$/);
       assert.match(uit.voet, /Kopen kan nog niet/);
       assert.ok(!uit.knoppen.some(k => /Betalen|Word VIP|Word High roller|Koop/.test(k)), 'geen koopknop in fase 0: ' + uit.knoppen.join('|'));
@@ -268,5 +273,17 @@ test('uitloggen: naar de voorpagina, de sessie is weg', async () => {
     const r = await page.request.get(URL + '/api/ik');
     assert.equal(r.status(), 401);
     assert.deepEqual(fouten.filter(f => !/401/.test(f)), []);
+  } finally { await context.close(); }
+});
+
+test('"Code verzilveren" in Profiel en instellingen gaat naar het codeveld, met de focus erin', async () => {
+  const { staat } = await speler();
+  const { context, page, fouten } = await open(staat, { pad: '/game/jij/instellingen' });
+  try {
+    await page.click('[data-actie="inst-code"]');
+    await page.waitForFunction(() => location.pathname === '/game/jij/lid' && document.activeElement && document.activeElement.id === 'lid-code');
+    const [top, hoog] = await page.evaluate(() => [document.querySelector('#code').getBoundingClientRect().top, innerHeight]);
+    assert.ok(top >= 0 && top < hoog, `het codeveld staat in beeld (${Math.round(top)})`);
+    assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

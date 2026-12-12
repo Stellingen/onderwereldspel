@@ -189,7 +189,7 @@
         <div><dt>Terugbetaling</dt><dd>${pct}%: van elke € 100 inzet krijg je op lange termijn gemiddeld € ${terug100} terug. In één sessie kan het veel meer of veel minder zijn.</dd></div>
         <div><dt>Schommeling</dt><dd>${SCHOMMEL[s.vol] || SCHOMMEL[0]}</dd></div>
         <div><dt>Grootste winst</dt><dd>${s.max.toLocaleString('nl-NL')} keer je inzet</dd></div>
-        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde${lim.lidK > 1 ? `. Als ${lim.lidK >= 1.5 ? 'High roller' : 'VIP'} zijn je hoogste inzet, je grootste uitbetaling en de grenzen van het casino voor winst en verlies per dag ${lim.lidK >= 1.5 ? 'anderhalf keer' : '1,25 keer'} zo hoog` : ''}</dd></div>` : ''}
+        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde${lim.lidK > 1 ? `. Als ${lim.lidK >= 1.5 ? 'High roller' : 'VIP'} rekent het casino met ${lim.lidK >= 1.5 ? 'anderhalf keer' : '1,25 keer'} je gewone limieten: een hogere inzet, een grotere uitbetaling en ruimere grenzen per dag` : ''}</dd></div>` : ''}
         <div><dt>Onderbroken ronde</dt><dd>De uitslag staat al vast op de server voordat je hem ziet. Valt je verbinding weg of ververs je de pagina, dan zie je dezelfde uitslag zodra je terug bent.</dd></div>
       </dl>`}
       <h3 class="uitleg__kop">Toetsen</h3>
@@ -323,9 +323,11 @@
         st.toonSaldo = null;
         st.kopSaldo();
         naarSchil();
-        if (!r._hervat) { sessieBij((r.uit || 0) - (r.inzet || 0)); zetNetto(q('[data-netto]')); }
+        // gratis (rad, gratis kraslot) telt niet mee in je uitslag, net als in de statistieken
+        const metGeld = r.inzet > 0;
+        if (!r._hervat && metGeld) { sessieBij((r.uit || 0) - (r.inzet || 0)); zetNetto(q('[data-netto]')); }
         if (zin) schil.zeg(zin);
-        if (C.speler && C.speler.vandaag && !r._hervat) { C.speler.vandaag.netto += (r.uit || 0) - r.inzet; C.speler.vandaag.rondes++; }
+        if (C.speler && C.speler.vandaag && !r._hervat && metGeld) { C.speler.vandaag.netto += (r.uit || 0) - r.inzet; C.speler.vandaag.rondes++; }
         return r.inzet > 0 ? r.uit / r.inzet : 0;
       },
       uitleg: opener => uitleg(id, opener, st.spel && st.spel.uitleg)

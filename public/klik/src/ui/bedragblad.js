@@ -13,6 +13,8 @@
  *     bevestig(c)  null, of { vraag, tekst, knop } voor een tweede stap in hetzelfde blad
  *     doe(c, alles)  na de laatste stap; het blad is dan al dicht (de pagina toont meteen het voorlopige beeld)
  *     start      bedrag waarmee het veld begint (optioneel)
+ *     label      tekst boven het veld in plaats van "Bedrag" (optioneel); klasse: extra klasse op het blad (optioneel)
+ *     onder      Ruw of tekst onder de uitkomst die altijd staat, zoals een risico (optioneel)
  *   }) → { el, zet(c), ververs(), sluit() }
  *
  *   OW.bedragblad.lees(tekst)   '2,5k' → 250000 (centen); '1.250' → 125000; '1,2 mln' → 120000000; onleesbaar → NaN
@@ -199,7 +201,7 @@
     }
 
     blad = OW.venster({
-      titel: o.titel, uitleg: o.uitleg, opener: o.opener, klasse: 'blad--bedrag',
+      titel: o.titel, uitleg: o.uitleg, opener: o.opener, klasse: 'blad--bedrag' + (o.klasse ? ' ' + o.klasse : ''),
       inhoud: doos => {
         const max = maxVan();
         OW.morph(doos, h`<div class="bedragblad">
@@ -217,6 +219,7 @@
               ${[0.25, 0.5, 0.75, 1].map((f, i) => h`<button type="button" data-snel="${f}" aria-pressed="false">${t.snel[i]}<small>${OW.geld.tekst(snelBedrag(f), { soort: 'bezit', ruimte: 'krap' })}</small></button>`)}
             </div>
             <div class="bedragblad__uitkomst" id="${id}-u" aria-live="polite" hidden></div>
+            ${o.onder ? h`<div class="bedragblad__onder">${o.onder}</div>` : ''}
           </div>
           <div class="bedragblad__vraag" hidden></div>
         </div>`.html);

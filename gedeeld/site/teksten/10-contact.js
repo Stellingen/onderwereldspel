@@ -7,7 +7,7 @@ module.exports = {
     blokken: [
       {
         titel: 'Contact · Onderwereld',
-        beschrijving: 'Stel je vraag, meld een fout of meld een speler via het formulier. We antwoorden binnen {reactietijd}, meestal eerder. Mailen of bellen kan ook.',
+        beschrijving: 'Stel je vraag, meld een fout of meld een speler via het formulier. We antwoorden binnen {reactietijd}, meestal eerder.',
       },
     ],
   },

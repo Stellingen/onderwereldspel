@@ -59,7 +59,9 @@ function plan(id, st, moment, L) {
       teken = st.teken; d = druk(0);
     }
     const coyote = st.venster && st.venster.coyote ? st.venster.coyote : 0;
-    d.t = moment === 'vroeg' ? teken - 50 : moment === 'laat' ? teken + L + coyote + 50 : teken + 150;
+    // te laat: 50 ms na het einde van het venster (bij de slag: na de tegenpartij plus marge, st.zij)
+    const eind = id === 'slag' ? st.zij : L + coyote;
+    d.t = moment === 'vroeg' ? teken - 50 : moment === 'laat' ? teken + eind + 50 : teken + 150;
     d.teken = teken;
     return d;
   }
@@ -77,6 +79,7 @@ function plan(id, st, moment, L) {
 }
 function tikPlek(id, d) {
   if (d.plek) return d.plek;
+  if (id === 'carjack-oprit') return [70 + 110 * d.waarde, 534];        // de golf onder je vinger
   return G5.tikPlek(id, d);
 }
 
@@ -103,24 +106,27 @@ async function proef(page, id, bron, zaad) {
     }
     assert.ok(d, `${id}: geen ronde gevonden voor ${moment}`);
     const ts = await page.evaluate(([t, b]) => Math.round(MG.huidig.naarPerf(t) + MG.huidig.correctie(b)), [d.t, bron === 'tik' ? 'tik' : 'toets']);
-    const n0 = await page.evaluate(() => MG.huidig.drukken.length);
+    const n0 = await page.evaluate(() => MG.huidig.drukken.filter(x => !x.los).length);
     const tik = bron === 'tik' ? await H.opPagina(page, ...tikPlek(id, d)) : null;
     const na = await H.druk(page, ts, { code: d.code, tik });               // ring in de handler, verwerkt in het volgende beeld
-    const druk = await page.evaluate(() => MG.huidig.drukken.slice(-2));
-    assert.equal(await page.evaluate(() => MG.huidig.drukken.length), n0 + 1, `${id} ${moment}: precies één druk`);
+    const druk = await page.evaluate(() => MG.huidig.drukken.filter(x => !x.los).slice(-2));
+    // precies één druk (het loslaten van een vastgehouden rem telt apart en is geen druk)
+    assert.equal(await page.evaluate(() => MG.huidig.drukken.filter(x => !x.los).length), n0 + 1, `${id} ${moment}: precies één druk`);
     const dId = druk[druk.length - 1].id;
     assert.ok(na.d && na.d.beeldVerwerkt != null, `${id} ${moment}: niet verwerkt`);
     assert.ok(na.d.beeldVerwerkt - na.d.beeldHandler <= 1, `${id} ${moment}: te laat verwerkt`);
     let oordeel = null;
     if (DOORKOMST.has(id) && !(moment === 'vroeg')) {
       // het oordeel valt bij de doorkomst: niet later dan teken + langste reactietijd (+ één stap), of na de coyote bij laat
-      const grens = moment === 'laat' ? d.t + 2 * 1000 / 120 : d.teken + Lmax + 2 * 1000 / 120;
+      // (een late druk komt pas binnen op zijn ruwe tijd: ev.t plus de correctie van de bron)
+      const corr = await page.evaluate(b => MG.huidig.correctie(b), bron === 'tik' ? 'tik' : 'toets');
+      const grens = moment === 'laat' ? d.t + corr + 2 * 1000 / 120 : d.teken + Lmax + 2 * 1000 / 120;
       const r = await page.evaluate(([r0]) => MG.huidig.staat().ronde > r0 || MG.huidig.fase !== 'spelen', [st.ronde]);
       if (!r) await H.naar(page, Math.round(await page.evaluate(t => MG.huidig.naarPerf(t), grens)) + 1);
       await page.clock.runFor(16);
       oordeel = await page.evaluate(() => MG.huidig.staat().laatste);
       assert.ok(oordeel && oordeel.ronde === st.ronde, `${id} ${moment}: geen oordeel bij de doorkomst`);
-      assert.ok(oordeel.t <= grens + 1e-6, `${id} ${moment}: oordeel op ${oordeel.t}, uiterlijk ${grens}`);
+      assert.ok(oordeel.t <= grens + 1e-6, `${id} ${moment}: oordeel op ${oordeel.t}, uiterlijk ${grens} (druk ${JSON.stringify(druk[druk.length - 1])}, plan ${JSON.stringify(d)}, oordeel ${JSON.stringify(oordeel)})`);
     } else if (DOORKOMST.has(id)) {
       // te vroeg bewegen telt niet (je springt of stuurt wel); de ronde loopt gewoon door
       oordeel = { soort: 'beweging' };
@@ -129,8 +135,9 @@ async function proef(page, id, bron, zaad) {
     } else {
       oordeel = await page.evaluate(() => MG.huidig.staat().laatste);
       assert.ok(oordeel && oordeel.id === dId, `${id} ${moment}: het oordeel hoort bij deze druk (${JSON.stringify(oordeel)})`);
+      if (oordeel.soort !== 'wacht') assert.equal(oordeel.ronde, st.ronde, `${id} ${moment}: oordeel in de ronde van de druk`);
     }
-    const v = await page.evaluate(b => MG.huidig.venster(b), bron === 'tik' ? 'tik' : 'toets');
+    const v = TIMING.includes(id) ? await page.evaluate(b => MG.huidig.venster(b), bron === 'tik' ? 'tik' : 'toets') : null;
     const raak = oordeel.soort === 'raak' || oordeel.soort === 'precies';
     if (moment === 'optijd') assert.ok(raak, `${id} op tijd: ${oordeel.soort}`);
     else if (TIMING.includes(id)) {
@@ -166,7 +173,7 @@ let browser, staat;
 test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });
 test.after(async () => { if (browser) await browser.close(); });
 
-const GROEPEN = [['timing', TIMING], ['reactie', REACTIE], ['keuze', KEUZE]];
+const GROEPEN = [['timing', TIMING], ['reactie', REACTIE], ['keuze', KEUZE]].filter(([n]) => !process.env.A26_ALLEEN || process.env.A26_ALLEEN.split(',').includes(n));
 for (const [naam, lijst] of GROEPEN) {
   test(`Chromium: ${naam}: op tijd, 50 ms te vroeg en 50 ms te laat; één druk, meteen zichtbaar, oordeel in het volgende beeld`, async () => {
     const { context, page, fouten } = await H.open(browser, URL, staat, lijst[0]);
@@ -223,7 +230,8 @@ test('Chromium: tabblad verbergen, weglopen halverwege en opnieuw spelen (rennen
       await page.clock.runFor(1500);
       H.geenBouw(await telling());
       const jij = await page.evaluate(() => ({ n: MG.stats.persoon.tekeningen, r: MG.stats.persoon.jij.rechthoek }));
-      assert.ok(jij.n > t0, id + ': je personage wordt getekend');
+      // Plankgas: je gezicht zit in de laag met de knoppen (één keer getekend, per beeld geplakt)
+      if (id !== 'plankgas') assert.ok(jij.n > t0, id + ': je personage wordt getekend');
       const [x, y, b, h] = jij.r;
       assert.ok(x + b > 0 && x < 360 && y + h > 0 && y < 640, `${id}: je personage staat in beeld: ${jij.r}`);
       await page.keyboard.press('Escape');

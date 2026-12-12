@@ -86,6 +86,22 @@ test('Node: perfect wint 20 van 20 zaden, niets verliest altijd, stampen loont n
   }
 });
 
+// A2-5 en A2-9: één regel per druk die de logica kreeg (MG.drukRegel), met tijd na correctie, bron, plek en loslaten
+test('Node: elke druk ligt vast in u.drukken (actie, t, waarde, bron, x, y, los)', () => {
+  const k = laadKern();
+  const u = k.MG.sim(DEF, { zaad: 3, moeilijk: 0.5 }, (() => { let n = 0; return (st, t) => (st.fase === 'ronde' && n < 2 ? (n++, [{ actie: 'druk', t: t + 0.04, bron: n === 1 ? 'tik' : 'toets' }]) : null); })());
+  assert.equal(u.drukken.length, u.invoer.length);
+  assert.equal(u.drukken.length, 2);
+  const [a, b] = u.drukken;
+  assert.equal(a.length, 7);
+  assert.equal(a[0], 'druk');
+  assert.equal(a[3], 't');
+  assert.equal(b[3], 'k');
+  assert.equal(a[6], 0);
+  assert.ok(Math.abs(a[1] - Math.round(a[1] * 10) / 10) < 1e-9, 'tijd op 0,1 ms');
+  assert.equal(JSON.stringify(k.MG.drukRegel({ actie: 'kies', t: 12.345, waarde: null, bron: 'muis', x: 10.06, y: 20.04, los: true })), JSON.stringify(['kies', 12.3, null, 'm', 10.1, 20, 1]));
+});
+
 test('Node: het oordeel dwingt de ondergrens af en is laat ruimer tot er bijgesteld is', () => {
   const k = laadKern();
   const krap = Object.assign({}, TABEL.stand('sneak', { p: 0 }), { venster: { toets: 20, tik: 30 } });
@@ -373,6 +389,34 @@ test('nep-klok: een tabwissel pauzeert; speltijd, klok en invoer staan stil en h
     await tot(page, () => window.__u);
     assert.equal(tikSpel - tik0, 0, `de klok tikte ${tikSpel - tik0} keer tijdens het spel`);
     assert.ok(await page.evaluate(t => OW.klok.tikken > t && MG.bezig === false && !document.getElementById('pagina').inert, tikSpel));
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+// A2-5 (speeltest desktop): Escape en P hervatten de pauze, net als de knop Verder (met 1 s aftellen); de speltijd stond stil
+test('nep-klok: Escape pauzeert en Escape gaat weer verder; P ook', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await start(page, { zaad: 6, moeilijk: 0.5 });
+    // de geluidsknop van de motor staat in de spelbalk (bleef weg zolang hij in een <template> werd gezet)
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.mg-balk [data-actie="geluid-wissel"]').length), 1, 'geluidsknop in de spelbalk');
+    await page.clock.runFor(500);
+    for (const toets of ['Escape', 'KeyP']) {
+      await page.keyboard.press(toets);
+      const voor = await page.evaluate(() => ({ fase: MG.huidig.fase, sim: MG.huidig.sim.t }));
+      assert.equal(voor.fase, 'pauze', `${toets} pauzeert`);
+      await spoel(page, 2000);
+      await page.keyboard.press(toets);                          // de focus staat op Verder; ook dan werkt de toets
+      assert.equal(await page.evaluate(() => MG.huidig.fase), 'verder', `${toets} in de pauze gaat verder`);
+      await page.clock.runFor(1000 + 16);
+      const na = await page.evaluate(() => ({ fase: MG.huidig.fase, sim: MG.huidig.sim.t, zicht: getComputedStyle(document.querySelector('.mg-veld')).visibility }));
+      assert.equal(na.fase, 'spelen');
+      assert.equal(na.zicht, 'visible');
+      assert.ok(na.sim - voor.sim < 60, `de speltijd liep door in de pauze: ${voor.sim} → ${na.sim}`);
+    }
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(3)').click());
+    await tot(page, () => window.__u);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

@@ -255,3 +255,8 @@
 :root[data-beweging="weinig"] .doel-munten,:root[data-beweging="weinig"] .is-innen::after{display:none!important;animation:none!important}
 :root[data-beweging="weinig"] .is-erbij *,:root[data-beweging="weinig"] .is-innen *{animation:none!important}
 }
+
+@layer componenten{
+/* dubbele seizoenspunten zolang je achterloopt (seizoen.inhaal) */
+.doel-dubbel{margin-inline-start:4px;font-weight:var(--g-kop);color:var(--messing-tekst)}
+}

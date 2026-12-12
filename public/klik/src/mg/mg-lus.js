@@ -36,6 +36,7 @@
     const rij = [];
     const timing = [];                       // per oordeel: {bron, fout, raak}
     const invoerLog = [];
+    const drukLog = [];                      // de ene plek waar elke druk vastligt (voor naspelen op de server), zie MG.drukRegel
     let klaar = false, eind = null, eindT = null;
     const haken = o.haken || {};
     const sim = { t: 0, st, rij, timing, stappen: 0, verwerkt: 0, get klaar() { return klaar; } };
@@ -77,6 +78,7 @@
       while (i > 0 && rij[i - 1].t > ev.t) i--;
       rij.splice(i, 0, ev);
       if (invoerLog.length < MAX_INVOER) invoerLog.push(ev.waarde == null ? [ev.actie, Math.round(ev.t)] : [ev.actie, Math.round(ev.t), ev.waarde]);
+      if (drukLog.length < MAX_INVOER) drukLog.push(MG.drukRegel(ev));
       return true;
     };
 
@@ -109,11 +111,25 @@
       u.reden = e.reden || (klaar ? 'klaar' : 'bezig');
       u.gewonnen = u.reden === 'klaar' && u.s >= 0.5;
       u.invoer = invoerLog.slice();
+      u.drukken = drukLog.slice();
       return u;
     };
     return sim;
   }
   MG.maakSim = maakSim;
+
+  // Eén regel per druk, precies zoals de logica hem kreeg (afspraak met A2-9, naspelen op de server):
+  //   [actie, t, waarde, bron, x, y, los]
+  //   t      speltijd in ms na de correctie van de bron, op 0,1 ms (dit is ev.t: het tijdstip waarop de logica oordeelt)
+  //   waarde de waarde van de toets of knop, of null (een tik op het veld: dan kiest de logica uit x en y)
+  //   bron   'k' toets, 't' tik (vinger of pen), 'm' muis: het venster hangt van de bron af
+  //   x, y   plek van een tik in spel-eenheden op 0,1 (null bij een toets)
+  //   los    1 bij het loslaten van een vastgehouden actie, anders 0
+  // Kost niets merkbaars: één kleine lijst per druk, in sim.geef (de handler doet verder niets extra's).
+  const BRON = { toets: 'k', tik: 't', muis: 'm' };
+  const tiende = v => (v == null || !isFinite(v) ? null : Math.round(v * 10) / 10);
+  MG.drukRegel = ev => [ev.actie, tiende(ev.t), ev.waarde == null ? null : ev.waarde, BRON[ev.bron] || 'k', tiende(ev.x), tiende(ev.y), ev.los ? 1 : 0];
+  MG.BRON_LETTER = BRON;
 
   // ---------------------------------------------------------------- de lus in de browser
   MG.maakLus = function (o) {

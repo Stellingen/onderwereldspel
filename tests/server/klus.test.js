@@ -80,8 +80,16 @@ async function vraag(pad, { id, body, kop = {} } = {}) {
 const start = (id, k, extra = {}) => vraag('/api/klus/start', { id, body: Object.assign({ klus: k, opdracht: ulid() }, extra) });
 const overslaan = (id, k) => vraag('/api/klus/overslaan', { id, body: { klus: k, opdracht: ulid() } });
 
-// een eerlijk, foutloos gespeeld spel volgens de stand van het ticket
-function perfect(st) {
+// een eerlijk, foutloos gespeeld spel volgens de stand van het ticket. Met het antwoord van de start (t) een echte opname
+// met het zaad van het ticket (tests/server/opname-hulp.js; de server speelt hem na) en de klok tot na de speelduur;
+// zonder t alleen de tellingen (genoeg voor te snel, te laat en een dicht ticket).
+const { opname } = require('./opname-hulp');
+function perfect(st, t) {
+  if (t) {
+    const o = opname(st.spel, { zaad: t.zaad, mg: t.mg });
+    klok = Math.max(klok, t.nu + o.duur_ms + 300);
+    return o;
+  }
   const u = { treffers: st.rondes, missers: 0, fouten: 0, precies: st.soort === 'keuze' ? 0 : st.rondes, duur_ms: st.minDuurMs + 500 };
   if (st.soort === 'keuze') u.duur_ms = st.duurSnelMs;
   u.s = MG.score(st.spel, u, st);
@@ -190,7 +198,7 @@ test('hetzelfde einde drie keer: één uitslag en één boeking; een nieuwe sleu
   const st = MG.stand('talk', a.json.mg);
   klok += st.minDuurMs + 2 * S;
   worpen.push(0.01, 0.5);                                   // gelukt, buit in het midden
-  const body = eindeBody(a.json, perfect(st));
+  const body = eindeBody(a.json, perfect(st, a.json));
   const uit = [];
   for (let i = 0; i < 3; i++) uit.push(await vraag('/api/klus/einde', { id, body }));
   assert.deepEqual(uit.map(u => u.status), [200, 200, 200]);
@@ -255,22 +263,33 @@ test('te snel: onder 0,5 × minDuur s = 0,2 en signaal tempo; tussen 0,5 en 0,9 
   assert.deepEqual([e3.status, e3.json.code, e3.json.uitslag.s], [422, 'te_laat', 0.2]);
 });
 
-test('de uitslag moet kloppen: een score die niet past of een onmogelijke telling is 422 en het ticket blijft open', async () => {
+test('de uitslag moet kloppen: de server speelt de opname na; een betere uitslag dan gespeeld telt als slordig (422)', async () => {
+  // sinds de misbruikronde (A2-9) speelt de server de opname na met het zaad van het ticket; wat de browser over treffers
+  // zegt, is alleen een controle. Een uitslag die niet past, rondt het ticket af als slordig gespeeld (s 0,2) met een
+  // signaal `score`, zoals te snel; opnieuw proberen met een andere bewering kan dus niet meer.
   const id = await account({ klussen: 10 });
   const a = await start(id, 'zakkenrollen');
   const st = MG.stand('grab', a.json.mg);
-  klok += st.minDuurMs + S;
-  const u = perfect(st);
-  const vals = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, Object.assign({}, u, { treffers: st.rondes - 2, s: 1 })) });
-  assert.deepEqual([vals.status, vals.json.code], [422, 'uitslag_klopt_niet']);
-  const meer = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, Object.assign({}, u, { treffers: st.rondes + 3 })) });
-  assert.deepEqual([meer.status, meer.json.code], [422, 'uitslag_klopt_niet']);
-  assert.equal((await ticket(a.json.ticket)).status, 'open');
-  assert.equal((await regels(id, 'klus_xp')).length, 0);
-  // een korte duur in het verzoek maakt een keuzespel niet sneller dan minDuur
-  const ok = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, u) });
-  assert.equal(ok.status, 200);
+  const echt = opname('grab', { zaad: a.json.zaad, mg: a.json.mg, treffers: 2 });
+  klok = Math.max(klok, a.json.nu + echt.duur_ms + 300);
+  const vals = await vraag('/api/klus/einde', { id, body: eindeBody(a.json, Object.assign({}, echt, { treffers: st.rondes, missers: 0, s: 1 })) });
+  assert.deepEqual([vals.status, vals.json.code, vals.json.uitslag.s, vals.json.uitslag.telt], [422, 'uitslag_klopt_niet', 0.2, 'klopt_niet']);
+  assert.equal((await ticket(a.json.ticket)).status, 'klaar');
+  assert.equal((await db.q("SELECT COUNT(*) AS n FROM signalen WHERE account_id = ? AND soort = 'score'", [id]))[0].n, 1);
+  // een eerlijke opname: de server rekent de score zelf uit, ook als de browser een andere s noemt
+  klok += 70 * S;
+  const b = await start(id, 'zakkenrollen');
+  const u = perfect(MG.stand('grab', b.json.mg), b.json);
+  const ok = await vraag('/api/klus/einde', { id, body: eindeBody(b.json, Object.assign({}, u, { s: 0.1 })) });
+  assert.equal(ok.status, 200, ok.tekst);
   assert.equal(ok.json.uitslag.s, u.s);
+  // zonder opname: niets na te spelen, dus slordig
+  klok += 70 * S;
+  const c = await start(id, 'zakkenrollen');
+  const zonder = perfect(MG.stand('grab', c.json.mg), c.json);
+  delete zonder.drukken;
+  const z = await vraag('/api/klus/einde', { id, body: eindeBody(c.json, zonder) });
+  assert.deepEqual([z.status, z.json.code], [422, 'uitslag_klopt_niet']);
 });
 
 test('de klok van de browser een dag vooruit verandert niets', async () => {
@@ -402,10 +421,13 @@ test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg voor
   assert.equal(u.gelukt, false);
   assert.equal(u.opgepakt, true);
   assert.equal(u.cel.beslag, 500);
-  const hitte = K.hitte({ klus: k, s: u.s, gelukt: false });
+  // de cel is wat het klusblad bij de start beloofde: met de hitte van een mislukte klus met het slechtste spel (s = 0),
+  // niet met de score van daarna (speeltest desktop punt 1: één getal voor blad, meegaan en bajes)
+  assert.equal(a.json.vooruitzicht.celS, u.cel.duurS);
+  const hitte = K.hitte({ klus: k, s: 0, gelukt: false });
   const duurS = k.cel * 60 * (1 + hitte / 200);
   assert.equal(u.cel.duurS, Math.round(duurS));
-  assert.ok(Math.abs(e.json.bronnen.cel.tot - (klok + duurS * S)) <= 1);
+  assert.ok(Math.abs(e.json.bronnen.cel.tot - (klok + Math.round(duurS) * S)) <= 1);
   assert.equal(e.json.tegoed.zwart, 9500);
   klok += 2 * MIN;
   assert.deepEqual([(await start(id, 'envelop')).json.code], ['in_cel']);

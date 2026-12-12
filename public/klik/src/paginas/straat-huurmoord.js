@@ -148,7 +148,7 @@
       <p class="chips"><span class="chip chip--messing">${ico('ster')}${t.uitslag.xp(u.xp)}</span><span class="chip chip--gezocht">${ico('gezocht')}${t.uitslag.hitte(u.hitte)}</span>
         ${u.gezondheid ? h`<span class="chip chip--gezocht">${ico('hart')}${t.uitslag.gezondheid(u.gezondheid)}</span>` : ''}</p>
       <ul class="uitslag__regels" role="list">${regels.map(z => h`<li>${z}</li>`)}</ul>
-      ${u.wraak ? h`<p class="foutvak">${ico('gezocht')}<span>${t.uitslag.wraak}</span></p>` : ''}
+      ${u.wraak && !(st.d && st.d.wraak) ? h`<p class="foutvak">${ico('gezocht')}<span>${t.uitslag.wraak}</span></p>` : ''}
       <div class="knoppen">${u.opgepakt ? h`<a class="knop knop--hoofd" href="/game/bajes" data-nav>${t.uitslag.naarBajes}</a>` : ''}
         <button type="button" class="knop${u.opgepakt ? '' : ' knop--hoofd'}" data-actie="hm-nasleep-weg">${t.uitslag.sluiten}</button></div></div>`;
   }
@@ -185,9 +185,9 @@
     const B = L.TIMERS.huurmoordVoorbereiding.bereik;
     return h`<details class="werk-meer"><summary>${ico('pijl-r', 'ico ico--s werk-meer__pijl')}${t.lid}</summary>
       ${SW().lidTabel(t.lid, [
-        [t.lidVoorbereiding, tr => t.bereik(SW().duur(L.duur('huurmoordVoorbereiding', tr, { basis: B[0] })), SW().duur(L.duur('huurmoordVoorbereiding', tr, { basis: B[1] })))],
+        [t.lidVoorbereiding, tr => t.bereikMin(Math.round(L.duur('huurmoordVoorbereiding', tr, { basis: B[0] }) / 60), Math.round(L.duur('huurmoordVoorbereiding', tr, { basis: B[1] }) / 60))],
         [t.lidNieuw, tr => SW().duur(L.duur('huurmoordNieuw', tr))]
-      ], t.lidNamen, t.jij, t.wat)}</details>`;
+      ], t.lidNamen, t.jij, t.wat, { staand: true })}</details>`;
   }
 
   // ---------------------------------------------------------------- blad met een contract
@@ -195,7 +195,9 @@
     const t = TX(), c = contract(id), i = SW().toestand();
     if (!c) return;
     const dw = doelwit(id), r = reden(c, i), L = OW.regels.tijden, B = L.TIMERS.huurmoordVoorbereiding.bereik;
-    const vb = t.bereik(SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[0] })), SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[1] })));
+    // de server stuurt de voorbereiding van dit contract voor jouw lidmaatschap mee; anders het bereik van alle contracten
+    const vb = c.voorbereidingMs > 0 ? OW.tijd.duurWoorden(c.voorbereidingMs)
+      : t.bereik(SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[0] })), SW().duur(L.duur('huurmoordVoorbereiding', i.tier, { basis: B[1] })));
     OW.venster({
       titel: dw.naam, uitleg: t.blad.opdracht(dw.naam), opener, klasse: 'blad--hm',
       inhoud: h`<div class="hm-blad">
@@ -204,7 +206,7 @@
         <div class="uitkomst">
           <div class="uitkomst__vak"><small>${ico('energie', 'ico ico--s')}${t.blad.kost}</small><b>${t.blad.kostTekst(c.energie)}</b><span>${t.blad.kostUitleg}</span></div>
           <div class="uitkomst__vak"><small>${ico('klok', 'ico ico--s')}${t.blad.voorbereiding}</small><b>${vb}</b><span>${t.blad.voorbereidingUitleg}</span></div>
-          <div class="uitkomst__vak"><small>${ico('speel', 'ico ico--s')}${t.blad.spel}</small><b>${t.spellen[c.spel] || c.spel}</b><span>${t.blad.spelUitleg}</span></div>
+          <div class="uitkomst__vak"><small>${ico('speel', 'ico ico--s')}${t.blad.spel}</small><b>${t.spellen[c.spel] || c.spel}</b><span>${typeof c.kans === 'number' ? t.blad.spelKans(Math.round(c.kans) + '%') : t.blad.spelUitleg}</span></div>
         </div>
         <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.blad.gevolg}</span></p>
         ${r ? h`<p class="foutvak werk-reden" id="hm-blad-reden">${ico('info')}<span>${redenHtml(r)}</span></p>` : ''}
@@ -271,7 +273,8 @@
         start,
         einde: u => OW.api.post('/api/huurmoord/einde', {
           ticket: start.ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers, missers: u.missers, fouten: u.fouten,
-          precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null
+          precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null,
+          drukken: u.voorServer ? u.voorServer.drukken : null, kalibratie: u.voorServer ? u.voorServer.kalibratie : null
         }),
         stop: keuze => stopOpdracht(start.ticket, keuze),
         tekst: a => {

@@ -304,7 +304,7 @@ test('5. families met extra eisen: data, antwoord en controle bij kies; de aanma
   assert.equal(g.json.regels.stoelAccountDagen, 7);
 
   const k = await post('/api/familie/kies', id, { familie: 'erven' });
-  assert.equal(k.status, 403);
+  assert.equal(k.status, 409);                 // een spelregel, geen verboden toegang (speeltest desktop punt 8)
   assert.equal(k.json.code, 'eisen');
   assert.match(k.json.fout, /De Twaalf Stoelen vraagt meer/);
   assert.equal(k.json.eisen.length, 2);

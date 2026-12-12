@@ -27,16 +27,16 @@ profiel en instellingen, uitrusting, bank, beurs, bezit, witwassen, geldstromen,
 
 | Wat | Bestand | Wie |
 |---|---|---|
-| Hoofdletterlabels in de doelen-onderdelen (`.doel-sub`, `.doel__soort`, `.extra__label`, `.seizoen__label`) | `public/klik/src/css/30-componenten/doelen.css` | eigenaar ui/doelen.js |
-| Hoofdletterlabels in Werk, Huurmoord, Achtergrond en de Pixelstad-pagina | `css/40-schermen/werk.css` (r. 124, 214), `achtergrond.css` (r. 33), `stad-kijk.css` (r. 18, 37) | bouwers in aanbouw |
+| ~~Hoofdletterlabels in de doelen-onderdelen~~ opgelost (A2-3, afwerkronde 2) | `css/30-componenten/doelen.css` | klaar |
+| Hoofdletterlabels in Achtergrond en de Pixelstad-pagina (Werk en Huurmoord zijn af, A2-1, 12 dec avond) | `achtergrond.css` (r. 33), `stad-kijk.css` (r. 18, 37) | bouwers in aanbouw |
 | `.stat__getal` heeft in het onderdeel zelf tabelcijfers; ik zet dat per scherm terug. Beter: in de component `font-variant-numeric:normal` en tabelcijfers alleen op `.is-telt` | `css/30-componenten/kaart.css` | integrator |
 | Drie eigen duurformaten ("45 min", "6 min", "2 uur") naast `OW.tijd.duur` ("4:05"): een gedeelde `OW.tijd.duurWoorden(ms)` voor een vaste duur in een zin of op een knop | `kern/klok.js`; gebruikers `paginas/geld-witwassen.js` (`duurTekst`), `geld-beurs.js` (`sinds`), `jij-trainen.js` (`duurKort`) | integrator (kern) |
 | HUD 1280 tot 1439 px: het doel past niet helemaal ("Doe je eerste kl…"); kan pas mooier als de HUD een kortere doeltekst krijgt | `ui/schil.js` (doel-breed), `kern/doel.js` | integrator |
 | De HUD is tussen 1024 en 1279 px twee regels hoog; plakkende kolommen gebruiken `--hud-h` (60 px) als bovenkant en kunnen daar iets onder de HUD schuiven | `css/02-tokens.css` (`--hud-h`), `uitrusting.css` | integrator |
-| Familie: een familie boven je rang toont "Vanaf Inbreker" twee keer (regel en uitgeschakelde knop); de test leest de knop | `paginas/jij-familie.js`, `tests/speel/pagina-jij.test.js` | groep (keuze) |
-| Ranglijst zonder spelers: een leeg podium met alleen 1, 2 en 3 oogt kaal; liever drie silhouetten of de rivalen op het podium | `paginas/jij-ranglijst.js` | volgende ronde |
+| ~~Familie: "Vanaf Inbreker" twee keer~~ opgelost: alleen nog in de knop (A2-3) | `paginas/jij-familie.js` | klaar |
+| ~~Ranglijst: leeg podium~~ opgelost: drie silhouetten met "Nog vrij" (A2-3) | `paginas/jij-ranglijst.js` | klaar |
 | Beurs zonder koersen (lege testdatabase): "Alles 0" en "Je hebt nog niets in je bezit. Kies een product onder Alles." spreekt zichzelf tegen | `paginas/geld-beurs.js`, `teksten/beurs.js` | volgende ronde |
-| Trainen, Thuis uitrusten: "0 energie en 20 gezondheid erbij" | `teksten/trainen.js` | volgende ronde |
+| ~~Trainen: "0 energie en 20 gezondheid erbij"~~ opgelost (A2-3) | `teksten/trainen.js` | klaar |
 | Klussen: lege kaarten per soort in een schermafdruk van de hele pagina komen van `content-visibility:auto`; bij gewoon scrollen staan ze er wel | `css/40-schermen/straat.css` | geen actie |
 | Bajes zonder cel heeft onder de kop geen zin; de lege toestand zegt het al | `teksten/bajes.js` | geen actie |
 | `tests/speel/schil-ui.test.js` ("zijbalk op 1440 px") verwacht het kopje "Grenzen", de zijbalk zegt nu "Je grenzen" | `ui/schil.js` of de test | integrator |

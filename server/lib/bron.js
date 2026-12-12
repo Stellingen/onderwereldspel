@@ -113,11 +113,14 @@ function eisVrij(st, nu) {
  */
 async function zetCel(ctx, st, o) {
   const nu = ctx.nu;
-  const duurS = R.celDuurS(st, { straf: o.straf, korting: o.korting }, nu);
+  // o.duurS: een duur die vooraf beloofd is (klusblad, "Meegaan"); dan precies die (speeltest desktop punt 1)
+  const duurS = o.duurS != null ? Math.max(0, o.duurS) : R.celDuurS(st, { straf: o.straf, korting: o.korting }, nu);
   let beslag = 0;
   if (o.beslag !== false) {
     const zwart = ctx.tegoed.zwart;
+    // o.beslagMax: hooguit zoveel (klus: 3 × de hoogste buit; besluit groepseigenaar 12 dec)
     beslag = Math.floor(zwart * R.B.BESLAG);
+    if (o.beslagMax != null) beslag = Math.min(beslag, Math.max(0, Math.floor(o.beslagMax)));
     if (beslag > 0) { await ctx.boek('zwart', -beslag, 'beslag', { ref: o.reden || null }); ctx.tegoed.zwart -= beslag; }
   }
   st.arrestaties.push(nu);

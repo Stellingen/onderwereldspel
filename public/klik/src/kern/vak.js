@@ -11,6 +11,10 @@
  *   OW.ververs()                      alle vakken langs (staat.js roept dit in het frame na OW.na())
  *   OW.vak.stats                      {rondes, getekend, sleutelMs} voor tests en budgetten
  *
+ * Focus: verdwijnt bij het tekenen de knop met focus (Kopen wordt "Gekocht", een rij valt weg), dan valt de focus niet op
+ * body maar gaat hij naar een zinnige plek in hetzelfde stuk scherm: een knop met dezelfde data-actie en data-arg, of hetzelfde
+ * id; anders het eerste wat focus kan krijgen in het dichtstbijzijnde blijvende omhulsel; anders de kop van de pagina.
+ *
  * Een naam is de waarde van data-vak="naam" binnen de wortel (de pagina of het document). Sleuteldelen zijn getallen,
  * strings of booleans (een object als sleutel is een stille fout en geeft een waarschuwing). Een tekenfunctie leest geen
  * layout. Een fout in één vak wordt gevangen en gemeld; de andere tekenen door. Na het tekenen verzamelt het vak zijn
@@ -20,7 +24,7 @@
   'use strict';
   const OW = w.OW;
   const vakken = [];                 // op volgorde van aanmelden: een buitenvak tekent vóór zijn binnenvakken
-  const stats = { rondes: 0, getekend: 0, sleutelMs: 0 };
+  const stats = { rondes: 0, getekend: 0, sleutelMs: 0, focusTerug: 0 };
 
   function zoekEl(v) {
     if (v.el && v.el.isConnected) return v.el;
@@ -114,10 +118,40 @@
     }
   }
 
+  // ---------------------------------------------------------------- focus terugzetten na een tekening
+  const FOCUSBAAR = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  function focusVoor() {
+    const a = document.activeElement;
+    if (!a || a === document.body || a === document.documentElement) return null;
+    const keten = [];
+    for (let p = a.parentElement; p && p !== document.body; p = p.parentElement) keten.push(p);
+    return { el: a, keten, actie: a.getAttribute('data-actie'), arg: a.getAttribute('data-arg'), id: a.id };
+  }
+  const zichtbaar = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  function focusNa(f) {
+    if (!f || f.el.isConnected) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== document.documentElement) return;      // iets anders nam de focus al
+    let plek = null;
+    for (const p of f.keten) if (p.isConnected) { plek = p; break; }
+    if (!plek) return;
+    const zoek = sel => { for (const el of plek.querySelectorAll(sel)) if (zichtbaar(el)) return el; return null; };
+    let doel = null;
+    if (f.actie) doel = zoek(`[data-actie="${CSS.escape(f.actie)}"]${f.arg != null ? `[data-arg="${CSS.escape(f.arg)}"]` : ''}:not([disabled])`);
+    if (!doel && f.id) { const el = document.getElementById(f.id); if (el && zichtbaar(el)) doel = el; }
+    if (!doel) doel = zoek(FOCUSBAAR);
+    if (!doel) {
+      const kop = document.querySelector('#pagina h1');
+      if (kop) { if (!kop.hasAttribute('tabindex')) kop.setAttribute('tabindex', '-1'); doel = kop; }
+    }
+    if (doel) { try { doel.focus({ preventScroll: true }); stats.focusTerug++; } catch (e) { /* niet focusbaar */ } }
+  }
+
   OW.ververs = function () {
     const begin = w.performance.now();
     let sleutelTijd = 0;
     stats.rondes++;
+    const focus = focusVoor();
     // een kopie: tekenen kan nieuwe vakken aanmelden (die komen in deze ronde nog mee) of oude opruimen
     for (let i = 0; i < vakken.length; i++) {
       const v = vakken[i];
@@ -152,6 +186,7 @@
         OW.fout(e, 'vak ' + (v.naam || (v.el && v.el.id) || ''));
       }
     }
+    if (focus) focusNa(focus);
     stats.sleutelMs = sleutelTijd;
     stats.laatsteMs = w.performance.now() - begin;
   };

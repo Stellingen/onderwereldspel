@@ -33,7 +33,7 @@ main:focus{outline:none}
 .woordmerk--groot{display:none}
 .kop__onder{display:none;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);white-space:nowrap;padding-left:calc(20px * 83 / 86)}
 .kop__acties{grid-area:acties;display:flex;justify-content:flex-end;align-items:center;gap:var(--s-2)}
-.kop__inloggen{flex-shrink:0;display:inline-flex;align-items:center;min-height:var(--raak);padding-inline:var(--s-1);color:var(--tekst);
+.kop__inloggen{flex-shrink:1;min-width:0;display:inline-block;line-height:var(--raak);padding-inline:var(--s-1);color:var(--tekst);
   text-decoration:none;font-size:var(--t-s);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
 .kop__inloggen:hover{text-decoration:underline}
 
@@ -61,7 +61,7 @@ main:focus{outline:none}
 
 @media (width >= 360px){.kop__onder{display:block}}
 /* ingelogd op de telefoon: de naam en "Verder spelen" krijgen de ruimte van de ondertitel */
-@media (width < 640px){.is-in .kop__onder{display:none}.is-in .kop__inloggen{max-width:4.5em}.is-in .kop__speel{padding-inline:6px}.is-in .kop__acties{gap:var(--s-1)}}
+@media (width < 640px){.is-in .kop__onder{display:none}.is-in .kop__inloggen{max-width:7em}.is-in .kop__speel{padding-inline:6px}.is-in .kop__acties{gap:var(--s-1)}}
 @media (width >= 640px){
   :root{--gutter:var(--s-6)}
   html{scroll-padding-top:calc(var(--kop-h) + 52px + var(--s-4))}

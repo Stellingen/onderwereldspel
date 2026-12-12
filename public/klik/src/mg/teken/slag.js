@@ -218,6 +218,12 @@
       tekst: 'Zes rondes tegen de andere familie. Wacht tot de lamp op groen springt en druk dan sneller dan hun voorman. Te vroeg is een valse start.',
       toetsen: [['Spatie, Enter of tik', 'drukken'], ['Escape of P', 'pauze']]
     },
+    // het duel speel je tegen je eigen Baas, niet tegen een andere familie
+    uitlegVoor: o => (o && o.teVerslaan != null ? {
+      titel: 'Duel',
+      tekst: `Zes rondes tegen je eigen Baas. Wacht tot de lamp op groen springt en druk dan sneller dan de Baas. Win er meer dan ${o.teVerslaan} en de stoel is van jou. Te vroeg is een valse start.`,
+      toetsen: [['Spatie, Enter of tik', 'drukken'], ['Escape of P', 'pauze']]
+    } : null),
     soort: 'reactie',
     tabel: L.tabel,
     doek: { breed: B, hoog: H },

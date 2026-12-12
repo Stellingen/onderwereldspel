@@ -269,8 +269,11 @@
     for (const g of lijst) {
       if (g.wat === 'spaarrente') OW.meld({ soort: 'winst', titel: t.meld.spaarrente(euro(g.bedrag)), ico: 'rente' });
       else if (g.wat === 'deposito') OW.meld({ soort: 'winst', titel: t.meld.depKlaar(euro(g.rente)), ico: 'deposito' });
-      else if (g.wat === 'knokploeg') OW.meld({ soort: 'verlies', titel: t.meld.knokploeg(euro(g.geind)), tekst: t.meld.knokploegTekst, ico: 'hart' });
+      // na het eerste bezoek komt de knokploeg terug voor de rest, zonder klappen (gezondheid 0)
+      else if (g.wat === 'knokploeg') OW.meld({ soort: 'verlies', titel: t.meld.knokploeg(euro(g.geind)), tekst: g.gezondheid ? t.meld.knokploegTekst : t.meld.knokploegRest, ico: 'hart' });
       else if (g.wat === 'achterstand') OW.meld({ soort: 'verlies', titel: t.meld.achterstand, ico: 'let-op' });
+      else if (g.wat === 'onderpand') OW.meld({ soort: 'verlies', titel: t.meld.onderpand(euro(g.opbrengst)), ico: 'zaak' });
+      else if (g.wat === 'geind') OW.meld({ soort: 'verlies', titel: t.meld.geind(euro(g.geind)), ico: 'bank' });
     }
   }
   function neem(a) {

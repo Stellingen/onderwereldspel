@@ -42,13 +42,15 @@
     // het gevolg als het misgaat, onder de naam in het klusblad
     gevolg: {
       weggestuurd: b => `Gaat het mis, dan word je weggestuurd of krijg je een boete van ${b}.`,
-      cel: m => `Gaat het mis, dan zit je ${m} ${meer(m, 'minuut', 'minuten')} vast.`,
-      geweld: m => `Gaat het mis, dan zit je ${m} ${meer(m, 'minuut', 'minuten')} vast en raak je gewond.`,
+      cel: m => `Gaat het mis, dan kun je worden opgepakt: ${m} ${meer(m, 'minuut', 'minuten')} cel.`,
+      geweld: m => `Gaat het mis, dan raak je gewond en kun je worden opgepakt: ${m} ${meer(m, 'minuut', 'minuten')} cel.`,
       fraude: b => `Gaat het mis, dan volgt een aangifte en een boete van ${b}.`,
-      smokkel: (b, m) => `Je legt ${b} in. Gaat het mis, dan ben je dat kwijt en zit je ${m} ${meer(m, 'minuut', 'minuten')} vast.`,
+      smokkel: (b, m) => `Je legt ${b} in. Gaat het mis, dan ben je dat kwijt en kun je worden opgepakt: ${m} ${meer(m, 'minuut', 'minuten')} cel.`,
+      beslag: b => `Word je opgepakt, dan neemt de politie ook ${b} van je contant.`,
       invloed: b => `Je betaalt ${b} steekpenning. Gaat het mis, dan ben je dat kwijt en kijkt de FIOD mee.`,
       zachtWeg: 'Gaat het mis, dan word je weggestuurd.',
       zachtNiets: 'Gaat het mis, dan ben je alleen je energie kwijt.',
+      zachtInleg: b => `Je legt ${b} in. Gaat het mis, dan ben je je energie en die inleg kwijt.`,
       zacht: 'Nieuw op straat: je krijgt even wat speling. Tot je tiende klus geen boete en geen cel.'
     },
 
@@ -125,6 +127,7 @@
       buit: 'Buit',
       geenBuit: 'Geen buit',
       xp: n => `+${n} XP`,
+      xpExtra: n => `Waarvan ${n} XP door je extra XP.`,
       hitte: n => `hitte +${n}`,
       kans: k => `Je kans was ${k}%.`,
       gespeeld: o => `Gespeeld: ${o}.`,
@@ -167,6 +170,7 @@
       gepakt: 'De politie heeft je toch. Je zit langer vast en je bent gewond.',
       meegegaan: 'Je ging rustig mee. Dat scheelt in je straf.',
       kans: k => `Je vluchtkans was ${k}%.`,
+      kansSpel: (voor, echt) => `Je vluchtkans was ${voor}%. Door hoe je speelde werd het ${echt}%.`,
       meldOntkomen: 'Ontkomen aan de politie',
       meldGepakt: 'Toch gepakt',
       eind: a => (a && a.uitslag ? (a.uitslag.ontsnapt ? 'Ontkomen!' : 'Gepakt.') : '')

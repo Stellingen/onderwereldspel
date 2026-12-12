@@ -227,13 +227,13 @@ test('Alle geldstromen: Wat er gebeurde toont de boekingen met het saldo erna', 
     const uit = await page.evaluate(() => ({
       eerste: document.querySelector('.st-boeking').textContent.replace(/\s+/g, ' ').replace(/\u00a0/g, ' ').trim(),
       n: document.querySelectorAll('.st-boeking').length,
-      samen: [...document.querySelectorAll('.st-samen tbody tr')].map(r => r.textContent.replace(/\s+/g, ' ').replace(/\u00a0/g, ' ').trim()),
+      samen: [...document.querySelectorAll('.st-samen tbody tr')].map(r => [...r.children].map(c => c.textContent.replace(/\u00a0/g, ' ').trim()).join(' | ')),
       scroll: [document.documentElement.scrollWidth, innerWidth]
     }));
     // nieuwste eerst: het sparen, met het saldo van ná de boeking
     assert.match(uit.eerste, /^\d\d:\d\d ?Naar je spaarrekening ?Wit ?−€ 12\.345 ?daarna € 37\.655$/);
-    assert.equal(uit.n, 3, 'start wit, start contant en het sparen (geen XP)');
-    assert.deepEqual(uit.samen, ['Wit +€ 50.000 −€ 12.345', 'Contant +€ 3.100 € 0', 'Kluis € 0 € 0']);
+    assert.equal(uit.n, 4, 'startgeld bij registreren, start wit, start contant en het sparen (geen XP)');
+    assert.deepEqual(uit.samen, ['Wit | +€ 50.000 | −€ 12.345', 'Contant | +€ 3.100 | € 0', 'Kluis | € 0 | € 0']);
     await page.click('[data-actie="stromen-periode"][data-arg="d7"]');
     assert.equal(await page.getAttribute('[data-actie="stromen-periode"][data-arg="d7"]', 'aria-pressed'), 'true');
     assert.equal(uit.scroll[0], uit.scroll[1]);

@@ -4,7 +4,10 @@
 //   GET  /api/familie                          de twaalf families met stand, leiding en kas; je eigen lidmaatschap,
 //                                              je slagen deze periode en wat er nog uitbetaald wordt
 //   POST /api/familie/kies {familie, opdracht} lid worden (vanaf de rang van de familie; wisselen hooguit eens per 7 dagen;
-//                                              de vier families met extra eisen (FAM.EISEN) controleren die: 403 'eisen')
+//                                              de vier families met extra eisen (FAM.EISEN) controleren die: 409 'eisen'
+//                                              (een spelregel, geen verboden toegang; speeltest desktop punt 8)
+//   POST /api/familie/stoel {stoel: 'onder1'|'onder2', opdracht}   een vrije Onderbaas-stoel nemen, met de regels van de stoel
+//                                              (Rechterhand, account een week); tot de periode afloopt, dan kiest de taak opnieuw
 //   In GET staat per familie `eisen` ([{soort, nodig, tekst, heb, gehaald}]) en `account` ({gemaakt, dagen, stoelVanaf}).
 //   POST /api/familie/verlaat {opdracht}       weggaan; een stoel die je had, gaat terug naar de computerbaas
 //   POST /api/familie/slag/start {opdracht}    alleen in de oorlog (laatste 24 uur van de periode), 3 per periode, 15 energie;
@@ -105,7 +108,7 @@ async function kies(o, b) {
   if (f.eisen) {
     const eisen = FAM.eisenStand(f, await eisStand(o.c, o.accountId, o.nu));
     const mist = eisen.filter(e => !e.gehaald);
-    if (mist.length) throw new SpelFout(403, 'eisen', `${f.naam} vraagt meer: ${mist.map(e => e.tekst.charAt(0).toLowerCase() + e.tekst.slice(1)).join(' en ')}.`, { eisen });
+    if (mist.length) throw new SpelFout(409, 'eisen', `${f.naam} vraagt meer: ${mist.map(e => e.tekst.charAt(0).toLowerCase() + e.tekst.slice(1)).join(' en ')}.`, { eisen });
   }
   if (lid && lid.sinds + F.WISSELEN_MS > o.nu) {
     throw new SpelFout(409, 'te_vroeg', 'Je kunt pas een week nadat je erbij kwam van familie wisselen.', { vanaf: lid.sinds + F.WISSELEN_MS });
@@ -246,6 +249,18 @@ async function slagStart(o) {
  * Overslaan of weglopen in het spel = een lege lijst: verloren, zoals niets doen.
  */
 const SLAG_MIN_DEEL = 0.9, SLAG_SNEL_MS = 150, RONDE_SPELING = 50;
+// Geen mens (misbruikronde 12 dec, FEITEN §13): bij 4 of meer reacties is de middelste onder MENS_MEDIAAN_MS, of liggen ze
+// allemaal binnen MENS_SPREIDING_MS van elkaar. Dan telt de slag als verloren (0 rondes) en krijgt de bewaker een signaal.
+// Een mens reageert in de browser op een lampje in de middelste helft rond 230 tot 300 ms en nooit zes keer op 15 ms gelijk;
+// een script dat net boven de 120 ms tikt of steeds even lang wacht, wint zo niet meer. Wie als script mensentijden nadoet,
+// tikt rond 250 ms en wint dan niet vaker dan een goede speler.
+const MENS_MEDIAAN_MS = 170, MENS_SPREIDING_MS = 15;
+function geenMens(reacties) {
+  if (reacties.length < 4) return false;
+  const r = reacties.slice().sort((a, b) => a - b);
+  const mid = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2;
+  return mid < MENS_MEDIAAN_MS || r[r.length - 1] - r[0] < MENS_SPREIDING_MS;
+}
 // Wanneer de server elke ronde uitgaf: in `wacht` onder 'slagronde:<nr>' of 'duelronde:<nr>', met tot = moment + 1 dag
 // (zodat het opruimen van verlopen wachttijden ze niet weghaalt). Geen migratie nodig.
 const RONDE_KEY = Object.freeze({ slag: 'slagronde', duel: 'duelronde' });
@@ -307,6 +322,11 @@ async function naspelen(o, zaad, tikken, marge, startMs, wat) {
   }
   const uit = FAM.speelNa(zaad, tikken, marge);
   const reacties = rs.map((r, i) => (typeof tikken[i] === 'number' ? tikken[i] - r.signaal : null)).filter(x => x != null && x >= 120);
+  if (geenMens(reacties)) {
+    await signalen.schrijf(o.c, { accountId: o.accountId, soort: 'reactie', detail: `${wat}: geen mens, reacties ${reacties.join(', ')} ms`,
+      getallen: { wat, reacties, geenMens: true }, nu: o.nu });
+    return Object.assign(FAM.speelNa(zaad, [], marge), { geenMens: true });
+  }
   if (uit.gewonnen >= 4 && reacties.length >= 4 && reacties.every(x => x < SLAG_SNEL_MS)) {
     await signalen.schrijf(o.c, { accountId: o.accountId, soort: 'reactie', detail: `${wat}: ${uit.gewonnen} rondes, reacties ${reacties.join(', ')} ms`,
       getallen: { wat, reacties }, nu: o.nu });
@@ -341,6 +361,22 @@ async function stoelVan(c, familieId, stoel, slot = false) {
   const x = r[0];
   return { account: x.account_id == null ? null : Number(x.account_id), sinds: ms(x.sinds), beschermd: ms(x.beschermd_tot),
     rondes: x.profiel_rondes == null ? null : Number(x.profiel_rondes) };
+}
+
+// Een vrije Onderbaas-stoel nemen (de computer zit er). Dezelfde regels als bij het einde van de periode
+// (taken/familie-periode.js): lid, rang Rechterhand, account een week oud, nog geen andere stoel. Bij het einde van de
+// periode kiest de taak de twee leden met de meeste eer opnieuw; tot dan zit jij er.
+async function stoelNeem(o, b) {
+  if (b.stoel !== 'onder1' && b.stoel !== 'onder2') throw new SpelFout(400, 'ongeldig', 'Kies een Onderbaas-stoel.');
+  const lid = eisLid(await lidVan(o.c, o.accountId, true));
+  await eisStoelMag(o, lid);
+  const al = await rijen(o.c, 'SELECT stoel FROM fam_stoel WHERE account_id = ?', [o.accountId]);
+  if (al.length) throw new SpelFout(409, 'al_stoel', 'Je hebt al een stoel.', { stoel: al[0].stoel });
+  const st = await stoelVan(o.c, lid.familie, b.stoel, true);
+  if (!st || st.account_id != null) throw new SpelFout(409, 'bezet', 'Deze stoel is niet meer vrij.');
+  await rijen(o.c, 'UPDATE fam_stoel SET account_id = ?, sinds = ? WHERE familie_id = ? AND stoel = ? AND account_id IS NULL',
+    [o.accountId, new Date(o.nu), lid.familie, b.stoel]);
+  return { stoel: { familie: lid.familie, stoel: b.stoel } };
 }
 
 async function eisStoelMag(o, lid) {
@@ -495,6 +531,7 @@ function familie(app, ctx) {
 
   actie('/api/familie/kies', 'familie/kies', ['familie'], kies);
   actie('/api/familie/verlaat', 'familie/verlaat', [], verlaat);
+  actie('/api/familie/stoel', 'familie/stoel', ['stoel'], stoelNeem);
   actie('/api/familie/slag/start', 'familie/slag-start', [], slagStart);
   actie('/api/familie/slag/ronde', 'familie/slag-ronde', ['nr'], (o, b) => rondeUit(o, b, 'slag'));
   actie('/api/familie/slag/eind', 'familie/slag-eind', ['tikken'], slagEind);
@@ -510,3 +547,5 @@ module.exports.kasControle = kasControle;
 module.exports.lidVan = lidVan;
 module.exports.overzicht = overzicht;
 module.exports.stoelVrij = stoelVrij;
+module.exports.geenMens = geenMens;
+module.exports.MENS = { MEDIAAN_MS: MENS_MEDIAAN_MS, SPREIDING_MS: MENS_SPREIDING_MS };
