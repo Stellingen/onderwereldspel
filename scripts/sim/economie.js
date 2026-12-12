@@ -443,7 +443,6 @@ function speelKlus(sp, c) {
   if (ok) {
     let b = K.buit(o, u.een());
     if (sp.vals.lidBuit && sp.tier !== 'gratis') b = E.centen(b * sp.vals.lidBuit);
-    if (o.agBuit) b = E.centen(b * (1 + o.agBuit / 100));     // achtergrond: buiten het kledingplafond (D58)
     sp.geld += b; sp.tel.buit += b; netto += b;
     sp.tel.gelukt++;
     if (!overslaan) {

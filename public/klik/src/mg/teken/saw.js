@@ -296,7 +296,7 @@
   MG.registreer('saw', {
     titel: 'Zagen',
     uitleg: {
-      tekst: 'Je zaagt door een tralie. Het blad gaat in een vaste maat heen en weer. Druk precies als de wijzer tegen de rand van de balk slaat, één keer per slag.',
+      tekst: 'Je zaagt door een tralie. Het blad gaat heen en weer, de ene slag sneller dan de andere. Kijk naar de wijzer en druk precies als de wijzer tegen de rand van de balk slaat, één keer per slag.',
       toetsen: [['Spatie, Enter of tik', 'zagen'], ['Escape of P', 'pauze']]
     },
     soort: 'timing',

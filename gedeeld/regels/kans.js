@@ -7,8 +7,11 @@
  *                                                                                  → begrensd 5..90
  *   kans     = kansVoor + 30×(s − 0,5)       overslaan: kansVoor − 6               → begrensd 5..95
  *   buit     = rnd(lo, hi) × (0,85 + 0,4×s)  overslaan: × 0,80
- *            × (1 + bonusKlus) × (1 + 0,04×sterren) × (1 + kleding.buit ≤ 0,12) × (1 + familie ≤ 0,05)
+ *            × (1 + min(BONUS_MAX, bonusKlus + 0,04×sterren + kleding.buit ≤ 0,12 + familie ≤ 0,05 + achtergrond))
  *            × (1 + 0,005 × peetvadersterren ≤ 0,05)            totale vermenigvuldiger hooguit ×2,0
+ *            De bonussen tellen op onder één gezamenlijk plafond BONUS_MAX (M2-25, besluit groepseigenaar 12 dec: een
+ *            gewone speler haalt met klussen gemiddeld hooguit 1,10 × W per energiepunt). Elke bonus bestaat nog en telt
+ *            tot het plafond vol is.
  *   opgepakt = soortkans × (1,3 − 0,6×s)      overslaan: s telt als 0,3  (alleen bij mislukken)
  *   hitte    = hitteKlus × (1,5 − s) (s ≥ 0,9: × 0,5)  overslaan × 1,2; mislukt × 3; kleding.heat hooguit −15%
  *   xp       = xpKlus × (0,9 + 0,2×s); mislukt × 0,25; overslaan × 0,9; Uitgerust × 1,5; kleding.xp hooguit +10%
@@ -48,7 +51,8 @@
     S_PUNTEN: 30, S_MIDDEN: 0.5,
     OVERSLAAN_KANS: 6,
     BUIT_S_BASIS: 0.85, BUIT_S: 0.4, OVERSLAAN_BUIT: 0.80,
-    STER_BUIT: 0.04, KLEDING_BUIT_MAX: 0.12, FAMILIE_BUIT_MAX: 0.05,
+    STER_BUIT: 0.04, KLEDING_BUIT_MAX: 0.12, FAMILIE_BUIT_MAX: 0.05, ACHTERGROND_BUIT: [-0.04, 0.04],
+    BONUS_MAX: 0.02,
     BUIT_MAX: 2.0,
     PAK_BASIS: 1.3, PAK_S: 0.6, OVERSLAAN_PAK_S: 0.3,
     HITTE_BASIS: 1.5, HITTE_PERFECT_S: 0.9, HITTE_PERFECT: 0.5, OVERSLAAN_HITTE: 1.2, HITTE_MISLUKT: 3,
@@ -123,7 +127,7 @@
   /*
    * Vermenigvuldiger op de buit (hooguit ×2,0).
    * o = { klus, rang, stap (1..5), s, overslaan, sterren (vakmanschap), kledingBuit (0..0,12), familieBuit (0..0,05),
-   *       peetvaderSterren }
+   *       achtergrondBuit (−0,04..0,04, deel), peetvaderSterren }
    */
   function buitFactor(o) {
     var k = klusVan(o);
@@ -131,10 +135,12 @@
     var rang = binnen(o.rang, 0, 19, 0);
     var stap = Math.round(binnen(o.stap, 1, R.STAPPEN, 1));
     var f = o.overslaan ? G.OVERSLAAN_BUIT : G.BUIT_S_BASIS + G.BUIT_S * score(o.s);
-    f *= 1 + R.bonusKlus(R.trede(rang, stap), k.rang);
-    f *= 1 + G.STER_BUIT * binnen(o.sterren, 0, 5, 0);
-    f *= 1 + binnen(o.kledingBuit, 0, G.KLEDING_BUIT_MAX, 0);
-    f *= 1 + binnen(o.familieBuit, 0, G.FAMILIE_BUIT_MAX, 0);
+    var bonus = R.bonusKlus(R.trede(rang, stap), k.rang)
+      + G.STER_BUIT * binnen(o.sterren, 0, 5, 0)
+      + binnen(o.kledingBuit, 0, G.KLEDING_BUIT_MAX, 0)
+      + binnen(o.familieBuit, 0, G.FAMILIE_BUIT_MAX, 0)
+      + binnen(o.achtergrondBuit, G.ACHTERGROND_BUIT[0], G.ACHTERGROND_BUIT[1], 0);
+    f *= 1 + Math.min(G.BONUS_MAX, bonus);
     f *= 1 + R.sterBonus(o.peetvaderSterren);
     return Math.min(G.BUIT_MAX, f);
   }

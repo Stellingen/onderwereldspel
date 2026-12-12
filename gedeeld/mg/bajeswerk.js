@@ -7,7 +7,7 @@
  *                                         wit beddengoed naar rechts (2, →, tik rechts). Een fout telt met de gokcorrectie.
  *   keuken  (stand `deal`, timing)        De keuken: een dienblad schuift onder de pollepel door. Schep op (spatie, Enter,
  *                                         tik) als het bord precies onder de lepel staat. Eén doorgang per blad.
- *   werk    (stand `saw`, timing, ritme)  De werkplaats: de pers stampt in een vaste maat nummerborden. Druk op elke slag
+ *   werk    (stand `saw`, timing)         De werkplaats: de pers stampt nummerborden, niet altijd even snel. Druk op elke slag
  *                                         als de stempel de plaat raakt. Een gemiste slag telt als te laat.
  *   boek    (stand `memory`, keuze uit 3) De bibliotheek: op de kar liggen boeken met elk een vak in de kast. Onthoud ze
  *                                         (eerder klaar met spatie of de knop), daarna per boek: in welk vak hoort het?
@@ -164,14 +164,30 @@
   }
 
   // =================================================================================================== werkplaats (ritme)
+  // De pers stampt niet in een vaste maat: elke slag duurt een eigen tijd (0,8 tot 1,3 × de maat uit de tabel, vooraf vast uit
+  // het zaad), zodat je moet kijken waar de stempel is. Een metronoom die op de gemiddelde maat drukt, verliest (getest in
+  // tests/speel/stromen/bajes.test.js). De stempel zakt in elke slag van boven naar de plaat (het doel) en veert terug.
+  var WERK_VAR = [0.8, 1.3];
   function maakWerk(ctx) {
     var st = ctx.st, N = st.rondes;
-    var P = st.doelNa[0] * 1000;                          // duur van één slag
-    var start = Math.max(st.pauze * 1000, 0) + P;         // eerst één maat om de maat te voelen
+    var P = st.doelNa[0] * 1000;                          // gemiddelde duur van één slag (tabel)
+    var start = Math.max(st.pauze * 1000, 0) + P;         // eerst één slag om de pers te zien
+    var duur = [], doelen = [];
+    var som = start;
+    for (var i = 0; i < N; i++) {
+      duur.push(Math.round(P * (WERK_VAR[0] + (WERK_VAR[1] - WERK_VAR[0]) * ctx.rng())));
+      som += duur[i];
+      doelen.push(som);
+    }
     var ronde = 0, treffers = 0, precies = 0, tijd = 0, afgelopen = false, klaar = false;
     var uitslagen = [], laatste = null;
-    function doel(k) { return start + (k + 1) * P; }
-    function slagVan(t) { return Math.max(0, Math.min(N - 1, Math.round((t - start) / P) - 1)); }
+    function doel(k) { return doelen[Math.max(0, Math.min(N - 1, k))]; }
+    function begin(k) { return k <= 0 ? start : doelen[k - 1]; }
+    // de slag waar tijd t bij hoort: de slag met het dichtstbijzijnde doel (grens halverwege twee doelen)
+    function slagVan(t) {
+      for (var k = 0; k < N - 1; k++) if (t < (doelen[k] + doelen[k + 1]) / 2) return k;
+      return N - 1;
+    }
     function tel(soort, ev, fout) {
       if (soort === 'precies' || soort === 'raak') { treffers++; if (soort === 'precies') precies++; }
       else if (soort === 'tijd') tijd++;
@@ -183,20 +199,27 @@
       if (ronde >= N) afgelopen = true;
     }
     function sluit() { if (!klaar) { klaar = true; eindVan(ctx, N, treffers, 0, precies, tijd); } }
+    function grensNa(k) { return k >= N - 1 ? doel(k) + duur[k] / 2 : (doelen[k] + doelen[k + 1]) / 2; }
     return {
       P: P,
       doel: doel,
-      // stand van de stempel: 1 boven, 0 op de plaat (het doel); zakt en veert terug in elke maat
+      duur: function (k) { return duur[Math.max(0, Math.min(N - 1, k))]; },
+      // stand van de stempel: 1 boven, 0 op de plaat (het doel); zakt naar elk doel en veert daarna terug
       stempel: function (t) {
-        if (t < start) return 1;
-        var f = ((t - start) % P) / P;                      // 0 = op de plaat (slag), dan omhoog en weer omlaag
-        return f < 0.35 ? f / 0.35 : 1 - (f - 0.35) / 0.65;
+        if (t <= start) return 1;
+        if (t >= doelen[N - 1]) return Math.min(1, (t - doelen[N - 1]) / (0.35 * P));
+        var k = 0;
+        while (t > doelen[k]) k++;
+        var van = begin(k), naar = doelen[k];
+        var op = k > 0 ? 0.35 * duur[k] : 0;              // na de vorige slag eerst terugveren
+        if (t < van + op) return (t - van) / op;
+        return Math.max(0, Math.min(1, (naar - t) / Math.max(1, naar - van - op)));
       },
       venster: function (bron) { return ctx.venster(bron); },
       open: function (t) { return !afgelopen && t >= start && slagVan(t) >= ronde; },
       invoer: function (ev) {
         if (afgelopen || ev.actie !== 'druk' || ev.los) return;
-        if (ev.t < start + P / 2) { laatste = { soort: 'wacht', t: ctx.t, fout: 0, id: ev.id, ronde: ronde, doel: doel(ronde) }; ctx.melding('wacht', 0); return; }
+        if (ev.t < start + duur[0] / 2) { laatste = { soort: 'wacht', t: ctx.t, fout: 0, id: ev.id, ronde: ronde, doel: doel(ronde) }; ctx.melding('wacht', 0); return; }
         var k = slagVan(ev.t);
         if (k < ronde) {
           laatste = { soort: 'wacht', t: ctx.t, fout: 0, id: ev.id, ronde: ronde - 1, doel: doel(ronde - 1) };
@@ -211,14 +234,14 @@
       stap: function () {
         if (klaar) return;
         if (afgelopen) { if (ctx.t >= doel(N - 1)) sluit(); return; }
-        while (!afgelopen && ctx.t > doel(ronde) + P / 2 + SPELING) tel('tijd', null, 0);
+        while (!afgelopen && ctx.t > grensNa(ronde) + SPELING) tel('tijd', null, 0);
         if (afgelopen && ctx.t >= doel(N - 1)) sluit();
       },
       staat: function () {
         var k = Math.min(ronde, N - 1);
         return {
           fase: klaar ? 'klaar' : afgelopen ? 'uit' : ctx.t < start ? 'pauze' : 'ronde', ronde: ronde, rondes: N, P: P, start: start,
-          begin: doel(k) - P, doel: doel(k), treffers: treffers, precies: precies, tijd: tijd, laatste: laatste, uitslagen: uitslagen.slice()
+          begin: begin(k), doel: doel(k), duur: duur[k], treffers: treffers, precies: precies, tijd: tijd, laatste: laatste, uitslagen: uitslagen.slice()
         };
       }
     };

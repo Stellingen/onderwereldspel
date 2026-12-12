@@ -4,8 +4,8 @@
  *                 onderin (links Oranje, rechts Wit). Kies de mand; het stuk vliegt erin, goed groen, fout rood.
  *   bajes-keuken  De keuken: een stalen aanrecht, boven de pan met de pollepel. Dienbladen schuiven van rechts naar links;
  *                 schep op als het bord onder de lepel staat. Raak: een schep in het bord. Mis: naast het bord.
- *   bajes-werk    De werkplaats: een pers stampt in een vaste maat letters in nummerborden. Druk op elke slag; de plaat
- *                 krijgt een scherpe letter (groen) of een scheve (rood). Onderin de maat met een stip per slag.
+ *   bajes-werk    De werkplaats: een pers stampt, niet altijd even snel, letters in nummerborden. Druk op elke slag; de plaat
+ *                 krijgt een scherpe letter (groen) of een scheve (rood). Onderin een stip per slag.
  *   bajes-boek    De bibliotheek: eerst liggen de boeken op de kar met hun vak (A tot H); onthoud ze. Dan per boek: in welk
  *                 vak hoort het? Drie vakken als grote knoppen.
  * Overal sta jij erbij (sprites van het raamwerk). De werkplaats van de bajes: grijze tegels, tl-buizen, een getralied raam
@@ -332,7 +332,7 @@
       blok(g, PERS.x - 24, sy - 30, 48, 30, STAAL);
       g.fillStyle = '#2A3036'; g.fillRect(PERS.x - 18, sy - 4, 36, 6);
       // de maat: vier stippen, de stip van de slag licht op vlak bij het doel
-      const k = st.fase === 'ronde' ? (Math.round((t - st.start) / st.P) % 4 + 4) % 4 : -1;
+      const k = st.fase === 'ronde' ? st.ronde % 4 : -1;
       for (let i = 0; i < 4; i++) {
         g.fillStyle = SLAG; g.beginPath(); g.arc(PERS.x - 45 + i * 30, VLOER + 22, 8, 0, Math.PI * 2); g.fill();
         g.fillStyle = i === k && s < 0.25 ? K.messing : K.vlak3; g.beginPath(); g.arc(PERS.x - 45 + i * 30, VLOER + 22, 7, 0, Math.PI * 2); g.fill();
@@ -443,7 +443,7 @@
   const UITLEG = {
     was: ['Sorteer de was: oranje kleding in de linker mand, wit in de rechter. Snel en goed levert het meeste op.', [['1, ← of tik links', 'oranje'], ['2, → of tik rechts', 'wit'], ['Escape of P', 'pauze']]],
     keuken: ['Dienbladen schuiven onder de pollepel door. Druk op het moment dat het bord precies onder de lepel staat.', [['Spatie, Enter of tik', 'opscheppen'], ['Escape of P', 'pauze']]],
-    werk: ['De pers stampt in een vaste maat. Druk elke keer dat de stempel de plaat raakt, dan wordt de letter scherp.', [['Spatie, Enter of tik', 'stempelen'], ['Escape of P', 'pauze']]],
+    werk: ['De pers stampt niet altijd even snel. Kijk naar de stempel en druk elke keer dat de stempel de plaat raakt, dan wordt de letter scherp.', [['Spatie, Enter of tik', 'stempelen'], ['Escape of P', 'pauze']]],
     boek: ['Onthoud bij elk boek op de kar het vak in de kast. Daarna vraagt de bibliothecaris per boek waar het hoort.', [['1, 2 of 3, of tik', 'vak kiezen'], ['Spatie', 'klaar met onthouden'], ['Escape of P', 'pauze']]]
   };
   const SOORT = { was: 'keuze', keuken: 'timing', werk: 'timing', boek: 'keuze' };

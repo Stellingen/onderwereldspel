@@ -248,9 +248,13 @@ test('eindbeelden: rust, draaien en winst op 390 en 1440', async () => {
       // midden in de bonus (gekocht): de lus even stil voor het beeld, daarna verder en overslaan
       if (breed === 390) {
         await snel(page, 1);
+        // na een schermafdruk meldt headless Chromium soms kort een verborgen tabblad; dat slaat de ronde over
+        await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }));
+        await page.waitForTimeout(600);
+        await page.evaluate(() => { window.__vs = []; const F = OW.casino.slot.Film.prototype, o = F.versnel; F.versnel = function (n) { window.__vs.push(n + ' ' + new Error().stack.split('\n').slice(2, 5).join(' < ')); return o.call(this, n); }; });
         await page.evaluate(k => OW.casino.schil.huidig().spel._.draai({ koop: k }), KOOP_KEUZE);
         await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 }).catch(async e => {
-          throw new Error(e.message + ' | ' + await page.evaluate(() => [OW.casino.schil.huidig().spel._.fase(), document.querySelector('[data-melding]').textContent, document.querySelector('[data-info]').textContent].join(' / ')));
+          throw new Error(e.message + ' | ' + await page.evaluate(() => [OW.casino.schil.huidig().spel._.fase(), document.querySelector('[data-melding]').textContent, document.querySelector('[data-info]').textContent, JSON.stringify(window.__vs)].join(' / ')));
         });
         await page.waitForTimeout(3200);
         await page.evaluate(() => OW.casino.schil.huidig().spel._.bord.stop());

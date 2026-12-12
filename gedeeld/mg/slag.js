@@ -14,8 +14,14 @@
  *   - slag: 4 of meer gewonnen is winst, 3 gelijk, minder verlies; duel: meer gewonnen dan teVerslaan.
  * Het begin van elke ronde kiest dit spel zelf (na een pauze); de server kijkt alleen naar tijden binnen de ronde.
  *
- * Opties (MG.speel): zaad (van de server), marge (van de server, ms), teVerslaan (alleen bij een duel), tegen (naam of
- * familie, alleen beeld). Tabelstand: `lock` op rang 0 (6 rondes; s telt alleen voor het eindscherm, nooit voor de server).
+ * Verborgen rondes (balansronde 12 dec): in het echte spel kent de browser het zaad van de server niet. Per ronde vraagt het
+ * spel het signaal pas op als de ronde begint: opties.ronde(i) → Promise<{signaal, tegen}> (de pagina roept daarvoor
+ * POST /api/familie/slag/ronde of /duel/ronde aan). Zolang het antwoord er niet is, blijft de lamp uit; de ronde begint pas
+ * als het binnen is. Zo kan een script de signalen niet vooraf uitrekenen. Zonder opties.ronde (oefenen, tests) volgen de
+ * rondes uit FAM.rondes(zaad), zoals de server ze naspeelt.
+ *
+ * Opties (MG.speel): zaad (beeld; zonder opties.ronde ook de rondes), ronde (zie boven), marge (van de server, ms),
+ * teVerslaan (alleen bij een duel), tegen (naam of familie, alleen beeld). Tabelstand: `lock` op rang 0 (6 rondes; s telt alleen voor het eindscherm, nooit voor de server).
  * Ruime timing verandert hier niets aan het venster (dat is de regel van de server en eerlijk tegenover iedereen); de pauze
  * tussen de rondes wordt wel langer.
  *
@@ -50,7 +56,9 @@
     opties = opties || ctx.opties || {};
     var FAM = fam();
     var N = FAM.F.RONDES;
-    var rs = FAM.rondes(ctx.zaad >>> 0);
+    var vraag = typeof opties.ronde === 'function' ? opties.ronde : null;
+    var rs = vraag ? [] : FAM.rondes(ctx.zaad >>> 0);
+    var gevraagd = [], binnen = [], pogingen = [], opnieuwNa = 0;
     var marge = typeof opties.marge === 'number' && isFinite(opties.marge) ? opties.marge : 0;
     var teVerslaan = typeof opties.teVerslaan === 'number' && isFinite(opties.teVerslaan) ? opties.teVerslaan : null;
     var pauze = ctx.st && ctx.st.ruim ? PAUZE_RUIM : PAUZE;
@@ -60,8 +68,26 @@
     var tikken = [], uitslagen = [], tijden = [];
     var laatste = null;
 
-    function grens(i) { return Math.max(MENS_MIN, rs[i].tegen + marge); }
+    function grens(i) { return rs[i] ? Math.max(MENS_MIN, rs[i].tegen + marge) : 0; }
     function signaal() { return begin + rs[ronde].signaal; }
+    function bekend(i) { return !!rs[i]; }
+    // verborgen rondes: het signaal van deze ronde ophalen zodra hij begint; de ronde start pas als het er is
+    function haal() {
+      if (!vraag || klaar || bekend(ronde) || ctx.t < begin) return;
+      if (binnen[ronde] && binnen[ronde] !== 'mis') { rs[ronde] = binnen[ronde]; begin = Math.max(begin, Math.round(ctx.t)); return; }
+      if (gevraagd[ronde] || ctx.t < opnieuwNa) return;
+      var i = ronde;
+      gevraagd[i] = true;
+      pogingen[i] = (pogingen[i] || 0) + 1;
+      Promise.resolve().then(function () { return vraag(i); }).then(function (r) {
+        if (r && typeof r.signaal === 'number' && typeof r.tegen === 'number') binnen[i] = { signaal: r.signaal, tegen: r.tegen };
+        else throw new Error('slag: ronde zonder signaal');
+      }).catch(function () {
+        gevraagd[i] = false;
+        opnieuwNa = ctx.t + 800;
+        if (pogingen[i] >= 3) binnen[i] = 'mis';
+      });
+    }
 
     function volgende(tEind) {
       ronde++;
@@ -89,9 +115,23 @@
       ctx.geluid(raak ? 'raak' : 'mis');
     }
 
+    // wat de server met deze tikken uitrekent (de regel van FAM.speelNa, met de rondes die dit spel kent)
+    function speelNa() {
+      if (!vraag) return FAM.speelNa(ctx.zaad >>> 0, tikken.slice(), marge);
+      var g = 0;
+      for (var k = 0; k < N; k++) {
+        var t = tikken[k], r = rs[k];
+        if (typeof t !== 'number' || !r || r.mis) continue;
+        var re = t - r.signaal;
+        if (re >= MENS_MIN && re <= r.tegen + marge) g++;
+      }
+      var u = g >= 4 ? 'winst' : g === 3 ? 'gelijk' : 'verlies';
+      return { gewonnen: g, uitslag: u, punten: FAM.F.PUNTEN[u] };
+    }
+
     // de lamp op tijd t: 'uit' (pauze), 'rood' (wachten), 'groen' (nu); deel = hoe ver de tegenpartij al is (0..1)
     function lamp(t) {
-      if (klaar || t < begin) return { fase: 'uit', deel: 0 };
+      if (klaar || t < begin || !bekend(ronde)) return { fase: 'uit', deel: 0 };
       var s = signaal();
       if (t < s) return { fase: 'rood', deel: 0 };
       return { fase: 'groen', deel: Math.min(1, (t - s) / grens(ronde)) };
@@ -99,10 +139,10 @@
 
     return {
       lamp: lamp,
-      open: function (t) { return !klaar && t >= begin; },
+      open: function (t) { return !klaar && t >= begin && bekend(ronde); },
       invoer: function (ev) {
         if (klaar || ev.actie !== 'druk' || ev.los) return;
-        if (ev.t < begin) {
+        if (ev.t < begin || !bekend(ronde)) {
           laatste = { soort: 'wacht', t: ctx.t, fout: 0, id: ev.id, ronde: ronde, gewonnen: treffers, verloren: ronde - treffers };
           ctx.melding('wacht', 0);
           return;
@@ -117,6 +157,12 @@
       },
       stap: function () {
         if (klaar) return;
+        if (!bekend(ronde)) {
+          haal();
+          // drie keer geen antwoord: deze ronde is verloren (de server telt hem ook niet)
+          if (binnen[ronde] === 'mis') { rs[ronde] = { signaal: 0, tegen: 0, mis: true }; uitslag('tijd', null, null, 0, null); volgende(ctx.t); }
+          return;
+        }
         var eind = signaal() + grens(ronde);
         if (ctx.t > eind + SPELING) {
           uitslag('tijd', null, null, 0, null);
@@ -124,13 +170,15 @@
         }
       },
       // wat de server met dezelfde tikken uitrekent (families.js): {gewonnen, uitslag, punten}
-      naspelen: function () { return FAM.speelNa(ctx.zaad >>> 0, tikken.slice(), marge); },
+      naspelen: function () { return speelNa(); },
       staat: function () {
         var i = Math.min(ronde, N - 1);
-        var uit = FAM.speelNa(ctx.zaad >>> 0, tikken.slice(), marge);
+        var uit = speelNa();
+        var r = rs[i] || null;
         return {
-          fase: klaar ? 'klaar' : ctx.t < begin ? 'pauze' : ctx.t < begin + rs[i].signaal ? 'rood' : 'groen',
-          ronde: ronde, rondes: N, begin: begin, signaal: begin + rs[i].signaal, zij: grens(i), tegen: rs[i].tegen,
+          fase: klaar ? 'klaar' : ctx.t < begin || !r ? 'pauze' : ctx.t < begin + r.signaal ? 'rood' : 'groen',
+          ronde: ronde, rondes: N, begin: begin, signaal: r ? begin + r.signaal : null, zij: grens(i), tegen: r ? r.tegen : null,
+          wacht: !klaar && !r && ctx.t >= begin,
           marge: marge, teVerslaan: teVerslaan, duel: teVerslaan != null,
           treffers: treffers, precies: precies, tijd: tijd, gewonnen: treffers, verloren: uitslagen.length - treffers,
           tikken: tikken.slice(), tijden: tijden.slice(), uitslag: uit.uitslag, punten: uit.punten,

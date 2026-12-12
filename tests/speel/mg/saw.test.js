@@ -7,7 +7,7 @@
 //   2. de bot `mens` (het spelersmodel van de tabel, gespeeld door de echte logica) scoort binnen de band van de tabel op de
 //      laagste en de hoogste rang van de klussen met dit spel;
 //   3. de spelersteksten gaan door scripts/tekst-check.js zonder fouten;
-//   4. wat dit spel eigen maakt (zie de test "eigen").
+//   4. wat dit spel eigen maakt (zie de test "eigen"): het tempo wisselt per slag, een metronoom verliest.
 // Chromium op de nep-klok van Playwright (elk beeld 16 ms, Event.timeStamp volgt de nep-klok):
 //   5. `perfect` wint 10 van 10 zaden (5 met toets, 5 met tik); elke druk is zichtbaar in de handler (ring) en zijn uitslag
 //      staat in het eerstvolgende beeld; `niets` verliest;
@@ -125,31 +125,41 @@ function handSim(k, o, opties) {
   return { st, sim, meld, geef, tot };
 }
 
-test('Node eigen: vaste maat, het blad keert op het doel om, een te vroege druk schuift de maat niet, dubbel drukken geeft Wacht', () => {
+test('Node eigen: het tempo wisselt per slag, het blad keert op het doel om, een metronoom verliest, dubbel drukken geeft Wacht', () => {
   const k = H.laadKern([SPEL]);
   const s = handSim(k, nieuw(RANG.lo));
-  const P = s.sim.spel.P;
+  const sp = s.sim.spel, P = sp.P, N = s.st.rondes;
   assert.ok(Math.abs(P - s.st.doelNa[0] * 1000) < 1e-9);
-  for (let i = 0; i < 4; i++) assert.equal(s.sim.spel.blad(s.sim.spel.doel(i)), i % 2 ? -1 : 1, `slag ${i} eindigt aan de goede kant`);
-  assert.equal(s.sim.spel.blad(0), -1);
-  // slag 0: te vroeg (ver naast), daarna nog een druk in dezelfde slag
-  s.geef(P - 200); s.tot(P - 190);
+  assert.ok(Math.abs(sp.doel(N - 1) - N * P) < 1e-6, 'samen precies N slagen van P: de minimale duur klopt');
+  for (let i = 0; i < N; i++) {
+    const d = sp.duren[i] / P;
+    assert.ok(d > 0.6 && d < 1.45, `slag ${i}: ${d}`);
+    if (i) assert.ok(Math.abs(sp.duren[i] - sp.duren[i - 1]) > 0.05 * P, 'nooit twee bijna gelijke slagen na elkaar');
+    assert.equal(sp.blad(sp.doel(i) - 0.001) > 0.99 || sp.blad(sp.doel(i) - 0.001) < -0.99, true, `slag ${i} eindigt tegen de rand`);
+  }
+  assert.equal(sp.blad(0), -1);
+  const d0 = sp.doel(0), d1 = sp.doel(1), d3 = sp.doel(3);
+  s.geef(d0 - 200); s.tot(d0 - 190);
   assert.equal(s.meld.pop(), 'vroeg');
-  s.geef(P - 150); s.tot(P - 140);
+  s.geef(d0 - 150); s.tot(d0 - 140);
   assert.equal(s.meld.pop(), 'wacht', 'een tweede druk in dezelfde slag telt niet');
-  // slag 1 op de maat: het doel is niet verschoven door de vroege druk
-  s.geef(2 * P); s.tot(2 * P + 10);
-  assert.equal(s.meld.pop(), 'precies');
-  // slag 2 overslaan, slag 3 raak: slag 2 telt als mis (tijd)
-  s.geef(4 * P + 20); s.tot(4 * P + 30);
-  const st = s.sim.spel.staat();
-  assert.deepEqual(st.uitslagen, ['vroeg', 'precies', 'tijd', 'precies']);
-  // het spel eindigt niet voor het laatste omkeerpunt
-  for (let i = 4; i < st.rondes; i++) s.geef(s.sim.spel.doel(i) - (i === st.rondes - 1 ? 40 : 0));
-  s.tot(s.sim.spel.doel(st.rondes - 1) + 200);
+  s.geef(d1); s.tot(d1 + 10);
+  assert.equal(s.meld.pop(), 'precies', 'het doel schuift niet door een vroege druk');
+  s.geef(d3 + 20); s.tot(d3 + 30);
+  assert.deepEqual(s.sim.spel.staat().uitslagen, ['vroeg', 'precies', 'tijd', 'precies'], 'een overgeslagen slag telt als mis');
+  for (let i = 4; i < N; i++) s.geef(sp.doel(i) - (i === N - 1 ? 40 : 0));
+  s.tot(sp.doel(N - 1) + 200);
   assert.ok(s.sim.klaar);
-  const u = s.sim.uitslag();
-  assert.ok(u.duur_ms >= s.st.minDuurMs, `duur ${u.duur_ms} onder ${s.st.minDuurMs}`);
+  assert.ok(s.sim.uitslag().duur_ms >= s.st.minDuurMs);
+  // een metronoom: elke P ms een druk, zonder te kijken (perfect ingesteld op de gemiddelde maat)
+  let ms = 0, wint = 0;
+  for (const bron of ['toets', 'tik']) for (let z = 1; z <= 20; z++) {
+    const metronoom = () => { let k2 = 0; return st => (st.fase === 'ronde' && st.ronde >= k2 ? (k2 = st.ronde + 1, [{ actie: 'druk', t: (st.ronde + 1) * st.P }]) : null); };
+    const u = k.MG.sim(DEF, Object.assign({ zaad: z }, nieuw(RANG.lo)), metronoom(), { bron });
+    ms += u.s; if (u.gewonnen) wint++;
+  }
+  console.log(`# saw: metronoom gemiddeld s ${(ms / 40).toFixed(3)}, ${wint} van 40 gewonnen`);
+  assert.ok(ms / 40 < 0.3 && wint === 0, `een vaste maat wint: s ${(ms / 40).toFixed(3)}, ${wint} keer gewonnen`);
 });
 
 // =====================================================================================================================

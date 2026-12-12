@@ -46,6 +46,7 @@ const AUTOS = r('gedeeld/data/autos.js');
 const HUUR = r('server/routes/huurmoord.js');
 const WITWAS = r('server/routes/witwas.js');
 const BELASTING = r('server/lib/belasting.js');
+const WINKEL = r('server/routes/winkel.js');
 
 
 // Geheugen voor functies uit gedeeld/ die bij elke aanroep een module opzoeken (neem/require): zelfde uitkomst, sneller.
@@ -67,9 +68,10 @@ const W = E.W, I = E.I, X = E.X;
 // Getallen uit routes die ze (nog) niet exporteren. De integrator haalt ze bij voorkeur naar gedeeld/ of exporteert ze;
 // dan leest de simulatie ze daar en verdwijnt deze regel.
 const ROUTE_ZONDER_EXPORT = Object.freeze({
-  // server/routes/winkel.js r. 43-44 en 276: binnen 15 minuten zonder klus 100% terug, anders 25%; de terugbetaling
-  // gaat altijd naar 'bank' (wit), ook als het stuk met zwart is betaald (ZWART_WINKEL 'lange-markt', r. 46).
-  kleding: Object.freeze({ terugVol: 1, terugLaat: 0.25, terugMunt: 'bank', zwartKopen: true }),
+  // server/routes/winkel.js: binnen 15 minuten zonder klus 100% terug in de geldsoort waarmee betaald is (M2-25), later
+  // TERUG.deel naar de bank; met zwart kopen kan op de Lange Markt. Gelezen uit de export TERUG.
+  kleding: Object.freeze({ terugVol: 1, terugLaat: WINKEL.TERUG.deel, terugMunt: WINKEL.TERUG.volMunt === 'betaald' ? 'betaald' : 'bank',
+    laatMunt: WINKEL.TERUG.laatMunt, zwartKopen: true }),
   // gedeeld/data/doelen.js trede(): treden 5 tot 30 geven 0,1 × I(r); het getal staat als var in de functie.
   seizoen: Object.freeze({ tredeI: 0.1, elke: 5, tot: 30 })
 });
@@ -183,7 +185,8 @@ function wachtFactor(sp) { return 1 - (sp.eco.kleding.cd + Math.max(0, sp.eco.ac
 function klusInvoer(sp, k) {
   const kl = sp.eco.kleding;
   const ag = agFx(sp.eco.achtergrond.id, k.soort, sp.rang);
-  return { kleding: kl.kans, kledingBuit: kl.buit / 100, kledingXp: kl.xp / 100, achtergrond: ag.eff.kans || 0, agBuit: ag.eff.buit || 0 };
+  return { kleding: kl.kans, kledingBuit: kl.buit / 100, kledingXp: kl.xp / 100, achtergrond: ag.eff.kans || 0,
+    achtergrondBuit: (ag.eff.buit || 0) / 100 };
 }
 
 // Na een klus: buit (zwart) is al geboekt in sp.geld. Hier: de bron, de familieafdracht en de zak van deze sessie.
@@ -687,9 +690,9 @@ function witwasWegen() {
     { id: 'vastgoed', naam: 'vastgoed onder de tafel', kosten: R.vastgoed.KOSTEN },
     { id: 'auto', naam: 'auto met papieren', kosten: R.auto.KOSTEN },
     { id: 'auto-gestolen', naam: 'gestolen auto naar de particulier (heler zou 70% zwart geven)', kosten: 1 - AUTOS.A.PARTICULIER / 1 },
-    { id: 'kleding', naam: 'kleding met zwart kopen (Lange Markt), binnen 15 minuten terug naar de bank',
+    { id: 'kleding', naam: `kleding met zwart kopen (Lange Markt), binnen 15 minuten terug (${KL.terugMunt === 'bank' ? 'naar de bank' : 'in dezelfde geldsoort: geen weg naar wit'})`,
       kosten: KL.zwartKopen && KL.terugMunt === 'bank' ? 1 - KL.terugVol : 1 },
-    { id: 'kleding-laat', naam: 'kleding met zwart kopen, later terug naar de bank', kosten: KL.zwartKopen && KL.terugMunt === 'bank' ? 1 - KL.terugLaat : 1 }
+    { id: 'kleding-laat', naam: 'kleding met zwart kopen, later terug naar de bank', kosten: KL.zwartKopen && KL.laatMunt === 'bank' ? 1 - KL.terugLaat : 1 }
   ];
   return uit;
 }

@@ -1,7 +1,7 @@
 /*
  * gedeeld/mg/saw.js (pakket M2-MG, groep 1): de logica van Zagen (in de tabel "Ritme"), een timingspel.
  *
- * Het spel: je zaagt door een tralie. Het blad gaat in een vaste maat heen en weer; druk (spatie, Enter of tik) precies op
+ * Het spel: je zaagt door een tralie. Het blad gaat heen en weer, de ene slag sneller dan de andere; druk (spatie, Enter of tik) precies op
  * het moment dat het blad aan het eind van zijn slag is. Eén druk per slag. Raak = de snede gaat dieper, mis = het blad
  * schiet uit en piept.
  *

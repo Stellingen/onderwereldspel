@@ -4,8 +4,8 @@
 //   - de wissels brengen de lading waar de logica zegt (plekken(t) na de laatste wissel);
 //   - kiezen tijdens het schuiven is te vroeg (een fout), tijdens het kijken `wacht`; een tik kiest de container in zijn strook;
 //   - snel en goed is precies, laat en goed is raak, een andere container is fout.
-// Blind gokken: de grens staat op 0,35 en niet op 0,3. Met fout 0,25 in de tabel haalt wie meteen blind kiest gemiddeld
-// ±0,32 (zie het overleg minigames, vraag aan de teammanager).
+// Blind gokken: de grens is BLIND_MAX van de tabel (0,3). Met fout 0,5 in de tabel (besluit 12 dec, M2-25) haalt wie meteen
+// blind kiest gemiddeld ±0,22.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -47,7 +47,7 @@ test('follow Node: wissels, te vroeg, wacht, tik op een container, precies, raak
 });
 
 proeven('follow', {
-  gokMax: 0.35,
+  gokMax: H.TABEL.BLIND_MAX,
   drukCode: 'Digit1',
   plan: (spel, st) => (st.fase === 'klaar' ? null : { t: st.vraag + 100, code: 'Digit' + (st.goed + 1), x: [62, 180, 298][st.goed], y: 420 }),
   echt: (st, t) => (st.fase === 'vraag' && t >= st.vraag + 200 ? { sleutel: 'r' + st.ronde, code: 'Digit' + (st.goed + 1) } : null)

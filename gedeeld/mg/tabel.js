@@ -178,8 +178,12 @@
       doelNa: [0.8, 2.0], pauze: 0.5, score: S_TIMING
     },
     saw: {
+      // slagVariatie (besluit groepseigenaar 12 dec, M2-25): de duur van elke slag moet per slag variëren, uit het zaad,
+      // tussen slagVariatie[0] en [1] × doelNa[0], en de eerste slag begint na een aanloop van 0 tot 1 slag. Nu neemt
+      // saw.js (en bajeswerk maakWerk) een vaste maat: blind meetikken raakt alles (tests/eenheid/mg-tabel.test.js
+      // BLIND_OPEN). Zodra de logica dit leest, toetst de tabel de slag per slag als doelNa × [0,8 .. 1,2].
       naam: 'Ritme', soort: 'timing', invoer: DRUK, rondes: [10, 3],
-      doelNa: [0.9, 0.9], pauze: 0, score: S_TIMING
+      doelNa: [0.9, 0.9], slagVariatie: [0.8, 1.2], pauze: 0, score: S_TIMING
     },
     // slot: een mis laat de paniek oplopen; vol = eerst de adem (zelfde druk en vensters), dat kost alleen tijd
     lock: {
@@ -224,7 +228,7 @@
       opties: 2, rondes: [8, 4], pauze: 0.6, score: sKeuze(2)
     },
     check: {
-      mu: 3.2, naam: 'Nakijken', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [3, 1],
+      mu: 3.2, naam: 'Nakijken', soort: 'keuze', invoer: kies(4), opties: 4, rondes: [3, 0],   // 3 op elke rang: beginner op rang 16 tot 18 onder 18 s (was 19 s)
       pauze: 1.2, score: sKeuze(4), zonderKlokBijRuim: true
     },
     memory: {
@@ -246,8 +250,10 @@
     follow: {
       naam: 'Volgen', soort: 'volg', opties: 3, rondes: [3, 0],      // 3 rondes op elke rang: onder 16 s (was 17,6 tot 18,1 s)
       invoer: { kies: { codes: 'cijfers', n: 3, extra: ['ArrowLeft', 'ArrowDown', 'ArrowRight'], tik: 'knop' } },
-      toon: 1.2, verstop: 0.4, wissels: [3, 0], wisselDuur: [0.46, 0.5, 0.54, 0.58], wisselMin: 0.34, antwoordTijd: 4,
-      vlot: 1.1, pauze: 0.8, score: { treffer: 0.6, precies: 0.4, snel: 0, fout: 0.25 }
+      toon: 1.2, verstop: 0.4, wissels: [3, 0], wisselDuur: [0.5, 0.5, 0.54, 0.58], wisselMin: 0.34, antwoordTijd: 4,
+      // fout 0,5 (was 0,25): met de echte logica haalde blind gokken 0,32 (besluit groepseigenaar 12 dec; nu ±0,22). Om de
+      // beginner in de band te houden: wisselDuur Beginner 0,50 (was 0,46) en vlot 0,9 (was 1,1) (M2-25)
+      vlot: 0.9, pauze: 0.8, score: { treffer: 0.6, precies: 0.4, snel: 0, fout: 0.5 }
     }
   };
   Object.keys(SPELLEN).forEach(function (id) { SPELLEN[id].gebruik = 'klus'; });

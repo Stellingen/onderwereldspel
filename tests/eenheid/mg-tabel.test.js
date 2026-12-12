@@ -110,7 +110,7 @@ test('elk spel heeft soort, invoer, rondes, tempo en scoregewichten die optellen
     if (S.soort === 'keuze' || S.soort === 'volg') {
       // gokcorrectie: raak gokken levert gemiddeld niets op
       // (buiten de klussen mag hij strenger: de wasserij telt een fout drie keer)
-      const doel = S.soort === 'keuze' ? 1 : 0.5, x = g.fout * (S.opties - 1);
+      const doel = 1, x = g.fout * (S.opties - 1);           // volg ook 1 sinds 12 dec (follow fout 0,5)
       assert.ok(S.gebruik === 'klus' ? Math.abs(x - doel) < 0.01 : x >= doel - 0.01, `${id}: gokcorrectie past bij opties`);
     }
     if (S.soort === 'reactie' && S.keuzes) {

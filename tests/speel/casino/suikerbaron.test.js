@@ -249,6 +249,9 @@ test('eindbeelden: rust, draaien en winst op 390 en 1440', async () => {
       // midden in de bonus (gekocht): de lus even stil voor het beeld, daarna verder en overslaan
       if (breed === 390) {
         await snel(page, 1);
+        // na een schermafdruk meldt headless Chromium soms kort een verborgen tabblad; dat slaat de ronde over
+        await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }));
+        await page.waitForTimeout(600);
         await page.evaluate(k => OW.casino.schil.huidig().spel._.draai({ koop: k }), KOOP_KEUZE);
         await page.waitForFunction(() => !document.querySelector('[data-hud]').hidden, null, { timeout: 30000 });
         await page.waitForTimeout(3200);

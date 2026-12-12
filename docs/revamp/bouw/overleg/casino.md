@@ -214,3 +214,16 @@ telling voor het Spiekbriefje. `Persoon.willekeurig`-zaden van de dealers verand
   Niet gedaan (andere eigenaar): `geluid.klank` (geluid.js), kraslot per kras (keuze groepseigenaar), een grootboeksoort voor
   casinobeloningen (gedeeld/bronnen.js); kern.js houdt `Date.now()`/`localStorage.setItem` (kern-regels) omdat ik daar alleen
   mocht toevoegen. eerlijk.js houdt zijn eigen klikluisteraar op `[data-controleer]` (geen noodoplossing van het menu).
+
+## 12 dec · M4-S groep 3: stand bij afronding
+
+- **Af**: Mijnenveld, Hoogvlieger, Krasloten en Rad (`spel-{mijnenveld,hoogvlieger,kraslot,rad}.js`, css, tests, bundels
+  `casino-<id>`). Beelden: `beeld/casino-<id>-{390,1440}-nacht{,-rust,-uitslag}.png`. Tests: 15 groen, 1 todo (zie 3 hierboven), eigen
+  server ow_m4s3_g3 op 4337.
+- Saldo gaat nu via `schil.neem`. Keuzes gaan nog via `OW.casino.vraag('/api/casino/actie')`: `schil.actie` geeft bij `stap` null en roept
+  `toon` aan, maar Mijnenveld en Hoogvlieger willen de ronde uit de fout zelf terug (het vakje of het uitstappen afmaken).
+  Verzoek aan M4-03: laat `schil.actie` bij een fout met ronde die ronde teruggeven, dan stap ik over.
+- Geluid: nog steeds geen `geluid.klank`; mijn spellen melden zich aan zodra het er is, tot dan de vaste namen (verzoek 2).
+- Css: mijn vier samen 21,5 KB (was 24); de balkregels voor de inzet staan één keer (in spel-mijnenveld.css, voor `.mv`, `.hv`, `.ks`).
+- *Aan klikspel-schermen*: `css/40-schermen/werk.css` heeft een kale regel `[data-uit]{opacity:.72}` die elk element met `data-uit`
+  in het hele spel dimt (ook in het casino). Graag een klasse ervoor zetten.

@@ -296,7 +296,7 @@ test('terugverkopen: binnen 15 minuten zonder klus 100%, anders 25% (wit); wat j
   const b0 = await saldo(id);
   let r = await post('/api/uitrusting/verkoop', id, { stuk: 'tee', variant: basis('tee') });
   assert.equal(r.status, 200, JSON.stringify(r.json));
-  assert.deepEqual(r.json.verkocht, { stuk: 'tee', variant: basis('tee'), terug: 20000, vol: true });
+  assert.deepEqual(r.json.verkocht, { stuk: 'tee', variant: basis('tee'), terug: 20000, vol: true, munt: 'bank' });
   assert.equal(await saldo(id), b0 + 20000);
   // gedragen en een klus gedaan: 25%
   await post('/api/uitrusting/aan', id, { aan: { bovenlijf: { id: 'hemd', variant: basis('hemd') } } });
@@ -312,4 +312,20 @@ test('terugverkopen: binnen 15 minuten zonder klus 100%, anders 25% (wit); wat j
   const gb = await regels(id, 'winkel_verkoop');
   assert.equal(gb.length, 3);
   assert.ok(gb.every(x => x.munt === 'bank'));
+});
+
+test('witwaslek dicht (M2-25): met zwart gekocht en binnen 15 minuten terug is zwart terug, nooit wit', async () => {
+  const id = await account({ rang: 3, bank: 1e8, zwart: 1e7 });
+  const z = C.STUKKEN.find(s => s.winkels.includes('lange-markt') && s.rang <= 3 && rooster.verkocht(s.id));
+  const k = await koop(id, z.id, { munt: 'zwart' });
+  assert.equal(k.status, 200, JSON.stringify(k.json));
+  const zwart0 = await saldo(id, 'zwart'), bank0 = await saldo(id);
+  const r = await post('/api/uitrusting/verkoop', id, { stuk: z.id, variant: k.json.gekocht.variant });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.equal(r.json.verkocht.vol, true);
+  assert.equal(r.json.verkocht.munt, 'zwart');
+  assert.equal(await saldo(id, 'zwart'), zwart0 + z.prijs);
+  assert.equal(await saldo(id), bank0, 'geen wit erbij');
+  const gb = (await regels(id, 'winkel_verkoop')).slice(-1)[0];
+  assert.equal(gb.munt, 'zwart');
 });

@@ -105,12 +105,11 @@ test('lussen: een positieve lus slaat aan, tenzij hij begrensd is; een witwasweg
   assert.deepEqual(fout(r), ['lus-x', 'witwas-min']);
 });
 
-test('de lussen van nu: alleen begrensde lussen zijn positief; de kledingwinkel is een witwasweg zonder kosten (melding)', () => {
+test('de lussen van nu: alleen begrensde lussen zijn positief; geen weg van zwart naar wit onder 12%', () => {
   for (const l of BRON.lussen()) assert.ok(l.ev <= 0 || l.begrensd, `${l.id}: ${l.ev}`);
-  const w = BRON.witwasWegen().filter((x) => x.kosten < 0.12).map((x) => x.id);
-  // server/routes/winkel.js: met zwart kopen, binnen 15 minuten 100% terug naar de bank. Zodra de route dat recht zet
-  // (terug in de munt waarmee betaald is), past de integrator ROUTE_ZONDER_EXPORT.kleding aan en verdwijnt dit.
-  assert.deepEqual(w, BRON.ROUTE_ZONDER_EXPORT.kleding.terugMunt === 'bank' ? ['kleding'] : []);
+  // server/routes/winkel.js betaalt binnen 15 minuten terug in de geldsoort waarmee betaald is (M2-25)
+  assert.equal(BRON.ROUTE_ZONDER_EXPORT.kleding.terugMunt, 'betaald');
+  assert.deepEqual(BRON.witwasWegen().filter((x) => x.kosten < 0.12).map((x) => x.id), []);
 });
 
 test('--streng stopt met exitcode 1 als een lid meer buit krijgt, en de regel staat in het rapport', () => {

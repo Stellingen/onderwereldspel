@@ -42,6 +42,7 @@ const leesJson = x => { if (x == null) return null; if (typeof x === 'object' &&
 const TELT_MS = T.duur('outfitTelt', 'gratis') * 1000;     // 60 s, voor iedereen gelijk ('vast')
 const VOL_TERUG_MS = 15 * 60 * 1000;                       // 06 §6.5: binnen 15 minuten en zonder klus ermee 100%
 const TERUG_DEEL = 0.25;
+// (geëxporteerd onderaan voor de balanspoort, scripts/sim/bronnen.js)
 const NAAM_MAX = 24;
 const ZWART_WINKEL = 'lange-markt';                          // 06 §6.6: alleen de markt neemt zwart geld aan
 
@@ -272,11 +273,14 @@ async function verkoop(o, b) {
   if (gebruikt(k.aan) || gebruikt(k.toon)) throw new SpelFout(409, 'aan', 'Trek het eerst uit.');
   const tr = await terugVoor(o.c, o.accountId, r, o.nu);
   await rijen(o.c, 'DELETE FROM bezit WHERE id = ?', [r.rij]);
+  // Binnen 15 minuten terug: in de geldsoort waarmee betaald is (zwart blijft zwart; anders was dit witwassen zonder
+  // kosten, M2-25). Later terugverkopen (25%) gaat naar de bank: dat kost 75% en ligt ver boven het minimum van 12%.
+  const munt = tr.vol && r.munt === 'zwart' ? 'zwart' : 'bank';
   if (tr.bedrag > 0) {
-    const x = await o.boek('bank', tr.bedrag, 'winkel_verkoop', { ref: 'kleding:' + r.stuk, detail: { stuk: r.stuk, variant: r.variant, betaald: r.betaald, vol: tr.vol } });
-    o.tegoed.bank = x.saldo;
+    const x = await o.boek(munt, tr.bedrag, 'winkel_verkoop', { ref: 'kleding:' + r.stuk, detail: { stuk: r.stuk, variant: r.variant, betaald: r.betaald, vol: tr.vol, munt } });
+    o.tegoed[munt] = x.saldo;
   }
-  return { verkocht: { stuk: r.stuk, variant: r.variant, terug: tr.bedrag, vol: tr.vol } };
+  return { verkocht: { stuk: r.stuk, variant: r.variant, terug: tr.bedrag, vol: tr.vol, munt } };
 }
 
 async function trekAan(o, b) {
@@ -435,3 +439,4 @@ module.exports = winkel;
 module.exports.kastVoorKlus = kastVoorKlus;
 module.exports.geefStartkleren = geefStartkleren;
 module.exports.TELT_MS = TELT_MS;
+module.exports.TERUG = Object.freeze({ deel: TERUG_DEEL, volMs: VOL_TERUG_MS, volMunt: 'betaald', laatMunt: 'bank' });
