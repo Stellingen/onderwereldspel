@@ -157,13 +157,15 @@ test('Bezit: zaak kopen, verbouwen, kas ophalen en verkopen; pand met zwart deel
     // pand met een zwart deel: snelknop 10%, de som klopt en de koop gaat (de notaris valt soms door de mand)
     await page.evaluate(() => { const d = document.querySelector('.bz-meer[data-blok="panden"]'); if (!d.open) d.querySelector('summary').click(); });
     await page.click('[data-actie="bezit-pand-koop"][data-arg="garagebox"]');
-    await page.waitForSelector('dialog.blad--geld[open] .bedragveld');
-    await page.click('dialog.blad--geld [data-snel]:nth-child(2)');
-    const som = await tekst(page, 'dialog.blad--geld .pandkoop__som');
+    // sinds afwerkronde 2 (A2-2) het bedragblad: het bedrag is het zwarte deel, leeg laten mag
+    await page.waitForSelector('dialog.blad--pand[open] input');
+    assert.match(await tekst(page, 'dialog.blad--pand .pandkoop__som'), /^Koopsom€ [\d.]+Overdrachtsbelasting \(4%\)€ [\d.]+Van je bank€ [\d.]+$/);
+    await page.click('dialog.blad--pand [data-snel="0.25"]');
+    const som = await tekst(page, 'dialog.blad--pand .pandkoop__som');
     assert.match(som, /Zwart onder de tafel−€ [\d.]+/);
-    assert.match(await tekst(page, 'dialog.blad--geld .blad__voet .knop--hoofd'), /^Koop voor € [\d.]+$/);
-    await page.click('dialog.blad--geld .blad__voet .knop--hoofd');
-    await page.waitForSelector('dialog.blad--geld', { state: 'detached' });
+    assert.match(await tekst(page, 'dialog.blad--pand .bedragblad__knop'), /^Koop voor € [\d.]+$/);
+    await page.click('dialog.blad--pand .bedragblad__knop');
+    await page.waitForSelector('dialog.blad--pand', { state: 'detached' });
     await wachtMelding(page, /De Garagebox in Delfshoek is van jou\.|De notaris viel door de mand\./);
 
     // fout van de server in gewone woorden: de bank is leeg terwijl de pagina nog denkt van niet

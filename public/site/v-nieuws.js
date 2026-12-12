@@ -22,7 +22,8 @@ function bericht(h, slug) {
     const meta = b.find(x => x.titel);
     titel = meta.titel; beschrijving = meta.beschrijving;
     // de regel *{datum}* bovenaan het eerste blok is de datum, geen alinea
-    blokken = b.filter(x => x.kop).map(x => ({ kop: x.kop, tekst: V.lijst(x.tekst).filter(t => !/^\*\{[a-z_]+\}\*$/.test(t)) }));
+    // "Je kunt nu lid worden" alleen als dat kan (betalen aan, A2-8)
+    blokken = b.filter(x => x.kop && (h.betalen || x.kop !== '**VIP en High roller**')).map(x => ({ kop: x.kop, tekst: V.lijst(x.tekst).filter(t => !/^\*\{[a-z_]+\}\*$/.test(t)) }));
   } else {
     titel = kop.titel; beschrijving = kop.beschrijving;
     blokken = [];

@@ -288,7 +288,8 @@
   async function speelStart(start) {
     const t = TX();
     let a = null;
-    const u = await w.MG.speel(start.spel, Object.assign({}, start.mg || {}, {
+    const speel = (id, o) => (OW.mgTicket ? OW.mgTicket.binnen(() => w.MG.speel(id, o)) : w.MG.speel(id, o));
+    const u = await speel(start.spel, Object.assign({}, start.mg || {}, {
       zaad: start.zaad, ticket: start.ticket, mg: start.spel,
       naAfloop: async uit => {
         try {

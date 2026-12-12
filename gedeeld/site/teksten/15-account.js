@@ -365,6 +365,8 @@ module.exports = {
         // Zonder e-mailadres:
         {
           tekst: 'E-mailadres: geen. Dat vragen we pas als je lid wordt.',
+          // zolang betalen uit staat (A2-8)
+          uit: 'E-mailadres: geen. Dat heb je nu niet nodig.',
         },
         {
           kop: '**Wachtwoord veranderen**',

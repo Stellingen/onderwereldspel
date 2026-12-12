@@ -134,7 +134,8 @@
     rustGedaan = true;
     const k = kaart();
     const eerst = Object.keys(k).filter(n => k[n].rust);
-    const daarna = Object.keys(k).filter(n => !k[n].rust && (k[n].paden || []).length);
+    // alvast ophalen: de bundels met pagina's (een eigen js), niet de losse stijlen van één scherm
+    const daarna = Object.keys(k).filter(n => !k[n].rust && (k[n].paden || []).length && urlVan(n, 'js'));
     let i = 0;
     const volgende = () => {
       if (i < eerst.length) { const n = eerst[i++]; laad(n).then(() => rustig(volgende)); return; }

@@ -3,7 +3,7 @@
  * Bovenaan het sfeerbeeld (een wasserette in de regen) met hoeveel zwart je bij je hebt en hoeveel er nu wit wordt.
  * "Lopend": elke ronde met afteller en wat je krijgt; is de tijd om, dan staat er "Innen". Daaronder de routes als rijen:
  * kosten, duur, risico (chip met woord), wat er vandaag nog door kan (meter). Een route openen geeft een blad met een
- * bedragveld, snelknoppen (25%, de helft, 75%, alles: het echte maximum) en de uitkomst in euro's met de kloktijd. Route
+ * bedragblad (ui/bedragblad.js), snelknoppen (25%, de helft, 75%, alles: het echte maximum) en de uitkomst in euro's met de kloktijd. Route
  * auto kiest een gestolen auto uit je garage; route vastgoed gaat via Bezit (een pand kopen met een zwart deel).
  *
  * De server beslist (server/routes/witwas.js): GET /api/witwas rondt af wat klaar is en geeft het overzicht (dat is

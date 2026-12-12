@@ -119,6 +119,23 @@
     woningRest: (n, rang) => `Daarna nog ${n} ${meer(n, 'woning', 'woningen')} vanaf ${rang}.`,
     terugNaarBrug: 'Terug onder de brug',
 
+    // statusbezit (gedeeld/data/status.js): levert niets op, niet te verkopen, geen vermogen
+    status: 'Statusbezit',
+    statusZin: 'Dure dingen die alleen laten zien wie je bent. Ze leveren niets op en je verkoopt ze niet meer: het geld is weg. Je krijgt er een titel en een rand op de ranglijst voor. Ze tellen niet mee voor de vermogensbelasting.',
+    statusTitel: t => `Je titel: ${t}`,
+    statusGeenTitel: 'Nog geen titel',
+    statusUitgegeven: b => `${b} uitgegeven, telt voor de ranglijst Aanzien`,
+    statusGeeft: (titel, rand) => `Titel ${titel}, ${rand} op de ranglijst`,
+    rand: { brons: 'bronzen rand', zilver: 'zilveren rand', goud: 'gouden rand', platina: 'platina rand', diamant: 'diamanten rand' },
+    statusKoop: b => `Kopen: ${b}`,
+    statusVanJou: 'Van jou',
+    statusAantal: (n, max) => `${n} van ${max}`,
+    statusVraag: naam => `${naam} kopen?`,
+    statusVraagZin: (b, titel, rand) => `Je betaalt ${b} van je bank. Dit levert niets op en je verkoopt het niet meer: het geld is weg. Je krijgt de titel ${titel} en een ${rand} op de ranglijst.`,
+    statusBetaal: b => `Betaal ${b}`,
+    statusGekocht: (naam, titel) => `${naam} is van jou. Je titel is nu ${titel}.`,
+    statusGekochtMeer: (n, max) => `Er hangt weer een stuk in je collectie: ${n} van ${max}.`,
+
     // belasting en auto's
     belasting: 'Vermogensbelasting',
     belastingMorgen: b => `Morgen om 05:00 gaat er ${b} van je bank.`,

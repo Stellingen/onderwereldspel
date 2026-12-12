@@ -41,7 +41,7 @@
   const FILTER = 'klussen:alles';
 
   // ---------------------------------------------------------------- toestand (alleen lezen)
-  const lokaal = { srv: null, wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: -Infinity };
+  const lokaal = { srv: null, srvRev: 0, wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: -Infinity };
   const RUST_MS = 2100;                // de server weigert meer dan één klus per 2 s (429); de knop wacht dat zelf af
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const bron = () => (w.T && w.T.bron) || {};
@@ -99,7 +99,9 @@
     else if (wt > i.nu) reden = { code: 'wacht', tot: wt };
     else if (i.energie.e < k.en) reden = { code: 'energie', heb: i.energie.e, kost: k.en, tot: energieTot(i, k.en) };
     else if (vooraf > i.zwart) reden = { code: 'geld', heb: i.zwart, nodig: vooraf, soort: k.inleg ? 'inleg' : 'steekpenning' };
-    return { k, kan: !reden, reden, kans: spel ? kansVoor : kansSnel, kansVoor, kansSnel, spelVan, spelTot, spel };
+    // de kans die lijst en Start tonen hoort bij dezelfde keuze als de buit ernaast (met het spel als de klus er een heeft),
+    // ook als de bundel met spellen nog laadt; zo noemen Start, lijst en blad hetzelfde getal
+    return { k, kan: !reden, reden, kans: k.spel ? kansVoor : kansSnel, kansVoor, kansSnel, spelVan, spelTot, spel };
   }
 
   // wat een klus nu oplevert per energiepunt, bij gemiddeld spel (of snel doen als er geen spel is)
@@ -152,7 +154,7 @@
     return OW.api.get('/api/klus').then(r => {
       if (!r) return r;
       if (r.klusNr) lokaal.klusNr = r.klusNr;
-      if (r.klussen && typeof r.klussen === 'object') lokaal.srv = r.klussen;
+      if (r.klussen && typeof r.klussen === 'object') { lokaal.srv = r.klussen; lokaal.srvRev++; }
       if (r.wacht) for (const [s, tot] of Object.entries(r.wacht)) lokaal.wacht[s] = tot;
       OW.na(false);
       return r;
@@ -195,19 +197,15 @@
   }
 
   // ---------------------------------------------------------------- teksten met getallen
-  function celMin(k, i) {
+  // Celstraf en beslag zijn getallen van de server (GET /api/klus, `celS` en `beslag`): precies wat je krijgt als je bij deze
+  // klus wordt opgepakt (de start legt het vast). Zolang ze er niet zijn, noemt het blad geen getal in plaats van een gok.
+  function celMin(k) {
     const sv = srvVan(k);
-    const s = sv && typeof sv.celS === 'number' ? sv.celS : R().tijden.duur('cel', i.tier, { klus: k });
-    return Math.max(1, Math.round(s / 60));
+    return sv && sv.celS > 0 ? Math.max(1, Math.round(sv.celS / 60)) : null;
   }
-  // wat de politie van je contant neemt als je bij deze klus wordt opgepakt: 5% van je contant, hooguit 3 keer de hoogste
-  // buit van de klus (besluit 12 dec); de server stuurt het bedrag mee, anders dezelfde regel hier
-  function beslagVooraf(k, i) {
+  function beslagVooraf(k) {
     const sv = srvVan(k);
-    if (sv && typeof sv.beslag === 'number') return sv.beslag;
-    const pct = (OW.bronnen && OW.bronnen.B && OW.bronnen.B.BESLAG) || 0.05;
-    const hoogste = k.hi * R().kans.buitFactor({ klus: k, rang: i.rang, stap: i.stap, s: 1 });
-    return Math.max(0, Math.min(Math.floor(i.zwart * pct), Math.round(3 * hoogste)));
+    return sv && sv.beslag > 0 ? sv.beslag : 0;
   }
   function gevolg(k, i) {
     const g = TX().gevolg;
@@ -216,10 +214,10 @@
     else if (k.weggestuurd) z = g.weggestuurd(geld(k.boete));
     else if (k.soort === 'fraude') z = g.fraude(geld(k.boete));
     else if (k.soort === 'invloed') z = g.invloed(geld(k.steekpenning));
-    else if (k.soort === 'smokkel') z = g.smokkel(geld(k.inleg), celMin(k, i));
-    else if (k.soort === 'geweld') z = g.geweld(celMin(k, i));
-    else z = g.cel(celMin(k, i));
-    if (!zacht(i) && (k.pak || k.cel) && !k.weggestuurd) { const b = beslagVooraf(k, i); if (b > 0) z += ' ' + g.beslag(geld(b)); }
+    else if (k.soort === 'smokkel') z = g.smokkel(geld(k.inleg), celMin(k));
+    else if (k.soort === 'geweld') z = g.geweld(celMin(k));
+    else z = g.cel(celMin(k));
+    if (!zacht(i) && (k.pak || k.cel) && !k.weggestuurd) { const b = beslagVooraf(k); if (b > 0) z += ' ' + g.beslag(geld(b)); }
     return z;
   }
   function zacht(i) { return i.klusNr != null && R().kans.zacht(i.klusNr).geenStraf; }
@@ -317,7 +315,7 @@
   function rijSleutel(id) {
     const k = R().misdaden.klus(id), i = info(), d = doel(k, i), r = d.reden;
     const gekozen = pagina.blad && pagina.blad.id === id && breed();
-    return [gekozen, d.kans, d.spel, i.rang, i.stap, r ? r.code : '', r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.code === 'energie' ? r.heb : 0, r && r.code === 'geld' ? r.heb : 0];
+    return [gekozen, lokaal.srvRev, d.kans, d.spel, i.rang, i.stap, r ? r.code : '', r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.code === 'energie' ? r.heb : 0, r && r.code === 'geld' ? r.heb : 0];
   }
   function rijHtml(id) {
     const t = TX(), k = R().misdaden.klus(id), i = info(), d = doel(k, i), r = d.reden;
@@ -419,12 +417,16 @@
       return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p class="kleur-2">${t.uitleg}</p>
         <div class="vlucht__keuzes"><button type="button" class="knop knop--hoofd" data-actie="klus-vlucht" data-arg="${a.vluchtSpel}"${uit}>${t.verder}</button></div></div>`;
     }
+    // de band van de server (slechtst tot best gespeeld); de uitslag valt er altijd in en noemt de kans die het werd
     const kv = v.kansVoor || { rennen: 45, plankgas: [] };
+    const banden = v.kans && typeof v.kans === 'object' ? v.kans : null;
+    const band = (b, voor) => (b && typeof b.min === 'number' ? t.band(Math.round(b.min), Math.round(b.max)) : String(voor));
     const autos = (v.autos || []).slice(0, 3);
-    return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p>${t.zin(minuten)}</p><p class="kleur-2">${t.uitleg}</p>
+    const misMin = typeof v.celMisS === 'number' ? Math.max(1, Math.round(v.celMisS / 60)) : 0;
+    return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p>${t.zin(minuten)}</p><p class="kleur-2">${misMin ? t.uitlegMin(misMin) : t.uitleg} ${banden ? t.bandUitleg : ''}</p>
       <div class="vlucht__keuzes">
-        <button type="button" class="knop knop--hoofd" data-actie="klus-vlucht" data-arg="rennen"${uit}>${ico('gezocht')}${t.rennen(kv.rennen)}</button>
-        ${autos.map(x => { const p = (kv.plankgas || []).find(y => y.auto === x.id); return h`<button type="button" class="knop" data-actie="klus-vlucht" data-arg="${'plankgas:' + x.id}"${uit}>${t.plankgas(autoNaam(x.klasse), p ? p.kansVoor : kv.rennen + x.bonus)}</button>`; })}
+        <button type="button" class="knop knop--hoofd" data-actie="klus-vlucht" data-arg="rennen"${uit}>${ico('gezocht')}${t.rennen(band(banden && banden.rennen, kv.rennen))}</button>
+        ${autos.map(x => { const p = (kv.plankgas || []).find(y => y.auto === x.id), pb = banden && (banden.plankgas || []).find(y => y.auto === x.id); return h`<button type="button" class="knop" data-actie="klus-vlucht" data-arg="${'plankgas:' + x.id}"${uit}>${t.plankgas(autoNaam(x.klasse), band(pb, p ? p.kansVoor : kv.rennen + x.bonus))}</button>`; })}
         <button type="button" class="knop" data-actie="klus-vlucht-mee"${uit}>${t.meegaan}</button>
       </div></div>`;
   }
@@ -542,7 +544,7 @@
       return ['u', b.id, b.rev, !!pagina.vluchtBezig, v ? v.k.id : '', d.reden ? d.reden.code + (d.reden.tot ? Math.round(d.reden.tot / 1000) : '') : '', !!i.cel];
     }
     const d = doel(k, i), r = d.reden;
-    return ['k', b.id, b.keuze, b.rev, d.kans, d.kansVoor, d.spel, i.hitte >= 5 ? Math.floor(i.hitte / 5) : 0, zacht(i), r ? r.code : '',
+    return ['k', b.id, b.keuze, b.rev, lokaal.srvRev, d.kans, d.kansVoor, d.spel, i.hitte >= 5 ? Math.floor(i.hitte / 5) : 0, zacht(i), r ? r.code : '',
       r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.heb != null ? r.heb : '', b.fout || ''];
   }
 
@@ -678,7 +680,7 @@
         pagina.mgBezig = true;
         sluitVenster();
         let r;
-        try { r = await w.MG.klus(start); } finally { pagina.mgBezig = false; }
+        try { r = await (OW.mgTicket ? OW.mgTicket.binnen(() => w.MG.klus(start)) : w.MG.klus(start)); } finally { pagina.mgBezig = false; }
         if (r && r.antwoord && r.antwoord.uitslag) {
           a = r.antwoord;
           if (start.afgerond) a = Object.assign({ afgerond: start.afgerond }, a);

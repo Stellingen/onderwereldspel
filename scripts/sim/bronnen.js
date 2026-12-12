@@ -203,8 +203,10 @@ function naKlus(sp, k, netto, buit) {
 
 // Bij een arrestatie: beslag op het zwart in je zak (5%, gedeeld/bronnen.js). Wat al in de kluis of op de bank staat,
 // telt niet; de bot zet zijn zwart aan het eind van elke sessie weg (de kluis kost wit, zie naSessie).
-function beslag(sp) {
-  const b = Math.floor(Math.min(sp.geld, sp.eco.zakSessie) * BR.B.BESLAG);
+// max: het plafond bij een klus (3 × de hoogste buit, routes/klus.js); zonder max (opdracht, dealen, auto's) alleen de 5%
+function beslag(sp, max) {
+  let b = Math.floor(Math.min(sp.geld, sp.eco.zakSessie) * BR.B.BESLAG);
+  if (typeof max === 'number' && max >= 0) b = Math.min(b, Math.floor(max));
   if (b > 0) { sp.geld -= b; sp.eco.zakSessie -= b; boek(sp, 'beslag', -b); }
 }
 

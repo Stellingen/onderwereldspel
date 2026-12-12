@@ -120,7 +120,8 @@ function contactMain(h, d) {
     `<div class="keuzes__rij">${keuzes}</div>${foutRegel(h, 'c-onderwerp', f.onderwerp)}</fieldset>`;
 
   // wat bij een onderwerp hoort: de korte weg bij betaling en bij een speler, de vragen, de extra velden
-  const bij = `<div class="bij" data-bij="betaling">${wg[1].tekst.map(t => `<p>${h.html(t)}</p>`).join('')}</div>` +
+  // opzeggen en herroepen alleen als afrekenen aan staat (A2-8)
+  const bij = `<div class="bij" data-bij="betaling">${(h.betalen ? wg[1].tekst : []).map(t => `<p>${h.html(t)}</p>`).join('')}</div>` +
     `<div class="bij" data-bij="speler"><p>${h.html(wg[2].tekst)}</p></div>`;
   const misschien = vragen(h);
   const extraVelden =

@@ -75,3 +75,8 @@ function pagina(h, term) {
 
 module.exports = h => pagina(h, null);
 module.exports.zoek = (h, term) => pagina(h, term);
+
+// titel, beschrijving en alt: zolang betalen uit staat zonder betalen en opzeggen (A2-8)
+module.exports.meta = function (h) {
+  return h.betalen ? null : h.T.pagina('hulp').zonder_betalen.blokken[0];
+};

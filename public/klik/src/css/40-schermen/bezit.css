@@ -112,6 +112,33 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .blad--pand .bedragblad__uitkomst{padding:0;background:none;border:0}
 .blad--pand .pandkoop__dekt{margin:var(--s-3) 0 0}
 
+/* ---------- statusbezit: vitrines met een getekend ding op nacht, een metalen streep voor de rand ---------- */
+.vitrines{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.vitrine{/* beeld */position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-areas:"beeld tekst" "voet voet";gap:var(--s-2) var(--s-3);
+  padding:var(--s-3) var(--s-3) var(--s-3) var(--s-4);border-radius:var(--r-l);border:1px solid var(--lijn);overflow:hidden;
+  background:radial-gradient(120% 90% at 0% 0%,rgb(233 185 73 / .16),transparent 60%),linear-gradient(160deg,#16222D,#0C141B);color:#F3F1EA}
+.vitrine::before{/* beeld */content:"";position:absolute;inset-block:0;inset-inline-start:0;inline-size:4px;background:var(--metaal)}
+.vitrine--brons{/* beeld */--metaal:linear-gradient(#E0A877,#8C5A33)}
+.vitrine--zilver{/* beeld */--metaal:linear-gradient(#F1F4F6,#8E9AA3)}
+.vitrine--goud{/* beeld */--metaal:linear-gradient(#F6D27A,#A97A22)}
+.vitrine--platina{/* beeld */--metaal:linear-gradient(#E9F1F5,#9FB8C4)}
+.vitrine--diamant{/* beeld */--metaal:linear-gradient(#C9F2FF,#7FB8F0 50%,#E3C9FF)}
+.vitrine__beeld{grid-area:beeld;inline-size:112px;block-size:62px;align-self:center}
+.vitrine__beeld.is-dicht{opacity:.38;filter:grayscale(1)}
+.vitrine__tekst{grid-area:tekst;min-inline-size:0;display:flex;flex-direction:column;gap:2px}
+.vitrine__naam{margin:0;font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half)}
+.vitrine__prijs{/* beeld */margin:0;font-family:var(--f-kop);font-size:var(--t-l);line-height:var(--l-l);color:#F6D27A}
+.vitrine__geeft{/* beeld */margin:0;display:flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);color:#C9C4B6}
+.vitrine__rand{flex:none;inline-size:12px;block-size:12px;border-radius:3px;background:var(--metaal)}
+.vitrine__voet{grid-area:voet;display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);flex-wrap:wrap}
+.vitrine__voet small{font-size:var(--t-xs)}
+.vitrine.is-op-slot .vitrine__prijs{/* beeld */color:#C9C4B6}
+.vitrine.is-van-jou{/* beeld */border-color:rgb(233 185 73 / .55)}
+.vitrine .kleur-2{/* beeld */color:#C9C4B6}
+.vitrine .chip--messing{/* beeld */background:rgb(233 185 73 / .18);color:#F6D27A;box-shadow:inset 0 0 0 1px rgb(233 185 73 / .45)}
+.vitrine .chip--slot{/* beeld */background:rgb(255 255 255 / .08);color:#C9C4B6;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .18)}
+.bz-status__uit{display:flex;align-items:center;gap:6px}
+
 @media (width >= 640px){
   .geldbeeld{min-block-size:220px}
   .geldbeeld__tekst{padding:var(--s-6) var(--s-6) var(--s-5)}
@@ -126,6 +153,7 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
   .geld-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
   .geld-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
   .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vitrines{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (width >= 1440px){
   .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}

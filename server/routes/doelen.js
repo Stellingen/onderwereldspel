@@ -255,7 +255,8 @@ async function boostVerreken(o) {
       AND k.klaar_op <= ? AND bk.ticket IS NULL ORDER BY k.klaar_op`, [o.accountId, x.start_op, x.tot, new Date(o.nu)]);
     for (const t of k) {
       const u = leesJson(t.uitslag) || {};
-      const extra = Math.round((Number(u.xp) || 0) * D.G.BOOST_DEEL);
+      // xpKlus: de XP van de klus zelf (sinds A2-9 is xp in de uitslag inclusief de extra XP)
+      const extra = Math.round((Number(u.xpKlus != null ? u.xpKlus : u.xp) || 0) * D.G.BOOST_DEEL);
       await rijen(o.c, 'INSERT INTO boost_klus (account_id, ticket, sleutel, xp, t) VALUES (?, ?, ?, ?, ?)',
         [o.accountId, t.id, x.sleutel, Math.max(0, extra), new Date(o.nu)]);
       if (extra > 0) {

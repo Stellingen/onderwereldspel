@@ -63,7 +63,7 @@ function account(h, d) {
   const ww = tb[2], code = tb[3];
   const tk = knoppen(tb[0].knop[0]);
   const toegang =
-    `<p>${d.email ? h.html(tb[0].tekst, { email: d.email }) : h.html(tb[1].tekst)}</p>` +
+    `<p>${d.email ? h.html(tb[0].tekst, { email: d.email }) : h.html(h.betalen ? tb[1].tekst : tb[1].uit)}</p>` +
     `<details class="uitklap"${d.open === 'ww' ? ' open' : ''}><summary class="uitklap__kop">${h.esc(tk[0])}</summary>` +
     formulier('/account#toegang', 'ww',
       '<input type="hidden" name="doe" value="ww">' +

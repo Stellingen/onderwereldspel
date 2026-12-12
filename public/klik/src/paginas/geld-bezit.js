@@ -569,6 +569,55 @@
           ${v.rest.length ? h`<p class="bz-rest kleur-2">${ico('slot', 'ico ico--s')}${t.pandRest(v.rest.length, rangNaam(v.restRang))}</p>` : ''}`, 'panden') : ''}`;
   }
 
+  // ---------------------------------------------------------------- statusbezit (A2-9: GET /api/bezit → status)
+  // Een kleine vitrine per ding: getekend als svg (licht linksboven, goud op nacht), zodat het iets is om naar te sparen.
+  const VITRINE = {
+    speedboot: `<path d="M18 66h112l14-10H40z" fill="url(#vg)"/><path d="M58 56l18-14h26l10 14z" fill="#1B2A36"/><path d="M80 44h18l6 10H74z" fill="#9FD3F2" opacity=".75"/>
+      <path d="M10 72c20 4 40-4 60 0s40 4 60 0 20-4 30 0" stroke="#7FB8D6" stroke-width="2" fill="none" opacity=".6"/><path d="M130 64c10 2 18 0 26-4" stroke="#F3E7C8" stroke-width="2" fill="none" opacity=".7"/>`,
+    renpaard: `<path d="M98 78V66c0-10-5-18-12-24 4-3 8-3 12-1l6-5c-3-9-10-16-20-19l-3-7-4 7c-13 1-22 10-22 21 0 7 4 12 9 15l2 6c-6 4-9 11-9 19v12z" fill="url(#vg)"/>
+      <rect x="50" y="78" width="60" height="6" rx="2" fill="#8A5F10"/><path d="M80 18c-8 4-12 12-11 22M84 22c-6 4-8 10-8 18" stroke="#F3E7C8" stroke-width="1.6" fill="none" opacity=".55"/>
+      <circle cx="74" cy="31" r="2" fill="#1B2A36"/><path d="M62 42c3 1 6 1 8-1" stroke="#1B2A36" stroke-width="1.6" fill="none"/>`,
+    kunst: `<rect x="44" y="14" width="72" height="62" rx="2" fill="url(#vg)"/><rect x="52" y="22" width="56" height="46" fill="#1B2A36"/>
+      <path d="M52 62l16-18 12 12 10-8 18 14v6H52z" fill="#5A8F7B"/><circle cx="96" cy="34" r="6" fill="#F3C969"/><path d="M80 8l-12 6h24z" fill="#C9A44E"/>`,
+    jacht: `<path d="M12 66h126l10-12H26z" fill="url(#vg)"/><path d="M40 54l10-12h60l8 12z" fill="#EDE6D3"/><path d="M58 42l6-8h36l4 8z" fill="#EDE6D3"/>
+      <path d="M54 46h56M66 38h30" stroke="#1B2A36" stroke-width="3"/><path d="M84 34V18M84 18l14 10H84" stroke="#C9A44E" stroke-width="2" fill="none"/>
+      <path d="M6 72c22 4 44-4 66 0s44 4 66 0" stroke="#7FB8D6" stroke-width="2" fill="none" opacity=".6"/>`,
+    eiland: `<ellipse cx="80" cy="70" rx="58" ry="10" fill="url(#vg)"/><path d="M84 66c0-16 2-30 8-42" stroke="#8A6A3A" stroke-width="4" fill="none"/>
+      <path d="M92 24c-12-6-24-2-30 6 10-4 20-4 30-6zM92 24c10-8 22-6 28 2-10-4-18-4-28-2zM92 24c-4 8-14 12-22 12 8-4 14-8 22-12zM92 24c6 6 16 10 24 8-8-2-16-4-24-8z" fill="#5FA77A"/>
+      <path d="M8 76c24 4 48-4 72 0s48 4 72 0" stroke="#7FB8D6" stroke-width="2" fill="none" opacity=".6"/>`
+  };
+  function vitrine(id, open) {
+    return OW.ruw(`<svg class="vitrine__beeld${open ? '' : ' is-dicht'}" viewBox="0 0 160 88" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="vg-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D27A"/><stop offset=".55" stop-color="#E9B949"/><stop offset="1" stop-color="#8A5F10"/></linearGradient></defs>
+      ${(VITRINE[id] || '').replace(/url\(#vg\)/g, `url(#vg-${id})`)}</svg>`);
+  }
+
+  function statusKaart(t, x) {
+    const bank = +tegoed().bank || 0;
+    const vol = x.aantal >= x.max;
+    const rand = (t.rand && t.rand[x.rand]) || x.rand;
+    let voet;
+    if (!x.open) voet = h`<span class="chip chip--slot">${ico('slot', 'ico ico--s')}${t.vanaf(rangNaam(x.vanafRang))}</span>`;
+    else if (vol) voet = h`<span class="chip chip--messing">${ico('vink', 'ico ico--s')}${x.max > 1 ? t.statusAantal(x.aantal, x.max) : t.statusVanJou}</span>`;
+    else voet = h`<button type="button" class="knop knop--klein" data-actie="bezit-status-koop" data-arg="${x.id}"${uitAttr(bank < x.prijs)}>${t.statusKoop(euro(x.prijs, 'kosten'))}</button>
+      ${bank < x.prijs ? h`<small class="kleur-2">${t.teWeinig}</small>` : x.max > 1 && x.aantal ? h`<small class="kleur-2">${t.statusAantal(x.aantal, x.max)}</small>` : ''}`;
+    return h`<li class="vitrine vitrine--${x.rand}${x.open ? '' : ' is-op-slot'}${x.aantal ? ' is-van-jou' : ''}" data-status="${x.id}">
+      ${vitrine(x.id, x.open)}
+      <div class="vitrine__tekst"><h3 class="vitrine__naam">${x.naam}</h3>
+        <p class="vitrine__prijs getal">${euro(x.prijs, 'kosten')}</p>
+        <p class="vitrine__geeft"><span class="vitrine__rand" aria-hidden="true"></span>${t.statusGeeft(x.titel, rand)}</p></div>
+      <div class="vitrine__voet">${voet}</div></li>`;
+  }
+
+  function statusHtml(t, d) {
+    const st = d.status;
+    if (!st || !st.lijst) return '';
+    return h`<div class="sectie__kop"><h2 id="bz-status-t">${t.status}</h2><span class="chip${st.titel ? ' chip--messing' : ''}">${st.titel ? t.statusTitel(st.titel) : t.statusGeenTitel}</span></div>
+      <p class="bz-zin kleur-2">${t.statusZin}</p>
+      ${st.uitgegeven > 0 ? h`<p class="bz-zin bz-status__uit">${ico('aanzien', 'ico ico--s')}<span>${t.statusUitgegeven(euro(st.uitgegeven, 'bezit'))}</span></p>` : ''}
+      <ul class="vitrines" role="list">${st.lijst.map(x => statusKaart(t, x))}</ul>`;
+  }
+
   function woningFeiten(t, x) {
     return h`<span>${ico('energie')}${t.tank(x.tank)}</span>${x.herstel ? h`<span>${ico('hart')}${t.herstel(OW.geld.procent(x.herstel))}</span>` : ''}<span>${ico('kluis')}${t.kluis(x.kluisMax)}</span>`;
   }
@@ -677,6 +726,7 @@
               <section class="kaart kaart--ruim bz-kas" aria-label="${t.inKas}" data-vak="bz-kas"></section>
               <section class="bz-sectie" aria-labelledby="bz-zaken-t" data-vak="bz-zaken"></section>
               <section class="bz-sectie" aria-labelledby="bz-panden-t" data-vak="bz-panden"></section>
+              <section class="bz-sectie bz-status" aria-labelledby="bz-status-t" data-vak="bz-status"></section>
             </div>
             <div class="kolom">
               <section class="kaart kaart--ruim bz-woning" aria-labelledby="bz-woning-t" data-vak="bz-woning"></section>
@@ -711,6 +761,7 @@
       p.vak('bz-kas', () => [S(), ...T0()], met(kasHtml, 'kas'));
       p.vak('bz-zaken', () => [S(), wacht(), ...T0()], met(zakenHtml));
       p.vak('bz-panden', () => [S(), wacht(), ...T0()], met(pandenHtml));
+      p.vak('bz-status', () => [S(), ...T0()], met(statusHtml));
       p.vak('bz-woning', () => [S(), ...T0()], met(woningHtml));
       p.vak('bz-bel', () => [S()], met(belastingHtml));
       p.vak('bz-autos', () => [S()], met(autosHtml));
@@ -799,14 +850,15 @@
     OW.bedragblad({
       titel: t.pandKoopTitel(pd.naam), uitleg: t.pandKoopZin, opener: el, klasse: 'blad--pand',
       label: t.zwartLabel, nulMag: true,
-      max: () => Math.min(plafond, +tegoed().zwart || 0),
+      // in hele euro's, zodat het veld, de som en de knop hetzelfde bedrag tonen
+      max: () => Math.floor(Math.min(plafond, +tegoed().zwart || 0) / 100) * 100,
       maxTekst: () => t.zwartHulp(euro(plafond, 'bezit')),
       knop: c => t.pandKoopKnop(euro(vanBank(c), 'kosten')),
       fout: c => (vanBank(c) > (+tegoed().bank || 0) ? t.teWeinigBank(euro(vanBank(c), 'kosten')) : ''),
       uitkomst: c => h`<dl class="pandkoop__som">${regel(t.koopsom, euro(pd.prijs, 'kosten'))}${regel(t.overdrachtLabel, euro(pd.overdracht, 'kosten'))}
-        ${c > 0 ? regel(t.zwartLabel, OW.geld.tekst(-c), 'kleur-zwart') : ''}
+        ${c > 0 ? regel(t.zwartLabel, '−' + euro(c, 'bezit'), 'kleur-zwart') : ''}
         <div class="pandkoop__totaal"><dt>${t.vanBank}</dt><dd class="getal">${euro(vanBank(c), 'kosten')}</dd></div></dl>
-        ${c > 0 ? h`<p class="pandkoop__dekt kleur-2">${t.zwartDekt(euro(c), euro(dekt(c), 'bezit'))}</p>
+        ${c > 0 ? h`<p class="pandkoop__dekt kleur-2">${t.zwartDekt(euro(c, 'bezit'), euro(dekt(c), 'bezit'))}</p>
           <p class="risico-regel">${ico('let-op')}<span>${t.zwartRisico}</span></p>` : ''}`,
       doe: c => post('/api/bezit/pand/koop', c > 0 ? { pand: pd.id, zwart: c } : { pand: pd.id }).then(a => {
         if (a && a.mislukt) OW.meld({ soort: 'verlies', titel: t.pandMislukt(euro(a.mislukt.zwart)), ico: 'pand' });
@@ -815,6 +867,24 @@
         if (!(e && e.code === 'ander_apparaat')) OW.meld({ soort: 'fout', titel: (e && e.name === 'ApiFout' && e.status < 500 && e.fout) || 'Dat lukte niet. Probeer het nog eens.', ico: 'let-op' });
         if (!(e && e.name === 'ApiFout')) OW.fout(e, 'pand kopen');
       })
+    });
+  });
+
+  // statusbezit kopen: een vraag met het bedrag en dat het geld weg is (OW.geldvraag: één verzoek tegelijk, een fout blijft
+  // in het venster, daarna het schild tegen de tweede tik)
+  OW.actie('bezit-status-koop', (arg, el) => {
+    const t = TX(), d = data();
+    const x = d && d.status && d.status.lijst.find(s => s.id === String(arg));
+    if (!x || !x.open || uit(el) || x.aantal >= x.max) return;
+    const rand = (t.rand && t.rand[x.rand]) || x.rand;
+    OW.geldvraag({
+      titel: t.statusVraag(x.naam), zin: t.statusVraagZin(euro(x.prijs, 'kosten'), x.titel, rand), knop: t.statusBetaal(euro(x.prijs, 'kosten')), opener: el,
+      doe: async () => {
+        const a = await post('/api/bezit/status/koop', { ding: x.id });
+        const g = a && a.gekocht;
+        if (!g) return;
+        OW.meld({ soort: 'winst', titel: x.max > 1 && g.aantal > 1 ? t.statusGekochtMeer(g.aantal, x.max) : t.statusGekocht(x.naam, (a.status && a.status.titel) || x.titel), ico: 'aanzien' });
+      }
     });
   });
 

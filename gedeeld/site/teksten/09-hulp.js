@@ -3,6 +3,16 @@
 // Bron: docs/revamp/ontwerp/08-teksten/09-hulp.md (versie 2). De >-regels letterlijk; uitleg voor de bouwer als commentaar.
 // Opmaak: **vet**, [Knop], [tekst](/pad), {plaatshouder} uit gedeeld/site/feiten.js. Uitleg in gedeeld/site/teksten.js.
 module.exports = {
+  // zolang betalen uit staat (A2-8): titel, beschrijving en alt zonder betalen en opzeggen
+  zonder_betalen: {
+    blokken: [
+      {
+        titel: 'Hulp en veelgestelde vragen · Onderwereld',
+        beschrijving: 'Antwoorden over beginnen, spelen, inloggen, je account, het casino en de spelregels. Staat je vraag er niet bij, stuur ons dan een bericht.',
+        alt: 'Een reddingsboei aan een paal op de kade, bij avond.',
+      },
+    ],
+  },
   voor_zoekmachines: {
     blokken: [
       {

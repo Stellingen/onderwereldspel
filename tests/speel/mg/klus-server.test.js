@@ -117,10 +117,12 @@ async function speel(spel, { tel, cpu, rang, verbergen, zaad }) {
       } else {
         await page.keyboard.press(p.code);
         if (p.nog) await page.keyboard.press(p.code);
-        await page.keyboard.press(p.code);
+        if (spel !== 'route') await page.keyboard.press(p.code);     // route: een tweede pijl is een tweede baanwissel
       }
     }
-    await H.tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 90000);
+    try { await H.tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 90000); } catch (e) {
+      throw new Error(`${spel}: geen uitslag; ${JSON.stringify(await page.evaluate(() => ({ u: window.__u && { reden: window.__u.reden, ok: window.__u.ok, fout: window.__u.fout }, fase: MG.huidig && MG.huidig.fase, knop: document.activeElement && document.activeElement.className })))}`);
+    }
     const scherm = await page.evaluate(() => ({ getal: +document.querySelector('.mg-eind__getal').firstChild.textContent,
       pips: [...document.querySelectorAll('.mg-eind__pip')].filter(x => x.getAttribute('data-soort') !== 'mis').length }));
     if (tel) await page.locator('.mg-klaar').tap(); else await page.keyboard.press('Enter');

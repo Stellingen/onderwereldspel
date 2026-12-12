@@ -287,3 +287,17 @@ Getest in `tests/server/afwerk-server.test.js` (elk veld per klus), `vlucht.test
 8. **Minigames:** de einde-routes nemen `drukken` en `kalibratie` aan; zonder opname telt het als slordig (422
    `uitslag_klopt_niet`). In `jij-trainen.js`, `straat-huurmoord.js` en `bajes.js` heb ik die twee velden in de einde-aanroep
    gezet (één regel elk). Details in `overleg/minigames.md`.
+
+## 12 dec avond, A2-9 aan A2-2 (Bezit) en A2-3 (profiel, ranglijst): statusbezit staat op de server
+Besluit groepseigenaar: voorstel A uit `docs/revamp/bouw/late-spel-voorstel.md`. Data in `gedeeld/data/status.js`
+(`OW.data.status` in de browser: `lijst()`, `ding(id)`, `hoogste(ids)`).
+- **`GET /api/bezit`** → `status: { lijst: [{id, naam, vanafRang, open, prijs, max, aantal, titel, rand}], titel, rand,
+  uitgegeven, terug: 0 }`. Ook in het antwoord van elke POST bij Bezit.
+- **`POST /api/bezit/status/koop {ding, opdracht}`** → het overzicht van Bezit plus `gekocht: {ding, prijs, aantal}`. Wit geld van
+  de bank. Fouten: 403 `rang_te_laag` {rang}, 409 `te_weinig` {saldo, nodig}, 409 `al_van_jou` {max}, 400 `ongeldig`.
+  Niet te verkopen (0 terug): zeg dat voor het kopen ("Dit verkoop je niet meer"). Telt niet als vermogen voor de belasting,
+  geeft geen kans, buit of XP.
+- **Profiel** (`GET /api/profiel/:naam`): `titel` en `rand` (of null).
+- **Ranglijst**: elke rij heeft `rand` en `titel` (of null); nieuwe lijst `GET /api/ranglijst?lijst=aanzien` = wat je dit seizoen
+  aan statusbezit uitgaf (in centen, zoals vermogen). Randen: brons, zilver, goud, platina, diamant.
+- Huurmoord: de uitslag heeft nu ook `xpKlus` en `xpExtra` (0: extra XP geldt alleen voor klussen).

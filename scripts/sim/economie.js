@@ -467,7 +467,8 @@ function speelKlus(sp, c) {
       sp.celTot = Math.max(sp.celTot, sp.t + d);
       sp.vastTot = Math.max(sp.vastTot, sp.celTot);
       sp.tel.cel++; sp.tel.celSec += d;
-      if (sp.eco) BRON().beslag(sp);
+      // beslag hooguit 3 × de hoogste buit van de klus (besluit groepseigenaar 12 dec; server/routes/klus.js BESLAG_MAX_BUIT)
+      if (sp.eco) BRON().beslag(sp, 3 * E.centen(k.hi * Math.max(K.buitFactor(Object.assign({}, o, { s: 1, overslaan: false })), K.buitFactor(Object.assign({}, o, { overslaan: true })))));
     }
     if (sp.hp <= 0) {
       const d = T.duur('ziekenhuis', sp.tier);

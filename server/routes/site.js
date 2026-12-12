@@ -250,7 +250,8 @@ function maakHulpjes({ feiten, productie, sprite, openGezien, betalen }) {
   const tabNaam = naam => kader.tabbalk.tabs[TABS.findIndex(t => t.naam === naam)];
   // betalen: staat afrekenen aan (ctx.betaal.aan, OW_BETAAL nep of mollie)? Uit (de standaard) belooft de site niets over
   // afrekenen, opzeggen of herroepen (A2-8, besluit eigenaar 12 dec).
-  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader, bannerBeeld, tabNaam, betalen: !!betalen };
+  const hulp = H.stand(!!betalen);
+  return { T, F, H: hulp, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp, kader, bannerBeeld, tabNaam, betalen: !!betalen };
 }
 
 // ---------------------------------------------------------------- de vaste delen: tabbalk en voet

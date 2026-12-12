@@ -23,7 +23,6 @@ const path = require('path');
 const crypto = require('crypto');
 const { asset, escH } = require('./sjabloon');
 const T = require('../../gedeeld/site/teksten');
-const H = require('../../gedeeld/site/hulp-data');
 const LID = require('../../gedeeld/regels/lid');
 
 const PUBLIC = path.join(__dirname, '..', '..', 'public');
@@ -82,7 +81,7 @@ function maak({ siteUrl, productie, h, TABS }) {
 
   // FAQPage op /hulp: elke vraag uit hulp-data.js met het antwoord als platte tekst (open punten weggelaten)
   function faq() {
-    const vragen = H.VRAGEN.map(v => {
+    const vragen = h.hulp.VRAGEN.map(v => {   // dezelfde stand als de pagina (zonder betalen geen vragen over betalen)
       const vraag = h.tekst(v.vraag), antwoord = h.tekst(v.antwoord);
       return vraag && antwoord ? { '@type': 'Question', name: vraag, acceptedAnswer: { '@type': 'Answer', text: antwoord } } : null;
     }).filter(Boolean);

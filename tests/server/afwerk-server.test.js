@@ -188,3 +188,45 @@ test('5. beloning op de rang van het moment van halen; belasting vooraf in bank 
   const r3 = await a.post('/api/spel/bewaar', { rev_basis: o.rev, stand: anders });
   assert.deepEqual([r3.status, r3.json.code], [409, 'rev']);
 });
+
+test('6. statusbezit: kopen met wit, idempotent, niet te verkopen, geen vermogen; titel, rand en de ranglijst Aanzien', async () => {
+  const STATUS = require('../../gedeeld/data/status');
+  const belasting = require('../../server/lib/belasting');
+  const a = await nieuw();
+  await rang(a.id, 12);
+  const boot = STATUS.ding('speedboot');
+  assert.equal(boot.prijs, E.centen(20 * E.I(12)));
+  // te lage rang, onbekend, te weinig geld
+  assert.equal((await a.post('/api/bezit/status/koop', { ding: 'jacht' })).json.code, 'rang_te_laag');
+  assert.equal((await a.post('/api/bezit/status/koop', { ding: 'raket' })).status, 400);
+  assert.equal((await a.post('/api/bezit/status/koop', { ding: 'speedboot' })).json.code, 'te_weinig');
+  await boek(a.id, 'bank', boot.prijs + 500);
+  const v0 = (await belasting.vermogen(db, a.id, await nu())).totaal;
+  // dezelfde opdracht drie keer tegelijk: één koop
+  const sleutel = ulid();
+  const r = await Promise.all([1, 2, 3].map(() => vraag('/api/bezit/status/koop', { cookie: a.cookie, body: { ding: 'speedboot', opdracht: sleutel } })));
+  assert.deepEqual(r.map(x => x.status), [200, 200, 200]);
+  assert.equal((await tegoed.lees(db, a.id)).bank, 500);
+  assert.equal((await db.q("SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ? AND soort = 'status'", [a.id]))[0].n, 1);
+  assert.equal((await a.post('/api/bezit/status/koop', { ding: 'speedboot' })).json.code, 'al_van_jou');
+  // het overzicht bij Bezit, de titel en de rand
+  const bz = (await a.get('/api/bezit')).json.status;
+  assert.deepEqual([bz.titel, bz.rand, bz.terug], ['Kapitein', 'brons', 0]);
+  assert.equal(bz.lijst.find(x => x.id === 'speedboot').aantal, 1);
+  // geen vermogen: de belasting ziet het geld als uitgegeven
+  const v1 = (await belasting.vermogen(db, a.id, await nu())).totaal;
+  assert.ok(v1 <= v0 - boot.prijs + 1, `vermogen ${v0} → ${v1}`);
+  // niet te verkopen: er is geen route voor
+  assert.equal((await a.post('/api/bezit/status/verkoop', { ding: 'speedboot' })).status, 404);
+  // profiel en ranglijst
+  const p = await a.post('/api/profiel/persoon', { persoon: require('../../gedeeld/persoon/persoon').willekeurig(3), straatnaam: 'Boot ' + crypto.randomBytes(2).toString('hex') });
+  assert.equal(p.status, 200, p.tekst);
+  const pr = await a.get('/api/profiel/' + encodeURIComponent(p.json.straatnaam));
+  assert.deepEqual([pr.json.titel, pr.json.rand], ['Kapitein', 'brons']);
+  await require('../../server/taken/ranglijst').doe({ db }, await nu());
+  const lijst = await a.get('/api/ranglijst?lijst=aanzien');
+  assert.equal(lijst.status, 200, lijst.tekst);
+  const rij = (lijst.json.rijen || lijst.json.lijst || []).find(x => x.naam === p.json.straatnaam) || lijst.json.jij;
+  assert.ok(rij, JSON.stringify(lijst.json).slice(0, 300));
+  assert.equal(rij.waarde, boot.prijs);
+});

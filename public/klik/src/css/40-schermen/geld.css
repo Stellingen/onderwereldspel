@@ -53,7 +53,7 @@
 .saldo__legenda .getal{grid-column:2;color:var(--tekst);font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-m)}
 .saldo__stip{inline-size:10px;block-size:10px;border-radius:3px}
 .saldo__belasting{margin-block-start:var(--s-4)}
-.saldo__belasting .link{margin-inline-start:4px}
+.saldo__belasting .link{display:inline;min-block-size:0;margin-inline-start:4px}
 .saldo__zwart{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);margin-block-start:var(--s-4);padding-block-start:var(--s-4);border-block-start:1px solid var(--lijn)}
 .saldo__zwart .stat__label{display:inline-flex;align-items:center;gap:6px}
 .saldo__zwart .stat__getal{font-size:var(--t-l);line-height:var(--l-l);font-variant-numeric:normal}

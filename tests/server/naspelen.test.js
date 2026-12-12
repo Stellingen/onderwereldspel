@@ -76,7 +76,8 @@ function speelInBrowser(tabel, logica, zaad, bron, gekalibreerd) {
   const u = sim.uitslag();
   // v: de speltijd van de stap waarin de logica de druk kreeg (het verzoek aan A2-5: een achtste veld in MG.drukRegel)
   //    (null: de lus gaf hem nooit door, het spel was al klaar)
-  u.drukken = u.drukken.map((d, k) => d.concat([verwerkt.has(k + 1) ? verwerkt.get(k + 1) : null]));
+  //    (sinds A2-5 zet mg-lus.js v zelf; alleen bij een ouder raamwerk vult de test hem aan)
+  u.drukken = u.drukken.map((d, k) => (d.length >= 8 ? d : d.concat([verwerkt.has(k + 1) ? verwerkt.get(k + 1) : null])));
   return { u, kalibratie, opties };
 }
 

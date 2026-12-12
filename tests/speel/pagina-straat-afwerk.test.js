@@ -5,8 +5,8 @@
 //     wachttijden per lidmaatschap in woorden ("1 min 36 s"), niet als kloktijd.
 //  2. Auto's: de kans in het vak is dezelfde als "Snel zonder spel is het …" eronder; 12 van 12 pogingen zegt waarom.
 //  3. Bajes: de reden van de cel is een zin, ook bij een reden zonder klus (vroeger stond er de broncode van een functie).
-//  4. Klussen: buiten de zachte start zegt het klusblad vooraf wat gepakt worden kost (cel en beslag); de lijst en het blad
-//     noemen dezelfde buit.
+//  4. Klussen: kans, buit, celstraf en beslag in lijst en blad zijn de getallen van GET /api/klus (A2-9).
+//  5. Na Beginnen blijft Tab in het spel (de pagina erachter is inert); Werk en Huurmoord in één kolom op 1024.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -123,21 +123,65 @@ test('Bajes: de reden van je cel is altijd een zin', async () => {
   }
 });
 
-test('Klussen: buiten de zachte start noemt het blad vooraf cel en beslag; lijst en blad noemen dezelfde buit', async () => {
+async function oudeKlussen(id, n = 30) {
+  for (let k = 0; k < n; k++) {
+    const t = (Date.now().toString(36) + crypto.randomBytes(12).toString('hex')).toUpperCase().slice(0, 26);
+    await db.query("INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, klaar_op, uitslag) VALUES (?, ?, 'klus', 'fiets', 'klik', NULL, 1, 1, DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 2 DAY), 'klaar', DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 2 DAY), '{}')", [t, id]);
+  }
+}
+
+test('Klussen: kans, buit, cel en beslag zijn de getallen van de server, in de lijst en in het blad', async () => {
   const acc = await nieuwAccount('Klus', 27000, 8000000);
-  const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen');
+  await oudeKlussen(acc.id);                                            // voorbij de zachte start
+  const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen', 1440);
   try {
-    await page.waitForSelector('.klus-rij:not(.is-op-slot)');
-    await page.evaluate(() => { OW.klussen.lokaal.klusNr = 50; OW.na(false); });     // voorbij de zachte start
-    await page.waitForTimeout(200);
-    const rij = page.locator('.klus-rij:not(.is-op-slot)').first();
-    const lijstBuit = (await rij.innerText()).replace(/\s+/g, ' ').match(/€ [\d.]+ tot € [\d.]+/)[0];
+    await page.waitForFunction(() => OW.klussen.lokaal.srv && document.querySelector('.klus-rij:not(.is-op-slot):not(.is-kan-niet)'));
+    const rij = page.locator('.klus-rij:not(.is-op-slot):not(.is-kan-niet)').first();
+    const id = await rij.getAttribute('data-arg');
+    const sv = await page.evaluate(i => OW.klussen.lokaal.srv[i], id);
+    const geld = c => page.evaluate(x => OW.geld.tekst(x, { soort: 'gewoon' }), c).then(x => x.replace(/\s/g, ' '));
+    const buitSpel = `${await geld(sv.buitSpel[0])} tot ${await geld(sv.buitSpel[1])}`;
+    const lijst = (await rij.innerText()).replace(/\s+/g, ' ');
+    assert.ok(lijst.includes(buitSpel), `${lijst} | ${buitSpel}`);
+    assert.ok(lijst.includes(sv.kansVoor + '%'), `${lijst} | ${sv.kansVoor}%`);
     await rij.click();
-    await page.waitForSelector('dialog[open] .uitkomst');
-    const blad = await tekst(page, 'dialog[open]');
-    assert.ok(blad.includes(lijstBuit), `lijst ${lijstBuit} | blad ${blad.slice(0, 300)}`);
-    assert.match(blad, /kun je worden opgepakt: \d+ minuten? cel\. Word je opgepakt, dan neemt de politie ook € 4\.000 van je contant\./);
+    await page.waitForSelector('.klusblad .uitkomst');
+    const blad = await tekst(page, '.klusblad');
+    const min = Math.max(1, Math.round(sv.celS / 60));
+    assert.ok(blad.includes(`opgepakt: ${min} minu`), `cel ${min} min | ${blad.slice(0, 200)}`);
+    assert.ok(blad.includes(`neemt de politie ook ${await geld(sv.beslag)} van je contant`), `beslag | ${blad.slice(0, 260)}`);
+    assert.ok(blad.includes(buitSpel) && blad.includes(sv.kansVoor + '%'), 'blad noemt dezelfde kans en buit');
     assert.match(blad, /daarna \d+ min( \d+ s)? wachten/);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
+});
+
+test('Na Beginnen blijft Tab in het spel; Werk en Huurmoord staan op 1024 in één kolom', async () => {
+  const acc = await nieuwAccount('Tab', 70000, 8000000);
+  const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen', 1440);
+  try {
+    await page.waitForFunction(() => window.MG && MG.klus && document.querySelector('.klus-rij:not(.is-op-slot):not(.is-kan-niet)'), null, { timeout: 20000 });
+    await page.locator('.klus-rij:not(.is-op-slot):not(.is-kan-niet)').first().click();
+    await page.waitForSelector('.klusblad input[value="spel"]');
+    await page.focus('.klusblad [data-actie="klus-doe"]');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => { const o = document.querySelector('.mg-overlay'); return o && o.contains(document.activeElement); }, null, { timeout: 10000 });
+    for (let n = 0; n < 6; n++) {
+      await page.keyboard.press('Tab');
+      assert.ok(await page.evaluate(() => document.querySelector('.mg-overlay').contains(document.activeElement)), `Tab ${n + 1} bleef niet in het spel`);
+    }
+    assert.ok(await page.evaluate(() => document.querySelector('.app').inert), 'de pagina achter het spel is inert');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+  for (const [pad, id, sel] of [['/game/straat/werk', 'straat-werk', '.werk-raster'], ['/game/straat/huurmoord', 'straat-huurmoord', '.hm-raster']]) {
+    const o = await open(acc, pad, id, 1024);
+    try {
+      await o.page.waitForSelector(sel);
+      await o.page.waitForTimeout(400);
+      const kol = await o.page.evaluate(s => getComputedStyle(document.querySelector(s)).gridTemplateColumns.split(' ').length, sel);
+      assert.equal(kol, 1, `${pad} op 1024: één kolom`);
+      assert.equal(await o.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      assert.deepEqual(o.fouten, []);
+    } finally { await o.context.close(); }
+  }
 });

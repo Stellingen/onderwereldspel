@@ -5,6 +5,9 @@
 // Opmaak in een antwoord: [tekst](/pad) en {plaatshouder}. `ook` zijn woorden die spelers zelf typen; ze staan alleen
 // in de data, nooit in beeld. 09-hulp.md geeft er geen per vraag, dus de lijsten zijn leeg tot de eigenaar ze aanvult.
 // `top` = de zes van “Meest gevraagd”. VOORPAGINA = de vier vragen op de startpagina (01-start.md blok 8).
+// Betalen (A2-8, besluit eigenaar 12 dec): `betalen: true` = alleen te zien als afrekenen aan staat; `uit` = het antwoord
+// zolang betalen uit staat (zonder belofte over lid worden, opzeggen of herroepen). stand(betalen) geeft dezelfde vorm
+// ({GROEPEN, VRAGEN, VOORPAGINA, vraag, inGroep, zoek}) voor die stand; de export zelf is alles, zoals in de bron.
 //
 // Draait in Node en in de browser (OW.site.hulp). Geen DOM.
 (function (wortel, maak) {
@@ -36,11 +39,13 @@
       id: 'kost-het-iets', groep: 'beginnen', top: false, ook: [],
       vraag: 'Kost het iets?',
       antwoord: 'Nee. Het klikspel is gratis, en seizoen 1 van het verhaal ook. Wil je kortere wachttijden en meer energie, dan word je VIP voor {prijs_vip} of High roller voor {prijs_hr} per maand. Opzeggen kan altijd.',
+      uit: 'Nee. Het klikspel is gratis, en seizoen 1 van het verhaal ook. Met VIP voor {prijs_vip} of High roller voor {prijs_hr} per maand ga je sneller. Lid worden kan binnenkort.',
     },
     {
       id: 'leeftijd', groep: 'beginnen', top: false, ook: [],
       vraag: 'Vanaf welke leeftijd mag ik spelen?',
       antwoord: 'Vanaf {leeftijd_min} jaar, want het spel gaat over misdaad. Voor het casino en om te betalen moet je {leeftijd_casino} zijn. Daarom vragen we bij het registreren je geboortemaand en geboortejaar. Ben je jonger dan {leeftijd_min}, dan kun je geen account maken.',
+      uit: 'Vanaf {leeftijd_min} jaar, want het spel gaat over misdaad. Voor het casino moet je {leeftijd_casino} zijn. Daarom vragen we bij het registreren je geboortemaand en geboortejaar. Ben je jonger dan {leeftijd_min}, dan kun je geen account maken.',
     },
     {
       id: 'downloaden', groep: 'beginnen', top: false, ook: [],
@@ -207,32 +212,32 @@
       antwoord: 'Nee. Wat een spel uitbetaalt, is voor iedereen gelijk. Leden mogen hoger inzetten en krijgen een eigen kaartkleur, maar hun kansen zijn dezelfde.',
     },
     {
-      id: 'opzeggen', groep: 'lidmaatschap', top: true, ook: [],
+      id: 'opzeggen', groep: 'lidmaatschap', top: true, ook: [], betalen: true,
       vraag: 'Hoe zeg ik op?',
       antwoord: 'In het spel onder Jij, Lidmaatschap, of op de site onder [Mijn account](/account). Dat zijn twee klikken. Je houdt alles tot het eind van de periode die je al hebt betaald. Je krijgt meteen een mail met de dag waarop het stopt. Kun je niet inloggen, dan is een [bericht](/contact?onderwerp=betaling) genoeg.',
     },
     {
-      id: 'herroepen', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'herroepen', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Ik heb spijt van mijn aankoop. Krijg ik mijn geld terug?',
       antwoord: 'Ja, binnen {bedenktijd_dagen} dagen na je betaling. Kies Aankoop herroepen bij Mijn account of in het spel, naast de knop Opzeggen. Je lidmaatschap stopt dan meteen, en je krijgt je geld terug min de dagen dat je lid was. Na die {bedenktijd_dagen} dagen betalen we een lopende periode niet terug als je zelf opzegt. Ben je dubbel afgeschreven of ging er iets mis door ons, dan krijg je het altijd terug.',
     },
     {
-      id: 'opzeggen-spullen', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'opzeggen-spullen', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Wat gebeurt er met mijn spullen als ik opzeg?',
       antwoord: 'Alles wat je hebt verdiend, blijft van jou, ook de kleding van High roller.',
     },
     {
-      id: 'betaald-geen-lid', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'betaald-geen-lid', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Ik heb betaald, maar ik ben nog geen lid. Hoe kan dat?',
       antwoord: 'Meestal duurt het minder dan een minuut. Vernieuw de pagina. Is het na een uur nog niet in orde, stuur ons dan een [bericht](/contact?onderwerp=betaling) met het bewijsnummer uit je mail.',
     },
     {
-      id: 'betaalbewijs', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'betaalbewijs', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Krijg ik een betaalbewijs?',
       antwoord: 'Ja. Na elke betaling krijg je een mail met het bedrag, de btw en een bewijsnummer.',
     },
     {
-      id: 'overstappen', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'overstappen', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Hoe stap ik over van VIP naar High roller?',
       antwoord: 'Kies Stap over naar High roller bij Mijn account of op de pagina [Lidmaatschap](/lidmaatschap). Je betaalt alleen het verschil voor de rest van je periode, en het gaat meteen in. Terug naar VIP gaat in vanaf de volgende periode.',
     },
@@ -242,12 +247,12 @@
       antwoord: 'Vanaf rang {rang_proef} kun je één keer een week High roller proberen. Het kost niets en je geeft geen betaalgegevens op. Na de week speel je gratis verder, met alles wat je in die week hebt verdiend. Er wordt nooit vanzelf iets afgeschreven.',
     },
     {
-      id: 'jonger-dan-18', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'jonger-dan-18', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Ik ben {leeftijd_min}. Kan ik lid worden?',
       antwoord: 'Nog niet. Betalen kan vanaf {leeftijd_betalen} jaar. Je kunt wel gratis spelen, en vanaf rang {rang_proef} kun je een week High roller proberen.',
     },
     {
-      id: 'cadeau', groep: 'lidmaatschap', top: false, ook: [],
+      id: 'cadeau', groep: 'lidmaatschap', top: false, ook: [], betalen: true,
       vraag: 'Kan ik een lidmaatschap cadeau geven?',
       antwoord: '{antwoord_cadeaucode}',
     },
@@ -313,6 +318,7 @@
       id: 'ouder', groep: 'privacy', top: false, ook: [],
       vraag: 'Ik ben ouder. Hoe sluit ik het account van mijn kind?',
       antwoord: 'Stuur ons een [bericht](/contact?onderwerp=privacy) met de gebruikersnaam van je kind. Is je kind jonger dan {leeftijd_min}, dan sluiten we het account. Heeft je kind zonder je toestemming betaald, dan betalen we het deel terug dat nog niet is gebruikt.',
+      uit: 'Stuur ons een [bericht](/contact?onderwerp=privacy) met de gebruikersnaam van je kind. Is je kind jonger dan {leeftijd_min}, dan sluiten we het account.',
     },
     {
       id: 'contact', groep: 'privacy', top: false, ook: [],
@@ -323,6 +329,7 @@
 
   const VOORPAGINA = ['kost-het-iets', 'echt-geld', 'downloaden', 'leeftijd'];
 
+  function api(VRAGEN) {
   const vraag = id => VRAGEN.find(v => v.id === id) || null;
   const inGroep = id => VRAGEN.filter(v => v.groep === id);
 
@@ -362,4 +369,10 @@
   }
 
   return { GROEPEN, VRAGEN, VOORPAGINA, vraag, inGroep, zoek };
+  }
+
+  const alles = api(VRAGEN);
+  const zonderBetalen = api(VRAGEN.filter(v => !v.betalen).map(v => (v.uit ? Object.assign({}, v, { antwoord: v.uit }) : v)));
+  alles.stand = betalen => (betalen ? alles : zonderBetalen);
+  return alles;
 });

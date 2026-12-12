@@ -192,7 +192,26 @@
     if (!u || !u.ok || !antwoord) antwoord = await vang(() => o.stop(u && u.overslaan ? 'overslaan' : 'opgeven'));
     return { u, antwoord };
   }
-  OW.mgTicket = { laad: laadMg, speel: speelTicket, vang };
+  // Terwijl een spel open is, is de pagina erachter inert: Tab blijft in het spel en springt niet naar body, de zijbalk of
+  // de klussenlijst (speeltest desktop punt 16). Live-gebieden (meldingen, voorlezen) blijven hoorbaar.
+  async function binnen(fn) {
+    const uit = [...document.body.children].filter(e => !e.inert && !e.matches('.mg-overlay, script, [aria-live], .meldingen, .vh'));
+    uit.forEach(e => { e.inert = true; });
+    // Tab loopt rond binnen het spel (anders gaat de focus na de laatste knop naar body)
+    const weg = OW.toets ? OW.toets(e => {
+      if (e.code !== 'Tab') return;
+      const doos = document.querySelector('.mg-overlay');
+      if (!doos) return;
+      const lijst = [...doos.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(x => !x.disabled && x.getClientRects().length);
+      if (!lijst.length) return;
+      const eerste = lijst[0], laatste = lijst[lijst.length - 1], nu = document.activeElement;
+      if (e.shiftKey && (nu === eerste || !doos.contains(nu))) { e.preventDefault(); laatste.focus(); }
+      else if (!e.shiftKey && (nu === laatste || !doos.contains(nu))) { e.preventDefault(); eerste.focus(); }
+    }) : null;
+    try { return await fn(); } finally { uit.forEach(e => { e.inert = false; }); if (weg) weg(); }
+  }
+  OW.mgTicket = { laad: laadMg, speel: o => binnen(() => speelTicket(o)), vang, binnen };
 
   // ---------------------------------------------------------------- ontsnappen, werken en verhoor
   const sp = { stand: null, uitslag: null, n: 0, bezig: false, gehaald: false };
@@ -214,7 +233,8 @@
     }
   }
   function toon(a, onderbroken) {
-    sp.uitslag = Object.assign({ onderbroken: !!onderbroken }, a.uitslag, { fout: a.fout || null }   // elke 422 met uitslag (te snel, te laat, opname klopt niet) zegt waarom);
+    // elke 422 met uitslag (te snel, te laat, opname klopt niet) zegt waarom
+    sp.uitslag = Object.assign({ onderbroken: !!onderbroken }, a.uitslag, { fout: a.fout || null });
     sp.n++;
     OW.na(false);
     OW.naTekenen(() => { const k = document.querySelector('.bajes-uitslag .uitslag__kop'); if (k) k.focus({ preventScroll: false }); });

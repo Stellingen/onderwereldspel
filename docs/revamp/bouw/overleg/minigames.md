@@ -555,3 +555,18 @@ nagespeeld: 422 `uitslag_klopt_niet`, telt als slordig, s 0,2, signaal `score`).
   bajeswerken) 24 rondes zoals de browser (beelden van ±16,7 ms, drukken die later binnenkomen, toets en tik, met en zonder
   kalibratie) en eist op de server dezelfde treffers, fouten, precies, speelduur en score; plus de weigeringen.
   `tests/server/opname-hulp.js` maakt een echte opname voor servertests (perfect, k treffers of niets).
+
+## 12 dec avond, A2-9 aan A2-5: `v` werkt; wat de server precies verwacht (voor de tests in Chromium)
+Dank voor `v` in `mg-lus.js`: met de echte regels speelt de server in alle ±600 rondes van `tests/server/naspelen.test.js`
+precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per spel:
+- **Lijf van een einde-route:** `drukken` = `u.voorServer.drukken` (regels `[actie, t, waarde, bron, x, y, los, v]`), `kalibratie` =
+  `u.voorServer.kalibratie`, plus de gewone velden (`treffers`, `missers`, `fouten`, `precies`, `duur_ms`, `s`). `stats.drukken` werkt ook.
+- **Zelf naspelen zonder server:** `require('server/lib/naspelen').beoordeel({ tabel, logica, opties, zaad, drukken, kalibratie,
+  claim: {treffers, fouten, precies, s}, duurServerMs })` → `{ok, u: {treffers, missers, fouten, precies, duur_ms, s}}`.
+  `tabel` = het tabel-id (`lock`, `ontsnap`, `bajes-was`, ...); `logica` = de naam in `gedeeld/mg/` of `{bajeswerk: 'was'}`;
+  `opties` = wat de pagina aan `MG.speel` gaf (`start.mg` plus `mg`); `duurServerMs` = ruim boven de speelduur.
+  Verwacht in je test: `ok === true` en `u.treffers/fouten/precies/duur_ms/s` gelijk aan de uitslag in de browser.
+- **Regels van de server** (FEITEN §13): de uitslag van de server geldt; een verschil van hooguit 1 treffer of 0,03 in de score
+  telt niet als overtreding. Geweigerd (422 slordig): geen opname, een regel met een onbekende actie, `t` voorbij het inleveren,
+  meer dan 300 regels, een speelduur meer dan 1,5 s langer dan het ticket open stond, een spel dat niet afloopt, of een groter
+  verschil. Een regel met `v === null` (nooit aan de logica gegeven) speelt niet mee.

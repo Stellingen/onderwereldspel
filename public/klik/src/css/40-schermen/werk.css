@@ -209,6 +209,7 @@
 .hm-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);align-items:start}
 .hm-leeg{display:flex;gap:var(--s-4);align-items:flex-start}
 .hm-leeg .leeg__ico{flex:none;margin:0}
+.hm-leeg>div{flex:1 1 0;min-inline-size:0}
 .hm-leeg__wacht{margin-block-start:var(--s-3)}
 .hm-dossier{display:flex;flex-direction:column;gap:var(--s-4)}
 .hm-dossier__kop{display:flex;gap:var(--s-4);align-items:center}
@@ -239,7 +240,7 @@
 .hm-blad .uitkomst__vak small{display:flex;align-items:center;gap:5px;font-size:var(--t-xs);color:var(--tekst-2)}
 .hm-blad .uitkomst__vak b{display:block;font-weight:var(--g-half);margin-block-start:4px;overflow-wrap:anywhere}
 .hm-blad .uitkomst__vak span{display:block;font-size:var(--t-xs);color:var(--tekst-2)}
-@media (width >= 1024px){
+@media (width >= 1280px){
   .hm-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--s-5)}
   .hm-lopend{position:sticky;inset-block-start:calc(var(--hud-h, 0px) + var(--s-4))}
 }
@@ -255,6 +256,9 @@
   .sfeer__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
   .sfeer__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
   .sfeer__pop{inset-inline-end:7%;block-size:96%;z-index:var(--stapel-boven)}
+}
+/* twee kolommen pas als er naast de zijbalk echt plaats is: op 1024 werden namen, prijzen en knoppen over elkaar gedrukt */
+@media (width >= 1280px){
   .werk-raster{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:var(--s-5)}
   .werk-baan{position:sticky;inset-block-start:calc(var(--hud-h, 0px) + var(--s-4))}
   .deal-buurten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

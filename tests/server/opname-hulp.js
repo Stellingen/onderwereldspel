@@ -54,7 +54,8 @@ function opname(tabel, o = {}) {
     sim.tot(sim.t + MG.STAP);
   }
   const u = sim.uitslag();
-  const drukken = u.drukken.map((r, i) => r.concat([verwerkt.has(i + 1) ? verwerkt.get(i + 1) : null]));
+  // v (de stap waarin de logica de druk kreeg) zet het raamwerk zelf sinds A2-5 (mg-lus.js); een ouder raamwerk: hier
+  const drukken = u.drukken.map((r, i) => (r.length >= 8 ? r : r.concat([verwerkt.has(i + 1) ? verwerkt.get(i + 1) : null])));
   const sMin = T.score(tabel, Object.assign({}, u, { duur_ms: Math.max(u.duur_ms, st.minDuurMs || 0) }), st);
   return { treffers: u.treffers, missers: u.missers, fouten: u.fouten, precies: u.precies, duur_ms: u.duur_ms, s: sMin, drukken,
     kalibratie: { ruw: false, toets: { ms: 15, gekalibreerd: true }, tik: { ms: 45, gekalibreerd: true }, muis: { ms: 15, gekalibreerd: true } } };

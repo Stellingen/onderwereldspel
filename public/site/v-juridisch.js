@@ -117,7 +117,7 @@ function contact(h) {
   const lid = p.waar_gaat_het_over.blokken[1];
   const misschien = V.blokVan(p, 'misschien_staat_het_hier_al');
   delen.push(h.blok('misschien', `<h2>${V.kop(h, misschien.kop)}</h2><ul class="snel-lijst">${vragen}</ul>` +
-    V.alineas(h, lid.tekst, 'blok__tekst')));
+    V.alineas(h, h.betalen ? lid.tekst : [], 'blok__tekst')));   // opzeggen en herroepen alleen met betalen aan (A2-8)
 
   const wie = p.liever_mailen_of_bellen_en_wie_we_zijn.blokken.filter(b => b.kop);
   const st = { regel: 1 };

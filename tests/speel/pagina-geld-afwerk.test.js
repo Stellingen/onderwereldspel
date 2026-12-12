@@ -8,7 +8,9 @@
 //  4. een goedkope kluis kopen met een dubbeltik koopt er één;
 //  5. Alle geldstromen: "Wat er gebeurde" toont de boekingen uit het grootboek met het saldo erna;
 //  6. Witwassen: een route op slot heeft het slot onder de tekst en geen meter;
-//  7. na alles: elk saldo is gelijk aan de som van zijn grootboekregels.
+//  7. vervolg: statusbezit kopen (dubbeltik veilig, geld weg, telt niet als vermogen), een pand via het bedragblad, de
+//     vermogensbelasting aangekondigd bij de bank, en de achterstand bij de bank met de gedwongen verkoop van onderpand;
+//  8. na alles: elk saldo is gelijk aan de som van zijn grootboekregels.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -22,6 +24,7 @@ const { migreer } = require('../../server/db/migreer');
 const { maakDb } = require('../../server/db/pool');
 const markt = require('../../server/lib/markt');
 const opdracht = require('../../server/lib/opdracht');
+const RANG = require('../../gedeeld/regels/rangen');
 
 const DB = `ow_a22_${process.pid}_${crypto.randomBytes(2).toString('hex')}`;
 let browser, db, srv, URL;
@@ -260,6 +263,113 @@ test('Witwassen: een route op slot heeft het slot onder de tekst en geen meter',
     }
     assert.match(await tekst(page, '[data-vak="ww-lopend"]'), /^Lopend Er loopt niets\. Kies een route\./);
     assert.deepEqual(await eigen(), []);
+  } finally { await context.close(); }
+});
+
+test('Statusbezit: op slot tot de rang, kopen met een dubbeltik boekt één keer, het geld is weg en telt niet als vermogen', async () => {
+  const { id, staat } = await speler({ xp: RANG.RANGEN[12].xp, bank: 1000000000 });
+  const { context, page, eigen } = await open(staat, { breed: 390, pad: '/game/geld/bezit' });
+  try {
+    await page.waitForSelector('.vitrine[data-status="speedboot"] [data-actie="bezit-status-koop"]:not([aria-disabled])');
+    assert.match(await tekst(page, '.vitrine[data-status="renpaard"]'), /Vanaf Capo$/);
+    assert.equal(await page.$('.vitrine[data-status="renpaard"] [data-actie]'), null, 'op slot: geen knop');
+    assert.match(await tekst(page, '[data-vak="bz-status"] .bz-zin'), /Ze leveren niets op en je verkoopt ze niet meer: het geld is weg\./);
+    const voor = await page.evaluate(() => OW.api.get('/api/bank').then(a => a.belasting.vermogen));
+    await page.click('[data-actie="bezit-status-koop"][data-arg="speedboot"]');
+    await page.waitForSelector('dialog.blad--geld[open]');
+    const vraag = await tekst(page, 'dialog.blad--geld[open] .blad__uitleg');
+    assert.match(vraag, /^Je betaalt € [\d.]+ van je bank\. Dit levert niets op en je verkoopt het niet meer: het geld is weg\. Je krijgt de titel Kapitein en een bronzen rand op de ranglijst\.$/);
+    await page.dblclick('dialog.blad--geld[open] .blad__voet .knop--hoofd');
+    await wachtOp(async () => (await regels(id, 'status')).length >= 1);
+    await page.waitForSelector('dialog.blad--geld', { state: 'detached' });
+    await page.waitForTimeout(500);
+    const b = await regels(id, 'status');
+    assert.equal(b.length, 1, 'één boeking');
+    assert.equal(await page.evaluate(() => location.pathname), '/game/geld/bezit');
+    assert.match(await tekst(page, '.vitrine[data-status="speedboot"]'), /Van jou$/);
+    assert.match(await tekst(page, '[data-vak="bz-status"] .sectie__kop'), /Je titel: Kapitein/);
+    const na = await page.evaluate(() => OW.api.get('/api/bank').then(a => a.belasting.vermogen));
+    assert.equal(na, voor + b[0], 'het vermogen zakt met de prijs: statusbezit telt niet mee');
+    assert.deepEqual(await eigen(), []);
+    await grootboekKlopt(id);
+  } finally { await context.close(); }
+});
+
+test('Pand kopen via het bedragblad: leeg laten is alles wit, een zwart deel staat in de som; één boeking', async () => {
+  await koersen();
+  const { id, staat } = await speler({ xp: RANG.RANGEN[12].xp, bank: 100000000, zwart: 5000000 });
+  const { context, page, eigen } = await open(staat, { breed: 390, pad: '/game/geld/bezit' });
+  try {
+    await page.waitForSelector('[data-actie="bezit-pand-koop"][data-arg="garagebox"]');
+    await page.evaluate(() => { const d = document.querySelector('.bz-meer[data-blok="panden"]'); if (d && !d.open) d.open = true; });
+    await page.click('[data-actie="bezit-pand-koop"][data-arg="garagebox"]');
+    await page.waitForSelector('dialog.blad--pand[open] input');
+    assert.equal(await page.getAttribute('.bedragblad__knop', 'aria-disabled'), null, 'zonder zwart deel mag het ook');
+    const leeg = await tekst(page, '.bedragblad__knop');
+    await page.click('dialog.blad--pand [data-snel="1"]');
+    const metZwart = await tekst(page, '.bedragblad__knop');
+    assert.notEqual(leeg, metZwart);
+    const veld = (await page.inputValue('dialog.blad--pand input')).replace(/\./g, '');
+    assert.match(await tekst(page, '.pandkoop__som'), new RegExp('Zwart onder de tafel−€ ' + Number(veld).toLocaleString('nl-NL')), 'veld en som tonen hetzelfde bedrag');
+    await page.fill('dialog.blad--pand input', '');
+    assert.equal(await tekst(page, '.bedragblad__knop'), leeg);
+    await page.dblclick('.bedragblad__knop');
+    await wachtOp(async () => (await regels(id, 'pand_koop')).length >= 1);
+    await page.waitForTimeout(600);
+    assert.equal((await regels(id, 'pand_koop')).length, 1);
+    assert.equal((await regels(id, 'witwas_in')).length, 0, 'geen zwart deel');
+    const kosten = -(await regels(id, 'pand_koop'))[0] - (await regels(id, 'belasting'))[0];
+    assert.equal(leeg, 'Koop voor € ' + Math.ceil(kosten / 100).toLocaleString('nl-NL'), 'de knop noemde wat er van de bank ging');
+    assert.deepEqual(await eigen(), []);
+    await grootboekKlopt(id);
+  } finally { await context.close(); }
+});
+
+test('Bank: de vermogensbelasting van vannacht staat erbij, met het bedrag van de server en het moment', async () => {
+  const { staat } = await speler({ bank: 1000000000 });
+  const { context, page, eigen } = await open(staat, { breed: 390 });
+  try {
+    await page.waitForSelector('.saldo__belasting');
+    const b = await page.evaluate(() => OW.api.get('/api/bank').then(a => a.belasting));
+    assert.ok(b.bedrag > 0);
+    const zin = await tekst(page, '.saldo__belasting');
+    assert.match(zin, new RegExp('^(Om|Op \\d+ \\w+ om) 05:00 gaat er € ' + Math.ceil(b.bedrag / 100).toLocaleString('nl-NL').replace('.', '\\.') + ' vermogensbelasting van je bank\\.'));
+    assert.deepEqual(await eigen(), []);
+  } finally { await context.close(); }
+  // onder de vrijstelling: geen aankondiging
+  const arm = await speler({ bank: 1000000 });
+  const o = await open(arm.staat, { breed: 390 });
+  try {
+    await o.page.waitForSelector('.saldo__som .getal');
+    assert.equal(await o.page.$('.saldo__belasting'), null);
+  } finally { await o.context.close(); }
+});
+
+test('Bank: achterstand met gedwongen verkoop van onderpand; meldingen, en het grootboek klopt', async () => {
+  await koersen();
+  const { id, staat } = await speler({ xp: RANG.RANGEN[12].xp, bank: 20000000 });
+  const { context, page, eigen } = await open(staat, { breed: 390 });
+  try {
+    const uit = await page.evaluate(async () => [await OW.api.post('/api/bezit/zaak/koop', { zaak: 'fietsenmaker' }).then(() => 'ok', e => e.fout),
+      await OW.api.post('/api/bezit/zaak/koop', { zaak: 'snackbar' }).then(() => 'ok', e => e.fout)]);
+    assert.deepEqual(uit, ['ok', 'ok']);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-actie="bank-leen"][data-arg="bank"]:not([aria-disabled])');
+    await page.click('[data-actie="bank-leen"][data-arg="bank"]');
+    await page.click('dialog.blad--bedrag[open] [data-snel="1"]');
+    await page.keyboard.press('Enter');
+    if (await page.waitForSelector('.bedragblad__vraag:not([hidden])', { timeout: 1500 }).catch(() => null)) await page.keyboard.press('Enter');
+    await wachtOp(async () => (await regels(id, 'lening_in')).length === 1);
+    // al het witte geld op de beurs: daar haalt de bank het niet
+    const bank = Number((await db.q('SELECT bank FROM tegoed WHERE account_id = ?', [id]))[0].bank);
+    assert.equal(await page.evaluate(b => OW.api.post('/api/markt/handel', { fonds: 'OBL', kant: 'koop', bedrag: b, prijs_gezien: 100 }).then(() => 'ok', e => e.fout), bank - 10000), 'ok');
+    await db.q("UPDATE lening SET start_op = start_op - INTERVAL 18 DAY, eind_op = eind_op - INTERVAL 18 DAY WHERE account_id = ? AND soort = 'bank'", [id]);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => /De bank heeft je onderpand verkocht voor € [\d.]+/.test(document.querySelector('#meldingen').textContent.replace(/ /g, ' ')));
+    assert.ok((await regels(id, 'zaak_verkoop')).length >= 1, 'een zaak is verkocht');
+    assert.ok((await regels(id, 'lening_aflos')).length >= 1, 'er is afgelost');
+    assert.deepEqual(await eigen(), []);
+    await grootboekKlopt(id);
   } finally { await context.close(); }
 });
 

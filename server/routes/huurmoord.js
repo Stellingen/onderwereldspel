@@ -215,7 +215,9 @@ async function afronden(o, st, rij, inv, worp) {
   await bron.bewaar(o.c, id, st, o.nu);
 
   const uitslag = {
-    ticket: rij.id, contract: c.id, telt: inv.telt, s, kans: rond(r.kans, 1), gelukt: r.gelukt, buit: r.buit, xp: r.xp,
+    // xp zoals bij een klus (afspraak met A2-1): alles wat erbij kwam, xpExtra apart. Een boost (extra XP) telt alleen op
+    // klussen (routes/doelen.js boostVerreken), dus hier is xpExtra 0
+    ticket: rij.id, contract: c.id, telt: inv.telt, s, kans: rond(r.kans, 1), gelukt: r.gelukt, buit: r.buit, xp: r.xp, xpKlus: r.xp, xpExtra: 0,
     hitte: r.hitte, gezondheid: -r.schade, opgepakt: r.opgepakt, cel, ziekenhuis, wraak, wachtTot
   };
   const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
