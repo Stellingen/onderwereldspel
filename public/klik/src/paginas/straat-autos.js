@@ -111,7 +111,7 @@
         ${!u.gelukt && !u.opgepakt ? h`<li>${t.uitslag.misluktZin}</li>` : ''}
         ${u.opgepakt && u.cel ? h`<li>${t.uitslag.gepaktZin(Math.max(1, Math.round(u.cel.duurS / 60)))}</li>` : ''}
         ${u.cel && u.cel.beslag ? h`<li>${t.uitslag.beslag(geld(u.cel.beslag))}</li>` : ''}
-        <li class="kleur-2">${u.s != null ? t.uitslag.gespeeld(hoe, u.oordeel, Math.round(u.s * 100), pct(u.kans), pct(u.kansVoor))
+        <li class="kleur-2">${u.s != null ? t.uitslag.gespeeld(hoe, u.oordeel, Math.round(u.s * 100), pct(u.kans))
           : t.uitslag.overgeslagen(t.uitslag.telt[u.telt] || t.uitslag.telt.overgeslagen, pct(u.kans))}</li></ul>
       <div class="knoppen">
         ${u.auto && !verkocht ? h`<button type="button" class="knop knop--geld" data-actie="auto-heler-nu" data-arg="${u.auto.id}">${t.uitslag.naarHeler(geld(u.auto.heler))}</button>` : ''}
@@ -162,20 +162,22 @@
     const L = OW.regels.tijden, LID = OW.regels.lid;
     const pct = x => OW.geld.procent(x, { decimalen: 0 });
     const x = t.aanpakken[st.aanpak] || { naam: st.aanpak };
+    // de kans in het vak is die zonder spel, zodat hij klopt met "Snel zonder spel is het …" eronder
+    const snel = d.kansOverslaan != null ? d.kansOverslaan : d.kans;
     const kanSpelen = st.mg === 'ja' && spelKlaar('carjack-' + st.aanpak);
     const uit = r || st.bezig ? OW.ruw(' data-uit aria-describedby="auto-reden"') : '';
     return h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--messing">${ico('auto')}</span>
         <div class="krimp"><h2 class="kaart__titel">${t.stelen.kop}</h2><p class="kaart__sub">${t.stelen.sub}</p></div></div>
       <div class="auto-stats">
-        <div class="stat"><span class="stat__label">${ico('kans', 'ico ico--s')}${t.stelen.kans}</span><span class="stat__getal getal ${d.kans >= 0.7 ? 'kans--hoog' : d.kans >= 0.5 ? 'kans--mid' : 'kans--laag'}">${pct(d.kans)}</span><span class="stat__extra">${t.stelen.kansUitleg}</span></div>
-        <div class="stat"><span class="stat__label">${ico('klok', 'ico ico--s')}${t.stelen.pogingen}</span><span class="stat__getal getal">${t.stelen.pogingenTekst(d.vandaag, d.perDag)}</span><span class="stat__extra">${t.stelen.pogingenUitleg}</span></div>
+        <div class="stat"><span class="stat__label">${ico('kans', 'ico ico--s')}${t.stelen.kans}</span><span class="stat__getal getal ${snel >= 0.7 ? 'kans--hoog' : snel >= 0.5 ? 'kans--mid' : 'kans--laag'}">${pct(snel)}</span><span class="stat__extra">${t.stelen.kansUitleg}</span></div>
+        <div class="stat"><span class="stat__label">${ico('klok', 'ico ico--s')}${t.stelen.pogingen}</span><span class="stat__getal getal${d.vandaag >= d.perDag ? ' kleur-gezocht' : ''}">${t.stelen.pogingenTekst(d.vandaag, d.perDag)}</span><span class="stat__extra">${t.stelen.pogingenUitleg}</span></div>
         <div class="stat"><span class="stat__label">${ico('pand', 'ico ico--s')}${t.stelen.garage}</span><span class="stat__getal getal${d.garage.bezet >= d.garage.max ? ' kleur-gezocht' : ''}">${t.stelen.garageTekst(d.garage.bezet, d.garage.max)}</span>
           <span class="meter meter--dun ${d.garage.bezet >= d.garage.max ? 'meter--gezocht' : 'meter--messing'}" style="--w:${Math.min(1, d.garage.bezet / d.garage.max)}"><i></i></span></div>
       </div>
       ${uitslagHtml(t)}
       ${d.poging ? pogingHtml(t, d.poging) : ''}
       ${d.poging ? '' : aanpakHtml(t, d)}
-      ${d.poging ? '' : h`<p class="kleur-2 aanpak__kans">${t.stelen.kansSpel(pct(d.kansPerfect != null ? d.kansPerfect : d.kans), pct(d.kansOverslaan != null ? d.kansOverslaan : d.kans))}</p>`}
+      ${d.poging ? '' : h`<p class="kleur-2 aanpak__kans">${t.stelen.kansSpel(pct(d.kansPerfect != null ? d.kansPerfect : d.kans), pct(snel))}</p>`}
       ${r ? h`<p class="foutvak werk-reden" id="auto-reden">${ico(r.code === 'wacht' ? 'klok' : 'info')}<span>${r.html}</span></p>` : ''}
       ${!r && st.bezig ? h`<p class="kleur-2" id="auto-reden">${t.stelen.bezig}</p>` : ''}
       ${d.poging ? '' : h`<div class="knoppen auto-knoppen">
@@ -250,7 +252,15 @@
     else if (u.gelukt) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: t.uitslag.garageVol }); }
     else { SW().geluid('fout'); OW.meld({ soort: 'verlies', titel: t.uitslag.meldMislukt }); }
     haalBezit();
-    OW.naTekenen(() => { const k = document.querySelector('.auto-uitslag .uitslag__kop'); if (k) k.focus({ preventScroll: true }); });
+    // de uitslag staat boven de aanpakken; wie onderaan op de knop tikte, moet hem wel zien
+    OW.naTekenen(() => {
+      const k = document.querySelector('.auto-uitslag .uitslag__kop');
+      if (!k) return;
+      k.focus({ preventScroll: true });
+      const r = k.closest('.auto-uitslag').getBoundingClientRect();
+      const hud = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hud-h')) || 60;
+      if (r.top < hud + 8 || r.top > innerHeight * 0.6) k.closest('.auto-uitslag').scrollIntoView({ block: 'center' });
+    });
   }
   // een 4xx met een uitslag erin (te snel, te laat, klopt niet; of een oude poging die bij een start is afgerond)
   function lijfVan(e) {
@@ -426,7 +436,8 @@
         OW.nuTekenen();
         const b = root.querySelector(`.aanpak__optie[data-arg="${id}"]`);
         if (b) b.focus();
-        if (OW.Persoon && typeof OW.Persoon.vooraf === 'function' && w.MG) { try { OW.Persoon.vooraf('carjack-' + id); } catch (e) { /* alleen voorbereiding */ } }
+        // het spel alvast voorbereiden, maar pas na het tekenen: de keuze moet meteen in beeld staan
+        if (OW.Persoon && typeof OW.Persoon.vooraf === 'function' && w.MG) requestAnimationFrame(() => setTimeout(() => { try { OW.Persoon.vooraf('carjack-' + id); } catch (e) { /* alleen voorbereiding */ } }, 0));
       });
       p.actie('auto-heler-nu', id => verkoop(id, 'heler'));
       p.actie('auto-verkoop', (arg, el) => vraagVerkoop(arg, el));

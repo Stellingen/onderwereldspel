@@ -58,7 +58,9 @@ const STAP = start.H + 100;
 }
 
 // --------------------------------------------------------------- tabs
-for (const [naam, f] of Object.entries(tabs.TABS)) schrijf(`tab-${naam}.svg`, f().svg(' preserveAspectRatio="xMidYMid slice"'));
+// de Pixelstad staat niet op de site (besluit eigenaar 12 dec, STIJL.md): zijn tabbeeld en deelbeeld worden niet gemaakt
+const OP_SITE = Object.keys(tabs.TABS).filter((n) => n !== 'pixelstad');
+for (const naam of OP_SITE) schrijf(`tab-${naam}.svg`, tabs.TABS[naam]().svg(' preserveAspectRatio="xMidYMid slice"'));
 
 // --------------------------------------------------------------- groottes
 const rijen = [];
@@ -75,7 +77,7 @@ if (arg.has('--kijk')) {
   fs.mkdirSync(KIJK, { recursive: true });
   foto(stapel(`${UIT}/start-lagen.svg`, 1440, 800), 1440, 800, path.join(KIJK, 'start-1440.png'));
   foto(stapel(`${UIT}/start-lagen.svg`, 390, 700), 390, 700, path.join(KIJK, 'start-390.png'));
-  for (const naam of Object.keys(tabs.TABS)) {
+  for (const naam of OP_SITE) {
     if (process.env.ALLEEN && !process.env.ALLEEN.split(',').includes(naam)) continue;
     foto(tabHtml(naam, 1440, 617), 1440, 617, path.join(KIJK, `tab-${naam}-1440.png`));
     foto(tabHtml(naam, 390, 260), 390, 260, path.join(KIJK, `tab-${naam}-390.png`));
@@ -85,7 +87,7 @@ if (arg.has('--kijk')) {
 if (!arg.has('--geen-jpg')) {
   fs.mkdirSync(KIJK, { recursive: true });
   const font = path.join(ROOT, 'public/fonts/schibsted-grotesk-latin-600-normal.woff2');
-  const TABNAAM = { spel: 'Spel', klussen: 'Klussen', pixelstad: 'Pixelstad', casino: 'Casino', families: 'Families', lidmaatschap: 'Lidmaatschap', verhaal: 'Verhaal', hulp: 'Hulp' };
+  const TABNAAM = { spel: 'Spel', klussen: 'Klussen', casino: 'Casino', families: 'Families', lidmaatschap: 'Lidmaatschap', verhaal: 'Verhaal', hulp: 'Hulp' };
   const bitter = path.join(ROOT, 'public/fonts/bitter-nl-700.woff2');
   const og = (beeld, tabnaam) => `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(${font})}@font-face{font-family:B;src:url(${bitter})}html,body{margin:0}
 .o{position:relative;width:1200px;height:630px;overflow:hidden;background:#05080f;color:#EEF0EA;--messing-lijn:#E9B949}
@@ -108,7 +110,7 @@ if (!arg.has('--geen-jpg')) {
   for (const f of ['banner-1500x500.jpg', 'banner-1600x686.jpg']) rijen.push([f, fs.statSync(path.join(UIT, f)).size, '', '', '']);
 
   // overzicht: openingsbeeld op 1440 en 390, elke tab op 1440 (verkleind) en 390
-  const namen = Object.keys(tabs.TABS);
+  const namen = OP_SITE;
   const ov = `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(${font})}body{margin:0;background:#0A1115;color:#AAB7BC;font:600 15px S,sans-serif;padding:24px;width:1552px}
 .r{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}.k{margin:6px 0 0}.h{position:relative;overflow:hidden}.h img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .t img{display:block;object-fit:cover;object-position:50% 50%}</style>

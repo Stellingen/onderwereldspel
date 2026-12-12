@@ -33,6 +33,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const opdracht = require('../lib/opdracht');
 const WW = require('../lib/wachtwoord');
 const HERSTEL = require('../lib/herstel');
 const S = require('../mw/sessie');
@@ -241,6 +242,22 @@ module.exports = function auth(app, ctx) {
   app.use(maakVeilig(ctx));
   app.use(maakIp(ctx));
   app.use(CSRF.maakCsrf(config));
+
+  // Rem op de hele API (02 §8.4 "Overige API: 300 per minuut per account"): per spelsessie (het cookie; bij twee sessies
+  // telt elke apart, daarom ook ruim per adres: een school achter één adres moet kunnen spelen). Webhooks van de betaaldienst niet. In de tests × 100.
+  // (misbruikronde 12 dec: er was geen algemene rem, alleen losse op inloggen, registreren, codes, markt en contact)
+  const apiSessie = REM.maakTeller({ max: 300 * (config.test ? 100 : 1), ms: 60e3 });
+  const apiAdres = REM.maakTeller({ max: 3000 * (config.test ? 100 : 1), ms: 60e3 });
+  app.use('/api/', (req, res, next) => {
+    if (req.path.startsWith('/betaal/webhook/')) return next();
+    const token = S.leesCookieToken(req, 'spel', config);
+    const a = token ? apiSessie.raak(crypto.createHash('sha256').update(String(token)).digest('base64url')) : { ok: true, wacht: 0 };
+    const b = apiAdres.raak(String(req.owIp || (req.socket && req.socket.remoteAddress) || '?'));
+    if (a.ok && b.ok) return next();
+    const wacht = Math.max(a.wacht, b.wacht);
+    res.set('Retry-After', String(wacht));
+    res.status(429).json({ fout: 'Rustig aan. Probeer het zo opnieuw.', code: 'rem', tekst: 'Rustig aan. Probeer het zo opnieuw.', wacht });
+  });
 
   // mail voor alle pakketten (M5-05)
   if (!ctx.mail) ctx.mail = maakMail({ config, log });
@@ -509,6 +526,17 @@ module.exports = function auth(app, ctx) {
     const nu = new Date();
     mailNaar(t.account_id, 'ww_veranderd', { datum: datumTekst(nu), tijd: tijdTekst(nu) }).catch(() => {});
     return { ok: true, naam: t.naam };
+  }
+
+  // Een account dat dichtgaat, verlaat zijn familie: de stoel gaat terug naar de computerbaas en het lid telt niet meer mee
+  // voor de kas (taken/familie-periode.js deelt uit aan de leden met de meeste eer). Via opdracht.voer, zodat de sloten in
+  // de vaste volgorde gaan (tegoed, familie_lid, fam_stoel). Wie binnen de termijn terugkomt, kiest opnieuw een familie.
+  async function uitFamilie(accountId) {
+    const FAMR = require('./familie');
+    await opdracht.voer(ctx.db, { accountId, sleutel: null, herkomst: 'server', route: 'account/verwijderd', nu: Date.now() }, async o => {
+      await FAMR.stoelVrij(o.c, accountId);
+      await o.c.query('DELETE FROM familie_lid WHERE account_id = ?', [accountId]);
+    });
   }
 
   // wanneer een verwijderd account voorgoed weg is: het moment van verwijderen plus verwijder_dagen (beheer_log)
@@ -966,6 +994,8 @@ module.exports = function auth(app, ctx) {
         [id, id, req.owIpHash || null, nu]);
       await S.trekAllesIn(ctx.db, id, { verbinding: c });
     });
+    // uit je familie: een verwijderd account houdt geen stoel bezet en deelt niet meer mee in de kas (misbruikronde 12 dec)
+    await uitFamilie(id);
     log.info('account dicht', { account: id });
     const datum = datumTekst(new Date(nu.getTime() + verwijderDagen() * DAG));
     mailNaar(id, 'verwijderd', { datum }).catch(() => {});

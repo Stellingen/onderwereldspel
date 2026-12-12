@@ -47,12 +47,16 @@
   }
 
   function redenTekst(t, reden) {
+    // de server schrijft 'klus:<id>', 'vlucht:<id>', 'auto', 'deal:<product>', 'opdracht:<contract>', 'controle'
     const r = String(reden || '');
-    if (r.startsWith('klus:')) {
-      const k = OW.regels && OW.regels.misdaden && OW.regels.misdaden.klus(r.slice(5));
-      return k ? t.reden.klus(k.naam) : t.reden.anders;
+    const soort = r.split(':')[0], id = r.slice(soort.length + 1);
+    if (soort === 'klus' || soort === 'vlucht') {
+      const k = id && OW.regels && OW.regels.misdaden && OW.regels.misdaden.klus(id);
+      if (k) return (soort === 'vlucht' ? t.reden.vlucht : t.reden.klus)(k.naam);
+      return t.reden.anders;
     }
-    return t.reden[r] || t.reden.anders;
+    const x = t.reden[soort];
+    return typeof x === 'string' ? x : t.reden.anders;
   }
 
   /*

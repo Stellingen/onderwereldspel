@@ -35,6 +35,7 @@ module.exports = {
       {
         kop: '**Je speelt de klus zelf**',
         tekst: 'Bij elke klus speel je een kort spel van een paar seconden. Bij zakkenrollen wacht je tot je doelwit wegkijkt, en zelfs bij bedelen moet je de juiste toon treffen. Hoe beter je speelt, hoe groter je kans en je buit. Je kunt het spel ook overslaan. Dan is je kans kleiner en je buit lager.',
+        onderschrift: '**Een gesprek.** Je kiest wat past bij hoe de ander zich voelt.',
       },
     ],
   },

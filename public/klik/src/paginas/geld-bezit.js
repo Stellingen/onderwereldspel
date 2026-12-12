@@ -141,6 +141,7 @@
             try {
               await o.doe();
               v.sluit();
+              OW.bedragblad.schild();
             } catch (e) {
               v.doos.hidden = false;
               fv.hidden = false;
@@ -507,7 +508,7 @@
     const vol = eigen.length >= d.zaken.max;
     const koop = z => koopRij(t, { id: z.id, icoon: ZAAK_ICO[z.id] || 'zaak', naam: z.naam, prijs: z.prijs, open: z.vanafRang <= rang, rang: z.vanafRang,
       actie: 'bezit-zaak-koop', kan: bank >= z.prijs,
-      feiten: h`<span class="kleur-geld">${ico('munt')}${t.netto(euro(z.netto, 'bezit'))}</span><span>${ico('klok')}${t.terug(Math.round(z.terugDagen * 10) / 10)}</span>` });
+      feiten: h`<span class="kleur-geld">${ico('munt')}${t.netto(euro(z.netto, 'bezit'))}</span><span>${ico('klok')}${t.terug(Math.round(z.terugDagen))}</span>` });
     let leeg = '';
     if (!eigen.length) {
       const goedkoop = vrij.filter(z => z.vanafRang <= rang).sort((a, b) => a.prijs - b.prijs)[0];
@@ -558,7 +559,7 @@
       const g = d.panden.soorten.filter(p => p.open).sort((a, b) => a.prijs - b.prijs)[0];
       const e = d.panden.soorten[0];
       leeg = h`<div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('pand')}</span><h3>${t.geenPanden}</h3>
-        <p>${g ? t.geenPandenZin(g.naam, euro(g.prijs, 'kosten')) : t.geenPandenSlot(e.naam, rangNaam(e.vanafRang))}</p></div>`;
+        <p>${g ? t.geenPandenZin(g.naam, euro(g.prijs + g.overdracht, 'kosten')) : t.geenPandenSlot(e.naam, rangNaam(e.vanafRang))}</p></div>`;
     }
     return h`<div class="sectie__kop"><h2 id="bz-panden-t">${t.panden}</h2><span class="chip">${t.zakenTeller(d.panden.van.length, d.panden.max)}</span></div>
       <p class="bz-zin kleur-2">${t.pandenZin}</p>
@@ -834,6 +835,7 @@
           try {
             const a = await post('/api/bezit/pand/koop', bedrag > 0 ? { pand: pd.id, zwart: bedrag } : { pand: pd.id });
             v.sluit();
+            OW.bedragblad.schild();
             if (a && a.mislukt) OW.meld({ soort: 'verlies', titel: t.pandMislukt(euro(a.mislukt.zwart)), ico: 'pand' });
             else OW.meld({ soort: 'winst', titel: t.pandGekocht(pd.naam), ico: 'pand' });
           } catch (e) {

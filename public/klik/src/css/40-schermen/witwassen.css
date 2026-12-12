@@ -28,6 +28,9 @@
 .ww-route .feiten{margin-block:var(--s-2)}
 .ww-route .meter__rij{margin:var(--s-2) 0 4px}
 .ww-route__pijl{flex:none;align-self:center;color:var(--tekst-2)}
+.ww-route__slot{display:flex;margin-block-end:var(--s-1)}
+.ww-geen{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-3) 0 0}
+.ww-geen .rij__icoon{flex:none}
 .ww-route.is-dicht .rij__titel{color:var(--tekst-2)}
 .ww-route.is-dicht .rij__icoon{background:var(--vlak-2)}
 .ww-route__waarom{display:block;margin-block-start:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);color:var(--messing-tekst)}
@@ -64,6 +67,23 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .st-wanneer{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-block-start:4px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);
   font-variant-numeric:tabular-nums}
 .st-leeg{font-size:var(--t-s);padding:var(--s-2) var(--s-1)}
+/* wat er gebeurde: samenvatting per munt en de boekingen per dag */
+.st-boek{display:flex;flex-direction:column;gap:var(--s-3)}
+.st-periode{align-self:stretch}
+.st-periode button{white-space:nowrap}
+@media (width >= 640px){.st-periode{align-self:flex-start}}
+.st-samen th[scope="row"]{font-weight:var(--g-half)}
+.st-samen td.r{font-variant-numeric:normal;white-space:nowrap}
+.st-boekingen{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;background:var(--vlak);border:1px solid var(--lijn);border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1)}
+.st-dag{padding:var(--s-3) var(--s-4) var(--s-1);font-size:var(--t-s);font-weight:var(--g-half);color:var(--tekst-2)}
+.st-dag::first-letter{text-transform:uppercase}
+.st-boeking{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-4);border-block-start:1px solid var(--lijn)}
+.st-dag+.st-boeking{border-block-start:0}
+.st-boeking__tijd{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.st-boeking__wat{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--s-2);min-inline-size:0}
+.st-boeking__munt{font-size:var(--t-xs)}
+.st-boeking__bedrag{display:flex;flex-direction:column;align-items:flex-end;text-align:end}
+.st-boeking__bedrag small{font-size:var(--t-xs);white-space:nowrap}
 @media (width >= 1024px){
   .st-lijsten{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
 }

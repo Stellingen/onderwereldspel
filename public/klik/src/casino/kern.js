@@ -48,8 +48,8 @@
   // per spel: één zin en drie stappen voor "Zo werkt het" (07 §3.2); de getallen komen uit casino-data.js
   const UITLEG = {
     suikerbaron: ['Draai en krijg geld voor 8 of meer gelijke snoepjes, waar ze ook liggen.', ['Kies je inzet en druk op Draai.', 'Winnende snoepjes knallen weg en nieuwe vallen erin.', 'Vier lolly’s geven gratis spins met kauwgomballen.']],
-    visdief: ['Draai de rollen en vang vissen met de visdief.', ['Kies je inzet en druk op Draai.', 'Drie gelijke op een van de 20 lijnen betalen uit.', 'Drie boeien geven gratis spins waarin je vissen vangt.']],
-    draak: ['Draai de rollen bij de gouden draak en verzamel munten.', ['Kies je inzet en druk op Draai.', 'Drie gelijke op een lijn betalen uit.', 'Zes munten starten de muntenbonus.']],
+    visdief: ['Draai de rollen en vang vissen met de visdief.', ['Kies je inzet en druk op Draai.', 'Drie of meer gelijke van links af op een van de 20 lijnen betalen uit.', 'Drie boeien geven gratis spins waarin je vissen vangt.']],
+    draak: ['Draai de rollen bij de gouden draak en verzamel munten.', ['Kies je inzet en druk op Draai.', 'Drie of meer gelijke van links af op een van de 20 lijnen betalen uit.', 'Drie gongs geven gratis spins, zes munten de muntenbonus.']],
     hoogvlieger: ['Zet in en stap uit voordat de motor uitvalt.', ['Kies je inzet en waar je automatisch uitstapt.', 'De teller loopt op terwijl het vliegtuig stijgt.', 'Stap uit op tijd: je inzet keer de teller.']],
     mijnenveld: ['Open vakjes zonder bom en stop wanneer je wilt.', ['Kies je inzet en het aantal bommen.', 'Elk veilig vakje maakt je uitbetaling hoger.', 'Druk op Uitbetalen voordat je een bom raakt.']],
     kraslot: ['Kras negen vakjes open. Drie gelijke bedragen is een prijs.', ['Kies je inzet en neem een lot.', 'Kras de vakjes open.', 'Drie gelijke bedragen betalen dat bedrag uit.']],
@@ -123,9 +123,16 @@
 
   // saldo van de speler zoals de server het laatst gaf
   const saldo = { wit: 0, zwart: 0, nts: 0, bekend: false };
+  // nog_te_zien van de server telt rondes die hier al getoond zijn maar nog niet als gezien gemeld (dat gaat mee met het
+  // volgende verzoek): die tellen hier niet meer. Anders zet een laat antwoord (de wachtlus van Hoogvlieger, een tweede tik)
+  // de winst van een getoonde ronde weer van het saldo in de kop af.
   function neemSaldo(r) {
     if (r && r.tegoed) { saldo.wit = r.tegoed.wit; saldo.zwart = r.tegoed.zwart; saldo.bekend = true; }
-    if (r && typeof r.nog_te_zien === 'number') saldo.nts = r.nog_te_zien;
+    if (r && typeof r.nog_te_zien === 'number') {
+      let n = r.nog_te_zien;
+      for (const [id, uit] of getoondUit) { if (gezien.has(id)) n -= uit; else getoondUit.delete(id); }
+      saldo.nts = Math.max(0, n);
+    }
   }
   function vanT() {
     const t = w.T && w.T.tegoed;
@@ -152,6 +159,7 @@
 
   // gezien: [[ronde_id, tot]] gaat mee met het volgende verzoek, en bij pagehide los
   const gezien = new Map();
+  const getoondUit = new Map();                    // ronde_id → uit van een getoonde ronde die nog in `gezien` wacht
   function gezienLijst() { return Array.from(gezien.entries()).slice(-20); }
   function stuurGezien() {
     if (!gezien.size) return;
@@ -181,7 +189,7 @@
         <div><dt>Terugbetaling</dt><dd>${pct}%: van elke € 100 inzet krijg je op lange termijn gemiddeld € ${terug100} terug. In één sessie kan het veel meer of veel minder zijn.</dd></div>
         <div><dt>Schommeling</dt><dd>${SCHOMMEL[s.vol] || SCHOMMEL[0]}</dd></div>
         <div><dt>Grootste winst</dt><dd>${s.max.toLocaleString('nl-NL')} keer je inzet</dd></div>
-        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde</dd></div>` : ''}
+        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde${lim.lidK > 1 ? `. Als ${lim.lidK >= 1.5 ? 'High roller' : 'VIP'} zijn je hoogste inzet, je grootste uitbetaling en de grenzen van het casino voor winst en verlies per dag ${lim.lidK >= 1.5 ? 'anderhalf keer' : '1,25 keer'} zo hoog` : ''}</dd></div>` : ''}
         <div><dt>Onderbroken ronde</dt><dd>De uitslag staat al vast op de server voordat je hem ziet. Valt je verbinding weg of ververs je de pagina, dan zie je dezelfde uitslag zodra je terug bent.</dd></div>
       </dl>`}
       <h3 class="uitleg__kop">Toetsen</h3>
@@ -228,12 +236,14 @@
       id, pad, el, def, spel: null, bezig: false, gesloten: false, slot: null, toonSaldo: null,
       kopSaldo() {
         const b = q('[data-saldo]');
-        const c = st.toonSaldo != null ? st.toonSaldo : saldo.wit + saldo.zwart - saldo.nts;
+        // nooit onder nul: een onbekeken winst elders (nog_te_zien) kan groter zijn dan wat je nu hebt
+        const c = Math.max(0, st.toonSaldo != null ? st.toonSaldo : saldo.wit + saldo.zwart - saldo.nts);
         const t = geld(c);
         if (b && b.textContent !== t) b.textContent = t;
       }
     };
     huidig = st;
+    zetLid(st);
     st.kopSaldo();
     zetNetto(q('[data-netto]'));
     zetGeluidKnop(q('[data-cs="geluid"]'));
@@ -308,7 +318,7 @@
         return naam;
       },
       klaar(r, zin) {
-        if (r.status === 'klaar') gezien.set(r.ronde_id, r.stappen || 1);
+        if (r.status === 'klaar') { gezien.set(r.ronde_id, r.stappen || 1); getoondUit.set(r.ronde_id, r.uit || 0); }
         saldo.nts = Math.max(0, saldo.nts - (r.uit || 0));
         st.toonSaldo = null;
         st.kopSaldo();
@@ -382,7 +392,17 @@
     st.kopSaldo();
     const r = lijst[lijst.length - 1];
     if (r && st.spel && st.spel.toon) { r._hervat = true; st.spel.toon(r, { hervat: true }); }
+    zetLid(st);
     if (st.spel && st.spel.limieten) st.spel.limieten();
+  }
+
+  // VIP en High roller: eigen fiches (VIP gouden rand, High roller zwart met goud) en bij High roller een eigen lakenkleur.
+  // De spellen lezen het uit [data-lid] op .cspel (css; roulette bakt de kleur van het laken in het wiel).
+  function zetLid(st) {
+    const l = C.speler && C.speler.lid;
+    const lid = l === 'vip' || l === 'hr' ? l : '';
+    if ((st.el.getAttribute('data-lid') || '') === lid) return;
+    if (lid) st.el.setAttribute('data-lid', lid); else st.el.removeAttribute('data-lid');
   }
 
   function storing(st, ms) {

@@ -215,14 +215,14 @@ async function geefPunten(o, bron, basis) {
   return x.affectedRows ? punten : 0;
 }
 
-async function tierVan(c, accountId) {
-  const r = await rijen(c, 'SELECT tier FROM accounts WHERE id = ?', [accountId]);
-  if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
-  return Number(r[0].tier) || 0;
+// lidmaatschap uit één plek (lib/lid.js, lid_periode op de klok van de server) als nummer 0/1/2; nooit de kopie
+// accounts.tier, die na afloop nog even doorloopt (misbruikronde 12 dec: XP-boost en ruilen bleven dan)
+async function tierVan(c, accountId, nu = Date.now()) {
+  return (await require('../lib/lid').stand(c, accountId, nu)).nr;
 }
 
 async function spelerVan(o) {
-  const tier = await tierVan(o.c, o.accountId);
+  const tier = await tierVan(o.c, o.accountId, o.nu);
   const z = await rijen(o.c, "SELECT COUNT(*) AS n FROM bezit WHERE account_id = ? AND soort = 'zaak'", [o.accountId]);
   const f = await rijen(o.c, 'SELECT focus FROM doel_speler WHERE account_id = ?', [o.accountId]);
   return { id: o.accountId, rang: o.tegoed.rang, tier, zaken: Number(z[0].n), focus: f.length ? f[0].focus : 'klussen' };

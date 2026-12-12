@@ -99,11 +99,18 @@
   function skeletRijen(n) { return h`${Array.from({ length: n }, (x, i) => h`<li class="rl-rij rl-rij--skelet" data-k="sk${i}"><span class="skelet"></span></li>`)}`; }
 
   // ---------------------------------------------------------------- podium
+  // een lege plek op het podium: een silhouet (hoofd en schouders), zodat het podium nooit kaal oogt
+  const SILHOUET = OW.ruw('<svg class="rl-podium__silhouet" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    '<circle cx="32" cy="24" r="11"/><path d="M10 64c0-14 9.8-23 22-23s22 9 22 23z"/></svg>');
   function podiumHtml() {
     const t = TX().rl, x = nu(), l = st.lijst;
     const top = x && x.rijen ? x.rijen.filter(r => l === 'families' || r.podium).slice(0, 3) : null;
     const vak = (r, i) => {
-      if (!r) return h`<li class="rl-podium__plek rl-podium__plek--${i + 1} is-leeg"><span class="rl-podium__beeld"></span><span class="rl-podium__trede"><b>${i + 1}</b></span></li>`;
+      if (!r) {
+        return h`<li class="rl-podium__plek rl-podium__plek--${i + 1} is-leeg"><span class="rl-podium__beeld">${SILHOUET}</span>
+          <span class="rl-podium__naam">${t.podiumVrij}</span><span class="rl-podium__waarde">${x && x.rijen && x.rijen.length && i === 0 ? t.podiumWie : ''}</span>
+          <span class="rl-podium__trede"><b>${i + 1}</b></span></li>`;
+      }
       return h`<li class="rl-podium__plek rl-podium__plek--${i + 1}${r.jij ? ' is-jij' : ''}" data-k="p${l}${i}">
         <span class="rl-podium__beeld">${l === 'families' ? OW.familie.wapen(r.id, 64) : h`<canvas width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>`}</span>
         <span class="rl-podium__naam">${r.naam}</span>

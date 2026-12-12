@@ -230,8 +230,15 @@ async function zaakVerbouw(o, b, tier) {
   return Object.assign({ verbouw: { zaak: z.id, naar, prijs, klaar } }, await overzicht(o, tier));
 }
 
+// Zaken en panden zijn het onderpand van een lening bij de bank (routes/bank.js): zolang die loopt, verkoop je ze niet
+// (misbruikronde 12 dec: lenen op je zaken en ze dan verkopen liet de bank met lege handen staan).
+async function eisGeenLening(o) {
+  const l = await rijen(o.c, "SELECT id FROM lening WHERE account_id = ? AND soort = 'bank' AND status IN ('open', 'achterstand') AND open_bedrag > 0 LIMIT 1", [o.accountId]);
+  if (l.length) throw new SpelFout(409, 'onderpand', 'Dit is het onderpand van je lening bij de bank. Los eerst af.');
+}
 async function zaakVerkoop(o, b, tier) {
   const { z, r } = await eigenZaak(o, b.zaak);
+  await eisGeenLening(o);
   const kas = await haalZaak(o, r);
   const terug = ZAKEN.verkoop(getal(r.inleg));
   if (terug > 0) await o.boek('bank', terug, 'zaak_verkoop', { ref: 'zaak:' + z.id, detail: { zaak: z.id, inleg: getal(r.inleg) } });
@@ -284,6 +291,7 @@ async function pandVerkoop(o, b, tier) {
   if (!r) throw new SpelFout(404, 'niet_van_jou', 'Dit pand is niet van jou.');
   const vanaf = ms(r.sinds) + T.duur('vastgoedHouden', tier) * 1000;
   if (o.nu < vanaf) throw new SpelFout(409, 'te_vroeg', 'Een pand verkoop je pas na 72 uur.', { vanaf });
+  await eisGeenLening(o);
   const huur = await haalPand(o, r);
   const waarde = (await belasting.waarden(o.c, [r], o.nu))[0];
   const terug = waarde - PANDEN.notaris(waarde);
@@ -421,3 +429,5 @@ module.exports.woningEffect = woningEffect;
 module.exports.zaakKas = zaakKas;
 module.exports.pandKas = pandKas;
 module.exports.woningRij = woningRij;
+module.exports.haalZaak = haalZaak;
+module.exports.haalPand = haalPand;

@@ -19,6 +19,18 @@
   const L = w.OW.mg.ontsnap;
 
   const B = 360, H = 640;
+
+  // Lagen plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper). ls = apparaatpixels per spel-eenheid van de laag.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een hele laag op 1 : 1 (de laag is round(640 × ls) hoog; naar 640 eenheden rekken zou elk beeld herbemonsteren)
+  function heel(g, laag) {
+    const ls = laag.width / B;
+    g.drawImage(laag, 0, 0, laag.width, laag.height, 0, 0, B, laag.height / ls);
+  }
   const KOP = 64;                                  // pips en opdracht
   const VLOER = 492;                               // voeten van jou
   const GALERIJ = 236;                             // voeten van de bewaker
@@ -264,9 +276,9 @@
   function scene(g, tk, st, k, t) {
     const l = st.laatste;
     const ls = tk.laag('hal').width / B;
-    g.drawImage(tk.laag('hal'), 0, 0, B, H);
+    heel(g, tk.laag('hal'));
     const eind = st.fase === 'klaar';
-    g.drawImage(tk.laag(eind && st.vrij ? 'deurOpen' : 'deur'), 0, 0, B, H);
+    heel(g, tk.laag(eind && st.vrij ? 'deurOpen' : 'deur'));
     const p = plekNu(st, l, t);
     const vers = l && l.soort !== 'wacht' && t - l.t < 700;
     const gevangen = vers && !(l.soort === 'raak' || l.soort === 'precies');
@@ -294,10 +306,10 @@
       else if (eind) tk.persoon.teken(g, 'staan:0', Math.round(st.vrij ? xs[xs.length - 1] - 30 : p.x), VLOER, JIJ_H);
       else tk.persoon.teken(g, 'zij:0', Math.round(p.x), VLOER, JIJ_H);
     }
-    g.drawImage(tk.laag('voor'), 0, (VLOER - 110) * ls, B * ls, 140 * ls, 0, VLOER - 110, B, 140);
+    plak(g, tk.laag('voor'), ls, 0, VLOER - 110, B, 140, 0, VLOER - 110);
     // kop en pad
-    g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
-    g.drawImage(tk.laag('kop'), 0, (SC.y + SC.h + 1) * ls, B * ls, (H - SC.y - SC.h - 1) * ls, 0, SC.y + SC.h + 1, B, H - SC.y - SC.h - 1);
+    plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
+    plak(g, tk.laag('kop'), ls, 0, SC.y + SC.h + 1, B, H - SC.y - SC.h - 1, 0, SC.y + SC.h + 1);
     pips(g, st);
     pad(g, st, p);
     bord(g, k, st);

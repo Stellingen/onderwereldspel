@@ -95,6 +95,7 @@ a.pil:active{transform:scale(.97)}
 @media (hover:hover){.tegel__link:hover{transform:translateY(-3px)}}
 
 .lobby__voet{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3);max-inline-size:70ch}
+.lobby__voet .link{display:inline;min-block-size:0;font-size:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* eerste bezoek */
 .lobby--ingang{align-items:center}

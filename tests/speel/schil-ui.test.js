@@ -115,6 +115,37 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
   }
 });
 
+test('HUD op 390 tot 1440 px: niets over elkaar, de opdracht van het doel heel, --hud-h is de echte hoogte', async () => {
+  for (const breed of [390, 768, 1024, 1280, 1366, 1440]) {
+    const { context, page, fouten } = await open({ breed });
+    try {
+      await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--hud-h') !== '');
+      const uit = await page.evaluate(() => {
+        const hud = document.getElementById('hud');
+        const zichtbaar = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+        const vakken = [...hud.querySelectorAll('.hud__rij > *')].filter(zichtbaar).map(el => ({ k: el.className.baseVal === undefined ? el.className : el.className.baseVal, r: el.getBoundingClientRect() }));
+        const over = [];
+        for (let i = 0; i < vakken.length; i++) for (let j = i + 1; j < vakken.length; j++) {
+          const a = vakken[i].r, b = vakken[j].r;
+          if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) over.push(`${vakken[i].k} / ${vakken[j].k}`);
+        }
+        const doel = document.querySelector(innerWidth < 1024 ? '.doelstrook' : '.hud__doel');
+        const b = doel.querySelector('.doelstrook__regel b');
+        const regel = doel.querySelector('.doelstrook__regel');
+        const rb = b.getBoundingClientRect(), rr = regel.getBoundingClientRect();
+        return { over, hoogte: Math.ceil(hud.getBoundingClientRect().height), hudH: getComputedStyle(document.documentElement).getPropertyValue('--hud-h').trim(),
+          opdrachtHeel: rb.right <= rr.right + 0.5, opdracht: b.textContent, rijen: new Set(vakken.map(v => Math.round(v.r.top / 10))).size };
+      });
+      assert.deepEqual(uit.over, [], `vakken over elkaar op ${breed} px`);
+      assert.ok(uit.opdrachtHeel, `"${uit.opdracht}" is afgekapt op ${breed} px`);
+      assert.equal(uit.hudH, uit.hoogte + 'px', `--hud-h op ${breed} px`);
+      // computer: één regel van 68 px als de vakken en het doel naast elkaar passen, anders het doel op een eigen regel
+      if (breed >= 1366) assert.ok(uit.hoogte <= 70, `één regel op ${breed} px (${uit.hoogte})`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});
+
 test('de iconen in de pagina zijn gelijk aan ui/iconen.svg', async () => {
   const { context, page } = await open();
   try {

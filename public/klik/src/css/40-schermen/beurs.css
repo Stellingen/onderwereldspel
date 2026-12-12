@@ -107,4 +107,8 @@
   .port__stats .stat:first-child{grid-column:auto}
 }
 }
-@layer schermen{.beurs-kolom:empty,.beurs-kolom:has(>div:empty){display:none}}
+@layer schermen{
+.beurs-kolom:empty,.beurs-kolom:has(>div:empty),.beurs-filter:empty{display:none}
+/* zonder kolom (beurs zonder koersen) neemt de lijst de hele breedte, niet een leeg vak rechts */
+@media (width >= 1024px){.beurs-raster:has(>.beurs-kolom:empty),.beurs-raster:has(>.beurs-kolom>div:empty){grid-template-columns:minmax(0,1fr)}}
+}

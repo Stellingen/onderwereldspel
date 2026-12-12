@@ -31,6 +31,11 @@
   const KLEUREN = ['#B8BEC6', '#2D5D8C', '#8C2D2D', '#D9D2C2', '#3E6B4A', '#5E4A7A'];
 
   let K = null;
+  // De vignet (donkere randen, sterkte 0,5) lag per beeld als laag over het hele doek. Nu: het zijdelingse deel zit in de
+  // weg, per beeld alleen een verloop boven en onder (één keer gemaakt). Benadering van MG.decor.vignet per as:
+  // 0,5 × (afstand tot het midden − 126) / 335.
+  const VIG = { rand: 54, zij: 0.081, boven: 188, onder: 440, alfaBoven: 0.28, alfaOnder: 0.3 };
+  let vigB = null, vigO = null;
 
   function pil(g, x, y, b, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, b, h, r); else g.rect(x, y, b, h); }
   function zachtIn(p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }
@@ -89,6 +94,11 @@
       g.fillStyle = '#16261C'; g.beginPath(); g.arc(x, y, 24, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#1F3526'; g.beginPath(); g.arc(x - 5, y - 5, 16, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#2B4733'; g.beginPath(); g.arc(x - 8, y - 9, 7, 0, Math.PI * 2); g.fill();
+    }
+    // het zijdelingse deel van de vignet zit in de weg (die schuift alleen omlaag)
+    for (const [x0, x1] of [[0, VIG.rand], [B, B - VIG.rand]]) {
+      g.fillStyle = D.lin(g, x0, 0, x1, 0, [`rgba(3,6,10,${VIG.zij})`, 'rgba(3,6,10,0)']);
+      g.fillRect(Math.min(x0, x1), 0, VIG.rand, H);
     }
   }
 
@@ -195,7 +205,6 @@
   const CUE = { links: 0, rechts: 60, rem: 120 };
   function tekenUi(g, tk) {
     const D = MG.decor;
-    D.vignet(g, B, H, 0.5);
     g.fillStyle = D.lin(g, 0, KNOP_Y - 20, 0, H, ['rgba(5,8,11,0)', 'rgba(5,8,11,0.85)']); g.fillRect(0, KNOP_Y - 20, B, H - KNOP_Y + 20);
     const zones = [['← Stuur', 60], ['Rem', 180], ['Stuur →', 300]];
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -248,6 +257,16 @@
 
   const goed = x => x === 'precies' || x === 'raak';
 
+  // Plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (een weg die op een halve pixel schuift kostte per beeld een veelvoud en werd er wazig van).
+  // b en h: de maat in het beeld (standaard die van de bron); alleen met dezelfde maat is het een zuivere kopie.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy, b, h) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W <= 0 || Hh <= 0) return;
+    if (b == null || (b === sb && h === sh)) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+    else g.drawImage(laag, X, Y, W, Hh, dx, dy, b, h);
+  }
+
   function pips(g, st) {
     const n = st.rondes, r = 6, tussen = Math.min(20, 140 / Math.max(1, n - 1)), x0 = Math.round(B / 2 - (n - 1) * tussen / 2), y = 24;
     for (let i = 0; i < n; i++) {
@@ -262,6 +281,7 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
+      vigB = vigO = null;
       tk.laag('weg', tekenWeg);
       tk.laag('autos', tekenAutos);
       tk.laag('cues', tekenCues);
@@ -273,18 +293,19 @@
       const Lv = spel.reactie(bron).tot;
       const weg = tk.laag('weg'), autos = tk.laag('autos'), ls = weg.width / B;
       const D = MG.decor;
-      const cel = (c, x, y, b, h) => g.drawImage(autos, c.x * ls, c.y * ls, c.b * ls, c.h * ls, x, y, b || c.b, h || c.h);
+      const cel = (c, x, y, b, h) => plak(g, autos, ls, c.x, c.y, c.b, c.h, x, y, b || c.b, h || c.h);
       const autoCel = (c, cx, cy, hoek) => {
         const bb = 58, hh = 112;
         if (hoek) { g.save(); g.translate(cx, cy); g.rotate(hoek); g.drawImage(autos, (c.cx - bb / 2) * ls, (c.cy - hh / 2) * ls, bb * ls, hh * ls, -bb / 2, -hh / 2, bb, hh); g.restore(); }
-        else g.drawImage(autos, (c.cx - bb / 2) * ls, (c.cy - hh / 2) * ls, bb * ls, hh * ls, cx - bb / 2, cy - hh / 2, bb, hh);
+        else plak(g, autos, ls, c.cx - bb / 2, c.cy - hh / 2, bb, hh, cx - bb / 2, cy - hh / 2);
       };
 
       // ---- de weg schuift met de snelheid (remmen = trager)
       const rit = spel.rit();
-      const off = ((rit.weg * M) % H + H) % H;
-      g.drawImage(weg, 0, 0, B * ls, (H - off) * ls, 0, off, B, H - off);
-      if (off > 0) g.drawImage(weg, 0, (H - off) * ls, B * ls, off * ls, 0, 0, B, off);
+      // de weg schuift omlaag en loopt rond, op hele apparaatpixels
+      const WH = weg.height, O = Math.round((((rit.weg * M) % H + H) % H) * ls) % WH;
+      g.drawImage(weg, 0, 0, weg.width, WH - O, 0, O / ls, B, (WH - O) / ls);
+      if (O > 0) g.drawImage(weg, 0, WH - O, weg.width, O, 0, 0, B, O / ls);
 
       // ---- wat er nu (en net) gebeurt
       const items = [];
@@ -367,10 +388,18 @@
       }
 
       // ---- ui
-      g.drawImage(tk.laag('ui'), 0, 0, B * ls, H * ls, 0, 0, B, H);
+      if (!vigB) {
+        vigB = g.createLinearGradient(0, 0, 0, VIG.boven); vigB.addColorStop(0, `rgba(3,6,10,${VIG.alfaBoven})`); vigB.addColorStop(1, 'rgba(3,6,10,0)');
+        vigO = g.createLinearGradient(0, VIG.onder, 0, H); vigO.addColorStop(0, 'rgba(3,6,10,0)'); vigO.addColorStop(1, `rgba(3,6,10,${VIG.alfaOnder})`);
+      }
+      g.fillStyle = vigB; g.fillRect(0, 0, B, VIG.boven);
+      g.fillStyle = vigO; g.fillRect(0, VIG.onder, B, H - VIG.onder);
+      const ui = tk.laag('ui');
+      plak(g, ui, ls, 0, 6, B, 58, 0, 6);                               // je gezicht, de pips en de snelheid
+      plak(g, ui, ls, 0, KNOP_Y - 20, B, H - KNOP_Y + 20, 0, KNOP_Y - 20); // de tikzones
       if (st.fase === 'zicht' && !st.eerste) {
         const y = st.gebeurtenis === 'blok' ? CUE.rem : st.vrij < st.baan ? CUE.links : CUE.rechts;
-        g.drawImage(tk.laag('cues'), 0, y * ls, B * ls, 52 * ls, 0, CUE_Y, B, 52);
+        plak(g, tk.laag('cues'), ls, 0, y, B, 52, 0, CUE_Y);
       }
       pips(g, st);
       g.fillStyle = K.tekst; g.font = `700 14px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';

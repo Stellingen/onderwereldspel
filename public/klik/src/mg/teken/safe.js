@@ -143,35 +143,50 @@
     D.vignet(g, B, H, 0.55);
   }
 
-  // de draaiknop zelf (wordt per beeld gedraaid): rand met ribbels, schijf, streepjes en cijfers 0 tot 9
-  function tekenKnop(g) {
+  // De draaiknop. Wat bij draaien gelijk blijft (schaduw, rand, schijf met het licht van de lamp linksboven, de bolle greep)
+  // staat in een laag en wordt recht geplakt; wat meedraait (ribbels, streepjes, cijfers en de balk van de greep) wordt per
+  // beeld als lijnen en tekst getekend. Een gedraaide bitmap van de hele knop kostte per beeld het meeste rekenwerk van het
+  // spel (gladmaken van elke pixel); lijnen op de juiste hoek zijn even scherp en veel lichter.
+  function tekenKnopVast(g) {
     const { x, y, r } = KNOP;
     g.fillStyle = 'rgba(0,0,0,0.55)'; cirkel(g, x + 6, y + 8, r + 4); g.fill();
     bol(g, x, y, r + 2, DONKER, false);
-    for (let i = 0; i < 60; i++) {                                // ribbels op de rand
-      const a = i / 60 * Math.PI * 2;
-      g.strokeStyle = i % 2 ? DONKER.s : DONKER.l; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(x + Math.sin(a) * (r - 1), y - Math.cos(a) * (r - 1)); g.lineTo(x + Math.sin(a) * (r + 2), y - Math.cos(a) * (r + 2)); g.stroke();
-    }
     const v = g.createRadialGradient(x - 20, y - 24, 4, x, y, r - 8);
     v.addColorStop(0, '#2C353B'); v.addColorStop(1, '#161C20');
     g.fillStyle = v; cirkel(g, x, y, r - 8); g.fill();
-    for (let i = 0; i < 50; i++) {                                // streepjes: lang bij elk cijfer
-      const a = i / 50 * Math.PI * 2, lang = i % 5 === 0;
-      g.strokeStyle = lang ? '#E9EEF0' : '#8E9AA1'; g.lineWidth = lang ? 2.4 : 1.2;
-      g.beginPath(); g.moveTo(x + Math.sin(a) * (r - 10), y - Math.cos(a) * (r - 10));
-      g.lineTo(x + Math.sin(a) * (r - (lang ? 22 : 16)), y - Math.cos(a) * (r - (lang ? 22 : 16))); g.stroke();
-    }
-    g.font = `700 15px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let d = 0; d < 10; d++) {
-      const a = d * 36 * Math.PI / 180;
-      g.save(); g.translate(x + Math.sin(a) * (r - 34), y - Math.cos(a) * (r - 34)); g.rotate(a);
-      g.fillStyle = '#E9EEF0'; g.fillText(String(d), 0, 0); g.restore();
-    }
-    // greep in het midden
     bol(g, x, y, 22, STAAL);
-    g.fillStyle = STAAL.d; g.fillRect(x - 4, y - 18, 8, 36);
-    g.fillStyle = STAAL.l; g.fillRect(x - 3, y - 17, 2, 34);
+  }
+  const RIBBELS = 60, STREEPJES = 50;
+  // het deel dat meedraait, op hoek a (radialen) rond (cx, cy)
+  function tekenKnopDraai(g, cx, cy, a) {
+    const r = KNOP.r;
+    const lijn = (n, van, tot, kies) => {
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (!kies(i)) continue;
+        const h = a + i / n * Math.PI * 2, sx = Math.sin(h), cy2 = Math.cos(h);
+        g.moveTo(cx + sx * van, cy - cy2 * van); g.lineTo(cx + sx * tot, cy - cy2 * tot);
+      }
+      g.stroke();
+    };
+    g.lineWidth = 2;
+    g.strokeStyle = DONKER.l; lijn(RIBBELS, r - 1, r + 2, i => i % 2 === 0);
+    g.strokeStyle = DONKER.s; lijn(RIBBELS, r - 1, r + 2, i => i % 2 === 1);
+    g.strokeStyle = '#8E9AA1'; g.lineWidth = 1.2; lijn(STREEPJES, r - 10, r - 16, i => i % 5 !== 0);
+    g.strokeStyle = '#E9EEF0'; g.lineWidth = 2.4; lijn(STREEPJES, r - 10, r - 22, i => i % 5 === 0);
+    g.font = `700 15px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#E9EEF0';
+    for (let d = 0; d < 10; d++) {
+      const h = a + d * 36 * Math.PI / 180;
+      tk0.doek.begin();
+      g.translate(cx + Math.sin(h) * (r - 34), cy - Math.cos(h) * (r - 34)); g.rotate(h);
+      g.fillText(String(d), 0, 0);
+    }
+    // de balk van de greep
+    tk0.doek.begin();
+    g.translate(cx, cy); g.rotate(a);
+    g.fillStyle = STAAL.d; g.fillRect(-4, -18, 8, 36);
+    g.fillStyle = STAAL.l; g.fillRect(-3, -17, 2, 34);
+    tk0.doek.begin();
   }
 
   // vaste teksten en de plaat voor de code
@@ -220,11 +235,9 @@
     g.drawImage(laag, VAK.x * ls, VAK.y * ls, VAK.b * ls, VAK.h * ls, VAK.x, VAK.y, VAK.b, VAK.h);
     const hoek = spel.hoek(t);
     const a = hoek * Math.PI / 180;
-    const R = KNOP.r + 4;
-    g.save();
-    g.translate(KNOP.x + dx, KNOP.y); g.rotate(a);
-    g.drawImage(tk0.laag('knop'), (KNOP.x - R - 6) * ls, (KNOP.y - R - 6) * ls, (2 * R + 16) * ls, (2 * R + 16) * ls, -R - 6, -R - 6, 2 * R + 16, 2 * R + 16);
-    g.restore();
+    const R = KNOP.r + 12;
+    g.drawImage(tk0.laag('knop'), (KNOP.x - R) * ls, (KNOP.y - R) * ls, 2 * R * ls, 2 * R * ls, KNOP.x - R + dx, KNOP.y - R, 2 * R, 2 * R);
+    tekenKnopDraai(g, KNOP.x + dx, KNOP.y, a);
     // het streepje van het cijfer dat je zoekt: goud, feller naarmate het de pijl nadert
     const ronde = st.fase === 'ronde';
     const gl = ronde ? spel.gloed(t) : 0;
@@ -264,7 +277,7 @@
       vorige = '';
       tk0 = tk;
       tk.laag('kelder', tekenKelder);
-      tk.laag('knop', tekenKnop);
+      tk.laag('knop', tekenKnopVast);
       tk.laag('tekst', tekenTekst);
       tk.laag('plaat', g => tekenPlaat(g, tk.st.rondes));
       tk.ls = tk.laag('kelder').width / B;

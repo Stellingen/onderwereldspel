@@ -73,6 +73,9 @@
     return gd.bezig;
   }
 
+  // trainen is nog dicht (rang 0): dan alleen Bijkomen en de uitleg, geen lege plekken of tabel
+  const dicht = d => (+geld().rang || 0) < (d.vanafRang || 0);
+
   // ---------------------------------------------------------------- plekken
   function plekkenStand(d) {
     const nu = OW.nu();
@@ -243,7 +246,7 @@
       return h`<li class="tr-v tr-kikker">
         <span class="rij__icoon rij__icoon--energie tr-v__ico">${ico(KIKKER_ICO[k.id] || 'energie')}</span>
         <div class="tr-v__tekst"><b class="tr-v__titel">${t.kikkers[k.id]}</b>
-          <span class="rij__sub">${thuis ? t.thuisSub(Math.round(k.energie)) : t.kikkerSub(r.en, k.perDag, k.vandaag)}</span></div>
+          <span class="rij__sub">${thuis ? t.thuisSub(Math.round(k.energie), (OW.bronnen && OW.bronnen.opkikker && OW.bronnen.opkikker('thuis').hp) || 20) : t.kikkerSub(r.en, k.perDag, k.vandaag)}</span></div>
         <div class="tr-v__actie">
           <button type="button" class="knop tr-knop" data-actie="trainen-kikker" data-arg="${k.id}"${uitAan ? OW.ruw(` aria-disabled="true" aria-describedby="${reden ? id : voor + '-alle'}"`) : ''}>
             <b>${thuis ? t.thuisKnop : t.nemenKnop(euro(k.prijs))}</b></button>
@@ -282,7 +285,7 @@
   // ---------------------------------------------------------------- één rustige regel over het lidmaatschap
   function lidRegel(d) {
     const mijn = tier();
-    if (!d || mijn === 'hr' || !OW.aanbod || !regels('vaardigheid')) return null;
+    if (!d || dicht(d) || mijn === 'hr' || !OW.aanbod || !regels('vaardigheid')) return null;
     const j = jus();
     if (!OW.aanbod.mag('trainen', { sinds: j.account_sinds, arrestatie: Math.max(+j.arrestatie || 0, +j.cel_sinds || 0) })) return null;
     // het niveau dat nu loopt, anders de eerstvolgende van de goedkoopste vaardigheid
@@ -329,11 +332,12 @@
         // klaar terwijl je kijkt: één keer opnieuw ophalen per eindtijd
         const nu = OW.nu();
         const klaar = (d.plekken || []).reduce((m, x) => (x.bezig && x.bezig.klaar <= nu ? Math.max(m, x.bezig.klaar) : m), 0);
-        return [JSON.stringify(d.plekken), JSON.stringify(d.max), tier(), klaar, !!TX(), oefenBezig];
+        return [JSON.stringify(d.plekken), JSON.stringify(d.max), tier(), klaar, !!TX(), oefenBezig, dicht(d)];
       }, () => {
         const t = TX(), d = gd.data;
         if (!t) return '';
         if (!d) return laden(t);
+        if (dicht(d)) return '';
         const nu = OW.nu();
         const klaar = (d.plekken || []).reduce((m, x) => (x.bezig && x.bezig.klaar <= nu ? Math.max(m, x.bezig.klaar) : m), 0);
         if (klaar && p.ui.opgehaaldVoor !== klaar) { p.ui.opgehaaldVoor = klaar; setTimeout(() => haal().catch(() => {}), 0); }
@@ -361,7 +365,7 @@
         if (!t) return '';
         return d ? bijkomenHtml(t, d) : h`<h2 class="kaart__titel">${t.bijkomenTitel}</h2>${laden(t)}`;
       });
-      p.vak('tr-tabel', () => [tier(), !!TX()], () => { const t = TX(); return t ? tabelHtml(t) : ''; });
+      p.vak('tr-tabel', () => [tier(), !!TX(), !gd.data || dicht(gd.data)], () => { const t = TX(); return t && gd.data && !dicht(gd.data) ? tabelHtml(t) : ''; });
       p.vak('tr-zh', () => [zhTot(), +geld().bank || 0, !!TX()], () => {
         const t = TX(), tot = zhTot();
         if (!t || !tot) return '';

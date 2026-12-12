@@ -31,6 +31,7 @@ const rooster = require('../lib/rooster');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const VELDEN = require('../lib/velden');
+const lid = require('../lib/lid');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -51,11 +52,9 @@ function stuurFout(res, e) {
   res.status(e.status).set('Cache-Control', 'no-store').json(Object.assign({ fout: e.tekst, code: e.code }, e.extra));
 }
 
-async function tierVan(c, id) {
-  const r = await rijen(c, 'SELECT tier FROM accounts WHERE id = ?', [id]);
-  if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
-  return LID.tier(Number(r[0].tier));
-}
+// lidmaatschap uit één plek (lib/lid.js, lid_periode op de klok van de server); nooit de kopie accounts.tier, die loopt
+// na afloop nog even door (misbruikronde 12 dec)
+async function tierVan(c, id, nu) { return lid.tier(c, id, nu); }
 
 // ---------------------------------------------------------------- bezit en kast lezen
 
@@ -408,7 +407,7 @@ function winkel(app, ctx) {
     const id = speler(req);
     const nu = klok();
     const t = (await tegoed.lees(ctx.db, id)) || { zwart: 0, kluis: 0, bank: 0, xp: 0, rang: 0 };
-    stuur(res, await overzicht(ctx.db, id, nu, t, await tierVan(ctx.db, id)));
+    stuur(res, await overzicht(ctx.db, id, nu, t, await tierVan(ctx.db, id, nu)));
   }));
 
   const acties = [
@@ -428,7 +427,7 @@ function winkel(app, ctx) {
       VELDEN.eis(b, velden);
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() },
         async o => {
-          const tier = await tierVan(o.c, id);
+          const tier = await tierVan(o.c, id, o.nu);
           const a = await fn(o, b, tier);
           return Object.assign(a, await overzicht(o.c, id, o.nu, o.tegoed, tier));
         });

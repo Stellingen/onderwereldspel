@@ -290,17 +290,21 @@ test('bank te laat: +0,5% per dag na 14 dagen, na 3 dagen achterstand; lening pa
   const laag = await account({ rang: 5, bank: 1e6 });
   await metOnderpand(laag, 1e8);
   assert.equal((await doe('lening', laag, { soort: 'bank', bedrag: 1000 })).json.code, 'rang_te_laag');
+  // de bank haalt een achterstand van je rekening (misbruikronde 12 dec: eerst bleef hij voor altijd staan, gratis geld)
   const id = await account({ rang: 11, bank: 1e6 });
   await metOnderpand(id, 1e8);
   await doe('lening', id, { soort: 'bank', bedrag: 1000000 });
   klok += 17 * DAG + MIN;
   const b = await kijk(id);
-  const l = b.json.leningen[0];
-  assert.equal(l.open, bank.leenSchuld('bank', 1000000, 18));
-  assert.equal(l.status, 'achterstand');
   let open = 1000000;
   for (let p = 1; p <= 18; p++) open = Math.ceil(open * (1 + 0.007 + (p > 14 ? 0.005 : 0)));
-  assert.equal(l.open, open);
+  assert.equal(open, bank.leenSchuld('bank', 1000000, 18));
+  const g = b.json.gebeurd.find(x => x.wat === 'geind');
+  assert.ok(g, JSON.stringify(b.json.gebeurd));
+  assert.deepEqual([g.geind, g.open], [open, 0]);
+  assert.equal(b.json.leningen.length, 0, 'afgelost');
+  assert.equal((await saldo(id)).bank, 2e6 - open);
+  assert.deepEqual((await tegoed.afstem(db, id)).verschillen, []);
 });
 
 test('woekeraar: vanaf Dief, 3 × I(r) zwart, 2% per dag; na 7 dagen de knokploeg en 7 dagen geen woekeraar', async () => {
@@ -326,8 +330,18 @@ test('woekeraar: vanaf Dief, 3 × I(r) zwart, 2% per dag; na 7 dagen de knokploe
   assert.deepEqual([t.zwart, t.kluis], [0, 0]);
   const st = await bron.bekijk(db, id, klok);
   assert.ok(st.hp.w <= 60, 'gezondheid −40');
+  // de rest blijft staan (misbruikronde 12 dec: eerst werd hij kwijtgescholden); zolang is er geen nieuwe lening
   const weer = await doe('lening', id, { soort: 'woeker', bedrag: 1000 });
-  assert.deepEqual([weer.json.code, weer.json.tot], ['geblokkeerd', klok + 7 * DAG]);
+  assert.equal(weer.json.code, 'lening_open');
+  const lr = (await kijk(id)).json.leningen.find(x => x.soort === 'woeker');
+  assert.equal(lr.open, schuld - 1000000);
+  // wat er later binnenkomt, haalt de knokploeg bij het volgende bezoek; daarna nog 7 dagen geen woekeraar
+  await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/bank', nu: klok }, o => o.boek('zwart', schuld, 'klus'));
+  const na = await kijk(id);
+  assert.ok(na.json.gebeurd.some(x => x.wat === 'knokploeg' && x.geind === schuld - 1000000), JSON.stringify(na.json.gebeurd));
+  assert.equal((await saldo(id)).zwart, 1000000);
+  const blok = await doe('lening', id, { soort: 'woeker', bedrag: 1000 });
+  assert.deepEqual([blok.json.code, blok.json.tot], ['geblokkeerd', klok + 7 * DAG]);
   klok += 7 * DAG;
   assert.equal((await doe('lening', id, { soort: 'woeker', bedrag: 1000 })).status, 200);
   assert.deepEqual((await tegoed.afstem(db, id)).verschillen, []);

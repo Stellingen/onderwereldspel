@@ -18,7 +18,6 @@
   const { h } = OW;
   const P = () => C.pag;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
-  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon' }, o || {}));
   const VRAAG = 'ow_casino_controleer';
 
   const st = { zaad: null, zaadFout: null, onthuld: null, rondes: null, keuze: null, uitslag: null, bezig: false, voorstel: '' };
@@ -42,6 +41,44 @@
     let t = M.start(stroom(), params, c.inzet, c.keuze);
     for (const a of c.acties || []) t = a.a && a.a.afronden ? M.afronden(t, stroom()) : M.actie(t, a.a, stroom());
     return { kan: true, hashOk, uit: t.uit, klopt: hashOk && t.uit === c.uit, zicht: M.zicht ? M.zicht(t) : t };
+  }
+
+  // bedragen hier tot op de cent: narekenen moet precies kunnen ('€ 2' of '€ 0,50')
+  const cent = c => OW.geld.tekst(c, { centen: true });
+  // kaart: waarde = id % 13 (0 = twee … 12 = aas), kleur = floor(id / 13) (♠ ♥ ♦ ♣), zoals gedeeld/casino/poker.js
+  const WAARDE = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'B', 'V', 'H', 'A'];
+  const kaart = id => WAARDE[(id % 52) % 13] + '♠♥♦♣'[Math.floor((id % 52) / 13)];
+  const kaarten = l => (l || []).map(kaart).join(' ');
+  const maal = x100 => (x100 / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '×';
+  const VP = { royal: 'Royal flush', straatKleur: 'Straat in kleur', carre: 'Carré', fullHouse: 'Full house', kleur: 'Kleur', straat: 'Straat',
+    drieGelijk: 'Drie gelijk', tweePaar: 'Twee paar', boerenOfBeter: 'Paar boeren of hoger' };
+  // wat er in de ronde gebeurde, in gewone woorden: dat kan een speler naast zijn eigen herinnering van de ronde leggen
+  function uitkomst(spel, z, inzet) {
+    if (!z) return '';
+    switch (spel) {
+      case 'roulette': {
+        const rood = C.data.v1.roulette.rood.indexOf(z.getal) >= 0;
+        return `De bal viel op ${z.getal} (${z.getal === 0 ? 'groen' : rood ? 'rood' : 'zwart'}).`;
+      }
+      case 'baccarat':
+        return `Speler: ${kaarten(z.speler)} (${z.punten.speler} punten). Bank: ${kaarten(z.bank)} (${z.punten.bank} punten). ${z.winnaar === 'gelijk' ? 'Gelijkspel.' : z.winnaar === 'speler' ? 'Speler wint.' : 'Bank wint.'}`;
+      case 'videopoker':
+        return `Je eindhand: ${kaarten(z.hand)}. ${z.naam ? VP[z.naam] || z.naam : 'Geen hand die uitbetaalt'}.`;
+      case 'blackjack':
+        return `${(z.handen || []).map((x, i, a) => `${a.length > 1 ? 'Hand ' + (i + 1) : 'Jij'}: ${kaarten(x.k)} (${x.totaal})`).join('. ')}. Bank: ${kaarten(z.dealer)} (${z.dealerTotaal}).`;
+      case 'holdem':
+        return `Jij: ${kaarten(z.speler)}. Tafel: ${kaarten(z.tafel || z.flop)}. Bank: ${kaarten(z.dealer)}.${z.keuze === 'mee' ? ` Jouw hand: ${z.jouwHand}, bank: ${z.dealerHand}.` : ' Je paste.'}`;
+      case 'kraslot': {
+        const t = (z.vak || []).map(v => v + '×').join(' ');
+        return `De vakjes (keer je inzet): ${t}. ${z.prijs ? `Drie keer ${z.prijs}×: prijs.` : 'Geen drie gelijke.'}`;
+      }
+      case 'mijnenveld':
+        return `Bommen op vakje ${(z.bommen || []).map(v => v + 1).join(', ')}. Je opende ${z.open && z.open.length ? 'vakje ' + z.open.map(v => v + 1).join(', ') : 'geen vakje'}${z.bom != null ? ` en raakte de bom op vakje ${z.bom + 1}` : ''}. Vakjes tel je van links naar rechts, van boven naar beneden.`;
+      case 'hoogvlieger':
+        return `De motor viel uit bij ${maal(z.c)}. ${z.x != null ? `Je stapte uit bij ${maal(z.x)}.` : 'Je was nog niet uitgestapt.'}`;
+      default:
+        return inzet > 0 ? `De rollen geven ${maal(Math.floor((z.uit || 0) * 100 / inzet))} je inzet terug.` : '';
+    }
   }
 
   function controleer(id) {
@@ -104,17 +141,23 @@
       <p class="ee-uitslag__kop">${r.klopt ? 'Deze ronde klopt.' : 'Deze ronde klopt niet. Meld het via hulp, met de rondecode.'}</p>
       <ol class="ee-stappen" role="list">
         ${stap(r.hashOk, r.hashOk ? 'Het serverzaad past bij de vingerafdruk die je vooraf zag.' : 'Het serverzaad past niet bij de vingerafdruk.')}
-        ${stap(!r.fout && r.uit === c.uit, r.fout ? 'De ronde kon niet opnieuw gespeeld worden.' : `Opnieuw gespeeld met dezelfde regels: ${geld(r.uit)} terug. De server betaalde ${geld(c.uit)}.`)}
+        ${stap(!r.fout && r.uit === c.uit, r.fout ? 'De ronde kon niet opnieuw gespeeld worden.' : `Opnieuw gespeeld met dezelfde regels: ${cent(r.uit)} terug. De server betaalde ${cent(c.uit)}.`)}
       </ol>
+      ${!r.fout && r.zicht ? h`<p class="ee-uitkomst"><b>Uitkomst.</b> ${uitkomst(c.spel, r.zicht, c.inzet)}</p>` : ''}
       <dl class="ee-gegevens">
         <div><dt>Spel</dt><dd>${naam(c.spel)} <span class="kleur-3">(${c.motor})</span></dd></div>
-        <div><dt>Inzet</dt><dd>${geld(c.inzet)}</dd></div>
+        <div><dt>Inzet</dt><dd>${cent(c.inzet)}</dd></div>
         <div><dt>Rondenummer</dt><dd>${c.nonce}</dd></div>
         <div><dt>Keuzes in de ronde</dt><dd>${(c.acties || []).length}</dd></div>
         <div class="is-breed"><dt>Rondecode</dt><dd>${hashHtml(c.ronde_id)}</dd></div>
         <div class="is-breed"><dt>Serverzaad</dt><dd>${hashHtml(c.server_zaad)}</dd></div>
         <div class="is-breed"><dt>Jouw zaad</dt><dd>${hashHtml(c.klant_zaad)}</dd></div>
       </dl>
+      <details class="ee-zelf"><summary>Zelf narekenen, buiten deze pagina</summary>
+        <p>De vingerafdruk is SHA-256 van het serverzaad (de 32 bytes, niet de tekst). De getallen van de ronde komen uit
+        HMAC-SHA256 met het serverzaad als sleutel over de tekst <code>${c.klant_zaad}:${c.nonce}:0</code>, daarna <code>:1</code>,
+        <code>:2</code> en verder; elk blok geeft acht getallen van 32 bits. Wat het spel met die getallen doet, staat in de
+        rekenregels <code>${c.motor}</code> die deze pagina laadt; de server gebruikt dezelfde.</p></details>
     </div>`;
   }
 
@@ -126,7 +169,7 @@
       <button type="button" class="ee-ronde${st.keuze === r.ronde_id ? ' is-gekozen' : ''}" data-ee-ronde="${r.ronde_id}" aria-pressed="${st.keuze === r.ronde_id ? 'true' : 'false'}">
         ${C.covers ? h`<img src="${C.covers.url(r.spel === 'rad' ? 'rad' : r.spel, 'mini')}" alt="" width="40" height="40">` : ''}
         <span class="ee-ronde__tekst"><span class="ee-ronde__naam">${naam(r.spel)}</span><span class="ee-ronde__tijd">${tijd(r.t)}</span></span>
-        <span class="ee-ronde__geld">${geld(r.inzet)} in · ${geld(r.uit || 0)} terug</span>
+        <span class="ee-ronde__geld">${cent(r.inzet)} in · ${cent(r.uit || 0)} terug</span>
         <span class="ee-ronde__doe">Controleer</span>
       </button></li>`)}</ul>`;
   }

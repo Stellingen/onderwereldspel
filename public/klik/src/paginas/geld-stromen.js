@@ -8,8 +8,8 @@
  * Bronnen (alleen lezen): GET /api/bezit (zaken, panden, woning, auto's, belasting), GET /api/bank (spaarrente,
  * deposito's, leningen) en GET /api/witwas (lopende rondes). Gedeelde hulp staat in paginas/geld-bezit.js.
  *
- * Nog niet: de lijst van alle boekingen per dag (terugkijken 7 / 30 / 90 dagen, 01 §14.3). Daar is nog geen route voor op
- * de server; zie het eindverslag van M2-17.
+ * Onderaan "Wat er gebeurde" (01 §14.3): wat er per munt bij kwam en af ging vandaag, in 7, 30 of 90 dagen (de samenvatting
+ * van GET /api/grootboek) en de boekingen zelf, nieuwste eerst, per 50 met "Toon oudere boekingen" (cursor `volgende`).
  */
 (function (w) {
   'use strict';
@@ -20,7 +20,7 @@
   const euro = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon' });
   const bron = () => OW.geldbron;
   const DATA = n => (OW.data && OW.data[n]) || null;
-  const BRONHEFFING = 0.2;           // 01 §9.10; de bank geeft de spaarrente van morgen nog niet mee (zie eindverslag)
+  const BRONHEFFING = 0.2;           // 01 §9.10; alleen voor een oudere server zonder spaar.renteMorgen
   const ZAAK_ICO = { fietsenmaker: 'fiets', snackbar: 'pizzadoos', wasserette: 'witwassen', belwinkel: 'telefoon', autowas: 'auto', cafe: 'beker',
     kleding: 'hanger', nachtclub: 'kaarten', garage: 'gereedschap', bouw: 'hamer', transport: 'pakket', hotel: 'bed', jachthaven: 'boot',
     overslag: 'koffer', casino: 'fiche', rederij: 'boot' };
@@ -61,7 +61,8 @@
     }
     if (k) {
       if (k.spaar && k.spaar.laagste > 0) {
-        const r = Math.floor(Math.min(k.spaar.laagste, k.spaar.plafond) * k.spaar.rentePerDag * (1 - BRONHEFFING));
+        // dezelfde netto rente als op de Bank-pagina: die van de server
+        const r = typeof k.spaar.renteMorgen === 'number' ? k.spaar.renteMorgen : Math.floor(Math.min(k.spaar.laagste, k.spaar.plafond) * k.spaar.rentePerDag * (1 - BRONHEFFING));
         if (r > 0) uit.push({ id: 'spaar', soort: 'bank', richting: 'in', ico: 'rente', titel: t.spaar, sub: t.spaarSub(euro(k.spaar.laagste, 'bezit')),
           bedrag: r, perDag: r, tot: k.spaar.volgendeRente, elkeDag: true, ongeveer: true });
       }
@@ -145,10 +146,58 @@
 
   function filtersHtml(t, filter) {
     const alle = stromen(t);
+    if (!alle.length) return '';
     return h`<div class="chips st-filters" role="group" aria-label="${t.titel}">${Object.keys(t.filters).map(f => {
       const n = f === 'alles' ? alle.length : alle.filter(x => x.soort === f).length;
       return h`<button type="button" class="chip st-filter" data-actie="stromen-filter" data-arg="${f}" aria-pressed="${f === filter}">${t.filters[f]}<small>${n}</small></button>`;
     })}</div>`;
+  }
+
+  // ---------------------------------------------------------------- wat er gebeurde (grootboek)
+  const boek = { regels: [], volgende: null, samen: null, fout: null, bezig: null, periode: 'vandaag', versie: 0 };
+  function haalBoek(meer) {
+    if (boek.bezig) return boek.bezig;
+    const url = '/api/grootboek' + (meer && boek.volgende ? '?na=' + encodeURIComponent(boek.volgende) : '');
+    boek.bezig = OW.api.get(url).then(a => {
+      const nieuw = (a && a.regels) || [];
+      boek.regels = meer ? boek.regels.concat(nieuw) : nieuw;
+      boek.volgende = (a && a.volgende) || null;
+      if (!meer) boek.samen = (a && a.samenvatting) || null;
+      boek.fout = null;
+    }, e => { boek.fout = e; }).finally(() => { boek.bezig = null; boek.versie++; OW.na(false); });
+    return boek.bezig;
+  }
+  const DATUM = (() => { try { return new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }); } catch (e) { return null; } })();
+  const dagVan = x => (DATUM ? DATUM.format(x) : new Date(x).toDateString());
+  const MUNTEN = ['bank', 'zwart', 'kluis'];
+
+  function boekHtml(t) {
+    const kop = h`<div class="sectie__kop"><h2 id="st-boek-t">${t.boekTitel}</h2></div><p class="bz-zin kleur-2">${t.boekZin}</p>`;
+    if (!boek.samen && !boek.regels.length) {
+      if (boek.fout) return h`${kop}<div class="foutvak">${ico('info')}<div class="stapel stapel--klein"><p>${t.boekFout} ${boek.fout.fout || ''}</p><button type="button" class="knop knop--klein" data-actie="stromen-boek">${t.opnieuw}</button></div></div>`;
+      return h`${kop}<div class="geld-laden" aria-busy="true"><span class="vh">${t.laden}</span><span class="skelet geld-laden__balk"></span><span class="skelet geld-laden__balk"></span></div>`;
+    }
+    const sm = boek.samen && boek.samen[boek.periode];
+    const samen = sm ? h`<div class="schakel st-periode" role="group" aria-label="${t.boekPeriodeLabel}">${Object.keys(t.boekPeriode).map(k => h`<button type="button" data-actie="stromen-periode" data-arg="${k}" aria-pressed="${String(boek.periode === k)}">${t.boekPeriode[k]}</button>`)}</div>
+      <div class="tabel-wrap"><table class="tabel st-samen"><caption class="vh">${t.boekTitel}: ${t.boekPeriode[boek.periode]}</caption>
+        <thead><tr><th scope="col"></th><th scope="col" class="r">${t.boekIn}</th><th scope="col" class="r">${t.boekUit}</th></tr></thead>
+        <tbody>${MUNTEN.map(m => { const x = sm.munten[m] || { in: 0, uit: 0 }; return h`<tr><th scope="row">${t.boekMunt[m]}</th>
+          <td class="r ${x.in ? 'kleur-geld' : 'kleur-2'}">${x.in ? OW.geld.tekst(x.in, { teken: true, soort: 'bezit' }) : OW.geld.tekst(0, { soort: 'bezit' })}</td><td class="r ${x.uit ? 'kleur-gezocht' : 'kleur-2'}">${x.uit ? OW.geld.tekst(-x.uit, { soort: 'kosten' }) : OW.geld.tekst(0, { soort: 'bezit' })}</td></tr>`; })}</tbody></table></div>` : '';
+    const regels = boek.regels.filter(r => r.munt !== 'xp');
+    let dag = '';
+    const items = [];
+    for (const r of regels) {
+      const d = dagVan(r.t);
+      if (d !== dag) { dag = d; items.push(h`<li class="st-dag">${d}</li>`); }
+      const plus = r.bedrag > 0;
+      items.push(h`<li class="st-boeking"><span class="st-boeking__tijd">${OW.tijd.klok(r.t)}</span>
+        <span class="st-boeking__wat">${t.boekSoort[r.soort] || t.boekOverig}<span class="chip st-boeking__munt st-boeking__munt--${r.munt}">${t.boekMunt[r.munt] || r.munt}</span></span>
+        <span class="st-boeking__bedrag"><b class="getal ${plus ? 'kleur-geld' : 'kleur-gezocht'}">${plus ? OW.geld.tekst(r.bedrag, { teken: true, soort: 'bezit' }) : OW.geld.tekst(r.bedrag, { soort: 'kosten' })}</b>
+          <small class="kleur-2">${t.boekSaldo(OW.geld.tekst(r.saldo, { soort: 'bezit' }))}</small></span></li>`);
+    }
+    return h`${kop}${samen}
+      ${items.length ? h`<ul class="st-boekingen" role="list">${items}</ul>` : h`<p class="kleur-2 st-leeg">${t.boekLeeg}</p>`}
+      ${boek.volgende ? h`<button type="button" class="knop knop--stil knop--breed" data-actie="stromen-boek-meer">${t.boekMeer}</button>` : ''}`;
   }
 
   // ---------------------------------------------------------------- de pagina
@@ -170,6 +219,7 @@
           </section>
           <div data-vak="st-filters"></div>
           <div class="st-lijsten" data-vak="st-lijsten"></div>
+          <section class="bz-sectie st-boek" aria-labelledby="st-boek-t" data-vak="st-boek"></section>
         </div>`;
       });
       p.vak('st-beeld', () => document.documentElement.getAttribute('data-dagdeel') || '', () => {
@@ -189,11 +239,18 @@
         if (!klaar()) return laden(t);
         return lijstenHtml(t, filter);
       });
+      // elke geldbeweging hierboven (rente, kas, een witwasronde) is ook een boeking: na een nieuw overzicht opnieuw
+      p.vak('st-boek', () => [boek.versie, boek.periode, !!TX()], () => { const t = TX(); return t ? boekHtml(t) : ''; });
       OW.bezitReken.klok('geld-stromen');
       for (const x of ['bezit', 'bank', 'witwas']) bron().haal(x).catch(() => {});
+      boek.periode = 'vandaag';
+      haalBoek(false);
     }
   });
 
+  OW.actie('stromen-periode', arg => { if (TX() && TX().boekPeriode[arg]) { boek.periode = String(arg); boek.versie++; } });
+  OW.actie('stromen-boek', () => haalBoek(false));
+  OW.actie('stromen-boek-meer', () => haalBoek(true));
   OW.actie('stromen-filter', arg => {
     const t = TX();
     if (t && t.filters[arg]) filter = String(arg);

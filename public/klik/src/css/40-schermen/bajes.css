@@ -28,7 +28,7 @@
 .bajes__knoppen{display:flex;flex-direction:column;gap:var(--s-2);margin-block-start:var(--s-2)}
 .bajes__knop{flex-direction:column;align-items:flex-start;gap:0;white-space:normal;text-align:start;padding-block:10px;inline-size:100%}
 .knop--hoofd.bajes__knop{padding-block:10px 12px}
-.bajes__knop b{font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.bajes__knop b{font-weight:var(--g-half)}
 .bajes__knop small{font-weight:var(--g-normaal);opacity:.86}
 .bajes__reden-knop{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-end:var(--s-1)}
 .bajes__borg{min-block-size:220px}

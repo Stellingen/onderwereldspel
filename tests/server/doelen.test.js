@@ -6,6 +6,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { geefLid } = require('../hulp/lid');
 const crypto = require('node:crypto');
 const express = require('express');
 const D = require('../../gedeeld/data/doelen');
@@ -49,6 +50,7 @@ async function account({ tier = 'gratis', xp = 0 } = {}) {
     VALUES (?, ?, 'spel', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3) + INTERVAL 30 DAY, UTC_TIMESTAMP(3))`, [sid, id]);
   await db.q('UPDATE accounts SET apparaat = ? WHERE id = ?', [sid.subarray(0, 18).toString('base64url'), id]);
   koekje.set(id, 'ow=' + token);
+  await geefLid(db, id, tier);                     // het lidmaatschap komt uit lid_periode (lib/lid.js), niet uit accounts.tier
   if (xp) await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/doelen', nu: klok }, o => o.boek('xp', xp, 'start'));
   return id;
 }

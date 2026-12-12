@@ -34,7 +34,8 @@
   .zijbalk__klaar a>span{flex:1;min-inline-size:0}
   .zijbalk__klaar a .getal{color:var(--geld);font-weight:var(--g-half)}
   .zijbalk__voet{margin-block-start:auto;padding-block-start:var(--s-4);border-block-start:1px solid var(--lijn)}
-  .zijbalk__voet .chip{block-size:24px;padding:0 8px;font-size:var(--t-xs)}
+  .zijbalk__voet .zijbalk__hoofd{gap:var(--s-2)}
+  .zijbalk__voet .chip{block-size:24px;padding:0 6px;font-size:var(--t-xs);flex:none;white-space:nowrap}
   .zijbalk__voet .zijbalk__naam{white-space:nowrap}
 }
 }

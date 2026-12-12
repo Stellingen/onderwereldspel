@@ -68,7 +68,7 @@
 .zaak__sub{font-size:var(--t-s);line-height:var(--l-s);display:inline-flex;align-items:center;gap:4px}
 .pand__feiten{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:0}
 .pand__feiten dt{font-size:var(--t-s);color:var(--tekst-2)}
-.pand__feiten dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.pand__feiten dd{margin:0;font-weight:var(--g-half)}
 .pand__feiten small{font-size:var(--t-xs);font-weight:var(--g-half)}
 
 /* ---------- te koop ---------- */
@@ -106,7 +106,7 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .pandkoop__som{display:flex;flex-direction:column;gap:6px;margin:0;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn)}
 .pandkoop__som>div{display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--t-s)}
 .pandkoop__som dt{color:var(--tekst-2)}
-.pandkoop__som dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.pandkoop__som dd{margin:0;font-weight:var(--g-half)}
 .pandkoop__som>.pandkoop__totaal{border-block-start:1px solid var(--lijn);padding-block-start:6px;font-size:var(--t-m)}
 .pandkoop__som .pandkoop__totaal dt{color:var(--tekst);font-weight:var(--g-half)}
 

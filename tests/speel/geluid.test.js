@@ -3,7 +3,8 @@
 //  1. vóór een aanraking geen context; na één klik draait de context en speelt elke naam zonder consolefout;
 //  2. elk geluid offline gerenderd (OfflineAudioContext, 48 kHz): hoorbaar, nooit oversturen, geen NaN, kort genoeg,
 //     en elke stem wordt weer stil (geen hangende toon);
-//  3. de knop: één klik zet het geluid uit (aria-pressed, icoon), daarna speelt niets; nog een klik zet het weer aan.
+//  3. de knop: één klik zet het geluid uit (aria-pressed, icoon), daarna speelt niets; nog een klik zet het weer aan;
+//  4. het allereerste geluid na het laden (in de klik die het geluid vrijgeeft) klinkt ook, kort na die klik.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -110,4 +111,33 @@ test('de knop zet het geluid uit en weer aan', async () => {
   assert.equal(await knop.getAttribute('aria-pressed'), 'true');
   assert.equal(await page.evaluate(() => OW.geluid.speel('fiche')), true);
   assert.deepEqual(fouten, []);
+});
+
+test('het allereerste geluid na het laden klinkt, ook in de klik die het geluid vrijgeeft', async () => {
+  const p = await browser.newPage();
+  const eigen = [];
+  p.on('console', m => { if (m.type() === 'error') eigen.push(m.text()); });
+  p.on('pageerror', e => eigen.push(e.message));
+  try {
+    await p.setContent('<!doctype html><html><body><button id="b" style="width:200px;height:60px">Klik</button></body></html>');
+    await p.addScriptTag({ content: OW_JS });
+    await p.addScriptTag({ content: GELUID_JS });
+    // zoals een pagina: de klik op een knop vraagt meteen een geluid, de eerste keer dat er iets aangeraakt wordt
+    await p.evaluate(() => {
+      window.__r = [];
+      document.getElementById('b').addEventListener('click', () => { window.__t0 = performance.now(); window.__r.push(OW.geluid.speel('bevestiging')); });
+    });
+    assert.equal(await p.evaluate(() => OW.geluid.stand().context), 'geen');
+    await p.click('#b');
+    await p.waitForFunction(() => OW.geluid.stats.gespeeld >= 1, null, { timeout: 3000 });
+    const uit = await p.evaluate(() => ({ r: window.__r, ms: performance.now() - window.__t0, stand: OW.geluid.stand(), stats: OW.geluid.stats }));
+    console.log(`# eerste geluid gespeeld, context ${uit.stand.context}`);
+    assert.deepEqual(uit.r, [true], 'het eerste geluid wordt aangenomen');
+    assert.equal(uit.stand.context, 'running');
+    assert.equal(uit.stats.gespeeld, 1);
+    assert.equal(uit.stats.fouten, 0);
+    // een geluid dat pas veel later gevraagd wordt dan de eerste aanraking is gewoon meteen te horen
+    assert.equal(await p.evaluate(() => OW.geluid.speel('klik')), true);
+    assert.deepEqual(eigen, []);
+  } finally { await p.close(); }
 });

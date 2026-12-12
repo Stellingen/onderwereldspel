@@ -261,6 +261,10 @@
 .rl-podium__plek--3 .rl-podium__trede{block-size:40px}
 .rl-podium__plek.is-leeg .rl-podium__beeld{/* beeld */box-shadow:0 0 0 2px rgb(255 255 255 / .12);background:rgb(255 255 255 / .04)}
 .rl-podium__plek.is-leeg .rl-podium__trede{opacity:.45}
+.rl-podium__silhouet{/* beeld */inline-size:70%;block-size:70%;margin-block-start:30%;fill:rgb(255 255 255 / .16)}
+.rl-podium__plek.is-leeg .rl-podium__beeld{overflow:hidden}
+.rl-podium__plek.is-leeg .rl-podium__naam{/* beeld */color:#C9D1D4;font-weight:var(--g-normaal)}
+.rl-podium__plek.is-leeg .rl-podium__waarde{white-space:normal;line-height:1.25}
 .rl-podium__plek.is-jij .rl-podium__naam{/* beeld */color:#F0D594}
 
 .rl-keuze{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3)}
@@ -303,7 +307,7 @@
 .rl-rij__wie{display:flex;flex-direction:column;min-inline-size:0;line-height:1.25}
 .rl-rij__naam{font-weight:var(--g-half);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl-rij__sub{font-size:var(--t-xs);color:var(--tekst-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rl-rij__chips{display:flex;gap:4px}
+.rl-rij__chips{display:flex;gap:4px;align-items:center}
 .rl-rij__waarde{font-variant-numeric:tabular-nums;font-weight:var(--g-half);text-align:end;white-space:nowrap;font-size:var(--t-s)}
 .rl-rij--skelet{display:block;padding:8px var(--s-2)}
 .rl-rij--skelet .skelet{display:block;block-size:40px;border-radius:var(--r-s)}

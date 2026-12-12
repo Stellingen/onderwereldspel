@@ -7,7 +7,8 @@ const path = require('path');
 const zlib = require('zlib');
 
 const MAP = path.join(__dirname, '../../public/site/beeld');
-const TABS = ['spel', 'klussen', 'pixelstad', 'casino', 'families', 'lidmaatschap', 'verhaal', 'hulp'];
+// de Pixelstad staat niet op de site (besluit eigenaar 12 dec, STIJL.md): geen tabbeeld en geen deelbeeld
+const TABS = ['spel', 'klussen', 'casino', 'families', 'lidmaatschap', 'verhaal', 'hulp'];
 const LAGEN = ['lucht', 'verte', 'grachten', 'brug', 'regen'];
 const lees = (f) => fs.readFileSync(path.join(MAP, f));
 const elementen = (s) => (s.match(/<[a-zA-Z][^>]*>/g) || []).length;
@@ -59,4 +60,28 @@ test('deelbeelden en banners: maat en ≤ 80 KB', () => {
   }
   assert.deepStrictEqual(jpgMaat(lees('banner-1500x500.jpg')), [1500, 500]);
   assert.deepStrictEqual(jpgMaat(lees('banner-1600x686.jpg')), [1600, 686]);
+});
+
+test('geen pixelstad of stadsbeeld in de map: de stad staat niet op de site', () => {
+  const alles = fs.readdirSync(MAP).concat(fs.readdirSync(path.join(MAP, 'og')));
+  assert.deepStrictEqual(alles.filter((f) => /pixelstad|^stad-/.test(f)), []);
+});
+
+// A2-8: de schermen uit het spel (scripts/site-beelden.js), in twee maten met dezelfde verhouding en een passend gewicht
+test('schermbeelden: 360 x 779 en 720 x 1558, webp, licht genoeg', () => {
+  const webpMaat = (b) => {
+    const soort = b.toString('ascii', 12, 16);
+    if (soort === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (soort === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (soort === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+    return null;
+  };
+  for (const n of ['spel-start', 'spel-klus', 'spel-bajes', 'spel-familie', 'mg-grab', 'mg-talk', 'casino-roulette']) {
+    const een = lees(`${n}.webp`), twee = lees(`${n}-2x.webp`);
+    assert.strictEqual(een.toString('ascii', 8, 12), 'WEBP', n);
+    assert.deepStrictEqual(webpMaat(een), [360, 779], n);
+    assert.deepStrictEqual(webpMaat(twee), [720, 1558], n + '-2x');
+    assert.ok(een.length <= 32 * 1024, `${n}: ${een.length}`);
+    assert.ok(twee.length <= 72 * 1024, `${n}-2x: ${twee.length}`);
+  }
 });

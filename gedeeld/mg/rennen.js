@@ -17,8 +17,9 @@
  * uit het zaad: per ronde de wachttijd (st.wacht) en de soort hindernis, de soorten zo eerlijk mogelijk verdeeld (een soort
  * komt hooguit ceil(N/3) keer voor), zodat één knop indrukken nooit genoeg is om te winnen.
  *
- * Het beeld: de hindernis is bij je op teken + de reactietijd van de bron. Het oordeel valt kort daarna (de langste
- * reactietijd + coyote + VERWERK), zodat invoer die iets later binnenkomt nog meetelt.
+ * Het beeld: de hindernis is bij je op teken + de reactietijd van de bron. Wie al bewoog, krijgt zijn oordeel bij de
+ * doorkomst (teken + de langste reactietijd: je ziet jezelf erover of ertegenaan gaan); wie nog niets deed, kort daarna (de langste reactietijd + coyote + VERWERK),
+ * zodat invoer die iets later binnenkomt nog meetelt. De volgende ronde begint in beide gevallen op hetzelfde moment.
  *
  * Vorm (ontwerp 02 §4.1): maak(ctx) → { stap, invoer, staat, open, voortgang, beweging, reactie }. Geen DOM, geen canvas.
  */
@@ -178,7 +179,11 @@
       stap: function () {
         if (klaar) return;
         if (ctx.t >= teken) zetBlok();
-        if (ctx.t >= oordeel) beoordeel();
+        // wie al bewoog, krijgt zijn oordeel zodra de hindernis bij hem is (je ziet hem erover, eronder of ertegenaan gaan):
+        // op teken + de langste reactietijd, voor elke bron hetzelfde moment, zodat het naspelen op de server (dat met de
+        // ruimste bron rekent) precies dezelfde invoer meetelt. Het rooster blijft gelijk (de volgende ronde begint na
+        // `oordeel`); alleen de uitslag komt niet later dan nodig.
+        if (ctx.t >= oordeel || (eerste && ctx.t >= teken + Lmax)) beoordeel();
       },
       staat: function () {
         var t = ctx.t, R = rooster[Math.min(ronde, N - 1)];

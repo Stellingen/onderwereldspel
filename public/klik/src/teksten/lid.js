@@ -22,6 +22,8 @@
   return Object.freeze({
     titel: 'Lidmaatschap',
     zin: 'Het klikspel is gratis. Met VIP of High roller ga je sneller en speel je de Pixelstad. Opzeggen kan altijd.',
+    zinNu: 'Het klikspel is gratis. Met VIP of High roller ga je sneller en heb je meer ruimte. Opzeggen kan altijd.',
+    maanden: Object.freeze(['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']),
     terug: 'Jij',
 
     // ---------------------------------------------------------------- je stand
@@ -54,10 +56,18 @@
         vip: 'De Pixelstad, en minder wachten.',
         hr: 'Alles van VIP, en de rijke kant van de stad.'
       }),
+      // zolang de Pixelstad dicht is (tot LID.STAD_OPENT)
+      zinNu: Object.freeze({
+        gratis: 'Het hele klikspel, met alle klussen.',
+        vip: 'Minder wachten en meer ruimte.',
+        hr: 'Alles van VIP, en nog sneller.'
+      }),
+      stadLater: function (datum) { return 'De Pixelstad opent op ' + datum + '. Leden krijgen daar dan meer.'; },
       label: Object.freeze({ hr: 'Alles erin' }),
       verschil: function (bedrag) { return 'Voor ' + bedrag + ' per maand meer dan VIP.'; },
       wat: function (naam) { return 'Wat je krijgt bij ' + naam; },
       nu: 'Dit heb je nu',
+      jij: 'jij',
       nuTot: function (datum) { return 'Dit heb je nu, tot ' + datum; },
       groep: Object.freeze({ tempo: 'Tempo', gemak: 'Gemak', plekken: 'Plekken', grenzen: 'Inzetgrenzen', stad: 'De Pixelstad' }),
 
@@ -111,6 +121,7 @@
     proef: Object.freeze({
       kop: 'Probeer High roller een week',
       tekst: function (dagen) { return dagen + ' dagen alles van High roller, ook de Pixelstad. Gratis en zonder betaalgegevens. Daarna speel je gratis verder, tenzij je zelf lid wordt.'; },
+      tekstNu: function (dagen) { return dagen + ' dagen alles van High roller. Gratis en zonder betaalgegevens. Daarna speel je gratis verder, tenzij je zelf lid wordt.'; },
       knop: 'Start je proefweek',
       knopKort: 'Probeer een week',
       rang: function (rang) { return 'Vanaf rang ' + rang + ' kun je een week High roller proberen.'; },

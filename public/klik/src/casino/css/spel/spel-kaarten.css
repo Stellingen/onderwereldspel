@@ -87,6 +87,16 @@
 .kfiche[data-k="3"]{--c:#1F8A5B;--d:#0B4F33;--t:#FFF6EA}
 .kfiche[data-k="4"]{--c:#2A2E35;--d:#0A0C0F;--t:#F6D27A}
 .kfiche[data-k="5"]{--c:#7A45C9;--d:#45227A;--t:#FFF6EA}
+/* VIP: fiches met gouden strepen; High roller: zwarte fiches met goud en een bordeauxrood laken (lidmaatschap, data-lid op .cspel) */
+.cspel[data-lid="vip"] .kfiche{background:radial-gradient(circle at 34% 28%,rgb(255 255 255 / .5),transparent 38%),
+    radial-gradient(circle,var(--c) 0 55%,#B8892B 56% 59%,transparent 60%),repeating-conic-gradient(var(--c) 0 22deg,#F2C14E 22deg 38deg)}
+.cspel[data-lid="hr"] .kfiche{--t:#F6D27A;background:radial-gradient(circle at 34% 28%,rgb(255 255 255 / .32),transparent 38%),
+    radial-gradient(circle,var(--c) 0 55%,#C9A24A 56% 59%,transparent 60%),repeating-conic-gradient(#121418 0 22deg,#C9A24A 22deg 38deg)}
+.cspel[data-lid="hr"] .ktafel::before{background:
+    radial-gradient(ellipse 62% 38% at 50% 2%,rgb(255 236 190 / .20),rgb(255 236 190 / .07) 55%,transparent 72%),
+    radial-gradient(rgb(255 255 255 / .03) 1px,transparent 1.6px) 0 0/5px 5px,
+    radial-gradient(140% 95% at 50% 30%,#7A2232 0%,#521624 52%,#2C0B13 100%);
+  box-shadow:inset 0 0 0 2px #2A0A12,inset 0 0 0 4px rgb(233 185 73 / .45),inset 0 3px 0 4px rgb(0 0 0 / .25)}
 
 /* jij: portret op de rand met je inzet */
 .kjij{position:absolute;inset:auto auto 14px 16px;display:flex;align-items:flex-end;gap:8px}

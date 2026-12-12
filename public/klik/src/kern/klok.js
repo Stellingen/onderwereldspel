@@ -11,6 +11,8 @@
  *   OW.cdBalk(begin, eind) style-attribuut voor een balk in CSS (transform: scaleX), zonder werk per seconde
  *   OW.klok.aftellers    de verzameling [data-tot]-knopen; vak.js vult hem na elk tekenen
  *   OW.klok.tik()        één tik (voor tests en de inhaalslag)
+ *   Weergave (gedeeld/tijd.js): OW.tijd.duur(ms) voor een afteller ('4:05'), OW.tijd.duurWoorden(ms) voor een vaste duur
+ *                        in een zin of op een knop ('7 min', '1 uur 10 min'; {grof: true}: '3 uur'), OW.tijd.klok(ms) ('14:32').
  *
  * Per tik gebeurt alleen: van elke afteller de tekst zetten als die anders is, kijken of een wekker afgaat, abonnees.
  * Eén setTimeout die op hele seconden van OW.nu() valt. Stil als het tabblad verborgen is en terwijl MG.bezig; daarna één

@@ -21,7 +21,8 @@
   const C = OW.casino = OW.casino || {};
   const { h } = OW;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
-  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon' }, o || {}));
+  // tot op de cent als het bedrag geen hele euro's is: anders klopt "ingezet € 2, terug € 1, netto −€ 2" niet (la partage, slots)
+  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon', centen: Math.round(c) % 100 !== 0 }, o || {}));
   const DAG = 86400000, GAT = 5 * 60000;
   const MAX_PAGINAS = 20;
   const PERIODES = [['vandaag', 'Vandaag'], ['7', '7 dagen'], ['30', '30 dagen'], ['alles', 'Alles']];

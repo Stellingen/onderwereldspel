@@ -19,6 +19,15 @@
  * Verborgen tabblad en pagehide: meteen met keepalive, en dan (alleen dan, of als opslaan steeds mislukt) een klad in
  * localStorage `ow_klad`, gemeten; boven 3 ms een waarschuwing. Bij het opstarten gaat een klad met rev_basis gelijk aan
  * de rev van de server eerst; anders wint de server.
+ *
+ * Herladen vlak na een wijziging (afwerkronde 2): het keepalive-verzoek van de oude pagina kan bij de server aankomen na
+ * de HTML van de nieuwe. De nieuwe pagina neemt dan de klad over met een rev die net achterloopt, en haar eigen opslaan
+ * (of haar keepalive bij het volgende herladen) krijgt 409 rev, terwijl de nieuwere stand op de server precies de klad is
+ * waar ze op bouwde. Daarom onthoudt bewaar op welke inhoud S voortbouwt (`basis`) en geldt:
+ *   - 409 rev met een stand die gelijk is aan die basis: niets van een ander, dus de rev overnemen en S opnieuw sturen;
+ *   - een klad bewaart ook een vingerafdruk van zijn basis; is de stand van de server bij het opstarten precies die basis
+ *     (alleen de rev liep op), dan gaat de klad toch eerst;
+ *   - een overgenomen klad gaat meteen naar de server, niet pas na 2 s, zodat de rev zo snel mogelijk weer klopt.
  */
 (function (w) {
   'use strict';
@@ -28,6 +37,7 @@
   const BALK_TEKST = 'Opslaan lukt even niet. Je voortgang staat veilig op dit apparaat.';
 
   let rev = 0, apparaat = null, laatst = null;
+  let basis = null;                  // JSON van de inhoud waar S op voortbouwt (op de server, of onderweg erheen)
   let eerste = 0, timer = 0, bezig = false, nogEens = false;
   let misluktSinds = 0, wacht = 0, balkAan = false, gestopt = false;
   const stats = { verstuurd: 0, overgeslagen: 0, klad: 0, kladMs: 0 };
@@ -43,9 +53,17 @@
     timer = setTimeout(verstuur, Math.max(0, Math.min(NA_LAATSTE, eerste + NA_EERSTE - nu)));
   }
 
+  // vingerafdruk van een stand (FNV-1a, 32 bits): genoeg om "precies dezelfde inhoud" te herkennen, klein in de klad
+  function vinger(j) {
+    if (typeof j !== 'string') return null;
+    let h = 0x811c9dc5;
+    for (let i = 0; i < j.length; i++) { h ^= j.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36) + '.' + j.length;
+  }
+
   function schrijfKlad(j) {
     const begin = w.performance.now();
-    try { w.localStorage.setItem(KLAD, JSON.stringify({ rev_basis: rev, stand: j })); stats.klad++; } catch (e) { /* vol of uit */ }
+    try { w.localStorage.setItem(KLAD, JSON.stringify({ rev_basis: rev, stand: j, basis: vinger(basis) })); stats.klad++; } catch (e) { /* vol of uit */ }
     const ms = w.performance.now() - begin;
     stats.kladMs = ms;
     if (ms > 3) console.warn('[OW] traag opslaan in localStorage', Math.round(ms * 10) / 10, 'ms', j.length, 'tekens');
@@ -68,17 +86,26 @@
     try {
       const a = await OW.api.post('/api/spel/bewaar', { apparaat, rev_basis: rev, stand: w.S }, { opdracht: false, opnieuw: false });
       rev = a.rev;
-      laatst = j;
+      laatst = j; basis = j;
       misluktSinds = 0; wacht = 0;
       OW.na(false);                                   // wie de rev toont, ziet hem meteen
       if (balkAan) { balkAan = false; OW.balk(null); }
     } catch (e) {
       if (e.status === 409 && e.code === 'rev' && e.lijf) {
-        // de server heeft een nieuwere stand (ander tabblad of apparaat): die wint
+        const nieuw = OW.standSchema.migreer(e.lijf.stand);
+        const nj = JSON.stringify(nieuw);
         rev = e.lijf.rev;
-        w.S = OW.standSchema.migreer(e.lijf.stand);
-        laatst = JSON.stringify(w.S);
-        OW.na(false);
+        if (nj === basis || nj === laatst) {
+          // de nieuwere stand is waar S al op voortbouwt (het keepalive-verzoek van de vorige pagina kwam later aan):
+          // niets van een ander; met de goede rev opnieuw
+          laatst = nj; basis = nj;
+          nogEens = true;
+        } else {
+          // de server heeft een nieuwere stand van een ander tabblad of apparaat: die wint
+          w.S = nieuw;
+          laatst = nj; basis = nj;
+          OW.na(false);
+        }
       } else if (e.status === 409 || e.status === 401) {
         gestopt = e.code === 'ander_apparaat' || e.status === 401;
       } else if (e.status >= 400 && e.status < 500) {
@@ -115,7 +142,7 @@
   function zetRev(n, bekend) {
     if (!Number.isInteger(n) || n < 0) throw new Error('bewaar: rev moet een heel getal zijn');
     rev = n;
-    if (typeof bekend === 'string') laatst = bekend;
+    if (typeof bekend === 'string') { laatst = bekend; basis = bekend; }
   }
 
   OW.bewaar = {
@@ -137,11 +164,21 @@
       rev = o.rev | 0;
       apparaat = o.apparaat || null;
       laatst = typeof o.bekend === 'string' ? o.bekend : null;
-      // een klad van de vorige keer: alleen als de server sindsdien niets nieuws kreeg
+      basis = laatst;
+      // een klad van de vorige keer: alleen als de server sindsdien niets nieuws kreeg, of als zijn nieuwe stand precies
+      // de inhoud is waar de klad op voortbouwde (alleen de rev liep op)
       let klad = null;
       try { klad = JSON.parse(w.localStorage.getItem(KLAD) || 'null'); } catch (e) { klad = null; }
-      if (klad && klad.rev_basis === rev && typeof klad.stand === 'string' && klad.stand !== laatst) {
-        try { w.S = OW.standSchema.migreer(JSON.parse(klad.stand)); later(); } catch (e) { /* kapot: server wint */ }
+      const geldig = klad && typeof klad.stand === 'string' && klad.stand !== laatst &&
+        (klad.rev_basis === rev || (klad.basis && klad.rev_basis < rev && klad.basis === vinger(laatst)));
+      if (geldig) {
+        try {
+          w.S = OW.standSchema.migreer(JSON.parse(klad.stand));
+          // de server krijgt hem mogelijk net nog van de vorige pagina: wat de klad was, is de basis
+          basis = klad.stand;
+          clearTimeout(timer);
+          timer = setTimeout(verstuur, 0);
+        } catch (e) { /* kapot: server wint */ }
       }
       if (klad) wisKlad();
     }

@@ -50,8 +50,6 @@
 .werk-lid .tabel{inline-size:100%;font-size:var(--t-s)}
 .werk-lid .tabel th,.werk-lid .tabel td{padding:8px 10px;white-space:normal}
 .werk-lid .tabel th small{display:block}
-.werk-lid__kop{caption-side:top;text-align:start;padding-block-end:var(--s-2);color:var(--tekst-2);font-size:var(--t-xs)}
-.werk-lid__kop .ico{vertical-align:-2px;margin-inline-end:6px}
 .werk-lid .tabel{border:1px solid var(--lijn);border-radius:var(--r-m);border-collapse:separate;border-spacing:0;overflow:hidden}
 .werk-lid th[scope="row"]{font-weight:var(--g-normal);color:var(--tekst-2)}
 .werk-lid .is-jij{color:var(--messing-tekst);font-weight:var(--g-half)}
@@ -60,20 +58,20 @@
 .werk-risico .ico{color:var(--gezocht);flex:none;margin-block-start:2px}
 
 /* ---------- baantje ---------- */
-.werk-loon{flex:none;font-variant-numeric:tabular-nums}
+.werk-loon{flex:none}
 .dienst{position:relative;margin-block-start:var(--s-3);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak-2);border:1px solid var(--lijn);overflow:hidden}
 .dienst.is-klaar{border-color:color-mix(in oklab,var(--geld) 45%,transparent);background:linear-gradient(180deg,var(--tint-geld),var(--vlak-2) 70%)}
 .dienst__kop{display:flex;align-items:center;gap:var(--s-2) var(--s-3);flex-wrap:wrap}
 .dienst__kop .krimp{display:flex;flex-direction:column;flex:1 1 0;min-inline-size:150px}
 .dienst__naam{font-weight:var(--g-half);overflow-wrap:anywhere}
-.dienst__kop .kleur-2{font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.dienst__kop .kleur-2{font-size:var(--t-s)}
 .dienst__teller{flex:none;margin-inline-start:auto;font-size:var(--t-m);color:var(--tekst);font-weight:var(--g-half)}
 .dienst__balk{display:block;block-size:8px;margin-block:var(--s-3) var(--s-2);border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden}
 .dienst__balk>i{display:block;block-size:100%;border-radius:inherit;background:linear-gradient(90deg,color-mix(in oklab,var(--geld) 60%,var(--bg-diep)),var(--geld));
   transform-origin:0 50%;animation-name:werk-balk;animation-timing-function:linear;animation-fill-mode:both}
 .dienst__balk>i.vol{transform:none;animation:none}
 @keyframes werk-balk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.dienst__voet{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.dienst__voet{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;font-size:var(--t-s)}
 .dienst__voet .knop{margin-inline-start:auto}
 .werk-ophalen{margin-block-start:var(--s-3)}
 .werk-tweede{margin-block-start:var(--s-5)}
@@ -84,6 +82,7 @@
 .baan-rij:has(input:focus-visible){box-shadow:var(--focus)}
 .baan-rij input{position:absolute;opacity:0;inline-size:1px;block-size:1px}
 .baan-rij.is-op-slot{cursor:default;background:transparent;border-style:dashed}
+.baan-rij__slot{margin-block-start:6px}
 .baan-uitleg{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:var(--s-2)}
 .baan-uren{display:flex;inline-size:100%;margin-block-end:var(--s-4)}
 .baan-uren button{flex:1 1 0;min-inline-size:0}
@@ -96,7 +95,7 @@
   background:var(--vlak-2);text-align:start;min-block-size:76px;min-inline-size:0;color:var(--tekst);position:relative}
 .deal-prod .ico{color:var(--zwart)}
 .deal-prod__naam{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s);overflow-wrap:anywhere}
-.deal-prod small{font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.deal-prod small{font-size:var(--t-xs);color:var(--tekst-2)}
 .deal-prod.is-gekozen{border-color:var(--messing-lijn);background:var(--tint-messing);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
 .deal-prod:focus-visible{box-shadow:var(--focus)}
 .deal-prod.is-op-slot{border-style:dashed;background:transparent;color:var(--tekst-2)}
@@ -121,7 +120,7 @@
 @keyframes werk-in{from{opacity:0;transform:translateY(6px)}}
 .deal-delen{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);margin-block-start:var(--s-3)}
 .deal-deel__kop{display:flex;align-items:center;gap:var(--s-2);font-family:var(--f-tekst);font-size:var(--t-xs);font-weight:var(--g-half);color:var(--tekst-2);
-  text-transform:uppercase;letter-spacing:.06em;margin-block-end:var(--s-1)}
+  margin-block-end:var(--s-1)}
 .deal-stip{inline-size:10px;block-size:10px;border-radius:50%;flex:none}
 .deal-stip--ams{/* beeld: kaartkleur van het stadsdeel */background:#B9785A}
 .deal-stip--utr{/* beeld */background:#D9A441}
@@ -132,7 +131,7 @@
 .deal-buurt.is-best{background:linear-gradient(90deg,var(--tint-geld),var(--vlak) 70%)}
 .deal-buurt__naam{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--t-s);font-weight:var(--g-half);min-inline-size:0}
 .deal-buurt__naam .chip{font-size:var(--t-xs);min-block-size:20px;padding:0 6px}
-.deal-buurt__prijs{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;line-height:1.2}
+.deal-buurt__prijs{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
 .deal-buurt__prijs b{font-weight:var(--g-half)}
 .deal-buurt__prijs small{font-size:var(--t-xs)}
 .deal-buurt .knop{min-inline-size:0;padding-inline:var(--s-3)}
@@ -140,7 +139,7 @@
 
 /* ---------- auto's ---------- */
 .auto-tabs{margin-block-end:0}
-.auto-tabs .tab small{font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.auto-tabs .tab small{margin-inline-start:4px}
 .auto-paneel[hidden]{display:none}
 .auto-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);margin-block:var(--s-4)}
 .auto-stats .stat{padding:var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);min-inline-size:0;gap:4px}
@@ -167,14 +166,14 @@
 .garage__tekst b{font-weight:var(--g-half)}
 .garage__feiten{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);padding:var(--s-2) var(--s-3) var(--s-3);margin:0}
 .garage__feiten dt{font-size:var(--t-xs);color:var(--tekst-2)}
-.garage__feiten dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
+.garage__feiten dd{margin:0;font-weight:var(--g-half)}
 .garage__vrij{display:grid;place-items:center;min-block-size:160px;border-radius:var(--r-l);border:1px dashed var(--lijn-sterk);color:var(--tekst-3);font-size:var(--t-s)}
 .garage__vrij span{display:flex;align-items:center;gap:6px}
 .garage__uitleg{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:var(--s-4)}
 .verkoop-lijst{margin-block:var(--s-4) var(--s-3);border:1px solid var(--lijn);border-radius:var(--r-m);overflow:hidden}
 .verkoop-rij{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-2) var(--s-3);align-items:center;padding:var(--s-3);background:var(--vlak)}
 .verkoop-rij+.verkoop-rij{border-block-start:1px solid var(--lijn)}
-.verkoop-rij__tekst{display:flex;flex-direction:column;min-inline-size:0;font-variant-numeric:tabular-nums}
+.verkoop-rij__tekst{display:flex;flex-direction:column;min-inline-size:0}
 .verkoop-rij__tekst .kleur-2{font-size:var(--t-s)}
 .verkoop-rij__knoppen{grid-column:1/-1;display:flex;gap:var(--s-2);flex-wrap:wrap}
 .verkoop-rij__knoppen .knop{flex:1 1 auto}
@@ -211,7 +210,7 @@
 .hm-leeg__wacht{margin-block-start:var(--s-3)}
 .hm-dossier{display:flex;flex-direction:column;gap:var(--s-4)}
 .hm-dossier__kop{display:flex;gap:var(--s-4);align-items:center}
-.hm-dossier__label{display:block;font-size:var(--t-xs);font-weight:var(--g-half);letter-spacing:.08em;text-transform:uppercase;color:var(--gezocht)}
+.hm-dossier__label{display:block;font-size:var(--t-xs);font-weight:var(--g-half);color:var(--gezocht)}
 .hm-foto{/* beeld */display:grid;place-items:center;inline-size:72px;block-size:88px;flex:none;border-radius:var(--r-s);
   background:linear-gradient(160deg,#3A4650,#1A2229);color:#C9D2D6;box-shadow:inset 0 0 0 3px #E9E2D2,0 6px 14px rgb(0 0 0 / .35);transform:rotate(-3deg)}
 .hm-foto--klein{/* beeld */inline-size:44px;block-size:52px;border-radius:6px;box-shadow:inset 0 0 0 2px #E9E2D2;transform:rotate(-2deg)}
@@ -226,6 +225,7 @@
 .hm-nasleep .uitslag__buit{margin:0}
 .hm-lijst{margin-block-start:var(--s-4)}
 .hm-rij{min-block-size:84px}
+.hm-rij .feiten>span{font-variant-numeric:normal}
 .hm-rij .rij__sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hm-contracten .klus-rest{display:flex;align-items:center;gap:var(--s-2);margin-block-start:var(--s-3);font-size:var(--t-s)}
 .hm-blad{display:flex;flex-direction:column;gap:var(--s-3)}

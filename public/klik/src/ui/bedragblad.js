@@ -60,6 +60,29 @@
     return (f >= 5 ? 5 : f >= 2 ? 2 : 1) * p * 100;
   }
 
+  // Na versturen gaat de focus terug naar de knop die het blad opende. Een tweede Enter (dubbel drukken, of de toets die
+  // nog herhaalt) zou het blad dan meteen opnieuw openen; die slikt de knop een halve seconde in.
+  function slikEnter(knop) {
+    if (!knop || !knop.addEventListener) return;
+    const tot = performance.now() + 500;
+    const slik = e => {
+      if (performance.now() > tot) { knop.removeEventListener('keydown', slik, true); return; }
+      if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); }
+    };
+    knop.addEventListener('keydown', slik, true);
+    setTimeout(() => knop.removeEventListener('keydown', slik, true), 600);
+  }
+
+  // Het blad gaat dicht op de eerste tik van een dubbeltik; de tweede tik zou dan landen op wat eronder ligt (de tabbalk,
+  // een knop van de pagina). Een onzichtbaar schild vangt tikken een korte tijd op. Ook voor andere geldvensters.
+  function schild(ms) {
+    const el = document.createElement('div');
+    el.className = 'tik-schild';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.append(el);
+    setTimeout(() => el.remove(), ms || 450);
+  }
+
   function bedragblad(o) {
     o = o || {};
     const t = TX();
@@ -144,6 +167,8 @@
       st.verzonden = true;
       const c = st.c, alles = st.alles;
       blad.sluit();
+      schild();
+      slikEnter(o.opener);
       if (o.doe) Promise.resolve().then(() => o.doe(c, alles)).catch(e => OW.fout(e, 'bedragblad'));
     }
 
@@ -273,5 +298,6 @@
   }
 
   bedragblad.lees = lees;
+  bedragblad.schild = schild;
   OW.bedragblad = bedragblad;
 })(globalThis);

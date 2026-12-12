@@ -24,7 +24,7 @@
 
     lopend: 'Lopend',
     geenLopend: 'Er loopt niets',
-    geenLopendZin: 'Kies hieronder een route. Hoe goedkoper, hoe kleiner het bedrag per dag.',
+    geenLopendZin: 'Kies een route. Hoe goedkoper, hoe kleiner het bedrag per dag.',
     klaarOver: 'Klaar over',
     klaar: 'Klaar',
     innen: 'Innen',

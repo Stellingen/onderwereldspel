@@ -135,7 +135,7 @@
     vandaag: function (v, max) { return 'Vandaag ' + v + ' van ' + max + ' energie'; },
     kikkers: Object.freeze({ koffie: 'Koffie op de hoek', broodje: 'Broodje en een blikje', sauna: 'Sauna', thuis: 'Thuis uitrusten' }),
     kikkerSub: function (en, perDag, al) { return en + ' energie erbij. Nog ' + Math.max(0, perDag - al) + ' van ' + perDag + ' keer vandaag.'; },
-    thuisSub: function (en) { return en + ' energie en 20 gezondheid erbij, eens per 3 uur, gratis'; },
+    thuisSub: function (en, hp) { return (en > 0 ? en + ' energie en ' + hp + ' gezondheid erbij.' : 'Vult je tank aan en geeft ' + hp + ' gezondheid.') + ' Eens per 3 uur, gratis.'; },
     nemenKnop: function (prijs) { return 'Nemen voor ' + prijs; },
     thuisKnop: 'Uitrusten',
     redenWacht: function (t) { return 'Over ' + t + ' kan het weer.'; },

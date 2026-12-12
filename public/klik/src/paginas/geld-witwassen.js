@@ -44,8 +44,9 @@
     const nu = OW.nu();
     const l = d.rondes.filter(r => r.status === 'loopt').sort((a, b) => a.klaar - b.klaar);
     if (!l.length) {
+      // klein: zonder lopende ronde staan de routes zo hoog mogelijk
       return h`<h2 class="kaart__titel" id="ww-lopend-t">${t.lopend}</h2>
-        <div class="leeg leeg--klein"><span class="leeg__ico">${ico('witwassen')}</span><h3>${t.geenLopend}</h3><p>${t.geenLopendZin}</p></div>`;
+        <p class="ww-geen"><span class="rij__icoon">${ico('witwassen')}</span><span><b>${t.geenLopend}.</b> <span class="kleur-2">${t.geenLopendZin}</span></span></p>`;
     }
     const klaar = l.filter(r => r.klaar <= nu).length;
     return h`<div class="sectie__kop"><h2 class="kaart__titel" id="ww-lopend-t">${t.lopend}</h2>
@@ -98,7 +99,7 @@
           ${r.duurS ? h`<span><span class="vh">${t.duur} </span>${ico('klok')}${duurTekst(r.duurS)}</span>` : ''}
           <span class="ww-risico ww-risico--${r.risico <= 0 ? 'geen' : r.risico <= 0.025 ? 'klein' : 'mid'}">${ico('let-op')}${risico}</span>
         </span>
-        ${plafond}
+        ${st && st.slot ? h`<span class="ww-route__slot">${st.slot}</span>` : plafond}
         ${st && st.zin ? h`<span class="ww-route__waarom">${st.zin}</span>` : ''}
         ${st && st.link ? h`<a class="link ww-route__link" href="${st.link[0]}" data-nav>${st.link[1]}${ico('pijl-r', 'ico ico--s')}</a>` : ''}
       </span>`;
@@ -106,8 +107,7 @@
       return h`<li><button type="button" class="rij ww-route" data-actie="witwas-open" data-arg="${r.id}">${binnen}
         <span class="ww-route__pijl">${ico('pijl-r', 'ico')}</span></button></li>`;
     }
-    return h`<li><div class="rij ww-route is-dicht">${binnen}
-      ${st.slot ? h`<span class="ww-route__pijl">${st.slot}</span>` : ''}</div></li>`;
+    return h`<li><div class="rij ww-route is-dicht">${binnen}</div></li>`;
   }
 
   function routesHtml(t, d) {
@@ -286,7 +286,7 @@
           if (bezig || k.getAttribute('aria-disabled') === 'true') { if (bedrag == null) OW.bedragveld.fout(v.doos, t.leegBedrag); return; }
           const fv = v.doos.querySelector('.geld-fout');
           bezig = true; k.setAttribute('aria-busy', 'true'); fv.hidden = true;
-          try { await start({ route: r.id, bedrag }); v.sluit(); }
+          try { await start({ route: r.id, bedrag }); v.sluit(); OW.bedragblad.schild(); }
           catch (e) {
             fv.hidden = false; fv.querySelector('span').textContent = (e && e.fout) || 'Er ging iets mis. Probeer het nog eens.';
             if (!(e && e.name === 'ApiFout')) OW.fout(e, 'witwassen');

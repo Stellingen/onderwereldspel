@@ -286,7 +286,7 @@
   function rijSleutel(id) {
     const k = R().misdaden.klus(id), i = info(), d = doel(k, i), r = d.reden;
     const gekozen = pagina.blad && pagina.blad.id === id && breed();
-    return [gekozen, d.kans, d.spel, r ? r.code : '', r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.code === 'energie' ? r.heb : 0, r && r.code === 'geld' ? r.heb : 0];
+    return [gekozen, d.kans, d.spel, i.rang, i.stap, r ? r.code : '', r && r.tot ? Math.round(r.tot / 1000) : 0, r && r.code === 'energie' ? r.heb : 0, r && r.code === 'geld' ? r.heb : 0];
   }
   function rijHtml(id) {
     const t = TX(), k = R().misdaden.klus(id), i = info(), d = doel(k, i), r = d.reden;
@@ -296,7 +296,7 @@
     return h`<button type="button" class="rij klus-rij${gekozen ? ' is-gekozen' : ''}${slot ? ' is-op-slot' : ''}${r && !slot ? ' is-kan-niet' : ''}" data-actie="klus-kies" data-arg="${k.id}"${gekozen ? OW.ruw(' aria-current="true"') : ''}>
       <span class="rij__icoon">${ico(slot ? 'slot' : icoon(k), 'ico ico--l')}</span>
       <span class="rij__tekst"><span class="rij__titel">${k.naam}</span>
-        <span class="feiten"><span>${ico('zak')}<span class="vh">Buit </span>${t.blad.bereik(geld(k.lo), geld(k.hi))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span>${k.inleg ? h`<span class="kleur-zwart">inleg ${geld(k.inleg)}</span>` : k.steekpenning ? h`<span class="kleur-zwart">steekpenning ${geld(k.steekpenning)}</span>` : ''}${r ? redenKort(r) : ''}</span></span>
+        <span class="feiten"><span>${ico('zak')}<span class="vh">Buit </span>${buitBereik(k, i, k.spel ? 'spel' : 'snel')}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span>${k.inleg ? h`<span class="kleur-zwart">inleg ${geld(k.inleg)}</span>` : k.steekpenning ? h`<span class="kleur-zwart">steekpenning ${geld(k.steekpenning)}</span>` : ''}${r ? redenKort(r) : ''}</span></span>
       ${slot ? h`<span class="chip chip--slot">${RG[k.rang].naam}</span>` : h`<span class="rij__meta"><b class="${kansKlasse(d.kans)}">${d.kans}%</b><span class="kleur-2">${t.kans}</span></span>`}
     </button>`;
   }
@@ -308,6 +308,12 @@
     const lo = keuze === 'spel' ? K.buitFactor(Object.assign({ s: 0 }, o)) : K.buitFactor(Object.assign({ overslaan: true }, o));
     const hi = keuze === 'spel' ? K.buitFactor(Object.assign({ s: 1 }, o)) : lo;
     return TX().blad.bereik(geld(k.lo * lo), geld(k.hi * hi));
+  }
+  // een vaste wachttijd in een zin: "2 min 55 s", "18 min" (niet "2:55", dat is een afteller)
+  function duurZin(s) {
+    s = Math.max(0, Math.round(s));
+    if (!(s % 60) || s >= 3600) return OW.tijd.duurWoorden(s * 1000);
+    return (s >= 60 ? Math.floor(s / 60) + ' min ' : '') + (s % 60) + ' s';
   }
   function soortZin(k) { return TX().soorten[k.soort].zin; }
 
@@ -325,14 +331,14 @@
       <div class="uitkomst">
         <div class="uitkomst__vak"><small>${ico('kans', 'ico ico--s')}${t.kans}</small><b class="${kansKlasse(kansNu)}" data-s="kans">${kansNu}%</b><span>${spel && keuze === 'spel' ? t.metSpel(d.spelVan, d.spelTot) : t.zonderSpel}</span></div>
         <div class="uitkomst__vak"><small>${ico('zak', 'ico ico--s')}${t.buit}</small><b>${buitBereik(k, i, keuze)}</b><span>${t.zwart}</span></div>
-        <div class="uitkomst__vak"><small>${ico('energie', 'ico ico--s')}${t.kost}</small><b>${t.energie(k.en)}</b><span>${k.inleg ? t.inleg(geld(k.inleg)) : k.steekpenning ? t.steek(geld(k.steekpenning)) : t.daarna(OW.tijd.duur(wachtS * 1000))}</span></div>
+        <div class="uitkomst__vak"><small>${ico('energie', 'ico ico--s')}${t.kost}</small><b>${t.energie(k.en)}</b><span>${k.inleg ? t.inleg(geld(k.inleg)) : k.steekpenning ? t.steek(geld(k.steekpenning)) : t.daarna(duurZin(wachtS))}</span></div>
       </div>
       ${spel ? h`<fieldset class="keuze-spel"><legend class="vh">${t.hoe}</legend>
           <label class="rij${keuze === 'spel' ? ' is-gekozen' : ''}"><input type="radio" name="klus-keuze" value="spel" data-actie-change="klus-keuze" data-arg="spel"${keuze === 'spel' ? OW.ruw(' checked') : ''}><span class="rij__icoon rij__icoon--messing">${ico('speel')}</span><span class="rij__tekst"><span class="rij__titel">${t.speelTitel(spelNaam)}</span><span class="rij__sub">${t.speelSub}</span></span></label>
           <label class="rij${keuze === 'snel' ? ' is-gekozen' : ''}"><input type="radio" name="klus-keuze" value="snel" data-actie-change="klus-keuze" data-arg="snel"${keuze === 'snel' ? OW.ruw(' checked') : ''}><span class="rij__icoon">${ico('snel')}</span><span class="rij__tekst"><span class="rij__titel">${t.snelTitel}</span><span class="rij__sub">${t.snelSub(d.kansSnel)}</span></span></label>
         </fieldset>`
       : h`<p class="tipvak klusblad__geenspel">${ico('snel')}<span class="tipvak__tekst">${t.geenSpel(d.kansSnel)}</span></p>`}
-      <p class="risico-regel">${ico('gezocht', 'ico ico--s')}<span>${k.pak || k.cel ? t.risico : t.risicoZonderCel}${hitteKost ? ' ' + t.hitteNu(hitteKost) : ''}</span></p>
+      <p class="risico-regel">${ico('gezocht', 'ico ico--s')}<span>${(k.pak || k.cel) && !zacht(i) ? t.risico : t.risicoZonderCel}${hitteKost ? ' ' + t.hitteNu(hitteKost) : ''}</span></p>
       ${zacht(i) ? h`<p class="risico-regel risico-regel--zacht">${ico('info', 'ico ico--s')}<span>${TX().gevolg.zacht}</span></p>` : ''}
       ${b.fout ? h`<p class="foutvak" role="alert">${ico('info')}<span>${b.fout}</span></p>` : ''}
       ${d.reden ? h`<p class="foutvak klusblad__reden" id="klus-reden">${ico('info')}<span>${redenLang(d.reden, k)}</span></p>` : ''}`;
@@ -533,8 +539,12 @@
     const oud = pagina.blad;
     pagina.blad = { id, keuze: oud && oud.id === id ? oud.keuze : 'spel', fase: 'kies', a: null, fout: null, rev: (oud ? oud.rev : 0) + 1 };
     lokaal.laatsteOpen = id;
-    // de sprites van je eigen personage alvast klaarzetten, zodat het spel meteen met jou begint
-    try { const k = R().misdaden.klus(id); if (k && k.spel && OW.Persoon && typeof OW.Persoon.vooraf === 'function') OW.Persoon.vooraf(k.spel); } catch (e) { /* alleen voorbereiding */ }
+    // de sprites van je eigen personage alvast klaarzetten, zodat het spel meteen met jou begint; pas na het tekenen van
+    // het blad (dat klaarzetten kost op een telefoon zo 100 ms, en het blad moet meteen open zijn)
+    const kv = R().misdaden.klus(id);
+    if (kv && kv.spel && OW.Persoon && typeof OW.Persoon.vooraf === 'function') {
+      requestAnimationFrame(() => setTimeout(() => { try { OW.Persoon.vooraf(kv.spel); } catch (e) { /* alleen voorbereiding */ } }, 0));
+    }
     if (breed()) {
       OW.naTekenen(() => {
         const kop = document.getElementById('klusblad-t');

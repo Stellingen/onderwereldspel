@@ -46,7 +46,9 @@
   padding-block-start:var(--s-2);border-block-start:1px dashed var(--lijn-sterk)}
 .tr-plek__oefen .tr-reden{flex:1 1 14rem;min-inline-size:0}
 .tr-plek__oefen .knop[aria-disabled="true"]{opacity:.7}
-.tr-tabel__duur{white-space:nowrap}
+.tr-tabel__duur{min-inline-size:7.5rem}
+.tr-tabel thead th{white-space:normal;vertical-align:bottom}
+@media (width >= 640px){.tr-tabel th,.tr-tabel td{padding-inline:var(--s-3)}}
 .tr-kikkers{border:0;border-radius:0;box-shadow:none;background:transparent;margin-inline:calc(var(--s-4) * -1)}
 .tr-dag{margin-block:var(--s-1) var(--s-2)}
 .tr-blad__kop{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
@@ -66,11 +68,12 @@
 
 /* ---------------------------------------------------------------- per lidmaatschap */
 .tr-tabel .is-jij{background:var(--vlak-2)}
-.tr-tabel th[scope="row"]{color:var(--tekst);white-space:nowrap}
+.tr-tabel th[scope="row"]{color:var(--tekst);white-space:nowrap;background:transparent}
 .tr-jij{block-size:22px;padding:0 8px;font-size:var(--t-xs)}
 .tr-vol{align-items:center}
 @media (width < 640px){
-  .tr-tabel tbody tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tr-tabel tbody tr{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.6fr)}
+  .tr-tabel__duur{min-inline-size:0}
   .tr-tabel th[scope="row"]{grid-column:1/-1;padding:0;border:0;background:transparent}
   .tr-tabel td.r{text-align:start;display:flex;flex-direction:column}
   .tr-tabel td[data-k]::before{font-size:var(--t-xs)}

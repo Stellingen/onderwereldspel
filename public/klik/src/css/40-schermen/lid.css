@@ -1,7 +1,7 @@
 /* Lidmaatschap en Profiel en instellingen (M2-21, ontwerp 03 §4.8 en §4.9, STIJL §2 en §3).
    De menukaart is een echte kaart van een zaak: donker papier met een gouden lijn, in Nacht en in Dag (een donkere kaart op
    een lichte tafel). Daarom heeft de kaart haar eigen kleuren en zet ze de Nacht-tokens binnen haar eigen rand.
-   Telefoon: een strook met de drie maten naast elkaar, daaronder de maten onder elkaar met High roller eerst.
+   Telefoon: bovenaan de prijslijst (S, M, L met stippellijn en prijs), daaronder de maten onder elkaar met High roller eerst.
    Computer: S, M en L naast elkaar als een trap; de regels staan per groep op dezelfde hoogte (subgrid). */
 @layer schermen{
 /* ================================================================ Lidmaatschap */
@@ -39,18 +39,32 @@
 .menukaart__sier::after{/* beeld */content:"";position:absolute;inset-inline-start:calc(50% - 5px);inset-block-start:0;inline-size:9px;block-size:9px;
   background:#17120E;border:1px solid #C9A55C;transform:rotate(45deg)}
 
-/* de strook (telefoon): drie maten naast elkaar */
-.menukaart__strook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block-end:var(--s-5)}
-.strook{/* beeld */display:grid;justify-items:center;align-content:end;gap:2px;padding:var(--s-2) 4px var(--s-3);border-radius:var(--r-m);text-decoration:none;color:var(--mk-tekst);
-  border:1px solid var(--mk-lijn);background:rgb(255 255 255 / .02);min-inline-size:0;text-align:center;transition:transform var(--d-druk) var(--e-std)}
+/* de prijslijst (telefoon en tablet): per maat een regel zoals op een menukaart, naam, stippellijn, prijs */
+.menukaart__strook{display:grid;grid-template-columns:minmax(0,1fr);margin-block-end:var(--s-5);border-block:1px solid var(--mk-goud-zacht)}
+.strook{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-1);
+  text-decoration:none;color:var(--mk-tekst);min-inline-size:0;border-radius:var(--r-s);transition:transform var(--d-druk) var(--e-std)}
+.strook+.strook{border-block-start:1px dotted var(--mk-goud-zacht)}
 .strook:active{transform:translateY(1px)}
 .strook:focus-visible{box-shadow:var(--focus)}
-.strook .beker{block-size:auto;margin-block-end:2px}
-.strook--gratis .beker{inline-size:26px}.strook--vip .beker{inline-size:32px}.strook--hr .beker{inline-size:40px}
-.strook--hr{/* beeld */background:radial-gradient(120% 90% at 30% 0%,#3B2350,#2C1A3C 70%);border-color:rgb(242 212 138 / .55)}
-.strook__letter{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-s);line-height:1;color:var(--mk-goud)}
-.strook__naam{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s);overflow-wrap:anywhere}
-.strook__prijs{font-size:var(--t-s);line-height:var(--l-s);color:var(--mk-tekst-2);white-space:nowrap}
+.strook__beker{display:grid;place-items:end center;block-size:48px}
+.strook .beker{block-size:auto}
+.strook--gratis .beker{inline-size:24px}.strook--vip .beker{inline-size:30px}.strook--hr .beker{inline-size:38px}
+.strook__wat{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
+.strook__regel{display:flex;align-items:baseline;gap:8px;min-inline-size:0}
+.strook__regel::after{/* beeld: de stippellijn naar de prijs */content:"";flex:1;min-inline-size:12px;border-block-end:2px dotted var(--mk-goud-zacht);transform:translateY(-4px)}
+.strook__letter{flex:none;display:grid;place-items:center;inline-size:24px;block-size:24px;border-radius:50%;border:1px solid var(--mk-goud-zacht);
+  font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xs);line-height:1;color:var(--mk-goud)}
+.strook__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);white-space:nowrap}
+.strook--gratis .strook__naam{color:var(--gratis)}.strook--vip .strook__naam{color:var(--vip)}.strook--hr .strook__naam{color:var(--hr)}
+.strook__nu{flex:none}
+.strook.is-nu{/* beeld */background:rgb(201 165 92 / .08)}
+.strook__zin{font-size:var(--t-s);line-height:var(--l-s);color:var(--mk-tekst-2);font-style:italic}
+.strook__prijs{display:flex;flex-direction:column;align-items:flex-end;align-self:start;padding-block-start:2px}
+.strook__prijs b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--mk-tekst);white-space:nowrap}
+.strook--hr .strook__prijs b{color:var(--hr)}
+.strook__prijs small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--mk-tekst-2);white-space:nowrap}
+.menukaart__later{display:flex;gap:var(--s-2);align-items:flex-start;justify-content:center;margin-block-start:var(--s-4);font-size:var(--t-s);line-height:var(--l-s);color:var(--mk-tekst-2);text-align:center}
+.menukaart__later .ico{flex:none;margin-block-start:2px;color:var(--mk-goud)}
 
 /* de maten */
 .menukaart__maten{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
@@ -74,7 +88,7 @@
 .maat--vip .maat__letter{inline-size:36px;block-size:36px;font-size:var(--t-m)}
 .maat--hr .maat__letter{inline-size:44px;block-size:44px;font-size:var(--t-xl);border-color:var(--mk-goud);color:var(--hr)}
 .maat__lint{/* beeld */position:absolute;inset-block-start:-12px;inset-inline-start:50%;transform:translateX(-50%);white-space:nowrap;
-  background:#2C1A3C;border-radius:var(--r-s);border-inline:1px solid rgb(242 212 138 / .45);font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.14em;text-transform:uppercase;font-weight:var(--g-half);color:var(--hr);
+  background:#2C1A3C;border-radius:var(--r-s);border-inline:1px solid rgb(242 212 138 / .45);font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.02em;font-weight:var(--g-half);color:var(--hr);
   padding:3px 12px;border-block:1px solid rgb(242 212 138 / .45)}
 .maat__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
 .maat--gratis .maat__naam{color:var(--gratis)}
@@ -267,9 +281,9 @@
   .menukaart__kop h2{font-size:var(--t-3xl);line-height:var(--l-3xl)}
   .menukaart__strook{display:none}
   /* de trap: S, M, L naast elkaar, groter naar rechts; groepen op dezelfde hoogte */
-  .menukaart__maten{grid-template-columns:minmax(0,.94fr) minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(6,auto);gap:0 var(--s-4);align-items:stretch}
+  .menukaart__maten{grid-template-columns:minmax(0,.94fr) minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:repeat(var(--rijen,6),auto);gap:0 var(--s-4);align-items:stretch}
   /* elke rij tekent zijn eigen stuk van de rand: de kop begint waar zijn inhoud begint, zo ontstaat de trap vanzelf */
-  .maat{/* beeld */order:0;display:grid;grid-row:span 6;grid-template-rows:subgrid;gap:0;padding:0;border:0;background:none;box-shadow:none;--maat-bg:rgb(255 255 255 / .015);--maat-rand:rgb(201 165 92 / .22)}
+  .maat{/* beeld */order:0;display:grid;grid-row:span var(--rijen,6);grid-template-rows:subgrid;gap:0;padding:0;border:0;background:none;box-shadow:none;--maat-bg:rgb(255 255 255 / .015);--maat-rand:rgb(201 165 92 / .22)}
   .maat--vip{/* beeld */--maat-bg:#221D18;--maat-kop:linear-gradient(180deg,#2B2925,#221D18)}
   .maat--hr{/* beeld */--maat-bg:#24152F;--maat-rand:rgb(242 212 138 / .6);--maat-kop:radial-gradient(140% 100% at 20% 0%,#45295C 0%,#2C1A3C 60%,#24152F 100%)}
   .maat__kop,.maat__groep{background:var(--maat-bg);border-inline:1px solid var(--maat-rand);padding-inline:var(--s-4)}

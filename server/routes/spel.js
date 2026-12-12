@@ -37,6 +37,7 @@ const SCHEMA = require('../../gedeeld/stand-schema');
 const TIJD = require('../../gedeeld/tijd');
 const compat = require('../verhaal/compat');
 const Persoon = require('../../gedeeld/persoon/persoon');
+const { stabiel } = require('../lib/opdracht');
 const S = require('../mw/sessie');
 const { claim, apparaatId, vereisApparaat } = require('../mw/apparaat');
 
@@ -229,9 +230,13 @@ module.exports = function spel(app, ctx) {
   }));
 
   const VELDEN = new Set(['apparaat', 'rev_basis', 'stand', 'opdracht']);
+  // 02 §8.4: opslaan hooguit 30 per minuut per account (elke keer tot 80 kB en een dagkopie); de schil wacht bij 429
+  const bewaarRem = require('../mw/rem').maakTeller({ max: 30 * (cfg.test ? 100 : 1), ms: 60e3 });
   app.post('/api/spel/bewaar', tijd, metDb, S.sessie(ctx), vereisApparaat(ctx), json80, asyncR(async (req, res) => {
     const b = req.body;
     const nee = (status, code, fout, extra) => res.status(status).set('X-OW-Tijd', String(klok())).json(Object.assign({ fout, code }, extra));
+    const rem = bewaarRem.raak(String(req.account.id));
+    if (!rem.ok) { res.set('Retry-After', String(rem.wacht)); return nee(429, 'rem', 'Even wachten, je voortgang wordt zo bewaard.', { wacht: rem.wacht }); }
     if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).some(k => !VELDEN.has(k))) return nee(400, 'ongeldig', TEKST.ongeldig);
     if (!Number.isInteger(b.rev_basis) || b.rev_basis < 0) return nee(400, 'ongeldig', TEKST.ongeldig, { veld: 'rev_basis' });
     if (b.apparaat != null && typeof b.apparaat !== 'string') return nee(400, 'ongeldig', TEKST.ongeldig, { veld: 'apparaat' });
@@ -260,7 +265,10 @@ module.exports = function spel(app, ctx) {
       let oudChar = {};
       if (rij[0]) { try { oudChar = (JSON.parse(rij[0].stand).profiel || {}).char || {}; } catch (e) { oudChar = {}; } }
       const oudLeeg = !oudChar || typeof oudChar !== 'object' || Object.keys(oudChar).length === 0;
-      if (oudLeeg ? !charLeeg : (charLeeg || ch.naam !== oudChar.naam || ch.achtergrond !== oudChar.achtergrond)) {
+      // Het personage zet alleen de server (maker, Wie ben jij, kapper, kliniek, tatoeëerder, achtergrond): die rekenen af
+      // wat na de eerste 24 uur geld kost. Hier blijft het dus precies wat er staat (misbruikronde 12 dec: via bewaren kon
+      // je anders gratis naar de kapper).
+      if (oudLeeg ? !charLeeg : (charLeeg || stabiel(ch) !== stabiel(oudChar))) {
         return { persoon: true };
       }
       if (!rij[0]) {

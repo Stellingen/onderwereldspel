@@ -95,11 +95,13 @@
     },
 
     stad: {
-      titel: 'De Pixelstad in',
+      titel: 'Naar de Pixelstad',
+      titelDicht: 'De Pixelstad',
       zin: 'Loop zelf door de stad en doe je klussen op straat.',
       dicht: datum => (datum ? `De stad is in aanbouw en opent op ${datum}.` : 'De stad is in aanbouw.'),
       chip: 'VIP',
-      chipVh: ', voor leden'
+      chipVh: ', voor leden',
+      chipDicht: 'In aanbouw'
     }
   };
 });

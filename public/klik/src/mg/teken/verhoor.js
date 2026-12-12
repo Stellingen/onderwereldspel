@@ -18,6 +18,18 @@
   const L = w.OW.mg.verhoor;
 
   const B = 360, H = 640, KOP = 64;
+
+  // Lagen plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper). ls = apparaatpixels per spel-eenheid van de laag.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een hele laag op 1 : 1 (de laag is round(640 × ls) hoog; naar 640 eenheden rekken zou elk beeld herbemonsteren)
+  function heel(g, laag) {
+    const ls = laag.width / B;
+    g.drawImage(laag, 0, 0, laag.width, laag.height, 0, 0, B, laag.height / ls);
+  }
   const SC = { y: KOP, h: 236 };
   const KAART = { x: 14, y: 308, b: 332, h: 82 };
   const VRAAG = { y: 398 };
@@ -159,7 +171,7 @@
     const l = st.laatste;
     const terug = l && l.soort !== 'wacht' && st.fase !== 'vraag' ? l : null;
     const ls = tk.laag('kamer').width / B;
-    g.drawImage(tk.laag('kamer'), 0, 0, B, H);
+    heel(g, tk.laag('kamer'));
     g.save(); g.beginPath(); g.rect(0, SC.y, B, SC.h); g.clip();
     const stemming = terug ? (terug.soort === 'raak' ? 'boos' : 'blij') : 'rustig';
     const bm = gezichten && (gezichten[stemming] || gezichten.rustig);
@@ -169,9 +181,9 @@
       g.drawImage(bm, Math.round(HIJ.x - wb / 2), Math.round(HIJ.onder - hb + 4), wb, hb);
     }
     if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ.x, JIJ.y, JIJ.h);
-    g.drawImage(tk.laag('tafel'), 0, (SC.y + SC.h - 44) * ls, B * ls, 45 * ls, 0, SC.y + SC.h - 44, B, 45);
+    plak(g, tk.laag('tafel'), ls, 0, SC.y + SC.h - 44, B, 45, 0, SC.y + SC.h - 44);
     g.restore();
-    g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
+    plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
     pips(g, st);
     const v = st.fase === 'vraag' ? st.vraag : terug ? terug.vraag : null;
     kaart(g, st, st.fase === 'vraag' && v ? v.deel : null);

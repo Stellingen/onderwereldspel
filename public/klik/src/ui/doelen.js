@@ -361,6 +361,13 @@
     const lijst = (g.actief || []).concat(g.straks || []);
     return ['g', st.versie.g, lijst.map(x => (x.start <= nu ? 'a' : 's') + (x.eind > nu ? 1 : 0)).join('')];
   }
+  // de tekst van een gebeurtenis begint soms met de naam ("Rustdag: training 25% goedkoper."); die staat er al boven
+  function zonderNaam(x) {
+    const t = String(x.tekst || ''), n = String(x.naam || '');
+    if (!n || !t.startsWith(n + ':')) return t;
+    const rest = t.slice(n.length + 1).trim();
+    return rest.charAt(0).toUpperCase() + rest.slice(1);
+  }
   function gebeurtHtml() {
     const g = st.g, t = TX().gebeurt;
     if (!g) return st.fout.g ? foutHtml() : laadHtml();
@@ -370,7 +377,7 @@
     if (!lijst.length) return h`<p class="doel-leeg">${t.leeg}</p>`;
     const rij = (x, bezig) => h`<li class="gebeurt ${bezig ? 'is-bezig' : ''}" data-k="${x.ref}">
       <span class="rij__icoon ${bezig ? 'rij__icoon--gezocht' : ''}">${ico(GEBEURT_ICO[x.soort] || 'krant')}</span>
-      <div class="krimp"><b class="doel__titel">${x.naam}</b><span class="gebeurt__tekst">${x.tekst}</span></div>
+      <div class="krimp"><b class="doel__titel">${x.naam}</b><span class="gebeurt__tekst">${zonderNaam(x)}</span></div>
       <span class="gebeurt__tijd">${bezig ? t.nog : t.begint}<b class="getal">${OW.tot(bezig ? x.eind : x.start)}</b></span>
     </li>`;
     return h`${nuBezig.length ? h`<h3 class="doel-sub">${t.nu}</h3><ul class="gebeurten" role="list">${nuBezig.map(x => rij(x, true))}</ul>` : ''}

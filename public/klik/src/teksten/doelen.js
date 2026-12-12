@@ -33,7 +33,7 @@
       sub: 'Drie per dag, voor iedereen gelijk.',
       vakken: { 1: 'Klussen', 2: 'Jouw focus', 3: 'Afwisseling' },
       eerder: 'Nog open van eerdere dagen',
-      telt: 'telt nog mee',
+      telt: 'Telt nog',
       ander: (v, n) => `Of de andere weg: ${v} van ${n}`,
       ophalen: 'Ophalen',
       opgehaald: 'Opgehaald',

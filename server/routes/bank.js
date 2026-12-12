@@ -30,7 +30,7 @@ const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const lid = require('../lib/lid');
 const VELDEN = require('../lib/velden');
-const { SpelFout, rijen } = require('../lib/boek');
+const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
 
@@ -78,6 +78,55 @@ async function rekening(c, id, nu) {
 async function bewaarRekening(c, id, rk, nu) {
   await rijen(c, 'UPDATE bank_rekening SET spaar = ?, spaar_laagste = ?, spaar_dag = ?, kluis_niveau = ?, bijgewerkt_op = ? WHERE account_id = ?',
     [rk.spaar, rk.laagste, new Date(rk.dag), rk.kluis, new Date(nu), id]);
+}
+
+// Hooguit `bedrag` innen van de rekeningen in `van` (volgorde telt): zwart, kluis en bank via het grootboek, spaar via de
+// spaarrekening (eerst naar de bank, dan eraf; zo staat elke cent in het grootboek). Geeft wat geïnd is.
+async function innen(o, rk, bedrag, van, soort, ref, detail) {
+  let geind = 0;
+  for (const m of van) {
+    const nodig = bedrag - geind;
+    if (nodig <= 0) break;
+    if (m === 'spaar') {
+      const x = Math.min(nodig, rk.spaar);
+      if (x <= 0) continue;
+      rk.spaar -= x;
+      rk.laagste = Math.min(rk.laagste, rk.spaar);
+      await bewaarRekening(o.c, o.accountId, rk, o.nu);
+      await o.boek('bank', x, 'haal', { detail: { van: 'spaar', voor: ref } });
+      await o.boek('bank', -x, soort, { ref, detail: Object.assign({ van: 'spaar' }, detail) });
+      geind += x;
+      continue;
+    }
+    const x = Math.min(nodig, o.tegoed[m]);
+    if (x <= 0) continue;
+    o.tegoed[m] = (await o.boek(m, -x, soort, { ref, detail })).saldo;
+    geind += x;
+  }
+  return geind;
+}
+
+// Onderpand verkopen tot `nodig` gedekt is: zaken en panden, de grootste eerst, tegen `deel` van wat ze bij verkoop opbrengen
+// (zaak: 60% van de inleg; pand: de waarde nu). De kas gaat eerst naar de bank, zoals bij gewoon verkopen.
+async function verkoopOnderpand(o, nodig, deel, ref) {
+  const bezit = require('./bezit');
+  const ZAKEN = require('../../gedeeld/data/zaken');
+  const belasting = require('../lib/belasting');
+  const rij = await rijen(o.c, "SELECT * FROM bezit WHERE account_id = ? AND soort IN ('zaak', 'pand') ORDER BY inleg DESC, id FOR UPDATE", [o.accountId]);
+  const verkocht = [];
+  let opbrengst = 0;
+  for (const r of rij) {
+    if (opbrengst >= nodig) break;
+    if (r.soort === 'zaak') { if (ZAKEN.zaak(r.ref)) await bezit.haalZaak(o, r); } else await bezit.haalPand(o, r);
+    const waarde = r.soort === 'zaak' ? ZAKEN.verkoop(getal(r.inleg)) : (await belasting.waarden(o.c, [r], o.nu))[0];
+    const x = Math.floor(waarde * deel);
+    if (x > 0) await o.boek('bank', x, r.soort === 'zaak' ? 'zaak_verkoop' : 'pand_verkoop', { ref, detail: { onderpand: true, soort: r.soort, ref: r.ref, waarde } });
+    await rijen(o.c, 'DELETE FROM bezit WHERE id = ?', [r.id]);
+    verkocht.push({ soort: r.soort, ref: r.ref, opbrengst: x });
+    opbrengst += x;
+  }
+  if (verkocht.length) o.tegoed = await tegoed.slot(o.c, o.accountId, o.nu);
+  return { verkocht, opbrengst };
 }
 
 /*
@@ -138,27 +187,48 @@ async function bijwerken(o, tier) {
     const L = BANK.LENING[l.soort];
     const start = ms(l.start_op), eind = ms(l.eind_op);
     let open = Number(l.open_bedrag), gerekend = Number(l.gerekend);
+    if (l.soort === 'woeker' && l.status === 'achterstand') {
+      // de knokploeg kwam al; wat toen niet te halen was, halen ze bij elk volgend bezoek (zonder rente, zonder klappen)
+      const geind = await innen(o, rk, open, ['zwart', 'kluis', 'bank', 'spaar'], 'woeker_aflos', 'lening:' + l.id, { knokploeg: true, rest: true });
+      open -= geind;
+      await rijen(o.c, 'UPDATE lening SET open_bedrag = ?, afgerond_op = ? WHERE id = ?', [open, open === 0 ? new Date(nu) : null, l.id]);
+      if (geind > 0) gebeurd.push({ wat: 'knokploeg', id: Number(l.id), schuld: open + geind, geind, gezondheid: 0 });
+      continue;
+    }
     const tot = l.soort === 'woeker' ? Math.min(L.dagen, Math.max(1, Math.ceil((nu - start) / DAG))) : Math.max(1, Math.ceil((nu - start) / DAG));
     for (let p = gerekend + 1; p <= tot; p++) open = Math.ceil(open * (1 + L.rente + (p > L.dagen ? (L.laat || 0) : 0)));
     gerekend = Math.max(gerekend, tot);
     let status = l.status;
-    if (l.soort === 'bank' && nu >= eind + L.verkoopNaDagen * DAG && status === 'open') {
-      // TODO M2-03: onderpand verkopen tegen 80% (server/routes/bezit.js); tot dan blijft de schuld staan als achterstand
+    if (l.soort === 'bank' && nu >= eind + L.verkoopNaDagen * DAG) {
+      // te laat: de bank haalt het van je rekeningen en verkoopt daarna je onderpand (zaken en panden) tegen 80%
+      // (01 §9.2). Wat dan nog openstaat, blijft staan en loopt op; bij elk bezoek haalt de bank weer wat er is.
+      if (status === 'open') gebeurd.push({ wat: 'achterstand', id: Number(l.id), open });
       status = 'achterstand';
-      gebeurd.push({ wat: 'achterstand', id: Number(l.id), open });
+      let geind = await innen(o, rk, open, ['bank', 'spaar'], L.uit, 'lening:' + l.id, { achterstand: true });
+      open -= geind;
+      if (open > 0) {
+        const v = await verkoopOnderpand(o, open, L.verkoopTegen, 'lening:' + l.id);
+        if (v.verkocht.length) gebeurd.push({ wat: 'onderpand', id: Number(l.id), verkocht: v.verkocht, opbrengst: v.opbrengst });
+        const x = await innen(o, rk, open, ['bank', 'spaar'], L.uit, 'lening:' + l.id, { achterstand: true, onderpand: true });
+        open -= x; geind += x;
+      }
+      if (geind > 0) gebeurd.push({ wat: 'geind', id: Number(l.id), geind, open });
+      await rijen(o.c, 'UPDATE lening SET open_bedrag = ?, gerekend = ?, status = ?, afgerond_op = ? WHERE id = ?',
+        [open, gerekend, open === 0 ? 'afgelost' : status, open === 0 ? new Date(nu) : null, l.id]);
+      continue;
     }
     if (l.soort === 'woeker' && nu >= eind) {
-      // knokploeg: −40 gezondheid, schuld × 1,5 van zwart en kluis gehaald, 7 dagen geen woekeraar (vanaf eind_op)
+      // knokploeg: −40 gezondheid, schuld × 1,5 van zwart en kluis gehaald, en wat daar niet ligt van de bank en de
+      // spaarrekening. Wat dan nog openstaat, blijft staan (misbruikronde 12 dec: eerst werd de rest kwijtgescholden, zodat
+      // lenen, het geld wegzetten en de klappen nemen elke twee weken 3 × I(r) opleverde).
       const schuld = Math.ceil(open * L.knokFactor);
-      const uitZak = Math.min(schuld, o.tegoed.zwart);
-      const uitKluis = Math.min(schuld - uitZak, o.tegoed.kluis);
-      if (uitZak > 0) { await o.boek('zwart', -uitZak, 'woeker_aflos', { ref: 'lening:' + l.id, detail: { knokploeg: true } }); o.tegoed.zwart -= uitZak; }
-      if (uitKluis > 0) { await o.boek('kluis', -uitKluis, 'woeker_aflos', { ref: 'lening:' + l.id, detail: { knokploeg: true } }); o.tegoed.kluis -= uitKluis; }
+      const geind = await innen(o, rk, schuld, ['zwart', 'kluis', 'bank', 'spaar'], 'woeker_aflos', 'lening:' + l.id, { knokploeg: true });
       const st = await bron.laad(o.c, id, nu);
       await bron.schade(o, st, L.knokHp);
       await bron.bewaar(o.c, id, st, nu);
-      await rijen(o.c, "UPDATE lening SET open_bedrag = 0, gerekend = ?, status = 'achterstand', afgerond_op = ? WHERE id = ?", [gerekend, new Date(eind), l.id]);
-      gebeurd.push({ wat: 'knokploeg', id: Number(l.id), schuld, geind: uitZak + uitKluis, gezondheid: -L.knokHp });
+      await rijen(o.c, "UPDATE lening SET open_bedrag = ?, gerekend = ?, status = 'achterstand', afgerond_op = ? WHERE id = ?",
+        [schuld - geind, gerekend, schuld - geind === 0 ? new Date(eind) : null, l.id]);
+      gebeurd.push({ wat: 'knokploeg', id: Number(l.id), schuld, geind, gezondheid: -L.knokHp });
       continue;
     }
     await rijen(o.c, 'UPDATE lening SET open_bedrag = ?, gerekend = ?, status = ? WHERE id = ?', [open, gerekend, status, l.id]);
@@ -340,7 +410,8 @@ async function aflossen(o, b) {
   o.tegoed[L.munt] -= x;
   const rest = open - x;
   await rijen(o.c, 'UPDATE lening SET open_bedrag = ?, status = ?, afgerond_op = ? WHERE id = ?',
-    [rest, rest === 0 ? 'afgelost' : r[0].status, rest === 0 ? new Date(o.nu) : null, r[0].id]);
+    // een woekerschuld na de knokploeg blijft 'achterstand', ook als hij af is: de 7 dagen zonder woekeraar blijven staan
+    [rest, rest === 0 && !(b.soort === 'woeker' && r[0].status === 'achterstand') ? 'afgelost' : r[0].status, rest === 0 ? new Date(o.nu) : null, r[0].id]);
   return { afgelost: { id: Number(r[0].id), bedrag: x, open: rest } };
 }
 

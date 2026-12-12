@@ -21,6 +21,18 @@
   const BW = w.OW.mg.bajeswerk;
 
   const B = 360, H = 640, KOP = 64, VLOER = 470;
+
+  // Lagen plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper). ls = apparaatpixels per spel-eenheid van de laag.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een hele laag op 1 : 1 (de laag is round(640 × ls) hoog; naar 640 eenheden rekken zou elk beeld herbemonsteren)
+  function heel(g, laag) {
+    const ls = laag.width / B;
+    g.drawImage(laag, 0, 0, laag.width, laag.height, 0, 0, B, laag.height / ls);
+  }
   const SLAG = '#0A0F13';
   const STAAL = { l: '#B8C2C8', b: '#8C98A2', s: '#69747E', d: '#434D56' };
   const TEGEL = '#3A4448';
@@ -96,16 +108,16 @@
   }
   function plakKop(g, tk) {
     const ls = tk.laag('kop').width / B;
-    g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
+    plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
   }
   function plakOnder(g, tk) {
     const ls = tk.laag('kop').width / B;
-    g.drawImage(tk.laag('kop'), 0, (VLOER + 41) * ls, B * ls, (H - VLOER - 41) * ls, 0, VLOER + 41, B, H - VLOER - 41);
+    plak(g, tk.laag('kop'), ls, 0, VLOER + 41, B, H - VLOER - 41, 0, VLOER + 41);
   }
   function strook(g, tk, x, y, b, h) {
     const ls = tk.laag('toneel').width / B;
     g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip();
-    g.drawImage(tk.laag('toneel'), x * ls, y * ls, b * ls, h * ls, x, y, b, h);
+    plak(g, tk.laag('toneel'), ls, x - 1, y - 1, b + 2, h + 2, x - 1, y - 1);   // een eenheid ruimer: de rand van de clip blijft schoon
   }
   function tijdbalk(g, x, y, b, rest) {
     g.fillStyle = K.bgDiep; g.fillRect(x - 2, y - 2, b + 4, 10);
@@ -179,7 +191,7 @@
     rijen: ['zij', 'staan'],
     voorbereid(tk) { tk.laag('toneel', wasToneel); },
     scene(g, tk, st, t) {
-      g.drawImage(tk.laag('toneel'), 0, 0, B, H);
+      heel(g, tk.laag('toneel'));
       plakOnder(g, tk);
       this.beweeg(g, tk, st, t);
       const l = st.laatste, uit = l && l.soort !== 'wacht' && st.fase !== 'vraag' ? l : null;
@@ -246,7 +258,7 @@
     rijen: ['zij', 'staan'],
     voorbereid(tk) { tk.laag('toneel', keukToneel); tk.laag('voor', keukVoor); },
     scene(g, tk, st, t) {
-      g.drawImage(tk.laag('toneel'), 0, 0, B, H);
+      heel(g, tk.laag('toneel'));
       plakOnder(g, tk);
       this.beweeg(g, tk, st, t);
       plakKop(g, tk); pips(g, st);
@@ -274,7 +286,7 @@
       g.fillStyle = STAAL.b; g.beginPath(); g.ellipse(KEUK.lepel - 3, ly + 1, 20, 9, 0, 0, Math.PI); g.fill();
       g.fillStyle = STAAL.l; g.fillRect(KEUK.lepel - 27, ly - 1, 54, 3);
       if (st.fase === 'ronde') { g.fillStyle = SCHEP[st.gerecht] || '#A88A3A'; g.beginPath(); g.ellipse(KEUK.lepel, ly + 2, 18, 5, 0, 0, Math.PI * 2); g.fill(); }
-      g.drawImage(tk.laag('voor'), 0, 0, B, H);
+      heel(g, tk.laag('voor'));
       if (alleen) g.restore();
     },
     beweegt(st, t) { const l = st.laatste; return st.fase === 'ronde' || (l && l.soort !== 'wacht' && t - l.t < 1200); }
@@ -314,7 +326,7 @@
     rijen: ['zij', 'staan'],
     voorbereid(tk) { tk.laag('toneel', werkToneel); },
     scene(g, tk, st, t) {
-      g.drawImage(tk.laag('toneel'), 0, 0, B, H);
+      heel(g, tk.laag('toneel'));
       plakOnder(g, tk);
       this.beweeg(g, tk, st, t);
       plakKop(g, tk); pips(g, st);
@@ -386,7 +398,7 @@
     rijen: ['zij', 'staan'],
     voorbereid(tk) { tk.laag('toneel', bibToneel); },
     scene(g, tk, st, t) {
-      g.drawImage(tk.laag('toneel'), 0, 0, B, H);
+      heel(g, tk.laag('toneel'));
       plakOnder(g, tk);
       if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', BIB.jij.x, VLOER, BIB.jij.h);
       const boeken = tk.spel.boeken, n = boeken.length;

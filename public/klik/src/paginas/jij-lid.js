@@ -98,7 +98,14 @@
   }
 
   // ---------------------------------------------------------------- wat je krijgt, per maat (alle getallen uit LID)
-  const GROEPEN = ['tempo', 'gemak', 'plekken', 'grenzen', 'stad'];
+  // de Pixelstad ligt stil tot LID.STAD_OPENT (besluit eigenaar 12 dec): tot dan verkoopt de kaart hem niet, er staat
+  // alleen onder dat hij later opent voor leden
+  const stadOpen = () => { const t = +L().STAD_OPENT; return !t || OW.nu() >= t; };
+  const groepenNu = () => (stadOpen() ? ['tempo', 'gemak', 'plekken', 'grenzen', 'stad'] : ['tempo', 'gemak', 'plekken', 'grenzen']);
+  function stadDatum() {
+    const d = OW.tijd.delen(+L().STAD_OPENT);
+    return d.d + ' ' + TX().maanden[d.m - 1];
+  }
   function regels(t) {
     const R = L(), K = TX().kaart;
     const b = R.xpBoost[t];
@@ -138,7 +145,7 @@
     const naam = R.naam[t], s = stand();
     // op de telefoon staan de regels van VIP en Gratis achter een uitklapper; High roller staat open bovenaan
     const dicht = !breed() && t !== 'hr';
-    const groepen = GROEPEN.map(g => h`<div class="maat__groep">
+    const groepen = groepenNu().map(g => h`<div class="maat__groep">
         <h4>${K.groep[g]}</h4>
         <ul role="list">${r[g].map((x, i) => {
           const meer = vorige && vorige[g][i] !== x;
@@ -151,7 +158,7 @@
         <h3 class="maat__naam" id="mk-${t}-t">${naam}<span class="vh"> (${MAAT[t]})</span></h3>
         ${prijsHtml(t)}
         ${t === 'hr' ? h`<p class="maat__verschil">${K.verschil(euro(R.prijs.verschilMaand))}</p>` : ''}
-        <p class="maat__zin">${K.zin[t]}</p>
+        <p class="maat__zin">${stadOpen() ? K.zin[t] : K.zinNu[t]}</p>
         <div class="maat__actie">${actieHtml(t)}</div>
       </div>
       ${dicht ? h`<details class="maat__meer"><summary>${K.wat(naam)}${ico('pijl-neer', 'ico ico--s maat__meer-pijl')}</summary>
@@ -161,10 +168,14 @@
 
   function strookHtml() {
     const R = L(), K = TX().kaart;
-    return h`<nav class="menukaart__strook" aria-label="${K.strook}">${['hr', 'vip', 'gratis'].map(t => h`
-      <a class="strook strook--${t}" href="#mk-${t}" data-actie="lid-naar" data-arg="${t}">
-        ${beker(t, 's')}<span class="strook__letter">${MAAT[t]}</span><span class="strook__naam">${R.naam[t]}</span>
-        <span class="strook__prijs">${t === 'gratis' ? euro(0) : euro(R.prijs[t].maand)}</span></a>`)}</nav>`;
+    // de prijslijst van de kaart: per maat een regel met de beker, de naam, een stippellijn en de prijs per maand
+    const nu = stand().tier;
+    return h`<nav class="menukaart__strook" aria-label="${K.strook}">${['gratis', 'vip', 'hr'].map(t => h`
+      <a class="strook strook--${t}${t === nu ? ' is-nu' : ''}" href="#mk-${t}" data-actie="lid-naar" data-arg="${t}"${t === nu ? OW.ruw(' aria-current="true"') : ''}>
+        <span class="strook__beker">${beker(t, 's')}</span>
+        <span class="strook__wat"><span class="strook__regel"><span class="strook__letter">${MAAT[t]}</span><span class="strook__naam">${R.naam[t]}</span>${t === nu ? h`<span class="chip chip--klein chip--messing strook__nu">${K.jij}</span>` : ''}</span>
+          <span class="strook__zin">${stadOpen() ? K.zin[t] : K.zinNu[t]}</span></span>
+        <span class="strook__prijs"><b>${t === 'gratis' ? euro(0) : euro(R.prijs[t].maand)}</b><small>${K.perMaand}</small></span></a>`)}</nav>`;
   }
 
   function kaartHtml() {
@@ -178,7 +189,8 @@
         <p>${K.sub}</p>
       </header>
       ${strookHtml()}
-      <div class="menukaart__maten">${TIERS.map(maatHtml)}</div>
+      <div class="menukaart__maten" style="--rijen:${groepenNu().length + 1}">${TIERS.map(maatHtml)}</div>
+      ${stadOpen() ? '' : h`<p class="menukaart__later">${ico('stad', 'ico ico--s')}<span>${K.stadLater(stadDatum())}</span></p>`}
       ${betalenUit ? h`<footer class="menukaart__voet" role="note">
         <div class="menukaart__melding">${ico('info')}<div><p><b>${B.kop}.</b> ${B.tekst}</p></div></div>
         ${d ? h`<button type="button" class="knop knop--klein menukaart__mail" aria-pressed="${mail ? 'true' : 'false'}" data-actie="lid-mail" data-arg="${mail ? 'uit' : 'aan'}">${ico(mail ? 'vink' : 'envelop', 'ico ico--s')}${mail ? B.mailAan : B.mail}</button>` : ''}
@@ -191,7 +203,7 @@
     const t0 = TX(), S = t0.stand, P = t0.proef, R = L(), s = stand(), p = proef();
     const regelsProef = [];
     if (p && s.tier === 'gratis') {
-      if (p.kan) regelsProef.push(h`<p><b>${P.kop}.</b> ${P.tekst(p.dagen)}</p>`);
+      if (p.kan) regelsProef.push(h`<p><b>${P.kop}.</b> ${stadOpen() ? P.tekst(p.dagen) : P.tekstNu(p.dagen)}</p>`);
       else if (p.gebruikt) regelsProef.push(h`<p class="kleur-2">${P.gehad}</p>`);
       else {
         const rang = OW.regels.rangen && OW.regels.rangen.RANGEN[p.vanafRang];
@@ -250,6 +262,7 @@
     const R = L(), T = TX().tabel;
     const groepen = [];
     for (const r of R.rijen) {
+      if (!stadOpen() && r.groep === 'Pixelstad') continue;
       let g = groepen[groepen.length - 1];
       if (!g || g.naam !== r.groep) groepen.push(g = { naam: r.groep, rijen: [] });
       g.rijen.push(r);
@@ -276,10 +289,10 @@
     const t = TX(), R = L(), K = t.kaart;
     const extra = { plekken: R.stadPlekken.hr - R.stadPlekken.vip, missies: R.verhaalMissies.hr - R.verhaalMissies.vip, klussen: R.stadKlussen.hr - R.stadKlussen.vip };
     return h`<div class="stapel stapel--ruim lid">
-      <header class="paginakop kopbeeld kopbeeld--lid">${OW.kopbeeld ? OW.kopbeeld.doek(67) : ''}<div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+      <header class="paginakop kopbeeld kopbeeld--lid">${OW.kopbeeld ? OW.kopbeeld.doek(67) : ''}<div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a><h1 tabindex="-1">${t.titel}</h1><p>${stadOpen() ? t.zin : t.zinNu}</p></div></header>
       <section class="kaart lid-stand" aria-label="${t.stand.kop}" data-vak="lid-stand"></section>
       <section class="menukaart" aria-labelledby="mk-t" data-vak="lid-kaart"></section>
-      <p class="lid-onder">${K.onder(extra.plekken, extra.missies, extra.klussen, euro(R.prijs.verschilMaand))}</p>
+      ${stadOpen() ? h`<p class="lid-onder">${K.onder(extra.plekken, extra.missies, extra.klussen, euro(R.prijs.verschilMaand))}</p>` : ''}
       <ul class="lid-gerust" role="list">${t.gerust.map((g, i) => h`<li>${ico(['deur', 'kans', 'munt'][i], 'ico ico--l')}<p><b>${g.kop}</b> ${g.tekst}</p></li>`)}</ul>
       <div class="lid-duo">
         <section class="kaart lid-codekaart" aria-labelledby="lid-code-t" id="code" data-vak="lid-code"></section>
@@ -303,6 +316,12 @@
   }
 
   OW.lidPagina = { st, datum };
+  // naar het codeveld vanaf een andere pagina (de router laat #code weg)
+  OW.actie('inst-code', (arg, el, e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    st.naarCode = true;
+    OW.ga('/game/jij/lid');
+  });
 
   OW.pagina('jij-lid', {
     pad: '/game/jij/lid', titel: 'Lidmaatschap',
@@ -315,6 +334,15 @@
       p.vak('lid-kaart', () => [!!TX(), st.rev, T().tier, T().tier_tot, st.mailBezig, breed()], () => (TX() ? kaartHtml() : ''));
       p.vak('lid-code', () => [!!TX(), st.code.rev], () => (TX() ? codeHtml() : ''));
 
+      // "Code verzilveren" (Profiel en instellingen) of /game/jij/lid#code: meteen naar het veld
+      if (st.naarCode || location.hash === '#code') {
+        st.naarCode = false;
+        OW.naTekenen(() => {
+          const kaart = root.querySelector('#code'), veld = root.querySelector('#lid-code');
+          if (kaart) kaart.scrollIntoView({ block: 'center' });
+          if (veld) veld.focus({ preventScroll: true });
+        });
+      }
       p.actie('lid-opnieuw', () => laad());
       p.actie('lid-naar', (t, el, e) => {
         const doel = root.querySelector('#mk-' + t);

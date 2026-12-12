@@ -17,6 +17,18 @@
   const L = w.OW.mg.oefen;
 
   const B = 360, H = 640, KOP = 64;
+
+  // Lagen plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper). ls = apparaatpixels per spel-eenheid van de laag.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een hele laag op 1 : 1 (de laag is round(640 × ls) hoog; naar 640 eenheden rekken zou elk beeld herbemonsteren)
+  function heel(g, laag) {
+    const ls = laag.width / B;
+    g.drawImage(laag, 0, 0, laag.width, laag.height, 0, 0, B, laag.height / ls);
+  }
   const VLOER = 500;
   const JIJ = { x: 112, h: 196 }, HIJ = { x: 276, h: 192 };
   const KUSSEN = { x: 212, hoog: VLOER - 142, laag: VLOER - 106, r: 19 };
@@ -151,7 +163,7 @@
     const ls = tk.laag('zaal').width / B;
     if (alleen) {
       g.save(); g.beginPath(); g.rect(VAK.x, VAK.y, VAK.b, VAK.h); g.clip();
-      g.drawImage(tk.laag('zaal'), VAK.x * ls, VAK.y * ls, VAK.b * ls, VAK.h * ls, VAK.x, VAK.y, VAK.b, VAK.h);
+      plak(g, tk.laag('zaal'), ls, VAK.x, VAK.y, VAK.b, VAK.h, VAK.x, VAK.y);
     }
     const l = st.laatste;
     const uit = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
@@ -188,10 +200,10 @@
 
   function scene(g, tk, st, t) {
     const ls = tk.laag('zaal').width / B;
-    g.drawImage(tk.laag('zaal'), 0, 0, B, H);
+    heel(g, tk.laag('zaal'));
     vak(g, tk, st, t, false);
-    g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
-    g.drawImage(tk.laag('kop'), 0, (VLOER + 41) * ls, B * ls, (H - VLOER - 41) * ls, 0, VLOER + 41, B, H - VLOER - 41);
+    plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
+    plak(g, tk.laag('kop'), ls, 0, VLOER + 41, B, H - VLOER - 41, 0, VLOER + 41);
     pips(g, st);
     // je gemiddelde tot nu toe
     const gem = st.gemiddeld;

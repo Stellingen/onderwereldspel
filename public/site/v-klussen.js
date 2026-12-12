@@ -33,10 +33,9 @@ module.exports = function klussen(h) {
   delen.push(`<div class="muur"><ul class="feiten">${feiten}</ul></div>`);
 
   const zelf = V.blokVan(p, 'je_speelt_de_klus_zelf');
-  // je speelt de klus zelf: links de tekst, rechts een echte klus uit het spel (STIJL §2)
-  const s = h.T.pagina('start').zo.onderschriften[1];
+  // je speelt de klus zelf: links de tekst, rechts het spel van een klus (bedelen is een gesprek; STIJL §2)
   delen.push(h.blok('zelf', `<div class="zo"><h2>${V.kop(h, zelf.kop)}</h2>${V.alineas(h, zelf.tekst, 'blok__tekst')}</div>` +
-    `<div class="telefoons telefoons--een">${V.telefoon(h, 'spel-klus.webp', s)}</div>`));
+    `<div class="telefoons telefoons--een">${V.telefoon(h, 'mg-talk.webp', zelf.onderschrift)}</div>`));
 
   // zes soorten: elke soort een tegel met zijn icoon
   const soorten = V.blokVan(p, 'zes_soorten');

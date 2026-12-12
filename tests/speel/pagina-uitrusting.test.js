@@ -250,3 +250,42 @@ test('outfits: bewaren en in één tik wisselen; de winkel heeft de etalage van 
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
+
+test('verkopen: binnen het kwartier in één tik, daarna eerst een vraag met het bedrag (een kwart terug)', async () => {
+  const s = await speler();
+  for (const st of ['tee', 'hemd']) assert.equal((await s.post('/api/uitrusting/koop', { stuk: st, variant: C.PER_ID[st].varianten[0].id, winkel: 'lange-markt', munt: 'bank' })).status, 200);
+  // de hemd is al lang gekocht: alleen nog een kwart terug
+  const rij = (await db.q("SELECT id, data FROM bezit WHERE account_id = ? AND soort = 'kleding' AND ref LIKE 'hemd%'", [s.id]))[0];
+  assert.ok(rij, 'hemd in bezit');
+  await db.q('UPDATE bezit SET sinds = ? WHERE id = ?', [new Date(Date.now() - 3600e3), rij.id]);
+  const d = typeof rij.data === 'string' ? JSON.parse(rij.data) : rij.data;
+  if (d && d.t) { d.t = Date.now() - 3600e3; await db.q('UPDATE bezit SET data = ? WHERE id = ?', [JSON.stringify(d), rij.id]); }
+  const { context, page, fouten } = await open(s.staat, { breed: 390 });
+  try {
+    await page.waitForSelector('.uit-stuk[data-arg^="kast|hemd|"]');
+    const hemd = await page.evaluate(() => OW.uitrusting.st.d.bezit.find(b => b.stuk === 'hemd'));
+    assert.ok(!hemd.volTot, 'de hemd krijgt geen volle prijs meer terug');
+    await page.click('.uit-stuk[data-arg^="kast|hemd|"]');
+    await page.click('[data-actie="uit-verkoop"]');
+    await page.waitForSelector('dialog.blad[open] .blad__voet');
+    const vraag = await page.evaluate(() => ({ titel: document.querySelector('dialog.blad[open] h2').textContent, uitleg: document.querySelector('dialog.blad[open] .blad__uitleg').textContent,
+      knoppen: [...document.querySelectorAll('dialog.blad[open] .blad__voet .knop')].map(k => k.textContent.trim()) }));
+    assert.equal(vraag.titel, `${C.PER_ID.hemd.naam} verkopen?`);
+    assert.match(vraag.uitleg.replace(/ /g, ' '), /^Je krijgt € [\d.,]+ terug op je bank\. Het stuk is dan weg uit je kast\.$/);
+    assert.equal(vraag.knoppen[0], 'Houden');
+    // houden: niets verkocht
+    await page.click('dialog.blad[open] .blad__voet .knop >> nth=0');
+    await page.waitForFunction(() => !document.querySelector('dialog.blad[open]'));
+    assert.ok(await page.evaluate(() => OW.uitrusting.st.d.bezit.some(b => b.stuk === 'hemd')));
+    // nu wel
+    await page.click('[data-actie="uit-verkoop"]');
+    await page.click('dialog.blad[open] .blad__voet .knop >> nth=1');
+    await page.waitForFunction(() => !OW.uitrusting.st.d.bezit.some(b => b.stuk === 'hemd'));
+    // de tee is net gekocht: één tik, geen vraag
+    await page.click('.uit-stuk[data-arg^="kast|tee|"]');
+    await page.click('[data-actie="uit-verkoop"]');
+    await page.waitForFunction(() => !OW.uitrusting.st.d.bezit.some(b => b.stuk === 'tee'));
+    assert.equal(await page.evaluate(() => !!document.querySelector('dialog.blad[open]')), false);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

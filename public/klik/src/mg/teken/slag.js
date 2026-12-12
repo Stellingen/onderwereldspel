@@ -18,6 +18,18 @@
   const L = w.OW.mg.slag;
 
   const B = 360, H = 640, KOP = 64;
+
+  // Lagen plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper). ls = apparaatpixels per spel-eenheid van de laag.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een hele laag op 1 : 1 (de laag is round(640 × ls) hoog; naar 640 eenheden rekken zou elk beeld herbemonsteren)
+  function heel(g, laag) {
+    const ls = laag.width / B;
+    g.drawImage(laag, 0, 0, laag.width, laag.height, 0, 0, B, laag.height / ls);
+  }
   const VLOER = 470;
   const LAMP = { x: 180, y: 178, r: 28 };
   const STROOK = { x: 120, y: 120, b: 120, h: 150 };     // lamp en balk: het enige wat per beeld verandert
@@ -114,13 +126,13 @@
 
   function strook(g, tk, st, t, alleen) {
     const ls = tk.laag('plein').width / B;
-    if (alleen) g.drawImage(tk.laag('plein'), STROOK.x * ls, STROOK.y * ls, STROOK.b * ls, STROOK.h * ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h);
+    if (alleen) plak(g, tk.laag('plein'), ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h, STROOK.x, STROOK.y);
     const lp = tk.spel.lamp(t);
     const kl = lp.fase === 'groen' ? '#5BE38A' : lp.fase === 'rood' ? '#E8483E' : '#3A2A28';
     // de gloed komt uit een laag (vooraf getekend), hier alleen geplakt
     if (lp.fase !== 'uit') {
       const gl = tk.laag(lp.fase === 'groen' ? 'gloedGroen' : 'gloedRood');
-      g.drawImage(gl, STROOK.x * ls, STROOK.y * ls, STROOK.b * ls, STROOK.h * ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h);
+      plak(g, gl, ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h, STROOK.x, STROOK.y);
     }
     g.fillStyle = '#111'; g.beginPath(); g.arc(LAMP.x, LAMP.y, LAMP.r + 3, 0, Math.PI * 2); g.fill();
     g.fillStyle = kl; g.beginPath(); g.arc(LAMP.x, LAMP.y, LAMP.r, 0, Math.PI * 2); g.fill();
@@ -135,8 +147,8 @@
 
   function scene(g, tk, st, t) {
     const ls = tk.laag('plein').width / B;
-    g.drawImage(tk.laag('plein'), 0, 0, B, H);
-    g.drawImage(tk.laag('families'), 0, 0, B, H);
+    heel(g, tk.laag('plein'));
+    heel(g, tk.laag('families'));
     const l = st.laatste;
     const uit = l && l.soort !== 'wacht' && st.fase !== 'rood' && st.fase !== 'groen' ? l : null;
     // de voormannen: jij links, hij rechts; de winnaar van de ronde stapt naar voren
@@ -149,7 +161,7 @@
       g.beginPath(); g.moveTo(kx - 10, VLOER - JIJ.h - 26); g.lineTo(kx + 10, VLOER - JIJ.h - 26); g.lineTo(kx, VLOER - JIJ.h - 12); g.closePath(); g.fill();
     }
     strook(g, tk, st, t, false);
-    g.drawImage(tk.laag(st.duel ? 'kopDuel' : 'kop'), 0, 0, B * ls, H * ls, 0, 0, B, H);
+    plak(g, tk.laag(st.duel ? 'kopDuel' : 'kop'), ls, 0, 0, B, H, 0, 0);
     pips(g, st);
     // stand
     tekst(g, String(st.gewonnen), 70, VLOER + 96, 34, ONS, 800, 'center', K.fKop);

@@ -255,7 +255,7 @@ test('op slot onder de rang: de reden staat erbij, op Bank en op Beurs', async (
   const { context, page, eigen } = await open(staat);
   try {
     await page.waitForSelector('[data-vak="gb-spaar"] .slotregel');
-    assert.match(await tekst(page, '[data-vak="gb-spaar"] .slotregel'), /^Vanaf Loopjongen Spaarrekening kan vanaf Loopjongen\. Je hebt nog [\d.]+ XP nodig\.$/);
+    assert.match(await tekst(page, '[data-vak="gb-spaar"] .slotregel'), /^Vanaf Loopjongen Je hebt nog [\d.]+ XP nodig\.$/);
     assert.match(await tekst(page, '[data-vak="gb-leen"] .leen--woeker .slotregel'), /Vanaf Dief/);
     assert.equal(await page.getAttribute('[data-actie="bank-stort"].knop--hoofd', 'aria-disabled'), 'true');
     await page.click('a[href="/game/geld/beurs"].tab');

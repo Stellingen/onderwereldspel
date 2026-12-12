@@ -134,7 +134,7 @@
       </div>`)}
       <section class="zijbalk__klaar" aria-labelledby="zk-t" hidden><h2 id="zk-t">Klaar voor je</h2><div data-s="klaar"></div></section>
       <div class="zijbalk__voet">
-        <a class="zijbalk__hoofd" href="/game/stad" data-nav>${ico('stad')}<span class="zijbalk__naam">Naar de stad</span><span class="chip chip--slot" data-s="stad-chip" hidden>VIP<span class="vh">, voor leden</span></span></a>
+        <a class="zijbalk__hoofd" href="/game/stad" data-nav>${ico('stad')}<span class="zijbalk__naam">Naar de stad</span><span class="chip chip--slot" data-s="stad-chip" hidden></span></a>
         <a class="zijbalk__hoofd" href="/verhaal/start">${ico('boek')}<span class="zijbalk__naam">Verhaal</span></a>
       </div>`;
   }
@@ -547,6 +547,7 @@
     OW.morph(document.getElementById('onderdelen'), onderdelenHtml().html);
     for (const el of document.querySelectorAll('[data-s]')) veld[el.getAttribute('data-s')] = el;
     stats.gebouwd++;
+    hudHoogte(hud);
 
     // nogmaals tikken op de plek waar je al bent: naar het begin en bovenaan (advies 03-ui/01 regel 4)
     const opNav = e => {
@@ -653,7 +654,22 @@
       vorigeRang = r.rang;
     });
     kijk('naam', () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || '', () => zetTekst('naam', (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || ''));
-    kijk('lid', () => w.T ? w.T.tier : 0, () => { if (veld['stad-chip']) veld['stad-chip'].hidden = !!(w.T && w.T.tier); });
+    // Naar de stad: zolang de Pixelstad dicht is (LID.STAD_OPENT) staat er de datum bij, daarna VIP voor wie geen lid is
+    const stadOpent = () => { const L = OW.regels && OW.regels.lid; return (L && L.STAD_OPENT) || 0; };
+    kijk('lid', () => [w.T ? w.T.tier : 0, nu() >= stadOpent()].join('|'), () => {
+      const el = veld['stad-chip'];
+      if (!el) return;
+      const t = stadOpent(), open = nu() >= t;
+      if (!open) {
+        const d = OW.tijd.delen(t);
+        OW.morph(el, h`${d.d} ${MAANDEN[d.m - 1].slice(0, 3)}<span class="vh">, opent ${d.d} ${MAANDEN[d.m - 1]}</span>`.html);
+        el.hidden = false;
+        OW.wekker(t);
+      } else {
+        OW.morph(el, h`VIP<span class="vh">, voor leden</span>`.html);
+        el.hidden = !!(w.T && w.T.tier);
+      }
+    });
     kijk('energie', () => { const e = energieNu(); return e ? [e.e, e.tank, e.volOm ? Math.round(e.volOm / 60000) : 0].join('|') : ''; }, () => {
       const e = energieNu();
       if (!e) return;
@@ -729,6 +745,26 @@
     kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; return c ? JSON.stringify(c) : ''; }, () => tekenPersoon(veld.pop, { beeld: 'hoofd', maat: 48 }));
     kijk('dagdeel', () => (OW.tijd && OW.dagdeel ? OW.dagdeel() : ''), () => OW.klok.dagdeel && OW.klok.dagdeel.bijwerken());
     return true;
+  }
+
+  // --hud-h op <html> is de echte hoogte van de HUD die bovenin blijft staan (telefoon met doelstrook, computer één of twee
+  // regels, 0 als hij meescrolt op een laag scherm). Plakkende kolommen en scroll-padding rekenen ermee (css/02-tokens.css
+  // heeft de waarden tot deze meting). Alleen bij een andere maat; nooit op de klok.
+  function hudHoogte(hud) {
+    if (!w.ResizeObserver) return;
+    const root = document.documentElement;
+    let laatst = '';
+    const meet = () => {
+      const plakt = getComputedStyle(hud).position === 'sticky';
+      const v = (plakt ? Math.ceil(hud.getBoundingClientRect().height) : 0) + 'px';
+      if (v !== laatst) { laatst = v; root.style.setProperty('--hud-h', v); }
+    };
+    new w.ResizeObserver(meet).observe(hud);
+    // de HUD kan van sticky naar meescrollen gaan zonder van maat te veranderen (scherm gedraaid, zoom)
+    if (w.matchMedia) {
+      const mq = w.matchMedia('(width < 1024px) and (height < 640px)');
+      if (mq.addEventListener) mq.addEventListener('change', meet);
+    }
   }
 
   function promotie(r) {

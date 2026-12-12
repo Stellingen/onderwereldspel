@@ -25,7 +25,8 @@
   const C = OW.casino;
   const { h } = OW;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
-  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon' }, o || {}));
+  // tot op de cent als het geen hele euro's zijn: la partage geeft de helft van een fiche terug (€ 1 op rood, 0 valt: € 0,50)
+  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon', centen: Math.round(c) % 100 !== 0 }, o || {}));
   const KANS = [['laag', '1 tot 18', '1-18'], ['even', 'Even', 'Even'], ['rood', 'Rood', ''], ['zwart', 'Zwart', ''], ['oneven', 'Oneven', 'Oneven'], ['hoog', '19 tot 36', '19-36']];
   const GROEPEN = [['buren', 'Buren van nul', 9], ['overkant', 'Overkant', 6], ['weesjes', 'Weesjes', 5], ['nulspel', 'Nulspel', 4]];
   const DUUR = { 1: 6500, 2: 3500, 3: 2000 };
@@ -856,11 +857,15 @@
     tekenTafel();
     tekenLaatste();
     // het wiel bakken kost op een trage telefoon tientallen ms: na het eerste beeld, en één keer per maat (bewaard)
-    const bakSleutel = () => wielMaat + '@' + brd.dpr;
+    // het laken hoort bij de sleutel: High roller heeft een eigen kleur (data-lid op de schil, kan pas na het eerste beeld komen)
+    const vilt = () => getComputedStyle(el.rl).getPropertyValue('--rl-vilt').trim();
+    const bakSleutel = () => wielMaat + '@' + brd.dpr + '@' + vilt();
+    let gebakken = null;
     function bakNu() {
       const c = BAK.get(bakSleutel());
       if (c) { schijf = c.schijf; balSprite = c.bal; const bc = brd.basis.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(c.basis, 0, 0); }
       else { bak(); const kopie = C.bord.nieuwDoek(brd.basis.width, brd.basis.height); kopie.getContext('2d').drawImage(brd.basis, 0, 0); BAK.set(bakSleutel(), { schijf, bal: balSprite, basis: kopie }); }
+      gebakken = bakSleutel();
       if (a.rust) stilTekenen();
     }
     if (BAK.has(bakSleutel())) bakNu();
@@ -891,7 +896,7 @@
       toon(r, o) { toon(r, Object.assign({}, o, { nieuw: false })); },
       toets,
       uitleg,
-      limieten() { const voor = fiche; tekenFiches(); if (fiche !== voor) kiesFiche(fiche); tekenTafel(); },
+      limieten() { const voor = fiche; tekenFiches(); if (fiche !== voor) kiesFiche(fiche); tekenTafel(); if (gebakken && gebakken !== bakSleutel()) bakNu(); },
       stop() {
         gestopt = true;
         brd.weg(); clearTimeout(sluitTimer);

@@ -81,7 +81,7 @@
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
   --raak:44px; --raak-min:32px;
   --ico-s:16px; --ico-m:20px; --ico-l:24px; --ico-xl:32px;
-  --hud-h:60px; --tabbalk-h:64px; --zijbalk-b:244px; --inhoud-max:1120px; --leesbreedte:65ch;
+  --hud-rij:60px; --hud-h:105px; --tabbalk-h:64px; --zijbalk-b:244px; --inhoud-max:1120px; --leesbreedte:65ch;
   --rand:1px;
 
   /* ---- hoeken: groter naarmate het object groter is ---- */
@@ -145,4 +145,14 @@
 }
 :root[data-beweging="weinig"]{--d-druk:1ms;--d-snel:1ms;--d-mid:1ms;--d-traag:1ms;--d-nadruk:1ms}
 @media (forced-colors:active){:root{--focus-kleur:Highlight}}
+
+/* --hud-h: hoe hoog de HUD is die bovenin blijft staan (telefoon: rij van --hud-rij plus de doelstrook; computer: twee
+   regels tot de vakken en het doel naast elkaar passen, daarna één van 68 px). Plakkende kolommen en scroll-padding
+   rekenen ermee. ui/schil.js meet de echte hoogte en zet hem op <html>; dit zijn de waarden tot die meting er is.
+   Op een laag scherm scrolt de HUD mee en is hij 0. */
+@media (width >= 1024px){:root{--hud-h:117px}}
+@media (width >= 1440px){:root{--hud-h:69px}}
+@media (width < 1024px) and (height < 640px){:root{--hud-h:0px}}
+/* de minigame-overlay gebruikt --hud-h als hoogte van zijn eigen balk (mg/mg-stijl.js): daar de rij van de HUD */
+.mg-overlay{--hud-h:var(--hud-rij)}
 }

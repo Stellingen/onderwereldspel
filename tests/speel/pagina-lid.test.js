@@ -1,6 +1,7 @@
 'use strict';
 // M2-21 in de browser: Jij › Lidmaatschap en Jij › Profiel en instellingen (ontwerp 03 §4.8 en §4.9, FEITEN §3).
-//  1. Lidmaatschap: de menukaart met S, M en L, prijzen en regels uit LID, de eerlijke melding dat kopen nog niet kan,
+//  1. Lidmaatschap: de menukaart met S, M en L (op de telefoon een prijslijst), prijzen en regels uit LID, de eerlijke melding
+//     dat kopen nog niet kan, de Pixelstad pas na STAD_OPENT op de kaart,
 //     de tabel met elke rij van LID; geen consolefout, geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag;
 //  2. de proefweek: onder Sjacheraar de eis, vanaf Sjacheraar de knop; een tik geeft 7 dagen High roller (server);
 //  3. codes: leeg, onbekend (melding van de server onder het veld) en een geldige actiecode voor VIP;
@@ -80,6 +81,9 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
         rijen: document.querySelectorAll('.lid-tabel tbody tr:not(.lt-groep)').length,
         gelijk: document.querySelectorAll('.lid-gelijk__lijst li').length,
         strook: getComputedStyle(document.querySelector('.menukaart__strook')).display,
+        lijst: [...document.querySelectorAll('.strook')].map(x => [x.querySelector('.strook__letter'), x.querySelector('.strook__naam'), x.querySelector('.strook__prijs b'), x.querySelector('.strook__prijs small')].map(y => y.textContent.replace(/\u00a0/g, ' ')).join(' ')),
+        lijstNu: (document.querySelector('.strook.is-nu .strook__naam') || {}).textContent,
+        later: (document.querySelector('.menukaart__later') || {}).textContent,
         // de trap zit in de kop van elke maat (subgrid: de maten zelf beginnen op dezelfde hoogte)
         eerste: [...document.querySelectorAll('.maat')].map(m => [m, (m.querySelector('.maat__kop') || m).getBoundingClientRect()]).sort(([, a], [, b]) => a.top - b.top || a.left - b.left)[0][0].id,
         scroll: [document.documentElement.scrollWidth, innerWidth],
@@ -95,8 +99,20 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       assert.ok(uit.vip.includes(`${LID.energiePerUur.vip} energie per uur, tank van ${LID.basistank.vip}`), uit.vip.join('|'));
       assert.ok(uit.hr.includes(`${LID.energiePerUur.hr} energie per uur, tank van ${LID.basistank.hr}`));
       assert.ok(uit.vip.includes('Wachttijden 20% korter') && uit.hr.includes('Wachttijden 35% korter'));
-      assert.ok(uit.hr.includes(`${LID.stadPlekken.hr} plekken met een deur, plus ${LID.stadAchterkamers.hr} achterkamers`));
-      assert.ok(uit.hr.includes(`${LID.stadKlussen.hr} klussen, waarvan ${LID.stadKlussen.hr - LID.stadKlussen.vip} Kroonklussen, ${LID.verhaalMissies.hr} missies`));
+      // de Pixelstad ligt stil tot LID.STAD_OPENT (besluit 12 dec): de kaart verkoopt hem niet, er staat alleen dat hij opent
+      const stadDicht = Date.now() < LID.STAD_OPENT;
+      if (stadDicht) {
+        assert.ok(!uit.hr.some(x => /plekken met een deur|Kroonklussen|helikopter/.test(x)), 'geen stadsregels op de kaart: ' + uit.hr.join('|'));
+        assert.match(uit.later, /^De Pixelstad opent op 25 december\. Leden krijgen daar dan meer\.$/);
+        assert.ok(!/speel je de Pixelstad|rijke kant van de stad|ook de Pixelstad/.test(uit.tekst), 'niets belooft de stad als nu beschikbaar');
+      } else {
+        assert.ok(uit.hr.includes(`${LID.stadPlekken.hr} plekken met een deur, plus ${LID.stadAchterkamers.hr} achterkamers`));
+      }
+      // de prijslijst op de telefoon: S, M en L met naam en prijs per maand, zoals een menukaart
+      if (breed < 1024) {
+        assert.deepEqual(uit.lijst, ['S Gratis € 0 per maand', 'M VIP € 5,99 per maand', 'L High roller € 7,99 per maand']);
+        assert.equal(uit.lijstNu, 'Gratis', 'je eigen maat is gemarkeerd');
+      }
       assert.ok(uit.hr.includes('Inzet en uitbetaling in het casino 50% hoger'));
       assert.match(uit.nu, /^Dit heb je nu$/);
       assert.match(uit.voet, /Kopen kan nog niet/);
@@ -104,7 +120,7 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       // nergens kans of buit te koop: de woorden komen alleen voor in "gelijk" en de geruststelling
       assert.ok(!/meer kans|meer buit|betere kans/i.test(uit.tekst));
       assert.ok(!/[–—]/.test(uit.tekst), 'geen gedachtestreepjes');
-      assert.equal(uit.rijen, LID.rijen.length + 1, 'elke rij van LID plus de prijs');
+      assert.equal(uit.rijen, LID.rijen.filter(r => !stadDicht || r.groep !== 'Pixelstad').length + 1, 'elke rij van LID plus de prijs (zonder de stad zolang die dicht is)');
       assert.equal(uit.gelijk, LID.gelijk.length);
       assert.equal(uit.strook, breed < 1024 ? 'grid' : 'none');
       if (breed < 1024) assert.equal(uit.eerste, 'mk-hr', 'op de telefoon High roller eerst');

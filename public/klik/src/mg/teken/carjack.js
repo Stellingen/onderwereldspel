@@ -218,6 +218,12 @@
   }
 
   // ---------------------------------------------------------------- per beeld
+  // Plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper).
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
   function pips(g, st) {
     const n = st.rondes, r = 6, tussen = Math.min(20, 140 / Math.max(1, n - 1)), x0 = Math.round(B / 2 - (n - 1) * tussen / 2), y = 24;
     for (let i = 0; i < n; i++) {
@@ -227,8 +233,54 @@
       g.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
   }
+  // Tekst per beeld kost vormgeving (shaping) op de hoofddraad. De vaste teksten van een spel staan daarom één keer in een
+  // laag (atlas, in voorbereid); per beeld wordt alleen geplakt. Een tekst die er niet in staat, wordt gewoon getekend.
+  let atlas = null, atlasLaag = null, atlasLs = 1;
+  const sleutelVan = (t, kleur, maat, kop) => `${t}|${kleur}|${maat}|${kop ? 1 : 0}`;
+  function maakAtlas(tk, lijst) {
+    atlas = null; atlasLaag = null;
+    // nog niet geladen letters zouden voor altijd in de laag staan: dan liever per beeld tekenen
+    try { if (w.document.fonts && (!w.document.fonts.check(`700 20px ${K.fKop}`) || !w.document.fonts.check(`500 14px ${K.fTekst}`))) return; } catch (e) { return; }
+    atlas = new Map();
+    atlasLaag = tk.laag('teksten', g => {
+      let x = 0, y = 0, rij = 0;
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      for (const [t, kleur, maat, kop] of lijst) {
+        const k = sleutelVan(t, kleur, maat, kop);
+        if (atlas.has(k)) continue;
+        g.font = `${kop ? 700 : 500} ${maat}px ${kop ? K.fKop : K.fTekst}`;
+        const tb = g.measureText(t).width, b = Math.ceil(tb) + 6, h = Math.ceil(maat * 1.5) + 4;
+        if (x + b > B) { x = 0; y += rij; rij = 0; }
+        g.fillStyle = kleur; g.fillText(t, x + 3, y + h / 2);
+        atlas.set(k, { x, y, b, h, tb });
+        x += b; rij = Math.max(rij, h);
+      }
+    });
+    atlasLs = atlasLaag ? atlasLaag.width / B : 1;
+  }
   function tekst(g, t, x, y, kleur, maat, kop) {
+    const c = atlas && atlasLaag ? atlas.get(sleutelVan(t, kleur, maat, kop)) : null;
+    if (c) { plak(g, atlasLaag, atlasLs, c.x, c.y, c.b, c.h, x - c.tb / 2 - 3, y - c.h / 2); return; }
     g.fillStyle = kleur; g.font = `${kop ? 700 : 500} ${maat}px ${kop ? K.fKop : K.fTekst}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y);
+  }
+  // alle teksten die een variant per beeld kan tonen (zelfde argumenten als tekst())
+  function vasteTeksten(v) {
+    const L = [['✓', K.geld, 30, true], ['✕', K.gezocht, 30, true]];
+    if (v === 'licht' || v === 'garage' || v === 'tik') {
+      L.push([v === 'licht' ? 'Druk als de streep in het groen staat' : v === 'tik' ? 'Druk als je in het groen bent' : 'Druk als de naald in het groen staat', K.tekst2, 14, false],
+        ['Spatie, Enter of tik', K.tekst2, 12, false], ['Nu!', K.bgDiep, 20, true]);
+    } else if (v === 'tank') {
+      L.push(['Goed zo. Volgende stap.', K.tekst2, 14, false], ['Hij kijkt. Wacht tot hij zich omdraait.', K.tekst2, 14, false], ['Sluip nu!', K.bgDiep, 20, true]);
+    } else if (v === 'bezorger') {
+      for (let i = 0; i < 3; i++) {
+        L.push([String(i + 1), K.bgDiep, 26, true], [String(i + 1), K.messingLicht, 26, true], [STAPPEN[i], K.bgDiep, 15, true], [STAPPEN[i], K.tekst, 15, true]);
+      }
+      L.push(['Tik wat oplicht', K.tekst, 15, true], ['Wacht tot er iets oplicht', K.tekst2, 15, false]);
+    } else if (v === 'oprit') {
+      L.push(['Sleutel', '#3FE395', 11, true], ['Kies de golf die gelijk is: 1, 2, 3 of tik', K.tekst2, 12, false]);
+      for (let i = 0; i < 3; i++) L.push([String(i + 1), K.tekst2, 13, true]);
+    }
+    return L;
   }
   function knopPil(g, x, y, b, h, tekst_, kleur, op) {
     g.fillStyle = 'rgba(0,0,0,0.45)'; pil(g, x + 2, y + 3, b, h, h / 2); g.fill();
@@ -402,6 +454,7 @@
         K = MG.kleuren();
         tk.laag('toneel', g => { TONEEL[v](g); MG.decor.vignet(g, B, PANEEL.y, 0.45); });   // vignet onder de mensen
         tk.laag('paneel', g => paneel(g, v));
+        maakAtlas(tk, vasteTeksten(v));
         if (v === 'tik') tk.laag('auto', g => autoZijR(g, 0, VLOER, '#B0262C', { koplamp: true }));
         const P = w.OW.Persoon;
         let zaad = 4410 + v.length, spec = P.spec(P.willekeurig(zaad, { rol: 'bestuurder' }));
@@ -412,7 +465,7 @@
       beeld(g, spel, a, tk) {
         const t = tk.t, st = spel.staat(), l = st.laatste;
         const toneel = tk.laag('toneel'), ls = toneel.width / B;
-        g.drawImage(toneel, 0, 0, B * ls, PANEEL.y * ls, 0, 0, B, PANEEL.y);
+        plak(g, toneel, ls, 0, 0, B, PANEEL.y, 0, 0);
         const leeftijd = l ? t - l.t : 1e9;
         const mis = l && l.soort !== 'wacht' && !goed(l.soort) && leeftijd < 420 && st.fase !== 'klaar';
         const schok = mis ? Math.round(Math.sin(leeftijd / 20) * 5 * (1 - leeftijd / 420)) : 0;
@@ -447,7 +500,7 @@
           const prog = Math.min(1, (st.ronde + (st.fase === 'ronde' ? Math.min(1, p) : 0)) / st.rondes);
           const x = -4.5 * M + 250 - 6 - 64 * (1 - prog) + schok;     // jouw neus rolt naar zijn bumper
           const al = tk.laag('auto');
-          g.drawImage(al, 0, (VLOER - 120) * ls, 300 * ls, 140 * ls, x, VLOER - 120, 300, 140);
+          plak(g, al, ls, 0, VLOER - 120, 300, 140, x, VLOER - 120);
           const zx = 250 + 4.5 * M * 0.45;
           if (st.treffers >= 1) tekenHij(g, 'staan:0', 262, VLOER + 6, LENGTE);
           else inAuto(g, () => tekenHij(g, 'zij:0', zx, VLOER + 30, LENGTE * 0.9), zx, VLOER - 66);
@@ -460,7 +513,10 @@
           MG.decor.gloed(g, 116 + 30 * voor, VLOER - 52, 10, '#3FE395', 0.8);
         }
         // ---- paneel
-        g.drawImage(tk.laag('paneel'), 0, 0, B * ls, H * ls, 0, 0, B, H);
+        // het paneel: alleen de pil bovenin en het paneel zelf (de rest van de laag is leeg)
+        const pl = tk.laag('paneel');
+        plak(g, pl, ls, 0, 0, B, 40, 0, 0);
+        plak(g, pl, ls, 0, PANEEL.y, B, H - PANEEL.y, 0, PANEEL.y);
         if (V.soort === 'timing') timingBeeld(v, g, spel, tk, st);
         else if (V.soort === 'reactie') reactieBeeld(v, g, spel, tk, st);
         else keuzeBeeld(g, spel, tk, st);

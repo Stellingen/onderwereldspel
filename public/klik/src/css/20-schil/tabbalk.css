@@ -25,7 +25,7 @@
 @media (width >= 1024px){.tabbalk{display:none}}
 /* de tabbalk en de HUD bedekken nooit wat je net met Tab, een anker of scrollIntoView in beeld haalt */
 @media (width < 1024px){
-  html{scroll-padding-block:calc(var(--hud-h) + var(--raak) + var(--s-3)) calc(var(--tabbalk-h) + env(safe-area-inset-bottom,0px) + var(--s-4))}
+  html{scroll-padding-block:calc(var(--hud-h) + var(--s-3)) calc(var(--tabbalk-h) + env(safe-area-inset-bottom,0px) + var(--s-4))}
 }
 @media (width < 1024px) and (height < 640px){html{scroll-padding-block-start:var(--s-3)}}
 }

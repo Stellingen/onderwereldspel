@@ -16,6 +16,7 @@ const { maakDb } = require('../../server/db/pool');
 const opdracht = require('../../server/lib/opdracht');
 const taak = require('../../server/taken/ranglijst');
 const RANGEN = require('../../gedeeld/regels/rangen');
+const LID = require('../../gedeeld/regels/lid');
 
 const DAG = 864e5;
 let browser, db;
@@ -90,9 +91,12 @@ test('Jij: personage, rang, negen onderdelen (Achtergrond, Uiterlijk en Doelen e
         rang: document.querySelector('.jij-held__rang').textContent.trim(),
         titels: [...document.querySelectorAll('.jij-tegels .rij__titel')].map(x => x.textContent),
         pop: document.querySelector('.jij-held__pop').getBoundingClientRect().height,
-        held: document.querySelector('.jij-held').getBoundingClientRect().height
+        held: document.querySelector('.jij-held').getBoundingClientRect().height,
+        stad: (r => [r.getAttribute('href'), r.querySelector('.rij__sub').textContent, !!r.querySelector('.chip--vip')])(document.querySelector('[data-k="stad"] a'))
       }));
       assert.equal(uit.rang, 'Ritselaar, stap 1 van 5');
+      // de Pixelstad ligt stil: de rij gaat naar de pagina in aanbouw en zegt wanneer hij opent
+      if (Date.now() < LID.STAD_OPENT) assert.deepEqual(uit.stad, ['/game/stad', 'In aanbouw, opent 25 december', false]);
       assert.deepEqual(uit.titels, ['Uitrusting', 'Achtergrond', 'Uiterlijk', 'Trainen en bijkomen', 'Doelen', 'Familie', 'Ranglijst', 'Lidmaatschap', 'Profiel en instellingen']);
       if (tekent) assert.ok(uit.pop > uit.held * 0.8, 'personage groot in beeld');
       else test.diagnostic?.('tekenaar tekent nu niet: grootte van het personage niet gecontroleerd');
@@ -134,12 +138,14 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
       const uit = await page.evaluate(() => ({
         n: document.querySelectorAll('.fam-kaart').length,
         dicht: document.querySelector('.fam-kaart[data-k="erven"] .knop').textContent.trim(),
+        dichtVanaf: (document.querySelector('.fam-kaart[data-k="erven"]').textContent.match(/Vanaf Luitenant/g) || []).length,
         open: !!document.querySelector('[data-actie="fam-kies"][data-arg="garde"]'),
         stand: document.querySelectorAll('.fam-stand__rij').length,
         teller: !!document.querySelector('.fam-fase [data-tot]')
       }));
       assert.equal(uit.n, 12);
       assert.equal(uit.dicht, 'Vanaf Luitenant');
+      assert.equal(uit.dichtVanaf, 1, 'een familie boven je rang zegt "Vanaf Luitenant" één keer');
       assert.ok(uit.open, 'een familie onder je rang kun je kiezen');
       assert.equal(uit.stand, 12);
       assert.ok(uit.teller, 'afteller naar de oorlog of het einde');
@@ -227,6 +233,33 @@ test('Ranglijst: vijf lijsten, eigen plek met buren, verder laden zonder verspri
       await page.waitForFunction(() => document.querySelector('.rl-schakel').getAttribute('aria-checked') === 'true');
       await page.waitForFunction(() => /gratis=1/.test(performance.getEntriesByType('resource').map(e => e.name).join(' ')));
       assert.deepEqual(await breedte(page), [breed, breed], `geen zijwaarts scrollen op ${breed} ${thema}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('Ranglijst: een leeg podium toont drie silhouetten met "Nog vrij", geen kale treden', async () => {
+  const { staat } = await speler();
+  for (const [breed, thema] of [[390, 'nacht'], [1440, 'dag']]) {
+    const { context, page, fouten } = await open(staat, { breed, thema, pad: '/game/jij/instellingen' });
+    try {
+      // een lijst zonder spelers die al een dag spelen (alleen jij, nieuw)
+      await page.route('**/api/ranglijst?lijst=seizoen*', r => r.fulfill({ status: 200, contentType: 'application/json',
+        body: JSON.stringify({ rijen: [{ plek: 1, naam: 'Nieuweling', waarde: 0, lid: 0, nieuw: true, podium: false, jij: true }], volgende: null,
+          jij: { plek: 1, van: 1, geschat: false, naam: 'Nieuweling', waarde: 0 }, buurt: [], aantal: 1, t: Date.now() }) }));
+      await page.evaluate(() => OW.ga('/game/jij/ranglijst'));
+      await page.waitForSelector('.rl-podium__plek.is-leeg .rl-podium__silhouet');
+      const uit = await page.evaluate(() => ({
+        leeg: document.querySelectorAll('.rl-podium__plek.is-leeg').length,
+        silhouet: document.querySelectorAll('.rl-podium__plek.is-leeg .rl-podium__silhouet').length,
+        namen: [...document.querySelectorAll('.rl-podium__plek.is-leeg .rl-podium__naam')].map(x => x.textContent),
+        uitleg: document.querySelector('.rl-podium__plek--1 .rl-podium__waarde').textContent
+      }));
+      assert.equal(uit.leeg, 3);
+      assert.equal(uit.silhouet, 3);
+      assert.deepEqual(uit.namen, ['Nog vrij', 'Nog vrij', 'Nog vrij']);
+      assert.equal(uit.uitleg, 'Voor wie al een dag speelt');
+      assert.deepEqual(await breedte(page), [breed, breed]);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }

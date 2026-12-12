@@ -271,6 +271,8 @@
   .uit-slot{min-block-size:56px}
   .uit-slot .uit-staal{inline-size:34px;block-size:34px}
   .uit-slot__naam{font-size:11px}
+  /* tijdens het passen staat de kaart met de koopknop bovenaan rechts, zodat Kopen zonder scrollen in beeld is */
+  .uit:has(.uit-pas){grid-template-areas:"kop kop kop" "podium hoofd zij" "podium hoofd som";grid-template-rows:auto 1fr auto}
   .uit-zij{position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4));max-block-size:calc(100vh - var(--hud-h) - var(--s-8));overflow-y:auto;
     scrollbar-width:thin;padding-inline-end:2px}
 }

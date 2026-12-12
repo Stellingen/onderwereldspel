@@ -35,7 +35,7 @@
     portVrij: 'Vrij op je bank',
     portPlafond: function (belegd, plafond) { return belegd + ' van ' + plafond + ' belegd'; },
     portPlafondUitleg: 'Op jouw rang mag je zoveel beleggen. Koerswinst daarboven mag je houden.',
-    portLeeg: 'Je hebt nog niets gekocht.',
+    portLeeg: 'Je hebt nu niets belegd.',
     portLeegTekst: function (naam, b) { return 'Begin klein en veilig, met de ' + naam + '. Kopen kan al vanaf ' + b + '.'; },
 
     // ---------------------------------------------------------------- lijst
@@ -47,6 +47,11 @@
     geenD24: 'nieuw',
     gesloten: 'Van de beurs',
     lijstLeegMijn: 'Je hebt nog niets in je bezit. Kies een product onder Alles.',
+    lijstLeegSoort: 'Hier is nu niets te koop.',
+    dichtTitel: 'De beurs is nog dicht',
+    dichtTekst: 'Er zijn nog geen koersen. Zodra de eerste koers binnen is, staan de aandelen en munten hier. Dat gaat vanzelf.',
+    dichtChip: 'Nog geen koersen',
+    portDicht: 'Beleggen kan zodra de beurs open is.',
     memeTitel: 'Memecoins',
     memeSub: 'Dit is gokken. Elke zes uur komt er een nieuwe munt. De meeste storten in, een paar niet. Je ziet vooraf niet welke.',
     memeLeeftijd: function (t) { return 'sinds ' + t; },

@@ -340,3 +340,19 @@ apart draaien (eigen server op 56xx, eigen database) en de stand in `docs/revamp
   `trek()` geeft een geloofwaardige staat (35 tot 95%, hoger met een betere score) en een `deel` (geen papieren) zodat de waarde
   gelijk blijft aan het doel; `AUTOS.waarde` en `belasting.waarden` rekenen met `deel`. Zelfde aantal worpen, balanspoort groen.
   `teken/carjack.js` tik: je zit hoger achter het stuur (testkleur 3,0%, grens 1%).
+
+## 12 dec · A2-9 misbruikronde: wat veranderde en wat ik van anderen vraag
+Lijst en ernst: `docs/revamp/bouw/misbruikronde.md`; test `tests/server/misbruik.test.js` (eigen server 3390).
+- `POST /api/spel/bewaar`: `profiel.char` moet precies blijven wat er staat (anders 422 `persoon`); alleen de server zet het
+  personage. Opslaan hooguit 30 per minuut per account (429 `rem`, `Retry-After`).
+- Rem op de hele `/api/` in `routes/auth.js`: 300 per minuut per spelsessie, 3.000 per adres, 429 `rem` (testmodus × 100).
+- Bank: woekerschuld die de knokploeg niet vindt blijft staan (zoekt ook bank en spaarrekening); een banklening op
+  achterstand wordt van bank en spaarrekening gehaald en daarna wordt het onderpand verkocht tegen 80%. Zaken en panden
+  verkopen met een lopende banklening: 409 `onderpand`. `bezit.js` exporteert `haalZaak` en `haalPand`.
+- `klusje.js`, `doelen.js` en `winkel.js` lezen het lidmaatschap nu via `lib/lid.js` (de oude `tierVan` op `accounts.tier` is weg).
+- Account verwijderen haalt het account uit zijn familie; profiel van een verwijderd of verbannen account: 404.
+- **Verzoek aan de integrator (taken):** (1) `taken/nacht.js`: per speler ook `require('../routes/bank').bijwerken(o)`,
+  zodat rente, achterstand en knokploeg ook komen bij wie de bank niet opent; (2) `taken/familie-periode.js` regel 91: de
+  kas alleen uitkeren aan actieve accounts (`JOIN accounts a ON a.id = l.account_id AND a.status = 'actief'`).
+- **Open, keuze voor de eigenaar:** de uitslag van de minigames van klus, huurmoord, bajes en oefenen wordt niet nagespeeld
+  (zie punt A in misbruikronde.md).

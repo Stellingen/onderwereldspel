@@ -179,7 +179,8 @@ module.exports = function profiel(app, ctx) {
   app.get('/api/profiel/:naam', tijd, sessie(ctx), asyncR(async (req, res) => {
     const n = String(req.params.naam || '').normalize('NFC');
     if (!n || n.length > 40) return nee(res, 400, 'ongeldig', TEKST.server.verzoek);
-    const [a] = await rijen(ctx.db, 'SELECT id, straatnaam FROM accounts WHERE straatnaam_sleutel = ?', [ED.sleutel(n)]);
+    // een verwijderd of verbannen account heeft geen openbaar profiel meer (misbruikronde 12 dec)
+    const [a] = await rijen(ctx.db, "SELECT id, straatnaam FROM accounts WHERE straatnaam_sleutel = ? AND status = 'actief'", [ED.sleutel(n)]);
     if (!a) return nee(res, 404, 'onbekend', TEKST.server.onbekend);
     const { stand } = await leesStand(ctx.db, a.id, false);
     if (!ED.heeftPersoon(stand)) return nee(res, 404, 'onbekend', TEKST.server.onbekend);

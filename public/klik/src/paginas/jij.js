@@ -119,10 +119,21 @@
       })}</ul>
       <h2 class="jij-verder">${t.verder}</h2>
       <ul class="lijst jij-lijst" role="list">
-        ${rijHtml({ id: 'stad', naam: t.stad, naar: '/stad', ico: 'stad', tekst: t.stadSub, chip: gratis ? 'VIP' : null, chipKlasse: 'chip--vip' })}
+        ${rijHtml(stadRij(t, gratis))}
         ${rijHtml({ id: 'verhaal', naam: t.verhaal, naar: '/verhaal/start', ico: 'boek', tekst: t.verhaalSub })}
         ${rijHtml({ id: 'hulp', naam: t.hulp, naar: '/hulp', ico: 'info', tekst: t.hulpSub })}
       </ul>`;
+  }
+
+  // de Pixelstad: tot STAD_OPENT (gedeeld/regels/lid.js) de pagina "in aanbouw" op /game/stad, met de datum
+  function stadRij(t, gratis) {
+    const L = OW.regels && OW.regels.lid;
+    const opent = L && +L.STAD_OPENT;
+    if (opent && OW.nu() < opent) {
+      const d = OW.tijd.delen(opent);
+      return { id: 'stad', naam: t.stad, naar: '/game/stad', ico: 'stad', tekst: t.stadDicht(d.d, t.maandVol[d.m - 1]) };
+    }
+    return { id: 'stad', naam: t.stad, naar: '/game/stad', ico: 'stad', tekst: t.stadSub, chip: gratis ? 'VIP' : null, chipKlasse: 'chip--vip' };
   }
 
   // ---------------------------------------------------------------- bovenstuk

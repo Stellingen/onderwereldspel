@@ -73,8 +73,8 @@
       meldGepakt: 'Opgepakt bij het stelen',
       spelGelukt: function (klasse) { return 'Gelukt: de ' + klasse.toLowerCase() + ' staat in je garage.'; },
       garageVol: 'Gelukt, maar je garage was intussen vol. De auto bleef staan.',
-      gespeeld: function (aanpak, oordeel, score, kans, kansVoor) {
-        return (aanpak ? aanpak + ': ' : '') + (oordeel || 'Gespeeld').toLowerCase() + ' gespeeld (' + score + ' van 100). Je kans was ' + kans + ' (zonder spel ' + kansVoor + ').';
+      gespeeld: function (aanpak, oordeel, score, kans) {
+        return (aanpak ? aanpak + ': ' : '') + (oordeel || 'Gespeeld').toLowerCase() + ' gespeeld (' + score + ' van 100). Je kans was ' + kans + '.';
       },
       overgeslagen: function (hoe, kans) { return hoe + ' Je kans was ' + kans + '.'; },
       telt: Object.freeze({
@@ -133,7 +133,7 @@
       naarWitwassen: 'Naar Witwassen',
       knopHeler: function (bedrag) { return 'Heler ' + bedrag; },
       knopSloop: function (bedrag) { return 'Sloop ' + bedrag; },
-      knopParticulier: function (bedrag) { return 'Verkopen ' + bedrag; },
+      knopParticulier: function (bedrag) { return 'Particulier ' + bedrag; },
       label: function (via, klasse, bedrag) { return klasse + ' via ' + via + ' voor ' + bedrag; },
       vraag: function (klasse) { return klasse + ' verkopen?'; },
       vraagZin: function (bedrag, waarde) { return 'Je krijgt ' + bedrag + ' voor een auto van ' + waarde + '. Weg is weg.'; },

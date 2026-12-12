@@ -201,4 +201,13 @@
   .bank-raster [data-vak="gb-opbrengst"]{order:0}
   .bank-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
 }
+
+/* vangt de tweede tik van een dubbeltik nadat een geldblad dichtging (ui/bedragblad.js) */
+.tik-schild{position:fixed;inset:0;z-index:var(--stapel-melding);background:transparent}
+
+/* stilstaande bedragen op de geldschermen: gewone cijfers (tabelcijfers maken de punt in Schibsted even breed als een
+   cijfer: "€ 2 . 112"); wat per tik telt (kas, afteller) houdt tabelcijfers */
+.geldpagina .feiten>span,.geldpagina .meter__rij b,.bank .meter__rij b,
+.bedragblad .invoer,.bedragveld .invoer{font-variant-numeric:normal}
+.geldpagina [data-kas],.geldpagina [data-tot]{font-variant-numeric:tabular-nums}
 }

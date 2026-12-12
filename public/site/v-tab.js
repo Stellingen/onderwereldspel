@@ -109,13 +109,26 @@ function kaart(h, icoon, b, id) {
     `<div class="uitleg__lijf"><h2>${kop(h, b.kop)}</h2>${tekst}</div></div>`;
 }
 
-// Een echt beeld uit het spel in een telefoonkader (STIJL §2). bron: bestand in public/site/beeld/ (360 × 779, webp).
-// Het onderschrift zegt wat je ziet, daarom is alt leeg. Lui geladen: het telt niet mee tot het event load.
+// Een echt beeld uit het spel in een telefoonkader (STIJL §2). bron: bestand in public/site/beeld/ (360 × 779, webp), met
+// waar het er is <naam>-2x.webp (720 × 1558) voor scherpe schermen; beide maakt scripts/site-beelden.js. sizes volgt de
+// breedte van het kader in site.css (band, drie naast elkaar of één). alt: zonder onderschrift beschrijft alt het scherm;
+// met onderschrift zegt dat al wat je ziet en blijft alt leeg. Lui geladen: het telt niet mee tot het event load.
 const { asset } = require('../../server/lib/sjabloon');
-function telefoon(h, bron, onderschrift, cls) {
-  const src = asset('/site/beeld/' + bron, path.join(__dirname, '..'));
+const SIZES = {
+  band__telefoon: '(min-width: 1024px) 234px, 112px',
+  drie: '(min-width: 1024px) 248px, 30vw',
+  een: '(min-width: 1024px) 268px, 228px'
+};
+function telefoon(h, bron, onderschrift, cls, opt) {
+  opt = opt || {};
+  const map = path.join(__dirname, '..');
+  const src = asset('/site/beeld/' + bron, map);
+  const dubbel = bron.replace(/\.webp$/, '-2x.webp');
+  const set = dubbel !== bron && fs.existsSync(path.join(__dirname, 'beeld', dubbel))
+    ? ` srcset="${h.esc(src)} 360w, ${h.esc(asset('/site/beeld/' + dubbel, map))} 720w" sizes="${SIZES[opt.maat || cls] || SIZES.een}"` : '';
   const o = onderschrift ? h.html(onderschrift) : null;
-  return `<figure class="telefoon${cls ? ' ' + cls : ''}"><div class="telefoon__kader"><img src="${h.esc(src)}" width="360" height="779" alt="" loading="lazy" decoding="async"></div>` +
+  const alt = o ? '' : h.esc(opt.alt || '');
+  return `<figure class="telefoon${cls ? ' ' + cls : ''}"><div class="telefoon__kader"><img src="${h.esc(src)}"${set} width="360" height="779" alt="${alt}" loading="lazy" decoding="async"></div>` +
     (o ? `<figcaption>${o}</figcaption>` : '') + `</figure>`;
 }
 

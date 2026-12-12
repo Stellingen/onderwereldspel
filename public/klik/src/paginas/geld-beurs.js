@@ -72,6 +72,8 @@
   const fondsen = () => (gd.markt ? gd.markt.fondsen.filter(f => f.handel && (!f.gesloten || f.soort !== 'memecoin' || heeft(f.id))) : []);
   const heeft = id => !!(gd.mijn && gd.mijn.posities.some(x => x.fonds === id));
   const fonds = id => fondsen().find(f => f.id === id) || null;
+  // nog geen enkele koers (een nieuwe database): de beurs is dicht, de pagina zegt dat één keer
+  const dicht = () => !!gd.markt && !fondsen().length;
 
   function posities() {
     let p = gd.mijn ? gd.mijn.posities.slice() : [];
@@ -206,7 +208,7 @@
         OW.venster({
           vorm: 'midden', titel: b.koersAnders, uitleg: b.koersAndersTekst(koers(nieuw), b.toch[lijf.kant]), veilig: 1,
           knoppen: [
-            { tekst: lijf.kant === 'koop' ? b.koopKnop(euro(lijf.bedrag || 0)) : t.verkopen, soort: 'hoofd', doe: () => { handel(Object.assign({}, lijf, { prijs_gezien: nieuw, opdracht: undefined }), meta); } },
+            { tekst: lijf.kant === 'koop' ? b.koopKnop(euro(lijf.bedrag || 0)) : t.verkopen, soort: 'hoofd', doe: () => { OW.bedragblad.schild(); handel(Object.assign({}, lijf, { prijs_gezien: nieuw, opdracht: undefined }), meta); } },
             { tekst: OW.teksten.bank ? OW.teksten.bank.bedrag.annuleren : 'Annuleren', soort: 'stil' }
           ]
         });
@@ -291,14 +293,15 @@
         return OW.h`${b.verkoopUit(stuks(st) + ' ' + (stuks(st) === '1' ? 'stuk' : 'stuks'), euro(kosten, 'kosten'))} <span class="${winst >= 0 ? 'kleur-geld' : 'kleur-gezocht'}">${winst >= 0 ? b.verkoopWinst(OW.geld.tekst(winst, { teken: true })) : b.verkoopVerlies(OW.geld.tekst(winst, {}))}</span>`;
       },
       doe: (c, alles) => {
+        // eenmaal uitrekenen: de patch zelf mag max() niet vragen (max → positie → posities → deze patch)
         const heel = alles || c >= max();
+        const deel = heel ? 0 : 1 - c / Math.max(1, max());
         handel(heel ? { fonds: f.id, kant: 'verkoop', alles: true, prijs_gezien: prijs } : { fonds: f.id, kant: 'verkoop', bedrag: c, prijs_gezien: prijs }, {
           voorlopig: {
             bank: c,
             patch: p => p.flatMap(x => {
               if (x.fonds !== f.id) return [x];
               if (heel) return [];
-              const deel = 1 - c / Math.max(1, max());
               return [Object.assign({}, x, { aantal: String(+x.aantal * deel), kostprijs: Math.round(x.kostprijs * deel), waarde: Math.round(x.waarde * deel), bezig: true })];
             })
           }
@@ -493,15 +496,16 @@
       p.vak('gbe-chips', () => {
         const m = gd.markt;
         const bord = m ? fondsen().filter(f => f.soort !== 'memecoin').slice(0, 6).map(f => f.id + (f.d24 || 0).toFixed(3)).join() : '';
-        return [m ? m.volgende_tik : 0, bord, document.documentElement.getAttribute('data-dagdeel') || '', m && m.volgende_tik > OW.nu(), m && OW.nu() - m.volgende_tik < 3 * MIN];
+        return [m ? m.volgende_tik : 0, bord, dicht(), document.documentElement.getAttribute('data-dagdeel') || '', m && m.volgende_tik > OW.nu(), m && OW.nu() - m.volgende_tik < 3 * MIN];
       }, () => {
         const c = root.querySelector('.bankbeeld__doek'), t = TX(), m = gd.markt;
         if (c) {
           const volgorde = ['OBL', 'WBG', 'GOUD', 'ODC', 'CDT', 'MOS', 'LLE', 'NEO', 'PLV', 'GVF'];
-          const bord = m ? volgorde.map(id => fonds(id)).filter(Boolean).slice(0, 6).map(f => ({ code: f.id, d24: f.d24 || 0 })) : null;
+          const bord = m ? volgorde.map(id => fonds(id)).filter(Boolean).slice(0, 6).map(f => ({ code: f.id, d24: f.d24 || 0 })) : [];
           OW.bankbeeld.teken(c, { soort: 'beurs', bord });
         }
         if (!t || !m) return '';
+        if (dicht()) return h`<span class="chip">${ico('klok', 'ico ico--s')}${t.dichtChip}</span>`;
         const loopt = m.volgende_tik && m.volgende_tik > OW.nu();
         const zo = m.volgende_tik && OW.nu() - m.volgende_tik < 3 * MIN;
         return h`<span class="chip chip--geld">${ico('klok', 'ico ico--s')}${loopt ? h`${t.volgendeKoers} ${OW.tot(m.volgende_tik)}` : zo ? t.koersZo : t.koersStil}</span>`;
@@ -525,7 +529,7 @@
         if (!pos.length) {
           const obl = fonds('OBL');
           const eerste = obl && rang() >= obl.vanafRang ? obl : fondsen().find(f => f.soort === 'munt' && rang() >= f.vanafRang);
-          return h`${kop}<div class="port__leeg"><p><b>${t.portLeeg}</b> ${eerste ? t.portLeegTekst(eerste.naam, euro(100)) : ''}</p>
+          return h`${kop}<div class="port__leeg"><p><b>${t.portLeeg}</b> ${eerste ? t.portLeegTekst(eerste.naam, euro(100)) : dicht() ? t.portDicht : ''}</p>
             ${eerste ? h`<button type="button" class="knop" data-actie="beurs-kies" data-arg="${eerste.id}">${eerste.naam}</button>` : ''}</div>
             <p class="port__vrij kleur-2 klein">${t.portVrij}: <b class="kleur-tekst">${euro(bank())}</b></p>`;
         }
@@ -539,9 +543,9 @@
           <p class="kleur-2 klein port__uitleg">${t.portPlafondUitleg}</p>`;
       });
 
-      p.vak('gbe-filter', () => { const t = TX(); if (!t || !gd.markt) return 0; const f = filterVan(t, p.ui); return [p.ui.filter, f.tel.alles, f.tel.mijn, f.tel.aandelen, f.tel.crypto]; }, () => {
+      p.vak('gbe-filter', () => { const t = TX(); if (!t || !gd.markt) return 0; const f = filterVan(t, p.ui); return [p.ui.filter, dicht(), f.tel.alles, f.tel.mijn, f.tel.aandelen, f.tel.crypto]; }, () => {
         const t = TX();
-        if (!t || !gd.markt) return '';
+        if (!t || !gd.markt || dicht()) return '';
         const f = filterVan(t, p.ui);
         return h`${['alles', 'mijn', 'aandelen', 'crypto'].map(k => h`<button type="button" data-actie="beurs-filter" data-arg="${k}" aria-pressed="${String(p.ui.filter === k)}">${t.filter[k]}<small>${f.tel[k]}</small></button>`)}`;
       });
@@ -559,8 +563,9 @@
           return gd.fout ? h`<div class="foutvak">${ico('info')}<div class="stapel stapel--klein"><p>${t.fout} ${gd.fout.fout || ''}</p><button type="button" class="knop knop--klein" data-actie="beurs-opnieuw">${t.opnieuw}</button></div></div>`
             : h`<div class="lijst bank-laden" aria-busy="true"><span class="vh">${t.laden}</span>${[1, 2, 3, 4].map(() => h`<span class="skelet bank-laden__balk"></span>`)}</div>`;
         }
+        if (dicht()) return h`<div class="kaart leeg leeg--klein beurs-dicht"><span class="leeg__ico">${ico('klok')}</span><h3>${t.dichtTitel}</h3><p>${t.dichtTekst}</p></div>`;
         const f = filterVan(t, p.ui);
-        if (!f.lijst.length) return h`<div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('beleggen')}</span><p>${t.lijstLeegMijn}</p></div>`;
+        if (!f.lijst.length) return h`<div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('beleggen')}</span><p>${p.ui.filter === 'mijn' ? t.lijstLeegMijn : t.lijstLeegSoort}</p></div>`;
         return h`<ul class="lijst fonds-lijst">${f.lijst.map(x => rijHtml(t, x, breed() && p.ui.gekozen === x.id))}</ul>`;
       });
 

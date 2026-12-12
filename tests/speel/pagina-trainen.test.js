@@ -170,3 +170,28 @@ test('het energieblad uit de schil toont de opkikkers en gaat naar Trainen', asy
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
+
+test('rang 0: alleen Bijkomen en de uitleg, geen lege plekken of tabel; Thuis uitrusten zegt geen "0 energie"', async () => {
+  const { staat } = await speler({ xp: 0, zwart: 0 });
+  for (const [breed, thema] of [[390, 'nacht'], [1440, 'dag']]) {
+    const { context, page, fouten } = await open(staat, { breed, thema });
+    try {
+      await page.waitForSelector('.tr-kikker');
+      await page.waitForSelector('.trainen .leeg__titel');
+      const uit = await page.evaluate(() => ({
+        plekken: !!document.querySelector('.tr-plekkaart .tr-plekken'),
+        tabel: !!document.querySelector('.tr-tabel'),
+        dicht: document.querySelector('.trainen .leeg__titel').textContent,
+        thuis: [...document.querySelectorAll('.tr-kikker')].find(k => /Thuis uitrusten/.test(k.textContent)).querySelector('.rij__sub').textContent,
+        scroll: [document.documentElement.scrollWidth, innerWidth]
+      }));
+      assert.equal(uit.plekken, false, 'geen plekken zolang trainen dicht is');
+      assert.equal(uit.tabel, false, 'geen tabel per lidmaatschap zolang trainen dicht is');
+      assert.equal(uit.dicht, 'Trainen kan vanaf Straatschoffie');
+      assert.ok(!/\b0 energie/.test(uit.thuis), uit.thuis);
+      assert.match(uit.thuis, /^Vult je tank aan en geeft 20 gezondheid\. Eens per 3 uur, gratis\.$/);
+      assert.equal(uit.scroll[0], uit.scroll[1]);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});

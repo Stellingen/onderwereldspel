@@ -209,7 +209,8 @@
     const bx = x0 + 22, by = top + 18, bb = x1 - x0 - 44, bh = 140;
     g.fillStyle = '#05080B'; g.fillRect(bx - 6, by - 6, bb + 12, bh + 12);
     g.fillStyle = '#0B1116'; g.fillRect(bx, by, bb, bh);
-    const regels = (bord && bord.length ? bord : [{ code: 'OBL', d24: 0.001 }, { code: 'WBG', d24: -0.004 }, { code: 'GOUD', d24: 0.006 }, { code: 'ODC', d24: -0.02 }, { code: 'CDT', d24: 0.012 }, { code: 'MOS', d24: 0.003 }]).slice(0, 6);
+    // zonder koersen (laden, of een beurs zonder koersen) staan alleen de codes op het bord, zonder getallen
+    const regels = (bord && bord.length ? bord : ['OBL', 'WBG', 'GOUD', 'ODC', 'CDT', 'MOS'].map(code => ({ code, d24: null }))).slice(0, 6);
     g.font = '600 21px "Schibsted Grotesk", system-ui, sans-serif';
     g.textBaseline = 'middle';
     const kol = bb / 2;
@@ -217,6 +218,7 @@
       const cx = bx + 18 + (i % 2) * kol, cy = by + 26 + Math.floor(i / 2) * 44;
       const op = (r.d24 || 0) >= 0;
       g.textAlign = 'left'; g.fillStyle = '#E8E4D6'; g.fillText(r.code, cx, cy);
+      if (r.d24 == null) { g.textAlign = 'right'; g.fillStyle = '#5E6A72'; g.fillText('--', cx + kol - 40, cy); return; }
       g.fillStyle = op ? '#7FE0A0' : '#FF7A70';
       g.beginPath();
       if (op) { g.moveTo(cx + 82, cy + 6); g.lineTo(cx + 90, cy - 7); g.lineTo(cx + 98, cy + 6); }
@@ -245,7 +247,7 @@
     teken(doek, o) {
       o = o || {};
       const sleutel = (o.soort || 'bank') + '|' + (document.documentElement.getAttribute('data-dagdeel') || '') + '|' +
-        (o.bord ? o.bord.map(r => r.code + (r.d24 || 0).toFixed(3)).join(',') : '');
+        (o.bord ? o.bord.map(r => r.code + (r.d24 == null ? '-' : r.d24.toFixed(3))).join(',') : '');
       if (doek.__geld === sleutel) return;
       doek.__geld = sleutel;
       if (doek.width !== B) doek.width = B;
@@ -365,10 +367,10 @@
         <div class="stat"><span class="stat__label">${ico('kluis', 'ico ico--s kleur-zwart')} ${t.inKluis}</span><span class="stat__getal kleur-zwart">${euroHtml(m.kluis.inhoud, { ruimte: 'krap' })}</span></div>
       </div>
       <div class="knoppen saldo__acties">
-        <button type="button" class="knop knop--hoofd" data-actie="bank-stort"${r < m.spaar.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico('plus')}${t.knopStorten}</button>
+        <button type="button" class="knop knop--hoofd" data-actie="bank-stort"${r < m.spaar.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico(r < m.spaar.vanafRang ? 'slot' : 'plus')}${t.knopStorten}</button>
         <button type="button" class="knop" data-actie="bank-dep"${r < m.deposito.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico('deposito')}${t.knopVastzetten}</button>
         <a class="knop" href="/game/geld/witwassen" data-nav>${ico('witwassen')}${t.knopWitwassen}</a>
-        <button type="button" class="knop" data-actie="bank-naar-lenen">${ico('rente')}${t.knopLenen}${leenMag ? '' : slotChip(m.lenen.woeker.vanafRang)}</button>
+        <button type="button" class="knop" data-actie="bank-naar-lenen">${ico(leenMag ? 'rente' : 'slot')}${t.knopLenen}</button>
       </div>`;
   }
 
@@ -675,7 +677,7 @@
     OW.venster({
       vorm: 'midden', titel: t.depStopVraag, uitleg: t.depStopTekst(euro(terug), euro(boete, 'kosten')), opener: el, veilig: 1,
       knoppen: [
-        { tekst: t.depStopKnop(euro(terug)), soort: 'gevaar', doe: () => voer({
+        { tekst: t.depStopKnop(euro(terug)), soort: 'gevaar', doe: () => OW.bedragblad.schild() || voer({
           sectie: 'dep', url: '/api/bank/deposito/stop', lijf: { id: x.id },
           patch: m => { m.deposito.lopend = m.deposito.lopend.filter(d => d.id !== x.id); m.tegoed.bank += terug; },
           klaar: a => OW.meld({ soort: 'info', titel: t.meld.depStop(euro(a.gestopt.terug)), ico: 'deposito' })
@@ -715,10 +717,11 @@
       klaar: a => OW.meld({ soort: 'info', titel: t.kluisGekocht(a.kluisGekocht.niveau), ico: 'kluis' })
     });
     // een uitgave die niet terug kan: vragen vanaf 0,1 × I(r)
-    if (v.kosten < 0.1 * I()) { koop(); return; }
+    // de actie wacht op de server: een tweede tik in die tijd koopt niet nog een keer (kern/actie.js: één tegelijk)
+    if (v.kosten < 0.1 * I()) return koop();
     OW.venster({
       vorm: 'midden', titel: t.kluisKoopVraag, uitleg: t.kluisKoopTekst(euro(v.kosten, 'kosten'), euro(v.ruimte)), opener: el, veilig: 1,
-      knoppen: [{ tekst: t.kluisKoopKnop(euro(v.kosten, 'kosten')), soort: 'hoofd', doe: koop }, { tekst: t.bedrag.annuleren, soort: 'stil' }]
+      knoppen: [{ tekst: t.kluisKoopKnop(euro(v.kosten, 'kosten')), soort: 'hoofd', doe: () => { OW.bedragblad.schild(); koop(); } }, { tekst: t.bedrag.annuleren, soort: 'stil' }]
     });
   });
 

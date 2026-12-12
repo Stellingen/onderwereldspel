@@ -104,8 +104,8 @@
       </div>
       <ul class="lijst profiel__links" role="list">
         <li><a class="rij" href="/game/wie-ben-jij" data-nav><span class="rij__icoon rij__icoon--messing">${ico('jij')}</span><span class="rij__tekst"><span class="rij__titel">${P.wijzig}</span><span class="rij__sub">${P.wijzigSub}</span></span>${ico('pijl-r', 'ico rij__pijl')}</a></li>
-        <li><a class="rij" href="/game/jij/lid" data-nav><span class="rij__icoon">${ico('bekers')}</span><span class="rij__tekst"><span class="rij__titel">${P.lid}</span><span class="rij__sub">${lidNaam}</span></span>${ico('pijl-r', 'ico rij__pijl')}</a></li>
-        <li><a class="rij" href="/game/jij/lid#code" data-nav><span class="rij__icoon">${ico('sleutel')}</span><span class="rij__tekst"><span class="rij__titel">${P.code}</span><span class="rij__sub">${P.codeSub}</span></span>${ico('pijl-r', 'ico rij__pijl')}</a></li>
+        <li><a class="rij" href="/game/jij/lid" data-nav><span class="rij__icoon rij__icoon--vip">${ico('kroon')}</span><span class="rij__tekst"><span class="rij__titel">${P.lid}</span><span class="rij__sub">${lidNaam}</span></span>${ico('pijl-r', 'ico rij__pijl')}</a></li>
+        <li><a class="rij" href="/game/jij/lid#code" data-actie="inst-code"><span class="rij__icoon">${ico('sleutel')}</span><span class="rij__tekst"><span class="rij__titel">${P.code}</span><span class="rij__sub">${P.codeSub}</span></span>${ico('pijl-r', 'ico rij__pijl')}</a></li>
       </ul>`;
   }
 

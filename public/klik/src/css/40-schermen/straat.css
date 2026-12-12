@@ -50,7 +50,7 @@
 .uitkomst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);margin:var(--s-4) 0}
 .uitkomst__vak{padding:var(--s-3) var(--s-2) var(--s-3) var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);min-inline-size:0}
 .uitkomst__vak small{display:flex;align-items:center;gap:5px;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs)}
-.uitkomst__vak b{display:block;font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-s);margin-block-start:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.uitkomst__vak b{display:block;font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-s);margin-block-start:4px;overflow-wrap:anywhere}
 .uitkomst__vak span{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs);margin-block-start:2px}
 .keuze-spel{display:grid;gap:var(--s-2);border:0;margin:0;padding:0;min-inline-size:0}
 .keuze-spel .rij{border:1px solid var(--lijn-invoer);border-radius:var(--r-m);background:var(--vlak-2);cursor:pointer}

@@ -29,6 +29,8 @@
   const MUUR = 386, STOEP_EIND = 532, KNOP_Y = R.KNOP_Y;
   const SCHUIN = 0.34;                         // schuine projectie: per eenheid diepte (omhoog) zoveel naar rechts
   const PAS = 0.45 * M;                        // afstand per beeld van de rencyclus (8 beelden = één dubbele pas van 3,6 m)
+  const LUCHT_TOT = 224;                       // onder deze lijn dekken de panden de lucht helemaal af (gemeten: 100% dekkend
+                                               // vanaf 220); daar hoeft de lucht niet meer onder geplakt te worden
 
   const GRIJS = { l: '#9AA6B2', b: '#6E7A86', s: '#4A545E', d: '#2E353C' };
   const ROOD = '#C8343C', WIT = '#E8E2D6';
@@ -36,6 +38,13 @@
     { l: '#4A7A4E', b: '#365A39', s: '#264028', d: '#18291A' }];
 
   let K = null, agent = null;
+  // De vignet (donkere randen, sterkte 0,55 over het speelveld) werd per beeld als laag over het hele doek gelegd. Nu zit hij
+  // in de lagen die dat kunnen dragen: helemaal in de lucht (staat stil), het verticale deel onderin de stoep (schuift
+  // alleen opzij); per beeld alleen de linker- en rechterrand, met een verloop dat één keer gemaakt wordt.
+  // Benadering van MG.decor.vignet: per as 0,55 × (afstand tot het midden − 126) / 268.
+  const VIGNET = 0.55;
+  const VIG = { y0: 394, onder: Math.round(VIGNET * (KNOP_Y - 268 - 126) / 268 * 1000) / 1000, rand: 54, rondAlfa: Math.round(VIGNET * 54 / 268 * 1000) / 1000, top: 140 };
+  let vigL = null, vigR = null;
   let laatsteDruk = { soort: null, t: -1e9 };
 
   // ---------------------------------------------------------------- lagen
@@ -44,6 +53,8 @@
     D.lucht(g, B, 300, { zaad: 31, sterren: 36, maan: { x: 292, y: 70, r: 15 } });
     D.skyline(g, B, { basis: 250, hoog: 150, zaad: 18 });
     g.fillStyle = '#0B1119'; g.fillRect(0, 250, B, 140);
+    // de vignet zit in de lagen die stilstaan (hier de lucht) en in de stoep; per beeld alleen nog twee smalle randen
+    g.save(); g.beginPath(); g.rect(0, 0, B, 392); g.clip(); MG.decor.vignet(g, B, KNOP_Y, VIGNET); g.restore();
   }
 
   function tekenGevels(g) {
@@ -96,6 +107,11 @@
       g.fillStyle = '#D8CFC0'; g.fillRect(x - 3, STOEP_EIND - 24, 6, 3);
       g.beginPath(); g.fillStyle = '#5A2A24'; g.arc(x, STOEP_EIND - 30, 3.5, Math.PI, 0); g.fill();
     }
+    // de onderkant van de vignet (alleen op wat er al staat): donkerder naar de knoppen toe
+    g.save(); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = D.lin(g, 0, VIG.y0, 0, KNOP_Y, ['rgba(3,6,10,0)', `rgba(3,6,10,${VIG.onder})`]);
+    g.fillRect(0, VIG.y0, B, KNOP_Y - VIG.y0);
+    g.restore();
   }
 
   // hindernissen, één keer getekend in cellen van de laag 'dingen' (bron) en per beeld naar hun plek geplakt
@@ -108,7 +124,9 @@
       { x: 240, y: 0, b: 120, h: 130, ax: 246, ay: 120 }],
     knal: { x: 0, y: 130, b: 70, h: 70, ax: 35, ay: 165 },
     zaklamp: { x: 80, y: 130, b: 170, h: 70, ax: 84, ay: 165 },
-    rug: { x: 260, y: 130, b: 100, h: 150, ax: 310, ay: 270 }
+    rug: { x: 260, y: 130, b: 100, h: 150, ax: 310, ay: 270 },
+    schaduw: { x: 0, y: 560, b: 100, h: 24 },        // grondschaduw (midden 50, 572; 48 bij 10), per beeld geschaald
+    rood: { x: 120, y: 560, b: 70, h: 8 }            // rode rand links (dreiging), per beeld uitgerekt
   };
   function punt(ax, ay, diepte, hoogte) { return [ax + diepte * SCHUIN, ay - diepte - hoogte]; }
 
@@ -212,6 +230,9 @@
       g.closePath(); g.fill();
       g.fillStyle = '#FFF6DA'; g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI * 2); g.fill();
     }
+    // ---- grondschaduw en de rode rand: hier één keer, per beeld alleen geplakt (geen verloop per beeld)
+    D.schaduw(g, CEL.schaduw.x + 50, CEL.schaduw.y + 12, 48, 10, 1);
+    { const c = CEL.rood; g.fillStyle = D.lin(g, c.x, 0, c.x + c.b, 0, ['rgba(200,40,50,1)', 'rgba(200,40,50,0)']); g.fillRect(c.x, c.y, c.b, c.h); }
   }
 
   // de knoppen onderin, de vignet en de kop met de pips; ook de aanwijzingen bovenin (in cellen rechts boven)
@@ -228,7 +249,6 @@
   }
   const CUE_Y = 52;
   function tekenUi(g) {
-    MG.decor.vignet(g, B, KNOP_Y, 0.55);
     // balk onderin
     g.fillStyle = MG.decor.lin(g, 0, KNOP_Y, 0, H, ['#0B1016', '#05080B']); g.fillRect(0, KNOP_Y, B, H - KNOP_Y);
     g.fillStyle = K.messingDiep || '#6B5320'; g.fillRect(0, KNOP_Y, B, 1.5);
@@ -261,6 +281,21 @@
   }
 
   // ---------------------------------------------------------------- per beeld
+  // Plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert. Een schuivende laag op een halve pixel kostte per beeld vier keer zoveel en werd er wazig van.
+  // (ls = apparaatpixels per spel-eenheid van de lagen; gelijk aan die van het doek, behalve na een doekstap omlaag)
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een laag van de volle breedte die naar links schuift en rond loopt (off in spel-eenheden)
+  function band(g, laag, ls, y, h, off) {
+    const W = laag.width, O = Math.round((((off % B) + B) % B) * ls) % W;
+    const Y = Math.round(y * ls), Hh = Math.round(h * ls), dy = Y / ls, dh = Hh / ls;
+    g.drawImage(laag, O, Y, W - O, Hh, 0, dy, (W - O) / ls, dh);
+    if (O > 0) g.drawImage(laag, 0, Y, O, Hh, (W - O) / ls, dy, O / ls, dh);
+  }
+
   function zachtIn(p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); }
 
   function tekenAgent(g, naam, x, y, h, spiegel) {
@@ -287,6 +322,7 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
+      vigL = vigR = null;
       laatsteDruk = { soort: null, t: -1e9 };
       tk.laag('lucht', g => { tekenLucht(g); tekenCues(g); });
       tk.laag('gevels', tekenGevels);
@@ -308,18 +344,20 @@
       const v = (SPAWN - PX) / Lv;                 // eenheden per ms: de hindernis is op het teken + L bij jou
       const s = v * t;                            // afgelegde weg in eenheden
       const ls = tk.laag('lucht').width / B;
-      const band = (laag, y, h, off) => {
-        const o = ((off % B) + B) % B;
-        g.drawImage(laag, o * ls, y * ls, (B - o) * ls, h * ls, 0, y, B - o, h);
-        if (o > 0) g.drawImage(laag, 0, y * ls, o * ls, h * ls, B - o, y, o, h);
-      };
       const dingen = tk.laag('dingen');
-      const cel = (c, x, y) => g.drawImage(dingen, c.x * ls, c.y * ls, c.b * ls, c.h * ls, x - (c.ax - c.x), y - (c.ay - c.y), c.b, c.h);
+      const cel = (c, x, y) => plak(g, dingen, ls, c.x, c.y, c.b, c.h, x - (c.ax - c.x), y - (c.ay - c.y));
+      const schaduw = (x, y, rb, rh, sterkte) => {
+        const c = CEL.schaduw, sx = rb / 48, sy = rh / 10;
+        g.globalAlpha = sterkte;
+        g.drawImage(dingen, c.x * ls, c.y * ls, c.b * ls, c.h * ls, x - 50 * sx, y - 12 * sy, c.b * sx, c.h * sy);
+        g.globalAlpha = 1;
+      };
 
-      // ---- decor in lagen
-      g.drawImage(tk.laag('lucht'), 0, 0, B * ls, 392 * ls, 0, 0, B, 392);
-      band(tk.laag('gevels'), 120, MUUR - 120, s * 0.32);
-      band(tk.laag('stoep'), MUUR - 220, KNOP_Y - MUUR + 220, s);
+      // ---- decor in lagen, op hele pixels (kopiëren in plaats van herbemonsteren: sneller en scherper); de lucht alleen
+      // waar de panden hem niet afdekken
+      plak(g, tk.laag('lucht'), ls, 0, 0, B, LUCHT_TOT, 0, 0);
+      band(g, tk.laag('gevels'), ls, 120, MUUR - 120, s * 0.32);
+      band(g, tk.laag('stoep'), ls, MUUR - 220, KNOP_Y - MUUR + 220, s);
 
       // ---- de hindernis van nu en die van de vorige ronde (die schuift nog uit beeld)
       const hind = [];
@@ -366,12 +404,12 @@
         for (const ag of agenten) if (ag.baan === baan) {
           const zs = BAAN_S[baan];
           g.globalAlpha = 0.75 + 0.25 * Math.sin(t / 110 + ag.fase); cel(CEL.rug, ag.x, BAAN_Y[baan]); g.globalAlpha = 1;
-          MG.decor.schaduw(g, ag.x, BAAN_Y[baan], 20 * zs, 4, 0.4);
+          schaduw(ag.x, BAAN_Y[baan], 20 * zs, 4, 0.4);
           tekenAgent(g, 'rennen:' + ((Math.floor(s / PAS) + ag.fase) % 8), ag.x, BAAN_Y[baan], LENGTE * zs);
           cel(CEL.zaklamp, ag.x + 18 * zs, BAAN_Y[baan] - 0.62 * LENGTE * zs + Math.sin(s / PAS * 0.8 + ag.fase) * 3);
         }
         if (Math.round((baanY - BAAN_Y[0]) / (BAAN_Y[1] - BAAN_Y[0])) === baan && tk.persoon) {
-          MG.decor.schaduw(g, xJij, baanY, 24 * baanS * (1 - hoog / (2 * M)), 4, 0.5);
+          schaduw(xJij, baanY, 24 * baanS * (1 - hoog / (2 * M)), 4, 0.5);
           const lang = LENGTE * baanS;
           tk.persoon.teken(g, naam, xJij, baanY - hoog, lang);
         }
@@ -397,12 +435,22 @@
       }
       // ---- dreiging: de rand links kleurt rood als de agenten dichtbij zijn
       if (st.gemist > 0) {
-        g.fillStyle = MG.decor.lin(g, 0, 0, 70, 0, [`rgba(200,40,50,${Math.min(0.4, 0.12 * st.gemist)})`, 'rgba(200,40,50,0)']);
-        g.fillRect(0, 60, 70, KNOP_Y - 60);
+        const c = CEL.rood;
+        g.globalAlpha = Math.min(0.4, 0.12 * st.gemist);
+        g.drawImage(dingen, c.x * ls, (c.y + 2) * ls, c.b * ls, 4 * ls, 0, 60, 70, KNOP_Y - 60);
+        g.globalAlpha = 1;
       }
 
       // ---- ui: vignet, knoppen, pips en de aanwijzing
-      g.drawImage(tk.laag('ui'), 0, 0, B * ls, H * ls, 0, 0, B, H);
+      if (!vigL) {
+        vigL = g.createLinearGradient(0, 0, VIG.rand, 0); vigL.addColorStop(0, `rgba(3,6,10,${VIG.rondAlfa})`); vigL.addColorStop(1, 'rgba(3,6,10,0)');
+        vigR = g.createLinearGradient(B, 0, B - VIG.rand, 0); vigR.addColorStop(0, `rgba(3,6,10,${VIG.rondAlfa})`); vigR.addColorStop(1, 'rgba(3,6,10,0)');
+      }
+      g.fillStyle = vigL; g.fillRect(0, VIG.top, VIG.rand, KNOP_Y - VIG.top);
+      g.fillStyle = vigR; g.fillRect(B - VIG.rand, VIG.top, VIG.rand, KNOP_Y - VIG.top);
+      const ui = tk.laag('ui');
+      plak(g, ui, ls, 0, KNOP_Y, B, H - KNOP_Y, 0, KNOP_Y);           // de knoppen
+      plak(g, ui, ls, B / 2 - 94, 8, 188, 32, B / 2 - 94, 8);            // de pil achter de pips
       const druk = bw && t - bw.t < 160 ? bw : null;
       if (druk) {
         const i = KNOPPEN.findIndex(k => k.soort === druk.soort);
@@ -411,7 +459,7 @@
       }
       if (st.fase === 'zicht' && !st.eerste) {
         const y = CUE[st.nodig].y;
-        g.drawImage(tk.laag('lucht'), 0, y * ls, B * ls, 52 * ls, 0, CUE_Y, B, 52);
+        plak(g, tk.laag('lucht'), ls, 0, y, B, 52, 0, CUE_Y);
       }
       pips(g, st);
       void laatsteDruk; void a;

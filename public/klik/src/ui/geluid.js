@@ -182,6 +182,12 @@
   // blijft geschorst), dan blijven de luisteraars staan en zet de volgende aanraking hem in de handler zelf aan.
   // Zonder userActivation (oudere Safari) gebeurt alles zoals vroeger in de handler.
   let contextGepland = false;
+  let maakNu = null;                 // de geplande opbouw van de context (zolang contextGepland)
+  // een geluid wacht: de geplande opbouw gaat direct na het volgende beeld, niet in rust
+  function haast() {
+    const m = maakNu;
+    if (m) naBeeld(() => { if (maakNu === m) m(); });
+  }
   function maakContext(AC) {
     try { if (w.navigator && w.navigator.audioSession) w.navigator.audioSession.type = 'ambient'; } catch (e) { /* onbekend */ }
     c = new AC({ latencyHint: 'interactive' });
@@ -192,9 +198,25 @@
   function start() {
     if (c.state === 'suspended' && !verborgen()) {
       const p = c.resume();
-      if (p && p.then) p.then(() => { if (c.state === 'running') los(); }, () => {});
+      if (p && p.then) p.then(() => { if (c.state === 'running') { los(); speelWachtrij(); } }, () => {});
     }
-    if (c.state === 'running') los();
+    if (c.state === 'running') { los(); speelWachtrij(); }
+  }
+
+  // Het eerste geluid: de aanraking die het geluid vrijgeeft, plant de context na het beeld. Een geluid dat in dezelfde
+  // aanraking (of kort erna) gevraagd wordt, wacht hier en klinkt zodra de context draait; de context wordt dan meteen na
+  // het beeld gemaakt in plaats van in rust. Een geluid dat langer dan WACHT_MS moet wachten, klinkt niet meer (te laat).
+  const WACHT_MS = 400;
+  const wachtrij = [];
+  const nuMs = () => (w.performance ? w.performance.now() : Date.now());
+  function speelWachtrij() {
+    if (!wachtrij.length || !c || c.state !== 'running') return;
+    const lijst = wachtrij.splice(0);
+    const nu = nuMs();
+    for (const x of lijst) {
+      if (nu - x.op > WACHT_MS) { stats.overgeslagen++; continue; }
+      speel(x.naam, x.o);
+    }
   }
   function ontgrendel() {
     try {
@@ -207,12 +229,15 @@
         if (blijvend) {
           if (contextGepland) return;
           contextGepland = true;
-          const maakNu = () => {
-            contextGepland = false;
-            try { laad(); if (c || !inst.aan) return; maakContext(AC); start(); } catch (e) { stats.fouten++; }
+          maakNu = () => {
+            if (!contextGepland) return;
+            contextGepland = false; maakNu = null;
+            try { laad(); if (c || !inst.aan) { wachtrij.length = 0; return; } maakContext(AC); start(); } catch (e) { stats.fouten++; }
           };
-          // na het beeld en pas als de processor even vrij is (hooguit 250 ms later)
-          naBeeld(() => (w.requestIdleCallback ? w.requestIdleCallback(maakNu, { timeout: 250 }) : maakNu()));
+          // na het beeld en pas als de processor even vrij is (hooguit 250 ms later); wacht er een geluid, dan meteen na
+          // het beeld (zie haast)
+          const m = maakNu;
+          naBeeld(() => { if (maakNu === m) { if (wachtrij.length || !w.requestIdleCallback) m(); else w.requestIdleCallback(m, { timeout: 250 }); } });
           return;
         }
         maakContext(AC);
@@ -513,9 +538,18 @@
       if (z[1]) for (const k in z[1]) if (!(k in o)) o[k] = z[1][k];
       naam = z[0];
       laad();
-      if (!inst.aan || verborgen() || !c || c.state === 'closed') { stats.overgeslagen++; return false; }
       const kn = KANALEN.includes(o.kanaal) ? o.kanaal : o.kanaal === 'meldingen' ? 'interface' : KLANKEN[naam].kanaal;
-      if (!(inst[kn] > 0) || !(inst.hoofd > 0)) { stats.overgeslagen++; return false; }
+      if (!inst.aan || verborgen() || !(inst[kn] > 0) || !(inst.hoofd > 0)) { stats.overgeslagen++; return false; }
+      if (!c || c.state === 'closed' || (c.state === 'suspended' && wachtrij.length)) {
+        // nog geen context, maar de aanraking die hem maakt is er al (pointerdown of keydown gaat voor de klik): dit geluid
+        // wacht tot de context draait
+        if ((contextGepland || (c && c.state === 'suspended')) && wachtrij.length < 4 && !Number.isFinite(o.bij)) {
+          wachtrij.push({ naam, o, op: nuMs() });
+          haast();
+          return true;
+        }
+        stats.overgeslagen++; return false;
+      }
       pasToe();
       const nu = c.currentTime;
       ruim(nu);

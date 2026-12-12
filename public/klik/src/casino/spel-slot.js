@@ -508,7 +508,8 @@
       if (pendingVersnel) { F.versnel(pendingVersnel); pendingVersnel = 0; }
       if (document.hidden) F.versnel(2);
       const saldoNa = schil.saldo();            // na de inzet, zonder de uitbetaling (die is nog niet gezien)
-      const toonWinst = c => { schil.toonSaldo(saldoNa + Math.min(c, r.uit)); };
+      // een teller die nog loopt als de ronde al afgerond is, zet het saldo niet meer terug (afronden zet r._af)
+      const toonWinst = c => { if (!r._af && !gestopt) schil.toonSaldo(saldoNa + Math.min(c, r.uit)); };
       try {
         await spel.speel(r, F, { feest, nieuw: !!o.nieuw, toonWinst, basis: z.basis || r.inzet });
       } catch (e) { OW.fout(e, 'slot ' + id); spel.rust(r); }
@@ -545,6 +546,7 @@
       const zin = `${spec.naam}. ` + (r.uit > 0 ? `Je krijgt ${bedrag(r.uit)} terug, netto ${netto >= 0 ? 'plus' : 'min'} ${bedrag(Math.abs(netto))}.` : `Je krijgt niets terug, netto min ${bedrag(r.inzet)}.`);
       fase = 'rust';
       film = null;
+      r._af = true;
       if (o.herhaling) { schil.toonSaldo(null); tekenBalk(); return; }
       schil.klaar(r, zin);
       brd.rondeKlaar();

@@ -27,6 +27,7 @@ const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const VELDEN = require('../lib/velden');
+const lid = require('../lib/lid');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -61,11 +62,8 @@ function naarRato(totaal, gewerktMs, duurMs) {
   return Math.floor(totaal * gewerktMs / duurMs);
 }
 
-async function tierVan(q, id) {
-  const r = await rijen(q, 'SELECT tier FROM accounts WHERE id = ?', [id]);
-  if (!r.length) throw new SpelFout(404, 'geen_account', 'Dit account bestaat niet.');
-  return LID.tier(Number(r[0].tier));
-}
+// lidmaatschap uit één plek (lib/lid.js), nooit de kopie accounts.tier (misbruikronde 12 dec)
+async function tierVan(q, id, nu) { return lid.tier(q, id, nu); }
 
 async function urenOp(q, id, dag) {
   const r = await rijen(q, 'SELECT COALESCE(SUM(uren), 0) AS n FROM baantje WHERE account_id = ? AND dag = ?', [id, dag]);
@@ -91,7 +89,7 @@ async function betaalAf(o) {
 
 // Wat de browser ziet (zonder slot; binnen een opdracht ziet hij de eigen wijzigingen).
 async function overzicht(q, id, nu, t) {
-  const tier = await tierVan(q, id);
+  const tier = await tierVan(q, id, nu);
   const rang = t ? t.rang : ((await tegoed.lees(q, id)) || { rang: 0 }).rang;
   const lopend = await rijen(q, "SELECT * FROM baantje WHERE account_id = ? AND status = 'loopt' ORDER BY plek", [id]);
   const dag = TIJD.dag(nu);

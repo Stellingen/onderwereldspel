@@ -49,7 +49,7 @@
     spaarRenteBedrag: function (b) { return 'ongeveer ' + b; },
     spaarPlafond: function (b) { return 'Rente tot ' + b; },
     spaarBoven: 'Boven het plafond krijg je geen rente meer.',
-    spaarLeeg: 'Zet geld vast dat je even niet nodig hebt. Morgen om 05:00 krijg je er rente over.',
+    spaarLeeg: 'Zet geld opzij dat je even niet nodig hebt. Morgen om 05:00 krijg je er rente over.',
     storten: 'Storten',
     opnemen: 'Terug naar betaalrekening',
     opnemenKort: 'Opnemen',
@@ -115,7 +115,7 @@
     leenVraagBank: 'Lenen bij de bank?',
     leenVraagBankTekst: function (open, dagen) { return 'Na ' + dagen + ' dagen moet er ' + open + ' terug zijn. Daarna komt er elke dag rente bij en verkoopt de bank je onderpand.'; },
     slot: function (rang) { return 'Vanaf ' + rang; },
-    slotTekst: function (wat, rang, xp) { return wat + ' kan vanaf ' + rang + '. Je hebt nog ' + xp + ' XP nodig.'; },
+    slotTekst: function (wat, rang, xp) { return 'Je hebt nog ' + xp + ' XP nodig.'; },
 
     // ---------------------------------------------------------------- wat levert het op
     opbrengstTitel: 'Wat levert €\u00a010.000 per dag op?',

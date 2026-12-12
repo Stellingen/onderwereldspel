@@ -49,6 +49,20 @@ test('weergave volgens FEITEN §10: 4:05, 3 uur 15 min, 2 dagen 4 uur, klok 14:3
   assert.equal(T.duur(3 * 3600e3 + 15 * 60e3), '3 uur 15 min');
   assert.equal(T.duur(86400e3), '1 dag');
   assert.equal(T.duur(2 * 86400e3 + 4 * 3600e3), '2 dagen 4 uur');
+  // een vaste duur in een zin of op een knop (OW.tijd.duurWoorden): hele minuten, nooit "0:45" naast "10 min"
+  assert.equal(T.duurWoorden(0), '0 min');
+  assert.equal(T.duurWoorden(-1), '0 min');
+  assert.equal(T.duurWoorden(20e3), '1 min', 'onder een minuut: 1 min');
+  assert.equal(T.duurWoorden(6.5 * 60e3), '7 min');
+  assert.equal(T.duurWoorden(45 * 60e3), '45 min');
+  assert.equal(T.duurWoorden(59.6 * 60e3), '1 uur', 'afgerond naar een heel uur');
+  assert.equal(T.duurWoorden(70 * 60e3), '1 uur 10 min');
+  assert.equal(T.duurWoorden(2 * 3600e3), '2 uur');
+  assert.equal(T.duurWoorden(86400e3), '1 dag');
+  assert.equal(T.duurWoorden(2 * 86400e3 + 4 * 3600e3), '2 dagen 4 uur');
+  assert.equal(T.duurWoorden(3 * 3600e3 + 40 * 60e3, { grof: true }), '4 uur');
+  assert.equal(T.duurWoorden(40 * 3600e3, { grof: true }), '2 dagen');
+  assert.equal(T.duurWoorden(20 * 60e3, { grof: true }), '20 min');
   assert.equal(T.klok(Date.UTC(2026, 11, 10, 13, 32)), '14:32');
   assert.equal(T.klok(Date.UTC(2026, 6, 10, 12, 5)), '14:05');
 });

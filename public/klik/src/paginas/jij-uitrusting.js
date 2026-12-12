@@ -697,12 +697,23 @@
           if (OW.zeg) OW.zeg(TX().gekocht(stuk(d.gekocht.stuk).naam));
         }
       });
-      p.actie('uit-verkoop', async () => {
-        if (!st.pas || !st.pas.w) return;
-        const d = await stuur('/api/uitrusting/verkoop', { stuk: st.pas.w.id, variant: st.pas.w.variant });
-        st.pas = null;
+      async function verkoop(w2) {
+        const d = await stuur('/api/uitrusting/verkoop', { stuk: w2.id, variant: w2.variant });
+        if (st.pas && st.pas.w && st.pas.w.id === w2.id && st.pas.w.variant === w2.variant) st.pas = null;
         tekenPop('hoog');
         if (d && d.verkocht) OW.meld({ soort: 'winst', titel: TX().verkocht(euro(d.verkocht.terug, 'bezit')), ico: 'geld' });
+      }
+      // Binnen de eerste tijd krijg je alles terug en gaat het in één tik. Daarna krijg je een kwart: dan eerst een vraag.
+      p.actie('uit-verkoop', async (arg, el) => {
+        if (!st.pas || !st.pas.w) return;
+        const w2 = st.pas.w;
+        const b = st.d.bezit.find(x => x.stuk === w2.id && x.variant === w2.variant);
+        if (!b || (b.volTot && b.volTot > nu())) { await verkoop(w2); return; }
+        const t = TX();
+        OW.venster({
+          titel: t.verkoopVraag(stuk(w2.id).naam), uitleg: t.verkoopUitleg(euro(b.terug, 'bezit')), vorm: 'midden', opener: el, veilig: 0,
+          knoppen: [{ tekst: t.verkoopNee, soort: 'stil' }, { tekst: t.verkopen(euro(b.terug, 'bezit')), soort: 'gevaar', doe: () => { verkoop(w2).catch(() => {}); } }]
+        });
       });
       p.actie('uit-draag', async arg => {
         const i = +arg;

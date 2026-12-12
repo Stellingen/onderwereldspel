@@ -11,7 +11,7 @@
  *   OW.straatWerk.sfeerHtml(soort, {titel, zin, chips})   kop van de pagina met beeld (één h1)
  *   OW.straatWerk.tekenSfeer(root)                         beeld en personage tekenen (na het eerste tekenen)
  *   OW.straatWerk.lidTabel(titel, rijen)                   rijen = [[label, f(tier) → tekst]]; jouw kolom gemarkeerd
- *   OW.straatWerk.duur(s)                                  "2:00", "1 uur 18 min"
+ *   OW.straatWerk.duur(s)                                  "2 min", "1 min 36 s", "1 uur 18 min"
  *   OW.straatWerk.toestand()                               {nu, rang, tier, energie, cel, zh, hitte}
  *   OW.straatWerk.foutTekst(e, TX), laadHtml(TX, fout, actie), slotHtml(...)
  * Teksten: teksten/werk.js (OW.teksten.werk).
@@ -23,6 +23,8 @@
   const TX = () => (OW.teksten && OW.teksten.werk) || null;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const geld = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon' });
+  // prijs per stuk bij het dealen: met centen, zodat aantal × prijs klopt met het totaal op de knop ("€ 9,20")
+  const stuk = c => OW.geld.tekst(c, { centen: true });
   const TIERS = ['gratis', 'vip', 'hr'];
   const regels = n => OW.regels && OW.regels[n];
   const geluid = n => { try { if (OW.geluid) OW.geluid.speel(n); } catch (e) { /* geen geluid is geen fout */ } };
@@ -44,8 +46,14 @@
   function rangNaam(r) { const R = regels('rangen'); return R && R.RANGEN[r] ? R.RANGEN[r].naam : String(r); }
   function xpTot(r) { const R = regels('rangen'); return R && R.RANGEN[r] ? Math.max(0, R.RANGEN[r].xp - toestand().xp) : 0; }
 
-  // "2:00", "4:48", "1 uur 18 min"
-  function duur(s) { return OW.tijd.duur(Math.round(s) * 1000); }
+  // een vaste wachttijd in woorden, zoals op de rest van het spel: "2 min", "1 min 36 s", "16 min", "1 uur 18 min".
+  // Niet "1:36": dat is de vorm van een afteller die loopt en leest in een tabel als een kloktijd.
+  function duur(s) {
+    s = Math.max(0, Math.round(s));
+    const r = s % 60;
+    if (!r || s >= 3600) return OW.tijd.duurWoorden(s * 1000);
+    return (s >= 60 ? Math.floor(s / 60) + ' min ' : '') + r + ' s';
+  }
 
   function foutTekst(e, t) {
     if (e && e.code === 'geen_verbinding') return t.offline;
@@ -56,7 +64,7 @@
   function lidTabel(titel, rijen, namen, jij, wat) {
     const mijn = toestand().tier;
     return h`<div class="tabel-wrap werk-lid"><table class="tabel">
-      <caption class="werk-lid__kop">${ico('klok', 'ico ico--s')}${titel}</caption>
+      <caption class="vh">${titel}</caption>
       <thead><tr><th scope="col"><span class="vh">${wat || ''}</span></th>${TIERS.map(tr => h`<th scope="col" class="r${tr === mijn ? ' is-jij' : ''}">${namen[tr]}${tr === mijn ? h`<small> ${jij}</small>` : ''}</th>`)}</tr></thead>
       <tbody>${rijen.map(([label, f]) => h`<tr><th scope="row">${label}</th>${TIERS.map(tr => h`<td class="r${tr === mijn ? ' is-jij' : ''}">${f(tr)}</td>`)}</tr>`)}</tbody>
     </table></div>`;
@@ -449,14 +457,14 @@
           <span class="rij__icoon">${ico(BAAN_ICO[b.id] || 'zak')}</span>
           <span class="rij__tekst"><span class="rij__titel">${t.baan.namen[b.id]}</span><span class="rij__sub">${t.baan.zinnen[b.id]}</span></span></label>`)}
         ${dicht.map(b => h`<div class="rij baan-rij is-op-slot"><span class="rij__icoon">${ico('slot')}</span>
-          <span class="rij__tekst"><span class="rij__titel">${t.baan.namen[b.id]}</span><span class="rij__sub">${t.baan.zinnen[b.id]}</span></span>
-          <span class="chip chip--slot">${t.baan.opSlot(rangNaam(b.vanafRang))}</span></div>`)}</div>
+          <span class="rij__tekst"><span class="rij__titel">${t.baan.namen[b.id]}</span><span class="rij__sub">${t.baan.zinnen[b.id]}</span>
+            <span class="chip chip--slot baan-rij__slot">${t.baan.opSlot(rangNaam(b.vanafRang))}</span></span></div>`)}</div>
       </fieldset>
       <p class="kleur-2 baan-uitleg">${t.baan.loonUitleg}</p>
       <div class="werk-label" id="werk-duur-l">${t.baan.duur}</div>
       <div class="schakel baan-uren" role="group" aria-labelledby="werk-duur-l">${d.keuzes.map(u => h`<button type="button" aria-pressed="${u === st.keuzeUren ? 'true' : 'false'}" data-actie="werk-uren" data-arg="${u}"${u > over ? OW.ruw(' data-uit') : ''}>${t.baan.uur(u)}</button>`)}</div>
       ${reden ? h`<p class="foutvak werk-reden" id="werk-baan-reden">${ico('info')}<span>${reden}</span></p>` : ''}
-      <button type="button" class="knop knop--hoofd knop--groot knop--breed" data-actie="werk-start"${reden || !st.keuzeBaan ? OW.ruw(' data-uit aria-describedby="werk-baan-reden"') : ''}>${t.baan.begin(geld(d.loonPerUur * st.keuzeUren))}</button>`;
+      <button type="button" class="knop knop--hoofd knop--groot knop--breed" data-actie="werk-start"${reden || !st.keuzeBaan ? OW.ruw(' data-uit aria-describedby="werk-baan-reden"') : ''}>${vol ? t.baan.morgen : t.baan.begin(geld(d.loonPerUur * st.keuzeUren))}</button>`;
   }
 
   function baanSleutel() {
@@ -533,11 +541,11 @@
         const x = d.prijzen[id], vr = d.voorraad[id];
         if (!x.open) return h`<span class="deal-prod is-op-slot">${ico('slot', 'ico ico--s')}<span class="deal-prod__naam">${t.deal.producten[id]}</span><small>${t.baan.opSlot(rangNaam(Math.max(x.vanafRang, DEAL_RANG)))}</small></span>`;
         return h`<button type="button" class="deal-prod${id === p ? ' is-gekozen' : ''}" role="radio" aria-checked="${id === p ? 'true' : 'false'}" data-actie="deal-product" data-arg="${id}">
-          ${ico(PROD_ICO[id] || 'pakket')}<span class="deal-prod__naam">${t.deal.producten[id]}</span><small>${vr ? t.deal.opVoorraad(vr.aantal) : t.deal.perStuk(geld(x.groothandel, 'kosten'))}</small></button>`;
+          ${ico(PROD_ICO[id] || 'pakket')}<span class="deal-prod__naam">${t.deal.producten[id]}</span><small>${vr ? t.deal.opVoorraad(vr.aantal) : t.deal.perStuk(stuk(x.groothandel))}</small></button>`;
       })}</div>
 
       <div class="deal-groot">
-        <div class="stat"><span class="stat__label">${t.deal.groothandel}</span><span class="stat__getal getal">${geld(pr.groothandel, 'kosten')}</span><span class="stat__extra">${t.deal.prijzenUur}</span></div>
+        <div class="stat"><span class="stat__label">${t.deal.groothandel}</span><span class="stat__getal getal">${stuk(pr.groothandel)}</span><span class="stat__extra">${t.deal.prijzenUur}</span></div>
         <div class="stat"><span class="stat__label">${t.deal.voorraad}</span><span class="stat__getal getal">${t.deal.voorraadTekst(v.aantal, d.voorraadMax)}</span>
           <span class="stat__extra">${v.aantal ? t.deal.ingekocht(geld(v.kost, 'kosten')) : t.deal.leeg}</span></div>
       </div>
@@ -562,7 +570,7 @@
           const marge = gem ? Math.round((prijs / gem - 1) * 100) : null;
           const kan = verkoopN > 0 && !wacht && !blok;
           return h`<li class="deal-buurt${best ? ' is-best' : ''}"><span class="deal-buurt__naam">${t.deal.buurtNamen[b]}${best ? h`<span class="chip chip--geld chip--klein">${t.deal.beste}</span>` : ''}</span>
-            <span class="deal-buurt__prijs"><b class="getal">${geld(prijs, 'bezit')}</b>${marge != null ? h`<small class="${marge >= 0 ? 'kleur-geld' : 'kleur-gezocht'}">${marge >= 0 ? t.deal.marge('+' + marge + '%') : t.deal.onder}</small>` : ''}</span>
+            <span class="deal-buurt__prijs"><b class="getal">${stuk(prijs)}</b>${marge != null ? h`<small class="${marge >= 0 ? 'kleur-geld' : 'kleur-gezocht'}">${marge >= 0 ? t.deal.marge('+' + marge + '%') : t.deal.onder}</small>` : ''}</span>
             <button type="button" class="knop knop--klein" data-actie="deal-verkoop" data-arg="${b}" aria-label="${t.deal.verkoopLabel(verkoopN || d.perRonde, t.deal.buurtNamen[b], geld(prijs * (verkoopN || d.perRonde), 'bezit'))}"${kan ? '' : OW.ruw(' data-uit')}>${t.deal.verkoop(verkoopN || d.perRonde)}</button></li>`;
         })}</ul></div>`)}</div>
       <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.deal.risico}</span></p>
@@ -571,6 +579,14 @@
   }
 
   // ---------------------------------------------------------------- acties
+  // Eén verzoek tegelijk per soort actie: een tweede tik terwijl het eerste verzoek loopt, doet niets (geen dubbele
+  // invoer en geen foutmelding over een stand die over een tel al anders is).
+  const loopt = new Set();
+  const eenTegelijk = (naam, fn) => async (...a) => {
+    if (loopt.has(naam)) return;
+    loopt.add(naam);
+    try { return await fn(...a); } finally { loopt.delete(naam); }
+  };
   async function start() {
     const t = TX(), d = st.baan;
     if (!d || !st.keuzeBaan) return;
@@ -598,7 +614,7 @@
     if (!l) return;
     const krijg = verdiendNu(l);
     OW.venster({
-      vorm: 'midden', titel: t.baan.vraagStop, uitleg: t.baan.vraagStopZin(geld(krijg, 'bezit'), geld(l.loon - krijg, 'bezit')), opener: el, veilig: 1,
+      vorm: 'midden', titel: t.baan.vraagStop, uitleg: t.baan.vraagStopZin(geld(krijg, 'bezit'), geld(l.loon - krijg)), opener: el, veilig: 1,
       knoppen: [
         { tekst: t.baan.stopKnop(geld(krijg, 'bezit')), soort: 'gevaar', actie: 'werk-stop-ja', arg: String(l.id) },
         { tekst: t.baan.doorwerken, soort: 'stil' }
@@ -732,10 +748,12 @@
         if (+arg > over) { geluid('fout'); OW.meld({ soort: 'fout', titel: over ? t.baan.teVeelUren(over) : t.baan.plafondVol + ' ' + OW.tijd.duur(d.volgendeDag - OW.nu()) + '.' }); return; }
         st.keuzeUren = +arg; OW.na(false);
       });
-      p.actie('werk-start', () => start());
-      p.actie('werk-ophalen', () => ophalen());
+      const startEen = eenTegelijk('baan', start), ophalenEen = eenTegelijk('baan', ophalen), stopEen = eenTegelijk('baan', stop);
+      const inkoopEen = eenTegelijk('voorraad', inkoop), terugEen = eenTegelijk('voorraad', terug), verkoopEen = eenTegelijk('straat', verkoop);
+      p.actie('werk-start', () => startEen());
+      p.actie('werk-ophalen', () => ophalenEen());
       p.actie('werk-stop', (id, el) => vraagStop(id, el));
-      p.actie('werk-stop-ja', id => stop(id));
+      p.actie('werk-stop-ja', id => stopEen(id));
       p.actie('deal-product', arg => { st.product = arg; OW.na(false); });
       p.actie('deal-aantal', arg => {
         const d = st.deal; if (!d) return;
@@ -747,9 +765,9 @@
         st.aantal = Math.max(1, Math.min(max, n));
         OW.na(false);
       });
-      p.actie('deal-inkoop', (a, el) => inkoop(el));
-      p.actie('deal-terug', () => terug());
-      p.actie('deal-verkoop', b => verkoop(b));
+      p.actie('deal-inkoop', (a, el) => inkoopEen(el));
+      p.actie('deal-terug', () => terugEen());
+      p.actie('deal-verkoop', b => verkoopEen(b));
     }
   });
 })(globalThis);

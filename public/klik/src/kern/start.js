@@ -12,9 +12,14 @@
   const ANDER = 'Je speelt op een ander apparaat verder.';
   const OFFLINE = 'Geen verbinding. Je kunt rondkijken; spelen kan weer zodra je online bent.';
 
+  // De balk bovenaan heeft één tekst tegelijk. "Ander apparaat" blijft staan tot je hier verder speelt: een korte storing
+  // in de verbinding legt er tijdelijk de balk "Geen verbinding" overheen en zet hem daarna terug.
+  let anderAan = false;
+  const anderBalk = () => OW.balk(ANDER, { tekst: 'Hier verder spelen', actie: 'claim' });
   OW.anderApparaat = function () {
     if (OW.bewaar && OW.bewaar.stop) OW.bewaar.stop();
-    OW.balk(ANDER, { tekst: 'Hier verder spelen', actie: 'claim' });
+    anderAan = true;
+    if (!offlineAan) anderBalk();
   };
   OW.actie('claim', async () => {
     await OW.api.post('/api/spel/claim', undefined, { opdracht: false });
@@ -25,7 +30,9 @@
   OW.offline = function (aan) {
     if (aan === offlineAan) return;
     offlineAan = aan;
-    OW.balk(aan ? OFFLINE : null);
+    if (aan) OW.balk(OFFLINE);
+    else if (anderAan) anderBalk();
+    else OW.balk(null);
   };
   w.addEventListener('offline', () => OW.offline(true));
   w.addEventListener('online', () => OW.offline(false));

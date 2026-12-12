@@ -17,6 +17,18 @@
   const L = w.OW.mg.opdracht;
 
   const B = 360, H = 640, KOP = 64;
+
+  // Lagen plakken op het pixelraster van het doek: bron en doel op hele apparaatpixels, zodat de browser kopieert in plaats van
+  // herbemonstert (sneller en scherper). ls = apparaatpixels per spel-eenheid van de laag.
+  function plak(g, laag, ls, sx, sy, sb, sh, dx, dy) {
+    const X = Math.round(sx * ls), Y = Math.round(sy * ls), W = Math.round(sb * ls), Hh = Math.round(sh * ls);
+    if (W > 0 && Hh > 0) g.drawImage(laag, X, Y, W, Hh, Math.round(dx * ls) / ls, Math.round(dy * ls) / ls, W / ls, Hh / ls);
+  }
+  // een hele laag op 1 : 1 (de laag is round(640 × ls) hoog; naar 640 eenheden rekken zou elk beeld herbemonsteren)
+  function heel(g, laag) {
+    const ls = laag.width / B;
+    g.drawImage(laag, 0, 0, laag.width, laag.height, 0, 0, B, laag.height / ls);
+  }
   const RAIL = [236, 350];                    // hoogte van de twee rails (midden van de schijf)
   const KRUIS = 180, BAAN = 156, R = 30;      // het vizier, hoe ver de schijf begint, straal van de schijf
   const DAK = 512, JIJ = { x: 66, y: 616, h: 200 };
@@ -120,7 +132,7 @@
     const y = RAIL[rail], ls = tk.laag('stad').width / B;
     const top = y - R - 24, hoog = 2 * R + 40;
     if (alleen) {
-      g.drawImage(tk.laag('stad'), 0, top * ls, B * ls, hoog * ls, 0, top, B, hoog);
+      plak(g, tk.laag('stad'), ls, 0, top, B, hoog, 0, top);
     }
     const l = st.laatste;
     const nu = st.fase === 'ronde' && st.rail === rail;
@@ -148,12 +160,12 @@
 
   function scene(g, tk, st, t) {
     const ls = tk.laag('stad').width / B;
-    g.drawImage(tk.laag('stad'), 0, 0, B, H);
+    heel(g, tk.laag('stad'));
     strook(g, tk, 0, st, t, false);
     strook(g, tk, 1, st, t, false);
     if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'achter:0', JIJ.x, JIJ.y, JIJ.h);
-    g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
-    g.drawImage(tk.laag('kop'), 0, 606 * ls, B * ls, 34 * ls, 0, 606, B, 34);
+    plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
+    plak(g, tk.laag('kop'), ls, 0, 606, B, 34, 0, 606);
     pips(g, st);
     // treffers op het dak: een stapel omgeklapte schijfjes
     for (let i = 0; i < st.treffers; i++) {

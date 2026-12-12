@@ -175,8 +175,9 @@
     if (!mijn) {
       const kan = d.families.filter(f => f.vanafRang <= mijnRang()).slice(0, 3);
       const toon = kan.length ? kan : d.families.slice(0, 3);
+      const eerste = d.families.reduce((m, f) => Math.min(m, f.vanafRang), Infinity);
       return h`<div class="fam-kop__tekst"><h1 tabindex="-1" id="fam-t">${t.titel}</h1><p>${t.zin}</p>
-          <p class="fam-kop__klein">${t.kiesZin}</p></div>
+          <p class="fam-kop__klein">${kan.length ? t.kiesZin : t.nogGeen(rangNaam(eerste))}</p></div>
         <div class="fam-kop__wapens" aria-hidden="true">${toon.map((f, i) => h`<span class="fam-kop__w fam-kop__w--${i}">${wapen(f.id, 84)}</span>`)}</div>`;
     }
     const j = d.jij;
@@ -235,7 +236,7 @@
       const u = !s ? 'open' : s.status === 'klaar' ? (s.punten >= 3 ? 'winst' : s.punten >= 1 ? 'gelijk' : 'verlies') : s.status;
       stippen.push(h`<li class="fam-slag__stip fam-slag__stip--${u}"><span class="vh">${s ? t.slagGespeeld[u] || '' : ''}</span></li>`);
     }
-    const slagReden = !oorlog ? h`${t.slagWachtOorlog} ${t.oorlogOver.toLowerCase()} ${OW.tot(p.oorlogVan)}.` : j.slagenOver <= 0 ? t.slagGeenOver : null;
+    const slagReden = !oorlog ? h`${t.slagWachtOorlog} ${t.oorlogOver} ${OW.tot(p.oorlogVan)}.` : j.slagenOver <= 0 ? t.slagGeenOver : null;
     const rangOk = mijnRang() >= d.regels.stoelRang;
     const vanaf = j.stoelVanaf || (d.account && d.account.stoelVanaf) || 0;
     const duelReden = j.duelVandaag ? t.duelVandaag : !rangOk ? t.duelEis(rangNaam(d.regels.stoelRang)) : vanaf > nu ? t.duelAccount(datum(vanaf)) : null;
@@ -409,7 +410,7 @@
         <div class="fam-kaart__kop">${wapen(f.id, 52)}
           <div class="krimp"><h3 class="fam-kaart__naam">${f.naam}</h3><p class="fam-kaart__sterk">${f.sterk.charAt(0).toUpperCase() + f.sterk.slice(1)}</p></div></div>
         <div class="fam-kaart__feiten">
-          <span>${ico('ster', 'ico ico--s')}${t.vanaf(rangNaam(f.vanafRang))}</span>
+          ${mijnRang() < f.vanafRang ? '' : h`<span>${ico('ster', 'ico ico--s')}${t.vanaf(rangNaam(f.vanafRang))}</span>`}
           <span>${ico('familie', 'ico ico--s')}${t.leden(f.leden)}</span>
           <span>${ico('stad', 'ico ico--s')}${t.delen[f.deel] || ''}</span>
         </div>

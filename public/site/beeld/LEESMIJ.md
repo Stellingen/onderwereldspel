@@ -32,31 +32,39 @@ een staand beeld op 390 px breed (bijvoorbeeld 390 × 640 tot 390 × 760) goed b
 
 ### 2. Sfeerbeeld per tab: 21:9, viewBox `0 0 1600 686`
 
-`tab-spel.svg`, `tab-klussen.svg`, `tab-pixelstad.svg`, `tab-casino.svg`, `tab-families.svg`, `tab-lidmaatschap.svg`,
+`tab-spel.svg`, `tab-klussen.svg`, `tab-casino.svg`, `tab-families.svg`, `tab-lidmaatschap.svg`,
 `tab-verhaal.svg`, `tab-hulp.svg`.
 
 - Insteek: `<img fetchpriority="high" width="1600" height="686">` met `object-fit: cover; object-position: 50% 50%`.
 - Op 390 × 260 (3:2) blijft x 285 tot 1315 over; het onderwerp staat daarbinnen, iets rechts van het midden (x 700 tot 1250),
   zodat de tekst op 1440 links op 5/12 op het donkere deel staat. De linkerrand loopt al donker af; een extra verloop mag.
 - Kleurzweem per tab (gebakken in het beeld, zelfde tint als de tabkleur): Spel messing, Klussen `--deel-straat`,
-  Pixelstad `--deel-stad`, Verhaal #F58350, Casino rood en `--deel-casino`, Families `--deel-jij`, Lidmaatschap `--hr`,
+  Verhaal #F58350, Casino rood en `--deel-casino`, Families `--deel-jij`, Lidmaatschap `--hr`,
   Hulp `--tekst-2`.
-- Onderwerp: Spel straat onder een brug · Klussen steeg met deur en koevoet · Pixelstad stad schuin van boven met verkeer
-  (decor tot er echte stadsbeelden zijn, ontwerp 08 §2.5) · Casino zaal met tafels en rood licht · Families lange tafel
+- Onderwerp: Spel straat onder een brug · Klussen steeg met deur en koevoet · Casino zaal met tafels en rood licht · Families lange tafel
   onder een lamp · Lidmaatschap bar met menukaart · Verhaal bezorgscooter in de regen · Hulp telefooncel bij een kiosk.
 
 ### 3. Deelbeelden en banner (JPEG, gemaakt uit dezelfde SVG's)
 
 - `og/og-algemeen.jpg` 1200 × 630 (openingsbeeld, woordmerk linksonder op een band van 120 px).
-- `og/og-<tab>.jpg` 1200 × 630 voor elke tab (spel, klussen, pixelstad, casino, families, lidmaatschap, verhaal, hulp).
+- `og/og-<tab>.jpg` 1200 × 630 voor elke tab (spel, klussen, casino, families, lidmaatschap, verhaal, hulp).
 - `banner-1500x500.jpg` brede banner (profielkop sociale media), `banner-1600x686.jpg` 21:9 voor nieuws en mails.
+
+De Pixelstad staat niet op de site (besluit eigenaar 12 december, STIJL.md): `scripts/beeld/tabs.js` kent zijn tekening nog,
+maar `maak.js` maakt geen `tab-pixelstad.svg` en geen `og-pixelstad.jpg` meer.
+
+### 4. Schermen uit het spel (A2-8)
+
+`spel-start`, `spel-klus`, `spel-bajes`, `spel-familie`, `mg-grab`, `mg-talk`, `casino-roulette`: elk als `<naam>.webp`
+(360 × 779) en `<naam>-2x.webp` (720 × 1558), gemaakt met `node scripts/site-beelden.js` op een eigen server met een
+gevuld account. De site toont ze in telefoonkaders met srcset (`public/site/v-tab.js`, `telefoon`).
 
 ## Groottes
 
 Zie de tabel onderaan, door het script bijgewerkt. Let op de budgetten (ontwerp 08 §2.5 en §7): het openingsbeeld is
 over de lijn ongeveer 17 KB (brotli) of 23 KB (gzip) en past zo binnen "beelden boven de vouw ≤ 25 KB". Lever het dus
-verpakt uit (brotli of gzip voor `image/svg+xml`). Spel, Lidmaatschap en Pixelstad komen onverpakt boven de 8 KB van 08 §2.5
-uit (8,1 tot 11,4 KB); verpakt zijn ze allemaal ≤ 2,3 KB. Geen enkele SVG heeft tekst, script of een adres van buiten.
+verpakt uit (brotli of gzip voor `image/svg+xml`). Spel en Lidmaatschap komen onverpakt boven de 8 KB van 08 §2.5
+uit (8,1 en 8,8 KB); verpakt zijn ze allemaal ≤ 2,3 KB. Geen enkele SVG heeft tekst, script of een adres van buiten.
 Overzicht van alles op 1440 en 390: `docs/revamp/bouw/beeld/site-sfeer.png`. Test: `node --test tests/eenheid/site-beeld.test.js`.
 <!-- groottes -->
 | Bestand | Bytes | gzip | brotli | Elementen |
@@ -73,7 +81,6 @@ Overzicht van alles op 1440 en 390: `docs/revamp/bouw/beeld/site-sfeer.png`. Tes
 | `tab-hulp.svg` | 5899 | 1580 | 1381 | 78 |
 | `tab-klussen.svg` | 6189 | 1703 | 1484 | 90 |
 | `tab-lidmaatschap.svg` | 8795 | 2253 | 1867 | 61 |
-| `tab-pixelstad.svg` | 11442 | 2641 | 2267 | 101 |
 | `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
 | `tab-verhaal.svg` | 6894 | 1799 | 1601 | 84 |
 | `og/og-algemeen.jpg` | 73938 |  |  |  |
@@ -82,7 +89,6 @@ Overzicht van alles op 1440 en 390: `docs/revamp/bouw/beeld/site-sfeer.png`. Tes
 | `og/og-hulp.jpg` | 49900 |  |  |  |
 | `og/og-klussen.jpg` | 47860 |  |  |  |
 | `og/og-lidmaatschap.jpg` | 60269 |  |  |  |
-| `og/og-pixelstad.jpg` | 77261 |  |  |  |
 | `og/og-spel.jpg` | 52612 |  |  |  |
 | `og/og-verhaal.jpg` | 52370 |  |  |  |
 | `banner-1500x500.jpg` | 113506 |  |  |  |

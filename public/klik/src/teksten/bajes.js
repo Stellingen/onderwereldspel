@@ -27,6 +27,10 @@
     straf: function (duur) { return 'Je straf: ' + duur + ' cel'; },
     reden: Object.freeze({
       klus: function (naam) { return 'Gepakt bij ' + naam; },
+      vlucht: function (naam) { return 'Op de vlucht gepakt: ' + naam; },
+      auto: 'Gepakt bij het stelen van een auto',
+      deal: 'Gepakt bij het dealen',
+      opdracht: 'Gepakt bij een contract',
       controle: 'Opgepakt bij een controle',
       inval: 'Opgepakt bij een inval',
       anders: 'Opgepakt'

@@ -12,10 +12,13 @@
 .kaart--hr{background:radial-gradient(120% 90% at 0% 0%,var(--hr-vlak-2),var(--hr-vlak) 60%);border-color:color-mix(in oklab,var(--hr) 45%,transparent)}
 .kaart--vip{background:var(--vip-vlak);border-color:color-mix(in oklab,var(--vip) 40%,transparent)}
 
-/* één getal met label; cijfers met vaste breedte zodat een tikkend bedrag niet verspringt (advies 03-ui/08 §3.5) */
+/* één getal met label. Een bedrag dat stilstaat houdt gewone cijfers (in Schibsted maakt tabular-nums de punt even breed als
+   een cijfer: "€ 2 . 300"); alleen terwijl de teller loopt (.is-telt, ui/teller.js) vaste breedte, zodat hij niet verspringt
+   (advies 03-ui/08 §3.5, ontwerp 03 §2.3) */
 .stat{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
 .stat__label{font-size:var(--t-s);color:var(--tekst-2)}
-.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:normal}
+.stat__getal.is-telt,.stat__getal .is-telt{font-variant-numeric:tabular-nums}
 .stat__getal--groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
 .stat__extra{font-size:var(--t-s);color:var(--tekst-2)}
 }

@@ -7,7 +7,8 @@
  * - Elke functie krijgt de tijd mee als ms (servertijd). Hier wordt nooit de klok gelezen: de server geeft zijn eigen
  *   klok, de browser OW.nu() (kern/klok.js).
  * - Zomertijd en wintertijd komen uit Intl; geen eigen tabel.
- * - duur(): `4:05` onder een uur, "3 uur 15 min", "2 dagen 4 uur" (FEITEN §10). klok(): `14:32`.
+ * - duur(): `4:05` onder een uur, "3 uur 15 min", "2 dagen 4 uur" (FEITEN §10), voor een afteller. klok(): `14:32`.
+ * - duurWoorden(): een vaste duur in een zin of op een knop: "7 min", "1 uur 10 min", "2 dagen 4 uur" (OW.tijd.duurWoorden).
  *
  * Draait in Node (CommonJS) en in de browser (OW.tijd). Geen DOM.
  */
@@ -110,6 +111,31 @@
     return dg + (dg === 1 ? ' dag' : ' dagen') + (ur ? ' ' + ur + ' uur' : '');
   }
 
+  // Een vaste duur in woorden, voor in een zin of op een knop ("Trainen, 7 min", "Duurt 1 uur 10 min", "3 uur geleden").
+  // Niet voor een afteller die loopt; daarvoor is duur() ('4:05'). Afgerond op hele minuten, nooit minder dan "1 min"
+  // (behalve bij 0 of minder: "0 min"). Vanaf een dag: dagen en uren.
+  //   o.grof  alleen de grootste eenheid, afgerond: "45 min", "3 uur", "2 dagen" (voor "hoe lang geleden")
+  function duurWoorden(ms, o) {
+    ms = +ms || 0;
+    if (ms <= 0) return '0 min';
+    var grof = !!(o && o.grof);
+    var m = Math.max(1, Math.round(ms / MIN));
+    if (m < 60) return m + ' min';
+    var dagen = function (n) { return n + (n === 1 ? ' dag' : ' dagen'); };
+    if (grof) {
+      var u0 = Math.round(ms / UUR);
+      if (u0 < 24) return u0 + ' uur';
+      return dagen(Math.round(ms / DAG));
+    }
+    if (m < 24 * 60) {
+      var u = Math.floor(m / 60), r = m % 60;
+      return u + ' uur' + (r ? ' ' + r + ' min' : '');
+    }
+    var uren = Math.round(ms / UUR);
+    var dg = Math.floor(uren / 24), ur = uren % 24;
+    return dagen(dg) + (ur ? ' ' + ur + ' uur' : '');
+  }
+
   // kloktijd in Amsterdam: '14:32'
   function klok(ms) {
     var d = delen(ms);
@@ -136,6 +162,6 @@
     SEIZOEN_WEKEN: SEIZOEN_WEKEN, SEIZOEN_EERSTE: SEIZOEN_EERSTE,
     delen: delen, verschil: verschil, opWandklok: opWandklok,
     dag: dag, dagBegin: dagBegin, volgendeWissel: volgendeWissel, weekBegin: weekBegin,
-    duur: duur, klok: klok, seizoen: seizoen
+    duur: duur, duurWoorden: duurWoorden, klok: klok, seizoen: seizoen
   };
 });

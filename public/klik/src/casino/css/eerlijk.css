@@ -50,5 +50,10 @@
 .ee-ronde__tijd{font-size:var(--t-xs);color:var(--tekst-3);white-space:nowrap}
 .ee-ronde__geld{grid-area:g;font-size:var(--t-xs);color:var(--tekst-2)}
 .ee-ronde__doe{grid-area:d;font-size:var(--t-s);font-weight:var(--g-half);color:var(--messing-tekst)}
+.ee-uitkomst{margin:0;font-size:var(--t-s);line-height:var(--l-s)}
+.ee-zelf{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.ee-zelf summary{min-block-size:44px;display:flex;align-items:center;cursor:pointer;color:var(--messing-tekst);font-weight:var(--g-half)}
+.ee-zelf p{margin:0}
+.ee-zelf code{overflow-wrap:anywhere}
 @media (width >= 1024px){.ee-reken{grid-column:1 / -1}}
 }

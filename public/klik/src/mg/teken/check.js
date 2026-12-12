@@ -27,7 +27,7 @@
   const ZAAD_DOUANIER = 6131;
 
   const INKT = '#1E2328', INKT2 = '#5A5F63', PAP = ['#EEE6D2', '#E2D8C0', '#C9BEA4'];
-  let K = null, vorige = '', ls = 1, hij = null;
+  let K = null, vorige = '', ls = 1, hij = null, papier = null, nagekeken = null;
 
   function pil(g, x, y, b, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, b, h, r); else g.rect(x, y, b, h); }
 
@@ -129,10 +129,14 @@
   }
 
   // ---------------------------------------------------------------- per beeld
-  function rijen(g, st) {
-    const l = st.laatste;
-    const uit = (st.fase === 'pauze' || st.fase === 'klaar') && l && l.soort !== 'wacht' ? l : null;
-    st.vakken.forEach((v, i) => {
+  // De vakken op het papier. In de pauze ligt de nieuwe brief er nog niet: dan staat de brief die net is nagekeken er
+  // (met de uitslag), en vóór de eerste ronde een leeg papier. Zo kun je niets lezen voor de ronde begint, en telt een keuze
+  // vlak na het begin nooit als te vroeg terwijl je de brief al zag.
+  function rijen(g, st, papier) {
+    const uit = (st.fase === 'pauze' || st.fase === 'klaar') ? nagekeken : null;
+    const leeg = st.fase === 'pauze' && !uit;
+    const vakken = uit && papier[uit.ronde] ? papier[uit.ronde].vakken : st.vakken;
+    vakken.forEach((v, i) => {
       const r = V.rijen[i];
       let rand = null, vul = null;
       if (uit && i === uit.goed) { vul = 'rgba(233,185,73,0.28)'; rand = uit.gekozen === uit.goed ? K.geld : K.messing; }
@@ -143,9 +147,13 @@
       g.fillStyle = INKT; g.beginPath(); g.arc(r.x + 24, r.y + r.h / 2, 14, 0, Math.PI * 2); g.fill();
       g.fillStyle = PAP[0]; g.font = `700 16px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(String(i + 1), r.x + 24, r.y + r.h / 2 + 1);
-      // naam van het vak en de twee waarden
+      // naam van het vak en de twee waarden (op een leeg papier alleen lege regels)
       g.textAlign = 'left';
       g.fillStyle = INKT2; g.font = `600 11px ${K.fTekst}`; g.fillText(v.naam, r.x + 48, r.y + 14);
+      if (leeg) {
+        g.fillStyle = PAP[2]; pil(g, r.x + 48, r.y + 30, 120, 8, 4); g.fill(); pil(g, r.x + 196, r.y + 30, 116, 8, 4); g.fill();
+        return;
+      }
       g.fillStyle = INKT; g.font = `700 15px ${K.fTekst}`;
       g.fillText(v.register, r.x + 48, r.y + 35, 136);
       g.fillStyle = '#16365A'; g.fillText(v.brief, r.x + 196, r.y + 35, 132);
@@ -195,7 +203,7 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
-      vorige = '';
+      vorige = ''; papier = null; nagekeken = null;
       tk.laag('post', tekenPost);
       tk.laag('kozijn', tekenKozijn);
       ls = tk.laag('post').width / B;
@@ -209,6 +217,8 @@
     },
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
+      if (!papier) papier = spel.papieren();
+      if (l && l.soort !== 'wacht' && l.ronde != null) nagekeken = l;   // een druk in de pauze wist de vorige uitslag niet
       const kijkt = st.fase === 'ronde' && !st.zonderKlok && (st.einde - t) < 0.25 * (st.einde - st.begin);
       const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${kijkt}|${tk.doek.canvas.width}`;
       if (sleutel === vorige) { if (st.fase === 'ronde') balk(g, st, t); return; }
@@ -219,7 +229,7 @@
       tekenHij(g, kijkt || fout);
       g.drawImage(tk.laag('kozijn'), HOKJE.x * ls, HOKJE.y * ls, HOKJE.b * ls, HOKJE.h * ls, HOKJE.x, HOKJE.y, HOKJE.b, HOKJE.h);
       if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, VLOER, LENGTE);
-      rijen(g, st);
+      rijen(g, st, papier);
       balk(g, st, t);
       opdracht(g, st);
       pips(g, st);
