@@ -20,7 +20,7 @@ const RANGEN = require('../../gedeeld/regels/rangen');
 const DAG = 864e5;
 let browser, db;
 
-async function speler({ xp = 12500 } = {}) {
+async function speler({ xp = RANGEN.RANGEN[7].xp } = {}) {   // Ritselaar, stap 1 (XP uit rangen.js, M2-25)
   const ctx = await browser.newContext();
   const naam = `Jij_${crypto.randomBytes(4).toString('hex')}`;
   const r = await ctx.request.post(URL + '/api/registreer', {

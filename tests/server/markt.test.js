@@ -62,7 +62,8 @@ let klok = Date.UTC(2026, 11, 10, 6, 0, 0);        // 07:00 in Amsterdam
 const ctx = { log: maakLog({ stil: true }), klok: () => klok, config: { productie: false, test: true }, marktToeval: zaadToeval(7) };
 const koekje = new Map();
 
-async function account({ xp = 6500, bank = 0 } = {}) {
+const INBREKER_XP = require('../../gedeeld/regels/rangen').RANGEN[5].xp;   // rang 5 (M2-25: 7.000 XP)
+async function account({ xp = INBREKER_XP, bank = 0 } = {}) {
   nr++;
   const naam = `mk_${nr}_${crypto.randomBytes(2).toString('hex')}`;
   const r = await db.q('INSERT INTO accounts SET ?', [{ naam, naam_klein: naam, straatnaam: naam.slice(0, 16), straatnaam_sleutel: naam,
@@ -390,7 +391,7 @@ test('kosten zitten in het verschil: meteen terugverkopen levert minder op; aand
 });
 
 test('plafonds per rang gelijk voor iedereen; rang te laag; dicht in de cel', async () => {
-  const id = await account({ xp: 6500, bank: 5e8 });         // Inbreker: rang 5
+  const id = await account({ xp: INBREKER_XP, bank: 5e8 });  // Inbreker: rang 5
   const I = E.I(5);
   const p = await prijsNu(id);
   const teVeel = await handel(id, { fonds: 'OBL', kant: 'koop', bedrag: Math.round(5 * I) + 100, prijs_gezien: p.OBL });

@@ -44,6 +44,7 @@
     borgTeWeinigBank: function (heb, kost) { return 'Je hebt ' + heb + ' op de bank en de borg is ' + kost + '.'; },
     borgTeWeinigZwart: function (heb, kost) { return 'Je hebt ' + heb + ' zwart en de advocaat kost ' + kost + '.'; },
     borgLaden: 'De prijs van de advocaat wordt opgehaald.',
+    borgGeen: 'Borg lukt nu niet: daarvoor heb je te weinig op de bank en te weinig zwart geld. Wat wel kan: werken in je cel (geld op je bank en korter zitten), ontsnappen, het verhoor, of je straf uitzitten.',
     keuzesLaden: 'Wat het kost, wordt opgehaald.',
     borgBetaald: 'Borg betaald. Je bent vrij.',
 

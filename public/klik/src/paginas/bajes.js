@@ -104,7 +104,8 @@
         <button type="button" class="knop knop--groot bajes__knop" data-actie="bajes-borg" data-arg="zwart" aria-describedby="borg-zwart"${kanZwart ? '' : OW.ruw(' aria-disabled="true"')}>
           <b>${t.borgZwart(euro(b.zwart))}</b><small>${t.borgZwartSub}</small></button>
         ${kanZwart ? '' : h`<p class="bajes__reden-knop" id="borg-zwart">${t.borgTeWeinigZwart(euro(zwart, 'bezit'), euro(b.zwart))}</p>`}`}
-      </div>`;
+      </div>
+      ${!kanBank && b.zwart != null && !kanZwart && t.borgGeen ? h`<p class="tipvak bajes__borg-geen">${ico('info')}<span class="tipvak__tekst">${t.borgGeen}</span></p>` : ''}`;
   }
 
   function intussenHtml(t) {
