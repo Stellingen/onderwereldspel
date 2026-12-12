@@ -226,3 +226,8 @@ een opnieuw opgebouwde rij `__v = -1` en wordt het rustwerk gepland. Test: `test
   ongewijzigd. Bouwtijd gelijk (6 bladen van 21 beelden: ±100 tot 300 ms, zoals voor het herstel op deze drukke machine).
 - Gemeten (alle rijen, H 96 en 192, twee personen): binnen het lijf 0 halfdoorzichtig (alleen echte gaten tussen de benen van
   `lopen-voor`); de zachte rand 5 tot 14%. Test: `tests/speel/stromen/vlucht.test.js` (sprites), `tests/visueel/persoon-teken.test.js` 5/5.
+
+## 12 dec nacht, A2-5 (minigames) aan personage: `Persoon.vooraf` en de kast
+De minigames tekenen de speler nu met de kleding uit de kast (`P.sprites(spec, {H, rijen, aan: OW.schil.kleding()})`). `vooraf`
+bouwt zonder `aan`, dus dat blad past niet meer en het spel bouwt bij het openen opnieuw (trager begin). Graag in `vooraf` (regel
+± 535 van `persoon-sprites.js`) als `o.aan` ontbreekt: `OW.schil && OW.schil.kleding && OW.schil.kleding()`. Eén regel.

@@ -48,14 +48,15 @@ function accountNr(x) {
 
 async function overzicht(q, acc, nu) {
   const st = await lid.stand(q, acc.id, nu);
-  const a = (await rijen(q, `SELECT a.proef_gebruikt, a.mail_lid, t.rang FROM accounts a LEFT JOIN tegoed t ON t.account_id = a.id
+  const a = (await rijen(q, `SELECT a.proef_gebruikt, a.mail_lid, a.email, a.email_ok_op, t.rang FROM accounts a LEFT JOIN tegoed t ON t.account_id = a.id
     WHERE a.id = ?`, [acc.id]))[0] || {};
   const gebruikt = !!Number(a.proef_gebruikt);
   return {
     tier: st.tier, naam: LID.naam[st.tier], tot: st.tot,
     periodes: await lid.periodes(q, acc.id, nu),
     proef: { kan: !gebruikt && Number(a.rang || 0) >= lid.PROEF_RANG && st.nr < 2, gebruikt, vanafRang: lid.PROEF_RANG, dagen: lid.PROEF_DAGEN },
-    betalen: 'uit', mailLid: !!Number(a.mail_lid), nu
+    // mailBekend: een bevestigd e-mailadres (zonder adres biedt de kaart "Mail me als het kan" niet aan; A2-3)
+    betalen: 'uit', mailLid: !!Number(a.mail_lid), mailBekend: !!(a.email && a.email_ok_op), nu
   };
 }
 

@@ -38,6 +38,10 @@ const TIJD = require('../../gedeeld/tijd');
 const compat = require('../verhaal/compat');
 const Persoon = require('../../gedeeld/persoon/persoon');
 const { stabiel } = require('../lib/opdracht');
+// De kast voor de opstart: {aan, toon} (leeg = de basiskleding van je personage)
+async function kastVoorOpstart(q, id) {
+  try { const k = await require('./winkel').kastVan(q, id); return { aan: k.aan || {}, toon: k.toon || {} }; } catch (e) { return { aan: {}, toon: {} }; }
+}
 // Vermogensbelasting vooraf: het bedrag dat de nacht van de bank haalt (nooit meer dan er staat) en het moment.
 async function belastingVooruit(q, id, rang, nu) {
   const B = require('../lib/belasting');
@@ -181,6 +185,8 @@ module.exports = function spel(app, ctx) {
       },
       verdacht: false,                 // de speler ziet nooit of hij verdacht is; het veld bestaat voor de vorm van T
       stand,
+      // de kast van de server (wat je draagt en wat je toont), zodat het personage bij het eerste beeld de juiste kleren heeft
+      kast: await kastVoorOpstart(db, id),
       rev: ss[0] ? Number(ss[0].rev) : 0,
       apparaat: apparaatId(req.sessie),
       nu,

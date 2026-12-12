@@ -156,6 +156,11 @@
     const char = w.S && w.S.profiel ? w.S.profiel.char : null;
     return P.spec(char && typeof char === 'object' ? char : {});
   }
+  // de kleding uit de kast van de server, zoals overal in het spel (ui/kleding.js, A2-3; OW.schil.tekenPersoon geeft hem ook
+  // als `aan` aan de tekenaar); null = de basiskleding van je personage
+  function kledingNu() {
+    try { return w.OW.schil && typeof w.OW.schil.kleding === 'function' ? w.OW.schil.kleding() || null : null; } catch (e) { return null; }
+  }
 
   function maakPersoon(spec, sprites, rijen) {
     const st = MG.stats.persoon;
@@ -296,7 +301,8 @@
       const H = P.spriteMaat(hCss, 1, doek ? doek.pixels().dpr : 1);
       const rijen = def.persoon.rijen || ['staan'];
       MG.stats.persoon.gebouwd++;
-      return P.sprites(spec, { H, rijen }).then(sp => { sprites = sp; persoon = tekenCtx.persoon = maakPersoon(spec, sp, rijen); return persoon; });
+      const aan = kledingNu();
+      return P.sprites(spec, Object.assign({ H, rijen }, aan ? { aan } : {})).then(sp => { sprites = sp; persoon = tekenCtx.persoon = maakPersoon(spec, sp, rijen); return persoon; });
     }
 
     // -------------------------------------------- de simulatie (logica zonder DOM)

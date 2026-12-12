@@ -101,3 +101,15 @@ van de server was leeg toen de verzoeken faalden. Tegen mijn eigen server op 339
 - **Statusbezit (late spel, voorstel A):** `gedeeld/data/status.js`, migratie 062 (`bezit.soort` 'status'), boekingssoort
   `status`. `POST /api/bezit/status/koop` werkt met wit geld en is idempotent; terugverkopen kan niet. Het telt niet als vermogen en geeft geen kans,
   buit of XP. Titel en rand op profiel en ranglijst, ranglijst "Aanzien" per seizoen. Test `afwerk-server.test.js` nr. 6.
+
+## Deel 4 (12 december nacht)
+- **Negatieve t na het aftellen:** een druk vlak na het aftellen heeft na de correctie een t tot −`CORRECTIE.max`. Die is
+  geldig en speelt mee zoals in de browser; eerst weigerde de server de hele opname (422 voor een eerlijke speler).
+- **Vlucht op `v`:** rennen en plankgas spelen met `drukken` na zoals de andere spellen (`lib/naspelen.js`); `vluchtNaspelen`
+  doet dat ook als het de regels met `v` krijgt.
+- **Slag:** "geen mens" meet op de ruwe reactie (tik + `correctie`): middelste onder 110 ms of alles binnen 15 ms.
+  Reacties onder 120 ms gecorrigeerd tellen al nooit als winst, dus in de praktijk vangt de spreiding een script met een
+  vaste reactie; een script dat wisselend wacht, vangt alleen de bewaker.
+- **Uitslag in Chromium** (tests van A2-5 en A2-6, op mijn server): groep 5 8/8 (ontsnap, verhoor, oefen, opdracht en de vier
+  bajeswerken), carjack 6/6, rennen, plankgas en de slag 3/3, de achttien klusspellen 18/18: 35/35. In Node
+  (`tests/server/naspelen.test.js`): 28 spellen gelijk, ook met een druk direct na het aftellen.

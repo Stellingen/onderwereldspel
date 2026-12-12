@@ -210,7 +210,9 @@ test('kern draait in een vm zonder ReferenceError en maken alleen OW, S en T glo
 // ---------------------------------------------------------------- koude start (afwerkronde 2, FEITEN §11.1)
 const KB = 1024;
 const BUDGET = {                        // brotli, harde grens; kern + klik.js samen ≤ 250 KB (hard 280): kern is nu alles
-  'kern.js': 250 * KB, 'klik.css': 20 * KB, 'mg.js': 120 * KB, 'casino.js': 140 * KB
+  'kern.js': 250 * KB, 'klik.css': 20 * KB, 'mg.js': 120 * KB, 'casino.js': 140 * KB,
+  // de spellen in groepen (A2-5): elk laadt pas bij zijn eerste spel of in rust; samen met mg nooit boven 120 KB bij het eerste spel
+  'mg-klus1.js': 70 * KB, 'mg-klus2.js': 70 * KB, 'mg-klus3.js': 70 * KB, 'mg-actie.js': 70 * KB, 'mg-bajes.js': 70 * KB
 };
 const RUW = { 'klik.css': 110 * KB, 'mg.css': 40 * KB, 'casino.css': 90 * KB };
 test('koude start: de bundels blijven binnen de budgetten van FEITEN §11.1', () => {
@@ -232,10 +234,11 @@ test('koude start: de bundels blijven binnen de budgetten van FEITEN §11.1', ()
     if (x && x.ruw.length > max) fout.push(`${sleutel}: ${(x.ruw.length / KB).toFixed(1)} KB onverpakt, budget ${max / KB} KB`);
   }
   console.log('# ' + regels.join(', '));
-  // mg is van de minigamegroep (A2-5, A2-6): boven budget is een melding, geen rode test van de kern
-  const kernFout = fout.filter(f => !/^mg\./.test(f));
-  if (fout.length !== kernFout.length) console.log('# boven budget (minigames): ' + fout.filter(f => /^mg\./.test(f)).join('; '));
-  assert.deepEqual(kernFout, []);
+  // sinds A2-5 ook voor mg en de groepen een harde grens; en mg plus de grootste groep (wat het eerste spel laadt) ≤ 120 KB
+  const mgPlus = Math.max(...['mg-klus1', 'mg-klus2', 'mg-klus3', 'mg-actie', 'mg-bajes'].map(n => { const x = b.geef(n, 'js'); return x ? br(x.ruw) : 0; }));
+  const mg = b.geef('mg', 'js');
+  if (mg && br(mg.ruw) + mgPlus > 120 * KB) fout.push(`mg.js plus de grootste groep: ${((br(mg.ruw) + mgPlus) / KB).toFixed(1)} KB brotli, budget 120 KB`);
+  assert.deepEqual(fout, []);
 });
 
 test('koude start: elke pagina en elk tekstbestand in precies één bundel; elk pad van een latere bundel staat in zijn kaart', () => {

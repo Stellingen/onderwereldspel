@@ -508,6 +508,39 @@ test('nep-klok: de kop van het eindscherm volgt wat de server besloot', async ()
   } finally { await context.close(); }
 });
 
+// A2-5 (speeltest mobiel, ernstigste punt): de speler draagt in de minigame de kleding uit de kast, zoals overal in het spel
+test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await tot(page, () => !!(window.OW && OW.kleding && OW.Catalogus));
+    const meet = async () => {
+      await start(page, { zaad: 9, moeilijk: 0.5 });
+      await page.clock.runFor(100);
+      const r = await page.evaluate(() => {
+        const P = OW.Persoon, k = OW.kleding.kleur('werkjas', 'oranje').c, t = P.tonenStof(k);
+        const doelen = [t.b, t.h, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+        const c = MG.huidig.doek.canvas, sc = c.width / 360;
+        const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * sc));
+        const x0 = Math.max(0, x), y0 = Math.max(0, y);
+        const d = c.getContext('2d').getImageData(x0, y0, Math.min(b, c.width - x0), Math.min(h, c.height - y0)).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) for (const q of doelen) if (Math.abs(d[i] - q[0]) + Math.abs(d[i + 1] - q[1]) + Math.abs(d[i + 2] - q[2]) <= 30) { n++; break; }
+        return { n };
+      });
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(3)').click());
+      await tot(page, () => window.__u);
+      return r;
+    };
+    const zonder = await meet();
+    await page.evaluate(() => OW.kleding.zet({ aan: { jas: { id: 'werkjas', variant: 'oranje' } }, toon: {} }));
+    const met = await meet();
+    console.log(`# kast in de minigame: oranje werkjas ${zonder.n} → ${met.n} pixels`);
+    assert.ok(met.n > 100 && met.n > zonder.n * 5 + 50, `de jas staat aan in de minigame: ${zonder.n} → ${met.n} pixels`);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
 // pixels van de testkleur (en zijn tinten) in de rechthoek van het personage
 async function testkleurPixels(page) {
   return page.evaluate(id => {

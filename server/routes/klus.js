@@ -413,14 +413,16 @@ function vluchtBeeld(ticket, b, niv, start) {
   const band = kv => ({ kansVoor: Math.round(kv), min: rond(vluchtKans(kv, 0), 1), max: rond(vluchtKans(kv, 1), 1), overslaan: rond(vluchtKans(kv, VLUCHT.OVERSLAAN_S), 1) });
   const kvR = vluchtKansVoor(b, 'rennen', niv, null);
   const kansSpel = { rennen: rond(kvR, 1) };
+  const kansBand = { rennen: band(vluchtKansVoor(b, 'rennen', niv, null)),
+    plankgas: b.autos.map(a => Object.assign({ auto: a.id }, band(vluchtKansVoor(b, 'plankgas', niv, a)))) };
   for (const a of b.autos) kansSpel['plankgas:' + a.id] = rond(vluchtKansVoor(b, 'plankgas', niv, a), 1);
   return {
     ticket, autos: b.autos, straf: b.straf, verloopt: start + GRENS.KLUS_OPEN_MAX_MS, cel: b.cel || null,
-    // (afspraak met A2-1) kans = de kans bij een gewoon gespeeld spel (s 0,5); de uitslag noemt kansVoor en de kans na je spel
-    kans: rond(kvR, 1), kansSpel, celMeegaanS: b.cel ? b.cel.meegaanS : null, celMisS: b.cel ? b.cel.misS : null,
-    // de band van s 0 tot s 1 per spel (eerst stond hij ook onder `kans` en overschreef hij het getal; A2-1)
-    kansBand: { rennen: band(vluchtKansVoor(b, 'rennen', niv, null)),
-      plankgas: b.autos.map(a => Object.assign({ auto: a.id }, band(vluchtKansVoor(b, 'plankgas', niv, a)))) },
+    // kansGewoon = de kans bij een gewoon gespeeld spel (s 0,5), per spel in kansSpel; de uitslag noemt kansVoor en de kans na
+    // je spel. kans (zoals A2-1 hem leest) en kansBand zijn de band van s 0 tot s 1 per spel. Eerst stond `kans` twee keer in het
+    // object (getal en band; in JSON won de band).
+    kansGewoon: rond(kvR, 1), kansSpel, celMeegaanS: b.cel ? b.cel.meegaanS : null, celMisS: b.cel ? b.cel.misS : null,
+    kans: kansBand, kansBand,
     kansVoor: { rennen: Math.round(vluchtKansVoor(b, 'rennen', niv, null)),
       plankgas: b.autos.map(a => ({ auto: a.id, kansVoor: Math.round(vluchtKansVoor(b, 'plankgas', niv, a)) })) }
   };

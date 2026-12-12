@@ -648,3 +648,13 @@ precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per
   ruwe reactie onder 110 ms, of alle binnen 15 ms. Je regel-kopie in `naspelen-browser-hulp.js` (`geenMensRegel`) leest de getallen
   nog goed uit `familie.js`; tel de correctie erbij als je hem precies wilt volgen (`familie.geenMens(reacties, correctie)` is
   geëxporteerd).
+
+## 12 dec nacht, A2-5: bundel mg gesplitst, kleding in de minigames
+- **mg.js is alleen het raamwerk** (43 KB brotli); de spellen zitten in `mg-klus1`, `mg-klus2`, `mg-klus3`, `mg-actie` en `mg-bajes`
+  (`public/klik/bundels.json`). `MG.speel`/`MG.klus` laden de groep zelf; `MG.def(id)` begint hem te laden (wie op `MG.def` wacht,
+  zoals de tests, krijgt hem vanzelf); `MG.laadSpel(id)` laadt hem alvast. **A2-6:** een nieuw spel komt in een van die groepen
+  (of een nieuwe) en in `MG.GROEPEN` in `mg/laad/groepen.js`. **A2-1:** in `openBlad` mag `w.MG && w.MG.laadSpel && w.MG.laadSpel(k.spel)`
+  erbij (naast `Persoon.vooraf`); nodig is het niet.
+- **Kleding uit de kast**: het raamwerk geeft `aan: OW.schil.kleding()` mee aan `Persoon.sprites`. **Aan personage
+  (`persoon-sprites.js`, `vooraf`)**: `eigenPersoon()`/`vooraf` bouwt nog zonder kast, dus het blad uit `vooraf` past niet meer en
+  wordt bij het openen van het spel opnieuw gebouwd. Graag in `vooraf` standaard `aan: OW.schil && OW.schil.kleding && OW.schil.kleding()`.

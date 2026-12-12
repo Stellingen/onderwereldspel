@@ -359,7 +359,7 @@ async function kastVoorKlus(c, accountId, nu, soort) {
 
 /*
  * Startkleren (06 §7, advies 09 §3.4): bij de eerste keuze van een achtergrond krijg je de vier stukken van die achtergrond
- * (eerste kleur, prijs 0, zonder effect) in je bezit; staat je kast nog leeg, dan trek je ze meteen aan. Roep aan binnen de
+ * (eerste kleur, prijs 0, zonder effect) in je bezit, niet aan (je draagt wat je in "Wie ben jij?" koos). Roep aan binnen de
  * opdracht van de keuze (routes/uiterlijk.js). Geeft de lijst {stuk, variant} die erbij kwam.
  */
 async function geefStartkleren(c, accountId, stukken, nu) {
@@ -374,13 +374,9 @@ async function geefStartkleren(c, accountId, stukken, nu) {
       [accountId, s.id, new Date(nu), JSON.stringify({ variant: v, munt: 'start', betaald: 0, start: true })]);
     erbij.push({ stuk: s.id, variant: v, plek: s.plek });
   }
-  const k = await kastVan(c, accountId, true);
-  if (erbij.length && !Object.keys(k.aan || {}).length) {
-    const aan = {};
-    for (const x of erbij) if (!aan[x.plek]) aan[x.plek] = { id: x.stuk, variant: x.variant };
-    wissel(k, aan, nu);
-    await bewaarKast(c, accountId, k, nu);
-  }
+  // Niet meer vanzelf aantrekken (besluit groepseigenaar 12 dec): wat je in "Wie ben jij?" koos, is wat je draagt. Daar kies
+  // je geen kleren, dus je draagt de basiskleding van je personage (een lege `aan`). De startkleren liggen in je kast; een
+  // nieuwe speler staat nooit ongevraagd in het werkpak. De kast op de server blijft de enige bron.
   return erbij.map(x => ({ stuk: x.stuk, variant: x.variant }));
 }
 
@@ -439,5 +435,6 @@ function winkel(app, ctx) {
 module.exports = winkel;
 module.exports.kastVoorKlus = kastVoorKlus;
 module.exports.geefStartkleren = geefStartkleren;
+module.exports.kastVan = kastVan;
 module.exports.TELT_MS = TELT_MS;
 module.exports.TERUG = Object.freeze({ deel: TERUG_DEEL, volMs: VOL_TERUG_MS, volMunt: 'betaald', laatMunt: 'bank' });

@@ -1,6 +1,7 @@
 'use strict';
 // Stroom Slag en duel (M2-MG groep 5 aangehaakt): Jij › Familie, van de knop tot de uitslag, met de echte server (eigen
-// server op poort 5252 met nep-klok; de server schuift per ronde mee met de speeltijd) en de bots perfect en niets:
+// server op poort 5252 met nep-klok; de server schuift per ronde mee met de speeltijd) en de bots mens en niets (een perfecte
+// bot met steeds dezelfde reactie telt sinds de misbruikronde als script en verliest; dat toetst tests/server/familie.test.js):
 //   - de knoppen Slag en Duel staan aan als het mag; het zaad van de rondes blijft op de server (per ronde opgehaald);
 //   - slag perfect: gewonnen, 3 punten; verversen midden in een slag: verloren en dat staat er; slag niets: verloren;
 //   - een nieuwe periode: Overslaan in de uitleg is de vaste uitkomst (verloren);
@@ -49,7 +50,7 @@ test('slag: perfect wint, verversen en niets verliezen, overslaan verliest; duel
 
     // 1. perfect
     await page.click('[data-actie="fam-slag"]');
-    assert.match(await S.speel(page, 'slag', 'perfect'), /Gewonnen, 3 punten\./);
+    assert.match(await S.speel(page, 'slag', 'mens'), /Gewonnen, 3 punten\./);
     await page.waitForSelector('.fam-uitslag');
     assert.match(await tekst(page, '.fam-uitslag'), /^Gewonnen: 6 van 6 rondes\. 3 punten voor je familie, 30 eer voor jou\./);
     assert.equal(rondes[0].slag.zaad, undefined, 'geen zaad in de browser');
@@ -90,7 +91,7 @@ test('slag: perfect wint, verversen en niets verliezen, overslaan verliest; duel
     // 5. duel om de Baas, perfect
     await page.waitForSelector('[data-actie="fam-duel"]');
     await page.click('[data-actie="fam-duel"]');
-    await S.speel(page, 'slag', 'perfect');
+    await S.speel(page, 'slag', 'mens');
     await page.waitForSelector('.fam-uitslag');
     assert.match(await tekst(page, '.fam-uitslag'), /De stoel van de Baas is van jou/);
     const baas = await o.db.q("SELECT account_id FROM fam_stoel WHERE familie_id = 'garde' AND stoel = 'baas'");

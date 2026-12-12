@@ -65,7 +65,27 @@ hapering. "Rekentijd" is processortijd van de hoofddraad per beeld zonder vertra
 | check | 212 / 314 | 135 / 221 | 0 / 0 | 2,2 → 2,2 | de nieuwe brief stond in de pauze al leesbaar op tafel (met de markering van de vorige ronde erop), en een keuze vlak na het begin telde dan als te vroeg. Nu ligt in de pauze de nagekeken brief met de uitslag, en voor de eerste ronde een leeg papier |
 | memory | 219 / 122 | 213 / 122 | 0 / 0 | 4,2 → 4,2 | niets nodig (de vraag verschijnt pas bij het begin) |
 
+### Na afloop, op een rustiger moment (belasting 4 tot 5)
+Laat op de avond was de machine rustiger. Hoofddraad per beeld in wandtijd met **4 keer vertraagde processor** (telefoon 390,
+doek op volle resolutie, alle wijzigingen van deze ronde erin): talk 4,2, memory 4,9, sort 5,5, check 5,7, peek 5,7, hack 5,9,
+deal 6,2, follow 7,7, wire 8,0, grab 8,6, sneak 8,9, lookout 9,1, safe 9,6, heist 9,7, saw 11,1, call 14,1, route 15,0 en
+lock 26,5 ms. Onder of rond 8 ms: talk tot en met wire. Erboven: grab, sneak, lookout, safe en heist (net), saw, call, route en
+lock (duidelijk). Bij die laatste vier hertekent elk beeld het hele doek of schuift het hele decor; lichter maken betekent per
+spel alleen tekenen wat beweegt, zoals safe, sneak en grab al doen. Niet meer gedaan in deze ronde.
+Safe oud tegen nieuw op hetzelfde moment: processortijd 8,2 → 7,0 ms per beeld; in de werkbank met gedwongen raster was het
+verschil groter (gedraaide knop 8,1 ms raster, zonder draaien 0,5 ms).
+
+### Bundel mg en starttijd
+- **mg.js 170,8 → 43,1 KB brotli** (budget 120). De spellen staan in vijf groepen: mg-klus1 34,9, mg-klus2 31,9, mg-klus3 30,9,
+  mg-actie 29,0 en mg-bajes 31,7 KB. `MG.speel` laadt de groep van het spel als die er nog niet is; in rust komen de groepen
+  één voor één binnen (`mg/laad/groepen.js`). De budgettest is nu hard voor mg en de groepen (en mg plus de grootste groep ≤ 120).
+- **Starttijd** (MG.speel tot het spel klaar is, telefoon CPU 4×, safe, 3 keer): vóór de splitsing 1,6 tot 3,5 s (belasting 11 tot
+  13), erna 0,73 tot 1,08 s met de groep al binnen en 0,75 tot 1,00 s met de groep nog niet binnen (belasting 4). Op hetzelfde
+  moment gemeten maakt een groep die nog moet komen dus geen verschil; het grootste deel is het personage klaarzetten.
+
 ### Raamwerk (geldt voor alle spellen)
+- **Kleding uit de kast**: het raamwerk geeft `aan: OW.schil.kleding()` aan `Persoon.sprites` (één plek, `mg-kern.js`); test: een
+  oranje werkjas uit de kast geeft in de minigame 0 → 6.044 pixels jas in het beeld van de speler.
 - **Server gelijk aan het scherm** (A2-9 speelt na): `tests/speel/mg/klus-server.test.js`, alle 18 klusspellen in Chromium met echte
   invoer, toets (rang 19, elke druk dubbel, tabblad halverwege weg) en tik (rang 0, CPU 4×, elke tik dubbel), plus een druk direct
   na het aftellen: 18 van 18 precies gelijk (treffers, fouten, precies, speelduur, score), geen weigering.

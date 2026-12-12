@@ -459,7 +459,9 @@ async function overzicht(q, id, nu) {
     };
     return { id: f.id, naam: f.naam, sterk: f.sterk, vanafRang: f.vanafRang, eisen: es ? FAM.eisenStand(f, es) : FAM.eisenVan(f), deel: f.deel,
       macht: Number(x.macht), plek: Number(x.plek), leden: n[f.id] || 0, kas: getal(x.kas),
-      baas: zit('baas'), onderbazen: [zit('onder1'), zit('onder2')].filter(Boolean) };
+      // stoel per onderbaas ('onder1' | 'onder2'), zodat de pagina weet welke stoel vrij is (A2-3)
+      baas: zit('baas'), onderbazen: ['onder1', 'onder2'].map(w => { const z = zit(w); return z ? Object.assign({ stoel: w }, z) : null; }).filter(Boolean),
+      vrijeStoelen: ['onder1', 'onder2'].filter(w => !zit(w)) };
   });
   let jij = null;
   if (id) {

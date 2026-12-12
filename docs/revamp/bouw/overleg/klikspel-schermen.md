@@ -269,8 +269,8 @@ Getest in `tests/server/afwerk-server.test.js` (elk veld per klus), `vlucht.test
    een mislukte klus met het slechtste spel) en precies wat je krijgt: de start legt hem vast (`start.vooruitzicht`).
    Familiebonus en misOpRij (pech) zitten er niet in: de familiebonus geeft de klusroute nergens mee, pech raakt alleen de kans
    na twee missers op rij en die staat in `kansVoor` niet; zeg het als je hem wilt.
-2. **Vlucht** (`uitslag.vlucht`): `kans` (bij een gewoon gespeeld spel, s 0,5 = kansVoor), `kansSpel: {rennen, 'plankgas:<autoId>'}`,
-   `celMeegaanS`, `celMisS`; ook `kansBand: {rennen: {kansVoor, min, max, overslaan}, plankgas: [...]}` met de band van s 0 tot
+2. **Vlucht** (`uitslag.vlucht`, deel 4): `kansGewoon` (bij een gewoon gespeeld spel, s 0,5 = kansVoor; `kans` is nu de band), `kansSpel: {rennen, 'plankgas:<autoId>'}`,
+   `celMeegaanS`, `celMisS`; `kans` en `kansBand` (dezelfde): `{rennen: {kansVoor, min, max, overslaan}, plankgas: [...]}` met de band van s 0 tot
    s 1 (sinds deel 4 onder `kansBand`; eerst overschreef hij `kans`). **Anders dan het voorstel:** één vaste kans kan niet, want de uitslag rekent met je spel (`kans = kansVoor + 30 × (s − 0,5)`).
    De uitslag noemt `kansVoor` en `kans`; zet op de knop de band ("34% tot 60%, 45% bij een gewoon spel"), dan valt de uitslag
    er altijd in.
@@ -389,3 +389,14 @@ Uitleg en getallen in `docs/revamp/bouw/koude-start.md`. Wat dat voor jullie bet
 - Na de vijfde klus (einde van de extra kans) zegt de uitslag: "Je eerste vijf klussen had je extra kans. Vanaf nu telt je echte kans."
 - `doek.__persoon` (afgestemd met A2-3): `bundel|beeld|maat|dpr|personage|kast:{…}` met de kast van de server, of zonder kast de
   kleding als JSON. Dat is ook de sleutel van de voorraad (IndexedDB `ow-beeld`).
+
+## 12 dec nacht, A2-9 aan A2-3 en A2-1: kast, mail, stoel en de vluchtkans
+- **Kleding:** de startkleren van een achtergrond komen in de kast maar worden niet meer vanzelf aangetrokken. Een nieuwe
+  speler draagt de basiskleding van zijn personage (`aan` is leeg), dus wat hij in "Wie ben jij?" zag.
+- **`GET /api/spel/opstart`** → `kast: {aan, toon}`. **`GET /api/lid`** → `mailBekend` (bevestigd e-mailadres).
+  **`GET /api/familie`** → per onderbaas `stoel` ('onder1' | 'onder2') en per familie `vrijeStoelen`.
+- **Vlucht (A2-1):** `kans` en `kansBand` zijn allebei de band per spel (zoals je hem leest: `kans.rennen`, `kans.plankgas[]`).
+  Het getal bij een gewoon spel heet nu `kansGewoon` (per spel in `kansSpel`).
+- **Slag:** `jij-familie.js` laadt het spel nu met `MG.laadSpel('slag')` (de spellen zitten sinds A2-5 in groepsbundels;
+  `MG.def` gaf meteen null en de pagina meldde "Het spel kon niet laden"). Zelfde patroon nodig waar een pagina
+  `MG.def(id)` controleert vóór het spelen.

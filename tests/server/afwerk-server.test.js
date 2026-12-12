@@ -243,3 +243,29 @@ test('7. de foutpagina van het spel: stijl met de nonce (binnen de CSP), geen in
   assert.match(g, /href="\/contact">Contact opnemen/);
   assert.ok(!foutPagina('"><script>', 'a', 'b').includes('"><script>'), 'de nonce wordt ontsnapt');
 });
+
+test('8. "Wie ben jij?" is wat je draagt: startkleren in de kast, niet aan; kast in de opstart, mailBekend, stoel per onderbaas', async () => {
+  const a = await nieuw();
+  const p = await a.post('/api/profiel/persoon', { persoon: require('../../gedeeld/persoon/persoon').willekeurig(8), straatnaam: 'Kast ' + crypto.randomBytes(2).toString('hex') });
+  assert.equal(p.status, 200, p.tekst);
+  // de eerste klus is gedaan (de achtergrond kan pas daarna)
+  await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, zaad, start_op, status, klaar_op) VALUES (?, ?, 'klus', 'bedelen', 'klik', 1, ?, 'klaar', ?)`,
+    [crypto.randomBytes(13).toString('hex'), a.id, new Date(await nu()), new Date(await nu())]);
+  const k = await a.post('/api/achtergrond/kies', { achtergrond: 'zakkenroller' });
+  assert.equal(k.status, 200, k.tekst);
+  assert.ok(k.json.startkleren.length > 0, 'de startkleren komen in de kast');
+  const o = (await a.get('/api/spel/opstart')).json;
+  assert.deepEqual(o.kast.aan, {}, 'niet vanzelf aan: je draagt wat je in "Wie ben jij?" koos (de basiskleding)');
+  assert.ok(o.kast.toon && typeof o.kast.toon === 'object');
+  const u = (await a.get('/api/uitrusting')).json;
+  assert.ok(JSON.stringify(u).includes(k.json.startkleren[0].stuk), 'de stukken liggen in de kast');
+  // lid: mailBekend
+  const l = (await a.get('/api/lid')).json;
+  assert.equal(l.mailBekend, false);
+  await db.q('UPDATE accounts SET email = ?, email_ok_op = NOW() WHERE id = ?', [`kast${a.id}@voorbeeld.nl`, a.id]);
+  assert.equal((await a.get('/api/lid')).json.mailBekend, true);
+  // familie: stoel per onderbaas
+  const f = (await a.get('/api/familie')).json.families;
+  for (const fam of f) for (const ob of fam.onderbazen) assert.ok(ob.stoel === 'onder1' || ob.stoel === 'onder2', JSON.stringify(ob));
+  assert.ok(f.some(x => Array.isArray(x.vrijeStoelen)));
+});

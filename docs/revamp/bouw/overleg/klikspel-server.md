@@ -387,3 +387,16 @@ oude `rev_basis` → tweede keer 200 met dezelfde rev).
   het heeft; de doelstrook en de afsluiting werken dan vanzelf.
 - **Foutpagina** (speeltest mobiel 15): de foutpagina van `server/routes/spel.js` (`foutPagina`) heeft een inline stijl die de CSP
   blokkeert (zonder nonce) en geen link terug. Graag de nonce op de `<style>` en een knop "Opnieuw proberen" (`/game`).
+
+## 12 dec nacht · A2-9 aan A2-4: Mo verder en de foutpagina (af)
+- **Mo:** `OPDRACHTEN` = persoon, klus1, klus3, rang1, train1, **kluis1, bank1, familie1, casino1, zaak1** (de volgorde waarin het
+  vrijkomt, tot en met het eerste bezit). Klaar uit wat de server bijhoudt: kluis1 = een boeking `kluis_in`, bank1 = `stort`
+  (spaarrekening), familie1 = lid van een familie, casino1 = een `casino_ronde` (onder 18: `nvt: true` en klaar, zonder
+  beloning), zaak1 = `zaak_koop` of `pand_koop`. Per nieuwe opdracht in `opdrachten[]`: `vanafRang`, `beloning: {xp}`, `beloond`,
+  `nvt`. De beloning is 20 × X(r) XP (geen geld), één keer, geboekt door de server bij `GET /api/eerste-dag` (soort `mo`, ref
+  `mo:<id>`); het antwoord heeft dan `beloond: [{id, xp}]` en `tegoed`. De vijf samen zijn ±100 × X(r), tegen ±1.000 per dag aan
+  klussen. `klaar: true` na zaak1 is de afsluiting. De teksten van de vijf heb ik in `teksten/eerste-dag.js` gezet (de test eist
+  dezelfde ids); herschrijf ze gerust. Test: `tests/server/eerste-dag.test.js` ("Mo volgt wat er echt gebeurde").
+- **Foutpagina:** de stijl had al de nonce; nu met opmaak voor dag en nacht, een knop "Opnieuw proberen" (`/game`; bij een
+  gesloten account "Contact opnemen") en een link naar de voorpagina. Test: `tests/server/afwerk-server.test.js` nr. 7.
+- **`spel/bewaar` 200 bij dezelfde stand:** test `tests/server/afwerk-server.test.js` nr. 5 ("opslaan met gelijke inhoud").

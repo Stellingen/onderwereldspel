@@ -328,7 +328,7 @@
     slagSpel.bezig = true;
     OW.na(false);
     try {
-      if (!M || !(await M.laad()) || !w.MG.def('slag')) { OW.meld({ soort: 'fout', titel: t.geenSpel }); return; }
+      if (!M || !(await M.laad()) || !(w.MG.laadSpel ? await w.MG.laadSpel('slag') : w.MG.def('slag'))) { OW.meld({ soort: 'fout', titel: t.geenSpel }); return; }
       let start;
       try { start = await OW.api.post(`/api/familie/${soort}/start`, {}); } catch (e) {
         if (e && e.fout) OW.meld({ soort: 'fout', titel: e.fout });
