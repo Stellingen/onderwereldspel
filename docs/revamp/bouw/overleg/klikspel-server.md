@@ -377,3 +377,13 @@ oude `rev_basis` → tweede keer 200 met dezelfde rev).
   zet er dan een knop bij.
 - VIP/High roller-label bij namen in de familie (stoelen): `GET /api/familie` stuurt per stoel geen lidmaatschap mee. Graag
   `lid` (0/1/2) bij `baas` en `onderbazen[]`, zoals de ranglijst dat al doet; de pagina zet dan het label erbij.
+
+## 12 dec nacht · A2-4 aan de server: Mo verder, foutpagina
+- **Mo (speeltest mobiel 9)**: Mo stopt na `train1`. Voorstel voor `server/lib/eerste-dag.js` (`OPDRACHTEN` en `stand`), in deze
+  volgorde, elk vast te stellen uit wat de server al bijhoudt: `kluis1` (eerste storting in de kluis thuis, grootboek munt kluis),
+  `bank1` (eerste storting op de bank), `casino1` (eerste casinoronde, `casino_ronde`), `zaak1` (eerste zaak of pand, `bezit`),
+  `familie1` (lid van een familie). Beloning per opdracht klein en binnen de balans (bijvoorbeeld XP van één goedkope klus, geen
+  geld), geboekt door de server. De teksten zet ik in `teksten/eerste-dag.js` (zelfde volgorde als `OPDRACHTEN`) zodra de server
+  het heeft; de doelstrook en de afsluiting werken dan vanzelf.
+- **Foutpagina** (speeltest mobiel 15): de foutpagina van `server/routes/spel.js` (`foutPagina`) heeft een inline stijl die de CSP
+  blokkeert (zonder nonce) en geen link terug. Graag de nonce op de `<style>` en een knop "Opnieuw proberen" (`/game`).

@@ -45,6 +45,7 @@
   // ---------------------------------------------------------------- gegevens
   function neem(d) {
     if (!d || !d.kast) return d;
+    OW.kleding.zet(d.kast);                       // de bron voor elk personage in het spel (HUD, Start, Jij, ...)
     st.d = d;
     st.fout = null;
     st.v++;
@@ -76,33 +77,9 @@
     if (pas.w) x[pas.plek] = pas.w; else delete x[pas.plek];
     return x;
   }
-  // wat je ziet: uiterlijk los van effect (toon) over wat je draagt
-  function zichtbaar(aan, toon, pas) {
-    const z = {};
-    const C = CAT();
-    for (const p of C.PLEKKEN) {
-      if (pas && pas.plek === p) { if (pas.w) z[p] = pas.w; continue; }
-      const t = toon && toon[p];
-      if (t === false) continue;
-      if (isObj(t)) z[p] = t;
-      else if (aan[p]) z[p] = aan[p];
-    }
-    return z;
-  }
-
-  // kleur (hex) en materiaal van een variant, uit de paletten van het model via de catalogus
-  const KLEUR = new Map();
-  function kleurVan(id, variant) {
-    const k = id + '|' + variant;
-    let x = KLEUR.get(k);
-    if (!x) {
-      const s = stuk(id);
-      const r = s ? CAT().stukken(persoon(), { [s.plek]: { id, variant } })[0] : null;
-      x = r && r.c ? { c: r.c.c, c2: r.c2 ? r.c2.c : null, mat: r.mat || null } : { c: '#7c7f84', c2: null, mat: null };
-      KLEUR.set(k, x);
-    }
-    return x;
-  }
+  // wat je ziet en de kleur van een variant: dezelfde omzetting als overal waar je personage staat (ui/kleding.js)
+  const zichtbaar = (aan, toon, pas) => OW.kleding.zichtbaar(aan, toon, pas);
+  const kleurVan = (id, variant) => OW.kleding.kleur(id, variant);
 
   // ---------------------------------------------------------------- de pop
   function persoon() {
@@ -117,29 +94,8 @@
     return specCache.spec;
   }
 
-  // De stukken uit de catalogus omgezet naar de basiskleding die de tekenaar nu kent (persoon-lijst.js basisKleding).
-  const TEE = ['hemd', 'tee', 'polo', 'tacshirt', 'croptop'];
-  const JEANS = ['jeans', 'skinny', 'cargo', 'kort'];
-  const SNEAK = ['sneaker', 'sneaker-grof', 'slipper'];
-  const HOED = { pet: 'pet', kepie: 'pet', flatcap: 'pet', beanie: 'muts', bontmuts: 'muts', skimasker: 'muts', bandana: 'muts',
-    gleufhoed: 'hoed', baret: 'hoed', bucket: 'hoed', helm: 'helm', bouwhelm: 'helm' };
-  function tekenAan(z) {
-    const b = z.bovenlijf, j = z.jas, br = z.broek, sc = z.schoenen, hd = z.hoofd;
-    if (!b && !j && !br && !sc && !hd) return null;          // niets: de tekenaar kiest zelf de basiskleding van deze persoon
-    const S = id => stuk(id);
-    const aan = { boven: 'tee', bovenKleur: 'grijs', onder: 'jeans', onderKleur: 'blauw', schoen: 'sneaker', schoenKleur: 'wit' };
-    if (b) { aan.boven = TEE.includes(S(b.id).snit) ? 'tee' : 'lang'; aan.bovenKleur = kleurVan(b.id, b.variant).c; }
-    if (j) {
-      const k = kleurVan(j.id, j.variant), sn = S(j.id).snit;
-      aan.jas = k.c;
-      aan.jasMat = k.mat === 'leer' || sn === 'leer' || sn === 'bontjas' ? 'leer' : 'bomber';
-      if (S(j.id).bedekt && S(j.id).bedekt.includes('broek')) aan.onderKleur = k.c;
-    }
-    if (br) { aan.onder = JEANS.includes(S(br.id).snit) ? 'jeans' : 'pantalon'; aan.onderKleur = kleurVan(br.id, br.variant).c; }
-    if (sc) { aan.schoen = SNEAK.includes(S(sc.id).snit) ? 'sneaker' : 'net'; aan.schoenKleur = kleurVan(sc.id, sc.variant).c; }
-    if (hd && HOED[S(hd.id).snit]) aan.hoed = HOED[S(hd.id).snit];
-    return aan;
-  }
+  // de stukken omgezet naar de basiskleding die de tekenaar kent: één omzetting voor het hele spel (ui/kleding.js)
+  const tekenAan = z => OW.kleding.voorTekenaar(z, {});
 
   // voor de maker (tab Stijl): de kleding die de tekenaar moet tonen voor wat je draagt, en de kleur van een stuk
   OW.uitrusting.kleding = (aan, toon) => (CAT() ? tekenAan(zichtbaar(aan || {}, toon || {}, null)) : null);
@@ -325,7 +281,7 @@
       else if (st.d.rang < s.rang) reden = t.rangSlot(rangNaam(s.rang));
       else if (saldo < prijs) reden = t.teWeinig(euro(saldo, 'bezit'), euro(prijs), munt);
       knoppen = h`<div class="uit-pas__knoppen">
-          <button type="button" class="knop knop--hoofd" data-actie="uit-koop"${reden ? OW.ruw(' aria-disabled="true" aria-describedby="uit-reden"') : ''}>${t.kopen(euro(prijs))}</button>
+          <button type="button" class="knop knop--hoofd" data-actie="uit-koop"${reden ? OW.ruw(' aria-disabled="true" aria-describedby="uit-reden"') : ''}>${st.d.rang < s.rang ? h`${ico('slot', 'ico ico--s')}${t.kopenVanaf(rangNaam(s.rang))}` : t.kopen(euro(prijs))}</button>
           ${munten.length > 1 ? h`<div class="schakel" role="group" aria-label="${t.betaalMet}">
           ${munten.map(m => h`<button type="button" data-actie="uit-munt" data-arg="${m}" aria-pressed="${m === munt ? 'true' : 'false'}">${t.munt[m]}</button>`)}</div>` : ''}</div>
         ${reden ? h`<p class="uit-reden" id="uit-reden">${reden}</p>` : ''}`;
@@ -501,6 +457,8 @@
     later.sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
     return h`<div class="uit-winkels" role="group" aria-label="${t.tabs.winkels}">${st.d.winkels.map(x => h`<button type="button" class="uit-winkel" data-actie="uit-winkel" data-arg="${x.id}" aria-pressed="${x.id === wk.id ? 'true' : 'false'}">
         <b>${x.naam}</b><small>${x.rekken.length}</small></button>`)}</div>
+      ${(() => { const laagste = Math.min(...wk.rekken.map(r => C.PER_ID[r.stuk].rang)); return st.d.rang < laagste
+        ? h`<p class="tipvak uit-nogniet">${ico('slot')}<span class="tipvak__tekst"><b>${t.kopenNogNiet(rangNaam(laagste))}</b> ${t.passenWel}</span></p>` : ''; })()}
       <div class="uit-etalagekop">
         <p class="uit-winkelzin">${t.winkelZin[wk.id] || ''}</p>
         <p class="uit-aftel">${ico('klok', 'ico ico--s')}<span>${t.nieuweEtalage} <b>${OW.tot(st.d.wissel)}</b></span></p>
@@ -660,6 +618,15 @@
         for (const b of root.querySelectorAll('.uit-stuk[aria-pressed="true"]')) if (b !== el) b.setAttribute('aria-pressed', 'false');
         if (el) el.setAttribute('aria-pressed', st.pas ? 'true' : 'false');
         tekenNaTik(t0);
+        // op de telefoon ligt het passpaneel onderin: schuif het stuk dat je koos erboven, zodat je het blijft zien
+        if (el && st.pas && !breed()) {
+          w.requestAnimationFrame(() => w.requestAnimationFrame(() => {
+            const paneel = root.querySelector('.uit-pas');
+            if (!paneel || !el.isConnected) return;
+            const onder = el.getBoundingClientRect().bottom, boven = paneel.getBoundingClientRect().top;
+            if (onder > boven - 8) w.scrollBy({ top: onder - boven + 16, behavior: 'instant' });
+          }));
+        }
       });
       p.actie('uit-terug', () => { const t0 = performance.now(); st.pas = null; for (const b of root.querySelectorAll('.uit-stuk[aria-pressed="true"]')) b.setAttribute('aria-pressed', 'false'); tekenNaTik(t0); });
 
@@ -676,7 +643,9 @@
         st.lokaal = aan;                              // meteen zo tonen; de server bevestigt of zet het terug
         st.pas = null;
         tekenNaTik(performance.now());
-        try { await stuur('/api/uitrusting/aan', { aan }); } catch (e) { st.lokaal = was; tekenPop('hoog'); throw e; }
+        const vorige = OW.kleding.stand();
+        OW.kleding.zet({ aan, toon: toonNu() });     // de HUD en de rest van het spel meteen mee
+        try { await stuur('/api/uitrusting/aan', { aan }); } catch (e) { st.lokaal = was; if (vorige) OW.kleding.zet(vorige); tekenPop('hoog'); throw e; }
         st.lokaal = null;
       });
       p.actie('uit-toon', async () => {

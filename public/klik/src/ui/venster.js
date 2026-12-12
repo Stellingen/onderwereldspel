@@ -21,6 +21,11 @@
  * Gedrag: de rest van de pagina is inert (showModal); Tab blijft in het venster en loopt rond; Escape en de sluitknop
  * sluiten; een tik op de donkere achtergrond ook (niet bij een vraag). Sluiten geeft meteen de focus terug: niets wacht
  * op een animatie. Binnenkomen beweegt alleen met transform en opacity (css 20-schil/blad.css).
+ *
+ * Snel openen (afwerkronde 2): showModal() maakt de hele pagina inert en dat kost een volledige stijlberekening (bij een
+ * 4 × trage telefoon 90 tot 330 ms, gemeten op Start en Klussen). Daarom gaat het venster eerst open met show(): het blad
+ * staat er in het eerstvolgende beeld. Direct na dat beeld wordt het modaal (close + showModal in één taak, zonder beeld
+ * ertussen, dus zonder flits); de focus blijft waar hij stond.
  */
 (function (w) {
   'use strict';
@@ -111,11 +116,25 @@
       else if (!e.shiftKey && (nu === laatste || !d.contains(nu))) { e.preventDefault(); eerste.focus(); }
     });
 
+    // eerst alleen zichtbaar: het attribuut open (show() en focus() dwingen allebei meteen een stijlberekening af)
+    d.classList.add('blad--eerst');
+    d.setAttribute('open', '');
     document.body.append(d);
-    d.showModal();
     open.push(api);
     const knop = typeof o.veilig === 'number' ? d.querySelector(`[data-knop="${o.veilig}"]`) : null;
-    (knop || (vorm === 'moment' && d.querySelector('[data-knop="0"]')) || d.querySelector('h2')).focus({ preventScroll: true });
+    const focusDoel = knop || (vorm === 'moment' && d.querySelector('[data-knop="0"]')) || d.querySelector('h2');
+    // na het beeld: modaal maken (inert, Escape, top layer) en de focus in het venster
+    let modaalGedaan = false;
+    const modaal = () => {
+      if (modaalGedaan || dicht || !d.isConnected) return;
+      modaalGedaan = true;
+      const f = document.activeElement;                 // zette bijOpen of de pagina de focus al in het venster?
+      try { d.close(); d.showModal(); } catch (e) { /* blijft gewoon open */ }
+      d.classList.remove('blad--eerst');
+      ((f && f !== d && d.contains(f)) ? f : focusDoel).focus({ preventScroll: true });
+    };
+    api.modaal = modaal;
+    if (w.requestAnimationFrame) w.requestAnimationFrame(() => setTimeout(modaal, 0)); else setTimeout(modaal, 0);
     if (o.bijOpen) { try { o.bijOpen(api); } catch (e) { OW.fout(e, 'venster openen'); } }
     return api;
   }

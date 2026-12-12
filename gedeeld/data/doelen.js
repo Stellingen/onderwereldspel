@@ -131,7 +131,7 @@
     doel('train_1', 'training', 'Rond {n} trainingen af', 'training', 2, { rang: 1 }),
     doel('train_spel', 'training', 'Haal een training met minigame', null, 1, { rang: 1 }),
     doel('relax', 'training', 'Neem een keer rust', null, 1, { rang: 1 }),
-    doel('wit_klusje', 'wit', 'Doe {n} klusjes', 'klusje', 3),
+    doel('wit_klusje', 'wit', 'Rond {n} diensten van je baantje af', 'klusje', 3),
     doel('wit_was', 'wit', 'Was {bedrag} zwart geld wit', 'witwas', 0.3, { rang: 2 }, { geld: true }),
     doel('zaak_innen', 'wit', 'Haal de opbrengst op bij {n} van je zaken', 'zaak_uniek', 2, { rang: 2, zaak: 2 }),
     doel('bank_rente', 'wit', 'Zet {bedrag} op je spaarrekening', 'bank_stort', 1, { rang: 2 }, { geld: true }),
@@ -281,8 +281,8 @@
       deel('klus_buit', 3, '{bedrag} buit uit klussen', { geld: true }), deel('klus_gelukt', 10, '{n} geslaagde klussen')]),
     contract('nieuwsgierig', 'Nieuwsgierig', 'Madame Lin', 0, [
       deel('klus_nieuw', 2, '{n} klussen die je nog nooit deed'), deel('klus_gedaan', 15, '{n} klussen gespeeld')]),
-    contract('klusjesman', 'Klusjesman', 'Kees', 0, [
-      deel('klusje', 6, '{n} klusjes'), deel('klus_gelukt', 10, '{n} geslaagde klussen')]),
+    contract('klusjesman', 'Harde werker', 'Kees', 0, [
+      deel('klusje', 6, '{n} diensten van je baantje'), deel('klus_gelukt', 10, '{n} geslaagde klussen')]),
     contract('schoon_schip', 'Schoon schip', 'Kees', 2, [
       deel('klus_gelukt', 30, '{n} geslaagde klussen'), deel('witwas_n', 5, '{n} keer witwassen')]),
     contract('papierwerk', 'Papierwerk', 'Kees', 1, [

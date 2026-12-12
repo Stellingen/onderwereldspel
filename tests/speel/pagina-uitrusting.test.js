@@ -289,3 +289,36 @@ test('verkopen: binnen het kwartier in één tik, daarna eerst een vraag met het
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
+
+test('één bron voor je kleding: wat je aantrekt, draagt je personage overal (HUD, Start, Jij), ook na herladen', async () => {
+  const s = await speler();
+  assert.equal((await s.post('/api/uitrusting/koop', { stuk: 'tee', variant: 'wit', winkel: 'lange-markt', munt: 'bank' })).status, 200);
+  const { context, page, fouten } = await open(s.staat, { breed: 390 });
+  // elk getekend personage (doek.__persoon = bundel|beeld|maat|dpr|personage|kleding) moet de kleding van de kast dragen
+  const overal = () => page.waitForFunction(() => {
+    const k = OW.schil.kleding ? OW.schil.kleding() : null;
+    const doeken = [...document.querySelectorAll('canvas')].filter(c => typeof c.__persoon === 'string');
+    return doeken.length > 0 && doeken.every(c => c.__persoon.endsWith('|' + (k ? JSON.stringify(k) : '')));
+  }, null, { timeout: 15000 });
+  try {
+    // aantrekken in Uitrusting: de schil kent het meteen, de HUD tekent het
+    await page.click('.uit-stuk[data-arg^="kast|tee|"]');
+    await page.click('[data-actie="uit-trek"][data-arg="aan"]');
+    await page.waitForFunction(() => { const k = OW.kleding.stand(); return k && k.aan.bovenlijf && k.aan.bovenlijf.id === 'tee'; });
+    const verwacht = await page.evaluate(() => JSON.stringify(OW.uitrusting.kleding({ bovenlijf: { id: 'tee', variant: 'wit' } }, {})));
+    assert.equal(await page.evaluate(() => JSON.stringify(OW.schil.kleding())), verwacht, 'de schil tekent wat Uitrusting tekent');
+    await overal();
+    // Start en Jij: dezelfde kleding
+    for (const pad of ['/game', '/game/jij']) {
+      await page.evaluate(p => OW.ga(p), pad);
+      await overal();
+    }
+    // herladen op Start: de kast komt van de server, niet uit een oude stand
+    await page.evaluate(() => { try { localStorage.removeItem('ow_kast'); } catch (e) { /* geen opslag */ } });
+    await page.goto(URL + '/game', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.OW && OW.gestart && OW.kleding && OW.kleding.stand() && OW.Catalogus, null, { timeout: 20000 });
+    assert.equal(await page.evaluate(() => JSON.stringify(OW.schil.kleding())), verwacht);
+    await overal();
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

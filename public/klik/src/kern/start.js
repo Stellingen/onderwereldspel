@@ -57,6 +57,27 @@
       .then(r => { if (r.status === 404) OW.bundelWeg(url); }, () => {});
   }, true);
 
+  // Terug op het tabblad na een tijd weg (of terug uit de bfcache): de stand van de server ophalen, zodat geld, energie en
+  // de doelstrook kloppen met wat er intussen elders gebeurde. S neemt de server alleen over als hier niets onopgeslagen is.
+  const WEG_MS = 30000;
+  let wegSinds = 0;
+  function bijwerken() {
+    if (!OW.gestart || !OW.api) return;
+    OW.api.get('/api/spel/opstart', { opnieuw: false }).then(d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.bundels && OW.opstart) OW.opstart.bundels = d.bundels;
+      if (OW.bewaar && OW.bewaar.vanServer && d.stand && Number.isInteger(d.rev)) OW.bewaar.vanServer(d.rev, d.stand);
+      if (OW.na) OW.na(false);
+    }, () => {});
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { wegSinds = w.performance.now(); return; }
+    if (wegSinds && w.performance.now() - wegSinds >= WEG_MS) bijwerken();
+    wegSinds = 0;
+  });
+  w.addEventListener('pageshow', e => { if (e.persisted) bijwerken(); });
+  OW.bijwerken = bijwerken;
+
   function tabbladen() {
     if (typeof w.BroadcastChannel !== 'function') return;
     const id = OW.ulid();

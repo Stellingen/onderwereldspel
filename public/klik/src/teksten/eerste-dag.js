@@ -123,7 +123,7 @@
     mo: {
       naam: 'Mo',
       van: 'Opdracht van Mo',
-      klaar: 'Mo heeft niets meer voor je. Je redt je wel.',
+      klaar: 'Je kent de straat nu. Vanaf hier wijzen je doelen de weg, en Mo weet je te vinden.',
       wijzer: 'Hier staat altijd je volgende stap. Tik erop en je gaat er meteen heen.',
       opdrachten: [
         { id: 'persoon', titel: 'Kies wie je bent', zin: 'Eerst wil ik weten wie je bent.' },

@@ -151,6 +151,7 @@
     ziekenhuisTitel: 'Ziekenhuis',
     ziekenhuisTekst: function (t) { return 'Je ligt nog ' + t + ' in het ziekenhuis. Daarna is je gezondheid 50.'; },
     ontslagKnop: function (prijs) { return 'Direct ontslag voor ' + prijs; },
+    ontslagReden: function (heb, kost) { return 'Ontslag betaal je van je bank. Daar staat ' + heb + ', dit kost ' + kost + '.'; },
     ontslagen: 'Ontslagen uit het ziekenhuis',
 
     // ---------------------------------------------------------------- lidmaatschap: één rustige regel (advies 03-ui/09 §3.4)

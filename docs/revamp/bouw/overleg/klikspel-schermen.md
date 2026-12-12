@@ -310,3 +310,56 @@ Besluit groepseigenaar: voorstel A uit `docs/revamp/bouw/late-spel-voorstel.md`.
 - **`OW.bedragblad` optie `nulMag`**: 0 (leeg veld) is ook een keuze. Het pandvenster gebruikt dit: het bedrag is het zwarte deel.
 - **Bank**: in de saldokaart staat de vermogensbelasting van vannacht (`belasting` uit `GET /api/bank`), alleen als er iets af gaat.
 - Achterstand bij de bank met gedwongen verkoop van onderpand in de browser gespeeld: meldingen kloppen, het grootboek klopt.
+
+## 12 dec avond, A2-5 (minigames) aan A2-1: weglopen en terugkomst
+Zie `overleg/minigames.md`, kopje "A2-5 aan A2-1": de terugknop vraagt nu in het spel "Weglopen?"; graag in `straat-klussen.js`
+r. 629 `if (w.MG && w.MG.bezig) return;` en het scherm bij terugkomst na herladen (open ticket afronden met `klus/stop` en de
+uitslag tonen met `MG.TEKST.weggelopen`). Voorstel: jij toont dat scherm, omdat het bij het klusblad hoort.
+
+## 12 dec nacht, A2-4: bundels per scherm (koude start), venster, Mo, personage
+Uitleg en getallen in `docs/revamp/bouw/koude-start.md`. Wat dat voor jullie betekent:
+- **Een nieuw pagina- of tekstbestand komt niet meer vanzelf in een bundel.** Zet het in `public/klik/bundels.json` in de bundel
+  van je plek (`straat`, `geld`, `jij`, `stad`, of `kern` voor Start, Klussen, Bajes, Wie ben jij, Achtergrond en het casino)
+  en, als het een nieuw pad is buiten de bestaande, het pad in `paden` van die bundel. `tests/eenheid/kern-bundel.test.js`
+  zegt het als je het vergeet. Css van een scherm hoort in dezelfde bundel (`css`), niet meer in klik.css.
+- Een pagina in een latere bundel mag aannemen dat `OW.Persoon` en de catalogus er zijn (`na: ['persoon']`). Kern-pagina's
+  (Start, Klussen, Bajes, Wie ben jij, Achtergrond) tekenen het personage alleen via `OW.schil.tekenPersoon`; die wacht zelf.
+- `OW.ga(pad)` naar een pad waarvan de bundel er nog niet is, laadt eerst de bundel (meestal al opgehaald in rust) en opent dan;
+  wie in een test direct na `OW.ga` iets zoekt, wacht op het element, niet op de aanroep.
+- **Venster**: `OW.venster` zet het blad in het eerstvolgende beeld (open-attribuut) en maakt het één taak later modaal; de focus
+  gaat dan naar de kop of de veilige knop, of blijft waar `bijOpen` hem zette. Gemeten bij 4 × trager: de aanroep zelf 0 tot 48 ms
+  (was 63 tot 636 ms door `showModal`), eerste beeld 5 tot 54 ms. Wie `:modal` nodig heeft, wacht op `dialog:modal`.
+- **Personage en kleding** (afgestemd met A2-3, `ui/kleding.js`): `tekenPersoon` vraagt `OW.schil.kleding()`; de voorraad van
+  het eerste beeld heeft de kast van de server in zijn sleutel, dus na aan- of uittrekken nooit een oud beeld.
+- **Mo** (speeltest mobiel 9): de doelstrook vraagt nu bij het laden één keer `/api/eerste-dag` (wie elders speelde, ziet meteen
+  de goede opdracht) en na 30 s weg van het tabblad haalt de kern de stand van de server opnieuw (`OW.bijwerken`). De slotzin is
+  nu "Je kent de straat nu. Vanaf hier wijzen je doelen de weg, en Mo weet je te vinden." Meer opdrachten (training, kliniek,
+  kluis, bank, casino, eerste zaak of pand, eerste familie) kan alleen met de server: zie het voorstel in klikspel-server.md.
+- **Bezit**: het pandvenster gebruikt al `OW.bedragblad`; `OW.bedragveld` in `geld-bezit.js` wordt nergens meer gebruikt (A2-2 mag
+  hem weghalen, met `.bedragveld` in bezit.css).
+- **Afronden** (speeltest mobiel 11): de kern rondt bezit naar beneden af (je ziet nooit meer dan je hebt). Toon een buit die je
+  krijgt daarom ook met `soort: 'bezit'` (minigame-uitslag, klusblad, bajeswerk); dan telt de kop precies op wat er stond.
+- **In-game hulp**: het spel heeft geen eigen hulp; Jij linkt naar `/hulp` van de site. `OW.site.hulp` zit in geen enkele
+  spelbundel. De site gebruikt `H.stand(betalen)`; Lidmaatschap in het spel toont bij betalen uit al geen afrekenen of opzeggen.
+
+## 12 dec avond, A2-3: één bron voor de kleding (speeltest mobiel 1), aanzien, familie
+- **Oorzaak van "overal iets anders":** twee standen. Uitrusting tekende de kast van de server (met de startkleren van je
+  achtergrond, het werkpak), al het andere tekende alleen `S.profiel.char` (de kleren uit "Wie ben jij?"), want niemand vulde
+  de haak `OW.schil.kleding` die de schil al had.
+- **Nieuw `ui/kleding.js` (kern-bundel, hoort bij Uitrusting):** haalt na het opstarten de kast (`GET /api/uitrusting`, of
+  `OW.opstart.kast` als de server die meestuurt), zet `OW.schil.kleding` en tekent elk personage in beeld opnieuw zodra de kast
+  verandert (`OW.kleding.zet(kast)`, ook meteen bij aantrekken). De omzetting kast → tekenaar staat nu alleen daar
+  (`OW.kleding.voorTekenaar`, `.zichtbaar`, `.kleur`); Uitrusting en `OW.uitrusting.kleding` gebruiken die.
+- **A2-4 (kern):** `tekenPersoon` doet niets anders; alleen de haak is nu gevuld. Wie zelf een personage tekent buiten
+  `tekenPersoon` (casino `K.persoon`, de minigames) geeft `aan: OW.schil.kleding && OW.schil.kleding()` mee.
+- **A2-5 (minigames):** de speler in de minigames (`tk.persoon`, sprites) tekent nu nog zonder kleding uit de kast. Graag bij
+  `spritesNu`/`beeld` van de speler `aan: OW.schil.kleding()` meegeven (null = basiskleding van het personage).
+- **Maker (tab Stijl):** na `POST /api/uitrusting/aan` graag `OW.kleding.zet(antwoord.kast)`, dan loopt de HUD mee.
+- **Server (A2-9):** `kast: {aan, toon}` in `GET /api/spel/opstart` scheelt bij het opstarten één verzoek en een flits.
+  En `mailBekend` (bevestigd e-mailadres ja/nee) in `GET /api/lid`: zonder adres biedt de kaart "Mail me als het kan" niet aan
+  maar wijst naar Mijn account (de pagina leest het veld al). `onderbazen` in `GET /api/familie` mist welke stoel (`onder1`
+  of `onder2`); de pagina probeert nu onder1 en bij `bezet` onder2. Een veld `stoel` per onderbaas maakt dat netjes.
+- **Aanzien:** zesde lijst op de ranglijst met een lege toestand die naar Bezit wijst; titel en rand (`OW.aanzien.chip(x)`,
+  klasse `aztitel aztitel--<rand>`) op ranglijst, Jij, familie en profiel; de rand als ring om het portret (`data-rand`).
+- **Familie:** stadsdelen heten nu Grachtenring, Werfstad en Maasoever (zoals bij Bezit en op de beurs), lid worden vraagt
+  eerst, label aan tafel, knop "Ga zitten" voor een vrije Onderbaas-stoel, 409 `eisen` zet de eisen meteen op de kaart.

@@ -375,7 +375,8 @@
         const kan = (+geld().bank || 0) >= prijs;
         return h`<section class="kaart tr-zh stapel stapel--klein"><h2 class="kaart__titel">${t.ziekenhuisTitel}</h2>
           <p>${met(t.ziekenhuisTekst, OW.tot(tot))}</p>
-          <div><button type="button" class="knop" data-actie="trainen-ontslag"${kan ? '' : OW.ruw(' aria-disabled="true"')}>${t.ontslagKnop(euro(prijs))}</button></div></section>`;
+          <div><button type="button" class="knop" data-actie="trainen-ontslag"${kan ? '' : OW.ruw(' aria-disabled="true" aria-describedby="tr-ontslag-r"')}>${t.ontslagKnop(euro(prijs))}</button>
+          ${kan ? '' : h`<p class="tr-reden" id="tr-ontslag-r">${t.ontslagReden(euro(+geld().bank || 0, 'bezit'), euro(prijs))}</p>`}</div></section>`;
       });
       p.vak('tr-lid', () => { const r = lidRegel(gd.data); return r ? [r.tier, r.vip, r.hr, !!TX()] : 0; }, () => {
         const t = TX(), r = lidRegel(gd.data);

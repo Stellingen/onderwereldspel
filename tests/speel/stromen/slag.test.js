@@ -42,6 +42,7 @@ test('slag: perfect wint, verversen en niets verliezen, overslaan verliest; duel
     page.on('response', async r => { if (/\/(slag|duel)\/(start|ronde)$/.test(r.url()) && r.status() === 200) rondes.push(await r.json().catch(() => ({}))); });
     await page.waitForSelector('[data-actie="fam-kies"][data-arg="garde"]');
     await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.click('dialog [data-actie="fam-kies-ja"]');           // lid worden vraagt eerst (je zit dan een week vast)
     await page.waitForSelector('[data-actie="fam-slag"]');
     assert.equal(await page.getAttribute('[data-actie="fam-slag"]', 'aria-disabled'), null, 'de knop Slag staat aan');
     assert.match(await tekst(page, '#fam-slag-r'), /Vier rondes of meer is winst\./);

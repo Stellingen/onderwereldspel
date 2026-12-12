@@ -275,6 +275,8 @@
   function statusTekst() {
     const t = TX().status, i = OW.klussen.info();
     if (i.cel) return t.cel;
+    // de politie wacht nog op je keuze na een mislukte klus: dan ben je niet "vrij"
+    if (OW.klussen.lokaal && OW.klussen.lokaal.open && OW.klussen.lokaal.open.soort === 'vlucht' && OW.teksten.klussen) return OW.teksten.klussen.vlucht.open;
     if (i.zh) return t.ziekenhuis;
     const sterren = bron().sterren || 0;
     const eerste = sterren >= 3 ? t.heet : sterren > 0 ? t.gezocht : t.rustig;

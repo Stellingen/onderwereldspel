@@ -151,7 +151,10 @@
       alleZin: 'Twaalf families, vier in elk stadsdeel. Elk is ergens sterk in.',
       kiesZin: 'Kies er een die je nu al binnen kunt. Wisselen kan daarna eens per week.',
       nogGeen: naam => `Vanaf ${naam} kun je bij een familie. Met klussen kom je daar.`,
-      delen: Object.freeze({ ams: 'Amsterdam', utr: 'Utrecht', rdam: 'Rotterdam' }),
+      // de stadsdelen van de stad van het spel (zoals bij Bezit en op de beurs), geen echte steden
+      delen: Object.freeze({ ams: 'Grachtenring', utr: 'Werfstad', rdam: 'Maasoever' }),
+      lidWordenVraag: naam => `Lid worden van ${naam}?`,
+      lidWordenUitleg: 'Daarna kun je een week niet wisselen van familie.',
 
       // periode en stand
       periode: 'De strijd om de stad',

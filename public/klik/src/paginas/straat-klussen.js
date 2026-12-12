@@ -41,7 +41,7 @@
   const FILTER = 'klussen:alles';
 
   // ---------------------------------------------------------------- toestand (alleen lezen)
-  const lokaal = { srv: null, srvRev: 0, wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: -Infinity };
+  const lokaal = { srv: null, srvRev: 0, open: null, wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: -Infinity };
   const RUST_MS = 2100;                // de server weigert meer dan één klus per 2 s (429); de knop wacht dat zelf af
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const bron = () => (w.T && w.T.bron) || {};
@@ -155,10 +155,21 @@
       if (!r) return r;
       if (r.klusNr) lokaal.klusNr = r.klusNr;
       if (r.klussen && typeof r.klussen === 'object') { lokaal.srv = r.klussen; lokaal.srvRev++; }
+      lokaal.open = r.open || null;                     // een open vlucht of klus (na verversen of een gesloten blad)
       if (r.wacht) for (const [s, tot] of Object.entries(r.wacht)) lokaal.wacht[s] = tot;
       OW.na(false);
       return r;
     }).catch(() => null);                      // zonder antwoord blijft het een schatting; de server beslist toch
+  }
+
+  // Een open vlucht (de politie wacht op je keuze) staat in de doelstrook, op elk scherm, met een knop naar Klussen.
+  if (OW.doel && OW.doel.meld) {
+    OW.doel.meld(OW.doel.PRIO.vast + 1, 'vlucht', () => {
+      const o = lokaal.open && lokaal.open.soort === 'vlucht' ? lokaal.open : (vluchtOpen() ? { verloopt: null } : null);
+      if (!o || !TX()) return null;
+      const t = TX().vlucht;
+      return { id: 'vlucht', tekst: t.openKort, sub: t.openSub, voortgang: null, naar: '/game/straat/klussen', tot: null };
+    });
   }
 
   OW.klussen = {
@@ -423,7 +434,7 @@
     const band = (b, voor) => (b && typeof b.min === 'number' ? t.band(Math.round(b.min), Math.round(b.max)) : String(voor));
     const autos = (v.autos || []).slice(0, 3);
     const misMin = typeof v.celMisS === 'number' ? Math.max(1, Math.round(v.celMisS / 60)) : 0;
-    return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p>${t.zin(minuten)}</p><p class="kleur-2">${misMin ? t.uitlegMin(misMin) : t.uitleg} ${banden ? t.bandUitleg : ''}</p>
+    return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p>${t.zin(minuten, autos.length > 0)}</p><p class="kleur-2">${misMin ? t.uitlegMin(misMin) : t.uitleg} ${banden ? t.bandUitleg : ''}</p>
       <div class="vlucht__keuzes">
         <button type="button" class="knop knop--hoofd" data-actie="klus-vlucht" data-arg="rennen"${uit}>${ico('gezocht')}${t.rennen(band(banden && banden.rennen, kv.rennen))}</button>
         ${autos.map(x => { const p = (kv.plankgas || []).find(y => y.auto === x.id), pb = banden && (banden.plankgas || []).find(y => y.auto === x.id); return h`<button type="button" class="knop" data-actie="klus-vlucht" data-arg="${'plankgas:' + x.id}"${uit}>${t.plankgas(autoNaam(x.klasse), band(pb, p ? p.kansVoor : kv.rennen + x.bonus))}</button>`; })}
@@ -467,6 +478,7 @@
       }
       if (antwoord && antwoord.uitslag) {
         a.vluchtUitslag = antwoord.uitslag;
+        lokaal.open = null;
         const x = antwoord.uitslag;
         OW.meld({ soort: x.ontsnapt ? 'winst' : 'verlies', titel: x.ontsnapt ? t.meldOntkomen : t.meldGepakt, groep: 'klus' });
       } else if (antwoord && antwoord.fout) OW.meld({ soort: 'fout', titel: antwoord.fout });
@@ -488,6 +500,21 @@
     if (breed()) OW.na(false); else toonVenster();
   }
 
+  // Na verversen midden in een klus staat het kaartje nog open: zonder spel kan het niet verder. We ronden het af zoals
+  // Stoppen in het spel (POST /api/klus/stop, opgeven) en tonen meteen de uitslag, met wat er gebeurde.
+  async function rondWegAf(open) {
+    const k = R().misdaden.klus(open.klus);
+    if (!k || pagina.mgBezig) return;
+    const a = await (OW.mgTicket ? OW.mgTicket.vang(() => OW.api.post('/api/klus/stop', { ticket: open.ticket, keuze: 'opgeven' }))
+      : OW.api.post('/api/klus/stop', { ticket: open.ticket, keuze: 'opgeven' }).catch(e => ({ fout: e && e.fout })));
+    if (!a || !a.uitslag) { if (a && a.fout) OW.meld({ soort: 'fout', titel: a.fout }); return; }
+    lokaal.open = null;
+    pagina.blad = { id: k.id, keuze: 'spel', fase: 'kies', a: null, fout: null, rev: (pagina.blad ? pagina.blad.rev : 0) + 1 };
+    verwerk(k, Object.assign({ weggelopen: true }, a));
+    if (breed()) OW.na(false); else toonVenster();
+    OW.naTekenen(() => { const kop = document.querySelector('.klusblad .uitslag__kop'); if (kop) kop.focus({ preventScroll: false }); });
+  }
+
   function bladUitslag(k) {
     const t = TX().uitslag, a = pagina.blad.a, u = a.uitslag;
     if (u.alleenVlucht) {
@@ -496,7 +523,8 @@
     const kop = uitslagKop(u);
     const groot = u.gelukt && u.buit >= 5 * k.gem;
     const regels = [];
-    regels.push(u.overslaan ? t.snel : u.telt === 'opgegeven' ? t.opgegeven : u.oordeel ? t.gespeeld(u.oordeel) : '');
+    regels.push(u.overslaan ? t.snel : a.weggelopen ? t.weggelopen : u.telt === 'opgegeven' ? t.opgegeven : u.telt === 'weggelopen' ? t.weggelopen : u.oordeel ? t.gespeeld(u.oordeel) : '');
+    if (u.klusNr === R().kans.G.BEGIN_KANS_TOT) regels.push(t.zachtVoorbij);   // de extra kans van de eerste klussen stopt hier
     regels.push(t.kans(Math.round(u.kans)));
     if (u.uitgerust) regels.push(t.uitgerust);
     if (u.xpExtra > 0) regels.push(t.xpExtra(u.xpExtra));
@@ -573,6 +601,11 @@
 
   function openBlad(id, opties) {
     opties = opties || {};
+    if (vluchtOpen() && id !== pagina.blad.id) {
+      OW.meld({ soort: 'fout', titel: TX().vlucht.eerst });
+      if (breed()) OW.na(false); else toonVenster();
+      return;
+    }
     const oud = pagina.blad;
     pagina.blad = { id, keuze: oud && oud.id === id ? oud.keuze : 'spel', fase: 'kies', a: null, fout: null, rev: (oud ? oud.rev : 0) + 1 };
     lokaal.laatsteOpen = id;
@@ -611,7 +644,10 @@
       bijSluiten: v => {
         if (v.doos.__weg) v.doos.__weg();
         if (pagina.venster === v) pagina.venster = null;
-        if (!pagina.mgBezig) { pagina.blad = null; OW.na(false); }
+        // een open vlucht kan niet stil verdwijnen: het blad blijft bewaard, bovenaan de lijst en in de doelstrook staat
+        // "Kies nu" en de volgende tik op een klus opent eerst weer de vlucht
+        if (!pagina.mgBezig && !vluchtOpen()) pagina.blad = null;
+        if (!pagina.mgBezig) OW.na(false);
       }
     });
     OW.nuTekenen();
@@ -653,6 +689,9 @@
 
   function foutTekst(e) {
     if (e && e.code === 'geen_verbinding') return TX().fout.offline;
+    const lijf = (e && e.lijf) || {};
+    if (e && e.code === 'wacht' && lijf.tot > OW.nu()) return TX().reden.wachtZin(OW.tijd.duur(lijf.tot - OW.nu()));
+    if (e && e.code === 'ander_ticket') return lijf.soort === 'auto' ? TX().reden.anderAuto : lijf.soort === 'vlucht' ? TX().vlucht.eerst : TX().reden.anderTicket;
     return (e && e.status && e.status < 500 && e.fout) || TX().fout.algemeen;
   }
 
@@ -706,7 +745,12 @@
       else {
         if (e && e.code === 'wacht' && lijf && lijf.tot) lokaal.wacht['klus:' + k.id] = lijf.tot;
         pagina.blad.fout = foutTekst(e);
-        if (e && e.code !== 'ander_apparaat') OW.meld({ soort: 'fout', titel: pagina.blad.fout });
+        if (e && e.code === 'ander_ticket') {
+          // er staat nog iets open: een vlucht openen we meteen weer, voor een poging bij Auto's krijg je een knop erheen
+          haalServer().then(r => { if (r && r.open && r.open.soort === 'vlucht') openVlucht(r.open); });
+          if (lijf && lijf.soort === 'auto') OW.meld({ soort: 'fout', titel: pagina.blad.fout, naar: '/game/straat/autos' });
+          else if (!(lijf && lijf.soort === 'vlucht')) OW.meld({ soort: 'fout', titel: pagina.blad.fout });
+        } else if (e && e.code !== 'ander_apparaat') OW.meld({ soort: 'fout', titel: pagina.blad.fout });
       }
     }
     if (a && a.uitslag) verwerk(k, a);
@@ -723,6 +767,7 @@
     const t = TX();
     return h`<div class="klussen">
       <header class="paginakop kopbeeld kopbeeld--klussen">${OW.kopbeeld ? OW.kopbeeld.doek(3) : ''}<div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+      <div data-vak="klus-vluchtbalk"></div>
       <div data-vak="klus-tip"></div>
       <div class="klus-indeling">
         <div class="klus-hoofd krimp">
@@ -748,7 +793,11 @@
       OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); });
       laadMg();
       // klusnummer en de wachttijden van de server; tot het antwoord er is, tekent alles met wat T al weet
-      haalServer().then(r => { if (r && r.open && r.open.soort === 'vlucht' && !vluchtOpen()) openVlucht(r.open); });
+      haalServer().then(r => {
+        if (!r || !r.open || pagina.mgBezig) return;
+        if (r.open.soort === 'vlucht' && !vluchtOpen()) openVlucht(r.open);
+        else if (r.open.soort === 'klus') rondWegAf(r.open);
+      });
 
       const i0 = info();
       const keuze = lokaal.keuze, meteen = lokaal.meteen && !!keuze;
@@ -758,6 +807,10 @@
       const eerst = keuze || (b0 ? b0.k.id : null) || (eigen(i0)[0] || {}).id || null;
       pagina.blad = eerst ? { id: eerst, keuze: 'spel', fase: 'kies', a: null, fout: null, rev: 1 } : null;
 
+      p.vak('klus-vluchtbalk', () => [vluchtOpen(), !!pagina.venster], () => (vluchtOpen() && !(pagina.venster && !breed())
+        ? h`<p class="tipvak klus-vluchtbalk" role="status">${ico('gezocht')}<span class="tipvak__tekst">${TX().vlucht.open}</span>
+          <button type="button" class="knop knop--hoofd knop--klein" data-actie="klus-vlucht-open">${TX().vlucht.openKnop}</button></p>` : ''));
+      p.actie('klus-vlucht-open', () => { if (!vluchtOpen()) return; if (breed()) { OW.na(false); const kop = document.getElementById('klusblad-t'); if (kop) kop.focus(); } else toonVenster(); });
       p.vak('klus-tip', () => [OW.uitleg && OW.uitleg.gezien('klussen')], () => (OW.uitleg ? OW.uitleg.tipvak('klussen', t.tip) : ''));
       p.vak('klus-schakel', () => [filterAlles()], () => {
         const a = filterAlles();

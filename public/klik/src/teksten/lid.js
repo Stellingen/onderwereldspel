@@ -116,6 +116,7 @@
       tekst: 'We werken nog aan betalen. Tot dan word je lid met een cadeaucode of probeer je High roller een week.',
       kort: 'Nog niet te koop',
       mail: 'Mail me als het kan',
+      mailZonder: 'Zet eerst een e-mailadres bij Mijn account',
       mailAan: 'We mailen je als het kan',
       mailUit: 'Toch geen mail',
       mailGedaan: 'Goed. Je krijgt één mail zodra je lid kunt worden.',

@@ -445,6 +445,8 @@ test('nep-klok: Escape pauzeert en Escape gaat weer verder; P ook', async () => 
 test('nep-klok: terug tijdens het spel vraagt Weglopen?; Doorgaan speelt verder, Weglopen stopt', async () => {
   const { context, page, fouten } = await open();
   try {
+    // zoals in het spel: je kwam via de router op deze pagina, dus er is een stap terug binnen het spel
+    await page.evaluate(() => history.pushState({ pad: '/game/proef' }, '', '/game/proef'));
     await start(page, { zaad: 7, moeilijk: 0.5 });
     await page.clock.runFor(400);
     const voor = await page.evaluate(() => MG.huidig.sim.t);

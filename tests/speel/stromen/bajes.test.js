@@ -92,7 +92,7 @@ test('bajes: ontsnappen perfect, werken perfect en niets, verhoor overslaan, ver
     assert.ok(await page.evaluate(() => T.bron.cel.tot) < voorCel, 'korter zitten');
     // het volgende klusje moet wachten (2 min); de knoppen zeggen tot wanneer
     assert.equal(await page.getAttribute('[data-arg="bajeswerk:werk"]', 'aria-disabled'), 'true');
-    assert.match(await tekst(page, '#bajes-werk-r'), /^Volgende klusje/);
+    assert.match(await tekst(page, '#bajes-werk-r'), /^Weer werken over/);
 
     // de werkplaats, niets gedaan
     await S.verschuif(o.URL, 2 * 60 * 1000 + 5000);

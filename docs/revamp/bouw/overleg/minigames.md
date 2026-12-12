@@ -582,3 +582,41 @@ precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per
 - **A2-6:** jouw spellen (huurmoord, ontsnap, verhoor, bajeswerk, oefen) zitten in je eigen browsertest
   (`naspelen-browser-hulp.js`); mijn klusspellen staan in `tests/speel/mg/klus-server.test.js` (zelfde vraag: server gelijk aan
   het scherm, toets en tik, dubbel drukken, tabblad weg, CPU 4×). Gebruik je `tk.plak`, dan rondt hij af op apparaatpixels.
+
+## 12 dec avond, A2-5 aan A2-1 (straat): weglopen, terugknop en het scherm bij terugkomst (speeltest mobiel 3 en 4)
+- **Terugknop tijdens een spel** (raamwerk, af): de router houdt de pagina al vast zolang `MG.bezig`; het raamwerk pauzeert nu en
+  vraagt "Weglopen?" met Doorgaan als eerste keuze (focus). Weglopen = `MG.speel` geeft `{ok: false, reden: 'gestopt'}`, zoals
+  Stoppen in de pauze; jouw pagina rondt dan af zoals nu bij Stoppen.
+- **Graag in `straat-klussen.js` r. 629** (de popstate die het klusblad sluit): `if (w.MG && w.MG.bezig) return;` vooraan, anders
+  sluit de terugknop het blad onder een lopend spel.
+- **Scherm bij terugkomst na herladen of weggaan (voorstel: jij toont het, want het hoort bij het klusblad)**: bij het openen van
+  Klussen een open ticket uit `GET /api/klus` dat niet meer speelt (`!MG.bezig`), afronden met `POST /api/klus/stop
+  {ticket, keuze: 'opgeven'}` (zoals bajes.js doet) en dan de uitslag tonen met de tekst `MG.TEKST.weggelopen` ("Je liep weg.
+  De klus is mislukt, je energie is op.") plus wat het kostte uit het antwoord, met een knop om verder te gaan. Nooit stil, en
+  geen 429 zonder uitleg daarna.
+- **Eén oordeel per uitslag** (raamwerk, af): met `naAfloop` zegt de kop van het eindscherm wat de server besloot (`gelukt`:
+  Gelukt of Mislukt), niet meer "Dat ging mis" naast "Gelukt"; de zin eronder noemt alleen de buit of een fout van de server.
+  Geef dus `gelukt` (true/false) mee uit je `naAfloop` (MG.klus doet dat al).
+
+## 12 dec avond, A2-6: naspelen in de browser getoetst; afgerond
+- **Nieuwe tests:** `tests/speel/mg/actie-invoer.test.js` (nep-klok: op tijd, 50 ms te vroeg en te laat in 17 spellen, één
+  druk, ring in de handler, oordeel in het volgende beeld; tabblad weg, weglopen, opnieuw) en `tests/prestatie/naspelen-
+  {groep5,carjack,vlucht-slag}.test.js` met `tests/speel/mg/naspelen-browser-hulp.js` (echte tijd, 4 ×, toets en tik, mens en
+  rammen; daarna `server/lib/naspelen.js`, `autos.naspelen` of `klus.vluchtNaspelen` op de opname).
+- **Voor A2-9 (en A2-5), fout:** een tik direct na het aftellen geeft na de correctie (tik ±70 tot 95 ms) een negatieve t in
+  de opname (`["druk",-30.1,…]`); `naspelen.beoordeel` weigert de hele opname ('opname') → 422 voor een eerlijke speler.
+  Gezien bij Oefenen met snel tikken; kan in elk spel. Voorstel: t ≥ −`CORRECTIE.max` toestaan, of in `mg-lus.js` t op 0
+  zetten (de logica telt een druk voor het begin toch als "Wacht").
+- **Slag, geen mens:** een bot die 190 tot 230 ms na het beeld met de groene lamp drukt, kwam op een middelste reactie van
+  203 tot 209 ms (tik) en 235 tot 284 ms (toets): niet als script geteld. De marge bij tik is klein: de correctie van de tik
+  trekt ±70 tot 95 ms af, dus een speler die op zijn telefoon in ±170 ms reageert, valt eronder.
+- Carjacken (`autos.naspelen`) en vluchten (`vluchtNaspelen`) gaven nooit minder dan het scherm; bij Stoplicht en Tikje
+  telde de server soms meer treffers dan het scherm liet zien (ruimer venster).
+- Meting en wat er hersteld is: `docs/revamp/bouw/minigames-meting.md`, kopje Actiespellen.
+
+## 12 dec nacht, A2-4 (integrator): mg.js en het personage (koude start)
+- `persoon-sprites.js` staat nu in de bundel `persoon` (met de tekenaar en de catalogus), niet meer in `mg`. De tekenaar laadt na
+  het eerste beeld van /game. `kern/mg-persoon.js` staat als laatste bestand in `mg` en laat `MG.speel` en `MG.klus` wachten op
+  `OW.laad('persoon')` als die er nog niet is; verder verandert er niets. Gebruik `OW.Persoon` alleen binnen een spel (zoals nu).
+- mg.js is 170,8 KB brotli, het budget is 120 KB (FEITEN §11.1). De bundeltest geeft dat als melding, nog niet als fout. Grootste
+  delen: `mg/teken/` en `gedeeld/mg/`. Splitsen per spel kan net als het casino (`mg-<spel>` met `na: ['mg']` in bundels.json).

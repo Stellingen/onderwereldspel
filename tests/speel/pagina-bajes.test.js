@@ -22,7 +22,7 @@ const bron = require('../../server/lib/bron');
 const justitie = require('../../server/routes/justitie');
 
 const SRC = path.join(__dirname, '..', '..', 'public', 'klik', 'src', 'teksten');
-const TEKSTEN = ['bajes.js', 'trainen.js'].map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n;\n');
+const TEKSTEN = ['bajes.js', 'trainen.js'].map(f => [f, fs.readFileSync(path.join(SRC, f), 'utf8')]);
 let browser, db;
 
 async function speler() {
@@ -60,10 +60,12 @@ async function open(staat, { breed = 390, thema = 'nacht', pad = '/game/bajes' }
   await page.route('**/*', async route => {
     const u = route.request().url();
     if (!u.startsWith(URL) && !u.startsWith('data:')) return route.abort();
-    if (!/\/b\/klik\.[0-9a-f]+\.js/.test(u)) return route.continue();
+    if (!/\/b\/(kern|klik)\.[0-9a-f]+\.js/.test(u)) return route.continue();
     const resp = await route.fetch();
     let body = await resp.text();
-    if (!body.includes('teksten/bajes.js')) body += '\n;\n' + TEKSTEN;
+    // sinds de bundels per pad zijn opgesplitst staan de teksten van Trainen niet meer in de eerste bundel: elk bestand dat
+    // er niet in zit, komt erachter
+    for (const [f, inhoud] of TEKSTEN) if (!body.includes('teksten/' + f)) body += '\n;\n' + inhoud;
     const kop = Object.assign({}, resp.headers());
     delete kop['content-encoding']; delete kop['content-length'];
     return route.fulfill({ status: resp.status(), headers: kop, body });

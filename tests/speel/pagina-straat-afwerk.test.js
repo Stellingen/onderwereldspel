@@ -185,3 +185,22 @@ test('Na Beginnen blijft Tab in het spel; Werk en Huurmoord staan op 1024 in Ã©Ã
     } finally { await o.context.close(); }
   }
 });
+
+test('Herladen midden in een klus: de klus wordt afgerond en het blad zegt wat er gebeurde', async () => {
+  const acc = await nieuwAccount('Herlaad', 1000, 100000);
+  const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen');
+  try {
+    await page.waitForFunction(() => window.MG && MG.klus && document.querySelector('.klus-rij:not(.is-op-slot):not(.is-kan-niet)'), null, { timeout: 20000 });
+    await page.locator('.klus-rij:not(.is-op-slot):not(.is-kan-niet)').first().click();
+    await page.waitForSelector('dialog[open] input[value="spel"]');
+    await page.click('dialog[open] [data-actie="klus-doe"]');
+    await page.waitForSelector('.mg-overlay', { state: 'visible' });
+    await page.evaluate(() => OW.bewaar.nu());
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('dialog[open] .uitslag', { timeout: 15000 });
+    assert.match(await tekst(page, 'dialog[open] .uitslag'), /Je ging weg midden in het spel\./);
+    const [[n]] = await db.query("SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND status = 'open'", [acc.id]);
+    assert.equal(Number(n.n), 0, 'geen kaartje meer open');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

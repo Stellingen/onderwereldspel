@@ -194,7 +194,8 @@
       ${stadOpen() ? '' : h`<p class="menukaart__later">${ico('stad', 'ico ico--s')}<span>${K.stadLater(stadDatum())}</span></p>`}
       ${betalenUit ? h`<footer class="menukaart__voet" role="note">
         <div class="menukaart__melding">${ico('info')}<div><p><b>${B.kop}.</b> ${B.tekst}</p></div></div>
-        ${d ? h`<button type="button" class="knop knop--klein menukaart__mail" aria-pressed="${mail ? 'true' : 'false'}" data-actie="lid-mail" data-arg="${mail ? 'uit' : 'aan'}">${ico(mail ? 'vink' : 'envelop', 'ico ico--s')}${mail ? B.mailAan : B.mail}</button>` : ''}
+        ${d && d.mailBekend === false && !mail ? h`<a class="knop knop--klein menukaart__mail" href="/account">${ico('envelop', 'ico ico--s')}${B.mailZonder}</a>`
+          : d ? h`<button type="button" class="knop knop--klein menukaart__mail" aria-pressed="${mail ? 'true' : 'false'}" data-actie="lid-mail" data-arg="${mail ? 'uit' : 'aan'}">${ico(mail ? 'vink' : 'envelop', 'ico ico--s')}${mail ? B.mailAan : B.mail}</button>` : ''}
       </footer>` : ''}
     </div>`;
   }

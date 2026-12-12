@@ -82,7 +82,7 @@
       alGedaan: 'Dat heb je deze straf al gedaan.',
       werkTitel: 'Werken in je cel',
       werkSub: function (loon) { return 'Goed gedaan levert ' + loon + ' op je bank op en 10% minder straf.'; },
-      werkWacht: 'Volgende klusje',
+      werkWacht: 'Weer werken over',
       varianten: Object.freeze({ was: 'Wasserij', keuken: 'Keuken', werk: 'Werkplaats', boek: 'Bibliotheek' }),
       bezig: 'Het spel loopt.',
       geenSpel: 'Het spel kon niet laden. Probeer het zo nog eens.',
@@ -97,7 +97,7 @@
       verhoorGelukt: 'De rechercheur gelooft je verhaal. Je bent vrij en je hitte zakte met 20.',
       verhoorMis: function (min) { return 'Je zit een vijfde langer: nog ' + min + '.'; },
       werkGoed: function (loon) { return loon + ' op je bank en je straf is 10% korter.'; },
-      werkMis: 'Dit klusje leverde niets op. Over 2 minuten kun je weer.',
+      werkMis: 'Dit werk leverde niets op. Over 2 minuten kun je weer.',
       kans: function (k) { return 'Je kans was ' + k + '%.'; },
       telt: Object.freeze({
         overgeslagen: 'Overgeslagen: dat telt als matig gespeeld.',

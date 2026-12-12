@@ -161,6 +161,16 @@
       } catch (e) { return false; }
     },
     zetRev,
+    // de server heeft een nieuwere stand (gelezen bij terugkomen op het tabblad): overnemen als hier niets onopgeslagen is
+    vanServer(n, stand) {
+      if (!Number.isInteger(n) || n <= rev || gestopt || bezig || timer) return false;
+      if (JSON.stringify(w.S) !== laatst) return false;
+      try {
+        w.S = OW.standSchema.migreer(stand);
+        rev = n; laatst = JSON.stringify(w.S); basis = laatst;
+        return true;
+      } catch (e) { return false; }
+    },
     stop() { gestopt = true; clearTimeout(timer); timer = 0; },
     init(o) {
       rev = o.rev | 0;

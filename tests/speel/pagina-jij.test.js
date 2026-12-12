@@ -166,10 +166,15 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
     await page.route('**/api/familie/kies', r => r.fulfill({ status: 409, contentType: 'application/json',
       body: JSON.stringify({ fout: 'Je kunt pas een week nadat je erbij kwam van familie wisselen.', code: 'te_vroeg' }) }));
     await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    // lid worden vraagt eerst: daarna zit je een week vast
+    await page.waitForSelector('dialog [data-actie="fam-kies-ja"]');
+    assert.equal(await page.textContent('dialog h2'), 'Lid worden van De Nieuwe Garde?');
+    await page.click('dialog [data-actie="fam-kies-ja"]');
     await page.waitForFunction(() => /Je kunt pas een week nadat je erbij kwam/.test(document.body.textContent));
     await page.unroute('**/api/familie/kies');
 
     await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.click('dialog [data-actie="fam-kies-ja"]');
     await page.waitForSelector('.fam-kop__wapen');
     assert.equal(await page.textContent('.fam-kop h1'), 'De Nieuwe Garde');
     const lid = await db.q('SELECT familie_id FROM familie_lid WHERE account_id = ?', [id]);
@@ -194,7 +199,7 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
   } finally { await context.close(); }
 });
 
-test('Ranglijst: vijf lijsten, eigen plek met buren, verder laden zonder verspringen, rivalen met label computer', async () => {
+test('Ranglijst: zes lijsten, eigen plek met buren, verder laden zonder verspringen, rivalen met label computer', async () => {
   await buren(70);
   const { naam, staat } = await speler({ xp: 150000 });
   await db.q('UPDATE accounts SET straatnaam = ? WHERE naam = ?', [naam, naam]);
@@ -212,7 +217,7 @@ test('Ranglijst: vijf lijsten, eigen plek met buren, verder laden zonder verspri
         rijen: document.querySelectorAll('.rl-hoofd .rl-rij').length,
         hoogtes: [...new Set([...document.querySelectorAll('.rl-hoofd .rl-rij')].map(r => Math.round(r.getBoundingClientRect().height)))]
       }));
-      assert.deepEqual(uit.tabs, ['Seizoen', 'Altijd', 'Week', 'Vermogen', 'Families']);
+      assert.deepEqual(uit.tabs, ['Seizoen', 'Altijd', 'Week', 'Vermogen', 'Aanzien', 'Families']);
       assert.equal(uit.buurt, 11, 'vijf boven, jij, vijf onder');
       assert.equal(uit.rijen, 50);
       assert.deepEqual(uit.hoogtes, [56], 'elke rij even hoog');
@@ -267,5 +272,55 @@ test('Ranglijst: een leeg podium toont drie silhouetten met "Nog vrij", geen kal
       assert.deepEqual(await breedte(page), [breed, breed]);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
+  }
+});
+
+test('Ranglijst Aanzien: lege lijst legt uit hoe je aanzien krijgt en wijst naar Bezit; titel en rand bij de naam', async () => {
+  const { staat } = await speler();
+  const { context, page, fouten } = await open(staat, { breed: 390, pad: '/game/jij/instellingen' });
+  try {
+    await page.route('**/api/ranglijst?lijst=aanzien*', r => r.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ rijen: [], volgende: null, jij: { plek: 1, van: 1, geschat: true, naam: 'x', waarde: 0 }, buurt: [], aantal: 0, t: Date.now() }) }));
+    await page.route('**/api/ranglijst?lijst=vermogen*', r => r.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ rijen: [{ plek: 1, naam: 'Rijke Rik', waarde: 5e9, lid: 'hr', podium: true, rangNaam: 'Peetvader', titel: 'Eilandbezitter', rand: 'diamant' }],
+        volgende: null, jij: { plek: 2, van: 2, geschat: false, naam: 'x', waarde: 0 }, buurt: [], aantal: 2, t: Date.now() }) }));
+    await page.evaluate(() => OW.ga('/game/jij/ranglijst'));
+    await page.click('[data-actie="rl-lijst"][data-arg="aanzien"]');
+    await page.waitForSelector('.rl-hoofd .leeg a[href="/game/geld/bezit"]');
+    const leeg = await page.textContent('.rl-hoofd .leeg');
+    assert.match(leeg, /Nog niemand heeft aanzien dit seizoen/);
+    assert.match(leeg, /Aanzien krijg je met statusbezit, te beginnen met een speedboot vanaf \w+/);
+    await page.click('[data-actie="rl-lijst"][data-arg="vermogen"]');
+    await page.waitForSelector('.rl-hoofd .rl-rij[data-rand="diamant"] .aztitel');
+    const rij = await page.evaluate(() => ({ titel: document.querySelector('.rl-hoofd .rl-rij .aztitel').textContent.trim(),
+      lid: document.querySelector('.rl-hoofd .rl-rij .rl-rij__lid').textContent.trim(),
+      podium: !!document.querySelector('.rl-podium__plek[data-rand="diamant"]') }));
+    assert.deepEqual(rij, { titel: 'Eilandbezitter', lid: 'High roller', podium: true });
+    assert.deepEqual(await breedte(page), [390, 390], 'zes tabs passen op 390');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('Familie: label aan tafel, een Rechterhand neemt een vrije Onderbaas-stoel met één knop', async () => {
+  const { id, staat } = await speler({ xp: RANGEN.RANGEN[15].xp });
+  await db.q('UPDATE accounts SET gemaakt_op = ? WHERE id = ?', [new Date(Date.now() - 9 * DAG), id]);
+  await db.q("UPDATE fam_stoel SET account_id = NULL, sinds = NULL, beschermd_tot = NULL WHERE familie_id = 'garde' AND stoel IN ('onder1', 'onder2')");
+  const { context, page, fouten } = await open(staat, { breed: 1440, thema: 'dag', pad: '/game/jij/familie' });
+  try {
+    await page.waitForSelector('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.click('dialog [data-actie="fam-kies-ja"]');
+    await page.waitForSelector('[data-actie="fam-stoel"]');
+    assert.equal(await page.locator('[data-actie="fam-stoel"]').count(), 1, 'één knop, ook als beide stoelen vrij zijn');
+    await page.click('[data-actie="fam-stoel"]');
+    await page.waitForFunction(() => OW.familie.data() && OW.familie.data().jij && /^onder/.test(OW.familie.data().jij.stoel || ''));
+    const s = await db.q("SELECT stoel FROM fam_stoel WHERE account_id = ?", [id]);
+    assert.match(s[0].stoel, /^onder[12]$/);
+    assert.match(await page.textContent('.fam-kop__chips'), /Onderbaas/);
+    assert.equal(await page.locator('[data-actie="fam-stoel"]').count(), 0, 'met een stoel geen knop meer');
+    assert.deepEqual(fouten, []);
+  } finally {
+    await context.close();
+    await db.q('UPDATE fam_stoel SET account_id = NULL, sinds = NULL, beschermd_tot = NULL WHERE account_id = ?', [id]).catch(() => {});
   }
 });

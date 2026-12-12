@@ -219,7 +219,12 @@
   function voorraadSleutel(o, dpr, aan) {
     const c = w.S && w.S.profiel && w.S.profiel.char;
     const b = (OW.opstart && OW.opstart.bundels && OW.opstart.bundels.persoon) || '';
-    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', aan ? JSON.stringify(aan) : ''].join('|');
+    // de kast van de server (ui/kleding.js) is er al vóór de catalogus: die in de sleutel, zodat de voorraad ook bij een koude
+    // start past; zonder kast de kleding zelf
+    let kast = null;
+    try { kast = o.aan ? null : (OW.kleding && OW.kleding.stand ? OW.kleding.stand() : null); } catch (e) { kast = null; }
+    const kl = kast ? 'kast:' + JSON.stringify(kast) : aan ? JSON.stringify(aan) : '';
+    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', kl].join('|');
   }
   function zetBeeld(doek, bm) {
     if (doek.width !== bm.width) doek.width = bm.width;

@@ -251,7 +251,7 @@ test('een venster houdt de focus vast en geeft hem terug aan de knop die het ope
     try {
       await page.locator('.hud__bel[data-actie="schil-postvak"]').focus();
       await page.keyboard.press('Enter');
-      await page.waitForSelector('dialog[open]');
+      await page.waitForSelector('dialog:modal');
       let st = await page.evaluate(() => ({ modal: !!document.querySelector('dialog:modal'), binnen: !!document.activeElement.closest('dialog'),
         kop: document.activeElement.tagName, titel: document.querySelector('dialog h2').textContent }));
       assert.deepEqual(st, { modal: true, binnen: true, kop: 'H2', titel: 'Meldingen' });
@@ -265,7 +265,7 @@ test('een venster houdt de focus vast en geeft hem terug aan de knop die het ope
       assert.ok(st, 'focus terug op de bel');
       // ook met de sluitknop, en vanuit de energie
       await page.locator('.hud__energie').click();
-      await page.waitForSelector('dialog[open]');
+      await page.waitForSelector('dialog:modal');
       await page.locator('dialog [data-sluit]').click();
       await page.waitForSelector('dialog', { state: 'detached' });
       assert.ok(await page.evaluate(() => document.activeElement.classList.contains('hud__energie')));

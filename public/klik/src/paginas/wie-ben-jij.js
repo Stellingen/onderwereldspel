@@ -90,7 +90,8 @@
   function kijkNaarT(T) {
     const t = T && T.tegoed;
     const sig = t ? [t.xp, t.zwart, t.rang, JSON.stringify(T.wacht || {})].join('|') : '';
-    if (ED.sig === null) { ED.sig = sig; return; }
+    // bij het laden één keer vragen wat er klaar is: wie in een andere browser speelde, ziet meteen de goede opdracht
+    if (ED.sig === null) { ED.sig = sig; clearTimeout(ED.timer); ED.timer = setTimeout(() => ED.vraag(), 600); return; }
     if (sig === ED.sig) return;
     ED.sig = sig;
     clearTimeout(ED.timer);

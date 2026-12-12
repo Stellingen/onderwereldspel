@@ -17,6 +17,7 @@ const { maakDb } = require('../../server/db/pool');
 const opdracht = require('../../server/lib/opdracht');
 const LID = require('../../gedeeld/regels/lid');
 const RANG = require('../../gedeeld/regels/rangen');
+const { geefLid } = require('../hulp/lid');
 
 let browser, db;
 const SJACHERAAR = RANG.RANGEN.findIndex(r => r.naam === 'Sjacheraar');
@@ -284,6 +285,19 @@ test('"Code verzilveren" in Profiel en instellingen gaat naar het codeveld, met 
     await page.waitForFunction(() => location.pathname === '/game/jij/lid' && document.activeElement && document.activeElement.id === 'lid-code');
     const [top, hoog] = await page.evaluate(() => [document.querySelector('#code').getBoundingClientRect().top, innerHeight]);
     assert.ok(top >= 0 && top < hoog, `het codeveld staat in beeld (${Math.round(top)})`);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('een VIP ziet dat hij de proefweek van High roller één keer kan nemen; extra XP alleen op klussen', async () => {
+  const { id, staat } = await speler({ xp: RANG.RANGEN[SJACHERAAR].xp });
+  await geefLid(db, id, 'vip');
+  const { context, page, fouten } = await open(staat, { breed: 1440, thema: 'dag' });
+  try {
+    await page.waitForSelector('.maat--hr [data-actie="lid-proef"]');
+    assert.match(await page.textContent('.lid-stand'), /Ook als VIP kun je één keer 7 dagen High roller proberen, gratis\. Je VIP-tijd loopt intussen gewoon door\./);
+    const boost = await page.evaluate(() => [...document.querySelectorAll('.maat--hr .maat__groep li')].map(x => x.textContent.trim()).find(x => /Extra XP/.test(x)));
+    assert.equal(boost, 'Extra XP: 2 keer per dag. Telt alleen op klussen, niet op huurmoord.');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

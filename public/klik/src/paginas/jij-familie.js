@@ -592,7 +592,11 @@
       });
       return;
     }
-    await kies(id);
+    // ook de eerste keer een vraag: daarna zit je een week vast
+    OW.venster({
+      titel: t.lidWordenVraag(f.naam), uitleg: t.lidWordenUitleg, vorm: 'midden', opener: el, veilig: 0,
+      knoppen: [{ tekst: 'Annuleren', soort: 'stil' }, { tekst: t.lidWorden, soort: 'hoofd', actie: 'fam-kies-ja', arg: id }]
+    });
   });
   OW.actie('fam-kies-ja', arg => kies(String(arg || '')));
   // een vrije Onderbaas-stoel: de server kent onder1 en onder2; de lijst zegt niet welke vrij is, dus bij "bezet" de andere
