@@ -45,6 +45,9 @@
       let nieuw = null;
       for (const [van, naar] of Object.entries(VELDEN)) {
         if (!Object.prototype.hasOwnProperty.call(antw, van) || antw[van] === undefined) continue;
+        // `tier` in T is het nummer 0, 1 of 2; GET /api/lid (en lib/lid.js) noemt de naam ('vip') ook `tier`: die hoort
+        // niet in T (anders hangt T.tier af van welk antwoord het laatst binnenkwam)
+        if (van === 'tier' && !(Number.isInteger(antw.tier) && antw.tier >= 0 && antw.tier <= 2)) continue;
         const j = JSON.stringify(antw[van]);
         if (json.get(naar) === j) continue;
         json.set(naar, j);

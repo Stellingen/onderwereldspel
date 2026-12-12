@@ -2,17 +2,17 @@
    Effecten in woorden, getallen pas onder "Precies". Eén knop per kaart. */
 @layer schermen{
 .ag{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
-.ag-kop{position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:240px;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);
+.ag-kop{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:240px;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);
   isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
-.ag-kop__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:88% 100%;z-index:0}
-.ag-kop::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+.ag-kop__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:88% 100%;z-index:var(--stapel-basis)}
+.ag-kop::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-boven);pointer-events:none;
   background:linear-gradient(90deg,rgb(8 12 20 / .94) 0%,rgb(8 12 20 / .72) 44%,rgb(8 12 20 / 0) 74%),linear-gradient(0deg,rgb(8 12 20 / .5),rgb(8 12 20 / 0) 45%)}
-.ag-kop__tekst{position:relative;z-index:2;padding:var(--s-4) var(--s-5) var(--s-5);max-inline-size:min(44ch,66%);color:#F3F1EA}
-.ag-kop__tekst h1{font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F7EBCB;letter-spacing:-.01em}
+.ag-kop__tekst{/* beeld */position:relative;z-index:2;padding:var(--s-4) var(--s-5) var(--s-5);max-inline-size:min(44ch,66%);color:#F3F1EA}
+.ag-kop__tekst h1{/* beeld */font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F7EBCB;letter-spacing:-.01em}
 .ag-kop__tekst h1:focus{outline:none}
-.ag-kop .terug{color:#D9DEE0;min-block-size:32px}
-.ag-kop__mo{margin-block-start:var(--s-2);color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s);border-inline-start:3px solid #F4C86A;padding-inline-start:10px}
-.ag-kop__mo b{color:#F4C86A;margin-inline-end:4px}
+.ag-kop .terug{/* beeld */color:#D9DEE0;min-block-size:32px}
+.ag-kop__mo{/* beeld */margin-block-start:var(--s-2);color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s);border-inline-start:3px solid #F4C86A;padding-inline-start:10px}
+.ag-kop__mo b{/* beeld */color:#F4C86A;margin-inline-end:4px}
 .ag-twijfel{display:flex;gap:8px;align-items:flex-start;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
 .ag-twijfel .ico{color:var(--messing-tekst);margin-block-start:2px;flex:none}
 [data-vak="ag-status"]:empty{display:none}
@@ -48,7 +48,7 @@
 @media (max-width:520px){
   .ag-kop{min-block-size:300px}
   .ag-kop__tekst{max-inline-size:100%;padding:var(--s-4)}
-  .ag-kop::after{background:linear-gradient(0deg,rgb(8 12 20 / .95) 0%,rgb(8 12 20 / .72) 55%,rgb(8 12 20 / .1) 100%)}
+  .ag-kop::after{/* beeld */background:linear-gradient(0deg,rgb(8 12 20 / .95) 0%,rgb(8 12 20 / .72) 55%,rgb(8 12 20 / .1) 100%)}
 }
 @media (min-width:640px){.ag-lijst{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1240px){.ag-lijst{grid-template-columns:repeat(4,minmax(0,1fr))}}

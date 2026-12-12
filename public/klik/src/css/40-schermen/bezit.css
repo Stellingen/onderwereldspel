@@ -18,7 +18,7 @@
 .geldbeeld__tekst h1:focus{outline:none}
 .geldbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
 .geldbeeld .terug{/* beeld */color:#D2D8DA;min-block-size:32px}
-.geldbeeld .terug:hover{color:#FFF}
+.geldbeeld .terug:hover{/* beeld */color:#FFF}
 .geldbeeld__stats{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin-block-start:var(--s-3)}
 .geldbeeld__stats .stat__label{/* beeld */color:#C3CBCE}
 .geldbeeld__stats .stat__getal{/* beeld */color:#F3F1EA;font-size:var(--t-xl);line-height:var(--l-xl)}
@@ -107,8 +107,8 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .pandkoop__som>div{display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--t-s)}
 .pandkoop__som dt{color:var(--tekst-2)}
 .pandkoop__som dd{margin:0;font-weight:var(--g-half);font-variant-numeric:tabular-nums}
-.pandkoop__totaal{border-block-start:1px solid var(--lijn);padding-block-start:6px;font-size:var(--t-m)!important}
-.pandkoop__totaal dt{color:var(--tekst)!important;font-weight:var(--g-half)}
+.pandkoop__som>.pandkoop__totaal{border-block-start:1px solid var(--lijn);padding-block-start:6px;font-size:var(--t-m)}
+.pandkoop__som .pandkoop__totaal dt{color:var(--tekst);font-weight:var(--g-half)}
 
 @media (width >= 640px){
   .geldbeeld{min-block-size:220px}
@@ -117,7 +117,7 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 @media (width >= 1024px){
   .geldpagina{gap:var(--s-5)}
   .geldbeeld{min-block-size:250px}
-  .geldbeeld::after{background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 42%,rgb(8 14 20 / 0) 72%)}
+  .geldbeeld::after{/* beeld */background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 42%,rgb(8 14 20 / 0) 72%)}
   .geldbeeld__tekst{padding:var(--s-8);align-self:center}
   .geldbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
   .geldbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m)}

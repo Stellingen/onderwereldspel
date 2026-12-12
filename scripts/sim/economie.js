@@ -476,7 +476,9 @@ function speelKlus(sp, c) {
       sp.hp = 50;                                   // 01 §7.6: daarna gezondheid 50
     }
   }
-  sp.hitte = Math.min(K.G.HITTE[1], sp.hitte + K.hitte({ klus: k, s, overslaan, gelukt: ok }));
+  // hitte zoals de server (routes/klus.js): met de rang en de hitte van nu, zodat het plafond op rang 0 en 1
+  // (K.G.HITTE_ZONDER_CEL, geen cel, 01 §6.1) ook hier geldt
+  sp.hitte = Math.min(K.G.HITTE[1], sp.hitte + K.hitte({ klus: k, s, overslaan, gelukt: ok, rang: o.rang, hitte: sp.hitte }));
   sp.klaar[i] = sp.t + wacht;
 
   // boekhouding: buit per energiepunt gemeten in W van de eigen rang (lid of niet: moet gelijk zijn)

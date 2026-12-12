@@ -33,11 +33,12 @@ const { vereisApparaat } = require('../mw/apparaat');
 
 const UUR_MS = 3600 * 1000;
 
-// Vaste getallen van het werk. Ontwerp 01 §11: 10 baantjes, loon 9 × W(r) per uur. Het plafond in uren per speldag is
-// een voorstel van dit pakket (twee lange diensten), gelijk voor iedereen.
+// Vaste getallen van het werk. Ontwerp 01 §11: 10 baantjes, loon 9 × W(r) per uur (8,3 sinds M2-25). Het plafond in uren
+// per speldag is gelijk voor iedereen: 14 (een lange en een halve dienst, en 2 uur over); was 16, verlaagd zodat klussen
+// voor de gelegenheidsspeler minstens 43% van zijn inkomen blijven (FEITEN §13, integrator 12 dec).
 const WERK = Object.freeze({
   LOON_W: 8.3,
-  UREN_PER_DAG: 16,
+  UREN_PER_DAG: 14,
   UREN: Object.freeze(T.TIMERS.baantje.keuzes.map(s => s / 3600))
 });
 

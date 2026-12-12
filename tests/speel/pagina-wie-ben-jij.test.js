@@ -200,10 +200,14 @@ test('"Alles aanpassen": figuur, gezicht en kenmerken; geen baard bij figuur Sma
   try {
     await page.locator('[data-actie="wbj-alles"]').click();
     assert.equal(await page.locator('[data-actie="wbj-alles"]').getAttribute('aria-expanded'), 'true');
+    // een tik licht de tegel meteen op; de persoon zelf wordt na het volgende beeld bijgewerkt (tikken worden gebundeld),
+    // dus wachten op de nieuwe persoon in plaats van direct te lezen
     await page.locator('#wbj-alles [data-rij="figuur"] [data-w="v"]').click();
+    await page.waitForFunction(() => OW.wieBenJij.st.persoon.lijf.figuur === 'v' && !OW.wieBenJij.st.verwerkGepland, null, { timeout: 5000 });
     assert.equal(await page.locator('[data-groep-vak="baard"]').isVisible(), false, 'baard weg bij Smaller');
     await page.locator('#wbj-alles [data-rij="gezicht"] [data-w="g07"]').click();
     await page.locator('#wbj-alles [data-kenmerk="sproeten"]').click();
+    await page.waitForFunction(() => { const q = OW.wieBenJij.st.persoon; return q.gezicht.preset === 'g07' && q.kenmerken.length === 1 && !OW.wieBenJij.st.verwerkGepland; }, null, { timeout: 5000 });
     const p = await page.evaluate(() => OW.wieBenJij.st.persoon);
     assert.equal(p.lijf.figuur, 'v');
     assert.equal(p.haar.baard, 'geen');

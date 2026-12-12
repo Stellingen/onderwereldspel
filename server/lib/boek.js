@@ -96,6 +96,29 @@ function telBoeking(accountId) {
   setTimeout(() => { Promise.resolve().then(() => fn(accountId)).catch(() => { /* de nacht vangt het op */ }); }, HAAK_WACHT_MS).unref();
 }
 
+/*
+ * De gewone weg voor het casino (integrator, 12 dec): een ronde verschuift bank (wit) en zwart in het tegoed zonder een
+ * grootboekregel, want casino_ronde is het grootboek van het casino (02 §6.5, lib/tegoed.js afstem telt die rondes mee).
+ * Dezelfde controles als boek(): de rij vergrendeld (FOR UPDATE), hele centen, nooit onder nul (409 te_weinig) en nooit
+ * boven het plafond (409 plafond). delta = { bank, zwart } in centen (0 mag). Geeft het saldo erna { bank, zwart }.
+ */
+async function verschuifCasino(c, accountId, delta, opt = {}) {
+  const d = { bank: delta && delta.bank != null ? delta.bank : 0, zwart: delta && delta.zwart != null ? delta.zwart : 0 };
+  for (const m of ['bank', 'zwart']) {
+    if (!Number.isSafeInteger(d[m]) || Math.abs(d[m]) > PLAFOND) throw new Error(`casino: ${m} moet een geheel getal zijn: ${d[m]}`);
+  }
+  const t = opt.t instanceof Date ? opt.t : new Date(opt.t || Date.now());
+  const r = await rijen(c, 'SELECT bank, zwart FROM tegoed WHERE account_id = ? FOR UPDATE', [accountId]);
+  if (!r.length) throw new SpelFout(404, 'geen_tegoed', 'Dit account heeft nog geen tegoed.');
+  const na = { bank: getal(r[0].bank) + d.bank, zwart: getal(r[0].zwart) + d.zwart };
+  for (const m of ['bank', 'zwart']) {
+    if (na[m] < 0) throw new SpelFout(409, 'te_weinig', 'Daar heb je niet genoeg geld voor.', { munt: m, saldo: na[m] - d[m], nodig: -d[m] });
+    if (na[m] > PLAFOND) throw new SpelFout(409, 'plafond', 'Meer past er niet op deze rekening.', { munt: m, saldo: na[m] - d[m] });
+  }
+  if (d.bank || d.zwart) await rijen(c, 'UPDATE tegoed SET bank = ?, zwart = ?, bijgewerkt_op = ? WHERE account_id = ?', [na.bank, na.zwart, t, accountId]);
+  return na;
+}
+
 // Meer boekingen na elkaar in dezelfde transactie; faalt er één, dan faalt de hele transactie.
 async function boekAlles(c, accountId, regels, opt = {}) {
   const uit = [];
@@ -103,4 +126,4 @@ async function boekAlles(c, accountId, regels, opt = {}) {
   return uit;
 }
 
-module.exports = { boek, boekAlles, SpelFout, PLAFOND, MUNTEN, getal, rijen, zetHaak, HAAK_ELKE };
+module.exports = { boek, boekAlles, verschuifCasino, SpelFout, PLAFOND, MUNTEN, getal, rijen, zetHaak, HAAK_ELKE };

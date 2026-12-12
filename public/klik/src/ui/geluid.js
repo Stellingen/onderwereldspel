@@ -94,20 +94,22 @@
     return b;
   }
 
-  // korte zaal: 0,7 s ruis die exponentieel uitsterft, in de hoogte gedempt, links en rechts verschillend
+  // korte zaal: 0,7 s ruis die exponentieel uitsterft, in de hoogte gedempt, links en rechts verschillend.
+  // galmKanaal rekent één kanaal; vulKeten doet dat per kanaal in een eigen taak (een kanaal kost ±30 ms bij 4 × trager).
+  function galmKanaal(d, sr, duur) {
+    const n = d.length;
+    let laag = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      laag += (Math.random() * 2 - 1 - laag) * (0.55 - 0.4 * (t / duur));   // later = doffer
+      d[i] = laag * Math.pow(1 - i / n, 2.2) * Math.exp(-t * 5.5) * (i < sr * 0.008 ? i / (sr * 0.008) : 1);
+    }
+  }
   function maakGalm(ctx, duur) {
     duur = duur || 0.7;
     const n = Math.round(ctx.sampleRate * duur);
     const b = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let k = 0; k < 2; k++) {
-      const d = b.getChannelData(k);
-      let laag = 0;
-      for (let i = 0; i < n; i++) {
-        const t = i / ctx.sampleRate;
-        laag += (Math.random() * 2 - 1 - laag) * (0.55 - 0.4 * (t / duur));   // later = doffer
-        d[i] = laag * Math.pow(1 - i / n, 2.2) * Math.exp(-t * 5.5) * (i < ctx.sampleRate * 0.008 ? i / (ctx.sampleRate * 0.008) : 1);
-      }
-    }
+    for (let k = 0; k < 2; k++) galmKanaal(b.getChannelData(k), ctx.sampleRate, duur);
     return b;
   }
 
@@ -118,8 +120,7 @@
     const h = ctx.createGain();
     h.gain.value = hoofdDoel();
     h.connect(comp);
-    const g = ctx.createConvolver();
-    g.buffer = maakGalm(ctx);
+    const g = ctx.createConvolver();                               // de impulsrespons komt na het eerste beeld (vulKeten)
     const terug = ctx.createGain();
     terug.gain.value = 0.9;
     g.connect(terug); terug.connect(h);
@@ -130,6 +131,36 @@
       kanaal[k] = { droog, nat };
     }
     return { h, g };
+  }
+
+  // Het zware deel van de keten (de ruisbuffer, de galm uitrekenen en aan de convolver geven: samen ±60 ms bij een 4 × trage
+  // processor) gebeurt niet in de eerste aanraking zelf, maar in losse taken na het beeld dat die aanraking toont. Zo reageert
+  // ook de eerste druk op een knop direct. Een geluid dat eerder klinkt, heeft nog geen galm en maakt de ruis zelf.
+  const naBeeld = fn => (w.requestAnimationFrame ? w.requestAnimationFrame(() => setTimeout(fn, 0)) : setTimeout(fn, 0));
+  let galmGepland = false;
+  function vulKeten() {
+    if (galmGepland || !c) return;
+    galmGepland = true;
+    const ctx = c;
+    const rust = fn => (w.requestIdleCallback ? w.requestIdleCallback(fn, { timeout: 800 }) : naBeeld(fn));
+    rust(() => {
+      if (c !== ctx) return;
+      try { if (!ruisBuf) ruisBuf = maakRuis(ctx); } catch (e) { stats.fouten++; }
+      // per kanaal een eigen taak, daarna de buffer aan de convolver in nog een taak: geen lange taak (> 50 ms)
+      const duur = 0.7, n = Math.round(ctx.sampleRate * duur);
+      let b = null, k = 0;
+      const stap = () => {
+        if (c !== ctx || !galm) return;
+        try {
+          if (k < 2) {
+            if (!b) b = ctx.createBuffer(2, n, ctx.sampleRate);
+            galmKanaal(b.getChannelData(k++), ctx.sampleRate, duur);
+            setTimeout(stap, 0);
+          } else if (!galm.buffer) galm.buffer = b;
+        } catch (e) { stats.fouten++; }
+      };
+      setTimeout(stap, 0);
+    });
   }
 
   function zachtNaar(param, v) {
@@ -144,7 +175,27 @@
     }
   }
 
-  // eerste aanraking: context maken en starten (iOS wil resume() in de handler zelf)
+  // eerste aanraking: context maken en starten (iOS wil resume() in de handler zelf).
+  // Een nieuwe AudioContext kost bij een 4 × trage processor tot 30 ms. Kent de browser blijvende activering
+  // (navigator.userActivation: na één aanraking mag de pagina geluid starten), dan maken we de context pas na het beeld
+  // dat de aanraking toont, zodat ook de eerste druk direct zichtbaar reageert. Weigert de browser dat toch (de context
+  // blijft geschorst), dan blijven de luisteraars staan en zet de volgende aanraking hem in de handler zelf aan.
+  // Zonder userActivation (oudere Safari) gebeurt alles zoals vroeger in de handler.
+  let contextGepland = false;
+  function maakContext(AC) {
+    try { if (w.navigator && w.navigator.audioSession) w.navigator.audioSession.type = 'ambient'; } catch (e) { /* onbekend */ }
+    c = new AC({ latencyHint: 'interactive' });
+    const k = bouwKeten(c);
+    hoofd = k.h; galm = k.g;
+    vulKeten();
+  }
+  function start() {
+    if (c.state === 'suspended' && !verborgen()) {
+      const p = c.resume();
+      if (p && p.then) p.then(() => { if (c.state === 'running') los(); }, () => {});
+    }
+    if (c.state === 'running') los();
+  }
   function ontgrendel() {
     try {
       laad();
@@ -152,17 +203,21 @@
       const AC = w.AudioContext || w.webkitAudioContext;
       if (!AC) return;
       if (!c) {
-        try { if (w.navigator && w.navigator.audioSession) w.navigator.audioSession.type = 'ambient'; } catch (e) { /* onbekend */ }
-        c = new AC({ latencyHint: 'interactive' });
-        ruisBuf = maakRuis(c);
-        const k = bouwKeten(c);
-        hoofd = k.h; galm = k.g;
+        const blijvend = w.navigator && w.navigator.userActivation && typeof w.requestAnimationFrame === 'function';
+        if (blijvend) {
+          if (contextGepland) return;
+          contextGepland = true;
+          const maakNu = () => {
+            contextGepland = false;
+            try { laad(); if (c || !inst.aan) return; maakContext(AC); start(); } catch (e) { stats.fouten++; }
+          };
+          // na het beeld en pas als de processor even vrij is (hooguit 250 ms later)
+          naBeeld(() => (w.requestIdleCallback ? w.requestIdleCallback(maakNu, { timeout: 250 }) : maakNu()));
+          return;
+        }
+        maakContext(AC);
       }
-      if (c.state === 'suspended' && !verborgen()) {
-        const p = c.resume();
-        if (p && p.then) p.then(() => { if (c.state === 'running') los(); }, () => {});
-      }
-      if (c.state === 'running') los();
+      start();
     } catch (e) { stats.fouten++; }
   }
   // keydown via de centrale toetsafhandeling (OW.toets, kern/actie.js); aanraken met eigen luisteraars
@@ -223,6 +278,7 @@
   function ruis(x, o) {
     const ctx = x.c, t = o.t;
     const b = ctx.createBufferSource();
+    if (!ruisBuf || ruisBuf.sampleRate !== ctx.sampleRate) ruisBuf = maakRuis(ctx);   // nog voor vulKeten: dan nu
     b.buffer = ruisBuf; b.loop = true;
     const fl = ctx.createBiquadFilter();
     fl.type = o.filter || 'bandpass';

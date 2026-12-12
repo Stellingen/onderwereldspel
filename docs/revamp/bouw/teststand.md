@@ -1,50 +1,63 @@
-# Teststand (integrator ronde 2, 12 december, na de herstart van de machine)
+# Teststand (opruimronde integrator, 12 december middag)
 
-Gedraaid met een eigen laagrunner (zelfde lagen en grenzen als `scripts/test.js`: eenheid 30 s per bestand, server 30 s,
-speel 60 s), elke laag apart op een eigen testserver (poort 5600 tot 5699, eigen database `ow_int2_<laag>_<pid>`, na afloop
-weggegooid), na elkaar, met één bestand tegelijk. Belasting tijdens de runs (loadavg, 2 kernen): eenheid 0,4 tot 3,3,
-server 3,3 tot 3,0, speel 3,0 tot 2,6 (er liep nog één andere bouwer). Grenzen zijn nergens aangepast.
+Twee volledige `npm test`-runs na elkaar, alleen deze sessie op de machine (loadavg 1,0 tot 2,9 op 2 kernen), grenzen uit
+`scripts/test.js` (eenheid 90 s, server 30 s, speel en speel-mg 180 s per bestand), nergens aangepast. Logboeken:
+`npmtest-run1.log` en `npmtest-run2.log` in de kladmap van de integrator (`herstel/`). Tijdens run 1 was de lokale database
+rond 13:30 een halve minuut weg (onderhoud); de test die toen liep, is los opnieuw gedraaid.
 
-| Laag | Tests | Geslaagd | Rood | Afgebroken | Overgeslagen / todo | Duur |
-|---|---|---|---|---|---|---|
-| eenheid | 334 | 331 | 2 | 1 | 0 / 0 | 95 s |
-| server | 397 | 394 | 1 (daarna gerepareerd) | 1 (traag) | 0 / 1 | 251 s |
-| speel | 214 | 202 | 5 | 5 | 1 / 1 | 1.206 s |
+| Laag | Tests | Run 1 | Run 2 | Rood, met oorzaak | Duur (run 2) |
+|---|---|---|---|---|---|
+| eenheid | 346 | 345 groen, 1 rood | 345 groen, 1 rood | traag: tijdsbudget tekenaar (zie onder) | 47 s |
+| server | 396 | 396 groen | 393 groen, 2 rood | traag (`auth`) en een bezette poort (`gezond`), zie onder | 235 s |
+| verhaal | 2 | groen | groen | | 31 s |
+| speel | 213 | 208 groen, 3 rood, 1 skip, 1 todo | 210 groen, 1 rood, 1 skip, 1 todo | zie onder | 1.245 s |
+| speel-mg | 300 | groen | groen | | 985 s |
+| visueel | 8 | groen | groen | | 6 s |
 
-De todo in server is `alle-routes`: een onbekend veld wordt bij `server/routes/casino.js` nog aangenomen (zie onder). De skip in
-speel is "schermbeelden (alleen met OW_BEELD=1)".
+De skip in speel is "schermbeelden (alleen met OW_BEELD=1)", de todo het kraslot (`/ronde` zonder kaart voor het krassen).
 
-## Rood, met oorzaak en eigenaar
+## Wat in run 1 of 2 rood was en wat het was
 
-| Laag | Test | Oorzaak | Eigenaar |
+| Laag | Test | Wat | Los opnieuw |
 |---|---|---|---|
-| eenheid | `css.test.js` elk css-bestand volgt de regels | Opgebouwde css-schuld (al rood op de commit van 11 dec, 253 meldingen): losse kleuren in beeldblokken zonder `/* beeld */`, eigen breekpunten (480, 520, 700, 1240, 1280), losse z-index, letters in px. Per bestand: uitrusting 50, maker 41, doelen (componenten) 29, kopbeeld 21, uiterlijk 19, jij 18, achtergrond 14, bezit 4, stad-kijk 3, beurs 2, geld 1, autos 1; casino: spel-kaarten 17, baccarat 6, hoogvlieger 4, videopoker 3, holdem 3. `hud.css` is schoon gemaakt (containerqueries). | groepseigenaar (opruimronde of de regel verruimen); casino-css: eindronde casino |
-| server | `klus.test.js` gevolgen (cel met beslag) | De klus geeft na opgepakt nu eerst een vlucht; de test nam de cel direct na een gespeelde klus. **Gerepareerd**: de test geeft het spel op (dan meteen de cel), vluchten zelf in `vlucht.test.js`. | integrator (af) |
-| speel | `casino/draak`, `hoogvlieger`, `suikerbaron`, `visdief` (bestand na 60 s afgebroken) | Een test in het bestand wacht tot de 60 s van de laag op (eerder op deze dag ook al, ook bij lage belasting). | eindronde casino |
-| speel | `casino/eerlijk` zaden en narekenen | "Rondes met dit zaad" blijft 0 na een ronde. | eindronde casino |
-| speel | `casino/mijnenveld` alles met het toetsenbord | Verwacht "Je krijgt" of "Bom", krijgt "Veilig. ×1,01. Uitbetalen geeft € 10,10.": tekst of volgorde veranderd. | eindronde casino |
-| speel | `pagina-uitrusting` outfits (afteller van de winkel) | De winkels tekenen in het volgende beeld; de test las meteen. **Gerepareerd** (`waitForSelector`), daarna groen. | integrator (af) |
-| speel | `toegang-kaal` registreren, inloggen, herstellen | De toegangspagina's (`public/site/v-toegang.js`) hebben nieuwe id's (`r-ww`, `#r2_code`, `#ik_naam`, `#h5_code` bestaan niet meer); ik zette `#reg_ww` → `#r-ww`, de rest van de stroom hoort bij wie de pagina's veranderde. | eigenaar `v-toegang.js` (site / eerste uur) |
+| eenheid | `snit-shirt` (run 1), `snit-jas` (run 2) tijdsbudget tekenaar | traag: kleding 4,56 en 4,04 ms tegen een budget van 4 ms, met de eenheid-laag op 2 tegelijk | 3 × groen alleen |
+| server | `auth.test.js` (bestand) | traag: het bestand duurt alleen al 32 s, grens 30 s (start eigen servers, registreert veel accounts) | 20/20 groen in 32 s |
+| server | `gezond` OW_DEV=1 | `EADDRINUSE` op poort 3294: een ander proces had de poort even; geen fout in de code | 9/9 groen |
+| speel | `casino/baccarat` toetsenbord | liep tijdens de database-onderbreking van 13:30 (20 s wachten) | groen |
+| speel | `pagina-geld` Beurs | test-race: het beeld van een verkoop is voorlopig, de test las de database voor het antwoord van de server. **Test aangepast** (wacht op de bezig-chip en de database) | groen |
+| speel | `pagina-lid` codes | **echte fout**: `GET /api/lid` noemt de naam van het lidmaatschap ook `tier` ('vip'); `kern/api.js` geeft elk antwoord aan `OW.tegoed.neem`, dus T.tier werd 'vip' als dat antwoord het laatst binnenkwam. `kern/tegoed.js` neemt `tier` nu alleen als nummer 0 tot 2 | groen |
+| speel | `schil-kern` kloktik (run 2) | de afteller "Op deze pagina" veranderde 4 van de 5 tikken (één tik viel binnen dezelfde seconde); run 1 en de drie losse runs 5 van 5 | 3 × groen alleen; wisselvallig, zie onder |
 
-## Traag (alleen door de tijd, met meting; grenzen niet aangepast)
+## Opgelost in deze ronde (de lijst van de groepseigenaar)
 
-| Laag | Test | Gemeten | Belasting | Opmerking |
-|---|---|---|---|---|
-| eenheid | `persoon-gezicht.test.js` (bestand) | > 30 s in de laag; alleen 23,6 s | 3,3 in de laag, 0,9 alleen | bestandsgrens 30 s; groen met een ruimere grens |
-| eenheid | `snit-jas.test.js` tijdsbudget tekenaar | 4,85 ms (bont/room) | 3,3 | eerder ook `snit-shirt` (4,70 ms bij 8): wisselt per run |
-| server | `auth.test.js` (bestand) | > 30 s in de laag; met ruime grens groen (auth en klus samen 34 s) | 3,0 en 0,9 | het bestand start eigen servers en registreert veel accounts |
-| speel | `schil-kern` proefknop binnen 100 ms (CPU 4×) | mediaan 30 tot 40 ms, hoogste 115 tot 144 ms (één uitschieter per run) | 0,5 tot 3,0 | ook op een rustige machine één klik boven de grens: kan ook een echte uitschieter zijn (eerste klik); ter beoordeling |
+1. `casino/mijnenveld` toetsenbord: `schil.zeg` (casino/kern.js) zette een zin na 60 ms in de live-regio; een oudere zin die
+   nog wachtte ("Veilig ...") schreef over de nieuwe ("Je krijgt ..."). Nu vervangt een nieuwe zin de wachtende.
+2. `wie-ben-jij` "Alles aanpassen": de pagina bundelt tikken en werkt de persoon na het volgende beeld bij; de test las
+   direct na de klik. **Test aangepast** (wacht op de nieuwe persoon).
+3. Auto's: na "Gepakt!" stond de cel ook in de browser; de test wiste de cel alleen in de database en bouwde de pagina
+   zonder herladen opnieuw. **Test aangepast**: kiest een aanpak, controleert dat die meegaat, herlaadt na het wissen.
+   Het spel zelf zit in `stromen/carjack` (laag alles).
+4. Proefknop binnen 100 ms: de eerste aanraking bouwde in de handler de geluidsmotor (AudioContext, ruis, galm uitrekenen
+   en aan de convolver geven: ±100 ms bij 4 ×). Nu maakt `ui/geluid.js` de context na het beeld van de aanraking (bij
+   blijvende activering), en de galm per kanaal in losse taken in rust. Gemeten: hoogste 51 en 51 ms in de runs, 66 tot 81
+   ms los (was 115 tot 150). De grens is niet veranderd.
+5. `css.test.js`: 236 meldingen (de rest was al opgelost). 149 kleur: beeldblokken (sfeerbeelden, paskamer, toneel van de
+   maker, podium, munten) gemarkeerd met `/* beeld */`; 12 z-index -1/0/1 naar `--stapel-*`; 5 !important vervangen door
+   een preciezere kiezer. Over: 80 meldingen in 23 benoemde uitzonderingen per bestand en soort in de test (letters op
+   getekende casinotafels, nummer in de trede, namen op het podium, de bevroren maker, lokale stapels in sfeerbeelden,
+   minder beweging, eigen breekpunten), elk met reden; een uitzondering die niet meer nodig is laat de test falen.
+   Schermbeelden voor en na van 18 pagina's (390 Nacht, 1440 Nacht en Dag): alleen verschillen door tijd en energie.
+6. `routes/casino.js` weigert onbekende velden (`lib/velden.js`, per route de velden die `lib/casino.js` leest);
+   `lib/casino.js` verschuift het tegoed via `lib/boek.js` (`verschuifCasino`: vergrendeld, nooit onder nul, nooit boven het
+   plafond); `alle-routes` heeft geen todo en geen uitzondering meer. Casino server 34/34, browser 79/79 (1 todo),
+   `npm run casino:sim` "Alle regels kloppen".
+7. Simulatie met het hitteplafond van rang 0 en 1; `UREN_PER_DAG` 16 → 14 (`routes/klusje.js`), klussen gelegenheidsspeler
+   43,9% (FEITEN §13). `npm run sim -- --streng` groen.
 
-Eerder op de dag (belasting 8 tot 12) waren ook `alle-routes`, `auth-rem`, `beheer`, `betaal` en `gezond` traag (bestand > 30 s);
-met een ruime grens allemaal groen.
+## Traag of wisselvallig (met meting; grenzen niet aangepast)
 
-## Wat de integrator in deze ronde toevoegde aan tests
-
-`tests/server/alle-routes.test.js` (alle schrijfroutes: 401, 403, 400 bij een onbekend veld, één boeking, ander account),
-`tests/server/tickets-af.test.js`, `tests/server/vlucht.test.js`, de stoptest in `opdracht-doelwit.test.js`, oefenen in
-`justitie-spel.test.js`, het hitteplafond op rang 0 en 1 in `eenheid/regels.test.js`, de drie vluchttests in
-`speel/stromen/vlucht.test.js` (eigen run: 6 van 6 groen). Tests die nep-velden meestuurden en verwachtten dat ze genegeerd
-werden, eisen nu 400 `onbekend_veld` (bank, codes, dealen, klus, lid, training, werk); tests met vaste XP-getallen van voor
-M2-25 lezen nu `rangen.js` (bank, gaten, doelen).
-
-Balanspoort: `npm run sim -- --streng` groen na alle wijzigingen (ook na de gestolen auto's).
+| Laag | Test | Gemeten | Opmerking |
+|---|---|---|---|
+| eenheid | `snit-*` tijdsbudget tekenaar | 4,04 tot 4,56 ms (budget 4) in de laag, groen alleen | wisselt per run en per snit; personage bevroren |
+| server | `auth.test.js` | 32 s alleen, grens 30 s | elke run rood op tijd zolang de grens 30 s is; groen met ruimere grens |
+| speel | `schil-kern` kloktik | 1 van 5 runs een tik zonder zichtbare verandering | vermoedelijk een tik die net voor de seconde valt of een klokcorrectie van de server; niet gevonden |

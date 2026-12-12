@@ -66,8 +66,8 @@
   .stadkijk{gap:var(--s-5)}
   .stadkijk-beeld__doek{block-size:420px;object-position:50% 100%}
   .stadkijk-beeld__tekst{position:absolute;inset-block:0;inset-inline-start:0;display:flex;flex-direction:column;justify-content:flex-end;
-    padding:var(--s-8);max-inline-size:min(46%,520px);background:none;z-index:1}
-  .stadkijk-beeld__tekst::before{inset:0 -40% 0 0;block-size:auto;z-index:-1;
+    padding:var(--s-8);max-inline-size:min(46%,520px);background:none;z-index:var(--stapel-boven)}
+  .stadkijk-beeld__tekst::before{/* beeld */inset:0 -40% 0 0;block-size:auto;z-index:var(--stapel-onder);
     background:linear-gradient(90deg,rgb(8 12 20 / .9) 0%,rgb(8 12 20 / .72) 55%,rgb(8 12 20 / 0) 100%)}
   .stadkijk-beeld h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
   .stadkijk-open__datum{font-size:var(--t-2xl);line-height:var(--l-2xl)}

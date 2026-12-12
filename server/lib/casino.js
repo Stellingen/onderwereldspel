@@ -19,7 +19,8 @@
 // ronde en verlies per dag bij elke ronde met geld en bij geld erbij in een lopende ronde (verdubbelen, splitsen). Een
 // lopende ronde afmaken kan altijd. Automatisch spelen is in de browser: elke ronde is een eigen verzoek met dezelfde controles.
 //
-// casino_ronde is het grootboek van het casino: tegoed = Σ grootboek + Σ (uit − inzet) per kleur (tegoed.afstem).
+// casino_ronde is het grootboek van het casino: tegoed = Σ grootboek + Σ (uit − inzet) per kleur (tegoed.afstem). Het
+// tegoed zelf verandert alleen via lib/boek.js (verschuifCasino), nooit met een eigen UPDATE.
 // Niets wat de uitkomst van een lopende ronde bepaalt gaat naar de browser: het zicht komt uit de positieve lijst van de
 // motor (ZICHT_OPEN / ZICHT_KLAAR); de toestand blijft op de server.
 //
@@ -39,7 +40,7 @@ const LID = require('../../gedeeld/regels/lid');
 const TIJD = require('../../gedeeld/tijd');
 const { HERHAALBAAR } = require('../db/tx');
 const tegoed = require('./tegoed');
-const { SpelFout, getal, rijen } = require('./boek');
+const { SpelFout, getal, rijen, verschuifCasino } = require('./boek');
 const { verzoekHash } = require('./opdracht');
 const { magVanaf } = require('../mw/sessie');
 
@@ -629,9 +630,12 @@ function maak({ db, sleutel, log }) {
   }
 
   // ------------------------------------------------ geld van een ronde
+  // saldo is wat deze ronde als stand bijhoudt (in dezelfde transactie, tegoed vergrendeld); het tegoed gaat via de gewone
+  // weg van lib/boek.js (verschuifCasino: zelfde controles op nul en plafond als een boeking), met het verschil
   async function zetSaldo(c, accountId, saldo, nu) {
     if (saldo.bank < 0 || saldo.zwart < 0) throw fout(409, 'te_weinig', 'Daar heb je niet genoeg geld voor.');
-    await q(c, 'UPDATE tegoed SET bank = ?, zwart = ?, bijgewerkt_op = ? WHERE account_id = ?', [saldo.bank, saldo.zwart, new Date(nu), accountId]);
+    const nu0 = (await q(c, 'SELECT bank, zwart FROM tegoed WHERE account_id = ? FOR UPDATE', [accountId]))[0];
+    await verschuifCasino(c, accountId, { bank: saldo.bank - getal(nu0.bank), zwart: saldo.zwart - getal(nu0.zwart) }, { t: nu });
   }
 
   // een ronde die net klaar is: uitbetalen in de kleuren van de inzet, dagtabel bijwerken, rij bijwerken
@@ -1412,6 +1416,6 @@ function dagTekst(d) {
 module.exports = {
   maak, eisLeeftijd, SPELLEN, ULID, ulidTijd, bepaalInzet, verdeel, witDeel, eindVan, tierNu, snelBron, stroom, versleutel, ontsleutel,
   hvMoment, hvKlaar, hvUit, tijdVan, xOp, strenger, grenzenNu, RTP_SOORT, VERLOPEN_MS, HV_START_MS, motorNaam,
-  UITDAGINGEN, UITDAGING_BELONING, kiesUitdagingen, dagMin, UIT_MIN_MS,
+  UITDAGINGEN, UITDAGING_BELONING, kiesUitdagingen, dagMin, UIT_MIN_MS, GRENS_SLEUTELS,
   TEKST: { euro }
 };

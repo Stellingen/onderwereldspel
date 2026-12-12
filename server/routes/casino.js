@@ -29,6 +29,22 @@ const { SpelFout } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
 const { maakTeller } = require('../mw/rem');
+const velden = require('../lib/velden');
+
+// Alleen bekende velden (lib/velden.js, zoals elke schrijfroute): de velden die lib/casino.js per route leest
+const VELDEN = {
+  zaad: ['klant_zaad'],
+  ronde: ['ronde_id', 'spel', 'motor', 'inzet', 'keuze', 'betaal', 'gezien'],
+  actie: ['ronde_id', 'stap', 'actie', 'arg', 'x_gezien'],
+  gezien: ['gezien'],
+  bevestig: [],
+  grenzen: casino.GRENS_SLEUTELS,
+  pauze: ['duur'],
+  uit: ['zeker'],
+  favoriet: ['spel', 'aan'],
+  rad: ['ronde_id'],
+  uitdaging: ['id', 'dag']
+};
 
 const WACHT_MAX_MS = 60000;
 const WACHT_STAP_MS = 250;
@@ -70,6 +86,8 @@ function routes(app, ctx) {
     }
     next();
   };
+  // schrijfroute: eerst de velden van het lijf (400 onbekend_veld), dan de route
+  const veld = (naam, fn) => (req, res) => { velden.eis(req.body, VELDEN[naam]); return fn(req, res); };
   const doe = fn => (req, res, next) => {
     res.set('X-OW-Tijd', String(klok()));
     if (!ctx.db) return res.status(503).json({ fout: 'Even druk. Probeer het zo opnieuw.', code: 'druk' });
@@ -79,10 +97,10 @@ function routes(app, ctx) {
   };
 
   app.get('/api/casino/zaad', lezen, doe(req => lib().zaadLees(req.account, klok())));
-  app.post('/api/casino/zaad', schrijven, doe(req => lib().zaadWissel(req.account, req.body, klok())));
+  app.post('/api/casino/zaad', schrijven, doe(veld('zaad', req => lib().zaadWissel(req.account, req.body, klok()))));
 
-  app.post('/api/casino/ronde', schrijven, rem(remRonde, remRonde10), doe(async req => (await lib().ronde(req.account, req.body, klok())).ronde));
-  app.post('/api/casino/actie', schrijven, rem(remActie), doe(async req => (await lib().actie(req.account, req.body, klok())).ronde));
+  app.post('/api/casino/ronde', schrijven, rem(remRonde, remRonde10), doe(veld('ronde', async req => (await lib().ronde(req.account, req.body, klok())).ronde)));
+  app.post('/api/casino/actie', schrijven, rem(remActie), doe(veld('actie', async req => (await lib().actie(req.account, req.body, klok())).ronde)));
 
   app.get('/api/casino/ronde/:id', lezen, doe(req => lib().haal(req.account, req.params.id, klok())));
 
@@ -116,7 +134,7 @@ function routes(app, ctx) {
     }
   }));
 
-  app.post('/api/casino/gezien', schrijven, doe(req => lib().gezien(req.account, req.body && req.body.gezien, klok())));
+  app.post('/api/casino/gezien', schrijven, doe(veld('gezien', req => lib().gezien(req.account, req.body && req.body.gezien, klok()))));
   app.get('/api/casino/open', lezen, doe(req => lib().openRondes(req.account, klok())));
   app.get('/api/casino/geschiedenis', lezen, doe(req => {
     const voor = req.query.voor == null ? null : Number(req.query.voor);
@@ -125,16 +143,16 @@ function routes(app, ctx) {
   app.get('/api/casino/controle/:id', lezen, doe(req => lib().controle(req.account, req.params.id)));
 
   app.get('/api/casino/speler', lezen, doe(req => lib().speler(req.account, klok())));
-  app.post('/api/casino/bevestig', schrijven, doe(req => lib().bevestig(req.account, klok())));
-  app.post('/api/casino/grenzen', schrijven, doe(req => lib().zetGrenzen(req.account, req.body, klok())));
-  app.post('/api/casino/pauze', schrijven, doe(req => lib().pauze(req.account, req.body, klok())));
-  app.post('/api/casino/uit', schrijven, doe(req => lib().zetUit(req.account, req.body, klok())));
-  app.post('/api/casino/favoriet', schrijven, doe(req => lib().favoriet(req.account, req.body, klok())));
-  app.post('/api/casino/rad', schrijven, rem(remRonde), doe(async req => (await lib().rad(req.account, req.body, klok())).ronde));
+  app.post('/api/casino/bevestig', schrijven, doe(veld('bevestig', req => lib().bevestig(req.account, klok()))));
+  app.post('/api/casino/grenzen', schrijven, doe(veld('grenzen', req => lib().zetGrenzen(req.account, req.body, klok()))));
+  app.post('/api/casino/pauze', schrijven, doe(veld('pauze', req => lib().pauze(req.account, req.body, klok()))));
+  app.post('/api/casino/uit', schrijven, doe(veld('uit', req => lib().zetUit(req.account, req.body, klok()))));
+  app.post('/api/casino/favoriet', schrijven, doe(veld('favoriet', req => lib().favoriet(req.account, req.body, klok()))));
+  app.post('/api/casino/rad', schrijven, rem(remRonde), doe(veld('rad', async req => (await lib().rad(req.account, req.body, klok())).ronde)));
 
   app.get('/api/casino/stats', lezen, doe(req => lib().stats(req.account, klok())));
   app.get('/api/casino/uitdagingen', lezen, doe(req => lib().uitdagingen(req.account, klok())));
-  app.post('/api/casino/uitdaging', schrijven, rem(remActie), doe(req => lib().uitdaging(req.account, req.body, klok())));
+  app.post('/api/casino/uitdaging', schrijven, rem(remActie), doe(veld('uitdaging', req => lib().uitdaging(req.account, req.body, klok()))));
 }
 
 module.exports = routes;

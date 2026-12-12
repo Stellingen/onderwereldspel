@@ -276,7 +276,15 @@
         const b = document.documentElement.getAttribute('data-beweging');
         return b === 'weinig' || (b !== 'vol' && !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches));
       },
-      zeg(t) { const l = q('[data-live]'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); } },
+      // eerst leeg, dan de zin (zo leest een schermlezer ook dezelfde zin opnieuw voor); een nieuwe zin vervangt een zin die nog
+      // wacht, anders schrijft een oudere zin ("Veilig") na 60 ms over de nieuwe ("Je krijgt") heen
+      zeg(t) {
+        const l = q('[data-live]');
+        if (!l) return;
+        clearTimeout(st.zegKlok);
+        l.textContent = '';
+        st.zegKlok = setTimeout(() => { l.textContent = t; }, 60);
+      },
       melding(t, soort) {
         const m = q('[data-melding]');
         if (!m) return;

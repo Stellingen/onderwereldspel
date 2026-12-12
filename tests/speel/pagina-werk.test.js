@@ -6,7 +6,8 @@
 //  3. dealen: inkopen bij de groothandel, verkopen in een buurt; daarna de wachttijd als afteller, de prijsstand met een
 //     afteller tot het volgende uur, en de wachttijden per lidmaatschap (2:00, 1:36, 1:18);
 //  4. een knop die niet kan, zegt waarom (te weinig contant bij inkopen);
-//  5. auto's: stelen via de server met uitslag en wachttijd; een auto in de garage (database) staat als kaart en gaat via
+//  5. auto's: stelen via de server (een aanpak kiezen, "Snel, zonder spel": een poging met ticket die meteen de
+//     overslaan-uitkomst krijgt; het spel zelf zit in stromen/carjack) met uitslag en wachttijd; een auto in de garage (database) staat als kaart en gaat via
 //     Verkopen met een vraag vooraf naar de heler, zwart erbij; garage vol zegt "Verkoop of sloop er een".
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -182,10 +183,21 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
   const acc = await nieuwAccount('Auto', 1000, 100000);
   const { context, page, fouten } = await open(acc, '/game/straat/autos', { breed: 390, id: 'straat-autos' });
   try {
+    // stelen loopt via een poging (ticket) met een aanpak; het spel zelf zit in de stroomtest (stromen/carjack). Hier: een
+    // aanpak kiezen en "Snel, zonder spel" (start en einde in één, de overslaan-uitkomst) met die aanpak naar de server
     await page.waitForSelector('[data-actie="auto-stelen"]');
-    await page.click('[data-actie="auto-stelen"]');
+    const aanpak = await page.evaluate(() => { const b = document.querySelectorAll('.aanpak__optie')[1]; return b ? b.getAttribute('data-arg') : null; });
+    assert.ok(aanpak, 'de aanpakken staan er');
+    await page.click(`.aanpak__optie[data-arg="${aanpak}"]`);
+    await page.waitForSelector(`.aanpak__optie[data-arg="${aanpak}"][aria-checked="true"]`);
+    const [verzoek] = await Promise.all([
+      page.waitForRequest(r => r.url().endsWith('/api/autos/stelen') && r.method() === 'POST'),
+      page.click('[data-actie="auto-stelen"]')
+    ]);
+    assert.equal(JSON.parse(verzoek.postData()).aanpak, aanpak, 'de gekozen aanpak gaat mee');
     await page.waitForSelector('.auto-uitslag .uitslag__kop');
     assert.match(await tekst(page, '.auto-uitslag .uitslag__kop'), /^(Gelukt|Mislukt|Gepakt!)$/);
+    assert.match(await tekst(page, '.auto-uitslag'), /Zonder spel\./, 'zonder spel telt als overgeslagen');
     if (!/Gepakt/.test(await tekst(page, '.auto-uitslag .uitslag__kop'))) {
       assert.match(await tekst(page, '#auto-reden'), /^Weer proberen over \d+:\d\d\.$/);
     }
@@ -216,8 +228,10 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     }
     await db.query("DELETE FROM wacht WHERE account_id = ? AND sleutel = 'auto:stelen'", [acc.id]);
     await db.query('UPDATE justitie SET cel_tot = NULL WHERE account_id = ?', [acc.id]);
+    // de cel (bij "Gepakt!") en de wachttijd staan ook in de browser: opnieuw laden, zodat de pagina de database volgt
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#auto-t-stelen');
     await page.click('#auto-t-stelen');
-    await herbouw(page, '/game/straat/autos');
     await page.waitForSelector('#auto-reden');
     assert.match(await tekst(page, '#auto-reden'), /Je garage is vol\. Verkoop of sloop er een/);
     await page.click('[data-actie="auto-stelen"]');

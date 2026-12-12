@@ -64,3 +64,9 @@ en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen li
 - Het personage blijft zoals het nu is. Geen nieuwe ontwerprondes meer; alleen fouten herstellen (gaten, lege miniaturen, haar door een hoed). De nadruk ligt op veel outfits met duidelijke voordelen en nadelen.
 - Het verhaal wordt niet aangeraakt en er gaat niets live zonder toestemming van de eigenaar.
 - Aanvulling 12 december, 11:30: de eigenaar vindt het personageconcept niet goed en pakt het later zelf op. Er wordt niet meer aan het personage ontwikkeld (tekenaar, maker, gezicht, haar, kleding tekenen), ook geen verbeteringen. Alleen repareren als een pagina of test er anders door breekt.
+
+## Besluiten 12 december, middag (groepseigenaar)
+
+- Werk: het plafond is 14 uur per dag (was 16). Het loon per uur blijft gelijk.
+- Tests: de serverlaag krijgt 90 seconden per bestand. Het tijdsbudget van de kledingtekenaar in Node gaat van 4 naar 6 ms, omdat het personage bevroren is en de meting op een drukke machine rond de 4 ms schommelt.
+- CSS: de benoemde uitzonderingen in `tests/eenheid/css.test.js` zijn de blijvende regel. Een nieuwe uitzondering mag alleen met een reden erbij.

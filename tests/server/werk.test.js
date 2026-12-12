@@ -155,25 +155,30 @@ test('plekken: gratis één tegelijk, High roller twee; het plafond in uren per 
   klok = dagBegin;
   const g = await account({ tier: 0 });
   const h = await account({ tier: 2 });
+  // plafond 14 uur per speldag (klusje.WERK.UREN_PER_DAG): gratis 8 + 4 + 2 na elkaar, High roller 8 en 4 naast elkaar en dan 2
+  assert.equal(klusje.WERK.UREN_PER_DAG, 14);
   assert.equal((await start(g, 'b01', 8)).status, 200);
   const twee = await start(g, 'b02', 1);
   assert.deepEqual([twee.status, twee.json.code], [409, 'plek_bezet']);
   assert.equal((await start(h, 'b01', 8)).status, 200);
-  assert.equal((await start(h, 'b02', 8)).status, 200, 'High roller heeft twee plekken');
+  assert.equal((await start(h, 'b02', 4)).status, 200, 'High roller heeft twee plekken');
   const derde = await start(h, 'b02', 1);
   assert.deepEqual([derde.status, derde.json.code], [409, 'plek_bezet']);
 
   klok = dagBegin + 8 * UUR;                           // 13:00: de eerste diensten zijn klaar
-  assert.equal((await start(g, 'b01', 8)).status, 200, 'gratis: tweede dienst van 8 uur');
-  const hp = await start(h, 'b01', 1);
-  assert.deepEqual([hp.status, hp.json.code, hp.json.urenVandaag], [409, 'plafond', 16]);
-  klok = dagBegin + 16 * UUR;                          // 21:00
+  assert.equal((await start(g, 'b01', 4)).status, 200, 'gratis: tweede dienst');
+  assert.equal((await start(h, 'b01', 2)).status, 200, 'High roller: 8 + 4 + 2');
+  const hp = await start(h, 'b02', 1);
+  assert.deepEqual([hp.status, hp.json.code, hp.json.urenVandaag], [409, 'plafond', 14]);
+  klok = dagBegin + 12 * UUR;                          // 17:00
+  assert.equal((await start(g, 'b01', 2)).status, 200, 'gratis: derde dienst');
+  klok = dagBegin + 14 * UUR;                          // 19:00
   const gp = await start(g, 'b01', 1);
-  assert.deepEqual([gp.status, gp.json.code, gp.json.urenVandaag], [409, 'plafond', 16]);
+  assert.deepEqual([gp.status, gp.json.code, gp.json.urenVandaag], [409, 'plafond', 14]);
   // samen precies evenveel loon voor beiden
   await ophalen(g);
   await ophalen(h);
-  assert.equal(await bank(g), E.centen(8.3 * E.W(0) * 8) * 2);
+  assert.equal(await bank(g), E.centen(8.3 * E.W(0) * 8) + E.centen(8.3 * E.W(0) * 4) + E.centen(8.3 * E.W(0) * 2));
   assert.equal(await bank(h), await bank(g));
   // na de dagwissel van 05:00 mag het weer
   klok = dagBegin + 24 * UUR - 1;
@@ -196,17 +201,17 @@ test('stoppen betaalt naar rato, naar beneden; starten en stoppen levert nooit m
   // nog eens stoppen kan niet
   const nog = await vraag('/api/klusje/stoppen', { id, body: { id: a.json.gestart.id, opdracht: ulid() } });
   assert.deepEqual([nog.status, nog.json.code], [409, 'al_klaar']);
-  // een gestopte dienst telt met zijn volle uren in het plafond: 2 + 8 + 4 = 14, dan nog 2
+  // een gestopte dienst telt met zijn volle uren in het plafond (14 uur per speldag): 2 + 8 = 10, dan nog 4, daarna niets
+  assert.equal(klusje.WERK.UREN_PER_DAG, 14);
   assert.equal((await start(id, 'b01', 8)).status, 200);
   klok += 8 * UUR;
+  assert.equal((await start(id, 'b01', 8)).json.code, 'plafond');
   assert.equal((await start(id, 'b01', 4)).status, 200);
   klok += 4 * UUR;
-  assert.equal((await start(id, 'b01', 4)).json.code, 'plafond');
-  assert.equal((await start(id, 'b01', 2)).status, 200);
-  klok += 2 * UUR;
+  assert.equal((await start(id, 'b01', 1)).json.code, 'plafond');
   await ophalen(id);
-  assert.equal(await bank(id), Math.floor(vol / 4) + E.centen(8.3 * E.W(2) * 8) + E.centen(8.3 * E.W(2) * 4) + vol);
-  assert.ok(await bank(id) <= E.centen(8.3 * E.W(2) * 16), 'nooit meer dan 16 uur loon');
+  assert.equal(await bank(id), Math.floor(vol / 4) + E.centen(8.3 * E.W(2) * 8) + E.centen(8.3 * E.W(2) * 4));
+  assert.ok(await bank(id) <= E.centen(8.3 * E.W(2) * 14), 'nooit meer dan 14 uur loon');
   // naar rato rekent nooit boven het volle loon
   assert.equal(klusje.naarRato(1000, 5000, 3000), 1000);
   assert.equal(klusje.naarRato(1000, 1, 3), 333);

@@ -59,9 +59,7 @@ const WEBHOOK = /^\/api\/betaal\/webhook\//;               // de betaalprovider 
 const BEHEER = /^\/api\/beheer\/(?!inloggen$)/;              // beheersessie (lib/beheer), geen spelsessie
 OPENBAAR['/api/beheer/inloggen'] = 'inloggen als beheerder (eigen sessie)';
 // bouwers die nu nog werken: controle 3 staat open tot zij hem afmaken (overleg/klikspel-server.md, 12 dec integrator ronde 2)
-const LOPEND = {
-  'casino.js': 'eindronde casino (server/routes/casino.js)'
-};
+const LOPEND = {};
 // eigen validatie die een onbekend veld al weigert (niet via lib/velden.js) of geen lijf heeft
 const ZONDER_LIJF = new Set(['/api/spel/claim', '/api/verhaal/sleutel']);
 
@@ -185,9 +183,8 @@ test('statisch: alleen lib/boek.js schrijft saldi en grootboekregels (de rest ga
     }
   };
   loop(path.join(ROOT, 'server'));
-  // bekend en gemeld (overleg/casino.md, integrator ronde 2): het casino rekent rondes af in eigen tabellen en zet het tegoed
-  const bekend = ['server/lib/casino.js: zet zelf een saldo in tegoed'];
-  assert.deepEqual(fout.filter(f => !bekend.includes(f)), []);
+  // ook het casino (dat rondes in casino_ronde afrekent) verschuift het tegoed via lib/boek.js (verschuifCasino)
+  assert.deepEqual(fout, []);
 });
 
 test('zonder sessie 401, zonder CSRF-kop 403, voor elke schrijfroute', { timeout: 180000 }, async () => {

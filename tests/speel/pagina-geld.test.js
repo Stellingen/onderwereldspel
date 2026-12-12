@@ -334,7 +334,14 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     assert.match(await tekst(page, '.bedragblad__knop'), /^Verkoop voor € 9[89]\d$/);
     await page.click('.bedragblad__knop');
     await page.waitForFunction(() => /Je hebt hier nog niets van/.test(document.querySelector('.beurs-kolom .beurs-positie').textContent));
-    assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM markt_positie WHERE account_id = ?", [id]))[0].n), 0);
+    // het beeld is voorlopig (meteen na de tik); de server rondt de verkoop daarna af: wachten tot de bezig-chip weg is
+    await page.waitForFunction(() => !document.querySelector('.beurs-kolom .bezig-chip'));
+    let over = 1;
+    for (let i = 0; i < 50 && over; i++) {
+      over = Number((await db.q("SELECT COUNT(*) AS n FROM markt_positie WHERE account_id = ?", [id]))[0].n);
+      if (over) await new Promise(r => setTimeout(r, 100));
+    }
+    assert.equal(over, 0);
     assert.deepEqual(await eigen(), []);
   } finally { await context.close(); }
 });

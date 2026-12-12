@@ -235,6 +235,55 @@ function controleerCss(rel, css) {
   return fouten;
 }
 
+// ---------------------------------------------------------------- benoemde uitzonderingen
+// Opruimronde 12 december (integrator): wat mechanisch kon is opgelost (beeldblokken gemarkeerd met /* beeld */, z-index
+// -1/0/1 als stapel-token, !important vervangen door een preciezere kiezer). Wat hieronder staat zou het beeld veranderen
+// als het "opgelost" werd. Elke uitzondering geldt voor één bestand en één soort, alleen voor de genoemde waarden, met de
+// reden erbij. Een uitzondering die nergens meer nodig is, laat de test falen (zie onder): dan mag hij weg.
+const PX_LETTER = m => new RegExp(`^(lettermaat (${m})px (is onder 12 px|in px)|font-size "(${m})px" komt niet uit de schaal)`);
+const UITZONDERINGEN = [
+  // getekende casinotafels en kaarten: de letters staan óp de tekening (kaartwaarde, vak op het laken, vermenigvuldiger in
+  // de lucht) en schalen met de tekening mee in vaste pixels; met rem zou de tekst bij "grote letters" uit het vak lopen
+  { bestand: 'casino/css/spel/spel-baccarat.css', soort: 'letter', mag: PX_LETTER('11|10'), reden: 'letters op het getekende laken' },
+  { bestand: 'casino/css/spel/spel-holdem.css', soort: 'letter', mag: PX_LETTER('9'), reden: 'letters op het getekende laken' },
+  { bestand: 'casino/css/spel/spel-hoogvlieger.css', soort: 'letter', mag: PX_LETTER('56|72'), reden: 'vermenigvuldiger in de getekende lucht' },
+  { bestand: 'casino/css/spel/spel-kaarten.css', soort: 'letter', mag: PX_LETTER('15|11|10'), reden: 'waarde en kleur op de getekende kaart' },
+  { bestand: 'casino/css/spel/spel-videopoker.css', soort: 'letter', mag: PX_LETTER('11'), reden: 'uitbetaaltabel op de getekende kast' },
+  // het seizoenspad: het nummer staat in de hoek van een tegel van 1/10 van de breedte; groter past het niet
+  { bestand: 'css/30-componenten/doelen.css', soort: 'letter', mag: PX_LETTER('10|8'), reden: 'nummer in de hoek van een trede' },
+  // de paskamer is een beeld met vaste maten (--uit-pop): de namen onder de plekken naast de pop passen alleen zo
+  { bestand: 'css/40-schermen/uitrusting.css', soort: 'letter', mag: PX_LETTER('10|9\\.5|11'), reden: 'namen op het podium (beeld)' },
+  // de maker: aan het personage wordt niet meer ontwikkeld (STIJL.md, 12 december); 13 px valt tussen --t-xs en --t-s
+  { bestand: 'css/40-schermen/maker.css', soort: 'letter', mag: /^font-size "\.8125rem" komt niet uit de schaal/, reden: 'personage bevroren' },
+  // een lokale stapel binnen een sfeerbeeld met isolation:isolate (doek, verloop, pop, tekst): de getallen gelden alleen
+  // binnen dat beeld en er zijn meer lagen dan stapel-onder, -basis en -boven
+  { bestand: 'css/30-componenten/doelen.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
+  { bestand: 'css/40-schermen/achtergrond.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
+  { bestand: 'css/40-schermen/kopbeeld.css', soort: 'stapel', mag: /^z-index (2|-2|-3);/, reden: 'lokale stapel in het sfeerbeeld' },
+  { bestand: 'css/40-schermen/maker.css', soort: 'stapel', mag: /^z-index (-2|-3);/, reden: 'lokale stapel in het toneel' },
+  { bestand: 'css/40-schermen/uiterlijk.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
+  { bestand: 'css/40-schermen/jij.css', soort: 'stapel', mag: /^z-index calc\(var\(--stapel-boven\) \+ 1\);/, reden: 'net boven een laag in het familiewapen en de kop' },
+  // minder beweging: deze regels moeten elke animatie uit elke laag overschrijven
+  { bestand: 'css/30-componenten/doelen.css', soort: 'important', mag: /^!important in (display|animation) buiten de laag hulp/, reden: 'minder beweging' },
+  // eigen breekpunten waar het scherm op die breedte breekt (kop met tekst over het beeld, rijen die anders niet passen);
+  // naar 640 of 1024 schuiven verandert hoe het scherm er op die breedtes uitziet
+  { bestand: 'css/30-componenten/doelen.css', soort: 'breekpunt', mag: /^(520|420)px in /, reden: 'sfeerbeeld en contractrij op smalle telefoons' },
+  { bestand: 'css/40-schermen/achtergrond.css', soort: 'breekpunt', mag: /^(520|1240)px in /, reden: 'sfeerbeeld op smalle telefoons; vier kaarten naast elkaar' },
+  { bestand: 'css/40-schermen/autos.css', soort: 'breekpunt', mag: /^700px in /, reden: 'garage in twee kolommen' },
+  { bestand: 'css/40-schermen/beurs.css', soort: 'breekpunt', mag: /^(360|400)px in /, reden: 'koerstabel op de smalste telefoons' },
+  { bestand: 'css/40-schermen/jij.css', soort: 'breekpunt', mag: /^480px in /, reden: 'rijen van Jij op smalle telefoons' },
+  { bestand: 'css/40-schermen/uiterlijk.css', soort: 'breekpunt', mag: /^520px in /, reden: 'sfeerbeeld en kassa op smalle telefoons' },
+  { bestand: 'css/40-schermen/uitrusting.css', soort: 'breekpunt', mag: /^(700|1280)px in /, reden: 'lage telefoons (hoogte); drie kolommen op brede schermen' }
+];
+const gebruikt = new Set();
+function uitgezonderd(f) {
+  const m = /^(\S+):\d+ (\w+): (.*)$/.exec(f);
+  if (!m) return false;
+  const u = UITZONDERINGEN.find(x => x.bestand === m[1].split(path.sep).join('/') && x.soort === m[2] && x.mag.test(m[3]));
+  if (u) gebruikt.add(u);
+  return !!u;
+}
+
 function alleCss(map) {
   if (!fs.existsSync(map)) return [];
   const uit = [];
@@ -264,7 +313,10 @@ test('elk css-bestand van het klikspel volgt de regels', () => {
   assert.ok(bestanden.length >= 7);
   const fouten = [];
   for (const p of bestanden) fouten.push(...controleerCss(path.relative(SRC, p), fs.readFileSync(p, 'utf8')));
-  assert.deepEqual(fouten, []);
+  assert.deepEqual(fouten.filter(f => !uitgezonderd(f)), []);
+  // elke uitzondering is nog nodig; anders mag hij uit de lijst
+  assert.deepEqual(UITZONDERINGEN.filter(u => !gebruikt.has(u)).map(u => `${u.bestand} ${u.soort}`), [], 'uitzondering niet meer nodig');
+  for (const u of UITZONDERINGEN) assert.ok(u.reden, `${u.bestand} ${u.soort}: reden ontbreekt`);
 });
 
 test('tokens en fonts samen hooguit 8 KB zonder commentaar', () => {

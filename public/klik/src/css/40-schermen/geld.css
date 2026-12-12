@@ -195,7 +195,7 @@
   .bankbeeld__tekst{padding:var(--s-8);max-inline-size:46ch}
   .bankbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
   .bankbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
-  .bankbeeld::after{background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 38%,rgb(8 14 20 / 0) 62%)}
+  .bankbeeld::after{/* beeld */background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 38%,rgb(8 14 20 / 0) 62%)}
   .bankbeeld__doek{inset:0;block-size:100%;object-position:50% 45%}
   .bank-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
   .bank-raster [data-vak="gb-opbrengst"]{order:0}

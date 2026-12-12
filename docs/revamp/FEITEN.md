@@ -730,10 +730,18 @@ Integrator ronde 2 (12 december):
 - Oefenen bij een training: score ≥ 0,5 een derde van de resterende tijd eraf, lager 10%, overslaan niets, één keer per niveau
   (besluit groepseigenaar; `server/routes/training.js` `OEFEN`). Verhoor en bajeswerk ongewijzigd goedgekeurd.
 - Rang 0 en 1 zonder cel (01 §6.1): de hitte van een klus komt daar niet boven 19 (onder ★), `gedeeld/regels/kans.js`
-  `HITTE_ZONDER_CEL`. De simulatie rekent dit plafond (nog) niet mee.
+  `HITTE_ZONDER_CEL`. De simulatie rekent dit plafond mee (`scripts/sim/economie.js` geeft rang en hitte aan `K.hitte`, zoals
+  `server/routes/klus.js`).
 - Vluchten na een mislukte klus (01 §7.2): kansVoor 45 + 0,6 × Behendigheid (rennen) of Rijden (plankgas) + autobonus (2 tot 10)
   + kleding.vl − 6 × sterren; kans + 30 × (s − 0,5), begrensd 5..95; mislukt cel × 1,25 en −10 gezondheid; meegaan cel × 0,8;
   overslaan s 0,3; vanaf ★★★★ geen vlucht (`server/routes/klus.js` `VLUCHT`).
 - Gestolen auto: staat 35 tot 95% (score en geluk), de waarde blijft DOEL_W × W(r) / 0,70 via een deel zonder papieren
   (`server/routes/autos.js` `AUTO.STAAT`, `trek`).
+
+Opruimronde (integrator, 12 december):
+- Met het hitteplafond in de simulatie zakte het aandeel klussen van de gelegenheidsspeler (gratis, rang 0 tot 5) naar 39,9%
+  (baantjes 37,6%): onder de grens van 40%. Plafond in uren per speldag voor een baantje `UREN_PER_DAG` 16 → 14
+  (`server/routes/klusje.js`): klussen 43,9%, baantjes 31,3% (doel minstens 43%, zodat er weer marge is). Het loon per uur
+  (`LOON_W` 8,3) blijft. Vergeleken: `LOON_W` 6,8 bij 16 uur gaf maar 42,8%; 12 uur geeft hetzelfde als 14 (de bot werkt
+  8 + 4 uur). Gewone gratis speler Peetvader dag 84,8 (band 82 tot 88); `npm run sim -- --streng` groen.
 
