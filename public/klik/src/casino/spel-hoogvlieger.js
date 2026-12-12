@@ -407,6 +407,7 @@
 
     // ---------------------------------------------------------------- verzoeken
     function neem(r) {
+      if (typeof schil.neem === 'function') { schil.neem(r); return; }
       const s = C.schil.saldo;
       if (r && r.tegoed) { s.wit = r.tegoed.wit; s.zwart = r.tegoed.zwart; s.bekend = true; }
       if (r && typeof r.nog_te_zien === 'number') s.nts = r.nog_te_zien;

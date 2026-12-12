@@ -112,7 +112,7 @@
       el.meeBedrag.textContent = geld(2 * ante);
       qb('[data-he="min"]').disabled = ante <= g.min;
       qb('[data-he="plus"]').disabled = ante >= g.max;
-      if (fase === 'inzet' || fase === 'uitslag') { el.ante.innerHTML = K.fiche(ante); el.mee.innerHTML = ''; }
+      if (fase === 'inzet' || fase === 'uitslag') { OW.morph(el.ante, K.fiche(ante)); OW.morph(el.mee, ''); }
     }
     function veranderAnte(r) {
       if (fase !== 'inzet' && fase !== 'uitslag') return;
@@ -195,7 +195,7 @@
       zetFase('delen');
       tekst('De kaarten worden gedeeld.');
       schil.toonSaldo(schil.saldo() - ante);
-      el.ante.innerHTML = K.fiche(ante); el.mee.innerHTML = '';
+      OW.morph(el.ante, K.fiche(ante)); OW.morph(el.mee, '');
       schil.geluid.speel('fiche');
       legDicht(true);
       const r = await schil.ronde({ inzet: ante, keuze: {} });
@@ -227,12 +227,12 @@
       if (soort === 'mee' && 2 * ante > schil.saldo()) { schil.melding('Daar heb je niet genoeg spelgeld voor.', 'fout'); return; }
       schil.melding('');
       el.pas.disabled = el.meeKnop.disabled = true;
-      if (soort === 'mee') { el.mee.innerHTML = K.fiche(2 * ante); reg.op(el.mee.firstChild, { dy: -16 }); schil.toonSaldo(schil.saldo() - 2 * ante); schil.geluid.speel('fiche'); }
+      if (soort === 'mee') { OW.morph(el.mee, K.fiche(2 * ante)); reg.op(el.mee.firstChild, { dy: -16 }); schil.toonSaldo(schil.saldo() - 2 * ante); schil.geluid.speel('fiche'); }
       else { for (const kt of beeld.jij) kt.classList.add('is-mat'); schil.geluid.speel('weg'); }
       tekst(soort === 'mee' ? 'Je speelt mee. Turn, river en de bank gaan open.' : 'Je past. De rest gaat toch open.');
       const r = await act.stuur(ronde, soort);
       if (gestopt) return;
-      if (!r) { el.mee.innerHTML = ''; for (const kt of beeld.jij) kt.classList.remove('is-mat'); schil.toonSaldo(null); zetFase('keuze'); return; }
+      if (!r) { OW.morph(el.mee, ''); for (const kt of beeld.jij) kt.classList.remove('is-mat'); schil.toonSaldo(null); zetFase('keuze'); return; }
       verder(r, true, 0);
     }
     function uitslag(r, hervat) {
@@ -240,7 +240,7 @@
       zetFase('uitslag');
       tekenNamen(z);
       licht(z);
-      if (z.keuze === 'mee') el.mee.innerHTML = K.fiche(2 * z.ante);
+      if (z.keuze === 'mee') OW.morph(el.mee, K.fiche(2 * z.ante));
       const jij = handNaam(poker.waardeer(z.speler.concat(z.tafel))), bank = handNaam(poker.waardeer(z.dealer.concat(z.tafel)));
       let sub;
       if (z.keuze === 'pas') sub = `Je paste. Jij: ${jij}, bank: ${bank}`;
@@ -252,8 +252,8 @@
       if (!hervat) schil.feest(r, null);
       schil.klaar(r, `Jij ${jij}, bank ${bank}${z.dealerSpeelt || z.keuze === 'pas' ? '' : ', de bank speelt niet'}. ` + K.zinVan(r));
       tekenAnte();
-      if (z.keuze === 'mee') el.mee.innerHTML = K.fiche(2 * z.ante);
-      el.ante.innerHTML = K.fiche(z.ante);
+      if (z.keuze === 'mee') OW.morph(el.mee, K.fiche(2 * z.ante));
+      OW.morph(el.ante, K.fiche(z.ante));
     }
     function toon(r) {
       reg.klaar();

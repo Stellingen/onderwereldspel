@@ -91,7 +91,7 @@
   // opnieuw tot het lukt of de schil dicht is; storing(ms sinds begin) zet de balk
   async function stuur(pad, lijf, o) {
     o = o || {};
-    const begin = Date.now();
+    const begin = OW.klok.lokaal();                  // één klok (kern/klok.js)
     let n = 0;
     for (;;) {
       let uit;
@@ -102,7 +102,7 @@
       }
       if (uit) { if (o.storing) o.storing(-1); return uit.j; }
       if (o.weg && o.weg()) throw new Fout(0, 'weg');
-      const ms = Date.now() - begin;
+      const ms = OW.klok.lokaal() - begin;
       if (o.storing) o.storing(ms);
       const wachten = Math.min(8000, 500 * Math.pow(2, n++)) * (1 + Math.random() * 0.3);
       await Promise.race([slaap(wachten), new Promise(r => w.addEventListener('online', r, { once: true }))]);
@@ -112,7 +112,7 @@
   C.Fout = Fout;
 
   function leesOpen() { try { return JSON.parse(w.localStorage.getItem(OPEN_SLEUTEL) || 'null'); } catch (e) { return null; } }
-  function zetOpen(x) { try { if (x) w.localStorage.setItem(OPEN_SLEUTEL, JSON.stringify(x)); else w.localStorage.removeItem(OPEN_SLEUTEL); } catch (e) { /* uit */ } }
+  function zetOpen(x) { OW.bewaar.lokaal(OPEN_SLEUTEL, x || null); }   // localStorage alleen via kern/bewaar.js
 
   // saldo van de speler zoals de server het laatst gaf
   const saldo = { wit: 0, zwart: 0, nts: 0, bekend: false };

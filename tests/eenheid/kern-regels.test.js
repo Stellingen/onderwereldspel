@@ -35,7 +35,8 @@ function zoek(re, { behalve = [], ext = '.js', map = SRC } = {}) {
 }
 
 test('geen inline handlers in klik/src en game.html (strikte CSP: script-src-attr none)', () => {
-  assert.deepEqual(zoek(/\son[a-z]+\s*=\s*["']/i), []);
+  // kleine letters: een constante als ONS = '#E9B949' is geen handler
+  assert.deepEqual(zoek(/\son[a-z]+\s*=\s*["']/), []);
   assert.deepEqual(zoek(/\son[a-z]+\s*=\s*["']/i, { ext: '.html', map: path.join(ROOT, 'public', 'klik') }), []);
 });
 
@@ -64,8 +65,11 @@ test('T schrijven alleen in kern/tegoed.js', () => {
   assert.deepEqual(schrijft, []);
 });
 
-test('pointerdown alleen in minigames (klik/src/mg), pagina\'s gebruiken click', () => {
-  assert.deepEqual(zoek(/['"]pointerdown['"]/).filter(r => !r.startsWith('public/klik/src/mg/')), []);
+test('pointerdown start nooit een actie: geen data-actie-pointerdown; acties volgen bij click', () => {
+  // BOUWERS: invoer reageert direct (pointerdown voor het drukbeeld mag overal); een actie met een naam (OW.actie) start
+  // alleen bij click, anders begint een veeg op een telefoon een klus. In minigames en casinospellen mag het spel zelf
+  // op pointerdown reageren.
+  assert.deepEqual(zoek(/data-actie-pointerdown|data-doe-pointerdown/), []);
 });
 
 test('nieuwe code laadt niets van /js/ of /css/ (bevroren verhaal)', () => {

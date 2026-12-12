@@ -1,7 +1,4 @@
-/* Hoogvlieger (M4-S, ontwerp 07 v2 §2.4). Laag spellen.
-   Telefoon: strook met de laatste 20 knalpunten (28 px), de lucht (canvas, zo hoog als past) met de teller van 56 px in de
-   DOM, balk in rust [− € +] [Auto 2,00×] [Opstijgen], in de vlucht één knop over de volle breedte "Uitstappen € …".
-   De spanning (--hv-span, 0 tot 1) kleurt de teller en de rand. Alleen transform en opacity bewegen. */
+/* Hoogvlieger (M4-S, ontwerp 07 v2 §2.4). Laag spellen. */
 @layer spellen{
 .hv{--hv-span:0;position:relative;flex:1;display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-2) 0 0;
   background:linear-gradient(180deg,#0A0E1E,#05070F);user-select:none;-webkit-user-select:none;min-block-size:0}
@@ -27,16 +24,10 @@
 .hv__onder:empty{display:none}
 .hv__onder--winst{color:#F6D27A;box-shadow:inset 0 0 0 1px rgb(246 210 122 / .5)}
 .hv__onder--knal{color:#F7A08A;box-shadow:inset 0 0 0 1px rgb(242 106 80 / .5)}
-
 .hv-balk{display:flex;align-items:center;gap:var(--s-2);inline-size:100%}
 .hv-balk>*{flex:none}
-.hv-balk__inzet{display:flex;align-items:center;padding:2px;border-radius:var(--r-l);background:rgb(0 0 0 / .35);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
-.hv-balk__inzet[hidden],.hv-balk__auto[hidden]{display:none}
-.hv-balk__stap{display:grid;place-items:center;inline-size:44px;block-size:52px;border:0;border-radius:var(--r-m);background:transparent;color:#F4EFE3;font-size:var(--t-xl);font-weight:var(--g-kop)}
-.hv-balk__stap:disabled{opacity:.3}
-.hv-balk__stap:focus-visible,.hv-balk__auto:focus-visible{outline:2px solid #F6D27A;outline-offset:-2px}
-.hv-balk__bedrag{display:grid;justify-items:center;min-inline-size:52px;margin:0;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
-.hv-balk__bedrag b{font-size:var(--t-m);color:#F4EFE3}
+.hv-balk__auto[hidden]{display:none}
+.hv-balk__auto:focus-visible{outline:2px solid #F6D27A;outline-offset:-2px}
 .hv-balk__auto{display:grid;justify-items:center;min-inline-size:72px;block-size:56px;padding:0 10px;border-radius:var(--r-l);border:1px solid rgb(255 255 255 / .16);
   background:linear-gradient(180deg,#232845,#141831);color:#C9CCE0;font-size:var(--t-xs);line-height:1.1;box-shadow:0 3px 0 #06070F}
 .hv-balk__auto b{font-size:var(--t-m);color:#F4EFE3}
@@ -48,7 +39,6 @@
 .hv-balk__hoofd.is-uitstap .hv-balk__geld{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
 .hv-balk__hoofd.is-druk{transform:translateY(3px) scale(.99)}
 .hv-balk__hoofd:disabled{opacity:.7}
-
 .hv-blad{display:grid;gap:var(--s-3)}
 .hv-blad__snel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .hv-blad__p{min-block-size:48px;border-radius:var(--r-m);border:1px solid rgb(255 255 255 / .16);background:#1A1F36;color:#F4EFE3;font-weight:var(--g-kop)}
@@ -56,7 +46,6 @@
 .hv-blad__veld{display:grid;gap:4px;font-size:var(--t-s)}
 .hv-blad__veld input{min-block-size:48px;padding:0 12px;border-radius:var(--r-m);font:inherit;font-size:var(--t-l)}
 .hv-blad__kans{margin:0;font-size:var(--t-s);color:var(--c-tekst-2,#B8AFA0)}
-
 @media (min-width:1024px){
   .hv{padding:var(--s-4) var(--s-6) 0}
   .hv__lucht{inline-size:100%;max-inline-size:1000px;max-block-size:600px;margin-inline:auto;border:1px solid rgb(246 210 122 / .22);border-radius:var(--r-l);box-shadow:8px 10px 0 rgb(0 0 0 / .4)}

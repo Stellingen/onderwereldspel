@@ -123,3 +123,27 @@ gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eind
   van 50 KB blijft krap). Nodig van anderen: M5-02 `view: 'contact'` in VOET en `tab`/`robots` in losPagina; M5-03 in
   `accountData` het lopende abonnement (`lid.abonnement`), zodat /account zelf "Opgezegd" en Toch doorgaan kan tonen (nu staat
   dat op /account/lidmaatschap/opzeggen); M5-05 een mailsjabloon `contact` en het hulpadres (open punt).
+
+## 12 december · M5-09, M5-10, /casino/<spel> en de Pixelstad van de site: stand (af)
+- **Vindbaarheid** (`server/lib/seo.js`): per pagina og:image van de tab (`/site/beeld/og/og-<tab>.jpg?v=…`, seo.js serveert de map
+  og/), maat, soort en alt, Twitter-kaart, hreflang nl en x-default, og:type `article` voor nieuws; JSON-LD WebSite en VideoGame
+  (drie Offer uit LID) op /, BreadcrumbList op elke andere pagina, FAQPage op /hulp achter `FAQ_AAN` (ontwerp 08 §6.3 zegt nee:
+  graag een besluit); `/sitemap.xml` uit de routetabel, `/robots.txt` (buiten productie `Disallow: /`; in productie game, stad,
+  verhaal, beheer, api en account dicht, /verhaalmodus open); 404 en 410 in de stijl van de site (410 voor dubbel-of-niks,
+  kluiskraker, three-card-poker; 301 voor /casino/mines en /casino/texas-holdem). API-404 blijft JSON.
+- **Haakjes**: sjabloon `og:type` → `{{OG_TYPE}}` en `{{SEO}}` na twitter:card. site.js: `require('../lib/seo')`, routetabel `CASINO`
+  (in ALLE), twee regels in OUD, `TIJDELIJK` (/pixelstad 302 → /spel), `SEO`/`OG_TYPE` in vast, vulPagina en losPagina,
+  `SEO.routes(...)`, `h.tabNaam(naam)`; `losPagina` kent nu `tab`, `robots` en `css: false`; contact in VOET met `view: 'contact'`.
+- **/casino/<spel>** (`public/site/v-casino-spel.js`, teksten `gedeeld/site/teksten/06b-casino-spellen.js`): twaalf pagina’s met
+  cover uit covers.js (data-adres), percentages en uitbetaaltabellen uit casino-data.js, balk spelgeld en 18+, knop naar
+  `/game/casino/<id>`. /casino linkt elke tegel en het rad.
+- **Pixelstad eraf**: tab, band, stadsbeeld (nu `beeld/casino-roulette.webp`), v-pixelstad.js weg, zinnen in 00, 01, 02, 05, 07,
+  08, 13, 18 en hulp-data; menukaart en tabel één regel “De Pixelstad, opent later” (data-lid met alle stadsrijen van LID).
+  04-pixelstad.js staat er nog (niet gerenderd).
+- **css**: site.css + kern 49,2 KB (was 53,4): dubbele menukaartregels samengevoegd, pixelstadregels weg, het M5-07-blok verhuisd
+  naar `site-toegang.css` (alleen die pagina’s gebruiken het). Schermbeelden voor en na: pixelgelijk (op lui geladen beelden na).
+- **Open, voor de eigenaar van v-start.js**: de startpagina haalt soms 14 tot 17 verzoeken vóór het load-event (de lui geladen
+  band- en telefoonbeelden starten in de helft van de keren vóór load); tests/speel/site/raamwerk.test.js test 4 wisselt
+  daardoor. Bestond al met zes banden. Voorstel: minder beelden binnen ±3000 px van de vouw, of pas na load.
+- **M5-03/M5-07**: `accountData` geeft `lid.abonnement {status, einde}`; v-account.js moet het nog tonen. Meldknop per speler in
+  jij-ranglijst.js en jij-familie.js (`/melden?soort=speler&over=…`), niet in de browser getest.

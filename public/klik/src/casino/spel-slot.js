@@ -310,7 +310,7 @@
 
     // ---------------------------------------------------------------- opbouw
     const KOOP = spec.koop || [];
-    schil.veld.innerHTML = '';
+    schil.veld.replaceChildren();
     OW.morph(schil.veld, h`<div class="slot slot--${spec.klasse}" data-fase="rust">
       <div class="slot__strook">
         <p class="slot__info" data-info>Kies je inzet en druk op Draai.</p>

@@ -14,6 +14,9 @@
  *                             alleen letterlijke argumenten (strings, getallen, true, false, null)
  *   data-doe-<soort>="…"      dezelfde brug voor input, change, submit en keydown; data-actie-<soort>="naam" idem met een actie
  *
+ *   OW.klik(fn)               fn(e) bij elke klik op het document, vóór data-actie en data-nav (bijvoorbeeld iets
+ *                             onthouden voor de pagina waar een link heen gaat); geeft een afmelder. Geen eigen
+ *                             document.addEventListener('click', ...).
  *   OW.toets(fn)              fn(e) bij elke keydown op het document (na data-actie-keydown); geeft een afmelder. Dit is
  *                             de enige manier om toetsen op paginaniveau te horen: geen eigen document.addEventListener.
  *                             Een pagina gebruikt p.toets(fn) (kern/router.js), dan gaat hij weg bij het verlaten.
@@ -143,10 +146,15 @@
 
   // centrale toetsafhandeling: pagina's en de schil melden zich aan met OW.toets (of p.toets) in plaats van een eigen
   // luisteraar op document
-  const toetsen = new Set();
+  const toetsen = new Set(), klikken = new Set();
   OW.toets = function (fn) { toetsen.add(fn); return () => { toetsen.delete(fn); }; };
+  OW.klik = function (fn) { klikken.add(fn); return () => { klikken.delete(fn); }; };
 
-  document.addEventListener('click', e => { opKlik(e); OW.na(); });
+  document.addEventListener('click', e => {
+    for (const fn of Array.from(klikken)) { try { fn(e); } catch (f) { OW.fout(f, 'klik'); } }
+    opKlik(e);
+    OW.na();
+  });
   for (const soort of ['input', 'change', 'submit', 'keydown']) {
     document.addEventListener(soort, e => {
       const el = opAnders(soort, e);

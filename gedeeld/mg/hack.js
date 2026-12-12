@@ -136,7 +136,7 @@
       codes.push('Digit' + i, 'Numpad' + i);
       waarde['Digit' + i] = String(i); waarde['Numpad' + i] = String(i);
     }
-    return { teken: { codes: { codes: codes, waarde: waarde }, tekens: 'ABCDEF', tik: 'veld' } };
+    return { teken: { codes: { codes: codes, waarde: waarde }, tekens: TEKENS.slice(10), tik: 'veld' } };
   }
 
   return Object.freeze({ maak: maak, tabel: 'hack', SPELING: SPELING, TEKENS: TEKENS, VELD: VELD, toetsVan: toetsVan,

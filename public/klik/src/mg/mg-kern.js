@@ -227,7 +227,7 @@
       try {
         const r = w.OW.geluid.knop('mg-balkknop mg-geluid');
         const t = doc.createElement('template');
-        t.innerHTML = String(r && r.html != null ? r.html : r);
+        w.OW.morph(t, String(r && r.html != null ? r.html : r));
         if (t.content.firstElementChild) balk.append(t.content.firstElementChild);
       } catch (e) { /* zonder knop: geluid staat zoals de speler het had */ }
     }

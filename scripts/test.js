@@ -4,7 +4,8 @@
 //
 //   npm test                         eenheid, server, verhaal, speel, speel/mg, visueel (telefoon)
 //   npm run test:snel                eenheid en server
-//   npm run test:alles               alles, ook aap, lang (20.000 casinorondes), sim, prestatie en visueel op de computer
+//   npm run test:alles               alles, ook aap, stromen (speltest eerste uur, eigen server), lang (20.000 casinorondes),
+//                                    sim, prestatie en visueel op de computer
 //   npm run test:een -- <bestand…> [--herhaal 20]
 //   npm run test:visueel -- [--bijwerken]
 //   extra: --houd (database ow_test niet weggooien na afloop)
@@ -34,10 +35,11 @@ const LAGEN = [
   { naam: 'eenheid', map: 'tests/eenheid', parallel: 2, timeout: 30000, server: false, in: ['test', 'snel', 'alles'], streef: 40 },
   { naam: 'server', map: 'tests/server', parallel: 1, timeout: 30000, server: true, in: ['test', 'snel', 'alles'], streef: 90 },
   { naam: 'verhaal', map: 'tests/verhaal', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 60 },
-  { naam: 'speel', map: 'tests/speel', zonder: ['tests/speel/mg', 'tests/speel/aap.test.js'], parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 180 },
+  { naam: 'speel', map: 'tests/speel', zonder: ['tests/speel/mg', 'tests/speel/aap.test.js', 'tests/speel/stromen'], parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 180 },
   { naam: 'speel-mg', map: 'tests/speel/mg', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles'], streef: 240 },
   { naam: 'visueel', map: 'tests/visueel', parallel: 1, timeout: 60000, server: true, in: ['test', 'alles', 'visueel'], streef: 120 },
   { naam: 'aap', bestanden: ['tests/speel/aap.test.js'], parallel: 1, timeout: 120000, server: true, in: ['alles'], streef: 90 },
+  { naam: 'stromen', map: 'tests/speel/stromen', parallel: 1, timeout: 1800000, server: false, in: ['alles'], streef: 900 },
   { naam: 'lang', map: 'tests/lang', parallel: 1, timeout: 120000, server: false, in: ['alles'], streef: 300 },
   { naam: 'sim', map: 'tests/sim', parallel: 2, timeout: 180000, server: false, in: ['alles'], streef: 180 },
   { naam: 'prestatie', map: 'tests/prestatie', parallel: 1, timeout: 300000, server: true, in: ['alles'], streef: 720 }

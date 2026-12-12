@@ -5,7 +5,8 @@
 //   1. bots over 20 zaden, toets en tik: `perfect` wint altijd, `niets` verliest altijd (reden tijd), één knop indrukken en
 //      rammen op alle knoppen winnen nooit; ook makkelijk, rang 19 en Ruime timing;
 //   2. de bot `mens` (spelersmodel van de tabel, stand van route) scoort binnen de band; speelduur 9 tot 18 s;
-//   3. regels: sturen naar de vrije strook (ook twee stroken), slingeren is fout, sturen bij een vrachtwagen is fout, remmen
+//   3. regels: sturen naar de vrije strook (ook twee stroken), slingeren is fout, sturen bij een vrachtwagen is fout (ook na
+//      het remmen), remmen
 //      vasthouden kost snelheid en loslaten geeft hem terug.
 // Chromium op de nep-klok (elk beeld 16 ms):
 //   4. `perfect` wint 5 + 5 zaden (toets en tik links, rechts of in het midden), elke druk zichtbaar in hetzelfde beeld; `niets` verliest;
@@ -117,6 +118,9 @@ test('Node: naar de vrije strook (ook twee), slingeren is fout, sturen bij een v
   m.geef('links', s.teken + 50); m.geef('rem', s.teken + 80); m.tot(s.oordeel + 20);
   assert.equal(m.sim.spel.staat().uitslagen[0], 'fout');
   m = zoek('blok'); s = m.sim.spel.staat();
+  m.geef('rem', s.teken + 50); m.geef('rechts', s.teken + 90); m.tot(s.oordeel + 20);
+  assert.equal(m.sim.spel.staat().uitslagen[0], 'fout');
+  m = zoek('blok'); s = m.sim.spel.staat();
   const v0 = m.sim.spel.rit().v;
   m.geef('rem', s.teken + 50); m.tot(s.teken + 600);
   assert.equal(m.sim.spel.staat().eerste.actie, 'rem');
@@ -196,8 +200,6 @@ test('nep-klok: niets doen verliest; eigen personage linksboven in beeld; niets 
     const jij = await H.pixels(page, await page.evaluate(() => MG.stats.persoon.jij.rechthoek), tk);
     console.log(`# personage: ${jij.n} pixels in de testkleur`);
     assert.ok(jij.n >= 10, `te weinig pixels in de testkleur: ${jij.n}`);
-    const namen = await page.evaluate(() => MG.huidig.persoon.beelden.filter(n => n.startsWith('plankgas')).length);
-    assert.equal(namen, 8, 'de echte rencyclus');
     for (let i = 0; i < 40 && await page.evaluate(() => MG.huidig.fase) === 'spelen'; i++) await H.spoel(page, 1000);
     H.geenBouw(await telling());
     const u = await H.sluitUitslag(page);

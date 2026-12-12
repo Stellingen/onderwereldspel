@@ -658,3 +658,31 @@ botsen ≤ 1,3 ms, bij 5 sterren ≤ 2,2 ms. iPhone 8 en toestellen met 2 GB wor
 | Breekpunten | 640, 1024, 1440 | 03 §10 |
 | Geluid | aan op 60%, kanalen Spel, Casino, Meldingen; audiosessie `ambient` | I, 03 §2.8 |
 | Thema | donker ("Nacht") standaard, licht ("Dag") bij de lancering | I |
+
+## 13. Balanspoort (M2-25)
+
+`npm run sim -- --streng` toetst het hele klikspel met negen spelerstypes (gratis, VIP, High roller × gelegenheidsspeler
+20 min, gewone speler ±1 uur, fanatiekeling 4 uur perfect). Doelen in `gedeeld/balans.js`, bronnen in `scripts/sim/bronnen.js`,
+rapport in `docs/revamp/bouw/balans.md`.
+
+| Feit | Waarde | Bron | In de code |
+|---|---|---|---|
+| Tolerantie lid tegen gratis (buit per energiepunt) | 3% | besluit groepseigenaar | `gedeeld/balans.js` `TOLERANTIE` |
+| Plafond bijverdiensten (dagdoelen, reeks, contracten, seizoen) | 15% van I(r) per dag, per week | 01 §2.1 | `gedeeld/data/doelen.js` `PLAFOND_DEEL` |
+| Aandeel van één bron (behalve klussen) per fase | ≤ 40%; klussen ≥ 40% | M2-25 (voorstel) | `gedeeld/balans.js` |
+| Peetvader gewone speler | gratis dag 80 tot 90; VIP 1,15-1,30×, HR 1,35-1,55× zo snel | FEITEN §2, 01 test 4 | `gedeeld/balans.js` `TEMPO` |
+| Geldband (vermogen gewone speler) | 01 §12.2, ≤ 1,25 × (fanatiekeling 2 ×), groei idem | 01 §12.2 | `gedeeld/balans.js` `VERMOGEN` |
+| Geldlus | verwachte opbrengst ≤ 0, tenzij begrensd (met reden) | M2-25 | `scripts/sim/bronnen.js` `lussen()` |
+| Blind spelen (raden, rammen, vaste tijd) | gemiddeld s ≤ 0,3 per minigame | 01 §6.2 (overslaan telt als s 0,3) | `gedeeld/mg/tabel.js` `BLIND_MAX`, `blind()` |
+
+Bijgesteld in M2-25 (oud → nieuw, waarom):
+- `gedeeld/mg/tabel.js` grab `wacht` 0,8-1,8 → 0,8-3,2 s: altijd na dezelfde tijd grijpen gaf blind s 0,50 tot 0,67 (ook
+  carjack-tank en ontsnappen); nu ≤ 0,29.
+- follow en memory `rondes` [3, 1] → [3, 0]: een gewone speler duurde 17,2 en 16,7 s; nu 12,8 tot 13,8 s (onder 16 s).
+- route (en rennen, plankgas) `score.fout` 0 → 0,5 (gokcorrectie voor drie banen of bewegingen), `keuzes` 3, `verwerk` 120 ms
+  (het oordeel van route, goedgekeurd 12 dec); het spelersmodel telt de coyote nu mee in het oordeel, zoals route.js.
+- sort, peek en route: invoer `tik: 'veld'` (zoals de spellen; was knop, toetsenblok, zone).
+- Eigen rijen voor rennen, plankgas, carjack-{tank, bezorger, licht, garage, tik, oprit}, bajes-{was, keuken, werk, boek},
+  ontsnap, verhoor, oefen, opdracht en slag (`gebruik`, `rangen`); bajeswerk op rang 0; de wasserij `score.fout` 3 (blind
+  gokken 0,13 → 0,02; besluit groepseigenaar).
+- `gedeeld/data/families.js` reactie van de tegenpartij in de slag 200-380 → 300-500 ms (besluit groepseigenaar 12 dec).

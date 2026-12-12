@@ -86,8 +86,10 @@ test('eerste uur en invarianten slaan aan', () => {
 
 test('regels zonder toeval: promotie verlaagt nooit, beste klus in de band, spelen loont, uurinkomen ≤ ×1,6', () => {
   const r = B.vasteRegels();
-  assert.deepEqual(r.map((x) => x.id), ['promotie', 'beste-klus', 'spelen', 'uurinkomen']);
-  for (const x of r) assert.ok(x.ok, `${x.id}: ${x.tekst}`);
+  assert.deepEqual(r.slice(0, 4).map((x) => x.id), ['promotie', 'beste-klus', 'spelen', 'uurinkomen']);
+  for (const x of r.slice(0, 4)) assert.ok(x.ok, `${x.id}: ${x.tekst}`);
+  // daarna de geldlussen en de witwaswegen (M2-25, tests/sim/poort.test.js)
+  assert.ok(r.slice(4).every((x) => x.id.startsWith('lus-') || x.id === 'witwas-min'));
 });
 
 test('statistiek: gemiddelde, standaardfout en verhouding', () => {

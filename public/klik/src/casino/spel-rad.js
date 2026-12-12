@@ -259,9 +259,14 @@
     function stil() { if (!brd.loopt()) teken(brd.ctx); }
 
     // ---------------------------------------------------------------- de draai
-    function neem(r) { const s = C.schil.saldo; if (r && r.tegoed) { s.wit = r.tegoed.wit; s.zwart = r.tegoed.zwart; s.bekend = true; } if (r && typeof r.nog_te_zien === 'number') s.nts = r.nog_te_zien; }
+    function neem(r) {
+      if (typeof schil.neem === 'function') { schil.neem(r); return; }
+      const s = C.schil.saldo;
+      if (r && r.tegoed) { s.wit = r.tegoed.wit; s.zwart = r.tegoed.zwart; s.bekend = true; }
+      if (r && typeof r.nog_te_zien === 'number') s.nts = r.nog_te_zien;
+    }
     function leesOpen() { try { return JSON.parse(w.localStorage.getItem(SLEUTEL) || 'null'); } catch (e) { return null; } }
-    function zetOpen(x) { try { if (x) w.localStorage.setItem(SLEUTEL, JSON.stringify(x)); else w.localStorage.removeItem(SLEUTEL); } catch (e) { /* uit */ } }
+    function zetOpen(x) { OW.bewaar.lokaal(SLEUTEL, x || null); }   // localStorage alleen via kern/bewaar.js
     async function vraag(id) {
       try {
         const r = await C.vraag('/api/casino/rad', { ronde_id: id }, { weg: () => gestopt, storing: ms => { if (ms >= 4000) schil.melding('Verbinding kwijt. We proberen het opnieuw.', 'storing'); } });
@@ -285,7 +290,7 @@
       const bewegen = !schil.minderBeweging();
       if (bewegen) startDraai(brd.klok());
       const id = OW.ulid();
-      zetOpen({ ronde_id: id, t: Date.now() });
+      zetOpen({ ronde_id: id, t: OW.nu() });
       const r = await vraag(id);
       if (gestopt) return;
       if (!r) { a.klaar = true; brd.stop(); a.hoek = a.hoek0 || 0; if (fase === 'draai') fase = 'rust'; tekenBalk(); stil(); return; }
@@ -402,7 +407,7 @@
     if (mq) mq.addEventListener('change', opMaat);
     // een draai die onderweg was voor verversen: hetzelfde verzoek nog eens (dezelfde draai, niets dubbel)
     const half = leesOpen();
-    if (half && half.ronde_id && Date.now() - (half.t || 0) < 110000) {
+    if (half && half.ronde_id && OW.nu() - (half.t || 0) < 110000) {
       fase = 'draai'; tekenBalk();
       vraag(half.ronde_id).then(r => { if (r && !gestopt) toon(r, { hervat: true, eigen: true }); else if (!gestopt && fase === 'draai') { fase = 'rust'; tekenBalk(); } });
     } else zetOpen(null);

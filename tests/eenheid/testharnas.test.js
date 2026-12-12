@@ -45,7 +45,7 @@ test('.only wordt gevonden', () => {
 
 test('lagen van 02 §10.1 en opdrachten', () => {
   const namen = H.LAGEN.map(l => l.naam);
-  assert.deepStrictEqual(namen, ['eenheid', 'server', 'verhaal', 'speel', 'speel-mg', 'visueel', 'aap', 'lang', 'sim', 'prestatie']);
+  assert.deepStrictEqual(namen, ['eenheid', 'server', 'verhaal', 'speel', 'speel-mg', 'visueel', 'aap', 'stromen', 'lang', 'sim', 'prestatie']);
   assert.deepStrictEqual(H.LAGEN.find(l => l.naam === 'lang').in, ['alles']);   // de 20.000 casinorondes (integratie)
   const inTest = H.LAGEN.filter(l => l.in.includes('test')).map(l => l.naam);
   assert.deepStrictEqual(inTest, ['eenheid', 'server', 'verhaal', 'speel', 'speel-mg', 'visueel']);
@@ -53,7 +53,7 @@ test('lagen van 02 §10.1 en opdrachten', () => {
   assert.strictEqual(H.LAGEN.find(l => l.naam === 'eenheid').parallel, 2);
   // speel claimt mg en aap niet
   const speel = H.LAGEN.find(l => l.naam === 'speel');
-  assert.ok(speel.zonder.includes('tests/speel/mg') && speel.zonder.includes('tests/speel/aap.test.js'));
+  assert.ok(speel.zonder.includes('tests/speel/mg') && speel.zonder.includes('tests/speel/aap.test.js') && speel.zonder.includes('tests/speel/stromen'));
   // deze test zelf hoort bij de eenheden
   assert.ok(H.zoekBestanden(H.LAGEN[0]).includes('tests/eenheid/testharnas.test.js'));
   assert.deepStrictEqual(H.leesArgs(['node', 'x', 'een', 'tests/a.test.js', '--herhaal', '20']),

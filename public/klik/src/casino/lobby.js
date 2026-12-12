@@ -99,8 +99,8 @@
   C.speler = null; C.open = [];
   let spelerT = 0, spelerP = null;
   C.haalSpeler = function (vers) {
-    if (!vers && spelerP && Date.now() - spelerT < 20000) return spelerP;
-    spelerT = Date.now();
+    if (!vers && spelerP && OW.klok.lokaal() - spelerT < 20000) return spelerP;
+    spelerT = OW.klok.lokaal();
     spelerP = Promise.all([C.haal('/api/casino/speler'), C.haal('/api/casino/open').catch(() => [])])
       .then(([sp, open]) => { C.speler = sp; C.open = Array.isArray(open) ? open : []; OW.na(false); return sp; })
       .catch(e => { spelerP = null; throw e; });

@@ -19,7 +19,7 @@
   const C = OW.casino = OW.casino || {};
   const { h } = OW;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
-  const nu = () => (OW.nu ? OW.nu() : Date.now());
+  const nu = () => OW.nu();
 
   const KAARTEN = [
     { naam: 'Basis', vanaf: 0, geeft: 'Alle spellen, favorieten en je statistieken.' },

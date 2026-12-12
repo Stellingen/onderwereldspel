@@ -156,7 +156,7 @@
       </div>`;
     }
 
-    schil.veld.innerHTML = '';
+    OW.morph(schil.veld, '');
     OW.morph(schil.veld, h`<div class="rl" data-fase="zetten">
       <div class="rl__boven">
         <div class="rl__wielplek" data-wielplek>
@@ -204,7 +204,7 @@
         b.type = 'button'; b.className = 'rl__fiche-keus rl__fk--' + fiches.indexOf(c);
         b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', c === fiche ? 'true' : 'false');
         b.setAttribute('data-fiche', String(c)); b.tabIndex = c === fiche ? 0 : -1;
-        b.innerHTML = `<span>${kort(c)}</span><span class="vh"> euro</span>`;
+        OW.morph(b, `<span>${kort(c)}</span><span class="vh"> euro</span>`);
         el.fiches.append(b);
       }
     }

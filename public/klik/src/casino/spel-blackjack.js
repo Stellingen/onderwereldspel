@@ -128,7 +128,7 @@
       const g = grenzen();
       qb('[data-bj="min"]').disabled = inzet <= g.min;
       qb('[data-bj="plus"]').disabled = inzet >= g.max;
-      if (!beeld.handen.length) el.handen.innerHTML = `<div class="kvak"><span class="kvak__t">Inzet</span>${K.fiche(inzet)}</div>`;
+      if (!beeld.handen.length) OW.morph(el.handen, `<div class="kvak"><span class="kvak__t">Inzet</span>${K.fiche(inzet)}</div>`);
     }
     function veranderInzet(r) {
       if (fase !== 'inzet' && fase !== 'uitslag') return;
@@ -164,7 +164,7 @@
       const d = document.createElement('div');
       d.className = 'bj__hand';
       d.setAttribute('role', 'group');
-      d.innerHTML = '<div class="khand"></div><span class="ktotaal" hidden></span><span class="bj__label" hidden></span><span class="bj__fiche"></span>';
+      OW.morph(d, '<div class="khand"></div><span class="ktotaal" hidden></span><span class="bj__label" hidden></span><span class="bj__fiche"></span>');
       d.setAttribute('aria-label', 'Jouw hand' + (i ? ' 2' : ''));
       el.handen.append(d);
       return { el: d, rij: d.firstChild, tot: d.children[1], label: d.children[2], fiche: d.children[3], kaarten: [] };
@@ -258,7 +258,7 @@
         hb.tot.textContent = totTekst(hd.totaal, hd.zacht);
         hb.tot.classList.toggle('is-over', hd.totaal > 21);
         hb.el.classList.toggle('is-actief', z.status === 'open' && z.actief === i && z.handen.length > 1);
-        hb.fiche.innerHTML = (K.fiche(hd.inzet));
+        OW.morph(hb.fiche, (K.fiche(hd.inzet)));
         let label = '';
         if (hd.opgegeven) label = 'Opgegeven';
         else if (hd.totaal > 21) label = 'Over 21';
@@ -335,7 +335,7 @@
         (rij === el.bank ? beeld.bank : hb.kaarten).push(kt);
         reg.deel(kt, el.schoen, { na: i * 180, dicht: true, draai: rij === el.bank ? 10 : -14 });
       });
-      hb.fiche.innerHTML = (K.fiche(inzet));
+      OW.morph(hb.fiche, (K.fiche(inzet)));
       const r = await schil.ronde({ inzet, keuze: pp || t213 ? { pp, t213 } : {} });
       if (gestopt) return;
       if (!r) { leeg(); schil.toonSaldo(null); zetFase('inzet'); tekenInzet(); tekst('Kies je inzet en druk op Delen.'); return; }
@@ -391,7 +391,7 @@
         reg.deel(wacht, el.schoen, { dicht: true });
         schil.geluid.speel('fiche');
       }
-      if (soort === 'dubbel' || soort === 'splits') { schil.toonSaldo(schil.saldo() - hd.inzet); hb.fiche.innerHTML = (K.fiche(hd.inzet * 2)); }
+      if (soort === 'dubbel' || soort === 'splits') { schil.toonSaldo(schil.saldo() - hd.inzet); OW.morph(hb.fiche, (K.fiche(hd.inzet * 2))); }
       if (soort === 'pas') schil.geluid.speel('klak');
       const r = await act.stuur(ronde, soort);
       if (gestopt) return;

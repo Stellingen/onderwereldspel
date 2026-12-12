@@ -25,7 +25,7 @@
   const DAG = 86400000, GAT = 5 * 60000;
   const MAX_PAGINAS = 20;
   const PERIODES = [['vandaag', 'Vandaag'], ['7', '7 dagen'], ['30', '30 dagen'], ['alles', 'Alles']];
-  const nu = () => (OW.nu ? OW.nu() : Date.now());
+  const nu = () => OW.nu();
 
   const st = { rondes: null, compleet: true, server: null, fout: null, periode: 'vandaag', filter: '', toon: 20, open: null, details: {} };
   try { st.periode = w.sessionStorage.getItem('ow_casino_periode') || 'vandaag'; } catch (e) { st.periode = 'vandaag'; }

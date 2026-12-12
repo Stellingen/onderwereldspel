@@ -1,7 +1,4 @@
-/* Dagelijks rad (M4-S, ontwerp 07 v2 §2.12). Laag spellen.
-   Een showrad in een donkere zaal met een spot erop: gouden ring met lampjes, 20 vakken, klepje bovenaan, de standaard
-   eronder. Naast (computer) of onder (telefoon) het rad: de uitleg in één zin en de stempelkaart van zeven.
-   Alleen transform en opacity bewegen. */
+/* Dagelijks rad (M4-S, ontwerp 07 v2 §2.12). Laag spellen. */
 @layer spellen{
 .rd{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-4);padding:var(--s-4) var(--s-4) var(--s-3);
   background:
@@ -14,7 +11,6 @@
   background:linear-gradient(180deg,rgb(255 230 200 / .1),transparent 85%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
 .rd__toneel{position:relative;display:grid;justify-items:center}
 .rd__rad{position:relative;border-radius:50%;box-shadow:10px 12px 0 rgb(0 0 0 / .4)}
-/* standaard onder het rad */
 .rd__toneel::after{content:"";position:relative;z-index:-1;inline-size:46%;block-size:30px;margin-block-start:-14px;border-radius:0 0 10px 10px;
   background:linear-gradient(90deg,#6E4A10,#D9A440 35%,#8A5F10 70%,#3A2004);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 6px 0 rgb(0 0 0 / .4)}
 .rd__doek{display:block;border-radius:50%;cursor:default}
@@ -27,7 +23,6 @@
 .rd__uitsub{margin:0;font-size:var(--t-s);color:#E0D2DA}
 .rd__naar{margin-block-start:6px}
 @keyframes rd-op{from{opacity:0;transform:translateY(10px) scale(.88)}}
-
 .rd__zij{display:grid;gap:var(--s-3);inline-size:100%;max-inline-size:360px}
 .rd__zin{margin:0;text-align:center;font-size:var(--t-s);line-height:var(--l-s);color:#E0D2DA}
 .rd__kaart{padding:10px 12px;border-radius:var(--r-l);background:linear-gradient(160deg,#F1E4C8,#D9C49A);color:#3A2410;box-shadow:0 0 0 1px #8A5F10,5px 6px 0 rgb(0 0 0 / .4)}
@@ -38,14 +33,12 @@
 .rd__stempel.is-laatste{border-color:#8A5F10;color:#8A5F10}
 .rd__stempel.is-laatste.is-vol{background:radial-gradient(circle at 40% 35%,#F6D27A,#B9851F);color:#3A2004;border-color:#6E4A10}
 .rd__klein{margin:6px 0 0;font-size:var(--t-xs);line-height:var(--l-xs);color:#5A3A18}
-
 .rd-balk{display:flex;inline-size:100%}
 .rd-balk__hoofd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-block-size:56px;line-height:1.15}
 .rd-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
 .rd-balk__sub{font-size:var(--t-xs);font-weight:var(--g-half);opacity:.85}
 .rd-balk__hoofd.is-druk{transform:translateY(2px)}
 .rd-balk__hoofd:disabled{opacity:.65}
-
 @media (min-width:1024px){
   .rd{flex-direction:row;gap:var(--s-8,48px)}
   .rd__zin{text-align:start}

@@ -170,7 +170,7 @@
       grond(g);
       g.fillStyle = 'rgba(240,235,225,0.3)'; for (let x = 0; x < B; x += 40) g.fillRect(x, VLOER + 26, 20, 2);
       // zijn auto staat rechts (duur, zwart)
-      autoZijR(g, 196, VLOER, '#14161A', { achterlicht: true });
+      autoZijR(g, 250, VLOER, '#14161A', { achterlicht: true });
     },
     oprit(g) {
       const D = MG.decor;
@@ -195,7 +195,6 @@
   // ---------------------------------------------------------------- het paneel (één laag per spel: kader, balk of ring)
   function paneel(g, v) {
     const D = MG.decor, P = PANEEL;
-    D.vignet(g, B, PANEEL.y, 0.5);
     g.fillStyle = 'rgba(0,0,0,0.5)'; pil(g, P.x + 3, P.y + 4, P.b, P.h, 18); g.fill();
     g.fillStyle = D.lin(g, 0, P.y, 0, P.y + P.h, [K.vlak2 || '#1E2630', K.bgDiep || '#0B0F14']); pil(g, P.x, P.y, P.b, P.h, 18); g.fill();
     g.strokeStyle = K.messingDiep || '#6B5320'; g.lineWidth = 1.5; pil(g, P.x + 0.5, P.y + 0.5, P.b - 1, P.h - 1, 18); g.stroke();
@@ -401,7 +400,7 @@
     const teken = {
       voorbereid(tk) {
         K = MG.kleuren();
-        tk.laag('toneel', TONEEL[v]);
+        tk.laag('toneel', g => { TONEEL[v](g); MG.decor.vignet(g, B, PANEEL.y, 0.45); });   // vignet onder de mensen
         tk.laag('paneel', g => paneel(g, v));
         if (v === 'tik') tk.laag('auto', g => autoZijR(g, 0, VLOER, '#B0262C', { koplamp: true }));
         const P = w.OW.Persoon;
@@ -446,14 +445,14 @@
           // jouw auto rolt naar zijn bumper; na de laatste stap sta jij bij zijn portier
           const p = st.fase === 'ronde' ? Math.min(1.1, spel.voortgang(t)) : 1;
           const prog = Math.min(1, (st.ronde + (st.fase === 'ronde' ? Math.min(1, p) : 0)) / st.rondes);
-          const x = -4.5 * M + 196 - 6 - 150 * (1 - prog) + schok;
+          const x = -4.5 * M + 250 - 6 - 64 * (1 - prog) + schok;     // jouw neus rolt naar zijn bumper
           const al = tk.laag('auto');
           g.drawImage(al, 0, (VLOER - 120) * ls, 300 * ls, 140 * ls, x, VLOER - 120, 300, 140);
-          const zx = 196 + 4.5 * M * 0.45;
-          if (st.treffers >= 1) tekenHij(g, 'staan:0', 186, VLOER + 6, LENGTE);
+          const zx = 250 + 4.5 * M * 0.45;
+          if (st.treffers >= 1) tekenHij(g, 'staan:0', 262, VLOER + 6, LENGTE);
           else inAuto(g, () => tekenHij(g, 'zij:0', zx, VLOER + 30, LENGTE * 0.9), zx, VLOER - 66);
           // jij: eerst achter het stuur van je eigen auto, na de tweede stap sta je naast zijn portier
-          if (st.treffers >= 2) jij(tk, g, 'zij:0', 140 + schok, VLOER + 4);
+          if (st.treffers >= 2) jij(tk, g, 'zij:0', 196 + schok, VLOER + 6);
           else { const jx = x + 4.5 * M * 0.42; inAuto(g, () => jij(tk, g, 'zij:0', jx, VLOER + 30), jx, VLOER - 66); }
         } else if (v === 'oprit') {
           jij(tk, g, mis ? 'staan:0' : 'zij:0', 100 + 30 * voor + schok, VLOER + 4);

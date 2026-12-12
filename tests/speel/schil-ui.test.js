@@ -195,7 +195,7 @@ test('zijbalk op 1440 px met het toetsenbord, focus zichtbaar in Nacht en Dag', 
       assert.ok(f.zichtbaar);
       await page.keyboard.press('Enter');
       await page.waitForURL(URL + '/game/casino/grenzen');
-      assert.equal(await page.locator('h1').textContent(), 'Grenzen');
+      assert.equal(await page.locator('h1').textContent(), 'Je grenzen');
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }

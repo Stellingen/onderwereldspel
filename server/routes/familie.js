@@ -33,6 +33,7 @@ const R = require('../../gedeeld/bronnen');
 const TIJD = require('../../gedeeld/tijd');
 const opdracht = require('../lib/opdracht');
 const bron = require('../lib/bron');
+const signalen = require('../lib/signalen');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -230,14 +231,53 @@ async function slagStart(o) {
   return { slag: { periode: p.nr, nr, zaad: z, marge: m, rondes: F.RONDES, tegen, tot: o.nu + F.SLAG_DUUR_MS }, energie: F.SLAG_ENERGIE };
 }
 
+/*
+ * De tikken uit de browser (M2-MG groep 5, MG.huidig.staat().tikken): hooguit 6 tijden in ms na het begin van elke ronde,
+ * null zonder druk. De server vertrouwt alleen wat hij naspeelt (FAM.speelNa met zijn eigen zaad) en controleert daarnaast:
+ *   - vorm: een lijst van hooguit 6 getallen tussen 0 en 60 s of null, anders 400 (er gebeurt niets);
+ *   - tijd: sneller dan de rondes zelf duren (som van de signalen plus 120 ms per ronde, × 0,9) kan niet; dan telt het
+ *     als een verloren slag (0 rondes) en, onder de helft, een signaal `tempo`;
+ *   - reactie: 4 of meer rondes gewonnen met elke reactie onder 150 ms is een signaal `reactie` (uitslag blijft).
+ * Overslaan of weglopen in het spel = een lege lijst: verloren, zoals niets doen.
+ */
+const SLAG_MIN_DEEL = 0.9, SLAG_SNEL_MS = 150;
+function tikkenVan(b) {
+  const t = b.tikken == null ? [] : b.tikken;
+  if (!Array.isArray(t) || t.length > F.RONDES || !t.every(x => x === null || (typeof x === 'number' && isFinite(x) && x >= 0 && x <= 60000))) {
+    throw new SpelFout(400, 'ongeldig', 'Deze slag klopt niet.');
+  }
+  return t;
+}
+async function naspelen(o, zaad, tikken, marge, startMs, wat) {
+  const rs = FAM.rondes(zaad);
+  const minMs = rs.reduce((x, r) => x + r.signaal + 120, 0);
+  const duur = o.nu - startMs;
+  const gedrukt = tikken.some(x => typeof x === 'number');
+  if (gedrukt && duur < SLAG_MIN_DEEL * minMs) {
+    if (duur < 0.5 * minMs) {
+      await signalen.schrijf(o.c, { accountId: o.accountId, soort: 'tempo', detail: `${wat}: ${duur} ms, rondes ${minMs} ms`,
+        getallen: { wat, duurMs: duur, minMs }, nu: o.nu });
+    }
+    return Object.assign(FAM.speelNa(zaad, [], marge), { teSnel: true });
+  }
+  const uit = FAM.speelNa(zaad, tikken, marge);
+  const reacties = rs.map((r, i) => (typeof tikken[i] === 'number' ? tikken[i] - r.signaal : null)).filter(x => x != null && x >= 120);
+  if (uit.gewonnen >= 4 && reacties.length >= 4 && reacties.every(x => x < SLAG_SNEL_MS)) {
+    await signalen.schrijf(o.c, { accountId: o.accountId, soort: 'reactie', detail: `${wat}: ${uit.gewonnen} rondes, reacties ${reacties.join(', ')} ms`,
+      getallen: { wat, reacties }, nu: o.nu });
+  }
+  return uit;
+}
+
 async function slagEind(o, b) {
+  const tikken = tikkenVan(b);
   const p = FAM.periode(o.nu);
   const r = await rijen(o.c, `SELECT periode, nr, familie_id, zaad, marge, start_op FROM fam_slag
     WHERE account_id = ? AND status = 'loopt' ORDER BY start_op DESC LIMIT 1 FOR UPDATE`, [o.accountId]);
   if (!r.length) throw new SpelFout(409, 'geen_slag', 'Je bent niet met een slag bezig.');
   const s = r[0];
   const telt = ms(s.start_op) + F.SLAG_DUUR_MS >= o.nu && Number(s.periode) === p.nr;
-  const uit = telt ? FAM.speelNa(Number(s.zaad), b.tikken, Number(s.marge)) : { gewonnen: 0, uitslag: 'verlies', punten: 0 };
+  const uit = telt ? await naspelen(o, Number(s.zaad), tikken, Number(s.marge), ms(s.start_op), 'slag') : { gewonnen: 0, uitslag: 'verlies', punten: 0 };
   await rijen(o.c, `UPDATE fam_slag SET status = ?, gewonnen = ?, punten = ?, eind_op = ? WHERE account_id = ? AND periode = ? AND nr = ?`,
     [telt ? 'klaar' : 'verlopen', uit.gewonnen, uit.punten, new Date(o.nu), o.accountId, s.periode, s.nr]);
   const eer = telt ? F.EER_SLAG[uit.uitslag] : 0;
@@ -286,6 +326,7 @@ async function duelStart(o) {
 }
 
 async function duelEind(o, b) {
+  const tikken = tikkenVan(b);
   const r = await rijen(o.c, `SELECT dag, familie_id, zaad, marge, tegen_account, ghost, start_op FROM fam_duel
     WHERE account_id = ? AND status = 'loopt' ORDER BY start_op DESC LIMIT 1 FOR UPDATE`, [o.accountId]);
   if (!r.length) throw new SpelFout(409, 'geen_duel', 'Je bent niet met een duel bezig.');
@@ -293,8 +334,11 @@ async function duelEind(o, b) {
   const zet = (status, g) => rijen(o.c, 'UPDATE fam_duel SET status = ?, gewonnen = ?, eind_op = ? WHERE account_id = ? AND dag = ?',
     [status, g, new Date(o.nu), o.accountId, d.dag]);
   if (ms(d.start_op) + F.SLAG_DUUR_MS < o.nu) { await zet('verlopen', 0); return { duel: { uitslag: 'verlopen' } }; }
-  const uit = FAM.speelNa(Number(d.zaad), b.tikken, Number(d.marge));
-  if (uit.gewonnen <= Number(d.ghost)) { await zet('verloren', uit.gewonnen); return { duel: { uitslag: 'verloren', gewonnen: uit.gewonnen, teVerslaan: Number(d.ghost) } }; }
+  const uit = await naspelen(o, Number(d.zaad), tikken, Number(d.marge), ms(d.start_op), 'duel');
+  if (uit.gewonnen <= Number(d.ghost)) {
+    await zet('verloren', uit.gewonnen);
+    return { duel: { uitslag: 'verloren', gewonnen: uit.gewonnen, teVerslaan: Number(d.ghost), teSnel: !!uit.teSnel } };
+  }
   // gewonnen: de stoel alleen als hij nog van dezelfde is als bij het begin, je nog lid bent en hij niet beschermd is
   const lid = await lidVan(o.c, o.accountId, true);
   const st = await stoelVan(o.c, d.familie_id, 'baas', true);
@@ -345,6 +389,8 @@ async function overzicht(q, id, nu) {
         tegen: FAM.tegen(families, lid.familie),
         slagen: sl.map(x => ({ nr: Number(x.nr), status: x.status, gewonnen: x.gewonnen == null ? null : Number(x.gewonnen), punten: Number(x.punten) })),
         slagenOver: Math.max(0, F.SLAGEN - sl.length),
+        // een slag die nog loopt (verversen midden in het spel): de pagina rondt hem af als verloren
+        slagLoopt: sl.some(x => x.status === 'loopt' && ms(x.start_op) + F.SLAG_DUUR_MS > nu),
         duelVandaag: duel.length ? duel[0].status : null
       };
     }

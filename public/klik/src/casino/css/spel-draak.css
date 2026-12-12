@@ -1,8 +1,0 @@
-/* Gouden Draak (M4-S, ontwerp 07 v2 §2.3): een tempel bij nacht. Laag spellen. De tempel is een svg-achtergrond (spel-draak.js). */
-@layer spellen{
-/* beeld: rode lak en goud */
-.slot--dr{--slot-licht:#F6D27A;--slot-vlak:rgb(30 6 12 / .8);--slot-rand:rgb(242 193 78 / .45);background-color:#1A0610}
-.slot--dr .slot__doek{box-shadow:0 0 0 2px #2A0408,8px 10px 0 rgb(0 0 0 / .4),14px 17px 0 rgb(0 0 0 / .16)}
-.slot--dr .slot__hud{background:linear-gradient(90deg,rgb(110 15 24 / .97),rgb(40 6 12 / .97));box-shadow:inset 0 0 0 1px #F2C14E}
-.slot--dr .slot__banner--bonus{background:linear-gradient(180deg,rgb(126 22 33 / .96),rgb(40 6 12 / .96))}
-}

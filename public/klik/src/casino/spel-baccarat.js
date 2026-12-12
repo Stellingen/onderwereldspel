@@ -90,7 +90,7 @@
       const lijst = K.ladder(g.min, g.max).filter(c => /^(1|2|5|25)0*$/.test(String(c / 100)) || c === g.min);
       fiches = lijst.slice(0, 6);
       if (!fiches.includes(fiche)) fiche = fiches.includes(vk.fiche) ? vk.fiche : fiches[0];
-      el.fiches.innerHTML = fiches.map(c => `<button type="button" role="radio" class="bc__fk" data-fiche="${c}" aria-checked="${c === fiche}" tabindex="${c === fiche ? 0 : -1}">${K.fiche(c)}<span class="vh"> euro</span></button>`).join('');
+      OW.morph(el.fiches, fiches.map(c => `<button type="button" role="radio" class="bc__fk" data-fiche="${c}" aria-checked="${c === fiche}" tabindex="${c === fiche ? 0 : -1}">${K.fiche(c)}<span class="vh"> euro</span></button>`).join(''));
     }
     function kiesFiche(c) {
       if (!fiches.includes(c)) return;
@@ -102,7 +102,7 @@
     function tekenInzet() {
       for (const v of ['speler', 'bank', 'gelijk']) {
         const l = q(`[data-ligt="${v}"]`);
-        l.innerHTML = inzetten[v] ? K.fiche(inzetten[v]) : '';
+        OW.morph(l, inzetten[v] ? K.fiche(inzetten[v]) : '');
         q(`[data-vak="${v}"]`).setAttribute('aria-label', VAKKEN.find(x => x[0] === v)[1] + ', betaalt ' + VAKKEN.find(x => x[0] === v)[2] + (inzetten[v] ? ', ' + geld(inzetten[v]) + ' ingezet' : ''));
       }
       el.totaal.textContent = som() ? geld(som()) : '';
@@ -154,7 +154,7 @@
     // ---------------------------------------------------------------- tafel
     let beeld = { speler: [], bank: [] };
     function tekenWeg() {
-      el.weg.innerHTML = weg.map((x, i) => `<li class="bc__w bc__w--${x}${i === 0 ? ' is-nu' : ''}" aria-label="${x === 'S' ? 'speler' : x === 'B' ? 'bank' : 'gelijk'}">${x}</li>`).join('');
+      OW.morph(el.weg, weg.map((x, i) => `<li class="bc__w bc__w--${x}${i === 0 ? ' is-nu' : ''}" aria-label="${x === 'S' ? 'speler' : x === 'B' ? 'bank' : 'gelijk'}">${x}</li>`).join(''));
     }
     function wisUitslag() {
       if (fase !== 'uitslag') return;

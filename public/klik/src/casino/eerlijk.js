@@ -228,8 +228,9 @@
     reken,
     ga(id) { try { w.sessionStorage.setItem(VRAAG, id); } catch (e) { /* uit */ } OW.ga('/game/casino/eerlijk'); }
   };
-  document.addEventListener('click', e => {
+  // via de centrale klikafhandeling (kern/actie.js OW.klik), vóór de link naar /game/casino/eerlijk
+  OW.klik(e => {
     const a = e.target.closest && e.target.closest('[data-controleer]');
     if (a) { try { w.sessionStorage.setItem(VRAAG, a.getAttribute('data-controleer')); } catch (x) { /* uit */ } }
-  }, true);
+  });
 })(globalThis);

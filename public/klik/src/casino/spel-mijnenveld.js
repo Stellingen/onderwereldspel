@@ -389,7 +389,7 @@
         const x = kk ? ronde.zicht.x : 100;
         const volg = ronde.zicht.volgende;
         const veilig = Math.round((VAKKEN - m - kk) / (VAKKEN - kk) * 100);
-        el.regel.innerHTML = '';
+        el.regel.replaceChildren();
         el.regel.append(spanM('mv__nu', maal(x)), document.createTextNode(volg ? ` · volgende ${maal(volg)} · ${veilig}% veilig` : ' · alles open'));
       } else if (fase === 'klaar' && ronde) {
         const z = ronde.zicht || {};
@@ -452,6 +452,7 @@
 
     // ---------------------------------------------------------------- verzoeken
     function neem(r) {
+      if (typeof schil.neem === 'function') { schil.neem(r); return; }
       const s = C.schil.saldo;
       if (r && r.tegoed) { s.wit = r.tegoed.wit; s.zwart = r.tegoed.zwart; s.bekend = true; }
       if (r && typeof r.nog_te_zien === 'number') s.nts = r.nog_te_zien;

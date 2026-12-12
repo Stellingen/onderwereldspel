@@ -26,7 +26,7 @@
   const REGEL = 'Spelgeld · 18+ · Je kunt hier geen echt geld inzetten, winnen of opnemen.';
   const HULP = 'Merk je dat spelen je meer kost dan plezier oplevert, ook met spelgeld? Praten over gokken kan op openovergokken.nl.';
   const MIN = 60000, UUR = 60 * MIN, DAG = 24 * UUR;
-  const nu = () => (OW.nu ? OW.nu() : Date.now());
+  const nu = () => OW.nu();
   const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'gewoon' }, o || {}));
   const mag = () => (C.mag ? C.mag() : !(OW.opstart && OW.opstart.ik && OW.opstart.ik.casino === false));
 
@@ -433,7 +433,7 @@
     elke() { const g = C.speler && C.speler.grenzen && C.speler.grenzen.nu; return (g && [15, 30, 60].includes(g.herinnering) ? g.herinnering : 60) * MIN; },
     // sessie bijhouden: binnenkomen, weggaan, terugkomen na een gat
     tik() {
-      const t = Date.now();
+      const t = OW.nu();
       let s = herinnering.lees();
       const op = herinnering.opCasino();
       if (!s || (s.weg && t - s.weg > GAT)) {
@@ -450,7 +450,7 @@
       const s = herinnering.lees();
       if (!s || s.weg || !herinnering.opCasino()) return;
       const eerst = Math.min(s.volgende, s.twee ? Infinity : s.begin + 2 * UUR);
-      herinnering.timer = setTimeout(herinnering.wek, Math.max(1000, Math.min(eerst - Date.now(), 2147483000)));
+      herinnering.timer = setTimeout(herinnering.wek, Math.max(1000, Math.min(eerst - OW.nu(), 2147483000)));
     },
     wek() {
       herinnering.timer = null;
@@ -458,7 +458,7 @@
       if (!s || s.weg || !herinnering.opCasino()) return;
       const schil = C.schil && C.schil.huidig && C.schil.huidig();
       if (document.hidden || OW.venster.open || (schil && schil.bezig)) { herinnering.timer = setTimeout(herinnering.wek, 5000); return; }
-      const t = Date.now();
+      const t = OW.nu();
       const isTwee = !s.twee && t >= s.begin + 2 * UUR;
       if (!isTwee && t < s.volgende) { herinnering.plan(); return; }
       if (isTwee) s.twee = true;

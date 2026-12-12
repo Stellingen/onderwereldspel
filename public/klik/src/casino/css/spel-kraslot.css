@@ -1,20 +1,14 @@
-/* Krasloten (M4-S, ontwerp 07 v2 §2.6). Laag spellen.
-   Een kiosk bij nacht: luifel, warm licht, en op de toonbank één lot met kop, het krasvlak van 300 px (computer 360 px,
-   vakjes van ±92 px) en de prijzen. Balk: prijs van het lot en Koop een lot; tijdens het krassen Alles open.
-   Alleen transform en opacity bewegen. */
+/* Krasloten (M4-S, ontwerp 07 v2 §2.6). Laag spellen. */
 @layer spellen{
 .ks{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-3);padding:var(--s-5) var(--s-4) var(--s-4);
   background:
     radial-gradient(70% 45% at 50% 42%,rgb(255 196 110 / .2),transparent 70%),
     linear-gradient(180deg,#1A1016 0%,#120B10 55%,#2A1A12 55.2%,#1C110B 100%);
   overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none}
-/* luifel met strepen boven de kiosk */
 .ks__kiosk{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .ks__luifel{position:absolute;inset:0 0 auto;block-size:34px;
   background:repeating-linear-gradient(90deg,#9A1E28 0 28px,#E8DCC0 28px 56px);
   box-shadow:0 4px 0 rgb(0 0 0 / .35);clip-path:polygon(0 0,100% 0,100% 70%,97% 100%,94% 70%,91% 100%,88% 70%,85% 100%,82% 70%,79% 100%,76% 70%,73% 100%,70% 70%,67% 100%,64% 70%,61% 100%,58% 70%,55% 100%,52% 70%,49% 100%,46% 70%,43% 100%,40% 70%,37% 100%,34% 70%,31% 100%,28% 70%,25% 100%,22% 70%,19% 100%,16% 70%,13% 100%,10% 70%,7% 100%,4% 70%,1% 100%,0 70%)}
-
-/* het lot */
 .ks__lot{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 14px 12px;border-radius:14px;
   background:linear-gradient(160deg,#2E1A3E 0%,#1A0F26 60%,#120A1C 100%);
   box-shadow:0 0 0 2px #C99434,0 0 0 5px #2A170C,10px 12px 0 5px rgb(0 0 0 / .4);transform:rotate(-.6deg)}
@@ -43,21 +37,12 @@
 .ks__gratis{min-block-size:44px;padding:0 16px;border-radius:var(--r-rond);border:1px solid #E9B949;background:rgb(233 185 73 / .14);color:#F6D27A;font-weight:var(--g-half)}
 .ks__gratis[hidden]{display:none}
 .ks__gratis.is-druk{transform:scale(.97)}
-
 .ks-balk{display:flex;align-items:center;gap:var(--s-2);inline-size:100%}
-.ks-balk__inzet{flex:none;display:flex;align-items:center;padding:2px;border-radius:var(--r-l);background:rgb(0 0 0 / .35);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1)}
-.ks-balk__inzet[hidden]{display:none}
-.ks-balk__stap{display:grid;place-items:center;inline-size:44px;block-size:52px;border:0;border-radius:var(--r-m);background:transparent;color:#F4EFE3;font-size:var(--t-xl);font-weight:var(--g-kop)}
-.ks-balk__stap:disabled{opacity:.3}
-.ks-balk__stap:focus-visible{outline:2px solid #F6D27A;outline-offset:-2px}
-.ks-balk__bedrag{display:grid;justify-items:center;min-inline-size:60px;margin:0;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
-.ks-balk__bedrag b{font-size:var(--t-m);color:#F4EFE3}
 .ks-balk__hoofd{flex:1 1 0;min-inline-size:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-block-size:56px;line-height:1.1}
 .ks-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);white-space:nowrap}
 .ks-balk__geld{font-size:var(--t-s);font-weight:var(--g-half)}
 .ks-balk__geld:empty{display:none}
 .ks-balk__hoofd.is-druk{transform:translateY(2px)}
-
 @media (min-width:1024px){
   .ks{padding-block:var(--s-8,48px)}
   .ks__lot{padding:18px 20px 16px}

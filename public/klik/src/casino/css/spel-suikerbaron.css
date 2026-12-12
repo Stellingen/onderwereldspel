@@ -1,8 +1,0 @@
-/* Suikerbaron (M4-S, ontwerp 07 v2 §2.1): een snoepfabriek. Laag spellen. De fabriek is een svg-achtergrond (spel-suikerbaron.js). */
-@layer spellen{
-/* beeld: roze lak, pastel en goud */
-.slot--sb{--slot-licht:#FFD27A;--slot-vlak:rgb(42 10 40 / .8);--slot-rand:rgb(255 143 192 / .45);background-color:#2A0E30}
-.slot--sb .slot__doek{box-shadow:0 0 0 2px #3A0A26,8px 10px 0 rgb(0 0 0 / .38),14px 17px 0 rgb(0 0 0 / .15)}
-.slot--sb .slot__hud{background:linear-gradient(90deg,rgb(150 40 110 / .97),rgb(50 12 46 / .97));box-shadow:inset 0 0 0 1px #FF8FC0}
-.slot--sb .slot__banner--bonus{background:linear-gradient(180deg,rgb(160 40 120 / .96),rgb(50 12 46 / .96));box-shadow:0 0 0 2px #FF8FC0,0 0 0 5px rgb(0 0 0 / .5),7px 9px 0 5px rgb(0 0 0 / .3)}
-}

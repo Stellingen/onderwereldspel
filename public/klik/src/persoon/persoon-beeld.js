@@ -141,7 +141,7 @@
         const tx = d.transaction(DB_WINKEL, 'readwrite'), st = tx.objectStore(DB_WINKEL);
         const v = await verzoek(st.get(sl));
         if (!v || v.v !== versie()) return null;
-        v.t = Date.now(); st.put(v);          // laatst gebruikt
+        v.t = wortel.OW.nu(); st.put(v);          // laatst gebruikt
         return { blob: v.blob, meta: v.meta || null };
       } catch (e) { return null; }
     },
@@ -151,7 +151,7 @@
         const blob = bron instanceof Blob ? bron : await naarPng(bron);
         if (!blob) return false;
         const tx = d.transaction(DB_WINKEL, 'readwrite');
-        tx.objectStore(DB_WINKEL).put({ sl, v: versie(), blob, meta: meta || null, t: Date.now() });
+        tx.objectStore(DB_WINKEL).put({ sl, v: versie(), blob, meta: meta || null, t: wortel.OW.nu() });
         await new Promise((ok) => { tx.oncomplete = ok; tx.onerror = ok; tx.onabort = ok; });
         stats.naarSchijf++;
         if (!opgeschoond) schijf.opschonen();

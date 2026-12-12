@@ -8,7 +8,7 @@
  *         binnen de reactietijd (+ coyote). Precies: binnen st.reactie.precies. Laat: je kwam er na de doorkomst. Fout: je
  *         stond op een andere strook, of je slingerde (meer dan MAX_WISSELS keer sturen na het teken). Tijd: niet gestuurd.
  *   blok  een vrachtwagen steekt over op het kruispunt voor je: rem (↓, S, spatie, tik in het midden; vasthouden mag).
- *         De eerste actie na het teken telt: remmen op tijd is raak, eerst sturen is fout (je ramt hem).
+ *         Remmen op tijd is raak; sturen na het teken is fout (je ramt hem), ook als je eerst remde.
  * Rammen loont nooit: slingeren is fout, en remmen helpt alleen bij een vrachtwagen (hooguit een derde van de rondes).
  *
  * Getallen uit de tabel: Plankgas heeft (nog) geen eigen rij en leent de stand van `route` (reactie, drie banen, extra
@@ -56,7 +56,7 @@
     }
 
     var baan = 1, ronde = 0, begin = pauze, teken = begin + rooster[0].wacht, oordeel = teken + Lmax + coyote + VERWERK;
-    var vrij = null, vanBaan = null, aankomst = null, nWissels = 0, eerste = null;
+    var vrij = null, vanBaan = null, aankomst = null, nWissels = 0, eerste = null;      // bij een vrachtwagen telt elke stuurbeweging
     var treffers = 0, precies = 0, fouten = 0, tijd = 0, klaar = false;
     var uitslagen = [];
     var laatste = null;
@@ -98,7 +98,7 @@
         } else soort = nWissels > 0 ? 'fout' : 'tijd';
       } else {
         if (!eerste) soort = 'tijd';
-        else if (eerste.actie !== 'rem') soort = 'fout';
+        else if (eerste.actie !== 'rem' || nWissels > 0) soort = 'fout';
         else {
           rt = eerste.t - teken; L = venster(eerste.bron); bron = eerste.bron;
           soort = rt <= L + coyote + 1e-9 ? (rt <= st.reactie.precies + 1e-9 ? 'precies' : 'raak') : 'laat';

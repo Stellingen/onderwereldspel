@@ -10,7 +10,7 @@
 // zegt dat in de uitvoer. Alles wat hapert, staat in de uitvoer als "# HAPERT:"; de bevindingen staan in
 // docs/revamp/bouw/speeltest-eerste-uur.md, de schermbeelden in docs/revamp/bouw/beeld/eerste-uur-*.png.
 //
-// Deze test start een EIGEN server (poort 3433, eigen database ow_uur_...) met OW_TEST_KLOK=1: de nep-klok van de server
+// Laag `stromen` (alleen npm run test:alles; duurt ±12 minuten). Deze test start een EIGEN server (poort 3433, eigen database ow_uur_...) met OW_TEST_KLOK=1: de nep-klok van de server
 // (server/routes/test.js) mag de gedeelde testserver op 3199 niet raken.
 const test = require('node:test');
 const assert = require('node:assert/strict');

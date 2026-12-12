@@ -149,9 +149,8 @@
   function kiesVeld(n, extra) { var k = { codes: 'cijfers', n: n, tik: 'veld' }; if (extra) k.extra = extra; return { kies: k }; }
   var S_TIMING = { treffer: 0.5, precies: 0.5, snel: 0, fout: 0 };
   var S_REACTIE = { treffer: 0.6, precies: 0.4, snel: 0, fout: 0 };
-  // drie bewegingen of banen: gokcorrectie 1 / (3 − 1); treffer 0,65 en precies 0,35 (zoals lookout) houdt de gewone speler
-  // op rang 18 en 19 in de band nu een verkeerde baan meetelt (M2-25; was 0,6 en 0,4 zonder gokcorrectie)
-  var S_REACTIE3 = { treffer: 0.65, precies: 0.35, snel: 0, fout: 0.5 };
+  // drie bewegingen of banen: gokcorrectie 1 / (3 − 1) (M2-25; was 0 zonder gokcorrectie)
+  var S_REACTIE3 = { treffer: 0.6, precies: 0.4, snel: 0, fout: 0.5 };
   var BANEN3 = {
     links: { codes: ['ArrowLeft', 'KeyA'] }, rechts: { codes: ['ArrowRight', 'KeyD'] }, baan: { tik: 'veld' }
   };
@@ -566,7 +565,7 @@
         duur += st.pauze + tussen(r, st.wacht);
         if (r() < vals) { F++; continue; }                       // te vroeg gegokt
         var rt = rm.mu + (S.extra || 0) + rm.sd * normaal(r);
-        if (rt > L) { duur += L / 1000; continue; }               // te laat
+        if (rt > L + (st.coyote || 0)) { duur += L / 1000; continue; }   // te laat (coyote telt mee, zoals in route.js)
         duur += rt / 1000;
         if (r() < foutKans) { F++; continue; }                   // verkeerde plek of baan
         T++; if (rt <= st.reactie.precies) Pr++;

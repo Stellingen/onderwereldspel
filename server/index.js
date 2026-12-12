@@ -79,7 +79,9 @@ function start(env = process.env) {
   const luister = () => server.listen(cfg.poort, cfg.host, () => {
     log.info('server luistert', { poort: cfg.poort, test: cfg.test, dev: cfg.dev, productie: cfg.productie });
   });
-  Promise.resolve(db ? verbind() : null).catch(() => {}).then(luister);
+  // In de testmodus draaien geen migraties bij het opstarten (het harnas migreert vooraf): daar meteen luisteren en verbinden,
+  // zoals voorheen, zodat een eigen testserver binnen de tijd van een testbestand klaar is.
+  if (cfg.test) { luister(); if (db) verbind(); } else Promise.resolve(db ? verbind() : null).catch(() => {}).then(luister);
   server.on('error', e => { log.fout('server kan niet luisteren', { code: e.code, poort: cfg.poort }); process.exit(1); });
 
   function stop(signaal) {
