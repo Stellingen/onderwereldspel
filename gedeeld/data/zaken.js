@@ -3,8 +3,8 @@
  * De 18 zaken in 6 rijen (ontwerp 01 §9.8, FEITEN §4 en §9).
  *
  * - Prijs niveau 1 = 2 × I(rang van de rij) × (1 / 1,25 / 1,5) voor de drie zaken van een rij.
- * - Netto per dag op niveau 1 = prijs / terugverdientijd; de terugverdientijd loopt van 8 dagen (rij 1) in gelijke
- *   stappen van 1,6 dag naar 16 dagen (rij 6). Netto is al na personeel, onderhoud en 20% bronheffing; omzet = netto / 0,6.
+ * - Netto per dag op niveau 1 = prijs / terugverdientijd; de terugverdientijd loopt van 16 dagen (rij 1) in gelijke
+ *   stappen van 3,2 dagen naar 32 dagen (rij 6) (M2-25, balanspoort; was 8 tot 16). Netto is al na personeel, onderhoud en 20% bronheffing; omzet = netto / 0,6.
  * - Verbouwen: naar niveau 2 kost 1,5 × prijs voor 1,5 × netto, naar niveau 3 kost 3 × prijs voor 2 × netto (van niveau 1).
  * - Elke zaak één keer per speler, hooguit 9 zaken voor iedereen. Verkopen: 60% van alles wat erin zit, naar de bank.
  * - Witwascapaciteit per zaak per dag = 1,5 × netto (route 1, server/routes/witwas.js).

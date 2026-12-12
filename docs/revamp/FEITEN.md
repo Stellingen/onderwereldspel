@@ -50,25 +50,25 @@ Bron: 01 §3, b01 §18.2.
 | 1 | Straatschoffie | 190 | 20 min | 20 min | 20 min | training, kliniek, kluis thuis, proefrit Pixelstad |
 | 2 | Loopjongen | 330 | 60 min | 35 min | 35 min | eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+) |
 | 3 | Sjacheraar | 1.000 | 1e avond | 1e avond | 1e avond | auto stelen, crypto, deposito's, proefweek High roller |
-| 4 | Dief | 4.700 | dag 3 | dag 2 | dag 2 | woekeraar, auto met papieren |
-| 5 | Inbreker | 6.500 | dag 4 | dag 3 | dag 2 | zaken rij 2, aandelen |
-| 6 | Boef | 9.000 | dag 5 | dag 4 | dag 3 | vastgoed |
-| 7 | Ritselaar | 12.500 | dag 7 | dag 5 | dag 5 | reizen naar Kluiszaal en Landhuis |
-| 8 | Gangster | 17.000 | dag 9 | dag 7 | dag 6 | zaken rij 3, invloedklussen |
-| 9 | Handhaver | 23.500 | dag 12 | dag 9 | dag 8 | straatdealers |
-| 10 | Soldaat | 32.500 | dag 15 | dag 12 | dag 10 | huurmoorden: tab Huurmoord verschijnt en de contracten gaan open |
-| 11 | Luitenant | 45.000 | dag 19 | dag 15 | dag 13 | zaken rij 4, lening bij de bank |
-| 12 | Huurmoordenaar | 62.000 | dag 24 | dag 20 | dag 17 | |
-| 13 | Kapitein | 85.500 | dag 29 | dag 24 | dag 20 | Kluiszaal-klus |
-| 14 | Capo | 118.000 | dag 35 | dag 29 | dag 24 | zaken rij 5, Landhuis-klus |
-| 15 | Rechterhand | 162.000 | dag 42 | dag 34 | dag 29 | Onderbaas-stoel |
-| 16 | Onderbaas | 224.000 | dag 50 | dag 41 | dag 35 | vrijhavenkluis |
-| 17 | Schaduwbaas | 309.000 | dag 60 | dag 49 | dag 42 | zaken rij 6 |
-| 18 | Consigliere | 427.000 | dag 71 | dag 58 | dag 50 | |
-| 19 | Peetvader | 589.000 | dag 85 | dag 70 | dag 59 | stappen tot 790.000 XP, daarna een ster per 60.000 XP |
+| 4 | Dief | 5.000 | dag 3 | dag 2 | dag 2 | woekeraar, auto met papieren |
+| 5 | Inbreker | 7.000 | dag 4 | dag 3 | dag 2 | zaken rij 2, aandelen |
+| 6 | Boef | 9.500 | dag 5 | dag 4 | dag 3 | vastgoed |
+| 7 | Ritselaar | 13.500 | dag 7 | dag 5 | dag 5 | reizen naar Kluiszaal en Landhuis |
+| 8 | Gangster | 18.000 | dag 9 | dag 7 | dag 6 | zaken rij 3, invloedklussen |
+| 9 | Handhaver | 25.000 | dag 12 | dag 9 | dag 8 | straatdealers |
+| 10 | Soldaat | 35.000 | dag 15 | dag 12 | dag 10 | huurmoorden: tab Huurmoord verschijnt en de contracten gaan open |
+| 11 | Luitenant | 48.000 | dag 19 | dag 15 | dag 13 | zaken rij 4, lening bij de bank |
+| 12 | Huurmoordenaar | 66.500 | dag 24 | dag 20 | dag 17 | |
+| 13 | Kapitein | 91.500 | dag 29 | dag 24 | dag 20 | Kluiszaal-klus |
+| 14 | Capo | 126.500 | dag 35 | dag 29 | dag 24 | zaken rij 5, Landhuis-klus |
+| 15 | Rechterhand | 173.500 | dag 42 | dag 34 | dag 29 | Onderbaas-stoel |
+| 16 | Onderbaas | 239.500 | dag 50 | dag 41 | dag 35 | vrijhavenkluis |
+| 17 | Schaduwbaas | 330.500 | dag 60 | dag 49 | dag 42 | zaken rij 6 |
+| 18 | Consigliere | 457.000 | dag 71 | dag 58 | dag 50 | |
+| 19 | Peetvader | 630.000 | dag 85 | dag 70 | dag 59 | stappen tot 845.000 XP, daarna een ster per 60.000 XP |
 
-- Stap k van rang r begint op `xp[r] + (k−1)/5 × (xp[r+1] − xp[r])`; Peetvader stap 1 tot 5: 589k / 629k / 670k / 710k / 750k.
-- Buitbonus `+2%` per stap boven de rang van de klus, hooguit +40% (01 §3).
+- Stap k van rang r begint op `xp[r] + (k−1)/5 × (xp[r+1] − xp[r])`; Peetvader stap 1 tot 5: 630k / 673k / 716k / 759k / 802k (XP-tabel × 1,07 vanaf Dief sinds M2-25, §13).
+- Buitbonus `+2%` per stap boven de rang van de klus, hooguit +40% (01 §3); sinds M2-25 telt hij op met vakmanschap, kleding, familie en achtergrond onder één plafond `BONUS_MAX` (kans.js, §13).
 - XP zonder energie telt volledig tot `0,4 × 1.000 × X(r)` per dag, daarboven voor 25%; nooit XP voor kopen (01 §3).
 - Sterren na Peetvader: 1 tot 10 elk +0,5% buit binnen het buitplafond ×2,0 (01 §3).
 - In de code: `gedeeld/regels/rangen.js`.
@@ -176,7 +176,7 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 | Kosten handel | 0,5% (aandelen, obligatie), 1% (crypto) | 01 §9.4 |
 | Afwijking koers bij handelen | 2% van `prijs_gezien`, anders 409 | 02 §6.4, D36 |
 | Rendementsladder (per dag) | sparen 0,10 < deposito 0,20-0,35 < obligatie 0,25 < aandelen 0,30-0,60 en vastgoed ±0,55 < zaken 6-12% < leenrente 0,70 | 01 §9 |
-| Zaken | 18 in 6 rijen, **max 9 voor iedereen**; prijs `2 × I(rang van de rij) × (1 / 1,25 / 1,5)`; terugverdienen 8 tot 16 dagen | 01 §9.8 |
+| Zaken | 18 in 6 rijen, **max 9 voor iedereen**; prijs `2 × I(rang van de rij) × (1 / 1,25 / 1,5)`; terugverdienen 16 tot 32 dagen (was 8 tot 16); niveau 2 en 3 kosten 2 en 4 × de prijs voor 1,25 en 1,5 × het netto (was 1,5 en 3 voor 1,5 en 2; M2-25, §13) | 01 §9.8 |
 | Panden | **max 5 voor iedereen**; 4% overdracht, 1% notaris, 72 uur houden | 01 §9.9 |
 | Vermogensbelasting | 0,3% per dag tussen 30 × I(r) en 150 × I(r), 0,6% daarboven | 01 §9.10 |
 | Kluis thuis | niveau 1-5: € 10.000 / 100.000 / 1 mln / 10 mln / 50 mln | 01 §8 |
@@ -686,3 +686,20 @@ Bijgesteld in M2-25 (oud → nieuw, waarom):
   ontsnap, verhoor, oefen, opdracht en slag (`gebruik`, `rangen`); bajeswerk op rang 0; de wasserij `score.fout` 3 (blind
   gokken 0,13 → 0,02; besluit groepseigenaar).
 - `gedeeld/data/families.js` reactie van de tegenpartij in de slag 200-380 → 300-500 ms (besluit groepseigenaar 12 dec).
+
+Tweede ronde (besluiten groepseigenaar 12 dec):
+- `gedeeld/regels/kans.js`: alle buitbonussen (stap, vakmanschap, kleding, familie, achtergrond) tellen op onder één plafond
+  `BONUS_MAX` = 0,005 (was: elk apart, vermenigvuldigd, samen tot ×2,0). Doel: klussen leveren de gewone speler gemiddeld
+  hooguit 1,10 × W per energiepunt (`gedeeld/balans.js` `KLUS_W_MAX`). Gemeten zonder bonus al 1,08 tot 1,10: de bot kiest
+  de klussoort met de hoogste buit per energie (smokkel 1,25, invloed 1,2). Daarom blijft er maar 0,5% ruimte. Wie de
+  bonussen ruimte wil geven, moet de soortfactoren van FEITEN §5.1 omlaag (voorstel, niet gedaan). De achtergrond telt via
+  `achtergrondBuit` (−0,04..0,04) mee; `server/routes/klus.js` moet die aan K.buit geven in plaats van zelf te vermenigvuldigen.
+- `gedeeld/data/zaken.js`: terugverdienen 8-16 → 16-32 dagen, verbouwen niveau 2 en 3 1,5 en 3 → 2 en 4 × de prijs,
+  netto niveau 2 en 3 1,5 en 2 → 1,25 en 1,5 × niveau 1. Zaken staan nu niet meer voor dag 70 vol (laat 2 tot 4% van het inkomen).
+- `gedeeld/regels/rangen.js`: XP-tabel vanaf Dief × 1,07 (Peetvader 589.000 → 630.000, stap 5 vol 790.000 → 845.000), met de
+  opdracht-XP binnen de daggrens: gewone gratis speler Peetvader dag 84,5 (band 82 tot 88). De kernspeler zonder bijbronnen
+  (M1-04) haalt dag 90,5; zijn band in `scripts/sim/balans.js` is 80 tot 95.
+- `server/routes/winkel.js`: terugbrengen binnen 15 minuten betaalt in de geldsoort waarmee betaald is (zwart blijft zwart).
+- `gedeeld/mg/tabel.js`: follow `fout` 0,25 → 0,5, wisselDuur Beginner 0,46 → 0,50, `vlot` 1,1 → 0,9; check 3 rondes op elke
+  rang (beginner rang 16-18 onder 18 s); saw `slagVariatie` [0,8, 1,2] (de logica moet de slag per slag laten variëren).
+- Vermogensbelasting: ongewijzigd, volgt 01 §9.10.

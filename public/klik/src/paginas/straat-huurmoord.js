@@ -6,7 +6,10 @@
  * POST /einde met de uitslag van het spel → Nasleep in een kaart. Daarna soms de wraak: een rode balk met afteller en
  * POST /wraak {keuze: 'reageren' | 'weigeren'}.
  * De browser stuurt nooit een speler, account of naam als doelwit mee: alleen het id van een contract uit de lijst.
- * Een contract waarvan het spel er nog niet is (MG.def leeg), kun je niet aannemen: dat zegt de rij en het blad.
+ * Toeslaan speelt altijd het spel `opdracht` (c.uitvoeren van de server, M2-MG groep 5); een contract gaat open als dat spel
+ * er is. Overslaan of Stoppen in het spel gaat naar POST /api/huurmoord/stop {ticket, keuze} (vaste uitkomst); zolang die
+ * route er niet is, stuurt de pagina na de kortste speeltijd een einde zonder treffers (niets gespeeld). Staat de opdracht
+ * na verversen op 'bezig', dan is er een knop Uitslag ophalen die hetzelfde doet.
  * Sfeerbeeld en lidtabel uit OW.straatWerk (paginas/straat-werk.js). Teksten: teksten/huurmoord.js.
  */
 (function (w) {
@@ -30,6 +33,8 @@
   const doelwit = id => TX().doelwitten[id] || { naam: id, zin: '' };
   const doelIco = id => DOEL_ICO[(parseInt(String(id).slice(1), 10) - 1) % DOEL_ICO.length] || 'vizier';
   const heeftSpel = spel => !!(w.MG && typeof w.MG.def === 'function' && w.MG.def(spel));
+  // het spel dat je speelt bij toeslaan (de server zegt welk: c.uitvoeren, nu altijd 'opdracht')
+  const uitvoer = c => (c && c.uitvoeren) || 'opdracht';
   const spelBekend = () => st.mg === 'ja';
 
   // ---------------------------------------------------------------- de bundel mg (minigames) in de achtergrond laden
@@ -53,7 +58,7 @@
   function reden(c, i) {
     const t = TX();
     if (i.rang < Math.max(c.rang, VANAF)) return { code: 'rang', tekst: t.blad.rang(SW().rangNaam(Math.max(c.rang, VANAF)), SW().punten(SW().xpTot(Math.max(c.rang, VANAF)))) };
-    if (spelBekend() && !heeftSpel(c.spel)) return { code: 'spel', tekst: t.blad.geenSpel };
+    if (spelBekend() && !heeftSpel(uitvoer(c))) return { code: 'spel', tekst: t.blad.geenSpel };
     if (st.d.opdracht) return { code: 'bezig', tekst: t.blad.ander };
     if (i.cel) return { code: 'cel', tekst: t.cel + ' ' + OW.tijd.duur(i.cel - OW.nu()) + '.', tot: i.cel, voor: t.cel };
     if (i.zh) return { code: 'zh', tekst: t.ziekenhuis + ' ' + OW.tijd.duur(i.zh - OW.nu()) + '.', tot: i.zh, voor: t.ziekenhuis };
@@ -90,7 +95,7 @@
     const d = st.d, i = SW().toestand();
     if (!d) return ['laad', !!st.fout];
     const o = d.opdracht;
-    return [o ? o.id + o.status + o.klaar : '', o ? o.klaar <= OW.nu() : false, st.n, st.mg, i.energie, !!i.cel, !!i.zh, d.nieuwTot || 0, i.rang];
+    return [o ? o.id + o.status + o.klaar : '', o ? o.klaar <= OW.nu() : false, st.n, st.mg, i.energie, !!i.cel, !!i.zh, d.nieuwTot || 0, i.rang, st.spelBezig];
   }
   function lopendHtml() {
     const t = TX(), d = st.d;
@@ -108,12 +113,12 @@
     const dw = doelwit(o.contract);
     const klaar = o.klaar <= OW.nu();
     const bezig = o.status === 'bezig';
-    const spelOk = !spelBekend() || heeftSpel(c.spel);
+    const spelOk = !spelBekend() || heeftSpel(uitvoer(c));
     const blok = !klaar ? null : i.cel ? h`${t.cel} ${OW.tot(i.cel)}.` : i.zh ? h`${t.ziekenhuis} ${OW.tot(i.zh)}.` : i.energie < c.energie ? h`${t.energie(i.energie, c.energie)}` : !spelOk ? h`${t.lopend.geenSpel}` : null;
     return h`<div class="hm-dossier" data-k="o${o.id}">
       <div class="hm-dossier__kop"><span class="hm-foto">${ico(doelIco(o.contract), 'ico ico--l')}</span>
         <div class="krimp"><span class="hm-dossier__label">${t.lopend.kop}</span><h2 class="kaart__titel">${dw.naam}</h2><p class="kleur-2">${t.blad.opdracht(dw.naam)}</p></div></div>
-      ${bezig ? h`<p class="tipvak">${ico('speel')}<span class="tipvak__tekst"><b>${t.lopend.bezig}. </b>${t.lopend.bezigZin}</span></p>`
+      ${bezig ? h`<p class="tipvak">${ico('speel')}<span class="tipvak__tekst"><b>${t.lopend.bezig}. </b>${st.spelBezig ? t.lopend.bezigZin : t.lopend.afrondenZin}</span></p>`
         : klaar ? h`<div class="hm-stap is-klaar"><b>${ico('vink', 'ico ico--s')}${t.lopend.klaar}</b><span class="kleur-2">${t.lopend.klaarZin}</span></div>`
           : h`<div class="hm-stap"><div class="meter__rij"><span>${t.lopend.voorbereiding}</span><b>${t.lopend.klaarOver} ${OW.tot(o.klaar)}</b></div>
             <span class="dienst__balk hm-balk" aria-hidden="true"><i ${OW.cdBalk(o.aangenomen, o.klaar)}></i></span>
@@ -121,6 +126,7 @@
       ${blok ? h`<p class="foutvak werk-reden" id="hm-blok">${ico('info')}<span>${blok}</span></p>` : ''}
       <div class="knoppen hm-knoppen">
         ${!bezig ? h`<button type="button" class="knop knop--stil" data-actie="hm-afzeggen">${t.lopend.afzeggen}</button>` : ''}
+        ${bezig && !st.spelBezig ? h`<button type="button" class="knop" data-actie="hm-afronden">${t.lopend.afronden}</button>` : ''}
         <button type="button" class="knop knop--hoofd knop--groot" data-actie="hm-toeslaan"${!klaar || blok || bezig ? OW.ruw(' data-uit' + (blok ? ' aria-describedby="hm-blok"' : '')) : ''}>${ico('vizier')}${t.lopend.toeslaan} <small>${t.lijst.energie(c.energie)}</small></button>
       </div></div>`;
   }
@@ -130,6 +136,8 @@
     const soort = u.opgepakt ? 'gepakt' : u.gelukt ? 'goed' : 'mis';
     const regels = [];
     if (a.code === 'te_snel' || a.code === 'te_laat') regels.push(a.fout || t.uitslag.teSnel);
+    else if (u.telt === 'overgeslagen') regels.push(t.uitslag.overgeslagen);
+    else if (u.telt === 'opgegeven' || a.gestopt) regels.push(t.uitslag.gestopt);
     regels.push(u.gelukt ? t.uitslag.geluktZin(dw.naam) : u.opgepakt && u.cel ? t.uitslag.gepaktZin(Math.max(1, Math.round(u.cel.duurS / 60))) : t.uitslag.misluktZin(dw.naam));
     if (u.cel && u.cel.beslag) regels.push(t.uitslag.beslag(geld(u.cel.beslag)));
     if (u.ziekenhuis) regels.push(t.uitslag.ziekenhuis);
@@ -166,7 +174,7 @@
         return h`<li data-k="${c.id}"><button type="button" class="rij hm-rij${slot ? ' is-op-slot' : ''}${loopt ? ' is-gekozen' : ''}" data-actie="hm-kies" data-arg="${c.id}"${loopt ? OW.ruw(' aria-current="true"') : ''}>
           <span class="rij__icoon hm-foto hm-foto--klein">${ico(slot ? 'slot' : doelIco(c.id))}</span>
           <span class="rij__tekst"><span class="rij__titel">${dw.naam}</span><span class="rij__sub">${dw.zin}</span>
-            <span class="feiten"><span>${ico('energie')}${c.energie}<span class="vh"> energie</span></span><span>${ico('speel')}${spelBekend() && !heeftSpel(c.spel) ? t.lijst.geenSpel : t.lijst.spel(t.spellen[c.spel] || c.spel)}</span></span></span>
+            <span class="feiten"><span>${ico('energie')}${c.energie}<span class="vh"> energie</span></span><span>${ico('speel')}${spelBekend() && !heeftSpel(uitvoer(c)) ? t.lijst.geenSpel : t.lijst.spel(t.spellen[uitvoer(c)] || t.spellen[c.spel] || c.spel)}</span></span></span>
           ${slot ? h`<span class="chip chip--slot">${SW().rangNaam(Math.max(c.rang, VANAF))}</span>` : loopt ? h`<span class="chip chip--messing">${t.lopend.kop}</span>` : h`<span class="chip">${SW().rangNaam(c.rang)}</span>`}
         </button></li>`;
       })}</ul>
@@ -253,31 +261,29 @@
     if (r) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: r }); return; }
     // eerst het spel klaarzetten: zonder spel geen ticket (en geen energie eraf)
     const mg = await laadMg();
-    if (!mg || !heeftSpel(c.spel)) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: mg ? t.lopend.geenSpel : t.foutAlgemeen }); return; }
+    if (!mg || !heeftSpel(uitvoer(c))) { SW().geluid('fout'); OW.meld({ soort: 'fout', titel: mg ? t.lopend.geenSpel : t.foutAlgemeen }); return; }
     let start;
     try { start = await OW.api.post('/api/huurmoord/start', {}); } catch (e) { fout(e); haal(); return; }
     st.d = start;
     let antwoord = null;
     st.spelBezig = true;
     try {
-      await w.MG.speel(start.spel, Object.assign({}, start.mg || {}, {
-        zaad: start.zaad, ticket: start.ticket, mg: start.spel,
-        naAfloop: async u => {
-          try {
-            antwoord = await OW.api.post('/api/huurmoord/einde', {
-              ticket: start.ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers, missers: u.missers, fouten: u.fouten,
-              precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null
-            });
-          } catch (e) {
-            if (e && e.status === 422 && e.lijf && e.lijf.uitslag) { antwoord = e.lijf; if (OW.tegoed) OW.tegoed.neem(e.lijf); }
-            else antwoord = { fout: (e && e.fout) || t.foutAlgemeen };
-          }
-          if (!antwoord || !antwoord.uitslag) return antwoord && antwoord.fout ? antwoord.fout : t.foutAlgemeen;
-          const x = antwoord.uitslag;
-          return x.gelukt ? t.uitslag.meldGelukt(geld(x.buit)) : x.opgepakt ? t.uitslag.meldGepakt : t.uitslag.meldMislukt;
+      const r = await OW.mgTicket.speel({
+        start,
+        einde: u => OW.api.post('/api/huurmoord/einde', {
+          ticket: start.ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers, missers: u.missers, fouten: u.fouten,
+          precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null
+        }),
+        stop: keuze => stopOpdracht(start.ticket, keuze, start),
+        tekst: a => {
+          if (!a || !a.uitslag) return a && a.fout ? a.fout : t.foutAlgemeen;
+          const x = a.uitslag;
+          return { tekst: x.gelukt ? t.uitslag.meldGelukt(geld(x.buit)) : x.opgepakt ? t.uitslag.meldGepakt : t.uitslag.meldMislukt, buit: x.gelukt ? x.buit : 0, gelukt: x.gelukt };
         }
-      }));
-    } catch (e) { OW.fout(e, 'huurmoord spel'); } finally { st.spelBezig = false; }
+      });
+      antwoord = r.antwoord;
+      if (r.u && !r.u.ok && antwoord && antwoord.uitslag && !['overgeslagen', 'opgegeven'].includes(antwoord.uitslag.telt)) antwoord = Object.assign({ gestopt: true }, antwoord);
+    } finally { st.spelBezig = false; }
     if (antwoord && antwoord.uitslag) {
       st.uitslag = antwoord; st.n++;
       const x = antwoord.uitslag;
@@ -288,6 +294,36 @@
     } else if (antwoord && antwoord.fout) {
       fout(antwoord);
     }
+    haal();
+  }
+
+  /*
+   * Overslaan of stoppen na de start: POST /api/huurmoord/stop {ticket, keuze} (vaste uitkomst van de server). Bestaat die
+   * route (nog) niet, dan een einde zonder treffers zodra de kortste speeltijd voorbij is: niets gespeeld, nooit een ticket
+   * dat open blijft hangen.
+   */
+  async function stopOpdracht(ticket, keuze, start) {
+    try {
+      return await OW.api.post('/api/huurmoord/stop', { ticket, keuze });
+    } catch (e) {
+      if (!e || (e.status !== 404 && e.status !== 405)) throw e;
+    }
+    const tot = start && start.nu && start.minDuurMs ? start.nu + start.minDuurMs : 0;
+    const wacht = Math.max(0, tot - OW.nu()) + 300;
+    if (wacht > 0) await new Promise(r => setTimeout(r, wacht));
+    const n = (start && start.rondes) || 5;
+    return OW.api.post('/api/huurmoord/einde', { ticket, s: 0, duur_ms: Math.max(0, (start && start.minDuurMs) || 0), treffers: 0, missers: n, fouten: 0, precies: 0, invoer: null });
+  }
+  // na verversen: de opdracht staat op 'bezig' en er draait geen spel
+  async function afronden() {
+    const d = st.d, o = d && d.opdracht;
+    if (!o || o.status !== 'bezig' || !o.ticket || st.spelBezig) return;
+    st.spelBezig = true;
+    OW.na(false);
+    let a = null;
+    try { a = await OW.mgTicket.vang(() => stopOpdracht(o.ticket, 'opgeven', null)); } finally { st.spelBezig = false; }
+    if (a && a.uitslag) { st.uitslag = Object.assign({ gestopt: true }, a); st.n++; if (a.contracten) st.d = a; }
+    else if (a && a.fout) fout(a);
     haal();
   }
 
@@ -350,6 +386,7 @@
       p.actie('hm-afzeggen', (a, el) => vraagAfzeggen(el));
       p.actie('hm-afzeggen-ja', () => afzeggen());
       p.actie('hm-toeslaan', () => toeslaan());
+      p.actie('hm-afronden', () => afronden());
       p.actie('hm-wraak', k => wraak(k));
       p.actie('hm-nasleep-weg', () => { st.uitslag = null; OW.na(false); });
     }

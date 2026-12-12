@@ -121,7 +121,7 @@ function handSim(k, o, opties) {
     venster: b => (st.venster ? k.MG.venster(st, b, {}) : null), haken: { melding: s => meld.push(s) } });
   let id = 0;
   const geef = (t, x) => sim.geef(Object.assign({ id: ++id, actie: ACTIE, waarde: null, t, t_ruw: t, bron: 'toets', los: false }, x));
-  const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+  const tot = t => { while (!sim.klaar && sim.t + k.MG.STAP <= t) sim.tot(t); };
   return { st, sim, meld, geef, tot };
 }
 
@@ -133,8 +133,8 @@ test('Node eigen: het tempo wisselt per slag, het blad keert op het doel om, een
   assert.ok(Math.abs(sp.doel(N - 1) - N * P) < 1e-6, 'samen precies N slagen van P: de minimale duur klopt');
   for (let i = 0; i < N; i++) {
     const d = sp.duren[i] / P;
-    assert.ok(d > 0.6 && d < 1.45, `slag ${i}: ${d}`);
-    if (i) assert.ok(Math.abs(sp.duren[i] - sp.duren[i - 1]) > 0.05 * P, 'nooit twee bijna gelijke slagen na elkaar');
+    assert.ok(d >= 0.49 && d <= 1.51, `slag ${i}: ${d}`);
+    if (i < N - 1) { const af = Math.abs(sp.doel(i) - (i + 1) * P) / P; assert.ok(af >= 0.199 && af <= 0.301, `omkeerpunt ${i} ligt ${af} × P naast de vaste maat`); }
     assert.equal(sp.blad(sp.doel(i) - 0.001) > 0.99 || sp.blad(sp.doel(i) - 0.001) < -0.99, true, `slag ${i} eindigt tegen de rand`);
   }
   assert.equal(sp.blad(0), -1);
@@ -159,7 +159,7 @@ test('Node eigen: het tempo wisselt per slag, het blad keert op het doel om, een
     ms += u.s; if (u.gewonnen) wint++;
   }
   console.log(`# saw: metronoom gemiddeld s ${(ms / 40).toFixed(3)}, ${wint} van 40 gewonnen`);
-  assert.ok(ms / 40 < 0.3 && wint === 0, `een vaste maat wint: s ${(ms / 40).toFixed(3)}, ${wint} keer gewonnen`);
+  assert.ok(ms / 40 < 0.15 && wint === 0, `een vaste maat wint: s ${(ms / 40).toFixed(3)}, ${wint} keer gewonnen`);
 });
 
 // =====================================================================================================================

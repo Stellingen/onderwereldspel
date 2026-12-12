@@ -320,7 +320,7 @@
       if (!sp.bezig) sp.uitslag = null;
       p.ui.getekend = false;
 
-      p.vak(root, () => [!!TX(), cel() ? 'vast' : p.ui.wasVast || sp.uitslag ? 'vrij' : 'niet', sp.uitslag ? sp.uitslag.soort + sp.uitslag.gelukt : ''], () => {
+      p.vak(root, () => [!!TX(), cel() ? 'vast' : p.ui.wasVast || sp.uitslag ? 'vrij' : 'niet', cel() ? 0 : sp.n], () => {
         const t = TX();
         if (!t) return '';
         OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); });
@@ -331,7 +331,7 @@
           if (vrij && !p.ui.opgehaald && OW.gezocht) { p.ui.opgehaald = true; setTimeout(() => OW.gezocht.haal().catch(() => {}), 0); }
           return h`<div class="stapel stapel--ruim bajes">
             <header class="paginakop kopbeeld kopbeeld--bajes">${OW.kopbeeld ? OW.kopbeeld.doek(41) : ''}<div><h1 tabindex="-1">${t.titel}</h1></div></header>
-            <div data-vak="bajes-uitslag"></div>
+            ${sp.uitslag && TX().spel ? uitslagHtml() : ''}
             <section class="kaart leeg${vrij ? ' bajes__vrij-kaart' : ''}">
               <span class="leeg__ico">${ico(vrij ? 'vink' : 'tralies')}</span>
               <h2 class="leeg__titel">${vrij ? t.vrijTitel : t.nietVastTitel}</h2>
@@ -377,7 +377,7 @@
       p.vak('bajes-uitslag', () => [sp.n, !!sp.uitslag, !!TX()], () => (TX() && TX().spel ? uitslagHtml() : ''));
       p.vak('bajes-spel', spelSleutel, spelHtml);
       p.actie('bajes-spel', (arg, el) => speelBajes(arg, el));
-      p.actie('bajes-uitslag-weg', () => { sp.uitslag = null; OW.na(false); });
+      p.actie('bajes-uitslag-weg', () => { sp.uitslag = null; sp.n++; OW.na(false); });
       if (!sp.bezig) haalSpel().catch(() => {});
 
       if (OW.gezocht) OW.gezocht.haal().then(() => { if (cel()) p.ui.wasVast = true; }).catch(() => { /* de pagina toont wat T al weet */ });

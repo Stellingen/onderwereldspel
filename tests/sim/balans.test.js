@@ -40,7 +40,7 @@ test('een stand die alles haalt geeft geen fout', () => {
 });
 
 test('tempo naar Peetvader buiten de band slaat aan (gratis, VIP en High roller)', () => {
-  const s = goed(); s.kern.gratis.peetvader = st(95, 0.3);
+  const s = goed(); s.kern.gratis.peetvader = st(97, 0.3);      // band 80-95 sinds M2-25
   assert.ok(fout(B.toets(s)).includes('tempo-gratis'));
   const s2 = goed(); s2.kern.vip.peetvader = st(80, 0.3);      // 85/80 = 1,06: te weinig verschil
   assert.ok(fout(B.toets(s2)).includes('tempo-vip'));

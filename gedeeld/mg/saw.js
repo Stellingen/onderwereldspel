@@ -6,8 +6,9 @@
  * schiet uit en piept.
  *
  * Het tempo wisselt per slag: een echte zaag loopt nooit in een vaste maat. Slag k duurt f_k × P, met P = st.doelNa[0]
- * (tempo uit de tabel, ook met Ruime timing en de makkelijkste stand) en f_k tussen 0,7 en 1,3 uit het zaad, nooit twee
- * keer bijna gelijk na elkaar; samen precies N × P, zodat de minimale duur van de tabel blijft kloppen. Wie op een vaste
+ * (tempo uit de tabel, ook met Ruime timing en de makkelijkste stand) en f_k tussen 0,5 en 1,5 uit het zaad: elk omkeerpunt
+ * ligt 0,2 tot 0,3 × P voor of na de vaste maat (zie maakSlagen). Samen precies N × P, zodat de minimale duur van de
+ * tabel blijft kloppen. Wie op een vaste
  * maat drukt zonder te kijken (een metronoom), mist dus; alleen wie het blad volgt, raakt. Het doel van slag k is zijn
  * omkeerpunt. Een druk hoort bij de slag met het
  * dichtstbijzijnde omkeerpunt: zo telt een te vroege druk als mis voor die slag en schuift de volgende niet mee, en levert
@@ -32,17 +33,22 @@
   'use strict';
 
   var SPELING = 400;
-  var WISSEL = [0.7, 1.3];                            // grenzen voor de duur van een slag, als deel van P
+  var AFWIJKING = [0.2, 0.3];                        // zo ver (deel van P) ligt elk omkeerpunt voor of na de vaste maat
+  var SPRONG = 0.5;                                   // twee omkeerpunten na elkaar wijken hooguit zoveel van elkaar af
 
-  // de duur van elke slag (deel van P), vooraf uit het zaad; samen precies N
+  // de duur van elke slag (deel van P), vooraf uit het zaad. Omkeerpunt k ligt op (k + 1 + a_k) × P met |a_k| tussen 0,2 en
+  // 0,3 (het laatste precies op N × P): een metronoom op de vaste maat zit er dus elke slag minstens 0,2 × P naast, ruim
+  // buiten elk venster. Een slag duurt zo tussen 0,5 en 1,5 × P.
   function maakSlagen(rng, N) {
-    var f = [], som = 0, vorig = 1;
-    for (var i = 0; i < N; i++) {
+    var a = [], vorig = 0, f = [];
+    for (var i = 0; i < N - 1; i++) {
       var x;
-      do { x = WISSEL[0] + (WISSEL[1] - WISSEL[0]) * rng(); } while (Math.abs(x - vorig) < 0.12);
-      f.push(x); som += x; vorig = x;
+      do { x = (rng() < 0.5 ? -1 : 1) * (AFWIJKING[0] + (AFWIJKING[1] - AFWIJKING[0]) * rng()); } while (Math.abs(x - vorig) > SPRONG);
+      a.push(x); vorig = x;
     }
-    return f.map(function (x) { return x * N / som; });
+    a.push(0);
+    for (var k = 0; k < N; k++) f.push(1 + a[k] - (k ? a[k - 1] : 0));
+    return f;
   }
 
   function maak(ctx) {
@@ -142,5 +148,5 @@
     };
   }
 
-  return Object.freeze({ maak: maak, tabel: 'saw', SPELING: SPELING, WISSEL: WISSEL, maakSlagen: maakSlagen });
+  return Object.freeze({ maak: maak, tabel: 'saw', SPELING: SPELING, AFWIJKING: AFWIJKING, maakSlagen: maakSlagen });
 });

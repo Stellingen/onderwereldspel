@@ -108,7 +108,7 @@ const TABEL = {
   casino: [2163000, 135000, 3244000, 203000, 6488000, 270000], rederij: [2595000, 162000, 3893000, 243000, 7785000, 324000]
 };
 
-test('alle 18 zaken verdienen zich terug binnen 8 tot 16 dagen en volgen de tabel van ontwerp 01', () => {
+test('alle 18 zaken verdienen zich terug binnen TERUG_EERST tot TERUG_LAATST dagen (M2-25: 16 tot 32) en volgen de prijzen van ontwerp 01', () => {
   assert.equal(ZAKEN.ZAKEN.length, 18);
   assert.equal(ZAKEN.Z.MAX, 9);
   const rangVanRij = [2, 5, 8, 11, 14, 17];
@@ -119,14 +119,17 @@ test('alle 18 zaken verdienen zich terug binnen 8 tot 16 dagen en volgen de tabe
     const n1 = ZAKEN.netto(z, 1);
     assert.ok(Number.isSafeInteger(z.prijs) && Number.isSafeInteger(n1), z.id);
     const terug = z.prijs / n1;
-    assert.ok(terug >= 8 - 1e-3 && terug <= 16 + 1e-3, `${z.id}: ${terug} dagen`);
-    // rij 1 precies 8 dagen, rij 6 precies 16, daartussen oplopend
-    assert.ok(Math.abs(terug - (8 + 1.6 * (z.rij - 1))) < 0.01, `${z.id}: ${terug}`);
+    const Z = ZAKEN.Z, stapD = (Z.TERUG_LAATST - Z.TERUG_EERST) / 5;
+    assert.ok(terug >= Z.TERUG_EERST - 1e-3 && terug <= Z.TERUG_LAATST + 1e-3, `${z.id}: ${terug} dagen`);
+    // rij 1 precies TERUG_EERST, rij 6 precies TERUG_LAATST, daartussen oplopend
+    assert.ok(Math.abs(terug - (Z.TERUG_EERST + stapD * (z.rij - 1))) < 0.01, `${z.id}: ${terug}`);
     const t = TABEL[z.id];
     const dicht = (ex, ont, wat) => assert.ok(Math.abs(ex / 100 - ont) / ont <= 0.05, `${z.id} ${wat}: ${ex / 100} tegen ${ont}`);
-    dicht(z.prijs, t[0], 'prijs'); dicht(n1, t[1], 'netto 1');
-    dicht(ZAKEN.verbouwPrijs(z, 2), t[2], 'prijs 2'); dicht(ZAKEN.netto(z, 2), t[3], 'netto 2');
-    dicht(ZAKEN.verbouwPrijs(z, 3), t[4], 'prijs 3'); dicht(ZAKEN.netto(z, 3), t[5], 'netto 3');
+    // de prijs volgt ontwerp 01; netto en verbouwen zijn in M2-25 bijgesteld (balanspoort, FEITEN §13)
+    dicht(z.prijs, t[0], 'prijs'); dicht(n1, t[1] * 8 / Z.TERUG_EERST * (8 + 1.6 * (z.rij - 1)) / 8 * Z.TERUG_EERST / (Z.TERUG_EERST + stapD * (z.rij - 1)), 'netto 1');
+    assert.equal(ZAKEN.verbouwPrijs(z, 2), Math.round(z.prijs * Z.VERBOUW_PRIJS[1]), 'prijs 2');
+    assert.equal(ZAKEN.verbouwPrijs(z, 3), Math.round(z.prijs * Z.VERBOUW_PRIJS[2]), 'prijs 3');
+    assert.ok(Math.abs(ZAKEN.netto(z, 2) - n1 * Z.NETTO_NIVEAU[1]) <= 1 && Math.abs(ZAKEN.netto(z, 3) - n1 * Z.NETTO_NIVEAU[2]) <= 1, 'netto 2 en 3');
     assert.equal(ZAKEN.witwasCapaciteit(z, 1), Math.floor(1.5 * n1));
   }
   // de andere tabellen: 8 panden met max 5, 8 woningen plus penthouse, 6 autoklassen

@@ -227,3 +227,12 @@ telling voor het Spiekbriefje. `Persoon.willekeurig`-zaden van de dealers verand
 - Css: mijn vier samen 21,5 KB (was 24); de balkregels voor de inzet staan één keer (in spel-mijnenveld.css, voor `.mv`, `.hv`, `.ks`).
 - *Aan klikspel-schermen*: `css/40-schermen/werk.css` heeft een kale regel `[data-uit]{opacity:.72}` die elk element met `data-uit`
   in het hele spel dimt (ook in het casino). Graag een klasse ervoor zetten.
+
+**Stand 12 dec (M4-S groep 1, slots)**: Suikerbaron, Gouden Draak, Visdief speelbaar (bundels `casino-suikerbaron`, `casino-draak`,
+`casino-visdief`). Gedeeld: `spel-slot.js` + `css/spel-slot.css` (7 KB, de kleuren per spel zitten erin; aparte `spel-<naam>.css` is er
+niet, voor het css-budget). Tests 3 × 6 groen op eigen server (poort 4041, ow_m4s1_slots, opgeruimd). Beelden
+`casino-<naam>-{390,1440}-nacht.png` (winst) met `-rust`, `-draai` en (390) `-bonus`.
+Nodig: (1) M4-03: haak `geluid.klank(naam, fn)` zodat de slotklanken door kanaal Casino gaan (nu een eigen gain op dezelfde AudioContext
+en audioklok). (2) klikspel-schermen: de verborgen HUD-saldoteller blijft na elke ronde tot 1,2 s rAF draaien in een casinospel.
+(3) Let op bij tests: headless Chromium meldt na een schermafdruk soms kort een verborgen tabblad; bord.js slaat de ronde dan over (zo bedoeld).
+Niet gemeten: 58 fps en lange frames (M4-09); Suikerbaron heeft geen bijna-raak-rand (alleen de rollenslots).

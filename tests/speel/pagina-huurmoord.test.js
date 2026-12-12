@@ -151,7 +151,7 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
     await page.waitForSelector('.hm-nasleep .uitslag__kop');
     const na = await page.evaluate(() => ({ spel: window.__spel, energie: T.bron.energie, xp: T.tegoed.xp,
       tekst: document.querySelector('.hm-nasleep').innerText.replace(/\s+/g, ' ') }));
-    assert.equal(na.spel.id, 'sneak');
+    assert.equal(na.spel.id, 'opdracht');            // toeslaan speelt altijd het opdrachtspel (M2-MG groep 5)
     assert.match(na.spel.ticket, /^[0-9A-Z]{26}$/);
     assert.ok(na.energie < voor.energie, 'energie eraf');
     assert.ok(na.xp > voor.xp, 'XP erbij');

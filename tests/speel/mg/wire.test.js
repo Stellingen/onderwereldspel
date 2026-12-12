@@ -129,7 +129,7 @@ function handSim(k, o, opties) {
     venster: b => (st.venster ? k.MG.venster(st, b, {}) : null), haken: { melding: s => meld.push(s) } });
   let id = 0;
   const geef = (t, x) => sim.geef(Object.assign({ id: ++id, actie: ACTIE, waarde: null, t, t_ruw: t, bron: 'toets', los: false }, x));
-  const tot = t => { while (sim.t + k.MG.STAP <= t) sim.tot(t); };
+  const tot = t => { while (!sim.klaar && sim.t + k.MG.STAP <= t) sim.tot(t); };
   return { st, sim, meld, geef, tot };
 }
 

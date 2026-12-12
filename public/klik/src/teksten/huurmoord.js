@@ -92,6 +92,8 @@
       houden: 'Contract houden',
       geenSpel: 'Het spel voor dit contract is er nog niet. Zeg het af en kies er een met een spel.',
       laden: 'Het spel wordt geladen',
+      afronden: 'Uitslag ophalen',
+      afrondenZin: 'Je spel werd onderbroken. Haal de uitslag op: het telt als slordig gespeeld.',
       meldAangenomen: function (naam) { return 'Contract aangenomen: ' + naam; },
       meldAfgezegd: 'Contract afgezegd'
     }),
@@ -112,6 +114,8 @@
       beslag: function (bedrag) { return 'In beslag genomen: ' + bedrag + '.'; },
       wraak: 'Pas op: de mensen van je doelwit komen verhaal halen.',
       teSnel: 'Dit ging sneller dan kan. Het telt als slordig gespeeld.',
+      overgeslagen: 'Overgeslagen: het telt als slordig gespeeld.',
+      gestopt: 'Gestopt: het telt als slordig gespeeld.',
       sluiten: 'Sluiten',
       naarBajes: 'Naar de bajes',
       meldGelukt: function (bedrag) { return 'Contract gelukt: ' + bedrag; },
