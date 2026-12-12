@@ -164,6 +164,9 @@
     chip: aanzienChip,
     mijn() {
       const n = mijnNaamNu();
+      // zonder personage heeft niemand een openbaar profiel (404): dan ook geen titel om op te halen
+      const ch = w.S && w.S.profiel && w.S.profiel.char;
+      if (!ch || typeof ch !== 'object' || !Object.keys(ch).length) return null;
       if (n && az.naam !== n && !az.bezig) {
         az.bezig = OW.api.get('/api/profiel/' + encodeURIComponent(n)).then(a => { az.mijn = a && a.titel ? { titel: a.titel, rand: a.rand } : null; az.naam = n; },
           () => { az.naam = n; }).finally(() => { az.bezig = null; OW.na(false); });
@@ -334,7 +337,13 @@
       }
       const x = start.slag || start.duel;
       const f = lidVan() && fam(lidVan());
-      const eind = tikken => M.vang(() => OW.api.post(`/api/familie/${soort}/eind`, { tikken }));
+      // correctie: wat het raamwerk van de tik aftrok voor de bron van de drukken (de server meet "geen mens" op de ruwe tijd)
+      const correctieVan = uit => {
+        const v = uit && uit.voorServer, d = (v && v.drukken) || [], k = (v && v.kalibratie) || {};
+        const b = { k: 'toets', t: 'tik', m: 'muis' }[(d[0] || [])[3]] || 'toets';
+        return k[b] && typeof k[b].ms === 'number' ? k[b].ms : 0;
+      };
+      const eind = (tikken, uit) => M.vang(() => OW.api.post(`/api/familie/${soort}/eind`, uit ? { tikken, correctie: correctieVan(uit) } : { tikken }));
       let antwoord = null, u = null;
       try {
         u = await w.MG.speel('slag', {
@@ -342,9 +351,9 @@
           tegen: soort === 'duel' ? (x.tegen && x.tegen.naam) || '' : (fam(x.tegen) || {}).naam || '',
           familie: f ? f.naam : '',
           ronde: i => OW.api.post(`/api/familie/${soort}/ronde`, { nr: i }).then(a => a.ronde),
-          naAfloop: async () => {
+          naAfloop: async uit => {
             const tikken = (w.MG.huidig && w.MG.huidig.staat().tikken) || [];
-            antwoord = await eind(Array.from({ length: Math.min(6, tikken.length) }, (v, i) => (typeof tikken[i] === 'number' ? tikken[i] : null)));
+            antwoord = await eind(Array.from({ length: Math.min(6, tikken.length) }, (v, i) => (typeof tikken[i] === 'number' ? tikken[i] : null)), uit);
             const r = slagTekst(soort, antwoord);
             return { tekst: r.kort || r.tekst, gelukt: r.goed };
           }

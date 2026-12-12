@@ -363,3 +363,27 @@ Uitleg en getallen in `docs/revamp/bouw/koude-start.md`. Wat dat voor jullie bet
   klasse `aztitel aztitel--<rand>`) op ranglijst, Jij, familie en profiel; de rand als ring om het portret (`data-rand`).
 - **Familie:** stadsdelen heten nu Grachtenring, Werfstad en Maasoever (zoals bij Bezit en op de beurs), lid worden vraagt
   eerst, label aan tafel, knop "Ga zitten" voor een vrije Onderbaas-stoel, 409 `eisen` zet de eisen meteen op de kaart.
+
+## 12 dec avond, A2-1 (vervolg): de servervelden in de schermen, en de punten uit de speeltests
+- Klussen, Start en het klusblad lezen kans, buit, `celS` en `beslag` uit `GET /api/klus` (`OW.klussen.haalServer`). Cel en beslag
+  rekent de browser niet meer zelf: zonder serverwaarde noemt het blad geen getal. In een echte browser nagerekend tegen de database:
+  cel 23 min (blad, uitslag, `justitie`, bajes), beslag € 3.338 (blad, uitslag, grootboek), meegaan 13 min (knop, uitslag, database,
+  reden `klus:`), XP +28 waarvan 6 extra (scherm en `tegoed`). Kans in lijst en op Start hoort nu altijd bij de buit ernaast
+  (met het spel als de klus er een heeft), ook als de spellen nog laden.
+- Vluchtknop: de band uit `vlucht.kans.rennen` / `plankgas[]` ("Rennen, 18 tot 48% kans"); de uitslag noemt `kansVoor` en de kans
+  die het werd. Plankgas wordt alleen genoemd als je een auto hebt. **A2-9:** `vluchtBeeld` heeft de sleutel `kans` twee keer
+  (getal en band); in JSON wint de band. Ik lees de band; haal het getal weg of geef het een eigen naam.
+- Open vlucht: het blad sluiten laat de keuze niet stil verdwijnen. In de doelstrook staat "Kies: wegrennen of meegaan" (op elk
+  scherm, `OW.doel.meld(PRIO.vast + 1, 'vlucht')`), bovenaan Klussen een balk met "Kies nu", Start zegt niet meer "Je bent vrij", en
+  een tik op een andere klus opent eerst weer de vlucht. Een 409 `ander_ticket` opent de vlucht of geeft een knop naar Auto's.
+- Herladen midden in een klus (**A2-5**): Klussen ziet het open kaartje (`GET /api/klus` `open.soort === 'klus'`), rondt het af met
+  `POST /api/klus/stop {keuze: 'opgeven'}` en toont de uitslag met "Je ging weg midden in het spel." Een 429 `wacht` zegt nu "Deze klus
+  staat nog op wacht. Hij kan weer over 4:05." De terugknop van de telefoon tijdens een spel is van het raamwerk (mg).
+- Tijdens een spel is de pagina erachter `inert` en loopt Tab rond binnen `.mg-overlay` (`OW.mgTicket.binnen(fn)`, in `bajes.js`;
+  Klussen, Auto's, Huurmoord en Bajes gebruiken het). A2-5: als het raamwerk dit zelf gaat doen, kan het hier weg.
+- Een 422 met uitslag (te snel, te laat, opname klopt niet) zet de zin van de server bij de uitslag op Klussen, Auto's, Huurmoord en Bajes.
+- Werk en Huurmoord: twee kolommen pas vanaf 900 px inhoud (containerquery op `.werk`/`.hm`); op 1024 stonden buurten, prijzen en
+  knoppen over elkaar.
+- Eén woord: "baantje". Dagdoel `wit_klusje` heet "Rond {n} diensten van je baantje af", contract Klusjesman heet "Harde werker"
+  (`gedeeld/data/doelen.js`, alleen de tekst; ids gelijk); de bajes zegt "Weer werken over" en "Dit werk leverde niets op".
+- Na de vijfde klus (einde van de extra kans) zegt de uitslag: "Je eerste vijf klussen had je extra kans. Vanaf nu telt je echte kans."

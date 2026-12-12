@@ -100,6 +100,11 @@ test('Node: elke druk ligt vast in u.drukken (actie, t, waarde, bron, x, y, los,
   assert.equal(b[3], 'k');
   assert.equal(a[6], 0);
   assert.ok(Math.abs(a[1] - Math.round(a[1] * 10) / 10) < 1e-9, 'tijd op 0,1 ms');
+  // een druk vlak na het aftellen (na correctie vóór 0) telt op 0
+  const sim = k.MG.maakSim({ def: DEF, id: 'proef', tabelId: 'sneak', st: TABEL.stand('sneak', { p: 0.5 }), zaad: 3, venster: b2 => k.MG.venster(TABEL.stand('sneak', { p: 0.5 }), b2, {}) });
+  sim.geef({ id: 1, actie: 'druk', t: -35, t_ruw: 5, bron: 'toets', los: false });
+  sim.tot(20);
+  assert.equal(sim.uitslag().drukken[0][1], 0, 'geen negatieve tijd in de opname');
   assert.equal(JSON.stringify(k.MG.drukRegel({ actie: 'kies', t: 12.345, waarde: null, bron: 'muis', x: 10.06, y: 20.04, los: true })), JSON.stringify(['kies', 12.3, null, 'm', 10.1, 20, 1, null]));
 });
 

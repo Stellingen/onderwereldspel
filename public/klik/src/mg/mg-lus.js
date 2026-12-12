@@ -74,6 +74,9 @@
 
     sim.geef = function (ev) {
       if (klaar) return false;
+      // een druk vlak na het aftellen ligt na de correctie van de bron (15 tot 150 ms) vóór speltijd 0: dan telt hij op 0.
+      // Voor de logica maakt dat niets uit (elk spel begint met een pauze), en de opname heeft nooit een negatieve tijd.
+      if (ev.t < 0) ev.t = 0;
       let i = rij.length;
       while (i > 0 && rij[i - 1].t > ev.t) i--;
       rij.splice(i, 0, ev);

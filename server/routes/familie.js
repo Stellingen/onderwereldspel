@@ -249,15 +249,17 @@ async function slagStart(o) {
  * Overslaan of weglopen in het spel = een lege lijst: verloren, zoals niets doen.
  */
 const SLAG_MIN_DEEL = 0.9, SLAG_SNEL_MS = 150, RONDE_SPELING = 50;
-// Geen mens (misbruikronde 12 dec, FEITEN §13): bij 4 of meer reacties is de middelste onder MENS_MEDIAAN_MS, of liggen ze
-// allemaal binnen MENS_SPREIDING_MS van elkaar. Dan telt de slag als verloren (0 rondes) en krijgt de bewaker een signaal.
-// Een mens reageert in de browser op een lampje in de middelste helft rond 230 tot 300 ms en nooit zes keer op 15 ms gelijk;
-// een script dat net boven de 120 ms tikt of steeds even lang wacht, wint zo niet meer. Wie als script mensentijden nadoet,
-// tikt rond 250 ms en wint dan niet vaker dan een goede speler.
-const MENS_MEDIAAN_MS = 170, MENS_SPREIDING_MS = 15;
-function geenMens(reacties) {
+// Geen mens (misbruikronde 12 dec, FEITEN §13): gemeten op de ruwe reactie (de tik plus de correctie die de browser voor
+// zijn bron aftrok: `correctie` in het lijf, hooguit CORRECTIE.max). Bij 4 of meer reacties is de middelste ruwe reactie onder
+// MENS_MEDIAAN_MS, of liggen ze allemaal binnen MENS_SPREIDING_MS van elkaar: dan telt de slag als verloren (0 rondes) en
+// krijgt de bewaker een signaal. Geen mens reageert ruw onder 110 ms of zes keer op 15 ms gelijk; een snelle speler op een
+// telefoon (±170 ms na de correctie van 70 tot 95 ms, ruw ±250 ms) blijft er ruim buiten (A2-6, deel 4).
+const MENS_MEDIAAN_MS = 110, MENS_SPREIDING_MS = 15;
+const CORRECTIE_MAX = require('../../gedeeld/mg/tabel').CORRECTIE.max;
+function geenMens(reacties, correctie = 0) {
   if (reacties.length < 4) return false;
-  const r = reacties.slice().sort((a, b) => a - b);
+  const c = typeof correctie === 'number' && isFinite(correctie) ? Math.max(0, Math.min(CORRECTIE_MAX, correctie)) : 0;
+  const r = reacties.map(x => x + c).sort((a, b) => a - b);
   const mid = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2;
   return mid < MENS_MEDIAAN_MS || r[r.length - 1] - r[0] < MENS_SPREIDING_MS;
 }
@@ -299,7 +301,7 @@ function tikkenVan(b) {
   }
   return t;
 }
-async function naspelen(o, zaad, tikken, marge, startMs, wat) {
+async function naspelen(o, zaad, tikken, marge, startMs, wat, correctie = 0) {
   const rs = FAM.rondes(zaad);
   // alleen een tik in een ronde die de server uitgaf, en niet eerder dan kan: tussen het uitgeven van deze ronde en de
   // volgende (of het einde) zit minstens de tijd van de tik
@@ -322,7 +324,7 @@ async function naspelen(o, zaad, tikken, marge, startMs, wat) {
   }
   const uit = FAM.speelNa(zaad, tikken, marge);
   const reacties = rs.map((r, i) => (typeof tikken[i] === 'number' ? tikken[i] - r.signaal : null)).filter(x => x != null && x >= 120);
-  if (geenMens(reacties)) {
+  if (geenMens(reacties, correctie)) {
     await signalen.schrijf(o.c, { accountId: o.accountId, soort: 'reactie', detail: `${wat}: geen mens, reacties ${reacties.join(', ')} ms`,
       getallen: { wat, reacties, geenMens: true }, nu: o.nu });
     return Object.assign(FAM.speelNa(zaad, [], marge), { geenMens: true });
@@ -342,7 +344,7 @@ async function slagEind(o, b) {
   if (!r.length) throw new SpelFout(409, 'geen_slag', 'Je bent niet met een slag bezig.');
   const s = r[0];
   const telt = ms(s.start_op) + F.SLAG_DUUR_MS >= o.nu && Number(s.periode) === p.nr;
-  const uit = telt ? await naspelen(o, Number(s.zaad), tikken, Number(s.marge), ms(s.start_op), 'slag') : { gewonnen: 0, uitslag: 'verlies', punten: 0 };
+  const uit = telt ? await naspelen(o, Number(s.zaad), tikken, Number(s.marge), ms(s.start_op), 'slag', b.correctie) : { gewonnen: 0, uitslag: 'verlies', punten: 0 };
   await rijen(o.c, `UPDATE fam_slag SET status = ?, gewonnen = ?, punten = ?, eind_op = ? WHERE account_id = ? AND periode = ? AND nr = ?`,
     [telt ? 'klaar' : 'verlopen', uit.gewonnen, uit.punten, new Date(o.nu), o.accountId, s.periode, s.nr]);
   const eer = telt ? F.EER_SLAG[uit.uitslag] : 0;
@@ -415,7 +417,7 @@ async function duelEind(o, b) {
   const zet = (status, g) => rijen(o.c, 'UPDATE fam_duel SET status = ?, gewonnen = ?, eind_op = ? WHERE account_id = ? AND dag = ?',
     [status, g, new Date(o.nu), o.accountId, d.dag]);
   if (ms(d.start_op) + F.SLAG_DUUR_MS < o.nu) { await zet('verlopen', 0); return { duel: { uitslag: 'verlopen' } }; }
-  const uit = await naspelen(o, Number(d.zaad), tikken, Number(d.marge), ms(d.start_op), 'duel');
+  const uit = await naspelen(o, Number(d.zaad), tikken, Number(d.marge), ms(d.start_op), 'duel', b.correctie);
   if (uit.gewonnen <= Number(d.ghost)) {
     await zet('verloren', uit.gewonnen);
     return { duel: { uitslag: 'verloren', gewonnen: uit.gewonnen, teVerslaan: Number(d.ghost), teSnel: !!uit.teSnel } };
@@ -536,10 +538,10 @@ function familie(app, ctx) {
   actie('/api/familie/stoel', 'familie/stoel', ['stoel'], stoelNeem);
   actie('/api/familie/slag/start', 'familie/slag-start', [], slagStart);
   actie('/api/familie/slag/ronde', 'familie/slag-ronde', ['nr'], (o, b) => rondeUit(o, b, 'slag'));
-  actie('/api/familie/slag/eind', 'familie/slag-eind', ['tikken'], slagEind);
+  actie('/api/familie/slag/eind', 'familie/slag-eind', ['tikken', 'correctie'], slagEind);
   actie('/api/familie/duel/ronde', 'familie/duel-ronde', ['nr'], (o, b) => rondeUit(o, b, 'duel'));
   actie('/api/familie/duel/start', 'familie/duel-start', [], duelStart);
-  actie('/api/familie/duel/eind', 'familie/duel-eind', ['tikken'], duelEind);
+  actie('/api/familie/duel/eind', 'familie/duel-eind', ['tikken', 'correctie'], duelEind);
 }
 
 module.exports = familie;

@@ -183,7 +183,7 @@
       const t = tk.t;
       const s = spel.staat();
       const tx = staat.teksten;
-      g.drawImage(tk.laag('achter'), 0, 0, B, H);
+      tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
       g.drawImage(tx.wie, 36, 14, 240, 24);
 
       const r = Math.min(s.ronde, s.rondes - 1);

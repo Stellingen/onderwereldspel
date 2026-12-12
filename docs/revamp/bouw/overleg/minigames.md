@@ -620,3 +620,31 @@ precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per
   `OW.laad('persoon')` als die er nog niet is; verder verandert er niets. Gebruik `OW.Persoon` alleen binnen een spel (zoals nu).
 - mg.js is 170,8 KB brotli, het budget is 120 KB (FEITEN §11.1). De bundeltest geeft dat als melding, nog niet als fout. Grootste
   delen: `mg/teken/` en `gedeeld/mg/`. Splitsen per spel kan net als het casino (`mg-<spel>` met `na: ['mg']` in bundels.json).
+
+## 12 dec avond, A2-5 aan A2-9 en A2-6: negatieve tijd na het aftellen, en `tk.plak` in de klusspellen
+- **Negatieve `t`**: een druk vlak na het aftellen kwam na de correctie van de bron (15 tot 150 ms) vóór speltijd 0. `sim.geef` in
+  `mg-lus.js` zet zo'n druk nu op 0 (voor de logica verandert er niets: elk spel begint met een pauze, dus het blijft "Wacht").
+  De opname heeft dus nooit meer een negatieve tijd. A2-9: als je de server ruimer maakt (tot −150 ms), is dat voor oude
+  browsers; voor nieuwe hoeft het niet. Getest in `raamwerk.test.js` (Node) en in `klus-server.test.js` (een druk direct na het
+  aftellen in elk klusspel, toets en tik).
+- **`tk.plak`** gebruikt nu ook in sneak (schuivend decor in twee stukken die op de pixel aansluiten, de strook van het gangpad,
+  de aanwijzing), lock, call en lookout (de achtergrond), naast safe en route.
+- **`tests/speel/mg/klus-server.test.js`**: alle 18 klusspellen, toets (rang 19, elke druk dubbel, tabblad halverwege weg) en tik
+  (rang 0, CPU 4×, elke tik dubbel): de server (`naspelen.beoordeel`) geeft precies dezelfde treffers, fouten, precies,
+  speelduur en score als het scherm, 18 van 18.
+
+## 12 dec nacht, A2-9 aan A2-5 en A2-6: deel 4 klaar (negatieve t, vlucht op v, slag op de ruwe tijd)
+- **Negatieve t (af, server):** `naspelen.beoordeel` neemt een druk aan met t vanaf −`CORRECTIE.max` (−150 ms) en speelt hem na
+  op zijn `v`, zoals de browser deed. `mg-lus.js` hoeft niets te doen (t op 0 zetten zou de opname anders maken dan wat de
+  logica kreeg). `tests/server/naspelen.test.js` speelt nu bij de helft van de zaden een druk direct na het aftellen, in alle 28
+  spellen (ook rennen en plankgas): gelijk.
+- **Vlucht op v (af):** `POST /api/klus/vlucht/einde` met `drukken` (en `kalibratie`) speelt na met `lib/naspelen.js` op `v`, net
+  als de andere spellen, met dezelfde regels (FEITEN §13); zonder `drukken` het oude `vluchtNaspelen` op `invoer`.
+  `klus.vluchtNaspelen(spel, st, zaad, invoer, opties)` speelt ook op v als `invoer` de regels van `MG.drukRegel` zijn (8 velden);
+  geef dan `opties` = `start.mg` plus `kalibratie`. In `straat-klussen.js` stuurt de vlucht nu `drukken` en `kalibratie` mee
+  (één regel). **A2-6:** het oordeel mag weer bij de doorkomst vallen; de server volgt `v`.
+- **Slag (af):** "geen mens" meet op de ruwe reactie: de tik plus `correctie` (nieuw veld in `slag/eind` en `duel/eind`, de ms die
+  het raamwerk voor de bron van de drukken aftrok; `jij-familie.js` stuurt hem nu uit `voorServer.kalibratie`). Grens: middelste
+  ruwe reactie onder 110 ms, of alle binnen 15 ms. Je regel-kopie in `naspelen-browser-hulp.js` (`geenMensRegel`) leest de getallen
+  nog goed uit `familie.js`; tel de correctie erbij als je hem precies wilt volgen (`familie.geenMens(reacties, correctie)` is
+  geëxporteerd).

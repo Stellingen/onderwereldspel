@@ -12,7 +12,7 @@
  *   OW.laad.opKlaar(naam)  → Promise die waar wordt zodra hij er is (laadt zelf niets)
  *   OW.laad.rust()       na het eerste beeld: de bundels met "rust" laden en die van de plekken alvast ophalen (alleen
  *                        downloaden, nog niet uitvoeren), in rustige tijd en niet bij Databesparing
- *   OW.laad.stats        {geladen: [...], vooruit: [...], ms: {naam: ms}}
+ *   OW.laad.stats        {geladen: [...], vooruit: [...], ms: {naam: ms}, rustKlaar}
  *
  * Een link met data-nav onder de muis, met focus of ingedrukt laadt zijn bundel al voor de klik. Mislukt een bundel (404
  * na een uitrol), dan zegt de balk "nieuwe versie" (kern/start.js) en geeft de belofte onwaar.
@@ -139,8 +139,8 @@
     let i = 0;
     const volgende = () => {
       if (i < eerst.length) { const n = eerst[i++]; laad(n).then(() => rustig(volgende)); return; }
-      if (zuinig()) return;
-      for (const n of daarna) vooruit(n);
+      if (!zuinig()) for (const n of daarna) vooruit(n);
+      stats.rustKlaar = true;
     };
     rustig(volgende);
   };

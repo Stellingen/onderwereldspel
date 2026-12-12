@@ -113,6 +113,7 @@
     if (uit.pad !== location.pathname || location.hash) history.replaceState({ pad: uit.pad }, '', uit.pad);
 
     OW.gestart = true;
+    OW.gestartMs = w.performance.now();             // voor tests en metingen: wanneer de pagina speelbaar was
     document.documentElement.setAttribute('data-gestart', '');
     OW.klok.start();
     tabbladen();

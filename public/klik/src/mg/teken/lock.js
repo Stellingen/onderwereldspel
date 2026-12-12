@@ -218,7 +218,7 @@
     beeld(g, spel, a, tk) {
       const t = tk.t;
       const s = spel.staat();
-      g.drawImage(tk.laag('achter'), 0, 0, B, H);
+      tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
       const n = s.rondes;
       const huidig = s.fase === 'klaar' ? -1 : s.ronde;
       const adem = s.soort === 'adem' && s.fase !== 'klaar';

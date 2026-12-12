@@ -6,7 +6,8 @@
 // Per klusspel in Chromium op echte tijd, met echte invoer (toetsenbord via CDP, aanraking via het aanraakscherm):
 //   - toets: rang 19, computer (1440 breed), elke druk twee keer snel achter elkaar, halverwege het tabblad verborgen (pauze,
 //     daarna Verder);
-//   - tik: rang 0, telefoon (390 breed, DPR 3), processor 4 × vertraagd, elke tik twee keer snel achter elkaar.
+//   - tik: rang 0, telefoon (390 breed, DPR 3), processor 4 × vertraagd, elke tik twee keer snel achter elkaar;
+//   - in beide: een druk direct na het aftellen (geen negatieve tijd in de opname).
 // Daarna speelt de test de opname (u.voorServer.drukken en .kalibratie) na met dezelfde functie als de server en eist precies
 // dezelfde treffers, fouten, precies, speelduur en score als het eindscherm. Een getal per spel staat in de uitvoer.
 const test = require('node:test');
@@ -75,6 +76,9 @@ async function speel(spel, { tel, cpu, rang, verbergen, zaad }) {
     await H.tot(page, () => MG.huidig && MG.huidig.klaar, null, 60000);
     if (tel) await page.locator('.mg-start').tap(); else await page.keyboard.press('Enter');
     await H.tot(page, () => MG.huidig && MG.huidig.fase === 'spelen', null, 30000);
+    // een druk direct na het aftellen (de tijd na correctie ligt dan vóór 0; de opname mag geen negatieve tijd hebben)
+    if (tel) { const pt = await H.opPagina(page, 180, 320); await page.touchscreen.tap(pt.x, pt.y); }
+    else await page.keyboard.press(spel === 'route' ? 'ArrowLeft' : ['grab', 'sneak', 'lock', 'saw', 'deal', 'safe'].includes(spel) ? 'Space' : 'Digit1');
     let gedaan = null, n = 0, verborgen = false;
     for (let stap = 0; stap < 4000; stap++) {
       const p = await page.evaluate(([spel, src, bron]) => {
@@ -131,6 +135,7 @@ async function speel(spel, { tel, cpu, rang, verbergen, zaad }) {
     const u = await H.tot(page, () => window.__u, null, 30000);
     const duurServerMs = Date.now() - t0 + 1000;
     assert.ok(u.ok && u.voorServer && Array.isArray(u.voorServer.drukken), `${spel}: een opname`);
+    assert.ok(u.voorServer.drukken.every(r => r[1] >= 0), `${spel}: geen negatieve tijd in de opname`);
     const tabel = MG_TABEL(spel);
     const n2 = N.beoordeel({ tabel, logica: spel, opties: Object.assign({}, opties, { mg: tabel }), zaad, drukken: u.voorServer.drukken,
       kalibratie: u.voorServer.kalibratie, claim: { treffers: u.treffers, fouten: u.fouten, precies: u.precies }, duurServerMs });

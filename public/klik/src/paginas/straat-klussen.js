@@ -468,7 +468,8 @@
             const r = await OW.mgTicket.speel({
               start,
               einde: u => OW.api.post('/api/klus/vlucht/einde', { ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers, missers: u.missers,
-                fouten: u.fouten, precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null }),
+                fouten: u.fouten, precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null,
+                drukken: u.voorServer ? u.voorServer.drukken : null, kalibratie: u.voorServer ? u.voorServer.kalibratie : null }),
               stop: keuze => OW.api.post('/api/klus/vlucht/stop', { ticket, keuze }),
               tekst: x => ({ tekst: t.eind(x), gelukt: !!(x && x.uitslag && x.uitslag.ontsnapt) })
             });

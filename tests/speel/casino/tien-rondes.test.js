@@ -9,9 +9,14 @@ const H = require('./casino-hulp');
 const E = require('./eindronde-hulp');
 
 const RONDES = 10;
-let browser, sp;
-test.before(async () => { browser = await chromium.launch(); sp = await H.speler(browser); });
-test.after(async () => { if (browser) await browser.close(); await H.sluit(); });
+// één speler in één tabblad die van spel naar spel gaat via de lobby, zoals een speler
+let browser, sp, pagina;
+test.before(async () => {
+  browser = await chromium.launch();
+  sp = await H.speler(browser);
+  pagina = await H.open(browser, sp.staat, { breed: 390, pad: '/game/casino' });
+});
+test.after(async () => { if (pagina) await pagina.context.close(); if (browser) await browser.close(); await H.sluit(); });
 
 const fase = page => page.evaluate(() => { const s = OW.casino.schil.huidig().spel; return s && s._ && s._.fase ? s._.fase() : null; });
 const klaarN = page => page.evaluate(() => (window.__klaar || []).length);
@@ -66,11 +71,13 @@ async function stap(page, id, eerste, voor) {
 
 for (const id of E.SPELLEN) {
   test(`${id}: ${RONDES} rondes achter elkaar met aanraking, zonder herladen`, async () => {
-    const { page, context, fouten } = await H.open(browser, sp.staat, { breed: 390, pad: '/game/casino/' + id });
-    try {
-      await page.waitForFunction(() => OW.casino.schil.huidig() && OW.casino.schil.huidig().spel && OW.casino.speler, null, { timeout: 20000 });
+    const { page, fouten } = pagina;
+    await page.evaluate(id => OW.ga('/game/casino/' + id), id);
+    {
+      await page.waitForFunction(id => OW.casino.schil.huidig() && OW.casino.schil.huidig().id === id && OW.casino.schil.huidig().spel && OW.casino.speler, id, { timeout: 20000 });
       await page.waitForTimeout(600);
       await E.telKlaar(page);
+      await page.evaluate(() => { window.__klaar = []; });
       for (let n = 0; n < RONDES; n++) {
         if (id === 'rad' && n > 0) {
           // één draai per dag: de dag op de server terugzetten, en de pagina laten weten dat het weer kan
@@ -93,6 +100,6 @@ for (const id of E.SPELLEN) {
         if (id !== 'rad') await page.waitForTimeout(id === 'hoogvlieger' ? 3200 : id === 'mijnenveld' ? 1500 : 700);   // het tempo van de server
       }
       assert.deepEqual(fouten, []);
-    } finally { await context.close(); }
+    }
   });
 }

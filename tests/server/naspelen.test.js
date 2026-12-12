@@ -50,7 +50,8 @@ function speelInBrowser(tabel, logica, zaad, bron, gekalibreerd) {
     haken: { verwerkt: ev => verwerkt.set(ev.id, Math.round(sim.t * 10) / 10) } });
   const inv = T.SPELLEN[tabel].invoer;
   const acties = Object.keys(inv);
-  let t = 0, id = 0, volgendeDruk = 300 + r() * 600;
+  // de helft van de zaden: een druk direct na het aftellen; na de correctie van de bron staat er dan een negatieve t (A2-6)
+  let t = 0, id = 0, volgendeDruk = zaad % 2 === 0 ? -(30 + r() * 60) : 300 + r() * 600;
   const wachtrij = [];
   while (!sim.klaar && t < 300000) {
     t += 16.7 + (r() - 0.5) * 4;                                          // een beeld
@@ -85,7 +86,7 @@ function speelInBrowser(tabel, logica, zaad, bron, gekalibreerd) {
 function spellen() {
   const uit = new Map();
   for (const k of M.KLUSSEN) if (k.spel && T.SPELLEN[k.spel]) uit.set(k.spel, k.spel);
-  for (const x of ['ontsnap', 'verhoor', 'oefen', 'opdracht']) uit.set(x, x);
+  for (const x of ['ontsnap', 'verhoor', 'oefen', 'opdracht', 'rennen', 'plankgas']) uit.set(x, x);
   const lijst = [...uit].map(([tabel, l]) => ({ tabel, logica: l, L: N.logicaVan(l) }));
   for (const v of ['was', 'keuken', 'werk', 'boek']) lijst.push({ tabel: 'bajes-' + v, logica: { bajeswerk: v }, L: N.logicaVan({ bajeswerk: v }) });
   return lijst;

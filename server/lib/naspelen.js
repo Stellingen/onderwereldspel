@@ -76,12 +76,14 @@ function drukkenUit(body) {
 
 const getal = x => typeof x === 'number' && isFinite(x);
 // Eén regel controleren en omzetten naar een ev zoals het raamwerk hem maakt. null bij rommel.
-function evVan(r, i, acties, maxT) {
+function evVan(r, i, acties, maxT, minT) {
   if (!Array.isArray(r) || r.length < 2 || r.length > 8) return null;
   const [actie, t, waarde = null, bron = 'k', x = null, y = null, los = 0, v = null] = r;
-  if (v !== null && !(getal(v) && v >= t - 1e-6 && v <= maxT + 1000)) return null;
+  if (v !== null && !(getal(v) && v >= Math.max(0, t) - 1e-6 - 20 && v <= maxT + 1000)) return null;
   if (typeof actie !== 'string' || !acties.has(actie)) return null;
-  if (!getal(t) || t < 0 || t > maxT) return null;
+  // een druk direct na het aftellen krijgt na de correctie van de bron een iets negatieve t (tik: tot −95 ms); de browser
+  // gaf hem gewoon aan de logica (die telt hem als te vroeg of Wacht). Geldig tot −CORRECTIE.max (A2-6, 12 dec).
+  if (!getal(t) || t < minT || t > maxT) return null;
   if (waarde !== null && !(Number.isInteger(waarde) && waarde >= -1 && waarde < 100) && !(typeof waarde === 'string' && waarde.length <= 12)) return null;
   if (!BRON[bron]) return null;
   if ((x !== null && !(getal(x) && Math.abs(x) < 1e4)) || (y !== null && !(getal(y) && Math.abs(y) < 1e4))) return null;
@@ -107,7 +109,7 @@ function beoordeel(o) {
   const duurServer = Math.max(0, Number(o.duurServerMs) || 0);
   const evs = [];
   for (let i = 0; i < o.drukken.length; i++) {
-    const ev = evVan(o.drukken[i], i, acties, duurServer + SPELING_MS);
+    const ev = evVan(o.drukken[i], i, acties, duurServer + SPELING_MS, -T.CORRECTIE.max);
     if (!ev) return { ok: false, reden: 'opname' };
     if (!ev.nooit) evs.push(ev);
   }

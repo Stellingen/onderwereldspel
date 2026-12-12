@@ -204,7 +204,7 @@
     beeld(g, spel, a, tk) {
       const t = tk.t;
       const s = spel.staat();
-      g.drawImage(tk.laag('achter'), 0, 0, B, H);
+      tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
       const l = s.laatste;
       const vers = l && l.soort !== 'wacht' && t - l.t < 900 ? l : null;
 

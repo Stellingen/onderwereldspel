@@ -421,4 +421,9 @@ test('slag: een script dat net boven 120 ms of steeds even snel tikt, wint niet 
   assert.equal(fam.geenMens(MENS), false, 'een snelle mens');
   assert.equal(fam.geenMens([180, 175, 190, 240, 260, 200]), false, 'de snelste mensen');
   assert.equal(fam.geenMens([125, 130, 128]), false, 'te weinig reacties om iets te zeggen');
+  // gemeten op de ruwe tijd (deel 4): een snelle speler op een telefoon, 170 ms na een tikcorrectie van 85 ms, is een mens
+  assert.equal(fam.geenMens([175, 165, 170, 190, 160, 185], 85), false, 'snelle telefoonspeler');
+  assert.equal(fam.geenMens([175, 165, 170, 190, 160, 185], 0), false, 'ook zonder correctie');
+  assert.equal(fam.geenMens([90, 95, 100, 92, 97, 105]), true, 'ruw onder 110 ms');
+  assert.equal(fam.geenMens([200, 205, 202, 208, 201, 206], 85), true, 'even snel blijft verdacht, ook met correctie');
 });

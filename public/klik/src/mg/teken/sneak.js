@@ -336,24 +336,25 @@
       // wereld: de winkel schuift één periode door bij een goede stap (rustig in en uit)
       const e = schuif < 0.5 ? 2 * schuif * schuif : 1 - 2 * (1 - schuif) * (1 - schuif);
       const off = Math.round(e * PERIODE) % PERIODE;
-      const winkel = tk.laag('winkel'), ls = winkel.width / B;
+      const winkel = tk.laag('winkel');
       const plak = laag => {
-        if (off === 0) { g.drawImage(laag, 0, 0, B, H); return; }
-        g.drawImage(laag, off * ls, 0, (B - off) * ls, laag.height, 0, 0, B - off, H);
-        g.drawImage(laag, 0, 0, off * ls, laag.height, B - off, 0, off, H);
+        // op hele apparaatpixels (tk.plak): geen herbemonstering, en de twee stukken sluiten op de pixel aan
+        if (off === 0) { tk.plak(laag, 0, 0, B, H, 0, 0); return; }
+        tk.plak(laag, off, 0, B - off, H, 0, 0);
+        tk.plak(laag, 0, 0, off, H, B - off, 0);
       };
-      const stuk = (laag, y, h) => g.drawImage(laag, 0, y * ls, B * ls, h * ls, 0, y, B, h);
-      const vak = (laag, r) => g.drawImage(laag, r.x * ls, r.y * ls, r.b * ls, r.h * ls, r.x, r.y, r.b, r.h);
+      const stuk = (laag, y, h) => tk.plak(laag, 0, y, B, h, 0, y);
+      const vak = (laag, r) => tk.plak(laag, r.x, r.y, r.b, r.h, r.x, r.y);
       const na = l && l.soort !== 'wacht' && st.fase !== 'ronde';
       const kleurStreep = gezien ? K.gezocht : na && goed(l.soort) ? K.geld : K.messing;
       // alleen tekenen wat beweegt: bij een wissel (ronde, uitslag, doorlopen, nieuwe maat) het hele doek; anders alleen
       // de strook van het gangpad waar de lampen schuiven (de nis, jij, de kop en de voorgrond blijven staan)
       // de aanwijzing bovenin: stap zodra het gat in het venster ligt (dezelfde vensters als het oordeel)
       const cue = st.fase === 'ronde' && G ? (G.c - STREEP <= G.a && STREEP - G.c <= G.b ? 'stap' : 'wacht') : '';
-      const cueLaag = tk.laag('cue'), cl = cueLaag.width / B;
+      const cueLaag = tk.laag('cue');
       const tekenCueNu = () => {
         if (!cue) return;
-        g.drawImage(cueLaag, 0, (cue === 'wacht' ? 0 : 60) * cl, B * cl, 56 * cl, 0, CUE_Y, B, 56);
+        tk.plak(cueLaag, 0, cue === 'wacht' ? 0 : 60, B, 56, 0, CUE_Y);
       };
       const leeftijd = l ? t - l.t : 0;
       const schok = gezien && st.fase !== 'klaar' && l && l.soort !== 'tijd' && leeftijd < 360;
@@ -365,7 +366,7 @@
           if (tk.persoon) tk.persoon.teken(g, 'staan:0', SPELER_X + dx, VLOER + 2, LENGTE);
           inHetLicht(g, dx);
           vak(tk.laag('dekking'), NISVAK);
-          g.drawImage(tk.laag('gezien'), 0, (VLOER - LENGTE - 50) * ls, B * ls, 50 * ls, dx, VLOER - LENGTE - 50, B, 50);
+          tk.plak(tk.laag('gezien'), 0, VLOER - LENGTE - 50, B, 50, dx, VLOER - LENGTE - 50);
           return;
         }
         if (st.fase === 'ronde') { vak(winkel, { x: 0, y: CUE_Y, b: B, h: 56 }); tekenCueNu(); }

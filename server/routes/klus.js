@@ -428,9 +428,22 @@ function vluchtBeeld(ticket, b, niv, start) {
 // De invoer van een vluchtspel naspelen met het zaad (zoals carjacken in routes/autos.js): ruimste venster, een tik zonder
 // plek telt als de goede beweging (ruim). Geeft {treffers, fouten, precies, duurMs, klaar, laatsteT} of null bij rommel.
 const VLUCHT_STAP = 1000 / 120, VLUCHT_MAX_INVOER = 300;
-function vluchtNaspelen(spel, st, zaad, invoer) {
+function vluchtNaspelen(spel, st, zaad, invoer, opties) {
   const L = VLUCHT_LOGICA[spel];
   if (!L) return null;
+  // de opname met v (regels van MG.drukRegel, 8 velden): naspelen op de stap waarin de browser de druk aan de logica gaf,
+  // met lib/naspelen.js (zoals de andere spellen; A2-9 deel 4). opties = de stand-opties van het ticket (start.mg), met
+  // eventueel `kalibratie` (u.voorServer.kalibratie).
+  if (Array.isArray(invoer) && invoer.length && invoer.every(r => Array.isArray(r) && r.length === 8)) {
+    const o = Object.assign({}, opties || {});
+    const kalibratie = o.kalibratie || null;
+    delete o.kalibratie;
+    const n = NASPEL.beoordeel({ tabel: spel, logica: spel, opties: Object.assign(o, { mg: spel }), zaad, drukken: invoer,
+      kalibratie, claim: null, duurServerMs: 15 * 60 * 1000 });
+    if (!n.u) return null;
+    return { treffers: n.u.treffers, fouten: n.u.fouten, precies: n.u.precies, duurMs: n.u.duur_ms, klaar: n.ok,
+      laatsteT: Math.max(0, ...invoer.map(r => r[1])) };
+  }
   if (invoer == null) invoer = [];
   if (!Array.isArray(invoer) || invoer.length > VLUCHT_MAX_INVOER) return null;
   const acties = Object.keys(L.ACTIES);
@@ -579,7 +592,15 @@ async function vluchtEinde(o, body, worp) {
       await signaal(o.c, id, 'tempo', `vlucht ${rij.spel}: ${duur} ms, minDuur ${mgSt.minDuurMs} ms`,
         { spel: rij.spel, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, o.nu);
     }
+  } else if (NASPEL.drukkenUit(body).drukken != null) {
+    // de opname met v (mg-lus.js): naspelen zoals de andere spellen, op de stap waarin de browser de druk aan de logica gaf
+    // (A2-9 deel 4; zo valt het oordeel op de server waar het in de browser viel)
+    const n = await NASPEL.einde({ c: o.c, accountId: id, nu: o.nu, tabel: rij.spel, logica: rij.spel, mg: b.mg || {},
+      zaad: Number(rij.zaad), body, duurServerMs: duur, wat: 'vlucht ' + rij.spel });
+    inv = n.inv.telt === 'gespeeld' ? n.inv : { s: null, telt: 'klopt_niet' };
+    fout = n.fout ? Object.assign({}, n.fout, { fout: 'Deze uitslag past niet bij wat je speelde. Het telt als overgeslagen.' }) : null;
   } else {
+    // een oudere browser zonder opname met v: het oude naspelen op `invoer`
     const u = { treffers: body.treffers, missers: body.missers, fouten: body.fouten || 0, precies: body.precies || 0, duur_ms: body.duur_ms, s: body.s };
     const c = MG.controleer(rij.spel, u, mgSt);
     const n = c.ok ? vluchtNaspelen(rij.spel, mgSt, Number(rij.zaad), body.invoer) : null;
