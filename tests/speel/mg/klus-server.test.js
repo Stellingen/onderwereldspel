@@ -120,12 +120,14 @@ async function speel(spel, { tel, cpu, rang, verbergen, zaad }) {
         if (spel !== 'route') await page.keyboard.press(p.code);     // route: een tweede pijl is een tweede baanwissel
       }
     }
-    try { await H.tot(page, () => MG.huidig && MG.huidig.fase === 'uitslag', null, 90000); } catch (e) {
+    // de tweede druk van de laatste ronde kan het eindscherm al sluiten (de knop Verder heeft de focus; zonder naAfloop staat
+    // hij meteen aan; in een echte klus wacht hij op de server); dan is window.__u er al
+    try { await H.tot(page, () => window.__u || (MG.huidig && MG.huidig.fase === 'uitslag'), null, 90000); } catch (e) {
       throw new Error(`${spel}: geen uitslag; ${JSON.stringify(await page.evaluate(() => ({ u: window.__u && { reden: window.__u.reden, ok: window.__u.ok, fout: window.__u.fout }, fase: MG.huidig && MG.huidig.fase, knop: document.activeElement && document.activeElement.className })))}`);
     }
-    const scherm = await page.evaluate(() => ({ getal: +document.querySelector('.mg-eind__getal').firstChild.textContent,
+    const scherm = await page.evaluate(() => (window.__u ? null : { getal: +document.querySelector('.mg-eind__getal').firstChild.textContent,
       pips: [...document.querySelectorAll('.mg-eind__pip')].filter(x => x.getAttribute('data-soort') !== 'mis').length }));
-    if (tel) await page.locator('.mg-klaar').tap(); else await page.keyboard.press('Enter');
+    if (!scherm) { /* al gesloten */ } else if (tel) await page.locator('.mg-klaar').tap(); else await page.keyboard.press('Enter');
     const u = await H.tot(page, () => window.__u, null, 30000);
     const duurServerMs = Date.now() - t0 + 1000;
     assert.ok(u.ok && u.voorServer && Array.isArray(u.voorServer.drukken), `${spel}: een opname`);
@@ -149,7 +151,7 @@ for (const [i, spel] of SPELLEN.entries()) {
       assert.equal(r.n.afwijking, false, `${wat}: de server ziet minder dan het scherm`);
       for (const k of ['treffers', 'fouten', 'precies', 'duur_ms']) assert.equal(r.n.u[k], b[k], `${wat}: ${k} scherm ${b[k]}, server ${r.n.u[k]}`);
       assert.equal(Math.round(r.n.u.s * 100), Math.round(b.s * 100), `${wat}: score scherm ${b.s}, server ${r.n.u.s}`);
-      assert.equal(r.scherm.getal, Math.round(b.s * 100), `${wat}: het getal op het eindscherm`);
+      if (r.scherm) assert.equal(r.scherm.getal, Math.round(b.s * 100), `${wat}: het getal op het eindscherm`);
     }
   });
 }

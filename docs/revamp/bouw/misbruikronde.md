@@ -87,3 +87,17 @@ van de server was leeg toen de verzoeken faalden. Tegen mijn eigen server op 339
   `docs/revamp/bouw/late-spel-voorstel.md`.
 - Punt 15: `spel/bewaar` met dezelfde inhoud en een oude rev geeft 200 met de rev van de server.
 - Proefweek: ook een VIP neemt hem één keer. De VIP-tijd onder de proefweek komt er daarna achteraan.
+
+## Deel 3 (besluiten groepseigenaar, 12 december laat)
+- **Naspelen, de eerlijke speler eerst:** de uitslag van de server geldt altijd als het naspelen lukt. Een verschil van
+  hooguit 1 treffer of 0,03 in de score telt niet als overtreding en gaat niet naar de bewaker. 422 slordig alleen bij een
+  ontbrekende of onmogelijke opname of een groter verschil, met de uitslag en de tekst in het antwoord (FEITEN §13).
+  `server/lib/naspelen.js` `VERSCHIL`. A2-5 heeft `v` in `mg-lus.js` gezet. Daarmee speelt de server alle 26 spellen in
+  `tests/server/naspelen.test.js` precies na (zonder vangnet).
+- **Huurmoord** geeft `xpKlus` en `xpExtra`. `xpExtra` is daar 0, want extra XP geldt alleen voor klussen. Het naspelen van
+  de boost rekent met `xpKlus`, zodat de extra XP niet over de extra XP heen telt.
+- **Simulatie:** het beslag bij een klus is hooguit 3 × de hoogste buit (`scripts/sim/economie.js`, `bronnen.js beslag(sp, max)`).
+  Streng: groen.
+- **Statusbezit (late spel, voorstel A):** `gedeeld/data/status.js`, migratie 062 (`bezit.soort` 'status'), boekingssoort
+  `status`. `POST /api/bezit/status/koop` werkt met wit geld en is idempotent; terugverkopen kan niet. Het telt niet als vermogen en geeft geen kans,
+  buit of XP. Titel en rand op profiel en ranglijst, ranglijst "Aanzien" per seizoen. Test `afwerk-server.test.js` nr. 6.
