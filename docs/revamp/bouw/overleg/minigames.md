@@ -399,3 +399,7 @@ Plan en uitvoering in één: de tabel kent nu alle spellen, en elke rij is getoe
   container schijnt het decor door de romp heen. Graag dekkend binnen de omtrek.
 - Voor de server (M2-10, `server/routes/autos.js`): carjacken heeft een ticket nodig (spel `carjack-<aanpak>`, zaad, minDuur)
   en de score `s` in de kans (`kans + 30 × (s − 0,5)`); vluchten (Rennen, Plankgas) een plek om de uitslag te melden.
+- Tests (12 dec, eigen server 3731, eigen database): Node 16 van 16 groen, nep-klok 20 van 20 groen, echte tijd 4 metingen.
+  Beeldsnelheid op echte tijd (telefoon, CPU 4×) is gemeten bij een machinebelasting van 9 tot 12 op 2 kernen: check 43,
+  follow 42, memory 29, safe 19 fps. Dat is geen oordeel over de eis van 55; safe draait per beeld een uitsnede van de knop
+  (gedraaide drawImage), dat is het eerste om te meten op een rustige machine.

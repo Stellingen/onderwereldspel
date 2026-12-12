@@ -1,6 +1,7 @@
 /* mg/teken/saw.js (M2-MG groep 1): het beeld van Zagen (logica in gedeeld/mg/saw.js, in de tabel "Ritme").
  *
- * Een achtergevel bij nacht. Jij staat links voor een getralied raam, van opzij, met een ijzerzaag op de eerste tralie.
+ * Een achtergevel bij nacht. Het tempo van de zaag wisselt per slag (zie de logica), dus kijk naar de wijzer.
+ * Jij staat links voor een getralied raam, van opzij, met een ijzerzaag op de eerste tralie.
  * Binnen brandt een lamp. Het blad gaat heen en weer; onder het raam loopt dezelfde slag als een wijzer over een balk met
  * aan beide kanten een eindvak dat precies zo breed is als het venster: druk als de wijzer tegen de rand slaat. Raak: vonken
  * en de snede gaat dieper. Mis: het blad schiet uit en de balk kleurt rood. Na afloop ligt de tralie eruit (of niet).
@@ -284,7 +285,7 @@
       if (l && goed(l.soort) && ouder < VONK_MS) vonken(g, ouder);
       const ven = spel.venster(tk.telefoon ? 'tik' : 'toets');
       const kleur = l && l.soort !== 'wacht' && ouder < 260 ? (goed(l.soort) ? 'raak' : 'mis') : null;
-      balk(g, p, ven, spel.P, kleur, klaar);
+      balk(g, p, ven, spel.slagDuur ? spel.slagDuur(t) : spel.P, kleur, klaar);
     },
     hud(spel) {
       const st = spel.staat();
