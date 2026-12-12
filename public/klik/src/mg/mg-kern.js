@@ -74,9 +74,12 @@
   };
   MG.TEKST = TEKST;
 
+  // bedragen zoals overal in het spel (FEITEN §10, OW.geld.tekst: hele euro's, zelfde afronding als het klusblad)
   function euro(c) {
-    const n = Math.round(+c || 0), a = Math.abs(n), e = Math.floor(a / 100), ct = a % 100;
-    return (n < 0 ? '−' : '') + '€\u00a0' + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (ct ? ',' + String(ct).padStart(2, '0') : '');
+    const G = w.OW && w.OW.geld;
+    if (G && typeof G.tekst === 'function') return G.tekst(c);
+    const n = Math.round(+c || 0), a = Math.abs(n), e = Math.floor(a / 100) + (a % 100 >= 50 ? 1 : 0);
+    return (n < 0 ? '−' : '') + '€\u00a0' + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
   const register = new Map();

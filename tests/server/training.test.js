@@ -114,7 +114,9 @@ test('een training duurt de tijd uit de tabel op de klok van de server; de klok 
   // de browser beweert dat het morgen is, in een kop en in het verzoek
   const morgen = klok + 24 * UUR;
   const vals = { 'x-ow-tijd': String(morgen), date: new Date(morgen).toUTCString() };
-  const a = await vraag('/api/training/start', { id, kop: vals, body: { vaardigheid: 'kracht', opdracht: ulid(), nu: morgen, klaar: morgen } });
+  const a0 = await vraag('/api/training/start', { id, kop: vals, body: { vaardigheid: 'kracht', opdracht: ulid(), nu: morgen, klaar: morgen } });
+  assert.deepEqual([a0.status, a0.json.code], [400, 'onbekend_veld'], 'een tijd in het verzoek: geweigerd (lib/velden.js)');
+  const a = await vraag('/api/training/start', { id, kop: vals, body: { vaardigheid: 'kracht', opdracht: ulid() } });
   assert.equal(a.status, 200, JSON.stringify(a.json));
   const duur = T.duur('training', 'gratis', { niveau: 0 }) * S;
   assert.equal(duur, 10 * MIN);
@@ -237,7 +239,7 @@ test('opkikkers: energie en prijs uit de tabel, wachttijd per soort, samen hoogu
 
   // de wachttijd per soort (koffie 1 uur), ook met een browserklok die later zegt
   assert.equal((await kikker(id, 'koffie')).status, 200);
-  const w = await vraag('/api/training/opkikker', { id, kop: { 'x-ow-tijd': String(begin + 2 * UUR) }, body: { soort: 'koffie', opdracht: ulid(), nu: begin + 2 * UUR } });
+  const w = await vraag('/api/training/opkikker', { id, kop: { 'x-ow-tijd': String(begin + 2 * UUR) }, body: { soort: 'koffie', opdracht: ulid() } });
   assert.deepEqual([w.status, w.json.code], [429, 'wacht']);
 
   assert.equal((await kikker(id, 'broodje')).status, 200);

@@ -295,8 +295,8 @@ test('geen geld naar een ander account: voorraad van een ander verkopen kan niet
   assert.ok(p1 < p0);
   assert.equal(await zwart(b), bVoor);
   assert.equal(Number((await db.q('SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ?', [b]))[0].n), bRegels);
-  // velden die een ander account noemen, doen niets
+  // velden die een ander account noemen, worden geweigerd (lib/velden.js) en doen dus niets
   const r = await vraag('/api/dealen/inkoop', { id: a, body: { product: 'p1', aantal: 1, account: b, naar: b, opdracht: ulid() } });
-  assert.equal(r.status, 200);
+  assert.deepEqual([r.status, r.json.code], [400, 'onbekend_veld']);
   assert.equal(await zwart(b), bVoor);
 });

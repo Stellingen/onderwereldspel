@@ -29,7 +29,7 @@
   // [nr, naam, xp, gratis, vip, hr, nieuw op deze rang]
   var RIJEN = [
     [0, 'Groentje', 0, null, null, null, '3 klussen, betaalrekening, baantje, dagdoelen'],
-    [1, 'Straatschoffie', 90, { min: 15 }, { min: 15 }, { min: 15 }, 'training, kliniek, kluis thuis, proefrit Pixelstad'],
+    [1, 'Straatschoffie', 90, { min: 15 }, { min: 15 }, { min: 15 }, 'training, kliniek, kluis thuis'],
     [2, 'Loopjongen', 250, { min: 60 }, { min: 35 }, { min: 35 }, 'eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+)'],
     [3, 'Sjacheraar', 1000, { avond: 1 }, { avond: 1 }, { avond: 1 }, 'auto stelen, crypto, deposito’s, proefweek High roller'],
     [4, 'Dief', 5000, d(3), d(2), d(2), 'woekeraar, auto met papieren'],

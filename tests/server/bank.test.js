@@ -36,7 +36,8 @@ let klok = Date.UTC(2026, 11, 10, 6, 0, 0);        // 07:00 in Amsterdam
 const ctx = { log: maakLog({ stil: true }), klok: () => klok, config: { productie: false, test: true } };
 const koekje = new Map();
 const TIER = { gratis: 0, vip: 1, hr: 2 };
-const XP = { 1: 190, 2: 330, 3: 1000, 4: 4700, 5: 6500, 11: 45000 };
+// XP per rang uit rangen.js (de tabel veranderde in M2-25; vaste getallen hier liepen achter)
+const XP = Object.fromEntries(require('../../gedeeld/regels/rangen').RANGEN.map((r, i) => [i, r.xp]));
 
 async function account({ rang = 3, tier = 'gratis', bank: wit = 0, zwart = 0 } = {}) {
   nr++;
@@ -134,7 +135,10 @@ test('een deposito keert uit op de klok van de server; de klok van de browser ve
   assert.equal(b.status, 200);
   assert.equal(b.json.deposito.lopend.length, 1);
   assert.equal((await saldo(id)).bank, 9000000);
-  const c = await doe('stort', id, { bedrag: 1, nu: morgen, klaar: true }, vals);
+  // velden die de route niet kent (een tijd, "klaar") worden geweigerd (lib/velden.js); met alleen de kop telt de servertijd
+  const c0 = await doe('stort', id, { bedrag: 1, nu: morgen, klaar: true }, vals);
+  assert.deepEqual([c0.status, c0.json.code], [400, 'onbekend_veld']);
+  const c = await doe('stort', id, { bedrag: 1 }, vals);
   assert.equal(c.json.deposito.lopend.length, 1);
   // een minuut voor het einde nog niets, op het einde wel: bedrag terug plus 0,20% min 20% bronheffing
   klok += DAG - MIN;

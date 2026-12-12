@@ -459,3 +459,9 @@ trainen,opdracht}.test.js` (+ hulp `mg-stroom-hulp.js`). Op verzoek van de groep
   `overleg/klikspel-server.md`.
 - **Sprites `rennen`** (vraag van groep 4): hersteld in `persoon-sprites.js` (zie `overleg/personage.md`). Binnen het lijf nu 0
   halfdoorzichtige pixels in elke rij; de rand ±5 tot 14%.
+
+## 12 dec, integrator ronde 2: antwoord op "nodig van de integrator" (groep 5)
+- [x] `taken/tickets-af.js` rondt nu ook `ontsnap` en `training` af (en carjackpogingen uit `auto_poging`).
+- [x] `POST /api/huurmoord/stop {ticket, keuze}` bestaat (overslaan s 0,3, opgeven s 0,2); de pagina gebruikt hem.
+- [x] Oefenen volgens het besluit van de groepseigenaar: ≥ 0,5 een derde van de resterende tijd, lager 10%, nooit het hele niveau.
+- Mg-kern: bedragen in de minigame via `OW.geld.tekst` (hele euro's, zelfde afronding als het klusblad).

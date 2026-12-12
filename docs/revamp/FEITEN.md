@@ -47,7 +47,7 @@ Bron: 01 §3, b01 §18.2.
 | # | Rang | XP | Gratis | VIP | High roller | Nieuw op deze rang |
 |---|---|---|---|---|---|---|
 | 0 | Groentje | 0 | start | start | start | 3 klussen, betaalrekening, baantje, dagdoelen |
-| 1 | Straatschoffie | 90 | 15 min | 15 min | 15 min | training, kliniek, kluis thuis, proefrit Pixelstad |
+| 1 | Straatschoffie | 90 | 15 min | 15 min | 15 min | training, kliniek, kluis thuis (de proefrit in de Pixelstad pas na `STAD_OPENT`) |
 | 2 | Loopjongen | 250 | 60 min | 35 min | 35 min | eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+) |
 | 3 | Sjacheraar | 1.000 | 1e avond | 1e avond | 1e avond | auto stelen, crypto, deposito's, proefweek High roller |
 | 4 | Dief | 5.000 | dag 3 | dag 2 | dag 2 | woekeraar, auto met papieren |

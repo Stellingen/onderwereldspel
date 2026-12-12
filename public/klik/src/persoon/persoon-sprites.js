@@ -228,8 +228,11 @@
   // (randen van dunne ledematen en de naden waar vlakken elkaar raken) en schijnt het decor door de romp.
   const DEK = 128;
   function dekkend(g, x, y, w, h) {
-    if (!g.getImageData || w < 1 || h < 1) return;
-    const im = g.getImageData(x, y, w, h), d = im.data;
+    if (!g.getImageData || !g.putImageData || w < 1 || h < 1) return;
+    let im = null;
+    try { im = g.getImageData(x, y, w, h); } catch (e) { return; }
+    if (!im || !im.data) return;                     // een nepdoek zonder pixels (Node-tests): niets te doen
+    const d = im.data;
     for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (a !== 0 && a !== 255) d[i] = a >= DEK ? 255 : Math.round(a * 255 / DEK); }
     // een gaatje van één pixel tussen dekkende buren (een naad waar twee zachte randen elkaar net niet dekken): dicht, in de
     // kleur van de buren

@@ -82,4 +82,6 @@
 .tr-laden__balk+.tr-laden__balk{inline-size:70%}
 .tr-laden__traag{font-size:var(--t-s);opacity:0;animation:tr-zichtbaar 1ms linear 8s forwards}
 @keyframes tr-zichtbaar{to{opacity:1}}
+/* training nog dicht (rang onder Straatschoffie): Bijkomen eerst, op de telefoon bovenaan */
+@media (width < 1024px){.trainen .kolommen:has([data-vak="tr-vaardig"] .leeg)>.stapel:last-child{order:-1}}
 }

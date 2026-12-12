@@ -24,7 +24,7 @@
 
     // per soort: naam, kop boven de groep (wat er gebeurt als het misgaat) en één zin over het werk
     soorten: {
-      straat: { naam: 'Straat', mislukt: 'mislukt: boete of korte cel', zin: 'Kleine klussen op straat. Weinig buit, weinig risico.' },
+      straat: { naam: 'Straat', mislukt: 'mislukt: weggestuurd of boete, later korte cel', zin: 'Kleine klussen op straat. Weinig buit, weinig risico.' },
       kraak: { naam: 'Kraak', mislukt: 'mislukt: cel', zin: 'Ergens binnenkomen waar je niet hoort, en weer weg voor iemand het merkt.' },
       geweld: { naam: 'Geweld', mislukt: 'mislukt: langere cel en gewond', zin: 'Veel buit, maar het kan pijn doen. Gaat het mis, dan raak je gewond.' },
       fraude: { naam: 'Fraude', mislukt: 'mislukt: aangifte en boete', zin: 'Geld verdienen met praten en papierwerk. Geen cel, wel aangifte als het misgaat.' },

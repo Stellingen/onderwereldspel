@@ -298,3 +298,30 @@ Ik werk alleen in de schil, Start, Klussen en Wie ben jij (zie `klikspel-scherme
    `POST /api/klus/vlucht/start`, `MG.speel(start.spel, {...start.mg, zaad, ticket, mg: start.spel, naAfloop → /vlucht/einde})`,
    Overslaan/Stoppen → `/vlucht/stop {keuze: 'overslaan'}`, en na verversen `GET /api/klus` met het open vluchtticket (`spel` null:
    de keuze opnieuw; anders Speel verder). `tests/speel/stromen/vlucht.test.js` heeft de serverstappen als `todo`.
+
+## 12 dec, integrator ronde 2: plan, afspraken en stand
+Plan: de open verzoeken hierboven afmaken, een routetest over alle schrijfroutes, de lagen eenheid, server en speel elk
+apart draaien (eigen server op 56xx, eigen database) en de stand in `docs/revamp/bouw/teststand.md`.
+- [x] `taken/tickets-af.js`: soorten `ontsnap` (justitie.rondWeg) en `training` (training.rondWeg); carjacken (autos.oudOpen en
+  autos.rondWeg, eigen tabel `auto_poging`) ook. Test `tests/server/tickets-af.test.js`: een open bajes- of oefenticket geeft
+  409 `ander_ticket` bij de klusstart, na de taak kan de klus weer.
+- [x] `POST /api/huurmoord/stop {ticket, keuze}`: overslaan s 0,3 (`OPDR.OVERSLAAN_S`), opgeven s 0,2, meteen afgerond; een dicht
+  ticket geeft de bewaarde uitslag. Contracten zijn alleen open (en aan te nemen) als ook het spel `opdracht` er is (`spelKlaar`).
+  De pagina valt niet meer terug op een einde zonder treffers. Test in `tests/server/opdracht-doelwit.test.js`.
+- [x] Oefenen (besluit groepseigenaar): score ≥ 0,5 haalt een derde van de resterende tijd eraf, lager 10%, overslaan niets;
+  één keer per niveau; nooit meteen klaar. `OEFEN.HOOG_DEEL`/`LAAG_DEEL`; de uitslag heeft `gevolg: 'sneller'`, `deel`, `goed`.
+- [x] Rang 0 en 1 (geen cel, 01 §6.1): `K.hitte` laat de hitte daar niet boven `HITTE_ZONDER_CEL` (19, onder één ster) komen
+  als `rang` en `hitte` meegegeven worden (klus.js doet dat). De simulatie geeft ze niet mee (zie teststand: met het plafond
+  in de simulatie zakt "klussen ≥ 40%" bij de gelegenheidsspeler naar 40% < 40%; nu blijft de poort groen).
+- [x] **Alleen bekende velden**: `server/lib/velden.js` `eis(body, lijst)` → 400 `onbekend_veld` {veld}; `opdracht` mag altijd.
+  Aangehaakt in de helpers van bank, bezit, dealen, familie, klusje, winkel, uiterlijk, justitie (spellen en losse routes),
+  training, huurmoord (doelwitvelden blijven 403 `geen_spelers`), klus (`voer`, plus `stats` van de minigame), doelen
+  (`voer`, ook voor contracten en seizoen), markt, witwas, lid, codes. Wie een veld toevoegt, zet het in de lijst van de route.
+  `POST /api/herstelcode` controleert nu eerst de sessie (401) en dan de velden.
+- [x] `tests/server/alle-routes.test.js`: vindt elke schrijfroute en controleert 401 zonder sessie, 403 zonder CSRF, 400 bij een
+  onbekend veld, één boeking bij een dubbel verzoek (ook tegelijk) en dat een ander account niet te raken is; plus statisch
+  dat alleen `lib/boek.js` saldi en grootboekregels schrijft.
+- **Voor carjacken (autos.js) en het casino (casino.js), graag in jullie eigen bestanden:** een onbekend veld wordt nog
+  aangenomen (`/api/autos/stelen*`, `/api/casino/gezien`, `/api/casino/bevestig` en de rest): zet `VELDEN.eis(b, [...])` vóór
+  `opdracht.voer` (de test staat daar op todo). Casino: `server/lib/casino.js` zet zelf `bank`/`zwart` in `tegoed` (r. 634);
+  graag via `o.boek` of uitleggen waarom het zo moet (de test kent het als bekend).

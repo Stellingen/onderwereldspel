@@ -144,3 +144,16 @@ Uit de afwerklijst: HUD-doel 1280 tot 1439 past (zie boven). Start belooft de Pi
 (rangkaart, moment van een nieuwe rang, stadkaart). Nodig van anderen: `gedeeld/regels/rangen.js` rang 1 "proefrit Pixelstad"
 (tot 25 dec niet waar; Start filtert het nu weg); `paginas/jij-trainen.js`: bij rang 0 staat Bijkomen onder de dichte training,
 graag Bijkomen eerst of een anker; minigame-uitslag toont "+€ 35,92" en het klusblad "€ 36" (mg: hele euro's).
+
+## 12 dec, integrator ronde 2: wat ik in de schermen deed
+- Css voor de nieuwe klassen van groep 5: `bajes__spellen`, `bajes__spel`, `bajes__borg-geen`, `bajes__balk--leeg`, `.bajes-uitslag`
+  (bajes.css), `tr-plek__oefen`, `tr-tabel__duur` (jij-trainen.css), `fam-uitslag` (jij.css). Alleen bestaande tokens.
+- Trainen: de oefentekst volgt het besluit (een derde van de resterende tijd bij 50 of meer, anders 10%); Bijkomen staat op de
+  telefoon bovenaan zolang de training nog dicht is (rang 0).
+- Huurmoord gebruikt alleen nog `POST /api/huurmoord/stop` voor Overslaan en Stoppen (en Uitslag ophalen na verversen).
+- `teksten/klussen.js` `straat.mislukt`: "mislukt: weggestuurd of boete, later korte cel" (01 §6.1; op rang 0 en 1 komt de hitte
+  ook niet meer boven één ster). Gemeld door het eerste uur, door mij aangepast nu die bestanden bij de integrator liggen.
+- Minigame: bedragen via `OW.geld.tekst` (`+€ 36`, zoals het klusblad), niet meer met centen.
+- `css/20-schil/hud.css`: de tussenmaten 400, 600, 1280 en 1600 px zijn containerqueries op `.hud` (`container: hud`); alleen
+  640/1024/1440 blijven @media. De regels voor `.wijzer--doel` staan nu in `40-schermen/start.css` (laag schermen).
+- `paginas/straat-klussen.js`: de 2 s rust tussen twee klussen met `performance.now()` (geen `Date.now()` buiten kern/klok.js).

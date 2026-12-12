@@ -226,7 +226,7 @@
       C.geluid.klank(n, (t, oo, g) => { G = g; try { RECEPT[naam](null, t, oo); } finally { G = null; } });
       aangemeld.add(naam);
     }
-    if (tPerf != null) C.geluid.plan(n, tPerf, o || {}); else C.geluid.speel(n, o || {});
+    if (tPerf != null) C.geluid.op(n, tPerf, o || {}); else C.geluid.speel(n, o || {});   // meteen op de audioklok, zoals voorheen
   }
   function klankStop() { if (C.geluid) C.geluid.stop('sl.'); }
 

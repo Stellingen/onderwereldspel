@@ -205,8 +205,10 @@ test('geen enkele waarde uit de browser geeft of verlengt een lidmaatschap', asy
   const ver = klok + 3650 * DAG;
   const vals = { 'x-ow-tijd': String(ver), 'x-tier': '2', date: new Date(ver).toUTCString() };
   // de proefweek negeert alles behalve de sleutel: geen VIP, geen 365 dagen, geen eigen einde, geen andere bron
-  const p = await vraag('/api/lid/proef', { id, kop: vals,
+  const p0 = await vraag('/api/lid/proef', { id, kop: vals,
     body: { opdracht: ulid(), tier: 1, dagen: 365, tot: ver, van: klok - DAG, bron: 'beheer', nu: ver, account: 1 } });
+  assert.deepEqual([p0.status, p0.json.code], [400, 'onbekend_veld'], 'velden die de route niet kent: geweigerd (lib/velden.js)');
+  const p = await vraag('/api/lid/proef', { id, kop: vals, body: { opdracht: ulid() } });
   assert.equal(p.status, 200, JSON.stringify(p.json));
   assert.deepEqual(p.json.gestart, { van: klok, tot: klok + 7 * DAG });
   assert.deepEqual((await db.q('SELECT tier, bron, van, tot FROM lid_periode WHERE account_id = ?', [id])).map(r =>

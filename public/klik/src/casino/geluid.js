@@ -16,7 +16,8 @@
  * (neutraal) of niets. Elk feestgeluid komt in log (voor de tests: nooit feest bij uitbetaling ≤ inzet).
  *
  *   OW.casino.geluid.speel(naam, {t, sterkte})   nu (of op audiotijd t)
- *   OW.casino.geluid.plan(naam, tPerf, opties)   op een tijdstip van performance.now()
+ *   OW.casino.geluid.plan(naam, tPerf, opties)   op een tijdstip van performance.now() (planner in rAF, 100 ms vooruit)
+ *   OW.casino.geluid.op(naam, tPerf, opties)     idem, maar meteen vast op de audioklok (geen rAF)
  *   OW.casino.geluid.feest(x, tPerf)             winst- of terug-geluid naar x
  *   OW.casino.geluid.klank(naam, fn)             eigen klank aanmelden (geeft true als dat lukte)
  *   OW.casino.geluid.stop()   .aan(bool)   .isAan()   .ontgrendel()   .log   .audioOp(tPerf)
@@ -198,6 +199,12 @@
     wacht.push({ naam, tPerf, o: o || {} });
     if (!planner) planner = w.requestAnimationFrame(verwerk);
   }
+  // meteen vastzetten op de audioklok voor een tijdstip van de spelklok (geen planner, dus geen rAF): voor geluiden waarvan
+  // het moment al vaststaat (een kaart die over 300 ms landt, een rol die stopt); stop() haalt ze weer weg
+  function op(naam, tPerf, o) {
+    if (!aanStand() || !ontgrendel()) return false;
+    return speel(naam, Object.assign({}, o, { t: audioOp(tPerf) }));
+  }
   // de spellus mag de planner ook zelf aanroepen in zijn eigen frame
   function tik() { if (wacht.length) { if (planner) w.cancelAnimationFrame(planner); verwerk(); } }
 
@@ -232,5 +239,5 @@
     else ontgrendel();
   }
 
-  C.geluid = { speel, plan, tik, stop, feest, aan, klank, isAan: aanStand, ontgrendel, audioOp, log, FEEST };
+  C.geluid = { speel, plan, op, tik, stop, feest, aan, klank, isAan: aanStand, ontgrendel, audioOp, log, FEEST };
 })(globalThis);

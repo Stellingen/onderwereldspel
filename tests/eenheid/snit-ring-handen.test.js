@@ -15,7 +15,8 @@ const F = require(path.join(W, 'public', 'klik', 'src', 'persoon', 'snit', 'ring
 
 const PLEKKEN = ['ring', 'handen'];
 const KANTEN = ['voor', 'zij', 'achter'];
-const STUKKEN = C.STUKKEN.filter((s) => PLEKKEN.includes(s.plek));
+// alleen stukken van de lancering (pakket ≤ Persoon.PAKKET): een stuk uit een later pakket komt niet uit Persoon.stukken
+const STUKKEN = C.STUKKEN.filter((s) => PLEKKEN.includes(s.plek) && s.pakket <= M.PAKKET);
 // Twaalf vaste personen: drie figuren × vier bouwen, wisselende lengte, houding en kapsel.
 const KAPSELS = Object.keys(M.KAPSELS).filter((k) => M.KAPSELS[k].pakket <= M.PAKKET);
 const PERSONEN = [];

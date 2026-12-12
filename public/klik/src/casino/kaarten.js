@@ -264,7 +264,7 @@
     // geluid: elke kaart die gedeeld wordt een papiertje (kaart), elke kaart die opengaat een knipje (omdraai), op het
     // moment dat het in beeld gebeurt; geluid.js houdt het binnen de perken als er veel tegelijk gaan
     let nKaart = 0;
-    const klank = (naam, msVanaf) => { if (schil.geluid) schil.geluid.plan(naam, w.performance.now() + Math.max(0, msVanaf || 0), { n: nKaart++ }); };
+    const klank = (naam, msVanaf) => { if (schil.geluid && schil.geluid.op) schil.geluid.op(naam, w.performance.now() + Math.max(0, msVanaf || 0), { n: nKaart++ }); };
     // deel: de kaart vliegt van vanEl naar zijn plek (en draait onderweg een beetje)
     function deel(kt, vanEl, o) {
       o = o || {};

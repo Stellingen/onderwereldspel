@@ -159,7 +159,10 @@ test('een cadeaucode werkt precies één keer, ook bij gelijktijdige verzoeken',
 test('wat een code geeft, staat in de database: tier, dagen en einde uit het verzoek tellen niet', async () => {
   const p = await partij({ aantal: 1, tier: 'vip', dagen: 3 });
   const id = await account();
-  const r = await wissel(id, p.codes[0], { tier: 2, dagen: 365, tot: klok + 400 * DAG, bron: 'beheer', nu: klok + 400 * DAG });
+  // velden die de route niet kent, worden geweigerd (lib/velden.js) en verbruiken de code niet
+  const r0 = await wissel(id, p.codes[0], { tier: 2, dagen: 365, tot: klok + 400 * DAG, bron: 'beheer', nu: klok + 400 * DAG });
+  assert.deepEqual([r0.status, r0.json.code], [400, 'onbekend_veld']);
+  const r = await wissel(id, p.codes[0]);
   assert.equal(r.status, 200);
   assert.deepEqual(r.json.lid, { tier: 'vip', van: klok, tot: klok + 3 * DAG, dagen: 3 });
   assert.deepEqual((await db.q('SELECT tier, van, tot FROM lid_periode WHERE account_id = ?', [id])).map(x =>
@@ -217,7 +220,8 @@ test('promocodes: geld via het grootboek, lid hooguit 7 dagen en één keer; de 
   const g = await vraag('/api/beheer/codes/promo', { id: baas, body: { code: 'welkom10', soort: 'geld', waarde: { bedrag: 1000 }, max_totaal: 2, reden: 'nieuwsbrief' } });
   assert.equal(g.status, 200, JSON.stringify(g.json));
   const voor = await tegoed.lees(db, id);
-  const a = await wissel(id, 'Welkom10', { bedrag: 99999999 });
+  assert.equal((await wissel(id, 'Welkom10', { bedrag: 99999999 })).status, 400, 'een bedrag uit de browser: geweigerd');
+  const a = await wissel(id, 'Welkom10');
   assert.equal(a.status, 200, JSON.stringify(a.json));
   assert.deepEqual(a.json.geld, { munt: 'zwart', bedrag: 1000 });
   assert.equal((await tegoed.lees(db, id)).zwart, voor.zwart + 1000);
@@ -232,7 +236,8 @@ test('promocodes: geld via het grootboek, lid hooguit 7 dagen en één keer; de 
   for (const c of ['proefje', 'proefje2']) {
     assert.equal((await vraag('/api/beheer/codes/promo', { id: baas, body: { code: c, soort: 'lid', waarde: { tier: 2, dagen: 7 }, reden: 'proef' } })).status, 200);
   }
-  const l = await wissel(id, 'proefje', { dagen: 30 });
+  assert.equal((await wissel(id, 'proefje', { dagen: 30 })).status, 400);
+  const l = await wissel(id, 'proefje');
   assert.deepEqual(l.json.lid, { tier: 'hr', van: klok, tot: klok + 7 * DAG, dagen: 7 });
   const l2 = await wissel(id, 'proefje2');
   assert.deepEqual([l2.status, l2.json.code], [409, 'lid_code_gehad']);

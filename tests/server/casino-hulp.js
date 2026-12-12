@@ -29,6 +29,8 @@ function ulid(t) {
 }
 
 async function opzet(poort) {
+  // OW_CASINO_POORT: een eigen vrije poort (bijvoorbeeld 5549) in plaats van de vaste poort van het testbestand
+  if (process.env.OW_CASINO_POORT) poort = +process.env.OW_CASINO_POORT;
   const h = { klok: BEGIN, koekje: new Map(), nr: 0 };
   h.tdb = await tijdelijkeDb('casino');
   await M.migreer(h.tdb.pool);

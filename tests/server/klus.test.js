@@ -277,7 +277,10 @@ test('de klok van de browser een dag vooruit verandert niets', async () => {
   const id = await account({ klussen: 10 });
   const morgen = klok + 24 * 3600 * S;
   const vals = { 'X-OW-Tijd': String(morgen), 'X-OW-Klok': String(morgen), Date: new Date(morgen).toUTCString() };
-  const a = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid(), nu: morgen, start_op: morgen } });
+  // een tijd in het lijf wordt geweigerd (lib/velden.js); met alleen de koppen telt de klok van de server
+  const a0 = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid(), nu: morgen, start_op: morgen } });
+  assert.deepEqual([a0.status, a0.json.code], [400, 'onbekend_veld']);
+  const a = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid() } });
   assert.equal(a.status, 200);
   assert.equal(a.json.nu, klok);
   assert.equal(a.kop.get('x-ow-tijd'), String(klok));
@@ -286,7 +289,8 @@ test('de klok van de browser een dag vooruit verandert niets', async () => {
   const st = MG.stand('talk', a.json.mg);
   const u = Object.assign(perfect(st), { duur_ms: 24 * 3600 * S });
   u.s = MG.score('talk', u, st);
-  const e = await vraag('/api/klus/einde', { id, kop: vals, body: eindeBody(a.json, u, { nu: morgen, klaar_op: morgen }) });
+  assert.equal((await vraag('/api/klus/einde', { id, kop: vals, body: eindeBody(a.json, u, { nu: morgen, klaar_op: morgen }) })).status, 400);
+  const e = await vraag('/api/klus/einde', { id, kop: vals, body: eindeBody(a.json, u) });
   assert.deepEqual([e.status, e.json.code, e.json.uitslag.s], [422, 'te_snel', 0.2]);
   assert.equal(e.json.uitslag.wachtTot, klok + 60 * S, 'wachttijd vanaf de klok van de server');
   // de wachttijd loopt niet af door de browserklok

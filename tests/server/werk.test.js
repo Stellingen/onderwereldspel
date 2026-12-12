@@ -103,7 +103,9 @@ test('een dienst kost geen energie, loopt op de klok van de server en is niet te
   const voor = await bron.bekijk(db, id, klok);
   const t0 = klok;
   // wat de browser over tijd meestuurt, telt niet
-  const a = await start(id, 'b03', 2, { klaar_op: t0 - UUR, duur: 1, nu: t0 + 10 * UUR, start_op: t0 - 3 * UUR });
+  const a0 = await start(id, 'b03', 2, { klaar_op: t0 - UUR, duur: 1, nu: t0 + 10 * UUR, start_op: t0 - 3 * UUR });
+  assert.deepEqual([a0.status, a0.json.code], [400, 'onbekend_veld']);
+  const a = await start(id, 'b03', 2);
   assert.equal(a.status, 200);
   assert.equal(a.json.gestart.klaar, t0 + 2 * UUR);
   assert.equal(a.json.gestart.loon, E.centen(8.3 * E.W(3) * 2));

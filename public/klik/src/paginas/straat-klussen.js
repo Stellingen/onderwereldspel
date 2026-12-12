@@ -41,7 +41,7 @@
   const FILTER = 'klussen:alles';
 
   // ---------------------------------------------------------------- toestand (alleen lezen)
-  const lokaal = { wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: 0 };
+  const lokaal = { wacht: {}, klusNr: null, keuze: null, meteen: false, mg: 'nee', mgWacht: [], laatsteOpen: null, laatsteStart: -Infinity };
   const RUST_MS = 2100;                // de server weigert meer dan één klus per 2 s (429); de knop wacht dat zelf af
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const bron = () => (w.T && w.T.bron) || {};
@@ -526,9 +526,9 @@
     const spel = d.spel && pagina.blad.keuze === 'spel';
     pagina.blad.fout = null;
     // twee klussen vlak na elkaar: de server wil 2 s rust; wacht dat hier af in plaats van "Rustig aan" te tonen
-    const rust = RUST_MS - (Date.now() - lokaal.laatsteStart);
+    const rust = RUST_MS - (performance.now() - lokaal.laatsteStart);
     if (rust > 0) await new Promise(r => setTimeout(r, rust));
-    lokaal.laatsteStart = Date.now();
+    lokaal.laatsteStart = performance.now();
     let a = null;
     try {
       if (spel) {

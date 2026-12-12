@@ -43,7 +43,8 @@ const ROOT = path.join(__dirname, '..', '..');
 const POORT = 3386;
 const URL = `http://127.0.0.1:${POORT}`;
 const UUR = 3600e3, DAG = 24 * UUR;
-const XP = { 2: 330, 10: 32500, 11: 45000 };
+// XP per rang uit rangen.js (de tabel veranderde in M2-25; vaste getallen liepen achter)
+const XP = Object.fromEntries(require('../../gedeeld/regels/rangen').RANGEN.map((r, i) => [i, r.xp]));
 const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ulid = () => Array.from(crypto.randomBytes(26), b => ULID_TEKENS[b & 31]).join('');
 

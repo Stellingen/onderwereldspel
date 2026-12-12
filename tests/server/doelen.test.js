@@ -287,7 +287,7 @@ test('een doel dat Perfect eist, is ook te halen met het alternatief', async () 
 test('alle drie gehaald: bonus één keer; gratis en VIP krijgen hetzelfde', async () => {
   const uit = {};
   for (const tier of ['gratis', 'vip', 'hr']) {
-    const id = await account({ tier });                  // rang 0; de XP van drie doelen houdt hem op rang 0
+    const id = await account({ tier });                  // rang 0 bij het begin
     const dag = (await kijk(id)).dag;
     for (let v = 1; v <= 3; v++) await zet(id, v, 'klus_n', 1);
     await klus(id);
@@ -299,7 +299,9 @@ test('alle drie gehaald: bonus één keer; gratis en VIP krijgen hetzelfde', asy
     }
     assert.equal(r[1], null);
     assert.equal(r[3], null);
-    assert.ok(r[5] && r[5].geld === D.beloningAlle(0).geld);
+    // de bonus in W van je rang na het derde doel (Straatschoffie is sinds M2-25 90 XP: de XP van de doelen geeft rang 1)
+    const rangNu = Number((await db.q('SELECT rang FROM tegoed WHERE account_id = ?', [id]))[0].rang);
+    assert.ok(r[5] && r[5].geld === D.beloningAlle(rangNu).geld, JSON.stringify(r[5]));
     uit[tier] = r;
     assert.equal((await regels(id, 'dagdoel', 'bank')).length, 4);
   }
@@ -378,7 +380,9 @@ test('reeks met pauzedagen via de server; mijlpaal 14 betaalt één keer; reeksb
     assert.ok(v.reeks.mijlpalen.some(m => m.dagen === 14));
     const geld = (await regels(id, 'dagdoel', 'bank')).filter(r => r.ref === 'reeks:14');
     assert.equal(geld.length, 1);
-    assert.equal(Number(geld[0].bedrag), E.centen(0.3 * E.I(0)));
+    // 0,3 × I(r) van de rang op het moment van de mijlpaal (sinds M2-25 is Straatschoffie 90 XP: de speler is dan al rang 1 of hoger)
+    const rangNu = Number((await db.q('SELECT rang FROM tegoed WHERE account_id = ?', [id]))[0].rang);
+    assert.ok([...Array(rangNu + 1).keys()].some(r => Number(geld[0].bedrag) === E.centen(0.3 * E.I(r))), String(geld[0].bedrag));
     await kijk(id);
     assert.equal((await regels(id, 'dagdoel', 'bank')).filter(r => r.ref === 'reeks:14').length, 1);
     // reeksboost: gratis speler heeft er minstens één (vanaf 3 dagen), lidboost niet

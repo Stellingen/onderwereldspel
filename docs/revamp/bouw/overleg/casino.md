@@ -260,3 +260,11 @@ Niet gemeten: 58 fps en lange frames (M4-09); Suikerbaron heeft geen bijna-raak-
 - **Rad**: de zevende stempel gaf op de server al een kraslot; de browser telde hem niet mee en zei het niet. Nu wel.
 - **Suikerbaron**: geen spanningsrand, bewust (zie de kop van spel-suikerbaron.js).
 - **Krasloten**: de vakken pas sturen na krassen kan niet met een kleine serverwijziging (zie eindantwoord aan de groepseigenaar).
+
+## 12 dec, integrator ronde 2: verzoeken aan de eindronde casino
+- `server/routes/casino.js`: de routes nemen een onbekend veld nog aan (`tests/server/alle-routes.test.js` staat daar op todo).
+  Graag `require('../lib/velden').eis(b, [...velden])` vóór `opdracht.voer`, zoals de andere routes nu doen.
+- `server/lib/casino.js` r. 634 zet `bank` en `zwart` zelf in `tegoed`; de rest van de server boekt alleen via `lib/boek.js`.
+  Graag via de boeking of een korte uitleg hier waarom het zo moet.
+- Css-regels die `tests/eenheid/css.test.js` rood maken: `casino/css/spel/spel-{kaarten,baccarat,hoogvlieger,videopoker,holdem}.css`
+  en `casino/css/kern.css` (lettermaten in px onder de schaal, losse kleuren). Zie `docs/revamp/bouw/teststand.md`.
