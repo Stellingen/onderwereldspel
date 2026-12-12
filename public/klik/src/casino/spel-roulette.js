@@ -577,7 +577,8 @@
       const S = wielMaat, cx = S / 2;
       brd.tekenBasis();
       if (!schijf) return;
-      x.save(); x.translate(cx, cx); x.rotate(hoekSchijf); x.drawImage(schijf, -cx, -cx, S, S); x.restore();
+      // draaiend: eenvoudiger schalen (in beweging niet te zien, veel minder rekenwerk); stil weer de hoogste kwaliteit
+      x.save(); x.translate(cx, cx); if (!a.rust) x.imageSmoothingQuality = 'low'; x.rotate(hoekSchijf); x.drawImage(schijf, -cx, -cx, S, S); x.restore();
       if (balZichtbaar && balSprite) {
         const r = straal * S / 2, hx = cx + Math.cos(hoekBal - Math.PI / 2) * r, hy = cx + Math.sin(hoekBal - Math.PI / 2) * r;
         x.drawImage(balSprite.doek, Math.round((hx - balSprite.mid) * brd.dpr) / brd.dpr, Math.round((hy - balSprite.mid) * brd.dpr) / brd.dpr, balSprite.maat, balSprite.maat);

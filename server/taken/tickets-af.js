@@ -4,7 +4,7 @@
 // een gewoon einde. Elk ticket in een eigen opdracht (tegoed van die speler vergrendeld, herkomst 'server'), zodat een
 // fout bij één speler de rest niet tegenhoudt. Een ticket dat intussen door de speler zelf is afgerond, blijft zoals het is.
 // Soorten 'klus' (routes/klus.js), 'huurmoord' (routes/huurmoord.js), 'ontsnap' (bajesspellen, routes/justitie.js) en
-// 'training' (oefenen, routes/training.js), elk met zijn eigen rondWeg; een nieuwe soort komt hier bij met zijn afronding.
+// 'training' (oefenen, routes/training.js), 'vlucht' (vluchten na een klus, routes/klus.js), elk met zijn eigen rondWeg; een nieuwe soort komt hier bij met zijn afronding.
 // Carjacken (routes/autos.js) heeft een eigen tabel: oudOpen() vindt de pogingen, rondWeg() rondt ze af.
 
 const opdracht = require('../lib/opdracht');
@@ -15,7 +15,8 @@ const justitie = require('../routes/justitie');
 const training = require('../routes/training');
 const autos = require('../routes/autos');
 
-const AFRONDEN = { klus: klus.rondWeg, huurmoord: huurmoord.rondWeg, ontsnap: justitie.rondWeg, training: training.rondWeg };
+const AFRONDEN = { klus: klus.rondWeg, huurmoord: huurmoord.rondWeg, ontsnap: justitie.rondWeg, training: training.rondWeg,
+  vlucht: klus.vluchtRondWeg };
 const SOORTEN = Object.keys(AFRONDEN);
 
 const STUK = 200;

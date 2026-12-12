@@ -171,7 +171,7 @@
         rond(x, px - 1, py - 1, T + 2, T + 2, T * 0.16); x.fillStyle = 'rgba(0,0,0,.42)'; x.fill();
         rond(x, px + 1, py + 1, T, T, T * 0.15); x.fillStyle = 'rgba(255,255,255,.04)'; x.fill();
       }
-      const bc = brd.basis.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(bb.doek, 0, 0);
+      const bc = brd.basis.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(bb.doek, 0, 0); stilSleutel = '';
 
       // ---- sprites van één kluisje: rand van 8 px voor de schaduw en de til
       const R = T * 0.15;
@@ -306,11 +306,33 @@
         try { el.bord.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(6px,-5px)' }, { transform: 'translate(-4px,3px)' }, { transform: 'translate(2px,-1px)' }, { transform: 'translate(0,0)' }], { duration: 420, easing: 'ease-out' }); } catch (e) { /* oud */ }
       }
     }
+    // De vakjes die stil liggen staan samen met de basis op één eigen doek (stil); per beeld alleen dat doek en de vakjes die
+    // bewegen. Het stille doek wordt opnieuw getekend als de stand van een stil vakje verandert (sleutel).
+    let stilDoek = null, stilSleutel = '';
+    function stilSleutelNu() {
+      let k = brd.basis.width + 'x' + brd.basis.height + ':';
+      for (let i = 0; i < VAKKEN; i++) { const v = vak[i]; k += v.anim ? '*' : (v.staat[0] + (v.dim ? 'd' : '')); }
+      return k;
+    }
     function teken(x) {
-      brd.tekenBasis();
-      if (!spr) return;
-      const klok = brd.klok(), T = G.T;
-      for (let i = 0; i < VAKKEN; i++) {
+      if (!spr) { brd.tekenBasis(); return; }
+      const klok = brd.klok();
+      const sl = stilSleutelNu();
+      if (!stilDoek || stilDoek.width !== brd.basis.width || stilDoek.height !== brd.basis.height || sl !== stilSleutel) {
+        if (!stilDoek || stilDoek.width !== brd.basis.width || stilDoek.height !== brd.basis.height) stilDoek = C.bord.nieuwDoek(brd.basis.width, brd.basis.height);
+        const sc = stilDoek.getContext('2d');
+        sc.setTransform(1, 0, 0, 1, 0, 0); sc.drawImage(brd.basis, 0, 0);
+        sc.setTransform(brd.dpr, 0, 0, brd.dpr, 0, 0);
+        for (let i = 0; i < VAKKEN; i++) if (!vak[i].anim) tekenVak(sc, i, klok);
+        stilSleutel = sl;
+      }
+      x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(stilDoek, 0, 0); x.setTransform(brd.dpr, 0, 0, brd.dpr, 0, 0);
+      for (let i = 0; i < VAKKEN; i++) if (vak[i].anim) tekenVak(x, i, klok);
+      tekenDeeltjes(x, klok);
+    }
+    function tekenVak(x, i, klok) {
+      const T = G.T;
+      {
         const v = vak[i], [px, py] = pos(i);
         let til = 0, sx = 1, staat = v.staat;
         const a = v.anim;
@@ -352,7 +374,8 @@
         x.drawImage(sp, cx - T * sx * schaal / 2 - til * 2, cy - T * schaal / 2 - til * 3, T * sx * schaal, T * schaal);
         x.globalAlpha = 1;
       }
-      // deeltjes
+    }
+    function tekenDeeltjes(x, klok) {
       for (const d of deeltjes) {
         const t = klok - d.t0, u = t / d.duur;
         if (t < 0) continue;
@@ -708,7 +731,7 @@
     const sleutel = () => S + '@' + brd.dpr;
     function bakNu() {
       const c = BAK.get(sleutel());
-      if (c) { spr = c.spr; G = c.G; zetRaster(); const bc = brd.basis.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(c.basis, 0, 0); }
+      if (c) { spr = c.spr; G = c.G; zetRaster(); const bc = brd.basis.getContext('2d'); bc.setTransform(1, 0, 0, 1, 0, 0); bc.drawImage(c.basis, 0, 0); stilSleutel = ''; }
       else {
         bak();
         const kopie = C.bord.nieuwDoek(brd.basis.width, brd.basis.height); kopie.getContext('2d').drawImage(brd.basis, 0, 0);

@@ -60,7 +60,6 @@ const BEHEER = /^\/api\/beheer\/(?!inloggen$)/;              // beheersessie (li
 OPENBAAR['/api/beheer/inloggen'] = 'inloggen als beheerder (eigen sessie)';
 // bouwers die nu nog werken: controle 3 staat open tot zij hem afmaken (overleg/klikspel-server.md, 12 dec integrator ronde 2)
 const LOPEND = {
-  'autos.js': 'carjacken en vluchten (server/routes/autos.js)',
   'casino.js': 'eindronde casino (server/routes/casino.js)'
 };
 // eigen validatie die een onbekend veld al weigert (niet via lib/velden.js) of geen lijf heeft

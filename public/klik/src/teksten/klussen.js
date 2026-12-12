@@ -154,6 +154,24 @@
       meldTekst: (naam, xp) => `${naam}, ${xp} XP erbij`
     },
 
+    // vluchten na een mislukte klus (01 §7.2): rennen, plankgas met je auto, of meegaan
+    vlucht: {
+      kop: 'Wegkomen?',
+      zin: m => `De politie heeft je. Ren weg, geef plankgas met je auto, of ga mee: dan zit je ${m} ${meer(m, 'minuut', 'minuten')} vast.`,
+      rennen: k => `Rennen, ${k}% kans`,
+      plankgas: (auto, k) => `Plankgas met je ${auto}, ${k}% kans`,
+      meegaan: 'Meegaan',
+      verder: 'Speel verder',
+      uitleg: 'Mislukt de vlucht, dan zit je langer vast en raak je gewond.',
+      ontkomen: 'Je bent ontkomen. Wel wat meer hitte.',
+      gepakt: 'De politie heeft je toch. Je zit langer vast en je bent gewond.',
+      meegegaan: 'Je ging rustig mee. Dat scheelt in je straf.',
+      kans: k => `Je vluchtkans was ${k}%.`,
+      meldOntkomen: 'Ontkomen aan de politie',
+      meldGepakt: 'Toch gepakt',
+      eind: a => (a && a.uitslag ? (a.uitslag.ontsnapt ? 'Ontkomen!' : 'Gepakt.') : '')
+    },
+
     fout: {
       algemeen: 'Dat lukte niet. Probeer het nog eens.',
       offline: 'Dat kan alleen online.'

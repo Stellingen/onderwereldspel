@@ -725,3 +725,15 @@ Derde ronde (besluit groepseigenaar 12 dec: outfits moeten ertoe doen):
 - `server/lib/bewaker.js` niet veranderd: met 10% ruimte in het plafond geeft de bewakertest weer 0 vals alarm (3/3).
 
 - Ronde 3, slot (groepseigenaar, 12 december): loon van een baantje `LOON_W` 9 → 8,3 × W(r) per uur (`server/routes/klusje.js`), zodat klussen voor de gelegenheidsspeler op rang 0 tot 5 minstens 40% van het inkomen blijven (was 39,2%). Daarna is de balanspoort groen.
+
+Integrator ronde 2 (12 december):
+- Oefenen bij een training: score ≥ 0,5 een derde van de resterende tijd eraf, lager 10%, overslaan niets, één keer per niveau
+  (besluit groepseigenaar; `server/routes/training.js` `OEFEN`). Verhoor en bajeswerk ongewijzigd goedgekeurd.
+- Rang 0 en 1 zonder cel (01 §6.1): de hitte van een klus komt daar niet boven 19 (onder ★), `gedeeld/regels/kans.js`
+  `HITTE_ZONDER_CEL`. De simulatie rekent dit plafond (nog) niet mee.
+- Vluchten na een mislukte klus (01 §7.2): kansVoor 45 + 0,6 × Behendigheid (rennen) of Rijden (plankgas) + autobonus (2 tot 10)
+  + kleding.vl − 6 × sterren; kans + 30 × (s − 0,5), begrensd 5..95; mislukt cel × 1,25 en −10 gezondheid; meegaan cel × 0,8;
+  overslaan s 0,3; vanaf ★★★★ geen vlucht (`server/routes/klus.js` `VLUCHT`).
+- Gestolen auto: staat 35 tot 95% (score en geluk), de waarde blijft DOEL_W × W(r) / 0,70 via een deel zonder papieren
+  (`server/routes/autos.js` `AUTO.STAAT`, `trek`).
+

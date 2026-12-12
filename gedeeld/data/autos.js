@@ -50,11 +50,14 @@
 
   function klasse(id) { return (typeof id === 'string' && PER_ID[id]) || null; }
 
-  // Waarde in hele centen. auto = { basis (centen), staat 0..1, sinds (ms) }, index = klasse-index (1 = basis).
+  // Waarde in hele centen. auto = { basis (centen), staat 0..1, deel 0..1, sinds (ms) }, index = klasse-index (1 = basis).
+  // `deel`: een gestolen auto zonder papieren is maar een deel van een gewone auto in dezelfde staat waard (routes/autos.js
+  // trek: zo blijft de opbrengst van carjacken gelijk, terwijl de staat geloofwaardig is). Zonder deel: 1.
   function waarde(auto, index, t) {
     var dagen = Math.max(0, (t - auto.sinds) / DAG_MS);
     var staat = typeof auto.staat === 'number' ? Math.min(1, Math.max(0, auto.staat)) : 1;
-    return Math.floor(auto.basis * (index > 0 ? index : 1) * staat * Math.pow(1 - A.AFSCHRIJVING, dagen));
+    var deel = typeof auto.deel === 'number' ? Math.min(1, Math.max(0, auto.deel)) : 1;
+    return Math.floor(auto.basis * (index > 0 ? index : 1) * staat * deel * Math.pow(1 - A.AFSCHRIJVING, dagen));
   }
   function stalling(w) { return Math.floor(w * A.STALLING); }
   function afzet(w, via) {

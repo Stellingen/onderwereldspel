@@ -234,7 +234,8 @@ test('geen enkele waarde uit de browser geeft of verlengt een lidmaatschap', asy
   assert.equal((await vraag('/api/lid', { id: g, kop: vals })).json.tier, 'gratis');
   assert.equal((await db.q('SELECT COUNT(*) AS n FROM lid_periode WHERE account_id = ?', [g]))[0].n, 0);
   // "mail me als het kan" verandert alleen dat vinkje
-  const m = await vraag('/api/lid/mail', { id: g, body: { aan: true, tier: 2 } });
+  assert.equal((await vraag('/api/lid/mail', { id: g, body: { aan: true, tier: 2 } })).status, 400, 'een tier in het verzoek: geweigerd');
+  const m = await vraag('/api/lid/mail', { id: g, body: { aan: true } });
   assert.deepEqual([m.status, m.json.mailLid], [200, true]);
   assert.equal(await lid.tier(db, g, klok), 'gratis');
 });

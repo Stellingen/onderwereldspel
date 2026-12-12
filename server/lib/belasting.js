@@ -76,7 +76,7 @@ async function waarden(q, rijenBezit, nu) {
     }
     if (r.soort === 'auto') {
       const k = AUTOS.klasse(r.ref);
-      return k ? AUTOS.waarde({ basis: getal(r.inleg), staat: d.staat, sinds: ms(r.sinds) }, idx[k.index], nu) : 0;
+      return k ? AUTOS.waarde({ basis: getal(r.inleg), staat: d.staat, deel: d.deel, sinds: ms(r.sinds) }, idx[k.index], nu) : 0;
     }
     if (r.soort === 'zaak') return Math.floor(getal(r.inleg) * ZAKEN.Z.VERKOOP);
     return 0;

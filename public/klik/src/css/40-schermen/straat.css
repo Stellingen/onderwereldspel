@@ -108,4 +108,13 @@ dialog.blad--klus .klusblad__voet{position:sticky;inset-block-end:0;background:v
   .klusblad--vast .blad__kop{padding:var(--s-5) var(--s-5) var(--s-3)}
   .klusblad--vast .blad__inhoud{padding:0 var(--s-5) var(--s-4)}
 }
+/* vluchten na een mislukte klus: de keuze en de uitslag onder de klusuitslag */
+.vlucht{display:flex;flex-direction:column;gap:var(--s-2);inline-size:100%;margin-block-start:var(--s-2);padding-block-start:var(--s-3);
+  border-block-start:1px solid var(--lijn)}
+.vlucht__kop{font-family:var(--f-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--gezocht)}
+.vlucht--goed .vlucht__kop{color:var(--geld)}
+.vlucht>p{font-size:var(--t-s);line-height:var(--l-s);margin:0}
+.vlucht__keuzes{display:flex;flex-direction:column;gap:var(--s-2)}
+.vlucht__keuzes .knop{inline-size:100%;justify-content:flex-start}
+.vlucht__keuzes .knop[aria-disabled="true"]{opacity:.7}
 }

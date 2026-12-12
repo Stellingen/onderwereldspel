@@ -57,5 +57,5 @@ Hoogvlieger met de hand op 2× (venster): 30ms 97,39%, 100ms 96,15%, 200ms 96,98
 Handwaardering: alle 2.598.960 handen van 5 kaarten kloppen per soort
 Rad: verwachte waarde 0,179 U per draai (1,08% van het daginkomen)
 Verlies per uur op maximale inzet (U): suikerbaron 0,48, visdief 0,24, draak 0,48, hoogvlieger 0,27, mijnenveld 0,27, kraslot 0,45, roulette 0,61, blackjack 0,12, baccarat 0,37, videopoker 0,06, holdem 0,41
-Duur 111 s
+Duur 138 s
 Alle regels kloppen.

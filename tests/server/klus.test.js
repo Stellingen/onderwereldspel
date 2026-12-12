@@ -295,7 +295,7 @@ test('de klok van de browser een dag vooruit verandert niets', async () => {
   assert.equal(e.json.uitslag.wachtTot, klok + 60 * S, 'wachttijd vanaf de klok van de server');
   // de wachttijd loopt niet af door de browserklok
   klok += 3 * S;
-  const b = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid(), nu: morgen } });
+  const b = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid() } });
   assert.deepEqual([b.status, b.json.code], [429, 'wacht']);
   assert.equal(await openTickets(id), 0);
 });

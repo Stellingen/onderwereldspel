@@ -53,7 +53,7 @@ html.in-casinospel body{background:var(--c-zaal)}
 .mv-balk__inzet,.hv-balk__inzet,.ks-balk__inzet{display:flex;align-items:center;gap:4px;min-block-size:56px;padding:0 4px;border-radius:var(--r-m);background:rgb(0 0 0 / .35);box-shadow:inset 0 0 0 1px rgb(233 185 73 / .25)}
 .mv-balk__inzet[hidden],.hv-balk__inzet[hidden],.ks-balk__inzet[hidden]{display:none}
 .mv-balk__stap,.hv-balk__stap,.ks-balk__stap{display:grid;place-items:center;inline-size:44px;block-size:44px;flex:none;padding:0;border-radius:50%;border:1px solid rgb(233 185 73 / .4);
-  background:linear-gradient(180deg,#3A1E22,#24121A);color:#F6D27A;font-size:22px;font-weight:var(--g-kop);line-height:1;transition:transform var(--d-druk) var(--e-std)}
+  background:linear-gradient(180deg,#3A1E22,#24121A);color:#F6D27A;font-size:var(--t-xl);font-weight:var(--g-kop);line-height:1;transition:transform var(--d-druk) var(--e-std)}
 .mv-balk__stap:disabled,.hv-balk__stap:disabled,.ks-balk__stap:disabled{opacity:.35}
 .mv-balk__stap.is-druk,.hv-balk__stap.is-druk,.ks-balk__stap.is-druk{transform:scale(.96)}
 .mv-balk__stap:focus-visible,.hv-balk__stap:focus-visible,.ks-balk__stap:focus-visible{box-shadow:var(--focus)}

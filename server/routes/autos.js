@@ -73,6 +73,7 @@ const AUTO = Object.freeze({
   RIJDEN_WAARDE: 0.01,
   HOOGSTE_KANS: 0.7,           // kans op de hoogste open klasse, anders de klasse eronder
   STAAT_MIN: 0.0001,
+  STAAT: [0.35, 0.95],          // staat van een gestolen auto (geloofwaardig; de waarde komt uit `deel`, zie trek)
   OVERSLAAN_S: K.G.OVERSLAAN_PAK_S,   // 0,3: overslaan telt als s 0,3 (kansVoor − 6, 01 §6.2)
   START_MS: GRENS.KLUS_START_MS,      // hooguit 1 start per 2 s
   OPEN_MAX_MS: GRENS.KLUS_OPEN_MAX_MS // na 15 minuten open: weggelopen
@@ -108,14 +109,21 @@ function kansMetS(kansVoor, s) {
 function pakkans(s) { return AUTO.PAK * (K.G.PAK_BASIS - K.G.PAK_S * K.score(s)); }
 
 // Klasse en staat van een gestolen auto (zonder database). index(id) geeft de klasse-index; worp() in [0, 1).
-function trek(r, rijden, index, worp) {
+// De staat is geloofwaardig (STAAT 35 tot 95%, hoger met een betere score s, overslaan telt als 0,3); de waarde blijft
+// rond het doel: wat de staat te veel zou opleveren, haalt `deel` eraf (geen papieren, AUTOS.waarde). Is de klasse nieuw
+// minder waard dan het doel, dan is de staat hoger (tot 100%) en het deel 1, zoals voorheen.
+function trek(r, rijden, index, worp, s) {
   const open = AUTOS.KLASSEN.filter(k => k.rang <= r);
   const k = open.length > 1 && worp() >= AUTO.HOOGSTE_KANS ? open[open.length - 2] : open[open.length - 1];
-  const spreid = AUTO.SPREIDING[0] + (AUTO.SPREIDING[1] - AUTO.SPREIDING[0]) * worp();
+  const u = worp();                                    // één worp voor spreiding en staat (zelfde aantal worpen als voorheen)
+  const spreid = AUTO.SPREIDING[0] + (AUTO.SPREIDING[1] - AUTO.SPREIDING[0]) * u;
   const doel = AUTO.DOEL_W * E.W(r) / AUTOS.A.HELER * spreid * (1 + AUTO.RIJDEN_WAARDE * Math.max(0, Math.min(25, rijden)));
   const nieuw = k.basis * index(k.index);
-  const staat = Math.max(AUTO.STAAT_MIN, Math.min(1, Math.floor(doel / nieuw * 10000) / 10000));
-  return { klasse: k, staat, waarde: AUTOS.waarde({ basis: k.basis, staat, sinds: 0 }, index(k.index), 0) };
+  const sc = typeof s === 'number' && isFinite(s) ? Math.max(0, Math.min(1, s)) : 0.3;
+  const geloof = AUTO.STAAT[0] + (AUTO.STAAT[1] - AUTO.STAAT[0]) * (0.6 * sc + 0.4 * (1 - u));
+  const staat = Math.floor(Math.max(geloof, Math.min(1, doel / nieuw)) * 10000) / 10000;
+  const deel = Math.max(AUTO.STAAT_MIN, Math.min(1, Math.floor(doel / (nieuw * staat) * 10000) / 10000));
+  return { klasse: k, staat, deel, waarde: AUTOS.waarde({ basis: k.basis, staat, deel, sinds: 0 }, index(k.index), 0) };
 }
 
 // De stand van het spel van een aanpak voor deze speler (zelfde invoer = zelfde stand bij start, einde en naspelen).
@@ -273,9 +281,9 @@ async function afronden(o, st, rij, inv, worp) {
     } else {
       const idx = {};
       for (const kl of AUTOS.KLASSEN) idx[kl.index] = await markt.index(o.c, kl.index);
-      const a = trek(o.tegoed.rang, rijden, i => idx[i], worp);
+      const a = trek(o.tegoed.rang, rijden, i => idx[i], worp, overslaan ? null : s);
       const r = await rijen(o.c, `INSERT INTO bezit (account_id, soort, ref, inleg, sinds, data) VALUES (?, 'auto', ?, ?, ?, ?)`,
-        [id, a.klasse.id, a.klasse.basis, new Date(o.nu), JSON.stringify({ staat: a.staat, gestolen: true, model: null })]);
+        [id, a.klasse.id, a.klasse.basis, new Date(o.nu), JSON.stringify({ staat: a.staat, deel: a.deel, gestolen: true, model: null })]);
       bezitId = Number(r.insertId);
       uitslag.auto = { id: bezitId, klasse: a.klasse.id, staat: a.staat, waarde: a.waarde, heler: AUTOS.afzet(a.waarde, 'heler') };
     }

@@ -451,7 +451,7 @@ module.exports = function site(app, ctx) {
       CANONICAL: escH((siteUrl || '') + pad), ROBOTS: escH(robots || 'noindex,follow'),
       TABBALK: tabbalk(h, TABS.some(t => t.naam === tab) ? tab : null), MAIN: main,
       EXTRA_CSS: toegangCss && extra !== false ? `<link rel="stylesheet" href="${toegangCss.url}">` : '',
-      SEO: seo.kop({ pad, tab: TABS.some(t => t.naam === tab) ? tab : null, geenKruimel: !robots || /noindex/.test(robots) }, { titel, beschrijving })
+      SEO: seo.kop({ pad, tab: TABS.some(t => t.naam === tab) ? tab : null, geenKruimel: (!robots || /noindex/.test(robots)) && !ALLE.some(x => x.pad === pad) }, { titel, beschrijving })
     }));
     return { paginas, css, js, toegangCss, csp, kern, kernHash, open: [...openGezien], h, losPagina };
   }

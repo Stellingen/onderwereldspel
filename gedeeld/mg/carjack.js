@@ -231,14 +231,14 @@
   var DRUK = { druk: { codes: ['Space', 'Enter'], tik: 'veld' } };
   var DRIE = { kies: { codes: 'cijfers', n: 3, tik: 'veld' } };
 
-  // id → tabel (geleende stand), soort, motor en invoer
+  // id → tabel (eigen rij `carjack-<id>` in gedeeld/mg/tabel.js; `leen` = het spel waarvan die rij de stand leent), soort, motor en invoer
   var VARIANTEN = {
-    tank: { tabel: 'grab', soort: 'reactie', acties: DRUK, maak: function (ctx) { return maakReactie(ctx, 0); } },
-    bezorger: { tabel: 'lookout', soort: 'reactie', acties: DRIE, plekken: 3, maak: function (ctx) { return maakReactie(ctx, 3); } },
-    licht: { tabel: 'deal', soort: 'timing', acties: DRUK, maak: maakTiming },
-    garage: { tabel: 'safe', soort: 'timing', acties: DRUK, maak: maakTiming },
-    tik: { tabel: 'sneak', soort: 'timing', acties: DRUK, maak: maakTiming },
-    oprit: { tabel: 'call', soort: 'keuze', acties: DRIE, maak: maakKeuze }
+    tank: { tabel: 'carjack-tank', leen: 'grab', soort: 'reactie', acties: DRUK, maak: function (ctx) { return maakReactie(ctx, 0); } },
+    bezorger: { tabel: 'carjack-bezorger', leen: 'lookout', soort: 'reactie', acties: DRIE, plekken: 3, maak: function (ctx) { return maakReactie(ctx, 3); } },
+    licht: { tabel: 'carjack-licht', leen: 'deal', soort: 'timing', acties: DRUK, maak: maakTiming },
+    garage: { tabel: 'carjack-garage', leen: 'safe', soort: 'timing', acties: DRUK, maak: maakTiming },
+    tik: { tabel: 'carjack-tik', leen: 'sneak', soort: 'timing', acties: DRUK, maak: maakTiming },
+    oprit: { tabel: 'carjack-oprit', leen: 'call', soort: 'keuze', acties: DRIE, maak: maakKeuze }
   };
   Object.keys(VARIANTEN).forEach(function (k) { VARIANTEN[k].id = 'carjack-' + k; Object.freeze(VARIANTEN[k]); });
 

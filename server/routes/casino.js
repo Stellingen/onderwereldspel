@@ -100,7 +100,11 @@ function routes(app, ctx) {
       const tot = Date.now() + WACHT_MAX_MS;
       for (;;) {
         const r = await lib().haal(acc, req.params.id, klok());
-        if (r.spel !== 'hoogvlieger' || r.status !== 'open' || r.stap > stap || Date.now() >= tot || weg) return r;
+        if (r.spel !== 'hoogvlieger' || r.status !== 'open' || r.stap > stap || Date.now() >= tot || weg) {
+          // servertijd van het antwoord, niet van de aankomst: de browser zet zijn klok hierop (en de test op het venster)
+          res.set('X-OW-Tijd', String(klok()));
+          return r;
+        }
         const op = await lib().wachtTot(acc, req.params.id);
         const rest = op == null ? 0 : op - klok();
         await slaap(Math.max(5, Math.min(rest + 1, WACHT_STAP_MS, tot - Date.now())));

@@ -31,6 +31,9 @@
   const PRESETS = [150, 200, 300, 500, 1000, 10000];
 
   C.spel('hoogvlieger', { maak });
+  // de drie luchten (rust, spanning, gevaar) als rgb per kleurstop
+  const hex = h6 => [1, 3, 5].map(i => parseInt(h6.slice(i, i + 2), 16));
+  const LUCHT = [['#060B1C', '#0D1838', '#1C2550', '#2B2A55'], ['#0A0820', '#1E1240', '#45205A', '#7A3058'], ['#12060E', '#3A0E1E', '#7A1E24', '#D0562A']].map(l => l.map(hex));
   const BAK = new Map();
   const RTT = [];                           // gemeten rondreistijden (ms), over vluchten heen
 
@@ -136,10 +139,7 @@
 
     function bak() {
       // drie luchten (rust, spanning, gevaar) om in elkaar over te laten lopen
-      const lucht = (kl) => { const d = brd.doek(B, HO), x = d.ctx; const g = x.createLinearGradient(0, 0, 0, HO); kl.forEach((k, i) => g.addColorStop(i / (kl.length - 1), k)); x.fillStyle = g; x.fillRect(0, 0, B, HO); return d.doek; };
-      const l1 = lucht(['#060B1C', '#0D1838', '#1C2550', '#2B2A55']);
-      const l2 = lucht(['#0A0820', '#1E1240', '#45205A', '#7A3058']);
-      const l3 = lucht(['#12060E', '#3A0E1E', '#7A1E24', '#D0562A']);
+      // (de drie luchten zijn verlopen met dezelfde stops: per beeld mengen we de kleuren en vullen één keer, zie LUCHT)
       // sterren: twee keer zo hoog als het doek, schuiven omlaag als je stijgt
       const st = brd.doek(B, HO * 2), s = st.ctx;
       let z = 0x51ED27;
@@ -204,7 +204,7 @@
       const vuur = brd.doek(80, 80), f = vuur.ctx;
       const fg = f.createRadialGradient(40, 40, 0, 40, 40, 40); fg.addColorStop(0, 'rgba(255,250,210,1)'); fg.addColorStop(0.25, 'rgba(255,190,80,.95)'); fg.addColorStop(0.6, 'rgba(220,60,30,.55)'); fg.addColorStop(1, 'rgba(120,10,10,0)');
       f.fillStyle = fg; f.fillRect(0, 0, 80, 80);
-      spr = { l1, l2, l3, sterren: st.doek, wolk: [wolk(Math.round(B * 0.42)), wolk(Math.round(B * 0.3))], sky: sk.doek, skyH: sh, vlieg: vl.doek, vw: pw, vh: ph, rook: rook.doek, vuur: vuur.doek };
+      spr = { sterren: st.doek, wolk: [wolk(Math.round(B * 0.42)), wolk(Math.round(B * 0.3))], sky: sk.doek, skyH: sh, vlieg: vl.doek, vw: pw, vh: ph, rook: rook.doek, vuur: vuur.doek };
     }
 
     // ---------------------------------------------------------------- beweging
@@ -259,11 +259,15 @@
       // tijd in beeld: tot de knal of tot uitstappen
       const tv = Math.max(0, tijdVan(xm));
       const span = Math.min(1, Math.log(xm / 100) / Math.log(20));
-      // lucht: rust → spanning → gevaar
-      x.globalAlpha = 1; x.drawImage(spr.l1, 0, 0, B, HO);
-      if (span > 0) { x.globalAlpha = Math.min(1, span * 2); x.drawImage(spr.l2, 0, 0, B, HO); }
-      if (span > 0.5) { x.globalAlpha = Math.min(1, (span - 0.5) * 2); x.drawImage(spr.l3, 0, 0, B, HO); }
-      x.globalAlpha = 1;
+      // lucht: rust → spanning → gevaar. Vroeger drie lagen over elkaar; nu dezelfde menging per kleurstop en één vulling
+      // (alle drie verlopen hebben stops op 0, 1/3, 2/3 en 1, dus het beeld is gelijk)
+      const a2 = span > 0 ? Math.min(1, span * 2) : 0, a3 = span > 0.5 ? Math.min(1, (span - 0.5) * 2) : 0;
+      const g = x.createLinearGradient(0, 0, 0, HO);
+      for (let i = 0; i < 4; i++) {
+        const k = [0, 1, 2].map(c => { let v = LUCHT[0][i][c]; v = v + (LUCHT[1][i][c] - v) * a2; v = v + (LUCHT[2][i][c] - v) * a3; return Math.round(v); });
+        g.addColorStop(i / 3, `rgb(${k[0]},${k[1]},${k[2]})`);
+      }
+      x.fillStyle = g; x.fillRect(0, 0, B, HO);
       // hoogte: sterren en wolken zakken, de skyline verdwijnt onderin
       const hoogte = tv * 26;
       const so = hoogte * 0.6 % HO;

@@ -325,3 +325,18 @@ apart draaien (eigen server op 56xx, eigen database) en de stand in `docs/revamp
   aangenomen (`/api/autos/stelen*`, `/api/casino/gezien`, `/api/casino/bevestig` en de rest): zet `VELDEN.eis(b, [...])` vóór
   `opdracht.voer` (de test staat daar op todo). Casino: `server/lib/casino.js` zet zelf `bank`/`zwart` in `tegoed` (r. 634);
   graag via `o.boek` of uitleggen waarom het zo moet (de test kent het als bekend).
+- [x] **Vluchten (extra taak 9)**: migratie `061-vlucht.sql` (soort `vlucht`); `afronden()` maakt bij opgepakt na een gespeelde of
+  overgeslagen klus onder ★★★★ een vluchtticket in plaats van de cel (`uitslag.vlucht = {ticket, autos, straf, kansVoor:
+  {rennen, plankgas: [{auto, kansVoor}]}, verloopt}`); `POST /api/klus/vlucht/{start {ticket, spel, auto?}, einde, stop {keuze:
+  'overslaan'|'opgeven'|'meegaan'}}`; de server speelt de invoer na met `gedeeld/mg/{rennen,plankgas}.js` (`vluchtNaspelen`,
+  een tik zonder plek telt als de goede beweging). kansVoor = 45 + 0,6 × Behendigheid/Rijden + autobonus + kleding.vl (+
+  achtergrond.vl) − 6 × sterren; kans = kansVoor + 30 × (s − 0,5), 5..95. Gelukt hitte +5; mislukt cel × 1,25 (max 60 min) en
+  −10 gezondheid; meegaan cel × 0,8; overslaan, opgeven, weglopen, te snel/te laat en een invoer die niet klopt: s 0,3.
+  `GET /api/klus` geeft een open vlucht als `open: {soort: 'vlucht', spel, vlucht, ...}` en rondt hem na 15 minuten af; ook
+  `taken/tickets-af.js` (`klus.vluchtRondWeg`). Een open vluchtticket of carjackpoging houdt een klusstart tegen (409
+  `ander_ticket`, soort `vlucht` of `auto`). Tests: `tests/server/vlucht.test.js` (5) en `tests/speel/stromen/vlucht.test.js`
+  (6, de drie todo's zijn nu echte tests). Pagina: de keuze Rennen / Plankgas met je <klasse> / Meegaan in het klusblad.
+- [x] Carjacken: `gedeeld/mg/carjack.js` `VARIANTEN[x].tabel = 'carjack-' + x` (`leen` = het geleende spel). Gestolen auto's:
+  `trek()` geeft een geloofwaardige staat (35 tot 95%, hoger met een betere score) en een `deel` (geen papieren) zodat de waarde
+  gelijk blijft aan het doel; `AUTOS.waarde` en `belasting.waarden` rekenen met `deel`. Zelfde aantal worpen, balanspoort groen.
+  `teken/carjack.js` tik: je zit hoger achter het stuur (testkleur 3,0%, grens 1%).

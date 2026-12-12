@@ -84,8 +84,8 @@ test.after(async () => {
   if (tdb) await tdb.weg();
 });
 
-test('de taak kent elke soort met tickets: klus, huurmoord, ontsnap en training', () => {
-  assert.deepEqual(Object.keys(ticketsAf.AFRONDEN).sort(), ['huurmoord', 'klus', 'ontsnap', 'training']);
+test('de taak kent elke soort met tickets: klus, huurmoord, ontsnap, training en vlucht', () => {
+  assert.deepEqual(Object.keys(ticketsAf.AFRONDEN).sort(), ['huurmoord', 'klus', 'ontsnap', 'training', 'vlucht']);
   for (const f of Object.values(ticketsAf.AFRONDEN)) assert.equal(typeof f, 'function');
 });
 

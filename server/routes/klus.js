@@ -9,6 +9,16 @@
 //   POST /api/klus/stop {ticket, keuze, opdracht}      na een start met spel: 'overslaan' (telt als snel gedaan) of
 //                                                      'opgeven' (telt meteen als weggelopen, s = 0,2) → {uitslag, ...}
 //
+// Vluchten (01 §7.2, integrator ronde 2): opgepakt na een gespeelde of overgeslagen klus met minder dan ★★★★ geeft geen
+// cel maar een vluchtticket (klus_ticket soort 'vlucht', migratie 061); de uitslag heeft dan `vlucht: {ticket, autos, kansen}`.
+//   POST /api/klus/vlucht/start {ticket, spel: 'rennen'|'plankgas', auto?, ruim?, opdracht}  → {ticket, zaad, spel, mg, ...}
+//   POST /api/klus/vlucht/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer, stats?, opdracht}
+//   POST /api/klus/vlucht/stop  {ticket, keuze: 'overslaan'|'opgeven'|'meegaan', opdracht}
+// kansVoor = 45 + 0,6 × Behendigheid (rennen) of Rijden (plankgas) + autobonus (plankgas) + kleding.vl − 6 × sterren;
+// kans = kansVoor + 30 × (s − 0,5), begrensd 5..95. Gelukt: geen cel, hitte +5. Mislukt: cel × 1,25 en −10 gezondheid.
+// Overslaan, opgeven, weglopen, te snel, te laat of een invoer die niet klopt: de vlucht met s 0,3. Meegaan: cel × 0,8.
+// De server speelt de invoer na met gedeeld/mg/{rennen,plankgas}.js en het zaad; meer treffers dan het naspelen = 422.
+//
 // Start: klus bestaat, hooguit 1 start per 2 s, rang, niet in cel of ziekenhuis, wachttijd voorbij, genoeg energie
 // (wacht.eisKlus); energie eraf (en de pot Uitgerust), inleg of steekpenning vooraf van het zwart; ticket 'open' met een
 // zaad. Staat er nog een ticket open, dan wordt dat eerst afgerond als weggelopen (s = 0,2).
@@ -41,6 +51,9 @@ const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
 const signalen = require('../lib/signalen');
 const VELDEN = require('../lib/velden');
+const AUTOS = require('../../gedeeld/data/autos');
+const L_RENNEN = require('../../gedeeld/mg/rennen');
+const L_PLANKGAS = require('../../gedeeld/mg/plankgas');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -211,7 +224,10 @@ async function afronden(o, st, rij, inv, worp) {
   if (r.xp > 0) { const x = await o.boek('xp', r.xp, 'klus_xp', { ref, detail: { klus: k.id } }); o.tegoed.xp = x.saldo; o.tegoed.rang = RANG.stand(x.saldo).rang; }
 
   let cel = null;
-  if (r.opgepakt) cel = await bron.zetCel(o, st, { straf: r.straf, reden: 'klus:' + k.id });
+  // vluchten kan na een gespeelde of overgeslagen klus, onder vier sterren (01 §7.1 en §7.2); anders meteen de cel
+  const sterVoor = R.sterren(sp.hitte);
+  const magVluchten = r.opgepakt && sterVoor < J.J.ALTIJD_PAK_STERREN && (inv.telt === 'gespeeld' || inv.telt === 'overgeslagen');
+  if (r.opgepakt && !magVluchten) cel = await bron.zetCel(o, st, { straf: r.straf, reden: 'klus:' + k.id });
   let boete = 0;
   if (r.boete > 0) {
     boete = Math.min(r.boete, o.tegoed.zwart);
@@ -257,6 +273,8 @@ async function afronden(o, st, rij, inv, worp) {
   await rijen(o.c, `UPDATE klus_ticket SET status = ?, s = ?, duur_ms = ?, invoer = ?, uitslag = ?, klaar_op = ?
     WHERE id = ?`, [inv.telt === 'weggelopen' ? 'verlopen' : 'klaar', s, inv.duurMs == null ? null : Math.max(0, Math.min(4294967295, Math.round(inv.duurMs))),
     invoer, JSON.stringify(Object.assign({ _start: begin }, uitslag)), new Date(o.nu), rij.id]);
+  // het klusticket is dicht (u_open laat nu een nieuw ticket toe): het vluchtticket
+  if (magVluchten) uitslag.vlucht = await maakVlucht(o, rij, k, r, sterVoor, begin);
   // extra XP als er een boost aanstond (routes/doelen.js); werkt op afgeronde tickets, dus na het bijwerken hierboven
   const boost = await require('./doelen').boostVerreken(o);
   if (boost > 0) uitslag.boostXp = boost;
@@ -270,6 +288,234 @@ async function rondWeg(o, ticketId, worp = veiligeWorp) {
   const st = await bron.laad(o.c, o.accountId, o.nu);
   const u = await afronden(o, st, r[0], { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(r[0].start_op) }, worp);
   return u;
+}
+
+// ---------------------------------------------------------------------------------------------------- vluchten
+
+const VLUCHT = Object.freeze({
+  BASIS: 45, PER_NIVEAU: 0.6, PER_STER: 6, S_PUNTEN: 30, S_MIDDEN: 0.5, OVERSLAAN_S: 0.3,
+  KANS_MIN: K.G.KANS_MIN, KANS_MAX: K.G.KANS_MAX,
+  CEL_MIS: 1.25, CEL_MEEGAAN: 0.8, CEL_MAX_MIN: 60, SCHADE: 10, HITTE_GELUKT: 5,
+  SPELLEN: Object.freeze({ rennen: 'behendigheid', plankgas: 'rijden' }), MAX_AUTOS: 12
+});
+const VLUCHT_LOGICA = { rennen: L_RENNEN, plankgas: L_PLANKGAS };
+
+async function vluchtNiveaus(c, id) {
+  const v = await rijen(c, "SELECT sleutel, niveau FROM vaardigheid WHERE account_id = ? AND soort = 'training' AND sleutel IN ('behendigheid', 'rijden')", [id]);
+  const n = s => Number((v.find(x => x.sleutel === s) || {}).niveau || 0);
+  return { behendigheid: n('behendigheid'), rijden: n('rijden') };
+}
+// kansVoor van een vlucht (zonder score); b = _start van het vluchtticket, auto = {bonus} of null
+function vluchtKansVoor(b, spel, niv, auto) {
+  return VLUCHT.BASIS + VLUCHT.PER_NIVEAU * (niv[VLUCHT.SPELLEN[spel]] || 0) + (spel === 'plankgas' && auto ? auto.bonus : 0)
+    + (b.vl || 0) - VLUCHT.PER_STER * (b.sterren || 0);
+}
+const vluchtKans = (kv, s) => Math.min(VLUCHT.KANS_MAX, Math.max(VLUCHT.KANS_MIN, kv + VLUCHT.S_PUNTEN * (s - VLUCHT.S_MIDDEN)));
+
+// Een vluchtticket na een mislukte klus (binnen afronden). Geeft wat de browser nodig heeft om te kiezen.
+async function maakVlucht(o, rij, k, r, sterren, begin) {
+  const id = o.accountId;
+  const autos = (await rijen(o.c, "SELECT id, ref FROM bezit WHERE account_id = ? AND soort = 'auto'", [id]))
+    .map(a => ({ id: Number(a.id), klasse: a.ref, bonus: (AUTOS.klasse(a.ref) || {}).vlucht || 0 }))
+    .sort((a, b) => b.bonus - a.bonus || a.id - b.id).slice(0, VLUCHT.MAX_AUTOS);
+  const kleding = begin.kast && begin.kast.eff ? Number(begin.kast.eff.vl) || 0 : 0;
+  const ag = begin.achtergrond && begin.achtergrond.actief && begin.achtergrond.eff ? Number(begin.achtergrond.eff.vl) || 0 : 0;
+  const b = { klusTicket: rij.id, klus: k.id, straf: r.straf, sterren, vl: kleding + ag, autos, klusNr: begin.klusNr || null };
+  const vt = maakUlid(o.nu), vz = crypto.randomInt(0, 2 ** 32);
+  await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
+    VALUES (?, ?, 'vlucht', ?, 'klik', NULL, 1, ?, ?, 'open', ?)`, [vt, id, k.id, vz, new Date(o.nu), JSON.stringify({ _start: b })]);
+  return vluchtBeeld(vt, b, await vluchtNiveaus(o.c, id), o.nu);
+}
+function vluchtBeeld(ticket, b, niv, start) {
+  return {
+    ticket, autos: b.autos, straf: b.straf, verloopt: start + GRENS.KLUS_OPEN_MAX_MS,
+    kansVoor: { rennen: Math.round(vluchtKansVoor(b, 'rennen', niv, null)),
+      plankgas: b.autos.map(a => ({ auto: a.id, kansVoor: Math.round(vluchtKansVoor(b, 'plankgas', niv, a)) })) }
+  };
+}
+
+// De invoer van een vluchtspel naspelen met het zaad (zoals carjacken in routes/autos.js): ruimste venster, een tik zonder
+// plek telt als de goede beweging (ruim). Geeft {treffers, fouten, precies, duurMs, klaar, laatsteT} of null bij rommel.
+const VLUCHT_STAP = 1000 / 120, VLUCHT_MAX_INVOER = 300;
+function vluchtNaspelen(spel, st, zaad, invoer) {
+  const L = VLUCHT_LOGICA[spel];
+  if (!L) return null;
+  if (invoer == null) invoer = [];
+  if (!Array.isArray(invoer) || invoer.length > VLUCHT_MAX_INVOER) return null;
+  const acties = Object.keys(L.ACTIES);
+  const evs = [];
+  for (let i = 0; i < invoer.length; i++) {
+    const x = invoer[i];
+    if (!Array.isArray(x) || x.length < 2 || x.length > 3) return null;
+    const [actie, t] = x;
+    if (!acties.includes(actie) || typeof t !== 'number' || !isFinite(t) || t < 0 || t > GRENS.KLUS_OPEN_MAX_MS) return null;
+    evs.push({ id: i + 1, actie, t, waarde: null, los: false });
+  }
+  evs.sort((a, b) => a.t - b.t || a.id - b.id);
+  const bronR = st.reactie && st.reactie.tik >= st.reactie.toets ? 'tik' : 'toets';
+  let t = 0, eind = null, eindT = null;
+  const ctx = {
+    get t() { return t; }, st, opties: {}, zaad: zaad >>> 0, rng: MG.rng(zaad >>> 0), telefoon: false, persoon: null,
+    venster: () => null, einde(u) { if (!eind) { eind = Object.assign({}, u); eindT = t; } },
+    melding() {}, geluid() {}, laag() { return null; }
+  };
+  const spelL = L.maak(ctx);
+  let i = 0;
+  while (!eind && t < 120000) {
+    t += VLUCHT_STAP;
+    while (i < evs.length && evs[i].t <= t + 1e-9 && !eind) {
+      const ev = evs[i++];
+      // rennen: een tik op de knoppen ging zonder plek mee; tel hem als de beweging die nodig is
+      if (ev.actie === 'knop') ev.actie = spelL.staat().nodig;
+      ev.bron = bronR;
+      ev.geleden = Math.max(0, t - ev.t);
+      spelL.invoer(ev);
+    }
+    if (!eind) spelL.stap(VLUCHT_STAP);
+  }
+  const laatsteT = evs.length ? evs[evs.length - 1].t : 0;
+  if (!eind) return { treffers: 0, fouten: 0, precies: 0, duurMs: Math.round(t), klaar: false, laatsteT };
+  return { treffers: eind.treffers | 0, fouten: eind.fouten | 0, precies: eind.precies | 0, duurMs: Math.round(eindT), klaar: true, laatsteT };
+}
+
+/*
+ * Een open vluchtticket afronden (binnen opdracht.voer). inv = { s (null = overslaan), telt, meegaan, duurMs, invoer }.
+ * Geeft de uitslag {ticket, klus, spel, telt, s, kansVoor, kans, ontsnapt, meegegaan, cel, gezondheid, hitte, ziekenhuis}.
+ */
+async function vluchtAf(o, rij, inv, worp) {
+  const id = o.accountId;
+  const b = (leesJson(rij.uitslag) || {})._start || {};
+  const st = await bron.laad(o.c, id, o.nu);
+  const spel = rij.spel === 'plankgas' ? 'plankgas' : 'rennen';
+  const auto = spel === 'plankgas' ? b.auto || null : null;
+  const niv = await vluchtNiveaus(o.c, id);
+  const kansVoor = vluchtKansVoor(b, spel, niv, auto);
+  const s = inv.s == null ? VLUCHT.OVERSLAAN_S : K.score(inv.s);
+  const u = { ticket: rij.id, klus: rij.ref, spel: inv.meegaan ? null : spel, telt: inv.telt, s: inv.meegaan ? null : s,
+    kansVoor: rond(kansVoor, 1), kans: null, ontsnapt: false, meegegaan: !!inv.meegaan, cel: null, gezondheid: 0, hitte: 0, ziekenhuis: null };
+  let cel = null;
+  if (inv.meegaan) {
+    cel = await bron.zetCel(o, st, { straf: b.straf * VLUCHT.CEL_MEEGAAN, reden: 'vlucht:' + rij.ref });
+  } else {
+    const kans = vluchtKans(kansVoor, s);
+    u.kans = rond(kans, 1);
+    if (worp() * 100 < kans) {
+      u.ontsnapt = true;
+      u.hitte = VLUCHT.HITTE_GELUKT;
+      R.hitteErbij(st, VLUCHT.HITTE_GELUKT);
+    } else {
+      cel = await bron.zetCel(o, st, { straf: Math.min(VLUCHT.CEL_MAX_MIN, b.straf * VLUCHT.CEL_MIS), reden: 'vlucht:' + rij.ref });
+      u.gezondheid = -VLUCHT.SCHADE;
+      const z = await bron.schade(o, st, VLUCHT.SCHADE);
+      u.ziekenhuis = z && z.ziekenhuis ? z.ziekenhuis.tot : null;
+    }
+  }
+  if (cel) u.cel = { tot: cel.celTot, duurS: Math.round(cel.duurS), beslag: cel.beslag };
+  await bron.bewaar(o.c, id, st, o.nu);
+  const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
+  await rijen(o.c, 'UPDATE klus_ticket SET status = ?, s = ?, duur_ms = ?, invoer = ?, uitslag = ?, klaar_op = ? WHERE id = ?',
+    [inv.telt === 'weggelopen' ? 'verlopen' : 'klaar', u.s, inv.duurMs == null ? null : Math.max(0, Math.min(4294967295, Math.round(inv.duurMs))),
+      invoer, JSON.stringify(Object.assign({ _start: b }, u)), new Date(o.nu), rij.id]);
+  return u;
+}
+
+// Een open vluchtticket afronden als weggelopen: de overslaan-uitkomst. Voor taken/tickets-af.js en GET /api/klus.
+async function vluchtRondWeg(o, ticketId, worp = veiligeWorp) {
+  const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [ticketId, o.accountId]);
+  if (!r.length || r[0].status !== 'open' || r[0].soort !== 'vlucht') return null;
+  return vluchtAf(o, r[0], { s: null, telt: 'weggelopen', duurMs: o.nu - ms(r[0].start_op) }, typeof worp === 'function' ? worp : veiligeWorp);
+}
+
+async function vluchtTicket(o, body) {
+  if (typeof body.ticket !== 'string' || !TICKET.test(body.ticket)) throw new SpelFout(400, 'ongeldig', 'Dit kaartje ken ik niet.');
+  const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [body.ticket, o.accountId]);
+  if (!r.length || r[0].soort !== 'vlucht') throw new SpelFout(404, 'geen_ticket', 'Dit kaartje ken ik niet.');
+  return r[0];
+}
+function vluchtDicht(rij) {
+  const u = leesJson(rij.uitslag) || {};
+  delete u._start;
+  return u;
+}
+
+async function vluchtStart(o, body) {
+  const rij = await vluchtTicket(o, body);
+  const b = (leesJson(rij.uitslag) || {})._start || {};
+  const st = await bron.bekijk(o.c, o.accountId, o.nu);
+  if (rij.status !== 'open') return Object.assign({ uitslag: vluchtDicht(rij), al: true }, await beeldVan(o, st));
+  if (!VLUCHT.SPELLEN[body.spel]) throw new SpelFout(400, 'ongeldig', 'Kies rennen of plankgas.');
+  if (rij.spel) {
+    // al gekozen (dubbel verstuurd of verversen): de bewaarde start
+    const mgSt = MG.stand(rij.spel, b.mg);
+    return Object.assign({ ticket: rij.id, zaad: Number(rij.zaad), nu: o.nu, spel: rij.spel, mg: b.mg, minDuurMs: mgSt.minDuurMs, rondes: mgSt.rondes,
+      auto: b.auto || null, al: true }, await beeldVan(o, st));
+  }
+  let auto = null;
+  if (body.spel === 'plankgas') {
+    auto = (b.autos || []).find(a => a.id === body.auto) || null;
+    if (!auto) throw new SpelFout(400, 'geen_auto', 'Met welke auto? Kies een auto uit je garage.');
+  } else if (body.auto !== undefined) throw new SpelFout(400, 'ongeldig', 'Te voet heb je geen auto nodig.');
+  const rang = o.tegoed.rang;
+  const mg = { rangKlus: rang, rang, klusNr: b.klusNr || await klusNummer(o.c, o.accountId), ruim: body.ruim === true };
+  const mgSt = MG.stand(body.spel, mg);
+  const nieuw = Object.assign({}, b, { mg, auto });
+  await rijen(o.c, 'UPDATE klus_ticket SET spel = ?, start_op = ?, uitslag = ? WHERE id = ?',
+    [body.spel, new Date(o.nu), JSON.stringify({ _start: nieuw }), rij.id]);
+  const niv = await vluchtNiveaus(o.c, o.accountId);
+  return Object.assign({ ticket: rij.id, zaad: Number(rij.zaad), nu: o.nu, spel: body.spel, mg, minDuurMs: mgSt.minDuurMs, rondes: mgSt.rondes,
+    auto, kansVoor: Math.round(vluchtKansVoor(nieuw, body.spel, niv, auto)) }, await beeldVan(o, st));
+}
+
+async function vluchtEinde(o, body, worp) {
+  const id = o.accountId;
+  const rij = await vluchtTicket(o, body);
+  if (rij.status !== 'open') return Object.assign({ uitslag: vluchtDicht(rij), al: true }, await beeldVan(o, await bron.bekijk(o.c, id, o.nu)));
+  if (!rij.spel) throw new SpelFout(409, 'geen_spel', 'Kies eerst rennen of plankgas.');
+  const b = (leesJson(rij.uitslag) || {})._start || {};
+  const mgSt = MG.stand(rij.spel, b.mg);
+  const duur = o.nu - ms(rij.start_op);
+  let inv, fout = null;
+  if (duur > GRENS.KLUS_OPEN_MAX_MS) {
+    inv = { s: null, telt: 'te_laat' };
+    fout = { status: 422, code: 'te_laat', fout: 'Je was te lang weg. Het telt als overgeslagen.' };
+  } else if (duur < GRENS.KLUS_EINDE_MIN_DEEL * mgSt.minDuurMs) {
+    inv = { s: null, telt: 'te_snel' };
+    fout = { status: 422, code: 'te_snel', fout: 'Dit ging sneller dan kan. Het telt als overgeslagen.' };
+    if (duur < GRENS.KLUS_TEMPO_DEEL * mgSt.minDuurMs) {
+      await signaal(o.c, id, 'tempo', `vlucht ${rij.spel}: ${duur} ms, minDuur ${mgSt.minDuurMs} ms`,
+        { spel: rij.spel, duurMs: duur, minDuurMs: mgSt.minDuurMs, ticket: rij.id }, o.nu);
+    }
+  } else {
+    const u = { treffers: body.treffers, missers: body.missers, fouten: body.fouten || 0, precies: body.precies || 0, duur_ms: body.duur_ms, s: body.s };
+    const c = MG.controleer(rij.spel, u, mgSt);
+    const n = c.ok ? vluchtNaspelen(rij.spel, mgSt, Number(rij.zaad), body.invoer) : null;
+    let reden = c.ok ? null : c.reden;
+    if (!reden && !n) reden = 'invoer';
+    if (!reden && (u.treffers > n.treffers || (u.precies || 0) > n.precies || (u.fouten || 0) < n.fouten)) reden = 'naspelen';
+    if (!reden && n.laatsteT > duur + 1000) reden = 'klok';
+    if (reden) {
+      inv = { s: null, telt: 'klopt_niet' };
+      fout = { status: 422, code: 'uitslag_klopt_niet', fout: 'Deze uitslag klopt niet. Het telt als overgeslagen.', reden };
+      await signaal(o.c, id, 'score', `vlucht ${rij.spel}: ${reden}`, { spel: rij.spel, ticket: rij.id, reden }, o.nu);
+    } else {
+      inv = { s: MG.score(rij.spel, Object.assign({}, u, { duur_ms: Math.max(n.duurMs, mgSt.minDuurMs) }), mgSt), telt: 'gespeeld' };
+    }
+  }
+  inv.duurMs = duur;
+  inv.invoer = body.invoer === undefined ? null : body.invoer;
+  const uitslag = await vluchtAf(o, rij, inv, worp);
+  return Object.assign(fout || {}, { uitslag }, await beeldVan(o, await bron.bekijk(o.c, id, o.nu)));
+}
+
+async function vluchtStop(o, body, worp) {
+  if (!['overslaan', 'opgeven', 'meegaan'].includes(body.keuze)) throw new SpelFout(400, 'ongeldig', 'Kies overslaan of meegaan.');
+  const rij = await vluchtTicket(o, body);
+  const id = o.accountId;
+  if (rij.status !== 'open') return Object.assign({ uitslag: vluchtDicht(rij), al: true }, await beeldVan(o, await bron.bekijk(o.c, id, o.nu)));
+  const inv = body.keuze === 'meegaan' ? { meegaan: true, telt: 'meegegaan' } : { s: null, telt: body.keuze === 'opgeven' ? 'opgegeven' : 'overgeslagen' };
+  inv.duurMs = o.nu - ms(rij.start_op);
+  const uitslag = await vluchtAf(o, rij, inv, worp);
+  return Object.assign({ uitslag }, await beeldVan(o, await bron.bekijk(o.c, id, o.nu)));
 }
 
 // Wat de browser bij elke stap terugkrijgt.
@@ -305,6 +551,11 @@ async function start(o, body, worp, overslaan) {
     // een open ticket van een andere soort (huurmoord, ...) blokkeert een nieuwe start (u_open geldt voor de hele tabel)
     const ander = await rijen(o.c, "SELECT soort FROM klus_ticket WHERE account_id = ? AND status = 'open' LIMIT 1", [id]);
     if (ander.length) throw new SpelFout(409, 'ander_ticket', 'Rond eerst af waar je mee bezig bent.', { soort: ander[0].soort });
+    // een open carjackpoging (routes/autos.js, eigen tabel) houdt een klusstart ook tegen
+    const TIJD = require('../../gedeeld/tijd');
+    const a = await rijen(o.c, `SELECT id FROM auto_poging WHERE account_id = ? AND dag IN (?, ?) AND JSON_VALUE(uitslag, '$.status') = 'open' LIMIT 1`,
+      [id, TIJD.dag(o.nu), TIJD.dag(o.nu - 24 * 3600 * 1000)]);
+    if (a.length) throw new SpelFout(409, 'ander_ticket', 'Rond eerst af waar je mee bezig bent.', { soort: 'auto' });
   }
   if (oud) {
     afgerond = await afronden(o, st, oud, { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(oud.start_op) }, worp);
@@ -467,17 +718,29 @@ function klus(app, ctx) {
   app.get('/api/klus', lezen, doe(async (req, res) => {
     const id = speler(req);
     const nu = klok();
-    const r = await rijen(ctx.db, "SELECT id, ref, spel, zaad, start_op, uitslag FROM klus_ticket WHERE account_id = ? AND status = 'open'", [id]);
-    let open = null;
-    if (r.length) {
+    let r = await rijen(ctx.db, "SELECT id, soort, ref, spel, zaad, start_op, uitslag FROM klus_ticket WHERE account_id = ? AND status = 'open'", [id]);
+    let open = null, vluchtAfgerond = null;
+    // een vlucht die 15 minuten open staat: de overslaan-uitkomst (zoals weglopen)
+    if (r.length && r[0].soort === 'vlucht' && nu - ms(r[0].start_op) > GRENS.KLUS_OPEN_MAX_MS) {
+      vluchtAfgerond = (await opdracht.voer(ctx.db, { accountId: id, sleutel: null, herkomst: 'server', route: 'klus/vlucht-weg', nu },
+        o => vluchtRondWeg(o, r[0].id, worp))).antwoord;
+      r = [];
+    }
+    if (r.length && r[0].soort === 'vlucht') {
+      const b = (leesJson(r[0].uitslag) || {})._start || {};
+      const st = r[0].spel ? MG.stand(r[0].spel, b.mg) : null;
+      open = { ticket: r[0].id, soort: 'vlucht', klus: r[0].ref, spel: r[0].spel || null, zaad: Number(r[0].zaad), start: ms(r[0].start_op),
+        mg: b.mg || null, minDuurMs: st ? st.minDuurMs : null, auto: b.auto || null,
+        vlucht: vluchtBeeld(r[0].id, b, await vluchtNiveaus(ctx.db, id), ms(r[0].start_op)), verloopt: ms(r[0].start_op) + GRENS.KLUS_OPEN_MAX_MS };
+    } else if (r.length) {
       const begin = (leesJson(r[0].uitslag) || {})._start || {};
       const k = M.klus(r[0].ref);
-      open = { ticket: r[0].id, klus: r[0].ref, spel: r[0].spel, zaad: Number(r[0].zaad), start: ms(r[0].start_op),
+      open = { ticket: r[0].id, soort: r[0].soort, klus: r[0].ref, spel: r[0].spel, zaad: Number(r[0].zaad), start: ms(r[0].start_op),
         mg: begin.mg || null, minDuurMs: k && begin.mg ? mgStand(k, begin.mg).minDuurMs : null,
         verloopt: ms(r[0].start_op) + GRENS.KLUS_OPEN_MAX_MS };
     }
     const n = await rijen(ctx.db, "SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND soort = 'klus' AND status <> 'open'", [id]);
-    res.set('Cache-Control', 'no-store').json({ nu, open, klusNr: Number(n[0].n) + 1, wacht: await wacht.lees(ctx.db, id, nu) });
+    res.set('Cache-Control', 'no-store').json({ nu, open, vluchtAfgerond, klusNr: Number(n[0].n) + 1, wacht: await wacht.lees(ctx.db, id, nu) });
   }));
 
   app.post('/api/klus/start', schrijven, doe(async (req, res) => {
@@ -510,11 +773,36 @@ function klus(app, ctx) {
     const uit = await voer(id, b, 'klus/einde', verzoek, o => einde(o, b, worp));
     stuur(res, uit.antwoord);
   }));
+
+  // vluchten na een mislukte klus (zie boven)
+  app.post('/api/klus/vlucht/start', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const uit = await voer(id, b, 'klus/vlucht-start', { ticket: b.ticket, spel: b.spel, auto: b.auto, ruim: b.ruim }, o => vluchtStart(o, b));
+    stuur(res, uit.antwoord);
+  }));
+  app.post('/api/klus/vlucht/einde', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const verzoek = { ticket: b.ticket, s: b.s, duur_ms: b.duur_ms, treffers: b.treffers, missers: b.missers,
+      fouten: b.fouten, precies: b.precies, invoer: b.invoer };
+    const uit = await voer(id, b, 'klus/vlucht-einde', verzoek, o => vluchtEinde(o, b, worp));
+    stuur(res, uit.antwoord);
+  }));
+  app.post('/api/klus/vlucht/stop', schrijven, doe(async (req, res) => {
+    const id = speler(req);
+    const b = req.body || {};
+    const uit = await voer(id, b, 'klus/vlucht-stop', { ticket: b.ticket, keuze: b.keuze }, o => vluchtStop(o, b, worp));
+    stuur(res, uit.antwoord);
+  }));
 }
 
 module.exports = klus;
 module.exports.reken = reken;
 module.exports.rondWeg = rondWeg;
+module.exports.vluchtRondWeg = vluchtRondWeg;       // taken/tickets-af.js (soort 'vlucht')
+module.exports.VLUCHT = VLUCHT;
+module.exports.vluchtNaspelen = vluchtNaspelen;
 module.exports.afronden = afronden;
 module.exports.vakSterren = vakSterren;
 module.exports.maakUlid = maakUlid;

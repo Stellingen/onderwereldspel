@@ -356,8 +356,101 @@
     return { kop: kk.mislukt, soort: 'mis' };
   }
 
+  // ---------------------------------------------------------------- vluchten (01 §7.2; POST /api/klus/vlucht/*)
+  function autoNaam(id) {
+    const k = OW.data && OW.data.autos && OW.data.autos.klasse(id);
+    return k ? k.naam.toLowerCase() : 'auto';
+  }
+  function vluchtHtml(u, a) {
+    const t = TX().vlucht, v = u.vlucht, x = a.vluchtUitslag;
+    if (x) {
+      const r = [];
+      r.push(x.meegegaan ? t.meegegaan : x.ontsnapt ? t.ontkomen : t.gepakt);
+      if (x.kans != null) r.push(t.kans(Math.round(x.kans)));
+      if (x.cel) r.push(TX().uitslag.cel(Math.max(1, Math.round(x.cel.duurS / 60))));
+      if (x.cel && x.cel.beslag) r.push(TX().uitslag.beslag(geld(x.cel.beslag)));
+      if (x.gezondheid < 0) r.push(TX().uitslag.gezondheid(x.gezondheid));
+      return h`<div class="vlucht vlucht--${x.ontsnapt ? 'goed' : 'mis'}" data-k="v-${x.ticket}"><h4 class="vlucht__kop">${x.ontsnapt ? t.meldOntkomen : t.meldGepakt}</h4>
+        <ul class="uitslag__regels" role="list">${r.map(z => h`<li>${z}</li>`)}</ul></div>`;
+    }
+    const uit = pagina.vluchtBezig ? OW.ruw(' aria-disabled="true"') : '';
+    const minuten = Math.max(1, Math.round((v.straf || 1) * 0.8));
+    if (a.vluchtSpel) {
+      return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p class="kleur-2">${t.uitleg}</p>
+        <div class="vlucht__keuzes"><button type="button" class="knop knop--hoofd" data-actie="klus-vlucht" data-arg="${a.vluchtSpel}"${uit}>${t.verder}</button></div></div>`;
+    }
+    const kv = v.kansVoor || { rennen: 45, plankgas: [] };
+    const autos = (v.autos || []).slice(0, 3);
+    return h`<div class="vlucht" data-k="v-${v.ticket}"><h4 class="vlucht__kop">${t.kop}</h4><p>${t.zin(minuten)}</p><p class="kleur-2">${t.uitleg}</p>
+      <div class="vlucht__keuzes">
+        <button type="button" class="knop knop--hoofd" data-actie="klus-vlucht" data-arg="rennen"${uit}>${ico('gezocht')}${t.rennen(kv.rennen)}</button>
+        ${autos.map(x => { const p = (kv.plankgas || []).find(y => y.auto === x.id); return h`<button type="button" class="knop" data-actie="klus-vlucht" data-arg="${'plankgas:' + x.id}"${uit}>${t.plankgas(autoNaam(x.klasse), p ? p.kansVoor : kv.rennen + x.bonus)}</button>`; })}
+        <button type="button" class="knop" data-actie="klus-vlucht-mee"${uit}>${t.meegaan}</button>
+      </div></div>`;
+  }
+  const vluchtOpen = () => { const a = pagina.blad && pagina.blad.a; return !!(a && a.uitslag && a.uitslag.vlucht && !a.vluchtUitslag); };
+
+  async function vlucht(arg) {
+    const a = pagina.blad && pagina.blad.a;
+    if (!a || !a.uitslag || !a.uitslag.vlucht || a.vluchtUitslag || pagina.vluchtBezig) return;
+    const t = TX().vlucht, ticket = a.uitslag.vlucht.ticket;
+    const [spel, auto] = String(arg).split(':');
+    pagina.vluchtBezig = true;
+    pagina.blad.rev++;
+    OW.na(false);
+    let antwoord = null;
+    try {
+      if (spel === 'meegaan') {
+        antwoord = await OW.mgTicket.vang(() => OW.api.post('/api/klus/vlucht/stop', { ticket, keuze: 'meegaan' }));
+      } else {
+        if (!(await laadMg())) { OW.meld({ soort: 'fout', titel: TX().fout.algemeen }); return; }
+        const lijf = spel === 'plankgas' ? { ticket, spel, auto: Number(auto) } : { ticket, spel: 'rennen' };
+        const start = await OW.mgTicket.vang(() => OW.api.post('/api/klus/vlucht/start', lijf));
+        if (!start || !start.zaad) { if (start && start.uitslag) antwoord = start; else { OW.meld({ soort: 'fout', titel: (start && start.fout) || TX().fout.algemeen }); return; } }
+        else {
+          a.vluchtSpel = start.spel;
+          pagina.mgBezig = true;
+          sluitVenster();
+          try {
+            const r = await OW.mgTicket.speel({
+              start,
+              einde: u => OW.api.post('/api/klus/vlucht/einde', { ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers, missers: u.missers,
+                fouten: u.fouten, precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null }),
+              stop: keuze => OW.api.post('/api/klus/vlucht/stop', { ticket, keuze }),
+              tekst: x => ({ tekst: t.eind(x), gelukt: !!(x && x.uitslag && x.uitslag.ontsnapt) })
+            });
+            antwoord = r.antwoord;
+          } finally { pagina.mgBezig = false; }
+        }
+      }
+      if (antwoord && antwoord.uitslag) {
+        a.vluchtUitslag = antwoord.uitslag;
+        const x = antwoord.uitslag;
+        OW.meld({ soort: x.ontsnapt ? 'winst' : 'verlies', titel: x.ontsnapt ? t.meldOntkomen : t.meldGepakt, groep: 'klus' });
+      } else if (antwoord && antwoord.fout) OW.meld({ soort: 'fout', titel: antwoord.fout });
+    } finally {
+      pagina.vluchtBezig = false;
+      if (pagina.blad) pagina.blad.rev++;
+      OW.na(false);
+      if (!breed() && !pagina.venster && pagina.root && pagina.root.isConnected && pagina.blad) toonVenster();
+    }
+  }
+
+  // na verversen: een open vlucht (GET /api/klus) opent het blad van die klus met alleen de keuze
+  function openVlucht(open) {
+    const k = R().misdaden.klus(open.klus);
+    if (!k || !open.vlucht) return;
+    const oud = pagina.blad;
+    pagina.blad = { id: k.id, keuze: 'spel', fase: 'uitslag', fout: null, rev: (oud ? oud.rev : 0) + 1,
+      a: { uitslag: { ticket: open.ticket, klus: k.id, opgepakt: true, alleenVlucht: true, vlucht: open.vlucht }, vluchtSpel: open.spel || null } };
+    if (breed()) OW.na(false); else toonVenster();
+  }
+
   function bladUitslag(k) {
     const t = TX().uitslag, a = pagina.blad.a, u = a.uitslag;
+    if (u.alleenVlucht) {
+      return h`<div class="uitslag uitslag--gepakt" data-k="u-${u.ticket}"><h3 class="uitslag__kop" tabindex="-1">${t.koppen.gepakt}</h3>${vluchtHtml(u, a)}</div>`;
+    }
     const kop = uitslagKop(u);
     const groot = u.gelukt && u.buit >= 5 * k.gem;
     const regels = [];
@@ -381,12 +474,14 @@
       ${a.fout ? h`<p class="foutvak">${ico('info')}<span>${a.fout}</span></p>` : ''}
       <ul class="uitslag__regels" role="list">${regels.filter(Boolean).map(z => h`<li>${z}</li>`)}</ul>
       ${a.afgerond ? h`<p class="kleur-2 uitslag__vorige">${t.vorige}</p>` : ''}
+      ${u.vlucht ? vluchtHtml(u, a) : ''}
     </div>`;
   }
 
   function bladVoetUitslag(k, i) {
-    const t = TX().uitslag, u = pagina.blad.a.uitslag;
-    if (u.opgepakt || i.cel) {
+    const t = TX().uitslag, a = pagina.blad.a, u = a.uitslag;
+    if (vluchtOpen()) return '';                         // eerst kiezen: rennen, plankgas of meegaan (in de inhoud)
+    if ((u.opgepakt && !(a.vluchtUitslag && a.vluchtUitslag.ontsnapt)) || i.cel) {
       return h`<a class="knop knop--hoofd knop--groot" href="/game/bajes" data-actie="klus-naar" data-arg="/game/bajes">${t.bajes}</a>`;
     }
     const volgende = beste(i, k.id);
@@ -403,7 +498,7 @@
     const k = R().misdaden.klus(b.id), i = info();
     if (b.fase === 'uitslag') {
       const v = beste(i, k.id), d = doel(k, i);
-      return ['u', b.id, b.rev, v ? v.k.id : '', d.reden ? d.reden.code + (d.reden.tot ? Math.round(d.reden.tot / 1000) : '') : '', !!i.cel];
+      return ['u', b.id, b.rev, !!pagina.vluchtBezig, v ? v.k.id : '', d.reden ? d.reden.code + (d.reden.tot ? Math.round(d.reden.tot / 1000) : '') : '', !!i.cel];
     }
     const d = doel(k, i), r = d.reden;
     return ['k', b.id, b.keuze, b.rev, d.kans, d.kansVoor, d.spel, i.hitte >= 5 ? Math.floor(i.hitte / 5) : 0, zacht(i), r ? r.code : '',
@@ -608,6 +703,7 @@
       OW.api.get('/api/klus').then(r => {
         if (!r) return;
         if (r.klusNr) lokaal.klusNr = r.klusNr;
+        if (r.open && r.open.soort === 'vlucht' && !vluchtOpen()) openVlucht(r.open);
         if (r.wacht) for (const [s, tot] of Object.entries(r.wacht)) lokaal.wacht[s] = tot;
         OW.na(false);
       }).catch(() => { /* zonder antwoord blijft het een schatting; de server beslist toch */ });
@@ -660,6 +756,8 @@
       p.actie('klus-kies', (id, el) => { if (R().misdaden.klus(id)) openBlad(id, { opener: el }); });
       p.actie('klus-keuze', arg => { if (pagina.blad) { pagina.blad.keuze = arg === 'snel' ? 'snel' : 'spel'; pagina.blad.fout = null; OW.na(false); } });
       p.actie('klus-doe', id => doeKlus(id));
+      p.actie('klus-vlucht', arg => vlucht(arg));
+      p.actie('klus-vlucht-mee', () => vlucht('meegaan'));
       p.actie('klus-nog', id => { const i = info(), d = doel(R().misdaden.klus(id), i); if (d.reden && d.reden.code === 'wacht') return; openBlad(id); });
       p.actie('klus-volgende', id => openBlad(id));
       // een link in het blad (bajes, trainen): eerst het blad dicht, anders blijft het open boven de nieuwe pagina

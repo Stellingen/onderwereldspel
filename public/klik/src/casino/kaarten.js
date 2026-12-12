@@ -236,7 +236,15 @@
     kt.removeAttribute('data-id');
     kt.setAttribute('aria-label', 'dichte kaart');
   }
-  function zet(kt, id) {
+  function zet(kt, id) { merk(kt, id); verf(kt, id); }
+  // merk: naam en stand (open); verf: het gezicht op het doek
+  function merk(kt, id) {
+    kt.setAttribute('data-id', String(id % 52));
+    kt.setAttribute('aria-label', naam(id));
+    kt.classList.remove('is-dicht');
+  }
+  function verf(kt, id) {
+    if (kt.getAttribute('data-id') !== String(id % 52)) return;     // intussen een andere kaart geworden
     const [B, H] = MAAT[(kt.className.match(/kt--(\w)/) || [0, 'm'])[1]];
     const d = dpr();
     const c = kt.firstChild;
@@ -245,9 +253,6 @@
     const x = c.getContext('2d');
     x.clearRect(0, 0, c.width, c.height);
     x.drawImage(g, 0, 0);
-    kt.setAttribute('data-id', String(id % 52));
-    kt.setAttribute('aria-label', naam(id));
-    kt.classList.remove('is-dicht');
   }
 
   // ---------------------------------------------------------------- animaties van één tafel
@@ -283,18 +288,26 @@
         { transform: `translate(0px, 0px) ${PERS}rotateY(${ry}deg) rotate(${eindDraai}deg) scale(1)`, opacity: 1 }
       ], { duration: (o.duur || 260) * t, delay: (o.na || 0) * t, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' }));
     }
-    // draai: de dichte kaart gaat open (het gezicht wordt meteen op het doek gezet, de rug blijft tot de helft zichtbaar)
+    // draai: de dichte kaart gaat open. Het gezicht wordt pas getekend als de kaart op zijn kant staat (helft van de draai):
+    // zo valt het tekenen van vijf gezichten niet in één beeld maar in het beeld waarin elke kaart aan de beurt is.
     function draai(kt, id, o) {
       o = o || {};
-      zet(kt, id);
-      if (geen()) { klank('omdraai', 0); return null; }
-      const t = snel();
+      if (geen()) { zet(kt, id); klank('omdraai', 0); return null; }
+      merk(kt, id);
+      const t = snel(), duur = (o.duur || 250) * t, gen = generatie;
       klank('omdraai', ((o.na || 0) + (o.duur || 250) * 0.4) * t);
-      return houd(kt.animate([
+      const a1 = houd(kt.animate([
         { transform: PERS + 'rotateY(180deg) scale(1)' },
-        { transform: PERS + 'rotateY(90deg) scale(1.08)', offset: 0.5 },
-        { transform: PERS + 'rotateY(0deg) scale(1)' }
-      ], { duration: (o.duur || 250) * t, delay: (o.na || 0) * t, easing: 'ease-in-out', fill: 'backwards' }));
+        { transform: PERS + 'rotateY(90deg) scale(1.08)' }
+      ], { duration: duur / 2, delay: (o.na || 0) * t, easing: 'ease-in', fill: 'both' }));
+      a1.finished.catch(() => {}).then(() => {
+        verf(kt, id);
+        if (gen === generatie && kt.isConnected) {
+          houd(kt.animate([{ transform: PERS + 'rotateY(90deg) scale(1.08)' }, { transform: PERS + 'rotateY(0deg) scale(1)' }], { duration: duur / 2, easing: 'ease-out' }));
+        }
+        a1.cancel();
+      });
+      return a1;
     }
     // weg: kaarten schuiven naar de afleg (rechtsboven) en verdwijnen
     function weg(kt, o) {
@@ -330,7 +343,8 @@
       return houd(el.animate([{ transform: `translateY(${o.dy == null ? 10 : o.dy}px) scale(${o.s || 0.96})`, opacity: 0 }, { transform: 'none', opacity: 1 }],
         { duration: (o.duur || 220) * t, delay: (o.na || 0) * t, easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'backwards' }));
     }
-    function klaar() { for (const a of Array.from(lopend)) { try { a.finish(); } catch (e) { a.cancel(); } } }
+    let generatie = 0;
+    function klaar() { generatie++; for (const a of Array.from(lopend)) { try { a.finish(); } catch (e) { a.cancel(); } } }
     function stil() { return Promise.all(Array.from(lopend).map(a => a.finished.catch(() => {}))).then(() => (lopend.size ? stil() : undefined)); }
     return { deel, draai, weg, veeg, op, klaar, stil, loopt: () => lopend.size > 0, snel, geen, tijd: ms => (geen() ? 0 : ms * snel()) };
   }

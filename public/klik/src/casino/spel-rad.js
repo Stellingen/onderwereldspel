@@ -235,11 +235,14 @@
       // veeg bij snelheid: twee lichte kopieën net achter de schijf (geen vervaging)
       const v = a.vorig == null ? 0 : a.hoek - a.vorig;
       a.vorig = a.hoek;
+      // tijdens het draaien eenvoudiger schalen (scherp genoeg in beweging, veel minder rekenwerk) en één veegkopie in plaats
+      // van twee; stil staat het rad weer op de hoogste kwaliteit
       x.save(); x.translate(cx, cx);
+      if (!a.klaar) x.imageSmoothingQuality = 'low';
       x.rotate(a.hoek); x.drawImage(spr.schijf, -cx, -cx, S, S);
       if (!a.klaar && Math.abs(v) > 0.06) {
         const sterk = Math.min(1, (Math.abs(v) - 0.06) / 0.12);
-        for (const f of [0.35, 0.7]) { x.globalAlpha = 0.3 * sterk; x.rotate(-v * f * 0.5); x.drawImage(spr.schijf, -cx, -cx, S, S); }
+        x.globalAlpha = 0.4 * sterk; x.rotate(-v * 0.35); x.drawImage(spr.schijf, -cx, -cx, S, S);
         x.globalAlpha = 1;
       }
       x.restore();

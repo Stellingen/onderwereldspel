@@ -5,10 +5,11 @@
 //      nep-klok van Playwright, met de tabelrijen `rennen` en `plankgas`;
 //   2. de beelden van je eigen personage zijn dekkend binnen de omtrek: in elke rij (ook `rennen`, `springen`, `bukken`, `vallen`)
 //      hooguit een paar losse halfdoorzichtige pixels binnen het lijf (echte spleten) en een smalle zachte rand (dekkend()).
-// Wat ontbreekt (todo): de serverkant in routes/klus.js (vluchtticket na een mislukte klus, /api/klus/vlucht/{start,einde,stop})
-// en de keuze in de Klussen-pagina. Het voorstel staat in docs/revamp/bouw/overleg/klikspel-server.md (12 dec, carjacken en
-// vluchten); de todo's hieronder worden echte tests zodra die routes er zijn.
-// Eigen server op een vrije poort (OW_STROOM_POORT, standaard 5372) met een eigen database; of OW_STROOM_URL.
+//   3. (integrator ronde 2) de keuze in de Klussen-pagina na een mislukte klus (een open vluchtticket, zoals routes/klus.js hem
+//      maakt) en de routes /api/klus/vlucht/{start,einde,stop}: Rennen, Plankgas of Meegaan; perfect en niets met de score in
+//      de kans; verversen midden in het spel (Speel verder), overslaan, dubbel en vervalst.
+// Eigen server op een vrije poort (OW_STROOM_POORT, standaard 5372) met een eigen database en de nep-klok van de server
+// (OW_TEST_KLOK=1); met OW_STROOM_URL (zonder database) slaan de tests van 3 over.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -16,16 +17,22 @@ const { tijdelijkeDb, dbEnv, geheimenEnv } = require('../../hulp/omgeving');
 const { startServer, wachtOp } = require('../../hulp/server');
 const H = require('../mg/mg-klus-hulp');
 const M = require('../../../server/db/migreer');
+const crypto = require('node:crypto');
+const { SOCKET, GEBRUIKER } = require('../../hulp/omgeving');
+const { maakDb } = require('../../../server/db/pool');
+const { geefPersoon } = require('../../hulp/persoon');
+const S = require('./mg-stroom-hulp');
 
 const POORT = Number(process.env.OW_STROOM_POORT) || 5372;
-let tdb, server, browser, URL, staat;
+let tdb, server, browser, URL, staat, db;
 
 test.before(async () => {
   if (process.env.OW_STROOM_URL) URL = process.env.OW_STROOM_URL;
   else {
     tdb = await tijdelijkeDb('vlucht');
     await M.migreer(tdb.pool);
-    server = await startServer({ poort: POORT, env: Object.assign({ NODE_ENV: 'test', OW_TEST: '1', OW_DEV: '0', OW_BETAAL: 'nep' },
+    db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: tdb.naam, naam: tdb.naam }, null, { connectionLimit: 3 });
+    server = await startServer({ poort: POORT, env: Object.assign({ NODE_ENV: 'test', OW_TEST: '1', OW_TEST_KLOK: '1', OW_DEV: '0', OW_BETAAL: 'nep' },
       dbEnv(tdb.naam), geheimenEnv()), wachtMs: 60000 });
     URL = server.url;
     await wachtOp(async () => !server.gestopt() && /"database verbonden"/.test(server.uitvoer()) &&
@@ -38,6 +45,7 @@ test.before(async () => {
 test.after(async () => {
   if (browser) await browser.close();
   if (server) await server.stop();
+  if (db) await db.sluit();
   if (tdb) await tdb.weg();
 });
 
@@ -141,6 +149,138 @@ test('sprites: dekkend binnen de omtrek in elke rij; de rand blijft smal (geen d
   } finally { await context.close(); }
 });
 
-test.todo('na een mislukte klus met kans op ontsnappen: keuze Rennen, Plankgas (met een auto in de garage) of Meegaan (routes/klus.js ontbreekt)');
-test.todo('vlucht perfect en niets: de score telt in de vluchtkans (45 + vaardigheid + autobonus + kleding − 6 × sterren + 30 × (s − 0,5))');
-test.todo('vlucht: verversen midden in het spel zet je terug (Speel verder), weglopen en overslaan geven de overslaan-uitkomst, dubbele en vervalste einden');
+// ---------------------------------------------------------------- 3. vluchten in de Klussen-pagina (integrator ronde 2)
+
+// een speler met personage; `auto` zet een auto in zijn garage
+async function vluchter({ auto = null } = {}) {
+  const ctx = await browser.newContext();
+  const naam = `Vl_${crypto.randomBytes(4).toString('hex')}`;
+  const r = await ctx.request.post(URL + '/api/registreer', { headers: { Origin: URL, 'X-OW': '1' }, data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 } });
+  assert.equal(r.status(), 201, 'registreren');
+  await geefPersoon(ctx.request, URL);
+  const st = await ctx.storageState();
+  await ctx.close();
+  const id = Number((await db.q('SELECT id FROM accounts WHERE naam = ?', [naam]))[0].id);
+  const nu = await S.serverNu(URL);
+  let autos = [];
+  if (auto) {
+    const b = await db.q("INSERT INTO bezit (account_id, soort, ref, inleg, sinds, data) VALUES (?, 'auto', ?, 0, ?, '{}')", [id, auto, new Date(nu - 3600000)]);
+    autos = [{ id: Number(b.insertId), klasse: auto, bonus: { brik: 2, stad: 4, midden: 5, sport: 7, luxe: 8, exoot: 10 }[auto] }];
+  }
+  return { id, staat: st, autos };
+}
+// een open vluchtticket zoals routes/klus.js hem na een mislukte klus maakt (opgepakt, straf 5 min, geen sterren)
+async function zetVlucht(sp) {
+  const nu = await S.serverNu(URL);
+  const t = require('../../../server/routes/klus').maakUlid(nu);
+  await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
+    VALUES (?, ?, 'vlucht', 'autokraak', 'klik', NULL, 1, ?, ?, 'open', ?)`, [t, sp.id, crypto.randomInt(0, 2 ** 31), new Date(nu),
+    JSON.stringify({ _start: { klusTicket: 'x', klus: 'autokraak', straf: 5, sterren: 0, vl: 0, autos: sp.autos, klusNr: 20 } })]);
+  return t;
+}
+const vluchtRij = async t => { const r = (await db.q('SELECT status, spel, uitslag FROM klus_ticket WHERE id = ?', [t]))[0]; return Object.assign(r, { u: JSON.parse(r.uitslag) }); };
+async function openKlussen(sp) {
+  const o = { browser, URL };
+  const r = await S.open(o, sp.staat, '/game/straat/klussen');
+  await S.H.tot(r.page, () => !!document.querySelector('.vlucht__keuzes .knop'), null, 30000);
+  return r;
+}
+const knoppen = page => page.evaluate(() => [...document.querySelectorAll('.vlucht__keuzes .knop')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
+// de vlucht spelen in de pagina: perfect (de goede beweging net na het teken) of niets
+async function speelVlucht(page, spel, bot) {
+  await S.begin(page);
+  await S.verschuif(URL, 30000);                 // de server meet de speelduur op zijn eigen (nep-)klok
+  if (bot === 'perfect') {
+    let vorige = -1;
+    for (;;) {
+      const p = await plan(page, vorige);
+      if (p.klaar) break;
+      const codes = spel === 'rennen' ? [RENNEN[p.nodig]]
+        : (p.blok ? ['rem'] : Array(Math.abs(p.d)).fill(p.d < 0 ? 'links' : 'rechts')).map(a => PLANKGAS[a]);
+      for (let i = 0; i < codes.length; i++) { await H.naar(page, p.ts + i * 64); await page.keyboard.press(codes[i]); await page.clock.runFor(16); }
+      vorige = p.ronde;
+      if (p.ronde + 1 >= p.rondes) break;
+    }
+  }
+  for (let i = 0; i < 800 && await page.evaluate(() => MG.huidig && MG.huidig.fase === 'spelen'); i++) await page.clock.runFor(50);
+  return S.eind(page);
+}
+
+test('na een mislukte klus met kans op ontsnappen: keuze Rennen, Plankgas (met een auto in de garage) of Meegaan', { skip: process.env.OW_STROOM_URL ? 'geen database (OW_STROOM_URL)' : false }, async () => {
+  const sp = await vluchter({ auto: 'sport' });
+  const t = await zetVlucht(sp);
+  const { context, page, fouten } = await openKlussen(sp);
+  try {
+    assert.deepEqual(await knoppen(page), ['Rennen, 45% kans', 'Plankgas met je sport, 52% kans', 'Meegaan']);
+    assert.match(await page.evaluate(() => document.querySelector('.vlucht').innerText), /De politie heeft je\. Ren weg, geef plankgas met je auto, of ga mee: dan zit je 4 minuten vast\./);
+    await page.click('[data-actie="klus-vlucht-mee"]');
+    await S.H.tot(page, () => /Je ging rustig mee/.test((document.querySelector('.vlucht') || {}).innerText || ''), null, 15000);
+    const r = await vluchtRij(t);
+    assert.deepEqual([r.status, r.u.meegegaan, r.u.ontsnapt], ['klaar', true, false]);
+    assert.ok(r.u.cel && r.u.cel.duurS > 0);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('vlucht perfect en niets: de score telt in de vluchtkans (45 + vaardigheid + autobonus + kleding − 6 × sterren + 30 × (s − 0,5))', { skip: process.env.OW_STROOM_URL ? 'geen database (OW_STROOM_URL)' : false }, async () => {
+  for (const [spel, bot] of [['rennen', 'perfect'], ['plankgas', 'perfect'], ['rennen', 'niets']]) {
+    const sp = await vluchter({ auto: 'sport' });
+    const t = await zetVlucht(sp);
+    const { context, page, fouten } = await openKlussen(sp);
+    try {
+      await page.click(`[data-actie="klus-vlucht"][data-arg="${spel === 'rennen' ? 'rennen' : 'plankgas:' + sp.autos[0].id}"]`);
+      await S.wachtUitleg(page);
+      const zin = await speelVlucht(page, spel, bot);
+      const r = await vluchtRij(t);
+      assert.equal(r.spel, spel);
+      assert.equal(r.u.telt, 'gespeeld', JSON.stringify(r.u));
+      const kv = 45 + (spel === 'plankgas' ? 7 : 0);
+      if (bot === 'perfect') assert.ok(r.u.s >= 0.9, `${spel} perfect: ${r.u.s}`);
+      else assert.equal(r.u.s, 0);
+      assert.equal(r.u.kansVoor, kv);
+      assert.equal(r.u.kans, Math.round(Math.min(95, Math.max(5, kv + 30 * (r.u.s - 0.5))) * 10) / 10);
+      assert.match(zin, r.u.ontsnapt ? /Ontkomen!/ : /Gepakt\./);
+      await S.H.tot(page, () => !!document.querySelector('.vlucht--goed, .vlucht--mis'), null, 15000);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
+});
+
+test('vlucht: verversen midden in het spel zet je terug (Speel verder), overslaan geeft de overslaan-uitkomst, dubbele en vervalste einden', { skip: process.env.OW_STROOM_URL ? 'geen database (OW_STROOM_URL)' : false }, async () => {
+  const sp = await vluchter();
+  const t = await zetVlucht(sp);
+  const { context, page, fouten } = await openKlussen(sp);
+  try {
+    assert.deepEqual(await knoppen(page), ['Rennen, 45% kans', 'Meegaan']);
+    await page.click('[data-actie="klus-vlucht"][data-arg="rennen"]');
+    await S.begin(page);
+    await page.clock.runFor(1500);
+    // verversen: de keuze is gemaakt, dus Speel verder
+    await page.clock.resume();
+    await S.naar(page, URL + '/game/straat/klussen');
+    await S.H.tot(page, () => !!document.querySelector('.vlucht__keuzes .knop'), null, 30000);
+    assert.deepEqual(await knoppen(page), ['Speel verder']);
+    // een vervalst einde (alles raak zonder invoer) en twee keer hetzelfde: één uitslag, de overslaan-uitkomst
+    await S.verschuif(URL, 30000);
+    const lijf = { ticket: t, s: 1, duur_ms: 9000, treffers: 5, missers: 0, fouten: 0, precies: 5, invoer: [], opdracht: Array.from(crypto.randomBytes(26), x => '0123456789ABCDEFGHJKMNPQRSTVWXYZ'[x & 31]).join('') };
+    const [a, b] = await page.evaluate(async l => {
+      const p = () => fetch('/api/klus/vlucht/einde', { method: 'POST', headers: { 'content-type': 'application/json', 'X-OW': '1' }, body: JSON.stringify(l) }).then(async r => [r.status, await r.json()]);
+      return Promise.all([p(), p()]);
+    }, lijf);
+    assert.deepEqual([a[0], a[1].code, a[1].uitslag.telt, a[1].uitslag.s], [422, 'uitslag_klopt_niet', 'klopt_niet', 0.3]);
+    assert.deepEqual(b[1].uitslag, a[1].uitslag, 'dubbel: dezelfde uitslag');
+    const r = await vluchtRij(t);
+    assert.deepEqual([r.status, r.u.s, r.u.kans], ['klaar', 0.3, 39]);
+
+    // overslaan in de uitleg van een nieuwe vlucht: de overslaan-uitkomst
+    const t2 = await zetVlucht(sp);
+    await S.naar(page, URL + '/game/straat/klussen');
+    await S.H.tot(page, () => !!document.querySelector('.vlucht__keuzes [data-arg="rennen"]'), null, 30000);
+    await page.click('[data-actie="klus-vlucht"][data-arg="rennen"]');
+    await S.overslaan(page);
+    await S.H.tot(page, () => !!document.querySelector('.vlucht--goed, .vlucht--mis'), null, 15000);
+    const r2 = await vluchtRij(t2);
+    assert.deepEqual([r2.u.telt, r2.u.s, r2.u.kans], ['overgeslagen', 0.3, 39]);
+    assert.deepEqual(fouten.filter(f => !/422/.test(f)), []);
+  } finally { await context.close(); }
+});

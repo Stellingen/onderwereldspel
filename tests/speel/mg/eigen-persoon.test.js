@@ -179,7 +179,8 @@ test.before(async () => {
   const { startServer } = require('../../hulp/server');
   let poort = +process.env.OW_EP_POORT || 0;
   if (!poort) for (let p = 4150; p < 4200; p++) if (await vrij(p)) { poort = p; break; }
-  assert.ok(poort >= 4100 && poort < 4200 && await vrij(poort), 'geen vrije poort tussen 4100 en 4199');
+  // een eigen poort via OW_EP_POORT mag overal boven 3200 (de integrator draait op 5600-5699); zonder: 4150 tot 4199
+  assert.ok((process.env.OW_EP_POORT ? poort > 3200 : poort >= 4100 && poort < 4200) && await vrij(poort), 'geen vrije poort (4100 tot 4199, of OW_EP_POORT)');
   tdb = await tijdelijkeDb('m311');
   server = await startServer({ poort, wachtMs: 120000, env: Object.assign(dbEnv(tdb.naam), geheimenEnv(), { OW_DEV: '1', OW_TEST: '1', OW_LOG_STIL: '0' }) });
   const eind = Date.now() + 120000;
@@ -293,8 +294,8 @@ test('Chromium: portret uit geheugen en IndexedDB, opschonen, silhouet zonder sp
   } finally { await context.close(); }
 });
 
-// carjack-tik zet jou pas in beeld na twee keer raak (je zit eerst in je auto): zonder spelen geen pixels (overleg minigames)
-const PAS_LATER = new Set(['carjack-tik']);
+// spellen die jou pas later in beeld zetten (geen meer: bij carjack-tik zit je vanaf het begin zichtbaar achter het stuur)
+const PAS_LATER = new Set([]);
 for (const [spel] of GROEP) {
   test(`Chromium: ${spel} toont jou (h12, platina, #00ff7f), geen oude huid, niets gebouwd en geen SVG tijdens het spelen`, async (t) => {
     const { context, page, fouten } = await H.open(browser, URL, staat, spel, { persoon: TESTPERSOON });
