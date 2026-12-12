@@ -200,79 +200,35 @@
     return uit;
   }
 
-  // ---------------------------------------------------------------- eigen klanken op de audioklok van geluid.js
-  const klankStemmen = [];
-  let ruis = null, klankUit = null;
-  function klankCtx() {
-    if (!C.geluid || !C.geluid.isAan()) return null;
-    const ctx = C.geluid.ontgrendel();
-    if (!ctx) return null;
-    if (!klankUit || klankUit.context !== ctx) {
-      klankUit = ctx.createGain();
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16; comp.ratio.value = 4;
-      klankUit.connect(comp); comp.connect(ctx.destination);
-      ruis = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.6), ctx.sampleRate);
-      const d = ruis.getChannelData(0);
-      let x = 0x1B873593;
-      for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = ((x >>> 0) / 4294967296) * 2 - 1; }
-    }
-    const g = w.S && w.S.inst && Array.isArray(w.S.inst.geluid) ? w.S.inst.geluid : null;
-    klankUit.gain.value = (g ? Math.max(0, Math.min(1, g[1])) : 0.8) * 0.55;
-    return ctx;
-  }
-  function stem(bron, g, t) {
-    bron.startTijd = t;
-    klankStemmen.push(bron);
-    if (klankStemmen.length > 14) { const oud = klankStemmen.shift(); try { oud.stop(); } catch (e) { /* klaar */ } }
-    bron.onended = () => { const i = klankStemmen.indexOf(bron); if (i >= 0) klankStemmen.splice(i, 1); try { g.disconnect(); } catch (e) { /* weg */ } };
-  }
+  // ---------------------------------------------------------------- eigen klanken via geluid.klank (kanaal Casino)
+  // Elk recept meldt zich één keer aan als 'sl.<naam>' bij geluid.js; zo gaan de slotklanken door hetzelfde kanaal, dezelfde
+  // compressor en dezelfde grenzen tegen stapelen als de rest van het casino. Een recept krijgt (c, t, o) zoals voorheen;
+  // bouw.toon en bouw.ruis tekenen op de bouwstenen van geluid.js. Sterkte × 0,73: het oude eigen kanaal stond op 0,55 in
+  // plaats van 0,75, zo blijft de verhouding met de andere geluiden gelijk.
+  let G = null;
+  const ZACHT = 0.73;
   const bouw = {
-    toon(ctx, t, f, duur, o) {
-      o = o || {};
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = o.vorm || 'sine';
-      osc.frequency.setValueAtTime(f, t);
-      if (o.naar) osc.frequency.exponentialRampToValueAtTime(o.naar, t + (o.glij || duur));
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(o.sterkte || 0.2, t + (o.aan || 0.004));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-      osc.connect(g); g.connect(klankUit);
-      osc.start(t); osc.stop(t + duur + 0.03);
-      stem(osc, g, t);
-    },
-    ruis(ctx, t, duur, o) {
-      o = o || {};
-      const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-      b.buffer = ruis;
-      f.type = o.soort || 'bandpass'; f.frequency.setValueAtTime(o.freq || 1500, t); f.Q.value = o.q || 1;
-      if (o.naar) f.frequency.exponentialRampToValueAtTime(o.naar, t + duur);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(o.sterkte || 0.2, t + (o.aan || 0.004));
-      g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-      b.connect(f); f.connect(g); g.connect(klankUit);
-      b.start(t, (o.offset || 0) % 0.4); b.stop(t + duur + 0.03);
-      stem(b, g, t);
-    }
+    toon(c, t, f, duur, o) { o = Object.assign({}, o); o.sterkte = (o.sterkte || 0.2) * ZACHT; o.aan = o.aan || 0.004; if (G) G.toon(t, f, duur + 0.01, o); },
+    ruis(c, t, duur, o) { o = Object.assign({}, o); o.sterkte = (o.sterkte || 0.2) * ZACHT; o.aan = o.aan || 0.004; o.freq = o.freq || 1500; if (G) G.geruis(t, duur + 0.01, o); }
   };
-  // naam → recept(ctx, t, o); de spellen zetten hun eigen recepten erbij
+  // naam → recept(c, t, o); de spellen zetten hun eigen recepten erbij
   const RECEPT = {
     start(c, t) { bouw.ruis(c, t, 0.32, { freq: 400, naar: 1400, q: 0.8, sterkte: 0.08, aan: 0.08 }); },
     rol(c, t, o) { const n = (o && o.n) || 0; bouw.toon(c, t, 150 - n * 6, 0.09, { vorm: 'triangle', sterkte: 0.22 }); bouw.ruis(c, t, 0.05, { freq: 2200, q: 3, sterkte: 0.12, offset: n * 0.07 }); },
     tel(c, t) { bouw.toon(c, t, 1320, 0.05, { vorm: 'sine', sterkte: 0.05 }); },
     klik(c, t) { bouw.ruis(c, t, 0.03, { freq: 3200, q: 4, sterkte: 0.12 }); }
   };
+  const aangemeld = new Set();
   function klank(naam, tPerf, o) {
-    const ctx = klankCtx();
-    if (!ctx || !RECEPT[naam]) return;
-    const t = tPerf != null ? C.geluid.audioOp(tPerf) : ctx.currentTime;
-    try { RECEPT[naam](ctx, t, o || {}); } catch (e) { OW.fout(e, 'slotklank ' + naam); }
+    if (!C.geluid || !C.geluid.klank || !RECEPT[naam]) return;
+    const n = 'sl.' + naam;
+    if (!aangemeld.has(naam)) {
+      C.geluid.klank(n, (t, oo, g) => { G = g; try { RECEPT[naam](null, t, oo); } finally { G = null; } });
+      aangemeld.add(naam);
+    }
+    if (tPerf != null) C.geluid.plan(n, tPerf, o || {}); else C.geluid.speel(n, o || {});
   }
-  function klankStop() {
-    if (!klankUit) return;
-    const ctx = klankUit.context;
-    for (const s of klankStemmen.slice()) if (s.startTijd > ctx.currentTime + 0.01) { try { s.stop(); } catch (e) { /* klaar */ } }
-  }
+  function klankStop() { if (C.geluid) C.geluid.stop('sl.'); }
 
   // ---------------------------------------------------------------- de schil van een slot
   function maak(schil, spec) {

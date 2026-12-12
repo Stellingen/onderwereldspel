@@ -117,14 +117,14 @@
     // oefenen bij een training (spel oefen, 01 §4.3)
     oefen: Object.freeze({
       knop: 'Oefenen',
-      sub: 'Eén keer per level, gratis. Score 50 of meer: het level is meteen klaar. Lager: een derde van de tijd eraf.',
-      gedaan: 'Voor dit level heb je al geoefend.',
+      sub: 'Eén keer per niveau, gratis. Score 50 of meer: het niveau is meteen gehaald. Lager: een derde van de tijd eraf.',
+      gedaan: 'Voor dit niveau heb je al geoefend.',
       level: function (naam, niveau) { return 'Goed geoefend: ' + naam + ' is nu niveau ' + niveau; },
-      sneller: function (klok) { return 'Geoefend: je training is nu klaar om ' + klok; },
+      sneller: function (klok) { return 'Geoefend: je training eindigt nu om ' + klok; },
       niets: 'Je training loopt gewoon door.',
       overgeslagen: 'Oefenen overgeslagen. Je training loopt gewoon door.',
       onderbroken: 'Je oefening werd onderbroken. Je training loopt gewoon door.',
-      kortLevel: 'Level klaar.',
+      kortLevel: 'Niveau gehaald.',
       kortSneller: 'Een derde van de tijd eraf.',
       geenSpel: 'Het spel kon niet laden. Probeer het zo nog eens.'
     }),

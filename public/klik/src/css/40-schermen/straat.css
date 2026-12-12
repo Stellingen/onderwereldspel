@@ -3,6 +3,16 @@
    op de gekozen rij. Alleen transform en opacity bewegen; de uitslag schaalt met het moment (advies 03-ui/06 §3.3). */
 @layer schermen{
 .klussen{display:flex;flex-direction:column;gap:var(--s-3)}
+/* "Opnieuw over 0:57" op één regel */
+.klusblad__voet [data-actie="klus-nog"]{white-space:nowrap}
+/* telefoon: het kopbeeld van Klussen is een smalle band, zodat de eerste klussen meteen in beeld staan (wie klust,
+   wil de lijst zien, niet de kop) */
+@media (width < 1024px){
+  .klussen .kopbeeld--klussen{min-block-size:112px;padding:var(--s-3) var(--s-4)}
+  .klussen .kopbeeld--klussen h1{font-size:var(--t-xl);line-height:var(--l-xl)}
+  .klussen .kopbeeld--klussen p{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:2px}
+  .klussen .kopbeeld--klussen .kopbeeld__pop{block-size:118%;inset-block-end:-30%}
+}
 .filterbalk{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap;margin-block-end:var(--s-2)}
 .filterbalk .chip{font-variant-numeric:tabular-nums}
 

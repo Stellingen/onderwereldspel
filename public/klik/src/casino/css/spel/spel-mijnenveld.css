@@ -67,7 +67,6 @@
 .mv-balk__hoofd.is-uit:not(:disabled) .mv-balk__geld{font-size:var(--t-l);font-family:var(--f-kop);font-weight:var(--g-kop)}
 .mv-balk__ring{position:absolute;inset:-4px;border-radius:inherit;box-shadow:0 0 0 2px #F6D27A;opacity:0;pointer-events:none}
 .mv-balk__hoofd:disabled{opacity:.6}
-.mv.is-storing~*,.mv.is-storing .mv__raster{pointer-events:none}
 @media (min-width:1024px){
   .mv{flex-direction:row;justify-content:center;align-items:center;gap:var(--s-8,48px);padding:var(--s-6) var(--s-6)}
   .mv__links{inline-size:auto;max-inline-size:none}

@@ -143,7 +143,7 @@
       vorige: 'Je vorige klus stond nog open. Die telt als weggelopen.',
       gestopt: 'Je stopte het spel. De klus telt als weggelopen zodra je een nieuwe begint, of na 15 minuten.',   // alleen als de server niet antwoordt
       nogEens: 'Nog een keer',
-      nogEensOver: 'Nog een keer over',
+      nogEensOver: 'Opnieuw over',
       volgende: 'Volgende klus',
       bajes: 'Naar de bajes',
       lijst: 'Terug naar de lijst',

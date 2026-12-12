@@ -116,7 +116,7 @@ test('een training starten: de plek telt af en de knoppen zeggen tot wanneer je 
       uit: [...document.querySelectorAll('[data-actie="trainen-start"]')].every(k => k.getAttribute('aria-disabled') === 'true'),
       zwart: T.tegoed.zwart
     }));
-    assert.match(uit.plek, /^Plek 1 Kracht naar niveau 1 (9:5\d|10:00) ?tot \d\d:\d\d( Oefenen Eén keer per level, gratis\..*)?$/);
+    assert.match(uit.plek, /^Plek 1 Kracht naar niveau 1 (9:5\d|10:00) ?tot \d\d:\d\d( Oefenen Eén keer per niveau, gratis\..*)?$/);
     assert.match(uit.vol, /^Je plekken en je wachtrij zijn vol\. Over (9:5\d|10:00) is er weer ruimte\.$/);
     assert.ok(uit.uit, 'Gratis: 1 plek, geen wachtrij');
     assert.equal(uit.zwart, zwart0 - V.prijs(0));

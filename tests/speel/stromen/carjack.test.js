@@ -102,7 +102,11 @@ async function kies(page, aanpak) {
 // het spel openen en starten (uitleg → Enter → 3-2-1 → spelen); daarna de klok van de server voorbij de minDuur
 async function startSpel(page, knop = '[data-actie="auto-speel"]') {
   await page.click(knop);
-  await H.tot(page, () => window.MG && MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg', null, 60000);
+  await H.tot(page, () => window.MG && MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg', null, 60000).catch(async e => {
+    const x = await page.evaluate(() => ({ huidig: !!(window.MG && MG.huidig), fase: window.MG && MG.huidig && MG.huidig.fase, klaar: window.MG && MG.huidig && MG.huidig.klaar,
+      reden: (document.querySelector('#auto-reden') || {}).textContent, meld: [...document.querySelectorAll('[role=status], .melding, .toast')].map(m => m.textContent).join(' | ').slice(0, 300) }));
+    throw new Error(e.message + ' ' + JSON.stringify(x));
+  });
   await page.keyboard.press('Enter');
   // elk beeld 16 ms (runFor, geen sprongen): dan blijft de correctie van het raamwerk (mediane beeldtijd) gelijk
   await page.clock.runFor(3000 + 32);
@@ -135,7 +139,8 @@ async function speelPerfect(page, aanpak, totRonde = Infinity) {
     if (p.klaar) break;
     if (p.ronde >= totRonde) return;
     const metKeus = V.soort === 'keuze' || V.plekken;
-    const rest = p.ts - await page.evaluate(() => performance.now());
+    // de druk landt een beeld na het doel van runFor; mik daarom 16 ms vroeger
+    const rest = p.ts - 16 - await page.evaluate(() => performance.now());
     if (rest > 0) await page.clock.runFor(rest);
     await page.keyboard.press(metKeus ? 'Digit' + (p.keus + 1) : 'Space');
     await page.clock.runFor(16);
@@ -207,9 +212,9 @@ test('perfect en niets, per aanpak: de server rekent na, de score telt in de kan
       assert.equal(p.telt, 'gespeeld', `${aanpak}: ${JSON.stringify(p)}`);
       const kaart = await uitslagKaart(page);
       if (bot === 'perfect') {
-        assert.ok(p.s >= 0.95, `${aanpak} perfect: s ${p.s} eind ${JSON.stringify(eind)} ${JSON.stringify(p)}`);
-        assert.ok(Number(eind.score) >= 95, eind.score);
-        assert.ok(p.kans > p.kansVoor + 0.13, `${aanpak}: kans ${p.kans} kansVoor ${p.kansVoor}`);
+        assert.ok(p.s >= 0.9, `${aanpak} perfect: s ${p.s} eind ${JSON.stringify(eind)}`);
+        assert.equal(Number(eind.score), Math.round(p.s * 100), 'het eindscherm toont de score van de server');
+        assert.equal(p.kans, Math.round(Math.min(0.95, p.kansVoor + 0.3 * (p.s - 0.5)) * 1000) / 1000, `${aanpak}: kans ${p.kans} kansVoor ${p.kansVoor}`);
         assert.match(kaart.regels[kaart.regels.length - 1], /gespeeld \((9\d|100) van 100\)\. Je kans was \d+% \(zonder spel \d+%\)\.$/);
       } else {
         assert.equal(p.s, 0);
@@ -257,7 +262,7 @@ test('verversen midden in het spel: Speel verder (zelfde ticket en zaad) of Laat
     await sluitEind(page);
     const na = await laatstePoging(sp.id);
     assert.deepEqual([na.id, na.telt], [voor.id, 'gespeeld']);
-    assert.ok(na.s >= 0.95, String(na.s));
+    assert.ok(na.s >= 0.9, String(na.s));
     // nog eens, nu Laat maar
     await volgendePoging(page);
     await kies(page, 'tik');

@@ -4,7 +4,13 @@
  * Alles gaat door kanaal Casino (S.inst.geluid[1], standaard aan) en een compressor. Geluid wordt nooit met setTimeout
  * gestart: wie een geluid op een tijdstip van de spelklok (performance.now) wil, roept plan(naam, tPerf) aan; een kleine
  * planner zet alles wat binnen 100 ms valt vast op de audioklok via getOutputTimestamp(). stop() haalt wat nog niet klonk.
- * Hooguit 10 stemmen, hetzelfde geluid hooguit één keer per 50 ms.
+ * Niets stapelt tot lawaai: hooguit 12 stemmen (de oudste stopt), hetzelfde geluid hooguit één keer per 50 ms en hooguit
+ * vier keer per 250 ms, en hooguit 8 geluiden die binnen 100 ms beginnen (feest gaat altijd voor).
+ *
+ * Eigen klanken van een spel: klank(naam, fn) met fn(t, o, {toon, geruis}) → het geluid gaat door hetzelfde kanaal Casino,
+ * dezelfde compressor en dezelfde grenzen als de vaste namen. Namen met een voorvoegsel per spel (sl.rol, mv.bom, ...); de
+ * vaste namen en win en groot kun je niet overschrijven. toon(t, freq, duur, {vorm, naar, glij, sterkte, aan}),
+ * geruis(t, duur, {soort, freq, naar, q, sterkte, aan, offset}).
  *
  * Vieren: feestgeluid (win, groot) mag alleen via feest(x) met x = uitbetaling / inzet > 1. Bij x ≤ 1 klinkt `terug`
  * (neutraal) of niets. Elk feestgeluid komt in log (voor de tests: nooit feest bij uitbetaling ≤ inzet).
@@ -12,8 +18,9 @@
  *   OW.casino.geluid.speel(naam, {t, sterkte})   nu (of op audiotijd t)
  *   OW.casino.geluid.plan(naam, tPerf, opties)   op een tijdstip van performance.now()
  *   OW.casino.geluid.feest(x, tPerf)             winst- of terug-geluid naar x
+ *   OW.casino.geluid.klank(naam, fn)             eigen klank aanmelden (geeft true als dat lukte)
  *   OW.casino.geluid.stop()   .aan(bool)   .isAan()   .ontgrendel()   .log   .audioOp(tPerf)
- * Namen: fiche, weg, draai, bal, klak, terug, win, groot, fout.
+ * Namen: fiche, weg, draai, bal, klak, kaart (delen), omdraai (een kaart gaat open), terug, win, groot, fout.
  */
 (function (w) {
   'use strict';
@@ -75,9 +82,11 @@
   }
 
   // ---------------------------------------------------------------- bouwstenen
-  function stem(bron, g) {
+  let bezig = '';                        // naam van het geluid dat nu stemmen maakt (voor stop(voorvoegsel))
+  function stem(bron, g, t) {
+    bron.naam = bezig; bron.begin = t;
     stemmen.push(bron);
-    if (stemmen.length > 10) { const oud = stemmen.shift(); try { oud.stop(); } catch (e) { /* al klaar */ } }
+    if (stemmen.length > 12) { const oud = stemmen.shift(); try { oud.stop(); } catch (e) { /* al klaar */ } }
     bron.onended = () => { const i = stemmen.indexOf(bron); if (i >= 0) stemmen.splice(i, 1); try { g.disconnect(); } catch (e) { /* weg */ } };
   }
   function toon(t, freq, duur, o) {
@@ -85,27 +94,28 @@
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = o.vorm || 'sine';
     osc.frequency.setValueAtTime(freq, t);
-    if (o.naar) osc.frequency.exponentialRampToValueAtTime(o.naar, t + duur);
+    if (o.naar) osc.frequency.exponentialRampToValueAtTime(o.naar, t + (o.glij || duur));
     const s = (o.sterkte || 0.3);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(s, t + (o.aan || 0.005));
     g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
     osc.connect(g); g.connect(uit);
     osc.start(t); osc.stop(t + duur + 0.02);
-    stem(osc, g);
+    stem(osc, g, t);
   }
   function geruis(t, duur, o) {
     o = o || {};
     const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     b.buffer = ruis;
-    f.type = o.soort || 'bandpass'; f.frequency.value = o.freq || 2000; f.Q.value = o.q || 1;
+    f.type = o.soort || 'bandpass'; f.frequency.setValueAtTime(o.freq || 2000, t); f.Q.value = o.q || 1;
+    if (o.naar) f.frequency.exponentialRampToValueAtTime(o.naar, t + duur);
     const s = o.sterkte || 0.2;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(s, t + (o.aan || 0.003));
     g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
     b.connect(f); f.connect(g); g.connect(uit);
     b.start(t, ((o.offset || 0) % 0.9)); b.stop(t + duur + 0.02);
-    stem(b, g);
+    stem(b, g, t);
   }
 
   const KLANK = {
@@ -114,6 +124,10 @@
     draai(t) { geruis(t, 0.9, { soort: 'lowpass', freq: 500, sterkte: 0.12, aan: 0.15 }); },
     bal(t, o) { geruis(t, 0.035, { freq: 5200, q: 6, sterkte: 0.16 * ((o && o.sterkte) || 1), offset: t * 7 }); },
     klak(t) { geruis(t, 0.08, { freq: 2600, q: 4, sterkte: 0.4 }); toon(t, 820, 0.09, { vorm: 'triangle', sterkte: 0.1 }); },
+    // een kaart over het vilt: kort papier dat van hoog naar laag veegt, met een zacht tikje bij het landen
+    kaart(t, o) { const v = ((o && o.n) || 0) % 4; geruis(t, 0.07, { freq: 5200 - v * 300, naar: 1800, q: 1.4, sterkte: 0.16, offset: v * 0.13 }); geruis(t + 0.055, 0.03, { freq: 1300, q: 2, sterkte: 0.1 }); },
+    // een kaart gaat open: een droog knipje van de rand
+    omdraai(t) { geruis(t, 0.035, { freq: 3400, q: 2.5, sterkte: 0.2 }); toon(t, 1500, 0.025, { vorm: 'triangle', sterkte: 0.04 }); },
     terug(t) { toon(t, 520, 0.12, { vorm: 'sine', sterkte: 0.1 }); },
     fout(t) { toon(t, 220, 0.12, { vorm: 'square', sterkte: 0.05 }); },
     win(t, o) {
@@ -130,6 +144,24 @@
     }
   };
   const FEEST = new Set(['win', 'groot']);
+  const VAST = new Set(Object.keys(KLANK));
+  const BOUW = { toon: (t, f, d, o) => toon(t, f, d, o), geruis: (t, d, o) => geruis(t, d, o) };
+  function klank(naam, fn) {
+    if (typeof naam !== 'string' || typeof fn !== 'function' || VAST.has(naam)) return false;
+    KLANK[naam] = (t, o) => fn(t, o || {}, BOUW);
+    return true;
+  }
+  // dichtheid: begintijden per naam en van alles samen (audiotijd), om stapelen te voorkomen
+  const recent = new Map();
+  const alles = [];
+  function teDruk(naam, t) {
+    const r = recent.get(naam) || [];
+    while (r.length && t - r[0] > 0.25) r.shift();
+    while (alles.length && t - alles[0] > 0.1) alles.shift();
+    if (r.length >= 4 || alles.length >= 8) return true;
+    r.push(t); alles.push(t); recent.set(naam, r);
+    return false;
+  }
 
   function speel(naam, o) {
     o = o || {};
@@ -138,13 +170,15 @@
     const t = o.t != null ? o.t : ctx.currentTime;
     const vorig = laatst.get(naam);
     if (vorig != null && Math.abs(t - vorig) < 0.05) return false;
-    laatst.set(naam, t);
     if (FEEST.has(naam)) {
       if (!(o.x > 1)) { log.push({ naam, x: o.x, geweigerd: true }); return false; }
       log.push({ naam, x: o.x, t });
-    }
+    } else if (teDruk(naam, t)) return false;
+    laatst.set(naam, t);
     uit.gain.value = volume();
+    bezig = naam;
     try { KLANK[naam](t, o); } catch (e) { OW.fout(e, 'geluid ' + naam); }
+    bezig = '';
     return true;
   }
 
@@ -167,11 +201,17 @@
   // de spellus mag de planner ook zelf aanroepen in zijn eigen frame
   function tik() { if (wacht.length) { if (planner) w.cancelAnimationFrame(planner); verwerk(); } }
 
-  function stop() {
-    wacht.length = 0;
-    if (planner) { w.cancelAnimationFrame(planner); planner = 0; }
+  // stop(): alles weg. stop('sl.'): alleen wat met dat voorvoegsel nog moet komen (gepland of nog niet begonnen), zodat
+  // overslaan in een spel geen klanken van later meer laat horen en wat al klinkt rustig uitklinkt
+  function stop(voor) {
+    if (voor) { for (let i = wacht.length - 1; i >= 0; i--) if (wacht[i].naam.startsWith(voor)) wacht.splice(i, 1); }
+    else wacht.length = 0;
+    if (!wacht.length && planner) { w.cancelAnimationFrame(planner); planner = 0; }
     if (!ctx) return;
-    for (const s of stemmen.slice()) { try { if (s.startTijd == null) s.stop(); } catch (e) { /* al klaar */ } }
+    for (const s of stemmen.slice()) {
+      if (voor && !(s.naam && s.naam.startsWith(voor) && s.begin > ctx.currentTime + 0.01)) continue;
+      try { s.stop(); } catch (e) { /* al klaar */ }
+    }
   }
 
   function feest(x, tPerf) {
@@ -192,5 +232,5 @@
     else ontgrendel();
   }
 
-  C.geluid = { speel, plan, tik, stop, feest, aan, isAan: aanStand, ontgrendel, audioOp, log, FEEST };
+  C.geluid = { speel, plan, tik, stop, feest, aan, klank, isAan: aanStand, ontgrendel, audioOp, log, FEEST };
 })(globalThis);

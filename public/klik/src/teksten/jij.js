@@ -169,7 +169,7 @@
       slagKlaarZin: 'Zes rondes: druk zodra de lamp groen wordt, sneller dan hun voorman. Vier rondes of meer is winst.',
       slagGeenOver: 'Je hebt je drie slagen van deze periode gespeeld.',
       duelAccount: datum => `Een duel kan vanaf ${datum}, als je account een week oud is.`,
-      duelKlaarZin: teVerslaan => `Win meer dan ${teVerslaan} van de zes rondes en de stoel is van jou.`,
+      duelKlaarZin: teVerslaan => `Haal meer dan ${teVerslaan} van de zes rondes en de stoel is van jou.`,
       slagUit: Object.freeze({
         winst: (g, eer) => `Gewonnen: ${g} van 6 rondes. 3 punten voor je familie, ${eer} eer voor jou.`,
         gelijk: (g, eer) => `Gelijk: ${g} van 6 rondes. 1 punt voor je familie, ${eer} eer voor jou.`,

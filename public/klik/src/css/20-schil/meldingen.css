@@ -6,7 +6,7 @@
 .meldingen{position:fixed;z-index:var(--stapel-melding);inset-inline:var(--s-3);inset-block-end:calc(var(--tabbalk-h) + var(--s-2) + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:var(--s-2);pointer-events:none}
 .melding{pointer-events:none;display:flex;align-items:center;gap:var(--s-3);min-block-size:52px;padding:var(--s-2) var(--s-1) var(--s-2) var(--s-3);border-radius:var(--r-l);
-  background:color-mix(in srgb,var(--vlak-3) 94%,transparent);border:1px solid var(--lijn-sterk);box-shadow:var(--schaduw-3);animation:melding-in var(--d-traag) var(--e-uit);
+  background:var(--vlak-3);border:1px solid var(--lijn-sterk);box-shadow:var(--schaduw-3);animation:melding-in var(--d-traag) var(--e-uit);
   transition:opacity var(--d-mid) var(--e-in),transform var(--d-mid) var(--e-in)}
 .melding.is-weg{opacity:0;transform:translateY(8px)}
 .melding__ico{inline-size:32px;block-size:32px;border-radius:var(--r-m);display:grid;place-items:center;flex:none;background:var(--vlak-2);color:var(--tekst-2)}

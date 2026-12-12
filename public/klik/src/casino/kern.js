@@ -24,7 +24,9 @@
  *   schil.geluid, schil.bord      geluid.js en bord.js
  * Een spel geeft terug: { toon(ronde, {hervat}), toets(e) → true als afgehandeld, stop(), uitleg: {tabel()} }.
  *
- *   schil.actie(lijf)             keuzeronde: POST /actie zoals ronde() (opnieuw proberen, storing, saldo); Ronde of null
+ *   schil.actie(lijf)             keuzeronde: POST /actie zoals ronde() (opnieuw proberen, storing, saldo). Geeft de Ronde;
+ *                                 bij een fout waar de server de ronde bij stuurt die ronde met _fout = code (het spel maakt
+ *                                 af), anders null (de fout staat dan in beeld)
  *   schil.neem(ronde)             saldo uit een Ronde die het spel zelf ophaalde
  * Kop van 48 px: terug, naam, saldo, geluid, ⋯ (Zo werkt het, Snelheid, Ander spel, Je grenzen; pagina's voegen rijen toe
  * via OW.casino.meerExtra, zie meerRijen). Onderin de balk van het
@@ -195,7 +197,6 @@
     document.documentElement.classList.add('in-casinospel');
     document.title = s.naam + ' · Casino · Onderwereld';
     vanT();
-    if (C.gespeeld && def) C.gespeeld(id);
 
     OW.morph(root, h`<div class="cspel" data-spel="${id}">
       <header class="cspel__kop">
@@ -230,15 +231,30 @@
     zetNetto(q('[data-netto]'));
     zetGeluidKnop(q('[data-cs="geluid"]'));
 
-    if (!def) {
-      OW.morph(q('[data-veld]'), h`<div class="cspel__binnenkort">
-        <img src="${C.covers.url(id)}" alt="" width="320" height="200">
-        <h2>${s.naam} komt binnenkort</h2><p>Dit spel staat nog niet open. Lees alvast hoe het werkt, of kies een ander spel.</p>
-        <div class="knoppen"><button type="button" class="knop" data-cs="uitleg">Zo werkt het</button><a class="knop knop--hoofd" href="/game/casino" data-nav>Naar de lobby</a></div>
-      </div>`.html);
-      return st;
-    }
+    // het spel zelf: meteen als de module er is, anders staat de schil er al (kop, lege balk, spelgeldregel) en komt het spel
+    // erin zodra zijn bundel binnen is (lobby.js begon daar al mee bij de tik)
+    if (def) return start(st);
+    OW.morph(q('[data-veld]'), h`<div class="cspel__laad" aria-hidden="true"><img src="${C.covers.url(id)}" alt="" width="320" height="200" decoding="async"></div>`.html);
+    OW.morph(q('[data-balk]'), '<div class="cspel__balkleeg" aria-hidden="true"></div>');
+    st.el.classList.add('is-laad');
+    (C.laad ? C.laad(id) : Promise.resolve(false)).then(() => {
+      if (huidig !== st || st.gesloten) return;
+      st.def = spellen.get(id);
+      st.el.classList.remove('is-laad');
+      if (!st.def) {
+        OW.morph(q('[data-veld]'), h`<div class="cspel__fout"><p>${s.naam} gaat nu niet open. Probeer het nog eens.</p><a class="knop knop--hoofd" href="/game/casino" data-nav>Naar de lobby</a></div>`.html);
+        return;
+      }
+      q('[data-veld]').replaceChildren(); q('[data-balk]').replaceChildren();
+      start(st);
+    });
+    return st;
+  }
 
+  function start(st) {
+    const { id, el, def } = st;
+    const q = sel => el.querySelector(sel);
+    if (C.gespeeld) C.gespeeld(id);
     // de schil die het spel krijgt
     const schil = {
       id, veld: q('[data-veld]'), balk: q('[data-balk]'), geluid: C.geluid, bord: C.bord, data: C.data,
@@ -262,9 +278,9 @@
         m.className = 'cspel__melding' + (soort ? ' cspel__melding--' + soort : '');
       },
       ronde: verzoek => ronde(st, verzoek),
-      // keuzerondes (casino-extra): POST /api/casino/actie met hetzelfde opnieuw proberen, dezelfde storingsregel en hetzelfde
-      // saldo als ronde(); lijf = {ronde_id, stap, actie, arg?, x_gezien?}. Geeft de Ronde of null (de fout staat in beeld;
-      // bij 'stap' toont de schil de ronde zoals de server hem heeft).
+      // keuzerondes: POST /api/casino/actie met hetzelfde opnieuw proberen, dezelfde storingsregel en hetzelfde saldo als
+      // ronde(); lijf = {ronde_id, stap, actie, arg?, x_gezien?}. Geeft de Ronde, bij een fout met ronde die ronde met
+      // _fout (zie actie()), anders null.
       actie: lijf => actie(st, lijf),
       // saldo uit een Ronde die het spel zelf ophaalde (/wacht, /rad, /ronde/:id)
       neem(r) { neemSaldo(r); st.kopSaldo(); },
@@ -397,14 +413,20 @@
     try {
       const r = await stuur('/api/casino/actie', lijf, { weg: () => st.gesloten, storing: ms => storing(st, ms) });
       neemSaldo(r);
+      st.kopSaldo();
       return r;
     } catch (e) {
       if (e.code === 'weg') return null;
-      st.schil.melding(ZINNEN[e.code] || e.message, 'fout');
+      // de server stuurt de ronde mee (al verder gespeeld door dubbel tikken of in een ander tabblad, of deze keuze mocht
+      // niet): het spel krijgt die ronde terug met _fout = de code en maakt zelf af (vakje, uitstappen, de hand)
       if (e.lijf && e.lijf.ronde) {
         neemSaldo(e.lijf.ronde);
-        if (e.code === 'stap' && st.spel && st.spel.toon) { e.lijf.ronde._hervat = true; st.spel.toon(e.lijf.ronde, { hervat: true }); }
+        st.kopSaldo();
+        if (e.code !== 'stap') { st.schil.melding(ZINNEN[e.code] || e.message, 'fout'); if (C.geluid) C.geluid.speel('fout'); }
+        e.lijf.ronde._fout = e.code || 'fout';
+        return e.lijf.ronde;
       }
+      st.schil.melding(ZINNEN[e.code] || e.message, 'fout');
       if (C.geluid) C.geluid.speel('fout');
       return null;
     }

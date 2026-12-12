@@ -268,7 +268,6 @@
           el.delen.querySelector('.kbalk__woord').textContent = 'Delen';
           el.delen.disabled = true;
           reg.draai(kt, id, { duur: 200 });
-          schil.geluid.speel('klak');
           reg.stil().then(klaar);
         };
         const neer = e => { y0 = e.clientY; e.preventDefault(); };

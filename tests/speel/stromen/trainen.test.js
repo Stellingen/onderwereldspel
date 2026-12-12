@@ -34,11 +34,11 @@ test('trainen: oefenen perfect maakt het level klaar, niets een derde eraf, over
   try {
     // 1. perfect: level meteen klaar
     await bestel(page, 'kracht');
-    assert.match(await tekst(page, '.tr-plek__oefen'), /Score 50 of meer: het level is meteen klaar\./);
+    assert.match(await tekst(page, '.tr-plek__oefen'), /Score 50 of meer: het niveau is meteen gehaald\./);
     await page.click('[data-actie="trainen-oefen"]');
     await S.wachtUitleg(page);
     await S.verschuif(o.URL, 30 * 1000);
-    assert.match(await S.speel(page, 'oefen', 'perfect'), /Gemiddeld .*Level klaar\./);
+    assert.match(await S.speel(page, 'oefen', 'perfect'), /Gemiddeld .*Niveau gehaald\./);
     await S.H.tot(page, () => [...document.querySelectorAll('.melding')].some(m => /Training klaar: Kracht/.test(m.textContent)), null, 15000);
     assert.equal(await kracht(sp.id), 1);
 
@@ -50,12 +50,12 @@ test('trainen: oefenen perfect maakt het level klaar, niets een derde eraf, over
     await S.verschuif(o.URL, 30 * 1000);
     const t0 = await S.serverNu(o.URL);
     assert.match(await S.speel(page, 'oefen', 'niets'), /Een derde van de tijd eraf\./);
-    await S.H.tot(page, () => [...document.querySelectorAll('.melding')].some(m => /Geoefend: je training is nu klaar om/.test(m.textContent)), null, 15000);
+    await S.H.tot(page, () => [...document.querySelectorAll('.melding')].some(m => /Geoefend: je training eindigt nu om/.test(m.textContent)), null, 15000);
     const na = await klaarOp(sp.id);
     // een derde van wat er bij het einde nog restte (het einde valt iets na t0, de speeltijd liep op de server mee)
     assert.ok(na < voor && (voor - na) / (voor - t0) > 0.27 && (voor - na) / (voor - t0) <= 0.334, `een derde eraf: ${voor - na} ms van ${voor - t0}`);
     await page.waitForSelector('[data-actie="trainen-oefen"][aria-disabled="true"]');
-    assert.match(await tekst(page, '.tr-plek__oefen'), /Voor dit level heb je al geoefend\./);
+    assert.match(await tekst(page, '.tr-plek__oefen'), /Voor dit niveau heb je al geoefend\./);
     assert.equal(await kracht(sp.id), 1);
 
     // 3. de volgende: Overslaan in de uitleg verandert niets

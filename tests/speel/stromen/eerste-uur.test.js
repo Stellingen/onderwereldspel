@@ -1,14 +1,18 @@
 'use strict';
 // M1-27: speltest van het eerste uur (BOUWPLAN M1; ontwerp 03 §6 "de eerste vijf minuten", 01 §3). Eén nieuwe speler op een
 // telefoon (390 × 844) doet alles via het scherm, zoals een echte speler:
-//   registreren op /registreren → herstelcode → "Wie ben jij?" → Start → eerste klus snel → een klus met minigame →
-//   klussen tot de energie op is (de wachttijd tussen klussen overbrugt de nep-klok van de server) → wachten met de
-//   nep-klok → trainen → opgepakt worden en de bajes uit → rang omhoog.
-// Eisen uit het bouwplan die hier gemeten worden: eerste klus binnen 90 s (echte tijd), rang 1 binnen 25 minuten speltijd,
-// geen boete of cel in de eerste 10 klussen, geen consolefout.
+//   registreren op /registreren → herstelcode → "Wie ben jij?" → Start → eerste klus met minigame (meteen, vanaf de
+//   hoofdknop van Start) → een klus snel → klussen tot de energie op is (de wachttijd tussen klussen overbrugt de
+//   nep-klok van de server) → wat kan intussen → eerste aankoop (koffie) → eerste dagdoel innen → wachten met de nep-klok →
+//   opgepakt worden en de bajes uit → trainen → rang omhoog.
+// Eisen die hier gemeten worden: eerste klus met spel binnen 30 s na "Wie ben jij?" (echte tijd), het geld telt zichtbaar
+// op in de kop en er klinkt geluid; meldingen blokkeren nooit de klussenlijst (een tik op een melding komt bij de klus
+// eronder, hooguit twee in beeld, weg na een paar seconden of na een tik elders); rang 1 binnen 25 minuten speltijd;
+// geen boete of cel in de eerste 10 klussen; geen consolefout.
 // Wat niet vanzelf gebeurt (opgepakt worden is toeval), zet de test in de database met de bibliotheek van de server zelf, en
 // zegt dat in de uitvoer. Alles wat hapert, staat in de uitvoer als "# HAPERT:"; de bevindingen staan in
-// docs/revamp/bouw/speeltest-eerste-uur.md, de schermbeelden in docs/revamp/bouw/beeld/eerste-uur-*.png.
+// docs/revamp/bouw/speeltest-eerste-uur.md, de schermbeelden in docs/revamp/bouw/beeld/eerste-uur2-*.png (bijwerken met
+// OW_BEELD_EERSTE_UUR=1). Eigen poort: OW_POORT_UUR (standaard 3433).
 //
 // Laag `stromen` (alleen npm run test:alles; duurt ±12 minuten). Deze test start een EIGEN server (poort 3433, eigen database ow_uur_...) met OW_TEST_KLOK=1: de nep-klok van de server
 // (server/routes/test.js) mag de gedeelde testserver op 3199 niet raken.
@@ -23,10 +27,10 @@ const { startServer, wachtOp } = require('../../hulp/server');
 const M = require('../../../server/db/migreer');
 const { maakDb } = require('../../../server/db/pool');
 
-const POORT = 3433;
+const POORT = +process.env.OW_POORT_UUR || 3433;
 const BEELD = path.join(__dirname, '..', '..', '..', 'docs', 'revamp', 'bouw', 'beeld');
 const MIN = 60 * 1000;
-const BIJWERKEN = process.env.OW_BEELD_EERSTE_UUR === '1' || !fs.existsSync(path.join(BEELD, 'eerste-uur-01-registreren.png'));
+const BIJWERKEN = process.env.OW_BEELD_EERSTE_UUR === '1' || !fs.existsSync(path.join(BEELD, 'eerste-uur2-01-registreren.png'));
 
 let tdb, db, server, browser, context, page, URL;
 let laatsteStart = 0;
@@ -39,7 +43,7 @@ const meld = (wat) => console.log('# ' + wat);
 async function beeld(naam) {
   if (!BIJWERKEN) return;
   fs.mkdirSync(BEELD, { recursive: true });
-  await page.screenshot({ path: path.join(BEELD, `eerste-uur-${naam}.png`) });
+  await page.screenshot({ path: path.join(BEELD, `eerste-uur2-${naam}.png`) });
 }
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 async function verschuif(ms) {
@@ -89,7 +93,7 @@ async function doeKlus(id, keuze = 'snel') {
   if (!(await rij.count())) return { reden: 'niet in de lijst Kan nu' };   // nog op slot (rang) of verborgen
   try { await rij.click({ timeout: 4000 }); } catch (e) {
     // meldingen onderin liggen over de lijst (390 px): een speler moet wachten tot ze weg zijn; de test gaat via het toetsenbord
-    if (!meting.meldingOverLijst) { meting.meldingOverLijst = true; noteer('meldingen onderin liggen over de klussenlijst en vangen de tik op (390 px)'); await beeld('20-melding-over-lijst'); }
+    if (!meting.meldingOverLijst) { meting.meldingOverLijst = true; noteer('iets ligt over de klussenlijst en vangt de tik op (390 px)'); await beeld('23-iets-over-lijst'); }
     await rij.focus();
     await page.keyboard.press('Enter');
   }
@@ -151,9 +155,12 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   await page.waitForURL(u => /\/game\/wie-ben-jij/.test(u.pathname), { timeout: 15000 });
   await klaar();
   await page.waitForFunction(() => { const c = document.querySelector('canvas'); return c && c.width > 1; }).catch(() => noteer('Wie ben jij?: geen pop getekend binnen de wachttijd'));
+  assert.ok(await page.evaluate(() => { const d = document.querySelector('[data-s="doel-smal"]'); return !d || d.hidden; }), 'op "Wie ben jij?" staat nog geen doel in de strook');
   await beeld('03-wie-ben-jij');
   const kies = page.locator('[data-actie="wbj-opslaan"]').first();
   meld(`hoofdknop Wie ben jij?: "${(await kies.innerText()).trim()}"`);
+  await slaap(1500);                                     // even rondkijken, zoals een speler (en de spelbundel laadt alvast)
+  const tWbj = Date.now();
   await kies.click();
   await page.waitForURL(u => u.pathname === '/game', { timeout: 15000 });
   await page.waitForFunction(() => OW.router.huidig && OW.router.huidig.id === 'start');
@@ -161,66 +168,98 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   await beeld('04-start');
   const startTekst = await page.locator('#pagina').innerText();
   meld(`Start zegt: ${startTekst.replace(/\s+/g, ' ').slice(0, 300)}`);
+  assert.equal(await page.locator('[data-wijzer]').count(), 0, 'geen ballon over de groet van Start');
 
-  // ---- 3. eerste klus, snel (via de hoofdknop van Start)
+  // ---- 3. eerste klus: de hoofdknop van Start start meteen het spel (punt 4: binnen 30 s gespeeld, beloont, geld telt op, geluid)
   const hoofd = page.locator('[data-actie="start-klus"]').first();
   assert.ok(await hoofd.count(), 'Start heeft een hoofdknop met een klus');
   const eersteKlus = await hoofd.getAttribute('data-arg');
+  assert.ok(await hoofd.getAttribute('data-meteen') !== null, 'de eerste klus begint meteen met het spel');
+  const geluid0 = await page.evaluate(() => (OW.geluid && OW.geluid.stats ? OW.geluid.stats.gespeeld : 0));
+  const zwart0 = (await stand()).zwart;
   await hoofd.click();
-  await page.waitForURL(u => /\/game\/straat\/klussen/.test(u.pathname));
-  await page.locator('[data-actie="klus-doe"]:visible').first().waitFor();
-  await beeld('05-klusblad');
-  const snel = page.locator('input[name="klus-keuze"][value="snel"]');
-  if (await snel.count()) await snel.first().check({ force: true });
-  await page.locator('[data-actie="klus-doe"]:visible').first().click();
-  const u1 = await wachtUitslag();
-  meting.eersteKlus_s = Math.round((Date.now() - t0) / 100) / 10;
-  meld(`eerste klus (${eersteKlus}, snel) na ${meting.eersteKlus_s} s echte tijd: ${u1.kop}`);
-  await beeld('06-eerste-uitslag');
-  assert.ok(meting.eersteKlus_s <= 90, `eerste klus binnen 90 s (${meting.eersteKlus_s} s)`);
-  await sluitBlad();
-
-  // ---- 4. een klus met minigame (talk, bedelen), toetsen 1 tot 3 zoals een nieuwe speler
-  const spelKlus = eersteKlus === 'bedelen' ? 'zakkenrollen' : 'bedelen';
-  const r4 = await doeKlus(spelKlus, 'spel');
-  if (r4 && r4.reden) noteer(`klus met spel kon niet: ${r4.reden}`);
-  else {
-    const wat = await page.waitForFunction(() => (window.MG && MG.huidig ? 'mg' : document.querySelector('.klusblad .foutvak') ? 'fout' : null),
-      null, { timeout: 30000 }).then(h => h.jsonValue(), () => 'niets');
-    if (wat !== 'mg') {
-      const tekst = await page.evaluate(() => { const f = document.querySelector('.klusblad .foutvak'); return f ? f.textContent.trim() : ''; });
-      noteer(`klus met spel: geen minigame na 30 s (${wat}${tekst ? ': ' + tekst : ''})`);
-      await beeld('07-minigame-start-mislukt');
-    }
+  await page.waitForFunction(() => window.MG && MG.huidig, null, { timeout: 20000 });
+  meting.spelStart_s = Math.round((Date.now() - tWbj) / 100) / 10;
+  meld(`eerste klus (${eersteKlus}): spel in beeld ${meting.spelStart_s} s na "Wie ben jij?"`);
+  await slaap(400);
+  await beeld('05-eerste-spel-uitleg');
+  await page.keyboard.press('Enter');                    // Start in de uitleg van het spel
+  const tSpel = Date.now();
+  let plaatje = false;
+  while (Date.now() - tSpel < 60000) {
+    const f = await page.evaluate(() => (window.MG && MG.huidig ? MG.huidig.fase : 'dicht'));
+    if (f === 'uitslag' || f === 'dicht') break;
+    if (f === 'spelen' && !plaatje && Date.now() - tSpel > 2500) { await beeld('06-eerste-spel'); plaatje = true; }
+    await page.keyboard.press(['Digit1', 'Digit2', 'Digit3', 'Space'][Math.floor(Math.random() * 4)]);
+    await slaap(300);
   }
-  if (!(r4 && r4.reden) && await page.evaluate(() => !!(window.MG && MG.huidig))) {
-    await slaap(400);
-    await beeld('07-minigame-uitleg');
-    const uitleg = await page.evaluate(() => (document.querySelector('.mg-start') || {}).textContent || '');
-    meld(`minigame-uitleg met knop "${uitleg}"`);
-    await page.keyboard.press('Enter');
-    const tm = Date.now();
-    let plaatje = false;
-    while (Date.now() - tm < 90000) {
-      const f = await page.evaluate(() => (window.MG && MG.huidig ? MG.huidig.fase : 'dicht'));
-      if (f === 'uitslag' || f === 'dicht') break;
-      if (f === 'spelen' && !plaatje && Date.now() - tm > 3500) { await beeld('08-minigame'); plaatje = true; }
-      await page.keyboard.press(['Digit1', 'Digit2', 'Digit3', 'Space', 'ArrowLeft', 'ArrowRight'][Math.floor(Math.random() * 6)]);
-      await slaap(350);
-    }
-    const fase = await page.evaluate(() => (window.MG && MG.huidig ? MG.huidig.fase : 'dicht'));
-    if (fase === 'uitslag') {
-      await page.locator('button:has-text("Verder"), button:has-text("Sluiten")').last().waitFor({ timeout: 10000 }).catch(() => {});
-      await beeld('09-minigame-uitslag');
-      meld(`minigame klaar na ${Math.round((Date.now() - tm) / 1000)} s`);
-      await page.keyboard.press('Enter');
-    } else if (fase !== 'dicht') noteer(`minigame (${spelKlus}) niet klaar na 90 s, fase ${fase}`);
+  if (await page.evaluate(() => !!(window.MG && MG.huidig && MG.huidig.fase === 'uitslag'))) {
+    await slaap(300);
+    await beeld('07-eerste-spel-uitslag');
+    await page.keyboard.press('Enter');                  // Verder
+  }
+  // het geld in de kop telt zichtbaar op zodra het spel dicht is
+  const telt = page.evaluate(() => new Promise(r => {
+    const el = document.querySelector('[data-s="zwart"]'), t0 = performance.now();
+    (function kijk() { if (el.classList.contains('is-telt')) return r(true); if (performance.now() - t0 > 4000) return r(false); requestAnimationFrame(kijk); })();
+  }));
+  const u1 = await wachtUitslag();
+  meting.eersteKlus_s = Math.round((Date.now() - tWbj) / 100) / 10;
+  const geteld = await telt;
+  const zwart1 = (await stand()).zwart;
+  const geluid1 = await page.evaluate(() => (OW.geluid && OW.geluid.stats ? OW.geluid.stats.gespeeld : 0));
+  meld(`eerste klus gespeeld na ${meting.eersteKlus_s} s: ${u1.kop}; contant ${zwart0} → ${zwart1}, kop telde: ${geteld}, geluiden ${geluid0} → ${geluid1}`);
+  await slaap(600);
+  await beeld('08-eerste-uitslag');
+  assert.ok(meting.eersteKlus_s <= 30, `eerste klus met spel binnen 30 s na "Wie ben jij?" (${meting.eersteKlus_s} s)`);
+  if (zwart1 > zwart0) assert.ok(geteld, 'het geld in de kop telt zichtbaar op');
+  else noteer(`eerste klus leverde niets op (${u1.kop})`);
+  assert.ok(geluid1 > geluid0, 'de eerste klus heeft geluid');
+  await sluitBlad();
+  // de eerste keer dat het doel verandert, wijst één ballon naar de doelstrook; een tik elders haalt hem weg, voorgoed
+  const wijzer = await page.locator('[data-wijzer]').first().waitFor({ timeout: 4000 }).then(() => true, () => false);
+  if (wijzer) {
+    await beeld('09-wijzer-doelstrook');
+    await page.touchscreen.tap(4, 520);                  // de rand van het scherm: niets eronder
+    assert.equal(await page.locator('[data-wijzer]').count(), 0, 'de ballon gaat weg bij een tik elders');
+  } else noteer('na de eerste klus wees niets naar de doelstrook');
+
+  // ---- 4. een klus snel (zonder spel)
+  const snelKlus = eersteKlus === 'zakkenrollen' ? 'winkeldief' : 'zakkenrollen';
+  const r4 = await doeKlus(snelKlus, 'snel');
+  if (r4 && r4.reden) noteer(`snelle klus kon niet: ${r4.reden}`);
+  else {
     const u2 = await wachtUitslag().catch(() => null);
-    if (!u2) noteer('na de minigame geen uitslag in het klusblad');
-    else meld(`klus met spel: ${u2.kop}; ${JSON.stringify((await laatsteUitslag()) || {}).slice(0, 200)}`);
-    await beeld('10-uitslag-spel');
+    if (!u2) noteer('na de snelle klus geen uitslag in het klusblad');
+    else meld(`klus snel: ${u2.kop}`);
+    await beeld('10-uitslag-snel');
     await sluitBlad();
   }
+
+  // ---- 4b. meldingen blokkeren de lijst nooit (punt 1)
+  await ga('/game/straat/klussen');
+  await page.evaluate(() => {
+    OW.meld({ soort: 'winst', titel: 'Dagdoel gehaald', tekst: 'Probeer een klus die je nog nooit hebt gedaan', actie: { tekst: 'Ophalen', naam: 'test-niets' } });
+    OW.meld({ soort: 'winst', titel: 'Gelukt: € 39 buit', tekst: 'Bedelen bij Centraal, 5 XP erbij' });
+    OW.meld({ soort: 'info', titel: 'Een derde melding', tekst: 'duwt de oudste weg' });
+  });
+  await slaap(450);
+  await beeld('11-meldingen-over-lijst');
+  assert.equal(await page.locator('.melding:not(.is-weg)').count(), 2, 'hooguit twee meldingen in beeld');
+  const mb = await page.locator('.melding:not(.is-weg)').first().boundingBox();
+  const tik = { x: mb.x + 70, y: mb.y + mb.height / 2 };
+  const onder = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); const k = e && e.closest('[data-actie="klus-kies"]'); return k ? k.getAttribute('data-arg') : (e ? e.className : ''); }, [tik.x, tik.y]);
+  meld(`onder de melding ligt: ${onder}`);
+  if (await page.locator('[data-actie="klus-kies"]').count() >= 2) {
+    assert.ok(/^[a-z]+$/.test(onder), `een tik op de melding komt bij de klus eronder (${onder})`);
+    await page.touchscreen.tap(tik.x, tik.y);
+    await page.locator('dialog[open] [data-actie="klus-doe"], dialog[open] .uitslag__kop').first().waitFor({ timeout: 4000 });
+    assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'na een tik op de lijst zijn de meldingen weg');
+    await sluitBlad();
+  } else noteer('te weinig klussen in de lijst om een tik door een melding te testen');
+  await page.evaluate(() => OW.meld({ soort: 'winst', titel: 'Gaat vanzelf weg' }));
+  await slaap(5200);
+  assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'een melding gaat na een paar seconden vanzelf weg');
 
   // ---- 5. klussen tot de energie op is; de wachttijd tussen klussen overbrugt de nep-klok
   const lijst = ['bedelen', 'zakkenrollen', 'winkeldief', 'fiets', 'pakketjes', 'tikkie'];
@@ -233,7 +272,7 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
     for (const id of lijst) {
       const r = await doeKlus(id, 'snel');
       if (r && r.reden) {
-        if (/energie/i.test(r.reden)) { energieOp = true; meting.energieOpNaKlussen = klussen; await beeld('11-energie-op'); break; }
+        if (/energie/i.test(r.reden)) { energieOp = true; meting.energieOpNaKlussen = klussen; await beeld('12-energie-op-lijst'); break; }
         if (/bajes|cel|vast/i.test(r.reden)) break;
         continue;                                          // wacht of rang: volgende klus
       }
@@ -244,10 +283,10 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
       const lu = await laatsteUitslag();
       if (klussen <= 10 && lu && lu.cel) celIn10++;
       if (klussen <= 10 && lu && lu.boete) boeteIn10++;
-      if (lu && lu.cel && !opgepakt) { opgepakt = { klus: klussen, id, duurS: lu.cel.duurS }; await beeld('12-gepakt'); }
+      if (lu && lu.cel && !opgepakt) { opgepakt = { klus: klussen, id, duurS: lu.cel.duurS }; await beeld('15-gepakt'); }
       await sluitBlad();
       const st = await stand();
-      if (st.rang >= 1 && rang1Speltijd == null) { rang1Speltijd = Math.round((speltijd + (Date.now() - t0)) / MIN * 10) / 10; await beeld('13-rang-1'); }
+      if (st.rang >= 1 && rang1Speltijd == null) { rang1Speltijd = Math.round((speltijd + (Date.now() - t0)) / MIN * 10) / 10; await beeld('16-rang-1'); }
       if (opgepakt) break;
     }
     if (opgepakt || energieOp) break;
@@ -261,6 +300,42 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   meld(`na ${klussen} klussen: ${JSON.stringify(await stand())}`);
   assert.equal(celIn10, 0, 'geen cel in de eerste 10 klussen');
   assert.equal(boeteIn10, 0, 'geen boete in de eerste 10 klussen');
+
+  // ---- 5b. energie op: Start zegt wanneer het weer kan en wat je intussen kunt doen; eerste aankoop en eerste dagdoel
+  if (energieOp) {
+    await ga('/game');
+    await slaap(400);
+    await beeld('12-energie-op-start');
+    const intussen = await page.locator('.intussen a').count();
+    meld(`energie op, Start: ${(await page.locator('.nu-doen').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`);
+    assert.ok(intussen >= 2, 'bij energie op zegt Start wat je intussen kunt doen');
+    await page.locator('.intussen a[href="/game/jij/trainen"]').first().click();
+    await page.waitForFunction(() => location.pathname === '/game/jij/trainen');
+    const koffie = page.locator('[data-actie="trainen-kikker"][data-arg="koffie"]').first();
+    await koffie.waitFor({ timeout: 10000 }).catch(() => {});
+    if (await koffie.count() && await koffie.getAttribute('aria-disabled') !== 'true') {
+      const e0 = (await stand()).energie;
+      await koffie.scrollIntoViewIfNeeded();
+      await koffie.click();
+      await page.waitForFunction(e => T.bron && T.bron.energie > e, e0, { timeout: 10000 }).catch(() => noteer('koffie gekocht maar geen energie erbij'));
+      meting.eersteAankoop = 'koffie';
+      await slaap(300);
+      await beeld('13-eerste-aankoop');
+      meld(`eerste aankoop: koffie, energie ${e0} → ${(await stand()).energie}`);
+    } else noteer('bij energie op kan de speler geen koffie kopen');
+    await ga('/game');
+    const ophalen = page.locator('[data-actie="doel-ophalen"]').first();
+    if (await ophalen.count()) {
+      const z0 = (await stand()).zwart;
+      await ophalen.scrollIntoViewIfNeeded();
+      await ophalen.click();
+      await page.waitForFunction(z => T.tegoed.zwart > z || T.tegoed.bank > 0, z0, { timeout: 10000 }).catch(() => noteer('dagdoel ophalen gaf niets'));
+      meting.eersteDoel = true;
+      await slaap(400);
+      await beeld('14-eerste-doel');
+      meld(`eerste dagdoel geïnd: contant ${z0} → ${(await stand()).zwart}`);
+    } else noteer('na een volle tank is er nog geen dagdoel om op te halen');
+  }
 
   // ---- 6. opgepakt worden en de bajes uit
   if (!opgepakt) {
@@ -278,7 +353,7 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   }
   await ga('/game/bajes');
   await slaap(400);
-  await beeld('14-bajes');
+  await beeld('17-bajes');
   const bajesTekst = (await page.locator('#pagina').innerText()).replace(/\s+/g, ' ');
   meld(`bajes: ${bajesTekst.slice(0, 300)}`);
   let vrij = false;
@@ -303,7 +378,7 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   }
   await page.waitForFunction(() => !(T.bron && T.bron.cel), null, { timeout: 20000 }).catch(() => noteer('na borg of wachten nog steeds in de cel'));
   await slaap(300);
-  await beeld('15-vrij');
+  await beeld('18-vrij');
 
   // ---- 7. wachten met de nep-klok tot de energie terug is
   await verschuif(45 * MIN); speltijd += 45 * MIN;
@@ -316,18 +391,18 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   if ((await stand()).rang < 1) noteer('trainen kan pas vanaf Straatschoffie; die rang is na een volle tank nog niet gehaald');
   await ga('/game/jij/trainen');
   await slaap(400);
-  await beeld('16-trainen');
+  await beeld('19-trainen');
   const train = page.locator('[data-actie="trainen-start"]:not([aria-disabled="true"])').first();
   if (await train.count()) {
     const wat = await train.getAttribute('data-arg');
     await train.click();
     await slaap(800);
-    await beeld('17-training-loopt');
+    await beeld('20-training-loopt');
     meld(`training ${wat} gestart`);
     await verschuif(15 * MIN); speltijd += 15 * MIN;
     await page.reload(); await klaar();
     await slaap(400);
-    await beeld('18-training-klaar');
+    await beeld('21-training-klaar');
     const tr = await (await page.request.get(URL + '/api/training')).json();
     meld(`training na 15 min: ${JSON.stringify(tr).slice(0, 300)}`);
   } else {
@@ -342,7 +417,7 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   meld(`eind: ${JSON.stringify(eind)}, speltijd ${meting.speltijd_min} min`);
   await ga('/game');
   await slaap(400);
-  await beeld('19-start-eind');
+  await beeld('22-start-eind');
   if (eind.rang < 1) noteer(`geen rang omhoog in het eerste uur: rang ${eind.rang}, ${eind.xp} XP na ${meting.klussen} klussen (Straatschoffie: 90 XP)`);
   assert.deepEqual(fouten, [], 'geen consolefout');
 });

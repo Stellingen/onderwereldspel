@@ -485,23 +485,14 @@
       klank('hv.uit');
       const lijf = { ronde_id: ronde.ronde_id, stap: 1, actie: 'uit', x_gezien: xVast };
       let r = null;
-      try { r = await C.vraag('/api/casino/actie', lijf, { weg: () => gestopt, storing: ms => storing(ms) }); } catch (e) {
-        if (e.code === 'weg') return;
-        r = e.lijf && e.lijf.ronde ? e.lijf.ronde : null;
-        if (!r) { schil.melding(e.message, 'fout'); }
-      }
-      storing(-1);
+      if (!gestopt) r = await schil.actie(lijf);      // via de schil; bij een fout met ronde (al geknald) de stand van de server
+      if (gestopt) return;
       if (r) {
         neem(r);
         if (r.status === 'klaar') afloop(r, xVast);
         else if (fase === 'uit') { xVast = null; fase = 'vlucht'; tekenBalk(); if (!brd.loopt()) brd.start(); schil.melding('Dat lukte niet. Probeer het nog eens.', 'fout'); }
       }
       // anders: de wachtlus brengt de uitslag (automatisch op het doel of geknald)
-    }
-    function storing(ms) {
-      if (ms < 0) return;
-      if (ms >= 30000) schil.melding('We halen je uitslag op zodra je weer verbinding hebt.', 'storing');
-      else if (ms >= 4000) schil.melding('Verbinding kwijt. We proberen het opnieuw.', 'storing');
     }
     let afgelopen = null;
     function afloop(r, xGezien, hervat) {

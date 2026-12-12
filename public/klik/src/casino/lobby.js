@@ -161,8 +161,8 @@
     bouw(root, p) {
       if (!mag()) return geenToegang(root);
       const spel = p.pad.split('/')[3];
-      const klaar = C.schil && C.data && (!C.heeftModule(spel) || (C.schil.spellen && C.schil.spellen.has(spel)));
-      if (klaar) return C.schil.open(root, spel);
+      // kern er al (vanuit de lobby): de schil staat er in dezelfde tik, het spel komt erin zodra zijn bundel er is
+      if (C.schil && C.data && C.covers) return C.schil.open(root, spel);
       wachtTekst(root);
       C.laad(spel).then(ok => {
         if (!OW.router.huidig || OW.router.huidig.pad !== p.pad || !root.isConnected) return;
@@ -178,7 +178,6 @@
 
   const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'bezit' }, o || {}));
   const procent = bp => (bp / 100).toLocaleString('nl-NL', { maximumFractionDigits: 2 }) + '%';
-  const rtpKort = bp => Math.round(bp / 100) + '%';
   function info(id) { return C.data.SPELLEN.find(s => s.id === id); }
   function speelbaar(id) { return C.heeftModule(id); }
   function volHtml(v) {
@@ -215,14 +214,13 @@
         return h`<li><a class="jouw__kaart" href="/game/casino/${id}" data-nav data-spel="${id}">
           <span class="jouw__beeld"><img src="${C.covers.url(id, 'mini')}" alt="" width="72" height="72" decoding="async">${loopt.has(id) ? h`<span class="jouw__stip" aria-hidden="true"></span>` : ''}</span>
           <span class="jouw__tekst"><span class="jouw__titel">${s.naam}</span><span class="jouw__sub">${open.has(id) ? 'Je ronde loopt nog' : loopt.has(id) ? 'Je uitslag staat klaar' : laatst != null ? `Laatst gevallen: ${laatst}` : VAST[id] || ''}</span>
-          <span class="jouw__sub">${rtpKort(s.rtp)} terug · grootste winst ${s.max}×</span></span>
+          <span class="jouw__sub">${procent(s.rtp)} terug · grootste winst ${s.max}×</span></span>
           <span class="jouw__speel">${open.has(id) ? 'Verder' : loopt.has(id) ? 'Bekijken' : 'Spelen'}${ico('pijl-r', 'ico ico--s')}</span></a></li>`;
       })}</ul></section>`;
     return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
       <ul class="jouw" role="list">${lijst.map(id => {
         const s = info(id);
-        const open = speelbaar(id);
-        return h`<li><a class="jouw__spel${open ? '' : ' is-dicht'}" href="/game/casino/${id}" data-nav data-spel="${id}"${open ? '' : OW.ruw(' aria-disabled="true"')}>
+        return h`<li><a class="jouw__spel" href="/game/casino/${id}" data-nav data-spel="${id}">
           <span class="jouw__beeld"><img src="${C.covers.url(id, 'mini')}" alt="" width="72" height="72" decoding="async">${loopt.has(id) ? h`<span class="jouw__stip" aria-hidden="true"></span>` : ''}</span>
           <span class="jouw__naam">${s.naam}</span>${loopt.has(id) ? h`<span class="vh">, ronde loopt nog</span>` : fav.has(id) ? h`<span class="vh">, favoriet</span>` : ''}</a></li>`;
       })}</ul></section>`;
@@ -242,16 +240,14 @@
 
   function tegelHtml(id) {
     const s = info(id);
-    const open = speelbaar(id);
     const lopend = (C.open || []).filter(r => r.spel === id);
     const loopt = lopend.length > 0, nogOpen = lopend.some(r => r.status === 'open');
     const fav = ((C.speler && C.speler.favorieten) || []).includes(id);
-    const chip = loopt ? h`<span class="chip chip--messing tegel__chip">${nogOpen ? 'Ronde loopt' : 'Uitslag klaar'}</span>`
-      : !open ? h`<span class="chip chip--slot tegel__chip">Binnenkort</span>` : '';
+    const chip = loopt ? h`<span class="chip chip--messing tegel__chip">${nogOpen ? 'Ronde loopt' : 'Uitslag klaar'}</span>` : '';
     const regel = id === 'rad' ? h`<span>Gratis, één draai per dag</span>`
-      : h`<span>${rtpKort(s.rtp)} terug</span><span aria-hidden="true">·</span>${volHtml(s.vol)}`;
-    return h`<li class="tegel${open ? '' : ' is-dicht'}${fav ? ' is-fav' : ''}" data-k="${id}" data-groep="${s.groep}">
-      <a class="tegel__link" href="/game/casino/${id}" data-nav data-spel="${id}"${open ? '' : OW.ruw(' aria-disabled="true"')} aria-describedby="tg-${id}">
+      : h`<span>${procent(s.rtp)} terug</span><span aria-hidden="true">·</span>${volHtml(s.vol)}`;
+    return h`<li class="tegel${fav ? ' is-fav' : ''}" data-k="${id}" data-groep="${s.groep}">
+      <a class="tegel__link" href="/game/casino/${id}" data-nav data-spel="${id}" aria-describedby="tg-${id}">
         <span class="tegel__beeld"><img src="${C.covers.url(id)}" alt="" width="320" height="200" decoding="async"></span>
         <span class="tegel__naam">${s.naam}${fav ? h` ${ico('hart', 'ico ico--s tegel__fav')}<span class="vh">, favoriet</span>` : ''}</span>
         <span class="tegel__regel" id="tg-${id}">${regel}</span></a>
@@ -356,7 +352,6 @@
     const opKlik = e => {
       const a = e.target.closest('[data-spel]');
       if (a && lang && lang.klaar && lang.a === a) { e.preventDefault(); e.stopPropagation(); lang = null; return; }
-      if (a && a.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopPropagation(); OW.melding('Dit spel komt binnenkort.', 'info'); return; }
       if (a) { lang = null; return; }
       const u = e.target.closest('[data-uitleg]');
       if (u) { C.schil.uitleg(u.getAttribute('data-uitleg'), u); return; }

@@ -243,7 +243,7 @@
       tekst('Je kaarten worden geruild.');
       // in dezelfde tik: de kaarten die weg gaan draaien om
       plekken.forEach((p, i) => { if (!((vast >> i) & 1)) K.dicht(p.kt); });
-      schil.geluid.speel('klak');
+      if (vast !== 31) schil.geluid.speel('kaart');
       const r = await act.stuur(ronde, 'ruil', vast);
       if (gestopt) return;
       if (!r) { teken(ronde.zicht, false); zetFase('keuze'); tekenVast(); return; }

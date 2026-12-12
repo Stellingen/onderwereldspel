@@ -701,11 +701,12 @@
       if (d && vorigDoel && vorigDoel !== d.id && !wijzer.gedaan) wijzer.wacht = true;
       if (d) vorigDoel = d.id;
     });
-    const wijzer = { wacht: false, gedaan: false };
+    const wijzer = { wacht: false, gedaan: false, later: 0 };
     kijk('doel-wijzer', () => [wijzer.wacht, !!document.querySelector('dialog[open]'), inSpel(), (OW.router.huidig && OW.router.huidig.pad) || ''].join('|'), () => {
       if (!wijzer.wacht || wijzer.gedaan || !OW.uitleg) return;
       if (OW.uitleg.gezien('mo')) { wijzer.gedaan = true; return; }
-      if (document.querySelector('dialog[open]') || inSpel()) return;
+      // een blad dat net dichtgaat staat nog even open: kijk zo nog eens
+      if (document.querySelector('dialog[open]') || inSpel()) { if (!wijzer.later) wijzer.later = setTimeout(() => { wijzer.later = 0; OW.na(false); }, 450); return; }
       const el = document.querySelector(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches ? '.hud__doel' : '.doelstrook');
       const tk = OW.teksten && OW.teksten.eersteDag;
       if (!el || el.hidden || !tk || !tk.mo) return;

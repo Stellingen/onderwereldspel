@@ -124,7 +124,7 @@
       naam: 'Mo',
       van: 'Opdracht van Mo',
       klaar: 'Mo heeft niets meer voor je. Je redt je wel.',
-      wijzer: 'Hier staat altijd wat je nu kunt doen. Tik erop en je gaat er meteen heen.',
+      wijzer: 'Hier staat altijd je volgende stap. Tik erop en je gaat er meteen heen.',
       opdrachten: [
         { id: 'persoon', titel: 'Kies wie je bent', zin: 'Eerst wil ik weten wie je bent.' },
         { id: 'klus1', titel: 'Doe je eerste klus', zin: 'Eerst maar eens kijken of je een praatje kunt maken. Bedel wat bij Centraal.' },

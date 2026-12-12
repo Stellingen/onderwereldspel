@@ -29,7 +29,7 @@
   const TABS = ['stelen', 'garage', 'verkopen'];
 
   const st = { autos: null, autosFout: null, bezit: null, bezitFout: null, tab: 'stelen', uitslag: null, n: 0,
-    aanpak: 'tank', bezig: false, mg: 'nee' };
+    aanpak: 'tank', bezig: false, mg: 'nee', verkocht: new Set() };
   const AANPAK_ICO = { tank: 'oog', bezorger: 'pakket', licht: 'stip', garage: 'slot', tik: 'let-op', oprit: 'sleutel' };
   const SOORT_ICO = { timing: 'klok', reactie: 'snel', keuze: 'oog' };
 
@@ -99,7 +99,7 @@
     if (!u) return '';
     const kop = u.opgepakt ? t.uitslag.gepakt : u.gelukt ? t.uitslag.gelukt : t.uitslag.mislukt;
     const soort = u.opgepakt ? 'gepakt' : u.gelukt ? 'goed' : 'mis';
-    const verkocht = u.auto && !autosVan().some(a => a.id === u.auto.id) && st.bezit;
+    const verkocht = u.auto && st.verkocht.has(u.auto.id);
     const pct = x => OW.geld.procent(x, { decimalen: 0 });
     const hoe = u.aanpak && t.aanpakken[u.aanpak] ? t.aanpakken[u.aanpak].naam : null;
     return h`<div class="uitslag uitslag--${soort} auto-uitslag" data-k="u${st.n}">
@@ -350,6 +350,7 @@
     try {
       const r = await OW.api.post('/api/bezit/auto/verkoop', { id: +id, via });
       st.bezit = r;
+      st.verkocht.add(+id);
       const naam = a ? klasseNaam(a.klasse) : '';
       if (r.verkocht.bedrag > 0) SW().geluid('geld-erbij');
       OW.meld({ soort: 'winst', titel: via === 'sloop' ? t.verkopen.meldSloop(naam, geld(r.verkocht.bedrag)) : t.verkopen.meld(naam, geld(r.verkocht.bedrag)), ico: via === 'particulier' ? 'bank' : 'zwartgeld' });

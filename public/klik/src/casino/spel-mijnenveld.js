@@ -461,24 +461,9 @@
     async function actie(soort, arg) {
       const lijf = { ronde_id: ronde.ronde_id, stap: ronde.stap + 1, actie: soort };
       if (arg != null) lijf.arg = arg;
-      try {
-        const r = await C.vraag('/api/casino/actie', lijf, { weg: () => gestopt, storing: ms => storing(ms) });
-        neem(r);
-        return r;
-      } catch (e) {
-        storing(-1);
-        if (e.code === 'weg') return null;
-        if (e.lijf && e.lijf.ronde) { neem(e.lijf.ronde); return e.lijf.ronde; }   // al verder gespeeld: de stand van de server
-        schil.melding(e.message || 'Er ging iets mis. Probeer het nog eens.', 'fout');
-        schil.geluid.speel('fout');
-        return null;
-      }
-    }
-    function storing(ms) {
-      if (ms < 0) { el.mv.classList.remove('is-storing'); return; }
-      if (ms >= 30000) schil.melding('We halen je uitslag op zodra je weer verbinding hebt.', 'storing');
-      else if (ms >= 4000) schil.melding('Verbinding kwijt. We proberen het opnieuw.', 'storing');
-      if (ms >= 4000) el.mv.classList.add('is-storing');
+      // via de schil: opnieuw proberen, storingsregel en saldo; bij een fout met ronde (al verder gespeeld) de stand van de server
+      if (gestopt) return null;
+      return schil.actie(lijf);
     }
 
     // ---------------------------------------------------------------- spelen

@@ -502,6 +502,8 @@
     if (u.klusNr) lokaal.klusNr = u.klusNr + 1;
     pagina.blad = Object.assign({}, pagina.blad, { id: k.id, fase: 'uitslag', a, fout: null, rev: pagina.blad.rev + 1 });
     meldUitslag(k, u);
+    // na je eerste klus weet je hoe het werkt: de uitleg bovenaan de lijst hoeft niet meer (en maakt plaats)
+    if (OW.uitleg && !OW.uitleg.gezien('klussen')) OW.doe('uitleg-gezien', 'klussen');
   }
 
   function foutTekst(e) {

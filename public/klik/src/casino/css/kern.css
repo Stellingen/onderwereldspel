@@ -57,11 +57,12 @@ html.in-casinospel body{background:var(--c-zaal)}
 .mv-balk__stap:focus-visible,.hv-balk__stap:focus-visible,.ks-balk__stap:focus-visible{outline:2px solid var(--c-goud-licht);outline-offset:-2px}
 .mv-balk__bedrag,.hv-balk__bedrag,.ks-balk__bedrag{display:grid;justify-items:center;min-inline-size:64px;margin:0;font-size:var(--t-xs);line-height:1.1;color:#B8AFA0}
 .mv-balk__bedrag b,.hv-balk__bedrag b,.ks-balk__bedrag b{font-size:var(--t-m);color:#F4EFE3}
-/* binnenkort en ander tabblad */
-.cspel__binnenkort{margin:auto;padding:var(--s-6) var(--s-4);max-inline-size:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--s-3)}
-.cspel__binnenkort img{inline-size:100%;block-size:auto;border-radius:var(--r-l);box-shadow:6px 8px 0 rgb(0 0 0 / .35),0 0 0 1px rgb(255 255 255 / .06)}
-.cspel__binnenkort h2{font-family:var(--f-kop);font-size:var(--t-xl);line-height:var(--l-xl);color:var(--c-goud-licht)}
-.cspel__binnenkort p{color:#CFC6B4}
+/* het spel laadt nog (schil staat er al) en ander tabblad */
+.cspel__laad{flex:1;display:grid;place-items:center;padding:var(--s-6) var(--s-4)}
+.cspel__laad img{inline-size:min(100%,420px);block-size:auto;border-radius:var(--r-l);opacity:.5}
+.cspel__balkleeg{block-size:56px;border-radius:var(--r-m);background:rgb(255 255 255 / .05)}
+.cspel__fout{margin:auto;padding:var(--s-6) var(--s-4);display:grid;gap:var(--s-3);justify-items:center;text-align:center}
+.cspel.is-storing .cspel__veld{pointer-events:none}
 .cspel__dicht{position:absolute;inset:48px 0 0;z-index:var(--stapel-sluier);display:grid;place-items:center;background:rgb(10 5 8 / .82)}
 .cspel__dicht-kaart{display:flex;flex-direction:column;gap:var(--s-3);align-items:center;text-align:center;padding:var(--s-6);border-radius:var(--r-l);
   background:var(--c-zaal-2);box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 35%,transparent),6px 8px 0 rgb(0 0 0 / .4)}

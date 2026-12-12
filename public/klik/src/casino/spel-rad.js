@@ -305,11 +305,14 @@
       if (gestopt) return;
       if (!r) { a.klaar = true; brd.stop(); a.hoek = a.hoek0 || 0; if (fase === 'draai') fase = 'rust'; tekenBalk(); stil(); return; }
       ronde = r;
-      if (C.speler) { C.speler.rad = { vandaag: true }; C.speler.stempels = (C.speler.stempels || 0) % R.stempels + 1; C.speler.gratis_kras = (C.speler.gratis_kras || 0) + (r.zicht.kraslot ? 1 : 0); }
-      vk.stempels = C.speler ? C.speler.stempels : ((vk.stempels || 0) % R.stempels) + 1; schil.bewaar();
+      // de zevende stempel geeft ook een gratis kraslot (de server boekt het in dezelfde draai)
+      vk.stempels = ((C.speler && Number.isSafeInteger(C.speler.stempels) ? C.speler.stempels : (vk.stempels || 0)) % R.stempels) + 1; schil.bewaar();
+      stempelLot = vk.stempels === R.stempels;
+      if (C.speler) { C.speler.rad = { vandaag: true }; C.speler.stempels = vk.stempels; C.speler.gratis_kras = (C.speler.gratis_kras || 0) + (r.zicht.kraslot ? 1 : 0) + (stempelLot ? 1 : 0); }
       if (!bewegen || document.hidden) { a.hoek = -r.zicht.vak * TWEE_PI / N; a.klaar = true; geland(); if (r.zicht.bonusVak != null) { a.bonus = { hoek: -r.zicht.bonusVak * TWEE_PI / NB, naar: -r.zicht.bonusVak * TWEE_PI / NB, klaar: true, start: brd.klok() - 1000 }; geland(true); } stil(); return; }
       richt(brd.klok(), r.zicht.vak, r.ronde_id);
     }
+    let stempelLot = false;
     function geland(bonusKlaar) {
       const r = ronde;
       if (!r) return;
@@ -334,11 +337,14 @@
       if (z.kraslot) { kop = 'Gratis kraslot'; sub = `Een lot van ${geld(z.kraslot)}, klaar bij Krasloten.`; }
       else if (z.bonusVak != null) { kop = geld(r.uit); sub = 'Uit het bonusrad, wit op je bank.'; }
       else { kop = geld(r.uit); sub = 'Wit op je bank.'; }
-      OW.morph(el.uit, h`<p class="rd__uitkop">${kop}</p><p class="rd__uitsub">${sub}</p>${z.kraslot ? h`<a class="knop rd__naar" href="/game/casino/kraslot" data-nav>Naar Krasloten</a>` : ''}`.html);
+      const lot = stempelLot && !hervat;
+      if (lot) sub += z.kraslot ? ' En je zevende stempel geeft er nog een.' : ' Je zevende stempel geeft een gratis kraslot.';
+      OW.morph(el.uit, h`<p class="rd__uitkop">${kop}</p><p class="rd__uitsub">${sub}</p>${z.kraslot || lot ? h`<a class="knop rd__naar" href="/game/casino/kraslot" data-nav>Naar Krasloten</a>` : ''}`.html);
       el.uit.hidden = false;
       el.uit.className = 'rd__uit' + (hervat ? ' is-stil' : '');
       if (!hervat) { klank('rd.stop'); schil.feest(r, null); }
-      schil.klaar(r, z.kraslot ? `Het rad stopt op Kraslot. Je krijgt een gratis kraslot van ${geld(z.kraslot)}.` : `Het rad stopt op ${geld(r.uit)}. Dat staat wit op je bank.`);
+      schil.klaar(r, (z.kraslot ? `Het rad stopt op Kraslot. Je krijgt een gratis kraslot van ${geld(z.kraslot)}.` : `Het rad stopt op ${geld(r.uit)}. Dat staat wit op je bank.`) + (lot ? ' Je zevende stempel geeft een gratis kraslot.' : ''));
+      stempelLot = false;
       brd.rondeKlaar();
       tekenBalk();
       tekenStempels();

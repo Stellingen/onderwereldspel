@@ -389,7 +389,6 @@
         if (soort === 'dubbel') wacht.classList.add('kt--dubbel');
         hb.rij.append(wacht); hb.kaarten.push(wacht);
         reg.deel(wacht, el.schoen, { dicht: true });
-        schil.geluid.speel('fiche');
       }
       if (soort === 'dubbel' || soort === 'splits') { schil.toonSaldo(schil.saldo() - hd.inzet); OW.morph(hb.fiche, (K.fiche(hd.inzet * 2))); }
       if (soort === 'pas') schil.geluid.speel('klak');

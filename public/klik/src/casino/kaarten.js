@@ -16,8 +16,8 @@
  *                                     computerfiguur {zaad, aan}. Tekent na het eerste beeld.
  *   K.fiche(c)                        html van een fichestapel met het bedrag (diepte en licht uit css)
  *   K.ladder(min, max)                de inzetladder binnen de grenzen (centen); K.stap(lijst, c, ±1)
- *   K.actie(schil)                    stuurt keuzes van een keuzeronde: POST /api/casino/actie met ronde_id en stap.
- *                                     Eén tegelijk (een tweede tik doet niets), zelfde verzoek opnieuw bij storing.
+ *   K.actie(schil)                    keuzes van een keuzeronde via schil.actie (kern.js) met ronde_id en de volgende stap;
+ *                                     één tegelijk (een tweede tik doet niets).
  *   K.naam(id), K.rood(id), K.waarde(id), K.kleur(id)
  *   K.uitslag(el, ronde, kop)         uitslagbord op het vilt; feestklasse alleen als uit > inzet ("Inzet terug" bij gelijk)
  *   K.knop(e) / K.los()               drukbeeld bij pointerdown (is-druk), weg bij loslaten
@@ -261,17 +261,22 @@
       return a;
     }
     const PERS = 'perspective(700px) ';
+    // geluid: elke kaart die gedeeld wordt een papiertje (kaart), elke kaart die opengaat een knipje (omdraai), op het
+    // moment dat het in beeld gebeurt; geluid.js houdt het binnen de perken als er veel tegelijk gaan
+    let nKaart = 0;
+    const klank = (naam, msVanaf) => { if (schil.geluid) schil.geluid.plan(naam, w.performance.now() + Math.max(0, msVanaf || 0), { n: nKaart++ }); };
     // deel: de kaart vliegt van vanEl naar zijn plek (en draait onderweg een beetje)
     function deel(kt, vanEl, o) {
       o = o || {};
       if (o.dicht) dicht(kt);
       const ry = kt.classList.contains('is-dicht') ? 180 : 0;
-      if (geen() || !vanEl) return null;
+      if (geen() || !vanEl) { klank('kaart', 0); return null; }
       const a = kt.getBoundingClientRect(), b = vanEl.getBoundingClientRect();
       const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
       const draai = o.draai != null ? o.draai : -14;
       const eindDraai = o.rot || 0;
       const t = snel();
+      klank('kaart', (o.na || 0) * t);
       return houd(kt.animate([
         { transform: `translate(${dx}px, ${dy}px) ${PERS}rotateY(180deg) rotate(${draai}deg) scale(.86)`, opacity: 0, offset: 0 },
         { opacity: 1, offset: 0.1 },
@@ -282,8 +287,9 @@
     function draai(kt, id, o) {
       o = o || {};
       zet(kt, id);
-      if (geen()) return null;
+      if (geen()) { klank('omdraai', 0); return null; }
       const t = snel();
+      klank('omdraai', ((o.na || 0) + (o.duur || 250) * 0.4) * t);
       return houd(kt.animate([
         { transform: PERS + 'rotateY(180deg) scale(1)' },
         { transform: PERS + 'rotateY(90deg) scale(1.08)', offset: 0.5 },
@@ -416,37 +422,18 @@
   }
 
   // ---------------------------------------------------------------- keuzes naar de server
+  // keuzes gaan via schil.actie (casino/kern.js: opnieuw proberen, storingsregel, saldo); hier alleen: één tegelijk en
+  // de volgende stap. Geeft de Ronde (bij een fout met ronde: die ronde, de stand van de server) of null.
   function actie(schil) {
-    let bezig = false, weg = false, storingKlok = 0;
+    let bezig = false;
     async function stuur(ronde, soort, arg) {
       if (bezig || !ronde || ronde.status !== 'open') return null;
       bezig = true;                                    // vóór de eerste await: een tweede tik doet niets
       const lijf = { ronde_id: ronde.ronde_id, stap: ronde.stap + 1, actie: soort };
       if (arg != null) lijf.arg = arg;
-      let gemeld = false;
-      try {
-        const r = await C.vraag('/api/casino/actie', lijf, {
-          weg: () => weg,
-          storing: ms => {
-            if (ms < 0) { if (gemeld) schil.melding(''); gemeld = false; return; }
-            if (ms >= 4000 && !gemeld) { gemeld = true; schil.melding(ms >= 30000 ? 'We halen je uitslag op zodra je weer verbinding hebt.' : 'Verbinding kwijt. We proberen het opnieuw.', 'storing'); }
-          }
-        });
-        neemSaldo(r);
-        return r;
-      } catch (e) {
-        if (e.code === 'weg') return null;
-        // stap of actie: de ronde was al verder (ander tabblad); de server stuurt de stand mee
-        if (e.lijf && e.lijf.ronde) { neemSaldo(e.lijf.ronde); if (e.code !== 'stap') schil.melding(e.code === 'te_weinig' ? 'Daar heb je niet genoeg spelgeld voor.' : e.message, 'fout'); return e.lijf.ronde; }
-        schil.melding(e.message || 'Er ging iets mis. Probeer het nog eens.', 'fout');
-        if (C.geluid) C.geluid.speel('fout');
-        return null;
-      } finally {
-        bezig = false;
-        clearTimeout(storingKlok);
-      }
+      try { return await schil.actie(lijf); } finally { bezig = false; }
     }
-    return { stuur, bezig: () => bezig, stop() { weg = true; } };
+    return { stuur, bezig: () => bezig, stop() {} };
   }
   function neemSaldo(r) {
     const s = C.schil && C.schil.saldo;
