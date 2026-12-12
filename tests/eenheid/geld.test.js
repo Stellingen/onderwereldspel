@@ -105,11 +105,11 @@ test('alleen geld.js schrijft een euroteken in de code van de schil', () => {
 });
 
 test('volgende doel: bajes gaat voor, daarna de gemelde bronnen op volgorde, anders de volgende rang', () => {
-  const T = { tegoed: { xp: 250 } };
+  const T = { tegoed: { xp: 200 } };    // Straatschoffie 90, Loopjongen 250 (M2-25)
   let d = doel.volgend({}, T, 1000);
-  assert.deepEqual(d, { id: 'rang', tekst: 'Word Loopjongen', sub: 'nog 80 XP', voortgang: (250 - 190) / (330 - 190), naar: '/game/straat/klussen', tot: null });
+  assert.deepEqual(d, { id: 'rang', tekst: 'Word Loopjongen', sub: 'nog 50 XP', voortgang: (200 - 90) / (250 - 90), naar: '/game/straat/klussen', tot: null });
   // promotie binnen 10% heeft een eigen plek in de volgorde
-  assert.equal(doel.volgend({}, { tegoed: { xp: 180 } }, 0).id, 'promotie');
+  assert.equal(doel.volgend({}, { tegoed: { xp: 240 } }, 0).id, 'promotie');   // binnen 10% van Loopjongen (250)
   // een bron van een ander pakket (kas vol, prio 20) gaat voor de rang, maar niet voor de bajes
   const af = doel.meld(doel.PRIO.kas, 'kas', () => ({ id: 'kas', tekst: 'Haal je kas op', sub: '€ 1.840', naar: '/game/geld/bezit', voortgang: 1 }));
   assert.equal(doel.volgend({}, T, 1000).id, 'kas');

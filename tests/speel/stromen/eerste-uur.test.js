@@ -343,7 +343,7 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   await ga('/game');
   await slaap(400);
   await beeld('19-start-eind');
-  if (eind.rang < 1) noteer(`geen rang omhoog in het eerste uur: rang ${eind.rang}, ${eind.xp} XP na ${meting.klussen} klussen (Straatschoffie: 190 XP)`);
+  if (eind.rang < 1) noteer(`geen rang omhoog in het eerste uur: rang ${eind.rang}, ${eind.xp} XP na ${meting.klussen} klussen (Straatschoffie: 90 XP)`);
   assert.deepEqual(fouten, [], 'geen consolefout');
 });
 

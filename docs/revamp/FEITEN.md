@@ -47,8 +47,8 @@ Bron: 01 §3, b01 §18.2.
 | # | Rang | XP | Gratis | VIP | High roller | Nieuw op deze rang |
 |---|---|---|---|---|---|---|
 | 0 | Groentje | 0 | start | start | start | 3 klussen, betaalrekening, baantje, dagdoelen |
-| 1 | Straatschoffie | 190 | 20 min | 20 min | 20 min | training, kliniek, kluis thuis, proefrit Pixelstad |
-| 2 | Loopjongen | 330 | 60 min | 35 min | 35 min | eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+) |
+| 1 | Straatschoffie | 90 | 15 min | 15 min | 15 min | training, kliniek, kluis thuis, proefrit Pixelstad |
+| 2 | Loopjongen | 250 | 60 min | 35 min | 35 min | eerste zaken, Ome Kees, dealen, familie, sparen, casino (18+) |
 | 3 | Sjacheraar | 1.000 | 1e avond | 1e avond | 1e avond | auto stelen, crypto, deposito's, proefweek High roller |
 | 4 | Dief | 5.000 | dag 3 | dag 2 | dag 2 | woekeraar, auto met papieren |
 | 5 | Inbreker | 7.000 | dag 4 | dag 3 | dag 2 | zaken rij 2, aandelen |
@@ -703,3 +703,5 @@ Tweede ronde (besluiten groepseigenaar 12 dec):
 - `gedeeld/mg/tabel.js`: follow `fout` 0,25 → 0,5, wisselDuur Beginner 0,46 → 0,50, `vlot` 1,1 → 0,9; check 3 rondes op elke
   rang (beginner rang 16-18 onder 18 s); saw `slagVariatie` [0,8, 1,2] (de logica moet de slag per slag laten variëren).
 - Vermogensbelasting: ongewijzigd, volgt 01 §9.10.
+- `gedeeld/regels/rangen.js` eerste uur (speltest eerste uur: rang 1 pas na 28,6 min): Straatschoffie 190 → 90 XP (doel 15 min,
+  was 20), Loopjongen 330 → 250 XP. Rang 3 en hoger ongewijzigd, dus het tempo naar Peetvader verandert niet.

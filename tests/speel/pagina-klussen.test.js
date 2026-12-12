@@ -98,7 +98,7 @@ test('lijst: Kan nu standaard, Alles met de volgende rangen ingeklapt, keuze ont
       scroll: [document.documentElement.scrollWidth, innerWidth]
     }));
     assert.deepEqual(alles.groepen.map(g => g[0]), [false, false], 'ingeklapt');
-    assert.match(alles.groepen[0][1], /^Straatschoffie: 3 klussen vanaf 190 XP|^Straatschoffie: 3 klussen\s*Nog 190 XP nodig$/);
+    assert.match(alles.groepen[0][1], /^Straatschoffie: 3 klussen vanaf 90 XP|^Straatschoffie: 3 klussen\s*Nog 90 XP nodig$/);
     assert.match(alles.rest, /^Daarna nog 17 rangen met 51 klussen\.$/);
     assert.ok(alles.scroll[0] <= alles.scroll[1]);
     // openklappen met het toetsenbord en een klus op slot zegt wanneer hij opengaat
@@ -107,7 +107,7 @@ test('lijst: Kan nu standaard, Alles met de volgende rangen ingeklapt, keuze ont
     await page.waitForFunction(() => document.querySelector('details.klus-rang').open);
     await page.click('details.klus-rang .klus-rij >> nth=0');
     await page.waitForSelector('dialog.blad--klus[open] .klusblad__reden');
-    assert.match(await page.textContent('dialog.blad--klus .klusblad__reden'), /^Gaat open bij Straatschoffie\. Je hebt nog 190 XP nodig\.$/);
+    assert.match(await page.textContent('dialog.blad--klus .klusblad__reden'), /^Gaat open bij Straatschoffie\. Je hebt nog 90 XP nodig\.$/);
     assert.equal(await page.getAttribute('dialog.blad--klus [data-actie="klus-doe"]', 'aria-disabled'), 'true');
     await page.keyboard.press('Escape');
     await page.waitForSelector('dialog.blad--klus', { state: 'detached' });

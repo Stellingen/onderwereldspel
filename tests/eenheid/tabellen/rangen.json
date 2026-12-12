@@ -1,7 +1,7 @@
 {"bron":"docs/revamp/FEITEN.md §2","rangen":[
   {"nr":0,"naam":"Groentje","xp":0,"gratis":"start","vip":"start","hr":"start"},
-  {"nr":1,"naam":"Straatschoffie","xp":190,"gratis":"20 min","vip":"20 min","hr":"20 min"},
-  {"nr":2,"naam":"Loopjongen","xp":330,"gratis":"60 min","vip":"35 min","hr":"35 min"},
+  {"nr":1,"naam":"Straatschoffie","xp":90,"gratis":"15 min","vip":"15 min","hr":"15 min"},
+  {"nr":2,"naam":"Loopjongen","xp":250,"gratis":"60 min","vip":"35 min","hr":"35 min"},
   {"nr":3,"naam":"Sjacheraar","xp":1000,"gratis":"1e avond","vip":"1e avond","hr":"1e avond"},
   {"nr":4,"naam":"Dief","xp":5000,"gratis":"dag 3","vip":"dag 2","hr":"dag 2"},
   {"nr":5,"naam":"Inbreker","xp":7000,"gratis":"dag 4","vip":"dag 3","hr":"dag 2"},

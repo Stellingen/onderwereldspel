@@ -137,9 +137,10 @@ test('rangen: namen, XP en tempo volgen FEITEN §2', () => {
 });
 
 test('rangen: stappen, sterren en daggrens', () => {
-  assert.deepEqual(R.stand(0), { rang: 0, naam: 'Groentje', stap: 1, trede: 0, sterren: 0, volgendeXp: 38 });
-  assert.equal(R.stand(189).rang, 0);
-  assert.equal(R.stand(190).rang, 1);
+  // rang 1 op 90 XP en rang 2 op 250 (M2-25, speltest eerste uur: rang 1 binnen 10 tot 15 minuten)
+  assert.deepEqual(R.stand(0), { rang: 0, naam: 'Groentje', stap: 1, trede: 0, sterren: 0, volgendeXp: 18 });
+  assert.equal(R.stand(89).rang, 0);
+  assert.equal(R.stand(90).rang, 1);
   assert.equal(R.stand(1000).naam, 'Sjacheraar');
   // stap k van rang r begint op xp[r] + (k-1)/5 x (xp[r+1] - xp[r]); Peetvader 630k / 673k / 716k / 759k / 802k
   // (XP-tabel × 1,07 vanaf Dief, M2-25; was 589k tot 750k)

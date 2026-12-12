@@ -72,7 +72,7 @@ const GRENS = Object.freeze({
   peetvaderGratis: [80, 95],
   sneller: Object.freeze({ vip: [1.15, 1.30], hr: [1.35, 1.55] }),
   vakerMax: 1.05,
-  rang1Min: 25, rang2Min: 60,
+  rang1Min: 15, rang2Min: 60,      // M2-25: rang 1 binnen 15 minuten (was 25; speltest eerste uur)
   passiefNaDag: 60, passiefMax: 1, passiefActiefMax: 1.5,
   besteKlus: [0.8, 1.3],
   // Perfect spel: een lid mag tot 3% meer buit per energiepunt halen. Dat is tempo, geen gekochte buit: met de kortere
