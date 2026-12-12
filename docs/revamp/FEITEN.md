@@ -722,3 +722,5 @@ Derde ronde (besluit groepseigenaar 12 dec: outfits moeten ertoe doen):
 - Tempo na deze ronde: gewone gratis speler Peetvader dag 84,0; rang 1 na 7,9 min en rang 2 na 19,9 min in de simulatie
   (±12 en ±32 min in het echt, met de verhouding uit de speltest). XP-tabel niet opnieuw veranderd.
 - `server/lib/bewaker.js` niet veranderd: met 10% ruimte in het plafond geeft de bewakertest weer 0 vals alarm (3/3).
+
+- Ronde 3, slot (groepseigenaar, 12 december): loon van een baantje `LOON_W` 9 → 8,3 × W(r) per uur (`server/routes/klusje.js`), zodat klussen voor de gelegenheidsspeler op rang 0 tot 5 minstens 40% van het inkomen blijven (was 39,2%). Daarna is de balanspoort groen.

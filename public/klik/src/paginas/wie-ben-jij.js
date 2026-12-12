@@ -676,21 +676,19 @@
     st.gratisTot = a.gratis_tot;
     if (a.eerste_dag) neemEersteDag(a.eerste_dag);
     OW.na();
-    if (a.gekozen_naam && OW.meld) OW.meld({ soort: 'info', tekst: tk.naam.opnieuwGekozen(a.straatnaam) });
+    if (a.gekozen_naam && OW.meld) OW.meld({ soort: 'info', titel: tk.naam.opnieuwGekozen(a.straatnaam) });
     if (eerste || st.nieuw) {
       if (knop) knop.removeAttribute('aria-busy');
       OW.ga('/game');
-      if (OW.meld) OW.meld({ soort: 'winst', tekst: tk.opgeslagen });
-      // één wijzer, op het moment dat het ertoe doet: waar Mo's opdracht staat
-      OW.naTekenen(() => {
-        const el = document.querySelector(w.matchMedia('(min-width: 1024px)').matches ? '.hud__doel' : '.doelstrook');
-        if (el && OW.uitleg && OW.uitleg.wijzer) OW.uitleg.wijzer('mo', el, tk.mo.wijzer);
-      });
+      // Start zegt in één kaart wat nu: de eerste klus. Geen melding erover heen, alleen voorlezen.
+      if (OW.zeg) OW.zeg(tk.opgeslagen);
+      // De wijzer naar Mo's opdracht in de doelstrook komt van de schil, op het moment dat er een nieuwe opdracht staat
+      // (na de eerste klus); hier zou hij over de groet van Start vallen.
     } else {
       zetNaam(a.straatnaam, false);
       zetNaamStatus('eigen');
       OW.morph(veld('gratis'), h`${gratisTekst()}`.html);
-      if (OW.meld) OW.meld({ soort: 'winst', tekst: tk.bewaard });
+      if (OW.meld) OW.meld({ soort: 'winst', titel: tk.bewaard });
     }
   }
 
@@ -773,6 +771,9 @@
       koppel(el);
       tekenPop(true);             // de eerste pop meteen, in vol detail (geen tik om op te wachten)
       st.rustTot = performance.now() + 1200;   // eerst de pagina laten zien, daarna pas miniaturen
+      // een nieuwe speler: het spel van de eerste klus alvast laden (paginas/straat-klussen.js), zodat het na Start
+      // meteen begint
+      if (nieuw && OW.klussen && OW.klussen.laadMg) setTimeout(() => { if (st && el.isConnected) OW.klussen.laadMg(); }, 1500);
       // wie terugkomt: tot wanneer gratis veranderen kan, en wat Mo nog wil
       if (!nieuw) ED.vraag().then(d => { if (d && st && el.isConnected) { st.gratisTot = d.gratis_tot; OW.morph(veld('gratis'), h`${gratisTekst()}`.html); } });
 

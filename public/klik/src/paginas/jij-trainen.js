@@ -103,10 +103,11 @@
             <span class="kleur-2 tr-reden" id="tr-oefen-${p.plek}">${b.geoefend ? o.gedaan : o.sub}</span></span>` : '';
         return h`<li class="tr-plek">
           <span class="tr-plek__nr">${t.plek(p.plek)}</span>
-          <span class="tr-plek__wat"><b>${t.bezig(t.namen[b.vaardigheid], b.naar)}</b>${oefen}
+          <span class="tr-plek__wat"><b>${t.bezig(t.namen[b.vaardigheid], b.naar)}</b>
             <span class="tr-plek__tijd"><span class="tr-plek__teller">${OW.tot(b.klaar)}</span><span class="kleur-2">${t.tot(OW.tijd.klok(b.klaar))}</span></span>
             <span class="tr-balk" aria-hidden="true"><i ${OW.cdBalk(b.start, b.klaar)}></i></span>
             ${rij.map(r => h`<span class="tr-plek__rij">${ico('klok', 'ico ico--s')}${t.inRij(t.namen[r.q.vaardigheid], r.q.naar, OW.tijd.klok(r.tot))}</span>`)}
+            ${oefen}
           </span></li>`;
       })}</ol>`;
   }

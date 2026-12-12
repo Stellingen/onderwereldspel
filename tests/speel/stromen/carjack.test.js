@@ -104,8 +104,8 @@ async function startSpel(page, knop = '[data-actie="auto-speel"]') {
   await page.click(knop);
   await H.tot(page, () => window.MG && MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg', null, 60000);
   await page.keyboard.press('Enter');
-  await H.spoel(page, 2000);
-  await page.clock.runFor(1000 + 32);
+  // elk beeld 16 ms (runFor, geen sprongen): dan blijft de correctie van het raamwerk (mediane beeldtijd) gelijk
+  await page.clock.runFor(3000 + 32);
   assert.equal(await page.evaluate(() => MG.huidig.fase), 'spelen');
   await verschuif(page, 40 * 1000);
 }
@@ -135,10 +135,10 @@ async function speelPerfect(page, aanpak, totRonde = Infinity) {
     if (p.klaar) break;
     if (p.ronde >= totRonde) return;
     const metKeus = V.soort === 'keuze' || V.plekken;
-    await H.naar(page, p.ts);
+    const rest = p.ts - await page.evaluate(() => performance.now());
+    if (rest > 0) await page.clock.runFor(rest);
     await page.keyboard.press(metKeus ? 'Digit' + (p.keus + 1) : 'Space');
     await page.clock.runFor(16);
-    if (process.env.DBG) console.log('# ronde', p.ronde, JSON.stringify(await page.evaluate(() => { const h = MG.huidig; return h ? { st: h.staat().laatste, d: h.drukken[h.drukken.length - 1], f: h.fase, act: document.activeElement && document.activeElement.className } : null; })));
     vorige = p.ronde;
     if (p.ronde + 1 >= p.rondes) break;
   }

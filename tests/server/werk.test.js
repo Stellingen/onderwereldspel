@@ -106,7 +106,7 @@ test('een dienst kost geen energie, loopt op de klok van de server en is niet te
   const a = await start(id, 'b03', 2, { klaar_op: t0 - UUR, duur: 1, nu: t0 + 10 * UUR, start_op: t0 - 3 * UUR });
   assert.equal(a.status, 200);
   assert.equal(a.json.gestart.klaar, t0 + 2 * UUR);
-  assert.equal(a.json.gestart.loon, E.centen(9 * E.W(3) * 2));
+  assert.equal(a.json.gestart.loon, E.centen(8.3 * E.W(3) * 2));
   assert.equal((await bron.bekijk(db, id, klok)).energie.w, voor.energie.w, 'geen energie eraf');
   const g = await vraag('/api/klusje', { id });
   assert.equal(g.json.lopend.length, 1);
@@ -120,8 +120,8 @@ test('een dienst kost geen energie, loopt op de klok van de server en is niet te
   klok = t0 + 2 * UUR;
   const c = await ophalen(id);
   assert.equal(c.status, 200);
-  assert.deepEqual(c.json.betaald.map(x => x.loon), [E.centen(9 * E.W(3) * 2)]);
-  assert.equal(await bank(id), E.centen(9 * E.W(3) * 2));
+  assert.deepEqual(c.json.betaald.map(x => x.loon), [E.centen(8.3 * E.W(3) * 2)]);
+  assert.equal(await bank(id), E.centen(8.3 * E.W(3) * 2));
   // en daarna is er niets meer
   assert.equal((await ophalen(id)).json.code, 'nog_niet');
   assert.equal((await regels(id, 'baantje')).length, 1);
@@ -144,7 +144,7 @@ test('dezelfde opdracht drie keer: één dienst, één boeking, hetzelfde antwoo
   const o = await Promise.all([1, 2, 3].map(() => vraag('/api/klusje/ophalen', { id, body: op })));
   assert.deepEqual(o.map(x => x.status), [200, 200, 200]);
   assert.equal((await regels(id, 'baantje')).length, 1);
-  assert.equal(await bank(id), E.centen(9 * E.W(1)));
+  assert.equal(await bank(id), E.centen(8.3 * E.W(1)));
   klok += UUR;
 });
 
@@ -171,7 +171,7 @@ test('plekken: gratis één tegelijk, High roller twee; het plafond in uren per 
   // samen precies evenveel loon voor beiden
   await ophalen(g);
   await ophalen(h);
-  assert.equal(await bank(g), E.centen(9 * E.W(0) * 8) * 2);
+  assert.equal(await bank(g), E.centen(8.3 * E.W(0) * 8) * 2);
   assert.equal(await bank(h), await bank(g));
   // na de dagwissel van 05:00 mag het weer
   klok = dagBegin + 24 * UUR - 1;
@@ -189,7 +189,7 @@ test('stoppen betaalt naar rato, naar beneden; starten en stoppen levert nooit m
   klok += 30 * MIN;
   const s = await vraag('/api/klusje/stoppen', { id, body: { id: a.json.gestart.id, opdracht: ulid() } });
   assert.equal(s.status, 200);
-  const vol = E.centen(9 * E.W(2) * 2);
+  const vol = E.centen(8.3 * E.W(2) * 2);
   assert.equal(s.json.gestopt.loon, Math.floor(vol * 30 / 120));
   // nog eens stoppen kan niet
   const nog = await vraag('/api/klusje/stoppen', { id, body: { id: a.json.gestart.id, opdracht: ulid() } });
@@ -203,8 +203,8 @@ test('stoppen betaalt naar rato, naar beneden; starten en stoppen levert nooit m
   assert.equal((await start(id, 'b01', 2)).status, 200);
   klok += 2 * UUR;
   await ophalen(id);
-  assert.equal(await bank(id), Math.floor(vol / 4) + E.centen(9 * E.W(2) * 8) + E.centen(9 * E.W(2) * 4) + vol);
-  assert.ok(await bank(id) <= E.centen(9 * E.W(2) * 16), 'nooit meer dan 16 uur loon');
+  assert.equal(await bank(id), Math.floor(vol / 4) + E.centen(8.3 * E.W(2) * 8) + E.centen(8.3 * E.W(2) * 4) + vol);
+  assert.ok(await bank(id) <= E.centen(8.3 * E.W(2) * 16), 'nooit meer dan 16 uur loon');
   // naar rato rekent nooit boven het volle loon
   assert.equal(klusje.naarRato(1000, 5000, 3000), 1000);
   assert.equal(klusje.naarRato(1000, 1, 3), 333);
@@ -224,7 +224,7 @@ test('in de cel geen nieuwe dienst; een lopende dienst loopt door', async () => 
   assert.deepEqual([r.status, r.json.code], [409, 'in_cel']);
   klok += UUR;
   assert.equal((await ophalen(id)).status, 200, 'ophalen kan altijd');
-  assert.equal(await bank(id), E.centen(9 * E.W(0)));
+  assert.equal(await bank(id), E.centen(8.3 * E.W(0)));
 });
 
 test('niets via een ander account: diensten van een ander stoppen of ophalen kan niet, en het loon ligt vast bij de start', async () => {
@@ -242,6 +242,6 @@ test('niets via een ander account: diensten van een ander stoppen of ophalen kan
   const ob = await vraag('/api/klusje/ophalen', { id: b, body: { opdracht: sleutel } });
   assert.deepEqual([ob.status, ob.json.code], [409, 'nog_niet']);
   assert.equal(await bank(b), 0);
-  assert.equal(await bank(a), E.centen(9 * E.W(4)));
+  assert.equal(await bank(a), E.centen(8.3 * E.W(4)));
   assert.equal(Number((await db.q('SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ?', [b]))[0].n), 0, 'b heeft geen enkele boeking');
 });
