@@ -11,6 +11,7 @@
 //   POST /api/bezit/auto/koop      {klasse, opdracht} van de bank, zolang de garage niet vol is
 //   POST /api/bezit/auto/verkoop   {id, via, opdracht}   heler (zwart 70%), sloop (zwart 40%, hitte −10), particulier (wit 75%)
 //   POST /api/bezit/woning         {woning, wijze, opdracht}  huren (per dag) of kopen; wie vertrekt uit een koopwoning verkoopt hem
+//   POST /api/bezit/status/koop    {ding, opdracht}   statusbezit (gedeeld/data/status.js): wit, niet te verkopen, geen vermogen
 //
 // De kas: opbrengst loopt per zaak (en per pand) op de klok van de server: floor(netto × verstreken tijd / dag) min wat al
 // is opgehaald (gedeeld/data/zaken.js opbrengst). Daardoor is een dag weg precies gelijk aan een dag lang elk uur ophalen,
@@ -28,6 +29,7 @@ const ZAKEN = require('../../gedeeld/data/zaken');
 const PANDEN = require('../../gedeeld/data/panden');
 const AUTOS = require('../../gedeeld/data/autos');
 const WONINGEN = require('../../gedeeld/data/woningen');
+const STATUS = require('../../gedeeld/data/status');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const belasting = require('../lib/belasting');
@@ -183,10 +185,42 @@ async function overzicht(o, tier) {
   const bel = await belasting.morgen(o.c, id, rang, nu);
   return {
     nu, zaken: { max: ZAKEN.Z.MAX, aantal: zr.length, kasVolUur: volUur, lijst: zaken },
+    status: await statusVan(o.c, id, rang),
     panden, autos, woning,
     belasting: { morgen: bel.bedrag, vermogen: bel.vermogen.totaal, vrijstelling: bel.vrijstelling, dagWissel: TIJD.volgendeWissel(nu) },
     tegoed: tegoed.voorBrowser(o.tegoed)
   };
+}
+
+// ---------------------------------------------------------------- statusbezit (gedeeld/data/status.js)
+// Wat je hebt, wat er te koop is, je titel en rand. Geeft { lijst: [{id, naam, vanafRang, open, prijs, max, aantal}], titel,
+// rand, uitgegeven }. Telt niet als vermogen (lib/belasting.js neemt alleen zaken, panden en auto's) en is niet te verkopen.
+async function statusVan(q, id, rang) {
+  const r = await rijen(q, "SELECT ref, aantal FROM bezit WHERE account_id = ? AND soort = 'status'", [id]);
+  const heb = Object.fromEntries(r.map(x => [x.ref, Number(x.aantal)]));
+  const h = STATUS.hoogste(Object.keys(heb));
+  return {
+    lijst: STATUS.lijst().map(d => ({ id: d.id, naam: d.naam, vanafRang: d.rang, open: rang >= d.rang, prijs: d.prijs, max: d.max,
+      aantal: heb[d.id] || 0, titel: d.titel, rand: d.rand })),
+    titel: h ? h.titel : null, rand: h ? h.rand : null,
+    uitgegeven: STATUS.lijst().reduce((x, d) => x + (heb[d.id] || 0) * d.prijs, 0), terug: STATUS.S.TERUG
+  };
+}
+
+// Een statusding kopen met wit geld van de bank (idempotent via de opdracht). Niet te verkopen.
+async function statusKoop(o, b, tier) {
+  const d = STATUS.ding(b.ding);
+  if (!d) throw new SpelFout(400, 'ongeldig', 'Dit ken ik niet.');
+  eisRang(o.tegoed.rang, d.rang);
+  const r = await rijen(o.c, "SELECT id, aantal FROM bezit WHERE account_id = ? AND soort = 'status' AND ref = ? FOR UPDATE", [o.accountId, d.id]);
+  const heb = r.length ? Number(r[0].aantal) : 0;
+  if (heb >= d.max) throw new SpelFout(409, 'al_van_jou', d.max > 1 ? `Je hebt er al ${d.max}.` : 'Dit heb je al.', { max: d.max });
+  if (d.prijs > o.tegoed.bank) throw new SpelFout(409, 'te_weinig', 'Daar heb je niet genoeg geld voor op de bank.', { munt: 'bank', saldo: o.tegoed.bank, nodig: d.prijs });
+  const x = await o.boek('bank', -d.prijs, STATUS.S.SOORT, { ref: 'status:' + d.id, detail: { ding: d.id, nr: heb + 1 } });
+  o.tegoed.bank = x.saldo;
+  if (r.length) await rijen(o.c, 'UPDATE bezit SET aantal = aantal + 1, inleg = inleg + ? WHERE id = ?', [d.prijs, r[0].id]);
+  else await rijen(o.c, "INSERT INTO bezit (account_id, soort, ref, aantal, inleg, sinds) VALUES (?, 'status', ?, 1, ?, ?)", [o.accountId, d.id, d.prijs, new Date(o.nu)]);
+  return Object.assign({ gekocht: { ding: d.id, prijs: d.prijs, aantal: heb + 1 } }, await overzicht(o, tier));
 }
 
 // ---------------------------------------------------------------- acties
@@ -408,7 +442,8 @@ function bezit(app, ctx) {
     ['/api/bezit/pand/verkoop', 'bezit/pand/verkoop', ['id'], (o, b, tier) => pandVerkoop(o, b, tier)],
     ['/api/bezit/auto/koop', 'bezit/auto/koop', ['klasse'], (o, b, tier) => autoKoop(o, b, tier)],
     ['/api/bezit/auto/verkoop', 'bezit/auto/verkoop', ['id', 'via'], (o, b, tier) => autoVerkoop(o, b, tier)],
-    ['/api/bezit/woning', 'bezit/woning', ['woning', 'wijze'], (o, b, tier) => woningKies(o, b, tier)]
+    ['/api/bezit/woning', 'bezit/woning', ['woning', 'wijze'], (o, b, tier) => woningKies(o, b, tier)],
+    ['/api/bezit/status/koop', 'bezit/status/koop', ['ding'], (o, b, tier) => statusKoop(o, b, tier)]
   ];
   for (const [pad, route, velden, fn] of acties) {
     app.post(pad, schrijven, doe(async (req, res) => {
@@ -431,3 +466,4 @@ module.exports.pandKas = pandKas;
 module.exports.woningRij = woningRij;
 module.exports.haalZaak = haalZaak;
 module.exports.haalPand = haalPand;
+module.exports.statusVan = statusVan;

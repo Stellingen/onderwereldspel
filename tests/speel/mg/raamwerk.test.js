@@ -87,19 +87,20 @@ test('Node: perfect wint 20 van 20 zaden, niets verliest altijd, stampen loont n
 });
 
 // A2-5 en A2-9: één regel per druk die de logica kreeg (MG.drukRegel), met tijd na correctie, bron, plek en loslaten
-test('Node: elke druk ligt vast in u.drukken (actie, t, waarde, bron, x, y, los)', () => {
+test('Node: elke druk ligt vast in u.drukken (actie, t, waarde, bron, x, y, los, v)', () => {
   const k = laadKern();
   const u = k.MG.sim(DEF, { zaad: 3, moeilijk: 0.5 }, (() => { let n = 0; return (st, t) => (st.fase === 'ronde' && n < 2 ? (n++, [{ actie: 'druk', t: t + 0.04, bron: n === 1 ? 'tik' : 'toets' }]) : null); })());
   assert.equal(u.drukken.length, u.invoer.length);
   assert.equal(u.drukken.length, 2);
   const [a, b] = u.drukken;
-  assert.equal(a.length, 7);
+  assert.equal(a.length, 8);
+  assert.ok(typeof a[7] === 'number' && a[7] >= a[1], 'v: de stap waarin de logica de druk kreeg, niet voor de druk');
   assert.equal(a[0], 'druk');
   assert.equal(a[3], 't');
   assert.equal(b[3], 'k');
   assert.equal(a[6], 0);
   assert.ok(Math.abs(a[1] - Math.round(a[1] * 10) / 10) < 1e-9, 'tijd op 0,1 ms');
-  assert.equal(JSON.stringify(k.MG.drukRegel({ actie: 'kies', t: 12.345, waarde: null, bron: 'muis', x: 10.06, y: 20.04, los: true })), JSON.stringify(['kies', 12.3, null, 'm', 10.1, 20, 1]));
+  assert.equal(JSON.stringify(k.MG.drukRegel({ actie: 'kies', t: 12.345, waarde: null, bron: 'muis', x: 10.06, y: 20.04, los: true })), JSON.stringify(['kies', 12.3, null, 'm', 10.1, 20, 1, null]));
 });
 
 // A2-5: een druk tijdens een hapering (gat boven MG.HAPERING) staat toch in het eerstvolgende beeld, niet een paar later
@@ -116,6 +117,9 @@ test('Node: na een hapering wordt een druk uit het gat meteen verwerkt', () => {
   cb(1400);
   assert.equal(klok.pauzeTotaal, 150, 'het gat boven 250 ms telt als pauze');
   assert.equal(sim.verwerkt, 1, 'de druk is in het eerstvolgende beeld verwerkt');
+  const r = sim.uitslag().drukken[0];
+  assert.equal(r[1], 1250, 'de opname krijgt de tijd waarop de logica oordeelde');
+  assert.ok(r[7] >= 1250 - 1e-9, 'v ligt na t');
 });
 
 test('Node: het oordeel dwingt de ondergrens af en is laat ruimer tot er bijgesteld is', () => {

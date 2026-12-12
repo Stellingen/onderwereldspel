@@ -133,7 +133,7 @@ test('sjabloon: vaste plekken bij het maken, NONCE en OPSTART per verzoek, JSON 
   assert.notEqual(appVer(b, ['x']), appVer(b, ['y']));
 });
 
-test('public/klik/game.html: strikt, zeven verzoeken, niets van het verhaal', () => {
+test('public/klik/game.html: strikt, zes verzoeken, niets van het verhaal', () => {
   const html = fs.readFileSync(path.join(ROOT, 'public', 'klik', 'game.html'), 'utf8');
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   for (const [, attr, inhoud] of scripts) {
@@ -268,4 +268,33 @@ test('koude start: elke pagina en elk tekstbestand in precies één bundel; elk 
   // persoon zit niet in kern.js
   assert.ok(!def.kern.js.some(f => /\/persoon\//.test(f)), 'de tekenaar van het personage laadt apart');
   assert.ok(kaart.persoon && kaart.persoon.rust, 'persoon laadt in rust');
+});
+
+test('oude versies: na opnieuw bundelen en na een herstart blijven de vorige versies te halen', () => {
+  const map = tijdelijkeMap({ 'b.json': JSON.stringify({ een: { js: ['a.js'] } }), 'a.js': 'var a = 1;\n' });
+  const oud = fs.mkdtempSync(path.join(os.tmpdir(), 'ow-bundel-oud-'));
+  const vorig = process.env.OW_BUNDEL_MAP;
+  process.env.OW_BUNDEL_MAP = oud;
+  try {
+    const lijst = path.join(map, 'b.json');
+    const b = maakBundelaar({ root: map, lijst, comprimeer: false }).bouw();
+    const h1 = b.geef('een', 'js').hash;
+    fs.writeFileSync(path.join(map, 'a.js'), 'var a = 2;\n');
+    b.bouw();
+    const h2 = b.geef('een', 'js').hash;
+    fs.writeFileSync(path.join(map, 'a.js'), 'var a = 3;\n');
+    b.bouw();
+    const h3 = b.geef('een', 'js').hash;
+    assert.notEqual(h1, h3);
+    for (const h of [h1, h2, h3]) assert.ok(b.zoek('een', h, 'js'), `versie ${h} te halen`);
+    // een nieuwe server (herstart na een uitrol) kent de vorige versies van schijf, met gzip voor de browser
+    const b2 = maakBundelaar({ root: map, lijst, comprimeer: false }).bouw();
+    const x = b2.zoek('een', h1, 'js');
+    assert.ok(x, 'na een herstart nog te halen');
+    assert.equal(zlib.gunzipSync(x.gz).toString(), '/* ==== a.js ==== */\nvar a = 1;\n;\n');
+    assert.equal(b2.zoek('een', '0000000000', 'js'), null);
+  } finally {
+    if (vorig === undefined) delete process.env.OW_BUNDEL_MAP; else process.env.OW_BUNDEL_MAP = vorig;
+    fs.rmSync(map, { recursive: true, force: true }); fs.rmSync(oud, { recursive: true, force: true });
+  }
 });

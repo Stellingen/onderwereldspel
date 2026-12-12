@@ -214,7 +214,7 @@
     }
   }
   function toon(a, onderbroken) {
-    sp.uitslag = Object.assign({ onderbroken: !!onderbroken }, a.uitslag, { fout: a.code === 'te_snel' || a.code === 'te_laat' ? a.fout : null });
+    sp.uitslag = Object.assign({ onderbroken: !!onderbroken }, a.uitslag, { fout: a.fout || null }   // elke 422 met uitslag (te snel, te laat, opname klopt niet) zegt waarom);
     sp.n++;
     OW.na(false);
     OW.naTekenen(() => { const k = document.querySelector('.bajes-uitslag .uitslag__kop'); if (k) k.focus({ preventScroll: false }); });

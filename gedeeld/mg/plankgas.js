@@ -10,8 +10,6 @@
  *   blok  een vrachtwagen steekt over op het kruispunt voor je: rem (↓, S, spatie, tik in het midden; vasthouden mag).
  *         Remmen op tijd is raak; sturen na het teken is fout (je ramt hem), ook als je eerst remde.
  * Rammen loont nooit: slingeren is fout, en remmen helpt alleen bij een vrachtwagen (hooguit een derde van de rondes).
- * Wie al op de vrije strook staat of al remde, krijgt zijn oordeel op het moment van de doorkomst; anders valt het kort
- * daarna (langste reactietijd + coyote + VERWERK), zodat late invoer nog meetelt. Het rooster verandert daar niet door.
  *
  * Getallen uit de tabel: Plankgas heeft (nog) geen eigen rij en leent de stand van `route` (reactie, drie banen, extra
  * 330 ms voor kiezen en sturen, coyote 60 ms). Het rooster ligt vooraf vast uit het zaad.
@@ -116,14 +114,6 @@
       volgende(oordeel);
     }
 
-    // de doorkomst van wie al iets deed: dan staat de uitslag vast
-    function klaarVoorOordeel(t) {
-      var R = rooster[ronde];
-      // teken + de langste reactietijd: voor elke bron hetzelfde moment, zoals het naspelen op de server
-      if (R.soort === 'auto') return !!aankomst && baan === vrij && t >= teken + Lmax;
-      return !!eerste && t >= teken + Lmax;
-    }
-
     function wissel(naar, ev) {
       naar = Math.max(0, Math.min(BANEN - 1, naar));
       if (naar === baan) return;
@@ -169,9 +159,7 @@
         if (rem) v = Math.max(RIT.VREM, v - RIT.REM * s); else v = Math.min(RIT.V0, v + RIT.GAS * s);
         weg += v * s;
         if (ctx.t >= teken) zetVrij();
-        // al gestuurd naar de vrije strook of al geremd: het oordeel valt zodra de auto of de vrachtwagen bij je is (dan zie
-        // je het ook); verder niets gedaan of verkeerd gestuurd: kort daarna, zodat late invoer nog meetelt
-        if (ctx.t >= oordeel || (!klaar && klaarVoorOordeel(ctx.t))) beoordeel();
+        if (ctx.t >= oordeel) beoordeel();
       },
       staat: function () {
         var t = ctx.t, R = rooster[Math.min(ronde, N - 1)];

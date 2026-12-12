@@ -786,64 +786,35 @@
     });
   });
 
+  // een pand kopen: hetzelfde bedragblad als op de bank. Het bedrag is het zwarte deel (mag 0 zijn); de uitkomst rekent
+  // koopsom, overdracht, wat het zwart dekt en wat er van je bank gaat. Het blad is dicht voor de server antwoordt.
   OW.actie('bezit-pand-koop', (arg, el) => {
     const t = TX(), d = data();
     const pd = d && d.panden.soorten.find(x => x.id === String(arg));
     if (!pd || uit(el)) return;
-    const zwart = +tegoed().zwart || 0;
     const plafond = zwartMax(pd.prijs), kosten = vastgoedKosten();
-    const max = Math.min(plafond, zwart);
-    let bedrag = 0, bezig = false;
-    const som = doos => {
-      const dekt = Math.floor(bedrag * (1 - kosten));
-      const bank = pd.prijs - dekt + pd.overdracht;
-      OW.morph(doos.querySelector('.pandkoop__som'), h`
-        <div><dt>${t.koopsom}</dt><dd class="getal">${euro(pd.prijs, 'kosten')}</dd></div>
-        <div><dt>${t.overdrachtLabel}</dt><dd class="getal">${euro(pd.overdracht, 'kosten')}</dd></div>
-        ${bedrag > 0 ? h`<div><dt>${t.zwartLabel}</dt><dd class="getal kleur-zwart">${OW.geld.tekst(-bedrag)}</dd></div>` : ''}
-        <div class="pandkoop__totaal"><dt>${t.vanBank}</dt><dd class="getal">${euro(bank, 'kosten')}</dd></div>`.html);
-      const k = doos.closest('dialog').querySelector('.blad__voet .knop--hoofd');
-      k.textContent = t.pandKoopKnop(euro(bank, 'kosten'));
-      doos.querySelector('.pandkoop__risico').hidden = !(bedrag > 0);
-      doos.querySelector('.pandkoop__dekt').textContent = bedrag > 0 ? t.zwartDekt(euro(bedrag), euro(dekt, 'bezit')) : '';
-    };
-    OW.venster({
-      titel: t.pandKoopTitel(pd.naam), uitleg: t.pandKoopZin, opener: el, klasse: 'blad--geld',
-      inhoud: doos => {
-        OW.morph(doos, h`<div class="pandkoop">
-          ${max >= 10000 ? OW.bedragveld.html({ id: 'pk-zwart', label: t.zwartLabel, hulp: t.zwartHulp(euro(plafond, 'bezit')),
-            snel: [[t.niets, 0.0001], ['10%', Math.min(max, Math.floor(pd.prijs * 0.1))], ['20%', Math.min(max, Math.floor(pd.prijs * 0.2))], ['30%', max]] }) : ''}
-          <p class="pandkoop__dekt kleur-2"></p>
-          <dl class="pandkoop__som"></dl>
-          <p class="risico-regel pandkoop__risico" hidden>${ico('let-op')}<span>${t.zwartRisico}</span></p>
-          <p class="foutvak geld-fout" hidden>${ico('info')}<span></span></p></div>`.html);
-        if (doos.querySelector('.bedragveld')) {
-          OW.bedragveld.koppel(doos, c => {
-            bedrag = c == null ? 0 : Math.max(0, c < 100 ? 0 : c);
-            OW.bedragveld.fout(doos, c == null && doos.querySelector('.bedragveld input').value ? t.geenBedrag
-              : bedrag > zwart ? t.teVeelZwart : bedrag > plafond ? t.boven30 : '');
-            som(doos);
-          });
-        } else setTimeout(() => som(doos), 0);
-      },
-      knoppen: [{
-        tekst: t.pandKoopKnop(euro(pd.prijs + pd.overdracht, 'kosten')), soort: 'hoofd', blijf: true,
-        doe: async (v, k) => {
-          if (bezig) return;
-          const fv = v.doos.querySelector('.geld-fout');
-          bezig = true; k.setAttribute('aria-busy', 'true'); fv.hidden = true;
-          try {
-            const a = await post('/api/bezit/pand/koop', bedrag > 0 ? { pand: pd.id, zwart: bedrag } : { pand: pd.id });
-            v.sluit();
-            OW.bedragblad.schild();
-            if (a && a.mislukt) OW.meld({ soort: 'verlies', titel: t.pandMislukt(euro(a.mislukt.zwart)), ico: 'pand' });
-            else OW.meld({ soort: 'winst', titel: t.pandGekocht(pd.naam), ico: 'pand' });
-          } catch (e) {
-            fv.hidden = false; fv.querySelector('span').textContent = (e && e.fout) || 'Er ging iets mis. Probeer het nog eens.';
-            if (!(e && e.name === 'ApiFout')) OW.fout(e, 'pand kopen');
-          } finally { bezig = false; k.removeAttribute('aria-busy'); OW.na(); }
-        }
-      }]
+    const dekt = c => Math.floor(c * (1 - kosten));
+    const vanBank = c => pd.prijs - dekt(c) + pd.overdracht;
+    const regel = (a, b, k) => h`<div><dt>${a}</dt><dd class="getal${k ? ' ' + k : ''}">${b}</dd></div>`;
+    OW.bedragblad({
+      titel: t.pandKoopTitel(pd.naam), uitleg: t.pandKoopZin, opener: el, klasse: 'blad--pand',
+      label: t.zwartLabel, nulMag: true,
+      max: () => Math.min(plafond, +tegoed().zwart || 0),
+      maxTekst: () => t.zwartHulp(euro(plafond, 'bezit')),
+      knop: c => t.pandKoopKnop(euro(vanBank(c), 'kosten')),
+      fout: c => (vanBank(c) > (+tegoed().bank || 0) ? t.teWeinigBank(euro(vanBank(c), 'kosten')) : ''),
+      uitkomst: c => h`<dl class="pandkoop__som">${regel(t.koopsom, euro(pd.prijs, 'kosten'))}${regel(t.overdrachtLabel, euro(pd.overdracht, 'kosten'))}
+        ${c > 0 ? regel(t.zwartLabel, OW.geld.tekst(-c), 'kleur-zwart') : ''}
+        <div class="pandkoop__totaal"><dt>${t.vanBank}</dt><dd class="getal">${euro(vanBank(c), 'kosten')}</dd></div></dl>
+        ${c > 0 ? h`<p class="pandkoop__dekt kleur-2">${t.zwartDekt(euro(c), euro(dekt(c), 'bezit'))}</p>
+          <p class="risico-regel">${ico('let-op')}<span>${t.zwartRisico}</span></p>` : ''}`,
+      doe: c => post('/api/bezit/pand/koop', c > 0 ? { pand: pd.id, zwart: c } : { pand: pd.id }).then(a => {
+        if (a && a.mislukt) OW.meld({ soort: 'verlies', titel: t.pandMislukt(euro(a.mislukt.zwart)), ico: 'pand' });
+        else OW.meld({ soort: 'winst', titel: t.pandGekocht(pd.naam), ico: 'pand' });
+      }, e => {
+        if (!(e && e.code === 'ander_apparaat')) OW.meld({ soort: 'fout', titel: (e && e.name === 'ApiFout' && e.status < 500 && e.fout) || 'Dat lukte niet. Probeer het nog eens.', ico: 'let-op' });
+        if (!(e && e.name === 'ApiFout')) OW.fout(e, 'pand kopen');
+      })
     });
   });
 

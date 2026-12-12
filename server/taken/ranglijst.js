@@ -24,7 +24,7 @@ const { rijen, getal } = require('../lib/boek');
 const { tx } = require('../db/tx');
 
 const DAG = 864e5, WEEK = 7 * DAG;
-const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen'];
+const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'aanzien'];   // aanzien: uitgegeven aan statusbezit dit seizoen (A2-9)
 const SCHRIJF_STUK = 1000;
 const VERMOGEN_STUK = 400;        // spelers per run; bij 10.000 spelers is iedereen binnen ±2 uur opnieuw gewaardeerd
 const WEEK_ACHTER_MS = 2 * 60 * 1000;   // boekingen pas tellen als ze 2 minuten oud zijn (lopende transacties)
@@ -134,11 +134,14 @@ async function momentopname(db, nu) {
     LEFT JOIN rang_seizoen rs ON rs.seizoen = ? AND rs.account_id = t.account_id
     LEFT JOIN rang_week rw ON rw.week = ? AND rw.account_id = t.account_id
     WHERE t.zichtbaar = 1 AND a.status = 'actief' AND a.verdacht = 0 AND a.ranglijst_uit = 0`, [s.nr, week]);
+  // aanzien: wat je dit seizoen aan statusbezit uitgaf (soort 'status' in het grootboek, gedeeld/data/status.js)
+  const az = new Map((await rijen(db, `SELECT account_id, -SUM(bedrag) AS s FROM grootboek WHERE soort = 'status' AND t >= ? GROUP BY account_id`,
+    [new Date(s.start)])).map(x => [Number(x.account_id), getal(x.s)]));
   const spelers = r.map(x => {
     const xp = getal(x.xp);
     return { id: Number(x.account_id), rang: Number(x.rang), tier: Number(x.tier),
       altijd: xp, seizoen: Math.max(0, xp - (x.xp_start == null ? xp : getal(x.xp_start))), week: x.buit == null ? 0 : getal(x.buit),
-      vermogen: getal(x.vermogen) };
+      vermogen: getal(x.vermogen), aanzien: az.get(Number(x.account_id)) || 0 };
   });
   const tellingen = {};
   for (const lijst of LIJSTEN) {

@@ -566,8 +566,7 @@
       u.voorServer = {
         s: r.s, duur_ms: r.duur_ms, treffers: r.treffers, missers: r.missers, fouten: r.fouten, precies: r.precies, invoer: r.invoer,
         drukken: r.drukken, kalibratie,
-        stats: { spel: tabelId, bron: s.bron, n: s.n_timing, fout_med: s.fout_med, fout_sd: s.fout_sd, fps: s.fps, correctie: s.correctie,
-          drukken: r.drukken, kalibratie }
+        stats: { spel: tabelId, bron: s.bron, n: s.n_timing, fout_med: s.fout_med, fout_sd: s.fout_sd, fps: s.fps, correctie: s.correctie }
       };
       toonEind(u);
     }
@@ -751,7 +750,8 @@
         try {
           antwoord = await w.OW.api.post('/api/klus/einde', {
             ticket: start.ticket, s: uit.s, duur_ms: uit.duur_ms, treffers: uit.treffers, missers: uit.missers, fouten: uit.fouten,
-            precies: uit.precies, invoer: uit.voorServer.invoer, stats: uit.voorServer.stats
+            precies: uit.precies, invoer: uit.voorServer.invoer, drukken: uit.voorServer.drukken, kalibratie: uit.voorServer.kalibratie,
+            stats: uit.voorServer.stats
           });
         } catch (e) {
           // 422 te_snel of te_laat: de server heeft het ticket toch afgerond; de uitslag zit in het antwoord

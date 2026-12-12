@@ -134,7 +134,8 @@
     const dw = doelwit(u.contract);
     const soort = u.opgepakt ? 'gepakt' : u.gelukt ? 'goed' : 'mis';
     const regels = [];
-    if (a.code === 'te_snel' || a.code === 'te_laat') regels.push(a.fout || t.uitslag.teSnel);
+    if (a.fout) regels.push(a.fout);                 // 422 met uitslag (te snel, te laat, opname klopt niet): de zin van de server
+    else if (a.code === 'te_snel' || a.code === 'te_laat') regels.push(t.uitslag.teSnel);
     else if (u.telt === 'overgeslagen') regels.push(t.uitslag.overgeslagen);
     else if (u.telt === 'opgegeven' || a.gestopt) regels.push(t.uitslag.gestopt);
     regels.push(u.gelukt ? t.uitslag.geluktZin(dw.naam) : u.opgepakt && u.cel ? t.uitslag.gepaktZin(Math.max(1, Math.round(u.cel.duurS / 60))) : t.uitslag.misluktZin(dw.naam));

@@ -356,6 +356,15 @@
     ];
   }
 
+  // vermogensbelasting van de komende nacht (server: belasting {bedrag, vermogen, vrijstelling, moment}); alleen als er iets af gaat
+  function belastingHtml(t, m) {
+    const b = m.belasting;
+    if (!b || !(b.bedrag > 0)) return '';
+    return h`<p class="tipvak saldo__belasting">${ico('let-op')}<span class="tipvak__tekst"><b>${t.belastingKop(euro(b.bedrag, 'kosten'), wanneer(b.moment))}</b>
+      ${t.belastingZin(OW.geld.tekst(b.vermogen, { soort: 'bezit', ruimte: 'krap' }), OW.geld.tekst(b.vrijstelling, { soort: 'bezit', ruimte: 'krap' }))}
+      <a class="link" href="/game/geld/bezit" data-nav>${t.belastingLink}</a></span></p>`;
+  }
+
   function saldoHtml(t, m) {
     const delen = delenVan(m);
     const som = delen.reduce((s, d) => s + Math.max(0, d.c), 0);
@@ -369,6 +378,7 @@
         <div class="stat"><span class="stat__label">${ico('zak', 'ico ico--s kleur-zwart')} ${t.contant}</span><span class="stat__getal kleur-zwart">${euroHtml(m.tegoed.zwart, { ruimte: 'krap' })}</span></div>
         <div class="stat"><span class="stat__label">${ico('kluis', 'ico ico--s kleur-zwart')} ${t.inKluis}</span><span class="stat__getal kleur-zwart">${euroHtml(m.kluis.inhoud, { ruimte: 'krap' })}</span></div>
       </div>
+      ${belastingHtml(t, m)}
       <div class="knoppen saldo__acties">
         <button type="button" class="knop knop--hoofd" data-actie="bank-stort"${r < m.spaar.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico(r < m.spaar.vanafRang ? 'slot' : 'plus')}${t.knopStorten}</button>
         <button type="button" class="knop" data-actie="bank-dep"${r < m.deposito.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico('deposito')}${t.knopVastzetten}</button>
@@ -548,7 +558,7 @@
         if (!t) return '';
         return m ? teken(t, m) : laden(t, naam === 'gb-saldo' ? 3 : 2);
       });
-      sectie('gb-saldo', m => [m.tegoed, m.spaar.saldo, m.deposito.lopend.map(d => d.bedrag), gd.belegd, m.kluis.inhoud], saldoHtml);
+      sectie('gb-saldo', m => [m.tegoed, m.spaar.saldo, m.deposito.lopend.map(d => d.bedrag), gd.belegd, m.kluis.inhoud, m.belasting || null], saldoHtml);
       sectie('gb-spaar', m => [m.spaar, m.tegoed.bank], spaarHtml);
       sectie('gb-dep', m => [m.deposito, m.leningen.map(l => l.soort + l.open)], depHtml);
       sectie('gb-kluis', m => [m.kluis, m.tegoed.zwart, m.tegoed.bank], kluisHtml);

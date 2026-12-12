@@ -190,7 +190,11 @@ module.exports = function profiel(app, ctx) {
       const [k] = await rijen(ctx.db, 'SELECT aan, toon FROM kast WHERE account_id = ?', [a.id]);
       if (k) { aan = leesJson(k.aan) || {}; toon = leesJson(k.toon) || {}; }
     } catch (e) { /* geen kast-tabel (M3-07 nog niet gemigreerd): zonder kleding */ }
-    res.set('X-OW-Tijd', String(klok())).json({ straatnaam: a.straatnaam, persoon, sleutel: Persoon.sleutel(persoon), aan, toon });
+    // statusbezit: titel en rand van het duurste ding (gedeeld/data/status.js)
+    const st = await rijen(ctx.db, "SELECT ref FROM bezit WHERE account_id = ? AND soort = 'status'", [a.id]);
+    const h = require('../../gedeeld/data/status').hoogste(st.map(x => x.ref));
+    res.set('X-OW-Tijd', String(klok())).json({ straatnaam: a.straatnaam, persoon, sleutel: Persoon.sleutel(persoon), aan, toon,
+      titel: h ? h.titel : null, rand: h ? h.rand : null });
   }));
 };
 

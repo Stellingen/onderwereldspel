@@ -78,7 +78,7 @@
       while (i > 0 && rij[i - 1].t > ev.t) i--;
       rij.splice(i, 0, ev);
       if (invoerLog.length < MAX_INVOER) invoerLog.push(ev.waarde == null ? [ev.actie, Math.round(ev.t)] : [ev.actie, Math.round(ev.t), ev.waarde]);
-      if (drukLog.length < MAX_INVOER) drukLog.push(MG.drukRegel(ev));
+      if (drukLog.length < MAX_INVOER) { const r = MG.drukRegel(ev); ev._regel = r; drukLog.push(r); }
       return true;
     };
 
@@ -86,7 +86,7 @@
     // in dat gat binnenkwam, kreeg zijn tijd nog met de oude pauzetijd en zou pas een paar beelden later aan de beurt zijn.
     // Hij komt op het moment dat het scherm stilstond (doelT): het oordeel staat dan toch in het eerstvolgende beeld.
     sim.klem = function (doelT) {
-      for (const ev of rij) if (ev.t > doelT) ev.t = doelT;
+      for (const ev of rij) if (ev.t > doelT) { ev.t = doelT; if (ev._regel) ev._regel[1] = tiende(doelT); }   // de opname krijgt dezelfde tijd
     };
 
     sim.tot = function (doelT) {
@@ -96,6 +96,7 @@
         while (rij.length && rij[0].t <= sim.t + 1e-9 && !klaar) {
           const ev = rij.shift();
           ev.geleden = Math.max(0, sim.t - ev.t);
+          if (ev._regel) ev._regel[7] = tiende(sim.t);   // v: de stap waarin de logica de druk kreeg
           spel.invoer(ev);
           sim.verwerkt++;
           if (haken.verwerkt) haken.verwerkt(ev);
@@ -126,16 +127,17 @@
   MG.maakSim = maakSim;
 
   // Eén regel per druk, precies zoals de logica hem kreeg (afspraak met A2-9, naspelen op de server):
-  //   [actie, t, waarde, bron, x, y, los]
+  //   [actie, t, waarde, bron, x, y, los, v]
   //   t      speltijd in ms na de correctie van de bron, op 0,1 ms (dit is ev.t: het tijdstip waarop de logica oordeelt)
   //   waarde de waarde van de toets of knop, of null (een tik op het veld: dan kiest de logica uit x en y)
   //   bron   'k' toets, 't' tik (vinger of pen), 'm' muis: het venster hangt van de bron af
   //   x, y   plek van een tik in spel-eenheden op 0,1 (null bij een toets)
   //   los    1 bij het loslaten van een vastgehouden actie, anders 0
+  //   v      speltijd (0,1 ms) van de stap waarin de lus de druk aan de logica gaf; null als hij nooit doorging (spel al klaar)
   // Kost niets merkbaars: één kleine lijst per druk, in sim.geef (de handler doet verder niets extra's).
   const BRON = { toets: 'k', tik: 't', muis: 'm' };
   const tiende = v => (v == null || !isFinite(v) ? null : Math.round(v * 10) / 10);
-  MG.drukRegel = ev => [ev.actie, tiende(ev.t), ev.waarde == null ? null : ev.waarde, BRON[ev.bron] || 'k', tiende(ev.x), tiende(ev.y), ev.los ? 1 : 0];
+  MG.drukRegel = ev => [ev.actie, tiende(ev.t), ev.waarde == null ? null : ev.waarde, BRON[ev.bron] || 'k', tiende(ev.x), tiende(ev.y), ev.los ? 1 : 0, null];
   MG.BRON_LETTER = BRON;
 
   // ---------------------------------------------------------------- de lus in de browser

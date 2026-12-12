@@ -30,7 +30,7 @@ const { sessie } = require('../mw/sessie');
 const PAGINA = 50;
 const BUURT = 5;
 const DAG = 864e5;
-const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'families'];
+const LIJSTEN = ['seizoen', 'altijd', 'week', 'vermogen', 'aanzien', 'families'];   // aanzien: statusbezit dit seizoen (A2-9)
 
 // ---------------------------------------------------------------- rivalen
 
@@ -80,9 +80,15 @@ function uiterlijk(ch) {
   return uit;
 }
 
+function statusVan(lijst) {
+  const h = require('../../gedeeld/data/status').hoogste(lijst ? String(lijst).split(',') : []);
+  return h || { rand: null, titel: null };
+}
+
 async function rijenVan(q, soort, waar, params, nu) {
   const r = await rijen(q, `SELECT r.plek, r.account_id, r.waarde, r.rang, r.tier, a.straatnaam, a.gemaakt_op, l.familie_id,
-    JSON_EXTRACT(s.stand, '$.profiel.char') AS ch
+    JSON_EXTRACT(s.stand, '$.profiel.char') AS ch,
+    (SELECT GROUP_CONCAT(b.ref) FROM bezit b WHERE b.account_id = r.account_id AND b.soort = 'status') AS status
     FROM ranglijst r JOIN accounts a ON a.id = r.account_id LEFT JOIN familie_lid l ON l.account_id = r.account_id
     LEFT JOIN spelstand s ON s.account_id = r.account_id
     WHERE r.soort = ? AND ${waar} ORDER BY r.plek LIMIT ?`, [soort, ...params]);
@@ -91,7 +97,9 @@ async function rijenVan(q, soort, waar, params, nu) {
     const f = x.familie_id ? FAM.familie(x.familie_id) : null;
     return { plek: Number(x.plek), naam: x.straatnaam, waarde: getal(x.waarde), rang: Number(x.rang),
       rangNaam: RANGEN.RANGEN ? RANGEN.RANGEN[Number(x.rang)].naam : null, lid: LID.tier(Number(x.tier)),
-      familie: f ? f.naam : null, nieuw, podium: Number(x.plek) <= 3 && !nieuw, persoon: uiterlijk(x.ch), id: Number(x.account_id) };
+      familie: f ? f.naam : null, nieuw, podium: Number(x.plek) <= 3 && !nieuw, persoon: uiterlijk(x.ch), id: Number(x.account_id),
+      // statusbezit (gedeeld/data/status.js): de rand en de titel van het duurste ding, of null
+      rand: statusVan(x.status).rand, titel: statusVan(x.status).titel };
   });
 }
 
@@ -101,6 +109,11 @@ async function eigenWaarde(q, id, lijst, nu) {
   if (!t.length) return 0;
   if (lijst === 'altijd') return getal(t[0].xp);
   if (lijst === 'vermogen') return getal(t[0].vermogen);
+  if (lijst === 'aanzien') {
+    const s = taak.seizoen(nu);
+    const g = await rijen(q, "SELECT COALESCE(-SUM(bedrag), 0) AS s FROM grootboek WHERE account_id = ? AND soort = 'status' AND t >= ?", [id, new Date(s.start)]);
+    return Math.max(0, getal(g[0].s));
+  }
   if (lijst === 'seizoen') {
     const s = taak.seizoen(nu);
     const r = await rijen(q, 'SELECT xp_start FROM rang_seizoen WHERE seizoen = ? AND account_id = ?', [s.nr, id]);

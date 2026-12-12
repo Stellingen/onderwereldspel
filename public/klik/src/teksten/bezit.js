@@ -86,6 +86,7 @@
     vanBank: 'Van je bank',
     zwartRisico: 'Er is 5% kans dat de notaris door de mand valt. Dan is het zwarte deel weg en gaat de koop niet door.',
     pandKoopKnop: b => `Koop voor ${b}`,
+    teWeinigBank: b => `Daarvoor moet er ${b} op je bank staan.`,
     pandGekocht: naam => `De ${naam} is van jou.`,
     pandMislukt: b => `De notaris viel door de mand. Je ${b} zwart is weg en de koop ging niet door.`,
     vraagPandVerkoop: naam => `${naam} verkopen?`,

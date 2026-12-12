@@ -15,6 +15,7 @@
  *     start      bedrag waarmee het veld begint (optioneel)
  *     label      tekst boven het veld in plaats van "Bedrag" (optioneel); klasse: extra klasse op het blad (optioneel)
  *     onder      Ruw of tekst onder de uitkomst die altijd staat, zoals een risico (optioneel)
+ *     nulMag     true: niets invullen (0) is ook een keuze, zoals "geen zwart deel" bij een pand; de uitkomst staat er dan ook
  *   }) → { el, zet(c), ververs(), sluit() }
  *
  *   OW.bedragblad.lees(tekst)   '2,5k' → 250000 (centen); '1.250' → 125000; '1,2 mln' → 120000000; onleesbaar → NaN
@@ -97,12 +98,12 @@
     function controle() {
       const max = maxVan();
       if (st.tekst.trim() && isNaN(st.c)) return t.onleesbaar;
-      if (!st.c) return max <= 0 ? t.niets : '';
+      if (!st.c) return max <= 0 && !o.nulMag ? t.niets : '';
       if (st.c > max) return t.teVeel(euro(max, 'bezit'));
       if (min && st.c < min) return t.teWeinig(euro(min, 'kosten'));
       return (o.fout && o.fout(st.c)) || '';
     }
-    const klaar = () => st.c > 0 && !controle();
+    const klaar = () => (st.c > 0 || (o.nulMag && st.c === 0)) && !controle();
 
     function tekenStaat() {
       if (!blad) return;
@@ -122,7 +123,7 @@
       const toon = st.c > 0 && getypt && !/^[\d.]+$/.test(getypt.replace(/€|\s/g, '')) ? t.is(euro(st.c)) : '';
       if (is.textContent !== toon) is.textContent = toon;
       if (o.uitkomst) {
-        const u = st.c > 0 && !fout ? o.uitkomst(st.c, st.alles) : '';
+        const u = (st.c > 0 || (o.nulMag && st.c === 0)) && !fout ? o.uitkomst(st.c || 0, st.alles) : '';
         OW.morph(uit, u instanceof OW.Ruw ? u.html : OW.esc(u || ''));
         uit.hidden = !u;
       }
@@ -133,7 +134,7 @@
         if (c <= 0) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       }
       if (knop) {
-        const tekst = o.knop ? o.knop(st.c > 0 && !isNaN(st.c) ? st.c : 0, st.alles) : '';
+        const tekst = o.knop ? o.knop(st.c > 0 ? st.c : 0, st.alles) : '';
         if (knop.textContent !== tekst) knop.textContent = tekst;
         if (klaar()) knop.removeAttribute('aria-disabled'); else knop.setAttribute('aria-disabled', 'true');
       }
@@ -241,7 +242,7 @@
     veld.addEventListener('input', () => {
       st.tekst = veld.value;
       st.alles = false;
-      st.c = lees(veld.value);
+      st.c = o.nulMag && !veld.value.trim() ? 0 : lees(veld.value);
       tekenStaat();
     });
     veld.addEventListener('keydown', e => {

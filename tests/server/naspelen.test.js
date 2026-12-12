@@ -129,10 +129,11 @@ test('2. een verzonnen perfecte uitslag zonder passende opname wordt geweigerd',
     assert.equal(N.beoordeel(Object.assign({}, basis, { drukken: null, claim: perfect })).ok, false, sp.tabel + ' zonder opname');
     const leeg = N.beoordeel(Object.assign({}, basis, { drukken: [], claim: perfect }));
     assert.ok(!leeg.ok || leeg.u.treffers === 0, sp.tabel + ' leeg');
-    if (u.treffers < st.rondes) {
-      const n = N.beoordeel(Object.assign({}, basis, { drukken: u.drukken, claim: perfect }));
-      assert.deepEqual([n.ok, n.reden], [false, 'meer_dan_gespeeld'], sp.tabel);
-    }
+    const n = N.beoordeel(Object.assign({}, basis, { drukken: u.drukken, claim: perfect }));
+    if (st.rondes - u.treffers > N.VERSCHIL.TREFFERS) assert.deepEqual([n.ok, n.reden], [false, 'meer_dan_gespeeld'], sp.tabel);
+    // een klein verschil (één treffer) is geen overtreding: de uitslag van de server geldt (FEITEN §13)
+    const klein = N.beoordeel(Object.assign({}, basis, { drukken: u.drukken, claim: { treffers: u.treffers + 1, fouten: u.fouten, precies: u.precies } }));
+    if (u.treffers < st.rondes) assert.deepEqual([klein.ok, klein.u.treffers], [true, u.treffers], sp.tabel + ' klein verschil');
     // drukken na het inleveren (in de toekomst), te veel drukken, rommel
     const toekomst = u.drukken.map(d => [d[0], d[1] + 600000].concat(d.slice(2)));
     if (toekomst.length) assert.equal(N.beoordeel(Object.assign({}, basis, { drukken: toekomst, claim: null })).ok, false, sp.tabel + ' toekomst');

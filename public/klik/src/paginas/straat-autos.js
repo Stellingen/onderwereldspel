@@ -108,6 +108,7 @@
       <ul class="uitslag__regels" role="list">
         ${u.auto ? h`<li>${t.uitslag.auto(klasseNaam(u.auto.klasse), pct(u.auto.staat))}</li><li>${t.uitslag.waarde(geld(u.auto.waarde), geld(u.auto.heler))}</li>` : ''}
         ${u.gelukt && u.garageVol ? h`<li>${t.uitslag.garageVol}</li>` : ''}
+        ${u.serverZin ? h`<li>${u.serverZin}</li>` : ''}
         ${!u.gelukt && !u.opgepakt ? h`<li>${t.uitslag.misluktZin}</li>` : ''}
         ${u.opgepakt && u.cel ? h`<li>${t.uitslag.gepaktZin(Math.max(1, Math.round(u.cel.duurS / 60)))}</li>` : ''}
         ${u.cel && u.cel.beslag ? h`<li>${t.uitslag.beslag(geld(u.cel.beslag))}</li>` : ''}
@@ -244,7 +245,8 @@
   function toonUitslag(a) {
     const t = TX();
     st.autos = a;
-    st.uitslag = a.uitslag;
+    // een 422 met uitslag (te snel, te laat, opname klopt niet) heeft een zin van de server: die staat bij de uitslag
+    st.uitslag = Object.assign({}, a.uitslag, { serverZin: a.fout || null });
     st.n++;
     const u = a.uitslag;
     if (u.opgepakt) { SW().geluid('fout'); OW.meld({ soort: 'verlies', titel: t.uitslag.meldGepakt, ico: 'boeien', naar: '/game/bajes' }); }

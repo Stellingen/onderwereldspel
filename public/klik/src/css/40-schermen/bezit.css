@@ -109,6 +109,8 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .pandkoop__som dd{margin:0;font-weight:var(--g-half)}
 .pandkoop__som>.pandkoop__totaal{border-block-start:1px solid var(--lijn);padding-block-start:6px;font-size:var(--t-m)}
 .pandkoop__som .pandkoop__totaal dt{color:var(--tekst);font-weight:var(--g-half)}
+.blad--pand .bedragblad__uitkomst{padding:0;background:none;border:0}
+.blad--pand .pandkoop__dekt{margin:var(--s-3) 0 0}
 
 @media (width >= 640px){
   .geldbeeld{min-block-size:220px}

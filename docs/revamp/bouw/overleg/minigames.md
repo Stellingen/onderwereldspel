@@ -478,9 +478,12 @@ raak ik niet aan.
   zonder afronden, wat bij een doek met ls 1,25 of 1,3 ook herbemonstert).
 - **Geen verloop per beeld:** schaduwen, de rode rand van Rennen en de vignet zitten in lagen of in één keer gemaakte
   verlopen; vaste teksten van carjacken staan in een tekstlaag (atlas) en worden geplakt.
-- **Rennen en Plankgas:** het oordeel valt bij de doorkomst (teken + langste reactietijd) als je al bewoog, niet meer pas na
-  coyote + 120 ms. Het rooster is gelijk gebleven, en omdat het moment voor elke bron gelijk is, telt het naspelen op de
-  server (`vluchtNaspelen` in `routes/klus.js`, ruimste bron) dezelfde invoer mee.
+- **Rennen en Plankgas, oordeel:** ik heb het oordeel bij de doorkomst geprobeerd en weer teruggedraaid. Een druk komt in
+  de browser pas binnen op zijn ruwe tijd (ev.t + correctie, 40 tot 70 ms), maar `vluchtNaspelen` (`routes/klus.js`) speelt
+  op ev.t na. Een paniekdruk vlak voor het oordeel telt dan op de server wel en in de browser niet: 422 voor een eerlijke
+  speler. Met 120 ms (VERWERK) na coyote is dat gat klein maar niet nul (correctie mag tot 150 ms). **Voor A2-9:** laat
+  `vluchtNaspelen` (en `naspelen` in `routes/autos.js`) een druk geven in de stap `v` waarin de browser hem verwerkte, zoals
+  `server/lib/naspelen.js`; dan kan het oordeel bij Rennen en Plankgas ook meteen bij de doorkomst vallen.
 
 ## 12 dec avond, A2-4 (integrator): `--hud-h` is de hoogte van de hele HUD
 In het klikspel is `--hud-h` sinds afwerkronde 2 de echte hoogte van de HUD (telefoon met doelstrook 105 px, computer 69 of

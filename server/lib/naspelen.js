@@ -10,8 +10,9 @@
 //
 // De server draait dezelfde code als de browser: `MG.maakSim` uit mg-lus.js met de logica uit gedeeld/mg/, de stand uit de
 // tabel, het zaad van het ticket en dezelfde vensters. Hij bepaalt zelf treffers, fouten, precies, de speelduur en de score.
-// Wat de browser over de uitslag zegt, telt alleen als controle: meer treffers of precies, of minder fouten dan het naspelen
-// geeft, is een uitslag die niet klopt.
+// De uitslag van de server geldt. Wat de browser over de uitslag zegt, telt alleen als controle: een klein verschil (hooguit
+// één treffer en 0,03 in de score) is geen overtreding; een groter verschil, een ontbrekende of onmogelijke opname (drukken
+// na het inleveren, te veel drukken, een speelduur die niet bij het ticket past) is een uitslag die niet klopt.
 //
 //   naspelen.beoordeel({ tabel, logica, opties, zaad, drukken, kalibratie, claim, duurServerMs })
 //     → { ok: true, u: {treffers, missers, fouten, precies, duur_ms, s}, klaar }
@@ -28,7 +29,9 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 const MAX_DRUKKEN = 300;
-const SPELING_MS = 1500;            // de speelduur mag zoveel boven de tijd tussen uitgifte en inleveren komen (afronding, klok)
+const SPELING_MS = 1500;
+// zoveel mag de bewering van de browser beter zijn dan het naspelen zonder dat het telt als niet kloppend (FEITEN §13)
+const VERSCHIL = Object.freeze({ TREFFERS: 1, S: 0.03 });            // de speelduur mag zoveel boven de tijd tussen uitgifte en inleveren komen (afronding, klok)
 const NA_MS = 120000;               // na de laatste druk speelt de server hooguit zoveel door tot het spel klaar is
 const BRON = { k: 'toets', t: 'tik', m: 'muis' };
 
@@ -132,15 +135,17 @@ function beoordeel(o) {
   if (!sim.klaar) return { ok: false, reden: 'niet_af', u: uit };
   if (u.duur_ms > duurServer + SPELING_MS) return { ok: false, reden: 'duur', u: uit };
   const c = o.claim || null;
-  const meer = c && ((getal(c.treffers) && c.treffers > uit.treffers) || (getal(c.precies) && c.precies > uit.precies) ||
-      (getal(c.fouten) && c.fouten < uit.fouten));
-  // Zonder v (een browser van voor de aanpassing in mg-lus.js) kan het naspelen een enkele keer een druk een stap eerder
-  // geven dan de browser deed (gemeten: 4 van ±600 rondes een treffer verschil). Dan geen straf: de server rekent met wat
-  // hij naspeelde, zonder de bewering van de browser. Met v moet het precies kloppen.
-  const metV = evs.length > 0 && evs.every(e => e.v != null);
-  if (meer && metV) return { ok: false, reden: 'meer_dan_gespeeld', u: uit };
   // de score uit wat de server naspeelde (met de speelduur van het naspelen; hooguit zo snel als de tabel toelaat)
   uit.s = T.score(o.tabel, Object.assign({}, uit, { duur_ms: Math.max(uit.duur_ms, st.minDuurMs || 0) }), st);
+  // Veiligheid voor de eerlijke speler gaat voor (besluit groepseigenaar 12 dec, FEITEN §13): de uitslag van de server
+  // geldt. Zegt de browser iets beters, dan is een klein verschil (hooguit één treffer en hooguit 0,03 in de score) geen
+  // overtreding; alleen een groot verschil is een uitslag die niet klopt.
+  const meer = c && ((getal(c.treffers) && c.treffers > uit.treffers) || (getal(c.precies) && c.precies > uit.precies) ||
+      (getal(c.fouten) && c.fouten < uit.fouten) || (getal(c.s) && c.s > uit.s + 1e-9));
+  const groot = meer && ((getal(c.treffers) && c.treffers - uit.treffers > VERSCHIL.TREFFERS) ||
+      (getal(c.precies) && c.precies - uit.precies > VERSCHIL.TREFFERS) || (getal(c.fouten) && uit.fouten - c.fouten > VERSCHIL.TREFFERS) ||
+      (getal(c.s) && c.s - uit.s > VERSCHIL.S + 1e-9));
+  if (groot) return { ok: false, reden: 'meer_dan_gespeeld', u: uit };
   return { ok: true, u: uit, klaar: true, afwijking: !!meer };
 }
 
@@ -154,7 +159,7 @@ async function einde(o) {
   const { G: GRENS } = require('../../gedeeld/grenzen');
   const b = o.body || {};
   const { drukken, kalibratie } = drukkenUit(b);
-  const claim = { treffers: b.treffers, fouten: b.fouten, precies: b.precies };
+  const claim = { treffers: b.treffers, fouten: b.fouten, precies: b.precies, s: b.s };
   const n = beoordeel({ tabel: o.tabel, logica: o.logica, opties: Object.assign({}, o.mg || {}, { mg: o.tabel }), zaad: o.zaad,
     drukken, kalibratie, claim, duurServerMs: o.duurServerMs });
   if (n.ok) return { inv: { s: n.u.s, telt: 'gespeeld', nagespeeld: n.u }, fout: null };
@@ -169,4 +174,4 @@ async function einde(o) {
 // De velden van de opname, voor VELDEN.eis in de einde-routes.
 const VELDEN = Object.freeze(['drukken', 'kalibratie', 'stats']);
 
-module.exports = { beoordeel, einde, drukkenUit, logicaVan, laadKern, VELDEN, MAX_DRUKKEN, SPELING_MS };
+module.exports = { VERSCHIL, beoordeel, einde, drukkenUit, logicaVan, laadKern, VELDEN, MAX_DRUKKEN, SPELING_MS };
