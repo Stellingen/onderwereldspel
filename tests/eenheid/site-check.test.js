@@ -33,8 +33,8 @@ test('site-check: 0 fouten en 0 waarschuwingen op gedeeld/site', async () => {
   assert.ok(uit.teksten > 1300, `alle teksten gelezen (${uit.teksten})`);
 });
 
-test('alle 19 tekstbestanden zijn er en elke tekst is bereikbaar', () => {
-  assert.equal(Object.keys(T.PAGINAS).length, 19);
+test('alle 20 tekstbestanden zijn er en elke tekst is bereikbaar', () => {
+  assert.equal(Object.keys(T.PAGINAS).length, 20, '19 uit 08-teksten plus 06b, de pagina’s per casinospel (M5-09)');
   for (const naam of Object.keys(T.PAGINAS)) assert.ok(T.pagina(naam));
   assert.equal(T.tekst('start.banner.kop'), 'Gratis misdaadspel in je browser');
   assert.equal(T.tekst('kader.kop.ondertitel'), 'Een Nederlands misdaadspel');

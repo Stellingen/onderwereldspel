@@ -154,7 +154,11 @@ test('raakvlakken, breedte, DOM, stil als je niet krast, eindbeelden', async () 
     try {
       await wachtKs(page);
       await page.evaluate(() => { const e = document.getElementById('opstartfout'); if (e) e.remove(); });
-      await page.waitForTimeout(1200);
+      // de schil haalt de speler en wat nog open is; een lot van de vorige keer eerst afmaken
+      await page.waitForFunction(() => OW.casino.speler, null, { timeout: 20000 });
+      await page.waitForTimeout(600);
+      if (await sp(page, 'fase') === 'kras') { await page.click('[data-ks="hoofd"]'); await wachtFase(page, 'klaar'); await page.click('[data-ks="lager"]'); await page.click('[data-ks="hoger"]'); }
+      await page.waitForTimeout(600);
       const klein = await page.$$eval('.ks button, .ks-balk button', l => l.filter(b => b.getClientRects().length && !b.closest('[hidden]')).map(b => { const r = b.getBoundingClientRect(); return [b.className, r.width, r.height]; }).filter(x => x[1] < 44 || x[2] < 44));
       assert.deepEqual(klein, []);
       const [sw, iw] = await H.geenZijwaarts(page);
