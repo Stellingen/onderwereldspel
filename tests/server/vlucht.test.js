@@ -217,6 +217,10 @@ test('meegaan: cel × 0,8 zonder worp; overslaan: de vlucht met s 0,3; weglopen 
   assert.ok(m.json.uitslag.cel);
   // één getal (speeltest desktop punt 1): de cel is precies wat de knop "Meegaan" beloofde, de reden die van de klus
   assert.ok(ua.vlucht.celMeegaanS > 0);
+  // kans is een getal (bij een gewoon spel) en de band staat apart onder kansBand (A2-1)
+  assert.equal(typeof ua.vlucht.kans, 'number');
+  assert.equal(ua.vlucht.kans, ua.vlucht.kansSpel.rennen);
+  assert.ok(ua.vlucht.kansBand.rennen.min <= ua.vlucht.kans && ua.vlucht.kans <= ua.vlucht.kansBand.rennen.max);
   assert.equal(m.json.uitslag.cel.duurS, ua.vlucht.celMeegaanS);
   assert.ok(ua.vlucht.celMisS > ua.vlucht.celMeegaanS);
   const j = (await db.q('SELECT cel_reden FROM justitie WHERE account_id = ?', [a]))[0];

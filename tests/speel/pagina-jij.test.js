@@ -184,8 +184,9 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
       reden: document.querySelector('#fam-slag-r').textContent,
       stoelen: document.querySelectorAll('.fam-stoel').length
     }));
-    assert.equal(slag.knop, 'true');
-    assert.match(slag.reden, /oorlog|nog niet klaar/);
+    // buiten de oorlog staat de knop uit met de reden, in de oorlog aan met de uitleg van het spel (hangt af van de klok)
+    if (slag.knop === 'true') assert.match(slag.reden, /oorlog|nog niet klaar/);
+    else assert.match(slag.reden, /Vier rondes of meer is winst/);
     assert.equal(slag.stoelen, 3);
     // geen knop "Overstappen" de eerste week: één regel zegt tot wanneer
     assert.match(await page.textContent('.fam-vast'), /Overstappen naar een andere familie kan vanaf/);

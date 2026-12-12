@@ -270,8 +270,8 @@ Getest in `tests/server/afwerk-server.test.js` (elk veld per klus), `vlucht.test
    Familiebonus en misOpRij (pech) zitten er niet in: de familiebonus geeft de klusroute nergens mee, pech raakt alleen de kans
    na twee missers op rij en die staat in `kansVoor` niet; zeg het als je hem wilt.
 2. **Vlucht** (`uitslag.vlucht`): `kans` (bij een gewoon gespeeld spel, s 0,5 = kansVoor), `kansSpel: {rennen, 'plankgas:<autoId>'}`,
-   `celMeegaanS`, `celMisS`; ook `kans: {rennen: {kansVoor, min, max, overslaan}, plankgas: [...]}` met de band van s 0 tot
-   s 1. **Anders dan het voorstel:** één vaste kans kan niet, want de uitslag rekent met je spel (`kans = kansVoor + 30 × (s − 0,5)`).
+   `celMeegaanS`, `celMisS`; ook `kansBand: {rennen: {kansVoor, min, max, overslaan}, plankgas: [...]}` met de band van s 0 tot
+   s 1 (sinds deel 4 onder `kansBand`; eerst overschreef hij `kans`). **Anders dan het voorstel:** één vaste kans kan niet, want de uitslag rekent met je spel (`kans = kansVoor + 30 × (s − 0,5)`).
    De uitslag noemt `kansVoor` en `kans`; zet op de knop de band ("34% tot 60%, 45% bij een gewoon spel"), dan valt de uitslag
    er altijd in.
 3. **Uitslag van een klus:** `xp` = alles wat erbij kwam (met extra XP), `xpExtra` = de extra XP, `xpKlus` = de XP van de klus
@@ -387,3 +387,5 @@ Uitleg en getallen in `docs/revamp/bouw/koude-start.md`. Wat dat voor jullie bet
 - Eén woord: "baantje". Dagdoel `wit_klusje` heet "Rond {n} diensten van je baantje af", contract Klusjesman heet "Harde werker"
   (`gedeeld/data/doelen.js`, alleen de tekst; ids gelijk); de bajes zegt "Weer werken over" en "Dit werk leverde niets op".
 - Na de vijfde klus (einde van de extra kans) zegt de uitslag: "Je eerste vijf klussen had je extra kans. Vanaf nu telt je echte kans."
+- `doek.__persoon` (afgestemd met A2-3): `bundel|beeld|maat|dpr|personage|kast:{…}` met de kast van de server, of zonder kast de
+  kleding als JSON. Dat is ook de sleutel van de voorraad (IndexedDB `ow-beeld`).

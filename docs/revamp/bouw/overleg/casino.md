@@ -289,3 +289,9 @@ kop tegen de server. Hersteld:
 - Roulette op 390: het kleine wiel schoof bij scrollen over de kop (z-index 70 tegen 10); `.rl` is nu een eigen stapel.
 - Uitleg Visdief en Gouden Draak: "drie of meer gelijke van links af", gongs genoemd. Voettekst lobby: link in de regel.
 Test: `tests/speel/casino/afwerk.test.js`.
+- (A2-7, later) **Roulette en baccarat liepen vast na de eerste ronde** (speeltest mobiel 2): na de uitslag stond de inzet nog
+  op de tafel met "Draai € 6" en "Verdubbelen", maar Draai/Delen wiste hem eerst en gaf dan "druk op Herhalen". Nu speelt
+  Draai/Delen de inzet die er staat, Verdubbelen verdubbelt hem; een tik op de tafel begint een nieuwe inzet.
+- Rad: na middernacht (05:00) zonder herladen bleef de knop "Draai gratis" dood (fase klaar). Vakken op het rad tonen hele
+  euro's naar beneden (belooft nooit meer dan de uitbetaling). "Netto deze sessie" en de herinnering met centen.
+- Test: `tests/speel/casino/tien-rondes.test.js` (elk van de twaalf spellen tien rondes met echte tikken op 390, één tabblad).

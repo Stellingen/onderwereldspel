@@ -216,15 +216,18 @@
     if (o && o.aan) return o.aan;
     try { return typeof schilApi.kleding === 'function' ? schilApi.kleding() || null : null; } catch (e) { return null; }
   };
-  function voorraadSleutel(o, dpr, aan) {
+  function doekSleutel(o, dpr, aan) {
     const c = w.S && w.S.profiel && w.S.profiel.char;
     const b = (OW.opstart && OW.opstart.bundels && OW.opstart.bundels.persoon) || '';
-    // de kast van de server (ui/kleding.js) is er al vóór de catalogus: die in de sleutel, zodat de voorraad ook bij een koude
-    // start past; zonder kast de kleding zelf
+    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', aan ? JSON.stringify(aan) : ''].join('|');
+  }
+  // de voorraad: de kast van de server (ui/kleding.js) is er al vóór de catalogus; die in de sleutel, zodat de voorraad
+  // ook bij een koude start past (de kleding zelf kan pas uitgerekend worden als de catalogus er is)
+  function voorraadSleutel(o, dpr, aan) {
     let kast = null;
     try { kast = o.aan ? null : (OW.kleding && OW.kleding.stand ? OW.kleding.stand() : null); } catch (e) { kast = null; }
-    const kl = kast ? 'kast:' + JSON.stringify(kast) : aan ? JSON.stringify(aan) : '';
-    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', kl].join('|');
+    const k = doekSleutel(o, dpr, null);
+    return k + (kast ? 'kast:' + JSON.stringify(kast) : aan ? JSON.stringify(aan) : '');
   }
   function zetBeeld(doek, bm) {
     if (doek.width !== bm.width) doek.width = bm.width;
@@ -239,7 +242,10 @@
     o = o || {};
     const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
     const aan = kledingNu(o);
-    const sleutel = voorraadSleutel(o, dpr, aan);
+    // doek.__persoon = de sleutel van de voorraad: bundel|beeld|maat|dpr|personage|kast:{...} (of de kleding zonder kast);
+    // ui/kleding.js en de test van Uitrusting lezen dat
+    const vSleutel = voorraadSleutel(o, dpr, aan);
+    const sleutel = vSleutel;
     if (doek.__persoon !== sleutel) doek.__echt = false;
     doek.__persoon = sleutel;
     const echt = () => {
@@ -250,7 +256,7 @@
         doek.__echt = true;
         zetBeeld(doek, bm);
         // voor de volgende koude start, in rustige tijd
-        const bewaar = () => { try { doek.toBlob(blob => { if (blob) voorraad.schrijf(sleutel, blob); }, 'image/png'); } catch (e) { /* geen voorraad */ } };
+        const bewaar = () => { try { doek.toBlob(blob => { if (blob) voorraad.schrijf(vSleutel, blob); }, 'image/png'); } catch (e) { /* geen voorraad */ } };
         if (w.requestIdleCallback) w.requestIdleCallback(bewaar, { timeout: 4000 }); else setTimeout(bewaar, 500);
         return true;
       });
@@ -261,7 +267,7 @@
     }
     // eerst de voorraad. Staat het beeld daar, dan tekent de tekenaar pas als hij in rust geladen is (kern/laad.js);
     // staat het er niet (nieuw apparaat), dan laadt hij meteen na het eerste beeld. Tot dan blijft de plek gereserveerd.
-    const uitVoorraad = voorraad.lees(sleutel).then(blob => (blob && w.createImageBitmap ? w.createImageBitmap(blob) : null))
+    const uitVoorraad = voorraad.lees(vSleutel).then(blob => (blob && w.createImageBitmap ? w.createImageBitmap(blob) : null))
       .then(bm => { if (bm && doek.isConnected && doek.__persoon === sleutel && !doek.__echt) zetBeeld(doek, bm); return !!bm; }, () => false);
     const naBeeld = () => new Promise(k => w.requestAnimationFrame(() => setTimeout(k, 0)));
     const metTekenaar = uitVoorraad.then(v => {

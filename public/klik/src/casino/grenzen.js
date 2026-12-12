@@ -473,7 +473,7 @@
       try { const x = JSON.parse(w.sessionStorage.getItem('ow_casino_sessie') || '{}'); netto = x.netto || 0; rondes = x.rondes || 0; } catch (e) { /* leeg */ }
       const m = Math.round(ms / MIN);
       const tijd = m >= 60 && m % 60 === 0 ? (m / 60) + ' uur' : minuten(m);
-      const nettoTekst = rondes ? OW.geld.tekst(netto, { soort: 'gewoon', teken: true }) + ' spelgeld' : 'je hebt nog niet gespeeld';
+      const nettoTekst = rondes ? geld(netto, { teken: true }) + ' spelgeld' : 'je hebt nog niet gespeeld';
       herinnering.laatste = { tijd, netto, rondes };
       OW.venster({
         vorm: 'midden', titel: `Je speelt nu ${tijd}`, klasse: 'vg-herinnering', veilig: 0,

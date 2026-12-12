@@ -40,7 +40,7 @@
     if (!x) { x = { rijen: null, fout: null }; lijsten.set(k, x); }
     x.fout = null;
     x.bezig = OW.api.get(url(l, g)).then(a => {
-      Object.assign(x, { rijen: a.rijen || [], volgende: a.volgende, jij: a.jij, buurt: a.buurt || [], aantal: a.aantal || 0, t: a.t, geladen: OW.nu() });
+      Object.assign(x, { rijen: a.rijen || [], eerste: (a.rijen || []).length, volgende: a.volgende, jij: a.jij, buurt: a.buurt || [], aantal: a.aantal || 0, t: a.t, geladen: OW.nu() });
       return x;
     }, e => { x.fout = e; throw e; }).finally(() => { x.bezig = null; OW.na(false); });
     return x.bezig;
@@ -157,7 +157,8 @@
   }
 
   // staan jij en je buren al in het geladen deel van de lijst, dan herhaalt Jouw plek ze niet
-  const buurtInLijst = x => x.buurt.every(b => x.rijen.some(r => r.plek === b.plek));
+  // (alleen de eerste bladzijde telt: verder laden mag Jouw plek niet laten krimpen, anders verspringt de lijst)
+  const buurtInLijst = x => { const eerste = x.rijen.slice(0, x.eerste || x.rijen.length); return x.buurt.every(b => eerste.some(r => r.plek === b.plek)); };
 
   // ---------------------------------------------------------------- de lijst
   function lijstHtml() {

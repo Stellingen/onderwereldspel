@@ -418,7 +418,8 @@ function vluchtBeeld(ticket, b, niv, start) {
     ticket, autos: b.autos, straf: b.straf, verloopt: start + GRENS.KLUS_OPEN_MAX_MS, cel: b.cel || null,
     // (afspraak met A2-1) kans = de kans bij een gewoon gespeeld spel (s 0,5); de uitslag noemt kansVoor en de kans na je spel
     kans: rond(kvR, 1), kansSpel, celMeegaanS: b.cel ? b.cel.meegaanS : null, celMisS: b.cel ? b.cel.misS : null,
-    kans: { rennen: band(vluchtKansVoor(b, 'rennen', niv, null)),
+    // de band van s 0 tot s 1 per spel (eerst stond hij ook onder `kans` en overschreef hij het getal; A2-1)
+    kansBand: { rennen: band(vluchtKansVoor(b, 'rennen', niv, null)),
       plankgas: b.autos.map(a => Object.assign({ auto: a.id }, band(vluchtKansVoor(b, 'plankgas', niv, a)))) },
     kansVoor: { rennen: Math.round(vluchtKansVoor(b, 'rennen', niv, null)),
       plankgas: b.autos.map(a => ({ auto: a.id, kansVoor: Math.round(vluchtKansVoor(b, 'plankgas', niv, a)) })) }

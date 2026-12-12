@@ -52,7 +52,8 @@
     };
     const U = () => Math.floor(OW.regels.eenheden.U(rang()));
     const waarde = v => Math.floor(U() * v / 1000);
-    const rond = c => OW.geld.tekst(c, { soort: 'gewoon' });
+    // op het vak hele euro's naar beneden: het vak belooft nooit meer dan de uitbetaling (€ 2.067 op het vak, € 2.067,87 uit)
+    const rond = c => OW.geld.tekst(c, { soort: 'bezit' });
     const label = v => (v === 'kras' ? 'Kraslot' : v === 'goud' ? 'Goud' : rond(waarde(v)));
 
     // ---------------------------------------------------------------- opbouw
@@ -303,7 +304,8 @@
       }
     }
     async function draai() {
-      if (fase !== 'rust') return;
+      // na een draai staat het rad op 'klaar'; is het intussen een nieuwe dag (05:00), dan kan het weer zonder herladen
+      if (fase !== 'rust' && !(fase === 'klaar' && !(C.speler && C.speler.rad && C.speler.rad.vandaag))) return;
       fase = 'draai';
       el.uit.hidden = true;
       tekenBalk();

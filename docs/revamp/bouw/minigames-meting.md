@@ -66,6 +66,16 @@ hapering. "Rekentijd" is processortijd van de hoofddraad per beeld zonder vertra
 | memory | 219 / 122 | 213 / 122 | 0 / 0 | 4,2 → 4,2 | niets nodig (de vraag verschijnt pas bij het begin) |
 
 ### Raamwerk (geldt voor alle spellen)
+- **Server gelijk aan het scherm** (A2-9 speelt na): `tests/speel/mg/klus-server.test.js`, alle 18 klusspellen in Chromium met echte
+  invoer, toets (rang 19, elke druk dubbel, tabblad halverwege weg) en tik (rang 0, CPU 4×, elke tik dubbel), plus een druk direct
+  na het aftellen: 18 van 18 precies gelijk (treffers, fouten, precies, speelduur, score), geen weigering.
+- **Opname**: `[actie, t, waarde, bron, x, y, los, v]` met `v` (de stap waarin de logica de druk kreeg); `MG.klus` stuurt
+  `drukken` en `kalibratie` als eigen velden. Een druk vlak na het aftellen had na de correctie een negatieve tijd (de server
+  weigerde hem); nu telt hij op 0.
+- **Terugknop** tijdens een spel: pauze en de vraag "Weglopen?" met Doorgaan als eerste keuze (speeltest mobiel 3).
+- **Eén oordeel per uitslag** (speeltest mobiel 4): met een server zegt de kop Gelukt of Mislukt zoals de server besliste; geluid
+  en de reactie van je personage komen pas dan. De zin eronder noemt alleen de buit of een fout.
+- `tk.plak` nu ook in sneak, lock, call en lookout.
 - **Geluidsknop** in de spelbalk ontbrak: hij werd in een `<template>` gezet, en `OW.morph` vult daar niet de inhoud van. Nu in een
   gewone div; test in `raamwerk.test.js`.
 - **Escape en P** gaan in de pauze weer verder (uit de speeltest op desktop); test in `raamwerk.test.js`.

@@ -487,7 +487,7 @@
   function zetNetto(el) {
     if (!el) return;
     const s = sessie();
-    el.textContent = s.rondes ? 'Netto deze sessie ' + OW.geld.tekst(s.netto, { soort: 'gewoon', teken: true }) : '';
+    el.textContent = s.rondes ? 'Netto deze sessie ' + OW.geld.tekst(s.netto, { soort: 'gewoon', teken: true, centen: Math.round(s.netto) % 100 !== 0 }) : '';
   }
   function zetGeluidKnop(k) {
     if (!k) return;

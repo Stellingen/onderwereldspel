@@ -295,11 +295,21 @@ test('één bron voor je kleding: wat je aantrekt, draagt je personage overal (H
   assert.equal((await s.post('/api/uitrusting/koop', { stuk: 'tee', variant: 'wit', winkel: 'lange-markt', munt: 'bank' })).status, 200);
   const { context, page, fouten } = await open(s.staat, { breed: 390 });
   // elk getekend personage (doek.__persoon = bundel|beeld|maat|dpr|personage|kleding) moet de kleding van de kast dragen
-  const overal = () => page.waitForFunction(() => {
-    const k = OW.schil.kleding ? OW.schil.kleding() : null;
-    const doeken = [...document.querySelectorAll('canvas')].filter(c => typeof c.__persoon === 'string');
-    return doeken.length > 0 && doeken.every(c => c.__persoon.endsWith('|' + (k ? JSON.stringify(k) : '')));
-  }, null, { timeout: 15000 });
+  const overal = async waar => {
+    try {
+      await page.waitForFunction(() => {
+        // de schil zet de kast van de server in de sleutel (kast:{...}); zonder kast de kleding zelf
+        const kast = OW.kleding.stand(), k = OW.schil.kleding ? OW.schil.kleding() : null;
+        const staart = '|' + (kast ? 'kast:' + JSON.stringify(kast) : k ? JSON.stringify(k) : '');
+        const doeken = [...document.querySelectorAll('canvas')].filter(c => typeof c.__persoon === 'string');
+        return doeken.length > 0 && doeken.every(c => c.__persoon.endsWith(staart));
+      }, null, { timeout: 15000 });
+    } catch (e) {
+      const dump = await page.evaluate(() => ({ k: OW.schil.kleding ? JSON.stringify(OW.schil.kleding()) : 'geen haak',
+        doeken: [...document.querySelectorAll('canvas')].filter(c => typeof c.__persoon === 'string').map(c => c.className + ' ' + c.__persoon.split('|').slice(1, 3).join('/') + ' ' + c.__persoon.split('|').slice(5).join('|')) }));
+      assert.fail(`${waar}: niet overal dezelfde kleding ${JSON.stringify(dump)}`);
+    }
+  };
   try {
     // aantrekken in Uitrusting: de schil kent het meteen, de HUD tekent het
     await page.click('.uit-stuk[data-arg^="kast|tee|"]');
@@ -307,18 +317,18 @@ test('één bron voor je kleding: wat je aantrekt, draagt je personage overal (H
     await page.waitForFunction(() => { const k = OW.kleding.stand(); return k && k.aan.bovenlijf && k.aan.bovenlijf.id === 'tee'; });
     const verwacht = await page.evaluate(() => JSON.stringify(OW.uitrusting.kleding({ bovenlijf: { id: 'tee', variant: 'wit' } }, {})));
     assert.equal(await page.evaluate(() => JSON.stringify(OW.schil.kleding())), verwacht, 'de schil tekent wat Uitrusting tekent');
-    await overal();
+    await overal('Uitrusting');
     // Start en Jij: dezelfde kleding
     for (const pad of ['/game', '/game/jij']) {
       await page.evaluate(p => OW.ga(p), pad);
-      await overal();
+      await overal(pad);
     }
     // herladen op Start: de kast komt van de server, niet uit een oude stand
     await page.evaluate(() => { try { localStorage.removeItem('ow_kast'); } catch (e) { /* geen opslag */ } });
     await page.goto(URL + '/game', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.OW && OW.gestart && OW.kleding && OW.kleding.stand() && OW.Catalogus, null, { timeout: 20000 });
     assert.equal(await page.evaluate(() => JSON.stringify(OW.schil.kleding())), verwacht);
-    await overal();
+    await overal('na herladen');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
