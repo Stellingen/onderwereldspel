@@ -63,3 +63,4 @@ en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen li
 - Op de website staat de pixelstad niet meer: geen tab, geen band, geen beeld, geen regel in de menukaart die hem als nu beschikbaar verkoopt. In de menukaart mag hoogstens staan dat de stad later opent voor leden.
 - Het personage blijft zoals het nu is. Geen nieuwe ontwerprondes meer; alleen fouten herstellen (gaten, lege miniaturen, haar door een hoed). De nadruk ligt op veel outfits met duidelijke voordelen en nadelen.
 - Het verhaal wordt niet aangeraakt en er gaat niets live zonder toestemming van de eigenaar.
+- Aanvulling 12 december, 11:30: de eigenaar vindt het personageconcept niet goed en pakt het later zelf op. Er wordt niet meer aan het personage ontwikkeld (tekenaar, maker, gezicht, haar, kleding tekenen), ook geen verbeteringen. Alleen repareren als een pagina of test er anders door breekt.
