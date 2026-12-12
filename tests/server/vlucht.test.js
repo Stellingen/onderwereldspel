@@ -215,6 +215,12 @@ test('meegaan: cel × 0,8 zonder worp; overslaan: de vlucht met s 0,3; weglopen 
   assert.equal(m.status, 200, m.tekst);
   assert.deepEqual([m.json.uitslag.meegegaan, m.json.uitslag.kans, m.json.uitslag.ontsnapt], [true, null, false]);
   assert.ok(m.json.uitslag.cel);
+  // één getal (speeltest desktop punt 1): de cel is precies wat de knop "Meegaan" beloofde, de reden die van de klus
+  assert.ok(ua.vlucht.celMeegaanS > 0);
+  assert.equal(m.json.uitslag.cel.duurS, ua.vlucht.celMeegaanS);
+  assert.ok(ua.vlucht.celMisS > ua.vlucht.celMeegaanS);
+  const j = (await db.q('SELECT cel_reden FROM justitie WHERE account_id = ?', [a]))[0];
+  assert.match(j.cel_reden, /^klus:/);
   // een dicht ticket: de bewaarde uitslag
   assert.equal((await post('/api/klus/vlucht/stop', a, { ticket: ua.vlucht.ticket, keuze: 'overslaan' })).json.al, true);
 

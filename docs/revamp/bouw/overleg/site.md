@@ -147,3 +147,22 @@ gedeeld/teksten/regels.js en de klusnaam met "cash" in misdaden.js (zie het eind
   daardoor. Bestond al met zes banden. Voorstel: minder beelden binnen ±3000 px van de vouw, of pas na load.
 - **M5-03/M5-07**: `accountData` geeft `lid.abonnement {status, einde}`; v-account.js moet het nog tonen. Meldknop per speler in
   jij-ranglijst.js en jij-familie.js (`/melden?soort=speler&over=…`), niet in de browser getest.
+
+## 12 december, avond · A2-8 site: schermbeelden, rondgang als bezoeker, tekst en vindbaarheid (af)
+- **Schermbeelden**: `node scripts/site-beelden.js` maakt ze opnieuw (eigen server en tijdelijke database, gevulde stad, speler
+  "Dex Moreno" op rang Gangster, lid van Het Grote Huis). Uit: `spel-start`, `spel-klus`, `spel-bajes`, `spel-familie`, `mg-grab`,
+  `mg-talk`, `casino-roulette` als `<naam>.webp` (360 × 779) en `<naam>-2x.webp` (720 × 1558). Groepseigenaar: draai het aan het
+  eind van de ronde opnieuw (`--poort` als 3380 bezet is) en herstart de server. Weg: `stad-*.webp`, `mg-sneak.webp`,
+  `tab-pixelstad.svg`, `og/og-pixelstad.jpg`; `scripts/beeld/maak.js` maakt die twee laatste niet meer.
+- **Telefoonkader** (`V.telefoon` in v-tab.js): srcset 1x/2x met sizes per kader; zonder onderschrift een alt (opt.alt). Beelden
+  onder de vouw (telefoons en bandbeelden) gaan via `V.lui`: `data-src`, site.js zet src na het load-event als ze binnen 800 px
+  komen, zonder script een `<noscript>`-beeld. De start haalt nu altijd 6 verzoeken tot load (was 6 tot 17; raamwerk test 4 wisselt
+  niet meer).
+- **Kop ingelogd**: de straatnaam uit /api/ik (niet de gebruikersnaam), lang met beletselteken; Verder spelen blijft in beeld op 390.
+- **Tekst**: er is geen dagelijkse "grote klus" voor families in het spel en geen gesprek met drie vragen; 07-families, 02-spel en
+  hulp-data zeggen nu wat het spel doet (eer, kas, stoelen, duel vanaf {rang_stoel}). Nieuwe feiten: `rang_stoel`,
+  `familie_afdracht`, `familie_kas_top`. /contact belooft niet meer "bellen kan ook" (geen nummer). /klussen toont het gesprek
+  (bedelen) met een eigen onderschrift. `clipKnop` weg (geen trailer op de site).
+- **Voor de casinogroep**: op /game/casino/roulette (390) schuift het kleine wiel links over de kop "Roulette" heen.
+- **Voor de klikspel-schermen**: Mo's opdrachten in de doelstrook worden pas bijgewerkt na een wijziging van T; een speler wiens
+  klussen buiten deze browser gebeurden, ziet "Doe je eerste klus" tot hij iets doet (het script vraagt /api/eerste-dag zelf).

@@ -82,6 +82,13 @@
       return true;
     };
 
+    // Na een hapering (een gat boven MG.HAPERING) telt het raamwerk het gat als pauze en loopt de speltijd terug. Een druk die
+    // in dat gat binnenkwam, kreeg zijn tijd nog met de oude pauzetijd en zou pas een paar beelden later aan de beurt zijn.
+    // Hij komt op het moment dat het scherm stilstond (doelT): het oordeel staat dan toch in het eerstvolgende beeld.
+    sim.klem = function (doelT) {
+      for (const ev of rij) if (ev.t > doelT) ev.t = doelT;
+    };
+
     sim.tot = function (doelT) {
       let n = 0;
       while (!klaar && sim.t + STAP <= doelT + 1e-9 && n < MAX_STAPPEN_PER_BEELD) {
@@ -138,13 +145,15 @@
     const lus = { frames: 0 };
     function frame(nu) {
       if (!aan) return;
+      let gehaperd = false;
       if (vorig != null) {
         const d = nu - vorig;
-        if (d > MG.HAPERING) { klok.pauzeTotaal += d - MG.HAPERING; if (o.hapering) o.hapering(d); }
+        if (d > MG.HAPERING) { klok.pauzeTotaal += d - MG.HAPERING; gehaperd = true; if (o.hapering) o.hapering(d); }
         if (o.naFrame) o.naFrame(Math.min(d, MG.HAPERING));
       }
       vorig = nu;
       const doelT = nu - klok.start - klok.pauzeTotaal;
+      if (gehaperd) sim.klem(doelT);
       sim.tot(doelT);
       const a = Math.max(0, Math.min(1, (doelT - sim.t) / STAP));
       lus.frames++;

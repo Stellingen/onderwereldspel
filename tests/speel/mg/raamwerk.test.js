@@ -102,6 +102,22 @@ test('Node: elke druk ligt vast in u.drukken (actie, t, waarde, bron, x, y, los)
   assert.equal(JSON.stringify(k.MG.drukRegel({ actie: 'kies', t: 12.345, waarde: null, bron: 'muis', x: 10.06, y: 20.04, los: true })), JSON.stringify(['kies', 12.3, null, 'm', 10.1, 20, 1]));
 });
 
+// A2-5: een druk tijdens een hapering (gat boven MG.HAPERING) staat toch in het eerstvolgende beeld, niet een paar later
+test('Node: na een hapering wordt een druk uit het gat meteen verwerkt', () => {
+  const k = laadKern();
+  const st = TABEL.stand('sneak', { p: 0.5 });
+  const sim = k.MG.maakSim({ def: DEF, id: 'proef', tabelId: 'sneak', st, zaad: 3, venster: b => k.MG.venster(st, b, {}) });
+  const klok = { start: 0, pauzeTotaal: 0 };
+  let cb = null;
+  const lus = k.MG.maakLus({ sim, klok, raf: f => { cb = f; return 1; }, teken() {} });
+  lus.start();
+  cb(1000);
+  sim.geef({ id: 1, actie: 'druk', t: 1260, t_ruw: 1300, bron: 'toets', los: false });   // gedrukt midden in een gat van 400 ms
+  cb(1400);
+  assert.equal(klok.pauzeTotaal, 150, 'het gat boven 250 ms telt als pauze');
+  assert.equal(sim.verwerkt, 1, 'de druk is in het eerstvolgende beeld verwerkt');
+});
+
 test('Node: het oordeel dwingt de ondergrens af en is laat ruimer tot er bijgesteld is', () => {
   const k = laadKern();
   const krap = Object.assign({}, TABEL.stand('sneak', { p: 0 }), { venster: { toets: 20, tik: 30 } });

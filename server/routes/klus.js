@@ -177,7 +177,9 @@ function vooruitzicht(k, sp, st, nu) {
   return {
     klus: k.id, kansVoor: rond(K.kansVoor(o), 1), kansSnel: kans({ overslaan: true }), spelVan: kans({ s: 0 }), spelTot: kans({ s: 1 }),
     buitSnel: [geld(k.lo, fSnel), geld(k.hi, fSnel)], buitSpel: [geld(k.lo, f0), geld(k.hi, f1)], hoogsteBuit: hoogste,
-    celS, straf, beslagMax: BESLAG_MAX_BUIT * hoogste, beslagDeel: R.B.BESLAG,
+    celS, celMeegaanS: Math.round(celS * VLUCHT.CEL_MEEGAAN), straf, beslagMax: BESLAG_MAX_BUIT * hoogste, beslagDeel: R.B.BESLAG,
+    // wat de politie nu zou nemen als je gepakt wordt: 5% van je contant, hooguit 3 × de hoogste buit
+    beslag: Math.min(Math.floor(Math.max(0, sp.zwart || 0) * R.B.BESLAG), BESLAG_MAX_BUIT * hoogste),
     xpSnel: Math.round(K.xp(Object.assign({}, o, { overslaan: true }))), xpSpel: [Math.round(K.xp(Object.assign({}, o, { s: 0 }))), Math.round(K.xp(Object.assign({}, o, { s: 1 })))]
   };
 }
@@ -203,7 +205,7 @@ async function vooruitzichten(c, id, nu) {
     }
     const vak = v.find(x => x.soort === 'vak' && x.sleutel === k.id);
     const sp = { rang: t.rang, stap: stand.stap, peetvaderSterren: stand.sterren, sterren: vak ? vakSterren(Number(vak.punten)) : 0,
-      training: V.kans(k.soort, niveau), hitte: st.hitte.w, hp: st.hp.w, klusNr, kleding: kast[k.soort] || null,
+      training: V.kans(k.soort, niveau), hitte: st.hitte.w, hp: st.hp.w, klusNr, kleding: kast[k.soort] || null, zwart: t.zwart,
       achtergrond: agr[k.soort] && agr[k.soort].actief ? agr[k.soort] : null };
     per[k.id] = vooruitzicht(k, sp, st, nu);
   }
@@ -345,10 +347,12 @@ async function afronden(o, st, rij, inv, worp) {
   const boost = await require('./doelen').boostVerreken(o);
   if (boost > 0) uitslag.boostXp = boost;
   // wat je echt kreeg: de XP van de klus plus de extra XP van een boost, met de opslag apart (speeltest desktop punt 3)
-  uitslag.xpTotaal = r.xp + Math.max(0, boost || 0);
+  // (afspraak met A2-1): xp = alles wat erbij kwam, xpExtra = het deel extra XP, xpKlus = de XP van de klus zelf
+  uitslag.xpKlus = r.xp;
   uitslag.xpExtra = Math.max(0, boost || 0);
-  await rijen(o.c, "UPDATE klus_ticket SET uitslag = JSON_SET(uitslag, '$.xpTotaal', ?, '$.xpExtra', ?) WHERE id = ?",
-    [uitslag.xpTotaal, uitslag.xpExtra, rij.id]);
+  uitslag.xp = r.xp + uitslag.xpExtra;
+  await rijen(o.c, "UPDATE klus_ticket SET uitslag = JSON_SET(uitslag, '$.xp', ?, '$.xpKlus', ?, '$.xpExtra', ?) WHERE id = ?",
+    [uitslag.xp, uitslag.xpKlus, uitslag.xpExtra, rij.id]);
   return uitslag;
 }
 
@@ -407,8 +411,13 @@ function vluchtBeeld(ticket, b, niv, start) {
   // de kans met het spel ligt tussen s = 0 en s = 1; overslaan telt als s 0,3. De uitslag geeft kansVoor en kans uit
   // dezelfde vluchtKans(), dus de knop kan de band tonen en de uitslag valt er altijd in (speeltest desktop punt 10)
   const band = kv => ({ kansVoor: Math.round(kv), min: rond(vluchtKans(kv, 0), 1), max: rond(vluchtKans(kv, 1), 1), overslaan: rond(vluchtKans(kv, VLUCHT.OVERSLAAN_S), 1) });
+  const kvR = vluchtKansVoor(b, 'rennen', niv, null);
+  const kansSpel = { rennen: rond(kvR, 1) };
+  for (const a of b.autos) kansSpel['plankgas:' + a.id] = rond(vluchtKansVoor(b, 'plankgas', niv, a), 1);
   return {
     ticket, autos: b.autos, straf: b.straf, verloopt: start + GRENS.KLUS_OPEN_MAX_MS, cel: b.cel || null,
+    // (afspraak met A2-1) kans = de kans bij een gewoon gespeeld spel (s 0,5); de uitslag noemt kansVoor en de kans na je spel
+    kans: rond(kvR, 1), kansSpel, celMeegaanS: b.cel ? b.cel.meegaanS : null, celMisS: b.cel ? b.cel.misS : null,
     kans: { rennen: band(vluchtKansVoor(b, 'rennen', niv, null)),
       plankgas: b.autos.map(a => Object.assign({ auto: a.id }, band(vluchtKansVoor(b, 'plankgas', niv, a)))) },
     kansVoor: { rennen: Math.round(vluchtKansVoor(b, 'rennen', niv, null)),
@@ -477,9 +486,9 @@ async function vluchtAf(o, rij, inv, worp) {
     kansVoor: rond(kansVoor, 1), kans: null, ontsnapt: false, meegegaan: !!inv.meegaan, cel: null, gezondheid: 0, hitte: 0, ziekenhuis: null };
   let cel = null;
   if (inv.meegaan) {
-    // meegaan is geen vlucht: de reden zegt dat (speeltest desktop punt 1)
+    // meegaan is geen vlucht: de reden is die van de klus (speeltest desktop punt 1, afspraak met A2-1)
     cel = await bron.zetCel(o, st, { straf: b.straf * VLUCHT.CEL_MEEGAAN, duurS: b.cel ? b.cel.meegaanS : undefined, beslagMax: b.beslagMax,
-      reden: 'meegaan:' + rij.ref });
+      reden: 'klus:' + rij.ref });                                   // de cel van de klus, korter (A2-1: niet 'vlucht:')
   } else {
     const kans = vluchtKans(kansVoor, s);
     u.kans = rond(kans, 1);
@@ -666,7 +675,7 @@ async function start(o, body, worp, overslaan) {
     const mg = { rangKlus: k.rang, rang: sp.rang, sterren: sp.sterren, klusNr, ruim: body.ruim === true };
     // het vooruitzicht met de kast en achtergrond van nu; celS en beslagMax gelden vanaf hier voor deze klus
     const vz = vooruitzicht(k, Object.assign({}, sp, { hitte: st.hitte.w, hp: st.hp.w, klusNr, uitgerust: n.uitgerust,
-      kleding: kast.eff || null, achtergrond: agrond.actief ? agrond : null }), st, o.nu);
+      kleding: kast.eff || null, achtergrond: agrond.actief ? agrond : null, zwart: o.tegoed.zwart }), st, o.nu);
     const ticket = maakUlid(o.nu);
     const zaad = crypto.randomInt(0, 2 ** 32);
     const begin = { klusNr, uitgerust: n.uitgerust, mg, en: k.en, celS: vz.celS, beslagMax: vz.beslagMax,

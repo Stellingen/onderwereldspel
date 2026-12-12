@@ -443,7 +443,7 @@ async function overzicht(q, id, nu) {
   const es = id ? await eisStand(q, id, nu) : null;
   const fam = await rijen(q, 'SELECT id, macht, plek, periode, kas FROM familie ORDER BY plek, nr');
   const leden = await rijen(q, 'SELECT familie_id, COUNT(*) AS n FROM familie_lid GROUP BY familie_id');
-  const stoelen = await rijen(q, `SELECT s.familie_id, s.stoel, s.account_id, s.sinds, s.beschermd_tot, a.straatnaam
+  const stoelen = await rijen(q, `SELECT s.familie_id, s.stoel, s.account_id, s.sinds, s.beschermd_tot, a.straatnaam, a.tier, a.tier_tot
     FROM fam_stoel s LEFT JOIN accounts a ON a.id = s.account_id`);
   const n = Object.fromEntries(leden.map(x => [x.familie_id, Number(x.n)]));
   const families = fam.map(x => {
@@ -451,7 +451,9 @@ async function overzicht(q, id, nu) {
     const zit = w => {
       const s = stoelen.find(y => y.familie_id === x.id && y.stoel === w);
       if (!s || s.account_id == null) return w === 'baas' ? { computer: true, naam: f.baas } : null;
-      return { computer: false, naam: s.straatnaam, sinds: ms(s.sinds), beschermdTot: ms(s.beschermd_tot) };
+      // lid: het label aan tafel ('gratis' | 'vip' | 'hr'), uit de kopie met tier_tot (voorbij tier_tot is het gratis)
+      return { computer: false, naam: s.straatnaam, sinds: ms(s.sinds), beschermdTot: ms(s.beschermd_tot),
+        lid: require('../lib/lid').uitAccount({ tier: s.tier, tier_tot: s.tier_tot }, nu) };
     };
     return { id: f.id, naam: f.naam, sterk: f.sterk, vanafRang: f.vanafRang, eisen: es ? FAM.eisenStand(f, es) : FAM.eisenVan(f), deel: f.deel,
       macht: Number(x.macht), plek: Number(x.plek), leden: n[f.id] || 0, kas: getal(x.kas),

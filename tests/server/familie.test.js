@@ -322,6 +322,8 @@ test('afdracht: 2% van de buit naar de kas, 30% daarvan naar omkoping, alles ook
 
 test('een periode sluit precies één keer af, ook twee planners en drie aanroepen tegelijk', async () => {
   const garde0 = Number((await db.q("SELECT kas FROM familie WHERE id = 'garde'"))[0].kas);
+  // een verbannen lid met eer deelt niet mee in de kas (misbruikronde, A2-9)
+  await db.q("UPDATE accounts SET status = 'verbannen' WHERE id = ?", [kasLeden[1]]);
   klok = P.eind + MIN;
   const p1 = planner.maak(ctx, { taken: [periodeTaak] });
   const p2 = planner.maak(ctx, { taken: [periodeTaak] });
@@ -352,6 +354,10 @@ test('een periode sluit precies één keer af, ook twee planners en drie aanroep
   // de offline speler speelde geen slag: geen beloning, maar ook niets kwijt (zie de laatste test)
   assert.ok(!bel.some(x => Number(x.account_id) === offline));
 
+  const kasDelen = await db.q("SELECT account_id FROM fam_beloning WHERE periode = ? AND soort = 'kas'", [P.nr]);
+  assert.ok(kasDelen.some(x => Number(x.account_id) === kasLeden[0]), 'het actieve lid krijgt zijn deel van de kas');
+  assert.ok(!kasDelen.some(x => Number(x.account_id) === kasLeden[1]), 'het verbannen lid niet');
+  await db.q("UPDATE accounts SET status = 'actief' WHERE id = ?", [kasLeden[1]]);
   // betalen: twee keer tegelijk, toch één boeking per beloning
   await Promise.all([periodeTaak.betaal(ctx, klok), periodeTaak.betaal(ctx, klok), p1.draai('familie-periode')]);
   assert.equal(await tel('SELECT COUNT(*) AS n FROM fam_beloning WHERE betaald_op IS NULL'), 0);

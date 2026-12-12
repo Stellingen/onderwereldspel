@@ -148,7 +148,18 @@ async function startProef(o) {
   if (nu.nr >= NR.hr) throw new SpelFout(409, 'al_hr', 'Je bent al High roller. Bewaar je proefweek voor later.');
   const r = await rijen(o.c, 'UPDATE accounts SET proef_gebruikt = 1 WHERE id = ? AND proef_gebruikt = 0', [id]);
   if (!r.affectedRows) throw new SpelFout(409, 'proef_gebruikt', 'Je proefweek heb je al gehad.');
-  return toekennen(o.c, { accountId: id, tier: 'hr', van: o.nu, dagen: PROEF_DAGEN, bron: 'proef', reden: 'proefweek', nu: o.nu });
+  // Een VIP neemt de proefweek ook één keer (besluit groepseigenaar 12 dec, FEITEN §13). De VIP-tijd die onder de proefweek
+  // valt, gaat niet verloren: die komt er na afloop achteraan (een VIP-periode met bron 'proef'), zodat je terugkomt als VIP
+  // met dezelfde resterende tijd als toen je begon.
+  const proef = await toekennen(o.c, { accountId: id, tier: 'hr', van: o.nu, dagen: PROEF_DAGEN, bron: 'proef', reden: 'proefweek', nu: o.nu });
+  if (nu.nr === NR.vip && nu.tot != null) {
+    const onder = Math.min(PROEF_DAGEN * DAG, nu.tot - o.nu);
+    if (onder > 0) {
+      const van = await beginVoor(o.c, id, NR.vip, o.nu);
+      await toekennen(o.c, { accountId: id, tier: 'vip', van, tot: van + onder, bron: 'proef', reden: 'VIP-tijd onder de proefweek', nu: o.nu });
+    }
+  }
+  return proef;
 }
 
 /*
