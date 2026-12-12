@@ -403,3 +403,15 @@ Plan en uitvoering in één: de tabel kent nu alle spellen, en elke rij is getoe
   Beeldsnelheid op echte tijd (telefoon, CPU 4×) is gemeten bij een machinebelasting van 9 tot 12 op 2 kernen: check 43,
   follow 42, memory 29, safe 19 fps. Dat is geen oordeel over de eis van 55; safe draait per beeld een uitsnede van de knop
   (gedraaide drawImage), dat is het eerste om te meten op een rustige machine.
+
+## 12 dec, M2-25 tweede ronde (tabel)
+- follow `fout` 0,5 (blind 0,22), wisselDuur Beginner 0,50 en `vlot` 0,9 om de beginner in de band te houden (rang 8:
+  beginner 0,47, gewoon 0,68, geoefend 0,84). `tests/speel/mg/follow.test.js` gebruikt nu `gokMax: H.TABEL.BLIND_MAX` (0,3).
+  De Node-delen van follow zijn groen (4/4).
+- check: 3 rondes op elke rang. Beginner op rang 16 tot 18 duurde 18,9 tot 19,1 s, nu onder 18 s. follow, safe en memory
+  bleven al onder 17 s.
+- saw: `slagVariatie: [0.8, 1.2]` in de tabel (bajes-werk erft hem). **Voor groep 1 (saw.js) en groep 5 (bajeswerk
+  maakWerk):** trek per slag een duur `doelNa[0] × U(slagVariatie)` uit het zaad en begin na een aanloop van 0 tot 1 slag.
+  Daarna haalt de tabeltest saw en bajes-werk uit `BLIND_OPEN`.
+- Een gokcorrectie in het model telt nu de coyote mee (zoals route.js). Route, rennen en plankgas: treffer 0,6 en precies
+  0,4, fout 0,5. Een rammer bij plankgas haalt 0,0.

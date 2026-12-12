@@ -24,7 +24,7 @@ const tegoed = require('../../server/lib/tegoed');
 const bron = require('../../server/lib/bron');
 
 const { AUTO } = autos;
-const POORT = 3423;
+const POORT = Number(process.env.OW_AUTOS_POORT) || 3423;
 const URL = `http://127.0.0.1:${POORT}`;
 const S = 1000, MIN = 60 * S, UUR = 60 * MIN;
 const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

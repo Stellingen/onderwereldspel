@@ -177,3 +177,26 @@ Rapport: `docs/revamp/bouw/balans.md`. Getallen gelezen uit de exports van de ro
    controleert de tikken tegen de servertijd.
 5. **autos.js** (al gemeld door groep 4): carjacken met minigame: de tabel heeft nu `carjack-<aanpak>`.
 6. **seizoen** (doelen.js trede): `TREDE_I`, `TREDE_GELD_ELKE` en `TREDE_GELD_TOT` staan als `var` in een functie; graag in `G`.
+
+## 12 dec · M2-25, tweede ronde (besluiten groepseigenaar)
+- **Gedaan:** `server/routes/winkel.js` verkoop binnen 15 minuten betaalt terug in de geldsoort waarmee betaald is (zwart
+  blijft zwart); export `TERUG`; test in `tests/server/winkel.test.js` (9/9).
+- **Nodig in routes (niet door mij):**
+  1. `routes/training.js` `XP_BUITEN`: voeg `huurmoord` toe. De simulatie rekent de opdracht-XP al binnen de daggrens; het
+     tempo (dag 83) en de XP-tabel × 1,07 rekenen daarop.
+  2. `routes/klus.js`: geef de achtergrondbuit als `achtergrondBuit: agE.buit / 100` aan `K.buit` en haal de eigen
+     vermenigvuldiging `(1 + agE.buit / 100)` weg: hij valt nu onder het gezamenlijke plafond `BONUS_MAX` van kans.js.
+  3. `server/lib/bewaker.js`: `evPerfect` rekende met alle bonussen op hun hoogst. Nu het plafond 0,5% is, ligt de grens dicht
+     op een perfecte speler en geeft `tests/server/bewaker.test.js` 2 van 3.808 vensters (N = 5) vals alarm (max 1,016). Kleinste
+     oplossing: een vaste marge erbij (`× (1 + 1,2/√N) + 0,05`) of de factor voor kleine N ruimer (bijvoorbeeld 1,5/√N).
+- **Slag (5), kleinste oplossing, niet gebouwd:** de server geeft per slag een zaad mee waarmee de browser alle zes signalen
+  vooraf kan uitrekenen. Kleinste ingreep zonder het spel om te bouwen: `FAM.rondes` trekt de signalen uit een geheim
+  serverzaad; de browser krijgt alleen een beeldzaad (voor de tegenpartij en de lamp) en stuurt de tikken met zijn eigen
+  tijden. De server controleert dan tegen de geheime signalen. Wie dat niet wil: een ondergrens op menselijke reactietijd
+  (alle 6 tikken binnen 120 tot 150 ms na het signaal) met een signaal naar de bewaker (`signalen.schrijf`, soort
+  `slag_te_snel`). Dat vangt het script, maar niet een script dat 200 ms wacht.
+- **Testen die ik aan de nieuwe getallen aanpaste (van andere pakketten):** `tests/server/markt.test.js` (Inbreker-XP uit
+  rangen.js, 15/15), `tests/server/bezit.test.js` (zaken uit `ZAKEN.Z`, 7/7), `tests/eenheid/regels.test.js` (19/19),
+  `tests/eenheid/geld.test.js` (6/6), `tests/eenheid/tabellen/rangen.json`, `tests/speel/pagina-jij.test.js` (Ritselaar-XP uit
+  rangen.js) en `tests/speel/pagina-klussen.test.js` (90 XP). Die laatste twee heb ik niet gedraaid: ze hebben testserver
+  3199 nodig.

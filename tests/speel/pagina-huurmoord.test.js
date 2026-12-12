@@ -70,7 +70,7 @@ test('slot onder Soldaat; vanaf Soldaat contracten, één h1, geen fout en geen 
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
-  const acc = await nieuwAccount('Hoog', 32500);
+  const acc = await nieuwAccount('Hoog', RANG.RANGEN[10].xp);
   for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
     const { context, page, fouten } = await open(acc, { breed, thema });
     try {
@@ -96,7 +96,7 @@ test('slot onder Soldaat; vanaf Soldaat contracten, één h1, geen fout en geen 
 });
 
 test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en de nasleep', async () => {
-  const acc = await nieuwAccount('Doel', 32500);
+  const acc = await nieuwAccount('Doel', RANG.RANGEN[10].xp);
   const { context, page, fouten } = await open(acc, { breed: 1440 });
   try {
     await page.waitForSelector('.hm-rij');
@@ -170,7 +170,7 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
 });
 
 test('wraak: rode balk met afteller, laten lopen rondt hem af', async () => {
-  const acc = await nieuwAccount('Wraak', 32500);
+  const acc = await nieuwAccount('Wraak', RANG.RANGEN[10].xp);
   const [r] = await db.query(`INSERT INTO opdracht_doel (account_id, contract, status, aangenomen_op, klaar_op, afgerond_op)
     VALUES (?, 'c01', 'klaar', DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 HOUR), DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 MINUTE), UTC_TIMESTAMP(3))`, [acc.id]);
   await db.query(`INSERT INTO wraak (account_id, opdracht_id, status, begin_op, resterend_ms, laatst_op) VALUES (?, ?, 'open', UTC_TIMESTAMP(3), 1500000, UTC_TIMESTAMP(3))`,

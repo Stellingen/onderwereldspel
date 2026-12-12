@@ -1,5 +1,34 @@
 # Balans van het klikspel (M2-25, 12 dec)
 
+> **Tweede ronde (besluiten groepseigenaar 12 dec), stand na de laatste run:** 7 regels rood (was 8), zes daarvan de
+> geldband. Bijgesteld: alle buitbonussen samen onder `BONUS_MAX` 0,005 (kans.js); zaken terugverdienen in 16 tot 32 dagen,
+> verbouwen 2 en 4 × de prijs voor 1,25 en 1,5 × het netto; XP-tabel vanaf Dief × 1,07; rang 1 op 90 XP en rang 2 op 250 XP;
+> opdracht-XP binnen de daggrens; witwaslek in winkel.js dicht. Zie FEITEN §13 voor oud → nieuw.
+>
+> | | Gratis | VIP | High roller |
+> |---|---|---|---|
+> | gewone speler: Peetvader (band 82 tot 88) | dag 83,0 | 69,0 (1,20×) | 58,3 (1,42×) |
+> | gewone speler: klussen × W per energiepunt (≤ 1,10) | **1,103** | 1,097 | 1,087 |
+> | gewone speler: vermogen dag 84 (band ±25%) | € 56 mln (**1,46×**) | € 84 mln (1,47×) | € 110 mln (1,44×) |
+> | gelegenheid: Peetvader | dag 207 | 187 | 169 |
+> | fanatiek: Peetvader | dag 62 | 51 | 43 |
+> | eerste uur (simulatie): rang 1 / rang 2 | 7,8 / 19,8 min | 6,9 / 18,4 | 7,3 / 18,7 |
+>
+> - **Klussen 1,10 × W:** zonder één bonus haalt de gewone speler al 1,08 tot 1,10, omdat hij steeds de klussoort met de
+>   hoogste buit kiest (smokkel 1,25, invloed 1,2, geweld 1,15 × W). Het plafond laat de bonussen daardoor maar 0,5% ruimte
+>   en de gratis speler zit op de grens (1,103, binnen de ruis). Echte ruimte voor bonussen vraagt lagere soortfactoren
+>   (FEITEN §5.1); dat heb ik niet gedaan.
+> - **Geldband:** van 2,7× naar 1,46× op dag 84, maar niet binnen ±25%. Zaken leveren nu nog 2 tot 16% van het inkomen.
+>   Wat overblijft, zit buiten wat ik mocht aanpassen: klussen (65% laat) met ±1.050 energie per dag, plus baantje 0,144 ×
+>   I(r), bijverdiensten 0,15 × I(r) en opdrachten (1,7 × W per punt, routes). 01 §12.2 gaat uit van ±0,65 × I(r) netto
+>   sparen per dag; de gewone speler spaart ±1,3 × I(r). Proef: baantje 12 uur en opdrachtbuit × 0,67 → 1,39×; zaken bijna
+>   weg → 1,4×. Binnen ±25% komt het pas als de bijbronnen samen in I(r) vallen (de band rekent 1,0 × W en geen bijbronnen)
+>   of als de klussoortfactoren omlaag gaan. **Besluit nodig.**
+> - Rang 1 op 90 XP: de speltest mat 28,6 min bij 190 XP en de simulatie 17,7 min; met dezelfde verhouding wordt het ±12
+>   min in het echt (doel 10 tot 15). Rang 2 ±32 min.
+
+## Eerste ronde
+
 Uitslag van `npm run sim -- --streng`: 16 kernspelers en 8 per stijl van M1-04, plus 4 spelers per spelerstype en
 lidmaatschap over 365 dagen. Zaad 7, duur 48 s op 2 kernen. Alle bronnen die nu gebouwd zijn, doen mee
 (`scripts/sim/bronnen.js`). De doelen staan in `gedeeld/balans.js` en in FEITEN §13. **Uitslag: 8 regels rood.** Daarvan
