@@ -158,7 +158,7 @@ test('straatnaam: bezet en ongepast geweigerd met voorstellen; een voorstel is v
   } finally { await context.close(); }
 });
 
-test('één druk op de hoofdknop: bewaard, naar Start, Mo in de doelstrook; na herladen staat de keuze er nog', async () => {
+test('één druk op de hoofdknop: bewaard, naar Start, Mo in de doelstrook (geen ballon); na herladen staat de keuze er nog', async () => {
   const { staat } = await registreer('Wbjs');
   const { context, page, fouten } = await open(staat);
   try {
@@ -174,7 +174,7 @@ test('één druk op de hoofdknop: bewaard, naar Start, Mo in de doelstrook; na h
     assert.equal(na.char.haar.kapsel, 'afro');
     assert.equal(na.char.naam, na.naam);
     assert.equal(na.gids, 1);
-    assert.ok(na.wijzer, 'één wijzer bij de doelstrook');
+    assert.ok(!na.wijzer, 'geen wijzer over de groet van Start (die komt na de eerste klus, van de schil)');
     assert.equal(na.naam, naam, 'de vooraf ingevulde naam is genomen (of een vrije als hij net bezet was)');
     assert.equal(await page.locator('.doelstrook').getAttribute('href'), '/game/straat/klussen');
     // herladen: geen omleiding meer, de keuze staat er nog

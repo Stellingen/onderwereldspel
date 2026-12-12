@@ -14,7 +14,7 @@
  *
  * Oefenen (M2-MG groep 5, 01 §4.3): bij een training die loopt staat de knop Oefenen. De server geeft een ticket
  * (POST /api/training/oefen/start {plek}), de pagina speelt `oefen` (OW.mgTicket uit paginas/bajes.js) en stuurt einde of
- * stop; score 50 of meer maakt het level meteen klaar, lager haalt een derde van de tijd eraf, overslaan doet niets.
+ * stop; score 50 of meer haalt een derde van de resterende tijd eraf, lager 10%, overslaan doet niets (één keer per niveau).
  * Staat er bij het openen nog een oefening open (verversen), dan rondt de pagina die af als gestopt.
  *
  * Teksten: teksten/trainen.js (OW.teksten.trainen). De regel over het lidmaatschap alleen via OW.aanbod.mag
@@ -140,7 +140,7 @@
           const ms = w.MG && w.MG.huidig && w.MG.huidig.staat ? w.MG.huidig.staat().gemiddeld : null;
           const verslag = OW.mg && OW.mg.oefen && OW.mg.oefen.verslag ? OW.mg.oefen.verslag(ms) + ' ' : '';
           if (!x) return { tekst: verslag + ((a && a.fout) || o.niets) };
-          return { tekst: verslag + (x.gevolg === 'level' ? o.kortLevel : x.gevolg === 'sneller' ? o.kortSneller : (a.fout || o.niets)), gelukt: x.gevolg === 'level' };
+          return { tekst: verslag + (x.gevolg === 'sneller' ? (x.goed ? o.kortDerde : o.kortTiende) : (a.fout || o.niets)), gelukt: x.gevolg === 'sneller' && !!x.goed };
         }
       });
       meldOefen(antwoord, naam, false);
@@ -152,13 +152,11 @@
   function meldOefen(a, naam, onderbroken) {
     const o = TX().oefen;
     if (!a) return;
-    // neem() meldt een level dat klaar is al zelf ("Training klaar")
-    const voor = niveausVan(gd.data);
+    // neem() meldt een level dat intussen klaar is al zelf ("Training klaar")
     neem(a);
     const x = a.uitslag;
     if (!x) { if (a.fout) OW.meld({ soort: 'fout', titel: a.fout }); return; }
-    if (x.gevolg === 'level') { if (voor[x.vaardigheid] == null) OW.meld({ soort: 'winst', titel: o.level(naam, x.naar), ico: 'halter' }); }
-    else if (x.gevolg === 'sneller') OW.meld({ soort: 'info', titel: o.sneller(OW.tijd.klok(x.klaarNa)), ico: 'klok' });
+    if (x.gevolg === 'sneller') OW.meld({ soort: 'info', titel: o.sneller(OW.tijd.klok(x.klaarNa)), ico: 'klok' });
     else OW.meld({ soort: 'info', titel: onderbroken ? o.onderbroken : x.telt === 'overgeslagen' ? o.overgeslagen : (a.fout || o.niets), ico: 'klok' });
   }
   // verversen midden in een oefening: afronden als gestopt

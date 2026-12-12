@@ -773,7 +773,11 @@
       st.rustTot = performance.now() + 1200;   // eerst de pagina laten zien, daarna pas miniaturen
       // een nieuwe speler: het spel van de eerste klus alvast laden (paginas/straat-klussen.js), zodat het na Start
       // meteen begint
-      if (nieuw && OW.klussen && OW.klussen.laadMg) setTimeout(() => { if (st && el.isConnected) OW.klussen.laadMg(); }, 1500);
+      // meteen, op een rustig moment (niet midden in het kiezen: dan wacht het tot je even niets tikt)
+      if (nieuw && OW.klussen && OW.klussen.laadMg) {
+        const laad = () => { if (!st || !el.isConnected) return; if (performance.now() < st.rustTot) { setTimeout(laad, 1000); return; } OW.klussen.laadMg(); };
+        setTimeout(laad, 1500);
+      }
       // wie terugkomt: tot wanneer gratis veranderen kan, en wat Mo nog wil
       if (!nieuw) ED.vraag().then(d => { if (d && st && el.isConnected) { st.gratisTot = d.gratis_tot; OW.morph(veld('gratis'), h`${gratisTekst()}`.html); } });
 

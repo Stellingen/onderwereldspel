@@ -446,3 +446,16 @@ trainen,opdracht}.test.js` (+ hulp `mg-stroom-hulp.js`). Op verzoek van de groep
   `AFRONDEN.training = require('../routes/training').rondWeg`, en die soorten in de `IN (...)`. `routes/huurmoord.js`:
   `POST /api/huurmoord/stop {ticket, keuze}` zoals `klus/stop` (overslaan s 0,3, opgeven s 0,2); de pagina gebruikt hem al en
   valt zolang terug op een einde zonder treffers na minDuur.
+
+## 12 dec · carjacken en vluchten aangehaakt (eigenaar `routes/autos.js`, pagina Auto's): wat groep 4 vroeg
+- **Carjacken speelt nu met ticket** (`/api/autos/stelen/{start,einde,stop}`, details in `overleg/klikspel-server.md`). De pagina
+  speelt `MG.speel('carjack-<aanpak>', {...start.mg, zaad, ticket, mg: 'carjack-<aanpak>'})`: de stand komt uit de eigen tabelrij
+  (zelfde getallen als het geleende spel), dus `VARIANTEN[x].tabel` in `gedeeld/mg/carjack.js` mag naar `'carjack-' + x` zonder
+  dat de server of de pagina iets merkt. De server speelt de invoer na met `CJ.VARIANTEN[aanpak].maak(ctx)`; **verander je de
+  logica (rooster, oordeel, `staat().plek/goed`), draai dan ook `tests/server/autos-spel.test.js`** (die legt de echte browserlus
+  naast het naspelen, alle zes, toets en tik).
+- **Vluchten (Rennen, Plankgas):** de spellen zijn speelbaar getest (`tests/speel/stromen/vlucht.test.js`, perfect en niets, eigen
+  tabelrijen); de serverkant (vluchtticket na een mislukte klus) ontbreekt nog in `routes/klus.js`; voorstel aan de integrator in
+  `overleg/klikspel-server.md`.
+- **Sprites `rennen`** (vraag van groep 4): hersteld in `persoon-sprites.js` (zie `overleg/personage.md`). Binnen het lijf nu 0
+  halfdoorzichtige pixels in elke rij; de rand ±5 tot 14%.

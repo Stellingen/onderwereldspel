@@ -312,11 +312,19 @@
   }
 
   // ---------------------------------------------------------------- rangkaart
+  // zolang de Pixelstad dicht is (besluit 12 dec, LID.STAD_OPENT), belooft de rangkaart hem niet
+  const stadOpen = () => { const L = R().lid; return !!(L && L.STAD_OPENT && OW.nu() >= L.STAD_OPENT); };
+  function nieuwNu(tekst) {
+    if (!tekst || stadOpen()) return tekst || '';
+    return String(tekst).split(', ').filter(x => !/pixelstad/i.test(x)).join(', ');
+  }
+  OW.rangNieuw = nieuwNu;                                 // ook voor het moment van een nieuwe rang (ui/schil.js)
   function rangHtml() {
     const t = TX().rang, r = rangStand();
     const RG = R().rangen.RANGEN;
     const volgende = RG[r.rang + 1];
-    const sub = volgende ? (volgende.nieuw ? t.nieuw(volgende.naam, volgende.nieuw) : '') : t.top;
+    const nieuw = volgende && nieuwNu(volgende.nieuw);
+    const sub = volgende ? (nieuw ? t.nieuw(volgende.naam, nieuw) : '') : t.top;
     const R0 = R().rangen;
     const van = r.rang + 1 < RG.length || r.stap < R0.STAPPEN ? R0.stapBegin(r.rang, r.stap) : 0;
     const tot = R0.stand(r.xp).volgendeXp;
@@ -326,6 +334,11 @@
         <div class="krimp"><h2 class="kaart__titel" id="rg-t">${t.titel(r.naam, r.stap, R0.STAPPEN)}</h2>${sub ? h`<p class="kaart__sub">${sub}</p>` : ''}</div></div>
       <div class="meter__rij"><span>${t.meter(punten(r.xp - van), punten(tot - van))}</span><b>${pct}%</b></div>
       <div class="meter meter--messing" aria-hidden="true"><i style="--w:${(pct / 100).toFixed(2)}"></i></div>`;
+  }
+
+  function stadDatum() {
+    const L = R().lid, d = L && L.STAD_OPENT ? OW.tijd.delen(L.STAD_OPENT) : null;
+    return d ? `${d.d} ${TX().maanden[d.m - 1]}` : '';
   }
 
   // ---------------------------------------------------------------- de pagina
@@ -362,7 +375,7 @@
           <a class="kaart kaart--klik stad-kaart" href="/game/stad" data-nav>
             <span class="stad-kaart__beeld"><canvas width="1200" height="330" aria-hidden="true" data-eigen></canvas></span>
             <span class="stad-kaart__tekst"><span class="cluster"><b class="kaart__titel">${s.titel}</b>${lid ? '' : h`<span class="chip chip--vip duw">${s.chip}<span class="vh">${s.chipVh}</span></span>`}</span>
-              <span class="kaart__sub">${s.zin}</span></span>
+              <span class="kaart__sub">${stadOpen() ? s.zin : s.dicht(stadDatum())}</span></span>
           </a>
         </div>
       </div>

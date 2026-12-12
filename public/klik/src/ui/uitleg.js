@@ -3,7 +3,7 @@
  *   OW.uitleg.tipvak(sleutel, {titel, tekst})   Ruw voor bovenaan een onderdeel dat net opengaat ("Nieuw: Training.
  *                                              Hier word je blijvend beter.") met de knop Begrepen; '' als al gezien
  *                                              of als er deze sessie al genoeg uitleg was
- *   OW.uitleg.wijzer(sleutel, el, tekst)       klein ballonnetje onder el, de eerste keer dat een begrip ertoe doet;
+ *   OW.uitleg.wijzer(sleutel, el, tekst, {klasse})  klein ballonnetje onder el, de eerste keer dat een begrip ertoe doet;
  *                                              geeft een sluitfunctie of null
  *   OW.uitleg.vraag(begrip)                    Ruw: een knop "?" die een blad met twee of drie zinnen opent
  *   OW.uitleg.gezien(sleutel)                  of de speler dit al zag
@@ -60,10 +60,10 @@
       <button type="button" class="knop knop--klein knop--stil" data-actie="uitleg-gezien" data-arg="${sleutel}">Begrepen</button></div>`;
   }
 
-  function wijzer(sleutel, el, tekst) {
+  function wijzer(sleutel, el, tekst, o) {
     if (!el || !el.isConnected || gezien(sleutel) || !magTonen(sleutel)) return null;
     const b = document.createElement('div');
-    b.className = 'wijzer';
+    b.className = 'wijzer' + (o && o.klasse ? ' ' + o.klasse : '');
     b.setAttribute('role', 'note');
     OW.morph(b, h`<p class="wijzer__tekst">${tekst}</p><button type="button" class="knop knop--klein knop--stil" data-actie="uitleg-gezien" data-arg="${sleutel}">Begrepen</button>`.html);
     // één meting vooraf, nooit in een tekenronde

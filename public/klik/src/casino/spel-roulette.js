@@ -17,7 +17,7 @@
  * trede die minstens zo hoog is. Grenzen: per draai de maximale inzet van je rang, per vak min(max / 10 × getallen, max).
  *
  * Toetsen: pijltjes lopen over de getallen, Enter of spatie op een vak = fiche, M = keuzeblad, Z = ongedaan,
- * spatie of Enter op Draai = draaien, D = draaien vanaf de tafel.
+ * spatie = draaien (op een vak: fiche), D = draaien vanaf de tafel, 1 tot 6 = fiche kiezen.
  */
 (function (w) {
   'use strict';
@@ -817,6 +817,9 @@
         if (doel) { e.preventDefault(); doel.focus(); }
         return true;
       }
+      // cijfers kiezen een fiche, net als bij baccarat
+      const cijfer = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
+      if (cijfer && fiches[+cijfer[1] - 1] != null && !e.ctrlKey && !e.metaKey) { e.preventDefault(); kiesFiche(fiches[+cijfer[1] - 1], true); return true; }
       const fk = t.closest && t.closest('[data-fiche]');
       if (fk && (e.code === 'ArrowRight' || e.code === 'ArrowLeft')) {
         e.preventDefault();

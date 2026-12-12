@@ -236,3 +236,27 @@ Nodig: (1) M4-03: haak `geluid.klank(naam, fn)` zodat de slotklanken door kanaal
 en audioklok). (2) klikspel-schermen: de verborgen HUD-saldoteller blijft na elke ronde tot 1,2 s rAF draaien in een casinospel.
 (3) Let op bij tests: headless Chromium meldt na een schermafdruk soms kort een verborgen tabblad; bord.js slaat de ronde dan over (zo bedoeld).
 Niet gemeten: 58 fps en lange frames (M4-09); Suikerbaron heeft geen bijna-raak-rand (alleen de rollenslots).
+
+---
+
+## 12 dec · M4-08/M4-09 eindronde casino: wat er veranderd is (voor wie hierna bouwt)
+
+- **Css per spel**: de stijl van een spel staat nu in `public/klik/src/casino/css/spel/` en laadt alleen bij dat spel. Bundel
+  `casino` (css) = lobby, schil, grenzen, kaart, statistieken, Eerlijk spel; per spel `casino-<spel>.css`; slots delen
+  `casino-slot.css`, kaartspellen `casino-kaarten.css` (bundels in `bundels.json`, laden via `C.laad(spel)` in lobby.js,
+  gedeelde stijl eerst). Een nieuw spelbestand in `css/spel/` komt dus NIET vanzelf mee: zet hem in de bundel van het spel.
+  De inzetstapper van Mijnenveld, Hoogvlieger en Krasloten en het blad "Automatisch" (`.sl-auto`) staan in `kern.css`.
+- **Geluid**: `geluid.klank(naam, fn(t, o, {toon, geruis}))` bestaat; eigen klanken gaan door kanaal Casino, de compressor en de
+  grenzen tegen stapelen (12 stemmen, zelfde naam ≥ 50 ms uit elkaar en ≤ 4 per 250 ms, ≤ 8 tegelijk beginnend; feest gaat voor).
+  Nieuwe vaste namen `kaart` (delen) en `omdraai`; kaarten.js speelt ze zelf bij `deel` en `draai`. Slots: recepten als `sl.<naam>`,
+  `geluid.stop('sl.')` haalt alleen wat nog moet komen.
+- **schil.actie(lijf)** geeft bij een fout waar de server de ronde bij stuurt die ronde terug met `_fout = code` (geen `toon` meer);
+  zonder ronde `null`. `K.actie`, Mijnenveld en Hoogvlieger gaan er nu via; storing zet `.cspel.is-storing` (veld en balk dicht).
+- **Overgang**: de spelschil staat er in dezelfde tik als de navigatie; is de bundel van het spel er nog niet, dan staat de cover
+  dof in het veld tot hij er is (`.cspel__laad`). "Binnenkort" bestaat niet meer; de tegels tonen het echte percentage (99,58%).
+- **Toetsen overal**: spatie = hoofdknop, + en − (of pijl omhoog en omlaag) = inzet, Esc = naar de uitslag, cijfers = fiche
+  (roulette en baccarat). "Zo werkt het" heeft een blok Toetsen.
+- **Hoogvlieger** kan automatisch spelen (10 of 25 vluchten, stopgrens zoals de slots, stopt bij 20× winst).
+- **Rad**: de zevende stempel gaf op de server al een kraslot; de browser telde hem niet mee en zei het niet. Nu wel.
+- **Suikerbaron**: geen spanningsrand, bewust (zie de kop van spel-suikerbaron.js).
+- **Krasloten**: de vakken pas sturen na krassen kan niet met een kleine serverwijziging (zie eindantwoord aan de groepseigenaar).

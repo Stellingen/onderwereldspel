@@ -30,6 +30,7 @@ const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const lid = require('../lib/lid');
 const belasting = require('../lib/belasting');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -360,6 +361,7 @@ function witwas(app, ctx) {
   app.post('/api/witwas', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['route', 'bedrag', 'id']);
     const uit = await opdracht.voer(ctx.db, {
       accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: 'witwas/start', verzoek: { route: b.route, bedrag: b.bedrag, id: b.id }, nu: klok()
     }, o => start(o, b, worp));

@@ -231,6 +231,17 @@
     if (!g.getImageData || w < 1 || h < 1) return;
     const im = g.getImageData(x, y, w, h), d = im.data;
     for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (a !== 0 && a !== 255) d[i] = a >= DEK ? 255 : Math.round(a * 255 / DEK); }
+    // een gaatje van één pixel tussen dekkende buren (een naad waar twee zachte randen elkaar net niet dekken): dicht, in de
+    // kleur van de buren
+    const r = w * 4;
+    for (let yy = 1; yy < h - 1; yy++) {
+      for (let xx = 1; xx < w - 1; xx++) {
+        const i = yy * r + xx * 4;
+        if (d[i + 3] === 255 || d[i - 4 + 3] !== 255 || d[i + 4 + 3] !== 255 || d[i - r + 3] !== 255 || d[i + r + 3] !== 255) continue;
+        for (let k = 0; k < 3; k++) d[i + k] = (d[i - 4 + k] + d[i + 4 + k] + d[i - r + k] + d[i + r + k]) >> 2;
+        d[i + 3] = 255;
+      }
+    }
     g.putImageData(im, x, y);
   }
   // De grondschaduw (halfdoorzichtig, zo hoort het) onder de dekkende figuur: plat op de vloer, ook bij vallen en een sprongetje.

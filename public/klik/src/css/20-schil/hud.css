@@ -108,3 +108,9 @@
 /* lage schermen (liggende telefoon, 200% zoom): de HUD scrolt mee, alleen de tabbalk blijft staan */
 @media (height < 640px) and (width < 1024px){.hud{position:static}}
 }
+/* de wijzer naar de doelstrook: één smalle rij (tekst en Begrepen naast elkaar), zodat hij zo weinig mogelijk bedekt.
+   In de laag schermen, want .wijzer zelf staat in componenten (die laag gaat boven schil). */
+@layer schermen{
+.wijzer--doel{flex-direction:row;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-1) var(--s-2) var(--s-3)}
+.wijzer--doel .knop{align-self:center;flex:none}
+}

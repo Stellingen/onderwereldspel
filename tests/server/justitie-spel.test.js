@@ -9,7 +9,7 @@
 //   - de regels: ontsnappen één keer per straf (gelukt vrij met hitte ≥ 60, mislukt rest × 1,5 en hitte +20), verhoor
 //     (gelukt vrij, mislukt rest × 1,2), bajeswerk (s ≥ 0,5: −10% straf en 2 × W(r) wit via het grootboek, 2 min wachten);
 //   - overslaan geeft de vaste uitkomst (s = 0,3), weglopen rondt de server af (GET na 15 minuten, borg);
-//   - oefenen: s ≥ 0,5 maakt het level meteen klaar, lager een derde van de tijd eraf, overslaan niets; één keer per level;
+//   - oefenen (besluit 12 dec): s ≥ 0,5 een derde van de resterende tijd eraf, lager 10%, overslaan niets; één keer per level;
 //   - slag: het zaad blijft op de server (per ronde het signaal); vervalst (alles vooraf ophalen), blind of te snel telt niet.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -271,7 +271,7 @@ test('weglopen: GET rondt na 15 minuten af als weggelopen (s = 0,2); borg rondt 
 
 // ---------------------------------------------------------------- oefenen bij een training
 
-test('oefenen: s ≥ 0,5 maakt het level meteen klaar, lager een derde eraf, overslaan niets; één keer per level', async () => {
+test('oefenen: s ≥ 0,5 een derde van de rest eraf, lager 10%, overslaan niets; één keer per level; nooit meteen klaar', async () => {
   const id = await account({ xp: 1000 });
   await geef(id, 'zwart', 100000000);
   assert.equal((await post('/api/training/oefen/start', id, { plek: 1 })).json.code, 'geen_training');
@@ -281,19 +281,25 @@ test('oefenen: s ≥ 0,5 maakt het level meteen klaar, lager een derde eraf, ove
   assert.equal(s.status, 200, s.tekst);
   assert.equal(s.json.spel, 'oefen');
   assert.equal(s.json.oefen.open.ticket, s.json.ticket);
+  const b1 = (await vraag('/api/training', { id })).json.plekken[0].bezig;
   klok += 20 * S;
   const e = await post('/api/training/oefen/einde', id, Object.assign({ ticket: s.json.ticket }, uitslag(s.json)));
   assert.equal(e.status, 200, e.tekst);
-  assert.equal(e.json.uitslag.gevolg, 'level');
-  assert.equal(e.json.vaardigheden.find(v => v.id === 'kracht').niveau, 1);
-  // tweede level: slecht gespeeld = een derde van de tijd eraf
+  // goed gespeeld: een derde van de resterende tijd eraf, het level loopt nog
+  assert.deepEqual([e.json.uitslag.gevolg, e.json.uitslag.goed, e.json.uitslag.deel], ['sneller', true, 0.333]);
+  assert.ok(Math.abs(e.json.uitslag.klaarNa - (b1.klaar - (b1.klaar - klok) / 3)) < 2);
+  assert.ok(e.json.uitslag.klaarNa > klok, 'oefenen neemt de wachttijd nooit in één keer weg');
+  assert.equal(e.json.vaardigheden.find(v => v.id === 'kracht').niveau, 0);
+  assert.equal((await post('/api/training/oefen/start', id, { plek: 1 })).json.code, 'al_geoefend');
+  // tweede level: slecht gespeeld = 10% van de resterende tijd eraf
+  klok = e.json.uitslag.klaarNa + S;
   await post('/api/training/start', id, { vaardigheid: 'kracht' });
   const b = (await vraag('/api/training', { id })).json.plekken[0].bezig;
   const s2 = await post('/api/training/oefen/start', id, { plek: 1 });
   klok += 20 * S;
   const e2 = await post('/api/training/oefen/einde', id, Object.assign({ ticket: s2.json.ticket }, uitslag(s2.json, 0)));
-  assert.equal(e2.json.uitslag.gevolg, 'sneller');
-  assert.ok(Math.abs(e2.json.uitslag.klaarNa - (b.klaar - (b.klaar - klok) / 3)) < 2);
+  assert.deepEqual([e2.json.uitslag.gevolg, e2.json.uitslag.goed, e2.json.uitslag.deel], ['sneller', false, 0.1]);
+  assert.ok(Math.abs(e2.json.uitslag.klaarNa - (b.klaar - (b.klaar - klok) * 0.1)) < 2);
   assert.equal((await post('/api/training/oefen/start', id, { plek: 1 })).json.code, 'al_geoefend');
   // derde level: overslaan verandert niets; vervalst te snel ook niet
   klok = e2.json.uitslag.klaarNa + S;

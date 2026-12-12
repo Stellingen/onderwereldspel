@@ -7,6 +7,8 @@
 //   POST /api/huurmoord/afzeggen {opdracht}             een opdracht in voorbereiding afzeggen
 //   POST /api/huurmoord/start    {ruim?, opdracht}      na de voorbereiding: energie eraf, ticket open met een zaad
 //   POST /api/huurmoord/einde    {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer?, opdracht}
+//   POST /api/huurmoord/stop     {ticket, keuze: 'overslaan'|'opgeven', opdracht}   Overslaan (s 0,3) of Stoppen (s 0,2) in
+//                                het spel, zoals klus/stop; een ticket dat al dicht is geeft de bewaarde uitslag
 //   POST /api/huurmoord/wraak    {keuze: 'reageren'|'weigeren', opdracht}
 //
 // Doelwitten
@@ -52,6 +54,7 @@ const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
 const klus = require('./klus');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -71,7 +74,8 @@ const OPDR = Object.freeze({
   KANS_MIN: 5, KANS_MAX: 95, S_PUNTEN: 30, SCHIETEN: 0.4, HITTE_DEEL: 5, HP_GRENS: 30, HP_MIN: 10,
   WRAAK_KANS: 0.2,
   WRAAK_KANS_BASIS: 0.6, WRAAK_SCHADE: 30, WRAAK_XP_X: 15,
-  ONLINE_GAT_MS: 5 * MIN
+  ONLINE_GAT_MS: 5 * MIN,
+  OVERSLAAN_S: 0.3             // Overslaan in het spel telt als s = 0,3 (01 §6.2, zoals de bajesspellen); Stoppen als weglopen
 });
 
 // Velden die een speler als doelwit zouden aanwijzen; die bestaan hier niet.
@@ -91,6 +95,8 @@ const contract = id => CONTRACTEN.find(c => c.id === id) || null;
 const SPEL = 'opdracht';
 const TEKEN = require('path').join(__dirname, '..', '..', 'public', 'klik', 'src', 'mg', 'teken');
 const spelBestaat = spel => !!(MG.SPELLEN && MG.SPELLEN[spel]) && require('fs').existsSync(require('path').join(TEKEN, spel + '.js'));
+// een contract kan alleen als zowel zijn voorbereiding als het uitvoeren (`opdracht`) speelbaar is
+const spelKlaar = c => spelBestaat(c.spel) && spelBestaat(SPEL);
 
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 const rond = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
@@ -251,8 +257,8 @@ async function overzicht(q, id, nu, t, wraakBeeld) {
   return {
     nu, vanafRang: OPDR.VANAF_RANG, open: rang >= OPDR.VANAF_RANG,
     // per contract ook de voorbereidingstijd voor jouw lidmaatschap (×L) en de basiskans (bij s = 0,5, zonder Schieten en hitte)
-    contracten: CONTRACTEN.map(c => ({ id: c.id, rang: c.rang, spel: c.spel, open: rang >= Math.max(c.rang, OPDR.VANAF_RANG) && spelBestaat(c.spel),
-      energie: energie(c), kans: c.kans, spelKlaar: spelBestaat(c.spel), uitvoeren: SPEL,
+    contracten: CONTRACTEN.map(c => ({ id: c.id, rang: c.rang, spel: c.spel, open: rang >= Math.max(c.rang, OPDR.VANAF_RANG) && spelKlaar(c),
+      energie: energie(c), kans: c.kans, spelKlaar: spelKlaar(c), uitvoeren: SPEL,
       voorbereidingMs: Math.round(T.duur('huurmoordVoorbereiding', tier, { basis: c.voorbereiding * 60 }) * 1000) })),
     opdracht: opdrachtBeeld(od),
     nieuwTot: (await wacht.tot(q, id, 'huurmoord:nieuw')) || null,
@@ -267,7 +273,7 @@ async function aannemen(o, body) {
   if (!c) throw new SpelFout(404, 'onbekend_contract', 'Dit contract ken ik niet.');
   const nodig = Math.max(c.rang, OPDR.VANAF_RANG);
   if (o.tegoed.rang < nodig) throw new SpelFout(403, 'rang_te_laag', 'Dit contract is nog niet voor jou.', { rang: nodig });
-  if (!spelBestaat(c.spel)) throw new SpelFout(409, 'spel_volgt', 'Het spel van dit contract komt nog. Kies een ander contract.');
+  if (!spelKlaar(c)) throw new SpelFout(409, 'spel_volgt', 'Het spel van dit contract komt nog. Kies een ander contract.');
   const st = await bron.laad(o.c, o.accountId, o.nu);
   bron.eisVrij(st, o.nu);
   const w = await tikWraak(o);
@@ -391,6 +397,32 @@ async function einde(o, body, worp) {
   return Object.assign(fout || {}, { uitslag, bronnen: R.beeld(st, o.nu) }, await overzicht(o.c, id, o.nu, o.tegoed));
 }
 
+/*
+ * Overslaan of Stoppen in het spel (zoals klus/stop): overslaan telt als s = 0,3, opgeven als weggelopen (s = 0,2), allebei
+ * meteen afgerond met dobbelsteen, buit en gevolg. Een ticket dat al dicht is, geeft de bewaarde uitslag (zoals einde).
+ */
+async function stop(o, body, worp) {
+  const id = o.accountId;
+  if (typeof body.ticket !== 'string' || !TICKET.test(body.ticket)) throw new SpelFout(400, 'ongeldig', 'Dit kaartje ken ik niet.');
+  if (body.keuze !== 'overslaan' && body.keuze !== 'opgeven') throw new SpelFout(400, 'ongeldig', 'Kies overslaan of opgeven.');
+  const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [body.ticket, id]);
+  if (!r.length || r[0].soort !== 'huurmoord') throw new SpelFout(404, 'geen_ticket', 'Dit kaartje ken ik niet.');
+  const rij = r[0];
+  const w = await tikWraak(o);
+  if (rij.status !== 'open') {
+    const u = leesJson(rij.uitslag) || {};
+    delete u._start;
+    return Object.assign({ uitslag: u, al: true }, await overzicht(o.c, id, o.nu, o.tegoed, w));
+  }
+  const st = await bron.laad(o.c, id, o.nu);
+  const inv = body.keuze === 'overslaan'
+    ? { s: OPDR.OVERSLAAN_S, telt: 'overgeslagen' }
+    : { s: GRENS.KLUS_WEGLOPEN_S, telt: 'opgegeven' };
+  inv.duurMs = o.nu - ms(rij.start_op);
+  const uitslag = await afronden(o, st, rij, inv, worp);
+  return Object.assign({ uitslag, bronnen: R.beeld(st, o.nu) }, await overzicht(o.c, id, o.nu, o.tegoed));
+}
+
 async function wraakKies(o, body, worp) {
   if (body.keuze !== 'reageren' && body.keuze !== 'weigeren') throw new SpelFout(400, 'ongeldig', 'Reageren of weigeren?');
   const w = await tikWraak(o);
@@ -464,6 +496,7 @@ function huurmoord(app, ctx) {
   const post = (pad, route, velden, fn) => app.post(pad, schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, velden.concat(SPELER_VELDEN));      // een doelwitveld geeft 403 geen_spelers (eisGeenSpeler)
     const verzoek = {};
     for (const v of velden) verzoek[v] = b[v];
     for (const v of SPELER_VELDEN) if (b[v] !== undefined) verzoek[v] = b[v];
@@ -483,6 +516,7 @@ function huurmoord(app, ctx) {
   post('/api/huurmoord/start', 'huurmoord/start', ['ruim'], (o, b) => start(o, b, worp));
   post('/api/huurmoord/einde', 'huurmoord/einde', ['ticket', 's', 'duur_ms', 'treffers', 'missers', 'fouten', 'precies', 'invoer'],
     (o, b) => einde(o, b, worp));
+  post('/api/huurmoord/stop', 'huurmoord/stop', ['ticket', 'keuze'], (o, b) => stop(o, b, worp));
   post('/api/huurmoord/wraak', 'huurmoord/wraak', ['keuze'], (o, b) => wraakKies(o, b, worp));
 }
 

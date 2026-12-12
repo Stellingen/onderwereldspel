@@ -215,3 +215,86 @@ Details en regels in `overleg/minigames.md` (12 dec, aanhaken groep 5). Nieuwe r
 `huurmoord`. Verzoeken aan de integrator: (1) `taken/tickets-af.js` AFRONDEN uitbreiden met `ontsnap` (routes/justitie.js
 `rondWeg`) en `training` (routes/training.js `rondWeg`); (2) `routes/huurmoord.js` `POST /api/huurmoord/stop {ticket, keuze}` als
 `klus/stop`. Een open bajes- of oefenticket blokkeert `klus/start` met 409 `ander_ticket`, net als huurmoord.
+
+## 12 dec, eerste uur (klikspel-schermen): wat de server en de andere schermen nodig hebben
+Ik werk alleen in de schil, Start, Klussen en Wie ben jij (zie `klikspel-schermen.md`). Gevonden en niet in mijn bestanden:
+- **CSP op de toegangspagina's** (`tests/server/auth.test.js`): het enige inline script op `/registreren`, `/inloggen`, enz. is
+  het kruimelpad `<script type="application/ld+json">` uit `server/lib/seo.js`, via `losPagina` in `server/routes/site.js`. Het
+  formulier zelf werkt zonder script. Voorstel (één regel in site.js): `seo.kop({ pad, tab: ..., geenKruimel: true }, ...)` in
+  `losPagina` (die pagina's zijn toch `noindex`), of het kruimelpad als extern bestand laten vallen.
+- **Hitte zonder pakkans** op rang 0 tot 2 (`cel: 0`, `pak: 0`): de sterren lopen op tot vijf zonder gevolg. Klussen belooft nu
+  niets meer wat niet gebeurt; de keuze (hitte niet laten oplopen, of wel een gevolg) ligt bij balans en `routes/klus.js`.
+
+## 12 dec · carjacken en vluchten speelbaar (eigenaar `routes/autos.js`, pagina Auto's): plan, afspraken, verzoek aan de integrator
+**Carjacken (af).** `server/routes/autos.js`, ontwerp 01 §6.2 en §9.9:
+- `GET /api/autos` → overzicht plus `aanpakken` (tank, bezorger, licht, garage, tik, oprit), `kans` (kansVoor), `kansPerfect`,
+  `kansOverslaan` en `poging` (je open poging met `{ticket, aanpak, spel, zaad, mg, minDuurMs, verloopt}`, of null). Een poging die
+  langer dan 15 minuten open staat, rondt GET af als weggelopen.
+- `POST /api/autos/stelen/start {aanpak, ruim?, opdracht}` → `{ticket, zaad, spel: 'carjack-<aanpak>', aanpak, mg, minDuurMs, rondes}`.
+  De pagina speelt `MG.speel(start.spel, {...start.mg, zaad, ticket, mg: start.spel})` (de tabelrij `carjack-<aanpak>`).
+- `POST /api/autos/stelen/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer, opdracht}`: de server speelt de
+  invoer na met `gedeeld/mg/carjack.js` en het zaad (ruimste venster); meer treffers of precies, minder fouten dan het naspelen,
+  of een druk na de servertijd = 422 `uitslag_klopt_niet` + signaal `score`, en de overslaan-uitkomst. s rekent de server zelf.
+  kans = kansVoor + 30 × (s − 0,5) (5..95%); pakkans 0,3 × (1,3 − 0,6 × s).
+- `POST /api/autos/stelen/stop {ticket, keuze}` en `POST /api/autos/stelen {aanpak?}` (zonder spel): de vaste overslaan-uitkomst
+  (s telt als 0,3, kansVoor − 6). Weglopen, te snel (< 0,9 × minDuur, onder 0,5 ook signaal `tempo`) en te laat ook.
+- Geen migratie: de poging staat in `auto_poging` (migratie 024); bij de start komt de rij er met `uitslag.status = 'open'`, zodat
+  hij meteen telt voor het dagplafond. Wachttijd na het afronden. Een open `klus_ticket` (elke soort) houdt de start tegen (409
+  `ander_ticket`). `lid.tier` in plaats van `accounts.tier`.
+- **Verzoek aan de integrator (taken/tickets-af.js):** open pogingen ouder dan 15 minuten afronden zonder dat de speler terugkomt:
+  `const autos = require('../routes/autos');` en in `doe` na de klustickets:
+  `for (const r of await autos.oudOpen(ctx.db, nu)) await opdracht.voer(ctx.db, { accountId: Number(r.account_id), sleutel: null,
+  herkomst: 'server', route: 'taak/tickets-af', nu }, o => autos.rondWeg(o, r.id, worp));` (zelfde try/catch als de rest).
+- **Verzoek (klus.js `start`, optioneel):** een open carjackpoging houdt een klusstart nu niet tegen. Wil je dat gelijk trekken:
+  `const a = await rijen(o.c, "SELECT id FROM auto_poging WHERE account_id = ? AND dag >= ? AND JSON_VALUE(uitslag, '$.status') = 'open' LIMIT 1", [id, TIJD.dag(o.nu - 86400000)]);`
+  `if (a.length) throw new SpelFout(409, 'ander_ticket', 'Rond eerst af waar je mee bezig bent.', { soort: 'auto' });`
+
+**Vluchten na een mislukte klus (NIET gebouwd: de serverkant ontbreekt in `routes/klus.js`).** Nu zet `afronden()` bij
+`r.opgepakt` meteen de cel (regel 211-212). Kant-en-klaar voorstel volgens 01 §7.1 en §7.2 (kans als bij een controle):
+1. Migratie: `ALTER TABLE klus_ticket MODIFY soort ENUM('klus','huurmoord','dealen','missie','ontsnap','training','familie','vlucht') NOT NULL;`
+2. `afronden()`: vervang regel 211-212 door
+   ```js
+   let cel = null, vlucht = null;
+   const magVluchten = r.opgepakt && R.sterren(st.hitte.w) < 4 && (inv.telt === 'gespeeld' || inv.telt === 'overgeslagen');
+   if (r.opgepakt && !magVluchten) cel = await bron.zetCel(o, st, { straf: r.straf, reden: 'klus:' + k.id });
+   ```
+   en na de `UPDATE klus_ticket ... WHERE id = ?` (het klusticket is dan dicht, dus `u_open` laat een nieuw ticket toe):
+   ```js
+   if (magVluchten) {
+     const vt = maakUlid(o.nu), vz = crypto.randomInt(0, 2 ** 32);
+     const auto = (await rijen(o.c, "SELECT id, ref FROM bezit WHERE account_id = ? AND soort = 'auto'", [id]))
+       .map(a => ({ id: Number(a.id), klasse: a.ref, bonus: (AUTOS.klasse(a.ref) || {}).vlucht || 0 })).sort((a, b) => b.bonus - a.bonus);
+     await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
+       VALUES (?, ?, 'vlucht', ?, 'klik', NULL, 1, ?, ?, 'open', ?)`, [vt, id, k.id, vz, new Date(o.nu),
+       JSON.stringify({ _start: { klusTicket: rij.id, straf: r.straf, sterren: R.sterren(st.hitte.w), klusNr: sp.klusNr,
+         vl: begin.kast && begin.kast.eff ? begin.kast.eff.vl || 0 : 0, autos: auto.slice(0, 12) } })]);
+     uitslag.vlucht = { ticket: vt, autos: auto.slice(0, 12), verloopt: o.nu + GRENS.KLUS_OPEN_MAX_MS };
+   }
+   ```
+3. Drie routes (zelfde `voer`, `stuur` en `TICKET` als nu):
+   - `POST /api/klus/vlucht/start {ticket, spel: 'rennen'|'plankgas', auto?, opdracht}`: ticket open, soort `vlucht`, van jou, nog
+     geen `spel` (anders de bewaarde start terug). Plankgas alleen met een `auto` uit `_start.autos` (anders 400 `geen_auto`). Zet
+     `spel`, een nieuw `start_op = nu` en `_start.mg = { rangKlus: rang, rang, klusNr, ruim }` (tot klus 10 vanzelf de makkelijkste
+     stand via `klusNr`) en `_start.auto`. Antwoord `{ticket, zaad, spel, mg, minDuurMs, rondes}` (`MG.stand(spel, mg)`).
+   - `POST /api/klus/vlucht/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer, opdracht}`: precies als `einde()`
+     (te laat/te snel → overslaan-uitkomst, anders `MG.controleer(spel, u, st)` en `s = MG.score(spel, {...u, duur_ms: max(duur_ms,
+     minDuurMs)}, st)`). Dan
+     ```js
+     const niv = await rijen(o.c, "SELECT sleutel, niveau FROM vaardigheid WHERE account_id = ? AND soort = 'training' AND sleutel IN ('behendigheid','rijden')", [id]);
+     const lv = s => Number((niv.find(x => x.sleutel === s) || {}).niveau || 0);
+     const b = begin;  // _start van het vluchtticket
+     const kansVoor = 45 + 0.6 * lv(b.spel === 'plankgas' ? 'rijden' : 'behendigheid') + (b.spel === 'plankgas' ? b.auto.bonus : 0) + b.vl - 6 * b.sterren;
+     const kans = Math.min(95, Math.max(5, kansVoor + 30 * ((inv.s == null ? 0.3 : inv.s) - 0.5)));
+     if (worp() * 100 < kans) { R.hitteErbij(st, 5); }                                       // ontsnapt: geen cel
+     else { cel = await bron.zetCel(o, st, { straf: Math.min(60, b.straf * 1.25), reden: 'vlucht:' + rij.ref });
+            await bron.schade(o, st, 10); }                                                 // mislukt: cel × 1,25, −10 gezondheid
+     ```
+     en het vluchtticket op `klaar` met `uitslag = {ontsnapt, kans, kansVoor, s, spel, cel}`.
+   - `POST /api/klus/vlucht/stop {ticket, keuze: 'overslaan'|'meegaan'}`: overslaan = de vlucht met s 0,3; meegaan = cel × 0,8
+     zonder worp (01 §7.2 Meegaan).
+4. `rondWeg` voor soort `vlucht` (weglopen = de overslaan-uitkomst) en die soort in `taken/tickets-af.js`.
+5. Browserkant (bouw ik in `straat-klussen.js` zodra 1 tot 3 er zijn; het spel zelf is af): in `verwerk(k, a)` bij `a.uitslag.vlucht`
+   een keuze in het blad: "Rennen" (altijd) en "Plankgas met je <klasse>" (per auto in `vlucht.autos`) en "Meegaan"; dan
+   `POST /api/klus/vlucht/start`, `MG.speel(start.spel, {...start.mg, zaad, ticket, mg: start.spel, naAfloop → /vlucht/einde})`,
+   Overslaan/Stoppen → `/vlucht/stop {keuze: 'overslaan'}`, en na verversen `GET /api/klus` met het open vluchtticket (`spel` null:
+   de keuze opnieuw; anders Speel verder). `tests/speel/stromen/vlucht.test.js` heeft de serverstappen als `todo`.

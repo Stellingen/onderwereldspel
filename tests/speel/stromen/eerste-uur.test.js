@@ -238,19 +238,28 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
 
   // ---- 4b. meldingen blokkeren de lijst nooit (punt 1)
   await ga('/game/straat/klussen');
+  const alles = page.locator('[data-actie="klus-filter"][data-arg="alles"]').first();
+  if (await alles.getAttribute('aria-pressed') !== 'true') await alles.click();
   await page.evaluate(() => {
     OW.meld({ soort: 'winst', titel: 'Dagdoel gehaald', tekst: 'Probeer een klus die je nog nooit hebt gedaan', actie: { tekst: 'Ophalen', naam: 'test-niets' } });
     OW.meld({ soort: 'winst', titel: 'Gelukt: € 39 buit', tekst: 'Bedelen bij Centraal, 5 XP erbij' });
     OW.meld({ soort: 'info', titel: 'Een derde melding', tekst: 'duwt de oudste weg' });
   });
   await slaap(450);
-  await beeld('11-meldingen-over-lijst');
   assert.equal(await page.locator('.melding:not(.is-weg)').count(), 2, 'hooguit twee meldingen in beeld');
   const mb = await page.locator('.melding:not(.is-weg)').first().boundingBox();
+  // de lijst zo schuiven dat een klus precies onder de bovenste melding ligt (Alles: ook klussen die op wacht staan)
+  await page.evaluate(([my]) => {
+    const rijen = [...document.querySelectorAll('[data-actie="klus-kies"]')].filter(r => r.offsetParent);
+    const r = rijen[Math.min(1, rijen.length - 1)];
+    if (r) { const b = r.getBoundingClientRect(); window.scrollBy(0, b.top + b.height / 2 - my); }
+  }, [mb.y + mb.height / 2]);
+  await slaap(300);
+  await beeld('11-meldingen-over-lijst');
   const tik = { x: mb.x + 70, y: mb.y + mb.height / 2 };
   const onder = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); const k = e && e.closest('[data-actie="klus-kies"]'); return k ? k.getAttribute('data-arg') : (e ? e.className : ''); }, [tik.x, tik.y]);
   meld(`onder de melding ligt: ${onder}`);
-  if (await page.locator('[data-actie="klus-kies"]').count() >= 2) {
+  if (/^[a-z]+$/.test(onder) || await page.locator('[data-actie="klus-kies"]:visible').count() >= 2) {
     assert.ok(/^[a-z]+$/.test(onder), `een tik op de melding komt bij de klus eronder (${onder})`);
     await page.touchscreen.tap(tik.x, tik.y);
     await page.locator('dialog[open] [data-actie="klus-doe"], dialog[open] .uitslag__kop').first().waitFor({ timeout: 4000 });
@@ -260,6 +269,8 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   await page.evaluate(() => OW.meld({ soort: 'winst', titel: 'Gaat vanzelf weg' }));
   await slaap(5200);
   assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'een melding gaat na een paar seconden vanzelf weg');
+  await page.locator('[data-actie="klus-filter"][data-arg="nu"]').first().click();
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   // ---- 5. klussen tot de energie op is; de wachttijd tussen klussen overbrugt de nep-klok
   const lijst = ['bedelen', 'zakkenrollen', 'winkeldief', 'fiets', 'pakketjes', 'tikkie'];
@@ -326,14 +337,14 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
     await ga('/game');
     const ophalen = page.locator('[data-actie="doel-ophalen"]').first();
     if (await ophalen.count()) {
-      const z0 = (await stand()).zwart;
+      const z0 = (await stand()).zwart, b0 = (await stand()).bank;
       await ophalen.scrollIntoViewIfNeeded();
       await ophalen.click();
-      await page.waitForFunction(z => T.tegoed.zwart > z || T.tegoed.bank > 0, z0, { timeout: 10000 }).catch(() => noteer('dagdoel ophalen gaf niets'));
+      await page.waitForFunction(([z, b]) => T.tegoed.zwart > z || T.tegoed.bank > b, [z0, b0], { timeout: 10000 }).catch(() => noteer('dagdoel ophalen gaf niets'));
       meting.eersteDoel = true;
       await slaap(400);
       await beeld('14-eerste-doel');
-      meld(`eerste dagdoel geïnd: contant ${z0} → ${(await stand()).zwart}`);
+      meld(`eerste dagdoel geïnd: contant ${z0} → ${(await stand()).zwart}, bank ${b0} → ${(await stand()).bank}`);
     } else noteer('na een volle tank is er nog geen dagdoel om op te halen');
   }
 
@@ -422,9 +433,8 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   assert.deepEqual(fouten, [], 'geen consolefout');
 });
 
-// Eis van M1 (BOUWPLAN): rang 1 binnen 25 minuten. Gemeten in de test hierboven; tot de balans (M1-03, M1-04) dat haalt,
-// staat het hier als todo met het gemeten getal, zodat npm test er niet rood van wordt (bevinding in
-// docs/revamp/bouw/speeltest-eerste-uur.md).
-test('rang 1 binnen 25 minuten speltijd (eis M1)', { todo: 'balans: een volle tank (±53 klussen) geeft 183 van de 190 XP' }, () => {
+// Eis van M1 (BOUWPLAN): rang 1 binnen 25 minuten speltijd. Sinds de balans van 12 december (de eerste rangen sneller)
+// gehaald: 8,9 minuten in de run van 12 december op 390 px.
+test('rang 1 binnen 25 minuten speltijd (eis M1)', () => {
   assert.ok(meting.rang1Speltijd_min != null && meting.rang1Speltijd_min <= 25, `rang 1 na ${meting.rang1Speltijd_min} min`);
 });

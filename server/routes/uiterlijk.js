@@ -32,6 +32,7 @@ const ED = require('../lib/eerste-dag');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const wacht = require('../lib/wacht');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -241,6 +242,7 @@ function uiterlijk(app, ctx) {
       const b = req.body || {};
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
+      VELDEN.eis(b, velden);
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() },
         async o => fn(o, b));
       stuur(res, uit.antwoord);

@@ -1,11 +1,12 @@
 /* Krasloten (M4-S, ontwerp 07 v2 §2.6). Laag spellen. */
 @layer spellen{
+/* beeld: kiosk, luifel en het lot zijn beeld */
 .ks{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-3);padding:var(--s-5) var(--s-4) var(--s-4);
   background:
     radial-gradient(70% 45% at 50% 42%,rgb(255 196 110 / .2),transparent 70%),
     linear-gradient(180deg,#1A1016 0%,#120B10 55%,#2A1A12 55.2%,#1C110B 100%);
   overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none}
-.ks__kiosk{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ks__kiosk{position:absolute;inset:0;z-index:var(--stapel-onder);pointer-events:none}
 .ks__luifel{position:absolute;inset:0 0 auto;block-size:34px;
   background:repeating-linear-gradient(90deg,#9A1E28 0 28px,#E8DCC0 28px 56px);
   box-shadow:0 4px 0 rgb(0 0 0 / .35);clip-path:polygon(0 0,100% 0,100% 70%,97% 100%,94% 70%,91% 100%,88% 70%,85% 100%,82% 70%,79% 100%,76% 70%,73% 100%,70% 70%,67% 100%,64% 70%,61% 100%,58% 70%,55% 100%,52% 70%,49% 100%,46% 70%,43% 100%,40% 70%,37% 100%,34% 70%,31% 100%,28% 70%,25% 100%,22% 70%,19% 100%,16% 70%,13% 100%,10% 70%,7% 100%,4% 70%,1% 100%,0 70%)}

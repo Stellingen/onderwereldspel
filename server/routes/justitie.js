@@ -57,6 +57,7 @@ const wacht = require('../lib/wacht');
 const E = require('../../gedeeld/regels/eenheden');
 const LID = require('../../gedeeld/regels/lid');
 const TIJDEN = require('../../gedeeld/regels/tijden');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -433,6 +434,7 @@ module.exports = function justitie(app, ctx) {
       const b = req.body || {};
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
+      VELDEN.eis(b, velden);
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: `justitie/${soort}-${stap}`, verzoek, nu: klok() },
         o => fn(o, b));
       stuur(res, uit.antwoord);
@@ -445,6 +447,7 @@ module.exports = function justitie(app, ctx) {
   app.post('/api/justitie/borg', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const body = req.body || {};
+    VELDEN.eis(body, ['rekening']);
     const rekening = body.rekening === undefined ? 'bank' : body.rekening;
     if (rekening !== 'bank' && rekening !== 'zwart') throw new SpelFout(400, 'ongeldig', 'Kies de bank of zwart geld.');
     const uit = await opdracht.voer(ctx.db, {
@@ -470,6 +473,7 @@ module.exports = function justitie(app, ctx) {
   app.post('/api/justitie/ziekenhuis', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const body = req.body || {};
+    VELDEN.eis(body, []);
     const uit = await opdracht.voer(ctx.db, {
       accountId: id, sleutel: body.opdracht, herkomst: 'speler', route: 'justitie/ziekenhuis', verzoek: {}, nu: klok()
     }, async o => {
@@ -490,6 +494,7 @@ module.exports = function justitie(app, ctx) {
   app.post('/api/justitie/onderduiken', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const body = req.body || {};
+    VELDEN.eis(body, ['minuten']);
     const minuten = body.minuten;
     if (!J.ONDERDUIK_MINUTEN.includes(minuten)) throw new SpelFout(400, 'ongeldig', 'Kies 15, 30, 60 of 120 minuten.');
     const uit = await opdracht.voer(ctx.db, {
@@ -517,6 +522,7 @@ module.exports = function justitie(app, ctx) {
   app.post('/api/justitie/controle', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const body = req.body || {};
+    VELDEN.eis(body, ['keuze']);
     const keuze = body.keuze;
     if (keuze !== 'meewerken' && keuze !== 'omkopen') throw new SpelFout(400, 'ongeldig', 'Kies meewerken of omkopen.');
     const worp = typeof ctx.worp === 'function' ? ctx.worp : veiligeWorp;

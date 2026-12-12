@@ -35,6 +35,7 @@ const bron = require('../lib/bron');
 const lid = require('../lib/lid');
 const witwas = require('./witwas');
 const TIJD = require('../../gedeeld/tijd');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -407,6 +408,7 @@ function bezit(app, ctx) {
       const b = req.body || {};
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
+      VELDEN.eis(b, velden);
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() },
         async o => fn(o, b, await tierVan(o.c, id, o.nu)));
       stuur(res, uit.antwoord);

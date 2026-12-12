@@ -203,6 +203,32 @@ test('dezelfde opdracht drie keer: één uitslag en één boeking', async () => 
   assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ? AND soort = 'huurmoord' AND munt = 'zwart'", [id]))[0].n), 1);
 });
 
+test('stop (integrator ronde 2): overslaan telt als s = 0,3, opgeven als s = 0,2; meteen afgerond, één boeking, alleen je eigen ticket', async () => {
+  const id = await account({ rang: 10 });
+  const ander = await account({ rang: 10 });
+  const s = await klaarVoorEinde(id);
+  assert.deepEqual([(await post('/api/huurmoord/stop', id, { ticket: s.ticket, keuze: 'weg' })).status], [400]);
+  assert.equal((await post('/api/huurmoord/stop', ander, { ticket: s.ticket, keuze: 'opgeven' })).json.code, 'geen_ticket');
+  klok += 5 * S;
+  worpen.push(0.99, 0.5, 0.5);
+  const body = { ticket: s.ticket, keuze: 'overslaan', opdracht: ulid() };
+  const [x, y] = await Promise.all([vraag('/api/huurmoord/stop', { id, body }), vraag('/api/huurmoord/stop', { id, body })]);
+  assert.equal(x.status, 200, JSON.stringify(x.json));
+  assert.deepEqual(y.json, x.json);
+  assert.deepEqual([x.json.uitslag.telt, x.json.uitslag.s], ['overgeslagen', 0.3]);
+  assert.equal((await db.q('SELECT status FROM klus_ticket WHERE id = ?', [s.ticket]))[0].status, 'klaar');
+  assert.equal(Number((await db.q("SELECT COUNT(*) AS n FROM grootboek WHERE account_id = ? AND soort = 'huurmoord' AND munt = 'xp'", [id]))[0].n), 1);
+  // een ticket dat al dicht is: de bewaarde uitslag
+  const z = await post('/api/huurmoord/stop', id, { ticket: s.ticket, keuze: 'opgeven' });
+  assert.deepEqual([z.status, z.json.al, z.json.uitslag.telt], [200, true, 'overgeslagen']);
+  // opgeven bij een volgende opdracht: s = 0,2
+  klok = (await kijk(id)).json.nieuwTot + S;
+  const s2 = await klaarVoorEinde(id, 'c02');
+  worpen.push(0.99, 0.99, 0.99);
+  const o = await post('/api/huurmoord/stop', id, { ticket: s2.ticket, keuze: 'opgeven' });
+  assert.deepEqual([o.status, o.json.uitslag.telt, o.json.uitslag.s], [200, 'opgegeven', 0.2]);
+});
+
 test('speelduur van de server: te snel telt als s = 0,2 met een signaal; mislukt: cel, gezondheid, minder XP', async () => {
   const id = await account({ rang: 10, zwart: 100000 });
   const s = await klaarVoorEinde(id);

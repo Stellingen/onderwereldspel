@@ -80,7 +80,7 @@
     // lege lijst bij Kan nu
     leeg: {
       titel: 'Nu kun je geen klus doen',
-      energie: 'Genoeg energie voor je goedkoopste klus over',
+      energie: 'Genoeg energie voor je volgende klus over',
       wacht: 'De eerste klus kan weer over',
       cel: 'Je zit vast. Vrij over',
       ziekenhuis: 'Je ligt in het ziekenhuis. Beter over',

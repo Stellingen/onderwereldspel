@@ -40,7 +40,22 @@
 .bajes__energie .ico{margin-block-start:2px}
 .bajes__vrij-kaart .leeg__ico{background:var(--tint-geld);color:var(--geld)}
 
+/* ---------------------------------------------------------------- spellen in je cel (ontsnappen, werken, verhoor) en de uitslag */
+.bajes__balk--leeg{opacity:.5}
+.bajes__borg-geen{margin-block-start:var(--s-2)}
+.bajes__spellen{gap:var(--s-2)}
+.bajes__spellen>.kleur-2{font-size:var(--t-s);line-height:var(--l-s)}
+.bajes__spel{padding-block:var(--s-4) 0;border-block-start:1px solid var(--lijn);align-items:flex-start}
+.bajes__spel .kaart__titel{font-size:var(--t-l);line-height:var(--l-l)}
+.bajes__spel>.kleur-2{font-size:var(--t-s);line-height:var(--l-s);margin:0}
+.bajes__spel>.knop,.bajes__spel .knoppen{margin-block-start:var(--s-1)}
+.bajes__spel .knop[aria-disabled="true"]{opacity:.7}
+.bajes__spel[data-spel="ontsnap"]>.kaart__titel{color:var(--messing-tekst)}
+.bajes-uitslag{inline-size:100%}
+.bajes-uitslag .uitslag__kop{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+
 @media (width >= 640px){
+  .bajes__spel .knoppen .knop{min-inline-size:9rem}
   .bajes__cel{grid-template-columns:150px minmax(0,1fr);padding:var(--s-5)}
   .bajes__deur{block-size:196px}
 }

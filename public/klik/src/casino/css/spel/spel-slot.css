@@ -59,10 +59,6 @@
 .sl-balk .is-druk,.slot__eind.is-druk{transform:scale(.93)}
 .sl-balk :focus-visible,.slot__eind:focus-visible{outline:3px solid #F6D27A;outline-offset:3px}
 /* vensters: automatisch, kopen, tabel */
-.sl-auto{display:grid;gap:var(--s-4)}
-.sl-auto fieldset{border:0;padding:0;margin:0;display:grid;gap:var(--s-2)}
-.sl-auto legend{font-weight:var(--g-half);font-size:var(--t-s);padding:0;margin-block-end:var(--s-2)}
-.sl-auto .schakel{display:flex;flex-wrap:wrap;gap:6px}
 .sl-koop{display:grid;gap:var(--s-2);padding:var(--s-3);border-radius:var(--r-l);background:var(--vlak-2)}
 .sl-koop__titel{font-weight:var(--g-half)}
 .sl-koop__uitleg,.sl-koop__klein,.sl-tabel__regel{font-size:var(--t-s);line-height:var(--l-s)}

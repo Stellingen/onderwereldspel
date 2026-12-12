@@ -21,6 +21,7 @@ const LID = require('../../gedeeld/regels/lid');
 const lid = require('../lib/lid');
 const opdracht = require('../lib/opdracht');
 const { tx } = require('../db/tx');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -73,6 +74,7 @@ function lidRoutes(app, ctx) {
 
   app.post('/api/lid/proef', schrijven, doe(async (req, res) => {
     const b = req.body || {};
+    VELDEN.eis(b, []);
     const uit = await opdracht.voer(ctx.db, {
       accountId: req.account.id, sleutel: b.opdracht, herkomst: 'speler', route: 'lid/proef', verzoek: {}, nu: klok()
     }, async o => {
@@ -84,6 +86,7 @@ function lidRoutes(app, ctx) {
 
   app.post('/api/lid/mail', schrijven, doe(async (req, res) => {
     const b = req.body || {};
+    VELDEN.eis(b, ['aan']);
     if (typeof b.aan !== 'boolean') throw new SpelFout(400, 'ongeldig', 'Kies aan of uit.');
     await rijen(ctx.db, 'UPDATE accounts SET mail_lid = ? WHERE id = ?', [b.aan ? 1 : 0, req.account.id]);
     res.json({ mailLid: b.aan });

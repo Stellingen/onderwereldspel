@@ -26,6 +26,7 @@ const crypto = require('crypto');
 const express = require('express');
 const lid = require('../lib/lid');
 const opdracht = require('../lib/opdracht');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -163,6 +164,7 @@ function codesRoutes(app, ctx) {
 
   app.post('/api/codes', sessie(ctx), vereisApparaat(ctx), json, doe(async (req, res) => {
     const b = req.body || {};
+    VELDEN.eis(b, ['code']);
     const id = req.account.id;
     const ruw = typeof b.code === 'string' ? b.code.trim().slice(0, 60) : '';
     if (!ruw) throw new SpelFout(400, 'ongeldig', 'Vul een code in.');

@@ -2,12 +2,11 @@
    Telefoon: croupier boven, Speler (blauw) en Bank (rood) naast elkaar met totaal, laken, drie vakken (Speler, Gelijk,
    Bank) van minstens 64 px, de laatste uitslagen; onder de tafel de fiches; balk Ongedaan, Herhalen, Delen. */
 @layer spellen{
+/* beeld: tafel, vakken en fiches zijn beeld (zie spel-kaarten.css) */
 .bc__kanten{display:grid;grid-template-columns:1fr 1fr;gap:8px;inline-size:100%;margin-block-start:8px}
 .bc__kant{display:grid;justify-items:center;gap:6px}
 .bc__kop{display:flex;align-items:center;gap:8px;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);letter-spacing:.06em;text-transform:uppercase}
 .bc__kant--speler .bc__kop{color:#9CC7FF}.bc__kant--bank .bc__kop{color:#FF9C9C}
-.bc__hand{min-block-size:94px}
-.bc__hand .kt+.kt{margin-inline-start:-34px}
 .bc__knijp{margin:4px 0 0;padding:4px 12px;border-radius:var(--r-rond);font-size:var(--t-xs);font-weight:var(--g-kop);color:#2A1A06;background:#F6D27A}
 .kt.is-knijp{cursor:grab;touch-action:none;outline:3px dashed #F6D27A;outline-offset:3px;border-radius:7px}
 .bc .klaken{margin-block:2px -6px}
@@ -36,7 +35,7 @@
 .bc__fk[aria-checked="true"] .kfiche{outline:3px solid #F6D27A;outline-offset:2px}
 .bc__fk:focus-visible{outline:2px solid #F6D27A;outline-offset:4px}
 .bc-balk{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.3fr);gap:var(--s-2);inline-size:100%}
-.bc-balk__k b{font-size:13px;letter-spacing:-.01em;white-space:nowrap}
+.bc-balk__k b{letter-spacing:-.01em;white-space:nowrap}
 
 @media (width >= 1024px){
   .bc__kanten{inline-size:min(100%,640px)}

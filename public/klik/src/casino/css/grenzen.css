@@ -2,6 +2,7 @@
    Eerlijk spel en Kaart (.cpag). Laag spellen. Zelfde zaal als de lobby: donkerrood hout, gouden haarlijn, Bitter in goud.
    Geen feestkleur, geen beweging behalve transform en opacity bij indrukken. */
 @layer spellen{
+/* beeld: de zaal (donkerrood hout, gouden haarlijn) is hetzelfde beeld als de lobby */
 /* ---- de pagina ---- */
 .cpag{display:flex;flex-direction:column;gap:var(--s-3);max-inline-size:1240px;min-inline-size:0}
 .cpag__kop{position:relative;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-l);overflow:hidden;
@@ -116,5 +117,4 @@
   .cpag{gap:var(--s-4)}
   .vg-ingang__knoppen{position:static}
 }
-@media (width < 360px){.vg-rtp{grid-template-columns:1fr}}
 }

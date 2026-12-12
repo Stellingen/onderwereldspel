@@ -26,6 +26,7 @@ const TIJD = require('../../gedeeld/tijd');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -191,6 +192,7 @@ function klusje(app, ctx) {
     const b = req.body || {};
     const verzoek = {};
     for (const v of velden) verzoek[v] = b[v];
+    VELDEN.eis(b, velden);
     const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() },
       o => fn(o, b));
     res.set('Cache-Control', 'no-store').json(uit.antwoord);

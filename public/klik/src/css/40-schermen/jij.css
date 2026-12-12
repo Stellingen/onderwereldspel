@@ -163,6 +163,7 @@
 .fam-actie .kleur-2{font-size:var(--t-s);line-height:var(--l-s)}
 .fam-actie .knop[aria-disabled="true"]{opacity:.7}
 .fam-reden{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.fam-uitslag{inline-size:100%;margin:0}
 .fam-slag{display:flex;align-items:center;gap:var(--s-3);font-size:var(--t-s);color:var(--tekst-2)}
 .fam-slag__stippen{list-style:none;margin:0;padding:0;display:flex;gap:6px}
 .fam-slag__stip{inline-size:14px;block-size:14px;border-radius:50%;background:var(--vlak-3);box-shadow:inset 0 0 0 1px var(--lijn-invoer)}

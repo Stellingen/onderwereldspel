@@ -119,19 +119,21 @@
     return top;
   }
 
-  // er kan niets: waarom, en wanneer het eerst weer kan
+  // er kan niets: waarom, en wanneer het eerst weer kan. Per klus telt wat het laatst klaar is (wachttijd of energie);
+  // de vroegste klus bepaalt het antwoord, en wat bij die klus het langst duurt is de reden.
   function waarom(i) {
-    let op = Infinity, wacht = Infinity, geldTekort = false;
+    let best = Infinity, soort = null, geldTekort = false;
     for (const k of eigen(i)) {
       const d = doel(k, i);
       if (!d.reden) continue;
-      if (d.reden.code === 'energie' && d.reden.tot) op = Math.min(op, d.reden.tot);
-      if (d.reden.code === 'wacht') wacht = Math.min(wacht, d.reden.tot);
-      if (d.reden.code === 'geld') geldTekort = true;
+      if (d.reden.code === 'geld') { geldTekort = true; continue; }
+      if (d.reden.code !== 'wacht' && d.reden.code !== 'energie') continue;
+      const wt = i.wacht['klus:' + k.id] > i.nu ? i.wacht['klus:' + k.id] : 0;
+      const et = i.energie.e < k.en ? energieTot(i, k.en) || Infinity : 0;
+      const tot = Math.max(wt, et);
+      if (tot < best) { best = tot; soort = et >= wt ? 'op' : 'wacht'; }
     }
-    if (op < Infinity && op <= wacht) return { soort: 'op', tot: op };
-    if (wacht < Infinity) return { soort: 'wacht', tot: wacht };
-    if (op < Infinity) return { soort: 'op', tot: op };
+    if (soort && best < Infinity) return { soort, tot: best };
     return { soort: geldTekort ? 'geld' : 'op', tot: 0 };
   }
 

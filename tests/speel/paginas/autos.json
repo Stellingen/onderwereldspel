@@ -6,10 +6,12 @@
   "bestanden": [
     "public/klik/src/paginas/straat-autos.js",
     "public/klik/src/css/40-schermen/werk.css",
+    "public/klik/src/css/40-schermen/autos.css",
     "public/klik/src/teksten/autos.js"
   ],
   "test": "tests/speel/pagina-werk.test.js",
-  "verzoeken": ["GET /api/autos", "POST /api/autos/stelen", "GET /api/bezit", "POST /api/bezit/auto/verkoop"],
+  "verzoeken": ["GET /api/autos", "POST /api/autos/stelen/start", "POST /api/autos/stelen/einde", "POST /api/autos/stelen/stop",
+    "POST /api/autos/stelen", "GET /api/bezit", "POST /api/bezit/auto/verkoop"],
   "h1": 1,
   "hoofdknop": 1
 }

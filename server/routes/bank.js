@@ -29,6 +29,7 @@ const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const lid = require('../lib/lid');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -379,6 +380,7 @@ function bank(app, ctx) {
       const b = req.body || {};
       const verzoek = {};
       for (const v of velden) verzoek[v] = b[v];
+      VELDEN.eis(b, velden);
       const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu: klok() }, async o => {
         const tier = await tierVan(o.c, id, o.nu);
         const { rk, gebeurd } = await bijwerken(o, tier);

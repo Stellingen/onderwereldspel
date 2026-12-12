@@ -120,19 +120,22 @@
       </div></div>`;
   }
 
-  // de zes aanpakken: wat het is en wat het vraagt (radiogroep, pijltjes binnen de groep)
+  // de zes aanpakken als radiogroep (pijltjes binnen de groep); daaronder wat de gekozen aanpak is en wat hij vraagt
   function aanpakHtml(t, d) {
     const lijst = d.aanpakken || [];
+    const keus = lijst.find(a => a.id === st.aanpak) || lijst[0];
+    const k = keus ? (t.aanpakken[keus.id] || { naam: keus.naam, wat: '', vraagt: '' }) : null;
     return h`<fieldset class="aanpak"><legend class="aanpak__kop">${t.stelen.aanpakKop}</legend>
       <div class="aanpak__lijst" role="radiogroup" aria-label="${t.stelen.aanpakKop}">${lijst.map(a => {
-        const x = t.aanpakken[a.id] || { naam: a.naam, wat: '', vraagt: '' };
+        const x = t.aanpakken[a.id] || { naam: a.naam };
         const aan = a.id === st.aanpak;
         return h`<button type="button" role="radio" class="aanpak__optie" aria-checked="${aan ? 'true' : 'false'}" tabindex="${aan ? '0' : '-1'}"
-          data-actie="auto-aanpak" data-arg="${a.id}" data-k="ap-${a.id}">
+          aria-describedby="aanpak-uitleg" data-actie="auto-aanpak" data-arg="${a.id}" data-k="ap-${a.id}">
           <span class="aanpak__ico">${ico(AANPAK_ICO[a.id] || 'auto')}</span>
-          <span class="aanpak__tekst"><b>${x.naam}</b><span class="aanpak__wat">${x.wat}</span>
-            <span class="aanpak__vraagt">${ico(SOORT_ICO[a.soort] || 'info', 'ico ico--s')}${t.soorten[a.soort] || ''}: ${x.vraagt}</span></span></button>`;
-      })}</div></fieldset>`;
+          <span class="aanpak__tekst"><b>${x.naam}</b><span class="aanpak__soort">${t.soorten[a.soort] || ''}</span></span></button>`;
+      })}</div>
+      ${k ? h`<div class="aanpak__uitleg" id="aanpak-uitleg" aria-live="polite"><p><b>${k.naam}.</b> ${k.wat}</p>
+        <p class="aanpak__vraagt">${ico(SOORT_ICO[keus.soort] || 'info', 'ico ico--s')}<span>${t.soorten[keus.soort] || ''}: ${k.vraagt}.</span></p></div>` : ''}</fieldset>`;
   }
 
   // na een verversing midden in het spel: je poging staat nog open

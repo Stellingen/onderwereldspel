@@ -35,6 +35,7 @@ const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen, getal } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -301,6 +302,7 @@ function dealen(app, ctx) {
     const b = req.body || {};
     const verzoek = {};
     for (const v of velden) verzoek[v] = b[v];
+    VELDEN.eis(b, velden);
     const nu = klok();
     await zorgUur(ctx.db, nu);
     const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route, verzoek, nu },

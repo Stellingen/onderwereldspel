@@ -1,11 +1,12 @@
 'use strict';
 // M1-22 in de browser: de pagina Start op /game (ontwerp 03 §4.1, adviezen 03-ui/08, 09 en 10).
-//  1. Start toont wat je nu kunt doen met precies één hoofdknop ("Doe deze klus" met een klus die je echt kunt doen),
+//  1. Start toont wat je nu kunt doen met precies één hoofdknop (voor een nieuwe speler "Speel je eerste klus", die
+//     meteen het spel start; daarna "Doe deze klus"), met een klus die je echt kunt doen,
 //     de groet met je straatnaam, je geld uit T, je personage als bitmap; geen fout, geen zijwaarts scrollen op 390 en
 //     1440 px in Nacht en Dag;
-//  2. met het toetsenbord: Tab naar de hoofdknop, Enter opent Klussen met het blad van die klus;
-//  3. energie op (in de database gezet): dezelfde kaart zegt wanneer je weer kunt, met een afteller als tekst, en de
-//     hoofdknop gaat naar Trainen en bijkomen;
+//  2. met het toetsenbord: Tab naar de hoofdknop, Enter opent Klussen met het blad van die klus (na de eerste klus);
+//  3. energie op (in de database gezet): dezelfde kaart zegt wanneer je weer kunt, met een afteller als tekst, wat je
+//     intussen kunt doen, en de hoofdknop gaat naar Bijkomen;
 //  4. een wijziging van het geld tekent alleen het getal opnieuw, niet de kaarten (geen tekenwerk op de klok).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -69,6 +70,7 @@ test('Start: één hoofdknop met een klus die nu kan, groet, geld en personage; 
         return {
           titel: document.title, h1: p.querySelectorAll('h1').length, groet: p.querySelector('h1').textContent,
           hoofd: hoofd.map(x => x.textContent.trim()), kan: d ? d.kan : null, kaart: p.querySelector('.nu-doen').innerText.replace(/\s+/g, ' '),
+          meteen: k ? k.hasAttribute('data-meteen') : null,
           zwart: p.querySelector('[data-vak="start-zwart"]').textContent, tzwart: OW.geld.tekst(T.tegoed.zwart, { soort: 'bezit' }),
           svg: [...p.querySelectorAll('svg')].filter(s => !s.querySelector('use')).length,
           beeld: document.querySelector('.straatbeeld__beeld').width,
@@ -79,9 +81,10 @@ test('Start: één hoofdknop met een klus die nu kan, groet, geld en personage; 
       assert.equal(uit.titel, 'Start · Onderwereld');
       assert.equal(uit.h1, 1, 'één h1');
       assert.match(uit.groet, new RegExp(`^Goede(morgen|middag|navond|nacht), Start[ _][0-9a-f]{8}\\.$`));
-      assert.deepEqual(uit.hoofd, ['Doe deze klus'], 'precies één hoofdknop');
+      assert.deepEqual(uit.hoofd, ['Speel je eerste klus'], 'precies één hoofdknop');
+      assert.equal(uit.meteen, true, 'de eerste klus begint meteen met het spel');
       assert.equal(uit.kan, true, 'de klus op de hoofdknop kan nu echt');
-      assert.match(uit.kaart, /Doe een klus .*\d+% kans .*€ \d+ tot € \d+/);
+      assert.match(uit.kaart, /Je eerste klus .*\d+% kans .*€ \d+ tot € \d+/);
       assert.equal(uit.zwart, uit.tzwart, 'contant geld uit T');
       assert.equal(uit.zwart, '€\u00a0100', 'startgeld');
       assert.equal(uit.svg, 0, 'geen levende SVG op Start, alleen iconen');
@@ -97,6 +100,9 @@ test('met het toetsenbord: Tab naar Doe deze klus, Enter opent het blad van die 
   for (const breed of [390, 1440]) {
     const { context, page, fouten } = await open({ breed });
     try {
+      // na de eerste klus: de hoofdknop opent het blad (de eerste klus zelf start meteen het spel)
+      await page.evaluate(() => { OW.klussen.lokaal.klusNr = 5; OW.na(false); });
+      await page.waitForFunction(() => /Doe deze klus/.test(document.querySelector('#pagina .knop--hoofd').textContent));
       const id = await page.getAttribute('#pagina .knop--hoofd', 'data-arg');
       const naamKlus = await page.evaluate(i => OW.regels.misdaden.klus(i).naam, id);
       let gevonden = false;
@@ -141,7 +147,7 @@ test('geld erbij: alleen het getal tekent opnieuw, de kaarten blijven staan', as
   } finally { await context.close(); }
 });
 
-test('energie op: de kaart zegt wanneer je weer kunt (afteller als tekst) en de hoofdknop gaat naar Trainen', async () => {
+test('energie op: de kaart zegt wanneer je weer kunt (afteller als tekst), wat intussen kan, en de hoofdknop gaat naar Bijkomen', async () => {
   const db = await mysql.createConnection({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, timezone: 'Z' });
   try {
     const [r] = await db.query('UPDATE bron b JOIN accounts a ON a.id = b.account_id SET b.energie_w = 2, b.energie_t = UTC_TIMESTAMP(3), b.pot_w = 0 WHERE a.naam = ?', [naam]);
@@ -156,11 +162,13 @@ test('energie op: de kaart zegt wanneer je weer kunt (afteller als tekst) en de 
         hoofd: hoofd.map(x => [x.textContent.trim(), x.getAttribute('href')]),
         kaart: p.querySelector('.nu-doen').innerText.replace(/\s+/g, ' ').trim(),
         tot: !!p.querySelector('.nu-doen [data-tot]'),
-        status: p.querySelector('[data-vak="start-status"]').textContent
+        status: p.querySelector('[data-vak="start-status"]').textContent,
+        intussen: [...p.querySelectorAll('.intussen a')].map(a => a.getAttribute('href'))
       };
     });
-    assert.deepEqual(uit.hoofd, [['Trainen en bijkomen', '/game/jij/trainen']]);
-    assert.match(uit.kaart, /^Je energie is op Genoeg voor je goedkoopste klus over \d+:\d\d\./);
+    assert.deepEqual(uit.hoofd, [['Bijkomen', '/game/jij/trainen']]);
+    assert.ok(uit.intussen.length >= 2 && uit.intussen.includes('/game/jij/trainen'), `wat je intussen kunt doen: ${uit.intussen}`);
+    assert.match(uit.kaart, /^Je energie is op Genoeg energie voor je volgende klus over \d+:\d\d\./);
     assert.equal(uit.tot, true, 'de tijd is een afteller van de klok');
     assert.match(uit.status, /Je energie is op\.$/);
     assert.deepEqual(fouten, []);

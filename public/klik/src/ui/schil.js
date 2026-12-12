@@ -712,7 +712,7 @@
       if (!el || el.hidden || !tk || !tk.mo) return;
       wijzer.wacht = false;
       wijzer.gedaan = true;
-      OW.naTekenen(() => OW.uitleg.wijzer('mo', el, tk.mo.wijzer));
+      OW.naTekenen(() => OW.uitleg.wijzer('mo', el, tk.mo.wijzer, { klasse: 'wijzer--doel' }));
     });
     kijk('bel', () => [w.S && w.S.log ? w.S.log.length : 0, w.S && w.S.log && w.S.log.length ? w.S.log[w.S.log.length - 1].t : 0, gelezenTot()].join('|'), () => {
       const n = ongelezen();
@@ -733,7 +733,8 @@
 
   function promotie(r) {
     const R = rangen();
-    const nieuw = R && R.RANGEN[r.rang] && R.RANGEN[r.rang].nieuw;
+    const ruw = R && R.RANGEN[r.rang] && R.RANGEN[r.rang].nieuw;
+    const nieuw = OW.rangNieuw ? OW.rangNieuw(ruw) : ruw;      // zonder wat nog dicht is (paginas/start.js)
     OW.meld({ soort: 'winst', titel: `Nieuwe rang: ${r.naam}`, tekst: nieuw ? `Nieuw voor jou: ${nieuw}` : '', ico: 'ster' });
     if ((w.MG && w.MG.bezig) || OW.venster.open) return;
     OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst: nieuw ? `Nieuw voor jou: ${nieuw}.` : '', knop: 'Verder' });

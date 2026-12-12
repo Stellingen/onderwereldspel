@@ -8,6 +8,11 @@
  * gratis spins vallen kauwgomballen met een vermenigvuldiger; heeft een spin winst, dan gaat die keer de som van alle
  * ballen. 3 lolly's in een gratis spin = 5 spins erbij. Bonus kopen: 103× de inzet.
  * Vakcodes: 0-8 snoepje, 9 lolly, 10 + i kauwgombal met waarde bal.waarden[i]. Vak i = kolom × 5 + rij.
+ *
+ * Geen spanningsrand bij bijna-raak (bewuste keuze, eindronde M4-08): bij de rollenslots (Gouden Draak) licht de laatste rol
+ * op als er al twee bonussymbolen staan, zonder extra wachttijd. Hier vallen alle zes kolommen vrijwel tegelijk en tellen
+ * lolly's overal, ook pas na de laatste tumble; een rand zou pas verschijnen als de uitslag al in beeld is en dan alleen
+ * "bijna" zeggen. Dat is opjagen (07 §7: geen "Bijna!"), dus laten we hem weg.
  */
 (function (w) {
   'use strict';

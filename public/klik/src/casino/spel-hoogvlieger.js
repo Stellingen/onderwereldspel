@@ -13,7 +13,8 @@
  * (56 px) staat in de DOM. "Uitstappen" reageert bij pointerdown: in dezelfde handler staat het getal stil en verandert de knop.
  * Tussen twee vluchten draait er niets: 0 animatiebeelden.
  *
- * Toetsen: spatie of Enter = opstijgen en uitstappen, A = automatisch uitstappen instellen, − en + de inzet.
+ * Toetsen: spatie of Enter = opstijgen en uitstappen (bij automatisch spelen: stoppen), A = automatisch, − en + (of pijl
+ * omlaag en omhoog) de inzet.
  */
 (function (w) {
   'use strict';
@@ -78,6 +79,7 @@
     const strook = Array.isArray(vk.knal) ? vk.knal.filter(Number.isSafeInteger).slice(0, 20) : [];
     let gestopt = false;
     let remTimer = 0;
+    let auto = null, autoTimer = 0;        // automatisch spelen: {over, grens}, zoals bij de slots (hooguit 25 rondes)
 
     function limieten() {
       let l = schil.limieten();
@@ -110,13 +112,13 @@
         <p class="hv-balk__bedrag"><span>Inzet</span><b class="getal" data-inzet></b></p>
         <button type="button" class="hv-balk__stap" data-hv="hoger" aria-label="Hogere inzet">+</button>
       </div>
-      <button type="button" class="hv-balk__auto" data-hv="auto" data-rust2 aria-haspopup="dialog"><span>Auto</span><b class="getal" data-auto></b></button>
+      <button type="button" class="hv-balk__auto" data-hv="auto" data-rust2 aria-haspopup="dialog"><span data-autot>Auto</span><b class="getal" data-auto></b></button>
       <button type="button" class="knop knop--hoofd knop--groot hv-balk__hoofd" data-hv="hoofd"><span class="hv-balk__woord" data-woord>Opstijgen</span><span class="hv-balk__geld getal" data-geld></span></button>
     </div>`.html);
     const q = s => schil.veld.querySelector(s);
     const el = {
       hv: q('.hv'), strook: q('[data-strook]'), lucht: q('[data-lucht]'), doek: q('[data-doek]'), teller: q('[data-teller]'), onder: q('[data-onder]'),
-      rust: schil.balk.querySelector('[data-rust]'), auto: schil.balk.querySelector('[data-rust2]'), autoW: schil.balk.querySelector('[data-auto]'),
+      rust: schil.balk.querySelector('[data-rust]'), auto: schil.balk.querySelector('[data-rust2]'), autoW: schil.balk.querySelector('[data-auto]'), autoT: schil.balk.querySelector('[data-autot]'),
       inzet: schil.balk.querySelector('[data-inzet]'), hoofd: schil.balk.querySelector('[data-hv="hoofd"]'), woord: schil.balk.querySelector('[data-woord]'),
       geld: schil.balk.querySelector('[data-geld]'), lager: schil.balk.querySelector('[data-hv="lager"]'), hoger: schil.balk.querySelector('[data-hv="hoger"]')
     };
@@ -376,11 +378,15 @@
       el.autoW.textContent = doel >= 10000 ? (doel / 100).toLocaleString('nl-NL') + '×' : maal(doel);
       const t = treden();
       const vrij = fase === 'rust' || fase === 'klaar';
-      el.rust.hidden = !vrij; el.auto.hidden = !vrij;
+      el.rust.hidden = !vrij || !!auto; el.auto.hidden = !vrij;
+      el.autoT.textContent = auto ? 'Stop' : 'Auto';
+      el.auto.classList.toggle('is-aan', !!auto);
       el.lager.disabled = !vrij || inzet <= t[0];
       el.hoger.disabled = !vrij || inzet >= t[t.length - 1];
       el.hoofd.classList.toggle('is-uitstap', fase === 'vlucht' || fase === 'uit');
-      if (vrij) {
+      if (vrij && auto) {
+        el.woord.textContent = 'Automatisch stoppen'; el.geld.textContent = `nog ${auto.over} ${auto.over === 1 ? 'ronde' : 'rondes'}`; el.hoofd.disabled = false;
+      } else if (vrij) {
         const wacht = Math.max(0, laatsteStart + REM_MS - w.performance.now());
         el.woord.textContent = wacht > 0 ? 'Wacht even' : 'Opstijgen';
         el.geld.textContent = geld(inzet);
@@ -432,7 +438,7 @@
     async function opstijgen() {
       if (fase !== 'rust' && fase !== 'klaar') return;
       if (w.performance.now() - laatsteStart < REM_MS) return;
-      if (inzet > schil.saldo()) { schil.melding('Daar heb je niet genoeg spelgeld voor.', 'fout'); schil.geluid.speel('fout'); return; }
+      if (inzet > schil.saldo()) { stopAuto(); schil.melding('Daar heb je niet genoeg spelgeld voor.', 'fout'); schil.geluid.speel('fout'); return; }
       fase = 'start';
       knal = null; xVast = null; knalT = null; uitT = null; rookSpoor.length = 0; tikIdx = 0; laatsteTik = 0; laatsteTekst = '';
       t0 = 0;
@@ -448,7 +454,7 @@
       laatsteStart = tStuur;
       const r = await schil.ronde({ inzet, keuze: { doel, rtt: rttP90() } });
       const tAntw = w.performance.now();
-      if (!r) { fase = 'rust'; schil.toonSaldo(null); laatsteStart = -1e9; tekenBalk(); stil(); return; }
+      if (!r) { fase = 'rust'; schil.toonSaldo(null); laatsteStart = -1e9; stopAuto(); tekenBalk(); stil(); return; }
       RTT.push(tAntw - tStuur);
       if (r.spel !== 'hoogvlieger') return;
       toon(r, { nieuw: true, tAntw });
@@ -534,6 +540,7 @@
       schil.klaar(r, gewonnen ? `Uitgestapt op ${maal(z.x)}. Je krijgt ${geld(r.uit)}, netto plus ${geld(Math.abs(netto))}. Knal bij ${maal(knal)}.` : `Geknald bij ${maal(knal)}. Je verliest ${geld(r.inzet)}.`);
       brd.rondeKlaar();
       if (!brd.loopt()) { if (hervat) stil(); else brd.start(); }
+      if (!hervat) volgendeAuto(r);
     }
     function toon(r, o) {
       if (!r || r.spel !== 'hoogvlieger') return;
@@ -553,15 +560,26 @@
     // ---------------------------------------------------------------- automatisch uitstappen instellen
     function autoBlad(opener) {
       if (fase !== 'rust' && fase !== 'klaar') return;
+      // stopgrens zoals bij de slots: je saldo min 10, 25 of 50 keer je inzet
+      const S = schil.saldo();
+      const grenzen = [10, 25, 50].map(n => Math.max(0, S - n * inzet)).filter((g, i, a) => a.indexOf(g) === i);
+      let aantal = vk.autoAantal === 10 ? 10 : 25, grens = grenzen[Math.min(1, grenzen.length - 1)];
       const v = OW.venster({
-        titel: 'Automatisch uitstappen', uitleg: 'Je stapt vanzelf uit als de teller dit getal haalt. Met de hand eerder uitstappen kan altijd.',
+        titel: 'Automatisch', uitleg: 'Je stapt vanzelf uit als de teller dit getal haalt. Met de hand eerder uitstappen kan altijd.',
         opener, klasse: 'blad--casino blad--hv',
         inhoud: h`<div class="hv-blad">
           <div class="hv-blad__snel" role="group" aria-label="Snel kiezen">${PRESETS.map(p => h`<button type="button" class="hv-blad__p" data-p="${p}" aria-pressed="${p === doel ? 'true' : 'false'}">${maal(p)}</button>`)}</div>
           <label class="hv-blad__veld"><span>Eigen getal (1,01 tot 1.000)</span><input type="text" inputmode="decimal" autocomplete="off" data-invoer value="${(doel / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2 })}"></label>
           <p class="hv-blad__kans" data-kans></p>
+          <div class="sl-auto">
+            <fieldset><legend>Automatisch spelen: aantal vluchten</legend><div class="schakel" role="radiogroup">
+              ${[10, 25].map(n => h`<button type="button" role="radio" class="schakel__knop" data-aantal="${n}" aria-checked="${n === aantal ? 'true' : 'false'}">${n}</button>`)}</div></fieldset>
+            <fieldset><legend>Stop als je saldo onder dit bedrag komt</legend><div class="schakel schakel--stapel" role="radiogroup">
+              ${grenzen.map(g => h`<button type="button" role="radio" class="schakel__knop" data-grens="${g}" aria-checked="${g === grens ? 'true' : 'false'}">${OW.geld.tekst(g, { soort: 'bezit' })}</button>`)}</div></fieldset>
+            <p class="hv-blad__kans">Hooguit 25 vluchten van ${geld(inzet)}. Het stopt bij een winst vanaf 20 keer je inzet en bij je stopgrens.</p>
+          </div>
         </div>`,
-        knoppen: [{ tekst: 'Klaar', soort: 'hoofd' }]
+        knoppen: [{ tekst: 'Start automatisch', soort: 'hoofd', doe: () => startAuto(aantal, grens) }, { tekst: 'Klaar' }]
       });
       const kans = () => { const k = v.el.querySelector('[data-kans]'); k.textContent = `Kans dat je ${maal(doel)} haalt: ${(97 / (doel / 100)).toLocaleString('nl-NL', { maximumFractionDigits: 2 })}%. Je krijgt dan ${geld(Math.floor(inzet * doel / 100))}.`; };
       const zet = (n) => {
@@ -570,18 +588,56 @@
         for (const b of v.el.querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', +b.getAttribute('data-p') === doel ? 'true' : 'false');
       };
       kans();
-      v.el.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { zet(+b.getAttribute('data-p')); const i = v.el.querySelector('[data-invoer]'); i.value = (doel / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2 }); } });
+      v.el.addEventListener('click', e => {
+        const b = e.target.closest('[data-p]'), a = e.target.closest('[data-aantal]'), g = e.target.closest('[data-grens]');
+        if (b) { zet(+b.getAttribute('data-p')); const i = v.el.querySelector('[data-invoer]'); i.value = (doel / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2 }); }
+        if (a) { aantal = +a.getAttribute('data-aantal'); for (const x of v.el.querySelectorAll('[data-aantal]')) x.setAttribute('aria-checked', x === a ? 'true' : 'false'); }
+        if (g) { grens = +g.getAttribute('data-grens'); for (const x of v.el.querySelectorAll('[data-grens]')) x.setAttribute('aria-checked', x === g ? 'true' : 'false'); }
+      });
       v.el.addEventListener('input', e => {
         if (!e.target.matches('[data-invoer]')) return;
         const n = parseFloat(String(e.target.value).replace(/\./g, '').replace(',', '.'));
         if (Number.isFinite(n) && n >= 1.01 && n <= 1000) zet(n * 100);
       });
     }
+    // ---------------------------------------------------------------- automatisch spelen (zoals de slots)
+    function startAuto(aantal, grens) {
+      if (fase !== 'rust' && fase !== 'klaar') return;
+      aantal = Math.min(C.data.LIMIETEN.automatisch, aantal);
+      vk.autoAantal = aantal; schil.bewaar();
+      auto = { over: aantal, grens };
+      schil.zeg(`Automatisch: ${aantal} vluchten, uitstappen bij ${maal(doel)}.`);
+      volgendeAutoNu();
+    }
+    function volgendeAutoNu() {
+      clearTimeout(autoTimer);
+      if (!auto || gestopt) return;
+      const wacht = laatsteStart + REM_MS - w.performance.now();
+      if (wacht > 0) { autoTimer = setTimeout(volgendeAutoNu, wacht + 30); tekenBalk(); return; }
+      if (schil.saldo() - inzet < auto.grens) return stopAuto('Automatisch gestopt: je stopgrens is bereikt.');
+      auto.over--;
+      opstijgen();
+    }
+    function volgendeAuto(r) {
+      if (!auto) return;
+      if (r.inzet > 0 && r.uit >= 20 * r.inzet) return stopAuto('Automatisch gestopt: winst vanaf 20 keer je inzet.');
+      if (auto.over <= 0) return stopAuto('Automatisch spelen klaar.');
+      if (schil.saldo() - inzet < auto.grens) return stopAuto('Automatisch gestopt: je stopgrens is bereikt.');
+      tekenBalk();
+      autoTimer = setTimeout(volgendeAutoNu, Math.max(900, laatsteStart + REM_MS - w.performance.now() + 30));
+    }
+    function stopAuto(zin) {
+      clearTimeout(autoTimer);
+      if (!auto) return;
+      auto = null;
+      tekenBalk();
+      if (zin) { schil.melding(zin); schil.zeg(zin); }
+    }
 
     // ---------------------------------------------------------------- invoer
     function bedien(wat, k, e) {
-      if (wat === 'hoofd') { if (fase === 'vlucht') uitstappen(e && e.timeStamp); else opstijgen(); }
-      else if (wat === 'auto') autoBlad(k);
+      if (wat === 'hoofd') { if (fase === 'vlucht') uitstappen(e && e.timeStamp); else if (auto) stopAuto('Automatisch spelen gestopt.'); else opstijgen(); }
+      else if (wat === 'auto') { if (auto) stopAuto('Automatisch spelen gestopt.'); else autoBlad(k); }
       else if (wat === 'lager' || wat === 'hoger') {
         if (fase !== 'rust' && fase !== 'klaar') return;
         const t = treden(), i = t.indexOf(inzet) + (wat === 'hoger' ? 1 : -1);
@@ -612,12 +668,12 @@
       if ((e.code === 'Space' || e.code === 'Enter') && !(t.closest && t.closest('button:not([data-hv="hoofd"])'))) {
         if (e.repeat) { e.preventDefault(); return true; }
         e.preventDefault();
-        if (fase === 'vlucht') uitstappen(e.timeStamp); else opstijgen();
+        bedien('hoofd', el.hoofd, e);
         return true;
       }
-      if (e.code === 'KeyA' && (fase === 'rust' || fase === 'klaar')) { e.preventDefault(); autoBlad(el.auto); return true; }
-      if ((e.code === 'Minus' || e.code === 'NumpadSubtract') && !e.ctrlKey) { e.preventDefault(); bedien('lager'); return true; }
-      if ((e.code === 'Equal' || e.code === 'NumpadAdd') && !e.ctrlKey) { e.preventDefault(); bedien('hoger'); return true; }
+      if (e.code === 'KeyA' && (fase === 'rust' || fase === 'klaar')) { e.preventDefault(); bedien('auto', el.auto); return true; }
+      if ((e.code === 'Minus' || e.code === 'NumpadSubtract' || e.code === 'ArrowDown') && !e.ctrlKey) { e.preventDefault(); bedien('lager'); return true; }
+      if ((e.code === 'Equal' || e.code === 'NumpadAdd' || e.code === 'ArrowUp') && !e.ctrlKey) { e.preventDefault(); bedien('hoger'); return true; }
       return false;
     }
     schil.balk.addEventListener('pointerdown', opDown);
@@ -664,12 +720,13 @@
       limieten() { if (fase === 'rust' || fase === 'klaar') { zetInzet(inzet); tekenBalk(); } },
       stop() {
         gestopt = true;
+        auto = null; clearTimeout(autoTimer);
         brd.weg(); clearTimeout(remTimer); clearTimeout(maatT);
         w.removeEventListener('pointerup', opUp); w.removeEventListener('pointercancel', opUp); w.removeEventListener('resize', opResize);
         document.removeEventListener('visibilitychange', zicht);
       },
       _: { fase: () => fase, ronde: () => ronde, x: () => xNu(w.performance.now()), t0: () => t0, doel: () => doel, zetDoel: n => { doel = n; vk.doel = n; tekenBalk(); },
-        opstijgen, uitstappen, bord: brd, loopt: () => brd.loopt(), rtt: rttP90 }
+        opstijgen, uitstappen, bord: brd, loopt: () => brd.loopt(), rtt: rttP90, auto: () => auto, startAuto }
     };
   }
 })(globalThis);

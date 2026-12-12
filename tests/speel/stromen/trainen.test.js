@@ -1,7 +1,8 @@
 'use strict';
 // Stroom Trainen met oefenen (M2-MG groep 5 aangehaakt, 01 §4.3): Jij › Trainen, van de knop Oefenen tot de uitslag, met de
 // echte server (eigen server op poort 5253 met nep-klok) en de bots perfect en niets:
-//   - perfect (score ≥ 50): het level is meteen klaar; niets: een derde van de tijd eraf; Overslaan: de training loopt door;
+//   - perfect (score ≥ 50): een derde van de resterende tijd eraf; niets: 10% eraf; Overslaan: de training loopt door
+//     (besluit groepseigenaar 12 dec: oefenen neemt de wachttijd nooit in één keer weg);
 //   - één keer oefenen per level (de knop staat daarna uit met de reden);
 //   - verversen midden in het oefenen: de pagina rondt het af en zegt dat de training gewoon doorloopt.
 const test = require('node:test');
@@ -26,36 +27,44 @@ const klaarOp = async id => new Date((await o.db.q('SELECT klaar_op FROM trainin
 test.before(async () => { o = await S.omgeving(POORT, 'sttrain'); });
 test.after(async () => { if (o) await o.weg(); });
 
-test('trainen: oefenen perfect maakt het level klaar, niets een derde eraf, overslaan niets, verversen netjes', async () => {
+test('trainen: oefenen perfect een derde eraf, niets 10% eraf, overslaan niets, verversen netjes', async () => {
   const sp = await S.speler(o, { voor: 'Train', xp: RANG.RANGEN[2].xp });
   const nu = await S.serverNu(o.URL);
   await opdracht.voer(o.db, { accountId: sp.id, sleutel: null, route: 'test/stroom-trainen', nu }, c => c.boek('zwart', 500000000, 'start'));
   const { context, page, fouten } = await S.open(o, sp.staat, '/game/jij/trainen');
   try {
-    // 1. perfect: level meteen klaar
+    // 1. perfect: een derde van de resterende tijd eraf, het level loopt door; daarna staat Oefenen uit voor dit level
     await bestel(page, 'kracht');
-    assert.match(await tekst(page, '.tr-plek__oefen'), /Score 50 of meer: het niveau is meteen gehaald\./);
+    assert.match(await tekst(page, '.tr-plek__oefen'), /Score 50 of meer: een derde van de resterende tijd eraf\./);
+    const voor1 = await klaarOp(sp.id);
     await page.click('[data-actie="trainen-oefen"]');
     await S.wachtUitleg(page);
     await S.verschuif(o.URL, 30 * 1000);
-    assert.match(await S.speel(page, 'oefen', 'perfect'), /Gemiddeld .*Niveau gehaald\./);
-    await S.H.tot(page, () => [...document.querySelectorAll('.melding')].some(m => /Training klaar: Kracht/.test(m.textContent)), null, 15000);
-    assert.equal(await kracht(sp.id), 1);
+    const t1 = await S.serverNu(o.URL);
+    assert.match(await S.speel(page, 'oefen', 'perfect'), /Gemiddeld .*Een derde van de resterende tijd eraf\./);
+    await S.H.tot(page, () => [...document.querySelectorAll('.melding')].some(m => /Geoefend: je training eindigt nu om/.test(m.textContent)), null, 15000);
+    const na1 = await klaarOp(sp.id);
+    assert.ok(na1 < voor1 && (voor1 - na1) / (voor1 - t1) > 0.27 && (voor1 - na1) / (voor1 - t1) <= 0.334, `een derde eraf: ${voor1 - na1} ms van ${voor1 - t1}`);
+    await page.waitForSelector('[data-actie="trainen-oefen"][aria-disabled="true"]');
+    assert.match(await tekst(page, '.tr-plek__oefen'), /Voor dit niveau heb je al geoefend\./);
+    assert.equal(await kracht(sp.id), 0);
+    await S.verschuif(o.URL, na1 - await S.serverNu(o.URL) + 2000);
+    await S.naar(page, o.URL + '/game/jij/trainen');
 
-    // 2. niets: een derde van de resterende tijd eraf; daarna staat Oefenen uit voor dit level
+    // 2. niets: 10% van de resterende tijd eraf
     await bestel(page, 'kracht');
+    assert.equal(await kracht(sp.id), 1);
     const voor = await klaarOp(sp.id);
     await page.click('[data-actie="trainen-oefen"]');
     await S.wachtUitleg(page);
     await S.verschuif(o.URL, 30 * 1000);
     const t0 = await S.serverNu(o.URL);
-    assert.match(await S.speel(page, 'oefen', 'niets'), /Een derde van de tijd eraf\./);
+    assert.match(await S.speel(page, 'oefen', 'niets'), /10% van de resterende tijd eraf\./);
     await S.H.tot(page, () => [...document.querySelectorAll('.melding')].some(m => /Geoefend: je training eindigt nu om/.test(m.textContent)), null, 15000);
     const na = await klaarOp(sp.id);
-    // een derde van wat er bij het einde nog restte (het einde valt iets na t0, de speeltijd liep op de server mee)
-    assert.ok(na < voor && (voor - na) / (voor - t0) > 0.27 && (voor - na) / (voor - t0) <= 0.334, `een derde eraf: ${voor - na} ms van ${voor - t0}`);
+    // 10% van wat er bij het einde nog restte (het einde valt iets na t0, de speeltijd liep op de server mee)
+    assert.ok(na < voor && (voor - na) / (voor - t0) > 0.08 && (voor - na) / (voor - t0) <= 0.101, `10% eraf: ${voor - na} ms van ${voor - t0}`);
     await page.waitForSelector('[data-actie="trainen-oefen"][aria-disabled="true"]');
-    assert.match(await tekst(page, '.tr-plek__oefen'), /Voor dit niveau heb je al geoefend\./);
     assert.equal(await kracht(sp.id), 1);
 
     // 3. de volgende: Overslaan in de uitleg verandert niets

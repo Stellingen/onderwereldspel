@@ -2,6 +2,7 @@
    Telefoon: bank boven (portret, kaarten, totaal), laken in een boog, jouw hand(en) met totaal en fiche, jij op de rand;
    daaronder Dubbel · Splits · Opgeven (52 px) en in de balk Kaart en Pas (64 px). Bijzetten klappen uit over de rand. */
 @layer spellen{
+/* beeld: tafel en fiches zijn beeld (zie spel-kaarten.css) */
 .bj .kbank{position:relative}
 .bj .kbank .ktotaal{position:absolute;inset:auto -52px 50% auto;translate:0 50%}
 .bj .khand--bank{margin-block-start:6px}
@@ -10,7 +11,7 @@
 .bj__hand{position:relative;display:grid;justify-items:center;gap:8px;padding:6px 6px 0;border-radius:14px}
 .bj__hand .ktotaal{order:-1}
 .bj__hand.is-actief{background:rgb(233 185 73 / .1);box-shadow:inset 0 0 0 2px rgb(233 185 73 / .55)}
-.bj__label{position:absolute;z-index:2;inset:52px auto auto 50%;translate:-50% 0;padding:3px 10px;border-radius:var(--r-rond);font-size:var(--t-xs);
+.bj__label{position:absolute;z-index:var(--stapel-boven);inset:52px auto auto 50%;translate:-50% 0;padding:3px 10px;border-radius:var(--r-rond);font-size:var(--t-xs);
   font-weight:var(--g-kop);letter-spacing:.04em;text-transform:uppercase;color:#F4EFE3;background:rgb(10 6 8 / .86);box-shadow:0 0 0 1px rgb(255 255 255 / .2);white-space:nowrap}
 .bj__label.is-win{color:#2A1A06;background:#F6D27A;box-shadow:2px 3px 0 rgb(0 0 0 / .35)}
 .bj__fiche{min-block-size:40px}
@@ -18,7 +19,7 @@
 .bj .kuit{inset-block-start:39%}
 
 /* bijzetten: paneel over de onderrand van de tafel */
-.bj__bij{position:absolute;z-index:4;inset:auto 12px 128px;display:grid;gap:10px;padding:12px;border-radius:var(--r-l);background:#1C0E14;
+.bj__bij{position:absolute;z-index:var(--stapel-balk);inset:auto 12px 128px;display:grid;gap:10px;padding:12px;border-radius:var(--r-l);background:#1C0E14;
   box-shadow:0 0 0 1px rgb(233 185 73 / .45),5px 7px 0 rgb(0 0 0 / .4)}
 .bj__bijrij{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bj__bijnaam{display:grid;font-weight:var(--g-kop);color:#F4EFE3;font-size:var(--t-s);line-height:1.2}
@@ -29,8 +30,6 @@
 .bj__voor{display:grid}
 .bj[data-fase="keuze"] .bj__voor,.bj:not([data-fase="keuze"]) .bj__keuzes{display:none}
 .bj[data-fase="delen"] .bj__voor,.bj[data-fase="bank"] .bj__voor{visibility:hidden}
-.bj__bijknop{flex-direction:row;gap:10px}
-.bj__bijknop small{font-size:var(--t-xs)}
 
 @media (width >= 1024px){
   .bj .khand{min-block-size:100px}

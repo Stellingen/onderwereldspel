@@ -91,6 +91,7 @@ Factor `L` = ×1 / ×0,8 / ×0,65 waar "×L" staat. Bron: 01 §4.1 en §5, C.
 | Ziekenhuis | 20 min | 16 min | 13 min | ×L |
 | Hitte −1 | 120 s | 96 s | 78 s | ×L |
 | Training per niveau | 10 tot 70 min | 8 tot 56 min | 6,5 tot 45 min | ×L |
+| Oefenen bij een training (1× per niveau) | score ≥ 0,5: een derde van de resterende tijd eraf; lager: 10%; overslaan: niets | idem | idem | nooit het hele niveau in één keer (besluit groepseigenaar 12 dec; `server/routes/training.js` `OEFEN`) |
 | Trainingsplekken / wachtrij | 1 / 0 | 2 / 1 | 3 / 2 | |
 | Baantjes tegelijk | 1 | 1 | 2 | 1, 2, 4 of 8 uur |
 | Reizen tussen stadsdelen (OV / eigen auto) | 5 / 3 min | 4 / 2:24 | 3:15 / 1:57 | ×L |

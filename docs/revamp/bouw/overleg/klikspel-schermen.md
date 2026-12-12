@@ -115,3 +115,32 @@ Afspraken waar anderen op kunnen bouwen:
   volgens 01 §6.1 krijgt straat op rang 0 en 1 nooit cel (weggestuurd of 30% boete; pas daarna korte cel). Voorstel:
   `'mislukt: weggestuurd of boete, later korte cel'`. De hitte die op rang 0 tot 5 sterren oploopt komt uit `K.hitte`
   (`gedeeld/regels/kans.js`, balans): daar hoort een rem voor rang 0 en 1 als die zonder cel blijven.
+
+## 12 dec, eerste uur (schil, meldingen, Start, Klussen, Wie ben jij): plan en afspraken
+Plan: het eerste uur van een nieuwe speler vlekkeloos maken in `ui/` (schil, meldingen, uitleg, teller), `paginas/{start,straat-klussen,wie-ben-jij}.js`
+met hun css en teksten, en de speltest `tests/speel/stromen/eerste-uur.test.js` (beelden `beeld/eerste-uur2-*.png`).
+Afspraken waar anderen op bouwen:
+- **Meldingen** (`OW.meld`): de kaart laat tikken door (`pointer-events: none`), alleen de sluitknop en de actieknop vangen ze.
+  Hooguit twee in beeld: een nieuwe duwt de oudste weg; zelfde `titel` of `groep` vervangt de vorige. 4 s (fout 6 s, met actie
+  of `naar` 8 s); een tik ergens anders haalt ze weg, vegen vanaf een knop ook. Nieuw: `toon: false` = alleen postvak en
+  voorlezen, voor iets dat al groot in beeld staat (de klusuitslag doet dat nu). Een melding met actie blijft dus niet meer
+  staan tot je sluit: zet wat belangrijk is ook op de pagina (het postvak heeft alles).
+- **Wijzers** (`OW.uitleg.wijzer`): weg en als gezien bewaard bij een tik elders of een andere pagina (`OW.uitleg.sluitWijzers()`).
+  De wijzer naar de doelstrook zet de schil zelf, de eerste keer dat het doel verandert (na de eerste klus), als er geen blad
+  of spel open is. "Wie ben jij?" roept hem niet meer aan.
+- **Doelstrook**: verborgen op "Wie ben jij?" zolang je geen personage hebt; `title` met de hele tekst; op de computer tot
+  1600 px alleen de opdracht (zonder toelichting).
+- **Kop**: de geldteller wacht tijdens een minigame en telt op zodra het spel dicht is; in een casinospel (`html.in-casinospel`)
+  springt hij meteen, zonder animatiebeelden.
+- **Eerste klus**: `OW.klussen.kies(id, {meteen: true})` opent Klussen en start meteen het spel (zonder blad). Start toont
+  voor een nieuwe speler "Speel je eerste klus" (Mo's klus, bedelen) en laadt de bundel `mg` alvast (`OW.klussen.laadMg()`,
+  geeft een belofte); "Wie ben jij?" ook. `OW.klussen.eersteKlus(i)`.
+- Klussen wacht zelf de 2 s rust tussen twee klussen af (geen 429 meer); de groepskop belooft geen cel waar geen cel is
+  (`teksten.klussen.groepGevolg`); "Hierna: Huurmoord" staat pas vanaf drie rangen ervoor.
+- Start bij energie op of alles op wacht: "Intussen kun je" (bijkomen, je achtergrond kiezen als die er nog niet is, kleding passen).
+Af (12 dec, eerste uur): speltest eerste uur 2 van 2 groen op een eigen server (eerste klus met spel 10,3 s na "Wie ben jij?",
+spel in beeld na 1,3 s, kop telt op met geluid, rang 1 na 8,8 min speltijd, 0 haperingen; beelden `beeld/eerste-uur2-*.png`).
+Uit de afwerklijst: HUD-doel 1280 tot 1439 past (zie boven). Start belooft de Pixelstad niet meer zolang hij dicht is
+(rangkaart, moment van een nieuwe rang, stadkaart). Nodig van anderen: `gedeeld/regels/rangen.js` rang 1 "proefrit Pixelstad"
+(tot 25 dec niet waar; Start filtert het nu weg); `paginas/jij-trainen.js`: bij rang 0 staat Bijkomen onder de dichte training,
+graag Bijkomen eerst of een anker; minigame-uitslag toont "+€ 35,92" en het klusblad "€ 36" (mg: hele euro's).

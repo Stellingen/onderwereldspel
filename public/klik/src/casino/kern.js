@@ -60,6 +60,11 @@
     baccarat: ['Zet in op de speler, de bank of gelijkspel.', ['Kies een vak en zet in.', 'Beide kanten krijgen twee of drie kaarten.', 'Wie het dichtst bij 9 komt, wint.']],
     rad: ['Eén gratis draai per dag, zonder inzet.', ['Druk op Draai.', 'Het rad stopt op een vak.', 'Je krijgt wat er op het vak staat.']]
   };
+  // toetsen op de computer, voor elk spel dezelfde opbouw: spatie is de hoofdknop, + en − de inzet, Esc naar de uitslag
+  const HOOFD = { suikerbaron: 'draaien', visdief: 'draaien', draak: 'draaien', hoogvlieger: 'opstijgen en uitstappen', mijnenveld: 'beginnen en uitbetalen',
+    kraslot: 'een lot kopen en alles openkrassen', blackjack: 'delen', roulette: 'draaien', holdem: 'delen', videopoker: 'delen en ruilen', baccarat: 'delen', rad: 'draaien' };
+  const FICHES = new Set(['roulette', 'baccarat']);
+  const toetsZin = id => `Spatie: ${HOOFD[id]}.` + (id === 'rad' ? '' : FICHES.has(id) ? ' Cijfers: een fiche kiezen. Esc: meteen naar de uitslag.' : ' + en −: je inzet. Esc: meteen naar de uitslag.');
   const SCHOMMEL = ['je kiest het zelf: veilige inzetten schommelen weinig, één getal veel', 'laag: vaak iets terug, zelden veel', 'middel: soms een tijd niets, soms een flinke winst', 'hoog: vaak niets, af en toe heel veel'];
 
   // ---------------------------------------------------------------- spellen
@@ -179,6 +184,8 @@
         ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde</dd></div>` : ''}
         <div><dt>Onderbroken ronde</dt><dd>De uitslag staat al vast op de server voordat je hem ziet. Valt je verbinding weg of ververs je de pagina, dan zie je dezelfde uitslag zodra je terug bent.</dd></div>
       </dl>`}
+      <h3 class="uitleg__kop">Toetsen</h3>
+      <p class="uitleg__toets">${toetsZin(id)}</p>
       <p class="uitleg__vast">Elk spel heeft een vaste uitbetaling (RTP), voor iedereen gelijk, ook voor leden. Over veel rondes verlies je altijd een klein deel. Merk je dat spelen je meer kost dan plezier oplevert, ook met nepgeld? Neem pauze of zet het casino uit. Wil je praten over gokken, ook over spellen zonder echt geld? Kijk op openovergokken.nl.</p>
       <p class="uitleg__regel">${REGEL}</p>
     </div>`;
@@ -518,7 +525,7 @@
   }
 
   C.schil = {
-    spellen, open, sluit, uitleg, saldo, UITLEG, REGEL, feestLog, meerExtra,
+    spellen, open, sluit, uitleg, saldo, UITLEG, REGEL, HOOFD, feestLog, meerExtra,
     huidig: () => huidig,
     // na elke ronde van de vakken (lobby.js haakt in OW.ververs): de pagina verlaten = het spel sluiten
     ververs() { if (huidig && (!OW.router.huidig || OW.router.huidig.pad !== huidig.pad || !huidig.el.isConnected)) sluit(); }

@@ -98,6 +98,7 @@ async function naarAutos(page) {
 async function kies(page, aanpak) {
   await page.click(`.aanpak__optie[data-arg="${aanpak}"]`);
   assert.equal(await page.getAttribute(`.aanpak__optie[data-arg="${aanpak}"]`, 'aria-checked'), 'true');
+  assert.match(await page.textContent('#aanpak-uitleg'), /^\S+\. .+(Timing|Snel reageren|Goed kijken): .+\.$/s);
 }
 // het spel openen en starten (uitleg → Enter → 3-2-1 → spelen); daarna de klok van de server voorbij de minDuur
 async function startSpel(page, knop = '[data-actie="auto-speel"]') {
@@ -107,8 +108,10 @@ async function startSpel(page, knop = '[data-actie="auto-speel"]') {
       reden: (document.querySelector('#auto-reden') || {}).textContent, meld: [...document.querySelectorAll('[role=status], .melding, .toast')].map(m => m.textContent).join(' | ').slice(0, 300) }));
     throw new Error(e.message + ' ' + JSON.stringify(x));
   });
+  // tijdens het spel staat de klok van de pagina stil en loopt alleen met runFor: elk beeld 16 ms, geen sprongen (dan blijft
+  // de correctie van het raamwerk, de mediane beeldtijd, gelijk) en een druk valt precies op het geplande tijdstip
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
   await page.keyboard.press('Enter');
-  // elk beeld 16 ms (runFor, geen sprongen): dan blijft de correctie van het raamwerk (mediane beeldtijd) gelijk
   await page.clock.runFor(3000 + 32);
   assert.equal(await page.evaluate(() => MG.huidig.fase), 'spelen');
   await verschuif(page, 40 * 1000);
@@ -139,8 +142,7 @@ async function speelPerfect(page, aanpak, totRonde = Infinity) {
     if (p.klaar) break;
     if (p.ronde >= totRonde) return;
     const metKeus = V.soort === 'keuze' || V.plekken;
-    // de druk landt een beeld na het doel van runFor; mik daarom 16 ms vroeger
-    const rest = p.ts - 16 - await page.evaluate(() => performance.now());
+    const rest = p.ts - await page.evaluate(() => performance.now());
     if (rest > 0) await page.clock.runFor(rest);
     await page.keyboard.press(metKeus ? 'Digit' + (p.keus + 1) : 'Space');
     await page.clock.runFor(16);
@@ -155,7 +157,11 @@ async function sluitEind(page) {
     if (f !== 'spelen') break;
     await page.clock.runFor(50);
   }
-  await H.tot(page, () => { const k = document.querySelector('.mg-klaar'); return k && !k.disabled; }, null, 30000);
+  for (let i = 0; i < 600 && !await page.evaluate(() => { const k = document.querySelector('.mg-klaar'); return !!(k && !k.disabled); }); i++) {
+    await page.clock.runFor(50);
+    await slaap(20);
+  }
+  await page.clock.resume();
   const tekst = await page.evaluate(() => ({ score: document.querySelector('.mg-eind__getal').firstChild.textContent,
     zin: document.querySelector('.mg-eind p').textContent }));
   await page.keyboard.press('Enter');
@@ -180,7 +186,10 @@ async function beeld(page, naam) {
   fs.mkdirSync(BEELD, { recursive: true });
   await page.screenshot({ path: path.join(BEELD, `carjack-${naam}.png`), fullPage: true });
 }
-async function volgendePoging(page) {
+async function volgendePoging(page, id) {
+  // opgepakt worden is toeval: de test haalt je uit de cel (in de database) en zegt dat in de uitvoer
+  const [[j]] = await db.query('SELECT cel_tot FROM justitie WHERE account_id = ?', [id]);
+  if (j && j.cel_tot) { console.log('# opgepakt: de test zet de speler weer vrij'); await db.query('UPDATE justitie SET cel_tot = NULL, cel_sinds = NULL WHERE account_id = ?', [id]); }
   await verschuif(page, 6 * 60 * 1000);                  // de wachttijd van 5 minuten voorbij
   await naarAutos(page);
 }
@@ -192,7 +201,8 @@ test('perfect en niets, per aanpak: de server rekent na, de score telt in de kan
     // de zes aanpakken met wat het is en wat het vraagt
     const opties = await page.evaluate(() => [...document.querySelectorAll('.aanpak__optie')].map(b => ({ id: b.dataset.arg, tekst: b.innerText.replace(/\s+/g, ' ') })));
     assert.deepEqual(opties.map(o => o.id), ['tank', 'bezorger', 'licht', 'garage', 'tik', 'oprit']);
-    for (const o of opties) assert.match(o.tekst, /^\S.+\. (Timing|Snel reageren|Goed kijken): .+$/, o.tekst);
+    for (const o of opties) assert.match(o.tekst, /^\S+ (Timing|Snel reageren|Goed kijken)$/, o.tekst);
+    assert.match(await page.textContent('#aanpak-uitleg'), /^Pomp\. .+\.\s*Snel reageren: .+\.$/);
     await geenZijscroll(page);
     await beeld(page, 'keuze');
     // pijltjes binnen de groep
@@ -231,9 +241,8 @@ test('perfect en niets, per aanpak: de server rekent na, de score telt in de kan
         assert.match(eind.zin, /Gelukt: de .+ staat in je garage\./);
         if (autos === 1) await beeld(page, 'uitslag');
       } else assert.match(kaart.kop, /^(Mislukt|Gepakt!)$/);
-      if (kaart.kop === 'Gepakt!') break;                  // in de cel: verder kan niet
       await geenZijscroll(page);
-      await volgendePoging(page);
+      await volgendePoging(page, sp.id);
     }
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -249,6 +258,7 @@ test('verversen midden in het spel: Speel verder (zelfde ticket en zaad) of Laat
     const voor = await laatstePoging(sp.id);
     assert.equal(voor.status, 'open');
     await page.reload({ waitUntil: 'load' });
+    await page.clock.resume();                          // het spel had de klok stilgezet
     await H.tot(page, () => window.OW && OW.gestart === true, null, 60000);
     await page.clock.runFor(200);
     await H.tot(page, () => !!document.querySelector('.auto-open'), null, 30000);
@@ -264,10 +274,11 @@ test('verversen midden in het spel: Speel verder (zelfde ticket en zaad) of Laat
     assert.deepEqual([na.id, na.telt], [voor.id, 'gespeeld']);
     assert.ok(na.s >= 0.9, String(na.s));
     // nog eens, nu Laat maar
-    await volgendePoging(page);
+    await volgendePoging(page, sp.id);
     await kies(page, 'tik');
     await startSpel(page);
     await page.reload({ waitUntil: 'load' });
+    await page.clock.resume();                          // het spel had de klok stilgezet
     await H.tot(page, () => window.OW && OW.gestart === true, null, 60000);
     await page.clock.runFor(200);
     await H.tot(page, () => !!document.querySelector('.auto-open'), null, 30000);
@@ -277,7 +288,7 @@ test('verversen midden in het spel: Speel verder (zelfde ticket en zaad) of Laat
     assert.deepEqual([laat.telt, laat.overslaan, laat.kans], ['overgeslagen', true, Math.round((laat.kansVoor - 0.06) * 1000) / 1000]);
     assert.match((await uitslagKaart(page)).regels.pop(), /^Zonder spel\. Je kans was \d+%\.$/);
     // weglopen: midden in het spel de pagina dicht, 16 minuten later terug
-    await volgendePoging(page);
+    await volgendePoging(page, sp.id);
     await kies(page, 'oprit');
     await startSpel(page);
     const weg = await laatstePoging(sp.id);
@@ -301,10 +312,12 @@ test('Overslaan in het spel en Snel zonder spel geven de overslaan-uitkomst', as
     await page.click('[data-actie="auto-speel"]');
     await H.tot(page, () => window.MG && MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg', null, 60000);
     await page.evaluate(() => [...document.querySelectorAll('.mg-paneel button')].find(b => b.textContent === 'Overslaan').click());
-    await H.tot(page, () => !window.MG.bezig && !!document.querySelector('.auto-uitslag'), null, 30000);
+    await H.tot(page, () => !window.MG.bezig && !!document.querySelector('.auto-uitslag'), null, 30000).catch(async e => {
+      throw new Error(e.message + ' ' + JSON.stringify(await page.evaluate(() => ({ bezig: window.MG && MG.bezig, html: (document.querySelector('#auto-p-stelen') || {}).innerText }))));
+    });
     let p = await laatstePoging(sp.id);
     assert.deepEqual([p.telt, p.overslaan, p.aanpak], ['overgeslagen', true, 'tank']);
-    await volgendePoging(page);
+    await volgendePoging(page, sp.id);
     await page.click('[data-actie="auto-stelen"]');
     await H.tot(page, () => !!document.querySelector('.auto-uitslag'), null, 30000);
     p = await laatstePoging(sp.id);

@@ -530,7 +530,7 @@
       if (feest) kop = `Je wint ${bedrag(r.uit)}`;
       else if (r.uit === r.inzet && r.uit > 0) kop = 'Inzet terug';
       else if (r.uit > 0) kop = `${bedrag(r.uit)} terug`;
-      else kop = z.koop ? 'De bonus leverde niets op' : 'Geen winst';
+      else kop = z.koop ? 'De bonus leverde niets op' : 'Niets terug';
       api.info(kop);
       const trede = feest ? TREDEN.find(t => x >= t[0]) : null;
       if (o.nieuw) {

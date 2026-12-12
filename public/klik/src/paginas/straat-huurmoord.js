@@ -7,9 +7,8 @@
  * POST /wraak {keuze: 'reageren' | 'weigeren'}.
  * De browser stuurt nooit een speler, account of naam als doelwit mee: alleen het id van een contract uit de lijst.
  * Toeslaan speelt altijd het spel `opdracht` (c.uitvoeren van de server, M2-MG groep 5); een contract gaat open als dat spel
- * er is. Overslaan of Stoppen in het spel gaat naar POST /api/huurmoord/stop {ticket, keuze} (vaste uitkomst); zolang die
- * route er niet is, stuurt de pagina na de kortste speeltijd een einde zonder treffers (niets gespeeld). Staat de opdracht
- * na verversen op 'bezig', dan is er een knop Uitslag ophalen die hetzelfde doet.
+ * er is. Overslaan of Stoppen in het spel gaat naar POST /api/huurmoord/stop {ticket, keuze} (vaste uitkomst van de server).
+ * Staat de opdracht na verversen op 'bezig', dan is er een knop Uitslag ophalen die hetzelfde doet (keuze opgeven).
  * Sfeerbeeld en lidtabel uit OW.straatWerk (paginas/straat-werk.js). Teksten: teksten/huurmoord.js.
  */
 (function (w) {
@@ -274,7 +273,7 @@
           ticket: start.ticket, s: u.s, duur_ms: u.duur_ms, treffers: u.treffers, missers: u.missers, fouten: u.fouten,
           precies: u.precies, invoer: u.voorServer ? u.voorServer.invoer : null
         }),
-        stop: keuze => stopOpdracht(start.ticket, keuze, start),
+        stop: keuze => stopOpdracht(start.ticket, keuze),
         tekst: a => {
           if (!a || !a.uitslag) return a && a.fout ? a.fout : t.foutAlgemeen;
           const x = a.uitslag;
@@ -297,27 +296,9 @@
     haal();
   }
 
-  /*
-   * Overslaan of stoppen na de start: POST /api/huurmoord/stop {ticket, keuze} (vaste uitkomst van de server). Bestaat die
-   * route (nog) niet, dan een einde zonder treffers zodra de kortste speeltijd voorbij is: niets gespeeld, nooit een ticket
-   * dat open blijft hangen.
-   */
-  async function stopOpdracht(ticket, keuze, start) {
-    try {
-      return await OW.api.post('/api/huurmoord/stop', { ticket, keuze });
-    } catch (e) {
-      if (!e || (e.status !== 404 && e.status !== 405)) throw e;
-    }
-    const tot = start && start.nu && start.minDuurMs ? start.nu + start.minDuurMs : 0;
-    const wacht = Math.max(0, tot - OW.nu()) + 300;
-    if (wacht > 0) await new Promise(r => setTimeout(r, wacht));
-    let n = start && start.rondes;
-    if (!n) {
-      // na verversen: het aantal rondes uit de tabel (hangt alleen af van de rang van het contract)
-      const T = OW.mg && OW.mg.tabel, od = st.d && st.d.opdracht, c = od ? contract(od.contract) : null;
-      try { n = T && c ? T.stand('opdracht', { rangKlus: c.rang }).rondes : 5; } catch (e) { n = 5; }
-    }
-    return OW.api.post('/api/huurmoord/einde', { ticket, s: 0, duur_ms: Math.max(0, (start && start.minDuurMs) || 0), treffers: 0, missers: n, fouten: 0, precies: 0, invoer: null });
+  // Overslaan of stoppen na de start: POST /api/huurmoord/stop {ticket, keuze}; de server rondt meteen af (vaste uitkomst).
+  function stopOpdracht(ticket, keuze) {
+    return OW.api.post('/api/huurmoord/stop', { ticket, keuze });
   }
   // na verversen: de opdracht staat op 'bezig' en er draait geen spel
   async function afronden() {
@@ -326,7 +307,7 @@
     st.spelBezig = true;
     OW.na(false);
     let a = null;
-    try { await laadMg(); a = await OW.mgTicket.vang(() => stopOpdracht(o.ticket, 'opgeven', null)); } finally { st.spelBezig = false; }
+    try { await laadMg(); a = await OW.mgTicket.vang(() => stopOpdracht(o.ticket, 'opgeven')); } finally { st.spelBezig = false; }
     if (a && a.uitslag) { st.uitslag = Object.assign({ gestopt: true }, a); st.n++; if (a.contracten) st.d = a; }
     else if (a && a.fout) fout(a);
     haal();

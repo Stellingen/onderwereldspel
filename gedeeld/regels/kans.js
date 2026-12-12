@@ -13,6 +13,7 @@
  *            STAP_MAX = 0 (M2-25, besluit groepseigenaar 12 dec: zonder bonussen 1,00 × W, met alles goed gekozen 1,10).
  *   opgepakt = soortkans × (1,3 − 0,6×s)      overslaan: s telt als 0,3  (alleen bij mislukken)
  *   hitte    = hitteKlus × (1,5 − s) (s ≥ 0,9: × 0,5)  overslaan × 1,2; mislukt × 3; kleding.heat hooguit −15%
+ *            Op rang 0 en 1 is er geen cel (01 §6.1): de hitte komt daar niet boven HITTE_ZONDER_CEL (net onder ★).
  *   xp       = xpKlus × (0,9 + 0,2×s); mislukt × 0,25; overslaan × 0,9; Uitgerust × 1,5; kleding.xp hooguit +10%
  *
  * Zachte start: de eerste 5 klussen hebben minstens 90% kans; tot en met klus 10 geen boete en geen cel.
@@ -56,6 +57,7 @@
     PAK_BASIS: 1.3, PAK_S: 0.6, OVERSLAAN_PAK_S: 0.3,
     HITTE_BASIS: 1.5, HITTE_PERFECT_S: 0.9, HITTE_PERFECT: 0.5, OVERSLAAN_HITTE: 1.2, HITTE_MISLUKT: 3,
     KLEDING_HEAT_MAX: 0.15,
+    HITTE_ZONDER_CEL: 19,     // rang 0 en 1 (misdaden F.STRAAT_BOETE_TOT_RANG): hitte hooguit 19, dus nooit een ster
     XP_BASIS: 0.9, XP_S: 0.2, XP_MISLUKT: 0.25, OVERSLAAN_XP: 0.9, UITGERUST: 1.5, KLEDING_XP_MAX: 0.10,
     BEGIN_KANS: 90, BEGIN_KANS_TOT: 5, BEGIN_ZACHT_TOT: 10
   });
@@ -173,13 +175,18 @@
     return { bedrag: k.boete, kans: k.boeteKans };
   }
 
-  // Hitte erbij. o = { klus, s, overslaan, gelukt, kledingHeat (0..0,15) }
+  // Hitte erbij. o = { klus, s, overslaan, gelukt, kledingHeat (0..0,15), rang?, hitte? (de hitte van nu) }
+  // Op rang 0 en 1 (geen cel, 01 §6.1) nooit boven HITTE_ZONDER_CEL: zonder rang telt het plafond niet.
   function hitte(o) {
     var k = klusVan(o);
     var s = score(o.s);
     var f = o.overslaan ? G.OVERSLAAN_HITTE : (s >= G.HITTE_PERFECT_S ? G.HITTE_PERFECT : G.HITTE_BASIS - s);
     var h = k.hitte[0] * f * (o.gelukt === false ? G.HITTE_MISLUKT : 1);
-    return h * (1 - binnen(o.kledingHeat, 0, G.KLEDING_HEAT_MAX, 0));
+    h *= 1 - binnen(o.kledingHeat, 0, G.KLEDING_HEAT_MAX, 0);
+    if (typeof o.rang === 'number' && o.rang <= neem('misdaden').F.STRAAT_BOETE_TOT_RANG) {
+      h = Math.min(h, Math.max(0, G.HITTE_ZONDER_CEL - binnen(o.hitte, G.HITTE[0], G.HITTE[1], 0)));
+    }
+    return h;
   }
 
   // XP voor de klus (exact). o = { klus, s, overslaan, gelukt, uitgerust, kledingXp (0..0,10) }

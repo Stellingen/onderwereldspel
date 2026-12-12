@@ -40,6 +40,7 @@ const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const wacht = require('../lib/wacht');
 const signalen = require('../lib/signalen');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -457,9 +458,11 @@ function klus(app, ctx) {
     res.set('X-OW-Tijd', String(klok()));
     Promise.resolve().then(() => fn(req, res)).catch(e => (e instanceof SpelFout ? stuurFout(res, e) : next(e)));
   };
-  const voer = (id, body, route, verzoek, fn) => opdracht.voer(ctx.db, {
-    accountId: id, sleutel: body.opdracht, herkomst: 'speler', route, verzoek, nu: klok()
-  }, fn);
+  // alleen de velden van `verzoek` (en `stats` van de minigame, die de server niet gebruikt)
+  const voer = (id, body, route, verzoek, fn) => {
+    VELDEN.eis(body, Object.keys(verzoek).concat('stats'));
+    return opdracht.voer(ctx.db, { accountId: id, sleutel: body.opdracht, herkomst: 'speler', route, verzoek, nu: klok() }, fn);
+  };
 
   app.get('/api/klus', lezen, doe(async (req, res) => {
     const id = speler(req);

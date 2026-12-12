@@ -21,14 +21,15 @@
 // Getallen: gedeeld/regels/vaardigheid.js (training), gedeeld/bronnen.js (OPKIKKERS), gedeeld/regels/lid.js (plekken),
 // gedeeld/regels/tijden.js (duur en wachttijden), gedeeld/regels/rangen.js (daggrens XP).
 //
-// Oefenen bij een training (01 §4.3 "minigame-training: score ≥ 0,5 = level, lager = 1/3 van de tijd terug, geen kosten";
+// Oefenen bij een training (01 §4.3, bijgesteld door de groepseigenaar op 12 dec: trainen mag de wachttijd nooit in één keer
+// wegnemen, want wachttijd en het tempovoordeel van leden zijn de kern van het spel;
 // spel `oefen` van M2-MG groep 5), als ticket zoals de klus (klus_ticket, soort 'training', ref = id van de training):
 //   POST /api/training/oefen/start {plek, ruim?, opdracht}  → {ticket, zaad, spel: 'oefen', tabel, mg, minDuurMs, ...}
 //   POST /api/training/oefen/einde {ticket, s, duur_ms, treffers, missers, fouten, precies, invoer, opdracht}
 //   POST /api/training/oefen/stop  {ticket, keuze: 'overslaan'|'opgeven', opdracht}
 // Eén keer per level dat op een plek loopt, zonder kosten en zonder energie. De server rekent s na (gedeeld/mg/tabel.js).
-// Gespeeld met s ≥ 0,5: het level is meteen klaar (en wordt meteen afgerond, met XP). Gespeeld met s lager: een derde van
-// de resterende tijd eraf. Overslaan, opgeven, weglopen, te snel of te laat: de training loopt gewoon door (vaste uitkomst).
+// Gespeeld met s ≥ 0,5: een derde van de resterende tijd eraf. Gespeeld met s lager: 10% van de resterende tijd eraf.
+// Overslaan, opgeven, weglopen, te snel of te laat: de training loopt gewoon door (vaste uitkomst).
 // Nog niet hier: weekendje weg, de woning bij thuis uitrusten (M2-03).
 
 const crypto = require('crypto');
@@ -47,6 +48,7 @@ const tegoed = require('../lib/tegoed');
 const bron = require('../lib/bron');
 const lid = require('../lib/lid');
 const wacht = require('../lib/wacht');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -55,7 +57,8 @@ const json = express.json({ limit: '4kb' });
 const jsonSpel = express.json({ limit: '64kb' });
 
 // oefenen (01 §4.3); de rij in de tabel heet 'oefen' (leent de stand van sneak)
-const OEFEN = Object.freeze({ SPEL: 'oefen', DREMPEL: 0.5, LAAG_DEEL: 1 / 3 });
+// besluit groepseigenaar 12 dec: s ≥ DREMPEL haalt HOOG_DEEL van de resterende tijd eraf, lager LAAG_DEEL; nooit het hele level
+const OEFEN = Object.freeze({ SPEL: 'oefen', DREMPEL: 0.5, HOOG_DEEL: 1 / 3, LAAG_DEEL: 0.1 });
 const OEFEN_TABEL = MG.SPELLEN[OEFEN.SPEL] ? OEFEN.SPEL : require('../../gedeeld/mg/oefen').tabel;
 const TICKET = /^[0-9A-HJKMNP-TV-Z]{26}$/;
 const klem = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -288,9 +291,12 @@ async function oefenAf(o, rij, inv, tier) {
     gevolg: 'niets', vaardigheid: tr ? tr.vaardigheid : null, naar: tr ? Number(tr.niveau) + 1 : null, klaarVoor: tr ? ms(tr.klaar_op) : null, klaarNa: null };
   if (tr && tr.start_op != null && ms(tr.klaar_op) > o.nu && inv.telt === 'gespeeld') {
     const voor = ms(tr.klaar_op);
-    const na = s >= OEFEN.DREMPEL ? o.nu : Math.round(voor - (voor - o.nu) * OEFEN.LAAG_DEEL);
+    const deel = s >= OEFEN.DREMPEL ? OEFEN.HOOG_DEEL : OEFEN.LAAG_DEEL;
+    const na = Math.round(voor - (voor - o.nu) * deel);
     await rijen(o.c, 'UPDATE training SET klaar_op = ? WHERE id = ?', [new Date(na), tr.id]);
-    u.gevolg = s >= OEFEN.DREMPEL ? 'level' : 'sneller';
+    u.gevolg = 'sneller';
+    u.deel = Math.round(deel * 1000) / 1000;
+    u.goed = s >= OEFEN.DREMPEL;
     u.klaarNa = na;
   } else if (tr) u.klaarNa = ms(tr.klaar_op);
   const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
@@ -427,6 +433,7 @@ function training(app, ctx) {
     const b = req.body || {};
     const verzoek = {};
     for (const v of velden) verzoek[v] = b[v];
+    VELDEN.eis(b, velden);
     const uit = await opdracht.voer(ctx.db, { accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: 'training/oefen-' + stap, verzoek, nu: klok() },
       o => fn(o, b));
     const a = Object.assign({}, uit.antwoord);
@@ -441,6 +448,7 @@ function training(app, ctx) {
   app.post('/api/training/start', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['vaardigheid', 'plek']);
     const uit = await opdracht.voer(ctx.db, {
       accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: 'training/start', verzoek: { vaardigheid: b.vaardigheid, plek: b.plek }, nu: klok()
     }, o => start(o, b));
@@ -450,6 +458,7 @@ function training(app, ctx) {
   app.post('/api/training/opkikker', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['soort']);
     const uit = await opdracht.voer(ctx.db, {
       accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: 'training/opkikker', verzoek: { soort: b.soort }, nu: klok()
     }, o => opkikker(o, b));

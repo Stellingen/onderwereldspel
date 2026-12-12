@@ -15,6 +15,7 @@ const express = require('express');
 const markt = require('../lib/markt');
 const opdracht = require('../lib/opdracht');
 const F = require('../../gedeeld/data/fondsen');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -78,6 +79,7 @@ module.exports = function marktRoutes(app, ctx) {
   app.post('/api/markt/handel', schrijven, doe(async (req, res) => {
     const id = speler(req);
     const b = req.body || {};
+    VELDEN.eis(b, ['fonds', 'kant', 'bedrag', 'aantal', 'alles', 'prijs_gezien']);
     const uit = await opdracht.voer(ctx.db, {
       accountId: id, sleutel: b.opdracht, herkomst: 'speler', route: 'markt/handel', nu: klok(),
       verzoek: { fonds: b.fonds, kant: b.kant, bedrag: b.bedrag, aantal: b.aantal, alles: b.alles, prijs_gezien: b.prijs_gezien }

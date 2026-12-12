@@ -154,7 +154,7 @@ test('toetsenbord: klus doen via de server, uitslag in het blad, schil bijgewerk
       zelfde: window.__lijst.every((li, i) => li.isConnected && li === document.querySelectorAll('.klus-lijsten [data-vak^="klus-"]')[i]) && window.__groep.isConnected,
       tekst: document.querySelector('dialog.blad--klus .klusblad__inhoud').textContent.replace(/\s+/g, ' ')
     }));
-    assert.match(na.kop, /^(Gelukt|Schone klus!|Mislukt|Weggestuurd)$/);
+    assert.match(na.kop, /^(Je eerste buit!|Gelukt|Schone klus!|Mislukt|Weggestuurd)$/);
     assert.match(na.focus, /uitslag__kop/, 'de focus staat op de uitslag');
     assert.ok(na.energie < voor.energie, 'energie eraf');
     assert.ok(na.xp > voor.xp, 'XP erbij');
@@ -186,7 +186,7 @@ test('een klus die niet kan zegt waarom, met het tekort: te weinig energie', asy
     try {
       // Kan nu is leeg: één zin met wanneer het weer kan en een knop
       const leeg = await page.innerText('.klus-lijsten .leeg');
-      assert.match(leeg.replace(/\s+/g, ' '), /Nu kun je geen klus doen Genoeg energie voor je goedkoopste klus over \d+:\d\d\./);
+      assert.match(leeg.replace(/\s+/g, ' '), /Nu kun je geen klus doen Genoeg energie voor je volgende klus over \d+:\d\d\./);
       await page.click('.schakel button[data-arg="alles"]');
       await page.waitForSelector('[data-vak="klus-bedelen"] .klus-rij');
       assert.match(await page.textContent('[data-vak="klus-bedelen"]'), /5 energie nodig, je hebt 2/);

@@ -608,7 +608,7 @@ module.exports = function auth(app, ctx) {
     return { ok: true, code: nieuw };
   }
 
-  app.post('/api/herstelcode', metDb, json, velden(['ww']), S.sessie(ctx, { soort: 'spel' }), asyncR(async (req, res) => {
+  app.post('/api/herstelcode', metDb, S.sessie(ctx, { soort: 'spel' }), json, velden(['ww']), asyncR(async (req, res) => {
     const r = await nieuweCode(req, req.account.id, req.body.ww);
     if (r.status === 429) return REM.stuurRem(res, r.wacht, r.veld);
     if (!r.ok) return fout(res, r.status, r.veld, r.code);

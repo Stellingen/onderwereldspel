@@ -215,3 +215,14 @@ een opnieuw opgebouwde rij `__v = -1` en wordt het rustwerk gepland. Test: `test
 - Voor M3-04: de cycli `sp-sluipen`, `sp-bukken`, `sp-grijpen`, `sp-springen`, `sp-vallen` en de houdingen `sp-juichen(2)`,
   `sp-balen(2)` staan in persoon-sprites.js; overnemen in houding.js mag. `TEKENAAR_VERSIE` blijft van het model.
 - `Persoon.testkleding = {sleutel, aan}` is alleen voor tests (bovenlijf #00ff7f); het spel zet hem nooit.
+
+## 12 dec · persoon-sprites.js: dekkend binnen de omtrek (op verzoek van groep 4, alleen dit herstel)
+- Oorzaak: de randen van dunne ledematen en de naden waar twee vlakken elkaar raken (antialias van vorm en knippad) lieten
+  pixels halfdoorzichtig; bij `rennen` (H 96 tot 192) 15 tot 25% van de figuur, binnen het lijf 1 tot 6%. Voor een container
+  schijnt het decor dan door de romp.
+- Herstel: `dekkend()` na het tekenen van het hele blad (één `getImageData`, dekking ≥ 128 → 255, daaronder × 255/128, zodat de
+  buitenrand zacht blijft); daarna de grondschaduw eronder (`destination-over`, plat op de vloer, ook bij vallen en het
+  sprongetje van juichen). Het blad tekent met `willReadFrequently`. `SPRITE_VERSIE` 2 → 3 (oude bladen vervallen). API en rijen
+  ongewijzigd. Bouwtijd gelijk (6 bladen van 21 beelden: ±100 tot 300 ms, zoals voor het herstel op deze drukke machine).
+- Gemeten (alle rijen, H 96 en 192, twee personen): binnen het lijf 0 halfdoorzichtig (alleen echte gaten tussen de benen van
+  `lopen-voor`); de zachte rand 5 tot 14%. Test: `tests/speel/stromen/vlucht.test.js` (sprites), `tests/visueel/persoon-teken.test.js` 5/5.

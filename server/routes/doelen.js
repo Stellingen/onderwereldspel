@@ -33,6 +33,7 @@ const TIJD = require('../../gedeeld/tijd');
 const TEKST = require('../../gedeeld/teksten/regels');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
+const VELDEN = require('../lib/velden');
 const { SpelFout, rijen } = require('../lib/boek');
 const { sessie } = require('../mw/sessie');
 const { vereisApparaat } = require('../mw/apparaat');
@@ -503,9 +504,11 @@ function maakRouter(ctx) {
   };
   // lezen: bijwerken als opdracht van de server zelf; schrijven: met de sleutel van de browser
   const server = (id, route, fn) => opdracht.voer(ctx.db, { accountId: id, sleutel: null, herkomst: 'server', route, nu: klok() }, fn);
-  const voer = (id, body, route, verzoek, fn) => opdracht.voer(ctx.db, {
-    accountId: id, sleutel: body.opdracht, herkomst: 'speler', route, verzoek, nu: klok()
-  }, fn);
+  // alleen de velden van `verzoek` (ook voor contracten.js en seizoen.js)
+  const voer = (id, body, route, verzoek, fn) => {
+    VELDEN.eis(body, Object.keys(verzoek));
+    return opdracht.voer(ctx.db, { accountId: id, sleutel: body.opdracht, herkomst: 'speler', route, verzoek, nu: klok() }, fn);
+  };
   const stuur = (res, x) => res.set('Cache-Control', 'no-store').json(x);
   return { lezen, schrijven, speler, doe, server, voer, stuur };
 }

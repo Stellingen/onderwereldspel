@@ -12,7 +12,8 @@
  * veilig"; de ladder toont de volgende vijf stappen; de balk heeft in een ronde altijd "Uitbetalen € …".
  * Een stil bord vraagt geen animatiebeelden: de lus draait alleen zolang er iets beweegt.
  *
- * Toetsen: pijltjes over het bord, Enter of spatie opent, U = uitbetalen, W = willekeurig vakje, B = beginnen.
+ * Toetsen: pijltjes over het bord, Enter of spatie op een vakje opent het; elders is spatie de hoofdknop (beginnen of
+ * uitbetalen), + en − de inzet, U = uitbetalen, W = willekeurig vakje, B = beginnen.
  */
 (function (w) {
   'use strict';
@@ -428,7 +429,7 @@
         el.hoofd.disabled = !kk;
         el.hoofd.classList.add('is-uit');
       } else {
-        el.woord.textContent = fase === 'klaar' ? 'Nog een keer' : 'Beginnen';
+        el.woord.textContent = 'Beginnen';
         el.hoofdGeld.textContent = geld(inzet);
         el.hoofd.disabled = false;
         el.hoofd.classList.remove('is-uit');
@@ -689,6 +690,10 @@
       if (e.code === 'KeyU' && fase === 'spel') { e.preventDefault(); uitbetalen(); return true; }
       if (e.code === 'KeyW' && fase === 'spel') { e.preventDefault(); willekeurig(); return true; }
       if (e.code === 'KeyB' && fase !== 'spel' && vrij) { e.preventDefault(); begin(null); return true; }
+      // zoals in elk spel: spatie (en Enter) is de hoofdknop, + en − (of pijl omhoog en omlaag) de inzet
+      if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && vrij && !v) { e.preventDefault(); if (!e.repeat) bedien('hoofd'); return true; }
+      const stap = { Equal: 'hoger', NumpadAdd: 'hoger', ArrowUp: 'hoger', Minus: 'lager', NumpadSubtract: 'lager', ArrowDown: 'lager' }[e.code];
+      if (stap && vrij && !v && !e.ctrlKey && !e.metaKey) { e.preventDefault(); bedien(stap); return true; }
       return false;
     }
     schil.veld.addEventListener('pointerdown', opDown);

@@ -311,6 +311,12 @@ test('pakkans, hitte en XP volgen 01 §6.2', () => {
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', overslaan: true }) - 3.6) < 1e-12);
   assert.equal(K.hitte({ klus: 'autokraak', s: 0.5, gelukt: false }), 9);
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5, kledingHeat: 0.5 }) - 3 * 0.85) < 1e-12);
+  // rang 0 en 1 hebben geen cel (01 §6.1): de hitte blijft daar onder één ster; vanaf rang 2 geen plafond
+  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 0, hitte: 0 }), 6);
+  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 1, hitte: 15 }), K.G.HITTE_ZONDER_CEL - 15);
+  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, rang: 0, hitte: 40 }), 0);
+  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 2, hitte: 15 }), 6);
+  assert.ok(K.G.HITTE_ZONDER_CEL < require(path.join(MAP, '..', 'bronnen.js')).B.STERREN[0]);
   // xp: (0,9 + 0,2 s); mislukt x 0,25; overslaan x 0,9; Uitgerust x 1,5; kleding hooguit +10%
   assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5 }) - 9) < 1e-12);
   assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5, gelukt: false }) - 2.25) < 1e-12);

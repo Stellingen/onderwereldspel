@@ -2,6 +2,7 @@
    Telefoon: bank boven (portret en twee kaarten), laken, vijf kaarten op tafel (62 px), "Jouw hand: …", jouw kaarten (64 × 90)
    met de vakken Ante en Mee; balk [Passen] [Meespelen € …] met meespelen rechts onder de duim. */
 @layer spellen{
+/* beeld: tafel en fiches zijn beeld (zie spel-kaarten.css) */
 .he .khand--bank{margin-block-start:6px;min-block-size:90px}
 .he .klaken{margin-block:0 -14px}
 .he .klaken__klein{display:none}

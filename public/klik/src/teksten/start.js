@@ -26,6 +26,7 @@
       ziekenhuis: 'Je ligt in het ziekenhuis en knapt op.',
       energie: n => (n >= 2 ? `Je hebt energie voor ongeveer ${n} klussen.` : n === 1 ? 'Je hebt energie voor één klus.' : 'Je energie is op.')
     },
+    maanden: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
     weekdagen: ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'],
     dagdelen: { nacht: 'nacht', ochtend: 'ochtend', middag: 'middag', avond: 'avond' },
     rangChip: (naam, stap) => `${naam}, stap ${stap}`,
@@ -42,7 +43,7 @@
       knopKlus: 'Doe deze klus',
       knopAlle: 'Alle klussen',
       opTitel: 'Je energie is op',
-      opZin: 'Genoeg voor je goedkoopste klus over',
+      opZin: 'Genoeg energie voor je volgende klus over',
       opSub: 'Je tank vult vanzelf bij, ook als je niet speelt.',
       knopTrainen: 'Trainen en bijkomen',
       knopBijkomen: 'Bijkomen',
@@ -61,11 +62,11 @@
     intussen: {
       kop: 'Intussen kun je',
       rustTitel: 'Bijkomen',
-      rustSub: 'Thuis uitrusten is gratis, eens per 3 uur. Koffie of een broodje geeft meteen energie.',
+      rustSub: 'Thuis uitrusten is gratis. Koffie geeft meteen energie.',
       achtergrondTitel: 'Je achtergrond kiezen',
-      achtergrondSub: 'Waar je vandaan komt, geeft je een voordeel bij sommige klussen.',
+      achtergrondSub: 'Geeft je een voordeel bij sommige klussen.',
       winkelTitel: 'Kleding passen',
-      winkelSub: 'Met de juiste kleding heb je meer kans of meer buit.'
+      winkelSub: 'Meer kans of meer buit bij je klussen.'
     },
 
     loopt: {
@@ -96,6 +97,7 @@
     stad: {
       titel: 'De Pixelstad in',
       zin: 'Loop zelf door de stad en doe je klussen op straat.',
+      dicht: datum => (datum ? `De stad is in aanbouw en opent op ${datum}.` : 'De stad is in aanbouw.'),
       chip: 'VIP',
       chipVh: ', voor leden'
     }

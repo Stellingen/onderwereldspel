@@ -10,7 +10,8 @@
  * gekocht wordt: de kaart verschijnt eronder zodra de server antwoordt.
  * Verversen: het lot staat er weer, met de vakjes die je al open had.
  *
- * Toetsen: K = lot kopen, A = alles open, pijltjes en Enter op een vakje = dat vakje open.
+ * Toetsen: spatie = hoofdknop (lot kopen, of alles open), + en − = inzet, K = lot kopen, A = alles open, pijltjes en
+ * Enter op een vakje = dat vakje open.
  */
 (function (w) {
   'use strict';
@@ -80,7 +81,7 @@
     OW.morph(schil.balk, h`<div class="ks-balk">
       <div class="ks-balk__inzet" data-rust>
         <button type="button" class="ks-balk__stap" data-ks="lager" aria-label="Goedkoper lot">−</button>
-        <p class="ks-balk__bedrag"><span>Lot van</span><b class="getal" data-inzet></b></p>
+        <p class="ks-balk__bedrag"><span>Inzet</span><b class="getal" data-inzet></b></p>
         <button type="button" class="ks-balk__stap" data-ks="hoger" aria-label="Duurder lot">+</button>
       </div>
       <button type="button" class="knop knop--hoofd knop--groot ks-balk__hoofd" data-ks="hoofd"><span class="ks-balk__woord" data-woord>Koop een lot</span><span class="ks-balk__geld getal" data-geld></span></button>
@@ -385,7 +386,7 @@
       const t = treden(), vrij = fase === 'rust' || fase === 'klaar';
       el.rust.hidden = !vrij || gratis;
       el.lager.disabled = inzet <= t[0]; el.hoger.disabled = inzet >= t[t.length - 1];
-      if (vrij) { el.woord.textContent = gratis ? 'Kras je gratis lot' : fase === 'klaar' ? 'Nieuw lot' : 'Koop een lot'; el.geld.textContent = gratis ? '' : geld(inzet); el.hoofd.disabled = false; }
+      if (vrij) { el.woord.textContent = gratis ? 'Kras je gratis lot' : 'Koop een lot'; el.geld.textContent = gratis ? '' : geld(inzet); el.hoofd.disabled = false; }
       else if (fase === 'koop') { el.woord.textContent = 'Lot komt eraan'; el.geld.textContent = ''; el.hoofd.disabled = true; }
       else { el.woord.textContent = 'Alles open'; el.geld.textContent = ''; el.hoofd.disabled = false; }
       const n = aantalGratis();
@@ -400,7 +401,7 @@
       else if (wat === 'gratis') { gratis = true; if (fase === 'klaar') wis(); tekenBalk(); koop(true); }
       else if ((wat === 'lager' || wat === 'hoger') && (fase === 'rust' || fase === 'klaar')) {
         const t = treden(), i = t.indexOf(inzet) + (wat === 'hoger' ? 1 : -1);
-        if (i >= 0 && i < t.length) { zetInzet(t[i]); schil.bewaar(); schil.geluid.speel('fiche'); if (fase === 'klaar') wis(); tekenBalk(); schil.zeg('Lot van ' + geld(inzet)); }
+        if (i >= 0 && i < t.length) { zetInzet(t[i]); schil.bewaar(); schil.geluid.speel('fiche'); if (fase === 'klaar') wis(); tekenBalk(); schil.zeg('Inzet ' + geld(inzet)); }
       }
     }
     function opDown(e) {
@@ -432,6 +433,11 @@
       }
       if (e.code === 'KeyA' && fase === 'kras') { e.preventDefault(); allesOpen(); return true; }
       if (e.code === 'KeyK' && (fase === 'rust' || fase === 'klaar')) { e.preventDefault(); koop(true); return true; }
+      // zoals in elk spel: spatie (en Enter) is de hoofdknop (lot kopen, of alles openkrassen), + en − de inzet
+      const opKnop = t.closest && t.closest('button');
+      if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && !v && !opKnop) { e.preventDefault(); if (!e.repeat) bedien('hoofd'); return true; }
+      const stap = { Equal: 'hoger', NumpadAdd: 'hoger', ArrowUp: 'hoger', Minus: 'lager', NumpadSubtract: 'lager', ArrowDown: 'lager' }[e.code];
+      if (stap && !v && !e.ctrlKey && !e.metaKey) { e.preventDefault(); bedien(stap); return true; }
       return false;
     }
     el.folie.addEventListener('pointerdown', opPen);
