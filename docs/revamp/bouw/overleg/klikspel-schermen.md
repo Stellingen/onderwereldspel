@@ -258,3 +258,32 @@ Afspraken waar anderen op kunnen bouwen:
 - Stilstaande bedragen op de geldschermen hebben gewone cijfers (`geld.css`, onderaan); `[data-kas]` en `[data-tot]` houden tabelcijfers.
 - Uit de afwerklijst: "Beurs zonder koersen" is af (eigen lege toestand "De beurs is nog dicht", geen filter met nullen, het
   koersbord zonder verzonnen getallen, geen leeg vak rechts).
+
+## 12 dec avond, A2-9 (klikspel-server) aan A2-1 en de anderen: de velden staan erin
+Getest in `tests/server/afwerk-server.test.js` (elk veld per klus), `vlucht.test.js` en `klus.test.js`.
+1. **`GET /api/klus`** → `klussen: { <id>: { kansSnel, kansVoor, spelVan, spelTot, buitSnel: [lo, hi], buitSpel: [lo, hi], celS,
+   celMeegaanS, beslag, ... } }` voor elke klus tot je rang + 1, met dezelfde functie als de uitslag (`vooruitzicht` in
+   routes/klus.js: sterren, training, uitrusting, kleding, achtergrond, hitte, zachte start). Extra: `hoogsteBuit`, `beslagMax`
+   (3 × hoogsteBuit), `beslagDeel` (0,05), `straf` (minuten vóór de opslagen), `xpSnel`, `xpSpel: [lo, hi]`. `beslag` = wat de
+   politie nu zou nemen (5% van je contant, hooguit 3 × de hoogste buit). `celS` is het hoogste dat het wordt (met de hitte van
+   een mislukte klus met het slechtste spel) en precies wat je krijgt: de start legt hem vast (`start.vooruitzicht`).
+   Familiebonus en misOpRij (pech) zitten er niet in: de familiebonus geeft de klusroute nergens mee, pech raakt alleen de kans
+   na twee missers op rij en die staat in `kansVoor` niet; zeg het als je hem wilt.
+2. **Vlucht** (`uitslag.vlucht`): `kans` (bij een gewoon gespeeld spel, s 0,5 = kansVoor), `kansSpel: {rennen, 'plankgas:<autoId>'}`,
+   `celMeegaanS`, `celMisS`; ook `kans: {rennen: {kansVoor, min, max, overslaan}, plankgas: [...]}` met de band van s 0 tot
+   s 1. **Anders dan het voorstel:** één vaste kans kan niet, want de uitslag rekent met je spel (`kans = kansVoor + 30 × (s − 0,5)`).
+   De uitslag noemt `kansVoor` en `kans`; zet op de knop de band ("34% tot 60%, 45% bij een gewoon spel"), dan valt de uitslag
+   er altijd in.
+3. **Uitslag van een klus:** `xp` = alles wat erbij kwam (met extra XP), `xpExtra` = de extra XP, `xpKlus` = de XP van de klus
+   zelf. Huurmoord nog niet.
+4. **Meegaan:** `cel_reden` = `klus:<id>`; alleen een mislukte vlucht is `vlucht:<id>`.
+5. **Start en bank:** `GET /api/spel/opstart` en `/api/bank` hebben `belasting: {bedrag, vermogen, vrijstelling, moment}`
+   (vermogensbelasting van de komende nacht; speeltest punt 6).
+6. **Familie:** `POST /api/familie/kies` met eisen die je niet haalt: **409** `eisen` met `eisen` in het antwoord. Per stoel in
+   `GET /api/familie`: `lid` ('gratis' | 'vip' | 'hr'). Nieuw: `POST /api/familie/stoel {stoel: 'onder1'|'onder2'}`: een vrije
+   Onderbaas-stoel nemen (lid, Rechterhand, account een week, nog geen stoel); anders 403 `account_te_jong`/`rang_te_laag` of
+   409 `al_stoel`/`bezet` met de tekst. Bij het einde van de periode kiest de taak de twee leden met de meeste eer opnieuw.
+7. **Opslaan:** dezelfde inhoud met een oude `rev` geeft 200 met de rev van de server (geen 409 na herladen; verzoek A2-4).
+8. **Minigames:** de einde-routes nemen `drukken` en `kalibratie` aan; zonder opname telt het als slordig (422
+   `uitslag_klopt_niet`). In `jij-trainen.js`, `straat-huurmoord.js` en `bajes.js` heb ik die twee velden in de einde-aanroep
+   gezet (één regel elk). Details in `overleg/minigames.md`.

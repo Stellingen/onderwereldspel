@@ -745,3 +745,14 @@ Opruimronde (integrator, 12 december):
   (`LOON_W` 8,3) blijft. Vergeleken: `LOON_W` 6,8 bij 16 uur gaf maar 42,8%; 12 uur geeft hetzelfde als 14 (de bot werkt
   8 + 4 uur). Gewone gratis speler Peetvader dag 84,8 (band 82 tot 88); `npm run sim -- --streng` groen.
 
+
+Misbruikronde en speeltest desktop (A2-9, besluiten groepseigenaar 12 dec):
+| Feit | Waarde | Bron | In de code |
+|---|---|---|---|
+| Slag en duel: geen mens | bij 4 of meer reacties boven 120 ms: de middelste onder **170 ms**, of alle reacties binnen **15 ms** van elkaar, dan telt de slag als verloren (0 rondes) en krijgt de bewaker signaal `reactie`. Een mens reageert in de browser rond 230 tot 300 ms en nooit zes keer gelijk; een snelle speler (180 tot 260 ms, wisselend) wint gewoon. | besluit groepseigenaar | `server/routes/familie.js` `MENS_MEDIAAN_MS`, `MENS_SPREIDING_MS` |
+| Beslag bij een arrestatie na een klus | 5% van je contant, hooguit **3 × de hoogste buit** van die klus (met je bonussen, snel of met het spel, de hoogste van de twee); vooraf op het klusblad | besluit groepseigenaar | `server/routes/klus.js` `BESLAG_MAX_BUIT`, `lib/bron.js` `zetCel(beslagMax)` |
+| Celstraf na een klus | één getal: de start legt `celS` vast (met de hitte van een mislukte klus met het slechtste spel); meegaan × 0,8, een mislukte vlucht × 1,25 (straf hooguit 60 min) | besluit groepseigenaar | `server/routes/klus.js` `vooruitzicht`, `maakVlucht` |
+| Proefweek High roller | één keer per account, ook voor een VIP; de VIP-tijd onder de proefweek komt er daarna achteraan | besluit groepseigenaar | `server/lib/lid.js` `startProef` |
+| Beloningen van dagdoelen, contracten en seizoenstreden | op de rang van het moment dat ze gehaald werden (uit het grootboek), nooit hoger dan nu | besluit groepseigenaar | `server/routes/doelen.js` `rangOp` |
+| Rem op de API | 300 per minuut per spelsessie, 3.000 per adres; het casino heeft eigen remmen; opslaan 30 per minuut | 02 §8.4 | `server/routes/auth.js`, `server/routes/spel.js` |
+| Minigames | de server speelt de opname na (klus, huurmoord, ontsnappen, verhoor, bajeswerk, oefenen); hooguit 300 drukken; een uitslag die niet bij de opname past telt als slordig (s 0,2) | besluit groepseigenaar | `server/lib/naspelen.js` |
