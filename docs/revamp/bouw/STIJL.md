@@ -82,3 +82,6 @@ en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen li
 - Vermogensbelasting wordt aangekondigd op Start en bij de bank.
 - VIP en High roller krijgen een zichtbaar label bij hun naam. De pixelstad wordt niet als voordeel genoemd zolang hij dicht is.
 - Het late spel (geld zonder bestemming vanaf rang 12): eerst drie voorstellen in `late-spel-voorstel.md`, daarna beslist de groepseigenaar.
+- Late spel (besluit 12 december, 22:40): voorstel A, statusbezit, wordt nu gebouwd. Voorstel B (familiefonds) na de lancering. Voorstel C (obligaties) niet.
+- Naspelen: de uitslag van de server geldt. Een klein verschil met de browser is geen overtreding. Een eerlijke speler mag nooit een treffer of zijn inzet verliezen door het naspelen.
+- Proefweek High roller: ook voor een VIP, één keer per account.

@@ -4,7 +4,9 @@
 //  - plakken zonder iets weg te laten, kop per bestand, hash in de naam, regelkaart terug naar bestand en regel;
 //  - een syntaxfout of @import houdt de bundel tegen, met bestand en regel; 'use strict' geeft een waarschuwing;
 //  - kern en klik draaien in een vm met een kaal document zonder ReferenceError en zetten geen andere globals dan OW, S, T, MG;
-//  - het sjabloon van /game: alleen scripts met src, geen inline script, niets van /js/ of /css/, zeven verzoeken.
+//  - het sjabloon van /game: alleen scripts met src, geen inline script, niets van /js/ of /css/, zes verzoeken;
+//  - koude start (afwerkronde 2): de budgetten van FEITEN §11.1 als harde grens (brotli), elke pagina en elk tekstbestand
+//    in precies één bundel, elk pad van een pagina in een bundel die later laadt staat in de "paden" van die bundel.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -29,7 +31,8 @@ test('bundels.json: kern en klik bestaan, elk genoemd bestand bestaat, niets dub
   const def = leesLijst(ROOT, LIJST);
   assert.ok(def.kern.js.length > 5);
   assert.equal(def.kern.js[0], 'public/klik/src/kern/ow.js', 'ow.js eerst');
-  assert.equal(def.klik.js[def.klik.js.length - 1], 'public/klik/src/kern/start.js', 'start.js laatst');
+  assert.equal(def.kern.js[def.kern.js.length - 1], 'public/klik/src/kern/start.js', 'start.js laatst');
+  assert.equal(def.klik.js.length, 0, 'de koude /game heeft één script: kern.js');
   assert.ok(def.klik.css.length >= 1);
   assert.equal(def.klik.css[0], 'public/klik/src/css/00-lagen.css', 'de lagen staan vooraan');
   for (const naam of Object.keys(def)) for (const soort of ['js', 'css']) {
@@ -144,7 +147,7 @@ test('public/klik/game.html: strikt, zeven verzoeken, niets van het verhaal', ()
   const verzoeken = [
     ...html.matchAll(/<script\b[^>]*\ssrc="/g), ...html.matchAll(/<link rel="stylesheet"/g), ...html.matchAll(/<link rel="preload"/g)
   ].length;
-  assert.equal(verzoeken + 1, 7, 'HTML, 2 scripts, 1 stylesheet, 3 fonts');
+  assert.equal(verzoeken + 1, 6, 'HTML, 1 script, 1 stylesheet, 3 fonts (FEITEN §11.1: hooguit 6)');
   for (const m of html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)) {
     const css = fs.readFileSync(path.join(ROOT, 'public', 'klik', 'src', 'css', '01-fonts.css'), 'utf8');
     assert.ok(css.includes(`url(${m[1]})`), `${m[1]} staat precies zo in 01-fonts.css (anders twee keer geladen)`);
@@ -175,13 +178,12 @@ function kaleWereld() {
   return { ctx, luisteraars };
 }
 
-test('kern en klik draaien in een vm zonder ReferenceError en maken alleen OW, S en T globaal', () => {
+test('kern draait in een vm zonder ReferenceError en maken alleen OW, S en T globaal', () => {
   const b = maakBundelaar({ log: { let() {}, fout() {} }, comprimeer: false }).bouw();
   const { ctx, luisteraars } = kaleWereld();
   vm.createContext(ctx);
   const voor = new Set(Object.getOwnPropertyNames(ctx));
   new vm.Script(b.geef('kern', 'js').ruw.toString(), { filename: 'kern.js' }).runInContext(ctx);
-  new vm.Script(b.geef('klik', 'js').ruw.toString(), { filename: 'klik.js' }).runInContext(ctx);
   const erbij = Object.getOwnPropertyNames(ctx).filter(k => !voor.has(k)).sort();
   assert.deepEqual(erbij.filter(k => !['OW', 'S', 'T', 'MG'].includes(k)), [], 'geen andere globals');
   const OW = ctx.OW;
@@ -203,4 +205,67 @@ test('kern en klik draaien in een vm zonder ReferenceError en maken alleen OW, S
   assert.equal(JSON.stringify(OW.brug.lees(`'a', 2, -1.5, true, null, "b\\"c"`)), JSON.stringify(['a', 2, -1.5, true, null, 'b"c']));
   assert.throws(() => OW.brug.lees('alert(1)'), /letterlijke/);
   assert.throws(() => OW.brug.lees('x'), /letterlijke/);
+});
+
+// ---------------------------------------------------------------- koude start (afwerkronde 2, FEITEN §11.1)
+const KB = 1024;
+const BUDGET = {                        // brotli, harde grens; kern + klik.js samen ≤ 250 KB (hard 280): kern is nu alles
+  'kern.js': 250 * KB, 'klik.css': 20 * KB, 'mg.js': 120 * KB, 'casino.js': 140 * KB
+};
+const RUW = { 'klik.css': 110 * KB, 'mg.css': 40 * KB, 'casino.css': 90 * KB };
+test('koude start: de bundels blijven binnen de budgetten van FEITEN §11.1', () => {
+  const b = maakBundelaar({ log: { let() {}, fout() {} }, comprimeer: false }).bouw();
+  const br = buf => zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
+  const regels = [];
+  const fout = [];
+  for (const [sleutel, max] of Object.entries(BUDGET)) {
+    const [n, s] = sleutel.split('.');
+    const x = b.geef(n, s);
+    if (!x) continue;
+    const m = br(x.ruw);
+    regels.push(`${sleutel} ${(m / KB).toFixed(1)} KB br (budget ${max / KB})`);
+    if (m > max) fout.push(`${sleutel}: ${(m / KB).toFixed(1)} KB brotli, budget ${max / KB} KB`);
+  }
+  for (const [sleutel, max] of Object.entries(RUW)) {
+    const [n, s] = sleutel.split('.');
+    const x = b.geef(n, s);
+    if (x && x.ruw.length > max) fout.push(`${sleutel}: ${(x.ruw.length / KB).toFixed(1)} KB onverpakt, budget ${max / KB} KB`);
+  }
+  console.log('# ' + regels.join(', '));
+  // mg is van de minigamegroep (A2-5, A2-6): boven budget is een melding, geen rode test van de kern
+  const kernFout = fout.filter(f => !/^mg\./.test(f));
+  if (fout.length !== kernFout.length) console.log('# boven budget (minigames): ' + fout.filter(f => /^mg\./.test(f)).join('; '));
+  assert.deepEqual(kernFout, []);
+});
+
+test('koude start: elke pagina en elk tekstbestand in precies één bundel; elk pad van een latere bundel staat in zijn kaart', () => {
+  const def = leesLijst(ROOT, LIJST);
+  const { leesKaart } = require('../../server/lib/bundel');
+  const kaart = leesKaart(LIJST);
+  const waar = new Map();
+  for (const [naam, d] of Object.entries(def)) for (const f of d.js) waar.set(f, (waar.get(f) || []).concat(naam));
+  const map = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.js')).map(f => d + f);
+  for (const f of [...map('public/klik/src/paginas/'), ...map('public/klik/src/teksten/')]) {
+    assert.equal((waar.get(f) || []).length, 1, `${f} staat in ${JSON.stringify(waar.get(f) || [])}`);
+  }
+  // de paden van een pagina in een bundel die later laadt
+  const bundelVoor = pad => {
+    let beste = null, l = -1;
+    for (const [n, k] of Object.entries(kaart)) for (const p of k.paden || []) if ((pad === p || pad.startsWith(p + '/')) && p.length > l) { beste = n; l = p.length; }
+    return beste;
+  };
+  for (const [naam, d] of Object.entries(def)) {
+    if (naam === 'kern') continue;
+    for (const f of d.js.filter(x => /\/paginas\//.test(x))) {
+      const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      const consts = Object.fromEntries([...src.matchAll(/const (PAD) = '([^']+)'/g)].map(m => [m[1], m[2]]));
+      for (const m of src.matchAll(/OW\.pagina\('[^']+', \{\s*pad: (\[[^\]]*\]|'[^']*'|PAD)/g)) {
+        const paden = m[1] === 'PAD' ? [consts.PAD] : m[1].startsWith('[') ? [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]) : [m[1].slice(1, -1)];
+        for (const p of paden) assert.equal(bundelVoor(p), naam, `${p} (${f}) laadt via bundel ${naam}`);
+      }
+    }
+  }
+  // persoon zit niet in kern.js
+  assert.ok(!def.kern.js.some(f => /\/persoon\//.test(f)), 'de tekenaar van het personage laadt apart');
+  assert.ok(kaart.persoon && kaart.persoon.rust, 'persoon laadt in rust');
 });

@@ -10,11 +10,15 @@ test('/lidmaatschap: vaste controles (koppen zonder script, budget, 390 en 1440 
   await controleer(t, '/lidmaatschap');
 });
 
-test('elke rij van LID staat in de vergelijkingstabel; nergens heeft VIP meer dan High roller', async () => {
+test('elke rij van LID (behalve de dichte Pixelstad) staat in de vergelijkingstabel; nergens heeft VIP meer dan High roller', async () => {
   const html = await (await fetch(URL + '/lidmaatschap')).text();
   const rijen = [...html.matchAll(/<tr data-lid="([^"]+)">([\s\S]*?)<\/tr>/g)];
   const ids = new Set(rijen.flatMap(m => m[1].split(' ')));
-  for (const r of LID.rijen) assert.ok(ids.has(r.id), `rij ${r.id} (${r.label}) staat niet in de tabel`);
+  // de Pixelstad is dicht (besluit eigenaar 12 dec): zijn rijen staan niet als voordeel in de tabel, alleen de opendatum eronder
+  const dicht = r => r.groep === 'Pixelstad' && r.id !== 'label';
+  for (const r of LID.rijen.filter(r => !dicht(r))) assert.ok(ids.has(r.id), `rij ${r.id} (${r.label}) staat niet in de tabel`);
+  for (const r of LID.rijen.filter(dicht)) assert.ok(!ids.has(r.id), `rij ${r.id} (Pixelstad) hoort niet in de tabel`);
+  assert.match(html, /De Pixelstad opent op \d+ december\./);
   for (const [, , tr] of rijen) {
     assert.doesNotMatch(tr.match(/<td class="c--vip">([\s\S]*?)<\/td>/)[1], /<strong>/, 'VIP vet');
   }

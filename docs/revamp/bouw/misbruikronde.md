@@ -73,3 +73,17 @@ hooguit 30: samen ±150 per minuut, de helft van de grens. Het casino kan 4 rond
 **`alle-routes.test.js` "fetch failed".** Niet de rem. De test start zijn eigen server en wacht hooguit 60 s op "server
 luistert"; op deze machine (belasting 26 op 2 kernen) duurde alleen het starten al 29 s en soms langer dan 60 s. De uitvoer
 van de server was leeg toen de verzoeken faalden. Tegen mijn eigen server op 3390 (zelfde code): 6/6. Dit is traag, geen fout.
+
+## Speeltest desktop, serverdeel (A2-9)
+- Punt 1 en 2: `GET /api/klus` geeft per klus `celS`, `celMeegaanS` en `beslag` uit dezelfde functie als de uitslag. De start
+  legt `celS` en `beslagMax` vast, en precies die gelden voor de cel, voor meegaan (× 0,8, reden `klus:`) en voor een mislukte
+  vlucht. Beslag: 5% van je contant, hooguit 3 × de hoogste buit. De simulatie kent dat plafond niet: zij neemt beslag alleen
+  over het zwart van één sessie, en daar komt het plafond niet aan. Streng: groen.
+- Punt 3: de uitslag geeft `xp` inclusief extra XP, met `xpExtra` en `xpKlus` apart.
+- Punt 10: kans en buit voor Start, lijst en klusblad komen uit `vooruitzicht` (routes/klus.js). Een vlucht geeft `kans` (bij
+  een gewoon spel) en de band van s 0 tot s 1. Een vaste kans op de knop kan niet, omdat de uitslag met je spel rekent.
+- Punt 8: eisen 409 met de lijst, `lid` per stoel en `POST /api/familie/stoel` (vrije Onderbaas-stoel, of de reden).
+- Punt 6: `belasting` in `/api/bank` en `/api/spel/opstart`. De voorstellen voor het late spel staan in
+  `docs/revamp/bouw/late-spel-voorstel.md`.
+- Punt 15: `spel/bewaar` met dezelfde inhoud en een oude rev geeft 200 met de rev van de server.
+- Proefweek: ook een VIP neemt hem één keer. De VIP-tijd onder de proefweek komt er daarna achteraan.

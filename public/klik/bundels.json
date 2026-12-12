@@ -48,9 +48,18 @@
     "css": [
       "public/klik/src/css/",
       "public/klik/src/css/20-schil/",
-      "public/klik/src/css/30-componenten/",
-      "public/klik/src/css/40-schermen/start.css",
-      "public/klik/src/css/40-schermen/kopbeeld.css"
+      "public/klik/src/css/30-componenten/chip.css",
+      "public/klik/src/css/30-componenten/doelen.css",
+      "public/klik/src/css/30-componenten/kaart.css",
+      "public/klik/src/css/30-componenten/knop.css",
+      "public/klik/src/css/30-componenten/lijst.css",
+      "public/klik/src/css/30-componenten/meter.css",
+      "public/klik/src/css/30-componenten/paginakop.css",
+      "public/klik/src/css/30-componenten/tabs.css",
+      "public/klik/src/css/30-componenten/teller.css",
+      "public/klik/src/css/30-componenten/toestand.css",
+      "public/klik/src/css/30-componenten/veld.css",
+      "public/klik/src/css/40-schermen/start.css"
     ]
   },
   "persoon": {
@@ -83,8 +92,10 @@
   },
   "klussen": {
     "css": [
+      "public/klik/src/css/30-componenten/tabel.css",
       "public/klik/src/css/40-schermen/straat.css",
-      "public/klik/src/css/40-schermen/bajes.css"
+      "public/klik/src/css/40-schermen/bajes.css",
+      "public/klik/src/css/40-schermen/kopbeeld.css"
     ],
     "paden": [
       "/game/straat/klussen",
@@ -103,6 +114,7 @@
       "public/klik/src/paginas/straat-huurmoord.js"
     ],
     "css": [
+      "public/klik/src/css/30-componenten/tabel.css",
       "public/klik/src/css/40-schermen/werk.css",
       "public/klik/src/css/40-schermen/autos.css",
       "public/klik/src/css/40-schermen/bezit.css"
@@ -130,6 +142,7 @@
       "public/klik/src/paginas/geld-stromen.js"
     ],
     "css": [
+      "public/klik/src/css/30-componenten/tabel.css",
       "public/klik/src/css/40-schermen/geld.css",
       "public/klik/src/css/40-schermen/beurs.css",
       "public/klik/src/css/40-schermen/bezit.css",
@@ -163,12 +176,14 @@
       "public/klik/src/paginas/maker.js"
     ],
     "css": [
+      "public/klik/src/css/30-componenten/tabel.css",
       "public/klik/src/css/40-schermen/jij.css",
       "public/klik/src/css/40-schermen/jij-trainen.css",
       "public/klik/src/css/40-schermen/lid.css",
       "public/klik/src/css/40-schermen/maker.css",
       "public/klik/src/css/40-schermen/uitrusting.css",
-      "public/klik/src/css/40-schermen/uiterlijk.css"
+      "public/klik/src/css/40-schermen/uiterlijk.css",
+      "public/klik/src/css/40-schermen/kopbeeld.css"
     ],
     "paden": [
       "/game/jij"
@@ -238,6 +253,7 @@
     ],
     "css": [
       "public/klik/src/css/00-lagen.css",
+      "public/klik/src/css/30-componenten/tabel.css",
       "public/klik/src/casino/css/"
     ]
   },
