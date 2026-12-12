@@ -80,7 +80,15 @@
 
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     const vanHash = OW.router.vanHash();
-    const uit = OW.router.open(vanHash || location.pathname, { stil: !!vanHash });
+    const doel = vanHash || location.pathname;
+    // hoort er bij dit pad een bundel die nog niet in kern.js zit (Geld, Jij, ...): eerst die, het geraamte blijft staan
+    const wacht = OW.laad && OW.laad.voor ? OW.laad.voor(doel) : null;
+    if (wacht) wacht.then(() => { try { verder(doel, vanHash); } catch (e) { OW.fout(e, 'start'); OW.toonOpstartfout(); } });
+    else verder(doel, vanHash);
+  }
+
+  function verder(doel, vanHash) {
+    const uit = OW.router.open(doel, { stil: !!vanHash });
     if (uit.pad !== location.pathname || location.hash) history.replaceState({ pad: uit.pad }, '', uit.pad);
 
     OW.gestart = true;
@@ -88,6 +96,8 @@
     OW.klok.start();
     tabbladen();
     if (navigator.onLine === false) OW.offline(true);
+    // na het eerste beeld: de tekenaar van het personage en de stijl van Klussen laden, de rest alvast ophalen
+    if (OW.laad && OW.laad.rust) w.requestAnimationFrame(() => setTimeout(() => OW.laad.rust(), 0));
   }
 
   try { start(); } catch (e) { OW.fout(e, 'start'); OW.toonOpstartfout(); }

@@ -476,7 +476,9 @@ test('weekplafond: alles halen blijft binnen 15% van I(r) per dag; de gewone spe
     // wie alles haalt: 7 dagen, 3 contracten, 6 geldtreden. Zonder plafond 0,70 + 0,45 + 0,6 × I; met plafond 1,05 × I
     // rang 10 met ruimte tot de volgende rang: de XP uit de doelen verandert de rang (en dus I(r)) niet
     const R10 = RANG.RANGEN[10].xp + 100;
-    const max = await account({ xp: R10 });
+    // al lang rang 10: sinds de misbruikronde (A2-9) betaalt een doel op de rang van het moment van halen (uit het grootboek)
+    const lang = async id => { await db.q("UPDATE grootboek SET t = t - INTERVAL 60 DAY WHERE account_id = ? AND munt = 'xp'", [id]); return id; };
+    const max = await lang(await account({ xp: R10 }));
     await vul(max, 7);
     await haalAlles(max, 7);
     const mx = await som(max);
@@ -484,7 +486,7 @@ test('weekplafond: alles halen blijft binnen 15% van I(r) per dag; de gewone spe
     assert.equal(mx, D.plafondWeek(10));
     assert.equal((await ruimte(max)).ruimte, 0);
     // gewone speler: 5 van de 7 dagen, 3 contracten en het seizoensgeld van één week (1/8 van 0,6 × I)
-    const gewoon = await account({ xp: R10 });
+    const gewoon = await lang(await account({ xp: R10 }));
     await vul(gewoon, 5);
     const vandaag = TIJD.dag(klok);
     for (let i = 0; i < 5; i++) for (let v = 1; v <= 3; v++) await post('/api/doelen/ophalen', gewoon, { dag: D.plusDagen(vandaag, -i), vak: v });

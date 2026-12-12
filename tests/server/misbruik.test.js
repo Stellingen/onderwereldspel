@@ -92,7 +92,9 @@ test('1. POST /api/spel/bewaar: het personage blijft zoals de server het zette (
   const m = await a.post('/api/profiel/persoon', { persoon: p1, straatnaam: 'Kees ' + a.naam.slice(2, 7) });
   assert.equal(m.status, 200, m.tekst);
   await db.q('UPDATE accounts SET gemaakt_op = gemaakt_op - INTERVAL 3 DAY WHERE id = ?', [a.id]);
-  const o = (await a.get('/api/spel/opstart')).json;
+  const op = await a.get('/api/spel/opstart');
+  assert.equal(op.status, 200, op.tekst);
+  const o = op.json;
   const oud = o.stand.profiel.char;
   // een ander kapsel en gezicht met dezelfde naam en achtergrond: bij de maker kost dat geld (402)
   const ander = JSON.parse(JSON.stringify(Persoon.willekeurig(99)));

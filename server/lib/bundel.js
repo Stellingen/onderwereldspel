@@ -29,8 +29,22 @@
 //   b.hashes()                {'kern.js': '3fa9…', …}
 //   b.fout                    laatste BundelFout of null
 //   b.terug(naam, regel)      {bestand, regel} bij een regelnummer in de bundel
+//   b.kaart()                 {naam: {paden, na, rust}} voor de browser (ook als OW.bundelKaart vooraan in de bundel kern)
+//
+// Laden per scherm (afwerkronde 2, koude start): een bundel kan in bundels.json ook zeggen wanneer de browser hem laadt.
+//   "paden": [pad, …]   de router laadt de bundel (js en css) voordat hij een pagina op dat pad tekent; het langste pad
+//                       dat past wint ("/game/straat/werk" voor "/game/straat")
+//   "na": [naam, …]     bundels die eerst moeten (het personage vóór Jij)
+//   "rust": true        de browser laadt hem na het eerste beeld, als hij even niets te doen heeft
+// De bundelaar zet die kaart als `OW.bundelKaart` vooraan in de bundel kern (kern/laad.js leest hem).
+//
+// Oude versies (een open pagina vraagt na een uitrol of na opnieuw bundelen nog de vorige naam): de bundelaar bewaart per
+// bundel de vorige VORIGE versies, in het geheugen en in een map op schijf (OW_BUNDEL_MAP, standaard
+// <tmp>/ow-bundels-<hash van de projectmap>), zodat ze ook na een herstart van de server nog te halen zijn. b.zoek vindt
+// ook die. Op schijf staat alleen de ruwe tekst; gzip en brotli worden bij de eerste vraag gemaakt.
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const zlib = require('zlib');
@@ -39,6 +53,7 @@ const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..');
 const LIJST = path.join(ROOT, 'public', 'klik', 'bundels.json');
 const SOORTEN = ['js', 'css'];
+const VORIGE = 3;                    // zoveel oude versies per bundel blijven te halen (in elk geval de vorige twee uitrollen)
 const DEV_PAUZE_MS = 500;
 
 class BundelFout extends Error {
@@ -48,6 +63,21 @@ class BundelFout extends Error {
 const sha = (buf, n) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, n);
 const telRegels = s => { let n = 0; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) === 10) n++; return n; };
 const naarPosix = p => p.split(path.sep).join('/');
+
+// wanneer de browser een bundel laadt (paden, na, rust) uit bundels.json
+function leesKaart(lijstPad) {
+  const def = JSON.parse(fs.readFileSync(lijstPad, 'utf8'));
+  const uit = {};
+  for (const [naam, b] of Object.entries(def)) {
+    const k = {};
+    if (Array.isArray(b.paden)) k.paden = b.paden.map(String);
+    if (Array.isArray(b.na)) k.na = b.na.map(String);
+    if (b.rust) k.rust = true;
+    for (const n of k.na || []) if (!def[n]) throw new BundelFout(`${naam}: "na" noemt ${n}, die bundel bestaat niet`);
+    uit[naam] = k;
+  }
+  return uit;
+}
 
 // welke bestanden, op volgorde, per bundel en soort; mappen uitgeklapt
 function leesLijst(root, lijstPad) {
@@ -88,9 +118,11 @@ function plak(root, naam, soort, bestanden, waarschuw) {
   let tekst = '';
   let regel = 0;
   const kaart = [];
-  for (const rel of bestanden) {
+  for (const item of bestanden) {
     let src;
-    try { src = fs.readFileSync(path.join(root, rel), 'utf8'); } catch (e) {
+    const rel = typeof item === 'string' ? item : item.rel;
+    if (typeof item !== 'string') src = item.src;
+    else try { src = fs.readFileSync(path.join(root, rel), 'utf8'); } catch (e) {
       throw new BundelFout(`${naam}.${soort}: ${rel} ontbreekt`, { bestand: rel });
     }
     if (src.charCodeAt(0) === 0xfeff) src = src.slice(1);
@@ -128,6 +160,60 @@ function controleerJs(naam, tekst, kaart) {
 function maakBundelaar({ root = ROOT, lijst = LIJST, dev = false, log = null, comprimeer = !dev } = {}) {
   const waarschuw = msg => { if (log) log.let('bundel', { melding: msg }); };
   let bundels = new Map();                      // 'kern.js' → bundel
+  let kaart = {};
+  const oud = new Map();                        // 'kern.js' → [bundel, …] (de vorige versies, nieuwste eerst)
+  const oudMap = process.env.OW_BUNDEL_MAP || path.join(os.tmpdir(), 'ow-bundels-' + sha(Buffer.from(root), 8));
+  let oudGelezen = false;
+  // vorige versies van schijf (na een herstart): per bundel de nieuwste VORIGE, op wijzigingstijd
+  function leesOud() {
+    if (oudGelezen) return;
+    oudGelezen = true;
+    let namen = [];
+    try { namen = fs.readdirSync(oudMap); } catch (e) { return; }
+    const per = new Map();
+    for (const f of namen) {
+      const m = /^([a-z][a-z0-9-]{0,23})\.([0-9a-f]{10})\.(js|css)$/.exec(f);
+      if (!m) continue;
+      let st; try { st = fs.statSync(path.join(oudMap, f)); } catch (e) { continue; }
+      const k = `${m[1]}.${m[3]}`;
+      if (!per.has(k)) per.set(k, []);
+      per.get(k).push({ naam: m[1], hash: m[2], soort: m[3], t: st.mtimeMs, f });
+    }
+    for (const [k, lijst] of per) {
+      lijst.sort((a, c) => c.t - a.t);
+      const rij = [];
+      for (const x of lijst.slice(0, VORIGE + 1)) {
+        rij.push({ naam: x.naam, soort: x.soort, hash: x.hash, url: `/b/${x.naam}.${x.hash}.${x.soort}`, schijf: path.join(oudMap, x.f),
+          ruw: null, gz: null, br: null, kaart: [], bestanden: [], type: x.soort === 'js' ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8' });
+      }
+      oud.set(k, rij);
+      // te oude bestanden opruimen
+      for (const x of lijst.slice(VORIGE + 1)) { try { fs.unlinkSync(path.join(oudMap, x.f)); } catch (e) { /* weg */ } }
+    }
+  }
+  function bewaarOpSchijf(bundel) {
+    try {
+      fs.mkdirSync(oudMap, { recursive: true });
+      const doel = path.join(oudMap, `${bundel.naam}.${bundel.hash}.${bundel.soort}`);
+      if (fs.existsSync(doel)) { const t = new Date(); fs.utimesSync(doel, t, t); return; }
+      const tmp = doel + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, bundel.ruw);
+      fs.renameSync(tmp, doel);
+    } catch (e) { waarschuw(`bundel ${bundel.naam}.${bundel.soort} niet op schijf bewaard: ${e.message}`); }
+  }
+  function zetOud(vorige) {
+    const k = `${vorige.naam}.${vorige.soort}`;
+    const rij = (oud.get(k) || []).filter(x => x.hash !== vorige.hash);
+    rij.unshift(vorige);
+    oud.set(k, rij.slice(0, VORIGE));
+  }
+  function maakKlaar(x) {
+    if (!x.ruw && x.schijf) { try { x.ruw = fs.readFileSync(x.schijf); } catch (e) { return null; } }
+    if (!x.ruw) return null;
+    if (!x.gz) x.gz = zlib.gzipSync(x.ruw, { level: 9 });
+    if (!x.br) x.br = zlib.brotliCompressSync(x.ruw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } });
+    return x;
+  }
   let bronnen = [];                             // alle gelezen bestanden (absolute paden) voor de wijzigingscontrole
   let laatsteBlik = 0;
   let stempel = '';
@@ -153,12 +239,21 @@ function maakBundelaar({ root = ROOT, lijst = LIJST, dev = false, log = null, co
     fout: null,
     bouw() {
       const def = leesLijst(root, lijst);
+      const k = leesKaart(lijst);
+      leesOud();
       const nieuw = new Map();
       const gelezen = [];
+      // de kaart voor de browser vooraan in kern.js (zonder lege velden)
+      const browserKaart = {};
+      for (const [naam, x] of Object.entries(k)) if (Object.keys(x).length) browserKaart[naam] = x;
       for (const [naam, d] of Object.entries(def)) {
         for (const soort of SOORTEN) {
-          const bestanden = d[soort];
+          let bestanden = d[soort];
           if (!bestanden.length) continue;
+          if (naam === 'kern' && soort === 'js') {
+            bestanden = [{ rel: '(bundelkaart uit public/klik/bundels.json)',
+              src: `(function (w) { 'use strict'; (w.OW = w.OW || {}).bundelKaart = ${JSON.stringify(browserKaart)}; })(globalThis);\n` }].concat(bestanden);
+          }
           const { tekst, kaart } = plak(root, naam, soort, bestanden, waarschuw);
           if (soort === 'js') controleerJs(naam, tekst, kaart);
           const ruw = Buffer.from(tekst, 'utf8');
@@ -168,6 +263,7 @@ function maakBundelaar({ root = ROOT, lijst = LIJST, dev = false, log = null, co
             type: soort === 'js' ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8'
           };
           const vorige = bundels.get(`${naam}.${soort}`);
+          if (vorige && vorige.hash !== hash) zetOud(vorige);
           if (vorige && vorige.hash === hash) { bundel.gz = vorige.gz; bundel.br = vorige.br; }
           else if (comprimeer) {
             bundel.gz = zlib.gzipSync(ruw, { level: 9 });
@@ -176,10 +272,12 @@ function maakBundelaar({ root = ROOT, lijst = LIJST, dev = false, log = null, co
             }, (e, z) => { if (!e) bundel.br = z; else waarschuw(`${naam}.${soort}: brotli mislukt`); });
           }
           nieuw.set(`${naam}.${soort}`, bundel);
-          for (const f of bestanden) gelezen.push(path.join(root, f));
+          if (!vorige || vorige.hash !== hash) bewaarOpSchijf(bundel);
+          for (const f of bestanden) if (typeof f === 'string') gelezen.push(path.join(root, f));
         }
       }
       bundels = nieuw;
+      kaart = browserKaart;
       bronnen = gelezen;
       b.fout = null;
       if (dev) { stempel = stempelNu(); laatsteBlik = Date.now(); }
@@ -198,7 +296,13 @@ function maakBundelaar({ root = ROOT, lijst = LIJST, dev = false, log = null, co
       return b.fout;
     },
     geef(naam, soort) { return bundels.get(`${naam}.${soort}`) || null; },
-    zoek(naam, hash, soort) { const x = bundels.get(`${naam}.${soort}`); return x && x.hash === hash ? x : null; },
+    zoek(naam, hash, soort) {
+      const x = bundels.get(`${naam}.${soort}`);
+      if (x && x.hash === hash) return x;
+      const o = (oud.get(`${naam}.${soort}`) || []).find(y => y.hash === hash);
+      return o ? maakKlaar(o) : null;
+    },
+    kaart() { return JSON.parse(JSON.stringify(kaart)); },
     url(naam, soort) { const x = bundels.get(`${naam}.${soort}`); return x ? x.url : null; },
     hashes() { const uit = {}; for (const [k, x] of bundels) uit[k] = x.hash; return uit; },
     alle() { return [...bundels.values()]; },
@@ -207,4 +311,4 @@ function maakBundelaar({ root = ROOT, lijst = LIJST, dev = false, log = null, co
   return b;
 }
 
-module.exports = { maakBundelaar, leesLijst, BundelFout, terugRekenen, LIJST, ROOT };
+module.exports = { maakBundelaar, leesLijst, leesKaart, BundelFout, terugRekenen, LIJST, ROOT, VORIGE };

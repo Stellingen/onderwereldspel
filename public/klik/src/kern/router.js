@@ -13,6 +13,10 @@
  *
  * Scrollpositie per pad in sessionStorage. Een oud #-adres (/game#klussen) wordt bij het opstarten /game/klussen.
  * Is er een minigame bezig (MG.bezig), dan gaat de router niet weg.
+ *
+ * Bundels per scherm (kern/laad.js): hoort er bij een pad een bundel die er nog niet is, dan laadt OW.ga (en terug of
+ * vooruit) eerst die bundel en opent dan pas de pagina; de oude pagina blijft tot dan staan (html.laadt zet een
+ * bezig-cursor). router.open zelf wacht niet; kern/start.js wacht bij het opstarten met OW.laad.voor.
  */
 (function (w) {
   'use strict';
@@ -89,9 +93,26 @@
     return router.huidig;
   };
 
+  let gewenst = null;                 // het pad waar de speler het laatst naartoe wilde (terwijl een bundel laadt)
+  function eerstBundel(pad, verder) {
+    const wacht = OW.laad && OW.laad.voor ? OW.laad.voor(pad) : null;
+    if (!wacht) return false;
+    gewenst = pad;
+    document.documentElement.classList.add('laadt');
+    wacht.then(() => {
+      if (gewenst !== pad) return;
+      gewenst = null;
+      document.documentElement.classList.remove('laadt');
+      verder();
+    });
+    return true;
+  }
+
   OW.ga = function (pad, opties) {
     if (w.MG && w.MG.bezig) { OW.melding('Maak eerst je spel af.', 'info'); return false; }
     pad = schoon(pad);
+    if (eerstBundel(pad, () => OW.ga(pad, opties))) return true;
+    gewenst = null;
     bewaarScroll();
     const uit = router.open(pad, opties);
     const url = uit.pad;
@@ -105,6 +126,9 @@
 
   w.addEventListener('popstate', () => {
     if (w.MG && w.MG.bezig) { history.pushState({ pad: router.huidig && router.huidig.pad }, '', router.huidig ? router.huidig.pad : '/game'); return; }
+    const pad = schoon(location.pathname);
+    if (eerstBundel(pad, () => { if (schoon(location.pathname) === pad) { bewaarScroll(); router.open(pad); herstelScroll(router.huidig.pad); } })) return;
+    gewenst = null;
     bewaarScroll();
     router.open(location.pathname);
     herstelScroll(router.huidig.pad);

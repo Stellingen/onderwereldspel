@@ -156,6 +156,8 @@ function uitCode() {
     rang_huurmoord: [rangNaam(10), 'FEITEN §2 (huurmoorden op Soldaat)'],
     rang_invloed: [rangNaam(invloed), 'gedeeld/regels/misdaden.js (laagste invloedklus)'],
     rang_proef: [rangNaam(LID.proef.rang), 'gedeeld/regels/lid.js proef.rang'],
+    stad_opent: [new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' }).format(LID.STAD_OPENT),
+      'gedeeld/regels/lid.js STAD_OPENT'],
     rang_stoel: [rangNaam(FAM.F.STOEL_RANG), 'gedeeld/data/families.js F.STOEL_RANG (duel om een stoel)'],
     familie_afdracht: [pct(FAM.F.AFDRACHT), 'gedeeld/data/families.js F.AFDRACHT (deel van je buit naar de kas)'],
     familie_kas_top: [FAM.F.KAS_TOP, 'gedeeld/data/families.js F.KAS_TOP (leden met de meeste eer delen de kas)'],

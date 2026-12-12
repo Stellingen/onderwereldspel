@@ -268,3 +268,24 @@ Niet gemeten: 58 fps en lange frames (M4-09); Suikerbaron heeft geen bijna-raak-
   Graag via de boeking of een korte uitleg hier waarom het zo moet.
 - Css-regels die `tests/eenheid/css.test.js` rood maken: `casino/css/spel/spel-{kaarten,baccarat,hoogvlieger,videopoker,holdem}.css`
   en `casino/css/kern.css` (lettermaten in px onder de schaal, losse kleuren). Zie `docs/revamp/bouw/teststand.md`.
+
+## 12 dec · A2-7 (afwerkronde 2, casino als speler)
+Gespeeld op eigen server (3370, ow_a2_7): elk spel 50 rondes met aanraking op 390 en (deels) met muis en toetsen op 1440, elke
+ronde nagerekend met de motor en met losse regels (roulette, baccarat, videopoker, kraslot, mijnenveld, hoogvlieger), saldo in de
+kop tegen de server. Hersteld:
+- **Saldo in de kop** (kern.js): een laat antwoord met `nog_te_zien` (wachtlus van Hoogvlieger na uitstappen, tweede tik) trok
+  de winst van een al getoonde ronde weer van het saldo af tot de volgende ronde. `neemSaldo` telt rondes die hier getoond zijn
+  maar nog in `gezien` wachten niet meer mee. Kop nooit onder nul. Slots: een late winstteller na `klaar` zet het saldo niet meer terug.
+- **Netto deze sessie** telt gratis rondes (rad, gratis kraslot) niet meer mee, zoals de statistieken.
+- **Eigen grens per ronde** zit nu in `schil.limieten()` (maxInzet ≤ grens, Hold'em ≤ grens / 3): de inzet gaat niet meer
+  hoger dan je grens, in plaats van een weigering na Delen.
+- **Eerlijk spel**: de nagerekende ronde zegt wat er gebeurde (getal, kaarten, vakjes, knalpunt), bedragen tot op de cent, en
+  "Zelf narekenen" legt SHA-256 en HMAC-SHA256 (`klant_zaad:nonce:blok`) uit.
+- **Centen**: statistieken en roulette (la partage € 0,50) tonen centen als het geen hele euro's zijn.
+- **VIP en High roller**: `data-lid` op `.cspel`; VIP gouden fiches, High roller zwart-gouden fiches en een bordeauxrood laken
+  (kaarttafels en roulette, ook het wiel). "Zo werkt het" noemt de hogere limieten. Dat beloofde lid.js al ("VIP-fiches",
+  "eigen fiches, lakenkleur"), het bestond nog niet.
+- **Breedte**: `.cpag` volgt `--inhoud-max` zoals elk scherm (was 1240 px, 6 px breder); kaart in twee kolommen zonder gat.
+- Roulette op 390: het kleine wiel schoof bij scrollen over de kop (z-index 70 tegen 10); `.rl` is nu een eigen stapel.
+- Uitleg Visdief en Gouden Draak: "drie of meer gelijke van links af", gongs genoemd. Voettekst lobby: link in de regel.
+Test: `tests/speel/casino/afwerk.test.js`.

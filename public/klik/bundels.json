@@ -21,6 +21,40 @@
       "public/klik/src/kern/vak.js",
       "public/klik/src/kern/actie.js",
       "public/klik/src/kern/router.js",
+      "public/klik/src/kern/laad.js",
+      "public/klik/src/ui/geluid.js",
+      "public/klik/src/ui/",
+      "public/klik/src/teksten/doelen.js",
+      "public/klik/src/teksten/start.js",
+      "public/klik/src/teksten/klussen.js",
+      "public/klik/src/teksten/bajes.js",
+      "public/klik/src/teksten/eerste-dag.js",
+      "public/klik/src/teksten/achtergrond.js",
+      "public/klik/src/paginas/start.js",
+      "public/klik/src/paginas/straat-klussen.js",
+      "public/klik/src/paginas/bajes.js",
+      "public/klik/src/paginas/wie-ben-jij.js",
+      "public/klik/src/paginas/achtergrond.js",
+      "public/klik/src/casino/lobby.js",
+      "public/klik/src/casino/grenzen.js",
+      "public/klik/src/casino/eerlijk.js",
+      "public/klik/src/casino/kaart.js",
+      "public/klik/src/casino/stats.js",
+      "public/klik/src/kern/proef.js",
+      "public/klik/src/kern/start.js"
+    ]
+  },
+  "klik": {
+    "css": [
+      "public/klik/src/css/",
+      "public/klik/src/css/20-schil/",
+      "public/klik/src/css/30-componenten/",
+      "public/klik/src/css/40-schermen/start.css",
+      "public/klik/src/css/40-schermen/kopbeeld.css"
+    ]
+  },
+  "persoon": {
+    "js": [
       "gedeeld/persoon/persoon.js",
       "gedeeld/persoon/catalogus.js",
       "public/klik/src/persoon/houding.js",
@@ -42,40 +76,154 @@
       "public/klik/src/persoon/snit/ring-handen.js",
       "public/klik/src/persoon/persoon-svg.js",
       "public/klik/src/persoon/persoon-canvas.js",
-      "public/klik/src/persoon/persoon-beeld.js"
-    ]
+      "public/klik/src/persoon/persoon-beeld.js",
+      "public/klik/src/persoon/persoon-sprites.js"
+    ],
+    "rust": true
   },
-  "klik": {
+  "klussen": {
+    "css": [
+      "public/klik/src/css/40-schermen/straat.css",
+      "public/klik/src/css/40-schermen/bajes.css"
+    ],
+    "paden": [
+      "/game/straat/klussen",
+      "/game/straat",
+      "/game/bajes"
+    ],
+    "rust": true
+  },
+  "straat": {
     "js": [
-      "public/klik/src/ui/geluid.js",
-      "public/klik/src/ui/",
-      "public/klik/src/teksten/",
-      "public/klik/src/paginas/",
-      "public/klik/src/casino/lobby.js",
-      "public/klik/src/casino/grenzen.js",
-      "public/klik/src/casino/eerlijk.js",
-      "public/klik/src/casino/kaart.js",
-      "public/klik/src/casino/stats.js",
-      "public/klik/src/kern/proef.js",
-      "public/klik/src/kern/start.js"
+      "public/klik/src/teksten/werk.js",
+      "public/klik/src/teksten/autos.js",
+      "public/klik/src/teksten/huurmoord.js",
+      "public/klik/src/paginas/straat-werk.js",
+      "public/klik/src/paginas/straat-autos.js",
+      "public/klik/src/paginas/straat-huurmoord.js"
     ],
     "css": [
-      "public/klik/src/css/",
-      "public/klik/src/css/20-schil/",
-      "public/klik/src/css/30-componenten/",
-      "public/klik/src/css/40-schermen/"
+      "public/klik/src/css/40-schermen/werk.css",
+      "public/klik/src/css/40-schermen/autos.css",
+      "public/klik/src/css/40-schermen/bezit.css"
+    ],
+    "paden": [
+      "/game/straat/werk",
+      "/game/straat/autos",
+      "/game/straat/huurmoord"
+    ],
+    "na": [
+      "persoon"
+    ]
+  },
+  "geld": {
+    "js": [
+      "public/klik/src/teksten/bank.js",
+      "public/klik/src/teksten/beurs.js",
+      "public/klik/src/teksten/bezit.js",
+      "public/klik/src/teksten/witwassen.js",
+      "public/klik/src/teksten/stromen.js",
+      "public/klik/src/paginas/geld-bank.js",
+      "public/klik/src/paginas/geld-beurs.js",
+      "public/klik/src/paginas/geld-bezit.js",
+      "public/klik/src/paginas/geld-witwassen.js",
+      "public/klik/src/paginas/geld-stromen.js"
+    ],
+    "css": [
+      "public/klik/src/css/40-schermen/geld.css",
+      "public/klik/src/css/40-schermen/beurs.css",
+      "public/klik/src/css/40-schermen/bezit.css",
+      "public/klik/src/css/40-schermen/witwassen.css"
+    ],
+    "paden": [
+      "/game/geld"
+    ],
+    "na": [
+      "persoon"
+    ]
+  },
+  "jij": {
+    "js": [
+      "public/klik/src/teksten/jij.js",
+      "public/klik/src/teksten/maker.js",
+      "public/klik/src/teksten/uiterlijk.js",
+      "public/klik/src/teksten/uitrusting.js",
+      "public/klik/src/teksten/trainen.js",
+      "public/klik/src/teksten/lid.js",
+      "public/klik/src/teksten/instellingen.js",
+      "public/klik/src/paginas/jij.js",
+      "public/klik/src/paginas/jij-doelen.js",
+      "public/klik/src/paginas/jij-familie.js",
+      "public/klik/src/paginas/jij-instellingen.js",
+      "public/klik/src/paginas/jij-lid.js",
+      "public/klik/src/paginas/jij-ranglijst.js",
+      "public/klik/src/paginas/jij-trainen.js",
+      "public/klik/src/paginas/jij-uiterlijk.js",
+      "public/klik/src/paginas/jij-uitrusting.js",
+      "public/klik/src/paginas/maker.js"
+    ],
+    "css": [
+      "public/klik/src/css/40-schermen/jij.css",
+      "public/klik/src/css/40-schermen/jij-trainen.css",
+      "public/klik/src/css/40-schermen/lid.css",
+      "public/klik/src/css/40-schermen/maker.css",
+      "public/klik/src/css/40-schermen/uitrusting.css",
+      "public/klik/src/css/40-schermen/uiterlijk.css"
+    ],
+    "paden": [
+      "/game/jij"
+    ],
+    "na": [
+      "persoon"
+    ]
+  },
+  "achtergrond": {
+    "css": [
+      "public/klik/src/css/40-schermen/achtergrond.css"
+    ],
+    "paden": [
+      "/game/jij/achtergrond"
+    ],
+    "na": [
+      "persoon"
+    ]
+  },
+  "wbj": {
+    "css": [
+      "public/klik/src/css/40-schermen/wie-ben-jij.css"
+    ],
+    "paden": [
+      "/game/wie-ben-jij"
+    ],
+    "na": [
+      "persoon"
+    ]
+  },
+  "stad": {
+    "js": [
+      "public/klik/src/teksten/stad-kijk.js",
+      "public/klik/src/paginas/stad-kijk.js"
+    ],
+    "css": [
+      "public/klik/src/css/40-schermen/stad-kijk.css"
+    ],
+    "paden": [
+      "/game/stad"
     ]
   },
   "mg": {
     "js": [
       "public/klik/src/mg/",
       "gedeeld/mg/",
-      "public/klik/src/persoon/persoon-sprites.js",
-      "public/klik/src/mg/teken/"
+      "public/klik/src/mg/teken/",
+      "public/klik/src/kern/mg-persoon.js"
     ],
     "css": [
       "public/klik/src/css/00-lagen.css",
       "public/klik/src/css/50-mg/"
+    ],
+    "na": [
+      "persoon"
     ]
   },
   "casino": {

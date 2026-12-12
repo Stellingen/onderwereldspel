@@ -26,9 +26,9 @@ const LID_VAN = {
   'Trainingen tegelijk': ['training'], 'Trainingen in de wachtrij': ['training'], 'Baantjes tegelijk': ['baantjes'],
   'Kas van je zaken vol na': ['kasVol'], 'Zwart geld vanzelf in je kluis': ['zwartNaarKluis'], 'Outfits bewaren': ['outfits'],
   'Geldstromen terugkijken': ['geldstromen'], 'Koersen terugkijken': ['koersen'], 'Dagdoelen ruilen per dag': ['dagdoelenRuilen'],
-  'Hoogste inzet in het casino': ['casinoLimiet'], 'Label bij je naam': ['label'],
-  // de Pixelstad staat niet meer op de site (besluit eigenaar 12 dec): één regel voor al zijn rijen in LID
-  'De Pixelstad, opent later': ['toegang', 'plekken', 'klussen', 'verhaal', 'doelen', 'wijken', 'crew', 'vervoer', 'trein', 'schuil', 'kleding']
+  'Hoogste inzet in het casino': ['casinoLimiet'], 'Label bij je naam': ['label']
+  // De Pixelstad is dicht (besluit eigenaar 12 dec): zijn rijen in LID staan niet in de tabel; onder de tabel staat alleen
+  // wanneer hij opent (08-lidmaatschap.js, pixelstad).
 };
 
 // D56: rijen van LID die 08-teksten niet heeft. [groep in de tabel, na de rij, id in LID, naam, cel per maat]
@@ -43,11 +43,16 @@ const AANVULLING = [
   ['Klikspel', 'Hoogste inzet in het casino', 'uiterlijk', 'Eigen fiches in het casino', t => (t === 'gratis' ? 'nee' : 'ja')]
 ];
 
+// Twee standen (A2-8, besluit eigenaar 12 dec). Betalen aan (h.betalen): de volledige tekst. Betalen uit (OW_BETAAL=uit, de
+// standaard): prijzen, voordelen en de proefweek (die vraagt geen betaling), één zin dat lid worden binnenkort kan, en niets
+// over afrekenen, opzeggen, herroepen of overstappen (geen koopknop, geen blokken daarover, geen vragen daarover).
+const UIT = p => p.betalen_uit.blokken;   // 0 zoekmachines, 1 kop, 2 zin binnenkort, 3 geruststelling, 4 proefweek
+
 module.exports = function lidmaatschap(h) {
   const p = h.T.pagina('lidmaatschap');
   const delen = [V.symbolen(['i-vink', 'i-slot', 'i-munt', 'i-kans', 'i-pijl-r'])];
 
-  const k = V.blokVan(p, 'kop');
+  const k = h.betalen ? V.blokVan(p, 'kop') : UIT(p)[1];
   delen.push(V.bannerTab(h, { kop: V.zonderSterren(k.kop), tekst: k.tekst, icoon: V.tabIcoon('lidmaatschap') }));
 
   // menustrook (telefoon): drie vakjes naast elkaar, tikken springt naar de kaart
@@ -65,16 +70,19 @@ module.exports = function lidmaatschap(h) {
     `<input type="radio" name="periode" id="per-jaar" value="jaar"><label for="per-jaar">${perJaar}</label></fieldset>`;
 
   delen.push(`<div class="muur lid"><ul class="strook" aria-label="${h.esc(h.tabNaam('lidmaatschap'))}">${strook}</ul>${schakelaar}` +
-    `<ul class="kaarten kaarten--lid">${kaarten(h, p)}</ul>${V.alineas(h, V.blokVan(p, 'regel_onder_de_kaarten').tekst, 'lid__regel')}</div>`);
+    `<ul class="kaarten kaarten--lid">${kaarten(h, p)}</ul>${V.alineas(h, onderDeKaarten(h, p), 'lid__regel')}</div>`);
 
   // drie geruststellingen
-  const rust = V.blokVan(p, 'drie_geruststellingen').tekst.map((t, i) =>
+  const rustTekst = V.blokVan(p, 'drie_geruststellingen').tekst.slice();
+  if (!h.betalen) rustTekst[0] = UIT(p)[3].tekst;          // opzeggen kan pas als je lid kunt worden
+  const rust = rustTekst.map((t, i) =>
     `<li>${V.ico(['i-slot', 'i-kans', 'i-munt'][i], 'rust__ico')}<p>${h.html(t)}</p></li>`).join('');
   delen.push(h.blok('zeker', `<ul class="rust">${rust}</ul>`));
 
   // proefweek: zonder script en zonder account de versie "vanaf rang …"
   const proef = p.proefweek.blokken;
-  delen.push(h.blok('proefweek', `<div class="proef"><h2>${V.kop(h, proef[0].kop)}</h2>${V.alineas(h, [proef[0].tekst, proef[1].tekst], 'blok__tekst')}` +
+  const proefTekst = h.betalen ? proef[0].tekst : UIT(p)[4].tekst;
+  delen.push(h.blok('proefweek', `<div class="proef"><h2>${V.kop(h, proef[0].kop)}</h2>${V.alineas(h, [proefTekst, proef[1].tekst], 'blok__tekst')}` +
     `<div class="proef__knop">${V.speel(h, V.knoppen(proef[1].knop)[0].label, '/lidmaatschap')}</div></div>`));
 
   delen.push(tabel(h, p));
@@ -85,7 +93,7 @@ module.exports = function lidmaatschap(h) {
   // vijf blokken; "na een jaar" hoort onder Betalen
   const vijf = p.vijf_blokken.blokken;
   const naJaar = vijf.find(x => !x.kop);
-  const blokken = vijf.filter(x => x.kop).map(x => {
+  const blokken = vijf.filter(x => x.kop && (h.betalen || x.kop === '**Als je lidmaatschap afloopt**')).map(x => {
     const tekst = V.lijst(x.tekst).concat(x.kop === '**Betalen**' ? [naJaar.tekst] : []);
     const al = V.alineas(h, tekst);
     return al ? `<section class="vijf__blok" id="${x.kop === '**Bedenktijd en herroepen**' ? 'herroepen' : x.kop === '**Opzeggen**' ? 'opzeggen' : ''}"><h2>${V.kop(h, x.kop)}</h2>${al}</section>` : '';
@@ -93,23 +101,35 @@ module.exports = function lidmaatschap(h) {
   delen.push(h.blok('regels', `<div class="vijf">${blokken}</div>`));
 
   // zes vragen uit hulp-data.js, met dezelfde tekst als op /hulp
-  const ids = ['winnen-betalen', 'casino-meer-terug', 'opzeggen-spullen', 'herroepen', 'cadeau', 'opnieuw-beginnen'];
+  const ids = ['winnen-betalen', 'casino-meer-terug', 'opzeggen-spullen', 'herroepen', 'cadeau', 'opnieuw-beginnen']
+    .filter(id => h.betalen || !['opzeggen-spullen', 'herroepen', 'cadeau'].includes(id));
   const vragen = ids.map(id => h.hulp.vraag(id)).map(v => {
     const a = h.html(v.antwoord.replace(/\]\(#/g, '](/hulp#'));
     return a ? `<details class="vraag"><summary>${h.html(v.vraag)}</summary><p class="vraag__antwoord">${a}</p></details>` : '';
   }).join('');
   delen.push(h.blok('vragen', `<h2>${h.esc(h.tabNaam('hulp'))}</h2><div class="vragen">${vragen}</div>` +
-    `<p class="blok__link">${h.html(V.blokVan(p, 'vragen').links)}</p>`));
+    (h.betalen ? `<p class="blok__link">${h.html(V.blokVan(p, 'vragen').links)}</p>` : '')));
   return delen.join('\n');
 };
+
+// titel, beschrijving en alt: zonder betalen niets over betalen, opzeggen of herroepen
+module.exports.meta = function (h) {
+  return h.betalen ? null : UIT(h.T.pagina('lidmaatschap'))[0];
+};
+
+// de regels onder de kaarten: met betalen ook "Liever geen abonnement?", zonder betalen "Lid worden kan binnenkort."
+function onderDeKaarten(h, p) {
+  const t = V.lijst(V.blokVan(p, 'regel_onder_de_kaarten').tekst);
+  return h.betalen ? t : [t[0], UIT(p)[2].tekst];
+}
 
 // De drie kaarten, van groot naar klein in de html (telefoon); de computer zet ze als S, M, L (site.css).
 function kaarten(h, p) {
   const b = p.drie_kaarten.blokken;
   const def = {
     gratis: { blok: b[0], jaar: null, knop: V.speel(h, V.knoppen(b[0].knop)[0].label, '/lidmaatschap') },
-    vip: { blok: b[2], jaar: b[4], knop: lidKnop(h, b[2].knop, 'vip') },
-    hr: { blok: b[3], jaar: b[5], knop: lidKnop(h, b[3].knop, 'hr') }
+    vip: { blok: b[2], jaar: b[4], knop: h.betalen ? lidKnop(h, b[2].knop, 'vip') : '' },
+    hr: { blok: b[3], jaar: b[5], knop: h.betalen ? lidKnop(h, b[3].knop, 'hr') : '' }
   };
   return ['hr', 'vip', 'gratis'].map(t => {
     const { blok, jaar, knop } = def[t];
@@ -181,7 +201,8 @@ function tabel(h, p) {
     return `<tr${r.lid.length ? ` data-lid="${r.lid.join(' ')}"` : ''}><th scope="row">${label}</th>${cellen.map((c, i) => cel(c, i, i === 2 && vet)).join('')}</tr>`;
   }).join('');
   return h.blok('tabel', `<h2>${V.kop(h, kopBlok.kop)}</h2><div class="tabel-kader tabel-kader--lid"><table class="tabel tabel--lid">` +
-    `<caption>${h.esc(onderschrift)}</caption><thead><tr><td class="tk tk--leeg"></td>${th}</tr></thead><tbody>${tr}</tbody></table></div>`);
+    `<caption>${h.esc(onderschrift)}</caption><thead><tr><td class="tk tk--leeg"></td>${th}</tr></thead><tbody>${tr}</tbody></table></div>` +
+    V.alineas(h, V.blokVan(p, 'pixelstad').tekst, 'blok__tekst lid__stad'));
 }
 
 module.exports.AANVULLING = AANVULLING;

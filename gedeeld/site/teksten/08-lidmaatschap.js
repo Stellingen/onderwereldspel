@@ -72,7 +72,6 @@ module.exports = {
           'Wachttijden {wacht_vip_korter} korter',
           'Zwart geld vanzelf in je kluis',
           'VIP bij je naam',
-          'De Pixelstad zodra die opent',
         ],
         knop: '[Word VIP]',
       },
@@ -88,7 +87,6 @@ module.exports = {
           'Wachttijden {wacht_hr_korter} korter',
           'Zwart geld vanzelf in je kluis',
           'High roller bij je naam',
-          'De Pixelstad zodra die opent',
         ],
         knop: '[Word High roller]',
       },
@@ -194,9 +192,38 @@ module.exports = {
           ['Dagdoelen ruilen per dag', '{dagdoelen_ruilen_gratis}', '{dagdoelen_ruilen_vip}', '{dagdoelen_ruilen_hr}'],
           ['Hoogste inzet in het casino', '{casino_limiet_gratis}', '{casino_limiet_vip}', '{casino_limiet_hr}'],
           ['Label bij je naam', 'nee', 'VIP', 'High roller'],
-          // De Pixelstad staat niet meer op de site (besluit eigenaar 12 dec): één regel dat hij later opent voor leden.
-          ['De Pixelstad, opent later', 'nee', 'ja', 'ja'],
         ],
+      },
+    ],
+  },
+  // De Pixelstad is dicht (besluit eigenaar 12 dec): geen voordeel in kaart of tabel, alleen wanneer hij opent.
+  pixelstad: {
+    blokken: [
+      {
+        tekst: 'De Pixelstad opent op {stad_opent}.',
+      },
+    ],
+  },
+  // Zolang betalen uit staat (OW_BETAAL=uit, fase 0): prijzen en voordelen wel, geen belofte over afrekenen of opzeggen.
+  betalen_uit: {
+    blokken: [
+      {
+        titel: 'Gratis, VIP of High roller · Onderwereld',
+        beschrijving: 'Het klikspel is gratis. VIP kost {prijs_vip} en High roller {prijs_hr} per maand. Zie wat je met elk lidmaatschap krijgt. Lid worden kan binnenkort.',
+        alt: 'Drie bekers van klein naar groot op een donkere bar, de grootste in goud.',
+      },
+      {
+        kop: '**Kies je maat**',
+        tekst: 'Het klikspel is gratis. Met VIP of High roller ga je sneller.',
+      },
+      {
+        tekst: 'Lid worden kan binnenkort.',
+      },
+      {
+        tekst: '**Gratis blijft gratis.** Het hele klikspel en seizoen 1 van het verhaal kosten niets.',
+      },
+      {
+        tekst: 'Gratis en zonder betaalgegevens. Na die week speel je gratis verder.',
       },
     ],
   },

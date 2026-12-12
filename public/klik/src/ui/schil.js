@@ -183,20 +183,85 @@
     if (P && c && typeof c === 'object' && Object.keys(c).length) { try { return P.spec(c); } catch (e) { /* terug naar het voorbeeld */ } }
     return P && P.VOORBEELDEN ? P.VOORBEELDEN[0] : null;
   }
+  // De tekenaar (bundel persoon) zit niet in kern.js; hij laadt na het eerste beeld (kern/laad.js). Tot hij er is, komt het
+  // beeld uit de voorraad van de vorige keer (IndexedDB 'ow-beeld': een PNG per personage, beeld, maat en versie van de
+  // tekenaar). Dezelfde maat, hetzelfde canvas: als de tekenaar daarna tekent, verspringt er niets.
+  const voorraad = (() => {
+    let db = null;
+    const open = () => db || (db = new Promise(klaar => {
+      try {
+        const r = w.indexedDB.open('ow-beeld', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('b');
+        r.onsuccess = () => klaar(r.result);
+        r.onerror = () => klaar(null);
+        r.onblocked = () => klaar(null);
+      } catch (e) { klaar(null); }
+    }));
+    const zaak = (wat, ...a) => open().then(d => new Promise(klaar => {
+      if (!d) return klaar(null);
+      try {
+        const t = d.transaction('b', wat === 'get' ? 'readonly' : 'readwrite');
+        const r = t.objectStore('b')[wat](...a);
+        r.onsuccess = () => klaar(r.result);
+        r.onerror = () => klaar(null);
+      } catch (e) { klaar(null); }
+    }));
+    return { lees: k => zaak('get', k), schrijf: (k, v) => zaak('put', v, k) };
+  })();
+  // de versie van de tekenaar zit in de naam van zijn bundel: een nieuwe tekenaar = een nieuwe sleutel
+  function voorraadSleutel(o, dpr) {
+    const c = w.S && w.S.profiel && w.S.profiel.char;
+    const b = (OW.opstart && OW.opstart.bundels && OW.opstart.bundels.persoon) || '';
+    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : ''].join('|');
+  }
+  function zetBeeld(doek, bm) {
+    if (doek.width !== bm.width) doek.width = bm.width;
+    if (doek.height !== bm.height) doek.height = bm.height;
+    const ctx = doek.getContext('2d');
+    ctx.clearRect(0, 0, doek.width, doek.height);
+    ctx.drawImage(bm, 0, 0);
+    doek.hidden = false;
+  }
   function tekenPersoon(doek, o) {
-    const P = OW.Persoon, spec = specNu();
-    if (!doek || !P || !spec || typeof P.beeld !== 'function') { if (doek) doek.hidden = true; return Promise.resolve(false); }
+    if (!doek) return Promise.resolve(false);
+    o = o || {};
     const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
-    return P.beeld(spec, { beeld: o.beeld || 'hoofd', maat: o.maat || 48, dpr }).then(bm => {
-      if (!doek.isConnected) return false;
-      if (doek.width !== bm.width) doek.width = bm.width;
-      if (doek.height !== bm.height) doek.height = bm.height;
-      const ctx = doek.getContext('2d');
-      ctx.clearRect(0, 0, doek.width, doek.height);
-      ctx.drawImage(bm, 0, 0);
-      doek.hidden = false;
-      return true;
-    }).catch(e => { OW.fout(e, 'schil personage'); doek.hidden = true; return false; });
+    const sleutel = voorraadSleutel(o, dpr);
+    if (doek.__persoon !== sleutel) doek.__echt = false;
+    doek.__persoon = sleutel;
+    const echt = () => {
+      const P = OW.Persoon, spec = specNu();
+      if (!P || !spec || typeof P.beeld !== 'function') return false;
+      return P.beeld(spec, { beeld: o.beeld || 'hoofd', maat: o.maat || 48, dpr }).then(bm => {
+        if (!doek.isConnected || doek.__persoon !== sleutel) return false;
+        doek.__echt = true;
+        zetBeeld(doek, bm);
+        // voor de volgende koude start, in rustige tijd
+        const bewaar = () => { try { doek.toBlob(blob => { if (blob) voorraad.schrijf(sleutel, blob); }, 'image/png'); } catch (e) { /* geen voorraad */ } };
+        if (w.requestIdleCallback) w.requestIdleCallback(bewaar, { timeout: 4000 }); else setTimeout(bewaar, 500);
+        return true;
+      });
+    };
+    if (OW.Persoon && typeof OW.Persoon.beeld === 'function') {
+      const r = echt();
+      return Promise.resolve(r).catch(e => { OW.fout(e, 'schil personage'); doek.hidden = true; return false; });
+    }
+    // eerst de voorraad. Staat het beeld daar, dan tekent de tekenaar pas als hij in rust geladen is (kern/laad.js);
+    // staat het er niet (nieuw apparaat), dan laadt hij meteen na het eerste beeld. Tot dan blijft de plek gereserveerd.
+    const uitVoorraad = voorraad.lees(sleutel).then(blob => (blob && w.createImageBitmap ? w.createImageBitmap(blob) : null))
+      .then(bm => { if (bm && doek.isConnected && doek.__persoon === sleutel && !doek.__echt) zetBeeld(doek, bm); return !!bm; }, () => false);
+    const naBeeld = () => new Promise(k => w.requestAnimationFrame(() => setTimeout(k, 0)));
+    const metTekenaar = uitVoorraad.then(v => {
+      if (!OW.laad) return false;
+      return v && OW.laad.opKlaar ? OW.laad.opKlaar('persoon') : naBeeld().then(() => OW.laad('persoon'));
+    }).then(ok => {
+      if (!ok || !doek.isConnected || doek.__persoon !== sleutel) return false;
+      return echt();
+    });
+    return Promise.all([uitVoorraad, metTekenaar]).then(([v, e]) => {
+      if (!v && !e && doek.isConnected) doek.hidden = true;
+      return v || e;
+    }).catch(e => { OW.fout(e, 'schil personage'); return false; });
   }
 
   // ---------------------------------------------------------------- navigatie bijwerken

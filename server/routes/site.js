@@ -192,7 +192,7 @@ function stuurBuffer(req, res, b, cache, etag) {
 
 // ---------------------------------------------------------------- hulpjes voor het renderen
 
-function maakHulpjes({ feiten, productie, sprite, openGezien }) {
+function maakHulpjes({ feiten, productie, sprite, openGezien, betalen }) {
   const vul = (tekst, extra) => {
     const waarden = extra ? Object.assign({}, feiten, extra) : feiten;
     const uit = F.vul(tekst, waarden, { open: productie ? 'fout' : 'weglaten' });
@@ -248,7 +248,9 @@ function maakHulpjes({ feiten, productie, sprite, openGezien }) {
   };
   // naam van een tab zoals de tabbalk hem schrijft ('lidmaatschap' → 'Lidmaatschap')
   const tabNaam = naam => kader.tabbalk.tabs[TABS.findIndex(t => t.naam === naam)];
-  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader, bannerBeeld, tabNaam };
+  // betalen: staat afrekenen aan (ctx.betaal.aan, OW_BETAAL nep of mollie)? Uit (de standaard) belooft de site niets over
+  // afrekenen, opzeggen of herroepen (A2-8, besluit eigenaar 12 dec).
+  return { T, F, H, f: feiten, vul, html, tekst: vlak, esc, knop, icoon, banner, blok, verder, hulp: H, kader, bannerBeeld, tabNaam, betalen: !!betalen };
 }
 
 // ---------------------------------------------------------------- de vaste delen: tabbalk en voet
@@ -265,7 +267,8 @@ function tabbalk(h, actief) {
 function voet(h) {
   const v = h.kader.voet;
   const kol = v.kolommen.map((k, i) => {
-    const links = k.links.split(' · ').map(l => `<li>${h.html(l)}</li>`).join('');
+    // zonder betalen is er niets op te zeggen: de link Lidmaatschap opzeggen valt weg
+    const links = k.links.split(' · ').filter(l => h.betalen || !/opzeggen\]/i.test(l)).map(l => `<li>${h.html(l)}</li>`).join('');
     return `<li><h2 id="voet-${i}">${h.esc(k.kop)}</h2><ul aria-labelledby="voet-${i}">${links}</ul></li>`;
   }).join('');
   const onder = [v.over, v.regels, v.bedrijf].map(t => h.html(t, { jaar: String(new Date().getFullYear()) })).filter(Boolean)
@@ -391,7 +394,7 @@ module.exports = function site(app, ctx) {
     const sj = maakSjabloon(lees(path.join(SITE, 'sjabloon.html')), { publicMap: PUBLIC });
     const feiten = F.feiten();
     const openGezien = new Set();
-    const h = maakHulpjes({ feiten, productie, sprite, openGezien });
+    const h = maakHulpjes({ feiten, productie, sprite, openGezien, betalen: !!(ctx.betaal && ctx.betaal.aan) });
     const k = h.kader;
     const csp = ["default-src 'self'", "script-src 'self'", "script-src-attr 'none'", `style-src 'self' 'sha256-${kernHash}'`,
       "style-src-attr 'none'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "media-src 'self'",

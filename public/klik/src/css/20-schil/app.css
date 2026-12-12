@@ -6,6 +6,7 @@
 .app__hoofd{flex:1;min-inline-size:0;padding:var(--s-4) var(--s-4) calc(var(--tabbalk-h) + var(--s-8) + env(safe-area-inset-bottom,0px))}
 .app__hoofd>*{max-inline-size:var(--inhoud-max);margin-inline:auto}
 /* de pagina krijgt de focus bij een paginawissel (kern/router.js); de kop eronder toont waar je bent */
+html.laadt,html.laadt *{cursor:progress}   /* er laadt een bundel voor het volgende scherm (kern/laad.js) */
 .app__hoofd:focus{outline:none}
 .app__hoofd:focus-visible{box-shadow:none}
 .app__onderdelen{padding:var(--s-2) var(--s-4) 0}
