@@ -557,7 +557,8 @@ test('Mijn account: alleen ingelogd, apparaten, wachtwoord, herstelcode, voorkeu
   assert.equal(p.status, 200);
   assert.ok(main(p.d).includes(`Ingelogd als ${r.naam}`));
   assert.match(main(p.d), /Je speelt gratis\./);
-  assert.match(main(p.d), /E-mailadres: geen\. Dat vragen we pas als je lid wordt\./);
+  // deze server draait zonder OW_BETAAL: betalen staat uit, dan belooft de site niets over lid worden (A2-8, 12 dec)
+  assert.match(main(p.d), /E-mailadres: geen\. Dat heb je nu niet nodig\./);
   assert.match(main(p.d), /Safari op iOS, laatst actief vandaag om \d\d:\d\d/);
   assert.equal((main(p.d).match(/Dit apparaat/g) || []).length, 1);
   // het andere apparaat uitloggen

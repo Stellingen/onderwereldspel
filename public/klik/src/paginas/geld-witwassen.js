@@ -8,7 +8,7 @@
  *
  * De server beslist (server/routes/witwas.js): GET /api/witwas rondt af wat klaar is en geeft het overzicht (dat is
  * innen), POST /api/witwas start een ronde. Het zwart gaat er bij de start af, het wit komt bij het innen op je bank.
- * Gedeelde hulp (OW.geldbron, OW.geldbeeld, OW.bedragveld, OW.geldLaden) staat in paginas/geld-bezit.js.
+ * Gedeelde hulp (OW.geldbron, OW.geldbeeld, OW.geldLaden) staat in paginas/geld-bezit.js.
  */
 (function (w) {
   'use strict';

@@ -6,6 +6,7 @@
  *   Persoon.sprites(spec, {H, rijen, aan})        → Promise<{ bitmap, beelden, sleutel, H, ms, bron }>
  *   Persoon.vooraf(spelId | {rijen, hoogte, doek}) → Promise: bouwt het blad van jouw personage in rustige stukjes, zodat
  *                                                   Persoon.sprites bij het openen van het spel uit de tussenopslag komt
+ *                                                   (met je kleren uit de kast: OW.schil.kleding(), zoals het raamwerk)
  *   Persoon.spriteOpslag: { stats(), leeg(), MAX_BYTES }
  *
  * Rijen (beeld 'rij:i'; anker ax, ay = midden tussen de voeten, op de vloer, in elke cel van een rij gelijk):
@@ -526,13 +527,17 @@
     const c = wortel.S && wortel.S.profiel ? wortel.S.profiel.char : null;
     return P.spec(c && typeof c === 'object' ? c : {});
   }
+  // de kleding uit de kast van de server, net als het raamwerk (mg-kern kledingNu): anders past het blad niet bij het spel
+  function eigenKleding() {
+    try { const S = wortel.OW && wortel.OW.schil; return S && typeof S.kleding === 'function' ? S.kleding() || undefined : undefined; } catch (e) { return undefined; }
+  }
   // In stukjes: één beeld per taak (onder 16 ms), tot het af is; vraagt het spel er eerder om, dan maakt sprites() het af.
   function vooraf(spel, opties) {
     const plan = planVan(spel);
     if (!plan) return Promise.resolve(null);
     const o = opties || {};
     let v;
-    try { v = voorbereid(o.spec || eigenPersoon(), { H: o.H || geschatteH(plan), rijen: plan.rijen, aan: o.aan }); } catch (e) { return Promise.resolve(null); }
+    try { v = voorbereid(o.spec || eigenPersoon(), { H: o.H || geschatteH(plan), rijen: plan.rijen, aan: o.aan || (o.spec ? undefined : eigenKleding()) }); } catch (e) { return Promise.resolve(null); }
     const er = zoek(v); if (er) return Promise.resolve(er);
     const lopend = zoekBezig(v); if (lopend) return lopend.belofte;
     stats.vooraf++;

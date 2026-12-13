@@ -89,8 +89,9 @@ test('met sessie: de HTML met opstartgegevens, strikte CSP met nonce, bundels me
   assert.ok(html.includes(`nonce="${nonce}"`));
   assert.ok(!/\{\{[A-Z_]+/.test(html), 'geen plekhouders over');
   const srcs = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(srcs.length, 2);
-  for (const s of srcs) assert.match(s, /^\/b\/(kern|klik)\.[0-9a-f]{10}\.js$/);
+  // koude start (A2-4, docs/revamp/bouw/koude-start.md): klik.js zit in kern.js; de andere bundels laadt OW.laad per pad of in rust
+  assert.equal(srcs.length, 1);
+  assert.match(srcs[0], /^\/b\/kern\.[0-9a-f]{10}\.js$/);
   assert.match(html, /<link rel="stylesheet" href="\/b\/klik\.[0-9a-f]{10}\.css">/);
   assert.ok(!/(src|href)="\/(js|css)\//.test(html), 'niets van het bevroren verhaal');
 
@@ -134,7 +135,9 @@ test('/b/: immutable bij de goede hash, br of gzip naar keuze, ETag en 304, onbe
   assert.match(ruw.headers.get('content-type'), /^text\/javascript/);
   assert.equal(ruw.headers.get('vary'), 'Accept-Encoding');
   const tekst = await ruw.text();
-  assert.ok(tekst.startsWith('/* ==== public/klik/src/kern/ow.js ==== */'));
+  // vooraan de bundelkaart (OW.bundelKaart, A2-4), daarna als eerste bronbestand kern/ow.js
+  assert.ok(tekst.startsWith('/* ==== (bundelkaart uit public/klik/bundels.json) ==== */\n'));
+  assert.ok(/\n\/\* ==== public\/klik\/src\/kern\/ow\.js ==== \*\//.test(tekst.slice(0, 20000)));
   assert.equal(crypto.createHash('sha256').update(tekst).digest('hex').slice(0, 10), kern.split('.')[1], 'hash = inhoud');
 
   // gzip en brotli (brotli komt binnen enkele seconden na het opstarten; de testserver draait al)

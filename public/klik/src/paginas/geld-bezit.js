@@ -14,7 +14,6 @@
  *   OW.geldbron.haal(soort)   soort 'bezit' | 'witwas' | 'bank': GET /api/<soort>, één verzoek tegelijk
  *   OW.geldbron.neem(soort, antwoord), .data(soort), .fout(soort), .sleutel(soort)
  *   OW.geldbeeld.teken(canvas, soort)   sfeerbeeld 1200 × 320 voor 'winkels', 'wasserette' of 'haven'
- *   OW.bedragveld.lees(tekst)  '2,5m' of '€ 25.000' → centen (of null); .html(o) het veld met snelknoppen
  *   OW.geldvraag(o)            een vraag in het midden met Annuleren en één hoofdknop die een serveractie doet; een fout
  *                              blijft in het venster staan
  */
@@ -57,69 +56,6 @@
     data: s => bronVan(s).data,
     fout: s => bronVan(s).fout,
     sleutel: s => { const b = bronVan(s); return b.versie + ':' + (b.data ? 1 : 0) + ':' + (b.fout ? 1 : 0); }
-  };
-
-  // ================================================================ gedeeld: het bedragveld (eenvoudig, eigen aan Geld)
-  // '25.000', '€ 25.000', '2,5m', '25k', '1,2 mln' → centen; null als het geen bedrag is
-  function leesBedrag(x) {
-    let s = String(x == null ? '' : x).toLowerCase().replace(/[€\s ]/g, '');
-    if (!s) return null;
-    const m = /^(\d[\d.,]*)(k|m|mln|mld|miljoen)?$/.exec(s);
-    if (!m) return null;
-    let g = m[1];
-    const maal = m[2] === 'k' ? 1e3 : m[2] === 'm' || m[2] === 'mln' || m[2] === 'miljoen' ? 1e6 : m[2] === 'mld' ? 1e9 : 1;
-    if (maal > 1) g = g.replace(/\./g, '').replace(',', '.');
-    else if (/,\d{1,2}$/.test(g)) g = g.replace(/\./g, '').replace(',', '.');
-    else g = g.replace(/[.,]/g, '');
-    const e = Number(g) * maal;
-    if (!isFinite(e) || e < 0) return null;
-    return Math.round(e * 100);
-  }
-  const punten = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  OW.bedragveld = {
-    lees: leesBedrag,
-    // tekst in het veld voor een bedrag in centen (hele euro's naar beneden, zonder €)
-    vul: c => (c > 0 ? punten(Math.floor(c / 100)) : ''),
-    // o = { id, label, hulp, snel: [[label, centen], ...], waarde }
-    html(o) {
-      return h`<div class="veld bedragveld">
-        <label class="veld__label" for="${o.id}">${o.label}</label>
-        <div class="invoer-groep"><span class="invoer-groep__voor" aria-hidden="true">€</span>
-          <input class="invoer" id="${o.id}" name="bedrag" inputmode="decimal" autocomplete="off" spellcheck="false" value="${o.waarde || ''}"
-            aria-describedby="${o.id}-hulp ${o.id}-fout"></div>
-        ${o.snel && o.snel.length ? h`<div class="snelbedrag">${o.snel.map(s => h`<button type="button" data-snel="${s[1]}"${s[1] > 0 ? '' : OW.ruw(' disabled')}>${s[0]}</button>`)}</div>` : ''}
-        <p class="veld__hulp" id="${o.id}-hulp">${o.hulp || ''}</p>
-        <p class="veld__fout" id="${o.id}-fout" aria-live="polite"></p>
-      </div>`;
-    },
-    // koppelt de snelknoppen en het invoerveld in een doos; bij elke wijziging fn(centen|null)
-    koppel(doos, fn) {
-      const inv = doos.querySelector('.bedragveld input');
-      const zet = () => fn(leesBedrag(inv.value));
-      doos.addEventListener('click', e => {
-        const b = e.target.closest && e.target.closest('[data-snel]');
-        if (!b || b.disabled) return;
-        inv.value = OW.bedragveld.vul(+b.getAttribute('data-snel'));
-        for (const x of doos.querySelectorAll('[data-snel]')) x.setAttribute('aria-pressed', String(x === b));
-        zet();
-      });
-      inv.addEventListener('input', () => { for (const x of doos.querySelectorAll('[data-snel]')) x.removeAttribute('aria-pressed'); zet(); });
-      inv.addEventListener('keydown', e => {
-        if (e.code === 'Enter' || e.code === 'NumpadEnter') {
-          e.preventDefault();
-          const k = doos.closest('dialog') && doos.closest('dialog').querySelector('.blad__voet .knop--hoofd');
-          if (k) k.click();
-        }
-      });
-      zet();
-      return inv;
-    },
-    fout(doos, tekst) {
-      const f = doos.querySelector('.bedragveld .veld__fout');
-      const v = doos.querySelector('.bedragveld');
-      if (f) f.textContent = tekst || '';
-      if (v) v.classList.toggle('is-fout', !!tekst);
-    }
   };
 
   // ================================================================ gedeeld: een vraag met één serveractie
@@ -601,7 +537,7 @@
     else if (vol) voet = h`<span class="chip chip--messing">${ico('vink', 'ico ico--s')}${x.max > 1 ? t.statusAantal(x.aantal, x.max) : t.statusVanJou}</span>`;
     else voet = h`<button type="button" class="knop knop--klein" data-actie="bezit-status-koop" data-arg="${x.id}"${uitAttr(bank < x.prijs)}>${t.statusKoop(euro(x.prijs, 'kosten'))}</button>
       ${bank < x.prijs ? h`<small class="kleur-2">${t.teWeinig}</small>` : x.max > 1 && x.aantal ? h`<small class="kleur-2">${t.statusAantal(x.aantal, x.max)}</small>` : ''}`;
-    return h`<li class="vitrine vitrine--${x.rand}${x.open ? '' : ' is-op-slot'}${x.aantal ? ' is-van-jou' : ''}" data-status="${x.id}">
+    return h`<li class="vitrine vitrine--${x.rand}${x.open ? '' : ' is-op-slot'}${x.aantal ? ' is-van-jou' : ''}" data-status="${x.id}" tabindex="-1">
       ${vitrine(x.id, x.open)}
       <div class="vitrine__tekst"><h3 class="vitrine__naam">${x.naam}</h3>
         <p class="vitrine__prijs getal">${euro(x.prijs, 'kosten')}</p>
@@ -884,6 +820,14 @@
         const g = a && a.gekocht;
         if (!g) return;
         OW.meld({ soort: 'winst', titel: x.max > 1 && g.aantal > 1 ? t.statusGekochtMeer(g.aantal, x.max) : t.statusGekocht(x.naam, (a.status && a.status.titel) || x.titel), ico: 'aanzien' });
+        // na het tekenen staat de knop er vaak niet meer (nu "Van jou"): de focus naar de vitrine, niet naar het begin van de pagina
+        OW.naTekenen(() => {
+          const li = document.querySelector(`.vitrine[data-status="${x.id}"]`);
+          if (!li || li.contains(document.activeElement)) return;
+          const knop = li.querySelector('[data-actie="bezit-status-koop"]:not([aria-disabled="true"])');
+          if (knop) { knop.focus({ preventScroll: true }); return; }
+          li.focus({ preventScroll: true });   // tabindex -1 staat in de vitrine
+        });
       }
     });
   });

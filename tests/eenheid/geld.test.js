@@ -3,7 +3,8 @@
 // (public/klik/src/kern/doel.js, ontwerp 03 §3.4 en 01 §2.1).
 //  - bedragen volgens de regels van gedeeld/teksten/regels.js: € met vaste spatie, punt voor duizendtallen, minteken U+2212,
 //    ronde euro's zonder ,00, echt geld met centen;
-//  - bezit rondt naar beneden af, kosten naar boven, de rest gewoon; afkorten pas vanaf € 1 mln met drie cijfers;
+//  - op het scherm gaat elk bedrag naar beneden op hele euro's, wat de soort ook is (besluit naronde, 13 dec), zodat twee
+//    schermen voor hetzelfde bedrag nooit een euro verschillen; afkorten pas vanaf € 1 mln met drie cijfers;
 //  - nergens anders in de schil staat een € in de code;
 //  - het volgende doel: bajes gaat voor alles, een gemelde bron op zijn plek in de volgorde, anders de volgende rang.
 const test = require('node:test');
@@ -21,7 +22,7 @@ test('notatie: vaste spatie, punten, minteken, geen ,00', () => {
   assert.equal(geld.tekst(0), e('€ 0'));
   assert.equal(geld.tekst(1245000), e('€ 12.450'));
   assert.equal(geld.tekst(25000), e('€ 250'));
-  assert.equal(geld.tekst(123456789), e('€ 1.234.568'));
+  assert.equal(geld.tekst(123456789), e('€ 1.234.567'));
   assert.equal(geld.tekst(-120000, { teken: true }), e(MIN + '€ 1.200'));
   assert.equal(geld.tekst(-120000), e(MIN + '€ 1.200'), 'een negatief bedrag krijgt altijd het minteken');
   assert.equal(geld.tekst(184000, { teken: true }), e('+€ 1.840'));
@@ -39,40 +40,46 @@ test('notatie: vaste spatie, punten, minteken, geen ,00', () => {
   for (const n of [0, 7, 250, 1840, 12450, 1000000]) assert.equal(geld.tekst(n * 100), R.bedrag(n));
 });
 
-test('afronden: bezit naar beneden, kosten naar boven, de rest gewoon', () => {
+test('afronden: altijd naar beneden, wat de soort ook is (naronde 13 dec)', () => {
   assert.equal(geld.tekst(12399, { soort: 'bezit' }), e('€ 123'));
-  assert.equal(geld.tekst(12301, { soort: 'kosten' }), e('€ 124'));
-  assert.equal(geld.tekst(12350), e('€ 124'));
+  assert.equal(geld.tekst(12301, { soort: 'kosten' }), e('€ 123'));
+  assert.equal(geld.tekst(12350), e('€ 123'));
   assert.equal(geld.tekst(12349), e('€ 123'));
   assert.equal(geld.tekst(-12399, { soort: 'bezit' }), e(MIN + '€ 123'), 'over de grootte: een schuld wordt niet groter');
+  assert.equal(geld.tekst(-12399, { soort: 'kosten' }), e(MIN + '€ 123'));
   assert.equal(geld.tekst(40, { soort: 'bezit' }), e('€ 0'));
   assert.equal(geld.tekst(-40, { soort: 'bezit' }), e('€ 0'), 'geen −€ 0');
-  assert.equal(geld.tekst(1, { soort: 'kosten' }), e('€ 1'));
+  assert.equal(geld.tekst(12399, { soort: 'gewoon', teken: true }), e('+€ 123'));
   assert.equal(geld.euro(12399, 'bezit'), 123);
-  assert.equal(geld.euro(12301, 'kosten'), 124);
-  assert.equal(geld.euro(-12350), 124);
-  // een bedrag dat je hebt, mag nooit hoger in beeld staan dan het is; een prijs nooit lager
-  for (let c = 0; c < 5000; c += 37) {
-    assert.ok(geld.euro(c, 'bezit') * 100 <= c);
-    assert.ok(geld.euro(c, 'kosten') * 100 >= c);
+  assert.equal(geld.euro(12301, 'kosten'), 123);
+  assert.equal(geld.euro(-12350), 123);
+  // hetzelfde bedrag geeft op elk scherm hetzelfde getal, en nooit meer dan er is
+  for (let c = -5000; c < 5000; c += 37) {
+    const een = ['bezit', 'kosten', 'gewoon', undefined].map(soort => geld.tekst(c, { soort }));
+    assert.equal(new Set(een).size, 1, `${c}: ${een.join(' / ')}`);
+    assert.ok(geld.euro(c) * 100 <= Math.abs(c));
+    const krap = ['bezit', 'kosten', 'gewoon'].map(soort => geld.tekst(c * 99991, { soort, ruimte: 'krap' }));
+    assert.equal(new Set(krap).size, 1, `${c * 99991} krap: ${krap.join(' / ')}`);
   }
+  // centen alleen als je ze vraagt (casino, echt geld)
+  assert.equal(geld.tekst(12350, { centen: true }), e('€ 123,50'));
 });
 
-test('afkorten vanaf € 1 mln met drie cijfers, in de richting van de soort', () => {
+test('afkorten vanaf € 1 mln met drie cijfers, naar beneden', () => {
   const k = (euro, o) => geld.tekst(euro * 100, Object.assign({ ruimte: 'krap' }, o));
   assert.equal(k(999999), e('€ 999.999'), 'onder een miljoen voluit');
   assert.equal(k(1249999, { soort: 'bezit' }), e('€ 1,24 mln'));
-  assert.equal(k(1240001, { soort: 'kosten' }), e('€ 1,25 mln'));
+  assert.equal(k(1249999, { soort: 'kosten' }), e('€ 1,24 mln'));
   assert.equal(k(1150000), e('€ 1,15 mln'), 'geen 1,14 door een breuk');
   assert.equal(k(1200000), e('€ 1,2 mln'));
   assert.equal(k(12500000), e('€ 12,5 mln'));
   assert.equal(k(404000000), e('€ 404 mln'));
   assert.equal(k(1250000000), e('€ 1,25 mld'));
-  assert.equal(k(999950000, { soort: 'kosten' }), e('€ 1 mld'), '999,95 mln naar boven is 1 mld');
+  assert.equal(k(999950000, { soort: 'kosten' }), e('€ 999 mln'), 'geen 1 mld zolang het geen miljard is');
   assert.equal(k(999999999, { soort: 'bezit' }), e('€ 999 mln'));
   assert.equal(k(1250000000000), e('€ 1.250 mld'));
   assert.equal(k(-2500000, { teken: true }), e(MIN + '€ 2,5 mln'));
-  assert.equal(geld.tekst(124999999), e('€ 1.250.000'), 'zonder krap nooit afgekort');
+  assert.equal(geld.tekst(124999999), e('€ 1.249.999'), 'zonder krap nooit afgekort');
   // afgekort: het volle bedrag staat in title en voor de schermlezer
   const html = geld.html(124999999, { soort: 'bezit', ruimte: 'krap' });
   assert.equal(html, `<data class="getal" value="1249999" title="${e('€ 1.249.999')}">${e('€ 1,24 mln')}<span class="vh"> (${e('€ 1.249.999')})</span></data>`);

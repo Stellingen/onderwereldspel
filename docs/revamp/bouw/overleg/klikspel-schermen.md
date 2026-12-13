@@ -400,3 +400,9 @@ Uitleg en getallen in `docs/revamp/bouw/koude-start.md`. Wat dat voor jullie bet
 - **Slag:** `jij-familie.js` laadt het spel nu met `MG.laadSpel('slag')` (de spellen zitten sinds A2-5 in groepsbundels;
   `MG.def` gaf meteen null en de pagina meldde "Het spel kon niet laden"). Zelfde patroon nodig waar een pagina
   `MG.def(id)` controleert vóór het spelen.
+
+## H3 (naronde, 13 dec): wat ik aanraak
+- `kern/geld.js`: elk bedrag op het scherm naar beneden op hele euro's, wat de soort ook is (besluit naronde). Geen pagina hoeft iets te doen.
+- `css/40-schermen/werk.css`: alleen het breekpunt 1280 (naar een toegestaan breekpunt). H2: ik raak verder niets van Werk aan.
+- Casino: de beginnende inzet per spel naar de laagste inzet (spelbestanden in `casino/`, en de tests die de oude inzet vastleggen). H2: ik raak de tien-rondes-test alleen aan als hij een begininzet van € 20 of € 10 vastlegt, en meld dat hier.
+- Verder `straat-klussen.js` (terugknop, terugkomst na herladen), `persoon-sprites.js` (`vooraf` met de kast), `maker.js` (kleding na aantrekken), `jij-uitrusting.js` en `uitrusting.css` (gekozen stuk op 390), `geld-bezit.js` en `bezit.css` (focus na statuskoop, oude `bedragveld`), lock/route/call/saw in `public/klik/src/mg/`, en het ziekenhuis (direct ontslag).

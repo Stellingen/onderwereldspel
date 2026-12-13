@@ -154,7 +154,14 @@ async function kies(o, b) {
   stand.profiel.achtergrond = a.id;
   const rev = await schrijfStand(o.c, o.accountId, ss, stand, o.nu);
   const na = await achtergrondStand(o.c, o.accountId, o.nu, stand, rang);
-  return Object.assign({ achtergrond: a.id, betaald, rev, stand, startkleren, tegoed: { zwart: o.tegoed.zwart, bank: o.tegoed.bank } }, na);
+  return Object.assign({ achtergrond: a.id, betaald, rev, stand, startkleren, tegoed: heelTegoed(o.tegoed) }, na);
+}
+
+// Het hele tegoed in elk antwoord: de browser vervangt T.tegoed in zijn geheel (kern/tegoed.js). Alleen zwart en bank
+// wiste xp en rang, waarna de schil bij het volgende antwoord een promotie zag en het venster "Nieuwe rang" opende.
+function heelTegoed(t) {
+  if (!t) return { zwart: 0, kluis: 0, bank: 0, xp: 0, rang: 0 };
+  return { zwart: Number(t.zwart) || 0, kluis: Number(t.kluis) || 0, bank: Number(t.bank) || 0, xp: Number(t.xp) || 0, rang: Number(t.rang) || 0 };
 }
 
 // ---------------------------------------------------------------- kapper, kliniek, tatoeëerder
@@ -189,7 +196,7 @@ async function behandel(o, zaak, b) {
   stand.profiel.char = ctl.persoon;
   const rev = await schrijfStand(o.c, o.accountId, ss, stand, o.nu);
   return { zaak, betaald: prijs, munt: prijs ? munt : null, stukken: v.stukken, gratis: !!gratis, rev, stand, persoon: ctl.persoon,
-    tegoed: { zwart: o.tegoed.zwart, bank: o.tegoed.bank } };
+    tegoed: heelTegoed(o.tegoed) };
 }
 
 // ---------------------------------------------------------------- routes
@@ -216,7 +223,7 @@ function uiterlijk(app, ctx) {
     const id = speler(req);
     const nu = klok();
     const [{ stand }, t] = await Promise.all([leesStand(ctx.db, id, false), tegoed.lees(ctx.db, id)]);
-    stuur(res, Object.assign(await achtergrondStand(ctx.db, id, nu, stand, rangVan(t)), { tegoed: { zwart: t ? t.zwart : 0, bank: t ? t.bank : 0 } }));
+    stuur(res, Object.assign(await achtergrondStand(ctx.db, id, nu, stand, rangVan(t)), { tegoed: heelTegoed(t) }));
   }));
 
   app.get('/api/uiterlijk', lezen, doe(async (req, res) => {
@@ -230,7 +237,7 @@ function uiterlijk(app, ctx) {
     for (const z of U.ZAKEN) prijzen[z] = U.prijsPerStuk(z, rang);
     stuur(res, {
       persoon: ED.heeftPersoon(stand) ? Persoon.schoon(stand.profiel.char) : null, gratis: nu <= tot, gratis_tot: tot, rang,
-      prijzen, perStuk: U.PER_STUK, munten: U.MUNTEN, tegoed: { zwart: t ? t.zwart : 0, bank: t ? t.bank : 0 }
+      prijzen, perStuk: U.PER_STUK, munten: U.MUNTEN, tegoed: heelTegoed(t)
     });
   }));
 

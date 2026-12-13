@@ -505,10 +505,11 @@
   // Stoppen in het spel (POST /api/klus/stop, opgeven) en tonen meteen de uitslag, met wat er gebeurde.
   async function rondWegAf(open) {
     const k = R().misdaden.klus(open.klus);
-    if (!k || pagina.mgBezig) return;
+    if (!k || pagina.mgBezig || (w.MG && w.MG.bezig)) return;
     const a = await (OW.mgTicket ? OW.mgTicket.vang(() => OW.api.post('/api/klus/stop', { ticket: open.ticket, keuze: 'opgeven' }))
       : OW.api.post('/api/klus/stop', { ticket: open.ticket, keuze: 'opgeven' }).catch(e => ({ fout: e && e.fout })));
     if (!a || !a.uitslag) { if (a && a.fout) OW.meld({ soort: 'fout', titel: a.fout }); return; }
+    await Promise.race([laadMg(), new Promise(r => setTimeout(r, 1500))]);   // voor MG.TEKST; nooit lang wachten
     lokaal.open = null;
     pagina.blad = { id: k.id, keuze: 'spel', fase: 'kies', a: null, fout: null, rev: (pagina.blad ? pagina.blad.rev : 0) + 1 };
     verwerk(k, Object.assign({ weggelopen: true }, a));
@@ -524,7 +525,9 @@
     const kop = uitslagKop(u);
     const groot = u.gelukt && u.buit >= 5 * k.gem;
     const regels = [];
-    regels.push(u.overslaan ? t.snel : a.weggelopen ? t.weggelopen : u.telt === 'opgegeven' ? t.opgegeven : u.telt === 'weggelopen' ? t.weggelopen : u.oordeel ? t.gespeeld(u.oordeel) : '');
+    // terug na herladen of weggaan midden in het spel: de zin van het raamwerk, als de server de klus ook mislukt noemt
+    const weg = !u.gelukt && w.MG && w.MG.TEKST && w.MG.TEKST.weggelopen ? w.MG.TEKST.weggelopen : t.weggelopen;
+    regels.push(u.overslaan ? t.snel : a.weggelopen ? weg : u.telt === 'opgegeven' ? t.opgegeven : u.telt === 'weggelopen' ? t.weggelopen : u.oordeel ? t.gespeeld(u.oordeel) : '');
     if (u.klusNr === R().kans.G.BEGIN_KANS_TOT) regels.push(t.zachtVoorbij);   // de extra kans van de eerste klussen stopt hier
     regels.push(t.kans(Math.round(u.kans)));
     if (u.uitgerust) regels.push(t.uitgerust);
@@ -663,7 +666,8 @@
     if (uitleg && uitleg.textContent !== u) uitleg.textContent = u;
   }
   function sluitVenster() { if (pagina.venster) pagina.venster.sluit(); }
-  w.addEventListener('popstate', () => { if (pagina.venster) { pagina.mgBezig = false; sluitVenster(); } });
+  // de terugknop tijdens een spel is van het raamwerk (het vraagt "Weglopen?"); dan het blad eronder niet sluiten
+  w.addEventListener('popstate', () => { if (w.MG && w.MG.bezig) return; if (pagina.venster) { pagina.mgBezig = false; sluitVenster(); } });
 
   // ---------------------------------------------------------------- een klus doen
   // de uitslag staat groot in het klusblad: de melding gaat alleen naar het postvak (geen kaart over de lijst), met geluid

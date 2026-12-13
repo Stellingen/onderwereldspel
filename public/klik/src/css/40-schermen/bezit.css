@@ -99,8 +99,6 @@
 /* ---------- blad: pand kopen en de vraag ---------- */
 dialog.blad--geld .foutvak{margin-block-start:var(--s-3);font-size:var(--t-s);line-height:var(--l-s)}
 dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);color:var(--messing-tekst)}
-.bedragveld{margin-block-end:var(--s-2)}
-.bedragveld .veld__fout:empty{display:none}
 .pandkoop__dekt{font-size:var(--t-s);margin-block-end:var(--s-2)}
 .pandkoop__dekt:empty{display:none}
 .pandkoop__som{display:flex;flex-direction:column;gap:6px;margin:0;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn)}

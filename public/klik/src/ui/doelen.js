@@ -539,6 +539,8 @@
     if ((st.lok.focus || st.d.focus) === arg) return;
     const voor = st.lok.focus;
     st.lok.focus = arg;
+    // meteen zichtbaar in dezelfde handler, niet pas bij het volgende frame (dat kan op een drukke telefoon later komen)
+    for (const b of document.querySelectorAll('[data-actie="doel-focus"]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-arg') === arg));
     bump();
     try {
       const a = await post('/api/doelen/focus', { focus: arg });

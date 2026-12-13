@@ -212,6 +212,6 @@
 /* stilstaande bedragen op de geldschermen: gewone cijfers (tabelcijfers maken de punt in Schibsted even breed als een
    cijfer: "€ 2 . 112"); wat per tik telt (kas, afteller) houdt tabelcijfers */
 .geldpagina .feiten>span,.geldpagina .meter__rij b,.bank .meter__rij b,
-.bedragblad .invoer,.bedragveld .invoer{font-variant-numeric:normal}
+.bedragblad .invoer{font-variant-numeric:normal}
 .geldpagina [data-kas],.geldpagina [data-tot]{font-variant-numeric:tabular-nums}
 }

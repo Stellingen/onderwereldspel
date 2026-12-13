@@ -76,7 +76,8 @@ test('alle bedragen zijn hele centen', () => {
       };
       const b = K.buit(o, rnd());
       assert.ok(E.isCent(b), `${k.id}: buit ${b}`);
-      assert.ok(b >= Math.floor(k.lo * 0.8) && b <= Math.ceil(k.hi * 2), `${k.id}: buit ${b} buiten bereik`);
+      // ondergrens: niets doen (score onder NIETS_S) geeft × NIETS_BUIT (0,70), minder dan overslaan (besluit 12 dec, nacht)
+      assert.ok(b >= Math.floor(k.lo * K.G.NIETS_BUIT) && b <= Math.ceil(k.hi * 2), `${k.id}: buit ${b} buiten bereik`);
     }
     assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0), E.centen(k.lo * 0.8));
     assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0.999999999), E.centen(k.hi * 0.8));

@@ -604,6 +604,8 @@
     vulKast(); zetKleding();
     try {
       const d = await OW.api.post('/api/uitrusting/aan', { aan });
+      // één bron voor de kleding: de HUD, Start en de minigames lopen mee (ui/kleding.js)
+      if (d && d.kast && OW.kleding && typeof OW.kleding.zet === 'function') OW.kleding.zet(d.kast);
       if (st !== mijn) return;
       if (d && d.kast) k.d = d;
     } catch (e) {

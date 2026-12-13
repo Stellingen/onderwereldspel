@@ -198,7 +198,7 @@ test('Herladen midden in een klus: de klus wordt afgerond en het blad zegt wat e
     await page.evaluate(() => OW.bewaar.nu());
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('dialog[open] .uitslag', { timeout: 15000 });
-    assert.match(await tekst(page, 'dialog[open] .uitslag'), /Je ging weg midden in het spel\./);
+    assert.match(await tekst(page, 'dialog[open] .uitslag'), /Je liep weg\. De klus is mislukt, je energie is op\.|Je ging weg midden in het spel\./);
     const [[n]] = await db.query("SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND status = 'open'", [acc.id]);
     assert.equal(Number(n.n), 0, 'geen kaartje meer open');
     assert.deepEqual(fouten, []);

@@ -111,7 +111,7 @@
     koppel();
     if (!anders) return;
     versie++;
-    try { w.localStorage.setItem(BEWAAR, JSON.stringify({ wie: eigenaar(), kast: nieuw })); } catch (e) { /* geen opslag */ }
+    if (OW.bewaar && OW.bewaar.lokaal) OW.bewaar.lokaal(BEWAAR, { wie: eigenaar(), kast: nieuw });   // localStorage alleen via kern/bewaar.js
     tekenAlles();
     if (OW.na) OW.na(false);
   }

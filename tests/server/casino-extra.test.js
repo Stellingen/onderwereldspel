@@ -310,8 +310,12 @@ test('grens verlies per dag: open rondes, verdubbelen en een tweede spel tellen 
   await h.post('/api/casino/grenzen', id, { verlies: 2000 });
   // spelen tot de grens: de ronde die eroverheen zou kunnen gaan wordt geweigerd, dus nooit meer dan € 20 verlies
   let geweigerd = null;
+  // een treffer op 17 (35 × de inzet) zet de dag ver in de plus; dan op een nieuwe dag opnieuw, zodat de grens zeker valt
   for (let i = 0; i < 200 && !geweigerd; i++) {
-    try { await ronde(acc, nu += 1100, 'roulette', 500, { inzetten: [['nummer:17', 500]] }); } catch (e) { geweigerd = e; }
+    try {
+      const r = await ronde(acc, nu += 1100, 'roulette', 500, { inzetten: [['nummer:17', 500]] });
+      if (r.uit > 0) nu = TIJD.dagBegin(nu) + DAG + 6 * UUR;
+    } catch (e) { geweigerd = e; }
   }
   assert.equal(geweigerd && geweigerd.code, 'dagverlies_vol');
   assert.equal(geweigerd.extra.eigen, true);
@@ -327,9 +331,18 @@ test('grens verlies per dag: open rondes, verdubbelen en een tweede spel tellen 
   await ronde(acc, nu += 1100, 'kraslot', 0, { gratis: true });
 
   // nieuwe dag: open rondes tellen mee, verdubbelen in een lopende hand ook
-  nu = TIJD.dagBegin(nu) + DAG + MIN;
-  const a = await openHand(acc, nu, 1000);
-  nu = a.nu;
+  // openHand kan eerst handen spelen die meteen klaar zijn (blackjack van speler of bank); die veranderen het netto van de
+  // dag en daarmee de ruimte. Dan de hand afmaken en op een nieuwe dag opnieuw, tot de dag met een open hand op nul staat.
+  let a;
+  for (let poging = 0; ; poging++) {
+    nu = TIJD.dagBegin(nu) + DAG + MIN;
+    a = await openHand(acc, nu, 1000);
+    nu = a.nu;
+    const x = await som('SELECT ingezet_wit + ingezet_zwart AS i, uit_wit + uit_zwart AS u FROM casino_speler_dag WHERE account_id = ? AND dag = ?', [id, TIJD.dag(nu)]);
+    if (!x || num(x.i) === num(x.u)) break;
+    assert.ok(poging < 8, 'geen schone dag met een open hand');
+    await actie(acc, a.r, nu += 100, { actie: 'pas' });
+  }
   const mv = await ronde(acc, nu += 2100, 'mijnenveld', 1000, { bommen: 3 });        // open: € 20 staat op tafel, precies de grens
   assert.equal(mv.status, 'open');
   await weigert(ronde(acc, nu += 2100, 'kraslot', 200, {}), 'dagverlies_vol');      // 20 + 2 > 20
