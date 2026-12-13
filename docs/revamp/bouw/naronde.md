@@ -21,3 +21,4 @@
 - Database `ow_a2_5` staat nog (opruimen aan het eind).
 - Casino: beginnende inzet verschilt per spel (€ 20/€ 10 tegenover laagste inzet): gelijk trekken.
 - kern-bundeltest 3 rood volgens casino-agent: in eindrun bekijken.
+- Roulette (sitebeeld 13 dec): "Je wint € 100" bij inzet € 70 met "Netto deze sessie € 0" eronder. Nakijken of netto pas na de animatie bijwerkt of echt niet klopt.
