@@ -248,7 +248,12 @@
     }
   });
 
-  OW.actie('stromen-periode', arg => { if (TX() && TX().boekPeriode[arg]) { boek.periode = String(arg); boek.versie++; } });
+  OW.actie('stromen-periode', arg => {
+    if (!(TX() && TX().boekPeriode[arg])) return;
+    boek.periode = String(arg); boek.versie++;
+    // de gekozen knop meteen in dezelfde handler, niet pas bij het volgende frame
+    for (const b of document.querySelectorAll('[data-actie="stromen-periode"]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-arg') === boek.periode));
+  });
   OW.actie('stromen-boek', () => haalBoek(false));
   OW.actie('stromen-boek-meer', () => haalBoek(true));
   OW.actie('stromen-filter', arg => {

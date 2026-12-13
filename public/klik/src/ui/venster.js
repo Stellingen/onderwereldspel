@@ -125,7 +125,16 @@
     const focusDoel = knop || (vorm === 'moment' && d.querySelector('[data-knop="0"]')) || d.querySelector('h2');
     // na het beeld: modaal maken (inert, Escape, top layer) en de focus in het venster
     let modaalGedaan = false;
+    // tot het venster modaal is, vuurt Escape geen cancel (de focus staat dan nog buiten het venster): toch meteen sluiten,
+    // anders valt een snelle Escape na het openen weg (gemist op een trage telefoon, en in schil-ui.test.js)
+    const vroegEsc = e => {
+      if (e.key !== 'Escape' || modaalGedaan || dicht || open[open.length - 1] !== api) return;
+      e.preventDefault();
+      sluit();
+    };
+    document.addEventListener('keydown', vroegEsc, true);
     const modaal = () => {
+      document.removeEventListener('keydown', vroegEsc, true);
       if (modaalGedaan || dicht || !d.isConnected) return;
       modaalGedaan = true;
       const f = document.activeElement;                 // zette bijOpen of de pagina de focus al in het venster?

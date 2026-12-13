@@ -93,6 +93,13 @@ async function open(browser, URL, staat, spel, { nepklok = true, telefoon = fals
   await page.evaluate(p => { S.profiel.char = p; OW.na(); }, persoon);
   if (nepklok) { await page.clock.pauseAt(Date.now() + 2000); await spoel(page, 3000); }
   else await slaap(300);
+  // de tekenaar (bundel persoon) laadt sinds de bundelsplitsing pas na het eerste beeld, in rust (koude-start.md); de tests
+  // hieronder tekenen en meten het personage zelf, dus eerst wachten tot hij er is (met de nepklok: de klok laten lopen)
+  await tot(page, () => !!(window.OW && OW.Persoon && OW.Persoon.spec && OW.Persoon.beeld), null, 30000).catch(async () => {
+    if (!nepklok) throw new Error('de bundel persoon laadde niet');
+    await spoel(page, 2000);
+    await tot(page, () => !!(window.OW && OW.Persoon && OW.Persoon.spec && OW.Persoon.beeld), null, 30000);
+  });
   return { context, page, fouten };
 }
 

@@ -76,20 +76,24 @@ test('Werk: prijs per stuk telt op tot de knop, geen hoofdletters, dubbele tik o
     const [[v]] = await db.query('SELECT COUNT(*) AS n FROM deal_verkoop WHERE account_id = ?', [acc.id]);
     assert.equal(Number(v.n), 1, 'één ronde geboekt');
     assert.ok(!(await page.evaluate(() => [...document.querySelectorAll('.melding')].some(m => /Koop eerst|over \d/.test(m.textContent)))), 'geen foutmelding na de dubbele tik');
-    // het dagplafond van 14 uur. De verkoop hierboven kan je in de cel brengen (dealen heeft een pakkans); de cel gaat
-    // voor in de reden, dus eerst weer vrij.
-    await db.query('UPDATE justitie SET cel_tot = NULL WHERE account_id = ?', [acc.id]);
-    const dag = TIJD.dag(Date.now());
-    for (const u of [8, 4, 2]) {
-      await db.query("INSERT INTO baantje (account_id, plek, ref, rang, uren, dag, loon, start_op, klaar_op, status, betaald) VALUES (?, 1, 'b01', 5, ?, ?, 100, DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 MINUTE), UTC_TIMESTAMP(3), 'klaar', 100)", [acc.id, u, dag]);
-    }
-    await page.evaluate(() => { OW.ga('/game'); OW.ga('/game/straat/werk'); });
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+  // het dagplafond van 14 uur. De verkoop hierboven kan je in de cel brengen (dealen heeft een pakkans); de cel gaat voor
+  // in de reden, dus eerst weer vrij, en dan een nieuwe pagina (de cel staat anders nog in de bronnen van de browser).
+  await db.query('UPDATE justitie SET cel_tot = NULL WHERE account_id = ?', [acc.id]);
+  const dag = TIJD.dag(Date.now());
+  for (const u of [8, 4, 2]) {
+    await db.query("INSERT INTO baantje (account_id, plek, ref, rang, uren, dag, loon, start_op, klaar_op, status, betaald) VALUES (?, 1, 'b01', 5, ?, ?, 100, DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 MINUTE), UTC_TIMESTAMP(3), 'klaar', 100)", [acc.id, u, dag]);
+  }
+  const p2 = await open(acc, '/game/straat/werk', 'straat-werk');
+  try {
+    const page = p2.page;
     await page.waitForFunction(() => /14 van 14 uur/.test((document.querySelector('.werk-uren') || {}).textContent || ''));
     assert.equal(await tekst(page, '[data-actie="werk-start"]'), 'Morgen kun je weer werken');
     assert.match(await tekst(page, '#werk-baan-reden'), /Je hebt vandaag genoeg gewerkt\. Om 5:00 begint een nieuwe dag, over (\d+ uur|\d+:\d\d)/);
     assert.match(await tekst(page, '.werk-uren'), /0 van 1 plek bezet/);
-    assert.deepEqual(fouten, []);
-  } finally { await context.close(); }
+    assert.deepEqual(p2.fouten, []);
+  } finally { await p2.context.close(); }
 });
 
 test('Auto’s: de kans in het vak is die van Snel zonder spel; 12 van 12 pogingen zegt wanneer het weer kan', async () => {
