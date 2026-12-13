@@ -79,7 +79,7 @@ test('netto, per spel en geschiedenis kloppen met de database', async () => {
     // geschiedenis: terugkijken en Controleer
     assert.equal(await page.locator('.st-ronde').count(), 6);
     await page.click('.st-ronde:has-text("Roulette") .st-ronde__knop');
-    await page.waitForFunction(() => /De bal viel op \d+/.test(document.querySelector('.st-ronde__detail').textContent));
+    await page.waitForFunction(() => /De bal viel op \d+/.test((document.querySelector('.st-ronde__detail') || {}).textContent || ''));
     assert.equal(await page.locator('.st-ronde__detail [data-controleer]').count(), 1);
     // filter en CSV
     await page.selectOption('[data-st-filter]', 'kraslot');

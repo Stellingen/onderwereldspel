@@ -61,3 +61,16 @@ De skip in speel is "schermbeelden (alleen met OW_BEELD=1)", de todo het kraslot
 | eenheid | `snit-*` tijdsbudget tekenaar | 4,04 tot 4,56 ms (budget 4) in de laag, groen alleen | wisselt per run en per snit; personage bevroren |
 | server | `auth.test.js` | 32 s alleen, grens 30 s | elke run rood op tijd zolang de grens 30 s is; groen met ruimere grens |
 | speel | `schil-kern` kloktik | 1 van 5 runs een tik zonder zichtbare verandering | vermoedelijk een tik die net voor de seconde valt of een klokcorrectie van de server; niet gevonden |
+
+## Stand 13 december, 07:35 (groepseigenaar, volledige `npm test` op een rustige machine, 3355 s)
+
+| Laag | Uitslag |
+|---|---|
+| eenheid | groen |
+| server | groen |
+| verhaal | groen |
+| speel | rood op één test: `casino/stats.test.js` las een detailregel voordat die er stond (fout in de test). Hersteld en daarna los drie keer groen; nog niet in een volledige run bevestigd. |
+| speel-mg | groen |
+| visueel | groen |
+
+De wisselvallige tests uit de run van H2 (dealen contant tekort, draak bonus kopen, kraslot krassen, de eerste minigamebestanden) kwamen in deze run niet terug.
