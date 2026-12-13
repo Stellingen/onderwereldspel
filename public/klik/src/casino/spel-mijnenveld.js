@@ -86,7 +86,7 @@
       if (!t.includes(c)) c = t.filter(x => x <= c).pop() || t[0];
       inzet = c; vk.inzet = c;
     }
-    zetInzet(inzet || treden()[Math.min(2, treden().length - 1)]);
+    zetInzet(inzet || treden()[0]);   // begin op de laagste inzet, zoals elk spel
 
     // ---------------------------------------------------------------- opbouw
     const knoppen = [];
@@ -768,7 +768,7 @@
         w.removeEventListener('pointerup', opUp); w.removeEventListener('pointercancel', opUp);
         if (mq) mq.removeEventListener('change', opMaat);
       },
-      _: { fase: () => fase, bezig: () => bezig, ronde: () => ronde, vak: () => vak.map(v => v.staat), bord: brd, open, uitbetalen, begin, kiesBommen,
+      _: { fase: () => fase, bezig: () => bezig, ronde: () => ronde, inzet: () => inzet, vak: () => vak.map(v => v.staat), bord: brd, open, uitbetalen, begin, kiesBommen,
         loopt: () => brd.loopt(), raakvlak: () => { const b = knop(0).getBoundingClientRect(); return [b.width, b.height]; } }
     };
   }

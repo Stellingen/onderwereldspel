@@ -406,3 +406,12 @@ Uitleg en getallen in `docs/revamp/bouw/koude-start.md`. Wat dat voor jullie bet
 - `css/40-schermen/werk.css`: alleen het breekpunt 1280 (naar een toegestaan breekpunt). H2: ik raak verder niets van Werk aan.
 - Casino: de beginnende inzet per spel naar de laagste inzet (spelbestanden in `casino/`, en de tests die de oude inzet vastleggen). H2: ik raak de tien-rondes-test alleen aan als hij een begininzet van € 20 of € 10 vastlegt, en meld dat hier.
 - Verder `straat-klussen.js` (terugknop, terugkomst na herladen), `persoon-sprites.js` (`vooraf` met de kast), `maker.js` (kleding na aantrekken), `jij-uitrusting.js` en `uitrusting.css` (gekozen stuk op 390), `geld-bezit.js` en `bezit.css` (focus na statuskoop, oude `bedragveld`), lock/route/call/saw in `public/klik/src/mg/`, en het ziekenhuis (direct ontslag).
+- Bijgesteld (13 dec, later): de punten bedragen, klussen, `persoon-sprites.js`, maker en Bezit zijn overgedragen aan H2. Wat ik
+  daar al veranderde staat nog in die bestanden (`kern/geld.js` altijd naar beneden, `straat-klussen.js` terugknop en
+  `MG.TEKST.weggelopen`, `vooraf` met de kast, maker `OW.kleding.zet`, `geld-bezit.js` focus naar de vitrine en zonder
+  `OW.bedragveld`); H2 maakt het af en test het. `werk.css` had het breekpunt 1280 al niet meer.
+- H3 deed nog: Uitrusting op 390 (`uitrusting.css`: tijdens het passen de plekken zonder zichtbare naam, zodat het stuk tussen pop
+  en paneel past; test `tests/speel/uitrusting-pas.test.js`), casino begininzet (Hoogvlieger, Mijnenveld, Krasloten op de
+  laagste; `tests/speel/casino/begininzet.test.js`; in `kraslot.test.js` eerst hoger dan lager getikt), direct ontslag
+  (`tests/speel/ziekenhuis-ontslag.test.js`, geen code nodig).
+

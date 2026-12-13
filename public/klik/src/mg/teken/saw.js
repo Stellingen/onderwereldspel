@@ -251,9 +251,9 @@
       sterren(bg, !gewonnen ? 0 : st.treffers >= st.rondes * 0.9 ? 3 : st.treffers >= st.rondes * 0.65 ? 2 : 1, KOP + 40);
     }
   }
-  function herstel(g, buf, r) {
-    const ls = buf.width / B;
-    g.drawImage(buf, r.x * ls, r.y * ls, r.b * ls, r.h * ls, r.x, r.y, r.b, r.h);
+  // op hele apparaatpixels (tk.plak): een kopie zonder herbemonstering, scherper en goedkoper (naronde H3)
+  function herstel(tk, buf, r) {
+    tk.plak(buf, r.x, r.y, r.b, r.h, r.x, r.y);
   }
 
   const teken = {
@@ -268,14 +268,14 @@
       const t = tk.t, st = spel.staat(), l = st.laatste;
       const buf = tk.laag('buffer');
       const sleutel = `${st.fase}|${st.treffers}|${st.ronde}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
-      if (sleutel !== vorigeSleutel) {
+      if (sleutel !== vorigeSleutel || (MG.DOEK && MG.DOEK.heel)) {   // MG.DOEK.heel: altijd alles (vergelijken)
         vorigeSleutel = sleutel;
         naarBuffer(tk, st);
         g.drawImage(buf, 0, 0, B, H);
         if (l && l.id != null && goed(l.soort) && w.OW.geluid && w.OW.geluid.speel) w.OW.geluid.speel('klik', { toon: 0.6, luid: 0.5 });
       } else {
-        herstel(g, buf, ZAAGVAK);
-        herstel(g, buf, BALKVAK);
+        herstel(tk, buf, ZAAGVAK);
+        herstel(tk, buf, BALKVAK);
       }
       const klaar = st.fase === 'klaar';
       const ouder = l ? t - l.t : 1e9;

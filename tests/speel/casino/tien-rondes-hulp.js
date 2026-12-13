@@ -1,4 +1,6 @@
 'use strict';
+// Hulp voor tien-rondes-1 tot -6.test.js (gesplitst op 13 dec: twaalf spellen samen duren ruim 400 s, de grens is 180 s per
+// bestand; roulette alleen al 77 s). Elk bestand speelt twee spellen in één tabblad.
 // Tien rondes achter elkaar in elk van de twaalf spellen, met echte tikken op een telefoon (390, aanraken), zonder herladen
 // (A2-7, speeltest mobiel punt 2). Roulette en baccarat: alleen in de eerste ronde een fiche; daarna speelt Draai of Delen de
 // inzet die op de tafel blijft staan. Na elke ronde: het saldo in de kop is het saldo op de server, en er staat geen fout.
@@ -11,12 +13,6 @@ const E = require('./eindronde-hulp');
 const RONDES = 10;
 // één speler in één tabblad die van spel naar spel gaat via de lobby, zoals een speler
 let browser, sp, pagina;
-test.before(async () => {
-  browser = await chromium.launch();
-  sp = await H.speler(browser);
-  pagina = await H.open(browser, sp.staat, { breed: 390, pad: '/game/casino' });
-});
-test.after(async () => { if (pagina) await pagina.context.close(); if (browser) await browser.close(); await H.sluit(); });
 
 const fase = page => page.evaluate(() => { const s = OW.casino.schil.huidig().spel; return s && s._ && s._.fase ? s._.fase() : null; });
 const klaarN = page => page.evaluate(() => (window.__klaar || []).length);
@@ -69,7 +65,15 @@ async function stap(page, id, eerste, voor) {
   return false;
 }
 
-for (const id of E.SPELLEN) {
+// maakt de tests voor deel nr (0 tot 5): twee spellen per bestand, elk bestand met een eigen speler in één tabblad
+function deel(nr) {
+  test.before(async () => {
+    browser = await chromium.launch();
+    sp = await H.speler(browser);
+    pagina = await H.open(browser, sp.staat, { breed: 390, pad: '/game/casino' });
+  });
+  test.after(async () => { if (pagina) await pagina.context.close(); if (browser) await browser.close(); await H.sluit(); });
+  for (const id of E.SPELLEN.slice(nr * 2, nr * 2 + 2)) {
   test(`${id}: ${RONDES} rondes achter elkaar met aanraking, zonder herladen`, async () => {
     const { page, fouten } = pagina;
     await page.evaluate(id => OW.ga('/game/casino/' + id), id);
@@ -103,3 +107,6 @@ for (const id of E.SPELLEN) {
     }
   });
 }
+}
+
+module.exports = { deel };

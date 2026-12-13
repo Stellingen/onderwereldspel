@@ -1,4 +1,5 @@
 'use strict';
+// Hulp voor klus-server-1 tot -6.test.js (gesplitst op 13 dec: het hele bestand duurde ruim 500 s, de grens is 180 s).
 // A2-5 (afwerkronde 2): wat je op het scherm ziet, krijg je ook van de server. Sinds A2-9 speelt de server de opname van elk
 // spel na (server/lib/naspelen.js) en bepaalt hij de uitslag zelf; een eerlijke speler mag daarbij nooit een treffer verliezen
 // of een 422 krijgen.
@@ -18,7 +19,10 @@ const { URL } = require('../../hulp/omgeving');
 const H = require('./mg-klus-hulp');
 const N = require(path.join(H.ROOT, 'server/lib/naspelen'));
 
-const SPELLEN = (process.env.OW_KLUS_SPELLEN || 'grab,sneak,talk,lock,lookout,call,hack,saw,heist,wire,deal,sort,peek,route,follow,safe,check,memory').split(',');
+// alle 18 klusspellen; elk testbestand klus-server-N.test.js neemt er drie (grens 180 s per bestand: één spel duurt 20 tot
+// 40 s op echte tijd, toets en tik samen). OW_KLUS_SPELLEN beperkt het tot die spellen.
+const ALLE = 'grab,sneak,talk,lock,lookout,call,hack,saw,heist,wire,deal,sort,peek,route,follow,safe,check,memory'.split(',');
+const GEKOZEN = process.env.OW_KLUS_SPELLEN ? process.env.OW_KLUS_SPELLEN.split(',') : null;
 
 // het juiste moment en de juiste invoer per spel, in de pagina: {t (speltijd), code, x, y (spel-eenheden) | sel, sleutel}
 const PLAN = function (spel, st) {
@@ -47,8 +51,6 @@ const PLAN = function (spel, st) {
 };
 
 let browser = null, staat = null;
-test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });
-test.after(async () => { if (browser) await browser.close(); });
 
 async function openPagina(spel, tel, cpu) {
   const context = await browser.newContext(Object.assign({ storageState: staat },
@@ -145,8 +147,13 @@ async function speel(spel, { tel, cpu, rang, verbergen, zaad }) {
 }
 const MG_TABEL = spel => H.TABEL.SPELLEN[spel] ? spel : spel;
 
-for (const [i, spel] of SPELLEN.entries()) {
-  test(`${spel}: de server geeft precies de uitslag van het scherm (toets en tik, snel dubbel, tabblad weg, CPU 4×)`, { timeout: 420000 }, async () => {
+// maakt de tests voor deel nr (0 tot 5) van ALLE: drie spellen per bestand, met hetzelfde zaad als vroeger (index in ALLE)
+function deel(nr) {
+  test.before(async () => { browser = await chromium.launch(); staat = await H.registreer(browser, URL); });
+  test.after(async () => { if (browser) await browser.close(); });
+  for (const [i, spel] of ALLE.entries()) {
+    if (Math.floor(i / 3) !== nr || (GEKOZEN && !GEKOZEN.includes(spel))) continue;
+    test(`${spel}: de server geeft precies de uitslag van het scherm (toets en tik, snel dubbel, tabblad weg, CPU 4×)`, { timeout: 420000 }, async () => {
     for (const o of [{ tel: false, cpu: 1, rang: 19, verbergen: true, zaad: 100 + i }, { tel: true, cpu: 4, rang: 0, verbergen: false, zaad: 200 + i }]) {
       const r = await speel(spel, o);
       const wat = `${spel} ${o.tel ? 'tik, CPU 4×, rang 0' : 'toets, rang 19, tabblad weg'}`;
@@ -160,3 +167,6 @@ for (const [i, spel] of SPELLEN.entries()) {
     }
   });
 }
+}
+
+module.exports = { deel, ALLE };

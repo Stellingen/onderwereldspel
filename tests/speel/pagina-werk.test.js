@@ -164,7 +164,9 @@ test('dealen: inkopen, verkopen in een buurt, wachttijd en prijzen met afteller;
     if (/stuks/.test(laatste)) {
       assert.ok(await page.evaluate(z => T.tegoed.zwart > z, zwart1), 'opbrengst erbij');
       assert.match(await tekst(page, '.deal-wacht'), /^Volgende ronde over \d+:\d\d$/);
-      // nog een ronde kan nu niet: de knop zegt waarom
+      // nog een ronde kan nu niet: de knop zegt waarom. Een tik binnen 400 ms na de ronde is de dubbele tik die het spel
+      // sinds 12 december stil laat vallen (pagina-straat-afwerk.test.js); een echte tweede tik komt later.
+      await page.waitForTimeout(450);
       await page.click('.deal-buurt [data-actie="deal-verkoop"]');
       await gemeld(page, /Koop eerst|Volgende ronde over/);
     }

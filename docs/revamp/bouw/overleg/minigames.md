@@ -665,3 +665,16 @@ precies dezelfde uitslag na (26 spellen, toets en tik). Voor je browsertests per
 - `tests/prestatie/naspelen-vlucht-slag.test.js` speelt nu ook een paniekdruk vlak voor de doorkomst (toets en tik, 4 ×) en
   eist met `vluchtNaspelen` op `v` precies dezelfde uitslag: gelijk. De slag-proef gebruikt `familie.geenMens(reacties, correctie)`.
 - Alle naspeeltests (17 spellen) en `actie-invoer.test.js` groen; Oefenen met een vroege tik geeft geen 422 meer.
+
+## 13 dec, H3 (naronde): lock, call, route en saw lichter
+- **Wat het kostte** was vooral `Commit` (het doek naar het scherm), en dat groeit met het stuk van het doek dat elk beeld
+  opnieuw beschreven wordt. Lock, call en route plakten elk beeld de hele achtergrondlaag.
+- **lock**: alles opnieuw alleen als de stand verandert (fase, ronde, pinnen, paniek, laatste druk, maat van het doek); anders
+  alleen de strook van het slot (y 262 tot 548, op hele apparaatpixels geknipt). **call**: tussen twee standen alleen de
+  tijdbalk. **route**: de straat beweegt over de hele hoogte, dus alleen de kop (met de pips) niet meer elk beeld. **saw**:
+  herstel van zaag en balk nu met `tk.plak` (hele pixels).
+- **`MG.DOEK.heel = true`** dwingt in deze vier een volledig beeld af (voor vergelijken). `tests/speel/mg/deelbeeld.test.js`
+  eist dat een deelbeeld pixel voor pixel gelijk is aan een volledig beeld (lock, call, route). Saw had dat al niet helemaal:
+  in de eerste beelden van een slag verschilt één rij net boven de balk (y ±566, 20 tot 30 pixels), van vóór deze ronde.
+- Gemeten (wand per beeld, 4 × trager, 390, doek volle resolutie, mediaan van 3, belasting 1 tot 3): lock 7,3 → 4,8 ms,
+  call 8,4 → 2,6, route 11,8 → 9,4, saw 4,5 → 2,9. Naspelen (klus-server lock, call, saw, route en klus-invoer) gelijk.

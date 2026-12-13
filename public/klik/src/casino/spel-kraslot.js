@@ -58,7 +58,7 @@
     }
     function treden() { const L = limieten(); const t = C.data.LADDER.map(e => e * 100).filter(c => c >= L.min && c <= L.max); return t.length ? t : [L.min]; }
     function zetInzet(c) { const t = treden(); if (!t.includes(c)) c = t.filter(x => x <= c).pop() || t[0]; inzet = c; vk.inzet = c; }
-    zetInzet(inzet || treden()[Math.min(2, treden().length - 1)]);
+    zetInzet(inzet || treden()[0]);   // begin op de laagste inzet, zoals elk spel
     const aantalGratis = () => (C.speler && C.speler.gratis_kras) || 0;
 
     // ---------------------------------------------------------------- opbouw
@@ -481,7 +481,7 @@
         w.removeEventListener('pointerup', opUp); w.removeEventListener('pointercancel', opUp);
         if (mq) mq.removeEventListener('change', opMaat);
       },
-      _: { fase: () => fase, ronde: () => ronde, open: () => open.slice(), koop, allesOpen, dekking: i => telDek(i), maat: () => S, raf: () => raf }
+      _: { fase: () => fase, ronde: () => ronde, inzet: () => inzet, open: () => open.slice(), koop, allesOpen, dekking: i => telDek(i), maat: () => S, raf: () => raf }
     };
   }
 })(globalThis);

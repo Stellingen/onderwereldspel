@@ -319,7 +319,8 @@ test('Pand kopen via het bedragblad: leeg laten is alles wit, een zwart deel sta
     assert.equal((await regels(id, 'pand_koop')).length, 1);
     assert.equal((await regels(id, 'witwas_in')).length, 0, 'geen zwart deel');
     const kosten = -(await regels(id, 'pand_koop'))[0] - (await regels(id, 'belasting'))[0];
-    assert.equal(leeg, 'Koop voor € ' + Math.ceil(kosten / 100).toLocaleString('nl-NL'), 'de knop noemde wat er van de bank ging');
+    // op het scherm naar beneden op hele euro's (besluit naronde, 13 dec; vroeger kosten naar boven)
+    assert.equal(leeg, 'Koop voor € ' + Math.floor(kosten / 100).toLocaleString('nl-NL'), 'de knop noemde wat er van de bank ging');
     assert.deepEqual(await eigen(), []);
     await grootboekKlopt(id);
   } finally { await context.close(); }
@@ -333,7 +334,7 @@ test('Bank: de vermogensbelasting van vannacht staat erbij, met het bedrag van d
     const b = await page.evaluate(() => OW.api.get('/api/bank').then(a => a.belasting));
     assert.ok(b.bedrag > 0);
     const zin = await tekst(page, '.saldo__belasting');
-    assert.match(zin, new RegExp('^(Om|Op \\d+ \\w+ om) 05:00 gaat er € ' + Math.ceil(b.bedrag / 100).toLocaleString('nl-NL').replace('.', '\\.') + ' vermogensbelasting van je bank\\.'));
+    assert.match(zin, new RegExp('^(Om|Op \\d+ \\w+ om) 05:00 gaat er € ' + Math.floor(b.bedrag / 100).toLocaleString('nl-NL').replace('.', '\\.') + ' vermogensbelasting van je bank\\.'));
     assert.deepEqual(await eigen(), []);
   } finally { await context.close(); }
   // onder de vrijstelling: geen aankondiging

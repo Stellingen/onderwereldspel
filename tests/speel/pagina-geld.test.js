@@ -318,7 +318,7 @@ test('Beurs: lijst, detail met grafiek op de pixelmaat, kopen en verkopen, en ee
     });
     await page.click('.beurs-kolom [data-actie="beurs-koop"]');
     await page.fill('dialog input', '1000');
-    assert.match(await tekst(page, '.bedragblad__uitkomst'), /^Je krijgt ongeveer [\d,]+ stuks?\. Kosten € 5\.$/);
+    assert.match(await tekst(page, '.bedragblad__uitkomst'), /^Je krijgt ongeveer [\d,]+ stuks?\. Kosten € 4\.$/);   // € 4,xx: naar beneden (besluit naronde, 13 dec)
     await page.click('.bedragblad__knop');
     await page.waitForSelector('dialog.blad--midden');
     assert.match(await tekst(page, 'dialog.blad--midden .blad__uitleg'), /^De koers is nu € [\d.,]+\. Toch kopen\?$/);

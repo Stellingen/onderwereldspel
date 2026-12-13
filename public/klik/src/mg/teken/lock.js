@@ -135,7 +135,10 @@
     return c;
   }
 
-  const staat = { handR: null, handL: null, uitleg: null, adem: null, open: null, minder: false, pinX: [] };
+  const staat = { handR: null, handL: null, uitleg: null, adem: null, open: null, minder: false, pinX: [], sleutel: '' };
+  // wat elk beeld beweegt (pin, haak, handen, adem, tijdbalk) zit in deze strook; de rest tekenen we alleen als de stand
+  // verandert (naronde H3: de canvas hoeft dan niet elk beeld helemaal opnieuw naar het scherm)
+  const ZONE = { y: SLOT.y, h: 548 - SLOT.y };
 
   function pinX(n, i) { return Math.round(SLOT.x + 34 + (i + 0.5) * ((SLOT.b - 68) / n)); }
 
@@ -152,6 +155,7 @@
       staat.adem = maakTekst('Rustig: druk als de cirkel het grootst is', 330, 26, 16, K.messingLicht, schaal);
       staat.open = maakTekst('Open', 330, 26, 18, K.geld, schaal);
       staat.minder = minder();
+      staat.sleutel = '';
 
       tk.laag('achter', g => {
         g.fillStyle = K.bg; g.fillRect(0, 0, B, H);
@@ -218,7 +222,6 @@
     beeld(g, spel, a, tk) {
       const t = tk.t;
       const s = spel.staat();
-      tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
       const n = s.rondes;
       const huidig = s.fase === 'klaar' ? -1 : s.ronde;
       const adem = s.soort === 'adem' && s.fase !== 'klaar';
@@ -226,8 +229,37 @@
       const l = s.laatste;
       const vers = l && t - l.t < 650 ? l : null;
 
+      // alles opnieuw als de stand (of de maat van het doek) veranderde; anders alleen de strook met wat beweegt, op hele
+      // apparaatpixels geknipt, zodat het beeld precies gelijk is aan een volledig beeld
+      const pix = tk.doek ? tk.doek.pixels() : null;
+      const sleutel = [pix ? pix.breed + 'x' + pix.hoog : '-', s.fase, s.ronde, s.soort, s.pinnen.join(','), s.paniek, s.paniekVol,
+        s.treffers, vers ? vers.t : '', adem ? 1 : 0, s.zonderKlok ? 1 : 0, tk.persoon ? 1 : 0].join('|');
+      const deel = !!pix && sleutel === staat.sleutel && !(MG.DOEK && MG.DOEK.heel);   // MG.DOEK.heel: altijd alles (vergelijken)
+      staat.sleutel = sleutel;
+      if (deel) {
+        const sc = pix.breed / B, y0 = Math.floor(ZONE.y * sc), y1 = Math.ceil((ZONE.y + ZONE.h) * sc);
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.beginPath(); g.rect(0, y0, pix.breed, y1 - y0); g.clip();
+        g.setTransform(sc, 0, 0, sc, 0, 0);
+        tk.plak(tk.laag('achter'), 0, y0 / sc, B, (y1 - y0) / sc, 0, y0 / sc);
+      } else tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
+      tekenStand(g, s, t, tk, n, huidig, adem, h, vers, deel);
+      if (deel) g.restore();
+    },
+
+    hud(spel) {
+      const s = spel.staat();
+      if (s.soort === 'adem' && s.fase !== 'klaar') return 'Even rustig ademen';
+      return `Pin ${Math.min(s.ronde + 1, s.rondes)} van ${s.rondes}`;
+    }
+  };
+
+  // het beeld zelf; met deel = true staat er een knip op de strook en slaan we over wat er helemaal buiten valt
+  function tekenStand(g, s, t, tk, n, huidig, adem, h, vers, deel) {
+
       // uitleg boven het slot (wisselt bij de adem)
-      g.drawImage(adem ? staat.adem : staat.uitleg, 15, 220, 330, 26);
+      if (!deel) g.drawImage(adem ? staat.adem : staat.uitleg, 15, 220, 330, 26);
 
       // pinnen: scheiding (gap) op de lijn = vast; per pin onderpin (messing) en bovenpin (staal)
       for (let i = 0; i < n; i++) {
@@ -320,16 +352,9 @@
         g.fillRect(124 + i * 34, 592, 28, 16);
       }
 
-      // jij bij de deur
+      // jij bij de deur (boven de strook: in een deelbeeld valt hij buiten de knip, maar hij telt wel als getekend)
       if (tk.persoon) tk.persoon.teken(g, 'zij:0', 148, 190, 168);
-    },
-
-    hud(spel) {
-      const s = spel.staat();
-      if (s.soort === 'adem' && s.fase !== 'klaar') return 'Even rustig ademen';
-      return `Pin ${Math.min(s.ronde + 1, s.rondes)} van ${s.rondes}`;
-    }
-  };
+  }
 
   const T = w.OW.mg.tabel;
   MG.registreer('lock', {

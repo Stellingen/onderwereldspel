@@ -2,7 +2,8 @@
 // Afwerkronde 2 (A2-1): wat bij het spelen van de straatschermen stuk of tegenstrijdig was, blijft heel.
 //  1. Werk: prijs per stuk met centen, zodat aantal × prijs het bedrag op de knop is; geen hoofdletterlabels; een dubbele tik
 //     op Verkoop boekt één ronde en geeft geen foutmelding; het dagplafond (14 uur) zegt "Morgen kun je weer werken";
-//     wachttijden per lidmaatschap in woorden ("1 min 36 s"), niet als kloktijd.
+//     wachttijden per lidmaatschap in woorden ("1 min 36 s"), niet als kloktijd. De tijd tot de dagwissel is een afteller
+//     zoals overal (OW.tot): "3 uur 10 min", en in het laatste uur voor 5:00 "49:30".
 //  2. Auto's: de kans in het vak is dezelfde als "Snel zonder spel is het …" eronder; 12 van 12 pogingen zegt waarom.
 //  3. Bajes: de reden van de cel is een zin, ook bij een reden zonder klus (vroeger stond er de broncode van een functie).
 //  4. Klussen: kans, buit, celstraf en beslag in lijst en blad zijn de getallen van GET /api/klus (A2-9).
@@ -75,7 +76,9 @@ test('Werk: prijs per stuk telt op tot de knop, geen hoofdletters, dubbele tik o
     const [[v]] = await db.query('SELECT COUNT(*) AS n FROM deal_verkoop WHERE account_id = ?', [acc.id]);
     assert.equal(Number(v.n), 1, 'één ronde geboekt');
     assert.ok(!(await page.evaluate(() => [...document.querySelectorAll('.melding')].some(m => /Koop eerst|over \d/.test(m.textContent)))), 'geen foutmelding na de dubbele tik');
-    // het dagplafond van 14 uur
+    // het dagplafond van 14 uur. De verkoop hierboven kan je in de cel brengen (dealen heeft een pakkans); de cel gaat
+    // voor in de reden, dus eerst weer vrij.
+    await db.query('UPDATE justitie SET cel_tot = NULL WHERE account_id = ?', [acc.id]);
     const dag = TIJD.dag(Date.now());
     for (const u of [8, 4, 2]) {
       await db.query("INSERT INTO baantje (account_id, plek, ref, rang, uren, dag, loon, start_op, klaar_op, status, betaald) VALUES (?, 1, 'b01', 5, ?, ?, 100, DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 MINUTE), UTC_TIMESTAMP(3), 'klaar', 100)", [acc.id, u, dag]);
@@ -83,7 +86,7 @@ test('Werk: prijs per stuk telt op tot de knop, geen hoofdletters, dubbele tik o
     await page.evaluate(() => { OW.ga('/game'); OW.ga('/game/straat/werk'); });
     await page.waitForFunction(() => /14 van 14 uur/.test((document.querySelector('.werk-uren') || {}).textContent || ''));
     assert.equal(await tekst(page, '[data-actie="werk-start"]'), 'Morgen kun je weer werken');
-    assert.match(await tekst(page, '#werk-baan-reden'), /Je hebt vandaag genoeg gewerkt\. Om 5:00 begint een nieuwe dag, over \d+ uur/);
+    assert.match(await tekst(page, '#werk-baan-reden'), /Je hebt vandaag genoeg gewerkt\. Om 5:00 begint een nieuwe dag, over (\d+ uur|\d+:\d\d)/);
     assert.match(await tekst(page, '.werk-uren'), /0 van 1 plek bezet/);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -101,7 +104,7 @@ test('Auto’s: de kans in het vak is die van Snel zonder spel; 12 van 12 poging
     const vak = await tekst(page, '.auto-stats .stat:first-child .stat__getal');
     const zin = await tekst(page, '.aanpak__kans');
     assert.match(zin, new RegExp(`Snel zonder spel is het ${vak.replace('%', '')}%\\.`), `${vak} | ${zin}`);
-    assert.match(await tekst(page, '#auto-reden'), /Je hebt alle pogingen van vandaag gedaan\. Over \d+ uur/);
+    assert.match(await tekst(page, '#auto-reden'), /Je hebt alle pogingen van vandaag gedaan\. Over (\d+ uur|\d+:\d\d)/);
     assert.ok(await page.evaluate(() => document.querySelector('.auto-stats .stat:nth-child(2) .stat__getal').classList.contains('kleur-gezocht')));
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.auto-paneel .werk-lid tbody td')].map(td => td.textContent)), ['5 min', '4 min', '3 min 15 s', '4', '8', '12']);
     assert.deepEqual(fouten, []);
@@ -145,7 +148,9 @@ test('Klussen: kans, buit, cel en beslag zijn de getallen van de server, in de l
     assert.ok(lijst.includes(buitSpel), `${lijst} | ${buitSpel}`);
     assert.ok(lijst.includes(sv.kansVoor + '%'), `${lijst} | ${sv.kansVoor}%`);
     await rij.click();
-    await page.waitForSelector('.klusblad .uitkomst');
+    // op 1440 staat het blad van de aanbevolen klus er al naast; wachten tot het blad van de aangeklikte klus getekend is
+    const naam = require('../../gedeeld/regels/misdaden').klus(id).naam;
+    await page.waitForFunction(n => { const k = document.querySelector('.klusblad #klusblad-t'); return k && k.textContent === n && document.querySelector('.klusblad .uitkomst'); }, naam);
     const blad = await tekst(page, '.klusblad');
     const min = Math.max(1, Math.round(sv.celS / 60));
     assert.ok(blad.includes(`opgepakt: ${min} minu`), `cel ${min} min | ${blad.slice(0, 200)}`);

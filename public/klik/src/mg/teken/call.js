@@ -102,6 +102,7 @@
     const gs = spel.gesprek();
     const s = staat.schaal;
     staat.voor = spel;
+    staat.versie = (staat.versie || 0) + 1;
     staat.gesprek = gs;
     staat.teksten = {
       wie: blokTekst('Je belt met: ' + gs.wie, 240, 24, 15, K.tekst2, s, 600),
@@ -123,6 +124,7 @@
       staat.tk = tk;
       staat.schaal = tk.doek ? tk.doek.pixels().breed / B : 1;
       staat.voor = null;
+      staat.sleutel = '';
       const P = w.OW.Persoon;
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
       const maat = Math.round(ANDER.m * css);
@@ -183,18 +185,44 @@
       const t = tk.t;
       const s = spel.staat();
       const tx = staat.teksten;
-      tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
-      g.drawImage(tx.wie, 36, 14, 240, 24);
 
       const r = Math.min(s.ronde, s.rondes - 1);
       const l = s.laatste;
       const uitslag = l && l.soort !== 'wacht' && (s.fase === 'pauze' || s.fase === 'klaar') ? l : null;
       const bt = tx.beurten[uitslag ? uitslag.ronde : r];
       const goed = uitslag && uitslag.soort === 'raak';
+      const rest = s.fase === 'ronde' && !s.zonderKlok ? Math.max(0, Math.min(1, (s.einde - t) / s.antwoordMs)) : 1;
+      const stmA = uitslag ? (goed ? 'blij' : 'boos') : s.stemming < 0 ? 'boos' : 'rustig';
+      const stmJ = uitslag ? (goed ? 'blij' : 'gespannen') : rest < 0.35 ? 'gespannen' : 'rustig';
+      const bA = staat.ander[stmA] || staat.ander.rustig;
+      const bJ = staat.jij[stmJ] || staat.jij.rustig;
+
+      // naronde H3: tussen twee standen beweegt alleen de tijdbalk; dan alleen die strook (op hele apparaatpixels geknipt),
+      // zodat het doek niet elk beeld helemaal naar het scherm hoeft. Het beeld is gelijk aan een volledig beeld.
+      const pix = tk.doek ? tk.doek.pixels() : null;
+      const sleutel = [pix ? pix.breed + 'x' + pix.hoog : '-', staat.versie, s.fase, s.ronde, s.stemming, uitslag ? uitslag.ronde + ':' + uitslag.soort + ':' + uitslag.gekozen : '',
+        stmJ, !!bA, !!bJ, s.zonderKlok ? 1 : 0, tk.persoon ? 1 : 0].join('|');
+      const deel = !!pix && sleutel === staat.sleutel && !(MG.DOEK && MG.DOEK.heel);   // MG.DOEK.heel: altijd alles (vergelijken)
+      staat.sleutel = sleutel;
+      if (deel) {
+        if (s.fase !== 'ronde' || s.zonderKlok) return;          // niets beweegt
+        const sc = pix.breed / B;
+        const x0 = Math.floor(TIJD.x * sc), x1 = Math.ceil((TIJD.x + TIJD.b) * sc), y0 = Math.floor(TIJD.y * sc), y1 = Math.ceil((TIJD.y + TIJD.h) * sc);
+        g.save();
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+        g.setTransform(sc, 0, 0, sc, 0, 0);
+        tk.plak(tk.laag('achter'), x0 / sc, y0 / sc, (x1 - x0) / sc, (y1 - y0) / sc, x0 / sc, y0 / sc);
+        g.fillStyle = rest < 0.25 ? K.gezocht : K.messing;
+        g.fillRect(TIJD.x, TIJD.y, Math.round(TIJD.b * rest), TIJD.h);
+        g.restore();
+        return;
+      }
+
+      tk.plak(tk.laag('achter'), 0, 0, B, H, 0, 0);
+      g.drawImage(tx.wie, 36, 14, 240, 24);
 
       // de ander: stemming en wat hij zegt (of zijn reactie op jouw antwoord)
-      const stmA = uitslag ? (goed ? 'blij' : 'boos') : s.stemming < 0 ? 'boos' : 'rustig';
-      const bA = staat.ander[stmA] || staat.ander.rustig;
       if (bA) g.drawImage(bA, ANDER.x + 4, ANDER.y + 4, ANDER.m - 8, ANDER.m - 8);
       else {
         const cx = ANDER.x + 66, o = ANDER.y + 128;
@@ -216,9 +244,6 @@
       }
 
       // jij: stemming en het antwoord dat je koos
-      const rest = s.fase === 'ronde' && !s.zonderKlok ? Math.max(0, Math.min(1, (s.einde - t) / s.antwoordMs)) : 1;
-      const stmJ = uitslag ? (goed ? 'blij' : 'gespannen') : rest < 0.35 ? 'gespannen' : 'rustig';
-      const bJ = staat.jij[stmJ] || staat.jij.rustig;
       if (bJ) g.drawImage(bJ, JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8);
       else if (tk.persoon) {
         g.save(); g.beginPath(); g.rect(JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8); g.clip();

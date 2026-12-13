@@ -72,7 +72,7 @@ test('18+: lobby, elk spel één ronde, een grens en een pauze', async () => {
     assert.equal(Number(k.stempels), 7);
     assert.ok(JSON.parse(k.gratis_kras || '[]').length >= 1, 'zevende stempel geeft een kraslot');
 
-    // eigen grens: € 1 per ronde gaat meteen in; Mijnenveld met € 10 wordt geweigerd, er gaat niets af
+    // eigen grens: € 1 per ronde gaat meteen in; Mijnenveld met zijn laagste inzet (€ 2 op rang 10) wordt geweigerd, er gaat niets af
     await page.evaluate(() => OW.casino.haal('/api/casino/grenzen', { inzet: 100 }));
     await page.evaluate(() => OW.ga('/game/casino/mijnenveld'));
     await wachtSpel(page, 'mijnenveld');

@@ -257,6 +257,10 @@
   .uit-plekken::-webkit-scrollbar{display:none}
   .uit-plekknop{flex:none}
   .uit-pas .uit-pas__sub{font-size:var(--t-xs)}
+  /* tijdens het passen: de plekken zonder naam (die blijft voor de schermlezer), zodat het stuk dat je bekijkt helemaal
+     tussen de plakkende pop en het passpaneel past (naronde H3) */
+  .uit:has(.uit-pas) .uit-slot{min-block-size:36px;justify-content:center}
+  .uit:has(.uit-pas) .uit-slot__naam{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media (height < 700px) and (width < 1024px){
   .uit{--uit-pop:240px}

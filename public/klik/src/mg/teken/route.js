@@ -33,7 +33,7 @@
     geld: '#8EE3A8', gezocht: '#F7716A', fKop: 'Georgia, serif', fTekst: 'system-ui, sans-serif' };
   const GEVEL = ['#3A221F', '#26313D', '#3B3022', '#222D29', '#352524'];
 
-  let K = null, fase = 0, vorigeT = null;
+  let K = null, fase = 0, vorigeT = null, kopSleutel = '';
 
   function kleuren() {
     const k = MG.kleuren ? MG.kleuren() : {};
@@ -202,7 +202,7 @@
   const teken = {
     voorbereid(tk) {
       K = kleuren();
-      fase = 0; vorigeT = null;
+      fase = 0; vorigeT = null; kopSleutel = '';
       tk.laag('straat', tekenStraat);
       tk.laag('kop', tekenKop);
     },
@@ -224,7 +224,17 @@
       const dt = vorigeT == null ? 0 : Math.max(0, Math.min(50, t - vorigeT));
       vorigeT = t;
       if (!stil) fase += v * dt;
-      // alles onder de kop opnieuw: de straat beweegt over de hele hoogte
+      // alles onder de kop opnieuw: de straat beweegt over de hele hoogte. De kop (met de pips) staat stil: die alleen als de
+      // stand verandert (naronde H3); de straat wordt dan op hele apparaatpixels onder de kop geknipt
+      const pix = tk.doek ? tk.doek.pixels() : null;
+      const ks = [pix ? pix.breed + 'x' + pix.hoog : '-', st.fase, st.ronde, st.uitslagen.join(',')].join('|');
+      const heleKop = !pix || ks !== kopSleutel || (MG.DOEK && MG.DOEK.heel);
+      kopSleutel = ks;
+      g.save();
+      if (pix) {
+        const sc = pix.breed / B, y0 = Math.round(KOP * sc);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(0, y0, pix.breed, pix.hoog - y0); g.clip(); g.setTransform(sc, 0, 0, sc, 0, 0);
+      }
       tk.plak(tk.laag('straat'), 0, KOP, B, H - KOP, 0, KOP);
       panden(g, fase);
       strepen(g, fase);
@@ -266,8 +276,8 @@
         g.fillRect(B / 2 - tb / 2, HOR + 18, tb, 40);
         g.fillStyle = goed(uit.soort) ? K.geld : K.gezocht; g.fillText(tekst, B / 2, HOR + 39);
       }
-      tk.plak(tk.laag('kop'), 0, 0, B, KOP, 0, 0);
-      pips(g, st);
+      g.restore();
+      if (heleKop) { tk.plak(tk.laag('kop'), 0, 0, B, KOP, 0, 0); pips(g, st); }
     },
     hud(spel) {
       const st = spel.staat();
