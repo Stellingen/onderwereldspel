@@ -277,6 +277,15 @@ test('een venster houdt de focus vast en geeft hem terug aan de knop die het ope
 test('een wijziging van het geld laat de teller lopen zonder dat de rest van de schil verandert', async () => {
   const { context, page, fouten } = await open({ breed: 1440 });
   try {
+    // de wijziging hieronder bestaat alleen in de browser; een gewijzigd tegoed laat Doelen (en Mo) opnieuw ophalen, en
+    // dat antwoord zet het echte tegoed van de server terug (een tweede teller). Hier telt alleen de schil: tegoed eruit.
+    await page.route('**/api/**', async route => {
+      const resp = await route.fetch();
+      let body = await resp.text();
+      try { const j = JSON.parse(body); if (j && typeof j === 'object' && 'tegoed' in j) { delete j.tegoed; body = JSON.stringify(j); } } catch (e) { /* geen JSON */ }
+      const k = Object.assign({}, resp.headers()); delete k['content-encoding']; delete k['content-length'];
+      return route.fulfill({ status: resp.status(), headers: k, body });
+    });
     const uit = await page.evaluate(() => new Promise(klaar => {
       const veld = document.querySelector('[data-s="zwart"]');
       const geldVak = veld.closest('.hud__geld');

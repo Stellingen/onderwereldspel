@@ -202,7 +202,9 @@ test('Familie: twaalf families met eis, lid worden, stand met afteller, slag uit
 
 test('Ranglijst: zes lijsten, eigen plek met buren, verder laden zonder verspringen, rivalen met label computer', async () => {
   await buren(70);
-  const { naam, staat } = await speler({ xp: 150000 });
+  // buiten de eerste 50 (62 buren staan hoger, 8 lager): sinds 12 december herhaalt Jouw plek je buurt niet als die al in
+  // de eerste bladzijde staat (dan "Je staat met je buren al in de lijst."); met 150.000 xp stond je op een lege database op plek 34
+  const { naam, staat } = await speler({ xp: 108000 });
   await db.q('UPDATE accounts SET straatnaam = ? WHERE naam = ?', [naam, naam]);
   await taak.momentopname(db, Date.now());
   for (const [breed, thema] of [[390, 'nacht'], [1440, 'dag']]) {

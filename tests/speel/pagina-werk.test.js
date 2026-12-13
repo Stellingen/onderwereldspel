@@ -154,7 +154,8 @@ test('dealen: inkopen, verkopen in een buurt, wachttijd en prijzen met afteller;
     await page.click('[data-actie="deal-inkoop"]');
     await page.waitForFunction(() => /^10 van 100$/.test(document.querySelector('.deal-groot .stat:nth-child(2) .stat__getal').textContent));
     const zwart1 = await page.evaluate(() => T.tegoed.zwart);
-    assert.ok(zwart0 - zwart1 > 0 && zwart0 - zwart1 <= +m[1] * 100, 'inkoop van het contante geld');
+    // het scherm rondt elk bedrag naar beneden af op hele euro's (besluit naronde, 13 dec): de inkoop is hooguit 99 cent meer
+    assert.ok(zwart0 - zwart1 > 0 && zwart0 - zwart1 < (+m[1] + 1) * 100, 'inkoop van het contante geld');
     // verkopen in de buurt met de beste prijs
     await page.click('.deal-buurt.is-best [data-actie="deal-verkoop"]');
     await page.waitForSelector('.deal-laatste');
