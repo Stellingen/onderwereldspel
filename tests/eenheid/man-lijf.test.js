@@ -137,3 +137,16 @@ test('de man tekent in elke houding en elk aanzicht zonder fout; een kapotte sni
   delete Man.SNITTEN.kapot;
   Man.fouten = null;
 });
+
+test('de snitten van de kleermakers laden in elke volgorde (de bundel neemt de map op alfabet) en tekenen zonder fout', () => {
+  const Man = laad();
+  const snitten = fs.readdirSync(MAN).filter((f) => /^snit-.*\.js$/.test(f)).sort();
+  for (const f of snitten.slice().reverse().concat(snitten)) vm.runInThisContext(fs.readFileSync(path.join(MAN, f), 'utf8'), { filename: f });
+  assert.ok(Object.keys(Man.SNITTEN).length > 20, 'snitten aangemeld');
+  Man.fouten = [];
+  for (const kant of ['voor', 'zij', 'achter']) for (const h of [null, 'lopen', 'armen']) {
+    for (const outfit of ['straat', 'midden', 'top']) Man.teken(CTX, { leeftijd: 2, outfit }, { kant, houding: h, fase: 2, hoogte: 192 });
+  }
+  assert.deepEqual(Man.fouten, [], 'geen fouten in de snitten');
+  Man.fouten = null;
+});

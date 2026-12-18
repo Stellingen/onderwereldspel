@@ -577,52 +577,25 @@
   function grillVoor(ctx, m, stuk, def) {
     if (m.kant === 'achter') return;
     const g = GRILL[def.id], T = def.id === 'diagrill' ? METAAL.zilver : metaalVan(stuk, 'goud');
-    const H = Man.huidTonen ? Man.huidTonen(m) : m.huid;
-    const O = oudVan(m), y = 81, w = 12.4 + (O.plooi || 0) * 0.4;
-    if (typeof Man.mondOpen === 'function') {                      // de haak van PC1, als hij er is
-      Man.mondOpen(ctx, m, (g2, open, maat) => tanden(g2, m, T, g, maat.x0, maat.x1, maat.yb, maat.ym, maat.yo, g));
-      return;
-    }
-    const kop = Man.kopPad ? Man.kopPad(m) : null;
-    ctx.save(); if (kop) ctx.clip(kop);
-    // de onderlip zakt: eerst de oude onderlip met huid toedekken, dan de nieuwe iets lager
-    const hoekL = [-w, y + 0.2], hoekR = [w, y + 0.5];
-    // bovenlip vrijwel recht (geen lach), aan zijn rechterkant (links op het scherm) een fractie opgetrokken
-    const opening = glad([hoekL.concat(1), [-9.5, y - 0.9], [-4, y - 1], [3, y - 0.5], [9, y - 0.2], hoekR.concat(1), [9, y + 1.9], [3, y + 2.4], [-4, y + 2.4], [-9.5, y + 1.8]], false, 1);
-    const onderlip = glad([[-w + 1.2, y + 1.2, 1], [-7, y + 2.6], [0, y + 3.1], [7, y + 2.8], [w - 1.2, y + 1.4, 1], [6, y + 5.2 - (O.hang || 0) * 0.4], [0, y + 5.6 - (O.hang || 0) * 0.4], [-6, y + 5.1]], false, 1);
-    zachtVlak(ctx, ellips(0, y + 3.4, w - 1, 2.6), H.b, 0.55, 1.2);
-    vlak(ctx, opening, '#1b0d0b');
-    ctx.save(); ctx.clip(opening);
-    tanden(ctx, m, T, g, -9.8, 9.8, y - 1.3, y + 0.85, y + 2.7, g);
-    // schaduw van de bovenlip op de tanden en het donker in de mondhoeken
-    zachtVlak(ctx, glad([[-w, y - 3], [w, y - 3], [w, y - 0.4], [0, y - 0.2], [-w, y - 0.6]], false, 1), '#120806', 0.55, 0.6);
-    for (const s of [-1, 1]) zachtVlak(ctx, ellips(s * (w - 2), y + 0.8, 3, 2.4), '#0c0504', 0.85, 0.8);
-    ctx.restore();
-    // nieuwe onderlip en de randen
-    vlak(ctx, onderlip, mix(H.lip || H.b, H.b, 0.3), 0.92);
-    zachtVlak(ctx, ellips(-2.4, y + 4, 3.4, 0.8), H.l, 0.32, 0.8);
-    zachtVlak(ctx, ellips(0, y + 6.4, 7, 1.2), H.d, 0.35, 0.9);
-    lijn(ctx, lijnPad([[-w, y + 0.2], [-9.5, y - 0.9], [-4, y - 1], [3, y - 0.5], [9, y - 0.2], [w, y + 0.5]]), mix(H.d, '#140806', 0.4), 0.55, 0.9);
-    lijn(ctx, lijnPad([[-9.5, y + 1.8], [-4, y + 2.4], [3, y + 2.4], [9, y + 1.9]]), mix(H.d, '#140806', 0.3), 0.4, 0.7);
-    ctx.restore();
+    if (typeof Man.mondOpen !== 'function') return;                    // de open mond is van PC1 (man-hoofd.js)
+    let maat = null;
+    // de tanden in de opening: wat de grill niet bedekt (zilvergrill: de boventanden) blijft tand
+    Man.mondOpen(ctx, m, (g2, open, mt) => { maat = mt; tanden(g2, m, T, g, mt.x0, mt.x1, mt.yb, mt.ym, mt.yo, g); });
     // het lichtpunt: altijd zichtbaar, ook op 48 px
-    glinster(ctx, m, -3.6, y - 0.2, 0.55, T);
+    if (maat) glinster(ctx, m, maat.x0 + (maat.x1 - maat.x0) * 0.32, (maat.yb + maat.ym) / 2, 0.55, T);
   }
   function grillZij(ctx, m, stuk, def) {
     const g = GRILL[def.id], T = def.id === 'diagrill' ? METAAL.zilver : metaalVan(stuk, 'goud');
-    const H = Man.huidTonen ? Man.huidTonen(m) : m.huid;
-    const y = 81.4;
-    const open = glad([[-36.4, y - 0.6, 1], [-31, y - 0.2], [-28.6, y + 0.6, 1], [-31, y + 1.6], [-35.6, y + 2]], false, 1);
-    vlak(ctx, open, '#1b0d0b');
-    ctx.save(); ctx.clip(open);
-    const p = glad([[-36.2, y - 1], [-33, y - 1], [-33, y + 2.4], [-36.2, y + 2.4]], false, 1);
-    if (g.boven) metaalVorm(ctx, glad([[-36.2, y - 1], [-32.6, y - 1], [-32.6, y + 0.7], [-36.2, y + 0.7]], false, 1), T, { lijn: 0 });
-    else vlak(ctx, glad([[-36.2, y - 1], [-32.6, y - 1], [-32.6, y + 0.7], [-36.2, y + 0.7]], false, 1), '#d8cdb6');
-    metaalVorm(ctx, glad([[-36, y + 0.7], [-32.4, y + 0.7], [-32.4, y + 2.4], [-36, y + 2.4]], false, 1), T, { lijn: 0 });
-    void p;
-    ctx.restore();
-    lijn(ctx, lijnPad([[-36.6, y + 2.2], [-32, y + 2], [-29, y + 1]]), mix(H.d, '#140806', 0.3), 0.45, 0.8);
-    glinster(ctx, m, -35.2, y + 0.4, 0.5, T);
+    if (typeof Man.mondOpen !== 'function') return;
+    let maat = null;
+    Man.mondOpen(ctx, m, (g2, open, mt) => {
+      maat = mt;
+      const boven = new Path2D(); boven.rect(mt.x0, mt.yb, mt.x1 - mt.x0, mt.ym - mt.yb); boven.bb = [mt.x0, mt.yb, mt.x1, mt.ym];
+      const onder = new Path2D(); onder.rect(mt.x0, mt.ym, mt.x1 - mt.x0, mt.yo - mt.ym); onder.bb = [mt.x0, mt.ym, mt.x1, mt.yo];
+      if (g.boven) metaalVorm(g2, boven, T, { lijn: 0 }); else vlak(g2, boven, '#d8cdb6');
+      metaalVorm(g2, onder, T, { lijn: 0 });
+    });
+    if (maat) glinster(ctx, m, maat.x0 + 1.2, (maat.yb + maat.ym) / 2, 0.5, T);
   }
   function grillGroot(ctx, m, stuk, def) {
     // de grill los: een boog van kapjes, boven en onder, van voren

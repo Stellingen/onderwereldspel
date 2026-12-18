@@ -329,6 +329,36 @@
     ctx.restore();
   }
 
+  /* ================================================================ voorraad van hoofden ==== */
+  // Het hoofd hangt niet af van de kleren: in de maker, Uitrusting en de kapper tekent de man vaak opnieuw met hetzelfde hoofd op
+  // dezelfde plek. Het hoofd gaat dan als beeld uit een kleine voorraad (sleutel: uiterlijk, leeftijd, aanzicht, schaal en de
+  // plaats op het apparaatpixelraster, ook het deel achter de komma), dus pixel voor pixel hetzelfde.
+  const HOOFDEN = new Map(), HOOFD_KADER = [-80, -30, 160, 170], HOOFD_CTX = {};
+  Man.hoofdCtx = HOOFD_CTX;
+  function hoofdUitVoorraad(ctx, c, kant, teken) {
+    const m = ctx.getTransform();
+    if (typeof OffscreenCanvas !== 'function' || m.b || m.c || c.hoed || Man.geenVoorraad) { teken(ctx, c); return; }
+    const K = HOOFD_KADER;
+    // het beeld komt op hele apparaatpixels (ox, oy); de rest van de verschuiving zit in het beeld zelf
+    const ox = Math.floor(m.e + K[0] * m.a) - 1, oy = Math.floor(m.f + K[1] * m.d) - 1, fx = m.e - ox, fy = m.f - oy;
+    const sp = c.spec;
+    const sl = [kant, sp.huid, sp.haar.snit, sp.haar.kleur, sp.baard, c.trap, JSON.stringify(sp.kenmerken || []), m.a.toFixed(4), m.d.toFixed(4), fx.toFixed(4), fy.toFixed(4)].join('|');
+    let v = HOOFDEN.get(sl);
+    if (!v) {
+      const w = Math.ceil(K[2] * m.a) + 3, h = Math.ceil(K[3] * m.d) + 3;
+      if (w * h > 1200 * 1200) { teken(ctx, c); return; }
+      const d = new OffscreenCanvas(w, h), g = d.getContext('2d', HOOFD_CTX);
+      g.setTransform(m.a, 0, 0, m.d, fx, fy);
+      teken(g, c);
+      v = { d };
+      if (HOOFDEN.size >= 24) HOOFDEN.delete(HOOFDEN.keys().next().value);
+      HOOFDEN.set(sl, v);
+    } else { HOOFDEN.delete(sl); HOOFDEN.set(sl, v); }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(v.d, ox, oy);
+    ctx.restore();
+  }
+
   /* ================================================================ tekenen ==== */
   function stukkenVan(c) {
     const lijst = Array.isArray(c.spec.stukken) && c.spec.stukken.length ? c.spec.stukken : (Man.OUTFITS[c.spec.outfit] || Man.OUTFITS.straat);
@@ -417,9 +447,9 @@
       const R = a.romp;
       ctx.save();
       if (R.kop) { const N = a.rust.nek; ctx.translate(N[0], N[1]); ctx.rotate(zij ? R.kop : 0); ctx.translate(-N[0], -N[1]); }
-      if (kant === 'zij') (Man.hoofdProfiel || Man.hoofdZij)(ctx, c);
-      else if (kant === 'achter') (Man.hoofdAchter || hoofdAchterNood)(ctx, c);
-      else Man.hoofdVoor(ctx, c);
+      if (kant === 'zij') hoofdUitVoorraad(ctx, c, 'zij', Man.hoofdProfiel || Man.hoofdZij);
+      else if (kant === 'achter') hoofdUitVoorraad(ctx, c, 'achter', Man.hoofdAchter || hoofdAchterNood);
+      else hoofdUitVoorraad(ctx, c, 'voor', Man.hoofdVoor);
       for (const x of stukken) if (x.fase === 'hoofd') { const f = kant === 'zij' ? x.def.zij : kant === 'achter' ? x.def.rug || x.def.voor : x.def.voor; if (f) roep(x, f, x.def); }
       ctx.restore();
     };

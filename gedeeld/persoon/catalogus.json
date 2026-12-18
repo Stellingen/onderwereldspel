@@ -1669,19 +1669,19 @@
    "plek": "mond",
    "stijl": "patser",
    "merk": "Casa Bruno",
-   "zeldzaamheid": "O",
+   "zeldzaamheid": "G",
    "laag": "straat",
-   "rang": 4,
+   "rang": 2,
    "snit": "grill",
    "voor": "m",
    "pakket": 1,
    "fx": {
-    "buit": 2,
-    "ink": 4,
-    "heat": -4
+    "buit": 1,
+    "ink": 3,
+    "heat": -2
    },
    "nadeel": "heat",
-   "netto": 2.8,
+   "netto": 2,
    "varianten": [
     {
      "id": "zilver",
@@ -1690,13 +1690,12 @@
      "mat": "metaal"
     }
    ],
-   "prijs": 170000,
-   "variantPrijs": 17000,
+   "prijs": 34000,
+   "variantPrijs": 5000,
    "getekend": true,
    "klaar": true,
    "winkels": [
-    "lange-markt",
-    "schapenstraat"
+    "lange-markt"
    ],
    "verdienen": null
   },
@@ -4489,20 +4488,19 @@
    "plek": "overjas",
    "stijl": "grijs",
    "merk": "Stille Willem",
-   "zeldzaamheid": "Z",
-   "laag": "midden",
-   "rang": 8,
+   "zeldzaamheid": "G",
+   "laag": "straat",
+   "rang": 2,
    "snit": "overjas",
    "voor": "m",
    "pakket": 1,
    "fx": {
-    "heat": 5,
+    "heat": 4,
     "kans": 1,
-    "cd": 4,
-    "buit": -3
+    "buit": -2
    },
    "nadeel": "buit",
-   "netto": 3.5,
+   "netto": 2.1,
    "varianten": [
     {
      "id": "zwart",
@@ -4520,12 +4518,12 @@
      "c": "antraciet"
     }
    ],
-   "prijs": 1300000,
-   "variantPrijs": 130000,
+   "prijs": 34000,
+   "variantPrijs": 5000,
    "getekend": true,
    "klaar": true,
    "winkels": [
-    "schapenstraat"
+    "lange-markt"
    ],
    "verdienen": null
   },

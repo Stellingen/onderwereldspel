@@ -615,3 +615,26 @@ Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `sni
 - Bont van parka en bontkraag: lokken in drie lagen met richting (van de hals af, naar buiten en omlaag).
 - **PC2/PC4:** `tests/eenheid/catalogus.test.js` test 15 (balans, "alleen Gewoon haalt 0,55") is rood sinds alle vijftien plekken in
   `PLEKKEN_KLAAR` staan (overjas, riem, mond tellen nu mee); dat is balans, niet tekenwerk.
+
+## 18 dec nacht, PC4 ronde 2: kast, Uitrusting en winkel voor de ene man
+- **PLEKKEN_KLAAR** = alle vijftien plekken (`mond`, `overjas`, `riem` erbij; kast, winkel, server en tekenaar kennen ze).
+  `tests/eenheid/catalogus.test.js` FEIT bijgewerkt. **PC2:** daardoor zakt de balans "alleen Gewoon" naar 54,5% (grens 55%):
+  op `mond` en `overjas` is geen Gewoon stuk, dus specialisten krijgen twee plekken extra. Een Gewoon stuk op een van die plekken
+  (of een iets ruimer effect) lost het op; dat is jouw afweging. Die test staat nu rood.
+- **Basiskleding**: `ui/kleding.js` geeft de tekenaar nu de stukken uit de catalogus (`{plek: {id, variant}}`) en vult een lege plek
+  van bovenlijf, broek en schoenen aan uit `Catalogus.START` (`OW.kleding.metStart`). De oude vorm (`boven`, `bovenKleur`, ...) is weg.
+- **PC5 (vraag):** `OW.Man.stukBeeld` werkt voor hoofd, gezicht, mond, oor, nek, pols en ring. Voor bovenlijf, jas, overjas, broek,
+  schoenen, riem, tas en handen maakt Uitrusting nu een uitsnede uit `Persoon.beeldNu` van een man die alleen dat stuk (en de
+  startkleren) draagt (`UITSNEDE` in `jij-uitrusting.js`). Mooier zou een eigen `groot`/`stukBeeld` per kledingsnit zijn (de jas los
+  op een hanger, de schoen van opzij); komt die er, dan gebruikt Uitrusting hem vanzelf (`stukBeeld` geeft dan true).
+- **Keuzes van PC1** in `KEUZE`: snit `fadelijn` en `knot`, baard `ring` en `vol` (maker, Wie ben jij en kapper tonen ze vanzelf).
+
+## 19 dec nacht, PC5 ronde 3 afgerond
+- Schouders zie hierboven. Armen over elkaar: zijn linkeronderarm boven, de hand om de rechterbovenarm (`houd`), de rechterhand
+  onder de linkerarm weg (`zak`); de onderarmen hebben de dikte van de mouw. Knieën: `knie` van voren op `L.heup*0.6 + 10`.
+- Achterhoofd: `Man.hoofdAchter` van PC1 is aangesloten. Tattoos van PC4 (`hand-l/-r`, `onderarm-l/-r`, `borst`) tekent de man met
+  `Man.tatoeage` (PC1, nu geëxporteerd uit man-hoofd.js: één regel); op de onderarm onder de mouw, op de borst onder het bovenlijf.
+- Bundel: `snit-bij.js` leest `Man.onder` al lui (Proxy), dus de map gaat op alfabet; de handmatige regel voor snit-onder.js is weg.
+  Een eenheidstest laadt de snitten in beide volgordes. Nieuwe snitbestanden: niets op laadtijd van een ander bestand gebruiken.
+- Tekentijd: het hoofd gaat bij opnieuw tekenen uit een voorraad van 24 (zelfde uiterlijk, schaal en pixelplaats; `Man.geenVoorraad`
+  zet hem uit), ongeveer 25% sneller bij elke tik in maker, kapper en Uitrusting.

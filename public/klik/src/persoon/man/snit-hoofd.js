@@ -5,8 +5,8 @@
  *   van voren  kruin (0, 0), schedel Man.haarDeel.SCHEDEL (slaap ±33,4 op y 22 tot 30, breedste ±36,6 op y 46), ogen (±16,4; 50),
  *              oren y 43 tot 71 op x ±34 tot ±40, mond y 81, kin y 101
  *   opzij      voorhoofd x −33 (y 31), kruin (2, 0), achterhoofd x 45 (y 34 tot 50), oor x 5 tot 19 (y 43 tot 71), oog (−29, 50), neuspunt (−45, 66)
- * Een hoofddeksel zet `m.hoed = { soort, band, top }` in de fase `eerst` (vóór het hoofd), zodat het haar van PC1 eronder kan
- * wegvallen: soort pet | muts | hoed | kap (kap: geen haar), band = y van de onderrand bij de slaap, top = hoeveel haar bovenop blijft.
+ * `def.hoed = { soort, band, top }` (PC5 zet hem als `m.hoed` vóór het hoofd; ook in de fase `eerst`): het haar van PC1 valt eronder
+ * weg. soort pet | muts | hoed | kap (kap: geen haar), band = y van de onderrand bij de slaap, top = hoeveel haar bovenop blijft.
  *
  * Een pet heeft een klep met een onderkant in de schaduw en zet de ogen in de schaduw; een muts heeft een omslag in ribbels; een
  * gleufhoed een deuk in de bol, twee knijpplekken en een donker lint. Geen merken, geen logo's, geen religieuze hoofdbedekking.
@@ -38,29 +38,6 @@
   };
   const leer = (stuk) => /leer/.test(String(stuk.variant || '')) || stuk.mat === 'leer';
 
-  /* ================================================================ haar onder de hoed ==== */
-  // Zolang het haar van PC1 niet onder een hoofddeksel wegvalt (Man.haarOnderHoed), zit het hoofddeksel óp het haar: hoe meer
-  // volume bovenop (achterover, krul), hoe hoger en ruimer de bol, geschaald om de onderrand (die blijft op zijn plek).
-  function tilVan(m) {
-    if (Man.haarOnderHoed) return 0;
-    const snit = m.spec && m.spec.haar && m.spec.haar.snit;
-    const st = Man.HAAR_STIJL && Man.HAAR_STIJL[snit];
-    if (!st || st.kaal) return 0;
-    const top = Math.max(st.top || 0, st.topL || 0) + (st.krul ? 3 : 0);
-    return Math.max(0, top - 5.5);
-  }
-  function opHaar(ctx, m, def, zij, teken) {
-    const til = def.hoed ? tilVan(m) : 0;
-    if (!til) { teken(); return; }
-    const by = def.hoed.anker, hoog = by + 8;                         // afstand van de onderrand tot de kruin, ongeveer
-    const f = 1 + til / hoog * (def.hoed.soort === 'kap' ? 1.2 : 1);
-    const x0 = zij ? 6 : 0;
-    ctx.save();
-    ctx.translate(x0, by); ctx.scale(f, f); ctx.translate(-x0, -by);
-    teken();
-    ctx.restore();
-  }
-
   /* ================================================================ register ==== */
   const DEFS = {};
   function meld(id, def) {
@@ -68,10 +45,6 @@
     const uit = { plek: def.plek, naam: id };
     for (const k of Object.keys(def)) {
       const v = def[k];
-      if ((k === 'voor' || k === 'zij') && def.hoed) {
-        uit[k] = function (ctx, m, stuk, s) { const d = DEFS[stuk && stuk.id] || def; opHaar(ctx, m, d, k === 'zij', () => v(ctx, m, stuk || { id }, d, s)); };
-        continue;
-      }
       uit[k] = typeof v === 'function' ? function (ctx, m, stuk, s) { return v(ctx, m, stuk || { id }, DEFS[stuk && stuk.id] || def, s); } : v;
     }
     if (!def.std) DEFS[id] = def;

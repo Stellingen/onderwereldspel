@@ -206,7 +206,7 @@
     gezicht|clubbril|Ronde zonnebril met rookglas|nacht|Z|8|zonnebril|=|zwart,goud,zilver
     gezicht|goudbril|Zonnebril met gouden montuur|patser|Z|9|zonnebril|=|goud,rose
     gezicht|titaanbril|Zonnebril met dun titanium montuur|zaken|E|13|zonnebril|=|zilver,goud,zwart
-    mond|zilvergrill|Zilveren grill|patser|O|4|grill|=|zilver
+    mond|zilvergrill|Zilveren grill|patser|G|2|grill|=|zilver
     mond|grill|Gouden grill|patser|Z|9|grill|=|goud,rose
     mond|steengrill|Grill met steentjes|patser|E|14|grill|=|goud,zilver
     mond|diagrill|Diamanten grill|patser|L|18|grill|buit:6,ink:5,heat:-10|zilver
@@ -267,7 +267,7 @@
     jas|krijtjas|Krijtstreep pak, colbert|zaken|E|15|colbert|=|antraciet krijtstreep,marine krijtstreep
     jas|smoking|Smoking met satijnen revers|zaken|E|16|colbert|=|zwart,marine
     jas|kroko|Krokodillenleren jack|patser|L|17|leer|buit:6,ink:5,heat:-10|zwart leer,cognac leer
-    overjas|caban|Korte wollen overjas|grijs|Z|8|overjas|=|zwart,marine,antraciet
+    overjas|caban|Korte wollen overjas|grijs|G|2|overjas|=|zwart,marine,antraciet
     overjas|trench|Trenchcoat|zaken|Z|9|trench|ink:4,xp:3,vl:-8|zwart,antraciet,kameel,marine
     overjas|langleer|Lange leren jas|vechter|Z|10|leer-lang|=|zwart leer,bruin leer
     overjas|regenjas|Lange zwarte regenjas|dief|E|12|trench|=|zwart,antraciet
