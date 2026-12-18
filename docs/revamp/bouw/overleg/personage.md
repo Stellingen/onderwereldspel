@@ -638,3 +638,21 @@ Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `sni
   Een eenheidstest laadt de snitten in beide volgordes. Nieuwe snitbestanden: niets op laadtijd van een ander bestand gebruiken.
 - Tekentijd: het hoofd gaat bij opnieuw tekenen uit een voorraad van 24 (zelfde uiterlijk, schaal en pixelplaats; `Man.geenVoorraad`
   zet hem uit), ongeveer 25% sneller bij elke tik in maker, kapper en Uitrusting.
+
+**19 dec, PC2 korte ronde.** Balans "alleen Gewoon" was 0,545 omdat `mond` en `overjas` geen Gewoon stuk hadden. Opgelost zonder nieuw
+stuk en zonder nieuwe snit: `zilvergrill` (Ongewoon 4 → Gewoon 2, € 200) en `caban` (Zeldzaam 8 → Gewoon 2, € 340). Nu 56%. Winkelnamen
+ingekort (`overhemd` Maatoverhemd, `tweed` Tweed colbert, `titaanbril` Titanium zonnebril, `zwarthemd` Strak zwart overhemd,
+`steenhorloge`, `zstealth`, `weekendtas`, `knokkelhand`, `asfalt`, `donkerjeans`); ids ongewijzigd. garderobe.md opnieuw geschreven
+(alles klaar, voor- en nadelen in woorden zoals de kast ze toont).
+
+## 19 dec, PC6 ronde 3 (silhouet van de jassen)
+- Romp: precies de schouderlijn van `rompPad` met een vaste marge (hooguit 3 eenheden, colbert/overjas een fractie meer door de
+  vulling), en net over de schouderkop heen. Mouw: de blote arm (`armHuid`) plus hooguit 2,6; de bol van bomber en donsjas zit in de
+  bovenarm. Nieuw: `schouderLap` (in `arm`): het buitenste stuk met mouwen tekent het stuk romp boven de mouwnaad opnieuw, zodat het
+  silhouet de schouderlijn is en de mouw op het schouderpunt begint (alleen als de arm hangt).
+- Test `tests/visueel/man-boven.test.js` test 6: elk stuk van de drie plekken, voor en achter, op 20, 40 en 60, tegen het lijf van
+  PC5: schouderhoogte ≤ 4 breder per kant, elleboog ≤ 5, bovenrand ≤ 3 boven de schouderlijn (buiten de kraagzone, vanaf nek + 32).
+  De schouderlijn is de bovenste omhullende van het lijf: van voren zit er in het lijf een kuil tussen monnikskapspier en de bol
+  van `armHuid` (de bol steekt ±8 boven de romp uit); stof overspant die kuil. 6/6 groen.
+- **Knik van de spijkerbroek bij de knie (vraag coördinator):** niet van mijn laag. Mijn jassen eindigen boven de heup (bomber
+  y 384, knie y 562) en de knik zit er net zo onder een T-shirt; hij komt van de broek (PC7) of de knieankers (PC5).

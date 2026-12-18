@@ -61,6 +61,20 @@
     const g = ctx.createLinearGradient(0, y0, 0, y1);
     g.addColorStop(0, 'rgba(8,6,6,' + a + ')'); g.addColorStop(0.55, 'rgba(8,6,6,' + a * 0.45 + ')'); g.addColorStop(1, 'rgba(8,6,6,0)');
     ctx.fillStyle = g; ctx.fillRect(x0 == null ? -60 : x0, y0, (x1 == null ? 60 : x1) - (x0 == null ? -60 : x0), y1 - y0);
+    if (x1 != null) {                                                   // in profiel: naar achteren zacht uitlopen, geen harde rand
+      for (let i = 0; i < 8; i++) { ctx.globalAlpha = 1 - (i + 1) / 9; ctx.fillRect(x1 + i * 4, y0, 4, y1 - y0); }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+  // Van opzij: de onderrand van een hoofddeksel werpt een schaduw op het hoofd achter het oor en in de nek (anders licht de kale
+  // huid tussen oor en rand op). pts = de onderrand van voor naar achter.
+  function randSchaduwZij(ctx, m, pts) {
+    if (m.los) return;
+    ctx.save(); ctx.clip(kopZij(m));
+    const ond = pts.map((q) => [q[0], q[1] + 5]);
+    zachtLijn(ctx, lijnPad(ond), '#0a0606', 0.5, 9, 4);
+    zachtVlak(ctx, glad([[14, pts[0][1] + 2], [52, pts[pts.length - 1][1]], [52, 62], [22, 56]], false, 1), '#0a0606', 0.28, 6);
     ctx.restore();
   }
   const spiegelH = (half) => half.concat(half.slice(0, -1).reverse().map((q) => [-q[0], q[1], q[2]]));
@@ -128,6 +142,7 @@
     }
   }
   function petZij(ctx, m, stuk, def) {
+    if (m.kant === 'zij' || m.kant == null) randSchaduwZij(ctx, m, [[-30, 29], [10, 33.2], [30, 37], [49, 39.5]]);
     const p = PET[def.id], t = stofT(m, stuk, '#1d1d20'), h = p.hoog;
     const kroon = glad([[-37.5, 27.5], [-36, 18], [-29, 6 - h * 0.4], [-16, -2 - h], [2, -5 - h], [27, 0.5 - h * 0.5], [41.5, 13], [48.6, 30], [49.2, 39.5, 1],
       [30, 37], [10, 33.2], [-20, 29.4]], false, 1);
@@ -198,6 +213,7 @@
     ctx.restore();
   }
   function mutsZij(ctx, m, stuk, def) {
+    if (m.kant === 'zij' || m.kant == null) randSchaduwZij(ctx, m, [[-30, 34], [14, 41], [28, 46], [47, 54]]);
     const p = MUTS[def.id], t = stofT(m, stuk, '#2a2c30'), f = m.fijn || 1, l = p.los;
     const v = p.omslag ? 33 : 36;
     const romp = glad([[-36, v - 1], [-35.4, 18], [-28.5, 5.5 - l], [-16, -3 - l * 1.4], [2, -6.5 - l * 2], [24, -2.5 - l * 2], [40, 10 - l], [48, 28], [49.4, 46], [47, 54, 1],
@@ -238,6 +254,7 @@
     } });
   }
   function flatcapZij(ctx, m, stuk, def) {
+    if (m.kant === 'zij' || m.kant == null) randSchaduwZij(ctx, m, [[-30, 26], [10, 33.4], [30, 36.4], [48.6, 38]]);
     const l = leer(stuk), t = stofT(m, stuk, '#4e4a44', l ? { glans: 1 } : undefined), f = m.fijn || 1;
     const t2 = stuk.c2 || /tweed|visgraat/.test(stuk.variant || '') ? tonen(kleur(stuk, '#8a7a60', 2)) : null;
     // laag achter, plat bovenop, naar voren over de klep gezakt
@@ -270,6 +287,7 @@
     } });
   }
   function bucketZij(ctx, m, stuk) {
+    if (m.kant === 'zij' || m.kant == null) randSchaduwZij(ctx, m, [[-30, 22], [10, 22], [47, 24]]);
     const t = stofT(m, stuk, '#2a2c30');
     const bol = glad([[-36.6, 22], [-35.6, 4], [-26, -5.6], [4, -8.2], [32, -4.4], [44.6, 8], [47, 24]], false, 1);
     const rand = glad([[-37.6, 19.6], [10, 21.4], [47.4, 23], [57, 36.4], [59.4, 40.6, 1], [44, 37], [10, 34], [-40, 34], [-56, 37.6, 1], [-53, 33]], false, 1);
@@ -323,6 +341,7 @@
     } });
   }
   function hoedZij(ctx, m, stuk, def) {
+    if (m.kant === 'zij' || m.kant == null) randSchaduwZij(ctx, m, [[-30, 19], [10, 19.5], [46, 20]]);
     const p = HOED[def.id], t = stofT(m, stuk, '#2f3034', { glans: 0.15 }), f = m.fijn || 1;
     const B = 18, top = B - 8 - p.bol, R = p.rand, d = p.deuk;
     const voor = -R - 8, achter = R + 2;
@@ -450,9 +469,11 @@
     const kl = T ? T.b : kt ? kt.b : '#202024';
     const w = (px) => (S().minW ? S().minW(m, px, 0.8) : px);
     // schaduw van het montuur op de huid
-    if (!m.los) ctx.save(), ctx.clip(kopVoor(m));
-    if (!m.los && p.vorm !== 'schild') for (const s of [-1, 1]) zachtLijn(ctx, K.verschoven(glasPad(p.vorm, s), 0.6, 1.4), '#000000', 0.25, 1.4, 1.2);
-    ctx.restore();
+    if (!m.los && p.vorm !== 'schild') {
+      ctx.save(); ctx.clip(kopVoor(m));
+      for (const s of [-1, 1]) zachtLijn(ctx, K.verschoven(glasPad(p.vorm, s), 0.6, 1.4), '#000000', 0.25, 1.4, 1.2);
+      ctx.restore();
+    }
     if (p.vorm === 'schild') {
       // één gebogen glas van slaap tot slaap, met een uitsparing voor de neus
       const sch = glad([[-33.4, 47], [-27, 44], [0, 44.6], [27, 44], [33.4, 47], [30, 52.6], [20, 56.4], [6, 55.4], [3, 53], [0, 52.4], [-3, 53], [-6, 55.4], [-20, 56.4], [-30, 52.6]], false, 1);

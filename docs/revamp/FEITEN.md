@@ -522,7 +522,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Gebeurtenissen op straat | 8 bij de lancering, 14 na update 1 | 05 §13 |
 | Straatraces | 3 bij de lancering | 05 §8 |
 | Watertaxi-steigers | 8 | 05 §1.4 |
-| Kledingstukken | 172 in de garderobe van één man (459 kleurvarianten, 59 snitten), in drie lagen: straat 76, midden 47, top 49. In de winkel ligt alleen wat getekend is (`GETEKEND` in `gedeeld/persoon/catalogus.js`, nu 148). 18 dec: 68 stukken vervielen (jurken, rokken, hakken, werkpak, leger, sport), 56 kwamen erbij (`docs/revamp/bouw/garderobe.md`) | 06 §8, STIJL 18 dec |
+| Kledingstukken | 172 in de garderobe van één man (459 kleurvarianten, 59 snitten), in drie lagen: straat 77, midden 46, top 49. In de winkel ligt alleen wat getekend is (`GETEKEND` in `gedeeld/persoon/catalogus.js`, sinds 19 dec alle 172). 18 dec: 68 stukken vervielen (jurken, rokken, hakken, werkpak, leger, sport), 56 kwamen erbij (`docs/revamp/bouw/garderobe.md`) | 06 §8, STIJL 18 dec |
 | Iconen | 138 in één sprite (63 bestaand, 75 nieuw) | b03 §4 |
 | Hulpvragen | 57 in acht groepen | 08 §6 |
 | Tabs op de site | 8: Spel, Klussen, Pixelstad, Verhaal, Casino, Families, Lidmaatschap, Hulp | 08 §0 |

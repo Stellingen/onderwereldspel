@@ -126,3 +126,41 @@ test('een hele man met drie lagen blijft onder het tekenbudget', async () => {
   });
   assert.ok(ms < BUDGET_MS * 2, 'mediaan ' + ms.toFixed(1) + ' ms (budget ' + BUDGET_MS + ' ms, met marge voor een drukke machine)');
 });
+
+// Ronde 3 (19 dec): een jas maakt van de man geen T. Het silhouet van elk stuk (van voren en van achteren, op 20, 40 en 60) wordt
+// gemeten tegen het lichaam van PC5 in rust (rompPad zonder ruimte plus de blote armen):
+// - op schouderhoogte hooguit 4 eenheden breder dan het lijf aan elke kant, op ellebooghoogte hooguit 5;
+// - de bovenrand nergens meer dan 3 boven de schouderlijn van het lijf, buiten de kraagzone (vanaf nek + 32). Stof overspant
+//   holtes, dus de schouderlijn is de bovenste omhullende van het lijf (de kuil tussen monnikskapspier en schouderkop telt niet).
+test('silhouet: geen jas steekt boven of buiten de schouder uit (voor en achter, op 20, 40 en 60)', async () => {
+  const lijst = STUKKEN.map((s) => ({ id: s.id, st: (s.plek === 'bovenlijf' ? [] : [{ plek: 'bovenlijf', id: 'overhemd', snit: 'overhemd', c: { id: 'wit', c: '#ecebe6' } }])
+    .concat([Object.assign({ plek: s.plek, id: s.id, snit: s.snit }, s.varianten[0])]) }));
+  const uit = await page.evaluate((lijst) => {
+    const M = OW.Man;
+    M.snit('__lijf', { plek: 'bovenlijf', voor: (ctx, m) => { ctx.fillStyle = '#777'; ctx.fill(M.kleding.rompPad(m.a, { e: 0, zoom: 392, hals: M.hoofdOud(m).nek + 2, halsY: 112, halsMidden: 128 })); } });
+    const d = document.createElement('canvas'); d.width = 350; d.height = 812; const g = d.getContext('2d', { willReadFrequently: true });
+    const masker = (st, trap, kant) => { g.clearRect(0, 0, 350, 812); M.teken(g, { leeftijd: trap, stukken: st }, { kant, hoogte: 812, breedte: 350, schaduw: false }); return g.getImageData(0, 0, 350, 812).data; };
+    // kader heel [-175, -32, 350, 812]: 1 px = 1 eenheid
+    const rij = (m, y) => { let l = null, r = null; const py = Math.round(y + 32); for (let x = 0; x < 350; x++) if (m[(py * 350 + x) * 4 + 3] > 128) { if (l === null) l = x; r = x; } return [l - 175, r - 175]; };
+    const top = (m, x) => { const px = Math.round(x + 175); for (let y = 0; y < 812; y++) if (m[(y * 350 + px) * 4 + 3] > 128) return y - 32; return null; };
+    const fouten = [];
+    for (const trap of [0, 2, 4]) for (const kant of ['voor', 'achter']) {
+      const a = M.ankers(M.LEEFTIJD[trap], kant), S = a.schouder.l, E = a.elleboog.l;
+      const ref = masker([{ plek: 'bovenlijf', id: '__lijf', snit: '__lijf' }], trap, kant);
+      const rs = rij(ref, S[1] + 6), re = rij(ref, E[1]);
+      const xs = []; for (let x = Math.ceil(M.hoofdOud({ trap }).nek + 32); x <= Math.abs(S[0]) + 20; x += 4) xs.push(x);
+      const r0 = xs.map((x) => [top(ref, x), top(ref, -x)]);
+      const omhul = (k) => { const p = xs.map((x, i) => [x, r0[i][k]]).filter((q) => q[1] !== null); return xs.map((x, i) => { if (r0[i][k] === null) return null; let b = r0[i][k]; for (const u of p) for (const v of p) if (u[0] < x && v[0] > x) b = Math.min(b, u[1] + (v[1] - u[1]) * (x - u[0]) / (v[0] - u[0])); return b; }); };
+      const o0 = omhul(0), o1 = omhul(1);
+      for (const j of lijst) {
+        const m = masker(j.st, trap, kant), js = rij(m, S[1] + 6), je = rij(m, E[1]);
+        const sch = Math.max(js[1] - rs[1], rs[0] - js[0]), ell = Math.max(je[1] - re[1], re[0] - je[0]);
+        let boven = 0;
+        xs.forEach((x, i) => { const t = [top(m, x), top(m, -x)]; [o0, o1].forEach((o, k) => { const refs = [o[i], i > 0 ? o[i - 1] : null].filter((v) => v !== null); if (t[k] !== null && refs.length) boven = Math.max(boven, Math.min(...refs) - t[k]); }); });
+        if (sch > 4 || ell > 5 || boven > 3) fouten.push(`${j.id} ${kant} trap ${trap}: schouder +${sch}, elleboog +${ell}, boven +${boven.toFixed(1)}`);
+      }
+    }
+    return fouten;
+  }, lijst);
+  assert.deepEqual(uit, []);
+});

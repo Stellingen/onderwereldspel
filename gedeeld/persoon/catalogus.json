@@ -1618,7 +1618,7 @@
   },
   {
    "id": "titaanbril",
-   "naam": "Zonnebril met dun titanium montuur",
+   "naam": "Titanium zonnebril",
    "plek": "gezicht",
    "stijl": "zaken",
    "merk": "Maison Lupo",
@@ -3427,7 +3427,7 @@
   },
   {
    "id": "zwarthemd",
-   "naam": "Zwart overhemd met verborgen knopen",
+   "naam": "Strak zwart overhemd",
    "plek": "bovenlijf",
    "stijl": "dief",
    "merk": "Nachtuil",
@@ -3518,7 +3518,7 @@
   },
   {
    "id": "overhemd",
-   "naam": "Maatoverhemd met manchetknopen",
+   "naam": "Maatoverhemd",
    "plek": "bovenlijf",
    "stijl": "zaken",
    "merk": "Maison Lupo",
@@ -4181,7 +4181,7 @@
   },
   {
    "id": "tweed",
-   "naam": "Tweed colbert met elleboogstukken",
+   "naam": "Tweed colbert",
    "plek": "jas",
    "stijl": "oud",
    "merk": "Ter Hoeve",
@@ -5008,7 +5008,7 @@
   },
   {
    "id": "knokkelhand",
-   "naam": "Handschoenen met harde knokkels",
+   "naam": "Knokkelhandschoenen",
    "plek": "handen",
    "stijl": "vechter",
    "merk": "Kade 13",
@@ -5565,7 +5565,7 @@
   },
   {
    "id": "steenhorloge",
-   "naam": "Horloge met steentjes in de rand",
+   "naam": "Horloge met steentjes",
    "plek": "pols",
    "stijl": "patser",
    "merk": "Casa Bruno",
@@ -6802,10 +6802,10 @@
   },
   {
    "id": "weekendtas",
-   "naam": "Weekendtas van Dukaat, rits half open",
+   "naam": "Weekendtas vol briefjes",
    "plek": "tas",
    "stijl": "patser",
-   "merk": "Dukaat",
+   "merk": "Casa Bruno",
    "zeldzaamheid": "L",
    "laag": "top",
    "rang": 19,
@@ -7188,7 +7188,7 @@
   },
   {
    "id": "donkerjeans",
-   "naam": "Donkere jeans met rechte pijp",
+   "naam": "Donkere jeans",
    "plek": "broek",
    "stijl": "grijs",
    "merk": "Stille Willem",
@@ -7934,7 +7934,7 @@
   },
   {
    "id": "zstealth",
-   "naam": "Zwarte sneakers met zachte zool",
+   "naam": "Stille zwarte sneakers",
    "plek": "schoenen",
    "stijl": "dief",
    "merk": "Nachtuil",
@@ -8065,7 +8065,7 @@
   },
   {
    "id": "asfalt",
-   "naam": "Hoge sneakers met gouden details",
+   "naam": "Hoge sneakers met goud",
    "plek": "schoenen",
    "stijl": "patser",
    "merk": "Casa Bruno",

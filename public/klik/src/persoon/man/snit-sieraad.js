@@ -189,19 +189,22 @@
     // onderlaag: de draad in het donker, dan een lichte rug (zo leest hij als metaal, ook als de schakels te klein zijn)
     lijn(ctx, pad, T.d, ww * (soort === 'cubaans' ? 1.15 : 1.25), 0.95);
     if (soort === 'cubaans') {
+      // platte, schuin in elkaar gehaakte schakels: elk een tegeltje met een lichte bovenrand, een donkere voeg en één lichtpunt
       lijn(ctx, pad, T.s, ww * 0.95, 1);
-      lijn(ctx, K.verschoven(pad, -ww * 0.12, -ww * 0.16), T.b, ww * 0.6, 1);
-      if (f * w > 1.6) {
-        // platte schakels: schuine facetten, om en om licht en donker
-        const st = langs(pts, w * 0.62);
-        ctx.save(); ctx.lineCap = 'butt';
+      if (f * w > 1.4) {
+        const st = langs(pts, w * 0.56);
         st.forEach((q, i) => {
-          const h = q[2] + 0.75, c = Math.cos(h) * w * 0.48, s = Math.sin(h) * w * 0.48;
-          ctx.strokeStyle = i % 2 ? T.l : T.d; ctx.globalAlpha = i % 2 ? 0.75 : 0.6; ctx.lineWidth = Math.max(0.15, w * 0.16);
-          ctx.beginPath(); ctx.moveTo(q[0] - c, q[1] - s); ctx.lineTo(q[0] + c, q[1] + s); ctx.stroke();
+          ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(q[2]); ctx.transform(1, 0, -0.3, 1, 0, 0);
+          const p = new Path2D(); p.roundRect(-w * 0.34, -w * 0.48, w * 0.68, w * 0.96, w * 0.2); p.bb = [-w * 0.34, -w * 0.48, w * 0.34, w * 0.48];
+          metaalVorm(ctx, p, T, { lijn: 0.35, lijnA: 0.7, hoek: 1.2 - q[2] });
+          vlak(ctx, glad([[-w * 0.26, -w * 0.38], [w * 0.22, -w * 0.38], [w * 0.18, -w * 0.12], [-w * 0.3, -w * 0.12]], false, 1), T.l, i % 2 ? 0.55 : 0.35);
+          vlak(ctx, ellips(0, w * 0.06, w * 0.1, w * 0.26), T.d, 0.55);          // het gat in de schakel
+          ctx.restore();
         });
-        ctx.restore();
-      } else lijn(ctx, K.verschoven(pad, -ww * 0.15, -ww * 0.2), T.l, ww * 0.3, 0.8);
+      } else {
+        lijn(ctx, K.verschoven(pad, -ww * 0.12, -ww * 0.18), T.b, ww * 0.55, 1);
+        lijn(ctx, K.verschoven(pad, -ww * 0.2, -ww * 0.28), T.l, ww * 0.22, 0.85);
+      }
       return;
     }
     if (soort === 'bol') {
@@ -454,13 +457,30 @@
       return;
     }
     if (def.id === 'gebreid') {
-      const rol = glad([[-n - 13, y - 16], [-n + 2, y - 20], [n - 2, y - 20], [n + 13, y - 16], [n + 16, y - 2], [n + 4, y + 10], [-n - 4, y + 10], [-n - 16, y - 2]], false, 1);
-      vorm(ctx, rol, T, { kern: 0.74, rand: 1.6, binnen: (g, t) => {
-        for (let i = -6; i <= 6; i++) zachtLijn(g, lijnPad([[i * 6, y - 20], [i * 6.4, y - 4], [i * 6, y + 10]]), t.d, 0.3, 1.2, 0.8);
-        zachtLijn(g, lijnPad([[-n - 12, y - 4], [0, y + 2], [n + 12, y - 4]]), t.d, 0.55, 2.2, 1.8);
+      // dikke gebreide sjaal, één keer om de hals: een volle rol met grof breisel, één eind hangt voor op de borst
+      const breisel = (g, tt, bb, schuin) => {
+        if ((m.fijn || 1) < 1.1) return;
+        for (let y2 = bb[1]; y2 < bb[3]; y2 += 2.6) for (let x2 = bb[0]; x2 < bb[2]; x2 += 3.2) {
+          const yy = y2 + (schuin ? (x2 - bb[0]) * schuin : 0);
+          lijn(g, lijnPad([[x2, yy], [x2 + 1.6, yy + 1.8], [x2 + 3.2, yy]]), tt.d, 0.55, 0.5);
+          lijn(g, lijnPad([[x2 + 0.3, yy - 0.5], [x2 + 1.6, yy + 0.9]]), tt.l, 0.35, 0.35);
+        }
+      };
+      const eind = glad([[-n + 1, y - 2], [-n + 15, y - 2], [-n + 17, y + 30], [-n + 16, y + 62, 1], [-n + 1, y + 63, 1], [-n - 1, y + 30]], false, 1);
+      vorm(ctx, eind, T, { kern: 0.72, rand: 1, binnen: (g, tt) => {
+        breisel(g, tt, [-n, y, -n + 17, y + 60], 0);
+        for (let x2 = -n + 1.5; x2 < -n + 16; x2 += 2.2) lijn(g, lijnPad([[x2, y + 58], [x2 + 0.3, y + 62.5]]), tt.d, 0.7, 0.6);   // geribde zoom
+        zachtLijn(g, lijnPad([[-n + 15, y], [-n + 16, y + 60]]), tt.d, 0.4, 3, 2.4);
       } });
-      const eind = glad([[-n + 2, y + 4], [-n + 14, y + 4], [-n + 14, y + 48], [-n + 2, y + 46]], false, 1);
-      vorm(ctx, eind, T, { kern: 0.7, rand: 0.8, binnen: (g, t) => { for (let x = -n + 4; x < -n + 14; x += 2.6) zachtLijn(g, lijnPad([[x, y + 6], [x, y + 45]]), t.d, 0.3, 0.8, 0.6); } });
+      const rol = glad([[-n - 13, y - 17], [-n + 2, y - 21], [n - 2, y - 21], [n + 13, y - 17], [n + 17, y - 6], [n + 13, y + 6], [n - 2, y + 10], [-n + 2, y + 10], [-n - 13, y + 6], [-n - 17, y - 6]], false, 1);
+      zachtVlak(ctx, K.verschoven(rol, 1.5, 4), '#000000', 0.4, 4);
+      vorm(ctx, rol, T, { kern: 0.74, rand: 1.6, boven: 0.2, binnen: (g, tt) => {
+        breisel(g, tt, [-n - 18, y - 22, n + 18, y + 11], 0);
+        // de rol bolt: licht boven, schaduw in de vouw onderin, de plek waar hij over zichzelf slaat
+        zachtLijn(g, lijnPad([[-n - 14, y - 2], [0, y + 3], [n + 14, y - 2]]), tt.d, 0.55, 3, 2.4);
+        zachtLijn(g, lijnPad([[-n - 10, y - 15], [0, y - 18], [n + 10, y - 15]]), tt.l, 0.3, 3, 2.4);
+        zachtLijn(g, lijnPad([[n - 6, y - 20], [n + 2, y - 4], [n - 4, y + 9]]), tt.d, 0.5, 2.4, 1.8);
+      } });
       return;
     }
     // kasjmier: om de nek gelegd, beide uiteinden naar voren over de borst (de zoom met franjes)

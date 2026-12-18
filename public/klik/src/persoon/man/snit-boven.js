@@ -98,11 +98,12 @@
     const nk = o.hals, hy = o.halsY || 112, zoom = o.zoom;
     // de schouderlijn van het lijf (PC5, rompPad): aflopend over de monnikskapspier, dan de ronde deltaspier. Een colbert of
     // overjas (pad) maakt de helling rechter en het schouderpunt iets voller, maar nooit een punt boven die lijn.
-    const pd = o.pad || 0, bn = b.nek, Sx = Math.abs(a.schouder.l[0]);
-    const half = [[nk, hy], [Math.max(nk + 3, bn + 14 + e * 0.2), hy + 9 - e * 0.25], [bn + 34 + e * 0.3, sy - 9 - e * 0.3 - pd * 0.5],
-      // over de koepel van de deltaspier heen (het schoudergewricht a.schouder), zodat het silhouet rond doorloopt en de mouw
-      // er als een naad op ligt in plaats van als een bol erboven
-      [Sx - 2, sy - 7 - e * 0.4 - pd * 0.6], [Sx + 11 + e * 0.5 + pd * 0.4, sy + 1 - pd * 0.3], [Sx + 18 + e * 0.6, sy + 24]];
+    // Precies de schouderlijn van het lijf (PC5, Man.kleding.rompPad) met een vaste, kleine marge eS: de jas volgt de helling van
+    // de kraag naar het schouderpunt en komt daar hooguit een paar eenheden buiten het lijf. Alleen onder de oksel mag hij ruim zijn.
+    const pd = o.pad || 0, bn = b.nek, eS = Math.min(e, 3) + pd * 0.25, Sx = Math.abs(a.schouder.l[0]);
+    // ... en net over de koepel van de schouder (a.schouder): de stof ligt erop, de mouwnaad zit op het schouderpunt (schouderLap)
+    const half = [[nk, hy], [Math.max(nk + 2, bn + 14), Math.max(hy + 2, 112 + 9 - eS * 0.6)], [bn + 34, sy - 9 - eS * 0.35],
+      [Sx - 1, sy - 11.5 - eS * 0.15], [Sx + 9 + eS * 0.4, sy - 5 - pd * 0.1], [Sx + 15 + eS * 0.6, sy + 10], [b.schouder + eS * 0.8, sy + 30]];
     half.push([b.borst + e + 2, 206], [b.borst + e + 1, 250]);
     const tx = b.taille + e + (o.taille || 0);
     if (zoom > 300) half.push([Math.min(b.borst + e + 1, tx + 2), 316]);
@@ -155,9 +156,12 @@
     const P = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
     const kop = 3;
     const wW = o.manchet != null ? o.manchet : b.pols + 1.5 + e * 0.3;
-    const buiten = [b.bovenarm * 0.55 + 0.8 + e * 0.3 + pd * 0.4, b.bovenarm + 1.5 + e * 0.5 + bol * 0.6 + pd * 0.4 + B * 0.6, b.bovenarm - 0.5 + e * 0.45 + bol * 0.6, b.onderarm + 1.5 + e * 0.5 + bol * 0.4, (b.onderarm + b.pols) / 2 + 1.5 + e * 0.4, wW];
-    // binnen nooit smaller dan de blote arm van PC5 (armHuid), anders kijkt de huid tussen mouw en romp door
-    const binnen = [b.bovenarm * 0.55 + 0.8 + e * 0.4, b.bovenarm + 1.5 + e * 0.5 + bol * 0.4, b.bovenarm - 1 + e * 0.5 + bol * 0.4, b.onderarm + 1.6 + e * 0.5 + bol * 0.3, (b.onderarm + b.pols) / 2 + 1.2 + e * 0.35, Math.max(wW - 1, b.pols + 1)];
+    // de blote arm van PC5 (armHuid) plus een vaste marge: hooguit 3 op de schouder, 4 bij de elleboog; de bol van een bomber of
+    // donsjas zit alleen in de bovenarm (punt 2), niet op de schouder
+    const eA = Math.min(e, 2.6) + pd * 0.2;
+    const buiten = [b.bovenarm * 0.55 + 0.6 + eA * 0.4, b.bovenarm + 1 + eA, b.bovenarm - 2 + eA + bol * 0.8, b.onderarm + 1 + eA + Math.min(bol, 2) * 0.3, (b.onderarm + b.pols) / 2 + 0.5 + eA * 0.8, Math.max(wW, b.pols + 1)];
+    // binnen nooit smaller dan de blote arm, anders kijkt de huid tussen mouw en romp door
+    const binnen = [b.bovenarm * 0.55 + 0.6 + eA * 0.3, b.bovenarm + 1 + eA * 0.8, b.bovenarm - 2 + eA * 0.8 + bol * 0.5, b.onderarm + 1 + eA * 0.8, (b.onderarm + b.pols) / 2 + 0.5 + eA * 0.6, Math.max(wW - 1, b.pols + 0.8)];
     const wa = (v) => (s > 0 ? buiten : binnen).slice(0, v), wb = (v) => (s > 0 ? binnen : buiten).slice(0, v);
     if (o.kort) {
       const eindY = S[1] + 40 + o.kort * 50, t = Math.min(0.9, (eindY - S[1]) / (E[1] - S[1]));
@@ -166,7 +170,7 @@
         [binnen[0], binnen[1], binnen[1] + wd].map((v, i) => (s > 0 ? v : [buiten[0], buiten[1], buiten[1] + wd][i])), kop);
     }
     // lichte buiging: hangt de onderarm, dan de elleboog iets naar buiten, de onderarm terug naar de pols
-    const hangt = W[1] > E[1] + 40, bu = hangt ? 2.6 : 0;
+    const hangt = W[1] > E[1] + 40, bu = hangt ? 1.2 : 0;
     const lang = (o.lang || 0) + (m.handVorm && m.handVorm[R(s)] === 'zak' ? 5 : 0);
     const dw = Math.hypot(W[0] - E[0], W[1] - E[1]) || 1, Wx = [W[0] + (W[0] - E[0]) / dw * lang, W[1] + (W[1] - E[1]) / dw * lang];
     const Ee = [E[0] + bu * s, E[1]], Fm = P(E, Wx, 0.5);
@@ -197,8 +201,9 @@
     const d0 = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1, u = [(E[0] - S[0]) / d0, (E[1] - S[1]) / d0];
     const T = [S[0] - u[0] * 8, S[1] - u[1] * 8], D = [S[0] + u[0] * 22, S[1] + u[1] * 22];
     const ba = 18.5 + B * 1.2, wW = o.manchet != null ? o.manchet : 12 + e * 0.3;
-    const wa = [ba * 0.6 + e * 0.6 + pd * 0.4, ba + 3 + e * 0.6 + bol * 0.6 + B, ba + 1 + e * 0.5 + bol * 0.6, 18 + e * 0.45 + bol * 0.4, 15 + e * 0.4, wW];
-    const wb = [ba * 0.55 + 0.8 + e * 0.5, ba + 1.5 + e * 0.5 + bol * 0.5, ba - 1 + e * 0.5 + bol * 0.5, 17.5 + e * 0.4 + bol * 0.3, 14 + e * 0.35, wW - 0.5];
+    const eA = Math.min(e, 2.6) + pd * 0.2;
+    const wa = [ba * 0.6 + eA * 0.5, ba + 3 + eA, ba + 1 + eA + bol * 0.8, 18 + eA, 15 + eA * 0.8, wW];
+    const wb = [ba * 0.55 + 0.8 + eA * 0.4, ba + 1.5 + eA * 0.8, ba - 1 + eA * 0.8 + bol * 0.5, 17.5 + eA * 0.8, 14 + eA * 0.6, wW - 0.5];
     if (o.kort) {
       const t = Math.min(0.9, (40 + o.kort * 50) / d0), wd = o.wijd || 2;
       return mouwPunten([T, D, P(S, E, t)], [wa[0], wa[1], wa[1] + wd], [wb[0], wb[1], wb[1] + wd], 3);
@@ -371,7 +376,7 @@
     vlakMet(ctx, kr, S, { kern: s > 0 ? 0.4 : 0.88, rand: 1, boven: 0.25, lijn: 0.9 });
     let pts;
     if (o.sjaal) pts = [[s * (nk + 1), hy], [s * (nk + br * 0.7), hy + 18], [s * (nk + br * 0.85), g0 + 30], [s * (bx + br * 0.4), (g0 + by) / 2 + 20], [s * bx, by, 1], [s * (nk - 3), hy + 34]];
-    else if (o.piek) pts = [[s * (nk + 2), g0 + 2], [s * (nk + br + 6), g0 - 8, 1], [s * (nk + br + 2), g0 + 6], [s * (nk + br * 0.9), g0 + 22], [s * bx, by, 1], [s * (nk - 3), hy + 34], [s * (nk - 1), hy + 8]];
+    else if (o.piek) pts = [[s * (nk + 2), g0 + 4], [s * (nk + br + 2), g0 + 1, 1], [s * (nk + br), g0 + 10], [s * (nk + br * 0.9), g0 + 22], [s * bx, by, 1], [s * (nk - 3), hy + 34], [s * (nk - 1), hy + 8]];
     else pts = [[s * (nk + br * 0.5 - 2), g0 + 3], [s * (nk + br), g0 + 0.5, 1], [s * (nk + br + 1), g0 + 8], [s * (nk + br * 0.8), g0 + 30], [s * bx, by, 1], [s * (nk - 3), hy + 34], [s * (nk - 1), hy + 8]];
     const rev = glad(pts, false, 1);
     const RS = o.satijn ? { t: k().tonen(S.b, { glans: 0.9 }), M: MAT.satijn } : S;
@@ -1005,7 +1010,7 @@
   // bontrand van de capuchon van de parka (achter de nek, steekt boven de kraag en over de schouders uit)
   function bontRand(ctx, m) {
     const nk = nekB(m) + 3;
-    bontLokken(ctx, m, [[-nk - 24, 138], [-nk - 20, 108], [-nk - 4, 90], [0, 86], [nk + 4, 90], [nk + 20, 108], [nk + 24, 138]], { naar: [0, -1], dik: 10, n: 260, zaad: 77 });
+    bontLokken(ctx, m, [[-nk - 16, 126], [-nk - 14, 104], [-nk - 2, 90], [0, 86], [nk + 2, 90], [nk + 14, 104], [nk + 16, 126]], { naar: [0, -1], dik: 8, n: 220, zaad: 77 });
   }
 
   // Colbert: schouderlijn met vulling, revers, knoop, borstzak, klepzakken, mouwknopen. Varianten: krijtstreep, tweed, fluweel, smoking.
@@ -1083,7 +1088,7 @@
           },
           kraag: (ctx2, o) => {
             if (bont) {
-              for (const s of [-1, 1]) revers(ctx2, m, s, { t: k().tonen('#7a6a58'), M: MAT.wol, b: '#7a6a58' }, { nk: o.nk, hy: 112, breed: 36, gorge: 150, breuk: [30, 228], sjaal: true });
+              for (const s of [-1, 1]) revers(ctx2, m, s, { t: k().tonen('#7a6a58'), M: MAT.wol, b: '#7a6a58' }, { nk: o.nk, hy: 112, breed: 24, gorge: 150, breuk: [30, 228], sjaal: true });
               bontOver(ctx2, m, o);
             } else for (const s of [-1, 1]) revers(ctx2, m, s, o.S, { nk: o.nk, hy: 112, breed: 28, gorge: 146, breuk: [30, 228] });
           },
@@ -1132,7 +1137,7 @@
                 vlakMet(ctx2, kr, o.S, { kern: s > 0 ? 0.35 : 0.88, rand: 1.4, boven: 0.3, lijn: 1 });
               }
               k().zachtVlak(ctx2, k().ellips(0, 100, o.nk - 4, 10), '#000000', 0.4, 6);
-            } else for (const s of [-1, 1]) revers(ctx2, m, s, o.S, { nk: o.nk, hy: 112, breed: zacht ? 30 : 26, gorge: 144, breuk: zacht ? [24, 250] : [16, 220], sjaal: zacht });
+            } else for (const s of [-1, 1]) revers(ctx2, m, s, o.S, { nk: o.nk, hy: 112, breed: zacht ? 24 : 24, gorge: 144, breuk: zacht ? [24, 250] : [16, 220], sjaal: zacht });
           },
           mouwO: { eind: zacht ? 'zoom' : 'manchet', lang: 6, pad: 2, plooi: zacht ? 0.6 : 0.9, na: zacht ? null : (g, t, p) => {
             const n = p.as.length - 1; const band = k().lijnPad([p.L[n - 1].map((v, i) => i ? v + 10 : v), p.R[n - 1].map((v, i) => i ? v + 10 : v)]);
@@ -1185,12 +1190,12 @@
     const { glad, zachtVlak, vorm, tonen } = k();
     const kl = '#8a7a66', T = tonen(k().donker(kl, 0.25));
     for (const s of [-1, 1]) {
-      const p = glad([[s * (o.nk - 6), 100], [s * (o.nk + 30), 112], [s * (o.nk + 44), 140], [s * 40, 220], [s * 28, 226], [s * (o.nk + 4), 160], [s * (o.nk - 4), 120]], false, 1);
+      const p = glad([[s * (o.nk - 6), 104], [s * (o.nk + 14), 124], [s * (o.nk + 26), 138], [s * (o.nk + 30), 152], [s * 40, 220], [s * 28, 226], [s * (o.nk + 4), 160], [s * (o.nk - 4), 120]], false, 1);
       vorm(ctx, p, T, { kern: s > 0 ? 0.4 : 0.85, rand: 0, lijn: 0, boven: 0.2 });
-      for (const [i, lijn] of [[0, [[s * (o.nk - 4), 104], [s * (o.nk + 26), 116], [s * (o.nk + 38), 142], [s * 38, 214]]], [1, [[s * (o.nk + 2), 124], [s * (o.nk + 14), 160], [s * 32, 218]]], [2, [[s * (o.nk + 10), 110], [s * (o.nk + 30), 132], [s * 44, 180]]]]) {
-        bontLokken(ctx, m, lijn, { naar: [s, 0.3], dik: 14, n: 170, zaad: 5 + i * 13 + (s > 0 ? 7 : 0) });
+      for (const [i, lijn] of [[0, [[s * (o.nk - 4), 116], [s * (o.nk + 12), 130], [s * (o.nk + 22), 146], [s * 36, 214]]], [1, [[s * (o.nk + 2), 128], [s * (o.nk + 12), 162], [s * 32, 218]]], [2, [[s * (o.nk + 6), 128], [s * (o.nk + 18), 144], [s * (o.nk + 26), 180]]]]) {
+        bontLokken(ctx, m, lijn, { naar: [s, 0.6], dik: 9, n: 170, zaad: 5 + i * 13 + (s > 0 ? 7 : 0) });
       }
-      zachtVlak(ctx, glad([[s * (o.nk + 44), 142], [s * 40, 222], [s * 30, 230], [s * 34, 236], [s * 46, 226]], false, 1), '#000000', 0.25, 3);
+      zachtVlak(ctx, glad([[s * (o.nk + 30), 152], [s * 40, 222], [s * 30, 230], [s * 34, 236], [s * 42, 226]], false, 1), '#000000', 0.25, 3);
     }
   }
 
@@ -1427,8 +1432,28 @@
     const o = Object.assign({ e, lang: plek === 'bovenlijf' ? 0 : 3, romp }, d.mouwO || {}, d.mouw === 'kort' ? { kort: d.kortL || 0.35, eind: d.kortEind || 'zoom' } : {});
     if (m.kant === 'achter') o.na = null;
     mouwTeken(ctx, m, m.a, s, S, o);
+    schouderLap(ctx, m, s, S, d, plek, romp);
     if (m.kant !== 'achter') zakLip(ctx, m, s, S, d, plek);
     zetMouwTot(m, s, o.kort ? -999 : (o.lang || 0));
+  }
+  // De schouder over de mouwkop: het stuk romp boven de mouwnaad opnieuw, zodat het silhouet de schouderlijn van de romp is en
+  // de mouw op het schouderpunt begint (alleen het buitenste stuk met mouwen, en alleen als de arm hangt).
+  function schouderLap(ctx, m, s, S, d, plek, R0) {
+    const a = m.a, r = a.rust || a, Sw = a.schouder[R(s)], E = a.elleboog[R(s)];
+    if (E[1] < Sw[1] + 80) return;
+    if (typeof m.heeft === 'function' && BOVEN_PLEK[plek].some((p) => { const x = m.heeft(p); return x && !/gilet|bodywarmer/.test(x.snit || ''); })) return;
+    const pad = rompV(r, { e: R0.e, hals: R0.nk, halsY: R0.hy, zoom: 400, pad: R0.pad });
+    const Sx = Math.abs(r.schouder.l[0]), sy = r.schouder.l[1];
+    const naadPts = [[Sx + 30, sy - 2], [Sx + 15, sy + 2], [Sx + 6, sy + 12], [Sx - 3, sy + 30], [Sx - 12, sy + 44]];
+    const knip = k().glad([[Sx - 22, 60, 1], [Sx + 44, 60, 1]].concat(naadPts.map((v, i) => (i === 0 ? [v[0] + 14, v[1], 1] : v)), [[Sx - 22, sy + 50, 1]]).map((v) => [v[0] * s, v[1], v[2]]), false, 1);
+    ctx.save(); ctx.clip(knip);
+    vlakMet(ctx, pad, S, { bb: pad.bb, kern: 0.74 });
+    ctx.restore();
+    // de mouwnaad, alleen binnen de romp
+    ctx.save(); ctx.clip(pad);
+    naad(ctx, naadPts.slice(1).map((v) => [v[0] * s, v[1]]), S, 0.45);
+    slag(ctx, naadPts.slice(1).map((v) => [v[0] * s, v[1] + 2]), 0.18, 2.4);
+    ctx.restore();
   }
   // Hand in de zak: de rand van de zak van het buitenste stuk valt over de pols, met de schaduw van de opening eronder.
   const BOVEN_PLEK = { bovenlijf: ['jas', 'overjas'], jas: ['overjas'], overjas: [] };

@@ -205,7 +205,7 @@
     gezicht|piloot|Pilotenzonnebril|patser|O|5|zonnebril|=|goud,zilver,zwart,staal
     gezicht|clubbril|Ronde zonnebril met rookglas|nacht|Z|8|zonnebril|=|zwart,goud,zilver
     gezicht|goudbril|Zonnebril met gouden montuur|patser|Z|9|zonnebril|=|goud,rose
-    gezicht|titaanbril|Zonnebril met dun titanium montuur|zaken|E|13|zonnebril|=|zilver,goud,zwart
+    gezicht|titaanbril|Titanium zonnebril|zaken|E|13|zonnebril|=|zilver,goud,zwart
     mond|zilvergrill|Zilveren grill|patser|G|2|grill|=|zilver
     mond|grill|Gouden grill|patser|Z|9|grill|=|goud,rose
     mond|steengrill|Grill met steentjes|patser|E|14|grill|=|goud,zilver
@@ -244,9 +244,9 @@
     bovenlijf|col|Coltrui van merinowol|grijs|Z|7|col|=|zwart,antraciet,grijs,marine,olijf
     bovenlijf|zijde|Zijden overhemd|nacht|Z|8|overhemd|=|zwart,bordeaux,petrol,marine,wit
     bovenlijf|velours|Velours trainingsjack|patser|Z|8|tracktop|=|bordeaux,zwart,marine,flessengroen
-    bovenlijf|zwarthemd|Zwart overhemd met verborgen knopen|dief|Z|9|overhemd|=|zwart,antraciet
+    bovenlijf|zwarthemd|Strak zwart overhemd|dief|Z|9|overhemd|=|zwart,antraciet
     bovenlijf|breipolo|Gebreide polo|oud|Z|9|polo|=|kameel,marine,zwart,bordeaux
-    bovenlijf|overhemd|Maatoverhemd met manchetknopen|zaken|E|12|overhemd|=|wit,lichtblauw,zwart,room
+    bovenlijf|overhemd|Maatoverhemd|zaken|E|12|overhemd|=|wit,lichtblauw,zwart,room
     bovenlijf|kasjmiertrui|Fijne trui van kasjmier|oud|E|13|col|=|kameel,antraciet,zwart
     bovenlijf|designer|Overhemd met barokprint|patser|E|14|overhemd|=|zwart/goud,marine/goud,wit/goud
     jas|windjack|Windjack|vechter|G|0|jack|=|zwart,antraciet,marine,olijf
@@ -260,7 +260,7 @@
     jas|parka|Parka met bontrand|patser|Z|9|parka|=|zwart,marine,olijf
     jas|suede|Suède jack|oud|Z|9|jack|=|suède cognac,suède bruin,suède zwart
     jas|gilet|Wollen gilet|oud|Z|10|gilet|=|antraciet,marine,zwart,bruin
-    jas|tweed|Tweed colbert met elleboogstukken|oud|Z|11|colbert|=|tweed bruin,visgraat grijs
+    jas|tweed|Tweed colbert|oud|Z|11|colbert|=|tweed bruin,visgraat grijs
     jas|pakjas|Donker pak, colbert|zaken|E|12|colbert|=|antraciet,marine,zwart
     jas|clubjas|Fluwelen colbert|nacht|E|12|colbert|=|zwart,bordeaux,flessengroen,marine
     jas|zijdegilet|Zijden gilet met dessin|nacht|E|14|gilet|=|bordeaux,zwart
@@ -279,7 +279,7 @@
     handen|wegwerp|Wegwerphandschoenen|dief|G|1|handschoen|=|zwart,wit
     handen|werkhand|Zwarte werkhandschoenen|werk|G|2|handschoen|cd:5,vl:-2|zwart,antraciet
     handen|lederhand|Dunne leren handschoenen|dief|O|5|handschoen|=|zwart leer,bruin leer
-    handen|knokkelhand|Handschoenen met harde knokkels|vechter|Z|9|handschoen|=|zwart,antraciet
+    handen|knokkelhand|Knokkelhandschoenen|vechter|Z|9|handschoen|=|zwart,antraciet
     handen|rijhand|Autohandschoenen van hertenleer|zaken|E|13|handschoen|=|cognac leer,bruin leer,zwart leer
     handen|goudhand|Handschoenen met gouden knokkels|patser|E|15|handschoen|=|zwart leer,bruin leer
     handen|meesterhand|Handschoenen van de meesterdief|dief|L|16|handschoen|kans:1,vl:10,en:2,xp:-3|zwart leer
@@ -292,7 +292,7 @@
     pols|veldhorloge|Veldhorloge|tac|Z|8|horloge|=|zwart,olijf
     pols|zilverarm|Zilveren armband|grijs|Z|8|band|=|zilver,staal
     pols|chrono|Stalen chronograaf|zaken|Z|9|horloge|=|staal,staal/marine
-    pols|steenhorloge|Horloge met steentjes in de rand|patser|Z|10|horloge|=|goud,zilver
+    pols|steenhorloge|Horloge met steentjes|patser|Z|10|horloge|=|goud,zilver
     pols|bangle|Zware gouden armband|patser|E|13|band|=|goud,rose
     pols|regent|Dun gouden horloge|zaken|E|14|horloge|=|goud,rose
     pols|goudsteen|Gouden horloge vol stenen|patser|E|16|horloge|=|goud
@@ -322,7 +322,7 @@
     tas|slingtas|Slingtas met één band|dief|Z|7|heuptas|=|zwart,antraciet
     tas|aktetas|Leren aktetas|zaken|Z|9|aktetas|=|zwart leer,cognac leer
     tas|codetas|Aktetas met cijferslot|zaken|E|15|aktetas|=|zwart leer
-    tas|weekendtas|Weekendtas van Dukaat, rits half open|patser|L|19|sporttas|buit:6,ink:5,heat:-10|zwart leer met briefjes
+    tas|weekendtas|Weekendtas vol briefjes|patser|L|19|sporttas|buit:6,ink:5,heat:-10|zwart leer met briefjes
     broek|spijker|Spijkerbroek|grijs|G|0|jeans|=|blauw,zwart,marine,grijs
     broek|jogging|Joggingbroek|atleet|G|0|jogging|=|grijs,zwart,marine,antraciet
     broek|werkbroek|Werkbroek|werk|G|1|cargo|=|zwart,antraciet,marine
@@ -330,7 +330,7 @@
     broek|chino|Chino|oud|O|3|pantalon|=|zwart,marine,kameel,olijf
     broek|cargo|Cargobroek|tac|O|4|cargo|=|zwart,olijf,kaki,antraciet
     broek|velbroek|Velours trainingsbroek|patser|O|4|jogging|=|bordeaux,zwart,marine,flessengroen
-    broek|donkerjeans|Donkere jeans met rechte pijp|grijs|Z|7|jeans|=|zwart,marine,antraciet
+    broek|donkerjeans|Donkere jeans|grijs|Z|7|jeans|=|zwart,marine,antraciet
     broek|pantalon|Wollen pantalon|zaken|Z|8|pantalon|=|marine,antraciet,zwart,grijs
     broek|leerbroek|Leren broek|nacht|Z|9|skinny|=|zwart leer,bruin leer
     broek|pakbroek|Donker pak, broek|zaken|E|12|pantalon|=|antraciet,marine,zwart
@@ -347,10 +347,10 @@
     schoenen|laarzen|Zwarte leren laarzen|vechter|Z|7|kist|=|zwart,bruin
     schoenen|kwiek|Hardloopschoenen|atleet|Z|8|sneaker|=|zwart,wit,antraciet
     schoenen|chelsea|Chelsea boots|nacht|Z|8|kist|=|zwart,bruin,cognac
-    schoenen|zstealth|Zwarte sneakers met zachte zool|dief|Z|9|sneaker|=|zwart,antraciet
+    schoenen|zstealth|Stille zwarte sneakers|dief|Z|9|sneaker|=|zwart,antraciet
     schoenen|brogue|Brogues|oud|Z|10|net|=|cognac,bruin,zwart
     schoenen|veterschoen|Zwarte leren veterschoenen|zaken|E|12|net|=|zwart,bruin,cognac
-    schoenen|asfalt|Hoge sneakers met gouden details|patser|E|13|sneaker|=|wit,zwart
+    schoenen|asfalt|Hoge sneakers met goud|patser|E|13|sneaker|=|wit,zwart
     schoenen|lakschoen|Zwarte lakschoenen|nacht|E|14|net|=|zwart lak
     schoenen|slang|Laarzen van slangenleer|patser|E|15|kist|=|bruin,zwart
     schoenen|lupoloafer|Loafers van Maison Lupo|zaken|L|18|net|ink:6,xp:4,cd:4,vl:-18|cognac,zwart
