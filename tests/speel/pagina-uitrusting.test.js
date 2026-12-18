@@ -152,8 +152,8 @@ test('passen: een tik tekent de pop binnen 50 ms opnieuw, zonder server, en zegt
     await page.waitForTimeout(1500);              // zoals een mens: eerst kijken, dan tikken (de pagina bereidt dan voor)
     const voor = await page.evaluate(() => document.querySelector('.uit-pop').toDataURL());
     const n0 = verzoeken.length;
-    // een felle kleur, zodat het verschil in beeld zeker is
-    const arg = await page.evaluate(() => { const b = [...document.querySelectorAll('.uit-stuk[data-arg^="winkel|"]')].find(x => /\|(rood|geel|oranje)\|/.test(x.dataset.arg)) || document.querySelector('.uit-stuk[data-arg^="winkel|voetbal|"]'); return b.dataset.arg; });
+    // een lichte kleur (de garderobe van 18 december heeft geen felle kleuren meer), zodat het verschil in beeld zeker is
+    const arg = await page.evaluate(() => { const l = [...document.querySelectorAll('.uit-stuk[data-arg^="winkel|"]')]; const b = l.find(x => /\|(rood|geel|oranje|wit)$/.test(x.dataset.arg)) || l.find(x => /\|(bordeaux|olijf)$/.test(x.dataset.arg)) || l[0]; return b.dataset.arg; });
     await page.click(`.uit-stuk[data-arg="${arg}"]`);
     await page.waitForSelector('.uit-pas');
     const uit = await page.evaluate(() => ({

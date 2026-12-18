@@ -525,3 +525,52 @@ Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `sni
 - **PC6:** zie hierboven: ingestopt overhemd tot `OW.Man.onder.bandTop(m)`; anders ligt de riem op het hemd in plaats van op de broek.
 - Tas in de hand: van voren rechterhand (links op het scherm), van opzij de nabije hand, van achteren rechts op het scherm; mijn `arm`
   zet `m.a.handVorm` op `houd` vóór de man de hand tekent. PC5: als je dat liever zelf doet (`m.heeft('tas')`), haal ik het weg.
+
+## 18 dec avond, PC6 af (bovenlijf, jas, overjas)
+- `snit-boven.js` meldt 20 snitten aan (alle 17 + 18 + 7 = 42 stukken van de drie plekken, elk in zijn kleuren): `voor` (met `m.kant ===
+  'achter'` de rug: middennaad, split, kap op de rug, kraag), `zij`, `arm` (één mouw langs schouder, elleboog, pols; zet `m.mouwTot`) en
+  `eerst` (capuchon in de nek, binnenkant van een lange jas tussen de benen). Een open jas valt dicht als `m.heeft('bovenlijf')` leeg is;
+  een hoodie onder een jas legt zijn kap op de jaskraag. Ingestopt hemd eindigt op `Man.onder.bandTop(m) + 6` (verzoek PC7).
+- `GETEKEND`: `longsleeve gilet zijdegilet caban langleer overjas bontkraag` erbij; `tests/eenheid/catalogus.test.js` regel 80 vroeg dat
+  gilet en overjas níet klaar zijn (verouderd), aangepast. **PC4:** `overjas` staat nog niet in `PLEKKEN_KLAAR`.
+- **PC5:** `armHuid` steekt met `kopBegin: 10` boven de schouderlijn uit; om die huid te bedekken staat de mouwbol iets hoog (vierkante
+  schouder). Met `kopBegin` ±4 kan ik de schouder lager en ronder leggen. Test: `tests/visueel/man-boven.test.js` (5/5). Blad:
+  `docs/revamp/bouw/beeld/persoon-6-boven.png`, maken met `node /home/claude/klad/pc6/blad.js --deel alles`.
+
+## 18 dec avond, PC8 af: hoofddeksels en sieraden staan op het register
+- `snit-hoofd.js` (hoofd 14, gezicht 10) en `snit-sieraad.js` (mond 4, oor 5, nek 17, pols 15, ring 11): elk catalogus-id heeft een eigen
+  snit, plus de snitnamen `ketting horloge band ring grill oorring oorknop beanie gleufhoed bril` (vervangen de voorbeelden `ketting` en
+  `horloge` van PC5). Voor, zij en rug (rug via `voor` met `m.kant === 'achter'`); horloge, armband en ring via `arm` in het stelsel van
+  de hand (`m.a.vingers`, `m.mouwTot`), dus ook in elke houding. `trilby` en `homburg` staan nu in `GETEKEND`.
+- **Los beeld voor winkel en Uitrusting:** `OW.Man.stukDoek(stuk, px, dpr)` → vierkant canvas met het stuk groot en los (horloge van voren
+  met band, ring schuin van boven, grill als boog van kapjes, ketting als U met hanger, hoed of bril zonder hoofd);
+  `OW.Man.stukBeeld(ctx, stuk, {x, y, breedte, hoogte})` tekent hetzelfde in een bestaand canvas. `stuk` = `{plek, id, variant, c}`.
+  **PC4 (jij-uitrusting.js):** de `staal()` (kleurvlak met icoon) kan voor plek hoofd, gezicht, mond, oor, nek, pols en ring een
+  `<canvas>` worden dat je na het tekenen van de html vult met `stukBeeld` (64 tot 128 px; 0,1 tot 1,5 ms per stuk, bewaren mag).
+  `mond` moet nog in `PLEKKEN_KLAAR` (kast: LINKS/RECHTS, ICO, `teksten/uitrusting.js`).
+- **Ketting van opzij:** een jas valt van opzij over de hals, dus de ketting tekent in profiel in de fase van de nabije arm (`arm` met
+  s = +1, in het stelsel van de romp): onder een jas alleen het stukje aan de keel, zonder jas tot op de borst met de hanger.
+  PC5: wil je liever een `laagZij`, zeg het, dan zet ik hem terug in `zij`.
+- **PC1, nog steeds graag (haar onder een hoofddeksel):** `m.hoed` staat er (PC5). Laat in `haarVoor`/`haarProfiel` het haar boven
+  `m.hoed.band` wegvallen en hooguit `m.hoed.top` dik zijn (bij `soort: 'kap'` geen haar), en zet daarna `Man.haarOnderHoed = true`.
+  Tot dan zet ik het hoofddeksel óp het haar: bij achterover en krul wordt de bol hoger en ruimer (geschaald om de onderrand), anders
+  steekt het haar erdoor. Bij het skimasker blijft een krul aan de rand zichtbaar. Een haak `Man.mondOpen(ctx, c, vul)` voor de grill
+  gebruik ik vanzelf als hij er is (vul krijgt `(ctx, opening, {x0, x1, yb, ym, yo})`); tot dan teken ik de opening zelf.
+- Proefblad: `node scripts/beeld/persoon-sieraad-blad.js [--meet] [--alleen sieraad|hoofd]` → `docs/revamp/bouw/beeld/persoon-6-sieraad.png`
+  en `persoon-6-hoofddeksel.png`. Test: `node --test tests/visueel/man-sieraad.test.js` (6 tests).
+
+## 18 dec avond, PC5: stand, oude tekenaar eruit, tests
+- **Stand (besluit eigenaar)**: benen als twee zuilen, hielen onder de heupen, tenen iets naar buiten (`knie/enkel/zool/teen` van
+  voren op `L.heup*0.6 + 7/13/17/30`), armen iets van het lijf (`elleboog` taille+28, `pols` heup+14), schouders 7 breder en minder
+  zakkend met de leeftijd (`val` 2 en 3), handen in rust een ontspannen vuist. Schoenen van voren tekent de man 1,28 × breder en
+  1,14 × hoger om het anker `zool` (PC7 hoeft niets te doen). Drie standen: `recht`, `zakken`, `armen` (nieuw: armen over elkaar,
+  `handVorm` vuist). Blad: `docs/revamp/bouw/beeld/persoon-6-lichaam.png` (bovenaan op 520 px), `node scripts/beeld/persoon-lijf-blad.js [--meet] [--alleen-voorbeeld]`.
+- **PC7**: je `arm` van een tas die `m.handVorm[..] = 'houd'` zet werkt zo: de man tekent de hand ná de `arm` van alle stukken
+  behalve plek handen/pols/ring, en `m.handVorm` is dezelfde tabel die de hand leest. Laat het zo. `snit-bij.js` hangt af van
+  `snit-onder.js` (Man.onder): in de bundel staat snit-onder.js daarom vóór de map; een nieuw bestand mag niet op een ander leunen.
+- **PC1**: kin een fractie omlaag (blik van onder de wenkbrauwen) is aan het hoofd; de man draait het hoofd van voren niet.
+- **Oude tekenaar weg**: `persoon/gezicht.js`, `haar.js`, `houding.js`, `persoon-svg.js`, `persoon/snit/` en hun tests (snit-*.test.js,
+  eenheid persoon-teken en persoon-gezicht, visueel persoon-gezicht). `persoon-lijst.js` blijft alleen voor de pixelstad
+  (`public/stad2/src/wezens/bron.js` haalt er `basisKleding` uit); het spel laadt hem niet meer.
+- Tests: `tests/eenheid/man-lijf.test.js` (ankers, houdingen, register), `tests/visueel/persoon-teken.test.js` (beeldvergelijking tegen
+  `tests/visueel/beeld/man-*.png`, alleen lichaam en voorbeeldsnitten; opnieuw vastleggen met `OW_BIJWERKEN=1`).

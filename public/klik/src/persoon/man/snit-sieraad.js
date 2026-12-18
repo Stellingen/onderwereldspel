@@ -95,7 +95,7 @@
   }
   // Eén fel lichtpunt: een kern en een zachte gloed; op groot formaat een klein kruisje. r in eenheden, minstens px schermpixels.
   function glinster(ctx, m, x, y, r, T, sterk) {
-    const f = Math.max(0.05, m.fijn || 1), rr = Math.max(r, 0.9 / f), a = sterk == null ? 1 : sterk;
+    const f = Math.max(0.05, m.fijn || 1), rr = Math.max(r, 1.1 / f), a = sterk == null ? 1 : sterk;
     zachtVlak(ctx, ellips(x, y, rr * 1.8, rr * 1.8), T.g || '#ffffff', 0.3 * a, rr * 1.3);
     vlak(ctx, ellips(x, y, rr * 0.7, rr * 0.7), '#ffffff', 0.95 * a);
     if (f * r > 2.2) {
@@ -315,6 +315,7 @@
     return { n, top: basis, rand: (m.hals && m.hals.y) || null };
   }
   function kettingVoor(ctx, m, stuk, def) {
+    if (m.kant === 'achter') return;
     const k = KETTING[def.id], T = metaalVan(stuk, 'zilver'), h = halsVan(m);
     const top = h.top - (k.zwaar || 0) * 2, diep = Math.max(h.top + k.diep, h.rand ? h.rand + 6 : 0);
     const pts = boogVoor({ top, diep, wijd: h.n + 4 + (k.zwaar || 0) * 2, zwaar: k.zwaar || 0 });
@@ -383,6 +384,7 @@
 
   /* ================================================================ dassen en sjaals (plek nek) ==== */
   function dasVoor(ctx, m, stuk, def) {
+    if (m.kant === 'achter') return;
     const a = A(m), h = halsVan(m), n = h.n;
     const T = tonen(stofKleur(stuk.c, '#1f283d'), { glans: def.id === 'zijdedas' ? 0.8 : 0.4 });
     const T2 = stuk.c2 ? tonen(stofKleur(stuk.c2, '#521c26')) : null;
@@ -417,6 +419,7 @@
     void stuk;
   }
   function vlinderVoor(ctx, m, stuk) {
+    if (m.kant === 'achter') return;
     const h = halsVan(m), y = h.top - 10;
     const T = tonen(stofKleur(stuk.c, '#1d1d20'), { glans: 0.7 });
     for (const s of [-1, 1]) {
@@ -434,6 +437,11 @@
   function sjaalVoor(ctx, m, stuk, def) {
     const h = halsVan(m), n = h.n, y = h.top;
     const T = tonen(stofKleur(stuk.c, '#383b40'));
+    if (m.kant === 'achter') {                                         // van achteren: de rol om de nek
+      const dik = def.id === 'gebreid' ? 14 : def.id === 'bandana' ? 6 : 9;
+      vorm(ctx, glad([[-n - 8, y - 18], [n + 8, y - 18], [n + 10, y - 18 + dik], [0, y - 16 + dik], [-n - 10, y - 18 + dik]], false, 1), T, { kern: 0.72, rand: 1 });
+      return;
+    }
     if (def.id === 'bandana') {
       const rol = glad([[-n - 5, y - 14], [0, y - 9], [n + 5, y - 14], [n + 7, y - 6], [0, y - 1], [-n - 7, y - 6]], false, 1);
       const punt = glad([[-n + 2, y - 7], [n - 2, y - 7], [3, y + 20, 1], [-3, y + 20, 1]], false, 1);
@@ -486,8 +494,8 @@
   function lelZij(m) { const g = (oudVan(m).hang || 0) * 1.4; return [9, 67.8 + g]; }
   const OOR = {
     oorring: { soort: 'ring', r: 2.2, beide: true },
-    knopje: { soort: 'knop', r: 1.1 },
-    goudknop: { soort: 'knop', r: 1.2 },
+    knopje: { soort: 'knop', r: 1.25 },
+    goudknop: { soort: 'knop', r: 1.35 },
     knopjes: { soort: 'steen', r: 1.25, beide: true },
     zwareknop: { soort: 'vierkant', r: 1.9, beide: true },
   };
@@ -567,6 +575,7 @@
     }
   }
   function grillVoor(ctx, m, stuk, def) {
+    if (m.kant === 'achter') return;
     const g = GRILL[def.id], T = def.id === 'diagrill' ? METAAL.zilver : metaalVan(stuk, 'goud');
     const H = Man.huidTonen ? Man.huidTonen(m) : m.huid;
     const O = oudVan(m), y = 81, w = 12.4 + (O.plooi || 0) * 0.4;
@@ -804,7 +813,9 @@
       }
       kastRand(ctx, m, h, T, cx, y, rx, ry, h.dun ? 0.7 : 1.2);
       wijzerplaat(ctx, m, h, T, stuk, cx, y, rx * 0.86, ry * 0.86);
-      glinster(ctx, m, cx - rx * 0.55, y - ry * 0.6, Math.max(0.5, R * 0.09), T);
+      // het lichtpunt altijd onder de zoom van de mouw, zodat het ook op een kleine man zichtbaar blijft
+      const gr = Math.max(0.5, R * 0.09), gf = Math.max(gr, 0.9 / Math.max(0.05, m.fijn || 1));
+      glinster(ctx, m, cx - rx * 0.55, Math.max(y - ry * 0.6, tot + gf * 0.9), gr, T);
     });
   }
   function bandArm(ctx, m, stuk, def, s) {
@@ -1019,9 +1030,9 @@
 
   /* ================================================================ aanmelden ==== */
   for (const id of Object.keys(KETTING)) meld(id, { plek: 'nek', voor: kettingVoor, zij: () => {}, arm: kettingArm, groot: kettingGroot, kader: [-70, 60, 140, 140] });
-  for (const id of ['das', 'streepdas', 'zijdedas']) meld(id, { plek: 'nek', laag: 34, voor: dasVoor, zij: dasZij, kader: [-60, 90, 120, 160] });
-  meld('vlinder', { plek: 'nek', laag: 34, voor: vlinderVoor, zij: vlinderZij, kader: [-40, 80, 80, 60] });
-  for (const id of ['bandana', 'gebreid', 'sjaal']) meld(id, { plek: 'nek', laag: 55, voor: sjaalVoor, zij: sjaalZij, kader: [-70, 80, 140, 140] });
+  for (const id of ['das', 'streepdas', 'zijdedas']) meld(id, { plek: 'nek', laag: 34, voor: dasVoor, zij: dasZij, kader: [-34, 96, 68, 92] });
+  meld('vlinder', { plek: 'nek', laag: 34, voor: vlinderVoor, zij: vlinderZij, kader: [-18, 96, 36, 30] });
+  for (const id of ['bandana', 'gebreid', 'sjaal']) meld(id, { plek: 'nek', laag: 55, voor: sjaalVoor, zij: sjaalZij, kader: [-56, 92, 112, 112] });
   for (const id of Object.keys(OOR)) meld(id, { plek: 'oor', voor: oorVoor, zij: oorZij, groot: oorGroot });
   for (const id of Object.keys(GRILL)) meld(id, { plek: 'mond', voor: grillVoor, zij: grillZij, groot: grillGroot });
   for (const id of Object.keys(HORLOGE)) meld(id, { plek: 'pols', arm: horlogeArm, groot: horlogeGroot }, HORLOGE);

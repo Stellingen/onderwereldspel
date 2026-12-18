@@ -37,11 +37,26 @@ function bladScript() {
   const bb = (h) => Math.round(h * M.KADER.heel[2] / M.KADER.heel[3]);
 
   window.maakBlad = function () {
-    const W = 2600, H = 3600;
+    const W = 2600, H = 4200;
     const d = document.createElement('canvas'); d.width = W; d.height = H;
     const g = d.getContext('2d');
     g.fillStyle = ACHTER; g.fillRect(0, 0, W, H);
     let y = 20;
+    label(g, 'Drie standen (520 px): rust, handen in de jaszakken, armen over elkaar; van voren en opzij', 20, y + 18, true); y += 30;
+    {
+      const h0 = 520, b0 = bb(h0) - 20;
+      let x0 = 20;
+      for (const [hd, t, uitf] of [['recht', 1, 'straat'], ['zakken', 2, 'midden'], ['armen', 3, 'top']]) {
+        for (const kant of ['voor', 'zij']) {
+          vak(g, x0, y, b0, h0 + 30);
+          M.teken(g, spec(t, { outfit: uitf, haar: { snit: 'opgeschoren', kleur: 'zwart' } }), { beeld: 'heel', kant, houding: hd, x: x0, y, hoogte: h0, breedte: b0 });
+          label(g, hd + ', ' + kant, x0 + 8, y + h0 + 22);
+          x0 += b0 + 8;
+        }
+        x0 += 14;
+      }
+      y += h0 + 30 + 24;
+    }
     label(g, 'De man van 20, 40 en 60: voor, opzij, achter (460 px). Outfit straat, midden, top', 20, y + 18, true); y += 30;
     const h1 = 460, b1 = bb(h1);
     let x = 20;

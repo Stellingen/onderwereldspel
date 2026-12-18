@@ -106,6 +106,19 @@ function bladScript() {
     const W = 1900, { d, g } = blad(W);
     let y = 20;
     label(g, 'Sieraden (PC8): kettingen, grills, horloges, ringen en oorbellen op de man van 20, 40 en 60, van voren en van opzij', 20, y + 18, true); y += 40;
+    M.KADER.pc8groot = [-125, -20, 250, 500];
+    const groot = [
+      { t: '20, straat: dun goud, zilveren grill, oorringen, digitaal, stalen duimring', oud: 0, outfit: 'straat', pc8: [st('dunketting', 'goud'), st('zilvergrill', 'zilver'), st('oorring', 'zilver'), st('digitaal', 'zwart'), st('duim', 'staal')] },
+      { t: '40, midden: gouden schakel, gouden grill, knopjes, chrono, pinkring', oud: 2, outfit: 'midden', pc8: [st('goud', 'goud'), st('grill', 'goud'), st('knopjes', 'wit'), st('chrono', 'staal'), st('pink', 'goud-met-onyx')] },
+      { t: '60, top: cubaans, steengrill, zware knoppen, regent, zegelring van de Peetvader', oud: 4, outfit: 'midden', pc8: [st('cuban', 'goud'), st('steengrill', 'goud'), st('zwareknop', 'goud'), st('goudsteen', 'goud'), st('peetvader', 'goud-met-onyx')] },
+    ];
+    groot.forEach((gr, i) => {
+      const x = 20 + i * 620, spec = Object.assign({}, basis, { leeftijd: gr.oud, outfit: gr.outfit, baard: gr.oud === 4 ? 'kort' : 'stoppels', haar: { snit: gr.oud === 4 ? 'achterover' : 'opgeschoren', kleur: 'zwart' }, pc8: gr.pc8 });
+      vak(g, x, y, 300, 600); man(g, spec, { x, y, breedte: 300, hoogte: 600, beeld: 'pc8groot' });
+      vak(g, x + 305, y, 300, 600); man(g, spec, { x: x + 305, y, breedte: 300, hoogte: 600, beeld: 'pc8groot', kant: 'zij' });
+      label(g, gr.t, x, y + 618);
+    });
+    y += 640;
     // kettingen op de hals: dun (midden-outfit: over de col), schakel, cuban, munt, iced
     const ket = [['dunketting', 'goud'], ['zilver', 'zilver'], ['goud', 'goud'], ['cuban', 'goud'], ['muntketting', 'goud'], ['iced', 'zilver']];
     for (const [oud, outfit] of [[0, 'straat'], [2, 'midden'], [4, 'top']]) {
@@ -193,6 +206,7 @@ function bladScript() {
         y = rij(g, y, 'opzij', deel.map(([id, v], i) => ({ spec: sp(id, v, i + o), o: { beeld: 'pc8kopZ', kant: 'zij' }, tekst: id })), 140, 150);
       }
     }
+    y = rij(g, y, 'Van achteren (40 jaar)', hd.slice(0, 12).map(([id, v], i) => ({ spec: Object.assign({}, basis, { leeftijd: 2, haar: { snit: snit[i % 5], kleur: 'donkerbruin' }, outfit: 'midden', pc8: [st(id, v)] }), o: { beeld: 'pc8kop', kant: 'achter' }, tekst: id })), 140, 160);
     const br = [['leesbril', 'zilver'], ['hoornbril', 'schildpad'], ['zonnebril', 'zwart'], ['sportbril', 'staal'], ['piloot', 'goud'], ['clubbril', 'goud'], ['goudbril', 'goud'], ['titaanbril', 'zilver'], ['mondkap', 'zwart'], ['nekwarmer', 'antraciet']];
     for (const oud of [1, 4]) {
       y = rij(g, y, 'Gezicht, ' + LT[oud] + ' jaar', br.map(([id, v]) => ({ spec: Object.assign({}, basis, { leeftijd: oud, outfit: 'midden', pc8: [st(id, v)] }), o: { beeld: 'pc8kop' }, tekst: id })), 160, 183);

@@ -160,7 +160,7 @@
     const okY = (r.oksel ? r.oksel.l[1] : S[1] + 66) - 2;
     const xi = ax(binnen[1]) - 1, x1 = Math.min(sw - 18, xi + 2), x2 = sw - 7;
     const xo = Math.max(ax(buiten[1]) + 1, sw + 7);
-    const pts = [[s * x1, lijnY(x1) - 1], [s * x2, lijnY(x2) - 1], [s * (sw + 2), py + 2.5], [s * (sw + (xo - sw) * 0.75), py + 9],
+    const pts = [[s * x1, lijnY(x1) - 1], [s * x2, lijnY(x2) - 1], [s * (sw + 2), py + 0.5], [s * (sw + (xo - sw) * 0.75), py + 6],
       [s * xo, S[1] + 30]];
     for (let i = 1; i < n; i++) pts.push(i === n - 1 ? buiten[i].concat(1) : buiten[i]);
     for (let i = n - 1; i >= 1; i--) { if (binnen[i][1] < okY - 4 && i < n - 1) break; pts.push(i === n - 1 ? binnen[i].concat(1) : binnen[i]); }

@@ -219,11 +219,11 @@
   // Vijf trappen. Getallen in eenheden (hoofd = 100). Halve breedtes.
   const LEEFTIJD = [
     //    lijn: rimpels 0..1, grijs: haar 0..1, wijk: terugwijkende haarlijn, kaak, nek, schouder, borst, taille, heup, val (schouders lager)
-    { jaar: 22, lijn: 0.00, grijs: 0.00, slaap: 0, wijk: 0, dun: 0, kaak: 29, kin: 12, nek: 21, wang: -2.2, schouder: 104, borst: 80, taille: 61, heup: 66, val: 0, zak: 0, buik: 0, wal: 0.0 },
-    { jaar: 30, lijn: 0.32, grijs: 0.00, slaap: 0.05, wijk: 2, dun: 0, kaak: 29.6, kin: 13, nek: 22, wang: 0, schouder: 108, borst: 84, taille: 64, heup: 68, val: 0, zak: 0.05, buik: 0, wal: 0.2 },
-    { jaar: 40, lijn: 0.48, grijs: 0.08, slaap: 0.25, wijk: 4, dun: 0.1, kaak: 30.2, kin: 13.5, nek: 23, wang: 0.5, schouder: 109, borst: 86, taille: 69, heup: 71, val: 1.5, zak: 0.25, buik: 0.3, wal: 0.45 },
-    { jaar: 50, lijn: 0.72, grijs: 0.3, slaap: 0.7, wijk: 7, dun: 0.25, kaak: 30.8, kin: 14, nek: 24, wang: 1.2, schouder: 108, borst: 87, taille: 74, heup: 73, val: 3.5, zak: 0.55, buik: 0.6, wal: 0.7 },
-    { jaar: 60, lijn: 1.00, grijs: 0.78, slaap: 1, wijk: 10, dun: 0.45, kaak: 31.2, kin: 14.5, nek: 24.5, wang: 2, schouder: 105, borst: 86, taille: 78, heup: 75, val: 6, zak: 0.85, buik: 0.85, wal: 1 },
+    { jaar: 22, lijn: 0.00, grijs: 0.00, slaap: 0, wijk: 0, dun: 0, kaak: 29, kin: 12, nek: 21, wang: -2.2, schouder: 111, borst: 83, taille: 61, heup: 66, val: 0, zak: 0, buik: 0, wal: 0.0 },
+    { jaar: 30, lijn: 0.32, grijs: 0.00, slaap: 0.05, wijk: 2, dun: 0, kaak: 29.6, kin: 13, nek: 22, wang: 0, schouder: 115, borst: 87, taille: 64, heup: 68, val: 0, zak: 0.05, buik: 0, wal: 0.2 },
+    { jaar: 40, lijn: 0.48, grijs: 0.08, slaap: 0.25, wijk: 4, dun: 0.1, kaak: 30.2, kin: 13.5, nek: 23, wang: 0.5, schouder: 116, borst: 89, taille: 69, heup: 71, val: 1.5, zak: 0.25, buik: 0.3, wal: 0.45 },
+    { jaar: 50, lijn: 0.72, grijs: 0.3, slaap: 0.7, wijk: 7, dun: 0.25, kaak: 30.8, kin: 14, nek: 24, wang: 1.2, schouder: 115, borst: 90, taille: 74, heup: 73, val: 2, zak: 0.55, buik: 0.6, wal: 0.7 },
+    { jaar: 60, lijn: 1.00, grijs: 0.78, slaap: 1, wijk: 10, dun: 0.45, kaak: 31.2, kin: 14.5, nek: 24.5, wang: 2, schouder: 112, borst: 89, taille: 78, heup: 75, val: 3, zak: 0.85, buik: 0.85, wal: 1 },
   ];
   function leeftijdVan(spec) {
     if (spec && spec.leeftijd != null) return Math.max(0, Math.min(4, Math.round(spec.leeftijd)));

@@ -36,14 +36,16 @@ function bladScript() {
     K.vorm(g, p, t, { kern: 0.72, rand: 2 });
   }
   const tijden = [];
-  function hoofd(g, spec, x, y, h, profiel, kader) {
+  function hoofd(g, spec, x, y, h, profiel, kader, extra) {
     const kd = kader || (profiel ? [-58, -16, 124, 164] : [-66, -16, 132, 164]);
     const sch = h / kd[3], b = kd[2] * sch;
     g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip();
     g.translate(x - kd[0] * sch, y - kd[1] * sch); g.scale(sch, sch);
     const c = context(spec, g);
     const t0 = performance.now();
-    if (profiel) { M.nekProfiel(g, c); shirt(g, c, true); M.hoofdProfiel(g, c); } else { M.nekVoor(g, c, 150); shirt(g, c, false); M.hoofdVoor(g, c); }
+    if (profiel === 'achter') { shirt(g, c, false); M.hoofdAchter(g, c); }
+    else if (profiel) { c.kant = 'zij'; M.nekProfiel(g, c); shirt(g, c, true); M.hoofdProfiel(g, c); } else { M.nekVoor(g, c, 150); shirt(g, c, false); M.hoofdVoor(g, c); }
+    if (extra) extra(g, c);
     g.getImageData(0, 0, 1, 1);
     tijden.push({ h, ms: performance.now() - t0 });
     g.restore();
@@ -53,7 +55,7 @@ function bladScript() {
   const basis = { huid: 'h05', haar: { snit: 'scheiding', kleur: 'donkerbruin' }, baard: 'stoppels' };
 
   window.maak = function () {
-    const W = 1780, H = 2400;
+    const W = 1780, H = 2800;
     const d = document.createElement('canvas'); d.width = W; d.height = H;
     const g = d.getContext('2d', { willReadFrequently: false });
     g.fillStyle = ACHTER; g.fillRect(0, 0, W, H);
@@ -97,7 +99,7 @@ function bladScript() {
       label(g, titel, 20, y + 18, true); y += 32;
       const b3 = 132 * 150 / 164;
       lijst.forEach((n, i) => {
-        const x = 20 + i * (b3 + 70);
+        const x = 20 + i * (b3 + 66);
         vak(g, x, y, b3, 150);
         hoofd(g, maak(n), x, y, 150, false);
         const cx = x + b3 + 10, cy = y + 50;
@@ -110,14 +112,48 @@ function bladScript() {
       });
       y += 188;
     };
-    rij('Zes snitten (rond dertig, 150 px en rondje 48 px)', ['opgeschoren', 'millimeter', 'achterover', 'scheiding', 'kaal', 'krul'],
+    rij('Snitten (rond dertig, 150 px en rondje 48 px); fadelijn en knot zijn nieuw', ['opgeschoren', 'millimeter', 'achterover', 'scheiding', 'kaal', 'krul', 'fadelijn', 'knot'],
       (n) => Object.assign({}, basis, { leeftijd: 1, haar: { snit: n, kleur: 'donkerbruin' }, baard: 'glad' }));
-    rij('Vier baarden (rond veertig)', ['glad', 'stoppels', 'kort', 'snor'],
+    rij('Baarden (rond veertig); ring en vol zijn nieuw', ['glad', 'stoppels', 'kort', 'snor', 'ring', 'vol'],
       (n) => Object.assign({}, basis, { leeftijd: 2, haar: { snit: 'opgeschoren', kleur: 'zwart' }, baard: n }));
     rij('Zes huidskleuren (rond dertig)', ['h02', 'h04', 'h05', 'h07', 'h09', 'h11'],
       (n) => Object.assign({}, basis, { leeftijd: 1, huid: n, haar: { snit: n >= 'h09' ? 'krul' : 'opgeschoren', kleur: n >= 'h07' ? 'zwart' : 'donkerbruin' }, baard: 'stoppels' }));
     rij('Vier haarkleuren (rond vijftig: grijs aan de slapen)', ['zwart', 'donkerbruin', 'bruin', 'blond'],
       (n) => Object.assign({}, basis, { leeftijd: 3, haar: { snit: 'achterover', kleur: n }, baard: 'kort' }));
+    // van achteren, de open mond en het haar onder een hoofddeksel
+    label(g, 'Van achteren (rond dertig en zestig), de open mond voor een grill, en het haar onder een hoofddeksel (150 px)', 20, y + 18, true); y += 32;
+    const b4 = 132 * 150 / 164;
+    const extra = [
+      ['achter, scheiding', { leeftijd: 1, haar: { snit: 'scheiding', kleur: 'donkerbruin' } }, 'achter'],
+      ['achter, opgeschoren', { leeftijd: 0, haar: { snit: 'opgeschoren', kleur: 'zwart' } }, 'achter'],
+      ['achter, zestig', { leeftijd: 4, haar: { snit: 'achterover', kleur: 'donkerbruin' } }, 'achter'],
+      ['mond open', { leeftijd: 1, baard: 'stoppels' }, false, (g2, c) => M.mondOpen(g2, c)],
+      ['mond open, baard', { leeftijd: 3, baard: 'kort' }, false, (g2, c) => M.mondOpen(g2, c)],
+      ['pet (band 26)', { leeftijd: 1, haar: { snit: 'krul', kleur: 'zwart' }, hoed: { soort: 'pet', band: 26, top: 2 } }, false],
+      ['hoed (band 18)', { leeftijd: 3, haar: { snit: 'achterover', kleur: 'donkerbruin' }, hoed: { soort: 'hoed', band: 18, top: 2.5 } }, false],
+      ['muts opzij', { leeftijd: 1, haar: { snit: 'achterover', kleur: 'donkerbruin' }, hoed: { soort: 'muts', band: 34, top: 1.5 } }, true],
+    ];
+    extra.forEach(([naam, sp, prof, fn], i) => {
+      const x = 20 + i * (b4 + 12);
+      vak(g, x, y, b4, 150);
+      const spec = Object.assign({}, basis, sp);
+      const hoed = spec.hoed; delete spec.hoed;
+      hoofd(g, spec, x, y, 150, prof, null, (g2, c) => { if (fn) fn(g2, c); });
+      if (hoed) {
+        // het haar onder de hoed: opnieuw tekenen met c.hoed, met een grijze band als stand-in voor het hoofddeksel van PC8
+        g.save(); g.beginPath(); g.rect(x, y, b4, 150); g.clip();
+        const kd = prof ? [-58, -16, 124, 164] : [-66, -16, 132, 164], sch = 150 / kd[3];
+        g.translate(x - kd[0] * sch, y - kd[1] * sch); g.scale(sch, sch);
+        const c = context(spec, g); c.hoed = hoed;
+        g.fillStyle = VAK; g.fillRect(-70, -20, 140, 180);
+        if (prof) { c.kant = 'zij'; M.nekProfiel(g, c); shirt(g, c, true); M.hoofdProfiel(g, c); } else { M.nekVoor(g, c, 150); shirt(g, c, false); M.hoofdVoor(g, c); }
+        g.fillStyle = 'rgba(70,78,88,0.9)';
+        g.beginPath(); g.moveTo(-44, hoed.band + 2); g.quadraticCurveTo(0, -hoed.top - 12, 44, hoed.band + 2); g.closePath(); g.fill();
+        g.restore();
+      }
+      label(g, naam, x + 4, y + 168);
+    });
+    y += 188;
     const uit = document.createElement('canvas'); uit.width = W; uit.height = y;
     uit.getContext('2d').drawImage(d, 0, 0);
     return { png: uit.toDataURL('image/png'), tijden };

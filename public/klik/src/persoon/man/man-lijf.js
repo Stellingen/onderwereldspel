@@ -16,6 +16,7 @@
   const Man = wortel.OW.Man;
   const { mix, donker, glad, ellips, lijnPad, zachtVlak, zachtLijn, vorm, grondschaduw, tonen } = Man.k;
   const RAD = Math.PI / 180;
+  const VOET_VOOR = [1.28, 1.14];   // schoenen van voren: breder en hoger dan de snit ze tekent
 
   /* ================================================================ ankers in rust ==== */
   function rustAnkers(L, kant) {
@@ -26,9 +27,10 @@
       kruin: [0, 0], voorhoofd: [0, 24], oog: paar(15, 49.5), oor: paar(38, 68), neus: [0, 70], mond: [0, 80.6], kin: [0, 101],
       nek: [0, 122 + v * 0.5], nekZij: paar(L.nek + 1, 108),
       schouder: paar(sh - 17, 140 + v), oksel: paar(L.borst - 3, 206), borst: [0, 196],
-      elleboog: paar(L.taille + 19 + L.buik * 4, 298), pols: paar(L.heup + 6 + L.buik * 3, 400), knokkel: paar(L.heup + 6 + L.buik * 3, 430), vinger: paar(L.heup + 5 + L.buik * 3, 446),
-      taille: [0, 322], heup: paar(L.heup * 0.56, 382), kruis: [0, 396],
-      knie: paar(43, 562), enkel: paar(55, 718), zool: paar(59, 750), teen: paar(66, 748),
+      // armen iets van het lijf (rugspieren), benen als twee zuilen, hielen op heupbreedte, tenen iets naar buiten
+      elleboog: paar(L.taille + 28 + L.buik * 4, 296), pols: paar(L.heup + 14 + L.buik * 3, 398), knokkel: paar(L.heup + 15 + L.buik * 3, 430), vinger: paar(L.heup + 15 + L.buik * 3, 444),
+      taille: [0, 322], heup: paar(L.heup * 0.6, 382), kruis: [0, 396],
+      knie: paar(L.heup * 0.6 + 7, 562), enkel: paar(L.heup * 0.6 + 13, 718), zool: paar(L.heup * 0.6 + 17, 750), teen: paar(L.heup * 0.6 + 30, 748),
     };
     a.b = { nek: L.nek, schouder: sh, borst: L.borst, taille: L.taille, heup: L.heup, bovenarm: 18.5 + L.buik * 1.2, onderarm: 16, pols: 11, dij: 35 + L.buik * 2, kuit: 21, enkel: 12 };
     if (a.kant === 'zij') {
@@ -69,6 +71,7 @@
     recht: () => RUST,
     rust: () => RUST,
     zakken: () => Object.assign({}, RUST, { zak: true }),
+    armen: () => Object.assign({}, RUST, { armen: true }),
     lopen: (f) => gang(f, { dij: 22, knie: 40, voet: 12, af: 8, arm: 20, el: 14, el0: 10, buig: 3, op: 0 }),
     rennen: (f) => gang(f, { dij: 42, dij0: 8, knie: 92, knie0: 14, voet: 10, af: 14, arm: 42, arm0: 4, el: 20, el0: 78, hand: 'vuist', buig: 12, op: 12 }),
     'sp-sluipen': (f) => gang(f, { dij: 14, dij0: 34, knie: 26, knie0: 56, voet: 6, arm: 8, arm0: 34, el0: 62, buig: 22, kop: 10 }),
@@ -88,7 +91,7 @@
     'sp-balen': () => ({ l: been(0, 4, 0), r: been(0, 4, 0), zak: true, buig: 8, op: 0, kop: -16, val: 4 }),
     'sp-balen2': () => ({ l: been(0, 6, 0), r: been(0, 6, 0), al: arm(55, -100, 'los', 135), ar: arm(55, -100, 'los', 135), buig: 6, op: 0, kop: -12 }),
   };
-  HOUDING.duim = HOUDING.recht; HOUDING.breed = HOUDING.recht; HOUDING.armen = HOUDING.zakken;
+  HOUDING.duim = HOUDING.recht; HOUDING.breed = HOUDING.recht;
   const HOUDINGEN = Object.keys(HOUDING);
   function houdingVan(naam, fase) {
     const f = HOUDING[naam] || HOUDING.recht;
@@ -103,7 +106,7 @@
     const L = typeof trap === 'object' ? trap : Man.LEEFTIJD[Math.max(0, Math.min(4, trap | 0))];
     const r = rustAnkers(L, kant);
     const h = houdingVan(houding || 'recht', fase);
-    if (h === RUST && !houding) { r.rust = r; r.romp = { om: [0, 0], hoek: 0, dy: 0 }; r.handVorm = { l: 'los', r: 'los' }; r.voetHoek = { l: 0, r: 0 }; r.hand = paar(r.knokkel.l, r.knokkel.r, r.kant === 'zij'); return vingers(r); }
+    if (h === RUST && !houding) { r.rust = r; r.romp = { om: [0, 0], hoek: 0, dy: 0 }; r.handVorm = { l: 'vuist', r: 'vuist' }; r.voetHoek = { l: 0, r: 0 }; r.hand = paar(r.knokkel.l, r.knokkel.r, r.kant === 'zij'); return vingers(r); }
     const a = Object.assign({}, r);
     for (const k of ['schouder', 'elleboog', 'pols', 'knokkel', 'vinger', 'heup', 'knie', 'enkel', 'zool', 'teen', 'oksel']) a[k] = paar(r[k].l.slice(), r[k].r.slice(), r.kant === 'zij');
     a.rust = r;
@@ -148,13 +151,18 @@
       const s = k === 'l' ? 1 : -1, S = T(r.schouder[k].map((v, i) => (i === 1 ? v + (h.val || 0) : v)));
       a.schouder[k] = S;
       const A = h['a' + k];
-      if (h.zak || !A) {
+      if (h.armen) {
+        // armen over elkaar: de onderarmen dwars voor de borst, de vuisten bij de andere elleboog; zijn linkerarm ligt boven
+        if (zij) { a.elleboog[k] = T([k === 'l' ? 10 : 16, 284]); a.pols[k] = T([k === 'l' ? -62 : -58, k === 'l' ? 246 : 252]); }
+        else { a.elleboog[k] = T([s * (L.borst + 14 + L.buik * 4), 268 + (k === 'l' ? 0 : -6)]); a.pols[k] = T([-s * (L.borst - 18), k === 'l' ? 252 : 238]); }
+        a.handVorm[k] = 'vuist';
+      } else if (h.zak || !A) {
         if (h.zak) {
           // handen in de zakken: de pols bij de heup, de elleboog iets naar buiten en naar achter
           if (zij) { a.elleboog[k] = T([14, 296]); a.pols[k] = T([-2, 388]); }
           else { a.elleboog[k] = T([s * (L.taille + 24 + L.buik * 4), 292]); a.pols[k] = T([s * (L.heup + 2 + L.buik * 3), 392]); }
           a.handVorm[k] = 'zak';
-        } else { a.elleboog[k] = T(r.elleboog[k]); a.pols[k] = T(r.pols[k]); }
+        } else { a.elleboog[k] = T(r.elleboog[k]); a.pols[k] = T(r.pols[k]); a.handVorm[k] = 'vuist'; }
       } else if (zij) {
         const t1 = A.arm * RAD + buig, t2 = (A.arm + A.el) * RAD + buig;
         const E = [S[0] - LU * sin(t1), S[1] + LU * cos(t1)];
@@ -376,7 +384,16 @@
     };
     const benen = (s) => {
       c.ver = zij && s < 0;
-      for (const x of stukken) if (x.fase === 'been') { if (x.def.been) roep(x, x.def.been, s); else if (s > 0) roep(x, zij ? x.def.zij || x.def.voor : x.def.rug || x.def.voor, x.def); }
+      for (const x of stukken) {
+        if (x.fase !== 'been') continue;
+        // van voren staan de voeten zwaar: de schoen iets groter om het anker van de zool (de snit hoeft het niet te weten)
+        if (!zij && x.stuk.plek === 'schoenen' && x.def.been) {
+          const Z = a.zool[s > 0 ? 'l' : 'r'];
+          ctx.save(); ctx.translate(Z[0], Z[1]); ctx.scale(VOET_VOOR[0], VOET_VOOR[1]); ctx.translate(-Z[0], -Z[1]);
+          roep(x, x.def.been, s); ctx.restore(); continue;
+        }
+        if (x.def.been) roep(x, x.def.been, s); else if (s > 0) roep(x, zij ? x.def.zij || x.def.voor : x.def.rug || x.def.voor, x.def);
+      }
       c.ver = false;
     };
     // stukken die hun mouwen in de romp tekenen (geen `arm`): dan moet de blote arm eronder, vóór de romp

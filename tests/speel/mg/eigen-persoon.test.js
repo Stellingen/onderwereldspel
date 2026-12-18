@@ -318,7 +318,8 @@ for (const [spel] of GROEP) {
       assert.ok(px && px.totaal > 0, 'je personage is niet getekend');
       assert.ok(px.stof / px.totaal >= 0.01, `${spel}: maar ${(100 * px.stof / px.totaal).toFixed(2)}% in de testkleur`);
       assert.ok(px.huid / px.totaal >= 0.005, `${spel}: maar ${(100 * px.huid / px.totaal).toFixed(2)}% huid`);
-      assert.equal(px.oud, 0, `${spel}: pixels in een oude vaste huidkleur`);
+      // de man (18 december) heeft een huid met verloop die de oude vaste kleuren soms raakt: een vlak telt pas vanaf 0,1% van de rechthoek
+      assert.ok(px.oud <= Math.max(4, px.totaal * 0.001), `${spel}: ${px.oud} pixels in een oude vaste huidkleur (een vlak)`);
       H.geenBouw(st);
       assert.deepEqual(svg, { dom: 0, svg: 0, decode: 0, bitmap: 0 }, 'tijdens het spelen geen SVG en niets decoderen');
       assert.deepEqual(fouten, []);

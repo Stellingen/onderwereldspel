@@ -11,7 +11,7 @@ voor = de bundelindeling van commit e1bf903 met dezelfde bronbestanden van nu (p
 | klik.js | 253 KB | weg (zit in kern.js) | | |
 | kern + klik samen | **492 KB** | **198,7 KB** | ≤ 250 | koud |
 | klik.css | 49 KB br, 304 KB onverpakt | **19,3 KB br, 91 KB onverpakt** | ≤ 20 br, ≤ 110 onverpakt | koud |
-| persoon.js (tekenaar, catalogus, spritebladen) | in kern.js | 170,2 KB | | na het eerste beeld, in rust |
+| persoon.js (de man, snitten, catalogus, spritebladen; 18 dec) | in kern.js | 142,8 KB br (619 KB onverpakt) | | na het eerste beeld, in rust |
 | klussen.css (Klussen, Bajes, kopbeeld) | in klik.css | 4,0 KB | | in rust, of bij /game/straat/klussen en /game/bajes |
 | straat.js + .css (Werk, Auto's, Huurmoord) | in kern/klik | 30,9 + 6,3 KB | | bij het pad, alvast opgehaald in rust |
 | geld.js + .css | in kern/klik | 46,0 + 7,7 KB | | idem |

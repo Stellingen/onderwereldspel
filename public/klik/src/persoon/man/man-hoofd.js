@@ -362,31 +362,68 @@
     return glad([[-14.6, 84.4], [-13, 78.6], [-7, 74.8], [0, 75.6], [7, 74.8], [13, 78.6], [14.6, 84.4], [12.2, 82.6], [9, 80.4], [4, 80.2], [0, 80.6], [-4, 80.2], [-9, 80.4], [-12.2, 82.6]], false, 1);
   }
   // De snor valt over de bovenlip.
-  function snor(ctx, c, B) {
+  // licht: bij een baard loopt de snor over in de baard (zachter, meer losse haren, geen harde onderrand).
+  function snor(ctx, c, B, licht) {
     const p = snorVorm();
     Man.k.laag(ctx, [-20, 70, 20, 88], (g) => {
-      zachtVlak(g, p, mix(B.b, B.d, 0.3), 0.8, 1);
+      zachtVlak(g, p, mix(B.b, B.d, 0.3), licht ? 0.55 : 0.8, licht ? 1.6 : 1);
       g.save(); g.clip(p);
       const gr = g.createLinearGradient(-12, 74, 12, 82);
       gr.addColorStop(0, mix(B.l, B.b, 0.4)); gr.addColorStop(0.45, mix(B.b, B.s, 0.3)); gr.addColorStop(1, B.d);
       g.globalAlpha = 0.55; g.fillStyle = gr; g.fill(p); g.globalAlpha = 1;
       zachtVlak(g, ellips(0, 75, 14, 1.6), '#000000', 0.25, 1.4);
       zachtLijn(g, lijnPad([[0, 75.6], [0, 80]]), B.d, 0.35, 1.2, 0.8);
-      zachtVlak(g, Man.k.sikkel(p, 0, -2.4), B.d, 0.55, 1, 'evenodd');
+      if (!licht) zachtVlak(g, Man.k.sikkel(p, 0, -2.4), B.d, 0.55, 1, 'evenodd');
       zachtVlak(g, ellips(-5, 77.4, 5, 1.6), B.l, 0.3, 1.2);
       g.restore();
       haren(g, c, B, 4000, { zaad: 71, lengte: 2.6, dichtheid: (x, y) => (Math.abs(x) < 14.5 && y > 74.4 && y < 80.5 + Math.abs(x) * 0.18 ? 1 : 0) });
     });
+  }
+  // Ringbaard: snor en kinbaard rond de mond, de wangen geschoren.
+  function ringVlak() {
+    return glad([[-15.4, 80], [-16.6, 88], [-13, 97], [-6, 101.4], [0, 102.4], [6, 101.4], [13, 97], [16.6, 88], [15.4, 80], [11, 84.6], [0, 86.4], [-11, 84.6]], false, 1);
+  }
+  function ringDichtheid(x, y) {
+    const a = Math.abs(x);
+    if (a > 16.6 || y < 79 || y > 102.6) return 0;
+    if (a < 13.5 && y > 78.6 && y < 84.4) return 0;
+    const rand = a > 14 ? (16.6 - a) / 2.6 : 1;
+    return Math.max(0, Math.min(1, rand)) * (y > 100 ? (102.6 - y) / 2.6 : 1);
+  }
+  // Volle baard: als de korte, maar langer onder de kin en voller op de wangen.
+  function volVlak(c) {
+    const O = oud(c), k = O.kaak, e = 3.4;
+    const buiten = [[36.6, 56], [36.4, 64], [35 + e * 0.3, 72], [k + 2.6, 80.5], [k + 2.2, 88], [k - 2, 98], [17, 108], [8, 112.6], [0, 113.6]];
+    const l = buiten.slice(0, -1).reverse().map((q) => [-q[0], q[1]]);
+    const boven = [];
+    for (let x = -36; x <= 36; x += 4) boven.push([x, wanglijn(x) - 2.6]);
+    return glad(buiten.concat(l, boven), false, 1);
   }
   function baard(ctx, c, kop, T) {
     const soort = c.spec.baard, B = c.baard;
     if (soort === 'glad') { stoppels(ctx, c, kop, T, 0.3); return; }
     if (soort === 'stoppels') { stoppels(ctx, c, kop, T, 1); return; }
     if (soort === 'snor') { stoppels(ctx, c, kop, T, 0.75); return; }
-    // korte baard: vol rond mond en kin, rafelt uit op de wangen, en groeit iets over de kaaklijn
+    if (soort === 'ring') {
+      stoppels(ctx, c, kop, T, 0.45);
+      const vl = ringVlak();
+      Man.k.laag(ctx, [-22, 72, 22, 108], (g) => {
+        zachtVlak(g, vl, B.b, 0.88, 1.2);
+        g.save(); g.clip(vl);
+        const gr = g.createLinearGradient(-14, 84, 14, 100); gr.addColorStop(0, B.l); gr.addColorStop(0.45, B.b); gr.addColorStop(1, B.d);
+        g.globalAlpha = 0.75; g.fillStyle = gr; g.fill(vl); g.globalAlpha = 1;
+        zachtVlak(g, ellips(0, 87, 9, 2.2), B.d, 0.5, 1.4);
+        zachtVlak(g, ellips(8, 96, 6, 5), B.d, 0.4, 3);
+        g.restore();
+        haren(g, c, B, 2600, { zaad: 414, lengte: 2.3, dichtheid: ringDichtheid });
+      });
+      return;
+    }
+    const vol = soort === 'vol';
+    // korte baard: vol rond mond en kin, rafelt uit op de wangen, en groeit iets over de kaaklijn; de volle baard ook onder de kin door
     stoppels(ctx, c, kop, T, 0.7);
-    const vl = baardVlak(c, 1.6);
-    Man.k.laag(ctx, [-48, 48, 48, 108], (g) => {
+    const vl = vol ? volVlak(c) : baardVlak(c, 1.6);
+    Man.k.laag(ctx, [-48, 48, 48, vol ? 120 : 108], (g) => {
       zachtVlak(g, vl, B.b, 0.9, 1.6);
       g.save(); g.clip(vl);
       const gr = g.createLinearGradient(-30, 70, 30, 100);
@@ -403,8 +440,61 @@
       boven.push([40, 40], [-40, 40]);
       zachtVlak(g, glad(boven, false, 0.6), '#000000', 0.85, 4);
       g.globalCompositeOperation = 'source-over';
-      haren(g, c, B, 2600, { zaad: 313, lengte: 2.6, dichtheid: (x, y) => dichtheid(x, y) * (y > 100 ? 0.4 : 1) });
+      if (vol) haren(g, c, B, 5200, { zaad: 317, lengte: 4.2, dichtheid: (x, y) => (y > 100 ? (Math.abs(x) < 20 - (y - 100) * 0.9 ? 0.9 : 0) : dichtheid(x, y)) });
+      else haren(g, c, B, 2600, { zaad: 313, lengte: 2.6, dichtheid: (x, y) => dichtheid(x, y) * (y > 100 ? 0.4 : 1) });
     });
+  }
+
+  /* ================================================================ open mond (grill) ==== */
+  // De lippen een klein stukje van elkaar, de boventanden zichtbaar: hard, zonder glimlach. vul(ctx, opening, maat) tekent wat er in
+  // de opening zit (tanden of een grill), maat = { x0, x1, yb, ym, yo }: boventanden van yb tot ym, ondertanden van ym tot yo.
+  // Wordt getekend na het hoofd (van voren), over de dichte mond heen.
+  function mondOpen(ctx, c, vul) {
+    if (c.kant === 'zij') return mondOpenProfiel(ctx, c, vul);
+    const T = huidTonen(c), O = oud(c), y = 81, w = 12.4 + O.plooi * 0.4;
+    const kop = kopPad(c);
+    ctx.save(); ctx.clip(kop);
+    // de dichte mond toedekken
+    zachtVlak(ctx, ellips(0, y + 0.8, w + 0.8, 3.2), mix(T.b, T.s, 0.25), 0.9, 1.2);
+    const yb = y - 1.3, ym = y + 1.1, yo = y + 2.9;
+    const opening = glad([[-w + 0.6, y + 0.2, 1], [-8, y - 1.2], [0, y - 1.5], [8, y - 1.1], [w - 0.6, y + 0.5, 1], [8, y + 2.6], [0, y + 3.1], [-8, y + 2.5]], false, 1);
+    vlak(ctx, opening, '#1b0d0b');
+    ctx.save(); ctx.clip(opening);
+    const maat = { x0: -w + 2.6, x1: w - 2.6, yb, ym, yo };
+    if (typeof vul === 'function') vul(ctx, opening, maat);
+    else {
+      const tand = mix('#d8cfbf', T.s, 0.25), n = 8, tb = (maat.x1 - maat.x0) / n;
+      for (let i = 0; i < n; i++) {
+        const mid = Math.abs(i + 0.5 - n / 2) / (n / 2);
+        vlak(ctx, glad([[maat.x0 + i * tb + 0.1, yb, 1], [maat.x0 + (i + 1) * tb - 0.1, yb, 1], [maat.x0 + (i + 1) * tb - 0.1, ym, 1], [maat.x0 + i * tb + 0.1, ym, 1]], false, 1), mix(tand, '#3a2a22', mid * 0.45));
+      }
+    }
+    zachtVlak(ctx, glad([[-w, y - 3], [w, y - 3], [w, y - 0.3], [0, y - 0.1], [-w, y - 0.5]], false, 1), '#120806', 0.5, 0.6);
+    for (const s of [-1, 1]) zachtVlak(ctx, ellips(s * (w - 2), y + 0.9, 3, 2.4), '#0c0504', 0.85, 0.8);
+    ctx.restore();
+    // bovenlip strak en recht, onderlip iets omlaag met licht
+    const boven = glad([[-w, y + 0.2, 1], [-7, y - 3.2], [-1.8, y - 3.8], [0, y - 3.4], [1.8, y - 3.8], [7, y - 3.2], [w, y + 0.5, 1], [8, y - 1.1], [0, y - 1.5], [-8, y - 1.2]], false, 1);
+    const onder = glad([[-w + 1.4, y + 0.6, 1], [-8, y + 2.5], [0, y + 3.1], [8, y + 2.6], [w - 1.4, y + 0.9, 1], [7, y + 5], [0, y + 5.6 - O.hang * 0.4], [-7, y + 5]], false, 1);
+    zachtVlak(ctx, boven, mix(T.lip, T.d, 0.4), 0.85, 0.5);
+    zachtVlak(ctx, onder, mix(T.lip, T.b, 0.25), 0.8, 0.6);
+    zachtVlak(ctx, ellips(-2.4, y + 4.2, 3.4, 0.8), T.l, 0.35, 0.8);
+    zachtVlak(ctx, ellips(1, y + 7, 7.5, 1.6), mix(T.s, T.d, 0.4), 0.55, 1.2);
+    ctx.restore();
+    const b = c.spec.baard;
+    if (b === 'kort' || b === 'snor' || b === 'vol' || b === 'ring') snor(ctx, c, c.baard, b !== 'snor');
+    return { opening, maat };
+  }
+  function mondOpenProfiel(ctx, c, vul) {
+    const T = huidTonen(c), y = 81.2;
+    const open = glad([[-36.6, y - 0.8, 1], [-31, y - 0.4], [-28.6, y + 0.6, 1], [-31, y + 1.8], [-35.8, y + 2.2]], false, 1);
+    vlak(ctx, open, '#1b0d0b');
+    ctx.save(); ctx.clip(open);
+    const maat = { x0: -36.4, x1: -32.6, yb: y - 1, ym: y + 0.7, yo: y + 2.2 };
+    if (typeof vul === 'function') vul(ctx, open, maat);
+    else vlak(ctx, glad([[-36.4, y - 1], [-32.6, y - 1], [-32.6, y + 0.7], [-36.4, y + 0.7]], false, 1), mix('#d8cfbf', T.s, 0.3));
+    ctx.restore();
+    zachtVlak(ctx, ellips(-35, y + 3, 2.6, 1.3), mix(T.lip, T.b, 0.3), 0.6, 0.6);
+    return { opening: open, maat };
   }
 
   /* ================================================================ littekens en tatoeages ==== */
@@ -508,7 +598,7 @@
     if (kenmerk(c, 'tattoo', 'traan')) zachtVlak(ctx, glad([[-17.4, 55], [-16.4, 57.6], [-17.4, 59.2], [-18.4, 57.6]], false, 1), '#1c2830', 0.7, 0.3);
     zachtVlak(ctx, sikkel(kop, -2.2, 0.4), T.r, 0.45, 1.2, 'evenodd');
     ctx.restore();
-    if (c.spec.baard === 'kort' || c.spec.baard === 'snor') snor(ctx, c, c.baard);       // over de lip
+    if (c.spec.baard === 'kort' || c.spec.baard === 'snor' || c.spec.baard === 'vol' || c.spec.baard === 'ring') snor(ctx, c, c.baard, c.spec.baard !== 'snor');       // over de lip
     omtrek(ctx, kop, T.k, 1, 0.75);
     if (Man.haarVoor) Man.haarVoor(ctx, c, kop, T);
   }
@@ -550,8 +640,11 @@
     ctx.fillStyle = g; ctx.fill(kop);
     zachtVlak(ctx, glad([[-6, -6], [60, -6], [60, 110], [-2, 110], [-4, 90], [0, 70], [2, 40]], false, 1), mix(T.s, T.d, 0.4), 0.7, 9);
     zachtVlak(ctx, sikkel(kop, 0, -5), T.d, 0.4, 2.6, 'evenodd');
-    zachtLijn(ctx, lijnPad([[-30, 100], [-12, 99.5], [4, 93], [11, 86], [12, 72]]), T.d, 0.5, 2.6, 1.8);
-    zachtLijn(ctx, lijnPad([[-28, 98], [-12, 97], [3, 91]]), T.l, 0.22, 1.6, 1.4);
+    zachtLijn(ctx, lijnPad([[-30, 100], [-12, 99.5], [4, 93], [11, 86], [12, 72]]), T.d, 0.55 - O.hang * 0.25, 2.6, 1.8 + O.hang * 2);
+    zachtLijn(ctx, lijnPad([[-28, 98], [-12, 97], [3, 91]]), T.l, 0.3 - O.hang * 0.2, 1.6, 1.4);
+    if (O.hol > 0.3) zachtVlak(ctx, ellips(-14, 72, 6, 7), mix(T.s, T.d, 0.3), O.hol * 0.4, 4);
+    if (O.hang > 0) { zachtVlak(ctx, ellips(-18, 96, 8, 4, -0.2), T.s, O.hang * 0.5, 3); zachtLijn(ctx, lijnPad([[-26, 92], [-20, 97], [-12, 98]]), T.d, O.hang * 0.35, 1, 1); }
+    if (O.onderkin > 0) zachtLijn(ctx, lijnPad([[-24, 104], [-12, 105 + O.onderkin * 2], [-2, 101]]), T.d, O.onderkin * 0.6, 1, 1);
     zachtVlak(ctx, ellips(-21, 57, 9, 4.6, -0.2), T.l, 0.4, 4);
     zachtLijn(ctx, lijnPad([[-16, 63], [-9, 71], [-6, 80]]), mix(T.s, T.d, 0.3), 0.3 + O.hol * 0.3, 5, 4);
     zachtVlak(ctx, ellips(-12, 34, 6, 10), T.s, 0.3, 5);
@@ -590,7 +683,8 @@
     if (O.kraai > 0) for (const dy of [-1.2, 1, 3]) zachtLijn(ctx, lijnPad([[-24, 49 + dy * 0.6], [-19, 49 + dy * 1.4]]), T.d, O.kraai * 0.45, 0.6, 0.5);
     if (O.voorhoofd > 0) for (const y of [22, 27, 32]) zachtLijn(ctx, lijnPad([[-33, y], [-26, y - 1]]), T.d, O.voorhoofd * 0.35, 0.6, 0.6);
     zachtLijn(ctx, lijnPad([[-34.6, 69.6], [-31, 76], [-29.4, 84]]), T.d, 0.08 + O.plooi * 0.45, 1, 1);
-    if (O.wal > 0) zachtLijn(ctx, lijnPad([[-29.6, 53.6], [-25.4, 54.6]]), T.d, O.wal * 0.45, 0.8, 0.8);
+    if (O.wal > 0) { zachtLijn(ctx, lijnPad([[-30, 53.6], [-26.6, 55.2 + O.wal], [-23, 54]]), T.d, 0.15 + O.wal * 0.45, 0.8, 0.8); zachtVlak(ctx, ellips(-27, 53.6, 3.4, 1.4), T.s, O.wal * 0.35, 1.2); }
+    if (O.frons > 0) zachtLijn(ctx, lijnPad([[-35.6, 44], [-34.8, 47]]), T.d, O.frons * 0.35, 0.6, 0.5);
     if (O.vlek > 0) for (const [x, y] of [[-20, 24], [-8, 30], [-26, 34], [-4, 16]]) zachtVlak(ctx, ellips(x, y, 1.2, 1), mix(T.d, '#5a3a20', 0.3), O.vlek * 0.25, 0.6);
     for (const x of (c.spec.kenmerken || [])) {
       if (!x || x.soort !== 'litteken') continue;
@@ -619,10 +713,12 @@
     if (soort === 'glad') return;
     const vl = glad([[2, 58], [6, 70], [12, 85], [0, 97], [-14, 103], [-30, 102.6], [-35.6, 94], [-34.6, 88], [-37.8, 83.6], [-37.4, 76.6], [-38, 73.6], [-30, 74.4], [-20, 70], [-8, 62]], false, 1);
     zachtVlak(ctx, vl, mix(B.b, T.d, 0.35), soort === 'kort' ? 0.25 : 0.32, 3.4);
-    if (soort === 'snor' || soort === 'kort') zachtVlak(ctx, glad([[-38.6, 73.6], [-29, 74.2], [-27.6, 79.4], [-38, 81]], false, 1), B.b, 0.88, 0.8);
-    if (soort === 'kort') {
-      const bv = glad([[4, 62], [8, 72], [13, 86], [1, 99], [-14, 105], [-31, 104.4], [-37.4, 95], [-36, 88], [-38.6, 83], [-30, 84], [-22, 76], [-10, 68]], false, 1);
-      Man.k.laag(ctx, [-50, 50, 24, 112], (g) => {
+    if (soort !== 'stoppels') zachtVlak(ctx, glad([[-38.6, 73.6], [-29, 74.2], [-27.6, 79.4], [-38, 81]], false, 1), B.b, 0.88, 0.8);
+    if (soort === 'ring') zachtVlak(ctx, glad([[-36.6, 84], [-30, 84], [-27, 92], [-24, 101], [-32, 104], [-37.6, 96]], false, 1), B.b, 0.88, 1);
+    if (soort === 'kort' || soort === 'vol') {
+      const bv = soort === 'vol' ? glad([[6, 60], [10, 72], [16, 88], [6, 104], [-12, 113], [-34, 112], [-39, 98], [-37, 88], [-39.6, 83], [-30, 84], [-22, 76], [-10, 66]], false, 1)
+        : glad([[4, 62], [8, 72], [13, 86], [1, 99], [-14, 105], [-31, 104.4], [-37.4, 95], [-36, 88], [-38.6, 83], [-30, 84], [-22, 76], [-10, 68]], false, 1);
+      Man.k.laag(ctx, [-50, 50, 26, 120], (g) => {
         zachtVlak(g, bv, B.b, 0.9, 1.4);
         g.save(); g.clip(bv);
         const gr = g.createLinearGradient(-36, 80, 14, 100); gr.addColorStop(0, B.l); gr.addColorStop(0.5, B.b); gr.addColorStop(1, B.d);
@@ -645,5 +741,24 @@
     void kop;
   }
 
-  Object.assign(Man, { hoofdVoor, nekVoor, hoofdProfiel, nekProfiel, huidTonen, kopPad, profielPad, OOG, HOOFD_OUD: OUD, hoofdOud: oud });
+  /* ================================================================ het hoofd van achteren ==== */
+  function hoofdAchter(ctx, c) {
+    const T = huidTonen(c), O = oud(c), n = O.nek;
+    const nek = glad([[-n, 70, 1], [n, 70, 1], [n + 1.6, 108], [n + 18, 132], [n + 26, 150], [-n - 26, 150], [-n - 18, 132], [-n - 1.6, 108]], false, 1);
+    Man.k.vorm(ctx, nek, T, { kern: 0.66, rand: 1.2, binnen: (g) => {
+      zachtLijn(g, lijnPad([[0, 92], [0, 140]]), T.d, 0.35, 3, 2.4);                 // de holte langs de wervels
+      for (const s of [-1, 1]) zachtLijn(g, lijnPad([[6 * s, 92], [10 * s, 120], [30 * s, 140]]), s < 0 ? T.l : T.s, 0.3, 4, 3);
+      zachtVlak(g, ellips(0, 84, 26, 8), T.d, 0.5, 4);                               // onder de schedel
+      if (O.hang > 0.3) for (const y of [104, 112]) zachtLijn(g, lijnPad([[-n + 5, y], [0, y + 1.4], [n - 5, y]]), T.d, O.hang * 0.25, 0.7, 0.8);
+    } });
+    for (const s of [-1, 1]) {
+      const oor = glad([[34 * s, 46], [39.6 * s, 44], [41.6 * s, 52], [40.4 * s, 62], [37.6 * s, 70], [34.6 * s, 70]], false, 1);
+      Man.k.vorm(ctx, oor, { b: mix(T.s, T.rood, 0.2), l: T.b, s: T.d, d: T.d, r: T.r, k: T.k }, { kern: 0.6, rand: 0, lijn: 1 });
+    }
+    const kop = kopPad(c);
+    Man.k.vorm(ctx, kop, T, { kern: 0.68, rand: 1.6 });
+    if (Man.haarAchter) Man.haarAchter(ctx, c, kop, T);
+  }
+
+  Object.assign(Man, { hoofdAchter, hoofdVoor, nekVoor, hoofdProfiel, nekProfiel, huidTonen, mondOpen, kopPad, profielPad, OOG, HOOFD_OUD: OUD, hoofdOud: oud });
 }(typeof globalThis !== 'undefined' ? globalThis : this));
