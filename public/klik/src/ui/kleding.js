@@ -10,7 +10,8 @@
  *   OW.kleding.zet(kast)            {aan, toon} van de server (elk antwoord van /api/uitrusting heeft `kast`)
  *   OW.kleding.stand()              {aan, toon} of null
  *   OW.kleding.haal()               Promise: de kast opnieuw van de server
- *   OW.kleding.voorTekenaar(aan, toon)  {boven, bovenKleur, ...} voor OW.Persoon (null = de basiskleding van je personage)
+ *   OW.kleding.voorTekenaar(aan, toon)  {plek: {id, variant}} voor OW.Persoon, aangevuld met Catalogus.START (null = niets aan)
+ *   OW.kleding.metStart(z)          dezelfde aanvulling voor een eigen keuze (Uitrusting tijdens het passen)
  *   OW.kleding.zichtbaar(aan, toon, pas), OW.kleding.kleur(id, variant)   voor Uitrusting en de maker
  *
  * De omzetting heeft de catalogus nodig (OW.Catalogus, bundel persoon). Zolang die er niet is, geeft voorTekenaar null; de
@@ -61,30 +62,18 @@
     }
     return x;
   }
-  // de stukken uit de catalogus omgezet naar de basiskleding die de tekenaar nu kent (persoon-lijst.js basisKleding)
-  const TEE = ['hemd', 'tee', 'polo', 'tacshirt', 'croptop'];
-  const JEANS = ['jeans', 'skinny', 'cargo', 'kort'];
-  const SNEAK = ['sneaker', 'sneaker-grof', 'slipper'];
-  const HOED = { pet: 'pet', kepie: 'pet', flatcap: 'pet', beanie: 'muts', bontmuts: 'muts', skimasker: 'muts', bandana: 'muts',
-    gleufhoed: 'hoed', baret: 'hoed', bucket: 'hoed', helm: 'helm', bouwhelm: 'helm' };
-  function tekenAan(z) {
-    if (!CAT()) return null;
-    const b = z.bovenlijf, j = z.jas, br = z.broek, sc = z.schoenen, hd = z.hoofd;
-    if (!b && !j && !br && !sc && !hd) return null;          // niets: de tekenaar kiest zelf de basiskleding van deze persoon
-    const S = id => stuk(id) || {};
-    const aan = { boven: 'tee', bovenKleur: 'grijs', onder: 'jeans', onderKleur: 'blauw', schoen: 'sneaker', schoenKleur: 'wit' };
-    if (b) { aan.boven = TEE.includes(S(b.id).snit) ? 'tee' : 'lang'; aan.bovenKleur = kleur(b.id, b.variant).c; }
-    if (j) {
-      const k = kleur(j.id, j.variant), sn = S(j.id).snit;
-      aan.jas = k.c;
-      aan.jasMat = k.mat === 'leer' || sn === 'leer' || sn === 'bontjas' ? 'leer' : 'bomber';
-      if (S(j.id).bedekt && S(j.id).bedekt.includes('broek')) aan.onderKleur = k.c;
-    }
-    if (br) { aan.onder = JEANS.includes(S(br.id).snit) ? 'jeans' : 'pantalon'; aan.onderKleur = kleur(br.id, br.variant).c; }
-    if (sc) { aan.schoen = SNEAK.includes(S(sc.id).snit) ? 'sneaker' : 'net'; aan.schoenKleur = kleur(sc.id, sc.variant).c; }
-    if (hd && HOED[S(hd.id).snit]) aan.hoed = HOED[S(hd.id).snit];
-    return aan;
+  // Wat de tekenaar (OW.Man via Persoon.beeld) krijgt: de stukken uit de catalogus zoals je ze ziet, met op een lege plek
+  // van bovenlijf, broek en schoenen de startkleren (Catalogus.START: zwart T-shirt, spijkerbroek, zwarte sneakers), zodat
+  // de man nooit half bloot staat. Zonder iets: null (dan kiest de tekenaar zelf de startkleren).
+  function metStart(z) {
+    const C = CAT();
+    if (!C || !z || !Object.keys(z).length) return null;
+    const uit = Object.assign({}, z);
+    const bedekt = p => Object.keys(uit).some(q => { const s = stuk(uit[q] && uit[q].id); return s && Array.isArray(s.bedekt) && s.bedekt.includes(p); });
+    for (const p of Object.keys(C.START || {})) if (!uit[p] && !bedekt(p)) uit[p] = { id: C.START[p].id, variant: C.START[p].variant };
+    return uit;
   }
+  const tekenAan = z => metStart(z);
   const voorTekenaar = (aan, toon) => tekenAan(zichtbaar(aan, toon, null));
 
   // ---------------------------------------------------------------- de bron voor de schil
@@ -123,7 +112,7 @@
     return bezig;
   }
 
-  OW.kleding = { zet, stand: () => stand, haal, voorTekenaar, zichtbaar, kleur, versie: () => versie };
+  OW.kleding = { zet, stand: () => stand, haal, voorTekenaar, zichtbaar, kleur, metStart, versie: () => versie };
 
   // ---------------------------------------------------------------- opstarten
   // na de hele kern-bundel (de schil laadt na dit bestand): koppelen, de laatst bekende kast van dit apparaat, dan de server

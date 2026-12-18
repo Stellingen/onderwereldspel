@@ -16,7 +16,7 @@ const eenheden = require(path.join(WORTEL, 'gedeeld', 'regels', 'eenheden.js'));
 const FEIT = {
   stukken: 172, snitten: 59, varianten: 459,
   plekken: ['hoofd', 'gezicht', 'mond', 'oor', 'nek', 'bovenlijf', 'jas', 'overjas', 'handen', 'pols', 'ring', 'riem', 'tas', 'broek', 'schoenen'],
-  plekkenKlaar: ['hoofd', 'gezicht', 'oor', 'nek', 'bovenlijf', 'jas', 'handen', 'pols', 'ring', 'tas', 'broek', 'schoenen'],
+  plekkenKlaar: ['hoofd', 'gezicht', 'mond', 'oor', 'nek', 'bovenlijf', 'jas', 'overjas', 'handen', 'pols', 'ring', 'riem', 'tas', 'broek', 'schoenen'],   // 18 dec avond: alle vijftien (PC4)
   stijlen: ['Grijze muis', 'Atleet', 'Patser', 'Zakenman', 'Tactisch', 'Nachtvlinder', 'Dievenpak', 'Straatvechter', 'Werkvolk', 'Oud geld'],
   plafond: { kans: 4, buit: 12, ink: 12, xp: 10, en: 10, cd: 10, vl: 20, heat: 15 },
   stukkenPlafond: { kans: 2, buit: 12, ink: 12, xp: 10, en: 10, cd: 10, vl: 20, heat: 10 },

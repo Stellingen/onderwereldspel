@@ -1,7 +1,7 @@
 'use strict';
 // M3-07 in de browser: Jij › Uitrusting (ontwerp 06 §6.7 en §6.8, 03 §4.7).
 // Eigen server op poort 3373 met een eigen tijdelijke database (ow_uitr_...), niet de gedeelde testserver.
-//  1. de paskamer staat op 390 en 1440 in Nacht en Dag zonder zijwaarts scrollen en zonder consolefout: pop, 12 plekken,
+//  1. de paskamer staat op 390 en 1440 in Nacht en Dag zonder zijwaarts scrollen en zonder consolefout: pop, 15 plekken,
 //     wat je outfit doet, outfits, tabs;
 //  2. een tik op een stuk in de winkel past het meteen: de pop is binnen 50 ms opnieuw getekend en ziet er anders uit,
 //     zonder verzoek naar de server; het vergelijkvak zegt in gewone woorden wat het oplevert en kost;
@@ -100,7 +100,7 @@ test.after(async () => {
   if (tdb) await tdb.weg();
 });
 
-test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 12 plekken, effect, outfits, tabs; geen zijwaarts scrollen', async () => {
+test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 15 plekken, effect, outfits, tabs; geen zijwaarts scrollen', async () => {
   const s = await speler();
   await s.post('/api/uitrusting/koop', { stuk: 'tee', variant: 'wit', winkel: 'lange-markt' });
   await s.post('/api/uitrusting/aan', { aan: { bovenlijf: { id: 'tee', variant: 'wit' } } });
@@ -120,7 +120,7 @@ test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 12 plekken, effect, outfi
         knopen: document.querySelectorAll('#pagina *').length
       }));
       assert.equal(uit.h1, 'Uitrusting');
-      assert.equal(uit.slots, 12);
+      assert.equal(uit.slots, 15);
       assert.ok(uit.pop[0] > 100 && uit.pop[1] >= (breed < 1024 ? 220 : 440), `pop groot in beeld: ${uit.pop}`);
       assert.deepEqual(uit.tabs, ['Jouw kast', 'Winkels', 'Verzameling']);
       assert.equal(uit.totaal, 'Wat je outfit doet');

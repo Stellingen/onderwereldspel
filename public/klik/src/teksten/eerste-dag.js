@@ -35,9 +35,10 @@
     },
     namen: {
       huid: { h02: 'Licht', h04: 'Beige', h05: 'Zand', h07: 'Goudbruin', h09: 'Hazelnoot', h11: 'Diepbruin' },
-      snit: { opgeschoren: 'Opgeschoren', millimeter: 'Millimeter', achterover: 'Achterover', scheiding: 'Scheiding', kaal: 'Kaal', krul: 'Krullen' },
+      snit: { opgeschoren: 'Opgeschoren', millimeter: 'Millimeter', fadelijn: 'Fade met lijn', achterover: 'Achterover', scheiding: 'Scheiding',
+        knot: 'Knot', kaal: 'Kaal', krul: 'Krullen' },
       haarkleur: { zwart: 'Zwart', donkerbruin: 'Donkerbruin', bruin: 'Bruin', blond: 'Blond' },
-      baard: { glad: 'Glad', stoppels: 'Stoppels', snor: 'Snor', kort: 'Korte baard' },
+      baard: { glad: 'Glad', stoppels: 'Stoppels', snor: 'Snor', ring: 'Sik met snor', kort: 'Korte baard', vol: 'Volle baard' },
       litteken: { geen: 'Geen', wenkbrauw: 'Wenkbrauw', wang: 'Wang', lip: 'Lip', kin: 'Kin' },
       tattoo: { geen: 'Geen', nek: 'Nek', 'hand-r': 'Hand', 'onderarm-l': 'Onderarm', borst: 'Borst' },
       motief: {

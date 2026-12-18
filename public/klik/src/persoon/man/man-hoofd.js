@@ -211,7 +211,7 @@
     zachtVlak(ctx, ellips(ex + 6.5 * s, ey + 0.4, 3, 3), T.s, 0.55, 1.8);
     zachtVlak(ctx, ellips(ex - 6.5 * s, ey + 0.4, 2.4, 2.4), T.s, 0.4, 1.6);
     zachtVlak(ctx, ellips(ex - 7 * s, ey + 0.8, 1.2, 1), T.rood, 0.6, 0.6);
-    const ix = ex + 0.2 * s, iy = ey + 0.3, iris = c.spec.oog || '#3a2a1e';
+    const ix = ex + 0.2 * s, iy = ey - 0.35, iris = c.spec.oog || '#3a2a1e';
     vlak(ctx, ellips(ix, iy, 3.4, 3.4), mix(iris, '#120c08', 0.35));
     zachtVlak(ctx, ellips(ix + 0.2, iy + 0.8, 2.3, 2.2), mix(iris, '#8a6a48', 0.3), 0.7, 0.7);
     vlak(ctx, ellips(ix, iy, 1.35, 1.35), '#0a0705');
@@ -760,5 +760,6 @@
     if (Man.haarAchter) Man.haarAchter(ctx, c, kop, T);
   }
 
+  Man.tatoeage = tatoeage;   // PC5: ook voor hand, onderarm en borst
   Object.assign(Man, { hoofdAchter, hoofdVoor, nekVoor, hoofdProfiel, nekProfiel, huidTonen, mondOpen, kopPad, profielPad, OOG, HOOFD_OUD: OUD, hoofdOud: oud });
 }(typeof globalThis !== 'undefined' ? globalThis : this));

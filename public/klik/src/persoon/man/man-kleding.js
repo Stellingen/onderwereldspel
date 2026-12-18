@@ -129,9 +129,10 @@
     const b = a.b, e = o.e || 0, sy = a.schouder.l[1];
     const zoomY = o.zoom, zoomB = o.zoomB != null ? o.zoomB : b.heup + e;
     const nk = o.hals != null ? o.hals : b.nek + 3;
+    // van de hals een aflopende lijn over de monnikskapspier, dan een ronde deltaspier die in de bovenarm overgaat
     const half = [
-      [nk, o.halsY || 112], [b.nek + 17, sy - 16], [b.schouder - 16, sy - 6], [b.schouder - 4 + e * 0.6, sy + 3],
-      [b.schouder + e * 0.8, sy + 20], [b.borst + e + 2, a.oksel.l[1] - 1], [b.borst + e, a.oksel.l[1] + 44]].concat(o.val || [[b.taille + e + 1.5, a.taille[1] - 2]], [[zoomB, zoomY - 4], [zoomB - 1, zoomY, 1]]);
+      [nk, o.halsY || 112], [b.nek + 14, (o.halsY || 112) + 9], [b.nek + 34, sy - 9], [b.schouder - 20 + e * 0.4, sy - 1],
+      [b.schouder - 6 + e * 0.7, sy + 8], [b.schouder + e * 0.8, sy + 26], [b.borst + e + 2, a.oksel.l[1] - 1], [b.borst + e, a.oksel.l[1] + 44]].concat(o.val || [[b.taille + e + 1.5, a.taille[1] - 2]], [[zoomB, zoomY - 4], [zoomB - 1, zoomY, 1]]);
     const pts = half.concat([[0, zoomY + (o.zoomMidden || 0)]], half.slice().reverse().map((q) => [-q[0], q[1], q[2]]));
     if (o.halsMidden != null) pts.push([0, o.halsMidden]);
     return glad(pts, false, 1);
@@ -154,16 +155,19 @@
     const zij = a.kant === 'zij';
     const d = nrm(W[0] - E[0], W[1] - E[1]);
     const lang = o.lang || 0, Wx = [W[0] + d[0] * lang, W[1] + d[1] * lang];
-    const M = [S[0] + (E[0] - S[0]) * 0.42, S[1] + (E[1] - S[1]) * 0.42];
+    const u = nrm(E[0] - S[0], E[1] - S[1]);
+    // de deltaspier: een koepel vanaf iets boven het schoudergewricht, op zijn breedst een handbreedte lager
+    const T = [S[0] - u[0] * 8, S[1] - u[1] * 8], D = [S[0] + u[0] * 22, S[1] + u[1] * 22];
+    const M = [S[0] + (E[0] - S[0]) * 0.5, S[1] + (E[1] - S[1]) * 0.5];
     const wijd = o.wijd || 0;
     // buiten en binnen van de arm (van voren: buiten = weg van het lijf; van opzij: A = achter, B = voor)
-    const buiten = [b.bovenarm + 6 + e * 0.9, b.bovenarm + 1.5 + e, b.onderarm + 2.5 + e, b.pols + 2 + e * 0.8 + wijd];
-    const binnen = [b.bovenarm - 2 + e * 0.6, b.bovenarm + e, b.onderarm + 1 + e, b.pols + 1.5 + e * 0.8 + wijd];
-    const pts = [S, M, E, Wx];
+    const buiten = [b.bovenarm * 0.55 + e * 0.6, b.bovenarm + 1.5 + e * 0.9, b.bovenarm - 0.5 + e, b.onderarm + 1.5 + e, b.pols + 1.5 + e * 0.8 + wijd];
+    const binnen = [b.bovenarm * 0.45 + e * 0.4, b.bovenarm - 3 + e * 0.6, b.bovenarm - 2 + e, b.onderarm + e, b.pols + 1 + e * 0.8 + wijd];
+    const pts = [T, D, M, E, Wx];
     let wa, wb;
-    if (zij) { wa = [b.bovenarm + 8 + e, b.bovenarm + 4 + e, b.onderarm + 3 + e, b.pols + 2 + e * 0.8 + wijd]; wb = [b.bovenarm + 4 + e, b.bovenarm + 1 + e, b.onderarm + 1 + e, b.pols + 2 + e * 0.8 + wijd]; }
+    if (zij) { wa = [b.bovenarm * 0.6 + e, b.bovenarm + 3 + e, b.bovenarm + 1 + e, b.onderarm + 2 + e, b.pols + 2 + e * 0.8 + wijd]; wb = [b.bovenarm * 0.5 + e, b.bovenarm + 1 + e, b.bovenarm - 1 + e, b.onderarm + 1 + e, b.pols + 2 + e * 0.8 + wijd]; }
     else if (s > 0) { wa = buiten; wb = binnen; } else { wa = binnen; wb = buiten; }
-    return buis(pts, wa, wb, { kopBegin: 14 + e * 0.5 });
+    return buis(pts, wa, wb, { kopBegin: 3 + e * 0.3 });
   }
 
   // Broekspijp van heup tot enkel, langs het been. s = ±1. o.e ruimte, o.zoom (y van de zoom in rust), o.top (y tailleband)

@@ -405,13 +405,16 @@
  "plekkenKlaar": [
   "hoofd",
   "gezicht",
+  "mond",
   "oor",
   "nek",
   "bovenlijf",
   "jas",
+  "overjas",
   "handen",
   "pols",
   "ring",
+  "riem",
   "tas",
   "broek",
   "schoenen"
@@ -1690,8 +1693,11 @@
    "prijs": 170000,
    "variantPrijs": 17000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -1730,8 +1736,10 @@
    "prijs": 1700000,
    "variantPrijs": 170000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -1770,8 +1778,10 @@
    "prijs": 18000000,
    "variantPrijs": 1800000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -1804,7 +1814,7 @@
    "prijs": null,
    "variantPrijs": null,
    "getekend": true,
-   "klaar": false,
+   "klaar": true,
    "winkels": [],
    "verdienen": "Haal 30 van de 40 prestaties."
   },
@@ -4513,8 +4523,10 @@
    "prijs": 1300000,
    "variantPrijs": 130000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4561,8 +4573,10 @@
    "prijs": 1700000,
    "variantPrijs": 170000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4601,8 +4615,10 @@
    "prijs": 2200000,
    "variantPrijs": 220000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4640,8 +4656,10 @@
    "prijs": 10000000,
    "variantPrijs": 1000000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4689,8 +4707,10 @@
    "prijs": 14000000,
    "variantPrijs": 1400000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4727,8 +4747,10 @@
    "prijs": 23000000,
    "variantPrijs": 2300000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4771,7 +4793,7 @@
    "prijs": null,
    "variantPrijs": null,
    "getekend": true,
-   "klaar": false,
+   "klaar": true,
    "winkels": [],
    "verdienen": "Speel een reeks van 90 dagen."
   },
@@ -6257,8 +6279,10 @@
    "prijs": 20000,
    "variantPrijs": 5000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lange-markt"
+   ],
    "verdienen": null
   },
   {
@@ -6295,8 +6319,10 @@
    "prijs": 34000,
    "variantPrijs": 5000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lange-markt"
+   ],
    "verdienen": null
   },
   {
@@ -6335,8 +6361,11 @@
    "prijs": 170000,
    "variantPrijs": 17000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lange-markt",
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -6375,8 +6404,10 @@
    "prijs": 1300000,
    "variantPrijs": 130000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -6415,8 +6446,10 @@
    "prijs": 1700000,
    "variantPrijs": 170000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -6453,8 +6486,10 @@
    "prijs": 18000000,
    "variantPrijs": 1800000,
    "getekend": true,
-   "klaar": false,
-   "winkels": [],
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {

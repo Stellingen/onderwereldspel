@@ -31,9 +31,15 @@
     tabs: Object.freeze({ kast: 'Jouw kast', winkels: 'Winkels', verzameling: 'Verzameling' }),
     alles: 'Alles',
     plekken: Object.freeze({
-      hoofd: 'Hoofd', gezicht: 'Gezicht', oor: 'Oor', nek: 'Nek', bovenlijf: 'Bovenlijf', jas: 'Jas', handen: 'Handen',
-      pols: 'Pols', ring: 'Ring', tas: 'Tas', broek: 'Broek', schoenen: 'Schoenen'
+      hoofd: 'Hoofd', gezicht: 'Gezicht', mond: 'Mond', oor: 'Oor', nek: 'Nek', bovenlijf: 'Bovenlijf', jas: 'Jas', overjas: 'Overjas',
+      handen: 'Handen', pols: 'Pols', ring: 'Ring', riem: 'Riem', tas: 'Tas', broek: 'Broek', schoenen: 'Schoenen'
     }),
+    plekKies: 'Kies een plek',
+    alleVan: function (n) { return 'Alle ' + n; },
+    // drie lagen bij de rang (besluit eigenaar 18 december)
+    laagKies: 'Kies een laag',
+    lagen: Object.freeze({ alle: 'Alle lagen', straat: 'Straat', midden: 'Midden', top: 'Top' }),
+    laagVanaf: function (rang) { return 'Vanaf ' + rang; },
     leegPlek: 'Niets',
     zeld: Object.freeze({ G: 'Gewoon', O: 'Ongewoon', Z: 'Zeldzaam', E: 'Episch', L: 'Legendarisch' }), // tekst-check: uitzondering woord naam van een zeldzaamheid (FEITEN §8)
 

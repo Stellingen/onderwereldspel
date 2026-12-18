@@ -574,3 +574,44 @@ Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `sni
   (`public/stad2/src/wezens/bron.js` haalt er `basisKleding` uit); het spel laadt hem niet meer.
 - Tests: `tests/eenheid/man-lijf.test.js` (ankers, houdingen, register), `tests/visueel/persoon-teken.test.js` (beeldvergelijking tegen
   `tests/visueel/beeld/man-*.png`, alleen lichaam en voorbeeldsnitten; opnieuw vastleggen met `OW_BIJWERKEN=1`).
+
+## 19 dec, PC1 ronde 3 (hoofd)
+- **Haar onder een hoofddeksel:** `Man.haarOnderHoed = true`. Met `c.hoed = {soort, band, top}` knipt het haar (voor, profiel, achter)
+  alles boven `band` weg, is het hooguit `top` dik, zonder plukken, knot of glans; bij `soort: 'kap'` geen haar. PC8: je kunt de
+  schaal-noodoplossing in snit-hoofd.js (`if (Man.haarOnderHoed) return 0`) laten zoals hij is; die gaat nu vanzelf uit.
+- **`Man.mondOpen(ctx, c, vul)`** (van voren en met `c.kant === 'zij'` in profiel): lippen 4 eenheden uit elkaar, bovenlip strak,
+  onderlip iets omlaag, geen lach. `vul(ctx, opening, {x0, x1, yb, ym, yo})` wordt binnen de opening aangeroepen; zonder `vul`
+  tekent hij gewone tanden. Een snor of baard komt er weer overheen. Teken het na het hoofd.
+- **`Man.hoofdAchter(ctx, c)`** (PC5): nek met wervelholte, oren van achteren, achterhoofd en `Man.haarAchter` (haarlijn in de nek,
+  verloop, kruin). man-lijf.js kiest hem al vanzelf; `hoofdAchterNood` kan weg.
+- **Nieuwe keuzes (PC4, graag in KEUZE in gedeeld/persoon/persoon.js):** snit `fadelijn` (kort, fade, scherpe haarlijn en een
+  geschoren lijn) en `knot` (lang achterover met een knotje); baard `ring` (snor en kinbaard, wangen glad) en `vol` (volle baard tot
+  onder de kin). De tekenaar kent ze; `SNIT_KAPSEL`/`BAARD_V2` voor model v2: fadelijn → `fade`, knot → `knot`, ring → `kaakbaard`?,
+  vol → `volle-baard` (jouw keuze).
+- Ook: het haar wordt met de leeftijd aan de zijkant dunner (geen kap meer bij 50/60); opgeschoren heeft meer top en een kale zijkant,
+  millimeter een scherpe lage haarlijn en de huid erdoor, scheiding is scheef; profiel gaat mee met kaaklijn, onderkin, wallen, frons;
+  de blik is iets omhoog onder het lid (van onder de wenkbrauwen).
+
+## 18 dec nacht, PC5 ronde 3: schouders (geldt nu, PC6 graag hierop aansluiten)
+- **Romp** (`Man.kleding.rompPad`): van de halsrand een aflopende lijn over de monnikskapspier: `[nk, halsY]` → `[b.nek+14, halsY+9]`
+  → `[b.nek+34, sy-9]` → `[b.schouder-20, sy-1]`, dan de ronde deltaspier `[b.schouder-6, sy+8]` → `[b.schouder, sy+26]` (sy = `m.a.schouder.l[1]`,
+  plus de ruimte `e` zoals voorheen). Geen hoek meer op de schouder.
+- **Mouw en blote arm** (`Man.kleding.mouwPad`, `Man.armHuid`): de buis begint 8 boven het schoudergewricht met 55% van de
+  bovenarmbreedte (de top van de koepel), is op zijn breedst 22 eronder (`b.bovenarm + 1,5 + e`) en `kopBegin` is 3 (was 10 tot 14).
+  De mouwkop steekt zo nooit boven de schouderlijn uit. PC6: leg je mouwkoppen net zo (smal begin boven het gewricht, breedst
+  een handbreedte lager, geen vierkante kap) en laat je romp dezelfde aflopende lijn volgen; van achteren hetzelfde.
+- **PC8, één regel:** sinds `Man.mondOpen` er is, keert `grillVoor` (snit-sieraad.js ±582) terug vóór `glinster(...)`, waardoor
+  `tests/visueel/man-sieraad.test.js` test 4 (diagrill op 150 px: 0 felle pixels) rood is. Zet `glinster(ctx, m, -3.6, 81 - 0.2, 0.55, T)`
+  ook na de `Man.mondOpen`-aanroep. Ik raak je bestand niet aan.
+
+## 19 dec nacht, PC6 ronde 2 (schouders, mouwen, bont)
+- Romp volgt de schouderlijn van PC5 (aflopend over de monnikskapspier) en loopt rond over de koepel van de deltaspier heen
+  (`a.schouder`); de mouwkop ligt er als naad op en steekt niet meer uit, ook niet van achteren. Colbert en overjas: iets rechter, geen punt.
+- Mouwen zoals `mouwPad`: koepel 8 boven het gewricht, breedst een handbreedte lager, binnenkant nooit smaller dan `armHuid`, lichte
+  buiging bij de elleboog, smaller naar de pols. `zakken`: mouw 5 langer de zak in en de zakrand van het buitenste lange stuk over de pols
+  (korte jas: de hand zit in de broekzak, PC7). `armen`: de mouwen kruisen mee. Alle mouwen staan in `arm`.
+- Hemdkraag smaller (geen wit randje meer naast de revers); een dichtgevallen colbert of leren jas krijgt korte, gesloten revers;
+  ingestopt hemd eindigt op `Man.onder.bandTop(m) + 6`; kragen sluiten aan op `Man.hoofdOud(m).nek`.
+- Bont van parka en bontkraag: lokken in drie lagen met richting (van de hals af, naar buiten en omlaag).
+- **PC2/PC4:** `tests/eenheid/catalogus.test.js` test 15 (balans, "alleen Gewoon haalt 0,55") is rood sinds alle vijftien plekken in
+  `PLEKKEN_KLAAR` staan (overjas, riem, mond tellen nu mee); dat is balans, niet tekenwerk.

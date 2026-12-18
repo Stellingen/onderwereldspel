@@ -59,8 +59,8 @@
 
   // 18 dec: mond (grill, los van de zonnebril), overjas (lange jas over colbert of jack) en riem erbij.
   const PLEKKEN = ['hoofd', 'gezicht', 'mond', 'oor', 'nek', 'bovenlijf', 'jas', 'overjas', 'handen', 'pols', 'ring', 'riem', 'tas', 'broek', 'schoenen'];
-  // Plekken die de kast en de tekenlijst al kennen. Een stuk op een andere plek ligt nog nergens (PC4 zet ze aan).
-  const PLEKKEN_KLAAR = ['hoofd', 'gezicht', 'oor', 'nek', 'bovenlijf', 'jas', 'handen', 'pols', 'ring', 'tas', 'broek', 'schoenen'];
+  // Plekken die de kast en de tekenaar kennen. Een stuk op een andere plek ligt nog nergens. 18 dec avond (PC4): alle vijftien.
+  const PLEKKEN_KLAAR = PLEKKEN.slice();
   // Plekken die je bij "uiterlijk los van effect" mag verbergen (06 §6.7).
   const VERBERGBAAR = ['hoofd', 'gezicht', 'mond', 'oor', 'nek', 'overjas', 'handen', 'pols', 'ring', 'riem', 'tas'];
   // Drie lagen die bij de rang horen (besluit eigenaar 18 dec). De laag volgt uit de zeldzaamheid en dus uit de rangband.

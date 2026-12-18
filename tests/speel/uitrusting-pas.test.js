@@ -68,7 +68,7 @@ test('Uitrusting op 390: het bekeken stuk staat helemaal tussen de pop en het pa
           namen: [...document.querySelectorAll('.uit-slot')].map(s => s.textContent.trim()).filter(Boolean).length };
       }, i);
       assert.ok(m.boven >= m.pop - 1 && m.onder <= m.pas + 1, `stuk ${i}: ${Math.round(m.boven)}–${Math.round(m.onder)}, vrij tussen ${Math.round(m.pop)} en ${Math.round(m.pas)}`);
-      assert.equal(m.namen, 12, 'de plekken houden hun naam voor de schermlezer');
+      assert.equal(m.namen, 15, 'de plekken houden hun naam voor de schermlezer (vijftien sinds 18 dec avond)');
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'geen zijwaarts scrollen');
     assert.deepEqual(fouten, []);

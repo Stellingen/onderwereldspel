@@ -30,7 +30,7 @@
       // armen iets van het lijf (rugspieren), benen als twee zuilen, hielen op heupbreedte, tenen iets naar buiten
       elleboog: paar(L.taille + 28 + L.buik * 4, 296), pols: paar(L.heup + 14 + L.buik * 3, 398), knokkel: paar(L.heup + 15 + L.buik * 3, 430), vinger: paar(L.heup + 15 + L.buik * 3, 444),
       taille: [0, 322], heup: paar(L.heup * 0.6, 382), kruis: [0, 396],
-      knie: paar(L.heup * 0.6 + 7, 562), enkel: paar(L.heup * 0.6 + 13, 718), zool: paar(L.heup * 0.6 + 17, 750), teen: paar(L.heup * 0.6 + 30, 748),
+      knie: paar(L.heup * 0.6 + 10, 562), enkel: paar(L.heup * 0.6 + 13, 718), zool: paar(L.heup * 0.6 + 17, 750), teen: paar(L.heup * 0.6 + 30, 748),
     };
     a.b = { nek: L.nek, schouder: sh, borst: L.borst, taille: L.taille, heup: L.heup, bovenarm: 18.5 + L.buik * 1.2, onderarm: 16, pols: 11, dij: 35 + L.buik * 2, kuit: 21, enkel: 12 };
     if (a.kant === 'zij') {
@@ -153,9 +153,12 @@
       const A = h['a' + k];
       if (h.armen) {
         // armen over elkaar: de onderarmen dwars voor de borst, de vuisten bij de andere elleboog; zijn linkerarm ligt boven
-        if (zij) { a.elleboog[k] = T([k === 'l' ? 10 : 16, 284]); a.pols[k] = T([k === 'l' ? -62 : -58, k === 'l' ? 246 : 252]); }
-        else { a.elleboog[k] = T([s * (L.borst + 14 + L.buik * 4), 268 + (k === 'l' ? 0 : -6)]); a.pols[k] = T([-s * (L.borst - 18), k === 'l' ? 252 : 238]); }
-        a.handVorm[k] = 'vuist';
+        if (zij) { a.elleboog[k] = T([k === 'l' ? 8 : 14, 286]); a.pols[k] = T([k === 'l' ? -44 - L.buik * 10 : -40 - L.buik * 10, k === 'l' ? 252 : 262]); }
+        // van voren: zijn linkeronderarm ligt boven en zijn hand grijpt de rechterbovenarm; de rechteronderarm ligt lager en zijn
+        // hand verdwijnt onder de linkerbovenarm
+        else if (k === 'l') { a.elleboog[k] = T([L.borst + 12 + L.buik * 4, 280]); a.pols[k] = T([-(L.borst - 4), 246]); }
+        else { a.elleboog[k] = T([-(L.borst + 12 + L.buik * 4), 300]); a.pols[k] = T([L.borst - 22, 290]); }
+        a.handVorm[k] = k === 'l' ? 'houd' : 'zak';
       } else if (h.zak || !A) {
         if (h.zak) {
           // handen in de zakken: de pols bij de heup, de elleboog iets naar buiten en naar achter
@@ -284,20 +287,23 @@
     ctx.transform(px[0], px[1], u[0], u[1], W[0], W[1]);
     handVorm(ctx, c, handTonen(c), vormNaam, zij);
     ctx.restore();
-    // tattoo op de hand (kenmerken van PC4): een eenvoudig motief op de rug van de rechterhand
-    const tat = (c.spec.kenmerken || []).find((x) => x && x.soort === 'tattoo' && x.plek === 'hand-r');
-    if (tat && s < 0 && !zij) zachtVlak(ctx, ellips(W[0] + u[0] * 14, W[1] + u[1] * 14, 4.5, 5.5), '#1c2630', 0.55, 0.6);
+    // tattoo op de rug van de hand (kenmerken van PC4: hand-l, hand-r), met de motieven van PC1
+    const tat = tattooOp(c, s > 0 ? 'hand-l' : 'hand-r');
+    if (tat && Man.tatoeage && !(zij && s < 0)) Man.tatoeage(ctx, c, Man.huidTonen ? Man.huidTonen(c) : c.huid, W[0] + u[0] * 14, W[1] + u[1] * 14, 0.42, Math.atan2(u[1], u[0]) - Math.PI / 2, tat.motief);
   }
 
+  const tattooOp = (c, plek) => (c.spec.kenmerken || []).find((x) => x && x.soort === 'tattoo' && x.plek === plek) || null;
   // Blote arm (onder een korte mouw zichtbaar): een buis langs schouder, elleboog en pols in huidtonen.
   function armHuid(ctx, c, s) {
     const a = c.a, k = s > 0 ? 'l' : 'r', b = a.b, S = a.schouder[k], E = a.elleboog[k], W = a.pols[k];
     const T = handTonen(c);
-    const wb = [b.bovenarm, b.bovenarm - 1, b.onderarm + 1, b.pols];
-    const p = Man.kleding.buis([S, [(S[0] + E[0]) / 2, (S[1] + E[1]) / 2], E, W], wb, wb, { kopBegin: 10 });
+    const d = Math.hypot(E[0] - S[0], E[1] - S[1]) || 1, u = [(E[0] - S[0]) / d, (E[1] - S[1]) / d];
+    const wb = [b.bovenarm * 0.55, b.bovenarm + 1, b.bovenarm - 2, b.onderarm + 1, b.pols];
+    const p = Man.kleding.buis([[S[0] - u[0] * 8, S[1] - u[1] * 8], [S[0] + u[0] * 22, S[1] + u[1] * 22], [(S[0] + E[0]) / 2, (S[1] + E[1]) / 2], E, W], wb, wb, { kopBegin: 3 });
     vorm(ctx, p, T, { kern: c.kant === 'zij' ? 0.7 : s > 0 ? 0.6 : 0.8, rand: 1, binnen: (g) => {
-      const tat = (c.spec.kenmerken || []).find((x) => x && x.soort === 'tattoo' && x.plek === 'onderarm-l');
-      if (tat && s > 0) zachtVlak(g, ellips((E[0] + W[0]) / 2, (E[1] + W[1]) / 2, 7, 22), '#1c2630', 0.4, 1);
+      // tattoo op de onderarm (onder een lange mouw valt hij weg)
+      const tat = tattooOp(c, s > 0 ? 'onderarm-l' : 'onderarm-r');
+      if (tat && Man.tatoeage && !(c.kant === 'zij' && s < 0)) Man.tatoeage(g, c, Man.huidTonen ? Man.huidTonen(c) : c.huid, (E[0] * 0.45 + W[0] * 0.55), (E[1] * 0.45 + W[1] * 0.55), 0.7, Math.atan2(W[1] - E[1], W[0] - E[0]) - Math.PI / 2, tat.motief);
     } });
   }
 
@@ -420,6 +426,9 @@
     const nek = () => {
       if (kant === 'zij') (Man.nekProfiel || Man.nekZij)(ctx, c);
       else if (kant === 'voor') Man.nekVoor(ctx, c, 150);
+      // tattoo op de borst: net onder het sleutelbeen; wat het bovenlijf bedekt, valt weg (een open boord laat hem zien)
+      const tat = kant === 'voor' && tattooOp(c, 'borst');
+      if (tat && Man.tatoeage) { const T = Man.huidTonen ? Man.huidTonen(c) : c.huid; Man.tatoeage(ctx, c, T, -16, 140, 0.8, 0, tat.motief); }
     };
     const romp = () => {
       for (const x of stukken) if (x.fase === 'romp') { const f = kant === 'zij' ? x.def.zij : kant === 'achter' ? x.def.rug || x.def.voor : x.def.voor; if (f) roep(x, f, x.def); }

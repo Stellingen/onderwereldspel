@@ -145,18 +145,18 @@ test('garderobe 18 dec: alleen wat getekend is ligt in de winkel; niet getekend 
   for (const s of C.ALLE) if (!s.klaar) assert.ok(!ligt.has(s.id), s.id + ' ligt in de winkel zonder snit');
   for (const x of ligt) assert.ok(C.PER_ID[x] && C.PER_ID[x].klaar, x);
   assert.ok(ligt.size > 100, 'de winkel blijft gevuld: ' + ligt.size);
-  // een stuk zonder snit (gilet) en een stuk op een plek die de kast nog niet kent (riem)
-  let r = await post('/api/uitrusting/koop', id, { stuk: 'gilet', variant: 'antraciet', winkel: 'schapenstraat' });
+  // een stuk dat niet (meer) bestaat: niet te kopen of te dragen (18 dec avond: alles getekend, alle vijftien plekken in de kast)
+  let r = await post('/api/uitrusting/koop', id, { stuk: 'zomerjurk', variant: 'zwart', winkel: 'schapenstraat' });
   assert.equal(r.status, 400);
   assert.equal(r.json.code, 'ongeldig');
-  r = await post('/api/uitrusting/aan', id, { aan: { riem: { id: 'riem', variant: 'zwart-leer' } } });
+  r = await post('/api/uitrusting/aan', id, { aan: { riem: { id: 'zomerjurk', variant: 'zwart' } } });
   assert.equal(r.json.code, 'ongeldig');
   // startkleren: eenvoudig en donker, in je kast maar niet aan
   const uit = await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/winkel', nu: klok },
-    o => winkel.geefStartkleren(o.c, id, ['tee', 'spijker', 'sneakers', 'zhoodie', 'gilet'], klok));
+    o => winkel.geefStartkleren(o.c, id, ['tee', 'spijker', 'sneakers', 'zhoodie', 'zomerjurk'], klok));
   const erbij = uit.antwoord || uit;
   assert.deepEqual(erbij, [{ stuk: 'tee', variant: 'zwart' }, { stuk: 'spijker', variant: 'zwart' }, { stuk: 'sneakers', variant: 'zwart' },
-    { stuk: 'zhoodie', variant: 'zwart' }], 'gilet is nog niet getekend en komt er niet bij');
+    { stuk: 'zhoodie', variant: 'zwart' }], 'een stuk dat niet bestaat komt er niet bij');
   const na = (await vraag('/api/uitrusting', { id })).json;
   assert.deepEqual(na.kast.aan, {}, 'startkleren trek je niet vanzelf aan');
   assert.equal(na.bezit.filter(b => b.betaald === 0).length, 4);
@@ -236,6 +236,30 @@ test('aantrekken: alleen wat je hebt; leden en gratis spelers met dezelfde kast 
   assert.equal((await post('/api/uitrusting/aan', ids[0], { aan: { jas: { id: 'bomber', variant: 'zwart' } } })).status >= 400, true);
   assert.equal((await post('/api/uitrusting/aan', ids[0], { aan: { broek: { id: 'tee', variant: basis('tee') } } })).json.code, 'ongeldig');
   assert.equal((await post('/api/uitrusting/aan', ids[0], { aan: { hoofd: { id: 'muts', variant: basis('muts') } } })).json.code, 'niet_van_jou');
+});
+
+test('mond, overjas en riem (18 dec avond): in de winkel, kopen, aantrekken, terug in de kast en het effect telt mee', async () => {
+  for (const p of ['mond', 'overjas', 'riem']) assert.ok(C.PLEKKEN_KLAAR.includes(p), p + ' in PLEKKEN_KLAAR');
+  const id = await account({ rang: 19 });
+  const d = (await vraag('/api/uitrusting', { id })).json;
+  const ligt = new Set(d.winkels.flatMap(w => w.rekken.map(r => r.stuk)));
+  for (const x of ['zilvergrill', 'caban', 'riem']) assert.ok(ligt.has(x), x + ' ligt in de winkel');
+  for (const s of ['zilvergrill', 'caban', 'riem', 'col', 'pakjas']) assert.equal((await koop(id, s)).status, 200, s);
+  const aan = { mond: { id: 'zilvergrill', variant: basis('zilvergrill') }, overjas: { id: 'caban', variant: basis('caban') },
+    riem: { id: 'riem', variant: basis('riem') }, bovenlijf: { id: 'col', variant: basis('col') }, jas: { id: 'pakjas', variant: basis('pakjas') } };
+  const r = await post('/api/uitrusting/aan', id, { aan });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.deepEqual(r.json.kast.aan, aan);
+  const terug = (await vraag('/api/uitrusting', { id })).json;
+  assert.deepEqual(terug.kast.aan, aan, 'teruglezen');
+  const f = C.fx(aan, 'kraak');
+  for (const x of ['zilvergrill', 'caban', 'riem']) assert.ok(f.telt.includes(x), x + ' telt mee');
+  assert.deepEqual(r.json.fx.eff, JSON.parse(JSON.stringify(C.fx(aan).eff)), 'het effect zoals de catalogus het rekent');
+  // verkeerde plek: een riem als overjas
+  assert.equal((await post('/api/uitrusting/aan', id, { aan: { overjas: { id: 'riem', variant: basis('riem') } } })).json.code, 'ongeldig');
+  // uittrekken: zonder overjas
+  const zonder = Object.assign({}, aan); delete zonder.overjas;
+  assert.deepEqual((await post('/api/uitrusting/aan', id, { aan: zonder })).json.kast.aan, zonder);
 });
 
 test('een outfit die minder dan 60 s voor de klusstart is gewisseld, telt niet', async () => {

@@ -703,9 +703,9 @@
   // docs/revamp/bouw/overleg/personage.md). Volgorde = volgorde in de maker; de eerste van elke lijst is niet de standaard.
   const KEUZE = {
     huid: ['h02', 'h04', 'h05', 'h07', 'h09', 'h11'],
-    snit: ['opgeschoren', 'millimeter', 'achterover', 'scheiding', 'kaal', 'krul'],
+    snit: ['opgeschoren', 'millimeter', 'fadelijn', 'achterover', 'scheiding', 'knot', 'kaal', 'krul'],
     haarkleur: ['zwart', 'donkerbruin', 'bruin', 'blond'],
-    baard: ['glad', 'stoppels', 'snor', 'kort'],
+    baard: ['glad', 'stoppels', 'snor', 'ring', 'kort', 'vol'],
     litteken: ['geen', 'wenkbrauw', 'wang', 'lip', 'kin'],
     tattoo: ['geen', 'nek', 'hand-r', 'onderarm-l', 'borst'],
     motief: KENMERKEN.tattoo.motief,
@@ -714,12 +714,12 @@
     motief: 'zwaluw' };
   // De keuzes in model v2 (zodat de oude tekenaar, de catalogus en oude standen blijven werken) en terug.
   const SNIT_KAPSEL = { opgeschoren: 'fade', millimeter: 'millimeter', achterover: 'kort-klassiek', scheiding: 'zijscheiding', kaal: 'kaal',
-    krul: 'krullen-kort' };
+    krul: 'krullen-kort', fadelijn: 'undercut', knot: 'knot' };   // 18 dec avond: fadelijn en knot (PC1)
   const KAPSEL_SNIT = {};
   for (const k of Object.keys(SNIT_KAPSEL)) KAPSEL_SNIT[SNIT_KAPSEL[k]] = k;
-  const BAARD_V2 = { glad: 'geen', stoppels: 'stoppels-zwaar', snor: 'snor', kort: 'kortebaard' };
+  const BAARD_V2 = { glad: 'geen', stoppels: 'stoppels-zwaar', snor: 'snor', kort: 'kortebaard', ring: 'sik', vol: 'volle-baard' };
   const BAARD_UIT_V2 = { geen: 'glad', 'stoppels-licht': 'stoppels', 'stoppels-zwaar': 'stoppels', snor: 'snor', potloodsnor: 'snor',
-    kortebaard: 'kort', kaakbaard: 'kort', 'volle-baard': 'kort' };
+    kortebaard: 'kort', kaakbaard: 'kort', 'volle-baard': 'vol', sik: 'ring', kinbaardje: 'ring', hoefijzer: 'snor' };
   // Wat vastligt: één lijf, één gezicht (hoekig, brede kaak, zware wenkbrauwen), staat breed. Geen make-up of hoofddoek.
   const MAN_VAST = { figuur: 'm', bouw: 'stevig', lengte: 2, houding: 'breed', preset: 'g03', oogKleur: 'bruin', uitstraling: 'koel',
     lip: 'l0', oogschaduw: null, liner: null, wimpers: 'natuurlijk', blos: 'uit', verf: null, tint: 'geen', baardKleur: 'haar',

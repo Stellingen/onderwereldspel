@@ -86,6 +86,12 @@
 .uit-staal--leeg .uit-staal__ico{/* beeld */color:#6C8591;filter:none}
 .uit-staal--silhouet{background:var(--vlak-3);box-shadow:none}
 .uit-staal--silhouet .uit-staal__ico{color:var(--tekst-3);filter:none;opacity:.7}
+/* het eigen beeld van een stuk (canvas, gevuld door vulBeelden); tot het er is de kleur en het icoon */
+.uit-staal--beeld{position:relative;overflow:hidden}
+.uit-staal--beeld .uit-beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;opacity:0;transition:opacity var(--d-vervaag) linear}
+.uit-staal--beeld .uit-beeld.is-klaar{opacity:1}
+.uit-staal--beeld:has(.uit-beeld.is-klaar){/* beeld */background:radial-gradient(80% 80% at 50% 40%,#2b333d,#151a20)}
+.uit-staal--beeld:has(.uit-beeld.is-klaar) .uit-staal__ico{opacity:0}
 
 /* ---------------------------------------------------------------- zijkolom: passen, totaal, outfits */
 .uit-zij{grid-area:zij;display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
@@ -188,7 +194,7 @@
 .uit-plekleeg{font-size:var(--t-s);margin:0 0 var(--s-2)}
 
 .uit-raster{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2)}
-.uit-stuk{inline-size:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;text-align:start;
+.uit-stuk{inline-size:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;text-align:start;
   padding:var(--s-2) var(--s-3) var(--s-2) var(--s-2);border-radius:var(--r-m);background:var(--vlak);border:1px solid var(--lijn-sterk);
   box-shadow:var(--rand-licht);position:relative;overflow:hidden;touch-action:manipulation;transition:transform var(--d-druk) var(--e-std)}
 .uit-stuk::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;inline-size:3px;background:var(--z,var(--zeld-gewoon))}
@@ -207,8 +213,25 @@
 .uit-stand--prijs{color:var(--tekst)}
 .uit-stand--slot{color:var(--tekst-3)}
 .uit-stand--heb,.uit-stand--aan{color:var(--messing-tekst)}
+.uit-stuk .uit-staal{inline-size:64px;block-size:64px}
 .uit-stuk--etalage .uit-staal{/* beeld */box-shadow:0 0 0 2px var(--messing-lijn),inset 0 1px 0 rgb(255 255 255 / .22)}
 .uit-later{margin-block-start:var(--s-4);font-size:var(--t-s)}
+/* lagen (straat, midden, top) met een slot tot de rang */
+.uit-lagen{display:flex;flex-wrap:wrap;gap:6px;margin-block-end:var(--s-3)}
+.uit-laag{display:inline-flex;align-items:center;gap:5px;min-block-size:40px;padding:0 12px;border-radius:var(--r-m);background:var(--vlak);
+  border:1px solid var(--lijn-invoer);color:var(--tekst-2);font-size:var(--t-s);touch-action:manipulation;position:relative}
+.uit-laag::after{content:"";position:absolute;inset:-2px 0}
+.uit-laag small{font-size:var(--t-xs);color:var(--tekst-3)}
+.uit-laag.is-slot{border-style:dashed}
+.uit-laag[aria-pressed="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
+/* op 'Alles' een rij per plek */
+.uit-rij{margin-block-end:var(--s-3)}
+.uit-rij__kop{display:flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin:0 0 var(--s-1)}
+.uit-rij__meer{margin-inline-start:auto;font-size:var(--t-s);min-block-size:var(--raak)}
+.uit-raster--rij{display:flex;gap:var(--s-2);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-block-end:4px}
+.uit-raster--rij > li{flex:0 0 min(300px,86%)}
+/* tijdens het passen: wat er aan je totaal verandert */
+.uit-som__delta{display:flex;flex-wrap:wrap;gap:4px}
 .uit-later summary{cursor:pointer;color:var(--tekst-2);min-block-size:var(--raak);display:flex;align-items:center}
 .uit-later ul{list-style:none;margin:var(--s-2) 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .uit-later li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px var(--s-2);align-items:center}
@@ -246,11 +269,17 @@
     border-radius:var(--r-l) var(--r-l) var(--r-m) var(--r-m)}
   .uit-pas .kaart__titel{font-size:var(--t-l);line-height:var(--l-l)}
   .uit-pas .uit-zinnen__reden,.uit-pas .uit-zinnen__kop,.uit-pas .uit-pas__plaats{display:none}
-  .uit-pas .uit-staal{inline-size:36px;block-size:36px}
+  .uit-pas .uit-staal{inline-size:56px;block-size:56px}
   .uit-pas .uit-verschil{padding:6px var(--s-2)}
   .uit-pas .knop{min-block-size:var(--raak)}
   /* ruimte onderaan zodat het blad nooit de laatste kaart bedekt */
   .uit:has(.uit-pas) .uit-hoofd{padding-block-end:min(38vh,320px)}
+  /* tijdens het passen: de man iets kleiner en zonder de plekken ernaast (vijftien plekken maken het podium te hoog), het blad
+     lager, zodat het stuk dat je bekijkt helemaal tussen de man en het blad in beeld staat */
+  .uit:has(.uit-pas){--uit-pop:190px}
+  .uit:has(.uit-pas) .uit-slots{display:none}
+  .uit:has(.uit-pas) .uit-podium{grid-template-columns:minmax(0,1fr)}
+  .uit-pas{max-block-size:min(28vh,250px)}
   .uit-pas .uit-zinnen__lijst li{font-size:var(--t-s)}
   /* de plekken als één rij die opzij schuift, tot aan de rand van het scherm */
   .uit-plekken{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1 * var(--s-4));padding:2px var(--s-4) 4px}

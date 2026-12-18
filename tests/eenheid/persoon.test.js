@@ -243,7 +243,7 @@ test('schoon maakt van alles een volledig en geldig persoon, met standaarden per
 const OUD = P.maak({ figuur: 'm', bouw: 'stevig', lengte: 3, leeftijd: 2, huid: 'h02', kapsel: 'zijscheiding', textuur: 'steil',
   haarkleur: 'donkerblond', baard: 'kortebaard', preset: 'g03', uitstraling: 'koel', oogKleur: 'blauw',
   kenmerken: [{ soort: 'sproeten', mate: 'licht' }] });
-const OUD_BANDANA = P.maak({ figuur: 'v', bouw: 'smal', lengte: 1, leeftijd: 0, huid: 'h06', kapsel: 'knot', textuur: 'golvend',
+const OUD_BANDANA = P.maak({ figuur: 'v', bouw: 'smal', lengte: 1, leeftijd: 0, huid: 'h06', kapsel: 'bob', textuur: 'golvend',
   haarkleur: 'donkerbruin', hoofdbedekking: { soort: 'bandana', kleur: 'bordeaux' }, preset: 'g04' });
 
 test('controle weigert elke ongeldige waarde en noemt het pad', () => {

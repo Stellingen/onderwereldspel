@@ -11,8 +11,10 @@
  *
  * Gegevens: GET /api/uitrusting; acties POST /api/uitrusting/{koop,verkoop,aan,toon,outfit,draag} (server/routes/winkel.js).
  * Teksten: teksten/uitrusting.js (OW.teksten.uitrusting).
- * Tekenen: OW.Persoon (spec, lijst, naarCanvas). Zolang de snitfamilies van M3-K er niet zijn, tekent de tekenaar alleen
- * de basiskleding (shirt, broek, schoenen, jas, hoed); `tekenAan` zet de stukken uit de catalogus daarop om.
+ * Tekenen: de man via OW.Persoon.beeldNu (OW.Man) met de stukken uit de catalogus; op een lege plek de startkleren. Elk stuk
+ * heeft een eigen beeld: OW.Man.stukBeeld (sieraden, hoofd, bril, grill) of een uitsnede van een man die alleen dat stuk draagt.
+ * Filter op plek en op laag (straat, midden, top; een laag boven je rang staat op slot met de rang erbij). Op 'Alles' in de
+ * winkel staat elke plek in een eigen rij.
  *
  *   OW.uitrusting.stats   {pop: [ms van tik tot getekend], frame: [ms van tik tot het volgende beeld]}
  */
@@ -29,10 +31,12 @@
   const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const nu = () => OW.nu();
 
-  const LINKS = ['hoofd', 'gezicht', 'oor', 'nek', 'bovenlijf', 'jas'];
-  const RECHTS = ['handen', 'pols', 'ring', 'tas', 'broek', 'schoenen'];
-  const ICO = { hoofd: 'pet', gezicht: 'bril', oor: 'stip', nek: 'diamant', bovenlijf: 'shirt', jas: 'jas', handen: 'handschoen',
-    pols: 'horloge', ring: 'zegelring', tas: 'tas', broek: 'broek', schoenen: 'schoen' };
+  // vijftien plekken (18 dec avond: mond, overjas en riem erbij)
+  const LINKS = ['hoofd', 'gezicht', 'mond', 'oor', 'nek', 'bovenlijf', 'jas', 'overjas'];
+  const RECHTS = ['handen', 'pols', 'ring', 'riem', 'tas', 'broek', 'schoenen'];
+  const ICO = { hoofd: 'pet', gezicht: 'bril', mond: 'lach', oor: 'stip', nek: 'diamant', bovenlijf: 'shirt', jas: 'jas', overjas: 'jas',
+    handen: 'handschoen', pols: 'horloge', ring: 'zegelring', riem: 'broek', tas: 'tas', broek: 'broek', schoenen: 'schoen' };
+  const RIJ_MAX = 3;                            // stukken per rij op 'Alles' in de winkel
   const ZELD_KLASSE = { G: 'gewoon', O: 'ongewoon', Z: 'zeldzaam', E: 'episch', L: 'legendarisch' };
   const POP_H = { smal: 300, breed: 470 };      // gelijk aan --uit-pop in css/40-schermen/uitrusting.css
   const breed = () => !!(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches);
@@ -94,61 +98,68 @@
     return specCache.spec;
   }
 
-  // de stukken omgezet naar de basiskleding die de tekenaar kent: één omzetting voor het hele spel (ui/kleding.js)
-  const tekenAan = z => OW.kleding.voorTekenaar(z, {});
+  // wat de tekenaar krijgt: de stukken zoals je ze ziet, aangevuld met de startkleren (ui/kleding.js, één omzetting)
+  const tekenAan = z => OW.kleding.metStart(z);
 
-  // voor de maker (tab Stijl): de kleding die de tekenaar moet tonen voor wat je draagt, en de kleur van een stuk
+  // voor de maker en de kapper: de kleding die de tekenaar moet tonen voor wat je draagt, en de kleur van een stuk
   OW.uitrusting.kleding = (aan, toon) => (CAT() ? tekenAan(zichtbaar(aan || {}, toon || {}, null)) : null);
   OW.uitrusting.kleur = (id, variant) => kleurVan(id, variant);
   OW.uitrusting.chips = f => chips(f);
 
-  // Tekenlijsten per (wat je ziet, detail): terug naar een stuk dat je net paste kost dan alleen het tekenen.
-  const LIJSTEN = new Map(), LIJSTEN_MAX = 48;
-  function lijstVoor(z, lod) {
+  // Beelden van de man per (wat je ziet, detail, maat): terug naar een stuk dat je net paste kost dan alleen het plakken.
+  const BEELDEN = new Map(), BEELDEN_MAX = 40;
+  function beeldVoor(z, lod) {
     const aan = tekenAan(z);
-    const sl = specNu().sleutel + '|' + lod + '|' + (aan ? JSON.stringify(aan) : '-');
-    let l = LIJSTEN.get(sl);
-    if (l) { LIJSTEN.delete(sl); LIJSTEN.set(sl, l); return l; }
-    const opties = { beeld: 'heel', lod, kast: z };
-    if (aan) opties.aan = aan;
-    l = P().lijst(specNu(), opties);
-    LIJSTEN.set(sl, l);
-    while (LIJSTEN.size > LIJSTEN_MAX) LIJSTEN.delete(LIJSTEN.keys().next().value);
-    return l;
+    const spec = specNu();
+    const sl = [spec.sleutel, lod, st.popH, st.dpr, aan ? JSON.stringify(aan) : '-'].join('|');
+    let d = BEELDEN.get(sl);
+    if (d) { BEELDEN.delete(sl); BEELDEN.set(sl, d); return d; }
+    d = P().beeldNu(spec, Object.assign({ beeld: 'heel', maat: st.popH, dpr: st.dpr, lod }, aan ? { aan } : {}));
+    BEELDEN.set(sl, d);
+    while (BEELDEN.size > BEELDEN_MAX) { const [k, x] = BEELDEN.entries().next().value; BEELDEN.delete(k); if (x && x.width) { x.width = 1; x.height = 1; } }
+    return d;
   }
-  // In rustige momenten alvast de lijsten voor de eerste stukken in beeld maken (één per keer, nooit vlak na een tik).
+  // In rustige momenten alvast de beelden voor de eerste stukken in beeld maken (één per keer, nooit vlak na een tik).
   let voorTimer = 0, laatsteTik = 0;
   function voorbereiden() {
     clearTimeout(voorTimer);
     voorTimer = setTimeout(function stap() {
       if (!st || !st.d || !st.pop) return;
       if (performance.now() - laatsteTik < 400) { voorTimer = setTimeout(stap, 400); return; }
-      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 40);
+      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 24);
       for (const b of knoppen) {
-        if (bereid(b.dataset.arg)) { voorTimer = (w.requestIdleCallback || setTimeout)(stap, { timeout: 600 }); return; }
+        if (bereid(b.dataset.arg)) { voorTimer = setTimeout(stap, 120); return; }
       }
-    }, 300);
+    }, 600);
   }
-  // de lijst voor één kaart klaarzetten; true als er iets gemaakt is
+  // het beeld voor één kaart klaarzetten; true als er iets gemaakt is
   function bereid(arg) {
     const [bron, id, variant] = String(arg).split('|');
     const s2 = stuk(id);
-    if (!s2 || !st || !st.d) return false;
+    if (!s2 || !st || !st.d || !st.popH) return false;
     const z = zichtbaar(aanNu(), toonNu(), { bron, plek: s2.plek, w: { id, variant } });
     const aan = tekenAan(z);
-    if (LIJSTEN.has(specNu().sleutel + '|midden|' + (aan ? JSON.stringify(aan) : '-'))) return false;
-    lijstVoor(z, 'midden');
+    const sl = [specNu().sleutel, 'midden', st.popH, st.dpr, aan ? JSON.stringify(aan) : '-'].join('|');
+    if (BEELDEN.has(sl)) return false;
+    beeldVoor(z, 'midden');
     return true;
   }
 
   function tekenPop(lod) {
     const c = st && st.pop;
-    if (!c || !c.isConnected || !CAT() || !P() || !P().naarCanvas) return;
-    const l = lijstVoor(zichtbaar(aanNu(), toonNu(), st.pas), lod || 'midden');
+    if (!c || !c.isConnected || !CAT() || !P() || !P().beeldNu || !st.popH) return;
+    const bron = beeldVoor(zichtbaar(aanNu(), toonNu(), st.pas), lod || 'midden');
+    if (c.width !== bron.width || c.height !== bron.height) {
+      c.width = bron.width; c.height = bron.height;
+      c.style.setProperty('--pop-b', Math.round(bron.width / st.dpr) + 'px');
+    }
     const ctx = c.getContext('2d');
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.width, c.height);
-    P().naarCanvas(ctx, l, { dpr: st.dpr, breedte: st.popB, hoogte: st.popH });
+    ctx.drawImage(bron, 0, 0);
+    const spec = specNu();
+    c.setAttribute('data-sleutel', spec.sleutel + '|' + JSON.stringify(tekenAan(zichtbaar(aanNu(), toonNu(), st.pas)) || {}));
+    c.setAttribute('data-trap', String(spec.leeftijd));
     st.fijn = lod === 'hoog';
   }
   // na een tik: eerst snel (midden), als het daarna even rustig is in vol detail
@@ -167,15 +178,71 @@
     let boven = 0;
     for (const el of document.querySelectorAll('.hud, .doelstrook')) {
       const cs = w.getComputedStyle(el);
-      if (cs.position === 'sticky' || cs.position === 'fixed') boven = Math.max(boven, el.getBoundingClientRect().bottom - Math.max(0, w.scrollY > 0 ? 0 : 0));
+      if (cs.position === 'sticky' || cs.position === 'fixed') boven = Math.max(boven, el.getBoundingClientRect().bottom);
     }
     const uitEl = st.pop.closest('.uit');
     if (uitEl && boven) uitEl.style.setProperty('--uit-boven', Math.round(boven) + 'px');
-    const hh = breed() ? POP_H.breed : POP_H.smal;
-    const bb = Math.round(hh * 220 / 430);                        // uitsnede 'heel' van de tekenaar is 220 × 430
-    st.popB = bb; st.popH = hh; st.dpr = dpr();
-    st.pop.style.setProperty('--pop-b', bb + 'px');
-    st.pop.width = bb * st.dpr; st.pop.height = hh * st.dpr;
+    st.popH = breed() ? POP_H.breed : POP_H.smal;
+    st.dpr = dpr();
+  }
+
+  // ---------------------------------------------------------------- het beeld van één stuk (kaarten, plekken, verzameling)
+  // Sieraden, hoofddeksels, brillen en grills tekent OW.Man.stukBeeld los en groot (PC8). Kleding (bovenlijf, jassen, broek,
+  // schoenen, riem, tas, handen) heeft geen los beeld: dan een uitsnede van een man die alleen dat stuk (en de startkleren) draagt.
+  // In een rij (eenheden van het hele beeld 350 × 812): [x, y, breedte, hoogte] vanaf linksboven.
+  const UITSNEDE = { bovenlijf: [45, 140, 260, 260], jas: [35, 140, 280, 280], overjas: [20, 140, 310, 520], broek: [70, 340, 210, 440],
+    schoenen: [70, 690, 210, 110], riem: [105, 315, 140, 90], tas: [10, 150, 330, 520], handen: [10, 330, 330, 180] };
+  const STUKBEELD = new Map(), STUKBEELD_MAX = 300;
+  const PASPOP = () => (P().VOORBEELDEN ? P().VOORBEELDEN[0] : {});
+  function stukBron(id, variant, px) {
+    const k = id + '|' + variant + '|' + px + '|' + st.dpr;
+    let d = STUKBEELD.get(k);
+    if (d) return d;
+    const s = stuk(id), M = OW.Man, kl = kleurVan(id, variant);
+    if (!s || !M) return null;
+    const stukV = { plek: s.plek, id: s.id, snit: s.snit, variant, c: { id: variant, c: kl.c }, mat: kl.mat || undefined };
+    if (kl.c2) stukV.c2 = { id: variant, c: kl.c2 };
+    const n = Math.round(px * st.dpr);
+    d = document.createElement('canvas'); d.width = n; d.height = n;
+    const g = d.getContext('2d');
+    let ok = false;
+    if (typeof M.stukBeeld === 'function') { g.save(); g.scale(st.dpr, st.dpr); try { ok = M.stukBeeld(g, stukV, { x: 0, y: 0, breedte: px, hoogte: px }) !== false; } catch (e) { ok = false; } g.restore(); }
+    if (!ok && UITSNEDE[s.plek]) {
+      const H = 420, aan = OW.kleding.metStart({ [s.plek]: { id, variant } });
+      const man = P().beeldNu(P().spec(PASPOP(), {}, { leeftijd: 1 }), { beeld: 'heel', maat: H, dpr: 1, lod: 'midden', aan });
+      const f = man.height / 812, [x, y, b, hh] = UITSNEDE[s.plek];
+      const sch = Math.min(n / (b * f), n / (hh * f));
+      const bw = b * f * sch, bh = hh * f * sch;
+      g.drawImage(man, x * f, y * f, b * f, hh * f, (n - bw) / 2, (n - bh) / 2, bw, bh);
+      ok = true;
+    }
+    if (!ok) return null;
+    STUKBEELD.set(k, d);
+    if (STUKBEELD.size > STUKBEELD_MAX) STUKBEELD.delete(STUKBEELD.keys().next().value);
+    return d;
+  }
+  // Alle lege beelden in beeld vullen: de eerste paar meteen, de rest per stukje in rustige tijd (een tik gaat altijd voor).
+  let vulTimer = 0;
+  function vulBeelden(meteen) {
+    clearTimeout(vulTimer);
+    const werk = () => {
+      if (!st || !CAT() || !P() || !OW.Man) return;
+      const leeg = [...document.querySelectorAll('canvas.uit-beeld[data-stuk]')].filter(c => c.__stuk !== c.dataset.stuk);
+      const t0 = performance.now();
+      for (const c of leeg) {
+        if (performance.now() - t0 > 12) { vulTimer = setTimeout(werk, performance.now() - laatsteTik < 300 ? 300 : 16); return; }
+        const [id, variant] = c.dataset.stuk.split('|');
+        const px = +c.dataset.px || 64;
+        const d = stukBron(id, variant, px);
+        c.__stuk = c.dataset.stuk;
+        if (!d) { c.classList.add('is-leeg'); continue; }
+        if (c.width !== d.width) c.width = d.width;
+        if (c.height !== d.height) c.height = d.height;
+        const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(d, 0, 0);
+        c.classList.add('is-klaar');
+      }
+    };
+    if (meteen) werk(); else vulTimer = setTimeout(werk, 0);
   }
 
   // ---------------------------------------------------------------- effecten
@@ -209,10 +276,11 @@
   }
 
   // ---------------------------------------------------------------- stukjes html
-  function staal(id, variant, plek) {
+  // het beeld van een stuk: een canvas dat vulBeelden() tekent, met de kleur als achtergrond tot het beeld er is
+  function staal(id, variant, plek, px) {
     const k = kleurVan(id, variant);
     const st2 = k.c2 ? `--k:${k.c};--k2:${k.c2}` : `--k:${k.c};--k2:${k.c}`;
-    return h`<span class="uit-staal${k.mat === 'metaal' || k.mat === 'glans' || k.mat === 'lak' ? ' uit-staal--glans' : ''}" style="${st2}" aria-hidden="true">${ico(ICO[plek], 'ico uit-staal__ico')}</span>`;
+    return h`<span class="uit-staal uit-staal--beeld${k.mat === 'metaal' || k.mat === 'glans' || k.mat === 'lak' ? ' uit-staal--glans' : ''}" style="${st2}" aria-hidden="true"><canvas class="uit-beeld" width="1" height="1" data-stuk="${id + '|' + variant}" data-px="${String(px || 64)}"></canvas>${ico(ICO[plek], 'ico uit-staal__ico')}</span>`;
   }
   const zeldLabel = s => h`<span class="uit-zeld uit-zeld--${ZELD_KLASSE[s.zeldzaamheid]}"><i aria-hidden="true"></i>${TX().zeld[s.zeldzaamheid]}</span>`;
   const variantNaam = (s, v) => { const x = s.varianten.find(y => y.id === v); return x ? x.naam : v; };
@@ -300,7 +368,7 @@
     const titel = s ? s.naam : t.uittrekken(oud ? oud.naam : t.plekken[pas.plek]);
     const sub = s ? (oud && oud.id !== s.id ? t.inPlaatsVan(oud.naam) : oud ? t.jeDraagt : t.legePlek) : '';
     return h`<section class="kaart uit-pas" aria-labelledby="uit-pas-titel">
-      <div class="uit-pas__kop">${s ? staal(s.id, pas.w.variant, s.plek) : ''}
+      <div class="uit-pas__kop">${s ? staal(s.id, pas.w.variant, s.plek, 96) : ''}
         <div><h2 class="kaart__titel" id="uit-pas-titel">${titel}</h2>
         ${s ? h`<p class="uit-pas__sub">${zeldLabel(s)}<span>${C.STIJLEN[s.stijl].naam}</span><span>${variantNaam(s, pas.w.variant)}</span></p>` : ''}
         ${sub ? h`<p class="kleur-2 uit-pas__plaats">${sub}</p>` : ''}</div>
@@ -324,8 +392,11 @@
     const f = fx(metPas(aanNu(), st.pas));
     const plus = C.EFFECTEN.filter(k => f.eff[k] >= 0.05), min = C.EFFECTEN.filter(k => f.eff[k] <= -0.05);
     const leeg = !plus.length && !min.length;
+    // tijdens het passen eerst wat er aan je totaal verandert tegenover wat je nu draagt: groen beter, rood slechter
+    const vers = st.pas ? verschillen(fx(aanNu()), f) : [];
     return h`<section class="kaart uit-som${st.pas ? ' is-pas' : ''}" aria-labelledby="uit-som-titel" aria-live="polite">
       <h2 class="uit-som__titel" id="uit-som-titel">${st.pas ? t.somPas : t.somTitel}</h2>
+      ${st.pas ? h`<div class="uit-som__delta" data-delta>${vers.length ? vers.map(x => h`<span class="uit-chip ${x.beter ? 'uit-chip--plus' : 'uit-chip--min'}">${ico(x.beter ? 'pijl-op' : 'pijl-neer', 'ico ico--s')}${t.chip(x.k, x.b - x.a)}</span>`) : h`<span class="kleur-2 uit-klein">${t.verschilGeen}</span>`}</div>` : ''}
       ${leeg ? h`<p class="kleur-2 uit-klein">${t.somLeeg}</p>` : h`<div class="uit-som__kolommen">
         <div><p class="uit-som__kop uit-som__kop--plus">${ico('pijl-op', 'ico ico--s')}${t.somPlus}</p>
           ${plus.length ? h`<ul class="uit-som__lijst uit-som__lijst--plus">${plus.map(k => h`<li>${t.effectZin(k, f.eff[k])}</li>`)}</ul>` : h`<p class="kleur-2 uit-klein">${t.somGeenPlus}</p>`}</div>
@@ -423,9 +494,20 @@
   function plekFilter(metAlles, telling) {
     const t = TX(), C = CAT();
     const lijst = (metAlles ? ['alles'] : []).concat(C.PLEKKEN);
-    return h`<div class="uit-plekken" role="group" aria-label="${t.plekken.hoofd}">${lijst.map(p => h`<button type="button" class="uit-plekknop" data-actie="uit-filter" data-arg="${p}" aria-pressed="${st.plek === p ? 'true' : 'false'}">
+    return h`<div class="uit-plekken" role="group" aria-label="${t.plekKies}">${lijst.map(p => h`<button type="button" class="uit-plekknop" data-actie="uit-filter" data-arg="${p}" aria-pressed="${st.plek === p ? 'true' : 'false'}">
       ${p === 'alles' ? '' : ico(ICO[p], 'ico ico--s')}<span>${p === 'alles' ? t.alles : t.plekken[p]}</span>${telling && telling[p] ? h`<small>${telling[p]}</small>` : ''}</button>`)}</div>`;
   }
+  // Drie lagen (straat, midden, top) bij de rang: een laag boven je rang staat op slot, met de rang waarop hij opengaat.
+  // Passen kan altijd; kopen pas vanaf de rang van het stuk.
+  function laagFilter() {
+    const t = TX(), C = CAT();
+    return h`<div class="uit-lagen" role="group" aria-label="${t.laagKies}">${['alle'].concat(Object.keys(C.LAGEN)).map(l => {
+      const L = C.LAGEN[l], slot = L && st.d.rang < L.rang[0];
+      return h`<button type="button" class="uit-laag${slot ? ' is-slot' : ''}" data-actie="uit-laag" data-arg="${l}" aria-pressed="${st.laag === l ? 'true' : 'false'}">
+        ${slot ? ico('slot', 'ico ico--s') : ''}<b>${t.lagen[l]}</b>${slot ? h`<small>${t.laagVanaf(rangNaam(L.rang[0]))}</small>` : ''}</button>`;
+    })}</div>`;
+  }
+  const inLaag = s => st.laag === 'alle' || s.laag === st.laag;
 
   function kastHtml() {
     const t = TX(), C = CAT();
@@ -438,23 +520,34 @@
     const tel = { alles: b.length };
     for (const x of b) { const p = C.PER_ID[x.stuk].plek; tel[p] = (tel[p] || 0) + 1; }
     const plek = st.plek === 'alles' || tel[st.plek] || C.PLEKKEN.includes(st.plek) ? st.plek : 'alles';
-    const lijst = b.filter(x => plek === 'alles' || C.PER_ID[x.stuk].plek === plek)
+    const lijst = b.filter(x => (plek === 'alles' || C.PER_ID[x.stuk].plek === plek) && inLaag(C.PER_ID[x.stuk]))
       .sort((a, c) => C.PLEKKEN.indexOf(C.PER_ID[a.stuk].plek) - C.PLEKKEN.indexOf(C.PER_ID[c.stuk].plek) || C.PER_ID[a.stuk].rang - C.PER_ID[c.stuk].rang);
-    return h`${plekFilter(true, tel)}
+    return h`${plekFilter(true, tel)}${laagFilter()}
       ${lijst.length ? h`<ul class="uit-raster">${lijst.map(x => kaart('kast', C.PER_ID[x.stuk], x.variant))}</ul>` : h`<p class="kleur-2 uit-plekleeg">${t.plekLeeg}</p>`}`;
   }
 
   function winkelsHtml() {
     const t = TX(), C = CAT();
     const wk = st.d.winkels.find(x => x.id === st.winkel) || st.d.winkels[0];
-    const plek = C.PLEKKEN.includes(st.plek) ? st.plek : 'bovenlijf';
-    const etalage = wk.rekken.filter(r => !r.basis && C.PER_ID[r.stuk].plek === plek);
-    const basis = wk.rekken.filter(r => r.basis && C.PER_ID[r.stuk].plek === plek).sort((a, b) => C.PER_ID[a.stuk].rang - C.PER_ID[b.stuk].rang);
-    const tel = {};
+    const plek = st.plek === 'alles' || C.PLEKKEN.includes(st.plek) ? st.plek : 'alles';
+    const hier = r => (plek === 'alles' || C.PER_ID[r.stuk].plek === plek) && inLaag(C.PER_ID[r.stuk]);
+    const etalage = wk.rekken.filter(r => !r.basis && hier(r));
+    const basis = wk.rekken.filter(r => r.basis && hier(r)).sort((a, b) => C.PER_ID[a.stuk].rang - C.PER_ID[b.stuk].rang);
+    const tel = { alles: wk.rekken.length };
     for (const r of wk.rekken) { const p = C.PER_ID[r.stuk].plek; tel[p] = (tel[p] || 0) + 1; }
     const later = [];
     for (const r of basis) for (const [v, dag] of (wk.later[r.stuk] || [])) later.push({ s: C.PER_ID[r.stuk], v, dag });
     later.sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
+    const kaartR = (r, nieuw) => kaart('winkel', C.PER_ID[r.stuk], r.variant, { winkel: wk.id, prijs: r.prijs, nieuw });
+    // op 'Alles' elke plek een eigen rij (zijwaarts te schuiven), anders één raster
+    const rijen = lijst => (plek !== 'alles' ? h`<ul class="uit-raster">${lijst.map(r => kaartR(r, !r.basis))}</ul>`
+      : h`${C.PLEKKEN.filter(p => lijst.some(r => C.PER_ID[r.stuk].plek === p)).map(p => {
+          const hier2 = lijst.filter(r => C.PER_ID[r.stuk].plek === p);
+          // per rij de eerste vier; de rest achter "Alle" (dan alleen deze plek), zodat de pagina licht blijft
+          return h`<div class="uit-rij">
+          <p class="uit-rij__kop">${ico(ICO[p], 'ico ico--s')}<span>${t.plekken[p]}</span>${hier2.length > RIJ_MAX ? h`<button type="button" class="link uit-rij__meer" data-actie="uit-filter" data-arg="${p}">${t.alleVan(hier2.length)}</button>` : ''}</p>
+          <ul class="uit-raster uit-raster--rij">${hier2.slice(0, RIJ_MAX).map(r => kaartR(r, !r.basis))}</ul></div>`;
+        })}`);
     return h`<div class="uit-winkels" role="group" aria-label="${t.tabs.winkels}">${st.d.winkels.map(x => h`<button type="button" class="uit-winkel" data-actie="uit-winkel" data-arg="${x.id}" aria-pressed="${x.id === wk.id ? 'true' : 'false'}">
         <b>${x.naam}</b><small>${x.rekken.length}</small></button>`)}</div>
       ${(() => { const laagste = Math.min(...wk.rekken.map(r => C.PER_ID[r.stuk].rang)); return st.d.rang < laagste
@@ -463,13 +556,12 @@
         <p class="uit-winkelzin">${t.winkelZin[wk.id] || ''}</p>
         <p class="uit-aftel">${ico('klok', 'ico ico--s')}<span>${t.nieuweEtalage} <b>${OW.tot(st.d.wissel)}</b></span></p>
       </div>
-      ${plekFilter(false, tel)}
+      ${plekFilter(true, tel)}${laagFilter()}
       <h3 class="uit-rekkop">${t.etalage} <span class="kleur-2">${t.etalageTot}</span></h3>
-      ${etalage.length ? h`<ul class="uit-raster">${etalage.map(r => kaart('winkel', C.PER_ID[r.stuk], r.variant, { winkel: wk.id, prijs: r.prijs, nieuw: true }))}</ul>`
-        : h`<p class="kleur-2 uit-plekleeg">${t.etalageLeeg}</p>`}
+      ${etalage.length ? rijen(etalage) : h`<p class="kleur-2 uit-plekleeg">${t.etalageLeeg}</p>`}
       <h3 class="uit-rekkop">${t.altijd} <span class="kleur-2">${t.altijdZin}</span></h3>
-      <ul class="uit-raster">${basis.map(r => kaart('winkel', C.PER_ID[r.stuk], r.variant, { winkel: wk.id, prijs: r.prijs }))}</ul>
-      ${later.length ? h`<details class="uit-later"><summary>${t.etalageUitleg}</summary><ul>${later.slice(0, 40).map(x => h`<li>${staal(x.s.id, x.v, x.s.plek)}<span>${x.s.naam}, ${variantNaam(x.s, x.v)}</span><span class="kleur-2">${t.weer(t.datum(x.dag))}</span></li>`)}</ul></details>` : ''}`;
+      ${basis.length ? rijen(basis) : h`<p class="kleur-2 uit-plekleeg">${t.plekLeeg}</p>`}
+      ${later.length ? h`<details class="uit-later"><summary>${t.etalageUitleg}</summary><ul>${later.slice(0, 40).map(x => h`<li>${staal(x.s.id, x.v, x.s.plek, 40)}<span>${x.s.naam}, ${variantNaam(x.s, x.v)}</span><span class="kleur-2">${t.weer(t.datum(x.dag))}</span></li>`)}</ul></details>` : ''}`;
   }
 
   function verzamelingHtml() {
@@ -507,7 +599,7 @@
     bouw(root, p) {
       const vraagTab = new URLSearchParams(location.search).get('tab');
       st = OW.uitrusting.st = { d: null, fout: null, bezig: null, v: 0, tab: ['kast', 'winkels', 'verzameling'].includes(vraagTab) ? vraagTab : 'kast', plek: 'alles', winkel: 'lange-markt', pas: null,
-        munt: 'zwart', stijl: null, lokaal: null, naamVoor: null, naamWaarde: '', pop: null, popB: 0, popH: 0, dpr: 1 };
+        munt: 'zwart', stijl: null, lokaal: null, naamVoor: null, naamWaarde: '', pop: null, popH: 0, dpr: 1, laag: 'alle' };
       const mijn = st;
       p.vak(root, () => [!!TX(), !!CAT(), !!st.d, !!st.fout], () => {
         const t = TX();
@@ -538,8 +630,8 @@
       });
       const kast = () => [st.v, JSON.stringify(aanNu()), JSON.stringify(toonNu())].join('|');
       const pasSl = () => (st.pas ? [st.pas.bron, st.pas.plek, st.pas.w ? st.pas.w.id + ':' + st.pas.w.variant : '-', st.pas.winkel || ''].join(':') : '');
-      p.vak('uit-links', () => [!!st.d, kast(), pasSl(), st.plek], () => (st.d ? h`${LINKS.map(slotHtml)}` : ''));
-      p.vak('uit-rechts', () => [!!st.d, kast(), pasSl(), st.plek], () => (st.d ? h`${RECHTS.map(slotHtml)}` : ''));
+      p.vak('uit-links', () => [!!st.d, kast(), pasSl(), st.plek], () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${LINKS.map(slotHtml)}`; });
+      p.vak('uit-rechts', () => [!!st.d, kast(), pasSl(), st.plek], () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${RECHTS.map(slotHtml)}`; });
       p.vak('uit-badge', () => [!!st.d, kast(), pasSl()], () => {
         if (!st.d) return '';
         const t = TX(), C = CAT();
@@ -549,13 +641,13 @@
         return h`<span class="uit-badge">${ico('masker', 'ico ico--s')}${t.uitBadge(t.uitstraling[f.uit], n)}</span>`;
       });
       p.vak('uit-zij', () => [!!st.d, kast(), pasSl(), st.munt, st.naamVoor == null ? -1 : st.naamVoor, st.d ? st.d.kast.teltVanaf > nu() : false, (w.T && w.T.tegoed && [w.T.tegoed.bank, w.T.tegoed.zwart].join(':')) || ''],
-        () => (st.d ? h`${vergelijkHtml()}${totaalHtml()}` : ''));
+        () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${vergelijkHtml()}${totaalHtml()}`; });
       p.vak('uit-som', () => [!!st.d, kast(), pasSl()], () => (st.d ? somHtml() : ''));
       p.vak('uit-of', () => [!!st.d, kast(), st.naamVoor == null ? -1 : st.naamVoor], () => (st.d ? outfitsHtml() : ''));
       p.vak('uit-tabs', () => [!!st.d, st.tab], () => (st.d ? tabsHtml() : ''));
       // het raster hangt niet van het passen af: een tik zet alleen aria-pressed (zie uit-pas), zodat de pop meteen staat
-      p.vak('uit-paneel', () => [!!st.d, st.v, st.tab, st.plek, st.winkel, st.stijl || '', JSON.stringify(aanNu()), JSON.stringify(toonNu())],
-        () => { if (!st.d) return ''; voorbereiden(); return paneelHtml(); });
+      p.vak('uit-paneel', () => [!!st.d, st.v, st.tab, st.plek, st.laag, st.winkel, st.stijl || '', JSON.stringify(aanNu()), JSON.stringify(toonNu())],
+        () => { if (!st.d) return ''; voorbereiden(); OW.naTekenen(() => vulBeelden(false)); return paneelHtml(); });
 
       // het doek: één keer opzetten zodra het er is (en bij een andere breedte)
       let mq = null;
@@ -585,9 +677,9 @@
       p.actie('uit-opnieuw', () => haal());
       p.actie('uit-tab', arg => {
         st.tab = ['kast', 'winkels', 'verzameling'].includes(arg) ? arg : 'kast';
-        if (st.tab === 'winkels' && !CAT().PLEKKEN.includes(st.plek)) st.plek = 'bovenlijf';
       });
       p.actie('uit-filter', arg => { st.plek = arg; });
+      p.actie('uit-laag', arg => { st.laag = ['alle', 'straat', 'midden', 'top'].includes(arg) ? arg : 'alle'; });
       p.actie('uit-winkel', arg => { st.winkel = arg; });
       p.actie('uit-stijl', arg => { st.stijl = arg; });
       p.actie('uit-munt', arg => { st.munt = arg; });
@@ -627,7 +719,8 @@
             let plafond = 0;
             for (const x of document.querySelectorAll('.hud, .doelstrook, .uit-links, .uit-podium')) {
               const cs = w.getComputedStyle(x);
-              if (cs.position === 'sticky' || cs.position === 'fixed') { const r = x.getBoundingClientRect(); if (r.top < 80) plafond = Math.max(plafond, r.bottom); }
+              // alles wat bovenin blijft staan (HUD, doelstrook, de plakkende pop); de pop staat onder de HUD, dus niet alleen bij top 0
+              if (cs.position === 'sticky' || cs.position === 'fixed') { const r = x.getBoundingClientRect(); if (r.top < w.innerHeight / 2) plafond = Math.max(plafond, r.bottom); }
             }
             const r = el.getBoundingClientRect(), vloer = paneel.getBoundingClientRect().top;
             if (r.bottom > vloer - 8) w.scrollBy({ top: Math.min(r.bottom - vloer + 16, r.top - plafond - 8), behavior: 'instant' });
