@@ -251,12 +251,13 @@
       }
       zachtVlak(g, ellips(...B.f([x(kx - 2), ky - 4]), 9, 10), t.l, glans ? 0.3 : 0.16, 6);
       // ophoping boven de zoom of de boord
-      const yb = o.boord ? z - o.boord - 4 : z - 4;
-      for (let i = 0; i < (o.ophoping || 0); i++) {
-        const y = yb - i * (o.boord ? 9 : 10);
-        const sp = o.boord ? 1.3 : 1;
-        zachtLijn(g, lp(B, [[x(ax - 15 * sp), y + 2], [x(ax - 5), y - 2], [x(ax + 6), y + 2.6], [x(ax + 16 * sp), y - 2]]), t.d, 0.5 - i * 0.08, 1.6, 1.3);
-        zachtLijn(g, lp(B, [[x(ax - 14 * sp), y - 1.2], [x(ax - 5), y - 5], [x(ax + 6), y - 0.8]]), t.l, 0.24 - i * 0.04, 1.4, 1);
+      // ophoping: korte, ongelijke plooien die van de zijkant schuin naar binnen lopen, niet over de hele breedte
+      const yb = o.boord ? z - o.boord - 4 : z - 6;
+      const OPH = [[-16, -4, 0, 0.32], [3, 15, -8, 0.26], [-12, 1, -17, 0.2], [-2, 13, -25, 0.16]];
+      for (let i = 0; i < (o.ophoping || 0) + (o.boord ? 1 : 0) && i < OPH.length; i++) {
+        const [x0, x1, dy, al] = OPH[i], sp = o.boord ? 1.25 : 1, y = yb + dy;
+        zachtLijn(g, lp(B, [[x(ax + x0 * sp), y + 2.4], [x(ax + (x0 + x1) / 2 * sp), y - 1.2], [x(ax + x1 * sp), y + 1]]), t.d, al + 0.06, 1.9, 1.8);
+        zachtLijn(g, lp(B, [[x(ax + x0 * sp + 1), y - 0.6], [x(ax + (x0 + x1) / 2 * sp), y - 3.8]]), t.l, al * 0.55, 1.6, 1.6);
       }
       // zijnaad langs de buitenkant
       const naad = [[x(b.heup + e - 2.2), 392], [x(b.heup - 3 + e), 432], [x(kx + b.dij - 7.5 + e), ky - 70], [x(kx + 22.5 + e + w * 0.6), ky - 10], [x(kx + 21.5 + e + w), ky + 34], [x(kx + 19.5 + e + w), ky + 92], [x(ax + 16.5 + e + w), z - 16], [x(ax + 17 + e + w), z - 2]];
@@ -312,9 +313,9 @@
         const vt = mix(t.l, '#d8e0ea', 0.3);
         zachtVlak(g, glad(P(B, [[x(kx - 10), 436], [x(kx + 14), 440], [x(kx + 10), ky - 18], [x(kx - 8), ky - 22]]), false, 1), vt, 0.22, 14);
         zachtVlak(g, ellips(...B.f([x(kx), ky + 2]), 11, 15), vt, 0.22, 8);
-        for (let i = 0; i < 4; i++) {
-          const y0 = 404 + i * 6;
-          zachtLijn(g, lp(B, [[x(9 + i * 1.5), y0], [x(20 + i * 3), y0 - 6 - i]]), vt, 0.28 - i * 0.04, 1.4, 1.2);
+        for (let i = 0; i < 3; i++) {
+          const y0 = 404 + i * 7;
+          zachtLijn(g, lp(B, [[x(9 + i * 1.5), y0], [x(16 + i * 2.5), y0 - 3], [x(24 + i * 3), y0 - 5 - i]]), vt, 0.14 - i * 0.03, 2.4, 2.4);
         }
         if (fijn > 1.6) {
           zachtVlak(g, ellips(...B.f([x(kx - 3), ky - 2]), 6, 3.6), mix(vt, '#ffffff', 0.4), 0.45, 1.6);
@@ -476,9 +477,9 @@
           if (fijn > 1.2) for (let x = -9; x < 16; x += 2.4) lijn(g, lp(B, [[x, z - o.boord + 1], [x, z]]), t.d, 0.45, 0.4);
           for (let i = 0; i < 3; i++) zachtLijn(g, lp(B, [[-16, z - o.boord - 4 - i * 8], [2, z - o.boord - i * 8], [22, z - o.boord - 6 - i * 8]]), t.d, 0.45, 1.5, 1.2);
         } else for (let i = 0; i < (o.ophoping || 0); i++) {
-          const y = z - 8 - i * 10;
-          zachtLijn(g, lp(B, [[-16, y - 2], [-2, y + 3], [12, y], [22, y + 4]]), t.d, 0.5 - i * 0.1, 1.5, 1.2);
-          zachtLijn(g, lp(B, [[-15, y - 5], [-2, y]]), t.l, 0.22, 1.2, 1);
+          const y = z - 9 - i * 11, d = i % 2 ? 6 : 0;
+          zachtLijn(g, lp(B, [[-14 + d, y - 3], [-2 + d, y + 2.5], [10 + d, y + 1]]), t.d, 0.42 - i * 0.1, 1.8, 1.6);
+          zachtLijn(g, lp(B, [[-13 + d, y - 6], [-2 + d, y - 0.6]]), t.l, 0.2, 1.4, 1.4);
         }
         if (snit === 'jogging') {
           if (id === 'trackbroek') {
@@ -598,6 +599,12 @@
       }
       if (!R0.stof) zachtLijn(g, lijnPad([[-wt + 4, y - h / 2 + 1.6], [-8, y - h / 2 + 1.4]]), mix(t.l, '#ffffff', 0.3), 0.5, 1, 0.6);
     } });
+    if (m.kant === 'achter') {
+      const br0 = m.heeft ? m.heeft('broek') : null;
+      const lt = tonen(stofKleur(br0 || {}, '#2f3a50'));
+      for (const xx of [-(wt - 8), 0, wt - 8]) vorm(ctx, glad([[xx - 2, y - h / 2 - 1, 1], [xx + 2, y - h / 2 - 1, 1], [xx + 2.2, y + h / 2 + 1, 1], [xx - 2.2, y + h / 2 + 1, 1]], false, 1), lt, { kern: 0.8, rand: 0, lijn: 0.6 });
+      return;
+    }
     // het uiteinde van de riem steekt door de eerste lus, de gesp in het midden
     if (R0.gesp !== 'klem' && R0.gesp !== 'groot') {
       const tip = glad([[8, y - h / 2 + 0.4, 1], [24, y - h / 2 + 0.4], [27, y], [24, y + h / 2 - 0.4], [8, y + h / 2 - 0.4, 1]], false, 1);

@@ -1122,9 +1122,11 @@
    ],
    "prijs": 14000000,
    "variantPrijs": 1400000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -1160,9 +1162,11 @@
    ],
    "prijs": 23000000,
    "variantPrijs": 2300000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -2980,9 +2984,11 @@
    ],
    "prijs": 34000,
    "variantPrijs": 5000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "lange-markt"
+   ],
    "verdienen": null
   },
   {
@@ -4157,9 +4163,11 @@
    ],
    "prijs": 2200000,
    "variantPrijs": 220000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4334,9 +4342,11 @@
    ],
    "prijs": 18000000,
    "variantPrijs": 1800000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null
   },
   {
@@ -4502,7 +4512,7 @@
    ],
    "prijs": 1300000,
    "variantPrijs": 130000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -4590,7 +4600,7 @@
    ],
    "prijs": 2200000,
    "variantPrijs": 220000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -4678,7 +4688,7 @@
    ],
    "prijs": 14000000,
    "variantPrijs": 1400000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -4716,7 +4726,7 @@
    ],
    "prijs": 23000000,
    "variantPrijs": 2300000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6246,7 +6256,7 @@
    ],
    "prijs": 20000,
    "variantPrijs": 5000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6284,7 +6294,7 @@
    ],
    "prijs": 34000,
    "variantPrijs": 5000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6324,7 +6334,7 @@
    ],
    "prijs": 170000,
    "variantPrijs": 17000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6364,7 +6374,7 @@
    ],
    "prijs": 1300000,
    "variantPrijs": 130000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6404,7 +6414,7 @@
    ],
    "prijs": 1700000,
    "variantPrijs": 170000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6442,7 +6452,7 @@
    ],
    "prijs": 18000000,
    "variantPrijs": 1800000,
-   "getekend": false,
+   "getekend": true,
    "klaar": false,
    "winkels": [],
    "verdienen": null
@@ -6712,9 +6722,11 @@
    ],
    "prijs": 1700000,
    "variantPrijs": 170000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "schapenstraat"
+   ],
    "verdienen": null,
    "tasPlek": "hand"
   },
@@ -6747,9 +6759,11 @@
    ],
    "prijs": 23000000,
    "variantPrijs": 2300000,
-   "getekend": false,
-   "klaar": false,
-   "winkels": [],
+   "getekend": true,
+   "klaar": true,
+   "winkels": [
+    "lindenstraat"
+   ],
    "verdienen": null,
    "tasPlek": "hand"
   },

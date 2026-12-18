@@ -30,7 +30,7 @@ const POORT = Number(process.env.OW_UITR_POORT || 3373);
 const ROOT = path.join(__dirname, '..', '..');
 // bestanden die (nog) in geen bundel zitten maar die deze pagina nodig heeft: achter `kern` plakken zolang dat zo is
 const BUNDELS = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'klik', 'bundels.json'), 'utf8')));
-const ERBIJ = ['gedeeld/persoon/catalogus.js', 'public/klik/src/persoon/houding.js'].filter(f => !BUNDELS.includes(`"${f}"`))
+const ERBIJ = ['gedeeld/persoon/catalogus.js'].filter(f => !BUNDELS.includes(`"${f}"`))
   .map(f => ({ f, tekst: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
 let browser, db, tdb, srv, URL;
 

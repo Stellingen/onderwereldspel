@@ -76,8 +76,13 @@ test('alleen wat getekend is en op een plek van de kast staat, ligt in winkel, k
     }
   }
   assert.deepEqual(C.STUKKEN, C.ALLE.filter((s) => s.klaar));
-  // een paar nieuwe stukken hebben nog geen snit en wachten op de tekenaars
-  for (const id of ['gilet', 'overjas', 'riem', 'aktetas', 'trilby']) assert.equal(C.ALLE_PER_ID[id].klaar, false, id);
+  // trilby en homburg: getekend (PC8, 18 dec), plek hoofd staat in PLEKKEN_KLAAR
+  for (const id of ['trilby', 'homburg']) assert.equal(C.ALLE_PER_ID[id].klaar, true, id);
+  // gilet en overjas: getekend (PC6, 18 dec); de overjas ligt pas in de winkel als de plek overjas in PLEKKEN_KLAAR staat
+  assert.equal(C.ALLE_PER_ID.gilet.klaar, true);
+  assert.equal(C.ALLE_PER_ID.overjas.klaar, C.PLEKKEN_KLAAR.includes('overjas'));
+  // riem: getekend (PC7), maar de plek riem staat nog niet in PLEKKEN_KLAAR; aktetas: getekend en in de winkel (PC7, 18 dec)
+  assert.equal(C.ALLE_PER_ID.riem.klaar, C.PLEKKEN_KLAAR.includes('riem'));
   assert.ok(C.STUKKEN.length >= 140, 'de winkel blijft gevuld: ' + C.STUKKEN.length);
 });
 

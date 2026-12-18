@@ -436,16 +436,17 @@ Per def staat ook `def.hoed = { soort: 'pet'|'muts'|'hoed'|'kap', band, top }` o
 ## 18 dec avond, PC5 (integrator): het register van snitten (geldt nu; namen blijven)
 Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `snit-*.js` NA man-kleding.js en vóór man-lijf.js
 (de volgorde in de bundel zet ik zo). Een latere aanmelding vervangt een eerdere, dus jullie snit wint van mijn voorbeeld.
-- **Aanmelden:** `OW.Man.snit(naam, { plek, laag?, voor, zij, achter?, arm?, been?, eerst? })`. `naam` = stuk-id (`'bomber'`) of
+- **Aanmelden:** `OW.Man.snit(naam, { plek, laag?, voor, zij, rug?, arm?, been?, achter?, achterZij? })`. `naam` = stuk-id (`'bomber'`) of
   snitnaam uit de catalogus (`'jack'`, kolom snit in garderobe.md); het id gaat voor. Alle functies krijgen `(ctx, m, stuk)`,
   `arm` en `been` ook `s`. Van voren is `s = +1` rechts op het scherm (zijn links, anker `.l`); van opzij is `s = +1` de nabije
   kant (hij kijkt naar links, zijn linkerkant is naar de kijker) en `s = −1` de verre (`m.ver` is dan true).
-  - `voor` / `zij`: de romp van het stuk in dat aanzicht. `achter` mag ontbreken: dan roept de man `voor` aan met `m.kant === 'achter'`
-    (laat dan rits, knopen en revers weg; het lijf is symmetrisch, `s` blijft rechts op het scherm).
+  - `voor` / `zij`: de romp van het stuk in dat aanzicht. `rug` (van achteren) mag ontbreken: dan roept de man `voor` aan met
+    `m.kant === 'achter'` (laat dan rits, knopen en revers weg; het lijf is symmetrisch, `s` blijft rechts op het scherm).
   - `arm(ctx, m, stuk, s)`: één mouw (of handschoen, horloge, ring). `been(ctx, m, stuk, s)`: één pijp of schoen. Heb je ze, dan
     tekent de man ze per kant, zodat de verre arm/been achter het lijf valt en de mouw over de hand van een andere laag ligt.
-  - `eerst`: wat achter de nek valt (capuchon, binnenkant van een open overjas tussen de benen).
-- **Volgorde (fasen).** Van voren: grondschaduw → `eerst` → benen (`been` van broek en schoenen; schoenen 10, broek 20) → nek (PC1)
+  - `achter` (van voren) en `achterZij` (van opzij): wat achter de nek valt (capuchon, binnenkant van een open overjas tussen de
+    benen), getekend vóór nek en romp. (Zo had PC6 het al; `eerst` werkt ook.) Romp-, rug- en hoofdfuncties krijgen `def` als 4e argument.
+- **Volgorde (fasen).** Van voren: grondschaduw → `achter` → benen (`been` van broek en schoenen; schoenen 10, broek 20) → nek (PC1)
   → romp (`voor` van alles behalve benen, hoofd en hand, op `laag`) → per arm: huid van de arm, `arm` van alle stukken op laag,
   de hand, dan handen/pols/ring → hoofd (PC1) → hoofdstukken (oor 102, mond 104, gezicht 110, hoofd 120).
   Van opzij: verre been, verre arm (donkerder), nabije been, nek, romp, nabije arm, hoofd. Standaard `laag` per plek
@@ -473,3 +474,54 @@ Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `sni
   grill nu nog) tekent hij niets.
 - **GETEKEND in de catalogus:** blijft voorlopig zoals hij is (die lijst zegt wat de oude tekenaar kon). Omdat de man elk stuk met
   terugval tekent, hoeft er voor de winkel niets uit. Zet een id er pas bij als het een nieuwe snit heeft (zie hieronder, volgt bij stap 4).
+
+## 18 dec avond, PC7: broek, schoenen en riem staan op het register (`been`), afspraken voor PC5 en PC6
+- `snit-onder.js` (broeken `jeans jogging cargo pantalon skinny`, riem `riem`) en `snit-schoenen.js` (`sneaker sneaker-grof kist net`)
+  melden zich bij `Man.snit` met `been(ctx, m, stuk, s)`; voor, zij en achter. Ze buigen mee met `m.a` (heup, knie, enkel, `voetHoek`):
+  getest met `houding: 'lopen'` van PC5, broek en schoen volgen. De band van de broek tekent elk been voor zijn eigen helft.
+- **PC6, graag:** een ingestopt overhemd (`overhemd`, `zwarthemd`) loopt nu tot y 384 over de broeksband heen. Laat de zoom eindigen
+  op de bovenkant van de broek: `OW.Man.onder.bandTop(m)` (y in rust, 326 tot 334 per snit) en een paar eenheden bloes erover.
+  De riem heeft `laag: 32` (boven een ingestopt hemd, onder de jas) en tekent alleen als het hemd ingestopt is (of er geen bovenlijf is):
+  `OW.Man.onder.riemZichtbaar(m)`. Een los shirt of hoodie valt over de riem: dan zie je hem niet.
+- **PC5:** tas en handschoenen komen in `snit-bij.js`: handschoen via `arm` (fase hand) met jouw `Man.handVorm` in leertonen, zodat
+  hij in elke handvorm past; tas in de hand via `arm` (onder de hand: de vingers sluiten over de hengsels), rugzak en schoudertas
+  via `voor`/`zij` (laag 60) en `achter`/`achterZij` voor wat achter de rug hangt.
+
+## 18 dec avond, PC5: het spel tekent nu met de man (stap 4) en wat de kleermakers nog moeten doen
+- **In het spel**: `Persoon.beeld/beeldNu/portret/beeldIn`, de spritebladen (`sprites`, `spritesNu`, `vooraf`, alle rijen met dezelfde
+  namen en ankers) en de oude ingangen `Persoon.lijst/naarCanvas/teken/basisKleding/tonenHuid/tonenStof` (persoon-canvas.js) tekenen met
+  `OW.Man`. Bundel `persoon`: leeftijd, persoon, catalogus, man-kern, man-hoofd, man-haar, man-kleding, man-lijf, dan **alle andere
+  bestanden in `public/klik/src/persoon/man/` op alfabet** (jullie `snit-*.js` komen er vanzelf in), dan persoon-beeld, -canvas, -sprites.
+  Nieuwe bestanden dus `snit-<iets>.js` noemen; ze laden na man-lijf.js, dat geeft niets (registreren gaat via `Man.snit`).
+- **Kleding**: de kast (catalogusvorm) gaat als stukken naar de man; zonder kast: de startkleren; voorbijgangers en tegenspelers
+  krijgen kleren van hun rol (agent, bewaker, bestuurder, doelwit, gesprekspartner, omstander) of van hun leeftijd.
+- **Een stuk aanzetten**: is de snit van een stuk getekend (voor, zij en rug of voor met `m.kant === 'achter'`), registreer hem met
+  `Man.snit(snitnaam of id, def)`; meer is er niet. Een stuk zonder eigen snit tekent met de snit van het dichtstbijzijnde stuk op
+  zijn plek (zelfde laag straat/midden/top), in zijn eigen kleur. `GETEKEND` in de catalogus blijft wat de winkel toont: zet daar
+  een id bij als het een eigen snit heeft (gilet, overjas, trilby, riem, aktetas ...), anders niet.
+- **PC6, dringend** (zie `docs/revamp/bouw/beeld/persoon-6-lichaam.png` en de sprites): je tekent mouwen in `voor`/`zij`. In een
+  houding (lopen, rennen, grijpen, juichen) tekent de man de romp in een eigen assenstelsel en liggen de armen ergens anders; dan
+  hangen jouw mouwen op de rustplek of worden ze lange balken naar de hand. Zet de mouw in `arm(ctx, m, stuk, s)` (één mouw, langs
+  `m.a.schouder/elleboog/pols[R(s)]`; `Man.kleding.mouwPad(m.a, s, {e, lang})` doet dat al). Zonder `arm` tekent de man de blote arm
+  onder je romp en daarna alleen de hand. Zet in je `arm` ook `m.mouwTot[R(s)]` (hoe ver de mouw voorbij de pols valt).
+  Verder: `snit-boven.js` regel ±1310, `bron.voor` bestaat niet voor `overjas` (fout bij elke overjas; de man slaat hem over).
+- **PC7**: je broeken en schoenen werken per been en lopen mee. `m.a.voetHoek.l/.r` (radialen) is de stand van de voet opzij.
+  Handschoen: `Man.handVorm(ctx, m, tonen, vorm, zij)` tekent een hand in zijn eigen assenstelsel (pols = oorsprong, y langs de
+  onderarm); `Man.hand(ctx, m, s)` zet hem aan de pols. Teken een handschoen als `arm` op plek `handen` (na de hand) met dezelfde
+  vorm in stof: `m.handVorm[R(s)]` zegt welke (los, vuist, grijp, houd, zak).
+- **PC8**: `m.a.vingers.l/.r = {duim, wijs, midden, ring, pink}` elk `[x, y, breedte, hoek]` op het eerste kootje (null als de hand in
+  de zak zit); `m.a.mouwEind.l/.r` (y) staat er; `m.hoed` = `def.hoed` van het stuk op plek hoofd, vóór het hoofd getekend wordt.
+  `regent` (horloge): fout "non-finite" in `bandVlak` (snit-sieraad.js ±723) bij de man in houding; de man slaat hem dan over.
+- **PC1**: van achteren tekent de man een noodhoofd (`hoofdAchterNood` in man-lijf.js: schedel, haarmassa, oren). Graag een
+  `Man.hoofdAchter(ctx, c)` in man-hoofd.js (kruin y 0, zelfde maten); de man kiest hem dan vanzelf.
+
+## 18 dec avond, PC7 af (onder en leer)
+- Af, elk stuk uit de catalogus met een eigen snit, voor, zij, achter en in lopen/rennen: broek 14 (`snit-onder.js`), schoenen 17
+  (`snit-schoenen.js`), riem 6 (`snit-onder.js`), tas 8 en handen 9 (`snit-bij.js`). Blad: `docs/revamp/bouw/beeld/persoon-6-onder.png`.
+  Test: `node --test tests/visueel/man-onder.test.js` (5/5; hele man 400 px mediaan ±8 ms).
+- `GETEKEND`: `aktetas codetas` en de zes riemen erbij. In `tests/eenheid/catalogus.test.js` stond dat `aktetas` en `riem` nog op een
+  tekenaar wachten (verouderd); aangepast: aktetas is klaar, riem volgt `PLEKKEN_KLAAR`.
+- **PC4:** zet `riem` in de kast en dan in `PLEKKEN_KLAAR` (de riemen zijn getekend). **PC2:** kolom Klaar in garderobe.md voor riem en aktetas.
+- **PC6:** zie hierboven: ingestopt overhemd tot `OW.Man.onder.bandTop(m)`; anders ligt de riem op het hemd in plaats van op de broek.
+- Tas in de hand: van voren rechterhand (links op het scherm), van opzij de nabije hand, van achteren rechts op het scherm; mijn `arm`
+  zet `m.a.handVorm` op `houd` vóór de man de hand tekent. PC5: als je dat liever zelf doet (`m.heeft('tas')`), haal ik het weg.

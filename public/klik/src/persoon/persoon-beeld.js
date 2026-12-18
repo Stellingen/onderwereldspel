@@ -23,9 +23,9 @@
 (function (wortel) {
   'use strict';
   const P = (wortel.OW || {}).Persoon;
-  if (!P || !P.naarCanvas) throw new Error('persoon-beeld: laad eerst persoon-lijst.js en persoon-canvas.js');
+  if (!P) throw new Error('persoon-beeld: laad eerst gedeeld/persoon/persoon.js');
 
-  const BEELD_VERSIE = 2;            // van dit bestand (de rasterregels); samen met TEKENAAR_VERSIE in elke sleutel
+  const BEELD_VERSIE = 3;            // van dit bestand (de rasterregels); samen met TEKENAAR_VERSIE in elke sleutel
   const MAX = 200, MAX_SCHIJF = 300, PER_TAAK = 4;
   const opslag = new Map();          // sleutel → {bitmap} of {belofte}
   const stats = { gemaakt: 0, uitOpslag: 0, uitSchijf: 0, naarSchijf: 0, weg: 0, msTekenen: 0, silhouet: 0 };
@@ -48,6 +48,121 @@
       o.maat || '', o.dpr || 1, aan ? JSON.stringify(aan) : ''].join('|');
   }
 
+  /* ---------------------------------------------------------------- de man (PC5, 18 december) ---- */
+  // Elk beeld komt uit OW.Man (public/klik/src/persoon/man/): één model, de leeftijd uit de rang (spec.leeftijd), het uiterlijk
+  // uit spec.man (PC4) en de kleren als stukken uit de catalogus. Voorbijgangers, tegenspelers en bewakers zijn mannen uit
+  // hetzelfde model, in andere kleren (per rol en per persoon vast gekozen).
+  const Man = () => (wortel.OW && wortel.OW.Man) || null;
+  const CAT = () => (wortel.OW && wortel.OW.Catalogus) || null;
+  const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+  // de rol van een persoon uit Persoon.willekeurig (zit niet in het model): onthouden op zijn sleutel
+  const ROL = new Map();
+  if (typeof P.willekeurig === 'function' && !P.willekeurig.__rol) {
+    const oud = P.willekeurig;
+    P.willekeurig = function (zaad, opties) {
+      const p = oud.apply(this, arguments);
+      try { if (opties && opties.rol && P.sleutel) { if (ROL.size > 500) ROL.clear(); ROL.set(P.sleutel(p), opties.rol); } } catch (e) { /* geen rol */ }
+      return p;
+    };
+    P.willekeurig.__rol = true;
+  }
+  function hash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // Kleding per rol (ids uit de catalogus); per persoon kiest de hash een stuk en een kleur.
+  const ROL_KLEDING = {
+    agent: { bovenlijf: ['zwarthemd'], jas: ['donsjas', 'windjack'], broek: ['cargo', 'werkbroek'], schoenen: ['kisten', 'werkschoen'], kleur: ['zwart', 'marine'] },
+    bewaker: { bovenlijf: ['zwarthemd', 'col'], jas: ['bomber', 'donsjas', null], broek: ['cargo', 'pantalon'], schoenen: ['kisten', 'werkschoen'], kleur: ['zwart', 'antraciet', 'marine'] },
+    bestuurder: { bovenlijf: ['tee', 'polo', 'katoenhemd'], jas: ['leer', 'windjack', null], broek: ['spijker', 'chino'], schoenen: ['sneakers', 'instappers'] },
+    doelwit: { bovenlijf: ['overhemd', 'polo', 'col'], jas: ['colbert', 'pakjas', 'leer'], broek: ['pantalon', 'pakbroek', 'chino'], schoenen: ['veterschoen', 'brogue', 'instappers'], pols: ['regent', 'chrono'] },
+    gesprekspartner: { bovenlijf: ['overhemd', 'col', 'tee'], jas: ['colbert', 'leer', 'bomber'], broek: ['pantalon', 'donkerjeans'], schoenen: ['veterschoen', 'laarzen', 'sneakers'] },
+    omstander: { bovenlijf: ['tee', 'hoodie', 'sweater', 'polo', 'longsleeve'], jas: ['bomber', 'windjack', 'spijkerjack', 'parka', null, null], broek: ['spijker', 'jogging', 'chino', 'cargo'], schoenen: ['sneakers', 'gympen', 'werkschoen'], hoofd: [null, null, null, 'pet', 'muts'] },
+  };
+  const LAAG_KLEDING = [
+    { bovenlijf: ['tee', 'hoodie', 'zhoodie', 'sweater'], jas: ['bomber', 'windjack', null], broek: ['spijker', 'jogging', 'cargo'], schoenen: ['sneakers', 'gympen', 'grof'] },
+    { bovenlijf: ['col', 'zwarthemd', 'polo'], jas: ['leer', 'parka', 'suede'], broek: ['donkerjeans', 'pantalon'], schoenen: ['laarzen', 'chelsea', 'brogue'], nek: ['dunketting', null] },
+    { bovenlijf: ['overhemd', 'kasjmiertrui'], jas: ['pakjas', 'colbert'], overjas: ['overjas', null], broek: ['pakbroek', 'pantalon'], schoenen: ['veterschoen', 'lakschoen'], pols: ['regent', null] },
+  ];
+  function gekozenKleding(spec) {
+    const rol = ROL.get(spec.persoon) || null;
+    const h = hash(spec.persoon || '');
+    const tabel = (rol && ROL_KLEDING[rol]) || LAAG_KLEDING[Math.min(2, Math.floor((spec.leeftijd || 0) * 0.75))];
+    const aan = {}, C = CAT();
+    let i = 0;
+    for (const plek of Object.keys(tabel)) {
+      if (plek === 'kleur') continue;
+      const lijst = tabel[plek], id = lijst[(h >>> (i * 3)) % lijst.length]; i++;
+      if (!id || !C || !C.ALLE_PER_ID[id]) continue;
+      const vs = C.ALLE_PER_ID[id].varianten || [];
+      const voorkeur = tabel.kleur ? vs.find((v) => tabel.kleur.includes(v.id)) : null;
+      const v = voorkeur || vs[(h >>> (i * 5 + 1)) % Math.max(1, vs.length)];
+      aan[plek] = { id, variant: v ? v.id : undefined };
+    }
+    return aan;
+  }
+  const isCatalogusAan = (aan) => isObj(aan) && CAT() && CAT().PLEKKEN.some((p) => Object.prototype.hasOwnProperty.call(aan, p));
+  // Stukken uit de catalogus, ook voor stukken die (nog) niet in de winkel liggen: de man tekent ze met terugval.
+  function stukkenUit(aan, spec, o) {
+    const C = CAT();
+    if (!C) return [];
+    const r = [];
+    for (const plek of C.PLEKKEN) {
+      let w = aan[plek];
+      if (!w) continue;
+      if (o && o.toon && o.toon[plek] === false) continue;
+      if (typeof w === 'string') w = { id: w };
+      const s = C.ALLE_PER_ID[w.id];
+      if (!s || s.plek !== plek) continue;
+      const v = (s.varianten || []).find((x) => x.id === w.variant) || (s.varianten || []).find((x) => x.id === w.kleur) || (s.varianten || [])[0];
+      const kl = v ? hexUit(v.c) : null;
+      const st = { plek, id: s.id, snit: s.snit, laag: s.laag, zeldzaamheid: s.zeldzaamheid, variant: v ? v.id : null, c: v ? { id: v.c, c: kl || hexUit(v.c) } : null };
+      if (v && v.c2) st.c2 = { id: v.c2, c: hexUit(v.c2) };
+      if (v && v.mat) st.mat = v.mat;
+      r.push(st);
+    }
+    return r;
+  }
+  function hexUit(naam) {
+    if (typeof naam === 'string' && naam[0] === '#') return naam;
+    const S = P.STOF && P.STOF[naam], M = P.METAAL && P.METAAL[naam];
+    return (S && (S.c || (typeof S === 'string' ? S : null))) || (typeof M === 'string' ? M : M && M.c) || '#3a3d42';
+  }
+  // De oude vorm van kleding ({boven, bovenKleur, onder, onderKleur, schoen, schoenKleur, jas, jasMat}) als stukken: voor de
+  // testkleding en voor pagina's die nog de oude vorm geven. Kleuren mogen een naam uit het palet of een hex zijn.
+  function oudNaarStukken(aan) {
+    const k = (x, std) => ({ id: typeof x === 'string' ? x : 'x', c: hexUit(x || std) });
+    const st = [
+      aan.boven === 'lang' ? { plek: 'bovenlijf', id: 'longsleeve', snit: 'longsleeve', c: k(aan.bovenKleur, 'zwart') } : { plek: 'bovenlijf', id: 'tee', snit: 'tee', c: k(aan.bovenKleur, 'zwart') },
+      aan.onder === 'pantalon' ? { plek: 'broek', id: 'pantalon', snit: 'pantalon', c: k(aan.onderKleur, 'antraciet') } : { plek: 'broek', id: 'spijker', snit: 'jeans', c: k(aan.onderKleur, 'marine') },
+      aan.schoen === 'net' ? { plek: 'schoenen', id: 'veterschoen', snit: 'net', c: k(aan.schoenKleur, 'zwart'), mat: 'leer' } : { plek: 'schoenen', id: 'sneakers', snit: 'sneaker', c: k(aan.schoenKleur, 'zwart') },
+    ];
+    if (aan.jas) st.push(aan.jasMat === 'leer' ? { plek: 'jas', id: 'leer', snit: 'leer', c: k(aan.jas), mat: 'leer' } : { plek: 'jas', id: 'bomber', snit: 'bomber', c: k(aan.jas) });
+    return st;
+  }
+  // Wat de man aan heeft. o.aan in de vorm van de catalogus wint; de oude vorm ({boven, onder, ...}, uit OW.schil.kleding)
+  // betekent: jouw eigen kast, dus de kast zelf; zonder iets: wat het personage al draagt (spec.stukken), anders gekozen kleren.
+  function stukkenVoor(spec, o) {
+    if (spec.situatie === 'bajes' || o.situatie === 'bajes') return [{ plek: 'bovenlijf', id: 'tee', snit: 'tee', c: { id: 'oranje', c: '#b8652a' } }, { plek: 'broek', id: 'jogging', snit: 'jogging', c: { id: 'oranje', c: '#b8652a' } }, { plek: 'schoenen', id: 'canvas', snit: 'sneaker', c: { id: 'wit', c: '#d8d4cb' } }];
+    if (isCatalogusAan(o.aan)) return stukkenUit(o.aan, spec, o);
+    if (isObj(o.aan) && o.aan.boven) {
+      // de oude vorm komt van OW.schil.kleding() (jouw kast, omgezet): neem dan de kast zelf; de testkleding letterlijk
+      const t = P.testkleding, test = t && t.aan === o.aan;
+      const K = wortel.OW && wortel.OW.kleding, st = !test && K && K.stand ? K.stand() : null;
+      if (st && K.zichtbaar) { const z = K.zichtbaar(st.aan, st.toon); if (Object.keys(z).length) return stukkenUit(z, spec, o); }
+      return oudNaarStukken(o.aan);
+    }
+    if (Array.isArray(spec.stukken) && spec.stukken.length) return spec.stukken;
+    const C = CAT();
+    const eigen = wortel.S && wortel.S.profiel && wortel.S.profiel.char && P.sleutel ? (() => { try { return P.sleutel(wortel.S.profiel.char) === spec.persoon; } catch (e) { return false; } })() : false;
+    // een rol (voorbijganger, bewaker): kleren van die rol; anders de startkleren, of vanaf veertig kleren van zijn laag
+    if (!ROL.get(spec.persoon) && C && C.START && (eigen || (spec.leeftijd || 0) < 2)) return stukkenUit(C.START, spec, o);
+    return stukkenUit(gekozenKleding(spec), spec, o);
+  }
+  // De spec voor OW.Man.teken: uiterlijk en leeftijd van PC4, de kleren als stukken.
+  function manSpec(spec, o) {
+    const m = spec.man || (P.man ? P.man(spec) : {}) || {};
+    const lt = spec.leeftijd != null ? spec.leeftijd : m.leeftijd != null ? m.leeftijd : 1;
+    return Object.assign({}, m, { leeftijd: Math.max(0, Math.min(4, lt | 0)), stukken: stukkenVoor(spec, o || {}) });
+  }
+
   /* ---------------------------------------------------------------- nu tekenen (de maker) ---- */
   function beeldNu(x, opties) {
     const o = Object.assign({ beeld: 'heel' }, opties || {});
@@ -55,10 +170,13 @@
     const aan = aanVan(spec, o);
     if (aan && !o.aan) o.aan = aan;
     const t0 = nu();
-    const l = P.lijst(spec, o), dpr = o.dpr || 1;
-    const h = l.maat, w = Math.round(h * l.vb[2] / l.vb[3]);
-    const doek = maakDoek(Math.round(w * dpr), Math.round(h * dpr));
-    P.naarCanvas(doek.getContext('2d'), l, { dpr, breedte: w, hoogte: h });
+    const M = Man();
+    if (!M || !M.teken) throw new Error('persoon-beeld: OW.Man ontbreekt (bundel persoon)');
+    const m = maatVan(o), dpr = m.dpr;
+    const doek = maakDoek(Math.max(1, Math.round(m.w * dpr)), Math.max(1, Math.round(m.h * dpr)));
+    const g = doek.getContext('2d');
+    g.scale(dpr, dpr);
+    M.teken(g, manSpec(spec, o), { beeld: m.beeld, kant: o.kant || 'voor', houding: o.houding || null, fase: o.fase || 0, hoogte: m.h, breedte: m.w, schaduw: o.schaduw });
     stats.msTekenen += nu() - t0;
     stats.gemaakt++;
     return doek;
@@ -298,6 +416,6 @@
   // Bij het opstarten, in rustige tijd: oude versies uit IndexedDB.
   if (typeof indexedDB !== 'undefined' && typeof window !== 'undefined') inRust(() => { if (!opgeschoond) schijf.opschonen(); });
 
-  Object.assign(P, { beeld, portret, beeldNu, beeldDirect, beeldIn, silhouet, beeldOpslag, schijf, _beeld: { naTaak, inRust, naarPng, BEELD_VERSIE } });
+  Object.assign(P, { manSpec, stukkenVoor, beeld, portret, beeldNu, beeldDirect, beeldIn, silhouet, beeldOpslag, schijf, _beeld: { naTaak, inRust, naarPng, BEELD_VERSIE } });
   if (!('testkleding' in P)) P.testkleding = null;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

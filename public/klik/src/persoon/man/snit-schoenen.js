@@ -14,7 +14,9 @@
   'use strict';
   const Man = wortel.OW.Man;
   const { mix, donker, tonen, glad, ellips, lijnPad, zachtVlak, zachtLijn, omtrek, lijn, vlak, vorm } = Man.k;
-  const O = Man.onder;
+  // Gereedschap uit snit-onder.js; de bundel laadt op alfabet, dus pas opvragen bij het tekenen.
+  const O = new Proxy({}, { get: (_, k) => (Man.onder || {})[k] });
+  const meld = (naam, def) => { if (typeof Man.snit === 'function') Man.snit(naam, def); else (Man.wachtrij = Man.wachtrij || []).push([naam, def]); };
 
   /* ================================================================ uitvoeringen ==== */
   // zh zool, hak (hoogte, 0 = plat), kraag (hoogte van de schacht boven de vloer), w (halve breedte van voren), neus (hoogte van de neus)
@@ -63,7 +65,7 @@
   function voorVoet(ctx, m, s, S, K, fijn) {
     const B = O.been(m, s, 'voor');
     const Z = O.kies(B.r, 'zool', s), y = 750;
-    const cx = Z[0] + 2.5 * s, w = S.w, zh = S.zh;
+    const cx = Z[0] + 3 * s, w = S.w * 1.15, zh = S.zh;
     ctx.save();
     if (!B.stil) { ctx.translate(B.A[0], B.A[1]); ctx.rotate(B.voet); ctx.translate(-B.A0[0], -B.A0[1]); }
     // de zool: van iets boven gezien, de voorrand bolt naar de kijker
@@ -72,24 +74,35 @@
     // de bovenkant: smal bij de enkel, breed bij de bal, de neus rond
     const kh = Math.min(S.kraag, 60), nw = S.punt ? 0.78 : S.fam === 'net' ? 0.86 : 1;
     const enkel = w * (S.fam === 'kist' ? 0.78 : 0.6);
+    // lage schoen: een donkere sok tot onder de broek (bij een joggingboord zie je de enkel)
+    if (kh < 40) {
+      const sok = glad([[cx - w * 0.5, 680, 1], [cx + w * 0.5, 680, 1], [cx + w * 0.52, y - kh + 4], [cx - w * 0.52, y - kh + 4]], false, 1);
+      vorm(ctx, sok, tonen('#1d1d20'), { kern: s > 0 ? 0.6 : 0.8, rand: 0.8, lijn: 0.7, binnen: (g, t) => { if (fijn > 1.4) for (let xx = -w * 0.45; xx < w * 0.5; xx += 2) lijn(g, lijnPad([[cx + xx, 682], [cx + xx, y - kh + 2]]), t.d, 0.4, 0.4); } });
+    }
+    // de schacht (of de kraag) gaat vloeiend over in de wreef, die naar de neus toe breder wordt en bolt
+    const yw = y - zh - S.neus * 1.5, ym = Math.min(yw - 4, y - kh * 0.5);
     const boven = glad([
-      [cx - enkel, y - kh, 1], [cx + enkel, y - kh, 1], [cx + enkel + 1, y - kh * 0.55], [cx + w * nw, y - zh - S.neus * 0.7],
-      [cx + w * nw - 0.6, y - zh + 0.6, 1], [cx - w * nw + 0.6, y - zh + 0.6, 1], [cx - w * nw, y - zh - S.neus * 0.7], [cx - enkel - 1, y - kh * 0.55],
-    ], false, 1);
+      [cx - enkel, y - kh, 1]].concat(kh < 40 ? [[cx, y - kh + 3.5]] : [], [[cx + enkel, y - kh, 1], [cx + enkel + 0.6, ym]], [ [cx + w * nw * 0.9, yw], [cx + w * nw, y - zh - S.neus * 0.55],
+      [cx + w * nw - 0.8, y - zh + 0.8], [cx, y - zh + 2.4], [cx - w * nw + 0.8, y - zh + 0.8], [cx - w * nw, y - zh - S.neus * 0.55], [cx - w * nw * 0.9, yw], [cx - enkel - 0.6, ym],
+    ]), false, 1);
     vorm(ctx, boven, K.t, { kern: s > 0 ? 0.6 : 0.78, rand: 1.3, lijn: 0.9, onder: 0.25, binnen: (g, t) => {
       // de neus vangt licht van boven; leer glanst in één punt, lak sterk, suède nauwelijks
       const ga = K.glans >= 2 ? 0.95 : K.glans >= 1 ? 0.65 : K.glans > 0.3 ? 0.35 : 0.18;
-      zachtVlak(g, ellips(cx - 2.5 * s, y - zh - S.neus * 0.55, w * 0.45, S.neus * 0.32), mix(t.l, '#ffffff', K.glans >= 1 ? 0.4 : 0.1), ga, K.glans >= 1 ? 1.4 : 3);
-      if (K.glans >= 2 && fijn > 1) zachtVlak(g, ellips(cx - 4 * s, y - zh - S.neus * 0.62, 2.2, 1.1), '#ffffff', 0.9, 0.5);
+      // glans als een smalle sikkel op de bolling van de neus, aan de lichte kant
+      zachtVlak(g, ellips(cx - w * 0.3, y - zh - S.neus * 0.62, w * 0.26, S.neus * 0.16, -0.15), mix(t.l, '#ffffff', K.glans >= 1 ? 0.45 : 0.1), ga, K.glans >= 1 ? 1.2 : 3);
+      zachtVlak(g, ellips(cx - w * 0.2, y - zh - S.neus * 0.2, w * 0.7, S.neus * 0.3), t.d, 0.25, 2);
+      if (K.glans >= 2 && fijn > 1) zachtVlak(g, ellips(cx - w * 0.32, y - zh - S.neus * 0.72, 2, 0.8, -0.3), '#ffffff', 0.95, 0.4);
       // de wreef: tong en veters, of de bit, of het elastiek
       const wy = y - zh - S.neus, wt = y - Math.min(kh, 34);
       if (S.veters) {
         const tong = glad([[cx - w * 0.3, wt - 1], [cx + w * 0.3, wt - 1], [cx + w * 0.26, wy], [cx - w * 0.26, wy]], false, 1);
         zachtVlak(g, tong, t.d, 0.45, 1.2);
-        const n = Math.min(S.veters, 5);
-        for (let i = 0; i < n; i++) {
-          const yy = wt + 2 + (wy - wt - 3) * i / Math.max(1, n - 1), bw = w * (0.24 + i * 0.015);
-          lijn(g, lijnPad([[cx - bw, yy], [cx + bw, yy + 0.8]]), K.veter, S.fam === 'net' ? 0.7 : 1.1, 0.9);
+        // veters kruisen over de tong, dun, in de kleur van de veter
+        const n = Math.min(S.veters, 5), vw = S.fam === 'net' ? 0.5 : 0.75;
+        for (let i = 0; i < n - 1; i++) {
+          const y0 = wt + 2 + (wy - wt - 3) * i / Math.max(1, n - 1), y1 = wt + 2 + (wy - wt - 3) * (i + 1) / Math.max(1, n - 1), bw = w * (0.22 + i * 0.02);
+          lijn(g, lijnPad([[cx - bw, y0], [cx + bw, y1]]), K.veter, vw, 0.85);
+          lijn(g, lijnPad([[cx + bw, y0], [cx - bw, y1]]), K.veter, vw, 0.6);
         }
       }
       if (S.bit) { vlak(g, glad([[cx - w * 0.4, wy - 1], [cx + w * 0.4, wy - 1], [cx + w * 0.4, wy + 1.4], [cx - w * 0.4, wy + 1.4]], false, 1), '#c9b98a', 0.95); vlak(g, ellips(cx - 1, wy - 0.4, 1.2, 0.6), '#ffffff', 0.7); }
@@ -125,6 +138,11 @@
     if (!B.stil) { ctx.translate(B.A[0], B.A[1]); ctx.rotate(B.voet); ctx.translate(-B.A0[0], -B.A0[1]); }
     const t = ver ? tonen(donker(K.b, 0.35), K.glans ? { glans: K.glans * 0.6 } : undefined) : K.t;
     const zt = ver ? tonen(donker(K.zool.b, 0.35)) : K.zool;
+    // lage schoen: de sok tot onder de broek
+    if (kh < 40) {
+      const sok = glad([[-9, 680, 1], [17, 680, 1], [17.5, y - kh + 4], [-9.5, y - kh + 6]], false, 1);
+      vorm(ctx, sok, tonen(ver ? '#121214' : '#1d1d20'), { kern: 0.7, rand: ver ? 0 : 0.8, lijn: 0.7 });
+    }
     // de bovenkant
     let pts;
     if (S.fam === 'kist' || kh > 40) {
@@ -231,7 +249,8 @@
     };
   }
   const niets = () => {};
-  for (const snit of ['sneaker', 'sneaker-grof', 'kist', 'net']) O.meld(snit, { plek: 'schoenen', been: schoenBeen(snit), voor: niets, zij: niets, achter: niets });
-  Object.assign(O, { schoenVoor, schoenZij, schoenBeen, SCHOEN: SOORT, SCHOENSNIT: ['sneaker', 'sneaker-grof', 'kist', 'net'] });
+  for (const snit of ['sneaker', 'sneaker-grof', 'kist', 'net']) meld(snit, { plek: 'schoenen', been: schoenBeen(snit), voor: niets, zij: niets, achter: niets });
+  Man.onder = Man.onder || {};
+  Object.assign(Man.onder, { schoenVoor, schoenZij, schoenBeen, SCHOEN: SOORT, SCHOENSNIT: ['sneaker', 'sneaker-grof', 'kist', 'net'] });
   void omtrek;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

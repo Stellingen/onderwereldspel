@@ -155,7 +155,7 @@
      liggen in de winkel en de kast. Tekenaar: is je snit af (voor, zij, achter, elke kleurvariant), zet het id hier en draai
      `node gedeeld/persoon/catalogus.js`. Een stuk dat hier niet staat, blijft onzichtbaar; het spel werkt dan gewoon door. */
   const GETEKEND = new Set(`
-    pet muts kadecap flatcap zbeanie snapback bucket kasjmiermuts skimask leerpet vilthoed lupohoed
+    pet muts kadecap flatcap zbeanie snapback bucket kasjmiermuts skimask leerpet vilthoed lupohoed trilby homburg
     mondkap leesbril hoornbril zonnebril sportbril nekwarmer piloot clubbril goudbril titaanbril
     zilvergrill grill steengrill diagrill
     oorring knopje goudknop knopjes zwareknop
@@ -163,10 +163,12 @@
     tee hemd sweater hoodie zhoodie polo tracktop katoenhemd col zijde velours zwarthemd breipolo overhemd kasjmiertrui designer
     windjack spijkerjack bomber donsjas bodywarmer leer kadedons colbert parka suede tweed pakjas clubjas krijtjas smoking kroko
     trench regenjas kasjmier
+    longsleeve gilet zijdegilet caban langleer overjas bontkraag
     breihand bokswraps wegwerp werkhand lederhand knokkelhand rijhand goudhand meesterhand
     digitaal kralen armband duik smart schakelarm veldhorloge zilverarm chrono steenhorloge bangle regent goudsteen icedw openwerk
     trouw duim zegel matring pink gzegel onyx drieringen famring zwartdiamant peetvader
-    heuptas rugzak sporttas leerheup slingtas weekendtas
+    heuptas rugzak sporttas leerheup slingtas weekendtas aktetas codetas
+    riem canvasriem gespriem goudgesp kalfsriem slangriem
     spijker jogging werkbroek trackbroek chino cargo velbroek donkerjeans pantalon leerbroek pakbroek witlinnen krijtbroek smokingbroek
     canvas gympen sneakers werkschoen grof kisten instappers laarzen kwiek chelsea zstealth brogue veterschoen asfalt lakschoen slang lupoloafer
   `.trim().split(/\s+/));

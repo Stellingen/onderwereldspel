@@ -96,10 +96,10 @@
   // Eén fel lichtpunt: een kern en een zachte gloed; op groot formaat een klein kruisje. r in eenheden, minstens px schermpixels.
   function glinster(ctx, m, x, y, r, T, sterk) {
     const f = Math.max(0.05, m.fijn || 1), rr = Math.max(r, 0.9 / f), a = sterk == null ? 1 : sterk;
-    zachtVlak(ctx, ellips(x, y, rr * 2.2, rr * 2.2), T.g || '#ffffff', 0.35 * a, rr * 1.6);
+    zachtVlak(ctx, ellips(x, y, rr * 1.8, rr * 1.8), T.g || '#ffffff', 0.3 * a, rr * 1.3);
     vlak(ctx, ellips(x, y, rr * 0.7, rr * 0.7), '#ffffff', 0.95 * a);
     if (f * r > 2.2) {
-      const l = rr * 3;
+      const l = Math.min(rr * 3, 6 / f + rr);
       ctx.save(); ctx.globalAlpha *= 0.7 * a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.12, 0.6 / f); ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(x - l, y); ctx.lineTo(x + l, y); ctx.moveTo(x, y - l); ctx.lineTo(x, y + l); ctx.stroke(); ctx.restore();
     }
@@ -175,7 +175,7 @@
     const L = m.L || {}, buik = L.buik || 0;
     const voor = (y) => -24 - (y - 120) * 0.36 - buik * 2;       // voorkant van borst en kraag op hoogte y
     const yb = o.diep;
-    return [[18, o.top - 6], [8, o.top + 1], [-4, o.top + 8], [-14, o.top + 15], [voor(yb - 14) - 1, yb - 10], [voor(yb) - 1.5, yb]];
+    return [[6, o.top - 1], [-4, o.top + 6], [-14, o.top + 13], [voor(yb - 14) - 1, yb - 10], [voor(yb) - 1.5, yb]];
   }
   // Schaduw van de ketting op wat eronder ligt: iets naar rechtsonder.
   function kettingSchaduw(ctx, m, pts, w) {
@@ -331,11 +331,13 @@
   function kettingZij(ctx, m, stuk, def) {
     const k = KETTING[def.id], T = metaalVan(stuk, 'zilver'), h = halsVan(m), a = A(m);
     const top = h.top, diep = Math.max(h.top + k.diep, h.rand ? h.rand + 6 : 0);
-    const pts = lijnPunten(boogZij(m, a, { top, diep }));
+    // onder een jas zie je alleen het stuk aan de keel, boven de kraag; zonder jas hangt hij voor de borst
+    const jas = m.heeft && (m.heeft('jas') || m.heeft('overjas'));
+    const pts = lijnPunten(jas ? [[-2, top - 4], [-10, top], [-17, top + 5], [-21, top + 11]] : boogZij(m, a, { top, diep }));
     schakels(ctx, m, pts, k.steen ? METAAL.zilver : T, k.soort, k.w);
     const g = pts[Math.round(pts.length * 0.55)];
     glinster(ctx, m, g[0], g[1], Math.max(0.45, k.w * 0.32), T);
-    if (k.hanger) {
+    if (k.hanger && !jas) {
       // de hanger valt van de borst af en draait half naar ons toe
       const q = pts[pts.length - 1];
       ctx.save(); ctx.translate(q[0], q[1]); ctx.scale(0.55, 1); ctx.translate(-q[0], -q[1]);
@@ -355,6 +357,16 @@
     }
     uit.push(pts[pts.length - 1].slice(0, 2));
     return uit;
+  }
+  // Van opzij valt de romp van een jas over de hals; de ketting ligt er in profiel bovenop. Daarom tekent hij van opzij in de fase
+  // van de nabije arm (na de romp), in het assenstelsel van de romp. Van voren tekent hij gewoon op zijn laag (tussen trui en jas).
+  function kettingArm(ctx, m, stuk, def, s) {
+    if (m.kant !== 'zij' || s < 0) return;
+    const a = m.a, R = a.romp;
+    ctx.save();
+    if (R) { ctx.translate(0, R.dy || 0); if (R.hoek) { ctx.translate(R.om[0], R.om[1]); ctx.rotate(R.hoek); ctx.translate(-R.om[0], -R.om[1]); } }
+    const was = m.a; if (a.rust) m.a = a.rust;
+    try { kettingZij(ctx, m, stuk, def); } finally { m.a = was; ctx.restore(); }
   }
   function kettingGroot(ctx, m, stuk, def) {
     const k = KETTING[def.id], T = metaalVan(stuk, 'zilver');
@@ -484,7 +496,7 @@
     if (o.soort === 'ring') {
       // ringetje door de lel: de boog onder en naast de lel; het stuk door de lel valt weg achter de huid
       const r = o.r, cx = x + 0.4 * s, cy = y + r * 0.9;
-      const p = new Path2D(); p.arc(cx, cy, r, -Math.PI * 0.35, Math.PI * 1.35); p.bb = [cx - r, cy - r, cx + r, cy + r];
+      const p = new Path2D(); p.arc(cx, cy, r, -Math.PI * 0.42, Math.PI * 1.42); p.bb = [cx - r, cy - r, cx + r, cy + r];
       lijn(ctx, K.verschoven(p, 0.3, 0.5), '#000000', minW(m, 0.9, 0.9), 0.3);
       lijn(ctx, p, T.d, minW(m, 0.95, 1), 1);
       lijn(ctx, p, T.b, minW(m, 0.55, 0.6), 1);
@@ -534,7 +546,7 @@
   };
   function tanden(ctx, m, T, g, x0, x1, yb, ym, yo, d) {
     // yb bovenkant (onder de bovenlip), ym de bijtlijn, yo onderkant (boven de onderlip); d.boven/d.onder met metaal of tand
-    const n = 6, tb = (x1 - x0) / n, f = m.fijn || 1;
+    const n = 8, tb = (x1 - x0) / n, f = m.fijn || 1;
     const TAND = { l: '#efe7d6', b: '#d4c8b0', s: '#9a8d74', d: '#5a5040', g: '#ffffff' };
     for (const rij of ['boven', 'onder']) {
       const met = g[rij], Tm = met ? T : TAND;
@@ -566,12 +578,13 @@
     ctx.save(); if (kop) ctx.clip(kop);
     // de onderlip zakt: eerst de oude onderlip met huid toedekken, dan de nieuwe iets lager
     const hoekL = [-w, y + 0.2], hoekR = [w, y + 0.5];
-    const opening = glad([hoekL.concat(1), [-8.5, y - 1.1], [-3, y - 0.9], [3, y - 0.6], [8, y - 0.4], hoekR.concat(1), [8, y + 2.3], [2, y + 2.7], [-4, y + 2.7], [-9, y + 2.2]], false, 1);
+    // bovenlip vrijwel recht (geen lach), aan zijn rechterkant (links op het scherm) een fractie opgetrokken
+    const opening = glad([hoekL.concat(1), [-9.5, y - 0.9], [-4, y - 1], [3, y - 0.5], [9, y - 0.2], hoekR.concat(1), [9, y + 1.9], [3, y + 2.4], [-4, y + 2.4], [-9.5, y + 1.8]], false, 1);
     const onderlip = glad([[-w + 1.2, y + 1.2, 1], [-7, y + 2.6], [0, y + 3.1], [7, y + 2.8], [w - 1.2, y + 1.4, 1], [6, y + 5.2 - (O.hang || 0) * 0.4], [0, y + 5.6 - (O.hang || 0) * 0.4], [-6, y + 5.1]], false, 1);
     zachtVlak(ctx, ellips(0, y + 3.4, w - 1, 2.6), H.b, 0.55, 1.2);
     vlak(ctx, opening, '#1b0d0b');
     ctx.save(); ctx.clip(opening);
-    tanden(ctx, m, T, g, -7.6, 7.6, y - 1.4, y + 0.9, y + 2.9, g);
+    tanden(ctx, m, T, g, -9.8, 9.8, y - 1.3, y + 0.85, y + 2.7, g);
     // schaduw van de bovenlip op de tanden en het donker in de mondhoeken
     zachtVlak(ctx, glad([[-w, y - 3], [w, y - 3], [w, y - 0.4], [0, y - 0.2], [-w, y - 0.6]], false, 1), '#120806', 0.55, 0.6);
     for (const s of [-1, 1]) zachtVlak(ctx, ellips(s * (w - 2), y + 0.8, 3, 2.4), '#0c0504', 0.85, 0.8);
@@ -580,8 +593,8 @@
     vlak(ctx, onderlip, mix(H.lip || H.b, H.b, 0.3), 0.92);
     zachtVlak(ctx, ellips(-2.4, y + 4, 3.4, 0.8), H.l, 0.32, 0.8);
     zachtVlak(ctx, ellips(0, y + 6.4, 7, 1.2), H.d, 0.35, 0.9);
-    lijn(ctx, lijnPad([[-w, y + 0.2], [-8.5, y - 1.1], [-3, y - 0.9], [3, y - 0.6], [8, y - 0.4], [w, y + 0.5]]), mix(H.d, '#140806', 0.4), 0.55, 0.9);
-    lijn(ctx, lijnPad([[-9, y + 2.2], [-4, y + 2.7], [2, y + 2.7], [8, y + 2.3]]), mix(H.d, '#140806', 0.3), 0.4, 0.7);
+    lijn(ctx, lijnPad([[-w, y + 0.2], [-9.5, y - 0.9], [-4, y - 1], [3, y - 0.5], [9, y - 0.2], [w, y + 0.5]]), mix(H.d, '#140806', 0.4), 0.55, 0.9);
+    lijn(ctx, lijnPad([[-9.5, y + 1.8], [-4, y + 2.4], [3, y + 2.4], [9, y + 1.9]]), mix(H.d, '#140806', 0.3), 0.4, 0.7);
     ctx.restore();
     // het lichtpunt: altijd zichtbaar, ook op 48 px
     glinster(ctx, m, -3.6, y - 0.2, 0.55, T);
@@ -717,8 +730,8 @@
     }
   }
   // Het bandje dat om de pols loopt (van voren: dwars over de pols, een band met een lichte bovenrand)
-  function bandVlak(ctx, m, h, T, stuk, p, bb, richting) {
-    if (h.band === 'pave') { pave(ctx, m, p, bb, 0.7, 41); omtrek(ctx, p, T.d, 0.6, 0.8); return; }
+  function bandVlak(ctx, m, h, T, stuk, p, bb, richting, steenR) {
+    if (h.band === 'pave') { pave(ctx, m, p, bb, steenR || 0.7, 41); omtrek(ctx, p, T.d, 0.6, 0.8); return; }
     if (h.band === 'schakel') {
       metaalVorm(ctx, p, T, { hoek: richting || 0.3, binnen: (g) => {
         if ((m.fijn || 1) > 1.5) {
@@ -770,10 +783,10 @@
     if (!welkeHand(m, s, 'horloge') || handVormVan(m, s) === 'zak') return;
     const h = HORLOGE[def.id], T = horlogeT(stuk, h);
     h._variant = stuk.variant;
-    const R = h.r * 0.95, rx = h.kast === 'rechthoek' ? R * 0.8 : R * 0.92, ry = h.kast === 'rechthoek' ? R * 0.95 : R * 0.8;
+    const R = h.r * 0.95, rx = h.kast === 'rechthoek' ? R * 0.78 : R * 0.86, ry = h.kast === 'rechthoek' ? R * 0.92 : R * 0.82;
     const hb = h.dun ? 4.4 : 6;
     opPols(ctx, m, s, (tot) => {
-      const y = Math.max(-1.5, tot + ry * 0.5 - 1.5), cx = 0.6;
+      const y = Math.max(-1, tot + ry * 0.55), cx = 0.6;
       if (m.kant === 'achter') {                                      // alleen het bandje om de pols
         const band = new Path2D(); band.rect(-10, y - hb / 2, 20, hb); band.bb = [-10, y - hb / 2, 10, y + hb / 2];
         bandVlak(ctx, m, h, T, stuk, band, band.bb, 0.3);
@@ -808,7 +821,7 @@
     for (const s of [-1, 1]) {
       const p = glad([[-bb, s * (ry - 2)], [bb, s * (ry - 2)], [bb * 0.86, s * 50, 1], [-bb * 0.86, s * 50, 1]], false, 1);
       zachtVlak(ctx, K.verschoven(p, 2, 3), '#000000', 0.4, 3);
-      bandVlak(ctx, m, h, T, stuk, p, [-bb, Math.min(s * ry, s * 50), bb, Math.max(s * ry, s * 50)], 0.9);
+      bandVlak(ctx, m, h, T, stuk, p, [-bb, Math.min(s * ry, s * 50), bb, Math.max(s * ry, s * 50)], 0.9, 2.2);
       if (h.band === 'schakel' || h.band === 'pave') for (let y = ry + 4; y < 50; y += 6.4) lijn(ctx, lijnPad([[-bb * 0.95, s * y], [bb * 0.95, s * y]]), T.d, 0.5, 0.7);
       if (h.band === 'leer' || h.band === 'rubber' || h.band === 'stof') lijn(ctx, lijnPad([[-bb * 0.8, s * (ry + 4)], [bb * 0.8, s * (ry + 4)]]), '#000000', 0.4, 0.3);
     }
@@ -909,7 +922,13 @@
   // vingers.l/.r van PC5 gaan voor als ze er zijn.
   function vingerIn(m, s, naam) {
     const a = m.a, k = s > 0 ? 'l' : 'r';
-    if (a.vingers && a.vingers[k] && a.vingers[k][naam]) { const v = a.vingers[k][naam]; return { x: v[0], y: v[1], w: v[2] || 2.8 }; }
+    if (a.vingers && a.vingers[k] && a.vingers[k][naam]) {
+      // PC5 geeft wereldcoördinaten: terug naar het stelsel van de hand
+      const v = a.vingers[k][naam], W = a.pols[k], E = a.elleboog[k];
+      const d = Math.hypot(W[0] - E[0], W[1] - E[1]) || 1, u = [(W[0] - E[0]) / d, (W[1] - E[1]) / d];
+      const sx = m.kant === 'zij' ? 1 : s, px = [u[1] * sx, -u[0] * sx], q = [v[0] - W[0], v[1] - W[1]];
+      return { x: q[0] * px[0] + q[1] * px[1], y: q[0] * u[0] + q[1] * u[1], w: (v[2] || 2.6) + 0.2 };
+    }
     const hv = handVormVan(m, s), vuist = hv === 'vuist' || hv === 'houd', grijp = hv === 'grijp';
     const lang = grijp ? 21 : vuist ? 22 : 25, y0 = lang + (vuist ? 2 : 3);
     const tab = { pink: [7.5, y0 + 0.6, 2.6], ring: [2.6, y0 + 2.2, 2.8], midden: [-2.4, y0 + 2.2, 2.8], wijs: [-7.2, y0 + 2.2, 2.4],
@@ -999,7 +1018,7 @@
   }
 
   /* ================================================================ aanmelden ==== */
-  for (const id of Object.keys(KETTING)) meld(id, { plek: 'nek', voor: kettingVoor, zij: kettingZij, groot: kettingGroot, kader: [-70, 60, 140, 140] });
+  for (const id of Object.keys(KETTING)) meld(id, { plek: 'nek', voor: kettingVoor, zij: () => {}, arm: kettingArm, groot: kettingGroot, kader: [-70, 60, 140, 140] });
   for (const id of ['das', 'streepdas', 'zijdedas']) meld(id, { plek: 'nek', laag: 34, voor: dasVoor, zij: dasZij, kader: [-60, 90, 120, 160] });
   meld('vlinder', { plek: 'nek', laag: 34, voor: vlinderVoor, zij: vlinderZij, kader: [-40, 80, 80, 60] });
   for (const id of ['bandana', 'gebreid', 'sjaal']) meld(id, { plek: 'nek', laag: 55, voor: sjaalVoor, zij: sjaalZij, kader: [-70, 80, 140, 140] });
@@ -1009,7 +1028,7 @@
   for (const id of Object.keys(BAND)) meld(id, { plek: 'pols', laag: 85, arm: bandArm, groot: bandGroot }, BAND);
   for (const id of Object.keys(RING)) meld(id, { plek: 'ring', arm: ringArm, groot: ringGroot }, RING);
   // de snitnamen uit de catalogus (voor een stuk dat hier geen eigen id heeft; ook in plaats van de voorbeelden van PC5)
-  meld('ketting', { std: 'dunketting', plek: 'nek', voor: kettingVoor, zij: kettingZij, groot: kettingGroot, kader: [-70, 60, 140, 140] }, KETTING);
+  meld('ketting', { std: 'dunketting', plek: 'nek', voor: kettingVoor, zij: () => {}, arm: kettingArm, groot: kettingGroot, kader: [-70, 60, 140, 140] }, KETTING);
   meld('horloge', { std: 'regent', plek: 'pols', arm: horlogeArm, groot: horlogeGroot }, HORLOGE);
   meld('band', { std: 'armband', plek: 'pols', arm: bandArm, groot: bandGroot }, BAND);
   meld('ring', { std: 'trouw', plek: 'ring', arm: ringArm, groot: ringGroot }, RING);
@@ -1046,7 +1065,7 @@
     return c;
   }
 
-  Man.sieraad = { DEFS, METAAL, metaalVan, metaalVorm, glinster, steen, pave, schakels, langs, meld, stofKleur, A, oudVan, minW,
+  Man.sieraad = { _dbg: { ringOp, vingerIn, handAssen, welkeHand, handVormVan }, DEFS, METAAL, metaalVan, metaalVorm, glinster, steen, pave, schakels, langs, meld, stofKleur, A, oudVan, minW,
     KETTING, HORLOGE, BAND, RING, OOR, GRILL };
   Man.stukBeeld = stukBeeld;
   Man.stukDoek = stukDoek;

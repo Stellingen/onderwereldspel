@@ -43,22 +43,23 @@ const RELIGIEUS = /hoofddoek|tulband|keppel|kruisje/;
 function nepCanvas() {
   const leeg = () => {};
   const grad = { addColorStop: leeg };
-  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (/Gradient$/.test(k) ? () => grad : leeg)), set: (t, k, v) => { t[k] = v; return true; } });
-  global.Path2D = function Path2D() {};
+  const m = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'getTransform' ? () => m : (/Gradient$/.test(k) ? () => grad : leeg)), set: (t, k, v) => { t[k] = v; return true; } });
+  global.Path2D = class Path2D { moveTo() {} lineTo() {} bezierCurveTo() {} quadraticCurveTo() {} closePath() {} addPath() {} ellipse() {} rect() {} arc() {} };
+  global.DOMMatrix = function DOMMatrix() {};
   global.OffscreenCanvas = function (w, h) { return { width: w, height: h, getContext: () => ctx }; };
 }
 let PN = null;
+// de bundel persoon in Node: model, catalogus, de man (met de snitten van de kleermakers), beeld, canvas en sprites
 function persoonNode() {
   if (PN) return PN;
   nepCanvas();
-  const L = require(path.join(ROOT, 'public/klik/src/persoon/persoon-lijst.js'));
-  const P = Object.assign({}, PERSOON, L);
-  P.houding = require(path.join(ROOT, 'public/klik/src/persoon/houding.js'));
-  global.OW = { Persoon: P };
-  for (const f of ['persoon-canvas.js', 'persoon-beeld.js', 'persoon-sprites.js']) {
-    vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'public/klik/src/persoon', f), 'utf8'), { filename: f });
+  global.OW = { Persoon: PERSOON, Catalogus: require(path.join(ROOT, 'gedeeld/persoon/catalogus.js')), PersoonLeeftijd: require(path.join(ROOT, 'gedeeld/persoon/leeftijd.js')) };
+  const { leesLijst } = require(path.join(ROOT, 'server/lib/bundel.js'));
+  for (const f of leesLijst(ROOT, path.join(ROOT, 'public/klik/bundels.json')).persoon.js.filter((x) => x.startsWith('public/'))) {
+    vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
   }
-  return (PN = P);
+  return (PN = global.OW.Persoon);
 }
 
 // def.persoon van elk tekenbestand, met een nep-MG (geen DOM); de logica uit gedeeld/mg is echt (carjack en bajeswerk
@@ -136,7 +137,7 @@ test('Node: alle sprite-rijen bouwen, met beeldnamen, ankers en borstbeelden per
       assert.ok(b.x + b.w <= 2048, `${n}:${i} buiten het blad`);
     }
   }
-  for (const s of P.STEMMINGEN) assert.ok(r.beelden['borst:' + s], 'borstbeeld ' + s);
+  for (const s of P.spriteRij('borst').b.map((x) => x.stemming)) assert.ok(r.beelden['borst:' + s], 'borstbeeld ' + s);
   assert.equal(P.spriteRij('sluipen').b.length, 4);
   assert.equal(P.spriteRij('vallen').b.length, 4);
   assert.equal(P.spriteRij('sluipen-achter').kant, 'achter');
@@ -145,10 +146,8 @@ test('Node: alle sprite-rijen bouwen, met beeldnamen, ankers en borstbeelden per
   const s = P.spritesNu(P.VOORBEELDEN[3], { H: 192 });
   assert.deepEqual(Object.keys(s.beelden), ['staan:0', 'zij:0'].concat([0, 1, 2, 3, 4, 5, 6, 7].map((i) => 'lopen:' + i)));
   assert.deepEqual([P.spriteMaat(390, 1, 3), P.spriteMaat(900, 1, 1), P.spriteMaat(50, 1, 1)], [384, 384, 96]);
-  // nieuwe houdingen komen erbij, de bestaande blijven ongemoeid
-  for (const n of ['lopen', 'rennen']) assert.ok(!/^sp-/.test(n) && P.houding.CYCLI[n]);
-  for (const n of ['sp-sluipen', 'sp-bukken', 'sp-vallen']) assert.ok(P.houding.CYCLI[n], n);
-  for (const n of ['sp-juichen', 'sp-balen']) assert.ok(P.houding.HOUDINGEN[n], n);
+  // de houdingen van de rijen bestaan in de man (man-lijf.js), met dezelfde namen
+  for (const n of ['lopen', 'rennen', 'sp-sluipen', 'sp-bukken', 'sp-grijpen', 'sp-springen', 'sp-vallen', 'sp-juichen', 'sp-juichen2', 'sp-balen', 'sp-balen2']) assert.ok(global.OW.Man.HOUDINGEN.includes(n), n);
 });
 
 test('Node: CPU-tijd van een blad met je eigen sprites (rekenwerk van de tekenaar) blijft onder 150 ms', () => {
@@ -199,10 +198,11 @@ test.after(async () => {
 // zet de testkleding van de testpersoon (alleen in deze test) en geeft de tonen van een kleur terug
 async function kleed(page, kleur) {
   return page.evaluate(([p, aan]) => {
-    const P = OW.Persoon, spec = P.spec(p);
+    const P = OW.Persoon, M = OW.Man, spec = P.spec(p);
     P.testkleding = { sleutel: spec.sleutel, aan };
-    const t = P.tonenStof(aan.bovenKleur), h = spec.huid;
-    return { stof: [t.b, t.h, t.s, t.w, t.r, t.d], huid: [h.b, h.s, h.h, h.d].filter(Boolean) };
+    // de tonen zoals de man ze tekent: de stof gedempt naar zijn licht (Man.kleding.stof), de huid van gezicht en handen
+    const t = M.kleding.stof(null, { c: { c: aan.bovenKleur } }), h = M.huidTonen({ huid: M.HUID[spec.man.huid] }), g = M.handTonen({ huid: M.HUID[spec.man.huid], spec: {} });
+    return { stof: [t.b, t.l, t.s, t.r, t.d, aan.bovenKleur], huid: [h.b, h.s, h.l, h.d, g.b, g.s, g.l].filter(Boolean) };
   }, [TESTPERSOON, KLEDING(kleur)]);
 }
 // pixels in de laatste rechthoek van jou: hoeveel dicht bij de stof, bij de huid, en in een oude huidkleur (±3, twee pixels naast

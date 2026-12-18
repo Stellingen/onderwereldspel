@@ -12,10 +12,13 @@ const args = process.argv.slice(2);
 const arg = (n, std) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : std; };
 const UIT = arg('--uit', path.join(ROOT, 'docs/revamp/bouw/beeld'));
 const MAN = path.join(ROOT, 'public/klik/src/persoon/man');
-const snitten = args.includes('--alleen-voorbeeld') ? [] : fs.readdirSync(MAN).filter((f) => /^snit-.*\.js$/.test(f)).sort().map((f) => 'public/klik/src/persoon/man/' + f);
-const BESTANDEN = ['gedeeld/persoon/leeftijd.js', 'public/klik/src/persoon/man/man-kern.js', 'public/klik/src/persoon/man/man-hoofd.js',
-  'public/klik/src/persoon/man/man-haar.js', 'public/klik/src/persoon/man/man-kleding.js'].concat(snitten, ['public/klik/src/persoon/man/man-lijf.js'])
-  .filter((f) => fs.existsSync(path.join(ROOT, f)));
+// dezelfde bestanden en volgorde als de bundel `persoon` (alleen de man; met --alleen-voorbeeld zonder de snitten van de kleermakers)
+const { leesLijst } = require(path.join(ROOT, 'server/lib/bundel.js'));
+const BUNDEL = leesLijst(ROOT, path.join(ROOT, 'public/klik/bundels.json')).persoon.js;
+const BESTANDEN = ['gedeeld/persoon/leeftijd.js'].concat(BUNDEL.filter((f) => f.includes('/persoon/man/')))
+  .filter((f) => !(args.includes('--alleen-voorbeeld') && /\/snit-/.test(f)));
+const snitten = BESTANDEN.filter((f) => /\/snit-/.test(f));
+void MAN;
 
 function bladScript() {
   /* eslint-disable no-undef */
@@ -59,10 +62,10 @@ function bladScript() {
       for (const vorm of ['los', 'vuist', 'grijp', 'houd']) {
         vak(g, x, y, 200, 220);
         const c = { spec: M.normaal(spec(2)), L: M.LEEFTIJD[2], trap: 2, huid: M.HUID.h05, kant, fijn: 6, a: { handVorm: { l: vorm } } };
-        g.save(); g.translate(x + 100, y + 30); g.scale(3.6, 3.6);
+        g.save(); g.translate(x + 100, y + 50); g.scale(3.4, 3.4);
         // onderarm erbij, zodat je ziet waar de hand aan hangt
         const T = M.handTonen(c);
-        M.k.vorm(g, M.k.glad([[-9, -36], [9, -36], [9.5, 0], [-9.5, 0]], false, 1), T, { kern: 0.7, rand: 1 });
+        M.k.vorm(g, M.k.glad([[-9, -12], [9, -12], [9.5, 0], [-9.5, 0]], false, 1), T, { kern: 0.7, rand: 1 });
         g.scale(kant === 'voor' ? -1 : 1, 1);
         M.handVorm(g, c, T, vorm, kant === 'zij');
         g.restore();

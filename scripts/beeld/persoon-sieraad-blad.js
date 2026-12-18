@@ -185,8 +185,13 @@ function bladScript() {
       ['leerpet', 'zwart-leer'], ['bucket', 'olijf'], ['vilthoed', 'antraciet'], ['trilby', 'kameel'], ['homburg', 'zwart'], ['lupohoed', 'zwart'], ['skimask', 'zwart']];
     const snit = ['opgeschoren', 'scheiding', 'achterover', 'krul', 'kaal'];
     for (const oud of [0, 2, 4]) {
-      y = rij(g, y, 'Hoofd, ' + LT[oud] + ' jaar, voor (190 px)', hd.map(([id, v], i) => ({ spec: Object.assign({}, basis, { leeftijd: oud, haar: { snit: snit[i % 5], kleur: 'donkerbruin' }, baard: oud === 4 ? 'kort' : 'stoppels', outfit: 'midden', pc8: [st(id, v)] }), o: { beeld: 'pc8kop' }, tekst: id })), 118, 135);
-      y = rij(g, y, 'opzij', hd.map(([id, v], i) => ({ spec: Object.assign({}, basis, { leeftijd: oud, haar: { snit: snit[i % 5], kleur: 'donkerbruin' }, baard: oud === 4 ? 'kort' : 'stoppels', outfit: 'midden', pc8: [st(id, v)] }), o: { beeld: 'pc8kopZ', kant: 'zij' }, tekst: id })), 118, 126);
+      const sp = (id, v, i) => Object.assign({}, basis, { leeftijd: oud, haar: { snit: snit[i % 5], kleur: oud === 0 ? 'zwart' : 'donkerbruin' }, baard: oud === 4 ? 'kort' : 'stoppels', outfit: 'midden', pc8: [st(id, v)] });
+      for (const deel of [hd.slice(0, 7), hd.slice(7)]) {
+        const o = hd.indexOf(deel[0]);
+        y = rij(g, y, 'Hoofd, ' + LT[oud] + ' jaar, voor en opzij (200 px)', deel.map(([id, v], i) => ({ spec: sp(id, v, i + o), o: { beeld: 'pc8kop' }, tekst: id }))
+          .concat(deel.slice(0, 3).map(([id, v], i) => ({ spec: sp(id, v, i + o), o: { beeld: 'pc8kopZ', kant: 'zij' }, tekst: id + ' opzij' }))), 140, 160);
+        y = rij(g, y, 'opzij', deel.map(([id, v], i) => ({ spec: sp(id, v, i + o), o: { beeld: 'pc8kopZ', kant: 'zij' }, tekst: id })), 140, 150);
+      }
     }
     const br = [['leesbril', 'zilver'], ['hoornbril', 'schildpad'], ['zonnebril', 'zwart'], ['sportbril', 'staal'], ['piloot', 'goud'], ['clubbril', 'goud'], ['goudbril', 'goud'], ['titaanbril', 'zilver'], ['mondkap', 'zwart'], ['nekwarmer', 'antraciet']];
     for (const oud of [1, 4]) {

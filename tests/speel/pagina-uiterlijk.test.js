@@ -26,7 +26,7 @@ const POORT = Number(process.env.OW_M3089_SPEEL_POORT || 3642);
 const ROOT = path.join(__dirname, '..', '..');
 const BEELD = path.join(ROOT, 'docs', 'revamp', 'bouw', 'beeld');
 const BUNDELS = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'klik', 'bundels.json'), 'utf8')));
-const ERBIJ = ['public/klik/src/persoon/houding.js'].filter(f => !BUNDELS.includes(`"${f}"`))
+const ERBIJ = [].filter(f => !BUNDELS.includes(`"${f}"`))
   .map(f => ({ f, tekst: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
 const ULID_TEKENS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ulid = () => Array.from(crypto.randomBytes(26), b => ULID_TEKENS[b & 31]).join('');

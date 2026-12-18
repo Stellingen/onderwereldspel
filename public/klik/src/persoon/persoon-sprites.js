@@ -36,9 +36,10 @@
 (function (wortel) {
   'use strict';
   const P = (wortel.OW || {}).Persoon;
-  if (!P || !P.naarCanvas || !P.lijst) throw new Error('persoon-sprites: laad eerst persoon-lijst.js en persoon-canvas.js');
+  if (!P || !P.manSpec) throw new Error('persoon-sprites: laad eerst persoon-beeld.js');
+  const Man = () => wortel.OW.Man;
 
-  const SPRITE_VERSIE = 3;                 // 3: dekkend binnen de omtrek (oude bladen in de tussenopslag vervallen)
+  const SPRITE_VERSIE = 4;                 // 4: de man (PC5, 18 december); 3: dekkend binnen de omtrek
   const nu = () => (typeof performance !== 'undefined' ? performance : Date).now();
   function maakDoek(w, h) {
     if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
@@ -49,82 +50,10 @@
     return Math.max(96, Math.min(384, h));
   }
 
-  /* ================================================================ houdingen voor sprites ==== */
-  // Cycli (hoeken per beeld, zoals CYCLI in houding.js). Voor een vaste houding met hooguit vier beelden: been aan de kijkerkant
-  // (eigen links, 1) op index f, het verre been op f + 4; arm aan de kijkerkant op f + 4, de verre arm op f.
-  function vast(beelden, extra) {
-    const t = { dij: [], knie: [], voet: [], arm: [], el: [], zweef: [], buig: 0, bekkenGier: 0, rompGier: 0, bekkenRol: 0 };
-    for (let i = 0; i < 4; i++) {
-      const b = beelden[Math.min(i, beelden.length - 1)];
-      t.dij[i] = b.been[0]; t.knie[i] = b.been[1]; t.voet[i] = b.been[2];
-      t.dij[i + 4] = b.verBeen[0]; t.knie[i + 4] = b.verBeen[1]; t.voet[i + 4] = b.verBeen[2];
-      t.arm[i + 4] = b.arm[0]; t.el[i + 4] = b.arm[1];
-      t.arm[i] = b.verArm[0]; t.el[i] = b.verArm[1];
-      t.zweef[i] = b.zweef || 0; t.zweef[i + 4] = b.zweef || 0;
-    }
-    return Object.assign(t, extra);
-  }
-  const L = (P.houding || {}).CYCLI && P.houding.CYCLI.lopen;
-  const SP_CYCLI = {
-    // sluipen: de looptabel kleiner en door de knieën, voorover; armen half voor het lijf (advies 06-06 §3.2)
-    'sp-sluipen': L ? {
-      dij: L.dij.map((v) => v * 0.6 + 34), knie: L.knie.map((v) => v * 0.6 + 58), voet: L.voet.map((v) => v * 0.6 - 6),
-      arm: L.arm.map((v) => v * 0.35 + 34), el: L.el.map((v) => v * 0.5 + 58),
-      buig: 22, bekkenGier: 4, rompGier: -5, bekkenRol: 2, zweef: [0, 0, 0, 0, 0, 0, 0, 0],
-    } : null,
-    // bukken: diep door de knieën, romp voorover, handen voor de knieën
-    'sp-bukken': vast([{ been: [96, 128, 6], verBeen: [70, 132, -8], arm: [46, 62], verArm: [30, 70] }], { buig: 32 }),
-    // grijpen: uitvallen met de arm aan de kijkerkant gestrekt naar voren, dan de vuist terug
-    'sp-grijpen': vast([
-      { been: [30, 22, 4], verBeen: [-22, 14, -8], arm: [84, 6], verArm: [-28, 34] },
-      { been: [26, 18, 2], verBeen: [-18, 12, -6], arm: [70, 72], verArm: [-20, 40] },
-    ], { buig: 12 }),
-    // springen: afzet in de knieën, dan gestrekt in de lucht met de armen omhoog
-    'sp-springen': vast([
-      { been: [52, 84, 0], verBeen: [44, 88, -6], arm: [-34, 40], verArm: [-40, 36] },
-      { been: [28, 46, -18], verBeen: [-14, 34, -26], arm: [150, 22], verArm: [128, 30], zweef: 34 },
-    ], { buig: 4 }),
-    // vallen: struikelen (de verre voet blijft haken), armen naar voren om op te vangen; de draaiing komt bij het tekenen
-    'sp-vallen': vast([
-      { been: [8, 10, 2], verBeen: [-36, 64, -20], arm: [96, 26], verArm: [64, 34] },
-      { been: [14, 18, 0], verBeen: [-44, 76, -24], arm: [118, 18], verArm: [92, 22] },
-      { been: [6, 14, -10], verBeen: [-30, 58, -18], arm: [150, 12], verArm: [134, 16] },
-      { been: [0, 8, -16], verBeen: [-10, 30, -20], arm: [170, 8], verArm: [160, 10] },
-    ], { buig: 14 }),
-  };
-  // Vaste houdingen in de vorm van HOUDINGEN in houding.js (armen met hang [φ naar voren, α naar buiten]).
-  const SP_HOUDINGEN = {
-    // juichen: beide armen in een V omhoog, kin op; het tweede beeld hoger (een sprongetje zet dit bestand eronder)
-    'sp-juichen': {
-      bekken: { x: 2, rol: 2, gier: -2 }, romp: { rol: -2, gier: 4, buig: -6 }, hoofd: { rol: 2, gier: -4, knik: 10 },
-      stand: { voet: [12, 0, 12, 0] }, vrij: { voet: [18, 4, 18, 0], knie: 0.6 },
-      arm: { stand: { hang: [176, 28], el: 26, binnen: -20, hand: 'vuist' }, vrij: { hang: [176, 30], el: 26, binnen: -20, hand: 'vuist' } },
-    },
-    'sp-juichen2': {
-      bekken: { x: 0, rol: 0, gier: 0 }, romp: { rol: 0, gier: 2, buig: -8 }, hoofd: { rol: -2, gier: -2, knik: 12 },
-      stand: { voet: [10, 0, 10, 0] }, vrij: { voet: [12, -2, 14, 0], knie: 1.2 },
-      arm: { stand: { hang: [184, 18], el: 8, binnen: -10, hand: 'vuist' }, vrij: { hang: [184, 20], el: 8, binnen: -10, hand: 'vuist' } },
-    },
-    // balen: schouders omlaag, voorover, hoofd naar beneden, handen naar het hoofd (beeld 2)
-    'sp-balen': {
-      bekken: { x: 5, rol: 5, gier: -4 }, romp: { rol: -5, gier: 6, buig: 10 }, hoofd: { rol: 9, gier: -12, knik: -18 },
-      stand: { voet: [4, 0, 10, 0] }, vrij: { voet: [22, 6, 26, 0], knie: 1.6 },
-      arm: { stand: { zak: true, hand: 'zak' }, vrij: { zak: true, hand: 'zak' } }, schouderOp: -3,
-    },
-    'sp-balen2': {
-      bekken: { x: 4, rol: 4, gier: -4 }, romp: { rol: -4, gier: 6, buig: 8 }, hoofd: { rol: 4, gier: -6, knik: -12 },
-      stand: { voet: [6, 0, 10, 0] }, vrij: { voet: [20, 4, 24, 0], knie: 1.4 },
-      arm: { stand: { hang: [150, 62], el: 150, binnen: 120, hand: 'los' }, vrij: { hang: [150, 64], el: 150, binnen: 120, hand: 'los' } },
-    },
-  };
-  function registreerHoudingen() {
-    const Hd = P.houding;
-    if (!Hd || !Hd.CYCLI || !Hd.HOUDINGEN) return false;
-    for (const [n, t] of Object.entries(SP_CYCLI)) if (t && !Hd.CYCLI[n]) Hd.CYCLI[n] = t;
-    for (const [n, t] of Object.entries(SP_HOUDINGEN)) if (!Hd.HOUDINGEN[n]) Hd.HOUDINGEN[n] = t;
-    return true;
-  }
-  registreerHoudingen();
+  /* ================================================================ houdingen ==== */
+  // De houdingen (sp-sluipen, sp-bukken, ...) staan sinds 18 december in de man zelf (man-lijf.js, HOUDING), met dezelfde namen.
+  const registreerHoudingen = () => true;
+  const SP_CYCLI = {}, SP_HOUDINGEN = {};
 
   /* ================================================================ rijen ==== */
   // b: per beeld {houding, fase, draai (graden, om het anker), kop (extra hoofdhoek), op (lijf omhoog in eenheden)}
@@ -163,67 +92,6 @@
   for (const n of RIJNAMEN) { const d = rijDef(n); SPRITE_RIJEN[n] = { houding: d.borst ? null : d.b[0].houding, kant: d.kant, n: d.b.length }; }
 
   /* ================================================================ tekenen op spritemaat ==== */
-  const PADEN = new Map();
-  function p2d(d) { let p = PADEN.get(d); if (!p) { if (PADEN.size > 6000) PADEN.clear(); p = new Path2D(d); PADEN.set(d, p); } return p; }
-  const RGB = new Map();
-  function rgba(hex, a) {
-    let c = RGB.get(hex);
-    if (!c) { const n = parseInt(hex.slice(1), 16); c = (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255); RGB.set(hex, c); }
-    return 'rgba(' + c + ',' + a + ')';
-  }
-  // klein item (vlak, lijn, zacht ovaal); s = pixels per eenheid. Lijnen onder een halve pixel bestaan op deze maat niet.
-  function klein(g, it, s) {
-    if (it.t === 'f') {
-      if (!(it.a > 0)) return;
-      g.globalAlpha = it.a; g.fillStyle = it.c; g.fill(p2d(it.d)); g.globalAlpha = 1;
-    } else if (it.t === 's') {
-      const px = it.px != null ? it.px : (it.w || 0) * s;
-      if (!(it.a > 0) || px < 0.45) return;
-      // fijne lijnen worden op spritemaat iets breder en zachter (een plooi blijft een plooi, geen haar van een pixel)
-      const w = Math.max(px, 0.8);
-      g.globalAlpha = Math.min(1, it.a * Math.min(1, px / 0.8)); g.strokeStyle = it.c; g.lineWidth = w / s;
-      g.lineCap = it.cap === 'butt' ? 'butt' : 'round'; g.lineJoin = 'round';
-      if (it.dash) g.setLineDash(it.dash);
-      g.stroke(p2d(it.d));
-      if (it.dash) g.setLineDash([]);
-      g.globalAlpha = 1;
-    } else if (it.t === 'eg') {
-      g.save(); g.translate(it.cx, it.cy); g.scale(1, it.ry / it.rx);
-      const gr = g.createRadialGradient(0, 0, 0, 0, 0, it.rx);
-      gr.addColorStop(0, rgba(it.c, it.a)); gr.addColorStop(0.55, rgba(it.c, it.a * 0.55)); gr.addColorStop(1, rgba(it.c, 0));
-      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, it.rx, 0, Math.PI * 2); g.fill(); g.restore();
-    }
-  }
-  // Een vorm met de lichtregel, op spritemaat. Tonen van achteren naar voren: koel randlicht (de hele vorm), schaduw (verschoven
-  // naar links, dus het randlicht blijft rechts als een smalle rand), licht (verschoven naar linksboven: de schaduwband rechtsonder
-  // blijft), en de basis binnen een tweede knippad (verschoven naar rechtsonder): het licht blijft als band links en boven.
-  // Banden hebben een ondergrens in pixels, anders verdwijnen ze op 96 px.
-  function vorm(g, it, s) {
-    const k = it.k, p = p2d(it.d), px = 1 / s, bb = it.bb;
-    const opp = bb ? (bb[2] - bb[0]) * (bb[3] - bb[1]) * s * s : 999;
-    if (it.lw) {
-      // omtrek aan de schaduwkant dikker: dezelfde vorm in de lijnkleur, iets naar rechtsonder
-      const lo = (it.lo || 0.6) * px;
-      g.fillStyle = it.lc || k.l; g.translate(lo, lo * 0.8); g.fill(p); g.translate(-lo, -lo * 0.8);
-    }
-    if (opp < 26 || !k.s) {
-      g.fillStyle = k.b; g.fill(p);
-    } else {
-      const sx = Math.max((it.sx || 0) * 1.4, 2 * px), sy = Math.max((it.sy || 0) * 1.4, 0.9 * px);
-      const rw = it.rw > 0 ? Math.max(it.rw, 0.9 * px) : 0, hx = Math.max(it.hx || 0, 0.9 * px), hy = Math.max(it.hy || 0, 0.8 * px);
-      g.save(); g.clip(p);
-      if (rw) { g.fillStyle = k.r || k.h; g.fill(p); g.translate(-rw, -rw * 0.2); g.fillStyle = k.s; g.fill(p); g.translate(rw, rw * 0.2); }
-      else { g.fillStyle = k.s; g.fill(p); }
-      g.translate(-sx, -sy); g.fillStyle = k.w || k.h || k.b; g.fill(p); g.translate(sx, sy);
-      g.save(); g.translate(hx, hy); g.clip(p); g.translate(-hx - sx, -hy - sy); g.fillStyle = k.b; g.fill(p); g.restore();
-      if (it.in) for (const x of it.in) klein(g, x, s);
-      g.restore();
-    }
-    if (it.lw) {
-      g.strokeStyle = it.lc || k.l; g.lineWidth = Math.max(0.85, it.lw * 0.8) * px; g.lineJoin = 'round'; g.lineCap = 'round';
-      g.stroke(it.lijnD != null ? p2d(it.lijnD) : p);
-    }
-  }
   // Dekkend maken (M2-MG vlucht, 12 dec): elke pixel van de figuur met minstens DEK dekking wordt helemaal dekkend; daaronder
   // schaalt de dekking mee (×255/DEK), zodat de rand zacht blijft. Zonder dit is een rennend lijf voor ±15 tot 30% halfdoorzichtig
   // (randen van dunne ledematen en de naden waar vlakken elkaar raken) en schijnt het decor door de romp.
@@ -249,28 +117,16 @@
     g.putImageData(im, x, y);
   }
   // De grondschaduw (halfdoorzichtig, zo hoort het) onder de dekkende figuur: plat op de vloer, ook bij vallen en een sprongetje.
-  function grondschaduw(g, c, X, Y, l, sch, b) {
+  function grondschaduw(g, c, X, Y, sch, b) {
     g.save();
     g.beginPath(); g.rect(c.x, c.y, c.w, c.h); g.clip();
     g.globalCompositeOperation = 'destination-over';
     g.translate(X, Y);
-    if (b.draai) {
-      const rad = b.draai * Math.PI / 180, lang = 300 * sch * Math.sin(rad);
-      const gs = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-      gs.addColorStop(0, 'rgba(2,4,10,0.42)'); gs.addColorStop(1, 'rgba(2,4,10,0)');
-      g.translate(lang * 0.5, 0); g.scale(Math.max(30 * sch, lang * 0.62), 7 * sch); g.fillStyle = gs; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
-    } else {
-      g.transform(sch, 0, 0, sch, -110 * sch, -386 * sch);
-      for (const it of l.items) if (it.laag === 'grond') { if (it.t === 'v') vorm(g, it, sch); else if (it.t !== 'rg') klein(g, it, sch); }
-    }
+    const rad = (b.draai || 0) * Math.PI / 180, lang = 700 * sch * Math.sin(rad);
+    const gs = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gs.addColorStop(0, 'rgba(2,4,10,0.45)'); gs.addColorStop(0.6, 'rgba(2,4,10,0.25)'); gs.addColorStop(1, 'rgba(2,4,10,0)');
+    g.translate(lang * 0.5, -2 * sch); g.scale(Math.max(80 * sch, lang * 0.62), 12 * sch); g.fillStyle = gs; g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
     g.restore();
-  }
-  // zonder grond: de grondschaduw van de lijst (draait anders mee bij vallen); die zet bouw() er zelf onder
-  function tekenLijf(g, l, s, zonderGrond) {
-    for (const it of l.items) {
-      if (zonderGrond && it.laag === 'grond') continue;
-      if (it.t === 'v') vorm(g, it, s); else if (it.t !== 'rg') klein(g, it, s);
-    }
   }
 
   /* ================================================================ een blad bouwen ==== */
@@ -281,7 +137,7 @@
     const H = Math.max(48, Math.min(384, Math.round(o.H || 192)));
     const gevraagd = Array.isArray(o.rijen) && o.rijen.length ? o.rijen : ['staan', 'zij', 'lopen'];
     const rijen = gevraagd.filter((r, i) => rijDef(r) && gevraagd.indexOf(r) === i);
-    const aan = o.aan || testAan(spec) || P.basisKleding(spec);
+    const aan = o.aan || testAan(spec) || null;
     return { spec, H, rijen, aan, sleutel: bladSleutel(spec, aan, H, rijen) };
   }
   function bladSleutel(spec, aan, H, rijen) {
@@ -289,12 +145,15 @@
   }
 
   // De bouw als reeks stappen (één beeld per stap), zodat vooraf hem in stukjes kan doen en spritesNu hem in één keer.
+  // Elk beeld is de man zelf (OW.Man.teken) in de houding en fase van de rij, met de voeten op het anker.
+  const MAN_H = 0.93;                            // de man (kruin tot vloer) is 0,93 H, zoals het oude personage met haar
   function* bouw(v) {
     const t0 = nu();
     const { spec, H, rijen, aan } = v;
-    const sch = H / 360;                         // pixels per eenheid (een mens van 1,80 m is H hoog met haar en marge)
-    const lodLijf = H < 128 ? 'laag' : 'midden';
-    // cellen: in de volgorde van de rijen, planken van links naar rechts tot 2048 breed
+    const M = Man();
+    if (!M || !M.teken) throw new Error('persoon-sprites: OW.Man ontbreekt (bundel persoon)');
+    const sch = H * MAN_H / 750;                 // pixels per eenheid van de man
+    const ms = P.manSpec(spec, { aan });
     const cellen = [];
     for (const r of rijen) {
       const d = rijDef(r);
@@ -308,90 +167,45 @@
     const doek = maakDoek(Math.max(1, breed), Math.max(1, y + plank)), g = doek.getContext('2d', { willReadFrequently: true });
     const beelden = {};
     const schaduwen = [];
-    // het hoofd per aanzicht één keer, op volle kwaliteit (achter- en voorstuk apart: lang haar valt achter de schouders)
-    const HOOFD = {};
-    const hoofdVan = (kant) => {
-      if (HOOFD[kant]) return HOOFD[kant];
-      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant, houding: 'recht', deel: 'hoofd' });
-      const delen = [l.items.filter((it) => it.z < 30), l.items.filter((it) => it.z >= 30)].map((items) => {
-        if (!items.length) return null;
-        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        for (const it of items) { x0 = Math.min(x0, it.bb[0]); y0 = Math.min(y0, it.bb[1]); x1 = Math.max(x1, it.bb[2]); y1 = Math.max(y1, it.bb[3]); }
-        x0 -= 3; y0 -= 3; x1 += 3; y1 += 3;
-        const w = Math.ceil((x1 - x0) * sch), h = Math.ceil((y1 - y0) * sch), d = maakDoek(Math.max(1, w), Math.max(1, h));
-        P.naarCanvas(d.getContext('2d'), { vb: [x0, y0, x1 - x0, y1 - y0], maat: h, verloop: l.verloop, items }, { breedte: (x1 - x0) * sch, hoogte: (y1 - y0) * sch });
-        return { d, x0, y0 };
-      });
-      return (HOOFD[kant] = { delen, nek: l.nek, rot: l.rotHoofd });
-    };
+    const K = M.KADER.heel;
     for (const c of cellen) {
       const ax = Math.round(c.d.cel.ax * c.w), ay = c.h - Math.round(0.04 * H);
       beelden[c.naam] = { x: c.x, y: c.y, w: c.w, h: c.h, ax, ay };
       if (c.d.borst) {
-        // borstbeeld: de hele buste in één keer (gezicht met de stemming), volle kwaliteit
         const stm = c.b.stemming;
-        const l = P.lijst(spec, { beeld: 'buste', maat: c.h, aan, stemming: stm });
-        P.naarCanvas(g, l, { x: c.x, y: c.y, breedte: c.w, hoogte: c.h });
+        M.teken(g, ms, { beeld: 'buste', x: c.x, y: c.y, breedte: c.w, hoogte: c.h, stemming: stm });
         beelden['borst:' + stm] = beelden[c.naam];
         beelden[c.naam].stemming = stm;
         yield c.naam;
         continue;
       }
       const kant = c.d.kant, b = c.b;
-      const l = P.lijst(spec, { beeld: 'heel', maat: Math.round(430 * sch), aan, kant, houding: b.houding || undefined,
-        fase: b.houding ? (b.fase || 0) : undefined, lod: lodLijf, deel: 'lijf' });
-      const hd = hoofdVan(kant);
+      const houding = b.houding || null, fase = b.houding ? (b.fase || 0) : 0;
       const X = c.x + ax, Y = c.y + ay;
       g.save();
       g.beginPath(); g.rect(c.x, c.y, c.w, c.h); g.clip();
-      // het hele beeld om het anker draaien (vallen) en omhoog (sprongetje); de grondschaduw komt er pas na dekkend() onder
       g.translate(X, Y);
-      if (b.draai) {
-        // draaien om de voeten en het lijf op de vloer leggen
-        const rad = b.draai * Math.PI / 180;
-        g.translate(0, -Math.sin(rad) * 26 * sch);
-        g.rotate(rad);
-      }
-      if (b.op) g.translate(0, -b.op * sch);
-      const rotKop = b.kop != null ? hd.rot + b.kop * Math.PI / 180 : l.rotHoofd;
-      const plaatsHoofd = (deel) => {
-        if (!deel) return;
-        // scherp: zonder draaiing op hele pixels (geen halve-pixelvervaging van het gezicht), met draaiing de beste resampling
-        const hoek = rotKop - hd.rot, nx = (l.nek[0] - 110) * sch, ny = (l.nek[1] - 386) * sch;
-        const dx = (deel.x0 - hd.nek[0]) * sch, dy = (deel.y0 - hd.nek[1]) * sch;
-        g.save();
-        if (Math.abs(hoek) < 0.012 && !b.draai) g.drawImage(deel.d, Math.round(X + nx + dx) - X, Math.round(Y - (b.op || 0) * sch + ny + dy) - Y + (b.op || 0) * sch);
-        else { g.imageSmoothingQuality = 'high'; g.translate(nx, ny); g.rotate(hoek); g.drawImage(deel.d, dx, dy); }
-        g.restore();
-      };
-      plaatsHoofd(hd.delen[0]);
-      g.save(); g.transform(sch, 0, 0, sch, -110 * sch, -386 * sch);
-      tekenLijf(g, l, sch, true);
+      if (b.draai) { const rad = b.draai * Math.PI / 180; g.translate(0, -Math.sin(rad) * 60 * sch); g.rotate(rad); }
+      if (b.op) g.translate(0, -b.op * 2 * sch);
+      // het kader van de man zo leggen dat x = 0 en de vloer (y = 750) op het anker vallen
+      M.teken(g, ms, { beeld: 'heel', kant, houding, fase, knip: false, schaduw: false,
+        x: K[0] * sch, y: (K[1] - 750) * sch, breedte: K[2] * sch, hoogte: K[3] * sch });
       g.restore();
-      plaatsHoofd(hd.delen[1]);
-      // één zacht verloop over de figuur: warm licht linksboven, koel en iets donkerder rechtsonder (stijlregel 3)
-      const gr = g.createLinearGradient(-44 * sch, -330 * sch, 50 * sch, -20 * sch);
-      gr.addColorStop(0, 'rgba(255,224,176,0.10)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(12,18,40,0.16)');
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(-c.w, -c.h * 1.5, c.w * 2, c.h * 2); g.globalCompositeOperation = 'source-over';
-      g.restore();
-      schaduwen.push([c, X, Y, l, b]);
-      beelden[c.naam].p = punten(l, ax, ay, sch, b);
+      schaduwen.push([c, X, Y, b]);
+      beelden[c.naam].p = punten(M, ms, kant, houding, fase, ax, ay, sch, b);
       yield c.naam;
     }
-    // dekkend binnen de omtrek, in één keer voor het hele blad: de naden tussen vlakken en dunne ledematen worden niet
-    // halfdoorzichtig (anders schijnt het decor door de romp); alleen de buitenste randpixels blijven zacht. Daarna de
-    // grondschaduwen eronder.
     dekkend(g, 0, 0, doek.width, doek.height);
-    for (const [c, X, Y, l, b] of schaduwen) grondschaduw(g, c, X, Y, l, sch, b);
-    for (const kant of Object.keys(HOOFD)) for (const d of HOOFD[kant].delen) if (d) { d.d.width = 1; d.d.height = 1; }
+    for (const [c, X, Y, b] of schaduwen) grondschaduw(g, c, X, Y, sch, b);
     return { doek, beelden, sleutel: spec.sleutel + '|H' + H + '|' + rijen.join(','), H, ms: nu() - t0 };
   }
-  // punten in het beeld (pixels in de cel): hoofd en handen, voor raakzones en wat de hand vasthoudt
-  function punten(l, ax, ay, sch, b) {
-    if (b.draai || !l.anker) return null;
-    const P2 = (p) => (p ? [Math.round(ax + (p[0] - 110) * sch), Math.round(ay + (p[1] - 386) * sch - (b.op || 0) * sch)] : null);
-    const a = l.anker;
-    return { hoofd: P2(a.kruin), nek: P2(a.nek), handL: a.hand ? P2(a.hand.l) : null, handR: a.hand ? P2(a.hand.r) : null };
+  // punten in het beeld (pixels in de cel): hoofd, nek en handen, voor raakzones en wat de hand vasthoudt
+  function punten(M, ms, kant, houding, fase, ax, ay, sch, b) {
+    if (b.draai) return null;
+    const a = M.ankers(M.leeftijdVan(ms), kant, houding, fase);
+    const P2 = (p) => (p ? [Math.round(ax + p[0] * sch), Math.round(ay + (p[1] - 750) * sch - (b.op || 0) * 2 * sch)] : null);
+    const kruin = a.kruin, mid = [kruin[0], kruin[1] + 50];
+    return { hoofd: P2(mid), kruin: P2(kruin), nek: P2(a.nek), handL: P2(a.hand && a.hand.l), handR: P2(a.hand && a.hand.r) };
   }
 
   function spritesNu(x, opties) {
@@ -595,5 +409,5 @@
   };
 
   Object.assign(P, { sprites, spritesNu, spriteMaat, vooraf, spriteOpslag, SPRITE_RIJEN, SPRITE_RIJNAMEN: RIJNAMEN, spriteRij: rijDef,
-    LOPEN: (P.houding || {}).CYCLI ? P.houding.CYCLI.lopen : null, _sprites: { registreerHoudingen, SP_CYCLI, SP_HOUDINGEN, geschatteH, planVan } });
+    _sprites: { registreerHoudingen, SP_CYCLI, SP_HOUDINGEN, geschatteH, planVan } });
 }(typeof globalThis !== 'undefined' ? globalThis : this));

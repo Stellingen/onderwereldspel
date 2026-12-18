@@ -109,7 +109,7 @@
     const sl = specNu().sleutel + '|' + lod + '|' + (aan ? JSON.stringify(aan) : '-');
     let l = LIJSTEN.get(sl);
     if (l) { LIJSTEN.delete(sl); LIJSTEN.set(sl, l); return l; }
-    const opties = { beeld: 'heel', lod };
+    const opties = { beeld: 'heel', lod, kast: z };
     if (aan) opties.aan = aan;
     l = P().lijst(specNu(), opties);
     LIJSTEN.set(sl, l);

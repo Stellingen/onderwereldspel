@@ -86,7 +86,7 @@
     'sp-juichen': () => ({ l: been(0, 4, 0), r: been(0, 4, 0), al: arm(10, 30, 'vuist', 140), ar: arm(10, 30, 'vuist', 140), buig: -4, op: 0, kop: 10 }),
     'sp-juichen2': () => ({ l: been(0, 2, 0), r: been(0, 2, 0), al: arm(6, 12, 'vuist', 162), ar: arm(6, 12, 'vuist', 162), buig: -6, op: 0, kop: 12 }),
     'sp-balen': () => ({ l: been(0, 4, 0), r: been(0, 4, 0), zak: true, buig: 8, op: 0, kop: -16, val: 4 }),
-    'sp-balen2': () => ({ l: been(0, 6, 0), r: been(0, 6, 0), al: arm(20, 150, 'los', 118), ar: arm(20, 150, 'los', 118), buig: 6, op: 0, kop: -12 }),
+    'sp-balen2': () => ({ l: been(0, 6, 0), r: been(0, 6, 0), al: arm(55, -100, 'los', 135), ar: arm(55, -100, 'los', 135), buig: 6, op: 0, kop: -12 }),
   };
   HOUDING.duim = HOUDING.recht; HOUDING.breed = HOUDING.recht; HOUDING.armen = HOUDING.zakken;
   const HOUDINGEN = Object.keys(HOUDING);

@@ -84,8 +84,10 @@
   const nekB = (m) => (Man.hoofdOud ? Man.hoofdOud(m).nek : (m.L.nek || 22) + 2);
   const buik = (m) => m.L.buik || 0;
   function ankersVoor(m) { const a = m.a; return a && a.schouder && a.schouder.l ? a : Man.ankers(m.L, 'voor'); }
-  function ankersZij(m) { const a = m.a; return a && a.schouder && !a.schouder.l ? a : Man.ankers(m.L, 'zij'); }
+  function ankersZij(m) { const a = m.a; return a && a.kant === 'zij' ? a : Man.ankers(m.L, 'zij'); }
   const fijn = (m) => (m.fijn == null ? 2 : m.fijn);
+  // ingestopt hemd: de zoom valt net over de broeksband (PC7: OW.Man.onder.bandTop(m), y in rust)
+  const ingestopt = (m) => { try { const y = Man.onder && Man.onder.bandTop ? Man.onder.bandTop(m) : null; return y > 300 && y < 360 ? y + 6 : 384; } catch (e) { return 384; } };
 
   /* ================================================================ paden van voren ==== */
   // Romp: van de halsrand over de schouders naar de zoom (gesloten pad, gespiegeld). o:
@@ -95,7 +97,7 @@
     const b = a.b, e = o.e || 0, sy = a.schouder.l[1];
     const nk = o.hals, hy = o.halsY || 112, zoom = o.zoom;
     const sw = b.schouder - 9 + e * 0.75 + (o.pad || 0);
-    const half = [[nk, hy], [(nk + sw) * 0.5, hy + (sy - 6 - hy) * 0.62 - (o.pad || 0) * 0.5], [sw, sy - 4 - (o.pad || 0) * 0.6], [sw + 2.6 + e * 0.15, sy + 12]];
+    const half = [[nk, hy], [(nk + sw) * 0.5, hy + (sy - 10 - hy) * 0.6 - (o.pad || 0) * 0.5 - e * 0.45], [sw, sy - 8 - (o.pad || 0) * 0.6 - e * 0.25], [sw + 3 + e * 0.15, sy + 8]];
     half.push([b.borst + e + 3, 200], [b.borst + e + 1, 250]);
     const tx = b.taille + e + (o.taille || 0);
     if (zoom > 300) half.push([Math.min(b.borst + e + 1, tx + 2), 316]);
@@ -134,16 +136,38 @@
   function mouwV(a, m, s, o) {
     const b = a.b, e = o.e || 0, S = a.schouder[R(s)], E = a.elleboog[R(s)], W = a.pols[R(s)], B = buik(m);
     const P = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-    const top = [S[0] - 1 * s, S[1] + 3 - (o.pad || 0) * 0.8];
-    const wS = 18 + e * 0.45 + (o.pad || 0) * 0.6 + B, wB = b.bovenarm + 0.5 + e * 0.45 + (o.bol || 0) * 0.6, wE = b.onderarm + 1 + e * 0.4 + (o.bol || 0) * 0.4, wW = o.manchet != null ? o.manchet : b.pols + 2 + e * 0.3;
+    const top = [S[0] - 1 * s, S[1] - 3 - (o.pad || 0) * 0.8];
+    const wS = Math.max(b.bovenarm + 2, 19 + e * 0.45) + (o.pad || 0) * 0.6 + B, wB = b.bovenarm + 0.5 + e * 0.45 + (o.bol || 0) * 0.6, wE = b.onderarm + 1 + e * 0.4 + (o.bol || 0) * 0.4, wW = o.manchet != null ? o.manchet : b.pols + 2 + e * 0.3;
+    let p;
     if (o.kort) {
       const eindY = S[1] + 40 + o.kort * 50, t = (eindY - S[1]) / (E[1] - S[1]);
-      const ein = P(S, E, t);
-      return buis([top, P(S, E, 0.2), P(S, E, t * 0.6), ein], [wS, wB + 1, wB + 2, wB + 2 + (o.wijd || 2)], { kap: 0.35, kapX: -2 * s });
+      p = buis([top, P(S, E, 0.2), P(S, E, t * 0.6), P(S, E, t)], [wS, wB + 1, wB + 2, wB + 2 + (o.wijd || 2)], { kap: 0.6, kapX: -5 * s });
+    } else {
+      const eind = [W[0] - 0.5 * s, W[1] + (o.lang || 0)];
+      p = buis([top, P(S, E, 0.32), P(S, E, 0.75), [E[0] + 0.5 * s, E[1]], P(E, W, 0.5), eind],
+        [wS, wB + 0.5, wB, wE + 0.6, (wE + wW) / 2 + 1, wW], { kap: 0.6, kapX: -5 * s });
     }
-    const eind = [W[0] - 0.5 * s, W[1] + (o.lang || 0)];
-    return buis([top, P(S, E, 0.32), P(S, E, 0.75), [E[0] + 0.5 * s, E[1]], P(E, W, 0.5), eind],
-      [wS, wB + 0.5, wB, wE + 0.6, (wE + wW) / 2 + 1, wW], { kap: 0.35, kapX: -2 * s });
+    if (E[1] < S[1] + 90 || m.kant === 'zij') return p;
+    // De arm hangt: de mouw zit in de schouder. De bol volgt de schouderlijn van de romp, loopt over het schouderpunt naar de
+    // deltaspier en aan de binnenkant langs de armsgatnaad naar de oksel.
+    const r = a.rust || a, sy = r.schouder.l[1], RO = o.romp || {}, pad = RO.pad != null ? RO.pad : (o.pad || 0), eR = RO.e != null ? RO.e : e / 0.72;
+    const nk = RO.nk || nekB(m) + 4, hy = RO.hy || 112, sw = b.schouder - 9 + eR * 0.75 + pad;
+    // de schouderlijn van de romp (rompV): hals → midden van de helling → schouderpunt
+    const mx = (nk + sw) * 0.5, my = hy + (sy - 10 - hy) * 0.6 - pad * 0.5 - eR * 0.45, py = sy - 8 - pad * 0.6 - eR * 0.25;
+    const lijnY = (x) => (x <= mx ? hy + (my - hy) * (x - nk) / (mx - nk) : my + (py - my) * Math.min(1, (x - mx) / (sw - mx))) + 1;
+    const buiten = s > 0 ? p.R : p.L, binnen = s > 0 ? p.L : p.R, n = p.as.length;
+    const ax = (v) => Math.abs(v[0]);
+    const okY = (r.oksel ? r.oksel.l[1] : S[1] + 66) - 2;
+    const xi = ax(binnen[1]) - 1, x1 = Math.min(sw - 18, xi + 2), x2 = sw - 7;
+    const xo = Math.max(ax(buiten[1]) + 1, sw + 7);
+    const pts = [[s * x1, lijnY(x1) - 1], [s * x2, lijnY(x2) - 1], [s * (sw + 2), py + 2.5], [s * (sw + (xo - sw) * 0.75), py + 9],
+      [s * xo, S[1] + 30]];
+    for (let i = 1; i < n; i++) pts.push(i === n - 1 ? buiten[i].concat(1) : buiten[i]);
+    for (let i = n - 1; i >= 1; i--) { if (binnen[i][1] < okY - 4 && i < n - 1) break; pts.push(i === n - 1 ? binnen[i].concat(1) : binnen[i]); }
+    pts.push([s * xi, okY], [s * (xi + 0.5), sy + 22]);
+    const q = k().glad(pts, false, 1);
+    q.L = p.L; q.R = p.R; q.as = p.as; q.vast = true;
+    return q;
   }
 
   /* ================================================================ paden van opzij ==== */
@@ -160,10 +184,10 @@
     if (z > 400) pts.push([ach - 2, z - 60], [34 + e, 400]);
     else if (o.blouse) pts.push([40 + e + o.blouse, z - 20]);
     else pts.push([38 + e, z - 30]);
-    pts.push([32 + e, 320], [38 + e + v * 0.4, 262], [45 + e + v, 200], [42 + e + v * 1.2, 154], [30 + v, 126], [22 + v * 0.5, (o.halsY || 116) - 2]);
+    pts.push([32 + e, 320], [38 + e + v * 0.4, 262], [45 + e + v, 200], [43 + e + v * 1.2, 156], [36 + v, 132], [28 + v * 0.5, (o.halsY || 116) - 4]);
     return k().glad(pts, false, 1);
   }
-  const pt = (v, s) => (Array.isArray(v) ? v : v[R(s || 1)]);
+  const pt = (v, s) => (v && v.l ? v[R(s || 1)] : v);   // van opzij is een anker ook zelf een punt (de nabije kant) met .l en .r
   function mouwZ(a, m, o, s) {
     const e = o.e || 0, S = pt(a.schouder, s), E = pt(a.elleboog, s), W = pt(a.pols, s), B = buik(m);
     const P = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
@@ -200,7 +224,7 @@
     zachtLijn(g, p, S.t.d, sterk, b, b * 0.8);
     const q = lijnPad(pts.map((v) => [v[0] - 0.9, v[1] - 1.8]));
     const glans = S.M.glans > 0.6 ? mix(S.t.l, '#ffffff', 0.4) : S.t.l;
-    zachtLijn(g, q, glans, sterk * (S.M.glans > 0.6 ? 0.85 : 0.5), b * 0.7, b * (S.M.glans > 0.6 ? 0.35 : 0.6));
+    zachtLijn(g, q, glans, sterk * (S.M.glans > 0.6 ? 0.55 : 0.45), b * 0.7, b * (S.M.glans > 0.6 ? 0.5 : 0.6));
   }
   function naad(g, pts, S, a, stiksel) {
     const { lijnPad, lijn, mix } = k();
@@ -237,8 +261,9 @@
   function ribBand(g, pad, S, x0, x1, y0, y1, stap) {
     const { vlak, lijn, lijnPad } = k();
     g.save(); g.clip(pad);
-    vlak(g, pad, S.t.s, 0.35);
-    for (let x = x0; x < x1; x += stap || 2.4) lijn(g, lijnPad([[x, y0], [x, y1]]), S.t.d, 0.5, 0.35);
+    vlak(g, pad, S.t.s, 0.45);
+    for (let x = x0; x < x1; x += stap || 2.4) lijn(g, lijnPad([[x, y0], [x, y1]]), S.t.d, 0.6, 0.5);
+    lijn(g, lijnPad([[x0, y0 + 0.5], [x1, y0 + 0.5]]), S.t.d, 0.8, 0.6);
     g.restore();
   }
   // een zak waar een hand in kan: de opening als een donkere spleet met een lichte lip erboven
@@ -275,10 +300,12 @@
       return;
     }
     if (S.mat === 'kroko') {
-      for (let y = y0, j = 0; y < y1; y += 7, j++) for (let x = x0 + (j % 2) * 4; x < x1; x += 8) {
-        const p = k().glad([[x, y], [x + 7, y + 0.5], [x + 6.5, y + 6], [x + 0.5, y + 6.4]], false, 1);
-        lijn(g, p, '#000000', 0.7, 0.45);
-        g.fillStyle = rgba(S.t.l, 0.08 + r() * 0.1); g.fill(p);
+      if (f < 1.1) return;
+      for (let y = y0, j = 0; y < y1; y += 4.6, j++) for (let x = x0 + (j % 2) * 2.5 + r() * 2; x < x1; x += 4 + r() * 3) {
+        const w = 3.4 + r() * 2.2, h = 3.6 + r() * 0.8;
+        g.strokeStyle = rgba('#000000', 0.35); g.lineWidth = 0.5;
+        g.beginPath(); g.rect(x, y, w, h); g.stroke();
+        g.fillStyle = rgba(S.t.l, 0.04 + r() * 0.08); g.fillRect(x + 0.6, y + 0.6, w - 1.2, h * 0.4);
       }
       return;
     }
@@ -311,7 +338,7 @@
       const stand = glad([[s * (nk - 2), hy - 14], [s * (nk + 4), hy - 10], [s * (nk + 7), hy + 2], [s * (nk + 2), hy + 4], [s * (nk - 1), hy - 6]], false, 1);
       vlakMet(ctx, stand, { t: toon(S, -0.12), M: S.M }, { kern: s > 0 ? 0.3 : 0.9, rand: 0, lijn: 0.8 });
       const punt = o.punt || 30;
-      const kr = glad([[s * (nk - 1), hy - 12], [s * (nk + 7), hy - 8], [s * (nk + 13), hy + 4], [s * (nk + 6 + (o.wijd || 0)), hy + punt, 1], [s * (o.open ? 9 : 3), hy + punt * 0.6 + (o.open ? 8 : 0)], [s * (nk - 3), hy + 4]], false, 1);
+      const kr = glad([[s * (nk - 1), hy - 12], [s * (nk + 6), hy - 8], [s * (nk + 10), hy + 4], [s * (nk + 6 + (o.wijd || 0)), hy + punt, 1], [s * (o.open ? 9 : 3), hy + punt * 0.6 + (o.open ? 8 : 0)], [s * (nk - 3), hy + 4]], false, 1);
       vlakMet(ctx, kr, S, { kern: s > 0 ? 0.35 : 0.9, rand: 0, boven: 0.3, lijn: 0.9, binnen: (g) => {
         zachtLijn(g, lijnPad([[s * (nk + 1), hy - 4], [s * (nk + 6), hy + 10]]), S.t.d, 0.25, 1.2, 1.2);
       } });
@@ -332,7 +359,7 @@
     const nk = o.nk, hy = o.hy, br = o.breed, g0 = o.gorge;
     const [bx, by] = o.breuk;
     // kraag die om de nek staat en op de schouder ligt
-    const kr = glad([[s * (nk - 3), hy - 8], [s * (nk + 6), hy - 6], [s * (nk + br * 0.55), hy + 6], [s * (nk + br * 0.5 + 2), g0], [s * (nk + 2), g0 + 6], [s * (nk - 2), hy + 6]], false, 1);
+    const kr = glad([[s * (nk - 6), hy - 16], [s * (nk + 4), hy - 14], [s * (nk + 9), hy - 4], [s * (nk + br * 0.55), hy + 6], [s * (nk + br * 0.5 + 2), g0], [s * (nk + 2), g0 + 6], [s * (nk - 2), hy + 6]], false, 1);
     vlakMet(ctx, kr, S, { kern: s > 0 ? 0.4 : 0.88, rand: 1, boven: 0.25, lijn: 0.9 });
     let pts;
     if (o.sjaal) pts = [[s * (nk + 1), hy], [s * (nk + br * 0.7), hy + 18], [s * (nk + br * 0.85), g0 + 30], [s * (bx + br * 0.4), (g0 + by) / 2 + 20], [s * bx, by, 1], [s * (nk - 3), hy + 34]];
@@ -350,17 +377,39 @@
     slag(ctx, [[s * (nk + br + 1), g0 + 10], [s * (nk + br * 0.8), g0 + 32], [s * (bx + 3), by]], 0.35, 2.6);
   }
   // Mouw tekenen met stof, elleboogplooien en een eind (manchet). o.eind: 'rib' | 'zoom' | 'manchet' | 'knopen' | 'elastiek' | 'open'
+  // Knippad dat de bol van de mouw onder de schouderlijn van de romp houdt (alleen als de arm hangt), zodat de mouw
+  // in de schouder overloopt in plaats van er als een worst bovenop te staan.
+  function schouderKnip(ctx, m, a, s, o) {
+    const r = a.rust || a, S = a.schouder[R(s)], E = a.elleboog[R(s)];
+    if (E[1] < S[1] + 90 || m.kant === 'zij') return false;
+    const b = r.b, sy = r.schouder.l[1], nk = nekB(m) + 4, hy = 112;
+    const sw = b.schouder - 9 + (o.e || 0) * 1.1 + (o.pad || 0) + 1;
+    const pts = [];
+    for (let x = nk + 4; x <= sw + 34; x += 4) {
+      const y = (x <= sw ? hy + (sy - 8 - hy) * Math.pow((x - nk) / (sw - nk), 0.75) : sy - 8 + (x - sw) * (x - sw) * 0.09) - 3;
+      pts.push([x * s, y]);
+    }
+    const zone = new Path2D();
+    zone.moveTo(pts[0][0], -200);
+    for (const q of pts) zone.lineTo(q[0], q[1]);
+    zone.lineTo(pts[pts.length - 1][0], -200); zone.closePath();
+    const knip = new Path2D(); knip.rect(-1000, -1000, 2000, 3000); knip.addPath(zone);
+    ctx.save(); ctx.clip(knip, 'evenodd');
+    return true;
+  }
   function mouwTeken(ctx, m, a, s, S, o) {
     const p = mouwV(a, m, s, o);
     const E = a.elleboog[R(s)], n = p.as.length - 1, end = p.as[n], wW = Math.hypot(p.L[n][0] - end[0], p.L[n][1] - end[1]);
     const { lijnPad, vlak, glad, zachtLijn, zachtVlak, ellips } = k();
-    vlakMet(ctx, p, S, { kern: s > 0 ? 0.58 : 0.8, as: -0.05 * s, binnen: (g, t) => {
+    const geknipt = p.vast ? (ctx.save(), true) : schouderKnip(ctx, m, a, s, o);
+    vlakMet(ctx, p, S, { kern: s > 0 ? 0.58 : 0.8, as: -0.05 * s, lijn: geknipt ? 0 : 1, binnen: (g, t) => {
+      if (m.kant !== 'zij') patroon(g, S, [Math.min(p.as[0][0], p.as[p.as.length - 1][0]) - 40, p.as[0][1] - 30, Math.max(p.as[0][0], p.as[p.as.length - 1][0]) + 40, p.as[p.as.length - 1][1] + 10], m);
       if (o.voor) o.voor(g, t, p);
       if (!o.kort) {
         // elleboog: plooien aan de binnenkant, waaierend naar buiten
         const x = E[0], y = E[1], wb = a.b.onderarm + (o.e || 0);
-        for (const [dy, l, h, st] of [[-12, 0.8, 0.45, 0.9], [-2, 0.95, 0.25, 1], [9, 0.7, 0.5, 0.75]]) {
-          plooi(g, [[x - wb * s, y + dy], [x - wb * (1 - l) * s, y + dy + 4 * h], [x + wb * (l - 0.6) * s, y + dy + 7 * h]], S, 0.5 * st * (o.plooi || 1), 1.6);
+        for (const [dy, l, st] of [[-14, 0.55, 0.8], [-4, 0.8, 1], [7, 0.6, 0.85], [16, 0.4, 0.6]]) {
+          plooi(g, [[x - wb * s, y + dy], [x - wb * (1 - l * 0.8) * s, y + dy + 4], [x - wb * (1 - l * 1.4) * s, y + dy + 11]], S, 0.4 * st * (o.plooi || 1), 1.5);
         }
         // de lange val van de mouw: een lichte baan aan de lichte kant
         zachtVlak(g, ellips(p.as[2][0] - 6, p.as[2][1] + 10, 5, 32), t.l, 0.18 + S.M.glans * 0.25, 6);
@@ -381,6 +430,16 @@
       }
       if (o.na) o.na(g, t, p);
     } });
+    if (geknipt) {
+      // omtrek zonder de binnenlijn boven de oksel: daar loopt de mouw over in de romp; wel een fijne armsgatnaad
+      const S0 = a.schouder[R(s)], ok = (a.oksel && a.oksel[R(s)] ? a.oksel[R(s)][1] : S0[1] + 64) + 6;
+      const z = new Path2D(); z.rect(-1000, -1000, 2000, 3000);
+      const binnenkant = new Path2D(); binnenkant.rect(s > 0 ? S0[0] - 400 : S0[0], -200, 400, ok + 200); z.addPath(binnenkant);
+      ctx.save(); ctx.clip(z, 'evenodd'); k().omtrek(ctx, p, S.t.k, 1, 0.85); ctx.restore();
+      const top = p.as[0];
+      if (!p.vast) naad(ctx, [[top[0] - 8 * s, top[1] - 6], [top[0] + 2 * s, top[1] + 30], [top[0] - 6 * s, ok - 4]], S, 0.3);
+      ctx.restore();
+    }
     // binnenkant van een korte mouw: donkere opening
     if (o.kort) zachtLijn(ctx, lijnPad([p.L[n], p.R[n]]), '#000000', 0.3, 1.6, 1);
     // manchet van het overhemd dat onder een jas uitsteekt
@@ -427,10 +486,10 @@
       vlakMet(ctx, pad, S, { binnen: (g, t) => {
         patroon(g, S, [-b.schouder - 10, 96, b.schouder + 10, zoom + 10], m);
         // de borst vangt licht, onder de borst een zachte schaduw, plooien van taille naar oksel
-        k().zachtVlak(g, k().ellips(-30, 188, 26, 26), t.l, 0.18 + S.M.glans * 0.15, 14);
+        k().zachtVlak(g, k().ellips(-34, 196, 24, 40), t.l, 0.14 + S.M.glans * 0.08, 18);
         for (const s of [-1, 1]) {
-          plooi(g, [[s * 18, zoom - 40], [s * 40, zoom - 60], [s * (b.taille + e - 2), 318]], S, 0.38 * (def.kreuk || 1), 2.4);
-          if (S.M.plooi >= 0.8) plooi(g, [[s * 30, 236], [s * 54, 222], [s * (b.borst + e - 4), 212]], S, 0.3 * (def.kreuk || 1), 2);
+          plooi(g, [[s * 26, zoom - 34], [s * 44, zoom - 52], [s * (b.taille + e - 2), 318]], S, 0.28 * (def.kreuk || 1), 2.6);
+          if (S.M.plooi >= 0.8) plooi(g, [[s * 46, 232], [s * 60, 222], [s * (b.borst + e - 2), 214]], S, 0.2 * (def.kreuk || 1), 2);
         }
         if (B > 0.2) k().zachtLijn(g, k().lijnPad([[-b.taille, 300], [0, 312 + B * 6], [b.taille, 300]]), t.l, 0.12 + B * 0.1, 3, 4);
         if (def.romp) def.romp(g, t, S, a, m, { nk, e, zoom });
@@ -471,7 +530,7 @@
       hals: (c, S, a, m2, o) => rondeHals(c, S, a, m2, o, 5) }) },
     hoodie: {
       eerst: (ctx, m, st) => kapAchter(ctx, m, stof(st, '#1c1c1f', 'katoen')),
-      def: (st, m) => ({ kleur: '#1c1c1f', mat: 'katoen', e: 3, zoom: 386, zoomB: -3, blouse: 5, kreuk: 1.1, mouwO: { eind: 'rib', lang: 2, bol: 2 },
+      def: (st, m) => ({ kleur: '#1c1c1f', mat: 'katoen', e: 3, zoom: 386, zoomB: -3, blouse: 5, kreuk: 1.1, kapRug: true, mouwO: { eind: 'rib', lang: 2, bol: 2 },
         romp: (g, t, S, a, m2, o) => {
           boord(g, S, a, o.e, o.zoom, 12);
           // buidelzak: trapezium op de buik met schuine openingen aan de zijkant
@@ -509,7 +568,7 @@
           rits(g, [[0, 100], [0, o.zoom]], S, 0.9);
           trekker(g, 0, 104, 1);
           for (const s of [-1, 1]) { zakSpleet(g, [[s * 30, 318], [s * 42, 352]], S, 0.7); if (streep) k().lijn(g, k().lijnPad([[s * (o.nk + 4), 112], [s * (a.b.schouder - 8), 138]]), streep, 1.4, 0.4); }
-          if (vel) k().zachtVlak(g, k().ellips(-34, 260, 20, 70), k().mix(t.l, '#ffffff', 0.15), 0.35, 16);
+          if (vel) k().zachtVlak(g, k().ellips(-40, 260, 14, 70), k().mix(t.l, '#ffffff', 0.1), 0.22, 18);
         },
         hals: (c, S, a, m2, o) => {
           // opstaande kraag, rits tot boven
@@ -543,7 +602,7 @@
   // een hoodie onder een jas: de kap ligt buiten op de kraag in de nek en steekt aan weerszijden van de hals uit
   function kapOpJas(ctx, m, S, o) {
     const nk = o.nk;
-    const p = k().glad([[-nk - 16, 128], [-nk - 12, 102], [-nk + 4, 92], [0, 90], [nk - 4, 92], [nk + 12, 102], [nk + 16, 128], [nk + 2, 120], [0, 104], [-nk - 2, 120]], false, 1);
+    const p = k().glad([[-nk - 24, 132], [-nk - 18, 104], [-nk + 2, 90], [0, 88], [nk - 2, 90], [nk + 18, 104], [nk + 24, 132], [nk + 4, 122], [0, 104], [-nk - 4, 122]], false, 1);
     vlakMet(ctx, p, S, { kern: 0.7, rand: 1, boven: 0.25, onder: 0.4, binnen: (g) => { k().zachtVlak(g, k().ellips(0, 104, nk, 8), '#000000', 0.4, 5); } });
     slag(ctx, [[-nk - 14, 128], [0, 124], [nk + 14, 128]], 0.35, 3);
   }
@@ -583,7 +642,7 @@
     const mat = id === 'zijde' ? 'zijde' : 'katoen';
     const verborgen = id === 'zwarthemd';
     const open = id !== 'zwarthemd';
-    return ({ kleur: '#ecebe6', mat, e: id === 'zijde' ? 2 : 0.6, zoom: los ? 400 : 384, zoomB: los ? undefined : -4, taille: los ? 1 : -1, halsMidden: open ? 150 : 128, halsY: 106, halsPlus: 2, kreuk: id === 'overhemd' ? 0.7 : 1,
+    return ({ kleur: '#ecebe6', mat, e: id === 'zijde' ? 2 : 0.6, zoom: los ? 400 : ingestopt(m), zoomB: los ? undefined : -4, taille: los ? 1 : -1, halsMidden: open ? 150 : 128, halsY: 106, halsPlus: 2, kreuk: id === 'overhemd' ? 0.7 : 1,
       mouwO: { eind: 'manchet', lang: 4, plooi: 0.9, na: (g, t, p) => { if (id === 'overhemd') { const n = p.as.length - 1; k().vlak(g, k().ellips(p.as[n][0], p.as[n][1] - 5, 2, 2), '#c9c6bd'); k().vlak(g, k().ellips(p.as[n][0] - 0.6, p.as[n][1] - 5.6, 0.7, 0.6), '#ffffff', 0.8); } } },
       romp: (g, t, S, a, m2, o) => {
         // pas over de schouders
@@ -602,7 +661,7 @@
         } else {
           // hemdslip: de zoom loopt aan de zijkant omhoog
           naad(g, [[-a.b.heup - o.e, o.zoom - 18], [-a.b.heup + 14, o.zoom - 2], [0, o.zoom], [a.b.heup - 14, o.zoom - 2], [a.b.heup + o.e, o.zoom - 18]], S, 0.3);
-          if (S.M.glans > 0.5) for (const s of [-1, 1]) k().zachtLijn(g, k().lijnPad([[s * 50, 180], [s * 46, 260], [s * 50, 380]]), k().mix(t.l, '#ffffff', 0.3), s < 0 ? 0.5 : 0.2, 3, 3);
+          if (S.M.glans > 0.5) for (const s of [-1, 1]) { k().zachtLijn(g, k().lijnPad([[s * 50, 200], [s * 42, 280], [s * 30, 380]]), k().mix(t.l, '#ffffff', 0.2), s < 0 ? 0.3 : 0.12, 5, 6); plooi(g, [[s * 56, 240], [s * 48, 300], [s * 36, 380]], S, 0.3, 2.4); }
         }
         if (id === 'overhemd' || id === 'katoenhemd') zachtBorstzak(g, S, -42, 170);
       },
@@ -630,7 +689,7 @@
     const o = { a, b, nk, e, zoom, S, B };
     if (m.kant === 'achter') { rugTeken(ctx, m, a, S, rompV(a, { e, hals: nk, halsY: def.halsY || 116, halsMidden: (def.halsY || 116) + 2, zoom, zoomB: def.zoomB != null ? b.heup + e + def.zoomB : undefined, taille: def.taille || 0, pad: def.pad, uitloop: def.uitloop, blouse: def.blouse }), def, o); return o; }
     // een open jas zonder iets eronder valt dicht (anders zie je door hem heen)
-    const gat = def.opening && heeftOnder(m, 'bovenlijf', def.onderOok || ['jas']) ? def.opening(o) : null;
+    const gat = def.opening && heeftOnder(m, 'bovenlijf', def.onderOok || []) ? def.opening(o) : null;
     const binnen = (g, t) => {
       patroon(g, S, [-b.schouder - 20, 96, b.schouder + 20, zoom + 10], m);
       k().zachtVlak(g, k().ellips(-36, 192, 22, 34), t.l, 0.16 + S.M.glans * 0.35, 12);
@@ -692,12 +751,14 @@
         for (const s of [-1, 1]) rits(g, [[s * 9.5, 172], [s * 1.8, 234]], S, 0.7);
         trekker(g, 1.5, 230, 1);
         // de stof bolt boven de boord: ronde plooien die naar de boord trekken
-        for (const s of [-1, 1]) for (const [dx, h] of [[16, 1], [36, 0.8], [56, 1.1]]) plooi(g, [[s * dx, zoom - 14], [s * (dx + 3), zoom - 30], [s * (dx + 9), zoom - 46 * h]], S, 0.42, 2);
+        for (const s of [-1, 1]) for (const [dx, h] of [[14, 1], [32, 0.7], [50, 1], [66, 0.6]]) plooi(g, [[s * dx, zoom - 15], [s * (dx + 1.5), zoom - 15 - 22 * h]], S, 0.5, 2.2);
+        k().zachtLijn(g, k().lijnPad([[-b.heup - o.e, zoom - 20], [b.heup + o.e, zoom - 20]]), '#000000', 0.25, 4, 3);
         // steekzakken: schuin, met een paspel
         for (const s of [-1, 1]) {
-          const z = [[s * 28, 296], [s * 46, 338]];
-          zakSpleet(g, z, S, 1);
-          naad(g, z.map((v) => [v[0] + 3 * s, v[1] - 1]), S, 0.3);
+          // paspelzak: een lip van stof boven een donkere spleet, schuin naar de zij
+          const lip = k().glad([[s * 26, 292], [s * 31, 290], [s * 50, 336], [s * 45, 338]], false, 1);
+          zakSpleet(g, [[s * 25, 295], [s * 44, 340]], S, 1.2);
+          k().vorm(g, lip, t, { kern: 0.6, rand: 0, lijn: 0.7, boven: 0.3 });
         }
         // zijnaad en schoudernaad (raglan van de kraag naar de oksel)
         for (const s of [-1, 1]) naad(g, [[s * (o.nk + 8), 118], [s * (b.borst - 6), 196]], S, 0.3);
@@ -713,7 +774,7 @@
           } });
         }
       },
-      mouwO: { eind: 'rib', lang: 2, bol: 3.5, manchet: 13, plooi: 1.2, na: (g, t, p) => {
+      mouwO: { eind: 'rib', lang: 2, bol: 2, manchet: 12.5, plooi: 1.2, na: (g, t, p) => {
         // mouwzak met rits op de linkerbovenarm (rechts op het scherm)
         if (p.as[1][0] > 0) {
           const [x, y] = p.as[1];
@@ -781,7 +842,7 @@
         openRand: (o, s) => [[s * 16, 232], [s * 16, o.zoom]],
         romp: (g, t, o) => {
           const { zoom, S } = o, r = k().rng(91);
-          for (let i = 0; i < 260 * Math.min(1, fijn(m) / 2); i++) { const x = -90 + r() * 180, y = 130 + r() * (zoom - 130); g.fillStyle = k().rgba(r() < 0.5 ? t.l : t.d, 0.08 + r() * 0.08); g.fillRect(x, y, 3 + r() * 4, 2 + r() * 3); }
+          for (let i = 0; i < 260 * Math.min(1, fijn(m) / 2); i++) { const x = -90 + r() * 180, y = 130 + r() * (zoom - 130); g.fillStyle = k().rgba(r() < 0.5 ? t.l : t.d, 0.04 + r() * 0.05); g.fillRect(x, y, 3 + r() * 4, 2 + r() * 3); }
           for (const s of [-1, 1]) { zakSpleet(g, [[s * 30, 318], [s * 34, 352]], S, 0.6); naad(g, [[s * 22, zoom - 12], [s * (o.b.heup + o.e), zoom - 12]], S, 0.35); }
         },
         kraag: (ctx2, o) => { for (const s of [-1, 1]) { const kr = k().glad([[s * (o.nk - 3), 104], [s * (o.nk + 8), 106], [s * (o.nk + 18), 124], [s * (o.nk + 6), 158, 1], [s * 14, 228], [s * (o.nk - 2), 130]], false, 1); vlakMet(ctx2, kr, o.S, { kern: s > 0 ? 0.4 : 0.85, rand: 0.6, boven: 0.2, lijn: 0.9 }); slag(ctx2, [[s * (o.nk + 18), 126], [s * (o.nk + 6), 158], [s * 15, 226]], 0.35, 2.4); } },
@@ -812,7 +873,8 @@
     donsjas: { def: (st, m) => {
       const glans = st && st.id === 'kadedons';
       return ({
-        kleur: '#1c1c1f', mat: glans ? 'zijde' : 'nylon', e: 11, buikRuim: 3, zoom: glans ? 378 : 400, zoomB: -4, blouse: 3, halsPlus: 8, halsY: 96, halsMidden: 98,
+        kleur: '#1c1c1f', mat: glans ? 'zijde' : 'nylon', e: 11, buikRuim: 3, zoom: glans ? 378 : 400, zoomB: -4, blouse: 3, halsPlus: 8, halsY: 96, halsMidden: 98, kraagRug: 22,
+        rug: (g, t, o) => { for (let y = 132; y < o.zoom - 6; y += 24) { k().zachtLijn(g, k().lijnPad([[-o.b.schouder - 20, y], [0, y + 3], [o.b.schouder + 20, y]]), t.d, 0.75, 2.6, 1.6); k().zachtLijn(g, k().lijnPad([[-o.b.schouder - 20, y + 6], [-20, y + 8]]), t.l, glans ? 0.5 : 0.3, 4, 3); } },
         romp: (g, t, o) => {
           const { zoom, S, b } = o;
           // horizontale vakken: elk vak bolt (licht boven, schaduw op de naad)
@@ -837,7 +899,8 @@
       });
     } },
     bodywarmer: { def: (st, m) => ({
-      kleur: '#1c1c1f', mat: 'nylon', e: 8, zoom: 392, zoomB: -3, halsPlus: 7, halsY: 98, halsMidden: 100, mouwloos: true,
+      kleur: '#1c1c1f', mat: 'nylon', e: 8, zoom: 392, zoomB: -3, halsPlus: 7, halsY: 98, halsMidden: 100, mouwloos: true, kraagRug: 18,
+      rug: (g, t, o) => { for (let y = 140; y < o.zoom - 6; y += 26) { k().zachtLijn(g, k().lijnPad([[-o.b.schouder, y], [0, y + 3], [o.b.schouder, y]]), t.d, 0.7, 2.4, 1.4); k().zachtLijn(g, k().lijnPad([[-o.b.schouder, y + 8], [-10, y + 10]]), t.l, 0.28, 4, 3); } },
       romp: (g, t, o) => {
         const { zoom, S, b } = o;
         for (let y = 140; y < zoom - 6; y += 26) { k().zachtLijn(g, k().lijnPad([[-b.schouder, y], [0, y + 3], [b.schouder, y]]), t.d, 0.7, 2.4, 1.4); k().zachtLijn(g, k().lijnPad([[-b.schouder, y + 8], [-10, y + 10]]), t.l, 0.28, 4, 3); }
@@ -849,7 +912,7 @@
     parka: {
       eerst: (ctx, m, st) => { const S = stof(st, '#1c1c1f', 'katoen'); kapAchter(ctx, m, S); bontRand(ctx, m, -1); },
       def: (st, m) => ({
-        kleur: '#1c1c1f', mat: 'katoen', e: 9, buikRuim: 3, zoom: 478, zoomB: 4, uitloop: 6, halsPlus: 8, halsY: 104, halsMidden: 106,
+        kleur: '#1c1c1f', mat: 'katoen', e: 9, buikRuim: 3, zoom: 478, zoomB: 4, uitloop: 6, halsPlus: 8, halsY: 104, halsMidden: 106, kapRug: true,
         romp: (g, t, o) => {
           const { zoom, S, b } = o;
           // stormklep over de rits met drukknopen
@@ -876,7 +939,6 @@
         kraag: (ctx2, o) => {
           const kr = k().glad([[-o.nk - 4, 92], [o.nk + 4, 92], [o.nk + 9, 114], [0, 118], [-o.nk - 9, 114]], false, 1);
           vlakMet(ctx2, kr, o.S, { kern: 0.7, rand: 1, boven: 0.25 });
-          bontRand(ctx2, m, 1);
         },
         mouwO: { eind: 'elastiek', lang: 3, bol: 3, manchet: 13, plooi: 1.2 },
       }),
@@ -895,7 +957,7 @@
           naad(g, [[-o.b.taille - o.e, zoom - 6], [0, zoom + 10], [o.b.taille + o.e, zoom - 6]], S, 0.3);
           for (const s of [-1, 1]) { zakSpleet(g, [[s * 22, 320], [s * 42, 316]], S, 0.5); zakSpleet(g, [[s * 30, 206], [s * 46, 203]], S, 0.4); }
           // de achterkant van een gilet is voering: glans langs de armsgaten
-          if (zijde) k().zachtVlak(g, k().ellips(-30, 250, 14, 60), k().mix(t.l, '#ffffff', 0.25), 0.35, 12);
+          if (zijde) k().zachtVlak(g, k().ellips(-34, 260, 10, 50), k().mix(t.l, '#ffffff', 0.15), 0.22, 14);
         },
       });
     } },
@@ -928,8 +990,8 @@
     const breukY = id === 'smoking' ? 300 : 290;
     return ({
       kleur: '#3a3d42', mat, e: 3.2, buikRuim: 2.4, zoom: 404, zoomB: 1, taille: -3, pad: 4, halsPlus: 7, zoomMidden: 6,
-      opening: (o) => k().glad([[-o.nk + 1, 104], [o.nk - 1, 104], [o.nk - 3, 150], [10, 220], [1.2, breukY, 1], [8, breukY + 30], [20, o.zoom + 6], [-20, o.zoom + 6], [-8, breukY + 30], [-1.2, breukY, 1], [-10, 220], [-o.nk + 3, 150]], false, 1),
-      randOpening: (ctx2, o) => { for (const s of [-1, 1]) slag(ctx2, [[s * 2, breukY + 4], [s * 9, breukY + 32], [s * 19, o.zoom]], 0.4, 2.4); },
+      opening: (o) => k().glad([[-o.nk + 1, 104], [o.nk - 1, 104], [o.nk - 3, 150], [10, 220], [1.2, breukY, 1], [4, breukY + 40], [13, o.zoom + 6], [-13, o.zoom + 6], [-4, breukY + 40], [-1.2, breukY, 1], [-10, 220], [-o.nk + 3, 150]], false, 1),
+      randOpening: (ctx2, o) => { for (const s of [-1, 1]) slag(ctx2, [[s * 2, breukY + 4], [s * 5, breukY + 40], [s * 13, o.zoom]], 0.4, 2.4); },
       romp: (g, t, o) => {
         const { S, b } = o;
         if (id === 'tweed') for (const s of [-1, 1]) naad(g, [[s * 10, 240], [s * 2, breukY]], S, 0.2);
@@ -961,7 +1023,7 @@
 
   /* ================================================================ overjas ==== */
   function overjasDef(def) {
-    return Object.assign({ halsPlus: 10, buikRuim: 3, uitloop: 8 }, def);
+    return Object.assign({ halsPlus: 10, buikRuim: 3, uitloop: 8, onderOok: ['jas'] }, def);
   }
   // achterpand van een lange jas: tussen de benen zie je de binnenkant (voering)
   function achterpand(ctx, m, S, zoom, breed) {
@@ -975,7 +1037,7 @@
       def: (st, m) => {
         const bont = st && st.id === 'bontkraag';
         return overjasDef({
-          kleur: '#3a3d42', mat: 'wol', e: 8, zoom: 588, zoomB: 14, taille: 2, pad: 3,
+          kleur: '#3a3d42', mat: 'wol', e: 8, zoom: 588, zoomB: 14, taille: 2, pad: 1.5, kraagRug: 12,
           opening: (o) => k().glad([[-o.nk + 2, 110], [o.nk - 2, 110], [o.nk + 4, 150], [30, 228], [36, 360], [42, o.zoom + 6], [-42, o.zoom + 6], [-36, 360], [-30, 228], [-o.nk - 4, 150]], false, 1),
           randOpening: (ctx2, o) => { for (const s of [-1, 1]) { slag(ctx2, [[s * 31, 230], [s * 37, 360], [s * 43, o.zoom]], 0.45, 3); k().zachtLijn(ctx2, k().lijnPad([[s * 32, 232], [s * 38, 360], [s * 44, o.zoom]]), o.S.t.l, 0.2, 1.2, 0.8); } },
           romp: (g, t, o) => {
@@ -1000,7 +1062,7 @@
               bontOver(ctx2, m, o);
             } else for (const s of [-1, 1]) revers(ctx2, m, s, o.S, { nk: o.nk, hy: 112, breed: 28, gorge: 146, breuk: [30, 228] });
           },
-          mouwO: { eind: 'zoom', lang: 6, pad: 3, plooi: 0.7 },
+          mouwO: { eind: 'zoom', lang: 6, pad: 1.5, plooi: 0.7 },
         });
       },
     },
@@ -1010,7 +1072,8 @@
         const id = (st && st.id) || 'trench';
         const zacht = id === 'kasjmier', regen = id === 'regenjas';
         return overjasDef({
-          kleur: id === 'trench' ? '#a8865a' : '#1c1c1f', mat: zacht ? 'wol' : regen ? 'nylon' : 'katoen', e: 8, zoom: 592, zoomB: 16, taille: zacht ? 4 : -2, pad: zacht ? 0 : 2,
+          kleur: id === 'trench' ? '#a8865a' : '#1c1c1f', mat: zacht ? 'wol' : regen ? 'nylon' : 'katoen', e: 8, zoom: 592, zoomB: 16, taille: zacht ? 4 : -2, pad: zacht ? 0 : 1.5, kraagRug: regen ? 26 : 10,
+          rug: (g, t, o) => { const band = k().glad([[-o.b.taille - o.e - 6, 318], [o.b.taille + o.e + 6, 318], [o.b.taille + o.e + 6, 332], [-o.b.taille - o.e - 6, 332]], false, 1); k().zachtVlak(g, k().verschoven(band, 0, 2.5), '#000000', 0.35, 2.4); k().vorm(g, band, t, { kern: 0.74, rand: 0, lijn: 0.8, boven: 0.25 }); if (!zacht && !regen) naad(g, [[-o.b.schouder + 6, 150], [-o.b.schouder + 10, 220], [o.b.schouder - 10, 220], [o.b.schouder - 6, 150]], o.S, 0.4); },
           opening: zacht ? (o) => k().glad([[-o.nk + 2, 110], [o.nk - 2, 110], [o.nk + 6, 150], [24, 250], [30, 360], [46, o.zoom + 6], [-46, o.zoom + 6], [-30, 360], [-24, 250], [-o.nk - 6, 150]], false, 1)
             : (o) => k().glad([[-o.nk + 2, 110], [o.nk - 2, 110], [o.nk + 2, 150], [16, 220], [4, 330, 1], [20, 470], [30, o.zoom + 6], [-30, o.zoom + 6], [-20, 470], [-4, 330, 1], [-16, 220], [-o.nk - 2, 150]], false, 1),
           randOpening: (ctx2, o) => { for (const s of [-1, 1]) slag(ctx2, zacht ? [[s * 25, 252], [s * 31, 360], [s * 47, o.zoom]] : [[s * 5, 332], [s * 20, 470], [s * 31, o.zoom]], 0.4, 3); },
@@ -1204,7 +1267,7 @@
         romp: (g, t, o) => { const band = k().glad([[-90, o.zoom - 11], [90, o.zoom - 11], [90, o.zoom + 2], [-90, o.zoom + 2]], false, 1); ribBand(g, band, o.S, -90, 90, o.zoom - 11, o.zoom + 2, 2.4); rits(g, [[-30 - o.e - o.B * 2, 140], [-48 - o.e - o.B * 6, 210], [-42 - o.e - o.B * 12, o.zoom]], o.S, 0.5); zakSpleet(g, [[-30, 320], [-20, 356]], o.S, 0.7); },
         kraag: (c, o) => kraagZij(c, o.S, 90, 112, -20, 22, false) }); },
     overhemd: (st, m) => { const id = (st && st.id) || 'overhemd', los = id === 'katoenhemd' || id === 'zijde' || id === 'designer';
-      return ({ kleur: '#ecebe6', mat: id === 'zijde' ? 'zijde' : 'katoen', e: id === 'zijde' ? 2 : 0.6, zoom: los ? 400 : 384, halsX: -16, halsY: 108, mouwO: { eind: 'manchet', lang: 4 },
+      return ({ kleur: '#ecebe6', mat: id === 'zijde' ? 'zijde' : 'katoen', e: id === 'zijde' ? 2 : 0.6, zoom: los ? 400 : ingestopt(m), halsX: -16, halsY: 108, mouwO: { eind: 'manchet', lang: 4 },
         romp: (g, t, o) => { if (id !== 'zwarthemd') for (let y = 176; y < o.zoom - 6; y += 38) knoop(g, -46 - o.B * 8 + (y > 260 ? o.B * -4 : 0), y, 1.4, k().mix(o.S.b, '#c8c4ba', 0.35)); if (!los) for (const x of [-30, -6, 18]) plooi(g, [[x, o.zoom - 2], [x + 2, o.zoom - 24]], o.S, 0.35, 1.6); naad(g, [[-20, 140], [20, 146]], o.S, 0.3); },
         kraag: (c, o) => { const p = k().glad([[-20, 100], [16, 96], [22, 110], [8, 118], [-24, 128], [-28, 116]], false, 1); vlakMet(c, p, o.S, { kern: 0.6, rand: 0, boven: 0.3 }); } }); },
     col: (st, m) => { const rond = st && st.id === 'kasjmiertrui';
@@ -1267,7 +1330,7 @@
     // overjassen
     overjas: (st, m) => { const bont = st && st.id === 'bontkraag', caban = st && st.id === 'caban';
       return ({ kleur: caban ? '#1f2a44' : '#3a3d42', mat: 'wol', e: 8, buikRuim: 3, zoom: caban ? 470 : 588, uitloop: caban ? 4 : 8, halsX: -6, halsY: 118,
-        mouwO: { eind: 'zoom', lang: 6, pad: 3, plooi: 0.7 },
+        mouwO: { eind: 'zoom', lang: 6, pad: 1.5, plooi: 0.7 },
         romp: (g, t, o) => {
           if (!caban) voorRandZij(g, o.S, 230, o.zoom, -46 - o.e, o.B);
           else for (const y of [236, 286, 336]) knoop(g, -50 - o.e - o.B * 10, y, 2.6, '#15171b', '#5a5e66');
@@ -1298,7 +1361,7 @@
     const b = a.b, zoom = o.zoom, nk = o.nk;
     vlakMet(ctx, pad, S, { kern: 0.74, binnen: (g, t) => {
       patroon(g, S, [-b.schouder - 20, 96, b.schouder + 20, zoom + 10], m);
-      k().zachtVlak(g, k().ellips(-40, 190, 26, 40), t.l, 0.14 + S.M.glans * 0.3, 14);
+      k().zachtVlak(g, k().ellips(-40, 200, 26, 50), t.l, 0.12 + S.M.glans * 0.12, 18);
       // schouderbladen en de holte van de rug
       for (const s of [-1, 1]) { plooi(g, [[s * 12, 250], [s * 34, 236], [s * (b.borst - 4), 214]], S, 0.3, 2.4); plooi(g, [[s * 16, Math.min(zoom, 390) - 30], [s * 40, Math.min(zoom, 390) - 52]], S, 0.3, 2.4); }
       if (def.rugNaad !== false && (def.opening || zoom > 400)) naad(g, [[0, 130], [0, zoom]], S, 0.35);
@@ -1308,7 +1371,7 @@
     } });
     // kraag of halsband van achteren
     const hoog = def.kraagRug || 8;
-    const band = glad([[-nk - 4, 112 - hoog], [nk + 4, 112 - hoog], [nk + 9, 122], [0, 124], [-nk - 9, 122]], false, 1);
+    const band = glad([[-nk + 2, 112 - hoog], [0, 110 - hoog], [nk - 2, 112 - hoog], [nk + 6, 122], [0, 126], [-nk - 6, 122]], false, 1);
     vlakMet(ctx, band, { t: toon(S, -0.06), M: S.M }, { kern: 0.7, rand: 0.8, boven: 0.25, lijn: 0.8 });
     if (def.kapRug) {
       const kap = glad([[-nk - 18, 116], [-nk - 10, 104], [nk + 10, 104], [nk + 18, 116], [nk + 10, 176], [0, 200], [-nk - 10, 176]], false, 1);
@@ -1332,8 +1395,10 @@
     const d = defV;
     if (!d || d.mouwloos || d.mouw === 'geen') return;
     const S = stof(stuk, d.kleur, d.mat, m), B = buik(m);
-    const e = plek === 'bovenlijf' ? ((d.e || 1) + B * 1.5) * 0.7 : ((d.e || 4) + B * (d.buikRuim || 2.5)) * 0.75;
-    const o = Object.assign({ e, lang: plek === 'bovenlijf' ? 0 : 3 }, d.mouwO || {}, d.mouw === 'kort' ? { kort: d.kortL || 0.35, eind: d.kortEind || 'zoom' } : {});
+    const eR = plek === 'bovenlijf' ? (d.e || 1) + B * 1.5 : (d.e || 4) + B * (d.buikRuim || 2.5);
+    const e = eR * (plek === 'bovenlijf' ? 0.7 : 0.75);
+    const romp = { e: eR, pad: d.pad || 0, hy: d.halsY || (plek === 'bovenlijf' ? 112 : 116), nk: nekB(m) + (d.halsPlus || (plek === 'bovenlijf' ? 3 : 7)) };
+    const o = Object.assign({ e, lang: plek === 'bovenlijf' ? 0 : 3, romp }, d.mouwO || {}, d.mouw === 'kort' ? { kort: d.kortL || 0.35, eind: d.kortEind || 'zoom' } : {});
     if (m.kant === 'achter') o.na = null;
     mouwTeken(ctx, m, m.a, s, S, o);
     zetMouwTot(m, s, o.kort ? -999 : (o.lang || 0));
