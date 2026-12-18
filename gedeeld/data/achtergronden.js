@@ -48,7 +48,7 @@
 
   /*
    * De acht. soort: kanspunten per klussoort; fx: de rest in de sleutels van Persoon.fx (positief = goed voor jou);
-   * regels: wat anders laat spelen (zie REGELS hieronder); start: vier stukken startkleren zonder effect (advies 09 §3.4).
+   * regels: wat anders laat spelen (zie REGELS hieronder); start: vier stukken startkleren zonder effect (advies 09 §3.4); sinds 18 dec eenvoudig en donker, geen werkpak.
    * tekst: twee zinnen voor de kaart; goed, minder, speel: de drie regels in woorden; open: rang waarop de speelstijl opengaat.
    */
   var LIJST = [
@@ -59,19 +59,19 @@
       minder: 'Je neemt per klus iets minder mee.',
       speel: 'Je doet vooral straat- en kraakklussen.' },
     { id: 'bokser', naam: 'Bokser', stijl: 'geweld', soort: { geweld: 3 }, fx: { cd: -12, heat: -15 },
-      regels: { schade: -5 }, start: ['hemd', 'jogging', 'bokswraps', 'slippers'], open: 0,
+      regels: { schade: -5 }, start: ['hemd', 'jogging', 'bokswraps', 'grof'], open: 0,
       tekst: 'Je stond jaren in de ring en daarna aan de deur van een club. Een klap vang je op, maar onopvallend ben je niet.',
       goed: 'Geweldklussen lukken vaker en een mislukte geweldklus kost je minder gezondheid.',
       minder: 'Je wacht langer tussen klussen en valt sneller op bij de politie.',
       speel: 'Je doet vooral de zware klussen.' },
     { id: 'croupier', naam: 'Croupier', stijl: 'fraude', soort: { fraude: 4, invloed: 4 }, fx: { vl: -14 },
-      regels: { boete: -0.25 }, start: ['trouw', 'overhemd', 'pantalon', 'instappers'], open: 0,
+      regels: { boete: -0.25 }, start: ['trouw', 'katoenhemd', 'pantalon', 'instappers'], open: 0,
       tekst: 'Je deelde kaarten aan een speeltafel en zag elke avond hoeveel geld er langs ging. Je leest mensen en cijfers, maar hard wegrennen is niets voor jou.',
       goed: 'Fraude- en invloedklussen lukken vaker. Mislukt een fraudeklus, dan valt de boete lager uit.',
       minder: 'Vluchten lukt je minder vaak.',
       speel: 'Je doet vooral fraude en later invloed.' },
     { id: 'koerier', naam: 'Koerier', stijl: 'smokkel', soort: { smokkel: 3 }, fx: { vl: 15, heat: -15 },
-      regels: { reizen: -0.30, rijden: 0.10 }, start: ['windjack', 'tee', 'kort', 'zwaluw'], open: 0,
+      regels: { reizen: -0.30, rijden: 0.10 }, start: ['windjack', 'tee', 'jogging', 'sneakers'], open: 0,
       tekst: 'Je kent elke straat van de stad vanaf je scooter, met een pakketje achterop. Je bent snel weg, alleen kent de halve stad je gezicht.',
       goed: 'Smokkelklussen lukken vaker en je ontkomt makkelijker. In de Pixelstad reis en rijd je sneller.',
       minder: 'Je valt sneller op bij de politie.',
@@ -83,19 +83,19 @@
       minder: 'Je neemt per klus minder mee en valt sneller op.',
       speel: 'Je verdient vooral met dealen.' },
     { id: 'boekhouder', naam: 'Boekhouder', stijl: 'zaken', soort: {}, fx: { ink: 2, vl: -5 },
-      regels: { witwas: -3 }, start: ['leesbril', 'overhemd', 'chino', 'instappers'], open: 2,
+      regels: { witwas: -3 }, start: ['leesbril', 'katoenhemd', 'chino', 'instappers'], open: 2,
       tekst: 'Je deed de boeken voor bedrijven die liever niet alles opschreven. Je weet hoe geld schoon wordt, maar een achtervolging is niets voor jou.',
       goed: 'Je zaken leveren iets meer op en witwassen kost je minder.',
       minder: 'Vluchten lukt je minder vaak.',
       speel: 'Je bouwt aan zaken en wast veel geld wit.' },
     { id: 'barkeeper', naam: 'Barkeeper', stijl: 'familie', soort: {}, fx: { cd: 15, buit: 1.5, heat: -10 },
-      regels: { eer: 0.25, gesprek: 1 }, start: ['tee', 'spijker', 'canvas', 'silicoon'], open: 2,
+      regels: { eer: 0.25, gesprek: 1 }, start: ['tee', 'spijker', 'canvas', 'oorring'], open: 2,
       tekst: 'Je stond achter de bar waar de hele buurt een keer binnenkomt. Mensen vertellen je dingen en gunnen je wat, maar iedereen kent je gezicht.',
       goed: 'Je wacht korter tussen klussen, neemt iets meer mee en krijgt meer eer in je familie.',
       minder: 'Je valt sneller op bij de politie.',
       speel: 'Je speelt veel met en voor je familie.' },
     { id: 'student', naam: 'Student', stijl: 'gemengd', soort: {}, fx: { xp: 2.5, en: -1 },
-      regels: { training: -0.15, peetvaderBuit: 4 }, start: ['bucket', 'voetbal', 'spijker', 'canvas'], open: 0,
+      regels: { training: -0.15, peetvaderBuit: 4 }, start: ['pet', 'sweater', 'spijker', 'canvas'], open: 0,
       tekst: 'Je stopte halverwege je studie omdat er buiten meer te leren viel. Je pikt alles snel op, maar de lange nachten kosten je wat.',
       goed: 'Je krijgt meer XP en traint sneller. Als Peetvader wordt dat extra buit.',
       minder: 'Je energie komt iets langzamer terug.',

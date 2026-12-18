@@ -5,8 +5,8 @@
  * rood neon), drie tabs voor de drie zaken, je eigen personage groot met de nieuwe look, en de keuzes van deze zaak. Onderaan
  * de kassa: wat het kost en één knop met het bedrag ("Betalen € 250"). Vasthouden op "oude look" laat zien hoe je was.
  *
- * Tekenen alleen via de publieke API (Persoon.spec, Persoon.beeldNu). Een tik zet de keuze meteen aan (in dezelfde handler);
- * de pop tekent in het volgende beeld. De prijs rekent de pagina voor met gedeeld/data/uiterlijk.js; afrekenen doet de server
+ * Eén model (besluit eigenaar 18 december): de kapper doet haar, haarkleur en baard, de kliniek een litteken, de tatoeëerder
+ * een tattoo. Tekenen alleen via de publieke API (Persoon.spec met je rang, Persoon.beeldNu). Een tik tekent de man meteen. De prijs rekent de pagina voor met gedeeld/data/uiterlijk.js; afrekenen doet de server
  * (POST /api/uiterlijk/<zaak>) met dezelfde regels, via OW.api.post (één opdrachtsleutel, dubbel tikken boekt niet dubbel).
  * Na het betalen neemt de pagina rev en personage van de server over (OW.bewaar.zetRev).
  */
@@ -17,12 +17,13 @@
   const PAD = '/game/jij/uiterlijk';
   const ZAKEN = ['kapper', 'kliniek', 'tatoeeerder'];
   const TX = () => OW.teksten.uiterlijk;
-  const NM = () => Object.assign({}, OW.teksten.eersteDag.namen, OW.teksten.maker.namen);
-  const GR = () => Object.assign({}, OW.teksten.eersteDag.groepen, OW.teksten.maker.groepen);
+  const NM = () => OW.teksten.eersteDag.namen;
+  const GR = () => OW.teksten.eersteDag.groepen;
   const U = () => OW.data.uiterlijk;
   const P = () => OW.Persoon;
   const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const kopie = x => JSON.parse(JSON.stringify(x));
+  const rangNu = () => (OW.manKiezer ? OW.manKiezer.rangNu() : 0);
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const euro = c => OW.geld.tekst(c, { soort: 'kosten' });
   const heeftPersoon = S => !!(S && isObj(S.profiel) && isObj(S.profiel.char) && Object.keys(S.profiel.char).length);
@@ -30,55 +31,18 @@
   const ZAAK_ICO = { kapper: 'gereedschap', kliniek: 'hart', tatoeeerder: 'mes' };
 
   // ---------------------------------------------------------------- de keuzes per zaak
-  // soort: chip (woord), bol (kleur). waarden(p) → lijst; lees(p) → waarde; zet(p, v).
-  const km = (p, soort) => p.kenmerken.filter(k => k.soort === soort);
-  const zonder = (p, soort, plek) => { p.kenmerken = p.kenmerken.filter(k => !(k.soort === soort && (plek === undefined || k.plek === plek))); };
-  function vrijePlek(p) { return p.kenmerken.length < P().KENMERK_MAX; }
-  function veld(pad) {
-    const d = pad.split('.');
-    return { lees: p => d.reduce((x, k) => (x == null ? x : x[k]), p), zet: (p, v) => { let x = p; for (let i = 0; i < d.length - 1; i++) x = x[d[i]]; x[d[d.length - 1]] = v; } };
-  }
+  // Eén model (besluit eigenaar 18 december): de keuzes uit gedeeld/persoon/persoon.js (KEUZE). Kapper: haar, haarkleur en
+  // baard. Kliniek: een litteken. Tatoeëerder: een tattoo en zijn motief. soort: chip (woord) of bol (kleur).
+  const ZAAK_GROEPEN = { kapper: ['snit', 'haarkleur', 'baard'], kliniek: ['litteken'], tatoeeerder: ['tattoo', 'motief'] };
   function groepen(zaak) {
     const M = P(), nm = NM();
-    if (zaak === 'kapper') {
-      return [
-        Object.assign({ id: 'kapsel', soort: 'chip', waarden: p => M.kapselVolgorde(p.lijf.figuur).filter(k => M.KAPSELS[k].pakket <= M.PAKKET),
-          naam: v => nm.kapsel[v] || v }, veld('haar.kapsel'), { zet: (p, v) => { p.haar.kapsel = v; if (!M.KAPSELS[v].texturen.includes(p.haar.textuur)) p.haar.textuur = M.KAPSELS[v].texturen[0]; } }),
-        Object.assign({ id: 'textuur', soort: 'chip', waarden: p => M.KAPSELS[p.haar.kapsel].texturen, naam: v => nm.textuur[v] || v }, veld('haar.textuur')),
-        Object.assign({ id: 'haarkleur', soort: 'bol', waarden: () => Object.keys(M.HAAR), kleur: v => M.HAAR[v].b, naam: v => nm.haarkleur[v] || v },
-          veld('haar.kleur'), { zet: (p, v) => { p.haar.kleur = v; p.haar.verf = null; } }),
-        Object.assign({ id: 'tint', soort: 'chip', waarden: () => ['geen', 'uitgroei', 'punten', 'grijze-slapen'], naam: v => nm.tint[v] || v }, veld('haar.tint')),
-        Object.assign({ id: 'baard', soort: 'chip', waarden: () => M.BAARDEN, naam: v => nm.baard[v] || v, alleen: p => p.lijf.figuur !== 'v' }, veld('haar.baard'))
-      ];
-    }
-    if (zaak === 'kliniek') {
-      const gz = Object.keys(M.GEZICHTEN);
-      return [
-        { id: 'gezicht', soort: 'chip', waarden: () => gz, naam: v => TX().gezicht(gz.indexOf(v) + 1), lees: p => p.gezicht.preset,
-          zet: (p, v) => { for (const k of M.VORM_VELDEN) p.gezicht[k] = M.GEZICHTEN[v][k]; p.gezicht.preset = v; } },
-        Object.assign({ id: 'oogKleur', soort: 'bol', waarden: () => Object.keys(M.OOG), kleur: v => M.OOG[v], naam: v => nm.oogKleur[v] || v }, veld('gezicht.oogKleur')),
-        Object.assign({ id: 'neus', soort: 'chip', waarden: () => Object.keys(nm.neus), naam: v => nm.neus[v] }, veld('gezicht.neus')),
-        Object.assign({ id: 'kaak', soort: 'chip', waarden: () => Object.keys(nm.kaak), naam: v => nm.kaak[v] }, veld('gezicht.kaak')),
-        Object.assign({ id: 'figuur', soort: 'chip', waarden: () => ['m', 'v', 'n'], naam: v => nm.figuur[v] }, veld('lijf.figuur'),
-          { zet: (p, v) => { p.lijf.figuur = v; if (v === 'v') p.haar.baard = 'geen'; } }),
-        Object.assign({ id: 'bouw', soort: 'chip', waarden: () => ['smal', 'gemiddeld', 'stevig', 'breed'], naam: v => nm.bouw[v] }, veld('lijf.bouw')),
-        { id: 'litteken', soort: 'chip', veel: true, waarden: () => M.KENMERKEN.litteken.plek, naam: v => nm.litteken[v],
-          aan: (p, v) => km(p, 'litteken').some(k => k.plek === v),
-          zet: (p, v) => { if (km(p, 'litteken').some(k => k.plek === v)) zonder(p, 'litteken', v); else if (vrijePlek(p)) p.kenmerken.push({ soort: 'litteken', plek: v }); else throw new Error(TX().vol); } },
-        { id: 'sproeten', soort: 'chip', waarden: () => ['geen', 'licht', 'veel'], naam: v => nm.sproeten[v],
-          lees: p => { const k = km(p, 'sproeten')[0]; return k ? k.mate : 'geen'; },
-          zet: (p, v) => { const had = km(p, 'sproeten').length; zonder(p, 'sproeten'); if (v !== 'geen') { if (!had && !vrijePlek(p)) throw new Error(TX().vol); p.kenmerken.push({ soort: 'sproeten', mate: v }); } } }
-      ];
-    }
-    // tatoeëerder
-    return [
-      { id: 'tattoo', soort: 'tattoo' },
-      { id: 'piercing', soort: 'chip', veel: true, waarden: () => M.KENMERKEN.piercing.plek, naam: v => nm.piercing[v],
-        aan: (p, v) => km(p, 'piercing').some(k => k.plek === v),
-        zet: (p, v) => { if (km(p, 'piercing').some(k => k.plek === v)) zonder(p, 'piercing', v); else if (vrijePlek(p)) p.kenmerken.push({ soort: 'piercing', plek: v, metaal: st.metaal }); else throw new Error(TX().vol); } },
-      { id: 'metaal', soort: 'chip', waarden: () => M.KENMERKEN.piercing.metaal, naam: v => nm.metaal[v], lees: () => st.metaal,
-        zet: (p, v) => { st.metaal = v; for (const k of km(p, 'piercing')) k.metaal = v; } }
-    ];
+    return ZAAK_GROEPEN[zaak].map(id => ({
+      id, soort: id === 'haarkleur' ? 'bol' : 'chip',
+      waarden: () => M.KEUZE[id], naam: v => (nm[id] && nm[id][v]) || v,
+      kleur: v => (M.HAAR[v] ? M.HAAR[v].b : null),
+      lees: p => M.keuzes(p)[id],
+      alleen: id === 'motief' ? (p => M.keuzes(p).tattoo !== 'geen') : null
+    }));
   }
 
   // ---------------------------------------------------------------- sfeerbeeld per zaak (canvas 1200 × 330)
@@ -175,11 +139,16 @@
     const doek = st.el.querySelector('[data-pop]');
     const p = st.toonOud ? st.oud : st.nieuw;
     const o = popOpties();
-    const sl = [P().sleutel(p), st.zaak, o.maat, o.dpr].join('|');
+    // de leeftijd volgt je rang (de tekenaar krijgt hem mee); het doek draagt wat naar de tekenaar ging (voor tests)
+    const spec = P().spec(p, {}, { rang: rangNu() });
+    doek.setAttribute('data-sleutel', spec.sleutel);
+    doek.setAttribute('data-trap', String(spec.leeftijd));
+    doek.setAttribute('data-man', JSON.stringify(spec.man));
+    const sl = [spec.sleutel, st.zaak, o.maat, o.dpr].join('|');
     if (doek.__sl === sl) return;
     doek.__sl = sl;
     let bron = st.cache.get(sl);
-    if (!bron) { bron = P().beeldNu(P().spec(p), o); st.cache.set(sl, bron); if (st.cache.size > 24) st.cache.delete(st.cache.keys().next().value); }
+    if (!bron) { bron = P().beeldNu(spec, o); st.cache.set(sl, bron); if (st.cache.size > 24) st.cache.delete(st.cache.keys().next().value); }
     const b = Math.round(bron.width / o.dpr), hh = Math.round(bron.height / o.dpr);
     if (doek.width !== bron.width || doek.height !== bron.height) { doek.width = bron.width; doek.height = bron.height; }
     doek.style.inlineSize = b + 'px'; doek.style.blockSize = hh + 'px';
@@ -202,33 +171,16 @@
   function keuzeHtml(gr) {
     const p = st.nieuw, gn = GR();
     if (gr.alleen && !gr.alleen(p)) return '';
-    if (gr.soort === 'tattoo') return tattooHtml();
     const waarden = gr.waarden(p);
-    const nu = gr.lees ? gr.lees(p) : null;
-    return h`<fieldset class="ui-groep"><legend>${gn[gr.id] || TX().groepen[gr.id] || gr.id}</legend>
+    const nu = gr.lees(p);
+    return h`<fieldset class="ui-groep"><legend>${gn[gr.id] || gr.id}</legend>
       <div class="ui-keuzes${gr.soort === 'bol' ? ' ui-keuzes--bol' : ''}">${waarden.map(v => {
-        const aan = gr.veel ? gr.aan(p, v) : nu === v;
+        const aan = nu === v;
         const naam = gr.naam(v);
         return gr.soort === 'bol'
           ? h`<button type="button" class="ui-bol${aan ? ' is-aan' : ''}" data-actie="ui-kies" data-arg="${gr.id + '|' + v}" aria-pressed="${aan}" title="${naam}" aria-label="${naam}"><i style="--bol:${gr.kleur(v)}"></i></button>`
           : h`<button type="button" class="ui-chip${aan ? ' is-aan' : ''}" data-actie="ui-kies" data-arg="${gr.id + '|' + v}" aria-pressed="${aan}">${naam}</button>`;
       })}</div></fieldset>`;
-  }
-
-  function tattooHtml() {
-    const t = TX(), nm = NM(), M = P();
-    const heb = km(st.nieuw, 'tattoo').concat(km(st.nieuw, 'piercing'));
-    return h`<fieldset class="ui-groep"><legend>${t.nieuwe}</legend>
-        <p class="ui-sub">${t.plek}</p>
-        <div class="ui-keuzes">${M.KENMERKEN.tattoo.plek.map(v => h`<button type="button" class="ui-chip${st.tatPlek === v ? ' is-aan' : ''}" data-actie="ui-tplek" data-arg="${v}" aria-pressed="${st.tatPlek === v}">${nm.tattoo[v]}</button>`)}</div>
-        <p class="ui-sub">${t.motief}</p>
-        <div class="ui-keuzes">${M.KENMERKEN.tattoo.motief.map(v => h`<button type="button" class="ui-chip${st.tatMotief === v ? ' is-aan' : ''}" data-actie="ui-tmotief" data-arg="${v}" aria-pressed="${st.tatMotief === v}">${nm.motief[v]}</button>`)}</div>
-      </fieldset>
-      <fieldset class="ui-groep"><legend>${t.jouwInkt}</legend>
-        ${heb.length ? h`<ul class="ui-inkt">${heb.map(k => h`<li><span>${k.soort === 'tattoo' ? nm.motief[k.motief] + ', ' + nm.tattoo[k.plek].toLowerCase() : GR().piercing + ': ' + nm.piercing[k.plek].toLowerCase()}</span>
-          <button type="button" class="knop knop--stil knop--klein" data-actie="ui-weg" data-arg="${k.soort + '|' + k.plek}">${t.weg}</button></li>`)}</ul>`
-          : h`<p class="ui-sub">${t.geenInkt}</p>`}
-      </fieldset>`;
   }
 
   function keuzesHtml() { return h`${groepen(st.zaak).map(keuzeHtml)}`; }
@@ -284,7 +236,8 @@
     </div>`;
   }
 
-  function wissel() { st.versie++; planPop(); OW.na(); }
+  // een keuze tekent de man meteen opnieuw (in dezelfde taak); de rest van de pagina volgt in het volgende beeld
+  function wissel() { st.versie++; tekenPop(); OW.na(); }
 
   OW.pagina('jij-uiterlijk', {
     pad: PAD, titel: 'Uiterlijk',
@@ -293,9 +246,9 @@
       const S = w.S;
       const vraag = new URLSearchParams(location.search).get('zaak');
       const zaak = ZAKEN.includes(vraag) ? vraag : 'kapper';
-      const persoon = heeftPersoon(S) ? P().schoon(S.profiel.char) : P().VOORBEELDEN[0];
+      const persoon = heeftPersoon(S) ? P().man(S.profiel.char) : P().VOORBEELDEN[0];
       st = { el: null, zaak, oud: persoon, nieuw: kopie(persoon), info: null, munt: 'bank', versie: 0, toonOud: false, cache: new Map(),
-        gepland: false, tatPlek: 'onderarm-l', tatMotief: null, metaal: 'zilver' };
+        gepland: false };
       const mijn = st;
       OW.morph(root, geraamte().html);
       st.el = root.querySelector('[data-uiterlijk-pagina]');
@@ -321,42 +274,23 @@
       });
       p.actie('ui-kies', arg => {
         const [id, v] = String(arg).split('|');
-        const gr = groepen(st.zaak).find(g => g.id === id);
-        if (!gr) return;
-        const x = kopie(st.nieuw);
-        gr.zet(x, v);
-        st.nieuw = P().schoon(x);
-        wissel();
-      });
-      const zetTattoo = () => {
-        if (!st.tatPlek || !st.tatMotief) return;
-        const x = kopie(st.nieuw);
-        const had = km(x, 'tattoo').some(k => k.plek === st.tatPlek);
-        zonder(x, 'tattoo', st.tatPlek);
-        if (!had && !vrijePlek(x)) throw new Error(TX().vol);
-        x.kenmerken.push({ soort: 'tattoo', plek: st.tatPlek, motief: st.tatMotief });
-        st.nieuw = P().schoon(x);
-      };
-      p.actie('ui-tplek', v => { st.tatPlek = v; if (st.tatMotief) zetTattoo(); wissel(); });
-      p.actie('ui-tmotief', v => { st.tatMotief = v; zetTattoo(); wissel(); });
-      p.actie('ui-weg', arg => {
-        const [soort, plek] = String(arg).split('|');
-        const x = kopie(st.nieuw); zonder(x, soort, plek); st.nieuw = P().schoon(x);
+        if (!groepen(st.zaak).some(g => g.id === id)) return;
+        st.nieuw = P().manMet(st.nieuw, { [id]: v });
         wissel();
       });
       p.actie('ui-munt', m => { st.munt = m; OW.na(); });
-      p.actie('ui-reset', () => { st.nieuw = kopie(st.oud); st.tatMotief = null; wissel(); });
+      p.actie('ui-reset', () => { st.nieuw = kopie(st.oud); wissel(); });
       p.actie('ui-betaal', async () => {
         const pr = prijsNu();
         if (pr.niets) return;
         const munten = st.info ? st.info.munten[st.zaak] : ['bank'];
         const munt = munten.includes(st.munt) ? st.munt : 'bank';
-        const a = await OW.api.post('/api/uiterlijk/' + st.zaak, { persoon: st.nieuw, munt });
+        const a = await OW.api.post('/api/uiterlijk/' + st.zaak, { persoon: P().keuzes(st.nieuw), munt });
         if (st !== mijn) return;
         const S2 = w.S;
         S2.profiel.char = a.stand.profiel.char;
         OW.bewaar.zetRev(a.rev, JSON.stringify(a.stand));
-        st.oud = a.persoon; st.nieuw = kopie(a.persoon); st.tatMotief = null;
+        st.oud = a.persoon; st.nieuw = kopie(a.persoon);
         if (st.info && a.tegoed) st.info.tegoed = a.tegoed;
         OW.meld({ soort: 'winst', titel: TX().klaar(st.zaak), tekst: a.betaald ? TX().betaald(euro(a.betaald)) : '', ico: 'vink' });
         wissel();
@@ -378,10 +312,9 @@
       OW.api.get('/api/uiterlijk').then(i => {
         if (st !== mijn) return;
         st.info = i;
-        if (i.persoon) { st.oud = i.persoon; if (P().sleutel(st.nieuw) === P().sleutel(persoon)) st.nieuw = kopie(i.persoon); }
+        // de server geeft de man met de leeftijd van je rang; wat je al koos blijft staan
+        if (i.persoon) { st.oud = i.persoon; st.nieuw = P().manMet(i.persoon, P().keuzes(st.nieuw)); }
         st.munt = (i.tegoed.bank || 0) >= i.prijzen[st.zaak] ? 'bank' : 'zwart';
-        const pc = km(st.oud, 'piercing')[0];
-        if (pc) st.metaal = pc.metaal;
         wissel();
       }, () => {});
     }

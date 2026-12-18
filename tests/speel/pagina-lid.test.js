@@ -218,7 +218,7 @@ test('Instellingen: profiel, geluid, thema, minder beweging, alles met het toets
       }));
       assert.equal(uit.h1, 'Profiel en instellingen');
       assert.ok(uit.naam.length > 0);
-      assert.deepEqual(uit.links, ['Personage en straatnaam wijzigen', 'Lidmaatschap', 'Code invullen']);
+      assert.deepEqual(uit.links, ['Uiterlijk en straatnaam wijzigen', 'Lidmaatschap', 'Code invullen']);
       assert.ok(uit.account);
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
       assert.deepEqual(fouten, []);

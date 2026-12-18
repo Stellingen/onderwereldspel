@@ -14,7 +14,7 @@
 //   ze komen nergens anders terecht. Daarna inloggen met POST /api/beheer/inloggen {naam, ww, code}.
 // De database komt uit dezelfde variabelen als de server (server/config.js, dbConfig).
 
-const { dbConfig, leesGeheim } = require('../server/config');
+const { dbConfig, leesGeheim, testfaseAan } = require('../server/config');
 const { maakPool } = require('../server/db/pool');
 const WW = require('../server/lib/wachtwoord');
 const HERSTEL = require('../server/lib/herstel');
@@ -55,11 +55,18 @@ function vraagVerborgen(vraag) {
 async function hoofd() {
   const a = args(process.argv);
   if (!a.naam) throw new Error('Gebruik: node scripts/maak-beheerder.js <gebruikersnaam> [--eigenaar] [--geboren JJJJ-MM]');
-  if (!process.env.OW_SLEUTEL || !process.env.OW_GEHEIM) throw new Error('OW_SLEUTEL en OW_GEHEIM ontbreken; gebruik dezelfde waarden als de server');
-  const sleutel = leesGeheim('OW_SLEUTEL', process.env.OW_SLEUTEL);
-  const geheim = leesGeheim('OW_GEHEIM', process.env.OW_GEHEIM);
   const cfg = dbConfig(process.env);
   if (!cfg) throw new Error('Geen database ingesteld (MYSQL_URL, OW_DB_URL of OW_DB_SOCKET met OW_DB_NAAM).');
+  // testfase (OW_TESTFASE=aan): ontbrekende sleutels komen net als bij de server uit de database (server/lib/sleutels.js)
+  const env = Object.assign({}, process.env);
+  const ontbreekt = ['OW_SLEUTEL', 'OW_GEHEIM'].filter(n => !env[n]);
+  if (ontbreekt.length && testfaseAan(env)) {
+    const p0 = maakPool(cfg, { connectionLimit: 1 });
+    try { Object.assign(env, await require('../server/lib/sleutels').haalOfMaak(p0, ontbreekt)); } finally { await p0.end().catch(() => {}); }
+  }
+  if (!env.OW_SLEUTEL || !env.OW_GEHEIM) throw new Error('OW_SLEUTEL en OW_GEHEIM ontbreken; gebruik dezelfde waarden als de server');
+  const sleutel = leesGeheim('OW_SLEUTEL', env.OW_SLEUTEL);
+  const geheim = leesGeheim('OW_GEHEIM', env.OW_GEHEIM);
 
   const pool = maakPool(cfg, { connectionLimit: 1 });
   try {

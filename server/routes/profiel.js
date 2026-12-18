@@ -5,17 +5,19 @@
 //   GET  /api/profiel               je eigen personage: {persoon (of null), straatnaam, gratis_tot, gratis, vrij}
 //                                   vrij = de velden die je ook na de 24 uur zonder kosten verandert (06 §5.4)
 //   POST /api/profiel/persoon       {persoon, straatnaam?, opdracht?} → {rev, stand, persoon, straatnaam, gratis_tot}
-//                                   Persoon.controle beslist: een onbekend veld, een ongeldige waarde of iets uit een later
-//                                   pakket (nog niet te krijgen) geeft 422 met de fouten. Naam en achtergrond zet de server.
-//                                   Binnen 24 uur na het maken van het account is alles gratis. Daarna alleen uitstraling,
-//                                   make-up, hoofdbedekking, houding en bril; de rest is betaald werk voor kapper, kliniek of
-//                                   tatoeëerder (M3-09) en geeft 402 {code:'betalen', waar}. Een andere straatnaam: na de
+//                                   Eén model (besluit eigenaar 18 december): `persoon` mag de losse keuzes zijn ({huid,
+//                                   snit, haarkleur, baard, litteken, tattoo, motief}) of een heel persoon; de server maakt er
+//                                   de man van (Persoon.controleMan), oude of onbekende waarden worden stil de standaard.
+//                                   Naam, achtergrond en leeftijd (uit de rang) zet de server.
+//                                   Binnen 24 uur na het maken van het account is alles gratis. Daarna is elke andere keuze
+//                                   betaald werk voor kapper, kliniek of tatoeëerder (M3-09) en geeft 402 {code:'betalen', waar}. Een andere straatnaam: na de
 //                                   eerste dag eens per 30 dagen (403 naam_te_vroeg met `vanaf`, wachtsleutel ED.NAAM_WACHT,
 //                                   gelijk aan /api/persoon), bezet 409 met voorstellen, ongepast of gereserveerd 422.
 //                                   Een account zonder personage moet zijn eerste personage met een straatnaam bewaren.
 //                                   Hooguit 60 per minuut per account (de maker bewaart vanzelf na een pauze).
-//   GET  /api/profiel/:naam         publiek: {straatnaam, persoon, sleutel, aan, toon} van een speler (06 §1.3); 404 als
-//                                   de naam niet bestaat of nog geen personage heeft.
+//   GET  /api/profiel/:naam         publiek: {straatnaam, persoon, sleutel, aan, toon, rang} van een speler (06 §1.3); 404
+//                                   als de naam niet bestaat of nog geen personage heeft. persoon.lijf.leeftijd = de trap van
+//                                   zijn rang, zodat hij op zijn leeftijd getekend wordt.
 // Elk antwoord heeft X-OW-Tijd.
 
 const express = require('express');
@@ -31,26 +33,26 @@ const { maakTeller } = require('../mw/rem');
 const json = express.json({ limit: '16kb', type: 'application/json', strict: true });
 const VELDEN = new Set(['persoon', 'straatnaam', 'opdracht']);
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const RANG = require('../../gedeeld/regels/rangen');
+const tegoed = require('../lib/tegoed');
+// rang en leeftijdstrap van een account (uit de xp; zonder tegoed rang 0)
+async function rangVan(q, id) {
+  const t = await tegoed.lees(q, id);
+  return t ? RANG.stand(Number(t.xp) || 0).rang : 0;
+}
 
-// Ook na de 24 uur gratis (06 §5.4): uitstraling, make-up, hoofdbedekking, houding en bril.
-const VRIJ = ['lijf.houding', 'gezicht.uitstraling', 'gezicht.lip', 'gezicht.makeup', 'haar.hoofdbedekking', 'kenmerken.bril'];
+// Na de 24 uur is niets van het uiterlijk meer gratis (één model: de vrije velden houding, uitstraling, make-up en
+// hoofdbedekking liggen vast). Blijft in het antwoord voor de maker.
+const VRIJ = [];
 
-function lees(o, pad) { let x = o; for (const k of pad.split('.')) { if (!isObj(x)) return undefined; x = x[k]; } return x; }
-function zet(o, pad, w) { const d = pad.split('.'); let x = o; for (let i = 0; i < d.length - 1; i++) x = x[d[i]]; x[d[d.length - 1]] = w; }
-const kopie = x => JSON.parse(JSON.stringify(x));
-
-// Het nieuwe personage met alles wat ook na 24 uur vrij is teruggezet naar het oude. Is dat gelijk aan het oude, dan
-// veranderde alleen iets vrijs. Anders: welke betaalde plek hoort erbij (kapper, tatoeëerder of kliniek).
+// Welke betaalde zaak hoort bij het verschil tussen oud en nieuw (alleen de keuzes van de speler; de leeftijd volgt de rang
+// en telt niet): null als er niets veranderde, anders kapper (haar, baard), tatoeëerder (alleen tattoo) of kliniek (de rest).
 function betaaldVerschil(oud, nieuw) {
-  const x = kopie(nieuw);
-  for (const pad of VRIJ) if (pad !== 'kenmerken.bril') zet(x, pad, kopie(lees(oud, pad)));
-  x.kenmerken = x.kenmerken.filter(k => k.soort !== 'bril').concat(oud.kenmerken.filter(k => k.soort === 'bril'));
-  const a = Persoon.schoon(x), b = Persoon.schoon(oud);
-  if (Persoon.sleutel(a) === Persoon.sleutel(b)) return null;
-  if (JSON.stringify(a.haar) !== JSON.stringify(b.haar)) return 'kapper';
-  const inkt = s => JSON.stringify(s.kenmerken.filter(k => k.soort === 'tattoo' || k.soort === 'piercing').map(k => JSON.stringify(k)).sort());
-  const rest = s => Object.assign({}, s, { haar: null, kenmerken: s.kenmerken.filter(k => k.soort !== 'tattoo' && k.soort !== 'piercing').map(k => JSON.stringify(k)).sort() });
-  if (inkt(a) !== inkt(b) && JSON.stringify(rest(a)) === JSON.stringify(rest(b))) return 'tatoeeerder';
+  const a = Persoon.keuzes(oud), b = Persoon.keuzes(nieuw);
+  const anders = Object.keys(a).filter(k => a[k] !== b[k] && !(k === 'motief' && a.tattoo === 'geen' && b.tattoo === 'geen'));
+  if (!anders.length) return null;
+  if (anders.some(k => k === 'snit' || k === 'haarkleur' || k === 'baard')) return 'kapper';
+  if (anders.every(k => k === 'tattoo' || k === 'motief')) return 'tatoeeerder';
   return 'kliniek';
 }
 
@@ -95,9 +97,10 @@ async function bewaar(db, account, lijf, nu) {
     } else if (gevraagd != null) naam = a.straatnaam;
 
     // personage: precies volledig en geldig; naam en achtergrond van de server
-    const x = Object.assign({}, lijf.persoon, { naam, achtergrond: had ? had.achtergrond : null });
-    const ctl = Persoon.controle(x);
+    const ctl = Persoon.controleMan(lijf.persoon);
     if (!ctl.ok) throw new Fout(422, 'persoon', TEKST.server.persoon, { fouten: ctl.fouten.slice(0, 8) });
+    ctl.persoon = Persoon.manMet(Object.assign({}, had || {}, { naam, achtergrond: had ? had.achtergrond : null }), lijf.persoon);
+    ctl.persoon.lijf.leeftijd = Persoon.trapVanRang(await rangVan(c, account.id));
 
     if (had && !gratis) {
       const waar = betaaldVerschil(had, ctl.persoon);
@@ -154,8 +157,9 @@ module.exports = function profiel(app, ctx) {
     const { stand } = await leesStand(ctx.db, req.account.id, false);
     const [a] = await rijen(ctx.db, 'SELECT straatnaam, gemaakt_op FROM accounts WHERE id = ?', [req.account.id]);
     const tot = ED.gratisTot(a.gemaakt_op);
+    const rang = await rangVan(ctx.db, req.account.id);
     res.set('X-OW-Tijd', String(klok())).json({
-      persoon: ED.heeftPersoon(stand) ? Persoon.schoon(stand.profiel.char) : null,
+      persoon: ED.heeftPersoon(stand) ? Persoon.metLeeftijd(Persoon.man(stand.profiel.char), rang) : null, rang,
       straatnaam: a.straatnaam, gratis_tot: tot, gratis: klok() <= tot, vrij: VRIJ
     });
   }));
@@ -184,7 +188,8 @@ module.exports = function profiel(app, ctx) {
     if (!a) return nee(res, 404, 'onbekend', TEKST.server.onbekend);
     const { stand } = await leesStand(ctx.db, a.id, false);
     if (!ED.heeftPersoon(stand)) return nee(res, 404, 'onbekend', TEKST.server.onbekend);
-    const persoon = Persoon.schoon(stand.profiel.char);
+    const rang = await rangVan(ctx.db, a.id);
+    const persoon = Persoon.metLeeftijd(Persoon.man(stand.profiel.char), rang);
     let aan = {}, toon = {};
     try {
       const [k] = await rijen(ctx.db, 'SELECT aan, toon FROM kast WHERE account_id = ?', [a.id]);
@@ -193,7 +198,7 @@ module.exports = function profiel(app, ctx) {
     // statusbezit: titel en rand van het duurste ding (gedeeld/data/status.js)
     const st = await rijen(ctx.db, "SELECT ref FROM bezit WHERE account_id = ? AND soort = 'status'", [a.id]);
     const h = require('../../gedeeld/data/status').hoogste(st.map(x => x.ref));
-    res.set('X-OW-Tijd', String(klok())).json({ straatnaam: a.straatnaam, persoon, sleutel: Persoon.sleutel(persoon), aan, toon,
+    res.set('X-OW-Tijd', String(klok())).json({ straatnaam: a.straatnaam, persoon, sleutel: Persoon.sleutel(persoon), aan, toon, rang,
       titel: h ? h.titel : null, rand: h ? h.rand : null });
   }));
 };

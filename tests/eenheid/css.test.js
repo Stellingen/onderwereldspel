@@ -253,14 +253,11 @@ const UITZONDERINGEN = [
   { bestand: 'css/30-componenten/doelen.css', soort: 'letter', mag: PX_LETTER('10|8'), reden: 'nummer in de hoek van een trede' },
   // de paskamer is een beeld met vaste maten (--uit-pop): de namen onder de plekken naast de pop passen alleen zo
   { bestand: 'css/40-schermen/uitrusting.css', soort: 'letter', mag: PX_LETTER('10|9\\.5|11'), reden: 'namen op het podium (beeld)' },
-  // de maker: aan het personage wordt niet meer ontwikkeld (STIJL.md, 12 december); 13 px valt tussen --t-xs en --t-s
-  { bestand: 'css/40-schermen/maker.css', soort: 'letter', mag: /^font-size "\.8125rem" komt niet uit de schaal/, reden: 'personage bevroren' },
   // een lokale stapel binnen een sfeerbeeld met isolation:isolate (doek, verloop, pop, tekst): de getallen gelden alleen
   // binnen dat beeld en er zijn meer lagen dan stapel-onder, -basis en -boven
   { bestand: 'css/30-componenten/doelen.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
   { bestand: 'css/40-schermen/achtergrond.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
   { bestand: 'css/40-schermen/kopbeeld.css', soort: 'stapel', mag: /^z-index (2|-2|-3);/, reden: 'lokale stapel in het sfeerbeeld' },
-  { bestand: 'css/40-schermen/maker.css', soort: 'stapel', mag: /^z-index (-2|-3);/, reden: 'lokale stapel in het toneel' },
   { bestand: 'css/40-schermen/uiterlijk.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
   { bestand: 'css/40-schermen/jij.css', soort: 'stapel', mag: /^z-index calc\(var\(--stapel-boven\) \+ 1\);/, reden: 'net boven een laag in het familiewapen en de kop' },
   // minder beweging: deze regels moeten elke animatie uit elke laag overschrijven

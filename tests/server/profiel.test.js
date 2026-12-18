@@ -132,46 +132,45 @@ test('POST: het eerste personage vraagt een straatnaam; daarna bewaard met rev +
   assert.equal(g.json.straatnaam, 'Koele Kofi');
 });
 
-test('POST: Persoon.controle weigert ongeldige en niet te krijgen keuzes (422 met de fouten)', async () => {
+test('POST: één model; oude of onbekende waarden vallen stil terug, alleen de keuzes blijven (besluit eigenaar 18 december)', async () => {
   const { id, persoon } = await metPersoon();
+  assert.equal(Persoon.isMan(persoon), true);
   const rev = (await stand(id)).rev;
-  const geval = async (x, pad) => {
+  const kopie = x => JSON.parse(JSON.stringify(x));
+  for (const x of [Object.assign({}, persoon, { huid: 'h99' }), Object.assign(kopie(persoon), { haar: Object.assign({}, persoon.haar, { kapsel: 'kuif' }) }),
+    Object.assign(kopie(persoon), { lijf: { figuur: 'v', bouw: 'breed', leeftijd: 4 } }), Object.assign({}, persoon, { geld: 1e9 }),
+    Object.assign(kopie(persoon), { haar: Object.assign({}, persoon.haar, { hoofdbedekking: { soort: 'hoofddoek', kleur: 'zwart' } }) })]) {
     const r = await bewaar(id, x);
-    assert.equal(r.status, 422, pad + ' ' + JSON.stringify(r.json));
-    assert.equal(r.json.code, 'persoon');
-    assert.ok(r.json.fouten.some(f => f.pad === pad || f.pad.startsWith(pad)), pad + ': ' + JSON.stringify(r.json.fouten));
-  };
-  await geval(Object.assign({}, persoon, { huid: 'h99' }), 'huid');
-  await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { kapsel: 'kuif' }) }), 'haar.kapsel');   // pakket 2: nog niet te krijgen
-  await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { verf: 'blauw' }) }), 'haar.verf');
-  await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { haar: Object.assign({}, persoon.haar, { hoofdbedekking: { soort: 'hoofddoek', kleur: 'zwart' } }) }), 'haar.hoofdbedekking');
-  await geval(Object.assign({}, persoon, { geld: 1e9 }), '');
-  await geval(Object.assign({}, persoon, { kenmerken: Array.from({ length: 7 }, (x, i) => ({ soort: 'tattoo', plek: Persoon.KENMERKEN.tattoo.plek[i], motief: 'ster' })) }), 'kenmerken');
-  await geval(Object.assign(JSON.parse(JSON.stringify(persoon)), { gezicht: Object.assign({}, persoon.gezicht, { preset: 'g05' }) }), 'gezicht.preset');
+    assert.equal(r.status, 200, JSON.stringify(r.json).slice(0, 200));
+    assert.equal(Persoon.isMan(r.json.persoon), true);
+    assert.deepEqual(Persoon.keuzes(r.json.persoon), Persoon.keuzes(persoon), 'niets veranderd wat de speler kiest');
+    assert.equal(r.json.persoon.lijf.leeftijd, 0);
+  }
+  // alleen de keuzes die anders worden mag ook
+  const k = await bewaar(id, { snit: 'krul', haarkleur: 'blond' });
+  assert.equal(k.status, 200);
+  assert.deepEqual(Persoon.keuzes(k.json.persoon), Object.assign({}, Persoon.keuzes(persoon), { snit: 'krul', haarkleur: 'blond' }));
+  const g = await vraag('/api/profiel', { id });
+  assert.deepEqual(Persoon.keuzes(g.json.persoon), Persoon.keuzes(k.json.persoon), 'teruglezen geeft dezelfde keuzes');
+  assert.equal(g.json.rang, 0);
+  assert.ok((await stand(id)).rev > rev);
+  assert.equal((await bewaar(id, 'Kees')).status, 422, 'geen object');
   const r = await vraag('/api/profiel/persoon', { id, body: { persoon, opdracht: opdracht(), geld: 5 } });
   assert.equal(r.status, 400, 'een onbekend veld in het verzoek');
-  assert.equal((await stand(id)).rev, rev, 'niets bewaard');
 });
 
-test('na 24 uur: houding, uitstraling, make-up, hoofdbedekking en bril gratis; haar, gezicht en tattoos niet; naam eens per 30 dagen', async () => {
+test('na 24 uur: haar en baard bij de kapper, litteken in de kliniek, tattoo bij de tatoeëerder; de leeftijd telt nooit; naam eens per 30 dagen', async () => {
   const { id, persoon } = await metPersoon(Persoon.VOORBEELDEN[1]);
   const was = klok;
   klok += 25 * UUR;
   try {
     const g = await vraag('/api/profiel', { id });
     assert.equal(g.json.gratis, false);
-    const vrij = met(persoon, q => {
-      q.lijf.houding = 'breed';
-      q.gezicht.uitstraling = 'koel';
-      q.gezicht.lip = 'l4';
-      q.gezicht.makeup.liner = 'vleugel';
-      q.haar.hoofdbedekking = { soort: 'beanie', kleur: 'bordeaux' };
-      q.kenmerken.push({ soort: 'bril', vorm: 'rond' });
-    });
-    const r = await bewaar(id, vrij);
-    assert.equal(r.status, 200, JSON.stringify(r.json));
-    const st = (await stand(id)).stand.profiel.char;
-    assert.deepEqual([st.lijf.houding, st.gezicht.uitstraling, st.haar.hoofdbedekking.soort, st.kenmerken.find(k => k.soort === 'bril').vorm], ['breed', 'koel', 'beanie', 'rond']);
+    assert.deepEqual(g.json.vrij, []);
+    // hetzelfde opslaan mag, ook met een andere leeftijd (die volgt de rang, niet de speler)
+    const zelfde = await bewaar(id, Object.assign(JSON.parse(JSON.stringify(persoon)), { lijf: Object.assign({}, persoon.lijf, { leeftijd: 3 }) }));
+    assert.equal(zelfde.status, 200, JSON.stringify(zelfde.json));
+    assert.equal(zelfde.json.persoon.lijf.leeftijd, 0);
     const nee = async (x, waar) => {
       const a = await bewaar(id, x);
       assert.equal(a.status, 402, waar + ' ' + JSON.stringify(a.json));
@@ -179,24 +178,24 @@ test('na 24 uur: houding, uitstraling, make-up, hoofdbedekking en bril gratis; h
       assert.equal(a.json.waar, waar);
       assert.equal(a.json.fout, TEKST.server.betalen[waar]);
     };
-    await nee(met(vrij, q => { q.haar.kapsel = 'bob'; }), 'kapper');
-    await nee(met(vrij, q => { q.haar.kleur = 'rood'; }), 'kapper');
-    await nee(met(vrij, q => { q.gezicht.neus = 'haak'; }), 'kliniek');
-    await nee(met(vrij, q => { q.lijf.bouw = 'breed'; }), 'kliniek');
-    await nee(met(vrij, q => { q.kenmerken.push({ soort: 'tattoo', plek: 'nek', motief: 'roos' }); }), 'tatoeeerder');
-    await nee(met(vrij, q => { q.kenmerken.push({ soort: 'litteken', plek: 'wang' }); }), 'kliniek');
+    await nee({ snit: 'kaal' }, 'kapper');
+    await nee({ haarkleur: 'blond' }, 'kapper');
+    await nee({ baard: 'snor' }, 'kapper');
+    await nee({ litteken: 'wang' }, 'kliniek');
+    await nee({ huid: 'h02' }, 'kliniek');
+    await nee({ tattoo: 'nek', motief: 'roos' }, 'tatoeeerder');
     // een andere straatnaam: eens per 30 dagen
-    const n = await bewaar(id, vrij, { straatnaam: 'Nieuwe Naam' });
+    const n = await bewaar(id, persoon, { straatnaam: 'Nieuwe Naam' });
     assert.equal(n.status, 200, JSON.stringify(n.json));
     assert.equal((await acc(id)).straatnaam, 'Nieuwe Naam');
-    const n2 = await bewaar(id, vrij, { straatnaam: 'Weer Een Naam' });
+    const n2 = await bewaar(id, persoon, { straatnaam: 'Weer Een Naam' });
     assert.equal(n2.status, 403);
     assert.equal(n2.json.code, 'naam_te_vroeg');
     assert.equal(n2.json.vanaf, klok + ED.NAAM_MS);
     klok += ED.NAAM_MS + 1000;
-    assert.equal((await bewaar(id, vrij, { straatnaam: 'Weer Een Naam' })).status, 200);
+    assert.equal((await bewaar(id, persoon, { straatnaam: 'Weer Een Naam' })).status, 200);
     // de eigen naam meesturen mag altijd
-    assert.equal((await bewaar(id, vrij, { straatnaam: (await acc(id)).straatnaam })).status, 200);
+    assert.equal((await bewaar(id, persoon, { straatnaam: (await acc(id)).straatnaam })).status, 200);
   } finally { klok = was; }
 });
 
@@ -226,6 +225,15 @@ test('GET /api/profiel/:naam: publiek deel met sleutel; onbekend of zonder perso
   assert.equal(r.json.sleutel, Persoon.sleutel(r.json.persoon));
   assert.equal(r.json.persoon.huid, Persoon.VOORBEELDEN[5].huid);
   assert.deepEqual([typeof r.json.aan, typeof r.json.toon], ['object', 'object']);
+  // de leeftijd volgt zijn rang (vijf trappen over twintig rangen)
+  assert.deepEqual([r.json.rang, r.json.persoon.lijf.leeftijd], [0, 0]);
+  const R = require('../../gedeeld/regels/rangen');
+  for (const [rang, trap] of [[8, 2], [19, 4]]) {
+    await db.q('INSERT INTO tegoed (account_id, xp, rang, bijgewerkt_op) VALUES (?, ?, ?, NOW(3)) ON DUPLICATE KEY UPDATE xp = VALUES(xp), rang = VALUES(rang)', [id, R.RANGEN[rang].xp, rang]);
+    const x = await vraag('/api/profiel/' + encodeURIComponent(naam), { id: kijker });
+    assert.deepEqual([x.json.rang, x.json.persoon.lijf.leeftijd], [rang, trap], 'rang ' + rang);
+    assert.equal(Persoon.spec(x.json.persoon).leeftijd, trap, 'de tekenaar krijgt de trap zonder dat de pagina de rang meegeeft');
+  }
   assert.equal((await vraag('/api/profiel/Niemand%20Hier', { id: kijker })).status, 404);
   assert.equal((await vraag('/api/profiel/' + encodeURIComponent((await acc(kijker)).straatnaam), { id: kijker })).status, 404);
 });

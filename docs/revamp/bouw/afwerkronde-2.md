@@ -21,7 +21,7 @@ Opdracht van de eigenaar: het klikspel moet als eerste helemaal af zijn, zonder 
 
 ## Werkwijze
 - Blijf in je eigen bestanden (zie je pakket). Moet er iets in een bestand van een ander, schrijf het in het overlegbestand van die groep en zet het in je eindantwoord. Klein en onmiskenbaar (een tikfout) mag je direct herstellen.
-- Eigen server op je eigen poort met je eigen database (`ow_a2_<pakket>`), eigen kladmap `<kladmap>/a2-<pakket>/`. De gedeelde database draait op de socket uit `scripts/test.js`; die valt elke twee uur een halve minuut weg, wacht dan en ga door.
+- Eigen server op je eigen poort met je eigen database (`ow_a2_<pakket>`), eigen kladmap `/home/claude/klad/<pakket>/` (de oude kladmap onder /tmp is buiten gebruik). De gedeelde database draait op de socket uit `scripts/test.js`; die valt elke twee uur een halve minuut weg, wacht dan en ga door.
 - Draai alleen je eigen tests. `npm test` als geheel draait de groepseigenaar.
 - Een fout herstel je bij de oorzaak. Een test pas je alleen aan als hij verouderd gedrag vastlegt, en dat meld je.
 - Elke herstelde fout krijgt waar het kan een test.

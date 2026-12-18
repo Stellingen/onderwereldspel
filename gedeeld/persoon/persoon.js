@@ -6,6 +6,11 @@
  *
  * Kleuren staan alleen hier, als vaste paletten. Een persoon bewaart nooit een hexwaarde, alleen ids uit deze tabellen;
  * `spec` zet ze om naar paletkleuren voor de tekenaars.
+ *
+ * Eén model (besluit eigenaar 18 december, docs/revamp/bouw/STIJL.md): de speler is altijd dezelfde man. Hij kiest alleen
+ * huid, snit, haarkleur, baard, een litteken en een tattoo (KEUZE); `man(x)` maakt van alles, ook oude of onbekende waarden,
+ * die ene man (stil terug naar de standaard). Zijn leeftijd kiest hij niet: die volgt uit de rang (gedeeld/persoon/leeftijd.js)
+ * en gaat via `spec(persoon, aan, {rang})` naar de tekenaar. De opslag blijft model v2, zodat oude standen geldig blijven.
  */
 (function (wortel) {
   'use strict';
@@ -186,7 +191,8 @@
     { pad: 'lijf.figuur', los: 'figuur', waarden: ['m', 'v', 'n'], std: 'm', groep: 'figuur' },
     { pad: 'lijf.bouw', los: 'bouw', waarden: ['smal', 'gemiddeld', 'stevig', 'breed'], std: 'gemiddeld', groep: 'bouw' },
     { pad: 'lijf.lengte', los: 'lengte', waarden: [0, 1, 2, 3, 4], std: 2, groep: 'lengte' },
-    { pad: 'lijf.leeftijd', los: 'leeftijd', waarden: [0, 1, 2, 3], std: 1, groep: 'leeftijd' },
+    // leeftijd: de trap uit de rang (0..4, gedeeld/persoon/leeftijd.js); de speler kiest hem niet. 4 kwam er op 18 dec bij.
+    { pad: 'lijf.leeftijd', los: 'leeftijd', waarden: [0, 1, 2, 3, 4], std: 1, groep: 'leeftijd' },
     // houding: recht (paspop), los (gewicht op één been), breed; sinds tekenaar 3 ook zakken (handen in de zakken), armen (over
     // elkaar) en riem (duim achter de riem). Achteraan toegevoegd, zodat bestaande sleutels gelijk blijven.
     { pad: 'lijf.houding', los: 'houding', waarden: ['recht', 'los', 'breed', 'zakken', 'armen', 'riem'], std: 'los', groep: 'houding' },
@@ -474,9 +480,17 @@
       hb = { soort: p.haar.hoofdbedekking.soort, kleur: { id: kleur, c: STOF[kleur].c } };
     }
     const haarKleurId = p.haar.verf || p.haar.kleur;
+    // leeftijdstrap (0..4) uit de opties, je eigen rang of de persoon; de oude tekenaar kent 0..3
+    const trap = trapVoor(persoon, p, o);
+    const pT = trap === p.lijf.leeftijd ? p : Object.assign({}, p, { lijf: Object.assign({}, p.lijf, { leeftijd: trap }) });
+    const k = keuzes(p);
     const uit = {
-      soort: 'spec', v: MODEL_VERSIE, versie: TEKENAAR_VERSIE, sleutel: '', persoon: sleutel(p),
-      lijf: Object.assign({}, p.lijf),
+      soort: 'spec', v: MODEL_VERSIE, versie: TEKENAAR_VERSIE, sleutel: '', persoon: sleutel(pT),
+      leeftijd: trap,
+      // voor de nieuwe tekenaar (OW.Man.teken): de keuzes van de speler in zijn eigen woorden
+      man: { huid: k.huid, haar: { snit: k.snit, kleur: k.haarkleur }, baard: k.baard, leeftijd: trap,
+        kenmerken: p.kenmerken.map((x) => Object.assign({}, x)) },
+      lijf: Object.assign({}, p.lijf, { leeftijd: Math.min(3, trap) }),
       maten: maten(p.lijf),
       huid: Object.assign({}, h),
       gezicht: {
@@ -505,13 +519,13 @@
       const st = api.stukken(p, isObj(aan) ? aan : {}, { situatie, toon: isObj(o.toon) ? o.toon : {} });
       if (Array.isArray(st)) uit.stukken = st;
     }
-    uit.sleutel = uit.persoon + (situatie ? '.' + situatie : '') + (uit.stukken.length ? '.' + fnv(canoniek(uit.stukken)) : '');
+    uit.sleutel = uit.persoon + (situatie ? '.' + situatie : '') + (uit.stukken.length ? '.' + fnv(canoniek(uit.stukken)) : '') + '.t' + trap;
     return uit;
   }
 
   /* ---------------------------------------------------------------- voorbeelden ---- */
   // "Wie ben jij?" (ontwerp 06 §5.1). Figuur en bouw samen zijn bij alle acht verschillend; huid en kapsel ook.
-  const VOORBEELD_KEUZES = [
+  const NPC_BASIS = [   // vertrekpunten voor willekeurig (anderen in minigames); de speler heeft VOORBEELDEN
     { figuur: 'm', bouw: 'gemiddeld', lengte: 2, leeftijd: 0, huid: 'h05', kapsel: 'fade', textuur: 'kroes', haarkleur: 'zwart',
       baard: 'stoppels-licht', preset: 'g01', uitstraling: 'rustig', oogKleur: 'donker' },
     { figuur: 'v', bouw: 'gemiddeld', lengte: 2, leeftijd: 1, huid: 'h08', kapsel: 'box-braids', textuur: 'kroes', haarkleur: 'zwart',
@@ -646,8 +660,8 @@
     const o = isObj(opties) ? opties : {};
     const r = stroom(zaad);
     const rol = ROLLEN.includes(o.rol) ? o.rol : 'speler';
-    const startIndex = Math.floor(r() * VOORBEELD_KEUZES.length);
-    const basis = o.basis !== undefined ? schoon(o.basis) : maak(VOORBEELD_KEUZES[startIndex]);
+    const startIndex = Math.floor(r() * NPC_BASIS.length);
+    const basis = o.basis !== undefined ? schoon(o.basis) : maak(NPC_BASIS[startIndex]);
     const slot = new Set(Array.isArray(o.slotjes) ? o.slotjes : isObj(o.slotjes) ? Object.keys(o.slotjes).filter((k) => o.slotjes[k]) : []);
     const p = JSON.parse(JSON.stringify(basis));
     // Volgorde zo dat afhankelijke groepen (haarkleur na leeftijd en huid, baard na figuur) de getrokken waarden zien.
@@ -684,19 +698,161 @@
     return s;
   }
 
+  /* ---------------------------------------------------------------- één model: de man ---- */
+  // Besluit eigenaar 18 december. Woorden gelijk aan de tekenaar (public/klik/src/persoon/man/man-kern.js, afspraak PC1/PC4 in
+  // docs/revamp/bouw/overleg/personage.md). Volgorde = volgorde in de maker; de eerste van elke lijst is niet de standaard.
+  const KEUZE = {
+    huid: ['h02', 'h04', 'h05', 'h07', 'h09', 'h11'],
+    snit: ['opgeschoren', 'millimeter', 'achterover', 'scheiding', 'kaal', 'krul'],
+    haarkleur: ['zwart', 'donkerbruin', 'bruin', 'blond'],
+    baard: ['glad', 'stoppels', 'snor', 'kort'],
+    litteken: ['geen', 'wenkbrauw', 'wang', 'lip', 'kin'],
+    tattoo: ['geen', 'nek', 'hand-r', 'onderarm-l', 'borst'],
+    motief: KENMERKEN.tattoo.motief,
+  };
+  const KEUZE_STD = { huid: 'h05', snit: 'opgeschoren', haarkleur: 'donkerbruin', baard: 'stoppels', litteken: 'geen', tattoo: 'geen',
+    motief: 'zwaluw' };
+  // De keuzes in model v2 (zodat de oude tekenaar, de catalogus en oude standen blijven werken) en terug.
+  const SNIT_KAPSEL = { opgeschoren: 'fade', millimeter: 'millimeter', achterover: 'kort-klassiek', scheiding: 'zijscheiding', kaal: 'kaal',
+    krul: 'krullen-kort' };
+  const KAPSEL_SNIT = {};
+  for (const k of Object.keys(SNIT_KAPSEL)) KAPSEL_SNIT[SNIT_KAPSEL[k]] = k;
+  const BAARD_V2 = { glad: 'geen', stoppels: 'stoppels-zwaar', snor: 'snor', kort: 'kortebaard' };
+  const BAARD_UIT_V2 = { geen: 'glad', 'stoppels-licht': 'stoppels', 'stoppels-zwaar': 'stoppels', snor: 'snor', potloodsnor: 'snor',
+    kortebaard: 'kort', kaakbaard: 'kort', 'volle-baard': 'kort' };
+  // Wat vastligt: één lijf, één gezicht (hoekig, brede kaak, zware wenkbrauwen), staat breed. Geen make-up of hoofddoek.
+  const MAN_VAST = { figuur: 'm', bouw: 'stevig', lengte: 2, houding: 'breed', preset: 'g03', oogKleur: 'bruin', uitstraling: 'koel',
+    lip: 'l0', oogschaduw: null, liner: null, wimpers: 'natuurlijk', blos: 'uit', verf: null, tint: 'geen', baardKleur: 'haar',
+    bakkebaarden: false, hoofdbedekking: null };
+
+  // Leeftijdstrap uit de rang (PC1, gedeeld/persoon/leeftijd.js). Zonder dat bestand: dezelfde regel (vier rangen per trap).
+  const LT = (typeof module === 'object' && module && module.exports && typeof require === 'function') ? require('./leeftijd.js')
+    : (wortel && wortel.OW && wortel.OW.PersoonLeeftijd) || null;
+  const TRAPPEN = 5;
+  const trapVanRang = (rang) => {
+    const L = LT || (wortel && wortel.OW && wortel.OW.PersoonLeeftijd);
+    if (L) return L.trapVanRang(rang);
+    return Math.max(0, Math.min(TRAPPEN - 1, Math.floor(Math.max(0, Math.min(19, Math.floor(Number(rang) || 0))) / 4)));
+  };
+  const trapGeldig = (t) => Number.isInteger(t) && t >= 0 && t < TRAPPEN;
+
+  // De keuzes van iemand: uit een persoon (v2, ook oud), uit losse keuzes ({huid, snit, haarkleur, baard, litteken, tattoo,
+  // motief}) of uit het formaat van de tekenaar ({haar: {snit, kleur}, baard}). Wat niet past, wordt de standaard.
+  function keuzes(x) {
+    const b = isObj(x) ? x : {}, haar = isObj(b.haar) ? b.haar : {};
+    const kies = (lijst, ...kand) => { for (const c of kand) if (typeof c === 'string' && lijst.includes(c)) return c; return undefined; };
+    const km = Array.isArray(b.kenmerken) ? b.kenmerken : [];
+    const lit = km.find((k) => isObj(k) && k.soort === 'litteken' && KEUZE.litteken.includes(k.plek));
+    const tat = km.find((k) => isObj(k) && k.soort === 'tattoo' && KEUZE.tattoo.includes(k.plek));
+    return {
+      huid: kies(KEUZE.huid, b.huid) || KEUZE_STD.huid,
+      snit: kies(KEUZE.snit, b.snit, haar.snit, KAPSEL_SNIT[haar.kapsel]) || KEUZE_STD.snit,
+      haarkleur: kies(KEUZE.haarkleur, b.haarkleur, haar.kleur) || KEUZE_STD.haarkleur,
+      baard: kies(KEUZE.baard, b.baard, haar.baard, BAARD_UIT_V2[haar.baard]) || KEUZE_STD.baard,
+      litteken: kies(KEUZE.litteken, b.litteken) || (lit ? lit.plek : KEUZE_STD.litteken),
+      tattoo: kies(KEUZE.tattoo, b.tattoo) || (tat ? tat.plek : KEUZE_STD.tattoo),
+      motief: kies(KEUZE.motief, b.motief, tat && tat.motief) || KEUZE_STD.motief,
+    };
+  }
+  // De man als volledig persoon (model v2). Naam, achtergrond en de leeftijdstrap (lijf.leeftijd) komen mee als ze geldig zijn.
+  function man(x) {
+    const b = isObj(x) ? x : {}, k = keuzes(b);
+    const lft = isObj(b.lijf) && trapGeldig(b.lijf.leeftijd) ? b.lijf.leeftijd : (trapGeldig(b.leeftijd) ? b.leeftijd : 0);
+    const kenmerken = [];
+    if (k.litteken !== 'geen') kenmerken.push({ soort: 'litteken', plek: k.litteken });
+    if (k.tattoo !== 'geen') kenmerken.push({ soort: 'tattoo', plek: k.tattoo, motief: k.motief });
+    return maak(Object.assign({}, MAN_VAST, {
+      naam: eigen(b, 'naam') ? b.naam : null, achtergrond: eigen(b, 'achtergrond') ? b.achtergrond : null,
+      leeftijd: lft, huid: k.huid, kapsel: SNIT_KAPSEL[k.snit], textuur: k.snit === 'krul' ? 'krullend' : 'steil',
+      haarkleur: k.haarkleur, baard: BAARD_V2[k.baard], kenmerken,
+    }));
+  }
+  // Is dit al precies de man (en niets anders)?
+  function isMan(x) { return isObj(x) && controle(x).ok && diepGelijk(man(x), x); }
+  // Voor de server: elk object wordt de man (nooit een weigering om een oude of onbekende waarde). ok = false alleen zonder object.
+  function controleMan(x) {
+    if (!isObj(x)) return { ok: false, fouten: [{ pad: '', reden: 'geen object' }], persoon: man({}) };
+    return { ok: true, fouten: [], persoon: man(x) };
+  }
+  // Een kopie met de leeftijdstrap van deze rang (de server doet dit voor anderen: ranglijst, profiel, familie).
+  function metLeeftijd(x, rang) {
+    const p = schoon(x);
+    p.lijf = Object.assign({}, p.lijf, { leeftijd: trapVanRang(rang) });
+    return p;
+  }
+
+  // In de browser: is dit jouw eigen personage (S.profiel.char), dan telt je rang van nu (T.tegoed). Zo krijgt elke plek die
+  // jou tekent (bovenbalk, Start, Jij, minigames, Uitrusting) de goede leeftijd zonder dat hij de rang hoeft mee te geven.
+  let eigenCache = { ch: null, sl: null };
+  function eigenTrap(x, sl) {
+    const W = wortel;
+    if (!W || !W.S || !W.S.profiel) return null;
+    const ch = W.S.profiel.char;
+    if (!isObj(ch) || !Object.keys(ch).length) return null;
+    if (x !== ch) {
+      if (eigenCache.ch !== ch) eigenCache = { ch, sl: sleutel(ch) };
+      if (eigenCache.sl !== sl) return null;
+    }
+    const t = W.T && W.T.tegoed;
+    if (!t) return null;
+    if (Number.isInteger(+t.rang) && t.rang !== null && t.rang !== '') return trapVanRang(+t.rang);
+    const R = W.OW && W.OW.regels && W.OW.regels.rangen;
+    return R ? trapVanRang(R.stand(+t.xp || 0).rang) : null;
+  }
+  function trapVoor(x, p, o) {
+    if (o.leeftijd != null && Number.isFinite(+o.leeftijd)) return Math.max(0, Math.min(TRAPPEN - 1, Math.round(+o.leeftijd)));
+    if (o.rang != null && Number.isFinite(+o.rang)) return trapVanRang(+o.rang);
+    const e = eigenTrap(x, sleutel(p));
+    return e == null ? p.lijf.leeftijd : e;
+  }
+  // Dezelfde keuzes van een ander (zelfde lijst als jij), vast per zaad: voor rivalen en spelers zonder eigen beeld.
+  function willekeurigMan(zaad) {
+    const r = stroom(zaad);
+    const k = { huid: r.kies(KEUZE.huid), snit: r.kies(KEUZE.snit), haarkleur: r.kies(KEUZE.haarkleur), baard: r.kies(KEUZE.baard),
+      litteken: r() < 0.25 ? r.kies(KEUZE.litteken.slice(1)) : 'geen', tattoo: r() < 0.2 ? r.kies(KEUZE.tattoo.slice(1)) : 'geen',
+      motief: r.kies(KEUZE.motief) };
+    return man(k);
+  }
+  // Een wijziging op een bestaand persoon: x is een heel persoon (met v) of alleen de keuzes die anders worden ({snit: 'kaal'}).
+  // Wat x niet noemt, blijft van `basis`; naam, achtergrond en leeftijd komen van `basis`.
+  function manMet(basis, x) {
+    const b = isObj(basis) ? basis : {};
+    const k = keuzes(b);
+    if (isObj(x) && eigen(x, 'v')) Object.assign(k, keuzes(x));
+    else if (isObj(x)) for (const n of Object.keys(KEUZE)) if (eigen(x, n) && KEUZE[n].includes(x[n])) k[n] = x[n];
+    const lft = isObj(b.lijf) && trapGeldig(b.lijf.leeftijd) ? b.lijf.leeftijd : 0;
+    return man(Object.assign(k, { naam: eigen(b, 'naam') ? b.naam : null, achtergrond: eigen(b, 'achtergrond') ? b.achtergrond : null,
+      leeftijd: lft }));
+  }
+  // Zelfde uiterlijk als je alleen kijkt naar wat de speler kiest (de leeftijd telt niet: die volgt de rang).
+  function zelfdeKeuzes(a, b) { return JSON.stringify(keuzes(a)) === JSON.stringify(keuzes(b)); }
+  // De speler op Start en in de eerste klus: acht mannen om uit te kiezen of mee te beginnen (de eerste is de standaard bij
+  // "Wie ben jij?"). Allemaal dezelfde man, met een andere huid, snit, haar en baard.
+  const VOORBEELD_KEUZES = [
+    { huid: 'h05', snit: 'opgeschoren', haarkleur: 'zwart', baard: 'stoppels' },
+    { huid: 'h09', snit: 'millimeter', haarkleur: 'zwart', baard: 'kort' },
+    { huid: 'h02', snit: 'scheiding', haarkleur: 'bruin', baard: 'glad' },
+    { huid: 'h07', snit: 'kaal', haarkleur: 'zwart', baard: 'kort', litteken: 'wenkbrauw' },
+    { huid: 'h04', snit: 'achterover', haarkleur: 'donkerbruin', baard: 'snor' },
+    { huid: 'h11', snit: 'krul', haarkleur: 'zwart', baard: 'stoppels' },
+    { huid: 'h02', snit: 'opgeschoren', haarkleur: 'blond', baard: 'stoppels', tattoo: 'nek', motief: 'zwaluw' },
+    { huid: 'h05', snit: 'achterover', haarkleur: 'zwart', baard: 'glad', litteken: 'wang' },
+  ];
+
   const api = {
     MODEL_VERSIE, TEKENAAR_VERSIE, PAKKET,
     SKELET,
     HUID, HAAR, VERF, OOG, LIP, LIP_NAAM, OOGSCHADUW, METAAL, STOF, STOF_FAMILIES, VAST,
     KAPSELS, TEXTUREN: ALLE_TEXTUREN, BAARDEN, HOOFDBEDEKKING, SITUATIES, KENMERKEN, KENMERK_MAX, ACHTERGRONDEN,
     GEZICHTEN, VORM_VELDEN, VELDEN, GROEPEN, ROLLEN,
-    VOORBEELDEN: VOORBEELD_KEUZES.map(maak), START_KLEUR,
+    VOORBEELDEN: VOORBEELD_KEUZES.map(man), VOORBEELDEN_OUD: NPC_BASIS.map(maak), START_KLEUR, KEUZE, KEUZE_STD, SNIT_KAPSEL, BAARD_V2, TRAPPEN,
     maak, schoon, controle, spec, sleutel, willekeurig, groepPaden, kapselVolgorde, paletKleuren, stroom,
+    man, keuzes, isMan, controleMan, metLeeftijd, trapVanRang, willekeurigMan, zelfdeKeuzes, manMet,
     stukken: null,          // gezet door de catalogus (M3-01)
   };
   // Vaste tabellen bevriezen zodat geen tekenaar ze per ongeluk wijzigt.
   const vries = (o) => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const k of Object.keys(o)) vries(o[k]); } return o; };
-  for (const k of Object.keys(api)) if (k === k.toUpperCase() || k === 'VOORBEELDEN') vries(api[k]);
+  for (const k of Object.keys(api)) if (k === k.toUpperCase() || k === 'VOORBEELDEN' || k === 'VOORBEELDEN_OUD') vries(api[k]);
 
   if (typeof module === 'object' && module && module.exports) module.exports = api;
   else if (wortel) (wortel.OW = wortel.OW || {}).Persoon = api;

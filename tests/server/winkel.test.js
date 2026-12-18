@@ -138,6 +138,30 @@ test('overzicht: prijs uit de catalogus, vandaag de etalage en de basiskleur, de
   assert.ok(!JSON.stringify(d).includes('"hoofddoek"') || d.verborgen.includes('hoofddoek'));
 });
 
+test('garderobe 18 dec: alleen wat getekend is ligt in de winkel; niet getekend is niet te kopen of te dragen; startkleren donker', async () => {
+  const id = await account({ rang: 19, bank: 1e10 });
+  const d = (await vraag('/api/uitrusting', { id })).json;
+  const ligt = new Set(d.winkels.flatMap(w => w.rekken.map(r => r.stuk)));
+  for (const s of C.ALLE) if (!s.klaar) assert.ok(!ligt.has(s.id), s.id + ' ligt in de winkel zonder snit');
+  for (const x of ligt) assert.ok(C.PER_ID[x] && C.PER_ID[x].klaar, x);
+  assert.ok(ligt.size > 100, 'de winkel blijft gevuld: ' + ligt.size);
+  // een stuk zonder snit (gilet) en een stuk op een plek die de kast nog niet kent (riem)
+  let r = await post('/api/uitrusting/koop', id, { stuk: 'gilet', variant: 'antraciet', winkel: 'schapenstraat' });
+  assert.equal(r.status, 400);
+  assert.equal(r.json.code, 'ongeldig');
+  r = await post('/api/uitrusting/aan', id, { aan: { riem: { id: 'riem', variant: 'zwart-leer' } } });
+  assert.equal(r.json.code, 'ongeldig');
+  // startkleren: eenvoudig en donker, in je kast maar niet aan
+  const uit = await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/winkel', nu: klok },
+    o => winkel.geefStartkleren(o.c, id, ['tee', 'spijker', 'sneakers', 'zhoodie', 'gilet'], klok));
+  const erbij = uit.antwoord || uit;
+  assert.deepEqual(erbij, [{ stuk: 'tee', variant: 'zwart' }, { stuk: 'spijker', variant: 'zwart' }, { stuk: 'sneakers', variant: 'zwart' },
+    { stuk: 'zhoodie', variant: 'zwart' }], 'gilet is nog niet getekend en komt er niet bij');
+  const na = (await vraag('/api/uitrusting', { id })).json;
+  assert.deepEqual(na.kast.aan, {}, 'startkleren trek je niet vanzelf aan');
+  assert.equal(na.bezit.filter(b => b.betaald === 0).length, 4);
+});
+
 test('kopen: idempotent, één boeking in het grootboek, rang, dag van de kleur, munt en dubbel', async () => {
   const id = await account({ rang: 3, bank: 1e8, zwart: 1e6 });
   const b0 = await saldo(id);

@@ -24,8 +24,8 @@
     profiel: Object.freeze({
       kop: 'Jouw profiel',
       rang: function (rang, stap) { return rang + ', stap ' + stap; },
-      wijzig: 'Personage en straatnaam wijzigen',
-      maak: 'Maak je personage',
+      wijzig: 'Uiterlijk en straatnaam wijzigen',
+      maak: 'Kies wie je bent',
       wijzigSub: 'Je uiterlijk en de naam die anderen zien.',
       lid: 'Lidmaatschap',
       gratis: 'Je speelt gratis',

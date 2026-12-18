@@ -13,6 +13,15 @@
 //                             socketadres. Een naam met andere tekens dan a-z, 0-9 en - is een fout.      → config.ipKop
 //   OW_SITE_URL (of SITE_URL) de eigen site, één of meer adressen met komma's (https://voorbeeld.nl). Leeg: lokaal telt
 //                             dezelfde host als het verzoek. Elk adres moet http(s) zijn.                → config.siteUrls
+//
+// Testfase (OW_TESTFASE=aan, gewone instelling, geen geheim): het spel staat online voor de eigenaar en een paar testers,
+// zonder dat de site al openbaar is.                                                                   → config.testfase
+//   - open punten van de eigenaar houden de server niet tegen (de site toont "Volgt bij de opening" of laat de regel weg);
+//   - alles noindex, robots.txt sluit alles uit, geen sitemap, geen gestructureerde gegevens   → config.indexeer = false;
+//   - een lintje "Testversie" op de site en een chip in het spel; betalen staat altijd uit;
+//   - ontbreekt een van de drie geheimen in de omgeving, dan komt hij uit de database (server/lib/sleutels.js, migratie 063):
+//     laad() zet zijn naam in config.geheimenUitDb en server/index.js haalt of maakt hem vóór iets hem gebruikt.
+// Zonder testfase blijft productie precies zo streng als hiervoor.
 
 const crypto = require('crypto');
 
@@ -70,16 +79,28 @@ function siteUrls(env) {
   return Object.freeze(lijst);
 }
 
+// OW_TESTFASE: aan/1/ja/true is aan; uit/0/nee/false of leeg is uit; iets anders is een fout (geen stille tikfout)
+function testfaseAan(env) {
+  const v = String(env.OW_TESTFASE || '').trim().toLowerCase();
+  if (!v || ['uit', '0', 'nee', 'false'].includes(v)) return false;
+  if (['aan', '1', 'ja', 'true'].includes(v)) return true;
+  throw new ConfigFout('OW_TESTFASE moet aan of uit zijn');
+}
+
 function laad(env = process.env) {
   const productie = env.NODE_ENV === 'production';
   const test = aan(env.OW_TEST);
   const dev = aan(env.OW_DEV);
   if (test && productie) throw new ConfigFout('OW_TEST=1 mag nooit samen met NODE_ENV=production');
 
+  const testfase = testfaseAan(env);
+
   const geheimen = {};
   const tijdelijk = [];
+  const uitDb = [];
   for (const n of GEHEIMEN) {
     if (env[n]) geheimen[n] = leesGeheim(n, env[n]);
+    else if (testfase) uitDb.push(n);
     else if (productie) throw new ConfigFout(`${n} ontbreekt; productie start niet zonder`);
     else { geheimen[n] = crypto.randomBytes(32); tijdelijk.push(n); }
   }
@@ -89,8 +110,11 @@ function laad(env = process.env) {
 
   return Object.freeze({
     productie, test, dev,
+    testfase,
+    indexeer: productie && !testfase,                 // zoekmachines alleen in productie buiten de testfase
+    open: productie && !testfase ? 'fout' : 'weglaten',  // open punten: fout in productie, anders weglaten (feiten.js vul)
     onderhoud: aan(env.OW_ONDERHOUD),
-    betaal: env.OW_BETAAL || 'uit',                    // standaard uit, ook buiten productie; alleen aan via OW_BETAAL (nep of mollie)
+    betaal: testfase ? 'uit' : (env.OW_BETAAL || 'uit'), // standaard uit, ook buiten productie; alleen aan via OW_BETAAL (nep of mollie); testfase altijd uit
     poort,
     host: env.OW_HOST || '0.0.0.0',
     db: dbConfig(env),
@@ -98,8 +122,9 @@ function laad(env = process.env) {
     siteUrls: siteUrls(env),
     geheimen: Object.freeze(geheimen),
     tijdelijkeGeheimen: Object.freeze(tijdelijk),
+    geheimenUitDb: Object.freeze(uitDb),
     logStil: aan(env.OW_LOG_STIL)
   });
 }
 
-module.exports = { laad, dbConfig, leesGeheim, ConfigFout, GEHEIMEN };
+module.exports = { laad, dbConfig, leesGeheim, ConfigFout, GEHEIMEN, testfaseAan };

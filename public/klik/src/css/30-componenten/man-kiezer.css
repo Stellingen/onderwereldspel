@@ -1,0 +1,39 @@
+/* Je man kiezen (ui/man-kiezer.js; besluit eigenaar 18 december). Telefoon: de man bovenaan, de keuzes eronder. Computer:
+   de man links, de keuzes rechts. Het doek houdt de maat van zijn beeld (--mk2-b, --mk2-h): niets verspringt bij een tik.
+   Een gekozen keuze krijgt een messing ring, nooit alleen een kleur. Alleen transform beweegt. */
+@layer componenten{
+.mk2{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+@media (width >= 1024px){ .mk2{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start} }
+
+.mk2__toneel{margin:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--s-2);
+  min-block-size:320px;padding:var(--s-4) var(--s-3) var(--s-3);border-radius:var(--r-xl);border:1px solid var(--lijn);overflow:hidden;isolation:isolate;
+  background:radial-gradient(60% 40% at 50% 94%,var(--vlak-3),transparent 72%),
+    radial-gradient(70% 70% at 50% 30%,color-mix(in oklab,var(--messing) 6%,transparent),transparent 70%),
+    linear-gradient(180deg,var(--vlak),var(--bg-diep));
+  box-shadow:var(--rand-licht),var(--schaduw-1)}
+@media (width >= 1024px){ .mk2__toneel{position:sticky;inset-block-start:var(--s-4);min-block-size:560px} }
+.mk2__man{display:block;inline-size:var(--mk2-b,auto);block-size:var(--mk2-h,auto);max-inline-size:100%;object-fit:contain}
+
+.mk2__keuzes{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
+.mk2__rij[hidden]{display:none}
+.mk2__kop{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);font-weight:var(--g-half);margin:0 0 var(--s-2)}
+.mk2__tegels{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.mk2__leeftijd{margin:0;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
+
+.mk2__bol{position:relative;flex:none;inline-size:40px;block-size:40px;margin:2px;border-radius:50%;background:var(--c,var(--vlak-2));
+  box-shadow:inset 0 0 0 1px var(--lijn-sterk),inset 0 -6px 10px color-mix(in oklab,var(--bg-diep) 22%,transparent);
+  transition:transform var(--d-druk) var(--e-std);touch-action:manipulation;cursor:pointer}
+.mk2__bol::after{content:"";position:absolute;inset:-4px}          /* raakvlak 48 px */
+.mk2__bol:active{transform:scale(.92)}
+.mk2__bol[aria-checked="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--messing-lijn),inset 0 0 0 1px var(--lijn-sterk)}
+.mk2__bol:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--focus-kleur)}
+
+.mk2__chip{position:relative;display:inline-flex;align-items:center;min-block-size:44px;padding:0 var(--s-4);border-radius:var(--r-rond);
+  background:var(--vlak-2);border:1px solid var(--lijn-invoer);color:var(--tekst-2);font-size:var(--t-s);font-weight:var(--g-half);white-space:nowrap;
+  transition:transform var(--d-druk) var(--e-std);touch-action:manipulation;cursor:pointer}
+.mk2__chip:hover{color:var(--tekst);background:var(--vlak-3)}
+.mk2__chip:active{transform:scale(.96)}
+.mk2__chip[aria-checked="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
+.mk2__chip:focus-visible{outline:none;box-shadow:var(--focus)}
+@media (prefers-reduced-motion: reduce){ .mk2__bol,.mk2__chip{transition:none} }
+}

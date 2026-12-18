@@ -14,7 +14,7 @@ const ONTWERP = {
   'lijf.figuur': ['m', 'v', 'n'],
   'lijf.bouw': ['smal', 'gemiddeld', 'stevig', 'breed'],
   'lijf.lengte': [0, 1, 2, 3, 4],
-  'lijf.leeftijd': [0, 1, 2, 3],
+  'lijf.leeftijd': [0, 1, 2, 3, 4],
   'lijf.houding': ['recht', 'los', 'breed', 'zakken', 'armen', 'riem'],   // de laatste drie: stijlbesluit 11 dec
   huid: ['h01', 'h02', 'h03', 'h04', 'h05', 'h06', 'h07', 'h08', 'h09', 'h10', 'h11', 'h12'],
   'gezicht.preset': ['g01', 'g02', 'g03', 'g04', 'g05', 'g06', 'g07', 'g08', 'g09', 'g10', 'g11', 'g12', 'eigen'],
@@ -239,8 +239,15 @@ test('schoon maakt van alles een volledig en geldig persoon, met standaarden per
   assert.equal(P.schoon({ haar: { verf: 'blauw' } }).haar.verf, null, 'verf komt in pakket 2');
 });
 
+// Een oud (v2) persoon met een kenmerk: blijft geldig voor de controle, ook nu de speler altijd de man is.
+const OUD = P.maak({ figuur: 'm', bouw: 'stevig', lengte: 3, leeftijd: 2, huid: 'h02', kapsel: 'zijscheiding', textuur: 'steil',
+  haarkleur: 'donkerblond', baard: 'kortebaard', preset: 'g03', uitstraling: 'koel', oogKleur: 'blauw',
+  kenmerken: [{ soort: 'sproeten', mate: 'licht' }] });
+const OUD_BANDANA = P.maak({ figuur: 'v', bouw: 'smal', lengte: 1, leeftijd: 0, huid: 'h06', kapsel: 'knot', textuur: 'golvend',
+  haarkleur: 'donkerbruin', hoofdbedekking: { soort: 'bandana', kleur: 'bordeaux' }, preset: 'g04' });
+
 test('controle weigert elke ongeldige waarde en noemt het pad', () => {
-  const goed = P.VOORBEELDEN[2];
+  const goed = OUD;
   assert.equal(P.controle(goed).ok, true);
   for (const veld of P.VELDEN) {
     for (const slecht of ['x', 99, null, undefined, '', {}, true]) {
@@ -329,8 +336,9 @@ test('sleutel: zelfde keuzes geven altijd dezelfde sleutel', () => {
     assert.equal(P.sleutel(omgekeerd(p)), k, 'volgorde van velden telt niet');
     const anders = kloon(p); anders.kenmerken.reverse(); anders.naam = 'Iemand Anders'; anders.achtergrond = 'bokser';
     assert.equal(P.sleutel(anders), k, 'naam, achtergrond en volgorde van kenmerken veranderen het uiterlijk niet');
-    assert.equal(P.spec(p).sleutel, k);
-    assert.equal(P.sleutel(P.spec(p)), k);
+    // de spec draagt de leeftijdstrap in zijn sleutel (zonder rang: die van de persoon)
+    assert.equal(P.spec(p).sleutel, k + '.t' + p.lijf.leeftijd);
+    assert.equal(P.sleutel(P.spec(p)), k + '.t' + p.lijf.leeftijd);
     assert.match(k, new RegExp('^p' + P.TEKENAAR_VERSIE + '\\.[0-9a-z]+(-[0-9a-z]+)?$'));
   }
   assert.equal(P.sleutel(P.maak({ figuur: 'v', huid: 'h03' })), P.sleutel(P.maak({ lijf: { figuur: 'v' }, huid: 'h03' })));
@@ -410,7 +418,7 @@ test('spec: van losse keuzes een geldige spec met alleen paletkleuren', () => {
 });
 
 test('spec: situatie bajes maakt de hoofdbedekking effen grijs en krijgt een eigen sleutel', () => {
-  const p = P.VOORBEELDEN[3];
+  const p = OUD_BANDANA;
   assert.equal(p.haar.hoofdbedekking.soort, 'bandana');
   const vrij = P.spec(p), bajes = P.spec(p, {}, { situatie: 'bajes' });
   assert.equal(vrij.haar.hoofdbedekking.kleur.id, 'bordeaux');
@@ -433,44 +441,84 @@ test('spec: stukken van de catalogus (later) komen in spec en sleutel', () => {
 });
 
 /* ---------- voorbeeldpersonen ---------- */
-test('acht voorbeeldpersonen volgen ontwerp 06 §5.1 en verschillen onderling in figuur, bouw, huid en haar', () => {
+test('acht voorbeeldpersonen: allemaal dezelfde man (één model), elk met een eigen huid, haar of baard', () => {
   const V = P.VOORBEELDEN;
   assert.equal(V.length, 8);
-  const tabel = [
-    ['m', 0, 'h05', 'fade', 'zwart', 'stoppels-licht', null, 'g01', 'rustig'],
-    ['v', 1, 'h08', 'box-braids', 'zwart', 'geen', null, 'g02', 'vrolijk'],
-    ['m', 2, 'h02', 'zijscheiding', 'donkerblond', 'kortebaard', null, 'g03', 'koel'],
-    ['v', 0, 'h06', 'knot', 'donkerbruin', 'geen', 'bandana', 'g04', 'rustig'],
-    ['m', 1, 'h11', 'kaal', null, 'kaakbaard', null, 'g05', 'nors'],
-    ['n', 0, 'h07', 'halflang-los', 'kastanje', 'geen', null, 'g06', 'rustig'],
-    ['v', 3, 'h04', 'bob', 'grijs', 'geen', null, 'g07', 'rustig'],
-    ['m', 0, 'h09', 'locs', 'zwart', 'snor', null, 'g08', 'vrolijk'],
-  ];
   V.forEach((p, i) => {
-    const [fig, ld, huid, kapsel, kleur, baard, bedekking, preset, uit] = tabel[i];
     assert.equal(P.controle(p).ok, true, 'voorbeeld ' + (i + 1) + ' is geldig');
     assert.deepEqual(isVolledigEnGeldig(p), []);
-    assert.equal(p.lijf.figuur, fig); assert.equal(p.lijf.leeftijd, ld); assert.equal(p.huid, huid);
-    if (kapsel) assert.equal(p.haar.kapsel, kapsel);
-    if (kleur) assert.equal(p.haar.kleur, kleur);
-    assert.equal(p.haar.baard, baard);
-    assert.equal(p.haar.hoofdbedekking ? p.haar.hoofdbedekking.soort : null, bedekking);
-    assert.equal(p.gezicht.preset, preset); assert.equal(p.gezicht.uitstraling, uit);
-    if (ld < 2) assert.ok(!['grijs', 'wit'].includes(p.haar.kleur) && p.kenmerken.length === 0 || i === 2, 'geen grijs of kenmerken onder de veertig');
+    assert.equal(P.isMan(p), true, 'voorbeeld ' + (i + 1) + ' is de man');
+    assert.equal(p.lijf.figuur, 'm'); assert.equal(p.lijf.bouw, 'stevig'); assert.equal(p.lijf.leeftijd, 0);
+    assert.equal(p.haar.hoofdbedekking, null);
+    assert.ok(P.KEUZE.huid.includes(p.huid));
   });
-  assert.equal(V[2].kenmerken[0].soort, 'sproeten');
-  assert.equal(V[3].haar.hoofdbedekking.kleur, 'bordeaux');
-  assert.equal(V[5].haar.textuur, 'krullend');
-  const uniek = (f) => new Set(V.map(f)).size;
-  assert.equal(uniek((p) => p.huid), 8, 'huid verschilt');
-  assert.equal(uniek((p) => p.haar.kapsel), 8, 'kapsel verschilt');
-  assert.equal(uniek((p) => p.lijf.figuur + '/' + p.lijf.bouw), 8, 'figuur en bouw samen verschillen');
-  assert.equal(uniek((p) => p.lijf.figuur), 3, 'alle drie de figuren');
-  assert.equal(uniek((p) => p.lijf.bouw), 4, 'alle vier de bouwen');
-  assert.equal(uniek((p) => P.sleutel(p)), 8);
+  assert.deepEqual(P.keuzes(V[0]), Object.assign({}, P.KEUZE_STD, { haarkleur: 'zwart' }));
+  assert.equal(new Set(V.map((p) => P.sleutel(p))).size, 8);
   assert.equal(new Set(P.START_KLEUR).size, 8);
   for (const k of P.START_KLEUR) assert.ok(P.STOF[k], k);
   assert.ok(Object.isFrozen(V[0]) && Object.isFrozen(V[0].lijf), 'voorbeelden zijn bevroren');
+});
+
+/* ---------- één model en leeftijd (besluit eigenaar 18 december) ---------- */
+test('man: alleen de keuzes van de speler, oude en onbekende waarden vallen stil terug op de standaard', () => {
+  const k = { huid: 'h09', snit: 'krul', haarkleur: 'blond', baard: 'kort', litteken: 'kin', tattoo: 'nek', motief: 'anker' };
+  const m = P.man(k);
+  assert.equal(P.controle(m).ok, true);
+  assert.equal(P.isMan(m), true);
+  assert.deepEqual(P.keuzes(m), k, 'heen en terug');
+  assert.deepEqual(P.man(m), m, 'man is idempotent');
+  // het formaat van de tekenaar mag ook
+  assert.deepEqual(P.keuzes(P.man({ huid: 'h02', haar: { snit: 'kaal', kleur: 'zwart' }, baard: 'snor' })),
+    Object.assign({}, P.KEUZE_STD, { huid: 'h02', snit: 'kaal', haarkleur: 'zwart', baard: 'snor' }));
+  // oud persoon (vrouw, ander kapsel, huid buiten de keuze) wordt de man met de standaard waar niets past
+  const oud = P.man(OUD_BANDANA);
+  assert.equal(oud.lijf.figuur, 'm'); assert.equal(oud.lijf.bouw, 'stevig'); assert.equal(oud.haar.hoofdbedekking, null);
+  assert.equal(oud.huid, P.KEUZE_STD.huid); assert.equal(P.keuzes(oud).snit, P.KEUZE_STD.snit);
+  assert.equal(P.keuzes(oud).haarkleur, 'donkerbruin', 'een haarkleur die past blijft');
+  // rommel valt nooit om
+  for (const x of [null, 3, 'x', [], { huid: '#fff', snit: 'hanenkam', baard: 99, kenmerken: 'veel', lijf: { leeftijd: 9 } },
+    JSON.parse('{"__proto__":{"vies":1},"haar":{"__proto__":{"snit":"kaal"}}}')]) {
+    const p = P.man(x);
+    assert.deepEqual(isVolledigEnGeldig(p), []);
+    assert.equal(P.isMan(p), true);
+  }
+  assert.equal({}.vies, undefined);
+  assert.equal(P.controleMan(null).ok, false);
+  assert.equal(P.controleMan({ figuur: 'v', bouw: 'breed', onzin: 1 }).ok, true);
+  assert.equal(P.controleMan({ figuur: 'v' }).persoon.lijf.figuur, 'm');
+});
+
+test('leeftijd: vijf trappen over twintig rangen; de rang gaat mee naar de tekenaar en in de sleutel', () => {
+  const trap = (r) => P.trapVanRang(r);
+  assert.deepEqual([0, 3, 4, 7, 8, 11, 12, 15, 16, 19, 25, -1].map(trap), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 0]);
+  const m = P.VOORBEELDEN[0];
+  const s0 = P.spec(m, {}, { rang: 0 }), s8 = P.spec(m, {}, { rang: 8 }), s19 = P.spec(m, {}, { rang: 19 });
+  assert.deepEqual([s0.leeftijd, s8.leeftijd, s19.leeftijd], [0, 2, 4]);
+  assert.deepEqual([s0.man.leeftijd, s8.man.leeftijd, s19.man.leeftijd], [0, 2, 4]);
+  assert.equal(s19.lijf.leeftijd, 3, 'de oude tekenaar kent 0..3');
+  assert.equal(new Set([s0.sleutel, s8.sleutel, s19.sleutel]).size, 3, 'elke trap een eigen sleutel');
+  assert.match(s8.sleutel, /\.t2$/);
+  assert.equal(P.spec(m, {}, { leeftijd: 3 }).leeftijd, 3);
+  assert.deepEqual(s8.man, { huid: 'h05', haar: { snit: 'opgeschoren', kleur: 'zwart' }, baard: 'stoppels', leeftijd: 2, kenmerken: [] });
+  // de server zet de trap van een ander in de persoon; zonder rang in de opties telt die
+  const ander = P.metLeeftijd(m, 13);
+  assert.equal(ander.lijf.leeftijd, 3);
+  assert.equal(P.spec(ander).leeftijd, 3);
+  assert.equal(P.controle(ander).ok, true);
+});
+
+test('leeftijd: in de browser krijgt je eigen personage zonder opties de trap van je rang van nu', () => {
+  const ch = P.man({ huid: 'h07', snit: 'kaal' });
+  const oudS = globalThis.S, oudT = globalThis.T;
+  try {
+    globalThis.S = { profiel: { char: ch } };
+    for (const [rang, t] of [[0, 0], [8, 2], [19, 4]]) {
+      globalThis.T = { tegoed: { rang, xp: 0 } };
+      assert.equal(P.spec(ch).leeftijd, t, 'rang ' + rang);
+      assert.equal(P.spec(JSON.parse(JSON.stringify(ch))).leeftijd, t, 'ook een kopie (schoon) van je eigen personage');
+    }
+    assert.equal(P.spec(P.man({ huid: 'h02' })).leeftijd, 0, 'een ander niet');
+  } finally { globalThis.S = oudS; globalThis.T = oudT; }
 });
 
 /* ---------- willekeurig ---------- */
@@ -519,4 +567,16 @@ test('willekeurig: slotjes per groep houden de waarde van de basis (duizend keer
   const gedekt = new Set(P.GROEPEN.flatMap((g) => P.groepPaden(g)));
   for (const v of P.VELDEN) assert.ok(gedekt.has(v.pad), v.pad);
   for (const pad of ['haar.hoofdbedekking', 'kenmerken', 'gezicht.preset']) assert.ok(gedekt.has(pad), pad);
+});
+
+test('leeftijd: de regel in de schil (ui/man-kiezer.js, voor de tekenaar er is) is gelijk aan gedeeld/persoon/leeftijd.js', () => {
+  const vm = require('node:vm');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const L = require('../../gedeeld/persoon/leeftijd.js');
+  const doos = { OW: { h: () => ({}) } };
+  doos.globalThis = doos;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/klik/src/ui/man-kiezer.js'), 'utf8'), doos);
+  for (let r = -2; r <= 25; r++) assert.equal(doos.OW.leeftijd.trapVan(r), L.trapVanRang(r), 'rang ' + r);
+  assert.equal(require('../../public/klik/src/teksten/eerste-dag.js').jaren.length, L.TRAPPEN.length, 'één regel per trap');
 });

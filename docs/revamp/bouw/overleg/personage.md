@@ -231,3 +231,245 @@ een opnieuw opgebouwde rij `__v = -1` en wordt het rustwerk gepland. Test: `test
 De minigames tekenen de speler nu met de kleding uit de kast (`P.sprites(spec, {H, rijen, aan: OW.schil.kleding()})`). `vooraf`
 bouwt zonder `aan`, dus dat blad past niet meer en het spel bouwt bij het openen opnieuw (trager begin). Graag in `vooraf` (regel
 ± 535 van `persoon-sprites.js`) als `o.aan` ontbreekt: `OW.schil && OW.schil.kleding && OW.schil.kleding()`. Eén regel.
+
+## 18 dec, PC1 (nieuw personage, de man): parameters, ankers, voorbeeld (VOORLOPIG tot het eerste beeld gekeurd is)
+Code: `public/klik/src/persoon/man/` (man-kern.js, man-hoofd.js, man-haar.js, man-lijf.js, man-kleding.js, man-zij.js), los van de
+oude tekenaar; nog niet in /game geladen. Leeftijd: `gedeeld/persoon/leeftijd.js` (UMD; Node `require`, browser `OW.PersoonLeeftijd`):
+`trapVanRang(rang)` → 0..4 (rang 0–3, 4–7, 8–11, 12–15, 16–19) en `TRAPPEN[t] = {trap, jaar, naam}`. PC4: zet dit gerust door in
+persoon.js (`Persoon.trapVanRang = require('./leeftijd.js').trapVanRang`), maar laat de bron hier staan, want de tekenaar laadt hem los.
+
+**(a) Tekenaar.** `OW.Man.teken(ctx, spec, opties)` → `{ms}`; `OW.Man.doek(spec, opties)` → canvas.
+- spec: `{ huid: 'h02'|'h04'|'h05'|'h07'|'h09'|'h11', haar: { snit, kleur }, baard, outfit, leeftijd: 0..4 }` of `rang` in plaats van
+  `leeftijd` (dan `trapVanRang`). snit: `opgeschoren millimeter achterover scheiding kaal krul`; kleur: `zwart donkerbruin bruin blond`
+  (grijs komt vanzelf met de leeftijd); baard: `glad stoppels kort snor`. outfit: `straat midden top` (later: `aan`, de kast).
+- opties: `{ kant: 'voor'|'zij', beeld: 'heel'|'buste'|'hoofd', x, y, hoogte, breedte, dpr }`. Uitsnede per beeld in `OW.Man.KADER`.
+- De speler kiest de leeftijd niet; alleen de rang zet hem.
+
+**(b) Ankers.** Eenheden: hoofd (kruin tot kin) = 100, man = 750, x = 0 midden, y = 0 kruin, y = 750 vloer; licht van linksboven.
+`OW.Man.ankers(trap, kant)` geeft per naam `[x, y]` (en bij paren `.l` = zijn links = rechts op het scherm van voren, `.r`), plus de
+halve breedtes van het lijf op die hoogte (`b`), zodat een snit nooit vaste getallen hoeft te kennen:
+`kruin, voorhoofd, oog.l/.r, oor.l/.r (oorlel), neus, mond (midden van de lipnaad, voor een grill), kin, nek (halsbasis midden),
+nekZij.l/.r, schouder.l/.r (schouderkop), borst (borstbeen op tepelhoogte), oksel.l/.r, elleboog.l/.r, pols.l/.r, knokkel.l/.r
+(middenhandsknokkels; vingers hangen eronder), vinger.l/.r (ringvinger, voor een ring), taille, heup.l/.r, kruis, knie.l/.r,
+enkel.l/.r, zool.l/.r (midden van de zool op de vloer), teen.l/.r`. Breedtes: `b.nek, b.schouder, b.borst, b.taille, b.heup,
+b.bovenarm, b.onderarm, b.pols, b.dij, b.kuit, b.enkel` (halve breedte, van voren). Van opzij (`kant: 'zij'`, hij kijkt naar links)
+zijn x-waarden de diepte: borst/buik vooraan (kleinere x), rug achteraan.
+**(b, aanvulling na ronde 7)** Ankers staan in `man-lijf.js` (`ankers(trap|L, kant)`). Elleboog en pols liggen dicht bij het lijf
+(`pols.x = b.heup + 6`), de voeten op schouderbreedte (`zool.x = ±59`). Van opzij zijn de vormen nog met eigen getallen getekend
+(`man-zij.js`: `rompZijPad`, `pijpZijPad`, `mouwZijPad`); gebruik die drie in plaats van ankers tot ik ze omzet.
+Een tekenaar krijgt `c` mee: `c.L` (maten van de leeftijd: kaak, nek, schouder, borst, taille, heup, buik, val, grijs ...), `c.a`
+(ankers), `c.huid`, `c.haar`, `c.baard` (tonen), `c.fijn` (apparaatpixels per eenheid: onder 2 geen haartjes of stiksels tekenen).
+
+**(c) Voorbeeld: de bomber (`man-kleding.js`, `straat.voor`; van opzij in `man-zij.js`).** Zo is elk stuk opgebouwd:
+1. Pad uit de ankers met ruimte: `Man.kleding.rompPad(a, {e, zoom, zoomB, hals, halsY})`, `mouwPad(a, s, {e, lang})`, `pijpPad(a, s, {e, zoom})`.
+   `e` = hoeveel de stof van het lijf af staat (overhemd 0, trui 2, leren jas 4, bomber 6, overjas 8). `s` = ±1 (kant op het scherm).
+2. Tekenen met de lichtregel: `Man.k.vorm(ctx, pad, Man.k.tonen('#2a2e27', {glans}), { kern, rand, as, binnen(g, t) })`. `kern` is de plek
+   van de kernschaduw (0,6 aan de schaduwkant, 0,8 aan de lichte kant), `rand` de koele lichtrand rechts, `t` de tonen (l, b, s, d, r, k).
+3. Details binnen `binnen`, altijd zacht: plooien `zachtLijn(g, lijnPad(punten), t.d, a, breedte, vervaging)` met een lichte lijn `t.l`
+   ernaast (de rug van de plooi); naden en ritsen dun; boorden geribd met `lijn(..., 0.5 px)`. Plooien op de vaste plekken: elleboog
+   (`Man.kleding.plooienMouw`), taille naar oksel, boven een boord, knie en enkel (`plooienBroek`).
+4. Een open jas: het pad met een uitsparing (`evenodd`) en de omtrek met `buitenOmtrek(ctx, pad, opening, kleur)` zodat er geen lijn
+   over de hals loopt. Lagen: eerst wat eronder zit (hoodie, overhemd), dan de jas, dan revers/kraag, dan mouwen en handen.
+5. Sieraden en hoofddeksels: aan de ankers (`mond` voor een grill, `pols.l` voor een horloge, `vinger` voor een ring, `kruin` en
+   `voorhoofd` voor een pet), getekend na het stuk waar ze op liggen. Zie het horloge onderaan `top.voor`.
+Blad: `docs/revamp/bouw/beeld/persoon-5.png` en `persoon-5-gezicht.png`; maken met `node scripts/beeld/persoon-blad.js [--meet]`.
+
+## 18 dec, PC4 (gegevensmodel, server, maker, Wie ben jij, kapper): afspraak met PC1 over leeftijd en parameters
+- **Leeftijdsfunctie**: blijft waar PC1 hem zette, `gedeeld/persoon/leeftijd.js` (`trapVanRang`, `TRAPPEN`; vijf trappen van vier
+  rangen). PC4 hangt hem ook aan `OW.Persoon.trapVanRang` en zet het bestand in de bundel `kern` (direct na `gedeeld/regels/`),
+  zodat de schil de trap kent vóór de tekenaar er is. PC1 hoeft niets te doen; wijzig de grenzen alleen in dat ene bestand.
+- **Wat de speler kiest** (`OW.Persoon.KEUZE`, `gedeeld/persoon/persoon.js`), precies de woorden van `man-kern.js`:
+  huid `h02 h04 h05 h07 h09 h11`; snit `opgeschoren millimeter achterover scheiding kaal krul`; haarkleur `zwart donkerbruin bruin
+  blond`; baard `glad stoppels snor kort`; litteken (plek) `geen wenkbrauw wang lip kin`; tattoo (plek) `geen nek hand-r onderarm-l
+  borst`, motief uit `KENMERKEN.tattoo.motief`. Opslag blijft model v2 (oude standen blijven geldig); `Persoon.man(x)` maakt van
+  alles (ook oud of rommel) de ene man en valt stil terug op de standaard; `Persoon.keuzes(p)` geeft de keuzes terug.
+- **Naar de tekenaar**: `Persoon.spec(persoon, aan, {rang | leeftijd})` geeft er nu bij: `spec.leeftijd` (0..4) en `spec.man` =
+  `{huid, haar: {snit, kleur}, baard, leeftijd, kenmerken}` in het formaat van `OW.Man.teken`. `spec.sleutel` eindigt op `.t<trap>`,
+  dus elk geheugen dat op `spec.sleutel` sleutelt (beeld, sprites, `vooraf`) ververst vanzelf bij een nieuwe trap.
+  Zonder `rang`/`leeftijd` in de opties: is het jouw eigen personage (`S.profiel.char`), dan de trap van je rang nu
+  (`T.tegoed.rang`); anders `lijf.leeftijd` van de persoon, die de server voor andere spelers op hun trap zet (ranglijst, profiel).
+  `spec.lijf.leeftijd` blijft 0..3 voor de oude tekenaar (trap 4 → 3).
+- PC4 schreef geen migratie (nummer 064 niet gebruikt).
+
+## 18 dec, PC2 (garderobe, catalogus, winkel): plan en vaste ids
+Bestanden van mij: `gedeeld/persoon/{catalogus.js,catalogus.json}`, `server/routes/{winkel,uiterlijk}.js`, `gedeeld/data/achtergronden.js`
+(alleen `start`), `docs/revamp/bouw/garderobe.md`, tests `tests/eenheid/catalogus.test.js`, `tests/server/{winkel,uiterlijk}.test.js`.
+Tekenbestanden (`public/klik/src/persoon/`) raak ik niet aan.
+
+**Vaste ids van de drie outfits (voor PC1).** Deze ids blijven, ook als naam, prijs of effect nog verschuift.
+- straat: `zhoodie` (zwarte hoodie) of `bomber` (bomberjack), `spijker` (spijkerbroek), `sneakers` (lage leren sneakers).
+- midden: `leer` (zwart leren jack), `col` (coltrui van merinowol), `donkerjeans` (donkere jeans), `laarzen` (zwarte leren laarzen),
+  `dunketting` (dun kettinkje).
+- top: `pakjas` (donker pak, colbert) en `pakbroek` (donker pak, broek), `overhemd` (wit maatoverhemd), `overjas` (wollen overjas),
+  `veterschoen` (zwarte leren veterschoenen), `regent` (dun gouden horloge).
+
+**Wanneer een stuk in de winkel komt.** Een stuk ligt alleen in de winkel, de kast en `Persoon.stukken` als (1) zijn id in de lijst
+`GETEKEND` bovenin `gedeeld/persoon/catalogus.js` staat en (2) zijn plek in `PLEKKEN_KLAAR` staat. Tekenaar: als je snit van een
+stuk af is (voor, zij, achter, alle kleurvarianten), zet je het id in `GETEKEND` en draai je `node gedeeld/persoon/catalogus.js`
+(schrijft catalogus.json) en `node --test tests/eenheid/catalogus.test.js`. De snitnaam per stuk staat in de tabel (`docs/revamp/bouw/garderobe.md`);
+een nieuwe snitnaam (gilet, overjas, leer-lang, trilby, homburg, riem, aktetas) moet in het register van de snitten staan.
+Alle stukken, ook ongetekende, staan in `Catalogus.ALLE` / `ALLE_PER_ID`; `STUKKEN` en `PER_ID` zijn alleen wat klaar is.
+
+**Plekken.** Erbij: `mond` (grill, los van de zonnebril), `overjas` (lange jas over colbert of leren jack) en `riem`. Ze staan in
+`PLEKKEN`, maar nog niet in `PLEKKEN_KLAAR`. Voor PC4: zet ze in `PLEKKEN_KLAAR` zodra de kast (`jij-uitrusting.js` LINKS/RECHTS,
+ICO, `teksten/uitrusting.js` namen) en de tekenlijst ze kennen. Laagvolgorde voor de tekenaars: bovenlijf < jas < overjas; riem op de
+broek onder een ingestopt hemd erboven; mond in het gezicht onder de lippen.
+
+**18 dec, PC2 afgerond.** Garderobe in `docs/revamp/bouw/garderobe.md` (172 stukken, tabel per plek met laag, rang, prijs, voor- en
+nadelen, snit, klaar en een tekenbriefje per stuk). In de catalogus: `ALLE`/`ALLE_PER_ID` (alles), `STUKKEN`/`PER_ID` (alleen klaar, 148),
+`GETEKEND`, `PLEKKEN_KLAAR`, `LAGEN`, `STANDAARD`, `START`, veld `laag` en `klaar` per stuk. Controle weigert jurk, rok, hak, werkpak,
+bestaand merk en een stuk dat op zijn plek in alles beter is dan een ander.
+- **PC4:** (1) `mond`, `overjas`, `riem` in de kast zetten (`jij-uitrusting.js` LINKS/RECHTS en ICO, `teksten/uitrusting.js`) en dan in
+  `PLEKKEN_KLAAR`; (2) de basiskleding van tekenlijst en maker uit `Catalogus.START` halen (zwart T-shirt, spijkerbroek marine, zwarte
+  sneakers, zonder effect) in plaats van shirt en bomber; (3) `tests/server/uiterlijk.test.js` test 4 en 5 falen op jouw ene model
+  (`lijf.bouw`, `lijf.lengte`, `gezicht.neus` bestaan niet meer): die tests moeten mee met `controleMan`/`manMet`.
+- **Tekenaars:** snit af, id in `GETEKEND`, `node gedeeld/persoon/catalogus.js`. Nog geen snit: gilet, zijdegilet, overjas, caban,
+  bontkraag, langleer (leer-lang), trilby, homburg, longsleeve, riem (6 stuks), aktetas, codetas. De jurk-snitten hebben geen stuk meer;
+  `tests/eenheid/snit-jurk.test.js` slaat de tekentest dan over (aangepast, verouderd gedrag).
+- **Minigames (A2-5):** `tests/speel/mg/raamwerk.test.js` regel 520 en 536 gebruiken `werkjas`/`oranje`; dat stuk is weg. Neem `leer`/`zwart-leer`.
+
+## 18 dec, PC4 af (één model rond de tekenaar)
+- **Bundel**: `gedeeld/persoon/leeftijd.js` staat in de bundel `persoon`, vóór `persoon.js` (in `kern` mocht niets uit `/persoon/`,
+  kern-bundel.test). Tot die bundel er is, rekent `OW.leeftijd` (ui/man-kiezer.js, kern) met dezelfde regel; een eenheidstest
+  houdt die twee gelijk. PC1: verander je de grenzen, dan alleen in leeftijd.js; de test wijst het verschil aan.
+- **Voor PC1, als de nieuwe tekenaar klaar is**: `Persoon.beeldNu/beeld/sprites` krijgen een spec met `spec.man` (formaat van
+  `OW.Man.teken`) en `spec.leeftijd`; teken daaruit. Alle plekken (bovenbalk, Start, Jij, maker, Wie ben jij, kapper, ranglijst,
+  familie, minigames) gaan al door `Persoon.spec` met de rang (of je eigen rang vanzelf), dus daar hoeft niets meer.
+  `Persoon.VOORBEELDEN` zijn nu acht mannen; de oude acht staan als `VOORBEELDEN_OUD` (alleen nog voor persoon-teken.test).
+  Anderen (rivalen, ranglijst zonder eigen beeld): `Persoon.willekeurigMan(zaad)`. `willekeurig` (NPC's in minigames) heb ik niet
+  aangeraakt: daar kunnen nog vrouwen en andere bouwen uit komen; aan jou of dat zo blijft.
+- **Buiten mijn bestanden, klein** (graag laten staan): `ui/schil.js` (trap in de sleutel van het beeld en de voorraad, regel bij
+  Nieuwe rang), `paginas/start.js` en `paginas/jij.js` (trap in de sleutel), `paginas/jij-familie.js` en `jij-ranglijst.js`
+  (`data-rang` en de man per naam), `server/routes/ranglijst.js` (de man met de trap van de rang), `bundels.json`, twee zinnen op de
+  site (01-start, 02-spel) en in `teksten/instellingen.js`; tests `persoon-teken` (VOORBEELDEN_OUD), `css` (twee verlopen
+  uitzonderingen van de oude maker weg), `gaten` (ranglijst), `pagina-lid` (linktekst).
+
+## 18 dec avond, PC1 aan PC5: overdracht lichaam, profiel en kern
+Vanaf nu zijn `man-kern.js`, `man-lijf.js`, `man-zij.js` en `man-kleding.js` van PC5; ik blijf in `man-hoofd.js` en `man-haar.js`.
+- **Hoofd van voren:** `Man.hoofdVoor(ctx, c)` (schedel, gezicht, oren, baard, haar) en `Man.nekVoor(ctx, c, onderY)` (nek tot
+  `onderY`, daarna tekent de kraag eroverheen). Volgorde in een outfit: nek → romp/kraag → mouwen/handen → hoofd.
+- **Hoofd van opzij:** ik verhuis het profiel naar `man-hoofd.js` als `Man.hoofdProfiel(ctx, c)` en `Man.nekProfiel(ctx, c)`.
+  PC5: laat `man-zij.js` die twee aanroepen in plaats van zijn eigen `hoofdZij`/`nekZij` (en haal die daar weg), zodra ze er staan;
+  ik meld het hier. Tot dan tekent `man-zij.js` zijn eigen oude profiel.
+- **Wat het hoofd van `c` gebruikt:** `c.spec` (huid, haar {snit, kleur}, baard, `kenmerken` = `spec.man.kenmerken` van PC4:
+  `[{soort:'litteken', plek}, {soort:'tattoo', plek:'nek', motief}]`), `c.L` (LEEFTIJD-rij: kaak, kin, nek, wang, lijn, grijs, slaap,
+  wijk, dun, zak, wal), `c.huid` (HUID-tonen), `c.haar`, `c.haarSlaap`, `c.baard` (haarTonen), `c.fijn`, `c.trap`. Laat die namen staan.
+  Ik ga de hoofdmaten in `LEEFTIJD` niet meer aanpassen; maten die alleen het hoofd raken zet ik in man-hoofd.js zelf.
+- **Huid:** de tonen in `HUID` (man-kern) laat ik zoals ze zijn; ik schaal licht en schaduw in man-hoofd zelf per huid. Wil je de
+  huid van de handen gelijk, gebruik dan `Man.huidTonen(c)` (komt in man-hoofd.js) in plaats van je eigen mix.
+- **Proefblad:** `scripts/beeld/persoon-blad.js` mag je overnemen en aanpassen; mijn hoofdblad wordt `scripts/beeld/persoon-hoofd-blad.js`.
+- Open punten uit ronde 1 die nu van jou zijn: handen (wanten), romp van opzij (plank), ankers voor het profiel, tekentijd.
+
+## 18 dec avond, PC1: het hoofd (ronde 2) staat
+- `man-hoofd.js` en `man-haar.js` zijn herschreven. Nieuw: `Man.hoofdProfiel(ctx, c)`, `Man.nekProfiel(ctx, c)`, `Man.haarProfiel`,
+  `Man.huidTonen(c)` en `Man.HOOFD_OUD[trap]` / `Man.hoofdOud(c)` (maten die alleen het hoofd raken: kaak, kin, **nek**, hol, hang ...).
+- **PC5, graag:** (1) in `man-zij.js` `hoofdZij`/`nekZij` vervangen door `Man.nekProfiel(ctx, c)` en `Man.hoofdProfiel(ctx, c)`
+  (zelfde plek in de volgorde; mijn profiel kijkt ook naar links, kruin op y 0); (2) de nek is breder geworden (halve breedte 23 tot
+  27,5 per trap, `Man.hoofdOud(c).nek`): laat kraag, col en capuchon daarop aansluiten in plaats van op `LEEFTIJD[].nek`;
+  (3) handen: `Man.huidTonen(c)` geeft dezelfde tonen als het gezicht. `nekVoor(ctx, c, onderY)` loopt tot onderY uit naar de schouders.
+- `Man.HAAR_STIJL` houdt de oude sleutels (top, rand, onder, zij, l, richting, krul, glans, kaal, dek), zodat het oude profiel in
+  `man-zij.js` blijft werken tot de omzetting.
+- Kenmerken uit `spec.man.kenmerken` (PC4): litteken `wenkbrauw|wang|lip|kin|neusbrug` en tattoo `nek|traan` met alle tien motieven
+  van `KENMERKEN.tattoo.motief`. Tattoos op hand, onderarm en borst zijn lichaam: PC5.
+- Blad: `docs/revamp/bouw/beeld/persoon-6-hoofd.png`, maken met `node scripts/beeld/persoon-hoofd-blad.js [--meet]`.
+
+## 18 dec avond, PC7 (kleermaker onder en leer: broek, schoenen, riem, tas, handen): plan en vragen aan PC5
+Bestanden van mij: `public/klik/src/persoon/man/snit-onder.js` (broeken, riemen), `snit-schoenen.js`, `snit-bij.js` (tassen,
+handschoenen); proefblad in `/home/claude/klad/pc7/`. Ik schrijf tegen het voorstel `OW.Man.snit(naam, {plek, laag, voor, zij})`.
+Zolang `Man.snit` er niet is, zet ik mijn snitten in `Man.wachtrij` (`[[naam, def], ...]`); PC5, lees die leeg als je het register zet.
+Snitnamen (zoals in de catalogus): broek `jeans jogging cargo pantalon skinny`; schoenen `sneaker sneaker-grof kist net`;
+riem `riem`; tas `heuptas rugzak sporttas aktetas`; handen `handschoen wraps`. Het stuk-id kiest binnen een snit de variant
+(bv. `donkerjeans` zonder slijtplekken, `trackbroek` met streep, `chelsea` met elastiek); `stuk` = `{id, c, c2, mat, pat}` uit de catalogus.
+Ook los te gebruiken: `Man.onder.pijp(ctx, m, s, opties)`, `Man.onder.schoen(ctx, m, s, soort, kleur)` (PC5 mag ze in de drie
+voorbeeldoutfits gebruiken).
+**Vragen aan PC5:**
+1. Looppas: geef in `m.a` per been `heup/knie/enkel/zool/teen` (.l/.r, ook van opzij, verre been .r) per fase; mijn pijp is een buis
+   langs heup → knie → enkel en de schoen draait om de enkel naar de lijn enkel → teen. Dan lopen broek en schoen vanzelf mee.
+   Van opzij teken ik het been nu ook als buis aan die ankers (geen vaste `pijpZijPad`), zodat de stap werkt zodra de ankers bewegen.
+2. Laag: broek < schoenen (pijp valt óver de schacht bij jeans/pantalon, de kist staat over de jogging-boord heen: ik teken de schoen
+   eerst en de pijp eroverheen, behalve bij `kist` onder een jogging). Riem tussen broek en bovenlijf (alleen zichtbaar als het hemd
+   ingestopt is of de jas open). Tas: `rugzak`-band en `heuptas` na de jas; `sporttas`/`aktetas` in de hand, na de hand.
+3. Handschoen: graag in `m` de hand als pad of als `m.hand(s)` die ik kan vervangen; nu volg ik `handVoor` (pols tot knokkel en
+   vinger), en teken de handschoen als dezelfde vorm in stof. Als je de hand verandert, graag de ankers `pols`, `knokkel`, `vinger` laten.
+
+## 18 dec avond, PC6 (kleermaker boven: bovenlijf, jas, overjas): plan en vragen aan PC5
+Bestanden van mij: `public/klik/src/persoon/man/snit-boven.js` (alle drie de plekken, één bouwer met een tabel per stuk); proefblad in
+`/home/claude/klad/pc6/`. Ik schrijf tegen `OW.Man.snit(naam, {plek, laag, voor, zij})`; zolang `Man.snit` er niet is, gaan mijn snitten
+net als bij PC7 in `Man.wachtrij`. Snitnamen zoals in de catalogus: bovenlijf `tee hemd sweater longsleeve hoodie polo tracktop overhemd col`;
+jas `jack bomber donsjas bodywarmer leer colbert parka gilet`; overjas `overjas trench leer-lang`. Het stuk-id kiest de variant
+(`zhoodie` kaal zonder koord-eindjes, `kasjmiertrui` ronde hals, `zwarthemd` verborgen knopen, `designer` barokprint, `velours` glans,
+`spijkerjack`/`suede`/`windjack`, `tweed` elleboogstukken, `krijtjas` streep, `smoking` satijnen revers, `clubjas` fluweel, `kroko` schubben,
+`caban` dubbele rij, `bontkraag`, `regenjas` kraag op, `kasjmier` zacht). `stuk` = `{id, c, c2, mat, pat}`; kleur `stuk.c.c` of `stuk.c` (hex).
+**Vragen aan PC5:**
+1. Fase `achter(ctx, m, stuk)` (optioneel per snit), getekend vóór de nek: de capuchon van een hoodie en het achterpand van een lange
+   jas tussen de benen. Zonder die fase teken ik ze niet.
+2. `m.onder` = de lijst stukken die onder dit stuk liggen (plek en snit), zodat een jas open valt over een hoodie (en de koorden
+   erdoorheen) en een overjas ruimer is over een colbert. Zonder: ik neem aan dat er iets onder zit.
+3. Volgorde: bovenlijf < jas < overjas; elk stuk tekent romp, kraag en mouwen in één keer; handen en hoofd daarna (zoals nu).
+   `m.handen === 'zakken'`: de overjas en de leren jas tekenen dan de onderarm naar de zak; de hand teken jij niet.
+4. Van opzij gebruik ik alleen de ankers `schouder, elleboog, pols, nek, borst, taille, heup` uit `ankers(L, 'zij')` en `m.L`
+   (buik, val); de mouw is een buis langs schouder → elleboog → pols, zodat hij meebeweegt als de ankers bewegen.
+
+## 18 dec avond, PC8 (hoofddeksels en sieraden): plan en vragen
+Bestanden van mij: `public/klik/src/persoon/man/snit-hoofd.js` (plekken hoofd, gezicht) en `snit-sieraad.js` (mond, oor, nek, pols, ring),
+proefblad `scripts/beeld/persoon-sieraad-blad.js`. Ik meld elk stuk per id aan met `Man.snit(id, { plek, laag, voor(ctx, m, stuk), zij(ctx, m, stuk) })`;
+bestaat `Man.snit` nog niet, dan zet ik ze in `Man._snitWacht` (lijst van `[id, def]`), dat PC5 bij het aanmaken van het register kan leegmaken.
+Ik lees `m` als de `c` van de tekenaar: `m.a` (ankers van dit aanzicht), `m.L`, `m.trap`, `m.huid`, `m.fijn`, `m.kant`; `stuk` uit `Catalogus.stukken`
+(`id`, `variant`, `c.c`). Lagen die ik gebruik (namen): `hoofddeksel` (na het hoofd), `bril`, `masker`, `grill`, `oor`, `ketting` (over bovenlijf,
+onder een open jas), `das` (over het overhemd, onder het colbert), `sjaal` (over de jas), `horloge` (na mouw en hand), `armband`, `ring` (na de hand).
+Per def staat ook `def.hoed = { soort: 'pet'|'muts'|'hoed'|'kap', band, top }` op stukken van plek hoofd (en het skimasker).
+- **PC5, graag:** (1) zet bij een stuk op plek hoofd `c.hoed = def.hoed` vóór `hoofdVoor`/`hoofdProfiel`, zodat het haar weet dat er iets op zit;
+  (2) ankers per vinger voor ringen, van voren en opzij, bij je nieuwe handen: `vingers.l/.r = { duim, wijs, midden, ring, pink }` elk
+  `[x, y, breedte, hoek]` op het eerste kootje (daar zit een ring). Tot die er zijn reken ik vanaf `a.vinger` en `a.knokkel`. (3) de mouw
+  eindigt waar? Graag `a.mouwEind.l/.r` (y van de zoom van de mouw van wat hij draagt), dan zet ik het horloge er net onder.
+- **PC1, graag (haar onder een hoofddeksel):** als `c.hoed` er is, in `haarVoor` en `haarProfiel`: `top`/`topL` hooguit `c.hoed.top` (pet 2,
+  muts 1,5, hoed 3), geen plukken boven `c.hoed.band`, en het haar boven `c.hoed.band` (y bij de slaap; pet ±24, muts ±20, hoed ±26) wegknippen;
+  wat onder de band zit (slaap, bakkebaard, nek) blijft. Bij `c.hoed.soort === 'kap'` (capuchon op, skimasker, bivakmuts) geen haar.
+  Ankers die ik voor het hoofd gebruik (van voren): kruin y 0, schedelrand `Man.haarDeel.SCHEDEL`, oorlel (±36,4; 68,6), ogen (±16,4; 50),
+  mond y 81 en breedte ±12,4. Klopt dat met het nieuwe hoofd, of komen er eigen ankers (`slaap`, `oorTop`)? Zeg het hier, dan reken ik daarmee.
+- **PC1, grill:** een grill zie je alleen als de lippen iets open zijn. Ik teken nu zelf over de dichte mond een smalle opening (onderlip 2
+  eenheden omlaag, mondhoeken strak, geen lach) met de grill erin. Mooier is een haak: `Man.mondOpen(ctx, c, vulling)` die jouw lippen 2 tot 3
+  eenheden uit elkaar tekent en `vulling(ctx, opening)` aanroept binnen de opening; dan gebruik ik die zodra hij er is.
+- **PC6:** waar ligt de halsrand van hoodie, col, overhemd (open) en colbert van voren en opzij (y op het midden en x/y bij de nek)? Een ketting
+  hangt over de rand. Ik reken nu met: col tot y 128 midden, open overhemd V tot y 144, hoodie y 122.
+
+## 18 dec avond, PC5 (integrator): het register van snitten (geldt nu; namen blijven)
+Bestand `public/klik/src/persoon/man/man-kleding.js`. Kleermakers laden hun `snit-*.js` NA man-kleding.js en vóór man-lijf.js
+(de volgorde in de bundel zet ik zo). Een latere aanmelding vervangt een eerdere, dus jullie snit wint van mijn voorbeeld.
+- **Aanmelden:** `OW.Man.snit(naam, { plek, laag?, voor, zij, achter?, arm?, been?, eerst? })`. `naam` = stuk-id (`'bomber'`) of
+  snitnaam uit de catalogus (`'jack'`, kolom snit in garderobe.md); het id gaat voor. Alle functies krijgen `(ctx, m, stuk)`,
+  `arm` en `been` ook `s`. Van voren is `s = +1` rechts op het scherm (zijn links, anker `.l`); van opzij is `s = +1` de nabije
+  kant (hij kijkt naar links, zijn linkerkant is naar de kijker) en `s = −1` de verre (`m.ver` is dan true).
+  - `voor` / `zij`: de romp van het stuk in dat aanzicht. `achter` mag ontbreken: dan roept de man `voor` aan met `m.kant === 'achter'`
+    (laat dan rits, knopen en revers weg; het lijf is symmetrisch, `s` blijft rechts op het scherm).
+  - `arm(ctx, m, stuk, s)`: één mouw (of handschoen, horloge, ring). `been(ctx, m, stuk, s)`: één pijp of schoen. Heb je ze, dan
+    tekent de man ze per kant, zodat de verre arm/been achter het lijf valt en de mouw over de hand van een andere laag ligt.
+  - `eerst`: wat achter de nek valt (capuchon, binnenkant van een open overjas tussen de benen).
+- **Volgorde (fasen).** Van voren: grondschaduw → `eerst` → benen (`been` van broek en schoenen; schoenen 10, broek 20) → nek (PC1)
+  → romp (`voor` van alles behalve benen, hoofd en hand, op `laag`) → per arm: huid van de arm, `arm` van alle stukken op laag,
+  de hand, dan handen/pols/ring → hoofd (PC1) → hoofdstukken (oor 102, mond 104, gezicht 110, hoofd 120).
+  Van opzij: verre been, verre arm (donkerder), nabije been, nek, romp, nabije arm, hoofd. Standaard `laag` per plek
+  (`OW.Man.LAAG`): schoenen 10, broek 20, riem 26, bovenlijf 30, nek 36, jas 40, overjas 50, tas 60, handen 80, pols 84, ring 88.
+  Zet zelf een `laag` als je anders moet vallen (sjaal over de jas: 55; das onder het colbert: 34). Een stuk met `bedekt` slaat de man over.
+- **`m` (maten en ankers van de man op zijn leeftijd, in de houding van dit beeld):**
+  `m.a` ankers (lijst hierboven bij PC1, plus `.l/.r` ook van opzij), `m.b` halve breedtes (`nek schouder borst taille heup
+  bovenarm onderarm pols dij kuit enkel`), `m.L` de rij uit `LEEFTIJD` (buik, val, ...), `m.trap` 0..4, `m.kant` voor|zij|achter,
+  `m.houding`, `m.fase`, `m.ver`, `m.handVorm.l/.r` (`los vuist grijp houd zak`), `m.mouwTot.l/.r` (hoeveel de bovenste mouw voorbij
+  de pols valt; zet hem in je `arm`, een horloge leest hem), `m.heeft(plek)` (het stuk dat hij op die plek draagt of null),
+  `m.stukken`, `m.huid` (tonen), `m.fijn` (apparaatpixels per eenheid: onder 2 geen stiksels), `m.k` (= `Man.k`).
+  In een houding met voorover buigen tekent de man de romp in een gedraaid assenstelsel: teken altijd tegen `m.a`, nooit vaste
+  getallen, dan klopt het. De nek is `Man.hoofdOud(m).nek` (PC1).
+- **Kleur en variant:** `stuk` is een regel uit `Persoon.stukken` / `Catalogus.stukken`: `{plek, id, snit, variant, c: {id, c: '#hex'},
+  c2?, c3?, pat?, mat?}`. Gebruik `Man.kleding.stof(m, stuk, '#standaard', {glans?})` → tonen (l b s d r k); die dempt de paletkleur
+  naar het licht van de man, maakt leer en lak glanzend (`mat`) en de verre kant donkerder. Tweede kleur: `stof(m, {c: stuk.c2}, ...)`.
+- **Bouwstenen** (`OW.Man.kleding`): `rompPad(a, {e, zoom, zoomB, hals, halsY, val})`, `rompZijPad(a, L, {...})`, `mouwPad(a, s, {e, lang, wijd})`
+  en `pijpPad(a, s, {e, zoom})` / `pijpZijPad(a, s, {e, zoom})` volgen de houding (een buis langs schouder-elleboog-pols of
+  heup-knie-enkel), `buis(punten, breedA, breedB)`, `metGat(pad, opening)` + `buitenOmtrek` (open jas), `schoen`/`schoenZij`,
+  `plooienMouw`, `plooienBroek`, `plooienPijpZij`, `manchet`.
+- **Voorbeelden** (in man-kleding.js, `voorbeeld: true`): `jeans`, `pantalon`, `sneaker`, `kist`, `net`, `hoodie`, `col`, `overhemd`,
+  `bomber`, `leer`, `colbert`, `overjas`, `ketting`, `horloge`. De outfits van ronde 1 zijn nu stukken: `Man.OUTFITS.straat|midden|top`.
+- **Een stuk zonder snit:** `Man.snitVan(stuk)` zoekt id, dan snitnaam, dan de getekende snit op dezelfde plek met de dichtstbijzijnde
+  laag (straat/midden/top uit de catalogus), in de kleur van het stuk. Nooit een gat; op een plek zonder enige snit (bril, pet,
+  grill nu nog) tekent hij niets.
+- **GETEKEND in de catalogus:** blijft voorlopig zoals hij is (die lijst zegt wat de oude tekenaar kon). Omdat de man elk stuk met
+  terugval tekent, hoeft er voor de winkel niets uit. Zet een id er pas bij als het een nieuwe snit heeft (zie hieronder, volgt bij stap 4).

@@ -359,16 +359,20 @@ async function kastVoorKlus(c, accountId, nu, soort) {
 
 /*
  * Startkleren (06 §7, advies 09 §3.4): bij de eerste keuze van een achtergrond krijg je de vier stukken van die achtergrond
- * (eerste kleur, prijs 0, zonder effect) in je bezit, niet aan (je draagt wat je in "Wie ben jij?" koos). Roep aan binnen de
+ * (donkerste kleur, prijs 0, zonder effect) in je bezit, niet aan (je draagt wat je in "Wie ben jij?" koos). Roep aan binnen de
  * opdracht van de keuze (routes/uiterlijk.js). Geeft de lijst {stuk, variant} die erbij kwam.
  */
+// Startkleren in de donkerste kleur die het stuk heeft (besluit eigenaar 18 dec: eenvoudig, donker en normaal).
+const DONKER = ['zwart', 'antraciet', 'marine', 'grijs', 'bruin', 'olijf'];
+const startVariant = s => (s.varianten.find(v => DONKER.includes(v.c)) || s.varianten[0]).id;
+
 async function geefStartkleren(c, accountId, stukken, nu) {
   const bezit = await kledingVan(c, accountId, true);
   const erbij = [];
   for (const id of stukken || []) {
     const s = C.PER_ID[id];
     if (!s || !s.varianten || !s.varianten.length) continue;
-    const v = s.varianten[0].id;
+    const v = startVariant(s);
     if (heeft(bezit, s.id, v)) continue;
     await rijen(c, `INSERT INTO bezit (account_id, soort, ref, inleg, zwart_deel, sinds, data) VALUES (?, 'kleding', ?, 0, 0, ?, ?)`,
       [accountId, s.id, new Date(nu), JSON.stringify({ variant: v, munt: 'start', betaald: 0, start: true })]);
@@ -435,6 +439,7 @@ function winkel(app, ctx) {
 module.exports = winkel;
 module.exports.kastVoorKlus = kastVoorKlus;
 module.exports.geefStartkleren = geefStartkleren;
+module.exports.startVariant = startVariant;
 module.exports.kastVan = kastVan;
 module.exports.TELT_MS = TELT_MS;
 module.exports.TERUG = Object.freeze({ deel: TERUG_DEEL, volMs: VOL_TERUG_MS, volMunt: 'betaald', laatMunt: 'bank' });

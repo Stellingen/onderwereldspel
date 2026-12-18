@@ -9,6 +9,8 @@
 //        dan 1 × I(r) wit (bank), hooguit eens per 30 dagen, en de nieuwe werkt pas na 24 uur (de oude stopt meteen).
 //   GET  /api/uiterlijk                       {persoon, gratis, gratis_tot, rang, prijzen, munten, tegoed}
 //   POST /api/uiterlijk/:zaak {persoon, munt?, opdracht}     zaak = kapper | kliniek | tatoeeerder
+//        persoon: de losse keuzes ({snit, haarkleur, baard, litteken, tattoo, motief}) of een heel persoon; het wordt de
+//        ene man (besluit eigenaar 18 december). Kapper: snit, haarkleur, baard. Kliniek: litteken. Tatoeëerder: tattoo.
 //                                             → {zaak, betaald, munt, stukken, rev, stand, persoon, tegoed}
 //        Alleen wat bij deze zaak hoort mag anders zijn (plus wat altijd gratis is). Prijs uit gedeeld/data/uiterlijk.js:
 //        kapper 0,02 × I(r), kliniek 0,25 × I(r), tatoeëerder 0,05 × I(r) per stuk. Binnen 24 uur na het maken van het
@@ -150,7 +152,7 @@ async function kies(o, b) {
     if (w.gratis) await wacht.zet(o.c, o.accountId, SL.gratis, o.nu + A.WISSEL.gratisMs);
     startkleren = await require('./winkel').geefStartkleren(o.c, o.accountId, a.start, o.nu);
   }
-  stand.profiel.char = Persoon.schoon(Object.assign({}, stand.profiel.char, { achtergrond: a.id }));
+  stand.profiel.char = Persoon.metLeeftijd(Persoon.man(Object.assign({}, stand.profiel.char, { achtergrond: a.id })), rang);
   stand.profiel.achtergrond = a.id;
   const rev = await schrijfStand(o.c, o.accountId, ss, stand, o.nu);
   const na = await achtergrondStand(o.c, o.accountId, o.nu, stand, rang);
@@ -172,15 +174,18 @@ async function behandel(o, zaak, b) {
   if (!U.MUNTEN[zaak].includes(munt)) throw new SpelFout(400, 'munt', zaak === 'kliniek' ? 'De kliniek wil wit geld van de bank.' : 'Betaal contant of met de bank.');
   const { ss, stand } = await leesStand(o.c, o.accountId, true);
   if (!ED.heeftPersoon(stand)) throw new SpelFout(409, 'geen_persoon', 'Kies eerst wie je bent.');
-  const oud = Persoon.schoon(stand.profiel.char);
-  const x = Object.assign({}, b.persoon, { naam: oud.naam, achtergrond: oud.achtergrond });
-  const ctl = Persoon.controle(x);
+  // Eén model (18 dec): oud en nieuw worden allebei de man, met de leeftijd van de rang van nu (die telt dus nooit als
+  // verschil). `persoon` mag de losse keuzes zijn of een heel persoon; oude of onbekende waarden worden de standaard.
+  const rangNu = Number(o.tegoed.rang) || 0;
+  const oud = Persoon.metLeeftijd(Persoon.man(stand.profiel.char), rangNu);
+  const ctl = Persoon.controleMan(b.persoon);
   if (!ctl.ok) throw new SpelFout(422, 'persoon', 'Deze keuze kan niet. Kies iets anders en probeer het nog eens.', { fouten: ctl.fouten.slice(0, 8) });
+  ctl.persoon = Persoon.manMet(oud, b.persoon);
   const v = U.verschil(oud, ctl.persoon, zaak);
   if (!v.ok) {
     const ander = v.buiten.map(U.zaakVan).find(z => z && z !== zaak);
     throw new SpelFout(422, 'andere_zaak', ander ? `Dat doet ${ZAAK_NAAM[zaak]} niet. Daarvoor ga je naar ${ZAAK_NAAM[ander]}.`
-      : 'Lengte, leeftijd en huidtint kun je niet laten veranderen.', { buiten: v.buiten, zaak: ander || null });
+      : 'Je huidskleur kun je niet laten veranderen.', { buiten: v.buiten, zaak: ander || null });
   }
   if (v.niets) throw new SpelFout(409, 'niets', 'Je hebt nog niets veranderd.');
   const [acc] = await rijen(o.c, 'SELECT gemaakt_op FROM accounts WHERE id = ?', [o.accountId]);
@@ -236,7 +241,7 @@ function uiterlijk(app, ctx) {
     const prijzen = {};
     for (const z of U.ZAKEN) prijzen[z] = U.prijsPerStuk(z, rang);
     stuur(res, {
-      persoon: ED.heeftPersoon(stand) ? Persoon.schoon(stand.profiel.char) : null, gratis: nu <= tot, gratis_tot: tot, rang,
+      persoon: ED.heeftPersoon(stand) ? Persoon.metLeeftijd(Persoon.man(stand.profiel.char), rang) : null, gratis: nu <= tot, gratis_tot: tot, rang,
       prijzen, perStuk: U.PER_STUK, munten: U.MUNTEN, tegoed: heelTegoed(t)
     });
   }));

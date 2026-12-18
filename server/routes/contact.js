@@ -143,8 +143,8 @@ module.exports = function contact(app, ctx) {
     if (tab) html = html.replace('data-tab="start"', `data-tab="${tab}"`);
     const beeld = site.h.bannerBeeld({ naam: tab || 'voet', tab: tab === 'hulp' ? null : tab, kleur: tab === 'hulp' ? 'hulp' : 'voet' });
     html = html.replace('<!--banner-beeld-->', beeld);
-    const robots = index && config.productie ? 'index, follow' : 'noindex, follow';
-    if (index && config.productie) html = html.replace('content="noindex,follow"', 'content="index,follow"');
+    const robots = index && (config.indexeer === undefined ? config.productie : config.indexeer) ? 'index, follow' : 'noindex, follow';
+    if (index && (config.indexeer === undefined ? config.productie : config.indexeer)) html = html.replace('content="noindex,follow"', 'content="index,follow"');
     res.status(status).set({ 'Content-Security-Policy': site.csp, 'Content-Language': 'nl', 'Referrer-Policy': 'same-origin',
       'X-Robots-Tag': robots, 'Cache-Control': 'no-store' }).type('html').send(html);
   }

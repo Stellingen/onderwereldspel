@@ -93,3 +93,20 @@ en elk scherm heeft een sfeerbeeld (straat, bank, haven) in plaats van alleen li
 - Een openstaande keuze (zoals "Gepakt! Wegkomen?") kan niet stil dicht en staat op elk scherm met een knop erheen.
 - Mo begeleidt de speler door elk onderdeel dat opengaat, tot en met het eerste bezit en de eerste familie.
 - Eén oordeel per uitslag; niets doen mag nooit meer opleveren dan spelen.
+
+## Besluit eigenaar, 18 december: nieuw personage (vervangt hoofdstuk 1 waar het botst)
+
+De eigenaar keurt het huidige personage af: te cartoonesk, te smal en te zacht, geen gangster. Hij wil:
+
+- **Eén model.** Eén man, één lichaam. Geen keuze meer uit lichaamsbouwen of een tweede model. Wat de speler nog kiest: huidskleur, haar (snit en kleur), baard of stoppels, littekens en tatoeages, en zijn kleding.
+- **Gestileerd realisme.** Echte verhoudingen (ongeveer 7,5 hoofden hoog, hoofd niet vergroot), een man die er gewoon normaal uitziet: brede schouders, stevige nek, handen met gewicht. Vormen met volume en zachte overgangen van licht naar schaduw in plaats van platte vlakken met een dikke cartoonlijn. Ingetogen, donkere kleuren die bij het thema van het spel passen.
+- **Een gangster.** Hard en geloofwaardig: vierkante kaak, zware wenkbrauwen, rustige, kille blik, mond dicht. Staat stevig, voeten uit elkaar, schouders recht, gewicht in het midden. Geen heup opzij, geen schuin hoofd, geen sierlijke handen, geen glimlach.
+- **Ouder met de rang.** Hoe hoger de rang, hoe ouder hij eruitziet, in vijf trappen over alle rangen: begin twintig (strak gezicht, mager), rond dertig, rond veertig (lijnen bij ogen en mond, iets zwaarder), rond vijftig (grijs bij de slapen, diepere groeven, zwaardere kaak) en rond zestig (grijs tot wit, verweerd, de peetvader). De overgang volgt de rang vanzelf; de speler kiest hem niet. Haarkleur en baard van de speler blijven herkenbaar en vergrijzen mee.
+- **Kleding die hem past.** Elk kledingstuk is op dit ene lichaam gesneden en valt als stof: schouders, plooien, lengte. De garderobe past bij het spel: straat (hoodie, bomber, trainingsjack, spijkerbroek, sneakers), midden (leren jas, coltrui, donkere jeans, laarzen) en top (pak, overjas, overhemd, leren schoenen), met petten, mutsen, kettingen, horloges en ringen. Geen jurken, rokken of mantelpakken. Geen religieuze kleding of symbolen.
+- Voor- en nadelen van elk kledingstuk blijven duidelijk zichtbaar in de winkel.
+
+De regels over klein formaat (48 px, minigames) uit hoofdstuk 1 blijven gelden.
+
+## Besluit eigenaar, 18 december: online zonder sleutels of code
+
+De eigenaar wil het spel op mob.lunxa.com online, zonder dat hij sleutels of een toegangscode instelt. Daarom: stand `OW_TESTFASE=aan` (open, niet vindbaar voor zoekmachines, ontbrekende bedrijfsgegevens tonen "Volgt bij de opening", lintje "Testversie") en sleutels die de server zelf maakt en in de database bewaart. Vóór de openbare lancering gaan de sleutels naar de omgeving en vult de eigenaar zijn gegevens in.

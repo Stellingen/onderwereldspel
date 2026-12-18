@@ -15,81 +15,46 @@
 
   return {
     titel: 'Wie ben jij?',
-    zin: 'Zo sta je op straat. Alles wat je ziet pas je hier meteen aan.',
+    zin: 'Zo sta je op straat. Tik een keuze en je ziet het meteen.',
     hoofdknop: 'Zo ga ik de straat op',
     opslaan: 'Opslaan',
-    vorige: 'Vorige persoon',
-    andere: 'Nog 8 andere',
-    voorbeelden: 'Kies iemand om mee te beginnen',
-    voorbeeld: n => `Persoon ${n}`,
-    alles: 'Alles aanpassen',
-    minder: 'Minder keuzes',
-    meerKapsels: n => `Alle ${n}`,
     gratisTot: tijd => `Tot ${tijd} kun je alles gratis veranderen.`,
-    gratisVoorbij: 'Je uiterlijk staat vast. Straks verander je het bij de kapper.',
+    gratisVoorbij: 'Je uiterlijk staat vast. Haar en baard verander je bij de kapper.',
     morgen: tijd => `morgen ${tijd}`,
     vandaag: tijd => `vandaag ${tijd}`,
     pop: naam => `Zo zie je eruit: ${naam}`,
     opgeslagen: 'Opgeslagen. Mo heeft een klus voor je.',
     bewaard: 'Je uiterlijk is opgeslagen',
     nietGelukt: 'Opslaan lukte niet. Probeer het nog eens.',
-    teLaat: 'Gratis veranderen kon tot 24 uur na het maken van je account. Straks kan het bij de kapper.',
-    persoonFout: 'Dit uiterlijk klopt niet. Kies een van de voorbeelden en probeer het nog eens.',
-    vorigeLeeg: 'Er is nog geen vorige persoon',
+    teLaat: 'Gratis veranderen kon tot 24 uur na het maken van je account. Haar en baard doe je nu bij de kapper.',
+    persoonFout: 'Dit uiterlijk klopt niet. Probeer het nog eens.',
 
-    // de keuzes; elke groep heeft een naam en per waarde een woord
+    // Eén man (besluit eigenaar 18 december). De keuzes onder hem, in deze volgorde (gedeeld/persoon/persoon.js, KEUZE).
     groepen: {
-      huid: 'Huid', kapsel: 'Kapsel', haarkleur: 'Haarkleur', baard: 'Baard', figuur: 'Figuur', bouw: 'Bouw',
-      leeftijd: 'Leeftijd', lengte: 'Lengte', gezicht: 'Gezicht', oogKleur: 'Ogen', uitstraling: 'Uitstraling',
-      textuur: 'Haarstructuur', baardKleur: 'Baardkleur', hoofdbedekking: 'Hoofdbedekking', bedekkingKleur: 'Kleur van de hoofdbedekking',
-      lip: 'Lippen', oogschaduw: 'Oogschaduw', liner: 'Oogpotlood', kenmerken: 'Kenmerken'
+      huid: 'Huid', snit: 'Haar', haarkleur: 'Haarkleur', baard: 'Baard', litteken: 'Litteken', tattoo: 'Tattoo', motief: 'Motief'
     },
-    delen: { lijf: 'Lijf', gezicht: 'Gezicht', haar: 'Haar', opmaak: 'Opmaak en kenmerken' },
     namen: {
-      huid: {
-        h01: 'Porselein', h02: 'Licht', h03: 'Lichtbeige', h04: 'Beige', h05: 'Zand', h06: 'Olijf',
-        h07: 'Goudbruin', h08: 'Bruin', h09: 'Hazelnoot', h10: 'Donkerbruin', h11: 'Diepbruin', h12: 'Ebbenhout'
-      },
-      kapsel: {
-        kaal: 'Kaal', millimeter: 'Millimeter', kalend: 'Kalend', fade: 'Fade', 'kort-klassiek': 'Kort klassiek', zijscheiding: 'Zijscheiding',
-        kuif: 'Kuif', undercut: 'Opgeschoren', 'krullen-kort': 'Korte krullen', 'kort-natuurlijk': 'Kort naturel', hanenkam: 'Hanenkam',
-        bob: 'Bob', pony: 'Pony', 'halflang-los': 'Halflang los', afro: 'Afro', 'afro-fade': 'Afro met fade', 'afro-puff': 'Afro-puff',
-        twists: 'Twists', 'bantu-knots': 'Bantu knots', locs: 'Locs', cornrows: 'Cornrows', 'box-braids': 'Box braids',
-        'lang-los': 'Lang los', 'lang-middenscheiding': 'Lang met scheiding', paardenstaart: 'Paardenstaart', 'twee-vlechten': 'Twee vlechten',
-        knot: 'Knot', manbun: 'Knotje', 'knot-laag': 'Lage knot', 'half-op': 'Half opgestoken'
-      },
-      haarkleur: {
-        zwart: 'Zwart', donkerbruin: 'Donkerbruin', bruin: 'Bruin', kastanje: 'Kastanje', lichtbruin: 'Lichtbruin', donkerblond: 'Donkerblond',
-        blond: 'Blond', platina: 'Platina', rood: 'Rood', koper: 'Koper', grijs: 'Grijs', wit: 'Wit'
-      },
-      baard: {
-        geen: 'Geen', 'stoppels-licht': 'Lichte stoppels', 'stoppels-zwaar': 'Zware stoppels', potloodsnor: 'Potloodsnor', snor: 'Snor',
-        hoefijzer: 'Hoefijzer', sik: 'Sik', kinbaardje: 'Kinbaardje', kaakbaard: 'Kaakbaard', kortebaard: 'Korte baard',
-        'volle-baard': 'Volle baard', 'lange-baard': 'Lange baard'
-      },
-      figuur: { m: 'Breder', v: 'Smaller', n: 'Ertussenin' },
-      bouw: { smal: 'Smal', gemiddeld: 'Gemiddeld', stevig: 'Stevig', breed: 'Breed' },
-      leeftijd: { 0: 'Twintiger', 1: 'Dertiger', 2: 'Veertiger', 3: 'Vijftiger' },
-      lengte: { 0: 'Kort', 1: 'Iets korter', 2: 'Gemiddeld', 3: 'Iets langer', 4: 'Lang' },
-      gezicht: n => `Gezicht ${n}`,
-      oogKleur: {
-        bruin: 'Bruin', donker: 'Donkerbruin', hazel: 'Hazelnoot', groen: 'Groen', blauw: 'Blauw', lichtblauw: 'Lichtblauw',
-        grijs: 'Grijs', amber: 'Amber'
-      },
-      uitstraling: { rustig: 'Rustig', vrolijk: 'Vrolijk', koel: 'Koel', nors: 'Nors' },
-      textuur: { steil: 'Steil', golvend: 'Golvend', krullend: 'Krullend', kroes: 'Kroes' },
-      baardKleur: { haar: 'Zelfde als je haar' },
-      hoofdbedekking: { geen: 'Geen', beanie: 'Beanie', bandana: 'Bandana', capuchon: 'Capuchon', durag: 'Durag', hoofdband: 'Hoofdband' },
-      bedekkingKleur: {
-        zwart: 'Zwart', marine: 'Marine', grijs: 'Grijs', room: 'Room', bordeaux: 'Bordeaux', flessengroen: 'Flessengroen',
-        mosterd: 'Mosterd', oudroze: 'Oudroze'
-      },
-      lip: { l0: 'Naturel', l1: 'Nude', l2: 'Roze', l3: 'Rozenhout', l4: 'Rood', l5: 'Bordeaux', l6: 'Bruin', l7: 'Pruim' },
-      oogschaduw: { geen: 'Geen', bruin: 'Bruin', brons: 'Brons', goud: 'Goud', roze: 'Roze', paars: 'Paars', blauw: 'Blauw' },
-      liner: { geen: 'Geen', dun: 'Dun', vleugel: 'Met vleugel' },
-      kenmerken: { sproeten: 'Sproeten', moedervlek: 'Moedervlek', litteken: 'Litteken op je wenkbrauw' }
+      huid: { h02: 'Licht', h04: 'Beige', h05: 'Zand', h07: 'Goudbruin', h09: 'Hazelnoot', h11: 'Diepbruin' },
+      snit: { opgeschoren: 'Opgeschoren', millimeter: 'Millimeter', achterover: 'Achterover', scheiding: 'Scheiding', kaal: 'Kaal', krul: 'Krullen' },
+      haarkleur: { zwart: 'Zwart', donkerbruin: 'Donkerbruin', bruin: 'Bruin', blond: 'Blond' },
+      baard: { glad: 'Glad', stoppels: 'Stoppels', snor: 'Snor', kort: 'Korte baard' },
+      litteken: { geen: 'Geen', wenkbrauw: 'Wenkbrauw', wang: 'Wang', lip: 'Lip', kin: 'Kin' },
+      tattoo: { geen: 'Geen', nek: 'Nek', 'hand-r': 'Hand', 'onderarm-l': 'Onderarm', borst: 'Borst' },
+      motief: {
+        zwaluw: 'Zwaluw', anker: 'Anker', roos: 'Roos', ster: 'Ster', dolk: 'Dolk', hart: 'Hart', schedel: 'Schedel', kompas: 'Kompas',
+        slang: 'Slang', letters: 'Letters'
+      }
     },
     gekozen: (groep, waarde) => `${groep}: ${waarde}`,
+    // je leeftijd volgt je rang (vijf trappen); bij een promotie naar een nieuwe trap één rustige regel
+    leeftijd: 'Je leeftijd kies je niet. Hoe hoger je rang, hoe ouder je eruitziet.',
+    jaren: [
+      'Begin twintig. Alles moet nog komen.',
+      'De jaren beginnen te tellen.',
+      'Er komen lijnen in je gezicht. Mensen kennen het nu.',
+      'Grijs aan je slapen. Je hebt veel gezien.',
+      'Grijs tot in je baard. Ze spreken je naam zacht uit.'
+    ],
 
     // de straatnaam (06 §5.5)
     naam: {

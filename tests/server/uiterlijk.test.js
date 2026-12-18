@@ -182,10 +182,11 @@ test('leden en gratis spelers krijgen hetzelfde achtergrondeffect (fx kent geen 
   assert.deepEqual(await uiterlijk.achtergrondVoorKlus(db, a, klok, 'smokkel'), await uiterlijk.achtergrondVoorKlus(db, b, klok, 'smokkel'));
 });
 
-test('kapper: alleen haar, 0,02 × I(r), idempotent; andere zaak en nooit-velden geweigerd', async () => {
+test('kapper: haar, haarkleur en baard, 0,02 × I(r), idempotent; andere zaak geweigerd; de leeftijd volgt de rang', async () => {
   const rang = 6, prijs = Math.round(0.02 * E.I(rang) / 100) * 100;
   const id = await account({ rang, bank: prijs * 2, zwart: prijs });
   const oud = await persoonVan(id);
+  // een heel persoon mag (oud formaat): het wordt de man
   const nieuw = JSON.parse(JSON.stringify(oud));
   nieuw.haar.kapsel = 'millimeter'; nieuw.haar.baard = 'snor';
   const sleutel = ulid();
@@ -195,56 +196,52 @@ test('kapper: alleen haar, 0,02 × I(r), idempotent; andere zaak en nooit-velden
   assert.deepEqual(r2.json, r1.json);
   assert.equal(r1.json.betaald, prijs);
   assert.equal(await saldo(id), prijs);
-  assert.equal((await persoonVan(id)).haar.kapsel, 'millimeter');
-  // contant mag ook bij de kapper
-  const nog = JSON.parse(JSON.stringify(nieuw)); nog.haar.kleur = 'rood';
-  let r = await post('/api/uiterlijk/kapper', id, { persoon: nog, munt: 'zwart' });
-  assert.equal(r.status, 200);
+  const na = await persoonVan(id);
+  assert.deepEqual([Persoon.keuzes(na).snit, Persoon.keuzes(na).baard], ['millimeter', 'snor']);
+  assert.equal(Persoon.isMan(na), true);
+  assert.equal(na.lijf.leeftijd, Persoon.trapVanRang(rang), 'de server zet de trap van je rang');
+  // alleen de keuzes (het nieuwe formaat), contant mag ook bij de kapper
+  let r = await post('/api/uiterlijk/kapper', id, { persoon: { haarkleur: 'blond' }, munt: 'zwart' });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
   assert.equal(await saldo(id, 'zwart'), 0);
-  // niets veranderd
-  r = await post('/api/uiterlijk/kapper', id, { persoon: nog });
+  assert.equal(Persoon.keuzes(r.json.persoon).haarkleur, 'blond');
+  // niets veranderd (een andere leeftijd telt niet)
+  const zelfde = JSON.parse(JSON.stringify(r.json.persoon)); zelfde.lijf.leeftijd = 4;
+  r = await post('/api/uiterlijk/kapper', id, { persoon: zelfde });
   assert.equal(r.json.code, 'niets');
-  // gezicht bij de kapper: naar de kliniek
-  const neus = JSON.parse(JSON.stringify(nog)); neus.gezicht.neus = 'haak'; neus.gezicht.preset = 'eigen';
-  r = await post('/api/uiterlijk/kapper', id, { persoon: neus });
+  // een litteken bij de kapper: naar de kliniek
+  r = await post('/api/uiterlijk/kapper', id, { persoon: { litteken: 'wang' } });
   assert.equal(r.status, 422);
   assert.equal(r.json.code, 'andere_zaak');
   assert.match(r.json.fout, /kliniek/);
-  // lengte nooit
-  const lang = JSON.parse(JSON.stringify(nog)); lang.lijf.lengte = (lang.lijf.lengte + 1) % 5;
-  r = await post('/api/uiterlijk/kliniek', id, { persoon: lang });
+  // huidskleur nooit
+  r = await post('/api/uiterlijk/kliniek', id, { persoon: { huid: 'h02' } });
   assert.equal(r.status, 422);
   // de kliniek wil wit geld
-  r = await post('/api/uiterlijk/kliniek', id, { persoon: neus, munt: 'zwart' });
+  r = await post('/api/uiterlijk/kliniek', id, { persoon: { litteken: 'wang' }, munt: 'zwart' });
   assert.equal(r.json.code, 'munt');
+  // GET geeft de man met de leeftijd van je rang
+  const g = await vraag('/api/uiterlijk', { id });
+  assert.equal(g.json.persoon.lijf.leeftijd, Persoon.trapVanRang(rang));
 });
 
-test('kliniek per behandeling, tatoeëerder per stuk (erbij en weghalen), gratis in de eerste 24 uur', async () => {
+test('kliniek per behandeling (litteken), tatoeëerder per stuk (zetten en weghalen), gratis in de eerste 24 uur', async () => {
   const rang = 3;
   const id = await account({ rang, bank: 1e9 });
-  const oud = await persoonVan(id);
-  const p = JSON.parse(JSON.stringify(oud));
-  p.lijf.bouw = p.lijf.bouw === 'breed' ? 'smal' : 'breed';
-  p.kenmerken = p.kenmerken.filter(k => k.soort !== 'litteken').concat([{ soort: 'litteken', plek: 'wang' }]);
-  let r = await post('/api/uiterlijk/kliniek', id, { persoon: p });
+  let r = await post('/api/uiterlijk/kliniek', id, { persoon: { litteken: 'wang' } });
   assert.equal(r.status, 200, JSON.stringify(r.json));
   assert.equal(r.json.betaald, U.prijs('kliniek', rang, 1));
-  const t = JSON.parse(JSON.stringify(r.json.persoon));
-  t.kenmerken = t.kenmerken.filter(k => k.soort !== 'tattoo' && k.soort !== 'piercing').slice(0, 3)
-    .concat([{ soort: 'tattoo', plek: 'nek', motief: 'zwaluw' }, { soort: 'piercing', plek: 'oorlel', metaal: 'goud' }]);
-  r = await post('/api/uiterlijk/tatoeeerder', id, { persoon: t });
+  assert.equal(Persoon.keuzes(r.json.persoon).litteken, 'wang');
+  r = await post('/api/uiterlijk/tatoeeerder', id, { persoon: { tattoo: 'nek', motief: 'zwaluw' } });
   assert.equal(r.status, 200, JSON.stringify(r.json));
   const per = Math.round(0.05 * E.I(rang) / 100) * 100;
-  assert.equal(r.json.stukken, 2);
-  assert.equal(r.json.betaald, 2 * per);
-  const weg = JSON.parse(JSON.stringify(r.json.persoon));
-  weg.kenmerken = weg.kenmerken.filter(k => k.soort !== 'tattoo');
-  r = await post('/api/uiterlijk/tatoeeerder', id, { persoon: weg });
+  assert.equal(r.json.stukken, 1);
+  assert.equal(r.json.betaald, per);
+  r = await post('/api/uiterlijk/tatoeeerder', id, { persoon: { tattoo: 'geen' } });
   assert.equal(r.json.betaald, per, 'weghalen kost hetzelfde');
   // nieuw account: binnen 24 uur gratis
   const nieuw = await account({ oud: UUR });
-  const q = await persoonVan(nieuw); q.haar.kapsel = 'kaal';
-  r = await post('/api/uiterlijk/kapper', nieuw, { persoon: q });
+  r = await post('/api/uiterlijk/kapper', nieuw, { persoon: { snit: 'kaal' } });
   assert.equal(r.status, 200);
   assert.equal(r.json.betaald, 0);
   assert.equal(r.json.gratis, true);

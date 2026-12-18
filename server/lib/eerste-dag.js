@@ -159,12 +159,19 @@ class EersteDagFout extends Error {
   constructor(status, code, tekst, extra) { super(tekst); this.status = status; this.code = code; this.tekst = tekst; this.extra = extra || {}; }
 }
 
-// Uiterlijk zonder naam en achtergrond (die twee veranderen het uiterlijk niet; sleutel() laat ze ook weg)
-const uiterlijkGelijk = (a, b) => Persoon.sleutel(a) === Persoon.sleutel(b);
+// Uiterlijk: alleen wat de speler kiest (huid, haar, baard, litteken, tattoo). Naam, achtergrond en de leeftijd (die volgt
+// de rang) tellen niet mee. Besluit eigenaar 18 december: één model.
+const uiterlijkGelijk = (a, b) => Persoon.zelfdeKeuzes(a, b);
+// De leeftijdstrap van nu (uit de xp in het tegoed); zonder tegoed rang 0.
+async function trapNu(q, id) {
+  const t = await tegoed.lees(q, id);
+  return Persoon.trapVanRang(t ? RANG.stand(Number(t.xp) || 0).rang : 0);
+}
 
 /*
  * lijf = { persoon, straatnaam, naam_auto }. In één transactie:
- *   1. het personage moet precies een volledig en geldig persoon zijn (Persoon.controle); naam en achtergrond zet de server
+ *   1. het personage wordt de ene man uit de keuzes van de speler (Persoon.controleMan: oude of onbekende waarden vallen stil
+ *      terug op de standaard); naam, achtergrond en leeftijd (uit de rang) zet de server
  *      zelf (de straatnaam van stap 2, de achtergrond die er al stond)
  *   2. de straatnaam: vorm, ongepast, gereserveerd; bezet = 409 met voorstellen. Bij naam_auto (de vooraf ingevulde naam)
  *      kiest de server zelf een vrije naam, zodat één druk op de hoofdknop altijd verder komt.
@@ -210,9 +217,10 @@ async function bewaarPersoon(db, account, lijf, nu = Date.now()) {
     }
 
     // 1. personage: naam en achtergrond van de server, de rest moet precies kloppen
-    const x = Object.assign({}, lijf.persoon, { naam, achtergrond: had ? had.achtergrond : null });
-    const ctl = Persoon.controle(x);
+    const ctl = Persoon.controleMan(lijf.persoon);
     if (!ctl.ok) throw new EersteDagFout(422, 'persoon', TEKST.persoonFout, { fouten: ctl.fouten.slice(0, 8) });
+    ctl.persoon = Persoon.manMet(Object.assign({}, had || {}, { naam, achtergrond: had ? had.achtergrond : null }), lijf.persoon);
+    ctl.persoon.lijf.leeftijd = await trapNu(c, id);
 
     // 3. na 24 uur hetzelfde uiterlijk; een andere straatnaam eens per 30 dagen (FEITEN §4), met dezelfde naamcontrole
     const naamAnders = sleutel(naam) !== a.straatnaam_sleutel;

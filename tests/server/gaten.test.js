@@ -234,7 +234,7 @@ test('3. /api/bank geeft de spaarrente van morgen, na bronheffing, gelijk aan wa
 
 // ---------------------------------------------------------------- 4. ranglijst
 
-test('4. /api/ranglijst: elke rij met het eigen personage (gecontroleerd), rivalen met een vast uiterlijk', async () => {
+test('4. /api/ranglijst: elke rij met het eigen personage (de man, op de leeftijd van zijn rang), rivalen met een vast uiterlijk', async () => {
   const goed = await account({ rang: 11, oud: 30 * DAG, straatnaam: 'Portret Piet' });
   const fout = await account({ rang: 10, oud: 30 * DAG, straatnaam: 'Rommel Rik' });
   const leeg = await account({ rang: 2, oud: 30 * DAG, straatnaam: 'Leeg Lotte' });
@@ -254,21 +254,27 @@ test('4. /api/ranglijst: elke rij met het eigen personage (gecontroleerd), rival
   const pg = rij('Portret Piet').persoon;
   assert.ok(pg, 'personage van Piet');
   assert.equal(Persoon.controle(pg).ok, true);
-  assert.equal(Persoon.sleutel(pg), Persoon.sleutel(p), 'hetzelfde uiterlijk als bewaard');
+  assert.equal(Persoon.zelfdeKeuzes(pg, p), true, 'hetzelfde uiterlijk als bewaard');
+  assert.equal(pg.lijf.leeftijd, Persoon.trapVanRang(11), 'de leeftijd van zijn rang (besluit eigenaar 18 december)');
   assert.equal(pg.naam, null);
   assert.equal(pg.achtergrond, null);
-  assert.equal(rij('Rommel Rik').persoon, null, 'ongeldig personage: null');
+  // een oud of kapot personage valt niet om: het wordt de man met de standaard waar iets niet klopt
+  const rr = rij('Rommel Rik').persoon;
+  assert.equal(Persoon.isMan(rr), true, 'ongeldig personage: de man');
+  assert.equal(rr.huid, Persoon.KEUZE_STD.huid);
+  assert.equal(rr.lijf.leeftijd, Persoon.trapVanRang(10));
   assert.equal(rij('Leeg Lotte').persoon, null, 'geen personage: null');
   assert.ok(l.json.rijen.every(x => 'persoon' in x));
   assert.ok(l.json.buurt.every(x => 'persoon' in x));
-  assert.equal(Persoon.sleutel(l.json.jij.persoon), Persoon.sleutel(p), 'ook je eigen plek');
+  assert.equal(Persoon.zelfdeKeuzes(l.json.jij.persoon, p), true, 'ook je eigen plek');
   void leeg;
 
   const a = await vraag('/api/ranglijst/rivalen', { id: goed });
   const b = await vraag('/api/ranglijst/rivalen', { id: fout });
   assert.equal(a.json.rivalen.length, 12);
   for (const x of a.json.rivalen) {
-    assert.ok(x.persoon && Persoon.controle(x.persoon).ok, x.naam);
+    assert.ok(x.persoon && Persoon.controle(x.persoon).ok && Persoon.isMan(x.persoon), x.naam);
+    assert.equal(x.persoon.lijf.leeftijd, Persoon.trapVanRang(x.rang), 'rivaal op de leeftijd van zijn rang');
     assert.deepEqual(b.json.rivalen.find(y => y.naam === x.naam).persoon, x.persoon, 'voor iedereen hetzelfde');
   }
   assert.equal(new Set(a.json.rivalen.map(x => Persoon.sleutel(x.persoon))).size, 12, 'twaalf verschillende gezichten');

@@ -64,6 +64,7 @@
   },
   "persoon": {
     "js": [
+      "gedeeld/persoon/leeftijd.js",
       "gedeeld/persoon/persoon.js",
       "gedeeld/persoon/catalogus.js",
       "public/klik/src/persoon/houding.js",
@@ -180,6 +181,7 @@
       "public/klik/src/css/40-schermen/jij.css",
       "public/klik/src/css/40-schermen/jij-trainen.css",
       "public/klik/src/css/40-schermen/lid.css",
+      "public/klik/src/css/30-componenten/man-kiezer.css",
       "public/klik/src/css/40-schermen/maker.css",
       "public/klik/src/css/40-schermen/uitrusting.css",
       "public/klik/src/css/40-schermen/uiterlijk.css",
@@ -205,6 +207,7 @@
   },
   "wbj": {
     "css": [
+      "public/klik/src/css/30-componenten/man-kiezer.css",
       "public/klik/src/css/40-schermen/wie-ben-jij.css"
     ],
     "paden": [

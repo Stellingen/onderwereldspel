@@ -3,7 +3,8 @@
 // Eigen server op poort 3642 (OW_M3089_SPEEL_POORT) met een eigen tijdelijke database (ow_m3089s_...).
 //  1. beide pagina's op 390 en 1440 in Nacht en Dag: sfeerbeeld, h1, één hoofdknop, geen zijwaarts scrollen, geen consolefout;
 //  2. achtergrond kiezen na de eerste klus: de server boekt niets, de kaart zegt "Dit ben jij", de doelstrook is leeg;
-//  3. bij de kapper: een tik verandert de pop meteen (zonder verzoek), de kassa toont het bedrag als "€ 250", betalen boekt
+//  3. bij de kapper (één model: snit, haarkleur, baard): een tik verandert de man direct (zonder verzoek, met de leeftijd van
+//     je rang), de kassa toont het bedrag als "€ 250", betalen boekt
 //     één keer en het personage op de server is het nieuwe.
 // Met OW_BEELD=1 schrijft de test de schermbeelden naar docs/revamp/bouw/beeld/pagina-{achtergrond,uiterlijk}-{390,1440}-nacht.png.
 const test = require('node:test');
@@ -168,21 +169,30 @@ test('kapper: tik verandert de pop meteen, kassa met "€ 250"-bedrag, betalen b
     await page.waitForFunction(() => OW.uiterlijk.st && OW.uiterlijk.st.info);
     const eigen = () => verzoeken.filter(v => v.includes('/api/uiterlijk'));
     const n0 = eigen().length;
-    const sl0 = await page.evaluate(() => document.querySelector('[data-pop]').__sl);
-    await page.click('[data-actie="ui-kies"][data-arg="kapsel|millimeter"]');
-    await page.waitForFunction(x => document.querySelector('[data-pop]').__sl !== x, sl0);
+    // één model (18 dec): de kapper doet snit, haarkleur en baard; een tik tekent de man in dezelfde taak opnieuw
+    const rijen = await page.evaluate(() => [...document.querySelectorAll('.ui-groep legend')].map(l => l.textContent));
+    assert.deepEqual(rijen, ['Haar', 'Haarkleur', 'Baard']);
+    const r = await page.evaluate(() => {
+      const c = document.querySelector('[data-pop]'), voor = c.getAttribute('data-sleutel');
+      document.querySelector('[data-actie="ui-kies"][data-arg="snit|millimeter"]').click();
+      return { voor, na: c.getAttribute('data-sleutel'), trap: c.getAttribute('data-trap'), man: JSON.parse(c.getAttribute('data-man')) };
+    });
+    assert.notEqual(r.na, r.voor, 'het beeld veranderde direct');
+    assert.equal(r.man.haar.snit, 'millimeter');
+    assert.equal(r.trap, String(Persoon.trapVanRang(rang)), 'de leeftijd van je rang');
     assert.equal(eigen().length, n0, 'kiezen vraagt niets aan de server: ' + verzoeken.join(', '));
     const prijs = Math.round(0.02 * E.I(rang) / 100) * 100;
     const kassa = await page.textContent('.ui-kassa__prijs');
     assert.match(kassa, /^€ \d{1,3}(\.\d{3})*$/, 'bedrag als € 250: ' + kassa);
     assert.equal(kassa.replace(/\D/g, ''), String(prijs / 100));
     await page.click('[data-actie="ui-betaal"]');
-    await page.waitForFunction(() => OW.uiterlijk.st.oud.haar.kapsel === 'millimeter');
+    await page.waitForFunction(() => OW.Persoon.keuzes(OW.uiterlijk.st.oud).snit === 'millimeter');
     const regels = await db.q("SELECT bedrag, munt, detail, opdracht FROM grootboek WHERE account_id = ? AND (soort = 'uiterlijk' OR soort = 'winkel_koop')", [s.id]);
     assert.equal(regels.length, 1, JSON.stringify(regels));
     assert.equal(Number(regels[0].bedrag), -prijs);
     const st = JSON.parse((await db.q('SELECT stand FROM spelstand WHERE account_id = ?', [s.id]))[0].stand);
-    assert.equal(st.profiel.char.haar.kapsel, 'millimeter');
+    assert.equal(Persoon.keuzes(st.profiel.char).snit, 'millimeter');
+    assert.equal(Persoon.isMan(st.profiel.char), true);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

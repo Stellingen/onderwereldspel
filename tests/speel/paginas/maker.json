@@ -1,7 +1,7 @@
 {
   "id": "maker",
   "pakket": "M3-06",
-  "titel": "Je personage",
+  "titel": "Jouw man",
   "paden": ["/game/jij/maker"],
   "bestanden": [
     "public/klik/src/paginas/maker.js",

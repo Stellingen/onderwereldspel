@@ -112,7 +112,7 @@ test('kapsels van de voorbeelden in alle texturen die erbij horen: altijd haar, 
 });
 
 test('hoofdbedekking: durag bedekt het haar (dekregel als gegevens), bandana blijft in de bajes en wordt grijs', () => {
-  const p = P.VOORBEELDEN.find((x) => x.haar.hoofdbedekking);
+  const p = P.VOORBEELDEN_OUD.find((x) => x.haar.hoofdbedekking);   // de man draagt geen hoofdbedekking uit het model (18 dec)
   const l = L.lijst(p, { beeld: 'buste' });
   assert.ok(l.items.some((it) => it.laag === 'bedekking'));
   const bajes = L.lijst(P.spec(p, {}, { situatie: 'bajes' }), { beeld: 'buste' });
@@ -158,7 +158,7 @@ test('z-tabel: elke laag uit de lijst staat in de tabel van zijn aanzicht, in el
 });
 
 test('rusthouding: gewicht op één been (niet symmetrisch), paspop alleen bij houding recht', () => {
-  const p = P.VOORBEELDEN[0];
+  const p = P.VOORBEELDEN_OUD[0];   // de man staat breed (18 dec); dit gaat over de houding los
   const voeten = (houding) => L.lijst(P.maak(Object.assign({}, { houding }, { figuur: 'm' })), { beeld: 'heel' }).items.filter((it) => it.laag === 'schoenen' && it.t === 'v').map((it) => (it.bb[0] + it.bb[2]) / 2);
   const los = voeten('los'), recht = voeten('recht');
   const scheef = (v) => Math.abs((v[0] + v[2]) / 2 - 110);
@@ -217,7 +217,7 @@ test('verhoudingen: krachtig (hoofd 12% groter, ongeveer 6 hoofden); vier bouwen
 });
 
 test('houdingen verschillen echt: handen op andere plekken, gewicht op één been', () => {
-  const p = P.VOORBEELDEN[0], pols = {};
+  const p = P.VOORBEELDEN_OUD[0], pols = {};   // houding los (de man staat breed sinds 18 dec)
   for (const h of HOUDINGEN) { const a = L.lijst(p, { houding: h }).anker; pols[h] = [a.pols.l, a.pols.r]; }
   const afstand = (a, b) => Math.hypot(a[0][0] - b[0][0], a[0][1] - b[0][1]) + Math.hypot(a[1][0] - b[1][0], a[1][1] - b[1][1]);
   for (const a of ['rust', 'zakken', 'armen', 'duim']) for (const b of HOUDINGEN) if (a !== b) assert.ok(afstand(pols[a], pols[b]) > 10, a + ' = ' + b);

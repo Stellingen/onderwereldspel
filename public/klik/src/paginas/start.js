@@ -165,7 +165,8 @@
     teken(wortel) {
       if (!wortel) return;
       for (const c of wortel.querySelectorAll('canvas[data-kopbeeld]')) tekenStraat(c, { zaad: +c.getAttribute('data-kopbeeld') });
-      const char = w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : '';
+      // personage en leeftijdstrap (die volgt de rang): bij een promotie naar een nieuwe trap opnieuw tekenen
+      const char = w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) + '|t' + (OW.leeftijd ? OW.leeftijd.trapNu() : '') : '';
       for (const c of wortel.querySelectorAll('canvas[data-kopbeeld-pop]')) {
         if (!char || c.__char === char || !OW.schil || !OW.schil.tekenPersoon) continue;
         c.__char = char;
@@ -345,6 +346,9 @@
     return d ? `${d.d} ${TX().maanden[d.m - 1]}` : '';
   }
 
+  // testfase (OW_TESTFASE=aan, server/config.js): een bescheiden chip naast dag en rang
+  const testChip = () => (OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : '');
+
   // ---------------------------------------------------------------- de pagina
   function geraamte() {
     const t = TX(), g = t.geld, s = t.stad;
@@ -396,7 +400,7 @@
       p.tekst('start-groet', () => TX().groet(OW.groet ? OW.groet() : 'Hallo', naam()));
       p.tekst('start-status', statusTekst);
       p.vak('start-chips', () => [chipDag(), rangStand().rang, rangStand().stap],
-        () => { const r = rangStand(); return h`<span class="chip">${ico('klok')}${chipDag()}</span><span class="chip">${ico('ster')}${TX().rangChip(r.naam, r.stap)}</span>`; });
+        () => { const r = rangStand(); return h`<span class="chip">${ico('klok')}${chipDag()}</span><span class="chip">${ico('ster')}${TX().rangChip(r.naam, r.stap)}</span>${testChip()}`; });
       p.vak('start-nu', nuSleutel, nuHtml);
       p.vak('start-loopt', () => { const l = lopend(); return [rangStand().rang >= 1, l.map(x => x.k.id + ':' + x.tot).join(',')]; }, looptHtml);
       p.vak('start-rang', () => { const r = rangStand(); return [r.rang, r.stap, r.xp]; }, rangHtml);
@@ -415,15 +419,17 @@
       const straat = root.querySelector('.straatbeeld__beeld');
       const stad = root.querySelector('.stad-kaart__beeld canvas');
       const naBeeld = fn => w.requestAnimationFrame(() => setTimeout(fn, 0));
-      p.vak('start-beeld', () => document.documentElement.getAttribute('data-dagdeel') || '', () => {
+      const pop = root.querySelector('.straatbeeld__pop');
+      const trapNu = () => (OW.leeftijd ? OW.leeftijd.trapNu() : 0);
+      p.vak('start-beeld', () => (document.documentElement.getAttribute('data-dagdeel') || '') + '|' + trapNu(), () => {
         naBeeld(() => {
           if (straat.isConnected) tekenStraat(straat, { zaad: 7 });
           if (stad.isConnected) tekenStraat(stad, { zaad: 31 });
         });
+        // je man: meteen, en opnieuw als je rang hem een trap ouder maakt (besluit eigenaar 18 december)
+        if (pop.__trap !== trapNu() && OW.schil && OW.schil.tekenPersoon) { pop.__trap = trapNu(); OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 }); }
         return '';
       });
-      const pop = root.querySelector('.straatbeeld__pop');
-      if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 });
 
       p.actie('start-klus', (id, el) => {
         OW.klussen.kies(id, { meteen: !!(el && el.hasAttribute('data-meteen')) });

@@ -101,7 +101,7 @@
     const lidLabel = lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]} rl-rij__lid">${TX().lidNamen[lid]}</span>` : '';
     return h`<li class="rl-rij${r.jij ? ' is-jij' : ''}${r.podium ? ' rl-rij--p' + r.plek : ''}" data-k="${waar}${r.plek}"${r.jij ? h` id="rl-${waar}-mij"` : ''}${randAttr(r)}>
       <span class="rl-rij__plek">${r.plek}</span>
-      <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
+      <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}" data-rang="${r.rang == null ? '' : String(r.rang)}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
       <span class="rl-rij__wie"><span class="rl-rij__naamregel"><span class="rl-rij__naam">${r.naam}</span>${lidLabel}</span><span class="rl-rij__sub">${r.titel ? h`${OW.aanzien.chip(r, true)}${sub ? ' · ' : ''}` : ''}${sub}</span></span>
       <span class="rl-rij__chips">${r.nieuw ? h`<span class="chip chip--klein" title="${t.nieuwUitleg}">${t.nieuw}</span>` : ''}${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : meld(r.naam)}</span>
       <span class="rl-rij__waarde">${waarde(l, r)}</span></li>`;
@@ -125,7 +125,7 @@
           <span class="rl-podium__trede"><b>${i + 1}</b></span></li>`;
       }
       return h`<li class="rl-podium__plek rl-podium__plek--${i + 1}${r.jij ? ' is-jij' : ''}" data-k="p${l}${i}"${l === 'families' ? '' : randAttr(r)}>
-        <span class="rl-podium__beeld">${l === 'families' ? OW.familie.wapen(r.id, 64) : h`<canvas width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>`}</span>
+        <span class="rl-podium__beeld">${l === 'families' ? OW.familie.wapen(r.id, 64) : h`<canvas width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}" data-rang="${r.rang == null ? '' : String(r.rang)}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>`}</span>
         <span class="rl-podium__naam">${r.naam}</span>
         <span class="rl-podium__waarde">${waarde(l, r)}</span>
         <span class="rl-podium__trede"><b>${i + 1}</b></span></li>`;
@@ -200,7 +200,7 @@
       ${voorbij ? h`<p class="rl-notitie rl-notitie--goed">${ico('vink', 'ico ico--s')}<span>${t.rivaalVoor(voorbij)}</span></p>` : ''}
       <ol class="rl-lijst rl-lijst--rivalen" role="list">${rij.map((r, n) => h`<li class="rl-rij${r.jij ? ' is-jij' : ''}" data-k="r${r.jij ? 'jij' : r.naam}">
         <span class="rl-rij__plek">${n + 1}</span>
-        <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
+        <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}" data-rang="${r.rang == null ? '' : String(r.rang)}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
         <span class="rl-rij__wie"><span class="rl-rij__naam">${r.naam}</span><span class="rl-rij__sub">${r.jij ? '' : r.rangNaam}</span></span>
         <span class="rl-rij__chips">${r.jij ? h`<span class="chip chip--klein chip--messing">${t.jij}</span>` : h`<span class="chip chip--klein rl-computer">${t.computer}</span>`}</span>
         <span class="rl-rij__waarde">${t.xp(r.xp)}</span></li>`)}</ol>`;

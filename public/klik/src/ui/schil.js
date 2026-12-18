@@ -219,7 +219,9 @@
   function doekSleutel(o, dpr, aan) {
     const c = w.S && w.S.profiel && w.S.profiel.char;
     const b = (OW.opstart && OW.opstart.bundels && OW.opstart.bundels.persoon) || '';
-    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', aan ? JSON.stringify(aan) : ''].join('|');
+    // de leeftijdstrap van je rang hoort erbij (besluit eigenaar 18 december): na een promotie naar een nieuwe trap een nieuw beeld
+    const t = OW.leeftijd ? 't' + OW.leeftijd.trapNu() : '';
+    return [b, o.beeld || 'hoofd', o.maat || 48, dpr, c ? JSON.stringify(c) : '', t, aan ? JSON.stringify(aan) : ''].join('|');
   }
   // de voorraad: de kast van de server (ui/kleding.js) is er al vóór de catalogus; die in de sleutel, zodat de voorraad
   // ook bij een koude start past (de kleding zelf kan pas uitgerekend worden als de catalogus er is)
@@ -734,7 +736,7 @@
       zetAttr(veld.ring, 'visibility', r.voortgang < 0.01 ? 'hidden' : null);   // geen losse stip bij nul
       zetTekst('rang', r.naam);
       zetTekst('portret-vh', `Jouw personage. ${r.naam}, stap ${r.stap} van 5, ${Math.round(r.voortgang * 100)} procent naar ${r.volgende}.`);
-      if (!eerste && vorigeRang !== null && r.rang > vorigeRang) promotie(r);
+      if (!eerste && vorigeRang !== null && r.rang > vorigeRang) promotie(r, vorigeRang);
       vorigeRang = r.rang;
     });
     kijk('naam', () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || '', () => zetTekst('naam', (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || ''));
@@ -826,7 +828,7 @@
       blok.hidden = !lijst.length;
       OW.morph(veld.klaar, h`${lijst.map(k => h`<a href="${k.naar || '/game'}" data-nav data-k="${k.id}">${ico(k.ico || 'vink', 'ico kleur-' + (k.kleur === 'geld' ? 'geld' : 'messing'))}<span>${k.tekst}</span>${k.bedrag != null ? OW.ruw(OW.geld.html(k.bedrag, { soort: 'bezit', ruimte: 'krap' })) : ''}</a>`)}`.html);
     });
-    kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; const k = kledingNu(); return (c ? JSON.stringify(c) : '') + '|' + (k ? JSON.stringify(k) : ''); }, () => tekenPersoon(veld.pop, { beeld: 'hoofd', maat: 48 }));
+    kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; const k = kledingNu(); return (c ? JSON.stringify(c) : '') + '|' + (k ? JSON.stringify(k) : '') + '|' + (OW.leeftijd ? OW.leeftijd.trapNu() : ''); }, () => tekenPersoon(veld.pop, { beeld: 'hoofd', maat: 48 }));
     kijk('dagdeel', () => (OW.tijd && OW.dagdeel ? OW.dagdeel() : ''), () => OW.klok.dagdeel && OW.klok.dagdeel.bijwerken());
     return true;
   }
@@ -851,13 +853,16 @@
     }
   }
 
-  function promotie(r) {
+  function promotie(r, vorige) {
     const R = rangen();
     const ruw = R && R.RANGEN[r.rang] && R.RANGEN[r.rang].nieuw;
     const nieuw = OW.rangNieuw ? OW.rangNieuw(ruw) : ruw;      // zonder wat nog dicht is (paginas/start.js)
-    OW.meld({ soort: 'winst', titel: `Nieuwe rang: ${r.naam}`, tekst: nieuw ? `Nieuw voor jou: ${nieuw}` : '', ico: 'ster' });
+    // een trap ouder (vijf trappen over de rangen; besluit eigenaar 18 december): één rustige regel erbij
+    const L = OW.leeftijd, ouder = L && vorige != null && L.trapVan(r.rang) > L.trapVan(vorige) ? L.zin(L.trapVan(r.rang)) : '';
+    const tekst = [nieuw ? `Nieuw voor jou: ${nieuw}.` : '', ouder].filter(Boolean).join(' ');
+    OW.meld({ soort: 'winst', titel: `Nieuwe rang: ${r.naam}`, tekst: nieuw ? `Nieuw voor jou: ${nieuw}` : ouder, ico: 'ster' });
     if ((w.MG && w.MG.bezig) || OW.venster.open) return;
-    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst: nieuw ? `Nieuw voor jou: ${nieuw}.` : '', knop: 'Verder' });
+    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst, knop: 'Verder' });
   }
 
   const schilApi = OW.schil = { PLEKKEN, plekVan, tekenPersoon, stats, kijkers, energieNu, bouw };

@@ -53,7 +53,7 @@ module.exports = {
     kop: 'Zo begin je',
     stappen: [
       '**Maak een account.** Je kiest een naam en een wachtwoord en vult je geboortemaand en geboortejaar in. Een e-mailadres is niet nodig.',
-      '**Maak je personage.** Kies een van de voorbeelden of pas alles zelf aan. Je ziet je personage overal terug, ook in de minigames.',
+      '**Kies wie je bent.** Je kiest hoe je eruitziet. Hoe hoger je rang, hoe ouder je wordt. Je ziet jezelf overal terug, ook in de minigames.',
       '**Doe je eerste klus.** Bedelen bij Centraal levert weinig op. Maar ergens moet je beginnen.',
     ],
     knop: 'Speel gratis',

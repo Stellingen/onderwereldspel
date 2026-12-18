@@ -112,11 +112,12 @@ test('GET /api/straatnaam: vrij, eigen, bezet met drie vrije voorstellen, ongepa
   assert.equal(laatste.json.code, 'te_vaak');
 });
 
-test('POST /api/persoon: geldig personage en vrije naam worden bewaard in spelstand en account; rev omhoog; Mo begint', async () => {
+test('POST /api/persoon: de keuzes en een vrije naam worden de man in spelstand en account; rev omhoog; Mo begint', async () => {
   const id = await account();
   const voor = await stand(id);
   assert.deepEqual(voor.stand.profiel.char, {}, 'een nieuw account heeft nog geen personage');
-  const p = Persoon.maak(Object.assign({}, Persoon.VOORBEELDEN[2], { huid: 'h10' }));
+  // één model (besluit eigenaar 18 december): alleen de keuzes van de speler gaan mee
+  const p = { huid: 'h09', snit: 'kaal', haarkleur: 'zwart', baard: 'kort', tattoo: 'nek', motief: 'anker' };
   const r = await bewaar(id, p, 'Slimme Sanne');
   assert.equal(r.status, 200, JSON.stringify(r.json));
   assert.equal(r.json.straatnaam, 'Slimme Sanne');
@@ -127,9 +128,13 @@ test('POST /api/persoon: geldig personage en vrije naam worden bewaard in spelst
   const na = await stand(id);
   assert.equal(na.rev, voor.rev + 1);
   assert.equal(na.stand.profiel.gids, 1);
-  assert.equal(na.stand.profiel.char.huid, 'h10');
-  assert.equal(na.stand.profiel.char.naam, 'Slimme Sanne');
-  assert.equal(Persoon.controle(na.stand.profiel.char).ok, true);
+  const ch = na.stand.profiel.char;
+  assert.equal(ch.huid, 'h09');
+  assert.equal(ch.naam, 'Slimme Sanne');
+  assert.equal(Persoon.controle(ch).ok, true);
+  assert.equal(Persoon.isMan(ch), true, 'het is de man');
+  assert.deepEqual(Persoon.keuzes(ch), Object.assign({}, Persoon.KEUZE_STD, p, { litteken: 'geen' }));
+  assert.equal(ch.lijf.leeftijd, 0, 'rang 0: de jongste trap');
   assert.deepEqual(r.json.stand, na.stand);
   const a = await acc(id);
   assert.deepEqual([a.straatnaam, a.straatnaam_sleutel], ['Slimme Sanne', 'slimmesanne']);
@@ -137,29 +142,39 @@ test('POST /api/persoon: geldig personage en vrije naam worden bewaard in spelst
   const r2 = await bewaar(id, Object.assign({}, p, { achtergrond: 'bokser' }), 'Slimme Sanne');
   assert.equal(r2.status, 200);
   assert.equal((await stand(id)).stand.profiel.char.achtergrond, null);
+  // een heel (ook oud) persoon mag ook: het wordt de man
+  const oud = Persoon.maak({ figuur: 'v', bouw: 'smal', huid: 'h12', kapsel: 'bob', haarkleur: 'blond' });
+  assert.equal((await bewaar(id, oud, 'Slimme Sanne')).status, 200);
+  const ch2 = (await stand(id)).stand.profiel.char;
+  assert.equal(Persoon.isMan(ch2), true);
+  assert.deepEqual([ch2.lijf.figuur, ch2.huid, Persoon.keuzes(ch2).haarkleur], ['m', Persoon.KEUZE_STD.huid, 'blond']);
 });
 
-test('POST /api/persoon: een ongeldig personage wordt geweigerd en verandert niets', async () => {
+test('POST /api/persoon: oude of onbekende waarden vallen stil terug op de standaard; alleen geen object wordt geweigerd', async () => {
   const id = await account();
   const voor = await stand(id);
+  const r0 = await bewaar(id, 'Kees', 'Rustige Rik');
+  assert.deepEqual([r0.status, r0.json.code], [422, 'persoon']);
+  const na0 = await stand(id);
+  assert.equal(na0.rev, voor.rev);
+  assert.deepEqual(na0.stand.profiel.char, {});
+  assert.notEqual((await acc(id)).straatnaam, 'Rustige Rik');
   const goed = Persoon.VOORBEELDEN[0];
-  const fout = [
+  const rommel = [
     Object.assign({}, goed, { huid: 'h99' }),
     Object.assign({}, goed, { extra: 1 }),
-    Object.assign({}, goed, { haar: Object.assign({}, goed.haar, { kapsel: 'kuif' }) }),     // pakket 2, nog niet geldig
+    Object.assign({}, goed, { haar: Object.assign({}, goed.haar, { kapsel: 'kuif' }) }),
     Object.assign({}, goed, { kenmerken: [{ soort: 'tattoo', plek: 'voorhoofd', motief: 'ster' }] }),
     (() => { const x = JSON.parse(JSON.stringify(goed)); delete x.lijf; return x; })(),
-    'Kees'
+    { snit: 'hanenkam', baard: 99, lijf: { figuur: 'v', leeftijd: 4 } }
   ];
-  for (const x of fout) {
+  for (const x of rommel) {
     const r = await bewaar(id, x, 'Rustige Rik');
-    assert.equal(r.status, 422, JSON.stringify(x).slice(0, 80));
-    assert.equal(r.json.code, 'persoon');
+    assert.equal(r.status, 200, JSON.stringify(x).slice(0, 80) + ' ' + JSON.stringify(r.json).slice(0, 120));
+    const ch = (await stand(id)).stand.profiel.char;
+    assert.equal(Persoon.isMan(ch), true);
+    assert.equal(ch.lijf.leeftijd, 0, 'de leeftijd zet de server uit de rang, nooit de browser');
   }
-  const na = await stand(id);
-  assert.equal(na.rev, voor.rev);
-  assert.deepEqual(na.stand.profiel.char, {});
-  assert.notEqual((await acc(id)).straatnaam, 'Rustige Rik');
   // onbekende velden in het verzoek: 400
   assert.equal((await vraag('/api/persoon', { id, body: { persoon: goed, straatnaam: 'Rustige Rik', geld: 5 } })).status, 400);
 });
@@ -193,7 +208,7 @@ test('POST /api/persoon: na 24 uur geen ander uiterlijk meer, een andere naam ee
   assert.equal((await bewaar(id, p, 'Koele Kofi')).status, 200);
   klok += 25 * UUR;
   try {
-    const r = await bewaar(id, Object.assign({}, p, { huid: 'h01' }), 'Koele Kofi');
+    const r = await bewaar(id, Object.assign({}, p, { huid: 'h02' }), 'Koele Kofi');
     assert.deepEqual([r.status, r.json.code], [403, 'te_laat']);
     assert.equal((await bewaar(id, p, 'Koele Kofi')).status, 200);
     // de straatnaam mag eens per 30 dagen anders (gaten.test.js toetst dit uitgebreid)

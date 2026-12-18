@@ -13,11 +13,11 @@
 // Wie meetelt, staat in de taak. Accounts jonger dan 24 uur staan op de lijst maar niet op het podium (podium: false).
 // Het label van het lidmaatschap komt uit accounts.tier, nooit uit iets wat de browser zegt.
 //
-// Uiterlijk: elke rij heeft `persoon`, het personage uit de spelstand (spelstand.stand.profiel.char), alleen als het door
-// Persoon.controle komt; anders null (de pagina tekent dan een vaste persoon uit de naam). Naam en achtergrond gaan er niet
+// Uiterlijk: elke rij heeft `persoon`, het personage uit de spelstand (spelstand.stand.profiel.char) als de ene man
+// (Persoon.man) met de leeftijd van zijn rang (lijf.leeftijd); zonder personage null (de pagina tekent dan een vaste persoon). Naam en achtergrond gaan er niet
 // mee (naam staat al in de rij). Het uitlezen gebeurt alleen voor de rijen van de pagina en de buurt (JSON_EXTRACT in de
 // query, met een kleine cache op de tekst), dus de snelheid hangt niet af van het aantal spelers.
-// Rivalen krijgen een vast uiterlijk uit de data: Persoon.willekeurig met een vast zaad per rivaal (RIVALEN[i].persoon).
+// Rivalen krijgen een vast uiterlijk uit de data: Persoon.willekeurigMan met een vast zaad per rivaal (RIVALEN[i].persoon).
 
 const FAM = require('../../gedeeld/data/families');
 const Persoon = require('../../gedeeld/persoon/persoon');
@@ -43,7 +43,7 @@ const RIVALEN = Object.freeze([
   nr: i, naam,
   plafond: Math.round(6500 * Math.pow(280000 / 6500, i / 11)),
   tau: 3 + 9 * i / 11,
-  persoon: Object.freeze(Object.assign(Persoon.willekeurig(0x52495600 + i), { naam: null, achtergrond: null }))   // vast zaad: 'RIV' + i
+  persoon: Object.freeze(Persoon.willekeurigMan(0x52495600 + i))   // vast zaad: 'RIV' + i; dezelfde man als iedereen (18 dec)
 })));
 const RIVAAL_MAX_XP = RANGEN.RANGEN ? RANGEN.RANGEN[18].xp : 427000;   // nooit boven Consigliere
 
@@ -53,7 +53,7 @@ function rivalen(nu) {
   return RIVALEN.map(r => {
     const xp = Math.min(RIVAAL_MAX_XP - 1, Math.floor(r.plafond * (1 - Math.exp(-dagen / r.tau))));
     const st = RANGEN.stand(xp);
-    return { naam: r.naam, computer: true, xp, rang: st.rang, rangNaam: st.naam, persoon: r.persoon };
+    return { naam: r.naam, computer: true, xp, rang: st.rang, rangNaam: st.naam, persoon: Persoon.metLeeftijd(r.persoon, st.rang) };
   }).sort((a, b) => b.xp - a.xp);
 }
 
@@ -61,18 +61,19 @@ function rivalen(nu) {
 
 const soortVan = (lijst, gratis) => lijst + (gratis ? '_g' : '');
 
-// personage uit de tekst van profiel.char: alleen een volledig geldig persoon, zonder naam en achtergrond
+// personage uit de tekst van profiel.char: de ene man (oude waarden worden de standaard), zonder naam en achtergrond, met
+// de leeftijdstrap van zijn rang (besluit eigenaar 18 december); zonder rang (jij) de trap die er stond
 const PERSOON_CACHE = new Map();
-function uiterlijk(ch) {
+function uiterlijk(ch, rang) {
   if (ch == null || ch === '' || ch === 'null') return null;
-  const tekst = typeof ch === 'string' ? ch : JSON.stringify(ch);
+  const tekst = (typeof ch === 'string' ? ch : JSON.stringify(ch)) + '|' + (rang == null ? '' : rang);
   if (PERSOON_CACHE.has(tekst)) return PERSOON_CACHE.get(tekst);
   let uit = null;
   try {
     const x = typeof ch === 'string' ? JSON.parse(ch) : ch;
     if (x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length) {
-      const c = Persoon.controle(x);
-      if (c.ok) uit = Object.assign({}, c.persoon, { naam: null, achtergrond: null });
+      const m = Object.assign({}, Persoon.man(x), { naam: null, achtergrond: null });
+      uit = rang == null ? m : Persoon.metLeeftijd(m, rang);
     }
   } catch (e) { uit = null; }
   if (PERSOON_CACHE.size >= 2000) PERSOON_CACHE.clear();
@@ -97,7 +98,7 @@ async function rijenVan(q, soort, waar, params, nu) {
     const f = x.familie_id ? FAM.familie(x.familie_id) : null;
     return { plek: Number(x.plek), naam: x.straatnaam, waarde: getal(x.waarde), rang: Number(x.rang),
       rangNaam: RANGEN.RANGEN ? RANGEN.RANGEN[Number(x.rang)].naam : null, lid: LID.tier(Number(x.tier)),
-      familie: f ? f.naam : null, nieuw, podium: Number(x.plek) <= 3 && !nieuw, persoon: uiterlijk(x.ch), id: Number(x.account_id),
+      familie: f ? f.naam : null, nieuw, podium: Number(x.plek) <= 3 && !nieuw, persoon: uiterlijk(x.ch, Number(x.rang)), id: Number(x.account_id),
       // statusbezit (gedeeld/data/status.js): de rand en de titel van het duurste ding, of null
       rand: statusVan(x.status).rand, titel: statusVan(x.status).titel };
   });

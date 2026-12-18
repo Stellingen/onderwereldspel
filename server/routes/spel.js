@@ -170,6 +170,8 @@ module.exports = function spel(app, ctx) {
       bundels[b.soort === 'css' ? b.naam + '.css' : b.naam] = b.url;   // css onder '<naam>.css' (casino, mg; vraag M4-03)
     }
     return {
+      // testfase (OW_TESTFASE=aan): Start en Jij tonen een chip "Testversie"
+      testfase: !!cfg.testfase,
       // lidmaatschap uit één plek (lib/lid.js): tier als getal 0..2 zoals de browser het kent, tot in ms
       ik: { straatnaam: a.straatnaam, tier: lidNu.nr, tier_tot: lidNu.tot,
         beheer: a.rol !== 'speler', casino: S.magVanaf(a.geboren, 18, new Date(nu)) },

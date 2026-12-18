@@ -85,15 +85,18 @@
     for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
     return x >>> 0;
   }
+  // Een ander: dezelfde man als iedereen (één model, besluit eigenaar 18 december), vast per naam, op de leeftijd van zijn rang.
   const specs = new Map();
-  function specVoor(naam) {
+  function specVoor(naam, rang) {
     const P = OW.Persoon;
-    if (!P || !P.willekeurig) return null;
-    let s = specs.get(naam);
+    if (!P || !P.willekeurigMan) return null;
+    const r = rang === '' || rang == null || !Number.isFinite(+rang) ? null : +rang;
+    const k = naam + '|' + (r == null ? '' : r);
+    let s = specs.get(k);
     if (!s) {
-      try { s = P.spec(P.willekeurig(zaadVan(String(naam)))); } catch (e) { s = P.VOORBEELDEN ? P.VOORBEELDEN[zaadVan(String(naam)) % P.VOORBEELDEN.length] : null; }
+      try { s = P.spec(P.willekeurigMan(zaadVan(String(naam))), {}, r == null ? {} : { rang: r }); } catch (e) { s = P.VOORBEELDEN ? P.VOORBEELDEN[zaadVan(String(naam)) % P.VOORBEELDEN.length] : null; }
       if (specs.size > 400) specs.clear();
-      specs.set(naam, s);
+      specs.set(k, s);
     }
     return s;
   }
@@ -116,7 +119,7 @@
   }
   function tekenPortret(doek, o) {
     const P = OW.Persoon;
-    const sleutel = (o.jij ? '\u0001jij' : '') + o.naam;
+    const sleutel = (o.jij ? '\u0001jij' + (OW.leeftijd ? OW.leeftijd.trapNu() : '') : '') + o.naam + '|' + (o.rang == null ? '' : o.rang);
     if (doek.__portret === sleutel) return;
     doek.__portret = sleutel;
     if (o.jij && OW.schil && OW.schil.tekenPersoon) {
@@ -125,7 +128,7 @@
       b.then(ok => { if (!ok && doek.__portret === sleutel) { doek.hidden = false; letters(doek, o.naam); } }, () => {});
       return;
     }
-    const spec = specVoor(o.naam);
+    const spec = specVoor(o.naam, o.rang);
     if (!P || !spec || typeof P.portret !== 'function') { letters(doek, o.naam); return; }
     const dpr = Math.min(3, Math.max(1, Math.round(w.devicePixelRatio || 1)));
     let belofte;
@@ -142,7 +145,7 @@
   function allePortretten(wortel) {
     if (!wortel) return;
     for (const c of wortel.querySelectorAll('canvas[data-portret]')) {
-      tekenPortret(c, { naam: c.getAttribute('data-portret'), jij: c.hasAttribute('data-jij') });
+      tekenPortret(c, { naam: c.getAttribute('data-portret'), jij: c.hasAttribute('data-jij'), rang: c.getAttribute('data-rang') });
     }
   }
   // na het tekenen van de vakken (volgend frame): portretten bijwerken
@@ -410,7 +413,7 @@
     const beschermd = z.beschermdTot && z.beschermdTot > OW.nu();
     return h`<li class="fam-stoel">
       ${z.computer ? h`<span class="fam-stoel__beeld fam-stoel__beeld--computer">${ico('gleufhoed')}</span>`
-        : h`<canvas class="fam-stoel__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${z.naam}"></canvas>`}
+        : h`<canvas class="fam-stoel__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${z.naam}" data-rang="${z.rang == null ? '' : String(z.rang)}"></canvas>`}
       <span class="fam-stoel__wie"><span class="fam-stoel__rol">${titel}</span><span class="fam-stoel__naam"><b>${z.naam}</b>${ln > 0 ? h`<span class="chip chip--klein ${ln === 2 ? 'chip--hr' : 'chip--vip'} rl-rij__lid">${TX().lidNamen[ln]}</span>` : ''}</span>
         ${beschermd ? h`<span class="kleur-3">${t.beschermd} ${OW.tot(z.beschermdTot)}</span>` : ''}</span>
       ${z.computer ? h`<span class="chip chip--klein">${t.computer}</span>` : z.naam === mijnNaam() ? '' : meld(z.naam)}

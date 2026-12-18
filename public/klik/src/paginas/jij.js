@@ -154,6 +154,7 @@
       <div class="jij-held__chips">
         ${lid ? h`<span class="chip ${lid === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon', 'ico ico--s')}${TX().lidNamen[lid]}</span>` : ''}
         ${OW.aanzien ? OW.aanzien.chip(OW.aanzien.mijn()) : ''}
+        ${OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : ''}
         <a class="chip jij-held__fam" href="/game/jij/familie" data-nav>${mijnF ? h`${OW.familie.wapen(mijnF.id, 18)}${mijnF.naam}` : h`${ico('familie', 'ico ico--s')}${t.geenFamilie}`}</a>
       </div>
       <a class="knop jij-held__knop" href="/game/jij/uitrusting" data-nav>${ico('hanger', 'ico ico--s')}${t.aanpassen}</a>`;
@@ -191,7 +192,7 @@
       p.vak('jij-tel', () => p.ui.q.trim(), () => { const q = p.ui.q.trim(); if (!q) return ''; const n = zoekUit(q).length; return n ? TX().hub.gevonden(n) : TX().hub.niets(q); });
       const beeld = root.querySelector('.jij-held__beeld');
       const pop = root.querySelector('.jij-held__pop');
-      p.vak('jij-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : ''], () => {
+      p.vak('jij-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : '', OW.leeftijd ? OW.leeftijd.trapNu() : ''], () => {
         if (OW.straatbeeld) OW.straatbeeld.teken(beeld, { zaad: 19 });
         if (OW.schil && OW.schil.tekenPersoon) { try { OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 420 }).catch(() => {}); } catch (e) { pop.hidden = true; } }
         return '';

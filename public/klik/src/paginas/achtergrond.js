@@ -1,7 +1,7 @@
 /* paginas/achtergrond.js (M3-08, ontwerp 06 §5.3 en §7, advies 06-karakter/09 §3.6 en §3.7): Jij › Achtergrond op
  * /game/jij/achtergrond, plus Mo's opdracht "Kies je achtergrond" in de doelstrook.
  *
- * Wat je ziet: bovenaan een sfeerbeeld (de straat bij nacht met jouw personage) en Mo die vraagt wat je hiervoor deed.
+ * Wat je ziet: bovenaan een sfeerbeeld (de straat bij nacht met jouw man) en Mo die vraagt wat je hiervoor deed.
  * Daaronder acht kaarten: naam, twee zinnen, en drie regels in gewone woorden (goed in, minder in, speel je zo); de getallen
  * pas bij "Precies". Eén knop per kaart: kiezen (de eerste keer en de eerste 72 uur gratis) of wisselen voor 1 × I(r).
  * Alles wat telt rekent de server (GET /api/achtergrond, POST /api/achtergrond/kies); de pagina toont wat hij zegt.
@@ -42,7 +42,9 @@
   // ---------------------------------------------------------------- sfeerbeeld: de straat bij nacht en jij ervoor
   function tekenKop(doek, persoon) {
     const dagdeel = document.documentElement.getAttribute('data-dagdeel') || 'avond';
-    const sl = dagdeel + '|' + (persoon ? P().sleutel(persoon) : '');
+    // de leeftijd volgt je rang: de spec (met je rang) zit in de sleutel, zodat een promotie hem opnieuw tekent
+    const spec = persoon && P() ? P().spec(persoon, {}, { rang: OW.manKiezer ? OW.manKiezer.rangNu() : 0 }) : null;
+    const sl = dagdeel + '|' + (spec ? spec.sleutel : '');
     if (doek.__ag === sl) return;
     doek.__ag = sl;
     if (OW.straatbeeld) { doek.__straat = null; OW.straatbeeld.teken(doek, { zaad: 41 }); }
@@ -54,7 +56,7 @@
     g.fillStyle = kegel; g.fillRect(lx - 260, 40, 520, 290);
     if (persoon && P() && P().beeldNu) {
       try {
-        const d = P().beeldNu(P().spec(persoon), { beeld: 'heel', maat: 300, dpr: 1, lod: 'hoog', houding: 'zakken' });
+        const d = P().beeldNu(spec, { beeld: 'heel', maat: 300, dpr: 1, lod: 'hoog', houding: 'zakken' });
         const hh = 300, bb = d.width * hh / d.height;
         g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(lx, 318, bb * 0.42, 9, 0, 0, Math.PI * 2); g.fill();
         g.drawImage(d, lx - bb / 2, 326 - hh, bb, hh);
@@ -160,8 +162,9 @@
       const mijn = st;
       OW.morph(root, geraamte().html);
       const beeld = root.querySelector('.ag-kop__beeld');
-      const persoon = () => (heeftPersoon(w.S) ? P().schoon(w.S.profiel.char) : null);
-      p.vak('ag-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && JSON.stringify(w.S.profiel.char)],
+      const persoon = () => (heeftPersoon(w.S) ? P().man(w.S.profiel.char) : null);
+      p.vak('ag-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && JSON.stringify(w.S.profiel.char),
+        OW.manKiezer ? OW.manKiezer.rangNu() : 0],
         () => { OW.naTekenen(() => { if (beeld.isConnected) tekenKop(beeld, persoon()); }); return ''; });
       p.vak('ag-status', () => [mijn.versie], () => statusHtml(mijn.d));
       p.vak('ag-lijst', () => [mijn.versie, (w.T && w.T.tegoed && w.T.tegoed.rang) || 0], () => h`${A().LIJST.map(a => kaartHtml(a, mijn.d))}`);

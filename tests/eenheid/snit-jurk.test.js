@@ -73,7 +73,9 @@ function binnen(p, poly) {
 const gedekt = (p, items) => items.some((it) => veelhoeken(it.d).some((poly) => binnen(p, poly)));
 const aanVoor = (s, v) => { const a = { [s.plek]: { id: s.id, variant: v.id } }; return a; };
 
-test(`${FAMILIE}: elke snit en elke variant tekent in voor, zij en achter op vier bouwen`, () => {
+// Besluit eigenaar 18 dec: één man, geen jurken of rokken meer in de catalogus (PC2). De snitten blijven tot de tekenaars ze opruimen.
+const GEEN = STUKKEN.length ? false : 'geen jurken of rokken meer in de catalogus (besluit eigenaar 18 dec)';
+test(`${FAMILIE}: elke snit en elke variant tekent in voor, zij en achter op vier bouwen`, { skip: GEEN }, () => {
   assert.ok(STUKKEN.length > 0, 'geen stukken in deze familie');
   let n = 0;
   for (const s of STUKKEN) for (const v of s.varianten) for (const p of BOUWEN) for (const kant of KANTEN) {

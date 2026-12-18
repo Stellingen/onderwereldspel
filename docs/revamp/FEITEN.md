@@ -473,11 +473,12 @@ tellen niet. Leden krijgen nooit meer effect.
 
 | Feit | Waarde | Bron |
 |---|---|---|
-| Plekken (12) | hoofd, gezicht, oor, nek, bovenlijf, jas, handen, pols, ring, tas, broek, schoenen | 06 §6.1 |
+| Plekken (15) | hoofd, gezicht, mond, oor, nek, bovenlijf, jas, overjas, handen, pols, ring, riem, tas, broek, schoenen; mond, overjas en riem tellen pas als de kast ze kent (`PLEKKEN_KLAAR`, 18 dec) | 06 §6.1, garderobe.md |
 | Stijlen (10) | Grijze muis, Atleet, Patser, Zakenman, Tactisch, Nachtvlinder, Dievenpak, Straatvechter, Werkvolk, Oud geld | 06 §6.4 |
 | Uitstraling | onopvallend (kraak), snel (straat, smokkel), intimiderend (geweld), chic (fraude, invloed); vanaf 4 zichtbare stukken; past +2 kans en −5% hitte, past niet −2 en +5% | 06 §6.3 |
 | Zeldzaamheid | Gewoon 2 · Ongewoon 2,75 · Zeldzaam 3,5 · Episch 4,25 · Legendarisch 5 netto punten | 06 §6.4 |
 | Rangband per zeldzaamheid | 0-2 · 2-6 · 7-11 · 12-16 · 16-19 | 06 §6.4 |
+| Lagen | straat (Gewoon, Ongewoon; rang 0 tot 6), midden (Zeldzaam; 7 tot 11), top (Episch, Legendarisch; 12 tot 19) | garderobe.md, 18 dec |
 | Prijs | `f × I(rang van het stuk)`, f = 0,02 / 0,06 / 0,16 / 0,45; Legendarisch alleen verdienen; afronden onder € 1.000 op € 10, daarboven twee cijfers | 06 §6.5 |
 | Kleurvariant | max(€ 50, 10% van de prijs) | 06 §6.5 |
 | Terugverkopen | 25%, binnen 15 minuten en zonder klus 100% | 06 §6.5 |
@@ -521,7 +522,7 @@ tellen niet. Leden krijgen nooit meer effect.
 | Gebeurtenissen op straat | 8 bij de lancering, 14 na update 1 | 05 §13 |
 | Straatraces | 3 bij de lancering | 05 §8 |
 | Watertaxi-steigers | 8 | 05 §1.4 |
-| Kledingstukken | 183 bij de lancering (654 kleurvarianten, 85 snitten); 212 na de eerste update (756, 113). 11 dec: het kruisje werd een plaatje aan een ketting, de Kanten handschoenen en het doorzichtige regenpak gaan naar pakket 2 (stijlbesluit, `gedeeld/persoon/catalogus.js` `LANCERING`) | 06 §8, STIJL |
+| Kledingstukken | 172 in de garderobe van één man (459 kleurvarianten, 59 snitten), in drie lagen: straat 76, midden 47, top 49. In de winkel ligt alleen wat getekend is (`GETEKEND` in `gedeeld/persoon/catalogus.js`, nu 148). 18 dec: 68 stukken vervielen (jurken, rokken, hakken, werkpak, leger, sport), 56 kwamen erbij (`docs/revamp/bouw/garderobe.md`) | 06 §8, STIJL 18 dec |
 | Iconen | 138 in één sprite (63 bestaand, 75 nieuw) | b03 §4 |
 | Hulpvragen | 57 in acht groepen | 08 §6 |
 | Tabs op de site | 8: Spel, Klussen, Pixelstad, Verhaal, Casino, Families, Lidmaatschap, Hulp | 08 §0 |

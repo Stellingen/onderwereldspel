@@ -1,0 +1,122 @@
+# Livegang in de testfase: stappen voor de groepseigenaar
+
+Doel: het spel draait op https://mob.lunxa.com voor de eigenaar en zes testers. Er is nog niet geadverteerd en de eigenaar
+hoeft niets aan te leveren: geen sleutels, geen bedrijfsgegevens, geen code. Dat regelt de testfase (`OW_TESTFASE=aan`):
+
+- Open punten van de eigenaar (bedrijfsnaam, KvK, e-mailadressen en dergelijke) houden de server niet tegen. Een regel met
+  zo'n punt valt weg; de voet zegt "Bedrijfsgegevens volgen bij de opening."; voorwaarden en privacy beginnen met
+  "Concept, nog niet volledig".
+- Niets wordt geïndexeerd: `noindex` op elke pagina, robots.txt sluit alles uit, geen sitemap, geen gestructureerde gegevens.
+- Een klein lintje "Testversie" linksonder op de site en een chip "Testversie" op Start en bij Jij in het spel.
+- Betalen staat altijd uit, ook als `OW_BETAAL` iets anders zegt.
+- De drie sleutels (`OW_GEHEIM`, `OW_SLEUTEL`, `OW_CASINO_SLEUTEL`) maakt de server zelf bij de eerste start en bewaart hij in
+  de database (tabel `server_sleutels`, migratie 063). Zie "Wat de sleutels in de database betekenen" onderaan.
+
+Zonder `OW_TESTFASE` is productie precies zo streng als voorheen: zonder sleutels of met een open punt start de server niet.
+
+Proef lokaal (18 december, lege database, `NODE_ENV=production`, testfase, geen sleutels in de omgeving, achter een
+TLS-rand die `x-real-ip` en `x-forwarded-proto` zet zoals Railway): pre-deploystap 0,3 s, gezond na 3,5 s (de healthcheck wacht
+120 s), heap na vijf minuten spelen 23 MB na opruimen (grens 256 MB; het hele proces ongeveer 240 MB RSS), netjes gestopt op
+SIGTERM binnen 1,5 s met code 0, en na een herstart werkte de sessie van voor de herstart nog.
+
+## 1. Vooraf (in de repo, door de groepseigenaar)
+
+1. `npm test` groen op `werk/revamp` (of de bekende rode tests benoemd en geaccepteerd).
+2. Samenvoegen naar `main` en pushen. Controleer in Railway bij de dienst onder Settings → Source dat hij `main` volgt.
+3. Wat al in de repo klaarstaat en niet meer hoeft:
+   - `railway.json`: pre-deploy `node scripts/voor-uitrol.js` (maakt de database als hij er niet is en draait de migraties,
+     in één opdracht: Railway voert een opdracht met `&&` niet altijd via een shell uit), start
+     `node --max-old-space-size=256 server/index.js`, healthcheck `/api/gezond` met 120 s, herstarten bij een fout (5 keer).
+   - `package.json` `"start"` start nu ook `server/index.js` (de oude `server.js` staat alleen nog onder `start:oud`). Mocht
+     Railway om wat voor reden ook `npm start` gebruiken, dan start toch de nieuwe server.
+   - `.node-version` zegt 22 (daar is alles op getest); Railpack leest dat bestand.
+   - `server/config.js` verkiest `OW_DB_URL` boven `MYSQL_URL`. Een oude `MYSQL_URL` naar de oude database mag dus blijven
+     staan; de nieuwe server kijkt er niet naar zodra `OW_DB_URL` er is.
+
+## 2. Variabelen in Railway (bij de dienst van het spel)
+
+Zet deze, allemaal niet geheim:
+
+| Variabele | Waarde |
+|---|---|
+| `NODE_ENV` | `production` |
+| `OW_TESTFASE` | `aan` |
+| `SITE_URL` | `https://mob.lunxa.com` |
+| `IP_HEADER` | `x-real-ip` |
+| `OW_BETAAL` | `uit` |
+| `OW_DB_URL` | `mysql://${{MYSQLUSER}}:${{MYSQLPASSWORD}}@${{MYSQLHOST}}:${{MYSQLPORT}}/onderwereld3` |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `10` |
+
+Over `OW_DB_URL`: dit is een nieuwe database `onderwereld3` op dezelfde MySQL-dienst; de oude database blijft onaangeroerd.
+De pre-deploystap maakt hem aan. `${{MYSQLUSER}}` en de rest werken zo als die variabelen bij de dienst van het spel zelf
+staan (zoals nu, omdat `MYSQL_URL` er ook staat). Staan ze alleen bij de MySQL-dienst, schrijf dan
+`${{MySQL.MYSQLUSER}}` enzovoort, met de naam van die dienst zoals Railway hem toont. Gebruik bij voorkeur de interne host
+(`MYSQLHOST`, `*.railway.internal`), niet de publieke proxy. De gebruiker moet een database mogen aanmaken (de standaard
+`root` van Railway mag dat).
+
+Zet **niet**: `OW_GEHEIM`, `OW_SLEUTEL`, `OW_CASINO_SLEUTEL` (die maakt de server in de testfase zelf).
+
+Haal weg als ze er staan: `OW_TEST` (met `NODE_ENV=production` start de server dan niet), `OW_DEV`, `OW_ONDERHOUD` (of zet
+hem op `0`), `JWT_SECRET` en `ADMIN_USERS` (van de oude server; de nieuwe leest ze niet, maar ze horen er niet meer).
+
+Wat de eigenaar zelf zet: niets voor de testfase. Pas voor de openbare lancering: de bedrijfsgegevens in
+`gedeeld/site/feiten.js` (via de bouwers), de mailvariabelen `OW_MAIL_API_URL`, `OW_MAIL_API_SLEUTEL`, `OW_MAIL_VAN`, en
+de sleutels in de omgeving (zie onderaan). Zonder mailvariabelen gaat er geen mail uit; wachtwoord vergeten werkt dan
+alleen met de herstelcode die je bij het registreren krijgt. Zeg dat tegen de testers.
+
+## 3. De dienst terugzetten van de offline-melding
+
+Sinds 5 december staat de dienst op een offline-melding. In Railway bij de dienst onder Settings → Deploy:
+
+1. **Custom Start Command**: leegmaken (de offline-melding weg), zodat `railway.json` geldt.
+2. **Pre-deploy Command**: leegmaken als daar iets staat; `railway.json` zet `node scripts/voor-uitrol.js`.
+3. **Restart Policy**: `On Failure`, hooguit 5 keer (staat in `railway.json`; staat het in het scherm op `Never` of op iets
+   anders, zet het terug of maak het leeg).
+4. **Healthcheck Path**: `/api/gezond`, timeout 120 s (ook uit `railway.json`).
+5. Controleer onder Settings → Networking dat `mob.lunxa.com` aan deze dienst hangt.
+6. Deploy (of wacht op de deploy na de push naar `main`). Bij de deploy staat onder Details de startopdracht
+   `node --max-old-space-size=256 server/index.js`; staat er iets anders, dan wint nog een instelling uit het scherm.
+
+## 4. Na de uitrol controleren
+
+1. In de logboeken van de deploy: de pre-deploystap eindigt met `gedraaid 063-sleutels.sql` (de eerste keer) of
+   `Niets te doen`; daarna `geheimen uit de database (testfase)`, `database verbonden` en `server luistert`. Geen
+   sleutelwaarden in het log (de server drukt ze nooit af).
+2. https://mob.lunxa.com/api/gezond geeft `{"ok":true}`.
+3. https://mob.lunxa.com/robots.txt is `User-agent: *` en `Disallow: /`; `/sitemap.xml` geeft 404.
+4. De startpagina toont linksonder "Testversie"; de kopteksten hebben `Strict-Transport-Security` en
+   `X-Robots-Tag: noindex, nofollow`.
+5. Registreren met een testaccount, "Wie ben jij?", Start met de chip "Testversie", één klus, Jij met de chip, het casino
+   (alleen met een geboortejaar van 18+), `/verhaal/start` opent De Bezorger, uitloggen en `/game` stuurt naar inloggen.
+6. Een herstart (Railway → Restart) en daarna nog ingelogd: de sleutels komen uit de database en blijven gelijk.
+7. Beheeraccount, als je dat wilt: `railway ssh` in de dienst en daar `node scripts/maak-beheerder.js <naam> --eigenaar
+   --geboren JJJJ-MM`. Het script haalt in de testfase de sleutels uit dezelfde database. (`railway run` vanaf je eigen
+   computer kan de interne databasehost niet bereiken.)
+
+## 5. Terugdraaien
+
+- Snel: in Railway bij Deployments de vorige deploy kiezen en Redeploy (of Rollback). De database `onderwereld3` blijft
+  staan; de oude database is nooit aangeraakt.
+- Terug naar de offline-melding: de oude Custom Start Command weer invullen en opnieuw deployen.
+- Alles weg: `OW_DB_URL` weghalen en de database `onderwereld3` pas verwijderen als niemand hem meer nodig heeft.
+- Tijdelijk dicht zonder terugdraaien: `OW_ONDERHOUD=1` (alles 503 behalve `/api/gezond`).
+
+## Wat de sleutels in de database betekenen
+
+In de testfase staan de sleutels in dezelfde database als de gegevens die ermee beschermd worden (sessies, versleutelde
+velden zoals het TOTP-geheim van beheer, de casinozaden). Wie de database in handen krijgt, heeft dus ook de sleutels. Voor
+een test met zeven mensen, zonder echt geld en zonder geadverteerd adres, is dat goed genoeg. Vóór de openbare lancering
+gaan de sleutels naar de omgeving, en wel **dezelfde** waarden: nieuwe sleutels zouden iedereen uitloggen en versleutelde
+gegevens onleesbaar maken.
+
+Zo verhuis je ze, zonder dat iets breekt:
+
+1. `railway ssh` in de dienst van het spel. Druk daar de drie waarden af (alleen in je eigen terminal, nergens anders
+   plakken dan in Railway):
+   `node -e "const p=require('mysql2/promise').createPool(process.env.OW_DB_URL);p.query('SELECT naam, HEX(waarde) AS w FROM server_sleutels').then(([r])=>{for(const x of r)console.log(x.naam+'='+x.w.toLowerCase());return p.end()})"`
+2. Zet ze in Railway als variabelen `OW_GEHEIM`, `OW_SLEUTEL` en `OW_CASINO_SLEUTEL` (als sealed variable). Waarden uit
+   de omgeving gaan altijd voor.
+3. Deploy. In het log staat nu niet meer `geheimen uit de database`. Controleer dat een bestaande sessie nog werkt.
+4. Pas daarna de rijen weg: `DELETE FROM server_sleutels;` (dan staan de sleutels niet meer naast de gegevens).
+5. Voor de echte opening: de open punten invullen, `OW_TESTFASE` weghalen (of `uit`), en de stappen van BOUWPLAN §9 volgen.
+   Zonder testfase start de server alleen als alles is ingevuld; zo kan de openbare site niet per ongeluk met gaten live.
