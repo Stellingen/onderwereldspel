@@ -34,5 +34,5 @@ ALTER TABLE abonnementen
   MODIFY stop_reden ENUM('eerste_mislukt','opgezegd','mislukt','teruggeboekt','herroepen','ban','beheer','upgrade') NULL;
 
 ALTER TABLE lid_periode
-  ADD COLUMN betaling_id INT UNSIGNED AS (IF(bron IN ('los','abonnement'), bron_id, NULL)) PERSISTENT,
+  ADD COLUMN betaling_id INT UNSIGNED AS (IF(bron IN ('los','abonnement'), bron_id, NULL)) STORED,
   ADD UNIQUE KEY m60_lp_betaling (betaling_id);

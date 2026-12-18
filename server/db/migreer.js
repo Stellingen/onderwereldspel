@@ -116,7 +116,7 @@ async function metVerbinding(v, fn) {
 async function migreer(verbinding, { map = MAP, log = null } = {}) {
   return metVerbinding(verbinding, async c => {
     const [[slot]] = await c.query("SELECT GET_LOCK('ow_migreer', 30) AS ok");
-    if (!slot || slot.ok !== 1) throw new MigreerFout('een andere migratie loopt nog (slot ow_migreer)', 'slot');
+    if (!slot || Number(slot.ok) !== 1) throw new MigreerFout('een andere migratie loopt nog (slot ow_migreer)', 'slot');
     try {
       const st = await status(c, map);
       if (st.gewijzigd.length) {

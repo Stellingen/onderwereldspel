@@ -10,7 +10,9 @@ const TRAAG_MS = 200;
 const STANDAARD = {
   connectionLimit: 10, maxIdle: 4, idleTimeout: 60000, queueLimit: 200, waitForConnections: true,
   enableKeepAlive: true, keepAliveInitialDelay: 10000, connectTimeout: 10000, timezone: 'Z',
-  supportBigNumbers: true, bigNumberStrings: false, charset: 'utf8mb4_unicode_ci', dateStrings: false
+  supportBigNumbers: true, bigNumberStrings: false, charset: 'utf8mb4_unicode_ci', dateStrings: false,
+  // JSON-kolommen als tekst, zoals MariaDB ze geeft: zo werkt dezelfde code op MySQL (productie) en MariaDB (lokaal)
+  jsonStrings: true
 };
 
 class DrukFout extends Error {
