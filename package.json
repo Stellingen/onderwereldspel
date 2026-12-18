@@ -4,7 +4,8 @@
   "description": "Onderwereld - een maffia-klikspel met accounts, database en ranglijst",
   "private": true,
   "scripts": {
-    "start": "node server.js",
+    "start": "node --max-old-space-size=256 server/index.js",
+    "start:oud": "node server.js",
     "dev": "bash scripts/dev-revamp.sh",
     "lp:facts": "node scripts/lp-facts.js",
     "lp:check": "node scripts/lp-facts.js --check",

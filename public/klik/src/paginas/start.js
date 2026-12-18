@@ -396,7 +396,7 @@
       p.tekst('start-groet', () => TX().groet(OW.groet ? OW.groet() : 'Hallo', naam()));
       p.tekst('start-status', statusTekst);
       p.vak('start-chips', () => [chipDag(), rangStand().rang, rangStand().stap],
-        () => { const r = rangStand(); return h`<span class="chip">${ico('klok')}${chipDag()}</span><span class="chip">${ico('ster')}${TX().rangChip(r.naam, r.stap)}</span>`; });
+        () => { const r = rangStand(); return h`<span class="chip">${ico('klok')}${chipDag()}</span><span class="chip">${ico('ster')}${TX().rangChip(r.naam, r.stap)}</span>${OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : ''}`; });
       p.vak('start-nu', nuSleutel, nuHtml);
       p.vak('start-loopt', () => { const l = lopend(); return [rangStand().rang >= 1, l.map(x => x.k.id + ':' + x.tot).join(',')]; }, looptHtml);
       p.vak('start-rang', () => { const r = rangStand(); return [r.rang, r.stap, r.xp]; }, rangHtml);

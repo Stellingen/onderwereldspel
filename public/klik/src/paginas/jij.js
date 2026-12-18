@@ -154,6 +154,7 @@
       <div class="jij-held__chips">
         ${lid ? h`<span class="chip ${lid === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon', 'ico ico--s')}${TX().lidNamen[lid]}</span>` : ''}
         ${OW.aanzien ? OW.aanzien.chip(OW.aanzien.mijn()) : ''}
+        ${OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : ''}
         <a class="chip jij-held__fam" href="/game/jij/familie" data-nav>${mijnF ? h`${OW.familie.wapen(mijnF.id, 18)}${mijnF.naam}` : h`${ico('familie', 'ico ico--s')}${t.geenFamilie}`}</a>
       </div>
       <a class="knop jij-held__knop" href="/game/jij/uitrusting" data-nav>${ico('hanger', 'ico ico--s')}${t.aanpassen}</a>`;

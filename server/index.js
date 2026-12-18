@@ -13,6 +13,7 @@ const { maakApp } = require('./app');
 const { maakDb } = require('./db/pool');
 const migreer = require('./db/migreer');
 const takenplanner = require('./taken/planner');
+const sleutels = require('./lib/sleutels');
 
 const OPNIEUW_MS = 5000;
 const AFSLUITEN_MS = 10000;
@@ -29,6 +30,45 @@ function start(env = process.env) {
 
   const db = cfg.db ? maakDb(cfg.db, log) : null;
   if (!db) log.let('geen database ingesteld');
+
+  // Testfase zonder geheimen in de omgeving (config.geheimenUitDb): eerst de sleutels uit de database halen of daar maken
+  // (server/lib/sleutels.js, migratie 063), dan pas de app bouwen, want routes lezen de geheimen bij het opbouwen.
+  // Nooit een waarde in het log: alleen dát ze uit de database komen.
+  if (cfg.geheimenUitDb.length) {
+    if (!db) {
+      log.fout('testfase zonder geheimen en zonder database; server start niet');
+      process.exitCode = 1;
+      return null;
+    }
+    let afgebroken = false;
+    const afbreken = () => { afgebroken = true; db.sluit().catch(() => {}).then(() => process.exit(0)); };
+    process.once('SIGTERM', afbreken);
+    process.once('SIGINT', afbreken);
+    (async function haal() {
+      const namen = cfg.geheimenUitDb;
+      for (;;) {
+        if (afgebroken) return;
+        try {
+          const uitDb = await sleutels.haalOfMaak(db.pool, namen);
+          process.off('SIGTERM', afbreken);
+          process.off('SIGINT', afbreken);
+          const cfg2 = config.laad(Object.assign({}, env, uitDb));
+          log.info('geheimen uit de database (testfase)', { namen });
+          verder(cfg2, db, log);
+          return;
+        } catch (e) {
+          if (e instanceof config.ConfigFout) { log.fout('geheimen uit de database onbruikbaar; server start niet', { reden: e.message }); process.exit(1); }
+          log.let('geheimen uit de database nog niet te lezen; opnieuw over 5 s', { code: e.code || e.name });
+          await new Promise(r => setTimeout(r, OPNIEUW_MS));
+        }
+      }
+    })();
+    return { ctx: null };
+  }
+  return verder(cfg, db, log);
+}
+
+function verder(cfg, db, log) {
   const ctx = { config: cfg, log, db };
   const app = maakApp(ctx);
   const server = http.createServer(app);

@@ -47,7 +47,7 @@ function maakMail({ config, log, env = process.env, verzender = null }) {
       if (!geldigAdres(aan)) return { ok: false, fout: 'adres' };
       let m;
       try {
-        m = SJ.maak(soort, waarden, { site, productie: !!config.productie });
+        m = SJ.maak(soort, waarden, { site, productie: !!config.productie && !config.testfase });   // testfase: open punten weglaten
       } catch (e) {
         log.fout('mail niet gemaakt', { soort, melding: e.message });
         return { ok: false, fout: 'sjabloon' };

@@ -192,10 +192,10 @@ function stuurBuffer(req, res, b, cache, etag) {
 
 // ---------------------------------------------------------------- hulpjes voor het renderen
 
-function maakHulpjes({ feiten, productie, sprite, openGezien, betalen }) {
+function maakHulpjes({ feiten, productie, sprite, openGezien, betalen, open }) {
   const vul = (tekst, extra) => {
     const waarden = extra ? Object.assign({}, feiten, extra) : feiten;
-    const uit = F.vul(tekst, waarden, { open: productie ? 'fout' : 'weglaten' });
+    const uit = F.vul(tekst, waarden, { open: open || (productie ? 'fout' : 'weglaten') });
     if (uit === null) openGezien.add(tekst);
     return uit;
   };
@@ -265,14 +265,16 @@ function tabbalk(h, actief) {
   return `<nav class="tabbalk" aria-label="${h.esc(h.kader.tabbalk.naam)}"><ul class="tabbalk__lijst">${li}</ul></nav>`;
 }
 
-function voet(h) {
+function voet(h, testfase) {
   const v = h.kader.voet;
   const kol = v.kolommen.map((k, i) => {
     // zonder betalen is er niets op te zeggen: de link Lidmaatschap opzeggen valt weg
     const links = k.links.split(' · ').filter(l => h.betalen || !/opzeggen\]/i.test(l)).map(l => `<li>${h.html(l)}</li>`).join('');
     return `<li><h2 id="voet-${i}">${h.esc(k.kop)}</h2><ul aria-labelledby="voet-${i}">${links}</ul></li>`;
   }).join('');
-  const onder = [v.over, v.regels, v.bedrijf].map(t => h.html(t, { jaar: String(new Date().getFullYear()) })).filter(Boolean)
+  const [over, regels, bedrijf] = [v.over, v.regels, v.bedrijf].map(t => h.html(t, { jaar: String(new Date().getFullYear()) }));
+  // testfase: de bedrijfsgegevens van de eigenaar zijn nog open; dan zegt de voet dat ze bij de opening komen
+  const onder = [over, regels, bedrijf || (testfase ? 'Bedrijfsgegevens volgen bij de opening.' : null)].filter(Boolean)
     .map(x => `<p>${x}</p>`).join('');
   return `<div class="muur voet__muur"><ul class="voet__kolommen">${kol}</ul><div class="voet__onder">${onder}</div></div>`;
 }
@@ -364,12 +366,36 @@ function renderTab(h, tab) {
   return delen.join('\n');
 }
 
+// ---------------------------------------------------------------- testfase (OW_TESTFASE=aan)
+
+// Het lintje staat vast linksonder, klein en niet over de kop of de tabbalk heen. Het staat na de voet in de html (de
+// schermlezer leest het als laatste) en de css gaat mee in de kritieke css, zodat de hash in het beveiligingsbeleid klopt.
+const TESTFASE_LINT = '<p class="testlint" role="note">Testversie</p>';
+const TESTFASE_CSS = '@layer basis{.testlint{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;margin:0;' +
+  'padding:4px 10px;border-radius:999px;background:var(--bg-diep,#0a1115);color:var(--messing-tekst,#d9b25b);' +
+  'border:1px solid color-mix(in oklab,var(--messing,#c9a14a) 55%,transparent);font-size:12px;line-height:1.4;letter-spacing:.06em;' +
+  'text-transform:uppercase;pointer-events:none}.voet{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}' +
+  '.concept-regel{margin:0 0 var(--s-5,24px);padding:10px 14px;border-left:3px solid var(--messing,#c9a14a);' +
+  'background:color-mix(in oklab,var(--bg-diep,#0a1115) 70%,transparent);color:var(--tekst,#e8e4da);font-weight:var(--g-half,600)}}';
+const CONCEPT = new Set(['/voorwaarden', '/privacy']);
+
+// in de testfase: geen gestructureerde gegevens, en bovenaan voorwaarden en privacy "Concept, nog niet volledig"
+function metTestfase(html, pad) {
+  let uit = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, '');
+  if (CONCEPT.has(pad)) uit = uit.replace('<main id="inhoud" tabindex="-1">\n', '<main id="inhoud" tabindex="-1">\n<div class="muur"><p class="concept-regel">Concept, nog niet volledig</p></div>\n');
+  return uit;
+}
+
 // ---------------------------------------------------------------- de route
 
 module.exports = function site(app, ctx) {
   const cfg = ctx.config || {};
   const log = ctx.log;
   const productie = !!cfg.productie;
+  // testfase (OW_TESTFASE=aan, server/config.js): open punten vallen weg in plaats van de start tegen te houden, niets
+  // indexeren, geen sitemap, geen JSON-LD, een lintje "Testversie" en bovenaan voorwaarden en privacy een conceptregel
+  const testfase = !!cfg.testfase;
+  const indexeer = cfg.indexeer === undefined ? productie : !!cfg.indexeer;
   const siteUrl = (cfg.siteUrls && cfg.siteUrls[0]) || null;
 
   // ---- bij het opstarten alles klaarzetten; in productie start de server niet als er iets kapot is
@@ -385,7 +411,7 @@ module.exports = function site(app, ctx) {
 
   function bouw() {
     const sprite = maakSprite();
-    const kern = maakKern(sprite.stijl);
+    const kern = maakKern(sprite.stijl) + (testfase ? '\n' + TESTFASE_CSS : '');
     const kernHash = crypto.createHash('sha256').update(kern).digest('base64');
     const css = maakBestand('site', 'css', zonderCommentaar(lees(path.join(SITE, 'site.css'))));
     const js = maakBestand('site', 'js', lees(path.join(SITE, 'site.js')));
@@ -395,7 +421,7 @@ module.exports = function site(app, ctx) {
     const sj = maakSjabloon(lees(path.join(SITE, 'sjabloon.html')), { publicMap: PUBLIC });
     const feiten = F.feiten();
     const openGezien = new Set();
-    const h = maakHulpjes({ feiten, productie, sprite, openGezien, betalen: !!(ctx.betaal && ctx.betaal.aan) });
+    const h = maakHulpjes({ feiten, productie, sprite, openGezien, betalen: !!(ctx.betaal && ctx.betaal.aan), open: cfg.open });
     const k = h.kader;
     const csp = ["default-src 'self'", "script-src 'self'", "script-src-attr 'none'", `style-src 'self' 'sha256-${kernHash}'`,
       "style-src-attr 'none'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "media-src 'self'",
@@ -405,7 +431,7 @@ module.exports = function site(app, ctx) {
       KERN: kern, SITE_CSS: css.url, SITE_JS: js.url, SPRITE: sprite.html,
       NAAR_INHOUD: escH(k.kop.naarInhoudKnop), MERK_LINK: escH(k.kop.merkLink), ONDERTITEL: escH(k.kop.ondertitel),
       INLOGGEN: escH(k.kop.inloggenKnop), SPEEL: escH(k.kop.speelKnop), VERDER: escH(k.kop.verderKnop),
-      VOET: voet(h), EXTRA_CSS: '', SEO: '', OG_TYPE: 'website'
+      VOET: voet(h, testfase) + (testfase ? TESTFASE_LINT : ''), EXTRA_CSS: '', SEO: '', OG_TYPE: 'website'
     };
     const seo = SEO.maak({ siteUrl, productie, h, TABS });
     const paginas = new Map();
@@ -422,15 +448,16 @@ module.exports = function site(app, ctx) {
       if (!titel || !beschrijving) throw new Error(`site: ${p.pad} heeft geen titel of beschrijving`);
       const altBlok = meta || (tekstPagina.zoek ? tekstPagina.zoek : (((tekstPagina.voor_zoekmachines || {}).blokken || []).find(b => b.alt) || {}));
       const vulPagina = main => {
-        const html = sj.vul(Object.assign({}, vast, {
+        let html = sj.vul(Object.assign({}, vast, {
           TAB: p.tab || p.kleur || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving),
           OG_ALT: escH(h.tekst(altBlok.alt || '') || titel), CANONICAL: escH((siteUrl || '') + p.pad),
-          ROBOTS: productie ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main.replace('<!--banner-beeld-->', h.bannerBeeld(p)),
+          ROBOTS: indexeer ? ROBOTS_INDEX : 'noindex,nofollow', TABBALK: tabbalk(h, p.tab), MAIN: main.replace('<!--banner-beeld-->', h.bannerBeeld(p)),
           SEO: seo.kop(p, { titel, beschrijving, alt: h.tekst(altBlok.alt || '') }), OG_TYPE: seo.ogType(p)
         }));
         if (/\{[a-z_][a-z0-9_]*\}|\[\[|\bundefined\b|\bNaN\b/.test(html.replace(/<style>[\s\S]*?<\/style>/, ''))) {
           throw new Error(`site: ${p.pad} heeft een plaatshouder of undefined in de html`);
         }
+        if (testfase) html = metTestfase(html, p.pad);
         return html;
       };
       const main = view ? view(hp) : (p.naam === 'start' ? renderStart(h) : renderTab(h, TABS.find(t => t.naam === p.naam)));
@@ -445,18 +472,18 @@ module.exports = function site(app, ctx) {
       }
       paginas.set(p.pad, Object.assign(b, { pagina: p, titel, beschrijving }));
     }
-    if (openGezien.size) log.info('site: open punten weggelaten (buiten productie)', { aantal: openGezien.size });
+    if (openGezien.size) log.info('site: open punten weggelaten', { aantal: openGezien.size });
     // M5-03: pagina’s die per verzoek renderen (toegang en account, routes/auth.js met v-toegang.js en v-account.js).
     // Zelfde sjabloon, kop en voet; geen tab actief; altijd noindex,follow (08-teksten/15).
     // opties: tab (tabkleur in data-tab; een echte tab wordt ook actief in de tabbalk), robots (standaard noindex,follow),
     // css: false laat site-toegang.css weg (foutpagina’s)
-    const losPagina = ({ pad, titel, beschrijving, main, tab, robots, css: extra }) => sj.vul(Object.assign({}, vast, {
+    const losPagina = ({ pad, titel, beschrijving, main, tab, robots, css: extra }) => (testfase ? metTestfase : x => x)(sj.vul(Object.assign({}, vast, {
       TAB: tab || 'start', TITEL: escH(titel), OG_TITEL: escH(titel), BESCHRIJVING: escH(beschrijving), OG_ALT: escH(titel),
       CANONICAL: escH((siteUrl || '') + pad), ROBOTS: escH(robots || 'noindex,follow'),
       TABBALK: tabbalk(h, TABS.some(t => t.naam === tab) ? tab : null), MAIN: main,
       EXTRA_CSS: toegangCss && extra !== false ? `<link rel="stylesheet" href="${toegangCss.url}">` : '',
       SEO: seo.kop({ pad, tab: TABS.some(t => t.naam === tab) ? tab : null, geenKruimel: (!robots || /noindex/.test(robots)) && !ALLE.some(x => x.pad === pad) }, { titel, beschrijving })
-    }));
+    })), pad);
     return { paginas, css, js, toegangCss, csp, kern, kernHash, open: [...openGezien], h, losPagina };
   }
 
@@ -507,7 +534,9 @@ module.exports = function site(app, ctx) {
   });
 
   // M5-09: robots.txt, sitemap.xml, deelbeelden, 410 voor geschrapte adressen en de 404 in de stijl van de site
-  SEO.routes(app, ctx, { klaar: () => klaar, ALLE, siteUrl, productie });
+  // testfase: geen sitemap (robots.txt sluit dan alles uit, want SEO.routes krijgt productie = indexeer)
+  if (testfase) app.get('/sitemap.xml', (req, res) => res.status(404).set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }).type('text/plain').send('Niet gevonden'));
+  SEO.routes(app, ctx, { klaar: () => klaar, ALLE, siteUrl, productie: indexeer });
 
   app.get('/.well-known/change-password', (req, res) => res.redirect(302, '/account#toegang'));
 
@@ -543,7 +572,7 @@ module.exports = function site(app, ctx) {
     if (!b) return next();
     res.set({
       'Content-Security-Policy': klaar.csp, 'Content-Language': 'nl', 'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'X-Robots-Tag': productie ? ROBOTS_INDEX : 'noindex, nofollow'
+      'X-Robots-Tag': indexeer ? ROBOTS_INDEX : 'noindex, nofollow'
     });
     // zoeken zonder script: een eigen antwoord per zoekterm, nooit in een zoekmachine
     const term = typeof req.query.z === 'string' ? req.query.z.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
@@ -565,3 +594,4 @@ module.exports.TIJDELIJK = TIJDELIJK;
 module.exports.maakKern = maakKern;
 module.exports.renderStart = renderStart;
 module.exports.maakSprite = maakSprite;
+module.exports.TESTFASE_LINT = TESTFASE_LINT;
