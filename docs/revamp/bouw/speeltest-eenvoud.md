@@ -248,3 +248,35 @@ mislukken, het plakkende personagevak in Uitrusting en "hoogste buit" die niet k
 
 Akkoord voor livegang: **ja, onder voorwaarde** dat eerst 27 (eerste klus altijd raak) en 24 ("hoogste buit" mag nooit
 overschreden worden) hersteld zijn. 20, 25, 13 (lengte Doelen), 17 en 22 mogen na livegang, maar vóór de eigenaar lang speelt.
+
+## Hertest 17:40
+
+Verse database `ow_p1h`, server 3831 opnieuw gestart (17:37), nieuwe speler Henk_P1h, telefoon 390 × 844, van registreren tot
+Loopjongen (±55 klussen, vooral Snel, 6 met Speel). Schermafdrukken `118-h01` tot en met `132-h16` in `/home/claude/klad/p1/shots/`.
+
+| Punt | Uitslag |
+|---|---|
+| 27 eerste klus altijd raak | **bevestigd**: kaart toonde "100% kans", Snel gaf "JE EERSTE BUIT, € 122 ERBIJ, 7 XP" (`118-h01-eerste-klus.png`) |
+| 24 hoogste buit nooit overschreden | **bevestigd**: 12 gelukte klussen tegen het getal op de kaart: 28, 28, 26, 26, 27, 28, 29, 26 bij "€ 34"; 36, 38, 35 bij "€ 46"; 50 bij "€ 65". Nooit erboven |
+| 20 cel | **deels bevestigd**: eerste cel pas na ±37 klussen, elke keer hooguit 2 minuten. Maar zodra gezocht op 4 of 5 van 5 staat ("klopjacht", na ±35 klussen al bereikt) komt de cel weer om de ±5 klussen (3 keer in de laatste 20). Zie nieuw punt 28 |
+| 22 Rennen | **bevestigd**: knop getikt 0,45 s na het teken, 100 van 100, "ONTKOMEN, WEL WAT MEER HITTE" (`120-h03-rennen.png`) |
+| 6 perfect boven Snel | **niet opnieuw gemeten**: een gesprek heeft nu 4 rondes en mijn meetscript speelde er 3, dus "Mislukt". Om 16:30 wel bevestigd (€ 141 tegen € 127) |
+| 12 aantrekken in de cel | **bevestigd**: in de cel pet gekocht en aangetrokken, bajes zegt "Kleding kopen en aantrekken." |
+| 25 personagevak | **bevestigd**: vak staat direct onder de kop, plakt niet bij scrollen door de winkel (`126-h09-uitrusting-na.png`, `125-h08-pet-in-cel.png`) |
+| 12 icoon en tabnaam | "Schapenstraat" heel: **bevestigd**. Het plaatje van een gekocht stuk en ook van nog niet gekochte stukken in "Altijd te koop" (pet, mondkapje) is een algemeen icoon: **nog niet goed** (klein) |
+| 13 Doelen | **bevestigd**: 1.537 px, grote kop "DOELEN", drie dagdoelen met "Ophalen € 200", banner "OPGEHAALD: € 200 OP JE BANK" (`127-h10-doelen.png`, `128-h11-doelen-ophalen.png`). Nieuw klein punt: de doeltekst staat in een smalle kolom van 4 tot 6 regels ("Haal 2 / keer / Perfect / bij een / klus, ...") omdat de knop te veel breedte neemt |
+| 17 Bank | **bevestigd**: "Sparen" en "Terug naar betaal", en "Je € 641 contant zet je niet zomaar op de bank: dat gaat via witwassen." met knop Witwassen (`131-h15-bank.png`) |
+| 10 kop bajes | **bevestigd**: "Hoe lang nog en wat je intussen kunt doen." heel op twee regels (`123-h06-bajes.png`) |
+| 15 tabbalk | **bevestigd**: als Straatschoffie 4 tabs, Geld pas bij Loopjongen |
+
+Nieuw:
+
+### 28. Na ±35 klussen staat gezocht op 5 van 5 en mislukt bijna alles (storend)
+- Henk, Straatschoffie, alleen Snel: na ±35 klussen "Gezocht, 5 van 5: klopjacht". De kans op de kaarten zakte van ±55% naar
+  36 tot 46%; daarna 10 van 11 klussen "MISLUKT, 1 XP" op rij, en elke ±5 klussen een cel van 2 minuten. Nergens staat hoe je
+  de hitte omlaag krijgt (alleen borg en advocaat noemen "hitte zakt met 20"). Voor een nieuwe speler voelt dit als
+  "het spel is kapot". Verwacht: de HUD of Misdaden zegt bij 4 en 5 sterren één regel als "Je bent te heet: wacht even,
+  of koop je vrij" met de tijd tot de hitte zakt, of de hitte loopt bij Snel minder hard op. `121-h04-staat.png`, `129-h13.png`.
+
+Oordeel na hertest: alle blokkerende en de voorwaardelijke punten (27, 24) zijn bevestigd hersteld. **Akkoord voor livegang**,
+met 28 als eerste punt na livegang (vóór de eigenaar lang speelt); 13-kolom en de iconen zijn klein.
