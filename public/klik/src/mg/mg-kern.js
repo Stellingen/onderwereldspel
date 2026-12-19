@@ -699,19 +699,42 @@
       }
     }
     // je eigen personage van voren, uit dezelfde sprites als het spel (niets bijbouwen)
+    // Heeft het blad de rij `leven` (B1), dan ademt hij hier (Persoon.levenOp: beeld a, b erover met dekking t), ±10 keer per
+    // seconde twee drawImage; stil bij minder beweging en zodra het canvas uit de pagina is. Anders staat hij stil (staan:0).
     function tekenWie(c) {
       try {
         if (!sprites || !sprites.beelden) { c.hidden = true; return; }
-        const namen = Object.keys(sprites.beelden);
-        const naam = sprites.beelden['staan:0'] ? 'staan:0' : sprites.beelden['zij:0'] ? 'zij:0' : namen[0];
-        const b = sprites.beelden[naam];
+        const B = sprites.beelden, bm = sprites.bitmap;
+        const namen = Object.keys(B);
+        const naam = B['staan:0'] ? 'staan:0' : B['zij:0'] ? 'zij:0' : namen[0];
+        const b = B[naam];
         if (!b) { c.hidden = true; return; }
         const dpr = Math.min(2, w.devicePixelRatio || 1), cb = 96, ch = 132;
         c.width = Math.round(cb * dpr); c.height = Math.round(ch * dpr);
         const g = c.getContext('2d');
-        const s = Math.min((ch - 6) * dpr / b.h, cb * dpr / b.w);
-        const dw = b.w * s, dh = b.h * s;
-        g.drawImage(sprites.bitmap, b.x, b.y, b.w, b.h, (c.width - dw) / 2, c.height - dh - 2 * dpr, dw, dh);
+        const zet = (x, alfa) => {
+          const s = Math.min((ch - 6) * dpr / x.h, cb * dpr / x.w);
+          const dw = x.w * s, dh = x.h * s;
+          g.globalAlpha = alfa;
+          g.drawImage(bm, x.x, x.y, x.w, x.h, (c.width - dw) / 2, c.height - dh - 2 * dpr, dw, dh);
+          g.globalAlpha = 1;
+        };
+        zet(b, 1);
+        const P = w.OW && w.OW.Persoon;
+        if (!B['leven:0'] || !P || typeof P.levenOp !== 'function' || minderBeweging()) return;
+        const t0 = performance.now();
+        let gezien = false;
+        const stap = () => {
+          if (c.isConnected) gezien = true;
+          else if (gezien || performance.now() - t0 > 3000) return;
+          const l = P.levenOp(performance.now() - t0);
+          const a = B[l.a] || b, bb = B[l.b] || a;
+          g.clearRect(0, 0, c.width, c.height);
+          zet(a, 1);
+          if (l.t > 0 && bb !== a) zet(bb, l.t);
+          setTimeout(stap, 100);
+        };
+        setTimeout(stap, 100);
       } catch (e) { c.hidden = true; }
     }
     // gewonnen: een sprongetje en het getal veert op; verloren: het personage zakt even in (alleen transform en opacity)
