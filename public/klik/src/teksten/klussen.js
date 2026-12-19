@@ -66,7 +66,7 @@
     },
     // per soort: naam, kop boven de groep (wat er gebeurt als het misgaat) en één zin over het werk
     soorten: {
-      straat: { naam: 'Straat', mislukt: 'mislukt: weggestuurd of boete, later korte cel', zin: 'Kleine klussen op straat. Weinig buit, weinig risico.' },
+      straat: { naam: 'Straat', mislukt: 'mislukt: geen buit, later korte cel', zin: 'Kleine klussen op straat. Weinig buit, weinig risico.' },
       kraak: { naam: 'Kraak', mislukt: 'mislukt: cel', zin: 'Ergens binnenkomen waar je niet hoort, en weer weg voor iemand het merkt.' },
       geweld: { naam: 'Geweld', mislukt: 'mislukt: langere cel en gewond', zin: 'Veel buit, maar het kan pijn doen. Gaat het mis, dan raak je gewond.' },
       fraude: { naam: 'Fraude', mislukt: 'mislukt: aangifte en boete', zin: 'Geld verdienen met praten en papierwerk. Geen cel, wel aangifte als het misgaat.' },
@@ -74,23 +74,14 @@
       invloed: { naam: 'Invloed', mislukt: 'mislukt: steekpenning kwijt', zin: 'Mensen op de juiste plek iets laten doen. De steekpenning betaal je vooraf.' }
     },
 
-    // de kop boven een groep als alle klussen erin zonder cel zijn (de eerste rangen), of in je eerste tien klussen
-    groepGevolg: {
-      zacht: 'mislukt: hooguit weggestuurd',
-      weg: 'mislukt: weggestuurd',
-      wegOfBoete: 'mislukt: weggestuurd of een boete'
-    },
-
     // het gevolg als het misgaat, onder de naam in het klusblad
     gevolg: {
-      weggestuurd: b => `Gaat het mis, dan word je weggestuurd of krijg je een boete van ${b}.`,
       cel: m => `Gaat het mis, dan kun je worden opgepakt${m ? `: ${m} ${meer(m, 'minuut', 'minuten')} cel` : ''}.`,
       geweld: m => `Gaat het mis, dan raak je gewond en kun je worden opgepakt${m ? `: ${m} ${meer(m, 'minuut', 'minuten')} cel` : ''}.`,
       fraude: b => `Gaat het mis, dan volgt een aangifte en een boete van ${b}.`,
       smokkel: (b, m) => `Je legt ${b} in. Gaat het mis, dan ben je dat kwijt en kun je worden opgepakt${m ? `: ${m} ${meer(m, 'minuut', 'minuten')} cel` : ''}.`,
       beslag: b => `Word je opgepakt, dan neemt de politie ook ${b} van je contant.`,
       invloed: b => `Je betaalt ${b} steekpenning. Gaat het mis, dan ben je dat kwijt en kijkt de FIOD mee.`,
-      zachtWeg: 'Gaat het mis, dan word je weggestuurd.',
       zachtNiets: 'Gaat het mis, dan ben je alleen je energie kwijt.',
       zachtInleg: b => `Je legt ${b} in. Gaat het mis, dan ben je je energie en die inleg kwijt.`,
       zacht: n => `Nieuw op straat: je krijgt even wat speling. Je eerste ${n} klussen geen boete en geen cel.`
@@ -141,7 +132,7 @@
 
     // regels bij de uitslag (op de kaart hooguit één, in het klusblad niet meer)
     uitslag: {
-      koppen: { eerste: 'Je eerste buit!', schoon: 'Schone klus!', gelukt: 'Gelukt', mislukt: 'Mislukt', gepakt: 'Gepakt!', weggestuurd: 'Weggestuurd' },
+      koppen: { eerste: 'Je eerste buit!', schoon: 'Schone klus!', gelukt: 'Gelukt', mislukt: 'Mislukt', gepakt: 'Gepakt!' },
       buit: 'Buit',
       geenBuit: 'Geen buit',
       xp: n => `+${n} XP`,
@@ -152,14 +143,13 @@
       snel: 'Snel gedaan, zonder spel.',
       opgegeven: 'Je gaf het spel op. Het telt als slordig gespeeld.',
       weggelopen: 'Je ging weg midden in het spel. De klus is afgerond alsof je het spel opgaf: slordig gespeeld.',
-      zachtVoorbij: n => `Je eerste ${n} klussen had je extra kans. Vanaf nu telt je echte kans.`,
+      zachtVoorbij: n => `Je eerste ${n} klussen kon je niet worden opgepakt. Vanaf nu wel.`,
       familie: b => `${b} ging naar de kas van je familie.`,
       uitgerust: 'Uitgerust: 50% meer XP.',
       cel: m => `Je zit ${m} ${meer(m, 'minuut', 'minuten')} vast.`,
       beslag: b => `De politie nam ${b} van je contant in beslag.`,
       boete: b => `Je betaalde ${b} boete.`,
       aangifte: b => `Er is aangifte gedaan. Over 24 uur volgt een boete van ${b}.`,
-      weggestuurd: 'Je bent weggestuurd. Deze klus staat twee keer zo lang op wacht.',
       gezondheid: n => `Je raakte gewond: ${n} gezondheid.`,
       ziekenhuis: 'Je ligt in het ziekenhuis.',
       fiod: n => `De FIOD let op je: +${n}.`,

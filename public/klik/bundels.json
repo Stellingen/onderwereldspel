@@ -88,6 +88,7 @@
       "public/klik/src/css/40-schermen/kopbeeld.css"
     ],
     "paden": [
+      "/game/misdaden",
       "/game/straat/klussen",
       "/game/straat",
       "/game/bajes"

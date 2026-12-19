@@ -78,12 +78,6 @@
       achtergrondSub: 'Voordeel bij sommige klussen.',
       winkel: 'Kleding passen',
       winkelSub: 'Meer kans of meer buit.'
-    },
-
-    // één regel onderaan
-    stad: {
-      dicht: datum => `De Pixelstad opent op ${datum}.`,
-      open: 'Loop door de Pixelstad'
     }
   };
 });

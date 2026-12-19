@@ -81,6 +81,6 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 }
 /* ronde 3: de wasserette rechts van de tekst */
 @layer schermen{
-.geldbeeld--was .geldbeeld__doek{object-position:70% 100%}
-@media (width < 640px){.geldbeeld--was .geldbeeld__doek{object-position:84% 100%}}
+.geldbeeld--was .geldbeeld__doek{object-position:70% 78%}
+@media (width < 640px){.geldbeeld--was .geldbeeld__doek{object-position:84% 90%}}
 }

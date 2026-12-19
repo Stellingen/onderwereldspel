@@ -137,7 +137,7 @@
     return h`<a class="logo" href="/game" data-nav><svg class="logo__teken" aria-hidden="true" focusable="false"><use href="#logo-teken"/></svg><svg class="logo__woord" role="img" aria-label="Onderwereld"><use href="#logo-woord-klein"/></svg></a>
       ${PLEKKEN.map(p => h`<div class="zijbalk__groep" data-groep="${p.id}"${p.vanaf ? OW.ruw(' hidden') : ''}>
         <a class="zijbalk__hoofd" href="${p.wortel}" data-nav data-plek="${p.id}"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-${p.ico}"/></svg><span class="zijbalk__naam">${p.naam}</span><span class="tijdstip" hidden></span><span class="stip" hidden></span><span class="vh"></span></a>
-        ${p.sub.length ? h`<ul class="zijbalk__sub" role="list">${p.sub.map(s => h`<li data-sub="${s[0]}" hidden><a href="${s[2]}" data-nav>${s[1]}</a></li>`)}</ul>` : ''}
+        ${p.sub.length && !p.hub ? h`<ul class="zijbalk__sub" role="list">${p.sub.map(s => h`<li data-sub="${s[0]}" hidden><a href="${s[2]}" data-nav>${s[1]}</a></li>`)}</ul>` : ''}
       </div>`)}
       <section class="zijbalk__klaar" aria-labelledby="zk-t" hidden><h2 id="zk-t">Klaar voor je</h2><div data-s="klaar"></div></section>
       <div class="zijbalk__voet">
@@ -320,7 +320,7 @@
       for (const a of schil.querySelectorAll(`a[data-plek="${q.id}"]`)) {
         zetAttr(a, 'href', href);
         if (a.classList.contains('tabbalk__knop')) { zetAttr(a, 'aria-current', actief ? 'page' : null); if (a.hidden === open) a.hidden = !open; }
-        else zetAttr(a, 'aria-current', actief && (pad === q.wortel && (!q.sub.length || q.hub) || q.id === 'start' || pad === BAJES.pad) ? 'page' : null);
+        else zetAttr(a, 'aria-current', actief && (q.hub || pad === q.wortel && !q.sub.length || q.id === 'start' || pad === BAJES.pad) ? 'page' : null);
       }
       const groep = schil.querySelector(`[data-groep="${q.id}"]`);
       if (groep) {
@@ -906,12 +906,11 @@
     const R = rangen();
     const ruw = R && R.RANGEN[r.rang] && R.RANGEN[r.rang].nieuw;
     const nieuw = OW.rangNieuw ? OW.rangNieuw(ruw) : ruw;      // zonder wat nog dicht is (paginas/start.js)
-    // een trap ouder (vijf trappen over de rangen; besluit eigenaar 18 december): één rustige regel erbij
+    // een trap ouder (vijf trappen over de rangen; besluit eigenaar 18 december): één rustige regel in het postvak
     const L = OW.leeftijd, ouder = L && vorige != null && L.trapVan(r.rang) > L.trapVan(vorige) ? L.zin(L.trapVan(r.rang)) : '';
-    const tekst = [nieuw ? `Nieuw voor jou: ${nieuw}.` : '', ouder].filter(Boolean).join(' ');
     OW.meld({ soort: 'winst', titel: `Nieuwe rang: ${r.naam}`, tekst: nieuw ? `Nieuw voor jou: ${nieuw}` : ouder, ico: 'ster' });
-    if ((w.MG && w.MG.bezig) || OW.venster.open) return;
-    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst, knop: 'Verder', ouder: ouder ? { van: vorige, naar: r.rang } : null });
+    // het moment zelf (ui/rang-op.js) wacht op de uitslag en op het einde van een minigame of casinospel: niets gaat verloren
+    if (OW.rangOp) OW.rangOp(r.rang, vorige);
   }
 
   const schilApi = OW.schil = { PLEKKEN, plekVan, tekenPersoon, stats, kijkers, energieNu, bouw };

@@ -250,8 +250,8 @@
   function belastingHtml(t, m) {
     const b = m.belasting;
     if (!b || !(b.bedrag > 0)) return '';
-    return h`<p class="tipvak saldo__belasting">${ico('let-op')}<span class="tipvak__tekst"><b>${t.belastingKop(euro(b.bedrag, 'kosten'), wanneer(b.moment))}</b>
-      ${t.belastingZin(OW.geld.tekst(b.vermogen, { soort: 'bezit', ruimte: 'krap' }), OW.geld.tekst(b.vrijstelling, { soort: 'bezit', ruimte: 'krap' }))}
+    // één regel; hoe het berekend wordt staat op Bezit
+    return h`<p class="tipvak saldo__belasting">${ico('let-op')}<span class="tipvak__tekst">${t.belastingKop(euro(b.bedrag, 'kosten'), wanneer(b.moment))}
       <a class="link" href="/game/geld/bezit" data-nav>${t.belastingLink}</a></span></p>`;
   }
 
@@ -259,8 +259,8 @@
   function topHtml(t, m) {
     const tl = telling(m), r = rang();
     const spaarDicht = r < m.spaar.vanafRang;
-    const delen = [['betaal', tl.betaal], ['spaar', tl.spaar], ['deposito', tl.deposito]];
-    if (r >= R_BEURS || tl.belegd) delen.push(['belegd', tl.belegd]);
+    // de betaalrekening altijd, de rest alleen als er iets op staat
+    const delen = [['betaal', tl.betaal], ['spaar', tl.spaar], ['deposito', tl.deposito], ['belegd', tl.belegd]].filter(([id, c]) => id === 'betaal' || c > 0);
     // op slot (rang): echt uit. Kan nu niet (geen geld): grijs, en een tik zegt waarom (actie.js slaat aria-disabled over)
     const knop = (actie, icoon, tekst, o) => h`<button type="button" class="bank-knop${o.hoofd ? ' bank-knop--hoofd' : ''}${o.reden && !o.slot ? ' is-uit' : ''}" data-actie="${actie}"${o.slot ? OW.ruw(' aria-disabled="true"') : ''}${o.reden ? OW.ruw(` data-reden="${OW.esc(o.reden)}"`) : ''}>
       <span class="bank-knop__rond">${ico(o.slot ? 'slot' : icoon)}</span><span class="bank-knop__tekst">${tekst}</span></button>`;

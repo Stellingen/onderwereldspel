@@ -221,14 +221,13 @@
   function gevolg(k, i) {
     const g = TX().gevolg;
     let z;
-    if (zacht(i)) z = k.weggestuurd ? g.zachtWeg : k.inleg ? g.zachtInleg(geld(k.inleg)) : g.zachtNiets;
-    else if (k.weggestuurd) z = g.weggestuurd(geld(k.boete));
+    if (zacht(i)) z = k.inleg ? g.zachtInleg(geld(k.inleg)) : g.zachtNiets;
     else if (k.soort === 'fraude') z = g.fraude(geld(k.boete));
     else if (k.soort === 'invloed') z = g.invloed(geld(k.steekpenning));
     else if (k.soort === 'smokkel') z = g.smokkel(geld(k.inleg), celMin(k));
     else if (k.soort === 'geweld') z = g.geweld(celMin(k));
     else z = g.cel(celMin(k));
-    if (!zacht(i) && (k.pak || k.cel) && !k.weggestuurd) { const b = beslagVooraf(k); if (b > 0) z += ' ' + g.beslag(geld(b)); }
+    if (!zacht(i) && (k.pak || k.cel)) { const b = beslagVooraf(k); if (b > 0) z += ' ' + g.beslag(geld(b)); }
     return z;
   }
   function zacht(i) { return i.klusNr != null && R().kans.zacht(i.klusNr).geenStraf; }
@@ -274,7 +273,7 @@
 
   function bannerHtml(b) {
     if (!b) return '';
-    return h`<p class="kk__uitslag kk__uitslag--${b.soort}" data-k="u-${b.ticket || ''}">${ico(b.soort === 'goed' ? 'zak' : b.soort === 'gepakt' ? 'boeien' : 'kruis', 'ico ico--s')}<span><b>${b.tekst}</b>${b.regel ? h`<small>${b.regel}</small>` : ''}</span></p>`;
+    return h`<p class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm || b.soort}" data-k="u-${b.ticket || ''}">${ico(b.soort === 'goed' ? 'zak' : b.soort === 'gepakt' ? 'boeien' : 'kruis', 'ico ico--s')}<span><b>${b.tekst}</b>${b.regel ? h`<small>${b.regel}</small>` : ''}</span></p>`;
   }
 
   // de knoppen onderaan de kaart: Speel en Snel, of een (aftellende) knop die zegt waarom het nu niet kan. Die knop is niet
@@ -423,9 +422,11 @@
         keuze.a = null;
         lokaal.open = null;
         if (k) {
-          kaart(k.id).banner = { soort: x.ontsnapt ? 'goed' : 'gepakt', ticket: x.ticket || ticket, bajes: !x.ontsnapt,
+          const b = kaart(k.id).banner = { soort: x.ontsnapt ? 'goed' : 'gepakt', ticket: x.ticket || ticket, bajes: !x.ontsnapt,
             tekst: x.ontsnapt ? tk.ontkomen : x.meegegaan ? tk.meegegaan(m) : tk.tochGepakt(m), regel: regels[0] || '' };
           geraakt(k.id);
+          // staat de kaart niet op de pagina (je ging weg tijdens de vlucht), dan een losse banner onder de HUD
+          if (OW.uitslagLos) OW.uitslagLos({ soort: b.soort, tekst: b.tekst, regel: b.regel, klus: k.id });
         }
         if (k) OW.meld({ soort: x.ontsnapt ? 'winst' : 'verlies', titel: kaart(k.id).banner.tekst, groep: 'klus' });
         geluid(x.ontsnapt ? 'geld-erbij' : 'fout');
@@ -519,7 +520,7 @@
       tekst = tk.gelukt(kop, geld(u.buit), u.xp);
     } else {
       soort = 'mis';
-      tekst = tk.mislukt(u.weggestuurd ? kk.weggestuurd : kk.mislukt, u.xp);
+      tekst = tk.mislukt(kk.mislukt, u.xp);
     }
     // één regel: eerst wat je kwijt bent, dan waarom het zo liep
     // de zin van het raamwerk zegt dat de klus mislukte: alleen als de server dat ook zegt
@@ -536,9 +537,11 @@
     else if (u.telt === 'opgegeven') regels.push(tu.opgegeven);
     else if (u.telt === 'weggelopen') regels.push(tu.weggelopen);
     if (a.afgerond) regels.push(tu.vorige);
-    if (u.klusNr === R().kans.G.BEGIN_KANS_TOT) regels.push(tu.zachtVoorbij(R().kans.G.BEGIN_KANS_TOT));
+    if (u.klusNr === R().kans.G.BEGIN_ZACHT_TOT) regels.push(tu.zachtVoorbij(R().kans.G.BEGIN_ZACHT_TOT));
     if (u.familie && u.familie.afdracht) regels.push(tu.familie(geld(u.familie.afdracht)));
-    return { soort, tekst, regel: regels[0] || '', ticket: u.ticket, bajes: !!u.opgepakt && !u.vlucht, buit: u.gelukt ? u.buit : 0 };
+    // vorm van het feest (E5): perfect als hij schoon gespeeld is, anders de soort
+    const vorm = soort === 'goed' && !u.overslaan && u.s >= 0.9 ? 'perfect' : soort;
+    return { soort, vorm, tekst, regel: regels[0] || '', ticket: u.ticket, bajes: !!u.opgepakt && !u.vlucht, buit: u.gelukt ? u.buit : 0 };
   }
 
   function verwerk(k, a) {
@@ -553,7 +556,9 @@
     // de HUD: geld, energie en XP zette kern/api.js al met OW.tegoed.neem uit dit antwoord (het optellen maakt E5)
     // de banner is de uitslag; de schil leest hem alleen voor (groep klus: geen melding, niet in het postvak)
     OW.meld({ soort: u.gelukt ? 'winst' : 'verlies', titel: kk.banner.tekst, tekst: kk.banner.regel || undefined, groep: 'klus' });
-    geluid(u.opgepakt ? 'fout' : u.gelukt ? 'geld-erbij' : 'klus.mislukt', u.gelukt ? { groot: u.buit >= 5 * k.gem || u.klusNr === 1 } : undefined);
+    geluid(u.opgepakt ? 'fout' : u.gelukt ? 'geld-erbij' : 'klus.mislukt', u.gelukt ? (u.klusNr === 1 ? { groot: true } : { bedrag: u.buit, gewoon: k.gem }) : undefined);
+    // de kaart staat niet op deze pagina (je ging weg terwijl de klus liep): de uitslag als losse banner onder de HUD
+    if (OW.uitslagLos) OW.uitslagLos({ soort: kk.banner.vorm, tekst: kk.banner.tekst, regel: kk.banner.regel, klus: k.id });
     // mislukt met een keuze: alleen dan een blad
     if (u.vlucht) { keuze.a = { klus: k.id, ticket: u.ticket, vlucht: u.vlucht, vluchtSpel: null }; toonKeuze(); }
     // na je eerste klus weet je hoe het werkt

@@ -36,12 +36,11 @@
   --geld:#8EE3A8; /* wit geld, winst, erbij, gelukt */
   --zwart:#A890FF; /* zwart geld, kluis, witwassen */
   --energie:#62C8E0; /* energie (cyaan, los van zwart geld bij elke vorm van kleurenblindheid) */
-  --gezond:var(--geld); /* alleen bij de gezondheidsmeter, altijd met hart */
   --gezocht:#F7716A; /* gevaar: hitte, verlies, fout, bajes */
   --let-op:#F2A452; /* waarschuwing (zelden), altijd met icoon; zelfde tint als hitte 2 */
 
   /* hitte: het aantal bolletjes is de informatie, de kleur loopt mee */
-  --hitte-1:#E6CB6E; --hitte-2:#F2A452; --hitte-3:#F58350; --hitte-4:#F7716A; --hitte-5:#FF5577; --sirene:#6E9BFF;
+  --hitte-1:#E6CB6E; --hitte-2:#F2A452; --hitte-3:#F58350; --hitte-4:#F7716A; --hitte-5:#FF5577;
 
   /* lidmaatschap: tin, zilver, goud op fluweel. Goud is nooit een gevulde knop */
   --gratis:#A3AEB4;
@@ -51,7 +50,7 @@
 
   /* kleur per tab (19 december): tab, kop en randen, op de pagina als var(--deel). Nooit bedragen of status */
   --deel-start:#C3CED2; --deel-misdaden:#F28C3C; --deel-casino:#F2556B; --deel-geld:#5DCF8B; --deel-jij:#E8BE5A;
-  --deel-stad:#9FE2D9; --deel-straat:var(--deel-misdaden);
+  --deel-stad:#9FE2D9;
   --sfeer-max:120px; /* hoogste sfeerbeeld */
 
   /* zeldzaamheid, altijd met het woord en een vormteken */
@@ -115,10 +114,10 @@
   --bg:#E9EEEC; --bg-diep:#DCE3E0; --vlak:#FFFFFF; --vlak-2:#F3F6F4; --vlak-3:#E4EBE8;
   --lijn:#D3DCD8; --lijn-sterk:#B7C4BF; --lijn-invoer:#687880; --sluier:rgb(19 33 42 / .45);
   --tekst:#13212A; --tekst-2:#43555E; --tekst-3:#56666E;
-  --messing:#E2AA33; --messing-licht:#F0C665; --messing-diep:#8A5F10; --op-messing:#1D1505; --messing-tekst:#835A0C; --messing-lijn:#9C6A0C;
+  --messing:#E2AA33; --messing-licht:#F0C665; --messing-diep:#8A5F10; --messing-tekst:#835A0C; --messing-lijn:#9C6A0C;
   --focus-kleur:#13212A;
   --geld:#00633F; --zwart:#6A4FC0; --energie:#0A4468; --gezocht:#AC1D03; --let-op:#9A4F0A;
-  --hitte-1:#8A6A00; --hitte-2:#9A4F0A; --hitte-3:#A9431C; --hitte-4:#AC1D03; --hitte-5:#B8234A; --sirene:#2F5BD3;
+  --hitte-1:#8A6A00; --hitte-2:#9A4F0A; --hitte-3:#A9431C; --hitte-4:#AC1D03; --hitte-5:#B8234A;
   --gratis:#606A70; --vip:#4E6878; --vip-vlak:#EEF3F6; --hr:#765A10; --hr-vlak:#F6EEDC; --hr-vlak-2:#EFE2C4;
   --deel-start:#4A5B63; --deel-misdaden:#C0580C; --deel-casino:#C02848; --deel-geld:#0B6A3D; --deel-jij:#6E5400; --deel-stad:#447D7C;
   --zeld-gewoon:#5E6F77; --zeld-ongewoon:#00633F; --zeld-zeldzaam:#17699F; --zeld-episch:#7A45C9; --zeld-legendarisch:#8F5C00;

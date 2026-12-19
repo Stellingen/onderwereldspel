@@ -4,7 +4,7 @@
    Het klusblad achter de i en de keuze na een mislukte klus zijn bladen (OW.venster, 20-schil/blad.css).
    Alleen transform en opacity bewegen. */
 @layer schermen{
-.misdaden{--mis-kleur:var(--plek-kleur,var(--deel-straat));display:flex;flex-direction:column;gap:var(--s-3)}
+.misdaden{--mis-kleur:var(--plek-kleur,var(--deel-misdaden));display:flex;flex-direction:column;gap:var(--s-3)}
 .misdaden [data-vak]:empty{display:none}
 .misdaden .plekkop{margin-block-end:0}
 .misdaden__status{align-items:center;margin:0}
@@ -21,7 +21,7 @@
 
 /* ---------- de kaart ---------- */
 .kk-plek{min-inline-size:0}
-.kk{--kk-kleur:var(--plek-kleur,var(--deel-straat));position:relative;display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-3) var(--s-4) var(--s-4);
+.kk{--kk-kleur:var(--plek-kleur,var(--deel-misdaden));position:relative;display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-3) var(--s-4) var(--s-4);
   border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn);border-inline-start:4px solid var(--kk-kleur);
   box-shadow:var(--rand-licht),var(--schaduw-1,none);isolation:isolate}
 .kk__kop{display:flex;align-items:center;gap:var(--s-3);min-inline-size:0}
@@ -48,24 +48,14 @@
 .kk__knop[aria-busy="true"]{cursor:progress}
 .kk--wacht .kk__feit b{opacity:.75}
 
-/* de uitslag als banner op de kaart: gelukt licht kort op, mislukt schudt even, gepakt blijft rood */
+/* de uitslag als banner op de kaart; kleur en beweging komen van de feestvorm (30-componenten/feest.css, E5) */
 .kk__uitslag{display:flex;align-items:flex-start;gap:var(--s-2);margin:0;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);
-  font-size:var(--t-m);line-height:var(--l-s);background:var(--vlak-2);border:1px solid var(--lijn)}
-.kk__uitslag b{display:block;font-weight:var(--g-kop)}
-.kk__uitslag small{display:block;margin-block-start:2px;font-size:var(--t-s);color:var(--tekst-2)}
+  font-size:var(--t-m);line-height:var(--l-s)}
+.kk__uitslag b{display:block}
+.kk__uitslag small{display:block;margin-block-start:2px;font-size:var(--t-s)}
 .kk__uitslag .ico{flex:none;margin-block-start:2px}
-.kk__uitslag--goed{background:var(--tint-geld);border-color:color-mix(in oklab,var(--geld) 45%,transparent);animation:kk-in 420ms var(--e-veer)}
-.kk__uitslag--goed b,.kk__uitslag--goed .ico{color:var(--geld)}
-.kk__uitslag--mis{animation:kk-schud 280ms linear}
-.kk__uitslag--mis .ico{color:var(--tekst-2)}
-.kk__uitslag--gepakt{background:var(--tint-gezocht);border-color:color-mix(in oklab,var(--gezocht) 55%,transparent);animation:kk-schud 280ms linear}
-.kk__uitslag--gepakt b,.kk__uitslag--gepakt .ico{color:var(--gezocht)}
 .kk--goed{border-inline-start-color:var(--geld)}
 .kk--gepakt{border-inline-start-color:var(--gezocht)}
-@keyframes kk-in{from{transform:scale(.92);opacity:0}}
-@keyframes kk-schud{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-@media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .kk__uitslag{animation:none}}
-:root[data-beweging="weinig"] .kk__uitslag{animation:none}
 
 /* ---------- dichte tegels, oudere klussen, blokken ---------- */
 .kk-sloten{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}

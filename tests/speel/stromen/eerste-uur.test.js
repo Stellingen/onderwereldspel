@@ -311,10 +311,12 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
     await ga('/game');
     await slaap(400);
     await beeld('12-energie-op-start');
-    const intussen = await page.locator('.intussen a').count();
-    meld(`energie op, Start: ${(await page.locator('.nu-doen').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`);
+    // Klus nu zegt wanneer het weer kan (knop Bijkomen), Klaar voor je wat je intussen kunt doen (hooguit drie regels)
+    await page.waitForSelector('.start-nu .klusnu--niet', { timeout: 10000 });
+    const intussen = await page.locator('.start-klaar .klaar a').count();
+    meld(`energie op, Start: ${(await page.locator('.start-nu').innerText()).replace(/\s+/g, ' ').slice(0, 200)} | ${(await page.locator('.start-klaar').innerText()).replace(/\s+/g, ' ').slice(0, 200)}`);
     assert.ok(intussen >= 2, 'bij energie op zegt Start wat je intussen kunt doen');
-    await page.locator('.intussen a[href="/game/jij/trainen"]').first().click();
+    await page.locator('.start-klaar a[href="/game/jij/trainen"]').first().click();
     await page.waitForFunction(() => location.pathname === '/game/jij/trainen');
     const koffie = page.locator('[data-actie="trainen-kikker"][data-arg="koffie"]').first();
     await koffie.waitFor({ timeout: 10000 }).catch(() => {});
@@ -328,7 +330,9 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
       await beeld('13-eerste-aankoop');
       meld(`eerste aankoop: koffie, energie ${e0} → ${(await stand()).energie}`);
     } else noteer('bij energie op kan de speler geen koffie kopen');
-    await ga('/game');
+    // de dagdoelen staan achter de chip Doelen op Start (vanaf klus 6), op Jij › Doelen
+    await ga('/game/jij/doelen');
+    await slaap(400);
     const ophalen = page.locator('[data-actie="doel-ophalen"]').first();
     if (await ophalen.count()) {
       const z0 = (await stand()).zwart, b0 = (await stand()).bank;

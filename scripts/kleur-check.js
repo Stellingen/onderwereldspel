@@ -108,8 +108,8 @@ const PAREN = [
   ['let-op', 'vlak', T],
   ['hitte-1', 'bg-diep', G], ['hitte-2', 'bg-diep', G], ['hitte-3', 'bg-diep', G], ['hitte-4', 'bg-diep', G], ['hitte-5', 'bg-diep', G],
   ['gratis', 'vlak', T], ['vip', 'vlak', T], ['vip', 'vip-vlak', T], ['hr', 'hr-vlak', T], ['hr', 'hr-vlak-2', T],
-  ['deel-straat', 'bg-diep', G], ['deel-geld', 'bg-diep', G], ['deel-casino', 'bg-diep', G], ['deel-jij', 'bg-diep', G], ['deel-stad', 'bg-diep', G],
-  ['deel-straat', 'bg', G], ['deel-geld', 'bg', G], ['deel-casino', 'bg', G], ['deel-jij', 'bg', G], ['deel-stad', 'bg', G],
+  ['deel-misdaden', 'bg-diep', G], ['deel-geld', 'bg-diep', G], ['deel-casino', 'bg-diep', G], ['deel-jij', 'bg-diep', G], ['deel-stad', 'bg-diep', G],
+  ['deel-misdaden', 'bg', G], ['deel-geld', 'bg', G], ['deel-casino', 'bg', G], ['deel-jij', 'bg', G], ['deel-stad', 'bg', G],
   ['zeld-gewoon', 'vlak', T], ['zeld-ongewoon', 'vlak', T], ['zeld-zeldzaam', 'vlak', T], ['zeld-episch', 'vlak', T], ['zeld-legendarisch', 'vlak', T],
   ['lijn-invoer', 'bg-diep', G], ['lijn-invoer', 'bg', G], ['lijn-invoer', 'vlak', G], ['lijn-invoer', 'vlak-2', G],
   ['focus-kleur', 'bg', G], ['focus-kleur', 'bg-diep', G], ['focus-kleur', 'vlak', G], ['focus-kleur', 'vlak-2', G],
@@ -117,7 +117,7 @@ const PAREN = [
 // staan naast elkaar en moeten bij elke vorm van zien uit elkaar te houden zijn
 const SETS = [
   { titel: 'HUD', namen: ['geld', 'zwart', 'energie', 'gezocht', 'messing'], min: 7 },
-  { titel: 'plekken', namen: ['deel-straat', 'deel-geld', 'deel-casino', 'deel-jij', 'deel-stad'], min: 5 },
+  { titel: 'plekken', namen: ['deel-misdaden', 'deel-geld', 'deel-casino', 'deel-jij', 'deel-stad'], min: 5 },
 ];
 
 // Geeft {regels, fouten}; regels zijn de uitvoer per thema, fouten het aantal paren of sets dat niet slaagt.

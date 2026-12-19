@@ -38,7 +38,6 @@
     delenLabel: 'Wat je ziet',
     deel: Object.freeze({ rekeningen: 'Rekeningen', inuit: 'In en uit' }),
     belastingKop: function (b, klok) { return klok.charAt(0).toUpperCase() + klok.slice(1) + ' gaat er ' + b + ' vermogensbelasting van je bank.'; },
-    belastingZin: function (verm, vrij) { return 'Je vermogen is ' + verm + ', vrij is ' + vrij + '. Dit gaat elke nacht zo door zolang je erboven zit.'; },
     belastingLink: 'Wat telt mee',
     bezig: 'Wordt verwerkt',
 

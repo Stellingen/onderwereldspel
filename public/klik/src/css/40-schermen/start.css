@@ -1,6 +1,6 @@
 /* Start als statusscherm (eenvoudronde 19 december, oud-tegen-nieuw.md "Het eerste scherm"): een kleine groet, het rangblok
    (buste, rang in grote letters, balk, wat de volgende rang geeft, chip Doelen), vermogen voor gevorderden, Klus nu,
-   Klaar voor je en één regel over de Pixelstad. Kaarten, rijen, knoppen en chips komen uit 30-componenten.
+   Klaar voor je. Kaarten, rijen, knoppen en chips komen uit 30-componenten.
    De rang is messing (de kleur van rang en voortgang); de kleine koppen in --deel, de kleur van de plek (schil, E3).
    Telefoon één kolom, computer twee. */
 @layer schermen{
@@ -62,9 +62,6 @@
 .kans--mid{color:var(--messing-tekst)}
 .kans--laag{color:var(--gezocht)}
 
-/* ---------- Pixelstad: één regel ---------- */
-.start-stad{display:flex;align-items:center;gap:var(--s-2);margin:0;padding-inline:var(--s-1);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
-
 @media (width >= 1024px){
   .start{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"groet groet" "rang nu" "rang klaar" "geld klaar";grid-template-rows:auto auto auto 1fr;
     align-items:start;gap:var(--s-5) var(--s-6)}
@@ -75,7 +72,6 @@
   .start-vermogen{grid-area:geld}
   .start-nu{grid-area:nu}
   .start-klaar{grid-area:klaar}
-  .start-stad{display:none}            /* op de computer staat de stad al in de zijbalk */
 }
 /* de wijzer naar de doelstrook (ui/schil.js): één smalle rij, tekst en Begrepen naast elkaar, zodat hij zo weinig mogelijk
    bedekt. In de laag schermen omdat .wijzer zelf in componenten staat; verhuisd uit 20-schil/hud.css (die laag is schil). */

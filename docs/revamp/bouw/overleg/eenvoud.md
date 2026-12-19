@@ -252,3 +252,32 @@ Vaste getallen of oud gedrag in tekstbestanden van anderen (niet aangeraakt):
   test rood: "perfect-gratis, N = 1: 5 van 9128 vensters boven de grens (max 2,3)", precies de eerste vijf klussen.
 - tests/server/beginstand.test.js regel 40: het startgeld € 100 → € 250 heb ik daar aangepast (één regel, mijn getal).
 - server/routes/autos.js (carjacken) rekent nog met de oude lineaire kans (`S_PUNTEN` 30); bewust zo gelaten.
+
+## E7 geld
+- Bank: kop BANK (`.plekkop`), daaronder "Totaal bij de bank" groot met wat erin zit (betaal altijd, spaar, vast en belegd
+  alleen als er iets op staat) en vier ronde knoppen Storten, Opnemen, Vastzetten (vanaf zijn rang) en Beleggen (vanaf
+  Sjacheraar, naar de Beurs). Elke knop opent meteen het bedragblad; storten is 3 tikken (Storten, Alles, bevestig). Een
+  knop die nu niet kan (niets op de spaarrekening) is grijs en zegt bij een tik waarom; op slot door de rang is echt uit.
+  Daaronder een schakel Rekeningen | In en uit. Plaat, chips, "Wat levert € 10.000 op" (nu dicht onderaan) en de
+  looptijdtegels op de pagina zijn weg (looptijd kies je in het blad).
+- Stromen is het deel "In en uit" van de bank (paginas/geld-stromen.js geeft `OW.stromen.html()` en `.koppel(root, p)`). Het
+  adres /game/geld/stromen bestaat nog en opent dat deel op /game/geld/bank. Filters en het getal "Vermogen" zijn weg (dat
+  was een derde telling, met zaken en panden).
+- Eén telling (hertest punt 8): `OW.geld.telling(T)` in kern/geld.js (gedeeld, van niemand) geeft
+  `{ contant, kluis, zwart, betaal, spaar, deposito, belegd, wit, totaal }`. Wat ik daarvoor in bestanden van anderen
+  veranderde, telkens één of twee regels:
+  - E4, paginas/start.js `vermogen()`: nu `OW.geld.telling(w.T).totaal` (zelfde uitkomst, één bron).
+  - E3, ui/schil.js HUD: contant = `telling().contant`, "op de bank" = `telling().wit` (was alleen de betaalrekening;
+    nu hetzelfde getal als bovenaan de bank).
+  - paginas/geld-beurs.js: na kopen of verkopen ook `OW.bank.haal()`, zodat T.wit (belegd) meteen klopt voor HUD en Start.
+  De bron van het verschil uit de hertest: de bank telde belegd uit GET /api/markt/mijn en Start uit T.wit, en de HUD en
+  de chip bovenin alleen de betaalrekening. Nu leest alles T.wit van de server (opstart en elk antwoord van /api/bank).
+- E8: het speelsaldo in de lobby (bank en contant uit T) kan `OW.geld.telling(T).betaal + .contant` gebruiken; dan is het
+  ook één bron. Niet aangeraakt.
+- Beurs, Bezit, Witwassen: kop `.plekkop` met één regel, het sfeerbeeld een strook van hooguit `--sfeer-max` zonder tekst
+  erop (Witwassen houdt zijn twee getallen erin). Witwassen zonder lopende ronde: geen kaart Lopend, de routes staan
+  bovenaan. Bedragen in lijsten vanaf € 1 mln afgerond (`ruimte: 'krap'`, € 4,65 mln: de bestaande vorm met drie cijfers),
+  in bladen, vragen en knoppen precies.
+- Tests: pagina-geld.test.js (nieuw: eerste scherm, 3 tikken, de telling), pagina-geld-afwerk.test.js en
+  pagina-geld-bezit.test.js aangepast; alle drie groen. Ter info: in afwerk keek de test naar het startgeld van € 100 (E2
+  maakte het € 250) en naar #meldingen voor de verkoop van onderpand (nu ook het postvak, één melding tegelijk van E3).

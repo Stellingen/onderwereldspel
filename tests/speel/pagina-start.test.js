@@ -2,7 +2,7 @@
 // Start als statusscherm in de browser (eenvoudronde 19 december, oud-tegen-nieuw.md "Het eerste scherm").
 //  1. nieuwe speler: één h1 met de rang, de groet als kleine regel, de buste als bitmap, de balk zonder stappen, wat de
 //     volgende rang geeft, Klus nu als kaart met Speel en Snel voor een klus die nu kan; geen sfeerbeeld, geen blok
-//     Dagdoelen, geen Je geld, geen kaart Pixelstad; geen chip Doelen voor de eerste vijf klussen; op 390 × 844 in Nacht
+//     Dagdoelen, geen Je geld, geen Pixelstad (tegel in Jij); geen chip Doelen voor de eerste vijf klussen; op 390 × 844 in Nacht
 //     past alles zonder scrollen, met hooguit 12 getallen in beeld; geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag;
 //  2. met het toetsenbord: Tab naar Snel, Enter doet de klus hier op Start (XP erbij, zonder naar Misdaden te gaan);
 //  3. geld erbij: het rangblok en de kaart tekenen niet opnieuw;
@@ -95,7 +95,7 @@ test('Start: rangblok, Klus nu met Speel en Snel, niets meer; 390 en 1440 in Nac
           balk: !!p.querySelector('.rangblok__balk i'), stap: /stap/i.test(p.querySelector('.rangblok').textContent),
           weg: ['.straatbeeld', '.doelblok', '.vermogen', '.stad-kaart', '.start-loopt'].filter(s => p.querySelector(s)),
           doelen: p.querySelector('.rangblok__doelen').getClientRects().length, vermogen: p.querySelector('.start-vermogen').getClientRects().length,
-          stad: p.querySelector('.start-stad').textContent,
+          stad: !!p.querySelector('.start-stad'),
           svg: [...p.querySelectorAll('svg')].filter(s => !s.querySelector('use')).length,
           scroll: [document.documentElement.scrollWidth, innerWidth], hoogte: document.documentElement.scrollHeight,
           fouten: OW.fouten.length
@@ -111,13 +111,13 @@ test('Start: rangblok, Klus nu met Speel en Snel, niets meer; 390 en 1440 in Nac
       assert.equal(uit.balk, true);
       assert.equal(uit.stap, false, 'geen stappen in het rangblok');
       assert.deepEqual(uit.weg, [], 'sfeerbeeld, dagdoelen, je geld, loopt nog en de kaart Pixelstad zijn weg');
+      assert.equal(uit.stad, false, 'de Pixelstad staat als tegel in Jij, niet op Start');
       assert.equal(uit.doelen, 0, 'geen chip Doelen in de eerste vijf klussen');
       assert.equal(uit.vermogen, 0, 'geen vermogen voor een nieuwe speler');
       assert.equal(uit.svg, 0, 'geen levende SVG op Start, alleen iconen');
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
       if (breed === 390 && thema === 'nacht') {
         assert.ok(uit.hoogte <= 844, `past in één scherm: ${uit.hoogte}`);
-        assert.match(uit.stad, /^De Pixelstad opent op \d+ \w+\.$|^Loop door de Pixelstad$/);
         const g = await getallenInBeeld(page);
         assert.ok(g.length <= 12, `hooguit 12 getallen in beeld: ${g.length} ${JSON.stringify(g)}`);
       }

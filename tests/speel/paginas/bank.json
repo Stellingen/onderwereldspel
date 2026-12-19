@@ -2,16 +2,16 @@
   "id": "geld-bank",
   "pakket": "M2-14",
   "titel": "Bank",
-  "paden": ["/game/geld/bank", "/game/geld"],
+  "paden": [
+    "/game/geld/bank", "/game/geld", "/game/geld/stromen"
+  ],
   "bestanden": [
-    "public/klik/src/paginas/geld-bank.js",
-    "public/klik/src/ui/bedragblad.js",
-    "public/klik/src/ui/grafiek.js",
-    "public/klik/src/css/40-schermen/geld.css",
-    "public/klik/src/teksten/bank.js"
+    "public/klik/src/paginas/geld-bank.js", "public/klik/src/ui/bedragblad.js", "public/klik/src/ui/grafiek.js", "public/klik/src/css/40-schermen/geld.css", "public/klik/src/teksten/bank.js", "public/klik/src/paginas/geld-stromen.js", "public/klik/src/teksten/stromen.js", "public/klik/src/kern/geld.js"
   ],
   "test": "tests/speel/pagina-geld.test.js",
-  "verzoeken": ["GET /api/bank", "GET /api/markt/mijn", "POST /api/bank/stort", "POST /api/bank/haal", "POST /api/bank/kluis", "POST /api/bank/kluis/koop", "POST /api/bank/deposito", "POST /api/bank/deposito/stop", "POST /api/bank/lening", "POST /api/bank/aflos"],
+  "verzoeken": [
+    "GET /api/bank", "POST /api/bank/stort", "POST /api/bank/haal", "POST /api/bank/kluis", "POST /api/bank/kluis/koop", "POST /api/bank/deposito", "POST /api/bank/deposito/stop", "POST /api/bank/lening", "POST /api/bank/aflos", "GET /api/bezit", "GET /api/witwas", "GET /api/grootboek"
+  ],
   "h1": 1,
   "hoofdknop": 1
 }

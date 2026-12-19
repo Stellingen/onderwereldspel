@@ -33,6 +33,11 @@ async function speler(rang) {
   return { id, staat };
 }
 
+// xp erbij in de database, van het begin van rang `van` naar het begin van rang `naar`
+async function naarRang(id, van, naar) {
+  await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/leeftijd', nu: Date.now() }, async o => { await o.boek('xp', RANGEN.RANGEN[naar].xp - RANGEN.RANGEN[van].xp, 'start'); });
+}
+
 async function open(staat, { breed = 390, pad = '/game' } = {}) {
   const context = await browser.newContext({ storageState: staat, viewport: { width: breed, height: breed < 1024 ? 844 : 900 }, colorScheme: 'dark' });
   const page = await context.newPage();
@@ -90,12 +95,14 @@ test('rang 0, 8 en 19: drie leeftijdstrappen op Start en in de bovenbalk', async
 });
 
 test('promotie naar een nieuwe trap: bovenbalk en Start tekenen hem ouder, "Nieuwe rang" zegt één rustige regel', async () => {
-  const { staat } = await speler(7);
+  const { staat, id } = await speler(7);
   const { context, page, fouten } = await open(staat);
   try {
     await kiesMan(page);
     await page.waitForFunction(() => /\|t1\|/.test(document.querySelector('.hud__pop').__persoon || '') && /\|t1\|/.test((document.querySelector('.rangblok__buste') || {}).__persoon || ''), null, { timeout: 15000 });
-    // de server geeft het tegoed van na de promotie (zoals na een klus)
+    // de server geeft het tegoed van na de promotie (zoals na een klus); hij staat ook in de database, want het moment
+    // (ui/rang-op.js) wacht 1,1 s en intussen haalt de pagina het tegoed opnieuw op
+    await naarRang(id, 7, 8);
     await page.evaluate(xp => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { xp, rang: 8 }) }), RANGEN.RANGEN[8].xp);
     await page.waitForFunction(() => /\|t2\|/.test(document.querySelector('.hud__pop').__persoon || '') && /\|t2\|/.test(document.querySelector('.rangblok__buste').__persoon || ''), null, { timeout: 15000 });
     await page.waitForSelector('dialog[open] .moment__tekst', { timeout: 10000 });
@@ -105,6 +112,7 @@ test('promotie naar een nieuwe trap: bovenbalk en Start tekenen hem ouder, "Nieu
     assert.match(await page.evaluate(() => document.querySelector('.hud__pop').__persoon), /\|t2\|/);
     // binnen dezelfde trap geen regel
     await page.keyboard.press('Escape');
+    await naarRang(id, 8, 9);
     await page.evaluate(xp => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { xp, rang: 9 }) }), RANGEN.RANGEN[9].xp);
     await page.waitForSelector('dialog[open] .moment__tekst', { timeout: 10000 }).catch(() => null);
     const t9 = await page.evaluate(() => { const el = document.querySelector('dialog[open] .moment__tekst'); return el ? el.textContent : ''; });
@@ -115,11 +123,12 @@ test('promotie naar een nieuwe trap: bovenbalk en Start tekenen hem ouder, "Nieu
 
 // B4 (19 december): in "Nieuwe rang" gaat het oude gezicht rustig over in het nieuwe, daarna de hele man
 test('promotie naar een nieuwe trap: in het venster eerst het oude gezicht, dan rustig het nieuwe, dan de hele man', async () => {
-  const { staat } = await speler(7);
+  const { staat, id } = await speler(7);
   const { context, page, fouten } = await open(staat);
   try {
     await kiesMan(page);
     await page.waitForFunction(() => /\|t1\|/.test(document.querySelector('.hud__pop').__persoon || ''), null, { timeout: 15000 });
+    await naarRang(id, 7, 8);
     await page.evaluate(xp => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { xp, rang: 8 }) }), RANGEN.RANGEN[8].xp);
     await page.waitForSelector('dialog[open] .moment__persoon[data-trap]', { timeout: 10000 });
     // B4: in het venster een rustige overgang van het oude naar het nieuwe gezicht: eerst trap 1 (dichtbij), daarna trap 2

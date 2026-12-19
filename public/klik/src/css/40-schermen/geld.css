@@ -8,6 +8,7 @@
 .bankbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:88px;max-block-size:var(--sfeer-max);border:1px solid var(--lijn);
   box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
 .bankbeeld__doek{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:82% 30%;z-index:var(--stapel-onder)}
+@media (width >= 640px){.bankbeeld{min-block-size:var(--sfeer-max)}}
 .bankbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
   background:linear-gradient(90deg,rgb(8 14 20 / .85) 0%,rgb(8 14 20 / .4) 45%,rgb(8 14 20 / 0) 70%)}
 .bankbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-3) var(--s-4);color:#F3F1EA}

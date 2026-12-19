@@ -6,8 +6,8 @@
  *      wat die rang je geeft (nieuwe klussen, hoogste buit, wat opengaat, uit gedeeld/regels/) en de chip "Doelen 1/3";
  *      vanaf Sjacheraar daaronder je totale vermogen groot;
  *   3. Klus nu: de beste klus die nu kan, of waarom er nu niets kan en wanneer wel;
- *   4. Klaar voor je: hooguit drie regels die nu iets opleveren, elk één tik naar de plek (staat er niets, dan geen blok);
- *   5. één regel over de Pixelstad zolang hij dicht is.
+ *   4. Klaar voor je: hooguit drie regels die nu iets opleveren, elk één tik naar de plek (staat er niets, dan geen blok).
+ * De Pixelstad staat als tegel in Jij (E6) en op de computer in de zijbalk, niet meer op Start.
  *
  * Opbouw één keer; daarna tekent elk vak alleen als zijn sleutel verandert (kern/vak.js). De buste is een bitmap (canvas).
  * Alleen voor Klaar voor je één verzoek per bezoek: /api/training (vanaf de rang van training) en /api/bezit (vanaf de
@@ -370,15 +370,6 @@
         <span class="rij__tekst"><span class="rij__titel">${x.titel}</span><span class="rij__sub">${x.sub}</span></span>${ico('pijl-r', 'ico kleur-2')}</a></li>`)}</ul>`;
   }
 
-  // ---------------------------------------------------------------- 5. de Pixelstad: één regel zolang hij dicht is
-  function stadHtml() {
-    const L = R().lid, s = TX().stad;
-    if (!L || !L.STAD_OPENT) return '';
-    if (stadOpen()) return h`<a class="link" href="/game/stad" data-nav>${s.open}${ico('pijl-r', 'ico ico--s')}</a>`;
-    const d = OW.tijd.delen(L.STAD_OPENT);
-    return h`${ico('slot', 'ico ico--s')}<span>${s.dicht(`${d.d} ${TX().maanden[d.m - 1]}`)}</span>`;
-  }
-
   // testfase (OW_TESTFASE=aan, server/config.js): een bescheiden chip naast de groet
   const testChip = () => (OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : '');
 
@@ -394,7 +385,6 @@
       <div class="start-vermogen" data-vak="start-vermogen"></div>
       <section class="start-nu" aria-labelledby="nu-t" data-vak="start-nu"></section>
       <section class="start-klaar" aria-labelledby="kv-t" data-vak="start-klaar"></section>
-      <p class="start-stad" data-vak="start-stad"></p>
     </div>`;
   }
 
@@ -411,7 +401,6 @@
         ? h`<span class="start-vermogen__label">${TX().vermogen}</span><b class="start-vermogen__getal getal">${geld(vermogen())}</b>` : ''));
       p.vak('start-nu', nuSleutel, nuHtml);
       p.vak('start-klaar', () => klaarData.versie + '|' + klaarLijst().map(x => x.id + ':' + x.titel).join(','), klaarHtml);
-      p.vak('start-stad', () => [stadOpen()], stadHtml);
 
       // de buste: meteen, en opnieuw als je rang hem een trap ouder maakt (besluit eigenaar 18 december)
       const buste = root.querySelector('.rangblok__buste');

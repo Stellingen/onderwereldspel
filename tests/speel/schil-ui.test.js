@@ -259,15 +259,21 @@ test('zijbalk op 1440 px met het toetsenbord, focus zichtbaar in Nacht en Dag', 
       await page.keyboard.press('Enter');
       await page.waitForURL(URL + '/game/casino');
       assert.equal(await page.locator('.zijbalk__groep.is-open').getAttribute('data-groep'), 'casino');
-      assert.equal(await page.locator('.zijbalk__sub a[aria-current="page"]').textContent(), 'Spellen');
-      // de focus staat nu op de pagina; terug (Shift+Tab) naar de onderdelen van de plek, met de focus zichtbaar
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'pagina');
-      for (let i = 0; i < 4; i++) {
-        await page.keyboard.press('Shift+Tab');
-        f = await focusInfo(page);
-        if (f.tekst === 'Je grenzen') break;
-      }
-      assert.equal(f.tekst, 'Je grenzen');
+      // Casino heeft geen onderdelen meer in de zijbalk (E8): de plek zelf is de huidige pagina
+      assert.equal(await page.locator('.zijbalk a[data-plek="casino"]').getAttribute('aria-current'), 'page');
+      assert.equal(await page.locator('.zijbalk__groep[data-groep="casino"] .zijbalk__sub').count(), 0);
+      // de eerste keer het welkom (één knop), daarna de lobby; Je grenzen zit achter Over het casino
+      await page.waitForSelector('[data-lobby-over], [data-lobby-bevestig]', { timeout: 15000 });
+      if (await page.locator('[data-lobby-bevestig]').count()) { await page.focus('[data-lobby-bevestig]'); await page.keyboard.press('Enter'); }
+      await page.waitForSelector('[data-lobby-over]', { timeout: 15000 });
+      await page.focus('[data-lobby-over]');
+      f = await focusInfo(page);
+      assert.ok(f.zichtbaar, 'focus zichtbaar op Over het casino');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('dialog[open] a[href="/game/casino/grenzen"]');
+      await page.focus('dialog[open] a[href="/game/casino/grenzen"]');
+      f = await focusInfo(page);
+      assert.equal(f.tekst.trim().startsWith('Je grenzen'), true, `focus op Je grenzen: ${f.tekst}`);
       assert.ok(f.zichtbaar);
       await page.keyboard.press('Enter');
       await page.waitForURL(URL + '/game/casino/grenzen');
@@ -498,8 +504,10 @@ test('eenvoud op 390 px: ook op Geld en Casino hooguit drie lagen boven de inhou
         return ['.hud__rij', '.doelstrook', '.melding', '.tabs--plek'].flatMap(k => [...document.querySelectorAll(k)])
           .filter(zicht).filter(el => el.getBoundingClientRect().bottom <= kop + 1).map(el => el.className.split(' ')[0]);
       });
-      // HUD en de onderdelen; de kop is de derde. Mo wijkt hier (zijn opdracht staat elders of je bent er al)
-      assert.deepEqual(lagen, ['hud__rij', 'tabs'], `${pad}: ${lagen}`);
+      // Geld: HUD en de onderdelen, de kop is de derde; Mo wijkt daar. Casino heeft geen onderdelen meer (E8, Over het
+      // casino in de lobby): HUD en hooguit Mo's strook boven de kop
+      if (pad === '/game/casino') assert.ok(lagen[0] === 'hud__rij' && lagen.length <= 2 && !lagen.includes('tabs'), `${pad}: ${lagen}`);
+      else assert.deepEqual(lagen, ['hud__rij', 'tabs'], `${pad}: ${lagen}`);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
