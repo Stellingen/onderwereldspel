@@ -45,7 +45,7 @@ module.exports = {
         kop: '**{aantal_soorten} soorten klussen**',
         tekst: 'Elke klus hoort bij een soort, en elke soort loopt op zijn eigen manier mis.',
         lijst: [
-          '**Straat.** Zakkenrollen of fietsen jatten. In het begin word je weggestuurd of krijg je een boete, later een korte cel.',
+          '**Straat.** Zakkenrollen of fietsen jatten. Bij je eerste klussen kun je nog niet gepakt worden, daarna wacht een korte cel.',
           '**Kraak.** Inbreken en kluizen openen. Mislukt het, dan kun je in de cel belanden.',
           '**Geweld.** Overvallen. Het levert meer op, maar je raakt gewond en je zit langer.',
           '**Fraude.** Nepwebshops en valse tickets. Geen cel, wel een aangifte met een boete.',

@@ -44,7 +44,8 @@
       hulp: 'Hulp en contact',
       hulpSub: 'Spelregels, vragen, iets melden',
       extra: Object.freeze([
-        Object.freeze({ naam: 'Klussen', naar: '/game/straat/klussen', ico: 'straat', woorden: 'klus klussen straat misdaad buit' }),
+        // tekst-check: uitzondering woord Misdaden is de naam van de tab (titel)
+        Object.freeze({ naam: 'Misdaden', naar: '/game/straat/klussen', ico: 'straat', woorden: 'misdaden klus klussen straat misdaad buit' }),
         Object.freeze({ naam: 'Bank', naar: '/game/geld/bank', ico: 'bank', woorden: 'bank geld storten sparen wit' }),
         Object.freeze({ naam: 'Casino', naar: '/game/casino', ico: 'casino', woorden: 'casino roulette blackjack gokken' }),
         Object.freeze({ naam: 'Bajes', naar: '/game/bajes', ico: 'tralies', woorden: 'bajes cel borg' })
@@ -68,7 +69,7 @@
     opnieuw: 'Opnieuw proberen',
 
     rangTitel: 'Trainen kan vanaf Straatschoffie',
-    naarKlussen: 'Naar de klussen',
+    naarKlussen: 'Naar Misdaden',
     rangTekst: function (xp) { return 'Je hebt nog ' + xp + ' XP nodig. Tot die tijd kun je hier al wel bijkomen.'; },
 
     plekkenTitel: 'Plekken',

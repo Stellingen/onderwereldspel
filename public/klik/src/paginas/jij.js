@@ -204,10 +204,11 @@
   }
   function dichtHtml(x) {
     const t = TX().hub;
-    return h`<li><div class="jij-tegel is-dicht" data-k="${x.id}" data-groep="${x.groep}" aria-disabled="true">
+    // een tik zegt in één regel vanaf welke rang het kan en hoeveel XP je nog nodig hebt
+    return h`<li><button type="button" class="jij-tegel is-dicht" data-k="${x.id}" data-groep="${x.groep}" data-actie="jij-dicht" data-arg="${x.id}|${x.vanaf}">
       <span class="jij-tegel__ico">${ico('slot')}</span>
       <b class="jij-tegel__naam">${t.namen[x.id]}</b>
-      <span class="jij-tegel__stand">${t.vanaf(R().RANGEN[x.vanaf].naam)}</span></div></li>`;
+      <span class="jij-tegel__stand">${t.vanaf(R().RANGEN[x.vanaf].naam)}</span></button></li>`;
   }
   function groepHtml(id, titel, tegels, teken) {
     const n = Math.min(3, tegels.length), nb = Math.min(6, tegels.length);
@@ -300,6 +301,12 @@
       p.vak('jij-beeld', () => [w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : '', OW.leeftijd ? OW.leeftijd.trapNu() : ''], () => {
         if (OW.schil && OW.schil.tekenPersoon) { try { OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 420 }).catch(() => {}); } catch (e) { pop.hidden = true; } }
         return '';
+      });
+      p.actie('jij-dicht', arg => {
+        const [id, vanaf] = String(arg).split('|'), r = R().RANGEN[+vanaf], t = TX().hub;
+        if (!r) return;
+        const nog = Math.max(0, r.xp - (+tegoed().xp || 0));
+        OW.meld({ soort: 'info', titel: t.dichtUitleg(t.namen[id] || id, r.naam, nog.toLocaleString('nl-NL')), postvak: false });
       });
       p.actie('jij-q', (arg, el) => { p.ui.q = String((el && el.value) || '').slice(0, 40); });
       p.actie('jij-q-toets', (arg, el, e) => {

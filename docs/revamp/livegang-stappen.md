@@ -14,7 +14,18 @@ hoeft niets aan te leveren: geen sleutels, geen bedrijfsgegevens, geen code. Dat
 
 Zonder `OW_TESTFASE` is productie precies zo streng als voorheen: zonder sleutels of met een open punt start de server niet.
 
-Proef lokaal (18 december, lege database, `NODE_ENV=production`, testfase, geen sleutels in de omgeving, achter een
+Proef lokaal (19 december, I2): kopie zonder de mappen uit `.dockerignore` van de stand vóór de eenvoudronde (39 MB plus
+6,6 MB `npm ci --omit=dev`), lege database op MySQL 8.0.46 via `OW_DB_URL`, testfase, geen sleutels, TLS-rand zoals Railway.
+Pre-deploystap 1,9 s (21 migraties, tweede keer "Niets te doen"), gezond na 5 s. Met Chromium: registreren, Wie ben jij,
+klus met minigame (speler in beeld, 0 ontbrekende beelden), vier snelle klussen, Uitrusting kopen en aantrekken, kapper
+(200), casino, `/verhaal/start` (De Bezorger), daarna 5 minuten klussen: 446 verzoeken, geen 4xx/5xx, geen consolefout
+behalve Google Fonts op `/verhaal/start` (verhaalmodus; in de proef afgebroken, live bereikbaar). Server na 30 minuten:
+heap na opruimen 25 tot 28 MB, RSS 312 tot 334 MB (met inspector). Bundels (brotli): kern.js 206 KB, klik.css 19,7 KB
+(92 KB onverpakt), mg.js 44,7 KB plus de grootste minigamegroep 39,8 KB, casino.js 28,7 KB, persoon.js 160 KB: binnen de
+budgetten. Hersteld: `server/index.js` gaf `env` niet door, waardoor `OW_LID_GEVEN` bij de start faalde ("lid-geven start
+mislukt"); dezelfde fout zit in tak `uitrol` (97f9b4d).
+
+Eerdere proef (18 december, lege database, `NODE_ENV=production`, testfase, geen sleutels in de omgeving, achter een
 TLS-rand die `x-real-ip` en `x-forwarded-proto` zet zoals Railway): pre-deploystap 0,3 s, gezond na 3,5 s (de healthcheck wacht
 120 s), heap na vijf minuten spelen 23 MB na opruimen (grens 256 MB; het hele proces ongeveer 240 MB RSS), netjes gestopt op
 SIGTERM binnen 1,5 s met code 0, en na een herstart werkte de sessie van voor de herstart nog.

@@ -16,8 +16,15 @@
   font-size:var(--t-s);line-height:var(--l-s);letter-spacing:.06em;text-transform:uppercase;color:var(--tekst-2)}
 .kk-rang__kop::after{content:"";flex:1;block-size:1px;background:var(--lijn)}
 .kk-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
-@media (width >= 700px){.kk-raster{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (width >= 1200px){.kk-raster{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (width >= 640px){.kk-raster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (width >= 1440px){.kk-raster{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* naast elkaar: de kop houdt plek voor een naam van twee regels, zodat de getallen en knoppen van buurkaarten op één lijn staan */
+@media (width >= 640px){
+  .kk-raster .kk__kop{min-block-size:calc(2 * var(--l-s))}
+  .kk-raster .kk-plek{display:flex}
+  .kk-raster .kk{flex:1}
+  .kk-raster .kk__knoppen{margin-block-start:auto}
+}
 
 /* ---------- de kaart ---------- */
 .kk-plek{min-inline-size:0}
@@ -59,7 +66,7 @@
 
 /* ---------- dichte tegels, oudere klussen, blokken ---------- */
 .kk-sloten{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
-@media (width >= 700px){.kk-sloten{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (width >= 640px){.kk-sloten{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kk-slot{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-l);
   background:repeating-linear-gradient(135deg,var(--vlak) 0 10px,var(--vlak-2) 10px 20px);border:1px dashed var(--lijn-sterk);color:var(--tekst-2)}
 .kk-slot b{display:block;font-weight:var(--g-half);color:var(--tekst)}
@@ -67,7 +74,7 @@
 .kk-oud{align-self:flex-start}
 .kk-oud__lijst{display:flex;flex-direction:column;gap:var(--s-4)}
 .kk-blokken__rij{display:grid;gap:var(--s-2)}
-@media (width >= 700px){.kk-blokken__rij{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (width >= 640px){.kk-blokken__rij{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kk-blok{display:flex;align-items:center;gap:var(--s-3);min-block-size:60px;padding:var(--s-3) var(--s-4);border-radius:var(--r-l);
   background:var(--vlak);border:1px solid var(--lijn-sterk);color:var(--tekst);text-decoration:none}
 .kk-blok:hover{border-color:var(--mis-kleur)}
@@ -143,7 +150,9 @@ dialog.blad--klus .klusblad__voet{position:sticky;inset-block-end:0;background:v
 dialog.blad--keuze .blad__kop h2{color:var(--gezocht)}
 dialog.blad--keuze .klusblad__inhoud{padding-block-start:var(--s-2)}
 }
-/* één regel uitleg bij het aftellen in een minigame die de speler al kent (mg/mg-kern.js, uitlegKort); buiten de laag,
+/* één regel uitleg bij het aftellen in een minigame die de speler al kent (mg/mg-kern.js, uitlegKort); in de laag schermen,
    naast de stijl van het raamwerk (mg/mg-stijl.js) */
+@layer schermen{
 .mg-regel{margin:var(--s-3) auto 0;max-inline-size:28rem;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);text-align:center;
-  font:var(--g-half) var(--t-m)/var(--l-m) var(--f-tekst);color:var(--tekst);background:rgb(10 16 22 / .72)}
+  font:var(--g-half) var(--t-m)/var(--l-m) var(--f-tekst);color:var(--tekst);background:var(--sluier)}
+}

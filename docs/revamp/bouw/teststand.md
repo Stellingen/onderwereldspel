@@ -1,3 +1,27 @@
+# Teststand 19 december (integrator I2)
+
+Stand: het samengevoegde personage (commit 0728608, vóór de eenvoudronde) plus de testhersteltjes van I2. Tegelijk werkte de
+eenvoudronde (E1 tot E4) in dezelfde werkmap; een volledige `npm test` op één stand is daarom niet gedraaid.
+
+| Laag | Uitslag | Opmerking |
+|---|---|---|
+| eenheid | 287/287 (11:25, vóór de eenvoudronde) | |
+| server | 436/436 MariaDB (11:25); lid-geven 3/3 | MySQL 8 op de werkmap met eenvoudwerk: 430/438, zie onder |
+| verhaal | 2/2 | |
+| speel | oud-account 1/1; de rest niet gedraaid | verandert met de eenvoudronde |
+| speel-mg | run 1 334/355, na herstel de 29 geraakte bestanden 270/271, daarna raamwerk 19/19 | eigen-persoon groen |
+| visueel | 23/23 | geen beeld opnieuw vastgelegd |
+
+Testkleur in de minigametests: de man neemt geen beanie meer uit het personage, dus "jij in de testkleur" telde toevallige
+pixels (raamkozijnen, spijkerbroek). Het testpersonage draagt nu testkleding (#00ff7f, `OW.Persoon.testkleding`,
+`mg-klus-hulp.js kleedTest`); een ander personage op hetzelfde account draagt de startkleren. De jas-uit-de-kast-test
+(oranje werkjas bestaat niet meer) gebruikt een cognac leren jas en telt de pixels die de jas toevoegt.
+
+Rood door de eenvoudronde (19 december 12:40, MySQL 8, werkmap): `eenheid/css` (rang-op.css, teller.css, straat.css),
+`kern-bundel` budget, `server/beginstand` (startgeld € 250), `beheer` regel 154, `bewaker` grens, `klus` stop na minigame,
+`gaten` 8 (Jij en trainen), `opdracht-doelwit` wraak, `casino-geheim` hoogvlieger (niet uitgezocht), `speel/mg/sort` tekst-check
+(teksten/start.js). Bekend en onschuldig op MySQL 8: `beheer.test.js` regel 144 ('1' tegen 1).
+
 # Teststand (opruimronde integrator, 12 december middag)
 
 Twee volledige `npm test`-runs na elkaar, alleen deze sessie op de machine (loadavg 1,0 tot 2,9 op 2 kernen), grenzen uit

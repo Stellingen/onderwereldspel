@@ -44,7 +44,7 @@ a.jij-tegel:focus-visible{outline:none;box-shadow:inset 0 3px 0 var(--g),0 0 0 2
 .jij-tegel__stand{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .jij-tegel.is-let{background:color-mix(in oklab,var(--g) 12%,var(--vlak))}
 .jij-tegel.is-let .jij-tegel__stand{color:var(--tekst);font-weight:var(--g-half)}
-.jij-tegel.is-dicht{background:transparent;border-style:dashed;box-shadow:none;color:var(--tekst-2)}
+.jij-tegel.is-dicht{background:transparent;border-style:dashed;box-shadow:none;color:var(--tekst-2);font:inherit;text-align:start;inline-size:100%;cursor:pointer}
 .jij-tegel.is-dicht .jij-tegel__ico{color:var(--tekst-3)}
 .jij-tegel.is-dicht .jij-tegel__stand{color:var(--tekst-3)}
 

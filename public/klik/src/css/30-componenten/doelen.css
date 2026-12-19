@@ -1,5 +1,5 @@
 /* Doelen (M2-22, ontwerp 01 §2.1, 03 §5 en §7; ui/doelen.js en paginas/jij-doelen.js): dagdoelen, reeks, extra XP,
-   contracten, gebeurtenissen, seizoenspad, het blok op Start en het sfeerbeeld van Jij › Doelen.
+   contracten, gebeurtenissen, seizoenspad en het sfeerbeeld van Jij › Doelen.
    Animaties alleen met transform en opacity; bij minder beweging (systeem of data-beweging="weinig") staan ze uit.
    Tekst op het sfeerbeeld is altijd licht op een donker verloop, in Nacht en Dag. */
 @layer componenten{
@@ -236,19 +236,7 @@
   .seizoen__naam{font-size:var(--t-xl);line-height:var(--l-xl)}
 }
 
-/* ---------- het blok op Start ---------- */
-.doelblok__kop{align-items:center}
-.doelblok__wissel{display:inline-flex;align-items:center;gap:5px;font-size:var(--t-s);color:var(--tekst-2);white-space:nowrap}
-.doelblok__wissel [data-tot]{font-variant-numeric:tabular-nums;color:var(--tekst)}
-.doelen--kort{gap:6px}
-.doel--kort{grid-template-columns:36px minmax(0,1fr) auto;align-items:center;padding:10px var(--s-3)}
-.doel--kort .doel__ico{inline-size:36px;block-size:36px}
-.doel--kort .doel__tekst{gap:6px}
-.doel--kort .doel__titel{font-size:var(--t-s);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.doel--kort .doel__actie{grid-column:auto}
 .doel__getal{font-weight:var(--g-half);font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block}
-.doelblok__voet{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap;margin-block-start:var(--s-3)}
-.doelblok__voet .link{gap:4px}
 
 /* ---------- minder beweging ---------- */
 @media (prefers-reduced-motion:reduce){

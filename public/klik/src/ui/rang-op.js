@@ -33,7 +33,7 @@
   const NA_UITSLAG = 1100;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const geld = c => OW.geld.tekst(c, { soort: 'gewoon' });
-  const nu = () => (w.performance && w.performance.now ? w.performance.now() : Date.now());
+  const nu = () => (w.performance && w.performance.now ? w.performance.now() : OW.nu());   // de klok van het spel (kern/klok.js)
   const stats = { gevraagd: 0, getoond: 0, uitgesteld: 0 };
   let wacht = null, timer = 0, openNu = null;
 

@@ -780,7 +780,7 @@
       zetAttr(veld.ring, 'stroke-dashoffset', (100 * (1 - r.voortgang)).toFixed(1));
       zetAttr(veld.ring, 'visibility', r.voortgang < 0.01 ? 'hidden' : null);   // geen losse stip bij nul
       zetTekst('rang', r.naam);
-      zetTekst('portret-vh', `Jouw personage. ${r.naam}, stap ${r.stap} van 5, ${Math.round(r.voortgang * 100)} procent naar ${r.volgende}.`);
+      zetTekst('portret-vh', `Jouw personage. ${r.naam}, ${Math.round(r.voortgang * 100)} procent naar ${r.volgende}.`);
       if (!eerste && vorigeRang !== null && r.rang > vorigeRang) promotie(r, vorigeRang);
       vorigeRang = r.rang;
     });
@@ -830,7 +830,7 @@
       document.getElementById('hud').classList.toggle('hud--heet', n >= 3);
     });
     // Doel. Telefoon: de strook onder de HUD staat er alleen voor een open vlucht of voor Mo's opdracht als die nu kan
-    // (OW.doel.strook); één tik brengt je naar de plek. Mo wijkt op de plek zelf en waar onderdelen staan: zo zijn er
+    // (OW.doel.strook); één tik brengt je naar de plek. Mo wijkt op de plek zelf, op Start en waar onderdelen staan: zo zijn er
     // hooguit drie lagen boven de inhoud (HUD, strook of onderdelen, kop). Een open vlucht staat er altijd. Computer: het
     // volgende doel in de HUD (geen extra laag). Op "Wie ben jij?" zonder personage geen van beide.
     const zonderPersoon = () => !(w.S && w.S.profiel && w.S.profiel.char && Object.keys(w.S.profiel.char).length);
@@ -842,7 +842,8 @@
     const doelNu = {
       smal: () => {
         const d = geenDoel() || !OW.doel || !OW.doel.strook ? null : OW.doel.strook(w.S, w.T, nu());
-        return d && d.id !== 'vlucht' && (d.naar === padNu() || metOnderdelen()) ? null : d;
+        // op Start ook: daar staat Mo al in Klaar voor je, of zijn klus als Klus nu (paginas/start.js)
+        return d && d.id !== 'vlucht' && (d.naar === padNu() || metOnderdelen() || padNu() === '/game') ? null : d;
       },
       breed: () => (geenDoel() || !OW.doel ? null : OW.doel.volgend(w.S, w.T, nu()))
     };

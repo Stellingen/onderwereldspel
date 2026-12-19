@@ -28,7 +28,7 @@
     }),
     slot: function (rang, xp) { return 'Contracten gaan open bij ' + rang + '. Je hebt nog ' + xp + ' XP nodig.'; },
     slotZin: 'Tot die tijd: klussen, werk en training maken je klaar.',
-    naarKlussen: 'Naar de klussen',
+    naarKlussen: 'Naar Misdaden',
 
     doelwitten: Object.freeze({
       c01: Object.freeze({ naam: 'De Kassier', zin: 'Telt elke nacht het geld van een gokhal in de Tunnelbuurt en praat te veel.' }),

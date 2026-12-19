@@ -163,6 +163,8 @@ ow_instellingen mg_corr ow_pwa_hide __Host-ow onderwereld-herstelcode.txt https 
   const UITZONDERINGEN = [
     // woordenlijst
     { stuk: 'Een klus is een misdaad die je zelf speelt', regel: 'woord', reden: '08 §5.5: de ene zin die het woord uitlegt' },
+    { stuk: 'Naar Misdaden', regel: 'woord', reden: 'Misdaden is de naam van de tab (besluit 19 december, STIJL.md)' },
+    { stuk: 'Klaar voor je', regel: 'kop', reden: 'naam van het blok op Start uit het herontwerp (oud-tegen-nieuw.md, besluit 19 december)' },
     { stuk: 'Liever geen abonnement? Kies bij het betalen voor één maand', regel: 'woord', reden: 'keuze vlak voor het afrekenen: doorlopend of één maand (08-teksten/08, FEITEN §10 bij afrekenen)' },
     // knoppen
     { stuk: 'Ben je lid of was je dat?', regel: 'knop', reden: 'Ja en Nee zijn hier een antwoord op een vraag in een formulier, geen knop die iets doet (08-teksten/10)' },

@@ -43,6 +43,7 @@
       nietsTekst: 'Zoek op een deel van een woord, zoals bank of familie.',
       vanaf: naam => `vanaf ${naam}`,
       vanafLang: naam => `Dit kan vanaf ${naam}.`,
+      dichtUitleg: (wat, rang, xp) => `${wat} opent vanaf ${rang}. Nog ${xp} XP.`,
       straks: 'Straks open',
       // de groepen van het raster, elk in een eigen kleur (zoals Meer in het oude spel)
       // tekst-check: uitzondering woord Misdaden is de naam van de tab (titel)
@@ -104,7 +105,8 @@
 
     // alles wat je via zoeken vindt: [id, naam, pad, icoon, zoekwoorden, vanaf rang (of null)]
     index: Object.freeze([
-      ['klussen', 'Klussen', '/game/straat/klussen', 'straat', 'klus klussen straat buit energie', null],
+      // tekst-check: uitzondering woord Misdaden is de naam van de tab (titel), misdaden een zoekwoord
+      ['klussen', 'Misdaden', '/game/straat/klussen', 'straat', 'misdaden misdaad klus klussen straat buit energie', null],
       ['werk', 'Werk', '/game/straat/werk', 'zak', 'werk baantje loon wit dealen', null],
       ['dealen', 'Dealen', '/game/straat/werk', 'handel', 'dealen handel buurt straatdealer', 2],
       ['autos', 'Auto’s', '/game/straat/autos', 'auto', 'auto autos stelen garage papieren', 3],

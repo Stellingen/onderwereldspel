@@ -98,7 +98,7 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
         thema: document.documentElement.getAttribute('data-thema'),
         scroll: [document.documentElement.scrollWidth, innerWidth],
         zwart: document.querySelector('[data-s="zwart"]').textContent,
-        doel: document.querySelector(innerWidth < 1024 ? '.doelstrook' : '.hud__doel').textContent.trim().replace(/\s+/g, ' '),
+        doel: (d => (d.hidden ? '' : d.textContent.trim().replace(/\s+/g, ' ')))(document.querySelector(innerWidth < 1024 ? '.doelstrook' : '.hud__doel')),
         hudNaam: document.querySelector('.hud__geld').textContent.trim().replace(/[ \n\t]+/g, ' ')
       }));
       assert.equal(uit.status, 1, 'precies één role=status');
@@ -113,8 +113,8 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
       assert.match(uit.zwart, /^€ \d/, 'contant geld uit OW.geld');
       // een nieuw account met personage krijgt eerst de opdrachten van Mo (M1-24, prioriteit mo); de strook op de telefoon
-      // toont alleen Mo, het doel in de HUD op de computer ook het volgende doel
-      assert.match(uit.doel, breed < 1024 ? /^Doe je eerste klus Opdracht van Mo$/ : /^(Word Straatschoffie nog \d+ XP|.+ Opdracht van Mo)$/);
+      // toont alleen Mo en wijkt op Start (daar is zijn klus Klus nu), het doel in de HUD op de computer ook het volgende doel
+      assert.match(uit.doel, breed < 1024 ? /^$/ : /^(Word Straatschoffie nog \d+ XP|.+ Opdracht van Mo)$/);
       assert.match(uit.hudNaam, /^Contant, zwart geld: € \d/, 'de naam begint met wat er staat, met de uitleg ervoor in .vh');
       // de zichtbare plek: tabbalk op de telefoon, zijbalk op de computer
       assert.equal(await page.locator(breed < 1024 ? '.tabbalk' : '.zijbalk').isVisible(), true);
@@ -143,7 +143,8 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
 
 test('HUD op 390 tot 1440 px: niets over elkaar, de opdracht van het doel heel, --hud-h is de echte hoogte', async () => {
   for (const breed of [390, 768, 1024, 1280, 1366, 1440]) {
-    const { context, page, fouten } = await open({ breed });
+    // op Jij: op Start wijkt Mo's strook (hij staat daar in Klaar voor je of als Klus nu)
+    const { context, page, fouten } = await open({ breed, pad: '/game/jij' });
     try {
       await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--hud-h') !== '');
       const uit = await page.evaluate(() => {
@@ -468,9 +469,13 @@ test('eenvoud op 390 px: Misdaden zonder onderdelen, kleur per plek, HUD met vie
 });
 
 test('Mo alleen als zijn opdracht nu kan; hooguit één uitlegvak per sessie', async () => {
+  // op Start wijkt Mo (hij staat daar in Klaar voor je of als Klus nu); op Jij staat hij in de strook
   const { context, page, fouten } = await open();
   try {
     await page.waitForFunction(() => OW.eersteDag && OW.eersteDag.laatst);
+    assert.equal(await page.locator('.doelstrook').isHidden(), true, 'geen Mo-strook op Start');
+    await page.evaluate(() => OW.ga('/game/jij'));
+    await page.waitForFunction(() => location.pathname === '/game/jij' && !document.querySelector('.doelstrook').hidden);
     assert.match(await page.locator('.doelstrook').textContent(), /Opdracht van Mo/);
     // de server zegt: niets open op je rang, eerst Loopjongen. Dat is geen opdracht: geen strook
     await page.evaluate(() => {

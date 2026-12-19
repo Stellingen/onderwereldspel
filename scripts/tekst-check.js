@@ -35,7 +35,7 @@ const SOORTEN = /\.(js|mjs|json|md|txt)$/;
 
 // Voorbeeldwaarden om titels en beschrijvingen met plaatshouders te meten (zo lang als ze echt worden; uit het voorstel).
 const VOORBEELD = {
-  startgeld: '€ 100', rang_eerste: 'Groentje', rang_laatste: 'Peetvader', aantal_rangen: '20', aantal_klussen: '60',
+  startgeld: '€ 250', rang_eerste: 'Groentje', rang_laatste: 'Peetvader', aantal_rangen: '20', aantal_klussen: '60',
   aantal_families: '12', aantal_casinospellen: '11', prijs_vip: '€ 5,99', prijs_hr: '€ 7,99', reactietijd: 'twee werkdagen',
   spel: 'Blackjack', korte_uitleg: 'hoe je delen en verdubbelen gebruikt', rtp: '99,4', famrang_laatste: 'Baas',
   verhaal_hoofdstukken: '15', familie: 'De Nieuwe Garde',

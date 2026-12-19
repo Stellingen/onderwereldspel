@@ -258,10 +258,11 @@
     </li>`;
   }
 
-  // speelsaldo: wit en zwart samen, zoals de spellen ermee spelen (T volgt de spellen; anders wat de server gaf)
+  // speelsaldo: je betaalrekening en je contant, zoals de spellen ermee spelen, uit dezelfde telling als HUD, Start en Bank
+  // (OW.geld.telling; T volgt de spellen; anders wat de server gaf)
   function speelsaldo() {
     const t = w.T && w.T.tegoed;
-    if (t && (t.bank != null || t.zwart != null)) return (+t.bank || 0) + (+t.zwart || 0);
+    if (t && (t.bank != null || t.zwart != null)) { const tl = OW.geld.telling(w.T); return tl.betaal + tl.contant; }
     const g = C.speler && C.speler.tegoed;
     return g ? (+g.wit || 0) + (+g.zwart || 0) : 0;
   }

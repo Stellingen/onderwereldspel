@@ -151,6 +151,10 @@ test('Jij voor een nieuwe speler: het hele raster in anderhalf scherm op 390, di
     assert.deepEqual(uit.open, ['klussen', 'werk', 'bajes', 'uitrusting', 'uiterlijk', 'ranglijst', 'doelen', 'lid', 'instellingen', 'stad', 'verhaal', 'hulp']);
     assert.deepEqual(uit.dicht, [['trainen', 'vanaf Straatschoffie'], ['casino', 'vanaf Loopjongen'], ['bank', 'vanaf Loopjongen']]);
     assert.equal(uit.rijen, 1, 'dicht: één rij');
+    // een tik op een dichte tegel zegt in één regel vanaf welke rang (geen pagina, niet in het postvak)
+    await page.click('.jij-tegel.is-dicht[data-k="casino"]');
+    await page.waitForFunction(() => /Casino opent vanaf Loopjongen\. Nog [\d.]+ XP\./.test(document.body.textContent));
+    assert.equal(await page.evaluate(() => location.pathname), '/game/jij');
     // één tik naar een plek van een andere tab
     await page.click('a.jij-tegel[data-k="werk"]');
     await page.waitForFunction(() => location.pathname === '/game/straat/werk');

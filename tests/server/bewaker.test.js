@@ -41,7 +41,7 @@ function vang(opt) {
   K.kans = o => { const k = oud.kans(o); laatst = { o, k }; return k; };
   K.xp = o => {
     if ('uitgerust' in o && !('rang' in o) && laatst && laatst.o.klus === o.klus) {
-      lijst.push({ klus: o.klus.id, rang: laatst.o.rang, sterren: laatst.o.sterren, kans: Math.round(laatst.k * 10) / 10,
+      lijst.push({ klus: o.klus.id, rang: laatst.o.rang, sterren: laatst.o.sterren, klusNr: laatst.o.klusNr, kans: Math.round(laatst.k * 10) / 10,
         s: o.overslaan ? null : K.score(o.s), overslaan: !!o.overslaan, buit: 0 });
     }
     return oud.xp(o);

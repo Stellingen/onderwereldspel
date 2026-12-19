@@ -256,7 +256,6 @@ const UITZONDERINGEN = [
   // een lokale stapel binnen een sfeerbeeld met isolation:isolate (doek, verloop, pop, tekst): de getallen gelden alleen
   // binnen dat beeld en er zijn meer lagen dan stapel-onder, -basis en -boven
   { bestand: 'css/30-componenten/doelen.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
-  { bestand: 'css/40-schermen/achtergrond.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
   { bestand: 'css/40-schermen/kopbeeld.css', soort: 'stapel', mag: /^z-index (2|-2|-3);/, reden: 'lokale stapel in het sfeerbeeld' },
   { bestand: 'css/40-schermen/uiterlijk.css', soort: 'stapel', mag: /^z-index 2;/, reden: 'lokale stapel in het sfeerbeeld' },
   { bestand: 'css/40-schermen/jij.css', soort: 'stapel', mag: /^z-index calc\(var\(--stapel-boven\) \+ 1\);/, reden: 'net boven een laag in het familiewapen en de kop' },

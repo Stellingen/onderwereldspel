@@ -19,7 +19,7 @@
 // regel wissen of wijzigen. Bannen (niveau 4) kan alleen beheer; dat staat niet hier.
 //
 // Afspraak met andere pakketten:
-//   evPerfect(k)                    k = {klus, rang, sterren, kans, s, overslaan} → verwachte buit in cent
+//   evPerfect(k)                    k = {klus, rang, sterren, kans, s, overslaan, klusNr} → verwachte buit in cent
 //   grens(kaartjes)                 → {n, ev, factor, toegestaan}
 //   controleer(db, accountId, nu)   → {klus: {...}, kaartjes: [...afwijkingen], tempo: {...}}; schrijft signalen
 //   nacht(ctx, nu)                  alles van één nacht; geeft een kleine samenvatting
@@ -79,7 +79,9 @@ function evPerfect(k) {
   }
   const f = K.buitFactor({ klus, rang, stap: RANG.STAPPEN, s: 1, sterren, kledingBuit: K.G.KLEDING_BUIT_MAX,
     familieBuit: K.G.FAMILIE_BUIT_MAX, peetvaderSterren: rang >= RANG.RANGEN.length - 1 ? PEETVADER_STERREN_MAX : 0 });
-  return (p / 100) * ((klus.lo + klus.hi) / 2) * f;
+  // het bereik van de buit hangt ook van het klusnummer af: de eerste klussen geven het beginnersbereik (K.zacht)
+  const b = K.buitBereik({ klus, klusNr: Number.isFinite(Number(k.klusNr)) && k.klusNr != null ? Number(k.klusNr) : undefined });
+  return (p / 100) * ((b[0] + b[1]) / 2) * f;
 }
 
 // De grens over een venster: Σ EV_perfect × (1 + 1,2/√N).
@@ -98,6 +100,7 @@ function kaartjeVan(rij) {
   const mg = (u._start && u._start.mg) || {};
   return {
     id: rij.id, klus: rij.ref, rang: mg.rang, sterren: mg.sterren, kans: Number.isFinite(u.kans) ? u.kans : undefined,
+    klusNr: u._start && u._start.klusNr != null ? u._start.klusNr : mg.klusNr,
     s: u.s == null ? null : Number(u.s), overslaan: !!u.overslaan, buit: Number(u.buit) || 0, telt: u.telt,
     duurMs: rij.duur_ms == null ? null : Number(rij.duur_ms), spel: rij.spel, mg
   };
