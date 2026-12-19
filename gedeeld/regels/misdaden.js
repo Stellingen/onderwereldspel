@@ -42,12 +42,12 @@
    * boete  boete bij mislukken als deel van de gemiddelde buit (fraude: aangifte)
    */
   var SOORTEN = Object.freeze({
-    straat: Object.freeze({ en: 0.9, buit: 0.84, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
-    kraak: Object.freeze({ en: 1.0, buit: 0.88, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
-    geweld: Object.freeze({ en: 1.1, buit: 0.92, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
-    fraude: Object.freeze({ en: 1.0, buit: 0.86, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
-    smokkel: Object.freeze({ en: 1.1, buit: 0.95, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
-    invloed: Object.freeze({ en: 1.2, buit: 0.93, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
+    straat: Object.freeze({ en: 0.9, buit: 0.82, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
+    kraak: Object.freeze({ en: 1.0, buit: 0.81, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
+    geweld: Object.freeze({ en: 1.1, buit: 0.84, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
+    fraude: Object.freeze({ en: 1.0, buit: 0.80, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
+    smokkel: Object.freeze({ en: 1.1, buit: 0.86, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
+    invloed: Object.freeze({ en: 1.2, buit: 0.85, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
   });;
 
   function TUNE(n, i, d) { return typeof process === 'object' && process.env && process.env[n] ? Number(process.env[n].split(',')[i]) : d; }
@@ -58,6 +58,7 @@
     S_IJK: 0.6,                    // de buit is geijkt op eigen rang en s = 0,6 (de kans en buitfactor daarbij uit kans.js)
     LO: 2 / 3, HI: 4 / 3,
     XP_EN_MIN: TUNE('OW_XP', 0, 5),  // een klus geeft minstens de XP van zoveel energie (de laagste rangen)
+    XP_MIN: TUNE('OW_XP', 1, 7),     // en minstens zoveel XP (rang 0 tot 2: de eerste dag gaat om tijd, niet om energie)
     WACHT: 15,                     // seconden op wacht na de klus, alleen die klus (× de lidfactor van lid.js)
     CEL_BASIS: 2, CEL_PER_RANG: 1.6, CEL_MAX: 60,
     REF_EN_BASIS: 5, REF_EN_PER_RANG: 0.8,   // de energie per klus uit 01 §6.3: maat voor hitte, cel, schade en FIOD per klus
@@ -193,7 +194,7 @@
       lo: rondTabel(F.LO * gem),
       hi: rondTabel(F.HI * gem),
       gem: Math.round(gem),
-      xp: Math.round(Math.max(en, F.XP_EN_MIN) * neem('eenheden').X(r)),
+      xp: Math.max(F.XP_MIN, Math.round(Math.max(en, F.XP_EN_MIN) * neem('eenheden').X(r))),
       wacht: wachttijd(),
       hitte: [h, twee(h * F.HITTE_MISLUKT)],
       cel: celstraf(r, soort),

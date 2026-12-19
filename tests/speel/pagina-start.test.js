@@ -107,7 +107,7 @@ test('Start: rangblok, Klus nu met Speel en Snel, niets meer; 390 en 1440 in Nac
       assert.deepEqual(uit.knoppen.filter(k => k === 'kk-speel' || k === 'kk-snel'), ['kk-speel', 'kk-snel'], 'Speel en Snel');
       assert.equal(uit.kan, true, 'de klus op de kaart kan nu echt');
       assert.match(uit.nog, /^Nog \d+ XP tot Straatschoffie$/);
-      assert.match(uit.geeft, /^Dan krijg je \d+ nieuwe klussen tot € \d+, training/);
+      assert.match(uit.geeft, /^Dan krijg je \d+ nieuwe klussen tot €\s\d+, training/);
       assert.equal(uit.balk, true);
       assert.equal(uit.stap, false, 'geen stappen in het rangblok');
       assert.deepEqual(uit.weg, [], 'sfeerbeeld, dagdoelen, je geld, loopt nog en de kaart Pixelstad zijn weg');

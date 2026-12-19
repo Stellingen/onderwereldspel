@@ -5,73 +5,79 @@
 @layer schermen{
 
 /* ================================================================ Jij ================================================ */
+/* 19 december: de kaart van het hele spel. Kop JIJ, een compact blok met je personage, dan het raster van alle plekken in
+   groepen met een eigen kleur (--g), zoals Meer in het oude spel. Tegels hebben een vaste hoogte: er verspringt niets als
+   de stand binnenkomt. */
 .jij-pagina{display:flex;flex-direction:column;gap:var(--s-4);max-inline-size:1120px;margin-inline:auto;inline-size:100%}
+.jij-kop.plekkop{margin-block:0}
 
-.jij-held{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;min-block-size:460px;background:#0F1A2C;
-  border:1px solid var(--lijn);box-shadow:var(--schaduw-2);display:flex;align-items:flex-end;contain:layout paint}
-.jij-held__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 100%;z-index:var(--stapel-onder)}
-.jij-held::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
-  background:linear-gradient(180deg,rgb(8 14 20 / .1) 0%,rgb(8 14 20 / .25) 40%,rgb(8 14 20 / .92) 100%),
-    linear-gradient(90deg,rgb(8 14 20 / .75) 0%,rgb(8 14 20 / .2) 60%,rgb(8 14 20 / 0) 100%)}
-/* licht van een lantaarn achter je personage, en een plek op de kade om op te staan */
-.jij-held__podium{/* beeld */position:absolute;z-index:var(--stapel-basis);inset-inline-end:-6%;inset-block-start:0;inline-size:72%;block-size:100%;pointer-events:none;
-  background:radial-gradient(48% 46% at 56% 40%,rgb(255 214 140 / .30),rgb(255 214 140 / 0) 70%),
-    radial-gradient(34% 7% at 56% 96%,rgb(0 0 0 / .55),rgb(0 0 0 / 0) 100%)}
-.jij-held__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:-2%;inset-block-end:4px;block-size:94%;inline-size:auto;
-  filter:drop-shadow(-2px -1px 0 rgb(255 226 160 / .55)) drop-shadow(0 14px 18px rgb(0 0 0 / .55))}
-.jij-held__tekst{/* beeld */position:relative;z-index:calc(var(--stapel-boven) + 1);padding:var(--s-5);max-inline-size:60%;color:#F3F1EA;
-  display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2)}
-.jij-held__boven{/* beeld */font-size:var(--t-xs);letter-spacing:.01em;text-transform:none;color:#E7C77D;font-weight:var(--g-half)}
-.jij-held h1{/* beeld */font-family:var(--f-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);color:#FFF8E8;overflow-wrap:anywhere;
-  text-shadow:0 2px 12px rgb(0 0 0 / .6)}
-.jij-held h1:focus{outline:none}
-.jij-held__rang{/* beeld */display:inline-flex;align-items:center;gap:6px;color:#F0D594;font-weight:var(--g-half);font-size:var(--t-s)}
-@media (width >= 1024px){ .jij-held__rang{font-size:var(--t-m)} }
-.jij-held__meter{inline-size:min(100%,320px);display:flex;flex-direction:column;gap:6px}
-.jij-held__meter .meter__rij{/* beeld */color:#D2D8DA;font-size:var(--t-s)}
-.jij-held__meter .meter__rij b{/* beeld */color:#FFF8E8}
-.jij-held__meter .meter{/* beeld */background:rgb(255 255 255 / .14)}
-.jij-held__volgende{/* beeld */font-size:var(--t-xs);color:#AEB8BC}
-.jij-held__chips{display:flex;flex-wrap:wrap;gap:6px}
-.jij-held .chip{/* beeld */background:rgb(10 16 22 / .72);color:#E6EAEA;text-decoration:none;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
-.jij-held .chip.chip--vip,.jij-held .chip.chip--hr{/* beeld */color:#F0D594;box-shadow:inset 0 0 0 1px rgb(231 199 125 / .5)}
-.jij-held__fam:hover{/* beeld */background:rgb(10 16 22 / .9)}
-.jij-held__fam .wapen{margin-inline-start:-4px}
-.jij-held__knop{/* beeld */background:rgb(10 16 22 / .6);color:#F3F1EA;border-color:rgb(255 255 255 / .25);min-block-size:40px;font-size:var(--t-s)}
+.jij-held{position:relative;display:flex;align-items:center;gap:var(--s-4);block-size:168px;padding:0 var(--s-5) 0 132px;border-radius:var(--r-xl);
+  overflow:hidden;isolation:isolate;border:1px solid color-mix(in oklab,var(--deel-jij) 35%,var(--lijn));box-shadow:var(--schaduw-1);contain:layout paint;
+  background:radial-gradient(60% 120% at 14% 100%,color-mix(in oklab,var(--deel-jij) 26%,transparent),transparent 70%),var(--vlak)}
+.jij-held__pop{position:absolute;inset-inline-start:14px;inset-block-end:-4px;block-size:164px;inline-size:auto;z-index:var(--stapel-basis)}
+.jij-held__tekst{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-inline-size:0}
+.jij-held__naam{font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-m);color:var(--tekst-2);overflow-wrap:anywhere}
+.jij-held__rang{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);text-transform:uppercase;
+  letter-spacing:.02em;color:var(--deel-jij);overflow-wrap:anywhere}
+.jij-held__chips{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:var(--s-2)}
 
-.jij-zoek{position:relative;display:flex;align-items:center}
+.jij-raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:var(--s-4) var(--s-2)}
+.jij-groep{--g:var(--deel-start);grid-column:span var(--n);min-inline-size:0}
+.jij-groep[data-groep="misdaden"]{--g:var(--deel-misdaden)}
+.jij-groep[data-groep="casino"]{--g:var(--deel-casino)}
+.jij-groep[data-groep="geld"]{--g:var(--deel-geld)}
+.jij-groep[data-groep="leven"]{--g:var(--deel-stad)}
+.jij-groep[data-groep="macht"]{--g:var(--deel-jij)}
+.jij-groep[data-groep="straks"]{--g:var(--tekst-3)}
+.jij-groep__kop{margin:0 0 6px;font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
+.jij-groep__tegels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--s-2)}
+.jij-tegel{display:flex;flex-direction:column;gap:2px;block-size:92px;padding:10px 8px 8px 10px;border-radius:var(--r-m);background:var(--vlak);
+  border:1px solid var(--lijn);box-shadow:inset 0 3px 0 var(--g),var(--schaduw-1);color:var(--tekst);text-decoration:none;min-inline-size:0;
+  transition:transform var(--d-druk) var(--e-std)}
+a.jij-tegel:hover{background:var(--vlak-2)}
+a.jij-tegel:active{transform:scale(.97)}
+a.jij-tegel:focus-visible{outline:none;box-shadow:inset 0 3px 0 var(--g),0 0 0 2px var(--focus-kleur)}
+.jij-tegel__ico{display:flex;block-size:20px;margin-block-end:2px;color:var(--g)}
+.jij-tegel__ico .ico{inline-size:20px;block-size:20px}
+.jij-tegel__ico .wapen{inline-size:auto;block-size:22px;filter:none}
+.jij-tegel__naam{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jij-tegel__stand{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  font-variant-numeric:tabular-nums}
+.jij-tegel.is-let{background:color-mix(in oklab,var(--g) 12%,var(--vlak))}
+.jij-tegel.is-let .jij-tegel__stand{color:var(--tekst);font-weight:var(--g-half)}
+.jij-tegel.is-dicht{background:transparent;border-style:dashed;box-shadow:none;color:var(--tekst-2)}
+.jij-tegel.is-dicht .jij-tegel__ico{color:var(--tekst-3)}
+.jij-tegel.is-dicht .jij-tegel__stand{color:var(--tekst-3)}
+
+.jij-zoek{position:relative;display:flex;align-items:center;margin-block-start:var(--s-2)}
 .jij-zoek__ico{position:absolute;inset-inline-start:14px;color:var(--tekst-3);pointer-events:none}
-.jij-zoek__veld{inline-size:100%;min-block-size:52px;padding-inline:46px 46px;font-size:var(--t-m);border-radius:var(--r-l)}
+.jij-zoek__veld{inline-size:100%;min-block-size:48px;padding-inline:46px 46px;font-size:var(--t-m);border-radius:var(--r-l)}
 .jij-zoek__toets{position:absolute;inset-inline-end:12px;min-inline-size:24px;block-size:24px;display:grid;place-items:center;border-radius:6px;
   border:1px solid var(--lijn-sterk);color:var(--tekst-3);font:var(--g-half) var(--t-xs)/1 var(--f-tekst);pointer-events:none}
 .jij-zoek__veld:focus+.jij-zoek__toets,.jij-zoek__veld:not(:placeholder-shown)+.jij-zoek__toets{opacity:0}
 
 .jij-inhoud{display:flex;flex-direction:column;gap:var(--s-3)}
-.jij-tegels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);background:var(--vlak);border:1px solid var(--lijn);
-  border-radius:var(--r-l);box-shadow:var(--rand-licht),var(--schaduw-1);overflow:hidden}
-.jij-tegels>li+li>.rij{border-block-start:1px solid var(--lijn)}
-.jij-rij{min-block-size:72px}
+.jij-inhoud:empty{display:none}
+.jij-rij{min-block-size:56px}
 .jij-rij .rij__sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .jij-rij .rij__tekst{min-inline-size:0;flex:1}
 .jij-rij:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .jij-rij.is-dicht .rij__titel{color:var(--tekst-2)}
-.jij-rij .rij__icoon .wapen{display:block}
 .rij__icoon--jij{background:color-mix(in oklab,var(--deel-jij) 18%,transparent);color:var(--deel-jij)}
 .rij__icoon--vip{background:var(--vip-vlak);color:var(--vip)}
-.jij-verder{font-size:var(--t-s);color:var(--tekst-2);font-weight:var(--g-half);margin-block-start:var(--s-2);letter-spacing:.04em}
 
 @media (width >= 1024px){
   .jij-pagina{gap:var(--s-5)}
-  .jij-held{min-block-size:500px;align-items:center}
-  .jij-held__tekst{padding:var(--s-8) var(--s-10);max-inline-size:52%;gap:var(--s-3)}
-  .jij-held h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
-  .jij-held__pop{inset-inline-end:13%;block-size:97%;inset-block-end:2px}
-  .jij-held__podium{inset-inline-end:2%;inline-size:56%}
-  .jij-tegels{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--lijn)}
-  .jij-tegels>li{background:var(--vlak)}
-  .jij-tegels>li+li>.rij{border-block-start:0}
-  .jij-tegels .jij-rij{min-block-size:84px;padding:var(--s-4) var(--s-5)}
-  .jij-tegels .rij__icoon{inline-size:48px;block-size:48px}
+  .jij-held{block-size:200px;padding-inline-start:196px}
+  .jij-held__pop{block-size:196px;inset-inline-start:40px}
+  .jij-held__rang{font-size:var(--t-3xl);line-height:var(--l-3xl)}
+  .jij-raster{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s-5) var(--s-3)}
+  .jij-groep{grid-column:span var(--nb)}
+  .jij-groep__tegels{grid-template-columns:repeat(var(--nb),minmax(0,1fr));gap:var(--s-3)}
+  .jij-tegel{block-size:96px;padding:var(--s-3) var(--s-3) var(--s-3) var(--s-4)}
+  .jij-tegel__naam{font-size:var(--t-m);line-height:var(--l-m)}
+  .jij-tegel__stand{font-size:var(--t-s);line-height:var(--l-s)}
+  .jij-zoek{max-inline-size:560px}
 }
 
 /* ================================================================ Familie ============================================ */

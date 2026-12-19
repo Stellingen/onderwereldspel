@@ -515,7 +515,7 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
       await start(page, { zaad: 9, moeilijk: 0.5 });
       await page.clock.runFor(100);
       const r = await page.evaluate(() => {
-        const k = OW.kleding.kleur('spijkerjack', 'blauw').c, t = OW.Man.kleding.stof(null, { c: { c: k } });
+        const k = OW.kleding.kleur('leer', 'cognac-leer').c, t = OW.Man.kleding.stof(null, { c: { c: k } });
         const doelen = [t.b, t.l, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
         const c = MG.huidig.doek.canvas, sc = c.width / 360;
         const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * sc));
@@ -532,9 +532,9 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
     };
     const zonder = await meet();
     // (de oranje werkjas van eerst bestaat niet meer in de catalogus; een vervallen stuk verdwijnt stil uit de kast)
-    await page.evaluate(() => OW.kleding.zet({ aan: { jas: { id: 'spijkerjack', variant: 'blauw' } }, toon: {} }));
+    await page.evaluate(() => OW.kleding.zet({ aan: { jas: { id: 'leer', variant: 'cognac-leer' } }, toon: {} }));
     const met = await meet();
-    console.log(`# kast in de minigame: blauw spijkerjack ${zonder.n} → ${met.n} pixels`);
+    console.log(`# kast in de minigame: cognac leren jas ${zonder.n} → ${met.n} pixels`);
     assert.ok(met.n > 100 && met.n > zonder.n * 5 + 50, `de jas staat aan in de minigame: ${zonder.n} → ${met.n} pixels`);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }

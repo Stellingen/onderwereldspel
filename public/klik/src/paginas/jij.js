@@ -1,15 +1,16 @@
-/* paginas/jij.js (M2-20, ontwerp 03 §3.1 en §4.7, STIJL §3): de pagina Jij op /game/jij.
+/* paginas/jij.js (M2-20; eenvoudronde 19 december, pakket Jij): de pagina Jij op /game/jij, de kaart van het hele spel.
  *
- * Bovenaan je personage groot op een avondgracht, met je straatnaam, rang en stap, de meter naar de volgende stap, je
- * familie en je lidmaatschap. Daaronder zoeken naar alles in het spel (bestemmingen en handelingen, ook wat nog dicht is,
- * met de rang waarop het opengaat) en de zes onderdelen van Jij, elk met een statusregel ("Er loopt een training tot
- * 14:32", "Plek 13 van 412 dit seizoen", "Je zit bij De Neonclub"). Onderaan Pixelstad, Verhaal en Hulp.
+ * Van boven naar onder: de grote kop JIJ in de kleur van de plek; je personage met naam, rang en lidlabel in één compact
+ * blok (hooguit 220 px op de telefoon); dan het raster met elke plek van het spel die voor jou open is, in groepen met een
+ * eigen kleur zoals Meer in het oude spel. Elke tegel heeft een naam, een pictogram en één regel stand uit echte gegevens
+ * ("4 stuks aan", "klaar over 0:40", "#13"). Wat nog dicht is staat als hooguit één rij dichte tegels met de rang waarop
+ * het opengaat; de rest niet. Onderaan zoeken naar alles in het spel, ook wat dieper zit (kliniek, codes, roulette).
  *
- * De enige pagina 'jij' (de tijdelijke lijst van M1-26 in jij-trainen.js is weg).
+ * Gegevens: T en S (geld, energie, bajes, bezit, lid), OW.klussen (wat nu kan), OW.kleding (wat je draagt), OW.doelen,
+ * en bij het openen GET /api/training, /api/klusje, /api/autos en /api/huurmoord (alleen als die plek open is),
+ * OW.familie.haal() en OW.ranglijst.mijnPlek(). Zolang iets er niet is, staat de vaste regel er, zodat niets verspringt.
  * Toetsen: / zet de focus in het zoekveld (niet als je al typt of een spel speelt), Enter gaat naar de eerste uitkomst,
  * pijl omlaag naar de lijst, Escape maakt het veld leeg.
- * Statusregels komen van GET /api/training, /api/familie (OW.familie) en /api/ranglijst (OW.ranglijst); zolang die er niet
- * zijn staat de vaste zin er, zodat niets verspringt.
  */
 (function (w) {
   'use strict';
@@ -17,159 +18,261 @@
   const { h } = OW;
   const TX = () => (OW.teksten && OW.teksten.jij) || null;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
-  const ONDERDELEN = [
-    ['uitrusting', 'Uitrusting', '/game/jij/uitrusting', 'hanger', 'messing'],
-    ['achtergrond', 'Achtergrond', '/game/jij/achtergrond', 'boek', 'jij'],
-    ['uiterlijk', 'Uiterlijk', '/game/jij/uiterlijk', 'pet', 'messing'],
-    ['trainen', 'Trainen en bijkomen', '/game/jij/trainen', 'halter', 'geld'],
-    ['doelen', 'Doelen', '/game/jij/doelen', 'doel', 'messing'],
-    ['familie', 'Familie', '/game/jij/familie', 'familie', 'jij'],
-    ['ranglijst', 'Ranglijst', '/game/jij/ranglijst', 'trofee', 'messing'],
-    ['lid', 'Lidmaatschap', '/game/jij/lid', 'kroon', 'vip'],
-    ['instellingen', 'Profiel en instellingen', '/game/jij/instellingen', 'tandwiel', '']
+
+  // ---------------------------------------------------------------- de plekken
+  // Dezelfde grenzen als de schil (ui/schil.js) en Misdaden (paginas/straat-klussen.js, BLOKKEN).
+  const R_BANK = () => (OW.regels && OW.regels.bank && OW.regels.bank.SPAAR.vanafRang) || 2;   // Loopjongen
+  const R_TRAIN = () => (OW.regels && OW.regels.vaardigheid && OW.regels.vaardigheid.TRAINING.VANAF_RANG) || 1;
+  const R_FAM = () => {                                   // de eerste familie waar je bij kunt
+    const F = OW.data && OW.data.families;
+    return F && F.FAMILIES ? Math.min(...F.FAMILIES.map(f => f.vanafRang)) : 2;
+  };
+  const GROEPEN = ['misdaden', 'casino', 'geld', 'leven', 'macht', 'overig'];
+  // [id, pad, icoon, groep, vanaf rang]
+  const PLEKKEN = [
+    ['klussen', '/game/straat/klussen', 'straat', 'misdaden', 0],
+    ['werk', '/game/straat/werk', 'zak', 'misdaden', 0],
+    ['autos', '/game/straat/autos', 'auto', 'misdaden', 3],
+    ['huurmoord', '/game/straat/huurmoord', 'vizier', 'misdaden', 10],
+    ['bajes', '/game/bajes', 'tralies', 'misdaden', 0],
+    ['casino', '/game/casino', 'casino', 'casino', 2],
+    ['bank', '/game/geld/bank', 'bank', 'geld', R_BANK],
+    ['beurs', '/game/geld/beurs', 'beleggen', 'geld', 3],
+    ['bezit', '/game/geld/bezit', 'zaak', 'geld', R_BANK],
+    ['witwassen', '/game/geld/witwassen', 'witwassen', 'geld', R_BANK],
+    ['uitrusting', '/game/jij/uitrusting', 'hanger', 'leven', 0],
+    ['uiterlijk', '/game/jij/uiterlijk', 'pet', 'leven', 0],
+    ['trainen', '/game/jij/trainen', 'halter', 'leven', R_TRAIN],
+    ['familie', '/game/jij/familie', 'familie', 'macht', R_FAM],
+    ['ranglijst', '/game/jij/ranglijst', 'trofee', 'macht', 0],
+    ['doelen', '/game/jij/doelen', 'doel', 'macht', 0],
+    ['lid', '/game/jij/lid', 'kroon', 'overig', 0],
+    ['instellingen', '/game/jij/instellingen', 'tandwiel', 'overig', 0],
+    ['stad', '/game/stad', 'stad', 'overig', 0],
+    ['verhaal', '/verhaal/start', 'boek', 'overig', 0],
+    ['hulp', '/hulp', 'info', 'overig', 0]
   ];
+  const STRAKS_MAX = 3;                                    // dichte tegels: hooguit één rij
+  const vanafVan = x => (typeof x === 'function' ? x() : x);
 
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const R = () => OW.regels && OW.regels.rangen;
-  function rangStand() {
-    const xp = +tegoed().xp || 0;
-    const r = R();
-    const s = r.stand(xp);
-    const van = r.stapBegin(s.rang, s.stap);
-    const tot = s.volgendeXp;
-    return { xp, rang: s.rang, naam: s.naam, stap: s.stap, van, tot, deel: Math.max(0, Math.min(1, (xp - van) / Math.max(1, tot - van))) };
-  }
+  const rangNu = () => R().stand(+tegoed().xp || 0).rang;
   const naam = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || '';
   const tier = () => (w.T && w.T.tier) || 0;
+  const euro = c => OW.geld.tekst(Math.max(0, +c || 0), { soort: 'bezit', ruimte: 'krap' });
+  const casinoMag = () => !(OW.casino && OW.casino.mag && !OW.casino.mag());
 
-  // ---------------------------------------------------------------- statusregels
-  const training = { data: null, bezig: null };
-  function haalTraining() {
-    if (!training.bezig && R() && rangStand().rang >= 1) {
-      training.bezig = OW.api.get('/api/training').then(a => { training.data = a; }, () => {})
-        .finally(() => { training.bezig = null; OW.na(false); });
+  // ---------------------------------------------------------------- gegevens die de pagina zelf ophaalt
+  const srv = { training: null, werk: null, autos: null, huurmoord: null, plek: null };
+  function haal(sleutel, pad) {
+    OW.api.get(pad).then(a => { srv[sleutel] = a; OW.na(false); }, () => {});
+  }
+  function haalAlles() {
+    const r = rangNu();
+    if (r >= R_TRAIN()) haal('training', '/api/training');
+    haal('werk', '/api/klusje');
+    if (r >= 3) haal('autos', '/api/autos');
+    if (r >= 10) haal('huurmoord', '/api/huurmoord');
+    if (OW.familie) OW.familie.haal().catch(() => {});
+    if (OW.ranglijst) OW.ranglijst.mijnPlek().then(p => { srv.plek = p; OW.na(false); }, () => {});
+    if (OW.doelen && OW.doelen.haal) OW.doelen.haal('d').catch(() => {});
+  }
+
+  // ---------------------------------------------------------------- de stand per tegel
+  // {tekst, tot (ms, als afteller achter de tekst), let (true: er wacht iets op je)}
+  function klussenStand(t) {
+    const K = OW.klussen;
+    if (!K || !OW.regels.misdaden) return { tekst: t.klussen };
+    const i = K.info();
+    if (i.cel) return { tekst: t.vast, let: true };
+    let n = 0, eerst = Infinity;
+    for (const k of OW.regels.misdaden.KLUSSEN) {
+      if (k.rang > i.rang) continue;
+      const d = K.doel(k, i);
+      if (d.kan) n++;
+      else if (d.reden && d.reden.tot > i.nu) eerst = Math.min(eerst, d.reden.tot);
+    }
+    if (n) return { tekst: t.klussenKan(n) };
+    return eerst < Infinity ? { tekst: t.klussenWacht, tot: eerst } : { tekst: t.klussen };
+  }
+  function celTot() {
+    const b = (w.T && w.T.bron) || {}, j = (w.T && w.T.justitie) || {};
+    const tot = (b.cel && b.cel.tot) || j.cel_tot || 0;
+    return tot > OW.nu() ? tot : 0;
+  }
+  function stand(id) {
+    const t = TX().hub.stand, nu = OW.nu();
+    const tg = tegoed(), wit = (w.T && w.T.wit) || {};
+    switch (id) {
+      case 'klussen': return klussenStand(t);
+      case 'werk': {
+        const d = srv.werk;
+        if (!d) return { tekst: t.werk };
+        const lopend = d.lopend || [];
+        if (lopend.some(l => l.klaar <= nu)) return { tekst: t.werkKlaar, let: true };
+        if (lopend.length) return { tekst: t.werkBezig, tot: Math.min(...lopend.map(l => l.klaar)) };
+        return { tekst: t.werkLoon(euro(d.loonPerUur)) };
+      }
+      case 'autos': {
+        const d = srv.autos;
+        return d && d.garage ? { tekst: t.garage(d.garage.bezet, d.garage.max) } : { tekst: t.autos };
+      }
+      case 'huurmoord': {
+        const d = srv.huurmoord;
+        if (!d) return { tekst: t.huurmoord };
+        if (d.opdracht) return { tekst: t.opdracht, let: true };
+        return { tekst: t.contracten((d.contracten || []).filter(c => c.open).length) };
+      }
+      case 'bajes': { const c = celTot(); return c ? { tekst: t.celTot, tot: c, let: true } : { tekst: t.vrij }; }
+      case 'casino': return { tekst: t.spellen(OW.casino && OW.casino.lobby ? OW.casino.lobby.IDS.length : 12) };
+      case 'bank': return { tekst: t.bank(euro((+tg.bank || 0) + (+wit.spaar || 0) + (+wit.deposito || 0))) };
+      case 'beurs': return { tekst: +wit.beleggen > 0 ? t.belegd(euro(wit.beleggen)) : t.nietsBelegd };
+      case 'bezit': return { tekst: t.bezit(((w.T && w.T.bezit) || []).length) };
+      case 'witwassen': return { tekst: t.zwart(euro(tg.zwart)) };
+      case 'uitrusting': {
+        const k = OW.kleding && OW.kleding.stand();
+        return { tekst: t.stuks(k && k.aan ? Object.keys(k.aan).filter(p => k.aan[p]).length : 0) };
+      }
+      case 'uiterlijk': {
+        const ch = w.S && w.S.profiel && w.S.profiel.char, E = OW.teksten.eersteDag;
+        if (!ch || !OW.Persoon || !E || !E.namen) return { tekst: TX().hub.namen.uiterlijk };
+        const k = OW.Persoon.keuzes(ch);
+        return { tekst: t.uiterlijk(E.namen.snit[k.snit] || k.snit, E.namen.baard[k.baard] || k.baard) };
+      }
+      case 'trainen': {
+        const d = srv.training;
+        const bezig = d ? (d.plekken || []).filter(x => x.bezig) : [];
+        if (bezig.some(x => x.bezig.klaar <= nu)) return { tekst: t.trainenKlaar, let: true };
+        if (bezig.length) return { tekst: t.trainenBezig, tot: Math.min(...bezig.map(x => x.bezig.klaar)) };
+        const b = (w.T && w.T.bron) || {};
+        return { tekst: t.gezond(typeof b.gezondheid === 'number' ? Math.round(b.gezondheid) : 100) };
+      }
+      case 'familie': {
+        const d = OW.familie && OW.familie.data();
+        const f = d && d.jij && d.jij.familie && d.families.find(x => x.id === d.jij.familie);
+        return f ? { tekst: f.naam, wapen: f.id } : { tekst: t.familie };
+      }
+      case 'ranglijst': {
+        const p = srv.plek;
+        return p ? { tekst: p.geschat ? t.plekOngeveer(p.plek) : t.plek(p.plek) } : { tekst: t.ranglijst };
+      }
+      case 'doelen': {
+        const s = OW.doelen && OW.doelen.stand ? OW.doelen.stand() : null;
+        if (!s) return { tekst: t.doelen };
+        return s.ophalen ? { tekst: t.doelenOphalen, let: true } : { tekst: t.doelenStand(s.af, s.n) };
+      }
+      case 'lid': {
+        const tt = w.T && w.T.tier_tot;
+        if (tier() && tt) { const d = OW.tijd.delen(tt); return { tekst: t.lidTot(t.lid[tier()], d.d + ' ' + TX().maanden[d.m - 1]) }; }
+        return { tekst: t.lid[tier()] || t.lid[0] };
+      }
+      case 'instellingen': return { tekst: t.thema[document.documentElement.getAttribute('data-thema') === 'dag' ? 'dag' : 'nacht'] };
+      case 'stad': {
+        const L = OW.regels && OW.regels.lid, opent = L && +L.STAD_OPENT;
+        if (opent && nu < opent) { const d = OW.tijd.delen(opent); return { tekst: t.stadDicht(d.d, TX().hub.maandVol[d.m - 1]) }; }
+        return { tekst: tier() ? t.stadOpen : t.stadLid };
+      }
+      default: return { tekst: t[id] || '' };
     }
   }
-  let plek = null;
-  function haalPlek() {
-    if (OW.ranglijst) OW.ranglijst.mijnPlek().then(p => { plek = p; OW.na(false); }, () => {});
-  }
 
-  function status(id) {
+  // het raster: open plekken per groep, en hooguit één rij met wat het eerst opengaat
+  function model() {
+    const rang = rangNu();
+    const open = [], dicht = [];
+    for (const [id, pad, ic, groep, v] of PLEKKEN) {
+      if (id === 'casino' && !casinoMag()) continue;
+      const vanaf = vanafVan(v);
+      if (rang >= vanaf) open.push(Object.assign({ id, pad, ico: ic, groep }, stand(id)));
+      else dicht.push({ id, pad, ico: ic, groep, vanaf });
+    }
+    dicht.sort((a, b) => a.vanaf - b.vanaf);
+    return { groepen: GROEPEN.map(g => ({ id: g, tegels: open.filter(x => x.groep === g) })).filter(g => g.tegels.length),
+      straks: dicht.slice(0, STRAKS_MAX) };
+  }
+  const modelSleutel = m => JSON.stringify(m);
+
+  const buiten = pad => !pad.startsWith('/game');
+  function tegelHtml(x) {
     const t = TX().hub;
-    if (id === 'lid') return { tekst: t.lid[tier()] || t.lid[0] };
-    if (id === 'trainen' && training.data) {
-      const bezig = (training.data.plekken || []).filter(x => x.bezig);
-      const nu = OW.nu();
-      if (bezig.some(x => x.bezig.klaar <= nu)) return { tekst: t.rijen.trainen, chip: t.trainenKlaar, chipKlasse: 'chip--geld' };
-      if (bezig.length) return { tekst: t.trainenBezig(OW.tijd.klok(Math.min(...bezig.map(x => x.bezig.klaar)))) };
-    }
-    if (id === 'familie' && OW.familie && OW.familie.data()) {
-      const d = OW.familie.data();
-      const f = d.jij && d.jij.familie && d.families.find(x => x.id === d.jij.familie);
-      if (f) return { tekst: OW.nu() >= d.periode.oorlogVan ? t.familieOorlog(f.naam) : t.familieIn(f.naam), wapen: f.id };
-    }
-    if (id === 'ranglijst' && plek) return { tekst: plek.geschat ? t.plekOngeveer(plek.plek) : t.plek(plek.plek, plek.van) };
-    return { tekst: t.rijen[id] };
+    const nav = buiten(x.pad) ? '' : OW.ruw(' data-nav');
+    return h`<li><a class="jij-tegel${x.let ? ' is-let' : ''}" href="${x.pad}"${nav} data-k="${x.id}">
+      <span class="jij-tegel__ico">${x.wapen && OW.familie ? OW.familie.wapen(x.wapen, 22) : ico(x.ico)}</span>
+      <b class="jij-tegel__naam">${t.namen[x.id]}</b>
+      <span class="jij-tegel__stand">${x.tekst}${x.tot ? h` ${OW.tot(x.tot)}` : ''}</span></a></li>`;
   }
-  function statusSleutel() {
-    const f = OW.familie && OW.familie.data();
-    return [tier(), training.data ? JSON.stringify((training.data.plekken || []).map(x => x.bezig ? x.bezig.klaar : 0)) : '',
-      f && f.jij ? f.jij.familie || '' : '', f ? OW.nu() >= f.periode.oorlogVan : false, plek ? plek.plek + '/' + plek.van : ''];
+  function dichtHtml(x) {
+    const t = TX().hub;
+    return h`<li><div class="jij-tegel is-dicht" data-k="${x.id}" data-groep="${x.groep}" aria-disabled="true">
+      <span class="jij-tegel__ico">${ico('slot')}</span>
+      <b class="jij-tegel__naam">${t.namen[x.id]}</b>
+      <span class="jij-tegel__stand">${t.vanaf(R().RANGEN[x.vanaf].naam)}</span></div></li>`;
+  }
+  function groepHtml(id, titel, tegels, teken) {
+    const n = Math.min(3, tegels.length), nb = Math.min(6, tegels.length);
+    return h`<section class="jij-groep" data-groep="${id}" style="--n:${n};--nb:${nb}" aria-labelledby="jij-g-${id}">
+      <h2 class="jij-groep__kop" id="jij-g-${id}">${titel}</h2>
+      <ul class="jij-groep__tegels" role="list">${tegels.map(teken)}</ul></section>`;
+  }
+  function rasterHtml(m) {
+    const t = TX().hub;
+    return h`${m.groepen.map(g => groepHtml(g.id, t.groepen[g.id], g.tegels, tegelHtml))}
+      ${m.straks.length ? groepHtml('straks', t.straks, m.straks, dichtHtml) : ''}`;
   }
 
   // ---------------------------------------------------------------- zoeken
   function zoekUit(q) {
     const t = TX();
-    const rang = rangStand().rang;
+    const rang = rangNu();
     const woorden = q.toLowerCase().split(/\s+/).filter(Boolean);
     return t.index.filter(x => {
       const tekst = (x[1] + ' ' + x[4]).toLowerCase();
       return woorden.every(wd => tekst.includes(wd));
-    }).map(x => ({ id: x[0], naam: x[1], naar: x[2], ico: x[3], dicht: x[5] != null && rang < x[5], vanaf: x[5] }));
+    }).filter(x => x[0] !== 'casino' && x[0] !== 'roulette' && x[0] !== 'blackjack' || casinoMag())
+      .map(x => ({ id: x[0], naam: x[1], naar: x[2], ico: x[3], dicht: x[5] != null && rang < x[5], vanaf: x[5] }));
   }
-  const buiten = pad => !pad.startsWith('/game');
-
   function rijHtml(r) {
     const t = TX().hub;
     const nav = buiten(r.naar) ? '' : OW.ruw(' data-nav');
     return h`<li data-k="${r.id}"><a class="rij jij-rij${r.dicht ? ' is-dicht' : ''}" href="${r.naar}"${nav}>
-      <span class="rij__icoon${r.kleur ? ' rij__icoon--' + r.kleur : ''}">${r.wapen && OW.familie ? OW.familie.wapen(r.wapen, 30) : ico(r.ico)}</span>
-      <span class="rij__tekst"><span class="rij__titel">${r.naam}</span>${r.tekst ? h`<span class="rij__sub">${r.tekst}</span>` : ''}</span>
+      <span class="rij__icoon">${ico(r.ico)}</span>
+      <span class="rij__tekst"><span class="rij__titel">${r.naam}</span>${r.dicht ? h`<span class="rij__sub">${t.vanafLang(R().RANGEN[r.vanaf].naam)}</span>` : ''}</span>
       ${r.dicht ? h`<span class="chip chip--slot">${ico('slot', 'ico ico--s')}${t.vanaf(R().RANGEN[r.vanaf].naam)}</span>` : ''}
-      ${r.chip ? h`<span class="chip ${r.chipKlasse || 'chip--geld'}">${r.chip}</span>` : ''}
       ${ico(buiten(r.naar) ? 'extern' : 'pijl-r', 'ico rij__pijl')}</a></li>`;
   }
-
-  function lijstHtml(q) {
+  function uitkomstHtml(q) {
     const t = TX().hub;
     q = q.trim();
-    if (q) {
-      const uit = zoekUit(q);
-      if (!uit.length) {
-        return h`<div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('zoek')}</span><h2 class="leeg__titel">${t.niets(q)}</h2><p>${t.nietsTekst}</p></div>`;
-      }
-      return h`<ul class="lijst jij-lijst" role="list" aria-label="${t.gevonden(uit.length)}">${uit.map(r => rijHtml(Object.assign(r, { tekst: r.dicht ? t.vanafLang(R().RANGEN[r.vanaf].naam) : '' })))}</ul>`;
-    }
-    const gratis = !tier();
-    return h`<h2 class="vh">${t.onderdelen}</h2>
-      <ul class="jij-tegels" role="list">${ONDERDELEN.map(([id, nm, naar, ic, kleur]) => {
-        const s = status(id);
-        return rijHtml({ id, naam: nm, naar, ico: ic, kleur, tekst: s.tekst, chip: s.chip, chipKlasse: s.chipKlasse, wapen: s.wapen });
-      })}</ul>
-      <h2 class="jij-verder">${t.verder}</h2>
-      <ul class="lijst jij-lijst" role="list">
-        ${rijHtml(stadRij(t, gratis))}
-        ${rijHtml({ id: 'verhaal', naam: t.verhaal, naar: '/verhaal/start', ico: 'boek', tekst: t.verhaalSub })}
-        ${rijHtml({ id: 'hulp', naam: t.hulp, naar: '/hulp', ico: 'info', tekst: t.hulpSub })}
-      </ul>`;
+    if (!q) return '';
+    const uit = zoekUit(q);
+    if (!uit.length) return h`<div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('zoek')}</span><h2 class="leeg__titel">${t.niets(q)}</h2><p>${t.nietsTekst}</p></div>`;
+    return h`<ul class="lijst jij-lijst" role="list" aria-label="${t.gevonden(uit.length)}">${uit.map(rijHtml)}</ul>`;
   }
 
-  // de Pixelstad: tot STAD_OPENT (gedeeld/regels/lid.js) de pagina "in aanbouw" op /game/stad, met de datum
-  function stadRij(t, gratis) {
-    const L = OW.regels && OW.regels.lid;
-    const opent = L && +L.STAD_OPENT;
-    if (opent && OW.nu() < opent) {
-      const d = OW.tijd.delen(opent);
-      return { id: 'stad', naam: t.stad, naar: '/game/stad', ico: 'stad', tekst: t.stadDicht(d.d, t.maandVol[d.m - 1]) };
-    }
-    return { id: 'stad', naam: t.stad, naar: '/game/stad', ico: 'stad', tekst: t.stadSub, chip: gratis ? 'VIP' : null, chipKlasse: 'chip--vip' };
-  }
-
-  // ---------------------------------------------------------------- bovenstuk
+  // ---------------------------------------------------------------- jij zelf: personage, naam, rang en lidlabel
   function heldHtml() {
-    const t = TX().hub, r = rangStand(), RG = R();
-    const volgende = RG.RANGEN[r.rang + 1];
-    const f = OW.familie && OW.familie.data();
-    const mijnF = f && f.jij && f.jij.familie && f.families.find(x => x.id === f.jij.familie);
+    const t = TX(), r = R().RANGEN[rangNu()];
     const lid = tier();
-    return h`<p class="jij-held__boven">${t.titel}</p>
-      <h1 tabindex="-1" id="jij-t">${naam() || t.titel}</h1>
-      <p class="jij-held__rang">${ico('ster', 'ico ico--s')}${t.rang(r.naam, r.stap, RG.STAPPEN)}</p>
-      <div class="jij-held__meter">
-        <div class="meter__rij"><span>${t.meter(r.xp - r.van, r.tot - r.van)}</span><b>${Math.round(r.deel * 100)}%</b></div>
-        <div class="meter meter--messing meter--dik" aria-hidden="true"><i style="--w:${r.deel.toFixed(3)}"></i></div>
-        <p class="jij-held__volgende">${volgende ? t.volgende(volgende.naam) : t.top}</p>
-      </div>
+    return h`<p class="jij-held__naam">${naam()}</p>
+      <p class="jij-held__rang">${r.naam}</p>
       <div class="jij-held__chips">
-        ${lid ? h`<span class="chip ${lid === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon', 'ico ico--s')}${TX().lidNamen[lid]}</span>` : ''}
+        <span class="chip ${lid === 2 ? 'chip--hr' : lid ? 'chip--vip' : ''}" data-lid>${lid ? ico('kroon', 'ico ico--s') : ''}${t.lidNamen[lid]}</span>
         ${OW.aanzien ? OW.aanzien.chip(OW.aanzien.mijn()) : ''}
-        ${OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : ''}
-        <a class="chip jij-held__fam" href="/game/jij/familie" data-nav>${mijnF ? h`${OW.familie.wapen(mijnF.id, 18)}${mijnF.naam}` : h`${ico('familie', 'ico ico--s')}${t.geenFamilie}`}</a>
-      </div>
-      <a class="knop jij-held__knop" href="/game/jij/uitrusting" data-nav>${ico('hanger', 'ico ico--s')}${t.aanpassen}</a>`;
+      </div>`;
   }
 
   function geraamte() {
     const t = TX().hub;
     return h`<div class="jij-pagina">
-      <section class="jij-held" aria-labelledby="jij-t">
-        <canvas class="jij-held__beeld" width="1200" height="330" aria-hidden="true" data-eigen></canvas>
-        <div class="jij-held__podium" aria-hidden="true"></div>
+      <header class="plekkop jij-kop"><h1 tabindex="-1" id="jij-t">${t.titel}</h1></header>
+      <section class="jij-held" aria-label="${naam() || t.titel}">
         <canvas class="jij-held__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
         <span data-vak="jij-beeld" hidden></span>
         <div class="jij-held__tekst" data-vak="jij-held"></div>
       </section>
+      <h2 class="vh">${t.raster}</h2>
+      <div class="jij-raster" data-vak="jij-raster"></div>
       <div class="jij-zoek" role="search">
         <label class="vh" for="jij-zoek">${t.zoekLabel}</label>${ico('zoek', 'ico jij-zoek__ico')}
         <input class="invoer jij-zoek__veld" id="jij-zoek" type="search" autocomplete="off" spellcheck="false" placeholder="${t.zoek}"
@@ -187,13 +290,13 @@
       if (!TX()) { p.vak(root, () => !!TX(), () => ''); return; }
       p.ui.q = '';
       OW.morph(root, geraamte().html);
-      p.vak('jij-held', () => { const r = rangStand(); const f = OW.familie && OW.familie.data(); return [r.rang, r.stap, r.xp, tier(), naam(), f && f.jij ? f.jij.familie || '' : '', OW.aanzien ? JSON.stringify(OW.aanzien.mijn()) : '']; }, heldHtml);
-      p.vak('jij-lijst', () => [p.ui.q.trim(), rangStand().rang].concat(statusSleutel()), () => lijstHtml(p.ui.q));
+      p.vak('jij-held', () => [rangNu(), tier(), naam(), OW.aanzien ? JSON.stringify(OW.aanzien.mijn()) : ''], heldHtml);
+      let m = null;
+      p.vak('jij-raster', () => { m = model(); return modelSleutel(m); }, () => rasterHtml(m || model()));
+      p.vak('jij-lijst', () => [p.ui.q.trim(), rangNu()], () => uitkomstHtml(p.ui.q));
       p.vak('jij-tel', () => p.ui.q.trim(), () => { const q = p.ui.q.trim(); if (!q) return ''; const n = zoekUit(q).length; return n ? TX().hub.gevonden(n) : TX().hub.niets(q); });
-      const beeld = root.querySelector('.jij-held__beeld');
       const pop = root.querySelector('.jij-held__pop');
-      p.vak('jij-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : '', OW.leeftijd ? OW.leeftijd.trapNu() : ''], () => {
-        if (OW.straatbeeld) OW.straatbeeld.teken(beeld, { zaad: 19 });
+      p.vak('jij-beeld', () => [w.S && w.S.profiel && w.S.profiel.char ? JSON.stringify(w.S.profiel.char) : '', OW.leeftijd ? OW.leeftijd.trapNu() : ''], () => {
         if (OW.schil && OW.schil.tekenPersoon) { try { OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 420 }).catch(() => {}); } catch (e) { pop.hidden = true; } }
         return '';
       });
@@ -212,19 +315,17 @@
         }
       });
       p.toets(opToets);
-      haalTraining();
-      if (OW.familie) OW.familie.haal().catch(() => {});
-      haalPlek();
+      haalAlles();
     }
   });
 
-  // pijlen binnen de lijst van Jij, en / om te zoeken (aangemeld met p.toets in bouw; weg bij het verlaten)
+  // pijlen binnen de uitkomsten, en / om te zoeken (aangemeld met p.toets in bouw; weg bij het verlaten)
   function opToets(e) {
     const doel = e.target;
     const typt = doel && (doel.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(doel.tagName));
     if (e.key === '/' && !typt && !e.ctrlKey && !e.metaKey && !e.altKey && !(w.MG && w.MG.bezig) && !(OW.venster && OW.venster.open)) {
       const veld = document.getElementById('jij-zoek');
-      if (veld) { e.preventDefault(); veld.focus(); veld.select(); }
+      if (veld) { e.preventDefault(); veld.focus({ preventScroll: true }); veld.scrollIntoView({ block: 'center' }); veld.select(); }
       return;
     }
     if ((e.code === 'ArrowDown' || e.code === 'ArrowUp') && doel && doel.matches && doel.matches('.jij-inhoud a.rij')) {

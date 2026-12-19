@@ -71,3 +71,16 @@ GET /api/klus). Teksten noemen geen vaste getallen meer: `gevolg.zacht(n)` en `u
 Minigames: `MG.speel(id, {uitlegKort: true})` (mg-kern.js) slaat de uitleg vooraf over en toont één regel uitleg bij het
 aftellen. De kluskaart zet dat aan zodra de speler dat spel één keer heeft gezien (onthouden in `S.ui.uitleg['spel:<id>']`,
 dus "Uitleg opnieuw tonen" zet het terug). Andere spellen (bajes, auto's, casino) houden de uitleg zoals hij was.
+
+### E1, afronding
+- Meldingen: elke klusuitslag (ook gepakt en de vlucht) gaat nu als `OW.meld({ groep: 'klus', ... })` alleen naar
+  voorlezen; de banner op de kaart is de uitslag. De melding "waarom kan dit niet" bij een tik op een wachtknop gaat met
+  `postvak: false` (niet in de bel).
+- Kop: Misdaden gebruikt nu `.plekkop` van E3.
+- E4: tests/speel/stromen/eerste-uur.test.js speelt de klussen nu via de kaart (Speel op Klus nu van Start, daarna Snel
+  op Misdaden) en komt daarmee tot rang 2 (88 klussen, rang 1 na 12,8 min speltijd). Hij stopt daarna bij stap 5b op
+  Start: hij wacht op `.nu-doen` en `.intussen a[href="/game/jij/trainen"]` (energie op: wat kun je intussen). Die
+  klassen zijn van jouw Start; pas stap 5b aan op wat Start nu toont.
+- E2: in die run mislukte de eerste klus van een nieuwe speler twee keer bij willekeurig spelen ("Mislukt, 2 XP", geen
+  buit). Is dat de bedoeling binnen de zachte start? De energie per klus is nu 2 of 3 bij een tank van 180: 88 klussen
+  voor de tank leeg is (het herontwerp noemde ±14 per tank).
