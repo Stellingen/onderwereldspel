@@ -283,7 +283,7 @@
   .uit-podium__uit{min-block-size:24px}
   /* drie winkels naast elkaar: de naam heel ("Schapenstraat", speeltest eenvoud 12) */
   .uit-winkel{padding-inline:8px}
-  .uit-winkel b{font-size:13px;letter-spacing:-.01em}
+  .uit-winkel b{font-size:var(--t-xs);letter-spacing:-.01em}
   .uit-badge{block-size:24px;font-size:var(--t-xs)}
   .uit-slots{gap:4px}
   .uit-slot{min-block-size:38px;padding:3px 0 2px}

@@ -436,7 +436,8 @@ async function maakVlucht(o, rij, k, r, sterren, begin) {
 function vluchtBeeld(ticket, b, niv, start) {
   // de kans met het spel ligt tussen s = 0 en s = 1; overslaan telt als s 0,3. De uitslag geeft kansVoor en kans uit
   // dezelfde vluchtKans(), dus de knop kan de band tonen en de uitslag valt er altijd in (speeltest desktop punt 10)
-  const band = kv => ({ kansVoor: Math.round(kv), min: rond(vluchtKans(kv, 0), 1), max: rond(vluchtKans(kv, 1), 1), overslaan: rond(vluchtKans(kv, VLUCHT.OVERSLAAN_S), 1) });
+  // min: het zwakste spel dat nog telt (s = NIETS_S), zoals spelVan bij een klus; niets doen is de bodem
+  const band = kv => ({ kansVoor: Math.round(kv), min: rond(vluchtKans(kv, K.G.NIETS_S), 1), max: rond(vluchtKans(kv, 1), 1), overslaan: rond(vluchtKans(kv, VLUCHT.OVERSLAAN_S), 1) });
   const kvR = vluchtKansVoor(b, 'rennen', niv, null);
   const kansSpel = { rennen: rond(kvR, 1) };
   const kansBand = { rennen: band(vluchtKansVoor(b, 'rennen', niv, null)),

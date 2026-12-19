@@ -185,7 +185,8 @@
       "public/klik/src/css/40-schermen/maker.css",
       "public/klik/src/css/40-schermen/uitrusting.css",
       "public/klik/src/css/40-schermen/uiterlijk.css",
-      "public/klik/src/css/40-schermen/kopbeeld.css"
+      "public/klik/src/css/40-schermen/kopbeeld.css",
+      "public/klik/src/css/40-schermen/doelen-kort.css"
     ],
     "paden": [
       "/game/jij"

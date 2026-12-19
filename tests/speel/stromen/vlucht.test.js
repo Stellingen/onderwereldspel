@@ -188,7 +188,7 @@ async function openKlussen(sp) {
 }
 // de uitslag van de vlucht staat als banner op de kaart van de klus; het keuzeblad is dicht
 const BANNER = '[data-vak="kk-zakkenrollen"] .kk__uitslag';
-const banner = page => S.H.tot(page, s => { const b = document.querySelector(s); return b && !/Wegkomen\?/.test(b.innerText) && !document.querySelector('dialog.blad--keuze[open]') ? b.innerText : null; }, BANNER, 15000);
+const banner = page => S.H.tot(page, s => { const b = document.querySelector(s); return b && !/Wegkomen\?/i.test(b.innerText) && !document.querySelector('dialog.blad--keuze[open]') ? b.innerText : null; }, BANNER, 15000);
 const knoppen = page => page.evaluate(() => [...document.querySelectorAll('.vlucht__keuzes .knop')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
 // de vlucht spelen in de pagina: perfect (de goede beweging net na het teken) of niets
 async function speelVlucht(page, spel, bot) {
@@ -215,10 +215,10 @@ test('na een mislukte klus met kans op ontsnappen: keuze Rennen, Plankgas (met e
   const t = await zetVlucht(sp);
   const { context, page, fouten } = await openKlussen(sp);
   try {
-    assert.deepEqual(await knoppen(page), ['Rennen, 30 tot 60% kans', 'Plankgas met je sport, 37 tot 67% kans', 'Meegaan']);
+    assert.deepEqual(await knoppen(page), ['Rennen, 33 tot 88% kans', 'Plankgas met je sport, 42 tot 88% kans', 'Meegaan']);
     assert.match(await page.evaluate(() => document.querySelector('.vlucht').innerText), /De politie heeft je\. Ren weg, geef plankgas met je auto of ga mee: dan zit je 4 minuten vast\./);
     await page.click('[data-actie="klus-vlucht-mee"]');
-    assert.match(await banner(page), /^Meegegaan, \d+ minuten? cel/);
+    assert.match(await banner(page), /^Meegegaan, \d+ minu(?:ut|ten) cel/i);
     const r = await vluchtRij(t);
     assert.deepEqual([r.status, r.u.meegegaan, r.u.ontsnapt], ['klaar', true, false]);
     assert.ok(r.u.cel && r.u.cel.duurS > 0);
@@ -226,7 +226,7 @@ test('na een mislukte klus met kans op ontsnappen: keuze Rennen, Plankgas (met e
   } finally { await context.close(); }
 });
 
-test('vlucht perfect en niets: de score telt in de vluchtkans (45 + vaardigheid + autobonus + kleding − 6 × sterren + 30 × (s − 0,5))', { skip: process.env.OW_STROOM_URL ? 'geen database (OW_STROOM_URL)' : false }, async () => {
+test('vlucht perfect en niets: de score telt in de vluchtkans (kans vooraf 45 + vaardigheid + autobonus + kleding − 6 × sterren bij s 0,3, 88 bij s 0,85; speeltest eenvoud punt 22)', { skip: process.env.OW_STROOM_URL ? 'geen database (OW_STROOM_URL)' : false }, async () => {
   for (const [spel, bot] of [['rennen', 'perfect'], ['plankgas', 'perfect'], ['rennen', 'niets']]) {
     const sp = await vluchter({ auto: 'sport' });
     const t = await zetVlucht(sp);
@@ -242,9 +242,10 @@ test('vlucht perfect en niets: de score telt in de vluchtkans (45 + vaardigheid 
       if (bot === 'perfect') assert.ok(r.u.s >= 0.9, `${spel} perfect: ${r.u.s}`);
       else assert.equal(r.u.s, 0);
       assert.equal(r.u.kansVoor, kv);
-      assert.equal(r.u.kans, Math.round(Math.min(95, Math.max(5, kv + 30 * (r.u.s - 0.5))) * 10) / 10);
+      const top = Math.max(88, kv);
+      assert.equal(r.u.kans, Math.round(Math.min(top, Math.max(5, r.u.s < 0.15 ? 5 : kv + (top - kv) * (r.u.s - 0.3) / 0.55)) * 10) / 10);
       assert.match(zin, r.u.ontsnapt ? /Ontkomen!/ : /Gepakt\./);
-      assert.match(await banner(page), r.u.ontsnapt ? /^Ontkomen/ : /^Toch gepakt, \d+ minuten? cel/);
+      assert.match(await banner(page), r.u.ontsnapt ? /^Ontkomen/i : /^Toch gepakt, \d+ minu(?:ut|ten) cel/i);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
@@ -255,7 +256,7 @@ test('vlucht: verversen midden in het spel zet je terug (Speel verder), overslaa
   const t = await zetVlucht(sp);
   const { context, page, fouten } = await openKlussen(sp);
   try {
-    assert.deepEqual(await knoppen(page), ['Rennen, 30 tot 60% kans', 'Meegaan']);
+    assert.deepEqual(await knoppen(page), ['Rennen, 33 tot 88% kans', 'Meegaan']);
     await page.click('[data-actie="klus-vlucht"][data-arg="rennen"]');
     await S.begin(page);
     await page.clock.runFor(1500);
@@ -274,7 +275,7 @@ test('vlucht: verversen midden in het spel zet je terug (Speel verder), overslaa
     assert.deepEqual([a[0], a[1].code, a[1].uitslag.telt, a[1].uitslag.s], [422, 'uitslag_klopt_niet', 'klopt_niet', 0.3]);
     assert.deepEqual(b[1].uitslag, a[1].uitslag, 'dubbel: dezelfde uitslag');
     const r = await vluchtRij(t);
-    assert.deepEqual([r.status, r.u.s, r.u.kans], ['klaar', 0.3, 39]);
+    assert.deepEqual([r.status, r.u.s, r.u.kans], ['klaar', 0.3, 45]);
 
     // overslaan in de uitleg van een nieuwe vlucht: de overslaan-uitkomst
     const t2 = await zetVlucht(sp);
@@ -284,7 +285,7 @@ test('vlucht: verversen midden in het spel zet je terug (Speel verder), overslaa
     await S.overslaan(page);
     await banner(page);
     const r2 = await vluchtRij(t2);
-    assert.deepEqual([r2.u.telt, r2.u.s, r2.u.kans], ['overgeslagen', 0.3, 39]);
+    assert.deepEqual([r2.u.telt, r2.u.s, r2.u.kans], ['overgeslagen', 0.3, 45]);
     assert.deepEqual(fouten.filter(f => !/422/.test(f)), []);
   } finally { await context.close(); }
 });

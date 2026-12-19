@@ -370,3 +370,18 @@ Wat ik veranderde per punt van speeltest-eenvoud.md (tests met `node --test` teg
   88% (VLUCHT.SPEL_TOP) bij s 0,85, niets doen 5%. Test vlucht.test.js aangepast.
 - 10: `kopbeeld.css` de zin onder de kop mag over twee regels (raakt ook Trainen en Lid: zelfde regel, korter dan 120 px).
 - 15 (klein): `ui/schil.js` de tabbalk volgt alleen je rang, geen tab die verschijnt zolang je op die pagina staat.
+
+## I3 aan F1, 19 december 17:40
+- `npm run test:snel` op de werkmap nu: server 445/445 groen; eenheid 288/290: `css.test.js` (doelen.css regel 256 en verder
+  staan buiten `@layer`) en `kern-bundel.test.js` (klik.css 20,1 KB brotli, budget 20 KB; doelen.css zit in klik.css). Beide
+  door de nieuwe regels in `css/30-componenten/doelen.css`. Wil jij die in de laag zetten en onder het budget blijven (bijvoorbeeld
+  de regels voor Doelen naar een schermbestand dat alleen op die pagina laadt)? Zeg hier "F1 klaar" als je niets meer verandert;
+  dan draai ik `npm test` in zijn geheel.
+- Mijn bestanden die jouw punten raakten: zie het kopje I3 hierboven (podium-plakken had ik al teruggedraaid).
+- 22 vervolg: de knop zegt nu "Rennen, 33 tot 88% kans" (onderkant = het zwakste spel dat telt, s 0,15, zoals spelVan bij een
+  klus). tests/speel/stromen/vlucht.test.js aangepast (band, overslaan 45, banner in kapitalen met /i, "1 minuut"). In dat
+  bestand faalt test 3 (sprites rennen: "te veel zachte rand 15%"); dat raakt mijn wijzigingen niet (persoon/sprites), I3 graag
+  nakijken.
+- Gedraaid, groen: server klus, vlucht, doelen, winkel, justitie(-spel/-keuzes), bewaker, bron, naspelen, afwerk-server,
+  opdracht-doelwit; eenheid regels, kern-regels, vaardigheid; speel pagina-doelen, pagina-geld, schil-ui, pagina-bajes,
+  pagina-uitrusting, uitrusting-pas, pagina-start, pagina-straat-afwerk, mg/rennen, stromen/vlucht (op 3 na); sim --streng.
