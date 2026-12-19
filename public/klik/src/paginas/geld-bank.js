@@ -1,9 +1,11 @@
-/* paginas/geld-bank.js (M2-14, ontwerp 03 §4.4, 01 §8 en §9.1 tot §9.3): de pagina Geld › Bank op /game/geld/bank.
+/* paginas/geld-bank.js (M2-14, ontwerp 03 §4.4, 01 §8 en §9.1 tot §9.3; eenvoudronde 19 december): Geld › Bank op
+ * /game/geld/bank.
  *
- * Bovenaan het sfeerbeeld (een bank aan de gracht bij avond, canvas) met de kop en je saldo's. Dan de saldokaart met je
- * witte geld als gestapelde balk (betaalrekening, spaarrekening, vastgezet, belegd) en je zwarte geld (contant, kluis),
- * en daaronder alles wat de bank aanbiedt: sparen, deposito's, de kluis thuis, lenen bij de bank en bij Ome Sjors, en
- * "Wat levert € 10.000 per dag op?". Elk bedrag kies je in het bedragblad (ui/bedragblad.js).
+ * Zoals in het oude spel staat bovenaan wat je hier kunt doen: de kop BANK in de kleur van de plek, je witte geld groot
+ * (OW.geld.telling, dezelfde telling als HUD en Start) en de knoppen Storten, Opnemen, Vastzetten en Beleggen (de laatste
+ * twee vanaf hun rang). Elke knop opent meteen het bedragblad (ui/bedragblad.js) met het veld klaar en de snelknoppen.
+ * Daaronder twee delen: Rekeningen (spaarrekening, deposito's, de kluis thuis en lenen, compact) en In en uit (wat er
+ * vanzelf binnenkomt en afgaat, en de boekingen; paginas/geld-stromen.js). Het oude adres /game/geld/stromen opent In en uit.
  *
  * De server beslist (server/routes/bank.js). Elke actie reageert meteen: het blad gaat dicht, de pagina toont het
  * voorlopige beeld (het bedrag staat al op zijn nieuwe plek, de kaart is gemarkeerd als "wordt verwerkt"), en het
@@ -11,9 +13,8 @@
  * woorden van de server. De browser rekent alleen voor het voorlopige beeld en voor de maxima in het blad; de server
  * rekent opnieuw en heeft het laatste woord.
  *
- *   OW.bankbeeld.teken(canvas, {soort: 'bank'|'beurs', bord})   sfeerbeeld voor Bank en Beurs (1200 × 330); bord: regels
- *                                                                voor het koersbord op de beurs [{code, d24}]
- *   OW.bank.haal()                                              GET /api/bank (ook voor andere pagina's)
+ *   OW.bankbeeld.teken(canvas, {bord})   het sfeerbeeld van de Beurs (1200 × 330); bord: regels voor het koersbord [{code, d24}]
+ *   OW.bank.haal()                       GET /api/bank (ook voor andere pagina's; zet T.wit voor de telling)
  */
 (function (w) {
   'use strict';
@@ -78,104 +79,6 @@
     }
     g.lineTo(B, basis); g.closePath(); g.fill();
   }
-  function lantaarn(g, x, y) {
-    const gloed = g.createRadialGradient(x, y, 2, x, y, 90);
-    gloed.addColorStop(0, 'rgba(255,214,140,.55)'); gloed.addColorStop(1, 'rgba(255,214,140,0)');
-    g.fillStyle = gloed; g.fillRect(x - 90, y - 90, 180, 180);
-    g.fillStyle = '#15191C'; g.fillRect(x - 2, y + 6, 4, KADE - y - 6);
-    g.fillRect(x - 7, y - 2, 14, 4);
-    g.fillStyle = '#FFE2A0'; g.fillRect(x - 5, y - 14, 10, 12);
-    g.fillStyle = '#15191C'; g.beginPath(); g.moveTo(x - 8, y - 14); g.lineTo(x, y - 22); g.lineTo(x + 8, y - 14); g.fill();
-  }
-  function kade(g, rnd, lichten) {
-    // natte klinkers met de weerspiegeling van de lichten
-    const s = g.createLinearGradient(0, KADE, 0, H);
-    s.addColorStop(0, '#1C2328'); s.addColorStop(1, '#0B0F12');
-    g.fillStyle = s; g.fillRect(0, KADE, B, H - KADE);
-    g.globalAlpha = 0.18; g.fillStyle = '#9FB2BC';
-    for (let y = KADE + 8; y < H; y += 9) for (let x = (y / 9 % 2) * 14; x < B; x += 28) g.fillRect(x, y, 18, 1);
-    g.globalAlpha = 1;
-    for (const [x, b] of lichten) {
-      const r = g.createLinearGradient(0, KADE, 0, H);
-      r.addColorStop(0, 'rgba(255,205,120,.42)'); r.addColorStop(1, 'rgba(255,205,120,0)');
-      g.fillStyle = r;
-      for (let i = 0; i < 6; i++) g.fillRect(x - b / 2 + rnd() * b, KADE + 2 + i * 9, 2 + rnd() * b * 0.5, 3);
-    }
-  }
-
-  function tekenBank(g) {
-    const rnd = toeval(11);
-    lucht(g, rnd);
-    verreStad(g, rnd, 'rgba(18,24,34,.85)', KADE - 40, 150);
-    // het bankgebouw: rechts van het midden, licht van links
-    const x0 = 560, x1 = 1130, top = 92, voet = KADE - 22;
-    const steen = g.createLinearGradient(x0, top, x1, voet);
-    steen.addColorStop(0, '#9A8E78'); steen.addColorStop(0.55, '#7A705F'); steen.addColorStop(1, '#4E4840');
-    // fronton
-    g.fillStyle = steen;
-    g.beginPath(); g.moveTo(x0 - 16, top); g.lineTo((x0 + x1) / 2, top - 62); g.lineTo(x1 + 16, top); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.28)';
-    g.beginPath(); g.moveTo(x0 + 24, top - 6); g.lineTo((x0 + x1) / 2, top - 46); g.lineTo(x1 - 24, top - 6); g.closePath(); g.fill();
-    // kroonlijst en architraaf met het opschrift
-    g.fillStyle = '#B3A68C'; g.fillRect(x0 - 22, top, x1 - x0 + 44, 12);
-    g.fillStyle = steen; g.fillRect(x0 - 10, top + 12, x1 - x0 + 20, 40);
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x0 - 10, top + 48, x1 - x0 + 20, 4);
-    g.fillStyle = '#2B261F';
-    g.font = '700 22px Bitter, Georgia, serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('W E R F S T A D   B A N K', (x0 + x1) / 2, top + 32);
-    // gevel achter de zuilen
-    g.fillStyle = '#3B352E'; g.fillRect(x0, top + 52, x1 - x0, voet - top - 52);
-    // ramen en deur met warm licht
-    const vakken = 6, bz = (x1 - x0) / vakken;
-    for (let i = 0; i < vakken; i++) {
-      const cx = x0 + bz * (i + 0.5);
-      const deur = i === 2 || i === 3;
-      const wy = deur ? voet - 96 : top + 78, wh = deur ? 96 : 86, wb = deur ? 40 : 34;
-      const licht = g.createLinearGradient(0, wy, 0, wy + wh);
-      licht.addColorStop(0, '#FFE6A8'); licht.addColorStop(1, '#D88E3A');
-      g.fillStyle = licht;
-      g.beginPath();
-      g.moveTo(cx - wb / 2, wy + wh); g.lineTo(cx - wb / 2, wy + wb / 2); g.arc(cx, wy + wb / 2, wb / 2, Math.PI, 0); g.lineTo(cx + wb / 2, wy + wh); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(40,24,10,.55)';
-      g.fillRect(cx - 1, wy + 4, 2, wh - 4); g.fillRect(cx - wb / 2, wy + wh * 0.55, wb, 2);
-      if (!deur) { g.fillStyle = '#B3A68C'; g.fillRect(cx - wb / 2 - 4, wy + wh, wb + 8, 4); }
-    }
-    // zuilen met licht en schaduw
-    for (let i = 0; i <= vakken; i++) {
-      const cx = x0 + bz * i, zb = 22;
-      const z = g.createLinearGradient(cx - zb / 2, 0, cx + zb / 2, 0);
-      z.addColorStop(0, '#CFC3A8'); z.addColorStop(0.45, '#A39780'); z.addColorStop(1, '#5D5547');
-      g.fillStyle = z; g.fillRect(cx - zb / 2, top + 52, zb, voet - top - 52);
-      g.fillStyle = '#B9AC91'; g.fillRect(cx - zb / 2 - 4, top + 52, zb + 8, 6); g.fillRect(cx - zb / 2 - 4, voet - 6, zb + 8, 6);
-      g.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 3; k++) g.fillRect(cx - zb / 2 + 5 + k * 5, top + 60, 1, voet - top - 68);
-    }
-    // trappen
-    for (let k = 0; k < 4; k++) {
-      g.fillStyle = k % 2 ? '#6E6656' : '#857B68';
-      g.fillRect(x0 - 30 - k * 8, voet + k * 5.5, x1 - x0 + 60 + k * 16, 6);
-    }
-    // gevels links (gracht) zodat het een straat is
-    const STEEN = ['#5A3B33', '#3F4B55', '#6A3E33', '#33463F', '#4E3A40'];
-    let x = -10, n = 0;
-    while (x < x0 - 60) {
-      const b = 78 + rnd() * 30, hg = 140 + rnd() * 60, t = KADE - hg;
-      g.fillStyle = STEEN[n++ % STEEN.length];
-      g.beginPath(); g.moveTo(x, KADE); g.lineTo(x, t); g.lineTo(x + b * 0.3, t); g.lineTo(x + b * 0.3, t - 30); g.lineTo(x + b * 0.5, t - 44);
-      g.lineTo(x + b * 0.7, t - 30); g.lineTo(x + b * 0.7, t); g.lineTo(x + b, t); g.lineTo(x + b, KADE); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x + b - 5, t, 5, hg);
-      for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) {
-        const aan = rnd() < 0.4;
-        g.fillStyle = aan ? '#F2C46E' : '#141B22';
-        g.fillRect(x + 14 + k * (b - 42), t + 16 + r * 40, 14, 22);
-      }
-      x += b;
-    }
-    lantaarn(g, x0 - 60, 150);
-    lantaarn(g, x1 + 40, 150);
-    kade(g, rnd, [[x0 - 60, 30], [(x0 + x1) / 2, 160], [x1 + 40, 30]]);
-  }
-
   function tekenBeurs(g, bord) {
     const rnd = toeval(23);
     lucht(g, rnd);
@@ -255,13 +158,13 @@
       const g = doek.getContext('2d');
       if (!g) return;
       g.save();
-      if (o.soort === 'beurs') tekenBeurs(g, o.bord); else tekenBank(g);
+      tekenBeurs(g, o.bord);
       g.restore();
     }
   };
 
   // ================================================================ gegevens
-  const gd = { data: null, fout: null, bezig: null, voorlopig: new Map(), belegd: null, volg: 0 };
+  const gd = { data: null, fout: null, bezig: null, voorlopig: new Map(), volg: 0 };
 
   function meldGebeurd(lijst) {
     const t = TX();
@@ -290,11 +193,6 @@
     }
     return gd.bezig;
   }
-  // wat je belegd hebt, voor de saldokaart; mag ontbreken
-  function haalBelegd() {
-    return OW.api.get('/api/markt/mijn', { opnieuw: false }).then(a => { gd.belegd = a && typeof a.belegd === 'number' ? a.belegd : null; OW.na(false); }, () => {});
-  }
-
   // het beeld met de voorlopige wijzigingen erop
   function model() {
     const d = gd.data;
@@ -337,23 +235,15 @@
   function slotChip(r) { return h`<span class="chip chip--slot">${ico('slot', 'ico ico--s')}${TX().slot(rangNaam(r))}</span>`; }
   function slotTekst(wat, r) { return TX().slotTekst(wat, rangNaam(r), punten(xpNodig(r))); }
   const uitKnop = (reden, id) => (reden ? OW.ruw(` aria-disabled="true" aria-describedby="${id}"`) : '');
+  const R_BEURS = 3;                       // Sjacheraar: de beurs gaat open (gedeeld/data/fondsen.js, ui/schil.js)
 
-  function beeldHtml(t) {
-    return h`<section class="bankbeeld bankbeeld--bank" aria-labelledby="gb-h1">
-      <canvas class="bankbeeld__doek" width="1200" height="330" aria-hidden="true"></canvas>
-      <div class="bankbeeld__tekst">
-        <h1 id="gb-h1" tabindex="-1">${t.titel}</h1>
-        <p>${t.zin}</p>
-        <div class="bankbeeld__chips" data-vak="gb-chips"></div>
-      </div></section>`;
-  }
-
-  function delenVan(m) {
-    const dep = m.deposito.lopend.reduce((s, d) => s + d.bedrag, 0);
-    return [
-      { id: 'betaal', c: m.tegoed.bank }, { id: 'spaar', c: m.spaar.saldo },
-      { id: 'deposito', c: dep }, { id: 'belegd', c: gd.belegd || 0 }
-    ];
+  // Je geld volgens de ene telling (OW.geld.telling, ook voor HUD en Start), met het voorlopige beeld van deze pagina
+  function telling(m) {
+    const wit = (w.T && w.T.wit) || {};
+    return OW.geld.telling({
+      tegoed: { zwart: m.tegoed.zwart, kluis: m.kluis.inhoud, bank: m.tegoed.bank },
+      wit: { spaar: m.spaar.saldo, deposito: m.deposito.lopend.reduce((s, d) => s + d.bedrag, 0), beleggen: wit.beleggen }
+    });
   }
 
   // vermogensbelasting van de komende nacht (server: belasting {bedrag, vermogen, vrijstelling, moment}); alleen als er iets af gaat
@@ -365,92 +255,75 @@
       <a class="link" href="/game/geld/bezit" data-nav>${t.belastingLink}</a></span></p>`;
   }
 
-  function saldoHtml(t, m) {
-    const delen = delenVan(m);
-    const som = delen.reduce((s, d) => s + Math.max(0, d.c), 0);
-    const r = rang();
-    const leenMag = r >= m.lenen.woeker.vanafRang;
-    return h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--geld">${ico('bank')}</span><div class="krimp"><h2 class="kaart__titel">${t.saldoTitel}</h2><p class="kaart__sub">${t.saldoSub}</p></div></div>
-      <p class="saldo__som">${euroHtml(som, { klasse: 'saldo__getal' })}</p>
-      <div class="saldo__balk" aria-hidden="true">${delen.filter(d => d.c > 0).map(d => h`<i class="saldo__deel saldo__deel--${d.id}" style="flex-grow:${(d.c / (som || 1)).toFixed(4)}"></i>`)}${som ? '' : h`<i class="saldo__deel saldo__deel--leeg"></i>`}</div>
-      <ul class="saldo__legenda" role="list">${delen.map(d => h`<li><span class="saldo__stip saldo__stip--${d.id}" aria-hidden="true"></span><span>${t.delen[d.id]}</span>${euroHtml(d.c, { ruimte: 'krap' })}</li>`)}</ul>
-      <div class="saldo__zwart">
-        <div class="stat"><span class="stat__label">${ico('zak', 'ico ico--s kleur-zwart')} ${t.contant}</span><span class="stat__getal kleur-zwart">${euroHtml(m.tegoed.zwart, { ruimte: 'krap' })}</span></div>
-        <div class="stat"><span class="stat__label">${ico('kluis', 'ico ico--s kleur-zwart')} ${t.inKluis}</span><span class="stat__getal kleur-zwart">${euroHtml(m.kluis.inhoud, { ruimte: 'krap' })}</span></div>
-      </div>
-      ${belastingHtml(t, m)}
-      <div class="knoppen saldo__acties">
-        <button type="button" class="knop knop--hoofd" data-actie="bank-stort"${r < m.spaar.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico(r < m.spaar.vanafRang ? 'slot' : 'plus')}${t.knopStorten}</button>
-        <button type="button" class="knop" data-actie="bank-dep"${r < m.deposito.vanafRang ? OW.ruw(' aria-disabled="true"') : ''}>${ico('deposito')}${t.knopVastzetten}</button>
-        <a class="knop" href="/game/geld/witwassen" data-nav>${ico('witwassen')}${t.knopWitwassen}</a>
-        <button type="button" class="knop" data-actie="bank-naar-lenen">${ico(leenMag ? 'rente' : 'slot')}${t.knopLenen}</button>
+  // Bovenaan: het saldo groot en de vier handelingen, elk één tik naar het bedragblad (oud-tegen-nieuw: Bank)
+  function topHtml(t, m) {
+    const tl = telling(m), r = rang();
+    const spaarDicht = r < m.spaar.vanafRang;
+    const delen = [['betaal', tl.betaal], ['spaar', tl.spaar], ['deposito', tl.deposito]];
+    if (r >= R_BEURS || tl.belegd) delen.push(['belegd', tl.belegd]);
+    const knop = (actie, icoon, tekst, o) => h`<button type="button" class="bank-knop${o.hoofd ? ' bank-knop--hoofd' : ''}" data-actie="${actie}"${o.reden ? OW.ruw(` aria-disabled="true" data-reden="${OW.esc(o.reden)}"`) : ''}>
+      <span class="bank-knop__rond">${ico(o.slot ? 'slot' : icoon)}</span><span class="bank-knop__tekst">${tekst}</span></button>`;
+    return h`<p class="bank-top__label" id="gb-som-l">${t.totaal}</p>
+      <p class="bank-top__som">${euroHtml(tl.wit, { klasse: 'bank-top__getal' })}</p>
+      <ul class="bank-top__delen" role="list">${delen.map(([id, c]) => h`<li><span class="saldo__stip saldo__stip--${id}" aria-hidden="true"></span>${t.delenKort[id]} ${euroHtml(c, { ruimte: 'krap' })}</li>`)}</ul>
+      <div class="bank-knoppen" role="group" aria-label="${t.watKan}">
+        ${knop('bank-stort', 'pijl-op', t.knopStorten, { hoofd: true, slot: spaarDicht, reden: spaarDicht ? t.slot(rangNaam(m.spaar.vanafRang)) : m.tegoed.bank <= 0 ? t.geenBetaal : '' })}
+        ${knop('bank-haal', 'pijl-neer', t.knopOpnemen, { slot: spaarDicht, reden: spaarDicht ? t.slot(rangNaam(m.spaar.vanafRang)) : m.spaar.saldo <= 0 ? t.geenSpaar : '' })}
+        ${r >= m.deposito.vanafRang ? knop('bank-dep', 'deposito', t.knopVastzetten, {}) : ''}
+        ${r >= R_BEURS ? h`<a class="bank-knop" href="/game/geld/beurs" data-nav><span class="bank-knop__rond">${ico('beleggen')}</span><span class="bank-knop__tekst">${t.knopBeleggen}</span></a>` : ''}
       </div>`;
   }
 
   function spaarHtml(t, m) {
     const s = m.spaar, r = rang();
-    const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--geld">${ico('rente')}</span><div class="krimp"><h2 class="kaart__titel" id="gb-spaar-t">${t.spaarTitel}</h2><p class="kaart__sub">${t.spaarSub(pct(s.rentePerDag))}</p></div>${bezig(m, 'spaar') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>`;
-    if (r < s.vanafRang) {
-      return h`${kop}<p class="slotregel">${slotChip(s.vanafRang)} <span>${slotTekst(t.spaarTitel, s.vanafRang)}</span></p>`;
-    }
+    const kop = h`<span class="rij__icoon rij__icoon--geld">${ico('rente')}</span><div class="rek__tekst"><h2 class="rek__titel" id="gb-spaar-t">${t.spaarTitel}</h2>`;
+    if (r < s.vanafRang) return h`<div class="rek">${kop}<p class="slotregel">${slotChip(s.vanafRang)} <span>${slotTekst(t.spaarTitel, s.vanafRang)}</span></p></div></div>`;
     // de server zegt wat er morgen bijkomt (netto); een oudere server niet: dan zelf, bruto
     const rente = typeof s.renteMorgen === 'number' ? s.renteMorgen : Math.floor(Math.min(s.laagste, s.plafond) * s.rentePerDag);
     const vol = s.plafond ? Math.min(1, s.saldo / s.plafond) : 0;
-    return h`${kop}
-      <div class="bank-stats">
-        <div class="stat"><span class="stat__label">${t.spaarTitel}</span><span class="stat__getal stat__getal--groot">${euroHtml(s.saldo)}</span></div>
-        <div class="stat"><span class="stat__label">${t.spaarRente} ${OW.tot(s.volgendeRente)}</span><span class="stat__getal kleur-geld">${rente > 0 ? OW.ruw(OW.esc('+') + OW.geld.html(rente, { soort: 'bezit' })) : euroHtml(0)}</span></div>
-      </div>
-      <div class="meter__rij"><span>${t.spaarPlafond(euro(s.plafond))}</span><b>${pct(vol, 0)}</b></div>
-      <span class="meter meter--geld" aria-hidden="true"><i style="--w:${vol.toFixed(3)}"></i></span>
-      ${s.saldo > s.plafond ? h`<p class="kleur-2 klein">${t.spaarBoven}</p>` : s.saldo === 0 ? h`<p class="kleur-2 klein">${t.spaarLeeg}</p>` : rente <= 0 ? h`<p class="kleur-2 klein">${t.spaarMorgen}</p>` : ''}
-      <div class="knoppen knoppen--vol">
-        <button type="button" class="knop knop--geld" data-actie="bank-stort">${ico('pijl-op', 'ico ico--s')}${t.storten}</button>
-        <button type="button" class="knop" data-actie="bank-haal"${s.saldo > 0 ? '' : OW.ruw(' aria-disabled="true"')}>${ico('pijl-neer', 'ico ico--s')}${t.opnemenKort}</button>
-      </div>`;
+    return h`<div class="rek">${kop}<p class="rek__sub">${t.spaarSub(pct(s.rentePerDag), OW.geld.tekst(s.plafond, { soort: 'bezit', ruimte: 'krap' }))}</p></div>
+        <div class="rek__getal"><b class="stat__getal--groot">${euroHtml(s.saldo)}</b>${bezig(m, 'spaar') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : rente > 0 ? h`<small class="kleur-geld">${t.renteMorgen(OW.geld.tekst(rente, { soort: 'bezit', teken: true }))}</small>` : ''}</div></div>
+      <span class="meter meter--dun meter--geld" aria-hidden="true"><i style="--w:${vol.toFixed(3)}"></i></span>
+      ${s.saldo > s.plafond ? h`<p class="kleur-2 klein">${t.spaarBoven}</p>` : ''}`;
   }
 
   function depHtml(t, m) {
     const d = m.deposito, r = rang();
-    const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--geld">${ico('deposito')}</span><div class="krimp"><h2 class="kaart__titel">${t.depTitel}</h2><p class="kaart__sub">${t.depSub(euro(d.min), euro(d.plafond))}</p></div>${bezig(m, 'dep') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>`;
-    if (r < d.vanafRang) return h`${kop}<p class="slotregel">${slotChip(d.vanafRang)} <span>${slotTekst(t.depTitel, d.vanafRang)}</span></p>`;
-    const vol = d.lopend.length >= d.plekken;
+    const kop = h`<span class="rij__icoon rij__icoon--geld">${ico('deposito')}</span><div class="rek__tekst"><h2 class="rek__titel">${t.depTitel}</h2>`;
+    if (r < d.vanafRang) return h`<div class="rek">${kop}<p class="slotregel">${slotChip(d.vanafRang)} <span>${slotTekst(t.depTitel, d.vanafRang)}</span></p></div></div>`;
     const lening = m.leningen.some(l => l.soort === 'bank' && l.open > 0);
-    const reden = lening ? t.depLening : vol ? t.depVol : '';
-    return h`${kop}
+    return h`<div class="rek">${kop}<p class="rek__sub">${lening ? t.depLening : t.depPlekken(d.lopend.length, d.plekken)}</p></div>
+        <div class="rek__getal">${bezig(m, 'dep') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div></div>
       ${d.lopend.length ? h`<ul class="dep-lijst" role="list">${d.lopend.map(x => {
         const af = Math.max(0, Math.min(1, (OW.nu() - x.start) / Math.max(1, x.eind - x.start)));
         return h`<li class="dep${x.voorlopig ? ' is-voorlopig' : ''}">
-          <div class="dep__kop"><b>${euroHtml(x.bedrag)}</b><span class="kleur-2">${t.depLooptijd(x.dagen)}</span><span class="dep__rente kleur-geld">+${euro(x.uitkering)}</span></div>
+          <div class="dep__kop"><b>${euroHtml(x.bedrag, { ruimte: 'krap' })}</b><span class="kleur-2">${t.depLooptijd(x.dagen)}</span><span class="dep__rente kleur-geld">+${OW.geld.tekst(x.uitkering, { soort: 'bezit', ruimte: 'krap' })}</span></div>
           <span class="meter meter--dun meter--geld dep__meter" aria-hidden="true"><i style="--w:${af.toFixed(3)}"></i></span>
           <div class="dep__voet"><span class="kleur-2">${ico('klok', 'ico ico--s')} ${t.depKlaar} ${OW.tot(x.eind)}${x.verlengen ? h` · ${t.depVerlengt}` : ''}</span>
             ${x.voorlopig ? h`<span class="chip chip--messing">${t.bezig}</span>` : h`<button type="button" class="knop knop--klein knop--stil" data-actie="bank-dep-stop" data-arg="${x.id}">${t.depStop}</button>`}</div></li>`;
-      })}</ul>` : h`<p class="kleur-2">${t.depLeeg}</p>`}
-      <p class="dep__plekken kleur-2 klein">${t.depPlekken(d.lopend.length, d.plekken)}</p>
-      <div class="looptijden" role="group" aria-label="${t.depKies}">${d.looptijden.map(l => h`<button type="button" class="looptijd" data-actie="bank-dep" data-arg="${l.dagen}"${uitKnop(reden, 'gb-dep-r')}>
-        <b>${t.depLooptijd(l.dagen)}</b><span class="looptijd__rente">${pct(l.rente)}</span><small>${t.depPerDag(pct(l.rente / l.dagen))}</small></button>`)}</div>
-      ${reden ? h`<p class="reden" id="gb-dep-r">${ico('info', 'ico ico--s')}${reden}</p>` : ''}`;
+      })}</ul>` : ''}`;
   }
 
   function kluisHtml(t, m) {
     const k = m.kluis, r = rang();
-    const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--zwart">${ico('kluis')}</span><div class="krimp"><h2 class="kaart__titel">${t.kluisTitel}</h2><p class="kaart__sub">${t.kluisSub}</p></div>${bezig(m, 'kluis') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>`;
-    if (r < k.vanafRang) return h`${kop}<p class="slotregel">${slotChip(k.vanafRang)} <span>${slotTekst(t.kluisTitel, k.vanafRang)}</span></p>`;
+    const kop = h`<span class="rij__icoon rij__icoon--zwart">${ico('kluis')}</span><div class="rek__tekst"><h2 class="rek__titel">${t.kluisTitel}</h2>`;
+    const bz = bezig(m, 'kluis') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : '';
+    if (r < k.vanafRang) return h`<div class="rek">${kop}<p class="slotregel">${slotChip(k.vanafRang)} <span>${slotTekst(t.kluisTitel, k.vanafRang)}</span></p></div></div>`;
     if (!k.niveau) {
       const v = k.volgende;
       const kan = m.tegoed.bank >= v.kosten;
-      return h`${kop}<div class="kluis-leeg"><p><b>${t.kluisGeen}</b> ${t.kluisGeenTekst(euro(v.ruimte), euro(v.kosten, 'kosten'))}</p>
-        <button type="button" class="knop" data-actie="bank-kluis-koop"${kan ? '' : OW.ruw(' aria-disabled="true"')}>${t.kluisKoop(euro(v.kosten, 'kosten'))}</button></div>`;
+      return h`<div class="rek">${kop}<p class="rek__sub">${t.kluisGeenTekst(euro(v.ruimte), euro(v.kosten, 'kosten'))}</p></div><div class="rek__getal">${bz}</div></div>
+        <button type="button" class="knop knop--klein" data-actie="bank-kluis-koop"${kan ? '' : OW.ruw(' aria-disabled="true"')}>${t.kluisKoop(euro(v.kosten, 'kosten'))}</button>`;
     }
     const vol = k.ruimte ? Math.min(1, k.inhoud / k.ruimte) : 0;
-    return h`${kop}
-      <div class="meter__rij"><span>${t.kluisNiveau(k.niveau)}</span><b>${t.kluisInhoud(euro(k.inhoud, 'bezit'), euro(k.ruimte))}</b></div>
-      <span class="meter meter--dik meter--zwart" aria-hidden="true"><i style="--w:${vol.toFixed(3)}"></i></span>
-      <div class="knoppen knoppen--vol">
-        <button type="button" class="knop" data-actie="bank-kluis-in"${m.tegoed.zwart > 0 && k.inhoud < k.ruimte ? '' : OW.ruw(' aria-disabled="true"')}>${ico('pijl-neer', 'ico ico--s')}${t.kluisErin}</button>
-        <button type="button" class="knop" data-actie="bank-kluis-uit"${k.inhoud > 0 ? '' : OW.ruw(' aria-disabled="true"')}>${ico('pijl-op', 'ico ico--s')}${t.kluisEruit}</button>
-      </div>
-      ${k.volgende ? h`<button type="button" class="knop knop--stil knop--breed kluis__groter" data-actie="bank-kluis-koop"${m.tegoed.bank >= k.volgende.kosten ? '' : OW.ruw(' aria-disabled="true"')}>${ico('plus', 'ico ico--s')}${t.kluisGroter(euro(k.volgende.ruimte), euro(k.volgende.kosten, 'kosten'))}</button>` : h`<p class="kleur-2 klein">${t.kluisMax}</p>`}`;
+    return h`<div class="rek">${kop}<p class="rek__sub">${t.kluisSub}</p></div>
+        <div class="rek__getal"><b class="kleur-zwart">${euroHtml(k.inhoud, { ruimte: 'krap' })}</b>${bz || h`<small class="kleur-2">${t.kluisVan(OW.geld.tekst(k.ruimte, { soort: 'bezit', ruimte: 'krap' }))}</small>`}</div></div>
+      <span class="meter meter--dun meter--zwart" aria-hidden="true"><i style="--w:${vol.toFixed(3)}"></i></span>
+      <div class="knoppen rek__knoppen">
+        <button type="button" class="knop knop--klein" data-actie="bank-kluis-in"${m.tegoed.zwart > 0 && k.inhoud < k.ruimte ? '' : OW.ruw(' aria-disabled="true"')}>${ico('pijl-neer', 'ico ico--s')}${t.kluisErin}</button>
+        <button type="button" class="knop knop--klein" data-actie="bank-kluis-uit"${k.inhoud > 0 ? '' : OW.ruw(' aria-disabled="true"')}>${ico('pijl-op', 'ico ico--s')}${t.kluisEruit}</button>
+        ${k.volgende ? h`<button type="button" class="knop knop--klein knop--stil kluis__groter" data-actie="bank-kluis-koop"${m.tegoed.bank >= k.volgende.kosten ? '' : OW.ruw(' aria-disabled="true"')}>${ico('plus', 'ico ico--s')}${t.kluisGroter(OW.geld.tekst(k.volgende.ruimte, { soort: 'bezit', ruimte: 'krap' }), euro(k.volgende.kosten, 'kosten'))}</button>` : ''}
+      </div>`;
   }
 
   function leenRij(t, m, soort) {
@@ -468,7 +341,7 @@
       const te = lopend.status === 'achterstand';
       midden = h`<div class="leen__open"><div class="stat"><span class="stat__label">${t.open}</span><span class="stat__getal ${soort === 'woeker' ? 'kleur-zwart' : ''}">${euroHtml(lopend.open, { soort: 'kosten' })}</span></div>
         <div class="stat"><span class="stat__label">${te ? t.achterstand : t.terugVoor}</span><span class="stat__getal${te ? ' kleur-gezocht' : ''}">${te ? ico('let-op', 'ico ico--s') : ''}${OW.tot(lopend.eind)}</span></div></div>`;
-      knop = lopend.voorlopig ? h`<span class="chip chip--messing">${t.bezig}</span>` : h`<button type="button" class="knop" data-actie="bank-aflos" data-arg="${soort}">${t.aflossen}</button>`;
+      knop = lopend.voorlopig ? h`<span class="chip chip--messing">${t.bezig}</span>` : h`<button type="button" class="knop knop--klein" data-actie="bank-aflos" data-arg="${soort}">${t.aflossen}</button>`;
     } else if (blok) {
       midden = h`<p class="reden">${ico('let-op', 'ico ico--s')}${t.woekerBlok} ${OW.tot(blok.geblokkeerdTot)}</p>`;
       knop = '';
@@ -476,7 +349,7 @@
       const geen = soort === 'bank' && L.max <= 0;
       midden = h`<p class="kleur-2 klein" id="${id}">${geen ? t.bankGeenOnderpand : soort === 'bank' ? t.bankMax(euro(L.max), euro(L.onderpand)) : t.woekerMax(euro(L.max))}</p>
         ${soort === 'woeker' ? h`<p class="klein bank__let-op">${ico('let-op', 'ico ico--s')} ${t.woekerWaarschuwing}</p>` : ''}`;
-      knop = h`<button type="button" class="knop" data-actie="bank-leen" data-arg="${soort}"${geen ? uitKnop(true, id) : ''}>${t.leen}</button>`;
+      knop = h`<button type="button" class="knop knop--klein" data-actie="bank-leen" data-arg="${soort}"${geen ? uitKnop(true, id) : ''}>${t.leen}</button>`;
     }
     return h`<li class="leen leen--${soort}">
       <span class="rij__icoon ${soort === 'woeker' ? 'rij__icoon--zwart' : 'rij__icoon--geld'}">${ico(soort === 'woeker' ? 'gleufhoed' : 'bank')}</span>
@@ -485,10 +358,12 @@
   }
 
   function leenHtml(t, m) {
-    return h`<div class="kaart__kop"><span class="rij__icoon">${ico('rente')}</span><div class="krimp"><h2 class="kaart__titel" id="gb-leen-t" tabindex="-1">${t.leenTitel}</h2><p class="kaart__sub">${t.leenSub}</p></div>${bezig(m, 'leen') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div>
+    return h`<div class="rek"><span class="rij__icoon">${ico('rente')}</span><div class="rek__tekst"><h2 class="rek__titel" id="gb-leen-t" tabindex="-1">${t.leenTitel}</h2></div>
+        <div class="rek__getal">${bezig(m, 'leen') ? h`<span class="chip chip--messing bezig-chip">${t.bezig}</span>` : ''}</div></div>
       <ul class="leen-lijst" role="list">${leenRij(t, m, 'woeker')}${leenRij(t, m, 'bank')}</ul>`;
   }
 
+  // "Wat levert € 10.000 per dag op?" staat dicht onderaan: uitleg voor wie hem zoekt
   function opbrengstHtml(t, m) {
     const F = OW.data && OW.data.fondsen, Z = OW.data && OW.data.zaken;
     const tien = 1000000;  // € 10.000 in centen
@@ -507,82 +382,88 @@
     if (Z && Z.Z && Z.Z.TERUG_EERST) rijen.push({ naam: RT.zaak, ico: 'zaak', bedrag: t.tot(euro(per(1 / Z.Z.TERUG_LAATST)), euro(per(1 / Z.Z.TERUG_EERST))), risico: RS.middel, kl: 'messing' });
     rijen.push({ naam: RT.lenenBank, ico: 'bank', bedrag: OW.geld.tekst(-per(m.lenen.bank.rentePerDag), {}), risico: RS.kost, kl: 'gezocht' });
     rijen.push({ naam: RT.lenenWoeker, ico: 'gleufhoed', bedrag: OW.geld.tekst(-per(m.lenen.woeker.rentePerDag), {}), risico: RS.kost, kl: 'gezocht' });
-    return h`<div class="sectie__kop"><h2>${t.opbrengstTitel}</h2></div>
+    return h`<details class="bank-uitleg"><summary>${ico('info', 'ico ico--s')}${t.opbrengstTitel}</summary>
       <div class="tabel-wrap"><table class="tabel tabel--stapel opbrengst"><caption class="vh">${t.opbrengstTitel} ${t.opbrengstSub}</caption>
         <thead><tr><th scope="col">${t.opbrengst.waar}</th><th scope="col" class="r">${t.opbrengst.perDag}</th><th scope="col" class="r">${t.opbrengst.risico}</th></tr></thead>
         <tbody>${rijen.map(r => h`<tr><th scope="row"><span class="opbrengst__naam">${ico(r.ico, 'ico ico--s kleur-2')}${r.naam}</span></th>
           <td class="r" data-k="${t.opbrengst.perDag}">${r.bedrag}</td><td class="r"><span class="chip chip--${r.kl}">${r.risico}</span></td></tr>`)}</tbody></table></div>
-      <p class="kleur-2 klein">${t.opbrengstSub}</p>`;
+      <p class="kleur-2 klein">${t.opbrengstSub}</p></details>`;
   }
 
   // ================================================================ de pagina
+  // Twee delen onder het saldo: Rekeningen (spaar, vast, kluis, lenen) en In en uit (wat er vanzelf binnenkomt en afgaat,
+  // en de boekingen; paginas/geld-stromen.js). Het oude adres /game/geld/stromen opent In en uit.
+  const DELEN = ['rekeningen', 'inuit'];
+  let deel = 'rekeningen';
   OW.pagina('geld-bank', {
-    pad: ['/game/geld/bank', '/game/geld'], titel: 'Bank',
+    pad: ['/game/geld/bank', '/game/geld', '/game/geld/stromen'], titel: 'Bank',
     bouw(root, p) {
-      p.vak(root, () => !!TX(), () => {
+      if (p.pad === '/game/geld/stromen') {
+        deel = 'inuit';
+        Promise.resolve().then(() => { if (OW.router.huidig && OW.router.huidig.pad === '/game/geld/stromen') OW.ga('/game/geld/bank', { vervang: true }); });
+      }
+      const inuit = deel === 'inuit' && !!OW.stromen;
+      p.vak(root, () => [!!TX(), inuit], () => {
         const t = TX();
         if (!t) return '';
-        return h`<div class="stapel stapel--ruim bank">
-          ${beeldHtml(t)}
+        return h`<div class="stapel bank">
+          <header class="plekkop"><h1 id="gb-h1" tabindex="-1">${t.titel}</h1><p>${t.zin}</p></header>
+          <section class="kaart bank-top" data-vak="gb-top" aria-labelledby="gb-som-l"></section>
+          <div class="schakel bank-delen" role="group" aria-label="${t.delenLabel}">${DELEN.map(d => h`<button type="button" data-actie="bank-deel" data-arg="${d}" aria-pressed="${String(deel === d)}">${t.deel[d]}</button>`)}</div>
+          ${inuit ? OW.stromen.html() : h`<div data-vak="gb-belasting"></div>
           <div class="bank-raster">
-            <div class="kolom">
-              <section class="kaart kaart--ruim saldo" data-vak="gb-saldo" aria-label="${t.saldoTitel}"></section>
-              <section class="kaart kaart--ruim" data-vak="gb-spaar" aria-labelledby="gb-spaar-t"></section>
-              <section class="kaart kaart--ruim" data-vak="gb-dep" aria-label="${t.depTitel}"></section>
-              <section class="stapel stapel--klein" data-vak="gb-opbrengst"></section>
-            </div>
-            <div class="kolom">
-              <section class="kaart kaart--ruim kluis" data-vak="gb-kluis" aria-label="${t.kluisTitel}"></section>
-              <section class="kaart kaart--ruim" data-vak="gb-leen" aria-labelledby="gb-leen-t"></section>
-              <a class="link" href="/game/geld/stromen" data-nav>${t.stromen}${ico('pijl-r', 'ico ico--s')}</a>
-            </div>
-          </div></div>`;
-      });
-      const doek = () => root.querySelector('.bankbeeld__doek');
-      // de chip Wit noemt hetzelfde bedrag als het blok "Je witte geld" eronder (hertest punt 8)
-      const witSom = m => delenVan(m).reduce((s, d) => s + Math.max(0, d.c), 0);
-      p.vak('gb-chips', () => { const m = model(); return m ? [witSom(m), m.tegoed.zwart, document.documentElement.getAttribute('data-dagdeel') || ''] : ['-']; }, () => {
-        const c = doek();
-        if (c) OW.bankbeeld.teken(c, { soort: 'bank' });
-        const m = model(), t = TX();
-        if (!m || !t) return '';
-        return h`<span class="chip">${ico('bank', 'ico ico--s')}${t.chipWit(euro(witSom(m)))}</span><span class="chip chip--zwart">${ico('zak', 'ico ico--s')}${t.chipZwart(euro(m.tegoed.zwart))}</span>`;
+            <section class="kaart" data-vak="gb-spaar" aria-labelledby="gb-spaar-t"></section>
+            <section class="kaart" data-vak="gb-dep" aria-label="${t.depTitel}"></section>
+            <section class="kaart kluis" data-vak="gb-kluis" aria-label="${t.kluisTitel}"></section>
+            <section class="kaart" data-vak="gb-leen" aria-labelledby="gb-leen-t"></section>
+          </div>
+          <div data-vak="gb-opbrengst"></div>`}
+        </div>`;
       });
 
       const laden = (t, rijen) => (gd.fout && !gd.data
         ? h`<div class="foutvak">${ico('info')}<div class="stapel stapel--klein"><p>${t.fout} ${gd.fout.fout || ''}</p><button type="button" class="knop knop--klein" data-actie="bank-opnieuw">${t.opnieuw}</button></div></div>`
         : h`<div class="bank-laden" aria-busy="true"><span class="vh">${t.laden}</span>${Array.from({ length: rijen || 2 }, () => h`<span class="skelet bank-laden__balk"></span>`)}</div>`);
-      const sectie = (naam, deel, teken) => p.vak(naam, () => {
+      const sectie = (naam, deel_, teken) => p.vak(naam, () => {
         const m = model();
-        return m ? [JSON.stringify(deel(m)), rang(), !!TX(), bezig(m, naam.slice(3))] : ['laden', !!gd.fout, !!TX()];
+        return m ? [JSON.stringify(deel_(m)), rang(), !!TX(), bezig(m, naam.slice(3))] : ['laden', !!gd.fout, !!TX()];
       }, () => {
         const t = TX(), m = model();
         if (!t) return '';
-        return m ? teken(t, m) : laden(t, naam === 'gb-saldo' ? 3 : 2);
+        return m ? teken(t, m) : (naam === 'gb-top' || naam === 'gb-spaar' ? laden(t, naam === 'gb-top' ? 3 : 2) : '');
       });
-      sectie('gb-saldo', m => [m.tegoed, m.spaar.saldo, m.deposito.lopend.map(d => d.bedrag), gd.belegd, m.kluis.inhoud, m.belasting || null], saldoHtml);
-      sectie('gb-spaar', m => [m.spaar, m.tegoed.bank], spaarHtml);
-      sectie('gb-dep', m => [m.deposito, m.leningen.map(l => l.soort + l.open)], depHtml);
-      sectie('gb-kluis', m => [m.kluis, m.tegoed.zwart, m.tegoed.bank], kluisHtml);
-      sectie('gb-leen', m => [m.lenen, m.leningen, m.tegoed.bank, m.tegoed.zwart], leenHtml);
-      sectie('gb-opbrengst', m => [m.spaar.rentePerDag, m.lenen.bank.rentePerDag, m.lenen.woeker.rentePerDag], opbrengstHtml);
-
+      sectie('gb-top', m => [m.tegoed, m.spaar.saldo, m.spaar.vanafRang, m.deposito.lopend.map(d => d.bedrag), m.kluis.inhoud, (w.T.wit || {}).beleggen || 0], topHtml);
+      if (inuit) OW.stromen.koppel(root, p);
+      else {
+        sectie('gb-belasting', m => [m.belasting || null], belastingHtml);
+        sectie('gb-spaar', m => [m.spaar, m.tegoed.bank], spaarHtml);
+        sectie('gb-dep', m => [m.deposito, m.leningen.map(l => l.soort + l.open)], depHtml);
+        sectie('gb-kluis', m => [m.kluis, m.tegoed.zwart, m.tegoed.bank], kluisHtml);
+        sectie('gb-leen', m => [m.lenen, m.leningen, m.tegoed.bank, m.tegoed.zwart], leenHtml);
+        sectie('gb-opbrengst', m => [m.spaar.rentePerDag, m.lenen.bank.rentePerDag, m.lenen.woeker.rentePerDag], opbrengstHtml);
+      }
       haal().catch(() => {});
-      haalBelegd();
     }
   });
 
   // ================================================================ acties
-  const uit = el => el && el.getAttribute('aria-disabled') === 'true';
+  // een knop die nu niet kan: niets doen, en als hij een reden heeft die als melding geven
+  const uit = el => {
+    if (!(el && el.getAttribute('aria-disabled') === 'true')) return false;
+    const r = el.getAttribute('data-reden');
+    if (r) OW.meld({ soort: 'info', titel: r, ico: 'info', postvak: false });
+    return true;
+  };
   const groot = (c, bron) => c >= 0.5 * bron && c >= 0.5 * I();
   function nogNiet() { const t = TX(); if (!gd.data || !t) { haal().catch(() => {}); return true; } return false; }
 
   OW.actie('bank-opnieuw', () => haal());
-  OW.actie('bank-naar-lenen', () => {
-    const el = document.getElementById('gb-leen-t');
-    if (!el) return;
-    el.scrollIntoView({ block: 'start', behavior: (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
-    el.focus({ preventScroll: true });
+  // Rekeningen of In en uit: de pagina opnieuw opbouwen met het andere deel (zelfde adres, de bank blijft in het geheugen)
+  OW.actie('bank-deel', arg => {
+    if (!DELEN.includes(arg) || arg === deel) return;
+    deel = arg;
+    for (const b of document.querySelectorAll('[data-actie="bank-deel"]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-arg') === deel));
+    if (OW.router.huidig && OW.router.huidig.id === 'geld-bank') OW.router.open(OW.router.huidig.pad);
   });
 
   OW.actie('bank-stort', (arg, el) => {

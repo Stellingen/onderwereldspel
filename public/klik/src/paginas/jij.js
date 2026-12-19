@@ -259,6 +259,7 @@
       <div class="jij-held__chips">
         <span class="chip ${lid === 2 ? 'chip--hr' : lid ? 'chip--vip' : ''}" data-lid>${lid ? ico('kroon', 'ico ico--s') : ''}${t.lidNamen[lid]}</span>
         ${OW.aanzien ? OW.aanzien.chip(OW.aanzien.mijn()) : ''}
+        ${OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : ''}
       </div>`;
   }
 

@@ -1,27 +1,21 @@
-/* Lobby van het casino (M4-04, ontwerp 07 v2 §3.1, advies 07-casino/06 §3.1 en §3.2, STIJL §3). Laag spellen.
-   Telefoon: sfeerbeeld met de spelgeldregel, strook Jouw spellen, pillen, tabs die plakken, tegels in twee kolommen.
-   Tussen 640 en 1023 px drie kolommen; vanaf 1024 px vier tegels breed met rechts een kolom van 304 px.
+/* Lobby van het casino (M4-04, eenvoudronde 19 december). Laag spellen.
+   Kop CASINO in de kleur van de plek met Over het casino, speelsaldo groot, Jouw spellen, tabs die plakken, tegels:
+   telefoon twee kolommen, tussen 640 en 1023 px drie, vanaf 1024 px vier. Geen sfeerbeeld.
    Een tegel beweegt alleen met transform; geen bewegend beeld, geen tellers, geen winsten van anderen. */
 @layer spellen{
 /* beeld: sfeerbeeld en covers zijn illustraties; hun randen en schaduwen horen bij het beeld */
 .casino-wacht{display:grid;gap:var(--s-3)}
 
 .lobby{display:flex;flex-direction:column;gap:var(--s-4);max-inline-size:1240px}
-.lobby__sfeer{position:relative;block-size:120px;border-radius:var(--r-l);overflow:hidden;background:var(--c-zaal);
-  box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 28%,transparent),5px 7px 0 rgb(0 0 0 / .28);margin-inline:calc(-1 * var(--s-1))}
-.lobby__sfeerbeeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 50%}
-.lobby__sfeer::after{content:"";position:absolute;inset:0;z-index:var(--stapel-basis);background:linear-gradient(90deg,rgb(14 5 9 / .88) 0%,rgb(14 5 9 / .55) 55%,rgb(14 5 9 / 0) 100%)}
-.lobby__titel{position:absolute;z-index:var(--stapel-boven);inset:auto var(--s-4) var(--s-3) var(--s-4);display:grid;gap:4px}
-.lobby__titel h1{font-family:var(--f-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--c-goud-licht);text-shadow:2px 2px 0 rgb(0 0 0 / .55)}
-.lobby__titel h1:focus{outline:none}
-.spelgeld{font-size:var(--t-xs);line-height:var(--l-xs);color:#E6DCCB;max-inline-size:34ch}
-.lobby__meer{position:absolute;z-index:var(--stapel-boven);inset:6px 6px auto auto;display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:var(--r-m);
-  border:0;background:rgb(0 0 0 / .35);color:var(--c-room)}
-.lobby__meer:hover{background:rgb(0 0 0 / .55)}
-.lobby__meer:focus-visible{box-shadow:var(--focus)}
+/* kop CASINO in de kleur van de plek (.plekkop van de schil), met rechts Over het casino */
+.lobby__plek{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--s-3);margin-block-end:0}
+.lobby__plek .spelgeld{grid-column:1 / -1}
+.lobby__over{flex:none;gap:6px;min-block-size:44px;padding-inline:14px;font-size:var(--t-s)}
+/* speelsaldo groot: waar je mee speelt */
+.lobby__saldo{display:flex;flex-direction:column;gap:2px}
+.lobby__saldo-naam{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.lobby__saldo-getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
 
-.lobby__hoofd{display:grid;gap:var(--s-5)}
-.lobby__links{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
 .lobby__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2)}
 
 /* Jouw spellen: één tik naar je spel */
@@ -49,17 +43,6 @@
 .jouw__sub{font-size:var(--t-xs);line-height:var(--l-xs);color:#D8CFBF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jouw__speel{flex:none;display:inline-flex;align-items:center;gap:4px;min-block-size:40px;padding:0 14px;border-radius:var(--r-rond);font-weight:var(--g-half);font-size:var(--t-s);
   color:var(--op-messing);background:linear-gradient(180deg,var(--messing-licht),var(--messing));box-shadow:inset 0 -2px 0 var(--messing-diep)}
-
-/* pillen: rad, kaart, vandaag; schuiven binnen hun eigen rij, nooit de pagina */
-.lobby__pillen{display:flex;gap:var(--s-2);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--s-1));padding:2px var(--s-1)}
-.lobby__pillen::-webkit-scrollbar{display:none}
-.pil{flex:none;display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 14px;border-radius:var(--r-rond);background:var(--vlak);
-  color:var(--tekst);text-decoration:none;font-size:var(--t-s);font-weight:var(--g-half);box-shadow:inset 0 0 0 1px var(--lijn-sterk);white-space:nowrap}
-a.pil:hover{background:var(--vlak-2)}
-a.pil:active{transform:scale(.97)}
-.pil--stil{color:var(--tekst-2);font-weight:var(--g-normaal)}
-.pil--stil b{font-weight:var(--g-half);color:var(--tekst)}
-.pil--stil b.kleur-gezocht{color:var(--gezocht)}
 
 /* tabs: Alles · Slots · Snel · Tafels; plakken onder de kop bij scrollen */
 .lobby__tabs{position:sticky;inset-block-start:calc(var(--hud-h) + 0px);z-index:var(--stapel-plak);display:flex;gap:4px;padding:4px;border-radius:var(--r-m);
@@ -97,36 +80,11 @@ a.pil:active{transform:scale(.97)}
 .lobby__voet{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3);max-inline-size:70ch}
 .lobby__voet .link{display:inline;min-block-size:0;font-size:inherit;text-decoration:underline;text-underline-offset:2px}
 
-/* eerste bezoek */
-.lobby--ingang{align-items:center}
-.ingang{max-inline-size:480px;display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-5);text-align:start}
-.ingang__beeld{inline-size:100%;block-size:auto;border-radius:var(--r-l);box-shadow:5px 7px 0 rgb(0 0 0 / .3)}
-.ingang h1{font-family:var(--f-kop);font-size:var(--t-2xl);line-height:var(--l-2xl)}
-.ingang h1:focus{outline:none}
-
-/* rechterkolom (computer) */
-.lobby__zij{display:none}
-.zijkaart{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak);box-shadow:0 0 0 1px var(--lijn),4px 5px 0 rgb(0 0 0 / .18)}
-.zijkaart__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2)}
-.zijkaart .zijkaart__groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl)}
-.zijkaart__sub{font-size:var(--t-s);color:var(--tekst-2)}
-.zijkaart p{font-size:var(--t-s);line-height:var(--l-s)}
-.zijkaart__rij{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:0}
-.zijkaart__rij dt{font-size:var(--t-xs);color:var(--tekst-3)}
-.zijkaart__rij dd{margin:0;font-weight:var(--g-half);font-size:var(--t-s);font-variant-numeric:tabular-nums}
-
 @media (width >= 640px){
   .lobby__raster{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .lobby__sfeer{block-size:160px;margin-inline:0}
-  .lobby__titel{inset-inline-start:var(--s-6)}
-  .spelgeld{max-inline-size:none}
 }
 @media (width >= 1024px){
-  .lobby__sfeer{block-size:200px}
-  .lobby__titel h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}
-  .spelgeld{font-size:var(--t-s);line-height:var(--l-s)}
-  .lobby__hoofd{grid-template-columns:minmax(0,1fr) 304px;align-items:start}
-  .lobby__zij{display:flex;flex-direction:column;gap:var(--s-3);position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
+  .lobby__saldo-getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
   .lobby__raster{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
   .jouw{grid-auto-columns:88px}
   .jouw__beeld{inline-size:84px;block-size:84px;border-radius:20px}

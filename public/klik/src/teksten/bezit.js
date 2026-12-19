@@ -14,7 +14,7 @@
 
   return {
     titel: 'Bezit',
-    zin: 'Wat je bezit levert vanzelf geld op, ook als je niet speelt.',
+    zin: 'Wat je bezit levert vanzelf geld op.',
     perDag: 'Levert per dag op',
     inKas: 'In de kas',
     kasKnop: b => `Kas ophalen: ${b}`,

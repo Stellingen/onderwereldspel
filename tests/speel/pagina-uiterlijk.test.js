@@ -89,7 +89,8 @@ async function meet(page) {
     h1: [...document.querySelectorAll('#pagina h1')].map(x => x.textContent.trim()),
     hoofd: document.querySelectorAll('#pagina .knop--hoofd:not([disabled])').length,
     scroll: [document.documentElement.scrollWidth, innerWidth],
-    beeld: (() => { const c = document.querySelector('#pagina canvas[data-eigen]'); return c ? c.getBoundingClientRect().height : 0; })()
+    beeld: (() => { const c = document.querySelector('#pagina canvas[data-eigen]'); return c ? c.getBoundingClientRect().height : 0; })(),
+    pop: (() => { const c = document.querySelector('#pagina .uit-pop'); return c ? c.getBoundingClientRect().height : 0; })()
   }));
 }
 
@@ -121,7 +122,9 @@ test('achtergrond en uiterlijk op 390 en 1440 in Nacht en Dag: sfeerbeeld, h1, g
         const m = await meet(page);
         assert.equal(m.h1.length, 1, pad);
         assert.equal(m.scroll[0], m.scroll[1], `geen zijwaarts scrollen: ${pad} ${breed} ${thema}`);
-        assert.ok(m.beeld > 200, 'sfeerbeeld ' + m.beeld);
+        // 19 december: het sfeerbeeld boven Uiterlijk is hooguit 120 px; Achtergrond staat in Uitrusting, met de man groot
+        if (pad.includes('uiterlijk')) assert.ok(m.beeld > 80 && m.beeld <= 120, 'sfeerbeeld ' + m.beeld);
+        else assert.ok(m.pop > 200, 'de man in de kast ' + m.pop);
         assert.ok(m.hoofd <= 1, 'hooguit één hoofdknop: ' + m.hoofd);
         if (pad.includes('uiterlijk')) {
           for (const z of ['kliniek', 'tatoeeerder']) {

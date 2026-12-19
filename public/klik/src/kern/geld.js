@@ -16,6 +16,12 @@
  *   OW.geld.html(centen, o)    <data class="getal" value="12450">€ 12.450</data>; afgekort met het volle bedrag in
  *                              title en voor de schermlezer
  *   OW.geld.procent(x, o)      '70%', '+3,4%' (o.teken, o.decimalen = 0 tot 2); x als breuk (0,034) of o.al: x in procent
+ *   OW.geld.telling(T)         de enige telling van je geld (eenvoudronde, hertest punt 8), voor HUD, Start en Bank:
+ *                              { contant, kluis, zwart, betaal, spaar, deposito, belegd, wit, totaal } in centen.
+ *                              zwart = contant + kluis; wit = betaal + spaar + deposito + belegd; totaal = zwart + wit.
+ *                              T = { tegoed: {zwart, kluis, bank}, wit: {spaar, deposito, beleggen} } (het T van de server);
+ *                              Bank geeft zijn eigen, net bijgewerkte beeld in dezelfde vorm. Bezit (zaken, panden) telt
+ *                              niet mee: dat is geen geld.
  *
  * Afronden gaat over de grootte van het bedrag (een schuld van € 1.200,50 is −€ 1.200). Alles met gehele getallen,
  * zodat 1,15 mln geen 1,14 wordt.
@@ -100,7 +106,17 @@
     return '€' + NB + punten(Math.floor(n / m)) + ',' + String(n % m).padStart(d, '0');
   }
 
-  return { tekst, html, euro, procent, koers, kort: e => kort(Math.abs(Math.round(getal(e)))) };
+  function telling(t) {
+    const tg = (t && t.tegoed) || {}, x = (t && t.wit) || {};
+    const n = v => Math.max(0, Math.round(getal(v)));
+    const u = { contant: n(tg.zwart), kluis: n(tg.kluis), betaal: n(tg.bank), spaar: n(x.spaar), deposito: n(x.deposito), belegd: n(x.beleggen) };
+    u.zwart = u.contant + u.kluis;
+    u.wit = u.betaal + u.spaar + u.deposito + u.belegd;
+    u.totaal = u.zwart + u.wit;
+    return u;
+  }
+
+  return { tekst, html, euro, procent, koers, telling, kort: e => kort(Math.abs(Math.round(getal(e)))) };
   }
 
   const regels = (typeof module === 'object' && module && module.exports)

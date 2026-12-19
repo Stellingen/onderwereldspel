@@ -31,7 +31,7 @@
 .jij-groep[data-groep="straks"]{--g:var(--tekst-3)}
 .jij-groep__kop{margin:0 0 6px;font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.06em;text-transform:uppercase;color:var(--g)}
 .jij-groep__tegels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--s-2)}
-.jij-tegel{display:flex;flex-direction:column;gap:2px;block-size:92px;padding:10px 8px 8px 10px;border-radius:var(--r-m);background:var(--vlak);
+.jij-tegel{display:flex;flex-direction:column;gap:2px;block-size:98px;padding:10px 8px 8px 10px;border-radius:var(--r-m);background:var(--vlak);
   border:1px solid var(--lijn);box-shadow:inset 0 3px 0 var(--g),var(--schaduw-1);color:var(--tekst);text-decoration:none;min-inline-size:0;
   transition:transform var(--d-druk) var(--e-std)}
 a.jij-tegel:hover{background:var(--vlak-2)}

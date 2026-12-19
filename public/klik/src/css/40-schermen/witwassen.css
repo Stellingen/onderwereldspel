@@ -43,18 +43,10 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .ww-stromen{order:3}
 .ww-oud .rij__meta span{font-size:var(--t-xs)}
 
-/* ---------- alle geldstromen ---------- */
-.st-stats{gap:var(--s-2) var(--s-6)}
-.geldbeeld--haven .geldbeeld__tekst{max-inline-size:min(64ch,72%)}
-.st-stats .st-in{/* beeld */color:#8FE3A8}
-.st-stats .st-uit{/* beeld */color:#FF9C8F}
-.st-filters{gap:var(--s-2)}
-.st-filter{cursor:pointer;block-size:36px;padding:0 12px;border:1px solid var(--lijn);background:var(--vlak);position:relative}
-.st-filter::after{content:"";position:absolute;inset:-4px 0}
-.st-filter small{font-size:var(--t-xs);color:var(--tekst-3,var(--tekst-2));font-variant-numeric:tabular-nums;margin-inline-start:2px}
-.st-filter:hover{color:var(--tekst);border-color:var(--lijn-sterk)}
-.st-filter[aria-pressed="true"]{background:var(--tint-messing);color:var(--messing-tekst);border-color:var(--messing-lijn)}
-.st-filter:focus-visible{box-shadow:var(--focus)}
+/* ---------- In en uit (op de bank, paginas/geld-stromen.js) ---------- */
+.stromen{display:flex;flex-direction:column;gap:var(--s-4)}
+.st-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-6);padding:var(--s-3) var(--s-4)}
+.st-stats .stat__getal{font-size:var(--t-l);line-height:var(--l-l);font-variant-numeric:normal}
 .st-lijsten{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
 .st-rij{align-items:center}
 .st-rij .rij__meta{min-inline-size:7ch}
@@ -87,17 +79,8 @@ button.ww-route:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-kleur)}
 .ww-routes-sectie{order:1}
 .ww-route__link{display:inline-flex;gap:4px;min-block-size:36px;margin-block-start:2px}
 }
-@layer schermen{@media (width < 640px){.geldbeeld--haven .geldbeeld__tekst{max-inline-size:66%}}}
-/* ronde 3: de wasserette rechts van de tekst; op de telefoon de drie getallen van de geldstromen naast elkaar */
+/* ronde 3: de wasserette rechts van de tekst */
 @layer schermen{
 .geldbeeld--was .geldbeeld__doek{object-position:70% 100%}
-@media (width < 640px){
-  .geldbeeld--was .geldbeeld__doek{object-position:84% 100%}
-  .geldbeeld--haven .geldbeeld__pop{display:none}
-  .geldbeeld--haven .geldbeeld__tekst{max-inline-size:100%}
-  .geldbeeld--haven .geldbeeld__tekst>p{max-inline-size:30ch}
-  .st-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);flex-direction:row}
-  .st-stats .stat__label{font-size:var(--t-xs);line-height:var(--l-xs)}
-  .st-stats .stat__getal{font-size:var(--t-m);line-height:var(--l-m)}
-}
+@media (width < 640px){.geldbeeld--was .geldbeeld__doek{object-position:84% 100%}}
 }

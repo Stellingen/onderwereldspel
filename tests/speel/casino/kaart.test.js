@@ -5,6 +5,7 @@
 //  3. uitdagingen: drie per dag, voor iedereen dezelfde, elk in een ander spel, hooguit 20 rondes, nooit een eis op winst,
 //     inzet of tijd; voortgang uit je rondes van vandaag; beloning voor iedereen gelijk
 //  4. geen zijwaarts scrollen op 390 en 1440; schermafdruk casino-kaart-390-nacht.png
+//  5. eenvoudronde: geen subtabs, de rij onder de kop leidt naar de spellen en de vier delen van Over het casino
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -52,6 +53,10 @@ test('kaart, punten, stempels en wat elk niveau geeft', async () => {
     assert.match(await page.textContent('.ck-stand'), /0 van de 30 punten/);
     assert.equal(await page.locator('.ck-stempel.is-vol').count(), 3, '10 stempels: 3 op de kaart');
     assert.equal(await page.locator('.ck-niveau').count(), 6);
+    // eenvoudronde: geen subtabs meer; de vier delen van Over het casino (en de spellen) staan in de rij onder de kop
+    assert.equal(await page.locator('.tabs--plek:visible').count(), 0, 'geen subtabs bij Casino');
+    assert.deepEqual(await page.$$eval('.cpag__nav a', l => l.map(a => a.textContent.trim())), ['Spellen', 'Casinokaart', 'Je grenzen', 'Eerlijk spel', 'Statistieken']);
+    assert.equal(await page.textContent('.cpag__nav a[aria-current="page"]'), 'Casinokaart');
     assert.equal(await page.locator('.ck-niveau.is-binnen').count(), 3);
     const t = await page.textContent('#pagina');
     assert.match(t, /geen geld terug, geen hogere limieten en verandert niets aan je kansen/);

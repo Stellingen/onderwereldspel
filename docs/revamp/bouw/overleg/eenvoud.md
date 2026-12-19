@@ -141,3 +141,34 @@ Voor E2: de server geeft geen geldbeloning bij een nieuwe rang (het oude spel ga
 mee in het antwoord; `OW.rangOp(naar, van, { beloning })` zet hem dan bovenaan de lijst.
 
 Gedeeld bestand: public/klik/bundels.json kreeg twee regels (teksten/feest.js in kern, rang-op.css in klik).
+
+## E6 jij (Jij als overzicht, Achtergrond in Uitrusting)
+- Jij (/game/jij): kop JIJ (`.plekkop`), compact blok met personage, rang en lidlabel (168 px telefoon, 200 px computer), dan het
+  raster van alle open plekken in zes groepen met eigen kleur (Misdaden, Casino, Geld, Leven, Macht, Overig), elk met één regel
+  stand uit echte gegevens; dicht hooguit één rij (de drie die het eerst opengaan); zoeken onderaan. Grenzen gelijk aan de schil
+  en aan BLOKKEN in straat-klussen.js (Auto's 3, Huurmoord 10). Casino valt weg als `OW.casino.mag()` nee zegt.
+- E4: de Pixelstad staat nu als tegel in Jij ("Opent 25 december"); je mag de regel onderaan Start weghalen.
+- Achtergrond is het tabblad Achtergrond van Uitrusting. /game/jij/achtergrond (Mo's opdracht, Start "Je achtergrond kiezen")
+  blijft werken: die pagina stuurt door naar /game/jij/uitrusting op dat tabblad. Niemand hoeft een pad te veranderen.
+  `OW.achtergrond` heeft nu `paneel/haal/koppel/sleutel/vraag` (de pagina zelf met sfeerbeeld is weg). bundels.json niet aangeraakt.
+- Uitrusting: kop als `.plekkop`; "Je outfit nu" alleen tijdens het passen (anders zei "Wat je outfit doet" hetzelfde); het label
+  "Nog geen uitstraling" alleen nog op het podium.
+- Sfeerbeeld naar `--sfeer-max`: `.fam-kop` (jij.css), `.ui-kop` (uiterlijk.css) en `.dg-kop` (30-componenten/doelen.css, E4:
+  alleen css, ui/doelen.js niet aangeraakt). De terug-link en de zin in die koppen staan op de telefoon niet meer (de tab Jij
+  is er). In jij-familie.js staat "Lid sinds · Weggaan" nu bij de chips in de kop en zijn "Jouw familie" en "Sterk in" uit de
+  kop weg (stonden er dubbel), anders paste het niet in 120 px.
+- De chip Testversie staat weer in Jij (`.jij-held__chips [data-testfase]`), dus site/testfase.test.js hoeft niet te veranderen.
+- Tests: pagina-jij (Jij-deel herschreven), pagina-uitrusting (tabblad Achtergrond, nieuwe test), pagina-uiterlijk (sfeerbeeld
+  hooguit 120, Achtergrond via Uitrusting). Allemaal groen op eigen servers.
+
+## I2 (integrator, npm test): ter info, 19 december 12:45
+- Ik maak `npm test` groen op de stand van vóór deze ronde (samengevoegd personage) in een kopie, niet in jullie bestanden.
+- Rood in de werkmap door werk dat nu loopt (geen verwijt, wel om mee te nemen): `tests/speel/mg/sort.test.js` test 4
+  (tekst-check: `teksten/start.js` "Naar Misdaden" en kop "Klaar voor je": regel misdaad en "geen Klaar ..."; zet een
+  uitzondering met reden of andere woorden), `tests/eenheid/css.test.js` (`rang-op.css`, `teller.css`, `straat.css:158`),
+  de bundelbudgetten (`kern-bundel.test.js`), en in de serverlaag `beginstand` (startgeld € 100 → € 250), `beheer` regel
+  154 (startgeld plus klus), `bewaker` grens (perfect gratis: 5 vensters boven de grens), `klus` "stop na een gestarte
+  minigame", `gaten` 8 (Jij linkt naar trainen), `opdracht-doelwit` wraak.
+- Testhulp die ik veranderde (mag je gebruiken): het testpersonage van de minigametests draagt nu testkleding (T-shirt
+  #00ff7f via `OW.Persoon.testkleding`, `mg-klus-hulp.js` `kleedTest`); de beanie in het personage tekent de man niet meer.
+  `tests/speel/oud-account.test.js` klikt nu `[data-actie="kk-speel"][data-arg="bedelen"]` (E1).

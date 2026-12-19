@@ -198,6 +198,8 @@
       }
       OW.na(false);
       haalMijn();
+      // je belegde geld telt mee in de ene telling van HUD, Start en Bank (T.wit komt met GET /api/bank)
+      if (OW.bank) OW.bank.haal().catch(() => {});
       return a;
     } catch (e) {
       gd.voorlopig.delete(k);
@@ -475,9 +477,10 @@
         const t = TX();
         if (!t) return '';
         return h`<div class="stapel stapel--ruim beurs">
-          <section class="bankbeeld bankbeeld--beurs" aria-labelledby="gbe-h1">
+          <header class="plekkop"><h1 id="gbe-h1" tabindex="-1">${t.titel}</h1><p>${t.zin}</p></header>
+          <section class="bankbeeld bankbeeld--beurs" aria-label="${t.titel}">
             <canvas class="bankbeeld__doek" width="1200" height="330" aria-hidden="true"></canvas>
-            <div class="bankbeeld__tekst"><h1 id="gbe-h1" tabindex="-1">${t.titel}</h1><p>${t.zin}</p><div class="bankbeeld__chips" data-vak="gbe-chips"></div></div>
+            <div class="bankbeeld__tekst"><div class="bankbeeld__chips" data-vak="gbe-chips"></div></div>
           </section>
           <div class="beurs-raster">
             <div class="stapel beurs-hoofd">

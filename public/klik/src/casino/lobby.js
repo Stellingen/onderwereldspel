@@ -11,9 +11,13 @@
  *     De url's komen uit OW.opstart.bundels: `casino`, `casino-<spel>` en voor de stijl `casino.css`.
  *   - Pagina /game/casino: de lobby. Pagina /game/casino/<spel>: het spel in de spelschil (casino/kern.js).
  *
- * Lobby (telefoon, 390 px): regel "Spelgeld · 18+ · …" met ⋯, strook Jouw spellen (lopende ronde, favorieten, laatst
- * gespeeld), drie pillen (rad, kaart, vandaag), tabs Alles · Slots · Snel · Tafels (plakt), tegels in twee kolommen met
- * eigen beeld, "96% terug" en de schommeling. Computer: vier tegels breed en rechts een kolom van 304 px.
+ * Ingang (eenvoudronde, 19 december): te lage rang → één scherm met wat je nodig hebt en Naar Misdaden (zonder het casino
+ * te laden); pauze of uit → dicht; de eerste keer → drie korte regels en Naar binnen (bevestigd_op op de server); daarna
+ * opent Casino meteen de lobby.
+ * Lobby: kop CASINO in de kleur van de plek met de spelgeldregel en de knop "Over het casino" (blad met vier delen:
+ * Casinokaart, Je grenzen, Eerlijk spel, Statistieken), je speelsaldo groot, Jouw spellen (lopende ronde, favorieten,
+ * laatst gespeeld), tabs Alles · Slots · Snel · Tafels (plakt) en tegels met eigen beeld, "96% terug" en de schommeling.
+ * Telefoon twee kolommen, computer vier.
  * Tik op een tegel: de module laadt al bij pointerdown, het spel staat er meteen zonder laadscherm. "i" opent Zo werkt
  * het. Lang drukken (500 ms) of de toets F op een tegel maakt hem favoriet (hooguit 6, bewaard op de server).
  * Geen live tellers, geen winsten van anderen, geen aftelklokken, geen reclame.
@@ -31,9 +35,17 @@
   const REGEL = 'Spelgeld · 18+ · Je kunt hier geen echt geld inzetten, winnen of opnemen.';
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
 
-  // ---------------------------------------------------------------- 18+
+  // ---------------------------------------------------------------- 18+ en rang
   const mag = () => !(OW.opstart && OW.opstart.ik && OW.opstart.ik.casino === false);
   C.mag = mag;
+  const VANAF_RANG = 2;                       // Loopjongen (server/lib/casino.js VANAF_RANG, gedeeld/regels/rangen.js)
+  C.VANAF_RANG = VANAF_RANG;
+  // rang uit T (de server zegt het ook: speler.open); zonder T of regels nooit dicht op gok
+  C.teLaag = function () {
+    const RG = OW.regels && OW.regels.rangen, t = w.T && w.T.tegoed;
+    if (!RG || !t || t.xp == null) return false;
+    return RG.stand(+t.xp || 0).rang < VANAF_RANG;
+  };
   let menuGedaan = false;
   function verbergMenu() {
     for (const el of document.querySelectorAll('a[data-plek="casino"], [data-groep="casino"], [data-onderdelen="casino"]')) {
@@ -148,6 +160,8 @@
     bouw(root) {
       if (!mag()) return geenToegang(root);
       const pad = '/game/casino';
+      // te lage rang: één scherm met wat je nodig hebt, zonder het casino te laden (de server houdt het ook dicht)
+      if (C.teLaag()) return OW.morph(root, C.grenzen.teLaagHtml().html);
       if (!(C.schil && C.data && C.covers)) wachtTekst(root);
       C.laad().then(ok => {
         if (!OW.router.huidig || OW.router.huidig.pad !== pad || !root.isConnected) return;
@@ -214,7 +228,7 @@
         return h`<li><a class="jouw__kaart" href="/game/casino/${id}" data-nav data-spel="${id}">
           <span class="jouw__beeld"><img src="${C.covers.url(id, 'mini')}" alt="" width="72" height="72" decoding="async">${loopt.has(id) ? h`<span class="jouw__stip" aria-hidden="true"></span>` : ''}</span>
           <span class="jouw__tekst"><span class="jouw__titel">${s.naam}</span><span class="jouw__sub">${open.has(id) ? 'Je ronde loopt nog' : loopt.has(id) ? 'Je uitslag staat klaar' : laatst != null ? `Laatst gevallen: ${laatst}` : VAST[id] || ''}</span>
-          <span class="jouw__sub">${procent(s.rtp)} terug · grootste winst ${s.max}×</span></span>
+</span>
           <span class="jouw__speel">${open.has(id) ? 'Verder' : loopt.has(id) ? 'Bekijken' : 'Spelen'}${ico('pijl-r', 'ico ico--s')}</span></a></li>`;
       })}</ul></section>`;
     return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
@@ -224,18 +238,6 @@
           <span class="jouw__beeld"><img src="${C.covers.url(id, 'mini')}" alt="" width="72" height="72" decoding="async">${loopt.has(id) ? h`<span class="jouw__stip" aria-hidden="true"></span>` : ''}</span>
           <span class="jouw__naam">${s.naam}</span>${loopt.has(id) ? h`<span class="vh">, ronde loopt nog</span>` : fav.has(id) ? h`<span class="vh">, favoriet</span>` : ''}</a></li>`;
       })}</ul></section>`;
-  }
-
-  function pillenHtml() {
-    const sp = C.speler || {};
-    const rad = sp.rad && sp.rad.vandaag;
-    const vandaag = sp.vandaag || { netto: 0, rondes: 0 };
-    const kaarten = ['Basis', 'Brons', 'Zilver', 'Goud', 'Platina', 'Zwart'];
-    return h`<div class="lobby__pillen">
-      <a class="pil" href="/game/casino/rad" data-nav>${ico('rad', 'ico kleur-messing')}<span>${rad ? 'Rad: morgen weer om 05:00' : 'Rad: draai gratis'}</span></a>
-      <a class="pil" href="/game/casino/kaart" data-nav>${ico('fiche')}<span>${kaarten[sp.kaart || 0]} · ${(sp.punten || 0).toLocaleString('nl-NL')} punten</span></a>
-      <span class="pil pil--stil">${ico('klok')}<span>Vandaag ${vandaag.rondes ? h`<b class="${vandaag.netto < 0 ? 'kleur-gezocht' : ''}">${geld(vandaag.netto, { teken: true })}</b>` : 'nog niet gespeeld'}</span></span>
-    </div>`;
   }
 
   function tegelHtml(id) {
@@ -256,49 +258,26 @@
     </li>`;
   }
 
-  function zijHtml() {
-    const sp = C.speler || {};
-    const vandaag = sp.vandaag || { netto: 0, rondes: 0, ingezet: 0, terug: 0, speeltijd_s: 0 };
-    const grenzen = [0, 150, 600, 1800, 4000, 8000];
-    const kaarten = ['Basis', 'Brons', 'Zilver', 'Goud', 'Platina', 'Zwart'];
-    const k = sp.kaart || 0, p = sp.punten || 0;
-    const volgende = grenzen[k + 1];
-    const deel = volgende ? Math.min(1, (p - grenzen[k]) / (volgende - grenzen[k])) : 1;
-    const min = Math.floor((vandaag.speeltijd_s || 0) / 60);
-    return h`<aside class="lobby__zij" aria-label="Jouw casino">
-      <section class="zijkaart"><h2 class="zijkaart__kop">Mijn kaart</h2>
-        <p class="zijkaart__groot">${kaarten[k]}</p>
-        <span class="meter meter--dun meter--messing" aria-hidden="true"><i style="--w:${deel.toFixed(3)}"></i></span>
-        <p class="zijkaart__sub">${volgende ? `${p.toLocaleString('nl-NL')} van ${volgende.toLocaleString('nl-NL')} punten voor ${kaarten[k + 1]}` : `${p.toLocaleString('nl-NL')} punten`}</p>
-        <a class="link" href="/game/casino/kaart" data-nav>Bekijk je kaart</a></section>
-      <section class="zijkaart"><h2 class="zijkaart__kop">Dagelijks rad</h2>
-        <p>${sp.rad && sp.rad.vandaag ? 'Je hebt vandaag al gedraaid. Morgen om 05:00 kan het weer.' : 'Eén gratis draai vandaag. Zonder inzet.'}</p></section>
-      <section class="zijkaart"><h2 class="zijkaart__kop">Vandaag in het casino</h2>
-        ${vandaag.rondes ? h`<p class="zijkaart__groot ${vandaag.netto < 0 ? 'kleur-gezocht' : ''}">${geld(vandaag.netto, { teken: true })}</p>
-          <dl class="zijkaart__rij"><div><dt>Ingezet</dt><dd>${geld(vandaag.ingezet)}</dd></div><div><dt>Terug</dt><dd>${geld(vandaag.terug)}</dd></div>
-          <div><dt>Rondes</dt><dd>${vandaag.rondes}</dd></div><div><dt>Speeltijd</dt><dd>${min} min</dd></div></dl>`
-          : h`<p class="kleur-2">Je hebt vandaag nog niet gespeeld.</p>`}
-        <a class="link" href="/game/casino/grenzen" data-nav>Je grenzen en pauze</a></section>
-    </aside>`;
+  // speelsaldo: wit en zwart samen, zoals de spellen ermee spelen (T volgt de spellen; anders wat de server gaf)
+  function speelsaldo() {
+    const t = w.T && w.T.tegoed;
+    if (t && (t.bank != null || t.zwart != null)) return (+t.bank || 0) + (+t.zwart || 0);
+    const g = C.speler && C.speler.tegoed;
+    return g ? (+g.wit || 0) + (+g.zwart || 0) : 0;
   }
 
   function lobbyHtml() {
     const zichtbaar = IDS.filter(id => keus === 'alles' || info(id).groep === keus);
     return h`<div class="lobby">
-      <header class="lobby__sfeer"><img class="lobby__sfeerbeeld" src="${C.covers.url('sfeer')}" alt="" width="1600" height="400">
-        <div class="lobby__titel"><h1 tabindex="-1">Casino Royaal</h1><p class="spelgeld">${REGEL}</p></div>
-        <button type="button" class="lobby__meer" data-lobby-meer aria-haspopup="dialog">${ico('menu')}<span class="vh">Meer: kaart, grenzen en pauze</span></button></header>
-      <div class="lobby__hoofd">
-        <div class="lobby__links">
-          ${strookHtml()}
-          ${pillenHtml()}
-          <div class="lobby__tabs" role="tablist" aria-label="Soort spel">${TABS.map(([id, naam]) => h`<button type="button" role="tab" class="lobby__tab" id="lt-${id}"
-            aria-selected="${id === keus ? 'true' : 'false'}" tabindex="${id === keus ? '0' : '-1'}" aria-controls="lobby-raster" data-groepkeus="${id}">${naam}</button>`)}</div>
-          <ul class="lobby__raster" id="lobby-raster" role="list" aria-labelledby="lt-${keus}">${zichtbaar.map(tegelHtml)}</ul>
-          <p class="lobby__voet">Elk spel heeft een vaste terugbetaling, voor iedereen gelijk. Merk je dat spelen je meer kost dan plezier oplevert? Neem pauze of zet het casino uit onder <a class="link" href="/game/casino/grenzen" data-nav>Grenzen</a>. Praten over gokken kan op openovergokken.nl.</p>
-        </div>
-        ${zijHtml()}
-      </div></div>`;
+      <header class="plekkop lobby__plek"><h1 tabindex="-1">Casino</h1>
+        <button type="button" class="knop lobby__over" data-lobby-over aria-haspopup="dialog">${ico('info', 'ico ico--s')}<span>Over het casino</span></button>
+        <p class="spelgeld">${REGEL}</p></header>
+      <p class="lobby__saldo"><span class="lobby__saldo-naam">Speelsaldo</span><b class="lobby__saldo-getal getal">${geld(speelsaldo())}</b></p>
+      ${strookHtml()}
+      <div class="lobby__tabs" role="tablist" aria-label="Soort spel">${TABS.map(([id, naam]) => h`<button type="button" role="tab" class="lobby__tab" id="lt-${id}"
+        aria-selected="${id === keus ? 'true' : 'false'}" tabindex="${id === keus ? '0' : '-1'}" aria-controls="lobby-raster" data-groepkeus="${id}">${naam}</button>`)}</div>
+      <ul class="lobby__raster" id="lobby-raster" role="list" aria-labelledby="lt-${keus}">${zichtbaar.map(tegelHtml)}</ul>
+      <p class="lobby__voet">${C.grenzen.HULP}</p></div>`;
   }
 
   // eerste bezoek en dicht (pauze, uit, rang): casino/grenzen.js (M4-05)
@@ -312,15 +291,16 @@
       if (!sp) return 'wacht';
       return [keus, JSON.stringify(sp.favorieten || []), sp.kaart, sp.punten, sp.rad && sp.rad.vandaag, sp.bevestigd, sp.open,
         sp.pauze_tot || 0, sp.uit, sp.vandaag ? sp.vandaag.netto + ':' + sp.vandaag.rondes : '', (C.open || []).map(r => r.spel).join(','),
-        C.recent().join(',')].join('|');
+        C.recent().join(','), speelsaldo()].join('|');
     };
     OW.morph(root, '<div data-vak="casino-lobby"></div>');
     const doos = root.firstElementChild;
     const teken = () => {
       const sp = C.speler;
       if (!sp) return h`<div class="casino-wacht"><div class="skelet" style="block-size:28px"></div><div class="skelet" style="block-size:104px"></div><div class="skelet" style="block-size:240px"></div></div>`;
+      if (!sp.open) return C.grenzen.teLaagHtml();
+      if (sp.uit || sp.pauze_tot) return dichtHtml(sp);
       if (!sp.bevestigd) return eersteBezoekHtml();
-      if (sp.uit || sp.pauze_tot || !sp.open) return dichtHtml(sp);
       return lobbyHtml();
     };
     const af = OW.vak(doos, sleutel, teken);
@@ -357,7 +337,7 @@
       if (u) { C.schil.uitleg(u.getAttribute('data-uitleg'), u); return; }
       const t = e.target.closest('[data-groepkeus]');
       if (t) { zetFilter(t.getAttribute('data-groepkeus'), false); return; }
-      if (e.target.closest('[data-lobby-meer]')) { meer(e.target.closest('[data-lobby-meer]')); return; }
+      if (e.target.closest('[data-lobby-over]')) { over(e.target.closest('[data-lobby-over]')); return; }
       const b = e.target.closest('[data-lobby-bevestig]');
       if (b) {
         b.setAttribute('aria-busy', 'true');
@@ -396,15 +376,26 @@
         if (el && el.isConnected) el.focus({ preventScroll: true });
       }).catch(f => OW.melding(f.message, 'fout'));
     }
-    function meer(opener) {
-      OW.venster({
-        titel: 'Casino', opener,
-        inhoud: h`<ul class="lijst" role="list">
-          <li><a class="rij" href="/game/casino/kaart" data-nav>${ico('fiche', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Mijn kaart</span><span class="rij__sub">Punten en wat je kaart je geeft</span></span></a></li>
-          <li><a class="rij" href="/game/casino/grenzen" data-nav>${ico('slot', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Je grenzen</span><span class="rij__sub">Verlies, inzet en speeltijd per dag</span></span></a></li>
-          <li><a class="rij" href="/game/casino/grenzen" data-nav>${ico('klok', 'rij__icoon ico')}<span class="rij__tekst"><span class="rij__titel">Pauze nemen</span><span class="rij__sub">1 uur tot 30 dagen, of het casino uitzetten</span></span></a></li>
-        </ul><p class="kleur-2">${REGEL}</p>`
+    // Over het casino: één blad met vier delen; elk deel één tik naar zijn pagina (Je grenzen dus 2 tikken vanaf de lobby)
+    function over(opener) {
+      const sp = C.speler || {};
+      const KAARTEN = ['Basis', 'Brons', 'Zilver', 'Goud', 'Platina', 'Zwart'];
+      const g = (sp.grenzen && sp.grenzen.nu) || {};
+      const v = sp.vandaag || { netto: 0, rondes: 0 };
+      const deel = (pad, icoon, titel, sub) => h`<li><a class="rij" href="${pad}" data-nav>${ico(icoon, 'rij__icoon ico')}<span class="rij__tekst">
+        <span class="rij__titel">${titel}</span><span class="rij__sub">${sub}</span></span>${ico('pijl-r', 'ico kleur-3')}</a></li>`;
+      const vb = OW.venster({
+        titel: 'Over het casino', opener, klasse: 'blad--casino casino-over',
+        inhoud: h`<ul class="lijst casino-over__delen" role="list">
+          ${deel('/game/casino/kaart', 'fiche', 'Casinokaart', `${KAARTEN[sp.kaart || 0]}, ${(sp.punten || 0).toLocaleString('nl-NL')} punten. Gemak en uiterlijk, geen geld.`)}
+          ${deel('/game/casino/grenzen', 'slot', 'Je grenzen', g.verlies != null ? `Verlies per dag hooguit ${geld(g.verlies)}. Ook inzet, speeltijd en pauze.`
+            : 'Verlies, inzet en speeltijd per dag. Ook pauze of uitzetten.')}
+          ${deel('/game/casino/eerlijk', 'schild', 'Eerlijk spel', 'Vaste kansen voor iedereen. Reken elke ronde zelf na.')}
+          ${deel('/game/casino/stats', 'daling', 'Statistieken', v.rondes ? `Vandaag ${geld(v.netto, { teken: true })} in ${v.rondes} ${v.rondes === 1 ? 'ronde' : 'rondes'}.` : 'Wat je inzette en terugkreeg, per spel.')}
+        </ul><p class="casino-over__voet">${REGEL} ${C.grenzen.HULP}</p>`
       });
+      // een tik op een deel: het blad dicht, de router gaat naar de pagina
+      vb.doos.addEventListener('click', e => { if (e.target.closest('a[data-nav]')) vb.sluit(); });
     }
     doos.addEventListener('pointerdown', opDown);
     doos.addEventListener('pointerup', losLaten);

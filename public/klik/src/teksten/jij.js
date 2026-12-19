@@ -45,9 +45,11 @@
       vanafLang: naam => `Dit kan vanaf ${naam}.`,
       straks: 'Straks open',
       // de groepen van het raster, elk in een eigen kleur (zoals Meer in het oude spel)
+      // tekst-check: uitzondering woord Misdaden is de naam van de tab (titel)
       groepen: Object.freeze({ misdaden: 'Misdaden', casino: 'Casino', geld: 'Geld', leven: 'Leven', macht: 'Macht', overig: 'Overig' }),
       // de plekken: naam op de tegel
       namen: Object.freeze({
+        // tekst-check: uitzondering woord Misdaden is de naam van de tab (titel)
         klussen: 'Misdaden', werk: 'Werk', autos: 'Auto’s', huurmoord: 'Huurmoord', bajes: 'Bajes', casino: 'Casino',
         bank: 'Bank', beurs: 'Beurs', bezit: 'Bezit', witwassen: 'Witwassen', uitrusting: 'Uitrusting', uiterlijk: 'Uiterlijk',
         trainen: 'Trainen', familie: 'Familie', ranglijst: 'Ranglijst', doelen: 'Doelen', lid: 'Lidmaatschap',

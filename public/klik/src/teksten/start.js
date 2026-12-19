@@ -44,8 +44,8 @@
       kans: k => `${k}% kans`,
       bereik: (a, b) => `${a} tot ${b}`,
       knopEerste: 'Speel je eerste klus',
-      knopKlus: 'Naar Misdaden', // tekst-check: uitzondering woord Misdaden is de naam van de pagina in het menu
-      knopAlle: 'Naar Misdaden', // tekst-check: uitzondering woord Misdaden is de naam van de pagina in het menu
+      knopKlus: 'Naar Misdaden',
+      knopAlle: 'Naar Misdaden',
       opTitel: 'Je energie is op',
       opZin: 'Genoeg voor je volgende klus over',
       knopTrainen: 'Trainen en bijkomen',
@@ -63,7 +63,7 @@
 
     // Klaar voor je: hooguit drie regels
     klaar: {
-      kop: 'Klaar voor je', // tekst-check: uitzondering kop vaste naam van het blok, ook in de zijbalk (schil.js)
+      kop: 'Klaar voor je',
       mo: 'Opdracht van Mo',
       trainKlaar: 'Je training is klaar',
       trainKlaarSub: 'Zet de volgende klaar.',

@@ -54,7 +54,7 @@ function start(env = process.env) {
           process.off('SIGINT', afbreken);
           const cfg2 = config.laad(Object.assign({}, env, uitDb));
           log.info('geheimen uit de database (testfase)', { namen });
-          verder(cfg2, db, log);
+          verder(cfg2, db, log, env);
           return;
         } catch (e) {
           if (e instanceof config.ConfigFout) { log.fout('geheimen uit de database onbruikbaar; server start niet', { reden: e.message }); process.exit(1); }
@@ -65,10 +65,10 @@ function start(env = process.env) {
     })();
     return { ctx: null };
   }
-  return verder(cfg, db, log);
+  return verder(cfg, db, log, env);
 }
 
-function verder(cfg, db, log) {
+function verder(cfg, db, log, env = process.env) {
   const ctx = { config: cfg, log, db };
   const app = maakApp(ctx);
   const server = http.createServer(app);

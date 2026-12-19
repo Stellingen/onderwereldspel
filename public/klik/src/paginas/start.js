@@ -241,13 +241,10 @@
     return h`${ico(s.ophalen ? 'munt' : 'doel', 'ico ico--s')}${TX().doelen.chip(s.af, s.n)}${s.ophalen ? h`<span class="vh">${TX().doelen.ophalenVh}</span>` : ''}`;
   }
 
-  // vanaf Sjacheraar: je totale vermogen groot (contant, kluis, bank, gespaard en belegd; gelijk aan de bank, hertest 8)
+  // vanaf Sjacheraar: je totale vermogen groot (contant, kluis, bank, gespaard en belegd). Dezelfde telling als HUD en Bank
+  // (OW.geld.telling, hertest 8; E7)
   const VERMOGEN_VANAF = 3;
-  function vermogen() {
-    const t = tegoed(), x = w.T && w.T.wit;
-    const gespaard = x ? (+x.spaar || 0) + (+x.deposito || 0) + (+x.beleggen || 0) : 0;
-    return (+t.zwart || 0) + (+t.kluis || 0) + (+t.bank || 0) + gespaard;
-  }
+  function vermogen() { return OW.geld.telling(w.T).totaal; }
 
   // ---------------------------------------------------------------- 3. Klus nu
   // De kaart met Speel en Snel van de klusloop (OW.klusKaart, paginas/straat-klussen.js): hij speelt de klus hier, met de

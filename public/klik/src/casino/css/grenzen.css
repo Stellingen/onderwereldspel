@@ -82,33 +82,22 @@
 .vg-herinnering__netto{font-size:var(--t-l);line-height:var(--l-l)}
 .vg-herinnering .blad__voet .knop:first-child{flex:1.4}
 
-/* ---- eerste bezoek ---- */
-.vg-ingang{inline-size:100%;max-inline-size:560px;border-radius:var(--r-xl);overflow:hidden;background:var(--vlak);
-  box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 30%,transparent),6px 8px 0 rgb(0 0 0 / .3)}
-.vg-ingang__kop{position:relative;block-size:150px;background:var(--c-zaal)}
-.vg-ingang__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 50%}
-.vg-ingang__kop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(14 5 9 / .1),rgb(14 5 9 / .88))}
-.vg-ingang__titel{position:absolute;z-index:var(--stapel-boven);inset:auto var(--s-4) var(--s-3)}
-.vg-ingang__boven{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--c-goud);font-weight:var(--g-half)}
-.vg-ingang h1{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--c-goud-licht);text-shadow:2px 2px 0 rgb(0 0 0 / .55)}
-.vg-ingang h1:focus{outline:none}
-.vg-ingang__lijf{display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-4)}
-.vg-ingang__intro{color:var(--tekst-2)}
-.vg-punten{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-4)}
-.vg-punten>li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:var(--s-3)}
-.vg-punten__ico{inline-size:36px;block-size:36px;padding:7px;border-radius:10px;background:var(--c-zaal-2);color:var(--c-goud-licht);
-  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c-goud) 35%,transparent)}
-.vg-punten h2{font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half);margin-block-end:2px}
-.vg-punten p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
-.vg-rtp{list-style:none;margin:var(--s-2) 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px var(--s-4)}
-.vg-rtp li{display:flex;justify-content:space-between;gap:var(--s-2);padding-block:4px;border-block-end:1px dashed var(--lijn);font-size:var(--t-s)}
-.vg-rtp b{font-weight:var(--g-half);white-space:nowrap}
-.vg-ingang__knoppen{padding-block-start:var(--s-1)}
+/* ---- eerste bezoek: kop in de kleur van de plek, drie regels, één knop ---- */
+.vg-ingang{inline-size:100%;max-inline-size:520px;display:flex;flex-direction:column;gap:var(--s-4)}
+.vg-ingang .plekkop{margin-block-end:0}
+.vg-punten{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-3)}
+.vg-punten>li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:var(--s-3);align-items:center}
+.vg-punten__ico{inline-size:36px;block-size:36px;padding:7px;border-radius:10px;background:var(--deel-tint,var(--vlak-2));color:var(--deel,var(--tekst))}
+.vg-punten p{font-size:var(--t-m);line-height:var(--l-m);hyphens:manual}
+.vg-ingang__knop{align-self:stretch}
+
+/* ---- Over het casino (blad uit lobby.js): vier delen, elk één tik naar zijn pagina ---- */
+.casino-over__delen .rij__icoon{color:var(--deel,var(--tekst))}
+.casino-over__voet{margin-block-start:var(--s-3);font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-3)}
 .vg-dicht .knoppen{justify-content:center}
 
 @media (width >= 640px){
   .vg-pauze{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .vg-ingang__kop{block-size:190px}
 }
 @media (width >= 1024px){
   .cpag__raster{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
@@ -116,6 +105,5 @@
   .cpag__kop{padding:var(--s-5) var(--s-6)}
   .cpag__beeld{inline-size:56px;block-size:56px}
   .cpag{gap:var(--s-4)}
-  .vg-ingang__knoppen{position:static}
 }
 }

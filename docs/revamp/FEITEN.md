@@ -19,7 +19,7 @@ Wie een getal wil veranderen, verandert het hier en in de genoemde code in dezel
 | XP per energiepunt | `X(r) = 1,12^r` | 01 §1 | idem |
 | Geen andere `x^rang` | alleen `W` en `X` | 01 §0 | test |
 | Spelgeld | **hele centen**, `BIGINT`, plafond **1e15 cent** per saldo (besluit van de groepseigenaar; migratie 011) | B, D22 | `gedeeld/regels/eenheden.js` (`PLAFOND_CENT`), afgedwongen in `server/lib/boek.js` |
-| Startgeld | **€ 100 contant** (zwart) = 10 × W(0), bij registreren geboekt als soort `start`; gelijk voor iedereen | D102 | `gedeeld/regels/eenheden.js` (`STARTGELD_CENT`), geboekt in `server/lib/beginstand.js` |
+| Startgeld | **€ 250 contant** (zwart) = 25 × W(0), bij registreren geboekt als soort `start`; gelijk voor iedereen | D102, eenvoudronde 19 dec | `gedeeld/regels/eenheden.js` (`STARTGELD_CENT`), geboekt in `server/lib/beginstand.js` |
 | Casino-inzet | hele euro's (ladder 1, 2, 5, 10, 20, 25, 50, 100, …), uitbetaling in centen | 07 §2 | `gedeeld/casino/casino-data.js` |
 | Echt geld | centen, `INT` | 02 §7.1 | `server/lib/betaal/` |
 | Koersen | `DECIMAL(20,4)` | 02 §7.1 | schema |
@@ -86,7 +86,7 @@ Factor `L` = ×1 / ×0,8 / ×0,65 waar "×L" staat. Bron: 01 §4.1 en §5, C.
 | Pot Uitgerust | tot 3 volle tanks | idem | idem | klus-XP +50% zolang de pot niet leeg is, geen geld; tot 1 tank kost elk energiepunt 1 uit de pot, daarboven 0,4 |
 | Opkikkers samen per dag | 180 energie | 180 | 180 | koffie +15 (4×), broodje +30 (2×), sauna +60 (1×), thuis uitrusten 5 tot 20% van de tank (1 per 3 u); prijs 0,5 × W(r) per punt, zwart |
 | Weekendje weg | tank vol, 1 per 7 dagen | idem | idem | 0,3 × I(r) |
-| Klus-wachttijd | 1:00 tot 18:00 | 0:48 tot 14:24 | 0:39 tot 11:42 | ×L |
+| Klus-wachttijd | 15 s | 12 s | 9,75 s | ×L, alleen die klus (eenvoudronde 19 dec; was 1:00 tot 18:00) |
 | Cel | 1 tot 60 min | ×0,8 | ×0,65 | begrensd op 60 min |
 | Ziekenhuis | 20 min | 16 min | 13 min | ×L |
 | Hitte −1 | 120 s | 96 s | 78 s | ×L |
@@ -206,19 +206,28 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 
 60 klussen, 3 per rang, 6 soorten; in de stad dezelfde 60 op 8 motoren, plus 12 Kroonklussen voor High roller. Bron: 01 §6, F.
 
-| Soort | Aantal | Basiskans | Energie | Buit per energie (M2-25: × 0,92) | Bij mislukken | Opgepakt bij s = 0,5 |
+| Soort | Aantal | Basiskans | Energie | Buit per energie (eenvoudronde 19 dec) | Bij mislukken | Opgepakt bij s = 0,5 (bij de energie van 01) |
 |---|---|---|---|---|---|---|
-| straat | 7 (rang 0-4) | 72-80 | ×0,9 | ×0,78 W | rang 0-1: weggestuurd of boete; daarna korte cel | 35% |
-| kraak | 12 | 58-66 | ×1,0 | ×0,92 W | cel | 55% |
-| geweld | 12 | 52-60 | ×1,1 | ×1,06 W | cel ×1,5, −15 gezondheid | 65% |
-| fraude | 11 | 68-70 | ×1,0 | ×0,87 W | aangifte, boete 0,5 × gemiddelde buit na 24 u | |
-| smokkel | 9 | 58-66 | ×1,1 | ×1,15 W | inleg (35%) kwijt | 50% |
-| invloed | 9 (vanaf 8) | 65-67 | ×1,2 | ×1,10 W | steekpenning (25%) kwijt, FIOD +25 | |
+| straat | 7 (rang 0-4) | 72-80 | ×0,9 | ×0,82 W | korte cel (ook rang 0 en 1, na de zachte start) | 35% |
+| kraak | 12 | 58-66 | ×1,0 | ×0,81 W | cel | 55% |
+| geweld | 12 | 52-60 | ×1,1 | ×0,84 W | cel ×1,5, gezondheid eraf (15 bij de energie van 01) | 65% |
+| fraude | 11 | 68-70 | ×1,0 | ×0,80 W | aangifte, boete 0,5 × gemiddelde buit na 24 u | |
+| smokkel | 9 | 58-66 | ×1,1 | ×0,86 W | inleg (35%) kwijt | 50% |
+| invloed | 9 (vanaf 8) | 65-67 | ×1,2 | ×0,85 W | steekpenning (25%) kwijt, FIOD +25 (bij de energie van 01) | |
 
-- Energie per klus `max(3, afronden((5 + 0,8 × r) × soortfactor))`: 5 tot 24. Wachttijd `max(60 s, en × 25 s × soort.wacht)`.
-  Cel `(2 + 1,6 × r) × soort.cel` minuten, hooguit 60.
-- Kans: `kansVoor` begrensd 5..90; minigame `+30 × (s − 0,5)`; overslaan −6 en buit ×0,80; pechbuffer +6 na 2 keer mis;
-  eerste 5 klussen minstens 90%, tot klus 10 geen boete en geen cel. Overslaan kan altijd, ook bij de eerste klus (D57).
+Eenvoudronde 19 december (pakket E2, tabel in `docs/revamp/bouw/overleg/eenvoud.md`): meer klussen per uur, je spel beslist.
+- Energie per klus `max(3, afronden((3,6 + 0,15 × r) × soortfactor))`: 3 tot 8 (was 5 tot 24). Buit en XP volgen de energie,
+  dus inkomen en XP per uur blijven gelijk. Hitte, de kans om opgepakt te worden, schade en FIOD per klus schalen met het
+  deel `en / ((5 + 0,8 × r) × soortfactor)`, zodat ze per energiepunt blijven zoals 01 ze ijkte. Wachttijd 15 s, alleen die klus.
+  Cel `(2 + 1,6 × r) × soort.cel × 0,55` minuten, minstens 1, hooguit 60.
+- XP per klus `max(7, afronden(max(en, 5) × X(r)))`; factor `0,66 + 0,2 × s` (was 0,9), Snel 0,66; mislukt × 0,25.
+- Kans: Snel (`kansVoor`) `54 + ½ × (basis − 64)` + de termen van 01 (rang, sterren, training, kleding, ...), begrensd 5..90:
+  48 tot 62% op eigen rang. Met spel `kansVoor + (100 − kansVoor) × (s − 0,3) / 0,55`, begrensd 5..95: vanaf s = 0,85 95%,
+  onder s = 0,3 lager dan Snel. Niets doen (s onder 0,15, weglopen, opgeven, te laat): kans 0, nooit buit.
+  Buit × `(0,97 + 0,2 × s)`, Snel × 1,0. Pechbuffer +6 na 2 keer mis. Snel kan altijd, ook bij de eerste klus (D57).
+- Zachte start: de eerste 5 klussen geen boete en geen cel, buit uit 10 tot 15 × W van de klusrang (rang 0: € 100 tot € 150,
+  rond de helft van het startgeld). Daarna kan elke klus met een celstraf ook op rang 0 tot de cel leiden (vluchten, advocaat
+  of meegaan). Geen boete of wegsturen meer op rang 0 en 1.
 - Achtergrond: term 0..4, alleen op de eigen klussoort, buiten het kledingplafond (06 §7, D58).
 - In de stad: buit per energiepunt gelijk aan het klikspel, geen factor; missiescore
   `s = 0,5 × minigame + 0,3 × (1 − piek gezien-meter / 100) + 0,2 × (zonder fout weg)` (05 §3.1, D50).

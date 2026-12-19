@@ -7,6 +7,8 @@
 //     zonder verzoek naar de server; het vergelijkvak zegt in gewone woorden wat het oplevert en kost;
 //  3. kopen en aantrekken gaan naar de server (grootboek, kast), de pagina zegt dat de outfit over een minuut meetelt;
 //  4. een outfit bewaren en in één tik een andere dragen; de winkel toont de etalage van vandaag met een afteller.
+//  5. (19 december) Achtergrond is een tabblad van Uitrusting; /game/jij/achtergrond komt daar uit. Wat je outfit doet staat
+//     één keer in beeld: het vak "Je outfit nu" alleen tijdens het passen.
 // De catalogus (gedeeld/persoon/catalogus.js) zit nog in geen bundel: zolang dat zo is, voegt deze test hem achter de
 // bundel `kern` toe (net als houding.js, die er ook nog niet in zit) (zie het eindverslag van M3-07).
 const test = require('node:test');
@@ -122,7 +124,7 @@ test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 15 plekken, effect, outfi
       assert.equal(uit.h1, 'Uitrusting');
       assert.equal(uit.slots, 15);
       assert.ok(uit.pop[0] > 100 && uit.pop[1] >= (breed < 1024 ? 220 : 440), `pop groot in beeld: ${uit.pop}`);
-      assert.deepEqual(uit.tabs, ['Jouw kast', 'Winkels', 'Verzameling']);
+      assert.deepEqual(uit.tabs, ['Jouw kast', 'Winkels', 'Verzameling', 'Achtergrond'], 'Achtergrond hoort sinds 19 december bij Uitrusting');
       assert.equal(uit.totaal, 'Wat je outfit doet');
       assert.equal(uit.outfits, 2, 'gratis: 2 plaatsen');
       assert.deepEqual(uit.kast, ['Effen T-shirt']);
@@ -130,9 +132,9 @@ test('de paskamer op 390 en 1440 in Nacht en Dag: pop, 15 plekken, effect, outfi
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
       assert.ok(uit.knopen <= 1500, `DOM-knopen ${uit.knopen}`);
       // de winkel en de verzameling ook
-      for (const tab of ['winkels', 'verzameling']) {
+      for (const tab of ['winkels', 'verzameling', 'achtergrond']) {
         await page.click(`[data-actie="uit-tab"][data-arg="${tab}"]`);
-        await page.waitForSelector(tab === 'winkels' ? '.uit-etalagekop' : '.uit-verzlijst');
+        await page.waitForSelector({ winkels: '.uit-etalagekop', verzameling: '.uit-verzlijst', achtergrond: '.ag-kaart' }[tab]);
         const x = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.querySelectorAll('#pagina *').length]);
         assert.equal(x[0], x[1], `geen zijwaarts scrollen op ${breed} ${thema} ${tab}`);
         assert.ok(x[2] <= 1500, `DOM-knopen ${tab} ${x[2]}`);
@@ -383,6 +385,30 @@ test('één bron voor je kleding: wat je aantrekt, draagt je personage overal (H
     await page.waitForFunction(() => window.OW && OW.gestart && OW.kleding && OW.kleding.stand() && OW.Catalogus, null, { timeout: 20000 });
     assert.equal(await page.evaluate(() => JSON.stringify(OW.schil.kleding())), verwacht);
     await overal('na herladen');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('Achtergrond in Uitrusting: /game/jij/achtergrond opent het tabblad, wat je outfit doet staat één keer in beeld', async () => {
+  const s = await speler();
+  const { context, page, fouten } = await open(s.staat, { breed: 390 });
+  try {
+    // zonder passen geen tweede vak met hetzelfde effect
+    assert.equal(await page.locator('.uit-som').count(), 0, 'Je outfit nu alleen tijdens het passen');
+    assert.equal(await page.locator('.uit-totaal').count(), 1);
+    await page.evaluate(() => OW.ga('/game/jij/achtergrond'));
+    await page.waitForFunction(() => location.pathname === '/game/jij/uitrusting' && OW.uitrusting.st.tab === 'achtergrond');
+    await page.waitForSelector('.ag-kaart');
+    const uit = await page.evaluate(() => ({
+      h1: [...document.querySelectorAll('#pagina h1')].map(x => x.textContent),
+      kaarten: document.querySelectorAll('.ag-kaart').length,
+      tab: document.querySelector('.uit-tabs [aria-selected="true"]').textContent.trim(),
+      scroll: [document.documentElement.scrollWidth, innerWidth]
+    }));
+    assert.deepEqual(uit.h1, ['Uitrusting']);
+    assert.equal(uit.kaarten, 8);
+    assert.equal(uit.tab, 'Achtergrond');
+    assert.equal(uit.scroll[0], uit.scroll[1]);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

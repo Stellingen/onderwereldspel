@@ -528,6 +528,7 @@ test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven met
   assert.equal(a.status, 200);
   klok += 3 * S;
   const sleutel = ulid();
+  worpen.push(0.0, 0.5);                                     // gelukt (anders kan rang 0 nu ook opgepakt worden: vlucht)
   const o = await vraag('/api/klus/stop', { id, body: { ticket: a.json.ticket, keuze: 'overslaan', opdracht: sleutel } });
   assert.equal(o.status, 200);
   assert.equal(o.json.uitslag.telt, 'overgeslagen');
@@ -549,6 +550,7 @@ test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven met
   // opgeven: s = 0,2 (Slordig) en niets gedaan (mislukt, geen buit), ticket klaar, geen wachten op tickets-af
   const b = await account({ klussen: 10 });
   const c = await start(b, 'bedelen');
+  worpen.push(0.0, 0.99);                                    // de worp telt niet (kans 0), niet opgepakt
   const g = await vraag('/api/klus/stop', { id: b, body: { ticket: c.json.ticket, keuze: 'opgeven', opdracht: ulid() } });
   assert.equal(g.status, 200);
   assert.equal(g.json.uitslag.telt, 'opgegeven');

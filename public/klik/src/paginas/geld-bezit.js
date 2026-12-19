@@ -651,12 +651,12 @@
         const t = TX();
         if (!t) return '';
         return h`<div class="bezit geldpagina">
-          <section class="geldbeeld" aria-labelledby="bz-t">
-            <canvas class="geldbeeld__doek" width="1200" height="320" aria-hidden="true" data-eigen></canvas>
-            <canvas class="geldbeeld__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
+          <header class="plekkop"><h1 id="bz-t" tabindex="-1">${t.titel}</h1><p>${t.zin}</p></header>
+          <div class="geldbeeld geldbeeld--strook" aria-hidden="true">
+            <canvas class="geldbeeld__doek" width="1200" height="320" data-eigen></canvas>
+            <canvas class="geldbeeld__pop" width="1" height="1" data-eigen hidden></canvas>
             <span data-vak="bz-beeld" hidden></span>
-            <div class="geldbeeld__tekst"><h1 id="bz-t" tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div>
-          </section>
+          </div>
           <div class="geld-raster">
             <div class="kolom">
               <section class="kaart kaart--ruim bz-kas" aria-label="${t.inKas}" data-vak="bz-kas"></section>

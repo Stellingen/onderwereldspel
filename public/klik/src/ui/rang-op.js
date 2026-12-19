@@ -18,7 +18,7 @@
  * Wat: schermvullend, één tik sluit (overal, of de knop Verder; Escape ook). Bovenaan klein "Nieuwe rang", dan de rang
  * in grote letters in de kleur van de plek (var(--deel); op Start goud), het personage groot met de bestaande tekenaar
  * (OW.schil.tekenPersoon) en, als hij een leeftijdstrap ouder wordt, de bestaande overgang (OW.manLeeftijd, B4). Daaronder
- * wat je nu krijgt: nieuwe klussen bij naam met hun hoogste buit, een beloning als die er is, en wat opengaat (gedeeld/
+ * wat je nu krijgt: nieuwe klussen bij naam met hun hoogste buit (hetzelfde getal als op hun kaart), een beloning als die er is, en wat opengaat (gedeeld/
  * regels/rangen.js, zonder de Pixelstad zolang die dicht is: OW.rangNieuw). Met het geluid rang-omhoog (ui/geluid.js; uit
  * is uit). Bij minder beweging staat alles meteen stil (css rang-op.css; de overgang van B4 springt dan zelf).
  * Het doek heet ook .moment__persoon en de leeftijdsregel .moment__tekst, zoals in OW.moment (tests van B4 lezen die).
@@ -38,11 +38,21 @@
 
   // ---------------------------------------------------------------- wat de rang geeft, uit de regels
   const hoofdletter = s => s.charAt(0).toUpperCase() + s.slice(1);
+  // de hoogste buit zoals de kaart hem toont: van de server (die stuurt de klussen tot een rang boven de jouwe mee), anders
+  // uit de regels met goed spel op stap 1 van de nieuwe rang (en de zachte start als die nog loopt)
+  function hoogste(k, rang) {
+    const L = OW.klussen && OW.klussen.lokaal, sv = L && L.srv && L.srv[k.id];
+    if (sv && Array.isArray(sv.buitSpel) && sv.buitSpel[1] > 0) return sv.buitSpel[1];
+    try {
+      const K = OW.regels.kans;
+      return K.buitBereik({ klus: k, klusNr: (L && L.klusNr) || undefined })[1] * K.buitFactor({ klus: k, rang, stap: 1, s: 1 });
+    } catch (e) { return k.hi || 0; }
+  }
   function wat(van, naar) {
     const R = OW.regels, RG = R.rangen, M = R.misdaden, t = TX();
     const uit = [];
     for (let r = Math.max(0, van + 1); r <= naar && r < RG.RANGEN.length; r++) {
-      for (const k of M.vanRang(r)) uit.push({ soort: 'klus', naam: k.naam, sub: t.klus(k.hi ? geld(k.hi) : '') });
+      for (const k of M.vanRang(r)) { const hi = hoogste(k, naar); uit.push({ soort: 'klus', naam: k.naam, sub: t.klus(hi ? geld(hi) : '') }); }
       const ruw = RG.RANGEN[r].nieuw || '';
       const tekst = OW.rangNieuw ? OW.rangNieuw(ruw) : ruw;
       // "a, b, c" wordt drie dingen; "stappen tot …, daarna een ster …" blijft één zin

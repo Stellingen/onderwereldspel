@@ -7,9 +7,11 @@
  *
  *   - Leeftijd: onder de 18 (OW.opstart.ik.casino === false) is het casino weg uit het menu (lobby.js) en geeft elke
  *     casinopagina alleen een nette weigering. De server weigert elke route met 403 leeftijd.
- *   - Eerste bezoek: C.grenzen.eersteBezoekHtml() met de eerlijke uitleg en de echte terugbetaling per spel. De knop
- *     "Naar het casino" heeft data-lobby-bevestig; lobby.js stuurt POST /api/casino/bevestig.
- *   - Dicht: C.grenzen.dichtHtml(sp) bij pauze, voor altijd uit of te lage rang.
+ *   - Eerste bezoek (eenvoudronde): C.grenzen.eersteBezoekHtml(), drie korte regels (spelgeld, het huis wint, jouw
+ *     grenzen) en één knop "Naar binnen" met data-lobby-bevestig; lobby.js stuurt POST /api/casino/bevestig. De
+ *     terugbetaling per spel staat op elke tegel en in Zo werkt het.
+ *   - Te lage rang: C.grenzen.teLaagHtml(), één scherm met de rang en de XP die je nog nodig hebt en Naar Misdaden.
+ *   - Dicht: C.grenzen.dichtHtml(sp) bij pauze of voor altijd uit.
  *   - Pagina /game/casino/grenzen: vandaag, eigen grenzen (verlies per dag, inzet per ronde, speeltijd per dag, herinnering),
  *     pauze (1 uur, 24 uur, 7 dagen, 30 dagen) en het casino voor altijd uit. Strenger werkt meteen, ruimer na 24 uur.
  *     De server dwingt alles af (POST /api/casino/{grenzen,pauze,uit}); deze pagina toont alleen.
@@ -63,15 +65,15 @@
   }
 
   // ---------------------------------------------------------------- gedeelde pagina-onderdelen (M4-05 tot M4-07)
-  // Spellen, Casinokaart en Grenzen staan al in de tabs van de plek Casino; hier wat daar niet staat
-  const NAV = [['/game/casino/stats', 'Statistieken', 'daling'], ['/game/casino/eerlijk', 'Eerlijk spel', 'schild'], ['/game/casino/grenzen', 'Grenzen', 'slot'],
-    ['/game/casino/kaart', 'Kaart', 'fiche']];
+  // de vier delen van Over het casino (lobby.js) naar elkaar, en terug naar de spellen
+  const NAV = [['/game/casino', 'Spellen', 'casino'], ['/game/casino/kaart', 'Casinokaart', 'fiche'], ['/game/casino/grenzen', 'Je grenzen', 'slot'],
+    ['/game/casino/eerlijk', 'Eerlijk spel', 'schild'], ['/game/casino/stats', 'Statistieken', 'daling']];
   function kopHtml(titel, zin, pad, beeld) {
     return h`<header class="cpag__kop">
       ${beeld ? h`<span class="cpag__beeld" aria-hidden="true">${ico(beeld)}</span>` : ''}
       <div class="cpag__titels"><h1 tabindex="-1">${titel}</h1>${zin ? h`<p>${zin}</p>` : ''}</div>
     </header>
-    <nav class="cpag__nav" aria-label="Casino">${NAV.filter(([p]) => p !== pad).map(([p, n, i]) => h`<a href="${p}" data-nav>${ico(i, 'ico ico--s')}<span>${n}</span></a>`)}</nav>`;
+    <nav class="cpag__nav" aria-label="Casino">${NAV.map(([p, n, i]) => h`<a href="${p}" data-nav${p === pad ? OW.ruw(' aria-current="page"') : ''}>${ico(i, 'ico ico--s')}<span>${n}</span></a>`)}</nav>`;
   }
   function geenToegang(root) {
     OW.morph(root, h`<div class="stapel stapel--ruim"><header class="paginakop"><div><h1 tabindex="-1">Casino</h1></div></header>
@@ -140,32 +142,30 @@
     }
   }
 
-  // ---------------------------------------------------------------- eerste bezoek en dicht (vroeger in lobby.js)
-  function terugTekst(rtp) {
-    const c = Math.round(rtp);              // rtp in basispunten = centen per € 100
-    return '€\u00a0' + Math.floor(c / 100) + (c % 100 ? ',' + String(c % 100).padStart(2, '0') : '');
-  }
+  // ---------------------------------------------------------------- eerste bezoek, te lage rang en dicht
   function eersteBezoekHtml() {
-    const spellen = (C.data ? C.data.SPELLEN : []).filter(s => s.rtp > 0).slice().sort((a, b) => b.rtp - a.rtp);
     return h`<div class="lobby lobby--ingang"><section class="vg-ingang" aria-labelledby="vg-in-t">
-      <div class="vg-ingang__kop">
-        ${C.covers ? h`<img class="vg-ingang__beeld" src="${C.covers.url('sfeer')}" alt="" width="1600" height="400">` : ''}
-        <div class="vg-ingang__titel"><p class="vg-ingang__boven">18+ · alleen spelgeld</p><h1 id="vg-in-t" tabindex="-1">Welkom in Casino Royaal</h1></div>
-      </div>
-      <div class="vg-ingang__lijf">
-        <p class="vg-ingang__intro">Voor je naar binnen gaat, zo zit het hier.</p>
-        <ul class="vg-punten" role="list">
-          <li>${ico('munt', 'ico vg-punten__ico')}<div><h2>Je speelt met spelgeld</h2><p>Het casino is voor 18 jaar en ouder. Je speelt met spelgeld. Dat heeft geen waarde: je kunt het niet kopen, niet uitbetalen en niet aan iemand anders geven.</p></div></li>
-          <li>${ico('schild', 'ico vg-punten__ico')}<div><h2>Er is niets echts te winnen</h2><p>Wat je hier wint blijft spelgeld in het spel. Je kunt niets opnemen, ook niet met een lidmaatschap. Een lidmaatschap verandert niets aan je kansen.</p></div></li>
-          <li>${ico('daling', 'ico vg-punten__ico')}<div><h2>Het huis wint op de lange duur</h2><p>Elk spel betaalt gemiddeld minder uit dan je inzet. Van elke ${geld(10000)} inzet krijg je over veel rondes terug:</p>
-            <ul class="vg-rtp" role="list">${spellen.map(s => h`<li><span>${s.naam}</span><b>${terugTekst(s.rtp)}</b></li>`)}</ul>
-            <p class="vg-klein">In één sessie kan het veel meer of veel minder zijn. Dat is toeval, geen kunst.</p></div></li>
-          <li>${ico('slot', 'ico vg-punten__ico')}<div><h2>Jij bepaalt de grenzen</h2><p>Stel een verliesgrens, inzetgrens of speeltijd in, neem pauze of zet het casino helemaal uit. Dat kan altijd onder Grenzen.</p></div></li>
-        </ul>
-        <p class="vg-klein">${HULP}</p>
-        <div class="knoppen knoppen--vol vg-ingang__knoppen"><a class="knop knop--groot" href="/game" data-nav>Liever niet</a><button type="button" class="knop knop--hoofd knop--groot" data-lobby-bevestig>Naar het casino</button></div>
-      </div>
+      <header class="plekkop"><h1 id="vg-in-t" tabindex="-1">Casino</h1><p>Even dit, de eerste keer.</p></header>
+      <ul class="vg-punten" role="list">
+        <li>${ico('munt', 'ico vg-punten__ico')}<p>Je speelt met spelgeld. Kopen of uitbetalen kan niet.</p></li>
+        <li>${ico('daling', 'ico vg-punten__ico')}<p>Het huis wint op de lange duur. Elk spel zegt hoeveel het terugbetaalt.</p></li>
+        <li>${ico('slot', 'ico vg-punten__ico')}<p>Jij bepaalt je grenzen en je pauze, onder Over het casino.</p></li>
+      </ul>
+      <button type="button" class="knop knop--hoofd knop--groot vg-ingang__knop" data-lobby-bevestig>Naar binnen</button>
     </section></div>`;
+  }
+  // te lage rang: wat je nodig hebt (uit de regels en je XP) en één knop naar Misdaden
+  function teLaagHtml() {
+    const RG = OW.regels && OW.regels.rangen;
+    const vanaf = C.VANAF_RANG || 2;
+    const r = RG ? RG.RANGEN[vanaf] : { naam: 'Loopjongen', xp: 0 };
+    const xp = +((w.T && w.T.tegoed && w.T.tegoed.xp) || 0);
+    const nog = Math.max(0, Math.ceil(r.xp - xp));
+    return h`<div class="vg-laag"><header class="plekkop"><h1 tabindex="-1">Casino</h1></header>
+      <section class="kaart leeg vg-laag__kaart"><span class="leeg__ico">${ico('slot')}</span>
+        <h2 class="leeg__titel">Open vanaf ${r.naam}</h2>
+        <p>${nog ? `Je hebt nog ${nog.toLocaleString('nl-NL')} XP nodig. Die haal je met klussen.` : 'Je bent er bijna. Doe nog een klus.'}</p>
+        <a class="knop knop--hoofd knop--groot" href="/game/straat/klussen" data-nav>Naar Misdaden</a></section></div>`;
   }
   function dichtHtml(sp) {
     let titel = 'Het casino is dicht', tekst = '', extra = '';
@@ -175,7 +175,7 @@
     } else if (sp.pauze_tot) {
       titel = 'Je neemt pauze';
       tekst = `Je casino is dicht tot ${wanneer(sp.pauze_tot)}. Eerder openen kan niet. De rest van het spel speel je gewoon.`;
-    } else if (!sp.open) { titel = 'Het casino gaat open vanaf Loopjongen'; tekst = 'Speel nog wat klussen. Bij de rang Loopjongen mag je naar binnen.'; }
+    }
     return h`<section class="kaart leeg vg-dicht"><span class="leeg__ico">${ico(sp.pauze_tot && !sp.uit ? 'pauze' : 'slot')}</span><h1 class="leeg__titel" tabindex="-1">${titel}</h1><p>${tekst}</p>
       ${extra ? h`<p class="kleur-2">${extra}</p>` : ''}
       <div class="knoppen"><a class="knop knop--hoofd" href="/game" data-nav>Naar Start</a>${sp.open ? h`<a class="knop" href="/game/casino/grenzen" data-nav>Je grenzen</a>` : ''}</div>
@@ -485,7 +485,7 @@
       });
     }
   };
-  C.grenzen = { eersteBezoekHtml, dichtHtml, zin, herinnering, wanneer, strenger };
+  C.grenzen = { eersteBezoekHtml, teLaagHtml, dichtHtml, zin, herinnering, wanneer, strenger, HULP };
 
   // na elke tekenronde (lobby.js haakt ook in OW.ververs): sessietijd bijhouden als het pad wisselt
   let vorigPad = null;

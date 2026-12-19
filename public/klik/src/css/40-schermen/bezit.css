@@ -6,22 +6,18 @@
 .geldpagina{display:flex;flex-direction:column;gap:var(--s-4)}
 .geldpagina [data-vak]:empty{display:none}
 
-/* ---------- sfeerbeeld ---------- */
-.geldbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:184px;border:1px solid var(--lijn);
-  box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
+/* ---------- sfeerbeeld: een strook van hooguit --sfeer-max onder de kop (.plekkop, 19 december) ---------- */
+.geldpagina>.plekkop{margin-block-end:0}
+.geldbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:88px;max-block-size:var(--sfeer-max);border:1px solid var(--lijn);
+  box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:center}
 .geldbeeld__doek{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:62% 100%;z-index:var(--stapel-onder)}
 .geldbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
-  background:linear-gradient(180deg,rgb(8 14 20 / 0) 20%,rgb(8 14 20 / .55) 62%,rgb(8 14 20 / .9) 100%),
-    linear-gradient(90deg,rgb(8 14 20 / .55),rgb(8 14 20 / 0) 70%)}
-.geldbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5) var(--s-5) var(--s-4);max-inline-size:52ch;color:#F3F1EA}
-.geldbeeld__tekst h1{/* beeld */font-size:var(--t-3xl);line-height:var(--l-3xl);color:#F3F1EA;letter-spacing:-.01em}
-.geldbeeld__tekst h1:focus{outline:none}
-.geldbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
-.geldbeeld .terug{/* beeld */color:#D2D8DA;min-block-size:32px}
-.geldbeeld .terug:hover{/* beeld */color:#FFF}
-.geldbeeld__stats{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5);margin-block-start:var(--s-3)}
+  background:linear-gradient(90deg,rgb(8 14 20 / .85) 0%,rgb(8 14 20 / .45) 50%,rgb(8 14 20 / 0) 80%)}
+.geldbeeld--strook::after{/* beeld */background:linear-gradient(0deg,rgb(8 14 20 / .35),rgb(8 14 20 / 0) 60%)}
+.geldbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-3) var(--s-4);max-inline-size:min(52ch,68%);color:#F3F1EA}
+.geldbeeld__stats{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-5)}
 .geldbeeld__stats .stat__label{/* beeld */color:#C3CBCE}
-.geldbeeld__stats .stat__getal{/* beeld */color:#F3F1EA;font-size:var(--t-xl);line-height:var(--l-xl)}
+.geldbeeld__stats .stat__getal{/* beeld */color:#F3F1EA;font-size:var(--t-l);line-height:var(--l-l)}
 
 /* ---------- raster ---------- */
 .geld-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
@@ -137,17 +133,8 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .vitrine .chip--slot{/* beeld */background:rgb(255 255 255 / .08);color:#C9C4B6;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .18)}
 .bz-status__uit{display:flex;align-items:center;gap:6px}
 
-@media (width >= 640px){
-  .geldbeeld{min-block-size:220px}
-  .geldbeeld__tekst{padding:var(--s-6) var(--s-6) var(--s-5)}
-}
 @media (width >= 1024px){
   .geldpagina{gap:var(--s-5)}
-  .geldbeeld{min-block-size:250px}
-  .geldbeeld::after{/* beeld */background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .55) 42%,rgb(8 14 20 / 0) 72%)}
-  .geldbeeld__tekst{padding:var(--s-8);align-self:center}
-  .geldbeeld__tekst h1{font-size:var(--t-4xl);line-height:var(--l-4xl)}
-  .geldbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m)}
   .geld-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
   .geld-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
   .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -162,7 +149,6 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 @layer schermen{
 .geldbeeld__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:3%;inset-block-end:-6px;block-size:96%;inline-size:auto;
   filter:drop-shadow(0 0 1px rgb(255 226 160 / .7)) drop-shadow(0 10px 12px rgb(0 0 0 / .55));pointer-events:none}
-.geldbeeld__tekst{max-inline-size:min(52ch,68%)}
 .bz-meer{border-radius:var(--r-l)}
 .bz-meer__kop{display:flex;align-items:center;gap:var(--s-2);min-block-size:var(--raak);padding:0 var(--s-4);border-radius:var(--r-l);cursor:pointer;list-style:none;
   background:var(--vlak);border:1px solid var(--lijn);font-weight:var(--g-half);font-size:var(--t-s);color:var(--tekst)}
@@ -179,10 +165,9 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 /* ronde 2: op de telefoon staat het personage kleiner rechts, de tekst houdt zijn eigen ruimte */
 @layer schermen{
 @media (width < 640px){
-  .geldbeeld__pop{block-size:min(88%,240px);inset-inline-end:0;opacity:.95}
-  .geldbeeld__tekst{max-inline-size:66%;padding-inline-end:0}
-  .geldbeeld__tekst h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
-  .geldbeeld__stats{flex-direction:column;gap:var(--s-2)}
-  .geldbeeld__stats .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
+  .geldbeeld__pop{inset-inline-end:0;opacity:.95}
+  .geldbeeld__tekst{max-inline-size:70%;padding-inline-end:0}
+  .geldbeeld__stats{gap:var(--s-1) var(--s-4)}
+  .geldbeeld__stats .stat__getal{font-size:var(--t-m);line-height:var(--l-m)}
 }
 }

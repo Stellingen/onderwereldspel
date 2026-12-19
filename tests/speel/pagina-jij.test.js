@@ -118,7 +118,7 @@ test('Jij: kop, compact blok met personage, het raster van alle plekken met stan
       assert.equal(k.uitrusting[2], 'Nog niets aan');
       assert.equal(k.bajes[2], 'vrij');
       assert.match(k.ranglijst[2], /^(ongeveer )?#\d+$/);
-      assert.match(k.werk[2], /^€ [\d.]+ per uur$/);
+      assert.match(k.werk[2], /^€\s[\d.]+ per uur$/);
       assert.match(k.trainen[2], /^100% gezond$|klaar/);
       assert.match(k.klussen[2], /kunnen nu|kan nu|weer over/);
       assert.equal(k.lid[2], 'Gratis');

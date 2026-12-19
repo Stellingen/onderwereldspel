@@ -13,7 +13,7 @@
 
   return {
     titel: 'Witwassen',
-    zin: 'Zwart geld wordt hier wit. Wit geld staat veilig op je bank en kun je overal voor gebruiken.',
+    zin: 'Hier wordt zwart geld wit.',
     contant: 'Zwart geld bij je',
     wordtWit: 'Wordt nu wit',
     laden: 'Je routes worden geladen.',
@@ -23,8 +23,6 @@
     stromen: 'Alle geldstromen',
 
     lopend: 'Lopend',
-    geenLopend: 'Er loopt niets',
-    geenLopendZin: 'Kies een route. Hoe goedkoper, hoe kleiner het bedrag per dag.',
     klaarOver: 'Klaar over',
     klaar: 'Klaar',
     innen: 'Innen',

@@ -37,14 +37,13 @@
   // als tab bij de rang waarop de bank opengaat. sub: [id, naam, pad, vanaf rang]; een onderdeel staat er pas vanaf die
   // rang, en een rij onderdelen pas als er twee open zijn. paden: wat de lege plek opvangt zolang een pagina er niet is.
   const R_BANK = () => (OW.regels && OW.regels.bank && OW.regels.bank.SPAAR.vanafRang) || 2;   // Loopjongen: sparen, Ome Kees
-  const R_CASINO = 2;                      // Loopjongen: het casino gaat open (casino/grenzen.js, rangen.js)
   const R_BEURS = 3;                       // Sjacheraar: crypto, het eerste fonds (gedeeld/data/fondsen.js)
   const PLEKKEN = [
     { id: 'start', naam: 'Start', ico: 'start', wortel: '/game', sub: [] },
     { id: 'straat', naam: 'Misdaden', ico: 'straat', wortel: '/game/straat/klussen', zin: 'Hier verdien je je geld.', sub: [],
       paden: ['/game/straat', '/game/straat/klussen', '/game/straat/werk', '/game/straat/autos', '/game/straat/huurmoord'] },
     { id: 'casino', naam: 'Casino', ico: 'casino', wortel: '/game/casino', zin: 'Spellen met eerlijke kansen en vaste grenzen.',
-      sub: [['spellen', 'Spellen', '/game/casino', R_CASINO], ['kaart', 'Casinokaart', '/game/casino/kaart', R_CASINO], ['grenzen', 'Je grenzen', '/game/casino/grenzen', R_CASINO]] },
+      sub: [], paden: ['/game/casino'] },   // kaart, grenzen, eerlijk en stats: knop Over het casino in de lobby (E8)
     { id: 'geld', naam: 'Geld', ico: 'geld', wortel: '/game/geld/bank', zin: 'Alles wat je hebt en wat je ermee doet.', vanaf: R_BANK,
       sub: [['bank', 'Bank', '/game/geld/bank', R_BANK], ['beurs', 'Beurs', '/game/geld/beurs', R_BEURS], ['bezit', 'Bezit', '/game/geld/bezit', R_BANK], ['witwassen', 'Witwassen', '/game/geld/witwassen', R_BANK]] },
     { id: 'jij', naam: 'Jij', ico: 'jij', wortel: '/game/jij', zin: 'Je uitrusting, je conditie, je familie en je instellingen.', hub: true,
@@ -749,8 +748,10 @@
     // tellen); in een schermvullend casinospel is de kop niet te zien en springt het bedrag meteen (geen animatiebeelden).
     const casinoOpen = () => document.documentElement.classList.contains('in-casinospel');
     const inSpel = () => !!(w.MG && w.MG.bezig);
-    kijk('zwart', () => [+tegoed().zwart || 0, inSpel()].join('|'), eerste => {
-      const n = +tegoed().zwart || 0;
+    // contant en op de bank uit dezelfde telling als Start en Bank (OW.geld.telling, hertest 8; E7)
+    const telling = () => OW.geld.telling(w.T);
+    kijk('zwart', () => [telling().contant, inSpel()].join('|'), eerste => {
+      const n = telling().contant;
       const el = veld.zwart;
       const oud = typeof el.__naar === 'number' ? el.__naar : null;
       if (eerste || oud === null || casinoOpen()) { OW.teller.zet(el, n, geldTekst); return; }
@@ -764,8 +765,9 @@
         w.requestAnimationFrame(() => p.classList.add('is-op'));
       }
     });
-    kijk('bank', () => [+tegoed().bank || 0, inSpel()].join('|'), eerste => {
-      const n = +tegoed().bank || 0;
+    // op de bank = al je witte geld (betaal, spaar, vast en belegd), zoals bovenaan de bank ("Totaal bij de bank")
+    kijk('bank', () => [telling().wit, inSpel()].join('|'), eerste => {
+      const n = telling().wit;
       for (const el of [veld.bank]) {
         if (!el) continue;
         if (eerste || typeof el.__naar !== 'number' || casinoOpen()) OW.teller.zet(el, n, geldTekst);

@@ -19,7 +19,7 @@
 
   return Object.freeze({
     titel: 'Beurs',
-    zin: 'Koop en verkoop aandelen, goud en munten met wit geld. Elke minuut een nieuwe koers.',
+    zin: 'Wit geld beleggen. Elke minuut een nieuwe koers.',
     laden: 'De koersen worden opgehaald',
     traag: 'Dit duurt langer dan normaal.',
     fout: 'De koersen konden niet worden opgehaald.',

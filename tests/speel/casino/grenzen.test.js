@@ -1,6 +1,6 @@
 'use strict';
 // M4-05 in de browser: verantwoord spelen (ontwerp 07 v2 §7).
-//  1. eerste bezoek: eerlijke uitleg met de echte terugbetaling per spel; "Naar het casino" opent de lobby
+//  1. eerste bezoek (eenvoudronde): drie korte regels (spelgeld, het huis wint, jouw grenzen); "Naar binnen" opent de lobby
 //  2. grenzen: strenger gaat meteen in, ruimer pas na 24 uur; de server weigert een ronde boven je eigen inzetgrens
 //  3. pauze en voor altijd uit: na bevestigen dicht, de server weigert rondes; uitzetten vraagt een vinkje
 //  4. onder de 18: geen casino in het menu, elke casinopagina een nette weigering, de server 403
@@ -35,13 +35,13 @@ async function metStijl(page, sel) {
   throw new Error('casinostijl laadt niet');
 }
 
-test('eerste bezoek: eerlijke uitleg met de echte percentages, daarna de lobby', async () => {
+test('eerste bezoek: spelgeld, het huis wint en jouw grenzen, daarna de lobby', async () => {
   const { staat } = await H.speler(browser, { bevestigd: false });
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390 });
   try {
     await page.waitForSelector('.vg-ingang');
     const t = (await page.textContent('.vg-ingang')).replace(/\u00a0/g, ' ');
-    for (const z of ['18 jaar en ouder', 'spelgeld', 'niet uitbetalen', 'Het huis wint op de lange duur', 'Blackjack', '€ 99,58', 'Krasloten', '€ 95', 'openovergokken.nl'])
+    for (const z of ['spelgeld', 'uitbetalen kan niet', 'Het huis wint op de lange duur', 'terugbetaalt', 'grenzen', 'pauze', 'Over het casino'])
       assert.ok(t.includes(z), z);
     assert.ok(!/—|–/.test(t), 'geen gedachtestreepjes');
     const knop = page.locator('[data-lobby-bevestig]');

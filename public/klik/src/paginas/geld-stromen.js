@@ -1,9 +1,12 @@
-/* paginas/geld-stromen.js (M2-17, ontwerp 03 §4.5, 01 §14.3): Geld › Bank › Alle geldstromen op /game/geld/stromen.
+/* paginas/geld-stromen.js (M2-17, ontwerp 03 §4.5, 01 §14.3; eenvoudronde 19 december): het deel In en uit van Geld › Bank.
  *
- * Alles wat vanzelf binnenkomt en vanzelf afgaat, met wanneer het volgende moment is. Bovenaan het sfeerbeeld (de haven)
- * met drie getallen: wat er per dag binnenkomt, wat er per dag afgaat en je vermogen. Daaronder chips per soort (Alles,
- * Zaken, Panden, Bank, Witwassen, Vaste lasten) en twee lijsten, "Komt binnen" en "Gaat eraf", gesorteerd op het eerste
+ * Alles wat vanzelf binnenkomt en vanzelf afgaat, met wanneer het volgende moment is: bovenaan twee getallen (wat er per
+ * dag binnenkomt en wat er per dag afgaat), daaronder de lijsten "Komt binnen" en "Gaat eraf", gesorteerd op het eerste
  * moment. Aftellers zijn [data-tot] van kern/klok.js; de kas van zaken en panden loopt per tik mee (OW.bezitReken.klok).
+ * De losse pagina /game/geld/stromen bestaat niet meer: dat adres opent dit deel op de bank (paginas/geld-bank.js).
+ *
+ *   OW.stromen.html()          het geraamte (vakken st-kop, st-lijsten, st-boek)
+ *   OW.stromen.koppel(root, p)  vakken aanmelden en de gegevens ophalen
  *
  * Bronnen (alleen lezen): GET /api/bezit (zaken, panden, woning, auto's, belasting), GET /api/bank (spaarrente,
  * deposito's, leningen) en GET /api/witwas (lopende rondes). Gedeelde hulp staat in paginas/geld-bezit.js.
@@ -92,13 +95,10 @@
   // ---------------------------------------------------------------- stukken
   function kopHtml(t) {
     const s = stromen(t);
-    const b = bron().data('bezit');
     const binnen = s.filter(x => x.richting === 'in').reduce((a, x) => a + x.perDag, 0);
     const eraf = s.filter(x => x.richting === 'uit').reduce((a, x) => a + x.perDag, 0);
-    const verm = b ? b.belasting.vermogen : (+(w.T.tegoed || {}).bank || 0) + (+(w.T.tegoed || {}).zwart || 0);
-    return h`<div class="stat"><span class="stat__label">${t.binnenPerDag}</span><span class="stat__getal getal st-in">${OW.geld.tekst(binnen, { teken: true, soort: 'bezit', ruimte: 'krap' })}</span></div>
-      <div class="stat"><span class="stat__label">${t.uitPerDag}</span><span class="stat__getal getal st-uit">${OW.geld.tekst(-eraf, { soort: 'kosten', ruimte: 'krap' })}</span></div>
-      <div class="stat"><span class="stat__label">${t.vermogen}</span><span class="stat__getal getal">${OW.geld.tekst(verm, { soort: 'bezit', ruimte: 'krap' })}</span></div>`;
+    return h`<div class="stat"><span class="stat__label">${t.binnenPerDag}</span><span class="stat__getal getal st-in kleur-geld">${OW.geld.tekst(binnen, { teken: true, soort: 'bezit', ruimte: 'krap' })}</span></div>
+      <div class="stat"><span class="stat__label">${t.uitPerDag}</span><span class="stat__getal getal st-uit kleur-gezocht">${OW.geld.tekst(-eraf, { soort: 'kosten', ruimte: 'krap' })}</span></div>`;
   }
 
   function wanneer(t, x) {
@@ -115,42 +115,28 @@
   }
 
   function rij(t, x) {
-    const teken = x.richting === 'in' ? OW.geld.tekst(x.bedrag, { teken: true, soort: 'bezit' }) : OW.geld.tekst(-x.bedrag, { soort: 'kosten' });
+    const teken = x.richting === 'in' ? OW.geld.tekst(x.bedrag, { teken: true, soort: 'bezit', ruimte: 'krap' }) : OW.geld.tekst(-x.bedrag, { soort: 'kosten', ruimte: 'krap' });
     const binnen = h`<span class="rij__icoon rij__icoon--${x.richting === 'in' ? 'geld' : 'gezocht'}">${ico(x.ico)}</span>
       <span class="rij__tekst"><span class="rij__titel">${x.titel}</span>
         ${x.sub ? h`<span class="rij__sub">${x.sub}${x.aflossen ? ' ' : ''}</span>` : ''}
         ${wanneer(t, x)}</span>
       <span class="rij__meta"><b class="getal ${x.richting === 'in' ? 'kleur-geld' : 'kleur-gezocht'}">${x.ongeveer ? t.ongeveer(teken) : teken}</b>
         <span class="kleur-2">${x.elkeDag || x.loopt ? t.perDagKort : t.eenmalig}</span></span>`;
-    const naar = x.naar || (x.soort === 'zaken' || x.soort === 'panden' || x.soort === 'lasten' && x.id !== 'belasting' ? (x.id === 'stalling' ? '/game/straat/autos' : '/game/geld/bezit') : x.soort === 'bank' ? '/game/geld/bank' : null);
+    const naar = x.naar || (x.soort === 'zaken' || x.soort === 'panden' || x.soort === 'lasten' && x.id !== 'belasting' ? (x.id === 'stalling' ? '/game/straat/autos' : '/game/geld/bezit') : null);
     return naar ? h`<li><a class="rij st-rij" href="${naar}" data-nav>${binnen}</a></li>` : h`<li><div class="rij st-rij">${binnen}</div></li>`;
   }
 
-  function lijstenHtml(t, filter) {
-    const alle = stromen(t);
-    const s = filter === 'alles' ? alle : alle.filter(x => x.soort === filter);
+  function lijstenHtml(t) {
+    const s = stromen(t);
     const binnen = s.filter(x => x.richting === 'in'), eraf = s.filter(x => x.richting === 'uit');
-    const leegIn = filter === 'alles'
-      ? h`<div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('munt')}</span><h3>${t.geenBinnen}</h3><p>${t.geenBinnenZin}</p>
-          <a class="knop" href="/game/geld/bezit" data-nav>${t.naarBezit}</a></div>`
-      : h`<p class="kleur-2 st-leeg">${t.geenFilter}</p>`;
     return h`<section class="bz-sectie" aria-labelledby="st-in-t">
         <div class="sectie__kop"><h2 id="st-in-t">${t.binnen}</h2></div>
-        ${binnen.length ? h`<ul class="lijst" role="list">${binnen.map(x => rij(t, x))}</ul>` : leegIn}
+        ${binnen.length ? h`<ul class="lijst" role="list">${binnen.map(x => rij(t, x))}</ul>` : h`<p class="kleur-2 st-leeg">${t.geenBinnenZin} <a class="link" href="/game/geld/bezit" data-nav>${t.naarBezit}</a></p>`}
       </section>
       <section class="bz-sectie" aria-labelledby="st-uit-t">
         <div class="sectie__kop"><h2 id="st-uit-t">${t.uit}</h2></div>
-        ${eraf.length ? h`<ul class="lijst" role="list">${eraf.map(x => rij(t, x))}</ul>` : h`<p class="kleur-2 st-leeg">${filter === 'alles' ? t.geenUit : t.geenFilter}</p>`}
+        ${eraf.length ? h`<ul class="lijst" role="list">${eraf.map(x => rij(t, x))}</ul>` : h`<p class="kleur-2 st-leeg">${t.geenUit}</p>`}
       </section>`;
-  }
-
-  function filtersHtml(t, filter) {
-    const alle = stromen(t);
-    if (!alle.length) return '';
-    return h`<div class="chips st-filters" role="group" aria-label="${t.titel}">${Object.keys(t.filters).map(f => {
-      const n = f === 'alles' ? alle.length : alle.filter(x => x.soort === f).length;
-      return h`<button type="button" class="chip st-filter" data-actie="stromen-filter" data-arg="${f}" aria-pressed="${f === filter}">${t.filters[f]}<small>${n}</small></button>`;
-    })}</div>`;
   }
 
   // ---------------------------------------------------------------- wat er gebeurde (grootboek)
@@ -200,53 +186,35 @@
       ${boek.volgende ? h`<button type="button" class="knop knop--stil knop--breed" data-actie="stromen-boek-meer">${t.boekMeer}</button>` : ''}`;
   }
 
-  // ---------------------------------------------------------------- de pagina
-  let filter = 'alles';
-  OW.pagina('geld-stromen', {
-    pad: '/game/geld/stromen', titel: 'Alle geldstromen',
-    bouw(root, p) {
-      p.vak(root, () => !!TX(), () => {
-        const t = TX();
-        if (!t) return '';
-        return h`<div class="stromen geldpagina">
-          <section class="geldbeeld geldbeeld--haven" aria-labelledby="st-t">
-            <canvas class="geldbeeld__doek" width="1200" height="320" aria-hidden="true" data-eigen></canvas>
-            <canvas class="geldbeeld__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
-            <span data-vak="st-beeld" hidden></span>
-            <div class="geldbeeld__tekst"><a class="terug" href="/game/geld/bank" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a>
-              <h1 id="st-t" tabindex="-1">${t.titel}</h1><p>${t.zin}</p>
-              <div class="geldbeeld__stats st-stats" data-vak="st-kop"></div></div>
-          </section>
-          <div data-vak="st-filters"></div>
+  // ---------------------------------------------------------------- het deel op de bank
+  OW.stromen = {
+    html() {
+      return h`<div class="stromen geldpagina">
+          <div class="kaart st-stats" data-vak="st-kop"></div>
           <div class="st-lijsten" data-vak="st-lijsten"></div>
           <section class="bz-sectie st-boek" aria-labelledby="st-boek-t" data-vak="st-boek"></section>
         </div>`;
-      });
-      p.vak('st-beeld', () => document.documentElement.getAttribute('data-dagdeel') || '', () => {
-        OW.geldbeeld.teken(root.querySelector('.geldbeeld__doek'), 'haven');
-        OW.geldbeeld.persoon(root);
-        return '';
-      });
+    },
+    koppel(root, p) {
       const S = () => ['bezit', 'bank', 'witwas'].map(x => bron().sleutel(x)).join('|');
       const klaar = () => ['bezit', 'bank', 'witwas'].every(x => bron().data(x));
       const laden = t => OW.geldLaden(t, ['bezit', 'bank', 'witwas'].find(x => bron().fout(x) && !bron().data(x)) || 'bezit');
       const voorbij = () => { const t = TX(), nu = OW.nu(); return t && klaar() ? stromen(t).filter(x => x.tot && x.tot <= nu).length : 0; };
-      p.vak('st-kop', () => [S(), JSON.stringify(w.T.tegoed || {})], () => { const t = TX(); return t && klaar() ? kopHtml(t) : ''; });
-      p.vak('st-filters', () => [S(), filter], () => { const t = TX(); return t && klaar() ? filtersHtml(t, filter) : ''; });
-      p.vak('st-lijsten', () => [S(), filter, voorbij()], () => {
+      p.vak('st-kop', () => [S(), !!TX()], () => { const t = TX(); return t && klaar() ? kopHtml(t) : ''; });
+      p.vak('st-lijsten', () => [S(), voorbij(), !!TX()], () => {
         const t = TX();
         if (!t) return '';
         if (!klaar()) return laden(t);
-        return lijstenHtml(t, filter);
+        return lijstenHtml(t);
       });
       // elke geldbeweging hierboven (rente, kas, een witwasronde) is ook een boeking: na een nieuw overzicht opnieuw
       p.vak('st-boek', () => [boek.versie, boek.periode, !!TX()], () => { const t = TX(); return t ? boekHtml(t) : ''; });
-      OW.bezitReken.klok('geld-stromen');
+      OW.bezitReken.klok('geld-bank');
       for (const x of ['bezit', 'bank', 'witwas']) bron().haal(x).catch(() => {});
       boek.periode = 'vandaag';
       haalBoek(false);
     }
-  });
+  };
 
   OW.actie('stromen-periode', arg => {
     if (!(TX() && TX().boekPeriode[arg])) return;
@@ -256,8 +224,4 @@
   });
   OW.actie('stromen-boek', () => haalBoek(false));
   OW.actie('stromen-boek-meer', () => haalBoek(true));
-  OW.actie('stromen-filter', arg => {
-    const t = TX();
-    if (t && t.filters[arg]) filter = String(arg);
-  });
 })(globalThis);

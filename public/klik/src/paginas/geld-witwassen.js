@@ -43,11 +43,8 @@
   function lopendHtml(t, d) {
     const nu = OW.nu();
     const l = d.rondes.filter(r => r.status === 'loopt').sort((a, b) => a.klaar - b.klaar);
-    if (!l.length) {
-      // klein: zonder lopende ronde staan de routes zo hoog mogelijk
-      return h`<h2 class="kaart__titel" id="ww-lopend-t">${t.lopend}</h2>
-        <p class="ww-geen"><span class="rij__icoon">${ico('witwassen')}</span><span><b>${t.geenLopend}.</b> <span class="kleur-2">${t.geenLopendZin}</span></span></p>`;
-    }
+    // zonder lopende ronde geen kaart: dan staan de routes (wat je hier kunt doen) bovenaan
+    if (!l.length) return '';
     const klaar = l.filter(r => r.klaar <= nu).length;
     return h`<div class="sectie__kop"><h2 class="kaart__titel" id="ww-lopend-t">${t.lopend}</h2>
         ${klaar ? h`<button type="button" class="knop knop--hoofd" data-actie="witwas-innen">${t.innen}</button>` : ''}</div>
@@ -139,12 +136,12 @@
         const t = TX();
         if (!t) return '';
         return h`<div class="witwassen geldpagina">
-          <section class="geldbeeld geldbeeld--was" aria-labelledby="ww-t">
+          <header class="plekkop"><h1 id="ww-t" tabindex="-1">${t.titel}</h1><p>${t.zin}</p></header>
+          <section class="geldbeeld geldbeeld--was" aria-label="${t.titel}">
             <canvas class="geldbeeld__doek" width="1200" height="320" aria-hidden="true" data-eigen></canvas>
             <canvas class="geldbeeld__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
             <span data-vak="ww-beeld" hidden></span>
-            <div class="geldbeeld__tekst"><h1 id="ww-t" tabindex="-1">${t.titel}</h1><p>${t.zin}</p>
-              <div class="geldbeeld__stats" data-vak="ww-stats"></div></div>
+            <div class="geldbeeld__tekst"><div class="geldbeeld__stats" data-vak="ww-stats"></div></div>
           </section>
           <div class="geld-raster">
             <div class="kolom">
