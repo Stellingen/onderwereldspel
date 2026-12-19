@@ -444,7 +444,7 @@
     return h`<li><button type="button" class="rij fonds-rij${gekozen ? ' is-gekozen' : ''}" data-actie="beurs-kies" data-arg="${f.id}"${gekozen ? OW.ruw(' aria-current="true"') : ''}>
       <span class="fonds-code fonds-code--${f.soort}" aria-hidden="true">${code(f)}</span>
       <span class="rij__tekst"><span class="rij__titel">${f.naam}</span>
-        <span class="rij__sub">${slot ? h`<span class="fonds-rij__slot">${ico('slot', 'ico ico--s')}${t.slot(rangNaam(f.vanafRang))}</span>` : p ? h`<span class="fonds-rij__bezit">${t.bezit(euro(p.waarde))}</span>` : f.soort === 'memecoin' && v && v.eerste ? t.memeLeeftijd(sinds(v.eerste)) : t.soort[f.soort] || ''}${f.gesloten ? ' · ' + t.gesloten : ''}</span></span>
+        <span class="rij__sub">${slot ? h`<span class="fonds-rij__slot">${ico('slot', 'ico ico--s')}${t.slot(rangNaam(f.vanafRang))}</span>` : p ? h`<span class="fonds-rij__bezit">${t.bezit(OW.geld.tekst(p.waarde, { soort: 'bezit', ruimte: 'krap' }))}</span>` : f.soort === 'memecoin' && v && v.eerste ? t.memeLeeftijd(sinds(v.eerste)) : t.soort[f.soort] || ''}${f.gesloten ? ' · ' + t.gesloten : ''}</span></span>
       <span class="fonds-rij__vonk">${OW.ruw(OW.grafiek.vonk(v ? v.punten : null, { breed: 64, hoog: 28 }))}</span>
       <span class="rij__meta fonds-rij__koers"><b>${koers(f.prijs)}</b>${f.d24 == null ? h`<span class="kleur-2">${t.geenD24}</span>` : h`<span class="koers-verschil koers-verschil--${richting(f.d24)}">${pijl(f.d24)}${procent(f.d24)}</span>`}</span>
     </button></li>`;
@@ -528,13 +528,13 @@
         const pl = gd.mijn.plafond;
         const vol = pl.totaal ? Math.min(1, waarde / pl.totaal) : 0;
         const kop = h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--geld">${ico('beleggen')}</span><div class="krimp"><h2 class="kaart__titel">${t.portTitel}</h2>
-          <p class="kaart__sub">${t.portPlafond(euro(waarde), euro(pl.totaal))}</p></div></div>`;
+          <p class="kaart__sub">${t.portPlafond(OW.geld.tekst(waarde, { soort: 'bezit', ruimte: 'krap' }), OW.geld.tekst(pl.totaal, { soort: 'bezit', ruimte: 'krap' }))}</p></div></div>`;
         if (!pos.length) {
           const obl = fonds('OBL');
           const eerste = obl && rang() >= obl.vanafRang ? obl : fondsen().find(f => f.soort === 'munt' && rang() >= f.vanafRang);
           return h`${kop}<div class="port__leeg"><p><b>${t.portLeeg}</b> ${eerste ? t.portLeegTekst(eerste.naam, euro(100)) : dicht() ? t.portDicht : ''}</p>
             ${eerste ? h`<button type="button" class="knop" data-actie="beurs-kies" data-arg="${eerste.id}">${eerste.naam}</button>` : ''}</div>
-            <p class="port__vrij kleur-2 klein">${t.portVrij}: <b class="kleur-tekst">${euro(bank())}</b></p>`;
+            <p class="port__vrij kleur-2 klein">${t.portVrij}: <b class="kleur-tekst">${OW.geld.tekst(bank(), { soort: 'bezit', ruimte: 'krap' })}</b></p>`;
         }
         return h`${kop}
           <div class="port__stats">

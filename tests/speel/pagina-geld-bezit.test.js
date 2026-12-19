@@ -97,20 +97,24 @@ test('drie pagina’s: geen fout en geen zijwaarts scrollen op 390 en 1440 in Na
     assert.deepEqual(uit, ['ok', 'ok', 'ok', 'ok']);
     await context.close();
   }
-  for (const [pad, h1] of [['/game/geld/bezit', 'Bezit'], ['/game/geld/witwassen', 'Witwassen'], ['/game/geld/stromen', 'Alle geldstromen']]) {
+  for (const [pad, h1] of [['/game/geld/bezit', 'Bezit'], ['/game/geld/witwassen', 'Witwassen']]) {
     for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
       const { context, page, fouten } = await open(staat, { breed, thema, pad });
       try {
         await page.waitForSelector('.geldpagina .geldbeeld__doek');
         await page.waitForFunction(() => !document.querySelector('.geld-laden'));
-        await page.waitForSelector(pad.endsWith('bezit') ? '.zaak' : pad.endsWith('witwassen') ? '.ww-ronde' : '.st-rij');
+        await page.waitForSelector(pad.endsWith('bezit') ? '.zaak' : '.ww-ronde');
         const uit = await page.evaluate(() => ({
           h1: [...document.querySelectorAll('#pagina h1')].map(x => x.textContent),
           scroll: [document.documentElement.scrollWidth, innerWidth],
           bedragen: [...document.querySelectorAll('#pagina .getal')].map(x => x.textContent.trim()).filter(x => x.includes('€')),
-          beeld: (() => { const c = document.querySelector('.geldbeeld__doek'); return [c.width, c.height]; })()
+          beeld: (() => { const c = document.querySelector('.geldbeeld__doek'); return [c.width, c.height]; })(),
+          kop: !!document.querySelector('#pagina .plekkop h1'),
+          hoog: document.querySelector('.geldbeeld').getBoundingClientRect().height
         }));
         assert.deepEqual(uit.h1, [h1]);
+        assert.ok(uit.kop, 'de grote kop van de plek');
+        assert.ok(uit.hoog <= 120, 'sfeerbeeld hooguit 120 px: ' + uit.hoog);
         assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${pad} ${breed} ${thema}`);
         assert.deepEqual(uit.beeld, [1200, 320], 'sfeerbeeld getekend');
         assert.ok(uit.bedragen.length >= 3, 'bedragen in beeld');
@@ -229,7 +233,7 @@ test('Witwassen: ronde starten met een snelknop, afteller, innen; te klein bedra
   } finally { await context.close(); }
 });
 
-test('Alle geldstromen: binnen en eraf met wanneer, chips filteren', async () => {
+test('Bank › In en uit: binnen en eraf met wanneer', async () => {
   const { staat } = await speler();
   const { context, page, fouten } = await open(staat, { breed: 390, pad: '/game/geld/bezit' });
   try {
@@ -240,6 +244,7 @@ test('Alle geldstromen: binnen en eraf met wanneer, chips filteren', async () =>
       await OW.api.post('/api/bank/deposito', { dagen: 1, bedrag: 1000000 });
     });
     await page.click('a[href="/game/geld/stromen"]');
+    await page.waitForFunction(() => location.pathname === '/game/geld/bank');
     await page.waitForSelector('.st-rij');
     const uit = await page.evaluate(() => ({
       binnen: [...document.querySelectorAll('[aria-labelledby="st-in-t"] .rij__titel')].map(x => x.textContent),
@@ -254,13 +259,8 @@ test('Alle geldstromen: binnen en eraf met wanneer, chips filteren', async () =>
     assert.ok(uit.wanneer.some(x => /in de kas$/.test(x)), 'kas van de zaak');
     assert.ok(uit.wanneer.some(x => /^over \d{1,2}:\d\d$/.test(x)), 'witwasronde met afteller');
     assert.ok(uit.wanneer.some(x => /^om 05:00, over \d+ uur( \d+ min)?$|^om 05:00, over \d{1,2}:\d\d$/.test(x)), 'huur om 05:00');
-    assert.equal(uit.kop.length, 3);
+    assert.equal(uit.kop.length, 2, 'binnen en eraf per dag');
     assert.match(uit.kop[0], /^\+€\u00a0[\d.]+$/);
-    // filter: alleen witwassen
-    await page.click('[data-actie="stromen-filter"][data-arg="witwas"]');
-    await page.waitForFunction(() => document.querySelector('[data-arg="witwas"]').getAttribute('aria-pressed') === 'true');
-    const na = await page.evaluate(() => [...document.querySelectorAll('.st-rij .rij__titel')].map(x => x.textContent));
-    assert.deepEqual(na, ['Witwassen via Ome Kees']);
     assert.equal((await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])).reduce((a, b) => a - b), 0);
     assert.deepEqual(eigen(fouten), []);
   } finally { await context.close(); }

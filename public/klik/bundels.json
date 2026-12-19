@@ -56,7 +56,6 @@
       "public/klik/src/css/30-componenten/lijst.css",
       "public/klik/src/css/30-componenten/meter.css",
       "public/klik/src/css/30-componenten/paginakop.css",
-      "public/klik/src/css/30-componenten/rang-op.css",
       "public/klik/src/css/30-componenten/tabs.css",
       "public/klik/src/css/30-componenten/teller.css",
       "public/klik/src/css/30-componenten/toestand.css",
@@ -92,6 +91,16 @@
       "/game/straat/klussen",
       "/game/straat",
       "/game/bajes"
+    ],
+    "na": [
+      "feest"
+    ],
+    "rust": true
+  },
+  "feest": {
+    "css": [
+      "public/klik/src/css/30-componenten/feest.css",
+      "public/klik/src/css/30-componenten/rang-op.css"
     ],
     "rust": true
   },

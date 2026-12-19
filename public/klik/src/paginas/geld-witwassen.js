@@ -17,6 +17,8 @@
   const TX = () => (OW.teksten && OW.teksten.witwassen) || null;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const euro = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon' });
+  // in een lijst en in de kop: vanaf € 1 mln afgerond (€ 4,65 mln); in het blad het precieze bedrag (eenvoudronde)
+  const kort = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon', ruimte: 'krap' });
   const pct = x => OW.geld.procent(x);
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const rangNaam = r => { const R = OW.regels && OW.regels.rangen; return (R && R.RANGEN[r] && R.RANGEN[r].naam) || ''; };
@@ -36,8 +38,8 @@
   // ---------------------------------------------------------------- stukken
   function kopStats(t, d) {
     const lopend = d.rondes.filter(r => r.status === 'loopt').reduce((s, r) => s + r.verwacht, 0);
-    return h`<div class="stat"><span class="stat__label">${t.contant}</span><span class="stat__getal getal">${euro(+tegoed().zwart || 0, 'bezit')}</span></div>
-      <div class="stat"><span class="stat__label">${t.wordtWit}</span><span class="stat__getal getal">${euro(lopend, 'bezit')}</span></div>`;
+    return h`<div class="stat"><span class="stat__label">${t.contant}</span><span class="stat__getal getal">${kort(+tegoed().zwart || 0, 'bezit')}</span></div>
+      <div class="stat"><span class="stat__label">${t.wordtWit}</span><span class="stat__getal getal">${kort(lopend, 'bezit')}</span></div>`;
   }
 
   function lopendHtml(t, d) {
@@ -52,9 +54,9 @@
         const af = r.klaar <= nu;
         return h`<li class="ww-ronde${af ? ' is-klaar' : ''}">
           <span class="rij__icoon rij__icoon--${af ? 'geld' : 'zwart'}">${ico(ROUTE_ICO[r.route] || 'witwassen')}</span>
-          <div class="krimp ww-ronde__tekst"><b>${routeNaam(r.route)}</b><span class="kleur-2">${t.ingelegd(euro(r.bedrag, 'bezit'))}</span>
+          <div class="krimp ww-ronde__tekst"><b>${routeNaam(r.route)}</b><span class="kleur-2">${t.ingelegd(kort(r.bedrag, 'bezit'))}</span>
             ${af ? '' : h`<span class="ww-balk" aria-hidden="true"><i ${OW.cdBalk(r.start, r.klaar)}></i></span>`}</div>
-          <div class="ww-ronde__meta"><b class="getal kleur-geld">${euro(r.verwacht, 'bezit')}</b>
+          <div class="ww-ronde__meta"><b class="getal kleur-geld">${kort(r.verwacht, 'bezit')}</b>
             <span class="teller">${af ? h`${ico('vink', 'ico ico--s')}${t.klaar}` : h`${ico('klok', 'ico ico--s')}${OW.tot(r.klaar)}`}</span></div>
         </li>`;
       })}</ul>`;
@@ -73,7 +75,7 @@
       if (b && !b.autos.van.some(a => a.gestolen)) return { zin: t.waarom.auto, link: ['/game/straat/autos', t.naarAutos] };
     }
     if (r.id === 'kassa' && !r.plafond) return { zin: t.waarom.kassa };
-    if (r.ruimte <= 0) return { zin: r.id === 'auto' ? t.morgenWeerAuto(r.plafond) : t.morgenWeer(euro(r.plafond, 'bezit')) };
+    if (r.ruimte <= 0) return { zin: r.id === 'auto' ? t.morgenWeerAuto(r.plafond) : t.morgenWeer(kort(r.plafond, 'bezit')) };
     return null;
   }
 
@@ -85,7 +87,7 @@
     const plafond = r.id === 'vastgoed' ? '' : r.id === 'auto'
       ? h`<div class="meter__rij"><span>${t.vandaag}</span><b>${t.autoPlafond(r.vandaag, r.plafond)}</b></div>
           <div class="meter meter--dun meter--messing" aria-hidden="true"><i style="--w:${Math.min(1, r.vandaag / Math.max(1, r.plafond)).toFixed(3)}"></i></div>`
-      : r.plafond > 0 ? h`<div class="meter__rij"><span>${t.vandaag}</span><b>${t.plafond(euro(r.vandaag, 'bezit'), euro(r.plafond, 'bezit'))}</b></div>
+      : r.plafond > 0 ? h`<div class="meter__rij"><span>${t.vandaag}</span><b>${t.plafond(kort(r.vandaag, 'bezit'), kort(r.plafond, 'bezit'))}</b></div>
           <div class="meter meter--dun meter--messing" aria-hidden="true"><i style="--w:${Math.min(1, r.vandaag / Math.max(1, r.plafond)).toFixed(3)}"></i></div>` : '';
     const binnen = h`<span class="rij__icoon${kan ? ' rij__icoon--messing' : ''}">${ico(ROUTE_ICO[r.id] || 'witwassen')}</span>
       <span class="rij__tekst">
@@ -122,9 +124,9 @@
       <ul class="lijst" role="list">${l.map(r => h`<li><div class="rij ww-oud">
         <span class="rij__icoon rij__icoon--${r.status === 'gelukt' ? 'geld' : 'gezocht'}">${ico(r.status === 'gelukt' ? 'vink' : 'let-op')}</span>
         <span class="rij__tekst"><span class="rij__titel">${routeNaam(r.route)}</span>
-          <span class="rij__sub">${r.status === 'gelukt' ? h`${t.ingelegd(euro(r.bedrag, 'bezit'))}, ${OW.tijd.klok(r.klaar)}` : (t.mislukt[r.route] || t.misluktKop)}</span></span>
-        <span class="rij__meta"><b class="getal ${r.wit > 0 ? 'kleur-geld' : 'kleur-2'}">${euro(r.wit || 0, 'bezit')}</b>
-          ${r.zwartTerug ? h`<span class="kleur-zwart">${t.uitkomstZwart(euro(r.zwartTerug, 'bezit'))}</span>` : h`<span class="kleur-2">${r.status === 'gelukt' ? t.gelukt : t.misluktKop}</span>`}</span>
+          <span class="rij__sub">${r.status === 'gelukt' ? h`${t.ingelegd(kort(r.bedrag, 'bezit'))}, ${OW.tijd.klok(r.klaar)}` : (t.mislukt[r.route] || t.misluktKop)}</span></span>
+        <span class="rij__meta"><b class="getal ${r.wit > 0 ? 'kleur-geld' : 'kleur-2'}">${kort(r.wit || 0, 'bezit')}</b>
+          ${r.zwartTerug ? h`<span class="kleur-zwart">${t.uitkomstZwart(kort(r.zwartTerug, 'bezit'))}</span>` : h`<span class="kleur-2">${r.status === 'gelukt' ? t.gelukt : t.misluktKop}</span>`}</span>
       </div></li>`)}</ul>`;
   }
 

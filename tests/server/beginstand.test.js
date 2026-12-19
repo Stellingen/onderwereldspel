@@ -37,7 +37,7 @@ test('registreren: tegoed met startgeld uit het grootboek, bron, justitie en spe
   const [t] = await q('SELECT zwart, kluis, bank, xp, rang FROM tegoed WHERE account_id = ?', [id]);
   assert.deepEqual({ zwart: +t.zwart, kluis: +t.kluis, bank: +t.bank, xp: +t.xp, rang: +t.rang },
     { zwart: E.STARTGELD_CENT, kluis: 0, bank: 0, xp: 0, rang: 0 });
-  assert.equal(E.STARTGELD_CENT, 10000, '€ 100 (D102)');
+  assert.equal(E.STARTGELD_CENT, 25000, '€ 250 (D102, eenvoudronde 19 dec)');
 
   const gb = await q('SELECT munt, bedrag, saldo_na, soort, herkomst FROM grootboek WHERE account_id = ?', [id]);
   assert.equal(gb.length, 1, 'precies één boeking');

@@ -96,13 +96,14 @@ dus "Uitleg opnieuw tonen" zet het terug). Andere spellen (bajes, auto's, casino
 - Voor E3: tests/eenheid/css.test.js "tokens en fonts samen hooguit 8 KB" faalt (8.297 bytes, 02-tokens.css).
 
 ## E5 feest (buit en rang)
-Klaar en te gebruiken (bestanden van E5: ui/teller.js, ui/geluid.js, ui/rang-op.js, teksten/feest.js, css teller.css en rang-op.css):
+Klaar en te gebruiken (bestanden van E5: ui/teller.js, ui/geluid.js, ui/rang-op.js, teksten/feest.js, css teller.css, feest.css
+en rang-op.css):
 - Geld in de HUD: `OW.teller` telt nu hooguit 600 ms (omhoog 300 tot 600 ms naar grootte, omlaag 300 ms) en licht groen op bij erbij,
-  rood bij eraf. Niets wacht op de teller. De schil hoeft hiervoor niets te veranderen.
+  rood bij eraf (klassen `telt-erbij`, `telt-eraf`). Niets wacht op de teller. De schil hoeft hiervoor niets te veranderen.
 - Gedeelde vorm van een uitslag: klasse `feest` plus `feest--goed`, `feest--perfect` (goed gespeeld), `feest--mis` of `feest--gepakt`.
   Korte inkomende beweging, kop (`<b>`) in kapitalen in Bitter, kleur per soort (goud met een glans voor perfect, gestippeld en dof
-  voor mislukt, rood voor gepakt). Staat in de laag schermen met twee klassen, dus hij wint van de eigen kleuren en animatie van
-  `.kk__uitslag--*`; minder beweging zet hem stil.
+  voor mislukt, rood voor gepakt); minder beweging zet hem stil. Hij staat in de laag componenten (css.test.js eist dat voor
+  30-componenten), dus kleuren en animaties van een banner in een schermbestand winnen ervan.
 - Losse uitslag: `OW.uitslagLos({ soort, tekst, regel, klus })` (soort als hierboven). Kleine banner onder de HUD, geen blad,
   na 3,8 s weg, je tikt erdoorheen, niet voorgelezen (dat blijft `OW.meld({ groep: 'klus' })`). Met `klus: id` verschijnt hij
   niet als de kaart `.kk[data-k=id]` op de pagina staat, dus je mag hem altijd aanroepen.
@@ -117,8 +118,10 @@ Klaar en te gebruiken (bestanden van E5: ui/teller.js, ui/geluid.js, ui/rang-op.
 Nodig van E1 (straat-klussen.js; ik heb dat bestand niet aangeraakt):
 1. Banner: zet `feest feest--<vorm>` op `.kk__uitslag`, met vorm `perfect` als de kop "schoon" is (`!u.overslaan && u.s >= 0.9`),
    anders `b.soort` (goed, mis, gepakt). Bijvoorbeeld in maakBanner `vorm: soort === 'goed' && schoon ? 'perfect' : soort` en in de
-   html `class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm}"`. Je eigen kleuren en `kk-in`/`kk-schud` mogen blijven
-   (de feestvorm wint) of weg.
+   html `class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm}"`. Haal in straat.css dan uit `.kk__uitslag` de
+   `background` en `border`, en uit `.kk__uitslag--goed/--mis/--gepakt` (en hun `b`/`.ico`) de kleuren en de animaties
+   (`kk-in`, `kk-schud`, de regels voor minder beweging): die staan in de laag schermen en zouden de feestvorm overschrijven.
+   Display, gap, padding, radius en de lettermaat van `small` mogen blijven; `.kk--goed`/`.kk--gepakt` (rand van de kaart) ook.
 2. Geluid in verwerk(): `geluid('geld-erbij', { bedrag: u.buit, gewoon: k.gem })` in plaats van `{ groot: ... }`; bij de eerste klus
    mag `{ groot: true }` blijven.
 3. Vlucht zonder kaart: in vlucht(), direct na `kaart(k.id).banner = {...}`:
@@ -140,7 +143,9 @@ Nu gaat een promotie midden in een minigame verloren (alleen de melding); OW.ran
 Voor E2: de server geeft geen geldbeloning bij een nieuwe rang (het oude spel gaf "Rangbeloning € 150"). Komt die er, geef hem
 mee in het antwoord; `OW.rangOp(naar, van, { beloning })` zet hem dan bovenaan de lijst.
 
-Gedeeld bestand: public/klik/bundels.json kreeg twee regels (teksten/feest.js in kern, rang-op.css in klik).
+Gedeeld bestand: public/klik/bundels.json: teksten/feest.js in kern, een nieuwe bundel `feest` (feest.css en rang-op.css, rust)
+en bij de bundel klussen `"na": ["feest"]`, zodat de kluskaart de feestvorm altijd heeft en klik.css niet groeit (budget 20 KB;
+hij stond al op 20,0). OW.rangOp en OW.uitslagLos laden de bundel zelf als hij er nog niet is.
 
 ## E6 jij (Jij als overzicht, Achtergrond in Uitrusting)
 - Jij (/game/jij): kop JIJ (`.plekkop`), compact blok met personage, rang en lidlabel (168 px telefoon, 200 px computer), dan het
@@ -172,3 +177,78 @@ Gedeeld bestand: public/klik/bundels.json kreeg twee regels (teksten/feest.js in
 - Testhulp die ik veranderde (mag je gebruiken): het testpersonage van de minigametests draagt nu testkleding (T-shirt
   #00ff7f via `OW.Persoon.testkleding`, `mg-klus-hulp.js` `kleedTest`); de beanie in het personage tekent de man niet meer.
   `tests/speel/oud-account.test.js` klikt nu `[data-actie="kk-speel"][data-arg="bedelen"]` (E1).
+
+## E8 casino-ingang
+- Casino opent de lobby: kop CASINO (`.plekkop`, `--deel`) met de spelgeldregel en de knop "Over het casino", daaronder het
+  speelsaldo groot (bank en contant samen, uit T), Jouw spellen, tabs en raster. Sfeerbeeld, pillen (rad, kaart, vandaag) en
+  de zijkolom op de computer zijn weg. Op 390 × 844 staan er 8 getallen in beeld; tab Casino naar een open spel: 2 tikken.
+- "Over het casino" is één blad met vier delen (Casinokaart, Je grenzen, Eerlijk spel, Statistieken), elk één tik naar zijn
+  bestaande pagina. Je grenzen is dus 2 tikken vanaf de lobby. Op die vier pagina's staat onder de kop een rij Spellen,
+  Casinokaart, Je grenzen, Eerlijk spel, Statistieken (de huidige gemarkeerd).
+- Welkom alleen de eerste keer (bevestigd_op op de server, bestond al): drie korte regels en één knop "Naar binnen".
+- Te lage rang (onder Loopjongen): één scherm "Open vanaf Loopjongen", de XP die je nog nodig hebt en "Naar Misdaden". Komt
+  vóór het welkom en laadt het casino niet.
+- E3's subtabs zijn weg. Ik heb in ui/schil.js één regel aangepast: bij de plek casino `sub: [], paden: ['/game/casino']`
+  (was drie onderdelen) en de constante `R_CASINO` weggehaald, die alleen daar werd gebruikt. Geen onderdelenrij en geen
+  sub-lijst in de zijbalk meer bij Casino.
+- Gevolg voor tests/speel/schil-ui.test.js (van E3, niet door mij aangeraakt), test met Tab naar Casino, regels 262 tot 274:
+  `.zijbalk__sub a[aria-current="page"]` "Spellen" en Shift+Tab naar "Je grenzen" bestaan niet meer. Voorstel: na
+  `waitForURL('/game/casino')` controleren dat de zijbalklink Casino `aria-current="page"` heeft, dan op
+  `[data-lobby-over]` drukken (Enter) en in het blad `a[href="/game/casino/grenzen"]` (Enter), en verwachten dat de h1 "Je grenzen" is.
+- Tests: tests/speel/casino/lobby.test.js (welkom, getallen, 2 tikken, Over het casino, te lage rang), grenzen.test.js
+  (welkomtekst), kaart.test.js (rij onder de kop, geen subtabs). `npm run casino:sim` groen.
+
+## E2 (inzet en tempo)
+
+De getallen staan vast (gedeeld/regels/kans.js, misdaden.js, tijden.js, eenheden.js; `npm run sim -- --streng` groen).
+Teksten lezen ze uit de regels: `K.kansVoor` (= Snel), `K.kans`, `K.buitBereik`, `k.en`, `k.wacht`, `K.G.BEGIN_ZACHT_TOT`,
+`E.STARTGELD_CENT`, `LID.energiePerUur` en `LID.basistank`.
+
+| | Oud spel (v1) | Vorige versie | Nu |
+|---|---|---|---|
+| Kans Snel (zonder spel), eigen rang | 32% | basis − 6: 46 tot 74%, de eerste 5 klussen 90% | 48% (bankoverval) tot 62% (bedelen), gemiddeld 54%; training, kleding, sterren, rang erboven tellen 1 op 1 mee, tot 90% |
+| Kans Speel | 53% (spel 50% × daarna 63%) | basis + 30 × (s − 0,5): bij gewoon spel 55 tot 83% | Snel + (100 − Snel) × (s − 0,3) / 0,55: gewoon spel (s 0,6) 76 tot 83%, goed (s ≥ 0,85) 95%, slordig (s < 0,3) onder Snel |
+| Niets doen in het spel | niet gemeten | € 37 bij Grijpen (meer dan Snel, € 31) | kans 0, nooit buit (ook weglopen, opgeven, te laat) |
+| Wachttijd per klus | 10 s | 1:00 tot 18:00 | 15 s, alleen die klus (VIP 12 s, High roller 9,75 s) |
+| Energie per klus | 7 | 5 tot 24 | 3 tot 8 (rang 0: 3, rang 10: 5 tot 6, rang 19: 6 tot 8) |
+| Tank gratis / VIP / High roller | 100 | 180 / 225 / 270 (+ rang, Conditie, woning) | gelijk |
+| Aanvulling per uur | 300 | 60 / 75 / 90, eerste dag × 3 | gelijk (verhouding en eerste dag dus ook) |
+| Ronde na 30 min wachten (gratis / VIP / HR) | ±21 klussen | rang 0: 6 / 7,5 / 9; rang 10: 2 / 2,6 / 3 | rang 0: 10 / 12,5 / 15; rang 5: 7 / 9 / 10; rang 10: 5 / 6,5 / 8; rang 19: 4 / 5,5 / 6,5 |
+| Klussen per uur op energie (gratis) | ±43 | rang 0: 12, rang 10: 4, rang 19: 2,7 | rang 0: 20, rang 10: 10,6, rang 19: 8,6 |
+| Startgeld | € 250 | € 100 | € 250 |
+| Eerste buit | € 169 | € 31 tot € 37 | € 100 tot € 150 bij Snel (× 0,97 tot 1,17 met spel), de eerste 5 klussen |
+| Zachte start | | eerste 10 klussen geen boete of cel, rang 0 en 1 nooit cel | eerste 5 klussen geen boete of cel; daarna kan ook rang 0 de cel in (vluchten, advocaat, meegaan) |
+
+Wat er verder veranderde aan gedeeld gedrag (voor wie teksten of schermen maakt):
+- Rang 0 en 1: geen boete en geen "weggestuurd" meer. `k.weggestuurd` bestaat niet meer, de timer `weggestuurd` ook niet;
+  de uitslag heeft geen veld `weggestuurd`. Mislukt op rang 0 na klus 5 kan "Gepakt" geven, met het keuzeblad.
+- `K.zacht(n)` geeft `{geenStraf, beginBuit}`; `minKans`, `G.BEGIN_KANS` en `G.BEGIN_KANS_TOT` zijn weg (geen extra kans
+  meer in het begin). `G.BEGIN_ZACHT_TOT` is 5.
+- Per klus: XP minstens 7 (rang 0 tot 2) en minstens de XP van 5 energie; XP-factor 0,66 + 0,2 × s (Snel 0,66). Hitte,
+  pakkans, schade (geweld) en FIOD per klus zijn kleiner, naar verhouding van de energie: per uur gelijk. De cel is 0,55 ×
+  zo lang als in 01.
+- Buit per energiepunt per soort 0,80 tot 0,86 × W (was 0,78 tot 1,15): met 15 s wachttijd speelt iedereen steeds de beste
+  klus, dus de soorten liggen dichter bij elkaar.
+- Vooruitzicht (GET /api/klus): `spelVan` is nu de kans bij het zwakste spel dat nog kan lukken (s 0,15); `buitSnel` en
+  `buitSpel` tonen tijdens de zachte start het beginnersbereik.
+
+Antwoord aan E1: ja, in de zachte start kan een klus mislukken (dan geen buit en een paar XP, maar geen cel of boete): je
+spel beslist vanaf de eerste klus. De eerste geslaagde klus binnen de eerste vijf geeft € 100 tot € 150. De energie is nu
+3 per klus op rang 0 (eerder in jouw run 2 of 3): 60 klussen voor een volle tank, 10 na een half uur wachten.
+
+Vaste getallen of oud gedrag in tekstbestanden van anderen (niet aangeraakt):
+- E1, public/klik/src/teksten/klussen.js: `soorten.straat.mislukt` ("weggestuurd of boete, later korte cel"),
+  `kop.zacht`, `kop.weg`, `kop.wegOfBoete`, `gevolg.weggestuurd`, `gevolg.zachtWeg`, `uitslag.koppen.weggestuurd`,
+  `uitslag.weggestuurd` en de tip "je wordt hooguit weggestuurd": dat bestaat niet meer. De opmerking "je eerste tien
+  klussen" (regel 77) is nu vijf. `paginas/straat-klussen.js` regel 537 leest `G.BEGIN_KANS_TOT` (weg): gebruik
+  `G.BEGIN_ZACHT_TOT`, of laat de regel "de extra kans stopt" weg.
+- Website, gedeeld/site/teksten/03-klussen.js regel 48: "In het begin word je weggestuurd of krijg je een boete".
+- scripts/tekst-check.js regel 38: voorbeeldwaarde `startgeld: '€ 100'` (wordt € 250).
+- server/lib/bewaker.js (van niemand in deze ronde): `evPerfect` leest de oude kansconstanten `S_PUNTEN`, `S_MIDDEN` en
+  `OVERSLAAN_KANS`; die staan er nog en geven een geldige bovengrens. Maar het beginnersbereik van de eerste 5 klussen kent hij
+  niet: een nieuwe speler die op dag 1 maar een paar klussen doet, kan boven zijn grens komen (signaal `invariant`, geen straf).
+  Nodig: in `evPerfect` `K.buitBereik({ klus, klusNr: k.klusNr != null ? k.klusNr : k.mg && k.mg.klusNr })` gebruiken in plaats
+  van `klus.lo` en `klus.hi`, en in tests/server/bewaker.test.js (`vang`) `klusNr: laatst.o.klusNr` meeschrijven. Nu is die
+  test rood: "perfect-gratis, N = 1: 5 van 9128 vensters boven de grens (max 2,3)", precies de eerste vijf klussen.
+- tests/server/beginstand.test.js regel 40: het startgeld € 100 → € 250 heb ik daar aangepast (één regel, mijn getal).
+- server/routes/autos.js (carjacken) rekent nog met de oude lineaire kans (`S_PUNTEN` 30); bewust zo gelaten.

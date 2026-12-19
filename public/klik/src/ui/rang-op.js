@@ -18,9 +18,10 @@
  * Wat: schermvullend, één tik sluit (overal, of de knop Verder; Escape ook). Bovenaan klein "Nieuwe rang", dan de rang
  * in grote letters in de kleur van de plek (var(--deel); op Start goud), het personage groot met de bestaande tekenaar
  * (OW.schil.tekenPersoon) en, als hij een leeftijdstrap ouder wordt, de bestaande overgang (OW.manLeeftijd, B4). Daaronder
- * wat je nu krijgt: nieuwe klussen bij naam met hun hoogste buit (hetzelfde getal als op hun kaart), een beloning als die er is, en wat opengaat (gedeeld/
- * regels/rangen.js, zonder de Pixelstad zolang die dicht is: OW.rangNieuw). Met het geluid rang-omhoog (ui/geluid.js; uit
- * is uit). Bij minder beweging staat alles meteen stil (css rang-op.css; de overgang van B4 springt dan zelf).
+ * wat je nu krijgt: nieuwe klussen bij naam met hun hoogste buit (hetzelfde getal als op hun kaart), een beloning als die
+ * er is, en wat opengaat (gedeeld/regels/rangen.js, zonder de Pixelstad zolang die dicht is: OW.rangNieuw). Met het geluid rang-omhoog (ui/geluid.js; uit
+ * is uit). Bij minder beweging staat alles meteen stil (de overgang van B4 springt dan zelf). De stijl (css rang-op.css) is
+ * de bundel feest: die laadt in rustige tijd (rust) en anders hier, binnen de wachttijd.
  * Het doek heet ook .moment__persoon en de leeftijdsregel .moment__tekst, zoals in OW.moment (tests van B4 lezen die).
  * Teksten: teksten/feest.js. De schil roept dit aan bij een promotie (ui/schil.js, promotie()).
  */
@@ -83,6 +84,12 @@
     if (wacht.spel) { wacht.spel = false; wacht.vanaf = Math.max(wacht.vanaf, nu() + NA_UITSLAG); }
     const rest = wacht.vanaf - nu();
     if (rest > 0) { timer = w.setTimeout(probeer, Math.min(rest + 5, 300)); return; }
+    // de stijl staat in de bundel feest (rust: meestal al geladen); zonder stijl geen moment
+    if (OW.laad && OW.laad.klaar && !OW.laad.klaar('feest') && !wacht.zonderStijl) {
+      const na = ok => { if (wacht && !ok) wacht.zonderStijl = true; probeer(); };
+      if (!wacht.laden) { wacht.laden = true; OW.laad('feest').then(na, () => na(false)); }
+      return;
+    }
     const x = wacht;
     wacht = null;
     toon(x);

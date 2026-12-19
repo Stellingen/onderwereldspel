@@ -180,8 +180,8 @@ test('bedragblad: twee keer Enter opent het niet opnieuw; een dubbeltik boekt é
   const { id, staat } = await speler({ bank: 1000000 });
   const { context, page, eigen } = await open(staat, { breed: 390 });
   try {
-    await page.waitForSelector('[data-actie="bank-stort"].knop--hoofd:not([aria-disabled])');
-    await page.click('[data-actie="bank-stort"].knop--hoofd');
+    await page.waitForSelector('[data-actie="bank-stort"].bank-knop--hoofd:not([aria-disabled])');
+    await page.click('[data-actie="bank-stort"].bank-knop--hoofd');
     await page.fill('dialog.blad--bedrag[open] input', '2,5k');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');
@@ -190,7 +190,7 @@ test('bedragblad: twee keer Enter opent het niet opnieuw; een dubbeltik boekt é
     assert.equal(await page.$('dialog[open]'), null, 'het blad is dicht en niet opnieuw open');
     assert.deepEqual(await regels(id, 'stort'), [-250000]);
     // opnemen: Alles en een dubbeltik op de hoofdknop (die op de telefoon boven de tabbalk staat)
-    await page.waitForSelector('[data-actie="bank-haal"]:not([aria-disabled])');
+    await page.waitForSelector('[data-actie="bank-haal"]:not([aria-disabled]):not(.is-uit)');
     await page.click('[data-actie="bank-haal"]');
     await page.click('dialog.blad--bedrag[open] [data-snel="1"]');
     await page.dblclick('.bedragblad__knop');
@@ -219,13 +219,19 @@ test('een goedkope kluis kopen met een dubbeltik koopt er één', async () => {
   } finally { await context.close(); }
 });
 
-test('Alle geldstromen: Wat er gebeurde toont de boekingen met het saldo erna', async () => {
+test('Bank › In en uit: het oude adres stuurt door; Wat er gebeurde toont de boekingen met het saldo erna', async () => {
   const { id, staat } = await speler({ bank: 5000000, zwart: 300000 });
   const { context, page, eigen } = await open(staat, { breed: 390, pad: '/game/geld/stromen' });
   try {
+    // /game/geld/stromen is nu het deel In en uit van de bank
+    await page.waitForFunction(() => location.pathname === '/game/geld/bank');
+    assert.equal(await page.getAttribute('[data-actie="bank-deel"][data-arg="inuit"]', 'aria-pressed'), 'true');
+    assert.deepEqual(await page.$$eval('#pagina h1', x => x.map(e => e.textContent)), ['Bank']);
     const ok = await page.evaluate(() => OW.api.post('/api/bank/stort', { bedrag: 1234500 }).then(() => 'ok', e => e.fout));
     assert.equal(ok, 'ok');
     await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('[data-actie="bank-deel"][data-arg="inuit"]');
+    await page.click('[data-actie="bank-deel"][data-arg="inuit"]');
     await page.waitForSelector('.st-boeking');
     const uit = await page.evaluate(() => ({
       eerste: document.querySelector('.st-boeking').textContent.replace(/\s+/g, ' ').replace(/\u00a0/g, ' ').trim(),
@@ -261,7 +267,8 @@ test('Witwassen: een route op slot heeft het slot onder de tekst en geen meter',
       assert.equal(r.meter, false, 'geen dagmeter op een route die op slot zit');
       assert.ok(r.tekstBreed > 250, 'de tekst heeft de volle breedte: ' + r.tekstBreed);
     }
-    assert.match(await tekst(page, '[data-vak="ww-lopend"]'), /^Lopend Er loopt niets\. Kies een route\./);
+    // zonder lopende ronde geen kaart Lopend: de routes staan bovenaan
+    assert.equal(await tekst(page, '[data-vak="ww-lopend"]'), '');
     assert.deepEqual(await eigen(), []);
   } finally { await context.close(); }
 });
@@ -341,7 +348,7 @@ test('Bank: de vermogensbelasting van vannacht staat erbij, met het bedrag van d
   const arm = await speler({ bank: 1000000 });
   const o = await open(arm.staat, { breed: 390 });
   try {
-    await o.page.waitForSelector('.saldo__som .getal');
+    await o.page.waitForSelector('.bank-top__som .getal');
     assert.equal(await o.page.$('.saldo__belasting'), null);
   } finally { await o.context.close(); }
 });

@@ -12,19 +12,19 @@ dialog.blad--moment.rang-op{--rang-kleur:var(--deel,var(--messing));
 body[data-deel="start"] dialog.rang-op,body:not([data-deel]) dialog.rang-op{--rang-kleur:var(--messing)}
 dialog.rang-op::backdrop{background:var(--bg-diep)}
 /* stralen achter de rang: één keer een halve draai, dan stil */
-dialog.rang-op::before{display:block;content:"";position:fixed;inset:-50%;margin:0;inline-size:auto;block-size:auto;border-radius:0;z-index:-1;pointer-events:none;
+dialog.rang-op::before{display:block;content:"";position:fixed;inset:-50%;margin:0;inline-size:auto;block-size:auto;border-radius:0;z-index:var(--stapel-onder);pointer-events:none;
   background:repeating-conic-gradient(from 0deg at 50% 50%,color-mix(in oklab,var(--rang-kleur) 10%,transparent) 0deg 7deg,transparent 7deg 20deg);
-  -webkit-mask:radial-gradient(closest-side,#000 10%,transparent 75%);mask:radial-gradient(closest-side,#000 10%,transparent 75%);
+  -webkit-mask:radial-gradient(closest-side,var(--bg-diep) 10%,transparent 75%);mask:radial-gradient(closest-side,var(--bg-diep) 10%,transparent 75%);
   transform:translateY(-12%) rotate(12deg);animation:rang-op-stralen 2400ms var(--e-uit) both}
 dialog.rang-op .blad__kop{grid-area:kop;padding:var(--s-6) var(--s-4) var(--s-2);justify-content:center;inline-size:100%}
 dialog.rang-op .blad__titels{display:flex;flex-direction:column-reverse;align-items:center;gap:var(--s-1);padding:0}
 dialog.rang-op .blad__uitleg{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2)}
 dialog.rang-op .blad__kop h2{font-family:var(--f-kop);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.01em;color:var(--rang-kleur);
-  font-size:min(5.5rem,calc((100vw - var(--s-8)) / (var(--letters,10) * .7)));line-height:1;text-wrap:balance;
-  text-shadow:0 2px 0 rgb(0 0 0 / .35),0 0 36px color-mix(in oklab,var(--rang-kleur) 45%,transparent);animation:rang-op-naam 620ms 80ms var(--e-veer) both}
+  font-size:clamp(var(--t-2xl),calc((100vw - var(--s-8)) / (var(--letters,10) * .7)),calc(var(--t-4xl) * 1.8));line-height:1;text-wrap:balance;
+  text-shadow:0 2px 0 var(--bg-diep),0 0 36px color-mix(in oklab,var(--rang-kleur) 45%,transparent);animation:rang-op-naam 620ms 80ms var(--e-veer) both}
 dialog.rang-op .blad__inhoud{display:contents}
 .rang-op__persoon{grid-area:persoon;block-size:var(--maat,260px);display:grid;place-items:end center;animation:rang-op-persoon 700ms 160ms var(--e-uit) both}
-.rang-op__persoon canvas{block-size:100%;inline-size:auto;max-inline-size:100%;filter:drop-shadow(0 12px 18px rgb(0 0 0 / .5))}
+.rang-op__persoon canvas{block-size:100%;inline-size:auto;max-inline-size:100%;filter:drop-shadow(0 12px 18px var(--bg-diep))}
 .rang-op__ouder{grid-area:ouder;margin:var(--s-1) var(--s-4) 0;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);max-inline-size:34ch}
 .rang-op__lijst{grid-area:lijst;inline-size:min(440px,100% - 2 * var(--s-4));margin-block-start:var(--s-3);text-align:start;display:flex;flex-direction:column;gap:var(--s-2)}
 .rang-op__lijstkop{font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2);text-align:center}
@@ -50,7 +50,7 @@ dialog.rang-op .blad__voet{grid-area:voet;border:0;padding:var(--s-5) var(--s-4)
 @media (width >= 1024px){
   dialog.blad--moment.rang-op{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"persoon kop" "persoon ouder" "persoon lijst" "persoon voet" "persoon tik";
     align-content:center;column-gap:var(--s-10);padding-inline:max(var(--s-8),calc((100% - 1120px) / 2))}
-  dialog.rang-op .blad__kop h2{font-size:min(6rem,calc(40vw / (var(--letters,10) * .7)))}
+  dialog.rang-op .blad__kop h2{font-size:clamp(var(--t-3xl),calc(40vw / (var(--letters,10) * .7)),calc(var(--t-4xl) * 2))}
   .rang-op__persoon{justify-self:end;place-items:center end}
   dialog.rang-op .blad__kop,.rang-op__lijst,dialog.rang-op .blad__voet,.rang-op__ouder,.rang-op__tik{justify-self:start}
   dialog.rang-op .blad__titels{align-items:flex-start}

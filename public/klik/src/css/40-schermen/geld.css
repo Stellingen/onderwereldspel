@@ -5,7 +5,7 @@
 @layer schermen{
 
 /* ---------- sfeerbeeld (Beurs): een strook van hooguit --sfeer-max ---------- */
-.bankbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:72px;max-block-size:var(--sfeer-max);border:1px solid var(--lijn);
+.bankbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:88px;max-block-size:var(--sfeer-max);border:1px solid var(--lijn);
   box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint;display:flex;align-items:flex-end}
 .bankbeeld__doek{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:82% 30%;z-index:var(--stapel-onder)}
 .bankbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
@@ -57,8 +57,9 @@
 .bank-knop:hover .bank-knop__rond{background:var(--vlak-3)}
 .bank-knop:active{transform:scale(.96)}
 .bank-knop:focus-visible{box-shadow:var(--focus)}
-.bank-knop[aria-disabled="true"]{color:var(--tekst-3);cursor:not-allowed}
-.bank-knop[aria-disabled="true"] .bank-knop__rond{color:var(--tekst-3);border-color:var(--lijn);background:var(--vlak)}
+.bank-knop[aria-disabled="true"],.bank-knop.is-uit{color:var(--tekst-3)}
+.bank-knop[aria-disabled="true"]{cursor:not-allowed}
+.bank-knop[aria-disabled="true"] .bank-knop__rond,.bank-knop.is-uit .bank-knop__rond{color:var(--tekst-3);border-color:var(--lijn);background:var(--vlak)}
 .bank-delen{display:flex;align-self:stretch}
 .bank-delen button{flex:1 1 0}
 

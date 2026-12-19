@@ -261,7 +261,8 @@
     const spaarDicht = r < m.spaar.vanafRang;
     const delen = [['betaal', tl.betaal], ['spaar', tl.spaar], ['deposito', tl.deposito]];
     if (r >= R_BEURS || tl.belegd) delen.push(['belegd', tl.belegd]);
-    const knop = (actie, icoon, tekst, o) => h`<button type="button" class="bank-knop${o.hoofd ? ' bank-knop--hoofd' : ''}" data-actie="${actie}"${o.reden ? OW.ruw(` aria-disabled="true" data-reden="${OW.esc(o.reden)}"`) : ''}>
+    // op slot (rang): echt uit. Kan nu niet (geen geld): grijs, en een tik zegt waarom (actie.js slaat aria-disabled over)
+    const knop = (actie, icoon, tekst, o) => h`<button type="button" class="bank-knop${o.hoofd ? ' bank-knop--hoofd' : ''}${o.reden && !o.slot ? ' is-uit' : ''}" data-actie="${actie}"${o.slot ? OW.ruw(' aria-disabled="true"') : ''}${o.reden ? OW.ruw(` data-reden="${OW.esc(o.reden)}"`) : ''}>
       <span class="bank-knop__rond">${ico(o.slot ? 'slot' : icoon)}</span><span class="bank-knop__tekst">${tekst}</span></button>`;
     return h`<p class="bank-top__label" id="gb-som-l">${t.totaal}</p>
       <p class="bank-top__som">${euroHtml(tl.wit, { klasse: 'bank-top__getal' })}</p>
@@ -449,7 +450,7 @@
   // ================================================================ acties
   // een knop die nu niet kan: niets doen, en als hij een reden heeft die als melding geven
   const uit = el => {
-    if (!(el && el.getAttribute('aria-disabled') === 'true')) return false;
+    if (!(el && (el.getAttribute('aria-disabled') === 'true' || el.classList.contains('is-uit')))) return false;
     const r = el.getAttribute('data-reden');
     if (r) OW.meld({ soort: 'info', titel: r, ico: 'info', postvak: false });
     return true;

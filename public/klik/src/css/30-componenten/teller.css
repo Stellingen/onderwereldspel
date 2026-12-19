@@ -1,60 +1,13 @@
 /* Tellers: aftellen (kern/klok.js) en oplopend geld (ui/teller.js). Tabelcijfers, nooit afbreken.
-   Feest bij buit (eenvoudronde E5): het getal licht groen op als er geld bijkomt en rood als het eraf gaat; de gedeelde
-   vorm van een uitslag (.feest) en de losse uitslag bovenaan de pagina (.los-uitslag, OW.uitslagLos). */
+   Feest bij buit (eenvoudronde E5): het getal licht groen op als er geld bijkomt en rood als het eraf gaat. De vorm van een
+   uitslag (.feest) en de losse uitslag staan in feest.css (bundel feest). */
 @layer componenten{
 .teller{display:inline-flex;align-items:center;gap:5px;font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .teller--klaar{color:var(--geld);font-weight:var(--g-half)}
 .teller--lang{color:var(--let-op)}
 [data-tot]{font-variant-numeric:tabular-nums}
 
-/* oplichten: de kleur springt aan en zakt na de telling rustig weg (geen beweging, dus ook bij minder beweging) */
-.teller-licht{transition:color 450ms var(--e-uit),text-shadow 450ms var(--e-uit)}
-.teller-licht.is-erbij{color:var(--geld);text-shadow:0 0 14px color-mix(in oklab,var(--geld) 60%,transparent);transition:none}
-.teller-licht.is-eraf{color:var(--gezocht);text-shadow:0 0 12px color-mix(in oklab,var(--gezocht) 55%,transparent);transition:none}
-
-/* de losse uitslag: onder de HUD, midden boven de pagina, je tikt erdoorheen */
-.los-uitslag{position:fixed;inset-block-start:calc(var(--hud-h,0px) + var(--s-2));inset-inline:0;margin-inline:auto;z-index:var(--stapel-melding);
-  inline-size:fit-content;max-inline-size:min(440px,calc(100% - 2 * var(--s-4)));pointer-events:none;
-  display:flex;align-items:flex-start;gap:var(--s-2);padding:var(--s-2) var(--s-4);border-radius:var(--r-m);
-  background:var(--vlak);border:1px solid var(--lijn);box-shadow:var(--schaduw-2);transition:opacity 240ms var(--e-in),transform 240ms var(--e-in)}
-.los-uitslag b{display:block}
-.los-uitslag small{display:block;margin-block-start:2px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
-.los-uitslag .ico{flex:none;margin-block-start:4px}
-.los-uitslag.is-weg{opacity:0;transform:translateY(-8px)}
-@media (width >= 1024px){.los-uitslag{inset-inline-start:var(--zijbalk-b)}}
-}
-
-/* De vorm van een uitslag. In de laag schermen en met twee klassen, zodat hij wint van de eigen kleuren van een banner op
-   een scherm (zoals .kk__uitslag--goed in straat.css): een scherm zet alleen `feest feest--<soort>` erbij. */
-@layer schermen{
-.feest{position:relative;overflow:hidden;animation:feest-in 380ms var(--e-veer) both}
-.feest.los-uitslag{position:fixed}
-.feest b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);text-transform:uppercase;letter-spacing:.02em}
-.feest.feest--goed{background:linear-gradient(100deg,color-mix(in oklab,var(--geld) 22%,transparent),var(--tint-geld) 70%);
-  border-color:color-mix(in oklab,var(--geld) 55%,transparent)}
-.feest.feest--goed b,.feest.feest--goed .ico{color:var(--geld)}
-/* goed gespeeld: goud, een dubbele rand en één keer een glans erover */
-.feest.feest--perfect{background:linear-gradient(100deg,color-mix(in oklab,var(--messing) 26%,transparent),var(--tint-messing) 70%);
-  border-color:var(--messing);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--messing) 45%,transparent),0 0 22px -4px color-mix(in oklab,var(--messing) 55%,transparent);
-  animation:feest-groot 520ms var(--e-veer) both}
-.feest.feest--perfect b,.feest.feest--perfect .ico{color:var(--messing-tekst)}
-.feest.feest--perfect::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(105deg,transparent 30%,rgb(255 255 255 / .28) 48%,transparent 66%);transform:translateX(-110%);animation:feest-glans 900ms 220ms var(--e-uit) forwards}
-/* mislukt: dof, gestippelde rand, een kort nee-schudden */
-.feest.feest--mis{background:var(--vlak-2);border:1px dashed var(--lijn-sterk,var(--lijn));animation:feest-schud 300ms linear}
-.feest.feest--mis b{color:var(--tekst)}
-.feest.feest--mis .ico{color:var(--tekst-2)}
-.feest.feest--gepakt{background:linear-gradient(100deg,color-mix(in oklab,var(--gezocht) 24%,transparent),var(--tint-gezocht) 70%);
-  border-color:color-mix(in oklab,var(--gezocht) 60%,transparent);animation:feest-schud 300ms linear}
-.feest.feest--gepakt b,.feest.feest--gepakt .ico{color:var(--gezocht)}
-/* de losse uitslag ligt over de pagina: een dichte ondergrond onder de kleur */
-.feest.los-uitslag{background-color:var(--vlak)}
-@keyframes feest-in{from{transform:translateY(-6px) scale(.94);opacity:0}}
-@keyframes feest-groot{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03);opacity:1}}
-@keyframes feest-glans{to{transform:translateX(110%)}}
-@keyframes feest-schud{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-@media (prefers-reduced-motion:reduce){:root:not([data-beweging="vol"]) .feest,:root:not([data-beweging="vol"]) .feest::after{animation:none}
-  :root:not([data-beweging="vol"]) .los-uitslag{transition:none}}
-:root[data-beweging="weinig"] .feest,:root[data-beweging="weinig"] .feest::after{animation:none}
-:root[data-beweging="weinig"] .los-uitslag{transition:none}
+/* oplichten: groen erbij, rood eraf, tot even na de telling (ui/teller.js); geen beweging */
+.telt-erbij{color:var(--geld);text-shadow:0 0 12px var(--geld)}
+.telt-eraf{color:var(--gezocht);text-shadow:0 0 12px var(--gezocht)}
 }

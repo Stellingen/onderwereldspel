@@ -6,11 +6,11 @@
  * XP, wachttijd, celstraf en inleg, boete of steekpenning rekent dit bestand uit met de formules van 01 §6.3. De test
  * (tests/eenheid/regels.test.js) legt de uitkomst naast de vastgelegde tabel.
  *
- * Eenvoudronde (19 december): een klus kost veel minder energie (2 tot 6 in plaats van 5 tot 24), zodat een lege tank in
- * een half uur weer genoeg geeft voor een ronde van ruim tien klussen. Buit en XP volgen de energie, dus het inkomen en de
- * XP per uur blijven gelijk; alleen op de laagste rangen geeft een klus minstens XP_MIN XP. Elke klus staat na afloop
- * 15 seconden op wacht (alleen die klus). Op rang 0 en 1 is straatwerk een gewone straatklus: wie mislukt, kan worden
- * opgepakt (na de zachte start van kans.js).
+ * Eenvoudronde (19 december): een klus kost minder energie (3 tot 8 in plaats van 5 tot 24), zodat een lege tank na een
+ * half uur weer genoeg geeft voor een ronde (10 klussen op rang 0, 5 op rang 10, voor gratis spelers). Buit en XP volgen de
+ * energie, dus inkomen en XP per uur blijven binnen de balanspoort; op de lagere rangen geeft een klus minstens XP_MIN XP.
+ * Elke klus staat na afloop 15 seconden op wacht (alleen die klus). Op rang 0 en 1 is straatwerk een gewone straatklus: wie
+ * mislukt, kan worden opgepakt (na de zachte start van kans.js).
  *
  * Bedragen in cent (hele centen), wachttijd in seconden (gratis, zonder lidfactor), celstraf in minuten (zonder lidfactor).
  * Draait in Node (CommonJS) en in de browser (OW.regels.misdaden). Geen DOM.
@@ -35,20 +35,22 @@
   /*
    * De zes soorten (01 §6.1).
    * en     factor op de energie          buit  buit per energie in W
-   * wacht  factor op de wachttijd        cel   factor op de celstraf (0 = geen cel)
+   * cel    factor op de celstraf (0 = geen cel)
    * pak    kans om opgepakt te worden bij een mislukte klus met s = 0,5 (0 = niet), bij de energie van 01 §6.3
    * inleg  deel van de gemiddelde buit dat vooraf betaald wordt en bij mislukken kwijt is (smokkel)
    * steek  steekpenning vooraf, bij mislukken kwijt (invloed)
    * boete  boete bij mislukken als deel van de gemiddelde buit (fraude: aangifte)
    */
   var SOORTEN = Object.freeze({
+    // buit per soort dicht bij elkaar (eenvoudronde): met 15 s wachttijd speelt een speler steeds de beste klus, dus wat die
+    // per energiepunt geeft is wat hij verdient. Zo blijft de gewone speler onder 1,10 × W (gedeeld/balans.js KLUS_W_MAX)
     straat: Object.freeze({ en: 0.9, buit: 0.82, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
     kraak: Object.freeze({ en: 1.0, buit: 0.81, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
     geweld: Object.freeze({ en: 1.1, buit: 0.84, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
     fraude: Object.freeze({ en: 1.0, buit: 0.80, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
     smokkel: Object.freeze({ en: 1.1, buit: 0.86, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
     invloed: Object.freeze({ en: 1.2, buit: 0.85, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
-  });;
+  });
 
   // Vaste getallen uit de formules van 01 §6.3 (energie, XP en wachttijd: eenvoudronde 19 december).
   var F = Object.freeze({

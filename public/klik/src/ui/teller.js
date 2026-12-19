@@ -13,7 +13,7 @@
  *   OW.teller.duur(van, naar, schaal)   hoe lang een telling duurt (ms), voor tests
  *
  * Feest bij buit (eenvoudronde E5, herontwerp "Feest"): de gedeelde vorm van een uitslag is de klasse `feest` met
- * `feest--goed`, `feest--perfect` (goed gespeeld), `feest--mis` of `feest--gepakt` (css teller.css): korte inkomende
+ * `feest--goed`, `feest--perfect` (goed gespeeld), `feest--mis` of `feest--gepakt` (css feest.css): korte inkomende
  * beweging, de kop in kapitalen, kleur per soort. De banner op de kluskaart (E1) en de losse uitslag hieronder gebruiken hem.
  *
  *   OW.uitslagLos({ soort, tekst, regel, klus, ms })
@@ -25,7 +25,7 @@
  *
  * Loopt vanaf wat nu in beeld staat; een nieuwe wijziging tijdens het lopen gaat van de tussenwaarde verder. Omhoog
  * 300 tot 600 ms naar grootte, omlaag in 300 ms (feest bij buit, eenvoudronde E5: kort, nooit langer dan 600 ms). Erbij
- * licht het getal groen op (.is-erbij), eraf rood (.is-eraf); de kleur zakt daarna weg (.teller-licht, css teller.css).
+ * licht het getal groen op (.telt-erbij), eraf rood (.telt-eraf), tot 350 ms na de telling (css teller.css).
  * Bij minder beweging, een verborgen tabblad of zonder verschil springt hij (bij minder beweging wel met de kleur). Niets
  * wacht op de teller: een tik op de volgende klus werkt terwijl hij loopt. Tijdens het lopen: tabelcijfers (.is-telt), de zichtbare knoop is voor de schermlezer verborgen en een tweelingknoop
  * (.vh) draagt meteen de eindwaarde; de uitslag zelf wordt nergens voorgelezen. Een stap leest geen layout.
@@ -86,11 +86,10 @@
   // de kleur van de wijziging: meteen aan, na de telling (plus een korte nagloei) weer uit; geen layout lezen
   const LICHT_NA = 350;
   function licht(el, erbij, ms) {
-    el.classList.add('teller-licht');
-    el.classList.toggle('is-erbij', erbij);
-    el.classList.toggle('is-eraf', !erbij);
+    el.classList.toggle('telt-erbij', erbij);
+    el.classList.toggle('telt-eraf', !erbij);
     if (el.__licht) w.clearTimeout(el.__licht);
-    el.__licht = w.setTimeout(() => { el.__licht = 0; el.classList.remove('is-erbij', 'is-eraf'); }, ms + LICHT_NA);
+    el.__licht = w.setTimeout(() => { el.__licht = 0; el.classList.remove('telt-erbij', 'telt-eraf'); }, ms + LICHT_NA);
   }
 
   function zet(el, waarde, opmaak) {
@@ -170,6 +169,11 @@
     if (!o.tekst) return false;
     const pagina = document.getElementById('pagina') || document.body;
     if (o.klus && Array.from(pagina.querySelectorAll('.kk[data-k]')).some(k => k.getAttribute('data-k') === String(o.klus))) return false;
+    // de stijl staat in de bundel feest (rust, en vóór de bundel klussen); is hij er nog niet, dan na het laden
+    if (OW.laad && OW.laad.klaar && !OW.laad.klaar('feest') && !o.__wacht) {
+      OW.laad('feest').then(() => uitslagLos(Object.assign({}, o, { __wacht: true })));
+      return true;
+    }
     const soort = LOS_ICO[o.soort] ? o.soort : 'goed';
     if (los) { w.clearTimeout(los.t); weg(los.el, true); }
     const el = document.createElement('div');

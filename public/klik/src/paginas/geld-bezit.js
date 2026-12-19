@@ -24,6 +24,8 @@
   const TX = () => (OW.teksten && OW.teksten.bezit) || null;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const euro = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon' });
+  // in een lijst: vanaf € 1 mln afgerond (€ 4,65 mln); in het blad of de vraag het precieze bedrag (eenvoudronde)
+  const kort = (c, soort) => OW.geld.tekst(c, { soort: soort || 'gewoon', ruimte: 'krap' });
   const DAG = 864e5;
   const tegoed = () => (w.T && w.T.tegoed) || {};
   const rangNaam = r => { const R = OW.regels && OW.regels.rangen; return (R && R.RANGEN[r] && R.RANGEN[r].naam) || ''; };
@@ -410,7 +412,7 @@
         <span class="rij__icoon rij__icoon--messing">${ico(ZAAK_ICO[z.id] || 'zaak')}</span>
         <div class="krimp"><h3 class="zaak__naam">${z.naam}</h3>
           <div class="chips"><span class="chip">${t.niveau(z.niveau)}</span>${isVol ? h`<span class="chip chip--messing">${t.kasVol}</span>` : ''}</div></div>
-        <div class="zaak__netto"><b class="getal kleur-geld">${euro(z.netto, 'bezit')}</b><span>per dag</span></div>
+        <div class="zaak__netto"><b class="getal kleur-geld">${kort(z.netto, 'bezit')}</b><span>per dag</span></div>
       </div>
       <div class="meter__rij"><span>${t.kasZaak}</span><b class="getal" data-kas="z:${z.id}" data-k0="${z.kas}" data-n="${z.netto}">${euro(kas, 'bezit')}</b></div>
       <div class="meter meter--${isVol ? 'messing' : 'geld'}" aria-hidden="true"><i style="--w:${Math.min(1, kas / Math.max(1, vol)).toFixed(3)}"></i></div>
@@ -444,7 +446,7 @@
     const vol = eigen.length >= d.zaken.max;
     const koop = z => koopRij(t, { id: z.id, icoon: ZAAK_ICO[z.id] || 'zaak', naam: z.naam, prijs: z.prijs, open: z.vanafRang <= rang, rang: z.vanafRang,
       actie: 'bezit-zaak-koop', kan: bank >= z.prijs,
-      feiten: h`<span class="kleur-geld">${ico('munt')}${t.netto(euro(z.netto, 'bezit'))}</span><span>${ico('klok')}${t.terug(Math.round(z.terugDagen))}</span>` });
+      feiten: h`<span class="kleur-geld">${ico('munt')}${t.netto(kort(z.netto, 'bezit'))}</span><span>${ico('klok')}${t.terug(Math.round(z.terugDagen))}</span>` });
     let leeg = '';
     if (!eigen.length) {
       const goedkoop = vrij.filter(z => z.vanafRang <= rang).sort((a, b) => a.prijs - b.prijs)[0];
@@ -469,16 +471,16 @@
       <div class="zaak__kop">
         <span class="rij__icoon rij__icoon--messing">${ico('pand')}</span>
         <div class="krimp"><h3 class="zaak__naam">${soort.naam}</h3><div class="chips"><span class="chip">${t.stadsdelen[soort.stadsdeel] || soort.stadsdeel}</span></div></div>
-        <div class="zaak__netto"><b class="getal kleur-geld">${euro(p.netto, 'bezit')}</b><span>per dag</span></div>
+        <div class="zaak__netto"><b class="getal kleur-geld">${kort(p.netto, 'bezit')}</b><span>per dag</span></div>
       </div>
       <dl class="pand__feiten">
-        <div><dt>${t.waarde}</dt><dd class="getal">${euro(p.waarde, 'bezit')} ${Math.abs(winst) >= 100 ? h`<small class="${winst > 0 ? 'kleur-geld' : 'kleur-gezocht'}">${OW.geld.tekst(winst, { teken: true })}</small>` : ''}</dd></div>
+        <div><dt>${t.waarde}</dt><dd class="getal">${kort(p.waarde, 'bezit')} ${Math.abs(winst) >= 100 ? h`<small class="${winst > 0 ? 'kleur-geld' : 'kleur-gezocht'}">${OW.geld.tekst(winst, { teken: true })}</small>` : ''}</dd></div>
         <div><dt>${t.kasZaak}</dt><dd class="getal" data-kas="p:${p.id}" data-k0="${p.kas}" data-n="${p.netto}">${euro(kas, 'bezit')}</dd></div>
       </dl>
       <div class="zaak__voet">
         ${mag ? h`<button type="button" class="knop knop--klein" data-actie="bezit-pand-verkoop" data-arg="${p.id}">${t.verkoopPand(euro(p.waarde - notaris(p.waarde), 'bezit'))}</button>`
           : h`<span class="zaak__sub kleur-2">${ico('klok', 'ico ico--s')} ${t.verkopenOver} ${OW.tot(p.verkopenVanaf)}</span>`}
-        <span class="zaak__sub kleur-2">${t.gekochtVoor(euro(p.aankoop, 'bezit'))}</span>
+        <span class="zaak__sub kleur-2">${t.gekochtVoor(kort(p.aankoop, 'bezit'))}</span>
       </div>
     </li>`;
   }
@@ -489,7 +491,7 @@
     const v = zichtbaar(d.panden.soorten, rang, p => p.vanafRang);
     const koop = p => koopRij(t, { id: p.id, icoon: 'pand', naam: p.naam, prijs: p.prijs + p.overdracht, open: p.vanafRang <= rang, rang: p.vanafRang,
       actie: 'bezit-pand-koop', kan: bank + Math.floor(Math.min(+tegoed().zwart || 0, zwartMax(p.prijs)) * (1 - vastgoedKosten())) >= p.prijs + p.overdracht,
-      feiten: h`<span>${t.stadsdelen[p.stadsdeel] || ''}</span><span class="kleur-geld">${ico('munt')}${t.netto(euro(pandNetto(p.prijs), 'bezit'))}</span>` });
+      feiten: h`<span>${t.stadsdelen[p.stadsdeel] || ''}</span><span class="kleur-geld">${ico('munt')}${t.netto(kort(pandNetto(p.prijs), 'bezit'))}</span>` });
     let leeg = '';
     if (!d.panden.van.length) {
       const g = d.panden.soorten.filter(p => p.open).sort((a, b) => a.prijs - b.prijs)[0];
@@ -540,7 +542,7 @@
     return h`<li class="vitrine vitrine--${x.rand}${x.open ? '' : ' is-op-slot'}${x.aantal ? ' is-van-jou' : ''}" data-status="${x.id}" tabindex="-1">
       ${vitrine(x.id, x.open)}
       <div class="vitrine__tekst"><h3 class="vitrine__naam">${x.naam}</h3>
-        <p class="vitrine__prijs getal">${euro(x.prijs, 'kosten')}</p>
+        <p class="vitrine__prijs getal">${kort(x.prijs, 'kosten')}</p>
         <p class="vitrine__geeft"><span class="vitrine__rand" aria-hidden="true"></span>${t.statusGeeft(x.titel, rand)}</p></div>
       <div class="vitrine__voet">${voet}</div></li>`;
   }

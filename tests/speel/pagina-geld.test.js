@@ -2,7 +2,8 @@
 // M2-14 en M2-15 in de browser: Geld › Bank en Geld › Beurs (ontwerp 03 §4.4, 01 §8 en §9).
 // Eigen database en eigen server op een vrije poort boven 3200 (BOUWERS.md, aanvulling 11 dec).
 //  1. het bedragblad leest bedragen zoals mensen ze typen (Node, zonder browser);
-//  2. Bank toont alles wat de server aanbiedt, zonder zijwaarts scrollen op 390 en 1440 in Nacht en Dag;
+//  2. Bank toont alles wat de server aanbiedt, zonder zijwaarts scrollen op 390 en 1440 in Nacht en Dag; saldo en de
+//     handelingen staan op 390 × 844 in het eerste scherm en storten is 3 tikken (eenvoudronde, 19 december);
 //  3. sparen: snelknoppen, toetsenbord, te veel, voorlopig beeld meteen, daarna de server; opnemen met Alles;
 //  4. een fout van de server staat er in gewone woorden en het voorlopige beeld valt terug;
 //  5. deposito openen en stoppen, kluis kopen en vullen, lenen bij Ome Sjors met bevestiging en aflossen;
@@ -57,6 +58,7 @@ async function open(staat, { breed = 390, thema = 'nacht', pad = '/game/geld/ban
   return { context, page, eigen };
 }
 const tekst = (page, sel) => page.$eval(sel, el => el.textContent.replace(/\s+/g, ' ').trim());
+const OW_euro = c => require('../../public/klik/src/kern/geld.js').tekst(c).replace(/\s/g, ' ');
 
 test.before(async () => {
   const c = await mysql.createConnection({ socketPath: SOCKET, user: GEBRUIKER });
@@ -109,37 +111,64 @@ test('Bank: alles wat de server aanbiedt staat erop; 390 en 1440 in Nacht en Dag
   for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
     const { context, page, eigen } = await open(staat, { breed, thema });
     try {
-      await page.waitForSelector('.saldo__som .getal');
+      await page.waitForSelector('.bank-top__som .getal');
       await page.waitForSelector('.leen-lijst');
       const uit = await page.evaluate(() => ({
         h1: [...document.querySelectorAll('#pagina h1')].map(x => x.textContent),
-        kaarten: [...document.querySelectorAll('.bank .kaart__titel, .bank .sectie__kop h2')].map(x => x.textContent),
-        som: document.querySelector('.saldo__som').textContent.trim(),
-        looptijden: [...document.querySelectorAll('.looptijden .looptijd b')].map(x => x.textContent),
+        plekkop: !!document.querySelector('#pagina .plekkop h1'),
+        kaarten: [...document.querySelectorAll('.bank .rek__titel')].map(x => x.textContent),
+        som: document.querySelector('.bank-top__som').textContent.trim(),
+        knoppen: [...document.querySelectorAll('.bank-knoppen .bank-knop')].map(x => x.textContent.trim()),
         lenen: [...document.querySelectorAll('.leen .rij__titel')].map(x => x.textContent),
-        hoofd: document.querySelectorAll('.bank .knop--hoofd').length,
-        canvas: (() => { const c = document.querySelector('.bankbeeld__doek'); return c.width; })(),
+        hoofd: document.querySelectorAll('.bank .bank-knop--hoofd').length,
+        plaat: !!document.querySelector('.bank canvas'),
+        // het eerste scherm: tot de bovenkant van de tabbalk (telefoon) of het venster
+        onder: Math.max(...[...document.querySelectorAll('.bank-top__som, .bank-knop')].map(x => x.getBoundingClientRect().bottom)),
+        rand: (() => { const t = document.querySelector('.tabbalk'); const r = t && t.getBoundingClientRect(); return r && r.height && getComputedStyle(t).display !== 'none' ? r.top : innerHeight; })(),
         scroll: [document.documentElement.scrollWidth, innerWidth]
       }));
       assert.deepEqual(uit.h1, ['Bank']);
-      assert.deepEqual(uit.kaarten, ['Je witte geld', 'Spaarrekening', 'Deposito’s', 'Wat levert €\u00a010.000 per dag op?', 'Kluis thuis', 'Lenen']);
+      assert.ok(uit.plekkop, 'de grote kop van de plek');
+      assert.deepEqual(uit.kaarten, ['Spaarrekening', 'Deposito’s', 'Kluis thuis', 'Lenen']);
       assert.equal(uit.som, '€\u00a050.000');
-      assert.deepEqual(uit.looptijden, ['1 dag', '3 dagen', '7 dagen', '14 dagen']);
+      assert.deepEqual(uit.knoppen, ['Storten', 'Opnemen', 'Vastzetten', 'Beleggen']);
       assert.deepEqual(uit.lenen, ['Ome Sjors, De Haak', 'De bank']);
       assert.equal(uit.hoofd, 1, 'één hoofdknop');
-      assert.equal(uit.canvas, 1200, 'sfeerbeeld getekend');
+      assert.equal(uit.plaat, false, 'geen plaat van een bankgebouw');
+      assert.ok(uit.onder <= uit.rand, `saldo en knoppen in het eerste scherm op ${breed}: ${uit.onder} ≤ ${uit.rand}`);
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
       assert.deepEqual(await eigen(), []);
     } finally { await context.close(); }
   }
 });
 
+test('storten is drie tikken op de telefoon: Storten, Alles, bevestigen', async () => {
+  const { id, staat } = await speler({ bank: 1000000 });
+  const { context, page, eigen } = await open(staat, { breed: 390 });
+  try {
+    await page.waitForSelector('.bank-knop--hoofd[data-actie="bank-stort"]:not([aria-disabled]):not(.is-uit)');
+    // Opnemen zonder spaargeld kan niet, en zegt waarom
+    await page.click('.bank-knop.is-uit[data-actie="bank-haal"]');
+    await page.waitForFunction(() => /niets op je spaarrekening/.test(document.getElementById('meldingen').textContent));
+    assert.equal(await page.$('dialog[open]'), null);
+    // tik 1, 2 en 3
+    await page.click('.bank-knop--hoofd[data-actie="bank-stort"]');
+    await page.waitForSelector('dialog.blad--bedrag[open] [data-snel="1"]');
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.tagName), 'INPUT', 'het bedragveld is meteen klaar');
+    await page.click('dialog.blad--bedrag[open] [data-snel="1"]');
+    await page.click('.bedragblad__knop');
+    await page.waitForFunction(() => T.tegoed.bank === 0);
+    assert.equal(Number((await db.q('SELECT spaar FROM bank_rekening WHERE account_id = ?', [id]))[0].spaar), 1000000);
+    assert.deepEqual(await eigen(), []);
+  } finally { await context.close(); }
+});
+
 test('sparen: snelknoppen, toetsenbord, te veel, meteen zichtbaar en daarna de server; opnemen met Alles', async () => {
   const { id, staat } = await speler({ bank: 1000000 });
   const { context, page, eigen } = await open(staat, { breed: 1440 });
   try {
-    await page.waitForSelector('[data-actie="bank-stort"].knop--hoofd');
-    await page.click('[data-actie="bank-stort"].knop--hoofd');
+    await page.waitForSelector('[data-actie="bank-stort"].bank-knop--hoofd');
+    await page.click('[data-actie="bank-stort"].bank-knop--hoofd');
     await page.waitForSelector('dialog.blad--bedrag input');
     // de snelknoppen tonen het echte maximum
     assert.deepEqual(await page.$$eval('[data-snel] small', a => a.map(x => x.textContent)), ['€\u00a02.500', '€\u00a05.000', '€\u00a07.500', '€\u00a010.000']);
@@ -177,8 +206,8 @@ test('een fout van de server staat er in gewone woorden en het voorlopige beeld 
   const { context, page, eigen } = await open(staat);
   try {
     await page.route('**/api/bank/stort', r => r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ fout: 'Meer past er niet op deze rekening.', code: 'plafond' }) }));
-    await page.waitForSelector('[data-actie="bank-stort"].knop--geld');
-    await page.click('[data-actie="bank-stort"].knop--geld');
+    await page.waitForSelector('[data-actie="bank-stort"]:not([aria-disabled])');
+    await page.click('[data-actie="bank-stort"]');
     await page.fill('dialog input', '1000');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => [...document.querySelectorAll('.melding')].some(m => m.textContent.includes('Meer past er niet op deze rekening.')));
@@ -191,29 +220,22 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
   const { id, staat } = await speler({ bank: 2000000, zwart: 500000 });
   const { context, page, eigen } = await open(staat, { breed: 1440, thema: 'dag' });
   try {
-    // hertest punt 3: de looptijd waarop je tikt staat gekozen; de knop Vastzetten zonder looptijd kiest niets voor je
-    await page.waitForSelector('.looptijd[data-arg="3"]');
-    await page.click('.looptijd[data-arg="3"]');
-    await page.waitForSelector('dialog [data-dagen="3"][aria-checked="true"]');
-    assert.equal(await page.$$eval('dialog [data-dagen][aria-checked="true"]', x => x.length), 1);
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('dialog .looptijden--blad', { state: 'detached' });
-    await page.click('[data-actie="bank-dep"]:not([data-arg])');
+    // hertest punt 3: de knop Vastzetten kiest geen looptijd voor je
+    await page.waitForSelector('[data-actie="bank-dep"]');
+    await page.click('[data-actie="bank-dep"]');
     await page.waitForSelector('dialog .looptijden--blad');
     assert.equal(await page.$$eval('dialog [data-dagen][aria-checked="true"]', x => x.length), 0);
     await page.fill('dialog input', '1000');
     assert.match(await tekst(page, '.bedragblad__fout'), /Kies eerst hoe lang/);
     assert.equal(await page.getAttribute('.bedragblad__knop', 'aria-disabled'), 'true');
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('dialog .looptijden--blad', { state: 'detached' });
-    // deposito van 7 dagen, gekozen met de pijltjes in het blad
-    await page.waitForSelector('.looptijd[data-arg="1"]');
-    await page.click('.looptijd[data-arg="1"]');
+    // deposito van 7 dagen: 1 dag aantikken, dan twee keer pijl naar rechts
+    await page.click('dialog [data-dagen="1"]');
     await page.waitForSelector('dialog [data-dagen="1"][aria-checked="true"]');
     await page.focus('dialog [data-dagen="1"]');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.getAttribute('dialog [data-dagen="7"]', 'aria-checked'), 'true');
+    assert.equal(await page.$$eval('dialog [data-dagen][aria-checked="true"]', x => x.length), 1);
     await page.fill('dialog input', '500');
     assert.match(await tekst(page, '.bedragblad__fout'), /Minimaal € 1\.000/);
     await page.fill('dialog input', '1000');
@@ -234,9 +256,11 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
     await page.waitForSelector('[data-actie="bank-kluis-in"]');
     await page.click('[data-actie="bank-kluis-in"]');
     await page.click('[data-snel="1"]');
-    assert.equal(await tekst(page, '.bedragblad__knop'), 'Leg € 5.100 weg');
+    // al je contante geld (5.000 plus het startgeld)
+    const zwart0 = await page.evaluate(() => T.tegoed.zwart);
+    assert.equal(await tekst(page, '.bedragblad__knop'), 'Leg ' + OW_euro(zwart0) + ' weg');
     await page.click('.bedragblad__knop');
-    await page.waitForFunction(() => T.tegoed.kluis === 510000 && T.tegoed.zwart === 0);
+    await page.waitForFunction(z => T.tegoed.kluis === z && T.tegoed.zwart === 0, zwart0);
 
     // Ome Sjors: altijd een tweede stap met wat er gebeurt als je niet betaalt
     await page.click('[data-actie="bank-leen"][data-arg="woeker"]');
@@ -272,8 +296,10 @@ test('op slot onder de rang: de reden staat erbij, op Bank en op Beurs', async (
     await page.waitForSelector('[data-vak="gb-spaar"] .slotregel');
     assert.match(await tekst(page, '[data-vak="gb-spaar"] .slotregel'), /^Vanaf Loopjongen Je hebt nog [\d.]+ XP nodig\.$/);
     assert.match(await tekst(page, '[data-vak="gb-leen"] .leen--woeker .slotregel'), /Vanaf Dief/);
-    assert.equal(await page.getAttribute('[data-actie="bank-stort"].knop--hoofd', 'aria-disabled'), 'true');
-    await page.click('a[href="/game/geld/beurs"].tab');
+    assert.equal(await page.getAttribute('[data-actie="bank-stort"].bank-knop--hoofd', 'aria-disabled'), 'true');
+    assert.equal(await page.$('.bank-knop[data-actie="bank-dep"]'), null, 'Vastzetten pas vanaf zijn rang');
+    assert.equal(await page.$('.bank-knop[href="/game/geld/beurs"]'), null, 'Beleggen pas vanaf zijn rang');
+    await page.evaluate(() => OW.ga('/game/geld/beurs'));
     await page.waitForSelector('.fonds-rij');
     await page.click('.fonds-rij[data-arg="OBL"]');
     await page.waitForSelector('dialog .beurs-detail [data-actie="beurs-koop"]');
@@ -397,38 +423,49 @@ test('de grafiek: een nieuwe koers zet alleen het pad opnieuw, het eindpunt schu
   } finally { await context.close(); }
 });
 
-test('hertest punt 8: Start telt de spaarrekening mee bij Alles bij elkaar; de bank noemt bovenin en in het blok hetzelfde bedrag', async () => {
-  const { staat } = await speler({ bank: 100000, zwart: 150000 });   // xp 48000: sparen kan
-  const { context, page, eigen } = await open(staat);
+test('hertest punt 8: HUD, Start en Bank tellen je geld met dezelfde functie', async () => {
+  const { staat } = await speler({ bank: 100000, zwart: 150000 });   // xp 48000: sparen kan, en Start toont het vermogen
+  const { context, page, eigen } = await open(staat, { breed: 1440 });
   try {
-    await page.waitForSelector('[data-vak="gb-chips"] .chip');
+    await page.waitForSelector('.bank-top__som .getal');
     await page.evaluate(() => OW.api.post('/api/bank/stort', { bedrag: 28200 }));
     await page.reload({ waitUntil: 'networkidle' });
-    // betaal € 718 en spaar € 282: het blok zegt € 1.000, en de chip bovenin nu ook (eerder alleen de betaalrekening, € 718)
-    await page.waitForFunction(() => /718/.test(document.querySelector('.saldo__legenda').textContent));
-    assert.match(await tekst(page, '.saldo__som'), /€ 1\.000/);
-    const chip = await tekst(page, '[data-vak="gb-chips"] .chip');
-    assert.match(chip, /€ 1\.000/, chip);
-    // Start: 1.600 contant (met het startgeld) + 0 kluis + 718 betaal + 282 spaar (de stort komt van de betaalrekening)
+    // betaal € 718 en spaar € 282: bovenaan de bank € 1.000, en de HUD ("op de bank") ook
+    await page.waitForFunction(() => /718/.test(document.querySelector('.bank-top__delen').textContent));
+    const tl = await page.evaluate(() => OW.geld.telling(T));
+    assert.equal(tl.wit, 100000);
+    assert.match(await tekst(page, '.bank-top__som'), /^€ 1\.000$/);
+    await page.waitForFunction(() => /€\s1\.000/.test(document.querySelector('.hud__bank [data-s="bank"]').textContent));
+    // Start: alles bij elkaar = contant + kluis + wit, uit dezelfde telling
+    const totaal = OW_euro(tl.totaal);
     await page.evaluate(() => OW.ga('/game'));
-    await page.waitForFunction(() => document.querySelector('[data-vak="start-totaal"]') && /2\.600/.test(document.querySelector('[data-vak="start-totaal"]').textContent));
-    assert.match(await tekst(page, '[data-vak="start-gespaard-vak"]'), /Gespaard en belegd ?€ 282/);
-    // ook na herladen (de opstart van de server; zonder personage gaat /game naar Wie ben jij, dus herladen op de bank)
-    await page.goto(page.url().replace(/\/game.*$/, '/game/geld/bank'), { waitUntil: 'networkidle' });
+    await page.waitForFunction(t => { const e = document.querySelector('[data-vak="start-vermogen"]'); return e && e.textContent.replace(/\s/g, ' ').includes(t); }, totaal);
+    // ook na herladen (de opstart van de server zet T.wit)
+    await page.goto(page.url().replace(/\/game.*$/, '/game/geld/bezit'), { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.OW && OW.gestart === true);
+    assert.equal((await page.evaluate(() => OW.geld.telling(T))).totaal, tl.totaal);
     await page.evaluate(() => OW.ga('/game'));
-    await page.waitForFunction(() => document.querySelector('[data-vak="start-totaal"]') && /2\.600/.test(document.querySelector('[data-vak="start-totaal"]').textContent));
+    await page.waitForFunction(t => { const e = document.querySelector('[data-vak="start-vermogen"]'); return e && e.textContent.replace(/\s/g, ' ').includes(t); }, totaal);
     assert.deepEqual(await eigen(), []);
   } finally { await context.close(); }
+});
+
+test('de telling zelf: contant, kluis, betaal, spaar, vast en belegd', () => {
+  const g = require('../../public/klik/src/kern/geld.js');
+  assert.deepEqual(g.telling({ tegoed: { zwart: 150000, kluis: 5000, bank: 71800 }, wit: { spaar: 28200, deposito: 100000, beleggen: 1234 } }),
+    { contant: 150000, kluis: 5000, betaal: 71800, spaar: 28200, deposito: 100000, belegd: 1234, zwart: 155000, wit: 201234, totaal: 356234 });
+  assert.equal(g.telling({ tegoed: { zwart: 100, bank: 200 }, wit: null }).totaal, 300, 'zonder T.wit (een oude server) telt wat er is');
+  assert.equal(g.telling(null).totaal, 0);
 });
 
 test('hertest punt 11: een dubbele tik op de knop onderin een blad opent niet de tab eronder', async () => {
   const { staat } = await speler({ bank: 700000 });
   const { context, page, eigen } = await open(staat);
   try {
-    await page.waitForSelector('.looptijd[data-arg="3"]');
-    await page.click('.looptijd[data-arg="3"]');
+    await page.waitForSelector('[data-actie="bank-dep"]');
+    await page.click('[data-actie="bank-dep"]');
     await page.waitForSelector('dialog .bedragblad input');
+    await page.click('dialog [data-dagen="3"]');
     await page.fill('dialog .bedragblad input', '5000');
     const b = await page.locator('.bedragblad__knop').boundingBox();
     const tab = await page.evaluate(() => { const r = document.querySelector('.tabbalk').getBoundingClientRect(); return [r.top, r.bottom]; });

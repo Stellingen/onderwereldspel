@@ -1,6 +1,22 @@
 # Balans van het klikspel (M2-25, 12 dec)
 
-> **Derde ronde (stand nu): 1 regel rood van de poort.** Klussen × 0,92 per soort; bonussen van de speler (vakmanschap
+> **Eenvoudronde (19 dec, pakket E2): de poort is groen.** Snel lukt rond de helft, goed spelen 95%, niets doen 0; energie
+> per klus 3 tot 8 (was 5 tot 24), wachttijd 15 s, startgeld € 250. Buit per soort 0,80 tot 0,86 × W, XP-factor 0,66 + 0,2 × s,
+> cel × 0,55, hitte en pakkans per klus naar verhouding van de energie. Getallen en de tabel oud, vorige, nu:
+> `docs/revamp/bouw/overleg/eenvoud.md` (E2) en FEITEN §5.1.
+>
+> | gewone speler | Gratis | VIP | High roller |
+> |---|---|---|---|
+> | Peetvader (82 tot 88) | dag 84,3 | 69,3 (1,22×) | 59,3 (1,42×) |
+> | klussen × W per energiepunt (≤ 1,10) | 1,026 | 1,025 | 1,021 |
+> | vermogen dag 84 (band × 1,30, ±25%) | € 55 mln (1,12×) | € 80 mln (1,08×) | € 101 mln (1,02×) |
+>
+> Kernspeler Peetvader gratis dag 93,1 (band 80 tot 95; was 90,9). Eerste uur: rang 1 na 6,5 min, rang 2 na 19,2 min. De tijd
+> tot elke rang wijkt voor de kern-, af-en-toe-, vaker-, perfect- en gewone speler hooguit ±20% af van de stand van 12 dec,
+> behalve rang 3 (beide op dag 1, nu vaak een sessie eerder). De bots "niets" en "overslaan" zijn bewust veel trager.
+
+
+> **Derde ronde (12 dec): 1 regel rood van de poort.** Klussen × 0,92 per soort; bonussen van de speler (vakmanschap
 > 1% per ster, kleding, familie, achtergrond) samen tot +10%; stapbonus 0; geldband 01 × 1,30 met ±25%.
 >
 > | gewone speler | Gratis | VIP | High roller |

@@ -59,13 +59,13 @@ const meet = (page, plus) => page.evaluate(plus => new Promise(klaar => {
   OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { zwart: T.tegoed.zwart + plus }) });
   const kijk = () => {
     standen.add(el.textContent);
-    if (el.classList.contains('is-erbij')) kleur.add('erbij');
-    if (el.classList.contains('is-eraf')) kleur.add('eraf');
+    if (el.classList.contains('telt-erbij')) kleur.add('erbij');
+    if (el.classList.contains('telt-eraf')) kleur.add('eraf');
     // de duur van de telling zelf: van het eerste beeld waarin hij loopt tot het beeld waarin hij klaar is
     if (!begin && el.classList.contains('is-telt')) begin = performance.now();
     if (!eind && !el.classList.contains('is-telt') && (begin || performance.now() - t0 > 100)) eind = begin ? performance.now() - begin : -1;
     if (performance.now() - t0 < 1500) requestAnimationFrame(kijk);
-    else klaar({ standen: standen.size, kleur: [...kleur], eind, na: el.textContent, licht: el.classList.contains('is-erbij') || el.classList.contains('is-eraf'),
+    else klaar({ standen: standen.size, kleur: [...kleur], eind, na: el.textContent, licht: el.classList.contains('telt-erbij') || el.classList.contains('telt-eraf'),
       verborgen: el.getAttribute('aria-hidden'), kleurNu: getComputedStyle(el).color });
   };
   requestAnimationFrame(kijk);
