@@ -219,7 +219,7 @@ test('klusblad achter de i: kans met en zonder spel, buit en kosten; Snel vanuit
     const blad = await tekst(page, 'dialog.blad--klus');
     assert.match(blad, /Winkeldiefstal bij de drogist/);
     assert.match(blad, /\d+ tot \d+% met het spel/);
-    assert.match(blad, /Snel: geen spel, \d+% kans en minder buit\./);
+    assert.match(blad, /Snel zonder spel: \d+% kans en minder buit\./);
     assert.match(blad, /daarna \d+ (min|s)/);
     await page.click('dialog.blad--klus [data-actie="kk-snel"]');
     await page.waitForSelector('dialog.blad--klus', { state: 'detached' });

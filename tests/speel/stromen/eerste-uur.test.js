@@ -90,12 +90,21 @@ test.after(async () => {
 const kaartSel = id => `[data-vak="kk-${id}"]`;
 const bannerVan = id => page.evaluate(s => { const b = document.querySelector(s + ' .kk__uitslag'); return b ? b.getAttribute('data-k') : null; }, kaartSel(id));
 async function doeKlus(id, keuze = 'snel') {
+  // gepakt met een keuze (wegrennen of meegaan): deze speler gaat rustig mee
+  const kiesNu = page.locator('[data-actie="kk-keuze"]:visible').first();
+  if (!(await page.locator('dialog.blad--keuze[open]').count()) && await kiesNu.count()) await kiesNu.click();
+  if (await page.locator('dialog.blad--keuze[open]').count()) {
+    await page.locator('dialog.blad--keuze [data-actie="klus-vlucht-mee"]').click();
+    await page.waitForFunction(() => !document.querySelector('dialog.blad--keuze[open]'), null, { timeout: 15000 });
+    return { reden: 'vast: meegegaan met de politie' };
+  }
   await sluitBlad();
   if (!/\/game\/straat\/klussen/.test(page.url())) await ga('/game/straat/klussen');
   const kaart = page.locator(kaartSel(id)).first();
   if (!(await kaart.count())) return { reden: 'niet op de pagina' };   // nog op slot (rang) of te oud
   const wacht = kaart.locator('.kk__wacht');
   if (await wacht.count()) return { reden: (await wacht.innerText()).replace(/\s+/g, ' ').trim() };
+  if (!(await kaart.locator('.kk__snel').count())) return { reden: (await kaart.locator('.kk__knoppen').innerText()).replace(/\s+/g, ' ').trim() };
   // zoals een mens: niet sneller dan één klus per 2 s (de kaart wacht dat anders zelf af)
   const rust = 2100 - (Date.now() - laatsteStart);
   if (rust > 0) await slaap(rust);
@@ -167,10 +176,10 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   assert.equal(await page.locator('[data-wijzer]').count(), 0, 'geen ballon over de groet van Start');
 
   // ---- 3. eerste klus: de hoofdknop van Start start meteen het spel (punt 4: binnen 30 s gespeeld, beloont, geld telt op, geluid)
-  const hoofd = page.locator('[data-actie="start-klus"]').first();
-  assert.ok(await hoofd.count(), 'Start heeft een hoofdknop met een klus');
+  // Klus nu op Start is de kluskaart (eenvoudronde E1): Speel start het spel meteen, zonder blad ertussen
+  const hoofd = page.locator('.kk__speel').first();
+  assert.ok(await hoofd.count(), 'Start heeft een kaart met Speel');
   const eersteKlus = await hoofd.getAttribute('data-arg');
-  assert.ok(await hoofd.getAttribute('data-meteen') !== null, 'de eerste klus begint meteen met het spel');
   const geluid0 = await page.evaluate(() => (OW.geluid && OW.geluid.stats ? OW.geluid.stats.gespeeld : 0));
   const zwart0 = (await stand()).zwart;
   await hoofd.click();
@@ -242,20 +251,14 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   await slaap(450);
   const inBeeld = await page.locator('.melding:not(.is-weg)').count();
   assert.ok(inBeeld >= 1 && inBeeld <= 2, `hooguit twee meldingen in beeld (${inBeeld})`);
+  // meldingen staan in de HUD (schil, eenvoudronde E3), nooit over de kaarten
   const mb = await page.locator('.melding:not(.is-weg)').first().boundingBox();
-  // de pagina zo schuiven dat de naam van een kaart precies onder de bovenste melding ligt
-  await page.evaluate(([my]) => {
-    const n = [...document.querySelectorAll('.kk__naam')].filter(r => r.offsetParent);
-    const r = n[Math.min(1, n.length - 1)];
-    if (r) { const b = r.getBoundingClientRect(); window.scrollBy(0, b.top + b.height / 2 - my); }
-  }, [mb.y + mb.height / 2]);
-  await slaap(300);
+  const kaartTop = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.kk')].map(k => k.getBoundingClientRect().top)));
   await beeld('11-meldingen-over-lijst');
-  const tik = { x: mb.x + 70, y: mb.y + mb.height / 2 };
-  const onder = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); const k = e && e.closest('.kk'); return k ? k.getAttribute('data-k') : (e ? e.className : ''); }, [tik.x, tik.y]);
-  meld(`onder de melding ligt: ${onder}`);
-  assert.ok(/^[a-z]+$/.test(onder), `een tik op de melding komt bij de kaart eronder (${onder})`);
-  await page.touchscreen.tap(tik.x, tik.y);
+  meld(`melding van ${Math.round(mb.y)} tot ${Math.round(mb.y + mb.height)} px, eerste kaart vanaf ${Math.round(kaartTop)} px`);
+  assert.ok(mb.y + mb.height <= kaartTop + 1, 'de melding ligt niet over de kaarten');
+  const kn = await page.locator('.kk__naam').first().boundingBox();
+  await page.touchscreen.tap(kn.x + 10, kn.y + kn.height / 2);
   await slaap(300);
   assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'na een tik op de kaarten zijn de meldingen weg');
   await page.evaluate(() => OW.meld({ soort: 'winst', titel: 'Gaat vanzelf weg' }));

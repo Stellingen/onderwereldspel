@@ -61,7 +61,7 @@
     blokken: {
       kop: 'Meer op straat',
       werk: { naam: 'Werk', zin: 'Baantjes en dealen' },
-      autos: { naam: 'Auto’s', zin: 'Stelen, stallen en verkopen' },
+      autos: { naam: 'Auto’s', zin: 'Stelen en verkopen' },
       huurmoord: { naam: 'Huurmoord', zin: 'Contracten voor de zware jongens' }
     },
     // per soort: naam, kop boven de groep (wat er gebeurt als het misgaat) en één zin over het werk
@@ -131,7 +131,7 @@
       inleg: b => `plus ${b} inleg`,
       steek: b => `plus ${b} steekpenning`,
       spel: spel => `Speel ${spel}: hoe beter je speelt, hoe hoger je kans en je buit.`,
-      snel: k => `Snel: geen spel, ${k}% kans en minder buit.`,
+      snel: k => `Snel zonder spel: ${k}% kans en minder buit.`,
       risico: 'Gelukt kost je een beetje hitte, mislukt drie keer zoveel. Met vier sterren word je na een mislukte klus altijd opgepakt.',
       risicoZonderCel: 'Gelukt kost je een beetje hitte, mislukt drie keer zoveel. Hitte zakt vanzelf weer.',
       hitteNu: n => `Je hitte kost je nu ${n}% kans.`,

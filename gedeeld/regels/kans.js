@@ -67,7 +67,7 @@
     PAK_BASIS: 1.3, PAK_S: 0.6, OVERSLAAN_PAK_S: 0.3,
     HITTE_BASIS: 1.5, HITTE_PERFECT_S: 0.9, HITTE_PERFECT: 0.5, OVERSLAAN_HITTE: 1.2, HITTE_MISLUKT: 3,
     KLEDING_HEAT_MAX: 0.15,
-    XP_BASIS: 0.9, XP_S: 0.2, XP_MISLUKT: 0.25, OVERSLAAN_XP: 0.9, UITGERUST: 1.5, KLEDING_XP_MAX: 0.10,
+    XP_BASIS: TUNE('OW_XPB', 0, 0.9), XP_S: 0.2, XP_MISLUKT: 0.25, OVERSLAAN_XP: TUNE('OW_XPB', 0, 0.9), UITGERUST: 1.5, KLEDING_XP_MAX: 0.10,
     // zachte start: de eerste BEGIN_ZACHT_TOT klussen geen cel en geen boete, buit uit BEGIN_BUIT_W × W(rang van de klus)
     BEGIN_ZACHT_TOT: 5, BEGIN_BUIT_W: [10, 15],
     // De oude lineaire kans (kansVoor + 30 × (s − 0,5), overslaan − 6). Hier niet meer gebruikt; carjacken

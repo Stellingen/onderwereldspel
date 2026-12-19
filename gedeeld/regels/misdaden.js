@@ -36,7 +36,7 @@
    * De zes soorten (01 §6.1).
    * en     factor op de energie          buit  buit per energie in W
    * wacht  factor op de wachttijd        cel   factor op de celstraf (0 = geen cel)
-   * pak    kans om opgepakt te worden bij een mislukte klus met s = 0,5 (0 = niet)
+   * pak    kans om opgepakt te worden bij een mislukte klus met s = 0,5 (0 = niet), bij de energie van 01 §6.3
    * inleg  deel van de gemiddelde buit dat vooraf betaald wordt en bij mislukken kwijt is (smokkel)
    * steek  steekpenning vooraf, bij mislukken kwijt (invloed)
    * boete  boete bij mislukken als deel van de gemiddelde buit (fraude: aangifte)
@@ -57,7 +57,7 @@
     CEL_DEEL: TUNE('OW_CEL', 0, 1), BUIT_DEEL: TUNE('OW_BUIT', 0, 1),
     S_IJK: 0.6,                    // de buit is geijkt op eigen rang en s = 0,6 (de kans en buitfactor daarbij uit kans.js)
     LO: 2 / 3, HI: 4 / 3,
-    XP_MIN: 5,
+    XP_EN_MIN: TUNE('OW_XP', 0, 5),  // een klus geeft minstens de XP van zoveel energie (de laagste rangen)
     WACHT: 15,                     // seconden op wacht na de klus, alleen die klus (× de lidfactor van lid.js)
     CEL_BASIS: 2, CEL_PER_RANG: 1.6, CEL_MAX: 60,
     REF_EN_BASIS: 5, REF_EN_PER_RANG: 0.8,   // de energie per klus uit 01 §6.3: maat voor hitte, cel, schade en FIOD per klus
@@ -158,17 +158,17 @@
 
   /*
    * Deel van een klus uit 01 §6.3: de energie van nu gedeeld door de energie die daar bij deze rang en soort hoort
-   * (5 + 0,8 × rang, × de factor van de soort). Wat per klus gebeurt (hitte, celstraf, schade, FIOD) schaalt hiermee, zodat
-   * het per energiepunt (en dus per uur) blijft zoals 01 het ijkte, ook nu er meer klussen per uur kunnen.
+   * (5 + 0,8 × rang, × de factor van de soort). Wat per klus gebeurt (hitte, de kans om opgepakt te worden, schade, FIOD)
+   * schaalt hiermee, zodat het per energiepunt (en dus per uur) blijft zoals 01 het ijkte, ook nu er meer klussen per uur
+   * kunnen. De celstraf zelf blijft die van 01: je wordt minder vaak opgepakt, niet korter.
    */
   function deel(r, soort, en) { return en / ((F.REF_EN_BASIS + F.REF_EN_PER_RANG * r) * SOORTEN[soort].en); }
 
-  // Celstraf in minuten (Gratis, zonder hitte en recidive): 01 §6.3 per energiepunt. Hooguit CEL_MAX, minstens 1 minuut.
+  // Celstraf in minuten (Gratis, zonder hitte en recidive), 01 §6.3. Hooguit CEL_MAX, minstens 1 minuut.
   function celstraf(r, soort) {
     var f = SOORTEN[soort].cel;
     if (!f) return 0;
-    var en = energie(r, soort);
-    return Math.max(1, Math.min(F.CEL_MAX, Math.round((F.CEL_BASIS + F.CEL_PER_RANG * r) * f * deel(r, soort, en) * F.CEL_DEEL)));
+    return Math.max(1, Math.min(F.CEL_MAX, Math.round((F.CEL_BASIS + F.CEL_PER_RANG * r) * f * F.CEL_DEEL)));
   }
 
   // Op twee decimalen (hitte is een kommagetal).
@@ -193,7 +193,7 @@
       lo: rondTabel(F.LO * gem),
       hi: rondTabel(F.HI * gem),
       gem: Math.round(gem),
-      xp: Math.max(F.XP_MIN, Math.round(en * neem('eenheden').X(r))),
+      xp: Math.round(Math.max(en, F.XP_EN_MIN) * neem('eenheden').X(r)),
       wacht: wachttijd(),
       hitte: [h, twee(h * F.HITTE_MISLUKT)],
       cel: celstraf(r, soort),
@@ -204,7 +204,7 @@
       aangifte: soort === 'fraude',
       gezondheid: S.gezondheid ? Math.max(1, Math.round(S.gezondheid * d)) : 0,
       fiod: S.fiod ? Math.max(1, Math.round(S.fiod * d)) : 0,
-      pak: S.pak
+      pak: twee(S.pak * d)
     };
     return Object.freeze(k);
   }
