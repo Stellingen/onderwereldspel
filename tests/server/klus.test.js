@@ -212,9 +212,9 @@ test('hetzelfde einde drie keer: één uitslag en één boeking; een nieuwe sleu
   assert.ok(u.buit > 0);
   assert.equal(u.kans, K.kans({ klus: 'bedelen', rang: 0, klusNr: 1, s: u.s }));
   assert.ok(u.kans >= 90, 'goed gespeeld: boven 90%');
-  // de eerste buit: uit het beginnersbereik (€ 100 tot € 150 bij rang 0), rond de helft van het startgeld
-  const fb = K.buitFactor({ klus: 'bedelen', rang: 0, stap: 1, s: u.s });
-  assert.equal(u.buit, E.centen(Math.floor(10000 + 0.5 * 5001) * fb));
+  // de eerste buit: uit het beginnersbereik (€ 100 tot € 150 bij rang 0), goed gespeeld in het bovenste deel, rond de helft van het startgeld
+  assert.equal(u.buit, K.buit({ klus: 'bedelen', rang: 0, stap: 1, s: u.s, klusNr: 1 }, 0.5));
+  assert.ok(u.buit > K.buit({ klus: 'bedelen', rang: 0, stap: 1, overslaan: true, klusNr: 1 }, 0.999999), 'goed gespeeld: meer dan het hoogste van Snel');
   assert.ok(u.buit >= E.STARTGELD_CENT * 0.4 && u.buit <= E.STARTGELD_CENT * 0.7, `eerste buit ${u.buit}`);
   assert.equal(u.wachtTot, klok + 15 * S);
   assert.equal(uit[0].json.wacht_tot, klok + 15 * S);

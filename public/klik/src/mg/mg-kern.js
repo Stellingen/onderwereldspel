@@ -46,7 +46,8 @@
     start: 'Start',
     overslaan: 'Overslaan',
     pauze: 'Pauze',
-    pauzeTik: 'De knop Pauze',
+    pauzeTik: 'Pauze',
+    pauzeWaar: 'de knop bovenin',
     verder: 'Verder',
     stoppen: 'Stoppen',
     gepauzeerd: 'Gepauzeerd',
@@ -96,7 +97,7 @@
     const uit = [];
     for (const [toets, wat] of toetsen || []) {
       const t = String(toets), wt = String(wat);
-      if (/^escape of p$/i.test(t)) { uit.push([TEKST.pauzeTik, wt]); continue; }
+      if (/^escape of p$/i.test(t)) { uit.push([TEKST.pauzeTik, TEKST.pauzeWaar]); continue; }
       if (/^tik\b/i.test(t)) { uit.push([t, wt]); continue; }
       const m = /(?:^|[\s,])of\s+(tik\b.*)$/i.exec(t);
       if (m) { uit.push([hoofd(m[1]), wt]); continue; }

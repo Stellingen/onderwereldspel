@@ -79,7 +79,7 @@
         nietsBelegd: 'Nog niets belegd',
         bezit: n => (n ? `${n} ${meer(n, 'zaak', 'zaken')}` : 'Nog geen zaken'),
         zwart: bedrag => `${bedrag} zwart`,
-        stuks: n => (n ? `${n} ${meer(n, 'stuk', 'stuks')} aan` : 'Nog niets aan'),
+        stuks: n => (n ? `${n} ${meer(n, 'stuk', 'stuks')} aan` : 'Alleen je eigen kleren'),
         uiterlijk: (haar, baard) => `${haar} en ${baard.toLowerCase()}`,
         gezond: n => `${n}% gezond`,
         trainenKlaar: 'Training klaar',

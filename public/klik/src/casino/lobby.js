@@ -211,17 +211,19 @@
     for (const id of sp.favorieten || []) erbij(id);
     for (const id of C.recent()) erbij(id);
     for (const id of IDS) if (lijst.length < 4 && speelbaar(id)) erbij(id);
-    return { lijst: lijst.slice(0, 6), loopt, open };
+    // nog niets gespeeld, geen favoriet en niets open: dan zijn het niet "jouw" spellen maar de populaire
+    const eigen = loopt.size > 0 || (sp.favorieten || []).length > 0 || C.recent().length > 0;
+    return { lijst: lijst.slice(0, 6), loopt, open, kop: eigen ? 'Jouw spellen' : 'Populair' };
   }
 
   function strookHtml() {
-    const { lijst, loopt, open } = jouwSpellen();
+    const { lijst, loopt, open, kop } = jouwSpellen();
     const fav = new Set((C.speler && C.speler.favorieten) || []);
     const breedte = lijst.length <= 2;
     const VAST = { roulette: 'Europees wiel, la partage', blackjack: 'Zes spellen, 3 tegen 2', suikerbaron: '8 gelijke overal', visdief: '20 lijnen, vissen vangen',
       draak: 'Munten en een reuzensymbool', hoogvlieger: 'Stap uit voor de knal', mijnenveld: 'Jij kiest het aantal bommen', kraslot: 'Drie gelijke bedragen',
       holdem: 'Poker tegen de bank', videopoker: 'Jacks or Better', baccarat: 'Speler, Bank of Gelijk' };
-    if (breedte) return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
+    if (breedte) return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">${kop}</h2>
       <ul class="jouw jouw--breed" role="list">${lijst.map(id => {
         const s = info(id);
         const laatst = id === 'roulette' && C.voorkeur().roulette && Array.isArray(C.voorkeur().roulette.laatste) ? C.voorkeur().roulette.laatste[0] : null;
@@ -231,7 +233,7 @@
 </span>
           <span class="jouw__speel">${open.has(id) ? 'Verder' : loopt.has(id) ? 'Bekijken' : 'Spelen'}${ico('pijl-r', 'ico ico--s')}</span></a></li>`;
       })}</ul></section>`;
-    return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">Jouw spellen</h2>
+    return h`<section class="lobby__jouw" aria-labelledby="lj-t"><h2 id="lj-t" class="lobby__kop">${kop}</h2>
       <ul class="jouw" role="list">${lijst.map(id => {
         const s = info(id);
         return h`<li><a class="jouw__spel" href="/game/casino/${id}" data-nav data-spel="${id}">
@@ -267,13 +269,21 @@
     return g ? (+g.wit || 0) + (+g.zwart || 0) : 0;
   }
 
+  // waar het speelsaldo uit bestaat, zodat HUD (contant), Bank en Casino niet drie raadsels zijn (speeltest eenvoud punt 18)
+  function saldoUitHtml() {
+    const t = w.T && w.T.tegoed;
+    if (!(t && (t.bank != null || t.zwart != null))) return '';
+    const tl = OW.geld.telling(w.T);
+    return h`<span class="lobby__saldo-uit">Contant ${geld(tl.contant)} en betaalrekening ${geld(tl.betaal)}</span>`;
+  }
+
   function lobbyHtml() {
     const zichtbaar = IDS.filter(id => keus === 'alles' || info(id).groep === keus);
     return h`<div class="lobby">
       <header class="plekkop lobby__plek"><h1 tabindex="-1">Casino</h1>
         <button type="button" class="knop lobby__over" data-lobby-over aria-haspopup="dialog">${ico('info', 'ico ico--s')}<span>Over het casino</span></button>
         <p class="spelgeld">${REGEL}</p></header>
-      <p class="lobby__saldo"><span class="lobby__saldo-naam">Speelsaldo</span><b class="lobby__saldo-getal getal">${geld(speelsaldo())}</b></p>
+      <p class="lobby__saldo"><span class="lobby__saldo-naam">Speelsaldo</span><b class="lobby__saldo-getal getal">${geld(speelsaldo())}</b>${saldoUitHtml()}</p>
       ${strookHtml()}
       <div class="lobby__tabs" role="tablist" aria-label="Soort spel">${TABS.map(([id, naam]) => h`<button type="button" role="tab" class="lobby__tab" id="lt-${id}"
         aria-selected="${id === keus ? 'true' : 'false'}" tabindex="${id === keus ? '0' : '-1'}" aria-controls="lobby-raster" data-groepkeus="${id}">${naam}</button>`)}</div>

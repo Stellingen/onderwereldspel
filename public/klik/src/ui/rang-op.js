@@ -46,7 +46,7 @@
     if (sv && Array.isArray(sv.buitSpel) && sv.buitSpel[1] > 0) return sv.buitSpel[1];
     try {
       const K = OW.regels.kans;
-      return K.buitBereik({ klus: k, klusNr: (L && L.klusNr) || undefined })[1] * K.buitFactor({ klus: k, rang, stap: 1, s: 1 });
+      return K.buit({ klus: k, rang, stap: 1, s: 1, klusNr: (L && L.klusNr) || undefined }, 1 - 1e-9);
     } catch (e) { return k.hi || 0; }
   }
   function wat(van, naar) {
@@ -140,7 +140,7 @@
             <h3 class="rang-op__lijstkop">${t.lijst}</h3>
             ${x.beloning ? h`<p class="rang-op__rij rang-op__rij--geld" style="--i:0">${ico('munt', 'ico ico--s')}<b>${t.beloning(geld(x.beloning))}</b><small>${t.beloningSub}</small></p>` : ''}
             ${klussen.length ? h`<ul class="rang-op__klussen" role="list">${klussen.map((d, i) => h`<li class="rang-op__rij" style="--i:${i + 1}">${ico('straat', 'ico ico--s')}<b>${d.naam}</b><small>${d.sub}</small></li>`)}</ul>` : ''}
-            ${open.length ? h`<ul class="rang-op__open" role="list" aria-label="${t.open}">${open.map((d, i) => h`<li style="--i:${klussen.length + i + 1}">${ico('slot-open', 'ico ico--s')}${d.naam}</li>`)}</ul>` : ''}
+            ${open.length ? h`<ul class="rang-op__open" role="list" aria-label="${t.open}">${open.map((d, i) => h`<li style="--i:${klussen.length + i + 1}">${ico('vink', 'ico ico--s')}${d.naam}</li>`)}</ul>` : ''}
             ${!lijst.length && !x.beloning ? h`<p class="rang-op__rij">${ico('ster', 'ico ico--s')}<b>${x.naar >= RG.RANGEN.length - 1 ? t.ster : t.leeg}</b></p>` : ''}
           </div>
           <p class="rang-op__tik" aria-hidden="true">${t.tik}</p>`.html);

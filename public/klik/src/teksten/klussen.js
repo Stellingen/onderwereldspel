@@ -143,6 +143,7 @@
       snel: 'Snel gedaan, zonder spel.',
       opgegeven: 'Je gaf het spel op. Het telt als slordig gespeeld.',
       weggelopen: 'Je ging weg midden in het spel. De klus is afgerond alsof je het spel opgaf: slordig gespeeld.',
+      perfect: 'Perfect gespeeld, dus meer buit dan met Snel.',
       zachtVoorbij: n => `Je eerste ${n} klussen hadden beginnersbuit en geen cel. Vanaf nu is de buit gewoon en kun je gepakt worden.`,
       familie: b => `${b} ging naar de kas van je familie.`,
       uitgerust: 'Uitgerust: 50% meer XP.',

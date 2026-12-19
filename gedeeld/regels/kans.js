@@ -10,7 +10,8 @@
  *              spel:  kansVoor + (100 − kansVoor) × (s − 0,3) / 0,55                → begrensd 5..95
  *              Bij s = 0,3 even goed als Snel, daaronder slechter, vanaf s = 0,85 de top (95%).
  *              Niets doen (s onder 0,15, weglopen, opgeven): kans 0, dus nooit buit.
- *   buit     = rnd(lo, hi) × (0,97 + 0,2×s)  Snel: × 1,0
+ *   buit     = ½(lo + hi) × (0,94 + 0,12×u) × (0,97 + 0,2×s)  Snel: × 1,0
+ *            Geluk hooguit ± 6%: Snel valt in het lage deel van het bereik, perfect gespeeld altijd boven het hoogste van Snel
  *            × (1 + min(STAP_MAX, bonusKlus)) × (1 + min(BONUS_MAX, 0,01×sterren + kleding.buit ≤ 0,12 + familie ≤ 0,05 + achtergrond))
  *            × (1 + 0,005 × peetvadersterren ≤ 0,05)            totale vermenigvuldiger hooguit ×2,0
  *            De bonussen van de speler tellen op onder één plafond BONUS_MAX = 0,10; de stapbonus van 01 §3 staat op
@@ -20,7 +21,8 @@
  *   xp       = xpKlus × (0,9 + 0,2×s); mislukt × 0,25; Snel × 0,9; Uitgerust × 1,5; kleding.xp hooguit +10%
  *
  * Zachte start: de eerste 5 klussen geen boete en geen cel, en de buit komt uit een eigen bereik (10 tot 15 × W van de
- * rang van de klus, voor rang 0 dus € 100 tot € 150), zodat de eerste buit rond de helft van het startgeld ligt.
+ * rang van de klus, voor rang 0 dus € 100 tot € 150; Snel € 118 tot € 132), zodat de eerste buit rond de helft van het
+ * startgeld ligt.
  * Daarna kan elke klus met een celstraf (ook op rang 0) je de cel in brengen, met vluchten, advocaat of meegaan.
  * Pechbuffer: +6 na 2 mislukte klussen op rij. Snel (overslaan) kan altijd (D57).
  *
@@ -60,6 +62,11 @@
     // niets doen in het spel (score onder NIETS_S) levert nooit buit op
     NIETS_S: 0.15,
     BUIT_S_BASIS: 0.97, BUIT_S: 0.2, OVERSLAAN_BUIT: 1.0,
+    // geluk in de buit (speeltest eenvoud punt 6: goed spelen moet zichtbaar meer geven): de buit ligt binnen ± BUIT_GELUK
+    // rond de verwachte buit (midden van het bereik × de factor van je spel). Snel valt zo in het lage deel van het bereik
+    // en perfect gespeeld (s ≥ S_TOP) altijd boven het hoogste van Snel; de verwachting is dezelfde als bij een worp over
+    // het hele bereik, dus de balans (scripts/sim) verandert niet
+    BUIT_GELUK: 0.06,
     STER_BUIT: 0.01, KLEDING_BUIT_MAX: 0.12, FAMILIE_BUIT_MAX: 0.05, ACHTERGROND_BUIT: [-0.04, 0.04],
     BONUS_MAX: 0.10, STAP_MAX: 0,
     BUIT_MAX: 2.0,
@@ -176,16 +183,15 @@
     return [E.centen(G.BEGIN_BUIT_W[0] * w), E.centen(G.BEGIN_BUIT_W[1] * w)];
   }
 
-  // Buit in hele centen. u in [0, 1) kiest het bedrag tussen lo en hi (beide inbegrepen).
+  // Buit in hele centen: de verwachte buit × (1 − BUIT_GELUK + 2 × BUIT_GELUK × u), nooit boven hi × de factor.
   function buit(o, u) {
     var b = buitBereik(o);
     var w = binnen(u, 0, 1, 0);
-    var basis = b[0] + Math.floor(w * (b[1] - b[0] + 1));
+    var basis = Math.floor((b[0] + b[1]) / 2 * (1 - G.BUIT_GELUK + 2 * G.BUIT_GELUK * w));
     if (basis > b[1]) basis = b[1];
     return neem('eenheden').centen(basis * buitFactor(o));
   }
 
-  // Verwachte buit als de klus lukt, in cent (exact, voor weergave en simulatie).
   function verwachteBuit(o) { var b = buitBereik(o); return (b[0] + b[1]) / 2 * buitFactor(o); }
 
   // De hoogste buit die deze klus voor deze speler kan geven (cent): de bovengrens die de server controleert.

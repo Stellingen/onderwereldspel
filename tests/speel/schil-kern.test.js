@@ -161,6 +161,41 @@ test('focus op een knop blijft staan als het vak eromheen opnieuw getekend wordt
   } finally { await context.close(); }
 });
 
+// speeltest eenvoud 7 en 8: een knop die in de html bezig was en daarna iets anders werd, hield aria-busy (morph liet het
+// staan) en kern/actie.js negeert een tik op een knop met aria-busy: Speel deed niets meer tot je herlaadde
+test('aria-busy uit de html volgt de html; alleen de actielaag houdt hem vast', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    const st = await page.evaluate(async () => {
+      const doos = document.createElement('div');
+      document.body.append(doos);
+      OW.morph(doos, '<button type="button" class="knop" aria-busy="true">Speel</button>');
+      const knop = doos.querySelector('button');
+      OW.morph(doos, '<button type="button" class="knop">Weer over 0:10</button>');
+      const naWacht = { zelfde: doos.querySelector('button') === knop, busy: knop.getAttribute('aria-busy') };
+      OW.morph(doos, '<button type="button" class="knop" aria-busy="true">Speel</button>');
+      const weerBezig = knop.getAttribute('aria-busy');
+      // de actielaag: aria-busy blijft staan zolang de handler loopt, ook als de html hem niet noemt
+      let klaar;
+      OW.actie('i3-proef', () => new Promise(r => { klaar = r; }));
+      OW.morph(doos, '<button type="button" class="knop" data-actie="i3-proef">Speel</button>');
+      knop.click();
+      OW.morph(doos, '<button type="button" class="knop" data-actie="i3-proef">Speel</button>');
+      const tijdens = knop.getAttribute('aria-busy');
+      klaar();
+      await new Promise(r => setTimeout(r, 0));
+      const na = knop.getAttribute('aria-busy');
+      doos.remove();
+      return { naWacht, weerBezig, tijdens, na };
+    });
+    assert.deepEqual(st.naWacht, { zelfde: true, busy: null }, 'de knop is niet meer bezig als de html dat niet meer zegt');
+    assert.equal(st.weerBezig, 'true');
+    assert.equal(st.tijdens, 'true', 'de actielaag houdt aria-busy vast tijdens de handler');
+    assert.equal(st.na, null);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
 test('een klik op de proefknop reageert binnen 100 ms zichtbaar, met de processor 4 × vertraagd', async () => {
   const { context, page, fouten } = await open({ cpu: 4 });
   try {

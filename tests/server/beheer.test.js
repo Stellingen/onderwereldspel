@@ -72,8 +72,12 @@ test('beheer: TOTP verplicht, aparte sessie, spelers zoeken', async t => {
   assert.equal((await get('/api/beheer/bestaat-niet')).status, 401, 'ook onbekende beheeradressen');
   assert.equal((await post('/api/beheer/inloggen', { naam: 'Speler_een', ww: 'paars konijn op de fiets', code: TOTP.code(geheim) })).status, 401, 'speler');
   await db.pool.query("UPDATE accounts SET rol = 'beheer' WHERE naam_klein = 'speler_een'");
-  assert.equal((await post('/api/beheer/inloggen', { naam: 'Speler_een', ww: 'paars konijn op de fiets', code: '000000' })).status, 401,
-    'beheerrol zonder TOTP-geheim');
+  // beheerrol zonder TOTP-geheim: geen sessie; met het juiste wachtwoord alleen de vraag om de app te koppelen (beheer-eigenaar.test.js)
+  const zonder = await post('/api/beheer/inloggen', { naam: 'Speler_een', ww: 'paars konijn op de fiets', code: '000000' });
+  assert.equal(zonder.status, 409, 'beheerrol zonder TOTP-geheim');
+  assert.equal((await zonder.json()).code, 'totp_koppelen');
+  assert.equal(zonder.headers.getSetCookie().length, 0);
+  assert.equal((await post('/api/beheer/inloggen', { naam: 'Speler_een', ww: 'verkeerd wachtwoord hier', code: '' })).status, 401);
   assert.equal((await get('/api/beheer/ik', { Cookie: spelerCookie })).status, 401, 'rol beheer met spelerssessie');
 
   // --- inloggen zonder of met een foute code

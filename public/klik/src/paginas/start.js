@@ -212,7 +212,7 @@
     // Altijd de gewone buit, niet die van de zachte start: die is voorbij als je de volgende rang haalt, en zo springt het
     // getal niet na je eerste klus (speeltest eenvoud punt 4)
     const K = R().kans;
-    const hoog = k => { try { return K.buitBereik({ klus: k })[1] * K.buitFactor({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }); } catch (e) { return k.hi; } };
+    const hoog = k => { try { return K.buit({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }, 1 - 1e-9); } catch (e) { return k.hi; } };
     const hi = nieuw.reduce((m, k) => Math.max(m, hoog(k)), 0);
     const open = nieuwNu(r.volgende.nieuw);
     return t.geeft(nieuw.length, hi ? geld(hi, 'gewoon') : '', open);

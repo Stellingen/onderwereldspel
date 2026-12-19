@@ -247,14 +247,14 @@
   const platteTekst = x => String(x).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;|&#160;/g, ' ');
   const punten = n => String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-  // de buit die je echt kunt krijgen: snel doen × 0,80; met het spel van s = 0 tot s = 1 (plus de bonus van je stap)
+  // de buit die je echt kunt krijgen (K.buit): Snel in het onderste deel van het bereik, met het spel van s = 0 tot s = 1
   function buitGrenzen(k, i, keuze) {
     const sv = srvVan(k), b = sv && (keuze === 'spel' ? sv.buitSpel : sv.buitSnel);
     if (Array.isArray(b) && b.length === 2) return b;
-    const K = R().kans, o = { klus: k, rang: i.rang, stap: i.stap };
-    const lo = keuze === 'spel' ? K.buitFactor(Object.assign({ s: 0 }, o)) : K.buitFactor(Object.assign({ overslaan: true }, o));
-    const hi = keuze === 'spel' ? K.buitFactor(Object.assign({ s: 1 }, o)) : lo;
-    return [k.lo * lo, k.hi * hi];
+    const K = R().kans, o = { klus: k, rang: i.rang, stap: i.stap, klusNr: i.klusNr == null ? undefined : i.klusNr };
+    if (keuze === 'spel') return [K.buit(Object.assign({ s: 0 }, o), 0), K.buit(Object.assign({ s: 1 }, o), 1 - 1e-9)];
+    const sn = Object.assign({ overslaan: true }, o);
+    return [K.buit(sn, 0), K.buit(sn, 1 - 1e-9)];
   }
   function buitBereik(k, i, keuze) { const b = buitGrenzen(k, i, keuze); return TX().blad.bereik(geld(b[0]), geld(b[1])); }
   // een vaste wachttijd in een zin: "2 min 55 s", "18 min" (niet "2:55", dat is een afteller)
@@ -541,7 +541,9 @@
     if (u.familie && u.familie.afdracht) regels.push(tu.familie(geld(u.familie.afdracht)));
     // vorm van het feest (E5): perfect als hij schoon gespeeld is, anders de soort
     const vorm = soort === 'goed' && !u.overslaan && u.s >= 0.9 ? 'perfect' : soort;
-    return { soort, vorm, tekst, regel: regels[0] || '', ticket: u.ticket, bajes: !!u.opgepakt && !u.vlucht, buit: u.gelukt ? u.buit : 0 };
+    // goed spelen geeft zichtbaar meer: de buit komt dan uit het bovenste deel van het bereik (gedeeld/regels/kans.js)
+    if (vorm === 'perfect') regels.unshift(tu.perfect);
+    return { soort, vorm, tekst, regel: regels.slice(0, vorm === 'perfect' ? 2 : 1).join(' '), ticket: u.ticket, bajes: !!u.opgepakt && !u.vlucht, buit: u.gelukt ? u.buit : 0 };
   }
 
   function verwerk(k, a) {

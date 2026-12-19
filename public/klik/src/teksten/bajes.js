@@ -57,7 +57,7 @@
     intussen: Object.freeze([
       Object.freeze({ naar: '/game/jij/trainen', ico: 'halter', titel: 'Trainen', sub: 'Een training loopt gewoon door. Opkikkers kunnen pas als je vrij bent.' }),
       Object.freeze({ naar: '/game/geld/bank', ico: 'bank', titel: 'Bank', sub: 'Geld storten en opnemen gaat gewoon door.' }),
-      Object.freeze({ naar: '/game/jij/uitrusting', ico: 'hanger', titel: 'Uitrusting', sub: 'Je kleding bekijken en wisselen.' })
+      Object.freeze({ naar: '/game/jij/uitrusting', ico: 'hanger', titel: 'Uitrusting', sub: 'Bekijken en kopen. Aantrekken als je vrij bent.' })
     ]),
     energieHalf: 'In je cel vult je energie half zo snel bij.',
 

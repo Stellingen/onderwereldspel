@@ -171,6 +171,44 @@ test('beheerpaneel in de browser: inloggen, speler, verdacht, signaal, logboek, 
   await td.getByRole('button', { name: 'Annuleren' }).click();
   await td.waitFor({ state: 'detached' });
 
+  // de drie handelingen van de eigenaar (19 december): geld, rang, lidmaatschap met einddatum, blokkeren; elk in het logboek
+  const doe = async (knop, titel, vul, klaar) => {
+    await detail.getByRole('button', { name: knop, exact: true }).click();
+    const d = page.getByRole('dialog', { name: titel });
+    await d.waitFor();
+    await vul(d);
+    await d.getByLabel('Reden').fill('proef in de browser: ' + knop.toLowerCase());
+    await d.getByRole('button', { name: knop === 'Blokkeren' ? 'Blokkeren' : knop === 'Lidmaatschap geven' ? 'Lidmaatschap geven' : knop === 'Rang zetten' ? 'Rang zetten' : 'Geld boeken' }).click();
+    await page.getByText(klaar).waitFor();
+    await d.waitFor({ state: 'detached' });
+    await page.waitForFunction(() => !document.querySelector('.detail-kolom.laadt'));
+  };
+  const zwartVoor = Number((await q('SELECT zwart FROM tegoed WHERE account_id = ?', [vos]))[0].zwart);
+  await doe('Geld aanpassen', /Geld aanpassen voor Vieze Vos/, async d => {
+    await d.getByRole('button', { name: /^€\s10\.000$/ }).click();
+    assert.equal(await d.getByLabel('Bedrag in euro').inputValue(), '10.000');
+    await d.getByLabel('Bedrag in euro').fill('1.234,50');
+  }, /\+€\s1\.234,50 contant \(zwart\); nu €/);
+  assert.equal(Number((await q('SELECT zwart FROM tegoed WHERE account_id = ?', [vos]))[0].zwart), zwartVoor + 123450);
+  await doe('Rang zetten', /Rang zetten voor Vieze Vos/, d => d.getByLabel('Nieuwe rang').selectOption('4'), /^Rang 4 · /);
+  assert.equal((await q('SELECT rang FROM tegoed WHERE account_id = ?', [vos]))[0].rang, 4);
+  const eind = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  await doe('Lidmaatschap geven', /Lidmaatschap geven aan Vieze Vos/, async d => {
+    await d.getByLabel('Soort').selectOption('hr');
+    await d.getByLabel('Of tot').fill(eind);
+  }, /^High roller tot /);
+  assert.equal((await q('SELECT tier FROM accounts WHERE id = ?', [vos]))[0].tier, 2);
+  await doe('Blokkeren', /Account blokkeren: Vieze Vos/, () => {}, /^Geblokkeerd; /);
+  assert.equal((await q('SELECT status FROM accounts WHERE id = ?', [vos]))[0].status, 'verbannen');
+  await detail.getByRole('button', { name: 'Blokkade opheffen' }).click();
+  const op = page.getByRole('dialog', { name: /Blokkade opheffen: Vieze Vos/ });
+  await op.getByLabel('Reden').fill('proef klaar');
+  await op.getByRole('button', { name: 'Blokkade opheffen' }).click();
+  await page.getByText('Blokkade opgeheven.').waitFor();
+  for (const a of ['geld', 'rang', 'lid_toekennen', 'ban', 'ban_uit']) {
+    await detail.locator('.kaart:has(h3:text("Beheer bij deze speler"))').getByText(a, { exact: true }).first().waitFor();
+  }
+
   // signalen: tabel met getallen, zoeken, sorteren, afhandelen zonder nieuwe code
   await page.getByRole('tab', { name: 'Signalen' }).click();
   const sigRijen = page.locator('.signalen tbody tr');

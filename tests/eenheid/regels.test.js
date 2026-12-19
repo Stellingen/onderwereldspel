@@ -84,8 +84,14 @@ test('alle bedragen zijn hele centen', () => {
       assert.ok(E.isCent(b), `${k.id}: buit ${b}`);
       assert.ok(b >= Math.floor(k.lo * K.G.BUIT_S_BASIS) && b <= Math.ceil(k.hi * 2), `${k.id}: buit ${b} buiten bereik`);
     }
-    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0), k.lo);
-    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0.999999999), k.hi);
+    // Snel: het lage deel van het bereik (± BUIT_GELUK rond het midden); perfect gespeeld altijd boven het hoogste van Snel
+    const mid = (k.lo + k.hi) / 2, g = K.G.BUIT_GELUK;
+    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0), Math.floor(mid * (1 - g)));
+    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0.999999999), Math.floor(mid * (1 + g - 2e-9 * g)));
+    for (const s of [0.85, 0.9, 1]) {
+      assert.ok(K.buit({ klus: k, rang: k.rang, stap: 1, s }, 0) > K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0.999999999), `${k.id}: s ${s} boven Snel`);
+    }
+    assert.ok(K.buit({ klus: k, rang: k.rang, stap: 1, s: 1 }, 0.999999999) <= k.hi * K.buitFactor({ klus: k, rang: k.rang, stap: 1, s: 1 }) + 1);
   }
   for (const t of ['vip', 'hr']) for (const v of ['maand', 'jaar', 'los']) assert.ok(E.isCent(LID.prijs[t][v]));
   for (let r = 0; r < 20; r++) for (const f of [E.W, E.U, E.I]) assert.ok(E.isCent(E.centen(f(r))));
@@ -328,12 +334,12 @@ test('zachte start: de eerste 5 klussen geen boete en geen cel en een beginnersb
       }
     }
   }
-  // de eerste buit ligt rond de helft van het startgeld (€ 100 tot € 150 bij rang 0), daarna de gewone buit
+  // de eerste buit ligt rond de helft van het startgeld (bereik € 100 tot € 150 bij rang 0; Snel € 117,50 tot € 132,49), daarna de gewone buit
   for (let nr = 1; nr <= 5; nr++) {
     const o = { klus: 'bedelen', rang: 0, overslaan: true, klusNr: nr };
     assert.deepEqual(K.buitBereik(o), [10000, 15000]);
-    assert.equal(K.buit(o, 0), 10000);
-    assert.equal(K.buit(o, 0.999999), 15000);
+    assert.equal(K.buit(o, 0), 11750);
+    assert.equal(K.buit(o, 0.999999), 13249);
     assert.ok(Math.abs(K.verwachteBuit(o) - E.STARTGELD_CENT / 2) <= 0.05 * E.STARTGELD_CENT);
   }
   const k = M.klus('bedelen');

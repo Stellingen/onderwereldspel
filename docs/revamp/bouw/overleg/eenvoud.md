@@ -304,3 +304,18 @@ Vaste getallen of oud gedrag in tekstbestanden van anderen (niet aangeraakt):
 - Open: op de computer staat Mo's opdracht op Start zowel in de HUD als in Klaar voor je. Tests die op getallen van E2 wachten:
   tests/server/beheer.test.js regel 224 (startgeld € 100), opdracht-doelwit "wraak" (energie), eerste-uur "geen cel in de
   eerste 10 klussen" (nu 5).
+
+## D1 (beheerdashboard, livegang)
+- Gedeeld bestand: `server/index.js` kreeg één regel naast lid-geven: `require('./lib/beheer-geven').start(ctx, env, log)`
+  (nieuw `server/lib/beheer-geven.js`, `OW_BEHEER="Straatnaam"`: rol eigenaar bij het opstarten, alleen voor een account dat
+  dan al bestaat). Integrator: graag zo laten.
+- `server/routes/beheer.js`: inloggen zonder app-koppeling geeft 409 `totp_koppelen` (sleutel plus verzegeld bewijs; de eerste
+  code met het bewijs zet het geheim), nieuwe routes `POST /api/beheer/speler/geld` en `/rang` (grootboek soort en herkomst
+  `beheer`, regel in beheer_log), `GET /beheer/thema.css` (01-fonts.css en 02-tokens.css van het klikspel samen). Wie de
+  tokens hernoemt: beheer.css gebruikt `--bg --bg-diep --vlak* --lijn* --tekst* --messing* --op-messing --tint-* --geld
+  --gezocht --let-op --vip* --hr* --deel-* --f-kop --f-tekst --g-* --t-* --l-* --s-* --r-* --schaduw-* --rand-licht --focus
+  --sluier --raak --stapel-*` (een hernoeming ziet de test niet; kijk dan even naar /beheer).
+- `docs/revamp/livegang-stappen.md`: paragraaf Schone start, `OW_DB_URL` naar `onderwereld5`, rij `OW_BEHEER`, stap 4.7.
+- Tests: nieuw tests/server/beheer-eigenaar.test.js (poort 3257 en 3258); tests/server/beheer.test.js (409 in plaats van 401
+  voor een beheerrol zonder geheim met het juiste wachtwoord) en tests/speel/beheer.test.js (geld, rang, lidmaatschap met
+  einddatum, blokkeren in de browser) aangepast.

@@ -135,7 +135,13 @@
   }
   // Kapper en kliniek: de levende man op het toneel (OW.manToneel), ingezoomd op het hoofd; omdraaien met de pijltjes of vegen,
   // zodat je de snit ook van opzij en van achteren ziet. De tatoeëerder laat de hele man zien met de armen over elkaar.
-  function kledingNu() { try { return OW.schil && OW.schil.kleding ? OW.schil.kleding() || null : null; } catch (e) { return null; } }
+  function kledingNu() {
+    let k = null;
+    try { k = OW.schil && OW.schil.kleding ? OW.schil.kleding() || null : null; } catch (e) { k = null; }
+    // bij de kapper gaat je pet of hoed af in het voorbeeld, anders zie je je nieuwe haar niet (speeltest eenvoud 23)
+    if (k && k.hoofd && st.zaak === 'kapper') { k = Object.assign({}, k); delete k.hoofd; }
+    return k;
+  }
   function tekenPop() {
     if (!st || !st.el.isConnected) return;
     st.gepland = false;
@@ -229,7 +235,7 @@
   function prijsRegel() {
     const t = TX(), info = st.info;
     if (!info) return '';
-    if (info.gratis) return h`<span class="chip">${ico('vink', 'ico ico--s')}${t.gratis(OW.tijd.klok(info.gratis_tot))}</span>`;
+    if (info.gratis) return h`<span class="chip">${ico('vink', 'ico ico--s')}${t.gratis(OW.tijd.klok(info.gratis_tot), new Date(info.gratis_tot).toDateString() !== new Date(OW.nu()).toDateString())}</span>`;
     const p = info.prijzen[st.zaak];
     return h`<span class="chip">${ico('geld', 'ico ico--s')}${info.perStuk[st.zaak] ? t.prijsStuk(euro(p)) : t.prijsBezoek(euro(p))}</span>`;
   }

@@ -129,7 +129,7 @@
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
         if (!r.ok) {
-          var f = { status: r.status, code: (j && j.code) || 'fout', fout: (j && j.fout) || 'Dat ging niet (' + r.status + ').' };
+          var f = { status: r.status, code: (j && j.code) || 'fout', fout: (j && j.fout) || 'Dat ging niet (' + r.status + ').', data: j };
           if (r.status === 401 && f.code === 'beheer_inloggen') { B.ik = null; toonInloggen(); }
           throw f;
         }
@@ -306,37 +306,65 @@
   function foutIn(el) { return function (e) { leeg(el); el.appendChild(h('p', { class: 'fout', tekst: (e && e.fout) || 'Laden ging niet.' })); }; }
 
   // ---------------------------------------------------------------------------------------------- inloggen
+  // Inloggen: naam, wachtwoord en code. Heeft het account nog geen app gekoppeld (beheerder geworden via OW_BEHEER), dan
+  // geeft de server de sleutel (409 totp_koppelen) en volgt hier één scherm om de app te koppelen; de eerste code logt in.
   function toonInloggen() {
     var app = leeg(document.getElementById('app'));
     document.body.className = 'uit';
+    document.body.removeAttribute('data-tab');
     var naam = h('input', { id: 'in_naam', autocomplete: 'username', required: true });
     var ww = h('input', { id: 'in_ww', type: 'password', autocomplete: 'current-password', required: true });
-    var code = h('input', { id: 'in_code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', required: true });
+    var code = h('input', { id: 'in_code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6' });
     var fout = h('p', { class: 'fout', role: 'alert' });
     var ga = knop('Inloggen', stuur, 'hoofd');
     [naam, ww, code].forEach(function (x) { opEnter(x, stuur); });
-    app.appendChild(h('main', { class: 'inlog' },
-      h('div', { class: 'inlog-kaart' },
-        h('p', { class: 'merk' }, 'Onderwereld', h('span', { tekst: 'Beheer' })),
-        h('h1', { tekst: 'Inloggen als beheerder' }),
-        h('div', { class: 'veld' }, h('label', { for: 'in_naam', tekst: 'Gebruikersnaam' }), naam),
-        h('div', { class: 'veld' }, h('label', { for: 'in_ww', tekst: 'Wachtwoord' }), ww),
-        h('div', { class: 'veld' }, h('label', { for: 'in_code', tekst: 'Code uit je app' }), code),
-        fout, ga)));
+    var kaart = h('div', { class: 'inlog-kaart' },
+      h('p', { class: 'merk' }, 'Onderwereld', h('span', { tekst: 'Beheer' })),
+      h('h1', { tekst: 'Inloggen als beheerder' }),
+      h('div', { class: 'veld' }, h('label', { for: 'in_naam', tekst: 'Gebruikersnaam' }), naam),
+      h('div', { class: 'veld' }, h('label', { for: 'in_ww', tekst: 'Wachtwoord' }), ww),
+      h('div', { class: 'veld' }, h('label', { for: 'in_code', tekst: 'Code uit je app' }), code,
+        h('small', { tekst: 'Eerste keer als beheerder? Laat de code leeg; je koppelt je app na het wachtwoord.' })),
+      fout, ga);
+    app.appendChild(h('main', { class: 'inlog' }, kaart));
     naam.focus();
-    var bezig = false;
+    var bezig = false, koppel = null;
     function stuur() {
       if (bezig) return;
       fout.textContent = '';
-      if (!naam.value || !ww.value || !code.value) { fout.textContent = 'Vul je naam, wachtwoord en code in.'; return; }
+      if (!naam.value || !ww.value) { fout.textContent = 'Vul je naam en wachtwoord in.'; return; }
+      if (koppel && !/^\d{6}$/.test(code.value.trim())) { fout.textContent = 'Vul de 6 cijfers uit je app in.'; code.focus(); return; }
       bezig = true; ga.disabled = true;
-      api('/api/beheer/inloggen', { naam: naam.value.trim(), ww: ww.value, code: code.value.trim() }).then(function () {
+      var lijf = { naam: naam.value.trim(), ww: ww.value, code: code.value.trim() };
+      if (koppel) lijf.koppel = koppel;
+      api('/api/beheer/inloggen', lijf).then(function () {
         ww.value = '';
         return start();
       }, function (e) {
         bezig = false; ga.disabled = false;
+        if (e.code === 'totp_koppelen' && e.data && e.data.koppel) { koppelScherm(e.data); return; }
         fout.textContent = e.fout; code.value = ''; code.focus();
       });
+    }
+    function koppelScherm(d) {
+      koppel = d.koppel;
+      leeg(kaart);
+      code.value = '';
+      ga.textContent = 'Koppelen en inloggen';
+      var sleutel = d.sleutel.replace(/(.{4})/g, '$1 ').trim();
+      kaart.appendChild(h('p', { class: 'merk' }, 'Onderwereld', h('span', { tekst: 'Beheer' })));
+      kaart.appendChild(h('h1', { tekst: 'Koppel je app' }));
+      kaart.appendChild(h('p', { tekst: 'Je bent beheerder, maar er hangt nog geen authenticator-app aan je account. Dat doe je één keer.' }));
+      kaart.appendChild(h('ol', null,
+        h('li', { tekst: 'Open je authenticator-app (bijvoorbeeld Google Authenticator, Microsoft Authenticator of 1Password).' }),
+        h('li', null, 'Kies "sleutel invoeren" en neem deze over, of ', h('a', { href: d.adres, tekst: 'open hem direct in je app' }), ' op deze telefoon.'),
+        h('li', { tekst: 'Vul de code van 6 cijfers in die de app nu toont.' })));
+      kaart.appendChild(h('p', { class: 'sleutel', 'aria-label': 'Sleutel voor je app', tekst: sleutel }));
+      kaart.appendChild(h('div', { class: 'veld' }, h('label', { for: 'in_code', tekst: 'Code uit je app' }), code));
+      kaart.appendChild(h('small', { class: 'zacht', tekst: 'Deze sleutel zie je maar één keer en hij werkt 15 minuten. Lukt het niet, log dan opnieuw in voor een nieuwe.' }));
+      kaart.appendChild(fout);
+      kaart.appendChild(ga);
+      code.focus();
     }
   }
 
@@ -382,6 +410,7 @@
     var t = B.tabs.find(function (x) { return x.id === id; }) || B.tabs[0];
     if (!t || !B.ik) return;
     B.tabs.forEach(function (x) { if (x.knop) { x.knop.setAttribute('aria-selected', x === t ? 'true' : 'false'); x.knop.classList.toggle('actief', x === t); } });
+    document.body.setAttribute('data-tab', t.id);
     var p = document.getElementById('paneel');
     if (B.huidig === t && t.opnieuw) { t.opnieuw(arg); return; }
     B.huidig = t;

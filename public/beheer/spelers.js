@@ -1,6 +1,7 @@
 'use strict';
 // Beheer › Spelers (M2-13): zoeken, profiel, stand, tegoed, lidmaatschap, sessies, signalen, grootboek met filter en de
-// handelingen verdacht, ban, sessies intrekken, terugdraaien, lidmaatschap toekennen en intrekken.
+// handelingen verdacht, blokkeren (ban), sessies intrekken, terugdraaien, lidmaatschap toekennen en intrekken, geld
+// bijboeken of afhalen en de rang zetten (19 december).
 
 (function () {
   var B = window.OW.beheer, h = B.h;
@@ -33,6 +34,8 @@
       t.el);
     var detail = h('section', { class: 'detail-kolom', 'aria-live': 'polite' },
       h('div', { class: 'leeg-detail' }, h('p', { tekst: 'Kies een speler in de lijst om zijn stand, geld en sessies te zien.' })));
+    p.appendChild(h('div', { class: 'kop-rij' }, h('h1', { tekst: 'Spelers' }),
+      h('p', { tekst: 'Zoek een speler. Bij de speler geef je lidmaatschap, pas je geld of rang aan of blokkeer je het account.' })));
     p.appendChild(h('div', { class: 'spelers' }, lijst, detail));
     st = { lijst: lijst, detail: detail, zoek: zoek, tabel: t, id: null };
     B.opEnter(zoek, function () { laadLijst(zoek.value); });
@@ -42,7 +45,7 @@
 
   function statusLabels(r) {
     var x = [];
-    if (r.status !== 'actief') x.push(B.label(r.status === 'verbannen' ? 'Verbannen' : 'Verwijderd', 'gevaar'));
+    if (r.status !== 'actief') x.push(B.label(r.status === 'verbannen' ? 'Geblokkeerd' : 'Verwijderd', 'gevaar'));
     if (r.verdacht) x.push(B.label('Verdacht', 'let'));
     if (r.rol !== 'speler') x.push(B.label(r.rol === 'eigenaar' ? 'Eigenaar' : 'Beheer', 'stil'));
     if (!x.length) x.push(h('span', { class: 'zacht', tekst: 'actief' }));
@@ -87,16 +90,18 @@
         statusLabels({ status: a.status, verdacht: a.verdacht, rol: a.rol })));
     var acties = h('div', { class: 'acties' },
       B.knop(a.verdacht ? 'Verdacht uit' : 'Verdacht aan', function () { verdacht(a, !a.verdacht); }, a.verdacht ? null : 'let'),
+      B.knop('Lidmaatschap geven', function () { toekennen(a); }),
+      a.status !== 'verwijderd' ? B.knop('Geld aanpassen', function () { geldAanpassen(a, t); }, 'geld') : null,
+      a.status !== 'verwijderd' && s.tegoed ? B.knop('Rang zetten', function () { rangZetten(a, t, s.rangen); }) : null,
       a.rol === 'speler' && a.status !== 'verwijderd'
-        ? B.knop(a.status === 'verbannen' ? 'Ban opheffen' : 'Bannen', function () { ban(a, a.status !== 'verbannen'); }, a.status === 'verbannen' ? null : 'gevaar') : null,
+        ? B.knop(a.status === 'verbannen' ? 'Blokkade opheffen' : 'Blokkeren', function () { ban(a, a.status !== 'verbannen'); }, a.status === 'verbannen' ? null : 'gevaar') : null,
       B.knop('Alle sessies intrekken', function () { sessie(a, null); }),
-      B.knop('Terugdraaien', function () { terugdraai(a); }),
-      B.knop('Lidmaatschap toekennen', function () { toekennen(a); }));
-    if (a.banReden) acties.appendChild(h('p', { class: 'ban-reden' }, 'Ban: ' + a.banReden));
+      B.knop('Terugdraaien', function () { terugdraai(a); }));
+    if (a.banReden) acties.appendChild(h('p', { class: 'ban-reden' }, 'Geblokkeerd: ' + a.banReden));
 
     var tegoed = B.kaart('Tegoed', B.lijst([
       ['Contant (zwart)', B.geld(t.zwart)], ['Kluis', B.geld(t.kluis)], ['Bank (wit)', B.geld(t.bank)],
-      ['Vermogen', B.geld(t.vermogen)], ['XP', B.getal(t.xp)], ['Rang', t.rang == null ? '' : String(t.rang)],
+      ['Vermogen', B.geld(t.vermogen)], ['XP', B.getal(t.xp)], ['Rang', t.rang == null ? '' : rangNaam(s.rangen, t.rang)],
       ['Op ranglijst', t.zichtbaar ? 'ja' : 'nee'], ['Grootboekregels', B.getal(s.tellers.regels)]
     ]));
     var account = B.kaart('Account', B.lijst([
@@ -233,11 +238,11 @@
   }
   function ban(a, aan) {
     B.bevestig({
-      titel: (aan ? 'Ban ' : 'Ban opheffen voor ') + a.straatnaam,
-      uitleg: aan ? 'Alle sessies gaan dicht en de speler kan niet meer inloggen. De reden staat bij het account.' : 'De speler kan weer inloggen.',
-      knop: aan ? 'Bannen' : 'Ban opheffen', gevaar: aan,
+      titel: (aan ? 'Account blokkeren: ' : 'Blokkade opheffen: ') + a.straatnaam,
+      uitleg: aan ? 'Alle sessies gaan dicht en de speler kan niet meer inloggen. Hij verdwijnt van de ranglijsten. De reden staat bij het account.' : 'De speler kan weer inloggen.',
+      knop: aan ? 'Blokkeren' : 'Blokkade opheffen', gevaar: aan,
       doe: function (r) { return B.api('/api/beheer/speler/ban', { account: a.id, aan: aan, reden: r }); },
-      klaar: function (u) { return aan ? 'Verbannen; ' + u.sessies + ' sessies dicht.' : 'Ban opgeheven.'; },
+      klaar: function (u) { return aan ? 'Geblokkeerd; ' + u.sessies + (u.sessies === 1 ? ' sessie' : ' sessies') + ' dicht.' : 'Blokkade opgeheven.'; },
       daarna: herlaad
     });
   }
@@ -282,22 +287,71 @@
       daarna: herlaad
     });
   }
+  function rangNaam(rangen, nr) {
+    var x = (rangen || []).find(function (r) { return r.nr === nr; });
+    return x ? nr + ' · ' + x.naam : String(nr);
+  }
+  // euro's als tekst ("1.250", "12,50", "1250") naar hele centen; null als het geen bedrag is
+  function centen(tekst) {
+    var v = String(tekst || '').replace(/[€\s]/g, '');
+    if (!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+(,\d{1,2})?$/.test(v)) return null;
+    var d = v.replace(/\./g, '').split(',');
+    return Number(d[0]) * 100 + (d[1] ? Number((d[1] + '0').slice(0, 2)) : 0);
+  }
+  var MUNT = { zwart: 'Contant (zwart)', bank: 'Bank (wit)', kluis: 'Kluis' };
+  function geldAanpassen(a, t) {
+    var munt = h('select', null, Object.keys(MUNT).map(function (m) { return h('option', { value: m }, MUNT[m] + ': ' + B.geld(t[m] || 0)); }));
+    var richting = h('select', null, h('option', { value: '1' }, 'Erbij'), h('option', { value: '-1' }, 'Eraf'));
+    var bedrag = h('input', { inputmode: 'decimal', autocomplete: 'off', placeholder: '1.000' });
+    var snel = h('div', { class: 'snel' }, [1000, 10000, 100000, 1000000].map(function (e) {
+      return B.knop(B.geld(e * 100), function () { bedrag.value = B.getal(e); }, 'klein');
+    }));
+    B.bevestig({
+      titel: 'Geld aanpassen voor ' + a.straatnaam,
+      uitleg: 'Eén regel in het grootboek (soort beheer). Eraf gaat nooit onder nul.',
+      velden: h('div', { class: 'velden' },
+        h('div', { class: 'rij2' }, B.veld('ga_munt', 'Rekening', munt), B.veld('ga_richting', 'Erbij of eraf', richting)),
+        B.veld('ga_bedrag', 'Bedrag in euro', bedrag), snel),
+      focus: bedrag, knop: 'Geld boeken',
+      doe: function (r) {
+        var c = centen(bedrag.value);
+        if (!c) return Promise.reject({ fout: 'Vul een bedrag in euro in, bijvoorbeeld 1.000 of 12,50.' });
+        return B.api('/api/beheer/speler/geld', { account: a.id, munt: munt.value, bedrag: c * Number(richting.value), reden: r });
+      },
+      klaar: function (u) { return (u.bedrag > 0 ? '+' : '') + B.geld(u.bedrag) + ' ' + MUNT[u.munt].toLowerCase() + '; nu ' + B.geld(u.saldo) + '.'; },
+      daarna: herlaad
+    });
+  }
+  function rangZetten(a, t, rangen) {
+    var rang = h('select', null, (rangen || []).map(function (r) {
+      return h('option', { value: String(r.nr), selected: r.nr === t.rang }, r.nr + ' · ' + r.naam + ' (vanaf ' + B.getal(r.xp) + ' XP)');
+    }));
+    B.bevestig({
+      titel: 'Rang zetten voor ' + a.straatnaam,
+      uitleg: 'Nu ' + rangNaam(rangen, t.rang) + ' met ' + B.getal(t.xp) + ' XP. De XP gaat naar het begin van de gekozen rang (omhoog of omlaag); dat staat in het grootboek. Beloningen van rangen ertussen komen niet vanzelf.',
+      velden: h('div', { class: 'velden' }, B.veld('rz_rang', 'Nieuwe rang', rang)),
+      focus: rang, knop: 'Rang zetten',
+      doe: function (r) { return B.api('/api/beheer/speler/rang', { account: a.id, rang: Number(rang.value), reden: r }); },
+      klaar: function (u) { return u.veranderd ? 'Rang ' + u.rang + ' · ' + u.naam + ', ' + B.getal(u.xp) + ' XP.' : 'Stond al op ' + u.naam + '.'; },
+      daarna: herlaad
+    });
+  }
   function toekennen(a) {
     var tier = h('select', null, h('option', { value: 'vip' }, 'VIP'), h('option', { value: 'hr' }, 'High roller'));
     var dagen = h('input', { type: 'number', min: '1', max: '3660', value: '30', inputmode: 'numeric' });
     var tot = h('input', { type: 'date' });
     B.bevestig({
-      titel: 'Lidmaatschap toekennen aan ' + a.straatnaam,
-      uitleg: 'Met dagen sluit de periode aan op wat al loopt. Met een einddatum begint hij nu.',
+      titel: 'Lidmaatschap geven aan ' + a.straatnaam,
+      uitleg: 'Vul dagen in, of een einddatum. Met dagen sluit de periode aan op wat al loopt; met een einddatum begint hij nu en loopt hij tot het eind van die dag.',
       velden: h('div', { class: 'velden' }, h('div', { class: 'rij3' }, B.veld('lt_tier', 'Soort', tier), B.veld('lt_dagen', 'Dagen', dagen), B.veld('lt_tot', 'Of tot', tot))),
-      knop: 'Toekennen',
+      knop: 'Lidmaatschap geven',
       doe: function (r) {
         var b = { account: a.id, tier: tier.value, reden: r };
         if (tot.value) b.tot = new Date(tot.value + 'T23:59:00').toISOString();
         else b.dagen = parseInt(dagen.value, 10);
         return B.api('/api/beheer/lid/toekennen', b);
       },
-      klaar: function (u) { return B.tierNaam(u.periode.tier) + ' toegekend tot ' + B.datum(u.periode.tot) + '.'; },
+      klaar: function (u) { return B.tierNaam(u.periode.tier) + ' tot ' + B.datum(u.periode.tot) + '.'; },
       daarna: herlaad
     });
   }

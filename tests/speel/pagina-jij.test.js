@@ -115,7 +115,7 @@ test('Jij: kop, compact blok met personage, het raster van alle plekken met stan
       assert.deepEqual(Object.keys(k), ['klussen', 'werk', 'autos', 'bajes', 'casino', 'bank', 'beurs', 'bezit', 'witwassen', 'uitrusting', 'uiterlijk', 'trainen',
         'familie', 'ranglijst', 'doelen', 'lid', 'instellingen', 'stad', 'verhaal', 'hulp']);
       assert.equal(k.uitrusting[1], '/game/jij/uitrusting');
-      assert.equal(k.uitrusting[2], 'Nog niets aan');
+      assert.equal(k.uitrusting[2], 'Alleen je eigen kleren');
       assert.equal(k.bajes[2], 'vrij');
       assert.match(k.ranglijst[2], /^(ongeveer )?#\d+$/);
       assert.match(k.werk[2], /^€\s[\d.]+ per uur$/);

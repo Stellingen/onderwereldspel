@@ -45,7 +45,6 @@ const T = require('../../gedeeld/regels/tijden');
 const V = require('../../gedeeld/regels/vaardigheid');
 const J = require('../../gedeeld/regels/justitie');
 const MG = require('../../gedeeld/mg/tabel');
-const E = require('../../gedeeld/regels/eenheden');
 const { G: GRENS } = require('../../gedeeld/grenzen');
 const opdracht = require('../lib/opdracht');
 const tegoed = require('../lib/tegoed');
@@ -167,11 +166,7 @@ function reken(k, sp, inv, worp) {
 function vooruitzicht(k, sp, st, nu) {
   const { o, agE } = basisO(k, sp);
   const kans = x => rond(K.kans(Object.assign({}, o, x)), 1);
-  const f = x => K.buitFactor(Object.assign({}, o, x));
-  const fSnel = f({ overslaan: true }), f0 = f({ s: 0 }), f1 = f({ s: 1 });
-  const geld = (x, g) => E.centen(x * g);
-  const [lo, hi] = K.buitBereik(o);                      // tijdens de zachte start het beginnersbereik
-  const hoogste = geld(hi, Math.max(fSnel, f1));
+  const hoogste = Math.max(K.buit(Object.assign({}, o, { overslaan: true }), 1 - 1e-9), K.buit(Object.assign({}, o, { s: 1 }), 1 - 1e-9));
   // de hitte na een mislukte klus met het slechtste spel: daarmee de sterren en de duur (het hoogste wat het kan worden)
   const hNa = Math.min(R.B.HITTE_MAX, st.hitte.w + K.hitte(Object.assign({}, o, { s: 0, gelukt: false })) * (1 - (agE.heat || 0) / 100));
   const sterren = R.sterren(hNa);
@@ -181,7 +176,9 @@ function vooruitzicht(k, sp, st, nu) {
   return {
     // spelVan: de kans bij het zwakste spel dat nog kan lukken (s = NIETS_S); niets doen is 0
     klus: k.id, kansVoor: rond(K.kansVoor(o), 1), kansSnel: kans({ overslaan: true }), spelVan: kans({ s: K.G.NIETS_S }), spelTot: kans({ s: 1 }),
-    buitSnel: [geld(lo, fSnel), geld(hi, fSnel)], buitSpel: [geld(lo, f0), geld(hi, f1)], hoogsteBuit: hoogste,
+    // het echte bereik van K.buit: Snel in het onderste deel, een spel volgens de score (perfect bovenaan)
+    buitSnel: [K.buit(Object.assign({}, o, { overslaan: true }), 0), K.buit(Object.assign({}, o, { overslaan: true }), 1 - 1e-9)],
+    buitSpel: [K.buit(Object.assign({}, o, { s: 0 }), 0), K.buit(Object.assign({}, o, { s: 1 }), 1 - 1e-9)], hoogsteBuit: hoogste,
     celS, celMeegaanS: Math.round(celS * VLUCHT.CEL_MEEGAAN), straf, beslagMax: BESLAG_MAX_BUIT * hoogste, beslagDeel: R.B.BESLAG,
     // wat de politie nu zou nemen als je gepakt wordt: 5% van je contant, hooguit 3 × de hoogste buit
     beslag: Math.min(Math.floor(Math.max(0, sp.zwart || 0) * R.B.BESLAG), BESLAG_MAX_BUIT * hoogste),

@@ -18,7 +18,7 @@
     },
     prijsBezoek: bedrag => `${bedrag} per bezoek`,
     prijsStuk: bedrag => `${bedrag} per stuk`,
-    gratis: tijd => `Tot ${tijd} is alles gratis.`,
+    gratis: (tijd, morgen) => `Tot ${morgen ? 'morgen ' : ''}${tijd} is alles gratis.`,
     totaal: 'Te betalen',
     betalen: bedrag => `Betalen ${bedrag}`,
     gratisKnop: 'Zo wil ik het',
@@ -27,7 +27,7 @@
     terugOud: 'Terug naar hoe het was',
     munt: 'Betalen met',
     munten: { bank: 'Bank', zwart: 'Contant' },
-    klaar: zaak => ({ kapper: 'Je haar zit weer goed', kliniek: 'Je bent behandeld', tatoeeerder: 'Klaar. Zit mooi.' }[zaak]),
+    klaar: zaak => ({ kapper: 'Nieuwe look', kliniek: 'Je bent behandeld', tatoeeerder: 'Klaar. Zit mooi.' }[zaak]),
     betaald: bedrag => `Betaald: ${bedrag}`,
     stukken: n => (n === 1 ? '1 stuk' : `${n} stukken`),
     geenPersoon: 'Kies eerst wie je bent.'

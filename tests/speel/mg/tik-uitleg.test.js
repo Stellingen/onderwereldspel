@@ -38,9 +38,9 @@ test('telefoon: geen toetsen in de uitleg van een spel, wel hoe je tikt; compute
       assert.ok(x.tik.length >= 1, `${id}: er blijft iets over`);
       for (const [t, w] of x.tik) {
         assert.doesNotMatch(t + ' ' + w, TOETS, `${id}: ${t}: ${w}`);
-        assert.match(t, /^(Tik|De knop Pauze)/, `${id}: ${t}`);
+        assert.match(t, /^(Tik|Pauze$)/, `${id}: ${t}`);
       }
-      assert.ok(x.tik.some(([t]) => t === 'De knop Pauze'), `${id}: pauze`);
+      assert.ok(x.tik.some(([t, w]) => t === 'Pauze' && w === 'de knop bovenin'), `${id}: pauze`);
     }
     // het paneel zelf op de telefoon
     await page.evaluate(() => { MG.speel('grab', { zaad: 3 }).catch(() => {}); });

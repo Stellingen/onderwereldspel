@@ -30,6 +30,10 @@
 //   POST /api/beheer/speler/sessies    {account, sessie?, reden}     één sessie (sleutel uit de lijst) of alle
 //   POST /api/beheer/speler/terugdraai {account, vanaf, tot?, soorten, reden}   lib/bewaker.js terugdraai()
 //   POST /api/beheer/signalen/afhandelen {id, reden}
+//   POST /api/beheer/speler/geld       {account, munt: zwart|bank|kluis, bedrag (centen, + of −), reden}   grootboek 'beheer'
+//   POST /api/beheer/speler/rang       {account, rang 0..19, reden}  XP naar het begin van die rang (grootboek xp 'beheer')
+// Eerste inloggen zonder TOTP-geheim (rol uit OW_BEHEER, lib/beheer-geven.js): 409 totp_koppelen met sleutel, adres en een
+// verzegeld bewijs; daarna inloggen met {naam, ww, code, koppel} zet het geheim bij het account.
 // Lidmaatschap en codes staan in routes/lid.js en routes/codes.js (M2-12); het paneel gebruikt die.
 
 const fs = require('fs');
@@ -46,7 +50,8 @@ const lid = require('../lib/lid');
 const TIJD = require('../../gedeeld/tijd');
 const { SOORTEN: GB_SOORTEN, MUNTEN, HERKOMST } = require('../../gedeeld/bronnen');
 const { SPELLEN } = require('../../gedeeld/casino/casino-data');
-const { SpelFout, rijen, getal } = require('../lib/boek');
+const { SpelFout, rijen, getal, boek } = require('../lib/boek');
+const RANG = require('../../gedeeld/regels/rangen');
 
 const PAGINA_MAP = path.join(__dirname, '..', '..', 'public', 'beheer');
 const DAG_MS = 864e5;
@@ -58,8 +63,10 @@ const TEKST = {
   leeg: 'Vul je naam, wachtwoord en code in.',
   inloggen: 'Log in als beheerder met je wachtwoord en je code.',
   bevestig: 'Bevestig eerst met je code.',
-  code_fout: 'Deze code klopt niet.'
+  code_fout: 'Deze code klopt niet.',
+  koppelen: 'Koppel eerst je authenticator-app aan dit account.'
 };
+const KOPPEL_MS = 15 * 60e3;
 
 function vereisBeheer(ctx) {
   return function (req, res, next) {
@@ -115,6 +122,21 @@ module.exports = function beheer(app, ctx) {
       });
     });
   });
+  // Het thema van het spel (19 december): letters en tokens van het klikspel (Nacht), uit dezelfde bestanden, zodat het
+  // paneel meekleurt als het spel verandert. beheer.css gebruikt alleen deze namen.
+  const THEMA = ['01-fonts.css', '02-tokens.css'].map(f => path.join(__dirname, '..', '..', 'public', 'klik', 'src', 'css', f));
+  let thema = null;
+  app.get('/beheer/thema.css', (req, res, next) => {
+    try {
+      if (!thema || config.dev) {
+        const tekst = THEMA.map(f => fs.readFileSync(f, 'utf8')).join('\n');
+        thema = { tekst, etag: '"' + require('crypto').createHash('sha256').update(tekst).digest('hex').slice(0, 16) + '"' };
+      }
+    } catch (e) { return next(e); }
+    res.set({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex', ETag: thema.etag });
+    if (req.headers['if-none-match'] === thema.etag) return res.status(304).end();
+    res.type('css').send(thema.tekst);
+  });
   app.get('/beheer/:bestand', (req, res, next) => {
     if (!BESTAND.test(req.params.bestand)) return next();
     res.set({ 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' });
@@ -126,8 +148,10 @@ module.exports = function beheer(app, ctx) {
   app.post('/api/beheer/inloggen', geenStore, json, asyncR(async (req, res) => {
     if (!ctx.db) return res.status(503).json({ fout: 'Even druk. Probeer het zo opnieuw.', code: 'druk' });
     const b = req.body || {};
-    if (typeof b.naam !== 'string' || typeof b.ww !== 'string' || typeof b.code !== 'string' || !b.naam || !b.ww || !b.code ||
-        Object.keys(b).some(k => !['naam', 'ww', 'code'].includes(k))) {
+    // code mag leeg zijn: dan kan het alleen nog om het koppelen van de app gaan (een account met een geheim valt hieronder af)
+    if (typeof b.naam !== 'string' || typeof b.ww !== 'string' || typeof b.code !== 'string' || !b.naam || !b.ww ||
+        (b.koppel !== undefined && (typeof b.koppel !== 'string' || b.koppel.length > 200)) ||
+        Object.keys(b).some(k => !['naam', 'ww', 'code', 'koppel'].includes(k))) {
       return res.status(400).json({ fout: TEKST.leeg, code: 'ongeldig' });
     }
     const klein = b.naam.trim().toLowerCase().slice(0, 32);
@@ -141,7 +165,44 @@ module.exports = function beheer(app, ctx) {
     if (wwOk && a.totp_geheim && ROLLEN.includes(a.rol) && a.status === 'actief') {
       try { stap = TOTP.controleer(TOTP.ontsleutel(a.totp_geheim, config.geheimen.OW_SLEUTEL), b.code); } catch (e) { stap = null; }
     }
-    if (stap === null || !TOTP.eenmalig(a.id, stap)) {
+    // Eerste keer (rol uit OW_BEHEER of uit maak-beheerder zonder geheim): wachtwoord klopt, nog geen geheim. Stap 1 geeft
+    // een nieuw geheim voor de app plus een verzegeld bewijs ('koppel', versleuteld met OW_SLEUTEL, met het accountnummer
+    // en de tijd erin); stap 2 stuurt dat bewijs terug met de eerste code. Pas dan staat het geheim bij het account.
+    if (wwOk && !a.totp_geheim && ROLLEN.includes(a.rol) && a.status === 'actief') {
+      const sleutel = config.geheimen.OW_SLEUTEL;
+      if (b.koppel === undefined) {
+        const geheim = TOTP.maakGeheim();
+        const kop = Buffer.alloc(16);
+        kop.writeBigUInt64BE(BigInt(a.id), 0);
+        kop.writeBigUInt64BE(BigInt(Date.now()), 8);
+        const koppel = TOTP.versleutel(Buffer.concat([kop, geheim]), sleutel).toString('base64url');
+        ctx.log.info('beheer: app koppelen gevraagd', { account: a.id });
+        return res.status(409).json({ fout: TEKST.koppelen, code: 'totp_koppelen', koppel,
+          sleutel: TOTP.base32(geheim), adres: TOTP.otpauth(a.naam, geheim) });
+      }
+      let geheim = null;
+      try {
+        const x = TOTP.ontsleutel(Buffer.from(b.koppel, 'base64url'), sleutel);
+        const vers = Date.now() - Number(x.readBigUInt64BE(8)) < KOPPEL_MS;
+        if (Number(x.readBigUInt64BE(0)) === Number(a.id) && vers && x.length === 36) geheim = x.subarray(16);
+      } catch (e) { geheim = null; }
+      if (geheim) { try { stap = TOTP.controleer(geheim, b.code); } catch (e) { stap = null; } }
+      if (stap !== null && TOTP.eenmalig(a.id, stap)) {
+        const u = await ctx.db.q('UPDATE accounts SET totp_geheim = ? WHERE id = ? AND totp_geheim IS NULL', [TOTP.versleutel(geheim, sleutel), a.id]);
+        if (!u.affectedRows) stap = null;
+        else {
+          await ctx.db.q("INSERT INTO beheer_log (door, account_id, actie, reden, t) VALUES (?, ?, 'totp_koppelen', ?, ?)",
+            [a.id, a.id, 'authenticator-app gekoppeld bij het eerste inloggen', new Date()]);
+          ctx.log.info('beheer: app gekoppeld', { account: a.id });
+          stap = -1;   // al eenmalig gemaakt hierboven
+        }
+      } else stap = null;
+      if (stap === null) {
+        await REM.inlogFout(ctx.db, sleutels);
+        return res.status(401).json({ fout: TEKST.code_fout, code: 'code_fout' });
+      }
+    }
+    if (stap === null || (stap !== -1 && !TOTP.eenmalig(a.id, stap))) {
       await REM.inlogFout(ctx.db, sleutels);
       ctx.log.let('beheer: inloggen geweigerd', { account: a && wwOk ? a.id : undefined });
       return res.status(401).json({ fout: TEKST.fout, code: 'beheer_fout' });
@@ -288,6 +349,7 @@ module.exports = function beheer(app, ctx) {
       signalen: await signalen.open(ctx.db, { accountId: id, limiet: 50 }),
       tellers: { regels: Number(tel.regels), klussen24: Number(tel.klussen24), casino24: Number(tel.casino24) },
       log: log.map(l => ({ id: Number(l.id), t: ms(l.t), actie: l.actie, reden: l.reden, door: l.door })),
+      rangen: RANG.RANGEN.map(x => ({ nr: x.nr, naam: x.naam, xp: x.xp })),
       nu
     });
   }));
@@ -381,6 +443,54 @@ module.exports = function beheer(app, ctx) {
     await logBeheer(ctx.db, req, { actie: 'terugdraai', reden: r, accountId: id,
       detail: { vanaf, tot: tot || null, soorten: b.soorten, regels: uit.regels, som: uit.som, tekort: uit.tekort } });
     res.json(uit);
+  }));
+
+  // ------------------------------------------------------------------------------------------------ geld en rang
+  // Geld bijboeken of afhalen (19 december): één grootboekregel, soort 'beheer', herkomst 'beheer'; nooit onder nul.
+  // bedrag in hele centen, plus of min, hooguit GELD_MAX per keer.
+  const GELD_MAX = 1e11;   // € 1 miljard per handeling
+  app.post('/api/beheer/speler/geld', gevoelig, doe(async (req, res) => {
+    const b = alleenVelden(req.body, ['account', 'munt', 'bedrag', 'reden']);
+    const id = accountNr(b.account);
+    const r = reden(b);
+    if (!['zwart', 'bank', 'kluis'].includes(b.munt)) throw new SpelFout(400, 'ongeldig', 'Kies contant, bank of kluis.');
+    if (!Number.isSafeInteger(b.bedrag) || b.bedrag === 0 || Math.abs(b.bedrag) > GELD_MAX) {
+      throw new SpelFout(400, 'ongeldig', 'Kies een bedrag (niet 0, hooguit € 1 miljard).');
+    }
+    const a = await haalAccount(id);
+    if (a.status === 'verwijderd') throw new SpelFout(409, 'verwijderd', 'Dit account is verwijderd.');
+    const uit = await ctx.db.tx(c => boek(c, id, b.munt, b.bedrag, 'beheer',
+      { herkomst: 'beheer', ref: 'beheer:' + req.account.id, detail: { door: req.account.id }, t: klok() }));
+    await logBeheer(ctx.db, req, { actie: 'geld', reden: r, accountId: id, detail: { munt: b.munt, bedrag: b.bedrag, saldo: uit.saldo } });
+    res.json({ account: id, munt: b.munt, bedrag: b.bedrag, saldo: uit.saldo });
+  }));
+
+  // Rang zetten: XP naar het begin van die rang (omhoog of omlaag), één grootboekregel in xp. Wat bij een rang hoort,
+  // rekent het spel uit de XP; beloningen van tussenliggende rangen komen niet vanzelf.
+  app.post('/api/beheer/speler/rang', gevoelig, doe(async (req, res) => {
+    const b = alleenVelden(req.body, ['account', 'rang', 'reden']);
+    const id = accountNr(b.account);
+    const r = reden(b);
+    if (!Number.isInteger(b.rang) || b.rang < 0 || b.rang >= RANG.RANGEN.length) {
+      throw new SpelFout(400, 'ongeldig', `Kies een rang van 0 tot ${RANG.RANGEN.length - 1}.`);
+    }
+    const a = await haalAccount(id);
+    if (a.status === 'verwijderd') throw new SpelFout(409, 'verwijderd', 'Dit account is verwijderd.');
+    const doel = RANG.RANGEN[b.rang].xp;
+    const uit = await ctx.db.tx(async c => {
+      const t = (await rijen(c, 'SELECT xp, rang FROM tegoed WHERE account_id = ? FOR UPDATE', [id]))[0];
+      if (!t) throw new SpelFout(404, 'geen_tegoed', 'Deze speler heeft nog geen tegoed.');
+      const voor = { xp: getal(t.xp), rang: Number(t.rang) };
+      if (RANG.stand(voor.xp).rang === b.rang) return { voor, xp: voor.xp, rang: b.rang, gelijk: true };
+      const x = await boek(c, id, 'xp', doel - voor.xp, 'beheer',
+        { herkomst: 'beheer', ref: 'beheer:' + req.account.id, detail: { door: req.account.id, rang: b.rang }, t: klok() });
+      return { voor, xp: x.saldo, rang: b.rang };
+    });
+    if (!uit.gelijk) {
+      await logBeheer(ctx.db, req, { actie: 'rang', reden: r, accountId: id,
+        detail: { van: uit.voor.rang, naar: uit.rang, xpVoor: uit.voor.xp, xp: uit.xp } });
+    }
+    res.json({ account: id, rang: uit.rang, naam: RANG.RANGEN[uit.rang].naam, xp: uit.xp, veranderd: !uit.gelijk });
   }));
 
   // ------------------------------------------------------------------------------------------------ signalen

@@ -30,6 +30,31 @@ TLS-rand die `x-real-ip` en `x-forwarded-proto` zet zoals Railway): pre-deployst
 120 s), heap na vijf minuten spelen 23 MB na opruimen (grens 256 MB; het hele proces ongeveer 240 MB RSS), netjes gestopt op
 SIGTERM binnen 1,5 s met code 0, en na een herstart werkte de sessie van voor de herstart nog.
 
+## Schone start (19 december): nieuwe lege database en een nieuw beheeraccount
+
+De livegang begint met een lege database: alle oude spelers, spelstanden, sessies en logboeken blijven achter. Daarvoor
+wordt niets gewist; je wijst de server een nieuwe naam aan.
+
+1. Zet in `OW_DB_URL` een database die nog niet bestaat: `.../onderwereld5` in plaats van `.../onderwereld4` (tabel
+   hieronder). De pre-deploystap (`node scripts/voor-uitrol.js`) maakt hem aan en draait alle migraties; in het log staat
+   dan elke migratie als `gedraaid`. In de testfase maakt de server bij de eerste start ook nieuwe sleutels in die database,
+   dus iedereen is uitgelogd en elk oud account is weg. `onderwereld4` (en de oude database van het oude spel) blijven
+   onaangeroerd staan; weggooien kan later, als niemand ze nog nodig heeft.
+2. Na de deploy registreert de eigenaar zich gewoon in het spel op https://mob.lunxa.com, met zijn eigen wachtwoord en
+   een geboortejaar van 18 of ouder. Bewaar de herstelcode.
+3. Pas dan zet je in Railway `OW_BEHEER` op zijn straatnaam (of gebruikersnaam), bijvoorbeeld `OW_BEHEER=Bolle`.
+   Railway start de server opnieuw; bij het opstarten krijgt dat account de rol eigenaar (in het log:
+   `beheerder uit de omgeving ... "uitkomst":"gegeven"`, en een regel `rol` in het logboek van het paneel). Het werkt
+   alleen voor een account dat op dat moment al bestaat: zet de variabele dus pas na het registreren (staat er
+   `"uitkomst":"geen"`, registreer dan eerst en herstart). Meer beheerders: namen met `;` ertussen.
+4. Ga naar https://mob.lunxa.com/beheer, vul gebruikersnaam en wachtwoord in en laat de code leeg. De eerste keer toont
+   het paneel een sleutel: zet die in een authenticator-app (Google Authenticator, Microsoft Authenticator, 1Password; op
+   de telefoon kan het ook met de link eronder) en vul de code van 6 cijfers in. Vanaf dan logt de beheerder in met
+   wachtwoord en code. Nergens staat een wachtwoord in een instelling of in code.
+5. `OW_BEHEER` mag blijven staan (een account dat al beheerder is, verandert niet). Iemand weer gewone speler maken gaat
+   niet via deze variabele: haal de naam weg en zet in de database `UPDATE accounts SET rol = 'speler', totp_geheim = NULL
+   WHERE naam_klein = '<naam>'`.
+
 ## 1. Vooraf (in de repo, door de groepseigenaar)
 
 1. `npm test` groen op `werk/revamp` (of de bekende rode tests benoemd en geaccepteerd).
@@ -56,12 +81,13 @@ Zet deze, allemaal niet geheim:
 | `SITE_URL` | `https://mob.lunxa.com` |
 | `IP_HEADER` | `x-real-ip` |
 | `OW_BETAAL` | `uit` |
-| `OW_DB_URL` | `mysql://${{MYSQLUSER}}:${{MYSQLPASSWORD}}@${{MYSQLHOST}}:${{MYSQLPORT}}/onderwereld4` |
+| `OW_DB_URL` | `mysql://${{MYSQLUSER}}:${{MYSQLPASSWORD}}@${{MYSQLHOST}}:${{MYSQLPORT}}/onderwereld5` (schone start, zie boven) |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `10` |
+| `OW_BEHEER` | pas na het registreren: de straatnaam van de eigenaar, bijvoorbeeld `Bolle` (zie Schone start) |
 | `OW_LID_GEVEN` | optioneel: lidmaatschap geven bij de start, bijvoorbeeld `Bolle=hr:365` (High roller, 365 dagen) |
 
-Over `OW_DB_URL`: dit is de database `onderwereld4` op dezelfde MySQL-dienst (de nieuwe spelstand sinds 18 december;
-`onderwereld3` is een lege mislukte poging); de oude database van het oude spel blijft onaangeroerd.
+Over `OW_DB_URL`: dit is de nieuwe lege database `onderwereld5` op dezelfde MySQL-dienst (schone start; `onderwereld4` was
+de spelstand sinds 18 december, `onderwereld3` een lege mislukte poging); de oude database van het oude spel blijft onaangeroerd.
 De pre-deploystap maakt hem aan. `${{MYSQLUSER}}` en de rest werken zo als die variabelen bij de dienst van het spel zelf
 staan (zoals nu, omdat `MYSQL_URL` er ook staat). Staan ze alleen bij de MySQL-dienst, schrijf dan
 `${{MySQL.MYSQLUSER}}` enzovoort, met de naam van die dienst zoals Railway hem toont. Gebruik bij voorkeur de interne host
@@ -104,16 +130,16 @@ spel (commit 4c9281e, startopdracht `node server.js`). Voor het nieuwe spel, in 
 5. Registreren met een testaccount, "Wie ben jij?", Start met de chip "Testversie", één klus, Jij met de chip, het casino
    (alleen met een geboortejaar van 18+), `/verhaal/start` opent De Bezorger, uitloggen en `/game` stuurt naar inloggen.
 6. Een herstart (Railway → Restart) en daarna nog ingelogd: de sleutels komen uit de database en blijven gelijk.
-7. Beheeraccount, als je dat wilt: `railway ssh` in de dienst en daar `node scripts/maak-beheerder.js <naam> --eigenaar
-   --geboren JJJJ-MM`. Het script haalt in de testfase de sleutels uit dezelfde database. (`railway run` vanaf je eigen
-   computer kan de interne databasehost niet bereiken.)
+7. Beheeraccount: zie Schone start, stap 2 tot 4 (registreren, `OW_BEHEER`, op /beheer de app koppelen). De oude weg kan
+   nog: `railway ssh` in de dienst en daar `node scripts/maak-beheerder.js <naam> --eigenaar` (drukt de sleutel voor de app
+   af). `railway run` vanaf je eigen computer kan de interne databasehost niet bereiken.
 
 ## 5. Terugdraaien
 
-- Snel: in Railway bij Deployments de vorige deploy kiezen en Redeploy (of Rollback). De database `onderwereld4` blijft
-  staan; de oude database is nooit aangeraakt.
+- Snel: in Railway bij Deployments de vorige deploy kiezen en Redeploy (of Rollback). De databases `onderwereld5` en
+  `onderwereld4` blijven staan (terug naar de stand van 18 december: `OW_DB_URL` weer op `onderwereld4`); de oude database is nooit aangeraakt.
 - Terug naar de offline-melding: de oude Custom Start Command weer invullen en opnieuw deployen.
-- Alles weg: `OW_DB_URL` weghalen en de database `onderwereld4` pas verwijderen als niemand hem meer nodig heeft.
+- Alles weg: `OW_DB_URL` weghalen en de databases `onderwereld4` en `onderwereld5` pas verwijderen als niemand ze meer nodig heeft.
 - Terug naar het oude spel: startopdracht `node server.js`, healthcheck `/api/health`, herstarten `On Failure`, en
   commit 4c9281e opnieuw uitrollen (niet naar `main` pushen zolang dat zo moet blijven).
 - Tijdelijk dicht zonder terugdraaien: `OW_ONDERHOUD=1` (alles 503 behalve `/api/gezond`).

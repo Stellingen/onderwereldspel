@@ -274,8 +274,9 @@
 
 /* ---------------------------------------------------------------- telefoon: podium plakt, passen als blad onderin */
 @media (width < 1024px){
-  .uit-podium{position:sticky;inset-block-start:var(--uit-boven,var(--hud-h));z-index:var(--stapel-plak);padding-block:var(--s-2) var(--s-1);
-    box-shadow:0 -10px 0 0 var(--bg),var(--schaduw-2)}
+  /* plakken alleen tijdens het passen: bij gewoon kijken door de winkels nam het vak de helft van het scherm (speeltest eenvoud 12) */
+  .uit-podium{inset-block-start:var(--uit-boven,var(--hud-h));z-index:var(--stapel-plak);padding-block:var(--s-2) var(--s-1)}
+  .uit:has(.uit-pas) .uit-podium{position:sticky;box-shadow:0 -10px 0 0 var(--bg),var(--schaduw-2)}
   .uit-podium__uit{min-block-size:24px}
   .uit-badge{block-size:24px;font-size:var(--t-xs)}
   .uit-slots{gap:4px}

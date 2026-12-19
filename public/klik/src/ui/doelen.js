@@ -481,12 +481,12 @@
     try {
       const a = await post('/api/doelen/ophalen', { dag, vak: +vak });
       const b = a.opgehaald && a.opgehaald.beloning;
-      OW.meld({ soort: 'winst', ico: 'munt', titel: TX().dag.meldOpgehaald(b && b.geld ? euro(b.geld) : ''),
+      OW.meld({ postvak: false, soort: 'winst', ico: 'munt', titel: TX().dag.meldOpgehaald(b && b.geld ? euro(b.geld) : ''),
         tekst: [x ? x.tekst : '', b && b.xp ? TX().xp(b.xp) : '', b && b.punten ? TX().punten(b.punten) : ''].filter(Boolean).join(' · ') });
       if (a.bonus) {
         st.innen.set('alle', OW.nu());
         geluid('rang-omhoog');
-        OW.meld({ soort: 'winst', ico: 'trofee', titel: TX().dag.meldBonus, tekst: TX().dag.meldBonusTekst(a.bonus.geld ? euro(a.bonus.geld) : '', TX().punten(a.bonus.punten || 0)) });
+        OW.meld({ postvak: false, soort: 'winst', ico: 'trofee', titel: TX().dag.meldBonus, tekst: TX().dag.meldBonusTekst(a.bonus.geld ? euro(a.bonus.geld) : '', TX().punten(a.bonus.punten || 0)) });
       }
       st.lok.op.delete(k);
       neem('d', a);
@@ -524,7 +524,7 @@
       const a = await post('/api/doelen/focus', { focus: arg });
       st.lok.focus = null;
       neem('d', a);
-      OW.meld({ soort: 'info', ico: FOCUS_ICO[arg] || 'doel', titel: TX().dag.meldFocus(TX().dag.focussen[arg] || arg) });
+      OW.meld({ postvak: false, soort: 'info', ico: FOCUS_ICO[arg] || 'doel', titel: TX().dag.meldFocus(TX().dag.focussen[arg] || arg) });
     } catch (e) { st.lok.focus = voor; bump(); throw e; }
   });
 
@@ -538,7 +538,7 @@
       const a = await post('/api/doelen/boost', { bron: arg === 'lid' ? 'lid' : 'reeks' });
       st.lok.extraTot = 0;
       neem('d', a);
-      OW.meld({ soort: 'winst', ico: 'xp', titel: TX().boost.meld });
+      OW.meld({ postvak: false, soort: 'winst', ico: 'xp', titel: TX().boost.meld });
     } catch (e) { st.lok.extraTot = 0; bump(); throw e; }
   });
 
@@ -554,7 +554,7 @@
       const a = await post('/api/contracten/kies', { nr });
       st.lok.kies.delete(nr);
       neem('c', a);
-      OW.meld({ soort: 'info', ico: 'handel', titel: TX().contract.meldGekozen(x.naam) });
+      OW.meld({ postvak: false, soort: 'info', ico: 'handel', titel: TX().contract.meldGekozen(x.naam) });
     } catch (e) { st.lok.kies.delete(nr); bump(); throw e; }
   });
 
@@ -570,7 +570,7 @@
     try {
       const a = await post('/api/contracten/ophalen', { week, nr: +nr });
       const b = a.opgehaald && a.opgehaald.beloning;
-      OW.meld({ soort: 'winst', ico: 'munt', titel: TX().contract.meldOpgehaald(x ? x.naam : ''),
+      OW.meld({ postvak: false, soort: 'winst', ico: 'munt', titel: TX().contract.meldOpgehaald(x ? x.naam : ''),
         tekst: [b && b.geld ? euro(b.geld) : '', b && b.xp ? TX().xp(b.xp) : '', b && b.punten ? TX().punten(b.punten) : ''].filter(Boolean).join(' · ') });
       if (a.bonusPunten) geluid('rang-omhoog');
       st.lok.cop.delete(k);
