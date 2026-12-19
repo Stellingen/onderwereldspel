@@ -5,7 +5,7 @@
 //      nep-klok van Playwright, met de tabelrijen `rennen` en `plankgas`;
 //   2. de beelden van je eigen personage zijn dekkend binnen de omtrek: in elke rij (ook `rennen`, `springen`, `bukken`, `vallen`)
 //      hooguit een paar losse halfdoorzichtige pixels binnen het lijf (echte spleten) en een smalle zachte rand (dekkend()).
-//   3. (integrator ronde 2) de keuze in de Klussen-pagina na een mislukte klus (een open vluchtticket, zoals routes/klus.js hem
+//   3. (integrator ronde 2, eenvoudronde E1) de keuze in het keuzeblad van Misdaden na een mislukte klus (een open vluchtticket, zoals routes/klus.js hem
 //      maakt) en de routes /api/klus/vlucht/{start,einde,stop}: Rennen, Plankgas of Meegaan; perfect en niets met de score in
 //      de kans; verversen midden in het spel (Speel verder), overslaan, dubbel en vervalst.
 // Eigen server op een vrije poort (OW_STROOM_POORT, standaard 5372) met een eigen database en de nep-klok van de server
@@ -169,13 +169,14 @@ async function vluchter({ auto = null } = {}) {
   }
   return { id, staat: st, autos };
 }
-// een open vluchtticket zoals routes/klus.js hem na een mislukte klus maakt (opgepakt, straf 5 min, geen sterren)
+// een open vluchtticket zoals routes/klus.js hem na een mislukte klus maakt (opgepakt, straf 5 min, geen sterren); de klus is
+// er een van rang 0, zodat zijn kaart op Misdaden staat en de uitslag van de vlucht daar als banner komt (eenvoudronde E1)
 async function zetVlucht(sp) {
   const nu = await S.serverNu(URL);
   const t = require('../../../server/routes/klus').maakUlid(nu);
   await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
-    VALUES (?, ?, 'vlucht', 'autokraak', 'klik', NULL, 1, ?, ?, 'open', ?)`, [t, sp.id, crypto.randomInt(0, 2 ** 31), new Date(nu),
-    JSON.stringify({ _start: { klusTicket: 'x', klus: 'autokraak', straf: 5, sterren: 0, vl: 0, autos: sp.autos, klusNr: 20 } })]);
+    VALUES (?, ?, 'vlucht', 'zakkenrollen', 'klik', NULL, 1, ?, ?, 'open', ?)`, [t, sp.id, crypto.randomInt(0, 2 ** 31), new Date(nu),
+    JSON.stringify({ _start: { klusTicket: 'x', klus: 'zakkenrollen', straf: 5, sterren: 0, vl: 0, autos: sp.autos, klusNr: 20 } })]);
   return t;
 }
 const vluchtRij = async t => { const r = (await db.q('SELECT status, spel, uitslag FROM klus_ticket WHERE id = ?', [t]))[0]; return Object.assign(r, { u: JSON.parse(r.uitslag) }); };
@@ -185,6 +186,9 @@ async function openKlussen(sp) {
   await S.H.tot(r.page, () => !!document.querySelector('.vlucht__keuzes .knop'), null, 30000);
   return r;
 }
+// de uitslag van de vlucht staat als banner op de kaart van de klus; het keuzeblad is dicht
+const BANNER = '[data-vak="kk-zakkenrollen"] .kk__uitslag';
+const banner = page => S.H.tot(page, s => { const b = document.querySelector(s); return b && !/Wegkomen\?/.test(b.innerText) && !document.querySelector('dialog.blad--keuze[open]') ? b.innerText : null; }, BANNER, 15000);
 const knoppen = page => page.evaluate(() => [...document.querySelectorAll('.vlucht__keuzes .knop')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
 // de vlucht spelen in de pagina: perfect (de goede beweging net na het teken) of niets
 async function speelVlucht(page, spel, bot) {
@@ -211,10 +215,10 @@ test('na een mislukte klus met kans op ontsnappen: keuze Rennen, Plankgas (met e
   const t = await zetVlucht(sp);
   const { context, page, fouten } = await openKlussen(sp);
   try {
-    assert.deepEqual(await knoppen(page), ['Rennen, 45% kans', 'Plankgas met je sport, 52% kans', 'Meegaan']);
-    assert.match(await page.evaluate(() => document.querySelector('.vlucht').innerText), /De politie heeft je\. Ren weg, geef plankgas met je auto, of ga mee: dan zit je 4 minuten vast\./);
+    assert.deepEqual(await knoppen(page), ['Rennen, 30 tot 60% kans', 'Plankgas met je sport, 37 tot 67% kans', 'Meegaan']);
+    assert.match(await page.evaluate(() => document.querySelector('.vlucht').innerText), /De politie heeft je\. Ren weg, geef plankgas met je auto of ga mee: dan zit je 4 minuten vast\./);
     await page.click('[data-actie="klus-vlucht-mee"]');
-    await S.H.tot(page, () => /Je ging rustig mee/.test((document.querySelector('.vlucht') || {}).innerText || ''), null, 15000);
+    assert.match(await banner(page), /^Meegegaan, \d+ minuten? cel/);
     const r = await vluchtRij(t);
     assert.deepEqual([r.status, r.u.meegegaan, r.u.ontsnapt], ['klaar', true, false]);
     assert.ok(r.u.cel && r.u.cel.duurS > 0);
@@ -240,7 +244,7 @@ test('vlucht perfect en niets: de score telt in de vluchtkans (45 + vaardigheid 
       assert.equal(r.u.kansVoor, kv);
       assert.equal(r.u.kans, Math.round(Math.min(95, Math.max(5, kv + 30 * (r.u.s - 0.5))) * 10) / 10);
       assert.match(zin, r.u.ontsnapt ? /Ontkomen!/ : /Gepakt\./);
-      await S.H.tot(page, () => !!document.querySelector('.vlucht--goed, .vlucht--mis'), null, 15000);
+      assert.match(await banner(page), r.u.ontsnapt ? /^Ontkomen/ : /^Toch gepakt, \d+ minuten? cel/);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
@@ -251,7 +255,7 @@ test('vlucht: verversen midden in het spel zet je terug (Speel verder), overslaa
   const t = await zetVlucht(sp);
   const { context, page, fouten } = await openKlussen(sp);
   try {
-    assert.deepEqual(await knoppen(page), ['Rennen, 45% kans', 'Meegaan']);
+    assert.deepEqual(await knoppen(page), ['Rennen, 30 tot 60% kans', 'Meegaan']);
     await page.click('[data-actie="klus-vlucht"][data-arg="rennen"]');
     await S.begin(page);
     await page.clock.runFor(1500);
@@ -278,7 +282,7 @@ test('vlucht: verversen midden in het spel zet je terug (Speel verder), overslaa
     await S.H.tot(page, () => !!document.querySelector('.vlucht__keuzes [data-arg="rennen"]'), null, 30000);
     await page.click('[data-actie="klus-vlucht"][data-arg="rennen"]');
     await S.overslaan(page);
-    await S.H.tot(page, () => !!document.querySelector('.vlucht--goed, .vlucht--mis'), null, 15000);
+    await banner(page);
     const r2 = await vluchtRij(t2);
     assert.deepEqual([r2.u.telt, r2.u.s, r2.u.kans], ['overgeslagen', 0.3, 39]);
     assert.deepEqual(fouten.filter(f => !/422/.test(f)), []);

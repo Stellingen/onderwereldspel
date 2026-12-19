@@ -12,7 +12,7 @@
 //   5. `perfect` wint 20 van 20 zaden (10 met toets, 10 met tik); elke druk is zichtbaar in hetzelfde beeld (ring in de
 //      handler) en zijn uitslag in het eerstvolgende beeld, ook op het canvas (het vakje van de ronde kleurt);
 //   6. `niets` verliest altijd;
-//   7. het eigen personage staat in beeld (de testkleur van de beanie in de pixels), een ander personage niet, en tijdens het
+//   7. het eigen personage staat in beeld (de testkleur van zijn testkleding in de pixels), een ander personage niet, en tijdens het
 //      spelen wordt geen sprite, laag, beeld of tekenlijst bijgebouwd;
 //   8. pauze zet de speltijd stil en haalt het veld uit beeld, Overslaan geeft overslaan, Ruime timing wint en blijft ≤ 0,7.
 // Op echte tijd met de processor 4 × vertraagd op telefoonformaat: beelden per seconde (meting; de eis van 55 geldt op een
@@ -35,11 +35,8 @@ const LOGICA = require(path.join(ROOT, `gedeeld/mg/${SPEL}.js`));
 const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 const MISDADEN = require(path.join(ROOT, 'gedeeld/regels/misdaden.js'));
 
-// het testaccount: een beanie in de testkleur (mint komt in geen enkele basiskleding voor), zoals de raamwerktest
-const TESTKLEUR = 'mint';
-const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'beanie', kleur: TESTKLEUR } });
-const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
+// het testaccount: een T-shirt in de testkleur (testkleding van het testpersonage, zie mg-klus-hulp.js TESTKLEUR)
+const { TESTKLEUR, TESTPERSOON, ANDERE_PERSOON, kleedTest } = require('./mg-klus-hulp');
 
 // rangen van de klussen met dit spel: de band geldt op de laagste en de hoogste
 const RANG = { lo: 99, hi: -1 };
@@ -244,6 +241,7 @@ async function open({ nepklok = true, telefoon = false, cpu = 1, persoon = TESTP
   await page.evaluate(p => { S.profiel.char = p; OW.na(); }, persoon);
   if (nepklok) { await page.clock.pauseAt(Date.now() + 2000); await spoel(page, 3000); }
   else await slaap(300);
+  if (persoon === TESTPERSOON) await kleedTest(page);
   return { context, page, fouten };
 }
 
@@ -398,8 +396,8 @@ test('nep-klok: niets doen verliest altijd', async () => {
 // pixels van de testkleur (en zijn tinten) in de rechthoek van het eigen personage
 async function testkleurPixels(page) {
   return page.evaluate(id => {
-    const P = OW.Persoon, t = P.tonenStof(P.STOF[id].c);
-    const doelen = [t.b, t.h, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    const t = OW.Man.kleding.stof(null, { c: { c: id } });
+    const doelen = [t.b, t.l, t.s, t.r, t.d, id].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
     const c = MG.huidig.doek.canvas, s = c.width / 360;
     const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * s));
     const x0 = Math.max(0, x), y0 = Math.max(0, y);

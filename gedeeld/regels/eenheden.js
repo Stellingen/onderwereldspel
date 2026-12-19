@@ -26,7 +26,7 @@
   var UUR_ENERGIE = 60;       // U(r) = 60 × W(r)
   var DAG_ENERGIE = 1000;     // I(r) = 1.000 × W(r)
   var PLAFOND_CENT = 1e15;    // hoogste saldo per rekening (D22; besluit van de groepseigenaar, ruim binnen 2^53)
-  var STARTGELD_W = 10;       // startgeld: 10 × W(0) = € 100 contant zwart bij registreren (D102)
+  var STARTGELD_W = 25;       // startgeld: 25 × W(0) = € 250 contant zwart bij registreren (D102; eenvoudronde 19 dec)
 
   function rang(r) {
     if (typeof r !== 'number' || !Number.isInteger(r) || r < 0 || r >= RANGEN) {

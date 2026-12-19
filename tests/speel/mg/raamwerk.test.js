@@ -28,11 +28,8 @@ const TABEL = require(path.join(ROOT, 'gedeeld/mg/tabel.js'));
 const PROEF = require(path.join(ROOT, 'gedeeld/mg/proef.js'));
 const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 
-// het testaccount: een beanie in de testkleur (mint komt in geen enkele basiskleding voor)
-const TESTKLEUR = 'mint';
-const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'beanie', kleur: TESTKLEUR } });
-const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
+// het testaccount: een T-shirt in de testkleur (testkleding van het testpersonage, zie mg-klus-hulp.js TESTKLEUR)
+const { TESTKLEUR, TESTPERSOON, ANDERE_PERSOON, kleedTest } = require('./mg-klus-hulp');
 
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 
@@ -198,6 +195,7 @@ async function open({ nepklok = true, telefoon = false, cpu = 1, persoon = TESTP
   await page.evaluate(p => { S.profiel.char = p; OW.na(); }, persoon);
   if (nepklok) { await page.clock.pauseAt(Date.now() + 2000); await spoel(page, 3000); }
   else await slaap(300);
+  if (persoon === TESTPERSOON) await kleedTest(page);
   return { context, page, fouten };
 }
 
@@ -517,8 +515,8 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
       await start(page, { zaad: 9, moeilijk: 0.5 });
       await page.clock.runFor(100);
       const r = await page.evaluate(() => {
-        const P = OW.Persoon, k = OW.kleding.kleur('werkjas', 'oranje').c, t = P.tonenStof(k);
-        const doelen = [t.b, t.h, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+        const k = OW.kleding.kleur('spijkerjack', 'blauw').c, t = OW.Man.kleding.stof(null, { c: { c: k } });
+        const doelen = [t.b, t.l, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
         const c = MG.huidig.doek.canvas, sc = c.width / 360;
         const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * sc));
         const x0 = Math.max(0, x), y0 = Math.max(0, y);
@@ -533,9 +531,10 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
       return r;
     };
     const zonder = await meet();
-    await page.evaluate(() => OW.kleding.zet({ aan: { jas: { id: 'werkjas', variant: 'oranje' } }, toon: {} }));
+    // (de oranje werkjas van eerst bestaat niet meer in de catalogus; een vervallen stuk verdwijnt stil uit de kast)
+    await page.evaluate(() => OW.kleding.zet({ aan: { jas: { id: 'spijkerjack', variant: 'blauw' } }, toon: {} }));
     const met = await meet();
-    console.log(`# kast in de minigame: oranje werkjas ${zonder.n} → ${met.n} pixels`);
+    console.log(`# kast in de minigame: blauw spijkerjack ${zonder.n} → ${met.n} pixels`);
     assert.ok(met.n > 100 && met.n > zonder.n * 5 + 50, `de jas staat aan in de minigame: ${zonder.n} → ${met.n} pixels`);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -544,8 +543,8 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
 // pixels van de testkleur (en zijn tinten) in de rechthoek van het personage
 async function testkleurPixels(page) {
   return page.evaluate(id => {
-    const P = OW.Persoon, t = P.tonenStof(P.STOF[id].c);
-    const doelen = [t.b, t.h, t.s, t.d].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+    const t = OW.Man.kleding.stof(null, { c: { c: id } });
+    const doelen = [t.b, t.l, t.s, t.r, t.d, id].map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
     const c = MG.huidig.doek.canvas, s = c.width / 360;
     const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * s));
     const x0 = Math.max(0, x), y0 = Math.max(0, y);

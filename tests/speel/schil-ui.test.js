@@ -6,37 +6,59 @@
 //  2. tabbalk (390) en zijbalk (1440) met het toetsenbord: Tab tot de plek, Enter gaat erheen, focus zichtbaar in beide thema's;
 //  3. een venster (postvak achter de bel) houdt de focus vast, Escape sluit, de focus gaat terug naar de bel;
 //  4. een wijziging van het geld laat de teller lopen en verandert niets anders in de schil;
-//  5. melding: onderin, voorgelezen via #sr-status, in het postvak met een badge; bajes: de tab Straat heet Bajes en terug.
+//  5. melding: in de HUD onder de rij (nooit over de pagina), voorgelezen via #sr-status, in het postvak met een badge; een
+//     klusuitslag wordt nooit een melding; bajes: de tab Misdaden heet Bajes en terug;
+//  6. eenvoudronde (besluit 19 december): tabs Start, Misdaden, Casino, Geld, Jij, Geld pas vanaf Loopjongen, onderdelen
+//     alleen als ze open zijn, geen onderdelen op Misdaden, kleur per plek, Nacht altijd standaard, HUD op de telefoon
+//     alleen contant, energie, hitte en buste, hooguit drie lagen boven de inhoud, Mo alleen als zijn opdracht nu kan,
+//     hooguit één uitlegvak per sessie.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const mysql = require('mysql2/promise');
 const { chromium } = require('playwright');
-const { URL } = require('../hulp/omgeving');
+const { URL, SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
 const persoonHulp = require('../hulp/persoon');
+const RANG = require('../../gedeeld/regels/rangen');
 
 const SPRITE = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'klik', 'src', 'ui', 'iconen.svg'), 'utf8');
 let browser;
-let staat;
+let staat;          // een nieuwe speler (Groentje)
+let staatVerder;    // een speler op Sjacheraar: Geld en het casino zijn open
 
-test.before(async () => {
-  browser = await chromium.launch();
+async function nieuwAccount(xp) {
   const ctx = await browser.newContext();
+  const naam = `Schil_${crypto.randomBytes(4).toString('hex')}`;
   const r = await ctx.request.post(URL + '/api/registreer', {
     headers: { Origin: URL, 'X-OW': '1' },
-    data: { naam: `Schil_${crypto.randomBytes(4).toString('hex')}`, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
+    data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
   });
   assert.equal(r.status(), 201, 'registreren');
   // een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); dit account krijgt meteen een personage
   await persoonHulp.geefPersoon(ctx.request, URL);
-  staat = await ctx.storageState();
+  const st = await ctx.storageState();
   await ctx.close();
+  if (xp) {
+    const db = await mysql.createConnection({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, timezone: 'Z' });
+    try {
+      const [[a]] = await db.query('SELECT id FROM accounts WHERE naam = ?', [naam]);
+      await db.query('UPDATE tegoed SET xp = ?, rang = ? WHERE account_id = ?', [xp, RANG.stand(xp).rang, a.id]);
+    } finally { await db.end(); }
+  }
+  return st;
+}
+
+test.before(async () => {
+  browser = await chromium.launch();
+  staat = await nieuwAccount(0);
+  staatVerder = await nieuwAccount(RANG.RANGEN[3].xp + 10);
 });
 test.after(async () => { if (browser) await browser.close(); });
 
-async function open({ breed = 390, thema = 'nacht', pad = '/game' } = {}) {
-  const context = await browser.newContext({ storageState: staat, viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
+async function open({ breed = 390, thema = 'nacht', pad = '/game', verder = false, st = null } = {}) {
+  const context = await browser.newContext({ storageState: st || (verder ? staatVerder : staat), viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
     colorScheme: thema === 'dag' ? 'light' : 'dark' });
   const page = await context.newPage();
   const fouten = [];
@@ -70,8 +92,9 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
         status: document.querySelectorAll('[role="status"]').length, alarm: document.querySelectorAll('[role="alert"]').length,
         live: document.querySelectorAll('[aria-live]').length,
         sprites: document.querySelectorAll('svg symbol#i-bel').length,
-        tabs: [...document.querySelectorAll('.tabbalk__knop')].map(a => a.textContent.trim()),
-        zij: [...document.querySelectorAll('.zijbalk__hoofd[data-plek]')].map(a => a.textContent.trim()),
+        tabs: [...document.querySelectorAll('.tabbalk__knop')].filter(a => !a.hidden).map(a => a.textContent.trim()),
+        zij: [...document.querySelectorAll('.zijbalk__groep')].filter(g => !g.hidden).map(g => g.querySelector('.zijbalk__hoofd').textContent.trim()),
+        deel: document.body.getAttribute('data-deel'),
         thema: document.documentElement.getAttribute('data-thema'),
         scroll: [document.documentElement.scrollWidth, innerWidth],
         zwart: document.querySelector('[data-s="zwart"]').textContent,
@@ -82,13 +105,16 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
       assert.equal(uit.alarm, 1, 'precies één role=alert');
       assert.equal(uit.live, 0, 'de zichtbare meldingen zijn zelf geen live-regio');
       assert.equal(uit.sprites, 1, 'de iconen staan één keer in de pagina');
-      assert.deepEqual(uit.tabs, ['Start', 'Straat', 'Geld', 'Casino', 'Jij']);
-      assert.deepEqual(uit.zij, ['Start', 'Straat', 'Geld', 'Casino', 'Jij']);
-      assert.equal(uit.thema, thema === 'dag' ? 'dag' : null, 'thema volgt het toestel (S.inst.thema = auto)');
+      // een nieuwe speler: vier tabs, Geld komt bij Loopjongen
+      assert.deepEqual(uit.tabs, ['Start', 'Misdaden', 'Casino', 'Jij']);
+      assert.deepEqual(uit.zij, ['Start', 'Misdaden', 'Casino', 'Jij']);
+      assert.equal(uit.deel, 'start', 'Start heeft ook een kleur (neutraal)');
+      assert.equal(uit.thema, null, 'Nacht is altijd de standaard, ook op een toestel in lichte stand');
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
       assert.match(uit.zwart, /^€ \d/, 'contant geld uit OW.geld');
-      // een nieuw account met personage krijgt eerst de opdrachten van Mo (M1-24, prioriteit mo); daarna het volgende doel
-      assert.match(uit.doel, /^(Word Straatschoffie nog \d+ XP|.+ Opdracht van Mo)$/);
+      // een nieuw account met personage krijgt eerst de opdrachten van Mo (M1-24, prioriteit mo); de strook op de telefoon
+      // toont alleen Mo, het doel in de HUD op de computer ook het volgende doel
+      assert.match(uit.doel, breed < 1024 ? /^Doe je eerste klus Opdracht van Mo$/ : /^(Word Straatschoffie nog \d+ XP|.+ Opdracht van Mo)$/);
       assert.match(uit.hudNaam, /^Contant, zwart geld: € \d/, 'de naam begint met wat er staat, met de uitleg ervoor in .vh');
       // de zichtbare plek: tabbalk op de telefoon, zijbalk op de computer
       assert.equal(await page.locator(breed < 1024 ? '.tabbalk' : '.zijbalk').isVisible(), true);
@@ -143,7 +169,7 @@ test('HUD op 390 tot 1440 px: niets over elkaar, de opdracht van het doel heel, 
       if (breed >= 1366) assert.ok(uit.hoogte <= 70, `één regel op ${breed} px (${uit.hoogte})`);
       // een rijke speler (speeltest desktop): bedragen in miljarden laten de HUD niet groeien en niets loopt uit zijn vak
       await page.evaluate(() => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { zwart: 42000000000, kluis: 5000000000, bank: 536974529900 }) }));
-      await page.waitForFunction(() => /mld/.test(document.querySelector('[data-s="bank-klein"]').textContent + document.querySelector('[data-s="bank"]').textContent));
+      await page.waitForFunction(() => /mld/.test(document.querySelector('[data-s="bank"]').textContent));
       await page.waitForTimeout(1200);                       // de teller loopt naar het nieuwe bedrag
       const rijk = await page.evaluate(() => {
         const hud = document.getElementById('hud');
@@ -173,10 +199,15 @@ test('de iconen in de pagina zijn gelijk aan ui/iconen.svg', async () => {
 
 test('tabbalk op 390 px met het toetsenbord, focus zichtbaar in Nacht en Dag', async () => {
   for (const thema of ['nacht', 'dag']) {
-    const { context, page, fouten } = await open({ thema });
+    const { context, page, fouten } = await open({ thema, verder: true });
     try {
+      // Dag alleen als de speler hem kiest (Jij › Instellingen zet S.inst.thema)
+      if (thema === 'dag') await page.evaluate(() => { S.inst.thema = 'dag'; OW.na(); });
+      await page.waitForFunction(t => document.documentElement.getAttribute('data-thema') === t, thema === 'dag' ? 'dag' : null);
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.tabbalk__knop')].filter(a => !a.hidden).map(a => a.textContent.trim())),
+        ['Start', 'Misdaden', 'Casino', 'Geld', 'Jij'], 'vanaf Loopjongen vijf tabs');
       let f = null;
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 90; i++) {
         await page.keyboard.press('Tab');
         f = await focusInfo(page);
         assert.ok(f.zichtbaar, `focus zichtbaar op ${f.tag} ${f.cls} ${f.tekst} (${thema})`);
@@ -190,7 +221,7 @@ test('tabbalk op 390 px met het toetsenbord, focus zichtbaar in Nacht en Dag', a
       assert.equal(await page.locator('.tabbalk__knop[aria-current="page"]').textContent(), 'Geld');
       assert.equal(await page.locator('body').getAttribute('data-deel'), 'geld');
       assert.equal(await page.locator('h1').textContent(), 'Bank');
-      assert.equal(await page.locator('.tabs--plek:visible .tab').count(), 4, 'Bank, Beurs, Bezit, Witwassen');
+      assert.equal(await page.locator('.tabs--plek:visible .tab').count(), 4, 'Bank, Beurs, Bezit, Witwassen (Beurs vanaf Sjacheraar)');
       // de onderdelen passen op 390 px zonder schuiven
       assert.ok(await page.evaluate(() => { const n = document.querySelector('.tabs--plek:not([hidden])'); return n.scrollWidth <= n.clientWidth; }));
       // de plek onthoudt zijn onderdeel; nog een keer op de actieve plek gaat naar het begin
@@ -210,8 +241,9 @@ test('tabbalk op 390 px met het toetsenbord, focus zichtbaar in Nacht en Dag', a
 
 test('zijbalk op 1440 px met het toetsenbord, focus zichtbaar in Nacht en Dag', async () => {
   for (const thema of ['nacht', 'dag']) {
-    const { context, page, fouten } = await open({ breed: 1440, thema });
+    const { context, page, fouten } = await open({ breed: 1440, thema, verder: true });
     try {
+      if (thema === 'dag') await page.evaluate(() => { S.inst.thema = 'dag'; OW.na(); });
       // eerste tabstop: Naar de inhoud
       await page.keyboard.press('Tab');
       let f = await focusInfo(page);
@@ -249,6 +281,10 @@ test('een venster houdt de focus vast en geeft hem terug aan de knop die het ope
   for (const breed of [390, 1440]) {
     const { context, page, fouten } = await open({ breed });
     try {
+      // de bel staat er pas na de eerste melding
+      assert.equal(await page.locator('.hud__bel[data-actie="schil-postvak"]').isVisible(), false, 'nog geen bel');
+      await page.evaluate(() => OW.meld({ soort: 'info', titel: 'Je kluis is gevuld' }));
+      await page.locator('.hud__bel[data-actie="schil-postvak"]').waitFor();
       await page.locator('.hud__bel[data-actie="schil-postvak"]').focus();
       await page.keyboard.press('Enter');
       await page.waitForSelector('dialog:modal');
@@ -323,54 +359,148 @@ test('een wijziging van het geld laat de teller lopen zonder dat de rest van de 
   } finally { await context.close(); }
 });
 
-test('melding onderin, voorgelezen en in het postvak; bajes als toestand van de tab Straat', async () => {
+test('melding in de HUD, voorgelezen en in het postvak; klusuitslag nooit; bajes als toestand van de tab Misdaden', async () => {
   const { context, page, fouten } = await open();
   try {
     await page.evaluate(() => OW.meld({ soort: 'winst', titel: 'Opgehaald: ' + OW.geld.tekst(184000), tekst: 'Kas van de snackbar' }));
     await page.locator('.melding--winst').waitFor();
     await page.waitForFunction(() => /^Opgehaald: € 1\.840\. Kas van de snackbar$/.test(document.getElementById('sr-status').textContent));
     await page.waitForFunction(() => document.querySelector('[data-s="badge"]').textContent === '1' && !document.querySelector('[data-s="badge"]').hidden);
-    // de melding ligt boven de tabbalk en raakt hem niet
-    const [m, t] = await page.evaluate(() => [document.querySelector('.melding').getBoundingClientRect().bottom, document.querySelector('.tabbalk').getBoundingClientRect().top]);
-    assert.ok(m <= t, 'melding boven de tabbalk');
+    // de melding staat in de HUD onder de rij, op de plek van de strook, en ligt over niets van de pagina
+    const plek = await page.evaluate(() => {
+      const m = document.querySelector('.melding'), rij = document.querySelector('.hud__rij'), pag = document.getElementById('pagina');
+      const r = m.getBoundingClientRect();
+      const onder = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { inHud: !!m.closest('#hud'), onderRij: r.top >= rij.getBoundingClientRect().bottom - 1, bovenPagina: r.bottom <= pag.getBoundingClientRect().top + 1,
+        strook: getComputedStyle(document.querySelector('.doelstrook')).display, raakt: !!onder && m.contains(onder) };
+    });
+    assert.deepEqual(plek, { inHud: true, onderRij: true, bovenPagina: true, strook: 'none', raakt: true });
+    // één tegelijk: een tweede vervangt de eerste
+    await page.evaluate(() => OW.meld({ soort: 'info', titel: 'Tweede melding' }));
+    await page.waitForFunction(() => document.querySelectorAll('.melding:not(.is-weg)').length === 1 && /Tweede/.test(document.querySelector('.melding:not(.is-weg)').textContent));
     // sluiten met de knop van 44 px
-    const knop = page.locator('.melding [data-melding-sluit]');
+    const knop = page.locator('.melding:not(.is-weg) [data-melding-sluit]');
     const k = await knop.boundingBox();
     assert.ok(k.width >= 44 && k.height >= 44);
     await knop.click();
-    await page.locator('.melding').waitFor({ state: 'detached' });
+    await page.locator('.melding').first().waitFor({ state: 'detached' });
     // in het postvak; na sluiten gelezen
     await page.locator('.hud__bel[data-actie="schil-postvak"]').click();
     await page.locator('dialog .rij.is-nieuw', { hasText: 'Opgehaald' }).waitFor();
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('[data-s="badge"]').hidden);
-    // hertest punt 17: een gewone klus (postvak: false) staat even in beeld maar komt niet in de bel
+    // een klusuitslag (groep 'klus') wordt nooit een melding: niet in beeld, niet in het postvak, wel voorgelezen
     const voor = await page.evaluate(() => S.log.length);
-    await page.evaluate(() => { for (let i = 0; i < 5; i++) OW.meld({ soort: 'winst', titel: 'Gelukt: € 38', groep: 'klus', postvak: false }); });
-    await page.locator('.melding--winst', { hasText: 'Gelukt' }).first().waitFor();
+    await page.evaluate(() => {
+      for (let i = 0; i < 5; i++) OW.meld({ soort: 'winst', titel: 'Gelukt: € 38', groep: 'klus', postvak: false });
+      OW.meld({ soort: 'verlies', titel: 'Gepakt', tekst: 'Je gaat de bajes in.', groep: 'klus' });
+    });
+    await page.waitForFunction(() => document.getElementById('sr-status').textContent === 'Gepakt. Je gaat de bajes in.');
+    assert.equal(await page.locator('.melding').count(), 0, 'geen melding voor een klus');
     assert.equal(await page.evaluate(() => S.log.length), voor);
     assert.equal(await page.evaluate(() => document.querySelector('[data-s="badge"]').hidden), true);
-    // de straatklussen geven postvak: false mee bij gelukt en mislukt, niet bij gepakt
-    const bron = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../public/klik/src/paginas/straat-klussen.js'), 'utf8');
-    assert.match(bron, /meldGelukt\(geld\(u\.buit\)\)[^\n]*postvak: false/);
-    assert.match(bron, /titel: t\.meldMislukt[^\n]*postvak: false/);
-    assert.doesNotMatch(bron, /meldGepakt[^\n]*postvak: false/);
     // de oude vorm uit de kern komt ook hier terecht
     await page.evaluate(() => OW.melding('Er ging iets mis. Probeer het nog eens.', 'slecht'));
     await page.locator('.melding--fout').waitFor();
 
-    // bajes: de tab Straat heet Bajes, met een afteller en een rode kleur; na de cel weer Straat
+    // bajes: de tab Misdaden heet Bajes, met een afteller en een rode kleur; na de cel weer Misdaden. De strook zegt het
+    // niet nog een keer (de tab staat al in beeld)
     await page.evaluate(() => OW.tegoed.neem({ bronnen: Object.assign({}, T.bron, { nu: OW.nu(), cel: { tot: OW.nu() + 2500 } }) }));
     const straat = page.locator('.tabbalk__knop[data-plek="straat"]');
     await page.waitForFunction(() => document.querySelector('.tabbalk__knop[data-plek="straat"] .tabbalk__naam').textContent === 'Bajes');
     assert.equal(await straat.getAttribute('href'), '/game/bajes');
     assert.match(await straat.locator('.tijdstip').textContent(), /^0:0\d$/);
-    assert.match(await page.locator('.doelstrook').textContent(), /Je zit in de bajes vrij over 0:0\d/);
+    assert.doesNotMatch(await page.locator('.doelstrook').textContent(), /bajes/);
     await straat.click();
     await page.waitForURL(URL + '/game/bajes');
     assert.equal(await page.locator('h1').textContent(), 'Bajes');
-    await page.waitForFunction(() => document.querySelector('.tabbalk__knop[data-plek="straat"] .tabbalk__naam').textContent === 'Straat', null, { timeout: 6000 });
+    await page.waitForFunction(() => document.querySelector('.tabbalk__knop[data-plek="straat"] .tabbalk__naam').textContent === 'Misdaden', null, { timeout: 6000 });
     assert.equal(await straat.getAttribute('href'), '/game/straat/klussen');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
+});
+
+test('eenvoud op 390 px: Misdaden zonder onderdelen, kleur per plek, HUD met vier dingen, hooguit drie lagen boven de inhoud', async () => {
+  // een verse speler: nog nooit een melding, dus ook geen bel
+  const { context, page, fouten } = await open({ pad: '/game/straat/klussen', st: await nieuwAccount(0) });
+  try {
+    await page.waitForFunction(() => document.querySelector('#pagina h1'));
+    const uit = await page.evaluate(() => {
+      const zicht = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+      const h1 = document.querySelector('#pagina h1');
+      // alles wat boven de kop van de pagina staat en de volle breedte neemt: de lagen
+      const lagen = ['.hud__rij', '.doelstrook', '.melding', '.tabs--plek', '.balk', '#pagina .tipvak'].flatMap(k => [...document.querySelectorAll(k)])
+        .filter(zicht).filter(el => el.getBoundingClientRect().bottom <= h1.getBoundingClientRect().top + 1).map(el => el.className);
+      const kleur = k => getComputedStyle(document.body).getPropertyValue(k).trim();
+      return {
+        onderdelen: [...document.querySelectorAll('.tabs--plek')].filter(zicht).length,
+        subZij: document.querySelectorAll('[data-groep="straat"] .zijbalk__sub').length,
+        lagen, deel: document.body.getAttribute('data-deel'), kleur: kleur('--deel'), oranje: kleur('--deel-misdaden'),
+        tabKleur: getComputedStyle(document.querySelector('.tabbalk__knop[aria-current="page"] .ico')).color,
+        hud: [...document.querySelectorAll('.hud__rij > *')].filter(zicht).map(el => el.classList[el.classList.contains('hud__vak') ? 1 : 0])
+      };
+    });
+    assert.equal(uit.onderdelen, 0, 'geen onderdelen op Misdaden');
+    assert.equal(uit.subZij, 0, 'Werk, Auto’s en Huurmoord niet meer in de schil');
+    assert.ok(uit.lagen.length >= 1 && uit.lagen.length <= 2, `HUD en hooguit Mo boven de kop: ${uit.lagen}`);
+    assert.equal(uit.deel, 'straat');
+    assert.equal(uit.kleur, uit.oranje, 'Misdaden is oranje');
+    assert.notEqual(uit.tabKleur, '', 'de actieve tab in de kleur van de plek');
+    assert.deepEqual(uit.hud, ['hud__portret', 'hud__geld', 'hud__energie', 'hud__gezocht'], 'contant, energie, hitte en de buste; meer niet');
+    // elke plek een andere kleur
+    const kleuren = {};
+    for (const pad of ['/game', '/game/straat/klussen', '/game/casino', '/game/jij']) {
+      await page.evaluate(p => OW.ga(p), pad);
+      await page.waitForFunction(p => location.pathname === p, pad);
+      kleuren[pad] = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--deel').trim());
+    }
+    assert.equal(new Set(Object.values(kleuren)).size, 4, JSON.stringify(kleuren));
+    // Casino voor een nieuwe speler: dicht, dus geen onderdelen
+    assert.equal(await page.locator('.tabs--plek:visible').count(), 0, 'geen onderdelen bij een dicht casino');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('Mo alleen als zijn opdracht nu kan; hooguit één uitlegvak per sessie', async () => {
+  const { context, page, fouten } = await open();
+  try {
+    await page.waitForFunction(() => OW.eersteDag && OW.eersteDag.laatst);
+    assert.match(await page.locator('.doelstrook').textContent(), /Opdracht van Mo/);
+    // de server zegt: niets open op je rang, eerst Loopjongen. Dat is geen opdracht: geen strook
+    await page.evaluate(() => {
+      OW.eersteDag.vraag = () => Promise.resolve(OW.eersteDag.laatst);          // geen nieuw antwoord van de server
+      OW.eersteDag.laatst = Object.assign({}, OW.eersteDag.laatst, { opdracht: null, wachtRang: 2, klaar: false });
+      OW.na(false);
+    });
+    await page.waitForFunction(() => document.querySelector('.doelstrook').hidden);
+    assert.equal(await page.evaluate(() => OW.doel.strook(S, T, OW.nu())), null);
+    // de strook brengt je met één tik naar de plek
+    await page.evaluate(() => { OW.eersteDag.laatst = Object.assign({}, OW.eersteDag.laatst, { opdracht: 'klus1', wachtRang: null }); OW.na(false); });
+    await page.waitForFunction(() => !document.querySelector('.doelstrook').hidden);
+    await page.locator('.doelstrook').click();
+    await page.waitForURL(URL + '/game/straat/klussen');
+    // uitleg: na één tipvak deze sessie geen tweede
+    const n = await page.evaluate(() => [OW.uitleg.tipvak('e3-een', { titel: 'Een', tekst: 'een' }), OW.uitleg.tipvak('e3-twee', { titel: 'Twee', tekst: 'twee' })]
+      .map(r => String((r && r.html) || r || '')).filter(x => x.includes('tipvak')).length);
+    assert.ok(n <= 1, `hooguit één uitlegvak (${n})`);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('eenvoud op 390 px: ook op Geld en Casino hooguit drie lagen boven de inhoud', async () => {
+  for (const pad of ['/game/geld/bank', '/game/casino']) {
+    const { context, page, fouten } = await open({ pad, verder: true });
+    try {
+      await page.waitForFunction(() => document.querySelector('#pagina h1'));
+      const lagen = await page.evaluate(() => {
+        const zicht = el => el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none';
+        const kop = document.querySelector('#pagina h1').getBoundingClientRect().top;
+        return ['.hud__rij', '.doelstrook', '.melding', '.tabs--plek'].flatMap(k => [...document.querySelectorAll(k)])
+          .filter(zicht).filter(el => el.getBoundingClientRect().bottom <= kop + 1).map(el => el.className.split(' ')[0]);
+      });
+      // HUD en de onderdelen; de kop is de derde. Mo wijkt hier (zijn opdracht staat elders of je bent er al)
+      assert.deepEqual(lagen, ['hud__rij', 'tabs'], `${pad}: ${lagen}`);
+      assert.deepEqual(fouten, []);
+    } finally { await context.close(); }
+  }
 });

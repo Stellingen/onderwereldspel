@@ -24,8 +24,8 @@
   .zijbalk__sub a{display:flex;align-items:center;min-block-size:var(--raak);padding:0 var(--s-3);border-radius:var(--r-s);
     color:var(--tekst-2);text-decoration:none;font-size:var(--t-s);white-space:nowrap}
   .zijbalk__sub a:hover{color:var(--tekst);background:var(--vlak)}
-  .zijbalk__sub a[aria-current="page"]{color:var(--tekst);font-weight:var(--g-half);box-shadow:inset 3px 0 0 var(--messing-lijn)}
-  .zijbalk__sub a[aria-current="page"]:focus-visible{box-shadow:inset 3px 0 0 var(--messing-lijn),var(--focus)}
+  .zijbalk__sub a[aria-current="page"]{color:var(--tekst);font-weight:var(--g-half);box-shadow:inset 3px 0 0 var(--deel,var(--messing-lijn))}
+  .zijbalk__sub a[aria-current="page"]:focus-visible{box-shadow:inset 3px 0 0 var(--deel,var(--messing-lijn)),var(--focus)}
   /* wat er klaarstaat, in de lege ruimte van de zijbalk; zonder iets klaar is het blok er niet */
   .zijbalk__klaar{margin-block-start:var(--s-6);padding:var(--s-3);border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn)}
   .zijbalk__klaar h2{font-family:var(--f-tekst);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);font-weight:var(--g-half);margin:0 0 var(--s-1) var(--s-1)}

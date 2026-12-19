@@ -42,8 +42,7 @@
     gezondheid: t(60, 'vast'),
     hitte: t(120, 'L'),                                  // hitte −1
     // Klus, cel, ziekenhuis
-    klusWacht: t(null, 'L', { bron: 'klus.wacht', min: 60, max: 18 * MIN }),
-    weggestuurd: t(null, 'L', { bron: 'klus.wacht', factor: 2 }),
+    klusWacht: t(null, 'L', { bron: 'klus.wacht' }),     // 15 s, alleen die klus (misdaden.js F.WACHT)
     cel: t(null, 'L', { bron: 'klus.cel', max: 60 * MIN }),
     bajeswerk: t(2 * MIN, 'vast'),
     ziekenhuis: t(20 * MIN, 'L'),
@@ -96,7 +95,7 @@
 
   /*
    * Duur in seconden.
-   * opt: { klus (voor klusWacht, weggestuurd, cel), niveau (training), basis (voor timers zonder vaste duur),
+   * opt: { klus (voor klusWacht en cel), niveau (training), basis (voor timers zonder vaste duur),
    *        beginnersdag (energie), inCel (energie) }
    */
   function duur(naam, tier, opt) {
@@ -114,7 +113,7 @@
       return e;
     }
     var s = T.s;
-    if (T.bron === 'klus.wacht') s = opt.klus.wacht * (T.factor || 1);
+    if (T.bron === 'klus.wacht') s = opt.klus.wacht;
     else if (T.bron === 'klus.cel') s = Math.min(T.max, opt.klus.cel * MIN);
     else if (T.bron === 'niveau') s = T.s * (1 + (opt.niveau || 0) / 4);
     else if (s === null) s = opt.basis;

@@ -1,11 +1,9 @@
-/* HUD: altijd in beeld (ontwerp 03 §3.4). Telefoon één rij van 60 px plus de doelstrook van 44 px; computer één rij van
-   68 px met het doel erin. Alleen tekstknopen en attributen veranderen (ui/schil.js); cijfers die lopen hebben tabelcijfers. */
+/* HUD: altijd in beeld (ontwerp 03 §3.4). Telefoon: één rij van 60 px (contant, energie, hitte, buste), alleen als het
+   moet een strook van 44 px eronder (Mo, vlucht of melding). Computer één rij van 68 px met het doel erin. Alleen tekstknopen en attributen veranderen (ui/schil.js); cijfers die lopen hebben tabelcijfers. */
 @layer schil{
 .hud{position:sticky;inset-block-start:0;z-index:var(--stapel-balk);background:var(--bg-diep);border-block-end:1px solid var(--lijn);
   padding-block-start:env(safe-area-inset-top,0px);container:hud/inline-size}
-/* De HUD is zo breed als de kolom (op de computer het scherm min de zijbalk). Tussenmaten die geen breekpunt van het spel
-   zijn (400, 600, 1040, 1600 px) zijn
-   containerqueries op de HUD zelf; de breekpunten 640/1024/1440 blijven @media (tests/eenheid/css.test.js). */
+/* tussenmaten (400, 600, 1040, 1600) zijn containerqueries op de HUD; breekpunten blijven @media */
 /* vanaf drie sterren een dunne rode streep boven de HUD */
 .hud::before{content:"";position:absolute;inset:0 0 auto 0;block-size:3px;background:var(--gezocht);opacity:0;transition:opacity var(--d-snel) linear}
 .hud--heet::before{opacity:1}
@@ -43,6 +41,7 @@
 .hud__gezocht .sterren{block-size:var(--s-4)}
 .hud__bel{flex:none;inline-size:var(--raak);min-inline-size:var(--raak);justify-content:center;padding:0;margin-inline-start:auto}
 .hud__bel .badge{inset-block-start:3px;inset-inline-end:3px}
+@media (width < 1024px){.hud__bel[data-s="bel"]:not([data-nieuw]){display:none}}
 
 /* +€ zweeft op naast het contante geld (trede 1); raakt niets en vangt geen tik */
 .hud__plus{position:absolute;inset-block-start:-2px;inset-inline-start:34px;pointer-events:none;font-size:var(--t-s);font-weight:var(--g-half);
@@ -52,7 +51,7 @@
 
 /* doelstrook (telefoon) en het doel in de HUD (computer) */
 .doelstrook{display:flex;align-items:center;gap:var(--s-3);min-block-size:var(--raak);padding:6px var(--s-4);text-decoration:none;color:inherit;
-  border-block-start:1px solid var(--lijn)}
+  border-block-start:1px solid var(--lijn);background:var(--tint-messing)}
 .doelstrook__ico{color:var(--messing-tekst)}
 .doelstrook__tekst{flex:1;min-inline-size:0;font-size:var(--t-s);line-height:var(--l-s)}
 .doelstrook__regel{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -96,19 +95,14 @@
   .hud__rang{flex:none;max-inline-size:150px}
   .hud__vak{flex:none}
 }
-/* Computer. De HUD staat naast de zijbalk, dus de container is 244 px smaller dan het scherm. Passen de vakken en het doel
-   niet naast elkaar (container onder 1040 px, scherm tot ongeveer 1284 px), dan krijgt het doel een eigen regel onder de
-   vakken, met de toelichting erbij; het woord bij de sterren valt weg. Daarboven één regel van 68 px; tot 1600 px staat
-   in het doel alleen de opdracht zelf (de toelichting staat in de title en op de pagina). --hud-h volgt de echte hoogte
-   (ui/schil.js meet hem), zodat plakkende kolommen nooit onder de HUD schuiven. */
+/* computer: passen vakken en doel niet naast elkaar (container < 1040), dan het doel op een eigen regel */
 @media (width >= 1024px){@container hud (width < 1040px){
   .hud__rij{flex-wrap:wrap;block-size:auto;row-gap:var(--s-2);padding-block:var(--s-2)}
   .hud__doel{order:9;flex:1 1 100%;margin-inline-start:0}
   .hud__energie .meter{inline-size:72px}
   .hud__gezocht [data-s="gezocht-woord"]{display:none}
 }}
-/* tot 900 px container (scherm tot ±1144 px) passen naam en rang niet naast grote bedragen: die staan in het portret
-   (ring en voorleestekst) en op Start; bel en geluid blijven zo op de eerste regel */
+/* container < 900: naam en rang wijken voor grote bedragen */
 @media (width >= 1024px){@container hud (width < 900px){
   .hud__rang{display:none}
   .hud__rij{padding-inline:var(--s-4) var(--s-3)}

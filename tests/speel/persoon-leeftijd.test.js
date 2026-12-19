@@ -56,7 +56,7 @@ async function kiesMan(page) {
 // wat de bovenbalk en Start aan de tekenaar gaven: de trap in de sleutel van het beeld (en van de voorraad)
 const trappen = page => page.evaluate(() => {
   const t = el => { const m = el && /\|t(\d)\|/.exec(el.__persoon || ''); return m ? Number(m[1]) : null; };
-  return { hud: t(document.querySelector('.hud__pop')), start: t(document.querySelector('.straatbeeld__pop')),
+  return { hud: t(document.querySelector('.hud__pop')), start: t(document.querySelector('.rangblok__buste')),
     spec: OW.Persoon ? OW.Persoon.spec(S.profiel.char).leeftijd : null, nu: OW.leeftijd.trapNu() };
 });
 
@@ -73,10 +73,10 @@ test('rang 0, 8 en 19: drie leeftijdstrappen op Start en in de bovenbalk', async
     const { context, page, fouten } = await open(staat);
     try {
       await kiesMan(page);
-      await page.waitForFunction(() => window.OW && OW.Persoon && document.querySelector('.straatbeeld__pop'));
+      await page.waitForFunction(() => window.OW && OW.Persoon && document.querySelector('.rangblok__buste'));
       await page.waitForFunction(t => {
         const ok = el => el && new RegExp('\\|t' + t + '\\|').test(el.__persoon || '');
-        return ok(document.querySelector('.hud__pop')) && ok(document.querySelector('.straatbeeld__pop'));
+        return ok(document.querySelector('.hud__pop')) && ok(document.querySelector('.rangblok__buste'));
       }, trap, { timeout: 15000 });
       const t = await trappen(page);
       assert.deepEqual(t, { hud: trap, start: trap, spec: trap, nu: trap }, 'rang ' + rang);
@@ -94,10 +94,10 @@ test('promotie naar een nieuwe trap: bovenbalk en Start tekenen hem ouder, "Nieu
   const { context, page, fouten } = await open(staat);
   try {
     await kiesMan(page);
-    await page.waitForFunction(() => /\|t1\|/.test(document.querySelector('.hud__pop').__persoon || '') && /\|t1\|/.test((document.querySelector('.straatbeeld__pop') || {}).__persoon || ''), null, { timeout: 15000 });
+    await page.waitForFunction(() => /\|t1\|/.test(document.querySelector('.hud__pop').__persoon || '') && /\|t1\|/.test((document.querySelector('.rangblok__buste') || {}).__persoon || ''), null, { timeout: 15000 });
     // de server geeft het tegoed van na de promotie (zoals na een klus)
     await page.evaluate(xp => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { xp, rang: 8 }) }), RANGEN.RANGEN[8].xp);
-    await page.waitForFunction(() => /\|t2\|/.test(document.querySelector('.hud__pop').__persoon || '') && /\|t2\|/.test(document.querySelector('.straatbeeld__pop').__persoon || ''), null, { timeout: 15000 });
+    await page.waitForFunction(() => /\|t2\|/.test(document.querySelector('.hud__pop').__persoon || '') && /\|t2\|/.test(document.querySelector('.rangblok__buste').__persoon || ''), null, { timeout: 15000 });
     await page.waitForSelector('dialog[open] .moment__tekst', { timeout: 10000 });
     const tekst = await page.locator('dialog[open] .moment__tekst').textContent();
     assert.ok(tekst.includes(TEKST.jaren[2]), 'de regel van trap 2: ' + tekst);

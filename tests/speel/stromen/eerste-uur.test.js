@@ -85,33 +85,30 @@ test.after(async () => {
 });
 
 // ---------------------------------------------------------------- klussen via het scherm
-// Kiest een klus in de lijst, kiest snel of spel en drukt op de hoofdknop. Geeft {uitslag} of {reden: tekst}.
+// Een klus is een kaart op Misdaden met Speel en Snel (eenvoudronde E1): één tik, de uitslag komt als banner op de kaart.
+// Geeft {vorig} (de banner die er al stond) of {reden: tekst} als de kaart zegt waarom het nu niet kan.
+const kaartSel = id => `[data-vak="kk-${id}"]`;
+const bannerVan = id => page.evaluate(s => { const b = document.querySelector(s + ' .kk__uitslag'); return b ? b.getAttribute('data-k') : null; }, kaartSel(id));
 async function doeKlus(id, keuze = 'snel') {
   await sluitBlad();
   if (!/\/game\/straat\/klussen/.test(page.url())) await ga('/game/straat/klussen');
-  const rij = page.locator(`[data-actie="klus-kies"][data-arg="${id}"]:visible`).first();
-  if (!(await rij.count())) return { reden: 'niet in de lijst Kan nu' };   // nog op slot (rang) of verborgen
-  try { await rij.click({ timeout: 4000 }); } catch (e) {
-    // meldingen onderin liggen over de lijst (390 px): een speler moet wachten tot ze weg zijn; de test gaat via het toetsenbord
-    if (!meting.meldingOverLijst) { meting.meldingOverLijst = true; noteer('iets ligt over de klussenlijst en vangt de tik op (390 px)'); await beeld('23-iets-over-lijst'); }
-    await rij.focus();
+  const kaart = page.locator(kaartSel(id)).first();
+  if (!(await kaart.count())) return { reden: 'niet op de pagina' };   // nog op slot (rang) of te oud
+  const wacht = kaart.locator('.kk__wacht');
+  if (await wacht.count()) return { reden: (await wacht.innerText()).replace(/\s+/g, ' ').trim() };
+  // zoals een mens: niet sneller dan één klus per 2 s (de kaart wacht dat anders zelf af)
+  const rust = 2100 - (Date.now() - laatsteStart);
+  if (rust > 0) await slaap(rust);
+  laatsteStart = Date.now();
+  const vorig = await bannerVan(id);
+  const knop = kaart.locator(keuze === 'spel' ? '.kk__speel' : '.kk__snel');
+  try { await knop.click({ timeout: 4000 }); } catch (e) {
+    // iets ligt over de kaart (390 px): een speler moet wachten tot het weg is; de test gaat via het toetsenbord
+    if (!meting.meldingOverLijst) { meting.meldingOverLijst = true; noteer('iets ligt over de kaarten en vangt de tik op (390 px)'); await beeld('23-iets-over-lijst'); }
+    await knop.focus();
     await page.keyboard.press('Enter');
   }
-  const keuzeEl = page.locator(`input[name="klus-keuze"][value="${keuze}"]`);
-  if (await keuzeEl.count()) await keuzeEl.first().check({ force: true });
-  const knop = page.locator('[data-actie="klus-doe"]:visible').first();
-  await knop.waitFor();
-  // zoals een mens: niet sneller dan één klus per 2 s (de server weigert sneller met 429)
-  const wacht = 2100 - (Date.now() - laatsteStart);
-  if (wacht > 0) await slaap(wacht);
-  laatsteStart = Date.now();
-  if (await knop.getAttribute('aria-disabled') === 'true') {
-    const reden = await page.locator('#klus-reden:visible').first().innerText().catch(() => '');
-    await sluitBlad();
-    return { reden };
-  }
-  try { await knop.click({ timeout: 4000 }); } catch (e) { await knop.focus(); await page.keyboard.press('Enter'); }
-  return null;
+  return { vorig };
 }
 async function sluitBlad() {
   for (let i = 0; i < 4; i++) {
@@ -122,11 +119,10 @@ async function sluitBlad() {
     if (i === 3) noteer(`een venster (${open}) gaat niet dicht met Escape`);
   }
 }
-async function wachtUitslag() {
-  const kop = page.locator('.klusblad .uitslag__kop:visible').first();
-  await kop.waitFor({ timeout: 20000 });
-  const u = await page.evaluate(() => { const b = OW.klussen && OW.klussen.blad ? OW.klussen.blad() : null; return b; }).catch(() => null);
-  return { kop: (await kop.innerText()).trim(), u };
+// de nieuwe banner op de kaart (een andere dan `vorig`)
+async function wachtUitslag(id, vorig = null) {
+  await page.waitForFunction(([s, v]) => { const b = document.querySelector(s + ' .kk__uitslag'); return b && b.getAttribute('data-k') !== v; }, [kaartSel(id), vorig], { timeout: 20000 });
+  return { kop: (await page.locator(kaartSel(id) + ' .kk__uitslag b').first().innerText()).trim() };
 }
 // de laatste uitslag van de server (zelfde als wat het blad toont)
 const laatsteUitslag = async () => {
@@ -203,7 +199,7 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
     const el = document.querySelector('[data-s="zwart"]'), t0 = performance.now();
     (function kijk() { if (el.classList.contains('is-telt')) return r(true); if (performance.now() - t0 > 4000) return r(false); requestAnimationFrame(kijk); })();
   }));
-  const u1 = await wachtUitslag();
+  const u1 = await wachtUitslag(eersteKlus);
   meting.eersteKlus_s = Math.round((Date.now() - tWbj) / 100) / 10;
   const geteld = await telt;
   const zwart1 = (await stand()).zwart;
@@ -229,47 +225,42 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   const r4 = await doeKlus(snelKlus, 'snel');
   if (r4 && r4.reden) noteer(`snelle klus kon niet: ${r4.reden}`);
   else {
-    const u2 = await wachtUitslag().catch(() => null);
-    if (!u2) noteer('na de snelle klus geen uitslag in het klusblad');
+    const u2 = await wachtUitslag(snelKlus, r4.vorig).catch(() => null);
+    if (!u2) noteer('na de snelle klus geen uitslag op de kaart');
     else meld(`klus snel: ${u2.kop}`);
     await beeld('10-uitslag-snel');
     await sluitBlad();
   }
 
-  // ---- 4b. meldingen blokkeren de lijst nooit (punt 1)
+  // ---- 4b. meldingen blokkeren de kaarten nooit (punt 1)
   await ga('/game/straat/klussen');
-  const alles = page.locator('[data-actie="klus-filter"][data-arg="alles"]').first();
-  if (await alles.getAttribute('aria-pressed') !== 'true') await alles.click();
   await page.evaluate(() => {
     OW.meld({ soort: 'winst', titel: 'Dagdoel gehaald', tekst: 'Probeer een klus die je nog nooit hebt gedaan', actie: { tekst: 'Ophalen', naam: 'test-niets' } });
     OW.meld({ soort: 'winst', titel: 'Gelukt: € 39 buit', tekst: 'Bedelen bij Centraal, 5 XP erbij' });
     OW.meld({ soort: 'info', titel: 'Een derde melding', tekst: 'duwt de oudste weg' });
   });
   await slaap(450);
-  assert.equal(await page.locator('.melding:not(.is-weg)').count(), 2, 'hooguit twee meldingen in beeld');
+  const inBeeld = await page.locator('.melding:not(.is-weg)').count();
+  assert.ok(inBeeld >= 1 && inBeeld <= 2, `hooguit twee meldingen in beeld (${inBeeld})`);
   const mb = await page.locator('.melding:not(.is-weg)').first().boundingBox();
-  // de lijst zo schuiven dat een klus precies onder de bovenste melding ligt (Alles: ook klussen die op wacht staan)
+  // de pagina zo schuiven dat de naam van een kaart precies onder de bovenste melding ligt
   await page.evaluate(([my]) => {
-    const rijen = [...document.querySelectorAll('[data-actie="klus-kies"]')].filter(r => r.offsetParent);
-    const r = rijen[Math.min(1, rijen.length - 1)];
+    const n = [...document.querySelectorAll('.kk__naam')].filter(r => r.offsetParent);
+    const r = n[Math.min(1, n.length - 1)];
     if (r) { const b = r.getBoundingClientRect(); window.scrollBy(0, b.top + b.height / 2 - my); }
   }, [mb.y + mb.height / 2]);
   await slaap(300);
   await beeld('11-meldingen-over-lijst');
   const tik = { x: mb.x + 70, y: mb.y + mb.height / 2 };
-  const onder = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); const k = e && e.closest('[data-actie="klus-kies"]'); return k ? k.getAttribute('data-arg') : (e ? e.className : ''); }, [tik.x, tik.y]);
+  const onder = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); const k = e && e.closest('.kk'); return k ? k.getAttribute('data-k') : (e ? e.className : ''); }, [tik.x, tik.y]);
   meld(`onder de melding ligt: ${onder}`);
-  if (/^[a-z]+$/.test(onder) || await page.locator('[data-actie="klus-kies"]:visible').count() >= 2) {
-    assert.ok(/^[a-z]+$/.test(onder), `een tik op de melding komt bij de klus eronder (${onder})`);
-    await page.touchscreen.tap(tik.x, tik.y);
-    await page.locator('dialog[open] [data-actie="klus-doe"], dialog[open] .uitslag__kop').first().waitFor({ timeout: 4000 });
-    assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'na een tik op de lijst zijn de meldingen weg');
-    await sluitBlad();
-  } else noteer('te weinig klussen in de lijst om een tik door een melding te testen');
+  assert.ok(/^[a-z]+$/.test(onder), `een tik op de melding komt bij de kaart eronder (${onder})`);
+  await page.touchscreen.tap(tik.x, tik.y);
+  await slaap(300);
+  assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'na een tik op de kaarten zijn de meldingen weg');
   await page.evaluate(() => OW.meld({ soort: 'winst', titel: 'Gaat vanzelf weg' }));
   await slaap(5200);
   assert.equal(await page.locator('.melding:not(.is-weg)').count(), 0, 'een melding gaat na een paar seconden vanzelf weg');
-  await page.locator('[data-actie="klus-filter"][data-arg="nu"]').first().click();
   await page.evaluate(() => window.scrollTo(0, 0));
 
   // ---- 5. klussen tot de energie op is; de wachttijd tussen klussen overbrugt de nep-klok
@@ -284,10 +275,10 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
       const r = await doeKlus(id, 'snel');
       if (r && r.reden) {
         if (/energie/i.test(r.reden)) { energieOp = true; meting.energieOpNaKlussen = klussen; await beeld('12-energie-op-lijst'); break; }
-        if (/bajes|cel|vast/i.test(r.reden)) break;
+        if (/bajes|cel|vast|vrij over/i.test(r.reden)) break;
         continue;                                          // wacht of rang: volgende klus
       }
-      const u = await wachtUitslag().catch(() => null);
+      const u = await wachtUitslag(id, r.vorig).catch(() => null);
       if (!u) { noteer(`geen uitslag bij ${id}`); continue; }
       klussen++;
       gedaan = true;

@@ -4,7 +4,7 @@
 // Eigen server op poort 3222 met een eigen tijdelijke database (ow_dl_...), niet de gedeelde testserver.
 //  1. Jij › Doelen op 390 en 1440 in Nacht en Dag: drie dagdoelen, reeks met vrije dagen, extra XP, contracten,
 //     gebeurtenissen, 50 treden; afteller tot de dagwissel om 05:00; geen zijwaarts scrollen, geen consolefout;
-//  2. het blok op Start telt mee direct na een klus (zonder herladen) en het volgende doel in de HUD kent de dagdoelen;
+//  2. de chip Doelen op Start telt mee direct na een klus (zonder herladen) en het volgende doel in de HUD kent de dagdoelen;
 //  3. ophalen: in dezelfde frame het nieuwe beeld met de animatie, geld-erbij klinkt, bank en melding van de server;
 //     bij minder beweging geen animatie;
 //  4. ruilen, focus en een fout van de server in gewone woorden (het beeld valt terug);
@@ -164,30 +164,27 @@ test('Jij › Doelen op 390 en 1440 in Nacht en Dag: alle onderdelen, afteller t
   }
 });
 
-test('Start: het blok telt mee direct na een klus; de HUD kent het dagdoel', async () => {
+test('Start: de chip Doelen telt mee direct na een klus; de HUD kent het dagdoel', async () => {
   const s = await speler({ rang: 0 });
   const vandaag = TIJD.dag(Date.now());
-  await db.q("UPDATE doel SET doel_id = 'klus_schoon', n = 2, alt_n = 3 WHERE account_id = ? AND dag = ? AND vak = 1", [s.id, vandaag]);
+  await db.q("UPDATE doel SET doel_id = 'klus_schoon', n = 2, alt_n = 1 WHERE account_id = ? AND dag = ? AND vak = 1", [s.id, vandaag]);
   const { context, page, fouten } = await open(s.staat, { pad: '/game' });
   try {
-    await page.waitForFunction(() => OW.router.huidig.id === 'start' && document.querySelector('.start-raster .kolom'));
-    await page.evaluate(() => OW.doelen.blok({ vak: OW.vak }, document.querySelector('.start-raster .kolom')));
-    await page.waitForSelector('.doelblok .doel--kort');
-    const voor = await page.evaluate(() => ({ n: document.querySelectorAll('.doelblok .doel').length, alt: OW.doelen.st.d.doelen.find(x => x.vak === 1).alt.voortgang,
-      hoofd: [...document.querySelectorAll('#pagina .knop--hoofd')].filter(k => k.getClientRects().length).length }));
-    assert.equal(voor.n, 3); assert.equal(voor.alt, 0); assert.equal(voor.hoofd, 1, 'het blok voegt geen hoofdknop toe');
-    // een klus (snel doen), zoals de klussenpagina hem doet
+    await page.waitForFunction(() => OW.router.huidig.id === 'start' && document.querySelector('.rangblok__doelen'));
+    // de chip staat er pas na de eerste vijf klussen
+    await page.evaluate(() => { OW.klussen.lokaal.klusNr = 9; OW.na(false); });
+    await page.waitForFunction(() => /^Doelen 0\/3$/.test(document.querySelector('.rangblok__doelen').textContent.trim()));
+    const voor = await page.evaluate(() => ({ href: document.querySelector('.rangblok__doelen').getAttribute('href'),
+      hoofd: [...document.querySelectorAll('#pagina .knop--hoofd')].filter(k => k.getClientRects().length).length, doelblok: !!document.querySelector('.doelblok') }));
+    assert.equal(voor.href, '/game/jij/doelen');
+    assert.equal(voor.doelblok, false, 'geen blok Dagdoelen meer op Start');
+    assert.ok(voor.hoofd <= 1, 'de chip voegt geen hoofdknop toe');
+    // een klus (snel doen), zoals de klussenpagina hem doet: het doel van één klus is gehaald
     await page.evaluate(() => OW.api.post('/api/klus/overslaan', { klus: 'bedelen', bron: 'klik' }));
     const t0 = Date.now();
-    await page.waitForFunction(() => OW.doelen.st.d.doelen.find(x => x.vak === 1).alt.voortgang === 1, null, { timeout: 5000 });
-    const na = await page.evaluate(() => {
-      const rij = document.querySelector('.doelblok .doel[data-k$=":1"]');
-      return { erbij: rij.classList.contains('is-erbij'), getal: rij.querySelector('.doel__getal').textContent };
-    });
+    await page.waitForFunction(() => /^Doelen 1\/3$/.test(document.querySelector('.rangblok__doelen').textContent.trim()), null, { timeout: 5000 });
     assert.ok(Date.now() - t0 < 5000);
-    assert.ok(na.erbij, 'de rij licht op');
-    assert.equal(na.getal, '1/3', 'de klus telt zichtbaar mee');
-    if (BEELD) await page.locator('.doelblok').screenshot({ path: path.join(BEELD, 'doelblok-start-390.png') });
+    if (BEELD) await page.locator('.rangblok').screenshot({ path: path.join(BEELD, 'doelchip-start-390.png') });
     // een doel bijna af: de HUD noemt het
     await db.q("UPDATE doel SET doel_id = 'klus_schoon', n = 2, alt_n = 1 WHERE account_id = ? AND dag = ? AND vak = 2", [s.id, vandaag]);
     await page.evaluate(() => OW.doelen.haal('d'));

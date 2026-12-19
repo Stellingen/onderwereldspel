@@ -8,6 +8,10 @@
  *       tot        ms servertijd waarop iets afloopt (de schil toont dan een afteller achter sub), of null
  *   OW.doel.meld(prio, id, fn)  een bron erbij; fn(S, T, nu) geeft een doel of null. Geeft een afmelder.
  *   OW.doel.PRIO               de vaste volgorde van 01 §2.1
+ *   OW.doel.strook(S, T, nu)   wat in de strook onder de HUD mag (besluit 19 december): alleen een open vlucht of Mo's
+ *                              opdracht als die nu kan; anders null. Geen rang, dagdoel of bajes (die staat in de tab).
+ *   OW.doel.kanNu(d)           of een doel nu te doen is: niet als d.kan === false, en voor Mo niet als zijn opdracht
+ *                              wacht op een rang of als de server nog niet zei welke opdracht kan (OW.eersteDag)
  *
  * Volgorde (laag getal eerst): bajes of ziekenhuis (10) > kas vol (20) > dagdoel bijna af (30) > promotie binnen 10% (40)
  * > nieuwe klus vrij (50) > goedkoopste nuttige aankoop (60) > de volgende rang (90, altijd). Mo's eerste dag (M1-24)
@@ -92,7 +96,29 @@
     return null;
   }
 
-  return { volgend, meld, PRIO, rangDoel };
+  // Mo's opdracht kan nu: geen wacht op een rang ("Word Loopjongen" is geen opdracht), en behalve de eerste klussen
+  // pas als de server zei welke opdracht op jouw rang kan (hertest punt 4: Mo vroeg iets wat nog niet kon)
+  function kanNu(d) {
+    if (!d || d.kan === false) return false;
+    if (!/^mo-/.test(d.id) || d.id === 'mo-achtergrond') return true;
+    const ED = wortel.OW && wortel.OW.eersteDag;
+    if (!ED || typeof ED.opdracht !== 'function') return true;
+    const o = ED.opdracht();
+    if (!o || o.wacht) return false;
+    return !!ED.laatst || /^klus\d$/.test(o.id);
+  }
+
+  function strook(S, T, nu) {
+    for (const b of bronnen) {
+      if (b.prio <= PRIO.vast || b.prio > PRIO.mo) continue;
+      let d = null;
+      try { d = b.fn(S, T, nu); } catch (e) { d = null; }
+      if (d && d.tekst && kanNu(d)) return schoon(d);
+    }
+    return null;
+  }
+
+  return { volgend, meld, PRIO, rangDoel, strook, kanNu };
   }
 
   const inNode = typeof module === 'object' && module && module.exports;

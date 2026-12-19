@@ -1,13 +1,15 @@
 'use strict';
-// M1-22 in de browser: de pagina Start op /game (ontwerp 03 §4.1, adviezen 03-ui/08, 09 en 10).
-//  1. Start toont wat je nu kunt doen met precies één hoofdknop (voor een nieuwe speler "Speel je eerste klus", die
-//     meteen het spel start; daarna "Doe deze klus"), met een klus die je echt kunt doen,
-//     de groet met je straatnaam, je geld uit T, je personage als bitmap; geen fout, geen zijwaarts scrollen op 390 en
-//     1440 px in Nacht en Dag;
-//  2. met het toetsenbord: Tab naar de hoofdknop, Enter opent Klussen met het blad van die klus (na de eerste klus);
-//  3. energie op (in de database gezet): dezelfde kaart zegt wanneer je weer kunt, met een afteller als tekst, wat je
-//     intussen kunt doen, en de hoofdknop gaat naar Bijkomen;
-//  4. een wijziging van het geld tekent alleen het getal opnieuw, niet de kaarten (geen tekenwerk op de klok).
+// Start als statusscherm in de browser (eenvoudronde 19 december, oud-tegen-nieuw.md "Het eerste scherm").
+//  1. nieuwe speler: één h1 met de rang, de groet als kleine regel, de buste als bitmap, de balk zonder stappen, wat de
+//     volgende rang geeft, Klus nu als kaart met Speel en Snel voor een klus die nu kan; geen sfeerbeeld, geen blok
+//     Dagdoelen, geen Je geld, geen kaart Pixelstad; geen chip Doelen voor de eerste vijf klussen; op 390 × 844 in Nacht
+//     past alles zonder scrollen, met hooguit 12 getallen in beeld; geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag;
+//  2. met het toetsenbord: Tab naar Snel, Enter doet de klus hier op Start (XP erbij, zonder naar Misdaden te gaan);
+//  3. geld erbij: het rangblok en de kaart tekenen niet opnieuw;
+//  4. energie op: Klus nu zegt wanneer je weer kunt (afteller als tekst), de knop gaat naar Bijkomen en Klaar voor je
+//     wijst naar trainen;
+//  5. gevorderd (Onderbaas): totaal vermogen groot, chip Doelen naar de doelenpagina, Klaar voor je met hooguit drie
+//     regels, pagina op 390 hooguit 1.000 px hoog.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -15,35 +17,37 @@ const mysql = require('mysql2/promise');
 const { chromium } = require('playwright');
 const persoonHulp = require('../hulp/persoon');
 const { URL, SOCKET, GEBRUIKER, DB_NAAM } = require('../hulp/omgeving');
+const { maakDb } = require('../../server/db/pool');
+const opdracht = require('../../server/lib/opdracht');
+const RANG = require('../../gedeeld/regels/rangen');
 
 let browser;
 let staat;
 let naam;
 
-test.before(async () => {
-  browser = await chromium.launch();
+async function nieuweSpeler(voor) {
   const ctx = await browser.newContext();
-  naam = `Start_${crypto.randomBytes(4).toString('hex')}`;
+  const n = `${voor}_${crypto.randomBytes(4).toString('hex')}`;
   const r = await ctx.request.post(URL + '/api/registreer', {
     headers: { Origin: URL, 'X-OW': '1' },
-    data: { naam, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
+    data: { naam: n, ww: 'paars konijn op de fiets', maand: 4, jaar: 1996 }
   });
   assert.equal(r.status(), 201, 'registreren');
-  staat = await ctx.storageState();
+  // een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); dit geeft het een personage, zoals dat scherm doet
+  await persoonHulp.geefPersoon(ctx.request, URL);
+  const s = await ctx.storageState();
   await ctx.close();
-  await geefPersoon(staat);
-});
-// een nieuw account gaat eerst naar "Wie ben jij?" (M1-24); deze test geeft het een personage, zoals dat scherm doet
-async function geefPersoon(staat) {
-  const context = await browser.newContext({ storageState: staat });
-  await persoonHulp.geefPersoon(context.request, URL);
-  await context.close();
+  return { naam: n, staat: s };
 }
 
+test.before(async () => {
+  browser = await chromium.launch();
+  ({ naam, staat } = await nieuweSpeler('Start'));
+});
 test.after(async () => { if (browser) await browser.close(); });
 
-async function open({ breed = 390, thema = 'nacht', pad = '/game' } = {}) {
-  const context = await browser.newContext({ storageState: staat, viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
+async function open({ breed = 390, thema = 'nacht', pad = '/game', st = staat } = {}) {
+  const context = await browser.newContext({ storageState: st, viewport: { width: breed, height: breed < 1024 ? 844 : 900 },
     colorScheme: thema === 'dag' ? 'light' : 'dark' });
   const page = await context.newPage();
   const fouten = [];
@@ -55,122 +59,170 @@ async function open({ breed = 390, thema = 'nacht', pad = '/game' } = {}) {
   return { context, page, fouten };
 }
 
-test('Start: één hoofdknop met een klus die nu kan, groet, geld en personage; 390 en 1440 in Nacht en Dag', async () => {
+// getallen die echt in het venster te zien zijn (bedragen, percentages, tijden, tellers)
+const getallenInBeeld = page => page.evaluate(() => {
+  const vh = innerHeight, vw = innerWidth, uit = [];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), rg = document.createRange();
+  while (tw.nextNode()) {
+    const n = tw.currentNode, t = n.textContent.trim();
+    if (!t || !n.parentElement || n.parentElement.closest('.vh')) continue;
+    const s = getComputedStyle(n.parentElement);
+    if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue;
+    rg.selectNodeContents(n);
+    const r = rg.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
+    for (const m of t.match(/[€+\-−]?\s?\d[\d.,:%]*/g) || []) uit.push(m.trim());
+  }
+  return uit;
+});
+
+test('Start: rangblok, Klus nu met Speel en Snel, niets meer; 390 en 1440 in Nacht en Dag', async () => {
   for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
     const { context, page, fouten } = await open({ breed, thema });
     try {
-      // het personage is een bitmap: wacht tot hij getekend is
-      await page.waitForFunction(() => { const c = document.querySelector('.straatbeeld__pop'); return c && !c.hidden && c.width > 1; });
+      // de buste is een bitmap: wacht tot hij getekend is; de kaart komt van de klusloop
+      await page.waitForFunction(() => { const c = document.querySelector('.rangblok__buste'); return c && c.width > 1; });
+      await page.waitForSelector('#pagina .start-nu [data-actie="kk-speel"]');
       const uit = await page.evaluate(() => {
         const p = document.getElementById('pagina');
-        const hoofd = [...p.querySelectorAll('.knop--hoofd')].filter(k => k.getClientRects().length);
-        const k = hoofd[0];
-        const klus = k && OW.regels.misdaden.klus(k.getAttribute('data-arg'));
-        const d = klus && OW.klussen.doel(klus, OW.klussen.info());
+        const speel = p.querySelector('.start-nu [data-actie="kk-speel"]');
+        const klus = OW.regels.misdaden.klus(speel.getAttribute('data-arg'));
+        const d = OW.klussen.doel(klus, OW.klussen.info());
         return {
-          titel: document.title, h1: p.querySelectorAll('h1').length, groet: p.querySelector('h1').textContent,
-          hoofd: hoofd.map(x => x.textContent.trim()), kan: d ? d.kan : null, kaart: p.querySelector('.nu-doen').innerText.replace(/\s+/g, ' '),
-          meteen: k ? k.hasAttribute('data-meteen') : null,
-          zwart: p.querySelector('[data-vak="start-zwart"]').textContent, tzwart: OW.geld.tekst(T.tegoed.zwart, { soort: 'bezit' }),
+          titel: document.title, h1: [...p.querySelectorAll('h1')].map(x => x.textContent), groet: p.querySelector('#st-groet').textContent,
+          knoppen: [...p.querySelectorAll('.start-nu button')].filter(k => k.getClientRects().length).map(k => k.getAttribute('data-actie')),
+          kan: d.kan, nog: p.querySelector('.rangblok__nog').textContent, geeft: p.querySelector('.rangblok__geeft').textContent,
+          balk: !!p.querySelector('.rangblok__balk i'), stap: /stap/i.test(p.querySelector('.rangblok').textContent),
+          weg: ['.straatbeeld', '.doelblok', '.vermogen', '.stad-kaart', '.start-loopt'].filter(s => p.querySelector(s)),
+          doelen: p.querySelector('.rangblok__doelen').getClientRects().length, vermogen: p.querySelector('.start-vermogen').getClientRects().length,
+          stad: p.querySelector('.start-stad').textContent,
           svg: [...p.querySelectorAll('svg')].filter(s => !s.querySelector('use')).length,
-          beeld: document.querySelector('.straatbeeld__beeld').width,
-          scroll: [document.documentElement.scrollWidth, innerWidth],
+          scroll: [document.documentElement.scrollWidth, innerWidth], hoogte: document.documentElement.scrollHeight,
           fouten: OW.fouten.length
         };
       });
       assert.equal(uit.titel, 'Start · Onderwereld');
-      assert.equal(uit.h1, 1, 'één h1');
+      assert.deepEqual(uit.h1, ['Groentje'], 'één h1: de rang');
       assert.match(uit.groet, new RegExp(`^Goede(morgen|middag|navond|nacht), Start[ _][0-9a-f]{8}\\.$`));
-      assert.deepEqual(uit.hoofd, ['Speel je eerste klus'], 'precies één hoofdknop');
-      assert.equal(uit.meteen, true, 'de eerste klus begint meteen met het spel');
-      assert.equal(uit.kan, true, 'de klus op de hoofdknop kan nu echt');
-      assert.match(uit.kaart, /Je eerste klus .*\d+% kans .*€ \d+ tot € \d+/);
-      assert.equal(uit.zwart, uit.tzwart, 'contant geld uit T');
-      assert.equal(uit.zwart, '€\u00a0100', 'startgeld');
+      assert.deepEqual(uit.knoppen.filter(k => k === 'kk-speel' || k === 'kk-snel'), ['kk-speel', 'kk-snel'], 'Speel en Snel');
+      assert.equal(uit.kan, true, 'de klus op de kaart kan nu echt');
+      assert.match(uit.nog, /^Nog \d+ XP tot Straatschoffie$/);
+      assert.match(uit.geeft, /^Dan krijg je \d+ nieuwe klussen tot € \d+, training/);
+      assert.equal(uit.balk, true);
+      assert.equal(uit.stap, false, 'geen stappen in het rangblok');
+      assert.deepEqual(uit.weg, [], 'sfeerbeeld, dagdoelen, je geld, loopt nog en de kaart Pixelstad zijn weg');
+      assert.equal(uit.doelen, 0, 'geen chip Doelen in de eerste vijf klussen');
+      assert.equal(uit.vermogen, 0, 'geen vermogen voor een nieuwe speler');
       assert.equal(uit.svg, 0, 'geen levende SVG op Start, alleen iconen');
-      assert.equal(uit.beeld, 1200, 'straatbeeld als canvas');
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
+      if (breed === 390 && thema === 'nacht') {
+        assert.ok(uit.hoogte <= 844, `past in één scherm: ${uit.hoogte}`);
+        assert.match(uit.stad, /^De Pixelstad opent op \d+ \w+\.$|^Loop door de Pixelstad$/);
+        const g = await getallenInBeeld(page);
+        assert.ok(g.length <= 12, `hooguit 12 getallen in beeld: ${g.length} ${JSON.stringify(g)}`);
+      }
       assert.equal(uit.fouten, 0);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
 });
 
-test('met het toetsenbord: Tab naar Doe deze klus, Enter opent het blad van die klus op Klussen', async () => {
-  for (const breed of [390, 1440]) {
-    const { context, page, fouten } = await open({ breed });
-    try {
-      // na de eerste klus: de hoofdknop opent het blad (de eerste klus zelf start meteen het spel)
-      await page.evaluate(() => { OW.klussen.lokaal.klusNr = 5; OW.na(false); });
-      await page.waitForFunction(() => /Doe deze klus/.test(document.querySelector('#pagina .knop--hoofd').textContent));
-      const id = await page.getAttribute('#pagina .knop--hoofd', 'data-arg');
-      const naamKlus = await page.evaluate(i => OW.regels.misdaden.klus(i).naam, id);
-      let gevonden = false;
-      for (let i = 0; i < 40 && !gevonden; i++) {
-        await page.keyboard.press('Tab');
-        gevonden = await page.evaluate(() => document.activeElement && document.activeElement.matches('#pagina .knop--hoofd'));
-      }
-      assert.ok(gevonden, 'de hoofdknop is met Tab te bereiken');
-      await page.keyboard.press('Enter');
-      await page.waitForURL(URL + '/game/straat/klussen');
-      if (breed < 1024) {
-        await page.waitForSelector('dialog.blad--klus[open]');
-        assert.equal((await page.textContent('dialog.blad--klus h2')).trim(), naamKlus);
-      } else {
-        await page.waitForFunction(n => document.activeElement && document.activeElement.id === 'klusblad-t' && document.activeElement.textContent === n, naamKlus);
-      }
-      assert.deepEqual(fouten, []);
-    } finally { await context.close(); }
-  }
+test('met het toetsenbord: Tab naar Snel, Enter doet de klus hier op Start', async () => {
+  const { context, page, fouten } = await open({ breed: 390 });
+  try {
+    await page.waitForSelector('#pagina .start-nu [data-actie="kk-snel"]');
+    const xp = await page.evaluate(() => T.tegoed.xp);
+    let gevonden = false;
+    for (let i = 0; i < 40 && !gevonden; i++) {
+      await page.keyboard.press('Tab');
+      gevonden = await page.evaluate(() => document.activeElement && document.activeElement.matches('#pagina .start-nu [data-actie="kk-snel"]'));
+    }
+    assert.ok(gevonden, 'Snel is met Tab te bereiken');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(x => T.tegoed.xp > x || document.querySelector('dialog[open]'), xp, { timeout: 10000 });
+    assert.ok(/\/game$/.test(page.url()), 'de klus gebeurt op Start: ' + page.url());
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
 });
 
-test('geld erbij: alleen het getal tekent opnieuw, de kaarten blijven staan', async () => {
+test('geld erbij: het rangblok en de kaart tekenen niet opnieuw', async () => {
   const { context, page } = await open({ breed: 1440 });
   try {
+    await page.waitForSelector('#pagina .start-nu .kk-plek');
     const voor = await page.evaluate(() => {
-      window.__kaart = document.querySelector('.nu-doen').firstElementChild;
+      window.__kaart = document.querySelector('.start-nu .kk-plek');
       window.__rang = document.querySelector('[data-vak="start-rang"]').firstElementChild;
       return OW.vak.stats.getekend;
     });
     await page.evaluate(() => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { zwart: T.tegoed.zwart + 12345 }) }));
-    await page.waitForFunction(() => document.querySelector('[data-vak="start-zwart"]').textContent === '€\u00a0223');
+    await page.waitForFunction(() => /123/.test(document.querySelector('.hud').textContent));
     const na = await page.evaluate(() => ({
       getekend: OW.vak.stats.getekend,
-      kaart: window.__kaart === document.querySelector('.nu-doen').firstElementChild && window.__kaart.isConnected,
-      rang: window.__rang === document.querySelector('[data-vak="start-rang"]').firstElementChild,
-      totaal: document.querySelector('[data-vak="start-totaal"]').textContent
+      kaart: window.__kaart === document.querySelector('.start-nu .kk-plek') && window.__kaart.isConnected,
+      rang: window.__rang === document.querySelector('[data-vak="start-rang"]').firstElementChild
     }));
-    assert.equal(na.kaart, true, 'de klus-kaart is niet opnieuw gebouwd');
-    assert.equal(na.rang, true, 'de rangkaart is niet opnieuw gebouwd');
-    assert.equal(na.totaal, '€\u00a0223');
-    assert.ok(na.getekend - voor <= 4, `te veel getekend: ${na.getekend - voor}`);
+    assert.equal(na.kaart, true, 'de kaart is niet opnieuw gebouwd');
+    assert.equal(na.rang, true, 'het rangblok is niet opnieuw gebouwd');
+    assert.ok(na.getekend - voor <= 6, `te veel getekend: ${na.getekend - voor}`);
   } finally { await context.close(); }
 });
 
-test('energie op: de kaart zegt wanneer je weer kunt (afteller als tekst), wat intussen kan, en de hoofdknop gaat naar Bijkomen', async () => {
+test('energie op: Klus nu zegt wanneer je weer kunt, de knop gaat naar Bijkomen, Klaar voor je wijst naar trainen', async () => {
   const db = await mysql.createConnection({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, timezone: 'Z' });
   try {
-    const [r] = await db.query('UPDATE bron b JOIN accounts a ON a.id = b.account_id SET b.energie_w = 2, b.energie_t = UTC_TIMESTAMP(3), b.pot_w = 0 WHERE a.naam = ?', [naam]);
+    const [r] = await db.query('UPDATE bron b JOIN accounts a ON a.id = b.account_id SET b.energie_w = 0, b.energie_t = UTC_TIMESTAMP(3), b.pot_w = 0 WHERE a.naam = ?', [naam]);
     assert.equal(r.affectedRows, 1, 'energie gezet');
   } finally { await db.end(); }
   const { context, page, fouten } = await open({ breed: 390 });
   try {
+    await page.waitForSelector('#pagina .klusnu--niet');
     const uit = await page.evaluate(() => {
       const p = document.getElementById('pagina');
-      const hoofd = [...p.querySelectorAll('.knop--hoofd')];
       return {
-        hoofd: hoofd.map(x => [x.textContent.trim(), x.getAttribute('href')]),
-        kaart: p.querySelector('.nu-doen').innerText.replace(/\s+/g, ' ').trim(),
-        tot: !!p.querySelector('.nu-doen [data-tot]'),
-        status: p.querySelector('[data-vak="start-status"]').textContent,
-        intussen: [...p.querySelectorAll('.intussen a')].map(a => a.getAttribute('href'))
+        knop: [...p.querySelectorAll('.start-nu .knop--hoofd')].map(x => [x.textContent.trim(), x.getAttribute('href')]),
+        kaart: p.querySelector('.start-nu').innerText.replace(/\s+/g, ' ').trim(),
+        tot: !!p.querySelector('.start-nu [data-tot]'),
+        klaar: [...p.querySelectorAll('.start-klaar a')].map(a => a.getAttribute('href'))
       };
     });
-    assert.deepEqual(uit.hoofd, [['Bijkomen', '/game/jij/trainen']]);
-    assert.ok(uit.intussen.length >= 2 && uit.intussen.includes('/game/jij/trainen'), `wat je intussen kunt doen: ${uit.intussen}`);
-    assert.match(uit.kaart, /^Je energie is op Genoeg energie voor je volgende klus over \d+:\d\d\./);
+    assert.deepEqual(uit.knop, [['Bijkomen', '/game/jij/trainen']]);
+    assert.match(uit.kaart, /Je energie is op Genoeg voor je volgende klus over \d+:\d\d\./);
     assert.equal(uit.tot, true, 'de tijd is een afteller van de klok');
-    assert.match(uit.status, /Je energie is op\.$/);
+    assert.ok(uit.klaar.length >= 1 && uit.klaar.length <= 3 && uit.klaar.includes('/game/jij/trainen'), `Klaar voor je: ${uit.klaar}`);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('gevorderd: vermogen groot, chip Doelen, Klaar voor je hooguit drie regels, pagina hooguit 1.000 px', async () => {
+  const sp = await nieuweSpeler('Baas');
+  const db = maakDb({ socketPath: SOCKET, user: GEBRUIKER, database: DB_NAAM, naam: DB_NAAM }, null, { connectionLimit: 2 });
+  try {
+    const id = Number((await db.q('SELECT id FROM accounts WHERE naam = ?', [sp.naam]))[0].id);
+    await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/start', nu: Date.now() }, async o => {
+      await o.boek('xp', RANG.RANGEN[16].xp + 20000, 'start');
+      await o.boek('bank', 25e9, 'start');
+      await o.boek('zwart', 3e9, 'start');
+    });
+  } finally { await db.sluit(); }
+  const { context, page, fouten } = await open({ breed: 390, st: sp.staat });
+  try {
+    // na de eerste vijf klussen (zoals een echte gevorderde speler): de chip Doelen
+    await page.evaluate(() => { OW.klussen.lokaal.klusNr = 40; OW.na(false); });
+    await page.waitForFunction(() => /^Doelen \d\/\d$/.test(document.querySelector('.rangblok__doelen').textContent.trim()), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector('.start-klaar li'), null, { timeout: 10000 });
+    const uit = await page.evaluate(() => {
+      const p = document.getElementById('pagina');
+      return {
+        rang: p.querySelector('h1').textContent, doelen: p.querySelector('.rangblok__doelen').getAttribute('href'),
+        vermogen: p.querySelector('.start-vermogen__getal').textContent, klaar: p.querySelectorAll('.start-klaar li').length,
+        hoogte: document.documentElement.scrollHeight
+      };
+    });
+    assert.equal(uit.rang, 'Onderbaas');
+    assert.equal(uit.doelen, '/game/jij/doelen');
+    assert.match(uit.vermogen, /^€\u00a0280\.000\.\d{3}$/, 'contant, bank en wat je had');
+    assert.ok(uit.klaar >= 1 && uit.klaar <= 3, `Klaar voor je: ${uit.klaar}`);
+    assert.ok(uit.hoogte <= 1000, `pagina ${uit.hoogte} px`);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

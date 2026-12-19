@@ -1,16 +1,22 @@
-/* paginas/start.js (M1-22, ontwerp 03 §4.1 en §6, adviezen 03-ui/08, 09 en 10): de pagina Start op /game.
+/* paginas/start.js (M1-22, eenvoudronde 19 december, oud-tegen-nieuw.md "Het eerste scherm"): de pagina Start op /game.
  *
- * Wat je nu kunt doen, met één hoofdknop: de kaart "Doe een klus" met de klus die nu het meest oplevert per energiepunt
- * (OW.klussen.beste uit paginas/straat-klussen.js). Kan er geen klus, dan zegt dezelfde kaart waarom en wanneer het weer
- * kan (energie op, alles op wacht, bajes, ziekenhuis), met één knop naar de oplossing. Daaronder: straatbeeld met groet
- * en status, "Loopt nog" (klussen op wacht), "Je geld", de rangkaart en de kaart naar de Pixelstad.
+ * Een statusscherm, van boven naar onder en niets meer:
+ *   1. één kleine regel groet (met de chip Testversie in de testfase);
+ *   2. het rangblok: je buste, je rang in grote letters, een XP-balk naar de volgende rang (zonder stappen), in één regel
+ *      wat die rang je geeft (nieuwe klussen, hoogste buit, wat opengaat, uit gedeeld/regels/) en de chip "Doelen 1/3";
+ *      vanaf Sjacheraar daaronder je totale vermogen groot;
+ *   3. Klus nu: de beste klus die nu kan, of waarom er nu niets kan en wanneer wel;
+ *   4. Klaar voor je: hooguit drie regels die nu iets opleveren, elk één tik naar de plek (staat er niets, dan geen blok);
+ *   5. één regel over de Pixelstad zolang hij dicht is.
  *
- * Opbouw één keer; daarna tekent elk vak alleen als zijn sleutel verandert (kern/vak.js). Bedragen zijn tekstvakken,
- * aftellers zijn [data-tot] van kern/klok.js. Het straatbeeld en het personage zijn bitmaps (canvas), nooit levende SVG.
- * Geen verzoek naar de server: alles komt uit T en S (de opstartgegevens).
+ * Opbouw één keer; daarna tekent elk vak alleen als zijn sleutel verandert (kern/vak.js). De buste is een bitmap (canvas).
+ * Alleen voor Klaar voor je één verzoek per bezoek: /api/training (vanaf de rang van training) en /api/bezit (vanaf de
+ * rang van de eerste zaak), hooguit eens per halve minuut.
  *
- *   OW.straatbeeld.teken(canvas, {zaad})   grachtengevels in een canvas van 1200 × 330 (ook voor het klusblad en de
- *                                          kaart naar de stad); de lucht volgt het dagdeel (--lucht-1 tot 3)
+ *   OW.straatbeeld.teken(canvas, {zaad})   grachtengevels in een canvas van 1200 × 330 (voor het klusblad en de kopbeelden
+ *                                          van andere pagina's; Start zelf toont het niet meer)
+ *   OW.kopbeeld                            het sfeerbeeld boven schermen zonder eigen beeld
+ *   OW.rangNieuw(tekst)                    wat een rang geeft, zonder de Pixelstad zolang die dicht is
  */
 (function (w) {
   'use strict';
@@ -175,219 +181,223 @@
     }
   };
 
-  // ---------------------------------------------------------------- toestand (alleen lezen uit T, S en de klusregels)
+  // ---------------------------------------------------------------- toestand (alleen lezen uit T, S en de regels)
   const tegoed = () => (w.T && w.T.tegoed) || {};
-  const bron = () => (w.T && w.T.bron) || {};
   const R = () => OW.regels;
+  const rangNu = () => R().rangen.stand(+tegoed().xp || 0).rang;
+  const punten = n => String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-  function rangStand() {
-    const xp = +tegoed().xp || 0;
-    const st = R().rangen.stand(xp);
-    const d = OW.doel.rangDoel(xp);
-    return { xp, rang: st.rang, naam: st.naam, stap: st.stap, voortgang: d.voortgang, rest: d.rest, tekst: d.tekst };
-  }
-
-  function chipDag() {
-    const t = TX(), nu = OW.nu();
-    const d = OW.tijd.delen(nu);
-    const dag = t.weekdagen[(d.wd || 1) - 1];
-    const deel = t.dagdelen[OW.dagdeel(nu)] || '';
-    const s = dag + deel;
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  }
-
-  // ---------------------------------------------------------------- de kaart "nu": één hoofdknop
-  function nuStaat() {
-    const K = OW.klussen;
-    const i = K.info();
-    if (i.cel) return { soort: 'cel', tot: i.cel };
-    if (i.zh) return { soort: 'zh', tot: i.zh };
-    const eerste = K.isEerste(i);
-    const beste = (eerste && K.eersteKlus && K.eersteKlus(i)) || K.beste(i);
-    if (beste) return { soort: 'klus', d: beste, eerste };
-    const w8 = K.waarom(i);
-    return w8;                                  // {soort: 'op', tot} | {soort: 'wacht', tot} | {soort: 'geld'}
-  }
-  function nuSleutel() {
-    const s = nuStaat();
-    if (s.soort === 'klus') return ['klus', s.d.k.id, s.d.kans, s.eerste, OW.klussen.metSpel(s.d.k), OW.klussen.lokaal.mg, OW.klussen.buit ? OW.klussen.buit(s.d.k) : ''];
-    return [s.soort, s.tot || 0, intussen().map(x => x.id).join(',')];
-  }
-
-  // wachten moet iets te doen geven: wat kan intussen (alleen wat op jouw rang echt kan)
-  function intussen() {
-    const t = TX().intussen, uit = [];
-    uit.push({ id: 'rust', ico: 'koffie', titel: t.rustTitel, sub: t.rustSub, naar: '/game/jij/trainen' });
-    const c = w.S && w.S.profiel && w.S.profiel.char;
-    if (c && !c.achtergrond && OW.router && OW.router.paginas && OW.router.paginas.has('achtergrond')) {
-      uit.push({ id: 'achtergrond', ico: 'boek', titel: t.achtergrondTitel, sub: t.achtergrondSub, naar: '/game/jij/achtergrond' });
-    }
-    uit.push({ id: 'winkel', ico: 'jas', titel: t.winkelTitel, sub: t.winkelSub, naar: '/game/jij/uitrusting?tab=winkels' });
-    return uit.slice(0, 3);
-  }
-  function intussenHtml() {
-    const l = intussen();
-    return h`<div class="intussen"><h3 class="intussen__kop">${TX().intussen.kop}</h3>
-      <ul class="lijst" role="list">${l.map(x => h`<li data-k="${x.id}"><a class="rij" href="${x.naar}" data-nav>
-        <span class="rij__icoon">${ico(x.ico)}</span>
-        <span class="rij__tekst"><span class="rij__titel">${x.titel}</span><span class="rij__sub">${x.sub}</span></span>${ico('pijl-r', 'ico kleur-2')}</a></li>`)}</ul></div>`;
-  }
-
-  function nuHtml() {
-    const t = TX().nu, s = nuStaat();
-    const kop = (icoon, kleur, titel, sub) => h`<div class="nu-doen__kop"><span class="rij__icoon rij__icoon--${kleur}">${ico(icoon, 'ico ico--l')}</span>
-      <div class="krimp"><h2 class="kaart__titel" id="nu-t">${titel}</h2>${sub ? h`<p class="kaart__sub">${sub}</p>` : ''}</div></div>`;
-    if (s.soort === 'klus') {
-      const k = s.d.k;
-      // de eerste klus: meteen het spel in (het spel wordt op deze pagina al geladen)
-      const meteen = s.eerste && !!k.spel;
-      return h`${kop('masker', 'messing', s.eerste ? t.eersteTitel : t.klusTitel, s.eerste ? t.eersteSub(OW.teksten.eersteDag ? OW.teksten.eersteDag.mo.naam : 'Mo') : t.klusSub)}
-        <div class="klus-mini">
-          <span class="rij__icoon">${ico(OW.klussen.icoon(k))}</span>
-          <div class="klus-mini__tekst"><b>${k.naam}</b>
-            <div class="feiten"><span class="${OW.klussen.kansKlasse(s.d.kans)}">${ico('kans')}${t.kans(s.d.kans)}</span><span>${ico('zak')}${OW.klussen.buit ? OW.klussen.buit(k) : t.bereik(geld(k.lo, 'gewoon'), geld(k.hi, 'gewoon'))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span></div>
-          </div>
-        </div>
-        <div class="knoppen knoppen--vol"><button type="button" class="knop knop--hoofd knop--groot" data-actie="start-klus" data-arg="${k.id}"${meteen ? OW.ruw(' data-meteen') : ''}>${meteen ? t.knopEerste : t.knopKlus}</button>${s.eerste ? '' : h`<a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a>`}</div>`;
-    }
-    if (s.soort === 'cel') {
-      return h`${kop('tralies', 'gezocht', t.celTitel, h`${t.celZin} ${OW.tot(s.tot)}`)}
-        <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/bajes" data-nav>${t.knopBajes}</a></div>`;
-    }
-    if (s.soort === 'zh') {
-      return h`${kop('hart', 'gezocht', t.zhTitel, h`${t.zhZin} ${OW.tot(s.tot)}`)}
-        <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a></div>`;
-    }
-    if (s.soort === 'op') {
-      return h`${kop('energie', 'energie', t.opTitel, h`${t.opZin} ${OW.tot(s.tot)}. ${t.opSub}`)}
-        ${intussenHtml()}
-        <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/jij/trainen" data-nav>${t.knopBijkomen}</a><a class="knop knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
-    }
-    if (s.soort === 'wacht') {
-      return h`${kop('klok', 'messing', t.wachtTitel, h`${t.wachtZin} ${OW.tot(s.tot)}`)}
-        ${intussenHtml()}
-        <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
-    }
-    return h`${kop('zak', 'zwart', t.geldTitel, t.geldZin)}
-      <div class="knoppen knoppen--vol"><a class="knop knop--hoofd knop--groot" href="/game/straat/klussen" data-nav>${t.knopAlle}</a></div>`;
-  }
-
-  // ---------------------------------------------------------------- straatbeeld: groet, status, chips
-  function statusTekst() {
-    const t = TX().status, i = OW.klussen.info();
-    if (i.cel) return t.cel;
-    // de politie wacht nog op je keuze na een mislukte klus: dan ben je niet "vrij"
-    if (OW.klussen.lokaal && OW.klussen.lokaal.open && OW.klussen.lokaal.open.soort === 'vlucht' && OW.teksten.klussen) return OW.teksten.klussen.vlucht.open;
-    if (i.zh) return t.ziekenhuis;
-    const sterren = bron().sterren || 0;
-    const eerste = sterren >= 3 ? t.heet : sterren > 0 ? t.gezocht : t.rustig;
-    // reken met de klus die we aanraden (die doet de speler echt), niet met de goedkoopste van rang 0
-    const raad = (OW.klussen.isEerste(i) && OW.klussen.eersteKlus && OW.klussen.eersteKlus(i)) || OW.klussen.beste(i);
-    const kost = raad ? raad.k.en : OW.klussen.goedkoopsteEnergie(i);
-    const n = kost ? Math.floor(i.energie.e / kost) : 0;
-    return eerste + ' ' + t.energie(n > 10 ? Math.floor(n / 5) * 5 : n);
-  }
-
-  // ---------------------------------------------------------------- "Loopt nog": klussen op wacht
-  function lopend() {
-    const i = OW.klussen.info();
-    const uit = [];
-    for (const [sl, tot] of Object.entries(i.wacht)) {
-      if (!/^klus:/.test(sl) || !(tot > i.nu)) continue;
-      const k = R().misdaden.klus(sl.slice(5));
-      if (k) uit.push({ k, tot });
-    }
-    uit.sort((a, b) => a.tot - b.tot);
-    return uit.slice(0, 4);
-  }
-  function looptHtml() {
-    const t = TX().loopt, l = lopend();
-    const rang = rangStand().rang;
-    if (!l.length) {
-      if (rang < 1) return '';
-      return h`<div class="sectie__kop"><h2 id="lp-t">${t.titel}</h2></div>
-        <div class="kaart leeg leeg--klein"><span class="leeg__ico">${ico('halter')}</span><h3>${t.leegTitel}</h3><p>${t.leegZin}</p>
-        <a class="knop" href="/game/jij/trainen" data-nav>${t.leegKnop}</a></div>`;
-    }
-    return h`<div class="sectie__kop"><h2 id="lp-t">${t.titel}</h2></div>
-      <ul class="lijst" role="list">${l.map(x => h`<li data-k="${x.k.id}"><a class="rij" href="/game/straat/klussen" data-nav>
-        <span class="rij__icoon">${ico(OW.klussen.icoon(x.k))}</span>
-        <span class="rij__tekst"><span class="rij__titel">${x.k.naam}</span><span class="rij__sub">${t.wachtSub}</span></span>
-        <span class="rij__meta"><span class="teller">${ico('klok')}${OW.tot(x.tot)}</span></span></a></li>`)}</ul>`;
-  }
-
-  // ---------------------------------------------------------------- rangkaart
-  // zolang de Pixelstad dicht is (besluit 12 dec, LID.STAD_OPENT), belooft de rangkaart hem niet
+  // zolang de Pixelstad dicht is (besluit 12 dec, LID.STAD_OPENT), belooft de rang hem niet
   const stadOpen = () => { const L = R().lid; return !!(L && L.STAD_OPENT && OW.nu() >= L.STAD_OPENT); };
   function nieuwNu(tekst) {
     if (!tekst || stadOpen()) return tekst || '';
     return String(tekst).split(', ').filter(x => !/pixelstad/i.test(x)).join(', ');
   }
   OW.rangNieuw = nieuwNu;                                 // ook voor het moment van een nieuwe rang (ui/schil.js)
+
+  // ---------------------------------------------------------------- 2. het rangblok
+  // De balk loopt van het begin van je rang naar de volgende rang, zonder stappen. Peetvader: naar de volgende stap of ster.
+  function rangStand() {
+    const xp = +tegoed().xp || 0;
+    const RG = R().rangen, st = RG.stand(xp), d = OW.doel.rangDoel(xp);
+    const volgende = RG.RANGEN[st.rang + 1] || null;
+    return { xp, rang: st.rang, naam: RG.RANGEN[st.rang].naam, volgende, voortgang: d.voortgang, rest: d.rest, sterren: st.sterren || 0 };
+  }
+  // wat de volgende rang geeft: nieuwe klussen met hun hoogste buit, en wat er opengaat (gedeeld/regels/rangen.js)
+  function rangGeeft(r) {
+    const t = TX().rang;
+    if (!r.volgende) return t.top;
+    const nieuw = R().misdaden.vanRang(r.volgende.nr);
+    const hi = nieuw.reduce((m, k) => Math.max(m, k.hi), 0);
+    const open = nieuwNu(r.volgende.nieuw);
+    return t.geeft(nieuw.length, hi ? geld(hi, 'gewoon') : '', open);
+  }
   function rangHtml() {
     const t = TX().rang, r = rangStand();
-    const RG = R().rangen.RANGEN;
-    const volgende = RG[r.rang + 1];
-    const nieuw = volgende && nieuwNu(volgende.nieuw);
-    const sub = volgende ? (nieuw ? t.nieuw(volgende.naam, nieuw) : '') : t.top;
-    const R0 = R().rangen;
-    const van = r.rang + 1 < RG.length || r.stap < R0.STAPPEN ? R0.stapBegin(r.rang, r.stap) : 0;
-    const tot = R0.stand(r.xp).volgendeXp;
-    const pct = Math.round(Math.max(0, Math.min(1, (r.xp - van) / Math.max(1, tot - van))) * 100);
-    const punten = n => String(Math.max(0, Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return h`<div class="kaart__kop"><span class="rij__icoon rij__icoon--messing">${ico('ster')}</span>
-        <div class="krimp"><h2 class="kaart__titel" id="rg-t">${t.titel(r.naam, r.stap, R0.STAPPEN)}</h2>${sub ? h`<p class="kaart__sub">${sub}</p>` : ''}</div></div>
-      <div class="meter__rij"><span>${t.meter(punten(r.xp - van), punten(tot - van))}</span><b>${pct}%</b></div>
-      <div class="meter meter--messing" aria-hidden="true"><i style="--w:${(pct / 100).toFixed(2)}"></i></div>`;
+    const pct = Math.round(r.voortgang * 100);
+    return h`<h1 class="rangblok__rang" id="st-rang" tabindex="-1" style="--letters:${r.naam.length}">${r.naam}</h1>
+      <div class="rangblok__balk" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"
+        aria-label="${r.volgende ? t.naarVh(r.volgende.naam) : t.topVh}"><i style="--w:${r.voortgang.toFixed(3)}"></i></div>
+      <p class="rangblok__nog">${r.volgende ? t.nog(punten(r.rest), r.volgende.naam) : t.nogTop(punten(r.rest))}</p>
+      <p class="rangblok__geeft">${rangGeeft(r)}</p>`;
   }
 
-  function stadDatum() {
-    const L = R().lid, d = L && L.STAD_OPENT ? OW.tijd.delen(L.STAD_OPENT) : null;
-    return d ? `${d.d} ${TX().maanden[d.m - 1]}` : '';
+  // de buste: dezelfde tekenaar als de bovenbalk (ui/schil.js), groter; opnieuw als je rang hem een trap ouder maakt
+  function tekenBuste(doek) {
+    if (!doek || !OW.schil || !OW.schil.tekenPersoon) return;
+    const r = OW.schil.tekenPersoon(doek, { beeld: OW.manPortret ? OW.manPortret() : 'buste', maat: 96 });
+    if (r && r.catch) r.catch(() => {});
   }
 
-  // testfase (OW_TESTFASE=aan, server/config.js): een bescheiden chip naast dag en rang
+  // de doelen als chip: "Doelen 1/3" (gehaald van vandaag), pas na de eerste vijf klussen (oud-tegen-nieuw.md)
+  function doelenStand() {
+    const i = OW.klussen.info();
+    if (i.klusNr != null && i.klusNr <= 5) return null;
+    return OW.doelen && OW.doelen.stand ? OW.doelen.stand() : null;
+  }
+  function doelenHtml() {
+    const s = doelenStand();
+    if (!s) return '';
+    return h`${ico(s.ophalen ? 'munt' : 'doel', 'ico ico--s')}${TX().doelen.chip(s.af, s.n)}${s.ophalen ? h`<span class="vh">${TX().doelen.ophalenVh}</span>` : ''}`;
+  }
+
+  // vanaf Sjacheraar: je totale vermogen groot (contant, kluis, bank, gespaard en belegd; gelijk aan de bank, hertest 8)
+  const VERMOGEN_VANAF = 3;
+  function vermogen() {
+    const t = tegoed(), x = w.T && w.T.wit;
+    const gespaard = x ? (+x.spaar || 0) + (+x.deposito || 0) + (+x.beleggen || 0) : 0;
+    return (+t.zwart || 0) + (+t.kluis || 0) + (+t.bank || 0) + gespaard;
+  }
+
+  // ---------------------------------------------------------------- 3. Klus nu
+  // De kaart met Speel en Snel van de klusloop (OW.klusKaart, paginas/straat-klussen.js): hij speelt de klus hier, met de
+  // uitslag als banner op de kaart. Na een klus blijft dezelfde kaart even staan (de banner), daarna de volgende beste.
+  let kk = null;                              // OW.klusKaart.koppel(p) van deze pagina
+  const PLAK_MS = 6000;
+  const plakt = { id: null, sinds: 0 };
+  function besteKlus(i) {
+    const K = OW.klussen;
+    const eerste = K.isEerste(i);
+    const d = (eerste && K.eersteKlus && K.eersteKlus(i)) || K.beste(i);
+    if (plakt.id && (!d || d.k.id !== plakt.id)) {
+      const k = R().misdaden.klus(plakt.id), dd = k && K.doel(k, i);
+      if (dd && w.MG && w.MG.bezig) return { d: dd, eerste: false };          // het spel van deze klus loopt nog
+      if (dd && dd.reden && dd.reden.code === 'wacht') {
+        if (!plakt.sinds) { plakt.sinds = OW.nu(); OW.wekker(plakt.sinds + PLAK_MS); }
+        if (OW.nu() - plakt.sinds < PLAK_MS) return { d: dd, eerste: false };
+      }
+    }
+    plakt.sinds = 0;
+    plakt.id = d ? d.k.id : null;
+    return d ? { d, eerste } : null;
+  }
+  function nuStaat() {
+    const K = OW.klussen;
+    const i = K.info();
+    if (i.cel) return { soort: 'cel', tot: i.cel };
+    if (i.zh) return { soort: 'zh', tot: i.zh };
+    const b = besteKlus(i);
+    if (b) return { soort: 'klus', d: b.d, eerste: b.eerste };
+    return K.waarom(i);                         // {soort: 'op', tot} | {soort: 'wacht', tot} | {soort: 'geld'}
+  }
+  function nuSleutel() {
+    const s = nuStaat();
+    if (s.soort === 'klus') {
+      if (kk) return ['kaart', s.d.k.id];      // de kaart werkt zichzelf bij
+      const K = OW.klussen;
+      return ['klus', s.d.k.id, s.d.kans, s.eerste, K.metSpel(s.d.k), K.lokaal.mg, K.buit ? K.buit(s.d.k) : ''];
+    }
+    return [s.soort, s.tot || 0];
+  }
+
+  function nuHtml() {
+    const t = TX().nu, s = nuStaat();
+    const kop = h`<h2 class="start-kop" id="nu-t">${t.kop}</h2>`;
+    if (s.soort === 'klus') {
+      const k = s.d.k;
+      if (kk) return h`${kop}${kk.plek(k.id)}`;
+      // zonder de kaart van de klusloop: de klus met zijn drie getallen en één knop naar Misdaden (de eerste klus begint
+      // daar meteen met het spel)
+      const meteen = s.eerste && !!k.spel;
+      return h`${kop}<div class="klusnu">
+        <div class="klusnu__wat"><span class="rij__icoon">${ico(OW.klussen.icoon(k))}</span>
+          <div class="krimp"><b class="klusnu__naam">${k.naam}</b>
+            <div class="feiten"><span class="${OW.klussen.kansKlasse(s.d.kans)}">${ico('kans')}${t.kans(s.d.kans)}</span><span>${ico('zak')}${OW.klussen.buit ? OW.klussen.buit(k) : t.bereik(geld(k.lo, 'gewoon'), geld(k.hi, 'gewoon'))}</span><span>${ico('energie')}${k.en}<span class="vh"> energie</span></span></div></div></div>
+        <button type="button" class="knop knop--hoofd knop--groot klusnu__knop" data-actie="start-klus" data-arg="${k.id}"${meteen ? OW.ruw(' data-meteen') : ''}>${meteen ? t.knopEerste : t.knopKlus}</button>
+      </div>`;
+    }
+    const regel = (icoon, kleur, titel, zin, knop) => h`${kop}<div class="klusnu klusnu--niet">
+      <div class="klusnu__wat"><span class="rij__icoon rij__icoon--${kleur}">${ico(icoon)}</span>
+        <div class="krimp"><b class="klusnu__naam">${titel}</b><p class="klusnu__zin">${zin}</p></div></div>${knop}</div>`;
+    const knop = (naar, tekst) => h`<a class="knop knop--hoofd knop--groot klusnu__knop" href="${naar}" data-nav>${tekst}</a>`;
+    if (s.soort === 'cel') return regel('tralies', 'gezocht', t.celTitel, h`${t.celZin} ${OW.tot(s.tot)}`, knop('/game/bajes', t.knopBajes));
+    if (s.soort === 'zh') return regel('hart', 'gezocht', t.zhTitel, h`${t.zhZin} ${OW.tot(s.tot)}`, knop('/game/jij/trainen', t.knopTrainen));
+    if (s.soort === 'op') return regel('energie', 'energie', t.opTitel, h`${t.opZin} ${OW.tot(s.tot)}.`, knop('/game/jij/trainen', t.knopBijkomen));
+    if (s.soort === 'wacht') return regel('klok', 'messing', t.wachtTitel, h`${t.wachtZin} ${OW.tot(s.tot)}`, knop(PAD_KLUSSEN, t.knopAlle));
+    return regel('zak', 'zwart', t.geldTitel, t.geldZin, knop(PAD_KLUSSEN, t.knopAlle));
+  }
+  const PAD_KLUSSEN = '/game/straat/klussen';
+
+  // ---------------------------------------------------------------- 4. Klaar voor je
+  // Wat nu iets oplevert, met één tik naar de plek: Mo's opdracht (als die nu kan en niet al Klus nu is), een training die
+  // klaar is of een vrije trainingsplek, een kas die vol is; bij lege energie of alles op wacht ook bijkomen en kleding.
+  const klaarData = { training: null, bezit: null, t: 0, versie: 0 };
+  function haalKlaar() {
+    const rang = rangNu();
+    const V = R().vaardigheid;
+    const trainVanaf = V && V.TRAINING ? V.TRAINING.VANAF_RANG : 1;
+    if (OW.nu() - klaarData.t < 30000) return;
+    klaarData.t = OW.nu();
+    const neem = (k, a) => { klaarData[k] = a || null; klaarData.versie++; OW.na(false); };
+    if (rang >= trainVanaf) OW.api.get('/api/training').then(a => neem('training', a), () => null);
+    if (rang >= ZAAK_VANAF) OW.api.get('/api/bezit').then(a => neem('bezit', a && a.zaken ? { zaken: a.zaken } : null), () => null);
+  }
+  const ZAAK_VANAF = 2;                       // de eerste rij zaken (gedeeld/data/zaken.js: rij 1 op Loopjongen)
+
+  function klaarLijst() {
+    const t = TX().klaar, uit = [], nu = OW.nu();
+    // Mo's opdracht: alleen als die nu kan (OW.doel.strook van de schil geeft hem dan) en niet al de klus hierboven is
+    const S = w.S, T = w.T;
+    const d = OW.doel && OW.doel.strook ? OW.doel.strook(S, T, nu) : null;
+    if (d && /^mo-/.test(d.id) && d.naar !== PAD_KLUSSEN && d.naar !== '/game') uit.push({ id: 'mo', ico: 'envelop', titel: d.tekst, sub: t.mo, naar: d.naar });
+    // training: klaar, of een plek vrij
+    const tr = klaarData.training;
+    if (tr && Array.isArray(tr.plekken)) {
+      const klaar = (tr.afgerond && tr.afgerond.length) || tr.plekken.some(p => p.bezig && p.bezig.klaar <= nu);
+      const vrij = tr.plekken.some(p => p.open && !p.bezig && !(p.wachtrij && p.wachtrij.length));
+      for (const p of tr.plekken) if (p.bezig && p.bezig.klaar > nu) OW.wekker(p.bezig.klaar);
+      if (klaar) uit.push({ id: 'training', ico: 'halter', titel: t.trainKlaar, sub: t.trainKlaarSub, naar: '/game/jij/trainen' });
+      else if (vrij) uit.push({ id: 'training', ico: 'halter', titel: t.trainVrij, sub: t.trainVrijSub, naar: '/game/jij/trainen' });
+    }
+    // een zaak met een volle kas
+    const zk = klaarData.bezit && klaarData.bezit.zaken;
+    const vol = zk && Array.isArray(zk.lijst) ? zk.lijst.filter(z => z.van && z.kasVol) : [];
+    if (vol.length) uit.push({ id: 'kas', ico: 'kluis', titel: vol.length === 1 ? t.kasVol(vol[0].naam) : t.kassenVol(vol.length), sub: t.kasSub, naar: '/game/geld/bezit' });
+    // geen energie of alles op wacht: wat je intussen kunt doen
+    const s = nuStaat();
+    if (s.soort === 'op' || s.soort === 'wacht') {
+      if (!uit.some(x => x.id === 'training')) uit.push({ id: 'rust', ico: 'koffie', titel: t.rust, sub: t.rustSub, naar: '/game/jij/trainen' });
+      const c = S && S.profiel && S.profiel.char;
+      if (c && !c.achtergrond && OW.router && OW.router.paginas && OW.router.paginas.has('achtergrond')) uit.push({ id: 'achtergrond', ico: 'boek', titel: t.achtergrond, sub: t.achtergrondSub, naar: '/game/jij/achtergrond' });
+      uit.push({ id: 'winkel', ico: 'jas', titel: t.winkel, sub: t.winkelSub, naar: '/game/jij/uitrusting?tab=winkels' });
+    }
+    const gezien = new Set();
+    return uit.filter(x => !gezien.has(x.id) && gezien.add(x.id)).slice(0, 3);
+  }
+  function klaarHtml() {
+    const l = klaarLijst();
+    if (!l.length) return '';
+    return h`<h2 class="start-kop" id="kv-t">${TX().klaar.kop}</h2>
+      <ul class="lijst klaar" role="list">${l.map(x => h`<li data-k="${x.id}"><a class="rij" href="${x.naar}" data-nav>
+        <span class="rij__icoon">${ico(x.ico)}</span>
+        <span class="rij__tekst"><span class="rij__titel">${x.titel}</span><span class="rij__sub">${x.sub}</span></span>${ico('pijl-r', 'ico kleur-2')}</a></li>`)}</ul>`;
+  }
+
+  // ---------------------------------------------------------------- 5. de Pixelstad: één regel zolang hij dicht is
+  function stadHtml() {
+    const L = R().lid, s = TX().stad;
+    if (!L || !L.STAD_OPENT) return '';
+    if (stadOpen()) return h`<a class="link" href="/game/stad" data-nav>${s.open}${ico('pijl-r', 'ico ico--s')}</a>`;
+    const d = OW.tijd.delen(L.STAD_OPENT);
+    return h`${ico('slot', 'ico ico--s')}<span>${s.dicht(`${d.d} ${TX().maanden[d.m - 1]}`)}</span>`;
+  }
+
+  // testfase (OW_TESTFASE=aan, server/config.js): een bescheiden chip naast de groet
   const testChip = () => (OW.opstart && OW.opstart.testfase ? h`<span class="chip chip--messing" data-testfase>Testversie</span>` : '');
 
   // ---------------------------------------------------------------- de pagina
   function geraamte() {
-    const t = TX(), g = t.geld, s = t.stad;
-    const lid = w.T && w.T.tier;
     return h`<div class="start">
-      <section class="straatbeeld" aria-labelledby="st-groet">
-        <canvas class="straatbeeld__beeld" width="1200" height="330" aria-hidden="true" data-eigen></canvas>
-        <canvas class="straatbeeld__pop" width="1" height="1" aria-hidden="true" data-eigen hidden></canvas>
-        <span data-vak="start-beeld" hidden></span>
-        <div class="straatbeeld__tekst">
-          <h1 id="st-groet" tabindex="-1" data-vak="start-groet"></h1>
-          <p data-vak="start-status"></p>
-          <div class="straatbeeld__chips" data-vak="start-chips"></div>
-        </div>
+      <p class="start-groet"><span id="st-groet" data-vak="start-groet"></span>${testChip()}</p>
+      <section class="rangblok" aria-labelledby="st-rang">
+        <canvas class="rangblok__buste" width="1" height="1" aria-hidden="true" data-eigen></canvas><span data-vak="start-buste" hidden></span>
+        <div class="rangblok__stand" data-vak="start-rang"></div>
+        <a class="chip rangblok__doelen" href="/game/jij/doelen" data-nav data-vak="start-doelen"></a>
       </section>
-      <div class="start-raster">
-        <div class="kolom">
-          <section class="kaart kaart--ruim nu-doen" aria-labelledby="nu-t" data-vak="start-nu"></section>
-          <section class="start-loopt" aria-labelledby="lp-t" data-vak="start-loopt"></section>
-        </div>
-        <div class="kolom">
-          <section class="kaart kaart--ruim" aria-labelledby="vm-t">
-            <div class="sectie__kop"><h2 id="vm-t" class="kaart__titel">${g.titel}</h2><a class="link" href="/game/geld/bank" data-nav>${g.naarBank}</a></div>
-            <div class="vermogen">
-              <div class="stat vermogen__totaal"><span class="stat__label">${g.totaal}</span><span class="stat__getal stat__getal--groot getal" data-vak="start-totaal"></span></div>
-              <div class="stat"><span class="stat__label">${g.contant}</span><span class="stat__getal getal kleur-zwart" data-vak="start-zwart"></span></div>
-              <div class="stat"><span class="stat__label">${g.kluis}</span><span class="stat__getal getal kleur-zwart" data-vak="start-kluis"></span></div>
-              <div class="stat"><span class="stat__label">${g.bank}</span><span class="stat__getal getal" data-vak="start-bank"></span></div>
-              <div class="stat" data-vak="start-gespaard-vak"></div>
-            </div>
-          </section>
-          <section class="kaart kaart--ruim" aria-labelledby="rg-t" data-vak="start-rang"></section>
-          <a class="kaart kaart--klik stad-kaart" href="/game/stad" data-nav>
-            <span class="stad-kaart__beeld"><canvas width="1200" height="330" aria-hidden="true" data-eigen></canvas></span>
-            <span class="stad-kaart__tekst"><span class="cluster"><b class="kaart__titel">${stadOpen() ? s.titel : s.titelDicht}</b>${!stadOpen() ? h`<span class="chip chip--slot duw">${s.chipDicht}</span>` : lid ? '' : h`<span class="chip chip--vip duw">${s.chip}<span class="vh">${s.chipVh}</span></span>`}</span>
-              <span class="kaart__sub">${stadOpen() ? s.zin : s.dicht(stadDatum())}</span></span>
-          </a>
-        </div>
-      </div>
+      <div class="start-vermogen" data-vak="start-vermogen"></div>
+      <section class="start-nu" aria-labelledby="nu-t" data-vak="start-nu"></section>
+      <section class="start-klaar" aria-labelledby="kv-t" data-vak="start-klaar"></section>
+      <p class="start-stad" data-vak="start-stad"></p>
     </div>`;
   }
 
@@ -395,54 +405,33 @@
     pad: ['/game'], titel: 'Start',
     bouw(root, p) {
       OW.morph(root, geraamte().html);
-      if (OW.doelen) OW.doelen.blok(p, root.querySelector('.start-raster .kolom'));   // dagdoelen op Start (ui/doelen.js)
+      kk = OW.klusKaart && OW.klusKaart.koppel ? OW.klusKaart.koppel(p) : null;
       const naam = () => (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || '';
-
       p.tekst('start-groet', () => TX().groet(OW.groet ? OW.groet() : 'Hallo', naam()));
-      p.tekst('start-status', statusTekst);
-      p.vak('start-chips', () => [chipDag(), rangStand().rang, rangStand().stap],
-        () => { const r = rangStand(); return h`<span class="chip">${ico('klok')}${chipDag()}</span><span class="chip">${ico('ster')}${TX().rangChip(r.naam, r.stap)}</span>${testChip()}`; });
+      p.vak('start-rang', () => { const r = rangStand(); return [r.rang, r.xp, stadOpen()]; }, rangHtml);
+      p.vak('start-doelen', () => { const s = doelenStand(); return s ? [s.af, s.n, s.ophalen] : ['-']; }, doelenHtml);
+      p.vak('start-vermogen', () => (rangNu() >= VERMOGEN_VANAF ? vermogen() : -1), () => (rangNu() >= VERMOGEN_VANAF
+        ? h`<span class="start-vermogen__label">${TX().vermogen}</span><b class="start-vermogen__getal getal">${geld(vermogen())}</b>` : ''));
       p.vak('start-nu', nuSleutel, nuHtml);
-      p.vak('start-loopt', () => { const l = lopend(); return [rangStand().rang >= 1, l.map(x => x.k.id + ':' + x.tot).join(',')]; }, looptHtml);
-      p.vak('start-rang', () => { const r = rangStand(); return [r.rang, r.stap, r.xp]; }, rangHtml);
-      const t = tegoed;
-      // vanaf € 1 mln verkort ("€ 5,37 mld"), met het volle bedrag in de title en voor de schermlezer: zo past elk bedrag
-      // tot € 999.999.999.999 in zijn vak, ook op 1024 px in twee kolommen
-      const bedrag = (naam, f) => p.vak(naam, f, () => OW.ruw(OW.geld.html(f(), { soort: 'bezit', ruimte: 'krap' })));
-      // "Alles bij elkaar" is ook je spaarrekening, deposito's en beleggingen (T.wit), zodat het klopt met de bank (hertest punt 8)
-      const gespaard = () => { const x = w.T && w.T.wit; return x ? (+x.spaar || 0) + (+x.deposito || 0) + (+x.beleggen || 0) : 0; };
-      bedrag('start-totaal', () => (+t().zwart || 0) + (+t().kluis || 0) + (+t().bank || 0) + gespaard());
-      p.vak('start-gespaard-vak', () => [gespaard()], () => (gespaard() > 0
-        ? h`<span class="stat__label">${TX().geld.gespaard}</span><span class="stat__getal getal">${OW.ruw(OW.geld.html(gespaard(), { soort: 'bezit', ruimte: 'krap' }))}</span>` : ''));
-      bedrag('start-zwart', () => +t().zwart || 0);
-      bedrag('start-kluis', () => +t().kluis || 0);
-      bedrag('start-bank', () => +t().bank || 0);
+      p.vak('start-klaar', () => klaarData.versie + '|' + klaarLijst().map(x => x.id + ':' + x.titel).join(','), klaarHtml);
+      p.vak('start-stad', () => [stadOpen()], stadHtml);
 
-      // beelden: één keer tekenen, opnieuw alleen als het dagdeel verandert. Pas na het eerste beeld van de pagina: de kleuren
-      // van de lucht komen uit getComputedStyle, en dat midden in het opbouwen dwingt een volledige stijlberekening af
-      // (bij een koude start op een trage telefoon ±150 ms vóór je iets ziet). Tot dan staat de donkere achtergrond er.
-      const straat = root.querySelector('.straatbeeld__beeld');
-      const stad = root.querySelector('.stad-kaart__beeld canvas');
-      const naBeeld = fn => w.requestAnimationFrame(() => setTimeout(fn, 0));
-      const pop = root.querySelector('.straatbeeld__pop');
+      // de buste: meteen, en opnieuw als je rang hem een trap ouder maakt (besluit eigenaar 18 december)
+      const buste = root.querySelector('.rangblok__buste');
       const trapNu = () => (OW.leeftijd ? OW.leeftijd.trapNu() : 0);
-      p.vak('start-beeld', () => (document.documentElement.getAttribute('data-dagdeel') || '') + '|' + trapNu(), () => {
-        naBeeld(() => {
-          if (straat.isConnected) tekenStraat(straat, { zaad: 7 });
-          if (stad.isConnected) tekenStraat(stad, { zaad: 31 });
-        });
-        // je man: meteen, en opnieuw als je rang hem een trap ouder maakt (besluit eigenaar 18 december)
-        if (pop.__trap !== trapNu() && OW.schil && OW.schil.tekenPersoon) { pop.__trap = trapNu(); OW.schil.tekenPersoon(pop, { beeld: 'heel', maat: 300 }); }
-        return '';
-      });
+      p.vak('start-buste', () => trapNu() + '|' + JSON.stringify((w.S && w.S.profiel && w.S.profiel.char) || ''), () => { tekenBuste(buste); return ''; });
 
       p.actie('start-klus', (id, el) => {
         OW.klussen.kies(id, { meteen: !!(el && el.hasAttribute('data-meteen')) });
-        OW.ga('/game/straat/klussen');
+        OW.ga(PAD_KLUSSEN);
       });
-      // een nieuwe speler: het spel van de eerste klus alvast laden, zodat het na de tik meteen begint
-      if (OW.klussen.isEerste(OW.klussen.info()) && OW.klussen.laadMg) OW.klussen.laadMg();
-      if (OW.klussen.haalServer) OW.klussen.haalServer();   // kans en buit zoals de server ze rekent, gelijk aan Klussen
+      if (OW.doelen && OW.doelen.haal && !(OW.doelen.st && OW.doelen.st.d)) OW.doelen.haal('d');
+      haalKlaar();
+      // zonder de kaart (die laadt zelf): het spel van de eerste klus alvast laden en kans en buit van de server halen
+      if (!kk) {
+        if (OW.klussen.isEerste(OW.klussen.info()) && OW.klussen.laadMg) OW.klussen.laadMg();
+        if (OW.klussen.haalServer) OW.klussen.haalServer();
+      }
     }
   });
 })(globalThis);

@@ -6,8 +6,10 @@
 .ico--l{inline-size:var(--ico-l);block-size:var(--ico-l);--ico-lijn:1.75}
 .ico--xl{inline-size:var(--ico-xl);block-size:var(--ico-xl);--ico-lijn:1.5}
 
-/* kleur per plek: alleen icoon en streep van de actieve plek (ontwerp 03 §2.2 regel 3) */
-[data-deel="straat"]{--deel:var(--deel-straat)}
+/* kleur per tab (19 december): ui/schil.js zet <body data-deel> */
+[data-deel]{--deel-tint:color-mix(in oklab,var(--deel) var(--tint),transparent);--plek-kleur:var(--deel)}
+[data-deel="start"]{--deel:var(--deel-start)}
+[data-deel="straat"]{--deel:var(--deel-misdaden)}
 [data-deel="geld"]{--deel:var(--deel-geld)}
 [data-deel="casino"]{--deel:var(--deel-casino)}
 [data-deel="jij"]{--deel:var(--deel-jij)}

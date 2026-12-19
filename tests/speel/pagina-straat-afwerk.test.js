@@ -6,8 +6,8 @@
 //     zoals overal (OW.tot): "3 uur 10 min", en in het laatste uur voor 5:00 "49:30".
 //  2. Auto's: de kans in het vak is dezelfde als "Snel zonder spel is het …" eronder; 12 van 12 pogingen zegt waarom.
 //  3. Bajes: de reden van de cel is een zin, ook bij een reden zonder klus (vroeger stond er de broncode van een functie).
-//  4. Klussen: kans, buit, celstraf en beslag in lijst en blad zijn de getallen van GET /api/klus (A2-9).
-//  5. Na Beginnen blijft Tab in het spel (de pagina erachter is inert); Werk en Huurmoord in één kolom op 1024.
+//  4. Klussen: kans, buit, celstraf en beslag op de kaart en in het klusblad zijn de getallen van GET /api/klus (A2-9).
+//  5. Na Speel blijft Tab in het spel (de pagina erachter is inert); Werk en Huurmoord in één kolom op 1024.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -137,42 +137,39 @@ async function oudeKlussen(id, n = 30) {
   }
 }
 
-test('Klussen: kans, buit, cel en beslag zijn de getallen van de server, in de lijst en in het blad', async () => {
+test('Klussen: kans, buit, cel en beslag zijn de getallen van de server, op de kaart en in het klusblad', async () => {
   const acc = await nieuwAccount('Klus', 27000, 8000000);
   await oudeKlussen(acc.id);                                            // voorbij de zachte start
   const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen', 1440);
   try {
-    await page.waitForFunction(() => OW.klussen.lokaal.srv && document.querySelector('.klus-rij:not(.is-op-slot):not(.is-kan-niet)'));
-    const rij = page.locator('.klus-rij:not(.is-op-slot):not(.is-kan-niet)').first();
-    const id = await rij.getAttribute('data-arg');
+    await page.waitForFunction(() => OW.klussen.lokaal.srv && document.querySelector('.kk__speel'));
+    const kaart = page.locator('.kk:has(.kk__speel)').first();
+    const id = await kaart.getAttribute('data-k');
     const sv = await page.evaluate(i => OW.klussen.lokaal.srv[i], id);
-    const geld = c => page.evaluate(x => OW.geld.tekst(x, { soort: 'gewoon' }), c).then(x => x.replace(/\s/g, ' '));
-    const buitSpel = `${await geld(sv.buitSpel[0])} tot ${await geld(sv.buitSpel[1])}`;
-    const lijst = (await rij.innerText()).replace(/\s+/g, ' ');
-    assert.ok(lijst.includes(buitSpel), `${lijst} | ${buitSpel}`);
-    assert.ok(lijst.includes(sv.kansVoor + '%'), `${lijst} | ${sv.kansVoor}%`);
-    await rij.click();
-    // op 1440 staat het blad van de aanbevolen klus er al naast; wachten tot het blad van de aangeklikte klus getekend is
+    const geld = (c, o) => page.evaluate(([x, y]) => OW.geld.tekst(x, Object.assign({ soort: 'gewoon' }, y)), [c, o || {}]).then(x => x.replace(/\s/g, ' '));
+    // op de kaart drie getallen: de kans zonder spel, de hoogste buit met het spel en de energie
+    const getallen = (await kaart.locator('.kk__feit b').allInnerTexts()).map(x => x.replace(/\s/g, ' '));
+    assert.deepEqual(getallen.slice(0, 2), [Math.round(sv.kansSnel) + '%', await geld(sv.buitSpel[1], { ruimte: 'krap' })]);
+    await kaart.locator('.kk__i').click();
     const naam = require('../../gedeeld/regels/misdaden').klus(id).naam;
-    await page.waitForFunction(n => { const k = document.querySelector('.klusblad #klusblad-t'); return k && k.textContent === n && document.querySelector('.klusblad .uitkomst'); }, naam);
-    const blad = await tekst(page, '.klusblad');
+    await page.waitForFunction(n => { const k = document.querySelector('dialog.blad--klus[open] h2'); return k && k.textContent === n && document.querySelector('.klusblad .uitkomst'); }, naam);
+    const blad = await tekst(page, 'dialog.blad--klus');
     const min = Math.max(1, Math.round(sv.celS / 60));
+    const buitSpel = `${await geld(sv.buitSpel[0])} tot ${await geld(sv.buitSpel[1])}`;
     assert.ok(blad.includes(`opgepakt: ${min} minu`), `cel ${min} min | ${blad.slice(0, 200)}`);
     assert.ok(blad.includes(`neemt de politie ook ${await geld(sv.beslag)} van je contant`), `beslag | ${blad.slice(0, 260)}`);
-    assert.ok(blad.includes(buitSpel) && blad.includes(sv.kansVoor + '%'), 'blad noemt dezelfde kans en buit');
-    assert.match(blad, /daarna \d+ min( \d+ s)? wachten/);
+    assert.ok(blad.includes(buitSpel) && blad.includes(`${Math.round(sv.spelVan)} tot ${Math.round(sv.spelTot)}%`) && blad.includes(`${Math.round(sv.kansSnel)}% kans`), 'blad noemt dezelfde kans en buit');
+    assert.match(blad, /daarna \d+ (min|s)( \d+ s)? wachten|plus € [\d.]+ (inleg|steekpenning)/);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
 
-test('Na Beginnen blijft Tab in het spel; Werk en Huurmoord staan op 1024 in één kolom', async () => {
+test('Na Speel blijft Tab in het spel; Werk en Huurmoord staan op 1024 in één kolom', async () => {
   const acc = await nieuwAccount('Tab', 70000, 8000000);
   const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen', 1440);
   try {
-    await page.waitForFunction(() => window.MG && MG.klus && document.querySelector('.klus-rij:not(.is-op-slot):not(.is-kan-niet)'), null, { timeout: 20000 });
-    await page.locator('.klus-rij:not(.is-op-slot):not(.is-kan-niet)').first().click();
-    await page.waitForSelector('.klusblad input[value="spel"]');
-    await page.focus('.klusblad [data-actie="klus-doe"]');
+    await page.waitForFunction(() => window.MG && MG.klus && document.querySelector('.kk__speel'), null, { timeout: 20000 });
+    await page.focus('.kk__speel');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => { const o = document.querySelector('.mg-overlay'); return o && o.contains(document.activeElement); }, null, { timeout: 10000 });
     for (let n = 0; n < 6; n++) {
@@ -195,19 +192,19 @@ test('Na Beginnen blijft Tab in het spel; Werk en Huurmoord staan op 1024 in é�
   }
 });
 
-test('Herladen midden in een klus: de klus wordt afgerond en het blad zegt wat er gebeurde', async () => {
+test('Herladen midden in een klus: de klus wordt afgerond en de kaart zegt wat er gebeurde', async () => {
   const acc = await nieuwAccount('Herlaad', 1000, 100000);
   const { context, page, fouten } = await open(acc, '/game/straat/klussen', 'straat-klussen');
   try {
-    await page.waitForFunction(() => window.MG && MG.klus && document.querySelector('.klus-rij:not(.is-op-slot):not(.is-kan-niet)'), null, { timeout: 20000 });
-    await page.locator('.klus-rij:not(.is-op-slot):not(.is-kan-niet)').first().click();
-    await page.waitForSelector('dialog[open] input[value="spel"]');
-    await page.click('dialog[open] [data-actie="klus-doe"]');
+    await page.waitForFunction(() => window.MG && MG.klus && document.querySelector('.kk__speel'), null, { timeout: 20000 });
+    const id = await page.locator('.kk:has(.kk__speel)').first().getAttribute('data-k');
+    await page.click(`[data-vak="kk-${id}"] .kk__speel`);
     await page.waitForSelector('.mg-overlay', { state: 'visible' });
     await page.evaluate(() => OW.bewaar.nu());
     await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForSelector('dialog[open] .uitslag', { timeout: 15000 });
-    assert.match(await tekst(page, 'dialog[open] .uitslag'), /Je liep weg\. De klus is mislukt, je energie is op\.|Je ging weg midden in het spel\./);
+    await page.waitForSelector(`[data-vak="kk-${id}"] .kk__uitslag`, { timeout: 15000 });
+    assert.match(await tekst(page, `[data-vak="kk-${id}"] .kk__uitslag`), /Je liep weg\. De klus is mislukt, je energie is op\.|Je ging weg midden in het spel\./);
+    assert.equal(await page.evaluate(() => !!document.querySelector('dialog[open]')), false, 'geen blad');
     const [[n]] = await db.query("SELECT COUNT(*) AS n FROM klus_ticket WHERE account_id = ? AND status = 'open'", [acc.id]);
     assert.equal(Number(n.n), 0, 'geen kaartje meer open');
     assert.deepEqual(fouten, []);

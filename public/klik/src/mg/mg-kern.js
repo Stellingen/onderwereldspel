@@ -9,7 +9,9 @@
  *                            persoon: {rijen, hoogte (spel-eenheden)} | null,
  *                            uitlegVoor(opties, st) → {titel?, tekst, toetsen} | null: uitleg die van de opties afhangt }
  *   MG.speel(id, opties)     → Promise<u>; opties = { zaad, moeilijk (0..1) of rangKlus/rang/sterren/klusNr/makkelijk, ruim,
- *                            mg (tabel-id), oefen, ticket, naAfloop(u) → Promise<tekst voor de uitslag> }
+ *                            mg (tabel-id), oefen, ticket, naAfloop(u) → Promise<tekst voor de uitslag>,
+ *                            uitlegKort (de speler kent dit spel: geen uitleg vooraf, het aftellen begint meteen met
+ *                            één regel uitleg erbij; eenvoudronde E1) }
  *                            u = { ok, s, score, treffers, missers, fouten, precies, duur_ms, reden, gewonnen, overslaan,
  *                                  invoer, voorServer: {s, duur_ms, treffers, missers, fouten, precies, invoer, stats}, stats }
  *   MG.klus(start, opties)   speelt het spel van een ticket (antwoord van POST /api/klus/start) en stuurt het einde.
@@ -458,7 +460,7 @@
         const n = Math.max(1, Math.ceil(rest / 1000));
         if (rest > 0) {
           if (n !== laatste) { laatste = n; opTik(n); }
-          if (sim) tekenBeeld(0, 0);
+          if (sim && klaarVoorStart) tekenBeeld(0, 0);   // de lagen bestaan pas na voorbereid() (uitlegKort start eerder)
           wachtRaf = w.requestAnimationFrame(frame);
         } else { wachtRaf = 0; klaar(begin + ms); }
       };
@@ -480,13 +482,22 @@
       startKnop.focus();
     }
 
+    // één regel uitleg voor wie het spel al kent: zinnen van de uitleg tot ongeveer 90 tekens (minstens één)
+    function regel() {
+      const zinnen = String(uitleg.tekst || '').match(/[^.!?]+[.!?]*/g) || [];
+      let r = '';
+      for (const z of zinnen) { const n = (r + z).trim(); if (r && n.length > 90) break; r = n + ' '; }
+      return r.trim();
+    }
+
     function start() {
       if (fase !== 'uitleg') return;
       wilStart = true;
       fase = 'aftellen';
       pauzeKnop.hidden = false;
       const getal = kl('p', 'mg-aftel', '3');
-      toonPaneel([getal], 'status', 'mg-paneel--leeg');
+      const kort = opties.uitlegKort && regel() ? [kl('p', 'mg-regel', regel())] : [];
+      toonPaneel([getal, ...kort], 'status', 'mg-paneel--leeg');
       overlay.focus();
       aftel(AFTEL_MS, n => { getal.textContent = String(n); tik(getal); geluid('tel'); }, eind => {
         if (!klaarVoorStart) { getal.textContent = ''; paneel.append(el('p', null, TEKST.laden)); wachtOpKlaar(eind); return; }
@@ -811,7 +822,8 @@
 
     // -------------------------------------------- opbouw: personage en lagen in de uitleg
     maakDeSim();
-    toonUitleg();
+    // wie het spel al kent, begint meteen met aftellen (de uitleg staat dan als één regel bij het aftellen en in de pauze)
+    if (opties.uitlegKort) { fase = 'uitleg'; start(); } else toonUitleg();
     void wilStart;
     personageKlaar().then(() => {
       sim.ctx.persoon = persoon;

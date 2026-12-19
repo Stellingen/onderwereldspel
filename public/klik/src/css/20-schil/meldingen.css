@@ -1,25 +1,22 @@
-/* Meldingen op één plek (ontwerp 03 §3.5): telefoon boven de tabbalk, computer rechtsonder. Zelf geen live-regio:
-   aankondigen gaat via #sr-status en #sr-alarm. Binnen met transform en opacity, weg ±30% korter.
-   Een melding blokkeert nooit wat eronder ligt: de kaart laat tikken door (pointer-events: none), alleen de sluitknop en
-   de actieknop vangen ze. Compact: hooguit twee regels titel, één regel tekst, hooguit twee onder elkaar. */
+/* Meldingen (19 december): in de HUD onder de rij, op de plek van de strook, één tegelijk; bedekken nooit iets.
+   Geen live-regio: voorlezen gaat via #sr-status. */
 @layer schil{
-.meldingen{position:fixed;z-index:var(--stapel-melding);inset-inline:var(--s-3);inset-block-end:calc(var(--tabbalk-h) + var(--s-2) + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;gap:var(--s-2);pointer-events:none}
-.melding{pointer-events:none;display:flex;align-items:center;gap:var(--s-3);min-block-size:52px;padding:var(--s-2) var(--s-1) var(--s-2) var(--s-3);border-radius:var(--r-l);
-  background:var(--vlak-3);border:1px solid var(--lijn-sterk);box-shadow:var(--schaduw-3);animation:melding-in var(--d-traag) var(--e-uit);
-  transition:opacity var(--d-mid) var(--e-in),transform var(--d-mid) var(--e-in)}
-.melding.is-weg{opacity:0;transform:translateY(8px)}
-.melding__ico{inline-size:32px;block-size:32px;border-radius:var(--r-m);display:grid;place-items:center;flex:none;background:var(--vlak-2);color:var(--tekst-2)}
+.meldingen{display:flex;flex-direction:column}
+.meldingen:empty{display:none}
+.melding{display:flex;align-items:center;gap:var(--s-3);min-block-size:var(--raak);padding:2px var(--s-1) 2px var(--s-4);
+  border-block-start:1px solid var(--lijn);background:var(--bg-diep);animation:melding-in var(--d-traag) var(--e-uit);
+  transition:opacity var(--d-mid) var(--e-in)}
+.melding.is-weg{opacity:0}
+.melding__ico{inline-size:28px;block-size:28px;border-radius:var(--r-s);display:grid;place-items:center;flex:none;background:var(--vlak-2);color:var(--tekst-2)}
 .melding--winst .melding__ico{background:var(--tint-geld);color:var(--geld)}
 .melding--verlies .melding__ico,.melding--fout .melding__ico{background:var(--tint-gezocht);color:var(--gezocht)}
 .melding--info .melding__ico{background:var(--tint-messing);color:var(--messing-tekst)}
-.melding__tekst{flex:1;min-inline-size:0;display:flex;flex-direction:column;gap:0}
-.melding__tekst b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.melding__tekst span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.melding__tekst b{font-weight:var(--g-half);line-height:var(--l-s)}
-.melding__tekst span{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
-.melding__knop,.melding__sluit{pointer-events:auto;flex:none;touch-action:none}
-@keyframes melding-in{from{transform:translateY(12px);opacity:0}}
-@media (width >= 1024px){.meldingen{inset-inline:auto var(--s-6);inset-block-end:var(--s-6);inline-size:380px}
-  .melding__tekst span{white-space:normal}}
+.melding__tekst{flex:1;min-inline-size:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-s);line-height:var(--l-s)}
+.melding__tekst b{font-weight:var(--g-half)}
+.melding__tekst span{color:var(--tekst-2)}
+.melding__tekst span::before{content:" "}
+.melding__knop,.melding__sluit{flex:none;touch-action:none}
+@keyframes melding-in{from{opacity:0}}
+.hud:has(.melding:not(.is-weg)) .doelstrook{display:none}
+@media (width >= 1024px){.melding{padding-inline:var(--s-8) var(--s-6)}}
 }

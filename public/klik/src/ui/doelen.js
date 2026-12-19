@@ -2,7 +2,7 @@
  * gebeurtenissen en het seizoenspad in beeld.
  *
  * De server beslist alles (server/routes/doelen.js, contracten.js, seizoen.js). Dit bestand houdt één voorraad bij met
- * wat de server laatst zei, tekent de onderdelen als HTML (de pagina Jij › Doelen en het blok op Start gebruiken ze) en
+ * wat de server laatst zei, tekent de onderdelen als HTML (de pagina Jij › Doelen) en geeft Start de stand voor de chip; het
  * doet de acties. Elke knop reageert in dezelfde handler: het beeld toont meteen de nieuwe stand (opgehaald, gekozen,
  * extra XP aan) en het antwoord van de server vervangt dat. Lukt het niet, dan valt het beeld terug en zegt een melding
  * waarom, in de woorden van de server.
@@ -19,8 +19,7 @@
  *   OW.doelen.haal(welk)               'd' | 'c' | 's' | 'g' (of een lijst); geeft een belofte
  *   OW.doelen.sleutel.<deel>()         sleutel voor een vak (OW.vak): dag, reeks, boost, contracten, gebeurtenissen, seizoen
  *   OW.doelen.html.<deel>()            de HTML van dat deel (Ruw)
- *   OW.doelen.blok(p, plek, {na})      het compacte blok voor Start: zet een <section> in `plek` (na het eerste kind, of
- *                                      na het element `na`) en meldt zijn vak aan bij p (de pagina); laadt de doelen
+ *   OW.doelen.stand()                  {af, n, ophalen} voor de chip "Doelen 1/3" op Start, of null (eerst haal('d'))
  *
  * Acties (data-actie): doel-ophalen "dag|vak", doel-ruil vak, doel-focus focus, doel-extra bron, contract-kies nr,
  * contract-ophalen "week|nr", seizoen-ophalen, doelen-opnieuw. Geluid bij ophalen: OW.geluid.speel('geld-erbij'), bij
@@ -427,43 +426,16 @@
       <p class="seizoen__gelijk">${ico('schild', 'ico ico--s')}<span>${t.gelijk} ${t.hoe}</span></p>`;
   }
 
-  // ---------------------------------------------------------------- compact blok voor Start
-  function blokSleutel() {
+  // ---------------------------------------------------------------- de stand voor de chip op Start
+  // "Doelen 1/3": hoeveel doelen van vandaag gehaald zijn, en of er een beloning klaarstaat. Null zolang er niets geladen is.
+  function chipStand() {
     const d = st.d;
-    return ['blok', st.versie.d, st.lv, !!st.fout.d, extraNu() > 0, d ? d.reeks.lengte : -1, st.gloed.size, st.innen.size];
-  }
-  function blokHtml() {
-    const t = TX(), d = st.d;
-    const wissel = d ? d.volgendeWissel : OW.tijd.volgendeWissel(OW.nu());
-    opruimAnimaties();
-    const kop = h`<div class="sectie__kop doelblok__kop"><h2 class="kaart__titel" id="db-t">${t.blok.titel}</h2>
-      <span class="doelblok__wissel">${ico('klok', 'ico ico--s')}${t.blok.nieuw} ${OW.tot(wissel)}</span></div>`;
-    if (!d) return h`${kop}${st.fout.d ? foutHtml() : laadHtml()}`;
+    if (!d) return null;
     const vandaag = d.doelen.filter(x => x.dag === d.dag);
-    const tot = extraNu();
-    return h`${kop}
-      ${vandaag.length ? h`<ul class="doelen doelen--kort" role="list">${vandaag.map(x => doelRij(x, { kort: true }))}</ul>` : h`<p class="doel-leeg">${t.dag.leeg}</p>`}
-      <div class="doelblok__voet">
-        <span class="chip chip--messing">${ico('ster-vol', 'ico ico--s')}${t.reeks.chip(d.reeks.lengte)}</span>
-        ${tot ? h`<span class="chip chip--energie">${ico('xp', 'ico ico--s')}${t.blok.boost} ${OW.tot(tot)}</span>` : ''}
-        <a class="link duw" href="/game/jij/doelen" data-nav>${t.blok.alle}${ico('pijl-r', 'ico ico--s')}</a>
-      </div>`;
-  }
-
-  function blok(p, plek, o) {
-    o = o || {};
-    if (!plek) return null;
-    let el = plek.querySelector(':scope > .doelblok');
-    if (!el) {
-      el = document.createElement('section');
-      el.className = 'kaart kaart--ruim doelblok';
-      el.setAttribute('aria-labelledby', 'db-t');
-      const na = o.na || plek.firstElementChild;
-      if (na && na.parentNode === plek) na.after(el); else plek.prepend(el);
-    }
-    p.vak(el, blokSleutel, blokHtml);
-    if (!st.d || st.fout.d) haal('d');
-    return el;
+    if (!vandaag.length) return null;
+    const af = vandaag.filter(x => x.af).length;
+    const ophalen = d.doelen.some(x => x.af && !doelStaat(x).opgehaald);
+    return { af, n: vandaag.length, ophalen };
   }
 
   // ---------------------------------------------------------------- het volgende doel in de HUD
@@ -627,9 +599,9 @@
   OW.actie('doelen-opnieuw', () => haal(['d', 'c', 's', 'g'].filter(k => st.fout[k] || !st[k]).filter(k => k === 'd' || paginaOpen())));
 
   OW.doelen = {
-    st, haal, blok, hud: hudDoel,
-    sleutel: { dag: dagSleutel, reeks: reeksSleutel, boost: boostSleutel, contracten: contractSleutel, gebeurtenissen: gebeurtSleutel, seizoen: seizoenSleutel, blok: blokSleutel },
-    html: { dag: dagHtml, reeks: reeksHtml, boost: boostHtml, contracten: contractHtml, gebeurtenissen: gebeurtHtml, seizoen: seizoenHtml, blok: blokHtml },
+    st, haal, stand: chipStand, hud: hudDoel,
+    sleutel: { dag: dagSleutel, reeks: reeksSleutel, boost: boostSleutel, contracten: contractSleutel, gebeurtenissen: gebeurtSleutel, seizoen: seizoenSleutel },
+    html: { dag: dagHtml, reeks: reeksHtml, boost: boostHtml, contracten: contractHtml, gebeurtenissen: gebeurtHtml, seizoen: seizoenHtml },
     extraNu
   };
 })(globalThis);

@@ -75,10 +75,9 @@ test('Start, Jij, Uitrusting en een klus met minigame: geen fout, vervallen kled
 
     // een klus met minigame (bedelen: talk), via het klusblad
     await page.goto(URL + '/game/straat/klussen', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => document.querySelector('.klus-lijst [data-k="bedelen"]'), null, { timeout: 20000 });
-    await page.click('.klus-lijst [data-k="bedelen"]');
-    await page.waitForSelector('[data-actie="klus-doe"][data-arg="bedelen"]');
-    await page.click('[data-actie="klus-doe"][data-arg="bedelen"]');
+    // de kaart van de klus heeft Speel en Snel (eenvoudronde E1)
+    await page.waitForSelector('[data-actie="kk-speel"][data-arg="bedelen"]', { timeout: 20000 });
+    await page.click('[data-actie="kk-speel"][data-arg="bedelen"]');
     await page.waitForFunction(() => window.MG && MG.huidig && MG.huidig.klaar && MG.huidig.fase === 'uitleg', null, { timeout: 30000 });
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => MG.huidig && MG.huidig.fase === 'spelen', null, { timeout: 10000 });

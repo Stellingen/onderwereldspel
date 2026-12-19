@@ -1,41 +1,58 @@
-/* Start (M1-22, ontwerp 03 §4.1; proto start.html). Alleen wat bij dit scherm hoort; kaarten, rijen, knoppen, stat en meter
-   komen uit 30-componenten. Telefoon één kolom; computer straatbeeld over de breedte, daaronder 1,65 : 1.
-   Het straatbeeld is een illustratie: de tekst erop is altijd licht op een donker verloop, in Nacht en Dag. */
+/* Start als statusscherm (eenvoudronde 19 december, oud-tegen-nieuw.md "Het eerste scherm"): een kleine groet, het rangblok
+   (buste, rang in grote letters, balk, wat de volgende rang geeft, chip Doelen), vermogen voor gevorderden, Klus nu,
+   Klaar voor je en één regel over de Pixelstad. Kaarten, rijen, knoppen en chips komen uit 30-componenten.
+   De rang is messing (de kleur van rang en voortgang); de kleine koppen in --deel, de kleur van de plek (schil, E3).
+   Telefoon één kolom, computer twee. */
 @layer schermen{
 .start{display:flex;flex-direction:column;gap:var(--s-4)}
+.start :is([data-vak]):empty{display:none}
 
-/* ---------- straatbeeld ---------- */
-.straatbeeld{/* beeld */position:relative;border-radius:var(--r-xl);overflow:hidden;min-block-size:216px;border:1px solid var(--lijn);
-  box-shadow:var(--schaduw-2);isolation:isolate;background:#0F1A2C;contain:layout paint}
-.straatbeeld__beeld{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 100%;z-index:var(--stapel-onder)}
-.straatbeeld::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-basis);pointer-events:none;
-  background:linear-gradient(90deg,rgb(8 14 20 / .88) 0%,rgb(8 14 20 / .6) 50%,rgb(8 14 20 / 0) 78%)}
-.straatbeeld__tekst{/* beeld */position:relative;z-index:var(--stapel-boven);padding:var(--s-5);max-inline-size:min(32ch,66%);color:#F3F1EA;
-  container-type:inline-size}
-/* de groet past in de tekstkolom, ook met Grote tekst: de letter krimpt mee met de kolom in plaats van "Goedemidda-g"
-   (speeltest mobiel 14); alleen een woord dat in geen geval past (een heel lange straatnaam) breekt nog */
-.straatbeeld__tekst h1{/* beeld */font-size:min(var(--t-2xl),14cqi);line-height:var(--l-2xl);color:#F3F1EA;overflow-wrap:break-word;hyphens:manual}
-.straatbeeld__tekst h1:focus{outline:none}
-.straatbeeld__tekst p{/* beeld */margin-block-start:6px;color:#D2D8DA;font-size:var(--t-s);line-height:var(--l-s)}
-.straatbeeld__chips{display:flex;gap:6px;flex-wrap:wrap;margin-block-start:var(--s-3)}
-.straatbeeld .chip{/* beeld */background:rgb(10 16 22 / .7);color:#E6EAEA}
-.straatbeeld__pop{/* beeld */position:absolute;z-index:var(--stapel-boven);inset-inline-end:2%;inset-block-end:-4px;block-size:94%;inline-size:auto;
-  filter:drop-shadow(0 0 1px rgb(255 226 160 / .8)) drop-shadow(0 8px 10px rgb(0 0 0 / .5))}
+/* ---------- groet: één kleine regel ---------- */
+.start-groet{display:flex;align-items:center;gap:var(--s-2);min-block-size:28px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.start-groet>span:first-child{flex:1;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ---------- de kaart met wat je nu doet ---------- */
-.nu-doen__kop{display:flex;gap:var(--s-3);align-items:flex-start;margin-block-end:var(--s-4)}
-.nu-doen__kop .rij__icoon{inline-size:44px;block-size:44px}
-.klus-mini{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-m);background:var(--vlak-2);border:1px solid var(--lijn);
-  margin-block-end:var(--s-3)}
-.klus-mini__tekst{flex:1;min-inline-size:0}
-.klus-mini__tekst b{display:block;font-weight:var(--g-half)}
-.nu-doen .knoppen .knop{white-space:normal;text-align:center}
-/* wachten: wat je intussen kunt doen (energie op, alles op wacht) */
-.intussen{margin-block-end:var(--s-4)}
-.intussen__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2)}
-.intussen .lijst{border-radius:var(--r-m);border:1px solid var(--lijn);background:var(--vlak-2)}
-.intussen .rij{gap:var(--s-3)}
-.intussen .rij__sub{white-space:normal}
+/* ---------- rangblok ---------- */
+/* Boven de rang over de hele breedte, zo groot als hij past (een korte rang wordt reusachtig, een lange krimpt mee);
+   daaronder de buste naast de balk, wat er nog moet en de chip Doelen, dan in één zin wat de volgende rang geeft. */
+.rangblok{--rang-kleur:var(--messing);position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:var(--s-3);row-gap:6px;
+  align-items:center;padding:var(--s-4);border-radius:var(--r-xl);border:1px solid var(--lijn);
+  border-inline-start:4px solid var(--rang-kleur);box-shadow:var(--rand-licht),var(--schaduw-2);container-type:inline-size;
+  background:linear-gradient(160deg,color-mix(in oklab,var(--rang-kleur) 13%,var(--vlak)) 0%,var(--vlak) 58%)}
+.rangblok__stand{display:contents}
+.rangblok__rang{grid-column:1/-1;grid-row:1;margin:0 0 var(--s-1);font-family:var(--f-kop);font-weight:800;text-transform:uppercase;
+  letter-spacing:.01em;color:var(--tekst);line-height:1.02;white-space:nowrap;overflow:hidden;text-overflow:clip;
+  font-size:clamp(var(--t-xl),calc(100cqi / (var(--letters,10) * .78)),calc(var(--t-4xl) * 1.25))}
+.rangblok__rang:focus{outline:none}
+.rangblok__buste{grid-column:1;grid-row:2/span 3;align-self:start;inline-size:64px;block-size:64px;border-radius:50%;object-fit:cover;
+  background:color-mix(in oklab,var(--rang-kleur) 18%,var(--vlak-2));box-shadow:inset 0 0 0 2px var(--rang-kleur)}
+.rangblok__balk{grid-column:2;grid-row:2;align-self:center;block-size:12px;border-radius:var(--r-rond);background:var(--vlak-3,var(--vlak-2));
+  overflow:hidden;box-shadow:inset 0 0 0 1px var(--lijn)}
+.rangblok__balk>i{display:block;block-size:100%;inline-size:100%;transform-origin:0 50%;transform:scaleX(var(--w,0));border-radius:inherit;
+  background:linear-gradient(90deg,var(--messing-diep),var(--messing-licht))}
+.rangblok__nog{grid-column:2;grid-row:3;align-self:start;margin:0;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.rangblok__geeft{grid-column:1/-1;grid-row:5;margin:var(--s-1) 0 0;padding-block-start:var(--s-3);border-block-start:1px solid var(--lijn);
+  font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst)}
+.rangblok__doelen{grid-column:2;grid-row:4;justify-self:start;text-decoration:none;
+  background:var(--tint-messing);color:var(--messing-tekst);min-block-size:32px}
+.rangblok__doelen:hover{background:color-mix(in oklab,var(--messing) 26%,transparent)}
+
+/* ---------- vermogen (vanaf Sjacheraar) ---------- */
+.start-vermogen{display:flex;flex-direction:column;gap:2px;padding-inline:var(--s-1)}
+.start-vermogen__label,.start-kop{font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--deel,var(--tekst-2))}
+.start-vermogen__getal{font-family:var(--f-kop);font-weight:800;font-size:var(--t-3xl);line-height:var(--l-3xl);color:var(--geld,var(--tekst));
+  overflow-wrap:anywhere}
+
+/* ---------- Klus nu en Klaar voor je ---------- */
+.start-nu,.start-klaar{display:flex;flex-direction:column;gap:var(--s-2)}
+.start-kop{margin:0;padding-inline:var(--s-1);font-family:var(--f-tekst)}
+.klusnu{display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-4);border-radius:var(--r-l);background:var(--vlak);
+  border:1px solid var(--lijn);box-shadow:var(--rand-licht),var(--schaduw-1)}
+.klusnu__wat{display:flex;align-items:center;gap:var(--s-3)}
+.klusnu__naam{display:block;font-weight:var(--g-kop);font-size:var(--t-m);line-height:var(--l-m)}
+.klusnu__zin{margin:2px 0 0;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
+.klusnu__knop{inline-size:100%;white-space:normal;text-align:center}
+.klaar .rij{min-block-size:52px;padding-block:var(--s-2)}
 
 /* feiten onder een naam (ook in de klussenlijst) */
 .feiten{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-start:2px}
@@ -45,32 +62,20 @@
 .kans--mid{color:var(--messing-tekst)}
 .kans--laag{color:var(--gezocht)}
 
-/* ---------- raster ---------- */
-.start-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
-.start-raster>.kolom{display:contents}
-.start-loopt:empty{display:none}
-.leeg--klein{padding:var(--s-6) var(--s-5)}
-
-.vermogen{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4) var(--s-3);margin-block-start:var(--s-2)}
-.vermogen .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
-.vermogen__totaal{grid-column:1/-1;padding-block-end:var(--s-3);border-block-end:1px solid var(--lijn)}
-.vermogen .stat:empty{display:none}
-.vermogen .vermogen__totaal .stat__getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
-
-.stad-kaart{overflow:hidden;padding:0;display:block}
-.stad-kaart__beeld{/* beeld */display:block;block-size:96px;position:relative;background:#0F1A2C}
-.stad-kaart__beeld canvas{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 100%}
-.stad-kaart__tekst{display:flex;flex-direction:column;gap:4px;padding:var(--s-4)}
+/* ---------- Pixelstad: één regel ---------- */
+.start-stad{display:flex;align-items:center;gap:var(--s-2);margin:0;padding-inline:var(--s-1);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 
 @media (width >= 1024px){
-  .start{gap:var(--s-5)}
-  .straatbeeld{min-block-size:280px}
-  .straatbeeld__tekst{padding:var(--s-8);max-inline-size:44ch}
-  .straatbeeld__tekst h1{font-size:min(var(--t-4xl),11cqi);line-height:var(--l-4xl)}
-  .straatbeeld__tekst p{font-size:var(--t-m);line-height:var(--l-m);margin-block-start:var(--s-2)}
-  .straatbeeld__pop{inset-inline-end:9%}
-  .start-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
-  .start-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
+  .start{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"groet groet" "rang nu" "rang klaar" "geld klaar";grid-template-rows:auto auto auto 1fr;
+    align-items:start;gap:var(--s-5) var(--s-6)}
+  .start-groet{grid-area:groet}
+  .rangblok{grid-area:rang;grid-template-columns:88px minmax(0,1fr);padding:var(--s-6);column-gap:var(--s-4)}
+  .rangblok__buste{inline-size:88px;block-size:88px}
+  .rangblok__rang{font-size:clamp(var(--t-2xl),calc(100cqi / (var(--letters,10) * .78)),calc(var(--t-4xl) * 1.6))}
+  .start-vermogen{grid-area:geld}
+  .start-nu{grid-area:nu}
+  .start-klaar{grid-area:klaar}
+  .start-stad{display:none}            /* op de computer staat de stad al in de zijbalk */
 }
 /* de wijzer naar de doelstrook (ui/schil.js): één smalle rij, tekst en Begrepen naast elkaar, zodat hij zo weinig mogelijk
    bedekt. In de laag schermen omdat .wijzer zelf in componenten staat; verhuisd uit 20-schil/hud.css (die laag is schil). */

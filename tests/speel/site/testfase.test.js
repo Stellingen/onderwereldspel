@@ -65,7 +65,7 @@ test('testfase: lintje op de site, registreren tot in het spel, chip op Start en
   await page.locator('[data-actie="wbj-opslaan"]').first().click({ timeout: 15000 }).catch(async e => { throw new Error(e.message.split('\n')[0] + ' op ' + page.url() + ' fouten: ' + JSON.stringify(fouten) + ' tekst: ' + (await page.locator('body').innerText()).slice(0, 300)); });
   await page.waitForURL(u => u.pathname === '/game', { timeout: 20000 });
   await page.waitForFunction(() => window.OW && OW.router.huidig && OW.router.huidig.id === 'start');
-  const chipStart = page.locator('.straatbeeld__chips [data-testfase]');
+  const chipStart = page.locator('.start-groet [data-testfase]');
   await chipStart.waitFor({ timeout: 5000 });
   assert.equal((await chipStart.innerText()).trim(), 'Testversie');
   const bovenbalk = await page.locator('header').first().boundingBox();

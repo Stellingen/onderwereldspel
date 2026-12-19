@@ -7,7 +7,7 @@
 //                                                      → {uitslag, tegoed, bronnen, wacht_tot}
 //   POST /api/klus/overslaan {klus, bron, opdracht}    → start en einde in één, zonder s (D33)
 //   POST /api/klus/stop {ticket, keuze, opdracht}      na een start met spel: 'overslaan' (telt als snel gedaan) of
-//                                                      'opgeven' (telt meteen als weggelopen, s = 0,2) → {uitslag, ...}
+//                                                      'opgeven' (telt meteen als weggelopen: niets gedaan, mislukt) → {uitslag, ...}
 //
 // Vluchten (01 §7.2, integrator ronde 2): opgepakt na een gespeelde of overgeslagen klus met minder dan ★★★★ geeft geen
 // cel maar een vluchtticket (klus_ticket soort 'vlucht', migratie 061); de uitslag heeft dan `vlucht: {ticket, autos, kansen}`.
@@ -21,11 +21,12 @@
 //
 // Start: klus bestaat, hooguit 1 start per 2 s, rang, niet in cel of ziekenhuis, wachttijd voorbij, genoeg energie
 // (wacht.eisKlus); energie eraf (en de pot Uitgerust), inleg of steekpenning vooraf van het zwart; ticket 'open' met een
-// zaad. Staat er nog een ticket open, dan wordt dat eerst afgerond als weggelopen (s = 0,2).
-// Einde: de server meet de speelduur met zijn eigen klok. Onder 0,9 × minDuur of na 15 minuten: 422, het ticket telt met
-// s = 0,2 (onder 0,5 × minDuur ook een signaal `tempo`). Anders rekent de server s zelf na uit treffers, missers, fouten,
-// precies en de duur (gedeeld/mg/tabel.js controleer en score). Daarna gooit de server de dobbelsteen (crypto) en boekt
-// buit, XP, hitte en het gevolg van de soort: cel, boete, aangifte, weggestuurd, gezondheid, FIOD.
+// zaad. Staat er nog een ticket open, dan wordt dat eerst afgerond als weggelopen (niets gedaan: mislukt).
+// Einde: de server meet de speelduur met zijn eigen klok. Onder 0,9 × minDuur: 422, het ticket telt met s = 0,2 (slordig;
+// onder 0,5 × minDuur ook een signaal `tempo`); na 15 minuten: 422, niets gedaan (mislukt). Anders rekent de server s zelf
+// na uit treffers, missers, fouten, precies en de duur (gedeeld/mg/tabel.js controleer en score). Daarna gooit de server
+// de dobbelsteen (crypto) met de kans van gedeeld/regels/kans.js (Snel rond de helft, goed spelen tot 95%, niets doen 0)
+// en boekt buit, XP, hitte en het gevolg van de soort: cel, boete, aangifte, gezondheid, FIOD.
 // Een ticket dat 15 minuten open blijft, rondt taken/tickets-af.js af met dezelfde functie (rondWeg).
 //
 // Alles loopt door lib/opdracht.js: zelfde sleutel = zelfde antwoord, één boeking. Een einde voor een ticket dat al dicht
@@ -92,7 +93,9 @@ const vakSterren = V.vakSterren;
  *           uitgerust }
  *   inv   { s (0..1), overslaan }
  *   worp  functie die u in [0, 1) geeft (de server: crypto; de simulatie: een vast zaad)
- * Geeft { kansVoor, kans, gelukt, buit, xp, hitte, opgepakt, straf (min), boete, aangifte, weggestuurd, schade, fiod }.
+ * Geeft { kansVoor, kans, gelukt, buit, xp, hitte, opgepakt, straf (min), boete, aangifte, schade, fiod }.
+ * Weglopen, opgeven en te laat tellen als niets doen (inv.niets): de klus mislukt (eenvoudronde: niets doen levert nooit
+ * buit op).
  */
 // De invoer van de klusregels (gedeeld/regels/kans.js) voor deze speler en klus: rang, stap, vakmanschap, training, hitte,
 // kleding en achtergrond zoals bij de start vastgelegd. Eén plek voor de uitslag (reken) en het vooruitzicht (Start, lijst
@@ -101,7 +104,8 @@ function basisO(k, sp, inv = {}) {
   const o = {
     klus: k, rang: sp.rang, stap: sp.stap, sterren: sp.sterren, peetvaderSterren: sp.peetvaderSterren || 0,
     training: sp.training || 0, hitte: sp.hitte || 0, gezondheid: sp.hp == null ? 100 : sp.hp,
-    misOpRij: sp.misOpRij || 0, klusNr: sp.klusNr, s: inv.overslaan ? undefined : K.score(inv.s), overslaan: !!inv.overslaan
+    misOpRij: sp.misOpRij || 0, klusNr: sp.klusNr, s: inv.overslaan ? undefined : K.score(inv.s), overslaan: !!inv.overslaan,
+    niets: !!inv.niets
   };
   // kleding (06 §6.8): het effect zoals het bij de klusstart was vastgelegd (sp.kleding = kast.eff); kans in punten,
   // buit, XP en hitte in procenten. Geen lidmaatschap: dezelfde kast geeft iedereen hetzelfde.
@@ -130,14 +134,14 @@ function reken(k, sp, inv, worp) {
   const uit = {
     kansVoor: K.kansVoor(o), kans, gelukt, buit: 0, xp: Math.round(K.xp(o) * (1 + (agE.xp || 0) / 100)),
     hitte: K.hitte(o) * (1 - (agE.heat || 0) / 100),
-    opgepakt: false, straf: 0, boete: 0, aangifte: 0, weggestuurd: false, schade: 0, fiod: 0
+    opgepakt: false, straf: 0, boete: 0, aangifte: 0, schade: 0, fiod: 0
   };
   if (gelukt) {
     uit.buit = Math.max(0, K.buit(o, worp()));
     if (k.fiod) uit.fiod = J.J.FIOD_GELUKT;
     return uit;
   }
-  // mislukt: het gevolg van de soort (01 §6.1, §7.1, §7.2). De zachte start (tot klus 10) zit in K.pakkans en K.boete.
+  // mislukt: het gevolg van de soort (01 §6.1, §7.1, §7.2). De zachte start (de eerste 5 klussen) zit in K.pakkans en K.boete.
   const sterren = R.sterren(o.hitte);
   const pak = J.pakkans(K.pakkans(o) * (1 + (agR.pakkans || 0)), sterren);
   if (pak > 0 && worp() < pak) {
@@ -148,9 +152,8 @@ function reken(k, sp, inv, worp) {
   if (agR.boete && k.soort === 'fraude') b.bedrag = Math.round(b.bedrag * (1 + agR.boete));
   if (b.bedrag > 0) {
     if (k.aangifte) uit.aangifte = b.bedrag;                    // fraude: aangifte, de boete volgt na 24 uur
-    else if (worp() < b.kans) uit.boete = b.bedrag;           // straat rang 0-1: 30% kans op een boete
+    else if (worp() < b.kans) uit.boete = b.bedrag;
   }
-  if (k.weggestuurd && !uit.boete) uit.weggestuurd = true;     // straat rang 0-1 zonder boete: weggestuurd (wacht ×2)
   uit.schade = k.gezondheid ? Math.max(0, k.gezondheid + (agR.schade || 0)) : 0;   // geweld: −15 gezondheid (bokser −5 minder)
   uit.fiod = k.fiod || 0;                                      // invloed: FIOD +25
   return uit;
@@ -167,7 +170,8 @@ function vooruitzicht(k, sp, st, nu) {
   const f = x => K.buitFactor(Object.assign({}, o, x));
   const fSnel = f({ overslaan: true }), f0 = f({ s: 0 }), f1 = f({ s: 1 });
   const geld = (x, g) => E.centen(x * g);
-  const hoogste = geld(k.hi, Math.max(fSnel, f1));
+  const [lo, hi] = K.buitBereik(o);                      // tijdens de zachte start het beginnersbereik
+  const hoogste = geld(hi, Math.max(fSnel, f1));
   // de hitte na een mislukte klus met het slechtste spel: daarmee de sterren en de duur (het hoogste wat het kan worden)
   const hNa = Math.min(R.B.HITTE_MAX, st.hitte.w + K.hitte(Object.assign({}, o, { s: 0, gelukt: false })) * (1 - (agE.heat || 0) / 100));
   const sterren = R.sterren(hNa);
@@ -175,8 +179,9 @@ function vooruitzicht(k, sp, st, nu) {
   const stNa = Object.assign({}, st, { hitte: { w: hNa, t: nu } });
   const celS = straf > 0 ? Math.round(R.celDuurS(stNa, { straf }, nu)) : 0;
   return {
-    klus: k.id, kansVoor: rond(K.kansVoor(o), 1), kansSnel: kans({ overslaan: true }), spelVan: kans({ s: 0 }), spelTot: kans({ s: 1 }),
-    buitSnel: [geld(k.lo, fSnel), geld(k.hi, fSnel)], buitSpel: [geld(k.lo, f0), geld(k.hi, f1)], hoogsteBuit: hoogste,
+    // spelVan: de kans bij het zwakste spel dat nog kan lukken (s = NIETS_S); niets doen is 0
+    klus: k.id, kansVoor: rond(K.kansVoor(o), 1), kansSnel: kans({ overslaan: true }), spelVan: kans({ s: K.G.NIETS_S }), spelTot: kans({ s: 1 }),
+    buitSnel: [geld(lo, fSnel), geld(hi, fSnel)], buitSpel: [geld(lo, f0), geld(hi, f1)], hoogsteBuit: hoogste,
     celS, celMeegaanS: Math.round(celS * VLUCHT.CEL_MEEGAAN), straf, beslagMax: BESLAG_MAX_BUIT * hoogste, beslagDeel: R.B.BESLAG,
     // wat de politie nu zou nemen als je gepakt wordt: 5% van je contant, hooguit 3 × de hoogste buit
     beslag: Math.min(Math.floor(Math.max(0, sp.zwart || 0) * R.B.BESLAG), BESLAG_MAX_BUIT * hoogste),
@@ -280,8 +285,9 @@ async function afronden(o, st, rij, inv, worp) {
   const r = reken(k, sp, inv, worp);
   const ref = rij.id.slice(-12);
 
-  // buit hoort nooit boven hi × 2,0 te komen; gebeurt het toch, dan is de code fout en boeken we niets
-  if (r.buit > k.hi * K.G.BUIT_MAX) throw new Error(`buit ${r.buit} boven het plafond van ${k.id}`);
+  // buit hoort nooit boven hi × 2,0 te komen (zachte start: het beginnersbereik); gebeurt het toch, dan is de code fout en
+  // boeken we niets
+  if (r.buit > K.buitMax({ klus: k, klusNr: sp.klusNr })) throw new Error(`buit ${r.buit} boven het plafond van ${k.id}`);
 
   R.hitteErbij(st, r.hitte);
   if (r.buit > 0) { await o.boek('zwart', r.buit, 'klus', { ref, detail: { klus: k.id } }); o.tegoed.zwart += r.buit; }
@@ -324,7 +330,7 @@ async function afronden(o, st, rij, inv, worp) {
       [vakSterren(Number(p[0].punten)), id, k.id]);
   }
 
-  const wachtTot = await wacht.zetTimer(o.c, id, 'klus:' + k.id, r.weggestuurd ? 'weggestuurd' : 'klusWacht', st.tier, o.nu, { klus: k });
+  const wachtTot = await wacht.zetTimer(o.c, id, 'klus:' + k.id, 'klusWacht', st.tier, o.nu, { klus: k });
   await bron.bewaar(o.c, id, st, o.nu);
 
   const s = inv.overslaan ? null : K.score(inv.s);
@@ -332,7 +338,7 @@ async function afronden(o, st, rij, inv, worp) {
     ticket: rij.id, klus: k.id, telt: inv.telt, overslaan: !!inv.overslaan, s, oordeel: s == null ? null : K.oordeel(s),
     kans: rond(r.kans, 1), gelukt: r.gelukt, buit: r.buit, xp: r.xp, hitte: rond(r.hitte, 2),
     opgepakt: r.opgepakt, cel: cel ? { tot: cel.celTot, duurS: Math.round(cel.duurS), beslag: cel.beslag } : null,
-    boete, aangifte: aangifte ? { bedrag: aangifte.bedrag, tot: aangifte.tot } : null, weggestuurd: r.weggestuurd,
+    boete, aangifte: aangifte ? { bedrag: aangifte.bedrag, tot: aangifte.tot } : null,
     gezondheid: -r.schade, ziekenhuis: ziekenhuis ? ziekenhuis.tot : null, fiod: r.fiod,
     uitgerust: sp.uitgerust, pech: K.pech(sp.misOpRij) > 0, nieuw: K.zacht(sp.klusNr).geenStraf, klusNr: sp.klusNr,
     wachtTot, familie: fam && fam.afdracht > 0 ? { afdracht: fam.afdracht } : null
@@ -361,7 +367,7 @@ async function rondWeg(o, ticketId, worp = veiligeWorp) {
   const r = await rijen(o.c, 'SELECT * FROM klus_ticket WHERE id = ? AND account_id = ? FOR UPDATE', [ticketId, o.accountId]);
   if (!r.length || r[0].status !== 'open' || r[0].soort !== 'klus') return null;
   const st = await bron.laad(o.c, o.accountId, o.nu);
-  const u = await afronden(o, st, r[0], { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(r[0].start_op) }, worp);
+  const u = await afronden(o, st, r[0], { s: GRENS.KLUS_WEGLOPEN_S, niets: true, telt: 'weggelopen', duurMs: o.nu - ms(r[0].start_op) }, worp);
   return u;
 }
 
@@ -676,7 +682,7 @@ async function start(o, body, worp, overslaan) {
     if (a.length) throw new SpelFout(409, 'ander_ticket', 'Rond eerst af waar je mee bezig bent.', { soort: 'auto' });
   }
   if (oud) {
-    afgerond = await afronden(o, st, oud, { s: GRENS.KLUS_WEGLOPEN_S, telt: 'weggelopen', duurMs: o.nu - ms(oud.start_op) }, worp);
+    afgerond = await afronden(o, st, oud, { s: GRENS.KLUS_WEGLOPEN_S, niets: true, telt: 'weggelopen', duurMs: o.nu - ms(oud.start_op) }, worp);
   }
 
   try {
@@ -751,8 +757,8 @@ async function einde(o, body, worp) {
 
   let inv, fout = null;
   if (duur > GRENS.KLUS_OPEN_MAX_MS) {
-    inv = { s: GRENS.KLUS_WEGLOPEN_S, telt: 'te_laat' };
-    fout = { status: 422, code: 'te_laat', fout: 'Je was te lang weg. Het telt als slordig gespeeld.' };
+    inv = { s: GRENS.KLUS_WEGLOPEN_S, niets: true, telt: 'te_laat' };
+    fout = { status: 422, code: 'te_laat', fout: 'Je was te lang weg. De klus is mislukt.' };
   } else if (duur < GRENS.KLUS_EINDE_MIN_DEEL * mgSt.minDuurMs) {
     inv = { s: GRENS.KLUS_WEGLOPEN_S, telt: 'te_snel' };
     fout = { status: 422, code: 'te_snel', fout: 'Dit ging sneller dan kan. Het telt als slordig gespeeld.' };
@@ -776,7 +782,7 @@ async function einde(o, body, worp) {
 /*
  * Overslaan of opgeven nadat de klus met een spel gestart is (de knoppen Overslaan en Stoppen in de minigame).
  *   keuze 'overslaan': telt als snel gedaan (zoals POST /api/klus/overslaan; de energie ging er bij de start al af)
- *   keuze 'opgeven':   telt als weggelopen, maar meteen (s = 0,2), zodat de speler niet op het ticket hoeft te wachten
+ *   keuze 'opgeven':   telt als weggelopen (niets gedaan: mislukt), maar meteen, zodat de speler niet hoeft te wachten
  * Een ticket dat al dicht is, geeft de bewaarde uitslag (zoals einde).
  */
 async function stop(o, body, worp) {
@@ -794,7 +800,7 @@ async function stop(o, body, worp) {
   const duurMs = o.nu - ms(rij.start_op);
   const inv = body.keuze === 'overslaan'
     ? { overslaan: true, telt: 'overgeslagen', duurMs }
-    : { s: GRENS.KLUS_WEGLOPEN_S, telt: 'opgegeven', duurMs };
+    : { s: GRENS.KLUS_WEGLOPEN_S, niets: true, telt: 'opgegeven', duurMs };
   const uitslag = await afronden(o, st, rij, inv, worp);
   return Object.assign({ uitslag, wacht_tot: uitslag.wachtTot }, await beeldVan(o, st));
 }

@@ -1,9 +1,10 @@
-/* Kopbeeld (afwerkronde): het sfeerbeeld bovenaan schermen zonder eigen beeld (Bajes, Klussen, Trainen, Lidmaatschap).
+/* Kopbeeld (afwerkronde): het sfeerbeeld bovenaan schermen zonder eigen beeld (Bajes, Trainen, Lidmaatschap).
+   19 december: hooguit var(--sfeer-max) hoog.
    Dezelfde grachten als Start, Jij en Familie (OW.straatbeeld), met je personage rechts; de tekst staat links op een
    donkere zweem. Het beeld blijft donker, ook in Dag: het is een beeld, geen kaart. Niets beweegt. */
 @layer schermen{
 .kopbeeld{/* beeld */position:relative;isolation:isolate;overflow:hidden;contain:layout paint;display:flex;align-items:flex-end;
-  min-block-size:188px;margin:0 0 var(--s-2);padding:var(--s-5) var(--s-4) var(--s-4);border-radius:var(--r-xl);
+  min-block-size:96px;max-block-size:var(--sfeer-max);margin:0 0 var(--s-2);padding:var(--s-3) var(--s-4);border-radius:var(--r-xl);
   background:#0F1A2C;border:1px solid var(--lijn);box-shadow:var(--schaduw-2);color:#F3F1EA}
 .kopbeeld>div{position:relative;z-index:2;max-inline-size:min(46ch,68%);min-inline-size:0}
 .kopbeeld__doek{position:absolute;inset:0;z-index:-3;inline-size:100%;block-size:100%;object-fit:cover;object-position:40% 100%}
@@ -11,8 +12,9 @@
   background:linear-gradient(90deg,rgb(8 14 20 / .9) 0%,rgb(8 14 20 / .66) 55%,rgb(8 14 20 / .12) 100%),linear-gradient(0deg,rgb(8 14 20 / .72),rgb(8 14 20 / 0) 62%)}
 .kopbeeld__pop{/* beeld */position:absolute;z-index:var(--stapel-onder);inset-inline-end:2%;inset-block-end:-4px;block-size:96%;inline-size:auto;max-inline-size:44%;object-fit:contain;
   filter:drop-shadow(-2px -1px 0 rgb(255 226 160 / .45)) drop-shadow(0 10px 14px rgb(0 0 0 / .5))}
-.kopbeeld h1{/* beeld */color:#FFF8E8;text-shadow:0 2px 10px rgb(0 0 0 / .6)}
-.kopbeeld p{/* beeld */color:#D2D8DA}
+.kopbeeld h1{/* beeld */color:#FFF8E8;text-shadow:0 2px 10px rgb(0 0 0 / .6);text-transform:uppercase;letter-spacing:.03em}
+[data-deel] .kopbeeld{border-block-end:2px solid var(--deel)}
+.kopbeeld p{/* beeld */color:#D2D8DA;margin-block-start:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kopbeeld .terug{/* beeld */color:#D2D8DA}
 .kopbeeld .terug:hover{/* beeld */color:#FFF8E8}
 /* bajes: tralies voor je personage en het blauwe licht van een zwaailamp */
@@ -24,8 +26,12 @@
 .kopbeeld--lid::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-onder);pointer-events:none;background:radial-gradient(50% 70% at 80% 0%,rgb(242 212 138 / .30),transparent 70%)}
 /* klussen: oranje straatlicht (de kleur van de plek Straat) */
 .kopbeeld--klussen::after{/* beeld */content:"";position:absolute;inset:0;z-index:var(--stapel-onder);pointer-events:none;background:radial-gradient(45% 70% at 75% 15%,rgb(239 142 78 / .24),transparent 70%)}
+.kopbeeld h1{font-size:var(--t-xl);line-height:var(--l-xl)}
+@media (width < 1024px){.kopbeeld:has(.terug) p{display:none}}
 @media (width >= 1024px){
-  .kopbeeld{min-block-size:236px;padding:var(--s-6) var(--s-6) var(--s-5)}
+  .kopbeeld{padding:var(--s-3) var(--s-6)}
+  .kopbeeld h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
+  .kopbeeld .terug{min-block-size:var(--raak-min)}
 }
 }
 /* Eén lijn door alle schermen (afwerkronde): een bedrag dat stilstaat houdt gewone cijfers (in Schibsted maakt tnum de

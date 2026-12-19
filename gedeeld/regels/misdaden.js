@@ -4,7 +4,13 @@
  *
  * Per klus staat hier alleen wat het ontwerp kiest: rang, id, naam, soort, minigame, basiskans en hitte. Energie, buit,
  * XP, wachttijd, celstraf en inleg, boete of steekpenning rekent dit bestand uit met de formules van 01 §6.3. De test
- * (tests/eenheid/regels.test.js) legt de uitkomst naast de tabel uit het ontwerp.
+ * (tests/eenheid/regels.test.js) legt de uitkomst naast de vastgelegde tabel.
+ *
+ * Eenvoudronde (19 december): een klus kost veel minder energie (2 tot 6 in plaats van 5 tot 24), zodat een lege tank in
+ * een half uur weer genoeg geeft voor een ronde van ruim tien klussen. Buit en XP volgen de energie, dus het inkomen en de
+ * XP per uur blijven gelijk; alleen op de laagste rangen geeft een klus minstens XP_MIN XP. Elke klus staat na afloop
+ * 15 seconden op wacht (alleen die klus). Op rang 0 en 1 is straatwerk een gewone straatklus: wie mislukt, kan worden
+ * opgepakt (na de zachte start van kans.js).
  *
  * Bedragen in cent (hele centen), wachttijd in seconden (gratis, zonder lidfactor), celstraf in minuten (zonder lidfactor).
  * Draait in Node (CommonJS) en in de browser (OW.regels.misdaden). Geen DOM.
@@ -33,30 +39,28 @@
    * pak    kans om opgepakt te worden bij een mislukte klus met s = 0,5 (0 = niet)
    * inleg  deel van de gemiddelde buit dat vooraf betaald wordt en bij mislukken kwijt is (smokkel)
    * steek  steekpenning vooraf, bij mislukken kwijt (invloed)
-   * boete  boete bij mislukken als deel van de gemiddelde buit (fraude: aangifte; straat rang 0-1: met 30% kans)
+   * boete  boete bij mislukken als deel van de gemiddelde buit (fraude: aangifte)
    */
   var SOORTEN = Object.freeze({
-    // buit × 0,92 ten opzichte van 01 §6.1 (M2-25, besluit groepseigenaar 12 dec): een gewone speler die de beste klus
-    // kiest, haalt zonder bonussen 1,00 × W per energiepunt; kleding, achtergrond, vakmanschap en familie geven samen tot +10%
-    straat: Object.freeze({ en: 0.9, buit: 0.78, wacht: 1, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
-    kraak: Object.freeze({ en: 1.0, buit: 0.92, wacht: 1, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
-    geweld: Object.freeze({ en: 1.1, buit: 1.06, wacht: 1.4, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
-    fraude: Object.freeze({ en: 1.0, buit: 0.87, wacht: 1.2, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
-    smokkel: Object.freeze({ en: 1.1, buit: 1.15, wacht: 1.2, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
-    invloed: Object.freeze({ en: 1.2, buit: 1.10, wacht: 1.8, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
-  });
+    straat: Object.freeze({ en: 0.9, buit: 0.84, cel: 0.6, pak: 0.35, inleg: 0, steek: 0, boete: 0 }),
+    kraak: Object.freeze({ en: 1.0, buit: 0.88, cel: 1, pak: 0.55, inleg: 0, steek: 0, boete: 0 }),
+    geweld: Object.freeze({ en: 1.1, buit: 0.92, cel: 1.5, pak: 0.65, inleg: 0, steek: 0, boete: 0, gezondheid: 15 }),
+    fraude: Object.freeze({ en: 1.0, buit: 0.86, cel: 0, pak: 0, inleg: 0, steek: 0, boete: 0.5 }),
+    smokkel: Object.freeze({ en: 1.1, buit: 0.95, cel: 1.2, pak: 0.50, inleg: 0.35, steek: 0, boete: 0 }),
+    invloed: Object.freeze({ en: 1.2, buit: 0.93, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
+  });;
 
-  // Vaste getallen uit de formules van 01 §6.3.
+  function TUNE(n, i, d) { return typeof process === 'object' && process.env && process.env[n] ? Number(process.env[n].split(',')[i]) : d; }
+  // Vaste getallen uit de formules van 01 §6.3 (energie, XP en wachttijd: eenvoudronde 19 december).
   var F = Object.freeze({
-    EN_BASIS: 5, EN_PER_RANG: 0.8, EN_MIN: 3,
-    S_IJK: 0.6,                    // de buit is geijkt op eigen rang en s = 0,6
-    BUIT_IJK: 1.09,                // 0,85 + 0,4 × 0,6
-    KANS_IJK: 3,                   // 30 × (0,6 − 0,5)
+    EN_BASIS: TUNE('OW_EN', 0, 3.4), EN_PER_RANG: TUNE('OW_EN', 1, 0.1), EN_MIN: TUNE('OW_EN', 2, 3),
+    CEL_DEEL: TUNE('OW_CEL', 0, 1), BUIT_DEEL: TUNE('OW_BUIT', 0, 1),
+    S_IJK: 0.6,                    // de buit is geijkt op eigen rang en s = 0,6 (de kans en buitfactor daarbij uit kans.js)
     LO: 2 / 3, HI: 4 / 3,
-    XP_MIN: 3,
-    WACHT_PER_EN: 25, WACHT_MIN: 60, WACHT_VAST_TOT_RANG: 1,
+    XP_MIN: 5,
+    WACHT: 15,                     // seconden op wacht na de klus, alleen die klus (× de lidfactor van lid.js)
     CEL_BASIS: 2, CEL_PER_RANG: 1.6, CEL_MAX: 60,
-    STRAAT_BOETE_TOT_RANG: 1, STRAAT_BOETE_KANS: 0.3,
+    REF_EN_BASIS: 5, REF_EN_PER_RANG: 0.8,   // de energie per klus uit 01 §6.3: maat voor hitte, cel, schade en FIOD per klus
     HITTE_MISLUKT: 3
   });
 
@@ -136,37 +140,47 @@
     return Math.max(F.EN_MIN, Math.round((F.EN_BASIS + F.EN_PER_RANG * r) * SOORTEN[soort].en));
   }
 
-  // Heeft deze klus bij mislukken een boete met 30% kans (straat op rang 0 en 1)?
-  function straatBoete(r, soort) { return soort === 'straat' && r <= F.STRAAT_BOETE_TOT_RANG; }
-
   /*
-   * Gemiddelde buit `gem` in cent (exact), zo dat bij eigen rang en s = 0,6 geldt:
-   *   kans × 1,09 × gem − inleg − (1 − kans) × boete = W(r) × en × soort.buit,  kans = (basis + 3) / 100.
+   * Gemiddelde buit `gem` in cent (exact), zo dat bij eigen rang en s = 0,6 (zonder bonussen) geldt:
+   *   kans × buitfactor × gem − inleg − steekpenning − (1 − kans) × boete = W(r) × en × soort.buit,
+   * met kans en buitfactor uit kans.js (kansNa en de buitcurve).
    */
   function gemiddelde(r, soort, basis, en) {
     var S = SOORTEN[soort];
-    var k = (basis + F.KANS_IJK) / 100;
-    var a = k * F.BUIT_IJK - S.inleg - S.steek - (1 - k) * S.boete;
-    if (straatBoete(r, soort)) a -= (1 - k) * F.STRAAT_BOETE_KANS;
-    return neem('eenheden').W(r) * en * S.buit / a;
+    var K = neem('kans');
+    var k = K.kansNa(K.snelBasis(basis), F.S_IJK) / 100;
+    var a = k * (K.G.BUIT_S_BASIS + K.G.BUIT_S * F.S_IJK) - S.inleg - S.steek - (1 - k) * S.boete;
+    return neem('eenheden').W(r) * en * S.buit * F.BUIT_DEEL / a;
   }
 
-  function wachttijd(r, soort, en) {
-    if (r <= F.WACHT_VAST_TOT_RANG) return F.WACHT_MIN;
-    return Math.max(F.WACHT_MIN, Math.round(en * F.WACHT_PER_EN * SOORTEN[soort].wacht)); // hele seconden
-  }
+  // Wachttijd in seconden (Gratis): voor elke klus gelijk.
+  function wachttijd() { return F.WACHT; }
 
+  /*
+   * Deel van een klus uit 01 §6.3: de energie van nu gedeeld door de energie die daar bij deze rang en soort hoort
+   * (5 + 0,8 × rang, × de factor van de soort). Wat per klus gebeurt (hitte, celstraf, schade, FIOD) schaalt hiermee, zodat
+   * het per energiepunt (en dus per uur) blijft zoals 01 het ijkte, ook nu er meer klussen per uur kunnen.
+   */
+  function deel(r, soort, en) { return en / ((F.REF_EN_BASIS + F.REF_EN_PER_RANG * r) * SOORTEN[soort].en); }
+
+  // Celstraf in minuten (Gratis, zonder hitte en recidive): 01 §6.3 per energiepunt. Hooguit CEL_MAX, minstens 1 minuut.
   function celstraf(r, soort) {
     var f = SOORTEN[soort].cel;
-    if (!f || straatBoete(r, soort)) return 0;
-    return Math.min(F.CEL_MAX, Math.round((F.CEL_BASIS + F.CEL_PER_RANG * r) * f));
+    if (!f) return 0;
+    var en = energie(r, soort);
+    return Math.max(1, Math.min(F.CEL_MAX, Math.round((F.CEL_BASIS + F.CEL_PER_RANG * r) * f * deel(r, soort, en) * F.CEL_DEEL)));
   }
+
+  // Op twee decimalen (hitte is een kommagetal).
+  function twee(x) { return Math.round(x * 100) / 100; }
 
   function maakKlus(x, nr) {
     var r = x[0], soort = x[3], basis = x[5], hitte = x[6];
     var S = SOORTEN[soort];
     var en = energie(r, soort);
+    var d = deel(r, soort, en);
     var gem = gemiddelde(r, soort, basis, en);
+    var h = twee(hitte * d);
     var k = {
       nr: nr,
       id: x[1],
@@ -180,18 +194,17 @@
       hi: rondTabel(F.HI * gem),
       gem: Math.round(gem),
       xp: Math.max(F.XP_MIN, Math.round(en * neem('eenheden').X(r))),
-      wacht: wachttijd(r, soort, en),
-      hitte: [hitte, hitte * F.HITTE_MISLUKT],
+      wacht: wachttijd(),
+      hitte: [h, twee(h * F.HITTE_MISLUKT)],
       cel: celstraf(r, soort),
       inleg: S.inleg ? rondTabel(S.inleg * gem) : 0,
       steekpenning: S.steek ? rondTabel(S.steek * gem) : 0,
-      boete: S.boete ? rondTabel(S.boete * gem) : (straatBoete(r, soort) ? rondTabel(gem) : 0),
-      boeteKans: S.boete ? 1 : (straatBoete(r, soort) ? F.STRAAT_BOETE_KANS : 0),
-      weggestuurd: straatBoete(r, soort),
+      boete: S.boete ? rondTabel(S.boete * gem) : 0,
+      boeteKans: S.boete ? 1 : 0,
       aangifte: soort === 'fraude',
-      gezondheid: S.gezondheid || 0,
-      fiod: S.fiod || 0,
-      pak: straatBoete(r, soort) ? 0 : S.pak
+      gezondheid: S.gezondheid ? Math.max(1, Math.round(S.gezondheid * d)) : 0,
+      fiod: S.fiod ? Math.max(1, Math.round(S.fiod * d)) : 0,
+      pak: S.pak
     };
     return Object.freeze(k);
   }
@@ -213,6 +226,7 @@
     energie: energie,
     gemiddelde: gemiddelde,
     wachttijd: wachttijd,
-    celstraf: celstraf
+    celstraf: celstraf,
+    deel: deel
   };
 });

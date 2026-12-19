@@ -11,14 +11,15 @@
  *   OW.uitleg.opnieuw()                        alles weer tonen ("Uitleg opnieuw tonen" in Instellingen)
  *   OW.uitleg.BEGRIPPEN                        de teksten achter het vraagteken
  *
- * Tipvak en wijzer samen: hooguit één tegelijk en drie per sessie. Gezien staat in S.ui.uitleg[sleutel] (tijdstip);
+ * Tipvak en wijzer samen: hooguit één per sessie (besluit 19 december: er praat niets meer
+ * tussendoor). Gezien staat in S.ui.uitleg[sleutel] (tijdstip);
  * de sleutel 'postvak' is van het postvak in de schil en blijft staan bij opnieuw.
  */
 (function (w) {
   'use strict';
   const OW = w.OW;
   const { h } = OW;
-  const PER_SESSIE = 3;
+  const PER_SESSIE = 1;
   let getoond = 0;                 // tipvakken en wijzers deze sessie
   let zichtbaar = null;            // sleutel van wat nu in beeld staat
   const deze = new Set();          // deze sessie al getoond (een tipvak tekent opnieuw bij elke ronde: telt één keer)

@@ -7,10 +7,10 @@
  *
  * Wat andere pakketten gebruiken:
  *   OW.meld({ soort: 'winst'|'verlies'|'info'|'fout', titel, tekst, ico, naar, actie: {tekst, naam, arg}, alarm, groep, toon })
- *                       melding onderin (telefoon boven de tabbalk, computer rechtsonder), 4 s (fout 6 s, met actie 8 s),
- *                       hooguit twee tegelijk (de nieuwste duwt de oudste weg; zelfde titel of groep vervangt); laat
- *                       tikken door naar wat eronder ligt en gaat weg bij een tik elders; altijd ook in het postvak en
- *                       voorgelezen via OW.zeg. toon: false = alleen postvak en voorlezen (staat al groot in beeld)
+ *                       melding in de HUD onder de rij (nooit over de pagina), 4 s (fout 6 s, met actie 8 s), één
+ *                       tegelijk (een nieuwe vervangt de vorige); gaat weg bij een tik elders; ook in het postvak en
+ *                       voorgelezen via OW.zeg. toon: false = alleen postvak en voorlezen. groep: 'klus' = een klusuitslag:
+ *                       alleen voorlezen, nooit in beeld of in het postvak (besluit 19 december)
  *   OW.melding(tekst, soort)  de oude vorm (kern), gaat naar OW.meld
  *   OW.zeg(tekst, {alarm})    aankondigen via #sr-status of #sr-alarm (150 ms later, ontdubbeld)
  *   OW.balk(tekst, knop)      grijze balk bovenaan (geen verbinding, ander apparaat); null haalt hem weg
@@ -20,7 +20,9 @@
  *   OW.stip.meld(id, fn)      stippen op de plekken: fn() → { straat: 'klaar' | getal (rood, moet nu) }
  *   OW.schil.PLEKKEN, OW.schil.plekVan(pad), OW.schil.tekenPersoon(canvas, {beeld, maat}), OW.schil.stats
  *
- * De vijf plekken staan er vanaf de eerste seconde. Zolang een pagina er nog niet is, toont de plek een lege toestand
+ * De plekken: Start, Misdaden, Casino, Geld (pas vanaf de rang waarop de bank opengaat), Jij; elk met een eigen kleur
+ * (<body data-deel>, css/20-schil/ico.css en plekkop.css). Nacht is altijd het standaardthema.
+ * De plekken staan er vanaf de eerste seconde. Zolang een pagina er nog niet is, toont de plek een lege toestand
  * met zijn titel (OW.pagina 'leeg-<plek>'); een pagina die later een pad aanmeldt, neemt het over.
  */
 (function (w) {
@@ -29,28 +31,34 @@
   const { h } = OW;
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
 
-  // ---------------------------------------------------------------- de vijf plekken (ontwerp 03 §3.1)
+  // ---------------------------------------------------------------- de vijf plekken (besluit 19 december)
+  // Volgorde Start, Misdaden, Casino, Geld, Jij. Misdaden (id 'straat', paden /game/straat/...) opent meteen de klussen
+  // en heeft geen onderdelen: Werk, Auto's en Huurmoord staan als blokken op de pagina (pakket klusloop). Geld komt pas
+  // als tab bij de rang waarop de bank opengaat. sub: [id, naam, pad, vanaf rang]; een onderdeel staat er pas vanaf die
+  // rang, en een rij onderdelen pas als er twee open zijn. paden: wat de lege plek opvangt zolang een pagina er niet is.
+  const R_BANK = () => (OW.regels && OW.regels.bank && OW.regels.bank.SPAAR.vanafRang) || 2;   // Loopjongen: sparen, Ome Kees
+  const R_CASINO = 2;                      // Loopjongen: het casino gaat open (casino/grenzen.js, rangen.js)
+  const R_BEURS = 3;                       // Sjacheraar: crypto, het eerste fonds (gedeeld/data/fondsen.js)
   const PLEKKEN = [
     { id: 'start', naam: 'Start', ico: 'start', wortel: '/game', sub: [] },
-    { id: 'straat', naam: 'Straat', ico: 'straat', wortel: '/game/straat/klussen', zin: 'Hier verdien je je geld, met klussen en werk.',
-      sub: [['klussen', 'Klussen', '/game/straat/klussen'], ['werk', 'Werk', '/game/straat/werk'], ['autos', 'Auto’s', '/game/straat/autos'], ['huurmoord', 'Huurmoord', '/game/straat/huurmoord']] },
-    { id: 'geld', naam: 'Geld', ico: 'geld', wortel: '/game/geld/bank', zin: 'Alles wat je hebt en wat je ermee doet.',
-      sub: [['bank', 'Bank', '/game/geld/bank'], ['beurs', 'Beurs', '/game/geld/beurs'], ['bezit', 'Bezit', '/game/geld/bezit'], ['witwassen', 'Witwassen', '/game/geld/witwassen']] },
+    { id: 'straat', naam: 'Misdaden', ico: 'straat', wortel: '/game/straat/klussen', zin: 'Hier verdien je je geld.', sub: [],
+      paden: ['/game/straat', '/game/straat/klussen', '/game/straat/werk', '/game/straat/autos', '/game/straat/huurmoord'] },
     { id: 'casino', naam: 'Casino', ico: 'casino', wortel: '/game/casino', zin: 'Spellen met eerlijke kansen en vaste grenzen.',
-      sub: [['spellen', 'Spellen', '/game/casino'], ['kaart', 'Casinokaart', '/game/casino/kaart'], ['grenzen', 'Je grenzen', '/game/casino/grenzen']] },
+      sub: [['spellen', 'Spellen', '/game/casino', R_CASINO], ['kaart', 'Casinokaart', '/game/casino/kaart', R_CASINO], ['grenzen', 'Je grenzen', '/game/casino/grenzen', R_CASINO]] },
+    { id: 'geld', naam: 'Geld', ico: 'geld', wortel: '/game/geld/bank', zin: 'Alles wat je hebt en wat je ermee doet.', vanaf: R_BANK,
+      sub: [['bank', 'Bank', '/game/geld/bank', R_BANK], ['beurs', 'Beurs', '/game/geld/beurs', R_BEURS], ['bezit', 'Bezit', '/game/geld/bezit', R_BANK], ['witwassen', 'Witwassen', '/game/geld/witwassen', R_BANK]] },
     { id: 'jij', naam: 'Jij', ico: 'jij', wortel: '/game/jij', zin: 'Je uitrusting, je conditie, je familie en je instellingen.', hub: true,
       sub: [['uitrusting', 'Uitrusting', '/game/jij/uitrusting'], ['trainen', 'Trainen en bijkomen', '/game/jij/trainen'], ['familie', 'Familie', '/game/jij/familie'],
         ['ranglijst', 'Ranglijst', '/game/jij/ranglijst'], ['lid', 'Lidmaatschap', '/game/jij/lid'], ['instellingen', 'Profiel en instellingen', '/game/jij/instellingen']] }
   ];
   const PLEK = Object.fromEntries(PLEKKEN.map(p => [p.id, p]));
   const BAJES = { naam: 'Bajes', ico: 'tralies', pad: '/game/bajes', zin: 'Je zit vast. Hier betaal je borg of probeer je te ontsnappen.' };
-  const HIERNA_VOORUIT = 3;                // "Hierna: Huurmoord" vanaf drie rangen ervoor
-  const HUURMOORD_RANG = 10;               // Soldaat: vanaf daar opent de server de contracten (routes/huurmoord.js, FEITEN §2 en §9)
+  const vanafRang = x => (typeof x === 'function' ? x() : +x || 0);
   const GEZOCHT = ['niemand zoekt je', 'licht gezocht', 'gezocht', 'actief gezocht', 'zwaar gezocht', 'klopjacht'];
 
   function plekVan(pad) {
     pad = String(pad || '/game');
-    if (pad === '/game/bajes') return 'straat';
+    if (pad === '/game/bajes' || /^\/game\/misdaden(\/|$)/.test(pad)) return 'straat';
     const m = /^\/game\/([a-z]+)/.exec(pad);
     return m && PLEK[m[1]] ? m[1] : 'start';
   }
@@ -128,9 +136,9 @@
   // ---------------------------------------------------------------- opbouw (één keer)
   function zijbalkHtml() {
     return h`<a class="logo" href="/game" data-nav><svg class="logo__teken" aria-hidden="true" focusable="false"><use href="#logo-teken"/></svg><svg class="logo__woord" role="img" aria-label="Onderwereld"><use href="#logo-woord-klein"/></svg></a>
-      ${PLEKKEN.map(p => h`<div class="zijbalk__groep" data-groep="${p.id}">
+      ${PLEKKEN.map(p => h`<div class="zijbalk__groep" data-groep="${p.id}"${p.vanaf ? OW.ruw(' hidden') : ''}>
         <a class="zijbalk__hoofd" href="${p.wortel}" data-nav data-plek="${p.id}"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-${p.ico}"/></svg><span class="zijbalk__naam">${p.naam}</span><span class="tijdstip" hidden></span><span class="stip" hidden></span><span class="vh"></span></a>
-        ${p.sub.length ? h`<ul class="zijbalk__sub" role="list">${p.sub.map(s => h`<li${s[0] === 'huurmoord' ? OW.ruw(' data-huurmoord hidden') : ''}><a href="${s[2]}" data-nav>${s[1]}</a></li>`)}</ul>` : ''}
+        ${p.sub.length ? h`<ul class="zijbalk__sub" role="list">${p.sub.map(s => h`<li data-sub="${s[0]}" hidden><a href="${s[2]}" data-nav>${s[1]}</a></li>`)}</ul>` : ''}
       </div>`)}
       <section class="zijbalk__klaar" aria-labelledby="zk-t" hidden><h2 id="zk-t">Klaar voor je</h2><div data-s="klaar"></div></section>
       <div class="zijbalk__voet">
@@ -149,7 +157,7 @@
       <div class="hud__rang alleen-breed"><b data-s="rang"></b><small data-s="naam"></small></div>
       <a class="hud__vak hud__geld" href="/game/geld/bank" data-nav>${ico('zak', 'ico kleur-zwart')}<span class="hud__waarde">
         <b class="getal"><span class="vh">Contant, zwart geld: </span><span data-s="zwart"></span></b>
-        <small class="alleen-smal">bank <span class="getal" data-s="bank-klein"></span></small><small class="alleen-breed">contant</small></span><span class="hud__plus" aria-hidden="true" data-s="plus"></span></a>
+        <small class="alleen-breed">contant</small></span><span class="hud__plus" aria-hidden="true" data-s="plus"></span></a>
       <a class="hud__vak hud__bank alleen-breed" href="/game/geld/bank" data-nav>${ico('bank', 'ico kleur-2')}<span class="hud__waarde">
         <b class="getal"><span class="vh">Op de bank: </span><span data-s="bank"></span></b><small>op de bank</small></span></a>
       <button type="button" class="hud__vak hud__energie" data-actie="schil-energie">${ico('energie', 'ico kleur-energie')}<span class="hud__waarde">
@@ -160,20 +168,19 @@
         <span class="sterren" data-n="0" aria-hidden="true" data-s="sterren"><i></i><i></i><i></i><i></i><i></i></span>
         <small class="alleen-breed" data-s="gezocht-woord">niemand zoekt je</small><span class="vh" data-s="gezocht-vh">Gezocht, 0 van 5</span></span></button>
       <a class="hud__doel alleen-breed" href="/game" data-nav data-s="doel-breed"></a>
-      <button type="button" class="hud__vak hud__bel" data-actie="schil-postvak">${ico('bel')}<span class="vh">Meldingen</span><span class="vh" data-s="bel-vh"></span><span class="badge" aria-hidden="true" data-s="badge" hidden></span></button>
+      <button type="button" class="hud__vak hud__bel" data-actie="schil-postvak" data-s="bel" hidden>${ico('bel')}<span class="vh">Meldingen</span><span class="vh" data-s="bel-vh"></span><span class="badge" aria-hidden="true" data-s="badge" hidden></span></button>
       ${OW.geluid ? OW.geluid.knop('hud__vak hud__bel alleen-breed') : ''}
     </div>
-    <a class="doelstrook alleen-smal" href="/game" data-nav data-s="doel-smal"></a>`;
+    <a class="doelstrook alleen-smal" href="/game" data-nav data-s="doel-smal" hidden></a>`;
   }
 
   function tabbalkHtml() {
-    return h`${PLEKKEN.map(p => h`<a class="tabbalk__knop" href="${p.wortel}" data-nav data-plek="${p.id}"><svg class="ico ico--l" aria-hidden="true" focusable="false"><use href="#i-${p.ico}"/></svg><span class="tabbalk__naam">${p.naam}</span><span class="tijdstip" hidden></span><span class="stip" hidden></span><span class="vh"></span></a>`)}`;
+    return h`${PLEKKEN.map(p => h`<a class="tabbalk__knop" href="${p.wortel}" data-nav data-plek="${p.id}"${p.vanaf ? OW.ruw(' hidden') : ''}><svg class="ico ico--l" aria-hidden="true" focusable="false"><use href="#i-${p.ico}"/></svg><span class="tabbalk__naam">${p.naam}</span><span class="tijdstip" hidden></span><span class="stip" hidden></span><span class="vh"></span></a>`)}`;
   }
 
   function onderdelenHtml() {
     return h`${PLEKKEN.filter(p => p.sub.length && !p.hub).map(p => h`<nav class="tabs tabs--plek" data-onderdelen="${p.id}" aria-label="Onderdelen van ${p.naam}" hidden>
-        ${p.sub.map(s => h`<a class="tab" href="${s[2]}" data-nav${s[0] === 'huurmoord' ? OW.ruw(' data-huurmoord hidden') : ''}>${s[1]}</a>`)}</nav>`)}
-      <p class="hierna" data-s="hierna" hidden>${ico('slot')}<span>Hierna: Huurmoord, vanaf ${(rangen() && rangen().RANGEN[HUURMOORD_RANG].naam) || 'Huurmoordenaar'}</span></p>`;
+        ${p.sub.map(s => h`<a class="tab" href="${s[2]}" data-nav data-sub="${s[0]}" hidden>${s[1]}</a>`)}</nav>`)}`;
   }
 
   // ---------------------------------------------------------------- personage als bitmap (nooit levende SVG in de schil)
@@ -290,42 +297,71 @@
   const laatste = {};                                   // per plek het laatste onderdeel (onthouden, ontwerp 03 §3.1)
   let huidigePlek = null;
 
+  // wat open is: een plek met `vanaf` pas vanaf die rang (of als je er al bent), een onderdeel vanaf zijn rang; het
+  // casino alleen voor wie mag (casino/lobby.js haalt de plek weg onder de 18)
+  const rangNu = () => (rangStand() || { rang: 0 }).rang;
+  const plekOpen = (q, rang, plek) => !q.vanaf || rang >= vanafRang(q.vanaf) || q.id === plek;
+  const subOpen = (s, rang) => rang >= vanafRang(s[3]);
+
   function navBijwerken() {
     const pad = (OW.router.huidig && OW.router.huidig.pad) || location.pathname;
     const plek = plekVan(pad);
     const cel = !!celTot();
+    const rang = rangNu();
     huidigePlek = plek;
     const p = PLEK[plek];
     if (plek !== 'start' && pad !== p.wortel) laatste[plek] = pad;
     if (plek === 'start' || plek === 'casino' && pad === p.wortel) delete laatste[plek];
-    if (plek !== 'start') document.body.setAttribute('data-deel', plek); else document.body.removeAttribute('data-deel');
+    zetAttr(document.body, 'data-deel', plek);
 
     for (const q of PLEKKEN) {
       const actief = q.id === plek;
+      const open = plekOpen(q, rang, plek);
       const href = q.id === 'straat' && cel ? BAJES.pad : (actief ? q.wortel : (laatste[q.id] || q.wortel));
       for (const a of schil.querySelectorAll(`a[data-plek="${q.id}"]`)) {
         zetAttr(a, 'href', href);
-        if (a.classList.contains('tabbalk__knop')) zetAttr(a, 'aria-current', actief ? 'page' : null);
+        if (a.classList.contains('tabbalk__knop')) { zetAttr(a, 'aria-current', actief ? 'page' : null); if (a.hidden === open) a.hidden = !open; }
         else zetAttr(a, 'aria-current', actief && (pad === q.wortel && (!q.sub.length || q.hub) || q.id === 'start' || pad === BAJES.pad) ? 'page' : null);
       }
       const groep = schil.querySelector(`[data-groep="${q.id}"]`);
-      if (groep) groep.classList.toggle('is-open', actief && !(q.id === 'straat' && cel));
+      if (groep) {
+        if (groep.hidden === open) groep.hidden = !open;
+        groep.classList.toggle('is-open', actief && !(q.id === 'straat' && cel));
+        for (const li of groep.querySelectorAll('[data-sub]')) {
+          const s = q.sub.find(x => x[0] === li.getAttribute('data-sub'));
+          const zie = !!s && subOpen(s, rang);
+          if (li.hidden === zie) li.hidden = !zie;
+        }
+      }
     }
     for (const a of schil.querySelectorAll('.zijbalk__sub a, .tabs--plek .tab')) zetAttr(a, 'aria-current', a.getAttribute('href') === pad ? 'page' : null);
-    for (const n of schil.querySelectorAll('[data-onderdelen]')) n.hidden = !(n.getAttribute('data-onderdelen') === plek && !(plek === 'straat' && pad === BAJES.pad));
-    const rang = (rangStand() || { rang: 0 }).rang;
-    // "Hierna: Huurmoord" pas als het in zicht komt; een nieuwe speler heeft daar nog niets aan
-    if (veld.hierna) veld.hierna.hidden = !(plek === 'straat' && pad !== BAJES.pad && rang < HUURMOORD_RANG && rang >= HUURMOORD_RANG - HIERNA_VOORUIT);
+    // onderdelen alleen bij de plek waar je bent, alleen die open zijn, en pas als er twee zijn om uit te kiezen
+    for (const n of schil.querySelectorAll('[data-onderdelen]')) {
+      const q = PLEK[n.getAttribute('data-onderdelen')];
+      let zichtbaar = 0;
+      for (const a of n.querySelectorAll('[data-sub]')) {
+        const s = q.sub.find(x => x[0] === a.getAttribute('data-sub'));
+        const zie = !!s && subOpen(s, rang);
+        if (a.hidden === zie) a.hidden = !zie;
+        if (zie) zichtbaar++;
+      }
+      const toon = q.id === plek && zichtbaar >= 2;
+      if (n.hidden === toon) n.hidden = !toon;
+    }
+    // de tabbalk verdeelt zijn breedte over de tabs die er staan (vier tot Geld opengaat)
+    const tb = document.getElementById('tabbalk');
+    if (tb) tb.style.gridTemplateColumns = `repeat(${Math.max(1, tb.querySelectorAll('.tabbalk__knop:not([hidden])').length)},minmax(0,1fr))`;
   }
 
-  // de tab Straat heet Bajes zolang je vastzit (ontwerp 03 §3.6), met een rode stip en de tijd
+  // de tab Misdaden heet Bajes zolang je vastzit (ontwerp 03 §3.6), met een rode stip en de tijd
   function bajesBijwerken() {
     const tot = celTot();
     for (const a of schil.querySelectorAll('a[data-plek="straat"]')) {
       const naam = a.querySelector('.tabbalk__naam, .zijbalk__naam');
       const tijd = a.querySelector('.tijdstip');
       const use = a.querySelector('svg use');
-      if (naam && naam.textContent !== (tot ? BAJES.naam : 'Straat')) naam.textContent = tot ? BAJES.naam : 'Straat';
+      const n = tot ? BAJES.naam : PLEK.straat.naam;
+      if (naam && naam.textContent !== n) naam.textContent = n;
       zetAttr(use, 'href', '#i-' + (tot ? BAJES.ico : 'straat'));
       a.classList.toggle('is-vast', !!tot);
       if (tijd) {
@@ -361,15 +397,16 @@
     return h`${ico('doel', 'ico doelstrook__ico')}<span class="doelstrook__tekst"><span class="doelstrook__regel"><b>${d.tekst}</b> <span>${d.sub}${d.tot ? h` ${OW.tot(d.tot)}` : ''}</span></span>${d.voortgang != null ? h`<span class="meter meter--dun meter--messing" aria-hidden="true"><i style="--w:${d.voortgang.toFixed(3)}"></i></span>` : ''}</span>${ico('pijl-r', 'ico kleur-2')}`.html;
   }
 
-  // ---------------------------------------------------------------- meldingen (ontwerp 03 §3.5)
-  // Een melding blokkeert nooit wat eronder ligt: de kaart zelf laat tikken door (pointer-events: none), alleen de
-  // sluitknop en een eventuele actieknop vangen ze. Een tik ergens anders op de pagina haalt de meldingen weg (de tik zelf
-  // gaat gewoon naar wat eronder lag), vegen vanaf een knop ook, en na 4 tot 8 seconden gaan ze vanzelf. Hooguit twee in
-  // beeld: een nieuwe duwt de oudste weg, dezelfde titel of groep (m.groep) vervangt de vorige. Alles blijft in het postvak.
+  // ---------------------------------------------------------------- meldingen (besluit 19 december)
+  // Een melding valt nooit over de lijst of over knoppen: de doos staat in de HUD, onder de rij, in de stroom van de
+  // pagina (css/20-schil/meldingen.css), op de plek van de Mo-strook. Eén tegelijk: een nieuwe vervangt de vorige. Een tik
+  // ergens anders haalt hem weg, vegen ook, en na 4 tot 8 seconden gaat hij vanzelf. Alles blijft in het postvak.
+  // Een klusuitslag (groep 'klus') wordt nooit een melding: de banner op de kaart is de uitslag; hij wordt alleen
+  // voorgelezen.
   const ICO = { winst: 'zak', verlies: 'pijl-neer', info: 'info', fout: 'kruis' };
   const DUUR = { winst: 4000, verlies: 4500, info: 4500, fout: 6000 };
   const DUUR_ACTIE = 8000;
-  const MAX_IN_BEELD = 2;
+  const MAX_IN_BEELD = 1;
   const actief = [];                                    // {el, rest, timer, sinds, sleutel, actie}
   let gepauzeerd = false;
   let volgNr = 0;
@@ -415,10 +452,11 @@
     m = Object.assign({ soort: 'info' }, m || {});
     if (!ICO[m.soort]) m.soort = 'info';
     if (!m.titel) return null;
-    // postvak: false = alleen even in beeld, niet in de bel (een gewone klus; hertest punt 17: elke klus kwam in de bel)
-    if (m.postvak !== false) inPostvak(m);
     OW.zeg(m.tekst ? `${m.titel}. ${m.tekst}` : m.titel, { alarm: !!m.alarm });
-    if (m.toon === false) return null;                  // staat al groot in beeld (de uitslag in het klusblad): alleen postvak
+    if (m.groep === 'klus') { stats.klusStil = (stats.klusStil || 0) + 1; return null; }   // uitslag: staat op de kaart
+    // postvak: false = alleen even in beeld, niet in de bel
+    if (m.postvak !== false) inPostvak(m);
+    if (m.toon === false) return null;                  // staat al groot in beeld: alleen postvak
     const doos = document.getElementById('meldingen');
     if (!doos) return null;
     const sleutel = m.groep || m.titel;
@@ -429,7 +467,7 @@
     el.setAttribute('data-k', 'm' + (++volgNr));
     el.setAttribute('data-melding', m.soort);
     OW.morph(el, h`<span class="melding__ico">${ico(m.ico || ICO[m.soort])}</span>
-      <div class="melding__tekst"><b>${m.titel}</b>${m.tekst ? h`<span>${m.tekst}</span>` : ''}</div>
+      <p class="melding__tekst"><b>${m.titel}</b>${m.tekst ? h`<span>${m.tekst}</span>` : ''}</p>
       ${m.naar ? h`<a class="knop knop--klein melding__knop" href="${m.naar}" data-nav>Bekijken</a>` : ''}
       ${m.actie ? h`<button type="button" class="knop knop--klein melding__knop" data-actie="${m.actie.naam}" data-arg="${m.actie.arg || ''}">${m.actie.tekst}</button>` : ''}
       <button type="button" class="knop knop--stil knop--icoon melding__sluit" data-melding-sluit>${ico('kruis')}<span class="vh">Melding sluiten</span></button>`.html);
@@ -563,12 +601,11 @@
   });
 
   // ---------------------------------------------------------------- thema, tekstgrootte en beweging uit S.inst
-  const mq = w.matchMedia ? w.matchMedia('(prefers-color-scheme: light)') : null;
-  if (mq && mq.addEventListener) mq.addEventListener('change', () => OW.na(false));
+  // Nacht is altijd de standaard, ook op een telefoon in lichte stand (besluit 19 december); Dag alleen als je hem kiest.
   function themaBijwerken() {
     const i = (w.S && w.S.inst) || {};
     const html = document.documentElement;
-    const thema = i.thema === 'dag' || (i.thema !== 'nacht' && mq && mq.matches) ? 'dag' : null;
+    const thema = i.thema === 'dag' ? 'dag' : null;
     zetAttr(html, 'data-thema', thema);
     zetAttr(html, 'data-tekst', i.tekst === 'groot' ? 'groot' : null);
     zetAttr(html, 'data-beweging', i.beweging === 'minder' || i.beweging === 'uit' ? 'weinig' : null);
@@ -594,7 +631,7 @@
 
   function leegHtml(titel, zin, icoon) {
     return h`<div class="stapel stapel--ruim">
-      <header class="paginakop"><div><h1 tabindex="-1">${titel}</h1>${zin ? h`<p>${zin}</p>` : ''}</div></header>
+      <header class="plekkop"><h1 tabindex="-1">${titel}</h1>${zin ? h`<p>${zin}</p>` : ''}</header>
       <section class="kaart leeg">
         <span class="leeg__ico">${ico(icoon)}</span>
         <h2 class="leeg__titel">Hier komt ${titel}</h2>
@@ -604,7 +641,7 @@
   }
   for (const p of PLEKKEN) {
     if (p.id === 'start') continue;
-    const paden = p.sub.map(s => s[2]).concat(p.id === 'straat' ? ['/game/straat'] : p.id === 'geld' ? ['/game/geld'] : p.id === 'jij' ? ['/game/jij'] : []);
+    const paden = (p.paden || []).concat(p.sub.map(s => s[2]), p.id === 'geld' ? ['/game/geld'] : p.id === 'jij' ? ['/game/jij'] : []);
     legePagina('leeg-' + p.id, {
       pad: Array.from(new Set(paden)), titel: p.naam,
       bouw(root, ctx) {
@@ -631,6 +668,9 @@
     schil = document.body;
     OW.morph(document.getElementById('zijbalk'), zijbalkHtml().html);
     OW.morph(hud, hudHtml().html);
+    // de meldingen horen bij de HUD: onder de rij, in de stroom van de pagina (niets valt eroverheen)
+    const meldDoos = document.getElementById('meldingen');
+    if (meldDoos && meldDoos.parentNode !== hud) hud.append(meldDoos);
     OW.morph(document.getElementById('tabbalk'), tabbalkHtml().html);
     OW.morph(document.getElementById('onderdelen'), onderdelenHtml().html);
     for (const el of document.querySelectorAll('[data-s]')) veld[el.getAttribute('data-s')] = el;
@@ -695,11 +735,12 @@
       OW.klik(e => { if (actief.length && !(e.target.closest && e.target.closest('#meldingen'))) veegWeg(); });
     }
 
-    kijk('thema', () => { const i = (w.S && w.S.inst) || {}; return [i.thema, i.tekst, i.beweging, mq && mq.matches].join('|'); }, themaBijwerken);
-    kijk('nav', () => [(OW.router.huidig && OW.router.huidig.pad) || '', !!celTot(), (rangStand() || { rang: 0 }).rang].join('|'), () => {
+    kijk('thema', () => { const i = (w.S && w.S.inst) || {}; return [i.thema, i.tekst, i.beweging].join('|'); }, themaBijwerken);
+    // het aantal knoppen in de tabbalk hoort erbij: onder de 18 haalt casino/lobby.js de plek Casino weg
+    kijk('nav', () => [(OW.router.huidig && OW.router.huidig.pad) || '', !!celTot(), rangNu(), document.getElementById('tabbalk').children.length].join('|'), () => {
       navBijwerken();
+      if (veld.bel && !ongelezen()) zetAttr(veld.bel, 'data-nieuw', null);
       if (OW.uitleg && OW.uitleg.sluitWijzers) OW.uitleg.sluitWijzers();      // een wijzer hoort bij de pagina waar hij opkwam
-      for (const el of schil.querySelectorAll('[data-huurmoord]')) el.hidden = (rangStand() || { rang: 0 }).rang < HUURMOORD_RANG;
     });
     kijk('bajes', () => celTot(), bajesBijwerken);
     kijk('stippen', () => { const s = []; for (const b of stipBronnen) { try { s.push(JSON.stringify(b.fn() || {})); } catch (e) { s.push('!'); } } return s.join('|') + '|' + !!celTot(); }, stippenBijwerken);
@@ -725,7 +766,7 @@
     });
     kijk('bank', () => [+tegoed().bank || 0, inSpel()].join('|'), eerste => {
       const n = +tegoed().bank || 0;
-      for (const el of [veld.bank, veld['bank-klein']]) {
+      for (const el of [veld.bank]) {
         if (!el) continue;
         if (eerste || typeof el.__naar !== 'number' || casinoOpen()) OW.teller.zet(el, n, geldTekst);
         else if (!inSpel() && el.__naar !== n) OW.teller(el, n, { opmaak: geldTekst });
@@ -786,43 +827,44 @@
       veld['gezocht-ico'].classList.toggle('kleur-2', n === 0);
       document.getElementById('hud').classList.toggle('hud--heet', n >= 3);
     });
-    // Doel: in de strook (telefoon) en in de HUD (computer). Op "Wie ben jij?" zonder personage nog niet: daar is het
-    // enige doel die pagina zelf. De eerste keer dat het doel verandert (na je eerste klus), wijst een ballonnetje één
-    // keer naar de strook, zodra er geen blad of spel meer open is.
+    // Doel. Telefoon: de strook onder de HUD staat er alleen voor een open vlucht of voor Mo's opdracht als die nu kan
+    // (OW.doel.strook); één tik brengt je naar de plek. Mo wijkt op de plek zelf en waar onderdelen staan: zo zijn er
+    // hooguit drie lagen boven de inhoud (HUD, strook of onderdelen, kop). Een open vlucht staat er altijd. Computer: het
+    // volgende doel in de HUD (geen extra laag). Op "Wie ben jij?" zonder personage geen van beide.
     const zonderPersoon = () => !(w.S && w.S.profiel && w.S.profiel.char && Object.keys(w.S.profiel.char).length);
     const opWbj = () => /^\/game\/wie-ben-jij/.test((OW.router.huidig && OW.router.huidig.pad) || location.pathname);
-    const doelNu = () => (zonderPersoon() && opWbj() ? null : OW.doel && OW.doel.volgend(w.S, w.T, nu()));
-    let vorigDoel = null;
-    kijk('doel', () => { const d = doelNu(); return d ? [d.id, d.tekst, d.sub, d.naar, d.tot || 0, d.voortgang == null ? '' : d.voortgang.toFixed(3)].join('|') : ''; }, () => {
-      const d = doelNu();
-      for (const el of [veld['doel-smal'], veld['doel-breed']]) {
-        if (!el) continue;
+    const geenDoel = () => zonderPersoon() && opWbj();
+    const doelSleutel = d => (d ? [d.id, d.tekst, d.sub, d.naar, d.tot || 0, d.voortgang == null ? '' : d.voortgang.toFixed(3)].join('|') : '');
+    const padNu = () => (OW.router.huidig && OW.router.huidig.pad) || location.pathname;
+    const metOnderdelen = () => !!schil.querySelector('[data-onderdelen]:not([hidden])');
+    const doelNu = {
+      smal: () => {
+        const d = geenDoel() || !OW.doel || !OW.doel.strook ? null : OW.doel.strook(w.S, w.T, nu());
+        return d && d.id !== 'vlucht' && (d.naar === padNu() || metOnderdelen()) ? null : d;
+      },
+      breed: () => (geenDoel() || !OW.doel ? null : OW.doel.volgend(w.S, w.T, nu()))
+    };
+    for (const soort of ['smal', 'breed']) {
+      kijk('doel-' + soort, () => doelSleutel(doelNu[soort]()), () => {
+        const d = doelNu[soort](), el = veld['doel-' + soort];
+        if (!el) return;
         el.hidden = !d;
-        if (!d) continue;
+        if (!d) return;
         zetAttr(el, 'href', d.naar);
         zetAttr(el, 'title', d.sub ? `${d.tekst}. ${d.sub}` : d.tekst);
         OW.morph(el, doelHtml(d));
         for (const t of el.querySelectorAll('[data-tot]')) OW.klok.aftellers.add(t);
-      }
-      if (d && d.tot) OW.wekker(d.tot);
-      if (d && vorigDoel && vorigDoel !== d.id && !wijzer.gedaan) wijzer.wacht = true;
-      if (d) vorigDoel = d.id;
-    });
-    const wijzer = { wacht: false, gedaan: false, later: 0 };
-    kijk('doel-wijzer', () => [wijzer.wacht, !!document.querySelector('dialog[open]'), inSpel(), (OW.router.huidig && OW.router.huidig.pad) || ''].join('|'), () => {
-      if (!wijzer.wacht || wijzer.gedaan || !OW.uitleg) return;
-      if (OW.uitleg.gezien('mo')) { wijzer.gedaan = true; return; }
-      // een blad dat net dichtgaat staat nog even open: kijk zo nog eens
-      if (document.querySelector('dialog[open]') || inSpel()) { if (!wijzer.later) wijzer.later = setTimeout(() => { wijzer.later = 0; OW.na(false); }, 450); return; }
-      const el = document.querySelector(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches ? '.hud__doel' : '.doelstrook');
-      const tk = OW.teksten && OW.teksten.eersteDag;
-      if (!el || el.hidden || !tk || !tk.mo) return;
-      wijzer.wacht = false;
-      wijzer.gedaan = true;
-      OW.naTekenen(() => OW.uitleg.wijzer('mo', el, tk.mo.wijzer, { klasse: 'wijzer--doel' }));
-    });
+        if (d.tot) OW.wekker(d.tot);
+      });
+    }
+    // De bel staat er pas na de eerste melding in het postvak (klusuitslagen komen daar nooit). Op de telefoon hoort hij
+    // niet bij de HUD (contant, energie, hitte, buste): daar alleen zolang er iets ongelezen is, en tot je naar een andere
+    // pagina gaat (zo verdwijnt hij niet onder je vinger als je het postvak sluit).
     kijk('bel', () => [w.S && w.S.log ? w.S.log.length : 0, w.S && w.S.log && w.S.log.length ? w.S.log[w.S.log.length - 1].t : 0, gelezenTot()].join('|'), () => {
       const n = ongelezen();
+      const ooit = !!(w.S && w.S.log && w.S.log.length);
+      veld.bel.hidden = !ooit;
+      if (n) zetAttr(veld.bel, 'data-nieuw', '');
       veld.badge.hidden = !n;
       zetTekst('badge', n > 9 ? '9+' : String(n));
       zetTekst('bel-vh', n ? `, ${n} nieuw` : '');

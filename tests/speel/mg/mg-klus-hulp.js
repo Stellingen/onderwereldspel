@@ -1,7 +1,7 @@
 'use strict';
 // Hulp voor de tests van de klus-minigames lock, lookout en call (M1-13 tot M1-15). Geen testbestand zelf (geen .test.js).
 // Dezelfde werkwijze als tests/speel/mg/raamwerk.test.js: in Node de logica met de kern van het raamwerk in een vm zonder
-// DOM; in Chromium op de nep-klok van Playwright met het eigen personage van een testaccount (beanie in de testkleur).
+// DOM; in Chromium op de nep-klok van Playwright met het eigen personage van een testaccount (T-shirt in de testkleur).
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -13,9 +13,13 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const TABEL = require(path.join(ROOT, 'gedeeld/mg/tabel.js'));
 const PERSOON = require(path.join(ROOT, 'gedeeld/persoon/persoon.js'));
 
-const TESTKLEUR = 'mint';
-const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart',
-  hoofdbedekking: { soort: 'beanie', kleur: TESTKLEUR } });   // een beanie, zoals de raamwerktest; geen religieuze kleding (bouw/STIJL.md)
+// De testkleur. Tot 18 december droeg het testpersonage een beanie in de testkleur uit zijn eigen personage; de man van nu
+// neemt geen hoofdbedekking meer uit het personage (kleding komt uit de kast). Daarom krijgt alleen het testpersonage
+// testkleding (OW.Persoon.testkleding, voor zijn eigen sleutel en alleen zolang de kast van het testaccount leeg is): een
+// T-shirt in een kleur die nergens in het spel voorkomt. Een ander personage op hetzelfde account draagt de startkleren.
+const TESTKLEUR = '#00ff7f';
+const TESTKLEDING = { boven: 'tee', bovenKleur: TESTKLEUR, onder: 'jeans', onderKleur: 'marine', schoen: 'sneaker', schoenKleur: 'zwart' };
+const TESTPERSOON = PERSOON.maak({ figuur: 'v', bouw: 'gemiddeld', huid: 'h06', kapsel: 'knot', haarkleur: 'zwart' });
 const ANDERE_PERSOON = PERSOON.maak({ figuur: 'm', huid: 'h02', kapsel: 'fade', haarkleur: 'zwart' });
 
 const slaap = ms => new Promise(r => setTimeout(r, ms));
@@ -100,7 +104,18 @@ async function open(browser, URL, staat, spel, { nepklok = true, telefoon = fals
     await spoel(page, 2000);
     await tot(page, () => !!(window.OW && OW.Persoon && OW.Persoon.spec && OW.Persoon.beeld), null, 30000);
   });
+  if (persoon === TESTPERSOON) await kleedTest(page);
   return { context, page, fouten };
+}
+
+// de testkleding van het testpersonage (zie TESTKLEUR); wacht tot de bundel persoon er is
+async function kleedTest(page, persoon = TESTPERSOON) {
+  const er = () => page.evaluate(() => !!(window.OW && OW.Persoon && OW.Persoon.spec && OW.Man && OW.Man.kleding));
+  for (let i = 0; i < 40 && !(await er()); i++) {
+    await page.clock.fastForward(250).catch(() => {});
+    await slaap(50);
+  }
+  await page.evaluate(([p, aan]) => { const P = OW.Persoon; P.testkleding = { sleutel: P.spec(p).sleutel, aan }; }, [persoon, TESTKLEDING]);
 }
 
 async function spoel(page, ms) {
@@ -190,9 +205,9 @@ async function pixels(page, rect, kleuren, marge = 24) {
     return { n, totaal: d.length / 4 };
   }, [rect, kleuren, marge]);
 }
-// de tonen van de testkleur (zoals in de raamwerktest)
+// de tonen van de testkleur zoals de man stof tekent (Man.kleding.stof: de kleur gedempt naar zijn licht)
 async function testkleuren(page) {
-  return page.evaluate(id => { const P = OW.Persoon, t = P.tonenStof(P.STOF[id].c); return [t.b, t.h, t.s, t.d]; }, TESTKLEUR);
+  return page.evaluate(hex => { const t = OW.Man.kleding.stof(null, { c: { c: hex } }); return [t.b, t.l, t.s, t.r, t.d, hex]; }, TESTKLEUR);
 }
 
 // spionnen op alles wat een mens bouwt (na de opbouw, vóór Start); geeft een functie die de telling teruggeeft
@@ -289,7 +304,7 @@ async function meetEcht(browser, URL, staat, spel, opties, speler) {
 }
 
 module.exports = {
-  ROOT, TABEL, PERSOON, TESTKLEUR, TESTPERSOON, ANDERE_PERSOON, slaap, laadKern, normaal, gemiddeld,
+  ROOT, TABEL, PERSOON, TESTKLEUR, TESTKLEDING, TESTPERSOON, ANDERE_PERSOON, kleedTest, slaap, laadKern, normaal, gemiddeld,
   registreer, tot, open, spoel, start, naar, opPagina, druk, sluitUitslag, pixels, testkleuren, spionneer, geenBouw,
   pauzeProef, meetEcht
 };
