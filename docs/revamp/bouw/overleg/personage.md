@@ -823,3 +823,7 @@ is een overgang voor → zij → achter), lange jassen splitsen niet bij de bene
   in schil.js `promotie`). Bovenbalk: portret `beeld: 'portret'` en de rand van je lidmaatschap (`data-lid`, hud.css).
   Leven kost stilstaand 0,7% van de processor (1440, gemeten 10 s), bij minder beweging 0,04%.
   Strip en film: `docs/revamp/bouw/beeld/beweging-kast.png`, `beweging-kast.mp4`.
+- **B3 af (02:05).** Alle actiespellen bewegen; tests van de spellen, actie-invoer, eigen-persoon en de drie naspeeltests groen.
+  Strip `docs/revamp/bouw/beeld/beweging-actie.png`, film `beweging-actie.mp4` (19 s). Niet gedaan: klimmen/hangen/laten vallen
+  in ontsnap (het toneel heeft geen muur of hek; dat vraagt een ander decor). PERSOON_IN_SPEL heeft per carjack-aanpak en per
+  bajeswerk nu eigen rijen.

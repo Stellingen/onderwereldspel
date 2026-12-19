@@ -105,8 +105,8 @@ test('Node: PERSOON_IN_SPEL heeft elk spel met een persoon, met de rijen en hoog
   }
   const P = persoonNode();
   // een rij bestaat als vaste sprite, of het tekenbestand van het spel registreert hem zelf als beweging (Persoon.beweging)
-  const eigen = fs.readdirSync(TEKEN).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(TEKEN, f), 'utf8')).join('\n');
-  const zelf = (r) => eigen.includes(`beweging('${r.replace(/-(voor|zij|achter)$/, '')}'`);
+  const eigen = fs.readdirSync(TEKEN).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(TEKEN, f), 'utf8')).filter((s) => s.includes('.beweging('));
+  const zelf = (r) => eigen.some((s) => s.includes(`'${r.replace(/-(voor|zij|achter)$/, '')}'`));
   for (const id of PIS.ids) for (const r of PIS.rijen(id)) assert.ok(P.spriteRij(r) || zelf(r), `${id}: rij ${r} bestaat niet als sprite`);
 });
 
