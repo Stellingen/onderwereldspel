@@ -44,7 +44,7 @@
       c11: Object.freeze({ naam: 'De Bankier', zin: 'Verplaatst geld sneller dan de FIOD kan kijken.' }),
       c12: Object.freeze({ naam: 'De Oude Baas', zin: 'Zat ooit op de stoel waar jij naartoe werkt, en wil hem terug.' })
     }),
-    spellen: Object.freeze({ sneak: 'Sluipen', follow: 'Volgen', peek: 'Meekijken', route: 'Route' }),
+    spellen: Object.freeze({ opdracht: 'Opdracht', sneak: 'Sluipen', follow: 'Volgen', peek: 'Meekijken', route: 'Route' }),
 
     lijst: Object.freeze({
       kop: 'Contracten',
@@ -68,6 +68,9 @@
       spelKans: function (pct) { return 'basiskans ' + pct + ', beter spelen geeft meer'; },
       geenSpel: 'Voor dit contract is het spel er nog niet. Kies een contract met een spel.',
       gevolg: 'Gelukt: zwart geld en veel XP. Mislukt: gewond en soms de cel. Altijd veel hitte. Soms komen de mensen van je doelwit daarna verhaal halen.',
+      buit: 'Beloning',
+      buitUitleg: 'zwart, als het lukt',
+      beslag: function (nu, max) { return 'Word je gepakt, dan neemt de politie 5% van je contant, hooguit ' + max + '. Nu zou dat ' + nu + ' zijn.'; },
       aannemen: 'Contract aannemen',
       ander: 'Je hebt al een contract lopen. Rond dat eerst af.',
       nieuwOver: 'Een nieuw contract kan over',
@@ -102,7 +105,7 @@
     uitslag: Object.freeze({
       kop: 'Nasleep',
       gelukt: 'Van het bord',
-      mislukt: 'Ontsnapt',
+      mislukt: 'Doelwit ontsnapt',
       gepakt: 'Gepakt!',
       geluktZin: function (naam) { return naam + ' speelt niet meer mee. Je bent weg voor iemand iets doorheeft.'; },
       misluktZin: function (naam) { return naam + ' glipte weg en jij liep een flinke klap op.'; },

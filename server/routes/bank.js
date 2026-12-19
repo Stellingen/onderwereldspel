@@ -255,6 +255,7 @@ async function overzicht(o, rk, tier) {
     nu,
     tegoed: tegoed.voorBrowser(o.tegoed),
     belasting: bel,
+    wit: bel.wit,                       // T.wit: spaar, vast en belegd (Start telt het mee; hertest punt 8)
     spaar: { saldo: rk.spaar, laagste: rk.laagste, rentePerDag: BANK.SPAAR.rente, plafond: E.centen(BANK.SPAAR.plafondI * I),
       volgendeRente: TIJD.volgendeWissel(rk.dag), vanafRang: BANK.SPAAR.vanafRang,
       // wat er bij de volgende dagwissel bijkomt als het laagste saldo van vandaag zo blijft: netto (na bronheffing), met

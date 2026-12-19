@@ -412,7 +412,8 @@
     m = Object.assign({ soort: 'info' }, m || {});
     if (!ICO[m.soort]) m.soort = 'info';
     if (!m.titel) return null;
-    inPostvak(m);
+    // postvak: false = alleen even in beeld, niet in de bel (een gewone klus; hertest punt 17: elke klus kwam in de bel)
+    if (m.postvak !== false) inPostvak(m);
     OW.zeg(m.tekst ? `${m.titel}. ${m.tekst}` : m.titel, { alarm: !!m.alarm });
     if (m.toon === false) return null;                  // staat al groot in beeld (de uitslag in het klusblad): alleen postvak
     const doos = document.getElementById('meldingen');

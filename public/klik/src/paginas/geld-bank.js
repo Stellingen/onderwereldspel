@@ -539,12 +539,14 @@
           </div></div>`;
       });
       const doek = () => root.querySelector('.bankbeeld__doek');
-      p.vak('gb-chips', () => { const m = model(); return m ? [m.tegoed.bank, m.tegoed.zwart, document.documentElement.getAttribute('data-dagdeel') || ''] : ['-']; }, () => {
+      // de chip Wit noemt hetzelfde bedrag als het blok "Je witte geld" eronder (hertest punt 8)
+      const witSom = m => delenVan(m).reduce((s, d) => s + Math.max(0, d.c), 0);
+      p.vak('gb-chips', () => { const m = model(); return m ? [witSom(m), m.tegoed.zwart, document.documentElement.getAttribute('data-dagdeel') || ''] : ['-']; }, () => {
         const c = doek();
         if (c) OW.bankbeeld.teken(c, { soort: 'bank' });
         const m = model(), t = TX();
         if (!m || !t) return '';
-        return h`<span class="chip">${ico('bank', 'ico ico--s')}${t.chipWit(euro(m.tegoed.bank))}</span><span class="chip chip--zwart">${ico('zak', 'ico ico--s')}${t.chipZwart(euro(m.tegoed.zwart))}</span>`;
+        return h`<span class="chip">${ico('bank', 'ico ico--s')}${t.chipWit(euro(witSom(m)))}</span><span class="chip chip--zwart">${ico('zak', 'ico ico--s')}${t.chipZwart(euro(m.tegoed.zwart))}</span>`;
       });
 
       const laden = (t, rijen) => (gd.fout && !gd.data
@@ -627,7 +629,9 @@
     // geen blad dat toch niet kan: zeg meteen waarom
     const reden = model().leningen.some(l => l.soort === 'bank' && l.open > 0) ? t.depLening : d0.lopend.length >= d0.plekken ? t.depVol : '';
     if (reden) { OW.meld({ soort: 'info', titel: reden, ico: 'deposito' }); return; }
-    const st = { dagen: +arg || d0.looptijden[d0.looptijden.length - 1].dagen, verlengen: false };
+    // de looptijd waarop je tikte staat gekozen; via de knop Vastzetten (zonder looptijd) kies je eerst zelf, zodat niemand
+    // ongemerkt 14 dagen vastzet (hertest punt 3)
+    const st = { dagen: d0.looptijden.some(l => l.dagen === +arg) ? +arg : 0, verlengen: false };
     const ruimte = () => {
       const m = model();
       const vast = m.deposito.lopend.reduce((s, x) => s + x.bedrag, 0);
@@ -635,6 +639,7 @@
     };
     const rente = c => {
       const l = model().deposito.looptijden.find(x => x.dagen === st.dagen);
+      if (!l) return 0;
       return Math.floor(c * l.rente * (1 - ((regels('bank') || {}).BRONHEFFING || 0)));
     };
     const blad = OW.bedragblad({
@@ -642,7 +647,7 @@
       max: ruimte, min: d0.min,
       knop: c => b.depKnop(euro(c)),
       boven: (doos, api) => {
-        const teken = () => OW.morph(doos, h`<div class="looptijden looptijden--blad" role="radiogroup" aria-label="${t.depKies}">${model().deposito.looptijden.map(l => h`<button type="button" class="looptijd" role="radio" aria-checked="${String(l.dagen === st.dagen)}" data-dagen="${l.dagen}" tabindex="${l.dagen === st.dagen ? 0 : -1}">
+        const teken = () => OW.morph(doos, h`<div class="looptijden looptijden--blad" role="radiogroup" aria-label="${t.depKies}">${model().deposito.looptijden.map(l => h`<button type="button" class="looptijd" role="radio" aria-checked="${String(l.dagen === st.dagen)}" data-dagen="${l.dagen}" tabindex="${l.dagen === st.dagen || (!st.dagen && l === model().deposito.looptijden[0]) ? 0 : -1}">
             <b>${t.depLooptijd(l.dagen)}</b><span class="looptijd__rente">${pct(l.rente)}</span></button>`)}</div>
           ${model().deposito.verlengenMag ? h`<label class="schakel-regel"><span>${t.depVerlengen}</span><button type="button" class="schakelaar" role="switch" aria-checked="${String(st.verlengen)}" data-verleng></button></label>` : ''}`.html);
         teken();
@@ -657,14 +662,14 @@
           if (e.target.closest('[data-verleng]') && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); st.verlengen = !st.verlengen; teken(); doos.querySelector('[data-verleng]').focus(); return; }
           if (!k) return;
           const lijst = model().deposito.looptijden.map(l => l.dagen);
-          const i = lijst.indexOf(st.dagen);
+          const i = Math.max(0, lijst.indexOf(st.dagen));
           if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { e.preventDefault(); kies(lijst[(i + 1) % lijst.length]); }
           else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { e.preventDefault(); kies(lijst[(i - 1 + lijst.length) % lijst.length]); }
           else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); kies(+k.getAttribute('data-dagen')); }
         });
       },
       uitkomst: c => b.depUit(euro(rente(c)), wanneer(OW.nu() + st.dagen * DAG)),
-      fout: c => (c < d0.min ? b.depMin(euro(d0.min)) : ''),
+      fout: c => (!st.dagen ? b.depKiesEerst : c < d0.min ? b.depMin(euro(d0.min)) : ''),
       bevestig: c => (groot(c, model().tegoed.bank) ? { vraag: b.depTitel + '?', tekst: b.depUit(euro(rente(c)), wanneer(OW.nu() + st.dagen * DAG)), knop: b.depKnop(euro(c)) } : null),
       doe: c => {
         const dagen = st.dagen, verlengen = st.verlengen;

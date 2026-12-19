@@ -35,6 +35,8 @@
       lid: function (naam) { return 'Je bent ' + naam + '.'; },
       tot: function (datum) { return 'Tot ' + datum + '.'; },
       proef: function (datum) { return 'Je proefweek loopt tot ' + datum + '. Daarna speel je gratis verder, met alles wat je in die week hebt verdiend.'; },
+      // hertest punt 5: een VIP die de proefweek neemt, blijft daarna VIP tot zijn einddatum (de VIP-tijd onder de proefweek komt erachteraan)
+      proefDan: function (datum, naam, tot) { return 'Je proefweek loopt tot ' + datum + '. Daarna ben je weer ' + naam + ', tot ' + tot + '.'; },
       bron: Object.freeze({
         cadeau: 'Uit een cadeaucode.', code: 'Uit een actiecode.', beheer: 'Van de beheerders gekregen.',
         compensatie: 'Extra dagen van ons, als goedmakertje.', los: 'Betaald voor een losse periode.', abonnement: 'Loopt per maand door tot je opzegt.'

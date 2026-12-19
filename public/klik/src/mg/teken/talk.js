@@ -128,7 +128,7 @@
     g.fillText('Kies wat past bij hoe hij zich voelt', B / 2, 54);
     g.fillStyle = K.tekst2;
     g.font = `400 12px ${K.font}`;
-    g.fillText('Toets 1, 2 of 3, of tik op een antwoord', B / 2, 620);
+    g.fillText(MG.telefoon && MG.telefoon() ? 'Tik op een antwoord' : 'Toets 1, 2 of 3, of tik op een antwoord', B / 2, 620);
   }
 
   function pips(g, st) {

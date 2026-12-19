@@ -136,6 +136,19 @@ function reken(c, sp, s, worp) {
   return uit;
 }
 
+// Wat een geslaagd contract hooguit en minstens oplevert (s = 0 met de laagste spreiding, s = 1 met de hoogste), en wat de
+// politie bij een arrestatie hooguit neemt: 5% van je contant, maar nooit meer dan 3 × de hoogste beloning van dit
+// contract (besluit groepseigenaar 18 dec, zoals bij klussen). Dezelfde getallen staan vooraf op het contractblad.
+const BESLAG_MAX_BUIT = 3;
+function beloning(c) {
+  const en = energie(c);
+  const kRef = (c.kans + OPDR.S_PUNTEN * 0.1) / 100;
+  const b = (s, sp) => E.centen(OPDR.BUIT_W * E.W(c.rang) * en / kRef * (0.85 + 0.4 * s) / 1.09 * sp);
+  const hi = b(1, OPDR.BUIT_SPREIDING[1]);
+  return { buit: [b(0, OPDR.BUIT_SPREIDING[0]), hi], beslagMax: BESLAG_MAX_BUIT * hi };
+}
+const beslagNu = (c, zwart) => Math.min(Math.floor(Math.max(0, zwart || 0) * R.B.BESLAG), beloning(c).beslagMax);
+
 async function schietenVan(q, id) {
   const r = await rijen(q, "SELECT niveau FROM vaardigheid WHERE account_id = ? AND soort = 'training' AND sleutel = 'schieten'", [id]);
   return r.length ? Number(r[0].niveau) : 0;
@@ -189,6 +202,7 @@ async function afronden(o, st, rij, inv, worp) {
   const s = klem(typeof inv.s === 'number' && isFinite(inv.s) ? inv.s : 0, 0, 1);
   const r = reken(c, sp, s, worp);
   const ref = rij.id.slice(-12);
+  const begin = (leesJson(rij.uitslag) || {})._start || {};
 
   R.hitteErbij(st, r.hitte);
   if (r.buit > 0) { const x = await o.boek('zwart', r.buit, 'huurmoord', { ref, detail: { contract: c.id } }); o.tegoed.zwart = x.saldo; }
@@ -198,7 +212,9 @@ async function afronden(o, st, rij, inv, worp) {
   }
   let cel = null, ziekenhuis = null;
   if (r.opgepakt) {
-    const z = await bron.zetCel(o, st, { straf: OPDR.CEL_MIN, reden: 'opdracht:' + c.id });
+    // beslagMax ligt vast bij de start (wat het blad toen beloofde); oude tickets zonder: de grens van het contract
+    const beslagMax = begin.beslagMax != null ? begin.beslagMax : beloning(c).beslagMax;
+    const z = await bron.zetCel(o, st, { straf: OPDR.CEL_MIN, beslagMax, reden: 'opdracht:' + c.id });
     cel = { tot: z.celTot, duurS: Math.round(z.duurS), beslag: z.beslag };
   }
   if (r.schade > 0) { const z = await bron.schade(o, st, r.schade); ziekenhuis = z.ziekenhuis ? z.ziekenhuis.tot : null; }
@@ -221,7 +237,6 @@ async function afronden(o, st, rij, inv, worp) {
     hitte: r.hitte, gezondheid: -r.schade, opgepakt: r.opgepakt, cel, ziekenhuis, wraak, wachtTot
   };
   const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
-  const begin = (leesJson(rij.uitslag) || {})._start || {};
   await rijen(o.c, 'UPDATE klus_ticket SET status = ?, s = ?, duur_ms = ?, invoer = ?, uitslag = ?, klaar_op = ? WHERE id = ?',
     [inv.telt === 'weggelopen' ? 'verlopen' : 'klaar', s, inv.duurMs == null ? null : klem(Math.round(inv.duurMs), 0, 4294967295),
       invoer, JSON.stringify(Object.assign({ _start: begin }, uitslag)), new Date(o.nu), rij.id]);
@@ -261,6 +276,7 @@ async function overzicht(q, id, nu, t, wraakBeeld) {
     // per contract ook de voorbereidingstijd voor jouw lidmaatschap (×L) en de basiskans (bij s = 0,5, zonder Schieten en hitte)
     contracten: CONTRACTEN.map(c => ({ id: c.id, rang: c.rang, spel: c.spel, open: rang >= Math.max(c.rang, OPDR.VANAF_RANG) && spelKlaar(c),
       energie: energie(c), kans: c.kans, spelKlaar: spelKlaar(c), uitvoeren: SPEL,
+      buit: beloning(c).buit, beslagMax: beloning(c).beslagMax, beslagDeel: R.B.BESLAG, beslag: beslagNu(c, teg ? teg.zwart : 0),
       voorbereidingMs: Math.round(T.duur('huurmoordVoorbereiding', tier, { basis: c.voorbereiding * 60 }) * 1000) })),
     opdracht: opdrachtBeeld(od),
     nieuwTot: (await wacht.tot(q, id, 'huurmoord:nieuw')) || null,
@@ -339,7 +355,7 @@ async function start(o, body, worp) {
   const zaad = crypto.randomInt(0, 2 ** 32);
   await rijen(o.c, `INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, uitslag)
     VALUES (?, ?, 'huurmoord', ?, 'klik', ?, 1, ?, ?, 'open', ?)`,
-  [ticket, id, c.id, SPEL, zaad, new Date(o.nu), JSON.stringify({ _start: { mg, en } })]);
+  [ticket, id, c.id, SPEL, zaad, new Date(o.nu), JSON.stringify({ _start: { mg, en, beslagMax: beloning(c).beslagMax } })]);
   await rijen(o.c, "UPDATE opdracht_doel SET status = 'bezig', ticket = ? WHERE id = ?", [ticket, od.id]);
   await bron.bewaar(o.c, id, st, o.nu);
   return Object.assign({
@@ -528,3 +544,4 @@ module.exports.CONTRACTEN = CONTRACTEN;
 module.exports.reken = reken;
 module.exports.rondWeg = rondWeg;
 module.exports.energie = energie;
+module.exports.beloning = beloning;

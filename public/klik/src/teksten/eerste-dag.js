@@ -132,12 +132,15 @@
         { id: 'rang1', titel: 'Word Straatschoffie', zin: 'Als Straatschoffie mag je trainen. Dan word je blijvend beter.' },
         { id: 'train1', titel: 'Start je eerste training', zin: 'Je handen zijn te langzaam. Er zit een sportschool om de hoek.' },
         // A2-9 (server, deel 4; A2-4 mag deze zinnen herschrijven): de onderdelen die daarna opengaan, tot je eerste bezit
-        { id: 'kluis1', titel: 'Zet geld in je kluis', zin: 'Contant geld op zak raak je kwijt als ze je pakken. Koop een kluis bij de bank en leg er wat in.' },
-        { id: 'bank1', titel: 'Zet geld op je spaarrekening', zin: 'Wit geld laat je op de bank werken. Zet wat op je spaarrekening.' },
+        // hertest punt 4: in de volgorde waarin het opengaat (alles bij Loopjongen); wat wit geld vraagt na familie en casino
         { id: 'familie1', titel: 'Word lid van een familie', zin: 'Alleen kom je niet ver. Kies een familie die bij je past.' },
         { id: 'casino1', titel: 'Speel een ronde in het casino', zin: 'Kijk eens rond in het casino. Speel één ronde, meer hoeft niet.' },
-        { id: 'zaak1', titel: 'Koop je eerste zaak', zin: 'Nu je eigen zaak. Dan verdien je ook als je er niet bent.' }
-      ]
+        { id: 'bank1', titel: 'Zet geld op je spaarrekening', zin: 'Laat zwart geld wassen bij Ome Kees. Dat witte geld zet je op je spaarrekening, daar groeit het.' },
+        { id: 'kluis1', titel: 'Zet geld in je kluis', zin: 'Contant geld op zak raak je kwijt als ze je pakken. Koop een kluis bij de bank en leg er wat in.' },
+        { id: 'zaak1', titel: 'Spaar voor je eerste zaak', zin: 'Een eigen zaak verdient ook als je er niet bent. Sparen duurt even, dus begin nu.' }
+      ],
+      // als er op je rang nog niets openstaat: eerst die rang halen
+      wacht: { titel: naam => `Word ${naam}`, zin: naam => `Als ${naam} gaan families, het casino en Ome Kees voor je open.` }
     }
   };
 });

@@ -207,7 +207,6 @@
 }
 
 /* vangt de tweede tik van een dubbeltik nadat een geldblad dichtging (ui/bedragblad.js) */
-.tik-schild{position:fixed;inset:0;z-index:var(--stapel-melding);background:transparent}
 
 /* stilstaande bedragen op de geldschermen: gewone cijfers (tabelcijfers maken de punt in Schibsted even breed als een
    cijfer: "€ 2 . 112"); wat per tik telt (kas, afteller) houdt tabelcijfers */

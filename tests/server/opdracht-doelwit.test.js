@@ -262,6 +262,28 @@ test('speelduur van de server: te snel telt als s = 0,2 met een signaal; mislukt
   assert.deepEqual([fout.status, fout.json.code], [422, 'uitslag_klopt_niet']);
 });
 
+test('hertest punt 1: beslag bij een mislukte opdracht is 5% van je contant, hooguit 3 × de beloning, en staat vooraf in de lijst', async () => {
+  const c = CONTRACTEN[0];
+  const b = huurmoord.beloning(c);
+  const rijk = 50 * b.beslagMax;                       // 5% daarvan is ver boven de grens
+  const id = await account({ rang: 10, zwart: rijk });
+  const g = (await kijk(id)).json.contracten.find(x => x.id === 'c01');
+  assert.deepEqual(g.buit, b.buit);
+  assert.equal(g.beslagMax, b.beslagMax);
+  assert.equal(g.beslag, b.beslagMax, 'vooraf: wat de politie nu zou nemen, begrensd');
+  assert.ok(b.buit[0] > 0 && b.buit[1] > b.buit[0]);
+  const s = await klaarVoorEinde(id);
+  worpen.push(0.99, 0.0);                              // mislukt, opgepakt
+  const e = await post('/api/huurmoord/stop', id, { ticket: s.ticket, keuze: 'opgeven' });
+  assert.equal(e.status, 200, JSON.stringify(e.json));
+  assert.equal(e.json.uitslag.opgepakt, true);
+  assert.equal(e.json.uitslag.cel.beslag, b.beslagMax);
+  assert.equal((await tegoed.lees(db, id)).zwart, rijk - b.beslagMax);
+  // een arme speler: gewoon 5%
+  const arm = await account({ rang: 10, zwart: 100000 });
+  assert.equal((await kijk(arm)).json.contracten.find(x => x.id === 'c01').beslag, 5000);
+});
+
 test('een open klusticket wordt bij de start afgerond; een open opdrachtticket rondt GET na 15 minuten af', async () => {
   const id = await account({ rang: 10 });
   await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, zaad, start_op, status, uitslag)

@@ -77,6 +77,20 @@
     const tk = TK();
     if (!tk || !S || !S.profiel || !heeftPersoon(S)) return null;
     const lijst = tk.mo.opdrachten;
+    // de server zegt welke opdracht op jouw rang kan (hertest punt 4); niets open: eerst de rang waarop het volgende opengaat
+    const L = ED.laatst;
+    if (L && L.persoon) {
+      if (L.klaar) return null;
+      const rang = T && T.tegoed ? +T.tegoed.rang : 0;
+      if (L.opdracht) {
+        const i = lijst.findIndex(x => x.id === L.opdracht);
+        if (i >= 0 && !(lijst[i].id === 'rang1' && rang >= 1)) return Object.assign({ stap: i, van: lijst.length }, lijst[i]);
+      } else if (L.wachtRang != null && rang < L.wachtRang) {
+        const R = OW.regels && OW.regels.rangen && OW.regels.rangen.RANGEN[L.wachtRang];
+        const naam = R ? R.naam : '';
+        return { id: 'rang' + L.wachtRang, wacht: L.wachtRang, titel: tk.mo.wacht.titel(naam), zin: tk.mo.wacht.zin(naam), stap: L.stap, van: lijst.length };
+      }
+    }
     let stap = Math.max(1, S.profiel.gids | 0);
     if (ED.laatst && ED.laatst.persoon && ED.laatst.stap > stap) stap = ED.laatst.stap;
     // de rang ziet de browser zelf (T komt van de server)
@@ -98,7 +112,18 @@
     ED.timer = setTimeout(() => ED.vraag(), 600);
   }
 
-  const NAAR = { klus1: '/game/straat/klussen', klus3: '/game/straat/klussen', rang1: '/game/straat/klussen', train1: '/game/jij/trainen' };
+  // de Mo-balk brengt je naar de plek van de opdracht (hertest punt 4)
+  const NAAR = { klus1: '/game/straat/klussen', klus3: '/game/straat/klussen', rang1: '/game/straat/klussen', train1: '/game/jij/trainen',
+    familie1: '/game/jij/familie', casino1: '/game/casino', bank1: '/game/geld/witwassen', kluis1: '/game/geld/bank', zaak1: '/game/geld/bezit' };
+  ED.NAAR = NAAR;
+
+  // na een handeling (lid worden, storten, een ronde spelen) opnieuw vragen wat er klaar is, zodat de balk niet blijft
+  // vragen om iets wat je net deed (hertest punt 4); alleen zolang Mo nog opdrachten heeft
+  if (OW.api && OW.api.naPost) OW.api.naPost(url => {
+    if (!ED.laatst || ED.laatst.klaar || /\/api\/(eerste-dag|spel\/bewaar|persoon)/.test(url)) return;
+    clearTimeout(ED.timer);
+    ED.timer = setTimeout(() => ED.vraag(), 400);
+  });
   if (OW.doel && OW.doel.meld) {
     OW.doel.meld(OW.doel.PRIO.mo, 'mo', (S, T) => {
       const o = opdracht(S, T);
@@ -110,11 +135,12 @@
         const n = Math.min(ED.laatst.tellers.klussen, 3);
         sub = o.telt(n, 3);
         voortgang = n / 3;
-      } else if (o.id === 'rang1' && OW.doel.rangDoel) {
+      } else if ((o.id === 'rang1' || o.wacht) && OW.doel.rangDoel) {
         const d = OW.doel.rangDoel((T && T.tegoed && +T.tegoed.xp) || 0);
         sub = d.sub; voortgang = d.voortgang;
       }
-      return { id: 'mo-' + o.id, tekst: o.titel, sub, voortgang, naar: NAAR[o.id] || '/game' };
+      return { id: 'mo-' + o.id, tekst: o.titel, sub, voortgang, naar: o.wacht ? '/game/straat/klussen'
+        : o.id === 'bank1' && T && T.tegoed && +T.tegoed.bank > 0 ? '/game/geld/bank' : (NAAR[o.id] || '/game') };
     });
   }
 

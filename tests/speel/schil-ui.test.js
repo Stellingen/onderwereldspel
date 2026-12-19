@@ -344,6 +344,17 @@ test('melding onderin, voorgelezen en in het postvak; bajes als toestand van de 
     await page.locator('dialog .rij.is-nieuw', { hasText: 'Opgehaald' }).waitFor();
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('[data-s="badge"]').hidden);
+    // hertest punt 17: een gewone klus (postvak: false) staat even in beeld maar komt niet in de bel
+    const voor = await page.evaluate(() => S.log.length);
+    await page.evaluate(() => { for (let i = 0; i < 5; i++) OW.meld({ soort: 'winst', titel: 'Gelukt: € 38', groep: 'klus', postvak: false }); });
+    await page.locator('.melding--winst', { hasText: 'Gelukt' }).first().waitFor();
+    assert.equal(await page.evaluate(() => S.log.length), voor);
+    assert.equal(await page.evaluate(() => document.querySelector('[data-s="badge"]').hidden), true);
+    // de straatklussen geven postvak: false mee bij gelukt en mislukt, niet bij gepakt
+    const bron = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../public/klik/src/paginas/straat-klussen.js'), 'utf8');
+    assert.match(bron, /meldGelukt\(geld\(u\.buit\)\)[^\n]*postvak: false/);
+    assert.match(bron, /titel: t\.meldMislukt[^\n]*postvak: false/);
+    assert.doesNotMatch(bron, /meldGepakt[^\n]*postvak: false/);
     // de oude vorm uit de kern komt ook hier terecht
     await page.evaluate(() => OW.melding('Er ging iets mis. Probeer het nog eens.', 'slecht'));
     await page.locator('.melding--fout').waitFor();

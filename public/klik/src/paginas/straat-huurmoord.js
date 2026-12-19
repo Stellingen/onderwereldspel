@@ -174,7 +174,7 @@
         return h`<li data-k="${c.id}"><button type="button" class="rij hm-rij${slot ? ' is-op-slot' : ''}${loopt ? ' is-gekozen' : ''}" data-actie="hm-kies" data-arg="${c.id}"${loopt ? OW.ruw(' aria-current="true"') : ''}>
           <span class="rij__icoon hm-foto hm-foto--klein">${ico(slot ? 'slot' : doelIco(c.id))}</span>
           <span class="rij__tekst"><span class="rij__titel">${dw.naam}</span><span class="rij__sub">${dw.zin}</span>
-            <span class="feiten"><span>${ico('energie')}${c.energie}<span class="vh"> energie</span></span><span>${ico('speel')}${spelBekend() && !heeftSpel(uitvoer(c)) ? t.lijst.geenSpel : t.lijst.spel(t.spellen[uitvoer(c)] || t.spellen[c.spel] || c.spel)}</span></span></span>
+            <span class="feiten"><span>${ico('energie')}${c.energie}<span class="vh"> energie</span></span><span>${ico('speel')}${spelBekend() && !heeftSpel(uitvoer(c)) ? t.lijst.geenSpel : t.lijst.spel(t.spellen[uitvoer(c)] || uitvoer(c))}</span></span></span>
           ${slot ? h`<span class="chip chip--slot">${SW().rangNaam(Math.max(c.rang, VANAF))}</span>` : loopt ? h`<span class="chip chip--messing">${t.lopend.kop}</span>` : h`<span class="chip">${SW().rangNaam(c.rang)}</span>`}
         </button></li>`;
       })}</ul>
@@ -207,9 +207,11 @@
         <div class="uitkomst">
           <div class="uitkomst__vak"><small>${ico('energie', 'ico ico--s')}${t.blad.kost}</small><b>${t.blad.kostTekst(c.energie)}</b><span>${t.blad.kostUitleg}</span></div>
           <div class="uitkomst__vak"><small>${ico('klok', 'ico ico--s')}${t.blad.voorbereiding}</small><b>${vb}</b><span>${t.blad.voorbereidingUitleg}</span></div>
-          <div class="uitkomst__vak"><small>${ico('speel', 'ico ico--s')}${t.blad.spel}</small><b>${t.spellen[c.spel] || c.spel}</b><span>${typeof c.kans === 'number' ? t.blad.spelKans(Math.round(c.kans) + '%') : t.blad.spelUitleg}</span></div>
+          <div class="uitkomst__vak"><small>${ico('speel', 'ico ico--s')}${t.blad.spel}</small><b>${t.spellen[uitvoer(c)] || uitvoer(c)}</b><span>${typeof c.kans === 'number' ? t.blad.spelKans(Math.round(c.kans) + '%') : t.blad.spelUitleg}</span></div>
+          ${c.buit ? h`<div class="uitkomst__vak"><small>${ico('zak', 'ico ico--s')}${t.blad.buit}</small><b>${t.bereik(geld(c.buit[0]), geld(c.buit[1]))}</b><span>${t.blad.buitUitleg}</span></div>` : ''}
         </div>
         <p class="werk-risico">${ico('gezocht', 'ico ico--s')}<span>${t.blad.gevolg}</span></p>
+        ${c.beslagMax ? h`<p class="werk-risico" data-hm-beslag>${ico('boeien', 'ico ico--s')}<span>${t.blad.beslag(geld(c.beslag || 0), geld(c.beslagMax))}</span></p>` : ''}
         ${r ? h`<p class="foutvak werk-reden" id="hm-blad-reden">${ico('info')}<span>${redenHtml(r)}</span></p>` : ''}
       </div>`,
       knoppen: [{ tekst: t.blad.aannemen, soort: 'hoofd', actie: 'hm-aannemen', arg: id, blijf: true }]

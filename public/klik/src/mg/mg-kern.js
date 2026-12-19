@@ -44,6 +44,7 @@
     start: 'Start',
     overslaan: 'Overslaan',
     pauze: 'Pauze',
+    pauzeTik: 'De knop Pauze',
     verder: 'Verder',
     stoppen: 'Stoppen',
     gepauzeerd: 'Gepauzeerd',
@@ -67,6 +68,7 @@
     eindMis: 'Dat ging mis',
     eindGelukt: 'Gelukt',
     eindMislukt: 'Mislukt',
+    nietGeteld: 'Telt niet',
     raakVan: (t, n) => `${t} van ${n} raak`,
     vanHonderd: 'van 100',
     buitErbij: c => `+${euro(c)}`,
@@ -82,6 +84,28 @@
     weggelopen: 'Je liep weg. De klus is mislukt, je energie is op.'
   };
   MG.TEKST = TEKST;
+
+  // Op een telefoon (grove aanwijzer) geen uitleg over toetsen maar over tikken (hertest punt 20). MG.voorTik zet de lijst
+  // [[toets, wat]] van een spel om: "Spatie, Enter of tik" wordt "Tik", "1 tot 4 of tik op de plek" wordt "Tik op de plek",
+  // regels met alleen toetsen vallen weg, en pauze is de knop Pauze bovenin.
+  MG.telefoon = () => !!(w.matchMedia && w.matchMedia('(pointer: coarse)').matches);
+  const hoofd = x => x.charAt(0).toUpperCase() + x.slice(1);
+  MG.voorTik = function (toetsen) {
+    const uit = [];
+    for (const [toets, wat] of toetsen || []) {
+      const t = String(toets), wt = String(wat);
+      if (/^escape of p$/i.test(t)) { uit.push([TEKST.pauzeTik, wt]); continue; }
+      if (/^tik\b/i.test(t)) { uit.push([t, wt]); continue; }
+      const m = /(?:^|[\s,])of\s+(tik\b.*)$/i.exec(t);
+      if (m) { uit.push([hoofd(m[1]), wt]); continue; }
+      const k = /^spatie of ([A-Z]\w*)$/.exec(t);              // "Spatie of Klaar": de knop Klaar
+      if (k) { uit.push(['Tik op ' + k[1], wt]); continue; }
+      const n = /^of\s+(tik\b.*)$/i.exec(wt);                  // "1 Grijpen, 2 Handen omhoog" met "of tik op de knop"
+      if (n) { uit.push([hoofd(n[1]), t.replace(/\b\d\s+/g, '').replace(/, ([^,]+)$/, ' of $1')]); continue; }
+      // alleen toetsen: op een telefoon niet nodig
+    }
+    return uit;
+  };
 
   // bedragen zoals overal in het spel (FEITEN §10, OW.geld.tekst: hele euro's, zelfde afronding als het klusblad)
   function euro(c) {
@@ -447,7 +471,7 @@
       fase = 'uitleg';
       const u = uitleg;
       const lijst = el('ul', null);
-      for (const [toets, wat] of (u.toetsen || [])) { const li = el('li', null); li.append(el('strong', null, toets), doc.createTextNode(': ' + wat)); lijst.append(li); }
+      for (const [toets, wat] of (telefoon ? MG.voorTik(u.toetsen) : (u.toetsen || []))) { const li = el('li', null); li.append(el('strong', null, toets), doc.createTextNode(': ' + wat)); lijst.append(li); }
       const startKnop = knop(TEKST.start, start, true);
       startKnop.classList.add('mg-start');
       const rij = kl('div', 'mg-rij');
@@ -659,6 +683,8 @@
           if (!(o.buit > 0 && ok)) geluid(ok ? 'gewonnen' : 'verloren');
           reageer(wie, getal, ok);
           if (o.tekst) tekstP.textContent = o.tekst;
+          // de server telde dit spel niet (hertest punt 6): geen score die iets anders zegt dan de uitslag
+          if (o.nietGeteld) { titel.textContent = TEKST.nietGeteld; getal.hidden = true; pips.hidden = true; }
           if (o.buit > 0 && o.gelukt !== false) {
             buit.textContent = TEKST.buitErbij(o.buit);
             buit.removeAttribute('data-soort');

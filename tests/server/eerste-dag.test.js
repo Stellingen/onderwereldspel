@@ -234,36 +234,44 @@ test('GET /api/eerste-dag: Mo volgt wat er echt gebeurde, één opdracht tegelij
     [id, new Date(klok), new Date(klok), new Date(klok + UUR)]);
   s = await st();
   // daarna gaat Mo verder (A2-9 deel 4): één opdracht per onderdeel dat opengaat, tot het eerste bezit, elk met een kleine
-  // beloning in XP die de server één keer boekt
-  assert.deepEqual([s.stap, s.opdracht, s.klaar], [5, 'kluis1', false]);
+  // beloning in XP die de server één keer boekt. Hertest punt 4 (besluit 18 dec): Mo vraagt alleen wat op jouw rang al kan,
+  // in de volgorde waarin het opengaat. Als Straatschoffie kan er nog niets (alles gaat open bij Loopjongen): dan is de
+  // opdracht die rang. Eerder vroeg Mo hier om een kluis, die je als Straatschoffie niet kunt betalen.
+  assert.deepEqual([s.stap, s.opdracht, s.wachtRang, s.klaar], [5, null, 2, false]);
   const kluis = s.opdrachten.find(x => x.id === 'kluis1');
-  assert.deepEqual([kluis.vanafRang, kluis.beloond, kluis.beloning.xp > 0], [1, false, true]);
+  assert.deepEqual([kluis.vanafRang, kluis.beloond, kluis.beloning.xp > 0], [2, false, true]);
+  assert.ok(s.opdrachten.every(x => !x.vanafRang || x.vanafRang >= 2));
+  await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/eerste-dag', nu: klok }, o => o.boek('xp', 60, 'start'));
+  s = await st();
+  assert.deepEqual([s.tellers.rang, s.opdracht, s.opdrachtNr, s.wachtRang], [2, 'familie1', 5, null]);
   const geef = soort => opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/eerste-dag', nu: klok }, async o => {
     if (soort === 'kluis_in') { await o.boek('zwart', 100000, 'start'); await o.boek('zwart', -50000, 'kluis_in'); await o.boek('kluis', 50000, 'kluis_in'); }
     else if (soort === 'stort') { await o.boek('bank', 100000, 'start'); await o.boek('bank', -50000, 'stort'); }
     else { await o.boek('bank', 100000, 'start'); await o.boek('bank', -100000, soort); }
   });
   const xpVoor = Number((await db.q('SELECT xp FROM tegoed WHERE account_id = ?', [id]))[0].xp);
-  await geef('kluis_in');
-  s = await st();
-  assert.deepEqual([s.stap, s.opdracht], [6, 'bank1']);
-  assert.deepEqual(s.beloond.map(x => x.id), ['kluis1']);
-  assert.equal((await st()).beloond.length, 0, 'één keer');
-  await geef('stort');
   await db.q("INSERT INTO familie_lid (account_id, familie_id, eer, sinds, actief_op) VALUES (?, 'garde', 0, NOW(), NOW())", [id]);
   s = await st();
-  assert.deepEqual([s.stap, s.opdracht], [8, 'casino1']);
+  assert.deepEqual([s.stap, s.opdracht], [6, 'casino1']);
+  assert.deepEqual(s.beloond.map(x => x.id), ['familie1']);
+  assert.equal((await st()).beloond.length, 0, 'één keer');
   // het casino is voor 18+: wie jonger is, slaat het over (zonder beloning)
   await db.q("UPDATE accounts SET geboren = '2015-03-01' WHERE id = ?", [id]);
   s = await st();
-  assert.deepEqual([s.stap, s.opdracht, s.opdrachten.find(x => x.id === 'casino1').nvt], [9, 'zaak1', true]);
+  assert.deepEqual([s.stap, s.opdracht, s.opdrachten.find(x => x.id === 'casino1').nvt], [7, 'bank1', true]);
+  await geef('stort');
+  s = await st();
+  assert.deepEqual([s.stap, s.opdracht], [8, 'kluis1']);
+  await geef('kluis_in');
+  s = await st();
+  assert.deepEqual([s.stap, s.opdracht], [9, 'zaak1']);
   await geef('zaak_koop');
   s = await st();
-  assert.deepEqual([s.stap, s.opdracht, s.klaar], [10, null, true]);
+  assert.deepEqual([s.stap, s.opdracht, s.klaar, s.wachtRang], [10, null, true, null]);
   const mo = await db.q("SELECT ref, bedrag FROM grootboek WHERE account_id = ? AND soort = 'mo' ORDER BY id", [id]);
-  assert.deepEqual(mo.map(x => x.ref), ['mo:kluis1', 'mo:bank1', 'mo:familie1', 'mo:zaak1']);
+  assert.deepEqual(mo.map(x => x.ref), ['mo:familie1', 'mo:bank1', 'mo:kluis1', 'mo:zaak1']);
   // samen ver onder een daginkomen: hooguit 100 × X(r) XP, terwijl een dag klussen ±1.000 × X(r) geeft
   const E = require('../../gedeeld/regels/eenheden');
-  assert.ok(mo.reduce((x, r) => x + Number(r.bedrag), 0) <= 100 * E.X(1) + 4);
+  assert.ok(mo.reduce((x, r) => x + Number(r.bedrag), 0) <= 100 * E.X(2) + 4);
   assert.equal(Number((await db.q('SELECT xp FROM tegoed WHERE account_id = ?', [id]))[0].xp), xpVoor + mo.reduce((x, r) => x + Number(r.bedrag), 0));
 });

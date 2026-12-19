@@ -82,7 +82,10 @@
     let knop;
     if (!d) knop = h`<button class="knop ag-kaart__knop" type="button" disabled>${t.kies(a.naam)}</button>`;
     else if (jij) knop = h`<span class="ag-kaart__jij">${ico('vink', 'ico ico--s')}${t.jij}</span>`;
-    else {
+    else if (a.open > rang) {
+      // nog dicht op jouw rang: geen knop die toch iets doet (hertest punt 16)
+      knop = h`<button class="knop ag-kaart__knop" type="button" disabled aria-describedby="ag-slot-${a.id}">${ico('slot', 'ico ico--s')}${t.kies(a.naam)}</button>`;
+    } else {
       const tekst = !w0.mag ? t.kies(a.naam) : !d.huidig ? t.kies(a.naam) : w0.gratis ? t.wisselGratis(a.naam) : t.wissel(a.naam, euro(w0.prijs));
       knop = h`<button class="knop ${!d.huidig && a.id === 'student' ? "knop--hoofd" : ""} ag-kaart__knop" type="button" data-actie="ag-kies" data-arg="${a.id}" ${w0.mag ? '' : 'disabled'}>${tekst}</button>`;
     }
@@ -96,7 +99,7 @@
         <div class="ag-min"><dt>${ico('pijl-neer', 'ico ico--s')}${t.minder}</dt><dd>${a.minder}</dd></div>
         <div class="ag-zo"><dt>${ico('doel', 'ico ico--s')}${t.speel}</dt><dd>${a.speel}</dd></div>
       </dl>
-      ${a.open > rang ? h`<p class="ag-kaart__slot">${ico('slot', 'ico ico--s')}${t.vanaf(R[a.open].naam)}</p>` : ''}
+      ${a.open > rang ? h`<p class="ag-kaart__slot" id="ag-slot-${a.id}">${ico('slot', 'ico ico--s')}${t.vanaf(R[a.open].naam)}</p>` : ''}
       <details class="ag-kaart__meer"><summary>${t.getallen}</summary>
         <ul>${woorden.map(x => h`<li class="${x.goed ? 'is-goed' : 'is-min'}">${x.tekst}</li>`)}</ul></details>
       <div class="ag-kaart__voet">${knop}</div>

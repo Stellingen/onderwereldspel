@@ -45,3 +45,8 @@
    tabelcijfers de punt en de dubbele punt even breed als een cijfer: "Borg betalen : € 3 . 712"); een afteller erin houdt de zijne */
 .knop{font-variant-numeric:normal}
 }
+
+/* tikschild na een knop die een blad sluit (ui/venster.js): vangt de tweede tik van een dubbele tik */
+@layer componenten{
+.tik-schild{position:fixed;inset:0;z-index:var(--stapel-melding);background:transparent}
+}

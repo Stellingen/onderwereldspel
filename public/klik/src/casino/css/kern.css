@@ -75,6 +75,8 @@ html.in-casinospel body{background:var(--c-zaal)}
 .uitleg__zin{font-size:var(--t-l);line-height:var(--l-l)}
 .uitleg__stappen{list-style:none;padding:0;margin:0;display:grid;gap:var(--s-2)}
 .uitleg__stappen li{display:flex;gap:var(--s-3);align-items:center}
+/* op een telefoon (grove aanwijzer, geen muis) geen uitleg over toetsen (hertest punt 20) */
+@media (pointer: coarse) and (hover: none){.uitleg__toets{display:none}}
 .uitleg__nr{flex:none;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;font-family:var(--f-kop);font-weight:var(--g-kop);
   color:var(--op-messing);background:linear-gradient(180deg,var(--messing-licht),var(--messing));box-shadow:2px 3px 0 var(--messing-diep)}
 .uitleg__kop{font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half);margin-block-start:var(--s-2)}

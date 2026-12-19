@@ -18,7 +18,8 @@
   // veld in het antwoord → veld in T
   const VELDEN = {
     tegoed: 'tegoed', tier: 'tier', tier_tot: 'tier_tot', bronnen: 'bron', bron: 'bron', wacht: 'wacht',
-    justitie: 'justitie', vaardig: 'vaardig', bezit: 'bezit', verdacht: 'verdacht'
+    justitie: 'justitie', vaardig: 'vaardig', bezit: 'bezit', verdacht: 'verdacht',
+    wit: 'wit'                      // {spaar, deposito, beleggen}: wit geld buiten je betaalrekening (opstart en bank)
   };
 
   function vries(x) {
@@ -29,7 +30,7 @@
     return x;
   }
 
-  let huidig = vries({ tegoed: null, tier: 0, tier_tot: null, bron: null, wacht: {}, justitie: null, vaardig: null, bezit: [], verdacht: false });
+  let huidig = vries({ tegoed: null, tier: 0, tier_tot: null, bron: null, wacht: {}, justitie: null, vaardig: null, bezit: [], verdacht: false, wit: null });
   const json = new Map();          // veld → laatst gezien JSON, om "niets veranderd" goedkoop te zien
 
   Object.defineProperty(w, 'T', {

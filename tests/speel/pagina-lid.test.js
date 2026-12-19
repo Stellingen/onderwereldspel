@@ -18,6 +18,7 @@ const opdracht = require('../../server/lib/opdracht');
 const LID = require('../../gedeeld/regels/lid');
 const RANG = require('../../gedeeld/regels/rangen');
 const { geefLid } = require('../hulp/lid');
+const LID_T = require('../../public/klik/src/teksten/lid');
 
 let browser, db;
 const SJACHERAAR = RANG.RANGEN.findIndex(r => r.naam === 'Sjacheraar');
@@ -167,6 +168,29 @@ test('proefweek: onder Sjacheraar de eis, vanaf Sjacheraar de knop; een tik geef
     assert.equal(Number(p[0].tier), 2);
     assert.equal(p[0].bron, 'proef');
     assert.equal(Number(p[0].uur), 24 * LID.proef.dagen);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('hertest punt 5: proefweek als VIP; het scherm zegt dat je daarna VIP blijft tot je einddatum', async () => {
+  const { id, staat } = await speler({ xp: RANG.RANGEN[SJACHERAAR].xp });
+  await db.q(`INSERT INTO lid_periode (account_id, tier, van, tot, bron, reden) VALUES (?, 1, NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 30 DAY, 'beheer', 'test')`, [id]);
+  await db.q('UPDATE accounts SET tier = 1, tier_tot = NOW() + INTERVAL 30 DAY WHERE id = ?', [id]);
+  const { context, page, fouten } = await open(staat);
+  try {
+    await page.waitForFunction(() => /Je bent VIP\./.test(document.querySelector('.lid-stand').textContent));
+    await page.click('.maat--hr [data-actie="lid-proef"]');
+    await page.waitForFunction(() => /Je bent High roller\./.test(document.querySelector('.lid-stand').textContent));
+    const na = schoon(await page.textContent('[data-lid-na]'));
+    assert.match(na, /^Je proefweek loopt tot .+\. Daarna ben je weer VIP, tot .+\.$/);
+    assert.doesNotMatch(await page.textContent('.lid-stand'), /gratis verder/);
+    // de einddatum is het einde van alle VIP-tijd samen (30 dagen plus de week onder de proefweek)
+    const [r] = await db.q("SELECT MAX(tot) AS tot FROM lid_periode WHERE account_id = ? AND tier = 1", [id]);
+    const d = new Date(r.tot);
+    const maand = LID_T.maanden[Number(new Intl.DateTimeFormat('nl-NL', { month: 'numeric', timeZone: 'Europe/Amsterdam' }).format(d)) - 1];
+    assert.ok(na.includes(maand), `${na} noemt ${maand}`);
+    assert.equal((na.match(/VIP/g) || []).length, 1);
+    assert.doesNotMatch(await page.textContent('.lid-stand'), /Daarna VIP van/, 'de extra VIP-week staat niet los nog eens');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

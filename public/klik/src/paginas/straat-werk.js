@@ -470,7 +470,7 @@
             <span class="chip chip--slot baan-rij__slot">${t.baan.opSlot(rangNaam(b.vanafRang))}</span></span></div>`)}</div>
       </fieldset>
       <p class="kleur-2 baan-uitleg">${t.baan.loonUitleg}</p>
-      <div class="werk-label" id="werk-duur-l">${t.baan.duur}</div>
+      <div class="werk-label" id="werk-duur-l">${t.baan.duur}${!vol && over < Math.max(...d.keuzes) ? h` <span class="kleur-2 werk-over">${t.baan.nogOver(over)}</span>` : ''}</div>
       <div class="schakel baan-uren" role="group" aria-labelledby="werk-duur-l">${d.keuzes.map(u => h`<button type="button" aria-pressed="${u === st.keuzeUren ? 'true' : 'false'}" data-actie="werk-uren" data-arg="${u}"${u > over ? OW.ruw(' data-uit') : ''}>${t.baan.uur(u)}</button>`)}</div>
       ${reden ? h`<p class="foutvak werk-reden" id="werk-baan-reden">${ico('info')}<span>${reden}</span></p>` : ''}
       <button type="button" class="knop knop--hoofd knop--groot knop--breed" data-actie="werk-start"${reden || !st.keuzeBaan ? OW.ruw(' data-uit aria-describedby="werk-baan-reden"') : ''}>${vol ? t.baan.morgen : t.baan.begin(geld(d.loonPerUur * st.keuzeUren))}</button>`;

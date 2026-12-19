@@ -106,10 +106,16 @@
   }
 
   api.get = (url, opties) => verzoek('GET', url, undefined, opties);
+  // OW.api.naPost(fn): fn(url, antwoord) na elke geslaagde POST (bijvoorbeeld Mo die opnieuw kijkt wat er klaar is)
+  const naPost = new Set();
+  api.naPost = fn => { naPost.add(fn); return () => naPost.delete(fn); };
   api.post = function (url, lijf, opties) {
     opties = opties || {};
     let b = lijf;
     if (opties.opdracht !== false && (!b || !b.opdracht)) b = Object.assign({}, b, { opdracht: OW.ulid() });
-    return verzoek('POST', url, b, opties);
+    return verzoek('POST', url, b, opties).then(a => {
+      for (const fn of naPost) { try { fn(url, a); } catch (e) { if (OW.fout) OW.fout(e, 'naPost'); } }
+      return a;
+    });
   };
 })(globalThis);

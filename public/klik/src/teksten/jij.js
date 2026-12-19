@@ -199,6 +199,9 @@
         te_laat: g => `Je won ${g} van 6 rondes, maar een ander was je net voor.`,
         verlopen: 'Dit duel duurde te lang en telt niet.'
       }),
+      // hertest punt 6: de server telde de rondes niet; het eindscherm zegt waarom in plaats van "100 van 100" en verloren
+      geenMens: 'Dit telde niet. Je reageerde elke keer precies even snel, en zo speelt geen mens. Speel op je eigen tempo, dan telt het.',
+      teSnel: 'Dit telde niet. Het ging sneller dan de rondes kunnen duren.',
       onderbroken: 'Je spel werd onderbroken. Dat telt als verloren.',
       overgeslagen: 'Overgeslagen: dat telt als verloren.',
       geenSpel: 'Het spel kon niet laden. Probeer het zo nog eens.',
@@ -267,7 +270,7 @@
       macht: n => `${punten(n)} macht`,
       leden: n => `${punten(n)} ${meer(n, 'lid', 'leden')}`,
       rivalen: 'Rivalen',
-      rivalenZin: 'Twaalf namen van de computer, voor iedereen dezelfde. Ze groeien elk seizoen opnieuw en staan nooit tussen de echte spelers.',
+      rivalenZin: 'Twaalf namen van de computer, voor iedereen dezelfde. Ze groeien elk seizoen opnieuw en staan nooit tussen de echte spelers. Hier telt al je XP, ook die van eerdere seizoenen.',
       computer: 'computer',
       rivaalVoor: n => `${n} ${meer(n, 'rivaal', 'rivalen')} achter je gelaten`
     })

@@ -291,6 +291,27 @@ test('nooit meer dan één Baas: acht spelers winnen tegelijk hun duel, één kr
   assert.equal(await tel("SELECT COUNT(*) AS n FROM fam_stoel WHERE stoel = 'baas'"), 12);
 });
 
+test('hertest punt 6: duel; een snelle mens (190 tot 290 ms, wisselend) wint, een automatische tik krijgt geenMens terug', async () => {
+  const rnd = FAM.rng(4242);
+  for (const fam of ['schaduw', 'nachtwacht']) {
+    const mens = await metEisen(await account({ rang: 15 }));
+    const kies = await doe('kies', mens, { familie: fam });
+    assert.equal(kies.status, 200, kies.tekst);
+    assert.equal((await doe('duel/start', mens)).status, 200);
+    const reactie = Array.from({ length: FAM.F.RONDES }, () => 190 + Math.floor(rnd() * 101));
+    const u = await doe('duel/eind', mens, { tikken: await perfect('duel', mens, reactie) });
+    assert.equal(u.json.duel.uitslag, 'gewonnen', `${fam} ${reactie.join(',')}: ${u.tekst}`);
+    assert.equal(u.json.duel.gewonnen, 6);
+    assert.ok(!u.json.duel.geenMens);
+  }
+  // de opzet van de tester: zes keer 193 tot 205 ms. De server telt het niet, en zegt dat (geenMens) zodat het scherm het kan uitleggen
+  const auto = await metEisen(await account({ rang: 15 }));
+  assert.equal((await doe('kies', auto, { familie: 'tafel' })).status, 200);
+  assert.equal((await doe('duel/start', auto)).status, 200);
+  const a = await doe('duel/eind', auto, { tikken: await perfect('duel', auto, [195, 205, 193, 204, 196, 195]) });
+  assert.deepEqual([a.json.duel.uitslag, a.json.duel.gewonnen, a.json.duel.geenMens], ['verloren', 0, true]);
+});
+
 // ---------------------------------------------------------------- familiekas
 
 let kasLeden = [];

@@ -420,7 +420,7 @@ async function duelEind(o, b) {
   const uit = await naspelen(o, Number(d.zaad), tikken, Number(d.marge), ms(d.start_op), 'duel', b.correctie);
   if (uit.gewonnen <= Number(d.ghost)) {
     await zet('verloren', uit.gewonnen);
-    return { duel: { uitslag: 'verloren', gewonnen: uit.gewonnen, teVerslaan: Number(d.ghost), teSnel: !!uit.teSnel } };
+    return { duel: { uitslag: 'verloren', gewonnen: uit.gewonnen, teVerslaan: Number(d.ghost), teSnel: !!uit.teSnel, geenMens: !!uit.geenMens } };
   }
   // gewonnen: de stoel alleen als hij nog van dezelfde is als bij het begin, je nog lid bent en hij niet beschermd is
   const lid = await lidVan(o.c, o.accountId, true);

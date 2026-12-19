@@ -373,6 +373,7 @@
               <div class="stat"><span class="stat__label">${g.contant}</span><span class="stat__getal getal kleur-zwart" data-vak="start-zwart"></span></div>
               <div class="stat"><span class="stat__label">${g.kluis}</span><span class="stat__getal getal kleur-zwart" data-vak="start-kluis"></span></div>
               <div class="stat"><span class="stat__label">${g.bank}</span><span class="stat__getal getal" data-vak="start-bank"></span></div>
+              <div class="stat" data-vak="start-gespaard-vak"></div>
             </div>
           </section>
           <section class="kaart kaart--ruim" aria-labelledby="rg-t" data-vak="start-rang"></section>
@@ -404,7 +405,11 @@
       // vanaf € 1 mln verkort ("€ 5,37 mld"), met het volle bedrag in de title en voor de schermlezer: zo past elk bedrag
       // tot € 999.999.999.999 in zijn vak, ook op 1024 px in twee kolommen
       const bedrag = (naam, f) => p.vak(naam, f, () => OW.ruw(OW.geld.html(f(), { soort: 'bezit', ruimte: 'krap' })));
-      bedrag('start-totaal', () => (+t().zwart || 0) + (+t().kluis || 0) + (+t().bank || 0));
+      // "Alles bij elkaar" is ook je spaarrekening, deposito's en beleggingen (T.wit), zodat het klopt met de bank (hertest punt 8)
+      const gespaard = () => { const x = w.T && w.T.wit; return x ? (+x.spaar || 0) + (+x.deposito || 0) + (+x.beleggen || 0) : 0; };
+      bedrag('start-totaal', () => (+t().zwart || 0) + (+t().kluis || 0) + (+t().bank || 0) + gespaard());
+      p.vak('start-gespaard-vak', () => [gespaard()], () => (gespaard() > 0
+        ? h`<span class="stat__label">${TX().geld.gespaard}</span><span class="stat__getal getal">${OW.ruw(OW.geld.html(gespaard(), { soort: 'bezit', ruimte: 'krap' }))}</span>` : ''));
       bedrag('start-zwart', () => +t().zwart || 0);
       bedrag('start-kluis', () => +t().kluis || 0);
       bedrag('start-bank', () => +t().bank || 0);

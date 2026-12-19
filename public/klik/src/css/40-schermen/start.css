@@ -54,6 +54,7 @@
 .vermogen{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4) var(--s-3);margin-block-start:var(--s-2)}
 .vermogen .stat__getal{font-size:var(--t-l);line-height:var(--l-l)}
 .vermogen__totaal{grid-column:1/-1;padding-block-end:var(--s-3);border-block-end:1px solid var(--lijn)}
+.vermogen .stat:empty{display:none}
 .vermogen .vermogen__totaal .stat__getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
 
 .stad-kaart{overflow:hidden;padding:0;display:block}
