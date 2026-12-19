@@ -1,7 +1,8 @@
 'use strict';
 // Naronde (H3): Uitrusting.
 //  1. Op 390 blijft het stuk dat je bekijkt helemaal zichtbaar tussen de plakkende pop en het passpaneel onderin
-//     (eerder viel het er half onder). De plekken naast de pop houden hun naam voor de schermlezer.
+//     (eerder viel het er half onder). De plekken naast de pop houden hun naam voor de schermlezer. B4 (19 dec): de man staat
+//     groter (330 px, 270 tijdens het passen) en de koopknop staat bovenin het blad, zodat man, stuk en Kopen samen in beeld zijn.
 //  2. Voor- en nadelen in één oogopslag, op 390 en 1440: elke kaart heeft groene en rode chips die samen precies de effecten
 //     van het stuk noemen, en het passpaneel zegt in zinnen wat het oplevert (pijl omhoog) en wat het kost (pijl omlaag).
 const test = require('node:test');
@@ -58,6 +59,14 @@ test('Uitrusting op 390: het bekeken stuk staat helemaal tussen de pop en het pa
     for (const i of [0, 2, 5, n - 1]) {
       const b = page.locator('.uit-stuk').nth(i);
       await b.scrollIntoViewIfNeeded();
+      // zoals een speler scrolt: het stuk net onder de plakkende man (sinds B4 staat de man groter in beeld, ook tijdens
+      // het passen; het midden van het scherm ligt dan onder het podium)
+      await page.evaluate(i2 => {
+        const k = document.querySelectorAll('.uit-stuk')[i2], pod = document.querySelector('.uit-podium').getBoundingClientRect();
+        k.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const r = k.getBoundingClientRect();
+        scrollBy(0, r.top - pod.bottom - 12);
+      }, i);
       await b.click();
       await page.waitForSelector('.uit-pas');
       await page.waitForTimeout(250);   // twee beelden: het schuiven na de tik
@@ -65,10 +74,14 @@ test('Uitrusting op 390: het bekeken stuk staat helemaal tussen de pop en het pa
         const r = document.querySelectorAll('.uit-stuk')[i2].getBoundingClientRect();
         return { boven: r.top, onder: r.bottom, pop: document.querySelector('.uit-podium').getBoundingClientRect().bottom,
           pas: document.querySelector('.uit-pas').getBoundingClientRect().top,
+          koop: (() => { const k = document.querySelector('.uit-pas [data-actie="uit-koop"], .uit-pas [data-actie="uit-trek"]'); if (!k) return null; const r = k.getBoundingClientRect(); return { boven: r.top, onder: r.bottom }; })(),
+          popH: document.querySelector('.uit-pop').getBoundingClientRect().height,
           namen: [...document.querySelectorAll('.uit-slot')].map(s => s.textContent.trim()).filter(Boolean).length };
       }, i);
       assert.ok(m.boven >= m.pop - 1 && m.onder <= m.pas + 1, `stuk ${i}: ${Math.round(m.boven)}–${Math.round(m.onder)}, vrij tussen ${Math.round(m.pop)} en ${Math.round(m.pas)}`);
       assert.equal(m.namen, 15, 'de plekken houden hun naam voor de schermlezer (vijftien sinds 18 dec avond)');
+      assert.ok(m.koop && m.koop.boven >= m.pas && m.koop.onder <= 844 - 56, `de koopknop staat in beeld zonder scrollen: ${JSON.stringify(m.koop)}`);
+      assert.ok(m.popH >= 260, `de man staat groot in beeld tijdens het passen: ${Math.round(m.popH)} px`);
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'geen zijwaarts scrollen');
     assert.deepEqual(fouten, []);

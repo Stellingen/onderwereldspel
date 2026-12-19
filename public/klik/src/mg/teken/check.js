@@ -203,10 +203,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: je papieren met twee handen voor je, je leest mee. Een vak kiezen: je wijst
   // met je vinger op het papier. Raak: een korte knik. Mis: je schiet recht, een hand naar je kraag, hoofd omlaag (de douanier
   // kijkt op). Klaar: de papieren omlaag, rechtop. Jij kijkt naar rechts, naar het hokje (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { wijs: 220, raak: 300, mis: 460 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const LEES = { l: V(4, 6, 0), r: V(-6, 6, -2), al: A(40, 96, 'houd'), ar: A(34, 100, 'houd'), buig: 6, kop: -14 };
     const cel = { w: 0.52, h: 1.03, ax: 0.5 };
@@ -219,8 +223,9 @@
       { t: 1, h: m(LEES, { al: A(16, 140, 'vuist'), buig: 4, kop: -16 }), in: 'aanUit' }] });
     Pb.beweging('check-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
       { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 24, 'houd'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['check-rust', 'check-wijs', 'check-raak', 'check-mis', 'check-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['check-rust', 'check-wijs', 'check-raak', 'check-mis', 'check-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
     if (!BEW) return 'zij:0';
     if (st.fase === 'klaar') return 'check-klaar:0';
@@ -232,6 +237,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = MG.kleuren();
       vorige = ''; papier = null; nagekeken = null;
       tk.laag('post', tekenPost);
@@ -283,6 +289,6 @@
     doek: { breed: B, hoog: H },
     logica: C,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

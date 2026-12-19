@@ -326,12 +326,12 @@
     const p = plekNu(st, l, t);
     const vers = l && l.soort !== 'wacht' && t - l.t < 700;
     const gevangen = vers && !(l.soort === 'raak' || l.soort === 'precies');
-    // de bewaker op de galerij: kijkt naar jou (gespiegeld) of weg
+    // de bewaker op de galerij: kijkt naar jou (de man kijkt opzij naar links, dus zonder spiegel) of weg (gespiegeld)
     const weg = k.fase === 'weg' || (eind && st.vrij);
     if (bewaker) {
       const b = bewaker.beelden['zij:0'], s = HIJ_H / bewaker.H;
       g.save();
-      if (!weg) { g.translate(HIJ_X * 2, 0); g.scale(-1, 1); }
+      if (weg) { g.translate(HIJ_X * 2, 0); g.scale(-1, 1); }
       g.drawImage(bewaker.doek, b.x, b.y, b.w, b.h, HIJ_X - b.ax * s, GALERIJ - b.ay * s, b.w * s, b.h * s);
       g.restore();
     }

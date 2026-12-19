@@ -122,6 +122,7 @@
     // het eigen personage in beeld: de rechthoek van de laatste tekening (spel-eenheden), voor de test
     jij: null,
     voorbereid(tk) {
+      bewegingen();
       staat.tk = tk;
       staat.schaal = tk.doek ? tk.doek.pixels().breed / B : 1;
       staat.voor = null;
@@ -298,11 +299,15 @@
   // ---- jij in beweging (B2, 19 december). In je kader sta je nu zelf (van opzij, tot je middel) met de telefoon aan je oor.
   // Antwoorden: de vrije hand komt omhoog en gaat open, je leunt in het gesprek. Raak: een knik, de hand gaat dicht. Mis: je hoofd
   // zakt, de schouders gaan op. Klaar: de telefoon gaat omlaag. De telefoon zelf tekent het spel op de hand (ankers per beeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb && w.OW.Man.ankers);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { zeg: 260, raak: 340, mis: 460, klaar: 520 };
   const RIJEN_BEL = ['call-rust', 'call-zeg', 'call-raak', 'call-mis', 'call-klaar'];
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const OOR = { l: V(2, 4, 0), r: V(-4, 4, 0), al: A(98, 168, 'houd'), ar: A(-4, 22, 'vuist'), buig: 4, kop: -4 };
     const OPEN = m(OOR, { ar: A(36, 86, 'los'), buig: 8, kop: -2, draai: -5 });
@@ -317,8 +322,9 @@
       { t: 1, h: m(OOR, { ar: A(-6, 24, 'vuist'), kop: -12, buig: 8 }), in: 'aanUit' }] });
     Pb.beweging('call-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: OOR }, { t: 1, h: m(OOR, { al: A(30, 100, 'houd'), kop: 4, buig: 0 }), in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? RIJEN_BEL : ['zij', 'staan'];
+  const RIJ_NIEUW = RIJEN_BEL, RIJ_OUD = ['zij', 'staan'];
   // de hand met de telefoon per beeld (eenheden van de man, vanaf het anker op de vloer), uitgerekend bij het openen
   let handen = null;
   function handenVan(tk) {
@@ -367,6 +373,6 @@
     teken,
     // het raamwerk zet je personage klaar (spec en sprite van opzij); in beeld staat de buste uit Persoon.beeld, de sprite
     // alleen als die buste er niet is
-    persoon: { rijen: RIJ_JIJ, hoogte: 300 }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: 300 }
   });
 })(globalThis);

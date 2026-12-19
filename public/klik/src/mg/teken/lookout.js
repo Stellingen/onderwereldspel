@@ -98,6 +98,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       staat.minder = minder();
       const P = w.OW.Persoon;
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
@@ -274,10 +275,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: hij leunt met zijn rug tegen de gevel, één voet tegen de muur, handen in de
   // zakken. Een keuze: hij komt los van de muur en wijst omhoog naar de plek. Raak: hand terug, korte knik. Mis: schouders op,
   // handen open. Klaar: hij duwt zich af van de muur en staat. Hij kijkt naar links, de straat in.
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { wijs: 260, raak: 360, mis: 460, klaar: 520 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const LEUN = { l: V(10, 4, 0), r: V(-4, 74, -6), zak: true, buig: -7, kop: 3, draai: -2 };
     const LOS = { l: V(6, 6, 0), r: V(-8, 10, -2), al: A(-4, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: 2, kop: 6 };
@@ -298,8 +303,9 @@
       { t: 1, h: m(LOS, { al: A(10, 60, 'los'), ar: A(6, 56, 'los'), kop: -10 }), in: 'aanUit' }] });
     Pb.beweging('lookout-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: LEUN }, { t: 1, h: m(LOS, { kop: 4, buig: -2 }), in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['lookout-rust', 'lookout-wijs', 'lookout-raak', 'lookout-mis', 'lookout-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['lookout-rust', 'lookout-wijs', 'lookout-raak', 'lookout-mis', 'lookout-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, s, t) {
     if (!BEW) return 'zij:0';
     const l = s.laatste;
@@ -324,7 +330,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: 176 },
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: 176 },
     melding: { top: '46%' }
   });
 })(globalThis);

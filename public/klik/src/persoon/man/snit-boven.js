@@ -229,7 +229,22 @@
     ctx.save(); ctx.clip(r, 'evenodd'); k().omtrek(ctx, pad, S.t.k, 1, 0.85); ctx.restore();
   }
   // plooi: een diepe lijn met een lichte rug erboven. Leer krijgt een harde glanslijn langs de rug.
+  // B4 (tekentijd): onder een jas met mouwen (metZicht) slaan de kleine details over wat je toch niet ziet: een plooi, naad,
+  // knoop of zak die helemaal buiten de opening van de jas, onder de zoom en de hals valt. Gemeten op punten langs het detail.
+  let ZICHT = null;
+  function zichtbaar(pts, r) {
+    if (!ZICHT) return true;
+    const g = klad(), m = r || 0;
+    const ziet = (x, y) => ZICHT.every((p) => g.isPointInPath(p, x, y) || (m && (g.isPointInPath(p, x + m, y) || g.isPointInPath(p, x - m, y) || g.isPointInPath(p, x, y + m) || g.isPointInPath(p, x, y - m))));
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (ziet(a[0], a[1])) return true;
+      if (b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4); for (let j = 1; j < n; j++) if (ziet(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n)) return true; }
+    }
+    return false;
+  }
   function plooi(g, pts, S, a, w) {
+    if (ZICHT && !zichtbaar(pts, (w || 1.8) * 1.5)) return;
     const { zachtLijn, lijnPad, mix } = k();
     const p = lijnPad(pts), sterk = (a || 0.45) * S.M.plooi, b = w || 1.8;
     zachtLijn(g, p, S.t.d, sterk, b, b * 0.8);
@@ -238,6 +253,7 @@
     zachtLijn(g, q, glans, sterk * (S.M.glans > 0.6 ? 0.55 : 0.45), b * 0.7, b * (S.M.glans > 0.6 ? 0.5 : 0.6));
   }
   function naad(g, pts, S, a, stiksel) {
+    if (ZICHT && !zichtbaar(pts, 2)) return;
     const { lijnPad, lijn, mix } = k();
     const p = lijnPad(pts);
     lijn(g, p, S.t.d, 0.7, (a || 0.5));
@@ -262,6 +278,7 @@
     vlak(g, k().ellips(x - 0.4, y + 2, 0.6, 2.4), '#ffffff', 0.4);
   }
   function knoop(g, x, y, r, kleur, licht) {
+    if (ZICHT && !zichtbaar([[x, y]], r + 1)) return;
     const { vlak, ellips, mix, omtrek } = k();
     vlak(g, ellips(x + 0.4, y + 0.6, r, r * 0.95), '#000000', 0.35);
     vlak(g, ellips(x, y, r, r * 0.95), kleur);
@@ -279,13 +296,14 @@
   }
   // een zak waar een hand in kan: de opening als een donkere spleet met een lichte lip erboven
   function zakSpleet(g, pts, S, diep) {
+    if (ZICHT && !zichtbaar(pts, 3)) return;
     const { zachtLijn, lijnPad } = k();
     zachtLijn(g, lijnPad(pts), '#000000', 0.55 * (diep || 1), 2.2, 1);
     zachtLijn(g, lijnPad(pts), S.t.d, 0.8, 1.2, 0.3);
     zachtLijn(g, lijnPad(pts.map((v) => [v[0] - 0.4, v[1] - 1.6])), S.t.l, 0.5, 0.9, 0.4);
   }
   // schaduw die een kraag of jas op wat eronder werpt
-  function slag(g, pts, a, w) { k().zachtLijn(g, k().lijnPad(pts), '#000000', a, w || 3, (w || 3) * 0.9); }
+  function slag(g, pts, a, w) { if (ZICHT && !zichtbaar(pts, (w || 3) * 1.5)) return; k().zachtLijn(g, k().lijnPad(pts), '#000000', a, w || 3, (w || 3) * 0.9); }
 
   /* ---------------------------------------------------------------- patronen ---- */
   function patroon(g, S, kader, m) {
@@ -1438,10 +1456,28 @@
     const o = Object.assign({ e, lang: plek === 'bovenlijf' ? 0 : 3, romp }, d.mouwO || {}, d.mouw === 'kort' ? { kort: d.kortL || 0.35, eind: d.kortEind || 'zoom' } : {});
     if (m.kant === 'achter') o.na = null;
     if (!o.kort && typeof m.heeft === 'function' && BOVEN_PLEK[plek].some((pl) => { const x = m.heeft(pl); return x && !/gilet|bodywarmer/.test((x.snit || '') + ' ' + (x.id || '')); })) o.bedekt = true;
+    // helemaal bedekt: de mouw erover is minstens zo lang en zo ruim (zelfde arm), dan tekenen we deze mouw niet
+    if (o.bedekt && m.kant !== 'zij' && mouwOver(m, plek, o, eR)) { zetMouwTot(m, s, o.lang || 0); return; }
     mouwTeken(ctx, m, m.a, s, S, o);
     schouderLap(ctx, m, s, S, d, plek, romp, o);
     if (m.kant !== 'achter') zakLip(ctx, m, s, S, d, plek);
     zetMouwTot(m, s, o.kort ? -999 : (o.lang || 0));
+  }
+  // Ligt over deze mouw een mouw die hem helemaal bedekt (lange mouw, minstens zo lang en zo ruim)? Dan zie je hem nergens.
+  function mouwOver(m, plek, o, eR) {
+    for (const pl of BOVEN_PLEK[plek]) {
+      const x = m.heeft(pl);
+      if (!x) continue;
+      const bv = bronVan(x);
+      if (!bv) continue;
+      let d;
+      try { d = bv.naam === 'overjas' && x.id === 'caban' ? cabanDef(x, m) : bv.bron.def(x, m); } catch (e) { continue; }
+      if (!d || d.mouwloos || d.mouw === 'geen' || d.mouw === 'kort') continue;
+      const mo = d.mouwO || {}, eB = (d.e || 4) + buik(m) * (d.buikRuim || 2.5);
+      const langB = mo.lang != null ? mo.lang : 3, ruimB = mo.manchet != null ? mo.manchet : 99;
+      if (langB >= (o.lang || 0) && eB >= eR - 0.01 && (o.manchet == null || ruimB >= o.manchet) && !(mo.bol < 0)) return true;
+    }
+    return false;
   }
   // De schouder over de mouwkop: het stuk romp boven de mouwnaad opnieuw, zodat het silhouet de schouderlijn van de romp is en
   // de mouw op het schouderpunt begint (alleen het buitenste stuk met mouwen, en alleen als de arm hangt).
@@ -1560,7 +1596,8 @@
     if (!z) return teken();
     ctx.save();
     for (const p of z) ctx.clip(p);
-    try { return teken(); } finally { ctx.restore(); }
+    ZICHT = z;
+    try { return teken(); } finally { ZICHT = null; ctx.restore(); }
   }
 
   const SNITTEN = {};

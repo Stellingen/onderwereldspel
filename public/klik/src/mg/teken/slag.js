@@ -41,7 +41,67 @@
   const SLAG = '#0A0F13';
   const ONS = '#E9B949', ZIJ = '#C8504A';
 
-  let K = null, mensen = [], vorigeSleutel = '', vorigeStrook = '';
+  let K = null, mensen = [], vorigeSleutel = '', vorigeStrook = '', vorigeVuist = '';
+
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // De twee voormannen staan in de dekking tegenover elkaar (de man kijkt opzij naar links: jij gespiegeld, hij niet) en
+  // veren licht op de voorvoeten (sl-dek, lus). Na elke ronde slaat de snelste: sl-stoot, een rechte uit de heup met het
+  // gewicht erachter (even indraaien, de achterste voet zet af, terug in de dekking); de ander incasseert (sl-incasseer:
+  // hoofd terug, een halve stap achteruit, en terug in de dekking), of ontwijkt als hij maar net te laat was (sl-ontwijk:
+  // door de knieën en onder de stoot door). Jij begint in het beeld van het oordeel (l.t); de klap komt een fractie later.
+  const RIJEN_SL = ['staan', 'sl-dek', 'sl-stoot', 'sl-ontwijk', 'sl-incasseer'];
+  const SL = { 'sl-dek': [4, 820, true], 'sl-stoot': [6, 420], 'sl-ontwijk': [5, 420], 'sl-incasseer': [6, 560] };
+  const KLAP = 150;                                       // zo lang na het begin van de stoot komt hij aan
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const DEK = { l: been(20, 30, 0), r: been(-20, 26, -14), al: arm(66, 128, 'vuist'), ar: arm(42, 138, 'vuist'), buig: 10, kop: 10, draai: 4 };
+    const VEER = Object.assign({}, DEK, { l: been(22, 38, 0), r: been(-20, 34, -16), buig: 12 });
+    const reg = (naam, sleutels, cel) => P.beweging(naam, { kant: 'zij', n: SL[naam][0], duur: SL[naam][1], lus: !!SL[naam][2], sleutels, cel: cel || { w: 0.84, h: 1.04, ax: 0.58 } });
+    reg('sl-dek', [{ t: 0, h: DEK }, { t: 0.5, h: VEER, in: 'zacht' }, { t: 1, h: DEK, in: 'zacht' }]);
+    reg('sl-stoot', [
+      { t: 0, h: DEK },
+      { t: 0.16, h: Object.assign({}, VEER, { draai: -8, bdraai: -4, ar: arm(30, 140, 'vuist'), buig: 8 }), in: 'uitloop' },
+      { t: 0.36, h: { l: been(38, 32, 0), r: been(-34, 8, -34), al: arm(50, 130, 'vuist'), ar: arm(94, 2, 'vuist'), buig: 18, kop: 8, draai: 16, bdraai: 8 }, in: 'aanzet' },
+      { t: 0.5, h: { l: been(38, 34, 0), r: been(-34, 10, -32), al: arm(52, 130, 'vuist'), ar: arm(92, 4, 'vuist'), buig: 19, kop: 8, draai: 16, bdraai: 8 }, in: 'lineair' },
+      { t: 1, h: DEK, in: 'uitloop' }
+    ], { w: 1.0, h: 1.04, ax: 0.62 });
+    reg('sl-ontwijk', [
+      { t: 0, h: DEK },
+      { t: 0.35, h: { l: been(44, 78, 0), r: been(-12, 66, -24), al: arm(70, 134, 'vuist'), ar: arm(48, 140, 'vuist'), buig: 34, kop: 24, draai: -6 }, in: 'aanzet' },
+      { t: 0.55, h: { l: been(44, 80, 0), r: been(-12, 68, -24), al: arm(70, 134, 'vuist'), ar: arm(48, 140, 'vuist'), buig: 34, kop: 24, draai: -6 }, in: 'lineair' },
+      { t: 1, h: DEK, in: 'uitloop' }
+    ]);
+    reg('sl-incasseer', [
+      { t: 0, h: DEK },
+      { t: 0.2, h: { l: been(6, 14, 0), r: been(-28, 30, -10), al: arm(30, 70, 'los'), ar: arm(16, 80, 'los'), buig: -16, kop: -22, draai: -8 }, in: 'aanzet' },
+      { t: 0.5, h: { l: been(4, 24, 0), r: been(-24, 40, -12), al: arm(40, 100, 'vuist'), ar: arm(30, 110, 'vuist'), buig: -4, kop: -8 }, in: 'uitloop' },
+      { t: 1, h: DEK, in: 'aanUit' }
+    ]);
+    bewegingKlaar = true;
+  }
+  const sl = (rij, ms) => {
+    const [n, duur, lus] = SL[rij];
+    const p = lus ? ((ms / duur) % 1 + 1) % 1 : Math.max(0, Math.min(1, ms / duur));
+    return rij + ':' + Math.min(n - 1, Math.floor(p * (lus ? n : n - 0.001)));
+  };
+  // wat beide voormannen nu doen: {jij, hij, jx, hx} (beeldnamen en een stap naar voren)
+  function gevecht(st, t) {
+    const l = st.laatste;
+    const uit = l && l.soort !== 'wacht' && st.fase !== 'rood' && st.fase !== 'groen' ? l : null;
+    const dek = sl('sl-dek', t), dekHij = sl('sl-dek', t + 300);
+    if (!uit) return { jij: dek, hij: dekHij, jx: 0, hx: 0 };
+    const na = t - uit.t, wij = goed(uit.soort);
+    const stap = (ms) => (ms < 0 ? 0 : ms < 160 ? Math.sin(ms / 160 * Math.PI / 2) * 14 : ms < 420 ? 14 * (1 - (ms - 160) / 260) : 0);
+    if (wij) return { jij: na < SL['sl-stoot'][1] ? sl('sl-stoot', na) : dek, hij: na >= KLAP && na - KLAP < SL['sl-incasseer'][1] ? sl('sl-incasseer', na - KLAP) : dekHij, jx: stap(na), hx: 0 };
+    // net te laat: je duikt onder zijn stoot door; anders vang je hem
+    const ontwijk = uit.soort === 'laat' && uit.reactie - uit.zij < 60;
+    const rij = ontwijk ? 'sl-ontwijk' : 'sl-incasseer';
+    return { hij: na < SL['sl-stoot'][1] ? sl('sl-stoot', na) : dekHij, jij: na >= (ontwijk ? 40 : KLAP) && na - (ontwijk ? 40 : KLAP) < SL[rij][1] ? sl(rij, na - (ontwijk ? 40 : KLAP)) : dek, jx: 0, hx: stap(na) };
+  }
+  const SPIEGEL = { spiegel: true };
 
   function rr(g, x, y, b, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
@@ -52,8 +112,8 @@
     g.fillStyle = kleur; g.textAlign = uitlijn || 'center'; g.textBaseline = 'middle';
     g.fillText(t, x, y);
   }
-  function sprite(g, sp, x, h, spiegel, alfa, voet) {
-    const b = sp.beelden['zij:0'], s = h / sp.H;
+  function sprite(g, sp, x, h, spiegel, alfa, voet, naam) {
+    const b = (naam && sp.beelden[naam]) || sp.beelden['zij:0'], s = h / sp.H;
     g.save();
     if (alfa != null) g.globalAlpha = alfa;
     if (spiegel) { g.translate(x * 2, 0); g.scale(-1, 1); }
@@ -145,21 +205,41 @@
     if (lp.fase === 'groen') { g.fillStyle = ZIJ; g.fillRect(bx, by, Math.round(bb * lp.deel), 6); }
   }
 
+  // de twee voormannen (ook los opnieuw, in hun strook, zolang ze bewegen)
+  const VM = { x: 40, y: VLOER - JIJ.h - 30, b: 290, h: JIJ.h + 44 };
+  function voormannen(g, tk, st, t) {
+    const v = gevecht(st, t);
+    sprite(g, mensen[4], HIJ.x - v.hx, HIJ.h, false, null, null, st.fase === 'klaar' ? 'sl-dek:0' : v.hij);
+    if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : v.jij, JIJ.x + v.jx, VLOER, JIJ.h, SPIEGEL);
+    return v;
+  }
+  function vmStrook(g, tk, st, t) {
+    const ls = tk.laag('plein').width / B;
+    g.save(); g.beginPath(); g.rect(VM.x, VM.y, VM.b, VM.h); g.clip();
+    plak(g, tk.laag('plein'), ls, VM.x, VM.y, VM.b, VM.h, VM.x, VM.y);
+    plak(g, tk.laag('families'), ls, VM.x, VM.y, VM.b, VM.h, VM.x, VM.y);
+    voormannen(g, tk, st, t);
+    const l = st.laatste, uit = l && l.soort !== 'wacht' && st.fase !== 'rood' && st.fase !== 'groen' ? l : null;
+    if (uit) driehoek(g, goed(uit.soort));
+    plak(g, tk.laag(st.duel ? 'kopDuel' : 'kop'), ls, VM.x, VM.y, VM.b, VM.h, VM.x, VM.y);
+    g.restore();
+    strook(g, tk, st, t, true);
+  }
+  function driehoek(g, wij) {
+    const kx = wij ? JIJ.x + 10 : HIJ.x - 10;
+    g.fillStyle = wij ? K.geld : ZIJ;
+    g.beginPath(); g.moveTo(kx - 10, VLOER - JIJ.h - 26); g.lineTo(kx + 10, VLOER - JIJ.h - 26); g.lineTo(kx, VLOER - JIJ.h - 12); g.closePath(); g.fill();
+  }
   function scene(g, tk, st, t) {
     const ls = tk.laag('plein').width / B;
     heel(g, tk.laag('plein'));
     heel(g, tk.laag('families'));
     const l = st.laatste;
     const uit = l && l.soort !== 'wacht' && st.fase !== 'rood' && st.fase !== 'groen' ? l : null;
-    // de voormannen: jij links, hij rechts; de winnaar van de ronde stapt naar voren
-    const wij = uit && goed(uit.soort), zij = uit && !goed(uit.soort);
-    sprite(g, mensen[4], HIJ.x - (zij ? 10 : 0), HIJ.h, true);
-    if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', JIJ.x + (wij ? 10 : 0), VLOER, JIJ.h);
-    if (uit) {
-      const kx = wij ? JIJ.x + 10 : HIJ.x - 10;
-      g.fillStyle = wij ? K.geld : ZIJ;
-      g.beginPath(); g.moveTo(kx - 10, VLOER - JIJ.h - 26); g.lineTo(kx + 10, VLOER - JIJ.h - 26); g.lineTo(kx, VLOER - JIJ.h - 12); g.closePath(); g.fill();
-    }
+    // de voormannen: jij links, hij rechts, in de dekking; de snelste slaat (zie gevecht)
+    const wij = uit && goed(uit.soort);
+    voormannen(g, tk, st, t);
+    if (uit) driehoek(g, wij);
     strook(g, tk, st, t, false);
     plak(g, tk.laag(st.duel ? 'kopDuel' : 'kop'), ls, 0, 0, B, H, 0, 0);
     pips(g, st);
@@ -182,13 +262,14 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
-      vorigeSleutel = ''; vorigeStrook = '';
+      vorigeSleutel = ''; vorigeStrook = ''; vorigeVuist = '';
       const P = w.OW.Persoon;
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
       mensen = ZADEN.map((z0, i) => {
         let z = z0, spec = P.spec(P.willekeurig(z, { rol: i === 4 ? 'lijfwacht' : 'omstander' }));
         while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++z, { rol: 'omstander' }));
-        return P.spritesNu(spec, { H: P.spriteMaat((i === 4 ? HIJ.h : 136) * css, 1, dpr), rijen: ['zij'] });
+        if (i === 4) bewegingen();
+        return P.spritesNu(spec, { H: P.spriteMaat((i === 4 ? HIJ.h : 136) * css, 1, dpr), rijen: i === 4 ? ['zij', 'sl-dek', 'sl-stoot', 'sl-ontwijk', 'sl-incasseer'] : ['zij'] });
       });
       tk.laag('plein', tekenPlein);
       tk.laag('families', tekenFamilies);
@@ -201,7 +282,12 @@
       const t = tk.t, st = spel.staat(), l = st.laatste;
       tk.spel = spel;
       const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
-      if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; vorigeStrook = ''; scene(g, tk, st, t); return; }
+      if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; vorigeStrook = ''; vorigeVuist = ''; scene(g, tk, st, t); return; }
+      // de voormannen alleen opnieuw als hun beeld verandert (de dekking veert, een stoot, een klap)
+      if (st.fase !== 'klaar') {
+        const v = gevecht(st, t), vs = `${v.jij}|${v.hij}|${Math.round(v.jx)}|${Math.round(v.hx)}`;
+        if (vs !== vorigeVuist) { vorigeVuist = vs; vorigeStrook = ''; vmStrook(g, tk, st, t); return; }
+      }
       const lp = spel.lamp(t);
       const ss = `${lp.fase}|${Math.round(lp.deel * 100)}`;
       if (ss !== vorigeStrook) { vorigeStrook = ss; strook(g, tk, st, t, true); }
@@ -229,7 +315,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h },
+    persoon: { get rijen() { bewegingen(); return RIJEN_SL; }, hoogte: JIJ.h },
     melding: { top: '58%' }
   });
 })(globalThis);

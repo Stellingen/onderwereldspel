@@ -273,10 +273,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: gehurkt achter de dozen, een hand op de doos, de blik vooruit. Een stap: even
   // terug in de knieën, dan laag en lang naar voren en weer neer (de winkel schuift eronder door). Mis: in het licht schiet
   // hij overeind met een hand voor zijn ogen en bevriest. Klaar: hij komt rustig overeind. Jij kijkt naar rechts (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { stap: 520, mis: 380, klaar: 520 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4);
     // een been met de voet op de vloer: de heup h lager dan in rust, de enkel dx voor (+) of achter (-) de heup
     const IK = (h, dx, voet) => { const Y = 336 - h, d = Math.min(335.5, Math.hypot(dx, Y)), R = 180 / Math.PI;
@@ -297,8 +301,9 @@
     Pb.beweging('sneak-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: HURK },
       { t: 1, h: { l: IK(2, 14, 0), r: IK(2, -14, 0), al: A(-4, 18, 'vuist'), ar: A(-8, 14, 'vuist'), buig: -2, kop: 4, heup: 2 }, in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['sneak-rust', 'sneak-stap', 'sneak-mis', 'sneak-klaar'] : ['zij', 'lopen', 'staan'];
+  const RIJ_NIEUW = ['sneak-rust', 'sneak-stap', 'sneak-mis', 'sneak-klaar'], RIJ_OUD = ['zij', 'lopen', 'staan'];
   const SPIEGEL = { spiegel: true };
 
   const SCHUIF_MS = 200;
@@ -328,6 +333,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = tokens();
       vorigeSleutel = ''; vorigeAlpha = 0;
       tk.laag('winkel', tekenWinkel);
@@ -449,6 +455,6 @@
     doek: { breed: B, hoog: H },
     logica: w.OW.mg.sneak,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

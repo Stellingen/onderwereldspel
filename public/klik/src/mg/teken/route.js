@@ -201,6 +201,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       fase = 0; vorigeT = null; kopSleutel = '';
       tk.laag('straat', tekenStraat);
@@ -289,10 +290,14 @@
   // ---- jij in beweging (B2, 19 december). Je rent van achteren (de cyclus van B1, op tijd afgespeeld). Een wissel: je leunt de
   // bocht in, het lijf hangt naar de kant waar je heen gaat en komt weer recht. Erdoor: een korte vuist. Tegen het hek: je
   // remt af, handen half omhoog, hoofd omlaag. Klaar: je komt tot stilstand. Naar links is dezelfde beweging gespiegeld.
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb && Hb.van);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { wissel: 260, raak: 300, stop: 360 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, m = (a, b) => Object.assign({}, a, b), ren = (f) => Hb.van('rennen', f);
     const cel = { w: 0.66, h: 1.06, ax: 0.5 };
     Pb.beweging('route-wissel', { kant: 'achter', n: 4, duur: DUUR.wissel, cel, sleutels: [
@@ -304,8 +309,9 @@
       { t: 0, h: ren(2) }, { t: 0.4, h: { l: V(-6, 20, 0), r: V(6, 16, 0), al: A(10, -40, 'los', 50), ar: A(10, -40, 'los', 50), kop: 4, heup: 14 }, in: 'uitloop' },
       { t: 1, h: { l: V(0, 8, 0), r: V(0, 8, 0), al: A(4, -30, 'los', 34), ar: A(4, -30, 'los', 34), kop: -12, heup: 6 }, in: 'aanUit' }] });
     Pb.beweging('route-klaar', { kant: 'achter', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: { l: V(0, 4, 0), r: V(0, 4, 0), adem: 1, zijw: 3, kantel: -1 } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['rennen-achter', 'route-wissel', 'route-raak', 'route-stop', 'route-klaar'] : ['rennen-achter', 'achter', 'staan'];
+  const RIJ_NIEUW = ['rennen-achter', 'route-wissel', 'route-raak', 'route-stop', 'route-klaar'], RIJ_OUD = ['rennen-achter', 'achter', 'staan'];
   function naamJij(tk, st, uit, stil, wl, t) {
     if (!BEW) return { naam: stil ? 'achter:0' : 'rennen-achter:' + (Math.floor(t / 72) % 8) };
     if (st.fase === 'klaar') return { naam: stil ? Pb.beeldOp('route-stop', 1e6, tk.persoon) : 'route-klaar:0' };
@@ -327,6 +333,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

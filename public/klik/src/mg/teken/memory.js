@@ -163,10 +163,14 @@
   // ---- jij in beweging (B2, 19 december). Kijken: over de tafel gebogen, handen op de rand, je bestudeert de kaarten. Een
   // vraag: rechtop, een hand aan je kin. Antwoorden: je tikt met je hand naar voren op tafel. Raak: een knik. Mis: hoofd omlaag,
   // hand over je ogen. Klaar: rechtop. Jij kijkt naar rechts, naar de kaarten (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { tik: 220, raak: 320, mis: 460 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const BUIG = { l: V(4, 6, 0), r: V(-8, 6, -2), al: A(36, 24, 'los'), ar: A(30, 28, 'los'), buig: 20, kop: -16, draai: 2 };
     const DENK = { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(26, 140, 'vuist'), ar: A(20, 80, 'los'), buig: 4, kop: -6 };
@@ -183,8 +187,9 @@
       { t: 1, h: m(DENK, { al: A(36, 148, 'los'), buig: 10, kop: -20 }), in: 'aanUit' }] });
     Pb.beweging('memory-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
       { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['memory-rust', 'memory-denk', 'memory-tik', 'memory-raak', 'memory-mis', 'memory-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['memory-rust', 'memory-denk', 'memory-tik', 'memory-raak', 'memory-mis', 'memory-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
     if (!BEW) return 'zij:0';
     if (st.fase === 'klaar') return 'memory-klaar:0';
@@ -198,6 +203,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = MG.kleuren();
       vorige = '';
       info = null;
@@ -268,6 +274,6 @@
     doek: { breed: B, hoog: H },
     logica: M,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

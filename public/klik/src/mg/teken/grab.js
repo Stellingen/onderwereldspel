@@ -48,10 +48,14 @@
   // de arm schiet uit en trekt terug. Raak: de vuist bij de borst en een korte knik. Mis: hij schrikt en duikt weg.
   // Klaar: rechtop met de tas onder de arm. Uit sleutelstanden (OW.Persoon.beweging, overleg personage "B1"); de beelden
   // komen met je blad bij het openen, tijdens het spelen kiest beeldOp alleen welk beeld. Jij kijkt naar rechts (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { pak: 300, raak: 320, mis: 420, klaar: 480 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been;
     const RUST = { l: V(10, 14, 0), r: V(-8, 10, -2), al: A(2, 34, 'los'), ar: A(-8, 30, 'vuist'), buig: 7, kop: -3, heup: 6, draai: 2 };
     const UIT = { l: V(30, 30, 4), r: V(-22, 12, -10), al: A(64, 2, 'grijp'), ar: A(-34, 40, 'vuist'), buig: 24, kop: 6, heup: 20, draai: 10 };
@@ -74,16 +78,14 @@
     Pb.beweging('grab-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel: { w: 0.5, h: 1.03, ax: 0.55 }, sleutels: [
       { t: 0, h: BORST },
       { t: 1, h: { l: V(2, 2, 0), r: V(-4, 2, 0), al: A(18, 96, 'houd'), ar: A(-4, 10, 'vuist'), buig: -2, kop: 4, heup: 0 }, in: 'uitloop' }] });
-  }
-  // het doelwit: ziet hij je grijpen, dan draait hij naar je toe, leunt in en steekt zijn hand op
-  if (BEW) {
-    const A = Hb.arm, V = Hb.been;
     Pb.beweging('grab-hij', { kant: 'zij', n: 3, duur: 300, cel: { w: 0.6, h: 1.03, ax: 0.62 }, sleutels: [
       { t: 0, h: 'recht' },
       { t: 0.5, h: { l: V(14, 10, 0), r: V(-10, 6, -4), al: A(76, 30, 'los'), ar: A(-14, 20, 'vuist'), buig: 10, kop: 6, draai: 6 }, in: 'aanzet' },
       { t: 1, h: { l: V(12, 10, 0), r: V(-8, 6, -4), al: A(70, 26, 'los'), ar: A(-12, 20, 'vuist'), buig: 8, kop: 4, draai: 5 }, in: (u) => w.OW.Man.tijd.veer(u, 6, 1.4) }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['grab-rust', 'grab-pak', 'grab-raak', 'grab-mis', 'grab-klaar'] : ['zij', 'lopen', 'staan'];
+  // het doelwit: ziet hij je grijpen, dan draait hij naar je toe, leunt in en steekt zijn hand op
+  const RIJ_NIEUW = ['grab-rust', 'grab-pak', 'grab-raak', 'grab-mis', 'grab-klaar'], RIJ_OUD = ['zij', 'lopen', 'staan'];
   const beeldJij = (tk, rij, ms) => (BEW ? Pb.beeldOp(rij, ms, tk.persoon) : 'zij:0');
 
   let K = null;
@@ -332,6 +334,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = MG.kleuren();
       vorigeSleutel = '';
       tk.laag('straat', tekenStraat);
@@ -452,6 +455,6 @@
     doek: { breed: B, hoog: H },
     logica: w.OW.mg.grab,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

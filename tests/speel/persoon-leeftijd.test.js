@@ -113,6 +113,25 @@ test('promotie naar een nieuwe trap: bovenbalk en Start tekenen hem ouder, "Nieu
   } finally { await context.close(); }
 });
 
+// B4 (19 december): in "Nieuwe rang" gaat het oude gezicht rustig over in het nieuwe, daarna de hele man
+test('promotie naar een nieuwe trap: in het venster eerst het oude gezicht, dan rustig het nieuwe, dan de hele man', async () => {
+  const { staat } = await speler(7);
+  const { context, page, fouten } = await open(staat);
+  try {
+    await kiesMan(page);
+    await page.waitForFunction(() => /\|t1\|/.test(document.querySelector('.hud__pop').__persoon || ''), null, { timeout: 15000 });
+    await page.evaluate(xp => OW.tegoed.neem({ tegoed: Object.assign({}, T.tegoed, { xp, rang: 8 }) }), RANGEN.RANGEN[8].xp);
+    await page.waitForSelector('dialog[open] .moment__persoon[data-trap]', { timeout: 10000 });
+    // B4: in het venster een rustige overgang van het oude naar het nieuwe gezicht: eerst trap 1 (dichtbij), daarna trap 2
+    const vensterTrap = () => page.evaluate(() => { const c = document.querySelector('dialog[open] .moment__persoon'); return c ? [c.getAttribute('data-trap'), c.getAttribute('data-zoom') || ''] : null; });
+    const begin = await vensterTrap();
+    assert.equal(begin && begin[0], '1', 'eerst het gezicht van zijn oude trap: ' + JSON.stringify(begin));
+    await page.waitForFunction(() => { const c = document.querySelector('dialog[open] .moment__persoon'); return c && c.getAttribute('data-trap') === '2'; }, null, { timeout: 6000 });
+    await page.waitForFunction(() => { const c = document.querySelector('dialog[open] .moment__persoon'); return c && c.getAttribute('data-zoom') === ''; }, null, { timeout: 8000 });
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
 test('maker: één scherm; een tik verandert het beeld direct; vanzelf bewaard op de server; geen fout (390 en 1440)', async () => {
   const { staat } = await speler(12);
   const { context, page, fouten } = await open(staat);

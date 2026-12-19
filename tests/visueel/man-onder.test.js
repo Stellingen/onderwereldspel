@@ -129,3 +129,38 @@ test('een hele man met mijn stukken blijft binnen het tekenbudget', async (t) =>
   t.diagnostic('mediaan hele man 400 px: ' + ms.toFixed(1) + ' ms');
   assert.ok(ms < BUDGET_MS * 2, 'mediaan ' + ms.toFixed(1) + ' ms (budget ' + BUDGET_MS + ' ms; ruimte voor een drukke testmachine)');
 });
+
+// B4 (19 dec): van voren is het been van heup tot enkel recht (geen X-benen) en de dij breder dan de kuit, in elke broek.
+// Gemeten op het masker van één pijp (de broek in een sleutelkleur): per hoogte de linker- en rechterrand van de pijp.
+test('een broek van voren: het been is recht van heup tot enkel, de dij breder dan de knie, de knie breder dan de kuit', async () => {
+  const uit = await page.evaluate((ids) => ids.map(([id, snit]) => {
+    const M = OW.Man, n = 800, B = 345;
+    const teken = (kl) => {
+      const d = document.createElement('canvas'); d.width = B; d.height = n;
+      const g = d.getContext('2d', { willReadFrequently: true });
+      const stukken = [{ plek: 'bovenlijf', id: 'tee', snit: 'tee', c: { id: 'z', c: '#101010' } }, { plek: 'schoenen', id: 'sneakers', snit: 'sneaker', c: { id: 'z', c: '#101010' } },
+        { plek: 'broek', id, snit, c: { id: 'k', c: kl } }];
+      M.teken(g, { huid: 'h05', leeftijd: 1, stukken }, { beeld: 'heel', kant: 'voor', hoogte: n, breedte: B });
+      return g.getImageData(0, 0, B, n).data;
+    };
+    // de pijp is waar de tekening met een magenta broek verschilt van die met een groene (zelfde licht, andere kleur)
+    const p1 = teken('#ff00ff'), p2 = teken('#00ff00'), s = n / 812, y0 = (u) => Math.round((u + 32) * s);
+    const pijp = (x, y) => { const i = (y * B + x) * 4; return Math.abs(p1[i] - p2[i]) + Math.abs(p1[i + 1] - p2[i + 1]) + Math.abs(p1[i + 2] - p2[i + 2]) > 60; };
+    // de pijp rechts op het scherm (zijn linkerbeen): randen per hoogte (eenheden van de man)
+    const rij = (u) => { const y = y0(u); let a = -1, b = -1; for (let x = Math.round(B / 2) + 3; x < B; x++) { if (pijp(x, y)) { if (a < 0) a = x; b = x; } } return [a, b]; };
+    const m = {}; for (const [n2, u] of [['dij', 450], ['knie', 562], ['kuit', 640], ['enkel', 688]]) m[n2] = rij(u);
+    return { id, m };
+  }), ['spijker', 'donkerjeans', 'pakbroek', 'jogging', 'cargo', 'chino'].map((id) => [id, C.ALLE_PER_ID[id].snit]));
+  for (const { id, m } of uit) {
+    const br = (k) => m[k][1] - m[k][0], mid = (k) => (m[k][0] + m[k][1]) / 2;
+    assert.ok(br('dij') > br('knie') && br('knie') >= br('kuit') - 1, `${id}: dij ${br('dij')} > knie ${br('knie')} ≥ kuit ${br('kuit')}`);
+    // recht: het midden van de knie ligt op de lijn van dij naar enkel (hooguit 2 px op 800, geen knik naar binnen)
+    const t = (562 - 450) / (688 - 450), lijn = mid('dij') + (mid('enkel') - mid('dij')) * t;
+    assert.ok(mid('knie') >= lijn - 2, `${id}: de knie knikt niet naar binnen (${mid('knie').toFixed(1)} tegen ${lijn.toFixed(1)})`);
+    // beide randen zijn rechte lijnen: de knie ligt op de lijn van dij naar enkel (geen knik naar binnen, geen kuit die uitloopt)
+    for (const z of [0, 1]) {
+      const l = m.dij[z] + (m.enkel[z] - m.dij[z]) * t;
+      assert.ok(Math.abs(m.knie[z] - l) <= 3, `${id}: ${z ? 'buitenkant' : 'binnenkant'} recht (${JSON.stringify(m)})`);
+    }
+  }
+});

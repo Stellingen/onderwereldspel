@@ -40,10 +40,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: onderarmen op de bar, iets naar hem toe. Antwoorden: de hand komt los van de
   // bar en gaat open naar hem toe. Raak: een korte knik, de hand gaat dicht. Mis: hij leunt terug, handen open. Klaar: rechtop,
   // kin omhoog. Alleen je bovenlijf is in beeld; jij kijkt naar rechts (gespiegeld), naar hem.
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { zeg: 260, raak: 340, mis: 420, klaar: 520 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const BAR = { l: V(4, 6, 0), r: V(-4, 6, 0), al: A(26, 74, 'vuist'), ar: A(20, 78, 'vuist'), buig: 12, kop: -2, draai: 3 };
     const cel = { w: 0.52, h: 1.03, ax: 0.55 };
@@ -63,8 +67,9 @@
     Pb.beweging('talk-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: BAR },
       { t: 1, h: m(BAR, { al: A(20, 70, 'vuist'), ar: A(14, 60, 'vuist'), buig: -2, kop: 6, draai: 0 }), in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['talk-rust', 'talk-zeg', 'talk-raak', 'talk-mis', 'talk-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['talk-rust', 'talk-zeg', 'talk-raak', 'talk-mis', 'talk-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
     if (!BEW) return 'zij:0';
     const terug = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
@@ -325,6 +330,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = tokens();
       vorigeSleutel = ''; vorigeMaat = ''; vorigeDoek = 0; vorigeBalk = -1;
       tk.laag('cafe', tekenCafe);
@@ -394,7 +400,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h },
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: JIJ.h },
     melding: { top: '40%' }
   });
 })(globalThis);

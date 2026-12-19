@@ -351,7 +351,14 @@
       doek.setAttribute('data-trap', String(spec.leeftijd));
       doek.setAttribute('data-kant', kant);
       const anders = oud && oud !== nieuw;
-      if (anders && x.overgang === 'stuk' && !minderBeweging()) {
+      if (anders && x.overgang === 'leeftijd' && !minderBeweging()) {
+        // een trap ouder: het oude gezicht gaat langzaam over in het nieuwe (1,6 s), rustig, zonder flits
+        speel(1600, (t) => {
+          const g = doek.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, doek.width, doek.height);
+          const u = zachtUit(t);
+          plak(g, oud, 1, 1, gespiegeld(kant)); plak(g, nieuw, u, 1, gespiegeld(kant));
+        }, x.klaar);
+      } else if (anders && x.overgang === 'stuk' && !minderBeweging()) {
         // het stuk komt erin: het oude beeld vervaagt onder het nieuwe (kort, en het nieuwe staat er meteen half)
         speel(200, (t) => {
           const g = doek.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, doek.width, doek.height);
@@ -506,6 +513,35 @@
     };
   }
   OW.manToneel = manToneel;
+
+  // Het portret in de bovenbalk: hoofd en schouders (de uitsnede 'portret'), zodat hij op 36 tot 48 px als een man leest en
+  // niet als een los gezicht. Zolang OW.Man de uitsnede niet zelf kent (B1, man-kern.js KADER) zet dit hem erbij.
+  OW.manPortret = function () {
+    const K = OW.Man && OW.Man.KADER;
+    if (K && !K.portret) K.portret = [-74, -6, 148, 148];
+    return 'portret';
+  };
+
+  // Bij een promotie naar een nieuwe leeftijdstrap (venster "Nieuwe rang", ui/venster.js): eerst dichtbij zijn gezicht zoals
+  // het was, dan wordt hij rustig ouder, en daarna gaat de camera terug naar de hele man. Bij minder beweging meteen de man
+  // van nu. o = {van: rang, naar: rang, maat: hoogte in px}
+  OW.manLeeftijd = function (doek, o) {
+    o = o || {};
+    const ch = w.S && w.S.profiel && w.S.profiel.char;
+    if (!doek || !P() || !OW.Man || !ch) return null;
+    const T = manToneel(doek, { maat: () => o.maat || 260 });
+    const oud = P().spec(ch, {}, { rang: o.van }), nieuw = P().spec(ch, {}, { rang: o.naar });
+    const aan = kledingNu();
+    doek.hidden = false;
+    if (minderBeweging()) { T.zet(nieuw, aan); return T; }
+    T.zet(oud, aan);
+    setTimeout(() => { if (doek.isConnected) T.zoom('gezicht'); }, 350);
+    setTimeout(() => {
+      if (!doek.isConnected) { T.stop(); return; }
+      T.zet(nieuw, aan, { overgang: 'leeftijd', klaar: () => setTimeout(() => { if (doek.isConnected) T.zoom(null); }, 700) });
+    }, 1300);
+    return T;
+  };
   OW.manToneel.ZOOM = ZOOM;
   OW.manToneel.KANTEN = KANTEN;
 

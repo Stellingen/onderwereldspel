@@ -36,6 +36,54 @@
   const TIJD = { x: 14, y: 444, b: 332, h: 6 };
   const HART = { x: 14, y: SC.y + 10, b: 104, h: 40 };
   const JIJ = { x: 62, y: 560, h: 400 };
+  const ZIT_Y = 436;                          // zittend: de voeten op de vloer onder de tafel, het lijf zo hoog als eerst
+
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // Jij zit links en kijkt naar de rechercheur rechts (de man kijkt opzij naar links: gespiegeld).
+  //   vh-zit    zitten met de armen op tafel, ademen, af en toe een blik omhoog naar hem (lus, 4 beelden)
+  //   vh-leun   goed antwoord: achterover, de armen over elkaar, kin omhoog (4)
+  //   vh-schuif fout of te laat: naar voren, een hand in de nek, de blik omlaag (4)
+  // De reactie begint in het beeld van je keuze (l.t) en blijft staan tot de volgende vraag; dan zak je terug in je stoel.
+  const RIJEN = ['staan', 'vh-zit', 'vh-leun', 'vh-schuif'];
+  const VH = { 'vh-zit': [4, 3600, true], 'vh-leun': [4, 520], 'vh-schuif': [4, 520] };
+  const TERUG_MS = 360;
+  let bewegingKlaar = false, vorigJij = '';
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const ZIT = { l: been(88, 92, 0), r: been(84, 96, 4), al: arm(30, 64, 'los'), ar: arm(22, 72, 'los'), buig: 10, kop: 6 };
+    const reg = (naam, sleutels) => P.beweging(naam, { kant: 'zij', n: VH[naam][0], duur: VH[naam][1], lus: !!VH[naam][2], sleutels, cel: { w: 0.8, h: 0.84, ax: 0.5 } });
+    reg('vh-zit', [
+      { t: 0, h: ZIT },
+      { t: 0.35, h: Object.assign({}, ZIT, { adem: 1, kop: 2 }), in: 'zacht' },
+      { t: 0.6, h: Object.assign({}, ZIT, { adem: 0.6, kop: -8, buig: 8 }), in: 'aanUit' },
+      { t: 1, h: ZIT, in: 'zacht' }
+    ]);
+    reg('vh-leun', [
+      { t: 0, h: ZIT },
+      { t: 0.45, h: { l: been(84, 88, 0), r: been(80, 92, 4), al: arm(30, 120, 'los'), ar: arm(24, 120, 'los'), buig: -10, kop: -6 }, in: 'aanUit' },
+      { t: 1, h: { l: been(82, 86, 0), r: been(80, 90, 4), armen: true, buig: -12, kop: -8 }, in: 'uitloop' }
+    ]);
+    reg('vh-schuif', [
+      { t: 0, h: ZIT },
+      { t: 0.4, h: Object.assign({}, ZIT, { buig: 22, kop: 14 }), in: 'aanzet' },
+      { t: 1, h: { l: been(90, 96, 0), r: been(86, 100, 4), al: arm(28, 70, 'los'), ar: arm(150, 156, 'los'), buig: 18, kop: 20 }, in: 'uitloop' }
+    ]);
+    bewegingKlaar = true;
+  }
+  function vhNaam(st, t) {
+    const l = st.laatste;
+    if (st.fase === 'klaar') return l && l.soort === 'raak' ? 'vh-leun:3' : 'vh-schuif:3';
+    if (l && l.soort !== 'wacht') {
+      const rij = l.soort === 'raak' ? 'vh-leun' : 'vh-schuif', n = VH[rij][0];
+      if (st.fase !== 'vraag') return rij + ':' + Math.min(n - 1, Math.floor(Math.min(1, (t - l.t) / VH[rij][1]) * (n - 0.001)));
+      // een nieuwe vraag: terug in je stoel
+      if (t - st.begin < TERUG_MS) return rij + ':' + Math.max(0, n - 1 - Math.floor((t - st.begin) / TERUG_MS * n));
+    }
+    return 'vh-zit:' + Math.floor((((t / VH['vh-zit'][1]) % 1) + 1) % 1 * 4) % 4;
+  }
+  const SPIEGEL = { spiegel: true };
   const HIJ = { x: 270, onder: SC.y + SC.h, h: 214 };
   const ZAAD = 7741;
   const SLAG = '#0A0F13';
@@ -167,12 +215,11 @@
     tekst(g, 'slagen', x + 82, y + 30, 9, K.tekst2, 600);
   }
 
-  function scene(g, tk, st, t) {
-    const l = st.laatste;
-    const terug = l && l.soort !== 'wacht' && st.fase !== 'vraag' ? l : null;
+  // de kamer met jullie twee (ook los opnieuw als jij beweegt)
+  function toneel(g, tk, st, t, terug, los) {
     const ls = tk.laag('kamer').width / B;
-    heel(g, tk.laag('kamer'));
     g.save(); g.beginPath(); g.rect(0, SC.y, B, SC.h); g.clip();
+    if (los) plak(g, tk.laag('kamer'), ls, 0, SC.y, B, SC.h, 0, SC.y);
     const stemming = terug ? (terug.soort === 'raak' ? 'boos' : 'blij') : 'rustig';
     const bm = gezichten && (gezichten[stemming] || gezichten.rustig);
     if (bm) {
@@ -180,9 +227,17 @@
       MG.decor.schaduw(g, HIJ.x + 8, HIJ.onder - 24, wb * 0.5, hb * 0.4, 0.5);
       g.drawImage(bm, Math.round(HIJ.x - wb / 2), Math.round(HIJ.onder - hb + 4), wb, hb);
     }
-    if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ.x, JIJ.y, JIJ.h);
+    vorigJij = vhNaam(st, t);
+    if (tk.persoon) tk.persoon.teken(g, vorigJij, JIJ.x, ZIT_Y, JIJ.h, SPIEGEL);
     plak(g, tk.laag('tafel'), ls, 0, SC.y + SC.h - 44, B, 45, 0, SC.y + SC.h - 44);
     g.restore();
+  }
+  function scene(g, tk, st, t) {
+    const l = st.laatste;
+    const terug = l && l.soort !== 'wacht' && st.fase !== 'vraag' ? l : null;
+    const ls = tk.laag('kamer').width / B;
+    heel(g, tk.laag('kamer'));
+    toneel(g, tk, st, t, terug, false);
     plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
     pips(g, st);
     const v = st.fase === 'vraag' ? st.vraag : terug ? terug.vraag : null;
@@ -204,7 +259,7 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
-      vorigeSleutel = ''; vorigeBalk = '';
+      vorigeSleutel = ''; vorigeBalk = ''; vorigJij = '';
       tk.laag('kamer', tekenKamer);
       tk.laag('tafel', tekenTafel);
       tk.laag('kop', tekenKop);
@@ -221,6 +276,11 @@
       tk.spel = spel;
       const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
       if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; scene(g, tk, st, t); return; }
+      // jij beweegt: alleen de kamer opnieuw, en de hartslag erover
+      if (vhNaam(st, t) !== vorigJij) {
+        toneel(g, tk, st, t, l && l.soort !== 'wacht' && st.fase !== 'vraag' ? l : null, true);
+        hart(g, st, t);
+      }
       const rest = spel.rest(t);
       const per = 60000 / st.hart;
       const bs = `${rest == null ? '' : Math.round(rest * TIJD.b)}|${Math.round((t % per) / per * 50)}`;
@@ -244,7 +304,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h },
+    persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte: JIJ.h },
     melding: { top: '36%' }
   });
 })(globalThis);

@@ -155,10 +155,14 @@
   // ---- beweging (B2, 19 december). Jij: half achter de plant, voorovergeleund en laag, de blik op de bewaker. Een cijfer: een
   // korte tik met de hand. Raak: een knik. Fout: je duikt terug achter de plant, en de bewaker draait zich naar je om.
   // Klaar: je komt overeind. De bewaker staat naar het paneel (gespiegeld) en drukt elk cijfer met zijn hand in.
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { tik: 180, raak: 300, mis: 440 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const IK = (h, dx, voet) => { const Y = 336 - h, d = Math.min(335.5, Math.hypot(dx, Y)), R = 180 / Math.PI;
       const a = Math.acos((180.1 * 180.1 + d * d - 156.2 * 156.2) / (2 * 180.1 * d)), dij = Math.atan2(dx, Y) + a;
@@ -177,8 +181,9 @@
     // de bewaker aan het paneel: hand bij de knoppen, en de druk
     Pb.beweging('peek-hij-toets', { kant: 'zij', n: 2, duur: 1, cel: { w: 0.6, h: 1.03, ax: 0.6 }, sleutels: [
       { t: 0, h: { al: A(70, 70, 'los'), ar: A(-4, 16, 'vuist'), buig: 4, kop: 6 } }, { t: 1, h: { al: A(80, 40, 'vuist'), ar: A(-4, 16, 'vuist'), buig: 6, kop: 6 } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['peek-rust', 'peek-tik', 'peek-raak', 'peek-mis', 'peek-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['peek-rust', 'peek-tik', 'peek-raak', 'peek-mis', 'peek-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
     if (!BEW) return 'zij:0';
     if (st.fase === 'klaar') return 'peek-klaar:0';
@@ -230,6 +235,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = ''; vorigeBalk = -1;
       tk.laag('hal', tekenHal);
@@ -301,6 +307,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

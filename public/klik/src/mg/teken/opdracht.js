@@ -35,7 +35,65 @@
   const KLAP_MS = 360;
   const SLAG = '#0A0F13';
 
-  let K = null, vorigeSleutel = '', vorigeStrook = '';
+  let K = null, vorigeSleutel = '', vorigeStrook = '', vorigJij = '';
+
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // Jij staat van achteren op het dak, zakelijk en op afstand; geen wapen in beeld, geen mens als doel.
+  //   op-volg  vijf standen van links (0) via het midden (2) naar rechts (4): schouders en hoofd volgen de schijf over de rail
+  //   op-sla   je druk: een korte, harde knik naar voren, de hand wijst naar het kruis, en weer rustig (4 beelden)
+  //   op-weg   klaar: je draait je om en loopt weg naar links, uit beeld (6 beelden, een pas als lus)
+  // Volgen en wachten zijn één beeld uit op-volg (de schijf bepaalt welk); de druk begint op-sla in hetzelfde beeld.
+  const RIJEN = ['staan', 'op-volg', 'op-sla', 'op-weg'];
+  const SLA = 360, WEG = { n: 6, duur: 1100 };
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const volg = (k) => ({ l: been(0, 4, 0), r: been(0, 6, 0), al: arm(-2, 14, 'vuist'), ar: arm(2, 12, 'vuist'), zijw: 5 * k, kantel: 4 * k, bekken: -2 * k, kopK: 3 * k, buig: 4 });
+    P.beweging('op-volg', { kant: 'achter', n: 5, duur: 400, cel: { w: 0.56, h: 1.04, ax: 0.5 }, sleutels: [
+      { t: 0, h: volg(-1) }, { t: 0.25, h: volg(-0.5), in: 'lineair' }, { t: 0.5, h: volg(0), in: 'lineair' }, { t: 0.75, h: volg(0.5), in: 'lineair' }, { t: 1, h: volg(1), in: 'lineair' }
+    ] });
+    P.beweging('op-sla', { kant: 'achter', n: 4, duur: SLA, cel: { w: 0.7, h: 1.04, ax: 0.5 }, sleutels: [
+      { t: 0, h: volg(0) },
+      { t: 0.3, h: { l: been(0, 8, 0), r: been(0, 10, 0), al: arm(-2, 14, 'vuist'), ar: arm(80, 8, 'los', 34), kantel: -3, zijw: -2, kopK: -1 }, in: 'aanzet' },
+      { t: 1, h: volg(0), in: 'uitloop' }
+    ] });
+    P.beweging('op-weg', { kant: 'zij', n: WEG.n, duur: WEG.duur, lus: true, cel: { w: 0.56, h: 1.04, ax: 0.5 }, sleutels: [
+      { t: 0, h: ['lopen', 0] }, { t: 1 / 6, h: ['lopen', 4 / 3], in: 'lineair' }, { t: 2 / 6, h: ['lopen', 8 / 3], in: 'lineair' },
+      { t: 3 / 6, h: ['lopen', 4], in: 'lineair' }, { t: 4 / 6, h: ['lopen', 16 / 3], in: 'lineair' }, { t: 5 / 6, h: ['lopen', 20 / 3], in: 'lineair' },
+      { t: 1, h: ['lopen', 8], in: 'lineair' }
+    ] });
+    bewegingKlaar = true;
+  }
+  // wat jij nu doet: {naam, x, opties}
+  let wegPas = 0.45;
+  function jijNu(tk, st, t) {
+    const l = st.laatste;
+    if (st.fase === 'klaar') {
+      // eerst nog even staan, dan omdraaien en weglopen naar links (de man kijkt opzij naar links)
+      const na = l ? t - l.t - 500 : 1e9;
+      if (na < 0) return { naam: 'op-volg:2', x: JIJ.x };
+      const x = JIJ.x - na * wegPas * JIJ.h / WEG.duur;
+      return { naam: 'op-weg:' + Math.floor(((na / WEG.duur) % 1) * WEG.n) % WEG.n, x };
+    }
+    if (l && l.soort !== 'wacht' && t - l.t < SLA) return { naam: 'op-sla:' + Math.min(3, Math.floor((t - l.t) / SLA * 3.999)), x: JIJ.x };
+    // volgen: waar staat de schijf op de rail (links of rechts van het kruis)
+    let k = 0;
+    if (st.fase === 'ronde' && tk.spel) { const p = tk.spel.gat(t); if (p != null) k = Math.max(-1, Math.min(1, st.kant * p * BAAN / 120)); }
+    return { naam: 'op-volg:' + Math.round((k + 1) * 2), x: JIJ.x };
+  }
+  // jij opnieuw in je eigen strook (het dak onder de rails)
+  const JS = { x: 0, y: 410, b: 148, h: 206 };
+  function jijStrook(g, tk, st, t) {
+    const ls = tk.laag('stad').width / B, j = jijNu(tk, st, t);
+    g.save(); g.beginPath(); g.rect(JS.x, JS.y, JS.b, JS.h); g.clip();
+    plak(g, tk.laag('stad'), ls, JS.x, JS.y, JS.b, JS.h, JS.x, JS.y);
+    if (tk.persoon && j.x > -60) tk.persoon.teken(g, j.naam, j.x, JIJ.y, JIJ.h);
+    plak(g, tk.laag('kop'), ls, 0, 606, JS.b, 34, 0, 606);
+    g.restore();
+    vorigJij = j.naam + '|' + Math.round(j.x);
+  }
 
   function rr(g, x, y, b, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
@@ -163,7 +221,7 @@
     heel(g, tk.laag('stad'));
     strook(g, tk, 0, st, t, false);
     strook(g, tk, 1, st, t, false);
-    if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'achter:0', JIJ.x, JIJ.y, JIJ.h);
+    { const j = jijNu(tk, st, t); vorigJij = j.naam + '|' + Math.round(j.x); if (tk.persoon) tk.persoon.teken(g, j.naam, j.x, JIJ.y, JIJ.h); }
     plak(g, tk.laag('kop'), ls, 0, 0, B, KOP, 0, 0);
     plak(g, tk.laag('kop'), ls, 0, 606, B, 34, 0, 606);
     pips(g, st);
@@ -177,7 +235,8 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
-      vorigeSleutel = ''; vorigeStrook = '';
+      vorigeSleutel = ''; vorigeStrook = ''; vorigJij = '';
+      { const d = w.OW.Persoon.bewegingDuur('lopen', tk.persoon); wegPas = d && d.pas ? d.pas : 0.45; }
       tk.laag('stad', tekenStad);
       tk.laag('kop', tekenKop);
     },
@@ -198,6 +257,8 @@
         if (ss !== vorigeStrook) { vorigeStrook = ss; strook(g, tk, st.rail, st, t, true); }
       }
       if (anim && l.rail != null) strook(g, tk, l.rail, st, t, true);
+      // jij: volgen, toeslaan of weglopen; alleen opnieuw als je beeld verandert
+      { const j = jijNu(tk, st, t); if (j.naam + '|' + Math.round(j.x) !== vorigJij) jijStrook(g, tk, st, t); }
     },
     hud(spel) {
       const st = spel.staat();
@@ -216,6 +277,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['achter', 'staan'], hoogte: JIJ.h }
+    persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte: JIJ.h }
   });
 })(globalThis);

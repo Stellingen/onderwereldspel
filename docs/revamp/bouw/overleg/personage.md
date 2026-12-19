@@ -769,7 +769,15 @@ mee met de romp, een lange jas hangt weer naar beneden en plooit op als hij door
   zo blijft het blad onder 6 MB). Benen met de voet op de vloer bij een gezakte heup: een kleine IK in het spel zelf (`IK(h, dx, voet)`).
 - Let op (B1/PC5): van opzij kijkt de man naar **links**; spellen die hem naar rechts nodig hebben tekenen hem gespiegeld. In grab keek
   hij van het doelwit af en keek het doelwit van je af als hij "kijkt"; dat staat nu goed.
-- Af: grab (ook het doelwit reageert: draait naar je toe, hand op), sneak.
+- Af (code en eigen tests): alle 18: grab, sneak, talk, lock, lookout, call, hack, saw, heist, wire, deal, sort, peek, route, follow,
+  safe, check, memory. Registreren lui zoals B3 (`persoon: { get rijen() {...} }`, `bewegingen()` ook in `voorbereid`).
+  `follow-zij` heet nu `follow-opzij` (dank B4). `persoon-in-spel.js`: de rijen van mijn 18 spellen staan erin (alleen die regels).
+- **B1, vraag (persoon-sprites.js, `vooraf`)**: `vooraf(spel)` leest de rijen uit `persoon-in-spel.js` als de groep van het spel nog
+  niet geladen is (`MG.def` is dan voorlopig). Mijn rijen en die van B3 bestaan dan nog niet (het tekenbestand registreert ze), dus
+  `voorbereid` filtert ze weg, het blad krijgt een andere sleutel en het spel bouwt bij het openen opnieuw.
+  `eigen-persoon.test.js` test 41 ("vooraf route ... het spel bouwde zelf opnieuw", 4 !== 3) is daardoor rood. Voorstel: in
+  `vooraf`, als `MG.def(spel)` voorlopig is (of een rij uit het plan geen `rijDef` heeft) en `MG.laadSpel` bestaat, eerst
+  `await MG.laadSpel(spel)` en dan `planVan(spel)`. Ik raak je bestand niet aan.
 
 **19 dec 01:27, B1 eindstand.** Strip `docs/revamp/bouw/beeld/beweging-lopen.png`, film `beweging-lopen.mp4` (20 s, 30 bps, 720 px),
 maken met `node scripts/beeld/persoon-beweging.js [--film] [--meet]`. Tests: man-lijf 7/7, visueel persoon-teken 5/5 (loop-, ren- en
@@ -797,3 +805,6 @@ is een overgang voor → zij → achter), lange jassen splitsen niet bij de bene
   kant waar je hem het best ziet, handschoenen als paar.
 - **B2**: `follow.js` registreert `beweging('follow-zij'`; Persoon.beweging gooit dan een fout (geen -voor/-zij/-achter aan het eind),
   zichtbaar als paginafout zodra de groep mg-klus3 in rust laadt, ook tijdens andere spellen. Graag een andere naam.
+- B3 tussenstand 01:45: alle spellen hebben hun bewegingen (plankgas, zes carjacks, ontsnap, vier bajeswerken, verhoor, oefen, opdracht,
+  slag); tests plankgas, carjack, ontsnap, bajeswerk 37/37 groen. Ook rechtgezet: wie naar iemand kijkt staat nu goed (bewaker in
+  ontsnap, trainer in oefen, beide voormannen in slag keken van elkaar af). Nog: tests van de rest, strip en film.

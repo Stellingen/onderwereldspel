@@ -34,6 +34,39 @@
   const KUSSEN = { x: 212, hoog: VLOER - 142, laag: VLOER - 106, r: 19 };
   const VAK = { x: 56, y: 250, b: 300, h: VLOER + 6 - 250 };          // hier beweegt de ring
   const SLA_MS = 200;
+
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // Jij staat links en slaat naar rechts (de man kijkt opzij naar links: gespiegeld); de trainer rechts kijkt dus zonder
+  // spiegel naar jou. oe-dek: in de dekking, licht verend op de maat (lus). oe-hoog en oe-laag: een stoot op het kussen,
+  // hoog of laag zoals de trainer hem ophoudt: even terug (aanloop), de stoot vanuit de heup met de achterste voet die
+  // afzet, en terug in de dekking. De stoot begint in het beeld van je druk (l.t) en zit dus nooit voor het oordeel.
+  const RIJEN = ['staan', 'oe-dek', 'oe-hoog', 'oe-laag'];
+  const OE = { 'oe-dek': [4, 760, true], 'oe-hoog': [5, 300], 'oe-laag': [5, 300] };
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const DEK = { l: been(18, 26, 0), r: been(-18, 24, -14), al: arm(64, 128, 'vuist'), ar: arm(44, 136, 'vuist'), buig: 10, kop: 8, draai: 4 };
+    const VEER = Object.assign({}, DEK, { l: been(20, 34, 0), r: been(-18, 32, -16), buig: 12 });
+    const reg = (naam, sleutels, cel) => P.beweging(naam, { kant: 'zij', n: OE[naam][0], duur: OE[naam][1], lus: !!OE[naam][2], sleutels, cel: cel || { w: 0.84, h: 1.04, ax: 0.58 } });
+    reg('oe-dek', [{ t: 0, h: DEK }, { t: 0.5, h: VEER, in: 'zacht' }, { t: 1, h: DEK, in: 'zacht' }]);
+    const stoot = (hoog) => [
+      { t: 0, h: DEK },
+      { t: 0.18, h: Object.assign({}, DEK, { draai: -6, al: arm(52, 138, 'vuist'), buig: 8 }), in: 'uitloop' },
+      { t: 0.45, h: { l: been(30, 30, 0), r: been(-30, 10, -30), al: arm(hoog ? 92 : 64, 4, 'vuist'), ar: arm(40, 140, 'vuist'), buig: hoog ? 14 : 26, kop: hoog ? 6 : 14, draai: 12, bdraai: 6 }, in: 'aanzet' },
+      { t: 1, h: DEK, in: 'uitloop' }
+    ];
+    reg('oe-hoog', stoot(true), { w: 0.96, h: 1.04, ax: 0.6 });
+    reg('oe-laag', stoot(false), { w: 0.96, h: 1.04, ax: 0.6 });
+    bewegingKlaar = true;
+  }
+  const oe = (rij, ms) => {
+    const [n, duur, lus] = OE[rij];
+    const p = lus ? ((ms / duur) % 1 + 1) % 1 : Math.max(0, Math.min(1, ms / duur));
+    return rij + ':' + Math.min(n - 1, Math.floor(p * (lus ? n : n - 0.001)));
+  };
+  const SPIEGEL = { spiegel: true };
   const ZAAD_TRAINER = 2603;
   const SLAG = '#0A0F13';
   const HOUT = { l: '#8A6440', b: '#6E4E32', s: '#553C26', d: '#3A2918' };
@@ -171,14 +204,17 @@
     const y = hoog ? KUSSEN.hoog : KUSSEN.laag;
     const na = uit ? t - uit.t : 1e6;
     const slaat = uit && uit.soort !== 'tijd' && na < SLA_MS;
-    // trainer (gespiegeld: kijkt naar jou), jij, dan het kussen in zijn hand
+    // trainer (de man kijkt opzij naar links: zonder spiegel kijkt hij naar jou), jij, dan het kussen in zijn hand
     if (trainer) {
       const b = trainer.beelden['zij:0'], s = HIJ.h / trainer.H;
-      g.save(); g.translate(HIJ.x * 2, 0); g.scale(-1, 1);
       g.drawImage(trainer.doek, b.x, b.y, b.w, b.h, HIJ.x - b.ax * s, VLOER - b.ay * s, b.w * s, b.h * s);
-      g.restore();
     }
-    if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', JIJ.x + (slaat ? Math.round(Math.sin(na / SLA_MS * Math.PI) * 12) : 0), VLOER, JIJ.h);
+    // jij: in de dekking op de maat van de ring, of de stoot (hoog of laag) vanaf je druk
+    if (tk.persoon) {
+      const stoot = uit && uit.soort !== 'tijd' && na < OE['oe-hoog'][1];
+      const naam = st.fase === 'klaar' ? 'staan:0' : stoot ? oe(hoog ? 'oe-hoog' : 'oe-laag', na) : oe('oe-dek', t);
+      tk.persoon.teken(g, naam, JIJ.x + (slaat ? Math.round(Math.sin(na / SLA_MS * Math.PI) * 8) : 0), VLOER, JIJ.h, SPIEGEL);
+    }
     const veer = uit && goed(uit.soort) && na < 260 ? Math.round(Math.sin(na / 260 * Math.PI) * 9) : 0;
     // arm van de trainer naar het kussen (eenvoudige mouw)
     g.strokeStyle = '#2A2E34'; g.lineWidth = 9; g.lineCap = 'round';
@@ -231,7 +267,8 @@
       if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; scene(g, tk, st, t); return; }
       const anim = l && l.soort !== 'wacht' && t - l.t < 440;
       const p = st.fase === 'ronde' ? spel.ring(t) : null;
-      const rs = `${p == null ? '' : Math.round(p * 400)}|${anim ? Math.round(t / 16) : ''}`;
+      const dek = st.fase !== 'klaar' ? Math.floor(t / (OE['oe-dek'][1] / OE['oe-dek'][0])) : 0;   // de dekking veert: een nieuw beeld
+      const rs = `${p == null ? '' : Math.round(p * 400)}|${anim ? Math.round(t / 16) : ''}|${dek}`;
       if (rs !== vorigeRing) { vorigeRing = rs; vak(g, tk, st, t, true); }
     },
     hud(spel) {
@@ -251,6 +288,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h }
+    persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte: JIJ.h }
   });
 })(globalThis);

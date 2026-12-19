@@ -98,3 +98,27 @@ test('een andere straatnaam: bezet met voorstellen; een vrije naam bewaren werkt
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });
+
+// B4 (19 december): dezelfde levende man als in de kast; omdraaien, en bij haar en baard de camera op het hoofd
+test('de man draait om (knop) en zoomt in op het hoofd bij haar en baard; de huid zet hem terug', async () => {
+  const { staat } = await account();
+  const { context, page, fouten } = await open(staat, { breed: 390 });
+  try {
+    await page.waitForSelector('[data-mk2-man][data-sleutel]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-kant'), 'voor');
+    await page.click('[data-mk2-draai="1"]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-kant'), 'zij');
+    await page.click('[data-mk2-draai="-1"]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-kant'), 'voor');
+    await page.click('[data-mk2-groep="baard"][data-w="snor"]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-zoom'), 'hoofd', 'baard: de camera op het hoofd');
+    assert.equal(await page.isVisible('[data-mk2-zoom]'), true);
+    await page.click('[data-mk2-zoom]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-zoom'), '', 'Hele man');
+    await page.click('[data-mk2-groep="snit"][data-w="kaal"]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-zoom'), 'hoofd');
+    await page.click('[data-mk2-groep="huid"][data-w="h09"]');
+    assert.equal(await page.getAttribute('[data-mk2-man]', 'data-zoom'), '', 'huid: de hele man');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});

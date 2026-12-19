@@ -253,6 +253,7 @@
     const echt = () => {
       const P = OW.Persoon, spec = specNu();
       if (!P || !spec || typeof P.beeld !== 'function') return false;
+      if (o.beeld === 'portret' && OW.manPortret) OW.manPortret();   // de uitsnede hoofd en schouders (ui/man-kiezer.js)
       return P.beeld(spec, Object.assign({ beeld: o.beeld || 'hoofd', maat: o.maat || 48, dpr }, aan ? { aan } : {})).then(bm => {
         if (!doek.isConnected || doek.__persoon !== sleutel) return false;
         doek.__echt = true;
@@ -743,6 +744,9 @@
     // Naar de stad: zolang de Pixelstad dicht is (LID.STAD_OPENT) staat er de datum bij, daarna VIP voor wie geen lid is
     const stadOpent = () => { const L = OW.regels && OW.regels.lid; return (L && L.STAD_OPENT) || 0; };
     kijk('lid', () => [w.T ? w.T.tier : 0, nu() >= stadOpent()].join('|'), () => {
+      // het portret krijgt de rand van je lidmaatschap (B4): VIP zilver, High roller goud
+      const pr = veld.pop && veld.pop.closest('.hud__portret');
+      if (pr) { const L = OW.regels && OW.regels.lid, tr = L && L.tier ? L.tier(w.T && w.T.tier) : 0; pr.setAttribute('data-lid', String({ vip: 1, hr: 2 }[tr] || 0)); }
       const el = veld['stad-chip'];
       if (!el) return;
       const t = stadOpent(), open = nu() >= t;
@@ -828,7 +832,7 @@
       blok.hidden = !lijst.length;
       OW.morph(veld.klaar, h`${lijst.map(k => h`<a href="${k.naar || '/game'}" data-nav data-k="${k.id}">${ico(k.ico || 'vink', 'ico kleur-' + (k.kleur === 'geld' ? 'geld' : 'messing'))}<span>${k.tekst}</span>${k.bedrag != null ? OW.ruw(OW.geld.html(k.bedrag, { soort: 'bezit', ruimte: 'krap' })) : ''}</a>`)}`.html);
     });
-    kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; const k = kledingNu(); return (c ? JSON.stringify(c) : '') + '|' + (k ? JSON.stringify(k) : '') + '|' + (OW.leeftijd ? OW.leeftijd.trapNu() : ''); }, () => tekenPersoon(veld.pop, { beeld: 'hoofd', maat: 48 }));
+    kijk('portret', () => { const c = w.S && w.S.profiel && w.S.profiel.char; const k = kledingNu(); return (c ? JSON.stringify(c) : '') + '|' + (k ? JSON.stringify(k) : '') + '|' + (OW.leeftijd ? OW.leeftijd.trapNu() : ''); }, () => tekenPersoon(veld.pop, { beeld: OW.manPortret ? 'portret' : 'hoofd', maat: 48 }));
     kijk('dagdeel', () => (OW.tijd && OW.dagdeel ? OW.dagdeel() : ''), () => OW.klok.dagdeel && OW.klok.dagdeel.bijwerken());
     return true;
   }
@@ -862,7 +866,7 @@
     const tekst = [nieuw ? `Nieuw voor jou: ${nieuw}.` : '', ouder].filter(Boolean).join(' ');
     OW.meld({ soort: 'winst', titel: `Nieuwe rang: ${r.naam}`, tekst: nieuw ? `Nieuw voor jou: ${nieuw}` : ouder, ico: 'ster' });
     if ((w.MG && w.MG.bezig) || OW.venster.open) return;
-    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst, knop: 'Verder' });
+    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst, knop: 'Verder', ouder: ouder ? { van: vorige, naar: r.rang } : null });
   }
 
   const schilApi = OW.schil = { PLEKKEN, plekVan, tekenPersoon, stats, kijkers, energieNu, bouw };

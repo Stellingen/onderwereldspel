@@ -249,10 +249,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: voor de kast, de kniptang in beide handen. Knippen: even aanzetten en de
   // handen knijpen dicht. Raak: een korte knik. Mis: een schok door je lijf (armen weg, hoofd achterover), daarna zak je in.
   // Klaar: rechtop, de tang omlaag. Jij kijkt naar rechts, naar de kast (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { knip: 220, raak: 300, mis: 520 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const TANG = { l: V(10, 10, 0), r: V(-10, 8, -4), al: A(58, 58, 'houd'), ar: A(50, 66, 'vuist'), buig: 10, kop: -4, heup: 6, draai: 3 };
     const DICHT = m(TANG, { al: A(66, 40, 'vuist'), ar: A(58, 48, 'vuist'), buig: 13 });
@@ -268,8 +272,9 @@
       { t: 1, h: m(TANG, { al: A(8, 30, 'vuist'), ar: A(4, 26, 'vuist'), buig: 14, kop: -18, heup: 16 }), in: 'aanUit' }] });
     Pb.beweging('wire-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
       { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-4, 20, 'houd'), ar: A(-8, 16, 'vuist'), buig: -2, kop: 5 } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['wire-rust', 'wire-knip', 'wire-raak', 'wire-mis', 'wire-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['wire-rust', 'wire-knip', 'wire-raak', 'wire-mis', 'wire-klaar'], RIJ_OUD = ['zij', 'staan'];
   const JIJVAK = { x: Math.max(0, JIJ.x - 70), y: VLOER - JIJ.h - 14, b: 150, h: JIJ.h + 22 };
   function naamJij(tk, st, terug, t) {
     if (st.fase === 'klaar') return st.treffers * 2 >= st.rondes ? 'wire-klaar:0' : Pb.beeldOp('wire-mis', 1e6, tk.persoon);
@@ -282,6 +287,7 @@
   let vorigeSleutel = '', vorigeTijd = -2;
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = ''; vorigeTijd = -2;
       tk.laag('decor', tekenDecor);
@@ -331,7 +337,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: JIJ.h }
   });
   teken.jij = [Math.max(0, JIJ.x - 40), VLOER - JIJ.h, 80, JIJ.h];
 })(globalThis);

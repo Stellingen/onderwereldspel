@@ -220,6 +220,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = MG.kleuren();
       vorige = '';
       tkLaag.kade = tk.laag('kade', tekenKade);
@@ -264,10 +265,14 @@
   // ---- jij in beweging (B2, 19 december), van achteren. Rust: armen over elkaar, je kijkt mee. Kiezen: de arm gaat naar de
   // container (links, midden of rechts; rechts is links gespiegeld). Raak: een korte vuist. Mis: schouders op, handen open,
   // hoofd omlaag. Klaar: armen weer over elkaar, rechtop.
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { wijs: 240, raak: 320, mis: 440 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, m = (a, b) => Object.assign({}, a, b), veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4);
     const STA = { l: V(0, 4, 0), r: V(0, 4, 0) };
     const cel = { w: 0.7, h: 1.06, ax: 0.5 };
@@ -281,8 +286,9 @@
     Pb.beweging('follow-mis', { kant: 'achter', n: 3, duur: DUUR.mis, cel, sleutels: [
       { t: 0, h: m(STA, { al: A(40, 6, 'los', 60) }) }, { t: 0.4, h: m(STA, { al: A(10, -50, 'los', 44), ar: A(10, -50, 'los', 44), adem: 1, kop: -6 }), in: 'uitloop' },
       { t: 1, h: m(STA, { al: A(4, -30, 'los', 24), ar: A(4, -30, 'los', 24), kop: -14 }), in: 'aanUit' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['follow-rust', 'follow-opzij', 'follow-mid', 'follow-raak', 'follow-mis'] : ['achter', 'staan'];
+  const RIJ_NIEUW = ['follow-rust', 'follow-opzij', 'follow-mid', 'follow-raak', 'follow-mis'], RIJ_OUD = ['achter', 'staan'];
   function naamJij(tk, st, l, t) {
     if (!BEW) return { naam: 'achter:0' };
     if (!l || l.soort === 'wacht' || (st.fase !== 'klaar' && t - l.t > 1200)) return { naam: 'follow-rust:0' };
@@ -306,6 +312,6 @@
     doek: { breed: B, hoog: H },
     logica: F,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

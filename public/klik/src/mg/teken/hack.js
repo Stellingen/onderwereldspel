@@ -323,6 +323,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = ''; vorigSpoor = -2; vorigeLampjes = -1; vorigeId = null;
       tk.laag('decor', tekenDecor);
@@ -364,10 +365,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: over de laptop gebogen, handen op de toetsen. Een toets: de vingers tikken
   // (de hand gaat even op en slaat aan). Raak: alleen die tik, zuinig. Mis: hij schiet terug van het toetsenbord, kin omlaag.
   // Klaar: rechtop (gelukt) of de handen van het toetsenbord (mislukt). Jij kijkt naar rechts, naar de laptop (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { tik: 170, mis: 440, klaar: 560 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const TYP = { l: V(6, 8, 0), r: V(-8, 6, -2), al: A(44, 58, 'los'), ar: A(38, 62, 'los'), buig: 20, kop: -10, draai: 3 };
     const cel = { w: 0.56, h: 1.03, ax: 0.5 };
@@ -380,8 +385,9 @@
       { t: 1, h: m(TYP, { al: A(30, 64, 'vuist'), ar: A(24, 66, 'vuist'), buig: 14, kop: -18 }), in: 'aanUit' }] });
     Pb.beweging('hack-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: TYP }, { t: 1, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(10, 40, 'vuist'), ar: A(-4, 16, 'vuist'), buig: -2, kop: 6 }, in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['hack-rust', 'hack-tik', 'hack-mis', 'hack-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['hack-rust', 'hack-tik', 'hack-mis', 'hack-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
     const klaar = st.fase === 'klaar';
     if (!BEW) return klaar || (l && (l.soort === 'fout' || l.soort === 'tijd') && st.fase === 'pauze') ? 'staan:0' : 'zij:0';
@@ -406,7 +412,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: JIJ.h }
   });
   // testhaak: waar je personage staat (spel-eenheden) en waar de code staat
   teken.jij = [JIJ.x - 40, VLOER - JIJ.h, 80, JIJ.h];

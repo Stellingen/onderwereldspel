@@ -57,18 +57,19 @@
 .uit-podium__midden{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);min-inline-size:0}
 .uit-pop{/* beeld */display:block;block-size:var(--uit-pop);inline-size:var(--toneel-b,auto);max-inline-size:100%;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .35));
   touch-action:pan-y;cursor:grab}
-/* onder de man: draaien (pijltjes; vegen over de man kan ook) en inzoomen op de plek van het stuk dat je bekijkt */
-.uit-toneel{/* beeld */position:absolute;inset-inline:0;inset-block-start:calc(var(--uit-pop) * .52);display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding-inline:2px}
-.uit-toneel__knop{/* beeld */pointer-events:auto;display:grid;place-items:center;inline-size:var(--raak);block-size:var(--raak);border-radius:50%;
-  background:rgb(10 17 21 / .55);border:1px solid #33454f;color:#D9E0E2;touch-action:manipulation;transition:transform var(--d-druk) var(--e-std)}
+/* naast de man: draaien (pijltjes; vegen over de man kan ook) en inzoomen op de plek van het stuk dat je bekijkt */
+.uit-toneel__knop{/* beeld */position:absolute;inset-block-start:calc(var(--uit-pop) * .5);display:grid;place-items:center;inline-size:var(--raak);block-size:var(--raak);
+  border-radius:50%;background:rgb(10 17 21 / .55);border:1px solid #33454f;color:#D9E0E2;touch-action:manipulation;transition:transform var(--d-druk) var(--e-std)}
+.uit-toneel__knop--l{inset-inline-start:2px}
+.uit-toneel__knop--r{inset-inline-end:2px}
+.uit-toneel__knop::before{/* beeld */content:"";inline-size:9px;block-size:9px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateX(2px) rotate(45deg)}
+.uit-toneel__knop--r::before{transform:translateX(-2px) rotate(-135deg)}
 .uit-toneel__knop:hover{/* beeld */border-color:#6C8591}
 .uit-toneel__knop:active{transform:scale(.92)}
 @media (prefers-reduced-motion: reduce){ .uit-toneel__knop{transition:none} }
-.uit-toneel__kant{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.uit-toneel__zoom{/* beeld */position:absolute;inset-block-start:2px;inset-inline-end:2px;display:inline-flex;align-items:center;gap:5px;min-block-size:36px;padding:0 10px;
+.uit-toneel__zoom{/* beeld */position:absolute;inset-block-start:2px;inset-inline-end:2px;display:inline-flex;align-items:center;min-block-size:36px;padding:0 12px;
   border-radius:var(--r-rond);background:rgb(10 17 21 / .6);border:1px solid #33454f;color:#EEF0EA;font-size:var(--t-xs);touch-action:manipulation}
 .uit-toneel__zoom::after{content:"";position:absolute;inset:-4px}
-.uit-toneel__zoom[hidden]{display:none}
 .uit-toneel__zoom[aria-pressed="true"]{/* beeld */border-color:#E9B949;color:#F6D27A}
 /* voor- en nadelen als chips bovenin het passpaneel (op de telefoon in één oogopslag, boven de knop) */
 .uit-pas__chips{display:flex;flex-wrap:wrap;gap:4px;margin:0}
@@ -295,7 +296,7 @@
   .uit:has(.uit-pas) .uit-slots{display:none}
   .uit-pas .uit-pas__kop .uit-staal{inline-size:44px;block-size:44px}
   .uit:has(.uit-pas) .uit-podium{grid-template-columns:minmax(0,1fr)}
-  .uit-pas{max-block-size:min(30vh,200px)}
+  .uit-pas{max-block-size:min(30vh,190px)}
   .uit-pas .uit-zinnen__lijst li{font-size:var(--t-s)}
   /* de plekken als één rij die opzij schuift, tot aan de rand van het scherm */
   .uit-plekken{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1 * var(--s-4));padding:2px var(--s-4) 4px}

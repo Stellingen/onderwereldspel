@@ -229,10 +229,14 @@
   // ---- jij in beweging (B2, 19 december). Je zaagt: de armen gaan heen en weer uit de schouder met het lijf erin, precies met
   // het blad mee (het beeld volgt de plek van het blad). Raak: een korte knik met de armen voor. Mis: het blad schiet uit, je
   // schrikt terug. Klaar: rechtop met de zaag omlaag. Jij kijkt naar rechts, naar de tralies (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const SLAG_N = 7, DUUR = { raak: 220, mis: 420, klaar: 560 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const TERUG = { l: V(16, 18, 0), r: V(-14, 12, -4), al: A(14, 76, 'vuist'), ar: A(8, 84, 'houd'), buig: 4, kop: -8, draai: -7, heup: 8, bdraai: -2 };
     const VOOR = { l: V(18, 24, 0), r: V(-16, 10, -6), al: A(52, 14, 'vuist'), ar: A(44, 26, 'houd'), buig: 16, kop: -12, draai: 8, heup: 12, bdraai: 3 };
@@ -245,8 +249,9 @@
       { t: 1, h: m(TERUG, { kop: -10 }), in: 'aanUit' }] });
     Pb.beweging('saw-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: TERUG }, { t: 1, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-4, 16, 'vuist'), ar: A(-8, 20, 'houd'), buig: -2, kop: 4 }, in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['saw-slag', 'saw-raak', 'saw-mis', 'saw-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['saw-slag', 'saw-raak', 'saw-mis', 'saw-klaar'], RIJ_OUD = ['zij', 'staan'];
   const JIJVAK = { x: JIJ.x - 70, y: VLOER - JIJ.h - 12, b: 150, h: JIJ.h + 22 };
   function naamJij(tk, st, l, t, p) {
     if (!BEW) return st.fase === 'klaar' ? 'staan:0' : 'zij:0';
@@ -291,6 +296,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = '';
       tk.laag('decor', tekenDecor);
@@ -340,7 +346,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: JIJ.h }
   });
   teken.jij = [JIJ.x - 44, VLOER - JIJ.h, 88, JIJ.h];
 })(globalThis);

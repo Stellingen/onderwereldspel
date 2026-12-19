@@ -18,6 +18,9 @@
 .hud__ring-bak{stroke:var(--vlak-3)}
 .hud__ring-v{stroke:var(--messing-lijn);stroke-linecap:round}
 .hud__portret:focus-visible{border-radius:50%}
+/* de rand van je lidmaatschap om het portret (B4): VIP zilver, High roller goud; de voortgangsring blijft erover */
+.hud__portret[data-lid="1"] .hud__pop{box-shadow:0 0 0 1.5px #C9CED3,0 0 6px rgb(201 206 211 / .35)}
+.hud__portret[data-lid="2"] .hud__pop{box-shadow:0 0 0 1.5px #E9B949,0 0 8px rgb(233 185 73 / .45)}
 
 .hud__rang{flex-direction:column;line-height:1.15;margin-inline-end:var(--s-3);min-inline-size:0}
 .hud__rang b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);white-space:nowrap}

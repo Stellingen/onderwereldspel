@@ -164,7 +164,9 @@
           ${m.beloning ? h`<p class="moment__beloning">${m.beloning}</p>` : ''}
         </div>`.html);
         const doek = doos.querySelector('canvas');
-        if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(doek, { beeld: 'heel', maat: 260 });
+        // een trap ouder (B4): het oude gezicht gaat rustig over in het nieuwe (ui/man-kiezer.js, OW.manLeeftijd)
+        if (m.ouder && OW.manLeeftijd && OW.manLeeftijd(doek, Object.assign({ maat: 260 }, m.ouder))) { /* het toneel tekent */ }
+        else if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(doek, { beeld: 'heel', maat: 260 });
         else doek.hidden = true;
       },
       knoppen: [{ tekst: m.knop || 'Verder', soort: 'hoofd', doe: m.doe }],

@@ -188,10 +188,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: tegenover de koper, gewicht op beide benen, één hand los. Toeslaan: even
   // terug, dan schiet je hand naar voren (een handslag). Raak: de hand gaat dicht en trekt terug, een korte knik; de koper geeft
   // je de hand. Mis: handen open, kin omlaag; de koper draait zich om. Klaar: rechtop. Jij kijkt naar rechts (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { sla: 240, raak: 360, mis: 440 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const STA = { l: V(6, 6, 0), r: V(-8, 6, -2), al: A(10, 40, 'los'), ar: A(-6, 18, 'vuist'), buig: 3, kop: 0, draai: 2 };
     const HAND = { l: V(20, 16, 2), r: V(-16, 10, -6), al: A(72, 14, 'grijp'), ar: A(-14, 24, 'vuist'), buig: 12, kop: 2, heup: 8, draai: 8 };
@@ -209,8 +213,9 @@
       { t: 0, h: m(STA, { al: A(16, 70, 'vuist'), kop: 5, buig: -2 }) }] });
     Pb.beweging('deal-hij-hand', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
       { t: 0, h: m(STA, { al: A(64, 20, 'vuist'), buig: 8 }) }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['deal-rust', 'deal-sla', 'deal-raak', 'deal-mis', 'deal-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['deal-rust', 'deal-sla', 'deal-raak', 'deal-mis', 'deal-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, uit, leeftijd) {
     if (!BEW) return uit && !goed(uit.soort) ? 'staan:0' : 'zij:0';
     if (st.fase === 'klaar') return uit && !goed(uit.soort) ? Pb.beeldOp('deal-mis', 1e6, tk.persoon) : 'deal-klaar:0';
@@ -222,6 +227,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = ''; vorigeStrook = '';
       tk.laag('toneel', tekenToneel);
@@ -301,6 +307,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

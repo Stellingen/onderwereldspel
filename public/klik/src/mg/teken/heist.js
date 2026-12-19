@@ -306,11 +306,15 @@
   // grijpen (de arm schiet naar de kluis), handen omhoog, bukken (laag, armen over het hoofd), deur dicht (met beide handen
   // tegen de deur). Goed: hij blijft in die stand. Fout: hij schrikt terug. Klaar: rechtop. Jij kijkt naar rechts (gespiegeld).
   // De bewaker reageert ook: handen omhoog als jij goed reageert op hem, portofoon aan de mond na een fout.
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const ACTIE_RIJ = { kluis: 'heist-grijp', bewaker: 'heist-handen', camera: 'heist-buk', deur: 'heist-deur' };
   const DUUR = { actie: 260, mis: 380 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, m = (a, b) => Object.assign({}, a, b);
     const IK = (h, dx, voet) => { const Y = 336 - h, d = Math.min(335.5, Math.hypot(dx, Y)), R = 180 / Math.PI;
       const a = Math.acos((180.1 * 180.1 + d * d - 156.2 * 156.2) / (2 * 180.1 * d)), dij = Math.atan2(dx, Y) + a;
@@ -334,8 +338,9 @@
       { t: 0, h: { al: A(0, -70, 'los', 100), ar: A(0, -70, 'los', 100), kop: 4 } }] });
     Pb.beweging('heist-hij-roep', { kant: 'voor', n: 1, duur: 1, cel: { w: 0.72, h: 1.04, ax: 0.5 }, sleutels: [
       { t: 0, h: { ar: A(30, 150, 'vuist', 20), kop: -4, l: V(4, 4, 0), r: V(-2, 4, 0) } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['heist-rust', 'heist-grijp', 'heist-handen', 'heist-buk', 'heist-deur', 'heist-mis', 'heist-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['heist-rust', 'heist-grijp', 'heist-handen', 'heist-buk', 'heist-deur', 'heist-mis', 'heist-klaar'], RIJ_OUD = ['zij', 'staan'];
   const JIJVAK = { x: JIJ.x - 72, y: VLOER - JIJ.h - 40, b: 160, h: JIJ.h + 48 };
   function naamJij(tk, st, terug, t) {
     if (!BEW) return 'zij:0';
@@ -422,6 +427,7 @@
   let vorigeSleutel = '', vorigeTijd = -2, vorigeId = null;
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = ''; vorigeTijd = -2; vorigeId = null;
       tk.laag('decor', tekenDecor);
@@ -481,7 +487,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: JIJ.h }
   });
   teken.jij = [JIJ.x - 44, VLOER - JIJ.h, 88, JIJ.h];
   teken.hij = [HIJ.x - 40, HIJ.vloer - HIJ.h, 80, HIJ.h];

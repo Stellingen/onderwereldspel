@@ -186,6 +186,60 @@ test('passen: een tik tekent de pop binnen 50 ms opnieuw, zonder server, en zegt
   } finally { await context.close(); }
 });
 
+// B4 (19 december): de man leeft, draait om en zoomt in; kleding heeft een eigen los beeld in de winkel
+test('het toneel: omdraaien (knop en vegen), inzoomen op een ring, leven en stil bij minder beweging; los beeld per stuk', async () => {
+  const s = await speler();
+  const { context, page, fouten } = await open(s.staat, { breed: 390 });
+  try {
+    const pixels = () => page.evaluate(() => document.querySelector('.uit-pop').toDataURL());
+    await page.waitForTimeout(2500);                 // het leven: drie beelden in rust
+    const st0 = await page.evaluate(() => OW.uitrusting.st.toneel.stats);
+    assert.ok(st0.beelden >= 3, `het leven heeft zijn beelden: ${JSON.stringify(st0)}`);
+    // leeft: binnen een paar seconden verandert het beeld vanzelf (ademen), zonder tik
+    const a = await pixels(); await page.waitForTimeout(2200); const b = await pixels();
+    assert.notEqual(a, b, 'hij ademt');
+    // omdraaien met de knop: meteen een ander beeld, en de kant staat op het doek
+    const t0 = await pixels();
+    await page.click('[data-actie="uit-draai"][data-arg="1"]');
+    assert.equal(await page.getAttribute('.uit-pop', 'data-kant'), 'zij');
+    await page.click('[data-actie="uit-draai"][data-arg="1"]');
+    assert.equal(await page.getAttribute('.uit-pop', 'data-kant'), 'achter');
+    await page.waitForTimeout(400);
+    assert.notEqual(await pixels(), t0, 'van achteren ziet hij er anders uit');
+    // vegen over de man draait hem terug
+    const r = await page.evaluate(() => { const x = document.querySelector('.uit-pop').getBoundingClientRect(); return { x: x.left + x.width / 2, y: x.top + x.height / 2 }; });
+    await page.mouse.move(r.x - 50, r.y); await page.mouse.down(); await page.mouse.move(r.x + 50, r.y, { steps: 4 }); await page.mouse.up();
+    assert.equal(await page.getAttribute('.uit-pop', 'data-kant'), 'zij');
+    // een ring passen: de camera gaat naar de hand; Hele man zet hem terug
+    await page.click('[data-actie="uit-tab"][data-arg="winkels"]');
+    await page.click('[data-actie="uit-filter"][data-arg="ring"]');
+    await page.waitForSelector('.uit-stuk[data-arg^="winkel|"]');
+    await page.evaluate(() => document.querySelector('.uit-stuk[data-arg^="winkel|"]').click());
+    assert.equal(await page.getAttribute('.uit-pop', 'data-zoom'), 'ring');
+    await page.click('[data-actie="uit-zoom"]');
+    assert.equal(await page.getAttribute('.uit-pop', 'data-zoom'), '');
+    // los beeld van kleding: niet leeg, met een doorzichtige rand (het stuk los op de ondergrond, geen uitsnede van een man)
+    for (const [id, v] of [['spijker', 'marine'], ['sneakers', 'zwart'], ['bomber', 'zwart'], ['lederhand', 'zwart']]) {
+      const m = await page.evaluate(([i, v2]) => {
+        const d = OW.uitrusting.losBeeld(i, v2, 64); if (!d) return null;
+        const px = d.getContext('2d').getImageData(0, 0, d.width, d.height).data;
+        let vol = 0, rand = 0; const n = d.width;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a2 = px[(y * n + x) * 4 + 3]; if (a2 > 128) vol++; if ((x < 2 || y < 2 || x > n - 3 || y > n - 3) && a2 > 200) rand++; }
+        return { vol: vol / (n * n), rand };
+      }, [id, v]);
+      assert.ok(m && m.vol > 0.04 && m.vol < 0.8, `${id}: los beeld ${JSON.stringify(m)}`);
+      assert.ok(m.rand < 20, `${id}: geen man of achtergrond tot aan de rand ${m.rand}`);
+    }
+    // minder beweging: het beeld staat stil
+    await page.evaluate(() => document.documentElement.setAttribute('data-beweging', 'weinig'));
+    await page.click('[data-actie="uit-terug"]');
+    await page.waitForTimeout(1500);
+    const c = await pixels(); await page.waitForTimeout(2500);
+    assert.equal(await pixels(), c, 'bij minder beweging staat hij stil');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
 test('kopen en aantrekken gaan naar de server; de outfit telt na een minuut mee', async () => {
   const s = await speler();
   const { context, page, fouten } = await open(s.staat, { breed: 390 });

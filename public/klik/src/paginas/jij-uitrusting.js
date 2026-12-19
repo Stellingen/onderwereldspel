@@ -39,7 +39,7 @@
   const RIJ_MAX = 3;                            // stukken per rij op 'Alles' in de winkel
   const ZELD_KLASSE = { G: 'gewoon', O: 'ongewoon', Z: 'zeldzaam', E: 'episch', L: 'legendarisch' };
   // hoogte van de man in css-px; de pagina zet --uit-pop zelf (css/40-schermen/uitrusting.css heeft dezelfde standaard)
-  const POP_H = { smal: 330, pas: 300, laag: 230, breed: 540 };
+  const POP_H = { smal: 330, pas: 270, laag: 230, breed: 540 };
   const breed = () => !!(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches);
   const dpr = () => Math.min(2, Math.max(1, Math.round(w.devicePixelRatio || 1)));
 
@@ -171,22 +171,14 @@
     const el = st.pop && st.pop.closest('.uit');
     if (el) el.style.setProperty('--uit-pop', st.popH + 'px');
   }
-  // de knoppen onder de man: welke kant hij laat zien en of je inzoomt
+  // de knop om in te zoomen (in het vak van de uitstraling) volgt het toneel
   function zetToneelKnoppen() {
     const T = st.toneel;
     if (!T || !st.pop) return;
     const vak = st.pop.closest('.uit-podium');
-    if (!vak) return;
-    const k = vak.querySelector('[data-toneel-kant]');
-    if (k) k.textContent = KANT_NAAM[T.kantNu()] || '';
-    const z = vak.querySelector('[data-actie="uit-zoom"]');
-    if (z) {
-      const kan = !!(st.pas && ZOOM_PLEK[st.pas.plek]);
-      z.hidden = !kan;
-      z.setAttribute('aria-pressed', T.zoomNu() ? 'true' : 'false');
-      const tx = z.querySelector('span');
-      if (tx) tx.textContent = T.zoomNu() ? 'Hele man' : 'Inzoomen';
-    }
+    const z = vak && vak.querySelector('[data-actie="uit-zoom"]');
+    if (z) { z.setAttribute('aria-pressed', T.zoomNu() ? 'true' : 'false'); z.textContent = T.zoomNu() ? 'Hele man' : 'Inzoomen'; }
+    st.pop.setAttribute('aria-label', TX().pop(w.S && w.S.profiel && w.S.profiel.naam) + ' (' + (KANT_NAAM[T.kantNu()] || '').toLowerCase() + ')');
   }
   // na een tik: meteen, in dezelfde taak (overgang 'stuk': het nieuwe stuk komt er met een korte overgang in)
   function tekenNaTik(t0, overgang) {
@@ -720,12 +712,8 @@
             <div class="uit-podium__zaal" aria-hidden="true"><i class="uit-podium__lamp"></i><i class="uit-podium__lamp uit-podium__lamp--2"></i><i class="uit-podium__rek"></i><i class="uit-podium__vloer"></i></div>
             <div class="uit-slots uit-slots--links" data-vak="uit-links"></div>
             <div class="uit-podium__midden"><canvas class="uit-pop" data-pop role="img" aria-label="${t.pop(w.S && w.S.profiel && w.S.profiel.naam)}"></canvas>
-              <div class="uit-toneel" role="group" aria-label="Bekijk je man">
-                <button type="button" class="uit-toneel__knop" data-actie="uit-draai" data-arg="-1" title="Draai naar links">${ico('pijl-l', 'ico ico--s')}<span class="vh">Draai naar links</span></button>
-                <span class="uit-toneel__kant" data-toneel-kant aria-live="polite">Voor</span>
-                <button type="button" class="uit-toneel__knop" data-actie="uit-draai" data-arg="1" title="Draai naar rechts">${ico('pijl-r', 'ico ico--s')}<span class="vh">Draai naar rechts</span></button>
-              </div>
-              <button type="button" class="uit-toneel__zoom" data-actie="uit-zoom" aria-pressed="false" hidden>${ico('zoek', 'ico ico--s')}<span>Inzoomen</span></button>
+              <button type="button" class="uit-toneel__knop uit-toneel__knop--l" data-actie="uit-draai" data-arg="-1" aria-label="Draai naar links" title="Draai naar links"></button>
+              <button type="button" class="uit-toneel__knop uit-toneel__knop--r" data-actie="uit-draai" data-arg="1" aria-label="Draai naar rechts" title="Draai naar rechts"></button>
               <p class="uit-podium__uit" data-vak="uit-badge"></p></div>
             <div class="uit-slots uit-slots--rechts" data-vak="uit-rechts"></div>
           </section>
@@ -742,13 +730,15 @@
       const pasSl = () => (st.pas ? [st.pas.bron, st.pas.plek, st.pas.w ? st.pas.w.id + ':' + st.pas.w.variant : '-', st.pas.winkel || ''].join(':') : '');
       p.vak('uit-links', () => [!!st.d, kast(), pasSl(), st.plek], () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${LINKS.map(slotHtml)}`; });
       p.vak('uit-rechts', () => [!!st.d, kast(), pasSl(), st.plek], () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${RECHTS.map(slotHtml)}`; });
-      p.vak('uit-badge', () => [!!st.d, kast(), pasSl()], () => {
+      p.vak('uit-badge', () => [!!st.d, kast(), pasSl(), st.zoom], () => {
         if (!st.d) return '';
         const t = TX(), C = CAT();
         const f = fx(metPas(aanNu(), st.pas));
-        if (!f.uit) return h`<span class="uit-badge uit-badge--geen">${t.uitGeen}</span>`;
+        // inzoomen of terug naar de hele man: alleen als je iets kleins past (een ring, een grill, schoenen)
+        const zoom = st.pas && ZOOM_PLEK[st.pas.plek] ? h`<button type="button" class="uit-toneel__zoom" data-actie="uit-zoom" aria-pressed="${st.zoom !== false ? 'true' : 'false'}">${st.zoom !== false ? 'Hele man' : 'Inzoomen'}</button>` : '';
+        if (!f.uit) return h`${zoom}<span class="uit-badge uit-badge--geen">${t.uitGeen}</span>`;
         const n = f.telt.reduce((s, id) => s + (C.STIJLEN[C.PER_ID[id].stijl].uit === f.uit ? (C.TELT_ALS[id] || 1) : 0), 0);
-        return h`<span class="uit-badge">${ico('masker', 'ico ico--s')}${t.uitBadge(t.uitstraling[f.uit], n)}</span>`;
+        return h`${zoom}<span class="uit-badge">${ico('masker', 'ico ico--s')}${t.uitBadge(t.uitstraling[f.uit], n)}</span>`;
       });
       p.vak('uit-zij', () => [!!st.d, kast(), pasSl(), st.munt, st.naamVoor == null ? -1 : st.naamVoor, st.d ? st.d.kast.teltVanaf > nu() : false, (w.T && w.T.tegoed && [w.T.tegoed.bank, w.T.tegoed.zwart].join(':')) || ''],
         () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${vergelijkHtml()}${totaalHtml()}`; });

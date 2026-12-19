@@ -309,10 +309,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: over de tafel gebogen, handen op het blad, je kijkt naar het biljet. Afkeuren:
   // de hand veegt het weg (even terug, dan opzij en uit). Goed: je tikt het met twee vingers aan en knikt. Raak: een korte knik.
   // Mis: hij schiet terug, schouders op. Klaar: rechtop. Jij kijkt naar rechts, naar het biljet (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { keur: 240, raak: 300, mis: 420 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const TAFEL = { l: V(6, 8, 0), r: V(-10, 6, -2), al: A(40, 40, 'los'), ar: A(34, 46, 'los'), buig: 22, kop: -14, draai: 2 };
     const cel = { w: 0.6, h: 1.03, ax: 0.5 };
@@ -329,8 +333,9 @@
       { t: 1, h: m(TAFEL, { buig: 16, kop: -20, al: A(30, 50, 'vuist') }), in: 'aanUit' }] });
     Pb.beweging('sort-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
       { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['sort-rust', 'sort-weg', 'sort-goed', 'sort-raak', 'sort-mis', 'sort-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['sort-rust', 'sort-weg', 'sort-goed', 'sort-raak', 'sort-mis', 'sort-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
     if (!BEW) return 'zij:0';
     const uit = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
@@ -344,6 +349,7 @@
   let bewoog = false;
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = kleuren();
       vorigeSleutel = ''; vorigeBalk = -1; bewoog = false;
       tk.laag('drukkerij', tekenDrukkerij);
@@ -402,6 +408,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: LENGTE }
   });
 })(globalThis);

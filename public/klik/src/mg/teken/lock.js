@@ -144,6 +144,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       const n = tk.st.rondes;
       staat.pinX = [];
       for (let i = 0; i < n; i++) staat.pinX.push(pinX(n, i));
@@ -359,10 +360,14 @@
   // ---- jij in beweging (B2, 19 december). Rust: op één knie bij de deur, de handen bij het slot. Een druk: een kleine draai van
   // pols en vingers (even aanzetten, draaien, terug). Raak: een knik. Mis: hij schiet terug van het slot. Klaar: de deur is open,
   // hij komt overeind (of blijft zitten als het slot dicht bleef). Jij kijkt naar rechts, naar de deur (gespiegeld).
-  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
-  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  let Pb = null, Hb = null, BEW = false;
   const DUUR = { draai: 240, raak: 300, mis: 420, klaar: 600 };
-  if (BEW) {
+  // de bewegingen worden geregistreerd zodra OW.Persoon er is (het raamwerk en vooraf lezen persoon.rijen pas dan)
+  function bewegingen() {
+    if (BEW) return true;
+    const P = w.OW && w.OW.Persoon, M = w.OW && w.OW.Man;
+    if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
+    Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
     const KNIE = { l: V(86, 88, 0), r: V(-6, 98, -12), al: A(62, 44, 'grijp'), ar: A(52, 58, 'houd'), buig: 12, kop: -4, heup: 176, draai: 3 };
     const cel = { w: 0.62, h: 1.03, ax: 0.5 };
@@ -382,8 +387,9 @@
       { t: 0, h: KNIE },
       { t: 0.5, h: { l: V(44, 82, 0), r: V(-18, 70, -20), al: A(30, 40, 'vuist'), ar: A(10, 30, 'vuist'), buig: 20, kop: 4, heup: 70 }, in: 'aanUit' },
       { t: 1, h: { l: V(2, 4, 0), r: V(-4, 4, 0), al: A(-4, 16, 'vuist'), ar: A(-6, 14, 'vuist'), buig: 0, kop: 4, heup: 0 }, in: 'uitloop' }] });
+    return true;
   }
-  const RIJ_JIJ = BEW ? ['lock-rust', 'lock-draai', 'lock-raak', 'lock-mis', 'lock-klaar'] : ['zij', 'staan'];
+  const RIJ_NIEUW = ['lock-rust', 'lock-draai', 'lock-raak', 'lock-mis', 'lock-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, s, t) {
     if (!BEW) return 'zij:0';
     const l = s.laatste;
@@ -406,6 +412,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: RIJ_JIJ, hoogte: 168 }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: 168 }
   });
 })(globalThis);
