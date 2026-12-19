@@ -1,3 +1,37 @@
+# Teststand 19 december avond (integrator I3, na de eenvoudronde, F1 en D1)
+
+Stand: werkmap `werk/revamp` met de eenvoudronde (E1 tot E9), de herstellingen na speeltest P1 (I3 en F1) en het
+beheerdashboard (D1). Grenzen uit `scripts/test.js` nergens ruimer gemaakt. MariaDB werd om 18:14 herstart (tijdgrens van de
+achtergrondtaak) en de omgeving stopte om ±19:00 midden in de laatste volledige run; de lagen daarna zijn los herhaald.
+
+| Laag | Laatste volledige run (`npm test`, 18:40) | Herhaling | Opmerking |
+|---|---|---|---|
+| eenheid | 290/290 | | |
+| server | 445/445 (met D1 en F1) | | |
+| verhaal | 2/2 | | |
+| speel | 300/304 (1 skip, 1 todo) | suikerbaron + pagina-straat-afwerk 12/12 | rood in de run: suikerbaron "stil bord" (animatiebeeld) en Werk "dubbele tik op Verkoop" (knop buiten beeld); los groen, wisselvallig |
+| speel-mg | 167/167 tot de stop | zie mg3.log (I3-klad) | run 1 (18:00) gaf 101 rood door de DB-herstart, 254/355 |
+| visueel | 23/23 (run 1) | | geen beeld opnieuw vastgelegd (niets veranderd) |
+
+`npm run sim -- --streng` en `npm run casino:sim` groen (19:40 en eerder). Stromen: eerste-uur groen (vóór F1 punt 28).
+
+Wat in de tests veranderde (aangepast op het nieuwe ontwerp, wat ze bewaken blijft): beheer (startgeld uit eenheden),
+opdracht-doelwit (energie van een kraak uit de regels), casino-geheim (tellers van de speler als openbaar; vals rood bij
+knalpunt 2,00), regels (buit: Snel laag, perfect altijd boven Snel), klus (eerste buit met `K.buit`), pagina-bajes (tab
+Misdaden, HUD-bank), pagina-wie-ben-jij (Mo als Klus nu), schil-ui (geen Mo dubbel in de HUD op Start), pagina-jij,
+mg/tik-uitleg (pauzeregel), stromen/eerste-uur (zachte start 5, tikt als een speler als er iets over de kaart ligt). Nieuw:
+schil-kern "aria-busy uit de html volgt de html".
+
+Echte fouten in het spel hersteld: kern/morph.js hield `aria-busy` vast op een knop die van vorm wisselde, waardoor Speel
+na een paar klussen niets meer deed (P1 punt 7 en 8); het rangmoment ving een tik op Speel of Snel (geeft die nu door);
+Mo stond op de computer dubbel op Start; `OW.moment` (dood) weg.
+
+Productieproef (17:00, MySQL 8.0.46, lege database `ow_i3_proef`, `NODE_ENV=production`, `OW_TESTFASE=aan`, geen sleutels,
+TLS-rand zoals Railway): `voor-uitrol.js` 1,3 s (21 migraties, tweede keer "Niets te doen"), gezond, registreren en klussen
+met en zonder spel 10 minuten: 482 verzoeken, 0 4xx en 0 5xx, geen consolefout behalve Google Fonts op `/verhaal/start`.
+Geheugen zonder inspector (`--max-old-space-size=256`): RSS 211 MB na de start, 284 MB na ±12 minuten spelen. De proef was
+vóór F1 punt 28 en vóór de laatste tekstwijzigingen.
+
 # Teststand 19 december (integrator I2)
 
 Stand: het samengevoegde personage (commit 0728608, vóór de eenvoudronde) plus de testhersteltjes van I2. Tegelijk werkte de
