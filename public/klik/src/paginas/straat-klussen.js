@@ -720,6 +720,10 @@
     const t = TX().status, i = info();
     if (i.cel) return h`<p class="tipvak misdaden__status" role="status">${ico('tralies')}<span class="tipvak__tekst">${t.cel} ${OW.tot(i.cel)}.</span><a class="knop knop--klein" href="/game/bajes" data-nav>${t.knopBajes}</a></p>`;
     if (i.zh) return h`<p class="tipvak misdaden__status" role="status">${ico('hart')}<span class="tipvak__tekst">${t.ziekenhuis} ${OW.tot(i.zh)}.</span></p>`;
+    // gezocht (vier sterren of meer): één regel met hoe lang het afkoelen duurt en het blad met wat je kunt doen (punt 28)
+    const heet = OW.gezocht && OW.gezocht.heet ? OW.gezocht.heet() : null;
+    const tb = OW.teksten && OW.teksten.bajes;
+    if (heet && tb) return h`<p class="tipvak misdaden__status misdaden__heet" role="status">${ico('gezocht')}<span class="tipvak__tekst">${OW.ruw(tb.misdadenHeet(OW.tot(heet.tot).html || String(OW.tot(heet.tot)), heet.n - 1))}</span><button type="button" class="knop knop--klein" data-actie="schil-gezocht">${tb.misdadenHeetKnop}</button></p>`;
     if (beste(i)) return '';
     const wz = waarom(i);
     if (wz.soort === 'op') return h`<p class="tipvak misdaden__status" role="status">${ico('energie')}<span class="tipvak__tekst">${t.energie} ${wz.tot ? OW.tot(wz.tot) : ''}.</span><a class="knop knop--klein" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a></p>`;
@@ -728,7 +732,9 @@
   }
   function statusSleutel() {
     const i = info(), b = beste(i), wz = b ? null : waarom(i);
-    return [i.cel, i.zh, !!b, wz ? wz.soort + Math.round(wz.tot / 1000) : ''];
+    const heet = OW.gezocht && OW.gezocht.heet ? OW.gezocht.heet() : null;
+    if (heet) OW.wekker(heet.tot + 50);
+    return [i.cel, i.zh, !!b, wz ? wz.soort + Math.round(wz.tot / 1000) : '', heet ? heet.n + ':' + Math.round(heet.tot / 1000) : '', !!(OW.teksten && OW.teksten.bajes)];
   }
 
   // de klussen van je rang en de rang eronder, de volgende rangen dicht, oudere achter één tik, en de blokken

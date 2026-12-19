@@ -271,7 +271,7 @@ Loopjongen (±55 klussen, vooral Snel, 6 met Speel). Schermafdrukken `118-h01` t
 
 Nieuw:
 
-### 28. Na ±35 klussen staat gezocht op 5 van 5 en mislukt bijna alles (storend)
+### 28. Na ±35 klussen staat gezocht op 5 van 5 en mislukt bijna alles (storend) [hersteld door F1: op rang 0 tot 3 halve hitte per klus, klussen brengen je niet boven drie sterren en hitte kost hooguit 10 punten kans, oplopend tot de volle regels op rang 8 (tabel in overleg F1); tik op de sterren geeft wat de hitte nu doet en hoe hij zakt, met Train intussen en Onderduiken; Misdaden zegt bij vier sterren hoe lang het afkoelen duurt; dagdoeltekst over de volle breedte]
 - Henk, Straatschoffie, alleen Snel: na ±35 klussen "Gezocht, 5 van 5: klopjacht". De kans op de kaarten zakte van ±55% naar
   36 tot 46%; daarna 10 van 11 klussen "MISLUKT, 1 XP" op rij, en elke ±5 klussen een cel van 2 minuten. Nergens staat hoe je
   de hitte omlaag krijgt (alleen borg en advocaat noemen "hitte zakt met 20"). Voor een nieuwe speler voelt dit als

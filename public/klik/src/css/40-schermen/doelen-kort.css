@@ -31,4 +31,8 @@
 .dg-meer{display:flex;flex-direction:column;gap:var(--s-4)}
 .dg-meer[hidden]{display:none}
 @media (width >= 1024px){.dg-meer__knop{display:none}}
+/* een gehaald doel: de knop Ophalen onder de tekst, zodat de tekst de volle breedte houdt (speeltest eenvoud punt 28.3) */
+.doel--kort.is-af:not(.is-binnen){grid-template-columns:36px minmax(0,1fr)}
+.doel--kort.is-af:not(.is-binnen) .doel__actie{grid-column:2 / -1;justify-content:flex-start;margin-inline-start:0}
+.doel--kort .doel__titel{text-wrap:pretty}
 }

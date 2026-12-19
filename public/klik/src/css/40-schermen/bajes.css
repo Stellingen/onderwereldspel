@@ -90,4 +90,10 @@
 .gezocht__sterren li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--s-2);align-items:baseline;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .gezocht__sterren li.is-nu{color:var(--tekst);font-weight:var(--g-half)}
 @media (width < 640px){.gezocht__duiken{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* gezocht-blad: wat de hitte nu doet en wanneer hij zakt */
+.gezocht__nu{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:var(--t-s);line-height:var(--l-s)}
+.gezocht__nu li,.gezocht__wacht{display:flex;align-items:center;gap:var(--s-2)}
+.gezocht__wacht{font-size:var(--t-s);line-height:var(--l-s)}
+.gezocht__wacht>span{flex:1 1 auto;min-inline-size:0}
+.gezocht__wacht [data-tot]{font-variant-numeric:tabular-nums;color:var(--tekst)}
 }

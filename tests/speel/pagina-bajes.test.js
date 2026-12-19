@@ -177,13 +177,16 @@ test('gezocht-blad: sterren, hitte en onderduiken met prijs; een controle opent 
     const blad = await page.evaluate(() => ({
       woord: document.querySelector('.gezocht__woord').textContent,
       knoppen: [...document.querySelectorAll('.gezocht__duik')].map(k => k.textContent.replace(/\s+/g, ' ').trim()),
-      zakt: document.querySelector('.blad--gezocht .meter__rij').textContent,
+      zakt: document.querySelector('.blad--gezocht .meter__rij').textContent + ' ' + document.querySelector('.blad--gezocht .gezocht__wacht').textContent,
+      nu: (document.querySelector('.blad--gezocht .gezocht__nu') || {}).textContent || '',
       scroll: [document.documentElement.scrollWidth, innerWidth]
     }));
     assert.equal(blad.woord, '3 van 5: actief gezocht');
     assert.equal(blad.knoppen.length, 4);
     assert.match(blad.knoppen[0], /^15 minuten ?€ [\d.]+, hitte 30 lager$/);
     assert.match(blad.zakt, /Hitte 70 van 100.*1 punt per 2 minuten/);
+    // speeltest eenvoud punt 28: wat de hitte nu doet, met de getallen uit de regels
+    assert.match(blad.nu, /Je kans op klussen is nu \d+ punten lager\./);
     assert.equal(blad.scroll[0], blad.scroll[1]);
     await page.click('.gezocht__duik[data-arg="15"]');
     await page.waitForSelector('.blad--gezocht .chip--energie');

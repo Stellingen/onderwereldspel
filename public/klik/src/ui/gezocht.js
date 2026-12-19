@@ -68,6 +68,25 @@
     return bezig;
   }
 
+  // ---------------------------------------------------------------- wat de hitte nu doet (regels uit gedeeld/regels/kans.js)
+  // kans: punten eraf bij een klus van je eigen rang; pak: hoeveel keer zo vaak je bij een mislukte klus wordt opgepakt
+  // (alleen bij vier sterren of meer, en op de lage rangen niet of minder)
+  function effect(hNu, n) {
+    const R = OW.regels || {}, K = R.kans;
+    if (!K || !K.hitteKans) return { kans: Math.min(20, Math.floor(hNu / 5)), pak: 1 };
+    const xp = (w.T && w.T.tegoed && +w.T.tegoed.xp) || 0;
+    const rang = R.rangen ? R.rangen.stand(xp).rang : 0;
+    const kans = Math.round(K.hitteKans(hNu, rang));
+    let pak = 1;
+    const k = R.misdaden && R.misdaden.KLUSSEN.filter(x => x.rang <= rang && x.pak > 0).sort((a, b) => b.rang - a.rang)[0];
+    if (k && n >= 4) {
+      const p = K.pakkans({ klus: k, overslaan: true });
+      const d = K.laagDeel(k.rang);
+      if (p > 0) pak = (p + (1 - p) * d) / p;
+    }
+    return { kans, pak };
+  }
+
   // ---------------------------------------------------------------- het blad
   function sterrenHtml(n, groot) {
     return h`<span class="sterren${groot ? ' sterren--groot' : ''}" data-n="${n}" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => h`<i class="${i <= n ? 'aan' : ''}"></i>`)}</span>`;
@@ -83,7 +102,9 @@
     // wanneer de volgende ster eraf is en wanneer niemand je meer zoekt (op de klok van het spel)
     const sterTot = n ? nu + Math.max(0, hNu - grens + 0.001) * s * 1000 : 0;
     const nulTot = hNu > 0 ? nu + hNu * s * 1000 : 0;
-    const kansMin = Math.min(20, Math.floor(hNu / 5));
+    // wat de hitte nu doet, met de regels van het spel (gedeeld/regels/kans.js; speeltest eenvoud punt 28)
+    const eff = effect(hNu, n);
+    const kansMin = eff.kans;
     const onder = ondergedoken();
     const controle = controleOpen();
 
@@ -103,10 +124,15 @@
         <b class="gezocht__woord">${t.sterren(n, t.woorden[n])}</b>
       </div>
       <div>
-        <div class="meter__rij"><span>${t.hitte(hp)}</span><b>${t.zakt(duurZin(s))}</b></div>
+        <div class="meter__rij"><span>${t.hitte(hp)}</span></div>
         <span class="meter meter--gezocht meter--dik" aria-hidden="true"><i style="--w:${(hNu / 100).toFixed(3)}"></i></span>
-        <p class="kleur-2 gezocht__klein">${n ? met(t.sterMinder, OW.tot(sterTot)) : nulTot ? met(t.nulOver, OW.tot(nulTot)) : ''}${kansMin ? ' ' + t.kansMin(kansMin) : ''}</p>
       </div>
+      ${kansMin || eff.pak > 1.05 ? h`<ul class="gezocht__nu" role="list">
+        ${kansMin ? h`<li>${ico('kans', 'ico ico--s')}<span>${t.kansMin(kansMin)}</span></li>` : ''}
+        ${eff.pak > 1.05 ? h`<li>${ico('boeien', 'ico ico--s')}<span>${t.pakKeer(eff.pak.toFixed(1).replace('.', ','))}</span></li>` : ''}
+      </ul>` : ''}
+      ${n || nulTot ? h`<div class="gezocht__wacht">${ico('klok', 'ico ico--s')}<span>${n ? met(t.sterMinder, OW.tot(sterTot)) : met(t.nulOver, OW.tot(nulTot))} ${t.zakt(duurZin(s))}</span>
+        <a class="knop knop--klein" href="/game/jij/trainen" data-nav>${t.wachtKnop}</a></div>` : ''}
       ${controle ? h`<div class="tipvak gezocht__controle">${ico('gezocht')}<p class="tipvak__tekst"><b>${t.controleTitel}</b> ${met(t.controleTot, OW.tot(controle.tot))}</p>
         <button type="button" class="knop knop--klein" data-actie="gezocht-controle">${t.controleTitel}</button></div>` : ''}
       <section class="stapel stapel--klein" aria-labelledby="gz-duik">
@@ -114,18 +140,12 @@
         <p class="kleur-2">${t.onderduikenUitleg}</p>
         ${duiken}
       </section>
-      <section class="stapel stapel--klein" aria-labelledby="gz-omkoop">
-        <h3 id="gz-omkoop" class="gezocht__h">${t.omkopenTitel}</h3>
-        <p class="kleur-2">${k ? t.omkopenUitleg(euro(k.omkopen.prijs), k.omkopen.sterren) : ''} ${t.omkopenKans}</p>
-      </section>
       <details class="gezocht__meer">
         <summary>${t.sterUitlegTitel}</summary>
         <ol class="gezocht__sterren">${t.sterUitleg.map((z, i) => h`<li class="${i + 1 === n ? 'is-nu' : ''}">${sterrenHtml(i + 1)}<span>${z}</span></li>`)}</ol>
-      </details>
-      <section class="stapel stapel--klein" aria-labelledby="gz-beslag">
-        <h3 id="gz-beslag" class="gezocht__h">${t.beslagTitel}</h3>
+        <p class="kleur-2">${k ? t.omkopenUitleg(euro(k.omkopen.prijs), k.omkopen.sterren) : ''} ${t.omkopenKans}</p>
         <p class="kleur-2">${t.beslagTekst}</p>
-      </section>
+      </details>
     </div>`;
   }
 
@@ -255,5 +275,11 @@
   };
   OW.actie('aanbod-weg', arg => aanbod.weg(String(arg || '')));
 
-  OW.gezocht = { open, haal, ondergedoken, controle, duurZin, hitteNu, met };
+  // bij vier sterren of meer: wanneer er een ster af is (Misdaden zet dat bovenaan; speeltest eenvoud punt 28)
+  function heet() {
+    const hNu = hitteNu(), n = sterren(hNu);
+    if (n < 4) return null;
+    return { n, tot: OW.nu() + Math.max(0, hNu - GRENZEN()[n - 1] + 0.001) * hitteS() * 1000 };
+  }
+  OW.gezocht = { open, haal, ondergedoken, controle, duurZin, hitteNu, met, heet };
 })(globalThis);

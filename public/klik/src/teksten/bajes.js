@@ -132,13 +132,17 @@
     zakt: function (per) { return 'Zakt vanzelf, 1 punt per ' + per + '.'; },
     sterMinder: function (t) { return 'Over ' + t + ' heb je een ster minder.'; },
     nulOver: function (t) { return 'Over ' + t + ' zoekt niemand je meer.'; },
-    kansMin: function (n) { return 'Door je hitte is je kans op klussen ' + n + ' lager.'; },
+    kansMin: function (n) { return 'Je kans op klussen is nu ' + n + ' punten lager.'; },
+    pakKeer: function (x) { return 'Mislukt een klus, dan word je ' + x + ' keer zo vaak opgepakt.'; },
+    wachtKnop: 'Train intussen',
+    misdadenHeet: function (t, n) { return 'Je bent gezocht. Laat het afkoelen: nog ' + t + ' tot ' + n + (n === 1 ? ' ster.' : ' sterren.'); },
+    misdadenHeetKnop: 'Wat kan ik doen',
     sterUitlegTitel: 'Wat elke ster doet',
     sterUitleg: Object.freeze([
       'Bij 1 ster heb je bij elke klus 3% kans op een controle.',
       'Bij 2 sterren is die kans 6%.',
       'Bij 3 sterren is die kans 9% en wordt dealen riskanter.',
-      'Bij 4 sterren word je bij een mislukte klus altijd opgepakt en duurt je cel een kwart langer.',
+      'Bij 4 sterren word je bij een mislukte klus vaker opgepakt (vanaf Gangster altijd) en duurt je cel een kwart langer.',
       'Bij 5 sterren kan de politie elk kwartier bij je thuis binnenvallen, tenzij je ondergedoken bent.'
     ]),
 

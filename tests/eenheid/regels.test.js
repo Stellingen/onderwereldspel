@@ -372,13 +372,21 @@ test('pakkans, hitte en XP volgen 01 §6.2', () => {
   assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', overslaan: true }) - ak * 1.12) < 1e-12);
   assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 1 }) - ak * 0.7) < 1e-12);
   // hitte: (1,5 - s), s >= 0,9: x 0,5; Snel x 1,2; mislukt x 3; kleding hooguit -15%; op elke rang (ook 0 en 1) zonder plafond
-  const h = M.klus('autokraak').hitte[0];
+  const h = M.klus('autokraak').hitte[0] * 0.5;              // rang 2: de helft aan hitte (speeltest eenvoud punt 28)
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5 }) - h) < 1e-12);
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.9 }) - h / 2) < 1e-12);
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', overslaan: true }) - h * 1.2) < 1e-12);
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5, gelukt: false }) - h * 3) < 1e-12);
   assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5, kledingHeat: 0.5 }) - h * 0.85) < 1e-12);
-  assert.ok(Math.abs(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 1, hitte: 15 }) - 3 * M.klus('bedelen').hitte[0]) < 1e-12);
+  assert.ok(Math.abs(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 1, hitte: 15 }) - 3 * 0.5 * M.klus('bedelen').hitte[0]) < 1e-12);
+  // punt 28: op rang 0 tot 3 brengen klussen je niet boven drie sterren (79) en kost hitte hooguit 10 punten kans; rang 8 vol
+  assert.equal(K.hitte({ klus: 'autokraak', s: 0, gelukt: false, hitte: 78 }), 1);
+  assert.equal(K.hitte({ klus: 'autokraak', s: 0, gelukt: false, hitte: 85 }), 0);
+  assert.ok(K.hitte({ klus: 'juwelier', s: 0, gelukt: false, hitte: 85 }) > 1, 'rang 8: de volle regels');
+  assert.equal(K.hitteKans(100, 2), 10);
+  assert.equal(K.hitteKans(30, 2), 6);
+  assert.equal(K.hitteKans(100, 8), 20);
+  assert.ok(K.kansVoor({ klus: 'autokraak', rang: 2 }) - K.kansVoor({ klus: 'autokraak', rang: 2, hitte: 100 }) <= 10 + 1e-9);
   // xp: (0,66 + 0,2 s); mislukt x 0,25; Snel x 0,66; Uitgerust x 1,5; kleding hooguit +10%
   const x = M.klus('autokraak').xp;
   assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5 }) - x * 0.76) < 1e-12);

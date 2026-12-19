@@ -18,6 +18,8 @@
  *            STAP_MAX = 0 (M2-25, besluit groepseigenaar 12 dec: zonder bonussen 1,00 × W, met alles goed gekozen 1,10).
  *   opgepakt = soortkans × (1,3 − 0,6×s) × laag(rang)   Snel: s telt als 0,3  (alleen bij mislukken)
  *            laag = 0,3 tot en met rang 3, dan + 0,14 per rang tot 1 (rang 8)
+ *   lage rangen (tot en met 3): hitte per klus × 0,5, klussen brengen je niet boven 79 (drie sterren) en de hitte kost
+ *            hooguit 10 punten kans; oplopend tot de volle regels op rang 8 (laagDeel)
  *   hitte    = hitteKlus × (1,5 − s) (s ≥ 0,9: × 0,5)  Snel × 1,2; mislukt × 3; kleding.heat hooguit −15%
  *   xp       = xpKlus × (0,9 + 0,2×s); mislukt × 0,25; Snel × 0,9; Uitgerust × 1,5; kleding.xp hooguit +10%
  *
@@ -76,6 +78,10 @@
     // de lage rangen: minder vaak de cel in (speeltest eenvoud punt 20: hooguit 1 op de 15 klussen tot en met rang 3);
     // × PAK_LAAG tot en met rang PAK_LAAG_TOT, daarna per rang PAK_LAAG_STAP erbij tot × 1 (rang 8)
     PAK_LAAG: 0.3, PAK_LAAG_TOT: 3, PAK_LAAG_STAP: 0.14,
+    // hitte op de lage rangen (speeltest eenvoud punt 28: na ±35 klussen vijf sterren en bijna alles mislukt): tot en met
+    // rang 3 de helft aan hitte per klus, nooit boven HITTE_KAP_LAAG door klussen (79: drie sterren) en hooguit HITTE_KANS_LAAG
+    // punten kans eraf; oplopend met dezelfde stappen als de pakkans tot de volle regels op rang 8
+    HITTE_LAAG: 0.5, HITTE_KAP_LAAG: 79, HITTE_KANS_LAAG: 10,
     HITTE_BASIS: 1.5, HITTE_PERFECT_S: 0.9, HITTE_PERFECT: 0.5, OVERSLAAN_HITTE: 1.2, HITTE_MISLUKT: 3,
     KLEDING_HEAT_MAX: 0.15,
     // XP: lager dan 01 (0,9), omdat er nu meer klussen lukken en de cel korter is; Snel telt als het zwakste spel
@@ -135,7 +141,7 @@
       + binnen(o.familie, G.FAMILIE[0], G.FAMILIE[1], 0)
       + binnen(o.achtergrond, G.ACHTERGROND[0], G.ACHTERGROND[1], 0)
       + pech(o.misOpRij)
-      - binnen(o.hitte, G.HITTE[0], G.HITTE[1], 0) / G.HITTE_DEEL
+      - hitteKans(o.hitte, k.rang)
       - (hp < G.HP_GRENS ? G.HP_MIN : 0);
     return binnen(x, G.KANS_VOOR_MIN, G.KANS_VOOR_MAX);
   }
@@ -207,6 +213,15 @@
 
   // De factor op de pakkans voor een klus van rang r (lage rangen minder vaak de cel in).
   function pakLaag(r) { return Math.min(1, G.PAK_LAAG + Math.max(0, r - G.PAK_LAAG_TOT) * G.PAK_LAAG_STAP); }
+  // Hoe ver de volle regels gelden voor een klus van rang r: 0 tot en met rang 3, 1 vanaf rang 8.
+  function laagDeel(r) { return Math.max(0, Math.min(1, (pakLaag(r) - G.PAK_LAAG) / (1 - G.PAK_LAAG))); }
+  // Punten kans eraf door hitte voor een klus van rang r (rang 0 tot 3 hooguit 10, vanaf rang 8 hitte/5 tot 20).
+  function hitteKans(hitte, r) {
+    var h = binnen(hitte, G.HITTE[0], G.HITTE[1], 0) / G.HITTE_DEEL;
+    return Math.min(h, G.HITTE_KANS_LAAG + (G.HITTE[1] / G.HITTE_DEEL - G.HITTE_KANS_LAAG) * laagDeel(r));
+  }
+  // Tot hoever klussen van rang r je hitte laten oplopen (79 tot en met rang 3: drie sterren; 100 vanaf rang 8).
+  function hitteKap(r) { return G.HITTE_KAP_LAAG + (G.HITTE[1] - G.HITTE_KAP_LAAG) * laagDeel(r); }
 
   // Kans om opgepakt te worden als de klus mislukt (0..1). 0 voor fraude, invloed en de zachte start.
   function pakkans(o) {
@@ -228,8 +243,12 @@
     var k = klusVan(o);
     var s = score(o.s);
     var f = o.overslaan ? G.OVERSLAAN_HITTE : (s >= G.HITTE_PERFECT_S ? G.HITTE_PERFECT : G.HITTE_BASIS - s);
-    var h = k.hitte[0] * f * (o.gelukt === false ? G.HITTE_MISLUKT : 1);
-    return h * (1 - binnen(o.kledingHeat, 0, G.KLEDING_HEAT_MAX, 0));
+    var d = laagDeel(k.rang);
+    var h = k.hitte[0] * f * (o.gelukt === false ? G.HITTE_MISLUKT : 1) * (G.HITTE_LAAG + (1 - G.HITTE_LAAG) * d);
+    h *= 1 - binnen(o.kledingHeat, 0, G.KLEDING_HEAT_MAX, 0);
+    // met de hitte van nu (o.hitte): niet boven de kap van deze rang (lage rangen: afkoelen terwijl je speelt)
+    if (typeof o.hitte === 'number' && isFinite(o.hitte)) h = Math.min(h, Math.max(0, hitteKap(k.rang) - o.hitte));
+    return h;
   }
 
   // XP voor de klus (exact). o = { klus, s, overslaan, gelukt, uitgerust, kledingXp (0..0,10) }
@@ -265,6 +284,9 @@
     buitMax: buitMax,
     pakkans: pakkans,
     pakLaag: pakLaag,
+    laagDeel: laagDeel,
+    hitteKans: hitteKans,
+    hitteKap: hitteKap,
     boete: boete,
     hitte: hitte,
     xp: xp,

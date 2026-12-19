@@ -385,3 +385,40 @@ Wat ik veranderde per punt van speeltest-eenvoud.md (tests met `node --test` teg
 - Gedraaid, groen: server klus, vlucht, doelen, winkel, justitie(-spel/-keuzes), bewaker, bron, naspelen, afwerk-server,
   opdracht-doelwit; eenheid regels, kern-regels, vaardigheid; speel pagina-doelen, pagina-geld, schil-ui, pagina-bajes,
   pagina-uitrusting, uitrusting-pas, pagina-start, pagina-straat-afwerk, mg/rennen, stromen/vlucht (op 3 na); sim --streng.
+
+### F1, punt 28 (hitte), 19 december avond
+- Regels, `gedeeld/regels/kans.js`: `laagDeel(rang)` (0 tot en met rang 3, 1 vanaf rang 8, zelfde stappen als `pakLaag`).
+  Hitte per klus × (0,5 + 0,5 × laagDeel); `hitteKap(rang)`: klussen brengen je hitte niet boven 79 (drie sterren) tot en met
+  rang 3, oplopend tot 100 op rang 8 (K.hitte rekent met de hitte van nu); `hitteKans(hitte, rang)`: de kans zakt door hitte
+  hooguit 10 punten tot en met rang 3, oplopend tot 20 (hitte/5) op rang 8. Server en browser rekenen allebei met kansVoor.
+- Een volle tank, 300 tanks per rij (`klad/f1/celsim2.js`; Snel 4 s tussen klussen, Speel 14 s met een score rond 0,65):
+| rang | hoe | klussen per tank | cel | hoogste hitte gem. | kans gem. | mislukt | langste reeks mis (300 tanks) |
+|---|---|---|---|---|---|---|---|
+| 0 | Snel | 60 | 1 per 28 | 59 (2 ★) | 56% | 44% | 10 |
+| 0 | Speel | 60 | 1 per 79 | 33 (1 ★) | 83% | 17% | 4 |
+| 2 | Snel | 50 | 1 per 48 | 47 (2 ★) | 56% | 43% | 10 |
+| 2 | Speel | 50 | 1 per 145 | 23 (1 ★) | 83% | 17% | 5 |
+| 4 | Snel | 43 | 1 per 21 | 59 (2 ★) | 53% | 47% | 11 |
+| 4 | Speel | 43 | 1 per 65 | 34 (1 ★) | 82% | 18% | 5 |
+| 8 | Snel | 36 | 1 per 6 | 80 (3 ★) | 48% | 52% | 10 |
+| 8 | Speel | 36 | 1 per 21 | 63 (3 ★) | 80% | 20% | 5 |
+| 12 | Snel | 31 | 1 per 7 | 70 (3 ★) | 48% | 52% | 13 |
+| 12 | Speel | 31 | 1 per 22 | 55 (2 ★) | 80% | 20% | 5 |
+  Op rang 0 tot 4 komt de hitte gemiddeld tot twee sterren en nooit boven drie; rang 8 en 12 hebben de volle regels.
+  `npm run sim -- --streng` groen.
+- Uitleg: `ui/gezocht.js` (het blad achter de sterren in de HUD): bovenaan wat de hitte nu doet, met echte getallen uit de
+  regels ("Je kans op klussen is nu 10 punten lager.", bij vier sterren of meer "Mislukt een klus, dan word je 4,7 keer zo
+  vaak opgepakt."), een klok tot de volgende ster weg is met de knop "Train intussen", dan Onderduiken (de knoppen die er al
+  waren). Omkopen staat alleen bij een controle (in het spel kan het alleen dan); uitleg per ster, omkopen en beslag achter
+  "Wat elke ster doet". Andere wijk zit niet in het spel en staat er dus niet. Nieuw `OW.gezocht.heet()`.
+  `straat-klussen.js` statusregel bij vier sterren of meer: "Je bent gezocht. Laat het afkoelen: nog 11:57 tot 3 sterren."
+  met de knop "Wat kan ik doen" (opent het blad). Teksten in `teksten/bajes.js`; stijl in `bajes.css`.
+- Doelen: een gehaald doel zet Ophalen onder de tekst, zodat de doeltekst de volle breedte houdt (`doelen-kort.css`; I3 had
+  mijn blok daarheen verplaatst, ik heb het daar aangevuld).
+- Mijn tests groen: eenheid regels (nieuwe asserts punt 28), css, tekst, iconen, vaardigheid; server klus, vlucht, justitie,
+  justitie-spel, bewaker, naspelen; sim --streng. Speel (eigen server): pagina-doelen, pagina-straat-afwerk, pagina-klussen,
+  pagina-bajes (gezocht-blad: test leest nu ook de regel met de klok en "Je kans op klussen is nu x punten lager"), schil-ui.
+  Niet zelf gedraaid: stromen/eerste-uur en stromen/vlucht na deze wijziging.
+- I3, graag opnieuw: tests/eenheid/regels.test.js, css.test.js; tests/server/klus.test.js, vlucht.test.js, justitie*.test.js;
+  tests/speel/pagina-doelen, pagina-straat-afwerk, pagina-klussen, pagina-bajes, schil-ui, stromen/eerste-uur en
+  stromen/vlucht; sim --streng.
