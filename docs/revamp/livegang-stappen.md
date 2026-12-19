@@ -27,8 +27,9 @@ SIGTERM binnen 1,5 s met code 0, en na een herstart werkte de sessie van voor de
    - `railway.json`: pre-deploy `node scripts/voor-uitrol.js` (maakt de database als hij er niet is en draait de migraties,
      in één opdracht: Railway voert een opdracht met `&&` niet altijd via een shell uit), start
      `node --max-old-space-size=256 server/index.js`, healthcheck `/api/gezond` met 120 s, herstarten bij een fout (5 keer).
-   - `package.json` `"start"` start nu ook `server/index.js` (de oude `server.js` staat alleen nog onder `start:oud`). Mocht
-     Railway om wat voor reden ook `npm start` gebruiken, dan start toch de nieuwe server.
+   - `package.json` `"start"` en `Procfile` starten `server/index.js`. De oude `server.js` is uit de repo; `npm start` start
+     dus altijd de nieuwe server.
+   - `.dockerignore` houdt `docs`, `tests`, `scripts/beeld`, `scripts/lp-rec`, `node_modules` en `.git` buiten de uitrol.
    - `.node-version` zegt 22 (daar is alles op getest); Railpack leest dat bestand.
    - `server/config.js` verkiest `OW_DB_URL` boven `MYSQL_URL`. Een oude `MYSQL_URL` naar de oude database mag dus blijven
      staan; de nieuwe server kijkt er niet naar zodra `OW_DB_URL` er is.
@@ -44,10 +45,12 @@ Zet deze, allemaal niet geheim:
 | `SITE_URL` | `https://mob.lunxa.com` |
 | `IP_HEADER` | `x-real-ip` |
 | `OW_BETAAL` | `uit` |
-| `OW_DB_URL` | `mysql://${{MYSQLUSER}}:${{MYSQLPASSWORD}}@${{MYSQLHOST}}:${{MYSQLPORT}}/onderwereld3` |
+| `OW_DB_URL` | `mysql://${{MYSQLUSER}}:${{MYSQLPASSWORD}}@${{MYSQLHOST}}:${{MYSQLPORT}}/onderwereld4` |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `10` |
+| `OW_LID_GEVEN` | optioneel: lidmaatschap geven bij de start, bijvoorbeeld `Bolle=hr:365` (High roller, 365 dagen) |
 
-Over `OW_DB_URL`: dit is een nieuwe database `onderwereld3` op dezelfde MySQL-dienst; de oude database blijft onaangeroerd.
+Over `OW_DB_URL`: dit is de database `onderwereld4` op dezelfde MySQL-dienst (de nieuwe spelstand sinds 18 december;
+`onderwereld3` is een lege mislukte poging); de oude database van het oude spel blijft onaangeroerd.
 De pre-deploystap maakt hem aan. `${{MYSQLUSER}}` en de rest werken zo als die variabelen bij de dienst van het spel zelf
 staan (zoals nu, omdat `MYSQL_URL` er ook staat). Staan ze alleen bij de MySQL-dienst, schrijf dan
 `${{MySQL.MYSQLUSER}}` enzovoort, met de naam van die dienst zoals Railway hem toont. Gebruik bij voorkeur de interne host
@@ -66,7 +69,8 @@ alleen met de herstelcode die je bij het registreren krijgt. Zeg dat tegen de te
 
 ## 3. De dienst terugzetten van de offline-melding
 
-Sinds 5 december staat de dienst op een offline-melding. In Railway bij de dienst onder Settings → Deploy:
+Sinds 19 december 11:25 staat de dienst offline (startopdracht `echo`, herstarten `Never`); daarvoor draaide even het oude
+spel (commit 4c9281e, startopdracht `node server.js`). Voor het nieuwe spel, in Railway bij de dienst onder Settings → Deploy:
 
 1. **Custom Start Command**: leegmaken (de offline-melding weg), zodat `railway.json` geldt.
 2. **Pre-deploy Command**: leegmaken als daar iets staat; `railway.json` zet `node scripts/voor-uitrol.js`.
@@ -95,10 +99,12 @@ Sinds 5 december staat de dienst op een offline-melding. In Railway bij de diens
 
 ## 5. Terugdraaien
 
-- Snel: in Railway bij Deployments de vorige deploy kiezen en Redeploy (of Rollback). De database `onderwereld3` blijft
+- Snel: in Railway bij Deployments de vorige deploy kiezen en Redeploy (of Rollback). De database `onderwereld4` blijft
   staan; de oude database is nooit aangeraakt.
 - Terug naar de offline-melding: de oude Custom Start Command weer invullen en opnieuw deployen.
-- Alles weg: `OW_DB_URL` weghalen en de database `onderwereld3` pas verwijderen als niemand hem meer nodig heeft.
+- Alles weg: `OW_DB_URL` weghalen en de database `onderwereld4` pas verwijderen als niemand hem meer nodig heeft.
+- Terug naar het oude spel: startopdracht `node server.js`, healthcheck `/api/health`, herstarten `On Failure`, en
+  commit 4c9281e opnieuw uitrollen (niet naar `main` pushen zolang dat zo moet blijven).
 - Tijdelijk dicht zonder terugdraaien: `OW_ONDERHOUD=1` (alles 503 behalve `/api/gezond`).
 
 ## Wat de sleutels in de database betekenen

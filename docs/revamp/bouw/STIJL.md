@@ -110,3 +110,18 @@ De regels over klein formaat (48 px, minigames) uit hoofdstuk 1 blijven gelden.
 ## Besluit eigenaar, 18 december: online zonder sleutels of code
 
 De eigenaar wil het spel op mob.lunxa.com online, zonder dat hij sleutels of een toegangscode instelt. Daarom: stand `OW_TESTFASE=aan` (open, niet vindbaar voor zoekmachines, ontbrekende bedrijfsgegevens tonen "Volgt bij de opening", lintje "Testversie") en sleutels die de server zelf maakt en in de database bewaart. Vóór de openbare lancering gaan de sleutels naar de omgeving en vult de eigenaar zijn gegevens in.
+
+## Besluit eigenaar, 19 december: het nieuwe spel moet zo helder en leuk als het oude
+
+De eigenaar speelde de nieuwe versie en vond hem veel onoverzichtelijker en minder leuk dan het oude spel. Opdracht: "Fix it",
+met het nieuwe personage erin. De vergelijking staat in `oud-tegen-nieuw.md`. Het herontwerp daarin geldt, en waar het botst
+met eerdere regels in dit document gaat het herontwerp voor. De vier open keuzes zijn door de groepsleiding zo beslist, met
+het oude spel als maat (de eigenaar kan ze terugdraaien):
+
+1. Tempo: wachttijd per klus 15 s. Een lege tank is in ongeveer 30 minuten weer vol genoeg voor een ronde. De verhouding
+   gratis, VIP en High roller blijft gelijk.
+2. Inzet: een klus zonder spel lukt ongeveer de helft van de keren, goed spelen tilt de kans boven de 90%. Niets doen in een
+   spel levert nooit buit op. Zachte start: alleen de eerste vijf klussen zonder cel. Startgeld € 250, eerste buit rond de
+   helft daarvan.
+3. Het sfeerbeeld verdwijnt van Start en Misdaden en is elders hooguit 120 px hoog. Nacht is altijd het standaardthema.
+4. De tab heet Misdaden. Volgorde: Start, Misdaden, Casino, Geld, Jij. Elke tab een eigen kleur en een grote kop.
