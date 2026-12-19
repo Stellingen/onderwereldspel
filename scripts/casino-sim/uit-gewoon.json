@@ -1,6 +1,6 @@
 {
  "modus": "gewoon",
- "duurSec": 77.413,
+ "duurSec": 53.085,
  "rijen": [
   {
    "spel": "Suikerbaron",
@@ -28,11 +28,11 @@
    "spel": "Suikerbaron ante (125% inzet, bonus 1 op 184)",
    "rtp": 0.9446110547076731,
    "se": 0.0024105579041166767,
-   "ontwerp": 0.95,
+   "ontwerp": 0.9455,
    "soort": "sim",
    "info": false,
    "decimalen": 2,
-   "z": 2.235559362885966,
+   "z": 0.36877159881069266,
    "ok": true
   },
   {
@@ -605,14 +605,14 @@
     },
     "fout": []
    },
-   "sec": 77.308
+   "sec": 53.038
   },
   "tafels": {
    "blackjack": {
     "rtp": 0.9948655,
     "se": 0.0011332596290831816,
     "n": 1000000,
-    "sec": 25.739
+    "sec": 15.261
    },
    "bijzetten": {
     "perfectPairs": 0.9710610932475884,
@@ -669,7 +669,7 @@
    "videopoker": {
     "rtp": 0.9954390436926556,
     "delingen": 2598960,
-    "sec": 8.518,
+    "sec": 7.041,
     "houdt": [
      0.032459137501154305,
      0.15543448148490166,
@@ -693,7 +693,7 @@
     36,
     4
    ],
-   "handenSec": 0.251,
+   "handenSec": 0.238,
    "holdem": {
     "altijdMeespelen": {
      "handen": 1000000,
@@ -719,9 +719,9 @@
      "huisvoordeel": 0.03332,
      "se": 0.007856761277778523
     },
-    "sec": 4.381
+    "sec": 3.823
    },
-   "sec": 49.986
+   "sec": 33.102
   },
   "snel": {
    "mijnenveld": {
@@ -948,52 +948,63 @@
      "se": 0.0022251588125773956
     }
    },
-   "sec": 6.142
+   "sec": 5.249
   },
   "perUur": {
    "suikerbaron": {
-    "maxInzetU": 0.005,
-    "verliesU": 0.47547193532443544
+    "rang": 2,
+    "maxInzetU": 0.09861932938856015,
+    "verliesU": 9.378144680955332
    },
    "visdief": {
-    "maxInzetU": 0.0025,
-    "verliesU": 0.2395602886600432
+    "rang": 2,
+    "maxInzetU": 0.09861932938856015,
+    "verliesU": 9.45011000631334
    },
    "draak": {
-    "maxInzetU": 0.005,
-    "verliesU": 0.47993247841334385
+    "rang": 2,
+    "maxInzetU": 0.09861932938856015,
+    "verliesU": 9.466123834582717
    },
    "hoogvlieger": {
-    "maxInzetU": 0.01,
-    "verliesU": 0.27
+    "rang": 2,
+    "maxInzetU": 0.1972386587771203,
+    "verliesU": 5.325443786982248
    },
    "mijnenveld": {
-    "maxInzetU": 0.005,
-    "verliesU": 0.27
+    "rang": 2,
+    "maxInzetU": 0.09861932938856015,
+    "verliesU": 5.325443786982248
    },
    "kraslot": {
-    "maxInzetU": 0.005,
-    "verliesU": 0.4500000000000004
+    "rang": 2,
+    "maxInzetU": 0.09861932938856015,
+    "verliesU": 8.875739644970421
    },
    "roulette": {
-    "maxInzetU": 0.025,
-    "verliesU": 0.6081081081081081
+    "rang": 2,
+    "maxInzetU": 0.4930966469428007,
+    "verliesU": 11.994242763473531
    },
    "blackjack": {
-    "maxInzetU": 0.05,
-    "verliesU": 0.11552625000000094
+    "rang": 2,
+    "maxInzetU": 0.9861932938856014,
+    "verliesU": 2.278624260355048
    },
    "baccarat": {
-    "maxInzetU": 0.05,
-    "verliesU": 0.3702670245906914
+    "rang": 2,
+    "maxInzetU": 0.9861932938856014,
+    "verliesU": 7.3030971319662985
    },
    "videopoker": {
-    "maxInzetU": 0.02,
-    "verliesU": 0.06385338830282206
+    "rang": 2,
+    "maxInzetU": 0.3944773175542406,
+    "verliesU": 1.2594356667223283
    },
    "holdem": {
-    "maxInzetU": 0.02,
-    "verliesU": 0.41067674999999987
+    "rang": 2,
+    "maxInzetU": 0.3944773175542406,
+    "verliesU": 8.10013313609467
    }
   }
  },
