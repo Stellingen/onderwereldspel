@@ -142,7 +142,13 @@ function reken(k, sp, inv, worp) {
   }
   // mislukt: het gevolg van de soort (01 §6.1, §7.1, §7.2). De zachte start (de eerste 5 klussen) zit in K.pakkans en K.boete.
   const sterren = R.sterren(o.hitte);
-  const pak = J.pakkans(K.pakkans(o) * (1 + (agR.pakkans || 0)), sterren);
+  // vanaf vier sterren is een mislukte klus altijd raak (01 §7.1), behalve op de lage rangen: daar blijft de cel een tik op
+  // de vingers, ook als je hitte hoog is (speeltest eenvoud punt 20)
+  // de lage rangen (rang ≤ 3) nooit, daarna oplopend tot altijd vanaf rang 8 (K.pakLaag)
+  const pakKlus = K.pakkans(o) * (1 + (agR.pakkans || 0));
+  const altijd = J.pakkans(pakKlus, sterren);
+  const deel = (K.pakLaag(k.rang) - K.G.PAK_LAAG) / (1 - K.G.PAK_LAAG);
+  const pak = pakKlus + (altijd - pakKlus) * Math.max(0, Math.min(1, deel));
   if (pak > 0 && worp() < pak) {
     uit.opgepakt = true;
     uit.straf = J.straf(k.cel, sterren);
@@ -166,19 +172,26 @@ function reken(k, sp, inv, worp) {
 function vooruitzicht(k, sp, st, nu) {
   const { o, agE } = basisO(k, sp);
   const kans = x => rond(K.kans(Object.assign({}, o, x)), 1);
-  const hoogste = Math.max(K.buit(Object.assign({}, o, { overslaan: true }), 1 - 1e-9), K.buit(Object.assign({}, o, { s: 1 }), 1 - 1e-9));
+  // de bovenkant van elk bereik met de kleding die het meest geeft: wat je nu aan hebt telt pas na 60 s (routes/winkel.js),
+  // dus de lijst rekent ook met die outfit, zodat "hoogste buit" nooit overschreden wordt (speeltest eenvoud punt 24)
+  const oHoog = Object.assign({}, o, { kledingBuit: Math.max(o.kledingBuit || 0, Math.max(0, Number(sp.kledingBuitMax) || 0)) });
+  const top = x => K.buit(Object.assign({}, oHoog, x), 1 - 1e-9);
+  const hoogste = Math.max(top({ overslaan: true }), top({ s: 1 }));
+  // dezelfde bovenkant zonder de zachte start: wat deze klus na je eerste vijf geeft (Start en het rangmoment)
+  const hoogsteGewoon = Math.max(top({ overslaan: true, klusNr: undefined }), top({ s: 1, klusNr: undefined }));
   // de hitte na een mislukte klus met het slechtste spel: daarmee de sterren en de duur (het hoogste wat het kan worden)
   const hNa = Math.min(R.B.HITTE_MAX, st.hitte.w + K.hitte(Object.assign({}, o, { s: 0, gelukt: false })) * (1 - (agE.heat || 0) / 100));
   const sterren = R.sterren(hNa);
   const straf = k.cel ? J.straf(k.cel, sterren) : 0;
   const stNa = Object.assign({}, st, { hitte: { w: hNa, t: nu } });
-  const celS = straf > 0 ? Math.round(R.celDuurS(stNa, { straf }, nu)) : 0;
+  // de lage rangen hebben een grens (gedeeld/regels/misdaden.js celKapS): ook een mislukte vlucht (× CEL_MIS) blijft eronder
+  const celS = straf > 0 ? Math.round(Math.min(R.celDuurS(stNa, { straf }, nu), M.celKapS(k.rang) / VLUCHT.CEL_MIS)) : 0;
   return {
     // spelVan: de kans bij het zwakste spel dat nog kan lukken (s = NIETS_S); niets doen is 0
     klus: k.id, kansVoor: rond(K.kansVoor(o), 1), kansSnel: kans({ overslaan: true }), spelVan: kans({ s: K.G.NIETS_S }), spelTot: kans({ s: 1 }),
     // het echte bereik van K.buit: Snel in het onderste deel, een spel volgens de score (perfect bovenaan)
-    buitSnel: [K.buit(Object.assign({}, o, { overslaan: true }), 0), K.buit(Object.assign({}, o, { overslaan: true }), 1 - 1e-9)],
-    buitSpel: [K.buit(Object.assign({}, o, { s: 0 }), 0), K.buit(Object.assign({}, o, { s: 1 }), 1 - 1e-9)], hoogsteBuit: hoogste,
+    buitSnel: [K.buit(Object.assign({}, o, { overslaan: true }), 0), top({ overslaan: true })],
+    buitSpel: [K.buit(Object.assign({}, o, { s: 0 }), 0), top({ s: 1 })], hoogsteBuit: hoogste, hoogsteGewoon,
     celS, celMeegaanS: Math.round(celS * VLUCHT.CEL_MEEGAAN), straf, beslagMax: BESLAG_MAX_BUIT * hoogste, beslagDeel: R.B.BESLAG,
     // wat de politie nu zou nemen als je gepakt wordt: 5% van je contant, hooguit 3 × de hoogste buit
     beslag: Math.min(Math.floor(Math.max(0, sp.zwart || 0) * R.B.BESLAG), BESLAG_MAX_BUIT * hoogste),
@@ -198,17 +211,20 @@ async function vooruitzichten(c, id, nu) {
   const stand = RANG.stand(t.xp);
   const klusNr = await klusNummer(c, id);
   const per = {};
-  const kast = {}, agr = {};
+  const kast = {}, agr = {}, kastMax = {};
   for (const k of M.KLUSSEN) {
     if (k.rang > t.rang + 1) continue;
     if (!(k.soort in kast)) {
       kast[k.soort] = (await require('./winkel').kastVoorKlus(c, id, nu, k.soort)).eff;
+      // wat je nu aan hebt, ook als het nog geen 60 s aan is (dan telt het bij een klus straks wel)
+      const later = (await require('./winkel').kastVoorKlus(c, id, nu + 24 * 3600 * 1000, k.soort)).eff;
+      kastMax[k.soort] = Math.max(0, ((later && later.buit) || 0) / 100);
       agr[k.soort] = await require('./uiterlijk').achtergrondVoorKlus(c, id, nu, k.soort);
     }
     const vak = v.find(x => x.soort === 'vak' && x.sleutel === k.id);
     const sp = { rang: t.rang, stap: stand.stap, peetvaderSterren: stand.sterren, sterren: vak ? vakSterren(Number(vak.punten)) : 0,
       training: V.kans(k.soort, niveau), hitte: st.hitte.w, hp: st.hp.w, klusNr, kleding: kast[k.soort] || null, zwart: t.zwart,
-      achtergrond: agr[k.soort] && agr[k.soort].actief ? agr[k.soort] : null };
+      achtergrond: agr[k.soort] && agr[k.soort].actief ? agr[k.soort] : null, kledingBuitMax: kastMax[k.soort] || 0 };
     per[k.id] = vooruitzicht(k, sp, st, nu);
   }
   return per;

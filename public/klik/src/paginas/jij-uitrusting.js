@@ -193,9 +193,12 @@
   function zetMaat() {
     if (!st || !st.pop) return;
     let boven = 0;
+    // waar de onderkant ligt als het vastzit, niet waar het nu toevallig staat: een plakkende strook die nog niet vastzit,
+    // gaf een te grote waarde en schoof het vak over de tabs met een gat erboven (speeltest eenvoud punt 25)
     for (const el of document.querySelectorAll('.hud, .doelstrook')) {
       const cs = w.getComputedStyle(el);
-      if (cs.position === 'sticky' || cs.position === 'fixed') boven = Math.max(boven, el.getBoundingClientRect().bottom);
+      if (cs.position === 'fixed') boven = Math.max(boven, el.getBoundingClientRect().bottom);
+      else if (cs.position === 'sticky') boven = Math.max(boven, (parseFloat(cs.top) || 0) + el.getBoundingClientRect().height);
     }
     const uitEl = st.pop.closest('.uit');
     if (uitEl && boven) uitEl.style.setProperty('--uit-boven', Math.round(boven) + 'px');

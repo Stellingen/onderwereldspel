@@ -113,20 +113,18 @@ async function doeKlus(id, keuze = 'snel') {
   const vorig = await bannerVan(id);
   const knop = kaart.locator(keuze === 'spel' ? '.kk__speel' : '.kk__snel');
   try { await knop.click({ timeout: 4000 }); } catch (e) {
-    // iets ligt over de kaart (390 px): een speler moet wachten tot het weg is; de test gaat via het toetsenbord
-    if (!meting.meldingOverLijst) {
-      // wat ligt er op het midden van de knop (zo weten we wat de tik opving)
-      const wat = await knop.evaluate(b => {
-        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-        const el = document.elementFromPoint(x, y);
-        const naam = e => e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') : 'niets';
-        return `${naam(el)} op ${Math.round(x)},${Math.round(y)}${el && b.contains(el) ? ' (de knop zelf)' : ''}${document.querySelector('dialog[open]') ? ', venster open: ' + naam(document.querySelector('dialog[open]')) : ''}`;
-      }).catch(e => 'onbekend: ' + e.message);
-      meting.meldingOverLijst = wat;
-      noteer(`iets ligt over de kaarten en vangt de tik op (390 px): ${wat}`); await beeld('23-iets-over-lijst');
-    }
-    await knop.focus();
-    await page.keyboard.press('Enter');
+    // iets ligt over de kaart (390 px), bijvoorbeeld het rangmoment: een speler tikt gewoon op de plek van de knop. Dat
+    // moet de klus starten (het moment geeft die tik door); lukt dat niet, dan meldt wachtUitslag "geen uitslag"
+    const wat = await knop.evaluate(b => {
+      const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const el = document.elementFromPoint(x, y);
+      const naam = e => e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') : 'niets';
+      return `${naam(el)}${document.querySelector('dialog[open]') ? ', venster open: ' + naam(document.querySelector('dialog[open]')) : ''}`;
+    }).catch(e2 => 'onbekend: ' + e2.message);
+    meting.overKaart = (meting.overKaart || []).concat(wat).slice(0, 5);
+    meld(`over de kaart lag ${wat}; de test tikt op de plek van de knop zoals een speler`);
+    const box = await knop.boundingBox();
+    if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   }
   return { vorig };
 }

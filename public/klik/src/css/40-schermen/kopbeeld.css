@@ -14,7 +14,9 @@
   filter:drop-shadow(-2px -1px 0 rgb(255 226 160 / .45)) drop-shadow(0 10px 14px rgb(0 0 0 / .5))}
 .kopbeeld h1{/* beeld */color:#FFF8E8;text-shadow:0 2px 10px rgb(0 0 0 / .6);text-transform:uppercase;letter-spacing:.03em}
 [data-deel] .kopbeeld{border-block-end:2px solid var(--deel)}
-.kopbeeld p{/* beeld */color:#D2D8DA;margin-block-start:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* de zin mag over twee regels (speeltest eenvoud punt 10: "Hoe lang nog en wat je intus..." kapte af) */
+.kopbeeld p{/* beeld */color:#D2D8DA;margin-block-start:2px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  line-clamp:2;text-wrap:balance;font-size:var(--t-s);line-height:var(--l-s)}
 .kopbeeld .terug{/* beeld */color:#D2D8DA}
 .kopbeeld .terug:hover{/* beeld */color:#FFF8E8}
 /* bajes: tralies voor je personage en het blauwe licht van een zwaailamp */

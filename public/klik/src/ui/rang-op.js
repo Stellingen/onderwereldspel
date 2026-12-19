@@ -43,6 +43,7 @@
   // uit de regels met goed spel op stap 1 van de nieuwe rang (en de zachte start als die nog loopt)
   function hoogste(k, rang) {
     const L = OW.klussen && OW.klussen.lokaal, sv = L && L.srv && L.srv[k.id];
+    if (sv && sv.hoogsteBuit > 0) return sv.hoogsteBuit;
     if (sv && Array.isArray(sv.buitSpel) && sv.buitSpel[1] > 0) return sv.buitSpel[1];
     try {
       const K = OW.regels.kans;
@@ -154,6 +155,17 @@
     });
     const kop = v.el.querySelector('h2');
     if (kop) kop.style.setProperty('--letters', String(rang.naam.length));
+    // Een tik op het moment sluit het. Viel die tik op de plek van Speel of Snel van een kluskaart eronder (je zat in het
+    // ritme van tik, spel, geld), dan krijgt die knop de tik ook: het moment vangt nooit een klus op (eerste-uur, 390 px)
+    v.el.addEventListener('click', e => {
+      if (e.target && e.target.closest && e.target.closest('button,a,input,select,textarea')) return;
+      const x = e.clientX, y = e.clientY;
+      const knop = Array.from(document.querySelectorAll('#pagina .kk__speel, #pagina .kk__snel')).find(b => {
+        const r = b.getBoundingClientRect();
+        return r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      });
+      if (knop) setTimeout(() => { if (knop.isConnected && !OW.venster.open) knop.click(); }, 0);
+    }, true);
     openNu = v;
     if (OW.geluid && OW.geluid.speel) { try { OW.geluid.speel('rang-omhoog'); } catch (e) { /* geen geluid is geen fout */ } }
     return v;

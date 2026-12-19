@@ -236,6 +236,11 @@ test('aantrekken: alleen wat je hebt; leden en gratis spelers met dezelfde kast 
   assert.equal((await post('/api/uitrusting/aan', ids[0], { aan: { jas: { id: 'bomber', variant: 'zwart' } } })).status >= 400, true);
   assert.equal((await post('/api/uitrusting/aan', ids[0], { aan: { broek: { id: 'tee', variant: basis('tee') } } })).json.code, 'ongeldig');
   assert.equal((await post('/api/uitrusting/aan', ids[0], { aan: { hoofd: { id: 'muts', variant: basis('muts') } } })).json.code, 'niet_van_jou');
+  // in de cel mag je je omkleden: de bajes zegt dat het kan (speeltest eenvoud punt 12)
+  await db.q('INSERT INTO justitie (account_id, cel_tot, bijgewerkt_op) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE cel_tot = VALUES(cel_tot)', [ids[1], new Date(klok + 5 * MIN), new Date(klok)]);
+  const cel = await post('/api/uitrusting/aan', ids[1], { aan: { hoofd: { id: 'pet', variant: basis('pet') } } });
+  assert.equal(cel.status, 200, JSON.stringify(cel.json));
+  assert.deepEqual(cel.json.kast.aan, { hoofd: { id: 'pet', variant: basis('pet') } });
 });
 
 test('mond, overjas en riem (18 dec avond): in de winkel, kopen, aantrekken, terug in de kast en het effect telt mee', async () => {

@@ -113,8 +113,9 @@ test('de schil staat er, één keer, zonder fouten; geen zijwaarts scrollen op 3
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
       assert.match(uit.zwart, /^€ \d/, 'contant geld uit OW.geld');
       // een nieuw account met personage krijgt eerst de opdrachten van Mo (M1-24, prioriteit mo); de strook op de telefoon
-      // toont alleen Mo en wijkt op Start (daar is zijn klus Klus nu), het doel in de HUD op de computer ook het volgende doel
-      assert.match(uit.doel, breed < 1024 ? /^$/ : /^(Word Straatschoffie nog \d+ XP|.+ Opdracht van Mo)$/);
+      // toont alleen Mo en wijkt op Start (daar is zijn klus Klus nu). Op de computer staat in de HUD het volgende doel, maar
+      // niet Mo's opdracht die Start al toont (anders stond hij er dubbel)
+      assert.match(uit.doel, breed < 1024 ? /^$/ : /^(|Word Straatschoffie nog \d+ XP)$/);
       assert.match(uit.hudNaam, /^Contant, zwart geld: € \d/, 'de naam begint met wat er staat, met de uitleg ervoor in .vh');
       // de zichtbare plek: tabbalk op de telefoon, zijbalk op de computer
       assert.equal(await page.locator(breed < 1024 ? '.tabbalk' : '.zijbalk').isVisible(), true);

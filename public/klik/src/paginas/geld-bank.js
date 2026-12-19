@@ -272,7 +272,9 @@
         ${knop('bank-haal', 'pijl-neer', t.knopOpnemen, { slot: spaarDicht, reden: spaarDicht ? t.slot(rangNaam(m.spaar.vanafRang)) : m.spaar.saldo <= 0 ? t.geenSpaar : '' })}
         ${r >= m.deposito.vanafRang ? knop('bank-dep', 'deposito', t.knopVastzetten, {}) : ''}
         ${r >= R_BEURS ? h`<a class="bank-knop" href="/game/geld/beurs" data-nav><span class="bank-knop__rond">${ico('beleggen')}</span><span class="bank-knop__tekst">${t.knopBeleggen}</span></a>` : ''}
-      </div>`;
+      </div>
+      ${m.tegoed.zwart > 0 ? h`<p class="bank-contant">${ico('info', 'ico ico--s')}<span>${t.contantRegel(euro(m.tegoed.zwart, 'gewoon'))}</span>
+        <a class="knop knop--klein" href="/game/geld/witwassen" data-nav>${t.naarWitwassen}</a></p>` : ''}`;
   }
 
   function spaarHtml(t, m) {

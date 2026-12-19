@@ -211,8 +211,14 @@
     // hetzelfde getal als "hoogste buit" op hun kaart en in het rangmoment (ui/rang-op.js): goed gespeeld, eerste stap.
     // Altijd de gewone buit, niet die van de zachte start: die is voorbij als je de volgende rang haalt, en zo springt het
     // getal niet na je eerste klus (speeltest eenvoud punt 4)
-    const K = R().kans;
-    const hoog = k => { try { return K.buit({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }, 1 - 1e-9); } catch (e) { return k.hi; } };
+    // Van de server als die er is (hoogsteGewoon: met je kleding, zonder de zachte start), anders uit de regels
+    // (speeltest eenvoud punt 24: dit getal wordt nooit overschreden)
+    const K = R().kans, L = OW.klussen && OW.klussen.lokaal;
+    const hoog = k => {
+      const sv = L && L.srv && L.srv[k.id];
+      if (sv && sv.hoogsteGewoon > 0) return sv.hoogsteGewoon;
+      try { return Math.max(K.buit({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }, 1 - 1e-9), K.buit({ klus: k, rang: r.volgende.nr, stap: 1, overslaan: true }, 1 - 1e-9)); } catch (e) { return k.hi; }
+    };
     const hi = nieuw.reduce((m, k) => Math.max(m, hoog(k)), 0);
     const open = nieuwNu(r.volgende.nieuw);
     return t.geeft(nieuw.length, hi ? geld(hi, 'gewoon') : '', open);

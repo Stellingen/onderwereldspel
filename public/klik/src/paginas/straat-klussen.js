@@ -115,16 +115,20 @@
 
   function eigen(i) { return R().misdaden.KLUSSEN.filter(k => k.rang <= i.rang); }
 
+  // De klus voor Klus nu: de best betalende die nu kan van je eigen rang (speeltest eenvoud punt 24: nooit bedelen voor
+  // een Onderbaas); kan daarvan nu geen, dan de best betalende van een lagere rang, hoogste rang eerst.
   function beste(i, behalve) {
-    let top = null, topW = -Infinity;
+    const per = new Map();
     for (const k of eigen(i)) {
       if (k.id === behalve) continue;
       const d = doel(k, i);
       if (!d.kan) continue;
       const v = waarde(d, i);
-      if (v > topW) { topW = v; top = d; }
+      const p = per.get(k.rang);
+      if (!p || v > p.v) per.set(k.rang, { v, d });
     }
-    return top;
+    for (let r = i.rang; r >= 0; r--) if (per.has(r)) return per.get(r).d;
+    return null;
   }
 
   // er kan niets: waarom, en wanneer het eerst weer kan. Per klus telt wat het laatst klaar is (wachttijd of energie);
@@ -146,7 +150,8 @@
   }
 
   function goedkoopsteEnergie(i) { let m = 0; for (const k of eigen(i)) if (!m || k.en < m) m = k.en; return m; }
-  const isEerste = i => (i.klusNr === 1);
+  // de allereerste klus van een nieuwe speler (rang 0); een speler die hoger begint, krijgt meteen een klus van zijn rang
+  const isEerste = i => (i.klusNr === 1 && !(i.rang > 0));
   const icoon = k => KLUS_ICO[k.id] || SOORT_ICO[k.soort] || 'zak';
   const kansKlasse = k => (k >= 70 ? 'kans--hoog' : k >= 50 ? 'kans--mid' : 'kans--laag');
 
@@ -252,9 +257,12 @@
     const sv = srvVan(k), b = sv && (keuze === 'spel' ? sv.buitSpel : sv.buitSnel);
     if (Array.isArray(b) && b.length === 2) return b;
     const K = R().kans, o = { klus: k, rang: i.rang, stap: i.stap, klusNr: i.klusNr == null ? undefined : i.klusNr };
-    if (keuze === 'spel') return [K.buit(Object.assign({ s: 0 }, o), 0), K.buit(Object.assign({ s: 1 }, o), 1 - 1e-9)];
+    // zonder het klusnummer (de server antwoordde nog niet) de bovenkant van de zachte start erbij, zodat "hoogste buit"
+    // nooit overschreden wordt (speeltest eenvoud punt 24)
+    const hoog = x => Math.max(K.buit(Object.assign({}, o, x), 1 - 1e-9), i.klusNr == null ? K.buit(Object.assign({}, o, x, { klusNr: 1 }), 1 - 1e-9) : 0);
+    if (keuze === 'spel') return [K.buit(Object.assign({ s: 0 }, o), 0), hoog({ s: 1 })];
     const sn = Object.assign({ overslaan: true }, o);
-    return [K.buit(sn, 0), K.buit(sn, 1 - 1e-9)];
+    return [K.buit(sn, 0), hoog({ overslaan: true })];
   }
   function buitBereik(k, i, keuze) { const b = buitGrenzen(k, i, keuze); return TX().blad.bereik(geld(b[0]), geld(b[1])); }
   // een vaste wachttijd in een zin: "2 min 55 s", "18 min" (niet "2:55", dat is een afteller)

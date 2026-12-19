@@ -514,3 +514,26 @@ test('XP uit dagdoelen telt mee in de daggrens van XP zonder energie', async () 
   assert.equal(r.status, 200, JSON.stringify(r.json));
   assert.equal(r.json.opgehaald.beloning.xp, Math.round(D.beloningDoel(rang).xp * 0.25));
 });
+
+test('speeltest eenvoud punt 13: het bedrag op de kaart is wat je bij ophalen krijgt, ook als je rang intussen steeg', async () => {
+  const id = await account();                            // rang 0 als de doelen gehaald worden
+  const dag = (await kijk(id)).dag;
+  for (let v = 1; v <= 3; v++) await zet(id, v, 'klus_n', 1);
+  await klus(id);
+  klok += 60 * 1000;
+  await opdracht.voer(db, { accountId: id, sleutel: null, route: 'test/doelen', nu: klok }, o => o.boek('xp', 3000, 'start'));
+  const rangNu = Number((await db.q('SELECT rang FROM tegoed WHERE account_id = ?', [id]))[0].rang);
+  assert.ok(rangNu > 0 && D.beloningDoel(rangNu).geld > D.beloningDoel(0).geld, 'de rang is intussen hoger');
+  for (let v = 1; v <= 3; v++) {
+    klok += 1000;
+    const voor = await kijk(id);
+    const getoond = voor.doelen.find(d => d.dag === dag && d.vak === v).beloning;
+    assert.equal(getoond.geld, D.beloningDoel(0).geld, 'de rang van het moment van halen');
+    const alle = voor.alleDrie.beloning;
+    const x = await post('/api/doelen/ophalen', id, { dag, vak: v });
+    assert.equal(x.status, 200, JSON.stringify(x.json));
+    assert.equal(x.json.opgehaald.beloning.geld, getoond.geld, `doel ${v}: geld`);
+    assert.equal(x.json.opgehaald.beloning.xp, getoond.xp, `doel ${v}: XP`);
+    if (v === 3) assert.equal(x.json.bonus.geld, alle.geld, 'alle drie: het getoonde bedrag');
+  }
+});

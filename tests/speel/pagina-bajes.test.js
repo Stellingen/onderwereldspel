@@ -129,6 +129,7 @@ test('borg betalen zet je direct vrij en werkt geld en schil bij', async () => {
     await page.waitForSelector('.bajes__knop[data-arg="bank"]');
     const bankVoor = await page.evaluate(() => T.tegoed.bank);
     const prijs = await page.evaluate(() => T.bron.cel.borg.bank);
+    const hudVoor = await page.evaluate(() => document.querySelector('[data-s="bank"]').textContent);
     await page.click('.bajes__knop[data-arg="bank"]');
     await page.waitForSelector('text=Je bent vrij');
     const na = await page.evaluate(() => ({
@@ -137,10 +138,11 @@ test('borg betalen zet je direct vrij en werkt geld en schil bij', async () => {
     }));
     assert.equal(na.cel, null);
     assert.ok(bankVoor - na.bank >= prijs - 1000 && bankVoor - na.bank <= prijs, 'de borg is van de bank af');
-    assert.equal(na.tab, 'Straat');
+    assert.equal(na.tab, 'Misdaden');
     assert.notEqual(na.href, '/game/bajes');
     assert.match(na.melding, /Borg betaald\. Je bent vrij\./);
-    await page.waitForFunction(b => document.querySelector('[data-s="bank-klein"]') && !document.querySelector('[data-s="bank-klein"]').textContent.includes(b), String(bankVoor / 100));
+    // het bedrag op de bank in de HUD (eenvoudronde: [data-s="bank"], één telling met Bank en Start) volgt zonder herladen
+    await page.waitForFunction(v => document.querySelector('[data-s="bank"]').textContent !== v, hudVoor);
     assert.equal(laden(), 1, 'niet herladen');
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
@@ -155,7 +157,7 @@ test('als de celtijd om is, ben je zonder herladen vrij', async () => {
     await page.waitForSelector('.bajes__teller');
     await page.waitForSelector('text=Je bent vrij', { timeout: 12000 });
     const uit = await page.evaluate(() => ({ tab: document.querySelector('a[data-plek="straat"] .zijbalk__naam').textContent, knop: document.querySelector('#pagina .knop--hoofd').getAttribute('href') }));
-    assert.equal(uit.tab, 'Straat');
+    assert.equal(uit.tab, 'Misdaden');
     assert.equal(uit.knop, '/game/straat/klussen');
     // de server weet het ook: na de wekker één keer opgehaald, hitte −20 zit in T
     await page.waitForFunction(() => T.justitie && T.justitie.cel_tot === null);

@@ -57,8 +57,9 @@
 .uit-podium__midden{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);min-inline-size:0}
 .uit-pop{/* beeld */display:block;block-size:var(--uit-pop);inline-size:var(--toneel-b,auto);max-inline-size:100%;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .35));
   touch-action:pan-y;cursor:grab}
-/* naast de man: draaien (pijltjes; vegen over de man kan ook) en inzoomen op de plek van het stuk dat je bekijkt */
-.uit-toneel__knop{/* beeld */position:absolute;inset-block-start:calc(var(--uit-pop) * .5);display:grid;place-items:center;inline-size:var(--raak);block-size:var(--raak);
+/* naast de man: draaien (pijltjes ter hoogte van de benen, niet over de handen; vegen over de man kan ook) en inzoomen op de
+   plek van het stuk dat je bekijkt */
+.uit-toneel__knop{/* beeld */position:absolute;inset-block-start:calc(var(--uit-pop) * .7);display:grid;place-items:center;inline-size:var(--raak);block-size:var(--raak);
   border-radius:50%;background:rgb(10 17 21 / .55);border:1px solid #33454f;color:#D9E0E2;touch-action:manipulation;transition:transform var(--d-druk) var(--e-std)}
 .uit-toneel__knop--l{inset-inline-start:2px}
 .uit-toneel__knop--r{inset-inline-end:2px}
@@ -274,10 +275,15 @@
 
 /* ---------------------------------------------------------------- telefoon: podium plakt, passen als blad onderin */
 @media (width < 1024px){
-  /* plakken alleen tijdens het passen: bij gewoon kijken door de winkels nam het vak de helft van het scherm (speeltest eenvoud 12) */
-  .uit-podium{inset-block-start:var(--uit-boven,var(--hud-h));z-index:var(--stapel-plak);padding-block:var(--s-2) var(--s-1)}
-  .uit:has(.uit-pas) .uit-podium{position:sticky;box-shadow:0 -10px 0 0 var(--bg),var(--schaduw-2)}
+  /* plakken alleen tijdens het passen: bij gewoon kijken door de winkels nam het vak de helft van het scherm (speeltest
+     eenvoud 12 en 25); --uit-boven is de onderkant van wat bovenin vast staat (jij-uitrusting.js zetMaat) */
+  /* de afstand tot boven alleen bij plakken: op het vak zelf (position: relative) schoof hij het vak omlaag over de tabs */
+  .uit-podium{z-index:var(--stapel-plak);padding-block:var(--s-2) var(--s-1)}
+  .uit:has(.uit-pas) .uit-podium{position:sticky;inset-block-start:var(--uit-boven,var(--hud-h));box-shadow:0 -10px 0 0 var(--bg),var(--schaduw-2)}
   .uit-podium__uit{min-block-size:24px}
+  /* drie winkels naast elkaar: de naam heel ("Schapenstraat", speeltest eenvoud 12) */
+  .uit-winkel{padding-inline:8px}
+  .uit-winkel b{font-size:13px;letter-spacing:-.01em}
   .uit-badge{block-size:24px;font-size:var(--t-xs)}
   .uit-slots{gap:4px}
   .uit-slot{min-block-size:38px;padding:3px 0 2px}
@@ -313,7 +319,7 @@
   .uit:has(.uit-pas) .uit-slot__naam{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media (height < 700px) and (width < 1024px){
-  .uit-podium{position:relative;inset-block-start:auto}
+  .uit:has(.uit-pas) .uit-podium{position:relative;inset-block-start:auto}
 }
 
 /* ---------------------------------------------------------------- computer: drie kolommen */

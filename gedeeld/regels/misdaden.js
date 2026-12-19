@@ -63,7 +63,10 @@
     CEL_BASIS: 2, CEL_PER_RANG: 1.6, CEL_MAX: 60,
     CEL_DEEL: 0.55,                // de cel is korter dan in 01, zodat een arrestatie niet meteen de hele sessie kost
     REF_EN_BASIS: 5, REF_EN_PER_RANG: 0.8,   // de energie per klus uit 01 §6.3: maat voor hitte, pakkans, schade en FIOD
-    HITTE_MISLUKT: 3
+    HITTE_MISLUKT: 3,
+    // De cel op de lage rangen is een tik op de vingers (speeltest eenvoud punt 20): hooguit 2 minuten tot en met rang 3,
+    // ook na een mislukte vlucht, met hitte en herhaling; daarna per rang 2,5 minuut ruimer, vanaf rang 8 geen grens meer
+    CEL_KAP_S: 120, CEL_KAP_TOT: 3, CEL_KAP_STAP_S: 150, CEL_KAP_VANAF: 8
   });
 
   // [rang, id, naam, soort, minigame, basiskans, hitte bij gelukt]
@@ -167,6 +170,12 @@
   function deel(r, soort, en) { return en / ((F.REF_EN_BASIS + F.REF_EN_PER_RANG * r) * SOORTEN[soort].en); }
 
   // Celstraf in minuten (Gratis, zonder hitte en recidive), 01 §6.3. Hooguit CEL_MAX, minstens 1 minuut.
+  // De langste cel (in seconden, ook na een mislukte vlucht) voor een klus van rang r; Infinity vanaf CEL_KAP_VANAF.
+  function celKapS(r) {
+    if (r >= F.CEL_KAP_VANAF) return Infinity;
+    return F.CEL_KAP_S + F.CEL_KAP_STAP_S * Math.max(0, r - F.CEL_KAP_TOT);
+  }
+
   function celstraf(r, soort) {
     var f = SOORTEN[soort].cel;
     if (!f) return 0;
@@ -229,6 +238,7 @@
     gemiddelde: gemiddelde,
     wachttijd: wachttijd,
     celstraf: celstraf,
+    celKapS: celKapS,
     deel: deel
   };
 });

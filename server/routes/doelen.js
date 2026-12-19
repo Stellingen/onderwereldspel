@@ -387,8 +387,22 @@ async function overzicht(o, b) {
   });
   const st = await meet(o.c, o.accountId, sp, items, o.nu);
   const stVan = new Map(nog.map((r, i) => [r.dag + ':' + r.vak, st[i]]));
-  const bel = D.beloningDoel(sp.rang);
   const ru = await ruimte(o.c, o.accountId, sp.rang, o.nu);
+  // Wat je echt krijgt bij ophalen, uit dezelfde regels als ophalen(): de rang van het moment dat het doel gehaald werd,
+  // geld hooguit de ruimte onder het weekplafond, XP hooguit wat de daggrens nog toelaat. Zo springt het bedrag niet bij
+  // ophalen (speeltest eenvoud punt 13: eerst € 260, daarna € 200).
+  const verwacht = async (rang) => {
+    const x = D.beloningDoel(rang);
+    return { geld: Math.min(x.geld || 0, ru.ruimte), xp: x.xp ? await xpBuiten(o.c, o.accountId, o.tegoed.rang, x.xp, o.nu) : 0, punten: x.punten || 0 };
+  };
+  const bel = await verwacht(sp.rang);
+  const belAf = new Map();
+  for (const r of lijst) {
+    if (r.af_op == null || r.opgehaald_op != null) continue;
+    const rg = await rangOp(o.c, o.accountId, ms(r.af_op), o.tegoed.rang);
+    if (!belAf.has(rg)) belAf.set(rg, await verwacht(rg));
+    belAf.set(r.dag + ':' + r.vak, belAf.get(rg));
+  }
   const doelen = lijst.filter(r => D.doel(r.doel_id)).map(r => {
     const d = D.doel(r.doel_id);
     const n = Number(r.n), alt = r.alt_n == null ? null : Number(r.alt_n);
@@ -398,15 +412,20 @@ async function overzicht(o, b) {
       dag: r.dag, vak: Number(r.vak), id: r.doel_id, focus: d.focus, tekst: D.doelTekst(d, n, alt, euro), geld: !!d.geld,
       n, voortgang: af ? n : s.waarde, alt: alt == null ? null : { n: alt, voortgang: af ? null : s.altWaarde },
       af, afOp: ms(r.af_op), opgehaald: r.opgehaald_op != null, tot: ms(r.tot), gestapeld: r.dag !== dag,
-      beloning: r.opgehaald_op != null ? leesJson(r.beloning) : bel
+      beloning: r.opgehaald_op != null ? leesJson(r.beloning) : belAf.get(r.dag + ':' + r.vak) || bel
     };
   });
+  // de bonus voor alle drie: op de rang van het laatst gehaalde doel als ze alle drie af zijn, anders op de rang van nu
+  let rangAlle = sp.rang;
+  const afVandaag = vandaag.filter(r => r.af_op != null);
+  if (afVandaag.length === D.G.DOELEN_PER_DAG) rangAlle = await rangOp(o.c, o.accountId, Math.max(...afVandaag.map(r => ms(r.af_op))), o.tegoed.rang);
+  const alle = D.beloningAlle(rangAlle);
   const dd = await rijen(o.c, 'SELECT ruil, bonus_op FROM doel_dag WHERE account_id = ? AND dag = ?', [o.accountId, dag]);
   return {
     nu: o.nu, dag, volgendeWissel: TIJD.volgendeWissel(o.nu), focus: sp.focus, focussen: D.FOCUS,
     ruil: { gedaan: Number(dd[0].ruil), max: LID.dagdoelenRuilen[LID.tier(sp.tier)] },
     doelen,
-    alleDrie: { beloning: D.beloningAlle(sp.rang), opgehaald: dd[0].bonus_op != null },
+    alleDrie: { beloning: Object.assign({}, alle, { geld: Math.min(alle.geld || 0, ru.ruimte) }), opgehaald: dd[0].bonus_op != null },
     reeks: b.reeks,
     boost: await boostStand(o.c, o.accountId, sp.tier, o.nu),
     plafond: ru

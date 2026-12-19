@@ -398,7 +398,7 @@ test('Snel (overslaan): de kans vooraf, buit × 1,0, XP × 0,66; pechbuffer na t
   const zonderPech = K.kans({ klus: k, rang: 0, hitte: h, misOpRij: 0, klusNr: 13, overslaan: true });
   assert.equal(c.json.uitslag.kans, Math.round((zonderPech + 6) * 10) / 10, 'pechbuffer +6 na twee keer mis');
   assert.equal(c.json.uitslag.gelukt, true);
-  assert.equal(c.json.uitslag.buit, k.lo);
+  assert.equal(c.json.uitslag.buit, K.buit({ klus: k, rang: 0, stap: 1, overslaan: true, klusNr: 13 }, 0), 'laagste buit van Snel (± 6% rond het midden)');
   assert.equal(c.json.uitslag.xp, Math.round(k.xp * 0.66));
   assert.equal((await db.q("SELECT * FROM vaardigheid WHERE account_id = ? AND soort = 'vak'", [id])).length, 0, 'overslaan telt niet voor vakmanschap');
   assert.ok((await tegoed.afstem(db, id)).ok);
@@ -443,12 +443,15 @@ test('gevolgen: tot klus 5 geen cel of boete; daarna cel met beslag; inleg voora
   // niet met de score van daarna (speeltest desktop punt 1: één getal voor blad, meegaan en bajes)
   assert.equal(a.json.vooruitzicht.celS, u.cel.duurS);
   const hitte = K.hitte({ klus: k, s: 0, gelukt: false });
-  const duurS = k.cel * 60 * (1 + hitte / 200);
+  // op de lage rangen met een grens: ook een mislukte vlucht (× 1,25) blijft binnen 2 minuten (speeltest eenvoud punt 20)
+  const duurS = Math.min(k.cel * 60 * (1 + hitte / 200), MIS.celKapS(k.rang) / klus.VLUCHT.CEL_MIS);
+  assert.ok(MIS.celKapS(k.rang) === 120 && duurS < k.cel * 60, 'de grens werkt hier');
   assert.equal(u.cel.duurS, Math.round(duurS));
   assert.ok(Math.abs(e.json.bronnen.cel.tot - (klok + Math.round(duurS) * S)) <= 1);
   assert.equal(e.json.tegoed.zwart, 9500);
-  klok += 2 * MIN;
+  klok += 60 * S;
   assert.deepEqual([(await start(id, 'envelop')).json.code], ['in_cel']);
+  klok += 60 * S;                                            // na 2 minuten weer vrij
 
   // smokkel: inleg vooraf van het zwart; zonder genoeg zwart geen ticket
   const sm = await account({ xp: 330, klussen: 10 });
@@ -482,6 +485,90 @@ test('gevolgen: tot klus 5 geen cel of boete; daarna cel met beslag; inleg voora
   assert.equal(g.json.uitslag.gezondheid, -sb.gezondheid);
   assert.equal(g.json.bronnen.gezondheid, 100 - sb.gezondheid);
   for (const x of [nieuw, id, sm, fr, gw]) assert.ok((await tegoed.afstem(db, x)).ok);
+});
+
+test('punt 27: de allereerste klus lukt altijd, ook met Snel en met de slechtste worp, met de beginnersbuit; de tweede niet vanzelf', async () => {
+  const id = await account();
+  const k = MIS.klus('bedelen');
+  worpen.push(0.999999, 0.999999);                           // de slechtste worp: zou bij elke kans onder 100 mislukken
+  const a = await overslaan(id, 'bedelen');
+  assert.equal(a.status, 200);
+  const u = a.json.uitslag;
+  assert.equal(u.klusNr, 1);
+  assert.equal(u.kans, 100);
+  assert.equal(u.gelukt, true);
+  const bereik = K.buitBereik({ klus: k, klusNr: 1 });
+  assert.ok(u.buit >= bereik[0] * 0.9 && u.buit <= bereik[1], `beginnersbuit ${u.buit} in ${bereik}`);
+  assert.ok(u.buit >= 10000, 'de grote beginnersbuit (minstens € 100)');
+  // nummer twee: gewoon de kans van Snel, ook mislukken kan (maar zonder cel)
+  klok += 20 * S;
+  worpen.push(0.999999);                                     // mislukt (zachte start: geen worp voor de cel)
+  const b = await overslaan(id, 'bedelen');
+  assert.equal(b.json.uitslag.klusNr, 2);
+  assert.ok(b.json.uitslag.kans < 100);
+  assert.equal(b.json.uitslag.gelukt, false);
+  assert.equal(b.json.uitslag.cel, null);
+  // de regel zelf: alleen klus 1, en niets doen in het spel blijft 0
+  assert.equal(K.kans({ klus: k, rang: 0, klusNr: 1, overslaan: true }), 100);
+  assert.equal(K.kans({ klus: k, rang: 0, klusNr: 1, s: 0.2 }), 100);
+  assert.equal(K.kans({ klus: k, rang: 0, klusNr: 1, s: 0.05 }), 0);
+  assert.equal(K.kans({ klus: k, rang: 0, klusNr: 1, niets: true }), 0);
+  assert.ok(K.kans({ klus: k, rang: 0, klusNr: 2, overslaan: true }) < 100);
+  assert.ok((await tegoed.afstem(db, id)).ok);
+});
+
+test('punt 24: "hoogste buit" uit de lijst wordt nooit overschreden: ook in de zachte start, met nieuwe kleding en voor een speler die hoger begint', async () => {
+  const lijst = async id => (await vraag('/api/klus', { id })).json.klussen;
+  // een Onderbaas zonder klussen: de lijst en de uitslag rekenen allebei met de zachte start
+  const baas = await account({ xp: 240000 });
+  await geef(baas, 'zwart', 100000000);                        // inleg en steekpenning
+  for (const kid of ['aanbesteding', 'geneve', 'zuidamerika', 'casinokraak', 'privejet', 'onlinecasino', 'aanbesteding']) {
+    klok += 60 * MIN;                                          // energie en wachttijd
+    const v = (await lijst(baas))[kid];
+    assert.ok(v && v.hoogsteBuit > 0, kid);
+    worpen.push(0.0, 0.999999);                                // gelukt, de hoogste worp voor de buit
+    const ov = await overslaan(baas, kid);
+    assert.equal(ov.status, 200, JSON.stringify(ov.json));
+    const u = ov.json.uitslag;
+    assert.equal(u.gelukt, true, `${kid} klus ${u.klusNr}`);
+    assert.ok(u.buit <= v.hoogsteBuit, `${kid} klus ${u.klusNr}: ${u.buit} boven ${v.hoogsteBuit}`);
+    assert.ok(u.buit <= v.buitSnel[1], `${kid}: Snel binnen zijn eigen bereik`);
+    assert.ok(v.hoogsteGewoon > 0 && v.hoogsteGewoon <= K.buitMax({ klus: kid }));
+  }
+  // kleding die net aan is (nog geen 60 s): de lijst rekent er al mee, de klus straks ook
+  const C = require('../../gedeeld/persoon/catalogus');
+  const aan = { hoofd: { id: 'leerpet', variant: 'zwart-leer' } };
+  assert.ok(C.fx(aan, 'straat').eff.buit > 0, 'de leren pet geeft buit');
+  const id = await account({ klussen: 10 });
+  await geef(id, 'zwart', 100);                              // het tegoed bestaat (zoals bij elke echte speler)
+  await db.q(`INSERT INTO kast (account_id, aan, toon, sinds, telt, telt_sinds, outfits, bijgewerkt_op)
+    VALUES (?, ?, '{}', ?, '{}', ?, '[]', ?)`, [id, JSON.stringify(aan), new Date(klok - 10 * S), new Date(klok - 10 * S), new Date(klok)]);
+  const lv = await vraag("/api/klus", { id });
+  assert.equal(lv.status, 200, JSON.stringify(lv.json).slice(0, 300));
+  const v = lv.json.klussen.bedelen;
+  assert.ok(v, JSON.stringify(lv.json).slice(0, 400));
+  klok += 2 * MIN;
+  worpen.push(0.0, 0.999999);
+  const u = (await overslaan(id, 'bedelen')).json.uitslag;
+  assert.equal(u.gelukt, true);
+  assert.ok(u.buit <= v.hoogsteBuit, `met kleding: ${u.buit} boven ${v.hoogsteBuit}`);
+  assert.ok(u.buit <= v.buitSnel[1], `met kleding: Snel ${u.buit} boven ${v.buitSnel[1]}`);
+});
+
+test('punt 20: op de lage rangen maakt hoge hitte (vier sterren) een mislukte klus niet altijd raak; vanaf rang 8 wel', () => {
+  const r = MG.rng(20); const N = 4000;
+  const telPak = (id, rang) => {
+    let pak = 0, mis = 0;
+    for (let i = 0; i < N; i++) {
+      const u = klus.reken(MIS.klus(id), { rang, stap: 1, sterren: 0, training: 0, hitte: 90, hp: 100, misOpRij: 0, klusNr: 50 }, { overslaan: true }, r);
+      if (!u.gelukt) { mis++; if (u.opgepakt) pak++; }
+    }
+    return pak / mis;
+  };
+  const laag = telPak('autokraak', 2);
+  assert.ok(laag < 0.2, `rang 2 bij vier sterren: ${laag.toFixed(2)} van de mislukte klussen raak`);
+  assert.ok(telPak('villa', 4) > laag, 'oplopend met de rang');
+  assert.equal(telPak('juwelier', 8), 1, 'vanaf rang 8: vier sterren is altijd raak (01 §7.1)');
 });
 
 test('tienduizend gesimuleerde klussen per klus op een vast zaad: slaagkans binnen vier standaardfouten van de formule', () => {

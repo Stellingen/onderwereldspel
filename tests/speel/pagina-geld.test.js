@@ -131,7 +131,7 @@ test('Bank: alles wat de server aanbiedt staat erop; 390 en 1440 in Nacht en Dag
       assert.ok(uit.plekkop, 'de grote kop van de plek');
       assert.deepEqual(uit.kaarten, ['Spaarrekening', 'Deposito’s', 'Kluis thuis', 'Lenen']);
       assert.equal(uit.som, '€\u00a050.000');
-      assert.deepEqual(uit.knoppen, ['Storten', 'Opnemen', 'Vastzetten', 'Beleggen']);
+      assert.deepEqual(uit.knoppen, ['Sparen', 'Terug naar betaal', 'Vastzetten', 'Beleggen']);   // speeltest eenvoud punt 17: naar wat ze doen
       assert.deepEqual(uit.lenen, ['Ome Sjors, De Haak', 'De bank']);
       assert.equal(uit.hoofd, 1, 'één hoofdknop');
       assert.equal(uit.plaat, false, 'geen plaat van een bankgebouw');
@@ -142,7 +142,7 @@ test('Bank: alles wat de server aanbiedt staat erop; 390 en 1440 in Nacht en Dag
   }
 });
 
-test('storten is drie tikken op de telefoon: Storten, Alles, bevestigen', async () => {
+test('sparen is drie tikken op de telefoon: Sparen, Alles, bevestigen', async () => {
   const { id, staat } = await speler({ bank: 1000000 });
   const { context, page, eigen } = await open(staat, { breed: 390 });
   try {

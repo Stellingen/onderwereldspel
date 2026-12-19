@@ -19,7 +19,7 @@
 
   return Object.freeze({
     titel: 'Bank',
-    zin: 'Zwart geld komt hier alleen via witwassen.',
+    zin: 'Sparen, vastzetten en lenen.',
     laden: 'Je rekeningen worden opgehaald',
     traag: 'Dit duurt langer dan normaal.',
     fout: 'Je rekeningen konden niet worden opgehaald.',
@@ -29,12 +29,15 @@
     totaal: 'Totaal bij de bank',
     delenKort: Object.freeze({ betaal: 'Betaal', spaar: 'Spaar', deposito: 'Vast', belegd: 'Belegd' }),
     watKan: 'Wat je hier kunt doen',
-    knopStorten: 'Storten',
-    knopOpnemen: 'Opnemen',
+    // de knoppen heten naar wat ze doen (speeltest eenvoud punt 17): contant geld storten kan niet, dat gaat via witwassen
+    knopStorten: 'Sparen',
+    knopOpnemen: 'Terug naar betaal',
+    contantRegel: function (b) { return 'Je ' + b + ' contant zet je niet zomaar op de bank: dat gaat via witwassen.'; },
+    naarWitwassen: 'Witwassen',
     knopVastzetten: 'Vastzetten',
     knopBeleggen: 'Beleggen',
-    geenBetaal: 'Er staat niets op je betaalrekening om te storten.',
-    geenSpaar: 'Er staat niets op je spaarrekening om op te nemen.',
+    geenBetaal: 'Er staat niets op je betaalrekening om te sparen.',
+    geenSpaar: 'Er staat niets op je spaarrekening.',
     delenLabel: 'Wat je ziet',
     deel: Object.freeze({ rekeningen: 'Rekeningen', inuit: 'In en uit' }),
     belastingKop: function (b, klok) { return klok.charAt(0).toUpperCase() + klok.slice(1) + ' gaat er ' + b + ' vermogensbelasting van je bank.'; },
@@ -114,14 +117,14 @@
 
     // ---------------------------------------------------------------- bladen
     blad: Object.freeze({
-      stortTitel: 'Storten',
+      stortTitel: 'Sparen',
       stortUitleg: 'Van je betaalrekening naar je spaarrekening.',
       stortKnop: function (b) { return 'Spaar ' + b; },
       stortUit: function (rente) { return 'Morgen om 05:00 krijg je ongeveer ' + rente + ' rente.'; },
       stortBoven: function (b) { return 'Boven ' + b + ' krijg je geen rente.'; },
-      haalTitel: 'Geld opnemen',
+      haalTitel: 'Terug naar betaal',
       haalUitleg: 'Van je spaarrekening terug naar je betaalrekening.',
-      haalKnop: function (b) { return 'Neem ' + b + ' op'; },
+      haalKnop: function (b) { return 'Zet ' + b + ' terug'; },
       haalUit: 'Over wat je vandaag opneemt, krijg je morgen geen rente.',
       depTitel: 'Geld vastzetten',
       depUitleg: 'Je geld staat vast tot de looptijd om is. Eerder stoppen kan, maar kost 1%.',

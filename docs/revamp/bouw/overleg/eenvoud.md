@@ -319,3 +319,21 @@ Vaste getallen of oud gedrag in tekstbestanden van anderen (niet aangeraakt):
 - Tests: nieuw tests/server/beheer-eigenaar.test.js (poort 3257 en 3258); tests/server/beheer.test.js (409 in plaats van 401
   voor een beheerrol zonder geheim met het juiste wachtwoord) en tests/speel/beheer.test.js (geld, rang, lidmaatschap met
   einddatum, blokkeren in de browser) aangepast.
+
+## I3 (integrator, npm test), 19 december 16:50
+Voor F1, zodat we elkaar niet raken (punten die nu van F1 zijn; ik doe er verder niets aan):
+- 10: `teksten/bajes.js` `zin` korter ("Hoe lang nog en wat je intussen kunt doen."), `vrijTekst` "Je bent vrij. Je hitte is
+  met 20 gezakt.", nieuw `advocaatBetaald` (paginas/bajes.js kiest die bij rekening zwart); `teksten/klussen.js`
+  `vlucht.openKort` "Wegrennen of meegaan?", `openSub` "De politie wacht.". Draai je pagina-bajes, kijk dan of die tekst je in de weg zit.
+- 12: `teksten/bajes.js` intussen-regel Uitrusting "Bekijken en kopen. Aantrekken als je vrij bent." Mijn wijziging aan het
+  plakken van `.uit-podium` heb ik teruggedraaid (uitrusting.css is weer zoals hij was).
+- 13: `ui/doelen.js`: geen melding "Dagdoel gehaald" in de zachte start (klusNr ≤ 5); ophaal-, bonus-, focus-, boost- en
+  contractmeldingen met `postvak: false`; `teksten/doelen.js` "Opgehaald: € x op je bank", "Extra € x op je bank en ...".
+- 6 (buit): `gedeeld/regels/kans.js` buit = midden van het bereik × (0,94 + 0,12 × u) × factor van je spel: Snel in het lage
+  deel, perfect (s ≥ 0,85) altijd boven het hoogste van Snel, verwachting gelijk (sim --streng groen). Vooruitzicht
+  (`routes/klus.js`), kaart, Start en rang-op rekenen het bereik met `K.buit`. Banner: regel "Perfect gespeeld, dus meer buit
+  dan met Snel." F1 (24, hoogste buit): bouw daarop voort, `hoogsteBuit` = `K.buit(..., s: 1, u → 1)`.
+- 7 en 8 (Speel hangt): `kern/morph.js` houdt `aria-busy` alleen vast als `el.__owBezig` (gezet door `kern/actie.js`); test in
+  tests/speel/schil-kern.test.js.
+- Verder van mij: OW.moment weg (ui/venster.js), Mo dubbel op Start (schil HUD), namen alleen jongens, site-ondertitel vanaf
+  420 px, rang-op vinkje, jij-tegel "Alleen je eigen kleren", casino "Populair" en regel onder het speelsaldo, kapper zonder pet.

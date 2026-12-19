@@ -16,11 +16,13 @@
  *            × (1 + 0,005 × peetvadersterren ≤ 0,05)            totale vermenigvuldiger hooguit ×2,0
  *            De bonussen van de speler tellen op onder één plafond BONUS_MAX = 0,10; de stapbonus van 01 §3 staat op
  *            STAP_MAX = 0 (M2-25, besluit groepseigenaar 12 dec: zonder bonussen 1,00 × W, met alles goed gekozen 1,10).
- *   opgepakt = soortkans × (1,3 − 0,6×s)      Snel: s telt als 0,3  (alleen bij mislukken)
+ *   opgepakt = soortkans × (1,3 − 0,6×s) × laag(rang)   Snel: s telt als 0,3  (alleen bij mislukken)
+ *            laag = 0,3 tot en met rang 3, dan + 0,14 per rang tot 1 (rang 8)
  *   hitte    = hitteKlus × (1,5 − s) (s ≥ 0,9: × 0,5)  Snel × 1,2; mislukt × 3; kleding.heat hooguit −15%
  *   xp       = xpKlus × (0,9 + 0,2×s); mislukt × 0,25; Snel × 0,9; Uitgerust × 1,5; kleding.xp hooguit +10%
  *
- * Zachte start: de eerste 5 klussen geen boete en geen cel, en de buit komt uit een eigen bereik (10 tot 15 × W van de
+ * Zachte start: de allereerste klus lukt altijd (kans 100, ook met Snel; niets doen in het spel blijft 0).
+ * De eerste 5 klussen geen boete en geen cel, en de buit komt uit een eigen bereik (10 tot 15 × W van de
  * rang van de klus, voor rang 0 dus € 100 tot € 150; Snel € 118 tot € 132), zodat de eerste buit rond de helft van het
  * startgeld ligt.
  * Daarna kan elke klus met een celstraf (ook op rang 0) je de cel in brengen, met vluchten, advocaat of meegaan.
@@ -71,12 +73,17 @@
     BONUS_MAX: 0.10, STAP_MAX: 0,
     BUIT_MAX: 2.0,
     PAK_BASIS: 1.3, PAK_S: 0.6, OVERSLAAN_PAK_S: 0.3,
+    // de lage rangen: minder vaak de cel in (speeltest eenvoud punt 20: hooguit 1 op de 15 klussen tot en met rang 3);
+    // × PAK_LAAG tot en met rang PAK_LAAG_TOT, daarna per rang PAK_LAAG_STAP erbij tot × 1 (rang 8)
+    PAK_LAAG: 0.3, PAK_LAAG_TOT: 3, PAK_LAAG_STAP: 0.14,
     HITTE_BASIS: 1.5, HITTE_PERFECT_S: 0.9, HITTE_PERFECT: 0.5, OVERSLAAN_HITTE: 1.2, HITTE_MISLUKT: 3,
     KLEDING_HEAT_MAX: 0.15,
     // XP: lager dan 01 (0,9), omdat er nu meer klussen lukken en de cel korter is; Snel telt als het zwakste spel
     XP_BASIS: 0.66, XP_S: 0.2, XP_MISLUKT: 0.25, OVERSLAAN_XP: 0.66, UITGERUST: 1.5, KLEDING_XP_MAX: 0.10,
     // zachte start: de eerste BEGIN_ZACHT_TOT klussen geen cel en geen boete, buit uit BEGIN_BUIT_W × W(rang van de klus)
     BEGIN_ZACHT_TOT: 5, BEGIN_BUIT_W: [10, 15],
+    // de allereerste klus lukt altijd, ook met Snel (speeltest eenvoud punt 27): alleen niets doen in het spel faalt
+    BEGIN_RAAK_TOT: 1,
     // De oude lineaire kans (kansVoor + 30 × (s − 0,5), overslaan − 6). Hier niet meer gebruikt; carjacken
     // (server/routes/autos.js) rekent er nog mee en de bewaker (server/lib/bewaker.js) leidt er een bovengrens uit af.
     S_PUNTEN: 30, S_MIDDEN: 0.5, OVERSLAAN_KANS: 6
@@ -103,7 +110,7 @@
   // Zachte start. klusNr = het hoeveelste klus van deze speler dit is (1 = de eerste). Zonder klusNr: geen zachte start.
   function zacht(klusNr) {
     var n = typeof klusNr === 'number' && isFinite(klusNr) ? klusNr : Infinity;
-    return { geenStraf: n <= G.BEGIN_ZACHT_TOT, beginBuit: n <= G.BEGIN_ZACHT_TOT };
+    return { geenStraf: n <= G.BEGIN_ZACHT_TOT, beginBuit: n <= G.BEGIN_ZACHT_TOT, zekerRaak: n <= G.BEGIN_RAAK_TOT };
   }
 
   // De moeilijkheid van de klus zoals Snel hem voelt: de basiskans telt half rond KANS_MIDDEN.
@@ -145,6 +152,7 @@
   // opgegeven: telt als niets doen).
   function kans(o) {
     if (o.niets) return 0;
+    if (zacht(o.klusNr).zekerRaak && (o.overslaan || score(o.s) >= G.NIETS_S)) return 100;
     var voor = kansVoor(o);
     return o.overslaan ? binnen(voor, G.KANS_MIN, G.KANS_MAX) : kansNa(voor, o.s);
   }
@@ -197,12 +205,15 @@
   // De hoogste buit die deze klus voor deze speler kan geven (cent): de bovengrens die de server controleert.
   function buitMax(o) { return buitBereik(o)[1] * G.BUIT_MAX; }
 
+  // De factor op de pakkans voor een klus van rang r (lage rangen minder vaak de cel in).
+  function pakLaag(r) { return Math.min(1, G.PAK_LAAG + Math.max(0, r - G.PAK_LAAG_TOT) * G.PAK_LAAG_STAP); }
+
   // Kans om opgepakt te worden als de klus mislukt (0..1). 0 voor fraude, invloed en de zachte start.
   function pakkans(o) {
     var k = klusVan(o);
     if (!k.pak || zacht(o.klusNr).geenStraf) return 0;
     var s = o.overslaan ? G.OVERSLAAN_PAK_S : score(o.s);
-    return k.pak * (G.PAK_BASIS - G.PAK_S * s);
+    return k.pak * (G.PAK_BASIS - G.PAK_S * s) * pakLaag(k.rang);
   }
 
   // Boete bij mislukken, in cent, en de kans dat die er komt (fraude: aangifte, altijd; niet in de zachte start).
@@ -253,6 +264,7 @@
     verwachteBuit: verwachteBuit,
     buitMax: buitMax,
     pakkans: pakkans,
+    pakLaag: pakLaag,
     boete: boete,
     hitte: hitte,
     xp: xp,

@@ -325,7 +325,9 @@ test('zachte start: de eerste 5 klussen geen boete en geen cel en een beginnersb
     for (let nr = 1; nr <= 8; nr++) {
       const o = { klus: k, rang: k.rang, s, overslaan, hitte: 100, gezondheid: 0, klusNr: nr };
       const x = K.kans(o);
-      assert.ok(x >= 0 && x <= 95);
+      // de allereerste klus lukt altijd (speeltest eenvoud punt 27), behalve als je in het spel niets doet
+      if (nr === 1) assert.equal(x, !overslaan && s < K.G.NIETS_S ? 0 : 100);
+      else assert.ok(x >= 0 && x <= 95);
       if (nr <= 5) {
         assert.equal(K.pakkans(o), 0);
         assert.deepEqual(K.boete(o), { bedrag: 0, kans: 0 });
@@ -347,11 +349,12 @@ test('zachte start: de eerste 5 klussen geen boete en geen cel en een beginnersb
   assert.deepEqual(K.buitBereik({ klus: k }), [k.lo, k.hi]);
   assert.equal(K.buitMax({ klus: k, klusNr: 1 }), 15000 * K.G.BUIT_MAX);
   assert.ok(K.pakkans({ klus: 'bedelen', s: 0.5, klusNr: 6 }) > 0, 'rang 0 kan na de zachte start opgepakt worden');
-  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 0.5, klusNr: 6 }) - M.klus('autokraak').pak) < 1e-12);
+  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 0.5, klusNr: 6 }) - M.klus('autokraak').pak * K.pakLaag(2)) < 1e-12);
   assert.deepEqual(K.boete({ klus: 'tikkie', klusNr: 6 }), { bedrag: M.klus('tikkie').boete, kans: 1 });
   assert.deepEqual(K.boete({ klus: 'bedelen', klusNr: 6 }), { bedrag: 0, kans: 0 });
-  assert.deepEqual(K.zacht(undefined), { geenStraf: false, beginBuit: false });
-  assert.deepEqual(K.zacht(5), { geenStraf: true, beginBuit: true });
+  assert.deepEqual(K.zacht(undefined), { geenStraf: false, beginBuit: false, zekerRaak: false });
+  assert.deepEqual(K.zacht(5), { geenStraf: true, beginBuit: true, zekerRaak: false });
+  assert.deepEqual(K.zacht(1), { geenStraf: true, beginBuit: true, zekerRaak: true });
 });
 
 test('pakkans, hitte en XP volgen 01 §6.2', () => {
@@ -361,9 +364,11 @@ test('pakkans, hitte en XP volgen 01 §6.2', () => {
   for (const [id, p] of Object.entries(soortkans)) {
     const k = M.klus(id);
     assert.ok(Math.abs(k.pak - Math.round(p * M.deel(k.rang, k.soort, k.en) * 100) / 100) < 1e-12, id);
-    assert.ok(Math.abs(K.pakkans({ klus: id, s: 0.5 }) - k.pak) < 1e-12, id);
+    assert.ok(Math.abs(K.pakkans({ klus: id, s: 0.5 }) - k.pak * K.pakLaag(k.rang)) < 1e-12, id);
   }
-  const ak = M.klus('autokraak').pak;
+  // lage rangen minder vaak de cel in (speeltest eenvoud punt 20): × 0,3 tot en met rang 3, oplopend tot × 1 op rang 8
+  assert.deepEqual([0, 3, 4, 8, 19].map(r => Math.round(K.pakLaag(r) * 100) / 100), [0.3, 0.3, 0.44, 1, 1]);
+  const ak = M.klus('autokraak').pak * K.pakLaag(2);
   assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', overslaan: true }) - ak * 1.12) < 1e-12);
   assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 1 }) - ak * 0.7) < 1e-12);
   // hitte: (1,5 - s), s >= 0,9: x 0,5; Snel x 1,2; mislukt x 3; kleding hooguit -15%; op elke rang (ook 0 en 1) zonder plafond
@@ -516,4 +521,23 @@ test('de regels laden als bundel zonder Node (alleen de global OW) en rekenen he
   assert.equal(OW.regels.tijden.duur('klusWacht', 'hr', { klus: M.klus('rechter') }), T.duur('klusWacht', 'hr', { klus: M.klus('rechter') }));
   assert.equal(JSON.stringify(OW.regels.rangen.stand(30000)), JSON.stringify(R.stand(30000)));
   assert.equal(JSON.stringify(OW.regels.bank), JSON.stringify(require('../../gedeeld/regels/bank')));
+});
+
+test('speeltest eenvoud punt 20: op rang 0 tot 3 hooguit 1 op de 15 klussen de cel in en hooguit 2 minuten, oplopend met de rang', () => {
+  for (let rang = 0; rang <= 3; rang++) {
+    for (const hitte of [0, 30, 59]) {                         // onder de vier sterren (dan is elke mislukte klus raak)
+      const lijst = M.KLUSSEN.filter(k => k.rang === rang && k.pak > 0);
+      let som = 0;
+      for (const k of lijst) {
+        const o = { klus: k, rang, hitte, klusNr: 20, overslaan: true };
+        som += (1 - K.kans(o) / 100) * K.pakkans(o);
+      }
+      assert.ok(som / lijst.length <= 1 / 15, `rang ${rang}, hitte ${hitte}: 1 op ${(lijst.length / som).toFixed(1)}`);
+    }
+    assert.equal(M.celKapS(rang), 120);
+  }
+  // daarna oplopend
+  assert.ok(M.celKapS(4) > M.celKapS(3) && M.celKapS(7) > M.celKapS(4));
+  assert.equal(M.celKapS(8), Infinity);
+  assert.ok(K.pakLaag(4) > K.pakLaag(3) && K.pakLaag(8) === 1);
 });

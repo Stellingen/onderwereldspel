@@ -48,6 +48,7 @@
     fout: {}, bezig: {}, versie: { d: 0, c: 0, s: 0, g: 0 },
     lv: 0,                                  // versie van het voorlopige beeld
     lok: { op: new Set(), ruil: new Set(), focus: null, extraTot: 0, kies: new Set(), cop: new Set(), treden: false },
+    klap: new Set(),                        // contracten die open staan (Doelen kort: één regel per contract)
     gloed: new Map(),                       // 'dag:vak' → tijdstip waarop de voortgang steeg
     innen: new Map(),                       // sleutel → tijdstip van ophalen (animatie)
     eerste: true
@@ -184,14 +185,17 @@
     o = o || {};
     const t = TX().dag, k = sleutelDoel(x), s = doelStaat(x);
     const ruilOver = st.d ? Math.max(0, st.d.ruil.max - st.d.ruil.gedaan) : 0;
-    const kanRuil = !o.kort && !x.af && !x.gestapeld && ruilOver > 0 && !s.ruilt;
+    const kanRuil = (!o.kort || o.ruil) && !x.af && !x.gestapeld && ruilOver > 0 && !s.ruilt;
     const kl = FOCUS_KLEUR[x.focus] || '';
     const v = Math.min(+x.voortgang || 0, x.n);
     const soort = x.gestapeld ? null : x.vak === 2 && st.d ? t.focussen[st.d.focus] || t.vakken[2] : t.vakken[x.vak];
     let actie = '';
-    if (x.af && !s.opgehaald) actie = h`<button type="button" class="knop knop--geld ${o.kort ? 'knop--klein' : ''}" data-actie="doel-ophalen" data-arg="${x.dag}|${x.vak}">${ico('munt', 'ico ico--s')}${t.ophalen}</button>`;
+    const bedrag = o.kort && x.beloning && x.beloning.geld ? ' ' + euro(x.beloning.geld) : '';
+    if (x.af && !s.opgehaald) actie = h`<button type="button" class="knop knop--geld ${o.kort ? 'knop--klein' : ''}" data-actie="doel-ophalen" data-arg="${x.dag}|${x.vak}">${ico('munt', 'ico ico--s')}${t.ophalen}${bedrag}</button>`;
     else if (s.opgehaald) actie = h`<span class="doel__klaar">${ico('vink', 'ico ico--s')}${t.opgehaald}</span>`;
-    else if (kanRuil) actie = h`<button type="button" class="knop knop--stil knop--klein doel__ruil" data-actie="doel-ruil" data-arg="${x.vak}">${ico('draai', 'ico ico--s')}${t.ruil}<span class="vh"> ${t.ruilVh(x.tekst)}</span></button>`;
+    else if (kanRuil && !o.kort) actie = h`<button type="button" class="knop knop--stil knop--klein doel__ruil" data-actie="doel-ruil" data-arg="${x.vak}">${ico('draai', 'ico ico--s')}${t.ruil}<span class="vh"> ${t.ruilVh(x.tekst)}</span></button>`;
+    // kort: ruilen als klein icoon naast het getal
+    const ruilKort = o.kort && kanRuil ? h`<button type="button" class="knop knop--stil knop--icoon doel__ruil" data-actie="doel-ruil" data-arg="${x.vak}" title="${t.ruil}">${ico('draai', 'ico ico--s')}<span class="vh">${t.ruilVh(x.tekst)}</span></button>` : '';
     const klassen = ['doel', x.af ? 'is-af' : '', s.opgehaald ? 'is-binnen' : '', vers(st.gloed.get(k)) ? 'is-erbij' : '',
       vers(st.innen.get('d:' + k)) ? 'is-innen' : '', s.ruilt ? 'is-ruilt' : '', o.kort ? 'doel--kort' : ''].filter(Boolean).join(' ');
     if (o.kort) {
@@ -200,9 +204,9 @@
       if (x.alt && x.alt.n && (+x.alt.voortgang || 0) / x.alt.n > v / Math.max(1, x.n)) { kv = Math.min(+x.alt.voortgang || 0, x.alt.n); kn = x.alt.n; kg = false; }
       return h`<li class="${klassen}" data-k="${k}">
         <span class="doel__ico rij__icoon ${kl ? 'rij__icoon--' + kl : ''}">${ico(x.af ? 'vink' : FOCUS_ICO[x.focus] || 'doel')}</span>
-        <div class="doel__tekst"><span class="doel__titel">${x.tekst}</span>
+        <div class="doel__tekst"><span class="doel__titel">${s.ruilt ? t.ruilen : x.tekst}</span>
           ${x.af ? '' : meter(kv, kn, { klasse: 'meter--dun meter--messing', label: kg ? stand(x, kv, kn) : TX().voortgang(getal(kv), getal(kn)) })}</div>
-        <div class="doel__actie">${actie || h`<span class="doel__getal">${kg ? Math.round(100 * kv / Math.max(1, kn)) + '%' : getal(kv) + '/' + getal(kn)}</span>`}</div>
+        <div class="doel__actie">${actie || h`<span class="doel__getal">${kg ? Math.round(100 * kv / Math.max(1, kn)) + '%' : getal(kv) + '/' + getal(kn)}</span>`}${ruilKort}</div>
         ${munten()}
       </li>`;
     }
@@ -251,6 +255,42 @@
         </fieldset>
         ${plafondHtml(d.plafond)}
       </div>`;
+  }
+
+  // Doelen kort (speeltest eenvoud punt 13): de drie doelen als regels, de bonus voor alle drie en wat één doel oplevert,
+  // allemaal uit de getallen van de server (dezelfde die ophalen uitbetaalt)
+  function dagKortHtml() {
+    const d = st.d, t = TX().dag;
+    opruimAnimaties();
+    if (!d) return st.fout.d ? foutHtml() : laadHtml();
+    const vandaag = d.doelen.filter(x => x.dag === d.dag);
+    const eerder = d.doelen.filter(x => x.dag !== d.dag);
+    const op = vandaag.filter(x => x.opgehaald || st.lok.op.has(sleutelDoel(x))).length;
+    const bonusBinnen = d.alleDrie.opgehaald || (op === 3 && vandaag.length === 3);
+    const open = vandaag.find(x => !x.af) || vandaag[0];
+    const b = open && open.beloning;
+    const ab = d.alleDrie.beloning || {};
+    return h`${vandaag.length ? h`<ul class="doelen doelen--kort" role="list">${vandaag.map(x => doelRij(x, { kort: true, ruil: true }))}</ul>` : h`<p class="doel-leeg">${t.leeg}</p>`}
+      <div class="doel-alle doel-alle--kort ${bonusBinnen ? 'is-binnen' : ''} ${vers(st.innen.get('alle')) ? 'is-innen' : ''}">
+        <div class="doel-alle__stippen" aria-hidden="true">${[0, 1, 2].map(i => h`<i class="${i < op ? 'is-aan' : ''}"></i>`)}</div>
+        <span class="krimp">${bonusBinnen ? t.alleKlaar : t.alleKort(ab.geld ? euro(ab.geld) : '')}</span>
+        ${munten()}
+      </div>
+      ${b && !bonusBinnen ? h`<p class="doel-per kleur-2">${t.perDoel(b.geld ? euro(b.geld) : '', b.xp ? TX().xp(b.xp) : '')}</p>` : ''}
+      ${eerder.length ? h`<h3 class="doel-sub">${t.eerder}</h3><ul class="doelen doelen--eerder doelen--kort" role="list">${eerder.map(x => doelRij(x, { kort: true }))}</ul>` : ''}`;
+  }
+  function focusSleutel() { return ['focus', st.versie.d, st.lv, !!st.d]; }
+  function focusHtml() {
+    const d = st.d, t = TX().dag;
+    if (!d) return '';
+    const focus = st.lok.focus || d.focus;
+    const ruilOver = Math.max(0, d.ruil.max - d.ruil.gedaan - st.lok.ruil.size);
+    return h`<fieldset class="doel-focus">
+        <legend>${t.focus}</legend>
+        <p class="kleur-2">${t.focusZin} ${t.ruilOver(ruilOver)}</p>
+        <div class="doel-focus__keuzes">${d.focussen.map(f => h`<button type="button" class="doel-focus__knop" aria-pressed="${f === focus ? 'true' : 'false'}" data-actie="doel-focus" data-arg="${f}">${ico(FOCUS_ICO[f] || 'doel', 'ico ico--s')}${t.focussen[f] || f}</button>`)}</div>
+      </fieldset>
+      ${plafondHtml(d.plafond)}`;
   }
 
   function plafondHtml(p) {
@@ -313,6 +353,50 @@
   // ---------------------------------------------------------------- contracten
   const OPDRACHTGEVER_KLEUR = { 'Ome Joop': 'messing', Kees: 'geld', 'Madame Lin': 'gezocht', Sjaak: 'energie', 'Advocaat Brouwer': 'zwart' };
   const letters = n => String(n || '?').split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+
+  // Een contract als één regel (speeltest eenvoud punt 13): wie, naam en stand; een tik klapt de delen en de beloning uit
+  function contractKort(x, o) {
+    const t = TX().contract, k = x.week + ':' + x.nr;
+    const opgehaald = x.opgehaald || st.lok.cop.has(k);
+    const open = st.klap.has(k);
+    let actie = '';
+    if (o.aanbod) {
+      const vol = st.c && (st.c.kiezen.gedaan + st.lok.kies.size) >= st.c.kiezen.max;
+      actie = vol ? '' : h`<button type="button" class="knop knop--klein" data-actie="contract-kies" data-arg="${x.nr}">${t.neem}<span class="vh"> ${t.neemVh(x.naam)}</span></button>`;
+    } else if (x.af && !opgehaald) actie = h`<button type="button" class="knop knop--geld knop--klein" data-actie="contract-ophalen" data-arg="${x.week}|${x.nr}">${ico('munt', 'ico ico--s')}${t.ophalen}</button>`;
+    else if (opgehaald) actie = h`<span class="doel__klaar">${ico('vink', 'ico ico--s')}${t.opgehaald}</span>`;
+    const kl = OPDRACHTGEVER_KLEUR[x.opdrachtgever] || 'messing';
+    const klaar = x.delen.filter(dl => (+dl.voortgang || 0) >= dl.n).length;
+    const sub = o.aanbod ? h`${x.opdrachtgever} · ${x.beloning && x.beloning.geld ? euro(x.beloning.geld) : ''}`
+      : x.af ? h`<span class="kleur-geld">${t.af}</span>` : t.delenKlaar(klaar, x.delen.length);
+    return h`<li class="contract contract--kort ${x.af ? 'is-af' : ''} ${opgehaald ? 'is-binnen' : ''} ${vers(st.innen.get('c:' + k)) ? 'is-innen' : ''}" data-k="${k}">
+      <button type="button" class="contract__klap" data-actie="contract-klap" data-arg="${k}" aria-expanded="${open ? 'true' : 'false'}">
+        <span class="contract__wie contract__wie--${kl}" aria-hidden="true">${letters(x.opdrachtgever)}</span>
+        <span class="contract__regel"><b class="doel__titel">${x.naam}</b><small>${sub}</small></span>
+        ${ico('pijl-o', 'ico ico--s contract__pijl')}
+      </button>
+      <div class="doel__actie">${actie}</div>
+      ${open ? h`<div class="contract__meer">
+        <ul class="contract__delen" role="list">${x.delen.map((dl, i) => h`<li data-k="${i}"><div class="meter__rij"><span>${dl.tekst}</span>${o.aanbod ? '' : h`<b>${getal(Math.min(+dl.voortgang || 0, dl.n))}/${getal(dl.n)}</b>`}</div>${o.aanbod ? '' : meter(Math.min(+dl.voortgang || 0, dl.n), dl.n, { klasse: 'meter--dun meter--messing', label: dl.tekst })}</li>`)}</ul>
+        ${o.aanbod || x.af ? '' : h`<p class="contract__status">${x.doorgeschoven ? h`${t.door} · ` : ''}${t.loopt} ${OW.tot(x.tot)}</p>`}
+        ${beloningChips(x.beloning)}
+      </div>` : ''}
+      ${munten()}
+    </li>`;
+  }
+  function contractKortHtml() {
+    const c = st.c, t = TX().contract;
+    if (!c) return st.fout.c ? foutHtml() : laadHtml();
+    const gekozen = c.kiezen.gedaan + st.lok.kies.size;
+    const lopend = c.lopend.slice();
+    const aanbod = [];
+    for (const x of c.aanbod) (st.lok.kies.has(x.nr) ? lopend : aanbod).push(x);
+    const vol = gekozen >= c.kiezen.max;
+    return h`<p class="contract-stand contract-stand--kort"><span class="contract-stand__stippen" aria-hidden="true">${Array.from({ length: c.kiezen.max }, (_, i) => h`<i class="${i < gekozen ? 'is-aan' : ''}"></i>`)}</span>
+        <b>${t.gekozen(Math.min(gekozen, c.kiezen.max), c.kiezen.max)}</b><span class="kleur-2 duw">${t.weekEind} ${OW.tot(c.weekTot)}</span></p>
+      ${lopend.length ? h`<ul class="doelen" role="list">${lopend.map(x => contractKort(x, {}))}</ul>` : ''}
+      ${aanbod.length && !vol ? h`<ul class="doelen doelen--aanbod" role="list">${aanbod.map(x => contractKort(x, { aanbod: true }))}</ul>` : ''}`;
+  }
 
   function contractRij(x, o) {
     const t = TX().contract, k = x.week + ':' + x.nr;
@@ -481,12 +565,16 @@
     try {
       const a = await post('/api/doelen/ophalen', { dag, vak: +vak });
       const b = a.opgehaald && a.opgehaald.beloning;
-      OW.meld({ postvak: false, soort: 'winst', ico: 'munt', titel: TX().dag.meldOpgehaald(b && b.geld ? euro(b.geld) : ''),
-        tekst: [x ? x.tekst : '', b && b.xp ? TX().xp(b.xp) : '', b && b.punten ? TX().punten(b.punten) : ''].filter(Boolean).join(' · ') });
+      // het feest van een klus (ui/teller.js): een banner onder de HUD met het bedrag; voorlezen apart (speeltest eenvoud 13)
+      const geld = (b && b.geld || 0) + (a.bonus && a.bonus.geld || 0);
+      const regel = [b && b.xp ? TX().xp(b.xp + (a.bonus && a.bonus.xp || 0)) : '', a.bonus ? TX().dag.meldBonus : ''].filter(Boolean).join(' · ');
+      const titel = TX().dag.meldOpgehaald(geld ? euro(geld) : '');
+      if (!(OW.uitslagLos && OW.uitslagLos({ soort: a.bonus ? 'perfect' : 'goed', tekst: titel, regel }))) {
+        OW.meld({ postvak: false, soort: 'winst', ico: 'munt', titel, tekst: regel });
+      } else OW.zeg([titel, regel].filter(Boolean).join('. '));
       if (a.bonus) {
         st.innen.set('alle', OW.nu());
         geluid('rang-omhoog');
-        OW.meld({ postvak: false, soort: 'winst', ico: 'trofee', titel: TX().dag.meldBonus, tekst: TX().dag.meldBonusTekst(a.bonus.geld ? euro(a.bonus.geld) : '', TX().punten(a.bonus.punten || 0)) });
       }
       st.lok.op.delete(k);
       neem('d', a);
@@ -558,6 +646,12 @@
     } catch (e) { st.lok.kies.delete(nr); bump(); throw e; }
   });
 
+  OW.actie('contract-klap', arg => {
+    const k = String(arg || '');
+    if (st.klap.has(k)) st.klap.delete(k); else st.klap.add(k);
+    bump();
+  });
+
   OW.actie('contract-ophalen', async arg => {
     const [week, nr] = String(arg || '').split('|');
     const k = week + ':' + nr;
@@ -570,8 +664,10 @@
     try {
       const a = await post('/api/contracten/ophalen', { week, nr: +nr });
       const b = a.opgehaald && a.opgehaald.beloning;
-      OW.meld({ postvak: false, soort: 'winst', ico: 'munt', titel: TX().contract.meldOpgehaald(x ? x.naam : ''),
-        tekst: [b && b.geld ? euro(b.geld) : '', b && b.xp ? TX().xp(b.xp) : '', b && b.punten ? TX().punten(b.punten) : ''].filter(Boolean).join(' · ') });
+      const titel = TX().dag.meldOpgehaald(b && b.geld ? euro(b.geld) : '');
+      const regel = [x ? x.naam : '', b && b.xp ? TX().xp(b.xp) : ''].filter(Boolean).join(' · ');
+      if (!(OW.uitslagLos && OW.uitslagLos({ soort: 'goed', tekst: titel, regel }))) OW.meld({ postvak: false, soort: 'winst', ico: 'munt', titel, tekst: regel });
+      else OW.zeg([titel, regel].filter(Boolean).join('. '));
       if (a.bonusPunten) geluid('rang-omhoog');
       st.lok.cop.delete(k);
       neem('c', a);
@@ -606,8 +702,9 @@
 
   OW.doelen = {
     st, haal, stand: chipStand, hud: hudDoel,
-    sleutel: { dag: dagSleutel, reeks: reeksSleutel, boost: boostSleutel, contracten: contractSleutel, gebeurtenissen: gebeurtSleutel, seizoen: seizoenSleutel },
-    html: { dag: dagHtml, reeks: reeksHtml, boost: boostHtml, contracten: contractHtml, gebeurtenissen: gebeurtHtml, seizoen: seizoenHtml },
+    sleutel: { dag: dagSleutel, reeks: reeksSleutel, boost: boostSleutel, contracten: contractSleutel, gebeurtenissen: gebeurtSleutel, seizoen: seizoenSleutel, focus: focusSleutel },
+    html: { dag: dagHtml, reeks: reeksHtml, boost: boostHtml, contracten: contractHtml, gebeurtenissen: gebeurtHtml, seizoen: seizoenHtml,
+      dagKort: dagKortHtml, contractenKort: contractKortHtml, focus: focusHtml },
     extraNu
   };
 })(globalThis);

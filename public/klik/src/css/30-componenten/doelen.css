@@ -251,3 +251,35 @@
 /* dubbele seizoenspunten zolang je achterloopt (seizoen.inhaal) */
 .doel-dubbel{margin-inline-start:4px;font-weight:var(--g-kop);color:var(--messing-tekst)}
 }
+
+/* ---------------------------------------------------------------- Doelen kort (speeltest eenvoud punt 13) */
+.dg--kort>.terug{align-self:flex-start;margin-block-end:calc(-1 * var(--s-3))}
+.dg__kop{margin-block-end:0}
+.doel--kort{grid-template-columns:36px minmax(0,1fr) auto;align-items:center;padding:var(--s-2) var(--s-3)}
+.doel--kort .rij__icoon{inline-size:36px;block-size:36px}
+.doel--kort .doel__tekst{gap:5px}
+.doel--kort .doel__actie{display:flex;align-items:center;gap:2px}
+.doel__getal{font-variant-numeric:tabular-nums;font-size:var(--t-s);color:var(--tekst-2);white-space:nowrap}
+.doel-alle--kort{padding:var(--s-2) var(--s-3);margin-block-start:var(--s-2)}
+.doel-alle--kort .krimp{color:var(--tekst);font-weight:var(--g-half)}
+.doel-per{margin:var(--s-2) 0 0;font-size:var(--t-s);line-height:var(--l-s)}
+.contract-stand--kort{margin:0 0 var(--s-2)}
+.contract--kort{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--s-1) var(--s-3)}
+.contract__klap{display:flex;align-items:center;gap:var(--s-3);min-inline-size:0;min-block-size:var(--raak);padding:0;border:0;background:none;color:inherit;
+  font:inherit;text-align:start;cursor:pointer;touch-action:manipulation}
+.contract__klap .contract__wie{inline-size:34px;block-size:34px;flex:none}
+.contract__regel{display:flex;flex-direction:column;min-inline-size:0;flex:1 1 auto}
+.contract--kort .doel__titel{overflow-wrap:normal;word-break:normal;hyphens:auto}
+.contract__regel small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
+.contract__pijl{flex:none;color:var(--tekst-2)}
+.contract__klap[aria-expanded="true"] .contract__pijl{transform:rotate(180deg)}
+.contract__meer{grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;padding-block-end:var(--s-2)}
+.dg-meer__knop{display:flex;align-items:center;gap:var(--s-2);inline-size:100%;min-inline-size:0;min-block-size:var(--raak);justify-content:flex-start;
+  flex-wrap:wrap;white-space:normal;block-size:auto;border:1px solid var(--lijn);border-radius:var(--r-m);background:var(--vlak);padding:var(--s-2) var(--s-3)}
+.dg-meer__knop .duw{flex:1 1 auto;min-inline-size:0;text-align:start;font-size:var(--t-s);color:var(--tekst-2)}
+.dg-meer__knop[aria-expanded="true"] .ico:last-child{transform:rotate(180deg)}
+.dg-chips{display:flex;gap:6px;flex-wrap:wrap}
+.dg-chips:empty{display:none}
+.dg-meer{display:flex;flex-direction:column;gap:var(--s-4)}
+.dg-meer[hidden]{display:none}
+@media (width >= 1024px){.dg-meer__knop{display:none}}

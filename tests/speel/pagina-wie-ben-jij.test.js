@@ -169,7 +169,8 @@ test('één druk op de hoofdknop: de man met alleen de keuzes op de server, naar
     const naam = await page.locator('#wbj-naam').inputValue();
     await page.locator('[data-actie="wbj-opslaan"]').click();
     await page.waitForURL(URL + '/game');
-    await page.waitForFunction(() => /Doe je eerste klus/.test(document.querySelector('.doelstrook').textContent));
+    // Mo's eerste opdracht ("Doe je eerste klus") staat op Start als Klus nu met Speel en Snel (de strook wijkt daar, eenvoudronde)
+    await page.waitForSelector('#pagina .kk .kk__speel');
     const na = await page.evaluate(() => ({ char: S.profiel.char, gids: S.profiel.gids, naam: OW.opstart.ik.straatnaam }));
     assert.equal(Persoon.isMan(na.char), true, 'de man');
     assert.deepEqual(Persoon.keuzes(na.char), Object.assign({}, Persoon.KEUZE_STD, { huid: 'h11', snit: 'krul', haarkleur: 'zwart' }));

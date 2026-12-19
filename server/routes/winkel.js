@@ -158,13 +158,11 @@ function eisToon(toon, bezit) {
   return uit;
 }
 
-// Wisselen mag niet tijdens een klus of minigame en niet in de cel (06 §6.8).
-async function eisMagWisselen(c, id, nu) {
+// Wisselen mag niet tijdens een klus of minigame (06 §6.8). In de cel wel: de bajes noemt Uitrusting als iets wat je
+// intussen kunt doen (speeltest eenvoud punt 12), en een klus kan in de cel toch niet, dus de 60 s tot het telt zijn dan voorbij.
+async function eisMagWisselen(c, id) {
   const open = await rijen(c, "SELECT 1 FROM klus_ticket WHERE account_id = ? AND status = 'open' LIMIT 1", [id]);
   if (open.length) throw new SpelFout(409, 'bezig', 'Tijdens een klus kun je je niet omkleden.');
-  const j = await rijen(c, 'SELECT cel_tot FROM justitie WHERE account_id = ?', [id]);
-  const tot = j.length ? ms(j[0].cel_tot) : null;
-  if (tot && tot > nu) throw new SpelFout(409, 'in_cel', 'In de cel draag je wat je krijgt.', { tot });
 }
 
 // Een nieuwe outfit aantrekken: de oude telt nog tot de nieuwe 60 s aan is.
@@ -308,7 +306,7 @@ async function trekAan(o, b) {
   const bezit = await kledingVan(o.c, o.accountId, true);
   const aan = eisAan(b.aan, bezit);
   const k = await kastVan(o.c, o.accountId, true);
-  if (!sleutelGelijk(k.aan, aan)) await eisMagWisselen(o.c, o.accountId, o.nu);
+  if (!sleutelGelijk(k.aan, aan)) await eisMagWisselen(o.c, o.accountId);
   const anders = wissel(k, aan, o.nu);
   // wat je uittrekt, verdwijnt ook uit het uiterlijk als het daar alleen "zelfde als aan" was: toon blijft zoals hij is
   await markeerGedragen(o.c, bezit, aan, o.nu);
@@ -353,7 +351,7 @@ async function draagOutfit(o, b) {
     const w = of.toon[p];
     if (w === false || (w && heeft(bezit, w.id, w.variant))) toon[p] = w;
   }
-  if (!sleutelGelijk(k.aan, aan)) await eisMagWisselen(o.c, o.accountId, o.nu);
+  if (!sleutelGelijk(k.aan, aan)) await eisMagWisselen(o.c, o.accountId);
   const anders = wissel(k, eisAan(aan, bezit), o.nu);
   k.toon = eisToon(toon, bezit);
   await markeerGedragen(o.c, bezit, aan, o.nu);
