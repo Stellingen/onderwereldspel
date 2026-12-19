@@ -31,11 +31,14 @@
 .kk{--kk-kleur:var(--plek-kleur,var(--deel-misdaden));position:relative;display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-3) var(--s-4) var(--s-4);
   border-radius:var(--r-l);background:var(--vlak);border:1px solid var(--lijn);border-inline-start:4px solid var(--kk-kleur);
   box-shadow:var(--rand-licht),var(--schaduw-1,none);isolation:isolate}
-.kk__kop{display:flex;align-items:center;gap:var(--s-3);min-inline-size:0}
+/* hertest P1: de naam breekt alleen op spaties; het lidlabel gaat naar een eigen regel als de naam de ruimte nodig heeft */
+.kk__kop{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);min-inline-size:0}
+.kk__kop .kk__i{order:2}
+.kk__kop .kk__lid{order:3}
 .kk__ico{flex:none;display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:10px;
   background:color-mix(in oklab,var(--kk-kleur) 16%,var(--vlak-2));color:var(--kk-kleur)}
 /* de naam van de klus in gewone letters (groepsleiding na slotblik S1): koppen en knoppen blijven Big Shoulders */
-.kk__naam{flex:1;min-inline-size:0;margin:0;font-family:var(--f-tekst);font-weight:var(--g-half);font-size:var(--t-l);line-height:var(--l-s);text-transform:none;letter-spacing:0}
+.kk__naam{flex:1 1 8em;min-inline-size:min-content;overflow-wrap:normal;word-break:normal;hyphens:manual;margin:0;font-family:var(--f-tekst);font-weight:var(--g-half);font-size:var(--t-l);line-height:var(--l-s);text-transform:none;letter-spacing:0}
 .kk__i{flex:none;position:relative;display:grid;place-items:center;inline-size:32px;block-size:32px;margin:-4px -6px -4px 0;border:0;border-radius:50%;
   background:transparent;color:var(--tekst-2);cursor:pointer}
 .kk__i::after{content:"";position:absolute;inset:-6px}          /* raakvlak 44 px */

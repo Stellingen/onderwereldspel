@@ -142,6 +142,12 @@
     }
     return h`<p class="maat__dicht">${ico('slot', 'ico ico--s')}<span>${t0.betalen.kort}</span></p>`;
   }
+  // onder de lijn: alleen wat je kunt doen of hebt; "nog niet te koop" staat één keer in de voet (slotblik S7)
+  function lijnActie(t) {
+    const t0 = TX(), s = stand(), p = proef();
+    if (s.tier === t || (t === 'hr' && p && p.kan)) return actieHtml(t);
+    return '';
+  }
 
   function maatHtml(t) {
     const R = L(), t0 = TX(), K = t0.kaart, r = regels(t), vorige = t === 'hr' ? regels('vip') : t === 'vip' ? regels('gratis') : null;
@@ -186,7 +192,6 @@
           </span>
           <span class="lijn__prijs"><b>${t === 'gratis' ? euro(0) : euro(R.prijs[t].maand)}</b> ${K.perMaand}</span>
         </a>`)}</nav>
-      <p class="lid-lijn__gelijk">${Y.gelijk}</p>
     </div>`;
   }
 
@@ -201,7 +206,7 @@
         <p>${K.sub}</p>
       </header>
       ${lijnHtml()}
-      <div class="lid-lijn__acties">${TIERS.map(t => h`<div class="lid-actie" data-maat="${t}">${actieHtml(t)}</div>`)}</div>
+      <div class="lid-lijn__acties">${TIERS.map(t => h`<div class="lid-actie" data-maat="${t}">${lijnActie(t)}</div>`)}</div>
       ${betalenUit ? h`<footer class="menukaart__voet" role="note">
         <div class="menukaart__melding">${ico('info')}<div><p><b>${B.kop}.</b> ${B.tekst}</p></div></div>
         ${d && d.mailBekend === false && !mail ? h`<a class="knop knop--klein menukaart__mail" href="/account">${ico('envelop', 'ico ico--s')}${B.mailZonder}</a>`
@@ -324,10 +329,11 @@
       <header class="paginakop kopbeeld kopbeeld--lid">${OW.kopbeeld ? OW.kopbeeld.doek(67) : ''}<div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a><h1 tabindex="-1">${t.titel}</h1><p>${stadOpen() ? t.zin : t.zinNu}</p></div></header>
       <section class="kaart lid-stand" aria-label="${t.stand.kop}" data-vak="lid-stand"></section>
       <section class="menukaart" aria-labelledby="mk-t" data-vak="lid-kaart"></section>
-      <section class="kaart lid-codekaart" aria-labelledby="lid-code-t" id="code" data-vak="lid-code"></section>
       <details class="lid-alles lid-meer" id="meer">
         <summary><span class="lid-alles__kop">${t.meer.kop}</span><span class="lid-alles__open">${t.meer.open}</span>${ico('pijl-neer', 'ico ico--s lid-alles__pijl')}</summary>
         <div class="lid-alles__inhoud stapel stapel--ruim">
+          <section class="kaart lid-codekaart" aria-labelledby="lid-code-t" id="code" data-vak="lid-code"></section>
+          <p class="lid-lijn__gelijk">${t.kaart.lijn.gelijk}</p>
           <div data-vak="lid-maten"></div>
           ${stadOpen() ? h`<p class="lid-onder">${K.onder(extra.plekken, extra.missies, extra.klussen, euro(R.prijs.verschilMaand))}</p>` : ''}
           <ul class="lid-gerust" role="list">${t.gerust.map((g, i) => h`<li>${ico(['deur', 'kans', 'munt'][i], 'ico ico--l')}<p><b>${g.kop}</b> ${g.tekst}</p></li>`)}</ul>
@@ -375,6 +381,8 @@
         st.naarCode = false;
         // na het tekenen én na de router (die zet de scroll terug en de focus op de pagina)
         OW.naTekenen(() => w.requestAnimationFrame(() => {
+          const meer = root.querySelector('#meer');
+          if (meer) meer.open = true;
           const kaart = root.querySelector('#code'), veld = root.querySelector('#lid-code');
           if (kaart) kaart.scrollIntoView({ block: 'center' });
           if (veld) veld.focus({ preventScroll: true });

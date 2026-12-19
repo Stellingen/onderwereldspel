@@ -3,6 +3,7 @@
 // controle. De route draait in een eigen kleine app op poort 3266 met een eigen tijdelijke database (ow_juk_...). De klok
 // van de server en de dobbelsteen (ctx.worp) zijn in deze test getallen die de test zelf zet.
 
+const LID = require('../../gedeeld/regels/lid');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -93,7 +94,7 @@ test('het overzicht noemt wat elke keuze nu kost, zodat de browser niets zelf ui
   assert.equal(j.cel_tot, null);
   assert.equal(j.ondergedoken, null);
   assert.equal(j.controle, null);
-  assert.deepEqual(j.lid, { tier: 'vip', L: 0.8 });
+  assert.deepEqual(j.lid, { tier: 'vip', L: LID.L.vip });   // ÷ 1,2 (de lijn, L1)
   assert.equal(j.keuzes.hitteMinS, T.duur('hitte', 'vip'));
   assert.deepEqual(j.keuzes.onderduiken.map(x => x.minuten), [15, 30, 60, 120]);
   assert.deepEqual(j.keuzes.onderduiken[0], { minuten: 15, prijs: E.centen(15 * 0.2 * E.W(0)), hitte: Math.round(2 * 15 * 1.25) });

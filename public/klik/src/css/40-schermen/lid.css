@@ -103,6 +103,9 @@
 .lid-actie{min-block-size:var(--raak);display:flex;justify-content:center;align-items:center;text-align:center;font-size:var(--t-s);line-height:var(--l-s)}
 .lid-actie .knop{white-space:normal}
 .lid-actie:empty{min-block-size:0}
+.lid-actie[data-maat="gratis"]{grid-column:1}.lid-actie[data-maat="vip"]{grid-column:2}.lid-actie[data-maat="hr"]{grid-column:3}
+/* hertest P1: "Dit heb je nu" over de volle breedte, boven de knoppen van de andere maten */
+.lid-actie:has(.maat__nu){grid-column:1/-1;grid-row:1}
 .maat__nu,.maat__dicht{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);
   padding:8px 14px;border-radius:var(--r-rond);text-align:start}
 .maat__nu{color:var(--mk-goud-licht);border:1px solid var(--mk-goud)}

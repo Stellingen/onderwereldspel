@@ -4,6 +4,7 @@
 // dezelfde opdracht één boeking geeft en dat niets via een ander account loopt. Eigen app op poort 3422 met een eigen
 // tijdelijke database; klok en dobbelsteen van de server zijn van de test. Na elke test klopt het grootboek.
 
+const LID = require('../../gedeeld/regels/lid');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -220,15 +221,15 @@ test('verkoopronde: energie, wachttijd ×L, opbrengst met druk per buurt die per
   const st2 = (await db.q('SELECT data FROM deal_uur WHERE uur = ?', [Math.floor(klok / UUR)]))[0].data;
   const stand2 = typeof st2 === 'string' ? JSON.parse(st2) : st2;
   assert.equal(g.prijzen.p1.straat.blaakhaven, Math.floor(X.straat(p1, stand2, 'blaakhaven') * Math.pow(DEAL.DRUK, dNu)));
-  // High roller wacht 65%
+  // High roller wacht ÷ 1,4 (de lijn, L1)
   const h = await account({ tier: 2, rang: 2, zwart: 1e6 });
   await inkoop(h, 'p1', 5);
   worpen.push(0.99);
   const hr = await verkoop(h, 'p1', 'gordel', 5);
-  assert.equal(hr.json.ronde.wachtTot, klok + 78 * S);
+  assert.equal(hr.json.ronde.wachtTot, klok + Math.round(120 * S * LID.L.hr));
   // zonder energie geen ronde
   await zetBron(h, st => { st.energie.w = 0; });
-  klok += 79 * S;                                      // 79 s bij 40 s per punt: nog geen 2 energie
+  klok += 86 * S;                                      // na de wachttijd (85,7 s); 86 s bij 50 s per punt: nog geen 2 energie
   await inkoop(h, 'p1', 1);
   const leeg = await verkoop(h, 'p1', 'gordel', 1);
   assert.deepEqual([leeg.status, leeg.json.code], [409, 'energie']);

@@ -210,7 +210,7 @@
   // Geen geld, geen andere kansen.
   var KAART = [
     { id: 'basis', naam: 'Basis', vanaf: 0, draai: 0 },
-    { id: 'brons', naam: 'Brons', vanaf: 1000000, draai: 250 },
+    { id: 'brons', naam: 'Brons', vanaf: 2500000, draai: 250 },
     { id: 'zilver', naam: 'Zilver', vanaf: 15000000, draai: 1000 },
     { id: 'goud', naam: 'Goud', vanaf: 75000000, draai: 5000 },
     { id: 'platina', naam: 'Platina', vanaf: 300000000, draai: 20000 },
@@ -220,7 +220,7 @@
   // Hoogste inzet per draai volgens je rang (I4, slotblik S6, besluit groepsleiding): € 50 op rang 0 oplopend tot € 5.000 op
   // de hoogste rang, in ronde bedragen; een Onderbaas (rang 16) zit op € 2.500. De kaart tilt dat op tot € 50.000 (Zwart),
   // het hoogste van de twee geldt. VIP en High roller krijgen op die grens × de lijn (1,2 en 1,4), nooit boven MAX_RONDE.
-  // Andere spellen: × KAART_FACTOR. Brons (€ 10.000 ingezet bij de slots) is op rang 0 ±200 draaien van € 50.
+  // Andere spellen: × KAART_FACTOR. Brons vanaf € 25.000 ingezet bij de slots (100 draaien van € 250), op een hogere rang meer.
   var RANG_DRAAI = [50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000];
   // Hoogste winst van één draai bij de slots, in euro (I4, besluit groepsleiding): naast het plafond in × de inzet (maxWin)
   // nooit meer dan € 25 mln. Met de kaart kan de inzet tot € 50.000; Visdief kon dan € 500 mln geven. Het plafond gaat als
@@ -238,16 +238,29 @@
   var KAART_VOORDEEL = 10000 - GRENZEN.slotDoel;
   function kaartTelt(verwachtBp, tier) {
     var lid = neem('../regels/lid', 'lid');
-    return Math.floor((+verwachtBp || 0) * lid.van('casinoLimiet', tier || 'gratis') / KAART_VOORDEEL + 1e-6);
+    var tiende = Math.round(lid.van('casinoLimiet', tier || 'gratis') * 10);   // 10 / 12 / 14: rekenen in hele getallen
+    return Math.floor((+verwachtBp || 0) * tiende / (KAART_VOORDEEL * 10));
   }
   // hoe zwaar één euro hoofdinzet in een spel telt (1 bij de slots); voor de browser, die het verlies van bijzetten niet kent
   function kaartGewicht(spel) {
     for (var i = 0; i < SPELLEN.length; i++) if (SPELLEN[i].id === spel) return SPELLEN[i].rtp ? (10000 - SPELLEN[i].rtp) / KAART_VOORDEEL : 0;
     return 1;
   }
-  function kaartVan(ingezetCent) {
+  // Drempel van een niveau voor jouw rang (hertest P1): minstens KAART_DRAAIEN draaien op de inzet die dat niveau jou geeft
+  // (het hoogste van rang en kaart), zodat een hoge rang Brons niet na een paar draaien binnen heeft. Zonder rang: `vanaf`.
+  var KAART_DRAAIEN = 100;
+  function kaartDrempel(k, rang) {
+    var x = KAART[k];
+    if (!x || !x.vanaf) return 0;
+    if (rang == null) return x.vanaf;
+    // de hele trap schaalt mee: Brons is minstens KAART_DRAAIEN draaien op de inzet van je rang (Onderbaas: × 10)
+    var r = Math.max(0, Math.min(RANG_DRAAI.length - 1, rang | 0));
+    var f = Math.max(1, KAART_DRAAIEN * RANG_DRAAI[r] * 100 / KAART[1].vanaf);
+    return Math.max(Math.round(x.vanaf * f), KAART_DRAAIEN * x.draai * 100);
+  }
+  function kaartVan(ingezetCent, rang) {
     var k = 0;
-    for (var i = 0; i < KAART.length; i++) if ((+ingezetCent || 0) >= KAART[i].vanaf) k = i;
+    for (var i = 0; i < KAART.length; i++) if ((+ingezetCent || 0) >= kaartDrempel(i, rang)) k = i;
     return k;
   }
 
@@ -324,6 +337,8 @@
     KAART_DAG: KAART_DAG,
     MAX_RONDE: MAX_RONDE,
     kaartVan: kaartVan,
+    kaartDrempel: kaartDrempel,
+    KAART_DRAAIEN: KAART_DRAAIEN,
     kaartTelt: kaartTelt,
     kaartGewicht: kaartGewicht,
     MAX_WINST: MAX_WINST,

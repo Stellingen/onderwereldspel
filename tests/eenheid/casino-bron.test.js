@@ -116,19 +116,22 @@ test('alle tabellen in casino-data.js zijn hele getallen; slots in hele honderds
   assert.equal(DATA.v1.rad.bonus.length, 10);
 });
 
-test('limieten per rang volgen FEITEN §6', () => {
+// slotblik S6 (19 december, besluit groepsleiding): de hoogste inzet volgt een vaste rij per rang (€ 50 tot € 5.000 per draai),
+// andere spellen × KAART_FACTOR, lidmaatschap × 1,2 en × 1,4; de grenzen per dag blijven bij de rang (FEITEN §6)
+test('limieten per rang volgen FEITEN §6 en de rij van S6', () => {
   const r2 = DATA.limieten(2, 'gratis'), r19 = DATA.limieten(19, 'gratis'), hr = DATA.limieten(2, 'hr');
   assert.equal(r2.minInzet, 100);
-  assert.equal(r2.maxInzet.suikerbaron, 500);
-  assert.equal(r2.maxInzet.visdief, 200);
-  assert.equal(r2.maxInzet.hoogvlieger, 1000);
-  assert.equal(r2.maxInzet.roulette, 2500);
-  assert.equal(r2.maxInzet.blackjack, 5000);
-  assert.equal(r2.maxInzet.holdem, 2000);
+  assert.equal(r2.maxInzet.suikerbaron, 10000);
+  assert.equal(r2.maxInzet.visdief, 10000);
+  assert.equal(r2.maxInzet.hoogvlieger, 20000);
+  assert.equal(r2.maxInzet.roulette, 50000);
+  assert.equal(r2.maxInzet.blackjack, 100000);
+  assert.equal(r2.maxInzet.holdem, 40000);
   assert.equal(Math.round(r2.maxUit / 100), 25350);
   assert.equal(Math.round(r2.dagWinst / 100), 16900);
   assert.equal(r19.minInzet, 2500);
-  assert.equal(r19.maxInzet.roulette, 200000);
-  assert.equal(r19.maxInzet.videopoker, 100000);
+  assert.equal(r19.maxInzet.roulette, 2500000);
+  assert.equal(r19.maxInzet.videopoker, 2000000);
+  assert.equal(hr.maxInzet.suikerbaron, 14000);
   assert.ok(hr.maxUit > r2.maxUit);
 });

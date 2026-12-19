@@ -362,3 +362,13 @@ Verse database `ow_p1s`, server 3831 (19:40 UTC). Nieuwe speler Sjaak_P1s plus d
 
 Definitief oordeel P1: **akkoord voor livegang**, op voorwaarde dat het afbreken midden in klusnamen (S5) eerst hersteld is;
 dat is een kleine CSS-wijziging maar staat op het scherm dat de eigenaar het meest ziet.
+- [hersteld door I4, 21:45] Klusnamen breken alleen op spaties (`.kk__naam` overflow-wrap normal, hyphens manual, min-content);
+  het lidlabel staat op een eigen regel als de naam de ruimte nodig heeft. Nagemeten met de langste namen van rang 0 en 16,
+  Gratis en High roller, op 390 en 320: geen woord gebroken, geen bedrag afgekapt (klad/i4/kijk).
+- [hersteld door I4] Kaart: de regel noemt de grens die echt geldt (je hoogste inzet bij de slots, rang, kaart en lid); een
+  niveau onder je rang zegt "je rang geeft al meer". De trap schaalt met je rang: elk niveau kost minstens 100 draaien op de
+  inzet die het jou geeft (Onderbaas: Brons € 250.000, Zwart € 120 mln; rang 0: Brons € 25.000). De kaart gaat nooit omlaag.
+- [hersteld door I4] "Dit heb je nu" staat op Lidmaatschap over de volle breedte, één regel. Het codeveld en "Gelijk voor
+  iedereen" staan nu ook achter Meer: dicht 1.553 px (Gratis) en 1.669 px (High roller met proefknop) op 390.
+- [hersteld door I4] Minigametitels op 320: de titel gaat voor, een lange stand ("Meekijken", "Onthouden") wordt korter; alle
+  35 titels heel op 390 en 320 (gemeten).

@@ -71,7 +71,7 @@ test('gratis en High roller met hetzelfde zaad: dezelfde uitkomsten, alleen de l
   let ng = h.klok, nh = h.klok;
   for (let i = 0; i < 240; i++) {
     const spel = C.SPELLEN[i % C.SPELLEN.length];
-    const lim = h.lib.limieten(ag, 10, ng);       // zelfde inzet: binnen de limiet van gratis
+    const lim = klein(h.lib.limieten(ag, 10, ng));   // zelfde inzet: binnen de limiet van gratis (een tiende, onder de eigen verliesgrens)
     const ug = await speelRonde(ag, 10, ng, dg, { spel, betaal: 'auto', lim });
     const uh = await speelRonde(ahr, 10, nh, dh, { spel, betaal: 'auto', lim });
     ng = ug.nu; nh = uh.nu;

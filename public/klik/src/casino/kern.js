@@ -434,10 +434,12 @@
   function kaartRegelHtml(k, kort) {
     const kr = c => OW.geld.tekst(c, { soort: 'bezit', ruimte: 'krap' });
     const vol = k.volgende;
-    const vorig = C.data && C.data.KAART ? C.data.KAART[k.niveau].vanaf : 0;
+    const vorig = k.drempels ? k.drempels[k.niveau] : C.data && C.data.KAART ? C.data.KAART[k.niveau].vanaf : 0;
+    const lim = C.speler && C.speler.limieten;
+    const grens = (lim && lim.maxInzet && lim.maxInzet.suikerbaron) || k.draai;
     const pct = vol ? Math.max(0, Math.min(100, Math.floor((k.stand - vorig) * 100 / Math.max(1, vol.vanaf - vorig)))) : 100;
     return h`<span class="ckaart__chip ckaart__chip--${k.naam.toLowerCase()}">${k.naam}</span>
-      <span class="ckaart__tekst">${k.draai ? `Tot ${kr(k.draai)} per draai` : 'Inzet volgens je rang'}${vol ? h`<span class="ckaart__nog"> · nog ${kr(vol.nog)} tot ${vol.naam}${kort ? '' : ` (${kr(vol.draai)})`}</span>` : ' · hoogste kaart'}</span>
+      <span class="ckaart__tekst">${grens ? `Tot ${kr(grens)} per draai` : 'Inzet volgens je rang'}${vol ? h`<span class="ckaart__nog"> · nog ${kr(vol.nog)} tot ${vol.naam}${kort || vol.meer === false ? '' : ` (${kr(vol.draai)})`}</span>` : ' · hoogste kaart'}</span>
       <span class="ckaart__balk" aria-hidden="true"><i style="inline-size:${pct}%"></i></span>`;
   }
   C.kaartRegelHtml = kaartRegelHtml;

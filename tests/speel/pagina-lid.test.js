@@ -68,7 +68,7 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
     const { context, page, fouten } = await open(staat, { breed, thema });
     try {
       await page.waitForSelector('.menukaart__voet');
-      // slotblik S7: dicht hooguit ±1.500 px op 390 (de lijn, één knop per maat, het codeveld; de rest achter Meer)
+      // slotblik S7: dicht hooguit ±1.500 px op 390 (de lijn met wat je hebt of kunt doen; de rest, ook het codeveld, achter Meer)
       const dicht = await page.evaluate(() => [document.querySelector('#pagina').scrollHeight, document.querySelector('.lid-meer').open, document.querySelectorAll('.lid-lijn__acties .lid-actie').length]);
       if (breed === 390) assert.ok(dicht[0] <= 1600, 'pagina dicht ' + dicht[0] + ' px');
       assert.equal(dicht[1], false, 'Meer staat dicht');
@@ -210,7 +210,8 @@ test('codes: leeg, onbekend en een geldige actiecode; fouten onder het veld in g
     [code, JSON.stringify({ tier: 1, dagen: 3 }), id]);
   const { context, page, fouten } = await open(staat);
   try {
-    await page.waitForSelector('#lid-code');
+    await page.waitForSelector('#lid-code', { state: 'attached' });
+    await page.click('.lid-meer summary');   // het codeveld staat achter Meer (slotblik S7)
     // leeg, met het toetsenbord: Enter in het veld
     await page.focus('#lid-code');
     await page.keyboard.press('Enter');

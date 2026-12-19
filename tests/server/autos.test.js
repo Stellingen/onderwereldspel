@@ -3,6 +3,7 @@
 // bezit-rij die de heler van server/routes/bezit.js gewoon verkoopt, één boeking per opdracht en niets via een ander
 // account. Eigen app op poort 3423 met een eigen tijdelijke database. Na elke test klopt het grootboek.
 
+const LID = require('../../gedeeld/regels/lid');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -133,12 +134,12 @@ test('geslaagd: een gestolen auto in bezit, geen energie, wachttijd ×L; de hele
   const zw = (await tegoed.lees(db, id)).zwart;
   assert.equal(zw, h.json.verkocht.bedrag);
   assert.ok(Math.abs(zw - AUTOS.afzet(u.auto.waarde, 'heler')) <= 2, 'heler 70% van de waarde (5 minuten afschrijving)');
-  // High roller wacht 65%
+  // High roller wacht ÷ 1,4 (de lijn, L1)
   klok += 10 * MIN;
   const hr = await account({ tier: 2, rang: 3 });
   worpen.push(0.01, 0.0, 0.5);
   const b = await stelen(hr);
-  assert.equal(b.json.uitslag.wachtTot, klok + 195 * S);
+  assert.equal(b.json.uitslag.wachtTot, klok + Math.round(5 * MIN * LID.L.hr));
 });
 
 test('de waarde blijft binnen het doel, ook met Rijden 25, op elke rang', () => {

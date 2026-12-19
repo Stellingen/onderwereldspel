@@ -77,8 +77,14 @@ test('rang: € 50 op rang 0 tot € 5.000 op de hoogste rang, oplopend; VIP en 
   assert.equal(D.limieten(19, 'gratis').maxInzet.suikerbaron, 500000);
   assert.ok(D.limieten(16, 'gratis').maxInzet.suikerbaron >= 100000, 'een Onderbaas zit in de duizenden');
   assert.equal(D.limieten(19, 'hr', 5).maxInzet.suikerbaron, 5000000, 'Zwart en High roller: niet boven € 50.000');
-  // Brons binnen een avond op de inzet van rang 0 (hooguit 300 draaien)
-  assert.ok(D.KAART[1].vanaf / D.limieten(0, 'gratis').maxInzet.suikerbaron <= 300);
+  // hertest P1: elk niveau kost minstens 100 draaien op de inzet die het jou geeft, ook op een hoge rang (geen Brons na 4 draaien)
+  for (const r of [0, 4, 10, 16, 19]) for (let k = 1; k < D.KAART.length; k++) {
+    const geeft = Math.max(D.RANG_DRAAI[r], D.KAART[k].draai) * 100;
+    assert.ok(D.kaartDrempel(k, r) >= 100 * geeft, `rang ${r} niveau ${k}`);
+    assert.ok(D.kaartDrempel(k, r) > D.kaartDrempel(k - 1, r), 'oplopend');
+  }
+  assert.equal(D.kaartVan(D.KAART[1].vanaf, 16), 0, 'een Onderbaas heeft Brons niet na € 25.000');
+  assert.equal(D.kaartVan(D.KAART[1].vanaf, 0), 1);
 });
 
 test('ante: kost 1,25 × de inzet, alleen bij Suikerbaron en Visdief, niet samen met kopen; winst rekent met de gewone inzet', async () => {

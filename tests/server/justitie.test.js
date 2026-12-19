@@ -4,6 +4,7 @@
 // rechtstreeks in de database (sha256 van het cookietoken, zoals mw/sessie.js); de route leest ze met mw/sessie.js. De
 // klok van de server is in deze test een getal dat de test zelf verzet; wat de browser over tijd meestuurt, telt niet.
 
+const LID = require('../../gedeeld/regels/lid');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -186,11 +187,11 @@ test('ziekenhuis: direct ontslag voor 60 × W(r) van de bank, daarna gezondheid 
     await bron.bewaar(o.c, id, st, o.nu);
     return uit;
   })).antwoord;
-  assert.equal(z.ziekenhuis.tot, klok + 16 * MIN, 'VIP: 20 minuten × 0,8');
+  assert.equal(z.ziekenhuis.tot, klok + Math.round(20 * MIN * LID.L.vip), 'VIP: 20 minuten ÷ 1,2 (de lijn)');
   assert.equal(z.ziekenhuis.eigenRisico, 30 * E.W(0));
 
   const g = await vraag('/api/justitie', { id });
-  assert.deepEqual(g.json.bronnen.ziekenhuis, { tot: klok + 16 * MIN, ontslag: 60 * E.W(0) });
+  assert.deepEqual(g.json.bronnen.ziekenhuis, { tot: klok + Math.round(20 * MIN * LID.L.vip), ontslag: 60 * E.W(0) });
   assert.equal(g.json.bronnen.gezondheid, 0);
 
   const sleutel = ulid();

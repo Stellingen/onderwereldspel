@@ -408,8 +408,9 @@ test('reeks met pauzedagen via de server; mijlpaal 14 betaalt één keer; reeksb
   } finally { klok = bewaar; }
 });
 
-test('lidboost: VIP 1 en High roller 2 per dag, zonder reeks', async () => {
-  for (const [tier, n] of [['vip', 1], ['hr', 2]]) {
+// de lijn (L1, 19 december): de XP-boost is voor iedereen gelijk (LID.xpBoost), dus geen extra lidboost
+test('lidboost: VIP en High roller krijgen geen eigen boost meer, de XP-boost is gelijk', async () => {
+  for (const [tier, n] of [['vip', 0], ['hr', 0]]) {
     const id = await account({ tier });
     assert.equal((await kijk(id)).boost.lid, n);
     for (let i = 0; i < n; i++) {

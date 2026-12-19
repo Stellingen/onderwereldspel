@@ -630,7 +630,9 @@ function maak({ db, sleutel, log }) {
       const ks = await q(c, 'SELECT kaart_stand FROM casino_speler WHERE account_id = ? FOR UPDATE', [row.account_id]);
       if (ks.length) {
         const stand = getal(ks[0].kaart_stand) + erbij;
-        await q(c, 'UPDATE casino_speler SET kaart_stand = ?, kaart = ? WHERE account_id = ?', [stand, D.kaartVan(stand), row.account_id]);
+        // de kaart gaat nooit omlaag; de drempels schalen met je rang (D.kaartDrempel)
+        const r = rang != null ? rang : await rangVan(c, row.account_id);
+        await q(c, 'UPDATE casino_speler SET kaart_stand = ?, kaart = GREATEST(kaart, ?) WHERE account_id = ?', [stand, D.kaartVan(stand, r), row.account_id]);
       }
     }
     // punten: 1 per 0,01 U verwacht verlies, hooguit 30 per dag (07 §3.3)
@@ -791,10 +793,17 @@ function maak({ db, sleutel, log }) {
   // limieten van rang, lidmaatschap en casinokaart (sp = casino_speler-rij; zonder rij Basis)
   function limieten(acc, rang, nu, sp) { return D.limieten(Math.max(rang, 0), tierNu(acc, nu), sp ? Number(sp.kaart) || 0 : 0); }
   // stand van de kaart voor de browser: waar je staat en wat er nog nodig is voor het volgende niveau
-  function kaartInfo(sp) {
-    const stand = sp ? getal(sp.kaart_stand) : 0, k = D.kaartVan(stand), vol = D.KAART[k + 1] || null;
-    return { niveau: k, naam: D.KAART[k].naam, stand, draai: D.KAART[k].draai * 100,
-      volgende: vol ? { niveau: k + 1, naam: vol.naam, vanaf: vol.vanaf, nog: Math.max(0, vol.vanaf - stand), draai: vol.draai * 100 } : null };
+  // rang: drempels voor jouw rang; draai = de grens die echt geldt (hoogste van rang en kaart, zonder lidmaatschap);
+  // rangDraai: wat je rang al geeft (een niveau daaronder: "je rang geeft al meer")
+  function kaartInfo(sp, rang) {
+    const stand = sp ? getal(sp.kaart_stand) : 0;
+    const k = Math.max(sp ? Number(sp.kaart) || 0 : 0, D.kaartVan(stand, rang)), vol = D.KAART[k + 1] || null;
+    const rd = D.RANG_DRAAI[Math.max(0, Math.min(D.RANG_DRAAI.length - 1, rang | 0))];
+    const drempels = D.KAART.map((x, i) => D.kaartDrempel(i, rang));
+    return { niveau: k, naam: D.KAART[k].naam, stand, draai: Math.max(rd, D.KAART[k].draai) * 100, kaartDraai: D.KAART[k].draai * 100,
+      rangDraai: rd * 100, drempels,
+      volgende: vol ? { niveau: k + 1, naam: vol.naam, vanaf: drempels[k + 1], nog: Math.max(0, drempels[k + 1] - stand), draai: Math.max(rd, vol.draai) * 100,
+        meer: vol.draai > rd } : null };
   }
 
   // ------------------------------------------------ POST /ronde
@@ -1129,7 +1138,7 @@ function maak({ db, sleutel, log }) {
         bedenktijd: { ruimer_ms: RUIMER_NA_MS, uit_ms: UIT_MIN_MS },
         uitdagingen: await uitdagingStand(c, acc.id, TIJD.dag(nu)),
         rang: t.rang, open: t.rang >= VANAF_RANG, lid: tierNu(acc, nu), limieten: lim, grenzen: grenzenVoorBrowser(g, standaardVerlies),
-        punten: Number(sp.punten), kaart: Number(sp.kaart), kaartstand: kaartInfo(sp), stempels: Number(sp.stempels), favorieten: json(sp.favorieten) || [],
+        punten: Number(sp.punten), kaart: Number(sp.kaart), kaartstand: kaartInfo(sp, t.rang), stempels: Number(sp.stempels), favorieten: json(sp.favorieten) || [],
         rad: { vandaag: !!sp.rad_dag && TIJD.dag(nu) === dagTekst(sp.rad_dag) }, gratis_kras: (json(sp.gratis_kras) || []).length,
         vandaag: { ingezet: dag.ingezet, terug: dag.uit, netto: dag.uit - dag.ingezet, rondes: dag.rondes, speeltijd_s: dag.speeltijd_s,
           verwacht_verlies: Math.floor(dag.verwacht_bp / 10000), punten: dag.punten },

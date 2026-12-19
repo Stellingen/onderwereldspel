@@ -25,10 +25,12 @@
   const KAARTEN = ['Basis', 'Brons', 'Zilver', 'Goud', 'Platina', 'Zwart'].map(naam => ({ naam }));
   const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'bezit' }, o || {}));
   // niveaus uit casino-data.js (na het laden van de bundel casino)
+  // drempels voor jouw rang van de server (kaartstand.drempels); rangDraai: wat je rang al geeft
   function niveaus() {
     const D = C.data;
     if (!D || !D.KAART) return [];
-    return D.KAART.map(x => ({ naam: x.naam, vanaf: x.vanaf, draai: x.draai * 100,
+    const ks = (C.speler && C.speler.kaartstand) || {};
+    return D.KAART.map((x, i) => ({ naam: x.naam, vanaf: ks.drempels ? ks.drempels[i] : x.vanaf, draai: x.draai * 100, rangMeer: !!(ks.rangDraai && x.draai * 100 <= ks.rangDraai),
       tafel: Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.blackjack) * 100, roulette: Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.roulette) * 100 }));
   }
   const PUNTEN_PER_DAG = 30;
@@ -109,18 +111,20 @@
   C.uitdagingen = { LIJST, BELONING, kies, voortgang, vandaag };
 
   // ---------------------------------------------------------------- beeld
+  // de grens die echt geldt: je hoogste inzet per draai bij de slots (rang, kaart en lidmaatschap)
+  const echteGrens = (sp, ks) => (sp.limieten && sp.limieten.maxInzet && sp.limieten.maxInzet.suikerbaron) || (ks && ks.draai) || 0;
   function kaartBeeld(sp) {
     const k = Math.max(0, Math.min(5, sp.kaart || 0));
     const naam = (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || (w.S && w.S.naam) || 'Speler';
     const lid = sp.lid === 'hr' ? 'hr' : sp.lid === 'vip' ? 'vip' : '';
     const ks = sp.kaartstand;
-    return h`<div class="ck-kaart ck-kaart--${k}${lid ? ' ck-kaart--' + lid : ''}" role="img" aria-label="Je casinokaart: ${KAARTEN[k].naam}${ks && ks.draai ? `, tot ${geld(ks.draai)} per draai` : ''}${lid === 'vip' ? ', gouden rand van VIP' : lid === 'hr' ? ', zwarte rand van High roller' : ''}">
+    return h`<div class="ck-kaart ck-kaart--${k}${lid ? ' ck-kaart--' + lid : ''}" role="img" aria-label="Je casinokaart: ${KAARTEN[k].naam}${echteGrens(sp, ks) ? `, tot ${geld(echteGrens(sp, ks))} per draai` : ''}${lid === 'vip' ? ', gouden rand van VIP' : lid === 'hr' ? ', zwarte rand van High roller' : ''}">
       <span class="ck-kaart__glans" aria-hidden="true"></span>
       <span class="ck-kaart__zaak">Casino Royaal</span>
       <span class="ck-kaart__chip" aria-hidden="true"></span>
       <span class="ck-kaart__niveau">${KAARTEN[k].naam}</span>
       <span class="ck-kaart__naam">${naam}</span>
-      <span class="ck-kaart__punten">${ks && ks.draai ? `Tot ${geld(ks.draai)} per draai` : 'Inzet volgens je rang'}</span>
+      <span class="ck-kaart__punten">${echteGrens(sp, ks) ? `Tot ${geld(echteGrens(sp, ks))} per draai` : 'Inzet volgens je rang'}</span>
       <svg class="ck-kaart__teken" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3.9"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 14l2 4.2 4.6.6-3.3 3.2.8 4.6L20 24.4l-4.1 2.2.8-4.6-3.3-3.2 4.6-.6z" fill="currentColor"/></svg>
     </div>`;
   }
@@ -131,7 +135,7 @@
     return h`<ol class="ck-niveaus" role="list">${niveaus().map((x, i) => h`<li class="ck-niveau${i <= k ? ' is-binnen' : ''}${i === k ? ' is-nu' : ''}">
       <span class="ck-niveau__stip ck-stip--${i}" aria-hidden="true">${i <= k ? ico('vink', 'ico ico--s') : ''}</span>
       <div class="ck-niveau__tekst"><h3>${x.naam}<span class="ck-niveau__vanaf">${x.vanaf ? 'vanaf ' + kr(x.vanaf) + ' ingezet bij de slots' : 'start'}</span></h3>
-        <p>${x.draai ? `Slots en snel spel tot ${kr(x.draai)} per ronde, blackjack en baccarat tot ${kr(x.tafel)}, roulette tot ${kr(x.roulette)}.` : 'Je inzet volgens je rang, zoals altijd.'}</p></div>
+        <p>${x.draai && !x.rangMeer ? `Slots en snel spel tot ${kr(x.draai)} per ronde, blackjack en baccarat tot ${kr(x.tafel)}, roulette tot ${kr(x.roulette)}.` : x.draai ? `Tot ${kr(x.draai)} per ronde: je rang geeft al meer.` : 'Je inzet volgens je rang, zoals altijd.'}</p></div>
       ${i === k ? h`<span class="chip chip--messing">Jouw kaart</span>` : i < k ? h`<span class="vh">behaald</span>` : ''}
     </li>`)}</ol>`;
   }
@@ -185,7 +189,7 @@
         <div class="ck-stand">
           <p class="ck-stand__regel">${volgende ? h`<b>${geld(ks.stand)}</b> van ${geld(volgende.vanaf)} ingezet voor ${volgende.naam}` : h`<b>${geld(ks.stand)}</b> ingezet. Je hebt de hoogste kaart.`}</p>
           <span class="meter meter--messing" aria-hidden="true"><i style="--w:${deel.toFixed(3)}"></i></span>
-          <p class="ck-klein">${volgende ? `Nog ${geld(volgende.nog)} inzetten, dan mag je tot ${geld(volgende.draai)} per draai. ` : ''}Elke inzet telt, wit en zwart. Bij de slots telt een euro als een euro; waar het huis minder wint telt hij minder (blackjack ongeveer een tiende), zodat elke kaart in elk spel even veel kost. Je kaart gaat nooit omlaag.${f > 1 ? ` Als ${sp.lid === 'hr' ? 'High roller' : 'VIP'} telt je inzet ${f.toLocaleString('nl-NL')} keer.` : ''} Je hebt ${(sp.punten || 0).toLocaleString('nl-NL')} punten.</p>
+          <p class="ck-klein">${volgende ? (volgende.meer === false ? `Nog ${geld(volgende.nog)} inzetten tot ${volgende.naam}; je rang geeft nu al meer. ` : `Nog ${geld(volgende.nog)} inzetten, dan mag je tot ${geld(volgende.draai)} per draai. `) : ''}Elke inzet telt, wit en zwart. Bij de slots telt een euro als een euro; waar het huis minder wint telt hij minder (blackjack ongeveer een tiende), zodat elke kaart in elk spel even veel kost. Je kaart gaat nooit omlaag.${f > 1 ? ` Als ${sp.lid === 'hr' ? 'High roller' : 'VIP'} telt je inzet ${f.toLocaleString('nl-NL')} keer.` : ''} Je hebt ${(sp.punten || 0).toLocaleString('nl-NL')} punten.</p>
         </div>
       </section>
 
