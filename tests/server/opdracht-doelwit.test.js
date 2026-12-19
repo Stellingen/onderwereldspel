@@ -12,6 +12,7 @@ const express = require('express');
 const E = require('../../gedeeld/regels/eenheden');
 const RANG = require('../../gedeeld/regels/rangen');
 const MG = require('../../gedeeld/mg/tabel');
+const Mis = require('../../gedeeld/regels/misdaden');
 const M = require('../../server/db/migreer');
 const { maakDb } = require('../../server/db/pool');
 const { maakLog } = require('../../server/log');
@@ -337,7 +338,8 @@ test('wraak: reageren is een worp met energie; weigeren kost geen geld', async (
   const r = await post('/api/huurmoord/wraak', id, { keuze: 'reageren' });
   assert.equal(r.json.wraakUitslag.gelukt, true);
   assert.equal(r.json.wraakUitslag.xp, Math.round(15 * E.X(10)));
-  assert.ok(voor.energie.w - (await bron.bekijk(db, id, klok)).energie.w > 9);
+  // reageren kost de energie van een kraak op je rang (eenvoudronde: 5 op rang 10, was 10+)
+  assert.ok(voor.energie.w - (await bron.bekijk(db, id, klok)).energie.w >= Mis.energie(10, 'kraak') - 0.01);
   klok += 2 * UUR;
   s = await klaarVoorEinde(id);
   await speelPerfect(id, s, [0, 0.5, 0.0]);

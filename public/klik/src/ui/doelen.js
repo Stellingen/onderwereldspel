@@ -56,6 +56,11 @@
 
   function sleutelDoel(x) { return x.dag + ':' + x.vak; }
 
+  const inZachteStart = () => {
+    const i = OW.klussen && OW.klussen.info ? OW.klussen.info() : null;
+    return !!(i && i.klusNr != null && i.klusNr <= 5);
+  };
+
   // nieuwe doelen: wat steeg er, wat is net gehaald
   function vergelijk(oud, nieuw) {
     if (!oud || !nieuw) return;
@@ -66,7 +71,8 @@
       const a = (+v.voortgang || 0) + (v.alt ? +v.alt.voortgang || 0 : 0);
       const b = (+x.voortgang || 0) + (x.alt ? +x.alt.voortgang || 0 : 0);
       if (b > a || (x.af && !v.af)) st.gloed.set(sleutelDoel(x), OW.nu());
-      if (x.af && !v.af && !x.opgehaald) {
+      // dagdoelen zie je pas na de eerste vijf klussen (Start toont de chip vanaf klus 6): daarvoor ook geen melding
+      if (x.af && !v.af && !x.opgehaald && !inZachteStart()) {
         OW.meld({ soort: 'winst', ico: 'doel', titel: TX().dag.meldGehaald, tekst: x.tekst,
           actie: { tekst: TX().dag.ophalen, naam: 'doel-ophalen', arg: x.dag + '|' + x.vak } });
       }

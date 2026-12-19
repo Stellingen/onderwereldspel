@@ -46,7 +46,7 @@
     if (bezig.has(naam)) { stats.dubbel++; return; }
     bezig.add(naam);
     stats.gestart++;
-    if (el) el.setAttribute('aria-busy', 'true');       // zichtbare reactie in dezelfde handler
+    if (el) { el.setAttribute('aria-busy', 'true'); el.__owBezig = true; }   // zichtbare reactie in dezelfde handler; morph laat hem staan
     try {
       await fn(arg, el, e);
     } catch (fout) {
@@ -55,7 +55,7 @@
       if (!eigen) OW.fout(fout, 'actie ' + naam);
     } finally {
       bezig.delete(naam);
-      if (el) el.removeAttribute('aria-busy');
+      if (el) { el.removeAttribute('aria-busy'); el.__owBezig = false; }
       OW.na();
     }
   }

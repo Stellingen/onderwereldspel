@@ -76,9 +76,10 @@
     },
     // bouwstenen voor een vrije naam: "Kees de Mol", "Stille Kees", "Kees van Zuid"
     namenMaker: {
-      voornamen: ['Kees', 'Bram', 'Daan', 'Sem', 'Joep', 'Gijs', 'Rik', 'Teun', 'Stijn', 'Thijs', 'Ruud', 'Henk', 'Sjaak', 'Noor',
-        'Saar', 'Fenna', 'Lotte', 'Roos', 'Jet', 'Ilse', 'Fleur', 'Mila', 'Yara', 'Ayla', 'Nora', 'Sanne', 'Romy', 'Samir', 'Yusuf',
-        'Dewi', 'Kofi', 'Milan', 'Luuk', 'Jesse', 'Iris', 'Esmee', 'Rocco', 'Tess', 'Ricky', 'Floor'],
+      // alleen jongensnamen: het personage is een man (speeltest eenvoud punt 3)
+      voornamen: ['Kees', 'Bram', 'Daan', 'Sem', 'Joep', 'Gijs', 'Rik', 'Teun', 'Stijn', 'Thijs', 'Ruud', 'Henk', 'Sjaak', 'Bas',
+        'Koen', 'Wout', 'Freek', 'Sven', 'Lars', 'Pim', 'Mees', 'Dex', 'Mats', 'Ronnie', 'Dennis', 'Ferry', 'Samir', 'Yusuf',
+        'Hakim', 'Kofi', 'Milan', 'Luuk', 'Jesse', 'Bilal', 'Mehmet', 'Rocco', 'Johnny', 'Ricky', 'Tygo'],
       dieren: ['Mol', 'Rat', 'Vos', 'Kraai', 'Meeuw', 'Haai', 'Wezel', 'Das', 'Uil', 'Kat', 'Snoek', 'Spin', 'Bok', 'Pad', 'Reiger',
         'Fret', 'Mus', 'Ekster', 'Paling', 'Hond'],
       bijnamen: ['Stille', 'Snelle', 'Gladde', 'Lange', 'Kleine', 'Rode', 'Slimme', 'Koele', 'Vlugge', 'Rustige', 'Handige', 'Taaie'],

@@ -8,15 +8,13 @@
  *       knoppen    [{ tekst, soort: 'hoofd'|'stil'|'gevaar'|'geld', doe(v), actie, arg, blijf }] onderin; zonder blijf
  *                  sluit een knop het venster na doe(). actie/arg: een gewone data-actie (kern/actie.js)
  *       vorm       'blad' (standaard: van onderen op de telefoon, paneel rechts op de computer), 'midden' (vraag),
- *                  'moment' (groot moment: schermvullend, één tik sluit)
+ *                  'moment' (groot moment: schermvullend, één tik sluit; ui/rang-op.js)
  *       opener     het element dat het venster opende; krijgt de focus terug (anders de h1 van de pagina)
  *       veilig     index van de knop die bij openen de focus krijgt (een vraag met risico: de veilige keuze);
  *                  zonder: de kop
  *       kop        extra Ruw in de kopregel (bijvoorbeeld "Alles gelezen")
  *   → { el, doos, sluit() }
  *   OW.venster.open        het bovenste open venster of null
- *   OW.moment({ titel, kop, tekst, beloning, knop, doe, bijSluiten })   groot moment (promotie): kaart met je personage;
- *                          kop staat klein boven de titel
  *
  * Gedrag: de rest van de pagina is inert (showModal); Tab blijft in het venster en loopt rond; Escape en de sluitknop
  * sluiten; een tik op de donkere achtergrond ook (niet bij een vraag). Sluiten geeft meteen de focus terug: niets wacht
@@ -162,26 +160,4 @@
     setTimeout(() => el.remove(), ms || SCHILD_MS);
   }
   venster.tikSchild = tikSchild;
-
-  // ---------------------------------------------------------------- groot moment (trede 3: promotie, eerste keer VIP)
-  OW.moment = function (m) {
-    m = m || {};
-    return venster({
-      vorm: 'moment', titel: m.titel, uitleg: m.kop, opener: m.opener,
-      inhoud: doos => {
-        OW.morph(doos, h`<div class="moment">
-          <canvas class="moment__persoon" width="1" height="1" aria-hidden="true"></canvas>
-          ${m.tekst ? h`<p class="moment__tekst">${m.tekst}</p>` : ''}
-          ${m.beloning ? h`<p class="moment__beloning">${m.beloning}</p>` : ''}
-        </div>`.html);
-        const doek = doos.querySelector('canvas');
-        // een trap ouder (B4): het oude gezicht gaat rustig over in het nieuwe (ui/man-kiezer.js, OW.manLeeftijd)
-        if (m.ouder && OW.manLeeftijd && OW.manLeeftijd(doek, Object.assign({ maat: 260 }, m.ouder))) { /* het toneel tekent */ }
-        else if (OW.schil && OW.schil.tekenPersoon) OW.schil.tekenPersoon(doek, { beeld: 'heel', maat: 260 });
-        else doek.hidden = true;
-      },
-      knoppen: [{ tekst: m.knop || 'Verder', soort: 'hoofd', doe: m.doe }],
-      bijSluiten: m.bijSluiten
-    });
-  };
 })(globalThis);

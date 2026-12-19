@@ -21,7 +21,7 @@
   return Object.freeze({
     // ---------------------------------------------------------------- de pagina Bajes
     titel: 'Bajes',
-    zin: 'Je zit vast. Hier zie je hoe lang nog, wat borg kost en wat je intussen kunt doen.',
+    zin: 'Hoe lang nog en wat je intussen kunt doen.',
     nogVast: 'Nog vast',
     vrijOm: function (klok) { return 'Vrij om ' + klok; },
     straf: function (duur) { return 'Je straf: ' + duur + ' cel'; },
@@ -51,6 +51,7 @@
     borgGeen: 'Borg lukt nu niet: daarvoor heb je te weinig op de bank en te weinig zwart geld. Wat wel kan: werken in je cel (geld op je bank en korter zitten), ontsnappen, het verhoor, of je straf uitzitten.',
     keuzesLaden: 'Wat het kost, wordt opgehaald.',
     borgBetaald: 'Borg betaald. Je bent vrij.',
+    advocaatBetaald: 'De advocaat heeft je vrij gekregen.',
 
     intussenTitel: 'Wat je intussen kunt doen',
     intussen: Object.freeze([
@@ -61,7 +62,7 @@
     energieHalf: 'In je cel vult je energie half zo snel bij.',
 
     vrijTitel: 'Je bent vrij',
-    vrijTekst: 'Je straf zit erop. Je hitte is met 20 gezakt.',
+    vrijTekst: 'Je bent vrij. Je hitte is met 20 gezakt.',
     vrijKnop: 'Naar de klussen',
     nietVastTitel: 'Je zit niet vast',
     nietVastTekst: 'Word je opgepakt, dan zie je hier hoe lang je cel duurt, wat borg kost en wat je intussen kunt doen.',

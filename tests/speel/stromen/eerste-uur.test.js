@@ -8,7 +8,7 @@
 // Eisen die hier gemeten worden: eerste klus met spel binnen 30 s na "Wie ben jij?" (echte tijd), het geld telt zichtbaar
 // op in de kop en er klinkt geluid; meldingen blokkeren nooit de klussenlijst (een tik op een melding komt bij de klus
 // eronder, hooguit twee in beeld, weg na een paar seconden of na een tik elders); rang 1 binnen 25 minuten speltijd;
-// geen boete of cel in de eerste 10 klussen; geen consolefout.
+// geen boete of cel in de zachte start (de eerste G.BEGIN_ZACHT_TOT = 5 klussen); geen consolefout.
 // Wat niet vanzelf gebeurt (opgepakt worden is toeval), zet de test in de database met de bibliotheek van de server zelf, en
 // zegt dat in de uitvoer. Alles wat hapert, staat in de uitvoer als "# HAPERT:"; de bevindingen staan in
 // docs/revamp/bouw/speeltest-eerste-uur.md, de schermbeelden in docs/revamp/bouw/beeld/eerste-uur2-*.png (bijwerken met
@@ -26,6 +26,7 @@ const { tijdelijkeDb, dbEnv, geheimenEnv, SOCKET, GEBRUIKER } = require('../../h
 const { startServer, wachtOp } = require('../../hulp/server');
 const M = require('../../../server/db/migreer');
 const { maakDb } = require('../../../server/db/pool');
+const ZACHT = require('../../../gedeeld/regels/kans').G.BEGIN_ZACHT_TOT;
 
 const POORT = +process.env.OW_POORT_UUR || 3433;
 const BEELD = path.join(__dirname, '..', '..', '..', 'docs', 'revamp', 'bouw', 'beeld');
@@ -113,7 +114,17 @@ async function doeKlus(id, keuze = 'snel') {
   const knop = kaart.locator(keuze === 'spel' ? '.kk__speel' : '.kk__snel');
   try { await knop.click({ timeout: 4000 }); } catch (e) {
     // iets ligt over de kaart (390 px): een speler moet wachten tot het weg is; de test gaat via het toetsenbord
-    if (!meting.meldingOverLijst) { meting.meldingOverLijst = true; noteer('iets ligt over de kaarten en vangt de tik op (390 px)'); await beeld('23-iets-over-lijst'); }
+    if (!meting.meldingOverLijst) {
+      // wat ligt er op het midden van de knop (zo weten we wat de tik opving)
+      const wat = await knop.evaluate(b => {
+        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const el = document.elementFromPoint(x, y);
+        const naam = e => e ? e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') : 'niets';
+        return `${naam(el)} op ${Math.round(x)},${Math.round(y)}${el && b.contains(el) ? ' (de knop zelf)' : ''}${document.querySelector('dialog[open]') ? ', venster open: ' + naam(document.querySelector('dialog[open]')) : ''}`;
+      }).catch(e => 'onbekend: ' + e.message);
+      meting.meldingOverLijst = wat;
+      noteer(`iets ligt over de kaarten en vangt de tik op (390 px): ${wat}`); await beeld('23-iets-over-lijst');
+    }
     await knop.focus();
     await page.keyboard.press('Enter');
   }
@@ -286,8 +297,8 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
       klussen++;
       gedaan = true;
       const lu = await laatsteUitslag();
-      if (klussen <= 10 && lu && lu.cel) celIn10++;
-      if (klussen <= 10 && lu && lu.boete) boeteIn10++;
+      if (klussen <= ZACHT && lu && lu.cel) celIn10++;
+      if (klussen <= ZACHT && lu && lu.boete) boeteIn10++;
       if (lu && lu.cel && !opgepakt) { opgepakt = { klus: klussen, id, duurS: lu.cel.duurS }; await beeld('15-gepakt'); }
       await sluitBlad();
       const st = await stand();
@@ -303,8 +314,8 @@ test('het eerste uur van een nieuwe speler', { timeout: 15 * MIN }, async () => 
   meting.rang1Speltijd_min = rang1Speltijd;
   meting.opgepakt = opgepakt;
   meld(`na ${klussen} klussen: ${JSON.stringify(await stand())}`);
-  assert.equal(celIn10, 0, 'geen cel in de eerste 10 klussen');
-  assert.equal(boeteIn10, 0, 'geen boete in de eerste 10 klussen');
+  assert.equal(celIn10, 0, `geen cel in de eerste ${ZACHT} klussen (zachte start)`);
+  assert.equal(boeteIn10, 0, `geen boete in de eerste ${ZACHT} klussen (zachte start)`);
 
   // ---- 5b. energie op: Start zegt wanneer het weer kan en wat je intussen kunt doen; eerste aankoop en eerste dagdoel
   if (energieOp) {

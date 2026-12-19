@@ -845,7 +845,15 @@
         // op Start ook: daar staat Mo al in Klaar voor je, of zijn klus als Klus nu (paginas/start.js)
         return d && d.id !== 'vlucht' && (d.naar === padNu() || metOnderdelen() || padNu() === '/game') ? null : d;
       },
-      breed: () => (geenDoel() || !OW.doel ? null : OW.doel.volgend(w.S, w.T, nu()))
+      breed: () => {
+        const d = geenDoel() || !OW.doel ? null : OW.doel.volgend(w.S, w.T, nu());
+        // op Start staat Mo's opdracht die nu kan al in Klaar voor je of als Klus nu: niet nog eens in de HUD
+        if (d && padNu() === '/game' && /^mo-/.test(d.id) && OW.doel.strook) {
+          const s = OW.doel.strook(w.S, w.T, nu());
+          if (s && s.id === d.id) return null;
+        }
+        return d;
+      }
     };
     for (const soort of ['smal', 'breed']) {
       kijk('doel-' + soort, () => doelSleutel(doelNu[soort]()), () => {

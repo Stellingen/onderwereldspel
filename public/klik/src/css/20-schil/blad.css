@@ -38,10 +38,8 @@ dialog.blad--moment{inset:0;margin:auto;inline-size:min(440px,calc(100% - 2 * va
 dialog.blad--moment::before{display:none}
 dialog.blad--moment .blad__kop{justify-content:center;padding:var(--s-6) var(--s-5) 0}
 dialog.blad--moment .blad__kop h2{font-size:var(--t-3xl);line-height:var(--l-3xl)}
-.moment{display:flex;flex-direction:column;align-items:center;gap:var(--s-3)}
 .moment__persoon{block-size:220px;inline-size:auto;max-inline-size:100%}
 .moment__tekst{color:var(--tekst-2);max-inline-size:34ch}
-.moment__beloning{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);color:var(--geld)}
 dialog.blad--moment .blad__titels{display:flex;flex-direction:column-reverse;gap:var(--s-1)}
 dialog.blad--moment .blad__uitleg{color:var(--messing-tekst);font-size:var(--t-m);font-weight:var(--g-half)}
 @keyframes moment-in{from{transform:scale(.9);opacity:0}}

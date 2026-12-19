@@ -22,7 +22,7 @@
  * er is, en wat opengaat (gedeeld/regels/rangen.js, zonder de Pixelstad zolang die dicht is: OW.rangNieuw). Met het geluid rang-omhoog (ui/geluid.js; uit
  * is uit). Bij minder beweging staat alles meteen stil (de overgang van B4 springt dan zelf). De stijl (css rang-op.css) is
  * de bundel feest: die laadt in rustige tijd (rust) en anders hier, binnen de wachttijd.
- * Het doek heet ook .moment__persoon en de leeftijdsregel .moment__tekst, zoals in OW.moment (tests van B4 lezen die).
+ * Het doek heet ook .moment__persoon en de leeftijdsregel .moment__tekst, zoals in het oude OW.moment (tests van B4 lezen die).
  * Teksten: teksten/feest.js. De schil roept dit aan bij een promotie (ui/schil.js, promotie()).
  */
 (function (w) {

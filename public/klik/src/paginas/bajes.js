@@ -413,7 +413,7 @@
         const rekening = arg === 'zwart' ? 'zwart' : 'bank';
         if (el && el.getAttribute('aria-disabled') === 'true') return;
         const a = await OW.api.post('/api/justitie/borg', { rekening });
-        if (a && a.betaald) OW.meld({ soort: 'info', titel: t.borgBetaald, tekst: '', ico: 'vink' });
+        if (a && a.betaald) OW.meld({ soort: 'info', titel: rekening === 'zwart' ? t.advocaatBetaald : t.borgBetaald, tekst: '', ico: 'vink' });
       });
     }
   });

@@ -14,6 +14,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const M = require('../../server/db/migreer');
 const TOTP = require('../../server/lib/totp');
+const { STARTGELD_CENT } = require('../../gedeeld/regels/eenheden');
 const { tijdelijkeDb, dbEnv, geheimenEnv } = require('../hulp/omgeving');
 const { startServer, schoneEnv } = require('../hulp/server');
 
@@ -221,11 +222,11 @@ test('beheerpaneel: lezen, handelingen met reden en bevestiging, logboek, geen g
   const recent = await (await bget('/api/beheer/spelers?lijst=recent')).json();
   assert.ok(recent.spelers.some(x => x.id === sp.id));
   const rij = recent.spelers.find(x => x.id === sp.id);
-  assert.equal(rij.geld, 10000 + 50000, 'startgeld plus de klus');
+  assert.equal(rij.geld, STARTGELD_CENT + 50000, 'startgeld plus de klus');
   const d = await (await bget('/api/beheer/speler/' + sp.id)).json();
   assert.equal(d.account.straatnaam.length > 0, true);
   assert.equal(d.account.email, 'p•••@voorbeeld.nl', 'e-mail half');
-  assert.equal(d.tegoed.zwart, 60000);
+  assert.equal(d.tegoed.zwart, STARTGELD_CENT + 50000);
   assert.equal(d.tegoed.xp, 40);
   assert.equal(d.sessies.length, 1);
   assert.equal(d.sessies[0].soort, 'spel');
@@ -271,7 +272,7 @@ test('beheerpaneel: lezen, handelingen met reden en bevestiging, logboek, geen g
   const td = { account: sp.id, vanaf: new Date(Date.now() - 3600e3).toISOString(), soorten: ['klus'], reden: 'buit boven de grens' };
   const t1 = await (await bpost('/api/beheer/speler/terugdraai', td)).json();
   assert.equal(t1.regels, 1); assert.equal(t1.som.zwart, -50000);
-  assert.equal((await q('SELECT zwart FROM tegoed WHERE account_id = ?', [sp.id]))[0].zwart, '10000');
+  assert.equal((await q('SELECT zwart FROM tegoed WHERE account_id = ?', [sp.id]))[0].zwart, String(STARTGELD_CENT));
   assert.equal((await (await bpost('/api/beheer/speler/terugdraai', td)).json()).regels, 0);
   assert.equal((await bpost('/api/beheer/speler/terugdraai', Object.assign({}, td, { soorten: ['correctie'] }))).status, 400);
   assert.equal((await gb('?herkomst=beheer')).regels.length, 1, 'tegenboeking met herkomst beheer');

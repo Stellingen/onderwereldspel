@@ -8,7 +8,8 @@
  * ingedrukte knop overleven een nieuwe tekening. Lijstitems met data-k worden op sleutel teruggevonden. Niet aangeraakt:
  *   - value en checked van het element met focus;
  *   - de kinderen van een element met data-vak (een binnenvak tekent zichzelf) of data-eigen (canvas, invoer);
- *   - aria-busy (van de actielaag, kern/actie.js);
+ *   - aria-busy zolang de actielaag (kern/actie.js) de knop bezig houdt (el.__owBezig); anders volgt het de html, zodat een
+ *     knop die in de html bezig was en daarna iets anders wordt, niet blijft draaien;
  *   - de tekst van een [data-tot] zolang eind en vorm gelijk blijven (die zet de klok).
  * `innerHTML =` staat alleen in dit bestand.
  */
@@ -26,17 +27,18 @@
 
   function attributen(x, y) {
     const actief = x === document.activeElement;
+    const behoud = n => BEHOUD.has(n) && x.__owBezig;
     const ya = y.attributes;
     for (let i = 0; i < ya.length; i++) {
       const a = ya[i];
-      if (BEHOUD.has(a.name)) continue;
+      if (behoud(a.name)) continue;
       if (actief && (a.name === 'value' || a.name === 'checked')) continue;
       if (x.getAttribute(a.name) !== a.value) x.setAttribute(a.name, a.value);
     }
     const xa = x.attributes;
     for (let i = xa.length - 1; i >= 0; i--) {
       const n = xa[i].name;
-      if (BEHOUD.has(n)) continue;
+      if (behoud(n)) continue;
       if (!y.hasAttribute(n)) x.removeAttribute(n);
     }
     // de eigenschap volgt het attribuut niet vanzelf als de speler het veld al aanraakte

@@ -47,7 +47,9 @@ function lijstenVoor(body, rid) {
 // getallen behalve in velden die de server uit openbare gegevens maakt (inzet, doel, venster, tijden, saldo, zaad, tellers):
 // daar kan het knalpunt toevallig hetzelfde getal zijn (W is vaak 150)
 const OPENBAAR = new Set(['inzet', 'doel', 'w', 't_start', 't_srv', 't', 'nonce', 'id', 'stap', 'stappen', 'getoond', 'tegoed',
-  'nog_te_zien', 'zaad', 'zaad_id', 'limieten', 'vandaag', 'punten', 'rang', 'wacht_ms', 'max', 'min', 'wacht', 'grenzen']);
+  'nog_te_zien', 'zaad', 'zaad_id', 'limieten', 'vandaag', 'punten', 'rang', 'wacht_ms', 'max', 'min', 'wacht', 'grenzen',
+  // tellers van de speler (GET /api/casino/speler): uitdagingen, stempels, casinokaart. Met knalpunt 2,00 gaf een teller 2 vals rood
+  'stand', 'stempels', 'kaart', 'gratis_kras', 'bedenktijd']);
 // rondes met een andere ronde_id (open, geschiedenis) worden overgeslagen: daar staan hun eigen vermenigvuldigers
 function getallen(x, uit = [], rid = null) {
   if (Array.isArray(x)) x.forEach(v => getallen(v, uit, rid));
@@ -108,7 +110,7 @@ function controleer(antwoord, geheimen, waar) {
       for (const k of ['"c":', 't_knal']) assert.ok(!tekst.includes(k), `${waar}: ${k}`);
       for (const n of getallen(body, [], g.rid)) {
         // knalpunt 1,00 (meteen geknald) is als getal 1 of 100 niet te onderscheiden van een stap of een inzet; t_knal hieronder bewaakt dat geval
-        if (g.c !== 100) assert.ok(n !== g.c && n !== g.c / 100, `${waar}: knalpunt ${g.c}`);
+        if (g.c !== 100) assert.ok(n !== g.c && n !== g.c / 100, `${waar}: knalpunt ${g.c} (getal ${n})`);
         assert.ok(Math.abs(n - g.tKnal) > 2, `${waar}: t_knal`);
       }
     }

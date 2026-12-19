@@ -208,9 +208,11 @@
     const t = TX().rang;
     if (!r.volgende) return t.top;
     const nieuw = R().misdaden.vanRang(r.volgende.nr);
-    // hetzelfde getal als "hoogste buit" op hun kaart en in het rangmoment (ui/rang-op.js): goed gespeeld, eerste stap
-    const K = R().kans, L = OW.klussen && OW.klussen.lokaal, nr = (L && L.klusNr) || undefined;
-    const hoog = k => { try { return K.buitBereik({ klus: k, klusNr: nr })[1] * K.buitFactor({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }); } catch (e) { return k.hi; } };
+    // hetzelfde getal als "hoogste buit" op hun kaart en in het rangmoment (ui/rang-op.js): goed gespeeld, eerste stap.
+    // Altijd de gewone buit, niet die van de zachte start: die is voorbij als je de volgende rang haalt, en zo springt het
+    // getal niet na je eerste klus (speeltest eenvoud punt 4)
+    const K = R().kans;
+    const hoog = k => { try { return K.buitBereik({ klus: k })[1] * K.buitFactor({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }); } catch (e) { return k.hi; } };
     const hi = nieuw.reduce((m, k) => Math.max(m, hoog(k)), 0);
     const open = nieuwNu(r.volgende.nieuw);
     return t.geeft(nieuw.length, hi ? geld(hi, 'gewoon') : '', open);
