@@ -182,11 +182,12 @@
     D.weerschijn(g, 18, 500, 130, { b: 14 });
     D.weerschijn(g, 344, 500, 130, { b: 14 });
     D.weerschijn(g, 312, 500, 60, { b: 8 });
-    // voor: fietsen aan de rand van het beeld en een paaltje
-    D.fiets(g, -18, 632, { s: 1.5, kleur: '#3A4C58' });
-    D.fiets(g, 286, 636, { s: 1.6, kleur: '#5A3440' });
-    g.fillStyle = '#4A1E1A'; g.fillRect(238, 586, 9, 50); g.fillStyle = '#6A2C26'; g.fillRect(238, 586, 3, 50);
-    g.fillStyle = '#C9B89A'; g.fillRect(238, 580, 9, 6);
+    // voor: fietsen aan de rand van het beeld en een paaltje, dichter bij dan jullie en dus groter (wiel 0,7 m, paaltje 0,85 m;
+    // jullie zijn 208 = 1,80 m). M1, 19 december: eerst waren de fietsen half zo groot als een echte fiets naast jou
+    D.fiets(g, -60, 694, { s: 3.4, kleur: '#3A4C58' });
+    D.fiets(g, 268, 700, { s: 3.5, kleur: '#5A3440' });
+    g.fillStyle = '#4A1E1A'; g.fillRect(232, 548, 15, 92); g.fillStyle = '#6A2C26'; g.fillRect(232, 548, 5, 92);
+    g.fillStyle = '#C9B89A'; g.fillRect(232, 538, 15, 10);
     D.regen(g, B, H, { n: 110, zaad: 31 });
     D.vignet(g, B, H, 0.5);
   }

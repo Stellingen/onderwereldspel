@@ -72,7 +72,7 @@ test('pagina: kop MISDADEN, kaarten van je rang en de rang eronder met drie geta
           titel: document.title, h1: [...document.querySelectorAll('#pagina h1')].map(x => x.innerText), canvas: document.querySelectorAll('#pagina canvas').length,
           getallen: [...k.querySelectorAll('.kk__feit b')].map(b => b.textContent),
           cijfers: (k.innerText.match(/\d+(?:[.,]\d+)?/g) || []).length,
-          knoppen: [...k.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.innerText.trim()),
+          knoppen: [...k.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim()),
           speelOnder: speel.bottom, hoog: innerHeight,
           sloten: [...document.querySelectorAll('.kk-slot b')].map(b => b.textContent),
           oud: !!document.querySelector('[data-actie="kk-oud"]'),
@@ -217,7 +217,7 @@ test('klusblad achter de i: kans met en zonder spel, buit en kosten; Snel vanuit
     await page.click('[data-vak="kk-winkeldief"] .kk__i');
     await page.waitForSelector('dialog.blad--klus[open] .uitkomst');
     const blad = await tekst(page, 'dialog.blad--klus');
-    assert.match(blad, /Winkeldiefstal bij de drogist/);
+    assert.match(blad, /Winkeldiefstal bij de drogist/i);
     assert.match(blad, /\d+ tot \d+% met het spel/);
     assert.match(blad, /Snel zonder spel: \d+% kans en minder buit\./);
     assert.match(blad, /daarna \d+ (min|s)/);

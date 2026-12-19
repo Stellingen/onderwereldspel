@@ -21,7 +21,9 @@
   const B = 360, H = 640;
   const KOP = 72;
   const VLOER = 500;
-  const JIJ = { x: 40, h: 226 };
+  // jij naast de kast: de man is 0,93 × 270 = 251 (1,80 m), de kast dan 1,8 m breed en 2,7 m hoog, een grote technische kast
+  // (M1, 19 december: eerst 226, toen was de kast ruim drie meter hoog). Groter kan niet: dan vallen je handen over de draden.
+  const JIJ = { x: 34, h: 270 };
   const KAST = { x: 84, y: 92, b: 256, h: 372 };
   const BORD = { y: 116, h: 26, b: 56 };
   const TIJD = { x: KAST.x + 14, y: KAST.y + KAST.h - 12, b: KAST.b - 28, h: 4 };
@@ -72,7 +74,7 @@
     g.fillStyle = '#1A2228'; for (let x = 0; x < B; x += 40) g.fillRect(x, VLOER, 1, H - VLOER);
     // de bundel van je zaklamp: van jou naar de kast (vlak, half doorzichtig)
     g.globalAlpha = 0.13; g.fillStyle = LAMP;
-    g.beginPath(); g.moveTo(JIJ.x + 26, VLOER - 128); g.lineTo(KAST.x + KAST.b + 10, KAST.y - 6); g.lineTo(KAST.x + KAST.b + 10, KAST.y + KAST.h + 20); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(JIJ.x + 30, VLOER - Math.round(JIJ.h * 0.57)); g.lineTo(KAST.x + KAST.b + 10, KAST.y - 6); g.lineTo(KAST.x + KAST.b + 10, KAST.y + KAST.h + 20); g.closePath(); g.fill();
     g.globalAlpha = 1;
     // de kast: deur open naar links (in perspectief), binnen donker
     const { x, y, b, h } = KAST;

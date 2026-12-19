@@ -1,6 +1,6 @@
 /* Lobby van het casino (M4-04, eenvoudronde 19 december). Laag spellen.
    Kop CASINO in de kleur van de plek met Over het casino, speelsaldo groot, Jouw spellen, tabs die plakken, tegels:
-   telefoon twee kolommen, tussen 640 en 1023 px drie, vanaf 1024 px vier. Geen sfeerbeeld.
+   telefoon één banner per rij, vanaf 640 px twee (C1: grote banners in de stijl van het spel). Geen sfeerbeeld.
    Een tegel beweegt alleen met transform; geen bewegend beeld, geen tellers, geen winsten van anderen. */
 @layer spellen{
 /* beeld: sfeerbeeld en covers zijn illustraties; hun randen en schaduwen horen bij het beeld */
@@ -113,7 +113,7 @@
   .lobby__raster{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
   .tegel__link{min-block-size:220px}
   .tegel__over{max-inline-size:58%;padding:16px 18px}
-  .lobby__kaart.cspel__kaart{max-inline-size:640px;margin-inline:0;padding:10px 14px}
+  .lobby__kaart{max-inline-size:640px;padding:10px 14px}
   .jouw{grid-auto-columns:88px}
   .jouw__beeld{inline-size:84px;block-size:84px;border-radius:20px}
   .lobby__tabs{max-inline-size:460px}

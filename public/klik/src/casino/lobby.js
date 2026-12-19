@@ -307,7 +307,7 @@
   function kaartBlokHtml() {
     const k = C.speler && C.speler.kaartstand;
     if (!k || !C.kaartRegelHtml) return '';
-    return h`<a class="lobby__kaart cspel__kaart" href="/game/casino/kaart" data-nav aria-label="Casinokaart ${k.naam}${k.volgende ? `, nog ${geld(k.volgende.nog)} inzetten tot ${k.volgende.naam}` : ''}. Naar je casinokaart.">
+    return h`<a class="lobby__kaart" href="/game/casino/kaart" data-nav aria-label="Casinokaart ${k.naam}${k.volgende ? `, nog ${geld(k.volgende.nog)} inzetten tot ${k.volgende.naam}` : ''}. Naar je casinokaart.">
       <span class="lobby__kaart-kop">Casinokaart</span>${C.kaartRegelHtml(k, false)}</a>`;
   }
 

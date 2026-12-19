@@ -76,7 +76,7 @@ test('Eerlijk spel: de nagerekende ronde noemt de uitkomst en de bedragen tot op
     await page.locator(`[data-ee-ronde="${r.ronde_id}"]`).click();
     await page.waitForSelector('.ee-uitkomst', { timeout: 15000 });
     const tekst = await page.locator('.ee-uitslag').first().innerText();
-    assert.match(tekst, /Deze ronde klopt/);
+    assert.match(tekst, /Deze ronde klopt/i);
     assert.match(tekst, new RegExp(`De bal viel op ${r.zicht.getal} \\((rood|zwart|groen)\\)`));
     const verwacht = r.uit % 100 ? (r.uit / 100).toFixed(2).replace('.', ',') : String(r.uit / 100);
     assert.ok(tekst.includes('€ ' + verwacht) || tekst.includes('€ ' + verwacht), `uitbetaling ${verwacht} tot op de cent in: ${tekst}`);

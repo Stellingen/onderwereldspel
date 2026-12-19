@@ -52,6 +52,8 @@
 .lijn--hr{/* beeld */background:linear-gradient(180deg,#2C1A3C,transparent);border-color:rgb(242 212 138 / .6)}
 .lijn__naam{font-weight:var(--g-half);font-size:var(--t-s);line-height:var(--l-s)}
 .lijn--gratis .lijn__naam,.lijn--gratis .lijn__pct{color:var(--gratis)}.lijn--vip .lijn__naam,.lijn--vip .lijn__pct{color:var(--vip)}.lijn--hr .lijn__naam,.lijn--hr .lijn__pct{color:var(--hr)}
+/* de maat van het getal (geen lettertype: dat is van T1); op de telefoon past 140% zo op één regel */
+.lid-lijn .lijn__pct{font-size:var(--t-2xl);white-space:nowrap}
 .lijn__pct{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:1}
 .lijn__regels{display:flex;flex-direction:column;gap:var(--s-2);font-size:var(--t-xs);line-height:var(--l-xs);text-align:start}
 .lijn__regels span{display:flex;flex-direction:column}
@@ -275,7 +277,7 @@
   .menukaart__binnen{padding:var(--s-8) var(--s-6) var(--s-6)}
   .menukaart__kop h2{font-size:var(--t-3xl);line-height:var(--l-3xl)}
   .lid-lijn__rij{gap:var(--s-4)}
-  .lijn__pct{font-size:var(--t-3xl)}
+  .lid-lijn .lijn__pct{font-size:var(--t-3xl)}
   .lijn{padding:var(--s-4)}
   .lijn__regels{font-size:var(--t-s);line-height:var(--l-s)}
   /* de trap: S, M, L naast elkaar, groter naar rechts; groepen op dezelfde hoogte */

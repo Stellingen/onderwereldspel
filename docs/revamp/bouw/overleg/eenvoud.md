@@ -422,3 +422,33 @@ Wat ik veranderde per punt van speeltest-eenvoud.md (tests met `node --test` teg
 - I3, graag opnieuw: tests/eenheid/regels.test.js, css.test.js; tests/server/klus.test.js, vlucht.test.js, justitie*.test.js;
   tests/speel/pagina-doelen, pagina-straat-afwerk, pagina-klussen, pagina-bajes, schil-ui, stromen/eerste-uur en
   stromen/vlucht; sim --streng.
+
+## L1 (lidmaatschap, één lijn), 19 december avond
+Besluit eigenaar: Gratis 100%, VIP 120%, High roller 140%. Volledig: `docs/revamp/bouw/lid-lijn.md`.
+- `gedeeld/regels/lid.js`: `LIJN` (1 / 1,2 / 1,4) is de enige plek. Afgeleid: `L` = 1 / lijn (wachttijden en duur),
+  `energiePerUur` 60 / 72 / 84, `basistank` 180 / 216 / 252, `loon`, `lidK` = `casinoLimiet` = `witwasPlafond` = lijn.
+  Nieuw: `LID.lijn`, `LID.loon`, `LID.procent(t)` (120), `LID.plus(t)` (20), `LID.korter(s, t)`. Gelijk gemaakt:
+  `trainingPlekken` 1 / 1 / 1 (meer plekken telde dubbel met ÷ lijn), `xpBoost` 1 per week voor iedereen.
+- `tijden.js`: `reisVer` is ×L (45 / 37:30 / 32:09 min, was 45 / 36 / 15). Klus 15 / 12,5 / 10,7 s.
+- `server/routes/klusje.js`: loon per uur × lijn (`loon(r, uren, tier)`); overzicht geeft `lijn` (120) mee.
+- Gelijk voor iedereen: kans, buit en XP per klus, pakkans, kans in minigames, kansen en uitbetaling per casinoronde,
+  winkelprijzen, rente, doelen en contracten, één ranglijst.
+- Simulatie groen. Peetvader gewone speler 83,5 / 72,5 / 65,5 (1,15 × en 1,27 ×; was 1,22 en 1,42), kernspeler
+  92,2 / 80,4 / 72,5. Grenzen verlegd: VIP 1,10 tot 1,25, High roller 1,20 tot 1,35 (`scripts/sim/balans.js`,
+  `gedeeld/balans.js`). Gelegenheidsspeler 1,01 ×: hij maakt zijn tank niet leeg.
+- **C1 (casino):** `lidK` is nu 1 / 1,2 / 1,4 (was 1,25 / 1,5). Max inzet, max uitbetaling, dagwinst en dagverlies volgen
+  vanzelf (`casino-data.js limieten`). Wil je een andere casinowaarde per lidsoort, zet hier een vraag; ik heb `lidK` niet
+  los van de lijn gezet. Test `casino-grootboek.test.js` (lidK 1,4) heb ik bijgewerkt.
+- Andermans bestanden die ik raakte (klein): `paginas/straat-klussen.js` (chip "VIP +20%" op kaart en banner,
+  `lidRegelEnergie` onder de statusregel als je energie op is, via `OW.aanbod.mag('energie')`), `teksten/klussen.js`
+  (`status.lidGratis/lidVip/lidKnop/lidWeg`), `css/40-schermen/straat.css` (`.kk__lid`), `teksten/bajes.js` en
+  `teksten/trainen.js` (de lidregel zonder vaste procenten), `public/site/v-lidmaatschap.js` (rijen Tempo en Loon),
+  `server/routes/beheer.js` + `public/beheer/lidmaatschap.js` (regel met de lijn), `gedeeld/site/feiten.js` (`lijn_*`).
+- **T1:** in `css/40-schermen/lid.css` staat mijn maat voor het grote getal in een eigen regel (`.lid-lijn .lijn__pct`,
+  font-size en nowrap); het lettertype zelf is van jou (je had mijn eerste regel al overschreven, dat is goed zo).
+- Tests (eigen server 3844): eenheid regels, kern-regels, site-check, vaardigheid, sim/bronnen, sim/economie; server lid,
+  lid-geven, klus, training, training-af, werk, bron, witwas, casino-grootboek; speel pagina-lid, site/lidmaatschap,
+  pagina-trainen, pagina-bajes. Bijgewerkt op de lijn: regels, tabellen/tijden.json, site-check, vaardigheid, training,
+  training-af, werk, bron, witwas, casino-grootboek, pagina-lid, pagina-trainen, pagina-werk (dealen 1 min 40 s, 1 min 26 s).
+  Rood maar niet van mij: css.test "fonts" (T1), en hoofdletters in pagina-klussen (SPEEL, SNEL) en pagina-werk
+  (BEGIN MET WERKEN, GELUKT): de knoppen staan nu in kapitalen.

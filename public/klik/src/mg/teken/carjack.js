@@ -178,9 +178,10 @@
       // villa
       g.fillStyle = '#1B1F28'; g.beginPath(); g.moveTo(10, VLOER); g.lineTo(10, 200); g.lineTo(110, 130); g.lineTo(210, 200); g.lineTo(210, VLOER); g.fill();
       g.strokeStyle = '#2A2F38'; g.lineWidth = 2; g.stroke();
-      D.raam(g, 30, 220, 40, 30, { aan: true, gordijn: true }); D.raam(g, 150, 220, 40, 30, { aan: false });
-      g.fillStyle = '#0D0F13'; g.fillRect(90, 280, 40, VLOER - 280);
-      g.fillStyle = 'rgba(243,217,160,0.25)'; g.fillRect(94, 286, 32, 30);
+      // deur van 2,1 m (130) en ramen van 0,8 × 0,9 m (M1, 19 december: eerst was de deur 1,55 m, lager dan jij)
+      D.raam(g, 24, 212, 50, 54, { aan: true, gordijn: true }); D.raam(g, 146, 212, 50, 54, { aan: false });
+      g.fillStyle = '#0D0F13'; g.fillRect(88, VLOER - 130, 44, 130);
+      g.fillStyle = 'rgba(243,217,160,0.25)'; g.fillRect(92, VLOER - 126, 36, 24);
       // de sleutel ligt in de gang: een groen lampje achter de deur
       D.gloed(g, 110, 330, 14, '#3FE395', 0.7);
       // heg en grind

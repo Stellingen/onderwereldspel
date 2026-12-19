@@ -34,6 +34,9 @@
   const ANDER = { x: 14, y: 66, m: 132 };                   // kader van de buste van de ander
   const BALLON = { x: 158, y: 66, b: 188, h: 132 };
   const JIJ = { x: 214, y: 254, m: 132 };
+  // jij in je kader op dezelfde maat als de buste van de ander (132 op 236 eenheden van Man.KADER.buste, 0,56 px per eenheid):
+  // lengte 450, de kruin 14 onder de bovenkant van je kader (M1, 19 december: eerst 300, anderhalf keer zo klein als hij)
+  const JL = 450, JY = JIJ.y + 14 + Math.round(JL * 0.93);
   const MIJN = { x: 14, y: 270, b: 190, h: 112 };
   const METER = { x: 14, y: 220, b: 186 };
   const TIJD = { x: 62, y: 410, b: 284, h: 10 };
@@ -248,15 +251,15 @@
       // jij: stemming en het antwoord dat je koos
       if (BEW && tk.persoon) {
         if (!handen) handen = handenVan(tk);
-        const x = JIJ.x + JIJ.m / 2 + 8, y = JIJ.y + 300, nm = staat.jijBeeld;
+        const x = JIJ.x + JIJ.m / 2 + 8, y = JY, nm = staat.jijBeeld;
         g.save(); g.beginPath(); g.rect(JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8); g.clip();
-        tk.persoon.teken(g, nm, x, y, 300);
-        if (handen[nm]) telefoon(g, x, y, 300 * 0.93 / 750, handen[nm]);
+        tk.persoon.teken(g, nm, x, y, JL);
+        if (handen[nm]) telefoon(g, x, y, JL * 0.93 / 750, handen[nm]);
         g.restore();
       } else if (bJ) g.drawImage(bJ, JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8);
       else if (tk.persoon) {
         g.save(); g.beginPath(); g.rect(JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8); g.clip();
-        tk.persoon.teken(g, 'zij:0', JIJ.x + JIJ.m / 2, JIJ.y + 300, 300);
+        tk.persoon.teken(g, 'zij:0', JIJ.x + JIJ.m / 2, JY, JL);
         g.restore();
       }
       teken.jij = [JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8];
@@ -373,6 +376,6 @@
     teken,
     // het raamwerk zet je personage klaar (spec en sprite van opzij); in beeld staat de buste uit Persoon.beeld, de sprite
     // alleen als die buste er niet is
-    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: 300 }
+    persoon: { get rijen() { return bewegingen() ? RIJ_NIEUW : RIJ_OUD; }, hoogte: JL }
   });
 })(globalThis);

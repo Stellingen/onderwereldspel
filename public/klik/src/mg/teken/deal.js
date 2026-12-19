@@ -64,7 +64,9 @@
       D.gevels(g, -10, B + 10, basis, { zaad: 9, hoog: 190, licht: 0.5 });
       D.straat(g, basis, B, h - basis, { zaad: 4 });
       D.spiegel(g, basis, 40, { sterkte: 0.32, b: B });
-      D.lantaarn(g, 182, VLOER - KOP - 6, { hoog: 168 });
+      // de lantaarn staat achter jullie op de kaderand: 3,6 m hoog op die diepte (M1, 19 december: eerst stond hij naast
+      // jullie en was hij met 168 kleiner dan jullie twee)
+      D.lantaarn(g, 182, basis + 12, { hoog: 214 });
       D.fiets(g, 300, basis + 18, { s: 0.8 });
       D.mist(g, basis - 30, B, 60, 0.18);
       D.schaduw(g, JIJ_X, VLOER - KOP, 34, 7, 0.55);

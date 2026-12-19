@@ -142,7 +142,7 @@ test('betalen op de site: betaald, Mijn account met lidmaatschap, opzeggen en he
   await b.page.goto(new globalThis.URL(k.url, URL).href);
   await b.page.click('button[value="betaald"]');
   await b.page.waitForURL(/\/lidmaatschap\/betaald\?betaling=/);
-  assert.equal(await b.page.locator('h1').innerText(), 'Je bent nu High roller');
+  assert.equal(await b.page.locator('h1').textContent(), 'Je bent nu High roller');
   assert.deepEqual(check(await b.page.content(), '/lidmaatschap/betaald'), []);
   await b.page.screenshot({ path: path.join(BEELD, 'site-betaald-390.png'), fullPage: true });
   await geenSchuif(b.page, `/lidmaatschap/betaald?betaling=${k.betaling}`);
@@ -163,7 +163,7 @@ test('betalen op de site: betaald, Mijn account met lidmaatschap, opzeggen en he
   await b.page.goto(URL + '/account/lidmaatschap/opzeggen');
   await b.page.click('button[value="opzeggen"]');
   await b.page.waitForLoadState();
-  assert.equal(await b.page.locator('h1').innerText(), 'Opgezegd');
+  assert.equal(await b.page.locator('h1').textContent(), 'Opgezegd');
   assert.deepEqual(check(await b.page.content(), '/account/lidmaatschap/opzeggen'), []);
   await b.page.click('text=Toch doorgaan');
   await b.page.waitForURL(/gedaan=lid-door/);
@@ -171,7 +171,7 @@ test('betalen op de site: betaald, Mijn account met lidmaatschap, opzeggen en he
   await b.page.goto(URL + '/account/lidmaatschap/herroepen');
   await b.page.click('button[value="herroepen"]');
   await b.page.waitForLoadState();
-  assert.equal(await b.page.locator('h1').innerText(), 'Herroepen');
+  assert.equal(await b.page.locator('h1').textContent(), 'Herroepen');
   assert.match(await b.page.locator('main').innerText(), /Je krijgt €\s\d+,\d\d terug\./);
   assert.deepEqual(check(await b.page.content(), '/account/lidmaatschap/herroepen'), []);
   assert.deepEqual(b.fouten, []);
