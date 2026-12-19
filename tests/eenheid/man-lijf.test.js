@@ -150,3 +150,66 @@ test('de snitten van de kleermakers laden in elke volgorde (de bundel neemt de m
   assert.deepEqual(Man.fouten, [], 'geen fouten in de snitten');
   Man.fouten = null;
 });
+
+// B1 (19 december): beweging met gewicht
+test('tred: de standvoet schuift niet, rennen heeft een zweeffase, ouder is trager en korter', () => {
+  const Man = laad();
+  for (const hd of ['lopen', 'rennen', 'sp-sluipen']) {
+    for (const trap of [0, 2, 4]) {
+      const D = Man.houding.duur(hd, Man.LEEFTIJD[trap]);
+      assert.equal(D.beelden, 16, `${hd}: 16 beelden`);
+      // in de wereld (hij loopt naar links met pas per cyclus): een voet die plat staat, staat op één plek
+      for (const k of ['l', 'r']) {
+        // twee cycli, per keer dat de voet plat staat (een aaneengesloten stuk) de plek in de wereld
+        const stukken = []; let nu = null;
+        for (let i = 0; i < 128; i++) {
+          const f = i / 8, a = Man.ankers(trap, 'zij', hd, f % 8), h = Man.houding.van(hd, f % 8, Man.LEEFTIJD[trap]);
+          if (Math.abs(h[k].voet) < 0.5 && a.zool[k][1] > 749.5) { if (!nu) stukken.push(nu = []); nu.push(a.zool[k][0] - D.pas * f / 8); } else nu = null;
+        }
+        assert.ok(stukken.length >= 1, `${hd} ${trap} ${k}: staat ooit plat`);
+        for (const xs of stukken) {
+          const spreid = Math.max(...xs) - Math.min(...xs);
+          assert.ok(spreid < 2.5, `${hd} ${trap} ${k}: de standvoet schuift ${spreid.toFixed(1)} eenheden`);
+        }
+      }
+      // de knie klapt nooit door (buiging ≥ 0) en de heup gaat nooit verder dan de benen reiken
+      for (let i = 0; i < 16; i++) {
+        const h = Man.houding.van(hd, i / 2, Man.LEEFTIJD[trap]);
+        assert.ok(h.l.knie >= -0.5 && h.r.knie >= -0.5, `${hd}: knie klapt door`);
+      }
+    }
+  }
+  let zweef = 0;
+  for (let i = 0; i < 16; i++) { const a = Man.ankers(1, 'zij', 'rennen', i / 2); if (a.zool.l[1] < 744 && a.zool.r[1] < 744) zweef++; }
+  assert.ok(zweef >= 2, `rennen: zweeffase in ${zweef} van 16 beelden`);
+  const jong = Man.houding.duur('lopen', Man.LEEFTIJD[0]), oud = Man.houding.duur('lopen', Man.LEEFTIJD[4]);
+  assert.ok(oud.duur > jong.duur * 1.1 && oud.pas < jong.pas * 0.9, 'de man van zestig loopt trager en korter');
+  // het hoofd blijft rustig: de kruin gaat bij lopen hooguit 14 eenheden op en neer
+  const ys = Array.from({ length: 16 }, (_, i) => Man.ankers(1, 'zij', 'lopen', i / 2).kruin[1]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) < 14, 'hoofd rustig');
+});
+
+test('hulpjes: verlopen, mengen, sleutelstanden, een beweging registreren', () => {
+  const Man = laad();
+  const T = Man.tijd;
+  for (const f of ['lineair', 'aanzet', 'uitloop', 'aanUit', 'zacht', 'veer']) { assert.ok(Math.abs(T[f](0)) < 1e-9, f + '(0)'); assert.ok(Math.abs(T[f](1) - 1) < 1e-9, f + '(1)'); }
+  assert.ok(Math.min(...[0.1, 0.2, 0.3].map((t) => T.aanloop(t))) < -0.02, 'aanloop gaat eerst terug');
+  assert.ok(Math.max(...[0.6, 0.7, 0.8].map((t) => T.doorloop(t))) > 1.02, 'doorloop schiet door');
+  assert.ok(T.aanzet(0.3) < 0.3 && T.uitloop(0.3) > 0.3, 'aanzetten en uitlopen');
+  const H = Man.houding;
+  const p = { al: H.arm(0, 10), buig: 0 }, q = { al: H.arm(80, 30, 'grijp'), buig: 20 };
+  assert.equal(H.meng(p, q, 0).al.arm, 0); assert.equal(H.meng(p, q, 1).al.arm, 80); assert.equal(H.meng(p, q, 0.5).buig, 10);
+  assert.equal(H.meng(p, q, 0.6).al.hand, 'grijp');
+  const S = [{ t: 0, h: p }, { t: 1, h: q, in: 'aanzet' }];
+  assert.ok(H.uitSleutels(S, 0.5).al.arm < 40, 'met aanzet: halverwege nog niet halverwege');
+  Man.beweging('proef-zwaai', { kant: 'zij', n: 6, duur: 400, sleutels: S });
+  assert.ok(Man.HOUDINGEN.includes('proef-zwaai'));
+  for (let f = 0; f < 6; f++) { const a = Man.ankers(2, 'zij', 'proef-zwaai', f); assert.ok(eindig(a.pols.l) && eindig(a.knie.r), 'proef-zwaai ' + f); }
+  assert.ok(Man.ankers(2, 'zij', 'proef-zwaai', 5).pols.l[0] < Man.ankers(2, 'zij', 'proef-zwaai', 0).pols.l[0] - 40, 'de arm gaat naar voren');
+  // ademen: de schouders een paar eenheden omhoog, niet meer
+  const r = Man.ankers(1, 'voor', 'staan', 0), i = Man.ankers(1, 'voor', 'staan', 2);
+  const d = r.schouder.l[1] - i.schouder.l[1];
+  assert.ok(d > 1 && d < 4, `ademen: ${d.toFixed(1)} eenheden`);
+  // een houding-object mag ook rechtstreeks
+  assert.ok(eindig(Man.ankers(1, 'zij', { al: H.arm(40, 20) }).pols.l));
+});

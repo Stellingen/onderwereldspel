@@ -107,7 +107,10 @@
     ctx.save();
     ctx.shadowColor = rgba(kleur, a);
     ctx.shadowBlur = blur * s;
-    ctx.shadowOffsetX = VER * s; ctx.shadowOffsetY = 0;
+    // de schaduw schuift in apparaatpixels: precies terug wat translate(-VER, 0) in dit (misschien gedraaide of
+    // scheefgetrokken) assenstelsel verschoof; anders staat elk zacht detail van een gekantelde romp ernaast (B1)
+    const m = ctx.getTransform();
+    ctx.shadowOffsetX = VER * m.a; ctx.shadowOffsetY = VER * m.b;
     ctx.translate(-VER, 0);
     ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
     teken(ctx);
@@ -287,7 +290,34 @@
     return d;
   }
 
+  /* ================================================================ tijd (B1, 19 december) ==== */
+  // Verlopen voor beweging: t van 0 tot 1 in, 0 tot 1 uit (behalve aanloop en doorloop, die schieten even onder 0 of over 1).
+  // Nooit lineair tussen twee standen, behalve een cyclus die al vloeiend is. Zie docs/revamp/bouw/overleg/personage.md, "B1".
+  const klem = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
+  const tijd = {
+    lineair: (t) => klem(t),
+    aanzet: (t) => { t = klem(t); return t * t * t; },                                   // langzaam weg, snel aan het eind
+    uitloop: (t) => { t = 1 - klem(t); return 1 - t * t * t; },                          // snel weg, rustig tot stilstand
+    aanUit: (t) => { t = klem(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    zacht: (t) => { t = klem(t); return t * t * (3 - 2 * t); },                         // smoothstep, voor ademen en wegen
+    // aanloop: eerst even terug (k = hoe ver, 0,1 = 10%), dan snel naar 1
+    aanloop: (t, k) => { t = klem(t); const c = (k == null ? 0.12 : k) * 14.5; return t * t * ((c + 1) * t - c); },
+    // doorloop: schiet over 1 heen en komt terug (k = hoeveel)
+    doorloop: (t, k) => { t = klem(t) - 1; const c = (k == null ? 0.12 : k) * 14.5; return 1 + t * t * ((c + 1) * t + c); },
+    // veer: van 0 naar 1 met nadeinen (demp: hoe snel het uitdooft, golf: hoe vaak het deint); veer(1) = 1
+    veer: (t, demp, golf) => {
+      t = klem(t); const d = demp == null ? 5 : demp, w = (golf == null ? 2.2 : golf) * Math.PI;
+      const ruw = (x) => 1 - Math.exp(-d * x) * Math.cos(w * x);
+      return t >= 1 ? 1 : ruw(t) + (1 - ruw(1)) * t;
+    },
+    // naveer: de uitslag van iets dat achterloopt (jaspand, ketting): x(t) van een gedempte veer na een schok van 1 op t = 0
+    naveer: (t, demp, golf) => { t = Math.max(0, t); const d = demp == null ? 5 : demp, w = (golf == null ? 2.2 : golf) * Math.PI; return Math.exp(-d * t) * Math.sin(w * t); },
+    // tussen a en b op t met een verloop (naam of functie)
+    tussen: (a, b, t, verloop) => { const f = typeof verloop === 'function' ? verloop : tijd[verloop || 'aanUit'] || tijd.aanUit; return a + (b - a) * f(t); },
+  };
+
   Object.assign(Man, {
+    tijd,
     teken, doek, trapVanRang, leeftijdVan, KADER, LEEFTIJD, HUID, HAAR, normaal,
     // gereedschap voor de andere man-bestanden
     k: { rgb, hex, mix, rgba, verzadig, donker, licht, tonen, haarTonen, rng, glad, spiegel, ellips, lijnPad, verschoven, sikkel,

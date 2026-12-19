@@ -131,20 +131,42 @@ test('Node: alle sprite-rijen bouwen, met beeldnamen, ankers en borstbeelden per
   for (const n of P.SPRITE_RIJNAMEN) {
     const d = P.spriteRij(n);
     for (let i = 0; i < d.b.length; i++) {
-      const b = r.beelden[n + ':' + i];
+      // een cyclus (lopen, rennen, sluipen: 16 beelden, B1) heet naar zijn fase (lopen:3.5); de rest naar het nummer
+      const b = r.beelden[n + ':' + (d.cyclus ? String(d.b[i].fase) : i)];
+      // alle rijen samen passen niet binnen 6 MB: dan heeft een cyclus alleen de hele fasen (8 beelden)
+      if (!b && r.dun && d.cyclus && !Number.isInteger(d.b[i].fase)) continue;
       assert.ok(b, `${n}:${i} ontbreekt`);
       assert.ok(b.ax > 0 && b.ax < b.w && b.ay > 0 && b.ay <= b.h, `${n}:${i} anker buiten de cel`);
       assert.ok(b.x + b.w <= 2048, `${n}:${i} buiten het blad`);
     }
   }
   for (const s of P.spriteRij('borst').b.map((x) => x.stemming)) assert.ok(r.beelden['borst:' + s], 'borstbeeld ' + s);
-  assert.equal(P.spriteRij('sluipen').b.length, 4);
+  assert.equal(P.spriteRij('sluipen').b.length, 16);
+  assert.equal(P.spriteRij('lopen').b.length, 16);
+  // de oude namen van een cyclus (lopen:0..7, de hele fasen) blijven bestaan
+  for (const rij of ['lopen', 'rennen', 'sluipen']) for (let i = 0; i < 8; i++) assert.ok(r.beelden[rij + ':' + i], `${rij}:${i} (oude naam)`);
   assert.equal(P.spriteRij('vallen').b.length, 4);
   assert.equal(P.spriteRij('sluipen-achter').kant, 'achter');
   assert.equal(P.spriteRij('juichen-zij').kant, 'zij');
   // standaard en oude namen blijven
   const s = P.spritesNu(P.VOORBEELDEN[3], { H: 192 });
-  assert.deepEqual(Object.keys(s.beelden), ['staan:0', 'zij:0'].concat([0, 1, 2, 3, 4, 5, 6, 7].map((i) => 'lopen:' + i)));
+  assert.deepEqual(Object.keys(s.beelden), ['staan:0', 'zij:0'].concat(Array.from({ length: 16 }, (_, i) => 'lopen:' + i / 2)));
+  // afspelen op tijd: een cyclus loopt rond, de man van 60 loopt trager dan die van 20
+  const D20 = P.bewegingDuur('lopen', { trap: 0 }), D60 = P.bewegingDuur('lopen', { trap: 4 });
+  assert.ok(D60.duur > D20.duur && D60.pas < D20.pas, 'ouder: trager en kortere pas');
+  assert.equal(P.beeldOp('lopen', 0, s), 'lopen:0');
+  assert.equal(P.beeldOp('lopen', D20.duur * 0.5 + 1, { trap: 0, beelden: s.beelden }), 'lopen:4');
+  assert.equal(P.beeldOp('lopen', D20.duur * 1.03, { trap: 0, beelden: s.beelden }), 'lopen:0');
+  assert.equal(P.beeldOp('lopen', D20.duur / 16 + 1, { trap: 0, beelden: s.beelden }), 'lopen:0.5');
+  // een beweging uit sleutelstanden: houding en rij, afspelen blijft op het laatste beeld staan
+  const H = global.OW.Man.houding;
+  P.beweging('proef-tik', { kant: 'zij', n: 5, duur: 300, sleutels: [{ t: 0, h: 'staan' }, { t: 0.4, h: { al: H.arm(80, 10, 'grijp') }, in: 'aanloop' }, { t: 1, h: 'staan', in: 'veer' }] });
+  const tik = P.spritesNu(P.VOORBEELDEN[3], { H: 128, rijen: ['proef-tik', 'proef-tik-voor'] });
+  for (let i = 0; i < 5; i++) assert.ok(tik.beelden['proef-tik:' + i] && tik.beelden['proef-tik-voor:' + i], 'proef-tik:' + i);
+  assert.equal(P.beeldOp('proef-tik', 0, tik), 'proef-tik:0');
+  assert.equal(P.beeldOp('proef-tik', 5000, tik), 'proef-tik:4');
+  // stilstaan dat leeft: altijd twee bestaande beelden van de rij leven
+  for (let t = 0; t < 20000; t += 700) { const l = P.levenOp(t); assert.ok(/^leven:[0-3]$/.test(l.a) && /^leven:[0-3]$/.test(l.b) && l.t >= 0 && l.t <= 1); }
   assert.deepEqual([P.spriteMaat(390, 1, 3), P.spriteMaat(900, 1, 1), P.spriteMaat(50, 1, 1)], [384, 384, 96]);
   // de houdingen van de rijen bestaan in de man (man-lijf.js), met dezelfde namen
   for (const n of ['lopen', 'rennen', 'sp-sluipen', 'sp-bukken', 'sp-grijpen', 'sp-springen', 'sp-vallen', 'sp-juichen', 'sp-juichen2', 'sp-balen', 'sp-balen2']) assert.ok(global.OW.Man.HOUDINGEN.includes(n), n);

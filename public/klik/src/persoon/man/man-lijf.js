@@ -14,7 +14,7 @@
 (function (wortel) {
   'use strict';
   const Man = wortel.OW.Man;
-  const { mix, donker, glad, ellips, lijnPad, zachtVlak, zachtLijn, vorm, grondschaduw, tonen } = Man.k;
+  const { mix, donker, glad, ellips, lijnPad, zachtVlak, zachtLijn, vorm, grondschaduw, tonen, vlak, lijn } = Man.k;
   const RAD = Math.PI / 180;
   const VOET_VOOR = [1.28, 1.14];   // schoenen van voren: breder en hoger dan de snit ze tekent
 
@@ -51,30 +51,188 @@
   // Per been: dij (graden van de loodlijn, + = naar voren), knie (buiging, ≥ 0), voet (stand van de voet t.o.v. de vloer, + = tenen op).
   // Per arm: arm (+ = naar voren), el (buiging, + = onderarm naar voren), uit (van voren: zijwaarts omhoog), hand (vorm).
   // Romp: buig (voorover), op (omhoog, eenheden), kop (hoofd, + = kin op), zak (handen in de zakken).
+  // Nieuw (B1, 19 december), allemaal optioneel en 0 als ze ontbreken:
+  //   heup      de heup zakt zoveel eenheden t.o.v. rust; met heup gezet blijft de vloer de vloer (geen voet naar de vloer
+  //             trekken), zodat een sprong of de zweeffase van rennen echt loskomt
+  //   zijw      gewicht opzij (eenheden, + = naar zijn links: van voren rechts op het scherm)
+  //   bekken    kanteling van het bekken (graden, + = zijn linkerheup hoger)
+  //   kantel    kanteling van de romp van voren (graden, + = met de klok mee op het scherm); het hoofd blijft recht
+  //   draai     schouders draaien (eenheden; opzij: + = de nabije schouder naar voren), bdraai het bekken
+  //   adem      0..1 (borst en schouders een paar eenheden op en breder)
+  //   knipper   ogen dicht (één beeld)
+  //   kopK      het hoofd een fractie kantelen of draaien van voren (graden)
   const sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2;
   const pos = (v) => Math.max(0, v);
   function been(dij, knie, voet) { return { dij, knie, voet }; }
   function arm(a, el, hand, uit) { return { arm: a, el, hand: hand || 'los', uit: uit || 0 }; }
-  function gang(f, o) {
-    const r = {};
-    for (const [k, ps] of [['l', f / 8 * TAU], ['r', f / 8 * TAU + Math.PI]]) {
-      const dij = o.dij * sin(ps) + (o.dij0 || 0);
-      const knie = (o.knie0 || 6) + o.knie * Math.pow(pos(cos(ps + 0.55)), 1.3);
-      r[k] = been(dij, knie, o.voet * sin(ps) - (o.af || 0) * pos(-sin(ps)) * pos(cos(ps)) * 2);
-      // de arm aan dezelfde kant zwaait tegen het been in
-      r['a' + k] = arm(-o.arm * sin(ps) + (o.arm0 || 0), (o.el0 || 12) + (o.el || 0) * pos(-sin(ps)), o.hand || 'los');
-    }
-    return { l: r.l, r: r.r, al: r.al, ar: r.ar, buig: o.buig || 0, op: (o.op || 0) * pos(-cos(2 * f / 8 * TAU)), kop: o.kop || 0 };
-  }
+  const RUSTARM = arm(-2, 8, 'vuist');
   const RUST = { l: been(0, 0, 0), r: been(0, 0, 0), al: null, ar: null, buig: 0, op: 0, kop: 0 };
+
+  /* ---------------------------------------------------------------- de tred (lopen, rennen, sluipen) ---- */
+  // Opzij uitgerekend, met de voet als vast punt: elke voet staat een deel van de cyclus op de vloer (D) en schuift dan in een
+  // rechte lijn naar achter, precies zo snel als de man vooruit gaat (TRED[...].pas per cyclus); hij landt op de hiel, rolt af,
+  // staat plat en zet af op de bal. De heup volgt uit de benen (nooit een gestrekte knie die doorbuigt), de knie uit de
+  // lengte van dij en scheen. Daarna terug naar hoeken (dij, knie, voet), zodat elk aanzicht en elke snit hetzelfde ziet.
+  const LT0 = 180.1, LS0 = 156.2;              // dij en scheen (uit de rust-ankers van opzij)
+  const HIEL = [20, 32], BAL = [-28, 32];      // t.o.v. de enkel, voet plat
+  const ROT = (v, h) => [v[0] * cos(h) - v[1] * sin(h), v[0] * sin(h) + v[1] * cos(h)];
+  // TRED: pas = afstand per cyclus (eenheden), D = deel op de vloer, zak = heup lager dan rust, wip = op en neer per pas,
+  // til = voet omhoog in de zwaai, hiel/af = voethoek bij landen en afzetten (graden), arm/el = armzwaai, buig = voorover,
+  // draai/bdraai/bekken/zijw = schouders, bekken en gewicht, duur = ms per cyclus (op 20 jaar)
+  const TRED = {
+    lopen: { pas: 440, D: 0.6, zak: 1.5, wip: 7, til: 16, hiel: 22, af: 30, arm: 15, arm0: -2, el: 22, el0: 10, buig: 3, draai: 5, bdraai: 4, bekken: 3.2, zijw: 3, duur: 1150 },
+    rennen: { pas: 960, voor: -70, tilv: 0.45, D: 0.36, zak: 16, wip: 10, til: 80, hiel: 10, af: 34, arm: 36, arm0: 6, el: 22, el0: 82, buig: 13, draai: 8, bdraai: 6, bekken: 4, zijw: 2, duur: 680, hand: 'vuist', zweef: 22 },
+    'sp-sluipen': { pas: 300, D: 0.68, zak: 66, wip: 4, til: 30, hiel: -6, af: 18, arm: 7, arm0: 2, el: 10, el0: 64, buig: 20, draai: 3, bdraai: 3, bekken: 2, zijw: 4, duur: 1700, tast: true, hand: 'vuist' },
+  };
+  // leeftijd: 0 bij 20 jaar, 1 bij 60. Ouder = kortere pas, minder til en zwaai, iets voorover, trager.
+  const oudVan = (L) => Math.max(0, Math.min(1, (((L && L.jaar) || 30) - 20) / 40));
+  function tredVan(naam, L) {
+    const T = TRED[naam], o = oudVan(L);
+    const k = 1 - 0.2 * o;
+    return Object.assign({}, T, { pas: T.pas * k, til: T.til * (1 - 0.3 * o), arm: T.arm * (1 - 0.3 * o), el: T.el * (1 - 0.2 * o), wip: T.wip * (1 - 0.25 * o),
+      hiel: T.hiel * (1 - 0.35 * o), af: T.af * (1 - 0.3 * o), buig: T.buig + 3 * o, zak: T.zak + 4 * o, duur: T.duur * (1 + 0.18 * o), bekken: T.bekken * (1 - 0.2 * o), zijw: T.zijw * (1 + 0.3 * o) });
+  }
+  // de enkel van één voet op eigen fase q (0 = hiel neer)
+  function voetOp(q, T) {
+    const D = T.D, S = T.pas * D;                // zo ver schuift de voet achteruit terwijl hij staat
+    const gA = -S / 2 - (T.voor || 0), gB = S / 2 - (T.voor || 0);
+    const enkel = (g, h) => {                     // voet op de vloer bij g, gekanteld om de hiel (h > 0) of de bal (h < 0)
+      const P = h > 0 ? [g + HIEL[0], 750] : [g + BAL[0], 750], v = ROT(h > 0 ? HIEL : BAL, h);
+      return [P[0] - v[0], P[1] - v[1]];
+    };
+    const hiel = T.hiel * RAD, af = -T.af * RAD;
+    if (q < D) {
+      const u = q / D, g = gA + (gB - gA) * u;
+      let h;
+      if (T.tast) h = u < 0.18 ? hiel * (1 - Man.tijd.uitloop(u / 0.18)) : u > 0.66 ? af * Man.tijd.aanzet((u - 0.66) / 0.34) : 0;
+      else h = u < 0.16 ? hiel * (1 - Man.tijd.uitloop(u / 0.16)) : u > 0.56 ? af * Man.tijd.aanzet((u - 0.56) / 0.44) : 0;
+      return { A: enkel(g, h), h, staat: true, u };
+    }
+    const s = (q - D) / (1 - D);
+    const A0 = enkel(gB, af), A1 = enkel(gA, hiel);
+    // zwaai: de voet gaat eerst omhoog (knie buigt), dan naar voren; de hoek gaat van afzetten naar landen
+    const x = A0[0] + (A1[0] - A0[0]) * Man.tijd.aanUit(s);
+    const til = T.til * Math.pow(sin(Math.PI * Math.pow(s, T.tilv || 0.75)), 1.2);
+    const y = A0[1] + (A1[1] - A0[1]) * s - til;
+    const h = af + (hiel - af) * Man.tijd.uitloop(Math.min(1, s * 1.6)) + (T.tast ? -10 * RAD * sin(Math.PI * s) : 4 * RAD * sin(Math.PI * s));
+    return { A: [x, y], h, staat: false, s };
+  }
+  // knie uit heup en enkel (opzij, de knie naar voren = kleinere x)
+  function knieUit(H, A, LT, LS) {
+    const dx = A[0] - H[0], dy = A[1] - H[1];
+    let d = Math.hypot(dx, dy); const max = LT + LS - 0.5;
+    if (d > max) d = max;
+    const a = Math.acos(Math.max(-1, Math.min(1, (LT * LT + d * d - LS * LS) / (2 * LT * d))));
+    const r = Math.atan2(dy, dx);
+    return [H[0] + LT * cos(r + a), H[1] + LT * sin(r + a)];
+  }
+  function tred(naam, f, L) {
+    const T = tredVan(naam, L), p = (((f / 8) % 1) + 1) % 1;
+    const H0 = [4, 382];
+    const v = { l: voetOp(p, T), r: voetOp((p + 0.5) % 1, T) };
+    // heup: zakt bij het landen en komt op over het standbeen; nooit verder dan de benen reiken
+    // lopen en sluipen: de heup op vaste hoogte, de benen trekken hem omlaag als ze wijd staan (het passeren is het hoogst);
+    // rennen: het laagst midden op het standbeen (veren), het hoogst midden in de zweeffase
+    let hy = H0[1] + T.zak;
+    if (!T.zweef) hy += T.wip * 0.5 * (1 + cos(2 * TAU * p));
+    if (T.zweef) hy += T.wip * cos(2 * TAU * (p - T.D / 2)) - T.zweef * pos(-cos(2 * TAU * (p - T.D / 2)));
+    for (const k of ['l', 'r']) {
+      if (!v[k].staat) continue;
+      const A = v[k].A, dx = A[0] - H0[0], max = LT0 + LS0 - 2;
+      hy = Math.max(hy, A[1] - Math.sqrt(Math.max(0, max * max - dx * dx)));
+    }
+    const H = [H0[0], hy];
+    const pose = { heup: hy - H0[1], buig: T.buig, kop: T.buig * 0.75 };
+    for (const k of ['l', 'r']) {
+      const A = v[k].A, K = knieUit(H, A, LT0, LS0);
+      const dij = Math.atan2(-(K[0] - H[0]), K[1] - H[1]) / RAD;
+      const scheen = Math.atan2(-(A[0] - K[0]), A[1] - K[1]) / RAD;
+      pose[k] = been(dij, dij - scheen, v[k].h / RAD);
+    }
+    // armen: tegen het been in, een fractie later (de arm volgt de schouder), de elleboog buigt meer als hij naar voren gaat
+    // en loopt daar nog iets later achteraan (de onderarm volgt de bovenarm)
+    // (de fase van de arm volgt de stand van het been: helemaal voor bij het landen, helemaal achter bij het afzetten)
+    const fi = (q) => (q < T.D ? 0.5 * q / T.D : 0.5 + 0.5 * (q - T.D) / (1 - T.D));
+    for (const [k, q0] of [['l', p], ['r', (p + 0.5) % 1]]) {
+      const z = -cos(TAU * (fi(q0) - 0.06));             // -1 = arm achter (zijn been aan die kant voor)
+      const z2 = -cos(TAU * (fi(q0) - 0.13));
+      pose['a' + k] = arm(T.arm0 + T.arm * (z > 0 ? z : z * 0.75), T.el0 + T.el * pos(z2), T.hand || 'los');
+    }
+    // schouders tegen het bekken in; gewicht en bekken over het standbeen (l staat in de eerste helft)
+    const w = sin(TAU * p + 0.35);
+    pose.draai = -T.draai * cos(TAU * p);                 // nabije schouder naar voren als het nabije been achter staat
+    pose.bdraai = T.bdraai * cos(TAU * p);
+    pose.zijw = T.zijw * w;
+    pose.bekken = T.bekken * w;
+    pose.kantel = -T.bekken * 0.35 * w;
+    return pose;
+  }
+
+  /* ---------------------------------------------------------------- stilstaan dat leeft ---- */
+  // Fase 0..7 als lus van ±5 s: 0 rust, 1–3 in, 4 uitgeademd terug, 5 knipper, 6 gewicht op links, 7 terug half.
+  // In de sprites en in Persoon.leven worden ze gemengd op tijd (Persoon.levenOp), dus dit zijn alleen de sleutels.
+  const ADEM = {
+    rust: {},
+    in: { adem: 1 },
+    knipper: { knipper: true },
+    links: { zijw: 3, bekken: 1.6, kantel: -0.4, r: been(0, 5, 0), l: been(0, 0, 0), kopK: 0.6 },
+    rechts: { zijw: -3, bekken: -1.6, kantel: 0.4, l: been(0, 5, 0), r: been(0, 0, 0), kopK: -0.6 },
+  };
+
+  /* ---------------------------------------------------------------- mengen en sleutelstanden ---- */
+  const GETAL = ['buig', 'op', 'kop', 'val', 'heup', 'zijw', 'bekken', 'kantel', 'draai', 'bdraai', 'adem', 'kopK'];
+  const VLAG = ['zak', 'armen', 'lucht', 'knipper'];
+  function mengBeen(p, q, t) { p = p || RUST.l; q = q || RUST.l; return been(p.dij + (q.dij - p.dij) * t, p.knie + (q.knie - p.knie) * t, (p.voet || 0) + ((q.voet || 0) - (p.voet || 0)) * t); }
+  function mengArm(p, q, t) {
+    if (!p && !q) return null;
+    p = p || RUSTARM; q = q || RUSTARM;
+    const r = arm(p.arm + (q.arm - p.arm) * t, (p.el || 0) + ((q.el || 0) - (p.el || 0)) * t, t < 0.5 ? p.hand : q.hand, (p.uit || 0) + ((q.uit || 0) - (p.uit || 0)) * t);
+    return r;
+  }
+  // Twee houdingen mengen (t = 0 → p, 1 → q). p en q: een houding (object) of [naam, fase].
+  function meng(p, q, t, L) {
+    p = standVan(p, L); q = standVan(q, L);
+    const r = { l: mengBeen(p.l, q.l, t), r: mengBeen(p.r, q.r, t), al: mengArm(p.al, q.al, t), ar: mengArm(p.ar, q.ar, t) };
+    for (const k of GETAL) { const a = p[k] || 0, b = q[k] || 0; if (a || b) r[k] = a + (b - a) * t; }
+    if (p.heup == null && q.heup == null) delete r.heup;
+    else if (p.heup == null || q.heup == null) { const a = p.heup == null ? 0 : p.heup, b = q.heup == null ? 0 : q.heup; r.heup = a + (b - a) * t; }
+    for (const k of VLAG) { const v = t < 0.5 ? p[k] : q[k]; if (v) r[k] = v; }
+    // armen in de zak of over elkaar: alleen als beide het zijn, anders de hoeken (die mengen wel)
+    if (r.zak && !(p.zak && q.zak)) { delete r.zak; if (!p.zak) r.al = r.al || mengArm(p.al, RUSTARM, 1); }
+    return r;
+  }
+  function standVan(x, L) {
+    if (!x) return RUST;
+    if (Array.isArray(x)) return houdingVan(x[0], x[1], L);
+    if (typeof x === 'string') return houdingVan(x, 0, L);
+    return x;
+  }
+  // Sleutelstanden: [{t: 0..1, h: houding|[naam, fase]|naam, in: verloop naar deze sleutel}] → de houding op t.
+  // Verlopen: Man.tijd (aanzet, uitloop, aanUit, zacht, aanloop, doorloop, veer, lineair) of een eigen functie.
+  function uitSleutels(sleutels, t, L) {
+    const S = sleutels;
+    if (!S.length) return RUST;
+    if (t <= S[0].t) return standVan(S[0].h, L);
+    for (let i = 1; i < S.length; i++) {
+      if (t <= S[i].t) {
+        const a = S[i - 1], b = S[i], u = (t - a.t) / ((b.t - a.t) || 1);
+        const f = typeof b.in === 'function' ? b.in : Man.tijd[b.in || 'aanUit'] || Man.tijd.aanUit;
+        return meng(a.h, b.h, f(u), L);
+      }
+    }
+    return standVan(S[S.length - 1].h, L);
+  }
+
   const HOUDING = {
     recht: () => RUST,
     rust: () => RUST,
     zakken: () => Object.assign({}, RUST, { zak: true }),
     armen: () => Object.assign({}, RUST, { armen: true }),
-    lopen: (f) => gang(f, { dij: 22, knie: 40, voet: 12, af: 8, arm: 20, el: 14, el0: 10, buig: 3, op: 0 }),
-    rennen: (f) => gang(f, { dij: 42, dij0: 8, knie: 92, knie0: 14, voet: 10, af: 14, arm: 42, arm0: 4, el: 20, el0: 78, hand: 'vuist', buig: 12, op: 12 }),
-    'sp-sluipen': (f) => gang(f, { dij: 14, dij0: 34, knie: 26, knie0: 56, voet: 6, arm: 8, arm0: 34, el0: 62, buig: 22, kop: 10 }),
+    lopen: (f, L) => tred('lopen', f, L),
+    rennen: (f, L) => tred('rennen', f, L),
+    'sp-sluipen': (f, L) => tred('sp-sluipen', f, L),
+    // stilstaan dat leeft: fase 0..7 (zie ADEM)
+    staan: (f) => [ADEM.rust, meng(ADEM.rust, ADEM.in, 0.5), ADEM.in, meng(ADEM.rust, ADEM.in, 0.5), ADEM.rust, ADEM.knipper, ADEM.links, ADEM.rechts][((f | 0) % 8 + 8) % 8],
     'sp-bukken': () => ({ l: been(96, 128, 6), r: been(70, 132, -8), al: arm(46, 62), ar: arm(30, 70), buig: 32, op: 0, kop: 18 }),
     'sp-grijpen': (f) => (f ? { l: been(26, 18, 2), r: been(-18, 12, -6), al: arm(70, 72, 'vuist'), ar: arm(-20, 40), buig: 12, op: 0, kop: 4 }
       : { l: been(30, 22, 4), r: been(-22, 14, -8), al: arm(84, 6, 'grijp'), ar: arm(-28, 34), buig: 12, op: 0, kop: 6 }),
@@ -92,28 +250,56 @@
     'sp-balen2': () => ({ l: been(0, 6, 0), r: been(0, 6, 0), al: arm(55, -100, 'los', 135), ar: arm(55, -100, 'los', 135), buig: 6, op: 0, kop: -12 }),
   };
   HOUDING.duim = HOUDING.recht; HOUDING.breed = HOUDING.recht;
+  const CYCLUS = { lopen: 1, rennen: 1, 'sp-sluipen': 1 };
   const HOUDINGEN = Object.keys(HOUDING);
-  function houdingVan(naam, fase) {
+  // fase: cycli lopen, rennen en sp-sluipen 0..8 (ook tussenwaarden: 16 beelden = stappen van 0,5); staan 0..7; de rest
+  // per beeld (0, 1, ...). Een beweging uit Man.beweging: beeld 0..n-1 (ook tussenwaarden).
+  function houdingVan(naam, fase, L) {
     const f = HOUDING[naam] || HOUDING.recht;
-    return f(Math.round(fase || 0) % 8);
+    const v = fase || 0;
+    return f(CYCLUS[naam] || BEWEGING[naam] ? v : Math.round(v) % 8, L);
+  }
+
+  /* ---------------------------------------------------------------- bewegingen uit sleutelstanden ---- */
+  // Man.beweging(naam, {sleutels, n, lus, duur, kant, cel}) maakt van sleutelstanden een houding met n beelden (fase 0..n-1).
+  // persoon-sprites.js maakt er een rij van (Persoon.beweging doet beide). Zie het overlegbestand, "B1".
+  const BEWEGING = {};
+  function beweging(naam, def) {
+    if (!naam || !def || !Array.isArray(def.sleutels) || !def.sleutels.length) throw new Error('Man.beweging: naam en sleutels');
+    const n = Math.max(1, def.n | 0 || 8), lus = !!def.lus;
+    const S = def.sleutels.slice().sort((p, q) => p.t - q.t);
+    BEWEGING[naam] = Object.assign({}, def, { naam, n, lus, sleutels: S });
+    HOUDING[naam] = (f, L) => uitSleutels(S, lus ? (((f / n) % 1) + 1) % 1 : n > 1 ? Math.min(1, f / (n - 1)) : 1, L);
+    if (!HOUDINGEN.includes(naam)) HOUDINGEN.push(naam);
+    return BEWEGING[naam];
   }
 
   const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
   const draai = (p, om, h) => { const c = cos(h), s = sin(h), x = p[0] - om[0], y = p[1] - om[1]; return [om[0] + x * c - y * s, om[1] + x * s + y * c]; };
 
-  /* Ankers in een houding. a.rust = de rust-ankers; a.romp = { om, hoek, dy } (hoe de man de romp draait en verschuift). */
+  // Affiene matrix [a, b, c, d, e, f] (zoals ctx.transform): x' = a x + c y + e, y' = b x + d y + f
+  const mx = (M, p) => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]];
+  const mxMaal = (M, N) => [M[0] * N[0] + M[2] * N[1], M[1] * N[0] + M[3] * N[1], M[0] * N[2] + M[2] * N[3], M[1] * N[2] + M[3] * N[3], M[0] * N[4] + M[2] * N[5] + M[4], M[1] * N[4] + M[3] * N[5] + M[5]];
+  const mxDraai = (om, h) => { const c = cos(h), s = sin(h); return [c, s, -s, c, om[0] - c * om[0] + s * om[1], om[1] - s * om[0] - c * om[1]]; };
+
+  /* Ankers in een houding. a.rust = de rust-ankers; a.romp = { om, hoek, dy, m } (hoe de man de romp draait en verschuift;
+   * m is de hele matrix, met ademen, kantelen en gewicht opzij: Man.inRomp(ctx, a) zet hem). `houding` mag ook een houding
+   * zelf zijn (een object, bijvoorbeeld uit Man.houding.meng). */
   function ankers(trap, kant, houding, fase) {
     const L = typeof trap === 'object' ? trap : Man.LEEFTIJD[Math.max(0, Math.min(4, trap | 0))];
     const r = rustAnkers(L, kant);
-    const h = houdingVan(houding || 'recht', fase);
-    if (h === RUST && !houding) { r.rust = r; r.romp = { om: [0, 0], hoek: 0, dy: 0 }; r.handVorm = { l: 'vuist', r: 'vuist' }; r.voetHoek = { l: 0, r: 0 }; r.hand = paar(r.knokkel.l, r.knokkel.r, r.kant === 'zij'); return vingers(r); }
+    const h = houding && typeof houding === 'object' ? houding : houdingVan(houding || 'recht', fase, L);
+    if (h === RUST && !houding) { r.rust = r; r.romp = { om: [0, 0], hoek: 0, dy: 0, m: [1, 0, 0, 1, 0, 0] }; r.handVorm = { l: 'vuist', r: 'vuist' }; r.voetHoek = { l: 0, r: 0 }; r.hand = paar(r.knokkel.l, r.knokkel.r, r.kant === 'zij'); return vingers(r); }
     const a = Object.assign({}, r);
     for (const k of ['schouder', 'elleboog', 'pols', 'knokkel', 'vinger', 'heup', 'knie', 'enkel', 'zool', 'teen', 'oksel']) a[k] = paar(r[k].l.slice(), r[k].r.slice(), r.kant === 'zij');
     a.rust = r;
     a.handVorm = { l: 'los', r: 'los' };
     a.voetHoek = { l: 0, r: 0 };
-    const zij = r.kant === 'zij';
+    a.houding = h;
+    const zij = r.kant === 'zij', spieg = r.kant === 'achter' ? -1 : 1;
     const buig = (zij ? h.buig || 0 : 0) * RAD;
+    const kantel = (zij ? 0 : h.kantel || 0) * RAD * spieg;
+    const zijw = zij ? 0 : (h.zijw || 0) * spieg;
     const om = zij ? [4, 382] : [0, 382];
     // benen
     const LT = len(r.heup.l, r.knie.l), LS = len(r.knie.l, r.enkel.l);
@@ -130,25 +316,40 @@
         a.zool[k] = voet(-10, 32); a.teen[k] = voet(-40, 30);
         laagste = Math.max(laagste, voet(20, 32)[1], voet(-46, 32)[1]);
       } else {
-        // van voren: naar voren zwaaien verkort het been (perspectief); de knie buigt zichtbaar naar buiten
+        // van voren: naar voren zwaaien verkort het been (perspectief); de knie buigt zichtbaar naar buiten; met gewicht opzij
+        // schuift de knie half mee (de voet blijft staan)
         const t1 = B.dij * RAD, t2 = (B.dij - B.knie) * RAD;
-        const K = [r.knie[k][0] + s * B.knie * 0.06, H[1] + (r.knie[k][1] - H[1]) * Math.max(0.35, cos(t1))];
+        const K = [r.knie[k][0] + s * B.knie * 0.06 + zijw * 0.45, H[1] + (r.knie[k][1] - H[1]) * Math.max(0.35, cos(t1))];
         const A = [r.enkel[k][0] + s * B.knie * 0.02, K[1] + LS * Math.max(0.3, cos(t2))];
         a.knie[k] = K; a.enkel[k] = A;
-        a.zool[k] = [r.zool[k][0], A[1] + 32]; a.teen[k] = [r.teen[k][0], A[1] + 30];
+        // de voet die afzet (hiel op) of landt (tenen op) staat van voren korter: de zool komt iets omhoog
+        const vh = (B.voet || 0) * RAD;
+        a.zool[k] = [r.zool[k][0], A[1] + 32 - Math.abs(sin(vh)) * 6]; a.teen[k] = [r.teen[k][0], A[1] + 30];
+        a.voetHoek[k] = 0; a.voetKant = a.voetKant || {}; a.voetKant[k] = vh;
         laagste = Math.max(laagste, A[1] + 32);
       }
     }
-    const dy = (h.lucht ? 0 : 750 - laagste) - (h.op || 0);
+    const dy = (h.heup != null ? h.heup : h.lucht ? 0 : 750 - laagste) - (h.op || 0);
     for (const k of ['l', 'r']) for (const n of ['heup', 'knie', 'enkel', 'zool', 'teen']) a[n][k] = [a[n][k][0], a[n][k][1] + dy];
-    a.romp = { om, hoek: -buig, dy, kop: (h.kop || 0) * RAD };
-    const T = (p) => { const q = buig ? draai(p, om, -buig) : p; return [q[0], q[1] + dy]; };
-    for (const n of ['kruin', 'voorhoofd', 'neus', 'mond', 'kin', 'nek', 'borst', 'taille', 'kruis']) a[n] = T(r[n]);
-    for (const n of ['oog', 'oor', 'nekZij', 'oksel']) a[n] = paar(T(r[n].l), T(r[n].r), zij);
+    // het bekken: gewicht opzij en kantelen (de heup van het standbeen hoger); de benen blijven op hun voeten
+    if (!zij) for (const k of ['l', 'r']) {
+      const s = k === 'l' ? 1 : -1;
+      a.heup[k] = [a.heup[k][0] + zijw, a.heup[k][1] - s * spieg * sin((h.bekken || 0) * RAD) * Math.abs(r.heup[k][0])];
+    }
+    // de romp: ademen (schaal om de taille), buigen (opzij) of kantelen (van voren, om het kruis), dan verschuiven
+    const ad = h.adem || 0;
+    let M = [1 + 0.008 * ad, 0, 0, 1 + 0.014 * ad, 0, -322 * 0.014 * ad];
+    if (buig) M = mxMaal(mxDraai(om, -buig), M);
+    if (kantel) M = mxMaal(mxDraai([0, 396], kantel), M);
+    M = mxMaal([1, 0, 0, 1, zijw, dy], M);
+    a.romp = { om, hoek: -buig, dy, kop: (h.kop || 0) * RAD, kopK: (h.kopK || 0) * RAD * spieg, kantel, m: M, knipper: !!h.knipper };
+    const T = (p) => mx(M, p);
     // armen
     const LU = len(r.schouder.l, r.elleboog.l), LF = len(r.elleboog.l, r.pols.l), LH = 32;
     for (const k of ['l', 'r']) {
       const s = k === 'l' ? 1 : -1, S = T(r.schouder[k].map((v, i) => (i === 1 ? v + (h.val || 0) : v)));
+      // schouders draaien (opzij): de nabije schouder naar voren of achter, de verre andersom
+      if (zij && h.draai) S[0] += (k === 'l' ? -1 : 1) * h.draai;
       a.schouder[k] = S;
       const A = h['a' + k];
       if (h.armen) {
@@ -329,6 +530,44 @@
     ctx.restore();
   }
 
+  /* ================================================================ beweging: hulp ==== */
+  // De romp-matrix van deze houding in een context zetten (voor een snit die buiten de romp-fase iets op de romp tekent).
+  function inRomp(ctx, a) {
+    const R = a && a.romp;
+    if (!R) return;
+    if (R.m) { ctx.transform(R.m[0], R.m[1], R.m[2], R.m[3], R.m[4], R.m[5]); return; }
+    ctx.translate(0, R.dy || 0);
+    if (R.hoek) { ctx.translate(R.om[0], R.om[1]); ctx.rotate(R.hoek); ctx.translate(-R.om[0], -R.om[1]); }
+  }
+  // Knipperen: de oogleden dicht, in de huid van het gezicht, met een donkere wimperlijn. Getekend over het hoofd heen.
+  function knipper(ctx, c, zij) {
+    const T = Man.huidTonen ? Man.huidTonen(c) : c.huid;
+    const lid = mix(T.b, T.s, 0.55), wimper = mix(T.d, '#0a0604', 0.5);
+    if (zij) {
+      const p = glad([[-32.6, 49.2, 1], [-29, 47.6], [-24.8, 48.6, 1], [-27.6, 52]], false, 1);
+      vlak(ctx, p, lid);
+      lijn(ctx, lijnPad([[-32.4, 50.4], [-29, 51.4], [-25.4, 50.4]]), wimper, 1.2, 0.9);
+      return;
+    }
+    for (const s of [-1, 1]) {
+      const ex = 16.4 * s, ey = 50 + (s < 0 ? 0.2 : 0);
+      const X = (q) => [ex + q[0] * s, ey + q[1], q[2]];
+      const open = glad([[-7.8, 0.7, 1], [-4.4, -2.1], [-0.4, -2.6], [3.6, -2.3], [7.6, -0.2, 1], [4.6, 2.6], [0.2, 3.2], [-4.4, 2.7]].map(X), false, 1);
+      vlak(ctx, open, lid);
+      zachtVlak(ctx, ellips(ex - 0.6 * s, ey - 0.6, 5, 1.6), T.l, 0.25, 1);
+      lijn(ctx, lijnPad([[-7.2, 0.9], [-3.6, 2.2], [0.4, 2.5], [4.4, 1.8], [7.2, 0.2]].map(X)), wimper, 1.2, 0.9);
+    }
+  }
+  // Stap per beeld in fase-eenheden (voor c.na): lopen in 16 beelden, rennen en sluipen in 12; een beweging per beeld.
+  const STAP = { lopen: 0.5, rennen: 0.5, 'sp-sluipen': 0.5, staan: 1 };
+  // Hoe lang een cyclus of beweging duurt (ms) op deze leeftijd, en hoe ver hij per cyclus komt (eenheden; 750 = de man).
+  function duurVan(naam, L) {
+    if (TRED[naam]) { const T = tredVan(naam, L || Man.LEEFTIJD[1]); return { duur: T.duur, pas: T.pas, beelden: Math.round(8 / STAP[naam]), lus: true }; }
+    if (BEWEGING[naam]) { const B = BEWEGING[naam]; return { duur: B.duur || B.n * 60, pas: 0, beelden: B.n, lus: B.lus }; }
+    if (naam === 'staan') return { duur: 6400, pas: 0, beelden: 8, lus: true };
+    return null;
+  }
+
   /* ================================================================ voorraad van hoofden ==== */
   // Het hoofd hangt niet af van de kleren: in de maker, Uitrusting en de kapper tekent de man vaak opnieuw met hetzelfde hoofd op
   // dezelfde plek. Het hoofd gaat dan als beeld uit een kleine voorraad (sleutel: uiterlijk, leeftijd, aanzicht, schaal en de
@@ -392,6 +631,20 @@
     c.heeft = (plek) => { const x = stukken.find((y) => y.stuk.plek === plek); return x ? x.stuk : null; };
     const hoofdStuk = stukken.find((x) => x.stuk.plek === 'hoofd' && x.def.hoed);
     c.hoed = hoofdStuk ? hoofdStuk.def.hoed : null;
+    // snelheid van de ankers voor wat meebeweegt (B1): c.na(anker, beelden) = waar dat anker `beelden` beelden geleden was,
+    // min waar het nu is (eenheden; dus de richting waarin iets achterblijft); c.wind = hoeveel de vaart iets naar achter blaast
+    c.na = null; c.wind = 0;
+    const hn = typeof c.houding === 'string' ? c.houding : null;
+    if (hn && (CYCLUS[hn] || BEWEGING[hn])) {
+      const stap = STAP[hn] || 1, oud = {};
+      c.na = (naam, d) => {
+        const k = d || 1;
+        const v = oud[k] || (oud[k] = ankers(c.L, kant, hn, (c.fase || 0) - k * stap));
+        const p = naam.indexOf('.') > 0 ? v[naam.split('.')[0]][naam.split('.')[1]] : v[naam], q = naam.indexOf('.') > 0 ? a[naam.split('.')[0]][naam.split('.')[1]] : a[naam];
+        return p && q ? [p[0] - q[0], p[1] - q[1]] : [0, 0];
+      };
+      if (TRED[hn]) { const T = tredVan(hn, c.L); c.wind = T.pas / T.duur * 14; }
+    }
     // een snit tekent in zijn eigen save/restore; een fout in één stuk laat de rest van de man staan
     const roep = (x, fn, ...arg) => {
       c.onder = stukken.filter((y) => y.laag < x.laag && y.fase === 'romp').map((y) => y.stuk);
@@ -405,9 +658,7 @@
     const rompIn = (teken) => {
       // de romp (en het hoofd) in rust tekenen, in een assenstelsel dat buigt en zakt zoals de houding
       ctx.save();
-      const R = a.romp;
-      ctx.translate(0, R.dy);
-      if (R.hoek) { ctx.translate(R.om[0], R.om[1]); ctx.rotate(R.hoek); ctx.translate(-R.om[0], -R.om[1]); }
+      inRomp(ctx, a);
       c.a = a.rust; teken(); c.a = a;
       ctx.restore();
     };
@@ -415,7 +666,12 @@
     const achterNek = () => {
       for (const x of stukken) {
         const f = zij ? x.def.achterZij || x.def.eerst : kant === 'achter' ? null : x.def.achter || x.def.eerst;
-        if (f) roep(x, f, x.def);
+        if (!f) continue;
+        if (c.na && !x.def.volgt) {
+          // de kap in de nek veert na: hij hangt een fractie achter het hoofd aan
+          const o = c.na('nek', 1.5);
+          ctx.save(); ctx.translate(Math.max(-4, Math.min(4, o[0] * 0.6 + (zij ? (c.wind || 0) * 0.15 : 0))), Math.max(-4, Math.min(4, o[1] * 0.7))); roep(x, f, x.def); ctx.restore();
+        } else roep(x, f, x.def);
       }
     };
     const benen = (s) => {
@@ -446,10 +702,13 @@
     const hoofd = () => {
       const R = a.romp;
       ctx.save();
-      if (R.kop) { const N = a.rust.nek; ctx.translate(N[0], N[1]); ctx.rotate(zij ? R.kop : 0); ctx.translate(-N[0], -N[1]); }
+      // opzij knikt het hoofd (kop); van voren blijft het recht als de romp kantelt, op een fractie draaien na (kopK)
+      const hk = zij ? R.kop || 0 : (R.kopK || 0) - (R.kantel || 0);
+      if (hk) { const N = a.rust.nek; ctx.translate(N[0], N[1]); ctx.rotate(hk); ctx.translate(-N[0], -N[1]); }
       if (kant === 'zij') hoofdUitVoorraad(ctx, c, 'zij', Man.hoofdProfiel || Man.hoofdZij);
       else if (kant === 'achter') hoofdUitVoorraad(ctx, c, 'achter', Man.hoofdAchter || hoofdAchterNood);
       else hoofdUitVoorraad(ctx, c, 'voor', Man.hoofdVoor);
+      if (R.knipper && kant !== 'achter') knipper(ctx, c, zij);
       for (const x of stukken) if (x.fase === 'hoofd') { const f = kant === 'zij' ? x.def.zij : kant === 'achter' ? x.def.rug || x.def.voor : x.def.voor; if (f) roep(x, f, x.def); }
       ctx.restore();
     };
@@ -461,7 +720,27 @@
       if (tat && Man.tatoeage) { const T = Man.huidTonen ? Man.huidTonen(c) : c.huid; Man.tatoeage(ctx, c, T, -16, 140, 0.8, 0, tat.motief); }
     };
     const romp = () => {
-      for (const x of stukken) if (x.fase === 'romp') { const f = kant === 'zij' ? x.def.zij : kant === 'achter' ? x.def.rug || x.def.voor : x.def.voor; if (f) roep(x, f, x.def); }
+      for (const x of stukken) if (x.fase === 'romp') { const f = kant === 'zij' ? x.def.zij : kant === 'achter' ? x.def.rug || x.def.voor : x.def.voor; if (f) naloop(x, () => roep(x, f, x.def)); }
+    };
+    // Meebewegen (naveren): wat los hangt (jaspand, de onderkant van een hoodie, een tas, een ketting) loopt een fractie achter
+    // de romp aan. De man doet dat voor elke snit die het niet zelf doet (def.volgt): het deel onder de taille wordt geschoven
+    // en gerekt naar waar de romp een fractie eerder was (c.na), plus wind bij vaart (c.wind). Een ketting zwaait om de hals.
+    const NA = { bovenlijf: 0.4, jas: 0.75, overjas: 1, tas: 0.9, nek: 1 };
+    const naloop = (x, teken) => {
+      const f = NA[x.stuk.plek];
+      if (!f || !c.na || x.def.volgt) { teken(); return; }
+      const o = c.na('kruis', 1.5), w = c.wind || 0;
+      if (x.stuk.plek === 'nek') {
+        const N = a.rust.nek, hoek = Math.max(-0.22, Math.min(0.22, (zij ? (o[0] + w * 0.5) : o[0]) / 70));
+        ctx.save(); ctx.translate(N[0], N[1] + 20); ctx.rotate(hoek); ctx.translate(-N[0], -(N[1] + 20)); teken(); ctx.restore();
+        return;
+      }
+      const yS = a.rust.taille[1] - 6;
+      const sh = Math.max(-0.16, Math.min(0.16, (o[0] + (zij ? w : 0)) * f / 190)), sy = Math.max(-0.05, Math.min(0.05, o[1] * f / 260));
+      if (Math.abs(sh) < 0.004 && Math.abs(sy) < 0.002) { teken(); return; }
+      ctx.save(); ctx.beginPath(); ctx.rect(-500, -200, 1000, yS + 201); ctx.clip(); teken(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(-500, yS, 1000, 1200); ctx.clip();
+      ctx.transform(1, 0, sh, 1 + sy, -sh * yS, -sy * yS); teken(); ctx.restore();
     };
     // pols- en ringstukken die alleen `voor`/`zij` hebben (geen `arm`): na de handen
     const handStukken = () => {
@@ -498,6 +777,7 @@
     rompIn(hoofd);
   }
 
-  Object.assign(Man, { lichaam, ankers, rustAnkers, hand, handVorm, handTonen, armHuid, HOUDINGEN, houdingVan, hoofdAchterNood });
+  Object.assign(Man, { lichaam, ankers, rustAnkers, hand, handVorm, handTonen, armHuid, HOUDINGEN, houdingVan, hoofdAchterNood, inRomp, beweging,
+    houding: { meng, uitSleutels, van: houdingVan, stand: standVan, been, arm, RUST, RUSTARM, ADEM, TRED, tredVan, duur: duurVan, STAP, BEWEGING } });
   void tonen;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

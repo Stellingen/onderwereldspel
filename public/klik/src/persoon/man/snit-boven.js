@@ -1442,6 +1442,9 @@
     const a = m.a, r = a.rust || a, Sw = a.schouder[R(s)], E = a.elleboog[R(s)];
     if (E[1] < Sw[1] + 80) return;
     if (typeof m.heeft === 'function' && BOVEN_PLEK[plek].some((p) => { const x = m.heeft(p); return x && !/gilet|bodywarmer/.test(x.snit || ''); })) return;
+    // (B1) de lap ligt op de romp: teken hem in het assenstelsel van de romp (die zakt, kantelt en ademt in een beweging)
+    ctx.save();
+    if (wortel.OW && wortel.OW.Man && wortel.OW.Man.inRomp && a.romp) wortel.OW.Man.inRomp(ctx, a);
     const pad = rompV(r, { e: R0.e, hals: R0.nk, halsY: R0.hy, zoom: 400, pad: R0.pad });
     const Sx = Math.abs(r.schouder.l[0]), sy = r.schouder.l[1];
     const naadPts = [[Sx + 30, sy - 2], [Sx + 15, sy + 2], [Sx + 6, sy + 12], [Sx - 3, sy + 30], [Sx - 12, sy + 44]];
@@ -1453,6 +1456,7 @@
     ctx.save(); ctx.clip(pad);
     naad(ctx, naadPts.slice(1).map((v) => [v[0] * s, v[1]]), S, 0.45);
     slag(ctx, naadPts.slice(1).map((v) => [v[0] * s, v[1] + 2]), 0.18, 2.4);
+    ctx.restore();
     ctx.restore();
   }
   // Hand in de zak: de rand van de zak van het buitenste stuk valt over de pols, met de schaduw van de opening eronder.

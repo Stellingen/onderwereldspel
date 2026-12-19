@@ -25,7 +25,7 @@
   const P = (wortel.OW || {}).Persoon;
   if (!P) throw new Error('persoon-beeld: laad eerst gedeeld/persoon/persoon.js');
 
-  const BEELD_VERSIE = 3;            // van dit bestand (de rasterregels); samen met TEKENAAR_VERSIE in elke sleutel
+  const BEELD_VERSIE = 4;            // van dit bestand (de rasterregels); samen met TEKENAAR_VERSIE in elke sleutel. 4: fase erbij
   const MAX = 200, MAX_SCHIJF = 300, PER_TAAK = 4;
   const opslag = new Map();          // sleutel → {bitmap} of {belofte}
   const stats = { gemaakt: 0, uitOpslag: 0, uitSchijf: 0, naarSchijf: 0, weg: 0, msTekenen: 0, silhouet: 0 };
@@ -44,7 +44,7 @@
   }
   function sleutelVan(spec, o) {
     const aan = aanVan(spec, o);
-    return [P.TEKENAAR_VERSIE, BEELD_VERSIE, spec.sleutel, o.beeld || 'heel', o.kant || '', o.houding || '', o.stemming || '',
+    return [P.TEKENAAR_VERSIE, BEELD_VERSIE, spec.sleutel, o.beeld || 'heel', o.kant || '', o.houding || '', o.fase || 0, o.stemming || '',
       o.maat || '', o.dpr || 1, aan ? JSON.stringify(aan) : ''].join('|');
   }
 
@@ -405,6 +405,97 @@
     return beeld(spec, o).then((bm) => { zet(bm); if (canvas.dataset) canvas.dataset.persoon = 'beeld'; return bm; });
   }
 
+  /* ---------------------------------------------------------------- stilstaan dat leeft (B1, 19 december) ---- */
+  // Persoon.leven(canvas, spec, opties): het beeld van beeldIn, en daarna ademt hij, knippert hij en verplaatst hij af en toe
+  // zijn gewicht, uit vier bitmaps (rust, ingeademd, knipper, gewicht op links; houding 'staan' fase 0, 2, 5, 6) die op tijd
+  // gemengd worden (Persoon.levenOp). Geen tekenwerk per beeld: ±10 keer per seconde twee drawImage. Stil (het rustbeeld) bij
+  // minder beweging, als het tabblad verborgen is; weg als het canvas uit de pagina is. → { stop(), klaar: Promise }
+  const minderBeweging = () => {
+    try {
+      const d = typeof document !== 'undefined' ? document.documentElement : null;
+      if (d && d.getAttribute('data-beweging') === 'weinig') return true;
+      const b = wortel.S && wortel.S.inst && wortel.S.inst.beweging;
+      if (b === 'minder' || b === 'uit') return true;
+      return !!(wortel.matchMedia && wortel.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
+  };
+  const LEVEN_FASE = [null, 2, 5, 6];
+  function leven(canvas, x, opties) {
+    const o = Object.assign({ beeld: 'heel' }, opties || {});
+    const spec = specVan(x), g = canvas.getContext('2d');
+    const bm = [null, null, null, null];
+    let uit = false, timer = 0, t0 = nu(), laatste = '';
+    const zichtbaar = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
+    const binnen = () => canvas.isConnected !== false;
+    const teken = (a, b, t) => {
+      const sl = (a ? 1 : 0) + '|' + (b ? 1 : 0) + '|' + bm.indexOf(a) + bm.indexOf(b) + '|' + Math.round(t * 40);
+      if (sl === laatste) return;                       // niets veranderd: niets tekenen
+      laatste = sl;
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.globalAlpha = 1; g.drawImage(a, 0, 0, canvas.width, canvas.height);
+      if (b && b !== a && t > 0.02) { g.globalAlpha = Math.min(1, t); g.drawImage(b, 0, 0, canvas.width, canvas.height); g.globalAlpha = 1; }
+    };
+    const tik = () => {
+      timer = 0;
+      if (uit) return;
+      if (!binnen()) { stop(); return; }
+      if (!bm[0]) return;
+      if (minderBeweging() || !zichtbaar() || !bm[1]) { teken(bm[0], null, 0); timer = setTimeout(tik, 1000); return; }
+      const l = P.levenOp ? P.levenOp(nu() - t0) : { a: 'leven:0', b: 'leven:0', t: 0 };
+      const i = (n) => +n.split(':')[1];
+      const a = bm[i(l.a)] || bm[0], b = bm[i(l.b)] || null;
+      teken(a, b, b ? l.t : 0);
+      timer = setTimeout(tik, 100);
+    };
+    const wakker = () => { if (!uit && zichtbaar() && !timer) tik(); };
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', wakker);
+    function stop() {
+      uit = true;
+      if (timer) clearTimeout(timer);
+      timer = 0;
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', wakker);
+    }
+    const klaar = beeldIn(canvas, spec, o).then((b0) => {
+      bm[0] = b0;
+      if (uit) return;
+      // de andere drie in rustige tijd; tot ze er zijn staat hij stil
+      return Promise.all(LEVEN_FASE.slice(1).map((f) => beeld(spec, Object.assign({}, o, { houding: 'staan', fase: f })))).then((r) => {
+        bm[1] = r[0]; bm[2] = r[1]; bm[3] = r[2];
+        t0 = nu();
+        if (!uit && !timer) tik();
+      });
+    }).catch(() => {});
+    return { stop, klaar };
+  }
+
+  /* ---------------------------------------------------------------- omdraaien (B1) ---- */
+  // Persoon.draai(canvas, spec, {van, naar, ms, ...opties als beeldIn}): van voor naar zij of achter (of terug). Een korte
+  // overgang (±260 ms, aanUit): het oude beeld wordt smaller en vervaagt terwijl het nieuwe van smal naar vol breed komt, de
+  // schouders draaien zo mee. Bij minder beweging meteen het nieuwe beeld. → Promise (als hij klaar is)
+  function draai(canvas, x, opties) {
+    const o = Object.assign({ beeld: 'heel', van: 'voor', naar: 'zij', ms: 260 }, opties || {});
+    const spec = specVan(x), g = canvas.getContext('2d');
+    const opt = (kant) => { const r = Object.assign({}, o, { kant }); delete r.van; delete r.naar; delete r.ms; return r; };
+    return Promise.all([beeld(spec, opt(o.van)), beeld(spec, opt(o.naar))]).then(([A, B]) => new Promise((ok) => {
+      const W = canvas.width, H = canvas.height;
+      const zet = (bron, sx, a) => {
+        if (a <= 0.01) return;
+        g.save(); g.globalAlpha = Math.min(1, a); g.translate(W / 2, 0); g.scale(sx, 1); g.drawImage(bron, -W / 2, 0, W, H); g.restore();
+      };
+      if (minderBeweging() || typeof requestAnimationFrame !== 'function') { g.clearRect(0, 0, W, H); zet(B, 1, 1); ok(); return; }
+      const t0 = nu();
+      const stap = () => {
+        const t = Math.min(1, (nu() - t0) / o.ms);
+        const u = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        g.clearRect(0, 0, W, H);
+        zet(A, 1 - 0.22 * Math.min(1, u * 1.6), 1 - Math.min(1, u * 1.5));
+        zet(B, 0.8 + 0.2 * u, Math.min(1, Math.max(0, u * 1.6 - 0.2)));
+        if (t < 1) requestAnimationFrame(stap); else ok();
+      };
+      requestAnimationFrame(stap);
+    }));
+  }
+
   const beeldOpslag = {
     MAX, MAX_SCHIJF, BEELD_VERSIE,
     stats: () => Object.assign({ aantal: opslag.size }, stats),
@@ -416,6 +507,6 @@
   // Bij het opstarten, in rustige tijd: oude versies uit IndexedDB.
   if (typeof indexedDB !== 'undefined' && typeof window !== 'undefined') inRust(() => { if (!opgeschoond) schijf.opschonen(); });
 
-  Object.assign(P, { manSpec, stukkenVoor, beeld, portret, beeldNu, beeldDirect, beeldIn, silhouet, beeldOpslag, schijf, _beeld: { naTaak, inRust, naarPng, BEELD_VERSIE } });
+  Object.assign(P, { manSpec, stukkenVoor, beeld, portret, beeldNu, beeldDirect, beeldIn, silhouet, beeldOpslag, schijf, leven, draai, minderBeweging, _beeld: { naTaak, inRust, naarPng, BEELD_VERSIE } });
   if (!('testkleding' in P)) P.testkleding = null;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

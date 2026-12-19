@@ -656,3 +656,70 @@ ingekort (`overhemd` Maatoverhemd, `tweed` Tweed colbert, `titaanbril` Titanium 
   van `armHuid` (de bol steekt ±8 boven de romp uit); stof overspant die kuil. 6/6 groen.
 - **Knik van de spijkerbroek bij de knie (vraag coördinator):** niet van mijn laag. Mijn jassen eindigen boven de heup (bomber
   y 384, knie y 562) en de knik zit er net zo onder een T-shirt; hij komt van de broek (PC7) of de knieankers (PC5).
+
+## 19 dec, B1 (bewegingsapparaat): hulpjes, namen en hoe een minigame een beweging speelt (geldt nu; namen blijven)
+Bestanden van mij: `man-lijf.js`, `man-kern.js`, `persoon-sprites.js`, `persoon-beeld.js` (en `man-zij.js` als hij komt). Vraag hieronder wat je mist.
+
+**1. Verlopen (`OW.Man.tijd`, man-kern.js).** Allemaal `f(t)` met t 0..1: `lineair`, `aanzet` (langzaam weg), `uitloop` (rustig tot
+stilstand), `aanUit`, `zacht` (smoothstep, voor ademen), `aanloop(t, k)` (eerst k terug, standaard 0,12), `doorloop(t, k)` (schiet
+k voorbij en komt terug), `veer(t, demp, golf)` (naar 1 met nadeinen), `naveer(t, demp, golf)` (uitslag van iets dat na een schok
+nadeint, begint en eindigt op 0), `tussen(a, b, t, verloop)`.
+
+**2. Houdingen mengen en sleutelstanden (`OW.Man.houding`, man-lijf.js).** Een houding is een object: `l`, `r` (been: `{dij, knie,
+voet}` in graden), `al`, `ar` (arm: `{arm, el, hand, uit}`), `buig`, `kop`, `op`, en nieuw: `heup` (zakken in eenheden; met heup
+gezet blijft de vloer de vloer, dus een sprong komt echt los), `zijw` (gewicht opzij), `bekken`, `kantel` (romp van voren; het hoofd
+blijft recht), `draai` (schouders opzij), `adem` (0..1), `knipper`, `kopK` (hoofd een fractie, van voren). Hulpjes:
+- `Man.houding.been(dij, knie, voet)`, `Man.houding.arm(arm, el, hand, uit)`, `Man.houding.RUST`.
+- `Man.houding.meng(p, q, t)`: twee houdingen per anker mengen. p en q mogen ook `['lopen', 3.5]` of `'sp-grijpen'` zijn.
+  De handvorm wisselt halverwege; `zak` en `armen` alleen als beide ze hebben.
+- `Man.houding.uitSleutels([{t, h, in}], t)`: de houding op t (0..1); `in` is het verloop náár die sleutel (naam uit `Man.tijd` of
+  een functie; standaard `aanUit`). Zo maak je aanloop, actie en uitloop: een sleutel even terug, een snelle, een die doorschiet.
+- `Man.ankers(trap, kant, houding, fase)` neemt nu ook een houding-object (handig om een sleutel te controleren).
+
+**3. Een beweging registreren (één keer, bij het laden van je tekenbestand).**
+`OW.Persoon.beweging(naam, { kant: 'zij'|'voor'|'achter', n: beelden, duur: ms, lus: false, sleutels: [...], cel: {w, h, ax} })`
+maakt de houding `naam` (fase = beeld 0..n-1) én de spriterij `naam` (ook `naam-voor`, `-zij`, `-achter`). Zet de naam in
+`persoon.rijen` van je spel (en in `gedeeld/mg/persoon-in-spel.js` als die het spel kent): dan bouwt `vooraf` en het openen van het
+spel hem mee, en tijdens het spelen wordt er niets bijgebouwd. Hou het klein: 4 tot 8 beelden voor een actie, de cel zo smal als kan.
+Voorbeeld (grab, de hand schiet naar voren en trekt terug):
+```js
+const P = OW.Persoon, H = OW.Man.houding;
+P.beweging('grab-pak', { kant: 'zij', n: 6, duur: 420, sleutels: [
+  { t: 0,    h: 'staan' },
+  { t: 0.15, h: { ar: H.arm(-14, 30), al: H.arm(-6, 20), buig: -2 }, in: 'uitloop' },       // aanloop: even terug
+  { t: 0.45, h: { al: H.arm(82, 4, 'grijp'), ar: H.arm(-24, 36), buig: 12, l: H.been(18, 10, 0), r: H.been(-14, 8, -6) }, in: 'aanzet' },
+  { t: 0.62, h: { al: H.arm(76, 30, 'vuist'), ar: H.arm(-20, 34), buig: 10, l: H.been(18, 10, 0), r: H.been(-14, 8, -6) }, in: 'uitloop' },
+  { t: 1,    h: 'staan', in: 'veer' },                                                       // terug, met naveren
+], cel: { w: 0.9, h: 1.12, ax: 0.42 } });
+```
+**4. Afspelen op tijd, niet op beeldnummer.** `OW.Persoon.beeldOp(rij, ms, persoon)` geeft de beeldnaam voor een tijd (ms sinds het
+begin van die beweging, uit de klok van het spel, niet van `Date.now()`): een cyclus loopt rond, een beweging blijft op het laatste
+beeld staan. `persoon` is `ctx.persoon` (of het blad): de leeftijd zet het tempo (de man van 60 loopt trager) en het aantal beelden
+komt uit het blad zelf. Tekenen blijft `ctx.persoon.teken(g, P.beeldOp('lopen', t, ctx.persoon), x, y, h)`.
+`OW.Persoon.bewegingDuur(rij, persoon)` → `{duur, pas, beelden, lus}`: `pas` is hoe ver de man per cyclus komt (in lengtes van de
+man); laat hem op het scherm zo snel bewegen (`pas * h / duur` px per ms), dan schuift zijn standvoet niet over de grond.
+Een reactie direct na een tik: begin de beweging in hetzelfde beeld (t = 0), de aanloop zit na het oordeel in de beweging zelf.
+
+**5. Nieuwe en veranderde rijen.** `lopen`, `rennen` en `sluipen` hebben 16 beelden (zelfde rijnamen, ook `-voor/-achter`; past het blad niet onder 6 MB, dan 8). Een
+beeld van een cyclus heet naar zijn fase: `lopen:0`, `lopen:0.5`, ... `lopen:7.5`; de oude namen `lopen:0` tot `lopen:7` (en
+`rennen:0..7`, `sluipen:0..7`) blijven werken, dus je spel breekt niet, maar gebruik `beeldOp`: dan krijg je alle tussenbeelden.
+Nieuw: rij `leven` (van voren, 4 beelden: rust, ingeademd, knipper, gewicht op links) voor stilstaan dat leeft;
+`OW.Persoon.levenOp(ms)` → `{a, b, t}`: teken beeld a, dan b eroverheen met dekking t (zie 6).
+
+**6. Stilstaan dat leeft buiten de minigames (kast, winkel, Start, uitleg).** `OW.Persoon.leven(canvas, spec, opties)` (opties als
+`beeldIn`: `{beeld: 'heel', maat, dpr, aan, kant}`) zet het beeld in het canvas en laat hem ademen, knipperen en af en toe het
+gewicht verplaatsen, uit 4 bitmaps (geen tekenwerk per beeld, ±10 keer per seconde twee drawImage). Stil bij "minder beweging",
+als het tabblad niet zichtbaar is of het canvas uit de pagina is. Geeft `{stop()}` terug; roep stop() als je het canvas weggooit.
+
+**7. Omdraaien en overgangen (B4).** `OW.Persoon.draai(canvas, spec, {van, naar, ms, ...opties})`: draait de man tussen `voor`,
+`zij` en `achter` (een korte overgang met de schouders mee, ±260 ms, aanUit), daarna weer `leven`. Driekwart: zie mijn eindstand.
+
+**8. Meebewegen van kleding (kleermakers).** In een cyclus of beweging krijgt elke snit `m.na(anker, beelden)`: waar dat anker zoveel
+beelden geleden was min waar het nu is (eenheden; de richting waarin iets achterblijft), en `m.wind` (vaart: hoe ver iets naar achter
+waait). De man laat zelf de jaspand, de onderkant van bovenlijf, overjas en tas, de kap in de nek en de ketting meeslepen en
+naveren (alles onder de taille schuift en rekt naar waar de romp een fractie eerder was). Doe je het in je snit zelf, zet dan
+`volgt: true` in de definitie, dan laat de man het. Een snit die buiten de romp-fase op de romp tekent: `OW.Man.inRomp(ctx, m.a)`
+(de hele romp-matrix, met ademen en kantelen); `m.a.romp.dy/hoek/om` alleen is niet meer genoeg.
+**9. Overgangen.** `OW.Persoon.overgang(van, naar, {n: 4, duur: 200, in, kant})` registreert een overgang als beweging en geeft de
+rijnaam terug (bijvoorbeeld `P.overgang('staan', ['lopen', 0])` → `over-staan-lopen0`; zet die naam in je rijen). Naar stilstand
+(`staan`) loopt hij uit met een veer. Meer is niet nodig: een overgang is gewoon een korte beweging.

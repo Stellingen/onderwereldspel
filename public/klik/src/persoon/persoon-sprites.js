@@ -39,7 +39,7 @@
   if (!P || !P.manSpec) throw new Error('persoon-sprites: laad eerst persoon-beeld.js');
   const Man = () => wortel.OW.Man;
 
-  const SPRITE_VERSIE = 4;                 // 4: de man (PC5, 18 december); 3: dekkend binnen de omtrek
+  const SPRITE_VERSIE = 5;                 // 5: beweging (B1, 19 december: 16 beelden per cyclus); 4: de man (PC5); 3: dekkend
   const nu = () => (typeof performance !== 'undefined' ? performance : Date).now();
   function maakDoek(w, h) {
     if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
@@ -60,11 +60,14 @@
   // cel: breedte en hoogte in H; ax: het anker als deel van de celbreedte
   const STAAND = { w: 0.72, h: 1.12, ax: 0.5 };
   const reeks = (houding, n, stap) => Array.from({ length: n }, (_, i) => ({ houding, fase: i * (stap || 1) }));
+  // Cycli (B1, 19 december): 16 beelden per cyclus, elk beeld heet naar zijn fase (lopen:0, lopen:0.5, ... lopen:7.5), zodat de
+  // oude namen lopen:0..7 blijven werken. Wordt het blad te groot (GRENS), dan 8 beelden (alleen de hele fasen).
+  const cyclus = (houding) => ({ houding, cyclus: true, b: reeks(houding, 16, 0.5) });
   const BASIS = {
     staan: { kant: 'voor', b: [{ houding: null }], cel: STAAND },
-    lopen: { kant: 'zij', b: reeks('lopen', 8), cel: STAAND },
-    rennen: { kant: 'zij', b: reeks('rennen', 8), cel: STAAND },
-    sluipen: { kant: 'zij', b: reeks('sp-sluipen', 4, 2), cel: STAAND },
+    lopen: Object.assign(cyclus('lopen'), { kant: 'zij', cel: { w: 0.56, h: 1.06, ax: 0.5 } }),
+    rennen: Object.assign(cyclus('rennen'), { kant: 'zij', cel: { w: 0.7, h: 1.08, ax: 0.5 } }),
+    sluipen: Object.assign(cyclus('sp-sluipen'), { kant: 'zij', cel: { w: 0.6, h: 1.0, ax: 0.5 } }),
     bukken: { kant: 'zij', b: [{ houding: 'sp-bukken', fase: 0, kop: -18 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
     grijpen: { kant: 'zij', b: [{ houding: 'sp-grijpen', fase: 0, kop: -6 }, { houding: 'sp-grijpen', fase: 1, kop: -4 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
     springen: { kant: 'zij', b: [{ houding: 'sp-springen', fase: 0, kop: -6 }, { houding: 'sp-springen', fase: 1, kop: 4 }], cel: { w: 0.72, h: 1.4, ax: 0.5 } },
@@ -72,18 +75,23 @@
       { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 82, kop: 6 }], cel: { w: 1.6, h: 1.12, ax: 0.22 } },
     juichen: { kant: 'voor', b: [{ houding: 'sp-juichen' }, { houding: 'sp-juichen2', op: 16 }], cel: { w: 0.8, h: 1.42, ax: 0.5 } },
     balen: { kant: 'voor', b: [{ houding: 'sp-balen' }, { houding: 'sp-balen2' }], cel: STAAND },
+    // stilstaan dat leeft: rust, ingeademd, knipper, gewicht op links (Persoon.levenOp mengt ze op tijd)
+    leven: { kant: 'voor', b: [0, 2, 5, 6].map((f) => ({ houding: 'staan', fase: f })), cel: { w: 0.56, h: 1.04, ax: 0.5 } },
   };
+  const GRENS = 6 * 1024 * 1024;           // pixels (bytes) van één blad: één speler, alle bewegingen van één spel
   const ALIAS = { zij: 'staan-zij', achter: 'staan-achter' };
   const STEMMINGEN = P.STEMMINGEN || ['rustig', 'blij', 'boos', 'gespannen', 'bang', 'pijn'];
   // naam → {basis, kant, b, cel, borst}
   function rijDef(naam) {
     if (naam === 'borst') return { naam, borst: true, kant: 'voor', b: STEMMINGEN.map((s) => ({ stemming: s })), cel: { w: 1, h: 1, ax: 0.5 } };
     const echt = ALIAS[naam] || naam;
-    const m = /^([a-z]+)(?:-(voor|zij|achter))?$/.exec(echt);
+    const m = /^([a-z][a-z0-9]*(?:-(?!voor$|zij$|achter$)[a-z0-9]+)*)(?:-(voor|zij|achter))?$/.exec(echt);
     if (!m || !BASIS[m[1]]) return null;
     const B = BASIS[m[1]];
-    return { naam, basis: m[1], kant: m[2] || B.kant, b: B.b, cel: B.cel };
+    return { naam, basis: m[1], kant: m[2] || B.kant, b: B.b, cel: B.cel, cyclus: !!B.cyclus, houding: B.houding };
   }
+  // de naam van een beeld: een cyclus naar zijn fase (lopen:3.5), de rest naar zijn nummer (grijpen:1)
+  const faseNaam = (f) => String(Math.round(f * 1000) / 1000);
   // lijst van alle bekende rijnamen (voor tests en het overzicht)
   const RIJNAMEN = ['staan', 'zij', 'achter', 'borst'].concat(...Object.keys(BASIS).map((b) => [b, b + '-voor', b + '-zij', b + '-achter']))
     .filter((n, i, a) => a.indexOf(n) === i);
@@ -154,16 +162,23 @@
     if (!M || !M.teken) throw new Error('persoon-sprites: OW.Man ontbreekt (bundel persoon)');
     const sch = H * MAN_H / 750;                 // pixels per eenheid van de man
     const ms = P.manSpec(spec, { aan });
-    const cellen = [];
-    for (const r of rijen) {
-      const d = rijDef(r);
-      d.b.forEach((b, i) => cellen.push({ naam: r + ':' + i, d, b, w: Math.ceil(d.cel.w * H), h: Math.ceil(d.cel.h * H) }));
-    }
-    let x = 0, y = 0, plank = 0, breed = 0;
-    for (const c of cellen) {
-      if (x + c.w > 2048 && x > 0) { x = 0; y += plank; plank = 0; }
-      c.x = x; c.y = y; x += c.w; plank = Math.max(plank, c.h); breed = Math.max(breed, x);
-    }
+    // indeling; past het blad niet binnen GRENS, dan de cycli met 8 in plaats van 16 beelden
+    let cellen, x, y, plank, breed, dun = false;
+    const indelen = () => {
+      cellen = [];
+      for (const r of rijen) {
+        const d = rijDef(r);
+        const lijst = d.cyclus && dun ? d.b.filter((b) => Number.isInteger(b.fase)) : d.b;
+        lijst.forEach((b, i) => cellen.push({ naam: r + ':' + (d.cyclus ? faseNaam(b.fase) : i), d, b, w: Math.ceil(d.cel.w * H), h: Math.ceil(d.cel.h * H) }));
+      }
+      x = 0; y = 0; plank = 0; breed = 0;
+      for (const c of cellen) {
+        if (x + c.w > 2048 && x > 0) { x = 0; y += plank; plank = 0; }
+        c.x = x; c.y = y; x += c.w; plank = Math.max(plank, c.h); breed = Math.max(breed, x);
+      }
+    };
+    indelen();
+    if (breed * (y + plank) * 4 > GRENS) { dun = true; indelen(); }
     const doek = maakDoek(Math.max(1, breed), Math.max(1, y + plank)), g = doek.getContext('2d', { willReadFrequently: true });
     const beelden = {};
     const schaduwen = [];
@@ -197,7 +212,8 @@
     }
     dekkend(g, 0, 0, doek.width, doek.height);
     for (const [c, X, Y, b] of schaduwen) grondschaduw(g, c, X, Y, sch, b);
-    return { doek, beelden, sleutel: spec.sleutel + '|H' + H + '|' + rijen.join(','), H, ms: nu() - t0 };
+    // de oude namen van een cyclus met 16 beelden zijn de hele fasen (lopen:0..7), die bestaan al
+    return { doek, beelden, sleutel: spec.sleutel + '|H' + H + '|' + rijen.join(','), H, ms: nu() - t0, dun, trap: M.leeftijdVan(ms), bytes: doek.width * doek.height * 4 };
   }
   // punten in het beeld (pixels in de cel): hoofd, nek en handen, voor raakzones en wat de hand vasthoudt
   function punten(M, ms, kant, houding, fase, ax, ay, sch, b) {
@@ -257,14 +273,14 @@
   // een eigen kopie voor de aanvrager: die mag hem sluiten zonder dat de opslag hem kwijt is
   function kopie(b) {
     stats.kopie++;
-    const uit = (bm) => ({ bitmap: bm, beelden: b.beelden, sleutel: b.sleutel, H: b.H, ms: b.ms, bron: b.bron });
+    const uit = (bm) => ({ bitmap: bm, beelden: b.beelden, sleutel: b.sleutel, H: b.H, ms: b.ms, bron: b.bron, trap: b.trap, bytes: b.bytes });
     if (typeof createImageBitmap !== 'function' || !(b.bitmap && b.bitmap.close)) return Promise.resolve(uit(b.bitmap));
     return createImageBitmap(b.bitmap).then(uit);
   }
   // een af gebouwd blad in de opslag (bitmap), daarna in rustige tijd als PNG naar de schijf
   function opslaan(v, r, bron) {
     return naarBitmap(r.doek).then((bm) => {
-      const item = { bitmap: bm, beelden: r.beelden, H: r.H, rijen: v.rijen.slice(), sleutel: r.sleutel, ms: r.ms, bron,
+      const item = { bitmap: bm, beelden: r.beelden, H: r.H, rijen: v.rijen.slice(), sleutel: r.sleutel, ms: r.ms, bron, trap: r.trap, dun: r.dun,
         bytes: r.doek.width * r.doek.height * 4 };
       bewaar(v.sleutel, item);
       if (bm !== r.doek) {
@@ -401,6 +417,84 @@
     }, { capture: true, passive: true });
   }
 
+  /* ================================================================ beweging (B1) ==== */
+  // Een beweging uit sleutelstanden: de houding (OW.Man.beweging) en de rij met n beelden. Zie overleg personage, "B1".
+  function beweging(naam, def) {
+    if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(naam || '') || /-(voor|zij|achter)$/.test(naam)) throw new Error('Persoon.beweging: naam in kleine letters, zonder -voor/-zij/-achter aan het eind');
+    const M = Man();
+    const B = M.beweging(naam, def);
+    BASIS[naam] = { kant: def.kant || 'zij', b: reeks(naam, B.n), cel: def.cel || { w: 0.8, h: 1.1, ax: 0.5 }, beweging: true };
+    for (const n of [naam, naam + '-voor', naam + '-zij', naam + '-achter']) {
+      if (!RIJNAMEN.includes(n)) RIJNAMEN.push(n);
+      const d = rijDef(n); SPRITE_RIJEN[n] = { houding: naam, kant: d.kant, n: B.n };
+    }
+    return B;
+  }
+  // Een nette overgang tussen twee houdingen (bijvoorbeeld van staan naar lopen, of van rennen naar bukken) als beweging:
+  // Persoon.overgang(van, naar, {n, duur, in, kant}) → de rijnaam ('over-staan-lopen0'). van en naar: naam of [naam, fase].
+  // Standaard 4 beelden in 200 ms, aanUit; naar stilstand ('staan', 'recht') met een veer, zodat hij uitloopt.
+  function overgang(van, naar, o) {
+    o = o || {};
+    const kort = (x) => (Array.isArray(x) ? x[0].replace(/^sp-/, '') + String(x[1] || 0).replace('.', 'p') : String(x).replace(/^sp-/, ''));
+    const naam = ('over-' + kort(van) + '-' + kort(naar)).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    if (BASIS[naam]) return naam;
+    const stil = /^(staan|recht|rust)$/.test(Array.isArray(naar) ? naar[0] : naar);
+    beweging(naam, { kant: o.kant || 'zij', n: o.n || 4, duur: o.duur || 200, cel: o.cel,
+      sleutels: [{ t: 0, h: van }, { t: 1, h: naar, in: o.in || (stil ? (t) => Man().tijd.veer(t, 6, 1.6) : 'aanUit') }] });
+    return naam;
+  }
+  const trapVan = (p) => {
+    if (!p) return 1;
+    if (p.trap != null) return p.trap;
+    const s = p.spec || p;
+    const t = s.leeftijd != null ? s.leeftijd : s.man && s.man.leeftijd != null ? s.man.leeftijd : 1;
+    return Math.max(0, Math.min(4, t | 0));
+  };
+  const heeftBeeld = (p, naam) => {
+    const b = p && p.beelden;
+    if (!b) return true;
+    return Array.isArray(b) ? b.includes(naam) : !!b[naam];
+  };
+  // {duur (ms), pas (cyclus: lengtes van de man per cyclus), beelden, lus}
+  function bewegingDuur(rij, persoon) {
+    const d = rijDef(rij); if (!d) return null;
+    const M = Man(), L = M.LEEFTIJD[trapVan(persoon)];
+    const naam = d.houding || (BASIS[d.basis].beweging ? d.basis : d.basis === 'leven' ? 'staan' : null);
+    const r = naam && M.houding.duur(naam, L);
+    if (!r) return { duur: d.b.length * 120, pas: 0, beelden: d.b.length, lus: false };
+    return Object.assign({}, r, { pas: r.pas / 750 });
+  }
+  // de beeldnaam van rij op tijd ms (vanaf het begin van de beweging). Een cyclus loopt rond, een beweging blijft op zijn laatste beeld.
+  function beeldOp(rij, ms, persoon) {
+    const d = rijDef(rij);
+    if (!d) return rij + ':0';
+    const D = bewegingDuur(rij, persoon), t = Math.max(0, ms || 0);
+    if (d.cyclus) {
+      const fijn = heeftBeeld(persoon, rij + ':0.5'), stap = fijn ? 0.5 : 1, n = 8 / stap;
+      const i = Math.floor(((t / D.duur) % 1) * n) % n;
+      return rij + ':' + faseNaam(i * stap);
+    }
+    if (d.basis === 'leven') { const l = levenOp(t); return l.t > 0.5 ? l.b : l.a; }
+    const n = d.b.length;
+    const p = D.lus ? ((t / D.duur) % 1) : Math.min(1, t / D.duur);
+    return rij + ':' + Math.min(n - 1, Math.floor(p * (D.lus ? n : n - 1 + 0.999)));
+  }
+  // Stilstaan dat leeft: welke twee beelden van `leven` (a eronder, b erover met dekking t). Een lus van 19,2 s: drie keer ademen
+  // (4,3 s), twee keer knipperen, en één keer het gewicht naar links en terug. Rij: leven:0 rust, :1 in, :2 knipper, :3 links.
+  const LEVEN_DUUR = 19200, ADEM_DUUR = 4267;
+  function levenOp(ms, rij) {
+    const R = (rij || 'leven') + ':';
+    const t = ((ms || 0) % LEVEN_DUUR + LEVEN_DUUR) % LEVEN_DUUR;
+    const zacht = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+    if ((t > 2900 && t < 3040) || (t > 9600 && t < 9740)) return { a: R + '2', b: R + '2', t: 0 };
+    if (t >= 12800 && t < 17600) {
+      const u = t < 13600 ? zacht((t - 12800) / 800) : t < 16800 ? 1 : 1 - zacht((t - 16800) / 800);
+      return { a: R + '0', b: R + '3', t: u };
+    }
+    const at = t < 12800 ? t : t - 17600;
+    return { a: R + '0', b: R + '1', t: (1 - Math.cos(2 * Math.PI * at / ADEM_DUUR)) / 2 };
+  }
+
   const spriteOpslag = {
     MAX_BYTES, SPRITE_VERSIE,
     stats: () => Object.assign({ bladen: bladen.size, bytes, bezig: bezig.size }, stats),
@@ -409,5 +503,6 @@
   };
 
   Object.assign(P, { sprites, spritesNu, spriteMaat, vooraf, spriteOpslag, SPRITE_RIJEN, SPRITE_RIJNAMEN: RIJNAMEN, spriteRij: rijDef,
+    beweging, overgang, beeldOp, bewegingDuur, levenOp, SPRITE_GRENS: GRENS,
     _sprites: { registreerHoudingen, SP_CYCLI, SP_HOUDINGEN, geschatteH, planVan } });
 }(typeof globalThis !== 'undefined' ? globalThis : this));

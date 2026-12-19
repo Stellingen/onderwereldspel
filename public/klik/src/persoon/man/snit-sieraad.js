@@ -368,7 +368,8 @@
     if (m.kant !== 'zij' || s < 0) return;
     const a = m.a, R = a.romp;
     ctx.save();
-    if (R) { ctx.translate(0, R.dy || 0); if (R.hoek) { ctx.translate(R.om[0], R.om[1]); ctx.rotate(R.hoek); ctx.translate(-R.om[0], -R.om[1]); } }
+    if (R && R.m) ctx.transform(R.m[0], R.m[1], R.m[2], R.m[3], R.m[4], R.m[5]);   // (B1) de hele romp-matrix: ook ademen
+    else if (R) { ctx.translate(0, R.dy || 0); if (R.hoek) { ctx.translate(R.om[0], R.om[1]); ctx.rotate(R.hoek); ctx.translate(-R.om[0], -R.om[1]); } }
     const was = m.a; if (a.rust) m.a = a.rust;
     try { kettingZij(ctx, m, stuk, def); } finally { m.a = was; ctx.restore(); }
   }
