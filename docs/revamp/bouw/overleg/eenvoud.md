@@ -281,3 +281,26 @@ Vaste getallen of oud gedrag in tekstbestanden van anderen (niet aangeraakt):
 - Tests: pagina-geld.test.js (nieuw: eerste scherm, 3 tikken, de telling), pagina-geld-afwerk.test.js en
   pagina-geld-bezit.test.js aangepast; alle drie groen. Ter info: in afwerk keek de test naar het startgeld van € 100 (E2
   maakte het € 250) en naar #meldingen voor de verkoop van onderpand (nu ook het postvak, één melding tegelijk van E3).
+
+## E9 aansluiten (beheert nu de bestanden van E1, E3, E4 en E5)
+- Kluskaart (E5): `.kk__uitslag` heeft `feest feest--<vorm>` (perfect als hij schoon gespeeld is), eigen kleuren en animaties
+  van de banner zijn uit straat.css; munt `geld-erbij` met `{bedrag, gewoon}` (eerste klus `{groot: true}`);
+  `OW.uitslagLos` na de vlucht en na elke klus (verschijnt alleen als de kaart niet op de pagina staat). `groep: 'klus'` stond er al.
+- Teksten klussen: alles over "weggestuurd" weg; `G.BEGIN_KANS_TOT` → `G.BEGIN_ZACHT_TOT`; de regel na klus 5 zegt nu dat je
+  vanaf dan gepakt kunt worden. Site 03-klussen: geen "weggestuurd of boete" meer.
+- Schil: `promotie()` roept alleen `OW.rangOp(naar, van)` (wacht zelf op het einde van een spel); `OW.moment` wordt niet meer
+  gebruikt. Jij heeft geen sublijst meer in de zijbalk (het raster is het overzicht). Mo's strook wijkt ook op Start (daar staat
+  hij in Klaar voor je of als Klus nu). HUD-voorleestekst zonder "stap x van 5".
+- Start: geen regel Pixelstad meer (tegel in Jij). "Dan krijg je ... tot € X" rekent nu hetzelfde getal als de kaart en het
+  rangmoment (goed gespeeld, eerste stap). De kaart blijft 6 s staan na een klus (E4 deed dat al).
+- Jij (E6): een tik op een dichte tegel zegt "Casino opent vanaf Loopjongen. Nog 3 XP." (niet in het postvak).
+- Misdaden op de computer: kop van de kaart houdt plek voor twee regels, getallen en knoppen van buurkaarten op één lijn;
+  breekpunten 640 en 1440 (css-regels).
+- Budget: 02-tokens.css met fonts 8.036 bytes (dode tokens `--gezond`, `--sirene`, `--deel-straat`, dubbele `--op-messing` in Dag;
+  scripts/kleur-check.js leest nu `deel-misdaden`); klik.css 19,7 KB brotli (oud blok doelen op Start en de wijzer naar de
+  doelstrook weg).
+- Bewaker: `evPerfect` neemt het buitbereik met het klusnummer (`K.buitBereik`); kaartjes en de test geven `klusNr` mee.
+- Casinolobby: speelsaldo uit `OW.geld.telling` (betaal + contant), zelfde telling als HUD, Start en Bank.
+- Open: op de computer staat Mo's opdracht op Start zowel in de HUD als in Klaar voor je. Tests die op getallen van E2 wachten:
+  tests/server/beheer.test.js regel 224 (startgeld € 100), opdracht-doelwit "wraak" (energie), eerste-uur "geen cel in de
+  eerste 10 klussen" (nu 5).

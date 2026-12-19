@@ -306,7 +306,7 @@
         const [id, vanaf] = String(arg).split('|'), r = R().RANGEN[+vanaf], t = TX().hub;
         if (!r) return;
         const nog = Math.max(0, r.xp - (+tegoed().xp || 0));
-        OW.meld({ soort: 'info', titel: t.dichtUitleg(t.namen[id] || id, r.naam, nog.toLocaleString('nl-NL')), postvak: false });
+        OW.meld({ soort: 'info', titel: t.dichtUitleg(t.namen[id] || id, r.naam, nog), postvak: false });
       });
       p.actie('jij-q', (arg, el) => { p.ui.q = String((el && el.value) || '').slice(0, 40); });
       p.actie('jij-q-toets', (arg, el, e) => {

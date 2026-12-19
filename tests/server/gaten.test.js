@@ -412,7 +412,7 @@ test('8. de tijdelijke pagina jij is weg; Jij › trainen blijft bereikbaar', ()
   assert.deepEqual(ids.jij, [{ f: 'jij.js', pad: '/game/jij' }], "alleen paginas/jij.js meldt de pagina 'jij'");
   assert.deepEqual(ids['jij-trainen'], [{ f: 'jij-trainen.js', pad: '/game/jij/trainen' }]);
   const jij = fs.readFileSync(path.join(map, 'jij.js'), 'utf8');
-  assert.match(jij, /\['trainen', 'Trainen en bijkomen', '\/game\/jij\/trainen'/, 'Jij linkt naar trainen');
+  assert.match(jij, /\['trainen', '\/game\/jij\/trainen'/, 'Jij linkt naar trainen (tegel in het raster, eenvoudronde E6)');
   const tr = fs.readFileSync(path.join(map, 'jij-trainen.js'), 'utf8');
   assert.ok(!/jijRijen|OW\.pagina\('jij',/.test(tr));
   assert.match(tr, /OW\.ga\('\/game\/jij\/trainen'\)/, 'het energieblad gaat nog naar trainen');

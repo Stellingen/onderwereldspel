@@ -43,7 +43,7 @@
       nietsTekst: 'Zoek op een deel van een woord, zoals bank of familie.',
       vanaf: naam => `vanaf ${naam}`,
       vanafLang: naam => `Dit kan vanaf ${naam}.`,
-      dichtUitleg: (wat, rang, xp) => `${wat} opent vanaf ${rang}. Nog ${xp} XP.`,
+      dichtUitleg: (wat, rang, xp) => `${wat} opent vanaf ${rang}. Nog ${punten(xp)} XP.`,
       straks: 'Straks open',
       // de groepen van het raster, elk in een eigen kleur (zoals Meer in het oude spel)
       // tekst-check: uitzondering woord Misdaden is de naam van de tab (titel)
