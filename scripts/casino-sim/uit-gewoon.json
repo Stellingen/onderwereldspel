@@ -1,6 +1,6 @@
 {
  "modus": "gewoon",
- "duurSec": 66.969,
+ "duurSec": 31.171,
  "rijen": [
   {
    "spel": "Suikerbaron",
@@ -549,14 +549,14 @@
     },
     "fout": []
    },
-   "sec": 66.883
+   "sec": 31.142
   },
   "tafels": {
    "blackjack": {
     "rtp": 0.9948655,
     "se": 0.0011332596290831816,
     "n": 1000000,
-    "sec": 21.897
+    "sec": 10.679
    },
    "bijzetten": {
     "perfectPairs": 0.9710610932475884,
@@ -613,7 +613,7 @@
    "videopoker": {
     "rtp": 0.9954390436926556,
     "delingen": 2598960,
-    "sec": 10.365,
+    "sec": 5.345,
     "houdt": [
      0.032459137501154305,
      0.15543448148490166,
@@ -637,7 +637,7 @@
     36,
     4
    ],
-   "handenSec": 0.379,
+   "handenSec": 0.203,
    "holdem": {
     "altijdMeespelen": {
      "handen": 1000000,
@@ -663,9 +663,9 @@
      "huisvoordeel": 0.03332,
      "se": 0.007856761277778523
     },
-    "sec": 4.968
+    "sec": 2.973
    },
-   "sec": 47.819
+   "sec": 23.948
   },
   "snel": {
    "mijnenveld": {
@@ -892,7 +892,7 @@
      "se": 0.0022251588125773956
     }
    },
-   "sec": 11.156
+   "sec": 4.259
   },
   "perUur": {
    "suikerbaron": {

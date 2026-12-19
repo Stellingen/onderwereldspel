@@ -151,10 +151,11 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
   .geld-raster{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:var(--s-5)}
   .geld-raster>.kolom{display:flex;flex-direction:column;gap:var(--s-5);min-inline-size:0}
   .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vitrines{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (width >= 1440px){
   .zaken{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* twee vitrines naast elkaar pas als de kolom breed genoeg is; op 1024 werden ze smalle stroken met een woord per regel */
+  .vitrines{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 }
 /* ---------- personage, inklapbare blokken, woningrijen (ronde 2) ---------- */

@@ -675,8 +675,9 @@
     const t = TX().uitslag;
     const toon = !(pagina.root && pagina.root.isConnected) ? undefined : false;
     if (u.opgepakt) OW.meld({ soort: 'verlies', titel: t.meldGepakt, tekst: t.meldTekst(k.naam, u.xp), ico: 'boeien', toon, groep: 'klus' });
-    else if (u.gelukt) OW.meld({ soort: 'winst', titel: t.meldGelukt(geld(u.buit)), tekst: t.meldTekst(k.naam, u.xp), ico: 'zak', toon, groep: 'klus' });
-    else OW.meld({ soort: 'verlies', titel: t.meldMislukt, tekst: t.meldTekst(k.naam, u.xp), toon, groep: 'klus' });
+    // een gewone klus (gelukt of mislukt) komt niet in de bel: de uitslag stond al groot in beeld. Gepakt wel, dat telt.
+    else if (u.gelukt) OW.meld({ soort: 'winst', titel: t.meldGelukt(geld(u.buit)), tekst: t.meldTekst(k.naam, u.xp), ico: 'zak', toon, groep: 'klus', postvak: false });
+    else OW.meld({ soort: 'verlies', titel: t.meldMislukt, tekst: t.meldTekst(k.naam, u.xp), toon, groep: 'klus', postvak: false });
     geluid(u.opgepakt ? 'fout' : u.gelukt ? 'geld-erbij' : 'klus.mislukt', u.gelukt ? { groot: u.buit >= 5 * k.gem || u.klusNr === 1 } : undefined);
   }
   function geluid(naam, o) { try { if (OW.geluid && OW.geluid.speel) OW.geluid.speel(naam, o); } catch (e) { /* geen geluid is geen fout */ } }

@@ -91,12 +91,35 @@ test('slag: perfect wint, verversen en niets verliezen, overslaan verliest; duel
     // 5. duel om de Baas, perfect
     await page.waitForSelector('[data-actie="fam-duel"]');
     await page.click('[data-actie="fam-duel"]');
-    await S.speel(page, 'slag', 'mens');
-    await page.waitForSelector('.fam-uitslag');
-    assert.match(await tekst(page, '.fam-uitslag'), /De stoel van de Baas is van jou/);
+    const zinDuel = await S.speel(page, 'slag', 'mens');
+    assert.match(zinDuel, /De stoel van de Baas is van jou/, zinDuel);
+    // de uitslag van de vorige slag kan nog even staan: wacht op die van het duel
+    await page.waitForFunction(() => /De stoel van de Baas is van jou/.test((document.querySelector('.fam-uitslag') || {}).textContent || ''));
     const baas = await o.db.q("SELECT account_id FROM fam_stoel WHERE familie_id = 'garde' AND stoel = 'baas'");
     assert.equal(Number(baas[0].account_id), sp.id);
     assert.equal(await page.evaluate(() => !!document.querySelector('.mg-overlay')), false);
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
+test('hertest punt 6: duel met een automatische tik (steeds even snel): het eindscherm zegt dat het niet telde en waarom', async () => {
+  const sp = await S.speler(o, { voor: 'Auto', xp: RANG.RANGEN[15].xp });
+  await o.db.q('UPDATE accounts SET gemaakt_op = DATE_SUB(gemaakt_op, INTERVAL 10 DAY) WHERE id = ?', [sp.id]);
+  await o.db.q("UPDATE fam_stoel SET beschermd_tot = NULL WHERE familie_id = 'garde'");
+  const { context, page, fouten } = await S.open(o, sp.staat, '/game/jij/familie');
+  try {
+    await klokMee(page);
+    await page.waitForSelector('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.click('[data-actie="fam-kies"][data-arg="garde"]');
+    await page.click('dialog [data-actie="fam-kies-ja"]');
+    await page.waitForSelector('[data-actie="fam-duel"]:not([aria-disabled])');
+    await page.click('[data-actie="fam-duel"]');
+    const zin = await S.speel(page, 'slag', 'gelijk');
+    assert.match(zin, /Telt niet/);
+    assert.match(zin, /Dit telde niet\. Je reageerde elke keer precies even snel, en zo speelt geen mens\./);
+    assert.doesNotMatch(zin, /100/);
+    await page.waitForSelector('.fam-uitslag');
+    assert.match(await tekst(page, '.fam-uitslag'), /zo speelt geen mens/);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

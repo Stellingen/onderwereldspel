@@ -149,6 +149,7 @@
       depKnop: function (b) { return 'Zet ' + b + ' vast'; },
       depUit: function (rente, klok) { return 'Je krijgt ' + rente + ' rente, op je bank ' + klok + '.'; },
       depMin: function (b) { return 'Een deposito is minimaal ' + b + '.'; },
+      depKiesEerst: 'Kies eerst hoe lang je geld vaststaat.',
       kluisInTitel: 'Geld in je kluis',
       kluisInUitleg: 'Van je contante geld naar je kluis thuis.',
       kluisInKnop: function (b) { return 'Leg ' + b + ' weg'; },

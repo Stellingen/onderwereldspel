@@ -378,7 +378,9 @@
   .rl-rij__chips{display:none}
   .rl-rij.is-jij .rl-rij__chips{display:none}
   .rl-plak__waarde{display:none}
-  .rl-tab{font-size:var(--t-xs);padding:0 2px}
+  /* zes tabs passen niet op één regel zonder "Vermo…" (hertest punt 7): twee rijen van drie, elk woord heel */
+  .rl-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rl-tab{padding:0 4px}
 }
 @media (width >= 1024px){
   .rl{gap:var(--s-5)}

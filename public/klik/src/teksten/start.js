@@ -83,7 +83,8 @@
       totaal: 'Alles bij elkaar',
       contant: 'Contant, zwart',
       kluis: 'In je kluis',
-      bank: 'Op de bank'
+      bank: 'Op de bank',
+      gespaard: 'Gespaard en belegd'
     },
 
     rang: {

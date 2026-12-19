@@ -594,7 +594,7 @@
   function belastingHtml(t, d) {
     const b = d.belasting;
     return h`<div class="kaart__kop"><span class="rij__icoon">${ico('bank')}</span>
-        <div class="krimp"><h2 class="kaart__titel" id="bz-bel-t">${t.belasting}</h2>
+        <div class="krimp"><h2 class="kaart__titel" id="bz-bel-t">${t.belasting.replace('Vermogens', 'Vermogens\u00AD')}</h2>
         <p class="kaart__sub">${b.morgen > 0 ? t.belastingMorgen(euro(b.morgen, 'kosten')) : t.belastingGeen(euro(b.vrijstelling, 'bezit'))}</p></div></div>
       <div class="bz-twee">
         <div class="stat"><span class="stat__label">${t.vermogen}</span><span class="stat__getal getal">${OW.geld.tekst(b.vermogen, { soort: 'bezit', ruimte: 'krap' })}</span></div>

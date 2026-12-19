@@ -130,6 +130,31 @@ test('keuzeblad met lang drukken, ongedaan, herhalen en de grens per draai', asy
   } finally { await context.close(); }
 });
 
+test('hertest punt 9: een tik vlak na de uitslag gaat nooit verloren; het grote wiel vangt geen tik voor de tafel', async () => {
+  const { staat } = await H.speler(browser, { rang: 3 });
+  const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/roulette' });
+  try {
+    await H.wachtSpel(page);
+    await page.tap('[data-zet="zwart"]');
+    await page.tap('[data-rl="draai"]');
+    await page.waitForTimeout(300);
+    await page.tap('[data-rl="draai"]');                      // het draaien overslaan
+    await wachtUitslag(page);
+    assert.equal(await page.evaluate(() => document.querySelector('.rl').classList.contains('is-wielgroot')), true, 'het grote wiel ligt over de tafel');
+    // wat de tester deed: Wissen, een ander fiche, een getal; met echte tikken op het scherm, waar het wiel nog ligt
+    const midden = async sel => { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    await page.touchscreen.tap(...(await midden('[data-rl="wis"]')));
+    const fiches = await page.$$eval('[data-fiche]', x => x.map(e => +e.getAttribute('data-fiche')));
+    const f = fiches[1] || fiches[0];
+    await page.touchscreen.tap(...(await midden(`[data-fiche="${f}"]`)));
+    await page.touchscreen.tap(...(await midden('[data-zet="nummer:17"]')));
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => document.querySelector('.rl').classList.contains('is-wielgroot')), false, 'het wiel ging weg');
+    assert.deepEqual(await inzetten(page), [['nummer:17', f]], 'het fiche en het getal telden');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
+});
+
 test('alles met het toetsenbord', async () => {
   const { id, staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 1440, pad: '/game/casino/roulette' });

@@ -99,7 +99,7 @@
     const sub = [r.rangNaam, r.familie].filter(Boolean).join(' · ');
     // VIP en High roller staan als label bij de naam, op elke breedte (de chips rechts vallen op de telefoon weg)
     const lidLabel = lid > 0 ? h`<span class="chip chip--klein ${LID_CHIP[lid]} rl-rij__lid">${TX().lidNamen[lid]}</span>` : '';
-    return h`<li class="rl-rij${r.jij ? ' is-jij' : ''}${r.podium ? ' rl-rij--p' + r.plek : ''}" data-k="${waar}${r.plek}"${r.jij ? h` id="rl-${waar}-mij"` : ''}${randAttr(r)}>
+    return h`<li class="rl-rij${r.jij ? ' is-jij' : ''}${r.plek <= 3 ? ' rl-rij--p' + r.plek : ''}" data-k="${waar}${r.plek}"${r.jij ? h` id="rl-${waar}-mij"` : ''}${randAttr(r)}>
       <span class="rl-rij__plek">${r.plek}</span>
       <canvas class="rl-rij__beeld" width="48" height="48" aria-hidden="true" data-eigen data-portret="${r.naam}" data-rang="${r.rang == null ? '' : String(r.rang)}"${r.jij ? OW.ruw(' data-jij') : ''}></canvas>
       <span class="rl-rij__wie"><span class="rl-rij__naamregel"><span class="rl-rij__naam">${r.naam}</span>${lidLabel}</span><span class="rl-rij__sub">${r.titel ? h`${OW.aanzien.chip(r, true)}${sub ? ' · ' : ''}` : ''}${sub}</span></span>
@@ -117,7 +117,9 @@
     '<circle cx="32" cy="24" r="11"/><path d="M10 64c0-14 9.8-23 22-23s22 9 22 23z"/></svg>');
   function podiumHtml() {
     const t = TX().rl, x = nu(), l = st.lijst;
-    const top = x && x.rijen ? x.rijen.filter(r => l === 'families' || (r.podium && (l !== 'aanzien' || +r.waarde > 0))).slice(0, 3) : null;
+    // het podium zijn de eerste drie van de lijst eronder, voor elke lijst (hertest punt 7, besluit 18 dec); eerder sloeg het
+    // nieuwe accounts en Aanzien van € 0 over, en dan stonden er boven en onder andere namen
+    const top = x && x.rijen ? x.rijen.slice(0, 3) : null;
     const vak = (r, i) => {
       if (!r) {
         return h`<li class="rl-podium__plek rl-podium__plek--${i + 1} is-leeg"><span class="rl-podium__beeld">${SILHOUET}</span>

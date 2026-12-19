@@ -28,6 +28,7 @@ const express = require('express');
 const Persoon = require('../../gedeeld/persoon/persoon');
 const SCHEMA = require('../../gedeeld/stand-schema');
 const A = require('../../gedeeld/data/achtergronden');
+const RANG = require('../../gedeeld/regels/rangen');
 const U = require('../../gedeeld/data/uiterlijk');
 const R = require('../../gedeeld/bronnen');
 const ED = require('../lib/eerste-dag');
@@ -132,6 +133,10 @@ async function kies(o, b) {
   const t = await tijden(o.c, o.accountId);
   const klussen = await klussenAf(o.c, o.accountId);
   const rang = Number(o.tegoed.rang) || 0;
+  // een speelstijl die nog dicht is, kies je niet (hertest punt 16: Markthandelaar als Groentje lukte, de kaart zei "vanaf Loopjongen")
+  if (rang < (a.open || 0)) {
+    throw new SpelFout(403, 'rang_te_laag', `Deze speelstijl gaat open vanaf ${RANG.RANGEN[a.open].naam}.`, { rang: a.open });
+  }
   const w = A.wissel({ huidig, klussen, gratisTot: t.gratis, wisselVanaf: t.wissel, rang, nu: o.nu });
   if (!w.mag && w.reden === 'eerst_klus') throw new SpelFout(403, 'eerst_klus', 'Doe eerst je eerste klus. Daarna vraagt Mo waar je vandaan komt.');
   if (!w.mag) throw new SpelFout(429, 'wacht', 'Je wisselde onlangs al. Wisselen kan eens per 30 dagen.', { vanaf: w.vanaf });

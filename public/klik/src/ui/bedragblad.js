@@ -78,13 +78,9 @@
 
   // Het blad gaat dicht op de eerste tik van een dubbeltik; de tweede tik zou dan landen op wat eronder ligt (de tabbalk,
   // een knop van de pagina). Een onzichtbaar schild vangt tikken een korte tijd op. Ook voor andere geldvensters.
-  function schild(ms) {
-    const el = document.createElement('div');
-    el.className = 'tik-schild';
-    el.setAttribute('aria-hidden', 'true');
-    document.body.append(el);
-    setTimeout(() => el.remove(), ms || 450);
-  }
+  // dezelfde laag als na een knop van een gewoon venster (ui/venster.js, 650 ms; eerst 450 ms, dat was voor een dubbele tik
+  // op een telefoon te kort: hertest punt 11)
+  function schild(ms) { OW.venster.tikSchild(ms); }
 
   function bedragblad(o) {
     o = o || {};

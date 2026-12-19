@@ -308,15 +308,17 @@
     const t = TX().fam;
     if (!a || a.fout) return { tekst: (a && a.fout) || t.geenSpel, goed: false };
     let z;
+    // de server telde de rondes niet (te gelijk of te snel): eerst dat, in gewone woorden (hertest punt 6)
+    const waarom = x => (x && x.geenMens ? t.geenMens + ' ' : x && x.teSnel ? t.teSnel + ' ' : '');
     if (soort === 'slag') {
       const x = a.uitslag;
       z = x.telt === false ? t.slagUit.telt : t.slagUit[x.uitslag](x.gewonnen, x.eer);
-      return { tekst: (extra ? extra + ' ' : '') + z, goed: x.uitslag !== 'verlies', kort: x.telt === false ? t.slagUit.telt : t.slagKort[x.uitslag] };
+      return { tekst: (extra ? extra + ' ' : '') + waarom(x) + z, goed: x.uitslag !== 'verlies', kort: x.telt === false ? t.slagUit.telt : waarom(x) + t.slagKort[x.uitslag] };
     }
     const x = a.duel;
     z = x.uitslag === 'gewonnen' ? t.duelUit.gewonnen(x.gewonnen) : x.uitslag === 'verloren' ? t.duelUit.verloren(x.gewonnen, x.teVerslaan)
       : x.uitslag === 'te_laat' ? t.duelUit.te_laat(x.gewonnen) : t.duelUit.verlopen;
-    return { tekst: (extra ? extra + ' ' : '') + z, goed: x.uitslag === 'gewonnen', kort: z };
+    return { tekst: (extra ? extra + ' ' : '') + waarom(x) + z, goed: x.uitslag === 'gewonnen', kort: waarom(x) + z };
   }
   function toonSlag(soort, a, extra) {
     const r = slagTekst(soort, a, extra);
@@ -358,7 +360,8 @@
             const tikken = (w.MG.huidig && w.MG.huidig.staat().tikken) || [];
             antwoord = await eind(Array.from({ length: Math.min(6, tikken.length) }, (v, i) => (typeof tikken[i] === 'number' ? tikken[i] : null)), uit);
             const r = slagTekst(soort, antwoord);
-            return { tekst: r.kort || r.tekst, gelukt: r.goed };
+            const x = antwoord && (antwoord.duel || antwoord.uitslag);
+            return { tekst: r.kort || r.tekst, gelukt: r.goed, nietGeteld: !!(x && (x.geenMens || x.teSnel)) };
           }
         });
       } catch (e) { if (OW.fout) OW.fout(e, 'spel slag'); }

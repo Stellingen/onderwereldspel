@@ -107,7 +107,7 @@ async function eind(page) {
 }
 // speelt als de bot `perfect` (elke ronde precies, met de toets), `mens` (zoals perfect, maar bij de slag en het duel elke ronde
 // een andere, snelle mensenreactie van 200 tot 290 ms: de server telt een vaste reactie als script, A2-9) of `niets`
-const MENS_REACTIE = [230, 260, 200, 290, 240, 270];
+const GELIJK_REACTIE = [195, 205, 193, 204, 196, 195];
 async function speel(page, id, bot) {
   await begin(page);
   if (bot === 'niets') {
@@ -126,7 +126,9 @@ async function speel(page, id, bot) {
       const sl = d ? (d.sleutel || `${st.ronde}|${d.actie}`) : null;
       if (!d || gedaan.has(sl)) { await page.clock.runFor(40); await slaap(5); continue; }
       gedaan.add(sl);
-      if (bot === 'mens' && id === 'slag' && typeof st.signaal === 'number') d.t = st.signaal + MENS_REACTIE[(st.ronde || 0) % MENS_REACTIE.length];
+      // mens: elke ronde een andere snelle reactie, 190 tot 290 ms (hertest punt 6); gelijk: steeds 193 tot 205 ms, zoals een automatische tik
+      if (bot === 'mens' && id === 'slag' && typeof st.signaal === 'number') d.t = st.signaal + 190 + Math.floor(Math.random() * 101);
+      if (bot === 'gelijk' && id === 'slag' && typeof st.signaal === 'number') d.t = st.signaal + GELIJK_REACTIE[(st.ronde || 0) % GELIJK_REACTIE.length];
       const ts = await page.evaluate(t => Math.round(MG.huidig.naarPerf(t) + MG.huidig.correctie('toets')), d.t);
       await H.druk(page, ts, { code: d.actie === 'kies' ? 'Digit' + (d.waarde + 1) : 'Space' });
     }

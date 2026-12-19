@@ -195,7 +195,17 @@ test('6. statusbezit: kopen met wit, idempotent, niet te verkopen, geen vermogen
   const a = await nieuw();
   await rang(a.id, 12);
   const boot = STATUS.ding('speedboot');
-  assert.equal(boot.prijs, E.centen(20 * E.I(12)));
+  // hertest punt 10: de prijs is 20 × I(12) afgerond op twee cijfers (eerder het ruwe getal, € 4.659.617); prijs en rand
+  // lopen samen op door de hele lijst
+  assert.equal(boot.prijs, 470000000);
+  assert.ok(Math.abs(boot.prijs - E.centen(20 * E.I(12))) / boot.prijs < 0.05);
+  const RANDEN = ['brons', 'zilver', 'goud', 'platina', 'diamant'];
+  STATUS.lijst().forEach((d, i, l) => {
+    if (i) assert.ok(d.prijs > l[i - 1].prijs, `${d.id} is duurder dan ${l[i - 1].id}`);
+    if (i) assert.ok(RANDEN.indexOf(d.rand) > RANDEN.indexOf(l[i - 1].rand), `${d.id} heeft een hogere rand`);
+    assert.equal(d.prijs % 100, 0);
+    assert.ok(/^\d{2}0*$/.test(String(d.prijs / 100)), `${d.id}: ${d.prijs / 100} is rond`);
+  });
   // te lage rang, onbekend, te weinig geld
   assert.equal((await a.post('/api/bezit/status/koop', { ding: 'jacht' })).json.code, 'rang_te_laag');
   assert.equal((await a.post('/api/bezit/status/koop', { ding: 'raket' })).status, 400);

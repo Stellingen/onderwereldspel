@@ -699,14 +699,17 @@
       const x = r.inzet > 0 ? r.uit / r.inzet : 0;
       const netto = r.uit - r.inzet;
       let kop, soort;
-      if (x > 1) { kop = `Je wint ${geld(r.uit)}`; soort = 'winst'; }
+      // de kop noemt wat je wint (netto), het bedrag dat terugkomt staat eronder: "Je wint € 100" bij € 70 inzet en "Netto deze
+      // sessie € 0" las als een fout (hertest; netto deze sessie liep wel goed, op het moment zelf)
+      let sub = '';
+      if (x > 1) { kop = `Je wint ${geld(netto)}`; sub = `${geld(r.uit)} terug`; soort = 'winst'; }
       else if (r.uit === r.inzet && r.uit > 0) { kop = 'Inzet terug'; soort = 'terug'; }
       else if (r.uit > 0) { kop = `${geld(r.uit)} terug`; soort = 'terug'; }
       else { kop = 'Niets terug'; soort = 'niets'; }
-      OW.morph(el.uit, h`<span class="rl__uitgetal rl__uitgetal--${kleur(n)}">${n}</span><span class="rl__uitkop">${kop}</span>`.html);
+      OW.morph(el.uit, h`<span class="rl__uitgetal rl__uitgetal--${kleur(n)}">${n}</span><span class="rl__uitkop">${kop}</span>${sub ? h`<span class="rl__uitsub">${sub}</span>` : ''}`.html);
       el.uit.className = 'rl__bal rl__bal--' + soort;
       el.uit.hidden = false;
-      el.zin.textContent = `${n} ${kleurWoord(n)} · ${kop}`;
+      el.zin.textContent = `${n} ${kleurWoord(n)} · ${kop}${sub ? ' · ' + sub : ''}`;
       el.zin.className = 'rl__zin rl__zin--' + soort;
       if (!hervat) schil.feest(r, balPlan && balPlan > w.performance.now() ? balPlan + 120 : null);
       const zin = `${n} ${kleurWoord(n)}. ` + (r.uit > 0 ? `Je krijgt ${geld(r.uit)} terug, netto ${netto >= 0 ? 'plus' : 'min'} ${geld(Math.abs(netto))}.` : `Je krijgt niets terug, netto min ${geld(r.inzet)}.`);
@@ -725,7 +728,20 @@
     let druk = null;            // {sleutel, n, t, x, y, timer, geplaatst, groot}
     function opDown(e) {
       if (e.button !== 0) return;
-      const t = e.target;
+      let t = e.target;
+      // na de uitslag ligt het grote wiel nog even over de tafel. Een tik gaat dan nooit verloren: het wiel gaat meteen weg en
+      // de tik telt voor wat eronder ligt (fiche, getal, knop) (hertest punt 9). Alleen een tik op het kleine wiel zelf doet niets.
+      // Ook terwijl het wiel nog krimpt (de overgang duurt even) ligt het over fiches en tafel: dan geldt hetzelfde.
+      if (fase !== 'draait' && (t.closest('[data-wiel]') || t.closest('[data-sluier]'))) {
+        sluitWiel();
+        // het wiel krimpt met een overgang en ligt op dit moment nog groot op zijn plek: kijk er even doorheen
+        const pe = el.wiel.style.pointerEvents;
+        el.wiel.style.pointerEvents = 'none';
+        const onder = document.elementFromPoint(e.clientX, e.clientY);
+        el.wiel.style.pointerEvents = pe;
+        if (!onder || onder.closest('[data-wiel]') || onder.closest('[data-sluier]') || onder.closest('[data-wielplek]')) return;
+        t = onder;
+      }
       const fk = t.closest('[data-fiche]');
       if (fk) { kiesFiche(+fk.getAttribute('data-fiche'), true); return; }
       const k = t.closest('[data-rl]');

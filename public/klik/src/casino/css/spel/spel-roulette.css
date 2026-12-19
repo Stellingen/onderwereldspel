@@ -29,6 +29,7 @@
 .rl__uitgetal--rood{background:#B3202C}.rl__uitgetal--zwart{background:#171B21}.rl__uitgetal--groen{background:#0F7A4A}
 .rl__uitkop{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);color:#F4EFE3;text-shadow:2px 2px 0 rgb(0 0 0 / .5)}
 .rl__bal--winst .rl__uitkop{color:#F6D27A}
+.rl__uitsub{font-size:var(--t-s);color:#C9C2B4}
 .rl__bal--winst .rl__uitgetal{animation:rl-tik var(--d-nadruk) var(--e-veer)}
 .rl__bal--niets .rl__uitkop,.rl__bal--terug .rl__uitkop{color:#C9C2B4}
 .rl:not(.is-wielgroot) .rl__bal{display:none}

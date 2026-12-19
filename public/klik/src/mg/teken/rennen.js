@@ -324,7 +324,7 @@
       icoon(g, k.soort, x + b / 2, y + 22, K.messingLicht || '#F6D27A');
       g.fillStyle = K.tekst || '#EDE6D8'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `700 16px ${K.fKop}`; g.fillText(k.tekst, x + b / 2, y + 48);
-      g.fillStyle = K.tekst2 || '#A9A294'; g.font = `500 10px ${K.fTekst}`; g.fillText(k.hint, x + b / 2, y + 64);
+      g.fillStyle = K.tekst2 || '#A9A294'; g.font = `500 10px ${K.fTekst}`; if (!MG.telefoon || !MG.telefoon()) g.fillText(k.hint, x + b / 2, y + 64);   // toetsen alleen met een toetsenbord (hertest punt 20)
     });
     // kop: donkere pil achter de pips
     g.fillStyle = 'rgba(6,10,14,0.72)'; pil(g, B / 2 - 92, 10, 184, 28, 14); g.fill();

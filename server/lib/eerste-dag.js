@@ -36,14 +36,18 @@ const E = require('../../gedeeld/regels/eenheden');
 const { rijen } = require('./boek');
 const { straatSleutel } = require('../routes/auth');
 
-const OPDRACHTEN = ['persoon', 'klus1', 'klus3', 'rang1', 'train1', 'kluis1', 'bank1', 'familie1', 'casino1', 'zaak1'];
+const OPDRACHTEN = ['persoon', 'klus1', 'klus3', 'rang1', 'train1', 'familie1', 'casino1', 'bank1', 'kluis1', 'zaak1'];
 // Mo gaat verder (besluit groepseigenaar 12 dec, A2-9): na de eerste training één opdracht per onderdeel dat opengaat, in de
 // volgorde waarin het vrijkomt, tot en met het eerste bezit. Elke opdracht vanaf kluis1 geeft één keer een kleine beloning in
 // XP (BELONING_X × X(r) op de rang van het moment; geen geld), geboekt door de server zodra hij klaar is. Het casino is alleen
 // voor 18+: wie jonger is, slaat die opdracht over (nvt).
 const BELOONDE = ['kluis1', 'bank1', 'familie1', 'casino1', 'zaak1'];
 const BELONING_X = 20;                         // 20 × X(r) XP: zoveel als 20 energie aan klussen; 5 samen ±100 tegen ±1.000 per dag
-const VANAF_RANG = { kluis1: 1, bank1: 2, familie1: 2, casino1: 0, zaak1: 2 };
+// Vanaf welke rang een opdracht echt kan (hertest punt 4, besluit groepseigenaar 18 dec: Mo vraagt alleen iets dat op jouw
+// rang al kan, in de volgorde waarin het opengaat). De kluis staat in de regels op Straatschoffie, maar hij kost € 2.000
+// van je bank en wit geld krijg je pas bij Ome Kees vanaf Loopjongen; casino, familie, sparen en zaken gaan ook daar open.
+// Binnen dezelfde rang: wat meteen kan eerst (familie, casino), dan wat wit geld vraagt (sparen, kluis), de zaak het laatst.
+const VANAF_RANG = { familie1: 2, casino1: 2, bank1: 2, kluis1: 2, zaak1: 2 };
 const KLUSSEN_VOOR = { klus1: 1, klus3: 3 };
 const GRATIS_MS = 24 * 60 * 60 * 1000;
 const NAAM_MS = 30 * 24 * 60 * 60 * 1000;     // straatnaam gratis eens per 30 dagen (FEITEN §4, 06 §5.5)
@@ -312,8 +316,19 @@ async function stand(q, accountId) {
   });
   let stap = 0;
   while (stap < opdrachten.length && opdrachten[stap].klaar) stap++;
+  // Mo vraagt alleen wat op jouw rang al kan: de eerste opdracht die nog niet klaar is én open is. Is er niets open (je rang
+  // is te laag voor wat nog komt), dan is de opdracht een rang: `wachtRang` (de rang waarop het volgende opengaat).
+  let nu_ = null, wachtRang = null;
+  for (let i = stap; i < opdrachten.length; i++) {
+    const o = opdrachten[i];
+    if (o.klaar) continue;
+    if ((VANAF_RANG[o.id] || 0) <= tellers.rang) { nu_ = i; break; }
+    if (wachtRang == null) wachtRang = VANAF_RANG[o.id];
+  }
+  if (nu_ != null) wachtRang = null;
+  const klaar = stap === OPDRACHTEN.length;
   return {
-    stap, klaar: stap === OPDRACHTEN.length, opdracht: stap < OPDRACHTEN.length ? OPDRACHTEN[stap] : null,
+    stap, klaar, opdracht: nu_ != null ? OPDRACHTEN[nu_] : null, opdrachtNr: nu_, wachtRang: klaar ? null : wachtRang,
     opdrachten, tellers, persoon, gratis_tot: ac[0] ? gratisTot(ac[0].gemaakt_op) : null, klussen_voor: KLUSSEN_VOOR
   };
 }
@@ -341,7 +356,7 @@ async function beloon(o) {
 }
 
 module.exports = {
-  BELOONDE, BELONING_X, beloon,
+  VANAF_RANG, BELOONDE, BELONING_X, beloon,
   OPDRACHTEN, KLUSSEN_VOOR, GRATIS_MS, NAAM_MS, NAAM_WACHT, EersteDagFout,
   straatnaamVorm, straatnaamOordeel, sleutel, kandidaten, voorstellen, bekijk,
   heeftPersoon, gratisTot, bewaarPersoon, stand

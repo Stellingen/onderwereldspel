@@ -69,6 +69,8 @@
       vandaag: function (al, max) { return 'Vandaag ' + al + ' van ' + max + ' uur gewerkt'; },
       plafondVol: 'Je hebt vandaag genoeg gewerkt. Om 5:00 begint een nieuwe dag, over',
       teVeelUren: function (over) { return 'Vandaag kun je nog ' + uur(over) + ' werken.'; },
+      // hertest punt 12: bij "Hoe lang" staat hoeveel uur er vandaag nog over is, zodat 8 uur niet stil 4 wordt
+      nogOver: function (over) { return '· nog ' + uur(over) + ' vandaag'; },
       plekken: function (bezet, max) { return bezet + ' van ' + max + (max === 1 ? ' plek' : ' plekken') + ' bezet'; },
       morgen: 'Morgen kun je weer werken',
       tweedePlek: 'Tweede plek vrij',

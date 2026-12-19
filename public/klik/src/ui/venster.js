@@ -96,7 +96,7 @@
       if (k && d.contains(k)) {
         const def = knoppen[+k.getAttribute('data-knop')];
         if (def && def.doe) { try { def.doe(api, k); } catch (f) { OW.fout(f, 'venster knop'); } }
-        if (def && !def.blijf) sluit();
+        if (def && !def.blijf) { sluit(); tikSchild(); }
         return;
       }
       // tik op de donkere achtergrond: de dialog zelf, buiten zijn kader
@@ -151,6 +151,17 @@
   Object.defineProperty(venster, 'open', { get: () => open[open.length - 1] || null });
   venster.sluitAlles = () => { for (const v of open.slice().reverse()) v.sluit(); };
   OW.venster = venster;
+  // Na een knop die het blad sluit: een korte doorzichtige laag over alles, zodat de tweede tik van een dubbele tik niet op
+  // wat eronder ligt valt (de tabbalk zit precies onder de knoppen van een blad; hertest punt 11)
+  const SCHILD_MS = 650;
+  function tikSchild(ms) {
+    const el = document.createElement('div');
+    el.className = 'tik-schild';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.append(el);
+    setTimeout(() => el.remove(), ms || SCHILD_MS);
+  }
+  venster.tikSchild = tikSchild;
 
   // ---------------------------------------------------------------- groot moment (trede 3: promotie, eerste keer VIP)
   OW.moment = function (m) {

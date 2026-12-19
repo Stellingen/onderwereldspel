@@ -131,6 +131,16 @@ test('achtergrond: pas na de eerste klus (Mo), eerste keuze gratis, 72 uur grati
   assert.equal(r.json.code, 'al');
 });
 
+test('hertest punt 16: een speelstijl die op jouw rang nog dicht is, kies je niet (Markthandelaar vanaf Loopjongen)', async () => {
+  const groen = await account({ rang: 0 });
+  const r = await post('/api/achtergrond/kies', groen, { achtergrond: 'markthandelaar' });
+  assert.deepEqual([r.status, r.json.code, r.json.rang], [403, 'rang_te_laag', 2]);
+  assert.match(r.json.fout, /vanaf Loopjongen/);
+  assert.equal((await persoonVan(groen)).achtergrond == null || (await persoonVan(groen)).achtergrond !== 'markthandelaar', true);
+  const lj = await account({ rang: 2 });
+  assert.equal((await post('/api/achtergrond/kies', lj, { achtergrond: 'markthandelaar' })).status, 200);
+});
+
 test('achtergrond: na 72 uur 1 × I(r) van de bank, idempotent, eens per 30 dagen, de nieuwe werkt na 24 uur', async () => {
   const rang = 4, prijs = Math.round(E.I(rang) / 100) * 100;
   const id = await account({ rang, bank: prijs * 3 });

@@ -215,13 +215,24 @@
       }
     }
     const lp = lopend();
-    const komend = st.data ? (st.data.periodes || []).filter(x => !x.loopt) : [];
+    let komend = st.data ? (st.data.periodes || []).filter(x => !x.loopt) : [];
+    // na een proefweek: welke lagere maat loopt er aansluitend door, en tot wanneer (alle periodes samen, ook de lopende)
+    let dan = null;
+    if (lp && lp.bron === 'proef' && s.tot && st.data) {
+      const lager = (st.data.periodes || []).filter(x => x.tier !== s.tier && x.tier !== 'gratis');
+      let tot = s.tot, tier = null;
+      for (let veranderd = true; veranderd;) {
+        veranderd = false;
+        for (const x of lager) if (x.van <= tot && x.tot > tot) { tot = x.tot; tier = x.tier; veranderd = true; }
+      }
+      if (tier) { dan = { tier, tot }; komend = komend.filter(x => !(x.tier === tier && x.van < tot)); }
+    }
     let hoofd, sub;
     if (s.tier === 'gratis') { hoofd = S.gratis; sub = h`<p class="kleur-2">${S.gratisSub}</p>`; }
     else {
       hoofd = S.lid(R.naam[s.tier]);
       const bron = lp && lp.bron;
-      sub = bron === 'proef' ? h`<p>${S.proef(datum(s.tot))}</p>`
+      sub = bron === 'proef' ? h`<p data-lid-na>${dan ? S.proefDan(datum(s.tot), R.naam[dan.tier], datum(dan.tot)) : S.proef(datum(s.tot))}</p>`
         : h`<p>${S.tot(datum(s.tot))}${bron && S.bron[bron] ? ' ' + S.bron[bron] : ''}</p>`;
     }
     return h`<div class="lid-stand__beeld">${beker(s.tier, 'st')}</div>

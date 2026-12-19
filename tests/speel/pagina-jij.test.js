@@ -251,27 +251,36 @@ test('Ranglijst: zes lijsten, eigen plek met buren, verder laden zonder versprin
   }
 });
 
-test('Ranglijst: een leeg podium toont drie silhouetten met "Nog vrij", geen kale treden', async () => {
+test('Ranglijst: het podium zijn de eerste drie van de lijst eronder; lege plekken tonen een silhouet met "Nog vrij"', async () => {
+  // hertest punt 7 (besluit 18 dec): eerder sloeg het podium nieuwe accounts over (dan stond hier een leeg podium boven een
+  // lijst met Nieuweling op 1); nu staan boven en onder dezelfde namen, in elke lijst
   const { staat } = await speler();
   for (const [breed, thema] of [[390, 'nacht'], [1440, 'dag']]) {
     const { context, page, fouten } = await open(staat, { breed, thema, pad: '/game/jij/instellingen' });
     try {
-      // een lijst zonder spelers die al een dag spelen (alleen jij, nieuw)
-      await page.route('**/api/ranglijst?lijst=seizoen*', r => r.fulfill({ status: 200, contentType: 'application/json',
-        body: JSON.stringify({ rijen: [{ plek: 1, naam: 'Nieuweling', waarde: 0, lid: 0, nieuw: true, podium: false, jij: true }], volgende: null,
-          jij: { plek: 1, van: 1, geschat: false, naam: 'Nieuweling', waarde: 0 }, buurt: [], aantal: 1, t: Date.now() }) }));
+      const rijen = [{ plek: 1, naam: 'Nieuweling', waarde: 857, lid: 0, nieuw: true, podium: false, jij: true },
+        { plek: 2, naam: 'Rocco de Das', waarde: 301, lid: 0, podium: true }];
+      for (const l of ['seizoen', 'aanzien']) {
+        await page.route(`**/api/ranglijst?lijst=${l}*`, r => r.fulfill({ status: 200, contentType: 'application/json',
+          body: JSON.stringify({ rijen: l === 'aanzien' ? rijen.map((x, i) => Object.assign({}, x, { waarde: i ? 0 : 5000000 })) : rijen, volgende: null,
+            jij: { plek: 1, van: 2, geschat: false, naam: 'Nieuweling', waarde: 0 }, buurt: [], aantal: 2, t: Date.now() }) }));
+      }
       await page.evaluate(() => OW.ga('/game/jij/ranglijst'));
-      await page.waitForSelector('.rl-podium__plek.is-leeg .rl-podium__silhouet');
-      const uit = await page.evaluate(() => ({
-        leeg: document.querySelectorAll('.rl-podium__plek.is-leeg').length,
-        silhouet: document.querySelectorAll('.rl-podium__plek.is-leeg .rl-podium__silhouet').length,
-        namen: [...document.querySelectorAll('.rl-podium__plek.is-leeg .rl-podium__naam')].map(x => x.textContent),
-        uitleg: document.querySelector('.rl-podium__plek--1 .rl-podium__waarde').textContent
-      }));
-      assert.equal(uit.leeg, 3);
-      assert.equal(uit.silhouet, 3);
-      assert.deepEqual(uit.namen, ['Nog vrij', 'Nog vrij', 'Nog vrij']);
-      assert.equal(uit.uitleg, 'Voor wie al een dag speelt');
+      for (const l of ['seizoen', 'aanzien']) {
+        if (l !== 'seizoen') await page.click(`#rl-tab-${l}`);
+        await page.waitForFunction(l => document.querySelector(`#rl-tab-${l}[aria-selected="true"]`)
+          && document.querySelectorAll('.rl-podium__plek.is-leeg .rl-podium__silhouet').length === 1
+          && document.querySelector('.rl-podium__plek--1 .rl-podium__naam').textContent === 'Nieuweling'
+          && (l !== 'aanzien' || /€/.test(document.querySelector('.rl-podium__plek--1 .rl-podium__waarde').textContent)), l);
+        const uit = await page.evaluate(() => ({
+          podium: [1, 2, 3].map(i => document.querySelector(`.rl-podium__plek--${i} .rl-podium__naam`).textContent),
+          lijst: [...document.querySelectorAll('[data-vak="rl-lijst"] .rl-rij__naam')].slice(0, 3).map(x => x.textContent)
+        }));
+        assert.deepEqual(uit.podium, ['Nieuweling', 'Rocco de Das', 'Nog vrij'], l);
+        assert.deepEqual(uit.podium.slice(0, uit.lijst.length), uit.lijst, l);
+      }
+      // de zes tabs passen: geen woord afgekapt
+      assert.deepEqual(await page.$$eval('.rl-tab', x => x.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)), []);
       assert.deepEqual(await breedte(page), [breed, breed]);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }

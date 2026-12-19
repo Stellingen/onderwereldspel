@@ -46,8 +46,12 @@ async function kastVoorOpstart(q, id) {
 async function belastingVooruit(q, id, rang, nu) {
   const B = require('../lib/belasting');
   const m = await B.morgen(q, id, rang, nu);
-  return { bedrag: m.bedrag, vermogen: m.vermogen.totaal, vrijstelling: m.vrijstelling, moment: TIJD.volgendeWissel(nu) };
+  return { bedrag: m.bedrag, vermogen: m.vermogen.totaal, vrijstelling: m.vrijstelling, moment: TIJD.volgendeWissel(nu),
+    // het witte geld buiten je betaalrekening (hertest punt 8): Start telt het mee bij "Alles bij elkaar"
+    wit: { spaar: m.vermogen.spaar, deposito: m.vermogen.deposito, beleggen: m.vermogen.beleggen } };
 }
+// { spaar, deposito, beleggen } voor T.wit (opstart en bank); bel = belastingVooruit(...)
+const witVan = bel => (bel && bel.wit) || { spaar: 0, deposito: 0, beleggen: 0 };
 const S = require('../mw/sessie');
 const { claim, apparaatId, vereisApparaat } = require('../mw/apparaat');
 
@@ -161,6 +165,7 @@ module.exports = function spel(app, ctx) {
       lid.stand(db, id, nu)
     ]);
     const bronnen = R.beeld(st, nu);
+    const bel = await belastingVooruit(db, id, t ? t.rang : 0, nu);
     let stand = null;
     if (ss[0]) { try { stand = JSON.parse(ss[0].stand); } catch (e) { stand = null; } }
     const a = req.account;
@@ -195,8 +200,10 @@ module.exports = function spel(app, ctx) {
       versie: ver,
       open_tickets: tickets.map(k => ({ ticket: k.id, soort: k.soort, ref: k.ref, spel: k.spel, start_op: new Date(k.start_op).getTime() })),
       open_rondes: rondes.map(r => ({ ronde: r.ronde_id, spel: r.spel })),
-      // vermogensbelasting van de komende nacht, zodat Start hem aankondigt (speeltest desktop punt 6)
-      belasting: await belastingVooruit(db, id, t ? t.rang : 0, nu),
+      // vermogensbelasting van de komende nacht, zodat Start hem aankondigt (speeltest desktop punt 6), en het witte geld
+      // buiten je betaalrekening voor "Alles bij elkaar" (T.wit)
+      belasting: bel,
+      wit: witVan(bel),
       bundels
     };
   }

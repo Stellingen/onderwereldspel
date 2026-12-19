@@ -191,6 +191,21 @@ test('deposito openen en stoppen, kluis kopen en vullen, Ome Sjors met bevestigi
   const { id, staat } = await speler({ bank: 2000000, zwart: 500000 });
   const { context, page, eigen } = await open(staat, { breed: 1440, thema: 'dag' });
   try {
+    // hertest punt 3: de looptijd waarop je tikt staat gekozen; de knop Vastzetten zonder looptijd kiest niets voor je
+    await page.waitForSelector('.looptijd[data-arg="3"]');
+    await page.click('.looptijd[data-arg="3"]');
+    await page.waitForSelector('dialog [data-dagen="3"][aria-checked="true"]');
+    assert.equal(await page.$$eval('dialog [data-dagen][aria-checked="true"]', x => x.length), 1);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog .looptijden--blad', { state: 'detached' });
+    await page.click('[data-actie="bank-dep"]:not([data-arg])');
+    await page.waitForSelector('dialog .looptijden--blad');
+    assert.equal(await page.$$eval('dialog [data-dagen][aria-checked="true"]', x => x.length), 0);
+    await page.fill('dialog input', '1000');
+    assert.match(await tekst(page, '.bedragblad__fout'), /Kies eerst hoe lang/);
+    assert.equal(await page.getAttribute('.bedragblad__knop', 'aria-disabled'), 'true');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog .looptijden--blad', { state: 'detached' });
     // deposito van 7 dagen, gekozen met de pijltjes in het blad
     await page.waitForSelector('.looptijd[data-arg="1"]');
     await page.click('.looptijd[data-arg="1"]');
@@ -378,6 +393,52 @@ test('de grafiek: een nieuwe koers zet alleen het pad opnieuw, het eindpunt schu
     assert.ok(uit.groen, 'groen als de periode hoger eindigt');
     assert.match(uit.tip, /^€\s100,\d\d\d\d:\d\d$/);
     assert.match(uit.lees, /^€\s100,\d\d, \d\d:\d\d$/);
+    assert.deepEqual(await eigen(), []);
+  } finally { await context.close(); }
+});
+
+test('hertest punt 8: Start telt de spaarrekening mee bij Alles bij elkaar; de bank noemt bovenin en in het blok hetzelfde bedrag', async () => {
+  const { staat } = await speler({ bank: 100000, zwart: 150000 });   // xp 48000: sparen kan
+  const { context, page, eigen } = await open(staat);
+  try {
+    await page.waitForSelector('[data-vak="gb-chips"] .chip');
+    await page.evaluate(() => OW.api.post('/api/bank/stort', { bedrag: 28200 }));
+    await page.reload({ waitUntil: 'networkidle' });
+    // betaal € 718 en spaar € 282: het blok zegt € 1.000, en de chip bovenin nu ook (eerder alleen de betaalrekening, € 718)
+    await page.waitForFunction(() => /718/.test(document.querySelector('.saldo__legenda').textContent));
+    assert.match(await tekst(page, '.saldo__som'), /€ 1\.000/);
+    const chip = await tekst(page, '[data-vak="gb-chips"] .chip');
+    assert.match(chip, /€ 1\.000/, chip);
+    // Start: 1.600 contant (met het startgeld) + 0 kluis + 718 betaal + 282 spaar (de stort komt van de betaalrekening)
+    await page.evaluate(() => OW.ga('/game'));
+    await page.waitForFunction(() => document.querySelector('[data-vak="start-totaal"]') && /2\.600/.test(document.querySelector('[data-vak="start-totaal"]').textContent));
+    assert.match(await tekst(page, '[data-vak="start-gespaard-vak"]'), /Gespaard en belegd ?€ 282/);
+    // ook na herladen (de opstart van de server; zonder personage gaat /game naar Wie ben jij, dus herladen op de bank)
+    await page.goto(page.url().replace(/\/game.*$/, '/game/geld/bank'), { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.OW && OW.gestart === true);
+    await page.evaluate(() => OW.ga('/game'));
+    await page.waitForFunction(() => document.querySelector('[data-vak="start-totaal"]') && /2\.600/.test(document.querySelector('[data-vak="start-totaal"]').textContent));
+    assert.deepEqual(await eigen(), []);
+  } finally { await context.close(); }
+});
+
+test('hertest punt 11: een dubbele tik op de knop onderin een blad opent niet de tab eronder', async () => {
+  const { staat } = await speler({ bank: 700000 });
+  const { context, page, eigen } = await open(staat);
+  try {
+    await page.waitForSelector('.looptijd[data-arg="3"]');
+    await page.click('.looptijd[data-arg="3"]');
+    await page.waitForSelector('dialog .bedragblad input');
+    await page.fill('dialog .bedragblad input', '5000');
+    const b = await page.locator('.bedragblad__knop').boundingBox();
+    const tab = await page.evaluate(() => { const r = document.querySelector('.tabbalk').getBoundingClientRect(); return [r.top, r.bottom]; });
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    assert.ok(y >= tab[0] - 60, 'de knop ligt vlak boven of op de tabbalk');
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(250);
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => location.pathname), '/game/geld/bank');
     assert.deepEqual(await eigen(), []);
   } finally { await context.close(); }
 });
