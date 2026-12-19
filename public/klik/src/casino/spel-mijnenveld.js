@@ -78,7 +78,7 @@
     }
     function treden() {
       const L = limieten();
-      const uit = C.data.LADDER.map(e => e * 100).filter(c => c >= L.min && c <= L.max);
+      const uit = C.data.treden(L.min, L.max);
       return uit.length ? uit : [L.min];
     }
     function zetInzet(c) {

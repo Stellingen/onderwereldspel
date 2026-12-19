@@ -261,7 +261,7 @@
     let treden = [];
     function maakTreden() {
       const L = limieten();
-      treden = C.data.LADDER.map(e => e * 100).filter(c => c >= L.min && c <= L.max);
+      treden = C.data.treden(L.min, L.max);
       if (!treden.length) treden = [L.min];
     }
     maakTreden();

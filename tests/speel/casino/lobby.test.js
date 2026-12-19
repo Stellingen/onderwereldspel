@@ -153,7 +153,12 @@ test('lobby: kop CASINO, speelsaldo groot, hooguit 14 getallen, kaart onder het 
     const getallen = await getallenInBeeld(page);
     assert.ok(getallen.length <= 14, `hooguit 14 getallen in beeld: ${getallen.length} (${getallen.join(' | ')})`);
     assert.match(await page.textContent('.lobby__kaart'), /Casinokaart\s*Basis/);
-    assert.match(await page.textContent('.tegel[data-k="suikerbaron"] .tegel__labels'), /Bonus kopen\s*Ante\s*Tot €\s50\.000/);
+    // slotblik S6: het label is je eigen hoogste inzet (rang, kaart, lidmaatschap), niet het plafond van Zwart
+    const maxSb = await page.evaluate(() => OW.casino.speler.limieten.maxInzet.suikerbaron);
+    assert.ok(maxSb >= 5000 && maxSb < 5000000, 'hoogste inzet volgens rang: ' + maxSb);
+    const lbl = (await page.textContent('.tegel[data-k="suikerbaron"] .tegel__labels')).replace(/\s+/g, ' ');
+    assert.equal((lbl.match(/Jouw max €\s?([\d.]+)/) || [])[1].replace(/\./g, ''), String(maxSb / 100), lbl);
+    assert.match(await page.textContent('.tegel[data-k="suikerbaron"] .tegel__labels'), /Bonus kopen\s*Ante\s*Jouw max/);
     assert.equal(await page.locator('.tabs--plek:visible').count(), 0, 'geen subtabs bij Casino');
     // tik 2: een spel uit Jouw spellen staat er meteen
     await page.locator('.jouw__spel, .jouw__kaart').first().tap();

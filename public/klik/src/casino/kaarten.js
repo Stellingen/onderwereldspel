@@ -414,7 +414,7 @@
   }
   function ladder(min, max) {
     const uit = [];
-    for (const e of C.data.LADDER) { const c = e * 100; if (c >= min && c <= max) uit.push(c); if (c > max) break; }
+    for (const c of C.data.treden(min, max)) uit.push(c);
     return uit.length ? uit : [min];
   }
   function stap(lijst, c, r) {

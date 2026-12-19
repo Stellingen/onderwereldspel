@@ -98,8 +98,11 @@
 .maat__jaar,.maat__zin{font-size:var(--t-s);line-height:var(--l-s);color:var(--mk-tekst-2);max-inline-size:32ch}
 .maat__verschil{font-size:var(--t-s);line-height:var(--l-s);color:var(--hr);font-weight:var(--g-half)}
 .maat__zin{color:var(--mk-tekst);font-style:italic}
-.maat__actie{inline-size:100%;min-block-size:var(--raak);display:flex;justify-content:center;align-items:center;margin-block-start:var(--s-1)}
-.maat__actie .knop{white-space:normal}
+/* één knop of stand per maat, onder de lijn (slotblik S7) */
+.lid-lijn__acties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2);margin-block-end:var(--s-3)}
+.lid-actie{min-block-size:var(--raak);display:flex;justify-content:center;align-items:center;text-align:center;font-size:var(--t-s);line-height:var(--l-s)}
+.lid-actie .knop{white-space:normal}
+.lid-actie:empty{min-block-size:0}
 .maat__nu,.maat__dicht{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);
   padding:8px 14px;border-radius:var(--r-rond);text-align:start}
 .maat__nu{color:var(--mk-goud-licht);border:1px solid var(--mk-goud)}
@@ -158,7 +161,7 @@
   font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .lid-gerust li .ico{flex:none;color:var(--messing-tekst)}
 .lid-gerust b{display:block;color:var(--tekst);font-size:var(--t-m);line-height:var(--l-m);margin-block-end:2px}
-.lid-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
+.lid-tabelkaart .kaart__titel{margin-block-end:var(--s-2)}
 .lid-code__rij{display:flex;gap:var(--s-2)}
 .lid-code__invoer{flex:1;min-inline-size:0;text-transform:uppercase;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .lid-code__invoer::placeholder{text-transform:none;letter-spacing:normal;color:var(--tekst-3)}
@@ -293,7 +296,7 @@
   .maat__groep{padding-block-end:var(--s-4)}
   .maat__groep:last-child{border-block-end:1px solid var(--maat-rand);border-end-start-radius:var(--r-l);border-end-end-radius:var(--r-l)}
   .maat--hr .maat__groep:last-child{/* beeld */box-shadow:0 24px 40px -24px rgb(0 0 0 / .8)}
-  .lid-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
   .inst__kolommen{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
   .profiel{position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
   .profiel__toneel{block-size:380px}

@@ -213,6 +213,7 @@ module.exports = function spel(app, ctx) {
   // ---------------------------------------------------------------- /game en /game/*
   // het oude bestand wordt niet meer geserveerd (BOUWPLAN §3.3); wie het adres nog heeft, komt in het nieuwe spel
   app.get('/game.html', (req, res) => res.redirect(301, '/game'));
+  app.get('/game/jij/lidmaatschap', (req, res) => res.redirect(301, '/game/jij/lid'));      // slotblik S7
   app.get(['/game', '/game/*'], asyncR(async (req, res) => {
     if (compat.isLijstVerzoek(req)) return compat.stuurLijst(req, res);
     const nonce = res.locals.nonce || '';

@@ -162,7 +162,6 @@
         ${prijsHtml(t)}
         ${t === 'hr' ? h`<p class="maat__verschil">${K.verschil(euro(R.prijs.verschilMaand))}</p>` : ''}
         <p class="maat__zin">${stadOpen() ? K.zin[t] : K.zinNu[t]}</p>
-        <div class="maat__actie">${actieHtml(t)}</div>
       </div>
       ${dicht ? h`<details class="maat__meer"><summary>${K.wat(naam)}${ico('pijl-neer', 'ico ico--s maat__meer-pijl')}</summary>
         <div class="maat__groepen">${groepen}</div></details>` : groepen}
@@ -202,14 +201,20 @@
         <p>${K.sub}</p>
       </header>
       ${lijnHtml()}
-      <div class="menukaart__maten" style="--rijen:${groepenNu().length + 1}">${TIERS.map(maatHtml)}</div>
-      ${stadOpen() ? '' : h`<p class="menukaart__later">${ico('stad', 'ico ico--s')}<span>${K.stadLater(stadDatum())}</span></p>`}
+      <div class="lid-lijn__acties">${TIERS.map(t => h`<div class="lid-actie" data-maat="${t}">${actieHtml(t)}</div>`)}</div>
       ${betalenUit ? h`<footer class="menukaart__voet" role="note">
         <div class="menukaart__melding">${ico('info')}<div><p><b>${B.kop}.</b> ${B.tekst}</p></div></div>
         ${d && d.mailBekend === false && !mail ? h`<a class="knop knop--klein menukaart__mail" href="/account">${ico('envelop', 'ico ico--s')}${B.mailZonder}</a>`
           : d ? h`<button type="button" class="knop knop--klein menukaart__mail" aria-pressed="${mail ? 'true' : 'false'}" data-actie="lid-mail" data-arg="${mail ? 'uit' : 'aan'}">${ico(mail ? 'vink' : 'envelop', 'ico ico--s')}${mail ? B.mailAan : B.mail}</button>` : ''}
       </footer>` : ''}
     </div>`;
+  }
+
+  // de drie maten met alles wat ze geven (achter Meer, slotblik S7)
+  function matenHtml() {
+    const K = TX().kaart;
+    return h`<div class="menukaart__maten" style="--rijen:${groepenNu().length + 1}">${TIERS.map(maatHtml)}</div>
+      ${stadOpen() ? '' : h`<p class="menukaart__later">${ico('stad', 'ico ico--s')}<span>${K.stadLater(stadDatum())}</span></p>`}`;
   }
 
   // ---------------------------------------------------------------- je stand en de proefweek
@@ -319,19 +324,20 @@
       <header class="paginakop kopbeeld kopbeeld--lid">${OW.kopbeeld ? OW.kopbeeld.doek(67) : ''}<div><a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a><h1 tabindex="-1">${t.titel}</h1><p>${stadOpen() ? t.zin : t.zinNu}</p></div></header>
       <section class="kaart lid-stand" aria-label="${t.stand.kop}" data-vak="lid-stand"></section>
       <section class="menukaart" aria-labelledby="mk-t" data-vak="lid-kaart"></section>
-      ${stadOpen() ? h`<p class="lid-onder">${K.onder(extra.plekken, extra.missies, extra.klussen, euro(R.prijs.verschilMaand))}</p>` : ''}
-      <ul class="lid-gerust" role="list">${t.gerust.map((g, i) => h`<li>${ico(['deur', 'kans', 'munt'][i], 'ico ico--l')}<p><b>${g.kop}</b> ${g.tekst}</p></li>`)}</ul>
-      <div class="lid-duo">
-        <section class="kaart lid-codekaart" aria-labelledby="lid-code-t" id="code" data-vak="lid-code"></section>
-        <section class="kaart lid-gelijk" aria-labelledby="lid-gelijk-t">
-          <h2 class="kaart__titel" id="lid-gelijk-t">${t.gelijk.kop}</h2>
-          <p class="kaart__sub">${t.gelijk.tekst}</p>
-          <ul class="lid-gelijk__lijst" role="list">${R.gelijk.map(x => h`<li>${ico('vink', 'ico ico--s')}<span>${x}</span></li>`)}</ul>
-        </section>
-      </div>
-      <details class="lid-alles" id="tabel">
-        <summary><span class="lid-alles__kop">${t.tabel.kop}</span><span class="lid-alles__open">${t.tabel.open}</span>${ico('pijl-neer', 'ico ico--s lid-alles__pijl')}</summary>
-        <div class="lid-alles__inhoud">${tabelHtml()}</div>
+      <section class="kaart lid-codekaart" aria-labelledby="lid-code-t" id="code" data-vak="lid-code"></section>
+      <details class="lid-alles lid-meer" id="meer">
+        <summary><span class="lid-alles__kop">${t.meer.kop}</span><span class="lid-alles__open">${t.meer.open}</span>${ico('pijl-neer', 'ico ico--s lid-alles__pijl')}</summary>
+        <div class="lid-alles__inhoud stapel stapel--ruim">
+          <div data-vak="lid-maten"></div>
+          ${stadOpen() ? h`<p class="lid-onder">${K.onder(extra.plekken, extra.missies, extra.klussen, euro(R.prijs.verschilMaand))}</p>` : ''}
+          <ul class="lid-gerust" role="list">${t.gerust.map((g, i) => h`<li>${ico(['deur', 'kans', 'munt'][i], 'ico ico--l')}<p><b>${g.kop}</b> ${g.tekst}</p></li>`)}</ul>
+          <section class="kaart lid-gelijk" aria-labelledby="lid-gelijk-t">
+            <h2 class="kaart__titel" id="lid-gelijk-t">${t.gelijk.kop}</h2>
+            <p class="kaart__sub">${t.gelijk.tekst}</p>
+            <ul class="lid-gelijk__lijst" role="list">${R.gelijk.map(x => h`<li>${ico('vink', 'ico ico--s')}<span>${x}</span></li>`)}</ul>
+          </section>
+          <section class="lid-tabelkaart" id="tabel" aria-labelledby="lid-tabel-t"><h2 class="kaart__titel" id="lid-tabel-t">${t.tabel.kop}</h2>${tabelHtml()}</section>
+        </div>
       </details>
       <p class="lid-account kleur-2">${t.account} <a class="link" href="/account">${t.accountLink}</a>.</p>
     </div>`;
@@ -351,8 +357,10 @@
   });
 
   OW.pagina('jij-lid', {
-    pad: '/game/jij/lid', titel: 'Lidmaatschap',
+    // /game/jij/lidmaatschap stuurt door (slotblik S7: de naam van de pagina is een logisch adres)
+    pad: ['/game/jij/lid', '/game/jij/lidmaatschap'], titel: 'Lidmaatschap',
     bouw(root, p) {
+      if (location.pathname.replace(/\/$/, '') === '/game/jij/lidmaatschap') w.history.replaceState(w.history.state, '', '/game/jij/lid' + location.search + location.hash);
       st.code = { waarde: '', fout: null, rev: 0 };
       laad();
       p.vak(root, () => !!TX(), () => { if (!TX()) return ''; OW.naTekenen(() => { if (OW.kopbeeld) OW.kopbeeld.teken(root); }); return geraamte(); });
@@ -360,6 +368,7 @@
       p.vak('lid-stand', () => [!!TX(), st.rev, T().tier, T().tier_tot], () => (TX() ? standHtml() : ''));
       p.vak('lid-kaart', () => [!!TX(), st.rev, T().tier, T().tier_tot, st.mailBezig, breed()], () => (TX() ? kaartHtml() : ''));
       p.vak('lid-code', () => [!!TX(), st.code.rev], () => (TX() ? codeHtml() : ''));
+      p.vak('lid-maten', () => [!!TX(), st.rev, T().tier, T().tier_tot, breed()], () => (TX() ? matenHtml() : ''));
 
       // "Code verzilveren" (Profiel en instellingen) of /game/jij/lid#code: meteen naar het veld
       if (st.naarCode || location.hash === '#code') {

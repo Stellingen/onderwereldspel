@@ -117,7 +117,7 @@ test('baantje: starten, stoppen met een vraag, en het loon van een afgelopen die
     // stoppen vraagt eerst; Doorwerken laat hem lopen
     await page.click('[data-actie="werk-stop"]');
     await page.waitForSelector('dialog.blad--midden[open]');
-    assert.match(await tekst(page, 'dialog.blad--midden'), /Dienst stoppen\?.*Stoppen voor € \d+.*Doorwerken/);
+    assert.match(await tekst(page, 'dialog.blad--midden'), /Dienst stoppen\?.*Stoppen voor € \d+.*Doorwerken/i);   // kop en hoofdknop in kapitalen (T1)
     await page.click('dialog.blad--midden .knop--stil:not([data-sluit])');
     await page.waitForSelector('dialog.blad--midden', { state: 'detached' });
     assert.equal(await page.locator('.dienst').count(), 1);
@@ -223,7 +223,7 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     const rij = page.locator('.verkoop-rij').filter({ hasText: 'Stadsauto' }).first();
     await rij.locator('[data-arg$=":heler"]').click();
     await page.waitForSelector('dialog.blad--midden[open]');
-    assert.match(await tekst(page, 'dialog.blad--midden'), /Stadsauto verkopen\?.*Verkopen voor € [\d.]+.*Houden/);
+    assert.match(await tekst(page, 'dialog.blad--midden'), /Stadsauto verkopen\?.*Verkopen voor € [\d.]+.*Houden/i);   // kop en hoofdknop in kapitalen (T1)
     await page.click('dialog.blad--midden .knop--hoofd');
     await page.waitForFunction(z => T.tegoed.zwart > z, zwart0);
     // garage vol: vier auto's (gratis) en stelen zegt wat je kunt doen

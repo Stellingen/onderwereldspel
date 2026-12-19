@@ -210,13 +210,18 @@
   // Geen geld, geen andere kansen.
   var KAART = [
     { id: 'basis', naam: 'Basis', vanaf: 0, draai: 0 },
-    { id: 'brons', naam: 'Brons', vanaf: 2500000, draai: 250 },
+    { id: 'brons', naam: 'Brons', vanaf: 1000000, draai: 250 },
     { id: 'zilver', naam: 'Zilver', vanaf: 15000000, draai: 1000 },
     { id: 'goud', naam: 'Goud', vanaf: 75000000, draai: 5000 },
     { id: 'platina', naam: 'Platina', vanaf: 300000000, draai: 20000 },
     { id: 'zwart', naam: 'Zwart', vanaf: 1200000000, draai: 50000 }
   ];
   var MAX_RONDE = 50000;            // euro per ronde (hoofdinzet), voor iedereen
+  // Hoogste inzet per draai volgens je rang (I4, slotblik S6, besluit groepsleiding): € 50 op rang 0 oplopend tot € 5.000 op
+  // de hoogste rang, in ronde bedragen; een Onderbaas (rang 16) zit op € 2.500. De kaart tilt dat op tot € 50.000 (Zwart),
+  // het hoogste van de twee geldt. VIP en High roller krijgen op die grens × de lijn (1,2 en 1,4), nooit boven MAX_RONDE.
+  // Andere spellen: × KAART_FACTOR. Brons (€ 10.000 ingezet bij de slots) is op rang 0 ±200 draaien van € 50.
+  var RANG_DRAAI = [50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000];
   // Hoogste winst van één draai bij de slots, in euro (I4, besluit groepsleiding): naast het plafond in × de inzet (maxWin)
   // nooit meer dan € 25 mln. Met de kaart kan de inzet tot € 50.000; Visdief kon dan € 500 mln geven. Het plafond gaat als
   // lagere maxWin de motor in (tabel(), zelfde tabel, zelfde stroom), zodat narekenen precies hetzelfde geeft.
@@ -277,21 +282,27 @@
     var U = E.U(rang), I = E.I(rang), L = LIMIETEN;
     var maxUit = Math.floor(L.maxUitU * U * K);
     var k = Math.max(0, Math.min(KAART.length - 1, kaart | 0));
-    var draai = Math.min(MAX_RONDE, KAART[k].draai);
-    var maxInzet = {}, vanRang = {};
-    for (var s in L.g) {
-      var euro = Math.min(L.g[s] * U * K / 10000, maxUit / L.maxMult[s]) / 100;
-      vanRang[s] = omlaag(Math.floor(euro)) * 100;
-      var vanKaart = draai ? omlaag(Math.min(MAX_RONDE, draai * KAART_FACTOR[s])) * 100 : 0;
-      maxInzet[s] = Math.max(vanRang[s], vanKaart);
-    }
+    var r = Math.max(0, Math.min(RANG_DRAAI.length - 1, rang | 0));
+    var basis = Math.max(RANG_DRAAI[r], KAART[k].draai);          // het hoogste van rang en kaart, in euro per draai
+    var draai = Math.min(MAX_RONDE, Math.round(basis * K));         // × de lijn van je lidmaatschap
+    var maxInzet = {};
+    for (var s in L.g) maxInzet[s] = Math.min(MAX_RONDE, Math.round(basis * KAART_FACTOR[s] * K)) * 100;
     var minEuro = Math.max(1, omlaag(Math.floor(L.minInzetPer10000U * U / 10000 / 100)));
     return {
       rang: rang, lidK: K, minInzet: minEuro * 100, maxInzet: maxInzet, maxUit: maxUit, kaart: k, draai: draai * 100,
+      rangDraai: RANG_DRAAI[r] * 100,
       dagWinst: Math.max(Math.floor(L.dagWinstI * I * K), draai * 100 * KAART_DAG.winst),
       dagVerlies: Math.max(Math.floor(L.dagVerliesI * I * K), draai * 100 * KAART_DAG.verlies),
       eigenVerliesStandaard: Math.floor(L.eigenVerliesStandaardPer100I * I / 100)
     };
+  }
+  // inzetten om uit te kiezen tussen min en max (centen): de ladder, en de hoogste inzet zelf ook als die er niet op staat
+  // (VIP en High roller: € 2.500 × 1,2 = € 3.000, × 1,4 = € 3.500)
+  function treden(minCent, maxCent) {
+    var uit = [];
+    for (var i = 0; i < LADDER.length; i++) { var c = LADDER[i] * 100; if (c > maxCent) break; if (c >= minCent) uit.push(c); }
+    if (maxCent >= minCent && uit[uit.length - 1] !== maxCent) uit.push(maxCent);
+    return uit;
   }
   var V1 = {
     suikerbaron: suikerbaron, visdief: visdief, draak: draak,
@@ -316,6 +327,8 @@
     kaartTelt: kaartTelt,
     kaartGewicht: kaartGewicht,
     MAX_WINST: MAX_WINST,
+    RANG_DRAAI: RANG_DRAAI,
+    treden: treden,
     tabel: tabel,
     // tabellen per spel, zoals de motoren van versie 1 ze lezen
     v1: V1

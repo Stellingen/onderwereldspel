@@ -68,6 +68,12 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
     const { context, page, fouten } = await open(staat, { breed, thema });
     try {
       await page.waitForSelector('.menukaart__voet');
+      // slotblik S7: dicht hooguit ±1.500 px op 390 (de lijn, één knop per maat, het codeveld; de rest achter Meer)
+      const dicht = await page.evaluate(() => [document.querySelector('#pagina').scrollHeight, document.querySelector('.lid-meer').open, document.querySelectorAll('.lid-lijn__acties .lid-actie').length]);
+      if (breed === 390) assert.ok(dicht[0] <= 1600, 'pagina dicht ' + dicht[0] + ' px');
+      assert.equal(dicht[1], false, 'Meer staat dicht');
+      assert.equal(dicht[2], 3, 'één knop of stand per maat');
+      await page.click('.lid-meer summary');
       const uit = await page.evaluate(() => ({
         h1: document.querySelector('#pagina h1').textContent,
         namen: [...document.querySelectorAll('.maat__naam')].map(x => x.firstChild.textContent),
@@ -77,7 +83,7 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
         lint: document.querySelector('.maat--hr .maat__lint').textContent,
         vip: [...document.querySelectorAll('.maat--vip .maat__groep li')].map(x => x.textContent.trim()),
         hr: [...document.querySelectorAll('.maat--hr .maat__groep li')].map(x => x.textContent.trim()),
-        nu: document.querySelector('.maat--gratis .maat__nu') && document.querySelector('.maat--gratis .maat__nu').textContent.trim(),
+        nu: document.querySelector('.lid-actie[data-maat="gratis"] .maat__nu') && document.querySelector('.lid-actie[data-maat="gratis"] .maat__nu').textContent.trim(),
         voet: document.querySelector('.menukaart__voet').textContent,
         knoppen: [...document.querySelectorAll('.menukaart button, .menukaart a')].map(x => x.textContent.trim()),
         rijen: document.querySelectorAll('.lid-tabel tbody tr:not(.lt-groep)').length,
@@ -136,8 +142,7 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       if (breed < 1024) assert.equal(uit.eerste, 'mk-hr', 'op de telefoon High roller eerst');
       else assert.equal(uit.eerste, 'mk-hr', 'op de computer staat L het hoogst (de trap)');
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
-      // de tabel openen en weer meten
-      await page.click('.lid-alles summary');
+      // met Meer open (tabel erin) weer meten
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), uit.scroll[1], `tabel open: geen zijwaarts scrollen op ${breed} ${thema}`);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
@@ -158,12 +163,12 @@ test('proefweek: onder Sjacheraar de eis, vanaf Sjacheraar de knop; een tik geef
   const { id, staat } = await speler({ xp: RANG.RANGEN[SJACHERAAR].xp });
   const { context, page, fouten } = await open(staat);
   try {
-    const knop = await page.waitForSelector('.maat--hr [data-actie="lid-proef"]');
+    const knop = await page.waitForSelector('.lid-actie[data-maat="hr"] [data-actie="lid-proef"]');
     assert.equal(schoon(await knop.textContent()), 'Start je proefweek');
-    await page.click('.maat--hr [data-actie="lid-proef"]');
+    await page.click('.lid-actie[data-maat="hr"] [data-actie="lid-proef"]');
     await page.waitForFunction(() => /Je proefweek loopt/.test(document.querySelector('#meldingen').textContent));
     await page.waitForFunction(() => /Je bent High roller\./.test(document.querySelector('.lid-stand').textContent));
-    assert.match(await page.textContent('.maat--hr .maat__nu'), /^Dit heb je nu, tot \w+ \d+ \w+, \d\d:\d\d$/);
+    assert.match(await page.textContent('.lid-actie[data-maat="hr"] .maat__nu'), /^Dit heb je nu, tot \w+ \d+ \w+, \d\d:\d\d$/);
     assert.equal(await page.$('[data-actie="lid-proef"]'), null);
     assert.equal(await page.evaluate(() => T.tier), 2, 'T is bijgewerkt (schil en HUD)');
     const p = await db.q("SELECT tier, bron, TIMESTAMPDIFF(HOUR, van, tot) AS uur FROM lid_periode WHERE account_id = ?", [id]);
@@ -182,7 +187,7 @@ test('hertest punt 5: proefweek als VIP; het scherm zegt dat je daarna VIP blijf
   const { context, page, fouten } = await open(staat);
   try {
     await page.waitForFunction(() => /Je bent VIP\./.test(document.querySelector('.lid-stand').textContent));
-    await page.click('.maat--hr [data-actie="lid-proef"]');
+    await page.click('.lid-actie[data-maat="hr"] [data-actie="lid-proef"]');
     await page.waitForFunction(() => /Je bent High roller\./.test(document.querySelector('.lid-stand').textContent));
     const na = schoon(await page.textContent('[data-lid-na]'));
     assert.match(na, /^Je proefweek loopt tot .+\. Daarna ben je weer VIP, tot .+\.$/);
@@ -321,7 +326,7 @@ test('een VIP ziet dat hij de proefweek van High roller één keer kan nemen; ge
   await geefLid(db, id, 'vip');
   const { context, page, fouten } = await open(staat, { breed: 1440, thema: 'dag' });
   try {
-    await page.waitForSelector('.maat--hr [data-actie="lid-proef"]');
+    await page.waitForSelector('.lid-actie[data-maat="hr"] [data-actie="lid-proef"]');
     assert.match(await page.textContent('.lid-stand'), /Ook als VIP kun je één keer 7 dagen High roller proberen, gratis\. Je VIP-tijd loopt intussen gewoon door\./);
     // de lijn (19 dec): de XP-boost is voor iedereen gelijk, dus hij staat niet als voordeel op de kaart
     const boost = await page.evaluate(() => [...document.querySelectorAll('.maat--hr .maat__groep li')].map(x => x.textContent.trim()).find(x => /Extra XP/.test(x)));

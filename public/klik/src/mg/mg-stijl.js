@@ -34,6 +34,13 @@
 .mg-hud{flex:0 0 auto;padding:2px var(--s-3);border-radius:var(--r-rond);background:var(--vlak-3);color:var(--tekst);
   font:var(--g-half) var(--t-s)/var(--l-s) var(--f-tekst);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mg-hud:empty{display:none}
+.mg-hud__kort{display:none}
+/* smal (slotblik S3): de titel blijft heel; rondeteller kort, titel kleiner en zo nodig over twee regels */
+@media (max-width:479px){
+  .mg-hud__kort{display:inline}
+  .mg-hud__lang{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .mg-titel{font-size:var(--t-xl);line-height:1;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;hyphens:none}
+}
 .mg-balkknop{flex:0 0 auto;min-width:var(--raak);min-height:var(--raak);padding:0 var(--s-3);border-radius:var(--r-s);
   border:var(--rand) solid var(--lijn-invoer);background:var(--vlak-2);color:var(--tekst);font:var(--g-half) var(--t-s)/1 var(--f-tekst);
   display:inline-flex;align-items:center;justify-content:center;gap:var(--s-1);cursor:pointer}

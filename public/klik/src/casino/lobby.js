@@ -258,7 +258,12 @@
     const uit = [];
     if (D && (D.koopPrijs || D.koop)) uit.push(['koop', 'Bonus kopen']);
     if (D && D.ante && D.ante.prijs) uit.push(['ante', 'Ante']);
-    if (id !== 'rad' && C.data && C.data.MAX_RONDE) uit.push(['max', 'Tot ' + geld(C.data.MAX_RONDE * 100)]);
+    // jouw eigen hoogste inzet hier (rang, kaart en lidmaatschap; je eigen grens gaat voor), niet het plafond van Zwart
+    const lim = C.speler && C.speler.limieten;
+    const eigen = C.speler && C.speler.grenzen && C.speler.grenzen.nu ? C.speler.grenzen.nu.inzet : null;
+    let max = lim && lim.maxInzet ? lim.maxInzet[id] : null;
+    if (max && eigen) max = Math.min(max, eigen);
+    if (id !== 'rad' && max) uit.push(['max', 'Jouw max ' + geld(max)]);
     return uit;
   }
   function tegelHtml(id) {

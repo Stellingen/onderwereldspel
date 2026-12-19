@@ -110,7 +110,7 @@ test('Auto’s: de kans in het vak is die van Snel zonder spel; 12 van 12 poging
     assert.match(zin, new RegExp(`Snel zonder spel is het ${vak.replace('%', '')}%\\.`), `${vak} | ${zin}`);
     assert.match(await tekst(page, '#auto-reden'), /Je hebt alle pogingen van vandaag gedaan\. Over (\d+ uur|\d+:\d\d)/);
     assert.ok(await page.evaluate(() => document.querySelector('.auto-stats .stat:nth-child(2) .stat__getal').classList.contains('kleur-gezocht')));
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.auto-paneel .werk-lid tbody td')].map(td => td.textContent)), ['5 min', '4 min', '3 min 15 s', '4', '8', '12']);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.auto-paneel .werk-lid tbody td')].map(td => td.textContent)), ['5 min', '4 min 10 s', '3 min 34 s', '4', '8', '12']);   // wachten ÷ de lijn (1,2 en 1,4; L1)
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

@@ -143,14 +143,21 @@ async function main() {
   if (Math.abs(rad.verwachtU - 0.1794) > 1e-9) fout.push('Rad: verwachte waarde ' + rad.verwachtU + ' U, ontwerp 0,179 U');
   if (rad.alsDeelVanDaginkomen > 0.03) fout.push('Rad: meer dan 3% van het daginkomen');
 
-  // ---------- verlies per uur op maximale inzet ≤ 0,75 × eigen uurinkomen
+  // ---------- verlies per uur op de hoogste inzet van je rang (geen kaart, Gratis), op elke rang
+  // Tot 19 december: ≤ 0,75 × eigen uurinkomen bij g × U. Sinds slotblik S6 (besluit groepsleiding) volgt de hoogste inzet
+  // een vaste rij in euro's (€ 50 tot € 5.000, casino-data RANG_DRAAI): op vol tempo verlies je dan hooguit ±12 U per uur.
+  // Wat blijft: de huisgrens per dag houdt het verlies tegen, en die mag op vol tempo niet binnen twee uur vol zijn.
+  const E = require('../../gedeeld/regels/eenheden');
   const huis = { suikerbaron: 1 - zb.rtp, visdief: 1 - vd.rtp, draak: 1 - dr.rtp, hoogvlieger: 0.03, mijnenveld: 0.03, kraslot: 1 - kr.rtp, roulette: 1 / 37,
     blackjack: 1 - bj.rtp, baccarat: 1 - ba.bank, videopoker: 1 - vp.rtp, holdem: he.vuistregel.huisvoordeel };
   const perUur = {};
   for (const s in L.rondesPerUur) {
-    const g = Math.min(L.g[s] / 10000, L.maxUitU / L.maxMult[s]); const v = L.rondesPerUur[s] * g * huis[s];
-    perUur[s] = { maxInzetU: g, verliesU: v };
-    if (v > 0.75) fout.push(s + ': verwacht verlies per uur ' + v.toFixed(2) + ' U, meer dan 0,75 × uurinkomen');
+    for (let r = 0; r < P.RANG_DRAAI.length; r++) {
+      const lim = P.limieten(r, 'gratis'), U = E.U(r);
+      const v = L.rondesPerUur[s] * lim.maxInzet[s] * huis[s];          // centen per uur
+      if (!perUur[s] || v / U > perUur[s].verliesU) perUur[s] = { rang: r, maxInzetU: lim.maxInzet[s] / U, verliesU: v / U };
+      if (v * 2 > lim.dagVerlies) fout.push(s + ' rang ' + r + ': de huisgrens per dag is op vol tempo binnen twee uur vol');
+    }
   }
 
   // ---------- uitvoer

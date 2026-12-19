@@ -29,7 +29,7 @@
     const D = C.data;
     if (!D || !D.KAART) return [];
     return D.KAART.map(x => ({ naam: x.naam, vanaf: x.vanaf, draai: x.draai * 100,
-      tafel: D.omlaag(Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.blackjack)) * 100, roulette: D.omlaag(Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.roulette)) * 100 }));
+      tafel: Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.blackjack) * 100, roulette: Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.roulette) * 100 }));
   }
   const PUNTEN_PER_DAG = 30;
   const STEMPELS = 7;
@@ -192,7 +192,7 @@
       <section class="cpag__kaart ck-niveaus-kaart" aria-labelledby="ck-n-t">
         <h2 id="ck-n-t" class="cpag__sectie">Wat je kaart je geeft</h2>
         ${niveausHtml(sp)}
-        <p class="ck-klein">Je hoogste inzet is wat je kaart geeft of wat je rang geeft, wat hoger is, en nooit meer dan ${geld((C.data && C.data.MAX_RONDE || 50000) * 100)} per ronde. Je eigen grenzen (Je grenzen) gaan altijd voor. Je kaart geeft geen geld terug en verandert niets aan je kansen.</p>
+        <p class="ck-klein">Je hoogste inzet is wat je kaart geeft of wat je rang geeft (€ 50 op Groentje tot € 5.000 op Peetvader), wat hoger is; als VIP 1,2 en als High roller 1,4 keer zo veel, en nooit meer dan ${geld((C.data && C.data.MAX_RONDE || 50000) * 100)} per ronde. Je eigen grenzen (Je grenzen) gaan altijd voor. Je kaart geeft geen geld terug en verandert niets aan je kansen.</p>
       </section>
       </div>
 

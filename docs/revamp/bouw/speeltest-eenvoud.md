@@ -291,13 +291,14 @@ Verse database `ow_p1s`, server 3831 (19:40 UTC). Nieuwe speler Sjaak_P1s plus d
 - Start, Misdaden, rangmoment, Gesprek: koppen en hoofdknoppen in Big Shoulders kapitalen, lopende tekst gewoon. Geen
   schreefletter meer gezien. "GROENTJE" en "STRAATSCHOFFIE" ogen nu als het oude spel. `135-s02-start.png`,
   `140-s07-misdaden.png`, `141-s08-rang.png`.
-- Klein: klusnamen staan nu ook in kapitalen ("ZAKKENROLLEN OP HET DAMPLEIN", twee regels). Bij lange namen voelt dat
+- Klein: klusnamen staan nu ook in kapitalen ("ZAKKENROLLEN OP HET DAMPLEIN", twee regels). [hersteld door I4: de naam op de kluskaart staat in Schibsted 600 in gewone letters (straat.css `.kk__naam`); koppen en knoppen blijven Big Shoulders; tegels in Jij stonden al in gewone letters] Bij lange namen voelt dat
   schreeuwerig; de oude kaarten hadden de naam in gewone letters. Overweeg klusnamen in gewone letters, alleen de kop in kapitalen.
 
 ### S2. Gesprek: figuren op schaal (goed)
 - Jij en de gesprekspartner staan even groot aan de bar. `137-s04-gesprek.png`. Eerste klus met Speel: "JE EERSTE BUIT, € 140".
 
 ### S3. Uitkijken: titel afgekapt (storend)
+- [hersteld door I4: onder 480 px toont de balk "2/5" (voorgelezen blijft "Ronde 2 van 5") en de titel staat in 22 px, zo nodig over twee regels, nooit afgekapt; gemeten in Big Shoulders 900: Uitkijken 85 px, Parkeergarage 135 px, Valse aanrijding twee regels (mg-kern.js, mg-stijl.js)]
 - De titelbalk toont "UITKIJK..." naast "Ronde 2 van 5", Geluid en Pauze. Big Shoulders is breder dan het oude lettertype;
   de balk heeft geen ruimte. `144-s11-uitkijken-2.png`. Verwacht: titel heel (kleiner of de rondeteller korter, "2/5").
 - Klein: je eigen figuur rechtsonder staat half onder de balk "Iemand te zien? Kies die plek".
@@ -308,6 +309,7 @@ Verse database `ow_p1s`, server 3831 (19:40 UTC). Nieuwe speler Sjaak_P1s plus d
 - Hoogste buit nooit overschreden in ±25 klussen (25 tot 28 bij € 34).
 
 ### S5. "Hoogste buit" afgekapt bij leden: "€ 12.3..." (storend)
+- [hersteld door I4: de drie getallen op de kluskaart zijn zo breed als hun getal, de buit krijgt de ruimte, geen afkapping meer; vanaf € 1 mln de korte vorm van geld.js (straat.css `.kk__feiten`); de klusnaam in gewone letters neemt minder plek]
 - VIP en High roller, Misdaden: het buitbedrag op de kaart toont "€ 12.3..." en het VIP-label duwt de klusnaam naar twee
   regels ("DE / VRIJHAVENKLUIS"). `161-s27-vip-banner.png`. Het getal waar het lid voor betaalt is juist het afgekapte.
 - Banner "JE EERSTE BUIT, € 9.427 ERBIJ (VIP +20%)" en "(HIGH ROLLER +40%)": duidelijk, goed.
@@ -318,22 +320,45 @@ Verse database `ow_p1s`, server 3831 (19:40 UTC). Nieuwe speler Sjaak_P1s plus d
   en bonus kopen (één bevestiging, 10 gratis spins, kauwgomballen ×2 tot ×6, € 3.736 terug) werkt. `150-s17-suiker-ante.png`,
   `153-s20-bonus.png`. Visdief met ante werkt. Blackjack: croupier Mirella heeft nu een gezicht, "JE WINT € 500". `158-s25-bj-uitslag.png`.
 - De kaart stijgt zichtbaar: "nog € 25.000 tot Brons", na draaien en een bonus "nog € 13.861". Goed.
+- [hersteld door I4: de hoogste inzet per draai volgt de rang, € 50 op Groentje tot € 5.000 op Peetvader in ronde bedragen (Onderbaas € 2.500), de kaart tilt dat tot € 50.000 (Zwart), het hoogste geldt; VIP × 1,2 en High roller × 1,4 (Onderbaas € 3.000 en € 3.500), nooit boven € 50.000; de hoogste inzet is altijd te kiezen, ook als hij tussen twee treden van de ladder valt. Brons vanaf € 10.000 ingezet bij de slots (±200 draaien van € 50 op rang 0). Banner: "Jouw max € 2.500" (je eigen grens gaat voor); het kaartblad zegt dat Zwart tot € 50.000 gaat. Kaart telt gewogen met het huisvoordeel, winst per draai hooguit € 25 mln. casino-data.js `RANG_DRAAI`, `limieten`, `treden`]
 - Storend: een Onderbaas met € 280 mln kan op Suikerbaron hooguit **€ 100** per draai (VIP € 200, High roller € 250,
   Visdief € 50). Op elke banner staat "Tot € 50.000". Om Brons te halen moet je ±200 keer draaien. Het oude spel liet
   € 10 tot € 50.000 direct uit de lijst kiezen. De eigenaar vroeg precies om dit terug. Verwacht: de inzet volgens rang ligt
   voor een Onderbaas al in de duizenden, en "Tot € 50.000" staat er alleen als het met de kaart echt kan.
+- [hersteld door I4: zie hierboven, de grens is nu precies × 1,2 en × 1,4]
 - Storend: Lidmaatschap belooft "Inzetgrens in het casino 40% hoger" voor High roller; in het spel is VIP 100% hoger
   (€ 200 tegen € 100) en High roller 150% (€ 250). De lijn 100/120/140 is in het casino niet te zien.
+- [hersteld door I4: geen tabelcijfers meer op het speelsaldo en de kaartregel (lobby.css, kern.css)]
 - Klein: het speelsaldo "€ 280.000.000" staat in een letter met wijde punten ("€ 280 . 000 . 000"), anders dan alle andere
   bedragen. `147-s15-lobby.png`. "Draai" is de enige hoofdknop die niet in kapitalen staat.
 
 ### S7. Lidmaatschap: de lijn snap je in één blik (goed), de pagina is te lang (storend)
 - "DE KAART" met Gratis 100%, VIP 120%, High roller 140%, wachttijd per klus (15 / 12,5 / 10,7 s) en energie per uur. Dat
   is precies wat de eigenaar vroeg. `168-s32-lid.png`. Op Misdaden staat bij elke klus "VIP +20%" of "High roller +40%".
+- [hersteld door I4: bovenaan je stand, de lijn (100 / 120 / 140%) met één knop of stand per maat, het codeveld; de drie maten, de geruststelling, Gelijk voor iedereen en Alles naast elkaar staan achter één uitklapper "Meer". Getest: dicht hooguit 1.600 px op 390]
 - Storend: de pagina is 4.510 px. Na de tabel komen dezelfde drie maten nog eens als kaarten (met "S", "M", "L" als
   etiket, wat nergens uitgelegd wordt), dan vier blokken uitleg, een codeveld, een lijst "Gelijk voor iedereen" en "Alles
   naast elkaar". `169-s32b-lid-vol.png`. Verwacht: tabel, één knop per maat, de rest achter "Meer".
+- [hersteld door I4: `/game/jij/lidmaatschap` stuurt door naar `/game/jij/lid` (server 301 en in de router)]
 - Klein: `/game/jij/lidmaatschap` geeft "Deze pagina bestaat niet (meer)"; de pagina zit op `/game/jij/lid`.
 
 ### S8. Uitkijken: zie S3. Verhoor niet gespeeld
 - Verhoor zit achter de cel; in deze 30 minuten niet in de cel beland met de gevorderde accounts. Niet nagekeken.
+
+### Slotblik, hertest 21:10 (verse database `ow_p1t`, server 3831 opnieuw gestart, 390 × 844)
+- **S6 bevestigd.** Onderbaas op Suikerbaron, hoogste inzet en het label "Jouw max" in de lobby: gratis € 2.500, VIP € 3.000,
+  High roller € 3.500 (precies 120% en 140%). Blackjack: € 25.000 / € 30.000 / € 35.000. Brons na 4 draaien op max
+  (€ 10.000 ingezet). `174` tot `186-t-*.png`. Klein, nieuw: na Brons zegt de kaart "Brons: Tot € 250 per draai" terwijl je
+  € 3.500 per draai zet; dat leest als een verlaging. Beter: "Brons: tot € 3.500 per draai" (het hoogste van rang en kaart).
+- **S5 deels.** Bedragen staan heel ("€ 14.441", geen afgekapte bedragen gevonden), namen in gewone letters: **bevestigd**.
+  Maar met het label "High roller +40%" ernaast breken lange klusnamen nu midden in een woord: "Een gemeentel / ijke
+  aanbeste / ding", "De vrijhavenk / luis". `184-t-Hr-klussen.png`. **Nog niet goed** (storend): label onder de naam zetten,
+  of de naam laten afbreken tussen woorden (`overflow-wrap: normal` met `hyphens`).
+- **S3 bevestigd.** Rondeteller is nu "1/3"; titels Nakijken, Meekijken, Volgen, Kluis kraken, Overval, Hacken en Sluipen staan
+  heel (gemeten: geen overloop). `187` tot `193-t-mg-*.png`. Uitkijken zelf zat niet in deze klussen, maar gebruikt dezelfde balk.
+- **S7 bevestigd.** Lidmaatschap is 2.146 px (was 4.510): eigen lid, de tabel 100/120/140, code, "Meer". `195-t-lid-vol.png`.
+  `/game/jij/lidmaatschap` brengt je nu naar de pagina. Klein: het rondje "Dit heb je nu, tot maandag 18 januari 2027, 21:08"
+  staat in een smalle kolom van 7 regels.
+
+Definitief oordeel P1: **akkoord voor livegang**, op voorwaarde dat het afbreken midden in klusnamen (S5) eerst hersteld is;
+dat is een kleine CSS-wijziging maar staat op het scherm dat de eigenaar het meest ziet.

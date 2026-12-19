@@ -34,16 +34,18 @@
 .kk__kop{display:flex;align-items:center;gap:var(--s-3);min-inline-size:0}
 .kk__ico{flex:none;display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:10px;
   background:color-mix(in oklab,var(--kk-kleur) 16%,var(--vlak-2));color:var(--kk-kleur)}
-.kk__naam{flex:1;min-inline-size:0;margin:0;font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-s);text-transform:uppercase;letter-spacing:.03em}
+/* de naam van de klus in gewone letters (groepsleiding na slotblik S1): koppen en knoppen blijven Big Shoulders */
+.kk__naam{flex:1;min-inline-size:0;margin:0;font-family:var(--f-tekst);font-weight:var(--g-half);font-size:var(--t-l);line-height:var(--l-s);text-transform:none;letter-spacing:0}
 .kk__i{flex:none;position:relative;display:grid;place-items:center;inline-size:32px;block-size:32px;margin:-4px -6px -4px 0;border:0;border-radius:50%;
   background:transparent;color:var(--tekst-2);cursor:pointer}
 .kk__i::after{content:"";position:absolute;inset:-6px}          /* raakvlak 44 px */
 .kk__i:hover{color:var(--tekst);background:var(--vlak-2)}
 .kk__i:focus-visible{box-shadow:var(--focus)}
-.kk__feiten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
-.kk__feit{display:flex;flex-direction:column;margin:0;min-inline-size:0}
-.kk__feit b{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* slotblik S5: elk getal heel in beeld (de buit van een lid is het getal waar hij voor betaalt); kolommen zo breed als hun
+   getal, de buit krijgt de ruimte; vanaf € 1 mln de korte vorm (geld.js 'krap') */
+.kk__feiten{display:grid;grid-template-columns:auto minmax(max-content,1fr) auto;gap:var(--s-2) var(--s-4)}
+.kk__feit{display:flex;flex-direction:column;margin:0}
+.kk__feit b{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap}
 .kk__feit small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
 .kk .kans--hoog{color:var(--geld)}
 .kk .kans--mid{color:var(--let-op)}

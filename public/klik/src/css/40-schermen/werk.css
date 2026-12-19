@@ -121,7 +121,7 @@
 .deal-laatste span{flex:1 1 auto}
 @keyframes werk-in{from{opacity:0;transform:translateY(6px)}}
 .deal-delen{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);margin-block-start:var(--s-3)}
-.deal-deel__kop{display:flex;align-items:center;gap:var(--s-2);font-family:var(--f-tekst);font-size:var(--t-xs);font-weight:var(--g-half);color:var(--tekst-2);
+.deal-deel__kop{text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:var(--s-2);font-family:var(--f-tekst);font-size:var(--t-xs);font-weight:var(--g-half);color:var(--tekst-2);
   margin-block-end:var(--s-1)}
 .deal-stip{inline-size:10px;block-size:10px;border-radius:50%;flex:none}
 .deal-stip--ams{/* beeld: kaartkleur van het stadsdeel */background:#B9785A}

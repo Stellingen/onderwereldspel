@@ -19,12 +19,16 @@ let h;
 test.before(async () => { h = await opzet(3341); zet(h); });
 test.after(async () => { if (h) await h.weg(); });
 
+// inzetten tot een tiende van de limiet van de rang (sinds S6 zijn die hoog): 500 rondes blijven onder de eigen verliesgrens
+const klein = l => Object.assign({}, l, { maxInzet: Object.fromEntries(Object.entries(l.maxInzet).map(([k, v]) => [k, Math.max(l.minInzet, Math.floor(v / 1000) * 100)])) });
+
 test('zwart inzetten geeft zwart terug, wit inzetten wit, tot op de cent', async () => {
   const id = await h.account({ rang: 10, bank: 0, zwart: 2e8 });
   const acc = await h.acc(id);
   const d = dobbel('zwart');
   let nu = h.klok;
-  for (let i = 0; i < 300; i++) nu = (await speelRonde(acc, 10, nu, d, { betaal: d.kies(['auto', 'zwart']) })).nu;
+  const lim = klein(h.lib.limieten(acc, 10, nu));
+  for (let i = 0; i < 300; i++) nu = (await speelRonde(acc, 10, nu, d, { betaal: d.kies(['auto', 'zwart']), lim })).nu;
   const s = await h.saldo(id);
   assert.equal(s.wit, 0);
   const r = await h.db.q(`SELECT CAST(SUM(uit_zwart - inzet_zwart) AS CHAR) AS z, CAST(SUM(uit_wit + inzet_wit) AS CHAR) AS w,
@@ -37,7 +41,7 @@ test('zwart inzetten geeft zwart terug, wit inzetten wit, tot op de cent', async
   const id2 = await h.account({ rang: 10, bank: 2e8, zwart: 2e8 });
   const acc2 = await h.acc(id2);
   nu = h.klok;
-  for (let i = 0; i < 200; i++) nu = (await speelRonde(acc2, 10, nu, d, { betaal: 'wit' })).nu;
+  for (let i = 0; i < 200; i++) nu = (await speelRonde(acc2, 10, nu, d, { betaal: 'wit', lim })).nu;
   const s2 = await h.saldo(id2);
   assert.equal(s2.zwart, 2e8);
   const r2 = await h.db.q('SELECT CAST(SUM(uit_wit - inzet_wit) AS CHAR) AS w FROM casino_ronde WHERE account_id = ?', [id2]);

@@ -64,7 +64,7 @@ module.exports = {
       {
         kop: '**Zo werkt een spel**',
         stappen: [
-          'Je kiest je inzet. Hoeveel je mag inzetten, hangt af van je rang en je lidmaatschap.',
+          'Je kiest je inzet. Hoeveel je mag inzetten, hangt af van je rang, je casinokaart en je lidmaatschap.',
           'Je speelt. De uitslag bepaalt onze server, niet je browser.',
           'Je winst staat meteen bij je geld.',
         ],

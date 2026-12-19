@@ -14,7 +14,7 @@
 /* speelsaldo groot: waar je mee speelt */
 .lobby__saldo{display:flex;flex-direction:column;gap:2px}
 .lobby__saldo-naam,.lobby__saldo-uit{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
-.lobby__saldo-getal{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
+.lobby__saldo-getal{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--tekst)}
 
 .lobby__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2)}
 

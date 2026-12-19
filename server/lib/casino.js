@@ -255,7 +255,8 @@ function bepaalInzet(spel, inzet, keuze, lim) {
   const eis = (c, max, magNul) => {
     if (!Number.isSafeInteger(c) || c < 0) throw fout(400, 'inzet', 'Die inzet klopt niet.');
     if (magNul && c === 0) return;
-    if (!opLadder(c) || c < lim.minInzet || c > max) throw fouteInzet();
+    // de ladder, of precies je hoogste inzet (die staat met VIP of High roller soms tussen twee treden)
+    if (!(opLadder(c) || (c > 0 && c === max)) || c < lim.minInzet || c > max) throw fouteInzet();
   };
   const max = s => lim.maxInzet[s];
 
@@ -264,7 +265,7 @@ function bepaalInzet(spel, inzet, keuze, lim) {
     let lijst;
     try { lijst = MOT.motor('roulette', 1).fiches(R, keuze); } catch (e) { throw fout(400, 'keuze', 'Die inzet op de tafel klopt niet.'); }
     let totaal = 0;
-    for (const f of lijst) { if (!opLadder(f.bedrag)) throw fouteInzet(); totaal += f.bedrag; }
+    for (const f of lijst) { if (!(opLadder(f.bedrag) || f.bedrag === max('roulette'))) throw fouteInzet(); totaal += f.bedrag; }
     if (inzet != null && inzet !== totaal) throw fout(400, 'inzet', 'Je inzet is niet de som van je fiches.');
     if (totaal < lim.minInzet || totaal > max('roulette')) throw fouteInzet();
     const kans = new Set(['rood', 'zwart', 'even', 'oneven', 'laag', 'hoog']);

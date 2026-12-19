@@ -169,6 +169,8 @@
     ]),
 
     // ---------------------------------------------------------------- alles naast elkaar
+    // alles behalve de lijn achter één uitklapper (slotblik S7)
+    meer: Object.freeze({ kop: 'Meer', open: 'Wat elke maat precies geeft' }),
     tabel: Object.freeze({
       kop: 'Alles naast elkaar',
       open: 'Bekijk alle verschillen',

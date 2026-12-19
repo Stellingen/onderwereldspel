@@ -41,7 +41,7 @@ test('data: vijf niveaus boven Basis, oplopend, hoogste inzet € 50.000, limiet
       for (const s in l.maxInzet) {
         assert.ok(l.maxInzet[s] >= r.maxInzet[s], 'nooit lager dan de rang');
         assert.ok(l.maxInzet[s] <= Math.max(r.maxInzet[s], D.MAX_RONDE * 100), 'nooit boven € 50.000');
-        assert.ok(D.opLadder(l.maxInzet[s] / 100), 'op de ladder: ' + s);
+        assert.ok(D.treden(l.minInzet, l.maxInzet[s]).includes(l.maxInzet[s]), 'de hoogste inzet is te kiezen: ' + s);
       }
     }
   }
@@ -63,6 +63,22 @@ test('kaart: een inzet telt naar het huisvoordeel van het spel, zodat elk niveau
   assert.equal(D.kaartGewicht('suikerbaron'), 1);
   assert.ok(D.kaartGewicht('blackjack') < 0.11, 'blackjack telt hooguit een tiende');
   assert.ok(Math.abs(D.kaartGewicht('kraslot') - 1.25) < 1e-9);
+});
+
+test('rang: € 50 op rang 0 tot € 5.000 op de hoogste rang, oplopend; VIP en High roller × 1,2 en × 1,4, nooit boven € 50.000', () => {
+  let vorig = 0;
+  for (let r = 0; r < D.RANG_DRAAI.length; r++) {
+    const g = D.limieten(r, 'gratis').maxInzet.suikerbaron;
+    assert.ok(g > vorig, 'oplopend op rang ' + r); vorig = g;
+    assert.equal(D.limieten(r, 'vip').maxInzet.suikerbaron, Math.round(g * 1.2 / 100) * 100);
+    assert.equal(D.limieten(r, 'hr').maxInzet.suikerbaron, Math.round(g * 1.4 / 100) * 100);
+  }
+  assert.equal(D.limieten(0, 'gratis').maxInzet.suikerbaron, 5000);
+  assert.equal(D.limieten(19, 'gratis').maxInzet.suikerbaron, 500000);
+  assert.ok(D.limieten(16, 'gratis').maxInzet.suikerbaron >= 100000, 'een Onderbaas zit in de duizenden');
+  assert.equal(D.limieten(19, 'hr', 5).maxInzet.suikerbaron, 5000000, 'Zwart en High roller: niet boven € 50.000');
+  // Brons binnen een avond op de inzet van rang 0 (hooguit 300 draaien)
+  assert.ok(D.KAART[1].vanaf / D.limieten(0, 'gratis').maxInzet.suikerbaron <= 300);
 });
 
 test('ante: kost 1,25 × de inzet, alleen bij Suikerbaron en Visdief, niet samen met kopen; winst rekent met de gewone inzet', async () => {

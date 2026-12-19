@@ -104,7 +104,7 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
     await page.click('.hm-lopend .werk-meer summary');
     const lid = await page.evaluate(() => [...document.querySelectorAll('.hm-lopend .werk-lid tbody tr')].map(tr => [...tr.children].map(c => c.textContent)));
     // staand: per lidmaatschap een rij (op een telefoon breken de cellen anders woord voor woord)
-    assert.deepEqual(lid, [['Gratis jij', '20 tot 60 min', '2 uur'], ['VIP', '16 tot 48 min', '1 uur 36 min'], ['High roller', '13 tot 39 min', '1 uur 18 min']]);
+    assert.deepEqual(lid, [['Gratis jij', '20 tot 60 min', '2 uur'], ['VIP', '17 tot 50 min', '1 uur 40 min'], ['High roller', '14 tot 43 min', '1 uur 26 min']]);   // wachten ÷ de lijn (1,2 en 1,4; L1)
     // het blad van De Kassier en aannemen. Het blad noemt het spel dat je echt speelt (Opdracht), de beloning en het beslag
     // met de grens (hertest punt 1 en 2; eerder stond hier het spel van de voorbereiding, Sluipen); de server krijgt alleen het id van het contract
     const verzoeken = [];
@@ -183,7 +183,7 @@ test('wraak: rode balk met afteller, laten lopen rondt hem af', async () => {
   try {
     await page.waitForSelector('.wraak');
     assert.equal(await page.getAttribute('.wraak', 'role'), 'alert');
-    assert.match(await tekst(page, '.wraak'), /Ze komen verhaal halen.*nog 2\d:\d\d.*Deze tijd loopt alleen terwijl je speelt\..*Erop af voor \d+ energie.*Laat maar lopen/);
+    assert.match(await tekst(page, '.wraak'), /Ze komen verhaal halen.*nog 2\d:\d\d.*Deze tijd loopt alleen terwijl je speelt\..*Erop af voor \d+ energie.*Laat maar lopen/i);   // kop in kapitalen (T1)
     assert.match(await tekst(page, '.sfeer__chips'), /Ze komen verhaal halen/);
     await page.click('[data-actie="hm-wraak"][data-arg="weigeren"]');
     await page.waitForSelector('.wraak--klaar');

@@ -380,7 +380,17 @@
       def.teken.beeld(doek.g, sim.spel, a, tekenCtx);
       if (def.teken.hud) {
         const h = def.teken.hud(sim.spel, tekenCtx) || '';
-        if (h !== hudTekst) { hudTekst = h; hud.textContent = h; }
+        if (h !== hudTekst) {
+          hudTekst = h;
+          // smal scherm (slotblik S3): "Ronde 2 van 5" als "2/5", zodat de titel heel blijft; voorgelezen wordt de lange vorm
+          const m = /^\S+ (\d+) van (\d+)$/.exec(h);
+          if (m) {
+            const lang = doc.createElement('span'), kort = doc.createElement('span');
+            lang.className = 'mg-hud__lang'; lang.textContent = h;
+            kort.className = 'mg-hud__kort'; kort.setAttribute('aria-hidden', 'true'); kort.textContent = m[1] + '/' + m[2];
+            hud.replaceChildren(lang, kort);
+          } else hud.textContent = h;
+        }
       }
     }
 

@@ -94,7 +94,7 @@
       }
       return { min: l.minInzet, max: l.maxInzet.hoogvlieger };
     }
-    function treden() { const L = limieten(); const t = C.data.LADDER.map(e => e * 100).filter(c => c >= L.min && c <= L.max); return t.length ? t : [L.min]; }
+    function treden() { const L = limieten(); const t = C.data.treden(L.min, L.max); return t.length ? t : [L.min]; }
     function zetInzet(c) { const t = treden(); if (!t.includes(c)) c = t.filter(x => x <= c).pop() || t[0]; inzet = c; vk.inzet = c; }
     zetInzet(inzet || treden()[0]);   // begin op de laagste inzet, zoals elk spel
 
