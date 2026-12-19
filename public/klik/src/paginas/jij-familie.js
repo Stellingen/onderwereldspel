@@ -216,17 +216,15 @@
     const j = d.jij;
     return h`<div class="fam-kop__wapen" aria-hidden="true">${wapen(mijn.id, 112)}</div>
       <div class="fam-kop__tekst">
-        <p class="fam-kop__boven">${t.jouwFamilie}</p>
         <h1 tabindex="-1" id="fam-t">${mijn.naam}</h1>
-        <p>${t.sterk(mijn.sterk)}</p>
         <div class="fam-kop__chips">
           <span class="chip">${ico('ster')}${t.jouwEer} ${TX().punten(j.eer)}</span>
           <span class="chip">${ico('trofee')}${t.plek(mijn.plek)}</span>
           ${j.stoel ? h`<span class="chip chip--messing">${ico('kroon')}${t.stoel[j.stoel]}</span>` : ''}
           ${lidTier() ? h`<span class="chip ${lidTier() === 2 ? 'chip--hr' : 'chip--vip'}">${ico('kroon')}${TX().lidNamen[lidTier()]}</span>` : ''}
           ${OW.aanzien.chip(OW.aanzien.mijn())}
+          <span class="fam-kop__klein">${t.sinds(dag(j.sinds))} · <button type="button" class="link fam-kop__weg" data-actie="fam-weg">${t.weggaan}</button></span>
         </div>
-        <p class="fam-kop__klein">${t.sinds(dag(j.sinds))} · <button type="button" class="link fam-kop__weg" data-actie="fam-weg">${t.weggaan}</button></p>
       </div>`;
   }
 

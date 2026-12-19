@@ -188,7 +188,10 @@
 /* ---------------------------------------------------------------- tabs, filters en raster */
 .uit-hoofd{grid-area:hoofd;min-inline-size:0}
 .uit-tabs{margin-block-end:var(--s-3)}
-@media (width < 640px){.uit-tabs .tab{flex:1 1 auto;justify-content:center;padding:0 var(--s-2)}}
+.uit-tabs{gap:0}
+.uit-tabs .tab{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:var(--t-s)}
+/* het tabblad Achtergrond (kaarten uit achtergrond.css): zoveel kolommen als er passen */
+.uit .ag-lijst{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .uit-plekken,.uit-winkels,.uit-stijlen{display:flex;flex-wrap:wrap;gap:6px;margin-block-end:var(--s-3)}
 .uit-plekknop{display:inline-flex;align-items:center;gap:5px;min-block-size:36px;padding:0 10px;border-radius:var(--r-rond);background:var(--vlak);
   border:1px solid var(--lijn-sterk);font-size:var(--t-s);color:var(--tekst-2);position:relative}

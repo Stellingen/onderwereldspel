@@ -521,9 +521,17 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
         const [x, y, b, h] = MG.stats.persoon.jij.rechthoek.map(v => Math.round(v * sc));
         const x0 = Math.max(0, x), y0 = Math.max(0, y);
         const d = c.getContext('2d').getImageData(x0, y0, Math.min(b, c.width - x0), Math.min(h, c.height - y0)).data;
-        let n = 0;
-        for (let i = 0; i < d.length; i += 4) for (const q of doelen) if (Math.abs(d[i] - q[0]) + Math.abs(d[i + 1] - q[1]) + Math.abs(d[i + 2] - q[2]) <= 30) { n++; break; }
-        return { n };
+        // pixels in een toon van de jas; `nieuw`: die er bij de vorige meting (zelfde zaad, zelfde beeld) nog niet zo waren.
+        // De man staat op een donkere vloer en heeft een warme huid: een toon van de jas komt daar ook voor, dus tellen
+        // we wat er door de jas bij komt, niet alleen wat er is.
+        const vorig = window.__jasVorig, zo = new Uint8Array(d.length >> 2);
+        let n = 0, nieuw = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          for (const q of doelen) if (Math.abs(d[i] - q[0]) + Math.abs(d[i + 1] - q[1]) + Math.abs(d[i + 2] - q[2]) <= 30) { zo[i >> 2] = 1; n++; break; }
+          if (zo[i >> 2] && vorig && vorig.length === zo.length && !vorig[i >> 2]) nieuw++;
+        }
+        window.__jasVorig = zo;
+        return { n, nieuw };
       });
       await page.keyboard.press('Escape');
       await page.evaluate(() => document.querySelector('.mg-paneel button:nth-of-type(3)').click());
@@ -531,11 +539,11 @@ test('nep-klok: een aangetrokken jas uit de kast staat ook in de minigame aan', 
       return r;
     };
     const zonder = await meet();
-    // (de oranje werkjas van eerst bestaat niet meer in de catalogus; een vervallen stuk verdwijnt stil uit de kast)
+    // (de oranje werkjas van eerst bestaat niet meer in de catalogus: een vervallen stuk verdwijnt stil uit de kast)
     await page.evaluate(() => OW.kleding.zet({ aan: { jas: { id: 'leer', variant: 'cognac-leer' } }, toon: {} }));
     const met = await meet();
-    console.log(`# kast in de minigame: cognac leren jas ${zonder.n} → ${met.n} pixels`);
-    assert.ok(met.n > 100 && met.n > zonder.n * 5 + 50, `de jas staat aan in de minigame: ${zonder.n} → ${met.n} pixels`);
+    console.log(`# kast in de minigame: cognac leren jas ${zonder.n} → ${met.n} pixels, ${met.nieuw} nieuw`);
+    assert.ok(met.nieuw > 1000 && met.nieuw > zonder.n, `de jas staat aan in de minigame: ${zonder.n} → ${met.n} pixels, ${met.nieuw} nieuw`);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

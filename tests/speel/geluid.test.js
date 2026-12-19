@@ -4,7 +4,8 @@
 //  2. elk geluid offline gerenderd (OfflineAudioContext, 48 kHz): hoorbaar, nooit oversturen, geen NaN, kort genoeg,
 //     en elke stem wordt weer stil (geen hangende toon);
 //  3. de knop: één klik zet het geluid uit (aria-pressed, icoon), daarna speelt niets; nog een klik zet het weer aan;
-//  4. het allereerste geluid na het laden (in de klik die het geluid vrijgeeft) klinkt ook, kort na die klik.
+//  4. het allereerste geluid na het laden (in de klik die het geluid vrijgeeft) klinkt ook, kort na die klik;
+//  5. geld erbij (eenvoudronde E5): een grotere buit klinkt voller en langer, een kleine blijft kort.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -64,7 +65,7 @@ test('pas na de eerste aanraking een context; daarna speelt elke naam', async ()
 test('elk geluid offline gerenderd: hoorbaar, niet overstuurd, kort en schoon', async () => {
   const metingen = await page.evaluate(async () => {
     const uit = {};
-    const proeven = OW.geluid.namen.map(n => [n, {}]).concat([['geld-erbij', { groot: true }], ['afteller', { laatste: true }]]);
+    const proeven = OW.geluid.namen.map(n => [n, {}]).concat([['geld-erbij', { groot: true }], ['geld-erbij', { maat: 0.6, label: 'midden' }], ['afteller', { laatste: true }]]);
     for (const [n, o] of proeven) {
       const sr = 48000, ctx = new OfflineAudioContext(2, sr * 2.5, sr);
       OW.geluid._intern.bouw(ctx, n, Object.assign({ variatie: false }, o));
@@ -81,7 +82,7 @@ test('elk geluid offline gerenderd: hoorbaar, niet overstuurd, kort en schoon', 
           if (a > 0.00316) { laatsteHoorbaar = Math.max(laatsteHoorbaar, i); if (eerste < 0 || i < eerste) eerste = i; }
         }
       }
-      uit[n + (o.groot ? ' groot' : o.laatste ? ' laatste' : '')] = {
+      uit[n + (o.groot ? ' groot' : o.laatste ? ' laatste' : o.label ? ' ' + o.label : '')] = {
         piek, rms: Math.sqrt(som / (buf.length * 2)), nan, duur: laatsteHoorbaar / sr, begin: eerste / sr
       };
     }
@@ -93,9 +94,28 @@ test('elk geluid offline gerenderd: hoorbaar, niet overstuurd, kort en schoon', 
     assert.ok(m.piek > 0.05, `${naam}: hoorbaar (piek ${m.piek.toFixed(3)})`);
     assert.ok(m.piek < 0.95, `${naam}: stuurt niet over (piek ${m.piek.toFixed(3)})`);
     assert.ok(m.begin < 0.01, `${naam}: begint meteen (${m.begin.toFixed(4)} s)`);
-    const max = MAX_DUUR[basis] + (naam.endsWith('groot') ? 0.8 : naam.endsWith('laatste') ? 0.6 : 0);
+    const max = MAX_DUUR[basis] + (naam.endsWith('groot') ? 0.8 : naam.endsWith('midden') ? 0.6 : naam.endsWith('laatste') ? 0.6 : 0);
     assert.ok(m.duur <= max, `${naam}: hoorbaar ${m.duur.toFixed(2)} s, hooguit ${max} s`);
   }
+});
+
+test('geld erbij: een grotere buit klinkt voller en langer', async () => {
+  const m = await page.evaluate(async () => {
+    const uit = [];
+    for (const maat of [0, 0.35, 0.7, 1]) {
+      const sr = 48000, ctx = new OfflineAudioContext(2, sr * 2, sr);
+      OW.geluid._intern.bouw(ctx, 'geld-erbij', { variatie: false, maat });
+      const buf = await ctx.startRendering();
+      let energie = 0, laatst = 0;
+      for (let k = 0; k < 2; k++) { const d = buf.getChannelData(k); for (let i = 0; i < d.length; i++) { energie += d[i] * d[i]; if (Math.abs(d[i]) > 0.00316) laatst = Math.max(laatst, i); } }
+      uit.push({ maat, energie, duur: laatst / sr });
+    }
+    return uit;
+  });
+  console.log('# geld erbij: ' + m.map(x => `maat ${x.maat}: ${x.duur.toFixed(2)} s, energie ${x.energie.toFixed(0)}`).join('; '));
+  for (let i = 1; i < m.length; i++) assert.ok(m[i].energie > m[i - 1].energie, `maat ${m[i].maat} klinkt voller dan ${m[i - 1].maat}`);
+  assert.ok(m[0].duur <= MAX_DUUR['geld-erbij'], `een kleine buit is kort (${m[0].duur.toFixed(2)} s)`);
+  assert.ok(m[3].duur > m[0].duur + 0.4, `een grote buit klinkt langer na (${m[3].duur.toFixed(2)} s)`);
 });
 
 test('de knop zet het geluid uit en weer aan', async () => {

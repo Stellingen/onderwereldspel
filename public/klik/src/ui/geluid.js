@@ -6,7 +6,9 @@
  *
  *   OW.geluid.speel(naam, opties)   speelt meteen, gepland op de audioklok (geen setTimeout). Geeft true als het klinkt.
  *                                   opties: { kanaal, toon (factor, 1 = gewoon), luid (0..1, standaard 1), over (s later
- *                                   op de audioklok), bij (een tijd op de audioklok), groot (geld), laatste (afteller),
+ *                                   op de audioklok), bij (een tijd op de audioklok), laatste (afteller),
+ *                                   geld: bedrag (centen) met gewoon (de gewone buit, centen), of maat (0..1), of groot
+ *                                   (= maat 1): een grote buit klinkt voller (meer munten, een zak, een ting),
  *                                   aantal (fiches), duur (rol, s), variatie (false = altijd precies gelijk) }
  *   OW.geluid.volume(kanaal, v)     kanaal 'hoofd', 'interface', 'spel', 'casino' of 'sfeer' ('meldingen' = 'interface');
  *                                   v van 0 tot 1. Zonder v: de huidige waarde.
@@ -341,6 +343,17 @@
     return oscs;
   }
 
+  // hoe groot geld klinkt (0..1): maat zelf, groot = 1, of uit het bedrag (centen). Met gewoon (de gewone buit van deze
+  // klus) telt de verhouding: de helft 0, gewoon 1/3, dubbel 2/3, vier keer 1. Zonder: € 1 → 0, € 100 → 0,4, € 100.000 → 1
+  function geldMaat(o) {
+    if (o.maat !== undefined && Number.isFinite(+o.maat)) return klem(+o.maat);
+    if (o.groot) return 1;
+    const b = +o.bedrag;
+    if (!(b > 0)) return 0;
+    if (+o.gewoon > 0) return klem((Math.log2(b / +o.gewoon) + 1) / 3);
+    return klem(Math.log10(b / 100) / 5);
+  }
+
   // ---------------------------------------------------------------- de geluiden
   // elke functie krijgt x = { c, t, r (toonfactor), luid, uit, o (opties), bron(node, eind) } en tekent op de audioklok
   const KLANKEN = {
@@ -369,20 +382,24 @@
     } },
 
     'geld-erbij': { kanaal: 'spel', galm: 0.18, maak(x) {
-      const groot = !!x.o.groot;
-      // munten die op elkaar vallen; groot: een stroom die steeds dichter op elkaar komt en eindigt met een heldere ting
-      const tijden = groot ? [0, 0.07, 0.13, 0.18, 0.22, 0.255, 0.285, 0.31] : [0, 0.06];
-      tijden.forEach((na, i) => {
-        const t = x.t + na;
+      // munten die op elkaar vallen. Hoe groter de buit, hoe meer munten (2 tot 10), hoe dichter ze op het eind op elkaar
+      // komen, met een zware zak eronder en daarna een heldere ting (vanaf maat 0,55) en een tweede erboven (vanaf 0,85)
+      const m = geldMaat(x.o);
+      const n = Math.round(2 + m * 8), span = 0.06 + 0.3 * m;
+      for (let i = 0; i < n; i++) {
+        const t = x.t + (n > 1 ? span * (1 - Math.pow(1 - i / (n - 1), 1.7)) : 0);
         const f = 2400 + rnd() * 800;
         ruis(x, { t, f: 7500, filter: 'highpass', d: 0.008, g: 0.1 });
-        bel(x, { t, f, d: 0.2, g: (groot ? 0.09 : 0.12) * (1 - i * 0.05), delen: MUNT });
-      });
-      if (groot) {
-        const t = x.t + 0.34;
-        bel(x, { t, f: 1319, d: 0.7, g: 0.1, delen: KLOK });
-        bel(x, { t: t + 0.06, f: 1760, d: 0.8, g: 0.09, delen: KLOK });
-        ruis(x, { t, f: 9000, filter: 'highpass', a: 0.02, d: 0.35, g: 0.025 });
+        bel(x, { t, f, d: 0.2, g: (0.12 - 0.03 * m) * (1 - 0.4 * i / n), delen: MUNT });
+      }
+      if (m >= 0.4) toon(x, { t: x.t, f: 150, naar: 70, glijd: 0.12, a: 0.004, d: 0.16, g: 0.12 + 0.1 * m });
+      if (m >= 0.55) {
+        const t = x.t + span + 0.03;
+        bel(x, { t, f: 1319, d: 0.45 + 0.3 * m, g: 0.1, delen: KLOK });
+        if (m >= 0.85) {
+          bel(x, { t: t + 0.06, f: 1760, d: 0.8, g: 0.09, delen: KLOK });
+          ruis(x, { t, f: 9000, filter: 'highpass', a: 0.02, d: 0.35, g: 0.025 });
+        }
       }
     } },
 
@@ -627,7 +644,7 @@
     stand() { laad(); return Object.assign({}, inst, { context: c ? c.state : 'geen', stemmen: stemmen.filter(s => c && s.eind > c.currentTime + 0.03).length }); },
     // voor tests: een geluid los opbouwen in een eigen (offline) context, en het toeval vastzetten
     _intern: {
-      KLANKEN, MAX_STEMMEN, STANDAARD,
+      KLANKEN, MAX_STEMMEN, STANDAARD, geldMaat,
       bouw(ctx, naam, o) {
         const vorige = ruisBuf; ruisBuf = maakRuis(ctx);
         const nat = ctx.createConvolver(); nat.buffer = maakGalm(ctx); nat.connect(ctx.destination);

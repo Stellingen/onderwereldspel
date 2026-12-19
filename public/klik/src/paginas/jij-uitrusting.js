@@ -36,6 +36,8 @@
   const RECHTS = ['handen', 'pols', 'ring', 'riem', 'tas', 'broek', 'schoenen'];
   const ICO = { hoofd: 'pet', gezicht: 'bril', mond: 'lach', oor: 'stip', nek: 'diamant', bovenlijf: 'shirt', jas: 'jas', overjas: 'jas',
     handen: 'handschoen', pols: 'horloge', ring: 'zegelring', riem: 'broek', tas: 'tas', broek: 'broek', schoenen: 'schoen' };
+  // Achtergrond hoort sinds 19 december bij Uitrusting (paginas/achtergrond.js tekent het paneel; /game/jij/achtergrond komt hier)
+  const TABS = ['kast', 'winkels', 'verzameling', 'achtergrond'];
   const RIJ_MAX = 3;                            // stukken per rij op 'Alles' in de winkel
   const ZELD_KLASSE = { G: 'gewoon', O: 'ongewoon', Z: 'zeldzaam', E: 'episch', L: 'legendarisch' };
   // hoogte van de man in css-px; de pagina zet --uit-pop zelf (css/40-schermen/uitrusting.css heeft dezelfde standaard)
@@ -519,7 +521,7 @@
       ${f.uit ? h`<p class="uit-uit"><span class="chip chip--messing">${ico('masker', 'ico ico--s')}${t.uitBadge(t.uitstraling[f.uit], uitN)}</span></p>
           <ul class="uit-uit__lijst">${past.length ? h`<li class="is-beter">${t.uitPast(t.soortLijst(past.map(s => t.soorten[s])))}</li>` : ''}
           ${niet.length ? h`<li class="is-slechter">${t.uitNiet(t.soortLijst(niet.map(s => t.soorten[s])))}</li>` : ''}</ul>`
-        : h`<p class="uit-uit"><span class="chip">${ico('masker', 'ico ico--s')}${t.uitGeen}</span></p><p class="kleur-2 uit-klein">${t.uitGeenZin}</p>`}
+        : h`<p class="kleur-2 uit-klein">${t.uitGeenZin}</p>`}
       ${rijen.length ? h`<ul class="uit-meters">${rijen.map(k => meter(k, f, fp))}</ul>` : ''}
       ${sets.length ? h`<div class="uit-sets"><p class="uit-zinnen__kop">${t.sets}</p><ul>${sets.map(s => {
         const m = f.sets[s];
@@ -585,7 +587,7 @@
   function tabsHtml() {
     const t = TX();
     return h`<div class="tabs uit-tabs" role="tablist" aria-label="${t.titel}">
-      ${['kast', 'winkels', 'verzameling'].map(k => h`<button type="button" role="tab" class="tab" id="uit-tab-${k}" aria-controls="uit-paneel" aria-selected="${st.tab === k ? 'true' : 'false'}" tabindex="${st.tab === k ? '0' : '-1'}" data-actie="uit-tab" data-arg="${k}">${t.tabs[k]}</button>`)}</div>`;
+      ${TABS.map(k => h`<button type="button" role="tab" class="tab" id="uit-tab-${k}" aria-controls="uit-paneel" aria-selected="${st.tab === k ? 'true' : 'false'}" tabindex="${st.tab === k ? '0' : '-1'}" data-actie="uit-tab" data-arg="${k}">${t.tabs[k]}</button>`)}</div>`;
   }
   function plekFilter(metAlles, telling) {
     const t = TX(), C = CAT();
@@ -686,6 +688,7 @@
   function paneelHtml() {
     if (st.tab === 'winkels') return winkelsHtml();
     if (st.tab === 'verzameling') return verzamelingHtml();
+    if (st.tab === 'achtergrond') return OW.achtergrond && OW.achtergrond.paneel ? OW.achtergrond.paneel() : '';
     return kastHtml();
   }
 
@@ -693,21 +696,21 @@
   OW.pagina('jij-uitrusting', {
     pad: PAD, titel: 'Uitrusting',
     bouw(root, p) {
-      const vraagTab = new URLSearchParams(location.search).get('tab');
-      st = OW.uitrusting.st = { d: null, fout: null, bezig: null, v: 0, tab: ['kast', 'winkels', 'verzameling'].includes(vraagTab) ? vraagTab : 'kast', plek: 'alles', winkel: 'lange-markt', pas: null,
+      const vraagTab = (OW.achtergrond && OW.achtergrond.vraag && OW.achtergrond.vraag()) || new URLSearchParams(location.search).get('tab');
+      st = OW.uitrusting.st = { d: null, fout: null, bezig: null, v: 0, tab: TABS.includes(vraagTab) ? vraagTab : 'kast', plek: 'alles', winkel: 'lange-markt', pas: null,
         munt: 'zwart', stijl: null, lokaal: null, naamVoor: null, naamWaarde: '', pop: null, popH: 0, dpr: 1, laag: 'alle', toneel: null, zoom: true };
       const mijn = st;
       p.vak(root, () => [!!TX(), !!CAT(), !!st.d, !!st.fout], () => {
         const t = TX();
         if (!t) return '';
-        if (!CAT() || (!st.d && !st.fout)) return h`<div class="stapel uit"><header class="paginakop"><div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header><p class="skelet uit-laden">${t.laden}</p></div>`;
+        if (!CAT() || (!st.d && !st.fout)) return h`<div class="stapel uit"><header class="plekkop"><h1 tabindex="-1">${t.titel}</h1></header><p class="skelet uit-laden">${t.laden}</p></div>`;
         w.requestAnimationFrame(zoekDoek);
         if (!st.d) {
-          return h`<div class="stapel uit"><header class="paginakop"><div><h1 tabindex="-1">${t.titel}</h1></div></header>
+          return h`<div class="stapel uit"><header class="plekkop"><h1 tabindex="-1">${t.titel}</h1></header>
             <div class="foutvak"><p>${(st.fout && st.fout.fout) || t.fout}</p><button type="button" class="knop" data-actie="uit-opnieuw">${t.opnieuw}</button></div></div>`;
         }
         return h`<div class="uit">
-          <header class="paginakop uit__kop"><div><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></div></header>
+          <header class="plekkop uit__kop"><h1 tabindex="-1">${t.titel}</h1><p>${t.zin}</p></header>
           <div class="uit-links"><section class="uit-podium" aria-label="${t.pop('')}">
             <div class="uit-podium__zaal" aria-hidden="true"><i class="uit-podium__lamp"></i><i class="uit-podium__lamp uit-podium__lamp--2"></i><i class="uit-podium__rek"></i><i class="uit-podium__vloer"></i></div>
             <div class="uit-slots uit-slots--links" data-vak="uit-links"></div>
@@ -742,11 +745,12 @@
       });
       p.vak('uit-zij', () => [!!st.d, kast(), pasSl(), st.munt, st.naamVoor == null ? -1 : st.naamVoor, st.d ? st.d.kast.teltVanaf > nu() : false, (w.T && w.T.tegoed && [w.T.tegoed.bank, w.T.tegoed.zwart].join(':')) || ''],
         () => { if (!st.d) return ''; OW.naTekenen(() => vulBeelden(true)); return h`${vergelijkHtml()}${totaalHtml()}`; });
-      p.vak('uit-som', () => [!!st.d, kast(), pasSl()], () => (st.d ? somHtml() : ''));
+      p.vak('uit-som', () => [!!st.d, kast(), pasSl()], () => (st.d && st.pas ? somHtml() : ''));
       p.vak('uit-of', () => [!!st.d, kast(), st.naamVoor == null ? -1 : st.naamVoor], () => (st.d ? outfitsHtml() : ''));
       p.vak('uit-tabs', () => [!!st.d, st.tab], () => (st.d ? tabsHtml() : ''));
       // het raster hangt niet van het passen af: een tik zet alleen aria-pressed (zie uit-pas), zodat de pop meteen staat
-      p.vak('uit-paneel', () => [!!st.d, st.v, st.tab, st.plek, st.laag, st.winkel, st.stijl || '', JSON.stringify(aanNu()), JSON.stringify(toonNu())],
+      p.vak('uit-paneel', () => [!!st.d, st.v, st.tab, st.plek, st.laag, st.winkel, st.stijl || '', JSON.stringify(aanNu()), JSON.stringify(toonNu()),
+        st.tab === 'achtergrond' && OW.achtergrond ? OW.achtergrond.sleutel() : ''],
         () => { if (!st.d) return ''; voorbereiden(); OW.naTekenen(() => vulBeelden(false)); return paneelHtml(); });
 
       // het doek: één keer opzetten zodra het er is (en bij een andere breedte)
@@ -776,8 +780,11 @@
       // ---------------------------------------------------------------- acties
       p.actie('uit-opnieuw', () => haal());
       p.actie('uit-tab', arg => {
-        st.tab = ['kast', 'winkels', 'verzameling'].includes(arg) ? arg : 'kast';
+        st.tab = TABS.includes(arg) ? arg : 'kast';
+        if (st.tab === 'achtergrond' && OW.achtergrond) OW.achtergrond.haal();
       });
+      if (OW.achtergrond && OW.achtergrond.koppel) OW.achtergrond.koppel(p);
+      if (st.tab === 'achtergrond' && OW.achtergrond) OW.achtergrond.haal();
       p.actie('uit-filter', arg => { st.plek = arg; });
       p.actie('uit-laag', arg => { st.laag = ['alle', 'straat', 'midden', 'top'].includes(arg) ? arg : 'alle'; });
       p.actie('uit-winkel', arg => { st.winkel = arg; });

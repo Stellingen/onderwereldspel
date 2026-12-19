@@ -1,8 +1,11 @@
-/* paginas/achtergrond.js (M3-08, ontwerp 06 §5.3 en §7, advies 06-karakter/09 §3.6 en §3.7): Jij › Achtergrond op
- * /game/jij/achtergrond, plus Mo's opdracht "Kies je achtergrond" in de doelstrook.
+/* paginas/achtergrond.js (M3-08, ontwerp 06 §5.3 en §7, advies 06-karakter/09 §3.6 en §3.7): je achtergrond, sinds
+ * 19 december het tabblad Achtergrond in Jij › Uitrusting, plus Mo's opdracht "Kies je achtergrond" in de doelstrook.
+ * /game/jij/achtergrond blijft bestaan en gaat naar Uitrusting op dat tabblad.
  *
- * Wat je ziet: bovenaan een sfeerbeeld (de straat bij nacht met jouw man) en Mo die vraagt wat je hiervoor deed.
- * Daaronder acht kaarten: naam, twee zinnen, en drie regels in gewone woorden (goed in, minder in, speel je zo); de getallen
+ *   OW.achtergrond.paneel()   html van het tabblad; .haal() vraagt de stand op; .koppel(p) meldt de actie ag-kies aan;
+ *                             .sleutel() voor het vak; .vraag() zegt één keer of Uitrusting op Achtergrond moet openen
+ *
+ * Wat je ziet: één regel uitleg, de stand van je wissel, en acht kaarten: naam, twee zinnen, en drie regels in gewone woorden (goed in, minder in, speel je zo); de getallen
  * pas bij "Precies". Eén knop per kaart: kiezen (de eerste keer en de eerste 72 uur gratis) of wisselen voor 1 × I(r).
  * Alles wat telt rekent de server (GET /api/achtergrond, POST /api/achtergrond/kies); de pagina toont wat hij zegt.
  *
@@ -17,7 +20,6 @@
   const PAD = '/game/jij/achtergrond';
   const TX = () => OW.teksten.achtergrond;
   const A = () => OW.data.achtergronden;
-  const P = () => OW.Persoon;
   const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const euro = c => OW.geld.tekst(c, { soort: 'kosten' });
@@ -39,33 +41,9 @@
     });
   }
 
-  // ---------------------------------------------------------------- sfeerbeeld: de straat bij nacht en jij ervoor
-  function tekenKop(doek, persoon) {
-    const dagdeel = document.documentElement.getAttribute('data-dagdeel') || 'avond';
-    // de leeftijd volgt je rang: de spec (met je rang) zit in de sleutel, zodat een promotie hem opnieuw tekent
-    const spec = persoon && P() ? P().spec(persoon, {}, { rang: OW.manKiezer ? OW.manKiezer.rangNu() : 0 }) : null;
-    const sl = dagdeel + '|' + (spec ? spec.sleutel : '');
-    if (doek.__ag === sl) return;
-    doek.__ag = sl;
-    if (OW.straatbeeld) { doek.__straat = null; OW.straatbeeld.teken(doek, { zaad: 41 }); }
-    const g = doek.getContext('2d');
-    // een lantaarn met een lichtkegel waar jij staat
-    const lx = 1010;
-    const kegel = g.createRadialGradient(lx, 250, 10, lx, 250, 230);
-    kegel.addColorStop(0, 'rgba(255,214,140,.34)'); kegel.addColorStop(1, 'rgba(255,214,140,0)');
-    g.fillStyle = kegel; g.fillRect(lx - 260, 40, 520, 290);
-    if (persoon && P() && P().beeldNu) {
-      try {
-        const d = P().beeldNu(spec, { beeld: 'heel', maat: 300, dpr: 1, lod: 'hoog', houding: 'zakken' });
-        const hh = 300, bb = d.width * hh / d.height;
-        g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(lx, 318, bb * 0.42, 9, 0, 0, Math.PI * 2); g.fill();
-        g.drawImage(d, lx - bb / 2, 326 - hh, bb, hh);
-      } catch (e) { /* zonder pop blijft het decor staan */ }
-    }
-  }
-
   // ---------------------------------------------------------------- de pagina
-  let st = null;
+  const st = { d: null, versie: 0, bezig: null };
+  const UITRUSTING = '/game/jij/uitrusting';
 
   // "vandaag 14:05", "morgen 14:05" of "14 december 14:05" (tijd van Amsterdam)
   function wanneer(ms) {
@@ -124,27 +102,17 @@
     return r.length ? h`<div class="ag-status">${r}</div>` : '';
   }
 
-  function geraamte() {
+  // het paneel in Uitrusting: één regel uitleg, de stand van je wissel en de acht kaarten
+  function paneel() {
     const t = TX();
     return h`<div class="ag" data-achtergrond-pagina>
-      <section class="ag-kop" aria-labelledby="ag-t">
-        <canvas class="ag-kop__beeld" width="1200" height="330" aria-hidden="true" data-eigen></canvas>
-        <span data-vak="ag-beeld" hidden></span>
-        <div class="ag-kop__tekst">
-          <a class="terug" href="/game/jij" data-nav>${ico('pijl-l', 'ico ico--s')}${t.terug}</a>
-          <h1 id="ag-t" tabindex="-1">${t.titel}</h1>
-          <p class="ag-kop__mo"><b>${t.moNaam}</b> ${t.mo}</p>
-        </div>
-      </section>
       <p class="ag-twijfel">${ico('info', 'ico ico--s')}<span>${t.twijfel}</span></p>
-      <div data-vak="ag-status"></div>
-      <ul class="ag-lijst" data-vak="ag-lijst"></ul>
-      <p class="ag-voet">${t.regel} ${t.werktNa}</p>
+      ${statusHtml(st.d)}
+      <ul class="ag-lijst">${A().LIJST.map(a => kaartHtml(a, st.d))}</ul>
     </div>`;
   }
 
   function neem(d) {
-    if (!st) return;
     st.d = d;
     st.versie++;
     // de server schreef de stand: rev en personage overnemen (anders weigert hij de volgende bewaar)
@@ -156,35 +124,43 @@
     }
     OW.na();
   }
+  function haal() {
+    if (st.bezig) return st.bezig;
+    // de stijl van de kaarten (bundel achtergrond) komt mee; tot hij er is tekent het paneel gewoon
+    if (OW.laad && OW.laad.klaar && !OW.laad.klaar('achtergrond')) OW.laad('achtergrond').then(() => OW.na(false), () => {});
+    st.bezig = OW.api.get('/api/achtergrond').then(neem, () => {}).finally(() => { st.bezig = null; });
+    return st.bezig;
+  }
 
+  // de knop Kies of Word in het paneel (aangemeld door Uitrusting, weg met die pagina)
+  function koppel(p) {
+    p.actie('ag-kies', async (id, el) => {
+      // meteen zichtbaar: de kaart licht op terwijl de server bezig is
+      const kaart = el && el.closest('.ag-kaart');
+      if (kaart) kaart.classList.add('is-bezig');
+      try {
+        const d = await OW.api.post('/api/achtergrond/kies', { achtergrond: id });
+        neem(d);
+        const a = A().vind(id);
+        OW.meld({ soort: 'winst', titel: TX().gekozen(a.naam), tekst: d.actief ? TX().gekozenZin : TX().werktNa, ico: 'vink' });
+      } finally { if (kaart) kaart.classList.remove('is-bezig'); }
+    });
+  }
+
+  // /game/jij/achtergrond (Mo, Start, oude links): naar Uitrusting, op het tabblad Achtergrond
+  let vraagTab = null;
   OW.pagina('achtergrond', {
     pad: PAD, titel: 'Achtergrond',
-    bouw(root, p) {
-      if (!A() || !TX()) { OW.fout(new Error('achtergrond: gegevens ontbreken'), 'achtergrond'); return; }
-      st = { d: null, versie: 0 };
-      const mijn = st;
-      OW.morph(root, geraamte().html);
-      const beeld = root.querySelector('.ag-kop__beeld');
-      const persoon = () => (heeftPersoon(w.S) ? P().man(w.S.profiel.char) : null);
-      p.vak('ag-beeld', () => [document.documentElement.getAttribute('data-dagdeel') || '', w.S && w.S.profiel && JSON.stringify(w.S.profiel.char),
-        OW.manKiezer ? OW.manKiezer.rangNu() : 0],
-        () => { OW.naTekenen(() => { if (beeld.isConnected) tekenKop(beeld, persoon()); }); return ''; });
-      p.vak('ag-status', () => [mijn.versie], () => statusHtml(mijn.d));
-      p.vak('ag-lijst', () => [mijn.versie, (w.T && w.T.tegoed && w.T.tegoed.rang) || 0], () => h`${A().LIJST.map(a => kaartHtml(a, mijn.d))}`);
-      p.actie('ag-kies', async (id, el) => {
-        // meteen zichtbaar: de kaart licht op terwijl de server bezig is
-        const kaart = el && el.closest('.ag-kaart');
-        if (kaart) kaart.classList.add('is-bezig');
-        try {
-          const d = await OW.api.post('/api/achtergrond/kies', { achtergrond: id });
-          neem(d);
-          const a = A().vind(id);
-          OW.meld({ soort: 'winst', titel: TX().gekozen(a.naam), tekst: d.actief ? TX().gekozenZin : TX().werktNa, ico: 'vink' });
-        } finally { if (kaart) kaart.classList.remove('is-bezig'); }
-      });
-      OW.api.get('/api/achtergrond').then(d => { if (st === mijn) neem(d); }, () => {});
+    bouw() {
+      vraagTab = 'achtergrond';
+      setTimeout(() => OW.ga(UITRUSTING, { vervang: true }), 0);
     }
   });
 
-  OW.achtergrond = { PAD, get st() { return st; } };
+  OW.achtergrond = {
+    PAD, paneel, haal, koppel,
+    sleutel: () => [st.versie, (w.T && w.T.tegoed && w.T.tegoed.rang) || 0].join('|'),
+    vraag: () => { const v = vraagTab; vraagTab = null; return v; },
+    get st() { return st; }
+  };
 })(globalThis);

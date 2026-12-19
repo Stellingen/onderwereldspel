@@ -1,0 +1,74 @@
+/* Het moment van een nieuwe rang (ui/rang-op.js, eenvoudronde E5). Schermvullend, één tik sluit. De rang in grote letters
+   in de kleur van de plek (op Start goud), het personage groot, daaronder wat je nu krijgt. Telefoon: alles onder elkaar;
+   computer: het personage links. Beweging alleen met transform en opacity, één keer; bij minder beweging niets. */
+@layer componenten{
+dialog.blad--moment.rang-op{--rang-kleur:var(--deel,var(--messing));
+  inset:0;margin:0;inline-size:100%;block-size:100%;max-inline-size:none;max-block-size:none;border:0;border-radius:0;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"kop" "persoon" "ouder" "lijst" "voet" "tik";
+  align-content:center;justify-items:center;text-align:center;cursor:pointer;
+  background:radial-gradient(90% 55% at 50% 30%,color-mix(in oklab,var(--rang-kleur) 30%,transparent),transparent 70%),var(--bg-diep);
+  animation:rang-op-in 260ms var(--e-uit)}
+body[data-deel="start"] dialog.rang-op,body:not([data-deel]) dialog.rang-op{--rang-kleur:var(--messing)}
+dialog.rang-op::backdrop{background:var(--bg-diep)}
+/* stralen achter de rang: één keer een halve draai, dan stil */
+dialog.rang-op::before{display:block;content:"";position:fixed;inset:-50%;margin:0;inline-size:auto;block-size:auto;border-radius:0;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,color-mix(in oklab,var(--rang-kleur) 10%,transparent) 0deg 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(closest-side,#000 10%,transparent 75%);mask:radial-gradient(closest-side,#000 10%,transparent 75%);
+  transform:translateY(-12%) rotate(12deg);animation:rang-op-stralen 2400ms var(--e-uit) both}
+dialog.rang-op .blad__kop{grid-area:kop;padding:var(--s-6) var(--s-4) var(--s-2);justify-content:center;inline-size:100%}
+dialog.rang-op .blad__titels{display:flex;flex-direction:column-reverse;align-items:center;gap:var(--s-1);padding:0}
+dialog.rang-op .blad__uitleg{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2)}
+dialog.rang-op .blad__kop h2{font-family:var(--f-kop);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.01em;color:var(--rang-kleur);
+  font-size:min(5.5rem,calc((100vw - var(--s-8)) / (var(--letters,10) * .7)));line-height:1;text-wrap:balance;
+  text-shadow:0 2px 0 rgb(0 0 0 / .35),0 0 36px color-mix(in oklab,var(--rang-kleur) 45%,transparent);animation:rang-op-naam 620ms 80ms var(--e-veer) both}
+dialog.rang-op .blad__inhoud{display:contents}
+.rang-op__persoon{grid-area:persoon;block-size:var(--maat,260px);display:grid;place-items:end center;animation:rang-op-persoon 700ms 160ms var(--e-uit) both}
+.rang-op__persoon canvas{block-size:100%;inline-size:auto;max-inline-size:100%;filter:drop-shadow(0 12px 18px rgb(0 0 0 / .5))}
+.rang-op__ouder{grid-area:ouder;margin:var(--s-1) var(--s-4) 0;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);max-inline-size:34ch}
+.rang-op__lijst{grid-area:lijst;inline-size:min(440px,100% - 2 * var(--s-4));margin-block-start:var(--s-3);text-align:start;display:flex;flex-direction:column;gap:var(--s-2)}
+.rang-op__lijstkop{font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2);text-align:center}
+.rang-op__klussen,.rang-op__open{list-style:none;margin:0;padding:0}
+.rang-op__klussen{display:flex;flex-direction:column;gap:var(--s-1)}
+.rang-op__rij{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s-2);align-items:center;margin:0;padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-m);background:color-mix(in oklab,var(--vlak) 80%,transparent);border-inline-start:3px solid var(--rang-kleur);
+  animation:rang-op-rij 360ms calc(420ms + var(--i,0) * 70ms) var(--e-uit) both}
+.rang-op__rij .ico{grid-row:span 2;color:var(--rang-kleur)}
+.rang-op__rij b{font-weight:var(--g-half);font-size:var(--t-m);line-height:var(--l-s)}
+.rang-op__rij small{grid-column:2;font-size:var(--t-s);line-height:var(--l-s);color:var(--geld)}
+.rang-op__rij--geld{border-inline-start-color:var(--geld)}
+.rang-op__rij--geld .ico,.rang-op__rij--geld b{color:var(--geld)}
+.rang-op__rij--geld small{color:var(--tekst-2)}
+.rang-op__open{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2)}
+.rang-op__open li{display:inline-flex;align-items:center;gap:6px;padding:6px var(--s-3);border-radius:var(--r-rond);font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);
+  background:color-mix(in oklab,var(--rang-kleur) 16%,transparent);border:1px solid color-mix(in oklab,var(--rang-kleur) 45%,transparent);
+  animation:rang-op-rij 360ms calc(420ms + var(--i,0) * 70ms) var(--e-uit) both}
+.rang-op__open .ico{color:var(--rang-kleur)}
+dialog.rang-op .blad__voet{grid-area:voet;border:0;padding:var(--s-5) var(--s-4) var(--s-1);inline-size:min(440px,100%)}
+.rang-op__tik{grid-area:tik;margin:0 0 var(--s-5);font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
+
+@media (width >= 1024px){
+  dialog.blad--moment.rang-op{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"persoon kop" "persoon ouder" "persoon lijst" "persoon voet" "persoon tik";
+    align-content:center;column-gap:var(--s-10);padding-inline:max(var(--s-8),calc((100% - 1120px) / 2))}
+  dialog.rang-op .blad__kop h2{font-size:min(6rem,calc(40vw / (var(--letters,10) * .7)))}
+  .rang-op__persoon{justify-self:end;place-items:center end}
+  dialog.rang-op .blad__kop,.rang-op__lijst,dialog.rang-op .blad__voet,.rang-op__ouder,.rang-op__tik{justify-self:start}
+  dialog.rang-op .blad__titels{align-items:flex-start}
+  dialog.rang-op .blad__kop{justify-content:flex-start;padding-inline:0}
+  .rang-op__ouder{margin-inline:0;text-align:start}
+  .rang-op__lijstkop{text-align:start}
+  .rang-op__open{justify-content:flex-start}
+  dialog.rang-op .blad__voet{padding-inline:0}
+}
+@keyframes rang-op-in{from{opacity:0}}
+@keyframes rang-op-naam{0%{transform:scale(.6);opacity:0}70%{opacity:1}}
+@keyframes rang-op-persoon{from{transform:translateY(24px);opacity:0}}
+@keyframes rang-op-rij{from{transform:translateY(10px);opacity:0}}
+@keyframes rang-op-stralen{from{transform:translateY(-12%) rotate(-40deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  :root:not([data-beweging="vol"]) dialog.rang-op,:root:not([data-beweging="vol"]) dialog.rang-op::before,:root:not([data-beweging="vol"]) dialog.rang-op .blad__kop h2,
+  :root:not([data-beweging="vol"]) .rang-op__persoon,:root:not([data-beweging="vol"]) .rang-op__rij,:root:not([data-beweging="vol"]) .rang-op__open li{animation:none}
+}
+:root[data-beweging="weinig"] dialog.rang-op,:root[data-beweging="weinig"] dialog.rang-op::before,:root[data-beweging="weinig"] dialog.rang-op .blad__kop h2,
+:root[data-beweging="weinig"] .rang-op__persoon,:root[data-beweging="weinig"] .rang-op__rij,:root[data-beweging="weinig"] .rang-op__open li{animation:none}
+}

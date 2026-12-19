@@ -1,7 +1,8 @@
 'use strict';
 // M2-20 in de browser: Jij (lijst met zoeken), Jij › Familie en Jij › Ranglijst (ontwerp 03 §3.1 en §4.8, 01 §11).
-//  1. Jij: personage groot, rang en stap, de zes onderdelen met statusregel; zoeken vindt ook wat dicht is (met de rang),
-//     / zet de focus in het veld, Enter gaat naar de eerste uitkomst; geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag.
+//  1. Jij (19 december): kop JIJ, compact blok met personage, rang en lidlabel, het raster van alle open plekken in
+//     gekleurde groepen met een regel stand, dicht hooguit één rij; voor een nieuwe speler binnen anderhalf scherm op 390;
+//     zoeken vindt ook wat dicht is (met de rang), / zet de focus in het veld, Enter gaat naar de eerste uitkomst.
 //  2. Familie: de twaalf families met hun eis, lid worden en weggaan (met vraag), stand en afteller, slag en duel eerlijk
 //     uit zolang het spel er niet is, een fout van de server in gewone woorden.
 //  3. Ranglijst: vijf lijsten met tabs (ook met de pijltjes), filter alleen gratis, je eigen plek met buren, verder laden
@@ -78,32 +79,83 @@ test.after(async () => {
   if (db) await db.sluit();
 });
 
-test('Jij: personage, rang, negen onderdelen (Achtergrond, Uiterlijk en Doelen erbij) en zoeken; 390 en 1440 in Nacht en Dag', async () => {
+test('Jij: kop, compact blok met personage, het raster van alle plekken met stand; 390 en 1440 in Nacht en Dag', async () => {
+  // eenvoudronde 19 december: Jij is de kaart van het hele spel, zoals Meer in het oude spel
   const { staat } = await speler();
   for (const breed of [390, 1440]) for (const thema of ['nacht', 'dag']) {
     const { context, page, fouten } = await open(staat, { breed, thema });
     try {
-      await page.waitForSelector('.jij-held h1');
-      // de tekenaar van personen (M3) wordt verbouwd; tekent hij, dan moet het personage groot in beeld staan
+      await page.waitForSelector('.jij-raster .jij-tegel');
+      // de stand komt van de server (training, werk, ranglijst): wachten tot hij er staat
+      await page.waitForFunction(() => /\d/.test(document.querySelector('[data-k="werk"] .jij-tegel__stand').textContent)
+        && /#/.test(document.querySelector('[data-k="ranglijst"] .jij-tegel__stand').textContent));
       const tekent = await page.evaluate(() => { try { OW.Persoon.beeldNu(OW.Persoon.VOORBEELDEN[0], { beeld: 'hoofd', maat: 48 }); return true; } catch (e) { return false; } });
       if (tekent) await page.waitForFunction(() => !document.querySelector('.jij-held__pop').hidden);
       const uit = await page.evaluate(() => ({
+        h1: [...document.querySelectorAll('#pagina h1')].map(x => x.textContent),
+        kop: getComputedStyle(document.querySelector('.plekkop h1')).textTransform,
         rang: document.querySelector('.jij-held__rang').textContent.trim(),
-        titels: [...document.querySelectorAll('.jij-tegels .rij__titel')].map(x => x.textContent),
-        pop: document.querySelector('.jij-held__pop').getBoundingClientRect().height,
+        lid: document.querySelector('.jij-held [data-lid]').textContent.trim(),
         held: document.querySelector('.jij-held').getBoundingClientRect().height,
-        stad: (r => [r.getAttribute('href'), r.querySelector('.rij__sub').textContent, !!r.querySelector('.chip--vip')])(document.querySelector('[data-k="stad"] a'))
+        groepen: [...document.querySelectorAll('.jij-groep')].map(g => g.dataset.groep),
+        open: [...document.querySelectorAll('a.jij-tegel')].map(a => [a.dataset.k, a.getAttribute('href'), a.querySelector('.jij-tegel__stand').textContent.trim()]),
+        dicht: [...document.querySelectorAll('.jij-tegel.is-dicht')].map(a => [a.dataset.k, a.querySelector('.jij-tegel__stand').textContent.trim()]),
+        rasterOnder: document.querySelector('.jij-raster').getBoundingClientRect().bottom + scrollY,
+        kleuren: new Set([...document.querySelectorAll('.jij-groep:not([data-groep="straks"]) .jij-groep__kop')].map(k => getComputedStyle(k).color)).size
       }));
-      assert.equal(uit.rang, 'Ritselaar, stap 1 van 5');
-      // de Pixelstad ligt stil: de rij gaat naar de pagina in aanbouw en zegt wanneer hij opent
-      if (Date.now() < LID.STAD_OPENT) assert.deepEqual(uit.stad, ['/game/stad', 'In aanbouw, opent 25 december', false]);
-      assert.deepEqual(uit.titels, ['Uitrusting', 'Achtergrond', 'Uiterlijk', 'Trainen en bijkomen', 'Doelen', 'Familie', 'Ranglijst', 'Lidmaatschap', 'Profiel en instellingen']);
-      if (tekent) assert.ok(uit.pop > uit.held * 0.8, 'personage groot in beeld');
-      else test.diagnostic?.('tekenaar tekent nu niet: grootte van het personage niet gecontroleerd');
+      assert.deepEqual(uit.h1, ['Jij']);
+      assert.equal(uit.kop, 'uppercase', 'grote kop in kapitalen');
+      assert.equal(uit.rang, 'Ritselaar');
+      assert.equal(uit.lid, 'Gratis');
+      assert.ok(uit.held <= 220, `compact blok: ${uit.held}`);
+      assert.deepEqual(uit.groepen, ['misdaden', 'casino', 'geld', 'leven', 'macht', 'overig', 'straks']);
+      assert.ok(uit.kleuren >= 5, 'elke groep een eigen kleur: ' + uit.kleuren);
+      const k = Object.fromEntries(uit.open.map(x => [x[0], x]));
+      // elke open plek in één tik, met een regel stand
+      assert.deepEqual(Object.keys(k), ['klussen', 'werk', 'autos', 'bajes', 'casino', 'bank', 'beurs', 'bezit', 'witwassen', 'uitrusting', 'uiterlijk', 'trainen',
+        'familie', 'ranglijst', 'doelen', 'lid', 'instellingen', 'stad', 'verhaal', 'hulp']);
+      assert.equal(k.uitrusting[1], '/game/jij/uitrusting');
+      assert.equal(k.uitrusting[2], 'Nog niets aan');
+      assert.equal(k.bajes[2], 'vrij');
+      assert.match(k.ranglijst[2], /^(ongeveer )?#\d+$/);
+      assert.match(k.werk[2], /^€ [\d.]+ per uur$/);
+      assert.match(k.trainen[2], /^100% gezond$|klaar/);
+      assert.match(k.klussen[2], /kunnen nu|kan nu|weer over/);
+      assert.equal(k.lid[2], 'Gratis');
+      // de Pixelstad ligt stil: de tegel zegt wanneer hij opent
+      if (Date.now() < LID.STAD_OPENT) assert.equal(k.stad[2], 'Opent 25 december');
+      for (const x of uit.open) assert.ok(x[2].length > 0, `${x[0]}: een regel stand`);
+      // wat dicht is: één rij, met de rang
+      assert.deepEqual(uit.dicht, [['huurmoord', 'vanaf Soldaat']]);
+      if (breed === 390) assert.ok(uit.rasterOnder <= 844 * 1.5 + 400, `raster gevorderd op 390: ${uit.rasterOnder}`);
       assert.deepEqual(await breedte(page), [breed, breed], `geen zijwaarts scrollen op ${breed} ${thema}`);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }
+});
+
+test('Jij voor een nieuwe speler: het hele raster in anderhalf scherm op 390, dichte plekken hooguit één rij', async () => {
+  const { staat } = await speler({ xp: 0 });
+  const { context, page, fouten } = await open(staat, { breed: 390 });
+  try {
+    await page.waitForSelector('.jij-raster .jij-tegel');
+    const uit = await page.evaluate(() => ({
+      onder: document.querySelector('.jij-raster').getBoundingClientRect().bottom + scrollY,
+      open: [...document.querySelectorAll('a.jij-tegel')].map(a => a.dataset.k),
+      dicht: [...document.querySelectorAll('.jij-tegel.is-dicht')].map(a => [a.dataset.k, a.querySelector('.jij-tegel__stand').textContent.trim()]),
+      rijen: new Set([...document.querySelectorAll('.jij-tegel.is-dicht')].map(a => Math.round(a.getBoundingClientRect().top))).size,
+      held: document.querySelector('.jij-held').getBoundingClientRect().height
+    }));
+    assert.ok(uit.onder <= 844 * 1.5, `raster eindigt op ${Math.round(uit.onder)} px`);
+    assert.ok(uit.held <= 220);
+    assert.deepEqual(uit.open, ['klussen', 'werk', 'bajes', 'uitrusting', 'uiterlijk', 'ranglijst', 'doelen', 'lid', 'instellingen', 'stad', 'verhaal', 'hulp']);
+    assert.deepEqual(uit.dicht, [['trainen', 'vanaf Straatschoffie'], ['casino', 'vanaf Loopjongen'], ['bank', 'vanaf Loopjongen']]);
+    assert.equal(uit.rijen, 1, 'dicht: één rij');
+    // één tik naar een plek van een andere tab
+    await page.click('a.jij-tegel[data-k="werk"]');
+    await page.waitForFunction(() => location.pathname === '/game/straat/werk');
+    assert.deepEqual(fouten, []);
+  } finally { await context.close(); }
 });
 
 test('Jij: zoeken vindt ook wat dicht is, / en Enter werken', async () => {

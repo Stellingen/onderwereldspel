@@ -1,5 +1,5 @@
 {
-  "bron": "docs/revamp/FEITEN.md §3.1 en ontwerp 01 §5, in seconden per lidmaatschap (gratis, vip, hr). Training hr 70 min x 0,65 = 45,5 min; FEITEN rondt dat af op 45.",
+  "bron": "docs/revamp/FEITEN.md §3.1 en ontwerp 01 §5, in seconden per lidmaatschap (gratis, vip, hr). Training hr 70 min x 0,65 = 45,5 min; FEITEN rondt dat af op 45. Wachttijd per klus 15 s (eenvoudronde 19 december).",
   "timers": {
     "energie": [60, 48, 40],
     "gezondheid": [60, 60, 60],
@@ -19,7 +19,7 @@
     "dealRonde": [120, 96, 78],
     "vastgoedHouden": [259200, 259200, 259200]
   },
-  "klusWacht": { "min": [60, 48, 39], "max": [1080, 864, 702] },
+  "klusWacht": [15, 12, 9.75],
   "training": { "niveau0": [600, 480, 390], "niveau24": [4200, 3360, 2730] },
   "celMax": [3600, 2880, 2340],
   "energieBeginnersdag": [20, 16, 13.333333333333334]

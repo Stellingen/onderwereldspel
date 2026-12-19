@@ -28,7 +28,7 @@
     opnieuw: 'Opnieuw proberen',
     pop: function (naam) { return naam ? naam + ' in wat je nu draagt' : 'Jij in wat je nu draagt'; },
 
-    tabs: Object.freeze({ kast: 'Jouw kast', winkels: 'Winkels', verzameling: 'Verzameling' }),
+    tabs: Object.freeze({ kast: 'Jouw kast', winkels: 'Winkels', verzameling: 'Verzameling', achtergrond: 'Achtergrond' }),
     alles: 'Alles',
     plekken: Object.freeze({
       hoofd: 'Hoofd', gezicht: 'Gezicht', mond: 'Mond', oor: 'Oor', nek: 'Nek', bovenlijf: 'Bovenlijf', jas: 'Jas', overjas: 'Overjas',

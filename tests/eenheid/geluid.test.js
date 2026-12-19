@@ -135,7 +135,8 @@ test('elke naam speelt zonder fout, op de audioklok binnen één frame', () => {
     assert.ok(namen.includes(n), 'naam ontbreekt: ' + n);
   }
   const proeven = namen.map(n => [n, {}]).concat([
-    ['geld-erbij', { groot: true }], ['afteller', { laatste: true }], ['fiche', { aantal: 5 }], ['rol', { duur: 2 }],
+    ['geld-erbij', { groot: true }], ['geld-erbij', { bedrag: 3100, gewoon: 5000 }], ['geld-erbij', { bedrag: 9e7 }], ['geld-erbij', { maat: 0.6 }],
+    ['afteller', { laatste: true }], ['fiche', { aantal: 5 }], ['rol', { duur: 2 }],
     ['geld.klein'], ['geld.groot'], ['klus.gelukt'], ['klus.mislukt'], ['rang.promotie'], ['politie.sirene'], ['ui.fout'],
     ['klaar'], ['casino.terug'], ['geld.erbij'], ['slot open'], ['klik', { kanaal: 'sfeer' }], ['klik', { kanaal: 'meldingen' }]
   ]);
@@ -158,6 +159,32 @@ test('elke naam speelt zonder fout, op de audioklok binnen één frame', () => {
   const voor = ctx.starts.length;
   v.G.speel('kaart', { over: 0.25 });
   assert.ok(Math.min(...ctx.starts.slice(voor)) >= ctx.currentTime + 0.25);
+});
+
+// eenvoudronde E5: een grote buit klinkt groter (meer munten, langer, een ting); een kleine blijft kort
+test('geld erbij: hoe groter de buit naast de gewone buit, hoe meer munten en hoe langer', () => {
+  const M = venster().G._intern.geldMaat;
+  assert.equal(M({}), 0);
+  assert.equal(M({ groot: true }), 1, 'groot blijft het grootste');
+  assert.equal(M({ maat: 0.3, groot: true }), 0.3, 'maat gaat voor');
+  assert.equal(M({ bedrag: 2500, gewoon: 5000 }), 0, 'de helft van gewoon: het kleinste');
+  assert.ok(Math.abs(M({ bedrag: 5000, gewoon: 5000 }) - 1 / 3) < 1e-9, 'gewoon: een derde');
+  assert.equal(M({ bedrag: 20000, gewoon: 5000 }), 1, 'vier keer gewoon: het grootste');
+  assert.ok(M({ bedrag: 10000 }) < M({ bedrag: 1e6 }) && M({ bedrag: 1e7 }) === 1, 'zonder gewoon: naar het bedrag');
+  const v = venster();
+  tik(v);
+  const ctx = v.ctx();
+  const meet = o => {
+    ctx.currentTime += 5;
+    const voor = ctx.starts.length, k0 = ctx.knopen.length;
+    assert.equal(v.G.speel('geld-erbij', Object.assign({ variatie: false }, o)), true);
+    const eind = Math.max(...ctx.knopen.slice(k0).map(k => k.eind || 0)) - ctx.currentTime;
+    return { starts: ctx.starts.length - voor, eind };
+  };
+  const klein = meet({ bedrag: 2000, gewoon: 5000 }), gewoon = meet({ bedrag: 5000, gewoon: 5000 }), groot = meet({ bedrag: 40000, gewoon: 5000 });
+  assert.ok(klein.starts < gewoon.starts && gewoon.starts < groot.starts, `meer klanken bij meer buit: ${klein.starts}, ${gewoon.starts}, ${groot.starts}`);
+  assert.ok(groot.eind > klein.eind + 0.3, `een grote buit klinkt langer na (${klein.eind.toFixed(2)} tegen ${groot.eind.toFixed(2)} s)`);
+  assert.ok(klein.eind < 0.5, 'een kleine buit is kort');
 });
 
 // ---------------------------------------------------------------- 3. volumes

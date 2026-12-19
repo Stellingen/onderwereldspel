@@ -1,4 +1,4 @@
-/* teksten/achtergrond.js (M3-08, ontwerp 06 §7, advies 06-karakter/09 §3.1 en §3.6): de pagina Achtergrond en Mo's opdracht.
+/* teksten/achtergrond.js (M3-08, ontwerp 06 §7, advies 06-karakter/09 §3.1 en §3.6): het tabblad Achtergrond in Uitrusting en Mo's opdracht.
  * De kaartteksten zelf staan bij de gegevens (gedeeld/data/achtergronden.js). Draait in Node en in de browser
  * (OW.teksten.achtergrond).
  */
@@ -10,17 +10,12 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   return {
-    titel: 'Waar kom je vandaan?',
-    terug: 'Jij',
-    mo: 'Je eerste klus zit erop. Voor ik je meer geef: wat deed je hiervoor?',
-    moNaam: 'Mo',
-    twijfel: 'Weet je het nog niet? Student is overal een beetje goed in. Je kunt drie dagen gratis wisselen.',
+    twijfel: 'Wat deed je voor je de straat op ging? Twijfel je, kies Student: die is overal een beetje goed in.',
     veilig: 'Veilige keuze',
     goed: 'Goed in',
     minder: 'Minder in',
     speel: 'Speel je zo',
     getallen: 'Precies',
-    regel: 'Telt het hele spel mee, voor leden en gratis spelers precies hetzelfde.',
     vanaf: rang => `Deze speelstijl gaat open vanaf ${rang}`,
     kies: naam => `Kies ${naam}`,
     wissel: (naam, bedrag) => `Word ${naam} voor ${bedrag}`,

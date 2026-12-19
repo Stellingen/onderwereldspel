@@ -84,3 +84,60 @@ dus "Uitleg opnieuw tonen" zet het terug). Andere spellen (bajes, auto's, casino
 - E2: in die run mislukte de eerste klus van een nieuwe speler twee keer bij willekeurig spelen ("Mislukt, 2 XP", geen
   buit). Is dat de bedoeling binnen de zachte start? De energie per klus is nu 2 of 3 bij een tank van 180: 88 klussen
   voor de tank leeg is (het herontwerp noemde ±14 per tank).
+
+## E4 (start), stand bij afronden
+- Klus nu gebruikt `OW.klusKaart.koppel(p)` en `kk.plek(id)` (dank E1). Na een klus blijft dezelfde kaart 6 s staan zolang hij op wacht staat (de banner), daarna de volgende beste. Tijdens een minigame wisselt de kaart nooit.
+- Klaar voor je gebruikt `OW.doel.strook(...)` (id `mo-*`, niet naar Misdaden), GET /api/training (vanaf de rang van training: klaar of plek vrij) en GET /api/bezit (vanaf Loopjongen: een zaak met `kasVol`), hooguit eens per 30 s bij een bezoek aan Start.
+- De chip Doelen staat er pas vanaf klus 6 (`OW.klussen.info().klusNr > 5`).
+- Pixelstad: één regel onderaan Start op de telefoon; op de computer niet (de zijbalk toont "Naar de stad 25 dec" al).
+- Tests aangepast: tests/speel/pagina-start.test.js (herschreven), pagina-doelen.test.js (blok → chip), persoon-leeftijd.test.js (`.straatbeeld__pop` → `.rangblok__buste`), site/testfase.test.js (chip in `.start-groet`).
+- Voor E6: testfase.test.js faalt nu op de chip Testversie in Jij (`.jij-held__chips [data-testfase]`); de chip op Start werkt.
+- Voor E5/E3: persoon-leeftijd.test.js faalt in de twee promotietests op het venster "Nieuwe rang" (`.moment__persoon[data-trap]`) en op `.hud__pop` die na de promotie t1 houdt; het deel van Start (de buste wordt t2) haalt hij wel.
+- Voor E3: tests/eenheid/css.test.js "tokens en fonts samen hooguit 8 KB" faalt (8.297 bytes, 02-tokens.css).
+
+## E5 feest (buit en rang)
+Klaar en te gebruiken (bestanden van E5: ui/teller.js, ui/geluid.js, ui/rang-op.js, teksten/feest.js, css teller.css en rang-op.css):
+- Geld in de HUD: `OW.teller` telt nu hooguit 600 ms (omhoog 300 tot 600 ms naar grootte, omlaag 300 ms) en licht groen op bij erbij,
+  rood bij eraf. Niets wacht op de teller. De schil hoeft hiervoor niets te veranderen.
+- Gedeelde vorm van een uitslag: klasse `feest` plus `feest--goed`, `feest--perfect` (goed gespeeld), `feest--mis` of `feest--gepakt`.
+  Korte inkomende beweging, kop (`<b>`) in kapitalen in Bitter, kleur per soort (goud met een glans voor perfect, gestippeld en dof
+  voor mislukt, rood voor gepakt). Staat in de laag schermen met twee klassen, dus hij wint van de eigen kleuren en animatie van
+  `.kk__uitslag--*`; minder beweging zet hem stil.
+- Losse uitslag: `OW.uitslagLos({ soort, tekst, regel, klus })` (soort als hierboven). Kleine banner onder de HUD, geen blad,
+  na 3,8 s weg, je tikt erdoorheen, niet voorgelezen (dat blijft `OW.meld({ groep: 'klus' })`). Met `klus: id` verschijnt hij
+  niet als de kaart `.kk[data-k=id]` op de pagina staat, dus je mag hem altijd aanroepen.
+- Munt: `OW.geluid.speel('geld-erbij', { bedrag, gewoon })` (centen; gewoon = de gewone buit van de klus) klinkt groter naarmate de
+  buit groter is dan gewoon (2 tot 10 munten, een zak, een ting). `{ groot: true }` blijft werken (= het grootste).
+- Rang omhoog: `OW.rangOp(naar, van)` toont het schermvullende moment (rang groot in `--deel`, op Start goud; personage groot met de
+  overgang van B4 als de leeftijdstrap wisselt; de nieuwe klussen bij naam met hun buit en wat opengaat uit de regels; geluid
+  rang-omhoog; één tik sluit). Het wacht zelf: 1,1 s na de uitslag, nooit tijdens een minigame of casinospel en nooit over een
+  ander venster (ook niet over het keuzeblad na gepakt); komt er een spel tussen, dan na dat spel. Het canvas heet ook
+  `.moment__persoon` en de leeftijdsregel `.moment__tekst`, zodat persoon-leeftijd.test.js het vindt.
+
+Nodig van E1 (straat-klussen.js; ik heb dat bestand niet aangeraakt):
+1. Banner: zet `feest feest--<vorm>` op `.kk__uitslag`, met vorm `perfect` als de kop "schoon" is (`!u.overslaan && u.s >= 0.9`),
+   anders `b.soort` (goed, mis, gepakt). Bijvoorbeeld in maakBanner `vorm: soort === 'goed' && schoon ? 'perfect' : soort` en in de
+   html `class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm}"`. Je eigen kleuren en `kk-in`/`kk-schud` mogen blijven
+   (de feestvorm wint) of weg.
+2. Geluid in verwerk(): `geluid('geld-erbij', { bedrag: u.buit, gewoon: k.gem })` in plaats van `{ groot: ... }`; bij de eerste klus
+   mag `{ groot: true }` blijven.
+3. Vlucht zonder kaart: in vlucht(), direct na `kaart(k.id).banner = {...}`:
+   `OW.uitslagLos({ soort: x.ontsnapt ? 'goed' : 'gepakt', tekst: kaart(k.id).banner.tekst, regel: kaart(k.id).banner.regel, klus: k.id });`
+
+Nodig van E3 (ui/schil.js, promotie(); E3 is klaar, dus voor wie schil.js nu beheert): vervang de laatste twee regels
+```js
+    if ((w.MG && w.MG.bezig) || OW.venster.open) return;
+    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst, knop: 'Verder', ouder: ouder ? { van: vorige, naar: r.rang } : null });
+```
+door
+```js
+    if (OW.rangOp) { OW.rangOp(r.rang, vorige); return; }
+    if ((w.MG && w.MG.bezig) || OW.venster.open) return;
+    OW.moment({ kop: 'Nieuwe rang', titel: r.naam, tekst, knop: 'Verder', ouder: ouder ? { van: vorige, naar: r.rang } : null });
+```
+Nu gaat een promotie midden in een minigame verloren (alleen de melding); OW.rangOp wacht tot het spel klaar is.
+
+Voor E2: de server geeft geen geldbeloning bij een nieuwe rang (het oude spel gaf "Rangbeloning € 150"). Komt die er, geef hem
+mee in het antwoord; `OW.rangOp(naar, van, { beloning })` zet hem dan bovenaan de lijst.
+
+Gedeeld bestand: public/klik/bundels.json kreeg twee regels (teksten/feest.js in kern, rang-op.css in klik).

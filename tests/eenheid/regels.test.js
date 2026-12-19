@@ -31,7 +31,7 @@ test('alle 60 klussen kloppen exact met de vastgelegde tabel uit 01 §6.3', () =
   assert.equal(tabel.length, 60);
   assert.equal(M.KLUSSEN.length, 60);
   const velden = ['rang', 'id', 'naam', 'soort', 'spel', 'en', 'kans', 'lo', 'hi', 'xp', 'wacht', 'hitte', 'cel',
-    'inleg', 'steekpenning', 'boete', 'weggestuurd', 'aangifte', 'gezondheid', 'fiod'];
+    'inleg', 'steekpenning', 'boete', 'aangifte', 'gezondheid', 'fiod', 'pak'];
   tabel.forEach((verwacht, i) => {
     const k = M.KLUSSEN[i];
     for (const v of velden) assert.deepEqual(k[v], verwacht[v], `${verwacht.id}.${v}`);
@@ -48,10 +48,16 @@ test('klussen: unieke ids, 3 per rang, aantallen per soort, basiskans per soort'
   const bereik = { straat: [72, 80], kraak: [58, 66], geweld: [52, 60], fraude: [68, 70], smokkel: [58, 66], invloed: [65, 67] };
   for (const k of M.KLUSSEN) {
     assert.ok(k.kans >= bereik[k.soort][0] && k.kans <= bereik[k.soort][1], k.id);
-    assert.equal(k.hitte[1], 3 * k.hitte[0], `${k.id}: hitte mislukt = 3 x gelukt`);
-    assert.ok(k.en >= 5 && k.en <= 24, k.id);
-    assert.ok(k.wacht >= 60 && k.wacht <= 18 * 60, k.id);
+    assert.ok(Math.abs(k.hitte[1] - 3 * k.hitte[0]) < 0.011, `${k.id}: hitte mislukt = 3 x gelukt`);
+    // eenvoudronde: een klus kost 3 tot 8 energie en staat 15 s op wacht (alleen die klus)
+    assert.ok(k.en >= 3 && k.en <= 8, k.id);
+    assert.equal(k.wacht, 15, k.id);
     assert.ok(k.cel <= 60, k.id);
+    if (M.SOORTEN[k.soort].cel) assert.ok(k.cel >= 1, `${k.id}: elke klus met een celstraf, ook op rang 0`);
+    // hitte, pakkans, schade en FIOD per klus schalen met de energie (per energiepunt zoals in 01 §6.3)
+    const d = M.deel(k.rang, k.soort, k.en);
+    assert.ok(d > 0.25 && d <= 1, `${k.id}: deel ${d}`);
+    assert.ok(Math.abs(k.pak - M.SOORTEN[k.soort].pak * d) < 0.006, k.id);
     if (k.soort === 'straat') assert.ok(k.rang <= 4, k.id);
     if (k.soort === 'invloed') assert.ok(k.rang >= 8, k.id);
     assert.strictEqual(M.klus(k.id), k);
@@ -76,11 +82,10 @@ test('alle bedragen zijn hele centen', () => {
       };
       const b = K.buit(o, rnd());
       assert.ok(E.isCent(b), `${k.id}: buit ${b}`);
-      // ondergrens: niets doen (score onder NIETS_S) geeft × NIETS_BUIT (0,70), minder dan overslaan (besluit 12 dec, nacht)
-      assert.ok(b >= Math.floor(k.lo * K.G.NIETS_BUIT) && b <= Math.ceil(k.hi * 2), `${k.id}: buit ${b} buiten bereik`);
+      assert.ok(b >= Math.floor(k.lo * K.G.BUIT_S_BASIS) && b <= Math.ceil(k.hi * 2), `${k.id}: buit ${b} buiten bereik`);
     }
-    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0), E.centen(k.lo * 0.8));
-    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0.999999999), E.centen(k.hi * 0.8));
+    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0), k.lo);
+    assert.equal(K.buit({ klus: k, rang: k.rang, stap: 1, overslaan: true }, 0.999999999), k.hi);
   }
   for (const t of ['vip', 'hr']) for (const v of ['maand', 'jaar', 'los']) assert.ok(E.isCent(LID.prijs[t][v]));
   for (let r = 0; r < 20; r++) for (const f of [E.W, E.U, E.I]) assert.ok(E.isCent(E.centen(f(r))));
@@ -108,7 +113,7 @@ test('eenheden: W, U, I en X volgen FEITEN §1', () => {
   assert.equal(E.PLAFOND_CENT, f.plafondCent, 'plafond 1e15 cent (FEITEN §1)');
   assert.ok(E.isCent(f.plafondCent) && !E.isCent(f.plafondCent + 1));
   assert.throws(() => E.centen(f.plafondCent + 1), RangeError);
-  assert.equal(E.STARTGELD_CENT, f.startgeldCent, 'startgeld € 100 = 10 × W(0) (D102)');
+  assert.equal(E.STARTGELD_CENT, f.startgeldCent, 'startgeld € 250 = 25 × W(0) (D102, eenvoudronde 19 dec)');
   assert.equal(Math.round(E.X(19) * 10) / 10, 8.6);
   assert.throws(() => E.W(20));
   assert.throws(() => E.W(1.5));
@@ -239,7 +244,9 @@ test('de kans blijft binnen de grenzen voor alle rangen, klussen en scores', () 
     assert.ok(voor >= 5 && voor <= 90, `${k.id} rang ${rang}: kansVoor ${voor}`);
     for (const s of SCORES.concat([NaN, -1, 2])) for (const overslaan of [false, true]) {
       const x = K.kans(Object.assign({ klus: k, rang, s, overslaan }, u));
-      assert.ok(Number.isFinite(x) && x >= 5 && x <= 95, `${k.id} rang ${rang} s ${s}: kans ${x}`);
+      // niets doen (s onder NIETS_S, ook NaN en −1) is 0, anders 5..95
+      const niets = !overslaan && !(K.score(s) >= K.G.NIETS_S);
+      assert.ok(Number.isFinite(x) && (niets ? x === 0 : x >= 5 && x <= 95), `${k.id} rang ${rang} s ${s}: kans ${x}`);
       const p = K.pakkans({ klus: k, s, overslaan });
       assert.ok(p >= 0 && p <= 0.65 * 1.3 + 1e-12);
       n++;
@@ -249,80 +256,126 @@ test('de kans blijft binnen de grenzen voor alle rangen, klussen en scores', () 
   // de grenzen worden ook echt geraakt
   assert.equal(K.kansVoor({ klus: 'bedelen', rang: 19, sterren: 5, training: 10, uitrusting: 8 }), 90);
   assert.equal(K.kans({ klus: 'bedelen', rang: 19, sterren: 5, training: 10, uitrusting: 8, s: 1 }), 95);
-  assert.equal(K.kans({ klus: 'bankoverval', rang: 11, hitte: 100, gezondheid: 0, kleding: -4, s: 0 }), 5);
+  assert.equal(K.kans({ klus: 'bankoverval', rang: 11, hitte: 100, gezondheid: 0, kleding: -4, s: 0.2 }), 5);
 });
 
-test('kansformule: voorbeeld zakkenrollen uit 01 §6.2', () => {
+test('inzet (eenvoudronde): Snel rond de helft, goed spelen boven 90%, slecht spelen onder Snel, niets doen nooit buit', () => {
+  const snel = [];
+  for (const k of M.KLUSSEN) {
+    const o = { klus: k, rang: k.rang, stap: 1 };
+    const s = K.kans({ ...o, overslaan: true });
+    snel.push(s);
+    assert.equal(s, K.kansVoor(o), `${k.id}: Snel = de kans vooraf`);
+    assert.ok(s >= 45 && s <= 65, `${k.id}: Snel ${s}`);
+    assert.ok(K.kans({ ...o, s: 0.85 }) >= 90 && K.kans({ ...o, s: 0.9 }) >= 90, `${k.id}: goed spelen`);
+    assert.ok(K.kans({ ...o, s: 0.25 }) < s, `${k.id}: slordig spelen onder Snel`);
+    assert.equal(K.kans({ ...o, s: K.G.S_GELIJK }), s, `${k.id}: bij S_GELIJK even goed als Snel`);
+    for (const x of [0, 0.05, 0.149]) assert.equal(K.kans({ ...o, s: x }), 0, `${k.id}: niets doen (s ${x})`);
+    assert.equal(K.kans({ ...o, s: 0.9, niets: true }), 0, `${k.id}: weglopen of opgeven`);
+    for (const u of [0, 0.5, 0.999]) assert.equal(K.gelukt({ ...o, s: 0 }, u), false);
+    // meer spel is nooit minder kans
+    let vorige = -1;
+    for (const x of SCORES) { const p = K.kans({ ...o, s: x }); assert.ok(p >= vorige, `${k.id} s ${x}`); vorige = p; }
+  }
+  const gem = snel.reduce((a, b) => a + b) / snel.length;
+  assert.ok(gem >= 50 && gem <= 56, `Snel gemiddeld ${gem}`);
+  // moeilijk lager dan makkelijk; kleding en training tellen 1 op 1 mee
+  assert.ok(K.kansVoor({ klus: 'bankoverval', rang: 11 }) < K.kansVoor({ klus: 'bedelen', rang: 0 }));
+  assert.equal(K.kansVoor({ klus: 'zakkenrollen', rang: 0, training: 10, kleding: 4 }), K.kansVoor({ klus: 'zakkenrollen', rang: 0 }) + 14);
+});
+
+test('kansformule: voorbeeld zakkenrollen (eenvoudronde)', () => {
   const o = { klus: 'zakkenrollen', rang: 0, stap: 1 };
-  assert.equal(K.kansVoor(o), 74);
-  assert.equal(K.kans({ ...o, s: 0.9 }), 86);
-  assert.equal(K.kans({ ...o, s: 0.6 }), 77);
-  assert.equal(K.kans({ ...o, overslaan: true }), 68);
-  assert.ok(Math.abs(K.buitFactor({ ...o, s: 0.9 }) - 1.21) < 1e-12);
+  // Snel: 54 + ½ × (74 − 64) = 59; spel: 59 + 41 × (s − 0,3) / 0,55, begrensd op 95
+  assert.equal(K.kansVoor(o), 59);
+  assert.equal(K.kans({ ...o, overslaan: true }), 59);
+  assert.equal(K.kans({ ...o, s: 0.9 }), 95);
+  assert.ok(Math.abs(K.kans({ ...o, s: 0.6 }) - (59 + 41 * 0.3 / 0.55)) < 1e-9);
+  assert.ok(Math.abs(K.kans({ ...o, s: 0.2 }) - (59 - 41 * 0.1 / 0.55)) < 1e-9);
+  assert.ok(Math.abs(K.buitFactor({ ...o, s: 0.9 }) - 1.15) < 1e-12);
   assert.ok(Math.abs(K.buitFactor({ ...o, s: 0.6 }) - 1.09) < 1e-12);
-  assert.ok(Math.abs(K.buitFactor({ ...o, overslaan: true }) - 0.8) < 1e-12);
+  assert.ok(Math.abs(K.buitFactor({ ...o, overslaan: true }) - 1) < 1e-12);
   // termen
-  assert.equal(K.kansVoor({ ...o, rang: 2 }), 82);
-  assert.equal(K.kansVoor({ klus: 'bankoverval', rang: 19 }), 52 + 16);
-  assert.equal(K.kansVoor({ ...o, sterren: 2, training: 3, uitrusting: 2, kleding: -1, familie: 1, achtergrond: 2 }), 74 + 4 + 3 + 2 - 1 + 1 + 2);
-  assert.equal(K.kansVoor({ ...o, hitte: 40 }), 66);
-  assert.equal(K.kansVoor({ ...o, gezondheid: 29 }), 64);
-  assert.equal(K.kansVoor({ ...o, gezondheid: 30 }), 74);
+  assert.equal(K.kansVoor({ ...o, rang: 2 }), 67);
+  assert.equal(K.kansVoor({ klus: 'bankoverval', rang: 19 }), 48 + 16);
+  assert.equal(K.kansVoor({ ...o, sterren: 2, training: 3, uitrusting: 2, kleding: -1, familie: 1, achtergrond: 2 }), 59 + 4 + 3 + 2 - 1 + 1 + 2);
+  assert.equal(K.kansVoor({ ...o, hitte: 40 }), 51);
+  assert.equal(K.kansVoor({ ...o, gezondheid: 29 }), 49);
+  assert.equal(K.kansVoor({ ...o, gezondheid: 30 }), 59);
   // uitslagwoorden
   assert.deepEqual([0.95, 0.9, 0.7, 0.65, 0.5, 0.35, 0.2].map(K.oordeel), ['Perfect', 'Perfect', 'Goed', 'Goed', 'Matig', 'Matig', 'Slordig']);
 });
 
 test('pechbuffer: +6 na 2 mislukte klussen op rij', () => {
   const o = { klus: 'autokraak', rang: 2 };
-  assert.equal(K.kansVoor({ ...o, misOpRij: 0 }), 66);
-  assert.equal(K.kansVoor({ ...o, misOpRij: 1 }), 66);
-  assert.equal(K.kansVoor({ ...o, misOpRij: 2 }), 72);
-  assert.equal(K.kansVoor({ ...o, misOpRij: 7 }), 72);
+  assert.equal(K.kansVoor({ ...o, misOpRij: 0 }), 55);
+  assert.equal(K.kansVoor({ ...o, misOpRij: 1 }), 55);
+  assert.equal(K.kansVoor({ ...o, misOpRij: 2 }), 61);
+  assert.equal(K.kansVoor({ ...o, misOpRij: 7 }), 61);
 });
 
-test('zachte start: eerste 5 klussen minstens 90%, tot en met klus 10 geen boete en geen cel', () => {
+test('zachte start: de eerste 5 klussen geen boete en geen cel en een beginnersbuit; daarna kan ook rang 0 de cel in', () => {
   for (const k of M.KLUSSEN) for (const s of [0, 0.5, 1]) for (const overslaan of [false, true]) {
-    for (let nr = 1; nr <= 12; nr++) {
+    for (let nr = 1; nr <= 8; nr++) {
       const o = { klus: k, rang: k.rang, s, overslaan, hitte: 100, gezondheid: 0, klusNr: nr };
       const x = K.kans(o);
-      assert.ok(x >= 5 && x <= 95);
-      if (nr <= 5) assert.ok(x >= 90, `${k.id} klus ${nr}: ${x}`);
-      if (nr <= 10) {
+      assert.ok(x >= 0 && x <= 95);
+      if (nr <= 5) {
         assert.equal(K.pakkans(o), 0);
         assert.deepEqual(K.boete(o), { bedrag: 0, kans: 0 });
+      } else {
+        assert.equal(K.pakkans(o) > 0, k.pak > 0, `${k.id} klus ${nr}`);
       }
     }
-    assert.ok(K.kans({ klus: k, rang: k.rang, s, overslaan, hitte: 100, gezondheid: 0, klusNr: 6 }) < 90);
   }
-  assert.equal(K.pakkans({ klus: 'autokraak', s: 0.5, klusNr: 11 }), 0.55);
-  assert.deepEqual(K.boete({ klus: 'tikkie', klusNr: 11 }), { bedrag: 5500, kans: 1 });   // buit × 0,92 (M2-25)
-  assert.deepEqual(K.boete({ klus: 'bedelen', klusNr: 11 }), { bedrag: 4500, kans: 0.3 });
-  assert.deepEqual(K.zacht(undefined), { minKans: 0, geenStraf: false });
+  // de eerste buit ligt rond de helft van het startgeld (€ 100 tot € 150 bij rang 0), daarna de gewone buit
+  for (let nr = 1; nr <= 5; nr++) {
+    const o = { klus: 'bedelen', rang: 0, overslaan: true, klusNr: nr };
+    assert.deepEqual(K.buitBereik(o), [10000, 15000]);
+    assert.equal(K.buit(o, 0), 10000);
+    assert.equal(K.buit(o, 0.999999), 15000);
+    assert.ok(Math.abs(K.verwachteBuit(o) - E.STARTGELD_CENT / 2) <= 0.05 * E.STARTGELD_CENT);
+  }
+  const k = M.klus('bedelen');
+  assert.deepEqual(K.buitBereik({ klus: k, klusNr: 6 }), [k.lo, k.hi]);
+  assert.deepEqual(K.buitBereik({ klus: k }), [k.lo, k.hi]);
+  assert.equal(K.buitMax({ klus: k, klusNr: 1 }), 15000 * K.G.BUIT_MAX);
+  assert.ok(K.pakkans({ klus: 'bedelen', s: 0.5, klusNr: 6 }) > 0, 'rang 0 kan na de zachte start opgepakt worden');
+  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 0.5, klusNr: 6 }) - M.klus('autokraak').pak) < 1e-12);
+  assert.deepEqual(K.boete({ klus: 'tikkie', klusNr: 6 }), { bedrag: M.klus('tikkie').boete, kans: 1 });
+  assert.deepEqual(K.boete({ klus: 'bedelen', klusNr: 6 }), { bedrag: 0, kans: 0 });
+  assert.deepEqual(K.zacht(undefined), { geenStraf: false, beginBuit: false });
+  assert.deepEqual(K.zacht(5), { geenStraf: true, beginBuit: true });
 });
 
 test('pakkans, hitte en XP volgen 01 §6.2', () => {
-  // pakkans = soortkans x (1,3 - 0,6 s), overslaan: s telt als 0,3; bij s = 0,5 de soortkans
-  const soortkans = { autokraak: 0.55, snackbar: 0.65, envelop: 0.5, katalysator: 0.35, bedelen: 0, tikkie: 0, chanteren: 0 };
-  for (const [id, p] of Object.entries(soortkans)) assert.ok(Math.abs(K.pakkans({ klus: id, s: 0.5 }) - p) < 1e-12, id);
-  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', overslaan: true }) - 0.55 * 1.12) < 1e-12);
-  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 1 }) - 0.55 * 0.7) < 1e-12);
-  // hitte: (1,5 - s), s >= 0,9: x 0,5; overslaan x 1,2; mislukt x 3; kleding hooguit -15%
-  assert.equal(K.hitte({ klus: 'autokraak', s: 0.5 }), 3);
-  assert.equal(K.hitte({ klus: 'autokraak', s: 0.9 }), 1.5);
-  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', overslaan: true }) - 3.6) < 1e-12);
-  assert.equal(K.hitte({ klus: 'autokraak', s: 0.5, gelukt: false }), 9);
-  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5, kledingHeat: 0.5 }) - 3 * 0.85) < 1e-12);
-  // rang 0 en 1 hebben geen cel (01 §6.1): de hitte blijft daar onder één ster; vanaf rang 2 geen plafond
-  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 0, hitte: 0 }), 6);
-  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 1, hitte: 15 }), K.G.HITTE_ZONDER_CEL - 15);
-  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, rang: 0, hitte: 40 }), 0);
-  assert.equal(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 2, hitte: 15 }), 6);
-  assert.ok(K.G.HITTE_ZONDER_CEL < require(path.join(MAP, '..', 'bronnen.js')).B.STERREN[0]);
-  // xp: (0,9 + 0,2 s); mislukt x 0,25; overslaan x 0,9; Uitgerust x 1,5; kleding hooguit +10%
-  assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5 }) - 9) < 1e-12);
-  assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5, gelukt: false }) - 2.25) < 1e-12);
-  assert.ok(Math.abs(K.xp({ klus: 'autokraak', overslaan: true }) - 8.1) < 1e-12);
-  assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5, uitgerust: true, kledingXp: 1 }) - 9 * 1.5 * 1.1) < 1e-12);
+  // pakkans = pak van de klus x (1,3 - 0,6 s), Snel: s telt als 0,3; bij s = 0,5 de pak van de klus. De pak van de klus is
+  // de soortkans van 01 x het deel van de energie (minder energie per klus, dus per klus minder kans om gepakt te worden).
+  const soortkans = { autokraak: 0.55, snackbar: 0.65, envelop: 0.5, katalysator: 0.35, bedelen: 0.35, tikkie: 0, chanteren: 0 };
+  for (const [id, p] of Object.entries(soortkans)) {
+    const k = M.klus(id);
+    assert.ok(Math.abs(k.pak - Math.round(p * M.deel(k.rang, k.soort, k.en) * 100) / 100) < 1e-12, id);
+    assert.ok(Math.abs(K.pakkans({ klus: id, s: 0.5 }) - k.pak) < 1e-12, id);
+  }
+  const ak = M.klus('autokraak').pak;
+  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', overslaan: true }) - ak * 1.12) < 1e-12);
+  assert.ok(Math.abs(K.pakkans({ klus: 'autokraak', s: 1 }) - ak * 0.7) < 1e-12);
+  // hitte: (1,5 - s), s >= 0,9: x 0,5; Snel x 1,2; mislukt x 3; kleding hooguit -15%; op elke rang (ook 0 en 1) zonder plafond
+  const h = M.klus('autokraak').hitte[0];
+  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5 }) - h) < 1e-12);
+  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.9 }) - h / 2) < 1e-12);
+  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', overslaan: true }) - h * 1.2) < 1e-12);
+  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5, gelukt: false }) - h * 3) < 1e-12);
+  assert.ok(Math.abs(K.hitte({ klus: 'autokraak', s: 0.5, kledingHeat: 0.5 }) - h * 0.85) < 1e-12);
+  assert.ok(Math.abs(K.hitte({ klus: 'bedelen', s: 0.5, gelukt: false, rang: 1, hitte: 15 }) - 3 * M.klus('bedelen').hitte[0]) < 1e-12);
+  // xp: (0,66 + 0,2 s); mislukt x 0,25; Snel x 0,66; Uitgerust x 1,5; kleding hooguit +10%
+  const x = M.klus('autokraak').xp;
+  assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5 }) - x * 0.76) < 1e-12);
+  assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5, gelukt: false }) - x * 0.76 * 0.25) < 1e-12);
+  assert.ok(Math.abs(K.xp({ klus: 'autokraak', overslaan: true }) - x * 0.66) < 1e-12);
+  assert.ok(Math.abs(K.xp({ klus: 'autokraak', s: 0.5, uitgerust: true, kledingXp: 1 }) - x * 0.76 * 1.5 * 1.1) < 1e-12);
+  // XP per klus: minstens XP_MIN, en minstens de XP van XP_EN_MIN energie
+  for (const k of M.KLUSSEN) assert.equal(k.xp, Math.max(M.F.XP_MIN, Math.round(Math.max(k.en, M.F.XP_EN_MIN) * E.X(k.rang))), k.id);
   assert.throws(() => K.kans({ klus: 'bestaat-niet', rang: 0 }));
 });
 
@@ -408,19 +461,17 @@ test('TIMERS: elke timer één keer, waarden volgen FEITEN §3.1 en 01 §5', () 
   for (const [naam, waarden] of Object.entries(f.timers)) {
     TIERS.forEach((t, i) => assert.ok(dicht(T.duur(naam, t), waarden[i]), `${naam} ${t}: ${T.duur(naam, t)}`));
   }
-  const ks = M.KLUSSEN.map((k) => k.wacht);
-  const kort = M.KLUSSEN[ks.indexOf(Math.min(...ks))];
-  const lang = M.KLUSSEN[ks.indexOf(Math.max(...ks))];
   TIERS.forEach((t, i) => {
-    assert.ok(dicht(T.duur('klusWacht', t, { klus: kort }), f.klusWacht.min[i]));
-    assert.ok(dicht(T.duur('klusWacht', t, { klus: lang }), f.klusWacht.max[i]));
+    // eenvoudronde: elke klus 15 s op wacht (× de lidfactor)
+    for (const k of M.KLUSSEN) assert.ok(dicht(T.duur('klusWacht', t, { klus: k }), f.klusWacht[i]), `${k.id} ${t}`);
     assert.ok(dicht(T.duur('training', t, { niveau: 0 }), f.training.niveau0[i]));
     assert.ok(dicht(T.duur('training', t, { niveau: 24 }), f.training.niveau24[i]));
     assert.ok(dicht(T.duur('energie', t, { beginnersdag: true }), f.energieBeginnersdag[i]));
     assert.ok(dicht(T.duur('cel', t, { klus: { cel: 999 } }), f.celMax[i]));
   });
-  assert.equal(T.duur('cel', 'gratis', { klus: M.klus('tanker') }), 46 * 60);
-  assert.equal(T.duur('weggestuurd', 'gratis', { klus: M.klus('bedelen') }), 120);
+  assert.equal(T.duur('cel', 'gratis', { klus: M.klus('tanker') }), M.klus('tanker').cel * 60);
+  assert.equal(M.klus('tanker').cel, Math.round((2 + 1.6 * 18) * 1.5 * M.F.CEL_DEEL));
+  assert.throws(() => T.duur('weggestuurd', 'gratis', { klus: M.klus('bedelen') }));
   assert.equal(T.duur('energie', 'gratis', { inCel: true }), 120);
   assert.equal(T.duur('onderduiken', 'hr', { basis: 30 * 60 }), 30 * 60);
   assert.equal(T.duur('energie', 2), 40);

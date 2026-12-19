@@ -50,18 +50,17 @@
     invloed: Object.freeze({ en: 1.2, buit: 0.85, cel: 0, pak: 0, inleg: 0, steek: 0.25, boete: 0, fiod: 25 })
   });;
 
-  function TUNE(n, i, d) { return typeof process === 'object' && process.env && process.env[n] ? Number(process.env[n].split(',')[i]) : d; }
   // Vaste getallen uit de formules van 01 §6.3 (energie, XP en wachttijd: eenvoudronde 19 december).
   var F = Object.freeze({
-    EN_BASIS: TUNE('OW_EN', 0, 3.4), EN_PER_RANG: TUNE('OW_EN', 1, 0.1), EN_MIN: TUNE('OW_EN', 2, 3),
-    CEL_DEEL: TUNE('OW_CEL', 0, 1), BUIT_DEEL: TUNE('OW_BUIT', 0, 1),
+    EN_BASIS: 3.6, EN_PER_RANG: 0.15, EN_MIN: 3,
     S_IJK: 0.6,                    // de buit is geijkt op eigen rang en s = 0,6 (de kans en buitfactor daarbij uit kans.js)
     LO: 2 / 3, HI: 4 / 3,
-    XP_EN_MIN: TUNE('OW_XP', 0, 5),  // een klus geeft minstens de XP van zoveel energie (de laagste rangen)
-    XP_MIN: TUNE('OW_XP', 1, 7),     // en minstens zoveel XP (rang 0 tot 2: de eerste dag gaat om tijd, niet om energie)
+    XP_EN_MIN: 5,                  // een klus geeft minstens de XP van zoveel energie (de lagere rangen)
+    XP_MIN: 7,                     // en minstens zoveel XP (rang 0 tot 2: de eerste dag gaat om tijd, niet om energie)
     WACHT: 15,                     // seconden op wacht na de klus, alleen die klus (× de lidfactor van lid.js)
     CEL_BASIS: 2, CEL_PER_RANG: 1.6, CEL_MAX: 60,
-    REF_EN_BASIS: 5, REF_EN_PER_RANG: 0.8,   // de energie per klus uit 01 §6.3: maat voor hitte, cel, schade en FIOD per klus
+    CEL_DEEL: 0.55,                // de cel is korter dan in 01, zodat een arrestatie niet meteen de hele sessie kost
+    REF_EN_BASIS: 5, REF_EN_PER_RANG: 0.8,   // de energie per klus uit 01 §6.3: maat voor hitte, pakkans, schade en FIOD
     HITTE_MISLUKT: 3
   });
 
@@ -151,7 +150,7 @@
     var K = neem('kans');
     var k = K.kansNa(K.snelBasis(basis), F.S_IJK) / 100;
     var a = k * (K.G.BUIT_S_BASIS + K.G.BUIT_S * F.S_IJK) - S.inleg - S.steek - (1 - k) * S.boete;
-    return neem('eenheden').W(r) * en * S.buit * F.BUIT_DEEL / a;
+    return neem('eenheden').W(r) * en * S.buit / a;
   }
 
   // Wachttijd in seconden (Gratis): voor elke klus gelijk.

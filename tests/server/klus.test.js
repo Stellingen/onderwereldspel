@@ -163,7 +163,7 @@ test('start: energie eraf, ticket open met zaad op de klok van de server; in de 
   assert.deepEqual([o.status, o.json.code], [409, 'in_cel']);
 });
 
-test('één open ticket: binnen 2 s 429; een nieuwe start rondt het oude af als weggelopen (s = 0,2); de index houdt er één', async () => {
+test('één open ticket: binnen 2 s 429; een nieuwe start rondt het oude af als weggelopen (niets gedaan: mislukt); de index houdt er één', async () => {
   const id = await account();
   const a = await start(id, 'bedelen');
   assert.equal(a.status, 200);
@@ -179,6 +179,7 @@ test('één open ticket: binnen 2 s 429; een nieuwe start rondt het oude af als 
   assert.equal(b.json.afgerond.telt, 'weggelopen');
   assert.equal(b.json.afgerond.s, 0.2);
   assert.equal(b.json.afgerond.oordeel, 'Slordig');
+  assert.deepEqual([b.json.afgerond.kans, b.json.afgerond.gelukt, b.json.afgerond.buit], [0, false, 0], 'weglopen levert nooit buit op');
   assert.equal((await ticket(a.json.ticket)).status, 'verlopen');
   assert.equal(await openTickets(id), 1);
   // de database zelf laat geen tweede open ticket toe
@@ -210,8 +211,13 @@ test('hetzelfde einde drie keer: één uitslag en één boeking; een nieuwe sleu
   assert.equal(u.s, body.s);
   assert.ok(u.buit > 0);
   assert.equal(u.kans, K.kans({ klus: 'bedelen', rang: 0, klusNr: 1, s: u.s }));
-  assert.equal(u.wachtTot, klok + 60 * S);
-  assert.equal(uit[0].json.wacht_tot, klok + 60 * S);
+  assert.ok(u.kans >= 90, 'goed gespeeld: boven 90%');
+  // de eerste buit: uit het beginnersbereik (€ 100 tot € 150 bij rang 0), rond de helft van het startgeld
+  const fb = K.buitFactor({ klus: 'bedelen', rang: 0, stap: 1, s: u.s });
+  assert.equal(u.buit, E.centen(Math.floor(10000 + 0.5 * 5001) * fb));
+  assert.ok(u.buit >= E.STARTGELD_CENT * 0.4 && u.buit <= E.STARTGELD_CENT * 0.7, `eerste buit ${u.buit}`);
+  assert.equal(u.wachtTot, klok + 15 * S);
+  assert.equal(uit[0].json.wacht_tot, klok + 15 * S);
   assert.equal((await regels(id, 'klus')).length, 1);
   assert.equal((await regels(id, 'klus_xp')).length, 1);
   assert.equal((await tegoed.lees(db, id)).zwart, u.buit);
@@ -228,7 +234,7 @@ test('hetzelfde einde drie keer: één uitslag en één boeking; een nieuwe sleu
   assert.ok((await tegoed.afstem(db, id)).ok);
 });
 
-test('te snel: onder 0,5 × minDuur s = 0,2 en signaal tempo; tussen 0,5 en 0,9 × minDuur s = 0,2 zonder signaal', async () => {
+test('te snel: onder 0,5 × minDuur s = 0,2 en signaal tempo; tussen 0,5 en 0,9 × minDuur s = 0,2 zonder signaal; te laat: mislukt', async () => {
   const id = await account({ klussen: 10 });
   const a = await start(id, 'bedelen');
   const st = MG.stand('talk', a.json.mg);
@@ -255,12 +261,12 @@ test('te snel: onder 0,5 × minDuur s = 0,2 en signaal tempo; tussen 0,5 en 0,9 
   assert.equal(Number((await db.q("SELECT aantal FROM signalen WHERE account_id = ? AND soort = 'tempo'", [id]))[0].aantal), 1,
     'boven 0,5 × minDuur geen tweede signaal');
 
-  // te laat (na 15 minuten, voordat de taak er was): ook s = 0,2
+  // te laat (na 15 minuten, voordat de taak er was): niets gedaan, mislukt
   klok += 70 * S;
   const c = await start(id, 'winkeldief');
   klok += 15 * MIN + S;
   const e3 = await vraag('/api/klus/einde', { id, body: eindeBody(c.json, perfect(MG.stand('sneak', c.json.mg))) });
-  assert.deepEqual([e3.status, e3.json.code, e3.json.uitslag.s], [422, 'te_laat', 0.2]);
+  assert.deepEqual([e3.status, e3.json.code, e3.json.uitslag.s, e3.json.uitslag.gelukt, e3.json.uitslag.buit], [422, 'te_laat', 0.2, false, 0]);
 });
 
 test('de uitslag moet kloppen: de server speelt de opname na; een betere uitslag dan gespeeld telt als slordig (422)', async () => {
@@ -311,7 +317,7 @@ test('de klok van de browser een dag vooruit verandert niets', async () => {
   assert.equal((await vraag('/api/klus/einde', { id, kop: vals, body: eindeBody(a.json, u, { nu: morgen, klaar_op: morgen }) })).status, 400);
   const e = await vraag('/api/klus/einde', { id, kop: vals, body: eindeBody(a.json, u) });
   assert.deepEqual([e.status, e.json.code, e.json.uitslag.s], [422, 'te_snel', 0.2]);
-  assert.equal(e.json.uitslag.wachtTot, klok + 60 * S, 'wachttijd vanaf de klok van de server');
+  assert.equal(e.json.uitslag.wachtTot, klok + 15 * S, 'wachttijd vanaf de klok van de server');
   // de wachttijd loopt niet af door de browserklok
   klok += 3 * S;
   const b = await vraag('/api/klus/start', { id, kop: vals, body: { klus: 'bedelen', opdracht: ulid() } });
@@ -319,7 +325,7 @@ test('de klok van de browser een dag vooruit verandert niets', async () => {
   assert.equal(await openTickets(id), 0);
 });
 
-test('tabblad dicht: tickets-af rondt na 15 minuten af met s = 0,2, via de planner met een slot', async () => {
+test('tabblad dicht: tickets-af rondt na 15 minuten af als weggelopen (mislukt), via de planner met een slot', async () => {
   const id = await account({ klussen: 10 });
   const a = await start(id, 'bedelen');
   const p = planner.maak(ctx, { taken: [ticketsAf] });
@@ -338,6 +344,7 @@ test('tabblad dicht: tickets-af rondt na 15 minuten af met s = 0,2, via de plann
   const u = JSON.parse(t.uitslag);
   assert.equal(u.telt, 'weggelopen');
   assert.equal(u.oordeel, 'Slordig');
+  assert.deepEqual([u.gelukt, u.buit], [false, 0]);
   assert.equal((await regels(id, 'klus_xp')).length, 1);
   const kv = await db.q("SELECT v FROM server_kv WHERE k = 'taak:tickets-af'");
   assert.equal(kv.length, 1);
@@ -355,33 +362,35 @@ test('tabblad dicht: tickets-af rondt na 15 minuten af met s = 0,2, via de plann
   assert.ok(planner.laadTaken().map(t2 => t2.naam).includes('tickets-af'));
 });
 
-test('overslaan: kans −6, buit × 0,80, XP × 0,9; pechbuffer na twee keer mis; weggestuurd geeft dubbele wachttijd', async () => {
+test('Snel (overslaan): de kans vooraf, buit × 1,0, XP × 0,66; pechbuffer na twee keer mis; ook rang 0 kan na de zachte start de cel in', async () => {
   const id = await account({ klussen: 10 });
   const k = MIS.klus('bedelen');
-  worpen.push(0.99);                                         // mislukt, straat rang 0: weggestuurd of boete
-  worpen.push(0.99);                                         // geen boete (30%)
+  const snel = K.kansVoor({ klus: k, rang: 0 });
+  assert.ok(snel >= 45 && snel <= 65, `Snel ${snel}`);
+  worpen.push(0.99);                                         // mislukt
+  worpen.push(0.99);                                         // niet opgepakt
   const a = await overslaan(id, 'bedelen');
   assert.equal(a.status, 200);
   assert.equal(a.json.uitslag.overslaan, true);
   assert.equal(a.json.uitslag.s, null);
-  assert.equal(a.json.uitslag.kans, k.kans - 6);
+  assert.equal(a.json.uitslag.kans, snel);
   assert.equal(a.json.uitslag.gelukt, false);
-  assert.equal(a.json.uitslag.weggestuurd, true);
+  assert.equal(a.json.uitslag.opgepakt, false);
+  assert.equal(a.json.uitslag.boete, 0, 'geen boete meer op rang 0');
+  assert.equal(a.json.uitslag.weggestuurd, undefined);
   assert.equal(a.json.uitslag.cel, null);
-  assert.equal(a.json.uitslag.wachtTot, klok + 2 * 60 * S, 'weggestuurd: wachttijd × 2');
+  assert.equal(a.json.uitslag.wachtTot, klok + 15 * S, 'wachttijd 15 s');
   assert.equal(a.json.bronnen.energie, 180 - k.en);
   assert.equal((await ticket(a.json.uitslag.ticket)).status, 'klaar');
   assert.equal((await ticket(a.json.uitslag.ticket)).spel, null);
 
-  klok += 2 * MIN;
-  worpen.push(0.99, 0.0);                                    // mislukt, boete (30% kans)
+  klok += 20 * S;
+  worpen.push(0.99, 0.99);                                   // weer mislukt, niet opgepakt
   const b = await overslaan(id, 'bedelen');
   assert.equal(b.json.uitslag.gelukt, false);
-  assert.equal(b.json.uitslag.boete, 0, 'boete zonder zwart in je zak is 0');
-  assert.equal(b.json.uitslag.weggestuurd, false);
-  assert.equal(b.json.uitslag.wachtTot, klok + 60 * S);
+  assert.equal(b.json.uitslag.wachtTot, klok + 15 * S);
 
-  klok += MIN;
+  klok += 20 * S;
   worpen.push(0.0, 0.0);                                     // gelukt, laagste buit
   const h = (await bron.bekijk(db, id, klok)).hitte.w;
   const c = await overslaan(id, 'bedelen');
@@ -389,15 +398,24 @@ test('overslaan: kans −6, buit × 0,80, XP × 0,9; pechbuffer na twee keer mis
   const zonderPech = K.kans({ klus: k, rang: 0, hitte: h, misOpRij: 0, klusNr: 13, overslaan: true });
   assert.equal(c.json.uitslag.kans, Math.round((zonderPech + 6) * 10) / 10, 'pechbuffer +6 na twee keer mis');
   assert.equal(c.json.uitslag.gelukt, true);
-  assert.equal(c.json.uitslag.buit, E.centen(k.lo * 0.8));
-  assert.equal(c.json.uitslag.xp, Math.round(k.xp * 0.9));
+  assert.equal(c.json.uitslag.buit, k.lo);
+  assert.equal(c.json.uitslag.xp, Math.round(k.xp * 0.66));
   assert.equal((await db.q("SELECT * FROM vaardigheid WHERE account_id = ? AND soort = 'vak'", [id])).length, 0, 'overslaan telt niet voor vakmanschap');
   assert.ok((await tegoed.afstem(db, id)).ok);
+
+  // rang 0 na de zachte start: mislukt en opgepakt; na Snel kies je eerst of je vlucht (tests/server/vlucht.test.js)
+  klok += 20 * S;
+  worpen.push(0.99, 0.0);
+  const d = await overslaan(id, 'bedelen');
+  assert.equal(d.json.uitslag.gelukt, false);
+  assert.equal(d.json.uitslag.opgepakt, true);
+  assert.ok(d.json.uitslag.vlucht && d.json.uitslag.vlucht.ticket, 'vluchten, advocaat of meegaan');
+  assert.ok(k.cel >= 1);
 });
 
-test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg vooraf; aangifte; geweld kost gezondheid', async () => {
-  // zachte start: kraak op klus 6, opgepakt kan niet
-  const nieuw = await account({ xp: 330, klussen: 5 });
+test('gevolgen: tot klus 5 geen cel of boete; daarna cel met beslag; inleg vooraf; aangifte; geweld kost gezondheid', async () => {
+  // zachte start: kraak op klus 5, opgepakt kan niet
+  const nieuw = await account({ xp: 330, klussen: 4 });
   await geef(nieuw, 'zwart', 10000);
   worpen.push(0.99);
   const z = await overslaan(nieuw, 'autokraak');
@@ -406,8 +424,8 @@ test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg voor
   assert.equal(z.json.uitslag.opgepakt, false);
   assert.equal(z.json.uitslag.cel, null);
 
-  // na tien klussen: opgepakt, cel volgens de formule, 5% beslag op het zwart in je zak. Na een gespeelde of overgeslagen klus
-  // kies je eerst of je vlucht (tests/server/vlucht.test.js); wie het spel opgeeft, gaat meteen de cel in
+  // na de zachte start: opgepakt, cel volgens de formule, 5% beslag op het zwart in je zak. Na een gespeelde of overgeslagen
+  // klus kies je eerst of je vlucht (tests/server/vlucht.test.js); wie het spel opgeeft, gaat meteen de cel in
   const id = await account({ xp: 330, klussen: 10 });
   await geef(id, 'zwart', 10000);
   const k = MIS.klus('autokraak');
@@ -455,12 +473,14 @@ test('gevolgen: tot klus 10 geen cel of boete; daarna cel met beslag; inleg voor
   const j = (await db.q('SELECT aangiftes FROM justitie WHERE account_id = ?', [fr]))[0];
   assert.equal(JSON.parse(j.aangiftes).length, 1);
 
-  // geweld: −15 gezondheid bij mislukken
+  // geweld: gezondheid eraf bij mislukken (15 bij de energie van 01, nu naar verhouding van de energie)
   const gw = await account({ xp: 1000, klussen: 10 });
+  const sb = MIS.klus('snackbar');
+  assert.equal(sb.gezondheid, Math.round(15 * MIS.deel(sb.rang, sb.soort, sb.en)));
   worpen.push(0.99, 0.99);                                   // mislukt, niet opgepakt
   const g = await overslaan(gw, 'snackbar');
-  assert.equal(g.json.uitslag.gezondheid, -15);
-  assert.equal(g.json.bronnen.gezondheid, 85);
+  assert.equal(g.json.uitslag.gezondheid, -sb.gezondheid);
+  assert.equal(g.json.bronnen.gezondheid, 100 - sb.gezondheid);
   for (const x of [nieuw, id, sm, fr, gw]) assert.ok((await tegoed.afstem(db, x)).ok);
 });
 
@@ -479,7 +499,7 @@ test('tienduizend gesimuleerde klussen per klus op een vast zaad: slaagkans binn
       const p = kans / 100;
       const u = klus.reken(k, sp, inv, r);
       if (u.gelukt) gelukt++;
-      if (u.buit > k.hi * K.G.BUIT_MAX) buitTe++;
+      if (u.buit > K.buitMax({ klus: k, klusNr: sp.klusNr })) buitTe++;
       assert.equal(u.kans, kans);
       verwacht += p;
       variantie += p * (1 - p);
@@ -513,7 +533,7 @@ test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven met
   assert.equal(o.json.uitslag.telt, 'overgeslagen');
   assert.equal(o.json.uitslag.overslaan, true);
   assert.equal(o.json.uitslag.s, null);
-  assert.equal(o.json.uitslag.kans, k.kans - 6);
+  assert.equal(o.json.uitslag.kans, K.kansVoor({ klus: k, rang: 0 }));
   assert.equal(o.json.bronnen.energie, 180 - k.en, 'energie alleen bij de start');
   assert.equal((await ticket(a.json.ticket)).status, 'klaar');
   assert.equal(await openTickets(id), 0);
@@ -526,7 +546,7 @@ test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven met
   assert.equal((await regels(id, 'klus_xp')).length, 1);
   assert.ok((await tegoed.afstem(db, id)).ok);
 
-  // opgeven: s = 0,2 (Slordig), ticket klaar, geen wachten op tickets-af
+  // opgeven: s = 0,2 (Slordig) en niets gedaan (mislukt, geen buit), ticket klaar, geen wachten op tickets-af
   const b = await account({ klussen: 10 });
   const c = await start(b, 'bedelen');
   const g = await vraag('/api/klus/stop', { id: b, body: { ticket: c.json.ticket, keuze: 'opgeven', opdracht: ulid() } });
@@ -534,6 +554,7 @@ test('stop na een gestarte minigame: overslaan telt als snel gedaan, opgeven met
   assert.equal(g.json.uitslag.telt, 'opgegeven');
   assert.equal(g.json.uitslag.s, 0.2);
   assert.equal(g.json.uitslag.oordeel, 'Slordig');
+  assert.deepEqual([g.json.uitslag.kans, g.json.uitslag.gelukt, g.json.uitslag.buit], [0, false, 0]);
   assert.equal((await ticket(c.json.ticket)).status, 'klaar');
 
   // fouten: onbekende keuze, onbekend of andermans ticket
@@ -573,13 +594,13 @@ test('kleding bij de start: dezelfde kast geeft leden en gratis spelers dezelfde
   }
   const kern = u => [u.kans, u.gelukt, u.buit, u.xp, u.hitte];
   assert.deepEqual(kern(uit[1]), kern(uit[0]), 'High roller en gratis: dezelfde uitkomst');
-  assert.equal(uit[0].kans, k.kans - 6 + eff.kans, 'kans met de kleding erbij');
+  assert.equal(uit[0].kans, K.kansVoor({ klus: k, rang: 0 }) + eff.kans, 'kans met de kleding erbij');
   // net aangetrokken (30 s): telt nog niet, de vorige outfit (niets) telt
   const id = await account({ klussen: 10 });
   await kast(id, 30 * 1000);
   worpen.push(0.5, 0.5, 0.5, 0.5);
   const b = await overslaan(id, 'bedelen');
-  assert.equal(b.json.uitslag.kans, k.kans - 6);
+  assert.equal(b.json.uitslag.kans, K.kansVoor({ klus: k, rang: 0 }));
 });
 
 test('achtergrond bij de start: zakkenroller geeft straatklussen +4 kans, voor leden en gratis spelers gelijk', async () => {
@@ -601,6 +622,6 @@ test('achtergrond bij de start: zakkenroller geeft straatklussen +4 kans, voor l
     const t = JSON.parse((await ticket(a.json.uitslag.ticket)).uitslag);
     assert.equal(t._start.achtergrond.id, 'zakkenroller');
   }
-  assert.equal(uit[0].kans, Math.min(100, k.kans - 6 + 4), 'kans met de achtergrond');
+  assert.equal(uit[0].kans, K.kansVoor({ klus: k, rang: 0 }) + 4, 'kans met de achtergrond');
   assert.deepEqual([uit[1].kans, uit[1].gelukt, uit[1].buit, uit[1].xp], [uit[0].kans, uit[0].gelukt, uit[0].buit, uit[0].xp]);
 });

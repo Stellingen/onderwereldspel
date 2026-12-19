@@ -180,13 +180,14 @@ test('Start: de chip Doelen telt mee direct na een klus; de HUD kent het dagdoel
     assert.equal(voor.doelblok, false, 'geen blok Dagdoelen meer op Start');
     assert.ok(voor.hoofd <= 1, 'de chip voegt geen hoofdknop toe');
     // een klus (snel doen), zoals de klussenpagina hem doet: het doel van één klus is gehaald
-    await page.evaluate(() => OW.api.post('/api/klus/overslaan', { klus: 'bedelen', bron: 'klik' }));
+    const klus = await page.evaluate(() => OW.api.post('/api/klus/overslaan', { klus: 'bedelen', bron: 'klik' }).then(a => !!a.uitslag, e => String(e && (e.code || e.message))));
+    assert.equal(klus, true, 'de klus is gedaan');
     const t0 = Date.now();
     // (de klus zet het klusnummer van de server terug op 2; houd hem voor deze test boven de vijf)
     await page.waitForFunction(() => {
       if (OW.klussen.lokaal.klusNr <= 5) { OW.klussen.lokaal.klusNr = 9; OW.na(false); }
-      return /^Doelen [1-3]\/3$/.test(document.querySelector('.rangblok__doelen').textContent.trim());
-    }, null, { timeout: 5000 });
+      return /^Doelen [1-3]\/3\b/.test(document.querySelector('.rangblok__doelen').textContent.trim());
+    }, null, { timeout: 5000 }).catch(async e => { throw new Error(e.message + ' ' + await page.evaluate(() => JSON.stringify([OW.doelen.stand(), document.querySelector('.rangblok__doelen').textContent, OW.klussen.lokaal.klusNr]))); });
     assert.ok(Date.now() - t0 < 5000);
     if (BEELD) await page.locator('.rangblok').screenshot({ path: path.join(BEELD, 'doelchip-start-390.png') });
     // een doel bijna af: de HUD noemt het
