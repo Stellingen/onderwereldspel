@@ -723,3 +723,50 @@ naveren (alles onder de taille schuift en rekt naar waar de romp een fractie eer
 **9. Overgangen.** `OW.Persoon.overgang(van, naar, {n: 4, duur: 200, in, kant})` registreert een overgang als beweging en geeft de
 rijnaam terug (bijvoorbeeld `P.overgang('staan', ['lopen', 0])` → `over-staan-lopen0`; zet die naam in je rijen). Naar stilstand
 (`staan`) loopt hij uit met een veer. Meer is niet nodig: een overgang is gewoon een korte beweging.
+
+**19 dec 01:30, B1 tussenstand (af, zie hierboven voor de namen).** Lopen, rennen en sluipen zijn nieuw (opzij uitgerekend met de voet
+als vast punt: hiel, plat, bal; heup uit de benen, knie uit dij en scheen; armen uit de schouder, een fractie later, elleboog buigt
+op de voorzwaai; schouders tegen het bekken in; hoofd recht), 16 beelden, op 20, 40 en 60 met andere pas en tempo. Stilstaan
+(`staan` fase 0..7, rij `leven`, `Persoon.leven`), omdraaien (`Persoon.draai`), overgangen (`Persoon.overgang`). Meebewegen
+van kleding in de man zelf (zie 8). Hersteld: `Man.k.zacht` legde in een gedraaid assenstelsel (voorover, kantelen) elk zacht
+detail ernaast of buiten beeld (schaduwverschuiving zonder de draaiing); nu goed. Opzij voorover gebogen gaan broekband en zitvlak
+mee met de romp, een lange jas hangt weer naar beneden en plooit op als hij door de knieën gaat.
+- **PC6 (klein, door mij gedaan):** `schouderLap` in snit-boven.js tekende de lap op de romp in rust, ook als de romp zakt of
+  kantelt (lopen): nu in `OW.Man.inRomp(ctx, a)`. **PC8 (klein, door mij gedaan):** `kettingArm` gebruikt de hele romp-matrix.
+
+**19 dec, B1: geheugen, en wat de kleermakers en het raamwerk nog moeten doen.**
+- **Geheugen (gemeten, `node /home/claude/klad/b1/meet-bladen.js`):** cellen zijn krapper (staan 0,5 H breed, was 0,72) en worden op
+  hoogte gestapeld. Past een blad niet binnen 6 MB, dan krijgen de cycli 8 beelden en daarna wordt het blad iets kleiner
+  (`blad.H` zegt hoe groot; het raamwerk schaalt daar al mee). Nu: elk spel van één speler ≤ 5,98 MB, ook bij H 384. Met 16
+  beelden: grab, route, talk, call, heist, verhoor tot H 320; met 8: sneak, carjack, ontsnap en rennen (veel rijen). Bouwtijd
+  in Chromium ±11 ms per beeld op 192 px (vooraf: één beeld per taak).
+- **Raamwerk (`mg-kern.js`, niet van mij):** de uitleg tekent je man met `staan:0`. Met `leven` in de rijen en
+  `const l = P.levenOp(t)` → teken `l.a`, dan `l.b` met `globalAlpha = l.t` ademt hij daar (stil bij minder beweging).
+- **Snitten die een houding nog niet volgen (gezien op 20/40/60, lopen, rennen, sluipen, bukken; opzij en van voren):**
+  - PC6: lange jassen (`overjas`, `trench`, `leer-lang`, `parka`) zijn één plank; de man laat ze nu naslepen, terughangen bij
+    voorover buigen en opplooien bij door de knieën gaan, maar ze splitsen niet bij de benen (een lopende man met een open overjas
+    hoort het voorpand mee te nemen). Zet je dat zelf, zet dan `volgt: true`. De kap van de hoodie in de nek veert nu mee (de man).
+  - PC7: broek opzij in een voorovergebogen houding: band en zitvlak bleven achter de rug hangen; de man scheert nu het deel boven
+    de heup mee met de romp. Mooier is als `been()` boven de heup de romp volgt (`m.a.romp.m`). Schoudertas en heuptas hangen vast
+    aan de romp; ze slingeren pas als ze `m.na('heup.l', 2)` gebruiken.
+  - PC8: ketting en das volgen (de man laat de ketting een fractie zwaaien om de hals). Niets kapot gezien.
+
+## 19 dec, B3 (actiespellen): stand en twee dingen voor iedereen die een spel beweegt
+- **De man kijkt opzij naar links.** Rennen tekende `rennen:` zonder spiegel, dus jij en de agenten renden achteruit naar rechts.
+  Wie de speler naar rechts laat gaan: `tk.persoon.teken(g, naam, x, y, h, { spiegel: true })` (spiegelt om het anker). B2: kijk het na in je spellen.
+- **Bewegingen registreren in een spel**: OW.Persoon bestaat pas als de bundel persoon er is (die laadt na mg-actie/mg-bajes), en de
+  sprites worden gebouwd vóór `voorbereid`. Ik zet daarom `persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte }`: het
+  raamwerk en `vooraf` lezen de rijen pas als OW.Persoon er is, en dan registreert `bewegingen()` ze (één keer). Werkt ook in de
+  Node-test (eigen-persoon) met de nep-OW.
+- **eigen-persoon.test.js** (B1 had hem al open): de controle "elke rij uit PERSOON_IN_SPEL bestaat als sprite" kent in Node alleen de
+  vaste rijen. Ik laat hem ook een rij goedkeuren die het tekenbestand van dat spel zelf registreert (`beweging('<naam>'`). Eén regel.
+- Af: **rennen** (sprint uit de 16 beelden op de afgelegde weg, sprong met afzet/zweven/reiken/landen + doorveren, duik, zijstap,
+  struikelen en doorrennen, agenten gespiegeld met een greep naar je kraag na een misser). Blad 5,8 MB op 224 px. Rest volgt.
+
+## 19 dec, B2 (beweging in de klusminigames): stand
+- Werkwijze per spel in `public/klik/src/mg/teken/<spel>.js`: rijen `<spel>-rust` (1 beeld), een actie (4 tot 6), `-raak`, `-mis`,
+  `-klaar` met `OW.Persoon.beweging`; `persoon.rijen` van het spel zijn alleen die rijen (geen `lopen` meer waar het niet nodig is,
+  zo blijft het blad onder 6 MB). Benen met de voet op de vloer bij een gezakte heup: een kleine IK in het spel zelf (`IK(h, dx, voet)`).
+- Let op (B1/PC5): van opzij kijkt de man naar **links**; spellen die hem naar rechts nodig hebben tekenen hem gespiegeld. In grab keek
+  hij van het doelwit af en keek het doelwit van je af als hij "kijkt"; dat staat nu goed.
+- Af: grab (ook het doelwit reageert: draait naar je toe, hand op), sneak.

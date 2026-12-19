@@ -129,9 +129,16 @@
     const z = o.zoom, top = o.top;
     const x = (v) => v * s;
     const midT = ((b.taille + b.heup) / 2 + e + 1.5);
+    // B4 (ronde 3): het been is van heup tot enkel recht. Buitenkant één rechte lijn van de heup naar de enkel (met een fractie dij
+    // erbij), binnenkant één rechte lijn van de lies naar de enkel; zo knikt de knie niet naar binnen en lopen de kuiten niet uit,
+    // en is de dij breder dan de kuit.
+    const zt = z - 16, oH = b.heup + e, oA = ax + 19 + e * 1.1 + w, iA = ax - 16 - e - w * 0.8;
+    const buiten = (y) => oH + (oA - oH) * (y - 388) / (zt - 388) + 1.6 * Math.max(0, Math.sin(Math.PI * (y - 400) / (ky - 400)));
+    const iT = buiten(ky - 72) - (b.dij + 18 + e * 1.6 + w * 0.4);   // binnenkant boven: de dij is breder dan de knie
+    const binnen = (y) => iT + (iA - iT) * (y - (ky - 72)) / (zt - (ky - 72));
     let pts = [
-      [x(0.4), top, 1], [x(b.taille + e + 1), top], [x(midT), (top + 384) / 2], [x(b.heup + e), 388], [x(b.heup - 1 + e), 432],
-      [x(kx + b.dij - 5 + e), ky - 70], [x(kx + 25 + e + w * 0.6), ky - 10], [x(kx + 24 + e + w), ky + 34], [x(kx + 22 + e + w * 1.1), ky + 92],
+      [x(0.4), top, 1], [x(b.taille + e + 1), top], [x(midT), (top + 384) / 2], [x(oH), 388], [x(buiten(432)), 432],
+      [x(buiten(ky - 70)), ky - 70], [x(buiten(ky - 10) + w * 0.6), ky - 10], [x(buiten(ky + 34) + w * 0.8), ky + 34], [x(buiten(ky + 92) + w), ky + 92],
     ];
     if (o.boord) {
       // jogging: de pijp loopt wijd door en wordt bij de enkel in een boord opgevangen; de stof hoopt zich erboven op
@@ -141,7 +148,7 @@
       // de zoom breekt op de schoen: voor in het midden een fractie lager dan aan de zijkanten
       pts = pts.concat([[x(ax + 19 + e * 1.1 + w), z - 16], [x(ax + 20 + e * 1.1 + w), z - 1, 1], [x(ax + 2), z + 4], [x(ax - 17 - e * 1.1 - w * 0.8), z, 1], [x(ax - 16 - e - w * 0.8), z - 16]]);
     }
-    pts = pts.concat([[x(kx - 20 - e * 0.6 - w * 0.6), ky + 52], [x(kx - 23 - e * 0.6 - w * 0.4), ky - 6], [x(kx - 25 - e * 0.4), ky - 72], [x(8), 432], [x(2.4), 414], [x(0.4), 404, 1]]);
+    pts = pts.concat([[x(binnen(ky + 52) - w * 0.6), ky + 52], [x(binnen(ky - 6) - w * 0.4), ky - 6], [x(binnen(ky - 72)), ky - 72], [x(8), 432], [x(2.4), 414], [x(0.4), 404, 1]]);
     return pts;
   }
 

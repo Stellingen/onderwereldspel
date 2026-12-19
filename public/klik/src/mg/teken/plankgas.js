@@ -31,6 +31,27 @@
   const KLEUREN = ['#B8BEC6', '#2D5D8C', '#8C2D2D', '#D9D2C2', '#3E6B4A', '#5E4A7A'];
 
   let K = null;
+
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // Jij achter het stuur, van voren, in de cabine linksboven. gas-stuur: vijf standen van hard naar links (0) via recht (2)
+  // naar hard naar rechts (4): handen aan het stuur (de ene hand hoog, de andere laag), het lijf helt mee de bocht in en het
+  // hoofd blijft bijna recht. Het beeld kiest de stand uit de draaisnelheid van de auto (dezelfde veer als de auto zelf), dus
+  // hij begint te sturen in het beeld van de tik. Remmen: het lijf schiet naar voren (groter en lager in het kader) en veert
+  // terug, op de tijd sinds het remmen uit de logica.
+  const RIJEN = ['staan', 'gas-stuur'];
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const Pp = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !Pp || !Pp.beweging || !Man || !Man.houding) return;
+    const { arm } = Man.houding;
+    const stand = (k) => ({ al: arm(96 - 26 * k, 82 + 16 * k, 'grijp', 22 + 8 * k), ar: arm(96 + 26 * k, 82 - 16 * k, 'grijp', 22 - 8 * k),
+      kantel: 12 * k, zijw: 9 * k, kopK: -4 * k });
+    Pp.beweging('gas-stuur', { kant: 'voor', n: 5, duur: 400, cel: { w: 0.74, h: 1.04, ax: 0.5 }, sleutels: [
+      { t: 0, h: stand(-1) }, { t: 0.25, h: stand(-0.5), in: 'lineair' }, { t: 0.5, h: stand(0), in: 'lineair' },
+      { t: 0.75, h: stand(0.5), in: 'lineair' }, { t: 1, h: stand(1), in: 'lineair' }
+    ] });
+    bewegingKlaar = true;
+  }
   // De vignet (donkere randen, sterkte 0,5) lag per beeld als laag over het hele doek. Nu: het zijdelingse deel zit in de
   // weg, per beeld alleen een verloop boven en onder (één keer gemaakt). Benadering van MG.decor.vignet per as:
   // 0,5 × (afstand tot het midden − 126) / 335.
@@ -216,14 +237,35 @@
     // kop: pil voor de pips, rechts de snelheidsmeter, links jij achter het stuur
     g.fillStyle = 'rgba(6,10,14,0.72)'; pil(g, B / 2 - 80, 10, 160, 28, 14); g.fill();
     g.fillStyle = 'rgba(6,10,14,0.72)'; pil(g, B - 92, 10, 82, 28, 14); g.fill();
-    g.fillStyle = 'rgba(6,10,14,0.8)'; g.beginPath(); g.arc(34, 34, 25, 0, Math.PI * 2); g.fill();
-    if (tk.persoon) {
-      g.save(); g.beginPath(); g.arc(34, 34, 22, 0, Math.PI * 2); g.clip();
-      g.fillStyle = '#1B2430'; g.fillRect(8, 8, 52, 52);
-      tk.persoon.teken(g, 'staan:0', 34, 34 + 120, 140);
-      g.restore();
+    void tk;                                      // jij achter het stuur: per beeld in cabine() (hij beweegt)
+  }
+  // de cabine linksboven: jij van voren achter het stuur, het lijf mee in de bocht, naar voren bij remmen
+  const CAB = { x: 40, y: 42, r: 30 };
+  let cabVerloop = null;
+  function cabine(g, tk, k, voor) {
+    if (!cabVerloop) {
+      cabVerloop = g.createLinearGradient(0, CAB.y - CAB.r, 0, CAB.y + CAB.r);
+      cabVerloop.addColorStop(0, '#22303E'); cabVerloop.addColorStop(1, '#0E141B');
     }
-    g.strokeStyle = K.messing || '#C9A24A'; g.lineWidth = 2.5; g.beginPath(); g.arc(34, 34, 23, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(6,10,14,0.8)'; g.beginPath(); g.arc(CAB.x, CAB.y, CAB.r + 3, 0, Math.PI * 2); g.fill();
+    g.save(); g.beginPath(); g.arc(CAB.x, CAB.y, CAB.r, 0, Math.PI * 2); g.clip();
+    g.fillStyle = cabVerloop; g.fillRect(CAB.x - CAB.r, CAB.y - CAB.r, 2 * CAB.r, 2 * CAB.r);
+    // achterruit met het blauw-rode schijnsel van de politie
+    g.fillStyle = 'rgba(90,120,200,0.16)'; g.fillRect(CAB.x - CAB.r, CAB.y - CAB.r, 2 * CAB.r, 16);
+    if (tk.persoon) {
+      const i = Math.max(0, Math.min(4, Math.round((k + 1) * 2)));
+      const sch = 1 + 0.13 * voor, h = 150 * sch;
+      tk.persoon.teken(g, 'gas-stuur:' + i, CAB.x + k * 1.5, CAB.y - 26 + 0.93 * h + 7 * voor, h);
+    }
+    // het stuur (in perspectief) draait mee; het dashboard eronder
+    g.save(); g.translate(CAB.x, CAB.y + 19 + 3 * voor); g.scale(1, 0.42); g.rotate(k * 0.9);
+    g.strokeStyle = '#0A0D11'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 17, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#3A434D'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 17, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+    g.restore();
+    g.fillStyle = '#0B0F14'; g.fillRect(CAB.x - CAB.r, CAB.y + 22, 2 * CAB.r, 12);
+    g.fillStyle = '#E08A2E'; g.fillRect(CAB.x - 6, CAB.y + 25, 12, 2);
+    g.restore();
+    g.strokeStyle = K.messing || '#C9A24A'; g.lineWidth = 2.5; g.beginPath(); g.arc(CAB.x, CAB.y, CAB.r + 1, 0, Math.PI * 2); g.stroke();
   }
   function tekenCues(g) {
     const zet = (y, tekst, kleur) => {
@@ -281,7 +323,7 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
-      vigB = vigO = null;
+      vigB = vigO = cabVerloop = null;
       tk.laag('weg', tekenWeg);
       tk.laag('autos', tekenAutos);
       tk.laag('cues', tekenCues);
@@ -322,7 +364,10 @@
           baan: l.van, vrij: l.vrij, naast: l.naast, kleur: l.kleur, uit: l.soort, teken: l.teken });
       }
       const xJij = xOp(spel, t), vx = (xJij - xOp(spel, t - 16)) / 16;
-      const duik = rit.rem ? 5 : 0;
+      // remmen: het lijf en de neus schieten naar voren en veren een fractie terug, op de tijd sinds het remmen
+      const remMs = rit.rem && rit.remSinds != null ? Math.max(0, t - rit.remSinds) : -1;
+      const remVoor = remMs < 0 ? 0 : remMs < 120 ? Math.sin(remMs / 120 * Math.PI / 2) : 0.55 + 0.45 * Math.exp(-(remMs - 120) / 110) * Math.cos((remMs - 120) / 60);
+      const duik = 5 * remVoor;
       for (const it of items) {
         const y = SPAWN_Y + it.p * (AAN_Y - SPAWN_Y);
         if (y > H + 80) continue;
@@ -361,7 +406,12 @@
         g.restore();
       } else plak(g, autos, ls, CEL_LICHT.x, CEL_LICHT.y, CEL_LICHT.b, CEL_LICHT.h, xJij + schud - CEL_LICHT.b / 2, yJij - AUTO_L / 2 - CEL_LICHT.h + 4);
       g.globalAlpha = 1;
-      autoCel(CEL_JIJ, xJij + schud, yJij, hoek);
+      // vering: de bak hangt een fractie naar buiten in de bocht (rolt) en duikt bij remmen; het licht en de wielen niet
+      const rol = Math.max(-3, Math.min(3, -vx * 22));
+      if (remVoor > 0.01) {
+        g.save(); g.translate(xJij + schud + rol, yJij - 2 * remVoor); g.scale(1 - 0.02 * remVoor, 1 - 0.035 * remVoor);
+        autoCel(CEL_JIJ, 0, 0, hoek); g.restore();
+      } else autoCel(CEL_JIJ, xJij + schud + rol, yJij, hoek);
       if (rit.rem) {
         g.save(); g.translate(xJij + schud, yJij); g.rotate(hoek);
         g.drawImage(autos, CEL_REM.x * ls, CEL_REM.y * ls, CEL_REM.b * ls, CEL_REM.h * ls, -25, AUTO_L / 2 - 22, 50, 50);
@@ -406,6 +456,11 @@
         const y = st.gebeurtenis === 'blok' ? CUE.rem : st.vrij < st.baan ? CUE.links : CUE.rechts;
         plak(g, tk.laag('cues'), ls, 0, y, B, 52, 0, CUE_Y);
       }
+      // de handen gaan meteen (in het beeld van de tik) aan het stuur; het lijf volgt met de auto mee
+      const ws = spel.wissels(), wl = ws.length ? ws[ws.length - 1] : null;
+      let ruk = 0;
+      if (wl && t >= wl.t && t - wl.t < 360) ruk = Math.sign(STROOK_X[wl.naar] - STROOK_X[wl.van]) * (t - wl.t < 200 ? 0.7 : 0.7 * (1 - (t - wl.t - 200) / 160));
+      cabine(g, tk, Math.max(-1, Math.min(1, ruk + hoek / 0.3)), remVoor);
       pips(g, st);
       g.fillStyle = K.tekst; g.font = `700 14px ${K.fKop}`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(`${Math.round(rit.v * 3.6)} km/u`, B - 51, 25);   // tekst-check: uitzondering u-vorm km/u is de eenheid, geen aanspreekvorm
@@ -429,6 +484,6 @@
     doek: { breed: B, hoog: H },
     logica: P,
     teken,
-    persoon: { rijen: ['staan', 'zij'], hoogte: 140 }
+    persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte: 140 }
   });
 })(globalThis);

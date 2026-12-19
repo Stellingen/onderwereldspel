@@ -104,7 +104,10 @@ test('Node: PERSOON_IN_SPEL heeft elk spel met een persoon, met de rijen en hoog
     assert.ok(Array.isArray(t.H) && t.H[0] <= t.H[1], `${id}: H telefoon/computer`);
   }
   const P = persoonNode();
-  for (const id of PIS.ids) for (const r of PIS.rijen(id)) assert.ok(P.spriteRij(r), `${id}: rij ${r} bestaat niet als sprite`);
+  // een rij bestaat als vaste sprite, of het tekenbestand van het spel registreert hem zelf als beweging (Persoon.beweging)
+  const eigen = fs.readdirSync(TEKEN).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(TEKEN, f), 'utf8')).join('\n');
+  const zelf = (r) => eigen.includes(`beweging('${r.replace(/-(voor|zij|achter)$/, '')}'`);
+  for (const id of PIS.ids) for (const r of PIS.rijen(id)) assert.ok(P.spriteRij(r) || zelf(r), `${id}: rij ${r} bestaat niet als sprite`);
 });
 
 test('Node: geen oude huidkleuren of oude tekenfuncties in de spelcode, geen religieuze kleding in testpersonen', () => {

@@ -415,7 +415,10 @@
     const E = a.elleboog[R(s)], n = p.as.length - 1, end = p.as[n], wW = Math.hypot(p.L[n][0] - end[0], p.L[n][1] - end[1]);
     const { lijnPad, vlak, glad, zachtLijn, zachtVlak, ellips } = k();
     const geknipt = false;
-    vlakMet(ctx, p, S, { kern: s > 0 ? 0.58 : 0.8, as: -0.05 * s, lijn: geknipt ? 0 : 1, binnen: (g, t) => {
+    vlakMet(ctx, p, S, Object.assign(o.bedekt ? { rand: 0 } : {}, { kern: s > 0 ? 0.58 : 0.8, as: -0.05 * s, lijn: geknipt ? 0 : 1 }), { binnen: (g, t) => {
+      // B4 (tekentijd): een mouw onder de mouw van een jas of overjas zie je niet; alleen het eind (manchet) kan er nog onder
+      // uitkomen. Plooien, glans en patroon (de duurste, zachte lijnen) laten we dan weg.
+      if (o.bedekt) { eindDetail(g, t); if (o.na) o.na(g, t, p); return; }
       if (m.kant !== 'zij') patroon(g, S, [Math.min(p.as[0][0], p.as[p.as.length - 1][0]) - 40, p.as[0][1] - 30, Math.max(p.as[0][0], p.as[p.as.length - 1][0]) + 40, p.as[p.as.length - 1][1] + 10], m);
       if (o.voor) o.voor(g, t, p);
       if (!o.kort) {
@@ -430,6 +433,10 @@
         // ophoping boven het eind (rib of elastiek trekt de stof samen)
         if (o.eind === 'rib' || o.eind === 'elastiek') for (const dy of [-26, -16]) plooi(g, [[end[0] - wW * s, end[1] + dy], [end[0], end[1] + dy + 3], [end[0] + wW * s, end[1] + dy - 2]], S, 0.45, 1.4);
       }
+      eindDetail(g, t);
+      if (o.na) o.na(g, t, p);
+    } });
+    function eindDetail(g, t) {
       if (o.eind === 'rib' || o.eind === 'elastiek') {
         const h = o.eind === 'rib' ? 11 : 6;
         const band = glad([[end[0] - wW * s, end[1] - h], [end[0] + wW * s, end[1] - h], [end[0] + wW * s, end[1] + 2], [end[0] - wW * s, end[1] + 2]], false, 1);
@@ -441,8 +448,7 @@
       } else if (o.eind === 'zoom' && o.kort) {
         naad(g, [[p.L[n][0], p.L[n][1] - 5], [p.R[n][0], p.R[n][1] - 5]], S, 0.45);
       }
-      if (o.na) o.na(g, t, p);
-    } });
+    }
     if (geknipt) {
       // omtrek zonder de binnenlijn boven de oksel: daar loopt de mouw over in de romp; wel een fijne armsgatnaad
       const S0 = a.schouder[R(s)], ok = (a.oksel && a.oksel[R(s)] ? a.oksel[R(s)][1] : S0[1] + 64) + 6;
@@ -1431,14 +1437,15 @@
     const romp = { e: eR, pad: d.pad || 0, hy: d.halsY || (plek === 'bovenlijf' ? 112 : 116), nk: nekB(m) + (d.halsPlus || (plek === 'bovenlijf' ? 3 : 7)) };
     const o = Object.assign({ e, lang: plek === 'bovenlijf' ? 0 : 3, romp }, d.mouwO || {}, d.mouw === 'kort' ? { kort: d.kortL || 0.35, eind: d.kortEind || 'zoom' } : {});
     if (m.kant === 'achter') o.na = null;
+    if (!o.kort && typeof m.heeft === 'function' && BOVEN_PLEK[plek].some((pl) => { const x = m.heeft(pl); return x && !/gilet|bodywarmer/.test((x.snit || '') + ' ' + (x.id || '')); })) o.bedekt = true;
     mouwTeken(ctx, m, m.a, s, S, o);
-    schouderLap(ctx, m, s, S, d, plek, romp);
+    schouderLap(ctx, m, s, S, d, plek, romp, o);
     if (m.kant !== 'achter') zakLip(ctx, m, s, S, d, plek);
     zetMouwTot(m, s, o.kort ? -999 : (o.lang || 0));
   }
   // De schouder over de mouwkop: het stuk romp boven de mouwnaad opnieuw, zodat het silhouet de schouderlijn van de romp is en
   // de mouw op het schouderpunt begint (alleen het buitenste stuk met mouwen, en alleen als de arm hangt).
-  function schouderLap(ctx, m, s, S, d, plek, R0) {
+  function schouderLap(ctx, m, s, S, d, plek, R0, oM) {
     const a = m.a, r = a.rust || a, Sw = a.schouder[R(s)], E = a.elleboog[R(s)];
     if (E[1] < Sw[1] + 80) return;
     if (typeof m.heeft === 'function' && BOVEN_PLEK[plek].some((p) => { const x = m.heeft(p); return x && !/gilet|bodywarmer/.test(x.snit || ''); })) return;
@@ -1449,8 +1456,19 @@
     const Sx = Math.abs(r.schouder.l[0]), sy = r.schouder.l[1];
     const naadPts = [[Sx + 30, sy - 2], [Sx + 15, sy + 2], [Sx + 6, sy + 12], [Sx - 3, sy + 30], [Sx - 12, sy + 44]];
     const knip = k().glad([[Sx - 22, 60, 1], [Sx + 44, 60, 1]].concat(naadPts.map((v, i) => (i === 0 ? [v[0] + 14, v[1], 1] : v)), [[Sx - 22, sy + 50, 1]]).map((v) => [v[0] * s, v[1], v[2]]), false, 1);
+    // B4 (ronde 3): de mouwkop steekt aan de buitenkant een paar eenheden buiten de romplijn. De lap is daarom romp ÉN mouwkop
+    // samen (één vlak, één verloop); de omtrek is alleen de buitenrand van die twee, zodat er geen puntje blijft waar de naad
+    // de romplijn snijdt.
+    let mouw = null;
+    try { mouw = oM ? mouwV(r, m, s, oM) : null; } catch (e) { mouw = null; }
     ctx.save(); ctx.clip(knip);
-    vlakMet(ctx, pad, S, { bb: pad.bb, kern: 0.74 });
+    if (mouw) {
+      // twee vlakken met hetzelfde verloop (zelfde bb) lopen naadloos in elkaar over
+      vlakMet(ctx, mouw, S, { bb: pad.bb, kern: 0.74, lijn: 0, rand: 0 });
+      vlakMet(ctx, pad, S, { bb: pad.bb, kern: 0.74, lijn: 0, rand: 0 });
+      const buiten = (p, ander) => { const z = new Path2D(); z.rect(-2000, -2000, 4000, 4000); z.addPath(ander); ctx.save(); ctx.clip(z, 'evenodd'); k().omtrek(ctx, p, S.t.k, 1, 0.85); ctx.restore(); };
+      buiten(pad, mouw); buiten(mouw, pad);
+    } else vlakMet(ctx, pad, S, { bb: pad.bb, kern: 0.74 });
     ctx.restore();
     // de mouwnaad, alleen binnen de romp
     ctx.save(); ctx.clip(pad);
@@ -1485,6 +1503,66 @@
   for (const n of Object.keys(JAS)) PLEK[n] = 'jas';
   for (const n of Object.keys(OVERJAS)) PLEK[n] = 'overjas';
   const LAAG = (Man.LAAG && Man.LAAG.bovenlijf != null) ? Man.LAAG : { bovenlijf: 30, jas: 40, overjas: 50 };
+  /* ---------------------------------------------------------------- wat een jas erover verbergt (B4, tekentijd) ---- */
+  // Draagt hij over dit stuk een jas of overjas met mouwen, dan zie je van het stuk eronder alleen wat door de opening van die
+  // jas valt, wat onder de zoom uitkomt en de hals. De romp eronder tekenen we dan alleen daar (knippad): dezelfde pixels, maar
+  // de verborgen plooien, zakken en revers kosten geen rastertijd meer. Van achteren zie je alleen zoom en hals.
+  let KLAD = null;
+  const klad = () => KLAD || (KLAD = (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')).getContext('2d'));
+  function bronVan(st) {
+    if (!st) return null;
+    const naam = [st.id, st.snit].find((n) => n && (BOVEN[n] || JAS[n] || OVERJAS[n]));
+    return naam ? { naam, bron: BOVEN[naam] || JAS[naam] || OVERJAS[naam] } : null;
+  }
+  // rechthoek met dezelfde draairichting als het pad p (nonzero: de vlakken tellen dan op, nooit tegen elkaar weg)
+  function rechthoek(pad, x0, y0, x1, y1, mee) {
+    if (mee) { pad.moveTo(x0, y0); pad.lineTo(x1, y0); pad.lineTo(x1, y1); pad.lineTo(x0, y1); }
+    else { pad.moveTo(x0, y0); pad.lineTo(x0, y1); pad.lineTo(x1, y1); pad.lineTo(x1, y0); }
+    pad.closePath();
+  }
+  function zichtVan(m, plek) {
+    if (m.kant === 'zij' || typeof m.heeft !== 'function' || !BOVEN_PLEK[plek]) return null;
+    const uit = [];
+    for (const pl of BOVEN_PLEK[plek]) {
+      const x = m.heeft(pl);
+      if (!x) continue;
+      const bv = bronVan(x);
+      if (!bv) return null;                                      // onbekende snit: niets weglaten
+      let d;
+      try { d = bv.naam === 'overjas' && x.id === 'caban' ? cabanDef(x, m) : bv.bron.def(x, m); } catch (e) { return null; }
+      if (!d || d.mouwloos || d.mouw === 'geen' || d.mouw === 'kort' || /gilet|bodywarmer/.test(bv.naam)) continue;
+      const a = ankersVoor(m), b = a.b, B = buik(m);
+      const nk = nekB(m) + (d.halsPlus || 7), e = (d.e || 4) + B * (d.buikRuim || 2.5), zoom = d.zoom;
+      const hy = d.halsY || 116, onder = Math.min(zoom, d.blouse ? zoom - 20 : zoom) - 14;
+      const pad = new Path2D();
+      let mee = true;
+      if (m.kant !== 'achter' && d.opening) {
+        let gat;
+        try { gat = d.opening({ a, b, nk, e, zoom, S: stof(x, d.kleur, d.mat), B }); } catch (er) { return null; }
+        // draairichting van de opening: tel hem op bij een rechthoek eromheen; valt een punt erbinnen dan weg, dan draait hij tegen
+        const t = new Path2D(); t.addPath(gat); rechthoek(t, -2000, -2000, 2000, 4000, true);
+        const g = klad(); let punt = null;
+        for (let y = 100; y < zoom + 6 && !punt; y += 4) if (g.isPointInPath(gat, 0, y)) punt = [0, y];
+        if (!punt) return null;
+        mee = g.isPointInPath(t, punt[0], punt[1], 'nonzero');
+        // een fractie ruimer (vier verschoven kopieën), zodat de zachte rand van de jas over het stuk eronder valt zoals voorheen
+        for (const [dx, dy] of [[1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]]) pad.addPath(gat, new DOMMatrix([1, 0, 0, 1, dx, dy]));
+      }
+      rechthoek(pad, -2000, onder, 2000, 4000, mee);              // wat onder de zoom uitkomt
+      rechthoek(pad, -2000, -2000, 2000, hy + 12, mee);           // de hals
+      uit.push(pad);
+    }
+    return uit.length ? uit : null;
+  }
+  function metZicht(ctx, m, plek, teken) {
+    let z = null;
+    try { z = zichtVan(m, plek); } catch (e) { z = null; }
+    if (!z) return teken();
+    ctx.save();
+    for (const p of z) ctx.clip(p);
+    try { return teken(); } finally { ctx.restore(); }
+  }
+
   const SNITTEN = {};
   for (const [naam, plek] of Object.entries(PLEK)) {
     const bron = BOVEN[naam] || JAS[naam] || OVERJAS[naam];
@@ -1493,7 +1571,7 @@
     const defZ = (st, m) => ZIJ[naam](st, m);
     const def = {
       plek, laag: LAAG[plek],
-      voor: (ctx, m, st) => (plek === 'bovenlijf' ? shirtVoor : jasVoor)(ctx, m, st, defV(st, m)),
+      voor: (ctx, m, st) => metZicht(ctx, m, plek, () => (plek === 'bovenlijf' ? shirtVoor : jasVoor)(ctx, m, st, defV(st, m))),
       zij: (ctx, m, st) => zijTeken(ctx, m, st, defZ(st, m)),
       arm: (ctx, m, st, s) => armVan(ctx, m, st, s, m.kant === 'zij' ? null : defV(st, m), m.kant === 'zij' ? defZ(st, m) : null, plek),
     };

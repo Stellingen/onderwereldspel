@@ -37,6 +37,45 @@
   const LAMP = '#FFD98A';
   const SLAGSCHADUW = '#0A0F13';
 
+  // ---- jij in beweging (B2, 19 december). Rust: onderarmen op de bar, iets naar hem toe. Antwoorden: de hand komt los van de
+  // bar en gaat open naar hem toe. Raak: een korte knik, de hand gaat dicht. Mis: hij leunt terug, handen open. Klaar: rechtop,
+  // kin omhoog. Alleen je bovenlijf is in beeld; jij kijkt naar rechts (gespiegeld), naar hem.
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { zeg: 260, raak: 340, mis: 420, klaar: 520 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const BAR = { l: V(4, 6, 0), r: V(-4, 6, 0), al: A(26, 74, 'vuist'), ar: A(20, 78, 'vuist'), buig: 12, kop: -2, draai: 3 };
+    const cel = { w: 0.52, h: 1.03, ax: 0.55 };
+    Pb.beweging('talk-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: BAR }] });
+    Pb.beweging('talk-zeg', { kant: 'zij', n: 4, duur: DUUR.zeg, cel, sleutels: [
+      { t: 0, h: BAR },
+      { t: 0.3, h: m(BAR, { al: A(20, 84, 'los'), buig: 10 }), in: 'uitloop' },
+      { t: 1, h: m(BAR, { al: A(66, 56, 'los'), buig: 16, kop: 2, draai: 7 }), in: 'aanzet' }] });
+    Pb.beweging('talk-raak', { kant: 'zij', n: 3, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: m(BAR, { al: A(66, 56, 'los'), buig: 16, kop: 2, draai: 7 }) },
+      { t: 0.4, h: m(BAR, { al: A(40, 76, 'vuist'), buig: 14, kop: -10 }), in: 'uitloop' },
+      { t: 1, h: BAR, in: veer }] });
+    Pb.beweging('talk-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: m(BAR, { al: A(66, 56, 'los'), buig: 16, kop: 2, draai: 7 }) },
+      { t: 0.35, h: m(BAR, { al: A(24, 120, 'los'), ar: A(16, 116, 'los'), buig: -4, kop: -8, draai: -4 }), in: 'uitloop' },
+      { t: 1, h: m(BAR, { al: A(30, 104, 'los'), ar: A(26, 104, 'vuist'), buig: 2, kop: -6, draai: -2 }), in: 'aanUit' }] });
+    Pb.beweging('talk-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: BAR },
+      { t: 1, h: m(BAR, { al: A(20, 70, 'vuist'), ar: A(14, 60, 'vuist'), buig: -2, kop: 6, draai: 0 }), in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? ['talk-rust', 'talk-zeg', 'talk-raak', 'talk-mis', 'talk-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return 'zij:0';
+    const terug = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
+    if (st.fase === 'klaar') return Pb.beeldOp(terug && terug.soort !== 'raak' ? 'talk-mis' : 'talk-klaar', 1e6, tk.persoon);
+    if (!terug) return 'talk-rust:0';
+    const ms = t - terug.t, gekozen = terug.soort !== 'tijd';
+    if (gekozen && ms < DUUR.zeg) return Pb.beeldOp('talk-zeg', ms, tk.persoon);
+    return Pb.beeldOp(terug.soort === 'raak' ? 'talk-raak' : 'talk-mis', ms - (gekozen ? DUUR.zeg : 0), tk.persoon);
+  }
+  let vorigeJij = '';
+
   let K = null, gezichten = null, dom = null, vorigeSleutel = '', vorigeMaat = '', vorigeDoek = 0, vorigeBalk = -1, reactieTot = 0;
   const REACTIE_MS = 420;            // zo lang reageert hij in beeld op je antwoord (veren of schudden)
 
@@ -276,7 +315,7 @@
       g.drawImage(bm, Math.round(HIJ.x - wb / 2 + dx), Math.round(HIJ.onder - hb + 6 + dy), wb, hb);
     }
     // jij: van opzij, over je schouder (je eigen personage uit de sprites van het raamwerk)
-    if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ.x, JIJ.y, JIJ.h);
+    if (tk.persoon) tk.persoon.teken(g, vorigeJij || 'zij:0', JIJ.x, JIJ.y, JIJ.h, { spiegel: true });
     g.drawImage(tk.laag('tafel'), 0, (SCENE.y + SCENE.h - 50) * ls, B * ls, 50 * ls, 0, SCENE.y + SCENE.h - 50, B, 50);
     g.restore();
     g.drawImage(tk.laag('kop'), 0, 0, B * ls, SCENE.y * ls, 0, 0, B, SCENE.y);
@@ -311,6 +350,8 @@
       // alleen bij een wissel (ronde, fase, uitslag of een nieuwe maat van het doek) alles; anders alleen de tijdbalk
       const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}`;
       const doekMaat = tk.doek.canvas.width * 10000 + tk.doek.canvas.height;
+      const jij = naamJij(tk, st, l, t), jijAnders = jij !== vorigeJij;
+      vorigeJij = jij;
       if (sleutel !== vorigeSleutel || doekMaat !== vorigeDoek) {
         vorigeSleutel = sleutel; vorigeDoek = doekMaat; vorigeBalk = -1;
         scene(g, tk, st, l);
@@ -326,6 +367,11 @@
         scene(g, tk, st, l, dx, dy);
         g.restore();
         if (t >= reactieTot) reactieTot = 0;
+      } else if (jijAnders) {
+        // jouw beweging na het antwoord loopt langer dan zijn reactie: alleen het vak van het beeld
+        g.save(); g.beginPath(); g.rect(0, SCENE.y, B, SCENE.h); g.clip();
+        scene(g, tk, st, l);
+        g.restore();
       }
       const rest = spel.rest(t);
       const r = rest == null ? -2 : Math.round(rest * TIJD.b);
@@ -348,7 +394,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h },
+    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h },
     melding: { top: '40%' }
   });
 })(globalThis);

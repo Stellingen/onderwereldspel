@@ -58,25 +58,27 @@
   /* ================================================================ rijen ==== */
   // b: per beeld {houding, fase, draai (graden, om het anker), kop (extra hoofdhoek), op (lijf omhoog in eenheden)}
   // cel: breedte en hoogte in H; ax: het anker als deel van de celbreedte
-  const STAAND = { w: 0.72, h: 1.12, ax: 0.5 };
+  // Cellen zo krap als de beweging toelaat (B1): de man is 0,93 H hoog en van voren 0,43 H breed.
+  const STAAND = { w: 0.5, h: 1.06, ax: 0.5 };
   const reeks = (houding, n, stap) => Array.from({ length: n }, (_, i) => ({ houding, fase: i * (stap || 1) }));
   // Cycli (B1, 19 december): 16 beelden per cyclus, elk beeld heet naar zijn fase (lopen:0, lopen:0.5, ... lopen:7.5), zodat de
   // oude namen lopen:0..7 blijven werken. Wordt het blad te groot (GRENS), dan 8 beelden (alleen de hele fasen).
   const cyclus = (houding) => ({ houding, cyclus: true, b: reeks(houding, 16, 0.5) });
+  const VOOR_SMAL = { w: 0.5, h: 1.08, ax: 0.5 };      // een cyclus van voren of achter is smal
   const BASIS = {
     staan: { kant: 'voor', b: [{ houding: null }], cel: STAAND },
-    lopen: Object.assign(cyclus('lopen'), { kant: 'zij', cel: { w: 0.56, h: 1.06, ax: 0.5 } }),
-    rennen: Object.assign(cyclus('rennen'), { kant: 'zij', cel: { w: 0.7, h: 1.08, ax: 0.5 } }),
-    sluipen: Object.assign(cyclus('sp-sluipen'), { kant: 'zij', cel: { w: 0.6, h: 1.0, ax: 0.5 } }),
-    bukken: { kant: 'zij', b: [{ houding: 'sp-bukken', fase: 0, kop: -18 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
-    grijpen: { kant: 'zij', b: [{ houding: 'sp-grijpen', fase: 0, kop: -6 }, { houding: 'sp-grijpen', fase: 1, kop: -4 }], cel: { w: 0.86, h: 1.12, ax: 0.42 } },
-    springen: { kant: 'zij', b: [{ houding: 'sp-springen', fase: 0, kop: -6 }, { houding: 'sp-springen', fase: 1, kop: 4 }], cel: { w: 0.72, h: 1.4, ax: 0.5 } },
+    lopen: Object.assign(cyclus('lopen'), { kant: 'zij', cel: { w: 0.56, h: 1.06, ax: 0.5 }, celVoor: VOOR_SMAL }),
+    rennen: Object.assign(cyclus('rennen'), { kant: 'zij', cel: { w: 0.7, h: 1.08, ax: 0.5 }, celVoor: VOOR_SMAL }),
+    sluipen: Object.assign(cyclus('sp-sluipen'), { kant: 'zij', cel: { w: 0.6, h: 0.98, ax: 0.5 }, celVoor: { w: 0.52, h: 0.98, ax: 0.5 } }),
+    bukken: { kant: 'zij', b: [{ houding: 'sp-bukken', fase: 0, kop: -18 }], cel: { w: 0.8, h: 1.0, ax: 0.42 } },
+    grijpen: { kant: 'zij', b: [{ houding: 'sp-grijpen', fase: 0, kop: -6 }, { houding: 'sp-grijpen', fase: 1, kop: -4 }], cel: { w: 0.8, h: 1.06, ax: 0.42 } },
+    springen: { kant: 'zij', b: [{ houding: 'sp-springen', fase: 0, kop: -6 }, { houding: 'sp-springen', fase: 1, kop: 4 }], cel: { w: 0.66, h: 1.4, ax: 0.5 } },
     vallen: { kant: 'zij', b: [{ houding: 'sp-vallen', fase: 0, draai: 14, kop: 8 }, { houding: 'sp-vallen', fase: 1, draai: 38, kop: 14 },
-      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 82, kop: 6 }], cel: { w: 1.6, h: 1.12, ax: 0.22 } },
-    juichen: { kant: 'voor', b: [{ houding: 'sp-juichen' }, { houding: 'sp-juichen2', op: 16 }], cel: { w: 0.8, h: 1.42, ax: 0.5 } },
-    balen: { kant: 'voor', b: [{ houding: 'sp-balen' }, { houding: 'sp-balen2' }], cel: STAAND },
+      { houding: 'sp-vallen', fase: 2, draai: 66, kop: 18 }, { houding: 'sp-vallen', fase: 3, draai: 82, kop: 6 }], cel: { w: 1.36, h: 1.08, ax: 0.22 } },
+    juichen: { kant: 'voor', b: [{ houding: 'sp-juichen' }, { houding: 'sp-juichen2', op: 16 }], cel: { w: 0.62, h: 1.42, ax: 0.5 } },
+    balen: { kant: 'voor', b: [{ houding: 'sp-balen' }, { houding: 'sp-balen2' }], cel: { w: 0.56, h: 1.06, ax: 0.5 } },
     // stilstaan dat leeft: rust, ingeademd, knipper, gewicht op links (Persoon.levenOp mengt ze op tijd)
-    leven: { kant: 'voor', b: [0, 2, 5, 6].map((f) => ({ houding: 'staan', fase: f })), cel: { w: 0.56, h: 1.04, ax: 0.5 } },
+    leven: { kant: 'voor', b: [0, 2, 5, 6].map((f) => ({ houding: 'staan', fase: f })), cel: { w: 0.5, h: 1.06, ax: 0.5 } },
   };
   const GRENS = 6 * 1024 * 1024;           // pixels (bytes) van één blad: één speler, alle bewegingen van één spel
   const ALIAS = { zij: 'staan-zij', achter: 'staan-achter' };
@@ -88,7 +90,8 @@
     const m = /^([a-z][a-z0-9]*(?:-(?!voor$|zij$|achter$)[a-z0-9]+)*)(?:-(voor|zij|achter))?$/.exec(echt);
     if (!m || !BASIS[m[1]]) return null;
     const B = BASIS[m[1]];
-    return { naam, basis: m[1], kant: m[2] || B.kant, b: B.b, cel: B.cel, cyclus: !!B.cyclus, houding: B.houding };
+    const kant = m[2] || B.kant;
+    return { naam, basis: m[1], kant, b: B.b, cel: kant !== 'zij' && B.celVoor ? B.celVoor : B.cel, cyclus: !!B.cyclus, houding: B.houding };
   }
   // de naam van een beeld: een cyclus naar zijn fase (lopen:3.5), de rest naar zijn nummer (grijpen:1)
   const faseNaam = (f) => String(Math.round(f * 1000) / 1000);
@@ -157,13 +160,13 @@
   const MAN_H = 0.93;                            // de man (kruin tot vloer) is 0,93 H, zoals het oude personage met haar
   function* bouw(v) {
     const t0 = nu();
-    const { spec, H, rijen, aan } = v;
+    const { spec, rijen, aan } = v;
     const M = Man();
     if (!M || !M.teken) throw new Error('persoon-sprites: OW.Man ontbreekt (bundel persoon)');
-    const sch = H * MAN_H / 750;                 // pixels per eenheid van de man
     const ms = P.manSpec(spec, { aan });
-    // indeling; past het blad niet binnen GRENS, dan de cycli met 8 in plaats van 16 beelden
-    let cellen, x, y, plank, breed, dun = false;
+    // indeling (planken, de hoogste cellen eerst). Past het blad niet binnen GRENS (6 MB), dan eerst de cycli met 8 in plaats
+    // van 16 beelden, dan het blad iets kleiner (het spel schaalt met blad.H, dus alleen iets zachter)
+    let cellen, x, y, plank, breed, dun = false, H = v.H;
     const indelen = () => {
       cellen = [];
       for (const r of rijen) {
@@ -171,14 +174,18 @@
         const lijst = d.cyclus && dun ? d.b.filter((b) => Number.isInteger(b.fase)) : d.b;
         lijst.forEach((b, i) => cellen.push({ naam: r + ':' + (d.cyclus ? faseNaam(b.fase) : i), d, b, w: Math.ceil(d.cel.w * H), h: Math.ceil(d.cel.h * H) }));
       }
+      const volg = cellen.slice().sort((p, q) => q.h - p.h);
       x = 0; y = 0; plank = 0; breed = 0;
-      for (const c of cellen) {
+      for (const c of volg) {
         if (x + c.w > 2048 && x > 0) { x = 0; y += plank; plank = 0; }
         c.x = x; c.y = y; x += c.w; plank = Math.max(plank, c.h); breed = Math.max(breed, x);
       }
     };
+    const past = () => breed * (y + plank) * 4 <= GRENS;
     indelen();
-    if (breed * (y + plank) * 4 > GRENS) { dun = true; indelen(); }
+    if (!past()) { dun = true; indelen(); }
+    while (!past() && H > 96) { H = Math.max(96, Math.floor(H * 0.92 / 8) * 8); indelen(); }
+    const sch = H * MAN_H / 750;                 // pixels per eenheid van de man
     const doek = maakDoek(Math.max(1, breed), Math.max(1, y + plank)), g = doek.getContext('2d', { willReadFrequently: true });
     const beelden = {};
     const schaduwen = [];

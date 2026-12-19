@@ -110,7 +110,8 @@
     // de schaduw schuift in apparaatpixels: precies terug wat translate(-VER, 0) in dit (misschien gedraaide of
     // scheefgetrokken) assenstelsel verschoof; anders staat elk zacht detail van een gekantelde romp ernaast (B1)
     const m = ctx.getTransform();
-    ctx.shadowOffsetX = VER * m.a; ctx.shadowOffsetY = VER * m.b;
+    const recht = Math.abs(m.b) < 1e-6;
+    ctx.shadowOffsetX = recht ? VER * s : VER * m.a; ctx.shadowOffsetY = recht ? 0 : VER * m.b;
     ctx.translate(-VER, 0);
     ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
     teken(ctx);

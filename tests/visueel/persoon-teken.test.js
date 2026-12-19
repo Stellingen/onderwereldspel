@@ -124,7 +124,7 @@ test('een tweede aanvraag van hetzelfde beeld komt uit de tussenopslag', async (
   assert.ok(r.w >= 48);
 });
 
-test('sprites: staan, zij en acht loopbeelden van de man; ook achter en rennen, ook op 48 px', async () => {
+test('sprites: staan, zij en zestien loopbeelden van de man (B1); ook achter en rennen, ook op 48 px', async () => {
   const r = await page.evaluate(() => {
     const P = OW.Persoon, s = P.spritesNu(P.VOORBEELDEN[3], { H: 192 });
     const t = P.spritesNu(P.VOORBEELDEN[4], { H: 48, rijen: ['achter', 'rennen'] });
@@ -134,10 +134,11 @@ test('sprites: staan, zij en acht loopbeelden van de man; ook achter en rennen, 
     return { namen: Object.keys(s.beelden), w: s.doek.width, h: s.doek.height, maat: [P.spriteMaat(390, 1, 3), P.spriteMaat(900, 1, 1), P.spriteMaat(50, 1, 1)],
       klein: Object.keys(t.beelden).length, kleinGevuld: gevuld / 9, ms: s.ms, punten: p, staan: s.beelden['staan:0'] };
   });
-  console.log(`# sprites H 192, 10 beelden: ${r.ms.toFixed(0)} ms`);
-  assert.equal(r.klein, 9);
+  console.log(`# sprites H 192, 18 beelden: ${r.ms.toFixed(0)} ms`);
+  assert.equal(r.klein, 17, 'achter (1) en rennen (16)');
   assert.ok(r.kleinGevuld > 150, 'te weinig silhouet op 48 px: ' + r.kleinGevuld);
-  assert.deepEqual(r.namen, ['staan:0', 'zij:0'].concat([0, 1, 2, 3, 4, 5, 6, 7].map((i) => 'lopen:' + i)));
+  // de beelden van een cyclus heten naar hun fase (lopen:0 .. lopen:7.5); de oude namen lopen:0..7 bestaan dus nog
+  assert.deepEqual(r.namen.slice().sort(), ['staan:0', 'zij:0'].concat(Array.from({ length: 16 }, (_, i) => 'lopen:' + i / 2)).sort());
   assert.ok(r.w <= 2048 && r.h <= 2048);
   assert.deepEqual(r.maat, [384, 384, 96]);
   // het hoofd boven in de cel, de handen op heuphoogte, alles binnen de cel

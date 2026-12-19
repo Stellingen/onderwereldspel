@@ -36,7 +36,11 @@ function bladScript() {
   // een man tekenen met de voeten (vloer, x = 0) op (X, Y), h px hoog (kruin tot vloer)
   const man = (g, t, o, X, Y, h) => {
     const K = M.KADER.heel, s = h / 750;
+    // knippen rond de man: zachte details worden ver naar links getekend en alleen hun schaduw komt terug (Man.k.zacht);
+    // zonder knippad landt die vorm op een breed blad op een andere man
+    g.save(); g.beginPath(); g.rect(X - h * 0.75, Y - h * 1.2, h * 1.5, h * 1.3); g.clip();
     M.teken(g, spec(t), Object.assign({ beeld: 'heel', knip: false, x: X + K[0] * s, y: Y + (K[1] - 750) * s, breedte: K[2] * s, hoogte: K[3] * s }, o));
+    g.restore();
   };
   const zwaartepunt = (a) => {
     // grof: romp (taille en borst) zwaar, benen en armen licht
@@ -48,7 +52,7 @@ function bladScript() {
   // Eén cyclus: 16 beelden naast elkaar, daaronder over elkaar in de wereld.
   function cyclus(g, rij, t, kant, x0, y0, h) {
     const hd = NAAM[rij], L = M.LEEFTIJD[t], D = M.houding.duur(hd, L);
-    const cel = Math.round(h * 0.52);
+    const cel = Math.round(h * ({ lopen: 0.52, rennen: 0.78, sluipen: 0.6 }[rij] || 0.52));
     for (let i = 0; i < 16; i++) {
       const f = i * 0.5, X = x0 + i * cel + cel / 2, Y = y0 + h + 12;
       g.fillStyle = VAK; g.fillRect(x0 + i * cel + 1, y0, cel - 2, h + 22);
@@ -84,7 +88,7 @@ function bladScript() {
   }
 
   window.maakStrip = function (wat) {
-    const W = 2440, d = document.createElement('canvas'); d.width = W; d.height = 12000;
+    const W = 3640, d = document.createElement('canvas'); d.width = W; d.height = wat.hoogte || 4200;
     const g = d.getContext('2d');
     g.fillStyle = ACHTER; g.fillRect(0, 0, W, d.height);
     let y = 16;
@@ -115,18 +119,10 @@ function bladScript() {
         x += 20;
       }
       y += hh + 40;
-      // rust en adem over elkaar, uitvergroot op de schouders: het verschil moet klein zijn
-      x = 16;
-      for (const t of [0, 2, 4]) {
-        g.fillStyle = VAK; g.fillRect(x, y, 300, 220);
-        g.save(); g.beginPath(); g.rect(x, y, 300, 220); g.clip();
-        g.globalAlpha = 0.55; man(g, t, { kant: 'voor', houding: 'staan', fase: 0, schaduw: false }, x + 150, y + 1100, 1000);
-        g.globalCompositeOperation = 'difference'; g.globalAlpha = 1; man(g, t, { kant: 'voor', houding: 'staan', fase: 2, schaduw: false }, x + 150, y + 1100, 1000);
-        g.restore();
-        label(g, `${LT[t]}: verschil rust/adem op 1000 px`, x + 6, y + 214);
-        x += 320;
-      }
-      y += 240;
+      // hoeveel ademen verschuift (eenheden): schouders, kruin
+      const r0 = M.ankers(2, 'voor', 'staan', 0), r2 = M.ankers(2, 'voor', 'staan', 2);
+      label(g, `ademen: schouders ${(r0.schouder.l[1] - r2.schouder.l[1]).toFixed(1)} eenheden omhoog en ${(r2.schouder.l[0] - r0.schouder.l[0]).toFixed(1)} breder per kant; het hoofd 0,8 (de man is 750)`, 16, y + 14);
+      y += 30;
     }
     if (wat.draai) {
       label(g, 'Omdraaien (360 px): voor, zij, achter, en de overgangen die Persoon.draai maakt (smaller en vervagen)', 16, y + 16, true); y += 24;
@@ -154,7 +150,7 @@ function bladScript() {
     { naam: 'lopen van voren', hd: 'lopen', kant: 'voor', ms: 2400 },
     { naam: 'rennen', hd: 'rennen', kant: 'zij', ms: 2800 },
     { naam: 'sluipen', hd: 'sp-sluipen', kant: 'zij', ms: 3400 },
-    { naam: 'stilstaan', leven: true, ms: 5000 },
+    { naam: 'stilstaan', leven: true, ms: 4800 },
     { naam: 'omdraaien', draai: true, ms: 2400 },
   ];
   window.filmDuur = () => SCENES.reduce((s, x) => s + x.ms, 0);
@@ -243,7 +239,7 @@ async function main() {
     const delen = [
       ['beweging-lopen-1', { cycli: ['lopen'], leeftijden: [0, 2, 4], kanten: ['voor', 'achter'] }],
       ['beweging-lopen-2', { cycli: ['rennen', 'sluipen'], leeftijden: [0, 2, 4] }],
-      ['beweging-lopen-3', { cycli: [], leeftijden: [], leven: true, draai: true }],
+      ['beweging-lopen-3', { cycli: [], leeftijden: [], leven: true, draai: true, hoogte: 1200 }],
     ].filter(([n]) => !alleen || alleen.split(',').some((a) => n.endsWith(a)));
     const pngs = [];
     for (const [naam, wat] of delen) {

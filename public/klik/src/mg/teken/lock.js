@@ -233,7 +233,7 @@
       // apparaatpixels geknipt, zodat het beeld precies gelijk is aan een volledig beeld
       const pix = tk.doek ? tk.doek.pixels() : null;
       const sleutel = [pix ? pix.breed + 'x' + pix.hoog : '-', s.fase, s.ronde, s.soort, s.pinnen.join(','), s.paniek, s.paniekVol,
-        s.treffers, vers ? vers.t : '', adem ? 1 : 0, s.zonderKlok ? 1 : 0, tk.persoon ? 1 : 0].join('|');
+        s.treffers, vers ? vers.t : '', adem ? 1 : 0, s.zonderKlok ? 1 : 0, tk.persoon ? 1 : 0, staat.jij = naamJij(tk, s, t)].join('|');
       const deel = !!pix && sleutel === staat.sleutel && !(MG.DOEK && MG.DOEK.heel);   // MG.DOEK.heel: altijd alles (vergelijken)
       staat.sleutel = sleutel;
       if (deel) {
@@ -353,7 +353,45 @@
       }
 
       // jij bij de deur (boven de strook: in een deelbeeld valt hij buiten de knip, maar hij telt wel als getekend)
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 148, 190, 168);
+      if (tk.persoon) tk.persoon.teken(g, staat.jij || 'zij:0', 148, 190, 168, { spiegel: true });
+  }
+
+  // ---- jij in beweging (B2, 19 december). Rust: op één knie bij de deur, de handen bij het slot. Een druk: een kleine draai van
+  // pols en vingers (even aanzetten, draaien, terug). Raak: een knik. Mis: hij schiet terug van het slot. Klaar: de deur is open,
+  // hij komt overeind (of blijft zitten als het slot dicht bleef). Jij kijkt naar rechts, naar de deur (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { draai: 240, raak: 300, mis: 420, klaar: 600 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const KNIE = { l: V(86, 88, 0), r: V(-6, 98, -12), al: A(62, 44, 'grijp'), ar: A(52, 58, 'houd'), buig: 12, kop: -4, heup: 176, draai: 3 };
+    const cel = { w: 0.62, h: 1.03, ax: 0.5 };
+    Pb.beweging('lock-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: KNIE }] });
+    Pb.beweging('lock-draai', { kant: 'zij', n: 4, duur: DUUR.draai, cel, sleutels: [
+      { t: 0, h: KNIE },
+      { t: 0.3, h: m(KNIE, { al: A(66, 34, 'grijp'), buig: 14 }), in: 'uitloop' },
+      { t: 0.65, h: m(KNIE, { al: A(60, 54, 'vuist'), ar: A(54, 50, 'houd'), buig: 13 }), in: 'aanzet' },
+      { t: 1, h: KNIE, in: veer }] });
+    Pb.beweging('lock-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: m(KNIE, { kop: -12 }) }, { t: 1, h: KNIE, in: veer }] });
+    Pb.beweging('lock-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: KNIE },
+      { t: 0.3, h: m(KNIE, { al: A(30, 104, 'los'), ar: A(20, 96, 'los'), buig: -8, kop: -10, draai: -4 }), in: 'uitloop' },
+      { t: 1, h: m(KNIE, { al: A(48, 70, 'grijp'), ar: A(40, 70, 'houd'), buig: 8, kop: -8 }), in: 'aanUit' }] });
+    Pb.beweging('lock-klaar', { kant: 'zij', n: 3, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: KNIE },
+      { t: 0.5, h: { l: V(44, 82, 0), r: V(-18, 70, -20), al: A(30, 40, 'vuist'), ar: A(10, 30, 'vuist'), buig: 20, kop: 4, heup: 70 }, in: 'aanUit' },
+      { t: 1, h: { l: V(2, 4, 0), r: V(-4, 4, 0), al: A(-4, 16, 'vuist'), ar: A(-6, 14, 'vuist'), buig: 0, kop: 4, heup: 0 }, in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? ['lock-rust', 'lock-draai', 'lock-raak', 'lock-mis', 'lock-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, s, t) {
+    if (!BEW) return 'zij:0';
+    const l = s.laatste;
+    if (s.fase === 'klaar') return Pb.beeldOp(s.treffers * 2 >= s.rondes ? 'lock-klaar' : 'lock-mis', l ? t - l.t : 1e6, tk.persoon);
+    if (!l || l.soort === 'wacht') return 'lock-rust:0';
+    const ms = t - l.t, raak = l.soort === 'raak' || l.soort === 'precies', gedrukt = l.soort !== 'tijd';
+    if (gedrukt && ms < DUUR.draai) return Pb.beeldOp('lock-draai', ms, tk.persoon);
+    return Pb.beeldOp(raak ? 'lock-raak' : 'lock-mis', ms - (gedrukt ? DUUR.draai : 0), tk.persoon);
   }
 
   const T = w.OW.mg.tabel;
@@ -368,6 +406,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: 168 }
+    persoon: { rijen: RIJ_JIJ, hoogte: 168 }
   });
 })(globalThis);

@@ -236,7 +236,9 @@ test('nep-klok: niets doen verliest; eigen personage rent in beeld; niets bijgeb
     console.log(`# personage: ${jij.n} pixels in de testkleur`);
     assert.ok(jij.n >= 25, `te weinig pixels in de testkleur: ${jij.n}`);
     const namen = await page.evaluate(() => MG.huidig.persoon.beelden.filter(n => n.startsWith('rennen')).length);
-    assert.equal(namen, 8, 'de echte rencyclus');
+    assert.ok(namen === 16 || namen === 8, 'de echte rencyclus (16 beelden, of 8 als het blad te groot wordt)');
+    const bewegingen = await page.evaluate(() => ['ren-sprong', 'ren-land', 'ren-duik', 'ren-wijk', 'ren-struikel'].every(r => MG.huidig.persoon.beelden.includes(r + ':0')));
+    assert.ok(bewegingen, 'de bewegingen van rennen staan in het blad');
     for (let i = 0; i < 40 && await page.evaluate(() => MG.huidig.fase) === 'spelen'; i++) await H.spoel(page, 1000);
     H.geenBouw(await telling());
     const u = await H.sluitUitslag(page);

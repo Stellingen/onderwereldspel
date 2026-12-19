@@ -37,7 +37,71 @@
   const CONT = [{ l: '#3E6E8E', b: '#2C536D', s: '#1F3C50', d: '#142835' }, { l: '#8E6A2C', b: '#6D5020', s: '#4F3A17', d: '#33250E' },
     { l: '#4A7A4E', b: '#365A39', s: '#264028', d: '#18291A' }];
 
-  let K = null, agent = null;
+  let K = null, agent = null, renDuur = null, agentDuur = null, renNamen = null, agentNamen = null;
+  function cyclusNamen(beelden, rij) {
+    const heeft = n => !beelden || beelden.includes(n);
+    const fijn = heeft(rij + ':0.5');
+    return Array.from({ length: fijn ? 16 : 8 }, (_, i) => rij + ':' + (fijn ? i / 2 : i));
+  }
+  // beeld uit een cyclus op een deel van de cyclus (0..1, loopt rond)
+  const uitCyclus = (namen, deel) => namen[Math.floor(((deel % 1) + 1) % 1 * namen.length) % namen.length];
+
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // De man kijkt opzij naar links (OW.Man); hier rent hij naar rechts, dus elk beeld gespiegeld om zijn anker.
+  // Bewegingen uit sleutelstanden (overleg personage, B1): elk begint in het beeld van de toets (fase 0 = de pas waarin je
+  // drukt) en wordt afgespeeld op de voortgang van de beweging uit de logica, niet op een eigen klok.
+  //   ren-sprong  afzet (laden, strekken), zweven met de knieën op, reiken naar de grond, neerkomen (7 beelden over de sprong)
+  //   ren-land    doorveren na de landing en terug in de pas (3 beelden, 200 ms)
+  //   ren-duik    laag en voorover onder de balk door, en weer omhoog (5 beelden over het bukken)
+  //   ren-wijk    een zijstap met het gewicht mee, schouders gedraaid (3 beelden over het uitwijken)
+  //   ren-struikel blijven haken, voorover, een vangstap en doorrennen (6 beelden, 520 ms)
+  //   ren-grijp   (agent) een hand naar je kraag (4 beelden, 450 ms)
+  // De rijen komen in het blad via persoon.rijen (getter: OW.Persoon is er pas als de bundel persoon geladen is).
+  const LAND_MS = 200, STRUIKEL_MS = 520, GRIJP_MS = 450;
+  const RIJEN = ['rennen', 'staan', 'ren-sprong', 'ren-land', 'ren-duik', 'ren-wijk', 'ren-struikel'];
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    P.beweging('ren-sprong', { kant: 'zij', n: 7, duur: 560, cel: { w: 0.78, h: 1.06, ax: 0.58 }, sleutels: [
+      { t: 0, h: { l: been(34, 64, -6), r: been(-18, 46, -24), al: arm(-36, 40, 'vuist'), ar: arm(-28, 50, 'vuist'), buig: 22, kop: 10 } },
+      { t: 0.18, h: { l: been(-26, 8, -38), r: been(74, 96, 4), al: arm(118, 30, 'vuist'), ar: arm(-34, 44, 'vuist'), buig: 10, kop: 4 }, in: 'aanzet' },
+      { t: 0.5, h: { l: been(40, 98, -12), r: been(86, 112, 6), al: arm(96, 48, 'vuist'), ar: arm(22, 62, 'vuist'), buig: 18, kop: 8 }, in: 'uitloop' },
+      { t: 0.8, h: { l: been(-6, 70, -20), r: been(50, 22, 16), al: arm(66, 40, 'vuist'), ar: arm(-12, 50, 'vuist'), buig: 12, kop: 4 }, in: 'aanUit' },
+      { t: 1, h: { l: been(-12, 44, -12), r: been(34, 30, 10), al: arm(48, 50, 'vuist'), ar: arm(-22, 42, 'vuist'), buig: 15, kop: 6 }, in: 'aanzet' }
+    ] });
+    P.beweging('ren-land', { kant: 'zij', n: 3, duur: LAND_MS, cel: { w: 0.7, h: 1.02, ax: 0.5 }, sleutels: [
+      { t: 0, h: { l: been(-14, 72, -16), r: been(52, 86, 0), al: arm(30, 62, 'vuist'), ar: arm(-32, 52, 'vuist'), buig: 26, kop: 12 } },
+      { t: 0.5, h: { l: been(-22, 40, -24), r: been(30, 52, 4), al: arm(14, 66, 'vuist'), ar: arm(-6, 70, 'vuist'), buig: 18, kop: 10 }, in: 'uitloop' },
+      { t: 1, h: ['rennen', 2], in: 'aanUit' }
+    ] });
+    P.beweging('ren-duik', { kant: 'zij', n: 5, duur: 620, cel: { w: 0.92, h: 1.0, ax: 0.62 }, sleutels: [
+      { t: 0, h: { l: been(40, 70, 0), r: been(-24, 70, -26), al: arm(50, 40, 'vuist'), ar: arm(-10, 60, 'vuist'), buig: 30, kop: 18 } },
+      { t: 0.22, h: { l: been(80, 114, 4), r: been(-34, 98, -36), al: arm(74, 26, 'vuist'), ar: arm(44, 50, 'vuist'), buig: 50, kop: 30 }, in: 'aanzet' },
+      { t: 0.72, h: { l: been(86, 122, 4), r: been(-28, 106, -38), al: arm(80, 22, 'vuist'), ar: arm(50, 46, 'vuist'), buig: 54, kop: 32 }, in: 'lineair' },
+      { t: 1, h: ['rennen', 3], in: 'uitloop' }
+    ] });
+    P.beweging('ren-wijk', { kant: 'zij', n: 3, duur: 170, cel: { w: 0.76, h: 1.04, ax: 0.58 }, sleutels: [
+      { t: 0, h: { l: been(34, 56, 0), r: been(-34, 64, -22), al: arm(64, 30, 'vuist', 40), ar: arm(-52, 40, 'vuist', 30), buig: 20, draai: 10, kop: 8 } },
+      { t: 0.5, h: { l: been(10, 40, 0), r: been(-12, 50, -10), al: arm(40, 40, 'vuist', 30), ar: arm(-30, 46, 'vuist', 20), buig: 16, draai: 6, kop: 6 }, in: 'uitloop' },
+      { t: 1, h: ['rennen', 4], in: 'aanUit' }
+    ] });
+    P.beweging('ren-struikel', { kant: 'zij', n: 6, duur: STRUIKEL_MS, cel: { w: 0.92, h: 1.04, ax: 0.62 }, sleutels: [
+      { t: 0, h: { l: been(18, 30, 0), r: been(-46, 100, -50), al: arm(104, 22, 'grijp'), ar: arm(66, 30, 'grijp'), buig: 34, kop: 18 } },
+      { t: 0.3, h: { l: been(66, 74, 4), r: been(-40, 62, -30), al: arm(92, 30, 'grijp'), ar: arm(28, 60, 'grijp'), buig: 42, kop: 26 }, in: 'uitloop' },
+      { t: 0.65, h: { l: been(-12, 40, -20), r: been(50, 72, 0), al: arm(-30, 40, 'vuist'), ar: arm(58, 60, 'vuist'), buig: 26, kop: 14 }, in: 'aanUit' },
+      { t: 1, h: ['rennen', 5], in: 'aanUit' }
+    ] });
+    P.beweging('ren-grijp', { kant: 'zij', n: 4, duur: GRIJP_MS, cel: { w: 0.86, h: 1.04, ax: 0.6 }, sleutels: [
+      { t: 0, h: ['rennen', 2] },
+      { t: 0.4, h: { l: been(52, 44, 0), r: been(-36, 62, -30), al: arm(94, 4, 'grijp'), ar: arm(-30, 50, 'vuist'), buig: 18, kop: 8 }, in: 'aanzet' },
+      { t: 1, h: ['rennen', 4], in: 'uitloop' }
+    ] });
+    bewegingKlaar = true;
+  }
+  const SPIEGEL = { spiegel: true };
+  const beeldVan = (rij, p, n) => rij + ':' + Math.max(0, Math.min(n - 1, Math.floor(p * n)));
   // De vignet (donkere randen, sterkte 0,55 over het speelveld) werd per beeld als laag over het hele doek gelegd. Nu zit hij
   // in de lagen die dat kunnen dragen: helemaal in de lucht (staat stil), het verticale deel onderin de stoep (schuift
   // alleen opzij); per beeld alleen de linker- en rechterrand, met een verloop dat één keer gemaakt wordt.
@@ -302,7 +366,10 @@
     if (!agent) return;
     const b = agent.beelden[naam] || agent.beelden[Object.keys(agent.beelden)[0]];
     const s = h / agent.H, dx = x - b.ax * s, dy = y - b.ay * s;
+    // gespiegeld om het anker: de man kijkt naar links, de agent rent naar rechts
+    g.save(); g.translate(x * 2, 0); g.scale(-1, 1);
     g.drawImage(agent.doek, b.x, b.y, b.w, b.h, dx, dy, b.w * s, b.h * s);
+    g.restore();
     void spiegel;
   }
 
@@ -334,8 +401,14 @@
       let zaad = 7301, spec = P.spec(P.willekeurig(zaad, { rol: 'agent' }));
       while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++zaad, { rol: 'agent' }));
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
-      agent = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * 0.92 * css, 1, dpr), rijen: ['rennen'],
+      bewegingen();
+      agent = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * 0.92 * css, 1, dpr), rijen: ['rennen', 'ren-grijp'],
         aan: { boven: 'lang', bovenKleur: 'marine', onder: 'pantalon', onderKleur: 'marine', schoen: 'net', schoenKleur: 'zwart', jas: 'marine', jasMat: 'bomber' } });
+      renDuur = P.bewegingDuur('rennen', tk.persoon) || { duur: 680, pas: 1.28 };
+      agentDuur = P.bewegingDuur('rennen', { spec }) || renDuur;
+      // de namen van de rencyclus één keer (16 beelden, of 8 als het blad dun is): per beeld geen tekstwerk
+      renNamen = cyclusNamen(tk.persoon && tk.persoon.beelden, 'rennen');
+      agentNamen = cyclusNamen(Object.keys(agent.beelden), 'rennen');
     },
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
@@ -376,18 +449,26 @@
         baanS = BAAN_S[bw.van] + (BAAN_S[bw.naar] - BAAN_S[bw.van]) * p;
       }
       const leeftijd = l ? t - l.t : 1e9;
-      const struikel = l && !goed(l.soort) && leeftijd < 520 && st.fase !== 'klaar';
-      const beeldNr = Math.floor(s / PAS) % 8;
-      let naam = 'rennen:' + beeldNr, hoog = 0;
+      const struikel = l && !goed(l.soort) && leeftijd < STRUIKEL_MS && st.fase !== 'klaar';
+      // de pas volgt de afgelegde weg: per cyclus komt hij pas × zijn lengte vooruit, dan schuift zijn voet niet over de stoep
+      const lang = LENGTE * baanS;
+      let naam = uitCyclus(renNamen, s / (renDuur.pas * lang)), hoog = 0;
+      const voortgang = b => Math.max(0, Math.min(0.999, (t - b.t) / Math.max(1, b.tot - b.t)));
       if (bw && bw.soort === 'spring') {
-        const p = (t - bw.t) / (bw.tot - bw.t);
+        const p = voortgang(bw);
         hoog = 1.05 * M * baanS * (1 - Math.pow(2 * p - 1, 4));
-        naam = p < 0.5 ? 'springen:0' : 'springen:1';
+        naam = beeldVan('ren-sprong', p, 7);
       } else if (bw && bw.soort === 'buk') {
-        naam = 'bukken:0';
+        naam = beeldVan('ren-duik', voortgang(bw), 5);
+      } else if (bw && bw.soort === 'wijk') {
+        naam = beeldVan('ren-wijk', voortgang(bw), 3);
+      } else if (!bw) {
+        // net geland: doorveren en terug in de pas
+        const bs = spel.bewegingen(), vorig = bs.length ? bs[bs.length - 1] : null;
+        if (vorig && vorig.soort === 'spring' && t >= vorig.tot && t - vorig.tot < LAND_MS) naam = beeldVan('ren-land', (t - vorig.tot) / LAND_MS, 3);
       }
-      if (struikel) naam = 'vallen:' + Math.min(3, Math.floor(leeftijd / 130));
-      const xJij = PX + (struikel ? -14 * Math.sin(leeftijd / 520 * Math.PI) : 0) + Math.sin(t / 90) * 0.8;
+      if (struikel && !(bw && bw.t > l.t)) naam = beeldVan('ren-struikel', leeftijd / STRUIKEL_MS, 6);
+      const xJij = PX + (struikel ? -10 * Math.sin(leeftijd / STRUIKEL_MS * Math.PI) : 0);
 
       // ---- agenten achter je: dichterbij bij elke misser (zacht naar de nieuwe plek)
       const doelGat = Math.max(26, 84 - 15 * st.gemist);
@@ -405,13 +486,15 @@
           const zs = BAAN_S[baan];
           g.globalAlpha = 0.75 + 0.25 * Math.sin(t / 110 + ag.fase); cel(CEL.rug, ag.x, BAAN_Y[baan]); g.globalAlpha = 1;
           schaduw(ag.x, BAAN_Y[baan], 20 * zs, 4, 0.4);
-          tekenAgent(g, 'rennen:' + ((Math.floor(s / PAS) + ag.fase) % 8), ag.x, BAAN_Y[baan], LENGTE * zs);
+          // de agent rent in zijn eigen pas; na jouw misser grijpt de voorste naar je kraag
+          const grijpt = ag.baan === 2 && l && !goed(l.soort) && leeftijd < GRIJP_MS && st.fase !== 'klaar';
+          tekenAgent(g, grijpt ? beeldVan('ren-grijp', leeftijd / GRIJP_MS, 4)
+            : uitCyclus(agentNamen, s / (agentDuur.pas * LENGTE * zs) + ag.fase / 8), ag.x, BAAN_Y[baan], LENGTE * zs);
           cel(CEL.zaklamp, ag.x + 18 * zs, BAAN_Y[baan] - 0.62 * LENGTE * zs + Math.sin(s / PAS * 0.8 + ag.fase) * 3);
         }
         if (Math.round((baanY - BAAN_Y[0]) / (BAAN_Y[1] - BAAN_Y[0])) === baan && tk.persoon) {
           schaduw(xJij, baanY, 24 * baanS * (1 - hoog / (2 * M)), 4, 0.5);
-          const lang = LENGTE * baanS;
-          tk.persoon.teken(g, naam, xJij, baanY - hoog, lang);
+          tk.persoon.teken(g, naam, xJij, baanY - hoog, lang, SPIEGEL);
         }
       }
       for (const h of steigers) cel(CEL.steigerVoor, h.x - 18, BAAN_Y[2] + 12);
@@ -482,7 +565,7 @@
     doek: { breed: B, hoog: H },
     logica: R,
     teken,
-    persoon: { rijen: ['rennen', 'zij', 'staan', 'springen', 'bukken', 'vallen'], hoogte: LENGTE },
+    persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte: LENGTE },
     melding: { top: '22%' }
   });
 })(globalThis);

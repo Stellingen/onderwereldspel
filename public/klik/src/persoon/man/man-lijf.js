@@ -80,9 +80,9 @@
   // til = voet omhoog in de zwaai, hiel/af = voethoek bij landen en afzetten (graden), arm/el = armzwaai, buig = voorover,
   // draai/bdraai/bekken/zijw = schouders, bekken en gewicht, duur = ms per cyclus (op 20 jaar)
   const TRED = {
-    lopen: { pas: 440, D: 0.6, zak: 1.5, wip: 7, til: 16, hiel: 22, af: 30, arm: 15, arm0: -2, el: 22, el0: 10, buig: 3, draai: 5, bdraai: 4, bekken: 3.2, zijw: 3, duur: 1150 },
-    rennen: { pas: 960, voor: -70, tilv: 0.45, D: 0.36, zak: 16, wip: 10, til: 80, hiel: 10, af: 34, arm: 36, arm0: 6, el: 22, el0: 82, buig: 13, draai: 8, bdraai: 6, bekken: 4, zijw: 2, duur: 680, hand: 'vuist', zweef: 22 },
-    'sp-sluipen': { pas: 300, D: 0.68, zak: 66, wip: 4, til: 30, hiel: -6, af: 18, arm: 7, arm0: 2, el: 10, el0: 64, buig: 20, draai: 3, bdraai: 3, bekken: 2, zijw: 4, duur: 1700, tast: true, hand: 'vuist' },
+    lopen: { pas: 420, D: 0.6, zak: 5, wip: 4, til: 16, hiel: 26, af: 34, arm: 15, arm0: -2, el: 22, el0: 10, buig: 3, draai: 5, bdraai: 4, bekken: 3.2, zijw: 3, duur: 1150 },
+    rennen: { pas: 960, voor: -70, tilv: 0.45, D: 0.36, zak: 16, wip: 10, til: 80, hiel: 10, af: 34, arm: 30, arm0: -4, armA: 1.45, el: 15, el0: 76, buig: 13, draai: 8, bdraai: 6, bekken: 4, zijw: 2, duur: 680, hand: 'vuist', zweef: 22 },
+    'sp-sluipen': { pas: 300, D: 0.68, zak: 44, wip: 4, til: 30, hiel: -6, af: 18, arm: 7, arm0: -18, el: 10, el0: 48, buig: 24, draai: 3, bdraai: 3, bekken: 2, zijw: 4, duur: 1700, tast: true, hand: 'vuist' },
   };
   // leeftijd: 0 bij 20 jaar, 1 bij 60. Ouder = kortere pas, minder til en zwaai, iets voorover, trager.
   const oudVan = (L) => Math.max(0, Math.min(1, (((L && L.jaar) || 30) - 20) / 40));
@@ -156,7 +156,7 @@
     for (const [k, q0] of [['l', p], ['r', (p + 0.5) % 1]]) {
       const z = -cos(TAU * (fi(q0) - 0.06));             // -1 = arm achter (zijn been aan die kant voor)
       const z2 = -cos(TAU * (fi(q0) - 0.13));
-      pose['a' + k] = arm(T.arm0 + T.arm * (z > 0 ? z : z * 0.75), T.el0 + T.el * pos(z2), T.hand || 'los');
+      pose['a' + k] = arm(T.arm0 + T.arm * (z > 0 ? z : z * (T.armA || 0.75)), T.el0 + T.el * pos(z2), T.hand || 'los');
     }
     // schouders tegen het bekken in; gewicht en bekken over het standbeen (l staat in de eerste helft)
     const w = sin(TAU * p + 0.35);
@@ -344,6 +344,8 @@
     M = mxMaal([1, 0, 0, 1, zijw, dy], M);
     a.romp = { om, hoek: -buig, dy, kop: (h.kop || 0) * RAD, kopK: (h.kopK || 0) * RAD * spieg, kantel, m: M, knipper: !!h.knipper };
     const T = (p) => mx(M, p);
+    for (const n of ['kruin', 'voorhoofd', 'neus', 'mond', 'kin', 'nek', 'borst', 'taille', 'kruis']) a[n] = T(r[n]);
+    for (const n of ['oog', 'oor', 'nekZij', 'oksel']) a[n] = paar(T(r[n].l), T(r[n].r), zij);
     // armen
     const LU = len(r.schouder.l, r.elleboog.l), LF = len(r.elleboog.l, r.pols.l), LH = 32;
     for (const k of ['l', 'r']) {
@@ -684,7 +686,14 @@
           ctx.save(); ctx.translate(Z[0], Z[1]); ctx.scale(VOET_VOOR[0], VOET_VOOR[1]); ctx.translate(-Z[0], -Z[1]);
           roep(x, x.def.been, s); ctx.restore(); continue;
         }
-        if (x.def.been) roep(x, x.def.been, s); else if (s > 0) roep(x, zij ? x.def.zij || x.def.voor : x.def.rug || x.def.voor, x.def);
+        const doe = () => { if (x.def.been) roep(x, x.def.been, s); else if (s > 0) roep(x, zij ? x.def.zij || x.def.voor : x.def.rug || x.def.voor, x.def); };
+        // voorover gebogen (opzij): de band en het zitvlak van de broek gaan mee met de romp (scheef boven de heup), zodat er
+        // geen broekband los achter de rug blijft hangen
+        if (zij && a.romp.hoek && (x.stuk.plek === 'broek' || x.stuk.plek === 'riem')) {
+          const yH = a.heup.l[1], tb = Math.tan(-a.romp.hoek);
+          ctx.save(); ctx.beginPath(); ctx.rect(-600, yH - 0.5, 1200, 900); ctx.clip(); doe(); ctx.restore();
+          ctx.save(); ctx.beginPath(); ctx.rect(-600, -200, 1200, yH + 200); ctx.clip(); ctx.transform(1, 0, tb, 1, -tb * yH, 0); doe(); ctx.restore();
+        } else doe();
       }
       c.ver = false;
     };
@@ -703,6 +712,9 @@
       const R = a.romp;
       ctx.save();
       // opzij knikt het hoofd (kop); van voren blijft het recht als de romp kantelt, op een fractie draaien na (kopK)
+      // ademen: de romp zwelt een fractie, het hoofd niet; het komt alleen een haar mee omhoog met de nek
+      const ad = (a.houding && a.houding.adem) || 0;
+      if (ad) { const N = a.rust.nek; ctx.translate(N[0], N[1]); ctx.scale(1 / (1 + 0.008 * ad), 1 / (1 + 0.014 * ad)); ctx.translate(-N[0], -N[1] + 1.9 * ad); }
       const hk = zij ? R.kop || 0 : (R.kopK || 0) - (R.kantel || 0);
       if (hk) { const N = a.rust.nek; ctx.translate(N[0], N[1]); ctx.rotate(hk); ctx.translate(-N[0], -N[1]); }
       if (kant === 'zij') hoofdUitVoorraad(ctx, c, 'zij', Man.hoofdProfiel || Man.hoofdZij);
@@ -728,18 +740,25 @@
     const NA = { bovenlijf: 0.4, jas: 0.75, overjas: 1, tas: 0.9, nek: 1 };
     const naloop = (x, teken) => {
       const f = NA[x.stuk.plek];
-      if (!f || !c.na || x.def.volgt) { teken(); return; }
-      const o = c.na('kruis', 1.5), w = c.wind || 0;
+      if (!f || x.def.volgt || (!c.na && !(zij && a.romp && a.romp.hoek) && !(a.romp && a.romp.dy > 12))) { teken(); return; }
+      const o = c.na ? c.na('kruis', 1.5) : [0, 0], w = c.wind || 0;
       if (x.stuk.plek === 'nek') {
+        if (!c.na) { teken(); return; }
         const N = a.rust.nek, hoek = Math.max(-0.22, Math.min(0.22, (zij ? (o[0] + w * 0.5) : o[0]) / 70));
         ctx.save(); ctx.translate(N[0], N[1] + 20); ctx.rotate(hoek); ctx.translate(-N[0], -(N[1] + 20)); teken(); ctx.restore();
         return;
       }
       const yS = a.rust.taille[1] - 6;
-      const sh = Math.max(-0.16, Math.min(0.16, (o[0] + (zij ? w : 0)) * f / 190)), sy = Math.max(-0.05, Math.min(0.05, o[1] * f / 260));
-      if (Math.abs(sh) < 0.004 && Math.abs(sy) < 0.002) { teken(); return; }
+      const sh = Math.max(-0.16, Math.min(0.16, (o[0] + (zij ? w : 0)) * f / 190));
+      // door de knieën: een lange jas plooit op (korter) in plaats van door de vloer te hangen
+      const op = Math.min(0.32, Math.max(0, ((a.romp && a.romp.dy) || 0) - 12) / 380) * f;
+      const sy = Math.max(-0.05, Math.min(0.05, o[1] * f / 260)) - op;
+      // voorover gebogen (opzij) hangt wat onder de taille los weer naar beneden: terugdraaien om de taille
+      const terug = zij && a.romp.hoek ? -a.romp.hoek * f * 0.8 : 0;
+      if (Math.abs(sh) < 0.004 && Math.abs(sy) < 0.002 && !terug) { teken(); return; }   // (sy bevat ook het opplooien)
       ctx.save(); ctx.beginPath(); ctx.rect(-500, -200, 1000, yS + 201); ctx.clip(); teken(); ctx.restore();
       ctx.save(); ctx.beginPath(); ctx.rect(-500, yS, 1000, 1200); ctx.clip();
+      if (terug) { const px = a.rust.taille[0]; ctx.translate(px, yS); ctx.rotate(terug); ctx.translate(-px, -yS); }
       ctx.transform(1, 0, sh, 1 + sy, -sh * yS, -sy * yS); teken(); ctx.restore();
     };
     // pols- en ringstukken die alleen `voor`/`zij` hebben (geen `arm`): na de handen

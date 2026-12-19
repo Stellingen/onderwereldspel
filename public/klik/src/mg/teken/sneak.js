@@ -270,6 +270,37 @@
   const DOZEN = { x: 0, y: VLOER - 110, b: 170, h: 120 };
   const VOOR = { x: 0, y: 530, b: B, h: H - 530 };
   let vorigeSleutel = '', vorigeAlpha = 0;
+  // ---- jij in beweging (B2, 19 december). Rust: gehurkt achter de dozen, een hand op de doos, de blik vooruit. Een stap: even
+  // terug in de knieën, dan laag en lang naar voren en weer neer (de winkel schuift eronder door). Mis: in het licht schiet
+  // hij overeind met een hand voor zijn ogen en bevriest. Klaar: hij komt rustig overeind. Jij kijkt naar rechts (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { stap: 520, mis: 380, klaar: 520 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4);
+    // een been met de voet op de vloer: de heup h lager dan in rust, de enkel dx voor (+) of achter (-) de heup
+    const IK = (h, dx, voet) => { const Y = 336 - h, d = Math.min(335.5, Math.hypot(dx, Y)), R = 180 / Math.PI;
+      const a = Math.acos((180.1 * 180.1 + d * d - 156.2 * 156.2) / (2 * 180.1 * d)), dij = Math.atan2(dx, Y) + a;
+      const s = Math.atan2(dx - 180.1 * Math.sin(dij), Y - 180.1 * Math.cos(dij)); return V(dij * R, (dij - s) * R, voet || 0); };
+    const HURK = { l: IK(70, 46, 0), r: IK(70, -56, -24), al: A(40, 50, 'los'), ar: A(-6, 56, 'vuist'), buig: 30, kop: 14, heup: 70, draai: 3 };
+    const cel = { w: 0.62, h: 1.03, ax: 0.5 };
+    Pb.beweging('sneak-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: HURK }] });
+    Pb.beweging('sneak-stap', { kant: 'zij', n: 6, duur: DUUR.stap, cel: { w: 0.7, h: 1.03, ax: 0.52 }, sleutels: [
+      { t: 0, h: HURK },
+      { t: 0.22, h: { l: IK(80, 30, 0), r: IK(80, -62, -26), al: A(20, 60, 'los'), ar: A(-14, 50, 'vuist'), buig: 34, kop: 12, heup: 80, draai: -2 }, in: 'uitloop' },
+      { t: 0.58, h: { l: IK(58, 96, 14), r: IK(58, -80, -30), al: A(-20, 44, 'los'), ar: A(30, 60, 'vuist'), buig: 26, kop: 14, heup: 58, draai: 6 }, in: 'aanUit' },
+      { t: 1, h: HURK, in: veer }] });
+    Pb.beweging('sneak-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: HURK },
+      { t: 0.3, h: { l: IK(14, 30, 0), r: IK(14, -40, -10), al: A(70, 120, 'los'), ar: A(16, 50, 'los'), buig: -8, kop: -6, heup: 14, draai: -4 }, in: 'uitloop' },
+      { t: 1, h: { l: IK(20, 30, 0), r: IK(20, -40, -10), al: A(58, 124, 'los'), ar: A(-4, 40, 'vuist'), buig: 4, kop: -14, heup: 20, draai: -2 }, in: 'aanUit' }] });
+    Pb.beweging('sneak-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: HURK },
+      { t: 1, h: { l: IK(2, 14, 0), r: IK(2, -14, 0), al: A(-4, 18, 'vuist'), ar: A(-8, 14, 'vuist'), buig: -2, kop: 4, heup: 2 }, in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? ['sneak-rust', 'sneak-stap', 'sneak-mis', 'sneak-klaar'] : ['zij', 'lopen', 'staan'];
+  const SPIEGEL = { spiegel: true };
+
   const SCHUIF_MS = 200;
   const CUE_Y = 50;                   // de grote aanwijzing bovenin
   const NISVAK = { x: 0, y: VLOER - LENGTE - 56, b: NIS_B, h: LENGTE + 56 + 44 };   // jij in de nis (schrikken)
@@ -358,12 +389,17 @@
       };
       const leeftijd = l ? t - l.t : 0;
       const schok = gezien && st.fase !== 'klaar' && l && l.soort !== 'tijd' && leeftijd < 360;
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      // jouw beeld: een stap vanaf je druk (raak), schrikken in het licht (mis), na de laatste ronde de eindstand
+      let rijJij = 'sneak-rust', msJij = 0;
+      if (st.fase === 'klaar' && l && l.soort !== 'wacht') { rijJij = gezien ? 'sneak-mis' : 'sneak-klaar'; msJij = 1e6; }
+      else if (na) { rijJij = goed(l.soort) ? 'sneak-stap' : 'sneak-mis'; msJij = leeftijd; }
+      const naamJij = !BEW ? (gezien ? 'staan:0' : loop >= 0 && schuif > 0 && schuif < 1 ? 'lopen:' + (loop % 8) : 'zij:0') : Pb.beeldOp(rijJij, msJij, tk.persoon);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${naamJij}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       if (sleutel === vorigeSleutel && !(schuif > 0 && schuif < 1)) {
         if (schok) {                                    // je schrikt: even heen en weer in het licht
-          const dx = Math.round(Math.sin(leeftijd / 20) * 6 * (1 - leeftijd / 360));
+          const dx = BEW ? 0 : Math.round(Math.sin(leeftijd / 20) * 6 * (1 - leeftijd / 360));
           vak(winkel, NISVAK);
-          if (tk.persoon) tk.persoon.teken(g, 'staan:0', SPELER_X + dx, VLOER + 2, LENGTE);
+          if (tk.persoon) tk.persoon.teken(g, naamJij, SPELER_X + dx, VLOER + 2, LENGTE, SPIEGEL);
           inHetLicht(g, dx);
           vak(tk.laag('dekking'), NISVAK);
           tk.plak(tk.laag('gezien'), 0, VLOER - LENGTE - 50, B, 50, dx, VLOER - LENGTE - 50);
@@ -385,10 +421,7 @@
       if (G && alpha > 0) lampen(g, G.c - off, G.a, G.b, alpha, toonPrecies ? G.pr : 0);
       // jij
       if (tk.persoon) {
-        let naam = 'zij:0';
-        if (gezien) naam = 'staan:0';
-        else if (loop >= 0 && schuif > 0 && schuif < 1) naam = 'lopen:' + (loop % 8);
-        tk.persoon.teken(g, naam, SPELER_X, VLOER + 2, LENGTE);
+        tk.persoon.teken(g, naamJij, SPELER_X, VLOER + 2, LENGTE, SPIEGEL);
         if (gezien) inHetLicht(g, 0);                  // in het licht: de bundel valt over je heen
       }
       if (off === 0) { vak(tk.laag('dekking'), DOZEN); vak(tk.laag('dekking'), VOOR); } else plak(tk.laag('dekking'));
@@ -416,6 +449,6 @@
     doek: { breed: B, hoog: H },
     logica: w.OW.mg.sneak,
     teken,
-    persoon: { rijen: ['zij', 'lopen', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);
