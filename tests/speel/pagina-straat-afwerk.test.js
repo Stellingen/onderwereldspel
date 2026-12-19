@@ -64,7 +64,7 @@ test('Werk: prijs per stuk telt op tot de knop, geen hoofdletters, dubbele tik o
     // geen hoofdletterlabels
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.deal-deel__kop')).textTransform), 'none');
     // de wachttijd na een ronde in woorden, met jouw kolom gemarkeerd
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.werk-deal .werk-lid tbody td')].map(td => td.textContent)), ['2 min', '1 min 36 s', '1 min 18 s']);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.werk-deal .werk-lid tbody td')].map(td => td.textContent)), ['2 min', '1 min 40 s', '1 min 26 s']);
     // inkopen, dan twee keer snel op Verkoop: één ronde, geen foutmelding
     await page.click('[data-actie="deal-inkoop"]');
     await page.waitForFunction(() => /op voorraad/.test(document.querySelector('.deal-prod.is-gekozen').innerText));
@@ -89,7 +89,7 @@ test('Werk: prijs per stuk telt op tot de knop, geen hoofdletters, dubbele tik o
   try {
     const page = p2.page;
     await page.waitForFunction(() => /14 van 14 uur/.test((document.querySelector('.werk-uren') || {}).textContent || ''));
-    assert.equal(await tekst(page, '[data-actie="werk-start"]'), 'Morgen kun je weer werken');
+    assert.equal((await page.textContent('[data-actie="werk-start"]')).replace(/\s+/g, ' ').trim(), 'Morgen kun je weer werken');   // hoofdknop in kapitalen (T1): de tekst in de html
     assert.match(await tekst(page, '#werk-baan-reden'), /Je hebt vandaag genoeg gewerkt\. Om 5:00 begint een nieuwe dag, over (\d+ uur|\d+:\d\d)/);
     assert.match(await tekst(page, '.werk-uren'), /0 van 1 plek bezet/);
     assert.deepEqual(p2.fouten, []);

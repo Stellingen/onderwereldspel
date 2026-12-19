@@ -112,7 +112,7 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
     await page.waitForFunction(() => window.MG && typeof MG.speel === 'function');
     await page.click('[data-actie="hm-kies"][data-arg="c01"]');
     await page.waitForSelector('dialog.blad--hm[open]');
-    assert.match(await tekst(page, 'dialog.blad--hm'), /De Kassier.*Haal De Kassier van het bord\..*Kost\s*\d+ energie.*Voorbereiding\s*\d+ min.*Spel\s*Opdracht.*Beloning\s*€ [\d.]+ tot € [\d.]+/);
+    assert.match(await tekst(page, 'dialog.blad--hm'), /De Kassier.*Haal De Kassier van het bord\..*Kost\s*\d+ energie.*Voorbereiding\s*\d+ min.*Spel\s*Opdracht.*Beloning\s*€ [\d.]+ tot € [\d.]+/i);
     assert.match(await tekst(page, 'dialog.blad--hm [data-hm-beslag]'), /5% van je contant, hooguit € [\d.]+\. Nu zou dat € [\d.,]+ zijn\./);
     assert.match(await tekst(page, '.hm-rij'), /spel: Opdracht/);
     await page.click('dialog.blad--hm [data-actie="hm-aannemen"]');
@@ -127,7 +127,7 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
     // afzeggen vraagt eerst
     await page.click('[data-actie="hm-afzeggen"]');
     await page.waitForSelector('dialog.blad--midden[open]');
-    assert.match(await tekst(page, 'dialog.blad--midden'), /Contract afzeggen\?.*een nieuw contract kan pas over 2 uur\..*Afzeggen.*Contract houden/);
+    assert.match(await tekst(page, 'dialog.blad--midden'), /Contract afzeggen\?.*een nieuw contract kan pas over 2 uur\..*Afzeggen.*Contract houden/i);
     await page.click('dialog.blad--midden [data-actie="hm-afzeggen-ja"]');
     await page.waitForSelector('.hm-leeg__wacht');
     assert.match(await tekst(page, '.hm-leeg__wacht'), /^Een nieuw contract kan over \d+:\d\d:\d\d$|^Een nieuw contract kan over 1 uur \d+ min$|^Een nieuw contract kan over 2 uur$/);
@@ -161,7 +161,7 @@ test('aannemen, voorbereiden, afzeggen met een vraag, toeslaan met het spel en d
     assert.ok(na.xp > voor.xp, 'XP erbij');
     assert.match(na.tekst, /Nasleep · De Kassier/i);
     assert.doesNotMatch(na.tekst, /-\d/, 'minteken, geen streepje');
-    assert.match(na.tekst, /(Van het bord|Doelwit ontsnapt|Gepakt!)/);
+    assert.match(na.tekst, /(Van het bord|Doelwit ontsnapt|Gepakt!)/i);
     assert.match(na.tekst, /Dit ging sneller dan kan\. Het telt als slordig gespeeld\./);
     assert.match(na.tekst, /\+\d+ XP.*\+15 hitte/);
     assert.match(na.tekst, /Je kans was \d+%\./);

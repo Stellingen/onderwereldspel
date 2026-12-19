@@ -51,8 +51,9 @@ test('kaart, inzet, stempels en wat elk niveau geeft', async () => {
     await metStijl(page, '.ck-kaart');
     assert.match(await page.getAttribute('.ck-kaart', 'aria-label'), /Zilver, tot €\s1\.000 per draai/);
     assert.ok(await page.evaluate(() => document.querySelector('.ck-kaart').classList.contains('ck-kaart--2')));
-    assert.match(await page.textContent('.ck-stand'), /€\s420\.000\s*van €\s750\.000 ingezet voor Goud/);
-    assert.match(await page.textContent('.ck-stand'), /Nog €\s330\.000 inzetten, dan mag je tot €\s5\.000 per draai/);
+    // de trap schaalt met je rang (hertest P1): op rang 10 is Goud € 750.000 × 2,4 = € 1.800.000
+    assert.match(await page.textContent('.ck-stand'), /€\s420\.000\s*van €\s1\.800\.000 ingezet voor Goud/);
+    assert.match(await page.textContent('.ck-stand'), /Nog €\s1\.380\.000 inzetten, dan mag je tot €\s5\.000 per draai/);
     assert.equal(await page.locator('.ck-stempel.is-vol').count(), 3, '10 stempels: 3 op de kaart');
     assert.equal(await page.locator('.ck-niveau').count(), 6);
     // eenvoudronde: geen subtabs meer; de vier delen van Over het casino (en de spellen) staan in de rij onder de kop

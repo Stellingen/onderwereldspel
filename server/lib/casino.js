@@ -799,10 +799,11 @@ function maak({ db, sleutel, log }) {
     const stand = sp ? getal(sp.kaart_stand) : 0;
     const k = Math.max(sp ? Number(sp.kaart) || 0 : 0, D.kaartVan(stand, rang)), vol = D.KAART[k + 1] || null;
     const rd = D.RANG_DRAAI[Math.max(0, Math.min(D.RANG_DRAAI.length - 1, rang | 0))];
-    const drempels = D.KAART.map((x, i) => D.kaartDrempel(i, rang));
+    // als objecten: een lijst losse getallen (met 0 voor Basis) leest als kaarten in een antwoord (casino-geheim)
+    const drempels = D.KAART.map((x, i) => ({ id: x.id, vanaf: D.kaartDrempel(i, rang) }));
     return { niveau: k, naam: D.KAART[k].naam, stand, draai: Math.max(rd, D.KAART[k].draai) * 100, kaartDraai: D.KAART[k].draai * 100,
       rangDraai: rd * 100, drempels,
-      volgende: vol ? { niveau: k + 1, naam: vol.naam, vanaf: drempels[k + 1], nog: Math.max(0, drempels[k + 1] - stand), draai: Math.max(rd, vol.draai) * 100,
+      volgende: vol ? { niveau: k + 1, naam: vol.naam, vanaf: drempels[k + 1].vanaf, nog: Math.max(0, drempels[k + 1].vanaf - stand), draai: Math.max(rd, vol.draai) * 100,
         meer: vol.draai > rd } : null };
   }
 

@@ -83,7 +83,7 @@ test('vergroot: elk raakvlak ≥ 44 px en elke inzetsoort met een duim te plaats
 });
 
 test('keuzeblad met lang drukken, ongedaan, herhalen en de grens per draai', async () => {
-  const { staat } = await H.speler(browser, { rang: 2 });          // rang 2: hooguit € 25 per draai
+  const { staat } = await H.speler(browser, { rang: 2 });          // rang 2: hooguit € 500 per draai aan de roulettetafel
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/roulette' });
   try {
     await H.wachtSpel(page);
@@ -104,14 +104,15 @@ test('keuzeblad met lang drukken, ongedaan, herhalen en de grens per draai', asy
     await page.tap('[data-zet="rood"]');
     await page.tap('[data-rl="terug"]');
     assert.deepEqual(await inzetten(page), [['split:17-20', 100]], 'ongedaan haalt de laatste fiche weg');
-    // grens: meer dan € 25 per draai kan niet, met een zin
+    // grens: meer dan je hoogste inzet per draai kan niet, met een zin (sinds slotblik S6 volgt die de rang: rang 2 € 500)
+    const grens = await page.evaluate(() => OW.casino.speler.limieten.maxInzet.roulette);
     const max = await page.evaluate(() => Math.max(...[...document.querySelectorAll('[data-fiche]')].map(x => +x.getAttribute('data-fiche'))));
     await page.tap(`[data-fiche="${max}"]`);
-    for (let i = 0; i < 4; i++) await page.tap('[data-zet="rood"]');
+    for (let i = 0; i <= Math.ceil(grens / max); i++) await page.tap('[data-zet="rood"]');
     const melding = await page.textContent('[data-melding]');
-    assert.match(melding, /Je maximale inzet hier is €\s25 per draai\.|mag maximaal/);
+    assert.match(melding, new RegExp('Je maximale inzet hier is €\\s' + (grens / 100).toLocaleString('nl-NL') + ' per draai\\.|mag maximaal'));
     const totaal = (await inzetten(page)).reduce((s, x) => s + x[1], 0);
-    assert.ok(totaal <= 2500, `totaal ${totaal}`);
+    assert.ok(totaal <= grens, `totaal ${totaal}`);
     // draaien: na de uitslag blijft de inzet staan (Draai speelt hem opnieuw, de knop heet Verdubbelen);
     // na Wissen zet Herhalen de vorige inzet terug op de lege tafel (A2-7: Draai liep hier vast)
     const voor = await inzetten(page);

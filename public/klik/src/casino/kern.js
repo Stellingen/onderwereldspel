@@ -434,7 +434,7 @@
   function kaartRegelHtml(k, kort) {
     const kr = c => OW.geld.tekst(c, { soort: 'bezit', ruimte: 'krap' });
     const vol = k.volgende;
-    const vorig = k.drempels ? k.drempels[k.niveau] : C.data && C.data.KAART ? C.data.KAART[k.niveau].vanaf : 0;
+    const vorig = k.drempels && k.drempels[k.niveau] ? k.drempels[k.niveau].vanaf : C.data && C.data.KAART ? C.data.KAART[k.niveau].vanaf : 0;
     const lim = C.speler && C.speler.limieten;
     const grens = (lim && lim.maxInzet && lim.maxInzet.suikerbaron) || k.draai;
     const pct = vol ? Math.max(0, Math.min(100, Math.floor((k.stand - vorig) * 100 / Math.max(1, vol.vanaf - vorig)))) : 100;

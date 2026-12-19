@@ -30,7 +30,7 @@
     const D = C.data;
     if (!D || !D.KAART) return [];
     const ks = (C.speler && C.speler.kaartstand) || {};
-    return D.KAART.map((x, i) => ({ naam: x.naam, vanaf: ks.drempels ? ks.drempels[i] : x.vanaf, draai: x.draai * 100, rangMeer: !!(ks.rangDraai && x.draai * 100 <= ks.rangDraai),
+    return D.KAART.map((x, i) => ({ naam: x.naam, vanaf: ks.drempels && ks.drempels[i] ? ks.drempels[i].vanaf : x.vanaf, draai: x.draai * 100, rangMeer: !!(ks.rangDraai && x.draai * 100 <= ks.rangDraai),
       tafel: Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.blackjack) * 100, roulette: Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.roulette) * 100 }));
   }
   const PUNTEN_PER_DAG = 30;
