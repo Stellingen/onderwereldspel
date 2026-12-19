@@ -1,7 +1,7 @@
 {
-  "bron": "docs/revamp/FEITEN.md §3.1 en ontwerp 01 §5, in seconden per lidmaatschap (gratis, vip, hr). De lijn (besluit eigenaar 19 december): duur ÷ 1 / 1,2 / 1,4, energie 60 / 72 / 84 per uur. Wachttijd per klus 15 s (eenvoudronde 19 december).",
+  "bron": "docs/revamp/FEITEN.md §3.1 en ontwerp 01 §5, in seconden per lidmaatschap (gratis, vip, hr). De lijn (besluit eigenaar 19 december): duur ÷ 1 / 1,2 / 1,4, energie 60 / 66 / 72 per uur. Wachttijd per klus 15 s (eenvoudronde 19 december).",
   "timers": {
-    "energie": [60, 50, 42.857142857],
+    "energie": [60, 54.545454545, 50],
     "gezondheid": [60, 60, 60],
     "hitte": [120, 100, 85.714285714],
     "ziekenhuis": [1200, 1000, 857.142857143],
@@ -22,5 +22,5 @@
   "klusWacht": [15, 12.5, 10.714285714],
   "training": { "niveau0": [600, 500, 428.571428571], "niveau24": [4200, 3500, 3000] },
   "celMax": [3600, 3000, 2571.428571429],
-  "energieBeginnersdag": [20, 16.666666667, 14.285714286]
+  "energieBeginnersdag": [20, 18.181818182, 16.666666667]
 }

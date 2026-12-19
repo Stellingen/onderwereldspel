@@ -115,7 +115,7 @@
     const casino = R.casinoLimiet[t] - 1, witwas = R.witwasPlafond[t] - 1;
     const kroon = t === 'hr' ? R.stadKlussen.hr - R.stadKlussen.vip : 0;
     return {
-      gemak: [K.training(R.trainingWachtrij[t]), K.baantjes(R.baantjes[t]), K.ruilen(R.dagdoelenRuilen[t]), K.kluis(R.zwartNaarKluis[t]), K.kas(R.kasVolUur[t])],
+      gemak: [K.training(R.trainingPlekken[t], R.trainingWachtrij[t]), K.baantjes(R.baantjes[t]), K.ruilen(R.dagdoelenRuilen[t]), K.kluis(R.zwartNaarKluis[t]), K.kas(R.kasVolUur[t])],
       overzicht: [K.koersen(R.koersenDagen[t], R.koersalarm[t]), K.limiet(R.limietorders[t]), K.stromen(R.geldstromenDagen[t], R.geldstromenExport[t])],
       plekken: [K.outfits(R.outfits[t]), K.garage(R.garage[t]), K.deposito(R.depositoPlekken[t])],
       grenzen: [K.casino(casino > 0.001 ? pct(casino) : ''), K.witwas(witwas > 0.001 ? pct(witwas) : '')],
@@ -183,7 +183,7 @@
           <span class="lijn__regels">
             <span><small>${Y.verdienen}</small>${Y.verdienenW(R.plus(t))}</span>
             <span><small>${Y.wachten}</small>${Y.wachtenW(sec(R.korter(KLUS_S, t)), R.plus(t))}</span>
-            <span><small>${Y.energie}</small>${Y.energieW(R.energiePerUur[t], R.basistank[t])}</span>
+            <span><small>${Y.energie}</small>${Y.energieW(R.energiePerUur[t], R.basistank[t], t !== 'gratis')}</span>
           </span>
           <span class="lijn__prijs"><b>${t === 'gratis' ? euro(0) : euro(R.prijs[t].maand)}</b> ${K.perMaand}</span>
         </a>`)}</nav>

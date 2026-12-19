@@ -47,7 +47,8 @@
     if (sv && Array.isArray(sv.buitSpel) && sv.buitSpel[1] > 0) return sv.buitSpel[1];
     try {
       const K = OW.regels.kans;
-      return K.buit({ klus: k, rang, stap: 1, s: 1, klusNr: (L && L.klusNr) || undefined }, 1 - 1e-9);
+      const LD = OW.regels.lid, lijn = LD ? LD.lijn[LD.tier(+((w.T && w.T.tier) || 0))] : 1;
+      return K.buit({ klus: k, rang, stap: 1, s: 1, klusNr: (L && L.klusNr) || undefined, lijn }, 1 - 1e-9);
     } catch (e) { return k.hi || 0; }
   }
   function wat(van, naar) {

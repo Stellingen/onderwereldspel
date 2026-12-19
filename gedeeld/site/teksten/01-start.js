@@ -64,10 +64,10 @@ module.exports = {
     kaarten: [
       { tier: 'gratis', kop: 'Gratis', maat: 'S', prijs: '{prijs_gratis}', tekst: 'Het hele klikspel en seizoen 1 van het verhaal.' },
       // tekst-check: uitzondering schrijfwijze tier is een id, geen tekst voor de speler
-      { tier: 'vip', kop: 'VIP', maat: 'M', prijs: '{prijs_vip} per maand', tekst: '{lijn_vip}: per uur {lijn_vip_plus} meer, en korter wachten.' },
+      { tier: 'vip', kop: 'VIP', maat: 'M', prijs: '{prijs_vip} per maand', tekst: '{lijn_vip}: {lijn_vip_plus} meer geld per klus, en korter wachten.' },
       { tier: 'hr', kop: 'High roller', maat: 'L', label: 'Alles erin', prijs: '{prijs_hr} per maand', tekst: '{lijn_hr}: alles van VIP, en nog wat sneller.' },
     ],
-    gelijk: 'Je kans en je buit zijn voor iedereen gelijk, ook in het casino.',
+    gelijk: 'Je kans is voor iedereen gelijk, ook in het casino. Een lid krijgt wat meer geld per klus.',
     link: '[Alles over het lidmaatschap](/lidmaatschap)',
   },
   // 7. Wat je krijgt en wat we niet doen

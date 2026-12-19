@@ -1,6 +1,7 @@
 'use strict';
 // M4-07 in de browser: Mijn kaart en uitdagingen (ontwerp 07 v2 §3.3, §3.4 en §6).
-//  1. de kaart toont het niveau en de punten van de server, de volgende drempel en wat elk niveau geeft (geen geld, geen kansen)
+//  1. de kaart toont het niveau en de inzet van de server (C1: de kaart stijgt met wat je inzette), de volgende drempel en
+//     wat elk niveau geeft: de hoogste inzet per ronde, tot € 50.000 (geen geld, geen kansen)
 //  2. de stempelkaart van het rad: stempels % 7, de zevende is het kraslot
 //  3. uitdagingen: drie per dag, voor iedereen dezelfde, elk in een ander spel, hooguit 20 rondes, nooit een eis op winst,
 //     inzet of tijd; voortgang uit je rondes van vandaag; beloning voor iedereen gelijk
@@ -41,16 +42,17 @@ async function metStijl(page, sel) {
 }
 const zonderMime = f => f.filter(x => !/MIME type/.test(x));
 
-test('kaart, punten, stempels en wat elk niveau geeft', async () => {
+test('kaart, inzet, stempels en wat elk niveau geeft', async () => {
   const { staat, id } = await H.speler(browser);
-  await H.dbNu().q('UPDATE casino_speler SET punten = 700, kaart = 2, stempels = 10 WHERE account_id = ?', [id]);
+  // € 420.000 ingezet: Zilver (vanaf € 150.000), op weg naar Goud (€ 750.000)
+  await H.dbNu().q('UPDATE casino_speler SET punten = 700, kaart = 2, kaart_stand = 42000000, stempels = 10 WHERE account_id = ?', [id]);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game/casino/kaart' });
   try {
     await metStijl(page, '.ck-kaart');
-    assert.match(await page.getAttribute('.ck-kaart', 'aria-label'), /Zilver, 700 punten/);
+    assert.match(await page.getAttribute('.ck-kaart', 'aria-label'), /Zilver, tot €\s1\.000 per draai/);
     assert.ok(await page.evaluate(() => document.querySelector('.ck-kaart').classList.contains('ck-kaart--2')));
-    assert.match(await page.textContent('.ck-stand'), /700\s*van 1\.800 punten voor Goud/);
-    assert.match(await page.textContent('.ck-stand'), /0 van de 30 punten/);
+    assert.match(await page.textContent('.ck-stand'), /€\s420\.000\s*van €\s750\.000 ingezet voor Goud/);
+    assert.match(await page.textContent('.ck-stand'), /Nog €\s330\.000 inzetten, dan mag je tot €\s5\.000 per draai/);
     assert.equal(await page.locator('.ck-stempel.is-vol').count(), 3, '10 stempels: 3 op de kaart');
     assert.equal(await page.locator('.ck-niveau').count(), 6);
     // eenvoudronde: geen subtabs meer; de vier delen van Over het casino (en de spellen) staan in de rij onder de kop
@@ -59,7 +61,9 @@ test('kaart, punten, stempels en wat elk niveau geeft', async () => {
     assert.equal(await page.textContent('.cpag__nav a[aria-current="page"]'), 'Casinokaart');
     assert.equal(await page.locator('.ck-niveau.is-binnen').count(), 3);
     const t = await page.textContent('#pagina');
-    assert.match(t, /geen geld terug, geen hogere limieten en verandert niets aan je kansen/);
+    assert.match(t, /nooit meer dan €\s50\.000 per ronde/);
+    assert.match(t, /geen geld terug en verandert niets aan je kansen/);
+    assert.match(await page.textContent('.ck-niveau.is-nu'), /Slots en snel spel tot €\s1\.000 per ronde/);
     assert.ok(!/—|cashback|level|claim/i.test(t));
     const [sw, iw] = await H.geenZijwaarts(page);
     assert.ok(sw <= iw, `390: ${sw} > ${iw}`);

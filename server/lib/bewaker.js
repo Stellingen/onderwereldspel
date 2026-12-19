@@ -81,7 +81,8 @@ function evPerfect(k) {
     familieBuit: K.G.FAMILIE_BUIT_MAX, peetvaderSterren: rang >= RANG.RANGEN.length - 1 ? PEETVADER_STERREN_MAX : 0 });
   // het bereik van de buit hangt ook van het klusnummer af: de eerste klussen geven het beginnersbereik (K.zacht)
   const b = K.buitBereik({ klus, klusNr: Number.isFinite(Number(k.klusNr)) && k.klusNr != null ? Number(k.klusNr) : undefined });
-  return (p / 100) * ((b[0] + b[1]) / 2) * f;
+  // het lid krijgt geld per klus × de lijn (uitslag.lijn, besluit 19 dec); oude kaartjes zonder lijn tellen als 1
+  return (p / 100) * ((b[0] + b[1]) / 2) * f * K.lijnVan(k);
 }
 
 // De grens over een venster: Σ EV_perfect × (1 + 1,2/√N).
@@ -102,7 +103,7 @@ function kaartjeVan(rij) {
     id: rij.id, klus: rij.ref, rang: mg.rang, sterren: mg.sterren, kans: Number.isFinite(u.kans) ? u.kans : undefined,
     klusNr: u._start && u._start.klusNr != null ? u._start.klusNr : mg.klusNr,
     s: u.s == null ? null : Number(u.s), overslaan: !!u.overslaan, buit: Number(u.buit) || 0, telt: u.telt,
-    duurMs: rij.duur_ms == null ? null : Number(rij.duur_ms), spel: rij.spel, mg
+    duurMs: rij.duur_ms == null ? null : Number(rij.duur_ms), spel: rij.spel, mg, lijn: Number(u.lijn) || 1
   };
 }
 

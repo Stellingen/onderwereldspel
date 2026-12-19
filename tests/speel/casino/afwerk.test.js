@@ -126,7 +126,7 @@ test('High roller: eigen fiches en laken aan tafel, hogere limieten in "Zo werkt
       await page.click('[data-cs="meer"]');
       await page.click('[data-cs="uitleg"]');
       const uitleg = await page.locator('.uitleg').innerText();
-      assert.match(uitleg, lid === 'hr' ? /Als High roller rekent het casino met anderhalf keer/ : /Als VIP rekent het casino met 1,25 keer/);
+      assert.match(uitleg, lid === 'hr' ? /Als High roller rekent het casino met 1,4 keer de limieten van je rang/ : /Als VIP rekent het casino met 1,2 keer de limieten van je rang/);
       assert.deepEqual(fouten, []);
     } finally { await context.close(); }
   }

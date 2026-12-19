@@ -54,9 +54,10 @@
     //   het volle kledingplafond (XP en energie +5% meer dan half) en vaker een opdracht: samen ±1,45.
     TEMPO: {
       // leden: de lijn 100 / 120 / 140% (besluit eigenaar 19 dec); de top hooguit ongeveer een derde sneller (lid-lijn.md)
-      gewoon: { gratis: [82, 88], vip: [1.10, 1.25], hr: [1.20, 1.35] },   // 82 tot 88: besluit groepseigenaar 12 dec
+      // XP per klus gelijk, energie × 1,1 / 1,2: de ondergrens volgt de energie (gemeten 1,07 en 1,14; besluit 19 dec avond)
+      gewoon: { gratis: [82, 88], vip: [1.05, 1.25], hr: [1.10, 1.35] },   // 82 tot 88: besluit groepseigenaar 12 dec
       gelegenheid: { gratisMax: 240, vip: [1.00, 1.25], hr: [1.00, 1.35] },
-      fanatiek: { sneller: [1.00, 1.50], vip: [1.10, 1.25], hr: [1.20, 1.35] }
+      fanatiek: { sneller: [1.00, 1.50], vip: [1.05, 1.25], hr: [1.10, 1.35] }
     },
 
     // De geldband (01 §12.2 × 1,30): vermogen = zwart + wit + bank en beleggen + panden + 60% van wat in zaken zit, in

@@ -74,7 +74,7 @@ module.exports = {
         tekst: [
           '6.1 Je kunt VIP of High roller op drie manieren nemen. Je kiest per maand tot je opzegt, één maand die vanzelf stopt, of een jaar.',
           '6.2 Wat je krijgt, staat op de pagina [Lidmaatschap](/lidmaatschap). De versie die gold toen je betaalde, sturen we mee in je bevestiging.',
-          '6.3 Een lidmaatschap geeft tempo, gemak en extra inhoud. Het geeft nooit meer kans bij een klus, meer buit of meer terug in het casino.',
+          '6.3 Een lidmaatschap geeft tempo, gemak, extra inhoud en een hoger bedrag per gelukte klus en per uur werk. Het geeft nooit meer kans bij een klus, meer ervaring per klus of meer terug in het casino.',
           '6.4 Om te betalen moet je {leeftijd_betalen} jaar of ouder zijn en een bevestigd e-mailadres hebben.',
           '6.5 Eén keer per account kun je een week High roller proberen. Daarvoor geef je geen betaalgegevens op, en na de week stopt het vanzelf zonder dat er iets wordt afgeschreven.',
         ],

@@ -256,7 +256,8 @@
   function buitGrenzen(k, i, keuze) {
     const sv = srvVan(k), b = sv && (keuze === 'spel' ? sv.buitSpel : sv.buitSnel);
     if (Array.isArray(b) && b.length === 2) return b;
-    const K = R().kans, o = { klus: k, rang: i.rang, stap: i.stap, klusNr: i.klusNr == null ? undefined : i.klusNr };
+    const K = R().kans, LD = R().lid, o = { klus: k, rang: i.rang, stap: i.stap, klusNr: i.klusNr == null ? undefined : i.klusNr,
+      lijn: LD ? LD.lijn[LD.tier(+i.tier || 0)] : 1 };   // geld per klus × de lijn van het lidmaatschap
     // zonder het klusnummer (de server antwoordde nog niet) de bovenkant van de zachte start erbij, zodat "hoogste buit"
     // nooit overschreden wordt (speeltest eenvoud punt 24)
     const hoog = x => Math.max(K.buit(Object.assign({}, o, x), 1 - 1e-9), i.klusNr == null ? K.buit(Object.assign({}, o, x, { klusNr: 1 }), 1 - 1e-9) : 0);
@@ -279,7 +280,8 @@
   const kaart = id => kaarten[id] || (kaarten[id] = { bezig: null, banner: null, rev: 0 });
   const geraakt = id => { kaart(id).rev++; OW.na(false); };
 
-  // bij een lid klein het voordeel van de lijn ("VIP +20%", gedeeld/regels/lid.js); gratis: niets
+  // bij een lid klein het voordeel van de lijn op de kaart ("VIP +20%", gedeeld/regels/lid.js); gratis: niets. Op de banner
+  // staat het in de tekst bij het bedrag (maakBanner)
   function lidChip() {
     const L = R().lid, t = L ? L.tier(+((w.T && w.T.tier) || 0)) : 'gratis';
     if (t === 'gratis') return '';
@@ -287,7 +289,7 @@
   }
   function bannerHtml(b) {
     if (!b) return '';
-    return h`<p class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm || b.soort}" data-k="u-${b.ticket || ''}">${ico(b.soort === 'goed' ? 'zak' : b.soort === 'gepakt' ? 'boeien' : 'kruis', 'ico ico--s')}<span><b>${b.tekst}</b>${b.regel ? h`<small>${b.regel}</small>` : ''}</span>${lidChip()}</p>`;
+    return h`<p class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm || b.soort}" data-k="u-${b.ticket || ''}">${ico(b.soort === 'goed' ? 'zak' : b.soort === 'gepakt' ? 'boeien' : 'kruis', 'ico ico--s')}<span><b>${b.tekst}</b>${b.regel ? h`<small>${b.regel}</small>` : ''}</span></p>`;
   }
 
   // de knoppen onderaan de kaart: Speel en Snel, of een (aftellende) knop die zegt waarom het nu niet kan. Die knop is niet
@@ -531,7 +533,8 @@
     } else if (u.gelukt) {
       soort = 'goed';
       const kop = u.klusNr === 1 ? kk.eerste.replace(/!$/, '') : !u.overslaan && u.s >= 0.9 ? kk.schoon.replace(/!$/, '') : kk.gelukt;
-      tekst = tk.gelukt(kop, geld(u.buit), u.xp);
+      const LD = R().lid, lid = LD && u.lid && u.lid !== 'gratis' && tk.geluktLid ? `${LD.naam[u.lid]} +${LD.plus(u.lid)}%` : '';
+      tekst = lid ? tk.geluktLid(kop, geld(u.buit), lid, u.xp) : tk.gelukt(kop, geld(u.buit), u.xp);
     } else {
       soort = 'mis';
       tekst = tk.mislukt(kk.mislukt, u.xp);
@@ -743,8 +746,8 @@
     if (!L || !wz.tot || !t.lidGratis || !OW.aanbod || Object.values(kaarten).some(x => x.bezig)) return '';
     const mijn = L.tier(+i.tier || 0);
     if (mijn === 'hr' || !OW.aanbod.mag('energie', { sinds: j.account_sinds, arrestatie: +j.arrestatie || 0 })) return '';
-    const rest = Math.max(0, wz.tot - i.nu) / L.L[mijn];          // zo lang zou het als Gratis duren
-    const min = x => Math.max(1, Math.round(rest * L.L[x] / 60000));
+    const rest = Math.max(0, wz.tot - i.nu) * L.energie[mijn];    // zo lang zou het als Gratis duren (energie × 1 / 1,1 / 1,2)
+    const min = x => Math.max(1, Math.round(rest / L.energie[x] / 60000));
     return h`<p class="lidregel">${ico('kroon', 'ico ico--s')}<span>${mijn === 'vip' ? t.lidVip(min('hr')) : t.lidGratis(min('vip'), min('hr'))}</span>
       <a class="link" href="/game/jij/lid" data-nav>${t.lidKnop}</a>
       <button type="button" class="knop knop--klein knop--stil" data-actie="aanbod-weg" data-arg="energie">${t.lidWeg}</button></p>`;

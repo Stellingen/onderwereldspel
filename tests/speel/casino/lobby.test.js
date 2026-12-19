@@ -6,7 +6,7 @@
 //  4. eerste bezoek: drie korte regels en één knop "Naar binnen"; daarna (ook na opnieuw laden) meteen de lobby
 //  5. geen zijwaarts scrollen op 390 en 1440 px in Nacht en Dag, geen fout van het casino in de console
 //  6. eenvoudronde (19 december): kop CASINO in de kleur van de plek, speelsaldo groot, geen sfeerbeeld boven --sfeer-max,
-//     hooguit 12 getallen in beeld op 390 × 844; vanaf de tab Casino in 2 tikken in een spel; Over het casino met vier
+//     hooguit 14 getallen (C1: kaart en labels) in beeld op 390 × 844; vanaf de tab Casino in 2 tikken in een spel; Over het casino met vier
 //     delen, Je grenzen 2 tikken vanaf de lobby; geen onderdelen (subtabs) meer bij Casino; te lage rang: één scherm
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -125,7 +125,9 @@ const getallenInBeeld = page => page.evaluate(() => {
   return uit;
 });
 
-test('lobby: kop CASINO, speelsaldo groot, hooguit 12 getallen, en in 2 tikken in een spel', async () => {
+// C1 (19 december): de eigenaar wil de casinokaart onder het speelsaldo en labels op de banners (Tot € 50.000); dat zijn
+// twee getallen meer dan in de eenvoudronde, dus hooguit 14
+test('lobby: kop CASINO, speelsaldo groot, hooguit 14 getallen, kaart onder het saldo, en in 2 tikken in een spel', async () => {
   const { staat } = await H.speler(browser);
   const { page, context, fouten } = await H.open(browser, staat, { breed: 390, pad: '/game' });
   try {
@@ -149,7 +151,9 @@ test('lobby: kop CASINO, speelsaldo groot, hooguit 12 getallen, en in 2 tikken i
     assert.ok(kop.saldoBoven < kop.jouw, 'saldo boven Jouw spellen');
     assert.ok(kop.beelden.every(x => x <= kop.max), 'geen sfeerbeeld boven --sfeer-max: ' + kop.beelden);
     const getallen = await getallenInBeeld(page);
-    assert.ok(getallen.length <= 12, `hooguit 12 getallen in beeld: ${getallen.length} (${getallen.join(' | ')})`);
+    assert.ok(getallen.length <= 14, `hooguit 14 getallen in beeld: ${getallen.length} (${getallen.join(' | ')})`);
+    assert.match(await page.textContent('.lobby__kaart'), /Casinokaart\s*Basis/);
+    assert.match(await page.textContent('.tegel[data-k="suikerbaron"] .tegel__labels'), /Bonus kopen\s*Ante\s*Tot €\s50\.000/);
     assert.equal(await page.locator('.tabs--plek:visible').count(), 0, 'geen subtabs bij Casino');
     // tik 2: een spel uit Jouw spellen staat er meteen
     await page.locator('.jouw__spel, .jouw__kaart').first().tap();

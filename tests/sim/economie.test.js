@@ -2,7 +2,7 @@
 /*
  * tests/sim/economie.test.js (pakket M1-04)
  * Het rekenmodel van de simulatie: herhaalbaar op een vast zaad, energie en pot exact, de grens met gedeeld/regels,
- * en lidmaatschap verandert niets aan één klus.
+ * en lidmaatschap verandert aan één klus alleen het geld (× de lijn, 19 dec).
  * Draaien: node --test tests/sim/economie.test.js
  */
 const test = require('node:test');
@@ -88,16 +88,18 @@ test('alleen gedeeld/regels: geen training, opkikkers of XP buiten klussen', () 
   assert.ok(r.tel.klussen > 0);
 });
 
-test('lidmaatschap verandert niets aan één klus: zelfde stand en worp geeft zelfde uitslag', () => {
+test('lidmaatschap verandert aan één klus alleen het geld (× de lijn): elke klus levert een lid meer op', () => {
   const uit = {};
   for (const tier of LID.tiers) {
     const sp = I.nieuweSpeler(Object.assign({}, basis, { tier, zaad: 'klus' }));
     sp.t = 3 * DAG; sp.xp = R.RANGEN[8].xp; sp.rang = 8; sp.stap = 1; sp.geld = 1e9; sp.e = 100; sp.klusNr = 50;
-    const lijst = I.lijstBij(sp);
-    uit[tier] = { volgorde: lijst.map((x) => x.klus.id).join(','), waarde: lijst.map((x) => x.waarde) };
+    uit[tier] = Object.fromEntries(I.lijstBij(sp).map((x) => [x.klus.id, x.waarde]));
   }
-  assert.deepEqual(uit.vip, uit.gratis);
-  assert.deepEqual(uit.hr, uit.gratis);
+  // de waarde is netto: buit × de lijn min inleg of steekpenning (die groeien niet mee), dus de volgorde kan schuiven
+  for (const tier of ['vip', 'hr']) {
+    assert.deepEqual(Object.keys(uit[tier]).sort(), Object.keys(uit.gratis).sort());
+    for (const [id, v] of Object.entries(uit[tier])) assert.ok(v > uit.gratis[id] || uit.gratis[id] <= 0, `${tier} ${id}`);
+  }
 });
 
 test('opkikkers: hooguit het deel van het dagmaximum, nooit boven 180 per dag', () => {

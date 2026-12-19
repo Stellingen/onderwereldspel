@@ -439,8 +439,10 @@ test('LID: lidfactoren, menukaart en prijzen volgen FEITEN §3', () => {
   for (const t of TIERS) assert.ok(Math.abs(LID.L[t] * LID.lijn[t] - 1) < 1e-12, t);
   assert.deepEqual({ ...LID.lidK }, { ...LID.lijn });
   assert.deepEqual({ ...LID.loon }, { ...LID.lijn });
-  assert.deepEqual({ ...LID.energiePerUur }, { gratis: 60, vip: 72, hr: 84 });
-  assert.deepEqual({ ...LID.trainingPlekken }, { gratis: 1, vip: 1, hr: 1 });
+  // energie volgt de lijn half (1 / 1,1 / 1,2): geld en tempo samen verdubbelen niet (besluit 19 dec avond)
+  assert.deepEqual({ ...LID.energie }, { gratis: 1, vip: 1.1, hr: 1.2 });
+  assert.deepEqual({ ...LID.energiePerUur }, { gratis: 60, vip: 66, hr: 72 });
+  assert.deepEqual({ ...LID.trainingPlekken }, { gratis: 1, vip: 2, hr: 3 });
   assert.equal(LID.procent('vip'), 120);
   assert.equal(LID.plus(2), 40);
   assert.equal(LID.korter(15, 'vip'), 12.5);
@@ -475,7 +477,7 @@ test('LID: lidfactoren, menukaart en prijzen volgen FEITEN §3', () => {
       assert.ok(!/[–—]/.test(String(r[t])) && !/[–—]/.test(r.label), r.id);
     }
   }
-  assert.equal(LID.rijen.find((r) => r.id === 'energie').vip, '72 (216)');
+  assert.equal(LID.rijen.find((r) => r.id === 'energie').vip, '66 (198)');
   assert.equal(LID.rijen.find((r) => r.id === 'wacht').hr, '71%');
   assert.equal(LID.rijen.find((r) => r.id === 'lijn').hr, '140%');
   // LID kent geen kans, buit of pakkans
@@ -501,7 +503,7 @@ test('TIMERS: elke timer één keer, waarden volgen FEITEN §3.1 en 01 §5', () 
   assert.throws(() => T.duur('weggestuurd', 'gratis', { klus: M.klus('bedelen') }));
   assert.equal(T.duur('energie', 'gratis', { inCel: true }), 120);
   assert.equal(T.duur('onderduiken', 'hr', { basis: 30 * 60 }), 30 * 60);
-  assert.equal(T.duur('energie', 2), 3600 / 84);
+  assert.equal(T.duur('energie', 2), 3600 / 72);
   assert.equal(T.duur('energie', 'onzin'), 60);
   assert.throws(() => T.duur('onderduiken', 'gratis', { basis: 17 * 60 }));
   assert.throws(() => T.duur('bestaat-niet', 'gratis'));

@@ -42,7 +42,7 @@ function vang(opt) {
   K.xp = o => {
     if ('uitgerust' in o && !('rang' in o) && laatst && laatst.o.klus === o.klus) {
       lijst.push({ klus: o.klus.id, rang: laatst.o.rang, sterren: laatst.o.sterren, klusNr: laatst.o.klusNr, kans: Math.round(laatst.k * 10) / 10,
-        s: o.overslaan ? null : K.score(o.s), overslaan: !!o.overslaan, buit: 0 });
+        s: o.overslaan ? null : K.score(o.s), overslaan: !!o.overslaan, buit: 0, lijn: laatst.o.lijn || 1 });
     }
     return oud.xp(o);
   };
@@ -136,7 +136,7 @@ async function speel(id, pogingen, o = {}) {
     const buit = Math.round(p.buit * (o.kaartjeFactor || 1));
     const mg = { rangKlus: k.rang, rang: p.rang, sterren: p.sterren, klusNr: 100, ruim: false };
     const uitslag = { _start: { klusNr: 100, mg, en: k.en }, ticket, klus: k.id, telt: p.overslaan ? 'overgeslagen' : 'gespeeld',
-      overslaan: p.overslaan, s: p.s, kans: p.kans, gelukt: p.buit > 0, buit };
+      overslaan: p.overslaan, s: p.s, kans: p.kans, gelukt: p.buit > 0, buit, lijn: p.lijn || 1 };   // de lijn van het lid (19 dec)
     const duur = o.duurMs != null ? o.duurMs : p.overslaan ? 0 : MG.stand(k.spel, mg).minDuurMs + 2000;
     await db.q(`INSERT INTO klus_ticket (id, account_id, soort, ref, bron, spel, motor, zaad, start_op, status, s, duur_ms, uitslag, klaar_op)
       VALUES (?, ?, 'klus', ?, 'klik', ?, 1, 1, ?, 'klaar', ?, ?, ?, ?)`,

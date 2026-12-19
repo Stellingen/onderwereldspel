@@ -1,6 +1,6 @@
 {
  "modus": "snel",
- "duurSec": 16.554,
+ "duurSec": 12.233,
  "rijen": [
   {
    "spel": "Suikerbaron",
@@ -28,11 +28,11 @@
    "spel": "Suikerbaron ante (125% inzet, bonus 1 op 186)",
    "rtp": 0.935745268680878,
    "se": 0.00834912154815091,
-   "ontwerp": 0.95,
+   "ontwerp": 0.9455,
    "soort": "sim",
    "info": false,
    "decimalen": 2,
-   "z": 1.7073330693429574,
+   "z": 1.1683542110226388,
    "ok": true
   },
   {
@@ -71,7 +71,7 @@
    "spel": "Visdief ante (125% inzet, bonus 1 op 128)",
    "rtp": 0.9594448682110246,
    "se": 0.00013767319979875208,
-   "ontwerp": 0.959,
+   "ontwerp": 0.9594,
    "soort": "exact",
    "info": false,
    "decimalen": 2,
@@ -605,14 +605,14 @@
     },
     "fout": []
    },
-   "sec": 15.285
+   "sec": 9.982
   },
   "tafels": {
    "blackjack": {
     "rtp": 1.00118,
     "se": 0.00358960110262965,
     "n": 100000,
-    "sec": 3.127
+    "sec": 1.565
    },
    "bijzetten": {
     "perfectPairs": 0.9710610932475884,
@@ -669,7 +669,7 @@
    "videopoker": {
     "rtp": 0.9954390436926556,
     "delingen": 2598960,
-    "sec": 10.395,
+    "sec": 7.994,
     "houdt": [
      0.032459137501154305,
      0.15543448148490166,
@@ -693,7 +693,7 @@
     36,
     4
    ],
-   "handenSec": 0.304,
+   "handenSec": 0.249,
    "holdem": {
     "altijdMeespelen": {
      "handen": 100000,
@@ -719,9 +719,9 @@
      "huisvoordeel": -0.0004,
      "se": 0.02510577590914091
     },
-    "sec": 0.417
+    "sec": 0.566
    },
-   "sec": 15.812
+   "sec": 11.184
   },
   "snel": {
    "mijnenveld": {
@@ -948,7 +948,7 @@
      "se": 0.007630370018907138
     }
    },
-   "sec": 0.616
+   "sec": 0.911
   },
   "perUur": {
    "suikerbaron": {

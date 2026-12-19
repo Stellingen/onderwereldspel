@@ -144,7 +144,7 @@ test('een afgeronde training telt binnen een minuut mee in de kans van een klus,
 });
 
 test('de wachtrij schuift door: de volgende start op het moment dat de vorige klaar was', async () => {
-  const id = await account({ tier: 'vip' });               // VIP: 1 plek, wachtrij 1
+  const id = await account({ tier: 'vip' });               // VIP: 2 plekken, wachtrij 1
   const begin = klok;
   const a = await vraag('/api/training/start', { id, body: { vaardigheid: 'kracht', plek: 1, opdracht: ulid() } });
   const b = await vraag('/api/training/start', { id, body: { vaardigheid: 'kracht', plek: 1, opdracht: ulid() } });

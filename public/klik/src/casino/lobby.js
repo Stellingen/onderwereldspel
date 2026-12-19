@@ -243,8 +243,8 @@
   }
 
   // wat elk spel heeft, als labels op de banner (C1): soort, één zin, en Bonus kopen, Ante en de hoogste inzet met de kaart
-  const SOORT = { suikerbaron: 'Snoepslot · 6 × 5', visdief: 'Videoslot · 5 × 4', draak: 'Videoslot · 5 × 3', hoogvlieger: 'Vluchtspel',
-    mijnenveld: 'Durfspel · 5 × 5', kraslot: 'Kraslot', blackjack: 'Kaarttafel', roulette: 'Tafelspel', holdem: 'Kaarttafel',
+  const SOORT = { suikerbaron: 'Snoepslot', visdief: 'Videoslot', draak: 'Videoslot', hoogvlieger: 'Vluchtspel',
+    mijnenveld: 'Durfspel', kraslot: 'Kraslot', blackjack: 'Kaarttafel', roulette: 'Tafelspel', holdem: 'Kaarttafel',
     videopoker: 'Videopoker', baccarat: 'Kaarttafel', rad: 'Gratis' };
   const KORT = { roulette: 'Europees wiel met één nul. Op een getal, een rij of een kleur.', blackjack: 'Zo dicht mogelijk bij 21. Blackjack betaalt 3 tegen 2.',
     suikerbaron: "Acht of meer gelijke snoepjes, waar ze ook liggen. In de bonus maken kauwgomballen je winst tot 1.000 keer groter.",
@@ -308,7 +308,7 @@
     const k = C.speler && C.speler.kaartstand;
     if (!k || !C.kaartRegelHtml) return '';
     return h`<a class="lobby__kaart" href="/game/casino/kaart" data-nav aria-label="Casinokaart ${k.naam}${k.volgende ? `, nog ${geld(k.volgende.nog)} inzetten tot ${k.volgende.naam}` : ''}. Naar je casinokaart.">
-      <span class="lobby__kaart-kop">Casinokaart</span>${C.kaartRegelHtml(k, false)}</a>`;
+      <span class="lobby__kaart-kop">Casinokaart</span>${C.kaartRegelHtml(k, true)}</a>`;
   }
 
   function lobbyHtml() {

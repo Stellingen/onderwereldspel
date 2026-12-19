@@ -452,3 +452,46 @@ Besluit eigenaar: Gratis 100%, VIP 120%, High roller 140%. Volledig: `docs/revam
   training-af, werk, bron, witwas, casino-grootboek, pagina-lid, pagina-trainen, pagina-werk (dealen 1 min 40 s, 1 min 26 s).
   Rood maar niet van mij: css.test "fonts" (T1), en hoofdletters in pagina-klussen (SPEEL, SNEL) en pagina-werk
   (BEGIN MET WERKEN, GELUKT): de knoppen staan nu in kapitalen.
+
+## T1 (lettertype), 19 december avond
+- Bitter is weg uit het klikspel, de site, het casino, de minigames en het beheer. Tokens: `--f-kop` = Big Shoulders Display 900
+  (grote koppen, kapitalen), nieuw `--f-sub` = Big Shoulders Text 800 (subkop, label in kapitalen, kaarttitel, hoofdknop),
+  `--f-tekst` blijft Schibsted. h1 is Display, h2 tot h4 Text, allemaal in kapitalen (04-basis). Wie een kop met een getal
+  maakt: getallen staan in Schibsted (`--f-tekst`, 600); tabelcijfers alleen waar het getal loopt (klok, teller), want in
+  Schibsted maken tabelcijfers de punt en de dubbele punt breed ("€ 1 . 139"). JetBrains Mono niet gebruikt.
+- Fonts: game.html, sjabloon.html en beheer/index.html laden Display vooraf in plaats van Bitter (nog steeds drie). Text
+  laadt bij gebruik; tot dan "BST-fb" (hetzelfde Display-bestand met de maten van Text, geen extra verzoek). Site houdt twee
+  bestanden: `server/routes/site.js` fontsVoorSite haalt nu ook Big Shoulders Text eruit (integrator: graag zo laten).
+- `bitter-nl-700.woff2` blijft staan: het woordmerk (iconen.svg, paden) en scripts/beeld/maak.js (OG-beelden) zijn Bitter.
+- C1: in jullie bestanden heb ik alleen letters gezet (css `--f-kop` naar `--f-sub`/`--f-tekst`, canvas `Bitter` naar
+  Big Shoulders in spel-draak, -visdief, -suikerbaron, -roulette, -kraslot, -rad, kaarten.js, covers.js; `.slot__bkop` los
+  van `.slot__winst b`). Let op: css.test.js faalt op jullie nieuwe regels zonder `@layer` (casino/css/kern.css vanaf
+  `.cspel__kaart`, spel-slot.css vanaf `.sl-wrap`) en losse kleuren daar.
+- M1: mg-stijl.js alleen letters (titel, paneelkop, eindtitel in Display; hoofdknop in Text; score en buit in Schibsted).
+- L1: lid.css alleen letters (prijzen en percentages naar `--f-tekst`, namen naar `--f-sub`).
+- Tests aangepast op kapitalen (innerText geeft de hoofdletters): pagina-klussen (knoppen via textContent, klusblad /i),
+  site/contact (h1 via textContent), casino/afwerk (/Deze ronde klopt/i); css.test, kern-bundel.test en beheer-eigenaar.test
+  op de nieuwe fonts. Andere tests die met innerText op een kop of hoofdknop zoeken, kunnen nu hoofdletters krijgen.
+
+### M1 (figuren in minigames), 19 december
+- `gedeeld/mg/persoon-in-spel.js` (gedeeld): hoogte van check 178 naar 140, route 176 naar 90, wire 226 naar 270, call 300 naar 450
+  (gelijk met `persoon.hoogte` in die tekenbestanden); `anderen` van talk, lookout en verhoor beschrijft nu wie er in beeld komt
+  (geen buste meer). Zie `figuren-schaal.md`.
+- Voor wie aan de persoon werkt: `Man.teken` kent geen stemming meer, gezichten zijn altijd gelijk. Gesprek en Verhoor tonen
+  de stemming daarom in de houding. Een gezicht per stemming zou die spellen helpen.
+
+## C1 (casino terug), 19 december avond
+- Casinokaart stijgt weer met wat je inzet en verhoogt je hoogste inzet tot € 50.000 per ronde (casino-data.js `KAART`,
+  `limieten(rang, tier, kaart)`, `kaartVan`, `kaartTelt`). Nieuwe migratie **065-casino-kaart.sql** (kolom
+  `casino_speler.kaart_stand`, gevuld uit casino_speler_dag). 064 heb ik vrij gelaten; wie een migratie maakt: neem 066 of hoger.
+- L1: ik lees `lid.van('casinoLimiet', tier)` (nu 1 / 1,2 / 1,4, jullie lijn) als factor waarmee je inzet voor de kaart telt; de
+  limiet van een niveau is voor iedereen gelijk. `lidK` blijft de factor op de limieten van de rang. Ik wijzig lid.js niet.
+  Als jullie casinoLimiet veranderen, verandert alleen hoe snel een lid stijgt.
+- Punten bepalen de kaart niet meer (blijven bestaan voor uitdagingen en statistiek). `UITDAGING_BELONING` ongewijzigd.
+- Ante bij Suikerbaron en Visdief (keuze `ante: true`, 1,25 × inzet). Ante en Bonus kopen staan als knoppen boven Draai
+  (spel-slot.js); onder de balk van elk spel staat de kaartregel (casino/kern.js, `[data-kaart]`).
+- Lobby: tegels zijn grote banners (nieuw bestand casino/banners.js in de bundel casino, na covers.js). Lettertypen niet
+  aangeraakt (T1): alleen bestaande tokens `--f-sub`, `--t-*`.
+- T1: dank, css.test.js is weer groen (regels in @layer, kleuren onder /* beeld */).
+- tests/speel/casino/lobby.test.js: hooguit 14 getallen in beeld in plaats van 12 (kaart en labels); kaart.test.js op
+  inzet in plaats van punten. Nieuw: tests/server/casino-kaart.test.js.

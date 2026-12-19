@@ -71,7 +71,7 @@ module.exports = {
     // vast.spelgeld: casino, voorwaarden, hulp, lidmaatschap
     spelgeld: 'Je kunt geen echt geld inzetten, winnen of opnemen.',
     // vast.gelijk: lidmaatschap, voorpagina, hulp
-    gelijk: 'Je kans en je buit zijn voor iedereen gelijk, ook in het casino.',
+    gelijk: 'Je kans is voor iedereen gelijk, ook in het casino. Een lid krijgt wat meer geld per klus.',
     // vast.verzonnen: voet, hulp
     verzonnen: 'De stad, de personen en de families zijn verzonnen.',
   },

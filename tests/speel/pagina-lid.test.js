@@ -105,7 +105,10 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       assert.ok(uit.lijn[1].regels.includes(`${LID.energiePerUur.vip} per uur, tank ${LID.basistank.vip}`), uit.lijn[1].regels);
       assert.ok(uit.lijn[2].regels.includes(`${LID.energiePerUur.hr} per uur, tank ${LID.basistank.hr}`));
       assert.ok(uit.lijn[1].regels.includes('klus 12,5 s') && uit.lijn[2].regels.includes('klus 10,7 s') && uit.lijn[0].regels.includes('klus 15 s'));
-      assert.ok(uit.lijn[1].regels.includes('20% hoger') && uit.lijn[2].regels.includes('40% hoger'));
+      // verdiensten eerst (besluit 19 dec avond): geld per klus en loon × de lijn; energie met het eigen getal
+      assert.match(uit.lijn[1].regels.trim(), /^Verdiensten\s*20% meer geld per klus/);
+      assert.ok(uit.lijn[2].regels.includes('40% meer geld per klus'));
+      assert.ok(uit.lijn[1].regels.includes('meer energie: 66 per uur'));
       assert.equal(uit.lijnNu, 'Gratis jij', 'je eigen maat is gemarkeerd');
       // de Pixelstad ligt stil tot LID.STAD_OPENT (besluit 12 dec): de kaart verkoopt hem niet, er staat alleen dat hij opent
       const stadDicht = Date.now() < LID.STAD_OPENT;

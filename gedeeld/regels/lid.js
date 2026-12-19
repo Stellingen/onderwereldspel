@@ -2,12 +2,12 @@
  * gedeeld/regels/lid.js
  * `LID`: de ene tabel van het lidmaatschap voor spel, site, mails en voorwaarden (FEITEN §3, D09, D41 tot D56).
  *
- * Eén lijn (besluit eigenaar 19 dec): Gratis 100%, VIP 120%, High roller 140% (`LIJN`). Alles wat per uur gaat, gaat
- * maal die factor: energie-aanvulling en tank (dus klussen, buit en XP per dag), loon per uur, casinolimieten en het
- * witwasplafond. Alles wat duurt, duurt gedeeld door die factor (`L` = 1 / LIJN): klus, training, cel, reizen, witwassen.
- * Per klus is alles gelijk: kans, buit en XP per klus, pakkans, de kans in minigames en in het casino, de uitbetaling in
- * het casino, rente en winkelprijzen. Buit per klus × de factor komt er bewust niet bij: dat telt dubbel met de energie
- * (1,4 × 1,4 = 1,96 × zo snel naar de top; de grens is ongeveer een derde, docs/revamp/bouw/lid-lijn.md).
+ * Eén lijn (besluit eigenaar 19 dec, groepsleiding 19 dec avond): Gratis 100%, VIP 120%, High roller 140% (`LIJN`).
+ * Verdiensten maal de lijn: geld per klus (K.buit met o.lijn, gedeeld/regels/kans.js), loon per uur, casinolimieten en
+ * witwasplafond. Alles wat duurt, duurt gedeeld door de lijn (`L` = 1 / LIJN): klus, training, cel, reizen, witwassen.
+ * Energie (aanvulling en tank) maal `ENERGIE` (1 / 1,1 / 1,2): de enige plek die van de lijn afwijkt, zodat geld en tempo
+ * samen niet verdubbelen (docs/revamp/bouw/lid-lijn.md). XP per klus, kans, pakkans, de kans in minigames, de kansen en
+ * uitbetaling in het casino, rente en winkelprijzen zijn voor iedereen gelijk.
  * Wat geen percentage is (garage, outfits, uiterlijk, label, wachtrij, meldingen) is een vast voordeel.
  * Echte prijzen in cent, inclusief btw (voorstel aan de opdrachtgever, FEITEN §3.3).
  *
@@ -30,18 +30,21 @@
 
   // De lijn: de twee getallen van het lidmaatschap. Alles hieronder dat een percentage is, leidt hiervan af.
   var LIJN = per(1, 1.2, 1.4);
-  function maalLijn(x) { return per(x, Math.round(x * LIJN.vip), Math.round(x * LIJN.hr)); }
+  // energie volgt de lijn half (de enige afwijking): 100 / 110 / 120%
+  var ENERGIE = per(1, 1 + (LIJN.vip - 1) / 2, 1 + (LIJN.hr - 1) / 2);
+  function maalEnergie(x) { return per(x, Math.round(x * ENERGIE.vip), Math.round(x * ENERGIE.hr)); }
 
   // Getallen per lidmaatschap. Eén plek; de rijen hieronder en tijden.js lezen ze.
   var W = {
     lijn: LIJN,
     L: per(1, 1 / LIJN.vip, 1 / LIJN.hr),   // wachttijden en duur ÷ de lijn
     lidK: LIJN,                                   // casinolimieten en witwasplafond × de lijn
-    loon: LIJN,                                   // loon per uur (baantje) × de lijn
-    energiePerUur: maalLijn(60),                  // 60 / 72 / 84
-    basistank: maalLijn(180),                     // 180 / 216 / 252: 3 uur aanvulling
+    loon: LIJN,                                   // loon per uur (baantje) × de lijn; geld per klus via K.buit
+    energie: ENERGIE,
+    energiePerUur: maalEnergie(60),               // 60 / 66 / 72
+    basistank: maalEnergie(180),                  // 180 / 198 / 216: 3 uur aanvulling
     xpBoost: per({ aantal: 1, per: 'week', bron: 'reeks' }, { aantal: 1, per: 'week', bron: 'reeks' }, { aantal: 1, per: 'week', bron: 'reeks' }),
-    trainingPlekken: per(1, 1, 1),                // training duurt ÷ de lijn; meer plekken tegelijk zou dubbel tellen
+    trainingPlekken: per(1, 2, 3),                // vast voordeel (training duurt daarnaast ÷ de lijn)
     trainingWachtrij: per(0, 1, 2),               // gemak: de volgende training staat klaar
     baantjes: per(1, 1, 2),
     kasVolUur: per(12, 18, 24),
@@ -86,7 +89,7 @@
 
   // Wat voor iedereen gelijk is (de laatste rij van de menukaart).
   var GELIJK = Object.freeze([
-    'kans, buit en XP per klus', 'pakkans', 'de kans in minigames', 'kansen en uitbetaling in het casino',
+    'kans en XP per klus', 'pakkans', 'de kans in minigames', 'kansen en uitbetaling in het casino',
     'winkelprijzen', 'rente', 'plafonds van bank en beleggen', '9 zaken', '5 panden', '3 straatdealers',
     'kledingplafonds', 'startgeld', 'één ranglijst', 'het verhaal De Bezorger'
   ]);
@@ -106,10 +109,10 @@
   // De menukaart in de volgorde van FEITEN §3.2. Cellen zijn getallen of korte tekst; de site maakt er zinnen van.
   var RIJEN = Object.freeze([
     rij('Tempo', 'lijn', 'Tempo', function (t) { return procent(t) + '%'; }),
-    rij('Tempo', 'energie', 'Energie per uur (basistank)', function (t) { return W.energiePerUur[t] + ' (' + W.basistank[t] + ')'; }),
+    rij('Tempo', 'loon', 'Geld per klus en loon per uur', function (t) { return procent(t) + '%'; }),
     rij('Tempo', 'wacht', 'Wachttijden', function (t) { return pct(W.L[t]); }),
-    rij('Tempo', 'loon', 'Loon per uur', function (t) { return procent(t) + '%'; }),
-    rij('Gemak', 'training', 'Trainingswachtrij', function (t) { return String(W.trainingWachtrij[t]); }),
+    rij('Tempo', 'energie', 'Energie per uur (basistank)', function (t) { return W.energiePerUur[t] + ' (' + W.basistank[t] + ')'; }),
+    rij('Gemak', 'training', 'Trainingsplekken / wachtrij', function (t) { return W.trainingPlekken[t] + ' / ' + W.trainingWachtrij[t]; }),
     rij('Gemak', 'baantjes', 'Baantjes tegelijk', getal('baantjes')),
     rij('Gemak', 'kasVol', 'Kas van zaken vol na', function (t) { return W.kasVolUur[t] + ' uur'; }),
     rij('Gemak', 'zwartNaarKluis', 'Zwart vanzelf naar de kluis, deposito vanzelf verlengen', function (t) { return W.zwartNaarKluis[t] ? 'ja' : 'nee'; }),

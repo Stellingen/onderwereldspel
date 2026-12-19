@@ -36,6 +36,8 @@
       bajes: 'Naar de bajes',
       // de uitslag als banner op de kaart: eerst wat er gebeurde, dan wat je kreeg
       gelukt: (kop, b, xp) => `${kop}, ${b} erbij, ${xp} XP`,
+      // bij een lid: het voordeel van de lijn op het geld ("VIP +20%"), het bedrag is al inclusief
+      geluktLid: (kop, b, lid, xp) => `${kop}, ${b} erbij (${lid}), ${xp} XP`,
       mislukt: (kop, xp) => `${kop}, ${xp} XP`,
       gepakt: m => `Gepakt, ${m} ${meer(m, 'minuut', 'minuten')} cel`,
       gepaktKeuze: 'Gepakt! Wegkomen?',

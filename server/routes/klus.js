@@ -39,6 +39,7 @@ const zlib = require('zlib');
 const express = require('express');
 const R = require('../../gedeeld/bronnen');
 const M = require('../../gedeeld/regels/misdaden');
+const LID = require('../../gedeeld/regels/lid');
 const K = require('../../gedeeld/regels/kans');
 const RANG = require('../../gedeeld/regels/rangen');
 const T = require('../../gedeeld/regels/tijden');
@@ -104,7 +105,8 @@ function basisO(k, sp, inv = {}) {
     klus: k, rang: sp.rang, stap: sp.stap, sterren: sp.sterren, peetvaderSterren: sp.peetvaderSterren || 0,
     training: sp.training || 0, hitte: sp.hitte || 0, gezondheid: sp.hp == null ? 100 : sp.hp,
     misOpRij: sp.misOpRij || 0, klusNr: sp.klusNr, s: inv.overslaan ? undefined : K.score(inv.s), overslaan: !!inv.overslaan,
-    niets: !!inv.niets
+    niets: !!inv.niets,
+    lijn: sp.lijn || 1                     // de lijn van het lidmaatschap op het geld (1 / 1,2 / 1,4); kans en XP niet
   };
   // kleding (06 §6.8): het effect zoals het bij de klusstart was vastgelegd (sp.kleding = kast.eff); kans in punten,
   // buit, XP en hitte in procenten. Geen lidmaatschap: dezelfde kast geeft iedereen hetzelfde.
@@ -224,7 +226,8 @@ async function vooruitzichten(c, id, nu) {
     const vak = v.find(x => x.soort === 'vak' && x.sleutel === k.id);
     const sp = { rang: t.rang, stap: stand.stap, peetvaderSterren: stand.sterren, sterren: vak ? vakSterren(Number(vak.punten)) : 0,
       training: V.kans(k.soort, niveau), hitte: st.hitte.w, hp: st.hp.w, klusNr, kleding: kast[k.soort] || null, zwart: t.zwart,
-      achtergrond: agr[k.soort] && agr[k.soort].actief ? agr[k.soort] : null, kledingBuitMax: kastMax[k.soort] || 0 };
+      achtergrond: agr[k.soort] && agr[k.soort].actief ? agr[k.soort] : null, kledingBuitMax: kastMax[k.soort] || 0,
+      lijn: LID.lijn[LID.tier(st.tier)] };
     per[k.id] = vooruitzicht(k, sp, st, nu);
   }
   return per;
@@ -293,14 +296,15 @@ async function afronden(o, st, rij, inv, worp) {
     hitte: st.hitte.w, hp: st.hp.w, klusNr: begin.klusNr || await klusNummer(o.c, id),
     misOpRij: await misOpRij(o.c, id), uitgerust: !!begin.uitgerust,
     kleding: begin.kast ? begin.kast.eff : null,             // vlucht (vl) en verhoor lezen _start.kast later ook
-    achtergrond: begin.achtergrond && begin.achtergrond.actief ? begin.achtergrond : null
+    achtergrond: begin.achtergrond && begin.achtergrond.actief ? begin.achtergrond : null,
+    lijn: LID.lijn[LID.tier(st.tier)]                       // geld per klus × de lijn (besluit 19 dec)
   });
   const r = reken(k, sp, inv, worp);
   const ref = rij.id.slice(-12);
 
   // buit hoort nooit boven hi × 2,0 te komen (zachte start: het beginnersbereik); gebeurt het toch, dan is de code fout en
   // boeken we niets
-  if (r.buit > K.buitMax({ klus: k, klusNr: sp.klusNr })) throw new Error(`buit ${r.buit} boven het plafond van ${k.id}`);
+  if (r.buit > K.buitMax({ klus: k, klusNr: sp.klusNr, lijn: sp.lijn })) throw new Error(`buit ${r.buit} boven het plafond van ${k.id}`);
 
   R.hitteErbij(st, r.hitte);
   if (r.buit > 0) { await o.boek('zwart', r.buit, 'klus', { ref, detail: { klus: k.id } }); o.tegoed.zwart += r.buit; }
@@ -354,7 +358,9 @@ async function afronden(o, st, rij, inv, worp) {
     boete, aangifte: aangifte ? { bedrag: aangifte.bedrag, tot: aangifte.tot } : null,
     gezondheid: -r.schade, ziekenhuis: ziekenhuis ? ziekenhuis.tot : null, fiod: r.fiod,
     uitgerust: sp.uitgerust, pech: K.pech(sp.misOpRij) > 0, nieuw: K.zacht(sp.klusNr).geenStraf, klusNr: sp.klusNr,
-    wachtTot, familie: fam && fam.afdracht > 0 ? { afdracht: fam.afdracht } : null
+    wachtTot, familie: fam && fam.afdracht > 0 ? { afdracht: fam.afdracht } : null,
+    // het voordeel van het lid op het geld (banner: "VIP +20%"); gratis 1
+    lijn: sp.lijn, lid: LID.tier(st.tier)
   };
   const invoer = inv.invoer == null ? null : zlib.gzipSync(Buffer.from(JSON.stringify(inv.invoer)));
   await rijen(o.c, `UPDATE klus_ticket SET status = ?, s = ?, duur_ms = ?, invoer = ?, uitslag = ?, klaar_op = ?

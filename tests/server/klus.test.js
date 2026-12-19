@@ -681,8 +681,11 @@ test('kleding bij de start: dezelfde kast geeft leden en gratis spelers dezelfde
     const t = await ticket(a.json.uitslag.ticket);
     assert.deepEqual(JSON.parse(t.uitslag)._start.kast.eff, eff, 'de kast staat in het ticket');
   }
-  const kern = u => [u.kans, u.gelukt, u.buit, u.xp, u.hitte];
+  const kern = u => [u.kans, u.gelukt, u.xp, u.hitte];
   assert.deepEqual(kern(uit[1]), kern(uit[0]), 'High roller en gratis: dezelfde uitkomst');
+  // alleen het geld verschilt: × de lijn (besluit 19 dec), en de uitslag zegt het
+  assert.ok(Math.abs(uit[1].buit - uit[0].buit * 1.4) <= 1, `${uit[1].buit} is 1,4 × ${uit[0].buit}`);
+  assert.deepEqual([uit[0].lid, uit[0].lijn, uit[1].lid, uit[1].lijn], ['gratis', 1, 'hr', 1.4]);
   assert.equal(uit[0].kans, K.kansVoor({ klus: k, rang: 0 }) + eff.kans, 'kans met de kleding erbij');
   // net aangetrokken (30 s): telt nog niet, de vorige outfit (niets) telt
   const id = await account({ klussen: 10 });
@@ -712,5 +715,6 @@ test('achtergrond bij de start: zakkenroller geeft straatklussen +4 kans, voor l
     assert.equal(t._start.achtergrond.id, 'zakkenroller');
   }
   assert.equal(uit[0].kans, K.kansVoor({ klus: k, rang: 0 }) + 4, 'kans met de achtergrond');
-  assert.deepEqual([uit[1].kans, uit[1].gelukt, uit[1].buit, uit[1].xp], [uit[0].kans, uit[0].gelukt, uit[0].buit, uit[0].xp]);
+  assert.deepEqual([uit[1].kans, uit[1].gelukt, uit[1].xp], [uit[0].kans, uit[0].gelukt, uit[0].xp]);
+  assert.ok(Math.abs(uit[1].buit - uit[0].buit * 1.2) <= 1, 'VIP: geld × 1,2 (de lijn)');
 });

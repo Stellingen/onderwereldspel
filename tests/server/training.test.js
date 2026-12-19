@@ -159,12 +159,12 @@ test('VIP en High roller trainen sneller (×L: gedeeld door de lijn 1,2 en 1,4)'
   }
 });
 
-test('plekken en wachtrij volgen het lidmaatschap: 1/0, 1/1, 1/2; de wachtrij start vanzelf', async () => {
+test('plekken en wachtrij volgen het lidmaatschap: 1/0, 2/1, 3/2; de wachtrij start vanzelf', async () => {
   const v = ['kracht', 'behendigheid', 'techniek', 'charisma', 'rijden', 'schieten', 'conditie', 'handel', 'kracht', 'techniek'];
   for (const tier of LID.tiers) {
     const id = await account({ tier });
     const ruimte = LID.trainingPlekken[tier] * (1 + LID.trainingWachtrij[tier]);
-    assert.equal(ruimte, { gratis: 1, vip: 2, hr: 3 }[tier]);
+    assert.equal(ruimte, { gratis: 1, vip: 4, hr: 9 }[tier]);
     for (let i = 0; i < ruimte; i++) {
       const r = await train(id, v[i]);
       assert.equal(r.status, 200, `${tier} bestelling ${i + 1}: ${JSON.stringify(r.json)}`);
@@ -178,16 +178,17 @@ test('plekken en wachtrij volgen het lidmaatschap: 1/0, 1/1, 1/2; de wachtrij st
     for (const p of ov.json.plekken) assert.equal(p.wachtrij.length, LID.trainingWachtrij[tier]);
   }
 
-  // VIP: plek 1 kracht, wachtrij plek 1 techniek. Techniek start als kracht klaar is.
+  // VIP: plek 1 kracht, plek 2 behendigheid, wachtrij plek 1 techniek. Techniek start als kracht klaar is.
   const id = await account({ tier: 'vip' });
   const begin = klok;
   const a = await train(id, 'kracht');
+  await train(id, 'behendigheid');
   const c = await train(id, 'techniek');
   assert.deepEqual([a.json.besteld.plek, c.json.besteld.plek, c.json.besteld.start], [1, 1, null]);
   const d1 = T.duur('training', 'vip', { niveau: 0 }) * S;
   klok = begin + d1 + 5 * MIN;                     // de speler kijkt pas later
   const ov = await vraag('/api/training', { id });
-  assert.deepEqual(ov.json.afgerond.map(x => x.vaardigheid).sort(), ['kracht']);
+  assert.deepEqual(ov.json.afgerond.map(x => x.vaardigheid).sort(), ['behendigheid', 'kracht']);
   const p1 = ov.json.plekken[0];
   assert.equal(p1.bezig.vaardigheid, 'techniek');
   assert.equal(p1.bezig.start, begin + d1, 'de wachtrij start op het moment dat de vorige klaar was');

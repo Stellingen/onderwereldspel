@@ -217,7 +217,8 @@
     const hoog = k => {
       const sv = L && L.srv && L.srv[k.id];
       if (sv && sv.hoogsteGewoon > 0) return sv.hoogsteGewoon;
-      try { return Math.max(K.buit({ klus: k, rang: r.volgende.nr, stap: 1, s: 1 }, 1 - 1e-9), K.buit({ klus: k, rang: r.volgende.nr, stap: 1, overslaan: true }, 1 - 1e-9)); } catch (e) { return k.hi; }
+      const LD = OW.regels.lid, lijn = LD ? LD.lijn[LD.tier(+((w.T && w.T.tier) || 0))] : 1;   // geld per klus × de lijn
+      try { return Math.max(K.buit({ klus: k, rang: r.volgende.nr, stap: 1, s: 1, lijn }, 1 - 1e-9), K.buit({ klus: k, rang: r.volgende.nr, stap: 1, overslaan: true, lijn }, 1 - 1e-9)); } catch (e) { return k.hi; }
     };
     const hi = nieuw.reduce((m, k) => Math.max(m, hoog(k)), 0);
     const open = nieuwNu(r.volgende.nieuw);

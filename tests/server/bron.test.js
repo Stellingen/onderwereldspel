@@ -41,11 +41,11 @@ function staat(o = {}) {
 
 test('tank: basistank per lidmaatschap uit LID, plus rang, Conditie (hooguit 50) en woning', () => {
   for (const t of LID.tiers) assert.equal(R.tank({ tier: t, rang: 0 }), LID.basistank[t]);
-  assert.equal(R.tank({ tier: 'vip', rang: 5, conditie: 3, woning: 10 }), 216 + 5 + 6 + 10);
-  assert.equal(R.tank({ tier: 'hr', rang: 19, conditie: 40, woning: 99 }), 252 + 19 + 50 + 60);
+  assert.equal(R.tank({ tier: 'vip', rang: 5, conditie: 3, woning: 10 }), 198 + 5 + 6 + 10);
+  assert.equal(R.tank({ tier: 'hr', rang: 19, conditie: 40, woning: 99 }), 216 + 19 + 50 + 60);
 });
 
-test('energie vult aan volgens de tabel per lidmaatschap: 60, 72 en 84 per uur', () => {
+test('energie vult aan volgens de tabel per lidmaatschap: 60, 66 en 72 per uur', () => {
   for (const t of LID.tiers) {
     const st = staat({ tier: t, energie: 0 });
     dicht(R.energieOp(st, T0 + 3600 * S).w, LID.energiePerUur[t]);
@@ -193,12 +193,12 @@ test('laad maakt de rijen aan met een volle tank; energie rekent met de tijd van
   assert.equal(st.hp.w, 100);
   assert.equal(st.hitte.w, 0);
 
-  // tank leeg tien minuten geleden: nu 12 erbij (VIP, 72 per uur)
+  // tank leeg tien minuten geleden: nu 11 erbij (VIP, 66 per uur)
   await db.q('UPDATE bron SET energie_w = 0, energie_t = ? WHERE account_id = ?', [new Date(nu - 600 * S), id]);
   const b = await bron.bekijk(db, id, nu);
-  dicht(b.energie.w, 12, 1e-6);
+  dicht(b.energie.w, 11, 1e-6);
   // dezelfde rij later bekeken: meer, maar nooit boven wat de tijd toelaat
-  dicht((await bron.bekijk(db, id, nu + 3600 * S)).energie.w, 84, 1e-6);
+  dicht((await bron.bekijk(db, id, nu + 3600 * S)).energie.w, 77, 1e-6);
 
   // beginnersdag op de server: een account van een uur oud vult 3 × zo snel
   const nieuw = await account(0, new Date(nu - 3600 * S));

@@ -22,8 +22,8 @@ const KAART_ID = { gratis: 'gratis', vip: 'vip', hr: 'high-roller' };
 
 // rij in 08-teksten → rijen van LID die hij laat zien
 const LID_VAN = {
-  'Tempo': ['lijn'], 'Energie per uur': ['energie'], 'Wachttijden': ['wacht'], 'Loon per uur': ['loon'],
-  'Trainingen in de wachtrij': ['training'], 'Baantjes tegelijk': ['baantjes'],
+  'Tempo': ['lijn'], 'Energie per uur': ['energie'], 'Wachttijden': ['wacht'], 'Geld per klus en loon per uur': ['loon'],
+  'Trainingen tegelijk': ['training'], 'Trainingen in de wachtrij': ['training'], 'Baantjes tegelijk': ['baantjes'],
   'Kas van je zaken vol na': ['kasVol'], 'Zwart geld vanzelf in je kluis': ['zwartNaarKluis'], 'Outfits bewaren': ['outfits'],
   'Geldstromen terugkijken': ['geldstromen'], 'Koersen terugkijken': ['koersen'], 'Dagdoelen ruilen per dag': ['dagdoelenRuilen'],
   'Hoogste inzet in het casino': ['casinoLimiet'], 'Label bij je naam': ['label']

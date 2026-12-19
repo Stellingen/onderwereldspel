@@ -68,7 +68,7 @@ module.exports = {
           '{lijn_vip}: wat sneller door het spel.',
         ],
         lijst: [
-          '{lijn_vip_plus} meer energie en loon per uur',
+          'Geld per klus en loon per uur {lijn_vip_plus} hoger',
           '{energie_uur_vip} energie per uur',
           'Wachttijden {wacht_vip_korter} korter',
           'Zwart geld vanzelf in je kluis',
@@ -84,7 +84,7 @@ module.exports = {
           'Voor {prijs_verschil} per maand meer dan VIP.',
         ],
         lijst: [
-          '{lijn_hr_plus} meer energie en loon per uur',
+          'Geld per klus en loon per uur {lijn_hr_plus} hoger',
           '{energie_uur_hr} energie per uur',
           'Wachttijden {wacht_hr_korter} korter',
           'Zwart geld vanzelf in je kluis',
@@ -120,7 +120,7 @@ module.exports = {
     blokken: [
       {
         tekst: [
-          'Gratis speelt op {lijn_gratis}, VIP op {lijn_vip}, High roller op {lijn_hr}. Per klus is alles gelijk: dezelfde kans en dezelfde buit. High roller kost {prijs_verschil} per maand meer dan VIP.',
+          'Gratis speelt op {lijn_gratis}, VIP op {lijn_vip}, High roller op {lijn_hr}: zoveel geld per klus en loon per uur. Je kans en je ervaring per klus zijn voor iedereen gelijk. High roller kost {prijs_verschil} per maand meer dan VIP.',
           'Liever geen abonnement? Kies bij het betalen voor één maand. Die stopt vanzelf.',
         ],
       },
@@ -131,7 +131,7 @@ module.exports = {
       {
         tekst: [
           '**Opzeggen kan altijd.** Op de site of in het spel, met twee klikken.',
-          '**Kansen zijn niet te koop.** Je kans en je buit per klus zijn voor iedereen gelijk. In het casino zijn de kansen en de uitbetaling ook gelijk.',
+          '**Kansen zijn niet te koop.** Je kans en je ervaring per klus zijn voor iedereen gelijk. In het casino zijn de kansen en de uitbetaling ook gelijk.',
           '**Spelgeld blijft spelgeld.** Je kunt het niet kopen en niet laten uitbetalen.',
         ],
       },
@@ -183,7 +183,8 @@ module.exports = {
           ['Tempo', '{lijn_gratis}', '{lijn_vip}', '{lijn_hr}'],
           ['Energie per uur', '{energie_uur_gratis}', '{energie_uur_vip}', '{energie_uur_hr}'],
           ['Wachttijden', '{wacht_gratis}', '{wacht_vip}', '{wacht_hr}'],
-          ['Loon per uur', '{lijn_gratis}', '{lijn_vip}', '{lijn_hr}'],
+          ['Geld per klus en loon per uur', '{lijn_gratis}', '{lijn_vip}', '{lijn_hr}'],
+          ['Trainingen tegelijk', '{training_gratis}', '{training_vip}', '{training_hr}'],
           ['Trainingen in de wachtrij', '{wachtrij_gratis}', '{wachtrij_vip}', '{wachtrij_hr}'],
           ['Baantjes tegelijk', '{baantjes_gratis}', '{baantjes_vip}', '{baantjes_hr}'],
           ['Kas van je zaken vol na', '{kas_vol_gratis}', '{kas_vol_vip}', '{kas_vol_hr}'],
@@ -233,7 +234,7 @@ module.exports = {
     blokken: [
       {
         kop: '**Gelijk voor iedereen**',
-        tekst: 'Een paar dingen zijn voor iedereen gelijk, en die kun je niet kopen. Je kans bij een klus, de buit en de ervaring per klus zijn gelijk, en wat het casino uitbetaalt ook. Hetzelfde geldt voor de rente op de bank, de prijzen in de winkel en voor hoeveel zaken en panden je mag hebben. Er is één ranglijst voor iedereen. Betalen maakt je wat sneller, niet beter.',
+        tekst: 'Een paar dingen zijn voor iedereen gelijk, en die kun je niet kopen. Je kans bij een klus en de ervaring per klus zijn gelijk, en wat het casino uitbetaalt ook. Een lid krijgt wel meer geld per gelukte klus. Hetzelfde geldt voor de rente op de bank, de prijzen in de winkel en voor hoeveel zaken en panden je mag hebben. Er is één ranglijst voor iedereen. Betalen maakt je wat sneller, niet beter.',
       },
     ],
   },

@@ -75,7 +75,7 @@
   .sl-balk__draai{flex-basis:200px}
 }
 @media (prefers-reduced-motion:reduce){.slot__banner,.slot__winst.is-feest b{animation:none}}
-}
+/* beeld: kleuren van kaartniveaus en knoppen (C1) */
 /* ante en bonus kopen boven de draaiknop (C1) */
 .sl-wrap{display:grid;gap:8px;inline-size:100%}
 .sl-extra{display:flex;justify-content:center;gap:8px}
@@ -83,9 +83,10 @@
   border:1px solid rgb(233 185 73/.55);background:#2A121A;box-shadow:2px 3px 0 rgb(0 0 0/.45);text-align:center}
 .sl-extra__titel{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-s);line-height:1.1;letter-spacing:.03em;text-transform:uppercase}
 .sl-extra__sub{font-size:var(--t-xs);line-height:1.1;color:#D9CFBD}
-.sl-extra__ante.is-aan{background:linear-gradient(#5BD38A,#25985A);border-color:#9BF0BE;color:#06210F /* beeld */}
+.sl-extra__ante.is-aan{background:linear-gradient(#5BD38A,#25985A);border-color:#9BF0BE;color:#06210F}
 .sl-extra__ante.is-aan .sl-extra__sub{color:#06210F}
-.sl-extra__koop{background:linear-gradient(#7A2BD0,#4A1585);border-color:#C79BFF /* beeld */}
+.sl-extra__koop{background:linear-gradient(#7A2BD0,#4A1585);border-color:#C79BFF}
 .sl-extra__knop:disabled{opacity:.45}
 .sl-extra__knop.is-druk{transform:scale(.95)}
 .sl-extra :focus-visible{outline:3px solid #F6D27A;outline-offset:3px}
+}

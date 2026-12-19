@@ -197,19 +197,26 @@
     return [E.centen(G.BEGIN_BUIT_W[0] * w), E.centen(G.BEGIN_BUIT_W[1] * w)];
   }
 
-  // Buit in hele centen: de verwachte buit × (1 − BUIT_GELUK + 2 × BUIT_GELUK × u), nooit boven hi × de factor.
+  // De lijn van het lidmaatschap op het geld per klus (o.lijn: 1 / 1,2 / 1,4 uit LID.lijn; besluit eigenaar 19 dec). Staat
+  // buiten het plafond BUIT_MAX van de speler: het is het voordeel van het lid, voor iedereen zichtbaar. Kans en XP niet.
+  function lijnVan(o) {
+    var L = neem('lid').lijn;
+    return binnen(o && o.lijn, 1, Math.max(L.gratis, L.vip, L.hr), 1);
+  }
+
+  // Buit in hele centen: de verwachte buit × (1 − BUIT_GELUK + 2 × BUIT_GELUK × u), nooit boven hi × de factor, × de lijn.
   function buit(o, u) {
     var b = buitBereik(o);
     var w = binnen(u, 0, 1, 0);
     var basis = Math.floor((b[0] + b[1]) / 2 * (1 - G.BUIT_GELUK + 2 * G.BUIT_GELUK * w));
     if (basis > b[1]) basis = b[1];
-    return neem('eenheden').centen(basis * buitFactor(o));
+    return neem('eenheden').centen(basis * buitFactor(o) * lijnVan(o));
   }
 
-  function verwachteBuit(o) { var b = buitBereik(o); return (b[0] + b[1]) / 2 * buitFactor(o); }
+  function verwachteBuit(o) { var b = buitBereik(o); return (b[0] + b[1]) / 2 * buitFactor(o) * lijnVan(o); }
 
   // De hoogste buit die deze klus voor deze speler kan geven (cent): de bovengrens die de server controleert.
-  function buitMax(o) { return buitBereik(o)[1] * G.BUIT_MAX; }
+  function buitMax(o) { return buitBereik(o)[1] * G.BUIT_MAX * lijnVan(o); }
 
   // De factor op de pakkans voor een klus van rang r (lage rangen minder vaak de cel in).
   function pakLaag(r) { return Math.min(1, G.PAK_LAAG + Math.max(0, r - G.PAK_LAAG_TOT) * G.PAK_LAAG_STAP); }
@@ -279,6 +286,7 @@
     gelukt: gelukt,
     buitFactor: buitFactor,
     buitBereik: buitBereik,
+    lijnVan: lijnVan,
     buit: buit,
     verwachteBuit: verwachteBuit,
     buitMax: buitMax,

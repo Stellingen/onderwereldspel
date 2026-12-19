@@ -189,7 +189,7 @@
         <div><dt>Terugbetaling</dt><dd>${pct}%: van elke € 100 inzet krijg je op lange termijn gemiddeld € ${terug100} terug. In één sessie kan het veel meer of veel minder zijn.</dd></div>
         <div><dt>Schommeling</dt><dd>${SCHOMMEL[s.vol] || SCHOMMEL[0]}</dd></div>
         <div><dt>Grootste winst</dt><dd>${s.max.toLocaleString('nl-NL')} keer je inzet</dd></div>
-        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde. ${kaartUitleg()}</dd></div>` : ''}
+        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde${lim.lidK > 1 ? `. Als ${C.speler && C.speler.lid === 'hr' ? 'High roller' : 'VIP'} rekent het casino met ${lim.lidK.toLocaleString('nl-NL')} keer de limieten van je rang: een hogere inzet, een grotere uitbetaling en ruimere grenzen per dag` : ''}. ${kaartUitleg()}</dd></div>` : ''}
         ${ANTE_UITLEG[id] ? h`<div><dt>Ante</dt><dd>${ANTE_UITLEG[id]()}</dd></div>` : ''}
         <div><dt>Onderbroken ronde</dt><dd>De uitslag staat al vast op de server voordat je hem ziet. Valt je verbinding weg of ververs je de pagina, dan zie je dezelfde uitslag zodra je terug bent.</dd></div>
       </dl>`}

@@ -70,10 +70,10 @@ const GRENS = Object.freeze({
   // `gewoon` met alle bronnen (82 tot 88, gedeeld/balans.js); de XP-tabel is daarop bijgesteld (× 1,07 vanaf Dief), dus
   // de kernspeler zonder opdrachten, kleding en woning is iets trager.
   peetvaderGratis: [80, 95],
-  // Lijn van het lidmaatschap (besluit eigenaar 19 dec): energie 100 / 120 / 140%. Een lid haalt de top niet meer dan
-  // ongeveer een derde sneller (gemeten 19 dec: kern 1,15 en 1,27; docs/revamp/bouw/lid-lijn.md). Was 1,15-1,30 en 1,35-1,55
-  // bij energie 125 en 150% plus extra trainingsplekken en XP-boosts.
-  sneller: Object.freeze({ vip: [1.10, 1.25], hr: [1.20, 1.35] }),
+  // Lijn van het lidmaatschap (besluit 19 dec): geld × 1,2 / 1,4, XP per klus gelijk, energie × 1,1 / 1,2. Een lid haalt de
+  // top niet meer dan ongeveer een derde sneller; de ondergrens volgt de energie (gemeten kern 1,07 en 1,13;
+  // docs/revamp/bouw/lid-lijn.md). Was 1,15-1,30 en 1,35-1,55 bij energie 125 en 150%.
+  sneller: Object.freeze({ vip: [1.05, 1.25], hr: [1.10, 1.35] }),
   vakerMax: 1.05,
   rang1Min: 15, rang2Min: 60,      // M2-25: rang 1 binnen 15 minuten (was 25; speltest eerste uur)
   passiefNaDag: 60, passiefMax: 1, passiefActiefMax: 1.5,
@@ -450,7 +450,7 @@ function toets(s) {
         `rang 3 op dag 1 ${t.rang3Dag1}/${t.n}` });
   }
 
-  // lid haalt niet meer buit per energiepunt
+  // lid haalt niet meer buit per energiepunt (gemeten zonder de lijn op het geld per klus, economie.js buitNorm; 19 dec)
   for (const stijl of Object.keys(s)) {
     const gr = s[stijl].gratis;
     if (!gr) continue;
@@ -565,6 +565,7 @@ function toetsEco(z) {
     for (const tier of ['vip', 'hr']) {
       const t = pv(type, tier);
       if (!t) continue;
+      // zonder de lijn op het geld per klus gemeten (bronnen.js telBuit krijgt de buit gedeeld door de lijn; 19 dec)
       const d = t.buitPerE.gem - gr.buitPerE.gem;
       const se = Math.sqrt(t.buitPerE.se * t.buitPerE.se + gr.buitPerE.se * gr.buitPerE.se);
       const marge = BAL.TOLERANTIE * gr.buitPerE.gem;
@@ -577,8 +578,9 @@ function toetsEco(z) {
   for (const tier of TIERS) {
     const t = pv('gewoon', tier);
     if (!t || !t.klusPerE.n) continue;
+    // zonder de lijn op het geld per klus gemeten (19 dec)
     uit.push({ id: 'eco-klus-W-' + tier, ok: t.klusPerE.gem <= BAL.KLUS_W_MAX + 1e-9,
-      tekst: `gewone speler ${LID.naam[tier]}: klussen ${f3(t.klusPerE.gem)} × W per energiepunt (hooguit ${BAL.KLUS_W_MAX})` });
+      tekst: `gewone speler ${LID.naam[tier]}: klussen ${f3(t.klusPerE.gem)} × W per energiepunt zonder de lijn (hooguit ${BAL.KLUS_W_MAX})` });
   }
   // bijverdiensten onder het plafond
   for (const type of TYPES) {
@@ -594,7 +596,7 @@ function toetsEco(z) {
     for (const tier of TIERS) {
       const t = pv(type, tier);
       if (!t) continue;
-      const band = BAL.VERMOGEN[tier];
+      const band = geldBand(tier);
       const boven = [], groei = [], cel = [];
       let vorige = null;
       BAL.VERMOGEN.dagen.forEach((d, i) => {
@@ -636,6 +638,16 @@ const mln = (euro) => (isFinite(euro) ? '€ ' + (euro / 1e6).toFixed(euro >= 1e
 // ---------------------------------------------------------------------------------------------------------------------
 // Rapport
 
+// De geldband van een lid (besluit 19 dec): de hoogste van twee. (1) De tabel van 01: die rekende met energie 125 en 150% en
+// dezelfde buit per klus, en geeft in het begin veel ruimte (High roller 2,0 × gratis op dag 84), omdat vaste kosten niet
+// meegroeien en sparen dus sneller dan het inkomen stijgt. (2) Gratis × wat een lid per uur meer verdient: geld per klus × de
+// lijn en klussen per uur × de energiefactor (1,2 × 1,1 = 1,32 en 1,4 × 1,2 = 1,68); dat telt later (dag 180 en verder),
+// waar 01 nog maar 1,1 tot 1,5 × gratis gaf.
+function geldBand(tier) {
+  const f = LID.lijn[tier] * LID.energie[tier];
+  return BAL.VERMOGEN.gratis.map((v, i) => Math.max(BAL.VERMOGEN[tier][i], Math.round(v * f)));
+}
+
 function doelDag(r, tier) {
   const t = R.RANGEN[r].tempo[tier];
   if (!t) return '';
@@ -671,7 +683,7 @@ function rapportEco(a, z) {
   r.push(`Vermogen (gemiddelde, euro) tegen de band van 01 §12.2 × ${BAL.BIJBRONNEN} (bijbronnen)`);
   r.push('  ' + 'type'.padEnd(26) + BAL.VERMOGEN.dagen.map((d) => ('dag ' + d).padStart(16)).join(''));
   for (const tier of TIERS) {
-    r.push('  ' + `band ${LID.naam[tier]}`.padEnd(26) + BAL.VERMOGEN[tier].map((v) => mln(v).padStart(16)).join(''));
+    r.push('  ' + `band ${LID.naam[tier]}`.padEnd(26) + geldBand(tier).map((v) => mln(v).padStart(16)).join(''));
     for (const type of TYPES) {
       const t = z[type] && z[type][tier];
       if (!t) continue;

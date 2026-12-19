@@ -52,14 +52,14 @@
       sub: 'Drie maten. Elke maat heeft alles van de maat ervoor, en meer.',
       // de lijn bovenaan: één getal per maat (LID.lijn) en wat het betekent
       lijn: Object.freeze({
-        uitleg: 'Eén getal per maat. Zo snel komt je energie terug, zo hoog is je loon per uur, en zoveel sneller gaat alles wat duurt. Meer energie is meer klussen per dag.',
-        verdienen: 'Loon per uur',
-        verdienenW: function (plus) { return plus ? plus + '% hoger' : 'gewoon'; },
+        uitleg: 'Eén getal per maat: zoveel geld krijg je per gelukte klus en per uur werk, en zoveel sneller gaat alles wat duurt. Je kans en je XP per klus zijn voor iedereen gelijk.',
+        verdienen: 'Verdiensten',
+        verdienenW: function (plus) { return plus ? plus + '% meer geld per klus en loon per uur' : 'gewoon geld per klus en loon'; },
         wachten: 'Wachten',
         wachtenW: function (klus, plus) { return 'klus ' + klus + (plus ? ', cel en training korter' : ''); },
         energie: 'Energie',
-        energieW: function (perUur, tank) { return perUur + ' per uur, tank ' + tank; },
-        gelijk: 'Per klus is alles gelijk: dezelfde kans, dezelfde buit. Ook de kansen in het casino en de prijzen in de winkel zijn voor iedereen hetzelfde.'
+        energieW: function (perUur, tank, meer) { return (meer ? 'meer energie: ' : '') + perUur + ' per uur, tank ' + tank; },
+        gelijk: 'Je kans en je XP per klus zijn voor iedereen gelijk. Ook de kansen in het casino en de prijzen in de winkel zijn voor iedereen hetzelfde.'
       }),
       strook: 'Naar de maat',
       perMaand: 'per maand',
@@ -85,8 +85,8 @@
       groep: Object.freeze({ gemak: 'Gemak', overzicht: 'Overzicht', plekken: 'Plekken', grenzen: 'Inzetgrenzen', stad: 'De Pixelstad' }),
 
       // de regels per maat: elke functie krijgt de waarde(n) uit LID voor die maat
-      training: function (wachtrij) {
-        return wachtrij ? mv(wachtrij, 'training', 'trainingen') + ' in de wachtrij' : 'Geen wachtrij bij trainen';
+      training: function (plekken, wachtrij) {
+        return mv(plekken, 'training', 'trainingen') + ' tegelijk' + (wachtrij ? ', ' + wachtrij + ' in de wachtrij' : '');
       },
       kluis: function (vanzelf) { return vanzelf ? 'Zwart geld gaat vanzelf naar je kluis thuis, als je er een hebt' : 'Zwart geld breng je zelf naar je kluis'; },
       baantjes: function (n) { return mv(n, 'baantje', 'baantjes') + ' tegelijk'; },
@@ -164,7 +164,7 @@
     // ---------------------------------------------------------------- geruststellingen
     gerust: Object.freeze([
       Object.freeze({ kop: 'Opzeggen kan altijd.', tekst: 'In het spel of op de site, met twee klikken. Je houdt alles wat je hebt verdiend.' }),
-      Object.freeze({ kop: 'Kansen zijn niet te koop.', tekst: 'Je kans en je buit per klus zijn voor iedereen gelijk. In het casino zijn de kansen en de uitbetaling ook gelijk.' }),
+      Object.freeze({ kop: 'Kansen zijn niet te koop.', tekst: 'Je kans en je XP per klus zijn voor iedereen gelijk. In het casino zijn de kansen en de uitbetaling ook gelijk.' }),
       Object.freeze({ kop: 'Spelgeld blijft spelgeld.', tekst: 'Je kunt het niet kopen en niet laten uitbetalen.' })
     ]),
 

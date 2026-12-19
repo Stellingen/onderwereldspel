@@ -58,7 +58,6 @@
 /* de uitslag als banner op de kaart; kleur en beweging komen van de feestvorm (30-componenten/feest.css, E5) */
 /* het voordeel van de lijn bij een lid, klein (VIP +20%; lid-lijn.md) */
 .kk__lid{flex:none;white-space:nowrap}
-.kk__uitslag .kk__lid{margin-inline-start:auto;align-self:flex-start}
 .kk__uitslag{display:flex;align-items:flex-start;gap:var(--s-2);margin:0;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);
   font-size:var(--t-m);line-height:var(--l-s)}
 .kk__uitslag b{display:block}

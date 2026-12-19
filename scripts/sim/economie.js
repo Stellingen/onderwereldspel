@@ -380,7 +380,8 @@ function invoer(sp, k, i, extra) {
   return Object.assign({
     klus: k, rang: sp.rang, stap: sp.stap, sterren: sterrenVan(sp, i),
     training: trainingBonus(sp, k.soort), misOpRij: sp.misOpRij, hitte: sp.hitte, gezondheid: sp.hp,
-    klusNr: sp.klusNr + 1
+    klusNr: sp.klusNr + 1,
+    lijn: LID.lijn[sp.tier]                // geld per klus × de lijn van het lidmaatschap (19 dec)
   }, sp.eco ? BRON().klusInvoer(sp, k) : null, extra);
 }
 
@@ -433,6 +434,7 @@ function speelKlus(sp, c) {
   let kansNu = K.kans(o);
   if (sp.vals.lidKans && sp.tier !== 'gratis') kansNu = Math.min(95, kansNu + sp.vals.lidKans);
   const ok = u.een() * 100 < kansNu;
+  let buitLijn = 0;
   let netto = -vooraf;
   let wacht = T.duur('klusWacht', sp.tier, { klus: k });
   if (sp.eco) wacht *= BRON().wachtFactor(sp);
@@ -444,6 +446,7 @@ function speelKlus(sp, c) {
     let b = K.buit(o, u.een());
     if (sp.vals.lidBuit && sp.tier !== 'gratis') b = E.centen(b * sp.vals.lidBuit);
     sp.geld += b; sp.tel.buit += b; netto += b;
+    buitLijn = b - b / LID.lijn[sp.tier];       // het deel van de buit dat de lijn van het lid gaf
     sp.tel.gelukt++;
     if (!overslaan) {
       const voor = sterrenVan(sp, i);
@@ -482,13 +485,14 @@ function speelKlus(sp, c) {
   sp.hitte = Math.min(K.G.HITTE[1], sp.hitte + K.hitte({ klus: k, s, overslaan, gelukt: ok, rang: o.rang, hitte: sp.hitte }));
   sp.klaar[i] = sp.t + wacht;
 
-  // boekhouding: buit per energiepunt gemeten in W van de eigen rang (lid of niet: moet gelijk zijn)
-  sp.tel.buitNorm += netto / W(sp.rang);
+  // boekhouding: buit per energiepunt gemeten in W van de eigen rang, zonder de lijn van het lid (geld per klus × 1,2 / 1,4,
+  // besluit 19 dec): wat overblijft, moet voor lid en gratis gelijk zijn
+  sp.tel.buitNorm += (netto - buitLijn) / W(sp.rang);
   sp.tel.energieNorm += k.en;
   dagRij[0] += netto; dagRij[2] += k.en;
   sp.tel.xpKlus += xp;
   geefXp(sp, xp);
-  if (sp.eco) { BRON().naKlus(sp, k, netto, ok ? Math.max(0, netto + vooraf) : 0); BRON().telBuit(sp, 'klussen', k.en, netto); }
+  if (sp.eco) { BRON().naKlus(sp, k, netto, ok ? Math.max(0, netto + vooraf) : 0); BRON().telBuit(sp, 'klussen', k.en, netto - buitLijn); }
 
   if (sp.e < 0 || !isFinite(sp.e) || !isFinite(sp.geld) || !isFinite(sp.xp)) sp.tel.fouten.push(`ongeldige stand op t=${sp.t}`);
   if (sp.geld < 0) sp.tel.fouten.push(`negatief geld op t=${sp.t}: ${sp.geld}`);

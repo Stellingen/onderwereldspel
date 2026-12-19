@@ -45,7 +45,7 @@ test('training: duur 10 × (1 + L/4) min ×L, prijs 100 × 1,35^L euro, XP 10 ×
   dicht(V.xp(5), 10 * E.X(5));
   assert.equal(V.TRAINING.VANAF_RANG, 1);
   // plekken en wachtrij per plek uit LID
-  assert.deepEqual([LID.trainingPlekken.gratis, LID.trainingPlekken.vip, LID.trainingPlekken.hr], [1, 1, 1]);
+  assert.deepEqual([LID.trainingPlekken.gratis, LID.trainingPlekken.vip, LID.trainingPlekken.hr], [1, 2, 3]);
   assert.deepEqual([LID.trainingWachtrij.gratis, LID.trainingWachtrij.vip, LID.trainingWachtrij.hr], [0, 1, 2]);
 });
 
