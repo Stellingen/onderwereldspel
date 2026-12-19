@@ -827,3 +827,12 @@ is een overgang voor → zij → achter), lange jassen splitsen niet bij de bene
   Strip `docs/revamp/bouw/beeld/beweging-actie.png`, film `beweging-actie.mp4` (19 s). Niet gedaan: klimmen/hangen/laten vallen
   in ontsnap (het toneel heeft geen muur of hek; dat vraagt een ander decor). PERSOON_IN_SPEL heeft per carjack-aanpak en per
   bajeswerk nu eigen rijen.
+
+**19 dec, B2 eindstand (klusminigames).** Strip `docs/revamp/bouw/beeld/beweging-klus.png` (per spel rust, de handeling beeld voor beeld,
+raak, mis, klaar), film `beweging-klus.mp4` (390 × 720, 30 bps, 20 s, elk spel ±1 s echt gespeeld). Bladen van één speler 2,1 tot
+5,9 MB (talk, heist en wire op H 352, route met 8 beelden per renpas). Rekentijd per beeld bij 4× vertraging (9 s spelen): p95 0,6
+tot 4,9 ms; de uitschieters boven 8 ms (call 21, heist 16, wire 13) zitten bij de rondewissel en waren er al (oude code: 28, 31, 24).
+Tests: klus-invoer 19/19, klus-server 1 tot 6 elk 3/3, per spel alles groen behalve de test "een ander personage heeft pixels in de
+testkleur" (ook met de oude check.js rood: de kast van het testaccount komt van de server en geldt voor elke persoon; niet van mij).
+Anderen die reageren: grab (doelwit draait naar je toe, hand op), deal (koper geeft de hand of draait weg), heist (bewaker handen
+omhoog of portofoon), peek (bewaker drukt de cijfers en kijkt om na je fout), check (douanier kijkt op, bestond al).
