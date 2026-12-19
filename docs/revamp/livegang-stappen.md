@@ -25,6 +25,14 @@ heap na opruimen 25 tot 28 MB, RSS 312 tot 334 MB (met inspector). Bundels (brot
 budgetten. Hersteld: `server/index.js` gaf `env` niet door, waardoor `OW_LID_GEVEN` bij de start faalde ("lid-geven start
 mislukt"); dezelfde fout zit in tak `uitrol` (97f9b4d).
 
+Laatste proef (19 december 23:00, I4): stand na de slotblik (migraties tot en met 065), MySQL 8.0.46, lege database,
+testfase, geen sleutels, TLS-rand. Pre-deploystap 1,9 s, tweede keer "Niets te doen". Registreren, klussen met Speel en Snel,
+casino (bevestigen, Suikerbaron met ante), beheer (inloggen en de app koppelen) en tien minuten klussen: 400 verzoeken, in het
+spel geen fout. `OW_BEHEER` en `OW_LID_GEVEN` werkten na een herstart. Geheugen zonder inspector: RSS 207 MB na de start,
+274 MB na 14,5 minuten.
+
+Let op bij de eerste start na deze stand: migratie 065 (casinokaart) moet draaien; dat doet de pre-deploystap vanzelf.
+
 Eerdere proef (18 december, lege database, `NODE_ENV=production`, testfase, geen sleutels in de omgeving, achter een
 TLS-rand die `x-real-ip` en `x-forwarded-proto` zet zoals Railway): pre-deploystap 0,3 s, gezond na 3,5 s (de healthcheck wacht
 120 s), heap na vijf minuten spelen 23 MB na opruimen (grens 256 MB; het hele proces ongeveer 240 MB RSS), netjes gestopt op

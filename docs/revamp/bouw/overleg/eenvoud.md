@@ -516,3 +516,12 @@ Nu geldt (lid-lijn.md bijgewerkt):
 - Tests bijgewerkt: klus (kleding en achtergrond: alleen het geld × de lijn), bewaker (lijn in het kaartje), sim/economie,
   regels, tijden.json, bron, vaardigheid, training, pagina-lid, pagina-trainen. Groen; pagina-werk alleen rood op de
   hoofdletters (BEGIN MET WERKEN, GELUKT), niet van mij.
+
+## I4 (integrator, livegang), 19 december laat
+- Casino (C1, L1): `casino-data.js` `RANG_DRAAI`, `limieten` (rang of kaart, × lijn), `treden(min, max)` (gebruik dit voor
+  inzetknoppen; de hoogste inzet kan buiten de ladder liggen), `kaartTelt(verwachtBp, tier)`, `kaartGewicht`, `kaartDrempel`,
+  `kaartVan(stand, rang)`, `tabel(versie, spel, inzet)` met `MAX_WINST` € 25 mln. Server `kaartInfo(sp, rang)` geeft
+  `draai` (echte grens), `rangDraai`, `drempels` als objecten. FEITEN §6-regels bijgewerkt.
+- T1: woordmerk en OG-beelden in Big Shoulders Display; `bitter-nl-700.woff2` en OFL-bitter.txt zijn weg.
+- Kluskaart (`straat.css`): naam in Schibsted 600, getallen heel, lidlabel op eigen regel. Minigamebalk (`mg-stijl.js`,
+  `mg-kern.js`): onder 480 px "2/5" en de titel gaat voor. Lidmaatschap: alles behalve de lijn achter Meer.

@@ -194,8 +194,10 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 | Codes | promocode `geld` ≤ € 1.000, `lid` ≤ 7 dagen, `spul`; cadeaucodes `OW-XXXX-XXXX-XXXX` | 02 §6.7, D39 |
 | Klus starten | 1 per 2 s, 1 open ticket; ticket na 15 min dicht met s = 0,2 | 02 §6.2 |
 | Casino tempo | 1,0 s van start tot start per account, Hoogvlieger 4 s, Mijnenveld 2 s; automatisch hooguit 25 rondes | 07 §13 |
-| Casino maxUit | 25 × U(r) × lidK per ronde | 07 §5.3 |
-| Casino maxInzet | `min(g(spel) × U(r) × lidK, maxUit / maxMult)` | 07 §5.3 |
+| Casino maxUit | 25 × U(r) × lidK (alleen nog als getal in de limieten; de inzet volgt de rij hieronder) | 07 §5.3 |
+| Casino maxInzet | sinds 19 december (slotblik S6): `min(€ 50.000, max(RANG_DRAAI[r], kaart.draai) × KAART_FACTOR[spel] × lijn)`; RANG_DRAAI € 50 tot € 5.000, lijn 1 / 1,2 / 1,4; de hoogste inzet is ook buiten de ladder te kiezen | casino-data.js |
+| Casino winst per draai | slots hooguit € 25 mln (`MAX_WINST`, als lagere maxWin in de motor) | casino-data.js |
+| Casinokaart | telt verwacht verlies / 4% (huisvoordeel slots), × lijn; drempels × max(1, 100 × RANG_DRAAI[r] / € 25.000), elk niveau minstens 100 draaien op zijn inzet; nooit omlaag | casino-data.js |
 | Casino minInzet | `max(€ 1, 0,0005 × U(r))` | 07 §5.3 |
 | Casino dagwinst / dagverlies | 1 × I(r) × lidK / 2 × I(r) × lidK; eigen grens standaard 0,5 × I(r) | 07 §5.3 |
 | lidK | 1 / 1,2 / 1,4 (de lijn, 19 dec) | C |

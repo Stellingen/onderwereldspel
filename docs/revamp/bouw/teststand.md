@@ -1,3 +1,44 @@
+# Teststand 19 december laat (integrator I4, na F1, T1, C1, M1, L1, de slotblik en de hertest van P1)
+
+Laatste volledige `npm test` 21:50 tot 22:53, MariaDB de hele tijd in de lucht (om 21:48 zelf herstart, twee uur). Grenzen in
+`scripts/test.js` nergens ruimer. Logboek: `/home/claude/klad/i4/npmtest1.log`.
+
+| Laag | Volledige run | Na herstel los herhaald | Rood in de run |
+|---|---|---|---|
+| eenheid | 290/290 | | |
+| server | 452/453 | casino-geheim + casino-kaart 9/9 | casino-geheim: `kaartstand.drempels` was een lijst getallen met 0 (Basis) en las als kaart 0 van een open hand; nu objecten `{id, vanaf}` |
+| verhaal | 2/2 | | |
+| speel | 300/304 (1 skip, 1 todo) | roulette, geld-afwerk, casino/kaart, casino/lobby 27/27 | roulette: grens per draai stond op € 25 (oude rij, test aangepast op de rij van S6); geld-afwerk "De koers is veranderd" (markttik tijdens de test, los groen) |
+| speel-mg | 355/355 | | |
+| visueel | 23/23 | | geen beeld opnieuw vastgelegd: niets week af |
+
+`npm run sim -- --streng` groen (37 s), `npm run casino:sim` "Alle regels kloppen" (53 s). Niet in `npm test`: stromen
+(eerste-uur, vlucht "zachte rand 15%" op de sprites van het bevroren personage) niet gedraaid.
+
+Wat in het spel veranderde (I4): woordmerk in Big Shoulders Display 900 kapitalen (iconen.svg, game.html, viewBox 577), OG-beelden
+met het echte woordmerk, Bitter en OFL-bitter weg; casinokaart telt verwacht verlies / 4% (blackjack ±0,1 ×), stijgt per rang
+mee (elk niveau minstens 100 draaien op wat het jou geeft) en gaat nooit omlaag; winst per draai bij de slots hooguit € 25 mln
+(`D.tabel`, ook bij narekenen); hoogste inzet per rang € 50 tot € 5.000 (`RANG_DRAAI`) × 1 / 1,2 / 1,4, kaart tot € 50.000,
+de hoogste inzet ook buiten de ladder te kiezen (`D.treden`, server); lobby "Jouw max"; kluskaart getallen heel, naam in
+Schibsted zonder breken in een woord, lidlabel op een eigen regel; minigametitels heel op 390 en 320 ("2/5"); Lidmaatschap
+1.553 px dicht met alles achter Meer; `/game/jij/lidmaatschap` stuurt door; `.deal-deel__kop` zonder kapitalen; 18-nieuws.
+De regel van casino:sim "verlies per uur op de hoogste inzet ≤ 0,75 U" is vervangen (S6 geeft tot ±12 U per uur op vol
+tempo): de huisgrens per dag mag op vol tempo niet binnen twee uur vol zijn.
+
+Wat in de tests veranderde (oud ontwerp, wat ze bewaken blijft): hoofdletters (T1) via textContent of /i in pagina-werk,
+pagina-huurmoord, pagina-straat-afwerk; wachttijden ÷ de lijn (L1: autos, dealen, justitie, justitie-keuzes, huurmoord,
+straat-afwerk), lidboost gelijk voor iedereen (doelen); casino-bron (limieten FEITEN §6 en S6), casino-kaart (weging, plafond,
+rangrij, drempels), casino-grootboek (inzetten op een tiende onder de eigen verliesgrens), lobby, kaart, roulette, pagina-lid,
+iconen (viewBox).
+
+Productieproef 23:00 (MySQL 8.0.46, lege database `ow_i4_proef`, kopie zonder de mappen uit `.dockerignore` plus
+`npm ci --omit=dev`, `NODE_ENV=production`, `OW_TESTFASE=aan`, geen sleutels, TLS-rand): `voor-uitrol.js` 1,9 s tot en met
+065, tweede keer "Niets te doen". Registreren, klus met Speel en drie met Snel (74 verzoeken, 0 fout). Herstart: `OW_BEHEER`
+en `OW_LID_GEVEN` allebei "gegeven". Inloggen als High roller, casino bevestigd, Suikerbaron met ante (ronde € 1,25, klaar),
+beheer: inloggen, app koppelen met een code, paneel open. Tien minuten klussen: 326 verzoeken, in het spel geen fout en geen
+mislukt verzoek (in het beheer alleen de bedoelde 401 vóór het inloggen en 409 bij het koppelen). Geheugen zonder inspector
+(`--max-old-space-size=256`): RSS 207 MB na de start, 274 MB na 14,5 minuten. Stoppen op SIGTERM: code 0.
+
 # Teststand 19 december avond (integrator I3, na de eenvoudronde, F1 en D1)
 
 Stand: werkmap `werk/revamp` met de eenvoudronde (E1 tot E9), de herstellingen na speeltest P1 (I3 en F1) en het
