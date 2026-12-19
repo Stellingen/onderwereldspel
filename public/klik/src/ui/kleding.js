@@ -44,8 +44,10 @@
       if (pas && pas.plek === p) { if (pas.w) z[p] = pas.w; continue; }
       const t = toon && toon[p];
       if (t === false) continue;
-      if (isObj(t)) z[p] = t;
-      else if (aan[p]) z[p] = aan[p];
+      // alleen wat de catalogus nog kent, op zijn eigen plek (een oude kast van dit apparaat kan vervallen stukken hebben)
+      const kent = x => isObj(x) && stuk(x.id) && stuk(x.id).plek === p;
+      if (kent(t)) z[p] = t;
+      else if (kent(aan[p])) z[p] = aan[p];
     }
     return z;
   }

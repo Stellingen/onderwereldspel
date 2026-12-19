@@ -241,6 +241,7 @@
     heel: [-175, -32, 350, 812],
     buste: [-118, -18, 236, 236],
     hoofd: [-66, -10, 132, 132],
+    portret: [-74, -6, 148, 148],          // hoofd en schouders: het portret in de bovenbalk (B4, ui/man-kiezer.js OW.manPortret)
   };
 
   /* ================================================================ ingang ==== */

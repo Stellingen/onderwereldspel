@@ -144,7 +144,6 @@ async function bewaar(db, account, lijf, nu) {
   });
 }
 
-function leesJson(x) { if (x == null) return null; if (typeof x === 'object') return x; try { return JSON.parse(x); } catch (e) { return null; } }
 
 module.exports = function profiel(app, ctx) {
   const klok = () => (typeof ctx.klok === 'function' ? ctx.klok() : Date.now());
@@ -192,8 +191,9 @@ module.exports = function profiel(app, ctx) {
     const persoon = Persoon.metLeeftijd(Persoon.man(stand.profiel.char), rang);
     let aan = {}, toon = {};
     try {
-      const [k] = await rijen(ctx.db, 'SELECT aan, toon FROM kast WHERE account_id = ?', [a.id]);
-      if (k) { aan = leesJson(k.aan) || {}; toon = leesJson(k.toon) || {}; }
+      // via kastVan: kleding uit een oudere catalogus valt stil weg (routes/winkel.js schoonAan)
+      const k = await require('./winkel').kastVan(ctx.db, a.id);
+      aan = k.aan; toon = k.toon;
     } catch (e) { /* geen kast-tabel (M3-07 nog niet gemigreerd): zonder kleding */ }
     // statusbezit: titel en rand van het duurste ding (gedeeld/data/status.js)
     const st = await rijen(ctx.db, "SELECT ref FROM bezit WHERE account_id = ? AND soort = 'status'", [a.id]);

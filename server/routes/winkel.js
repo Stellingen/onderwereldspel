@@ -64,18 +64,39 @@ async function kledingVan(c, id, slot = false) {
     const d = leesJson(x.data) || {};
     return { rij: Number(x.id), stuk: x.ref, variant: d.variant, betaald: getal(x.inleg), munt: d.munt || 'bank', t: ms(x.sinds),
       gedragen: d.gedragen || null };
-  }).filter(x => C.PER_ID[x.stuk]);
+  }).filter(x => bestaat({ id: x.stuk, variant: x.variant }));
 }
 const heeft = (bezit, stuk, variant) => bezit.some(b => b.stuk === stuk && b.variant === variant);
+
+// Een stuk (en kleur) dat de catalogus nog kent, op zijn eigen plek. Kleding uit een oudere catalogus (de live versie had
+// 183 stukken, deels vervallen of op een andere plek) valt zo stil weg uit bezit, kast en outfits: je draagt dan de
+// startkleren en houdt wat nog bestaat. In de database blijft het staan; niets gaat verloren als het ooit terugkomt.
+function bestaat(w, plek) {
+  if (!isObj(w) || typeof w.id !== 'string' || typeof w.variant !== 'string' || !Object.prototype.hasOwnProperty.call(C.PER_ID, w.id)) return false;
+  const s = C.PER_ID[w.id];
+  return (!plek || s.plek === plek) && Array.isArray(s.varianten) && s.varianten.some(v => v.id === w.variant);
+}
+function schoonAan(aan, verbergen = false) {
+  const uit = {};
+  if (!isObj(aan)) return uit;
+  for (const p of C.PLEKKEN) {
+    const w = aan[p];
+    if (w === false && verbergen && C.VERBERGBAAR.includes(p)) uit[p] = false;
+    else if (bestaat(w, p)) uit[p] = { id: w.id, variant: w.variant };
+  }
+  return uit;
+}
+const schoonOutfit = o => (isObj(o) ? { naam: typeof o.naam === 'string' ? o.naam : '', aan: schoonAan(o.aan), toon: schoonAan(o.toon, true) } : null);
 
 const LEEG = () => ({ aan: {}, toon: {}, sinds: 0, telt: {}, teltSinds: 0, outfits: [] });
 async function kastVan(c, id, slot = false) {
   const r = await rijen(c, `SELECT * FROM kast WHERE account_id = ?${slot ? ' FOR UPDATE' : ''}`, [id]);
   if (!r.length) return Object.assign(LEEG(), { nieuw: true });
   const x = r[0];
+  const outfits = leesJson(x.outfits);
   return {
-    aan: leesJson(x.aan) || {}, toon: leesJson(x.toon) || {}, sinds: ms(x.sinds), telt: leesJson(x.telt) || {},
-    teltSinds: ms(x.telt_sinds), outfits: Array.isArray(leesJson(x.outfits)) ? leesJson(x.outfits) : []
+    aan: schoonAan(leesJson(x.aan)), toon: schoonAan(leesJson(x.toon), true), sinds: ms(x.sinds), telt: schoonAan(leesJson(x.telt)),
+    teltSinds: ms(x.telt_sinds), outfits: Array.isArray(outfits) ? outfits.map(schoonOutfit) : []
   };
 }
 async function bewaarKast(c, id, k, nu) {
@@ -227,7 +248,7 @@ async function overzicht(c, id, nu, t, tier) {
     kast: { aan: k.aan, toon: k.toon, sinds: k.sinds, teltVanaf: (k.sinds || 0) + TELT_MS, telt: tellend },
     fx: { eff: f.eff, plus: f.plus, min: f.min, zone: f.zone, uit: f.uit, sets: f.sets, telt: f.telt, bedekt: f.bedekt },
     past: PAST(k.aan),
-    outfits: k.outfits.map((o, i) => ({ plaats: i, naam: o.naam, aan: o.aan, toon: o.toon || {}, opSlot: i >= plaatsen })),
+    outfits: k.outfits.map((o, i) => (o ? { plaats: i, naam: o.naam, aan: o.aan, toon: o.toon || {}, opSlot: i >= plaatsen } : null)),
     winkels,
     verborgen: [...rooster.NIET_TONEN],
     tegoed: tegoed.voorBrowser(t),
@@ -441,5 +462,6 @@ module.exports.kastVoorKlus = kastVoorKlus;
 module.exports.geefStartkleren = geefStartkleren;
 module.exports.startVariant = startVariant;
 module.exports.kastVan = kastVan;
+module.exports.schoonAan = schoonAan;
 module.exports.TELT_MS = TELT_MS;
 module.exports.TERUG = Object.freeze({ deel: TERUG_DEEL, volMs: VOL_TERUG_MS, volMunt: 'betaald', laatMunt: 'bank' });
