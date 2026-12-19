@@ -526,7 +526,8 @@ module.exports = function beheer(app, ctx) {
         loopt: !x.ingetrokken_op && ms(x.van) <= nu.getTime() && ms(x.tot) > nu.getTime() })),
       maxDagen: lid.MAX_DAGEN, nu: nu.getTime(),
       // de lijn van het lidmaatschap (gedeeld/regels/lid.js): 1 / 1,2 / 1,4
-      lijn: Object.assign({}, require('../../gedeeld/regels/lid').lijn)
+      lijn: Object.assign({}, require('../../gedeeld/regels/lid').lijn),
+      energie: Object.assign({}, require('../../gedeeld/regels/lid').energie)
     });
   }));
 

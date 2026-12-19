@@ -495,3 +495,24 @@ Besluit eigenaar: Gratis 100%, VIP 120%, High roller 140%. Volledig: `docs/revam
 - T1: dank, css.test.js is weer groen (regels in @layer, kleuren onder /* beeld */).
 - tests/speel/casino/lobby.test.js: hooguit 14 getallen in beeld in plaats van 12 (kaart en labels); kaart.test.js op
   inzet in plaats van punten. Nieuw: tests/server/casino-kaart.test.js.
+
+### L1, omkeer na de groepsleiding, 19 december laat
+Nu geldt (lid-lijn.md bijgewerkt):
+- **Geld per gelukte klus × de lijn** (1 / 1,2 / 1,4): `K.buit(o)`, `K.buitMax(o)` en `K.verwachteBuit(o)` nemen `o.lijn`
+  (nieuw `K.lijnVan`). Server: `routes/klus.js` zet `lijn` uit de lidsoort, de uitslag krijgt `lijn` en `lid`, `buitMax`
+  rekent mee; bewaker rekent `uitslag.lijn` mee. Browser: banner "Gelukt, € 34 erbij (VIP +20%), 6 XP"
+  (`teksten/klussen.js kaart.geluktLid`), "hoogste buit" met de lijn (straat-klussen.js, start.js, ui/rang-op.js).
+- XP en kans per klus gelijk. Energie × `LID.energie` 1 / 1,1 / 1,2: 60 / 66 / 72 per uur, tank 180 / 198 / 216.
+  Trainingsplekken weer 1 / 2 / 3. XP-boost gelijk. Loon per uur × lijn, wachttijden ÷ lijn (ongewijzigd).
+- Simulatie groen. Peetvader gewone speler 83,5 / 77,3 / 72,5 (1,08 × en 1,15 ×), kern 92,2 / 86,0 / 81,7. Geld per uur bij
+  doorspelen 1,32 × en 1,68 ×; vermogen dag 84 € 57 / 83 / 114 mln. Grenzen: tempo VIP 1,05 tot 1,25 en High roller 1,10 tot
+  1,35 (met gelijke XP per klus haalt energie × 1,1 / 1,2 de 1,10 en 1,20 niet); buit per energiepunt gemeten zonder het
+  deel van de lijn; geldband van een lid = de hoogste van 01 en gratis × 1,32 / 1,68.
+- Teksten die "je buit is gelijk" zeiden, zeggen nu "je kans en je XP per klus zijn gelijk": game (teksten/lid.js), site
+  (00-kop-en-voet, 01-start, 08-lidmaatschap) en **voorwaarden 6.3** (nu: lidmaatschap geeft "een hoger bedrag per gelukte
+  klus en per uur werk", nooit meer kans, meer ervaring per klus of meer terug in het casino). Voorwaarden graag laten nalezen.
+  Niet aangeraakt: 18-nieuws.js (een oud nieuwsbericht zegt nog "je buit is gelijk").
+- Regel in `gedeeld/teksten/regels.js` ("meer buit" verboden, besluit 2) laat ik staan; mijn teksten zeggen "meer geld per klus".
+- Tests bijgewerkt: klus (kleding en achtergrond: alleen het geld × de lijn), bewaker (lijn in het kaartje), sim/economie,
+  regels, tijden.json, bron, vaardigheid, training, pagina-lid, pagina-trainen. Groen; pagina-werk alleen rood op de
+  hoofdletters (BEGIN MET WERKEN, GELUKT), niet van mij.

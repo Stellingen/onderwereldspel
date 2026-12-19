@@ -60,7 +60,8 @@
       if (lijnRegel && j.lijn) {
         var p = function (x) { return Math.round(x * 100) + '%'; };
         lijnRegel.textContent = 'Voordeel: Gratis ' + p(j.lijn.gratis) + ', VIP ' + p(j.lijn.vip) + ', High roller ' + p(j.lijn.hr) +
-          '. Energie, loon per uur en casinogrenzen maal dat getal, wachttijden gedeeld erdoor. Kans en buit per klus zijn gelijk.';
+          '. Geld per klus, loon per uur en casinogrenzen maal dat getal, wachttijden gedeeld erdoor, energie maal de helft' +
+          (j.energie ? ' (' + p(j.energie.vip) + ' en ' + p(j.energie.hr) + ')' : '') + '. Kans en XP per klus zijn gelijk.';
       }
       t.zet(j.periodes);
     }, function (e) { B.melding(e.fout, 'fout'); });

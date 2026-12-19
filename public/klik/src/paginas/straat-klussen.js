@@ -533,7 +533,7 @@
     } else if (u.gelukt) {
       soort = 'goed';
       const kop = u.klusNr === 1 ? kk.eerste.replace(/!$/, '') : !u.overslaan && u.s >= 0.9 ? kk.schoon.replace(/!$/, '') : kk.gelukt;
-      const LD = R().lid, lid = LD && u.lid && u.lid !== 'gratis' && tk.geluktLid ? `${LD.naam[u.lid]} +${LD.plus(u.lid)}%` : '';
+      const LD = R().lid, lid = LD && u.lid && u.lid !== 'gratis' && tk.geluktLid ? `${LD.naam[u.lid]}\u00a0+${LD.plus(u.lid)}%` : '';   // vaste spatie: VIP en +20% op één regel
       tekst = lid ? tk.geluktLid(kop, geld(u.buit), lid, u.xp) : tk.gelukt(kop, geld(u.buit), u.xp);
     } else {
       soort = 'mis';
