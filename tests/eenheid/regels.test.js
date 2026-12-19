@@ -434,12 +434,19 @@ test('spelen loont (01 test 3): overslaan 30 tot 45% minder, perfect 20 tot 40% 
 
 test('LID: lidfactoren, menukaart en prijzen volgen FEITEN §3', () => {
   assert.deepEqual(LID.tiers, TIERS);
-  assert.deepEqual({ ...LID.L }, { gratis: 1, vip: 0.8, hr: 0.65 });
-  assert.deepEqual({ ...LID.lidK }, { gratis: 1, vip: 1.25, hr: 1.5 });
-  assert.deepEqual({ ...LID.energiePerUur }, { gratis: 60, vip: 75, hr: 90 });
+  // de lijn (besluit eigenaar 19 dec): 100 / 120 / 140%; per uur maal, duur gedeeld door
+  assert.deepEqual({ ...LID.lijn }, { gratis: 1, vip: 1.2, hr: 1.4 });
+  for (const t of TIERS) assert.ok(Math.abs(LID.L[t] * LID.lijn[t] - 1) < 1e-12, t);
+  assert.deepEqual({ ...LID.lidK }, { ...LID.lijn });
+  assert.deepEqual({ ...LID.loon }, { ...LID.lijn });
+  assert.deepEqual({ ...LID.energiePerUur }, { gratis: 60, vip: 72, hr: 84 });
+  assert.deepEqual({ ...LID.trainingPlekken }, { gratis: 1, vip: 1, hr: 1 });
+  assert.equal(LID.procent('vip'), 120);
+  assert.equal(LID.plus(2), 40);
+  assert.equal(LID.korter(15, 'vip'), 12.5);
   for (const t of TIERS) assert.equal(LID.basistank[t], 3 * LID.energiePerUur[t]);
   assert.deepEqual({ ...LID.outfits }, { gratis: 2, vip: 4, hr: 6 });
-  assert.deepEqual({ ...LID.casinoLimiet }, { gratis: 1, vip: 1.25, hr: 1.5 });
+  assert.deepEqual({ ...LID.casinoLimiet }, { gratis: 1, vip: 1.2, hr: 1.4 });
   assert.deepEqual({ ...LID.stadPlekken }, { gratis: 0, vip: 58, hr: 68 });
   assert.equal(LID.prijs.vip.maand, 599);
   assert.equal(LID.prijs.hr.maand, 799);
@@ -468,8 +475,9 @@ test('LID: lidfactoren, menukaart en prijzen volgen FEITEN §3', () => {
       assert.ok(!/[–—]/.test(String(r[t])) && !/[–—]/.test(r.label), r.id);
     }
   }
-  assert.equal(LID.rijen.find((r) => r.id === 'energie').vip, '75 (225)');
-  assert.equal(LID.rijen.find((r) => r.id === 'wacht').hr, '65%');
+  assert.equal(LID.rijen.find((r) => r.id === 'energie').vip, '72 (216)');
+  assert.equal(LID.rijen.find((r) => r.id === 'wacht').hr, '71%');
+  assert.equal(LID.rijen.find((r) => r.id === 'lijn').hr, '140%');
   // LID kent geen kans, buit of pakkans
   for (const s of Object.keys(LID)) assert.ok(!/kans|buit|pak/i.test(s), s);
 });
@@ -493,18 +501,18 @@ test('TIMERS: elke timer één keer, waarden volgen FEITEN §3.1 en 01 §5', () 
   assert.throws(() => T.duur('weggestuurd', 'gratis', { klus: M.klus('bedelen') }));
   assert.equal(T.duur('energie', 'gratis', { inCel: true }), 120);
   assert.equal(T.duur('onderduiken', 'hr', { basis: 30 * 60 }), 30 * 60);
-  assert.equal(T.duur('energie', 2), 40);
+  assert.equal(T.duur('energie', 2), 3600 / 84);
   assert.equal(T.duur('energie', 'onzin'), 60);
   assert.throws(() => T.duur('onderduiken', 'gratis', { basis: 17 * 60 }));
   assert.throws(() => T.duur('bestaat-niet', 'gratis'));
-  // de lidfactor komt alleen uit LID: geen 0,8 of 0,65 in tijden.js
+  // de lidfactor komt alleen uit LID: geen 0,8, 0,65 of 1,2 / 1,4 in tijden.js
   const bron = fs.readFileSync(path.join(MAP, 'tijden.js'), 'utf8');
-  assert.ok(!/0\.8\b|0\.65\b/.test(bron));
-  // elke ×L-timer is voor VIP 80% en voor High roller 65% van Gratis
+  assert.ok(!/0\.8\b|0\.65\b|1\.2\b|1\.4\b/.test(bron));
+  // elke ×L-timer duurt voor VIP en High roller de duur van Gratis gedeeld door de lijn (1,2 en 1,4)
   for (const [naam, def] of Object.entries(T.TIMERS)) {
     if (def.schaal !== 'L' || def.s === null) continue;
-    assert.ok(dicht(T.duur(naam, 'vip') / T.duur(naam, 'gratis'), 0.8), naam);
-    assert.ok(dicht(T.duur(naam, 'hr') / T.duur(naam, 'gratis'), 0.65), naam);
+    assert.ok(dicht(T.duur(naam, 'vip') * 1.2, T.duur(naam, 'gratis')), naam);
+    assert.ok(dicht(T.duur(naam, 'hr') * 1.4, T.duur(naam, 'gratis')), naam);
   }
 });
 

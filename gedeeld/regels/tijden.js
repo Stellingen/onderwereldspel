@@ -3,7 +3,7 @@
  * `TIMERS`: elke timer van het klikspel één keer (FEITEN §3.1, ontwerp 01 §5).
  *
  * Elke timer heeft een basisduur in seconden (Gratis) en een schaal:
- *   'L'       × de lidfactor uit LID.L (1 / 0,8 / 0,65)
+ *   'L'       ÷ de lijn van het lidmaatschap: × LID.L (1 / 0,83 / 0,71 bij 100%, 120% en 140%)
  *   'vast'    voor iedereen gelijk
  *   'energie' 3600 / LID.energiePerUur (beginnersdag 3 × zo snel, in de cel half zo snel)
  *   'lid'     de waarde staat per lidmaatschap in LID (sleutel `lid`, eenheid `eenheid` seconden)
@@ -53,7 +53,7 @@
     // Reizen
     reisOV: t(5 * MIN, 'L'),
     reisAuto: t(3 * MIN, 'L'),
-    reisVer: t(null, 'eigen', { gratis: 45 * MIN, vip: 36 * MIN, hr: 15 * MIN }),
+    reisVer: t(45 * MIN, 'L'),
     // Witwassen
     witwasZaak: t(60 * MIN, 'L'),
     witwasKees: t(30 * MIN, 'L'),

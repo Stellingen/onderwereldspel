@@ -54,7 +54,7 @@
 .zaak.is-vol{border-color:var(--messing-lijn);box-shadow:0 0 0 1px var(--messing-lijn),var(--schaduw-1)}
 .zaak__kop{display:flex;align-items:flex-start;gap:var(--s-3);margin-block-end:var(--s-1)}
 .zaak__kop .rij__icoon{inline-size:44px;block-size:44px;border-radius:12px}
-.zaak__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin-block-end:4px}
+.zaak__naam{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin-block-end:4px;text-transform:uppercase;letter-spacing:.03em}
 .zaak__kop .chips .chip{block-size:24px;padding:0 8px;font-size:var(--t-xs)}
 .zaak__netto{margin-inline-start:auto;text-align:end;display:flex;flex-direction:column;font-size:var(--t-xs);color:var(--tekst-2);line-height:var(--l-xs);flex:none}
 .zaak__netto b{font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half)}
@@ -82,7 +82,7 @@
 .bz-woning .kaart__kop,.bz-bel .kaart__kop{margin:0}
 .woning-nu{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--s-3) var(--s-4);border-radius:var(--r-m);
   background:var(--tint-messing);border:1px solid color-mix(in oklab,var(--messing-lijn) 45%,transparent)}
-.woning-nu__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin-block-start:4px}
+.woning-nu__naam{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin-block-start:4px;text-transform:uppercase;letter-spacing:.03em}
 .woning-nu__wijze{font-size:var(--t-s)}
 .woning-nu .foutvak{margin-block-start:var(--s-2);font-size:var(--t-s)}
 .lijst--plat{border-radius:var(--r-m);box-shadow:none;background:transparent}
@@ -122,7 +122,7 @@ dialog.blad--geld .snelbedrag button[aria-pressed="true"]{background:var(--tint-
 .vitrine__beeld.is-dicht{opacity:.38;filter:grayscale(1)}
 .vitrine__tekst{grid-area:tekst;min-inline-size:0;display:flex;flex-direction:column;gap:2px}
 .vitrine__naam{margin:0;font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half)}
-.vitrine__prijs{/* beeld */margin:0;font-family:var(--f-kop);font-size:var(--t-l);line-height:var(--l-l);color:#F6D27A}
+.vitrine__prijs{/* beeld */margin:0;font-family:var(--f-tekst);font-size:var(--t-l);line-height:var(--l-l);color:#F6D27A}
 .vitrine__geeft{/* beeld */margin:0;display:flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);color:#C9C4B6}
 .vitrine__rand{flex:none;inline-size:12px;block-size:12px;border-radius:3px;background:var(--metaal)}
 .vitrine__voet{grid-area:voet;display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);flex-wrap:wrap}

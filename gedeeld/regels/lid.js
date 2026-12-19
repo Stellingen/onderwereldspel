@@ -2,8 +2,13 @@
  * gedeeld/regels/lid.js
  * `LID`: de ene tabel van het lidmaatschap voor spel, site, mails en voorwaarden (FEITEN §3, D09, D41 tot D56).
  *
- * Lidmaatschap geeft tempo, gemak en de stad; nooit kans, buit, XP per klus, pakkans, casinokansen, rente of plafonds.
- * De lidfactor op wachttijden (`L`) en de factor op limieten (`lidK`) staan alleen hier.
+ * Eén lijn (besluit eigenaar 19 dec): Gratis 100%, VIP 120%, High roller 140% (`LIJN`). Alles wat per uur gaat, gaat
+ * maal die factor: energie-aanvulling en tank (dus klussen, buit en XP per dag), loon per uur, casinolimieten en het
+ * witwasplafond. Alles wat duurt, duurt gedeeld door die factor (`L` = 1 / LIJN): klus, training, cel, reizen, witwassen.
+ * Per klus is alles gelijk: kans, buit en XP per klus, pakkans, de kans in minigames en in het casino, de uitbetaling in
+ * het casino, rente en winkelprijzen. Buit per klus × de factor komt er bewust niet bij: dat telt dubbel met de energie
+ * (1,4 × 1,4 = 1,96 × zo snel naar de top; de grens is ongeveer een derde, docs/revamp/bouw/lid-lijn.md).
+ * Wat geen percentage is (garage, outfits, uiterlijk, label, wachtrij, meldingen) is een vast voordeel.
  * Echte prijzen in cent, inclusief btw (voorstel aan de opdrachtgever, FEITEN §3.3).
  *
  * Draait in Node (CommonJS) en in de browser (OW.regels.lid). Geen DOM.
@@ -23,15 +28,21 @@
   var TIERS = ['gratis', 'vip', 'hr'];
   function per(g, v, h) { return Object.freeze({ gratis: g, vip: v, hr: h }); }
 
+  // De lijn: de twee getallen van het lidmaatschap. Alles hieronder dat een percentage is, leidt hiervan af.
+  var LIJN = per(1, 1.2, 1.4);
+  function maalLijn(x) { return per(x, Math.round(x * LIJN.vip), Math.round(x * LIJN.hr)); }
+
   // Getallen per lidmaatschap. Eén plek; de rijen hieronder en tijden.js lezen ze.
   var W = {
-    L: per(1, 0.8, 0.65),                         // wachttijden ×L
-    lidK: per(1, 1.25, 1.5),                      // casinolimieten en witwasplafond
-    energiePerUur: per(60, 75, 90),
-    basistank: per(180, 225, 270),                // 3 uur aanvulling
-    xpBoost: per({ aantal: 1, per: 'week', bron: 'reeks' }, { aantal: 1, per: 'dag' }, { aantal: 2, per: 'dag' }),
-    trainingPlekken: per(1, 2, 3),
-    trainingWachtrij: per(0, 1, 2),
+    lijn: LIJN,
+    L: per(1, 1 / LIJN.vip, 1 / LIJN.hr),   // wachttijden en duur ÷ de lijn
+    lidK: LIJN,                                   // casinolimieten en witwasplafond × de lijn
+    loon: LIJN,                                   // loon per uur (baantje) × de lijn
+    energiePerUur: maalLijn(60),                  // 60 / 72 / 84
+    basistank: maalLijn(180),                     // 180 / 216 / 252: 3 uur aanvulling
+    xpBoost: per({ aantal: 1, per: 'week', bron: 'reeks' }, { aantal: 1, per: 'week', bron: 'reeks' }, { aantal: 1, per: 'week', bron: 'reeks' }),
+    trainingPlekken: per(1, 1, 1),                // training duurt ÷ de lijn; meer plekken tegelijk zou dubbel tellen
+    trainingWachtrij: per(0, 1, 2),               // gemak: de volgende training staat klaar
     baantjes: per(1, 1, 2),
     kasVolUur: per(12, 18, 24),
     zwartNaarKluis: per(false, true, true),       // en deposito vanzelf verlengen
@@ -45,8 +56,8 @@
     dagdoelenRuilen: per(1, 2, 3),
     depositoPlekken: per(2, 4, 6),
     garage: per(4, 8, 12),
-    witwasPlafond: per(1, 1.25, 1.5),
-    casinoLimiet: per(1, 1.25, 1.5),
+    witwasPlafond: LIJN,
+    casinoLimiet: LIJN,
     stadPlekken: per(0, 58, 68),
     stadAchterkamers: per(0, 0, 6),
     stadKlussen: per(0, 60, 72),
@@ -75,9 +86,14 @@
 
   // Wat voor iedereen gelijk is (de laatste rij van de menukaart).
   var GELIJK = Object.freeze([
-    'kans, buit en XP per klus', 'pakkans', 'casinokansen', 'rente', 'plafonds van bank en beleggen', '9 zaken',
-    '5 panden', '3 straatdealers', 'kledingplafonds', 'startgeld', 'het verhaal De Bezorger'
+    'kans, buit en XP per klus', 'pakkans', 'de kans in minigames', 'kansen en uitbetaling in het casino',
+    'winkelprijzen', 'rente', 'plafonds van bank en beleggen', '9 zaken', '5 panden', '3 straatdealers',
+    'kledingplafonds', 'startgeld', 'één ranglijst', 'het verhaal De Bezorger'
   ]);
+
+  // In gewone woorden, voor de pagina Lidmaatschap en de regels in het spel (dezelfde getallen als hierboven).
+  function procent(t) { return Math.round(LIJN[t] * 100); }
+  function plus(t) { return Math.round((LIJN[t] - 1) * 100); }
 
   function pct(x) { return Math.round(x * 100) + '%'; }
   function maal(x) { return '×' + String(x).replace('.', ','); }
@@ -89,12 +105,11 @@
 
   // De menukaart in de volgorde van FEITEN §3.2. Cellen zijn getallen of korte tekst; de site maakt er zinnen van.
   var RIJEN = Object.freeze([
+    rij('Tempo', 'lijn', 'Tempo', function (t) { return procent(t) + '%'; }),
     rij('Tempo', 'energie', 'Energie per uur (basistank)', function (t) { return W.energiePerUur[t] + ' (' + W.basistank[t] + ')'; }),
     rij('Tempo', 'wacht', 'Wachttijden', function (t) { return pct(W.L[t]); }),
-    rij('Tempo', 'xpBoost', 'XP-boost +25%, 30 minuten', function (t) {
-      var b = W.xpBoost[t]; return b.aantal + ' per ' + b.per + (b.bron ? ' (' + b.bron + ')' : '');
-    }),
-    rij('Gemak', 'training', 'Trainingsplekken / wachtrij', function (t) { return W.trainingPlekken[t] + ' / ' + W.trainingWachtrij[t]; }),
+    rij('Tempo', 'loon', 'Loon per uur', function (t) { return procent(t) + '%'; }),
+    rij('Gemak', 'training', 'Trainingswachtrij', function (t) { return String(W.trainingWachtrij[t]); }),
     rij('Gemak', 'baantjes', 'Baantjes tegelijk', getal('baantjes')),
     rij('Gemak', 'kasVol', 'Kas van zaken vol na', function (t) { return W.kasVolUur[t] + ' uur'; }),
     rij('Gemak', 'zwartNaarKluis', 'Zwart vanzelf naar de kluis, deposito vanzelf verlengen', function (t) { return W.zwartNaarKluis[t] ? 'ja' : 'nee'; }),
@@ -129,6 +144,10 @@
 
   var LID = {
     tiers: Object.freeze(TIERS.slice()),
+    // procent('vip') = 120, plus('vip') = 20; korter(s, tier) = de duur van iets wat gratis s seconden duurt
+    procent: function (t) { return procent(LID.tier(t)); },
+    plus: function (t) { return plus(LID.tier(t)); },
+    korter: function (s, t) { return s * W.L[LID.tier(t)]; },
     naam: per('Gratis', 'VIP', 'High roller'),
     maat: per('S', 'M', 'L'),
     prijs: PRIJS,

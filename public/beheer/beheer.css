@@ -2,7 +2,7 @@
    van het klikspel (public/klik/src/css/01-fonts.css en 02-tokens.css, door de server samen geleverd als /beheer/thema.css,
    altijd Nacht). Hier staan geen kleurwaarden. Het blijft een werkscherm: dicht, tabelcijfers, kleine knoppen op de
    computer, 44 px raakvlak op een aanraakscherm, en op een telefoon worden tabellen kaartjes (nooit zijwaarts de pagina uit).
-   Koppen in Bitter en kapitalen zoals .plekkop in het spel; elke tab heeft een eigen kleur in --deel (kern.js zet data-tab).
+   Koppen in Big Shoulders en kapitalen zoals .plekkop in het spel; elke tab heeft een eigen kleur in --deel (kern.js zet data-tab).
    Alleen transform en opacity bewegen. Cijfers zonder tabular-nums (zie body). Breekpunten 640, 1024, 1440 (FEITEN §12). */
 
 :root {
@@ -29,7 +29,8 @@ body {
   overflow-x: hidden;
 }
 /* geen tabelcijfers: in Schibsted maken die de punt en de dubbele punt even breed als een cijfer ("16 : 16", "€ 2 . 300") */
-h1, h2, h3 { margin: 0; font-family: var(--f-kop); font-weight: var(--g-kop); text-transform: uppercase; letter-spacing: .03em; }
+h1, h2, h3 { margin: 0; font-family: var(--f-sub); font-weight: var(--g-kop); text-transform: uppercase; letter-spacing: .03em; }
+h1 { font-family: var(--f-kop); letter-spacing: .01em; }
 h1 { font-size: var(--t-2xl); line-height: var(--l-2xl); color: var(--deel); }
 h2 { font-size: var(--t-xl); line-height: var(--l-xl); }
 h3 { font-size: var(--t-s); line-height: var(--l-s); letter-spacing: .06em; color: var(--tekst); }
@@ -114,7 +115,7 @@ input.groot { min-height: 40px; font-size: var(--t-m); }
   position: sticky; top: 0; z-index: var(--stapel-balk); display: flex; align-items: center; gap: var(--s-5); padding: 0 var(--s-5); height: 56px;
   background: var(--bg-diep); border-bottom: 1px solid color-mix(in oklab, var(--deel) 55%, var(--lijn));
 }
-.merk { margin: 0; font: var(--g-kop) var(--t-m)/1 var(--f-kop); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; display: flex; align-items: center; }
+.merk { margin: 0; font: var(--g-kop) var(--t-l)/1 var(--f-kop); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; display: flex; align-items: center; }
 .merk span {
   margin-left: var(--s-2); font: var(--g-half) var(--t-xs)/20px var(--f-tekst); text-transform: uppercase; letter-spacing: .08em;
   color: var(--messing-tekst); background: var(--tint-messing); padding: 0 8px; border-radius: var(--r-rond);
@@ -134,7 +135,7 @@ input.groot { min-height: 40px; font-size: var(--t-m); }
 .stip.goed { color: var(--geld); } .stip.goed::before { background: var(--geld); }
 .paneel { padding: var(--s-5); max-width: 1800px; margin: 0 auto; }
 .paneel:focus { outline: none; box-shadow: none; }
-/* de kop van een tab: zoals .plekkop in het spel (Bitter, kapitalen, kleur en streep van de plek) */
+/* de kop van een tab: zoals .plekkop in het spel (Big Shoulders Display, kapitalen, kleur en streep van de plek) */
 .kop-rij {
   display: flex; align-items: flex-end; gap: var(--s-2) var(--s-4); flex-wrap: wrap; margin: var(--s-1) 0 var(--s-4);
   padding-bottom: var(--s-3); border-bottom: 2px solid var(--deel);

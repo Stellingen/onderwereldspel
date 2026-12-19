@@ -66,9 +66,11 @@ async function main() {
   const zb = sl.suikerbaron, vd = sl.visdief, dr = sl.draak;
   rij('Suikerbaron', zb.rtp, { se: zb.se, ontwerp: 0.96, soort: 'sim' });
   rij('Suikerbaron bonus kopen (' + zb.koopPrijs + '×)', zb.koop, { se: zb.koopSe, ontwerp: 0.95, soort: 'sim' });
+  rij('Suikerbaron ante (' + zb.antePrijs + '% inzet, bonus 1 op ' + Math.round(zb.anteEen_op) + ')', zb.ante, { se: zb.anteSe, ontwerp: 0.9455, soort: 'sim' });
   rij('Visdief', vd.rtp, { se: vd.se, ontwerp: 0.96, decimalen: 1, bron: 'exact − afkap' });
   rij('Visdief zonder de grens van 10.000×', vd.rtpZonderGrens, { ontwerp: 0.9602, info: true });
   rij('Visdief bonus kopen (' + vd.koopPrijs + '×)', vd.koop, { se: vd.se, ontwerp: 0.9575, bron: 'exact − afkap' });
+  rij('Visdief ante (' + vd.antePrijs + '% inzet, bonus 1 op ' + Math.round(vd.anteEen_op) + ')', vd.ante, { se: vd.se, ontwerp: 0.9594, bron: 'exact − afkap' });
   rij('Gouden Draak', dr.rtp, { se: dr.se, ontwerp: 0.96, bron: 'exact − afkap' });
   rij('Gouden Draak gratis spins kopen (' + dr.koopPrijzen.fs + '×)', dr.koopFs, { ontwerp: 0.957 });
   rij('Gouden Draak muntenbonus kopen (' + dr.koopPrijzen.munten + '×)', dr.koopMunten, { ontwerp: 0.9585 });
@@ -77,6 +79,8 @@ async function main() {
   }
   if (zb.koop - 4 * zb.koopSe > zb.rtp) fout.push('Suikerbaron: bonus kopen betaalt beter dan draaien');
   if (vd.koop > vd.rtp) fout.push('Visdief: bonus kopen betaalt beter dan draaien');
+  if (zb.ante - 4 * zb.anteSe > zb.rtp) fout.push('Suikerbaron: ante betaalt beter dan draaien');
+  if (vd.ante > vd.rtp) fout.push('Visdief: ante betaalt beter dan draaien');
   if (dr.koopFs > dr.rtp || dr.koopMunten > dr.rtp) fout.push('Gouden Draak: bonus kopen betaalt beter dan draaien');
   for (const [naam, c] of Object.entries(sl.controle.uit)) motor.push({ naam, sim: c.sim, se: c.se, verwacht: c.exact, z: c.z });
   for (const f of sl.controle.fout) fout.push('motor wijkt af van het rekenmodel: ' + f);

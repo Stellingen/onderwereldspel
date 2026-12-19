@@ -7,7 +7,7 @@
 .kaart--klik:hover{border-color:var(--lijn-sterk)}
 .kaart--klik:active{transform:translateY(1px)}
 .kaart__kop{display:flex;align-items:flex-start;gap:var(--s-3);margin-block-end:var(--s-3)}
-.kaart__titel{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.kaart__titel{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);text-transform:uppercase;letter-spacing:.03em}
 .kaart__sub{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s)}
 .kaart--hr{background:radial-gradient(120% 90% at 0% 0%,var(--hr-vlak-2),var(--hr-vlak) 60%);border-color:color-mix(in oklab,var(--hr) 45%,transparent)}
 .kaart--vip{background:var(--vip-vlak);border-color:color-mix(in oklab,var(--vip) 40%,transparent)}
@@ -20,6 +20,6 @@
 .stat__getal{font-weight:var(--g-half);font-size:var(--t-xl);line-height:var(--l-xl);white-space:nowrap;font-variant-numeric:normal;
   max-inline-size:100%;overflow:hidden;text-overflow:ellipsis}   /* vangnet: een bedrag loopt nooit uit zijn vak; verkort het liever (OW.geld ruimte 'krap') */
 .stat__getal.is-telt,.stat__getal .is-telt{font-variant-numeric:tabular-nums}
-.stat__getal--groot{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
+.stat__getal--groot{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
 .stat__extra{font-size:var(--t-s);color:var(--tekst-2)}
 }

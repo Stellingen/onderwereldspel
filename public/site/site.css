@@ -12,7 +12,7 @@
 .stappen{display:grid;gap:var(--s-4);margin:0 0 var(--s-6);padding:0;list-style:none;counter-reset:stap}
 .stappen li{position:relative;padding-left:calc(var(--s-10) + var(--s-2));counter-increment:stap;max-width:var(--leesbreedte)}
 .stappen li::before{content:counter(stap);position:absolute;left:0;top:0;width:var(--s-10);height:var(--s-10);display:grid;place-items:center;
-  border-radius:var(--r-rond);background:var(--vlak-3);font-family:var(--f-kop);font-weight:var(--g-kop);color:var(--messing-tekst)}
+  border-radius:var(--r-rond);background:var(--vlak-3);font-family:var(--f-sub);font-weight:var(--g-kop);color:var(--messing-tekst)}
 @media (width >= 1024px){.stappen{grid-template-columns:repeat(3,1fr)}}
 
 /* menukaart: S, M, L naast elkaar op de computer; op de telefoon High roller bovenaan */
@@ -129,7 +129,7 @@
 .rail li{display:flex;align-items:center;gap:var(--s-2);min-height:var(--raak);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);
   border-radius:var(--r-rond);background:var(--vlak);font-size:var(--t-s);line-height:var(--l-s);min-width:0}
 .rail__nr{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border-radius:var(--r-rond);background:var(--vlak-3);
-  font-family:var(--f-kop);font-weight:var(--g-kop);color:var(--tekst-2)}
+  font-family:var(--f-sub);font-weight:var(--g-kop);color:var(--tekst-2)}
 .rail .rail__uit{box-shadow:inset 0 0 0 2px var(--tabkleur,var(--messing))}
 .rail .rail__uit .rail__nr{background:var(--tabkleur,var(--messing));color:var(--op-messing)}
 @media (width >= 640px){.rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -153,7 +153,7 @@
 .rang summary::after{content:"+";margin-left:auto;color:var(--tekst-2)}
 .rang[open] summary::after{content:"−"}
 .rang__nr{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--r-rond);background:var(--vlak-3);
-  font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-s);color:var(--tekst-2)}
+  font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-s);color:var(--tekst-2)}
 .rang .tabel-kader{padding:0 var(--s-2) var(--s-3)}
 .tabel--klussen td{white-space:nowrap}
 @media (width < 640px){
@@ -173,7 +173,7 @@
 .strook__vak{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;padding:var(--s-2);
   border-radius:var(--r-m);background:var(--vlak);box-shadow:var(--rand-licht);color:var(--tekst);text-decoration:none;text-align:center;
   font-size:var(--t-s);line-height:var(--l-s)}
-.strook__maat{font-family:var(--f-kop);font-weight:var(--g-kop);color:var(--tekst-2)}
+.strook__maat{font-family:var(--f-tekst);font-weight:var(--g-kop);color:var(--tekst-2)}
 .strook__prijs{font-weight:var(--g-half)}
 .strook__vak--hr{background:var(--hr-vlak);box-shadow:inset 0 0 0 2px var(--hr)}
 .strook__vak--vip{background:var(--vip-vlak)}
@@ -194,7 +194,7 @@
 .beker--vip{color:var(--vip)}
 .beker--hr{color:var(--hr)}
 .kaart--hr .kaart__prijs strong,.kaart--hr .kaart__kop > span:first-child{color:var(--hr)}
-.kaart__prijs strong{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl)}
+.kaart__prijs strong{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl)}
 .kaart__klein{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .kaart__knop{display:grid;margin:var(--s-2) 0}
 .kaart__knop .knop{width:100%}
@@ -240,7 +240,7 @@
 .tabel--lid .c--hr strong{color:var(--hr)}
 .tabel--lid .vink{display:inline-block;width:var(--ico-m);height:var(--ico-m);color:var(--geld);vertical-align:middle}
 .tabel--lid .c--hr .vink{color:var(--hr)}
-.tabel--lid .groep th{padding-top:var(--s-5);font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:var(--tekst);text-align:left}
+.tabel--lid .groep th{padding-top:var(--s-5);font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);color:var(--tekst);text-align:left;text-transform:uppercase;letter-spacing:.03em}
 .tabel-kader--lid{overflow:visible}
 @media (width < 400px){.tabel-kader--lid{overflow-x:auto}}
 @media (width >= 640px){.tabel--lid th,.tabel--lid td{padding:var(--s-3)}.tabel--lid thead .tk--leeg{width:40%}}
@@ -298,7 +298,7 @@
 .artikel ul,.artikel ol{padding-left:1.4em}
 .artikel li + li{margin-top:var(--s-2)}
 .artikel a{color:var(--tekst)}
-.regels li::marker{font-family:var(--f-kop);font-weight:var(--g-kop);color:var(--tabkleur,var(--messing))}
+.regels li::marker{font-family:var(--f-sub);font-weight:var(--g-kop);color:var(--tabkleur,var(--messing))}
 .artikel .tabel-kader{margin-top:var(--s-4)}
 @media (width < 640px){
   /* telefoon: elke rij van een teksttabel een kaartje, de kolomnaam boven de waarde */
@@ -430,7 +430,7 @@ img[data-src]{color:transparent}
 .spel{display:grid;gap:var(--s-1);padding:var(--s-4);border-radius:var(--r-m);background:radial-gradient(100% 80% at 100% 0,color-mix(in oklab,var(--tabkleur) 16%,transparent),transparent 60%),var(--bg-diep);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--tabkleur) 25%,var(--lijn))}
 .spel__icoon{color:var(--tabkleur)}
-.spel__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.spel__naam{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);text-transform:uppercase;letter-spacing:.03em}
 .spel__terug{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .rad{display:flex;gap:var(--s-3);align-items:center;margin-top:var(--s-6);padding:var(--s-4);border-radius:var(--r-m);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--messing) 40%,transparent)}
 .rad__ico{color:var(--messing-licht)}
@@ -453,7 +453,7 @@ img[data-src]{color:transparent}
 .spelkaart__feiten{display:grid;gap:var(--s-3);margin:0}
 .spelkaart__feiten div{display:grid;gap:2px;padding-bottom:var(--s-3);border-bottom:var(--rand) solid var(--lijn)}
 .spelkaart__feiten dt{font-size:var(--t-s);color:var(--tekst-2)}
-.spelkaart__feiten dd{margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.spelkaart__feiten dd{margin:0;font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
 .tabel--spel{max-width:640px;margin-top:var(--s-5)}
 .tabel--spel .r{text-align:right;white-space:nowrap}
 a.spel{text-decoration:none;color:var(--tekst)}

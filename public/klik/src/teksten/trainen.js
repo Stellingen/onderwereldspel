@@ -156,8 +156,8 @@
     ontslagen: 'Ontslagen uit het ziekenhuis',
 
     // ---------------------------------------------------------------- lidmaatschap: één rustige regel (advies 03-ui/09 §3.4)
-    lidGratis: function (vip, hr) { return 'Als VIP heb je 2 plekken en duurt deze training ' + vip + ', als High roller 3 plekken en ' + hr + '.'; },
-    lidVip: function (hr) { return 'Als High roller heb je 3 plekken met een wachtrij van 2, en duurt deze training ' + hr + '.'; },
+    lidGratis: function (vip, hr) { return 'Met VIP duurt deze training ' + vip + ', met High roller ' + hr + '.'; },
+    lidVip: function (hr) { return 'Met High roller duurt deze training ' + hr + '.'; },
     lidKnop: 'Bekijk lidmaatschap',
     lidWeg: 'Niet nu',
 

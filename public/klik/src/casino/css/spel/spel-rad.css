@@ -20,14 +20,14 @@
   animation:rd-op var(--d-nadruk) var(--e-veer)}
 .rd__uit[hidden]{display:none}
 .rd__uit.is-stil{animation:none}
-.rd__uitkop{margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:1.1;color:#F6D27A;text-shadow:2px 2px 0 rgb(0 0 0 / .5)}
+.rd__uitkop{margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:1.1;color:#F6D27A;text-shadow:2px 2px 0 rgb(0 0 0 / .5);text-transform:uppercase;letter-spacing:.03em}
 .rd__uitsub{margin:0;font-size:var(--t-s);color:#E0D2DA}
 .rd__naar{margin-block-start:6px}
 @keyframes rd-op{from{opacity:0;transform:translateY(10px) scale(.88)}}
 .rd__zij{display:grid;gap:var(--s-3);inline-size:100%;max-inline-size:360px}
 .rd__zin{margin:0;text-align:center;font-size:var(--t-s);line-height:var(--l-s);color:#E0D2DA}
 .rd__kaart{padding:10px 12px;border-radius:var(--r-l);background:linear-gradient(160deg,#F1E4C8,#D9C49A);color:#3A2410;box-shadow:0 0 0 1px #8A5F10,5px 6px 0 rgb(0 0 0 / .4)}
-.rd__kop{margin:0 0 6px;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-s);text-transform:uppercase;letter-spacing:.06em}
+.rd__kop{margin:0 0 6px;font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-s);text-transform:uppercase;letter-spacing:.06em}
 .rd__stempels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .rd__stempel{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:2px dashed rgb(90 58 20 / .45);font-weight:var(--g-kop);font-size:var(--t-xs);color:rgb(90 58 20 / .55)}
 .rd__stempel.is-vol{border:2px solid #9A1E28;background:radial-gradient(circle at 40% 35%,#D0404A,#8A1620);color:#FFF0E0;transform:rotate(-8deg)}
@@ -36,7 +36,7 @@
 .rd__klein{margin:6px 0 0;font-size:var(--t-xs);line-height:var(--l-xs);color:#5A3A18}
 .rd-balk{display:flex;inline-size:100%}
 .rd-balk__hoofd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-block-size:56px;line-height:1.15}
-.rd-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
+.rd-balk__woord{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l)}
 .rd-balk__sub{font-size:var(--t-xs);font-weight:var(--g-half);opacity:.85}
 .rd-balk__hoofd.is-druk{transform:translateY(2px)}
 .rd-balk__hoofd:disabled{opacity:.65}

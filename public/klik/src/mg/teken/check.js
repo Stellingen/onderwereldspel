@@ -20,7 +20,9 @@
   const V = C.VELD;
 
   const B = 360, H = 640;
-  const VLOER = 318, JIJ_X = 66, LENGTE = 178;
+  // de maat van alles: de man is 0,93 × LENGTE = 130 (1,80 m, ruim 72 px per meter); het hokje is dan 2,2 m hoog, de slagboom
+  // 0,9 m, de overkapping 2,8 m en de vrachtwagen 2,5 m (M1, 19 december: eerst was jij groter dan het hokje)
+  const VLOER = 318, JIJ_X = 66, LENGTE = 140;
   const PAPIER = { x: 8, y: 330, b: 344, h: 302 };
   const BALK = { x: 24, y: 342, b: 312, h: 8 };
   const HOKJE = { x: 168, y: 150, b: 120, h: 156 };
@@ -49,15 +51,21 @@
     // de weg: nat asfalt
     g.fillStyle = '#0F161A'; g.fillRect(0, 236, B, VLOER - 236 + 20);
     g.fillStyle = 'rgba(235,240,230,0.5)'; for (let x = 0; x < B; x += 40) g.fillRect(x, 276, 22, 2);
-    // vrachtwagen rechts achter de slagboom
+    // vrachtwagen rechts achter de slagboom (1,45 keer de oude tekening, van onder af; de overkapping komt er weer overheen)
+    g.save(); g.translate(296, 284); g.scale(1.45, 1.45); g.translate(-296, -284);
     g.fillStyle = '#20262B'; g.fillRect(296, 160, 80, 124);
     g.fillStyle = '#3A4A55'; g.fillRect(300, 168, 70, 50);
     g.fillStyle = '#9FB7C6'; g.globalAlpha = 0.25; g.fillRect(304, 172, 62, 42); g.globalAlpha = 1;
     g.fillStyle = '#171C20'; g.fillRect(300, 228, 70, 30);
     for (let y = 232; y < 256; y += 5) { g.fillStyle = '#2C353B'; g.fillRect(304, y, 62, 2); }
     g.fillStyle = '#FFF4D6'; g.fillRect(302, 262, 18, 9); g.fillRect(352, 262, 18, 9);
-    D.gloed(g, 311, 266, 40, '#FFF1C8', 0.7); D.gloed(g, 361, 266, 40, '#FFF1C8', 0.7);
-    g.fillStyle = '#0A0D10'; g.fillRect(304, 284, 18, 26);
+    g.restore();
+    D.gloed(g, 318, 258, 46, '#FFF1C8', 0.7);
+    g.fillStyle = '#0A0D10'; g.fillRect(306, 284, 26, 26);
+    g.fillStyle = '#141C21'; g.fillRect(286, 96, B - 286 + 10, 22);
+    g.fillStyle = '#26323A'; g.fillRect(286, 116, B - 286 + 10, 3);
+    g.fillStyle = '#E8F4FF'; g.fillRect(286, 118, 34, 3);
+    g.fillStyle = '#0B1115'; g.fillRect(330, 118, 7, VLOER - 118);
     // het hokje van de douane
     const hk = HOKJE;
     D.schaduw(g, hk.x + hk.b / 2 + 8, VLOER + 2, 76, 8, 0.6);
@@ -83,9 +91,8 @@
     g.fillStyle = '#FF4A4A'; g.fillRect(hk.x - 160, VLOER - 66, 5, 5);
     D.gloed(g, hk.x - 158, VLOER - 64, 14, '#FF4A4A', 0.8);
     // spiegeling van de lampen in het natte asfalt
-    D.weerschijn(g, 311, 290, 40, { b: 12, kleur: '#FFF1C8' });
-    D.weerschijn(g, 361, 290, 40, { b: 12, kleur: '#FFF1C8' });
-    D.schaduw(g, JIJ_X, VLOER + 1, 34, 6, 0.65);
+    D.weerschijn(g, 318, 290, 40, { b: 12, kleur: '#FFF1C8' });
+    D.schaduw(g, JIJ_X, VLOER + 1, 27, 5, 0.65);
     D.regen(g, B, VLOER, { n: 60, zaad: 13 });
 
     // onder: het bureau met het klembord onder een lamp
@@ -192,7 +199,8 @@
   function tekenHij(g, kijkt) {
     if (!hij) return;
     const b = hij.beelden[kijkt ? 'staan:0' : 'zij:0'] || hij.beelden['staan:0'];
-    const L = 170, s = L / hij.H, x = HOKJE.x + HOKJE.b / 2, y = HOKJE.y + 202;
+    // hij staat in het hokje, even groot als jij, met zijn voeten op de vloer van het hokje
+    const L = LENGTE, s = L / hij.H, x = HOKJE.x + HOKJE.b / 2, y = HOKJE.y + HOKJE.h;
     const dx = x - b.ax * s, dy = y - b.ay * s;
     g.save(); g.beginPath(); g.rect(HOKJE.x + 12, HOKJE.y + 18, HOKJE.b - 24, 76); g.clip();
     if (!kijkt) { g.translate(x * 2, 0); g.scale(-1, 1); }
@@ -248,7 +256,7 @@
       let zaad = ZAAD_DOUANIER, spec = P.spec(P.willekeurig(zaad, { rol: 'doelwit' }));
       while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++zaad, { rol: 'doelwit' }));
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
-      hij = P.spritesNu(spec, { H: P.spriteMaat(170 * css, 1, dpr), rijen: ['zij', 'staan'] });
+      hij = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * css, 1, dpr), rijen: ['zij', 'staan'] });
       hij.sleutel = spec.sleutel;
     },
     beeld(g, spel, a, tk) {

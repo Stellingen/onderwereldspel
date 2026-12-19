@@ -167,26 +167,27 @@
           const x = c * 44 + (r % 2 ? 22 : 0), y = 8 + r * 20;
           g.fillRect(x + 2, y + 2, 40, 16);
         }
-        // sfeer (afwerkronde, MG.decor): een muurlamp boven de deur die de stenen warm aanlicht
+        // sfeer (afwerkronde, MG.decor): een muurlamp naast de deur die de stenen warm aanlicht
         if (MG.decor) {
           const D = MG.decor;
-          D.gloed(g, 269, 14, 150, '#FFC870', 0.22);
-          D.gloed(g, 269, 12, 30, '#FFF2C8', 0.5);
+          D.gloed(g, 194, 40, 150, '#FFC870', 0.22);
+          D.gloed(g, 194, 40, 30, '#FFF2C8', 0.5);
         }
         g.fillStyle = K.diep; g.fillRect(0, 186, B, 20);                             // stoep
         g.fillStyle = K.lijn; g.fillRect(0, 186, B, 2);
-        blok(g, 214, 22, 110, 166, 4, [K.gracht, '#235344', '#173a2f', K.grachtLicht]);   // deur
-        g.fillStyle = '#173a2f'; g.fillRect(226, 36, 86, 60); g.fillRect(226, 108, 86, 62);
-        g.fillStyle = '#2a6150'; g.fillRect(228, 38, 82, 3); g.fillRect(228, 110, 82, 3);
+        // deur van 2,1 m (184 hoog; jij bent 156 = 1,80 m). M1, 19 december: eerst 166, nauwelijks hoger dan jij
+        blok(g, 214, 4, 110, 184, 4, [K.gracht, '#235344', '#173a2f', K.grachtLicht]);
+        g.fillStyle = '#173a2f'; g.fillRect(226, 16, 86, 78); g.fillRect(226, 106, 86, 70);
+        g.fillStyle = '#2a6150'; g.fillRect(228, 18, 82, 3); g.fillRect(228, 108, 82, 3);
         blok(g, 226, 112, 18, 34, 3, MESSING, false);                                  // slotplaat
         g.fillStyle = MESSING[2]; g.fillRect(233, 126, 4, 10);
         // ring om het slot op de deur: hier zit je
         g.strokeStyle = K.messing; g.lineWidth = 2; g.beginPath(); g.arc(235, 129, 20, 0, Math.PI * 2); g.stroke();
         if (MG.decor) {                                // lamp, natte stoep en regen; alles vooraf in deze laag
           const D = MG.decor;
-          g.fillStyle = '#1A2420'; g.fillRect(259, 2, 20, 10); g.fillStyle = '#FFD88A'; g.fillRect(262, 10, 14, 4);
+          g.fillStyle = '#1A2420'; g.fillRect(188, 28, 12, 18); g.fillStyle = '#FFD88A'; g.fillRect(190, 32, 8, 10);
           D.spiegel(g, 188, 18, { sterkte: 0.35, golf: 1, b: B, glans: true, zaad: 4 });
-          D.weerschijn(g, 269, 190, 16, { b: 18 });
+          D.weerschijn(g, 194, 190, 16, { b: 18 });
           g.save(); g.beginPath(); g.rect(0, 0, B, SCENE.h); g.clip();
           D.regen(g, B, SCENE.h, { n: 50, zaad: 13 });
           D.vignet(g, B, SCENE.h, 0.45);
@@ -305,11 +306,11 @@
       // open: alle pinnen op de lijn, de kern draait een stukje en de deur gaat open
       if (s.fase === 'klaar' && s.treffers * 2 >= n) {
         g.fillStyle = K.geld; g.fillRect(SLOT.x + 4, LIJN - 2, SLOT.b - 8, 3);
-        g.fillStyle = '#05090b'; g.fillRect(214, 22, 110, 166);
-        g.fillStyle = '#3a2c12'; g.fillRect(222, 30, 70, 158);                       // licht van binnen
+        g.fillStyle = '#05090b'; g.fillRect(214, 4, 110, 184);
+        g.fillStyle = '#3a2c12'; g.fillRect(222, 12, 70, 176);                       // licht van binnen
         g.drawImage(staat.open, 92, 92, 330, 26);
-        g.fillStyle = K.gracht; g.fillRect(296, 22, 28, 166);
-        g.fillStyle = K.grachtLicht; g.fillRect(296, 22, 3, 166);
+        g.fillStyle = K.gracht; g.fillRect(296, 4, 28, 184);
+        g.fillStyle = K.grachtLicht; g.fillRect(296, 4, 3, 184);
       }
 
       // uitslag van de laatste druk: een streep op de plek van de druk naast de lijn

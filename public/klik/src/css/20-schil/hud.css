@@ -21,7 +21,7 @@
 .hud__portret[data-lid="2"] .hud__pop{box-shadow:0 0 0 1.5px var(--hr-rand),0 0 8px color-mix(in srgb,var(--hr-rand) 45%,transparent)}
 
 .hud__rang{flex-direction:column;line-height:1.15;margin-inline-end:var(--s-3);min-inline-size:0}
-.hud__rang b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);white-space:nowrap}
+.hud__rang b{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-m);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
 .hud__rang small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .hud__vak{position:relative;display:flex;align-items:center;gap:6px;min-inline-size:0;min-block-size:var(--raak);padding:0 6px;

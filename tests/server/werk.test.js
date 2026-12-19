@@ -175,11 +175,11 @@ test('plekken: gratis één tegelijk, High roller twee; het plafond in uren per 
   klok = dagBegin + 14 * UUR;                          // 19:00
   const gp = await start(g, 'b01', 1);
   assert.deepEqual([gp.status, gp.json.code, gp.json.urenVandaag], [409, 'plafond', 14]);
-  // samen precies evenveel loon voor beiden
+  // evenveel uren voor beiden; het loon per uur volgt de lijn (gratis × 1, High roller × 1,4; besluit eigenaar 19 dec)
   await ophalen(g);
   await ophalen(h);
   assert.equal(await bank(g), E.centen(8.3 * E.W(0) * 8) + E.centen(8.3 * E.W(0) * 4) + E.centen(8.3 * E.W(0) * 2));
-  assert.equal(await bank(h), await bank(g));
+  assert.equal(await bank(h), E.centen(8.3 * E.W(0) * 8 * 1.4) + E.centen(8.3 * E.W(0) * 4 * 1.4) + E.centen(8.3 * E.W(0) * 2 * 1.4));
   // na de dagwissel van 05:00 mag het weer
   klok = dagBegin + 24 * UUR - 1;
   assert.equal((await start(g, 'b01', 1)).json.code, 'plafond');

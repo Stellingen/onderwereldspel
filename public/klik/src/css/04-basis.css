@@ -10,8 +10,10 @@ body{
   overflow-wrap:break-word;
 }
 
-/* koppen: Bitter 700, hiërarchie uit de maat; niet afbreken maar uitbalanceren */
-h1,h2,h3,h4{font-family:var(--f-kop);font-weight:var(--g-kop);letter-spacing:-.005em;text-wrap:balance}
+/* koppen: h1 in Big Shoulders Display, h2 tot h4 in Big Shoulders Text, allebei in kapitalen zoals het oude spel;
+   hiërarchie uit de maat; niet afbreken maar uitbalanceren */
+h1,h2,h3,h4{font-family:var(--f-sub);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+h1{font-family:var(--f-kop)}
 h1{font-size:var(--t-2xl);line-height:var(--l-2xl)}
 h2{font-size:var(--t-xl);line-height:var(--l-xl)}
 h3{font-size:var(--t-l);line-height:var(--l-l)}

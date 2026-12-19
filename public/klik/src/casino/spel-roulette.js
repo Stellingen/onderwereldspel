@@ -477,7 +477,7 @@
       const s = brd.doek(S, S), y = s.ctx;
       y.translate(cx, cy);
       const seg = Math.PI * 2 / 37;
-      const font = `700 ${Math.round(Rr * 0.075)}px Bitter, Georgia, serif`;
+      const font = `700 ${Math.round(Rr * 0.075)}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`;
       for (let i = 0; i < 37; i++) {
         const n = WIEL[i], a0 = -Math.PI / 2 + (i - 0.5) * seg, a1 = a0 + seg;
         const k = n === 0 ? ['#16955D', '#0B5A37'] : ROOD.has(n) ? ['#C8323C', '#7E1621'] : ['#2A3038', '#14171B'];
@@ -892,7 +892,7 @@
     else w.requestAnimationFrame(() => setTimeout(() => { if (!gestopt) bakNu(); }, 0));
     // het lettertype van de getallen kan nog onderweg zijn: daarna één keer opnieuw bakken
     if (document.fonts && document.fonts.load) {
-      if (!document.fonts.check('700 20px Bitter')) document.fonts.load('700 20px Bitter').then(() => { if (!a.rust || gestopt) return; BAK.clear(); bakNu(); }).catch(() => {});
+      if (!document.fonts.check('800 20px "Big Shoulders Text"')) document.fonts.load('800 20px "Big Shoulders Text"').then(() => { if (!a.rust || gestopt) return; BAK.clear(); bakNu(); }).catch(() => {});
     }
     const mq = w.matchMedia ? w.matchMedia('(min-width: 1024px)') : null;
     const opMaat = () => { const m = WIEL_CSS(); if (m !== wielMaat) { wielMaat = m; brd.maat(m, m); bakNu(); } };

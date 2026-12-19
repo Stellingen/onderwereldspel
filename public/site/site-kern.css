@@ -1,5 +1,5 @@
 /* Kritieke css van de site (BOUWPLAN M5-02, ontwerp 08 §2 en §7, advies 08-website/08 §3.5). De server zet bij het opstarten
-   in één <style>: 00-lagen, 01-fonts (alleen Bitter 700 en Schibsted 400), 02-tokens (met Dag ook als systeemvoorkeur),
+   in één <style>: 00-lagen, 01-fonts (alleen Big Shoulders Display en Schibsted 400), 02-tokens (met Dag ook als systeemvoorkeur),
    03-reset, 04-basis en 90-hulp uit public/klik/src/css/, dan dit bestand. Kop, tabbalk, banner, knop en het eerste blok: alles
    wat boven de vouw staat. De rest staat in site.css, die niet blokkeert. Geen kleurwaarden: alleen tokens.
    Breekpunten 640, 1024 en 1440 (FEITEN §12). */
@@ -42,7 +42,7 @@ main:focus{outline:none}
   border-radius:var(--r-m);text-decoration:none;font-size:var(--t-m);line-height:var(--l-m);white-space:nowrap;
   border:var(--rand) solid var(--lijn-invoer);color:var(--tekst);background:var(--vlak-2);transition:transform var(--d-druk) var(--e-std)}
 .knop:active{transform:scale(.97)}
-.knop--messing{background:var(--messing);border-color:var(--messing);color:var(--op-messing);font-family:var(--f-kop);font-weight:var(--g-kop)}
+.knop--messing{background:var(--messing);border-color:var(--messing);color:var(--op-messing);font-family:var(--f-sub);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.03em}
 .kop__speel{min-height:var(--raak);padding-inline:var(--s-3);font-size:var(--t-s)}
 
 /* tabbalk: telefoon twee rijen van vier, alles in beeld zonder zijwaarts schuiven; 640 tot 1439 één rij onder de kop */

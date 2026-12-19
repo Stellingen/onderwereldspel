@@ -56,7 +56,12 @@
       energie: 'Je energie is op. Genoeg voor een klus over',
       geld: 'Je hebt te weinig contant voor deze klussen.',
       knopBajes: 'Naar de bajes',
-      knopTrainen: 'Bijkomen'
+      knopTrainen: 'Bijkomen',
+      // één rustige regel over het lidmaatschap (getallen uit gedeeld/regels/lid.js)
+      lidGratis: (vip, hr) => `Met VIP had je over ${vip} min weer energie, met High roller over ${hr} min.`,
+      lidVip: hr => `Met High roller had je over ${hr} min weer energie.`,
+      lidKnop: 'Bekijk lidmaatschap',
+      lidWeg: 'Niet nu'
     },
     blokken: {
       kop: 'Meer op straat',

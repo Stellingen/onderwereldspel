@@ -7,7 +7,7 @@
 .st-periode[aria-selected="true"]{background:var(--vlak-3);color:var(--tekst);box-shadow:inset 0 -2px 0 var(--messing-lijn)}
 .st-periode:focus-visible{box-shadow:var(--focus)}
 .st-top__label{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-start:var(--s-1)}
-.st-top__getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);color:var(--tekst);
+.st-top__getal{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);color:var(--tekst);
   overflow-wrap:anywhere}
 .st-top__getal.is-min,.st-spel__netto.is-min,.st-ronde__geld b.is-min{color:var(--gezocht)}
 .st-rij{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2);margin:0}
@@ -27,7 +27,7 @@
 .st-spel{padding:var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn)}
 .st-spel__kop{display:flex;align-items:center;gap:var(--s-3);margin-block-end:var(--s-2)}
 .st-spel__kop img{border-radius:10px;flex:none}
-.st-spel__kop h3{flex:1;min-inline-size:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m)}
+.st-spel__kop h3{flex:1;min-inline-size:0;font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-m);text-transform:uppercase;letter-spacing:.03em}
 .st-spel__netto{white-space:nowrap}
 .st-feiten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2) var(--s-3);margin:0}
 .st-feiten dd{margin:0;font-size:var(--t-s);font-weight:var(--g-half)}

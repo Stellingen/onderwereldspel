@@ -78,7 +78,8 @@
   }
 
   // basisspin: rooster en boeien; geeft {g, win, sc}
-  function spin(r, P, koop) {
+  // ante (eenvoudronde C1): kans op een boei per rol ante.p op 10.000 in plaats van boei op 1.000; kost 1,25 × de inzet
+  function spin(r, P, koop, ante) {
     var V = P.V, R = P.R, g = new Array(P.N);
     for (var i = 0; i < P.N; i++) g[i] = r.kies(P.wB, P.tB);
     var boei = [false, false, false, false, false];
@@ -87,7 +88,7 @@
       boei[drie[0]] = boei[drie[1]] = boei[drie[2]] = true;
       for (var c = 0; c < 5; c++) if (!boei[c] && r.drempel(1000, V.koop.p)) boei[c] = true;
     } else {
-      for (c = 0; c < 5; c++) if (r.drempel(1000, V.boei)) boei[c] = true;
+      for (c = 0; c < 5; c++) if (ante ? r.drempel(10000, V.ante.p) : r.drempel(1000, V.boei)) boei[c] = true;
     }
     var sc = 0;
     for (c = 0; c < 5; c++) if (boei[c]) { g[c * R + r.int(R)] = BOEI; sc++; }
@@ -130,9 +131,9 @@
     return { tot: tot, ronde: ronde, n: n, afgekapt: afgekapt };
   }
 
-  function ronde(r, P, koop, log) {
+  function ronde(r, P, koop, log, ante) {
     var V = P.V;
-    var s = spin(r, P, koop);
+    var s = spin(r, P, koop, ante);
     var tot = Math.min(P.cap, s.win), bon = null;
     if (s.sc >= 3 && tot < P.cap) {
       var bl = log ? [] : null;
@@ -147,19 +148,21 @@
   function start(r, params, inzet, keuze) {
     kern.eisInzet(inzet);
     keuze = keuze || {};
-    var koop = !!keuze.koop;
+    var koop = !!keuze.koop, ante = !!keuze.ante;
+    if (koop && ante) throw kern.fout('keuze', 'Ante en bonus kopen gaan niet samen');
     var P = voorbereid(params);
     var log = [];
-    var u = ronde(r, P, koop, log);
-    var t = kern.nieuw(SPEL, VERSIE, koop ? inzet * params.koop.prijs : inzet);
+    var u = ronde(r, P, koop, log, ante);
+    var t = kern.nieuw(SPEL, VERSIE, koop ? inzet * params.koop.prijs : ante ? inzet * params.ante.prijs / 100 : inzet);
     t.basis = inzet;
     t.koop = koop;
+    if (ante) t.ante = true;
     t.h = u.tot;
     t.stappen = { basis: log.basis, bonus: log.bonus };
     return kern.klaar(t, kern.uitH(inzet, u.tot));
   }
 
-  var ZICHT_KLAAR = ['spel', 'motor', 'status', 'inzet', 'basis', 'koop', 'h', 'uit', 'stappen'];
+  var ZICHT_KLAAR = ['spel', 'motor', 'status', 'inzet', 'basis', 'koop', 'ante', 'h', 'uit', 'stappen'];
   function zicht(t) { return kern.kies(t, ZICHT_KLAAR); }
   function actie() { throw kern.fout('actie', 'Visdief heeft geen acties'); }
   function afronden(t) { return kern.kopie(t); }

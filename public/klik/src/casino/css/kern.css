@@ -26,8 +26,8 @@ html.in-casinospel body{background:var(--c-zaal)}
 .cspel__terug:hover,.cspel__knop:hover{background:rgb(255 255 255 / .06)}
 .cspel__terug:focus-visible,.cspel__knop:focus-visible{box-shadow:0 0 0 2px var(--c-zaal),0 0 0 4px var(--c-goud-licht)}
 .cspel__terug:active,.cspel__knop:active{transform:scale(.94)}
-.cspel__naam{flex:1;min-inline-size:0;font-family:var(--f-kop);font-size:var(--t-l);line-height:var(--l-l);font-weight:var(--g-kop);color:var(--c-goud-licht);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.cspel__naam{flex:1;min-inline-size:0;font-family:var(--f-sub);font-size:var(--t-l);line-height:var(--l-l);font-weight:var(--g-kop);color:var(--c-goud-licht);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em;text-transform:uppercase}
 .cspel__naam:focus{outline:none}
 .cspel__saldo{display:flex;align-items:center;gap:6px;block-size:32px;padding:0 12px;border-radius:var(--r-rond);background:rgb(0 0 0 / .35);
   box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c-goud) 35%,transparent);font-size:var(--t-s);font-weight:var(--g-half)}
@@ -70,14 +70,14 @@ html.in-casinospel body{background:var(--c-zaal)}
   background:var(--c-zaal-2);box-shadow:0 0 0 1px color-mix(in oklab,var(--c-goud) 35%,transparent),6px 8px 0 rgb(0 0 0 / .4)}
 
 /* ---- vensters van het casino (Zo werkt het, keuzeblad) ---- */
-.blad--casino .blad__kop h2{font-family:var(--f-kop)}
+.blad--casino .blad__kop h2{font-family:var(--f-sub);text-transform:uppercase;letter-spacing:.03em}
 .uitleg{display:flex;flex-direction:column;gap:var(--s-3)}
 .uitleg__zin{font-size:var(--t-l);line-height:var(--l-l)}
 .uitleg__stappen{list-style:none;padding:0;margin:0;display:grid;gap:var(--s-2)}
 .uitleg__stappen li{display:flex;gap:var(--s-3);align-items:center}
 /* op een telefoon (grove aanwijzer, geen muis) geen uitleg over toetsen (hertest punt 20) */
 @media (pointer: coarse) and (hover: none){.uitleg__toets{display:none}}
-.uitleg__nr{flex:none;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;font-family:var(--f-kop);font-weight:var(--g-kop);
+.uitleg__nr{flex:none;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;font-family:var(--f-sub);font-weight:var(--g-kop);
   color:var(--op-messing);background:linear-gradient(180deg,var(--messing-licht),var(--messing));box-shadow:2px 3px 0 var(--messing-diep)}
 .uitleg__kop{font-size:var(--t-m);line-height:var(--l-m);font-weight:var(--g-half);margin-block-start:var(--s-2)}
 .uitleg__feiten{display:grid;gap:var(--s-2);margin:0}
@@ -113,3 +113,18 @@ html.in-casinospel body{background:var(--c-zaal)}
 }
 @media (prefers-reduced-motion:reduce){.cspel__melding{animation:none}}
 }
+/* casinokaart bij de inzet (C1): één regel onder de balk, tik naar de kaart */
+.cspel__kaart{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:2px var(--s-3) 4px;color:#E8DFC9;font-size:var(--t-xs);line-height:var(--l-xs);text-decoration:none}
+.cspel__kaart[hidden]{display:none}
+.cspel__kaart:focus-visible{outline:3px solid #F6D27A;outline-offset:-3px}
+.ckaart__chip{flex:none;padding:1px 8px;border-radius:999px;font-weight:var(--g-half);letter-spacing:.02em;color:#1B1208;background:#B9B2A6 /* beeld */}
+.ckaart__chip--brons{background:#D08A4E /* beeld */}
+.ckaart__chip--zilver{background:#D9DEE6 /* beeld */}
+.ckaart__chip--goud{background:#F2C64F /* beeld */}
+.ckaart__chip--platina{background:#BFE6FF /* beeld */}
+.ckaart__chip--zwart{background:#0E0C10;color:#F2C64F;box-shadow:inset 0 0 0 1px #F2C64F /* beeld */}
+.ckaart__tekst{min-inline-size:0;font-variant-numeric:tabular-nums}
+.ckaart__nog{color:#B8AFA0}
+.ckaart__balk{flex:1 1 60px;min-inline-size:48px;block-size:4px;border-radius:2px;background:rgb(255 255 255/.12);overflow:hidden}
+.ckaart__balk i{display:block;block-size:100%;background:#F2C64F /* beeld */}
+@media (width>=1024px){.cspel__kaart{max-inline-size:960px;margin-inline:auto;inline-size:100%;padding-inline:var(--s-6)}}

@@ -20,8 +20,8 @@
   background:linear-gradient(160deg,color-mix(in oklab,var(--rang-kleur) 13%,var(--vlak)) 0%,var(--vlak) 58%)}
 .rangblok__stand{display:contents}
 .rangblok__rang{grid-column:1/-1;grid-row:1;margin:0 0 var(--s-1);font-family:var(--f-kop);font-weight:800;text-transform:uppercase;
-  letter-spacing:.01em;color:var(--tekst);line-height:1.02;white-space:nowrap;overflow:hidden;text-overflow:clip;
-  font-size:clamp(var(--t-xl),calc(100cqi / (var(--letters,10) * .78)),calc(var(--t-4xl) * 1.25))}
+  letter-spacing:.01em;color:var(--tekst);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:clip;
+  font-size:clamp(var(--t-xl),calc(100cqi / (var(--letters,10) * .56)),calc(var(--t-4xl) * 1.25))}
 .rangblok__rang:focus{outline:none}
 .rangblok__buste{grid-column:1;grid-row:2/span 3;align-self:start;inline-size:64px;block-size:64px;border-radius:50%;object-fit:cover;
   background:color-mix(in oklab,var(--rang-kleur) 18%,var(--vlak-2));box-shadow:inset 0 0 0 2px var(--rang-kleur)}
@@ -38,9 +38,9 @@
 
 /* ---------- vermogen (vanaf Sjacheraar) ---------- */
 .start-vermogen{display:flex;flex-direction:column;gap:2px;padding-inline:var(--s-1)}
-.start-vermogen__label,.start-kop{font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.12em;text-transform:uppercase;
+.start-vermogen__label,.start-kop{font-family:var(--f-sub);font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-kop);letter-spacing:.1em;text-transform:uppercase;
   color:var(--deel,var(--tekst-2))}
-.start-vermogen__getal{font-family:var(--f-kop);font-weight:800;font-size:var(--t-3xl);line-height:var(--l-3xl);color:var(--geld,var(--tekst));
+.start-vermogen__getal{font-family:var(--f-tekst);font-weight:800;font-size:var(--t-3xl);line-height:var(--l-3xl);color:var(--geld,var(--tekst));
   overflow-wrap:anywhere}
 
 /* ---------- Klus nu en Klaar voor je ---------- */

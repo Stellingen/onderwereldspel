@@ -16,7 +16,7 @@
    animaties van die banner in een schermbestand (laag schermen) winnen, dus die laat het scherm weg. */
 .feest{position:relative;overflow:hidden;border:1px solid var(--lijn);animation:feest-in 380ms var(--e-veer) both}
 .feest.los-uitslag{position:fixed}
-.feest b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);text-transform:uppercase;letter-spacing:.02em}
+.feest b{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);text-transform:uppercase;letter-spacing:.02em}
 .feest.feest--goed{background:linear-gradient(100deg,color-mix(in oklab,var(--geld) 22%,transparent),var(--tint-geld) 70%);
   border-color:color-mix(in oklab,var(--geld) 55%,transparent)}
 .feest.feest--goed b,.feest.feest--goed .ico{color:var(--geld)}

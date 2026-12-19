@@ -78,11 +78,11 @@ test('gratis en High roller met hetzelfde zaad: dezelfde uitkomsten, alleen de l
   // de limieten: alleen lidK verschilt (07 §6)
   const lg = h.lib.limieten(ag, 10, h.klok), lh = h.lib.limieten(ahr, 10, h.klok);
   assert.equal(lg.lidK, 1);
-  assert.equal(lh.lidK, 1.5);
+  assert.equal(lh.lidK, 1.4);                    // de lijn: High roller 140% (besluit eigenaar 19 dec)
   assert.deepEqual(lh, D.limieten(10, 'hr'));
   assert.deepEqual(lg, D.limieten(10, 'gratis'));
-  assert.ok(Math.abs(lh.maxUit - lg.maxUit * 1.5) <= 1);
-  assert.ok(Math.abs(lh.dagWinst - lg.dagWinst * 1.5) <= 1);
+  assert.ok(Math.abs(lh.maxUit - lg.maxUit * 1.4) <= 1);
+  assert.ok(Math.abs(lh.dagWinst - lg.dagWinst * 1.4) <= 1);
   assert.ok(lh.maxInzet.roulette > lg.maxInzet.roulette);
   const inzet = lh.maxInzet.roulette;
   await assert.rejects(h.lib.ronde(ag, { ronde_id: ulid(ng), spel: 'roulette', inzet, keuze: { inzetten: [['rood', inzet]] } }, ng),

@@ -82,9 +82,10 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
         knoppen: [...document.querySelectorAll('.menukaart button, .menukaart a')].map(x => x.textContent.trim()),
         rijen: document.querySelectorAll('.lid-tabel tbody tr:not(.lt-groep)').length,
         gelijk: document.querySelectorAll('.lid-gelijk__lijst li').length,
-        strook: getComputedStyle(document.querySelector('.menukaart__strook')).display,
-        lijst: [...document.querySelectorAll('.strook')].map(x => [x.querySelector('.strook__letter'), x.querySelector('.strook__naam'), x.querySelector('.strook__prijs b'), x.querySelector('.strook__prijs small')].map(y => y.textContent.replace(/\u00a0/g, ' ')).join(' ')),
-        lijstNu: (document.querySelector('.strook.is-nu .strook__naam') || {}).textContent,
+        // de lijn bovenaan: drie kolommen met groot het percentage (besluit eigenaar 19 dec)
+        lijn: [...document.querySelectorAll('.lijn')].map(x => ({ pct: x.querySelector('.lijn__pct').textContent, prijs: x.querySelector('.lijn__prijs b').textContent.replace(/\u00a0/g, ' '),
+          regels: x.querySelector('.lijn__regels').textContent, top: Math.round(x.getBoundingClientRect().top) })),
+        lijnNu: (document.querySelector('.lijn.is-nu .lijn__naam') || {}).textContent,
         later: (document.querySelector('.menukaart__later') || {}).textContent,
         // de trap zit in de kop van elke maat (subgrid: de maten zelf beginnen op dezelfde hoogte)
         eerste: [...document.querySelectorAll('.maat')].map(m => [m, (m.querySelector('.maat__kop') || m).getBoundingClientRect()]).sort(([, a], [, b]) => a.top - b.top || a.left - b.left)[0][0].id,
@@ -97,10 +98,15 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       assert.deepEqual(uit.jaar.map(x => x.match(/€ [\d,]+/)[0]), ['€ 59,90', '€ 79,90']);
       assert.equal(uit.verschil, 'Voor € 2 per maand meer dan VIP.');
       assert.equal(uit.lint, 'Alles erin');
-      // regels uit LID: energie, wachttijd, trainingen, plekken in de stad
-      assert.ok(uit.vip.includes(`${LID.energiePerUur.vip} energie per uur, tank van ${LID.basistank.vip}`), uit.vip.join('|'));
-      assert.ok(uit.hr.includes(`${LID.energiePerUur.hr} energie per uur, tank van ${LID.basistank.hr}`));
-      assert.ok(uit.vip.includes('Wachttijden 20% korter') && uit.hr.includes('Wachttijden 35% korter'));
+      // de lijn: 100%, 120%, 140% naast elkaar (ook op 390), daaronder energie, loon en wachten uit LID, en de prijs
+      assert.deepEqual(uit.lijn.map(x => x.pct), ['100%', '120%', '140%']);
+      assert.deepEqual(uit.lijn.map(x => x.prijs), ['€ 0', '€ 5,99', '€ 7,99']);
+      assert.equal(new Set(uit.lijn.map(x => x.top)).size, 1, 'drie kolommen naast elkaar');
+      assert.ok(uit.lijn[1].regels.includes(`${LID.energiePerUur.vip} per uur, tank ${LID.basistank.vip}`), uit.lijn[1].regels);
+      assert.ok(uit.lijn[2].regels.includes(`${LID.energiePerUur.hr} per uur, tank ${LID.basistank.hr}`));
+      assert.ok(uit.lijn[1].regels.includes('klus 12,5 s') && uit.lijn[2].regels.includes('klus 10,7 s') && uit.lijn[0].regels.includes('klus 15 s'));
+      assert.ok(uit.lijn[1].regels.includes('20% hoger') && uit.lijn[2].regels.includes('40% hoger'));
+      assert.equal(uit.lijnNu, 'Gratis jij', 'je eigen maat is gemarkeerd');
       // de Pixelstad ligt stil tot LID.STAD_OPENT (besluit 12 dec): de kaart verkoopt hem niet, er staat alleen dat hij opent
       const stadDicht = Date.now() < LID.STAD_OPENT;
       if (stadDicht) {
@@ -110,12 +116,7 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       } else {
         assert.ok(uit.hr.includes(`${LID.stadPlekken.hr} plekken met een deur, plus ${LID.stadAchterkamers.hr} achterkamers`));
       }
-      // de prijslijst op de telefoon: S, M en L met naam en prijs per maand, zoals een menukaart
-      if (breed < 1024) {
-        assert.deepEqual(uit.lijst, ['S Gratis € 0 per maand', 'M VIP € 5,99 per maand', 'L High roller € 7,99 per maand']);
-        assert.equal(uit.lijstNu, 'Gratis', 'je eigen maat is gemarkeerd');
-      }
-      assert.ok(uit.hr.includes('Inzet en uitbetaling in het casino 50% hoger'));
+      assert.ok(uit.hr.includes('Inzetgrens en dagwinst in het casino 40% hoger'));
       // wat alleen High roller heeft staat op zijn kaart; een voordeel met een voorwaarde zegt die voorwaarde
       for (const r of ['2 baantjes tegelijk', 'Limietorders op de beurs', 'Je geldstromen van 90 dagen, om te downloaden', 'Koersen van 30 dagen terugkijken, met koersalarm', 'Een dagdoel ruilen: 3 keer per dag']) {
         assert.ok(uit.hr.includes(r), r + ' | ' + uit.hr.join('|'));
@@ -129,7 +130,6 @@ test('Lidmaatschap: de kaart met S, M en L uit LID, kopen kan nog niet; 390 en 1
       assert.ok(!/[–—]/.test(uit.tekst), 'geen gedachtestreepjes');
       assert.equal(uit.rijen, LID.rijen.filter(r => !stadDicht || r.groep !== 'Pixelstad').length + 1, 'elke rij van LID plus de prijs (zonder de stad zolang die dicht is)');
       assert.equal(uit.gelijk, LID.gelijk.length);
-      assert.equal(uit.strook, breed < 1024 ? 'grid' : 'none');
       if (breed < 1024) assert.equal(uit.eerste, 'mk-hr', 'op de telefoon High roller eerst');
       else assert.equal(uit.eerste, 'mk-hr', 'op de computer staat L het hoogst (de trap)');
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);
@@ -313,15 +313,16 @@ test('"Code verzilveren" in Profiel en instellingen gaat naar het codeveld, met 
   } finally { await context.close(); }
 });
 
-test('een VIP ziet dat hij de proefweek van High roller één keer kan nemen; extra XP alleen op klussen', async () => {
+test('een VIP ziet dat hij de proefweek van High roller één keer kan nemen; geen extra XP-boost per lidmaatschap meer', async () => {
   const { id, staat } = await speler({ xp: RANG.RANGEN[SJACHERAAR].xp });
   await geefLid(db, id, 'vip');
   const { context, page, fouten } = await open(staat, { breed: 1440, thema: 'dag' });
   try {
     await page.waitForSelector('.maat--hr [data-actie="lid-proef"]');
     assert.match(await page.textContent('.lid-stand'), /Ook als VIP kun je één keer 7 dagen High roller proberen, gratis\. Je VIP-tijd loopt intussen gewoon door\./);
+    // de lijn (19 dec): de XP-boost is voor iedereen gelijk, dus hij staat niet als voordeel op de kaart
     const boost = await page.evaluate(() => [...document.querySelectorAll('.maat--hr .maat__groep li')].map(x => x.textContent.trim()).find(x => /Extra XP/.test(x)));
-    assert.equal(boost, 'Extra XP: 2 keer per dag. Telt alleen op klussen, niet op huurmoord.');
+    assert.equal(boost, undefined);
     assert.deepEqual(fouten, []);
   } finally { await context.close(); }
 });

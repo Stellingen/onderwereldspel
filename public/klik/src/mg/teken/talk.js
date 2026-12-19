@@ -2,15 +2,17 @@
  *
  * Een bruin café aan de gracht bij avond: achter het raam de grachtenpanden met warme ramen die in het water spiegelen en
  * een lantaarn, binnen een bar met flessen in het tegenlicht, een hanglamp met een warme gloed en een tafel met koffie en
- * een kaarsje. Jij zit links in beeld (van opzij, over je schouder), je gesprekspartner rechts met een gezicht dat
- * past bij hoe hij erin zit. Onder het beeld een tekstballon met wat hij zegt en hoe hij zich voelt, een balk met de
+ * een kaarsje. Jullie staan samen aan de bar, op dezelfde schaal en dezelfde vloer: jij links (van opzij, naar hem toe),
+ * je gesprekspartner rechts (van voren, het hoofd naar jou) met een houding die past bij hoe hij erin zit (M1, 19 december:
+ * eerst stond hij als reusachtige buste naast een klein figuurtje). Flessen, raam en lamp hebben de maat van die twee. Onder het beeld een tekstballon met wat hij zegt en hoe hij zich voelt, een balk met de
  * antwoordtijd en drie antwoorden als knoppen op het scherm (ook 1, 2 en 3 op het toetsenbord). Na je keuze kleurt je
  * antwoord groen of rood, het goede antwoord krijgt een groene rand, zijn gezicht verandert en de ballon zegt waarom.
  *
  * Mensen komen alleen uit Persoon: jij uit de sprites van het raamwerk (je eigen personage), de gesprekspartner uit
- * Persoon.beeldNu (buste, per stemming) met een vaste andere persoon (Persoon.willekeurig op een vast zaad). Alles wordt in
+ * Persoon.spritesNu (rij talk-hij: een beeld per stemming, van voren) met een vaste andere persoon (Persoon.willekeurig op
+ * een vast zaad), allebei met dezelfde lengte en hetzelfde anker op de vloer. Alles wordt in
  * voorbereid gemaakt, ook de knoppen; tijdens het spelen verandert alleen tekst en klasse als de ronde wisselt.
- * Na je antwoord reageert hij in hetzelfde beeld: hij veert op bij een goed antwoord en schudt bij een fout.
+ * Na je antwoord reageert hij in hetzelfde beeld: hij veert even op bij een goed antwoord en schudt bij een fout.
  * Tekenen: het decor (MG.decor) in lagen vooraf; per beeld alleen wat beweegt (de tijdbalk, en kort de reactie in het vak
  * van het beeld) en bij een wissel het hele doek.
  */
@@ -24,8 +26,11 @@
 
   const B = 360, H = 640;
   const SCENE = { y: 72, h: 248 };                 // het beeld met jullie twee
-  const JIJ = { x: 62, y: 560, h: 420 };           // anker tussen de voeten (buiten beeld), lengte
-  const HIJ = { x: 250, onder: SCENE.y + SCENE.h, h: 232 };
+  // jullie twee op één schaal: zelfde lengte, zelfde vloer (buiten beeld, onder de bar). De bar komt tot net onder de
+  // ellebogen (0,45 van de kruin tot de vloer), de kruin staat dan op y 118.
+  const LENGTE = 420, VLOER = 508, BARTOP = SCENE.y + SCENE.h - 26;
+  const JIJ = { x: 92, y: VLOER, h: LENGTE };      // anker tussen de voeten (buiten beeld), lengte
+  const HIJ = { x: 270, y: VLOER, h: LENGTE };
   const TIJD = { x: 16, y: 404, b: B - 32, h: 8 };
   const ZAAD_PARTNER = 1189;
 
@@ -49,7 +54,8 @@
     if (!P || !P.beweging || !P.beeldOp || !M || !M.houding || !M.ankers) return false;
     Pb = P; Hb = M.houding; BEW = true;
     const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
-    const BAR = { l: V(4, 6, 0), r: V(-4, 6, 0), al: A(26, 74, 'vuist'), ar: A(20, 78, 'vuist'), buig: 12, kop: -2, draai: 3 };
+    // de onderarmen plat op de bar (op ellebooghoogte, dezelfde bar als waar hij zijn handen op heeft), iets naar hem toe
+    const BAR = { l: V(4, 6, 0), r: V(-4, 6, 0), al: A(6, 74, 'vuist'), ar: A(2, 78, 'vuist'), buig: 10, kop: -2, draai: 3 };
     const cel = { w: 0.52, h: 1.03, ax: 0.55 };
     Pb.beweging('talk-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: BAR }] });
     Pb.beweging('talk-zeg', { kant: 'zij', n: 4, duur: DUUR.zeg, cel, sleutels: [
@@ -67,7 +73,24 @@
     Pb.beweging('talk-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
       { t: 0, h: BAR },
       { t: 1, h: m(BAR, { al: A(20, 70, 'vuist'), ar: A(14, 60, 'vuist'), buig: -2, kop: 6, draai: 0 }), in: 'uitloop' }] });
+    bewegingHij();
     return true;
+  }
+  // hij, van voren, een beeld per stemming (volgorde van STEMMING): hebberig leunt met de handen samen op de bar, bang trekt de
+  // schouders op en houdt de handen voor zich, ijdel (blij) zet de borst op met een hand erop, koppig (boos) slaat de armen
+  // over elkaar, gehaast (gespannen) kijkt op zijn horloge. Het hoofd een fractie naar jou toe.
+  const STEMMING = ['rustig', 'bang', 'blij', 'boos', 'gespannen'];
+  function bewegingHij() {
+    const A = Hb.arm;
+    const H = {
+      rustig: { al: A(30, 100, 'grijp'), ar: A(30, 100, 'grijp'), kopK: -6 },
+      bang: { al: A(15, 140, 'grijp', 25), ar: A(15, 140, 'grijp', 25), val: -5, zijw: 8, kantel: 3, kopK: 6 },
+      blij: { al: A(10, 120, 'los', 10), ar: A(35, 60, 'los'), adem: 1, kantel: -3, kopK: -4 },
+      boos: { armen: true, adem: 1, val: 3, kopK: -3 },
+      gespannen: { al: A(0, 140, 'vuist', 30), ar: A(30, 100, 'grijp'), kopK: 6, kantel: 2 },
+    };
+    Pb.beweging('talk-hij', { kant: 'voor', n: STEMMING.length, duur: 1, cel: { w: 0.44, h: 1.0, ax: 0.5 },
+      sleutels: STEMMING.map((s, i) => ({ t: i / (STEMMING.length - 1), h: H[s] })) });
   }
   const RIJ_NIEUW = ['talk-rust', 'talk-zeg', 'talk-raak', 'talk-mis', 'talk-klaar'], RIJ_OUD = ['zij', 'staan'];
   function naamJij(tk, st, l, t) {
@@ -81,7 +104,7 @@
   }
   let vorigeJij = '';
 
-  let K = null, gezichten = null, dom = null, vorigeSleutel = '', vorigeMaat = '', vorigeDoek = 0, vorigeBalk = -1, reactieTot = 0;
+  let K = null, hij = null, dom = null, vorigeSleutel = '', vorigeMaat = '', vorigeDoek = 0, vorigeBalk = -1, reactieTot = 0;
   const REACTIE_MS = 420;            // zo lang reageert hij in beeld op je antwoord (veren of schudden)
 
   // tokens in Nacht (MG.kleuren): het doek en de ballon zijn altijd een avondbeeld, ook in thema Dag
@@ -100,6 +123,9 @@
     g.fillStyle = Lk.l; g.fillRect(x, y, b - band, 2); g.fillRect(x, y, 2, h - 2);
   }
 
+  // De maat van het decor volgt de mensen: de man is 0,93 × 420 = 390 hoog (1,80 m), dus ongeveer 2,2 px per cm aan de bar.
+  // De achterwand staat een paar passen verder (maat 0,7 en een tint donkerder): flessen van 30 cm zijn daar 44 hoog, het raam
+  // is 1,3 m breed. De lamp hangt boven de bar, op dezelfde diepte als jullie (kap van 34 cm).
   function tekenCafe(g) {
     const D = MG.decor;
     g.fillStyle = K.diep; g.fillRect(0, 0, B, H);
@@ -107,47 +133,62 @@
     g.save(); g.beginPath(); g.rect(0, y0, B, SCENE.h); g.clip();
     // muur met een warme gloed
     g.fillStyle = D.lin(g, 0, y0, 0, y1, [MUUR.d, MUUR.b, MUUR.s]); g.fillRect(0, y0, B, SCENE.h);
-    // het raam: buiten de gracht bij nacht
-    const rx = 112, ry = y0 + 16, rb = 236, rh = 128;
+    // het raam op de achterwand: buiten de gracht bij nacht (de bovenkant valt buiten beeld)
+    const rx = 150, ry = y0 - 4, rb = 200, rh = 176;
     g.save(); g.beginPath(); g.rect(rx, ry, rb, rh); g.clip();
-    D.lucht(g, B, ry + rh, { zaad: 8, sterren: 16, maan: { x: rx + 200, y: ry + 22, r: 8 } });
-    D.skyline(g, B, { basis: ry + 54, hoog: 44, zaad: 31 });
-    D.gevels(g, rx - 10, rx + rb + 10, ry + 96, { zaad: 27, hoog: 92, licht: 0.6, plint: 6 });
-    D.water(g, ry + 96, B, 32);
-    D.spiegel(g, ry + 96, 32, { sterkte: 0.6, golf: 1.6, zaad: 9 });
-    D.lantaarn(g, rx + 34, ry + 104, { hoog: 70, kegel: false });
-    D.weerschijn(g, rx + 34, ry + 104, 24, { b: 6 });
+    D.lucht(g, B, ry + rh, { zaad: 8, sterren: 16, maan: { x: rx + 164, y: ry + 30, r: 8 } });
+    D.skyline(g, B, { basis: ry + 92, hoog: 44, zaad: 31 });
+    D.gevels(g, rx - 10, rx + rb + 10, ry + 138, { zaad: 27, hoog: 92, licht: 0.6, plint: 6 });
+    D.water(g, ry + 138, B, 40);
+    D.spiegel(g, ry + 138, 40, { sterkte: 0.6, golf: 1.6, zaad: 9 });
+    D.lantaarn(g, rx + 30, ry + 146, { hoog: 70, kegel: false });
+    D.weerschijn(g, rx + 30, ry + 146, 24, { b: 6 });
     D.regen(g, B, ry + rh, { n: 60, zaad: 4 });
     g.restore();
-    blok(g, rx - 6, ry - 6, rb + 12, 6, RAAMK);
-    blok(g, rx - 6, ry + rh, rb + 12, 8, RAAMK);
-    blok(g, rx - 6, ry, 6, rh, RAAMK); blok(g, rx + rb, ry, 6, rh, RAAMK); blok(g, rx + rb / 2 - 3, ry, 6, rh, RAAMK);
+    blok(g, rx - 7, ry + rh, rb + 14, 9, RAAMK);
+    blok(g, rx - 7, ry, 7, rh, RAAMK); blok(g, rx + rb, ry, 7, rh, RAAMK); blok(g, rx + rb / 2 - 3, ry, 6, rh, RAAMK);
+    blok(g, rx, ry + 52, rb, 5, RAAMK);
     g.fillStyle = 'rgba(255,220,160,0.06)'; g.fillRect(rx, ry, rb, rh);
-    // links: een plank met flessen in het tegenlicht
-    blok(g, 6, y0 + 58, 92, 5, LAMBRI);
-    const kl = ['#7A3A2A', '#2E5A3A', '#8A6A2A', '#3A4A6A', '#6A2A3A'];
-    for (let i = 0; i < 6; i++) {
-      const fx = 12 + i * 14, fh = 24 + (i * 7) % 10;
-      g.fillStyle = kl[i % kl.length]; g.fillRect(fx, y0 + 58 - fh, 9, fh); g.fillRect(fx + 3, y0 + 58 - fh - 7, 3, 8);
-      g.fillStyle = 'rgba(255,230,170,0.35)'; g.fillRect(fx + 1, y0 + 58 - fh + 3, 2, fh - 6);
+    // links: een plank met flessen op de achterwand (30 cm hoog, 8 breed op maat 0,7)
+    const py = y0 + 92;
+    blok(g, 0, py, 132, 6, LAMBRI);
+    const kl = ['#7A3A2A', '#2E5A3A', '#8A6A2A', '#3A4A6A', '#6A2A3A', '#5A4A2A'];
+    for (let i = 0; i < 7; i++) {
+      const fx = 6 + i * 18, fh = 40 + (i * 7) % 9, fb = 12, hals = 4;
+      g.fillStyle = kl[i % kl.length];
+      g.fillRect(fx, py - fh + 14, fb, fh - 14);                       // buik
+      g.fillRect(fx + 2, py - fh + 10, fb - 4, 4);                    // schouder
+      g.fillRect(fx + (fb - hals) / 2, py - fh, hals, 11);            // hals
+      g.fillStyle = 'rgba(255,230,170,0.32)'; g.fillRect(fx + 2, py - fh + 16, 2, fh - 20);
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(fx + fb - 3, py - fh + 14, 3, fh - 14);
     }
-    D.gloed(g, 50, y0 + 44, 50, '#FFD88A', 0.2);
+    D.gloed(g, 64, py - 22, 70, '#FFD88A', 0.18);
     // lambrisering
-    blok(g, 0, y0 + 150, B, y1 - y0 - 150, LAMBRI);
-    for (let x = 30; x < B; x += 60) { g.fillStyle = LAMBRI.d; g.fillRect(x, y0 + 160, 2, y1 - y0 - 160); g.fillStyle = LAMBRI.l; g.fillRect(x + 2, y0 + 160, 1, y1 - y0 - 160); }
-    // hanglamp met warme gloed
-    const lx = 176;
-    g.fillStyle = MUUR.o; g.fillRect(lx - 1, y0, 2, 14);
-    g.fillStyle = '#2A1E16'; g.beginPath(); g.moveTo(lx - 21, y0 + 28); g.lineTo(lx + 21, y0 + 28); g.lineTo(lx + 9, y0 + 12); g.lineTo(lx - 9, y0 + 12); g.closePath(); g.fill();
-    g.fillStyle = LAMP; g.fillRect(lx - 15, y0 + 28, 30, 3);
-    D.gloed(g, lx, y0 + 34, 130, '#FFC870', 0.3);
-    D.gloed(g, lx, y0 + 30, 22, '#FFF2C8', 0.6);
+    blok(g, 0, y0 + 170, B, y1 - y0 - 170, LAMBRI);
+    for (let x = 30; x < B; x += 60) { g.fillStyle = LAMBRI.d; g.fillRect(x, y0 + 180, 2, y1 - y0 - 180); g.fillStyle = LAMBRI.l; g.fillRect(x + 2, y0 + 180, 1, y1 - y0 - 180); }
+    // de achterwand ligt verder weg: een tint donkerder dan jullie twee
+    g.fillStyle = 'rgba(12,8,8,0.28)'; g.fillRect(0, y0, B, SCENE.h);
     D.vignet(g, B, y1 + 60, 0.45);
     g.restore();
     // rand onder het beeld
     g.fillStyle = K.lijn; g.fillRect(0, y1, B, 1);
   }
 
+  // de hanglamp boven de bar (voor jullie hoofden langs, dus na de mensen getekend): kap van 34 cm = 76 breed
+  function tekenLamp(g) {
+    const D = MG.decor, y0 = SCENE.y, lx = 182, ky = y0 + 18;
+    g.save(); g.beginPath(); g.rect(0, y0, B, SCENE.h); g.clip();
+    D.gloed(g, lx, ky + 40, 150, '#FFC870', 0.22);
+    g.fillStyle = MUUR.o; g.fillRect(lx - 1, y0, 2, ky - y0 + 2);
+    g.fillStyle = '#2A1E16'; g.beginPath(); g.moveTo(lx - 38, ky + 30); g.lineTo(lx + 38, ky + 30); g.lineTo(lx + 14, ky + 4); g.lineTo(lx - 14, ky + 4); g.closePath(); g.fill();
+    g.fillStyle = '#3A2A1F'; g.fillRect(lx - 14, ky + 4, 6, 2);
+    g.fillStyle = '#4A3527'; g.fillRect(lx - 38, ky + 28, 76, 3);
+    g.fillStyle = LAMP; g.fillRect(lx - 30, ky + 31, 60, 3);
+    D.gloed(g, lx, ky + 34, 34, '#FFF2C8', 0.55);
+    g.restore();
+  }
+
+  // de bar: blad op BARTOP (1,06 m), met een kaarsje en twee kopjes (8 cm breed)
   function tekenTafel(g) {
     const y1 = SCENE.y + SCENE.h;
     g.fillStyle = SLAGSCHADUW; g.fillRect(0, y1 - 30, B, 4);
@@ -312,15 +353,15 @@
     const ls = tk.laag('cafe').width / B;
     g.save();
     g.beginPath(); g.rect(0, SCENE.y, B, SCENE.h); g.clip();
-    // hij: buste uit Persoon, onderkant op de tafel
-    const bm = gezichten[stemming] || gezichten.rustig;
-    if (bm) {
-      const hb = HIJ.h, wb = Math.round(hb * bm.width / bm.height);
-      MG.decor.schaduw(g, HIJ.x + 8, HIJ.onder - 30, wb * 0.55, hb * 0.5, 0.45);
-      g.drawImage(bm, Math.round(HIJ.x - wb / 2 + dx), Math.round(HIJ.onder - hb + 6 + dy), wb, hb);
+    // hij en jij: dezelfde lengte op dezelfde vloer, de bar ervoor
+    if (hij) {
+      const b = hij.beelden['talk-hij:' + Math.max(0, STEMMING.indexOf(stemming))] || hij.beelden['staan:0'];
+      const sc = HIJ.h / hij.H;
+      g.drawImage(hij.doek, b.x, b.y, b.w, b.h, Math.round(HIJ.x - b.ax * sc + dx), Math.round(HIJ.y - b.ay * sc + dy), b.w * sc, b.h * sc);
     }
-    // jij: van opzij, over je schouder (je eigen personage uit de sprites van het raamwerk)
+    // jij: van opzij, naar hem toe (je eigen personage uit de sprites van het raamwerk)
     if (tk.persoon) tk.persoon.teken(g, vorigeJij || 'zij:0', JIJ.x, JIJ.y, JIJ.h, { spiegel: true });
+    g.drawImage(tk.laag('lamp'), 0, SCENE.y * ls, B * ls, 120 * ls, 0, SCENE.y, B, 120);
     g.drawImage(tk.laag('tafel'), 0, (SCENE.y + SCENE.h - 50) * ls, B * ls, 50 * ls, 0, SCENE.y + SCENE.h - 50, B, 50);
     g.restore();
     g.drawImage(tk.laag('kop'), 0, 0, B * ls, SCENE.y * ls, 0, 0, B, SCENE.y);
@@ -335,18 +376,18 @@
       vorigeSleutel = ''; vorigeMaat = ''; vorigeDoek = 0; vorigeBalk = -1;
       tk.laag('cafe', tekenCafe);
       tk.laag('tafel', tekenTafel);
+      tk.laag('lamp', tekenLamp);
       tk.laag('kop', tekenKop);
       reactieTot = 0;
-      // de gesprekspartner: dezelfde tekenaar, een vaste andere persoon; een buste per gezicht, vooraf
+      // de gesprekspartner: dezelfde tekenaar, een vaste andere persoon, op jouw schaal; een beeld per stemming, vooraf
       const P = w.OW.Persoon;
       // de teksten zeggen "hij": het eerste zaad vanaf ZAAD_PARTNER met een mannelijk figuur dat niet jij bent
       let zaad = ZAAD_PARTNER, p = P.willekeurig(zaad, { rol: 'gesprekspartner' });
       while (p.lijf.figuur !== 'm' || (tk.persoon && P.spec(p).sleutel === tk.persoon.sleutel)) p = P.willekeurig(++zaad, { rol: 'gesprekspartner' });
       const spec = P.spec(p);
       const css = tk.doek.cssSchaal(), dpr = tk.doek.pixels().dpr;
-      gezichten = {};
-      for (const s of L.GEZICHTEN) gezichten[s] = P.beeldNu(spec, { beeld: 'buste', maat: Math.round(HIJ.h * css), stemming: s, dpr });
-      gezichten.sleutel = spec.sleutel;
+      hij = P.spritesNu(spec, { H: P.spriteMaat(HIJ.h * css, 1, dpr), rijen: BEW ? ['talk-hij'] : ['staan'] });
+      hij.sleutel = spec.sleutel;
       if (dom && dom.laag.isConnected) dom.laag.remove();
       dom = maakDom(tk);
     },
@@ -367,8 +408,8 @@
         // hij reageert in hetzelfde beeld: veert op bij goed, schudt bij fout of te laat (alleen het vak van het beeld)
         const f = Math.max(0, Math.min(1, 1 - (reactieTot - t) / REACTIE_MS));
         const goed = l && l.soort === 'raak';
-        const dx = goed ? 0 : Math.round(Math.sin(f * Math.PI * 6) * 8 * (1 - f));
-        const dy = goed ? -Math.round(Math.sin(f * Math.PI) * 14) : 0;
+        const dx = goed ? 0 : Math.round(Math.sin(f * Math.PI * 6) * 4 * (1 - f));
+        const dy = goed ? -Math.round(Math.sin(f * Math.PI) * 5) : 0;
         g.save(); g.beginPath(); g.rect(0, SCENE.y, B, SCENE.h); g.clip();
         scene(g, tk, st, l, dx, dy);
         g.restore();

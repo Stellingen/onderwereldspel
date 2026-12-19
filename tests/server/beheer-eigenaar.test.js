@@ -70,7 +70,7 @@ test('eigenaar via OW_BEHEER, app koppelen, geld, rang, lidmaatschap, blokkeren'
   assert.equal(th.status, 200);
   assert.match(th.headers.get('content-type'), /text\/css/);
   const css = await th.text();
-  assert.match(css, /--deel-misdaden:/); assert.match(css, /@font-face\{font-family:"Bitter"/);
+  assert.match(css, /--deel-misdaden:/); assert.match(css, /@font-face\{font-family:"Big Shoulders Display"/);
   assert.match(await (await get('/beheer')).text(), /href="\/beheer\/thema\.css"/);
 
   // --- eerste keer inloggen: wachtwoord goed, nog geen app → sleutel en verzegeld bewijs, geen sessie

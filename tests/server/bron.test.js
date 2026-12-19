@@ -41,11 +41,11 @@ function staat(o = {}) {
 
 test('tank: basistank per lidmaatschap uit LID, plus rang, Conditie (hooguit 50) en woning', () => {
   for (const t of LID.tiers) assert.equal(R.tank({ tier: t, rang: 0 }), LID.basistank[t]);
-  assert.equal(R.tank({ tier: 'vip', rang: 5, conditie: 3, woning: 10 }), 225 + 5 + 6 + 10);
-  assert.equal(R.tank({ tier: 'hr', rang: 19, conditie: 40, woning: 99 }), 270 + 19 + 50 + 60);
+  assert.equal(R.tank({ tier: 'vip', rang: 5, conditie: 3, woning: 10 }), 216 + 5 + 6 + 10);
+  assert.equal(R.tank({ tier: 'hr', rang: 19, conditie: 40, woning: 99 }), 252 + 19 + 50 + 60);
 });
 
-test('energie vult aan volgens de tabel per lidmaatschap: 60, 75 en 90 per uur', () => {
+test('energie vult aan volgens de tabel per lidmaatschap: 60, 72 en 84 per uur', () => {
   for (const t of LID.tiers) {
     const st = staat({ tier: t, energie: 0 });
     dicht(R.energieOp(st, T0 + 3600 * S).w, LID.energiePerUur[t]);
@@ -94,7 +94,7 @@ test('gezondheid +1 per minuut tot 100, hitte −1 per 120 s ×L, sterren bij 20
   dicht(R.hpOp(staat({ hp: 50 }), T0 + 10 * MIN), 60);
   dicht(R.hpOp(staat({ hp: 50 }), T0 + 3 * 3600 * S), 100);
   dicht(R.hitteOp(staat({ hitte: 50 }), T0 + 1200 * S), 40);
-  dicht(R.hitteOp(staat({ tier: 'hr', hitte: 50 }), T0 + 1200 * S), 50 - 1200 / 78);
+  dicht(R.hitteOp(staat({ tier: 'hr', hitte: 50 }), T0 + 1200 * S), 50 - 1200 / (120 / 1.4));
   dicht(R.hitteOp(staat({ hitte: 5 }), T0 + 3600 * S), 0);
   assert.deepEqual([0, 19, 20, 39, 40, 60, 80, 94.9, 95, 100].map(R.sterren), [0, 0, 1, 1, 2, 3, 4, 4, 5, 5]);
 });
@@ -119,7 +119,7 @@ test('nu(): cel loopt af op zijn eigen moment (hitte −20), ziekenhuis daarna g
 test('celstraf: straf × (1 + hitte/200) × recidive × (1 − korting) × L, hooguit 60 minuten', () => {
   const st = staat();
   assert.equal(R.celDuurS(st, { straf: 10 }, T0), 600);
-  assert.equal(R.celDuurS(staat({ tier: 'vip' }), { straf: 10 }, T0), 480);
+  dicht(R.celDuurS(staat({ tier: 'vip' }), { straf: 10 }, T0), 600 / 1.2);
   dicht(R.celDuurS(st, { straf: 10, hitte: 100 }, T0), 900);
   const rec = staat({ arrestaties: [T0 - 3600 * S, T0 - 7200 * S, T0 - 25 * 3600 * S] });
   dicht(R.celDuurS(rec, { straf: 10 }, T0), 600 * 1.2, 1e-6);
@@ -128,7 +128,7 @@ test('celstraf: straf × (1 + hitte/200) × recidive × (1 − korting) × L, ho
   dicht(R.celDuurS(staat({ charisma: 10 }), { straf: 10 }, T0), 540, 1e-6);
   dicht(R.celDuurS(staat({ charisma: 25 }), { straf: 10, korting: 0.3 }, T0), 360, 1e-6);
   assert.equal(R.celDuurS(st, { straf: 100 }, T0), 3600);
-  assert.equal(R.celDuurS(staat({ tier: 'hr' }), { straf: 100 }, T0), 3600 * 0.65);
+  dicht(R.celDuurS(staat({ tier: 'hr' }), { straf: 100 }, T0), 3600 / 1.4);
   assert.equal(R.celDuurS(st, { straf: 0 }, T0), 0);
 });
 
@@ -143,7 +143,7 @@ test('borg en ziekenhuis: Gangster 20 minuten is € 1.631, zwart via een advoca
   assert.equal(R.eigenRisico(staat()), 30 * E.W(0));
   assert.equal(R.ontslag(staat({ rang: 3 })), Math.round(60 * E.W(3)));
   assert.equal(R.ziekenhuisDuurS(staat()), 1200);
-  assert.equal(R.ziekenhuisDuurS(staat({ tier: 'hr' })), 780);
+  dicht(R.ziekenhuisDuurS(staat({ tier: 'hr' })), 1200 / 1.4);
 });
 
 test('grenzen en lijsten: sleutels, soorten, munten, plafond', () => {
@@ -193,12 +193,12 @@ test('laad maakt de rijen aan met een volle tank; energie rekent met de tijd van
   assert.equal(st.hp.w, 100);
   assert.equal(st.hitte.w, 0);
 
-  // tank leeg tien minuten geleden: nu 12,5 erbij (VIP, 75 per uur)
+  // tank leeg tien minuten geleden: nu 12 erbij (VIP, 72 per uur)
   await db.q('UPDATE bron SET energie_w = 0, energie_t = ? WHERE account_id = ?', [new Date(nu - 600 * S), id]);
   const b = await bron.bekijk(db, id, nu);
-  dicht(b.energie.w, 12.5, 1e-6);
+  dicht(b.energie.w, 12, 1e-6);
   // dezelfde rij later bekeken: meer, maar nooit boven wat de tijd toelaat
-  dicht((await bron.bekijk(db, id, nu + 3600 * S)).energie.w, 87.5, 1e-6);
+  dicht((await bron.bekijk(db, id, nu + 3600 * S)).energie.w, 84, 1e-6);
 
   // beginnersdag op de server: een account van een uur oud vult 3 × zo snel
   const nieuw = await account(0, new Date(nu - 3600 * S));
@@ -258,7 +258,7 @@ test('wachttijd per actie, met de lidfactor; rang en energie worden gecontroleer
   const nu = Date.now();
   const k = MIS.klus('bedelen');
   const tot = (await doe(id, nu, async o => wacht.zetTimer(o.c, id, 'klus:' + k.id, 'klusWacht', 'vip', o.nu, { klus: k }))).antwoord;
-  assert.equal(tot, nu + k.wacht * 0.8 * S);
+  assert.ok(Math.abs(tot - (nu + k.wacht / 1.2 * S)) <= 1, 'VIP: 15 s gedeeld door 1,2');
   const eis = t => doe(id, t, async o => wacht.eisKlus(o.c, id, await bron.laad(o.c, id, o.nu), k.id, o.nu));
   await assert.rejects(eis(nu + 10 * S), e => fout('wacht')(e) && e.extra.tot === tot && e.status === 429);
   assert.equal((await eis(tot)).antwoord.id, 'bedelen');
@@ -286,11 +286,11 @@ test('gezondheid 0: ziekenhuis ×L met eigen risico van de bank, nooit onder nul
   })).antwoord;
   assert.deepEqual(uit.a, { hp: 70, ziekenhuis: null });
   assert.equal(uit.b.hp, 0);
-  assert.equal(uit.b.ziekenhuis.tot, nu + 780 * S);
+  assert.ok(Math.abs(uit.b.ziekenhuis.tot - (nu + 1200 / 1.4 * S)) <= 1, 'High roller: 20 min gedeeld door 1,4');
   assert.equal(uit.b.ziekenhuis.eigenRisico, 10000, 'eigen risico is 30 × W(0) = € 300, er stond € 100');
   assert.equal((await tegoed.lees(db, id)).bank, 0);
   await assert.rejects(doe(id, nu + MIN, async o => wacht.eisKlus(o.c, id, await bron.laad(o.c, id, o.nu), 'bedelen', o.nu)), fout('in_ziekenhuis'));
-  const later = await bron.bekijk(db, id, nu + 780 * S + 10 * MIN);
+  const later = await bron.bekijk(db, id, uit.b.ziekenhuis.tot + 10 * MIN);
   dicht(later.hp.w, 60, 1e-6);
   assert.equal(later.ziekenhuis, null);
   assert.ok((await tegoed.afstem(db, id)).ok);

@@ -5,7 +5,7 @@
 .ee-uitleg li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s-3);align-items:start}
 .ee-uitleg p{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .ee-uitleg b{color:var(--tekst);font-weight:var(--g-half)}
-.ee-nr{display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;font-family:var(--f-kop);font-weight:var(--g-kop);
+.ee-nr{display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:50%;font-family:var(--f-sub);font-weight:var(--g-kop);
   color:var(--op-messing);background:linear-gradient(180deg,var(--c-goud-licht),var(--c-goud));box-shadow:inset 0 -2px 0 var(--c-goud-diep)}
 .ee-zaden{display:grid;gap:var(--s-2);margin:0}
 .ee-zaden>div{display:grid;gap:2px;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);background:var(--bg-diep);box-shadow:inset 0 0 0 1px var(--lijn);min-inline-size:0}
@@ -24,7 +24,7 @@
 .ee-uitslag:empty{display:none}
 .ee-uitslag.is-ok{box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--geld) 55%,transparent)}
 .ee-uitslag.is-mis{box-shadow:inset 0 0 0 1px var(--gezocht)}
-.ee-uitslag__kop{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
+.ee-uitslag__kop{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);text-transform:uppercase;letter-spacing:.03em}
 .ee-uitslag.is-ok .ee-uitslag__kop{color:var(--geld)}
 .ee-uitslag.is-mis .ee-uitslag__kop{color:var(--gezocht)}
 .ee-stappen{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}

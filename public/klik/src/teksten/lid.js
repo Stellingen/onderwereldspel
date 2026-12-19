@@ -21,8 +21,8 @@
 
   return Object.freeze({
     titel: 'Lidmaatschap',
-    zin: 'Het klikspel is gratis. Met VIP of High roller ga je sneller en speel je de Pixelstad. Opzeggen kan altijd.',
-    zinNu: 'Het klikspel is gratis. Met VIP of High roller ga je sneller en heb je meer ruimte. Opzeggen kan altijd.',
+    zin: 'Het klikspel is gratis. Met VIP of High roller ga je wat sneller en speel je de Pixelstad. Opzeggen kan altijd.',
+    zinNu: 'Het klikspel is gratis. Met VIP of High roller ga je wat sneller. Opzeggen kan altijd.',
     maanden: Object.freeze(['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']),
     terug: 'Jij',
 
@@ -50,19 +50,30 @@
     kaart: Object.freeze({
       kop: 'De kaart',
       sub: 'Drie maten. Elke maat heeft alles van de maat ervoor, en meer.',
+      // de lijn bovenaan: één getal per maat (LID.lijn) en wat het betekent
+      lijn: Object.freeze({
+        uitleg: 'Eén getal per maat. Zo snel komt je energie terug, zo hoog is je loon per uur, en zoveel sneller gaat alles wat duurt. Meer energie is meer klussen per dag.',
+        verdienen: 'Loon per uur',
+        verdienenW: function (plus) { return plus ? plus + '% hoger' : 'gewoon'; },
+        wachten: 'Wachten',
+        wachtenW: function (klus, plus) { return 'klus ' + klus + (plus ? ', cel en training korter' : ''); },
+        energie: 'Energie',
+        energieW: function (perUur, tank) { return perUur + ' per uur, tank ' + tank; },
+        gelijk: 'Per klus is alles gelijk: dezelfde kans, dezelfde buit. Ook de kansen in het casino en de prijzen in de winkel zijn voor iedereen hetzelfde.'
+      }),
       strook: 'Naar de maat',
       perMaand: 'per maand',
       jaar: function (bedrag) { return 'of ' + bedrag + ' per jaar, voor de prijs van tien maanden'; },
       zin: Object.freeze({
         gratis: 'Het hele klikspel, met alle klussen.',
-        vip: 'De Pixelstad, en minder wachten.',
-        hr: 'Alles van VIP, en de rijke kant van de stad.'
+        vip: '120%, en de Pixelstad.',
+        hr: '140%, en de rijke kant van de stad.'
       }),
       // zolang de Pixelstad dicht is (tot LID.STAD_OPENT)
       zinNu: Object.freeze({
         gratis: 'Het hele klikspel, met alle klussen.',
-        vip: 'Minder wachten en meer ruimte.',
-        hr: 'Alles van VIP, en nog sneller.'
+        vip: '120%: wat sneller door het spel.',
+        hr: '140%: nog wat sneller.'
       }),
       stadLater: function (datum) { return 'De Pixelstad opent op ' + datum + '. Leden krijgen daar dan meer.'; },
       label: Object.freeze({ hr: 'Alles erin' }),
@@ -71,14 +82,11 @@
       nu: 'Dit heb je nu',
       jij: 'jij',
       nuTot: function (datum) { return 'Dit heb je nu, tot ' + datum; },
-      groep: Object.freeze({ tempo: 'Tempo', gemak: 'Gemak', overzicht: 'Overzicht', plekken: 'Plekken', grenzen: 'Inzetgrenzen', stad: 'De Pixelstad' }),
+      groep: Object.freeze({ gemak: 'Gemak', overzicht: 'Overzicht', plekken: 'Plekken', grenzen: 'Inzetgrenzen', stad: 'De Pixelstad' }),
 
       // de regels per maat: elke functie krijgt de waarde(n) uit LID voor die maat
-      energie: function (perUur, tank) { return perUur + ' energie per uur, tank van ' + tank; },
-      wacht: function (korter) { return korter ? 'Wachttijden ' + korter + ' korter' : 'Gewone wachttijden'; },
-      boost: function (aantal, per) { return 'Extra XP: ' + aantal + ' keer per ' + per + '. Telt alleen op klussen, niet op huurmoord.'; },
-      training: function (plekken, wachtrij) {
-        return mv(plekken, 'training', 'trainingen') + ' tegelijk' + (wachtrij ? ', ' + wachtrij + ' in de wachtrij' : '');
+      training: function (wachtrij) {
+        return wachtrij ? mv(wachtrij, 'training', 'trainingen') + ' in de wachtrij' : 'Geen wachtrij bij trainen';
       },
       kluis: function (vanzelf) { return vanzelf ? 'Zwart geld gaat vanzelf naar je kluis thuis, als je er een hebt' : 'Zwart geld breng je zelf naar je kluis'; },
       baantjes: function (n) { return mv(n, 'baantje', 'baantjes') + ' tegelijk'; },
@@ -90,7 +98,7 @@
       outfits: function (n) { return mv(n, 'outfit', 'outfits') + ' bewaren'; },
       garage: function (n) { return mv(n, 'auto', 'auto’s') + ' in je garage'; },
       deposito: function (n) { return mv(n, 'deposito', 'deposito’s') + ' tegelijk'; },
-      casino: function (meer) { return meer ? 'Inzet en uitbetaling in het casino ' + meer + ' hoger' : 'Gewone grenzen in het casino'; },
+      casino: function (meer) { return meer ? 'Inzetgrens en dagwinst in het casino ' + meer + ' hoger' : 'Gewone grenzen in het casino'; },
       witwas: function (meer) { return meer ? 'Per dag ' + meer + ' meer witwassen' : 'Gewone grens voor witwassen'; },
       stadToegang: function (plekken, achter) {
         if (!plekken) return 'Even rondkijken en één proefrit';
@@ -156,7 +164,7 @@
     // ---------------------------------------------------------------- geruststellingen
     gerust: Object.freeze([
       Object.freeze({ kop: 'Opzeggen kan altijd.', tekst: 'In het spel of op de site, met twee klikken. Je houdt alles wat je hebt verdiend.' }),
-      Object.freeze({ kop: 'Kansen zijn niet te koop.', tekst: 'Je kans en je buit zijn voor iedereen gelijk, ook in het casino.' }),
+      Object.freeze({ kop: 'Kansen zijn niet te koop.', tekst: 'Je kans en je buit per klus zijn voor iedereen gelijk. In het casino zijn de kansen en de uitbetaling ook gelijk.' }),
       Object.freeze({ kop: 'Spelgeld blijft spelgeld.', tekst: 'Je kunt het niet kopen en niet laten uitbetalen.' })
     ]),
 
@@ -174,7 +182,7 @@
 
     gelijk: Object.freeze({
       kop: 'Gelijk voor iedereen',
-      tekst: 'Dit kun je niet kopen. Betalen maakt je sneller, niet beter.'
+      tekst: 'Dit kun je niet kopen. Betalen maakt je wat sneller, niet beter. Er is één ranglijst voor iedereen.'
     }),
 
     account: 'Opzeggen en je gegevens vind je onder',

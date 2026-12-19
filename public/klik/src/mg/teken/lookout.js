@@ -2,7 +2,9 @@
  *
  * Een straat bij nacht: twee ramen boven, een deur en een steeg onder, elk met een nummer (1 tot 4). Jij staat onderaan op de
  * stoep (je eigen personage van opzij, sprites van het raamwerk). Duikt er iemand op, dan gaat daar het licht aan en komt
- * een buste omhoog (andere personen uit hetzelfde model, elk op een vast zaad; nooit jouw sleutel). Onder de figuur loopt
+ * iemand tevoorschijn (andere personen uit hetzelfde model, elk op een vast zaad; nooit jouw sleutel). Hij heeft jouw maat
+ * (M1, 19 december: eerst vulde een buste het halve raam, drie keer zo groot als jij): achter een raam zie je hem vanaf
+ * zijn middel boven de vensterbank, in de deur en de steeg staat hij helemaal, met zijn voeten op de drempel. Onder de figuur loopt
  * een balkje leeg: zo lang heb je om te kiezen.
  *
  * Waarom een keuze goed of fout was: de gekozen plek krijgt een rand in de kleur van de uitslag (groen raak, rood fout,
@@ -33,7 +35,10 @@
   const UIT = { precies: K.geld, raak: K.geld, fout: K.gezocht, vroeg: K.gezocht, laat: K.gezocht, tijd: K.gezocht };
   // tekst-check: uitzondering aanhalingsteken lettertypenamen voor het canvas, geen spelerstekst
   const FONT = '"Schibsted Grotesk", "SG-fb", system-ui, sans-serif';
-  const BUSTE = 128;                          // maat van een buste in spel-eenheden
+  // jij en de anderen op één schaal: jouw lengte (beeld) is 168, de man zelf 0,93 daarvan (156 = 1,80 m; de deur is 174 hoog)
+  const LENGTE = 168;
+  const MAAT = Math.round(LENGTE * 0.93 * 812 / 750);   // hoogte van een heel beeld (Man.KADER.heel) met een man van die lengte
+  const MAAT_B = Math.round(MAAT * 220 / 430), VOET = 782 / 812, BANK = 78;   // breedte, voeten in het beeld, kruin boven de bank
 
   function rr(g, x, y, b, h, r) {
     g.beginPath();
@@ -109,7 +114,8 @@
         const b = { rustig: null, bang: null };
         for (const stm of ['rustig', 'bang']) {
           // lukt een buste niet, dan staat er een silhouet (het spel blijft speelbaar)
-          try { P.beeld(spec, { beeld: 'buste', maat: Math.round(BUSTE * css), dpr, stemming: stm }).then(bm => { b[stm] = bm; }, () => {}); } catch (e) { /* silhouet */ }
+          if (stm !== 'rustig') continue;
+          try { P.beeld(spec, { beeld: 'heel', maat: Math.round(MAAT * css), dpr, stemming: stm }).then(bm => { b.rustig = b.bang = bm; }, () => {}); } catch (e) { /* silhouet */ }
         }
         return b;
       });
@@ -226,11 +232,12 @@
         const bm = staat.bustes[wie % staat.bustes.length];
         const beeld = bm && (bang && bm.bang ? bm.bang : bm.rustig);
         const p = V.plekken[plek];
-        const bx = Math.round(q.x + q.b / 2 - BUSTE / 2 + (p.soort === 'steeg' ? -18 : 0));
-        const by = Math.round(q.y + q.h - BUSTE + 8 + omhoog * 70);
+        // voeten: in de deur en de steeg op de drempel, achter een raam onder de bank (de kruin BANK boven de bank)
+        const cx = Math.round(q.x + q.b / 2 + (p.soort === 'steeg' ? -18 : 0));
+        const voet = Math.round((p.soort === 'raam' ? q.y + q.h - BANK + MAAT * (VOET - 32 / 812) : q.y + q.h) + omhoog * 40);
         g.save(); g.beginPath(); g.rect(q.x, q.y, q.b, q.h); g.clip();
-        if (beeld) g.drawImage(beeld, bx, by, BUSTE, BUSTE);
-        else silhouet(g, bx + BUSTE / 2, by + BUSTE);
+        if (beeld) g.drawImage(beeld, cx - MAAT_B / 2, voet - Math.round(MAAT * VOET), MAAT_B, MAAT);
+        else { g.translate(cx, voet - Math.round(MAAT * (VOET - 32 / 812))); g.scale(0.4, 0.4); silhouet(g, 0, 102); }
         g.restore();
         // zo lang heb je nog: een balkje onder de figuur dat leegloopt
         if (s.fase === 'zicht') {
@@ -263,7 +270,7 @@
         const p = V.plekken[vers.gekozen];
         g.strokeStyle = K.messingLicht; g.lineWidth = 2; g.beginPath(); g.moveTo(292, 572); g.lineTo(p.x + p.b / 2, p.y + p.h / 2); g.stroke();
       }
-      if (tk.persoon) tk.persoon.teken(g, naamJij(tk, s, t), BEW ? 312 : 300, 712, 168, BEW ? undefined : { spiegel: true });
+      if (tk.persoon) tk.persoon.teken(g, naamJij(tk, s, t), BEW ? 312 : 300, 712, LENGTE, BEW ? undefined : { spiegel: true });
     },
 
     hud(spel) {

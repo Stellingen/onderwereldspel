@@ -15,7 +15,7 @@
 .ag-kaart.is-bezig{opacity:.75;transform:scale(.99)}
 .ag-kaart__kop{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}
 .ag-kaart__ico{display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:10px;background:var(--tint-messing);color:var(--messing-tekst);flex:none}
-.ag-kaart__naam{font-family:var(--f-kop);font-size:var(--t-xl);line-height:var(--l-xl);margin:0;flex:1 1 auto}
+.ag-kaart__naam{font-family:var(--f-sub);font-size:var(--t-xl);line-height:var(--l-xl);margin:0;flex:1 1 auto;text-transform:uppercase;letter-spacing:.03em}
 .ag-kaart__tekst{color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);margin:0}
 .ag-kaart__regels{margin:0;display:flex;flex-direction:column;gap:6px}
 .ag-kaart__regels>div{display:flex;flex-direction:column;gap:1px;font-size:var(--t-s);line-height:var(--l-s);padding:8px 10px;border-radius:var(--r-m);background:var(--vlak-2)}

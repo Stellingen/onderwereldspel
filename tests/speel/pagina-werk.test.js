@@ -4,7 +4,7 @@
 //  2. baantje: kiezen en starten via de server, de dienst toont een afteller en Stoppen vraagt eerst; een afgelopen dienst
 //     (in de database teruggezet) geeft "Haal € … op" en het loon staat daarna op de bank; de lidtabel klopt (1, 1, 2);
 //  3. dealen: inkopen bij de groothandel, verkopen in een buurt; daarna de wachttijd als afteller, de prijsstand met een
-//     afteller tot het volgende uur, en de wachttijden per lidmaatschap (2 min, 1 min 36 s, 1 min 18 s);
+//     afteller tot het volgende uur, en de wachttijden per lidmaatschap (2 min, 1 min 40 s, 1 min 26 s);
 //  4. een knop die niet kan, zegt waarom (te weinig contant bij inkopen);
 //  5. auto's: stelen via de server (een aanpak kiezen, "Snel, zonder spel": een poging met ticket die meteen de
 //     overslaan-uitkomst krijgt; het spel zelf zit in stromen/carjack) met uitslag en wachttijd; een auto in de garage (database) staat als kaart en gaat via
@@ -145,7 +145,7 @@ test('dealen: inkopen, verkopen in een buurt, wachttijd en prijzen met afteller;
     assert.equal(await page.locator('.deal-buurt').count(), 14);
     // de lidtabel van de wachttijd na een ronde
     await page.click('.werk-deal .werk-meer summary');
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.werk-deal .werk-lid tbody td')].map(td => td.textContent)), ['2 min', '1 min 36 s', '1 min 18 s']);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.werk-deal .werk-lid tbody td')].map(td => td.textContent)), ['2 min', '1 min 40 s', '1 min 26 s']);
     // inkopen: 10 stuks
     const zwart0 = await page.evaluate(() => T.tegoed.zwart);
     const knop = await tekst(page, '[data-actie="deal-inkoop"]');

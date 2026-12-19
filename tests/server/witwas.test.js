@@ -203,7 +203,7 @@ test('dagplafond volgt het lidmaatschap (×1 / ×1,25 / ×1,5); kosten zijn voor
   const v = await vraag('/api/witwas', { id: await account({ tier: 'vip' }) });
   const h = await vraag('/api/witwas', { id: await account({ tier: 'hr' }) });
   assert.equal(route(v, 'kees').plafond, E.centen(E.I(19) * LID.witwasPlafond.vip));
-  assert.equal(route(h, 'kees').plafond, E.centen(E.I(19) * 1.5));
+  assert.equal(route(h, 'kees').plafond, E.centen(E.I(19) * 1.4));   // de lijn, 19 dec
   for (const n of ['kees', 'crypto']) {
     assert.equal(route(g, n).kosten, route(v, n).kosten);
     assert.equal(route(g, n).kosten, route(h, n).kosten);

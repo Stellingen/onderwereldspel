@@ -5,7 +5,10 @@
  * Wat de drie slots delen. Dit bestand staat in elk van de drie bundels vóór het spel en meldt zich één keer aan als
  * OW.casino.slot. Een slot zegt OW.casino.spel(id, { maak: schil => OW.casino.slot.maak(schil, spec) }).
  *
- *   spec = { id, klasse, koop: [{keuze, prijs, titel, tekst}], scene() → svg-tekst voor de achtergrond, maak(api) → spel }
+ *   spec = { id, klasse, koop: [{keuze, prijs, titel, tekst}], ante: {prijs (in honderdsten), tekst} of niets,
+ *            scene() → svg-tekst voor de achtergrond, maak(api) → spel }
+ *   Ante en Bonus kopen staan als knoppen in een rij boven de draaiknop (C1, 19 december), niet in het menu: Ante aan/uit
+ *   (de draai kost dan prijs/100 × je inzet, bonus vaker), Bonus kopen opent één bevestiging met de prijs.
  *   spel = { kast(W, H) → {breed, hoog}  de maat van het doek bij de ruimte die er is
  *            bak(b)                      atlas en basis bakken (na het eerste beeld, één keer per maat en dpr)
  *            begin(klok)                 de rollen gaan meteen draaien (vóór het antwoord van de server)
@@ -266,6 +269,8 @@
 
     // ---------------------------------------------------------------- opbouw
     const KOOP = spec.koop || [];
+    const ANTE = spec.ante || null;
+    let ante = !!(ANTE && vk.ante);
     schil.veld.replaceChildren();
     OW.morph(schil.veld, h`<div class="slot slot--${spec.klasse}" data-fase="rust">
       <div class="slot__strook">
@@ -283,14 +288,17 @@
       </div>
       <p class="slot__lijnen" data-lijnen aria-hidden="true"></p>
     </div>`.html);
-    OW.morph(schil.balk, h`<div class="sl-balk">
+    OW.morph(schil.balk, h`<div class="sl-wrap">${ANTE || KOOP.length ? h`<div class="sl-extra">
+      ${ANTE ? h`<button type="button" class="sl-extra__knop sl-extra__ante" data-sl="ante" aria-pressed="false"><span class="sl-extra__titel">Ante</span><span class="sl-extra__sub" data-antesub></span></button>` : ''}
+      ${KOOP.length ? h`<button type="button" class="sl-extra__knop sl-extra__koop" data-sl="koop" aria-haspopup="dialog"><span class="sl-extra__titel">Bonus kopen</span><span class="sl-extra__sub getal" data-koopsub></span></button>` : ''}
+    </div>` : ''}<div class="sl-balk">
       <button type="button" class="sl-balk__knop sl-balk__snel" data-sl="snel" aria-label="Snelheid">${ico('snel')}<span data-snel>1×</span></button>
       <button type="button" class="sl-balk__knop sl-balk__rond" data-sl="min" aria-label="Lagere inzet">${ico('min')}</button>
       <button type="button" class="sl-balk__draai" data-sl="draai"><span class="sl-balk__woord" data-woord>Draai</span><span class="sl-balk__inzet getal" data-inzet></span></button>
       <button type="button" class="sl-balk__knop sl-balk__rond" data-sl="plus" aria-label="Hogere inzet">${ico('plus')}</button>
       <button type="button" class="sl-balk__knop sl-balk__auto" data-sl="auto" aria-haspopup="dialog"><span data-auto>Auto</span></button>
-      <button type="button" class="sl-balk__knop" data-sl="meer" aria-haspopup="dialog" aria-label="Meer: bonus kopen en uitleg">${ico('meer')}</button>
-    </div>`.html);
+      <button type="button" class="sl-balk__knop" data-sl="meer" aria-haspopup="dialog" aria-label="Meer: uitleg en bonus kopen">${ico('meer')}</button>
+    </div></div>`.html);
 
     const q = s => schil.veld.querySelector(s), qb = s => schil.balk.querySelector(s);
     const el = {
@@ -298,7 +306,8 @@
       hud: q('[data-hud]'), teller: q('[data-teller]'), extra: q('[data-extra]'), bonus: q('[data-bonus]'), banner: q('[data-banner]'),
       bkop: q('[data-bkop]'), bbedrag: q('[data-bbedrag]'), bsub: q('[data-bsub]'), lijnen: q('[data-lijnen]'),
       draai: qb('[data-sl="draai"]'), woord: qb('[data-woord]'), inzet: qb('[data-inzet]'), min: qb('[data-sl="min"]'), plus: qb('[data-sl="plus"]'),
-      snel: qb('[data-snel]'), snelKnop: qb('[data-sl="snel"]'), auto: qb('[data-auto]'), autoKnop: qb('[data-sl="auto"]')
+      snel: qb('[data-snel]'), snelKnop: qb('[data-sl="snel"]'), auto: qb('[data-auto]'), autoKnop: qb('[data-sl="auto"]'),
+      ante: qb('[data-sl="ante"]'), anteSub: qb('[data-antesub]'), koop: qb('[data-sl="koop"]'), koopSub: qb('[data-koopsub]')
     };
     // de achtergrond: een getekende plek (één svg als achtergrond, geen extra elementen)
     if (spec.scene) {
@@ -416,14 +425,31 @@
     function bannerWeg() { el.banner.hidden = true; if (bannerDicht) { const r = bannerDicht; bannerDicht = null; r(); } }
 
     // ---------------------------------------------------------------- balk
-    function kost(k) { const def = KOOP.find(x => x.keuze === k); return inzet * (def ? def.prijs : 1); }
+    function kost(k) {
+      const def = KOOP.find(x => x.keuze === k);
+      if (def) return inzet * def.prijs;
+      return ante && ANTE ? inzet * ANTE.prijs / 100 : inzet;
+    }
     function tekenBalk() {
-      el.inzet.textContent = bedrag(inzet);
+      el.inzet.textContent = bedrag(kost());
+      if (el.ante) {
+        el.ante.setAttribute('aria-pressed', ante ? 'true' : 'false');
+        el.ante.classList.toggle('is-aan', ante);
+        el.anteSub.textContent = ante ? `Aan · ${bedrag(kost())}` : 'Uit · bonus vaker';
+        el.ante.setAttribute('aria-label', ante ? `Ante staat aan: je draai kost ${bedrag(kost())} en de bonus valt vaker. Tik om uit te zetten.`
+          : `Ante staat uit. Aanzetten: je draai kost ${ANTE.prijs / 100 === 1.25 ? '1,25' : String(ANTE.prijs / 100).replace('.', ',')} keer je inzet en de bonus valt vaker.`);
+        el.ante.disabled = fase === 'speelt' || !!auto;
+      }
+      if (el.koop) {
+        const p = KOOP.length ? Math.min(...KOOP.map(kp => kp.prijs)) * inzet : 0;
+        el.koopSub.textContent = (KOOP.length > 1 ? 'vanaf ' : '') + bedrag(p);
+        el.koop.disabled = fase === 'speelt' || !!auto;
+      }
       const i = treden.indexOf(inzet);
       el.min.disabled = fase === 'speelt' || !!auto || i <= 0;
       el.plus.disabled = fase === 'speelt' || !!auto || i < 0 || i >= treden.length - 1;
       el.woord.textContent = fase === 'speelt' ? (auto ? 'Sneller' : 'Sneller') : 'Draai';
-      el.draai.setAttribute('aria-label', fase === 'speelt' ? 'Sneller: naar de uitslag' : `Draai voor ${bedrag(inzet)}`);
+      el.draai.setAttribute('aria-label', fase === 'speelt' ? 'Sneller: naar de uitslag' : `Draai voor ${bedrag(kost())}${ante ? ', met ante' : ''}`);
       const s = schil.snelheid();
       el.snel.textContent = s + '×';
       el.snelKnop.setAttribute('aria-label', `Snelheid ${s}×, tik voor ${s === 3 ? 1 : s + 1}×`);
@@ -481,7 +507,7 @@
       api.wek();
       klank('start');
       api.info(keuze.koop ? 'Je koopt de bonus…' : (spec.draaiTekst || 'De rollen draaien…'));
-      const r = await schil.ronde({ inzet, keuze: keuze.koop ? { koop: keuze.koop } : {} });
+      const r = await schil.ronde({ inzet, keuze: keuze.koop ? { koop: keuze.koop } : ante && ANTE ? { ante: true } : {} });
       if (!r) {
         fase = 'rust';
         film = null;
@@ -622,6 +648,36 @@
       if (zin) { schil.melding(zin); schil.zeg(zin); }
     }
 
+    // ---------------------------------------------------------------- ante en bonus kopen (knoppen boven Draai)
+    function zetAnte() {
+      if (!ANTE || fase === 'speelt' || auto) return;
+      ante = !ante; vk.ante = ante; schil.bewaar();
+      tekenBalk();
+      schil.zeg(ante ? `Ante aan. Je draai kost nu ${bedrag(kost())}.` : 'Ante uit.');
+      if (C.geluid) C.geluid.speel('fiche');
+    }
+    function koopBlad(opener) {
+      if (fase === 'speelt' || auto) return;
+      const S = schil.saldo();
+      const v = OW.venster({
+        titel: 'Bonus kopen', opener, klasse: 'blad--casino blad--slot',
+        inhoud: h`<div class="stapel">
+          ${KOOP.map(kp => h`<div class="sl-koop">
+            <div class="sl-koop__tekst"><p class="sl-koop__titel">${kp.titel}</p><p class="sl-koop__uitleg">${kp.tekst}</p></div>
+            <button type="button" class="knop knop--hoofd sl-koop__knop" data-koop="${String(kp.keuze)}" ${kp.prijs * inzet > S ? OW.ruw('disabled') : ''}>Koop voor ${bedrag(kp.prijs * inzet)}</button>
+          </div>`)}
+          <p class="sl-koop__klein">${KOOP.length === 1 ? `${KOOP[0].prijs} keer` : 'Een vast aantal keer'} je inzet van ${bedrag(inzet)}. Kopen betaalt gemiddeld iets minder terug dan gewoon draaien (zie Zo werkt het). Een lagere inzet maakt de bonus goedkoper.</p>
+        </div>`
+      });
+      v.el.addEventListener('click', e => {
+        const b = e.target.closest('[data-koop]');
+        if (!b || b.disabled) return;
+        const s = b.getAttribute('data-koop');
+        v.sluit();
+        draai({ koop: s === 'true' ? true : s });
+      });
+    }
+
     // ---------------------------------------------------------------- meer: bonus kopen, uitleg
     function meerBlad(opener) {
       if (fase === 'speelt') return;
@@ -654,9 +710,11 @@
       else if (wat === 'snel') snelheid();
       else if (wat === 'auto') { if (auto) stopAuto('Automatisch spelen gestopt.'); else autoBlad(knop); }
       else if (wat === 'meer') meerBlad(knop);
+      else if (wat === 'ante') zetAnte();
+      else if (wat === 'koop') koopBlad(knop);
       else if (wat === 'eind') versnel(2);
     }
-    const VENSTER = new Set(['auto', 'meer']);
+    const VENSTER = new Set(['auto', 'meer', 'koop']);
     function opDown(e) {
       if (e.button !== 0) return;
       const k = e.target.closest('[data-sl]');
@@ -753,8 +811,8 @@
     // eerste beeld meteen, met een eenvoudige tekening; de atlas na het eerste beeld
     if (BAK.size && BAK.has(maat.breed + 'x' + maat.hoog + '@' + brd.dpr)) bakNu();
     else w.requestAnimationFrame(() => setTimeout(() => { if (!gestopt) bakNu(); }, 0));
-    if (document.fonts && document.fonts.load && !document.fonts.check('700 20px Bitter')) {
-      document.fonts.load('700 20px Bitter').then(() => { if (gestopt || fase === 'speelt') return; bakNu(true); }).catch(() => {});
+    if (document.fonts && document.fonts.load && !document.fonts.check('800 20px "Big Shoulders Text"')) {
+      Promise.all([document.fonts.load('800 20px "Big Shoulders Text"'), document.fonts.load('900 20px "Big Shoulders Display"')]).then(() => { if (gestopt || fase === 'speelt') return; bakNu(true); }).catch(() => {});
     }
 
     // ---------------------------------------------------------------- hervatten

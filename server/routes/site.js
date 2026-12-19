@@ -112,10 +112,16 @@ function zonderDag(tokens) {
   return tokens.slice(0, begin) + tokens.slice(i + 1);
 }
 
-// De fonts van het klikspel, zonder Schibsted 600: de site houdt het bij twee bestanden (FEITEN §11.5)
+// De fonts van het klikspel, zonder Schibsted 600 en Big Shoulders Text: de site houdt het bij twee bestanden (FEITEN §11.5).
+// Zonder Text valt --f-sub terug op "BST-fb": Big Shoulders Display op de maat van Text (hetzelfde bestand als de koppen).
 function fontsVoorSite(css) {
-  const zonder = css.replace(/@font-face\{font-family:"Schibsted Grotesk";font-style:normal;font-weight:600;[^}]*\}/, '');
-  if (zonder === css) throw new Error('site: Schibsted 600 niet gevonden in 01-fonts.css');
+  let zonder = css;
+  for (const [naam, rx] of [['Schibsted 600', /@font-face\{font-family:"Schibsted Grotesk";font-style:normal;font-weight:600;[^}]*\}/],
+    ['Big Shoulders Text', /@font-face\{font-family:"Big Shoulders Text";[^}]*\}/]]) {
+    const na = zonder.replace(rx, '');
+    if (na === zonder) throw new Error(`site: ${naam} niet gevonden in 01-fonts.css`);
+    zonder = na;
+  }
   return zonder;
 }
 

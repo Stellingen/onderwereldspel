@@ -14,7 +14,7 @@
 /* speelsaldo groot: waar je mee speelt */
 .lobby__saldo{display:flex;flex-direction:column;gap:2px}
 .lobby__saldo-naam,.lobby__saldo-uit{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
-.lobby__saldo-getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
+.lobby__saldo-getal{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:var(--l-2xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
 
 .lobby__kop{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);color:var(--tekst-2);margin-block-end:var(--s-2)}
 
@@ -39,7 +39,7 @@
 .jouw__kaart.is-druk{transform:scale(.98)}
 .jouw__kaart:focus-visible{outline:none;box-shadow:var(--focus)}
 .jouw__tekst{flex:1;min-inline-size:0;display:grid;gap:2px}
-.jouw__titel{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--c-goud-licht)}
+.jouw__titel{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--c-goud-licht);text-transform:uppercase;letter-spacing:.03em}
 .jouw__sub{font-size:var(--t-xs);line-height:var(--l-xs);color:#D8CFBF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jouw__speel{flex:none;display:inline-flex;align-items:center;gap:4px;min-block-size:40px;padding:0 14px;border-radius:var(--r-rond);font-weight:var(--g-half);font-size:var(--t-s);
   color:var(--op-messing);background:linear-gradient(180deg,var(--messing-licht),var(--messing));box-shadow:inset 0 -2px 0 var(--messing-diep)}
@@ -53,22 +53,46 @@
 .lobby__tab:focus-visible{box-shadow:var(--focus)}
 
 /* tegels */
-.lobby__raster{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
-.tegel{position:relative;contain:layout paint;border-radius:var(--r-l)}
-.tegel__link{display:flex;flex-direction:column;block-size:100%;border-radius:var(--r-l);overflow:hidden;text-decoration:none;color:var(--tekst);
-  background:var(--vlak);box-shadow:0 0 0 1px var(--lijn),4px 5px 0 rgb(0 0 0 / .22);transition:transform var(--d-snel) var(--e-std)}
-.tegel__beeld{position:relative;display:block;aspect-ratio:16/10;background:var(--c-zaal);overflow:hidden}
-.tegel__beeld img{display:block;inline-size:100%;block-size:100%;object-fit:cover}
-.tegel__naam{display:flex;align-items:center;gap:6px;padding:10px 12px 0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-m);line-height:var(--l-m)}
+/* tegels als grote banner (C1, 19 december): beeld over de hele tegel, links de naam, één zin, labels en de terugbetaling */
+.lobby__raster{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+.tegel{position:relative;contain:layout paint;border-radius:var(--r-l);--tk:#F6D27A}
+.tegel__link{position:relative;display:block;block-size:100%;min-block-size:168px;border-radius:var(--r-l);overflow:hidden;text-decoration:none;color:#F4EFE3;
+  background:#120B10;box-shadow:0 0 0 1px color-mix(in oklab,var(--tk) 40%,transparent),4px 5px 0 rgb(0 0 0 / .3);transition:transform var(--d-snel) var(--e-std)}
+.tegel__beeld{position:absolute;inset:0;display:block;background:#120B10;overflow:hidden}
+.tegel__beeld img{display:block;inline-size:100%;block-size:100%;object-fit:cover;object-position:right center}
+.tegel__over{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-inline-size:62%;min-block-size:100%;padding:12px 14px 12px;
+  background:linear-gradient(90deg,rgb(8 4 8 / .55),rgb(8 4 8 / .3) 70%,transparent)}
+.tegel__soort{font-size:var(--t-xs);line-height:var(--l-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--tk);text-shadow:0 1px 2px #000}
+.tegel__naam{display:flex;align-items:center;gap:6px;font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-2xl);line-height:1;text-transform:uppercase;
+  letter-spacing:.02em;color:#FFF7E6;text-shadow:0 2px 0 rgb(0 0 0 / .55),0 0 18px color-mix(in oklab,var(--tk) 45%,transparent)}
+.tegel__kort{font-size:var(--t-xs);line-height:var(--l-xs);color:#E8DFC9;text-shadow:0 1px 2px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tegel__labels{display:flex;flex-wrap:wrap;gap:4px}
+.tegel__labels:empty{display:none}
+.tegel__label{padding:1px 7px;border-radius:999px;font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-half);background:rgb(12 8 10 / .78);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .22);color:#F4EFE3;white-space:nowrap}
+.tegel__label--koop{background:#5A1F98;box-shadow:inset 0 0 0 1px #C79BFF /* beeld */}
+.tegel__label--ante{background:#1C6B40;box-shadow:inset 0 0 0 1px #9BF0BE /* beeld */}
+.tegel__label--max{background:#5A4210;box-shadow:inset 0 0 0 1px #F2C64F /* beeld */}
+.tegel__regel{display:flex;align-items:center;gap:6px;font-size:var(--t-xs);line-height:var(--l-xs);color:#D9CFBD;text-shadow:0 1px 2px #000}
+.tegel__speel{display:inline-flex;align-items:center;gap:4px;margin-block-start:4px;padding:4px 12px;border-radius:999px;font-family:var(--f-sub);font-weight:var(--g-kop);
+  font-size:var(--t-s);text-transform:uppercase;letter-spacing:.04em;color:#1B1208;background:var(--tk);box-shadow:2px 3px 0 rgb(0 0 0 / .45)}
+.tegel--suikerbaron{--tk:#FF7AB8}.tegel--visdief{--tk:#5AD1FF}.tegel--draak{--tk:#FFB300}.tegel--hoogvlieger{--tk:#A9DCFF}.tegel--mijnenveld{--tk:#3FE395}
+.tegel--kraslot{--tk:#FFD86B}.tegel--blackjack{--tk:#6EE7A8}.tegel--roulette{--tk:#FF6A6A}.tegel--holdem{--tk:#C69BFF}.tegel--videopoker{--tk:#7FC8FF}
+.tegel--baccarat{--tk:#FF9BC0}.tegel--rad{--tk:#FFD86B}
 .tegel__fav{color:var(--gezocht)}
-.tegel__regel{display:flex;align-items:center;gap:6px;padding:2px 12px 12px;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
+/* casinokaart onder het speelsaldo */
+.lobby__kaart{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 12px;border-radius:var(--r-l);background:var(--vlak);box-shadow:0 0 0 1px var(--lijn);
+  color:var(--tekst);font-size:var(--t-s);line-height:var(--l-s);text-decoration:none;max-inline-size:none;margin:0}
+.lobby__kaart .ckaart__balk{flex-basis:100%;block-size:6px;border-radius:3px}
+.lobby__kaart .ckaart__nog{color:var(--tekst-2)}
+.lobby__kaart-kop{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--tekst-2)}
 .cvol{display:inline-flex;gap:3px}
 .cvol i{inline-size:6px;block-size:6px;border-radius:50%;background:var(--lijn-sterk)}
 .cvol i.aan{background:var(--messing-lijn)}
 .cvol i.half{background:color-mix(in oklab,var(--messing-lijn) 45%,var(--lijn-sterk))}
-.tegel__chip{position:absolute;inset:8px auto auto 8px;pointer-events:none;block-size:24px;font-size:var(--t-xs);box-shadow:2px 2px 0 rgb(0 0 0 / .3)}
+.tegel__chip{position:absolute;inset:auto 10px 10px auto;pointer-events:none;block-size:24px;font-size:var(--t-xs);box-shadow:2px 2px 0 rgb(0 0 0 / .3)}
 .tegel__info{position:absolute;inset:0 0 auto auto;display:grid;place-items:center;inline-size:44px;block-size:44px;border:0;background:transparent;color:var(--c-room);padding:0}
-.tegel__i{display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:rgb(12 8 10 / .72);font-family:var(--f-kop);font-weight:var(--g-kop);
+.tegel__i{display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:50%;background:rgb(12 8 10 / .72);font-family:var(--f-sub);font-weight:var(--g-kop);
   font-size:var(--t-s);box-shadow:0 0 0 1px rgb(255 255 255 / .18)}
 .tegel__info:hover .tegel__i{background:rgb(12 8 10 / .92)}
 .tegel__info:focus-visible{outline:none}
@@ -81,11 +105,15 @@
 .lobby__voet .link{display:inline;min-block-size:0;font-size:inherit;text-decoration:underline;text-underline-offset:2px}
 
 @media (width >= 640px){
-  .lobby__raster{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lobby__raster{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tegel__link{min-block-size:200px}
 }
 @media (width >= 1024px){
   .lobby__saldo-getal{font-size:var(--t-3xl);line-height:var(--l-3xl)}
-  .lobby__raster{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
+  .lobby__raster{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+  .tegel__link{min-block-size:220px}
+  .tegel__over{max-inline-size:58%;padding:16px 18px}
+  .lobby__kaart.cspel__kaart{max-inline-size:640px;margin-inline:0;padding:10px 14px}
   .jouw{grid-auto-columns:88px}
   .jouw__beeld{inline-size:84px;block-size:84px;border-radius:20px}
   .lobby__tabs{max-inline-size:460px}

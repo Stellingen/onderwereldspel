@@ -11,8 +11,9 @@ const E = require('./exact');
 const { D, stat, binom, stroom, fractie } = H;
 const SB = H.motor('suikerbaron@1')._, VD = H.motor('visdief@1')._, DR = H.motor('draak@1')._;
 
-function suikerbaron(zaad, F) {
-  const T = D.suikerbaron, P = SB.voorbereid(T), r = stroom('zoet-laag' + zaad), cap = T.maxWin * 100;
+// T0 (optioneel): een andere tabel, voor de ante (lolly weegt dan ante.lolly in het basisspel, precies wat de motor doet)
+function suikerbaron(zaad, F, T0) {
+  const T = T0 || D.suikerbaron, P = SB.voorbereid(T), r = stroom('zoet-laag' + zaad), cap = T.maxWin * 100;
   const ps = T.lolly.w / P.tB, P0 = binom(P.N, ps);
   const NS = [1.2e6, 1e6, 3.2e5, 1.6e5, 4e4, 2e4, 8e3, 4e3].map(x => Math.max(200, Math.round(x * F)));
   let Tm = 0, Sm = 0, PT = 0, Tv = 0, PTv = 0, Sv = 0;
@@ -49,6 +50,9 @@ function controle(F) {
   const chk = (naam, s, ex) => { const z = Math.abs(s.m - ex) / s.se; uit[naam] = { sim: s.m, se: s.se, exact: ex, z }; if (!(z <= 4)) fout.push(naam + ': motor ' + s.m.toFixed(4) + ' tegen exact ' + ex.toFixed(4) + ' (z = ' + z.toFixed(2) + ')'); };
   const tv = D.visdief, PV = VD.voorbereid(tv), ev = E.visdief(tv);
   const b = stat(); for (let i = 0; i < Math.round(8e5 * F); i++) b.add(VD.spin(r, PV, false).win / 100); chk('Visdief basisspel', b, ev.basis);
+  const tva = JSON.parse(JSON.stringify(tv)); tva.boei = tv.ante.p / 10; const eva = E.visdief(tva);
+  const ba = stat(), bk = stat(); for (let i = 0; i < Math.round(8e5 * F); i++) { const sp = VD.spin(r, PV, false, true); ba.add(sp.win / 100); bk.add(sp.sc >= 3 ? 1 : 0); }
+  chk('Visdief ante basisspel', ba, eva.basis); chk('Visdief ante bonuskans', bk, 1 / eva.bonusEen_op);
   const t1 = JSON.parse(JSON.stringify(tv)); t1.bonus.perRonde = 99; const P1 = VD.voorbereid(t1), e1 = E.visdief(t1);
   const f = stat(); for (let i = 0; i < Math.round(1.2e5 * F); i++) f.add(VD.gratis(r, P1, E.startSpins(t1, 3), 1e15, null).tot / 100); chk('Visdief bonus, alleen ronde 1', f, e1.B[3]);
   const td = D.draak, PD = DR.voorbereid(td), ed = E.draak(td);
@@ -90,8 +94,15 @@ function alles(F) {
   const z1 = suikerbaron('1', F), z2 = suikerbaron('2', F), zb = Object.assign({}, z1);
   for (const k of ['rtp', 'basis', 'lollys', 'bonusDeel', 'bonusEen_op', 'bonusGem', 'spinsGem', 'afkapPerBonus', 'koop']) zb[k] = (z1[k] + z2[k]) / 2;
   zb.se = Math.sqrt(z1.se ** 2 + z2.se ** 2) / 2; zb.koopSe = Math.sqrt(z1.koopSe ** 2 + z2.koopSe ** 2) / 2; zb.runs = [z1.rtp, z2.rtp];
+  // ante: zelfde rekenmodel met de lolly van de ante, gedeeld door wat de ante kost
+  const TA = JSON.parse(JSON.stringify(D.suikerbaron)); TA.lolly.w = TA.ante.lolly;
+  const za = suikerbaron('ante', F, TA), zaf = D.suikerbaron.ante.prijs / 100;
+  zb.ante = za.rtp / zaf; zb.anteSe = za.se / zaf; zb.anteEen_op = za.bonusEen_op; zb.antePrijs = D.suikerbaron.ante.prijs;
   const ev = E.visdief(D.visdief), ed = E.draak(D.draak), af = afkap(F), ctl = controle(F);
+  // Visdief ante: exact met de boeikans van de ante (968 op 10.000), afkap per bonus zoals zonder ante
+  const VA = JSON.parse(JSON.stringify(D.visdief)); VA.boei = D.visdief.ante.p / 10; const eva = E.visdief(VA), vaf = D.visdief.ante.prijs / 100;
   const vd = {
+    ante: (eva.rtp - af.visdief.perBonus / eva.bonusEen_op) / vaf, anteZonderGrens: eva.rtp / vaf, anteEen_op: eva.bonusEen_op, antePrijs: D.visdief.ante.prijs,
     rtp: ev.rtp + af.visdief.rtp, se: af.visdief.rtpSe, rtpZonderGrens: ev.rtp, afkap: af.visdief.rtp, koop: ev.koop * (1 + af.visdief.rtp / ev.rtp), koopPrijs: D.visdief.koop.prijs,
     basis: ev.basis, bonusDeel: ev.bonusDeel, bonusEen_op: ev.bonusEen_op, bonusGem: ev.bonusGem, ronde2: ev.ronde2, ronde3: ev.ronde3, ronde4: ev.ronde4
   };

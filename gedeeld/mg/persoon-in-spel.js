@@ -30,17 +30,17 @@
     proef: { jij: { rijen: ['staan'], hoogte: 300 }, doek: D, H: [192, 320] },
     grab: { jij: { rijen: ['grab-rust', 'grab-pak', 'grab-raak', 'grab-mis', 'grab-klaar'], hoogte: 224 }, doek: D, H: [192, 320], anderen: ['doelwit zij'] },
     sneak: { jij: { rijen: ['sneak-rust', 'sneak-stap', 'sneak-mis', 'sneak-klaar'], hoogte: 196 }, doek: D, H: [160, 256] },
-    talk: { jij: { rijen: ['talk-rust', 'talk-zeg', 'talk-raak', 'talk-mis', 'talk-klaar'], hoogte: 420 }, doek: D, H: [192, 320], buste: true, anderen: ['gesprekspartner buste'] },
+    talk: { jij: { rijen: ['talk-rust', 'talk-zeg', 'talk-raak', 'talk-mis', 'talk-klaar'], hoogte: 420 }, doek: D, H: [192, 320], anderen: ['gesprekspartner talk-hij (van voren)'] },
     call: { jij: { rijen: ['call-rust', 'call-zeg', 'call-raak', 'call-mis', 'call-klaar'], hoogte: 300 }, doek: [360, 720], H: [192, 320], buste: true, anderen: ['beller buste'] },
     lock: { jij: { rijen: ['lock-rust', 'lock-draai', 'lock-raak', 'lock-mis', 'lock-klaar'], hoogte: 168 }, doek: [360, 720], H: [192, 320] },
-    lookout: { jij: { rijen: ['lookout-rust', 'lookout-wijs', 'lookout-raak', 'lookout-mis', 'lookout-klaar'], hoogte: 176 }, doek: [360, 720], H: [160, 256], anderen: ['4 opduikers buste'] },
+    lookout: { jij: { rijen: ['lookout-rust', 'lookout-wijs', 'lookout-raak', 'lookout-mis', 'lookout-klaar'], hoogte: 176 }, doek: [360, 720], H: [160, 256], anderen: ['4 opduikers heel'] },
     deal: { jij: { rijen: ['deal-rust', 'deal-sla', 'deal-raak', 'deal-mis', 'deal-klaar'], hoogte: 196 }, doek: D, H: [192, 320], anderen: ['koper zij'] },
     sort: { jij: { rijen: ['sort-rust', 'sort-weg', 'sort-goed', 'sort-raak', 'sort-mis', 'sort-klaar'], hoogte: 184 }, doek: D, H: [72, 96] },
     peek: { jij: { rijen: ['peek-rust', 'peek-tik', 'peek-raak', 'peek-mis', 'peek-klaar'], hoogte: 178 }, doek: D, H: [192, 320], anderen: ['typer zij'] },
-    route: { jij: { rijen: ['rennen-achter', 'route-wissel', 'route-raak', 'route-stop', 'route-klaar'], hoogte: 176 }, doek: D, H: [160, 256] },
+    route: { jij: { rijen: ['rennen-achter', 'route-wissel', 'route-raak', 'route-stop', 'route-klaar'], hoogte: 90 }, doek: D, H: [160, 256] },
     safe: { jij: { rijen: ['safe-rust', 'safe-draai', 'safe-raak', 'safe-mis', 'safe-klaar', 'safe-dicht'], hoogte: 214 }, doek: D, H: [192, 320] },
     follow: { jij: { rijen: ['follow-rust', 'follow-opzij', 'follow-mid', 'follow-raak', 'follow-mis'], hoogte: 176 }, doek: D, H: [72, 96] },
-    check: { jij: { rijen: ['check-rust', 'check-wijs', 'check-raak', 'check-mis', 'check-klaar'], hoogte: 178 }, doek: D, H: [72, 96] },
+    check: { jij: { rijen: ['check-rust', 'check-wijs', 'check-raak', 'check-mis', 'check-klaar'], hoogte: 140 }, doek: D, H: [72, 96] },
     memory: { jij: { rijen: ['memory-rust', 'memory-denk', 'memory-tik', 'memory-raak', 'memory-mis', 'memory-klaar'], hoogte: 262 }, doek: D, H: [72, 96] },
     hack: { jij: { rijen: ['hack-rust', 'hack-tik', 'hack-mis', 'hack-klaar'], hoogte: 204 }, doek: D, H: [72, 96] },
     heist: { jij: { rijen: ['heist-rust', 'heist-grijp', 'heist-handen', 'heist-buk', 'heist-deur', 'heist-mis', 'heist-klaar'], hoogte: 226 }, doek: D, H: [192, 320], anderen: ['bewaker staan'] },
@@ -54,7 +54,7 @@
     oefen: { jij: { rijen: ['staan', 'oe-dek', 'oe-hoog', 'oe-laag'], hoogte: 196 }, doek: D, H: [192, 320] },
     opdracht: { jij: { rijen: ['staan', 'op-volg', 'op-sla', 'op-weg'], hoogte: 200 }, doek: D, H: [160, 256] },
     slag: { jij: { rijen: ['staan', 'sl-dek', 'sl-stoot', 'sl-ontwijk', 'sl-incasseer'], hoogte: 180 }, doek: D, H: [192, 320] },
-    verhoor: { jij: { rijen: ['staan', 'vh-zit', 'vh-leun', 'vh-schuif'], hoogte: 400 }, doek: D, H: [192, 320], buste: true, anderen: ['agent buste'], straks: ['borst'] }
+    verhoor: { jij: { rijen: ['staan', 'vh-zit', 'vh-leun', 'vh-schuif'], hoogte: 400 }, doek: D, H: [192, 320], anderen: ['rechercheur vh-hij (van voren)'], straks: ['borst'] }
   };
   // Varianten met dezelfde persoon: carjacken (6) en bajeswerk (4)
   // per aanpak zijn eigen handelingen (bewegingen uit public/klik/src/mg/teken/carjack.js, B3)

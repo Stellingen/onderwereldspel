@@ -59,7 +59,10 @@
     bal: { w: 100, waarden: [[2, 30000], [3, 23000], [4, 17000], [5, 13000], [6, 9000], [8, 7000], [10, 5500], [12, 3500],
       [15, 2500], [20, 1600], [25, 1000], [50, 400], [100, 160], [250, 60], [500, 25], [1000, 15]] },
     gratis: { start: 10, erbij: 5, erbijBij: 3, trigger: 4 },
-    koopPrijs: 103, maxWin: 5000, maxSpins: 300, maxTumbles: 60
+    koopPrijs: 103, maxWin: 5000, maxSpins: 300, maxTumbles: 60,
+    // ante (C1, 19 december): 1,25 × de inzet, lolly weegt 25 in plaats van 21 in het basisspel; bonus 1 op ±184 in plaats
+    // van ±330, RTP ±94,5% (scripts/casino-sim, gelaagde simulatie, 94,46 ± 0,48 en 94,99 ± 0,88). Nooit beter dan gewoon draaien.
+    ante: { prijs: 125, lolly: 25 }
   };
 
   var visdief = {
@@ -77,6 +80,9 @@
     wildBetaaltAls: 7,                  // alleen wilds op een lijn betalen als Hengel
     boei: 77,                           // per rol, op 1.000
     koop: { prijs: 72, p: 77 },
+    // ante (C1): 1,25 × de inzet, boei per rol 968 op 10.000 in plaats van 77 op 1.000; bonus 1 op ±128 in plaats van ±247,
+    // RTP 95,94% (exact, min de grens). Nooit beter dan gewoon draaien.
+    ante: { prijs: 125, p: 968 },
     bonus: {
       visW: 5000, wild: [188, 179, 160, 135], rondeX: [1, 2, 3, 10], perRonde: 4, start: [[3, 10], [4, 12], [5, 15]], nieuweRonde: 10,
       // [waarde in h, gewicht, gewicht per ronde 1-4 voor de grote vissen]
@@ -192,6 +198,39 @@
     automatisch: 25
   };
 
+  // Casinokaart (C1, 19 december, op verzoek van de eigenaar terug zoals in het oude spel): de kaart stijgt met wat je in
+  // totaal hebt ingezet (wit en zwart, alle spellen, gratis rondes niet) en verhoogt je hoogste inzet. `vanaf` in centen
+  // ingezet, `draai` de hoogste inzet per draai in hele euro's bij de slots en Mijnenveld/Krasloten; andere spellen krijgen
+  // die × hun factor (KAART_FACTOR). Nooit boven € 50.000 per ronde (MAX_RONDE). Lidmaatschap: je inzet telt voor de kaart
+  // × casinoLimiet uit gedeeld/regels/lid.js (1 / 1,25 / 1,5), dus VIP en High roller stijgen sneller; de limiet van een
+  // niveau is voor iedereen gelijk (de ladder van inzetten is te grof voor × 1,25). Geldt naast de limiet van je rang: je
+  // krijgt de hoogste van de twee. Geen geld, geen andere kansen.
+  var KAART = [
+    { id: 'basis', naam: 'Basis', vanaf: 0, draai: 0 },
+    { id: 'brons', naam: 'Brons', vanaf: 2500000, draai: 250 },
+    { id: 'zilver', naam: 'Zilver', vanaf: 15000000, draai: 1000 },
+    { id: 'goud', naam: 'Goud', vanaf: 75000000, draai: 5000 },
+    { id: 'platina', naam: 'Platina', vanaf: 300000000, draai: 20000 },
+    { id: 'zwart', naam: 'Zwart', vanaf: 1200000000, draai: 50000 }
+  ];
+  var MAX_RONDE = 50000;            // euro per ronde (hoofdinzet), voor iedereen
+  // per soort inzet: hoeveel keer de draailimiet (zelfde verhouding als g in LIMIETEN)
+  var KAART_FACTOR = { suikerbaron: 1, visdief: 1, draak: 1, hoogvlieger: 2, mijnenveld: 1, kraslot: 1, roulette: 5, blackjack: 10,
+    bijzet: 1, baccarat: 10, baccaratGelijk: 1, videopoker: 4, holdem: 4 };
+  // huisgrenzen per dag groeien mee met de kaart: verlies hooguit 50 en winst hooguit 100 keer de draailimiet (of de grens van
+  // je rang als die hoger is)
+  var KAART_DAG = { verlies: 50, winst: 100 };
+  // wat een inzet bijdraagt aan de kaart, in centen (lidmaatschap × casinoLimiet, naar beneden)
+  function kaartTelt(inzetCent, tier) {
+    var lid = neem('../regels/lid', 'lid');
+    return Math.floor((+inzetCent || 0) * lid.van('casinoLimiet', tier || 'gratis'));
+  }
+  function kaartVan(ingezetCent) {
+    var k = 0;
+    for (var i = 0; i < KAART.length; i++) if ((+ingezetCent || 0) >= KAART[i].vanaf) k = i;
+    return k;
+  }
+
   // inzetladder in hele euro's: 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, … tot € 10¹²
   var LADDER = (function () {
     var uit = [];
@@ -215,21 +254,27 @@
 
   // Limieten voor een rang en lidmaatschap ('gratis', 'vip', 'hr'), alles in centen. Bepaalt de uitkomst van geen
   // enkele ronde; de server toetst er de inzet mee.
-  function limieten(rang, tier) {
+  // kaart (optioneel): index in KAART; zonder kaart alleen de limiet van de rang (zoals voorheen)
+  function limieten(rang, tier, kaart) {
     var E = neem('../regels/eenheden', 'eenheden');
     var lid = neem('../regels/lid', 'lid');
     var K = lid.van('lidK', tier);
     var U = E.U(rang), I = E.I(rang), L = LIMIETEN;
     var maxUit = Math.floor(L.maxUitU * U * K);
-    var maxInzet = {};
+    var k = Math.max(0, Math.min(KAART.length - 1, kaart | 0));
+    var draai = Math.min(MAX_RONDE, KAART[k].draai);
+    var maxInzet = {}, vanRang = {};
     for (var s in L.g) {
       var euro = Math.min(L.g[s] * U * K / 10000, maxUit / L.maxMult[s]) / 100;
-      maxInzet[s] = omlaag(Math.floor(euro)) * 100;
+      vanRang[s] = omlaag(Math.floor(euro)) * 100;
+      var vanKaart = draai ? omlaag(Math.min(MAX_RONDE, draai * KAART_FACTOR[s])) * 100 : 0;
+      maxInzet[s] = Math.max(vanRang[s], vanKaart);
     }
     var minEuro = Math.max(1, omlaag(Math.floor(L.minInzetPer10000U * U / 10000 / 100)));
     return {
-      rang: rang, lidK: K, minInzet: minEuro * 100, maxInzet: maxInzet, maxUit: maxUit,
-      dagWinst: Math.floor(L.dagWinstI * I * K), dagVerlies: Math.floor(L.dagVerliesI * I * K),
+      rang: rang, lidK: K, minInzet: minEuro * 100, maxInzet: maxInzet, maxUit: maxUit, kaart: k, draai: draai * 100,
+      dagWinst: Math.max(Math.floor(L.dagWinstI * I * K), draai * 100 * KAART_DAG.winst),
+      dagVerlies: Math.max(Math.floor(L.dagVerliesI * I * K), draai * 100 * KAART_DAG.verlies),
       eigenVerliesStandaard: Math.floor(L.eigenVerliesStandaardPer100I * I / 100)
     };
   }
@@ -242,6 +287,12 @@
     GRENZEN: GRENZEN,
     LIMIETEN: LIMIETEN,
     limieten: limieten,
+    KAART: KAART,
+    KAART_FACTOR: KAART_FACTOR,
+    KAART_DAG: KAART_DAG,
+    MAX_RONDE: MAX_RONDE,
+    kaartVan: kaartVan,
+    kaartTelt: kaartTelt,
     // tabellen per spel, zoals de motoren van versie 1 ze lezen
     v1: {
       suikerbaron: suikerbaron, visdief: visdief, draak: draak,

@@ -92,8 +92,8 @@ test('Trainen: plekken, vaardigheden met duur en prijs, en per lidmaatschap; 390
       assert.match(uit.knop, /^Train 10 min ?€\s100$/);
       assert.deepEqual(uit.tabel.map(r => r.slice(0, 1).concat(r.slice(1).map(c => c.replace(/^(Plekken|Wachtrij|Duur per niveau)\s*/, '')))), [
         ['Gratis jij', '1', '0', '10 min tot 1 uur 10 min'],
-        ['VIP', '2', '1', '8 min tot 56 min'],
-        ['High roller', '3', '2', '7 min tot 46 min']
+        ['VIP', '1', '1', '8 min tot 58 min'],                  // de lijn (19 dec): gedeeld door 1,2 en 1,4, één plek
+        ['High roller', '1', '2', '7 min tot 50 min']
       ]);
       assert.deepEqual(uit.kikkers, ['Sauna', 'Broodje en een blikje', 'Koffie op de hoek', 'Thuis uitrusten']);
       assert.equal(uit.scroll[0], uit.scroll[1], `geen zijwaarts scrollen op ${breed} ${thema}`);

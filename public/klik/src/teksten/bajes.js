@@ -117,10 +117,8 @@
     }),
 
     // ---------------------------------------------------------------- lidmaatschap: één rustige regel (advies 03-ui/09 §3.4)
-    lidGratis: function (vip, hr) {
-      return 'Als VIP zit je 20% korter, als High roller 35%. Deze cel had dan ' + vip + ' of ' + hr + ' geduurd.';
-    },
-    lidVip: function (hr) { return 'Als High roller zit je 35% korter dan Gratis in plaats van 20%. Deze cel had dan ' + hr + ' geduurd.'; },
+    lidGratis: function (vip, hr) { return 'Met VIP had deze cel ' + vip + ' geduurd, met High roller ' + hr + '.'; },
+    lidVip: function (hr) { return 'Met High roller had deze cel ' + hr + ' geduurd.'; },
     lidKnop: 'Bekijk lidmaatschap',
     lidWeg: 'Niet nu',
 

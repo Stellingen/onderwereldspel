@@ -1,23 +1,26 @@
-/* Letters (ontwerp 03 §2.3, specialist 03-ui/03 §3.2). Bitter alleen 700 voor koppen, Schibsted Grotesk 400 en 600 voor
-   tekst, knoppen en bedragen. Zelf gehost, woff2, font-display swap; de pagina laadt Bitter en beide tekstgewichten vooraf
-   (<link rel="preload" as="font" type="font/woff2" crossorigin>). unicode-range is precies wat de bestanden bevatten;
-   een teken daarbuiten valt per teken terug op de reserve.
+/* Letters (eenvoudronde T1, 19 december: terug naar de letters van het oude spel). Big Shoulders Display 900 voor koppen,
+   Big Shoulders Text 800 voor subkoppen, labels in kapitalen en de hoofdknop, Schibsted Grotesk 400 en 600 voor tekst en
+   getallen (tabelcijfers; Big Shoulders heeft geen tabelcijfers). Zelf gehost, woff2, font-display swap; de pagina laadt
+   Display en beide tekstgewichten vooraf (<link rel="preload" as="font" type="font/woff2" crossorigin>). Big Shoulders Text
+   laadt pas bij gebruik; tot dan staat er Display met de maten van Text ("BST-fb", hetzelfde bestand, dus geen extra
+   verzoek). Geen unicode-range (scheelt bytes in het budget van 8 KB): een teken dat een bestand mist, valt per teken terug
+   op de volgende letter in de rij.
 
    Reserves: één familie per bron en één regel per gewicht (anders maakt de browser zelf vet). De maten zijn berekend met
    fontTools zoals fontaine en capsize het doen: size-adjust = gemiddelde letterbreedte van het webfont / die van de reserve,
-   gewogen naar een Nederlandse proeftekst; ascent-, descent- en line-gap-override = hhea-maat van het webfont / size-adjust.
-   Gemeten tegen Liberation Sans en Liberation Serif (zelfde breedtes als Arial en Times New Roman), Roboto 400/700 (Android)
-   en Gelasio 700 (zelfde breedtes als Georgia Bold). Zo verspringt er niets als het webfont binnenkomt. */
+   gewogen naar een proeftekst (koppen in kapitalen); ascent-, descent- en line-gap-override = hhea-maat van het webfont /
+   size-adjust. Gemeten tegen Liberation Sans Narrow Bold (zelfde breedtes als Arial Narrow Bold), Roboto Condensed Bold
+   (Android), Liberation Sans en Roboto (Schibsted). Rekenwerk: klad/t1/meet/meet.py. Zo verspringt er niets als het webfont
+   binnenkomt. */
 @layer tokens{
-@font-face{font-family:"Bitter";font-style:normal;font-weight:700;font-display:swap;
-  src:url(/fonts/bitter-nl-700.woff2) format("woff2");
-  unicode-range:U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2030,U+2039-203A,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:700 900;font-display:swap;
+  src:url(/fonts/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:"Big Shoulders Text";font-style:normal;font-weight:700 900;font-display:swap;
+  src:url(/fonts/big-shoulders-text-latin-800-normal.woff2)}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:swap;
-  src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2");
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  src:url(/fonts/schibsted-grotesk-latin-400-normal.woff2)}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:600;font-display:swap;
-  src:url(/fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2");
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  src:url(/fonts/schibsted-grotesk-latin-600-normal.woff2)}
 
 /* reserve voor Schibsted Grotesk: Arial (Windows, macOS) en Liberation Sans (Linux) */
 @font-face{font-family:"SG-fb";font-style:normal;font-weight:400 500;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("LiberationSans");
@@ -30,9 +33,12 @@
 @font-face{font-family:"SG-fb-roboto";font-style:normal;font-weight:600 700;src:local("Roboto Bold"),local("Roboto-Bold");
   size-adjust:105.8%;ascent-override:92.3%;descent-override:24.4%;line-gap-override:0%}
 
-/* reserve voor Bitter: Georgia Bold (Windows, macOS) eerst, die lijkt het meest; dan Times New Roman Bold en Liberation Serif Bold */
-@font-face{font-family:"Bitter-fb";font-style:normal;font-weight:700;src:local("Georgia Bold"),local("Georgia-Bold");
-  size-adjust:90.8%;ascent-override:103%;descent-override:29.2%;line-gap-override:0%}
-@font-face{font-family:"Bitter-fb-times";font-style:normal;font-weight:700;src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Liberation Serif Bold"),local("LiberationSerif-Bold");
-  size-adjust:108.3%;ascent-override:86.3%;descent-override:24.5%;line-gap-override:0%}
+/* reserve voor Big Shoulders Text zolang het bestand nog komt: Display (al vooraf geladen) op de maat van Text */
+@font-face{font-family:"BST-fb";font-style:normal;font-weight:700 900;font-display:swap;src:url(/fonts/big-shoulders-display-latin-900-normal.woff2);
+  size-adjust:101.6%;ascent-override:96.9%;descent-override:21%;line-gap-override:0%}
+/* reserve voor Big Shoulders: Arial Narrow Bold (Windows, macOS) en Liberation Sans Narrow Bold (Linux), Roboto Condensed (Android) */
+@font-face{font-family:"BSD-fb";font-style:normal;font-weight:700 900;src:local("Arial Narrow Bold"),local("ArialNarrow-Bold"),local("Liberation Sans Narrow Bold"),local("LiberationSansNarrow-Bold");
+  size-adjust:85.3%;ascent-override:115.3%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:"BSD-fb-roboto";font-style:normal;font-weight:700 900;src:local("Roboto Condensed Bold"),local("RobotoCondensed-Bold");
+  size-adjust:86.1%;ascent-override:114.3%;descent-override:24.7%;line-gap-override:0%}
 }

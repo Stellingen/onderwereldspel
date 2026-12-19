@@ -4,7 +4,7 @@
 
 (function () {
   var B = window.OW.beheer, h = B.h;
-  var t = null, tegels = null;
+  var t = null, tegels = null, lijnRegel = null;
 
   B.tab({ id: 'lidmaatschap', naam: 'Lidmaatschap', volgorde: 30, toon: toon, opnieuw: laad });
   B.lidHerlaad = function () { if (t && B.huidig && B.huidig.id === 'lidmaatschap') laad(); };
@@ -42,8 +42,9 @@
             daarna: laad
           });
         }, 'let')));
+    lijnRegel = h('p', { class: 'zacht', tekst: '' });
     p.appendChild(h('div', { class: 'kop-rij' }, h('h1', { tekst: 'Lidmaatschap' }),
-      h('p', { class: 'zacht', tekst: 'Toekennen aan één speler doe je bij Spelers. Betalen staat in deze fase uit.' })));
+      h('p', { class: 'zacht', tekst: 'Toekennen aan één speler doe je bij Spelers. Betalen staat in deze fase uit.' }), lijnRegel));
     p.appendChild(h('div', { class: 'twee smal-links' }, tegels, comp));
     p.appendChild(B.kaart(null, t.el));
     laad();
@@ -55,6 +56,12 @@
       tegels.appendChild(B.tegel('VIP nu', j.leden.vip));
       tegels.appendChild(B.tegel('High roller nu', j.leden.hr));
       tegels.appendChild(B.tegel('Lopende periodes', j.periodes.filter(function (x) { return x.loopt; }).length));
+      // wat een lid krijgt, in één zin (de lijn uit gedeeld/regels/lid.js)
+      if (lijnRegel && j.lijn) {
+        var p = function (x) { return Math.round(x * 100) + '%'; };
+        lijnRegel.textContent = 'Voordeel: Gratis ' + p(j.lijn.gratis) + ', VIP ' + p(j.lijn.vip) + ', High roller ' + p(j.lijn.hr) +
+          '. Energie, loon per uur en casinogrenzen maal dat getal, wachttijden gedeeld erdoor. Kans en buit per klus zijn gelijk.';
+      }
       t.zet(j.periodes);
     }, function (e) { B.melding(e.fout, 'fout'); });
   }

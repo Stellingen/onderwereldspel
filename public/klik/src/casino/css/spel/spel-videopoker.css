@@ -17,7 +17,7 @@
 .vp__scherm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 0;border-radius:16px;
   background:radial-gradient(ellipse 70% 50% at 50% 0%,rgb(255 236 190 / .16),transparent 70%),radial-gradient(130% 90% at 50% 30%,#1C6E4E,#0E4130 60%,#08291D);
   box-shadow:inset 0 0 0 2px #0A2A1D,inset 0 0 0 4px rgb(233 185 73 / .45)}
-.vp__naam{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);color:#F6D27A;text-align:center;min-block-size:28px}
+.vp__naam{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);color:#F6D27A;text-align:center;min-block-size:28px;text-transform:uppercase;letter-spacing:.03em}
 .vp__kaarten{display:flex;justify-content:center;gap:2px}
 .vp__plek{position:relative;display:grid;justify-items:center;gap:6px;padding:4px 0 0;border:0;background:none;border-radius:10px;min-inline-size:44px;
   transition:transform var(--d-druk) var(--e-std)}

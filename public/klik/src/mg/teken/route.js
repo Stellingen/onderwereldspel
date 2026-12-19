@@ -24,7 +24,9 @@
   const BAAN = 110;                              // breedte van een baan op jouw diepte
   const RAND = 165, STOEP = 210;                 // wegrand en gevel (zijwaarts, eenheden op jouw diepte)
   const VER = 7.5, ZMIN = 0.72, ZMAX = 34;        // diepte waar de controle verschijnt; wat getekend wordt
-  const LENGTE = 176;
+  // jouw lengte op de maat van de straat (M1, 19 december: eerst 176, ruim drie meter naast een baan van 110): de man is
+  // 0,93 × 90 = 84 (1,80 m, 47 px per meter), een baan dan 2,4 m, het hek 1,25 m, een lantaarn 6,5 m en een pand 12 m
+  const LENGTE = 90;
   const GEVEL_H = 560;                           // hoogte van de panden (eenheden op jouw diepte)
   const WISSEL_MS = 90;
 
@@ -258,7 +260,7 @@
       let bx = (spel.baan() - 1) * BAAN;
       if (wl && t - wl.t < WISSEL_MS) { const f = Math.max(0, (t - wl.t) / WISSEL_MS), e = 1 - (1 - f) * (1 - f); bx = ((wl.van - 1) + (wl.naar - wl.van) * e) * BAAN; }
       if (tk.persoon) {
-        g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(MX + bx, VOET, 34, 8, 0, 0, 7); g.fill();
+        g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(MX + bx, VOET, 19, 5, 0, 0, 7); g.fill();
         const jij = naamJij(tk, st, uit, stil, wl, t);
         tk.persoon.teken(g, jij.naam, MX + bx, VOET, LENGTE, jij.spiegel ? { spiegel: true } : undefined);
       }

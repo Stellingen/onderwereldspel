@@ -358,7 +358,7 @@ function naSessie(sp, begin, eind) {
     const uren = keuzes.find((u) => u <= ruimte);
     const b = WERK.BAANTJES.filter((x) => x.rang <= sp.rang);
     if (uren && b.length) {
-      const loon = WERK.loon(sp.rang, uren);
+      const loon = WERK.loon(sp.rang, uren, sp.tier);
       eco.wit += loon; boek(sp, 'baantjes', loon);
       eco.baantjeUren += uren; eco.baantjeTot = t + uren * UUR;
     }

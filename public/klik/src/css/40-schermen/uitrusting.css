@@ -16,7 +16,7 @@
 .uit-som-vak:empty{display:none}
 .uit-som{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-3) var(--s-4)}
 .uit-som.is-pas{border-color:var(--messing-lijn)}
-.uit-som__titel{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin:0}
+.uit-som__titel{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);margin:0;text-transform:uppercase;letter-spacing:.03em}
 .uit-som__kolommen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--s-2) var(--s-4)}
 .uit-som__kop{display:flex;align-items:center;gap:4px;font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-half);margin:0 0 2px}
 .uit-som__kop--plus{color:var(--geld)}

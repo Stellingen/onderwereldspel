@@ -194,7 +194,7 @@
       V.glim(x, 42, 35, 7, 4, -0.6, 0.95);
       const lint = V.rechthoek(26, 78, 48, 17, 6);
       V.glans(x, lint, ROOD, { lijn: 2 });
-      V.tekst(x, 'WILD', 50, 87, { font: '800 13px Bitter, Georgia, serif', kleur: '#FFF6EA', rand: '#3E070C', randDik: 3 });
+      V.tekst(x, 'WILD', 50, 87, { font: '800 13px "Big Shoulders Text", "Big Shoulders Display", sans-serif', kleur: '#FFF6EA', rand: '#3E070C', randDik: 3 });
     },
     function gong(x) {
       x.lineCap = 'round';
@@ -344,7 +344,7 @@
       x.save(); x.translate(3, 4); x.fillStyle = 'rgba(0,0,0,.4)'; x.fill(bord); x.restore();
       const bg = x.createLinearGradient(bx, by, bx, by + bh); bg.addColorStop(0, '#FFE7A0'); bg.addColorStop(0.5, '#E9B949'); bg.addColorStop(1, '#A97A22');
       x.fillStyle = bg; x.fill(bord); x.strokeStyle = '#5A3E0A'; x.lineWidth = 2.2; x.stroke(bord);
-      V.tekst(x, 'Gouden Draak', K.breed / 2, by + bh / 2 + 1, { font: `800 ${Math.round(bh * 0.56)}px Bitter, Georgia, serif`, kleur: '#7E1621', rand: '#FFF0B0', randDik: 3 });
+      V.tekst(x, 'Gouden Draak', K.breed / 2, by + bh / 2 + 1, { font: `900 ${Math.round(bh * 0.56)}px "Big Shoulders Display", Impact, sans-serif`, kleur: '#7E1621', rand: '#FFF0B0', randDik: 3 });
       return { atlas, reus, kast: Object.assign({}, kast) };
     }
     function neem(c) { atlas = c.atlas; reus = c.reus; }
@@ -355,13 +355,13 @@
       const m = D.munten[code - MUNT];
       if (!m) return;
       const fs = Math.round(kast.cel * 0.19 * (schaal || 1));
-      const l = api.label(api.bedrag(geld(m[0])), { font: `800 ${fs}px Bitter, Georgia, serif`, kleur: '#FFF6EA', hoog: Math.round(fs * 1.5) });
+      const l = api.label(api.bedrag(geld(m[0])), { font: `800 ${fs}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`, kleur: '#FFF6EA', hoog: Math.round(fs * 1.5) });
       const b = l.breed + 6, hh = l.hoog;
       const p = V.rechthoek(cx - b / 2, cy - hh / 2, b, hh, hh * 0.4);
       x.fillStyle = 'rgba(30,6,4,.88)'; x.fill(p);
       x.drawImage(l.doek, cx - l.breed / 2, cy - l.hoog / 2, l.breed, l.hoog);
       if (m[2]) {
-        const j = api.label(JP[m[2]], { font: `800 ${Math.round(fs * 0.8)}px Bitter, Georgia, serif`, kleur: '#FFF0B0', hoog: Math.round(fs * 1.2) });
+        const j = api.label(JP[m[2]], { font: `800 ${Math.round(fs * 0.8)}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`, kleur: '#FFF0B0', hoog: Math.round(fs * 1.2) });
         x.drawImage(j.doek, cx - j.breed / 2, cy - kast.cel * 0.5 - j.hoog * 0.1, j.breed, j.hoog);
       }
     }

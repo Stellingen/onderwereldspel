@@ -80,7 +80,7 @@
     const g = doek.getContext('2d');
     const rnd = toeval(25);
     const reflecties = [];
-    const fKop = '"Bitter","Bitter-fb",Georgia,serif';          // de kopletter van het spel (--f-kop), zonder layout te lezen
+    const fKop = '"Big Shoulders Display","BSD-fb",Impact,sans-serif';          // de kopletter van het spel (--f-kop), zonder layout te lezen
     const raamVerloop = (y, hg) => { const r = g.createLinearGradient(0, y, 0, y + hg); r.addColorStop(0, '#FFE3A0'); r.addColorStop(1, '#E7A94A'); return r; };
 
     // lucht: diep blauwzwart, warme gloed van de stad aan de horizon
@@ -443,7 +443,7 @@
       };
       p.vak('sk-beeld', () => [!!TX(), open(), fontKlaar], () => { teken(); return ''; });
       if (document.fonts && document.fonts.load) {
-        document.fonts.load('700 36px Bitter').then(() => { fontKlaar = true; OW.na(false); }, () => {});
+        document.fonts.load('900 36px "Big Shoulders Display"').then(() => { fontKlaar = true; OW.na(false); }, () => {});
       }
 
       p.actie('stad-weten', (arg, el) => {

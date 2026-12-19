@@ -167,7 +167,7 @@
       V.glans(x, r, BALKLEUR(v), { lijn: 3 });
       const wit = V.rond(x, 50, 52, 24);
       x.fillStyle = '#FFF8F0'; x.fill(wit); x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.25)'; x.stroke(wit);
-      V.tekst(x, '×' + v, 50, 53, { font: `900 ${String(v).length >= 4 ? 15 : String(v).length === 3 ? 19 : 24}px Bitter, Georgia, serif`, kleur: '#2A1020' });
+      V.tekst(x, '×' + v, 50, 53, { font: `900 ${String(v).length >= 4 ? 15 : String(v).length === 3 ? 19 : 24}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`, kleur: '#2A1020' });
       V.glim(x, 34, 30, 11, 6, -0.7, 0.75);
     };
   }
@@ -271,7 +271,7 @@
       x.save(); x.translate(3, 4); x.fillStyle = 'rgba(0,0,0,.35)'; x.fill(bord); x.restore();
       const bg = x.createLinearGradient(bx, by, bx, by + bh); bg.addColorStop(0, '#FFF8EE'); bg.addColorStop(1, '#F2D8C8');
       x.fillStyle = bg; x.fill(bord); x.strokeStyle = '#B8327A'; x.lineWidth = 2.5; x.stroke(bord);
-      V.tekst(x, 'Suikerbaron', K.breed / 2 + bh * 0.25, by + bh / 2 + 1, { font: `800 ${Math.round(bh * 0.56)}px Bitter, Georgia, serif`, kleur: '#B8327A', rand: '#FFFFFF', randDik: 3 });
+      V.tekst(x, 'Suikerbaron', K.breed / 2 + bh * 0.25, by + bh / 2 + 1, { font: `900 ${Math.round(bh * 0.56)}px "Big Shoulders Display", Impact, sans-serif`, kleur: '#B8327A', rand: '#FFFFFF', randDik: 3 });
       x.save(); x.translate(bx + bh * 0.62, by + bh * 0.52); x.scale(bh / 50, bh / 50);
       x.fillStyle = '#1A0A16'; x.fillRect(-9, -14, 18, 18); x.fillRect(-14, 3, 28, 4); x.fillStyle = '#C8262E'; x.fillRect(-9, -2, 18, 4);
       x.restore();
@@ -491,6 +491,7 @@
   C.spel('suikerbaron', {
     maak: schil => S.maak(schil, {
       id: 'suikerbaron', klasse: 'sb', naam: 'Suikerbaron', scene, draaiTekst: 'Snoep valt…',
+      ante: { prijs: C.data.v1.suikerbaron.ante.prijs },
       koop: [{ keuze: true, prijs: C.data.v1.suikerbaron.koopPrijs, titel: 'Bonus kopen', tekst: "Meteen 10 gratis spins met kauwgomballen: er vallen altijd minstens vier lolly's." }],
       maak: maakSpel
     })

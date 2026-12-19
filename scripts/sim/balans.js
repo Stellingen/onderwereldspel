@@ -70,7 +70,10 @@ const GRENS = Object.freeze({
   // `gewoon` met alle bronnen (82 tot 88, gedeeld/balans.js); de XP-tabel is daarop bijgesteld (× 1,07 vanaf Dief), dus
   // de kernspeler zonder opdrachten, kleding en woning is iets trager.
   peetvaderGratis: [80, 95],
-  sneller: Object.freeze({ vip: [1.15, 1.30], hr: [1.35, 1.55] }),
+  // Lijn van het lidmaatschap (besluit eigenaar 19 dec): energie 100 / 120 / 140%. Een lid haalt de top niet meer dan
+  // ongeveer een derde sneller (gemeten 19 dec: kern 1,15 en 1,27; docs/revamp/bouw/lid-lijn.md). Was 1,15-1,30 en 1,35-1,55
+  // bij energie 125 en 150% plus extra trainingsplekken en XP-boosts.
+  sneller: Object.freeze({ vip: [1.10, 1.25], hr: [1.20, 1.35] }),
   vakerMax: 1.05,
   rang1Min: 15, rang2Min: 60,      // M2-25: rang 1 binnen 15 minuten (was 25; speltest eerste uur)
   passiefNaDag: 60, passiefMax: 1, passiefActiefMax: 1.5,

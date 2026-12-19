@@ -279,9 +279,15 @@
   const kaart = id => kaarten[id] || (kaarten[id] = { bezig: null, banner: null, rev: 0 });
   const geraakt = id => { kaart(id).rev++; OW.na(false); };
 
+  // bij een lid klein het voordeel van de lijn ("VIP +20%", gedeeld/regels/lid.js); gratis: niets
+  function lidChip() {
+    const L = R().lid, t = L ? L.tier(+((w.T && w.T.tier) || 0)) : 'gratis';
+    if (t === 'gratis') return '';
+    return h`<span class="chip chip--klein chip--${t} kk__lid" title="${L.naam[t]}: ${L.procent(t)}%">${L.naam[t]} +${L.plus(t)}%</span>`;
+  }
   function bannerHtml(b) {
     if (!b) return '';
-    return h`<p class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm || b.soort}" data-k="u-${b.ticket || ''}">${ico(b.soort === 'goed' ? 'zak' : b.soort === 'gepakt' ? 'boeien' : 'kruis', 'ico ico--s')}<span><b>${b.tekst}</b>${b.regel ? h`<small>${b.regel}</small>` : ''}</span></p>`;
+    return h`<p class="kk__uitslag kk__uitslag--${b.soort} feest feest--${b.vorm || b.soort}" data-k="u-${b.ticket || ''}">${ico(b.soort === 'goed' ? 'zak' : b.soort === 'gepakt' ? 'boeien' : 'kruis', 'ico ico--s')}<span><b>${b.tekst}</b>${b.regel ? h`<small>${b.regel}</small>` : ''}</span>${lidChip()}</p>`;
   }
 
   // de knoppen onderaan de kaart: Speel en Snel, of een (aftellende) knop die zegt waarom het nu niet kan. Die knop is niet
@@ -320,7 +326,7 @@
     const kans = d.kansSnel;
     return h`<article data-k="${k.id}" class="kk${kk.banner ? ' kk--' + kk.banner.soort : ''}${d.reden ? ' kk--wacht' : ''}" aria-labelledby="kk-${k.id}-n">
       <div class="kk__kop"><span class="kk__ico">${ico(icoon(k))}</span><h3 class="kk__naam" id="kk-${k.id}-n">${k.naam}</h3>
-        <button type="button" class="kk__i" data-actie="kk-info" data-arg="${k.id}" aria-label="${t.info(k.naam)}">${ico('info')}</button></div>
+        ${kk.banner ? '' : lidChip()}<button type="button" class="kk__i" data-actie="kk-info" data-arg="${k.id}" aria-label="${t.info(k.naam)}">${ico('info')}</button></div>
       <div class="kk__feiten">
         <p class="kk__feit"><b class="${kansKlasse(kans)}">${kans}%</b><small>${t.kans}</small></p>
         <p class="kk__feit"><b class="kleur-zwart">${OW.geld.tekst(hoogste, { soort: 'gewoon', ruimte: 'krap' })}</b><small>${t.buit}</small></p>
@@ -726,9 +732,22 @@
     if (heet && tb) return h`<p class="tipvak misdaden__status misdaden__heet" role="status">${ico('gezocht')}<span class="tipvak__tekst">${OW.ruw(tb.misdadenHeet(OW.tot(heet.tot).html || String(OW.tot(heet.tot)), heet.n - 1))}</span><button type="button" class="knop knop--klein" data-actie="schil-gezocht">${tb.misdadenHeetKnop}</button></p>`;
     if (beste(i)) return '';
     const wz = waarom(i);
-    if (wz.soort === 'op') return h`<p class="tipvak misdaden__status" role="status">${ico('energie')}<span class="tipvak__tekst">${t.energie} ${wz.tot ? OW.tot(wz.tot) : ''}.</span><a class="knop knop--klein" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a></p>`;
+    if (wz.soort === 'op') return h`<p class="tipvak misdaden__status" role="status">${ico('energie')}<span class="tipvak__tekst">${t.energie} ${wz.tot ? OW.tot(wz.tot) : ''}.</span><a class="knop knop--klein" href="/game/jij/trainen" data-nav>${t.knopTrainen}</a></p>${lidRegelEnergie(i, wz)}`;
     if (wz.soort === 'geld') return h`<p class="tipvak misdaden__status" role="status">${ico('zak')}<span class="tipvak__tekst">${t.geld}</span></p>`;
     return '';
+  }
+  // één rustige regel als je energie op is: wat VIP (en High roller) daar scheelt. Alleen als OW.aanbod.mag (niet voor
+  // High roller, niet in een spel, niet in de eerste dagen, hooguit één plek per dag) en nooit midden in een klus.
+  function lidRegelEnergie(i, wz) {
+    const L = R().lid, j = (w.T && w.T.justitie) || {}, t = TX().status;
+    if (!L || !wz.tot || !t.lidGratis || !OW.aanbod || Object.values(kaarten).some(x => x.bezig)) return '';
+    const mijn = L.tier(+i.tier || 0);
+    if (mijn === 'hr' || !OW.aanbod.mag('energie', { sinds: j.account_sinds, arrestatie: +j.arrestatie || 0 })) return '';
+    const rest = Math.max(0, wz.tot - i.nu) / L.L[mijn];          // zo lang zou het als Gratis duren
+    const min = x => Math.max(1, Math.round(rest * L.L[x] / 60000));
+    return h`<p class="lidregel">${ico('kroon', 'ico ico--s')}<span>${mijn === 'vip' ? t.lidVip(min('hr')) : t.lidGratis(min('vip'), min('hr'))}</span>
+      <a class="link" href="/game/jij/lid" data-nav>${t.lidKnop}</a>
+      <button type="button" class="knop knop--klein knop--stil" data-actie="aanbod-weg" data-arg="energie">${t.lidWeg}</button></p>`;
   }
   function statusSleutel() {
     const i = info(), b = beste(i), wz = b ? null : waarom(i);

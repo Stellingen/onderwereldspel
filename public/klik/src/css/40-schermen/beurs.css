@@ -72,7 +72,7 @@
 .beurs-detail__kop{display:flex;gap:var(--s-3);align-items:center}
 .beurs-detail__naam{font-size:var(--t-xl);line-height:var(--l-xl)}
 .beurs-detail__koers{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--s-1) var(--s-3)}
-.beurs-detail__prijs{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
+.beurs-detail__prijs{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em}
 .beurs-detail__periode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));inline-size:100%}
 .beurs-detail__periode button{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 2px;white-space:nowrap}
 .beurs-detail__periode .ico{inline-size:12px;block-size:12px}

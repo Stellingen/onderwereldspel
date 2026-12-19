@@ -1,13 +1,14 @@
 /* mg/teken/verhoor.js (M2-MG groep 5): het beeld van het Verhoor (logica in gedeeld/mg/verhoor.js).
  *
  * Een verhoorkamer: kale groengrijze muren, een spiegelruit, een klok, en boven de tafel één lamp met een harde kegel. Jij zit
- * links (van opzij, over je schouder), de rechercheur rechts (buste, zijn gezicht verandert met je antwoord). Linksboven je
+ * links (van opzij, naar hem toe), de rechercheur rechts tegenover je aan dezelfde tafel, van voren en even groot als jij
+ * (M1, 19 december: eerst een buste twee keer zo groot als jij); zijn houding verandert met je antwoord. Linksboven je
  * hartslag: rustig groen, na elke misser sneller en roder. Onder het beeld ligt je verhaal op een kaartje; het onderdeel
  * waar de vraag over gaat, licht op. Daaronder de vraag en drie antwoorden als grote vakken (1, 2, 3 of tikken). Na je
  * keuze kleurt je antwoord groen of rood en krijgt het goede antwoord een groene rand.
  *
- * Mensen alleen via Persoon: jij uit de sprites van het raamwerk, de rechercheur uit Persoon.beeldNu (buste per gezicht,
- * vaste andere persoon) in voorbereid. Tekenen: kamer, kaart en vakken in lagen vooraf; per beeld alleen de tijdbalk en de
+ * Mensen alleen via Persoon: jij uit de sprites van het raamwerk, de rechercheur uit Persoon.spritesNu (rij vh-hij: een
+ * beeld per stemming, van voren; vaste andere persoon) in voorbereid. Tekenen: kamer, kaart en vakken in lagen vooraf; per beeld alleen de tijdbalk en de
  * hartslag, alles opnieuw bij een wissel.
  */
 // tekst-check: uitzondering-bestand minteken rekenwerk in de code (x - 1), geen spelerstekst
@@ -70,8 +71,18 @@
       { t: 0.4, h: Object.assign({}, ZIT, { buig: 22, kop: 14 }), in: 'aanzet' },
       { t: 1, h: { l: been(90, 96, 0), r: been(86, 100, 4), al: arm(28, 70, 'los'), ar: arm(150, 156, 'los'), buig: 18, kop: 20 }, in: 'uitloop' }
     ]);
+    // de rechercheur, van voren, een beeld per gezicht (volgorde HIJ_STEMMING): rustig met de handen gevouwen op tafel, boos
+    // (jouw antwoord klopte) met de armen over elkaar, blij (je viel door de mand) rechtop met een hand op de borst
+    const H = {
+      rustig: { al: arm(30, 100, 'grijp'), ar: arm(30, 100, 'grijp'), kopK: -4 },
+      boos: { armen: true, adem: 1, val: 3, kopK: -3 },
+      blij: { al: arm(10, 120, 'los', 10), ar: arm(35, 60, 'los'), adem: 1, kantel: -3, kopK: -4 },
+    };
+    P.beweging('vh-hij', { kant: 'voor', n: HIJ_STEMMING.length, duur: 1, cel: { w: 0.44, h: 1.0, ax: 0.5 },
+      sleutels: HIJ_STEMMING.map((s, i) => ({ t: i / (HIJ_STEMMING.length - 1), h: H[s] })) });
     bewegingKlaar = true;
   }
+  const HIJ_STEMMING = ['rustig', 'boos', 'blij'];
   function vhNaam(st, t) {
     const l = st.laatste;
     if (st.fase === 'klaar') return l && l.soort === 'raak' ? 'vh-leun:3' : 'vh-schuif:3';
@@ -84,12 +95,13 @@
     return 'vh-zit:' + Math.floor((((t / VH['vh-zit'][1]) % 1) + 1) % 1 * 4) % 4;
   }
   const SPIEGEL = { spiegel: true };
-  const HIJ = { x: 270, onder: SC.y + SC.h, h: 214 };
+  // hij zit tegenover je, even groot: zelfde lengte als jij, de kruin op dezelfde hoogte als de jouwe, de onderarmen op tafel
+  const HIJ = { x: 272, y: 504, h: JIJ.h };
   const ZAAD = 7741;
   const SLAG = '#0A0F13';
   const MUUR = '#2E3A36';
 
-  let K = null, gezichten = null, vorigeSleutel = '', vorigeBalk = '', ecg = 0;
+  let K = null, hij = null, vorigeSleutel = '', vorigeBalk = '', ecg = 0;
 
   function rr(g, x, y, b, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
@@ -221,11 +233,10 @@
     g.save(); g.beginPath(); g.rect(0, SC.y, B, SC.h); g.clip();
     if (los) plak(g, tk.laag('kamer'), ls, 0, SC.y, B, SC.h, 0, SC.y);
     const stemming = terug ? (terug.soort === 'raak' ? 'boos' : 'blij') : 'rustig';
-    const bm = gezichten && (gezichten[stemming] || gezichten.rustig);
-    if (bm) {
-      const hb = HIJ.h, wb = Math.round(hb * bm.width / bm.height);
-      MG.decor.schaduw(g, HIJ.x + 8, HIJ.onder - 24, wb * 0.5, hb * 0.4, 0.5);
-      g.drawImage(bm, Math.round(HIJ.x - wb / 2), Math.round(HIJ.onder - hb + 4), wb, hb);
+    if (hij) {
+      const b = hij.beelden['vh-hij:' + Math.max(0, HIJ_STEMMING.indexOf(stemming))] || hij.beelden['staan:0'];
+      const sc = HIJ.h / hij.H;
+      g.drawImage(hij.doek, b.x, b.y, b.w, b.h, Math.round(HIJ.x - b.ax * sc), Math.round(HIJ.y - b.ay * sc), b.w * sc, b.h * sc);
     }
     vorigJij = vhNaam(st, t);
     if (tk.persoon) tk.persoon.teken(g, vorigJij, JIJ.x, ZIT_Y, JIJ.h, SPIEGEL);
@@ -258,6 +269,7 @@
 
   const teken = {
     voorbereid(tk) {
+      bewegingen();
       K = MG.kleuren();
       vorigeSleutel = ''; vorigeBalk = ''; vorigJij = '';
       tk.laag('kamer', tekenKamer);
@@ -268,8 +280,7 @@
       while (p.lijf.figuur !== 'm' || (tk.persoon && P.spec(p).sleutel === tk.persoon.sleutel)) p = P.willekeurig(++zaad, { rol: 'gesprekspartner' });
       const spec = P.spec(p);
       const css = tk.doek.cssSchaal(), dpr = tk.doek.pixels().dpr;
-      gezichten = {};
-      for (const s of L.GEZICHTEN) gezichten[s] = P.beeldNu(spec, { beeld: 'buste', maat: Math.round(HIJ.h * css), stemming: s, dpr });
+      hij = P.spritesNu(spec, { H: P.spriteMaat(HIJ.h * css, 1, dpr), rijen: bewegingKlaar ? ['vh-hij'] : ['staan'] });
     },
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;

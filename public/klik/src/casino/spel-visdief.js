@@ -203,7 +203,7 @@
       x.lineWidth = 2.4; x.strokeStyle = '#6E4C12'; x.stroke(bin);
       const lint = V.rechthoek(18, 74, 64, 18, 6);
       V.glans(x, lint, ['#FF8A7A', '#C8323C', '#7E1621', '#4A0B12'], { lijn: 2 });
-      V.tekst(x, 'VISDIEF', 50, 83.5, { font: '800 12.5px Bitter, Georgia, serif', kleur: '#FFF6EA', rand: '#4A0B12', randDik: 3 });
+      V.tekst(x, 'VISDIEF', 50, 83.5, { font: '800 12.5px "Big Shoulders Text", "Big Shoulders Display", sans-serif', kleur: '#FFF6EA', rand: '#4A0B12', randDik: 3 });
     },
     function boei(x) {
       const ring = new Path2D();
@@ -348,7 +348,7 @@
       const bg = x.createLinearGradient(bx, by, bx, by + bh); bg.addColorStop(0, '#1F5A80'); bg.addColorStop(1, '#0C2C47');
       x.fillStyle = bg; x.fill(bord);
       x.strokeStyle = '#E9B949'; x.lineWidth = 2.5; x.stroke(bord);
-      V.tekst(x, 'Visdief', K.breed / 2, by + bh / 2 + 1, { font: `800 ${Math.round(bh * 0.6)}px Bitter, Georgia, serif`, kleur: '#F6D27A', rand: '#061322', randDik: 4 });
+      V.tekst(x, 'Visdief', K.breed / 2, by + bh / 2 + 1, { font: `900 ${Math.round(bh * 0.6)}px "Big Shoulders Display", Impact, sans-serif`, kleur: '#F6D27A', rand: '#061322', randDik: 4 });
       // anker links en rechts
       for (const ax of [bx + bh * 0.55, bx + bb - bh * 0.55]) {
         x.save(); x.translate(ax, by + bh / 2); x.scale(bh / 60, bh / 60);
@@ -362,7 +362,7 @@
     function neem(c) { atlas = c.atlas; }
 
     // ---------------------------------------------------------------- tekenen
-    const LBL = () => ({ font: `800 ${Math.round(kast.cel * 0.2)}px Bitter, Georgia, serif`, kleur: '#2A1A05', hoog: Math.round(kast.cel * 0.3) });
+    const LBL = () => ({ font: `800 ${Math.round(kast.cel * 0.2)}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`, kleur: '#2A1A05', hoog: Math.round(kast.cel * 0.3) });
     function geld(hh) { return Math.floor(api.basisInzet() * hh / 100); }
     function kaartje(x, tekst, cx, cy, kleur) {
       const l = api.label(tekst, LBL());
@@ -596,6 +596,7 @@
   C.spel('visdief', {
     maak: schil => S.maak(schil, {
       id: 'visdief', klasse: 'vd', naam: 'Visdief', scene,
+      ante: { prijs: C.data.v1.visdief.ante.prijs },
       koop: [{ keuze: true, prijs: C.data.v1.visdief.koop.prijs, titel: 'Bonus kopen', tekst: 'Meteen de gratis spins: altijd drie boeien, de andere rollen kunnen er nog een boei bij geven.' }],
       maak: maakSpel
     })

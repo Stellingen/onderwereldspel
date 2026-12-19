@@ -117,13 +117,13 @@ test('ontwikkeling: een gewijzigd bestand geeft een nieuwe bundel; een kapot bes
 
 test('sjabloon: vaste plekken bij het maken, NONCE en OPSTART per verzoek, JSON veilig in een scriptblok', () => {
   const b = maakBundelaar({ log: { let() {}, fout() {} }, comprimeer: false }).bouw();
-  const sj = maakSjabloon('<script src="{{JS:kern}}"></script><b>{{VER}}</b><i nonce="{{NONCE}}">{{OPSTART}}</i><a href="{{ASSET:/fonts/bitter-nl-700.woff2}}">',
+  const sj = maakSjabloon('<script src="{{JS:kern}}"></script><b>{{VER}}</b><i nonce="{{NONCE}}">{{OPSTART}}</i><a href="{{ASSET:/fonts/big-shoulders-display-latin-900-normal.woff2}}">',
     { bundelaar: b, ver: 'abc' });
   assert.deepEqual(sj.vrij.sort(), ['NONCE', 'OPSTART']);
   const html = sj.vul({ NONCE: 'n1', OPSTART: jsonInScript({ x: '</script><!-- ' }) });
   assert.ok(html.includes(`src="${b.url('kern', 'js')}"`));
   assert.ok(html.includes('<b>abc</b>'));
-  assert.ok(html.includes(`/fonts/bitter-nl-700.woff2?v=${assetHash('/fonts/bitter-nl-700.woff2')}`));
+  assert.ok(html.includes(`/fonts/big-shoulders-display-latin-900-normal.woff2?v=${assetHash('/fonts/big-shoulders-display-latin-900-normal.woff2')}`));
   assert.ok(!html.includes('</script><!--'), 'geen afsluiter uit de gegevens');
   assert.equal(JSON.parse(html.match(/<i nonce="n1">(.*)<\/i>/)[1]).x, '</script><!-- ');
   assert.throws(() => sj.vul({ NONCE: 'x' }), /OPSTART ontbreekt/);

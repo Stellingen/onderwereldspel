@@ -524,7 +524,9 @@ module.exports = function beheer(app, ctx) {
       periodes: r.map(x => ({ id: Number(x.id), account: Number(x.account_id), straatnaam: x.straatnaam, tier: lid.NAAM[Number(x.tier)],
         van: ms(x.van), tot: ms(x.tot), bron: x.bron, reden: x.reden, door: x.door, ingetrokken: ms(x.ingetrokken_op),
         loopt: !x.ingetrokken_op && ms(x.van) <= nu.getTime() && ms(x.tot) > nu.getTime() })),
-      maxDagen: lid.MAX_DAGEN, nu: nu.getTime()
+      maxDagen: lid.MAX_DAGEN, nu: nu.getTime(),
+      // de lijn van het lidmaatschap (gedeeld/regels/lid.js): 1 / 1,2 / 1,4
+      lijn: Object.assign({}, require('../../gedeeld/regels/lid').lijn)
     });
   }));
 

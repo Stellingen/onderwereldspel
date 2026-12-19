@@ -189,7 +189,8 @@
         <div><dt>Terugbetaling</dt><dd>${pct}%: van elke € 100 inzet krijg je op lange termijn gemiddeld € ${terug100} terug. In één sessie kan het veel meer of veel minder zijn.</dd></div>
         <div><dt>Schommeling</dt><dd>${SCHOMMEL[s.vol] || SCHOMMEL[0]}</dd></div>
         <div><dt>Grootste winst</dt><dd>${s.max.toLocaleString('nl-NL')} keer je inzet</dd></div>
-        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde${lim.lidK > 1 ? `. Als ${lim.lidK >= 1.5 ? 'High roller' : 'VIP'} rekent het casino met ${lim.lidK >= 1.5 ? 'anderhalf keer' : '1,25 keer'} je gewone limieten: een hogere inzet, een grotere uitbetaling en ruimere grenzen per dag` : ''}</dd></div>` : ''}
+        ${lim ? h`<div><dt>Jouw inzet</dt><dd>van ${geld(lim.minInzet)} tot ${max ? geld(max) : 'je maximum'} per ronde. ${kaartUitleg()}</dd></div>` : ''}
+        ${ANTE_UITLEG[id] ? h`<div><dt>Ante</dt><dd>${ANTE_UITLEG[id]()}</dd></div>` : ''}
         <div><dt>Onderbroken ronde</dt><dd>De uitslag staat al vast op de server voordat je hem ziet. Valt je verbinding weg of ververs je de pagina, dan zie je dezelfde uitslag zodra je terug bent.</dd></div>
       </dl>`}
       <h3 class="uitleg__kop">Toetsen</h3>
@@ -198,6 +199,23 @@
       <p class="uitleg__regel">${REGEL}</p>
     </div>`;
     return OW.venster({ titel: 'Zo werkt ' + s.naam, opener, inhoud, klasse: 'blad--casino' });
+  }
+
+  // ante: wat het kost en wat het doet, uit casino-data.js (C1)
+  const ANTE_UITLEG = {
+    suikerbaron: () => `Met Ante aan kost je draai ${pr(C.data.v1.suikerbaron.ante.prijs)} keer je inzet en vallen er vaker lolly's: de bonus komt ongeveer 1 op 184 draaien in plaats van 1 op 330. Je winst rekent met je gewone inzet. Terugbetaling met ante ongeveer 94,5%, iets minder dan zonder. Ante en Bonus kopen gaan niet samen.`,
+    visdief: () => `Met Ante aan kost je draai ${pr(C.data.v1.visdief.ante.prijs)} keer je inzet en vallen er vaker boeien: de bonus komt ongeveer 1 op 128 draaien in plaats van 1 op 247. Je winst rekent met je gewone inzet. Terugbetaling met ante 95,94%, iets minder dan zonder. Ante en Bonus kopen gaan niet samen.`
+  };
+  function pr(x) { return (x / 100).toLocaleString('nl-NL'); }
+  // casinokaart: waar je staat, wat je hoogste inzet is en wat er nog nodig is (C1)
+  function kaartUitleg() {
+    const k = C.speler && C.speler.kaartstand;
+    if (!k) return '';
+    const lid = C.speler.lid || 'gratis';
+    let f = 1;
+    try { f = OW.regels.lid.van('casinoLimiet', lid); } catch (e) { f = 1; }
+    const lidZin = f > 1 ? ` Als ${lid === 'hr' ? 'High roller' : 'VIP'} telt je inzet ${f.toLocaleString('nl-NL')} keer voor je kaart.` : '';
+    return `Je casinokaart is ${k.naam}${k.draai ? `: draaien tot ${geld(k.draai)}` : ''}.` + (k.volgende ? ` Nog ${geld(k.volgende.nog)} inzetten tot ${k.volgende.naam} (tot ${geld(k.volgende.draai)}).` : ' Dat is de hoogste kaart.') + lidZin;
   }
 
   // limieten van de server, met je eigen grens per ronde erin (Je grenzen): de stappen van de inzet gaan dan niet verder
@@ -237,6 +255,7 @@
       <div class="cspel__onder">
         <p class="cspel__melding" data-melding role="status" hidden></p>
         <div class="cspel__balk" data-balk></div>
+        <a class="cspel__kaart" href="/game/casino/kaart" data-nav data-kaart hidden></a>
         <p class="cspel__regel"><span>${REGEL}</span><span class="cspel__netto" data-netto></span></p>
       </div>
       <p class="vh" aria-live="polite" data-live></p>
@@ -337,7 +356,7 @@
         naarSchil();
         // gratis (rad, gratis kraslot) telt niet mee in je uitslag, net als in de statistieken
         const metGeld = r.inzet > 0;
-        if (!r._hervat && metGeld) { sessieBij((r.uit || 0) - (r.inzet || 0)); zetNetto(q('[data-netto]')); }
+        if (!r._hervat && metGeld) { sessieBij((r.uit || 0) - (r.inzet || 0)); zetNetto(q('[data-netto]')); kaartBij(st, r.inzet); }
         if (zin) schil.zeg(zin);
         if (C.speler && C.speler.vandaag && !r._hervat && metGeld) { C.speler.vandaag.netto += (r.uit || 0) - r.inzet; C.speler.vandaag.rondes++; }
         return r.inzet > 0 ? r.uit / r.inzet : 0;
@@ -407,7 +426,50 @@
     const r = lijst[lijst.length - 1];
     if (r && st.spel && st.spel.toon) { r._hervat = true; st.spel.toon(r, { hervat: true }); }
     zetLid(st);
+    zetKaart(st);
     if (st.spel && st.spel.limieten) st.spel.limieten();
+  }
+
+  // casinokaart bij de inzet (C1): niveau, hoogste inzet en hoeveel nog tot het volgende niveau, met een balkje
+  function kaartRegelHtml(k, kort) {
+    const kr = c => OW.geld.tekst(c, { soort: 'bezit', ruimte: 'krap' });
+    const vol = k.volgende;
+    const vorig = C.data && C.data.KAART ? C.data.KAART[k.niveau].vanaf : 0;
+    const pct = vol ? Math.max(0, Math.min(100, Math.floor((k.stand - vorig) * 100 / Math.max(1, vol.vanaf - vorig)))) : 100;
+    return h`<span class="ckaart__chip ckaart__chip--${k.naam.toLowerCase()}">${k.naam}</span>
+      <span class="ckaart__tekst">${k.draai ? `Tot ${kr(k.draai)} per draai` : 'Inzet volgens je rang'}${vol ? h`<span class="ckaart__nog"> · nog ${kr(vol.nog)} tot ${vol.naam}${kort ? '' : ` (${kr(vol.draai)})`}</span>` : ' · hoogste kaart'}</span>
+      <span class="ckaart__balk" aria-hidden="true"><i style="inline-size:${pct}%"></i></span>`;
+  }
+  C.kaartRegelHtml = kaartRegelHtml;
+  function zetKaart(st) {
+    const a = st.el.querySelector('[data-kaart]');
+    const k = C.speler && C.speler.kaartstand;
+    if (!a || !k || st.id === 'rad') return;
+    OW.morph(a, kaartRegelHtml(k, true).html);
+    a.setAttribute('aria-label', `Casinokaart ${k.naam}${k.volgende ? `, nog ${OW.geld.tekst(k.volgende.nog, { soort: 'bezit' })} inzetten tot ${k.volgende.naam}` : ''}. Naar je casinokaart.`);
+    a.hidden = false;
+  }
+  // na een ronde: de inzet telt meteen mee (× lidmaatschap, zoals de server); bij een nieuw niveau de limieten opnieuw halen
+  function kaartBij(st, inzet) {
+    const k = C.speler && C.speler.kaartstand;
+    if (!k || !(inzet > 0)) return;
+    let f = 1;
+    try { f = OW.regels.lid.van('casinoLimiet', C.speler.lid || 'gratis'); } catch (e) { f = 1; }
+    k.stand += Math.floor(inzet * f);
+    if (k.volgende) {
+      k.volgende.nog = Math.max(0, k.volgende.vanaf - k.stand);
+      if (k.stand >= k.volgende.vanaf && C.haalSpeler) {
+        const naam = k.volgende.naam;
+        C.haalSpeler(true).then(() => {
+          if (st.gesloten) return;
+          zetKaart(st);
+          if (st.spel && st.spel.limieten) st.spel.limieten();
+          const n = C.speler.kaartstand;
+          st.schil.melding(`Je casinokaart is nu ${naam}: je mag tot ${geld(n.draai)} per draai inzetten.`);
+        }).catch(() => {});
+      }
+    }
+    zetKaart(st);
   }
 
   // VIP en High roller: eigen fiches (VIP gouden rand, High roller zwart met goud) en bij High roller een eigen lakenkleur.

@@ -15,7 +15,7 @@
   border-block:1px solid rgb(246 210 122 / .18)}
 .hv__doek{display:block}
 .hv__teller{position:absolute;inset:14% 0 auto;display:grid;justify-items:center;gap:4px;pointer-events:none;text-align:center}
-.hv__getal{margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:56px;line-height:1;color:#F4EFE3;
+.hv__getal{margin:0;font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:56px;line-height:1;color:#F4EFE3;
   text-shadow:3px 3px 0 rgb(0 0 0 / .55);font-variant-numeric:tabular-nums}
 .hv__getal[data-k="goud"],.hv__getal[data-k="winst"]{color:#F6D27A}
 .hv__getal[data-k="warm"]{color:#FFB25E}
@@ -36,10 +36,10 @@
 .hv-balk__auto.is-aan{background:#F6D27A;color:#2A1A05;border-color:#F6D27A}
 .hv-balk__auto.is-aan b{color:#2A1A05}
 .hv-balk__hoofd{flex:1 1 0;min-inline-size:0;padding-inline:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-block-size:56px;line-height:1.1}
-.hv-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);white-space:nowrap;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis}
+.hv-balk__woord{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);white-space:nowrap;max-inline-size:100%;overflow:hidden;text-overflow:ellipsis}
 .hv-balk__geld{font-size:var(--t-s);font-weight:var(--g-half)}
 .hv-balk__hoofd.is-uitstap{background:linear-gradient(180deg,#4FD49A,#1E9A63);color:#04210F;box-shadow:0 4px 0 #0B5A37}
-.hv-balk__hoofd.is-uitstap .hv-balk__geld{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l)}
+.hv-balk__hoofd.is-uitstap .hv-balk__geld{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-l);font-variant-numeric:tabular-nums}
 .hv-balk__hoofd.is-druk{transform:translateY(3px) scale(.99)}
 .hv-balk__hoofd:disabled{opacity:.7}
 .hv-blad{display:grid;gap:var(--s-3)}

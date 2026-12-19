@@ -18,16 +18,16 @@ dialog.rang-op::before{display:block;content:"";position:fixed;inset:-50%;margin
   transform:translateY(-12%) rotate(12deg);animation:rang-op-stralen 2400ms var(--e-uit) both}
 dialog.rang-op .blad__kop{grid-area:kop;padding:var(--s-6) var(--s-4) var(--s-2);justify-content:center;inline-size:100%}
 dialog.rang-op .blad__titels{display:flex;flex-direction:column-reverse;align-items:center;gap:var(--s-1);padding:0}
-dialog.rang-op .blad__uitleg{font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2)}
+dialog.rang-op .blad__uitleg{font-family:var(--f-sub);font-size:var(--t-l);line-height:var(--l-l);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2)}
 dialog.rang-op .blad__kop h2{font-family:var(--f-kop);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.01em;color:var(--rang-kleur);
-  font-size:clamp(var(--t-2xl),calc((100vw - var(--s-8)) / (var(--letters,10) * .7)),calc(var(--t-4xl) * 1.8));line-height:1;text-wrap:balance;
+  font-size:clamp(var(--t-2xl),calc((100vw - var(--s-8)) / (var(--letters,10) * .55)),calc(var(--t-4xl) * 1.6));line-height:1;text-wrap:balance;
   text-shadow:0 2px 0 var(--bg-diep),0 0 36px color-mix(in oklab,var(--rang-kleur) 45%,transparent);animation:rang-op-naam 620ms 80ms var(--e-veer) both}
 dialog.rang-op .blad__inhoud{display:contents}
 .rang-op__persoon{grid-area:persoon;block-size:var(--maat,260px);display:grid;place-items:end center;animation:rang-op-persoon 700ms 160ms var(--e-uit) both}
 .rang-op__persoon canvas{block-size:100%;inline-size:auto;max-inline-size:100%;filter:drop-shadow(0 12px 18px var(--bg-diep))}
 .rang-op__ouder{grid-area:ouder;margin:var(--s-1) var(--s-4) 0;color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);max-inline-size:34ch}
 .rang-op__lijst{grid-area:lijst;inline-size:min(440px,100% - 2 * var(--s-4));margin-block-start:var(--s-3);text-align:start;display:flex;flex-direction:column;gap:var(--s-2)}
-.rang-op__lijstkop{font-size:var(--t-xs);line-height:var(--l-xs);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2);text-align:center}
+.rang-op__lijstkop{font-family:var(--f-sub);font-size:var(--t-s);line-height:var(--l-s);font-weight:var(--g-kop);letter-spacing:.14em;text-transform:uppercase;color:var(--tekst-2);text-align:center}
 .rang-op__klussen,.rang-op__open{list-style:none;margin:0;padding:0}
 .rang-op__klussen{display:flex;flex-direction:column;gap:var(--s-1)}
 .rang-op__rij{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s-2);align-items:center;margin:0;padding:var(--s-2) var(--s-3);

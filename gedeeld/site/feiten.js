@@ -142,7 +142,6 @@ function uitCode() {
   const tankUur = LID.basistank.gratis / L('gratis');
   const invloed = Math.min(...MISDADEN.KLUSSEN.filter(k => k.soort === 'invloed').map(k => k.rang));
   const p = LID.prijs;
-  const xp = t => { const b = LID.xpBoost[t]; return `${b.aantal} per ${b.per}`; };
   const def = {
     startgeld: [euro(EENHEDEN.STARTGELD_CENT), 'gedeeld/regels/eenheden.js STARTGELD_CENT'],
     rang_eerste: [rangNaam(0), 'gedeeld/regels/rangen.js'],
@@ -193,6 +192,12 @@ function uitCode() {
     prijs_hr_jaar_maand: [euro(Math.round(p.hr.jaar / 12)), 'jaarprijs / 12, afgerond', 'voorstel'],
     prijs_verschil_jaar: [euro(p.hr.jaar - p.vip.jaar), 'gedeeld/regels/lid.js prijs (voorstel)', 'voorstel'],
     jaar_gratis_maanden: [12 - p.jaarMaanden, 'gedeeld/regels/lid.js prijs.jaarMaanden'],
+    // de lijn (besluit eigenaar 19 dec): Gratis 100%, VIP 120%, High roller 140%
+    lijn_gratis: [pct(LID.lijn.gratis), 'gedeeld/regels/lid.js LIJN'],
+    lijn_vip: [pct(LID.lijn.vip), 'gedeeld/regels/lid.js LIJN'],
+    lijn_hr: [pct(LID.lijn.hr), 'gedeeld/regels/lid.js LIJN'],
+    lijn_vip_plus: [pct(LID.lijn.vip - 1), 'gedeeld/regels/lid.js LIJN'],
+    lijn_hr_plus: [pct(LID.lijn.hr - 1), 'gedeeld/regels/lid.js LIJN'],
     wacht_gratis: [pct(LID.L.gratis), 'gedeeld/regels/lid.js L'],
     wacht_vip: [pct(LID.L.vip), 'gedeeld/regels/lid.js L'],
     wacht_hr: [pct(LID.L.hr), 'gedeeld/regels/lid.js L'],
@@ -205,7 +210,6 @@ function uitCode() {
   for (const t of LID.tiers) {
     def[`energie_uur_${t}`] = [L(t), 'gedeeld/regels/lid.js energiePerUur'];
     def[`kas_vol_${t}`] = [uren(LID.kasVolUur[t]), 'gedeeld/regels/lid.js kasVolUur'];
-    def[`xp_boost_${t}`] = [xp(t), 'gedeeld/regels/lid.js xpBoost'];
     def[`training_${t}`] = [LID.trainingPlekken[t], 'gedeeld/regels/lid.js trainingPlekken'];
     def[`wachtrij_${t}`] = [ofNee(LID.trainingWachtrij[t]), 'gedeeld/regels/lid.js trainingWachtrij'];
     def[`baantjes_${t}`] = [LID.baantjes[t], 'gedeeld/regels/lid.js baantjes'];

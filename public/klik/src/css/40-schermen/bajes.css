@@ -14,7 +14,7 @@
   box-shadow:inset 0 0 0 3px var(--lijn-sterk)}
 .bajes__info{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
 .bajes__label{font-size:var(--t-s);line-height:var(--l-s);color:var(--gezocht);font-weight:var(--g-half)}
-.bajes__teller{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);letter-spacing:-.01em;
+.bajes__teller{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);letter-spacing:-.01em;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .bajes__vrij{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .bajes__balk{display:block;block-size:6px;border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden;margin-block:var(--s-2) var(--s-1)}
@@ -75,7 +75,7 @@
 
 /* ---------------------------------------------------------------- het gezocht-blad */
 .gezocht__kop{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
-.gezocht__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l)}
+.gezocht__woord{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);text-transform:uppercase;letter-spacing:.03em}
 .gezocht__klein{font-size:var(--t-s);line-height:var(--l-s);margin-block-start:var(--s-2)}
 .gezocht__h{font-size:var(--t-m);line-height:var(--l-m)}
 .gezocht__duiken{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}

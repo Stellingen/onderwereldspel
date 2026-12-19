@@ -110,8 +110,8 @@
         y.textAlign = 'center'; y.textBaseline = 'middle';
         const t = label(v);
         let fs = Math.round(rr * (v === 'kras' || v === 'goud' ? 0.07 : 0.085));
-        y.font = `800 ${fs}px Bitter, Georgia, serif`;
-        while (y.measureText(t).width > rs * 0.42 && fs > 8) { fs--; y.font = `800 ${fs}px Bitter, Georgia, serif`; }
+        y.font = `800 ${fs}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`;
+        while (y.measureText(t).width > rs * 0.42 && fs > 8) { fs--; y.font = `800 ${fs}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`; }
         y.translate(0, -rs * 0.7); y.rotate(-Math.PI / 2);
         y.fillStyle = 'rgba(0,0,0,.35)'; y.fillText(t, 1.2, 1.2);
         y.fillStyle = v === 'goud' ? '#3A2004' : v === 'kras' ? '#5A2A0A' : '#FFF6E6'; y.fillText(t, 0, 0);
@@ -130,7 +130,7 @@
       const naaf = y.createRadialGradient(-rr * 0.06, -rr * 0.06, rr * 0.02, 0, 0, rr * 0.22); naaf.addColorStop(0, '#FFF0C0'); naaf.addColorStop(0.4, '#D9A440'); naaf.addColorStop(1, '#5A3A08');
       y.beginPath(); y.arc(0, 0, rr * 0.22, 0, TWEE_PI); y.fillStyle = '#2A1606'; y.fill();
       y.beginPath(); y.arc(0, 0, rr * 0.2, 0, TWEE_PI); y.fillStyle = naaf; y.fill();
-      y.font = `800 ${Math.round(rr * 0.07)}px Bitter, Georgia, serif`; y.textAlign = 'center'; y.textBaseline = 'middle';
+      y.font = `800 ${Math.round(rr * 0.07)}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`; y.textAlign = 'center'; y.textBaseline = 'middle';
       y.fillStyle = '#3A2004'; y.fillText('RAD', 0, 1);
       // bonusschijf: 10 vakken
       const bd = brd.doek(S, S), z = bd.ctx; z.translate(cx, cx);
@@ -142,7 +142,7 @@
         z.beginPath(); z.moveTo(0, 0); z.arc(0, 0, br, a0, a0 + bseg); z.closePath(); z.fillStyle = g; z.fill();
         z.strokeStyle = '#F6D27A'; z.lineWidth = 1.5; z.stroke();
         z.save(); z.rotate(a0 + bseg / 2); z.translate(br * 0.66, 0);
-        z.font = `800 ${Math.round(rr * 0.06)}px Bitter, Georgia, serif`; z.textAlign = 'center'; z.textBaseline = 'middle';
+        z.font = `800 ${Math.round(rr * 0.06)}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`; z.textAlign = 'center'; z.textBaseline = 'middle';
         z.fillStyle = v >= 10000 ? '#3A2004' : '#FFF6E6'; z.fillText(rond(waarde(v)), 0, 0); z.restore();
       }
       z.beginPath(); z.arc(0, 0, br, 0, TWEE_PI); z.strokeStyle = '#F6D27A'; z.lineWidth = rr * 0.03; z.stroke();
@@ -430,7 +430,7 @@
       stil();
     }
     w.requestAnimationFrame(() => setTimeout(() => { if (!gestopt) bakNu(); }, 0));
-    if (document.fonts && document.fonts.load && !document.fonts.check('800 20px Bitter')) document.fonts.load('800 20px Bitter').then(() => { if (!gestopt) { BAK.delete(sleutel()); bakNu(); } }).catch(() => {});
+    if (document.fonts && document.fonts.load && !document.fonts.check('800 20px "Big Shoulders Text"')) document.fonts.load('800 20px "Big Shoulders Text"').then(() => { if (!gestopt) { BAK.delete(sleutel()); bakNu(); } }).catch(() => {});
     const mq = w.matchMedia ? w.matchMedia('(min-width: 1024px)') : null;
     const opMaat = () => { const m = MAAT(); if (m !== S) { S = m; brd.maat(S, S); bakNu(); } };
     if (mq) mq.addEventListener('change', opMaat);

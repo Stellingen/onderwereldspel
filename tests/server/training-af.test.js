@@ -144,7 +144,7 @@ test('een afgeronde training telt binnen een minuut mee in de kans van een klus,
 });
 
 test('de wachtrij schuift door: de volgende start op het moment dat de vorige klaar was', async () => {
-  const id = await account({ tier: 'vip' });               // VIP: 2 plekken, wachtrij 1
+  const id = await account({ tier: 'vip' });               // VIP: 1 plek, wachtrij 1
   const begin = klok;
   const a = await vraag('/api/training/start', { id, body: { vaardigheid: 'kracht', plek: 1, opdracht: ulid() } });
   const b = await vraag('/api/training/start', { id, body: { vaardigheid: 'kracht', plek: 1, opdracht: ulid() } });
@@ -152,7 +152,7 @@ test('de wachtrij schuift door: de volgende start op het moment dat de vorige kl
   assert.equal(b.status, 200, JSON.stringify(b.json));
   assert.equal(b.json.besteld.start, null, 'de tweede staat in de wachtrij');
   const d0 = T.duur('training', 'vip', { niveau: 0 }) * S, d1 = T.duur('training', 'vip', { niveau: 1 }) * S;
-  assert.equal(d0, 8 * MIN, 'VIP: 10 minuten × 0,8');
+  assert.equal(d0, 10 * MIN / 1.2, 'VIP: 10 minuten gedeeld door 1,2 (de lijn)');
 
   // beide klaar terwijl de speler weg is; één ronde van de taak rondt ze allebei af
   klok = begin + d0 + d1 + 10 * S;

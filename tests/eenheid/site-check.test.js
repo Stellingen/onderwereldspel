@@ -66,7 +66,10 @@ test('feiten komen uit de regels van het spel en veranderen mee', () => {
     assert.equal(f[`outfits_${t}`], String(LID.outfits[t]));
     assert.equal(f[`energie_uur_${t}`], String(LID.energiePerUur[t]));
   }
-  assert.equal(f.wacht_vip_korter, '20%');
+  // de lijn (besluit eigenaar 19 dec): 100 / 120 / 140%, wachttijden ÷ 1,2 = 17% korter
+  assert.equal(f.lijn_vip, '120%');
+  assert.equal(f.lijn_hr, '140%');
+  assert.equal(f.wacht_vip_korter, '17%');
   assert.equal(f.stadsdeel_utr, 'Werfstad');
   // elk feit heeft een bron en een waarde zonder undefined of NaN
   for (const [k, x] of Object.entries(F.overzicht())) {

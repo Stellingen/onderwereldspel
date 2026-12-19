@@ -12,8 +12,8 @@
 .misdaden__lijst{display:flex;flex-direction:column;gap:var(--s-4)}
 
 /* ---------- groepen per rang ---------- */
-.kk-rang__kop{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-2);font-family:var(--f-tekst);font-weight:var(--g-kop);
-  font-size:var(--t-s);line-height:var(--l-s);letter-spacing:.06em;text-transform:uppercase;color:var(--tekst-2)}
+.kk-rang__kop{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-2);font-family:var(--f-sub);font-weight:var(--g-kop);
+  font-size:var(--t-m);line-height:var(--l-s);letter-spacing:.1em;text-transform:uppercase;color:var(--tekst-2)}
 .kk-rang__kop::after{content:"";flex:1;block-size:1px;background:var(--lijn)}
 .kk-raster{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
 @media (width >= 640px){.kk-raster{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -34,7 +34,7 @@
 .kk__kop{display:flex;align-items:center;gap:var(--s-3);min-inline-size:0}
 .kk__ico{flex:none;display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:10px;
   background:color-mix(in oklab,var(--kk-kleur) 16%,var(--vlak-2));color:var(--kk-kleur)}
-.kk__naam{flex:1;min-inline-size:0;margin:0;font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-s)}
+.kk__naam{flex:1;min-inline-size:0;margin:0;font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-s);text-transform:uppercase;letter-spacing:.03em}
 .kk__i{flex:none;position:relative;display:grid;place-items:center;inline-size:32px;block-size:32px;margin:-4px -6px -4px 0;border:0;border-radius:50%;
   background:transparent;color:var(--tekst-2);cursor:pointer}
 .kk__i::after{content:"";position:absolute;inset:-6px}          /* raakvlak 44 px */
@@ -42,20 +42,23 @@
 .kk__i:focus-visible{box-shadow:var(--focus)}
 .kk__feiten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
 .kk__feit{display:flex;flex-direction:column;margin:0;min-inline-size:0}
-.kk__feit b{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;
+.kk__feit b{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kk__feit small{font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2)}
 .kk .kans--hoog{color:var(--geld)}
 .kk .kans--mid{color:var(--let-op)}
 .kk .kans--laag{color:var(--gezocht)}
 .kk__knoppen{display:flex;gap:var(--s-2)}
-.kk__knop{flex:1 1 0;min-inline-size:0;min-block-size:48px;font-size:var(--t-l);font-weight:var(--g-half)}
+.kk__knop{flex:1 1 0;min-inline-size:0;min-block-size:48px;font-family:var(--f-sub);font-size:var(--t-l);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.06em}
 .kk__speel{flex-grow:1.6}
-.kk__wacht{color:var(--tekst-2);font-variant-numeric:tabular-nums;background:transparent;border-style:dashed}
+.kk__wacht{color:var(--tekst-2);font-family:var(--f-tekst);font-weight:var(--g-half);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;background:transparent;border-style:dashed}
 .kk__knop[aria-busy="true"]{cursor:progress}
 .kk--wacht .kk__feit b{opacity:.75}
 
 /* de uitslag als banner op de kaart; kleur en beweging komen van de feestvorm (30-componenten/feest.css, E5) */
+/* het voordeel van de lijn bij een lid, klein (VIP +20%; lid-lijn.md) */
+.kk__lid{flex:none;white-space:nowrap}
+.kk__uitslag .kk__lid{margin-inline-start:auto;align-self:flex-start}
 .kk__uitslag{display:flex;align-items:flex-start;gap:var(--s-2);margin:0;padding:var(--s-2) var(--s-3);border-radius:var(--r-m);
   font-size:var(--t-m);line-height:var(--l-s)}
 .kk__uitslag b{display:block}
@@ -116,7 +119,7 @@ dialog.blad--klus .klusblad__voet{position:sticky;inset-block-end:0;background:v
 .uitslag::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:var(--stapel-onder);opacity:0;pointer-events:none}
 .uitslag__kop{font-size:var(--t-3xl);line-height:var(--l-3xl)}
 .uitslag__kop:focus{outline:none}
-.uitslag__buit{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);font-variant-numeric:tabular-nums}
+.uitslag__buit{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-4xl);line-height:var(--l-4xl);font-variant-numeric:tabular-nums}
 .uitslag__chips{margin-block-start:var(--s-1)}
 .uitslag__regels{list-style:none;margin:var(--s-2) 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .uitslag__vorige{font-size:var(--t-s)}

@@ -230,7 +230,7 @@
         }
         // neon: WASSERETTE
         const nx = x + b / 2, ny = pui.py - 22;
-        g.font = '700 22px "Bitter", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '900 24px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         if (donker) { g.shadowColor = '#3FE0D0'; g.shadowBlur = 18; }
         g.fillStyle = '#B9FFF6'; g.fillText('WASSERETTE', nx, ny);
         g.shadowBlur = 0;

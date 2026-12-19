@@ -242,6 +242,25 @@
       })}</ul></section>`;
   }
 
+  // wat elk spel heeft, als labels op de banner (C1): soort, één zin, en Bonus kopen, Ante en de hoogste inzet met de kaart
+  const SOORT = { suikerbaron: 'Snoepslot · 6 × 5', visdief: 'Videoslot · 5 × 4', draak: 'Videoslot · 5 × 3', hoogvlieger: 'Vluchtspel',
+    mijnenveld: 'Durfspel · 5 × 5', kraslot: 'Kraslot', blackjack: 'Kaarttafel', roulette: 'Tafelspel', holdem: 'Kaarttafel',
+    videopoker: 'Videopoker', baccarat: 'Kaarttafel', rad: 'Gratis' };
+  const KORT = { roulette: 'Europees wiel met één nul. Op een getal, een rij of een kleur.', blackjack: 'Zo dicht mogelijk bij 21. Blackjack betaalt 3 tegen 2.',
+    suikerbaron: "Acht of meer gelijke snoepjes, waar ze ook liggen. In de bonus maken kauwgomballen je winst tot 1.000 keer groter.",
+    visdief: 'Elke vis heeft een prijskaartje. Valt de Visdief erbij, dan pakt hij ze allemaal.',
+    draak: 'Drie gongs maken het midden één reuzendraak. Zes munten geven de Muntenbonus.', hoogvlieger: 'Stap uit voordat hij knalt.',
+    mijnenveld: 'Jij kiest het aantal bommen. Elk veilig vakje is meer waard.', kraslot: 'Drie gelijke bedragen en je wint.',
+    holdem: 'Poker tegen de bank: speel mee na de flop of pas.', videopoker: 'Jacks or Better: houd vast wat je wilt.',
+    baccarat: 'Speler, Bank of Gelijk.', rad: 'Eén keer per dag gratis draaien.' };
+  function labels(id) {
+    const D = C.data && C.data.v1 && C.data.v1[id];
+    const uit = [];
+    if (D && (D.koopPrijs || D.koop)) uit.push(['koop', 'Bonus kopen']);
+    if (D && D.ante && D.ante.prijs) uit.push(['ante', 'Ante']);
+    if (id !== 'rad' && C.data && C.data.MAX_RONDE) uit.push(['max', 'Tot ' + geld(C.data.MAX_RONDE * 100)]);
+    return uit;
+  }
   function tegelHtml(id) {
     const s = info(id);
     const lopend = (C.open || []).filter(r => r.spel === id);
@@ -249,12 +268,19 @@
     const fav = ((C.speler && C.speler.favorieten) || []).includes(id);
     const chip = loopt ? h`<span class="chip chip--messing tegel__chip">${nogOpen ? 'Ronde loopt' : 'Uitslag klaar'}</span>` : '';
     const regel = id === 'rad' ? h`<span>Gratis, één draai per dag</span>`
-      : h`<span>${procent(s.rtp)} terug</span><span aria-hidden="true">·</span>${volHtml(s.vol)}`;
-    return h`<li class="tegel${fav ? ' is-fav' : ''}" data-k="${id}" data-groep="${s.groep}">
+      : h`<span>${procent(s.rtp)} terug</span><span aria-hidden="true">·</span>${volHtml(s.vol)}<span aria-hidden="true">·</span><span>max ${s.max.toLocaleString('nl-NL')}×</span>`;
+    const beeld = C.banners ? C.banners.url(id) : C.covers.url(id);
+    return h`<li class="tegel tegel--${id}${fav ? ' is-fav' : ''}" data-k="${id}" data-groep="${s.groep}">
       <a class="tegel__link" href="/game/casino/${id}" data-nav data-spel="${id}" aria-describedby="tg-${id}">
-        <span class="tegel__beeld"><img src="${C.covers.url(id)}" alt="" width="320" height="200" decoding="async"></span>
-        <span class="tegel__naam">${s.naam}${fav ? h` ${ico('hart', 'ico ico--s tegel__fav')}<span class="vh">, favoriet</span>` : ''}</span>
-        <span class="tegel__regel" id="tg-${id}">${regel}</span></a>
+        <span class="tegel__beeld"><img src="${beeld}" alt="" width="640" height="260" decoding="async"></span>
+        <span class="tegel__over">
+          <span class="tegel__soort">${SOORT[id] || ''}</span>
+          <span class="tegel__naam">${s.naam}${fav ? h` ${ico('hart', 'ico ico--s tegel__fav')}<span class="vh">, favoriet</span>` : ''}</span>
+          <span class="tegel__kort">${KORT[id] || ''}</span>
+          <span class="tegel__labels">${labels(id).map(([k, t]) => h`<span class="tegel__label tegel__label--${k}">${t}</span>`)}</span>
+          <span class="tegel__regel" id="tg-${id}">${regel}</span>
+          <span class="tegel__speel" aria-hidden="true">Spelen${ico('pijl-r', 'ico ico--s')}</span>
+        </span></a>
       ${chip}
       <button type="button" class="tegel__info" data-uitleg="${id}"><span class="tegel__i" aria-hidden="true">i</span><span class="vh">Zo werkt ${s.naam}</span></button>
     </li>`;
@@ -277,6 +303,14 @@
     return h`<span class="lobby__saldo-uit">Contant ${geld(tl.contant)} en betaalrekening ${geld(tl.betaal)}</span>`;
   }
 
+  // casinokaart onder het speelsaldo (C1): niveau, hoogste inzet en hoeveel nog tot het volgende niveau; tik = de kaart
+  function kaartBlokHtml() {
+    const k = C.speler && C.speler.kaartstand;
+    if (!k || !C.kaartRegelHtml) return '';
+    return h`<a class="lobby__kaart cspel__kaart" href="/game/casino/kaart" data-nav aria-label="Casinokaart ${k.naam}${k.volgende ? `, nog ${geld(k.volgende.nog)} inzetten tot ${k.volgende.naam}` : ''}. Naar je casinokaart.">
+      <span class="lobby__kaart-kop">Casinokaart</span>${C.kaartRegelHtml(k, false)}</a>`;
+  }
+
   function lobbyHtml() {
     const zichtbaar = IDS.filter(id => keus === 'alles' || info(id).groep === keus);
     return h`<div class="lobby">
@@ -284,6 +318,7 @@
         <button type="button" class="knop lobby__over" data-lobby-over aria-haspopup="dialog">${ico('info', 'ico ico--s')}<span>Over het casino</span></button>
         <p class="spelgeld">${REGEL}</p></header>
       <p class="lobby__saldo"><span class="lobby__saldo-naam">Speelsaldo</span><b class="lobby__saldo-getal getal">${geld(speelsaldo())}</b>${saldoUitHtml()}</p>
+      ${kaartBlokHtml()}
       ${strookHtml()}
       <div class="lobby__tabs" role="tablist" aria-label="Soort spel">${TABS.map(([id, naam]) => h`<button type="button" role="tab" class="lobby__tab" id="lt-${id}"
         aria-selected="${id === keus ? 'true' : 'false'}" tabindex="${id === keus ? '0' : '-1'}" aria-controls="lobby-raster" data-groepkeus="${id}">${naam}</button>`)}</div>
@@ -300,7 +335,7 @@
     const sleutel = () => {
       const sp = C.speler;
       if (!sp) return 'wacht';
-      return [keus, JSON.stringify(sp.favorieten || []), sp.kaart, sp.punten, sp.rad && sp.rad.vandaag, sp.bevestigd, sp.open,
+      return [keus, JSON.stringify(sp.favorieten || []), sp.kaart, sp.punten, sp.kaartstand ? sp.kaartstand.stand : 0, sp.rad && sp.rad.vandaag, sp.bevestigd, sp.open,
         sp.pauze_tot || 0, sp.uit, sp.vandaag ? sp.vandaag.netto + ':' + sp.vandaag.rondes : '', (C.open || []).map(r => r.spel).join(','),
         C.recent().join(','), speelsaldo()].join('|');
     };
@@ -398,7 +433,7 @@
       const vb = OW.venster({
         titel: 'Over het casino', opener, klasse: 'blad--casino casino-over',
         inhoud: h`<ul class="lijst casino-over__delen" role="list">
-          ${deel('/game/casino/kaart', 'fiche', 'Casinokaart', `${KAARTEN[sp.kaart || 0]}, ${(sp.punten || 0).toLocaleString('nl-NL')} punten. Gemak en uiterlijk, geen geld.`)}
+          ${deel('/game/casino/kaart', 'fiche', 'Casinokaart', sp.kaartstand ? `${sp.kaartstand.naam}${sp.kaartstand.volgende ? `, nog ${geld(sp.kaartstand.volgende.nog)} tot ${sp.kaartstand.volgende.naam}` : ''}. Hoe meer je inzet, hoe hoger je mag inzetten.` : `${KAARTEN[sp.kaart || 0]}.`)}
           ${deel('/game/casino/grenzen', 'slot', 'Je grenzen', g.verlies != null ? `Verlies per dag hooguit ${geld(g.verlies)}. Ook inzet, speeltijd en pauze.`
             : 'Verlies, inzet en speeltijd per dag. Ook pauze of uitzetten.')}
           ${deel('/game/casino/eerlijk', 'schild', 'Eerlijk spel', 'Vaste kansen voor iedereen. Reken elke ronde zelf na.')}

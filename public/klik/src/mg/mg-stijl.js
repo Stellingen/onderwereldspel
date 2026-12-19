@@ -29,7 +29,7 @@
 .mg-overlay:focus{outline:none}
 .mg-balk{position:relative;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-4);min-height:var(--hud-h);
   box-sizing:border-box;background:var(--bg-diep);border-bottom:var(--rand) solid var(--lijn-sterk);box-shadow:var(--schaduw-1)}
-.mg-titel{margin:0;flex:1 1 auto;min-width:0;font:var(--g-kop) var(--t-xl)/var(--l-xl) var(--f-kop);color:var(--tekst);
+.mg-titel{margin:0;flex:1 1 auto;min-width:0;font:var(--g-kop) var(--t-2xl)/1 var(--f-kop);text-transform:uppercase;letter-spacing:.02em;color:var(--tekst);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
 .mg-hud{flex:0 0 auto;padding:2px var(--s-3);border-radius:var(--r-rond);background:var(--vlak-3);color:var(--tekst);
   font:var(--g-half) var(--t-s)/var(--l-s) var(--f-tekst);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -48,7 +48,7 @@
 .mg-flits[data-soort="mis"]{background:var(--gezocht);mix-blend-mode:normal}
 .mg-melding{position:absolute;left:50%;bottom:14%;margin:0;padding:var(--s-2) var(--s-6);border-radius:var(--r-rond);
   transform:translateX(-50%);white-space:nowrap;pointer-events:none;will-change:transform,opacity;
-  font:var(--g-kop) var(--t-2xl)/var(--l-2xl) var(--f-kop);letter-spacing:.02em;color:var(--bg-diep);background:var(--messing);
+  font:var(--g-kop) var(--t-2xl)/var(--l-2xl) var(--f-kop);text-transform:uppercase;letter-spacing:.02em;color:var(--bg-diep);background:var(--messing);
   box-shadow:var(--schaduw-2)}
 .mg-melding:empty{display:none}
 .mg-melding[data-soort="precies"],.mg-melding[data-soort="raak"]{background:var(--geld);color:var(--bg-diep)}
@@ -60,7 +60,7 @@
 .mg-paneel{max-width:420px;width:100%;box-sizing:border-box;padding:var(--s-5);border-radius:var(--r-l);pointer-events:auto;
   background:var(--vlak);color:var(--tekst);border:var(--rand) solid var(--lijn-sterk);box-shadow:var(--schaduw-3),var(--rand-licht);
   display:flex;flex-direction:column;gap:var(--s-3)}
-.mg-paneel h3{margin:0;font:var(--g-kop) var(--t-xl)/var(--l-xl) var(--f-kop);color:var(--tekst)}
+.mg-paneel h3{margin:0;font:var(--g-kop) var(--t-2xl)/1.1 var(--f-kop);text-transform:uppercase;letter-spacing:.02em;color:var(--tekst)}
 .mg-paneel p{margin:0}
 .mg-paneel ul{margin:0;padding-left:18px;color:var(--tekst-2)}
 .mg-paneel strong{color:var(--tekst)}
@@ -70,7 +70,7 @@
 .mg-rij{display:flex;gap:var(--s-3);flex-wrap:wrap}
 .mg-knop{min-height:var(--raak);min-width:var(--raak);padding:0 18px;border-radius:var(--r-m);font:var(--g-normaal) var(--t-m)/1 var(--f-tekst);
   cursor:pointer;border:var(--rand) solid var(--lijn-invoer);background:var(--vlak-2);color:var(--tekst)}
-.mg-knop--hoofd{flex:1 1 auto;border-color:var(--messing);background:var(--messing);color:var(--op-messing);font-weight:var(--g-half);
+.mg-knop--hoofd{flex:1 1 auto;border-color:var(--messing);background:var(--messing);color:var(--op-messing);font-weight:var(--g-kop);font-family:var(--f-sub);text-transform:uppercase;letter-spacing:.06em;
   min-height:52px;font-size:var(--t-l)}
 .mg-knop:disabled{opacity:.55;cursor:default}
 .mg-aftel{margin:0;text-align:center;font:var(--g-kop) 96px/1 var(--f-kop);color:var(--messing-licht);
@@ -79,8 +79,8 @@
 .mg-eind__kop{display:flex;align-items:center;gap:var(--s-4);text-align:left}
 .mg-eind__wie{flex:0 0 auto;width:96px;height:132px;display:block;transform-origin:50% 100%}
 .mg-eind__score{flex:1 1 auto;min-width:0}
-.mg-eind__titel{font:var(--g-kop) var(--t-xl)/var(--l-xl) var(--f-kop);color:var(--tekst)}
-.mg-eind__getal{font:var(--g-kop) var(--t-4xl)/var(--l-4xl) var(--f-kop);color:var(--messing);font-variant-numeric:tabular-nums}
+.mg-eind__titel{font:var(--g-kop) var(--t-2xl)/1.1 var(--f-kop);text-transform:uppercase;letter-spacing:.02em;color:var(--tekst)}
+.mg-eind__getal{font:var(--g-half) var(--t-4xl)/var(--l-4xl) var(--f-tekst);color:var(--messing);font-variant-numeric:tabular-nums}
 .mg-eind__getal small{font:var(--g-normaal) var(--t-m)/1 var(--f-tekst);color:var(--tekst-2);margin-left:var(--s-1)}
 .mg-eind--goed .mg-eind__getal{color:var(--geld)}
 .mg-eind__pips{display:flex;gap:6px;flex-wrap:wrap}
@@ -89,7 +89,7 @@
 .mg-eind__pip[data-soort="raak"]{background:var(--geld)}
 .mg-eind__pip[data-soort="precies"]{background:radial-gradient(var(--bg-diep) 0 3px,var(--geld) 3.5px)}
 .mg-eind__pip[data-soort="mis"]{background:var(--gezocht)}
-.mg-eind__buit{min-height:var(--l-2xl);font:var(--g-kop) var(--t-2xl)/var(--l-2xl) var(--f-kop);color:var(--geld);font-variant-numeric:tabular-nums}
+.mg-eind__buit{min-height:var(--l-2xl);font:var(--g-half) var(--t-2xl)/var(--l-2xl) var(--f-tekst);color:var(--geld);font-variant-numeric:tabular-nums}
 .mg-eind__buit:empty{display:none}
 .mg-eind__buit[data-soort="mis"]{color:var(--gezocht)}
 .mg-eind > p{color:var(--tekst-2);text-align:left}

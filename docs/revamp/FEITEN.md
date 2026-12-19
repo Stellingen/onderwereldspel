@@ -77,30 +77,34 @@ Bron: 01 §3, b01 §18.2.
 
 ### 3.1 Energie en timers per lidmaatschap
 
-Factor `L` = ×1 / ×0,8 / ×0,65 waar "×L" staat. Bron: 01 §4.1 en §5, C.
+**De lijn (besluit eigenaar 19 dec):** Gratis 100%, VIP 120%, High roller 140% (`LID.lijn` = 1 / 1,2 / 1,4). Alles wat per
+uur gaat, gaat maal de lijn (energie-aanvulling en tank, dus klussen, buit en XP per dag; loon per uur; casinogrenzen en
+witwasplafond). Alles wat duurt, duurt gedeeld door de lijn: factor `L` = 1 / 0,833 / 0,714 waar "×L" staat. Per klus is
+alles gelijk. Was ×0,8 / ×0,65 en energie 125 / 150%. Afleiding en simulatie: `docs/revamp/bouw/lid-lijn.md`.
 
 | | Gratis | VIP | High roller | Regel |
 |---|---|---|---|---|
-| Energie erbij | 1 per 60 s (60 per uur) | 1 per 48 s (75 per uur) | 1 per 40 s (90 per uur) | beginnersdag (eerste 24 uur) 3 × zo snel |
-| Basistank (3 uur aanvulling) | 180 | 225 | 270 | + 1 per rang (max 19) + Conditie 2 per niveau (max 50) + woning (0 tot 60) |
+| Energie erbij | 1 per 60 s (60 per uur) | 1 per 50 s (72 per uur) | 1 per 42,9 s (84 per uur) | beginnersdag (eerste 24 uur) 3 × zo snel |
+| Basistank (3 uur aanvulling) | 180 | 216 | 252 | + 1 per rang (max 19) + Conditie 2 per niveau (max 50) + woning (0 tot 60) |
 | Pot Uitgerust | tot 3 volle tanks | idem | idem | klus-XP +50% zolang de pot niet leeg is, geen geld; tot 1 tank kost elk energiepunt 1 uit de pot, daarboven 0,4 |
 | Opkikkers samen per dag | 180 energie | 180 | 180 | koffie +15 (4×), broodje +30 (2×), sauna +60 (1×), thuis uitrusten 5 tot 20% van de tank (1 per 3 u); prijs 0,5 × W(r) per punt, zwart |
 | Weekendje weg | tank vol, 1 per 7 dagen | idem | idem | 0,3 × I(r) |
-| Klus-wachttijd | 15 s | 12 s | 9,75 s | ×L, alleen die klus (eenvoudronde 19 dec; was 1:00 tot 18:00) |
-| Cel | 1 tot 60 min | ×0,8 | ×0,65 | begrensd op 60 min |
-| Ziekenhuis | 20 min | 16 min | 13 min | ×L |
-| Hitte −1 | 120 s | 96 s | 78 s | ×L |
-| Training per niveau | 10 tot 70 min | 8 tot 56 min | 6,5 tot 45 min | ×L |
+| Klus-wachttijd | 15 s | 12,5 s | 10,7 s | ×L, alleen die klus (eenvoudronde 19 dec; was 1:00 tot 18:00) |
+| Cel | 1 tot 60 min | ×0,833 | ×0,714 | begrensd op 60 min |
+| Ziekenhuis | 20 min | 16:40 | 14:17 | ×L |
+| Hitte −1 | 120 s | 100 s | 86 s | ×L |
+| Training per niveau | 10 tot 70 min | 8:20 tot 58:20 | 7:09 tot 50 min | ×L |
 | Oefenen bij een training (1× per niveau) | score ≥ 0,5: een derde van de resterende tijd eraf; lager: 10%; overslaan: niets | idem | idem | nooit het hele niveau in één keer (besluit groepseigenaar 12 dec; `server/routes/training.js` `OEFEN`) |
-| Trainingsplekken / wachtrij | 1 / 0 | 2 / 1 | 3 / 2 | |
-| Baantjes tegelijk | 1 | 1 | 2 | 1, 2, 4 of 8 uur |
-| Reizen tussen stadsdelen (OV / eigen auto) | 5 / 3 min | 4 / 2:24 | 3:15 / 1:57 | ×L |
-| Reizen naar Kluiszaal of Landhuis | 45 min | 36 min | 15 min (privéjet) | |
-| Witwassen zaak / Kees / kassa / auto / crypto | 60 / 30 / 30 / 120 min / 6 u | ×0,8 | ×0,65 | kassa = fiches wisselen (`witwasKassa`) |
+| Trainingsplekken / wachtrij | 1 / 0 | 1 / 1 | 1 / 2 | meer plekken tegelijk telde dubbel met ×L (was 1 / 2 / 3) |
+| Baantjes tegelijk | 1 | 1 | 2 | 1, 2, 4 of 8 uur; plafond 14 uur per dag voor iedereen |
+| Loon per uur | 8,3 × W(r) | × 1,2 | × 1,4 | `LID.loon` (was gelijk) |
+| Reizen tussen stadsdelen (OV / eigen auto) | 5 / 3 min | 4:10 / 2:30 | 3:34 / 2:09 | ×L |
+| Reizen naar Kluiszaal of Landhuis | 45 min | 37:30 | 32:09 | ×L (was 36 en 15 min) |
+| Witwassen zaak / Kees / kassa / auto / crypto | 60 / 30 / 30 / 120 min / 6 u | ×0,833 | ×0,714 | kassa = fiches wisselen (`witwasKassa`) |
 | Kas van zaken vol na | 12 u | 18 u | 24 u | zelfde netto per dag |
 | Gezondheid +1 | 60 s | 60 s | 60 s | |
 | Outfit telt mee na | 60 s | 60 s | 60 s | vastgelegd bij klusstart (06 §6.8) |
-| Peetvader bij regelmatig spelen | ±12 weken | ±10 weken | ±8,5 weken | |
+| Peetvader bij regelmatig spelen | ±12 weken (dag 84) | ±10,4 weken (dag 72,5) | ±9,4 weken (dag 65,5) | simulatie 19 dec, gewone speler |
 
 In de code: `gedeeld/regels/lid.js` (`LID`) en `gedeeld/regels/tijden.js` (`TIMERS`); elke timer staat er één keer.
 
@@ -111,11 +115,13 @@ Eén tabel `LID` voor spel, site, mails en voorwaarden. Bron: 01 §13 met D41 to
 | | Gratis | VIP | High roller |
 |---|---|---|---|
 | **Tempo** | | | |
-| Energie per uur (basistank) | 60 (180) | 75 (225) | 90 (270) |
-| Wachttijden | 100% | 80% ("20% korter") | 65% ("35% korter") |
-| XP-boost +25%, 30 minuten | 1 per week (reeks) | 1 per dag | 2 per dag |
+| De lijn | 100% | 120% | 140% |
+| Energie per uur (basistank) | 60 (180) | 72 (216) | 84 (252) |
+| Wachttijden | 100% | 83% ("17% korter") | 71% ("29% korter") |
+| Loon per uur | 100% | 120% | 140% |
+| XP-boost +25%, 30 minuten | 1 per week (reeks) | idem | idem (was 1 en 2 per dag) |
 | **Gemak** | | | |
-| Trainingsplekken / wachtrij | 1 / 0 | 2 / 1 | 3 / 2 |
+| Trainingswachtrij | 0 | 1 | 2 |
 | Baantjes tegelijk | 1 | 1 | 2 |
 | Kas van zaken vol na | 12 uur | 18 uur | 24 uur |
 | Zwart vanzelf naar de kluis, deposito vanzelf verlengen | nee | ja | ja |
@@ -126,9 +132,9 @@ Eén tabel `LID` voor spel, site, mails en voorwaarden. Bron: 01 §13 met D41 to
 | Dagdoelen ruilen per dag | 1 | 2 | 3 |
 | Depositoplekken (zelfde totaalplafond) | 2 | 4 | 6 |
 | Garage | 4 | 8 | 12 |
-| Witwasplafond per dag | ×1 | ×1,25 | ×1,5 |
+| Witwasplafond per dag | ×1 | ×1,2 | ×1,4 |
 | **Casino** | | | |
-| Inzetlimiet, max uitbetaling, dagwinst, dagverlies | ×1 | ×1,25 | ×1,5 |
+| Inzetlimiet, max uitbetaling, dagwinst, dagverlies | ×1 | ×1,2 | ×1,4 |
 | Uiterlijk | | gouden rand, VIP-fiches | zwarte rand, eigen fiches, lakenkleur |
 | **Pixelstad** | | | |
 | Toegang | kijkmodus (60 s), één proefrit (vanaf Straatschoffie), één proefweek | hele stad, 14 wijken | plus Polderveld en Privéhaven |
@@ -143,7 +149,7 @@ Eén tabel `LID` voor spel, site, mails en voorwaarden. Bron: 01 §13 met D41 to
 | Schuilplaatsen | | 2 te huur + verdiende | 4 te huur + penthouse, suite, jacht |
 | Kleding | winkels | winkels | plus eigen lijn in De Kroon (zelfde plafonds) |
 | Label bij je naam | | VIP | High roller |
-| **Gelijk voor iedereen** | kans, buit en XP per klus, pakkans, casinokansen, rente, plafonds van bank en beleggen, 9 zaken, 5 panden, 3 straatdealers, kledingplafonds, startgeld, het verhaal De Bezorger | | |
+| **Gelijk voor iedereen** | kans, buit en XP per klus, pakkans, de kans in minigames, kansen en uitbetaling in het casino, winkelprijzen, één ranglijst, rente, plafonds van bank en beleggen, 9 zaken, 5 panden, 3 straatdealers, kledingplafonds, startgeld, het verhaal De Bezorger | | |
 
 Regels: lidmaatschap de eerste 3 dagen niet ongevraagd, daarna hooguit één rustige vermelding per dag, nooit na verlies,
 arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na afloop verdwijnt niets (05 §11.4, D52).
@@ -190,7 +196,7 @@ arrestatie of een mislukte klus, nooit in een minigame (01 §13, 03 §4.9). Na a
 | Casino maxInzet | `min(g(spel) × U(r) × lidK, maxUit / maxMult)` | 07 §5.3 |
 | Casino minInzet | `max(€ 1, 0,0005 × U(r))` | 07 §5.3 |
 | Casino dagwinst / dagverlies | 1 × I(r) × lidK / 2 × I(r) × lidK; eigen grens standaard 0,5 × I(r) | 07 §5.3 |
-| lidK | 1 / 1,25 / 1,5 | C |
+| lidK | 1 / 1,2 / 1,4 (de lijn, 19 dec) | C |
 | Kleding | zie §8 | 06 §6.2 |
 | Registreren | 10 per uur per IP (/64), 200 per uur voor de site | 08 §8, D32 |
 | Inloggen mislukt | naam+IP 5 per 15 min, naam 30 per uur, IP 100 per dag | 02 §8.4 |
@@ -301,7 +307,7 @@ b07 §2 en §20.
 | Lobby | plek Casino: Spellen · Kaart · Grenzen; filters Alles · Slots · Snel · Tafels | D74 |
 | In de stad | Casino Royaal en De Gouden Draak, zelfde module en limieten; De Kroon zonder casinospellen | D72 |
 
-Max inzet per rang (Gratis; VIP × 1,25, High roller × 1,5, naar beneden op de ladder), 07 §5.3:
+Max inzet per rang (Gratis; VIP × 1,2, High roller × 1,4, naar beneden op de ladder), 07 §5.3:
 
 | Rang | Min | Slots | Visdief | Hoogvl. | Mijnenv./Kras | Roulette | Blackjack | Hold'em/VP | Max uit | Dagwinst |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -133,8 +133,8 @@
         if (raak) { rond(x, a + 2, b + 2, v - 4, v - 4, v * 0.09); x.fillStyle = 'rgba(246,210,122,.55)'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#C08A2A'; x.stroke(); }
         icoon(x, a + v / 2, b + v * 0.36, v * 0.2, m);
         const tekst = geld(bedrag);
-        let fs = Math.round(v * 0.25); x.font = `800 ${fs}px Bitter, Georgia, serif`;
-        while (x.measureText(tekst).width > v * 0.86 && fs > 10) { fs--; x.font = `800 ${fs}px Bitter, Georgia, serif`; }
+        let fs = Math.round(v * 0.25); x.font = `800 ${fs}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`;
+        while (x.measureText(tekst).width > v * 0.86 && fs > 10) { fs--; x.font = `800 ${fs}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`; }
         x.textAlign = 'center'; x.textBaseline = 'middle';
         const kl = m >= 1000 ? '#8A5F10' : m >= 100 ? '#5A2A8A' : m >= 20 ? '#9A1E28' : m >= 5 ? '#14603F' : '#2C4A7A';
         x.fillStyle = 'rgba(0,0,0,.18)'; x.fillText(tekst, a + v / 2 + 1.5, b + v * 0.74 + 1.5);
@@ -178,7 +178,7 @@
           x.beginPath(); x.arc(mx, my, v * 0.08, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,.35)'; x.fill();
         }
         x.restore();
-        x.font = `800 ${Math.round(v * 0.17)}px Bitter, Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.font = `800 ${Math.round(v * 0.17)}px "Big Shoulders Text", "Big Shoulders Display", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillStyle = 'rgba(30,34,44,.35)'; x.fillText('KRAS', a + v / 2 + 1, b + v / 2 + 1);
         x.fillStyle = 'rgba(255,255,255,.9)'; x.fillText('KRAS', a + v / 2, b + v / 2);
         x.strokeStyle = 'rgba(255,255,255,.65)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(a + v * 0.12, b + 1.5); x.lineTo(a + v * 0.88, b + 1.5); x.stroke();
@@ -461,7 +461,7 @@
     const opMaat = () => { const oud = ronde, f = fase, masker = open.map(x => (x ? '1' : '0')).join(''); maat(); folieBeeld = null; nieuweFolie(); if (oud) { ronde = null; fase = 'rust'; neemLot(oud, masker); if (f === 'klaar') { fase = 'kras'; klaar(true); } } else tekenBodem(null, false); };
     if (mq) mq.addEventListener('change', opMaat);
     // het lettertype van de bedragen kan nog onderweg zijn
-    if (document.fonts && document.fonts.load) document.fonts.load('800 20px Bitter').then(() => { if (!gestopt) { folieBeeld = null; if (fase === 'rust') nieuweFolie(); if (ronde) tekenBodem(kaartVan(ronde), fase === 'klaar'); } }).catch(() => {});
+    if (document.fonts && document.fonts.load) document.fonts.load('800 20px "Big Shoulders Text"').then(() => { if (!gestopt) { folieBeeld = null; if (fase === 'rust') nieuweFolie(); if (ronde) tekenBodem(kaartVan(ronde), fase === 'klaar'); } }).catch(() => {});
 
     const uitleg = {
       tabel() {

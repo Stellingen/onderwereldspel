@@ -39,7 +39,7 @@
 .bank-top{padding:var(--s-4);border-block-start:3px solid var(--deel,var(--geld))}
 .bank-top__label{font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);text-transform:uppercase;letter-spacing:.06em;font-weight:var(--g-half)}
 .bank-top__som{margin-block:2px var(--s-2)}
-.bank-top__getal{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em;font-variant-numeric:normal}
+.bank-top__getal{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-3xl);line-height:var(--l-3xl);letter-spacing:-.01em;font-variant-numeric:normal}
 .bank-top__delen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px var(--s-4);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .bank-top__delen li{display:inline-flex;align-items:center;gap:6px}
 .bank-top__delen .getal{color:var(--tekst);font-weight:var(--g-half);font-variant-numeric:normal}
@@ -150,8 +150,8 @@
 .bedragblad__kies{display:flex;flex-direction:column;gap:var(--s-4)}
 .bedragblad__veld{margin:0}
 .bedragblad__groep{min-block-size:60px}
-.bedragblad__groep .invoer{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);text-align:start;padding-inline:var(--s-2) var(--s-4)}
-.bedragblad__groep .invoer-groep__voor{font-family:var(--f-kop);font-size:var(--t-xl);color:var(--tekst-2)}
+.bedragblad__groep .invoer{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-xl);text-align:start;padding-inline:var(--s-2) var(--s-4)}
+.bedragblad__groep .invoer-groep__voor{font-family:var(--f-tekst);font-size:var(--t-xl);color:var(--tekst-2)}
 .bedragblad__veld.is-fout .bedragblad__groep{border-color:var(--gezocht)}
 .bedragblad__regel{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .bedragblad__is{color:var(--tekst);font-weight:var(--g-half)}

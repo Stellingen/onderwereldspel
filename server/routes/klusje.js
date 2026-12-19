@@ -9,8 +9,8 @@
 // Regels
 // - Een dienst kost geen energie en loopt door als je weg bent. De duur is vast (geen lidfactor) en loopt op de klok van
 //   de server; wat de browser over tijd meestuurt, telt nergens. Te vroeg ophalen geeft niets.
-// - Loon = LOON_W × W(r) per uur, wit, naar de bank; r is de rang bij de start en het bedrag ligt bij de start vast.
-//   Voor iedereen gelijk (geen hogere opbrengst voor leden).
+// - Loon = LOON_W × W(r) per uur × de lijn van het lidmaatschap (100 / 120 / 140%, LID.loon), wit, naar de bank; r is de
+//   rang bij de start en het bedrag ligt bij de start vast.
 // - Plekken: LID.baantjes (1 / 1 / 2). Dat is gemak; het plafond in uren per speldag (UREN_PER_DAG) is voor iedereen
 //   gelijk, zodat een tweede plek nooit meer loon per dag oplevert. Ook een gestopte dienst telt met zijn volle uren mee
 //   in dat plafond, zodat starten en stoppen niets oplevert.
@@ -51,10 +51,10 @@ const baantje = id => BAANTJES.find(b => b.id === id) || null;
 
 const ms = d => (d == null ? null : d instanceof Date ? d.getTime() : new Date(d).getTime());
 
-// Loon in hele centen voor een dienst van `uren` uur op rang r.
-function loon(r, uren) { return E.centen(WERK.LOON_W * E.W(r) * uren); }
+// Loon in hele centen voor een dienst van `uren` uur op rang r, maal de lijn van het lidmaatschap (100 / 120 / 140%).
+function loon(r, uren, tier) { return E.centen(WERK.LOON_W * E.W(r) * uren * LID.loon[LID.tier(tier)]); }
 // Loon per uur (weergave).
-function loonPerUur(r) { return E.centen(WERK.LOON_W * E.W(r)); }
+function loonPerUur(r, tier) { return E.centen(WERK.LOON_W * E.W(r) * LID.loon[LID.tier(tier)]); }
 // Naar rato: nooit meer dan het volle loon, altijd naar beneden.
 function naarRato(totaal, gewerktMs, duurMs) {
   if (!(gewerktMs > 0)) return 0;
@@ -95,7 +95,7 @@ async function overzicht(q, id, nu, t) {
   const dag = TIJD.dag(nu);
   return {
     nu, plekken: LID.baantjes[tier], urenPerDag: WERK.UREN_PER_DAG, urenVandaag: await urenOp(q, id, dag),
-    volgendeDag: TIJD.volgendeWissel(nu), keuzes: WERK.UREN.slice(), loonPerUur: loonPerUur(rang),
+    volgendeDag: TIJD.volgendeWissel(nu), keuzes: WERK.UREN.slice(), loonPerUur: loonPerUur(rang, tier), lijn: LID.procent(tier),
     baantjes: BAANTJES.map(b => ({ id: b.id, vanafRang: b.rang, open: rang >= b.rang })),
     lopend: lopend.map(b => ({
       id: Number(b.id), plek: Number(b.plek), baantje: b.ref, uren: Number(b.uren), loon: getal(b.loon),
@@ -130,7 +130,7 @@ async function start(o, body) {
       { urenPerDag: WERK.UREN_PER_DAG, urenVandaag: al, tot: TIJD.volgendeWissel(o.nu) });
   }
   const duurMs = Math.round(T.duur('baantje', tier, { basis: uren * 3600 }) * 1000);
-  const bedrag = loon(o.tegoed.rang, uren);
+  const bedrag = loon(o.tegoed.rang, uren, tier);
   const r = await rijen(o.c, `INSERT INTO baantje (account_id, plek, ref, rang, uren, dag, loon, start_op, klaar_op)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [id, vrij[0], b.id, o.tegoed.rang, uren, dag, bedrag, new Date(o.nu), new Date(o.nu + duurMs)]);
   await bron.bewaar(o.c, id, st, o.nu);

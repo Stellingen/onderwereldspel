@@ -2,7 +2,7 @@
    Telefoon twee kolommen, vanaf 700 px drie; onder de keuzes wat de gekozen aanpak is en wat hij vraagt. Alleen tokens; alleen transform en opacity bewegen. */
 @layer schermen{
 .aanpak{border:0;margin:var(--s-4) 0 0;padding:0;min-inline-size:0}
-.aanpak__kop{font-family:var(--f-kop);font-size:var(--t-m);line-height:var(--l-m);color:var(--tekst);margin-block-end:var(--s-2);padding:0}
+.aanpak__kop{font-family:var(--f-sub);font-size:var(--t-m);line-height:var(--l-m);color:var(--tekst);margin-block-end:var(--s-2);padding:0;text-transform:uppercase;letter-spacing:.03em}
 .aanpak__lijst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
 .aanpak__optie{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-2);align-items:center;text-align:start;inline-size:100%;
   padding:var(--s-2) var(--s-3);min-block-size:56px;border-radius:var(--r-m);border:1px solid var(--lijn);background:var(--vlak-2);color:var(--tekst);

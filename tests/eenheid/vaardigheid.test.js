@@ -35,8 +35,8 @@ test('training: acht vaardigheden, +0,4 kans per level op de juiste soorten, hoo
 test('training: duur 10 × (1 + L/4) min ×L, prijs 100 × 1,35^L euro, XP 10 × X(r)', () => {
   assert.equal(V.duur(0, 'gratis'), 600);
   assert.equal(V.duur(24, 'gratis'), 70 * 60);
-  dicht(V.duur(24, 'vip'), 56 * 60, 1e-6);
-  dicht(V.duur(24, 'hr'), 45.5 * 60, 1e-6);
+  dicht(V.duur(24, 'vip'), 70 * 60 / 1.2, 1e-6);   // de lijn: gedeeld door 1,2 en 1,4 (19 dec)
+  dicht(V.duur(24, 'hr'), 70 * 60 / 1.4, 1e-6);
   assert.equal(V.prijs(0), 10000);
   assert.equal(V.prijs(1), 13500);
   assert.equal(V.prijs(24), E.centen(10000 * Math.pow(1.35, 24)));
@@ -45,7 +45,7 @@ test('training: duur 10 × (1 + L/4) min ×L, prijs 100 × 1,35^L euro, XP 10 ×
   dicht(V.xp(5), 10 * E.X(5));
   assert.equal(V.TRAINING.VANAF_RANG, 1);
   // plekken en wachtrij per plek uit LID
-  assert.deepEqual([LID.trainingPlekken.gratis, LID.trainingPlekken.vip, LID.trainingPlekken.hr], [1, 2, 3]);
+  assert.deepEqual([LID.trainingPlekken.gratis, LID.trainingPlekken.vip, LID.trainingPlekken.hr], [1, 1, 1]);
   assert.deepEqual([LID.trainingWachtrij.gratis, LID.trainingWachtrij.vip, LID.trainingWachtrij.hr], [0, 1, 2]);
 });
 

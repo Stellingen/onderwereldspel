@@ -102,7 +102,7 @@
     9: [[-1, 0], [1, 0], [-1, 1 / 3], [1, 1 / 3], [0, 0.5], [-1, 2 / 3], [1, 2 / 3], [-1, 1], [1, 1]],
     10: [[-1, 0], [1, 0], [0, 1 / 6], [-1, 1 / 3], [1, 1 / 3], [-1, 2 / 3], [1, 2 / 3], [0, 5 / 6], [-1, 1], [1, 1]]
   };
-  const KOP = () => (getComputedStyle(document.documentElement).getPropertyValue('--f-kop').trim() || 'Bitter, Georgia, serif');
+  const KOP = () => (getComputedStyle(document.documentElement).getPropertyValue('--f-kop').trim() || '"Big Shoulders Display", Impact, sans-serif');
   let kopFont = null;
 
   function rondeRechthoek(x, a, b, c, d, r) {
@@ -210,7 +210,7 @@
   }
   // het lettertype kan nog onderweg zijn: daarna alles wat open ligt opnieuw tekenen
   if (document.fonts && document.fonts.load) {
-    document.fonts.load('700 20px Bitter').then(() => {
+    document.fonts.load('900 20px "Big Shoulders Display"').then(() => {
       if (!gezichten.size) return;
       gezichten.clear(); kopFont = null;
       for (const kt of document.querySelectorAll('.kt[data-id]')) zet(kt, +kt.getAttribute('data-id'));

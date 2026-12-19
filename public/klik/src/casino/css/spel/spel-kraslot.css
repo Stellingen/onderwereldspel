@@ -29,8 +29,8 @@
 .ks__vak.is-raak{opacity:1;box-shadow:inset 0 0 0 3px #E9B949,0 0 0 2px rgb(255 240 190 / .6)}
 .ks__schilfers{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .ks__schilfer{position:absolute;inset:0 auto auto 0;inline-size:7px;block-size:5px;margin:-3px 0 0 -3px;border-radius:1px;background:linear-gradient(135deg,#F4F6FA,#8D96A4);opacity:0}
-.ks__uit{margin:0;padding:6px 16px;border-radius:var(--r-rond);font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:1.2;
-  background:rgb(0 0 0 / .4);color:#E8E2D4;animation:ks-op var(--d-nadruk) var(--e-veer)}
+.ks__uit{margin:0;padding:6px 16px;border-radius:var(--r-rond);font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:1.2;
+  background:rgb(0 0 0 / .4);color:#E8E2D4;animation:ks-op var(--d-nadruk) var(--e-veer);text-transform:uppercase;letter-spacing:.03em}
 .ks__uit--winst{background:linear-gradient(180deg,#F6D27A,#C99434);color:#2A1A04;box-shadow:0 3px 0 #6E4A10}
 .ks__uit--niets{color:#B8AFA0}
 .ks__prijs{margin:0;max-inline-size:var(--ks-maat,300px);text-align:center;font-size:var(--t-xs);line-height:var(--l-xs);color:#CDB8E0}
@@ -40,7 +40,7 @@
 .ks__gratis.is-druk{transform:scale(.97)}
 .ks-balk{display:flex;align-items:center;gap:var(--s-2);inline-size:100%}
 .ks-balk__hoofd{flex:1 1 0;min-inline-size:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-block-size:56px;line-height:1.1}
-.ks-balk__woord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);white-space:nowrap}
+.ks-balk__woord{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);white-space:nowrap}
 .ks-balk__geld{font-size:var(--t-s);font-weight:var(--g-half)}
 .ks-balk__geld:empty{display:none}
 .ks-balk__hoofd.is-druk{transform:translateY(2px)}

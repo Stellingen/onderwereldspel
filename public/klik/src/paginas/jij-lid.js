@@ -2,7 +2,9 @@
  *
  * De menukaart van een zaak: S Gratis, M VIP, L High roller naast elkaar (telefoon: een strook met de drie maten en de
  * kaarten onder elkaar, High roller eerst). Elke regel en elk bedrag komt uit `LID` (OW.regels.lid); deze pagina heeft geen
- * eigen getallen. Wat erop staat: tempo, gemak, plekken, inzetgrenzen en de Pixelstad. Nooit kans, buit of uitbetaling.
+ * eigen getallen. Bovenaan de lijn (besluit eigenaar 19 dec): drie kolommen met groot 100%, 120% en 140% en wat dat
+ * betekent (verdienen per uur, wachten, energie). Daaronder de vaste voordelen per maat. Nooit kans, buit per klus of
+ * uitbetaling.
  *
  * De server beslist (server/routes/lid.js en codes.js):
  *   GET  /api/lid           je stand, je periodes, of de proefweek kan, betalen ('uit' in fase 0), mailLid
@@ -23,6 +25,7 @@
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const euro = c => OW.geld.tekst(c, { centen: true });
   const pct = x => Math.round(x * 100) + '%';
+  const sec = x => String(Math.round(x * 10) / 10).replace('.', ',') + ' s';
   const TIERS = ['gratis', 'vip', 'hr'];
   const MAAT = { gratis: 'S', vip: 'M', hr: 'L' };
 
@@ -101,19 +104,18 @@
   // de Pixelstad ligt stil tot LID.STAD_OPENT (besluit eigenaar 12 dec): tot dan verkoopt de kaart hem niet, er staat
   // alleen onder dat hij later opent voor leden
   const stadOpen = () => { const t = +L().STAD_OPENT; return !t || OW.nu() >= t; };
-  const groepenNu = () => (stadOpen() ? ['tempo', 'gemak', 'overzicht', 'plekken', 'grenzen', 'stad'] : ['tempo', 'gemak', 'overzicht', 'plekken', 'grenzen']);
+  // het tempo staat in de lijn bovenaan (lijnHtml); de kaarten tonen de vaste voordelen
+  const groepenNu = () => (stadOpen() ? ['gemak', 'overzicht', 'plekken', 'grenzen', 'stad'] : ['gemak', 'overzicht', 'plekken', 'grenzen']);
   function stadDatum() {
     const d = OW.tijd.delen(+L().STAD_OPENT);
     return d.d + ' ' + TX().maanden[d.m - 1];
   }
   function regels(t) {
     const R = L(), K = TX().kaart;
-    const b = R.xpBoost[t];
-    const korter = 1 - R.L[t], casino = R.casinoLimiet[t] - 1, witwas = R.witwasPlafond[t] - 1;
+    const casino = R.casinoLimiet[t] - 1, witwas = R.witwasPlafond[t] - 1;
     const kroon = t === 'hr' ? R.stadKlussen.hr - R.stadKlussen.vip : 0;
     return {
-      tempo: [K.energie(R.energiePerUur[t], R.basistank[t]), K.wacht(korter > 0.001 ? pct(korter) : ''), K.boost(b.aantal, K.per[b.per] || b.per)],
-      gemak: [K.training(R.trainingPlekken[t], R.trainingWachtrij[t]), K.baantjes(R.baantjes[t]), K.ruilen(R.dagdoelenRuilen[t]), K.kluis(R.zwartNaarKluis[t]), K.kas(R.kasVolUur[t])],
+      gemak: [K.training(R.trainingWachtrij[t]), K.baantjes(R.baantjes[t]), K.ruilen(R.dagdoelenRuilen[t]), K.kluis(R.zwartNaarKluis[t]), K.kas(R.kasVolUur[t])],
       overzicht: [K.koersen(R.koersenDagen[t], R.koersalarm[t]), K.limiet(R.limietorders[t]), K.stromen(R.geldstromenDagen[t], R.geldstromenExport[t])],
       plekken: [K.outfits(R.outfits[t]), K.garage(R.garage[t]), K.deposito(R.depositoPlekken[t])],
       grenzen: [K.casino(casino > 0.001 ? pct(casino) : ''), K.witwas(witwas > 0.001 ? pct(witwas) : '')],
@@ -167,16 +169,26 @@
     </article>`;
   }
 
-  function strookHtml() {
-    const R = L(), K = TX().kaart;
-    // de prijslijst van de kaart: per maat een regel met de beker, de naam, een stippellijn en de prijs per maand
-    const nu = stand().tier;
-    return h`<nav class="menukaart__strook" aria-label="${K.strook}">${['gratis', 'vip', 'hr'].map(t => h`
-      <a class="strook strook--${t}${t === nu ? ' is-nu' : ''}" href="#mk-${t}" data-actie="lid-naar" data-arg="${t}"${t === nu ? OW.ruw(' aria-current="true"') : ''}>
-        <span class="strook__beker">${beker(t, 's')}</span>
-        <span class="strook__wat"><span class="strook__regel"><span class="strook__letter">${MAAT[t]}</span><span class="strook__naam">${R.naam[t]}</span>${t === nu ? h`<span class="chip chip--klein chip--messing strook__nu">${K.jij}</span>` : ''}</span>
-          <span class="strook__zin">${stadOpen() ? K.zin[t] : K.zinNu[t]}</span></span>
-        <span class="strook__prijs"><b>${t === 'gratis' ? euro(0) : euro(R.prijs[t].maand)}</b><small>${K.perMaand}</small></span></a>`)}</nav>`;
+  // de lijn: drie kolommen, bovenaan groot het percentage, daaronder wat het betekent en de prijs (elke kolom gaat naar
+  // zijn kaart). Alle getallen uit LID: de klus van 15 s (gratis) wordt LID.korter(15, maat).
+  function lijnHtml() {
+    const R = L(), K = TX().kaart, Y = K.lijn, nu = stand().tier;
+    const KLUS_S = 15;
+    return h`<div class="lid-lijn">
+      <p class="lid-lijn__uitleg">${Y.uitleg}</p>
+      <nav class="lid-lijn__rij" aria-label="${K.strook}">${TIERS.map(t => h`
+        <a class="lijn lijn--${t}${t === nu ? ' is-nu' : ''}" href="#mk-${t}" data-actie="lid-naar" data-arg="${t}"${t === nu ? OW.ruw(' aria-current="true"') : ''}>
+          <span class="lijn__naam">${R.naam[t]}${t === nu ? h` <span class="chip chip--klein chip--messing">${K.jij}</span>` : ''}</span>
+          <b class="lijn__pct">${R.procent(t)}%</b>
+          <span class="lijn__regels">
+            <span><small>${Y.verdienen}</small>${Y.verdienenW(R.plus(t))}</span>
+            <span><small>${Y.wachten}</small>${Y.wachtenW(sec(R.korter(KLUS_S, t)), R.plus(t))}</span>
+            <span><small>${Y.energie}</small>${Y.energieW(R.energiePerUur[t], R.basistank[t])}</span>
+          </span>
+          <span class="lijn__prijs"><b>${t === 'gratis' ? euro(0) : euro(R.prijs[t].maand)}</b> ${K.perMaand}</span>
+        </a>`)}</nav>
+      <p class="lid-lijn__gelijk">${Y.gelijk}</p>
+    </div>`;
   }
 
   function kaartHtml() {
@@ -189,7 +201,7 @@
         <h2 id="mk-t">${K.kop}</h2>
         <p>${K.sub}</p>
       </header>
-      ${strookHtml()}
+      ${lijnHtml()}
       <div class="menukaart__maten" style="--rijen:${groepenNu().length + 1}">${TIERS.map(maatHtml)}</div>
       ${stadOpen() ? '' : h`<p class="menukaart__later">${ico('stad', 'ico ico--s')}<span>${K.stadLater(stadDatum())}</span></p>`}
       ${betalenUit ? h`<footer class="menukaart__voet" role="note">

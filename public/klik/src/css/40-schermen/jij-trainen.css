@@ -18,7 +18,7 @@
 .tr-plek__nr{font-size:var(--t-s);line-height:var(--l-m);color:var(--tekst-2);font-weight:var(--g-half)}
 .tr-plek__wat{display:flex;flex-direction:column;gap:2px;min-inline-size:0}
 .tr-plek__tijd{display:flex;align-items:baseline;gap:var(--s-2);flex-wrap:wrap;font-size:var(--t-s)}
-.tr-plek__teller{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
+.tr-plek__teller{font-family:var(--f-tekst);font-weight:var(--g-kop);font-size:var(--t-xl);line-height:var(--l-xl);font-variant-numeric:tabular-nums;color:var(--tekst)}
 .tr-plek__rij{display:flex;align-items:center;gap:6px;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2);margin-block-start:var(--s-1)}
 .tr-plek--vrij .tr-plek__wat{flex-direction:row;flex-wrap:wrap;gap:var(--s-2);align-items:baseline}
 .tr-balk{display:block;block-size:6px;border-radius:var(--r-rond);background:var(--vlak-3);overflow:hidden;margin-block:var(--s-1)}

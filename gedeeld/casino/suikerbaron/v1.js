@@ -9,6 +9,9 @@
  * 3. Per tumble per kolom de nieuwe vakjes van boven naar onder, elk één kies.
  * 4. Bij ≥ 4 lolly's (geteld na de laatste tumble) de gratis spins na elkaar, elk als 1 + 3 met de bonusgewichten; is het
  *    vakje een kauwgombal, dan direct kies(balgewichten).
+ * Ante (eenvoudronde C1, 19 december): keuze `ante` kost 1,25 × de inzet; in het basisspel (eerste val en tumbles) weegt de
+ * lolly dan `ante.lolly` in plaats van `lolly.w`, de rest is gelijk. Zonder ante trekt de motor precies wat hij altijd trok,
+ * dus oude rondes blijven na te rekenen. Ante en kopen gaan niet samen.
  * Grens: zodra het rondetotaal 5.000 × de inzet haalt, stopt de ronde en betaalt precies 5.000×. Hooguit 300 gratis spins.
  *
  * Vakcodes in `stappen`: 0-8 snoepje (volgorde van de tabel), 9 lolly, 10 + i kauwgombal met waarde bal.waarden[i].
@@ -39,11 +42,11 @@
   function som(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
 
   // vaste getallen uit de tabel, één keer per ronde
-  function voorbereid(Z) {
+  function voorbereid(Z, ante) {
     var ns = Z.symbolen.length;
     if (ns !== LOL) throw kern.fout('params', 'suikerbaron v1 verwacht 9 snoepjes');
     var wS = Z.symbolen.map(function (s) { return s.w; });
-    var wB = wS.concat([Z.lolly.w]);
+    var wB = wS.concat([ante ? Z.ante.lolly : Z.lolly.w]);
     var wF = wS.concat([Z.lolly.wBonus, Z.bal.w]);
     var bw = Z.bal.waarden.map(function (v) { return v[1]; });
     return {
@@ -162,19 +165,21 @@
   function start(r, params, inzet, keuze) {
     kern.eisInzet(inzet);
     keuze = keuze || {};
-    var koop = !!keuze.koop;
-    var P = voorbereid(params);
+    var koop = !!keuze.koop, ante = !!keuze.ante;
+    if (koop && ante) throw kern.fout('keuze', 'Ante en bonus kopen gaan niet samen');
+    var P = voorbereid(params, ante);
     var log = [];
     var uitkomst = ronde(r, P, koop, log);
-    var t = kern.nieuw(SPEL, VERSIE, koop ? inzet * params.koopPrijs : inzet);
+    var t = kern.nieuw(SPEL, VERSIE, koop ? inzet * params.koopPrijs : ante ? inzet * params.ante.prijs / 100 : inzet);
     t.basis = inzet;
     t.koop = koop;
+    if (ante) t.ante = true;
     t.h = uitkomst.tot;
     t.stappen = { basis: log.basis, lollys: log.lollys, lollyH: log.lollyH, bonus: log.bonus };
     return kern.klaar(t, kern.uitH(inzet, uitkomst.tot));
   }
 
-  var ZICHT_KLAAR = ['spel', 'motor', 'status', 'inzet', 'basis', 'koop', 'h', 'uit', 'stappen'];
+  var ZICHT_KLAAR = ['spel', 'motor', 'status', 'inzet', 'basis', 'koop', 'ante', 'h', 'uit', 'stappen'];
   function zicht(t) { return kern.kies(t, ZICHT_KLAAR); }
   function actie() { throw kern.fout('actie', 'Suikerbaron heeft geen acties'); }
   function afronden(t) { return kern.kopie(t); }

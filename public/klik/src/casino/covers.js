@@ -33,7 +33,7 @@
   const slag = (d, dx, dy) => `<g fill="${K.schaduw}"><path d="${d}" transform="translate(${dx + 2} ${dy + 2})" fill-opacity=".22"/><path d="${d}" transform="translate(${dx} ${dy})" fill-opacity=".34"/></g>`;
   const cirkel = (cx, cy, r) => `M${r1(cx - r)} ${r1(cy)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-2 * r)} 0Z`;
   const ronde = (x, y, b, hgt, r) => `M${x + r} ${y}h${b - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${hgt - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(b - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(hgt - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
-  const TXT = 'font-family="Georgia,serif" font-weight="700"';
+  const TXT = 'font-family="Arial Narrow,Roboto Condensed,sans-serif" font-weight="700"';
 
   // speelkaart: rang en kleur (h harten, r ruiten, s schoppen, k klaveren), gedraaid om het midden
   function kaart(x, y, rot, rang, kl, extra) {

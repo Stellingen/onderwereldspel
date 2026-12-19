@@ -18,7 +18,7 @@ module.exports = {
     blokken: [
       {
         kop: '**Kies je maat**',
-        tekst: 'Het klikspel is gratis. Met VIP of High roller ga je sneller. Opzeggen kan altijd.',
+        tekst: 'Het klikspel is gratis. Met VIP ({lijn_vip}) of High roller ({lijn_hr}) ga je wat sneller. Opzeggen kan altijd.',
       },
     ],
   },
@@ -65,9 +65,10 @@ module.exports = {
         kop: '**VIP** · M',
         tekst: [
           '**{prijs_vip}** per maand',
-          'Minder wachten en meer energie.',
+          '{lijn_vip}: wat sneller door het spel.',
         ],
         lijst: [
+          '{lijn_vip_plus} meer energie en loon per uur',
           '{energie_uur_vip} energie per uur',
           'Wachttijden {wacht_vip_korter} korter',
           'Zwart geld vanzelf in je kluis',
@@ -79,10 +80,11 @@ module.exports = {
         kop: '**High roller** · L · Alles erin',
         tekst: [
           '**{prijs_hr}** per maand',
-          'Alles van VIP, en nog minder wachten.',
+          '{lijn_hr}: alles van VIP, en nog wat sneller.',
           'Voor {prijs_verschil} per maand meer dan VIP.',
         ],
         lijst: [
+          '{lijn_hr_plus} meer energie en loon per uur',
           '{energie_uur_hr} energie per uur',
           'Wachttijden {wacht_hr_korter} korter',
           'Zwart geld vanzelf in je kluis',
@@ -118,7 +120,7 @@ module.exports = {
     blokken: [
       {
         tekst: [
-          'High roller wacht korter en krijgt meer energie per uur dan VIP, voor {prijs_verschil} per maand meer.',
+          'Gratis speelt op {lijn_gratis}, VIP op {lijn_vip}, High roller op {lijn_hr}. Per klus is alles gelijk: dezelfde kans en dezelfde buit. High roller kost {prijs_verschil} per maand meer dan VIP.',
           'Liever geen abonnement? Kies bij het betalen voor één maand. Die stopt vanzelf.',
         ],
       },
@@ -129,7 +131,7 @@ module.exports = {
       {
         tekst: [
           '**Opzeggen kan altijd.** Op de site of in het spel, met twee klikken.',
-          '**Kansen zijn niet te koop.** Je kans en je buit zijn voor iedereen gelijk, ook in het casino.',
+          '**Kansen zijn niet te koop.** Je kans en je buit per klus zijn voor iedereen gelijk. In het casino zijn de kansen en de uitbetaling ook gelijk.',
           '**Spelgeld blijft spelgeld.** Je kunt het niet kopen en niet laten uitbetalen.',
         ],
       },
@@ -178,10 +180,10 @@ module.exports = {
           ['Klussen, rangen en families', 'ja', 'ja', 'ja'],
           ['Verhaal De Bezorger, seizoen 1', 'ja', 'ja', 'ja'],
           ['Casino met spelgeld, vanaf {leeftijd_casino}', 'ja', 'ja', 'ja'],
+          ['Tempo', '{lijn_gratis}', '{lijn_vip}', '{lijn_hr}'],
           ['Energie per uur', '{energie_uur_gratis}', '{energie_uur_vip}', '{energie_uur_hr}'],
           ['Wachttijden', '{wacht_gratis}', '{wacht_vip}', '{wacht_hr}'],
-          ['Extra ervaring, 30 minuten', '{xp_boost_gratis}', '{xp_boost_vip}', '{xp_boost_hr}'],
-          ['Trainingen tegelijk', '{training_gratis}', '{training_vip}', '{training_hr}'],
+          ['Loon per uur', '{lijn_gratis}', '{lijn_vip}', '{lijn_hr}'],
           ['Trainingen in de wachtrij', '{wachtrij_gratis}', '{wachtrij_vip}', '{wachtrij_hr}'],
           ['Baantjes tegelijk', '{baantjes_gratis}', '{baantjes_vip}', '{baantjes_hr}'],
           ['Kas van je zaken vol na', '{kas_vol_gratis}', '{kas_vol_vip}', '{kas_vol_hr}'],
@@ -231,7 +233,7 @@ module.exports = {
     blokken: [
       {
         kop: '**Gelijk voor iedereen**',
-        tekst: 'Een paar dingen zijn voor iedereen gelijk, en die kun je niet kopen. Je kans bij een klus, de buit en de ervaring per klus zijn gelijk, en wat het casino uitbetaalt ook. Hetzelfde geldt voor de rente op de bank en voor hoeveel zaken en panden je mag hebben. Betalen maakt je sneller, niet beter.',
+        tekst: 'Een paar dingen zijn voor iedereen gelijk, en die kun je niet kopen. Je kans bij een klus, de buit en de ervaring per klus zijn gelijk, en wat het casino uitbetaalt ook. Hetzelfde geldt voor de rente op de bank, de prijzen in de winkel en voor hoeveel zaken en panden je mag hebben. Er is één ranglijst voor iedereen. Betalen maakt je wat sneller, niet beter.',
       },
     ],
   },

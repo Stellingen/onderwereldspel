@@ -2,11 +2,11 @@
    (<header class="plekkop"><h1>..</h1><p>..</p></header>), .plekrand een rand links. */
 @layer schil{
 .plekkop{margin-block:var(--s-1) var(--s-4);padding-block-end:var(--s-3);border-block-end:2px solid var(--deel,var(--lijn-sterk))}
-.plekkop h1{font-family:var(--f-kop);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.03em;
-  font-size:var(--t-2xl);line-height:var(--l-2xl);color:var(--deel,var(--tekst))}
+.plekkop h1{font-family:var(--f-kop);font-weight:var(--g-kop);text-transform:uppercase;letter-spacing:.01em;
+  font-size:var(--t-3xl);line-height:1;color:var(--deel,var(--tekst))}
 .plekkop h1:focus{outline:none}
 .plekkop p{margin-block-start:var(--s-1);color:var(--tekst-2);font-size:var(--t-s);line-height:var(--l-s);max-inline-size:var(--leesbreedte)}
-@media (width >= 1024px){.plekkop h1{font-size:var(--t-3xl);line-height:var(--l-3xl)}}
+@media (width >= 1024px){.plekkop h1{font-size:var(--t-4xl)}}
 .plekrand{border-inline-start:3px solid var(--deel,var(--lijn-sterk))}
 
 [data-deel] .hud{border-block-end-color:color-mix(in oklab,var(--deel) 55%,var(--lijn))}

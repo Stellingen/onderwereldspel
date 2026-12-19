@@ -65,7 +65,8 @@
   --tint-zwart:color-mix(in oklab,var(--zwart) var(--tint),transparent);
 
   /* ---- letters: rem, zodat de browserinstelling en "Grote tekst" alles laten meeschalen ---- */
-  --f-kop:"Bitter","Bitter-fb","Bitter-fb-times",Georgia,"Noto Serif","DejaVu Serif",serif;
+  --f-kop:"Big Shoulders Display","BSD-fb","BSD-fb-roboto","Arial Narrow",sans-serif; /* grote koppen, kapitalen */
+  --f-sub:"Big Shoulders Text","BST-fb","BSD-fb","BSD-fb-roboto","Arial Narrow",sans-serif; /* subkop, label, hoofdknop */
   --f-tekst:"Schibsted Grotesk","SG-fb","SG-fb-roboto",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --g-normaal:400; --g-half:600; --g-kop:700;
   /* acht maten, niets onder 12 px; regelhoogte op een raster van 4 px */

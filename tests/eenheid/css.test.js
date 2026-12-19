@@ -296,7 +296,8 @@ function alleCss(map) {
 test('de vaste bestanden van het css-fundament bestaan', () => {
   for (const n of ['00-lagen', '01-fonts', '02-tokens', '03-reset', '04-basis', '10-opbouw', '90-hulp'])
     assert.ok(fs.existsSync(path.join(CSSMAP, n + '.css')), `${n}.css ontbreekt`);
-  assert.ok(fs.existsSync(path.join(ROOT, 'public', 'fonts', 'bitter-nl-700.woff2')), 'bitter-nl-700.woff2 ontbreekt');
+  for (const f of ['big-shoulders-display-latin-900-normal.woff2', 'big-shoulders-text-latin-800-normal.woff2'])
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', 'fonts', f)), f + ' ontbreekt');
 });
 
 test('00-lagen.css zet de volgorde van de lagen', () => {
@@ -333,11 +334,14 @@ test('fonts: font-display swap en de bestanden bestaan', () => {
   const css = fs.readFileSync(path.join(CSSMAP, '01-fonts.css'), 'utf8');
   const { blokken, decls } = ontleed(css);
   const urls = [...css.matchAll(/url\((\/fonts\/[^)]+)\)/g)].map(m => m[1]);
-  assert.deepEqual(urls.sort(), ['/fonts/bitter-nl-700.woff2', '/fonts/schibsted-grotesk-latin-400-normal.woff2', '/fonts/schibsted-grotesk-latin-600-normal.woff2']);
+  // Big Shoulders Display twee keer: als kopletter en als reserve voor Big Shoulders Text (zelfde bestand, één verzoek)
+  assert.deepEqual(urls.sort(), ['/fonts/big-shoulders-display-latin-900-normal.woff2', '/fonts/big-shoulders-display-latin-900-normal.woff2',
+    '/fonts/big-shoulders-text-latin-800-normal.woff2', '/fonts/schibsted-grotesk-latin-400-normal.woff2', '/fonts/schibsted-grotesk-latin-600-normal.woff2']);
+  assert.ok(!/Bitter/.test(css), 'Bitter is weg');
   for (const u of urls) assert.ok(fs.existsSync(path.join(ROOT, 'public', u)), u);
   const metUrl = blokken.filter(b => b.kop === '@font-face').length;
   assert.ok(metUrl >= 3);
-  assert.equal(decls.filter(d => d.eigenschap === 'font-display' && d.waarde === 'swap').length, 3);
+  assert.equal(decls.filter(d => d.eigenschap === 'font-display' && d.waarde === 'swap').length, 5);
   // elke reserve heeft berekende maten
   const reserves = css.split('@font-face').filter(s => /local\(/.test(s));
   assert.ok(reserves.length >= 4);

@@ -3,9 +3,10 @@
  * Het casino speelt alleen met spelgeld; er wordt nergens om echt geld gespeeld.
  *
  * Staat in de bundel `klik` (na grenzen.js, die C.pag geeft). Pagina /game/casino/kaart:
- *   - de kaart zelf: Basis, Brons (150), Zilver (600), Goud (1.800), Platina (4.000), Zwart (8.000) met je straatnaam;
- *     VIP een gouden rand, High roller een zwarte. Punten komen uit spelen (hooguit 30 per dag), uitdagingen en het
- *     toernooi (na de lancering). Geen kaartgeld, geen hogere limieten, geen verval: de kaart geeft gemak en uiterlijk.
+ *   - de kaart zelf (C1, 19 december, terug zoals in het oude spel): Basis, Brons, Zilver, Goud, Platina, Zwart. Hij stijgt
+ *     met wat je in totaal inzette (server: casino_speler.kaart_stand, drempels en limieten in casino-data.js KAART) en
+ *     verhoogt je hoogste inzet tot € 50.000 per ronde. VIP een gouden rand, High roller een zwarte; hun inzet telt
+ *     zwaarder voor de kaart (lid.js casinoLimiet). Geen kaartgeld, geen andere kansen. Punten blijven (spelen, uitdagingen).
  *   - de stempelkaart van het rad: elke draai een stempel, de zevende geeft een gratis kraslot; een dag missen kost niets.
  *   - drie uitdagingen per speldag, voor iedereen dezelfde (C.uitdagingen.kies(dag)). Elke uitdaging speelt in één spel
  *     of vraagt om afwisseling, elke inzet telt, hooguit 20 rondes; nooit een eis op winst, verlies, inzet of tijd.
@@ -21,14 +22,15 @@
   const ico = (n, k) => OW.ruw(`<svg class="${k || 'ico'}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`);
   const nu = () => OW.nu();
 
-  const KAARTEN = [
-    { naam: 'Basis', vanaf: 0, geeft: 'Alle spellen, favorieten en je statistieken.' },
-    { naam: 'Brons', vanaf: 150, geeft: 'Drie eigen snelinzetten per spel in de balk.' },
-    { naam: 'Zilver', vanaf: 600, geeft: 'Zelf de kleur van het laken en de kaartrug kiezen.' },
-    { naam: 'Goud', vanaf: 1800, geeft: 'Eigen fiches.' },
-    { naam: 'Platina', vanaf: 4000, geeft: 'Een gouden rand en een eigen lobbythema.' },
-    { naam: 'Zwart', vanaf: 8000, geeft: 'Een zwarte kaart met je naam en een titel naast je naam.' }
-  ];
+  const KAARTEN = ['Basis', 'Brons', 'Zilver', 'Goud', 'Platina', 'Zwart'].map(naam => ({ naam }));
+  const geld = (c, o) => OW.geld.tekst(c, Object.assign({ soort: 'bezit' }, o || {}));
+  // niveaus uit casino-data.js (na het laden van de bundel casino)
+  function niveaus() {
+    const D = C.data;
+    if (!D || !D.KAART) return [];
+    return D.KAART.map(x => ({ naam: x.naam, vanaf: x.vanaf, draai: x.draai * 100,
+      tafel: D.omlaag(Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.blackjack)) * 100, roulette: D.omlaag(Math.min(D.MAX_RONDE, x.draai * D.KAART_FACTOR.roulette)) * 100 }));
+  }
   const PUNTEN_PER_DAG = 30;
   const STEMPELS = 7;
 
@@ -111,22 +113,25 @@
     const k = Math.max(0, Math.min(5, sp.kaart || 0));
     const naam = (OW.opstart && OW.opstart.ik && OW.opstart.ik.straatnaam) || (w.S && w.S.naam) || 'Speler';
     const lid = sp.lid === 'hr' ? 'hr' : sp.lid === 'vip' ? 'vip' : '';
-    return h`<div class="ck-kaart ck-kaart--${k}${lid ? ' ck-kaart--' + lid : ''}" role="img" aria-label="Je casinokaart: ${KAARTEN[k].naam}, ${(sp.punten || 0).toLocaleString('nl-NL')} punten${lid === 'vip' ? ', gouden rand van VIP' : lid === 'hr' ? ', zwarte rand van High roller' : ''}">
+    const ks = sp.kaartstand;
+    return h`<div class="ck-kaart ck-kaart--${k}${lid ? ' ck-kaart--' + lid : ''}" role="img" aria-label="Je casinokaart: ${KAARTEN[k].naam}${ks && ks.draai ? `, tot ${geld(ks.draai)} per draai` : ''}${lid === 'vip' ? ', gouden rand van VIP' : lid === 'hr' ? ', zwarte rand van High roller' : ''}">
       <span class="ck-kaart__glans" aria-hidden="true"></span>
       <span class="ck-kaart__zaak">Casino Royaal</span>
       <span class="ck-kaart__chip" aria-hidden="true"></span>
       <span class="ck-kaart__niveau">${KAARTEN[k].naam}</span>
       <span class="ck-kaart__naam">${naam}</span>
-      <span class="ck-kaart__punten">${(sp.punten || 0).toLocaleString('nl-NL')} punten</span>
+      <span class="ck-kaart__punten">${ks && ks.draai ? `Tot ${geld(ks.draai)} per draai` : 'Inzet volgens je rang'}</span>
       <svg class="ck-kaart__teken" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3.9"/><circle cx="20" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 14l2 4.2 4.6.6-3.3 3.2.8 4.6L20 24.4l-4.1 2.2.8-4.6-3.3-3.2 4.6-.6z" fill="currentColor"/></svg>
     </div>`;
   }
 
   function niveausHtml(sp) {
     const k = sp.kaart || 0;
-    return h`<ol class="ck-niveaus" role="list">${KAARTEN.map((x, i) => h`<li class="ck-niveau${i <= k ? ' is-binnen' : ''}${i === k ? ' is-nu' : ''}">
+    const kr = c => geld(c, { ruimte: 'krap' });
+    return h`<ol class="ck-niveaus" role="list">${niveaus().map((x, i) => h`<li class="ck-niveau${i <= k ? ' is-binnen' : ''}${i === k ? ' is-nu' : ''}">
       <span class="ck-niveau__stip ck-stip--${i}" aria-hidden="true">${i <= k ? ico('vink', 'ico ico--s') : ''}</span>
-      <div class="ck-niveau__tekst"><h3>${x.naam}<span class="ck-niveau__vanaf">${x.vanaf ? x.vanaf.toLocaleString('nl-NL') + ' punten' : 'start'}</span></h3><p>${x.geeft}</p></div>
+      <div class="ck-niveau__tekst"><h3>${x.naam}<span class="ck-niveau__vanaf">${x.vanaf ? 'vanaf ' + kr(x.vanaf) + ' ingezet' : 'start'}</span></h3>
+        <p>${x.draai ? `Slots en snel spel tot ${kr(x.draai)} per ronde, blackjack en baccarat tot ${kr(x.tafel)}, roulette tot ${kr(x.roulette)}.` : 'Je inzet volgens je rang, zoals altijd.'}</p></div>
       ${i === k ? h`<span class="chip chip--messing">Jouw kaart</span>` : i < k ? h`<span class="vh">behaald</span>` : ''}
     </li>`)}</ol>`;
   }
@@ -164,27 +169,30 @@
   function paginaHtml() {
     const sp = C.speler || {};
     const pag = C.pag;
-    const k = sp.kaart || 0, p = sp.punten || 0;
-    const volgende = KAARTEN[k + 1];
-    const deel = volgende ? Math.min(1, (p - KAARTEN[k].vanaf) / (volgende.vanaf - KAARTEN[k].vanaf)) : 1;
-    const vandaag = (sp.vandaag && sp.vandaag.punten) || 0;
-    return h`${pag.kopHtml('Mijn kaart', 'Je kaart geeft gemak en uiterlijk. Nooit geld of betere kansen.', '/game/casino/kaart', 'fiche')}
+    const ks = sp.kaartstand || { niveau: 0, stand: 0, volgende: null };
+    const N = niveaus();
+    const volgende = ks.volgende;
+    const vorig = N[ks.niveau] ? N[ks.niveau].vanaf : 0;
+    const deel = volgende ? Math.max(0, Math.min(1, (ks.stand - vorig) / Math.max(1, volgende.vanaf - vorig))) : 1;
+    let f = 1;
+    try { f = OW.regels.lid.van('casinoLimiet', sp.lid || 'gratis'); } catch (e) { f = 1; }
+    return h`${pag.kopHtml('Mijn kaart', 'Hoe meer je inzet, hoe hoger je mag inzetten. Nooit geld of betere kansen.', '/game/casino/kaart', 'fiche')}
     <div class="cpag__raster ck-raster">
       <div class="ck-kol">
       <section class="cpag__kaart ck-held" aria-labelledby="ck-k-t">
         <h2 id="ck-k-t" class="vh">Je kaart</h2>
         ${kaartBeeld(sp)}
         <div class="ck-stand">
-          <p class="ck-stand__regel">${volgende ? h`<b>${p.toLocaleString('nl-NL')}</b> van ${volgende.vanaf.toLocaleString('nl-NL')} punten voor ${volgende.naam}` : h`<b>${p.toLocaleString('nl-NL')}</b> punten. Je hebt de hoogste kaart.`}</p>
+          <p class="ck-stand__regel">${volgende ? h`<b>${geld(ks.stand)}</b> van ${geld(volgende.vanaf)} ingezet voor ${volgende.naam}` : h`<b>${geld(ks.stand)}</b> ingezet. Je hebt de hoogste kaart.`}</p>
           <span class="meter meter--messing" aria-hidden="true"><i style="--w:${deel.toFixed(3)}"></i></span>
-          <p class="ck-klein">Vandaag ${vandaag} van de ${PUNTEN_PER_DAG} punten uit spelen. Meer spelen of hoger inzetten levert daarna niets meer op. Punten verlopen niet.</p>
+          <p class="ck-klein">${volgende ? `Nog ${geld(volgende.nog)} inzetten, dan mag je tot ${geld(volgende.draai)} per draai. ` : ''}Elke inzet telt, in elk spel, wit en zwart. Je kaart gaat nooit omlaag.${f > 1 ? ` Als ${sp.lid === 'hr' ? 'High roller' : 'VIP'} telt je inzet ${f.toLocaleString('nl-NL')} keer.` : ''} Je hebt ${(sp.punten || 0).toLocaleString('nl-NL')} punten.</p>
         </div>
       </section>
 
       <section class="cpag__kaart ck-niveaus-kaart" aria-labelledby="ck-n-t">
         <h2 id="ck-n-t" class="cpag__sectie">Wat je kaart je geeft</h2>
         ${niveausHtml(sp)}
-        <p class="ck-klein">Punten krijg je door te spelen (hooguit ${PUNTEN_PER_DAG} per dag) en voor een uitdaging (20). Je kaart geeft geen geld terug, geen hogere limieten en verandert niets aan je kansen. Voor iedereen gelijk, ook voor leden.</p>
+        <p class="ck-klein">Je hoogste inzet is wat je kaart geeft of wat je rang geeft, wat hoger is, en nooit meer dan ${geld((C.data && C.data.MAX_RONDE || 50000) * 100)} per ronde. Je eigen grenzen (Je grenzen) gaan altijd voor. Je kaart geeft geen geld terug en verandert niets aan je kansen.</p>
       </section>
       </div>
 
@@ -220,7 +228,7 @@
       st.server = null; st.fout = null;
       const sleutel = () => {
         const sp = C.speler || {};
-        return JSON.stringify([sp.kaart, sp.punten, sp.stempels, sp.lid, sp.vandaag && sp.vandaag.punten, st.server, st.fout, OW.tijd.dag(nu())]);
+        return JSON.stringify([sp.kaart, sp.punten, sp.kaartstand && sp.kaartstand.stand, sp.stempels, sp.lid, sp.vandaag && sp.vandaag.punten, st.server, st.fout, OW.tijd.dag(nu())]);
       };
       const pag = C.pag.open(root, p, { pad: '/game/casino/kaart', sleutel, teken: paginaHtml, klaar() {
         vandaag().catch(f => { st.fout = f.message; }).finally(() => OW.na(false));

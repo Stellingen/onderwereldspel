@@ -13,9 +13,9 @@
 .mk-bewaar .ico{inline-size:18px;block-size:18px}
 .mk-bewaar--goed{color:var(--geld)}
 .mk-bewaar--fout{color:var(--gezocht)}
-.mk-naambord{font-family:var(--f-kop);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--tekst);
+.mk-naambord{font-family:var(--f-sub);font-weight:var(--g-kop);font-size:var(--t-l);line-height:var(--l-l);color:var(--tekst);
   padding:2px var(--s-3);border-radius:var(--r-s);background:var(--bg-diep);border:1px solid var(--lijn-sterk);
-  box-shadow:inset 0 -2px 0 var(--messing-lijn);max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-block-size:var(--l-l)}
+  box-shadow:inset 0 -2px 0 var(--messing-lijn);max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-block-size:var(--l-l);text-transform:uppercase;letter-spacing:.03em}
 .mk-gratis,.mk-kleding{margin:0;font-size:var(--t-s);line-height:var(--l-s);color:var(--tekst-2)}
 .mk-gratis:empty{display:none}
 .mk-kleding a{color:var(--messing-tekst);font-weight:var(--g-half)}
