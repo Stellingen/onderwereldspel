@@ -15,28 +15,28 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   11 getallen in beeld (HUD 3, rangblok 2, kaart 3 plus wat tekst). `006-p07-start-nieuw.png`. Dit is echt beter dan het
   oude spel en beter dan de vorige versie.
 
-### 2. Landing: knop Inloggen afgekapt in de kop (klein) [hersteld (ondertitel pas vanaf 420 px)]
+### 2. Landing: knop Inloggen afgekapt in de kop (klein) [hersteld (ondertitel pas vanaf 420 px)] **bevestigd** (16:25, nieuwe context zonder cache: "Inloggen" heel, `102-q01-landing.png`)
 - Scherm: landing, 390 breed. De kop toont "Inlog..." naast Speel gratis. Verwacht: "Inloggen" heel, of alleen een icoon.
   `000-p01-landing.png`.
 
-### 3. Wie ben jij?: vrouwennaam bij een mannelijk personage (klein) [hersteld (alleen jongensnamen)]
+### 3. Wie ben jij?: vrouwennaam bij een mannelijk personage (klein) [hersteld (alleen jongensnamen)] **bevestigd** (nieuwe speler kreeg "Yusuf de Mus")
 - Het spel stelt de straatnaam "Stille Romy" voor bij een man met baard. Romy is een meisjesnaam; de eigenaar ziet die naam
   daarna overal ("Goedemiddag, Stille Romy."). Verwacht: alleen namen die bij het (mannelijke) personage passen.
   `004-p05-na-herstel.png`, `006-p07-start-nieuw.png`.
 
-### 4. Start: "3 nieuwe klussen tot € 81" springt naar "tot € 228" (storend) [hersteld (altijd de gewone buit, springt niet meer)]
+### 4. Start: "3 nieuwe klussen tot € 81" springt naar "tot € 228" (storend) [hersteld (altijd de gewone buit, springt niet meer)] **bevestigd** ("tot € 65" voor en na de eerste klus, `104-q03-start-na-snel.png`)
 - Op Start na registreren: "Dan krijg je 3 nieuwe klussen tot € 81". Na één klus staat er "tot € 228". Terwijl de huidige
   klus Bedelen al "€ 175 hoogste buit" toont. Eerst lijkt de volgende rang minder op te leveren dan bedelen, daarna
   verandert het getal zonder reden. Verwacht: één vast getal dat hoger is dan wat je nu verdient.
   `006-p07-start-nieuw.png`, `011-p12-na-verder-1.png`.
 
-### 5. Eerste klus mislukt: dubbele melding en een dagdoel na één klus (klein) [hersteld (geen dagdoelmelding in de zachte start); de toast onderin niet gevonden]
+### 5. Eerste klus mislukt: dubbele melding en een dagdoel na één klus (klein) [hersteld (geen dagdoelmelding in de zachte start); de toast onderin niet gevonden] **bevestigd** (geen dagdoelmelding tijdens de eerste vijf; de eerste kwam na klus 6; geen dubbele toast te zien)
 - Eerste klus met Speel, gesprek verprutst (8 van 100). Uitslag "MISLUKT, 2 XP" op de kaart, goed. Maar tijdens het spel kwam
   al een toast "Dagdoel gehaald. Probeer een klus die je nog nooit hebt gedaan" en de bel kreeg een 1. Het herontwerp zegt:
   dagdoelen pas na vijf klussen, bel pas bij een echte melding. Ook staat onderin nog een toast met dezelfde tekst als de
   banner ("Mislukt, 2 XP"), half achter de tabbalk. `010-p11-gesprek-uitslag.png`, `011-p12-na-verder-1.png`.
 
-### 6. Speel tegen Snel: goed spelen levert minder op dan niets doen (storend) [hersteld (buit ± 6% rond de verwachting: Snel laag, perfect altijd boven Snel, regel "Perfect gespeeld")]
+### 6. Speel tegen Snel: goed spelen levert minder op dan niets doen (storend) [hersteld (buit ± 6% rond de verwachting: Snel laag, perfect altijd boven Snel, regel "Perfect gespeeld")] **bevestigd** (perfect gesprek € 141 met "Perfect gespeeld, dus meer buit dan met Snel.", Snel € 127)
 - Klus 2 met Snel: 1 tik, direct "GELUKT, € 129 ERBIJ, 7 XP" (`013-p14-snel-1.png`). Klus 3 met Speel, gesprek 100 van 100:
   "SCHONE KLUS, € 119 ERBIJ, 6 XP" (`015-p16-banner-speel.png`). Een perfect spel geeft dus minder geld en minder XP dan op
   Snel drukken. De kans stijgt wel (61% zonder spel), maar dat zie je niet; wat je ziet is het getal. Verwacht: goed spelen
@@ -44,11 +44,11 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Ritme: Snel = 1 tik, uitslag in 1 s. Speel = 2 tikken buiten het spel (Speel, Verder) plus 3 in het spel, 12,5 s van tik
   tot banner. Wachttijd 15 s. Dat is het oude ritme, goed.
 
-### 7. Klus nu: draaiend icoon over de tekst "Weer over" (klein) [hersteld (kern/morph hield aria-busy vast)]
+### 7. Klus nu: draaiend icoon over de tekst "Weer over" (klein) [hersteld (kern/morph hield aria-busy vast)] **bevestigd** (geen draaiend rondje meer over "Weer over", `104-q03-start-na-snel.png`)
 - Na de uitslag staat een laadrondje midden in "Weer over 0:10", over de spatie heen. `015-p16-banner-speel.png`.
   Banner "SCHONE KLUS, € 119 ERBIJ, 6 XP" breekt over twee regels en de pagina wordt 2 px hoger dan het scherm.
 
-### 8. Speel doet niets meer na een paar klussen: knop blijft draaien tot je herlaadt (blokkerend) [hersteld (zelfde oorzaak als 7: de vastgehouden aria-busy liet kern/actie.js de tik negeren)]
+### 8. Speel doet niets meer na een paar klussen: knop blijft draaien tot je herlaadt (blokkerend) [hersteld (zelfde oorzaak als 7: de vastgehouden aria-busy liet kern/actie.js de tik negeren)] **bevestigd** (na de herstart 7 plus 2 klussen met Speel achter elkaar, ook dezelfde kaart twee keer: elk spel startte)
 - Scherm: Misdaden. Wat ik deed: vijf klussen achter elkaar (Speel, Snel, Speel, Speel Zakkenrollen, Speel Zakkenrollen), na de
   vijfde Verder, 15 s gewacht, dan Speel op Zakkenrollen. Wat er gebeurde: de knop Speel krijgt een draaiend rondje
   (`aria-busy="true"`) en blijft zo. Er gaat geen `POST /api/klus/start` naar de server (serverlog en netwerk leeg, 8 s
@@ -59,14 +59,14 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   voorbij, `verwerk`) laat iets hangen; het gebeurde precies na de klus met "Je eerste 5 klussen kon je niet worden
   opgepakt. Vanaf nu wel."
 
-### 9. Buit zakt na vijf klussen van € 175 naar € 40 zonder uitleg (storend) [hersteld (de regel na klus 5 noemt de beginnersbuit)]
+### 9. Buit zakt na vijf klussen van € 175 naar € 40 zonder uitleg (storend) [hersteld (de regel na klus 5 noemt de beginnersbuit)] **bevestigd** ("Je eerste 5 klussen hadden beginnersbuit en geen cel. Vanaf nu is de buit gewoon ...", `105-q04-klus5.png`)
 - Scherm: Misdaden en Start. Tot klus 5 staat bij elke Groentje-klus "€ 175 hoogste buit" en krijg je € 119 tot € 129. Daarna
   staat er bij dezelfde klussen "€ 40 hoogste buit" en krijg je € 20 tot € 29. Er staat nergens dat de eerste klussen een
   bonus hadden. De eerste indruk is dus: het spel geeft steeds minder. Verwacht: een regel bij de omslag ("Je
   beginnersbonus is op, vanaf nu verdien je het zelf") of een geleidelijke daling. `016-p17-misdaden.png`,
   `021-p22-speel-hangt.png`.
 
-### 10. Gepakt en de keuze: werkt, helder (goed), met twee kleine punten [deels hersteld (Mo-strook "Wegrennen of meegaan?", bajeskop korter, advocaat zegt advocaat, "Je bent vrij"); advocaat in het keuzeblad niet]
+### 10. Gepakt en de keuze: werkt, helder (goed), met twee kleine punten [deels hersteld (Mo-strook "Wegrennen of meegaan?", bajeskop korter, advocaat zegt advocaat, "Je bent vrij"); advocaat in het keuzeblad niet] **deels bevestigd**: Mo-strook en "De advocaat heeft je vrij gekregen" goed; de bajeskop kapt nog steeds af ("Hoe lang nog en wat je intus...", `112-q11-bajes.png`) **nog niet goed**
 - Klus 8 (Zakkenrollen) mislukt: banner "GEPAKT! WEGKOMEN?" met knop "Kies nu", blad met "Rennen, 18 tot 48% kans" en
   "Meegaan". Rennen is een echte scène met agenten met zaklampen achter je personage (`026-p27-rennen-uitleg.png`).
   Verloren, dus "TOCH GEPAKT, 2 MINUTEN CEL, De politie nam € 27 van je contant in beslag". De tab Misdaden wordt "Bajes
@@ -77,14 +77,14 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   De kop van de bajes kapt af: "Je zit vast. Hier zie je hoe la...". `025-p26-staat.png`, `029-p30-bajes.png`.
 - Klein: na "Via een advocaat" staat er "Borg betaald" en "Je straf zit erop". Het was geen borg en de straf zat er niet op.
 
-### 11. Jij: raster werkt, één rare regel (klein) [hersteld ("Alleen je eigen kleren")]
+### 11. Jij: raster werkt, één rare regel (klein) [hersteld ("Alleen je eigen kleren")] **bevestigd** (tegel zegt nu "1 stuk aan" bij Pieter)
 - Jij toont bovenaan het personage groot met rang, daaronder tegels per groep (Misdaden oranje, Leven turquoise, Macht goud)
   met een regel stand, en "Straks open" voor Trainen, Casino en Bank. In één blik zie je het hele spel. 12 getallen in beeld.
   `038-p39-jij.png`. Goed.
 - Klein: de tegel Uitrusting zegt "Nog niets aan" terwijl het personage ernaast een T-shirt en spijkerbroek draagt. Beter:
   "Alleen je eigen kleren" of "Nog niets gekocht".
 
-### 12. Uitrusting in de cel: kopen mag, aantrekken niet, terwijl de bajes zegt dat het kan (storend) [deels hersteld (bajes zegt "aantrekken als je vrij bent", vak plakt alleen tijdens passen); icoon, pijltjes, tab, Contant/Bank niet]
+### 12. Uitrusting in de cel: kopen mag, aantrekken niet, terwijl de bajes zegt dat het kan (storend) [deels hersteld (bajes zegt "aantrekken als je vrij bent", vak plakt alleen tijdens passen); icoon, pijltjes, tab, Contant/Bank niet] **bevestigd** voor de bajestekst ("Bekijken en kopen. Aantrekken als je vrij bent."); plakvak: zie 25, **nog niet goed**
 - Scherm: Uitrusting, terwijl ik 2 minuten vastzat. Pet gekocht voor € 200 (`041-p42-item.png`, passen met inzoomen op het
   hoofd: mooi). Daarna "Aantrekken": melding "In de cel draag je wat je krijgt." (`043-p44-aangetrokken.png`). Maar de
   bajes zegt onder "Wat je intussen kunt doen": "Uitrusting: Je kleding bekijken en wisselen." Verwacht: of het kan, of de
@@ -95,7 +95,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: de pijltjes om te draaien liggen over de handen van het personage. De winkeltab "Schapenstra..." is afgekapt.
   De keuze "Contant / Bank" staat bij kopen terwijl de bank voor een Groentje nog dicht is.
 
-### 13. Doelen: geld ophalen en je ziet het niet (storend), bedragen kloppen niet (storend) [deels hersteld (toast zegt "op je bank", eigen ophaalmeldingen niet in de bel); bedragen en lengte van Doelen niet]
+### 13. Doelen: geld ophalen en je ziet het niet (storend), bedragen kloppen niet (storend) [deels hersteld (toast zegt "op je bank", eigen ophaalmeldingen niet in de bel); bedragen en lengte van Doelen niet] **deels bevestigd** (toast "Opgehaald: € 200 op je bank"); lengte van Doelen niet nagekeken als hersteld
 - Scherm: Jij › Doelen. Drie dagdoelen klaar, "Ophalen" getikt. De rang ging omhoog (goed, zie 14), maar het contante geld
   in de HUD bleef € 414. Het geld (3 × € 200 plus € 400 bonus = € 1.000) ging naar de bank, die voor een Straatschoffie
   volgens Jij nog "vanaf Loopjongen" is. Je tikt dus op Ophalen en er gebeurt niets met je geld. Pas wie op het bedrag in de
@@ -109,7 +109,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   met "Doelen" in gewone letters, niet de grote kop in kapitalen van de andere schermen. `044-p45-doelen.png`.
 - Klein: de bel loopt op tot 8 met alleen doelmeldingen.
 
-### 14. Rang omhoog: echt een feestmoment (goed), slotjes kloppen niet (klein) [hersteld (vinkje)]
+### 14. Rang omhoog: echt een feestmoment (goed), slotjes kloppen niet (klein) [hersteld (vinkje)] **bevestigd** (vinkjes bij Training, Kliniek, Kluis thuis, `115-q14-rang-vinkje.png`)
 - Straatschoffie: volledig scherm met stralen, "NIEUWE RANG STRAATSCHOFFIE" groot, personage staand, "DIT KRIJG JE NU" met
   drie nieuwe klussen en hun buit. `045-p46-doelen-na.png`. Dit is wat het oude spel had. Goed.
 - Klein: Training, Kliniek en Kluis thuis staan met een gesloten slotje, terwijl je ze nu juist krijgt. Verwacht: open slot
@@ -125,7 +125,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: de tabbalk wisselt van 4 naar 5 tabs al vóór Loopjongen, maar alleen zolang je op de bankpagina staat (via een tik
   op je geld in de HUD). Daarna weer 4. Tabs die komen en gaan voelen als een fout.
 
-### 16. Trainen: helder, één ding klopt niet (klein) [deels hersteld (pauzeregel "Pauze: de knop bovenin")]
+### 16. Trainen: helder, één ding klopt niet (klein) [deels hersteld (pauzeregel "Pauze: de knop bovenin")] **bevestigd** (uitleg zegt "Pauze: de knop bovenin", `116-q15-uitleg.png`)
 - Trainen opent vanuit Klaar voor je, één tik op "Train 10 min", plek loopt. Oefenen is een getekende bokszaal met je eigen
   personage en een trainer. `056-p55-trainen.png`, `058-p57-oefenen.png`.
 - Klein: Behendigheid oefen je door op een stootkussen te slaan; dat past bij Kracht, niet bij Behendigheid.
@@ -142,12 +142,12 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: Bezit en Witwassen staan als tabs naast Bank voor een Loopjongen. Bezit toont zaken van € 33.800 terwijl een klus
   € 30 oplevert, 4.434 px lang. Het herontwerp zei: pas tonen vanaf hun rang.
 
-### 18. Drie bedragen voor je geld: HUD € 639, Bank € 1.000, Casino € 1.139 (storend) [hersteld (regel onder het speelsaldo)]
+### 18. Drie bedragen voor je geld: HUD € 639, Bank € 1.000, Casino € 1.139 (storend) [hersteld (regel onder het speelsaldo)] **bevestigd** ("Contant € 614 en betaalrekening € 500" onder het speelsaldo)
 - Op hetzelfde moment: HUD € 639 (contant), Bank "Totaal bij de bank € 1.000" (betaal € 500 plus spaar € 500), Casino
   "Speelsaldo € 1.139" (contant plus betaal). Drie getallen, drie definities, nergens uitgelegd.
   `060-p59-bank.png`, `066-p65-lobby.png`. Verwacht: één regel onder het speelsaldo ("contant € 639 + bank € 500").
 
-### 19. Casino: rustig en het werkt (goed), twee kleine punten [deels hersteld ("Populair" tot je iets speelde)]
+### 19. Casino: rustig en het werkt (goed), twee kleine punten [deels hersteld ("Populair" tot je iets speelde)] **bevestigd** voor "Jouw spellen" (toont nu wat Pieter echt speelde: Blackjack, Visdief eerst)
 - Eerste keer een welkomstpagina met drie regels en "Naar binnen" (`065-p64-casino.png`), daarna de lobby met covers.
   Visdief: zes draaien, winlijnen duidelijk, saldo telt mee (`069-p67-visdief-gespeeld.png`). Blackjack: vijf handen, knoppen
   groot, je eigen personage als "Jij" aan tafel (`072-p70-bj-beurt.png`, `074-p72-bj-uitslag.png`).
@@ -174,7 +174,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   teken niet. Als de pil al verschijnt vóórdat de hindernis "in beeld" telt, dan leert het spel je precies het verkeerde
   moment. Ik kan niet uitsluiten dat het aan mijn tikmoment ligt; graag met de hand nakijken. `077-p75-rennen-zelf.png`.
 
-### 23. Kapper: met een pet op zie je je nieuwe haar niet (storend) [hersteld (pet af in het voorbeeld, "Nieuwe look", "Tot morgen ...")]
+### 23. Kapper: met een pet op zie je je nieuwe haar niet (storend) [hersteld (pet af in het voorbeeld, "Nieuwe look", "Tot morgen ...")] **bevestigd** (pet af in het voorbeeld, "Tot morgen 13:56", `110-q09-kapper-boven.png`)
 - Scherm: Jij › Uiterlijk › Kapper (Kapsalon De Schaar). Ik droeg de gekochte pet. Haar op "Krullen" gezet: het voorbeeld
   blijft de pet tonen, je ziet geen verschil. `082-p80-kapper.png`, `083-p81-kapper-gekozen.png`. Verwacht: bij de kapper
   gaat de hoofddeksel af in het voorbeeld (zoals een echte kapper).
@@ -220,3 +220,31 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Misdaden: zes kaarten in twee rijen van drie, alles op één scherm, 33 getallen (boven de richtwaarde van 20 uit het
   herontwerp, maar leesbaar). `098-p96-desk-misdaden.png`. Jij en Bank: `099-p97-desk-jij.png`, `100-p98-desk-bank.png`.
 
+### 27. De allereerste klus kan met Snel mislukken (storend)
+- Nieuwe speler Kees (na de herstellingen), eerste tik ooit op Snel: "MISLUKT, 2 XP", € 0. `104-q03-start-na-snel.png`.
+  De oude maat was: eerste klus = groot geld in een banner. Bij 61% kans mislukt dit bij vier op de tien nieuwe spelers als
+  allereerste ervaring. Verwacht: de eerste klus lukt altijd (de zachte start mag de uitslag van klus 1 vastzetten).
+
+## Getallen (telefoon 390 × 844)
+
+| Wat | Gemeten |
+|---|---|
+| Tikken van site tot Start | 9 (waarvan 5 in het formulier) |
+| Tikken per klus | Snel 1; Speel 2 buiten het spel (Speel, Verder) plus de invoer van het spel; uitleg alleen de eerste keer (+1) |
+| Tijd van tik tot banner | Snel 1,1 tot 1,4 s; Speel 9 tot 18 s (gesprek 9,4 en 12,5 s) |
+| Tijd tussen klussen | 15 s per kaart; met 3 kaarten ±5 s, met 6 kaarten ±1 s (Snel-reeks: 0,6 tot 1,9 s tussen tikken) |
+| Klussen tot rang 2 en 3 | Straatschoffie na ±20 klussen (via dagdoelen), Loopjongen na ±40 |
+| Cel als Loopjongen | 5 keer in ±45 klussen, 1 tot 8 minuten |
+| Getallen in beeld | Start 11 (nieuw), 16 (Loopjongen), 14 (Onderbaas); Misdaden 15 tot 17; Bank 16 en 17; Jij 12; Doelen 31 tot 38; computer Start 20, Misdaden 33 |
+| Console | geen fouten van het spel; één 409 bij Aantrekken in de cel (verwacht), verder alleen Canvas-waarschuwingen door mijn eigen meetscript |
+
+## Oordeel P1
+
+Het nieuwe klikspel is nu op de punten waar de eigenaar over viel beter dan het oude: Start is één scherm met rang, klus en
+wat klaarstaat, een klus is 1 tik (Snel) of 2 tikken plus spel, de banner staat op de kaart, de rang komt als feestscherm met
+wat je krijgt, Jij is de kaart van het hele spel, en het personage staat overal geloofwaardig (kast, rangscherm, gesprek,
+bajes, blackjack). Wat nog rommelig voelt: Doelen (5.000 px), de cel die als Loopjongen te vaak komt, een eerste klus die kan
+mislukken, het plakkende personagevak in Uitrusting en "hoogste buit" die niet klopt.
+
+Akkoord voor livegang: **ja, onder voorwaarde** dat eerst 27 (eerste klus altijd raak) en 24 ("hoogste buit" mag nooit
+overschreden worden) hersteld zijn. 20, 25, 13 (lengte Doelen), 17 en 22 mogen na livegang, maar vóór de eigenaar lang speelt.
