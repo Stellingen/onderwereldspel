@@ -154,7 +154,7 @@ test('opgepakt na een overgeslagen klus: geen cel maar een vluchtticket; de volg
   assert.equal((await post('/api/klus/vlucht/start', id, { ticket: u.vlucht.ticket, spel: 'vliegen' })).status, 400);
 });
 
-test('rennen perfect: de score telt in de kans (45 + 0,6 × Behendigheid + kleding − 6 × sterren + 30 × (s − 0,5)), ontsnapt', async () => {
+test('rennen perfect: de score telt in de kans (kansVoor = 45 + 0,6 × Behendigheid + kleding − 6 × sterren; van kansVoor bij s 0,3 naar 88 bij s 0,85), ontsnapt', async () => {
   const id = await account();
   await db.q("INSERT INTO vaardigheid (account_id, soort, sleutel, niveau, punten) VALUES (?, 'training', 'behendigheid', 10, 0)", [id]);
   const u = await opgepakt(id);
@@ -174,14 +174,15 @@ test('rennen perfect: de score telt in de kans (45 + 0,6 × Behendigheid + kledi
   const lijf = { ticket: s.json.ticket, treffers: n.treffers, missers: st.rondes - n.treffers, fouten: n.fouten, precies: n.precies,
     duur_ms: n.duurMs, invoer, opdracht: ulid() };
   lijf.s = MG.score('rennen', lijf, st);
-  worpen.push(0.6);                                                   // 60 < kans 51 + 30 × (s − 0,5) ≥ 63 bij s ≥ 0,9
+  worpen.push(0.6);                                                   // 60 < kans: goed gespeeld ruim boven 60
   const [e1, e2] = await Promise.all([post('/api/klus/vlucht/einde', id, lijf), post('/api/klus/vlucht/einde', id, lijf)]);
   assert.equal(e1.status, 200, e1.tekst);
   assert.deepEqual(e2.json.uitslag, e1.json.uitslag, 'zelfde sleutel, zelfde antwoord');
   const x = e1.json.uitslag;
   assert.equal(x.telt, 'gespeeld');
   assert.ok(x.s >= 0.9, `perfect: ${x.s}`);
-  assert.equal(x.kans, Math.round(Math.min(95, 51 + 30 * (x.s - 0.5)) * 10) / 10);
+  // speeltest eenvoud punt 22: je spel beslist, zoals bij een klus
+  assert.equal(x.kans, Math.round(Math.min(88, Math.max(5, 51 + (88 - 51) * (x.s - 0.3) / 0.55)) * 10) / 10);
   assert.equal(x.ontsnapt, x.kans > 60);
   assert.equal(x.ontsnapt, true);
   assert.equal(await cel(id), null);
@@ -232,9 +233,9 @@ test('meegaan: cel × 0,8 zonder worp; overslaan: de vlucht met s 0,3; weglopen 
 
   const b = await account();
   const ub = await opgepakt(b);
-  worpen.push(0.2);                                                    // kans 45 + 30 × (0,3 − 0,5) = 39: 20 < 39, ontsnapt
+  worpen.push(0.2);                                                    // overslaan (s 0,3): de kans vooraf, 45: 20 < 45, ontsnapt
   const o = await post('/api/klus/vlucht/stop', b, { ticket: ub.vlucht.ticket, keuze: 'overslaan' });
-  assert.deepEqual([o.json.uitslag.telt, o.json.uitslag.s, o.json.uitslag.kans, o.json.uitslag.ontsnapt], ['overgeslagen', 0.3, 39, true]);
+  assert.deepEqual([o.json.uitslag.telt, o.json.uitslag.s, o.json.uitslag.kans, o.json.uitslag.ontsnapt], ['overgeslagen', 0.3, 45, true]);
 
   const c = await account();
   const uc = await opgepakt(c);

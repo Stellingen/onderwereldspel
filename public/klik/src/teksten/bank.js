@@ -19,7 +19,7 @@
 
   return Object.freeze({
     titel: 'Bank',
-    zin: 'Sparen, vastzetten en lenen.',
+    zin: 'Sparen en lenen. Contant geld komt hier via witwassen.',
     laden: 'Je rekeningen worden opgehaald',
     traag: 'Dit duurt langer dan normaal.',
     fout: 'Je rekeningen konden niet worden opgehaald.',

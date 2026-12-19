@@ -319,7 +319,9 @@
       const href = q.id === 'straat' && cel ? BAJES.pad : (actief ? q.wortel : (laatste[q.id] || q.wortel));
       for (const a of schil.querySelectorAll(`a[data-plek="${q.id}"]`)) {
         zetAttr(a, 'href', href);
-        if (a.classList.contains('tabbalk__knop')) { zetAttr(a, 'aria-current', actief ? 'page' : null); if (a.hidden === open) a.hidden = !open; }
+        // de tabbalk volgt alleen je rang: een tab die verschijnt zolang je op die pagina staat en daarna weer weg is, voelt als
+        // een fout (speeltest eenvoud punt 15)
+        if (a.classList.contains('tabbalk__knop')) { const t = plekOpen(q, rang, null); zetAttr(a, 'aria-current', actief ? 'page' : null); if (a.hidden === t) a.hidden = !t; }
         else zetAttr(a, 'aria-current', actief && (q.hub || pad === q.wortel && !q.sub.length || q.id === 'start' || pad === BAJES.pad) ? 'page' : null);
       }
       const groep = schil.querySelector(`[data-groep="${q.id}"]`);

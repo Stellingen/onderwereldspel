@@ -136,8 +136,9 @@ test('Jij › Doelen op 390 en 1440 in Nacht en Dag: alle onderdelen, afteller t
           wissel: +(p.querySelector('[data-vak="dg-wissel"] [data-tot]') || {}).getAttribute('data-tot'),
           verwacht: OW.tijd.volgendeWissel(OW.nu()),
           scroll: [document.documentElement.scrollWidth, innerWidth],
-          streep: /\s[–—-]\s/.test(tekst), gelijk: /Eén pad voor iedereen/.test(tekst), fout: OW.fouten.length,
-          canvas: document.querySelector('.dg-kop__beeld').width
+          streep: /\s[–—-]\s/.test(tekst), gelijk: /Eén pad voor iedereen/.test(p.textContent), fout: OW.fouten.length,
+          kop: getComputedStyle(p.querySelector('h1')).textTransform, hoogte: document.documentElement.scrollHeight,
+          meer: !document.getElementById('dg-meer').hidden
         };
       });
       assert.equal(uit.titel, 'Doelen · Onderwereld');
@@ -154,7 +155,10 @@ test('Jij › Doelen op 390 en 1440 in Nacht en Dag: alle onderdelen, afteller t
       assert.ok(uit.scroll[0] <= uit.scroll[1], `zijwaarts scrollen op ${breed} ${thema}: ${uit.scroll}`);
       assert.equal(uit.streep, false, 'geen gedachtestreepjes');
       assert.ok(uit.gelijk, 'het seizoenspad is gelijk voor iedereen');
-      assert.equal(uit.canvas, 1200, 'sfeerbeeld als canvas');
+      // speeltest eenvoud punt 13: de grote kop in kapitalen, kort op de telefoon, de rest achter één knop (computer: open)
+      assert.equal(uit.kop, 'uppercase');
+      if (breed === 390) assert.ok(uit.hoogte < 2000, `Doelen op de telefoon ${uit.hoogte} px`);
+      assert.equal(uit.meer, breed >= 1024, 'de rest open op de computer, dicht op de telefoon');
       assert.equal(uit.fout, 0); assert.deepEqual(fouten, []);
       if (BEELD && ((breed === 390 && thema === 'nacht') || (breed === 1440 && thema === 'dag'))) {
         await page.evaluate(() => window.scrollTo(0, 0));
@@ -221,7 +225,8 @@ test('ophalen: meteen beeld en geluid, dan bank en melding; bij minder beweging 
     assert.equal(direct.munten, 'block');
     assert.ok(direct.klank.includes('geld-erbij'), 'geld-erbij klinkt');
     await page.waitForFunction(() => OW.doelen.st.d.doelen.find(x => x.vak === 2).opgehaald === true);
-    await page.waitForFunction(() => /Opgehaald/.test(document.getElementById('meldingen').textContent));
+    // speeltest eenvoud punt 13: de feestbanner van een klus met het bedrag (OW.uitslagLos), geen toast
+    await page.waitForFunction(() => /Opgehaald: €\s?[\d.]+ op je bank/.test((document.querySelector('.los-uitslag') || {}).textContent || ''));
     const rij = await db.q('SELECT opgehaald_op FROM doel WHERE account_id = ? AND dag = ? AND vak = 2', [s.id, vandaag]);
     assert.ok(rij[0].opgehaald_op, 'opgehaald in de database');
     const bank = await page.evaluate(() => T.tegoed.bank);
@@ -255,8 +260,9 @@ test('ruilen, focus en een fout van de server in gewone woorden', async () => {
     await page.click('.doel[data-k$=":3"] [data-actie="doel-ruil"]');
     await page.waitForFunction(o => OW.doelen.st.d.doelen.find(x => x.vak === 3).id !== o && OW.doelen.st.d.ruil.gedaan === 1, oud);
     assert.equal(await page.locator('[data-actie="doel-ruil"]').count(), 0, 'gratis: één keer ruilen per dag');
-    assert.match(await page.textContent('.doel-voet'), /Ruilen kan na de dagwissel weer\./);
-    // focus
+    assert.match(await page.textContent('[data-vak="dg-focus"]'), /Ruilen kan na de dagwissel weer\./);
+    // focus: achter de knop met de rest (speeltest eenvoud punt 13)
+    if (await page.isHidden('#dg-meer')) await page.click('[data-actie="dg-meer"]');
     await page.click('[data-actie="doel-focus"][data-arg="training"]');
     assert.equal(await page.getAttribute('[data-actie="doel-focus"][data-arg="training"]', 'aria-pressed'), 'true', 'meteen gekozen');
     await page.waitForFunction(() => OW.doelen.st.d.focus === 'training');
@@ -291,6 +297,11 @@ test('extra XP aanzetten, contracten kiezen en ophalen, seizoenstreden ophalen',
       aanbod: document.querySelectorAll('.doelen--aanbod').length, tekst: document.querySelector('[data-vak="dg-contract"]').innerText }));
     assert.equal(c.lopend, 3); assert.equal(c.aanbod, 0, 'na drie geen aanbod meer');
     assert.match(c.tekst, /3 van 3 gekozen/);
+    // één regel per contract; een tik klapt de delen uit (speeltest eenvoud punt 13)
+    assert.equal(await page.locator('.contract__meer').count(), 0);
+    await page.click('.contract__klap >> nth=0');
+    await page.waitForSelector('.contract__meer .contract__delen li');
+    assert.equal(await page.getAttribute('.contract__klap >> nth=0', 'aria-expanded'), 'true');
     // één contract af: ophalen
     const r = await db.q('SELECT DATE_FORMAT(week, \'%Y-%m-%d\') AS week, nr FROM contract WHERE account_id = ? AND gekozen_op IS NOT NULL LIMIT 1', [s.id]);
     await db.q('UPDATE contract SET af_op = ? WHERE account_id = ? AND week = ? AND nr = ?', [new Date(), s.id, r[0].week, r[0].nr]);

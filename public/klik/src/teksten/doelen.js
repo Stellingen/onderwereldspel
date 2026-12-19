@@ -19,7 +19,7 @@
     zin: 'Elke dag drie doelen, elke week contracten en één seizoenspad dat voor iedereen gelijk is.',
     terug: 'Jij',
     zinKort: 'Drie doelen per dag en drie contracten per week.',
-    meer: 'Vaste klant, seizoen en meer',
+    meer: 'Vaste klant en seizoen',
     nieuweDag: 'Nieuwe dag over',
     laden: 'Laden…',
     fout: 'Dit kwam niet binnen. Probeer het zo nog eens.',

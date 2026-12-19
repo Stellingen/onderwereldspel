@@ -387,7 +387,7 @@ async function rondWeg(o, ticketId, worp = veiligeWorp) {
 // ---------------------------------------------------------------------------------------------------- vluchten
 
 const VLUCHT = Object.freeze({
-  BASIS: 45, PER_NIVEAU: 0.6, PER_STER: 6, S_PUNTEN: 30, S_MIDDEN: 0.5, OVERSLAAN_S: 0.3,
+  BASIS: 45, PER_NIVEAU: 0.6, PER_STER: 6, S_PUNTEN: 30, S_MIDDEN: 0.5, OVERSLAAN_S: 0.3, SPEL_TOP: 88,
   KANS_MIN: K.G.KANS_MIN, KANS_MAX: K.G.KANS_MAX,
   CEL_MIS: 1.25, CEL_MEEGAAN: 0.8, CEL_MAX_MIN: 60, SCHADE: 10, HITTE_GELUKT: 5,
   SPELLEN: Object.freeze({ rennen: 'behendigheid', plankgas: 'rijden' }), MAX_AUTOS: 12
@@ -404,7 +404,14 @@ function vluchtKansVoor(b, spel, niv, auto) {
   return VLUCHT.BASIS + VLUCHT.PER_NIVEAU * (niv[VLUCHT.SPELLEN[spel]] || 0) + (spel === 'plankgas' && auto ? auto.bonus : 0)
     + (b.vl || 0) - VLUCHT.PER_STER * (b.sterren || 0);
 }
-const vluchtKans = (kv, s) => Math.min(VLUCHT.KANS_MAX, Math.max(VLUCHT.KANS_MIN, kv + VLUCHT.S_PUNTEN * (s - VLUCHT.S_MIDDEN)));
+// Je spel beslist ook bij een vlucht (speeltest eenvoud punt 22: 5 van 5 raak en toch gepakt, bij 48%): zoals bij een klus
+// (K.kansNa) gaat de kans van kansVoor bij s = 0,3 (Snel) naar SPEL_TOP bij s = 0,85; daaronder lager, niets doen is de bodem.
+const vluchtKans = (kv, s) => {
+  s = K.score(s);
+  const top = Math.max(VLUCHT.SPEL_TOP, kv);
+  const x = s < K.G.NIETS_S ? VLUCHT.KANS_MIN : kv + (top - kv) * (s - K.G.S_GELIJK) / (K.G.S_TOP - K.G.S_GELIJK);
+  return Math.min(top, VLUCHT.KANS_MAX, Math.max(VLUCHT.KANS_MIN, x));
+};
 
 // Een vluchtticket na een mislukte klus (binnen afronden). Geeft wat de browser nodig heeft om te kiezen.
 async function maakVlucht(o, rij, k, r, sterren, begin) {

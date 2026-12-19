@@ -66,7 +66,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   beginnersbonus is op, vanaf nu verdien je het zelf") of een geleidelijke daling. `016-p17-misdaden.png`,
   `021-p22-speel-hangt.png`.
 
-### 10. Gepakt en de keuze: werkt, helder (goed), met twee kleine punten [deels hersteld (Mo-strook "Wegrennen of meegaan?", bajeskop korter, advocaat zegt advocaat, "Je bent vrij"); advocaat in het keuzeblad niet] **deels bevestigd**: Mo-strook en "De advocaat heeft je vrij gekregen" goed; de bajeskop kapt nog steeds af ("Hoe lang nog en wat je intus...", `112-q11-bajes.png`) **nog niet goed**
+### 10. Gepakt en de keuze: werkt, helder (goed), met twee kleine punten [hersteld door F1: de zin onder BAJES mag over twee regels (kopbeeld.css), past nu heel op 390 px; advocaat in het keuzeblad blijft zoals hij is (de bajes heeft hem)] [deels hersteld (Mo-strook "Wegrennen of meegaan?", bajeskop korter, advocaat zegt advocaat, "Je bent vrij"); advocaat in het keuzeblad niet] **deels bevestigd**: Mo-strook en "De advocaat heeft je vrij gekregen" goed; de bajeskop kapt nog steeds af ("Hoe lang nog en wat je intus...", `112-q11-bajes.png`) **nog niet goed**
 - Klus 8 (Zakkenrollen) mislukt: banner "GEPAKT! WEGKOMEN?" met knop "Kies nu", blad met "Rennen, 18 tot 48% kans" en
   "Meegaan". Rennen is een echte scène met agenten met zaklampen achter je personage (`026-p27-rennen-uitleg.png`).
   Verloren, dus "TOCH GEPAKT, 2 MINUTEN CEL, De politie nam € 27 van je contant in beslag". De tab Misdaden wordt "Bajes
@@ -84,7 +84,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: de tegel Uitrusting zegt "Nog niets aan" terwijl het personage ernaast een T-shirt en spijkerbroek draagt. Beter:
   "Alleen je eigen kleren" of "Nog niets gekocht".
 
-### 12. Uitrusting in de cel: kopen mag, aantrekken niet, terwijl de bajes zegt dat het kan (storend) [deels hersteld (bajes zegt "aantrekken als je vrij bent", vak plakt alleen tijdens passen); icoon, pijltjes, tab, Contant/Bank niet] **bevestigd** voor de bajestekst ("Bekijken en kopen. Aantrekken als je vrij bent."); plakvak: zie 25, **nog niet goed**
+### 12. Uitrusting in de cel: kopen mag, aantrekken niet, terwijl de bajes zegt dat het kan (storend) [hersteld door F1: aantrekken mag in de cel (server en bajes gelijk: "Kleding kopen en aantrekken."); pijltjes ter hoogte van de benen; winkelnaam "Schapenstraat" heel; plakvak zie 25] [deels hersteld (bajes zegt "aantrekken als je vrij bent", vak plakt alleen tijdens passen); icoon, pijltjes, tab, Contant/Bank niet] **bevestigd** voor de bajestekst ("Bekijken en kopen. Aantrekken als je vrij bent."); plakvak: zie 25, **nog niet goed**
 - Scherm: Uitrusting, terwijl ik 2 minuten vastzat. Pet gekocht voor € 200 (`041-p42-item.png`, passen met inzoomen op het
   hoofd: mooi). Daarna "Aantrekken": melding "In de cel draag je wat je krijgt." (`043-p44-aangetrokken.png`). Maar de
   bajes zegt onder "Wat je intussen kunt doen": "Uitrusting: Je kleding bekijken en wisselen." Verwacht: of het kan, of de
@@ -95,7 +95,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: de pijltjes om te draaien liggen over de handen van het personage. De winkeltab "Schapenstra..." is afgekapt.
   De keuze "Contant / Bank" staat bij kopen terwijl de bank voor een Groentje nog dicht is.
 
-### 13. Doelen: geld ophalen en je ziet het niet (storend), bedragen kloppen niet (storend) [deels hersteld (toast zegt "op je bank", eigen ophaalmeldingen niet in de bel); bedragen en lengte van Doelen niet] **deels bevestigd** (toast "Opgehaald: € 200 op je bank"); lengte van Doelen niet nagekeken als hersteld
+### 13. Doelen: geld ophalen en je ziet het niet (storend), bedragen kloppen niet (storend) [hersteld door F1: Doelen 1.430 px in plaats van 4.900 (grote kop, drie dagdoelen als regels, één regel per contract met uitklappen, de rest achter één knop); bedragen van de server zijn wat ophalen uitbetaalt (rang van het moment van halen, weekplafond, XP-daggrens); ophalen geeft de feestbanner "OPGEHAALD: € 338 OP JE BANK"] [deels hersteld (toast zegt "op je bank", eigen ophaalmeldingen niet in de bel); bedragen en lengte van Doelen niet] **deels bevestigd** (toast "Opgehaald: € 200 op je bank"); lengte van Doelen niet nagekeken als hersteld
 - Scherm: Jij › Doelen. Drie dagdoelen klaar, "Ophalen" getikt. De rang ging omhoog (goed, zie 14), maar het contante geld
   in de HUD bleef € 414. Het geld (3 × € 200 plus € 400 bonus = € 1.000) ging naar de bank, die voor een Straatschoffie
   volgens Jij nog "vanaf Loopjongen" is. Je tikt dus op Ophalen en er gebeurt niets met je geld. Pas wie op het bedrag in de
@@ -117,7 +117,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: hij kwam midden op de pagina Doelen, terwijl ik in de cel zat; het personage draagt de net gekochte pet niet
   (die mocht in de cel niet aan, zie 12).
 
-### 15. Tweede rang (Loopjongen) en Start daarna: goed
+### 15. Tweede rang (Loopjongen) en Start daarna: goed [klein hersteld door F1: de tabbalk volgt alleen je rang, geen tab die komt en gaat op de bankpagina]
 - Na 18 klussen met Snel (1 tik per klus, ±1 s ertussen omdat er zes kaarten zijn) kwam Loopjongen: zelfde feestscherm, nu
   met de pet op, drie nieuwe klussen en Eerste zaken, Ome Kees, Dealen, Familie, Sparen, Casino (18+). `053-p53-rang-loopjongen.png`.
   Start daarna: rangblok, "Doelen 3/3" als chip, Klus nu, Klaar voor je met "Een trainingsplek is vrij". 16 getallen in
@@ -133,7 +133,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   telefoon "Tik: ... / De knop Pauze: pauze". "De knop Pauze: pauze" is zelf ook stroef; beter: "Pauze: tik rechtsboven".
 - Klein: de kop van Trainen snijdt het personage rechts af (half buiten beeld, voeten weg).
 
-### 17. Bank: saldo en knoppen bovenaan (goed), maar "Storten" is niet wat je denkt (storend)
+### 17. Bank: saldo en knoppen bovenaan (goed), maar "Storten" is niet wat je denkt (storend) [hersteld door F1: knoppen heten Sparen en Terug naar betaal; met contant geld één regel "Je € x contant zet je niet zomaar op de bank: dat gaat via witwassen." met knop Witwassen]
 - Bank toont groot "Totaal bij de bank € 1.000" met Storten en Opnemen. `060-p59-bank.png`. Goed.
 - Storend: Storten betekent hier "van je betaalrekening naar je spaarrekening". Je contante geld (€ 639) kun je niet storten;
   de kop zegt "Zwart geld komt hier alleen via witwassen." Wie van het oude spel komt, tikt Storten om zijn contant weg te
@@ -155,7 +155,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: de croupier Mirella heeft een leeg donker rondje als portret.
 - Klein: in Visdief kon de inzet niet boven € 2 met € 1.139 saldo, zonder uitleg waarom (+ grijs).
 
-### 20. Als Loopjongen zit je meer in de cel dan dat je speelt (storend)
+### 20. Als Loopjongen zit je meer in de cel dan dat je speelt (storend) [hersteld door F1: pakkans × 0,3 tot en met rang 3, oplopend tot × 1 op rang 8; vier sterren maakt een mislukte klus pas vanaf rang 4 oplopend (rang 8: altijd) raak, want na ±30 klussen stond de hitte al op 87; cel tot en met rang 3 hooguit 2 minuten, ook na een mislukte vlucht, daarna +2,5 min per rang. Een tank Snel op rang 0 tot 3: 1 cel per 18 tot 27 klussen (was 1 per 7 tot 11), gemiddeld 1,5 min; sim --streng groen]
 - Scherm: Misdaden, Loopjongen, ±35 klussen met Snel tot de energie op was. Kans zonder spel 38 tot 50%, gezocht liep op
   naar 3 van 5. Ik werd 5 keer opgepakt, soms zonder keuzeblad ("GEPAKT, 2 MINUTEN CEL" direct op de kaart, of 3 minuten),
   en bij Autokraak is meegaan 5 minuten cel en een mislukte vlucht 8 minuten (`078-p76-energie-op.png`). Elke keer advocaat
@@ -168,7 +168,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - "Je energie is op. Genoeg voor een klus over 0:56." met een knop Bijkomen bovenaan Misdaden, en per kaart "Energie over
   1:16". `078-p76-energie-op.png`. Tank 180 was in ±45 klussen leeg (±12 minuten spelen, cel meegeteld).
 
-### 22. Rennen: ik kreeg met de knoppen geen enkele ronde raak (onzeker, graag nakijken)
+### 22. Rennen: ik kreeg met de knoppen geen enkele ronde raak (onzeker, graag nakijken) [nagekeken en hersteld door F1: met aanraking op de knoppen (ook in de echte vlucht vanuit Misdaden) 5 van 5 raak bij 350, 500, 600 en 800 ms na het teken; de invoer reageert direct. Wel fout: 5 van 5 raak gaf toch "Gepakt" (kans 18 tot 48%). Nu beslist je spel: kans van de kans vooraf bij Snel naar 88% bij goed spelen, niets doen 5%]
 - Twee vluchten, beide 0 van 5 en dus "Gepakt". Ik tikte de knop die de gele pil bovenin noemde (Spring, Buk, Wijk uit),
   één keer meteen toen de pil verscheen en één keer 0,45 s later. Volgens `gedeeld/mg/rennen.js` telt een beweging vóór het
   teken niet. Als de pil al verschijnt vóórdat de hindernis "in beeld" telt, dan leert het spel je precies het verkeerde
@@ -190,7 +190,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
   getekend (na wisselen van pagina tijdens een klus), dan bleef `aria-busy` er na afloop op, en kern/actie.js negeert een tik
   op een knop met `aria-busy`. Nu houdt morph `aria-busy` alleen vast zolang de actielaag de knop bezig houdt. Hersteld.
 
-### 24. Gevorderde speler (Onderbaas, € 30 mln contant, € 250 mln bank, in de database gezet)
+### 24. Gevorderde speler (Onderbaas, € 30 mln contant, € 250 mln bank, in de database gezet) [hersteld door F1: "hoogste buit" rekent met de kleding die je aan hebt (ook binnen 60 s) en de zachte start, en zonder klusnummer met de beginnersbuit erbij; Start en rangmoment nemen het getal van de server; Klus nu is de best betalende klus van je eigen rang die nu kan, Mo's bedelen alleen voor een nieuwe speler op rang 0; test in klus.test.js]
 - Start: "ONDERBAAS" groot, "Totaal vermogen € 280.000.000" groot in groen, Klus nu, Klaar voor je. Dit voelt als "kijk wat
   ik ben", zoals het oude dashboard. `086-p84-baas-start.png`. Goed.
 - Storend: de allereerste Klus nu voor deze Onderbaas was "Bedelen bij Centraal, € 175". Na een paar klussen kiest hij wel
@@ -210,7 +210,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Klein: in Lange Markt met filter "Top" staat "Hier heb je nog niets voor." voor een Onderbaas met € 30 mln. Het klopt
   (die winkel verkoopt geen topstukken), maar de zin zegt iets anders. Beter: "Topstukken vind je in de Lindenstraat."
 
-### 25. Uitrusting: personagevak zakt weg en valt over de winkeltabs (storend)
+### 25. Uitrusting: personagevak zakt weg en valt over de winkeltabs (storend) [hersteld door F1: oorzaak was `inset-block-start` op het vak met `position: relative` (schoof het omlaag over de tabs); het vak plakt alleen tijdens passen en zetMaat meet de vaste onderkant van HUD en strook]
 - Na kopen en aantrekken, terug naar boven gescrold: onder de kop "UITRUSTING" staat 120 px leeg, het vak met het
   personage begint pas op 297 px en ligt over de rij winkeltabs (Lange Markt, Schapenstra..., Lindenstraat steken eronder
   uit). `096-p94-baas-aangekleed.png`. Zelfde plakgedrag als in 12.
@@ -220,7 +220,7 @@ Ernst: **blokkerend** (de eigenaar loopt vast of haakt af), **storend** (hij mer
 - Misdaden: zes kaarten in twee rijen van drie, alles op één scherm, 33 getallen (boven de richtwaarde van 20 uit het
   herontwerp, maar leesbaar). `098-p96-desk-misdaden.png`. Jij en Bank: `099-p97-desk-jij.png`, `100-p98-desk-bank.png`.
 
-### 27. De allereerste klus kan met Snel mislukken (storend)
+### 27. De allereerste klus kan met Snel mislukken (storend) [hersteld door F1: klus 1 heeft kans 100 (ook Snel), alleen niets doen in het spel faalt; buit uit het beginnersbereik; klus 2 tot 5 gewoon, zonder cel; test in klus.test.js en regels.test.js]
 - Nieuwe speler Kees (na de herstellingen), eerste tik ooit op Snel: "MISLUKT, 2 XP", € 0. `104-q03-start-na-snel.png`.
   De oude maat was: eerste klus = groot geld in een banner. Bij 61% kans mislukt dit bij vier op de tien nieuwe spelers als
   allereerste ervaring. Verwacht: de eerste klus lukt altijd (de zachte start mag de uitslag van klus 1 vastzetten).

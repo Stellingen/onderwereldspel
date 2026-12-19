@@ -337,3 +337,36 @@ Voor F1, zodat we elkaar niet raken (punten die nu van F1 zijn; ik doe er verder
   tests/speel/schil-kern.test.js.
 - Verder van mij: OW.moment weg (ui/venster.js), Mo dubbel op Start (schil HUD), namen alleen jongens, site-ondertitel vanaf
   420 px, rang-op vinkje, jij-tegel "Alleen je eigen kleren", casino "Populair" en regel onder het speelsaldo, kapper zonder pet.
+
+## F1 (hersteller na P1), 19 december avond
+Wat ik veranderde per punt van speeltest-eenvoud.md (tests met `node --test` tegen eigen servers, klad/f1/test-eigen.js):
+- 27: `gedeeld/regels/kans.js` `BEGIN_RAAK_TOT: 1`, `zacht(n).zekerRaak`; `kans()` geeft 100 voor klus 1 (ook Snel), niets
+  doen in het spel blijft 0. Klus 2 tot 5 gewoon, zonder cel. Tests: klus.test.js (punt 27), regels.test.js.
+- 24: `routes/klus.js` `vooruitzicht`: bovenkant van elk bereik met de kleding die het meest geeft (wat je nu aan hebt telt
+  pas na 60 s; `vooruitzichten` geeft `kledingBuitMax` mee), nieuw veld `hoogsteGewoon` (zonder zachte start). Browser:
+  `straat-klussen.js` buitGrenzen zonder klusnummer met de beginnersbuit erbij; `beste()` kiest de best betalende klus van
+  je eigen rang die nu kan (daarna lager, hoogste rang eerst); `isEerste` alleen op rang 0 (geen Mo-bedelen voor een
+  Onderbaas); `start.js` rangGeeft en `ui/rang-op.js` nemen `hoogsteGewoon`/`hoogsteBuit` van de server. Test klus.test.js.
+  Oorzaak bij P1: de oude buit (worp over het hele bereik) en de zachte start van een speler die in de database Onderbaas werd.
+- 20: `kans.js` pakkans × `pakLaag(rang)` (0,3 tot en met rang 3, +0,14 per rang tot 1 op rang 8); `misdaden.js`
+  `celKapS(rang)` (120 s tot en met rang 3, +150 s per rang, vanaf 8 geen grens), `routes/klus.js` zet celS op
+  celKapS / CEL_MIS (ook een mislukte vlucht blijft binnen 2 min); in `reken` wordt de regel "vier sterren is altijd raak"
+  (justitie.js) pas vanaf rang 4 oplopend tot volledig op rang 8. Oorzaak: na ±30 Snel-klussen stond de hitte op 87.
+  `klad/f1/celsim.js`: een tank Snel op rang 0 tot 3 nu 1 cel per 18 tot 27 klussen (was 7 tot 11). sim --streng groen.
+- 25 en 12: `uitrusting.css`: het vak plakt alleen tijdens passen en `inset-block-start` staat alleen op het plakkende vak
+  (op `position: relative` schoof hij het vak omlaag over de tabs); pijltjes op .7 van de pop; winkelnaam heel.
+  `jij-uitrusting.js` zetMaat meet de vaste onderkant (top + hoogte) van een plakkende strook. `routes/winkel.js`
+  eisMagWisselen: aantrekken mag in de cel (alleen niet tijdens een klus); bajestekst "Kleding kopen en
+  aantrekken." Test winkel.test.js.
+- 13: `routes/doelen.js` overzicht: beloning van een gehaald doel op de rang van het moment van halen, geld hooguit de
+  ruimte onder het weekplafond, XP hooguit de daggrens; alle drie op de rang van het laatst gehaalde (zoals ophalen).
+  `ui/doelen.js` nieuw `html.dagKort`, `html.contractenKort` (één regel, `contract-klap` klapt uit), `html.focus`;
+  ophalen (doel en contract) geeft `OW.uitslagLos` en voorlezen, geen toast. `jij-doelen.js`: plekkop, dagdoelen,
+  contracten, de rest achter de knop "Vaste klant en seizoen" (computer: open); sfeerbeeld weg. 4.913 → ±1.430 px.
+  Tests doelen.test.js (punt 13) en pagina-doelen.test.js aangepast.
+- 17: `teksten/bank.js` Sparen / Terug naar betaal, bladen idem; `geld-bank.js` regel over contant met knop Witwassen.
+- 22: Rennen met aanraking zelf gespeeld (/game/proef en een echte vlucht): 5 van 5 raak bij 350 tot 800 ms. Wel: 5 van 5
+  gaf "Gepakt" (band 18 tot 48%). `routes/klus.js` vluchtKans volgt nu je spel zoals een klus: kans vooraf bij s 0,3 naar
+  88% (VLUCHT.SPEL_TOP) bij s 0,85, niets doen 5%. Test vlucht.test.js aangepast.
+- 10: `kopbeeld.css` de zin onder de kop mag over twee regels (raakt ook Trainen en Lid: zelfde regel, korter dan 120 px).
+- 15 (klein): `ui/schil.js` de tabbalk volgt alleen je rang, geen tab die verschijnt zolang je op die pagina staat.

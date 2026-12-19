@@ -194,7 +194,7 @@ test('sparen: snelknoppen, toetsenbord, te veel, meteen zichtbaar en daarna de s
     await page.click('[data-actie="bank-haal"]');
     await page.waitForSelector('dialog.blad--bedrag input');
     await page.click('[data-snel="1"]');
-    assert.equal(await tekst(page, '.bedragblad__knop'), 'Neem € 5.000 op');
+    assert.equal(await tekst(page, '.bedragblad__knop'), 'Zet € 5.000 terug');
     await page.click('.bedragblad__knop');
     await page.waitForFunction(() => T.tegoed.bank === 1000000);
     assert.deepEqual(await eigen(), []);
