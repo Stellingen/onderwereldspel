@@ -280,3 +280,60 @@ Nieuw:
 
 Oordeel na hertest: alle blokkerende en de voorwaardelijke punten (27, 24) zijn bevestigd hersteld. **Akkoord voor livegang**,
 met 28 als eerste punt na livegang (vóór de eigenaar lang speelt); 13-kolom en de iconen zijn klein.
+
+## Slotblik
+
+Verse database `ow_p1s`, server 3831 (19:40 UTC). Nieuwe speler Sjaak_P1s plus drie Onderbazen met € 30 mln contant en
+€ 250 mln bank (Gratis_P1s, Vip_P1s, Hr_P1s, rang en lid in de database gezet). Schermafdrukken vanaf `133-s00` in
+`/home/claude/klad/p1/shots/`.
+
+### S1. Lettertype Big Shoulders: koppen en knoppen staan goed (goed)
+- Start, Misdaden, rangmoment, Gesprek: koppen en hoofdknoppen in Big Shoulders kapitalen, lopende tekst gewoon. Geen
+  schreefletter meer gezien. "GROENTJE" en "STRAATSCHOFFIE" ogen nu als het oude spel. `135-s02-start.png`,
+  `140-s07-misdaden.png`, `141-s08-rang.png`.
+- Klein: klusnamen staan nu ook in kapitalen ("ZAKKENROLLEN OP HET DAMPLEIN", twee regels). Bij lange namen voelt dat
+  schreeuwerig; de oude kaarten hadden de naam in gewone letters. Overweeg klusnamen in gewone letters, alleen de kop in kapitalen.
+
+### S2. Gesprek: figuren op schaal (goed)
+- Jij en de gesprekspartner staan even groot aan de bar. `137-s04-gesprek.png`. Eerste klus met Speel: "JE EERSTE BUIT, € 140".
+
+### S3. Uitkijken: titel afgekapt (storend)
+- De titelbalk toont "UITKIJK..." naast "Ronde 2 van 5", Geluid en Pauze. Big Shoulders is breder dan het oude lettertype;
+  de balk heeft geen ruimte. `144-s11-uitkijken-2.png`. Verwacht: titel heel (kleiner of de rondeteller korter, "2/5").
+- Klein: je eigen figuur rechtsonder staat half onder de balk "Iemand te zien? Kies die plek".
+
+### S4. Rangmoment, Doelen, Start, Misdaden in het nieuwe lettertype (goed)
+- Rangmoment "STRAATSCHOFFIE" groot in Big Shoulders, personage staand, vinkjes. `141-s08-rang.png`. Doelen kort, tekst
+  van een dagdoel nu op volle breedte. `145-s12-doelen.png`. Klein: "Ophalen € 200" naast "Per doel € 260 en 45 XP".
+- Hoogste buit nooit overschreden in ±25 klussen (25 tot 28 bij € 34).
+
+### S5. "Hoogste buit" afgekapt bij leden: "€ 12.3..." (storend)
+- VIP en High roller, Misdaden: het buitbedrag op de kaart toont "€ 12.3..." en het VIP-label duwt de klusnaam naar twee
+  regels ("DE / VRIJHAVENKLUIS"). `161-s27-vip-banner.png`. Het getal waar het lid voor betaalt is juist het afgekapte.
+- Banner "JE EERSTE BUIT, € 9.427 ERBIJ (VIP +20%)" en "(HIGH ROLLER +40%)": duidelijk, goed.
+
+### S6. Casino: voelt weer als een casino (goed), maar "Tot € 50.000" klopt niet (storend)
+- Lobby met grote banners (Suikerbaron lolly met hoed, Visdief vis met prijskaartje), labels Bonus kopen, Ante, Tot € 50.000,
+  casinokaart bovenaan. `147-s15-lobby.png`, `171-s34-desk-lobby.png`. Suikerbaron met ante (knop wordt groen, "Aan · € 125")
+  en bonus kopen (één bevestiging, 10 gratis spins, kauwgomballen ×2 tot ×6, € 3.736 terug) werkt. `150-s17-suiker-ante.png`,
+  `153-s20-bonus.png`. Visdief met ante werkt. Blackjack: croupier Mirella heeft nu een gezicht, "JE WINT € 500". `158-s25-bj-uitslag.png`.
+- De kaart stijgt zichtbaar: "nog € 25.000 tot Brons", na draaien en een bonus "nog € 13.861". Goed.
+- Storend: een Onderbaas met € 280 mln kan op Suikerbaron hooguit **€ 100** per draai (VIP € 200, High roller € 250,
+  Visdief € 50). Op elke banner staat "Tot € 50.000". Om Brons te halen moet je ±200 keer draaien. Het oude spel liet
+  € 10 tot € 50.000 direct uit de lijst kiezen. De eigenaar vroeg precies om dit terug. Verwacht: de inzet volgens rang ligt
+  voor een Onderbaas al in de duizenden, en "Tot € 50.000" staat er alleen als het met de kaart echt kan.
+- Storend: Lidmaatschap belooft "Inzetgrens in het casino 40% hoger" voor High roller; in het spel is VIP 100% hoger
+  (€ 200 tegen € 100) en High roller 150% (€ 250). De lijn 100/120/140 is in het casino niet te zien.
+- Klein: het speelsaldo "€ 280.000.000" staat in een letter met wijde punten ("€ 280 . 000 . 000"), anders dan alle andere
+  bedragen. `147-s15-lobby.png`. "Draai" is de enige hoofdknop die niet in kapitalen staat.
+
+### S7. Lidmaatschap: de lijn snap je in één blik (goed), de pagina is te lang (storend)
+- "DE KAART" met Gratis 100%, VIP 120%, High roller 140%, wachttijd per klus (15 / 12,5 / 10,7 s) en energie per uur. Dat
+  is precies wat de eigenaar vroeg. `168-s32-lid.png`. Op Misdaden staat bij elke klus "VIP +20%" of "High roller +40%".
+- Storend: de pagina is 4.510 px. Na de tabel komen dezelfde drie maten nog eens als kaarten (met "S", "M", "L" als
+  etiket, wat nergens uitgelegd wordt), dan vier blokken uitleg, een codeveld, een lijst "Gelijk voor iedereen" en "Alles
+  naast elkaar". `169-s32b-lid-vol.png`. Verwacht: tabel, één knop per maat, de rest achter "Meer".
+- Klein: `/game/jij/lidmaatschap` geeft "Deze pagina bestaat niet (meer)"; de pagina zit op `/game/jij/lid`.
+
+### S8. Uitkijken: zie S3. Verhoor niet gespeeld
+- Verhoor zit achter de cel; in deze 30 minuten niet in de cel beland met de gevorderde accounts. Niet nagekeken.

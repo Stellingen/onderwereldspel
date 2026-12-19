@@ -38,7 +38,7 @@ module.exports = {
       },
       {
         kop: '**Wat er verdween**',
-        tekst: 'Een paar klussen en casinospellen zijn eruit, omdat ze dubbel waren of niet goed werkten. Ook de kisten zijn weg. Lidmaatschap geeft geen betere kansen meer: je kans en je buit zijn voor iedereen gelijk, ook in het casino.',
+        tekst: 'Een paar klussen en casinospellen zijn eruit, omdat ze dubbel waren of niet goed werkten. Ook de kisten zijn weg. Lidmaatschap geeft geen betere kansen meer: je kans en je ervaring per klus zijn voor iedereen gelijk. In het casino geldt dat ook. Een lid krijgt wel meer geld per klus en korter wachten.',
       },
       {
         kop: '**Iedereen begint opnieuw**',

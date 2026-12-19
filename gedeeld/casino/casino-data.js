@@ -200,11 +200,14 @@
 
   // Casinokaart (C1, 19 december, op verzoek van de eigenaar terug zoals in het oude spel): de kaart stijgt met wat je in
   // totaal hebt ingezet (wit en zwart, alle spellen, gratis rondes niet) en verhoogt je hoogste inzet. `vanaf` in centen
-  // ingezet, `draai` de hoogste inzet per draai in hele euro's bij de slots en Mijnenveld/Krasloten; andere spellen krijgen
-  // die × hun factor (KAART_FACTOR). Nooit boven € 50.000 per ronde (MAX_RONDE). Lidmaatschap: je inzet telt voor de kaart
-  // × casinoLimiet uit gedeeld/regels/lid.js (1 / 1,25 / 1,5), dus VIP en High roller stijgen sneller; de limiet van een
-  // niveau is voor iedereen gelijk (de ladder van inzetten is te grof voor × 1,25). Geldt naast de limiet van je rang: je
-  // krijgt de hoogste van de twee. Geen geld, geen andere kansen.
+  // ingezet bij de slots, `draai` de hoogste inzet per draai in hele euro's bij de slots en Mijnenveld/Krasloten; andere
+  // spellen krijgen die × hun factor (KAART_FACTOR). Nooit boven € 50.000 per ronde (MAX_RONDE).
+  // Gewogen (I4, besluit groepsleiding): een inzet telt naar het huisvoordeel van wat je speelde ten opzichte van de slots
+  // (4%), zodat elk niveau in elk spel ongeveer even veel verwacht verlies kost. Blackjack (0,42%) telt ±0,1 ×, roulette
+  // ±0,68 ×, Krasloten 1,25 ×; ante, kopen en bijzetten met hun eigen terugbetaling (server: verwacht verlies van de ronde).
+  // Lidmaatschap: daarna × casinoLimiet uit gedeeld/regels/lid.js (1 / 1,2 / 1,4), dus VIP en High roller stijgen sneller;
+  // de limiet van een niveau is voor iedereen gelijk. Geldt naast de limiet van je rang: je krijgt de hoogste van de twee.
+  // Geen geld, geen andere kansen.
   var KAART = [
     { id: 'basis', naam: 'Basis', vanaf: 0, draai: 0 },
     { id: 'brons', naam: 'Brons', vanaf: 2500000, draai: 250 },
@@ -214,16 +217,28 @@
     { id: 'zwart', naam: 'Zwart', vanaf: 1200000000, draai: 50000 }
   ];
   var MAX_RONDE = 50000;            // euro per ronde (hoofdinzet), voor iedereen
+  // Hoogste winst van één draai bij de slots, in euro (I4, besluit groepsleiding): naast het plafond in × de inzet (maxWin)
+  // nooit meer dan € 25 mln. Met de kaart kan de inzet tot € 50.000; Visdief kon dan € 500 mln geven. Het plafond gaat als
+  // lagere maxWin de motor in (tabel(), zelfde tabel, zelfde stroom), zodat narekenen precies hetzelfde geeft.
+  var MAX_WINST = 25000000;
+  var SLOT_PLAFOND = { suikerbaron: true, visdief: true, draak: true };
   // per soort inzet: hoeveel keer de draailimiet (zelfde verhouding als g in LIMIETEN)
   var KAART_FACTOR = { suikerbaron: 1, visdief: 1, draak: 1, hoogvlieger: 2, mijnenveld: 1, kraslot: 1, roulette: 5, blackjack: 10,
     bijzet: 1, baccarat: 10, baccaratGelijk: 1, videopoker: 4, holdem: 4 };
   // huisgrenzen per dag groeien mee met de kaart: verlies hooguit 50 en winst hooguit 100 keer de draailimiet (of de grens van
   // je rang als die hoger is)
   var KAART_DAG = { verlies: 50, winst: 100 };
-  // wat een inzet bijdraagt aan de kaart, in centen (lidmaatschap × casinoLimiet, naar beneden)
-  function kaartTelt(inzetCent, tier) {
+  // wat een ronde bijdraagt aan de kaart, in centen inzet bij de slots: het verwachte verlies van de ronde (centen ×
+  // basispunten, zoals casino_speler_dag.verwacht_bp) gedeeld door het huisvoordeel van de slots, × casinoLimiet, naar beneden
+  var KAART_VOORDEEL = 10000 - GRENZEN.slotDoel;
+  function kaartTelt(verwachtBp, tier) {
     var lid = neem('../regels/lid', 'lid');
-    return Math.floor((+inzetCent || 0) * lid.van('casinoLimiet', tier || 'gratis'));
+    return Math.floor((+verwachtBp || 0) * lid.van('casinoLimiet', tier || 'gratis') / KAART_VOORDEEL + 1e-6);
+  }
+  // hoe zwaar één euro hoofdinzet in een spel telt (1 bij de slots); voor de browser, die het verlies van bijzetten niet kent
+  function kaartGewicht(spel) {
+    for (var i = 0; i < SPELLEN.length; i++) if (SPELLEN[i].id === spel) return SPELLEN[i].rtp ? (10000 - SPELLEN[i].rtp) / KAART_VOORDEEL : 0;
+    return 1;
   }
   function kaartVan(ingezetCent) {
     var k = 0;
@@ -278,6 +293,12 @@
       eigenVerliesStandaard: Math.floor(L.eigenVerliesStandaardPer100I * I / 100)
     };
   }
+  var V1 = {
+    suikerbaron: suikerbaron, visdief: visdief, draak: draak,
+    hoogvlieger: hoogvlieger, mijnenveld: mijnenveld, kraslot: kraslot,
+    blackjack: blackjack, roulette: roulette, videopoker: videopoker, baccarat: baccarat, holdem: holdem,
+    rad: rad
+  };
   return {
     versie: 1,
     LADDER: LADDER,
@@ -293,12 +314,25 @@
     MAX_RONDE: MAX_RONDE,
     kaartVan: kaartVan,
     kaartTelt: kaartTelt,
+    kaartGewicht: kaartGewicht,
+    MAX_WINST: MAX_WINST,
+    tabel: tabel,
     // tabellen per spel, zoals de motoren van versie 1 ze lezen
-    v1: {
-      suikerbaron: suikerbaron, visdief: visdief, draak: draak,
-      hoogvlieger: hoogvlieger, mijnenveld: mijnenveld, kraslot: kraslot,
-      blackjack: blackjack, roulette: roulette, videopoker: videopoker, baccarat: baccarat, holdem: holdem,
-      rad: rad
-    }
+    v1: V1
   };
+
+  // de tabel waarmee de motor een ronde speelt: bij de slots met maxWin zo dat één draai nooit meer dan MAX_WINST geeft
+  // (inzetCent = de inzet die de motor krijgt, zonder ante of koopprijs; de winst rekent met die inzet)
+  function tabel(versie, spel, inzetCent) {
+    var V = versie === 1 || versie === '1' ? V1 : null;
+    var p = V && V[spel];
+    if (!p) return null;
+    if (!SLOT_PLAFOND[spel] || !(inzetCent > 0)) return p;
+    var maxX = Math.floor(MAX_WINST * 100 / inzetCent);   // in × de inzet, naar beneden
+    if (maxX >= p.maxWin) return p;
+    var q = {};
+    for (var k in p) q[k] = p[k];
+    q.maxWin = Math.max(1, maxX);
+    return q;
+  }
 });

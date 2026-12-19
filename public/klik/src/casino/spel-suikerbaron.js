@@ -462,7 +462,8 @@
           <tbody>${[8, 7, 6, 5, 4, 3, 2, 1, 0].map(rij)}</tbody></table></div>
           <p class="sl-tabel__regel"><img src="${plaatje(TEKEN[LOL], 'lol')}" alt="" width="36" height="36"><span><b>Lolly.</b> Geteld na de laatste tumble: 4 lolly's betalen ${e(300)}, 5 betalen ${e(500)}, 6 of meer ${e(10000)}. Vier of meer geven 10 gratis spins; drie in een gratis spin geven er 5 bij.</span></p>
           <p class="sl-tabel__regel"><img src="${plaatje(bal(10), 'bal')}" alt="" width="36" height="36"><span><b>Kauwgombal.</b> Alleen in de gratis spins, met ×2 tot ×1.000 (gemiddeld ×5,6). Heeft een spin winst, dan gaat die winst keer de som van alle ballen op het scherm.</span></p>
-          <p>Acht of meer dezelfde snoepjes waar dan ook betalen. Ze knallen weg, de rest valt naar beneden en nieuwe snoepjes vallen erin, zolang er winst valt. In de gratis spins betalen snoepjes iets meer. Bonus kopen kost 103 keer je inzet (95,0% terug). Grootste winst: 5.000 keer je inzet per ronde.</p>`;
+          <p>Acht of meer dezelfde snoepjes waar dan ook betalen. Ze knallen weg, de rest valt naar beneden en nieuwe snoepjes vallen erin, zolang er winst valt. In de gratis spins betalen snoepjes iets meer. Bonus kopen kost 103 keer je inzet (95,0% terug). Grootste winst: 5.000 keer je inzet per ronde.</p>
+          <p><b>Hoogste winst per draai € 25 mln</b>, ook als 5.000 keer je inzet meer zou zijn.</p>`;
       },
       _: { vakken: () => vakken, beeld: () => vakken.map(v => v.code) }
     };

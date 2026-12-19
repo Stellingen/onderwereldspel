@@ -181,8 +181,9 @@ function tierNu(acc, nu) { return require('./lid').uitAccount(acc, nu); }   // d
 
 function motorNaam(spel) { return MOT.HUIDIG[spel]; }
 function motorVan(spel, versie) { return MOT.motor(spel, versie); }
-function params(spel, versie) {
-  const p = D['v' + versie] && D['v' + versie][spel];
+// inzet (de inzet die de motor krijgt): bij de slots gaat het plafond van € 25 mln per draai als lagere maxWin mee (D.tabel)
+function params(spel, versie, inzet) {
+  const p = inzet > 0 ? D.tabel(versie, spel, inzet) : D['v' + versie] && D['v' + versie][spel];
   if (!p) throw new Error(`geen tabel voor ${spel}@${versie}`);
   return p;
 }
@@ -485,7 +486,7 @@ function maak({ db, sleutel, log }) {
 
   // de ronde opnieuw spelen uit zaad, nonce, motor, inzet, keuze en acties (voor een bekeken ronde zonder bewaard antwoord)
   async function herbouw(c, row) {
-    const M = motorVan(row.spel, row.motor), P = params(row.spel, row.motor);
+    const M = motorVan(row.spel, row.motor), P = params(row.spel, row.motor, row.keuze.in);
     const hex = await zaadHex(c, row.zaad_id);
     const klant = (await q(c, 'SELECT klant_zaad FROM casino_zaad WHERE id = ?', [row.zaad_id]))[0].klant_zaad;
     const r = () => stroom(hex, klant, row.nonce);
@@ -620,10 +621,11 @@ function maak({ db, sleutel, log }) {
         uit_wit = uit_wit + VALUES(uit_wit), uit_zwart = uit_zwart + VALUES(uit_zwart), verwacht_bp = verwacht_bp + VALUES(verwacht_bp),
         verwacht_verlies = FLOOR(verwacht_bp / 10000), rondes = rondes + 1, speeltijd_s = speeltijd_s + VALUES(speeltijd_s)`,
     [row.account_id, dag, row.inzet_wit, row.inzet_zwart, row.uit_wit, row.uit_zwart, bp, bp, speeltijdS || 0]);
-    // casinokaart: de inzet telt (× de factor van je lidmaatschap); Mijnenveld zonder open vakje (inzet terug) telt niet
+    // casinokaart: de inzet telt gewogen met het huisvoordeel (verwacht verlies / dat van de slots) en × de factor van je
+    // lidmaatschap; Mijnenveld zonder open vakje (inzet terug) telt niet
     if (row.inzet > 0 && bp > 0) {
       const a = (await q(c, 'SELECT tier, tier_tot FROM accounts WHERE id = ?', [row.account_id]))[0];
-      const erbij = D.kaartTelt(row.inzet, tierNu(a, nu));
+      const erbij = D.kaartTelt(bp, tierNu(a, nu));
       const ks = await q(c, 'SELECT kaart_stand FROM casino_speler WHERE account_id = ? FOR UPDATE', [row.account_id]);
       if (ks.length) {
         const stand = getal(ks[0].kaart_stand) + erbij;
@@ -878,7 +880,7 @@ function maak({ db, sleutel, log }) {
       const nonce = z.actief.nonce + 1;
       await q(c, 'UPDATE casino_zaad SET nonce = ? WHERE id = ?', [nonce, z.actief.id]);
       const hex = ontsleutel(sleutel, z.actief.server_zaad);
-      const M = motorVan(spel, versie), P = params(spel, versie);
+      const M = motorVan(spel, versie), P = params(spel, versie, inz.motorInzet);
       let mt;
       try {
         mt = M.start(stroom(hex, z.actief.klant_zaad, nonce), P, inz.motorInzet, inz.motorKeuze);

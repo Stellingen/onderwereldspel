@@ -83,13 +83,13 @@ Overzicht van alles op 1440 en 390: `docs/revamp/bouw/beeld/site-sfeer.png`. Tes
 | `tab-lidmaatschap.svg` | 8795 | 2253 | 1867 | 61 |
 | `tab-spel.svg` | 8128 | 2241 | 1895 | 74 |
 | `tab-verhaal.svg` | 6894 | 1799 | 1601 | 84 |
-| `og/og-algemeen.jpg` | 73938 |  |  |  |
-| `og/og-casino.jpg` | 50218 |  |  |  |
-| `og/og-families.jpg` | 33911 |  |  |  |
-| `og/og-hulp.jpg` | 49900 |  |  |  |
-| `og/og-klussen.jpg` | 47860 |  |  |  |
-| `og/og-lidmaatschap.jpg` | 60269 |  |  |  |
-| `og/og-spel.jpg` | 52612 |  |  |  |
-| `og/og-verhaal.jpg` | 52370 |  |  |  |
+| `og/og-algemeen.jpg` | 75045 |  |  |  |
+| `og/og-casino.jpg` | 51777 |  |  |  |
+| `og/og-families.jpg` | 35643 |  |  |  |
+| `og/og-hulp.jpg` | 51184 |  |  |  |
+| `og/og-klussen.jpg` | 49694 |  |  |  |
+| `og/og-lidmaatschap.jpg` | 61940 |  |  |  |
+| `og/og-spel.jpg` | 53966 |  |  |  |
+| `og/og-verhaal.jpg` | 53956 |  |  |  |
 | `banner-1500x500.jpg` | 113506 |  |  |  |
 | `banner-1600x686.jpg` | 141181 |  |  |  |

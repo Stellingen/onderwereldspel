@@ -449,13 +449,16 @@
     a.setAttribute('aria-label', `Casinokaart ${k.naam}${k.volgende ? `, nog ${OW.geld.tekst(k.volgende.nog, { soort: 'bezit' })} inzetten tot ${k.volgende.naam}` : ''}. Naar je casinokaart.`);
     a.hidden = false;
   }
-  // na een ronde: de inzet telt meteen mee (× lidmaatschap, zoals de server); bij een nieuw niveau de limieten opnieuw halen
+  // na een ronde: de inzet telt meteen mee (gewogen met het huisvoordeel van het spel en × lidmaatschap, zoals de server;
+  // bijzetten en ante rekent de server precies, het overzicht neemt dat bij het volgende ophalen over); bij een nieuw niveau
+  // de limieten opnieuw halen
   function kaartBij(st, inzet) {
     const k = C.speler && C.speler.kaartstand;
     if (!k || !(inzet > 0)) return;
-    let f = 1;
+    let f = 1, g = 1;
     try { f = OW.regels.lid.van('casinoLimiet', C.speler.lid || 'gratis'); } catch (e) { f = 1; }
-    k.stand += Math.floor(inzet * f);
+    if (C.data && C.data.kaartGewicht) g = C.data.kaartGewicht(st.id);
+    k.stand += Math.floor(inzet * g * f + 1e-6);
     if (k.volgende) {
       k.volgende.nog = Math.max(0, k.volgende.vanaf - k.stand);
       if (k.stand >= k.volgende.vanaf && C.haalSpeler) {

@@ -29,7 +29,7 @@ main:focus{outline:none}
 .kop__rij{max-width:var(--site-max);margin-inline:auto;padding-inline:var(--gutter);display:grid;
   grid-template-columns:minmax(0,auto) minmax(0,1fr);grid-template-areas:"merk acties" "tabs tabs";align-items:center;column-gap:var(--s-3)}
 .kop__merk{grid-area:merk;display:flex;flex-direction:column;justify-content:center;min-height:var(--kop-h);color:var(--tekst);text-decoration:none}
-.woordmerk{display:block;height:20px;width:154px;overflow:visible}
+.woordmerk{display:block;height:20px;width:134px;overflow:visible}
 .woordmerk--groot{display:none}
 .kop__onder{display:none;font-size:var(--t-xs);line-height:var(--l-xs);color:var(--tekst-2);white-space:nowrap;padding-left:calc(20px * 83 / 86)}
 .kop__acties{grid-area:acties;display:flex;justify-content:flex-end;align-items:center;gap:var(--s-2)}
@@ -68,7 +68,7 @@ main:focus{outline:none}
   html{scroll-padding-top:calc(var(--kop-h) + 52px + var(--s-4))}
   .tabbalk__lijst{grid-template-columns:repeat(8,auto);justify-content:space-between}
   .tab{min-height:52px;padding-inline:var(--s-2);font-size:var(--t-s);line-height:var(--l-s)}
-  .woordmerk{height:24px;width:185px}.kop__onder{padding-left:calc(24px * 83 / 86)}
+  .woordmerk{height:24px;width:161px}.kop__onder{padding-left:calc(24px * 83 / 86)}
   .kop__speel{font-size:var(--t-m);padding-inline:var(--s-4)}
 }
 @media (width >= 1024px){
@@ -79,7 +79,7 @@ main:focus{outline:none}
   :root{--kop-h:72px}
   html{scroll-padding-top:calc(var(--kop-h) + var(--s-4))}
   .kop__rij{grid-template-columns:auto 1fr auto;grid-template-areas:"merk tabs acties"}
-  .woordmerk--klein{display:none}.woordmerk--groot{display:block;height:32px;width:246px}.kop__onder{padding-left:calc(32px * 83 / 86)}
+  .woordmerk--klein{display:none}.woordmerk--groot{display:block;height:32px;width:215px}.kop__onder{padding-left:calc(32px * 83 / 86)}
   .tabbalk{margin:0;align-self:stretch;display:flex;justify-content:center}
   .tabbalk__lijst{display:flex;border:0;gap:0}
   .tab{min-height:var(--kop-h);padding-inline:var(--s-3)}

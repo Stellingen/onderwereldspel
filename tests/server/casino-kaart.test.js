@@ -48,7 +48,21 @@ test('data: vijf niveaus boven Basis, oplopend, hoogste inzet € 50.000, limiet
   assert.equal(D.limieten(2, 'gratis', 5).maxInzet.suikerbaron, 5000000);
   assert.equal(D.kaartVan(D.KAART[3].vanaf - 1), 2);
   assert.equal(D.kaartVan(D.KAART[3].vanaf), 3);
-  assert.equal(D.kaartTelt(10000, 'hr'), Math.floor(10000 * LID.van('casinoLimiet', 'hr')));
+  // verwacht verlies / huisvoordeel van de slots (4%), × lidmaatschap
+  assert.equal(D.kaartTelt(10000 * 400, 'gratis'), 10000);
+  assert.equal(D.kaartTelt(10000 * 400, 'hr'), Math.floor(10000 * LID.van('casinoLimiet', 'hr')));
+});
+
+test('kaart: een inzet telt naar het huisvoordeel van het spel, zodat elk niveau overal even veel verwacht verlies kost', () => {
+  for (const s of D.SPELLEN.filter(x => x.rtp)) {
+    const g = D.kaartGewicht(s.id);
+    // verwacht verlies om Brons te halen in dit spel = vanaf × voordeel van de slots, in elk spel gelijk
+    const inzetNodig = D.KAART[1].vanaf / g;
+    assert.ok(Math.abs(inzetNodig * (10000 - s.rtp) - D.KAART[1].vanaf * 400) < 1e-3 * D.KAART[1].vanaf * 400, s.id);
+  }
+  assert.equal(D.kaartGewicht('suikerbaron'), 1);
+  assert.ok(D.kaartGewicht('blackjack') < 0.11, 'blackjack telt hooguit een tiende');
+  assert.ok(Math.abs(D.kaartGewicht('kraslot') - 1.25) < 1e-9);
 });
 
 test('ante: kost 1,25 × de inzet, alleen bij Suikerbaron en Visdief, niet samen met kopen; winst rekent met de gewone inzet', async () => {
@@ -71,7 +85,7 @@ test('ante: kost 1,25 × de inzet, alleen bij Suikerbaron en Visdief, niet samen
   await weigert(ronde(acc, nu, 'suikerbaron', 1000, { ante: 'ja' }), 'keuze');
 });
 
-test('kaart: stijgt met de inzet (× lidmaatschap), verhoogt de hoogste inzet, en eigen grenzen gaan voor', async () => {
+test('kaart: stijgt met de inzet (slots tellen 1 ×, × lidmaatschap), verhoogt de hoogste inzet, en eigen grenzen gaan voor', async () => {
   const id = await h.account({ tier: 'gratis', rang: 4, bank: 5e10, zwart: 0 });
   const acc = await h.acc(id);
   let nu = h.klok;
@@ -106,5 +120,44 @@ test('kaart: de inzet van een High roller telt zwaarder (lid.js casinoLimiet)', 
   const acc = await h.acc(id);
   let nu = h.klok + 100000;
   await ronde(acc, nu += 1500, 'kraslot', 1000, {});
-  assert.equal(Number((await sp(id)).kaart_stand), Math.floor(1000 * LID.van('casinoLimiet', 'hr')));
+  // Krasloten: 5% huisvoordeel tegen 4% bij de slots, dus 1,25 ×
+  assert.equal(Number((await sp(id)).kaart_stand), Math.floor(1000 * 1.25 * LID.van('casinoLimiet', 'hr') + 1e-6));
+});
+
+test('kaart: blackjack stijgt niet goedkoop, een hand telt naar het huisvoordeel (±0,1 ×)', async () => {
+  const id = await h.account({ tier: 'gratis', rang: 10, bank: 1e9, zwart: 0 });
+  const acc = await h.acc(id);
+  let nu = h.klok + 200000;
+  const voor = Number((await sp(id)).kaart_stand);
+  let r = await ronde(acc, nu += 1500, 'blackjack', 10000, {});
+  // staan tot de hand klaar is (geen verdubbelen of splitsen: de inzet blijft € 100)
+  for (let i = 0; i < 6 && r.status === 'open'; i++) r = (await h.lib.actie(acc, { ronde_id: r.ronde_id, stap: r.stap + 1, actie: 'pas' }, nu += 1100)).ronde;
+  assert.notEqual(r.status, 'open');
+  const bj = D.SPELLEN.find(s => s.id === 'blackjack').rtp;
+  assert.equal(Number((await sp(id)).kaart_stand) - voor, Math.floor(10000 * (10000 - bj) / 400 + 1e-6), '€ 100 blackjack telt als ±€ 10 bij de slots');
+});
+
+test('plafond: één draai bij de slots geeft nooit meer dan € 25 mln; daaronder speelt de tabel zoals altijd', () => {
+  const MOT = require('../../gedeeld/casino/motoren');
+  const RNG = require('../../gedeeld/casino/rng');
+  assert.equal(D.MAX_WINST, 25000000);
+  for (const spel of ['suikerbaron', 'visdief', 'draak']) {
+    assert.equal(D.tabel(1, spel, 100), D.v1[spel], 'kleine inzet: de gewone tabel');
+    assert.equal(D.tabel(1, spel, 5000000).maxWin * 5000000, D.MAX_WINST * 100, '€ 50.000: plafond precies € 25 mln');
+  }
+  assert.equal(D.tabel(1, 'blackjack', 5000000), D.v1.blackjack, 'alleen de slots');
+  // met een inzet van € 25 mln is het plafond 1 × de inzet: geen ronde geeft meer, en zonder plafond wel
+  const inzet = D.MAX_WINST * 100;
+  for (const spel of ['suikerbaron', 'visdief', 'draak']) {
+    const M = MOT.motor(spel, 1);
+    let boven = 0, raak = 0;
+    for (let n = 0; n < 400; n++) {
+      const bron = () => RNG.stroom(RNG.proefBron('plafond-' + spel + n));
+      const t = M.start(bron(), D.tabel(1, spel, inzet), inzet, {});
+      assert.ok(t.uit <= inzet, `${spel}: ${t.uit} > € 25 mln`);
+      if (t.uit === inzet) raak++;
+      if (M.start(bron(), D.v1[spel], inzet, {}).uit > inzet) boven++;
+    }
+    assert.ok(boven > 0 && raak >= boven, `${spel}: ${boven} rondes boven het plafond zonder tabel, ${raak} op het plafond`);
+  }
 });

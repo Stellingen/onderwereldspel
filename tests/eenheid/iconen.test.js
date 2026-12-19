@@ -42,7 +42,7 @@ const VERPLICHT = {
 const SITE_TABS = ['gleufhoed', 'stad', 'pizzadoos', 'koevoet', 'fiche', 'zegelring', 'bekers', 'reddingsboei', 'deur'];
 const ICONEN = Object.values(VERPLICHT).flat().map(n => 'i-' + n);
 // Merk: woordmerk in twee maten (stenen vanaf 32 px, dichte boog daaronder) en het teken (de O) voor favicon en laadscherm.
-const MERKTEKENS = { 'logo-woord': '-2 -80 662 86', 'logo-woord-klein': '-2 -80 662 86', 'logo-teken': '0 0 32 32' };
+const MERKTEKENS = { 'logo-woord': '-2 -80 577 86', 'logo-woord-klein': '-2 -80 577 86', 'logo-teken': '0 0 32 32' };
 
 const KLASSEN_ICOON = new Set(['ic-l', 'ic-d', 'ic-v']);
 const KLASSEN_MERK = new Set(['ic-l', 'ic-d', 'ic-v', 'ic-m', 'ic-mz']);

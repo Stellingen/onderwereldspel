@@ -88,13 +88,19 @@ if (!arg.has('--geen-jpg')) {
   fs.mkdirSync(KIJK, { recursive: true });
   const font = path.join(ROOT, 'public/fonts/schibsted-grotesk-latin-600-normal.woff2');
   const TABNAAM = { spel: 'Spel', klussen: 'Klussen', casino: 'Casino', families: 'Families', lidmaatschap: 'Lidmaatschap', verhaal: 'Verhaal', hulp: 'Hulp' };
-  const bitter = path.join(ROOT, 'public/fonts/bitter-nl-700.woff2');
-  const og = (beeld, tabnaam) => `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(${font})}@font-face{font-family:B;src:url(${bitter})}html,body{margin:0}
+  // het woordmerk zelf (boog plus letters in Big Shoulders Display als paden) uit het ene sprite; tabnaam in Big Shoulders Text
+  const sub = path.join(ROOT, 'public/fonts/big-shoulders-text-latin-800-normal.woff2');
+  const sprite = fs.readFileSync(path.join(ROOT, 'public/klik/src/ui/iconen.svg'), 'utf8');
+  const merkStijl = sprite.match(/<style>[\s\S]*?<\/style>/)[0];
+  const merkSym = sprite.match(/<symbol id="logo-woord" [\s\S]*?<\/symbol>/)[0];
+  const merkLetters = sprite.match(/<defs><path id="logo-letters"[\s\S]*?<\/defs>/)[0];
+  const merk = `<svg class="m" viewBox="${merkSym.match(/viewBox="([^"]+)"/)[1]}" aria-label="Onderwereld">${merkStijl}${merkLetters}${merkSym.replace(/^<symbol[^>]*>|<\/symbol>$/g, '')}</svg>`;
+  const og = (beeld, tabnaam) => `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:S;src:url(${font})}@font-face{font-family:T;src:url(${sub})}html,body{margin:0}
 .o{position:relative;width:1200px;height:630px;overflow:hidden;background:#05080f;color:#EEF0EA;--messing-lijn:#E9B949}
 .o>img,.o>.h{position:absolute;inset:0;width:100%;height:100%}.o img{object-fit:cover;object-position:50% 100%}
 .band{position:absolute;left:0;right:0;bottom:0;height:120px;background:rgba(10,17,21,.92);display:flex;align-items:center;gap:28px;padding:0 48px;box-shadow:0 -1px 0 rgba(233,185,73,.35)}
-.m{font:700 50px/1 B,serif;color:#EEF0EA;letter-spacing:.5px}.m b{color:#E9B949}.t{font:600 30px/1 S,sans-serif;color:#E9B949;padding-left:28px;border-left:2px solid rgba(238,240,234,.25)}</style>
-<div class="o">${beeld}<div class="band"><span class="m"><b>O</b>nderwereld</span>${tabnaam ? `<span class="t">${tabnaam}</span>` : ''}</div></div>`;
+.m{display:block;height:52px;width:349px;color:#EEF0EA;flex:none}.t{font:800 36px/1 T,sans-serif;text-transform:uppercase;letter-spacing:1px;color:#E9B949;padding-left:28px;border-left:2px solid rgba(238,240,234,.25)}</style>
+<div class="o">${beeld}<div class="band">${merk}${tabnaam ? `<span class="t">${tabnaam}</span>` : ''}</div></div>`;
   const startBeeld = `<div class="h">${start.LAGEN.map(([n]) => `<img src="${UIT}/start-lagen.svg#${n}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%">`).join('')}</div>`;
   foto(og(startBeeld, ''), 1200, 630, path.join(KIJK, 'og-algemeen.png'));
   jpg(path.join(KIJK, 'og-algemeen.png'), path.join(UIT, 'og/og-algemeen.jpg'));

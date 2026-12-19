@@ -66,6 +66,8 @@ async function herbouw(page, pad) {
   await page.waitForLoadState('networkidle');
 }
 const tekst = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : ''; }, sel).then(x => x.replace(/\s+/g, ' ').trim());
+// de tekst zoals hij in de html staat (koppen en hoofdknoppen staan sinds T1 in kapitalen; innerText geeft die hoofdletters)
+const bron = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent : ''; }, sel).then(x => x.replace(/\s+/g, ' ').trim());
 
 test('Werk en Auto’s: één h1, sfeerbeeld, geen fout en geen zijwaarts scrollen op 390 en 1440 in Nacht en Dag', async () => {
   const acc = await nieuwAccount('Kijk', 1000, 500000);           // Sjacheraar: dealen en auto's open
@@ -105,7 +107,7 @@ test('baantje: starten, stoppen met een vraag, en het loon van een afgelopen die
     // kies het eerste baantje en 1 uur, met het toetsenbord bediend
     await page.click('.baan-rij:last-of-type');
     await page.click('.baan-uren button[data-arg="1"]');
-    const knop = await tekst(page, '[data-actie="werk-start"]');
+    const knop = await bron(page, '[data-actie="werk-start"]');
     assert.match(knop, /^Begin met werken voor € \d[\d.]*$/);
     await page.focus('[data-actie="werk-start"]');
     await page.keyboard.press('Enter');
@@ -199,7 +201,7 @@ test('auto’s: stelen via de server, garage als kaarten, verkopen aan de heler 
     ]);
     assert.equal(JSON.parse(verzoek.postData()).aanpak, aanpak, 'de gekozen aanpak gaat mee');
     await page.waitForSelector('.auto-uitslag .uitslag__kop');
-    assert.match(await tekst(page, '.auto-uitslag .uitslag__kop'), /^(Gelukt|Mislukt|Gepakt!)$/);
+    assert.match(await bron(page, '.auto-uitslag .uitslag__kop'), /^(Gelukt|Mislukt|Gepakt!)$/);
     assert.match(await tekst(page, '.auto-uitslag'), /Zonder spel\./, 'zonder spel telt als overgeslagen');
     if (!/Gepakt/.test(await tekst(page, '.auto-uitslag .uitslag__kop'))) {
       assert.match(await tekst(page, '#auto-reden'), /^Weer proberen over \d+:\d\d\.$/);

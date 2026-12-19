@@ -565,7 +565,8 @@
           <p class="sl-tabel__regel"><img src="${img(BOEI)}" alt="" width="36" height="36"><span><b>Boei.</b> Drie boeien waar dan ook geven 10 gratis spins, vier geven 12, vijf geven 15. Hooguit één boei per rol.</span></p>
           <p class="sl-tabel__regel"><img src="${img(WILD)}" alt="" width="36" height="36"><span><b>Visdief.</b> Alleen in de gratis spins. Vervangt elk symbool op een lijn en pakt het bedrag van elke vis op het scherm. Twee visdieven pakken alles twee keer. Vier, acht of twaalf gevangen visdieven geven een nieuwe ronde van 10 spins met alles ×2, ×3 en ×10.</span></p>
           <p class="sl-tabel__regel"><img src="${img(VIS)}" alt="" width="36" height="36"><span><b>Vis.</b> In de gratis spins draagt elke vis een bedrag van een halve tot duizend keer je inzet.</span></p>
-          <p>Winst telt van links naar rechts op 20 vaste lijnen, vanaf 3 gelijke. In de gratis spins betalen lijnen iets minder (de vissen maken het verschil). Bonus kopen kost 72 keer je inzet en geeft altijd drie boeien; dat betaalt gemiddeld 95,75% terug. Grootste winst: 10.000 keer je inzet per ronde.</p>`;
+          <p>Winst telt van links naar rechts op 20 vaste lijnen, vanaf 3 gelijke. In de gratis spins betalen lijnen iets minder (de vissen maken het verschil). Bonus kopen kost 72 keer je inzet en geeft altijd drie boeien; dat betaalt gemiddeld 95,75% terug. Grootste winst: 10.000 keer je inzet per ronde.</p>
+          <p><b>Hoogste winst per draai € 25 mln</b>, ook als 10.000 keer je inzet meer zou zijn.</p>`;
       },
       _: { B: () => B, kast: () => kast, visWaarde, beeld: () => B.rollen.flatMap(r => r.codes) }
     };

@@ -34,7 +34,7 @@
   function reken(c) {
     const R = C.rng, M = C.motoren && C.motoren.motor(c.motor);
     const [spel, versie] = c.motor.split('@');
-    const params = C.data && C.data['v' + versie] && C.data['v' + versie][spel];
+    const params = C.data && (C.data.tabel ? C.data.tabel(+versie, spel, c.inzet) : C.data['v' + versie] && C.data['v' + versie][spel]);
     if (!R || !M || !params) return { kan: false };
     const hashOk = R.zaadHash(c.server_zaad) === c.hash;
     const stroom = () => R.stroom(R.hmacBron(c.server_zaad, c.klant_zaad, c.nonce));

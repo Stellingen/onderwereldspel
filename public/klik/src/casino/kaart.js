@@ -130,7 +130,7 @@
     const kr = c => geld(c, { ruimte: 'krap' });
     return h`<ol class="ck-niveaus" role="list">${niveaus().map((x, i) => h`<li class="ck-niveau${i <= k ? ' is-binnen' : ''}${i === k ? ' is-nu' : ''}">
       <span class="ck-niveau__stip ck-stip--${i}" aria-hidden="true">${i <= k ? ico('vink', 'ico ico--s') : ''}</span>
-      <div class="ck-niveau__tekst"><h3>${x.naam}<span class="ck-niveau__vanaf">${x.vanaf ? 'vanaf ' + kr(x.vanaf) + ' ingezet' : 'start'}</span></h3>
+      <div class="ck-niveau__tekst"><h3>${x.naam}<span class="ck-niveau__vanaf">${x.vanaf ? 'vanaf ' + kr(x.vanaf) + ' ingezet bij de slots' : 'start'}</span></h3>
         <p>${x.draai ? `Slots en snel spel tot ${kr(x.draai)} per ronde, blackjack en baccarat tot ${kr(x.tafel)}, roulette tot ${kr(x.roulette)}.` : 'Je inzet volgens je rang, zoals altijd.'}</p></div>
       ${i === k ? h`<span class="chip chip--messing">Jouw kaart</span>` : i < k ? h`<span class="vh">behaald</span>` : ''}
     </li>`)}</ol>`;
@@ -185,7 +185,7 @@
         <div class="ck-stand">
           <p class="ck-stand__regel">${volgende ? h`<b>${geld(ks.stand)}</b> van ${geld(volgende.vanaf)} ingezet voor ${volgende.naam}` : h`<b>${geld(ks.stand)}</b> ingezet. Je hebt de hoogste kaart.`}</p>
           <span class="meter meter--messing" aria-hidden="true"><i style="--w:${deel.toFixed(3)}"></i></span>
-          <p class="ck-klein">${volgende ? `Nog ${geld(volgende.nog)} inzetten, dan mag je tot ${geld(volgende.draai)} per draai. ` : ''}Elke inzet telt, in elk spel, wit en zwart. Je kaart gaat nooit omlaag.${f > 1 ? ` Als ${sp.lid === 'hr' ? 'High roller' : 'VIP'} telt je inzet ${f.toLocaleString('nl-NL')} keer.` : ''} Je hebt ${(sp.punten || 0).toLocaleString('nl-NL')} punten.</p>
+          <p class="ck-klein">${volgende ? `Nog ${geld(volgende.nog)} inzetten, dan mag je tot ${geld(volgende.draai)} per draai. ` : ''}Elke inzet telt, wit en zwart. Bij de slots telt een euro als een euro; waar het huis minder wint telt hij minder (blackjack ongeveer een tiende), zodat elke kaart in elk spel even veel kost. Je kaart gaat nooit omlaag.${f > 1 ? ` Als ${sp.lid === 'hr' ? 'High roller' : 'VIP'} telt je inzet ${f.toLocaleString('nl-NL')} keer.` : ''} Je hebt ${(sp.punten || 0).toLocaleString('nl-NL')} punten.</p>
         </div>
       </section>
 

@@ -579,7 +579,8 @@
           <p class="sl-tabel__regel"><img src="${plaatje(WILD)}" alt="" width="36" height="36"><span><b>Parel.</b> Op rol 2, 3 en 4. Vervangt elk symbool; alleen parels op een lijn betalen als de draak.</span></p>
           <p class="sl-tabel__regel"><img src="${plaatje(GONG)}" alt="" width="36" height="36"><span><b>Gong.</b> Op rol 1, 3 en 5. Drie gongs geven 10 gratis spins met een reuzensymbool van 3 bij 3 op rol 2 tot en met 4. Een reuzengong met een gong op rol 1 en 5 geeft 3 spins erbij. In de gratis spins betalen lijnen een derde.</span></p>
           <p class="sl-tabel__regel"><img src="${plaatje(10)}" alt="" width="36" height="36"><span><b>Munten.</b> Elke munt draagt een bedrag van 1 tot 50 keer je inzet, of een jackpot: Mini ${e(1000)}, Minor ${e(2500)}, Major ${e(10000)}. Zes munten of meer starten de muntenbonus: munten blijven liggen, je hebt 3 spins en elke nieuwe munt zet dat terug op 3. Alle 15 vakjes vol is de Mega: ${e(200000)}.</span></p>
-          <p>Winst telt van links naar rechts op 20 vaste lijnen, vanaf 3 gelijke. Kopen: gratis spins voor 53 keer je inzet (95,70% terug) of de muntenbonus voor 40 keer (95,85%). Grootste winst: 2.000 keer je inzet per ronde.</p>`;
+          <p>Winst telt van links naar rechts op 20 vaste lijnen, vanaf 3 gelijke. Kopen: gratis spins voor 53 keer je inzet (95,70% terug) of de muntenbonus voor 40 keer (95,85%). Grootste winst: 2.000 keer je inzet per ronde.</p>
+          <p><b>Hoogste winst per draai € 25 mln</b>, ook als 2.000 keer je inzet meer zou zijn.</p>`;
       },
       _: { B: () => B, modus: () => modus, munt: () => munt, beeld: () => (modus === 'munten' && munt ? munt.vak.slice() : modus === 'gratis' ? B.rollen[0].codes.concat(new Array(9).fill(B.rollen[1].codes[0]), B.rollen[2].codes) : B.rollen.flatMap(r => r.codes)) }
     };

@@ -7,7 +7,7 @@
     padding:var(--s-5) var(--s-3);background:var(--bg-diep);border-inline-end:1px solid var(--lijn)}
   .logo{display:flex;align-items:center;gap:10px;min-block-size:var(--raak);padding:0 var(--s-3);margin-block-end:var(--s-4);text-decoration:none;color:var(--tekst)}
   .logo__teken{inline-size:32px;block-size:32px;flex:none}
-  .logo__woord{block-size:21px;inline-size:162px;color:var(--tekst)}
+  .logo__woord{block-size:21px;inline-size:141px;color:var(--tekst)}
   .zijbalk__groep{margin-block-end:var(--s-1)}
   .zijbalk__hoofd{position:relative;display:flex;align-items:center;gap:12px;min-block-size:var(--raak);padding:0 var(--s-3);border-radius:var(--r-m);
     color:var(--tekst-2);text-decoration:none;font-weight:var(--g-half)}
