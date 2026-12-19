@@ -387,7 +387,7 @@
   function naamJij(tk, s, t) {
     if (!BEW) return 'zij:0';
     const l = s.laatste;
-    if (s.fase === 'klaar') return Pb.beeldOp(s.treffers * 2 >= s.rondes ? 'lock-klaar' : 'lock-mis', l ? t - l.t : 1e6, tk.persoon);
+    if (s.fase === 'klaar') return Pb.beeldOp(s.treffers * 2 >= s.rondes ? 'lock-klaar' : 'lock-mis', 1e6, tk.persoon);
     if (!l || l.soort === 'wacht') return 'lock-rust:0';
     const ms = t - l.t, raak = l.soort === 'raak' || l.soort === 'precies', gedrukt = l.soort !== 'tijd';
     if (gedrukt && ms < DUUR.draai) return Pb.beeldOp('lock-draai', ms, tk.persoon);

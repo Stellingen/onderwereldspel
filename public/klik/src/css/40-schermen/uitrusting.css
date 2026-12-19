@@ -7,7 +7,7 @@
    De pop is een canvas met een vaste maat (--uit-pop, gelijk aan POP_H in paginas/jij-uitrusting.js): niets verspringt.
    Alleen transform en opacity bewegen. Zeldzaamheid altijd met naam en streep, nooit alleen kleur. */
 @layer schermen{
-.uit{--uit-pop:228px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
+.uit{--uit-pop:330px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-4);
   grid-template-areas:"kop" "podium" "som" "hoofd" "zij" "of"}
 .uit-links{display:contents}
 .uit-of-vak{grid-area:of;min-inline-size:0}
@@ -55,7 +55,23 @@
     repeating-linear-gradient(90deg,#1a1512 0 46px,#211a15 46px 92px);
   -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 40%);mask-image:linear-gradient(180deg,transparent 0%,#000 40%)}
 .uit-podium__midden{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);min-inline-size:0}
-.uit-pop{/* beeld */display:block;block-size:var(--uit-pop);inline-size:var(--pop-b,auto);max-inline-size:100%;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .35))}
+.uit-pop{/* beeld */display:block;block-size:var(--uit-pop);inline-size:var(--toneel-b,auto);max-inline-size:100%;filter:drop-shadow(0 10px 12px rgb(0 0 0 / .35));
+  touch-action:pan-y;cursor:grab}
+/* onder de man: draaien (pijltjes; vegen over de man kan ook) en inzoomen op de plek van het stuk dat je bekijkt */
+.uit-toneel{/* beeld */position:absolute;inset-inline:0;inset-block-start:calc(var(--uit-pop) * .52);display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding-inline:2px}
+.uit-toneel__knop{/* beeld */pointer-events:auto;display:grid;place-items:center;inline-size:var(--raak);block-size:var(--raak);border-radius:50%;
+  background:rgb(10 17 21 / .55);border:1px solid #33454f;color:#D9E0E2;touch-action:manipulation;transition:transform var(--d-druk) var(--e-std)}
+.uit-toneel__knop:hover{/* beeld */border-color:#6C8591}
+.uit-toneel__knop:active{transform:scale(.92)}
+@media (prefers-reduced-motion: reduce){ .uit-toneel__knop{transition:none} }
+.uit-toneel__kant{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.uit-toneel__zoom{/* beeld */position:absolute;inset-block-start:2px;inset-inline-end:2px;display:inline-flex;align-items:center;gap:5px;min-block-size:36px;padding:0 10px;
+  border-radius:var(--r-rond);background:rgb(10 17 21 / .6);border:1px solid #33454f;color:#EEF0EA;font-size:var(--t-xs);touch-action:manipulation}
+.uit-toneel__zoom::after{content:"";position:absolute;inset:-4px}
+.uit-toneel__zoom[hidden]{display:none}
+.uit-toneel__zoom[aria-pressed="true"]{/* beeld */border-color:#E9B949;color:#F6D27A}
+/* voor- en nadelen als chips bovenin het passpaneel (op de telefoon in één oogopslag, boven de knop) */
+.uit-pas__chips{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 .uit-podium__uit{margin:0;min-block-size:28px;display:flex;justify-content:center}
 .uit-badge{/* beeld */display:inline-flex;align-items:center;gap:6px;block-size:28px;padding:0 12px;border-radius:var(--r-rond);font-size:var(--t-s);font-weight:var(--g-half);
   background:rgb(233 185 73 / .16);color:#F6D27A;border:1px solid rgb(233 185 73 / .45)}
@@ -274,12 +290,12 @@
   .uit-pas .knop{min-block-size:var(--raak)}
   /* ruimte onderaan zodat het blad nooit de laatste kaart bedekt */
   .uit:has(.uit-pas) .uit-hoofd{padding-block-end:min(38vh,320px)}
-  /* tijdens het passen: de man iets kleiner en zonder de plekken ernaast (vijftien plekken maken het podium te hoog), het blad
-     lager, zodat het stuk dat je bekijkt helemaal tussen de man en het blad in beeld staat */
-  .uit:has(.uit-pas){--uit-pop:190px}
+  /* tijdens het passen: de man zonder de plekken ernaast (vijftien plekken maken het podium te hoog), het blad compact met
+     de chips en de knop bovenaan, zodat man, stuk en Kopen samen in beeld staan (de hoogte van de man zet de pagina) */
   .uit:has(.uit-pas) .uit-slots{display:none}
+  .uit-pas .uit-pas__kop .uit-staal{inline-size:44px;block-size:44px}
   .uit:has(.uit-pas) .uit-podium{grid-template-columns:minmax(0,1fr)}
-  .uit-pas{max-block-size:min(28vh,250px)}
+  .uit-pas{max-block-size:min(30vh,200px)}
   .uit-pas .uit-zinnen__lijst li{font-size:var(--t-s)}
   /* de plekken als één rij die opzij schuift, tot aan de rand van het scherm */
   .uit-plekken{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin-inline:calc(-1 * var(--s-4));padding:2px var(--s-4) 4px}
@@ -292,13 +308,12 @@
   .uit:has(.uit-pas) .uit-slot__naam{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media (height < 700px) and (width < 1024px){
-  .uit{--uit-pop:240px}
   .uit-podium{position:relative;inset-block-start:auto}
 }
 
 /* ---------------------------------------------------------------- computer: drie kolommen */
 @media (width >= 1024px){
-  .uit{--uit-pop:470px;grid-template-columns:360px minmax(0,1fr) 320px;grid-template-areas:"kop kop kop" "podium hoofd som" "podium hoofd zij";grid-template-rows:auto auto 1fr;align-items:start;gap:var(--s-5)}
+  .uit{--uit-pop:540px;grid-template-columns:380px minmax(0,1fr) 320px;grid-template-areas:"kop kop kop" "podium hoofd som" "podium hoofd zij";grid-template-rows:auto auto 1fr;align-items:start;gap:var(--s-5)}
   .uit-links{grid-area:podium;display:flex;flex-direction:column;gap:var(--s-4);position:sticky;inset-block-start:calc(var(--hud-h) + var(--s-4))}
   .uit-podium{grid-template-columns:60px minmax(0,1fr) 60px;padding:var(--s-4) var(--s-2) var(--s-3)}
   .uit-slots{gap:8px}

@@ -770,3 +770,30 @@ mee met de romp, een lange jas hangt weer naar beneden en plooit op als hij door
 - Let op (B1/PC5): van opzij kijkt de man naar **links**; spellen die hem naar rechts nodig hebben tekenen hem gespiegeld. In grab keek
   hij van het doelwit af en keek het doelwit van je af als hij "kijkt"; dat staat nu goed.
 - Af: grab (ook het doelwit reageert: draait naar je toe, hand op), sneak.
+
+**19 dec 01:27, B1 eindstand.** Strip `docs/revamp/bouw/beeld/beweging-lopen.png`, film `beweging-lopen.mp4` (20 s, 30 bps, 720 px),
+maken met `node scripts/beeld/persoon-beweging.js [--film] [--meet]`. Tests: man-lijf 7/7, visueel persoon-teken 5/5 (loop-, ren- en
+bukbeeld opnieuw vastgelegd), man-boven 6/6, man-sieraad 6/6, man-onder 5/5 (eenmaal 4/5 op de tijd bij belasting 9,9),
+eigen-persoon 40/41 in Chromium (alle spellen: jij in beeld, niets gebouwd tijdens het spelen). De ene rode is niet van mij:
+`gedeeld/mg/persoon-in-spel.js` moet de nieuwe rijen van grab (B2) en rennen (B3) krijgen. Zwak: driekwart bestaat niet (omdraaien
+is een overgang voor → zij → achter), lange jassen splitsen niet bij de benen, sneak/carjack/ontsnap/rennen krijgen door de 6 MB
+8 in plaats van 16 beelden per cyclus.
+
+## 19 dec, B4 (kast, winkel, maker, kapper): tussenstand (geldt nu)
+- **Resten ronde 2 af.** (a) X-benen kwamen uit de broek, niet uit de knieankers: `pijpVoorPunten` (snit-onder.js) tekende de
+  buitenkant van de dij voorbij de heup (`kx + b.dij`) en de binnenkant liep vanaf de knie naar buiten. Nu twee rechte lijnen van
+  heup en lies naar de enkel (een fractie dij erbij); de dij is breder dan de knie, de knie breder dan de kuit. Alle broeken.
+  (b) Het puntje op de schouder van bomber en leren jas: `schouderLap` (snit-boven.js) knipte de lap af waar de mouwkop buiten
+  de romplijn stak. De lap is nu romp én mouwkop (zelfde verloop), de omtrek alleen de buitenrand. (c) Tekentijd: een mouw onder
+  een jas of overjas tekent geen plooien, glans en patroon meer (je ziet hem niet), en de romp van een stuk onder een jas met
+  mouwen tekent alleen binnen de opening van die jas, onder de zoom en bij de hals (`zichtVan`, `metZicht`). Pixelvergelijking
+  met de oude stand over 21 beelden (voor, achter, lopen, armen, zakken): hooguit 9 van 255 op 2 pixels.
+- **`OW.manToneel(doek, {maat, dpr})`** in ui/man-kiezer.js: de levende man voor kast, winkel, maker, Wie ben jij en kapper
+  (leven met `Persoon.levenOp`, omdraaien voor/opzij/achter/andere kant met pijltjes of vegen, inzoomen op een plek, een korte
+  overgang bij een nieuw stuk en daarna even de manchet rechttrekken). B1: ik gebruik `Man.houding.meng/arm` en houding-objecten
+  in `Man.teken`; `Persoon.leven`/`draai` gebruik ik niet, omdat de kast in dezelfde taak als de tik moet tekenen.
+- **Winkelbeelden van kleding** (jij-uitrusting.js `losBeeld`): het stuk los, zoals in een etalage (paspop in echte kleur en in
+  sleutelkleur, het verschil is het stuk). Schoenen van opzij (zonder broek, met een lege snit `paspop-leeg`), een tas van de
+  kant waar je hem het best ziet, handschoenen als paar.
+- **B2**: `follow.js` registreert `beweging('follow-zij'`; Persoon.beweging gooit dan een fout (geen -voor/-zij/-achter aan het eind),
+  zichtbaar als paginafout zodra de groep mg-klus3 in rust laadt, ook tijdens andere spellen. Graag een andere naam.

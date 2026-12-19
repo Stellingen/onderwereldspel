@@ -133,6 +133,9 @@
     const hh = Math.max(220, Math.min(460, Math.round((doos && doos.clientHeight) || 360)));
     return { beeld: st.zaak === 'tatoeeerder' ? 'heel' : 'buste', maat: hh, dpr: dpr(), lod: 'hoog', houding: st.zaak === 'tatoeeerder' ? 'armen' : 'rust' };
   }
+  // Kapper en kliniek: de levende man op het toneel (OW.manToneel), ingezoomd op het hoofd; omdraaien met de pijltjes of vegen,
+  // zodat je de snit ook van opzij en van achteren ziet. De tatoeëerder laat de hele man zien met de armen over elkaar.
+  function kledingNu() { try { return OW.schil && OW.schil.kleding ? OW.schil.kleding() || null : null; } catch (e) { return null; } }
   function tekenPop() {
     if (!st || !st.el.isConnected) return;
     st.gepland = false;
@@ -141,6 +144,26 @@
     const o = popOpties();
     // de leeftijd volgt je rang (de tekenaar krijgt hem mee); het doek draagt wat naar de tekenaar ging (voor tests)
     const spec = P().spec(p, {}, { rang: rangNu() });
+    if (st.zaak !== 'tatoeeerder' && OW.manToneel) {
+      const doos = st.el.querySelector('[data-popdoos]');
+      const vh = () => { const b = (doos && doos.clientWidth) || 300, hh = o.maat; return Math.max(0.5, Math.min(1, b / hh)); };
+      if (!st.toneel || st.toneel.doek !== doek) {
+        if (st.toneel) st.toneel.stop();
+        st.toneel = OW.manToneel(doek, { maat: () => popOpties().maat, dpr, verhouding: vh });
+        st.toneel.doek = doek;
+      }
+      const sl = [spec.sleutel, st.zaak, o.maat, o.dpr, vh().toFixed(2)].join('|');
+      if (doek.__sl !== sl) {
+        st.toneel.zet(spec, kledingNu(), { overgang: doek.__sl ? 'stuk' : 'geen', opnieuw: doek.__sl && doek.__sl.split('|').slice(2).join('|') !== sl.split('|').slice(2).join('|') });
+        doek.__sl = sl;
+        if (!st.toneel.zoomNu()) st.toneel.zoom(st.zaak === 'kliniek' ? 'gezicht' : 'hoofd');
+      }
+      doek.setAttribute('data-sleutel', spec.sleutel);
+      doek.setAttribute('data-trap', String(spec.leeftijd));
+      doek.setAttribute('data-man', JSON.stringify(spec.man));
+      doek.style.inlineSize = Math.round(doek.width / o.dpr) + 'px'; doek.style.blockSize = Math.round(doek.height / o.dpr) + 'px';
+      return;
+    }
     doek.setAttribute('data-sleutel', spec.sleutel);
     doek.setAttribute('data-trap', String(spec.leeftijd));
     doek.setAttribute('data-man', JSON.stringify(spec.man));
@@ -227,7 +250,10 @@
       <div data-vak="ui-tabs"></div>
       <div class="ui-raster">
         <section class="ui-toneel kaart" aria-label="Je personage">
-          <div class="ui-toneel__pop" data-popdoos><canvas data-pop aria-hidden="true"></canvas></div>
+          <div class="ui-toneel__pop" data-popdoos><canvas data-pop aria-hidden="true"></canvas>
+            ${st.zaak !== 'tatoeeerder' ? h`<div class="ui-draai" role="group" aria-label="Bekijk je man">
+              <button type="button" class="ui-draai__knop" data-actie="ui-draai" data-arg="-1" title="Draai naar links">${ico('pijl-l', 'ico ico--s')}<span class="vh">Draai naar links</span></button>
+              <button type="button" class="ui-draai__knop" data-actie="ui-draai" data-arg="1" title="Draai naar rechts">${ico('pijl-r', 'ico ico--s')}<span class="vh">Draai naar rechts</span></button></div>` : ''}</div>
           <button type="button" class="knop ui-oud" data-oud>${ico('oog', 'ico ico--s')}${t.oud}</button>
         </section>
         <section class="ui-keuzes-kaart kaart" aria-label="Keuzes" data-vak="ui-keuzes"></section>
@@ -279,6 +305,7 @@
         wissel();
       });
       p.actie('ui-munt', m => { st.munt = m; OW.na(); });
+      p.actie('ui-draai', arg => { if (st.toneel) st.toneel.draai(+arg < 0 ? -1 : 1); });
       p.actie('ui-reset', () => { st.nieuw = kopie(st.oud); wissel(); });
       p.actie('ui-betaal', async () => {
         const pr = prijsNu();

@@ -258,7 +258,8 @@
       if (wl && t - wl.t < WISSEL_MS) { const f = Math.max(0, (t - wl.t) / WISSEL_MS), e = 1 - (1 - f) * (1 - f); bx = ((wl.van - 1) + (wl.naar - wl.van) * e) * BAAN; }
       if (tk.persoon) {
         g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(MX + bx, VOET, 34, 8, 0, 0, 7); g.fill();
-        tk.persoon.teken(g, stil ? 'achter:0' : 'rennen-achter:' + (Math.floor(t / 72) % 8), MX + bx, VOET, LENGTE);
+        const jij = naamJij(tk, st, uit, stil, wl, t);
+        tk.persoon.teken(g, jij.naam, MX + bx, VOET, LENGTE, jij.spiegel ? { spiegel: true } : undefined);
       }
       if (z != null && z < 1 && z > ZMIN) for (const b of hekken) hek(g, b, z, t, stil);
       // pijl naar de vrije baan boven je hoofd zolang je er niet bent; daarna een groen vinkje
@@ -285,6 +286,35 @@
     }
   };
 
+  // ---- jij in beweging (B2, 19 december). Je rent van achteren (de cyclus van B1, op tijd afgespeeld). Een wissel: je leunt de
+  // bocht in, het lijf hangt naar de kant waar je heen gaat en komt weer recht. Erdoor: een korte vuist. Tegen het hek: je
+  // remt af, handen half omhoog, hoofd omlaag. Klaar: je komt tot stilstand. Naar links is dezelfde beweging gespiegeld.
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb && Hb.van);
+  const DUUR = { wissel: 260, raak: 300, stop: 360 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, m = (a, b) => Object.assign({}, a, b), ren = (f) => Hb.van('rennen', f);
+    const cel = { w: 0.66, h: 1.06, ax: 0.5 };
+    Pb.beweging('route-wissel', { kant: 'achter', n: 4, duur: DUUR.wissel, cel, sleutels: [
+      { t: 0, h: m(ren(1), { kantel: 2, zijw: 4 }) }, { t: 0.35, h: m(ren(3), { kantel: 12, zijw: 14 }), in: 'aanzet' },
+      { t: 0.7, h: m(ren(5), { kantel: 7, zijw: 8 }), in: 'uitloop' }, { t: 1, h: m(ren(7), { kantel: 0, zijw: 0 }), in: 'aanUit' }] });
+    Pb.beweging('route-raak', { kant: 'achter', n: 2, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: m(ren(2), { al: A(10, 120, 'vuist', 40) }) }, { t: 1, h: ren(6), in: 'aanUit' }] });
+    Pb.beweging('route-stop', { kant: 'achter', n: 3, duur: DUUR.stop, cel, sleutels: [
+      { t: 0, h: ren(2) }, { t: 0.4, h: { l: V(-6, 20, 0), r: V(6, 16, 0), al: A(10, -40, 'los', 50), ar: A(10, -40, 'los', 50), kop: 4, heup: 14 }, in: 'uitloop' },
+      { t: 1, h: { l: V(0, 8, 0), r: V(0, 8, 0), al: A(4, -30, 'los', 34), ar: A(4, -30, 'los', 34), kop: -12, heup: 6 }, in: 'aanUit' }] });
+    Pb.beweging('route-klaar', { kant: 'achter', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: { l: V(0, 4, 0), r: V(0, 4, 0), adem: 1, zijw: 3, kantel: -1 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['rennen-achter', 'route-wissel', 'route-raak', 'route-stop', 'route-klaar'] : ['rennen-achter', 'achter', 'staan'];
+  function naamJij(tk, st, uit, stil, wl, t) {
+    if (!BEW) return { naam: stil ? 'achter:0' : 'rennen-achter:' + (Math.floor(t / 72) % 8) };
+    if (st.fase === 'klaar') return { naam: stil ? Pb.beeldOp('route-stop', 1e6, tk.persoon) : 'route-klaar:0' };
+    if (stil) return { naam: Pb.beeldOp('route-stop', uit ? t - uit.t : 1e6, tk.persoon) };
+    if (wl && t - wl.t < DUUR.wissel) return { naam: Pb.beeldOp('route-wissel', t - wl.t, tk.persoon), spiegel: wl.naar < wl.van };
+    if (uit && goed(uit.soort) && t - uit.t < DUUR.raak) return { naam: Pb.beeldOp('route-raak', t - uit.t, tk.persoon) };
+    return { naam: Pb.beeldOp('rennen-achter', t, tk.persoon) };
+  }
+
   MG.registreer('route', {
     titel: 'Route',
     uitleg: {
@@ -297,6 +327,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['rennen-achter', 'achter', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

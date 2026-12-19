@@ -1,0 +1,12 @@
+# Wat Railway (Railpack) niet in de uitrol meeneemt. Railpack leest dit bestand (railpack.com/config/excluding-files).
+# De server (server/index.js) en de pre-deploystap (scripts/voor-uitrol.js: scripts/db-maak.js en server/db/migreer.js)
+# lezen niets uit deze mappen. Sluit nooit package.json, package-lock.json, server/, gedeeld/, public/, content/,
+# brand.json of scripts/db-maak.js en scripts/voor-uitrol.js uit.
+.git
+node_modules
+.env
+*.log
+docs
+tests
+scripts/beeld
+scripts/lp-rec

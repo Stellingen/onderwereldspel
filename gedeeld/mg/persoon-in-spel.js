@@ -49,20 +49,31 @@
     rennen: { jij: { rijen: ['rennen', 'staan', 'ren-sprong', 'ren-land', 'ren-duik', 'ren-wijk', 'ren-struikel'], hoogte: 132 }, doek: D, H: [192, 352],
       anderen: ['agent rennen, ren-grijp'] },
     plankgas: { jij: { rijen: ['staan', 'gas-stuur'], hoogte: 140 }, doek: D, H: [128, 192] },
-    ontsnap: { jij: { rijen: ['zij', 'staan', 'rennen'], hoogte: 150 }, doek: D, H: [160, 256], anderen: ['bewaker zij'],
-      straks: ['lopen', 'sluipen', 'bukken'] },
+    ontsnap: { jij: { rijen: ['staan', 'rennen', 'on-duik', 'on-op', 'on-aankom', 'on-betrapt', 'on-weg'], hoogte: 150 }, doek: D, H: [160, 256],
+      anderen: ['bewaker zij'] },
     oefen: { jij: { rijen: ['zij', 'staan'], hoogte: 196 }, doek: D, H: [192, 320] },
     opdracht: { jij: { rijen: ['achter', 'staan'], hoogte: 200 }, doek: D, H: [160, 256] },
     slag: { jij: { rijen: ['zij', 'staan'], hoogte: 180 }, doek: D, H: [192, 320] },
     verhoor: { jij: { rijen: ['zij', 'staan'], hoogte: 400 }, doek: D, H: [192, 320], buste: true, anderen: ['agent buste'], straks: ['borst'] }
   };
   // Varianten met dezelfde persoon: carjacken (6) en bajeswerk (4)
+  // per aanpak zijn eigen handelingen (bewegingen uit public/klik/src/mg/teken/carjack.js, B3)
+  var CJ_RIJEN = {
+    tank: ['staan', 'sluipen', 'cj-gebukt', 'cj-trek', 'cj-schrik', 'cj-instap'],
+    bezorger: ['staan', 'cj-loer', 'cj-trek', 'cj-inleun', 'cj-schrik', 'cj-instap'],
+    licht: ['staan', 'cj-loer', 'cj-trek', 'cj-schrik', 'cj-instap'],
+    garage: ['staan', 'cj-loer', 'cj-pruts', 'cj-draai', 'cj-schrik', 'cj-instap'],
+    tik: ['staan', 'cj-loer', 'cj-trek', 'cj-schrik', 'cj-instap'],
+    oprit: ['staan', 'cj-houd', 'cj-wijs', 'cj-schrik', 'cj-instap']
+  };
   ['tank', 'bezorger', 'licht', 'garage', 'tik', 'oprit'].forEach(function (v) {
-    SPELLEN['carjack-' + v] = { jij: { rijen: ['zij', 'lopen', 'staan'], hoogte: 112 }, doek: D, H: [160, 288], anderen: ['bestuurder zij'],
-      straks: ['sluipen', 'grijpen'] };
+    SPELLEN['carjack-' + v] = { jij: { rijen: CJ_RIJEN[v], hoogte: 112 }, doek: D, H: [160, 288], anderen: ['bestuurder zij'] };
   });
+  // het werk met het hele lijf (bewegingen uit public/klik/src/mg/teken/bajeswerk.js, B3)
+  var BW_RIJEN = { was: ['staan', 'bw-klaar', 'bw-gooi'], keuken: ['staan', 'bw-schep'], werk: ['staan', 'bw-pers'],
+    boek: ['staan', 'bw-klaar', 'bw-lees', 'bw-boek'] };
   ['was', 'keuken', 'werk', 'boek'].forEach(function (v) {
-    SPELLEN['bajes-' + v] = { jij: { rijen: ['zij', 'staan'], hoogte: 172 }, doek: D, H: [160, 256] };
+    SPELLEN['bajes-' + v] = { jij: { rijen: BW_RIJEN[v], hoogte: 172 }, doek: D, H: [160, 256] };
   });
   // Alle rijen die een spel vraagt (nu en straks), voor de test op de rijnamen.
   function rijen(id) {

@@ -38,7 +38,8 @@
     handen: 'handschoen', pols: 'horloge', ring: 'zegelring', riem: 'broek', tas: 'tas', broek: 'broek', schoenen: 'schoen' };
   const RIJ_MAX = 3;                            // stukken per rij op 'Alles' in de winkel
   const ZELD_KLASSE = { G: 'gewoon', O: 'ongewoon', Z: 'zeldzaam', E: 'episch', L: 'legendarisch' };
-  const POP_H = { smal: 300, breed: 470 };      // gelijk aan --uit-pop in css/40-schermen/uitrusting.css
+  // hoogte van de man in css-px; de pagina zet --uit-pop zelf (css/40-schermen/uitrusting.css heeft dezelfde standaard)
+  const POP_H = { smal: 330, pas: 300, laag: 230, breed: 540 };
   const breed = () => !!(w.matchMedia && w.matchMedia('(min-width: 1024px)').matches);
   const dpr = () => Math.min(2, Math.max(1, Math.round(w.devicePixelRatio || 1)));
 
@@ -106,18 +107,25 @@
   OW.uitrusting.kleur = (id, variant) => kleurVan(id, variant);
   OW.uitrusting.chips = f => chips(f);
 
-  // Beelden van de man per (wat je ziet, detail, maat): terug naar een stuk dat je net paste kost dan alleen het plakken.
-  const BEELDEN = new Map(), BEELDEN_MAX = 40;
-  function beeldVoor(z, lod) {
-    const aan = tekenAan(z);
-    const spec = specNu();
-    const sl = [spec.sleutel, lod, st.popH, st.dpr, aan ? JSON.stringify(aan) : '-'].join('|');
-    let d = BEELDEN.get(sl);
-    if (d) { BEELDEN.delete(sl); BEELDEN.set(sl, d); return d; }
-    d = P().beeldNu(spec, Object.assign({ beeld: 'heel', maat: st.popH, dpr: st.dpr, lod }, aan ? { aan } : {}));
-    BEELDEN.set(sl, d);
-    while (BEELDEN.size > BEELDEN_MAX) { const [k, x] = BEELDEN.entries().next().value; BEELDEN.delete(k); if (x && x.width) { x.width = 1; x.height = 1; } }
-    return d;
+  // De man staat op het toneel (OW.manToneel, ui/man-kiezer.js): hij leeft rustig, draait om (pijltjes of vegen) en zoomt in op
+  // de plek van het stuk dat je bekijkt. Elke tik tekent meteen, in dezelfde taak; het toneel bewaart de beelden.
+  const KANT_NAAM = { voor: 'Voor', zij: 'Opzij', achter: 'Achter', 'zij-r': 'Opzij' };
+  const ZOOM_PLEK = { hoofd: 1, gezicht: 1, mond: 1, oor: 1, nek: 1, pols: 1, ring: 1, handen: 1, schoenen: 1, riem: 1 };
+  function toneel() {
+    const c = st && st.pop;
+    if (!c || !c.isConnected || !OW.manToneel) return null;
+    if (!st.toneel || st.toneel.doek !== c) {
+      if (st.toneel) st.toneel.stop();
+      st.toneel = OW.manToneel(c, { maat: () => st.popH || POP_H.smal, dpr: () => st.dpr || dpr() });
+      st.toneel.doek = c;
+    }
+    return st.toneel;
+  }
+  // de hoogte van de man: op de telefoon groter tijdens het passen niet (de plekken gaan weg, het blad komt eronder)
+  function popMaat() {
+    if (breed()) return POP_H.breed;
+    const laag = w.innerHeight < 700;
+    return st && st.pas ? (laag ? POP_H.laag : POP_H.pas) : (laag ? POP_H.laag : POP_H.smal);
   }
   // In rustige momenten alvast de beelden voor de eerste stukken in beeld maken (één per keer, nooit vlak na een tik).
   let voorTimer = 0, laatsteTik = 0;
@@ -126,52 +134,67 @@
     voorTimer = setTimeout(function stap() {
       if (!st || !st.d || !st.pop) return;
       if (performance.now() - laatsteTik < 400) { voorTimer = setTimeout(stap, 400); return; }
-      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 24);
+      const knoppen = [...document.querySelectorAll('.uit-stuk[data-arg]')].slice(0, 12);
       for (const b of knoppen) {
-        if (bereid(b.dataset.arg)) { voorTimer = setTimeout(stap, 120); return; }
+        if (bereid(b.dataset.arg)) { voorTimer = setTimeout(stap, 160); return; }
       }
-    }, 600);
+    }, 900);
   }
   // het beeld voor één kaart klaarzetten; true als er iets gemaakt is
   function bereid(arg) {
     const [bron, id, variant] = String(arg).split('|');
-    const s2 = stuk(id);
-    if (!s2 || !st || !st.d || !st.popH) return false;
+    const s2 = stuk(id), T = toneel();
+    if (!s2 || !st || !st.d || !st.popH || !T) return false;
     const z = zichtbaar(aanNu(), toonNu(), { bron, plek: s2.plek, w: { id, variant } });
-    const aan = tekenAan(z);
-    const sl = [specNu().sleutel, 'midden', st.popH, st.dpr, aan ? JSON.stringify(aan) : '-'].join('|');
-    if (BEELDEN.has(sl)) return false;
-    beeldVoor(z, 'midden');
+    const aan = tekenAan(z), spec = specNu();
+    if (T.heeft(spec, aan)) return false;
+    T.bereid(spec, aan);
     return true;
   }
 
-  function tekenPop(lod) {
+  function tekenPop(lod, overgang) {
     const c = st && st.pop;
     if (!c || !c.isConnected || !CAT() || !P() || !P().beeldNu || !st.popH) return;
-    const bron = beeldVoor(zichtbaar(aanNu(), toonNu(), st.pas), lod || 'midden');
-    if (c.width !== bron.width || c.height !== bron.height) {
-      c.width = bron.width; c.height = bron.height;
-      c.style.setProperty('--pop-b', Math.round(bron.width / st.dpr) + 'px');
-    }
-    const ctx = c.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.drawImage(bron, 0, 0);
-    const spec = specNu();
-    c.setAttribute('data-sleutel', spec.sleutel + '|' + JSON.stringify(tekenAan(zichtbaar(aanNu(), toonNu(), st.pas)) || {}));
-    c.setAttribute('data-trap', String(spec.leeftijd));
+    const T = toneel();
+    if (!T) return;
+    const h0 = popMaat();
+    if (h0 !== st.popH) { st.popH = h0; zetPopVar(); }
+    const aan = tekenAan(zichtbaar(aanNu(), toonNu(), st.pas));
+    T.zet(specNu(), aan, { lod: lod || 'midden', overgang: overgang || 'geen', gebaar: overgang === 'stuk' });
+    // inzoomen op de plek van het stuk dat je bekijkt (een ring: de hand; een grill: het gezicht)
+    const plek = st.pas && st.zoom !== false && ZOOM_PLEK[st.pas.plek] ? st.pas.plek : null;
+    if (T.zoomNu() !== plek) T.zoom(plek);
+    zetToneelKnoppen();
     st.fijn = lod === 'hoog';
   }
-  // na een tik: eerst snel (midden), als het daarna even rustig is in vol detail
-  let fijnTimer = 0;
-  function tekenNaTik(t0) {
+  function zetPopVar() {
+    const el = st.pop && st.pop.closest('.uit');
+    if (el) el.style.setProperty('--uit-pop', st.popH + 'px');
+  }
+  // de knoppen onder de man: welke kant hij laat zien en of je inzoomt
+  function zetToneelKnoppen() {
+    const T = st.toneel;
+    if (!T || !st.pop) return;
+    const vak = st.pop.closest('.uit-podium');
+    if (!vak) return;
+    const k = vak.querySelector('[data-toneel-kant]');
+    if (k) k.textContent = KANT_NAAM[T.kantNu()] || '';
+    const z = vak.querySelector('[data-actie="uit-zoom"]');
+    if (z) {
+      const kan = !!(st.pas && ZOOM_PLEK[st.pas.plek]);
+      z.hidden = !kan;
+      z.setAttribute('aria-pressed', T.zoomNu() ? 'true' : 'false');
+      const tx = z.querySelector('span');
+      if (tx) tx.textContent = T.zoomNu() ? 'Hele man' : 'Inzoomen';
+    }
+  }
+  // na een tik: meteen, in dezelfde taak (overgang 'stuk': het nieuwe stuk komt er met een korte overgang in)
+  function tekenNaTik(t0, overgang) {
     laatsteTik = t0;
-    tekenPop('midden');
+    tekenPop('midden', overgang);
     stats.pop.push(Math.round((performance.now() - t0) * 10) / 10);
     if (stats.pop.length > 200) stats.pop.shift();
     w.requestAnimationFrame(() => { stats.frame.push(Math.round((performance.now() - t0) * 10) / 10); if (stats.frame.length > 200) stats.frame.shift(); });
-    clearTimeout(fijnTimer);
-    fijnTimer = setTimeout(() => { if (st) tekenPop('hoog'); }, 260);
   }
   function zetMaat() {
     if (!st || !st.pop) return;
@@ -182,45 +205,125 @@
     }
     const uitEl = st.pop.closest('.uit');
     if (uitEl && boven) uitEl.style.setProperty('--uit-boven', Math.round(boven) + 'px');
-    st.popH = breed() ? POP_H.breed : POP_H.smal;
+    st.popH = popMaat();
     st.dpr = dpr();
+    zetPopVar();
   }
 
   // ---------------------------------------------------------------- het beeld van één stuk (kaarten, plekken, verzameling)
   // Sieraden, hoofddeksels, brillen en grills tekent OW.Man.stukBeeld los en groot (PC8). Kleding (bovenlijf, jassen, broek,
-  // schoenen, riem, tas, handen) heeft geen los beeld: dan een uitsnede van een man die alleen dat stuk (en de startkleren) draagt.
-  // In een rij (eenheden van het hele beeld 350 × 812): [x, y, breedte, hoogte] vanaf linksboven.
-  const UITSNEDE = { bovenlijf: [45, 140, 260, 260], jas: [35, 140, 280, 280], overjas: [20, 140, 310, 520], broek: [70, 340, 210, 440],
-    schoenen: [70, 690, 210, 110], riem: [105, 315, 140, 90], tas: [10, 150, 330, 520], handen: [10, 330, 330, 180] };
+  // schoenen, riem, tas, handen) krijgt een los beeld zoals in een etalage: het stuk zonder de man, op een neutrale ondergrond
+  // (losBeeld). Dat komt uit twee tekeningen van een paspop met het stuk: één in de echte kleur en één in een sleutelkleur.
+  // Alleen de pixels die verschillen zijn het stuk; kleine gaatjes (knopen en ritsen in een vaste kleur) gaan dicht.
   const STUKBEELD = new Map(), STUKBEELD_MAX = 300;
-  const PASPOP = () => (P().VOORBEELDEN ? P().VOORBEELDEN[0] : {});
+  const PASPOP = { huid: 'h05', haar: { snit: 'kaal', kleur: 'zwart' }, baard: 'glad', leeftijd: 1 };
+  const SLEUTEL_KLEUR = { c: { id: 'k', c: '#ff00ff' }, c2: { id: 'k2', c: '#00ffff' } };
+  // wat de paspop verder draagt (het valt weg in het masker); een riem zie je alleen op een ingestopt hemd, schoenen zonder broek
+  function paspopRest(plek) {
+    const b = [{ plek: 'bovenlijf', id: plek === 'riem' ? 'overhemd' : 'tee', snit: plek === 'riem' ? 'overhemd' : 'tee', c: { id: 'p', c: '#5b6168' } },
+      { plek: 'broek', id: 'spijker', snit: 'jeans', c: { id: 'p', c: '#3b4250' } }, { plek: 'schoenen', id: 'sneakers', snit: 'sneaker', c: { id: 'p', c: '#2a2c30' } }];
+    if (plek === 'schoenen') {
+      const M = OW.Man;
+      if (M.SNITTEN && !M.SNITTEN['paspop-leeg']) M.snit('paspop-leeg', { plek: 'broek', laag: 20, voor() {}, zij() {}, been() {}, rug() {} });
+      b[1] = { plek: 'broek', id: 'paspop-leeg', snit: 'paspop-leeg', c: { id: 'p', c: '#000' } };
+    }
+    return b.filter(x => x.plek !== plek);
+  }
+  function paspopTeken(stukken, kant, box, m) {
+    const M = OW.Man, Hd = M.houding;
+    const d = document.createElement('canvas'); d.width = m; d.height = m;
+    const g = d.getContext('2d', { willReadFrequently: true });
+    const s = m / box[2];
+    const houding = kant === 'voor' && Hd && Hd.arm ? { al: Hd.arm(0, 8, 'los', 9), ar: Hd.arm(0, 8, 'los', 9) } : null;
+    M.teken(g, Object.assign({}, PASPOP, { stukken }), { beeld: 'heel', kant, houding, x: -(box[0] + 175) * s, y: -(box[1] + 32) * s, hoogte: 812 * s, breedte: 350 * s, schaduw: false });
+    return g.getImageData(0, 0, m, m);
+  }
+  function masker(A, B, m) {
+    const a = A.data, b = B.data, mk = new Uint8Array(m * m);
+    let n = 0;
+    for (let i = 0; i < m * m; i++) {
+      const j = i * 4, d = Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2]);
+      mk[i] = d > 40 ? 255 : d > 12 ? Math.round((d - 12) / 28 * 255) : 0;
+      if (mk[i] > 128) n++;
+    }
+    mk.n = n;
+    return mk;
+  }
+  function losBeeld(stukV, n) {
+    const plek = stukV.plek, rest = paspopRest(plek);
+    const sleutel = Object.assign({}, stukV, { c: SLEUTEL_KLEUR.c }, stukV.c2 ? { c2: SLEUTEL_KLEUR.c2 } : {});
+    const met = rest.concat([stukV]), key = rest.concat([sleutel]);
+    // 1. grof (de hele man): waar ligt het stuk, en van welke kant zie je het het best (een tas: voor, opzij of achter)
+    const m0 = 112, box0 = [-406, -32, 812];
+    const kanten = plek === 'schoenen' ? ['zij'] : plek === 'tas' ? ['voor', 'zij', 'achter'] : ['voor'];
+    let best = null;
+    for (const kant of kanten) {
+      const mk = masker(paspopTeken(met, kant, box0, m0), paspopTeken(key, kant, box0, m0), m0);
+      if (!best || mk.n > best.mk.n) best = { kant, mk };
+    }
+    const mk0 = best.mk, half = plek === 'handen';
+    let x0 = m0, y0 = m0, x1 = -1, y1 = -1;
+    for (let y = 0; y < m0; y++) for (let x = half ? m0 / 2 : 0; x < m0; x++) if (mk0[y * m0 + x] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    const e = 812 / m0;
+    let bw = (x1 - x0 + 1) * e, bh = (y1 - y0 + 1) * e;
+    const cx = box0[0] + x0 * e + bw / 2, cy = box0[1] + y0 * e + bh / 2;
+    if (plek === 'riem') bw = Math.min(bw, bh * 3.2);          // een riem: de gesp groot, de band loopt het beeld uit
+    const zijde = Math.max(bw, bh) * 1.14 + 8;
+    const box = [cx - zijde / 2, cy - zijde / 2, zijde];
+    // 2. fijn: alleen dat vak, op de maat van de tegel
+    const A = paspopTeken(met, best.kant, box, n), mk = masker(A, paspopTeken(key, best.kant, box, n), n);
+    const r = Math.max(1, Math.round(n / 64));
+    const dil = new Uint8Array(n * n), dicht = new Uint8Array(n * n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let v = 0;
+      for (let dy = -r; dy <= r && v < 255; dy++) for (let dx = -r; dx <= r; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < n && yy < n && mk[yy * n + xx] > v) v = mk[yy * n + xx]; }
+      dil[y * n + x] = v;
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let v = 255;
+      for (let dy = -r; dy <= r && v > 0; dy++) for (let dx = -r; dx <= r; dx++) { const xx = x + dx, yy = y + dy; const q = xx >= 0 && yy >= 0 && xx < n && yy < n ? dil[yy * n + xx] : 0; if (q < v) v = q; }
+      dicht[y * n + x] = Math.max(v, mk[y * n + x]);
+    }
+    const a = A.data;
+    for (let i = 0; i < n * n; i++) a[i * 4 + 3] = Math.round(a[i * 4 + 3] * dicht[i] / 255);
+    const tmp = document.createElement('canvas'); tmp.width = n; tmp.height = n; tmp.getContext('2d').putImageData(A, 0, 0);
+    const uit = document.createElement('canvas'); uit.width = n; uit.height = n;
+    const g = uit.getContext('2d');
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = n / 20; g.shadowOffsetY = n / 50;
+    if (half) {
+      // handschoenen: een paar, de hand en zijn spiegelbeeld schuin naast elkaar
+      g.drawImage(tmp, n * 0.2, n * 0.04, n * 0.64, n * 0.64);
+      g.save(); g.translate(n, 0); g.scale(-1, 1); g.drawImage(tmp, n * 0.2, n * 0.32, n * 0.64, n * 0.64); g.restore();
+    } else g.drawImage(tmp, 0, 0);
+    tmp.width = 1; tmp.height = 1;
+    return uit;
+  }
+  const LOS = { bovenlijf: 1, jas: 1, overjas: 1, broek: 1, schoenen: 1, riem: 1, tas: 1, handen: 1 };
   function stukBron(id, variant, px) {
     const k = id + '|' + variant + '|' + px + '|' + st.dpr;
     let d = STUKBEELD.get(k);
     if (d) return d;
-    const s = stuk(id), M = OW.Man, kl = kleurVan(id, variant);
+    const s = stuk(id), M = OW.Man;
     if (!s || !M) return null;
+    const kl = kleurVan(id, variant);
     const stukV = { plek: s.plek, id: s.id, snit: s.snit, variant, c: { id: variant, c: kl.c }, mat: kl.mat || undefined };
     if (kl.c2) stukV.c2 = { id: variant, c: kl.c2 };
     const n = Math.round(px * st.dpr);
-    d = document.createElement('canvas'); d.width = n; d.height = n;
-    const g = d.getContext('2d');
     let ok = false;
-    if (typeof M.stukBeeld === 'function') { g.save(); g.scale(st.dpr, st.dpr); try { ok = M.stukBeeld(g, stukV, { x: 0, y: 0, breedte: px, hoogte: px }) !== false; } catch (e) { ok = false; } g.restore(); }
-    if (!ok && UITSNEDE[s.plek]) {
-      const H = 420, aan = OW.kleding.metStart({ [s.plek]: { id, variant } });
-      const man = P().beeldNu(P().spec(PASPOP(), {}, { leeftijd: 1 }), { beeld: 'heel', maat: H, dpr: 1, lod: 'midden', aan });
-      const f = man.height / 812, [x, y, b, hh] = UITSNEDE[s.plek];
-      const sch = Math.min(n / (b * f), n / (hh * f));
-      const bw = b * f * sch, bh = hh * f * sch;
-      g.drawImage(man, x * f, y * f, b * f, hh * f, (n - bw) / 2, (n - bh) / 2, bw, bh);
-      ok = true;
+    if (LOS[s.plek]) {
+      try { d = losBeeld(stukV, n); ok = !!d; } catch (e) { ok = false; }
+    } else if (typeof M.stukBeeld === 'function') {
+      d = document.createElement('canvas'); d.width = n; d.height = n;
+      const g = d.getContext('2d');
+      g.save(); g.scale(st.dpr, st.dpr); try { ok = M.stukBeeld(g, stukV, { x: 0, y: 0, breedte: px, hoogte: px }) !== false; } catch (e) { ok = false; } g.restore();
     }
     if (!ok) return null;
     STUKBEELD.set(k, d);
     if (STUKBEELD.size > STUKBEELD_MAX) STUKBEELD.delete(STUKBEELD.keys().next().value);
     return d;
   }
+  OW.uitrusting.losBeeld = (id, variant, px) => (st ? stukBron(id, variant, px) : null);
   // Alle lege beelden in beeld vullen: de eerste paar meteen, de rest per stukje in rustige tijd (een tik gaat altijd voor).
   let vulTimer = 0;
   function vulBeelden(meteen) {
@@ -373,6 +476,8 @@
         ${s ? h`<p class="uit-pas__sub">${zeldLabel(s)}<span>${C.STIJLEN[s.stijl].naam}</span><span>${variantNaam(s, pas.w.variant)}</span></p>` : ''}
         ${sub ? h`<p class="kleur-2 uit-pas__plaats">${sub}</p>` : ''}</div>
         <button type="button" class="knop knop--stil knop--icoon uit-pas__sluit" data-actie="uit-terug" title="${t.terug}">${ico('kruis')}<span class="vh">${t.terug}</span></button></div>
+      ${s ? h`<p class="uit-pas__chips">${chips(s.fx)}</p>` : ''}
+      ${knoppen}
       ${s ? zinnen(s) : ''}
       ${s && fNieuw.bedekt.includes(s.id) ? h`<p class="uit-bedekt">${ico('info', 'ico ico--s')}${t.bedekt}</p>` : ''}
       <div class="uit-verschil">
@@ -380,8 +485,7 @@
         ${s && !oud && vers.length ? h`<p class="kleur-2 uit-klein">${t.verschilErbij()}</p>` : vers.length ? h`<ul class="uit-verschil__lijst">${vers.map(x => h`<li class="${x.beter ? 'is-beter' : 'is-slechter'}">${t.effectZin(x.k, x.b - x.a)}</li>`)}</ul>`
           : h`<p class="kleur-2">${t.verschilGeen}</p>`}
         ${uitOud !== uitNieuw ? h`<p class="uit-verschil__uit">${ico('masker', 'ico ico--s')}${uitNieuw ? t.uitstraling[uitNieuw] : t.uitGeen}</p>` : ''}
-      </div>
-      ${knoppen}</section>`;
+      </div></section>`;
   }
   function rangNaam(r) { const R = OW.regels && OW.regels.rangen; return R && R.RANGEN && R.RANGEN[r] ? R.RANGEN[r].naam : 'rang ' + r; }
 
@@ -599,7 +703,7 @@
     bouw(root, p) {
       const vraagTab = new URLSearchParams(location.search).get('tab');
       st = OW.uitrusting.st = { d: null, fout: null, bezig: null, v: 0, tab: ['kast', 'winkels', 'verzameling'].includes(vraagTab) ? vraagTab : 'kast', plek: 'alles', winkel: 'lange-markt', pas: null,
-        munt: 'zwart', stijl: null, lokaal: null, naamVoor: null, naamWaarde: '', pop: null, popH: 0, dpr: 1, laag: 'alle' };
+        munt: 'zwart', stijl: null, lokaal: null, naamVoor: null, naamWaarde: '', pop: null, popH: 0, dpr: 1, laag: 'alle', toneel: null, zoom: true };
       const mijn = st;
       p.vak(root, () => [!!TX(), !!CAT(), !!st.d, !!st.fout], () => {
         const t = TX();
@@ -616,6 +720,12 @@
             <div class="uit-podium__zaal" aria-hidden="true"><i class="uit-podium__lamp"></i><i class="uit-podium__lamp uit-podium__lamp--2"></i><i class="uit-podium__rek"></i><i class="uit-podium__vloer"></i></div>
             <div class="uit-slots uit-slots--links" data-vak="uit-links"></div>
             <div class="uit-podium__midden"><canvas class="uit-pop" data-pop role="img" aria-label="${t.pop(w.S && w.S.profiel && w.S.profiel.naam)}"></canvas>
+              <div class="uit-toneel" role="group" aria-label="Bekijk je man">
+                <button type="button" class="uit-toneel__knop" data-actie="uit-draai" data-arg="-1" title="Draai naar links">${ico('pijl-l', 'ico ico--s')}<span class="vh">Draai naar links</span></button>
+                <span class="uit-toneel__kant" data-toneel-kant aria-live="polite">Voor</span>
+                <button type="button" class="uit-toneel__knop" data-actie="uit-draai" data-arg="1" title="Draai naar rechts">${ico('pijl-r', 'ico ico--s')}<span class="vh">Draai naar rechts</span></button>
+              </div>
+              <button type="button" class="uit-toneel__zoom" data-actie="uit-zoom" aria-pressed="false" hidden>${ico('zoek', 'ico ico--s')}<span>Inzoomen</span></button>
               <p class="uit-podium__uit" data-vak="uit-badge"></p></div>
             <div class="uit-slots uit-slots--rechts" data-vak="uit-rechts"></div>
           </section>
@@ -709,7 +819,8 @@
         else st.pas = { bron, plek: s.plek, w: { id, variant }, winkel: winkel || null };
         for (const b of root.querySelectorAll('.uit-stuk[aria-pressed="true"]')) if (b !== el) b.setAttribute('aria-pressed', 'false');
         if (el) el.setAttribute('aria-pressed', st.pas ? 'true' : 'false');
-        tekenNaTik(t0);
+        st.zoom = true;
+        tekenNaTik(t0, 'stuk');
         // op de telefoon ligt het passpaneel onderin: schuif het stuk dat je koos erboven, zodat je het blijft zien
         if (el && st.pas && !breed()) {
           w.requestAnimationFrame(() => w.requestAnimationFrame(() => {
@@ -728,7 +839,15 @@
           }));
         }
       });
-      p.actie('uit-terug', () => { const t0 = performance.now(); st.pas = null; for (const b of root.querySelectorAll('.uit-stuk[aria-pressed="true"]')) b.setAttribute('aria-pressed', 'false'); tekenNaTik(t0); });
+      p.actie('uit-terug', () => { const t0 = performance.now(); st.pas = null; for (const b of root.querySelectorAll('.uit-stuk[aria-pressed="true"]')) b.setAttribute('aria-pressed', 'false'); tekenNaTik(t0, 'stuk'); });
+      // omdraaien (pijltjes; vegen over de man doet het toneel zelf) en inzoomen op de plek van het stuk
+      p.actie('uit-draai', arg => { const T = toneel(); if (!T) return; T.draai(+arg < 0 ? -1 : 1); zetToneelKnoppen(); });
+      p.actie('uit-zoom', () => {
+        const T = toneel(); if (!T || !st.pas) return;
+        st.zoom = T.zoomNu() ? false : true;
+        T.zoom(st.zoom && ZOOM_PLEK[st.pas.plek] ? st.pas.plek : null);
+        zetToneelKnoppen();
+      });
 
       async function stuur(pad, lijf) {
         const d = await OW.api.post(pad, lijf);
@@ -742,7 +861,7 @@
         const was = st.lokaal;
         st.lokaal = aan;                              // meteen zo tonen; de server bevestigt of zet het terug
         st.pas = null;
-        tekenNaTik(performance.now());
+        tekenNaTik(performance.now(), 'stuk');
         const vorige = OW.kleding.stand();
         OW.kleding.zet({ aan, toon: toonNu() });     // de HUD en de rest van het spel meteen mee
         try { await stuur('/api/uitrusting/aan', { aan }); } catch (e) { st.lokaal = was; if (vorige) OW.kleding.zet(vorige); tekenPop('hoog'); throw e; }
@@ -790,7 +909,7 @@
         if (!o) return;
         st.lokaal = normaal(o.aan);                   // één tik: meteen zo in beeld
         st.pas = null;
-        tekenNaTik(performance.now());
+        tekenNaTik(performance.now(), 'stuk');
         let d;
         try { d = await stuur('/api/uitrusting/draag', { plaats: i }); } catch (e) { st.lokaal = null; tekenPop('hoog'); throw e; }
         st.lokaal = null;

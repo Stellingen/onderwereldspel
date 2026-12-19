@@ -306,8 +306,7 @@
     const gewonnen = klaar && st.treffers * 2 >= st.rondes;
     // jij: van opzij aan de laptop; bij een fout schrik je (van voren); na afloop draai je je om
     if (tk.persoon) {
-      const fout = l && (l.soort === 'fout' || l.soort === 'tijd') && st.fase === 'pauze';
-      tk.persoon.teken(g, klaar || fout ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
+      tk.persoon.teken(g, naamJij(tk, st, l, t), JIJ.x, VLOER, JIJ.h, BEW ? { spiegel: true } : undefined);
     }
     if (klaar) {
       const eind = tk.laag('eind');
@@ -335,7 +334,7 @@
       const t = tk.t, st = spel.staat(), l = st.laatste;
       // de toets van de laatste druk licht even op (groen of rood), ook als de ronde al verder is
       const flits = l && l.gekozen && l.soort !== 'wacht' && t - l.t < FLITS_MS ? l : null;
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${flits ? 1 : 0}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${flits ? 1 : 0}|${naamJij(tk, st, l, t)}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       if (sleutel !== vorigeSleutel) {
         vorigeSleutel = sleutel; vorigSpoor = -2;
         scene(g, tk, st, l, t);
@@ -362,6 +361,38 @@
     }
   };
 
+  // ---- jij in beweging (B2, 19 december). Rust: over de laptop gebogen, handen op de toetsen. Een toets: de vingers tikken
+  // (de hand gaat even op en slaat aan). Raak: alleen die tik, zuinig. Mis: hij schiet terug van het toetsenbord, kin omlaag.
+  // Klaar: rechtop (gelukt) of de handen van het toetsenbord (mislukt). Jij kijkt naar rechts, naar de laptop (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { tik: 170, mis: 440, klaar: 560 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const TYP = { l: V(6, 8, 0), r: V(-8, 6, -2), al: A(44, 58, 'los'), ar: A(38, 62, 'los'), buig: 20, kop: -10, draai: 3 };
+    const cel = { w: 0.56, h: 1.03, ax: 0.5 };
+    Pb.beweging('hack-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: TYP }] });
+    Pb.beweging('hack-tik', { kant: 'zij', n: 3, duur: DUUR.tik, cel, sleutels: [
+      { t: 0, h: m(TYP, { al: A(52, 74, 'los'), buig: 21 }) }, { t: 0.4, h: m(TYP, { al: A(40, 46, 'vuist'), buig: 22 }), in: 'aanzet' }, { t: 1, h: TYP, in: veer }] });
+    Pb.beweging('hack-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: TYP },
+      { t: 0.3, h: m(TYP, { al: A(26, 110, 'los'), ar: A(20, 104, 'los'), buig: 2, kop: -4, draai: -4 }), in: 'uitloop' },
+      { t: 1, h: m(TYP, { al: A(30, 64, 'vuist'), ar: A(24, 66, 'vuist'), buig: 14, kop: -18 }), in: 'aanUit' }] });
+    Pb.beweging('hack-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: TYP }, { t: 1, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(10, 40, 'vuist'), ar: A(-4, 16, 'vuist'), buig: -2, kop: 6 }, in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? ['hack-rust', 'hack-tik', 'hack-mis', 'hack-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    const klaar = st.fase === 'klaar';
+    if (!BEW) return klaar || (l && (l.soort === 'fout' || l.soort === 'tijd') && st.fase === 'pauze') ? 'staan:0' : 'zij:0';
+    if (klaar) return Pb.beeldOp(st.treffers * 2 >= st.rondes ? 'hack-klaar' : 'hack-mis', 1e6, tk.persoon);
+    if (!l || l.soort === 'wacht') return 'hack-rust:0';
+    const ms = t - l.t, gedrukt = !!l.gekozen;
+    if (gedrukt && ms < DUUR.tik) return Pb.beeldOp('hack-tik', ms, tk.persoon);
+    if (l.soort === 'raak') return 'hack-rust:0';
+    return Pb.beeldOp('hack-mis', ms - (gedrukt ? DUUR.tik : 0), tk.persoon);
+  }
+
   const T = w.OW.mg.tabel;
   MG.registreer('hack', {
     titel: T.SPELLEN.hack.naam,
@@ -375,7 +406,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h }
+    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
   });
   // testhaak: waar je personage staat (spel-eenheden) en waar de code staat
   teken.jij = [JIJ.x - 40, VLOER - JIJ.h, 80, JIJ.h];

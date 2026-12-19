@@ -41,6 +41,68 @@
 
   let K = null;
 
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // Jij werkt naar rechts (de man kijkt opzij naar links: elk beeld gespiegeld), met het hele lijf, op de maat van het spel.
+  //   bw-klaar  staan bij het werk, handen klaar, gewicht wisselt (lus)       was, boek
+  //   bw-gooi   het stuk pakken, meezwaaien en in de mand gooien (300 ms, zo lang als het stuk vliegt)
+  //   bw-schep  de pollepel: even op (aanloop), diep in het bord, terug met naveren (220 ms, zo lang als de lepel zakt)
+  //   bw-pers   de hendel van de pers, vijf standen van hoog (0) tot diep doorgedrukt (4): volgt de stempel, en schiet bij
+  //             een druk meteen naar beneden
+  //   bw-lees   gebogen over de kar, de boeken bekijken                       bw-boek  een boek hoog in de kast zetten (560 ms)
+  const BWB = { 'bw-klaar': [4, 2600, true], 'bw-gooi': [5, 300], 'bw-schep': [5, 260], 'bw-pers': [5, 400], 'bw-lees': [3, 2400, true], 'bw-boek': [6, 560] };
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const reg = (naam, sleutels, cel) => P.beweging(naam, { kant: 'zij', n: BWB[naam][0], duur: BWB[naam][1], lus: !!BWB[naam][2], sleutels, cel: cel || { w: 0.8, h: 1.06, ax: 0.56 } });
+    const KLAAR = { l: been(10, 14, 0), r: been(-10, 14, -4), al: arm(36, 70, 'los'), ar: arm(24, 76, 'los'), buig: 10, kop: 8 };
+    reg('bw-klaar', [
+      { t: 0, h: KLAAR },
+      { t: 0.5, h: Object.assign({}, KLAAR, { l: been(8, 8, 0), r: been(-12, 20, -6), buig: 12, kop: 10, al: arm(40, 66, 'los') }), in: 'zacht' },
+      { t: 1, h: KLAAR, in: 'zacht' }
+    ]);
+    reg('bw-gooi', [
+      { t: 0, h: KLAAR },
+      { t: 0.3, h: { l: been(24, 22, 0), r: been(-16, 16, -8), al: arm(112, 10, 'grijp'), ar: arm(96, 20, 'grijp'), buig: 8, kop: -4 }, in: 'aanzet' },
+      { t: 0.65, h: { l: been(26, 40, 0), r: been(-20, 34, -10), al: arm(-8, 14, 'los'), ar: arm(-20, 20, 'los'), buig: 32, kop: 20 }, in: 'aanzet' },
+      { t: 1, h: KLAAR, in: 'uitloop' }
+    ], { w: 0.86, h: 1.06, ax: 0.58 });
+    const HOUD = { l: been(16, 20, 0), r: been(-14, 18, -6), al: arm(76, 22, 'vuist'), ar: arm(66, 30, 'vuist'), buig: 12, kop: 10 };
+    reg('bw-schep', [
+      { t: 0, h: HOUD },
+      { t: 0.2, h: Object.assign({}, HOUD, { al: arm(104, 18, 'vuist'), ar: arm(94, 26, 'vuist'), buig: 4, kop: 2 }), in: 'uitloop' },
+      { t: 0.55, h: { l: been(26, 42, 0), r: been(-16, 38, -10), al: arm(30, 8, 'vuist'), ar: arm(22, 16, 'vuist'), buig: 32, kop: 22 }, in: 'aanzet' },
+      { t: 1, h: HOUD, in: (u) => Man.tijd.veer(u, 6, 1.5) }
+    ], { w: 0.9, h: 1.06, ax: 0.58 });
+    reg('bw-pers', [
+      { t: 0, h: { l: been(8, 8, 0), r: been(-14, 12, -6), al: arm(118, 26, 'vuist'), ar: arm(104, 34, 'vuist'), buig: -2, kop: -4 } },
+      { t: 1, h: { l: been(30, 52, 0), r: been(-18, 50, -12), al: arm(60, 10, 'vuist'), ar: arm(48, 18, 'vuist'), buig: 30, kop: 14 }, in: 'aanUit' }
+    ], { w: 0.86, h: 1.06, ax: 0.58 });
+    const LEES = { l: been(16, 20, 0), r: been(-10, 16, -4), al: arm(40, 50, 'los'), ar: arm(-6, 20, 'vuist'), buig: 22, kop: 20 };
+    reg('bw-lees', [
+      { t: 0, h: LEES },
+      { t: 0.5, h: Object.assign({}, LEES, { kop: 14, buig: 20, al: arm(46, 44, 'los') }), in: 'zacht' },
+      { t: 1, h: LEES, in: 'zacht' }
+    ]);
+    reg('bw-boek', [
+      { t: 0, h: KLAAR },
+      { t: 0.2, h: { l: been(14, 30, 0), r: been(-12, 30, -8), al: arm(60, 60, 'houd'), ar: arm(20, 50, 'los'), buig: 14, kop: 6 }, in: 'uitloop' },
+      { t: 0.55, h: { l: been(4, 2, -14), r: been(-8, 4, -22), al: arm(158, 14, 'houd'), ar: arm(30, 40, 'los'), buig: -6, kop: -16 }, in: 'aanzet' },
+      { t: 1, h: KLAAR, in: 'uitloop' }
+    ], { w: 0.8, h: 1.2, ax: 0.56 });
+    bewegingKlaar = true;
+  }
+  const bwb = (rij, ms) => {
+    const [n, duur, lus] = BWB[rij];
+    const p = lus ? ((ms / duur) % 1 + 1) % 1 : Math.max(0, Math.min(1, ms / duur));
+    return rij + ':' + Math.min(n - 1, Math.floor(p * (lus ? n : n - 0.001)));
+  };
+  const SPIEGEL = { spiegel: true };
+  const jijIn = (tk, g, naam, x, y, h) => { if (tk.persoon) tk.persoon.teken(g, naam, x, y, h, SPIEGEL); };
+  // klaar: na het laatste werk rechtop, van voren
+  const afNaam = (st) => (st.fase === 'klaar' ? 'staan:0' : null);
+
   function rr(g, x, y, b, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath();
@@ -188,7 +250,7 @@
   const was = {
     zin: 'Oranje links, wit rechts',
     onder: 'Tik op een mand, of druk 1 of 2',
-    rijen: ['zij', 'staan'],
+    rijen: ['staan', 'bw-klaar', 'bw-gooi'],
     voorbereid(tk) { tk.laag('toneel', wasToneel); },
     scene(g, tk, st, t) {
       heel(g, tk.laag('toneel'));
@@ -200,7 +262,8 @@
     },
     beweeg(g, tk, st, t, alleen) {
       if (alleen) strook(g, tk, 0, KOP, B, VLOER - KOP + 30);
-      if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', WAS.jij.x, VLOER, WAS.jij.h);
+      { const l = st.laatste, na = l && l.gekozen != null ? t - l.t : 1e9;
+        jijIn(tk, g, afNaam(st) || (na < BWB['bw-gooi'][1] ? bwb('bw-gooi', na) : bwb('bw-klaar', t)), WAS.jij.x, VLOER, WAS.jij.h); }
       const l = st.laatste, uit = l && l.soort !== 'wacht' && l.stuk && st.fase !== 'vraag' ? l : null;
       if (st.fase === 'vraag') {
         const komt = Math.min(1, (t - st.begin) / 180);
@@ -217,7 +280,7 @@
   };
 
   // =================================================================================================== keuken
-  const KEUK = { lepel: 180, aanrecht: 404, baan: 190, jij: { x: 58, h: 184 } };
+  const KEUK = { lepel: 180, aanrecht: 404, baan: 190, jij: { x: 112, h: 184 } };
   function keukToneel(g) {
     ruimte(g, '#2E3A36');
     // planken met pannen
@@ -255,7 +318,7 @@
   const keuken = {
     zin: 'Schep op als het bord onder de lepel staat',
     onder: 'Spatie, Enter of tik',
-    rijen: ['zij', 'staan'],
+    rijen: ['staan', 'bw-schep'],
     voorbereid(tk) { tk.laag('toneel', keukToneel); tk.laag('voor', keukVoor); },
     scene(g, tk, st, t) {
       heel(g, tk.laag('toneel'));
@@ -268,7 +331,9 @@
     beweeg(g, tk, st, t, alleen) {
       if (alleen) strook(g, tk, 0, KEUK.aanrecht - 140, B, VLOER - KEUK.aanrecht + 140);
       const l = st.laatste, uit = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
-      if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', KEUK.jij.x, VLOER - 10, KEUK.jij.h);
+      // jij aan de pollepel: schept bij elke druk mee met de lepel
+      { const na = uit ? t - uit.t : 1e9;
+        jijIn(tk, g, afNaam(st) || (na < BWB['bw-schep'][1] ? bwb('bw-schep', na) : 'bw-schep:0'), KEUK.jij.x, VLOER - 10, KEUK.jij.h); }
       // het blad
       let bx = null, vol = false;
       if (st.fase === 'ronde') { const p = tk.spel.blad(t); if (p != null) bx = KEUK.lepel + p * KEUK.baan; }
@@ -293,7 +358,7 @@
   };
 
   // =================================================================================================== werkplaats
-  const PERS = { x: 196, plaat: 370, slag: 70, jij: { x: 60, h: 172 } };
+  const PERS = { x: 196, plaat: 370, slag: 70, jij: { x: 84, h: 172 } };
   const LETTERS = 'Bajes werkt hard'.toUpperCase();      // letters op de plaat (in hoofdletters zoals een nummerbord)
   function werkToneel(g) {
     ruimte(g, '#30383C');
@@ -323,7 +388,7 @@
   const werk = {
     zin: 'Druk als de stempel de plaat raakt',
     onder: 'Spatie, Enter of tik, op elke slag',
-    rijen: ['zij', 'staan'],
+    rijen: ['staan', 'bw-pers'],
     voorbereid(tk) { tk.laag('toneel', werkToneel); },
     scene(g, tk, st, t) {
       heel(g, tk.laag('toneel'));
@@ -334,11 +399,15 @@
     },
     beweeg(g, tk, st, t, alleen) {
       if (alleen) strook(g, tk, 0, KOP + 80, B, VLOER - KOP - 80 + 40);
-      if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', PERS.jij.x, VLOER, PERS.jij.h);
       const n = st.rondes, tekens = LETTERS.slice(0, n).padEnd(n, ' ');
       plaat(g, PERS.x, tekens, st.uitslagen);
       // de stempel
       const s = st.fase === 'klaar' ? 1 : tk.spel.stempel(t);
+      // jij aan de hendel: je lijf gaat mee met de stempel (hoog als hij hoog staat), en een druk zet hem in hetzelfde beeld diep
+      { const l = st.laatste, na = l && l.soort !== 'wacht' ? t - l.t : 1e9;
+        const diep = na < 140 ? 1 : na < 300 ? 1 - (na - 140) / 160 * 0.5 : 0;
+        const k = Math.max(diep, Math.min(1, 1 - s));
+        jijIn(tk, g, afNaam(st) || 'bw-pers:' + Math.round(k * 4), PERS.jij.x, VLOER, PERS.jij.h); }
       const sy = PERS.plaat - 28 - s * PERS.slag;
       g.fillStyle = STAAL.s; g.fillRect(PERS.x - 6, KOP + 86, 12, sy - KOP - 86);
       blok(g, PERS.x - 24, sy - 30, 48, 30, STAAL);
@@ -395,12 +464,13 @@
   const boek = {
     zin: 'Onthoud in welk vak elk boek hoort',
     onder: '1, 2 of 3, of tik op een vak',
-    rijen: ['zij', 'staan'],
+    rijen: ['staan', 'bw-klaar', 'bw-lees', 'bw-boek'],
     voorbereid(tk) { tk.laag('toneel', bibToneel); },
     scene(g, tk, st, t) {
       heel(g, tk.laag('toneel'));
       plakOnder(g, tk);
-      if (tk.persoon) tk.persoon.teken(g, st.fase === 'klaar' ? 'staan:0' : 'zij:0', BIB.jij.x, VLOER, BIB.jij.h);
+      { const l = st.laatste, na = l && l.gekozen != null ? t - l.t : 1e9;
+        jijIn(tk, g, afNaam(st) || (na < BWB['bw-boek'][1] ? bwb('bw-boek', na) : st.fase === 'kijk' ? 'bw-lees:0' : 'bw-klaar:0'), BIB.jij.x, VLOER, BIB.jij.h); }
       const boeken = tk.spel.boeken, n = boeken.length;
       const l = st.laatste, uit = l && l.soort !== 'wacht' && l.soort !== 'dicht' && st.fase !== 'vraag' && st.fase !== 'kijk' ? l : null;
       if (st.fase === 'kijk') {
@@ -446,6 +516,8 @@
       tijdbalk(g, 100, KOP + 6, 160, rest);
     },
     beweegt(st) { return st.fase === 'vraag' || st.fase === 'kijk'; },
+    // zolang je een boek wegzet: het hele beeld opnieuw (de arm gaat over de kar en de kast)
+    opnieuw(st, t) { const l = st.laatste; return !!(l && l.gekozen != null && t - l.t < BWB['bw-boek'][1] + 20); },
     alleenBalk: true
   };
 
@@ -474,7 +546,7 @@
         const t = tk.t, st = spel.staat(), l = st.laatste;
         tk.spel = spel;
         const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
-        if (sleutel !== vorigeSleutel) { vorigeSleutel = sleutel; vorigeBeeld = ''; X.scene(g, tk, st, t); return; }
+        if (sleutel !== vorigeSleutel || (X.opnieuw && X.opnieuw(st, t))) { vorigeSleutel = sleutel; vorigeBeeld = ''; X.scene(g, tk, st, t); return; }
         if (!X.beweegt(st, t)) return;
         const b = String(Math.round(t / 8));
         if (b === vorigeBeeld) return;
@@ -496,7 +568,7 @@
       doek: { breed: B, hoog: H },
       logica: L,
       teken,
-      persoon: { rijen: X.rijen, hoogte: 172 }
+      persoon: { get rijen() { bewegingen(); return X.rijen; }, hoogte: 172 }
     };
     if (v === 'was' || v === 'boek') def.melding = { top: '44%' };
     MG.registreer(L.id, def);

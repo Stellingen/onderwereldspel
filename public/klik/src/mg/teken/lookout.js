@@ -262,7 +262,7 @@
         const p = V.plekken[vers.gekozen];
         g.strokeStyle = K.messingLicht; g.lineWidth = 2; g.beginPath(); g.moveTo(292, 572); g.lineTo(p.x + p.b / 2, p.y + p.h / 2); g.stroke();
       }
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', 300, 712, 168, { spiegel: true });
+      if (tk.persoon) tk.persoon.teken(g, naamJij(tk, s, t), BEW ? 312 : 300, 712, 168, BEW ? undefined : { spiegel: true });
     },
 
     hud(spel) {
@@ -270,6 +270,46 @@
       return `Ronde ${Math.min(s.ronde + 1, s.rondes)} van ${s.rondes}`;
     }
   };
+
+  // ---- jij in beweging (B2, 19 december). Rust: hij leunt met zijn rug tegen de gevel, één voet tegen de muur, handen in de
+  // zakken. Een keuze: hij komt los van de muur en wijst omhoog naar de plek. Raak: hand terug, korte knik. Mis: schouders op,
+  // handen open. Klaar: hij duwt zich af van de muur en staat. Hij kijkt naar links, de straat in.
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { wijs: 260, raak: 360, mis: 460, klaar: 520 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const LEUN = { l: V(10, 4, 0), r: V(-4, 74, -6), zak: true, buig: -7, kop: 3, draai: -2 };
+    const LOS = { l: V(6, 6, 0), r: V(-8, 10, -2), al: A(-4, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: 2, kop: 6 };
+    const WIJS = { l: V(8, 6, 0), r: V(-10, 10, -4), al: A(122, 6, 'los'), ar: A(-10, 20, 'vuist'), buig: 0, kop: 16, draai: 6 };
+    const cel = { w: 0.56, h: 1.12, ax: 0.5 };
+    Pb.beweging('lookout-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: LEUN }] });
+    Pb.beweging('lookout-wijs', { kant: 'zij', n: 4, duur: DUUR.wijs, cel, sleutels: [
+      { t: 0, h: LOS },
+      { t: 0.25, h: m(LOS, { al: A(-10, 40, 'vuist'), kop: 12 }), in: 'uitloop' },
+      { t: 1, h: WIJS, in: (u) => w.OW.Man.tijd.doorloop(u, 0.08) }] });
+    Pb.beweging('lookout-raak', { kant: 'zij', n: 3, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: WIJS },
+      { t: 0.45, h: m(LOS, { al: A(30, 90, 'vuist'), kop: -6 }), in: 'aanUit' },
+      { t: 1, h: LOS, in: veer }] });
+    Pb.beweging('lookout-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: WIJS },
+      { t: 0.4, h: m(LOS, { al: A(24, 96, 'los'), ar: A(20, 92, 'los'), buig: -4, kop: -8, adem: 1 }), in: 'uitloop' },
+      { t: 1, h: m(LOS, { al: A(10, 60, 'los'), ar: A(6, 56, 'los'), kop: -10 }), in: 'aanUit' }] });
+    Pb.beweging('lookout-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: LEUN }, { t: 1, h: m(LOS, { kop: 4, buig: -2 }), in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? ['lookout-rust', 'lookout-wijs', 'lookout-raak', 'lookout-mis', 'lookout-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, s, t) {
+    if (!BEW) return 'zij:0';
+    const l = s.laatste;
+    if (s.fase === 'klaar') return Pb.beeldOp('lookout-klaar', 1e6, tk.persoon);
+    if (!l || l.soort === 'wacht') return 'lookout-rust:0';
+    const ms = t - l.t, raak = l.soort === 'raak' || l.soort === 'precies', gekozen = l.gekozen != null;
+    if (ms > 1400) return 'lookout-rust:0';
+    if (gekozen && ms < DUUR.wijs) return Pb.beeldOp('lookout-wijs', ms, tk.persoon);
+    return Pb.beeldOp(raak ? 'lookout-raak' : 'lookout-mis', ms - (gekozen ? DUUR.wijs : 0), tk.persoon);
+  }
 
   const T = w.OW.mg.tabel;
   MG.registreer('lookout', {
@@ -284,7 +324,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: 176 },
+    persoon: { rijen: RIJ_JIJ, hoogte: 176 },
     melding: { top: '46%' }
   });
 })(globalThis);

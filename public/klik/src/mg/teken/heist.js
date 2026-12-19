@@ -302,6 +302,50 @@
     g.restore();
   }
 
+  // ---- jij in beweging (B2, 19 december). Rust: licht gebogen, klaar om te gaan. Elke knop is een eigen beweging met aanloop:
+  // grijpen (de arm schiet naar de kluis), handen omhoog, bukken (laag, armen over het hoofd), deur dicht (met beide handen
+  // tegen de deur). Goed: hij blijft in die stand. Fout: hij schrikt terug. Klaar: rechtop. Jij kijkt naar rechts (gespiegeld).
+  // De bewaker reageert ook: handen omhoog als jij goed reageert op hem, portofoon aan de mond na een fout.
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const ACTIE_RIJ = { kluis: 'heist-grijp', bewaker: 'heist-handen', camera: 'heist-buk', deur: 'heist-deur' };
+  const DUUR = { actie: 260, mis: 380 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, m = (a, b) => Object.assign({}, a, b);
+    const IK = (h, dx, voet) => { const Y = 336 - h, d = Math.min(335.5, Math.hypot(dx, Y)), R = 180 / Math.PI;
+      const a = Math.acos((180.1 * 180.1 + d * d - 156.2 * 156.2) / (2 * 180.1 * d)), dij = Math.atan2(dx, Y) + a;
+      const s = Math.atan2(dx - 180.1 * Math.sin(dij), Y - 180.1 * Math.cos(dij)); return V(dij * R, (dij - s) * R, voet || 0); };
+    const KLAAR = { l: IK(14, 26, 0), r: IK(14, -34, -6), al: A(16, 50, 'los'), ar: A(-6, 40, 'vuist'), buig: 8, kop: 0, heup: 14, draai: 2 };
+    const TERUG = m(KLAAR, { al: A(-8, 60, 'los'), buig: 4, heup: 20, l: IK(20, 18, 0), r: IK(20, -40, -6) });
+    const actie = (doel, cel) => ({ kant: 'zij', n: 3, duur: DUUR.actie, cel, sleutels: [
+      { t: 0, h: KLAAR }, { t: 0.35, h: TERUG, in: 'uitloop' }, { t: 1, h: doel, in: (u) => w.OW.Man.tijd.doorloop(u, 0.06) }] });
+    Pb.beweging('heist-rust', { kant: 'zij', n: 1, duur: 1, cel: { w: 0.5, h: 1.0, ax: 0.5 }, sleutels: [{ t: 0, h: KLAAR }] });
+    Pb.beweging('heist-grijp', actie({ l: IK(26, 70, 4), r: IK(26, -60, -14), al: A(76, 6, 'grijp'), ar: A(-30, 40, 'vuist'), buig: 22, kop: 4, heup: 26, draai: 9 }, { w: 0.66, h: 1.0, ax: 0.6 }));
+    Pb.beweging('heist-handen', actie({ l: IK(2, 14, 0), r: IK(2, -16, 0), al: A(146, 52, 'los'), ar: A(138, 56, 'los'), buig: -2, kop: 2, heup: 2 }, { w: 0.48, h: 1.16, ax: 0.5 }));
+    Pb.beweging('heist-buk', actie({ l: IK(150, 40, 0), r: IK(150, -60, -30), al: A(120, 120, 'los'), ar: A(110, 124, 'los'), buig: 40, kop: -20, heup: 150 }, { w: 0.6, h: 1.0, ax: 0.5 }));
+    Pb.beweging('heist-deur', actie({ l: IK(18, 66, 2), r: IK(18, -70, -18), al: A(86, 18, 'los'), ar: A(80, 24, 'los'), buig: 18, kop: 2, heup: 18, draai: 4 }, { w: 0.62, h: 1.0, ax: 0.58 }));
+    Pb.beweging('heist-mis', { kant: 'zij', n: 2, duur: DUUR.mis, cel: { w: 0.52, h: 1.0, ax: 0.5 }, sleutels: [
+      { t: 0, h: m(KLAAR, { al: A(30, 110, 'los'), ar: A(20, 104, 'los'), buig: -6, kop: -6, heup: 10, l: IK(10, 10, 0), r: IK(10, -40, -6) }) },
+      { t: 1, h: m(KLAAR, { al: A(4, 30, 'vuist'), ar: A(-4, 24, 'vuist'), buig: 10, kop: -16, heup: 18, l: IK(18, 20, 0), r: IK(18, -36, -6) }), in: 'uitloop' }] });
+    Pb.beweging('heist-klaar', { kant: 'zij', n: 1, duur: 1, cel: { w: 0.5, h: 1.0, ax: 0.5 }, sleutels: [
+      { t: 0, h: { l: IK(2, 14, 0), r: IK(2, -14, 0), al: A(-4, 20, 'vuist'), ar: A(-8, 16, 'houd'), buig: -2, kop: 5, heup: 2 } }] });
+    // de bewaker (van voren): handen omhoog, of de portofoon aan zijn mond
+    Pb.beweging('heist-hij-op', { kant: 'voor', n: 1, duur: 1, cel: { w: 0.8, h: 1.14, ax: 0.5 }, sleutels: [
+      { t: 0, h: { al: A(0, -70, 'los', 100), ar: A(0, -70, 'los', 100), kop: 4 } }] });
+    Pb.beweging('heist-hij-roep', { kant: 'voor', n: 1, duur: 1, cel: { w: 0.72, h: 1.04, ax: 0.5 }, sleutels: [
+      { t: 0, h: { ar: A(30, 150, 'vuist', 20), kop: -4, l: V(4, 4, 0), r: V(-2, 4, 0) } }] });
+  }
+  const RIJ_JIJ = BEW ? ['heist-rust', 'heist-grijp', 'heist-handen', 'heist-buk', 'heist-deur', 'heist-mis', 'heist-klaar'] : ['zij', 'staan'];
+  const JIJVAK = { x: JIJ.x - 72, y: VLOER - JIJ.h - 40, b: 160, h: JIJ.h + 48 };
+  function naamJij(tk, st, terug, t) {
+    if (!BEW) return 'zij:0';
+    if (st.fase === 'klaar') return st.treffers * 2 >= st.rondes ? 'heist-klaar:0' : Pb.beeldOp('heist-mis', 1e6, tk.persoon);
+    if (!terug) return 'heist-rust:0';
+    const ms = t - terug.t, gekozen = terug.gekozen != null && terug.gekozen >= 0 && L.ACTIES[terug.gekozen];
+    if (gekozen && (terug.soort === 'raak' || ms < DUUR.actie)) return Pb.beeldOp(ACTIE_RIJ[L.ACTIES[terug.gekozen].id], ms, tk.persoon);
+    return Pb.beeldOp('heist-mis', ms - (gekozen ? DUUR.actie : 0), tk.persoon);
+  }
+
   // ---------------------------------------------------------------- de scène per stand (naar de buffer)
   const goedId = l => l && l.soort === 'raak';
   function naarBuffer(tk, st, l, terug) {
@@ -315,9 +359,9 @@
     kluis(g, nu === 'kluis' || (was === 'kluis') || gewonnen, gewonnen || (was === 'kluis' && goedId(terug)));
     deur(g, nu === 'deur' || (was === 'deur' && fout), was === 'deur' && !fout);
     camera(g, nu === 'camera' || was === 'camera', was === 'camera' && !fout);
-    tekenBewaker(g, 'staan:0');
+    tekenBewaker(g, !BEW || !terug ? 'staan:0' : fout ? 'heist-hij-roep:0' : was === 'bewaker' ? 'heist-hij-op:0' : 'staan:0');
     buit(g, st.treffers);
-    if (tk.persoon) tk.persoon.teken(g, klaar || fout ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
+    if (tk.persoon && !BEW) tk.persoon.teken(g, klaar || fout ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
     // zwaailicht aan na een fout, of na afloop als het mislukte
     if (fout || (klaar && !gewonnen)) {
       g.fillStyle = '#FF4A4A'; g.fillRect(KLUIS.x - 6, ACHTER.y + 2, 12, 5);
@@ -389,7 +433,7 @@
       let zaad = ZAAD_BEWAKER, spec = P.spec(P.willekeurig(zaad, { rol: 'omstander' }));
       while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++zaad, { rol: 'omstander' }));
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
-      bewaker = P.spritesNu(spec, { H: P.spriteMaat(HIJ.h * css, 1, dpr), rijen: ['staan'] });
+      bewaker = P.spritesNu(spec, { H: P.spriteMaat(HIJ.h * css, 1, dpr), rijen: BEW ? ['staan', 'heist-hij-op', 'heist-hij-roep'] : ['staan'] });
       bewaker.sleutel = spec.sleutel;
     },
     beeld(g, spel, a, tk) {
@@ -405,13 +449,15 @@
           vorigeId = terug.id;
           if (terug.soort !== 'raak' && w.OW.geluid && w.OW.geluid.speel) w.OW.geluid.speel('sirene', { luid: 0.35 });
         }
-      }
-      if (st.fase === 'klaar') return;
+      } else if (BEW) herstel(g, buf, JIJVAK);
       if (st.fase === 'ronde') {
         const id = L.ACTIES[st.goed].id;
         herstel(g, buf, PLEK[id]);
         oplichten(g, id, t - st.begin);
       }
+      // jij, elk beeld (niet in de buffer): de buffer onder je wordt eerst teruggezet
+      if (BEW && tk.persoon) tk.persoon.teken(g, naamJij(tk, st, terug, t), JIJ.x, VLOER, JIJ.h, { spiegel: true });
+      if (st.fase === 'klaar') return;
       const rest = spel.rest(t);
       const r = rest == null ? -1 : Math.round(rest * TIJD.b);
       if (r !== vorigeTijd) { vorigeTijd = r; tijdlijn(g, rest); }
@@ -435,7 +481,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h }
+    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
   });
   teken.jij = [JIJ.x - 44, VLOER - JIJ.h, 88, JIJ.h];
   teken.hij = [HIJ.x - 40, HIJ.vloer - HIJ.h, 80, HIJ.h];

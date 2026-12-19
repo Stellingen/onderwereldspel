@@ -306,6 +306,41 @@
     return bewegend;
   }
 
+  // ---- jij in beweging (B2, 19 december). Rust: over de tafel gebogen, handen op het blad, je kijkt naar het biljet. Afkeuren:
+  // de hand veegt het weg (even terug, dan opzij en uit). Goed: je tikt het met twee vingers aan en knikt. Raak: een korte knik.
+  // Mis: hij schiet terug, schouders op. Klaar: rechtop. Jij kijkt naar rechts, naar het biljet (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { keur: 240, raak: 300, mis: 420 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const TAFEL = { l: V(6, 8, 0), r: V(-10, 6, -2), al: A(40, 40, 'los'), ar: A(34, 46, 'los'), buig: 22, kop: -14, draai: 2 };
+    const cel = { w: 0.6, h: 1.03, ax: 0.5 };
+    Pb.beweging('sort-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: TAFEL }] });
+    Pb.beweging('sort-weg', { kant: 'zij', n: 3, duur: DUUR.keur, cel, sleutels: [
+      { t: 0, h: m(TAFEL, { al: A(30, 70, 'los') }) }, { t: 0.5, h: m(TAFEL, { al: A(66, 10, 'los'), buig: 26, draai: 8 }), in: 'aanzet' },
+      { t: 1, h: m(TAFEL, { al: A(50, 20, 'los'), buig: 24 }), in: 'uitloop' }] });
+    Pb.beweging('sort-goed', { kant: 'zij', n: 3, duur: DUUR.keur, cel, sleutels: [
+      { t: 0, h: m(TAFEL, { al: A(44, 70, 'los'), buig: 20 }) }, { t: 0.5, h: m(TAFEL, { al: A(52, 26, 'vuist'), buig: 26, kop: -18 }), in: 'aanzet' },
+      { t: 1, h: TAFEL, in: veer }] });
+    Pb.beweging('sort-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [{ t: 0, h: m(TAFEL, { kop: -22 }) }, { t: 1, h: TAFEL, in: veer }] });
+    Pb.beweging('sort-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: TAFEL }, { t: 0.35, h: m(TAFEL, { al: A(20, 96, 'los'), ar: A(14, 90, 'los'), buig: 4, kop: -4, draai: -4 }), in: 'uitloop' },
+      { t: 1, h: m(TAFEL, { buig: 16, kop: -20, al: A(30, 50, 'vuist') }), in: 'aanUit' }] });
+    Pb.beweging('sort-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['sort-rust', 'sort-weg', 'sort-goed', 'sort-raak', 'sort-mis', 'sort-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return 'zij:0';
+    const uit = l && l.soort !== 'wacht' && st.fase !== 'ronde' ? l : null;
+    if (st.fase === 'klaar') return 'sort-klaar:0';
+    if (!uit) return 'sort-rust:0';
+    const ms = t - uit.t, gekozen = uit.gekozen != null;
+    if (gekozen && ms < DUUR.keur) return Pb.beeldOp(uit.gekozen === 1 ? 'sort-goed' : 'sort-weg', ms, tk.persoon);
+    return Pb.beeldOp(uit.soort === 'raak' ? 'sort-raak' : 'sort-mis', ms - (gekozen ? DUUR.keur : 0), tk.persoon);
+  }
+
   let bewoog = false;
   const teken = {
     voorbereid(tk) {
@@ -320,7 +355,8 @@
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
       const ls = tk.laag('drukkerij').width / B;
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      const jij = naamJij(tk, st, l, t);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${jij}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       const rest = spel.rest(t);
       const r = rest == null ? -2 : Math.round(rest * TIJD.b);
       // schuift er een biljet (na een keuze, of het nieuwe dat valt), dan het vak elk beeld; anders alleen de tijdbalk
@@ -333,7 +369,7 @@
       if (sleutel !== vorigeSleutel) {
         vorigeSleutel = sleutel;
         g.drawImage(tk.laag('drukkerij'), 0, 0, B, H);
-        if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, VLOER, LENGTE);
+        if (tk.persoon) tk.persoon.teken(g, jij, JIJ_X, VLOER, LENGTE, BEW ? { spiegel: true } : undefined);
         // de rand van de tafel voor je benen
         g.drawImage(tk.laag('drukkerij'), 0, (TONEEL.y + TONEEL.h) * ls, B * ls, 8 * ls, 0, TONEEL.y + TONEEL.h, B, 8);
         // de knop die je koos licht op
@@ -366,6 +402,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

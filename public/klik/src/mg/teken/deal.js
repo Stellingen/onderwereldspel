@@ -115,11 +115,12 @@
   }
 
   // de koper: een andere persoon uit Persoon (vooraf gebouwd); kijkt naar jou (gespiegeld) of draait zich om
-  function koper(g, naar) {
+  // van opzij kijkt de man naar links (naar jou); van je weg is gespiegeld
+  function koper(g, naar, hand) {
     if (!hij) return;
-    const b = hij.beelden['zij:0'];
+    const b = (hand && hij.beelden['deal-hij-hand:0']) || hij.beelden['zij:0'];
     const s = LENGTE / hij.H, dw = b.w * s, dh = b.h * s, dx = HIJ_X - b.ax * s, dy = VLOER - b.ay * s;
-    if (naar) { g.save(); g.translate(HIJ_X * 2, 0); g.scale(-1, 1); g.drawImage(hij.doek, b.x, b.y, b.w, b.h, dx, dy, dw, dh); g.restore(); }
+    if (!naar) { g.save(); g.translate(HIJ_X * 2, 0); g.scale(-1, 1); g.drawImage(hij.doek, b.x, b.y, b.w, b.h, dx, dy, dw, dh); g.restore(); }
     else g.drawImage(hij.doek, b.x, b.y, b.w, b.h, dx, dy, dw, dh);
   }
 
@@ -184,6 +185,41 @@
     g.restore();
   }
 
+  // ---- jij in beweging (B2, 19 december). Rust: tegenover de koper, gewicht op beide benen, één hand los. Toeslaan: even
+  // terug, dan schiet je hand naar voren (een handslag). Raak: de hand gaat dicht en trekt terug, een korte knik; de koper geeft
+  // je de hand. Mis: handen open, kin omlaag; de koper draait zich om. Klaar: rechtop. Jij kijkt naar rechts (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { sla: 240, raak: 360, mis: 440 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const STA = { l: V(6, 6, 0), r: V(-8, 6, -2), al: A(10, 40, 'los'), ar: A(-6, 18, 'vuist'), buig: 3, kop: 0, draai: 2 };
+    const HAND = { l: V(20, 16, 2), r: V(-16, 10, -6), al: A(72, 14, 'grijp'), ar: A(-14, 24, 'vuist'), buig: 12, kop: 2, heup: 8, draai: 8 };
+    const cel = { w: 0.6, h: 1.03, ax: 0.58 };
+    Pb.beweging('deal-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: STA }] });
+    Pb.beweging('deal-sla', { kant: 'zij', n: 3, duur: DUUR.sla, cel, sleutels: [
+      { t: 0, h: m(STA, { al: A(-4, 54, 'los'), buig: 1, draai: -2 }) }, { t: 1, h: HAND, in: (u) => w.OW.Man.tijd.doorloop(u, 0.06) }] });
+    Pb.beweging('deal-raak', { kant: 'zij', n: 3, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: m(HAND, { al: A(70, 18, 'vuist') }) }, { t: 0.4, h: m(HAND, { al: A(66, 24, 'vuist'), kop: -10 }), in: 'uitloop' },
+      { t: 1, h: m(STA, { al: A(16, 70, 'vuist') }), in: veer }] });
+    Pb.beweging('deal-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: HAND }, { t: 0.4, h: m(STA, { al: A(26, 96, 'los'), ar: A(20, 90, 'los'), buig: -4, kop: -8 }), in: 'uitloop' },
+      { t: 1, h: m(STA, { al: A(6, 30, 'los'), kop: -14, buig: 6 }), in: 'aanUit' }] });
+    Pb.beweging('deal-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: m(STA, { al: A(16, 70, 'vuist'), kop: 5, buig: -2 }) }] });
+    Pb.beweging('deal-hij-hand', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: m(STA, { al: A(64, 20, 'vuist'), buig: 8 }) }] });
+  }
+  const RIJ_JIJ = BEW ? ['deal-rust', 'deal-sla', 'deal-raak', 'deal-mis', 'deal-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, uit, leeftijd) {
+    if (!BEW) return uit && !goed(uit.soort) ? 'staan:0' : 'zij:0';
+    if (st.fase === 'klaar') return uit && !goed(uit.soort) ? Pb.beeldOp('deal-mis', 1e6, tk.persoon) : 'deal-klaar:0';
+    if (!uit) return 'deal-rust:0';
+    const gedrukt = uit.soort !== 'tijd';
+    if (gedrukt && leeftijd < DUUR.sla) return Pb.beeldOp('deal-sla', leeftijd, tk.persoon);
+    return Pb.beeldOp(goed(uit.soort) ? 'deal-raak' : 'deal-mis', leeftijd - (gedrukt ? DUUR.sla : 0), tk.persoon);
+  }
+
   const teken = {
     voorbereid(tk) {
       K = kleuren();
@@ -195,7 +231,7 @@
       let zaad = ZAAD_KOPER, spec = P.spec(P.willekeurig(zaad, { rol: 'omstander' }));
       while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++zaad, { rol: 'omstander' }));
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
-      hij = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * css, 1, dpr), rijen: ['zij'] });
+      hij = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * css, 1, dpr), rijen: BEW ? ['zij', 'deal-hij-hand'] : ['zij'] });
       hij.sleutel = spec.sleutel;
     },
     beeld(g, spel, a, tk) {
@@ -217,7 +253,8 @@
       const vlucht = uit && goed(uit.soort) && leeftijd < 320;
       const schok = uit && leeftijd < SCHOK_MS ? Math.round(Math.sin(leeftijd / 18) * 7 * (1 - leeftijd / SCHOK_MS)) : 0;
       // alleen tekenen wat beweegt: bij een wissel (ronde, uitslag, maat) het hele doek, anders alleen de strook van de kaart
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      const jij = naamJij(tk, st, uit, leeftijd);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${jij}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       if (sleutel === vorigeSleutel && !vlucht) {
         const ss = `${plek == null ? '' : Math.round(plek * 2000)}|${schok}`;
         if (ss === vorigeStrook) return;
@@ -231,8 +268,8 @@
       g.drawImage(tk.laag('toneel'), 0, 0, B, H);
       // de koper en jij
       const weg = uit && !goed(uit.soort);
-      koper(g, !weg);
-      if (tk.persoon) tk.persoon.teken(g, weg ? 'staan:0' : 'zij:0', JIJ_X, VLOER, LENGTE);
+      koper(g, !weg, BEW && uit && goed(uit.soort) && leeftijd > DUUR.sla * 0.6 && leeftijd < DUUR.sla + DUUR.raak);
+      if (tk.persoon) tk.persoon.teken(g, jij, JIJ_X, VLOER, LENGTE, BEW ? { spiegel: true } : undefined);
       if (uit && goed(uit.soort)) {
         const f = Math.min(1, leeftijd / 300), e = 1 - (1 - f) * (1 - f);
         geldbundel(g, Math.round(HIJ_X - 40 + (JIJ_X + 6 - HIJ_X + 40) * e), Math.round(VLOER - 92 - Math.sin(f * Math.PI) * 40));
@@ -264,6 +301,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

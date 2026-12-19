@@ -160,6 +160,42 @@
     }
   }
 
+  // ---- jij in beweging (B2, 19 december). Kijken: over de tafel gebogen, handen op de rand, je bestudeert de kaarten. Een
+  // vraag: rechtop, een hand aan je kin. Antwoorden: je tikt met je hand naar voren op tafel. Raak: een knik. Mis: hoofd omlaag,
+  // hand over je ogen. Klaar: rechtop. Jij kijkt naar rechts, naar de kaarten (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { tik: 220, raak: 320, mis: 460 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const BUIG = { l: V(4, 6, 0), r: V(-8, 6, -2), al: A(36, 24, 'los'), ar: A(30, 28, 'los'), buig: 20, kop: -16, draai: 2 };
+    const DENK = { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(26, 140, 'vuist'), ar: A(20, 80, 'los'), buig: 4, kop: -6 };
+    const cel = { w: 0.56, h: 1.03, ax: 0.48 };
+    Pb.beweging('memory-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: BUIG }] });
+    Pb.beweging('memory-denk', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: DENK }] });
+    Pb.beweging('memory-tik', { kant: 'zij', n: 3, duur: DUUR.tik, cel, sleutels: [
+      { t: 0, h: m(DENK, { al: A(20, 110, 'los') }) }, { t: 0.5, h: m(DENK, { al: A(54, 30, 'los'), buig: 14, kop: -12 }), in: 'aanzet' },
+      { t: 1, h: m(DENK, { al: A(48, 36, 'vuist'), buig: 12, kop: -12 }), in: 'uitloop' }] });
+    Pb.beweging('memory-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: m(DENK, { al: A(40, 50, 'vuist'), kop: -18, buig: 8 }) }, { t: 1, h: m(DENK, { al: A(20, 60, 'vuist') }), in: veer }] });
+    Pb.beweging('memory-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: m(DENK, { al: A(48, 36, 'vuist'), buig: 12 }) }, { t: 0.4, h: m(DENK, { al: A(40, 150, 'los'), buig: 8, kop: -14 }), in: 'uitloop' },
+      { t: 1, h: m(DENK, { al: A(36, 148, 'los'), buig: 10, kop: -20 }), in: 'aanUit' }] });
+    Pb.beweging('memory-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['memory-rust', 'memory-denk', 'memory-tik', 'memory-raak', 'memory-mis', 'memory-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return 'zij:0';
+    if (st.fase === 'klaar') return 'memory-klaar:0';
+    if (st.fase === 'kijk') return 'memory-rust:0';
+    const uit = (st.fase === 'pauze') && l && (l.soort === 'raak' || l.soort === 'fout' || l.soort === 'tijd' || l.soort === 'vroeg') ? l : null;
+    if (!uit) return 'memory-denk:0';
+    const ms = t - uit.t, gekozen = uit.gekozen != null && uit.gekozen >= 0;
+    if (gekozen && ms < DUUR.tik) return Pb.beeldOp('memory-tik', ms, tk.persoon);
+    return Pb.beeldOp(uit.soort === 'raak' ? 'memory-raak' : 'memory-mis', ms - (gekozen ? DUUR.tik : 0), tk.persoon);
+  }
+
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
@@ -171,12 +207,13 @@
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
       if (!info) info = spel.kaarten();
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${t >= st.toonMin}|${tk.doek.canvas.width}`;
+      const jij = naamJij(tk, st, l, t);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${t >= st.toonMin}|${jij}|${tk.doek.canvas.width}`;
       if (sleutel === vorige) { if (st.fase === 'kijk' || st.fase === 'vraag') balk(g, st, t); return; }
       vorige = sleutel;
       g.drawImage(tl.kamer, 0, 0, B, H);
       // jij achter de tafel: het blad valt over je benen
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, TAFEL + 92, LENGTE);
+      if (tk.persoon) tk.persoon.teken(g, jij, JIJ_X, TAFEL + 92, LENGTE, BEW ? { spiegel: true } : undefined);
       g.drawImage(tl.kamer, 0, TAFEL * ls, 140 * ls, 160 * ls, 0, TAFEL, 140, 160);
       const n = info.kaarten.length;
       const uit = (st.fase === 'pauze' || st.fase === 'klaar') && l && (l.soort === 'raak' || l.soort === 'fout' || l.soort === 'tijd' || l.soort === 'vroeg') ? l : null;
@@ -231,6 +268,6 @@
     doek: { breed: B, hoog: H },
     logica: M,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

@@ -50,6 +50,50 @@
 
   let K = null, bewaker = null, vorigeSleutel = '', vorigeBalk = -9, xs = [];
 
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // Jij sluipt naar rechts: elk beeld gespiegeld (de man kijkt opzij naar links). Achter een schuilplek zit je gehurkt.
+  //   on-duik    kijkt hij jouw kant op: wegduiken voor de lichtbundel, hoofd tussen de schouders, arm erover (4 beelden)
+  //   on-op      kijkt hij weg: half overeind, op de bal van de voet, klaar om te gaan (4)
+  //   on-aankom  na het rennen: met een glijpas achter de schuilplek, doorveren tot je zit (4)
+  //   on-betrapt te vroeg: de bundel vangt je, je schiet overeind en stopt, handen half omhoog (4)
+  //   on-weg     vrij: de deur door, met een laatste blik over je schouder (4)
+  // Rennen tussen de plekken: de rencyclus op de afgelegde weg. Een wissel van de bewaker of een druk start de beweging
+  // in het beeld zelf; daarna tekent het spel zoals eerst alleen de balk zolang er niets beweegt.
+  const RIJEN = ['staan', 'rennen', 'on-duik', 'on-op', 'on-aankom', 'on-betrapt', 'on-weg'];
+  const OB = { 'on-duik': [4, 220], 'on-op': [4, 240], 'on-aankom': [4, 280], 'on-betrapt': [4, 420], 'on-weg': [4, 600] };
+  let bewegingKlaar = false, renNamen = null, renPas = 190, wissel = { fase: '', t: -1e9, van: '' };
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const HURK = { l: been(70, 112, 4), r: been(-4, 104, -30), al: arm(24, 70, 'vuist'), ar: arm(6, 60, 'vuist'), buig: 26, kop: 6 };
+    const DIEP = { l: been(84, 130, 6), r: been(8, 126, -34), al: arm(96, 124, 'vuist'), ar: arm(10, 80, 'vuist'), buig: 42, kop: 30 };
+    const KLAAR = { l: been(46, 72, 0), r: been(-20, 70, -36), al: arm(16, 50, 'vuist'), ar: arm(-16, 46, 'vuist'), buig: 18, kop: -8 };
+    const reg = (naam, sleutels, cel) => P.beweging(naam, { kant: 'zij', n: OB[naam][0], duur: OB[naam][1], sleutels, cel: cel || { w: 0.78, h: 1.04, ax: 0.56 } });
+    reg('on-duik', [{ t: 0, h: KLAAR }, { t: 0.4, h: HURK, in: 'aanzet' }, { t: 1, h: DIEP, in: 'uitloop' }]);
+    reg('on-op', [{ t: 0, h: DIEP }, { t: 0.5, h: HURK, in: 'aanUit' }, { t: 1, h: KLAAR, in: 'uitloop' }]);
+    reg('on-aankom', [
+      { t: 0, h: ['rennen', 1] },
+      { t: 0.35, h: { l: been(70, 60, 10), r: been(-30, 96, -40), al: arm(40, 40, 'vuist'), ar: arm(-30, 50, 'vuist'), buig: 30, kop: 12 }, in: 'aanzet' },
+      { t: 0.7, h: { l: been(86, 124, 4), r: been(6, 118, -32), al: arm(30, 80, 'vuist'), ar: arm(8, 66, 'vuist'), buig: 32, kop: 10 }, in: 'uitloop' },
+      { t: 1, h: HURK, in: 'aanUit' }
+    ]);
+    reg('on-betrapt', [
+      { t: 0, h: KLAAR },
+      { t: 0.3, h: { l: been(0, 8, 0), r: been(-14, 16, -6), al: arm(70, 124, 'los'), ar: arm(56, 130, 'los'), buig: -10, kop: -10 }, in: 'aanzet' },
+      { t: 1, h: { l: been(0, 6, 0), r: been(-8, 10, 0), al: arm(48, 120, 'los'), ar: arm(40, 124, 'los'), buig: -4, kop: -6 }, in: 'uitloop' }
+    ]);
+    reg('on-weg', [
+      { t: 0, h: HURK },
+      { t: 0.3, h: KLAAR, in: 'aanUit' },
+      { t: 0.65, h: { l: been(10, 14, 0), r: been(-14, 18, -6), al: arm(-6, 20, 'vuist'), ar: arm(4, 20, 'vuist'), buig: 2, kop: -6, draai: -14 }, in: 'aanUit' },
+      { t: 1, h: ['rennen', 2], in: 'aanzet' }
+    ]);
+    bewegingKlaar = true;
+  }
+  const ob = (rij, ms) => rij + ':' + Math.min(OB[rij][0] - 1, Math.floor(Math.max(0, Math.min(1, ms / OB[rij][1])) * (OB[rij][0] - 0.001)));
+  const SPIEGEL = { spiegel: true };
+
   function rr(g, x, y, b, h, r) {
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + b, y, x + b, y + h, r); g.arcTo(x + b, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + b, y, r); g.closePath();
@@ -300,11 +344,21 @@
       g.fillStyle = K.gezocht; rr(g, HIJ_X - 48, GALERIJ - 132, 30, 26, 6); g.fill();
       tekst(g, '!', HIJ_X - 33, GALERIJ - 119, 18, '#1A0A0A', 800);
     }
-    // jij: verstopt achter de plek, rennend onderweg, of vrij bij de deur
+    // jij: verstopt achter de plek (gehurkt, weggedoken als hij kijkt), rennend onderweg, of vrij de deur door
     if (tk.persoon) {
-      if (p.ren) tk.persoon.teken(g, 'rennen:' + (Math.floor(p.f * 10) % 8), Math.round(p.x), VLOER, JIJ_H);
-      else if (eind) tk.persoon.teken(g, 'staan:0', Math.round(st.vrij ? xs[xs.length - 1] - 30 : p.x), VLOER, JIJ_H);
-      else tk.persoon.teken(g, 'zij:0', Math.round(p.x), VLOER, JIJ_H);
+      const x = Math.round(p.x), na = l ? t - l.t : 1e9;
+      let naam;
+      if (p.ren) naam = renNamen[Math.floor(((p.x - xs[l.van]) / renPas % 1) * renNamen.length) % renNamen.length];
+      else if (eind && st.vrij) {
+        // de deur door: de beweging en dan uit beeld naar rechts
+        const xd = xs[xs.length - 1] - 30, f = Math.min(1, na / OB['on-weg'][1]);
+        if (f < 1) tk.persoon.teken(g, ob('on-weg', na), Math.round(xd + 10 * f * f), VLOER, JIJ_H, SPIEGEL);
+        naam = null;
+      } else if (gevangen) naam = ob('on-betrapt', na);
+      else if (l && l.naar > l.van && na < REN_MS + OB['on-aankom'][1]) naam = ob('on-aankom', na - REN_MS);
+      else if (wissel.fase === 'weg') naam = ob('on-op', t - wissel.t);
+      else naam = ob('on-duik', wissel.van === 'weg' || wissel.van === '' ? t - wissel.t : 1e9);
+      if (naam) tk.persoon.teken(g, naam, x, VLOER, JIJ_H, SPIEGEL);
     }
     plak(g, tk.laag('voor'), ls, 0, VLOER - 110, B, 140, 0, VLOER - 110);
     // kop en pad
@@ -331,7 +385,9 @@
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
-      vorigeSleutel = ''; vorigeBalk = -9;
+      vorigeSleutel = ''; vorigeBalk = -9; wissel = { fase: '', t: -1e9, van: '' };
+      renNamen = (n => Array.from({ length: n }, (_, i) => 'rennen:' + (n === 16 ? i / 2 : i)))(tk.persoon && tk.persoon.beelden.includes('rennen:0.5') ? 16 : 8);
+      { const d = w.OW.Persoon.bewegingDuur('rennen', tk.persoon); if (d && d.pas) renPas = d.pas * JIJ_H; }
       const n = tk.st.rondes;
       xs = [];
       for (let i = 0; i <= n; i++) xs.push(Math.round(34 + (296 - 34) * i / n));
@@ -352,10 +408,17 @@
       const k = spel.kijk(t, bron);
       const rent = l && l.naar > l.van && t - l.t < REN_MS + 20;
       const vers = l && l.soort !== 'wacht' && t - l.t < 720;
+      // de bewaker draait: jij duikt weg of komt overeind, in het beeld van de wissel (op zijn tijd uit de logica)
+      const kf = k.fase === 'weg' ? 'weg' : 'kijkt';
+      if (kf !== wissel.fase) {
+        const tw = kf === 'weg' && st.teken != null ? st.teken : t;
+        wissel = { fase: kf, t: Math.min(t, tw), van: wissel.fase };
+      }
+      const beweegt = t - wissel.t < 300 || (l && t - l.t < REN_MS + 320) || (st.fase === 'klaar' && st.vrij && l && t - l.t < 700);
       // alles opnieuw bij een wissel of als er iets beweegt; anders alleen de balk van het bord
       const sleutel = `${st.fase}|${st.ronde}|${k.fase}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
-      if (sleutel !== vorigeSleutel || rent || vers) {
-        vorigeSleutel = rent || vers ? '' : sleutel;
+      if (sleutel !== vorigeSleutel || rent || vers || beweegt) {
+        vorigeSleutel = rent || vers || beweegt ? '' : sleutel;
         vorigeBalk = -9;
         scene(g, tk, st, k, t);
         return;
@@ -380,6 +443,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan', 'rennen'], hoogte: JIJ_H }
+    persoon: { get rijen() { bewegingen(); return RIJEN; }, hoogte: JIJ_H }
   });
 })(globalThis);

@@ -99,6 +99,7 @@
 
   // alle teksten van dit gesprek, één keer (in de uitleg, vóór het spelen)
   function klaarzetten(spel) {
+    handen = null;
     const gs = spel.gesprek();
     const s = staat.schaal;
     staat.voor = spel;
@@ -201,7 +202,7 @@
       // zodat het doek niet elk beeld helemaal naar het scherm hoeft. Het beeld is gelijk aan een volledig beeld.
       const pix = tk.doek ? tk.doek.pixels() : null;
       const sleutel = [pix ? pix.breed + 'x' + pix.hoog : '-', staat.versie, s.fase, s.ronde, s.stemming, uitslag ? uitslag.ronde + ':' + uitslag.soort + ':' + uitslag.gekozen : '',
-        stmJ, !!bA, !!bJ, s.zonderKlok ? 1 : 0, tk.persoon ? 1 : 0].join('|');
+        stmJ, !!bA, !!bJ, s.zonderKlok ? 1 : 0, tk.persoon ? 1 : 0, staat.jijBeeld = naamJij(tk, s, t)].join('|');
       const deel = !!pix && sleutel === staat.sleutel && !(MG.DOEK && MG.DOEK.heel);   // MG.DOEK.heel: altijd alles (vergelijken)
       staat.sleutel = sleutel;
       if (deel) {
@@ -244,7 +245,14 @@
       }
 
       // jij: stemming en het antwoord dat je koos
-      if (bJ) g.drawImage(bJ, JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8);
+      if (BEW && tk.persoon) {
+        if (!handen) handen = handenVan(tk);
+        const x = JIJ.x + JIJ.m / 2 + 8, y = JIJ.y + 300, nm = staat.jijBeeld;
+        g.save(); g.beginPath(); g.rect(JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8); g.clip();
+        tk.persoon.teken(g, nm, x, y, 300);
+        if (handen[nm]) telefoon(g, x, y, 300 * 0.93 / 750, handen[nm]);
+        g.restore();
+      } else if (bJ) g.drawImage(bJ, JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8);
       else if (tk.persoon) {
         g.save(); g.beginPath(); g.rect(JIJ.x + 4, JIJ.y + 4, JIJ.m - 8, JIJ.m - 8); g.clip();
         tk.persoon.teken(g, 'zij:0', JIJ.x + JIJ.m / 2, JIJ.y + 300, 300);
@@ -287,6 +295,63 @@
     }
   };
 
+  // ---- jij in beweging (B2, 19 december). In je kader sta je nu zelf (van opzij, tot je middel) met de telefoon aan je oor.
+  // Antwoorden: de vrije hand komt omhoog en gaat open, je leunt in het gesprek. Raak: een knik, de hand gaat dicht. Mis: je hoofd
+  // zakt, de schouders gaan op. Klaar: de telefoon gaat omlaag. De telefoon zelf tekent het spel op de hand (ankers per beeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb && w.OW.Man.ankers);
+  const DUUR = { zeg: 260, raak: 340, mis: 460, klaar: 520 };
+  const RIJEN_BEL = ['call-rust', 'call-zeg', 'call-raak', 'call-mis', 'call-klaar'];
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const OOR = { l: V(2, 4, 0), r: V(-4, 4, 0), al: A(98, 168, 'houd'), ar: A(-4, 22, 'vuist'), buig: 4, kop: -4 };
+    const OPEN = m(OOR, { ar: A(36, 86, 'los'), buig: 8, kop: -2, draai: -5 });
+    const cel = { w: 0.5, h: 1.03, ax: 0.55 };
+    Pb.beweging('call-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: OOR }] });
+    Pb.beweging('call-zeg', { kant: 'zij', n: 4, duur: DUUR.zeg, cel, sleutels: [
+      { t: 0, h: OOR }, { t: 0.3, h: m(OOR, { ar: A(-10, 40, 'vuist'), buig: 3 }), in: 'uitloop' }, { t: 1, h: OPEN, in: 'aanzet' }] });
+    Pb.beweging('call-raak', { kant: 'zij', n: 3, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: OPEN }, { t: 0.4, h: m(OOR, { ar: A(20, 70, 'vuist'), kop: -12, buig: 6 }), in: 'uitloop' }, { t: 1, h: OOR, in: veer }] });
+    Pb.beweging('call-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: OPEN }, { t: 0.35, h: m(OOR, { ar: A(10, 60, 'los'), kop: -16, buig: 10, adem: 1 }), in: 'uitloop' },
+      { t: 1, h: m(OOR, { ar: A(-6, 24, 'vuist'), kop: -12, buig: 8 }), in: 'aanUit' }] });
+    Pb.beweging('call-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: OOR }, { t: 1, h: m(OOR, { al: A(30, 100, 'houd'), kop: 4, buig: 0 }), in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? RIJEN_BEL : ['zij', 'staan'];
+  // de hand met de telefoon per beeld (eenheden van de man, vanaf het anker op de vloer), uitgerekend bij het openen
+  let handen = null;
+  function handenVan(tk) {
+    const M = w.OW.Man, trap = tk.persoon && tk.persoon.spec ? tk.persoon.spec.leeftijd | 0 : 1, h = {};
+    for (const rij of RIJEN_BEL) {
+      const n = (Pb.SPRITE_RIJEN[rij] || { n: 1 }).n;
+      for (let i = 0; i < n; i++) { const a = M.ankers(trap, 'zij', rij, i); const p = a.hand && a.hand.l ? a.hand.l : a.pols.l, o = a.oor && a.oor.l ? a.oor.l : a.oor;
+        h[rij + ':' + i] = [p[0], p[1] - 750, a.pols.l[0], a.pols.l[1] - 750, o[0], o[1] - 750]; }
+    }
+    return h;
+  }
+  function naamJij(tk, s, t) {
+    if (!BEW) return 'zij:0';
+    const l = s.laatste;
+    const terug = l && l.soort !== 'wacht' && s.fase !== 'ronde' ? l : null;
+    if (s.fase === 'klaar') return Pb.beeldOp('call-klaar', 1e6, tk.persoon);
+    if (!terug) return 'call-rust:0';
+    const ms = t - terug.t, gekozen = terug.gekozen != null;
+    if (gekozen && ms < DUUR.zeg) return Pb.beeldOp('call-zeg', ms, tk.persoon);
+    return Pb.beeldOp(terug.soort === 'raak' ? 'call-raak' : 'call-mis', ms - (gekozen ? DUUR.zeg : 0), tk.persoon);
+  }
+  // de telefoon: een donker plat ding in de hand, langs de onderarm
+  function telefoon(g, x, y, sch, p) {
+    // tegen het oor als de hand daar is, anders in de hand (klaar: omlaag)
+    const hx = x + p[0] * sch, hy = y + p[1] * sch, ox = x + p[4] * sch, oy = y + p[5] * sch;
+    const bij = Math.hypot(hx - ox, hy - oy) < 40 * sch * 3;
+    const cx = bij ? ox * 0.7 + hx * 0.3 - 2 : hx, cy = bij ? oy * 0.7 + hy * 0.3 + 2 : hy;
+    g.save(); g.translate(cx, cy); g.rotate(bij ? -1.25 : Math.atan2(hy - (y + p[3] * sch), hx - (x + p[2] * sch)));
+    g.fillStyle = '#0A0F12'; g.fillRect(-7, -3, 14, 6);
+    g.fillStyle = '#3A4F5C'; g.fillRect(-6, -3, 12, 1.2);
+    g.restore();
+  }
+
   const T = w.OW.mg.tabel;
   MG.registreer('call', {
     titel: T.SPELLEN.call.naam,
@@ -302,6 +367,6 @@
     teken,
     // het raamwerk zet je personage klaar (spec en sprite van opzij); in beeld staat de buste uit Persoon.beeld, de sprite
     // alleen als die buste er niet is
-    persoon: { rijen: ['zij', 'staan'], hoogte: 300 }
+    persoon: { rijen: RIJ_JIJ, hoogte: 300 }
   });
 })(globalThis);

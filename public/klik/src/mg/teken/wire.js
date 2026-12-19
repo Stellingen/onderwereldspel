@@ -226,7 +226,7 @@
     const fout = terug && terug.soort !== 'raak';
     alarmLamp(g, klaar ? (gewonnen ? K.geld : K.gezocht) : fout ? K.gezocht : '#F2A452');
     if (fout || (klaar && !gewonnen)) { g.globalAlpha = 0.12; g.fillStyle = '#FF3030'; g.fillRect(0, KOP, B, VLOER - KOP); g.globalAlpha = 1; }
-    if (tk.persoon) tk.persoon.teken(g, klaar || fout ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
+    if (tk.persoon && !BEW) tk.persoon.teken(g, klaar || fout ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
     g.drawImage(tk.laag('kop'), 0, 0, B * ls, KOP * ls, 0, 0, B, KOP);
     pips(g, st);
     if (klaar) {
@@ -244,6 +244,39 @@
     if (rest == null) return;
     g.fillStyle = rest > 0.3 ? K.messing : K.gezocht;
     g.fillRect(x, y, Math.round(b * rest), h);
+  }
+
+  // ---- jij in beweging (B2, 19 december). Rust: voor de kast, de kniptang in beide handen. Knippen: even aanzetten en de
+  // handen knijpen dicht. Raak: een korte knik. Mis: een schok door je lijf (armen weg, hoofd achterover), daarna zak je in.
+  // Klaar: rechtop, de tang omlaag. Jij kijkt naar rechts, naar de kast (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { knip: 220, raak: 300, mis: 520 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const TANG = { l: V(10, 10, 0), r: V(-10, 8, -4), al: A(58, 58, 'houd'), ar: A(50, 66, 'vuist'), buig: 10, kop: -4, heup: 6, draai: 3 };
+    const DICHT = m(TANG, { al: A(66, 40, 'vuist'), ar: A(58, 48, 'vuist'), buig: 13 });
+    const cel = { w: 0.58, h: 1.04, ax: 0.48 };
+    Pb.beweging('wire-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: TANG }] });
+    Pb.beweging('wire-knip', { kant: 'zij', n: 3, duur: DUUR.knip, cel, sleutels: [
+      { t: 0, h: m(TANG, { al: A(52, 70, 'houd'), buig: 8 }) }, { t: 0.55, h: DICHT, in: 'aanzet' }, { t: 1, h: DICHT, in: 'lineair' }] });
+    Pb.beweging('wire-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [{ t: 0, h: m(DICHT, { kop: -14 }) }, { t: 1, h: TANG, in: veer }] });
+    Pb.beweging('wire-mis', { kant: 'zij', n: 4, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: DICHT },
+      { t: 0.2, h: m(TANG, { al: A(20, 20, 'los'), ar: A(10, 30, 'los'), buig: -12, kop: 14, heup: 2, draai: -6 }), in: 'uitloop' },
+      { t: 0.45, h: m(TANG, { al: A(40, 50, 'los'), ar: A(30, 50, 'los'), buig: 2, kop: -4 }), in: 'aanUit' },
+      { t: 1, h: m(TANG, { al: A(8, 30, 'vuist'), ar: A(4, 26, 'vuist'), buig: 14, kop: -18, heup: 16 }), in: 'aanUit' }] });
+    Pb.beweging('wire-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-4, 20, 'houd'), ar: A(-8, 16, 'vuist'), buig: -2, kop: 5 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['wire-rust', 'wire-knip', 'wire-raak', 'wire-mis', 'wire-klaar'] : ['zij', 'staan'];
+  const JIJVAK = { x: Math.max(0, JIJ.x - 70), y: VLOER - JIJ.h - 14, b: 150, h: JIJ.h + 22 };
+  function naamJij(tk, st, terug, t) {
+    if (st.fase === 'klaar') return st.treffers * 2 >= st.rondes ? 'wire-klaar:0' : Pb.beeldOp('wire-mis', 1e6, tk.persoon);
+    if (!terug) return 'wire-rust:0';
+    const ms = t - terug.t, gekozen = terug.gekozen != null && terug.gekozen >= 0;
+    if (gekozen && ms < DUUR.knip) return Pb.beeldOp('wire-knip', ms, tk.persoon);
+    return Pb.beeldOp(terug.soort === 'raak' ? 'wire-raak' : 'wire-mis', ms - (gekozen ? DUUR.knip : 0), tk.persoon);
   }
 
   let vorigeSleutel = '', vorigeTijd = -2;
@@ -266,7 +299,9 @@
         naarBuffer(tk, st, terug);
         g.drawImage(buf, 0, 0, B, H);
         if (terug && terug.soort === 'raak' && w.OW.geluid && w.OW.geluid.speel) w.OW.geluid.speel('klik', { toon: 0.8, luid: 0.6 });
-      }
+      } else if (BEW) herstel(g, buf, JIJVAK);
+      // jij, elk beeld (niet in de buffer)
+      if (BEW && tk.persoon) tk.persoon.teken(g, naamJij(tk, st, terug, t), JIJ.x, VLOER, JIJ.h, { spiegel: true });
       if (st.fase === 'klaar') return;
       if (st.fase === 'ronde') {                       // het bordje dat aan de beurt is knippert zacht
         const r = { x: KX[st.doel] - BORD.b / 2 - 6, y: BORD.y - 4, b: BORD.b + 12, h: BORD.h + 10 };
@@ -296,7 +331,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h }
+    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
   });
   teken.jij = [Math.max(0, JIJ.x - 40), VLOER - JIJ.h, 80, JIJ.h];
 })(globalThis);

@@ -270,6 +270,39 @@
 
   const goed = x => x === 'precies' || x === 'raak';
 
+  // ---- jij in beweging (B2, 19 december). Rust: tegen de deur, één hand op de draaiknop, de andere plat op het staal, het
+  // hoofd schuin om te luisteren. Een druk: een kleine draai van de pols (even aanzetten, draaien, terug). Raak: een knik. Mis:
+  // de hand schiet los, hij leunt terug. Klaar: open: hij stapt terug, rechtop; dicht: hij laat de schouders zakken.
+  // Jij kijkt naar rechts, naar de kluis (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { draai: 220, raak: 300, mis: 420 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const DEUR_ = { l: V(14, 12, 0), r: V(-12, 8, -4), al: A(112, 26, 'grijp'), ar: A(86, 14, 'los'), buig: 8, kop: 8, heup: 6, draai: 4 };
+    const cel = { w: 0.62, h: 1.1, ax: 0.42 };
+    Pb.beweging('safe-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: DEUR_ }] });
+    Pb.beweging('safe-draai', { kant: 'zij', n: 3, duur: DUUR.draai, cel, sleutels: [
+      { t: 0, h: m(DEUR_, { al: A(108, 34, 'grijp') }) }, { t: 0.5, h: m(DEUR_, { al: A(116, 18, 'vuist'), kop: 6 }), in: 'aanzet' }, { t: 1, h: DEUR_, in: veer }] });
+    Pb.beweging('safe-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [{ t: 0, h: m(DEUR_, { kop: -4 }) }, { t: 1, h: DEUR_, in: veer }] });
+    Pb.beweging('safe-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: DEUR_ }, { t: 0.3, h: m(DEUR_, { al: A(70, 80, 'los'), ar: A(40, 70, 'los'), buig: -6, kop: -4, heup: 2, draai: -4 }), in: 'uitloop' },
+      { t: 1, h: m(DEUR_, { al: A(96, 50, 'los'), ar: A(70, 30, 'los'), buig: 4, kop: -8 }), in: 'aanUit' }] });
+    Pb.beweging('safe-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: -3, kop: 6 } }] });
+    Pb.beweging('safe-dicht', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 6, 0), r: V(-6, 6, 0), al: A(40, 80, 'los'), ar: A(4, 20, 'vuist'), buig: 10, kop: -14 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['safe-rust', 'safe-draai', 'safe-raak', 'safe-mis', 'safe-klaar', 'safe-dicht'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return 'zij:0';
+    if (st.fase === 'klaar') return st.treffers * 2 >= st.rondes ? 'safe-klaar:0' : 'safe-dicht:0';
+    if (!l || l.soort === 'wacht') return 'safe-rust:0';
+    const ms = t - l.t, gedrukt = l.soort !== 'tijd';
+    if (gedrukt && ms < DUUR.draai) return Pb.beeldOp('safe-draai', ms, tk.persoon);
+    return Pb.beeldOp(goed(l.soort) ? 'safe-raak' : 'safe-mis', ms - (gedrukt ? DUUR.draai : 0), tk.persoon);
+  }
+
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
@@ -287,7 +320,8 @@
       const vers = l && l.soort !== 'wacht' && t - l.t < 420 ? l : null;
       const schok = vers && !goed(vers.soort) ? Math.round(Math.sin((t - vers.t) / 16) * 6 * (1 - (t - vers.t) / 420)) : 0;
       const open = st.fase === 'klaar' && st.treffers * 2 >= st.rondes;
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${open}|${tk.doek.canvas.width}`;
+      const jij = naamJij(tk, st, l, t);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${open}|${jij}|${tk.doek.canvas.width}`;
       if (sleutel === vorige && !open) { tekenKnopVak(g, spel, st, t, schok); return; }
       vorige = sleutel;
       tk.plak(tk.laag('kelder'), 0, 0, B, H, 0, 0);
@@ -303,7 +337,7 @@
       tekenCode(g, st);
       tekenKnopVak(g, spel, st, t, schok);
       // jij, links voor de deur
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, VLOER, LENGTE);
+      if (tk.persoon) tk.persoon.teken(g, jij, JIJ_X, VLOER, LENGTE, BEW ? { spiegel: true } : undefined);
     },
     hud(spel) {
       const st = spel.staat();
@@ -322,6 +356,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

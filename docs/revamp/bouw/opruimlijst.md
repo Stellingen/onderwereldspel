@@ -32,6 +32,7 @@ Opdracht van de eigenaar: wat we niet gebruiken mag weg. Deze lijst staat er vó
 | `scripts/lp-facts.js` | 3 KB | schrijft/controleert alleen facts.json; npm-scripts `lp:facts` en `lp:check` gaan mee weg | weg |
 | `scripts/lp-build.js` | 4 KB | maakt beelden voor de oude voorpagina | weg |
 | `scripts/lp-rec.js` | 14 KB | neemt filmpjes op voor de oude voorpagina | weg |
+| `scripts/dev-local.sh` | 3 KB | start `node server.js` met een eigen MariaDB; vervangen door `scripts/dev-revamp.sh` (`npm run dev`), dat hem alleen in een opmerking noemt | weg |
 | npm-script `start:oud` | | start server.js | weg |
 | `bcryptjs`, `jsonwebtoken` in package.json | 456 KB in node_modules | alleen `require` in server.js (gezocht op require en import in alle .js en .mjs) | weg, package-lock.json bijgewerkt |
 | `public/js/admin.js`, `public/css/admin.css`, `public/js/stad/stad-*.js`, `public/js/lp-*.js`, `public/css/lp.css` | | alleen nog door de oude pagina's geladen | blijft, want verhaalzone (`public/js/`, `public/css/`) |

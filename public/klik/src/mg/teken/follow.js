@@ -229,7 +229,8 @@
     },
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${tk.doek.canvas.width}`;
+      const jij = naamJij(tk, st, l, t);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${jij.naam}${jij.spiegel ? 's' : ''}|${tk.doek.canvas.width}`;
       if (sleutel === vorige) {
         if (st.fase === 'schuif') {
           g.drawImage(tkLaag.kade, STROOK.x * ls, STROOK.y * ls, STROOK.b * ls, STROOK.h * ls, STROOK.x, STROOK.y, STROOK.b, STROOK.h);
@@ -252,13 +253,45 @@
       balk(g, st, t);
       pips(g, st);
       // jij, van achteren, vooraan op de kade
-      if (tk.persoon) tk.persoon.teken(g, 'achter:0', JIJ_X, JIJ_Y, LENGTE);
+      if (tk.persoon) tk.persoon.teken(g, jij.naam, JIJ_X, JIJ_Y, LENGTE, jij.spiegel ? { spiegel: true } : undefined);
     },
     hud(spel) {
       const st = spel.staat();
       return `Ronde ${Math.min(st.ronde + 1, st.rondes)} van ${st.rondes}`;
     }
   };
+
+  // ---- jij in beweging (B2, 19 december), van achteren. Rust: armen over elkaar, je kijkt mee. Kiezen: de arm gaat naar de
+  // container (links, midden of rechts; rechts is links gespiegeld). Raak: een korte vuist. Mis: schouders op, handen open,
+  // hoofd omlaag. Klaar: armen weer over elkaar, rechtop.
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { wijs: 240, raak: 320, mis: 440 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, m = (a, b) => Object.assign({}, a, b), veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4);
+    const STA = { l: V(0, 4, 0), r: V(0, 4, 0) };
+    const cel = { w: 0.7, h: 1.06, ax: 0.5 };
+    Pb.beweging('follow-rust', { kant: 'achter', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: m(STA, { armen: true }) }] });
+    Pb.beweging('follow-opzij', { kant: 'achter', n: 3, duur: DUUR.wijs, cel, sleutels: [
+      { t: 0, h: STA }, { t: 0.4, h: m(STA, { al: A(30, 30, 'los', 40), kantel: -2 }), in: 'aanzet' }, { t: 1, h: m(STA, { al: A(40, 6, 'los', 74), kantel: -4, zijw: 4 }), in: 'uitloop' }] });
+    Pb.beweging('follow-mid', { kant: 'achter', n: 3, duur: DUUR.wijs, cel, sleutels: [
+      { t: 0, h: STA }, { t: 0.4, h: m(STA, { al: A(50, 40, 'los', 10) }), in: 'aanzet' }, { t: 1, h: m(STA, { al: A(80, 6, 'los', 14), buig: 4 }), in: 'uitloop' }] });
+    Pb.beweging('follow-raak', { kant: 'achter', n: 2, duur: DUUR.raak, cel, sleutels: [
+      { t: 0, h: m(STA, { al: A(10, 110, 'vuist', 30), kop: -6 }) }, { t: 1, h: m(STA, { al: A(4, 40, 'vuist', 10) }), in: veer }] });
+    Pb.beweging('follow-mis', { kant: 'achter', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: m(STA, { al: A(40, 6, 'los', 60) }) }, { t: 0.4, h: m(STA, { al: A(10, -50, 'los', 44), ar: A(10, -50, 'los', 44), adem: 1, kop: -6 }), in: 'uitloop' },
+      { t: 1, h: m(STA, { al: A(4, -30, 'los', 24), ar: A(4, -30, 'los', 24), kop: -14 }), in: 'aanUit' }] });
+  }
+  const RIJ_JIJ = BEW ? ['follow-rust', 'follow-opzij', 'follow-mid', 'follow-raak', 'follow-mis'] : ['achter', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return { naam: 'achter:0' };
+    if (!l || l.soort === 'wacht' || (st.fase !== 'klaar' && t - l.t > 1200)) return { naam: 'follow-rust:0' };
+    const ms = st.fase === 'klaar' ? 1e6 : t - l.t, gekozen = l.gekozen != null && l.gekozen >= 0, raak = l.soort === 'raak' || l.soort === 'precies';
+    if (st.fase === 'klaar') return { naam: raak ? 'follow-rust:0' : Pb.beeldOp('follow-mis', ms, tk.persoon) };
+    // van achteren is zijn linkerarm links op het scherm; rechts is dezelfde beweging gespiegeld
+    if (gekozen && ms < DUUR.wijs) return { naam: Pb.beeldOp(l.gekozen === 1 ? 'follow-mid' : 'follow-opzij', ms, tk.persoon), spiegel: l.gekozen === 2 };
+    return { naam: Pb.beeldOp(raak ? 'follow-raak' : 'follow-mis', ms - (gekozen ? DUUR.wijs : 0), tk.persoon) };
+  }
 
   MG.registreer('follow', {
     titel: w.OW.mg.tabel.SPELLEN.follow.naam,
@@ -273,6 +306,6 @@
     doek: { breed: B, hoog: H },
     logica: F,
     teken,
-    persoon: { rijen: ['achter', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

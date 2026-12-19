@@ -143,11 +143,56 @@
     }
   }
 
-  function bewaker(g) {
+  function bewaker(g, stand) {
     if (!hij) return;
-    const b = hij.beelden['zij:0'];
+    const b = hij.beelden[stand ? stand.naam : 'zij:0'] || hij.beelden['zij:0'];
     const s = LENGTE / hij.H;
+    if (stand && stand.spiegel) { g.save(); g.translate(HIJ_X * 2, 0); g.scale(-1, 1); }
     g.drawImage(hij.doek, b.x, b.y, b.w, b.h, HIJ_X - b.ax * s, VLOER - b.ay * s, b.w * s, b.h * s);
+    if (stand && stand.spiegel) g.restore();
+  }
+
+  // ---- beweging (B2, 19 december). Jij: half achter de plant, voorovergeleund en laag, de blik op de bewaker. Een cijfer: een
+  // korte tik met de hand. Raak: een knik. Fout: je duikt terug achter de plant, en de bewaker draait zich naar je om.
+  // Klaar: je komt overeind. De bewaker staat naar het paneel (gespiegeld) en drukt elk cijfer met zijn hand in.
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { tik: 180, raak: 300, mis: 440 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const IK = (h, dx, voet) => { const Y = 336 - h, d = Math.min(335.5, Math.hypot(dx, Y)), R = 180 / Math.PI;
+      const a = Math.acos((180.1 * 180.1 + d * d - 156.2 * 156.2) / (2 * 180.1 * d)), dij = Math.atan2(dx, Y) + a;
+      const s = Math.atan2(dx - 180.1 * Math.sin(dij), Y - 180.1 * Math.cos(dij)); return V(dij * R, (dij - s) * R, voet || 0); };
+    const LOER = { l: IK(40, 40, 0), r: IK(40, -50, -14), al: A(30, 70, 'los'), ar: A(-10, 40, 'vuist'), buig: 20, kop: 10, heup: 40, draai: 3 };
+    const cel = { w: 0.6, h: 1.03, ax: 0.5 };
+    Pb.beweging('peek-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: LOER }] });
+    Pb.beweging('peek-tik', { kant: 'zij', n: 3, duur: DUUR.tik, cel, sleutels: [
+      { t: 0, h: m(LOER, { al: A(36, 90, 'los') }) }, { t: 0.45, h: m(LOER, { al: A(50, 50, 'vuist'), buig: 22 }), in: 'aanzet' }, { t: 1, h: LOER, in: veer }] });
+    Pb.beweging('peek-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [{ t: 0, h: m(LOER, { kop: -4 }) }, { t: 1, h: LOER, in: veer }] });
+    Pb.beweging('peek-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: LOER }, { t: 0.3, h: m(LOER, { l: IK(90, 20, 0), r: IK(90, -70, -24), al: A(20, 110, 'los'), buig: 6, kop: -10, heup: 90, draai: -4 }), in: 'uitloop' },
+      { t: 1, h: m(LOER, { l: IK(80, 24, 0), r: IK(80, -66, -22), al: A(10, 60, 'vuist'), buig: 14, kop: -2, heup: 80 }), in: 'aanUit' }] });
+    Pb.beweging('peek-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 20, 'vuist'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+    // de bewaker aan het paneel: hand bij de knoppen, en de druk
+    Pb.beweging('peek-hij-toets', { kant: 'zij', n: 2, duur: 1, cel: { w: 0.6, h: 1.03, ax: 0.6 }, sleutels: [
+      { t: 0, h: { al: A(70, 70, 'los'), ar: A(-4, 16, 'vuist'), buig: 4, kop: 6 } }, { t: 1, h: { al: A(80, 40, 'vuist'), ar: A(-4, 16, 'vuist'), buig: 6, kop: 6 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['peek-rust', 'peek-tik', 'peek-raak', 'peek-mis', 'peek-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return 'zij:0';
+    if (st.fase === 'klaar') return 'peek-klaar:0';
+    if (!l || l.soort === 'wacht' || t - l.t > 900) return 'peek-rust:0';
+    const ms = t - l.t, gekozen = l.gekozen != null;
+    if (gekozen && ms < DUUR.tik) return Pb.beeldOp('peek-tik', ms, tk.persoon);
+    return Pb.beeldOp(l.soort === 'raak' ? 'peek-raak' : 'peek-mis', ms - (gekozen ? DUUR.tik : 0), tk.persoon);
+  }
+  // de bewaker: aan het paneel (gespiegeld), drukt als een cijfer oplicht; na jouw fout kijkt hij om, naar jou
+  function naamHij(st, l, t) {
+    if (!BEW) return { naam: 'zij:0', spiegel: false };
+    if (l && l.soort === 'fout' && t - l.t < 900) return { naam: 'zij:0', spiegel: false };
+    if (st.fase === 'kijk') return { naam: st.licht >= 0 ? 'peek-hij-toets:1' : 'peek-hij-toets:0', spiegel: true };
+    return { naam: 'zij:0', spiegel: true };
   }
 
   function vakjes(g, st, code) {
@@ -196,26 +241,27 @@
       let zaad = ZAAD_BEWAKER, spec = P.spec(P.willekeurig(zaad, { rol: 'bewaker' }));
       while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++zaad, { rol: 'bewaker' }));
       const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
-      hij = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * css, 1, dpr), rijen: ['zij'] });
+      hij = P.spritesNu(spec, { H: P.spriteMaat(LENGTE * css, 1, dpr), rijen: BEW ? ['zij', 'peek-hij-toets'] : ['zij'] });
       hij.sleutel = spec.sleutel;
     },
     beeld(g, spel, a, tk) {
       const t = tk.t, st = spel.staat(), l = st.laatste;
       const ls = tk.laag('hal').width / B;
       const flits = l && l.soort !== 'wacht' && l.gekozen && t - l.t < 220 ? l : null;
-      const sleutel = `${st.fase}|${st.ronde}|${st.licht}|${l ? l.id + l.soort : ''}|${flits ? 1 : 0}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
+      const jij = naamJij(tk, st, l, t), hijNu = naamHij(st, l, t), mensen = jij + '/' + hijNu.naam + hijNu.spiegel;
+      const sleutel = `${st.fase}|${st.ronde}|${st.licht}|${l ? l.id + l.soort : ''}|${flits ? 1 : 0}|${mensen}|${tk.doek.canvas.width}x${tk.doek.canvas.height}`;
       const rest = spel.rest(t);
       const r = rest == null ? -2 : Math.round(rest * TIJD.b);
       if (sleutel === vorigeSleutel) {
         if (r !== vorigeBalk) { vorigeBalk = r; tijdbalk(g, rest); }
         return;
       }
-      const alles = vorigeSleutel.split('|').slice(0, 2).join('|') !== `${st.fase}|${st.ronde}` || !vorigeSleutel.endsWith(`${tk.doek.canvas.width}x${tk.doek.canvas.height}`);
+      const alles = vorigeSleutel.split('|').slice(0, 2).join('|') !== `${st.fase}|${st.ronde}` || !vorigeSleutel.endsWith(`${tk.doek.canvas.width}x${tk.doek.canvas.height}`) || vorigeSleutel.split('|')[5] !== mensen;
       vorigeSleutel = sleutel;
       if (alles || st.fase === 'kijk') {
         g.drawImage(tk.laag('hal'), 0, 0, B * ls, ONDER.y * ls, 0, 0, B, ONDER.y);
-        bewaker(g);
-        if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, VLOER, LENGTE);
+        bewaker(g, hijNu);
+        if (tk.persoon) tk.persoon.teken(g, jij, JIJ_X, VLOER, LENGTE, BEW ? { spiegel: true } : undefined);
         g.drawImage(tk.laag('plant'), 0, TONEEL.y * ls, B * ls, TONEEL.h * ls, 0, TONEEL.y, B, TONEEL.h);
         if (st.licht >= 0) {                                    // het paneeltje gloeit als hij een toets indrukt
           g.fillStyle = K.messingLicht; g.globalAlpha = 0.85; g.fillRect(PANEEL.x + 4, PANEEL.y + 14, 16, 16); g.globalAlpha = 1;
@@ -255,6 +301,6 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

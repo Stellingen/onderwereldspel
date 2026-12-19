@@ -200,6 +200,36 @@
     g.restore();
   }
 
+  // ---- jij in beweging (B2, 19 december). Rust: je papieren met twee handen voor je, je leest mee. Een vak kiezen: je wijst
+  // met je vinger op het papier. Raak: een korte knik. Mis: je schiet recht, een hand naar je kraag, hoofd omlaag (de douanier
+  // kijkt op). Klaar: de papieren omlaag, rechtop. Jij kijkt naar rechts, naar het hokje (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const DUUR = { wijs: 220, raak: 300, mis: 460 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const LEES = { l: V(4, 6, 0), r: V(-6, 6, -2), al: A(40, 96, 'houd'), ar: A(34, 100, 'houd'), buig: 6, kop: -14 };
+    const cel = { w: 0.52, h: 1.03, ax: 0.5 };
+    Pb.beweging('check-rust', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [{ t: 0, h: LEES }] });
+    Pb.beweging('check-wijs', { kant: 'zij', n: 3, duur: DUUR.wijs, cel, sleutels: [
+      { t: 0, h: m(LEES, { al: A(30, 110, 'los') }) }, { t: 0.5, h: m(LEES, { al: A(56, 70, 'los'), buig: 9 }), in: 'aanzet' }, { t: 1, h: m(LEES, { al: A(50, 80, 'los'), buig: 8 }), in: 'uitloop' }] });
+    Pb.beweging('check-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [{ t: 0, h: m(LEES, { kop: -22 }) }, { t: 1, h: LEES, in: veer }] });
+    Pb.beweging('check-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: LEES }, { t: 0.3, h: m(LEES, { al: A(20, 150, 'los'), buig: -4, kop: 0, adem: 1 }), in: 'uitloop' },
+      { t: 1, h: m(LEES, { al: A(16, 140, 'vuist'), buig: 4, kop: -16 }), in: 'aanUit' }] });
+    Pb.beweging('check-klaar', { kant: 'zij', n: 1, duur: 1, cel, sleutels: [
+      { t: 0, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-2, 24, 'houd'), ar: A(-6, 16, 'vuist'), buig: -2, kop: 4 } }] });
+  }
+  const RIJ_JIJ = BEW ? ['check-rust', 'check-wijs', 'check-raak', 'check-mis', 'check-klaar'] : ['zij', 'staan'];
+  function naamJij(tk, st, l, t) {
+    if (!BEW) return 'zij:0';
+    if (st.fase === 'klaar') return 'check-klaar:0';
+    if (!l || l.soort === 'wacht' || st.fase === 'ronde') return 'check-rust:0';
+    const ms = t - l.t, gekozen = l.gekozen != null && l.gekozen >= 0;
+    if (gekozen && ms < DUUR.wijs) return Pb.beeldOp('check-wijs', ms, tk.persoon);
+    return Pb.beeldOp(l.soort === 'raak' || l.soort === 'precies' ? 'check-raak' : 'check-mis', ms - (gekozen ? DUUR.wijs : 0), tk.persoon);
+  }
+
   const teken = {
     voorbereid(tk) {
       K = MG.kleuren();
@@ -220,7 +250,8 @@
       if (!papier) papier = spel.papieren();
       if (l && l.soort !== 'wacht' && l.ronde != null) nagekeken = l;   // een druk in de pauze wist de vorige uitslag niet
       const kijkt = st.fase === 'ronde' && !st.zonderKlok && (st.einde - t) < 0.25 * (st.einde - st.begin);
-      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${kijkt}|${tk.doek.canvas.width}`;
+      const jij = naamJij(tk, st, l, t);
+      const sleutel = `${st.fase}|${st.ronde}|${l ? l.id + l.soort : ''}|${kijkt}|${jij}|${tk.doek.canvas.width}`;
       if (sleutel === vorige) { if (st.fase === 'ronde') balk(g, st, t); return; }
       vorige = sleutel;
       g.drawImage(tk.laag('post'), 0, 0, B, H);
@@ -228,7 +259,7 @@
       const fout = l && (l.soort === 'fout' || l.soort === 'tijd') && st.fase !== 'ronde';
       tekenHij(g, kijkt || fout);
       g.drawImage(tk.laag('kozijn'), HOKJE.x * ls, HOKJE.y * ls, HOKJE.b * ls, HOKJE.h * ls, HOKJE.x, HOKJE.y, HOKJE.b, HOKJE.h);
-      if (tk.persoon) tk.persoon.teken(g, 'zij:0', JIJ_X, VLOER, LENGTE);
+      if (tk.persoon) tk.persoon.teken(g, jij, JIJ_X, VLOER, LENGTE, BEW ? { spiegel: true } : undefined);
       rijen(g, st, papier);
       balk(g, st, t);
       opdracht(g, st);
@@ -252,6 +283,6 @@
     doek: { breed: B, hoog: H },
     logica: C,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: LENGTE }
+    persoon: { rijen: RIJ_JIJ, hoogte: LENGTE }
   });
 })(globalThis);

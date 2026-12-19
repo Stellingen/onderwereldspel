@@ -12,7 +12,19 @@
     linear-gradient(180deg,var(--vlak),var(--bg-diep));
   box-shadow:var(--rand-licht),var(--schaduw-1)}
 @media (width >= 1024px){ .mk2__toneel{position:sticky;inset-block-start:var(--s-4);min-block-size:560px} }
-.mk2__man{display:block;inline-size:var(--mk2-b,auto);block-size:var(--mk2-h,auto);max-inline-size:100%;object-fit:contain}
+.mk2__man{display:block;inline-size:var(--mk2-b,auto);block-size:var(--mk2-h,auto);max-inline-size:100%;object-fit:contain;touch-action:pan-y;cursor:grab}
+/* omdraaien (pijltjes; vegen over de man kan ook) en terug uit het hoofd naar de hele man */
+.mk2__draai{position:absolute;inset-inline:var(--s-2);inset-block-start:46%;display:flex;justify-content:space-between;pointer-events:none}
+.mk2__draaiknop{pointer-events:auto;display:grid;place-items:center;inline-size:var(--raak);block-size:var(--raak);border-radius:50%;
+  background:color-mix(in oklab,var(--bg-diep) 60%,transparent);border:1px solid var(--lijn-sterk);color:var(--tekst);touch-action:manipulation;
+  transition:transform var(--d-druk) var(--e-std)}
+.mk2__draaiknop:active{transform:scale(.92)}
+.mk2__zoom{position:absolute;inset-block-start:var(--s-2);inset-inline-end:var(--s-2);display:inline-flex;align-items:center;gap:5px;min-block-size:36px;
+  padding:0 10px;border-radius:var(--r-rond);background:color-mix(in oklab,var(--bg-diep) 60%,transparent);border:1px solid var(--lijn-sterk);
+  color:var(--tekst);font-size:var(--t-xs);touch-action:manipulation}
+.mk2__zoom::after{content:"";position:absolute;inset:-4px}
+.mk2__zoom[hidden]{display:none}
+.mk2__zoom[aria-pressed="true"]{border-color:var(--messing-lijn)}
 
 .mk2__keuzes{display:flex;flex-direction:column;gap:var(--s-4);min-inline-size:0}
 .mk2__rij[hidden]{display:none}
@@ -35,5 +47,5 @@
 .mk2__chip:active{transform:scale(.96)}
 .mk2__chip[aria-checked="true"]{background:var(--tint-messing);border-color:var(--messing-lijn);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--messing-lijn)}
 .mk2__chip:focus-visible{outline:none;box-shadow:var(--focus)}
-@media (prefers-reduced-motion: reduce){ .mk2__bol,.mk2__chip{transition:none} }
+@media (prefers-reduced-motion: reduce){ .mk2__bol,.mk2__chip,.mk2__draaiknop{transition:none} }
 }

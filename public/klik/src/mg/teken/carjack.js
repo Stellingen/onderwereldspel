@@ -295,7 +295,107 @@
     if (spiegel) { g.save(); g.translate(x * 2, 0); g.scale(-1, 1); g.drawImage(hij.doek, b.x, b.y, b.w, b.h, dx, dy, b.w * s, b.h * s); g.restore(); }
     else g.drawImage(hij.doek, b.x, b.y, b.w, b.h, dx, dy, b.w * s, b.h * s);
   }
-  function jij(tk, g, naam, x, y, spiegel) { if (tk.persoon) tk.persoon.teken(g, naam, x, y, LENGTE, spiegel ? { spiegel: true } : undefined); }
+  // ---------------------------------------------------------------- beweging (B3, 19 december)
+  // De man kijkt opzij naar links; waar hij naar rechts werkt, spiegelen. Per aanpak de handeling in drie delen (aanloop,
+  // actie, uitloop), uit sleutelstanden (overleg personage, B1). Een goede druk start zijn handeling in het beeld van de druk
+  // (op l.t uit de logica), een misser een schrikreactie; tussendoor kijkt hij om zich heen.
+  //   cj-loer    staan en om zich heen kijken (lus)            cj-gebukt  gebukt loeren naar de kassier (lus, pomp)
+  //   cj-trek    portier: reiken, grijpen, rukken, terugveren   cj-inleun  voorover de auto in: contact of handrem
+  //   cj-pruts   aan het slot met beide handen (lus, garage)    cj-draai   een pin om: draaien en terug
+  //   cj-houd    de versterker voor zich (lus, oprit)           cj-wijs    de versterker naar de deur duwen
+  //   cj-schrik  mis: rechtop, een halve stap terug, handen op  cj-instap  klaar: naar het portier, bukken, instappen
+  const CJB = {
+    'cj-loer': [6, 2600, true], 'cj-gebukt': [4, 2200, true], 'cj-trek': [6, 560], 'cj-inleun': [6, 640], 'cj-pruts': [4, 640, true],
+    'cj-draai': [4, 380], 'cj-houd': [4, 2400, true], 'cj-wijs': [4, 420], 'cj-schrik': [4, 420], 'cj-instap': [6, 720]
+  };
+  const RIJEN_CJ = {
+    tank: ['staan', 'sluipen', 'cj-gebukt', 'cj-trek', 'cj-schrik', 'cj-instap'],
+    bezorger: ['staan', 'cj-loer', 'cj-trek', 'cj-inleun', 'cj-schrik', 'cj-instap'],
+    licht: ['staan', 'cj-loer', 'cj-trek', 'cj-schrik', 'cj-instap'],
+    garage: ['staan', 'cj-loer', 'cj-pruts', 'cj-draai', 'cj-schrik', 'cj-instap'],
+    tik: ['staan', 'cj-loer', 'cj-trek', 'cj-schrik', 'cj-instap'],
+    oprit: ['staan', 'cj-houd', 'cj-wijs', 'cj-schrik', 'cj-instap']
+  };
+  let bewegingKlaar = false;
+  function bewegingen() {
+    const P = w.OW && w.OW.Persoon, Man = w.OW && w.OW.Man;
+    if (bewegingKlaar || !P || !P.beweging || !Man || !Man.houding) return;
+    const { been, arm } = Man.houding;
+    const reg = (naam, sleutels, cel) => P.beweging(naam, { kant: 'zij', n: CJB[naam][0], duur: CJB[naam][1], lus: !!CJB[naam][2], sleutels, cel: cel || { w: 0.72, h: 1.06, ax: 0.56 } });
+    const STA = { l: been(4, 6, 0), r: been(-6, 8, -2), al: arm(-4, 14, 'vuist'), ar: arm(2, 12, 'vuist'), buig: 4 };
+    reg('cj-loer', [
+      { t: 0, h: STA },
+      { t: 0.3, h: Object.assign({}, STA, { draai: -14, bdraai: 4, kop: -14, buig: 0, al: arm(-14, 20, 'vuist'), ar: arm(8, 24, 'vuist') }), in: 'aanUit' },
+      { t: 0.45, h: Object.assign({}, STA, { draai: -14, bdraai: 4, kop: -12, buig: 0, al: arm(-14, 20, 'vuist'), ar: arm(8, 24, 'vuist') }), in: 'lineair' },
+      { t: 0.75, h: Object.assign({}, STA, { draai: 12, kop: 12, buig: 8, r: been(-2, 12, 0), ar: arm(-10, 18, 'vuist') }), in: 'aanUit' },
+      { t: 1, h: STA, in: 'aanUit' }
+    ]);
+    const GEBUKT = { l: been(42, 72, 4), r: been(-6, 66, -26), al: arm(22, 62, 'vuist'), ar: arm(-10, 50, 'vuist'), buig: 22, kop: -10 };
+    reg('cj-gebukt', [
+      { t: 0, h: GEBUKT },
+      { t: 0.5, h: Object.assign({}, GEBUKT, { kop: -2, draai: 5, buig: 25 }), in: 'aanUit' },
+      { t: 1, h: GEBUKT, in: 'aanUit' }
+    ], { w: 0.7, h: 1.0, ax: 0.56 });
+    reg('cj-trek', [
+      { t: 0, h: { l: been(8, 12, 0), r: been(-12, 14, -4), al: arm(34, 76, 'grijp'), ar: arm(-10, 30, 'vuist'), buig: -3 } },
+      { t: 0.3, h: { l: been(30, 24, 0), r: been(-22, 16, -8), al: arm(80, 6, 'grijp'), ar: arm(-22, 30, 'vuist'), buig: 14, kop: 4 }, in: 'aanzet' },
+      { t: 0.45, h: { l: been(30, 26, 0), r: been(-22, 18, -8), al: arm(78, 12, 'vuist'), ar: arm(-22, 30, 'vuist'), buig: 14, kop: 4 }, in: 'lineair' },
+      { t: 0.75, h: { l: been(14, 30, 0), r: been(-26, 32, -10), al: arm(40, 84, 'vuist'), ar: arm(-34, 40, 'vuist'), buig: -9, kop: -4 }, in: 'aanzet' },
+      { t: 1, h: { l: been(6, 10, 0), r: been(-8, 12, 0), al: arm(30, 62, 'vuist'), ar: arm(-6, 20, 'vuist'), buig: 0 }, in: 'uitloop' }
+    ], { w: 0.86, h: 1.06, ax: 0.6 });
+    reg('cj-inleun', [
+      { t: 0, h: STA },
+      { t: 0.32, h: { l: been(34, 40, 0), r: been(-24, 20, -10), al: arm(72, 20, 'grijp'), ar: arm(12, 40, 'vuist'), buig: 38, kop: 10 }, in: 'aanzet' },
+      { t: 0.6, h: { l: been(34, 42, 0), r: been(-24, 22, -10), al: arm(64, 42, 'vuist'), ar: arm(16, 40, 'vuist'), buig: 41, kop: 12 }, in: 'aanUit' },
+      { t: 1, h: STA, in: 'uitloop' }
+    ], { w: 0.86, h: 1.06, ax: 0.6 });
+    const PRUTS = { l: been(60, 100, 0), r: been(-10, 92, -30), al: arm(30, 64, 'grijp'), ar: arm(20, 78, 'grijp'), buig: 22, kop: 18 };
+    reg('cj-pruts', [
+      { t: 0, h: PRUTS },
+      { t: 0.5, h: Object.assign({}, PRUTS, { al: arm(36, 54, 'grijp'), ar: arm(16, 88, 'grijp'), kop: 20 }), in: 'aanUit' },
+      { t: 1, h: PRUTS, in: 'aanUit' }
+    ], { w: 0.74, h: 1.0, ax: 0.58 });
+    reg('cj-draai', [
+      { t: 0, h: PRUTS },
+      { t: 0.35, h: Object.assign({}, PRUTS, { al: arm(40, 40, 'vuist'), ar: arm(12, 100, 'vuist'), buig: 14, kop: 8, draai: -6 }), in: 'aanzet' },
+      { t: 1, h: PRUTS, in: 'uitloop' }
+    ], { w: 0.74, h: 1.0, ax: 0.58 });
+    const HOUD = { l: been(6, 8, 0), r: been(-8, 10, -2), al: arm(62, 44, 'houd'), ar: arm(-4, 14, 'vuist'), buig: 5, kop: 6 };
+    reg('cj-houd', [
+      { t: 0, h: HOUD },
+      { t: 0.5, h: Object.assign({}, HOUD, { al: arm(66, 38, 'houd'), draai: 4, kop: 2 }), in: 'aanUit' },
+      { t: 1, h: HOUD, in: 'aanUit' }
+    ]);
+    reg('cj-wijs', [
+      { t: 0, h: HOUD },
+      { t: 0.4, h: { l: been(22, 16, 0), r: been(-16, 12, -6), al: arm(86, 6, 'houd'), ar: arm(-12, 20, 'vuist'), buig: 10, kop: 2 }, in: 'aanzet' },
+      { t: 1, h: HOUD, in: 'uitloop' }
+    ], { w: 0.8, h: 1.06, ax: 0.6 });
+    reg('cj-schrik', [
+      { t: 0, h: STA },
+      { t: 0.25, h: { l: been(-8, 14, 0), r: been(-32, 30, -8), al: arm(56, 118, 'los'), ar: arm(44, 126, 'los'), buig: -14, kop: -12 }, in: 'aanzet' },
+      { t: 1, h: { l: been(0, 6, 0), r: been(-10, 12, 0), al: arm(12, 60, 'los'), ar: arm(8, 60, 'los'), buig: -2, kop: -4 }, in: 'uitloop' }
+    ]);
+    reg('cj-instap', [
+      { t: 0, h: STA },
+      { t: 0.3, h: { l: been(36, 30, 0), r: been(-14, 14, -6), al: arm(72, 20, 'grijp'), ar: arm(-6, 20, 'vuist'), buig: 10 }, in: 'aanUit' },
+      { t: 0.7, h: { l: been(60, 90, 0), r: been(-10, 72, -24), al: arm(42, 60, 'grijp'), ar: arm(60, 40, 'grijp'), buig: 40, kop: 20 }, in: 'aanUit' },
+      { t: 1, h: { l: been(76, 110, 0), r: been(0, 92, -20), al: arm(40, 70, 'grijp'), ar: arm(56, 50, 'grijp'), buig: 46, kop: 24 }, in: 'uitloop' }
+    ], { w: 0.86, h: 1.06, ax: 0.6 });
+    bewegingKlaar = true;
+  }
+  // beeld van een beweging op ms sinds het begin (een lus loopt rond, een eenmalige blijft op zijn laatste beeld)
+  function cjb(rij, ms) {
+    const [n, duur, lus] = CJB[rij];
+    const p = lus ? ((ms / duur) % 1 + 1) % 1 : Math.max(0, Math.min(1, ms / duur));
+    return rij + ':' + Math.min(n - 1, Math.floor(p * (lus ? n : n - 0.001)));
+  }
+  let sluipNamen = null, sluipPas = 45;
+  const uitCyclus = (namen, deel) => namen[Math.floor(((deel % 1) + 1) % 1 * namen.length) % namen.length];
+  const fijn = (beelden, rij) => { const n = beelden.includes(rij + ':0.5') ? 16 : 8; return Array.from({ length: n }, (_, i) => rij + ':' + (n === 16 ? i / 2 : i)); };
+
+  const SPIEGEL = { spiegel: true };
+  function jij(tk, g, naam, x, y, spiegel) { if (tk.persoon) tk.persoon.teken(g, naam, x, y, LENGTE, spiegel ? SPIEGEL : undefined); }
 
   // de stand van de vorige druk, voor de nagloed van het paneel
   function nagloed(st, t) {
@@ -460,6 +560,9 @@
         let zaad = 4410 + v.length, spec = P.spec(P.willekeurig(zaad, { rol: 'bestuurder' }));
         while (tk.persoon && spec.sleutel === tk.persoon.sleutel) spec = P.spec(P.willekeurig(++zaad, { rol: 'bestuurder' }));
         const css = tk.doek ? tk.doek.cssSchaal() : 1, dpr = tk.doek ? tk.doek.pixels().dpr : 1;
+        sluipNamen = fijn(tk.persoon ? tk.persoon.beelden : [], 'sluipen');
+        const pasVan = rij => { const d = P.bewegingDuur(rij, tk.persoon); return d && d.pas ? d.pas * LENGTE : null; };
+        sluipPas = pasVan('sluipen') || sluipPas;
         hij = v === 'garage' || v === 'oprit' ? null : P.spritesNu(spec, { H: P.spriteMaat(LENGTE * css, 1, dpr), rijen: ['zij', 'staan', 'achter'] });
       },
       beeld(g, spel, a, tk) {
@@ -471,13 +574,31 @@
         const schok = mis ? Math.round(Math.sin(leeftijd / 20) * 5 * (1 - leeftijd / 420)) : 0;
         const klaar = st.fase === 'klaar';
         const voor = Math.min(st.treffers, st.rondes) / st.rondes;          // hoe ver je bent
-        // ---- mensen in het toneel
+        // ---- jij: wat je doet hangt aan de laatste druk (l.t uit de logica), dus het begint in het beeld van de druk
+        const raak = l && goed(l.soort);
+        const ACTIE = { tank: 'cj-trek', bezorger: l && l.plek === 0 ? 'cj-trek' : 'cj-inleun', licht: 'cj-trek', garage: 'cj-draai', tik: 'cj-trek', oprit: 'cj-wijs' }[v];
+        const RUST = { tank: 'cj-gebukt', garage: 'cj-pruts', oprit: 'cj-houd' }[v] || 'cj-loer';
+        const loopMs = v === 'tank' && raak ? 500 : 0;                         // pomp: eerst sluipen, dan de handeling
+        const actieMs = CJB[ACTIE][1];
+        // klaar en gelukt: na de laatste handeling stap je in (en ben je weg in de auto)
+        const instap = klaar && raak ? leeftijd - loopMs - actieMs : -1;
+        let houding = null, alfa = 1;
+        if (instap >= 0) { houding = cjb('cj-instap', instap); alfa = instap < 560 ? 1 : Math.max(0, 1 - (instap - 560) / 200); }
+        else if (mis || (l && !raak && l.soort !== 'wacht' && leeftijd < 420)) houding = cjb('cj-schrik', leeftijd);
+        else if (raak && v !== 'tank' && leeftijd < actieMs) houding = cjb(ACTIE, leeftijd);
+        else if (klaar && v === 'tank' && raak && leeftijd >= loopMs) houding = cjb('cj-trek', leeftijd - loopMs);
+        else if (v === 'garage' && t % 4200 > 2900) houding = cjb('cj-loer', (t % 4200 - 2900) * 2);   // even om zich heen kijken
+        else houding = cjb(RUST, t);
+        const zet = (naam, x, y, sp) => { if (alfa <= 0) return; if (alfa < 1) g.globalAlpha = alfa; jij(tk, g, naam, x, y, sp); g.globalAlpha = 1; };
         if (v === 'tank') {
           const m = spel.moment(t, tk.telefoon ? 'tik' : 'toets');
           tekenHij(g, m.fase === 'nu' ? 'achter:0' : 'staan:0', 92, 330, LENGTE * 0.82);
           if (m.fase !== 'nu' && !klaar) { g.fillStyle = K.gezocht; g.globalAlpha = 0.25 + 0.15 * Math.sin(t / 120); g.beginPath(); g.moveTo(92, 268); g.lineTo(60 + 230 * voor, VLOER); g.lineTo(130 + 230 * voor, VLOER); g.fill(); g.globalAlpha = 1; }
-          const lopend = l && goed(l.soort) && leeftijd < 500;
-          jij(tk, g, lopend ? 'lopen:' + (Math.floor(leeftijd / 62) % 8) : mis ? 'staan:0' : 'zij:0', 20 + 200 * (lopend ? (st.treffers - 1 + zachtIn(leeftijd / 500)) / st.rondes : voor) + schok, VLOER + 4);
+          const lopend = raak && leeftijd < loopMs;
+          const x0 = 20 + 200 * (st.treffers - 1) / st.rondes;
+          const x = lopend ? x0 + 200 / st.rondes * zachtIn(leeftijd / loopMs) : 20 + 200 * voor;
+          // sluipen op de afgelegde weg: de voet schuift niet
+          zet(lopend ? uitCyclus(sluipNamen, (x - x0) / sluipPas) : houding, x + schok, VLOER + 4, true);
         } else if (v === 'bezorger') {
           // de bezorger rent de trap op: zijn verlichte raam klimt per ronde
           const m = spel.moment(t, tk.telefoon ? 'tik' : 'toets');
@@ -486,12 +607,13 @@
           MG.decor.gloed(g, 79, VLOER - 57 - r * 42, 30, '#FFE3A0', 0.35);
           // uitlaatgas: de motor draait
           for (let i = 0; i < 3; i++) { const f = ((t / 700) + i / 3) % 1; g.fillStyle = `rgba(200,210,220,${0.25 * (1 - f)})`; g.beginPath(); g.arc(150 + 5 * M + 6 + f * 30, VLOER - 16 - f * 18, 4 + f * 10, 0, PI2); g.fill(); }
-          jij(tk, g, mis ? 'staan:0' : 'zij:0', 118 + schok, VLOER + 4, true);
+          zet(houding, 118 + schok, VLOER + 4, true);
         } else if (v === 'licht') {
           if (st.treffers < 2 || !klaar) inAuto(g, () => tekenHij(g, 'zij:0', 30 + 4.5 * M * 0.55, VLOER + 30, LENGTE * 0.9), 30 + 4.5 * M * 0.55, VLOER - 66);
-          jij(tk, g, mis ? 'staan:0' : (l && goed(l.soort) && leeftijd < 500 ? 'lopen:' + (Math.floor(leeftijd / 62) % 8) : 'zij:0'), 210 + 60 * voor + schok, VLOER + 6, true);
+          const stap = raak && leeftijd < actieMs ? zachtIn(leeftijd / actieMs) : 1;
+          zet(houding, 210 + 60 * (voor - (raak ? (1 - stap) / st.rondes : 0)) + schok, VLOER + 6, true);
         } else if (v === 'garage') {
-          jij(tk, g, mis ? 'staan:0' : 'zij:0', 300 + schok, VLOER + 4);
+          zet(houding, 300 + schok, VLOER + 4);
           // het knipperlicht van de camera als je mis zit
           if (mis) { g.fillStyle = 'rgba(255,61,82,0.25)'; g.fillRect(0, 0, B, PANEEL.y); }
         } else if (v === 'tik') {
@@ -505,12 +627,14 @@
           if (st.treffers >= 1) tekenHij(g, 'staan:0', 262, VLOER + 6, LENGTE);
           else inAuto(g, () => tekenHij(g, 'zij:0', zx, VLOER + 30, LENGTE * 0.9), zx, VLOER - 66);
           // jij: eerst achter het stuur van je eigen auto, na de tweede stap sta je naast zijn portier
-          if (st.treffers >= 2) jij(tk, g, 'zij:0', 196 + schok, VLOER + 6);
-          else { const jx = x + 4.5 * M * 0.42; inAuto(g, () => jij(tk, g, 'zij:0', jx, VLOER + 14), jx, VLOER - 60); }   // hoger op de stoel: hoofd, schouders en je jas in beeld
+          if (st.treffers >= 2) zet(houding, 196 + schok, VLOER + 6);
+          else { const jx = x + 4.5 * M * 0.42; inAuto(g, () => jij(tk, g, cjb('cj-loer', t), jx, VLOER + 14), jx, VLOER - 60); }   // hoger op de stoel: hoofd, schouders en je jas in beeld
         } else if (v === 'oprit') {
-          jij(tk, g, mis ? 'staan:0' : 'zij:0', 100 + 30 * voor + schok, VLOER + 4);
-          // de versterker in je hand: een groen lampje
-          MG.decor.gloed(g, 116 + 30 * voor, VLOER - 52, 10, '#3FE395', 0.8);
+          const x = 100 + 30 * voor + schok;
+          zet(houding, x, VLOER + 4, true);
+          // de versterker in je hand: een groen lampje, verder naar voren als je hem naar de deur duwt
+          const duw = raak && leeftijd < actieMs ? Math.sin(Math.min(1, leeftijd / (actieMs * 0.4)) * Math.PI / 2) * (1 - Math.max(0, leeftijd - actieMs * 0.4) / (actieMs * 0.6)) : 0;
+          if (alfa > 0 && !(mis || (l && !raak && l.soort !== 'wacht' && leeftijd < 420))) MG.decor.gloed(g, x + 22 + 10 * duw, VLOER - 64 + 6 * duw, 10, '#3FE395', 0.8);
         }
         // ---- paneel
         // het paneel: alleen de pil bovenin en het paneel zelf (de rest van de laag is leeg)
@@ -537,7 +661,7 @@
       doek: { breed: B, hoog: H },
       logica: V,
       teken,
-      persoon: { rijen: ['zij', 'lopen', 'staan'], hoogte: LENGTE },
+      persoon: { get rijen() { bewegingen(); return RIJEN_CJ[v]; }, hoogte: LENGTE },
       melding: { top: '14%' }
     });
   }

@@ -226,6 +226,39 @@
     }
   }
 
+  // ---- jij in beweging (B2, 19 december). Je zaagt: de armen gaan heen en weer uit de schouder met het lijf erin, precies met
+  // het blad mee (het beeld volgt de plek van het blad). Raak: een korte knik met de armen voor. Mis: het blad schiet uit, je
+  // schrikt terug. Klaar: rechtop met de zaag omlaag. Jij kijkt naar rechts, naar de tralies (gespiegeld).
+  const Pb = w.OW.Persoon, Hb = w.OW.Man && w.OW.Man.houding;
+  const BEW = !!(Pb && Pb.beweging && Pb.beeldOp && Hb);
+  const SLAG_N = 7, DUUR = { raak: 220, mis: 420, klaar: 560 };
+  if (BEW) {
+    const A = Hb.arm, V = Hb.been, veer = (u) => w.OW.Man.tijd.veer(u, 6, 1.4), m = (a, b) => Object.assign({}, a, b);
+    const TERUG = { l: V(16, 18, 0), r: V(-14, 12, -4), al: A(14, 76, 'vuist'), ar: A(8, 84, 'houd'), buig: 4, kop: -8, draai: -7, heup: 8, bdraai: -2 };
+    const VOOR = { l: V(18, 24, 0), r: V(-16, 10, -6), al: A(52, 14, 'vuist'), ar: A(44, 26, 'houd'), buig: 16, kop: -12, draai: 8, heup: 12, bdraai: 3 };
+    const cel = { w: 0.62, h: 1.03, ax: 0.48 };
+    Pb.beweging('saw-slag', { kant: 'zij', n: SLAG_N, duur: 1, cel, sleutels: [{ t: 0, h: TERUG }, { t: 1, h: VOOR, in: 'zacht' }] });
+    Pb.beweging('saw-raak', { kant: 'zij', n: 2, duur: DUUR.raak, cel, sleutels: [{ t: 0, h: m(VOOR, { kop: -20 }) }, { t: 1, h: VOOR, in: veer }] });
+    Pb.beweging('saw-mis', { kant: 'zij', n: 3, duur: DUUR.mis, cel, sleutels: [
+      { t: 0, h: VOOR },
+      { t: 0.3, h: m(TERUG, { al: A(20, 100, 'los'), buig: -6, kop: -2, draai: -9, heup: 4 }), in: 'uitloop' },
+      { t: 1, h: m(TERUG, { kop: -10 }), in: 'aanUit' }] });
+    Pb.beweging('saw-klaar', { kant: 'zij', n: 2, duur: DUUR.klaar, cel, sleutels: [
+      { t: 0, h: TERUG }, { t: 1, h: { l: V(4, 4, 0), r: V(-6, 4, 0), al: A(-4, 16, 'vuist'), ar: A(-8, 20, 'houd'), buig: -2, kop: 4 }, in: 'uitloop' }] });
+  }
+  const RIJ_JIJ = BEW ? ['saw-slag', 'saw-raak', 'saw-mis', 'saw-klaar'] : ['zij', 'staan'];
+  const JIJVAK = { x: JIJ.x - 70, y: VLOER - JIJ.h - 12, b: 150, h: JIJ.h + 22 };
+  function naamJij(tk, st, l, t, p) {
+    if (!BEW) return st.fase === 'klaar' ? 'staan:0' : 'zij:0';
+    if (st.fase === 'klaar') return Pb.beeldOp(st.treffers * 2 >= st.rondes ? 'saw-klaar' : 'saw-mis', 1e6, tk.persoon);
+    const ms = l ? t - l.t : 1e9;
+    if (l && l.soort !== 'wacht' && ms < DUUR.mis) {
+      if (!goed(l.soort)) return Pb.beeldOp('saw-mis', ms, tk.persoon);
+      if (ms < DUUR.raak) return Pb.beeldOp('saw-raak', ms, tk.persoon);
+    }
+    return 'saw-slag:' + Math.max(0, Math.min(SLAG_N - 1, Math.round((p + 1) / 2 * (SLAG_N - 1))));
+  }
+
   const goed = s => s === 'precies' || s === 'raak';
   const VONK_MS = 220, SCHOK_MS = 160;
   let vorigeSleutel = '';
@@ -243,7 +276,7 @@
       bg.save(); bg.translate(200, VLOER - 6); bg.rotate(-0.08);
       blok(bg, 0, 0, 52, TRALIE_B, IJZER, 3); bg.restore();
     }
-    if (tk.persoon) tk.persoon.teken(bg, klaar ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
+    if (tk.persoon && !BEW) tk.persoon.teken(bg, klaar ? 'staan:0' : 'zij:0', JIJ.x, VLOER, JIJ.h);
     bg.drawImage(tk.laag('kop'), 0, 0, B * ls, H * ls, 0, 0, B, H);
     pips(bg, st);
     if (klaar) {
@@ -274,12 +307,15 @@
         g.drawImage(buf, 0, 0, B, H);
         if (l && l.id != null && goed(l.soort) && w.OW.geluid && w.OW.geluid.speel) w.OW.geluid.speel('klik', { toon: 0.6, luid: 0.5 });
       } else {
+        if (BEW) herstel(tk, buf, JIJVAK);
         herstel(tk, buf, ZAAGVAK);
         herstel(tk, buf, BALKVAK);
       }
       const klaar = st.fase === 'klaar';
       const ouder = l ? t - l.t : 1e9;
       const p = klaar ? -1 : spel.blad(t);
+      // jij, elk beeld (de buffer heeft je niet): met het blad mee
+      if (BEW && tk.persoon) tk.persoon.teken(g, naamJij(tk, st, l, t, p), JIJ.x, VLOER, JIJ.h, { spiegel: true });
       const schok = l && !goed(l.soort) && l.soort !== 'wacht' && ouder < SCHOK_MS ? Math.round(10 * (1 - ouder / SCHOK_MS)) * (Math.floor(ouder / 40) % 2 ? -1 : 1) : 0;
       zaag(g, Math.round(p * ZAAG.slag), schok);
       if (l && goed(l.soort) && ouder < VONK_MS) vonken(g, ouder);
@@ -304,7 +340,7 @@
     doek: { breed: B, hoog: H },
     logica: L,
     teken,
-    persoon: { rijen: ['zij', 'staan'], hoogte: JIJ.h }
+    persoon: { rijen: RIJ_JIJ, hoogte: JIJ.h }
   });
   teken.jij = [JIJ.x - 44, VLOER - JIJ.h, 88, JIJ.h];
 })(globalThis);
