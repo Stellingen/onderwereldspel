@@ -368,8 +368,22 @@
   function eigenKleding() {
     try { const S = wortel.OW && wortel.OW.schil; return S && typeof S.kleding === 'function' ? S.kleding() || undefined : undefined; } catch (e) { return undefined; }
   }
-  // In stukjes: één beeld per taak (onder 16 ms), tot het af is; vraagt het spel er eerder om, dan maakt sprites() het af.
+  // Is de groepsbundel van het spel er nog niet (MG.def is dan voorlopig), dan eerst die laden: de rijen die het tekenbestand
+  // zelf registreert (OW.Persoon.beweging) bestaan pas daarna, en anders bouwt het spel bij het openen een ander blad.
   function vooraf(spel, opties) {
+    const MG = wortel.MG;
+    if (typeof spel === 'string' && MG && typeof MG.laadSpel === 'function' && typeof MG.def === 'function') {
+      let d = null;
+      try { d = MG.def(spel); } catch (e) { d = null; }
+      if (d && d.voorlopig) {
+        const verder = () => voorafNu(spel, opties);
+        return Promise.resolve(MG.laadSpel(spel)).then(verder, verder);
+      }
+    }
+    return voorafNu(spel, opties);
+  }
+  // In stukjes: één beeld per taak (onder 16 ms), tot het af is; vraagt het spel er eerder om, dan maakt sprites() het af.
+  function voorafNu(spel, opties) {
     const plan = planVan(spel);
     if (!plan) return Promise.resolve(null);
     const o = opties || {};

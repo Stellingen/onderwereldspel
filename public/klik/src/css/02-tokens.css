@@ -47,6 +47,7 @@
   --gratis:#A3AEB4;
   --vip:#D3E0E8; --vip-vlak:#1E2C37;
   --hr:#F2D48A; --hr-vlak:#2C1A3C; --hr-vlak-2:#3B2350;
+  --vip-rand:#C9CED3; --hr-rand:#E9B949;
 
   /* kleur per plek: alleen icoon en streep van de actieve plek, bannerrand, site-tabs. Nooit bedragen of status */
   --deel-straat:#EF8E4E; --deel-geld:#4FB3F2; --deel-casino:#D46CAC; --deel-jij:#7D8EEE; --deel-stad:#9FE2D9;
