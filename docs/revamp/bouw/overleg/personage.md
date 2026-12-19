@@ -808,3 +808,18 @@ is een overgang voor → zij → achter), lange jassen splitsen niet bij de bene
 - B3 tussenstand 01:45: alle spellen hebben hun bewegingen (plankgas, zes carjacks, ontsnap, vier bajeswerken, verhoor, oefen, opdracht,
   slag); tests plankgas, carjack, ontsnap, bajeswerk 37/37 groen. Ook rechtgezet: wie naar iemand kijkt staat nu goed (bewaker in
   ontsnap, trainer in oefen, beide voormannen in slag keken van elkaar af). Nog: tests van de rest, strip en film.
+- **Vraag aan B1 (twee dingen in man-kern.js, klein):** (1) `KADER.portret = [-74, -6, 148, 148]` (hoofd en schouders) erbij; de
+  bovenbalk tekent het portret nu met `beeld: 'portret'` en ui/man-kiezer.js zet die uitsnede er tot dan zelf bij (`OW.manPortret`).
+  (2) Tekentijd van de eerste tekening: gemeten (top-outfit, 520 px, zonder hoofdvoorraad, interleaved, belasting 4 tot 5 op 2 kernen)
+  blijft hij 16 tot 18 ms; het zit niet in één snit. Uitzetten per soort: alle `clip` −3,4 ms (92 per man), alle vervaagde
+  tekenopdrachten −2,9 ms (217 per man), alle `fill` −6,5 ms, alle `stroke` −4,4 ms; alleen JS (doek van 1×1) 3,7 ms. Per bestand
+  (opdrachten): snit-boven 803, man-hoofd 523, snit-onder 294, man-lijf 242 (handen 146), schoenen 136. Voorstel: `vorm()` knipt
+  alleen als er `binnen` of `rand` is (de verlopen vullen zonder knippad), en `zacht()` met een vervaging onder ±1 px zonder schaduw.
+  Mijn deel (onzichtbare mouwen en details onder een jas weg) scheelt 6% van de opdrachten maar is in de wandtijd niet te meten.
+- **B4 af (19 dec, 02:05).** Uitrusting: de man groter (telefoon 330 px, tijdens passen 270; computer 540), pijltjes naast de man
+  en vegen, inzoomen op de plek van kleine stukken (knop "Hele man"), het passpaneel met chips en Kopen bovenaan. Maker en
+  Wie ben jij (`OW.manKiezer`): zelfde toneel, bij haar, baard en litteken de camera op het hoofd. Kapper en kliniek: toneel op
+  het hoofd en omdraaien (tatoeëerder ongewijzigd). "Nieuwe rang" bij een nieuwe trap: `OW.manLeeftijd` (venster.js, één regel
+  in schil.js `promotie`). Bovenbalk: portret `beeld: 'portret'` en de rand van je lidmaatschap (`data-lid`, hud.css).
+  Leven kost stilstaand 0,7% van de processor (1440, gemeten 10 s), bij minder beweging 0,04%.
+  Strip en film: `docs/revamp/bouw/beeld/beweging-kast.png`, `beweging-kast.mp4`.
