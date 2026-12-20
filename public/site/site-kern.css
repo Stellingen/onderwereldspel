@@ -123,7 +123,7 @@ main:focus{outline:none}
 @media (width >= 1024px){
   .banner__beeld::after{background:
     linear-gradient(90deg,color-mix(in oklab,var(--bg-diep) 94%,transparent) 0,color-mix(in oklab,var(--bg-diep) 82%,transparent) 34%,transparent 62%),
-    linear-gradient(180deg,transparent 60%,var(--bg) 100%),
+    linear-gradient(180deg,transparent 84%,var(--bg) 100%),
     radial-gradient(55% 70% at 82% 90%,color-mix(in oklab,var(--tabkleur,var(--messing)) 42%,transparent),transparent 70%)}
   .banner__muur{min-height:500px;justify-content:center;padding-block:var(--s-12) var(--s-12)}
   .banner__tekst{font-size:var(--t-l);line-height:var(--l-l)}
