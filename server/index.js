@@ -87,6 +87,8 @@ function verder(cfg, db, log, env = process.env) {
     planner.start();
     // testfase: lidmaatschap geven vanuit de omgeving (OW_LID_GEVEN), zie lib/lid-geven.js
     try { require('./lib/lid-geven').start(ctx, env, log); } catch (e) { log.fout('lid-geven start mislukt', { fout: e }); }
+    // testfase: een testaccount vol zetten (OW_TEST_GEVEN="Naam=max"), zie lib/test-geven.js
+    try { require('./lib/test-geven').start(ctx, env, log, !!cfg.testfase); } catch (e) { log.fout('test-geven start mislukt', { fout: e }); }
     // beheerder uit de omgeving (OW_BEHEER="Straatnaam"), één keer bij het opstarten, zie lib/beheer-geven.js
     require('./lib/beheer-geven').start(ctx, env, log).catch(e => log.fout('beheer-geven mislukt', { fout: e }));
     // bewaker bij elke 50e boeking per speler (lib/boek.js), ook alleen buiten de testmodus
